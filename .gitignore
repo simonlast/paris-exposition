@@ -5,3 +5,4 @@ dist/
 research/raw/
 .test/
 *.log
+__pycache__/
