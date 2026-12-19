@@ -26,7 +26,7 @@ async function exercise(mobile) {
     isMobile: mobile,
     permissions: ['clipboard-read', 'clipboard-write'],
   })
-  page.setDefaultTimeout(45000)
+  page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())

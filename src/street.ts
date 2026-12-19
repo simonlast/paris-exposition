@@ -355,7 +355,7 @@ function surface(
   tile: number,
   m: T.MeshStandardMaterial,
 ) {
-  const geo = new T.PlaneGeometry(width, 140, 96, 280)
+  const geo = new T.PlaneGeometry(width, 140, 64, 140)
   geo.rotateX(-Math.PI / 2)
   const { position, uv } = geo.attributes
   const colours = []
@@ -414,11 +414,12 @@ export function street(scene: T.Scene, m: Finishes) {
     b.flush()
     return glass
   })
-  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera) => {
+  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum) => {
     const visible =
       Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
-    for (const mirror of mirrors) mirror.material.visible = visible
-    if (!visible) return
-    for (const mirror of mirrors) mirror.render(renderer, scene, camera)
+    for (const mirror of mirrors) {
+      mirror.material.visible = visible && frustum.intersectsBox(mirror.panes)
+      if (mirror.material.visible) mirror.render(renderer, scene, camera)
+    }
   }
 }

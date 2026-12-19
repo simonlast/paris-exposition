@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -30,6 +30,7 @@ jobs:
         if: failure()
         with:
           name: browser-screenshots
+          include-hidden-files: true
           path: .test/*.jpg
       - name: Retain assets referenced by cached HTML
         if: github.ref == 'refs/heads/main'

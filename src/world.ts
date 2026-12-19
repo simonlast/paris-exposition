@@ -91,14 +91,21 @@ export async function world(canvas: HTMLCanvasElement) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
   const { sky, water, mirror, reflection } = atmosphere(scene, finishes.sky)
-  scene.environment = finishes.sky
+  // Keep the 4K background, but convolve only a 256px cube face for indirect light.
+  const probe = document.createElement('canvas')
+  probe.width = 1024
+  probe.height = 512
+  probe.getContext('2d')!.drawImage(finishes.sky.image, 0, 0, probe.width, probe.height)
+  scene.environment = new T.CanvasTexture(probe, T.EquirectangularReflectionMapping)
+  scene.environment.colorSpace = T.SRGBColorSpace
   scene.environmentIntensity = 0.83
   camera.layers.enableAll()
   scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
   scene.add(new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94))
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 2048
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   sun.shadow.bias = -0.000046
   sun.shadow.normalBias = 0.022
   sun.shadow.camera.near = 5
@@ -200,9 +207,14 @@ export async function world(canvas: HTMLCanvasElement) {
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     if (!projection.equals(previous)) {
-      reflectStreet(renderer, camera)
+      frustum.setFromProjectionMatrix(projection)
+      reflectStreet(renderer, camera, frustum)
       previous.copy(projection)
-      if (frustum.setFromProjectionMatrix(projection).intersectsBox(river)) {
+      if (frustum.intersectsBox(river)) {
+        mirror.setSize(
+          Math.min(640, Math.ceil(canvas.width * 0.45)),
+          Math.min(384, Math.ceil(canvas.height * 0.45)),
+        )
         reflection.copy(camera)
         reflection.layers.disable(3)
         reflection.position.y = -16 - camera.position.y

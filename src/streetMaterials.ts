@@ -35,7 +35,6 @@ export async function streetMaterials() {
     image('sky'),
   ])
   sky.wrapS = T.RepeatWrapping
-  sky.mapping = T.EquirectangularReflectionMapping
   // UVs in metres across each casting, independent of the batch dimensions.
   stucco.color.setRGB(3.04, 3.18, 3.28)
   stucco.onBeforeCompile = (s) => {
@@ -205,7 +204,8 @@ function signs() {
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(side: number) {
-  const target = new T.WebGLRenderTarget(960, 600)
+  const panes = new T.Box3(new T.Vector3(8.49 * side, 0, -62), new T.Vector3(8.49 * side, 5, 62))
+  const target = new T.WebGLRenderTarget()
   target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
@@ -231,6 +231,9 @@ export function shopGlass(side: number) {
   }`,
   })
   function render(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
+    const { width, height } = renderer.domElement
+    const scale = Math.min(2 / 3, 960 / Math.max(width, height))
+    target.setSize(Math.ceil(width * scale), Math.ceil(height * scale))
     camera.copy(eye)
     camera.position.x = 2 * side * 8.49 - eye.position.x
     camera.rotation.y = -eye.rotation.y
@@ -242,5 +245,5 @@ export function shopGlass(side: number) {
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
   }
-  return { material, render }
+  return { panes, material, render }
 }

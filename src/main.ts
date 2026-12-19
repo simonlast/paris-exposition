@@ -182,7 +182,9 @@ function frame(time: number) {
   lastTime = time
   if (screen === 'explore' && draw) {
     update(dt)
-    if (dirty || (Math.abs(view.z + view.x * 0.1) < 97 && time - renderTime > 100)) {
+    // Only the water animates. Avoid redrawing still shop views on the bridge.
+    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
+    if (dirty || (!onStreet && Math.abs(view.z + view.x * 0.1) < 97 && time - renderTime > 100)) {
       draw(view, time)
       if (dirty) minimap.draw(view)
       dirty = false
