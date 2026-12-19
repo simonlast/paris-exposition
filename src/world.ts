@@ -1,0 +1,141 @@
+import * as T from 'three'
+import {bridge} from './bridge'
+import {architecture} from './architecture'
+import {flush} from './kit'
+import {landscape} from './landscape'
+import {rad,deck,type View} from './model'
+
+const noise=`
+float hash(vec2 p){
+ vec3 p3=fract(p.xyx*.1031);
+ p3+=dot(p3,p3.yzx+33.33);
+ return fract((p3.x+p3.y)*p3.z);
+}
+float noise2(vec2 p){
+ vec2 i=floor(p), u=fract(p); u=u*u*(3.-2.*u);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
+}
+float fbm(vec2 p){
+ float f=0.;
+ float a=.57;
+ for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
+ return f;
+}`
+function atmosphere(scene:T.Scene){
+ const sky=new T.Mesh(new T.SphereGeometry(2050,32,16),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,
+  vertexShader:`varying vec3 dir;void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 dir;${noise}
+  void main(){
+   vec3 v=normalize(dir);
+   float h=max(.001,v.y);
+   vec3 col=mix(vec3(.94,.861,.725),vec3(.208,.517,.697),pow(smoothstep(0.,.65,h),.35));
+   vec2 p=v.xz/(h+.046)*1.51;
+   float clouds=fbm(p+fbm(p*.7));
+   float shape=smoothstep(.48,.72,clouds)*smoothstep(.005,.14,h);
+   col=mix(col,mix(vec3(.86,.858,.81),vec3(1.,.98,.92),smoothstep(.51,.8,clouds)),shape*.9);
+   float sun=max(0.,dot(v,normalize(vec3(.6,.6,-.46))));
+   gl_FragColor=vec4(col+vec3(1.,.86,.57)*(.49*pow(sun,14.)+.65*pow(sun,280.)),1.);
+  }`
+ }))
+ sky.renderOrder=-10
+ scene.add(sky)
+ const mirror=new T.WebGLRenderTarget(640,384)
+ mirror.texture.colorSpace=T.SRGBColorSpace
+ const reflection=new T.PerspectiveCamera()
+ const water=new T.Mesh(new T.PlaneGeometry(3200,440),new T.ShaderMaterial({
+  uniforms:{clock:{value:0},mirror:{value:mirror.texture},project:{value:new T.Matrix4()}},
+  vertexShader:`varying vec3 pos;void main(){pos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
+  fragmentShader:`varying vec3 pos;uniform float clock;uniform sampler2D mirror;uniform mat4 project;${noise}
+   void main(){
+    vec2 p=pos.xz;
+    float dist=length(cameraPosition-pos);
+    vec3 dir=normalize(cameraPosition-pos);
+    float f=fbm(p*vec2(1.1,4.6)+vec2(clock*.31,.04*clock));
+    float bank=abs(p.y+p.x*.1);
+    float shade=smoothstep(10.,32.,abs(p.x+9.+(f-.5)*6.))*(1.-smoothstep(42.,55.,bank+(f-.5)*10.));
+    vec3 col=mix(vec3(.19,.37,.36),vec3(.43,.635,.679),shade);
+    vec4 q=project*vec4(pos,1.);
+    vec2 uv=q.xy/q.w*.5+.5;
+    float r=noise2(p*vec2(2.,9.)+clock*.6);
+    uv.y+=.12*(f-.5)+.022*(r-.5);
+    uv.x+=.014*(f-.5);
+    vec3 refl=texture2D(mirror,uv).rgb;
+    col=mix(col*.86,sqrt(refl)*vec3(.72,.91,.97),clamp(.78-dir.y*.58,.22,.7));
+    col+=.12*(f-.45)+.21*smoothstep(.78,.9,f);
+    gl_FragColor=vec4(mix(col,vec3(.85,.85,.79),smoothstep(90.,560.,dist)),1.);
+   }`
+ }))
+ water.rotation.order='YXZ';water.rotation.x=-Math.PI/2;water.rotation.y=.09967;water.position.y=-8
+ scene.add(water)
+ return {sky,water,mirror,reflection}
+}
+export function world(canvas:HTMLCanvasElement){
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+ const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,2500)
+ const {sky,water,mirror,reflection}=atmosphere(scene)
+ scene.fog=new T.FogExp2(0xf3e8d4,.00148)
+ scene.add(new T.HemisphereLight(0xecf3ff,0xd7b290,1.53))
+ const sun=new T.DirectionalLight(0xffebcb,2.38)
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.bias=-.00022;sun.shadow.normalBias=.048
+ sun.shadow.camera.near=5;sun.shadow.camera.far=540
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+ renderer.shadowMap.autoUpdate=false
+ scene.add(sun,sun.target)
+ bridge();architecture();landscape();flush(scene)
+ // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
+ const processed=new Set<T.Material>()
+ scene.traverse(obj=>{
+  if(!(obj instanceof T.InstancedMesh)||processed.has(obj.material))return
+  processed.add(obj.material)
+  obj.material.onBeforeCompile=(s:{vertexShader:string,fragmentShader:string})=>{
+   s.vertexShader='varying vec3 vWorld;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    vWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    #include <project_vertex>`)
+   s.fragmentShader='varying vec3 vWorld;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 pt=vWorld.xz+vWorld.y*vec2(.723,1.);
+    vec2 uv=pt/vec2(1.25,.72);
+    vec2 edge=abs(fract(uv+.5)-.5)/max(fwidth(uv),vec2(.0001));
+    float seam=(1.-min(min(edge.x,edge.y),1.))*max(0.,1.-length(fwidth(uv))*5.);
+    float grit=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    diffuseColor.rgb*=.97+grit*.06-(vWorld.y<.08?.115*seam:0.);`)
+  }
+ })
+ let previous=""
+ const last=new T.Vector3(999,0,999)
+ const draw=(v:View,time:number)=>{
+  const w=innerWidth,h=innerHeight
+  if(w!==canvas.clientWidth||h!==canvas.clientHeight||canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){
+   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(2600000/(w*h))))
+   renderer.setSize(w,h,false)
+  }
+  camera.aspect=w/h;camera.fov=w<h?70:55;camera.updateProjectionMatrix()
+  camera.position.set(v.x,v.y+deck(v.x,v.z),v.z)
+  camera.rotation.set(v.pitch*rad,-v.yaw*rad,0,'YXZ')
+  sky.position.copy(camera.position)
+  if(last.distanceTo(camera.position)>27){
+   last.copy(camera.position)
+   const r=v.y>16?152:96
+   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r})
+   sun.shadow.camera.updateProjectionMatrix()
+   sun.target.position.set(v.x+Math.sin(v.yaw*rad)*24,0,v.z-Math.cos(v.yaw*rad)*24)
+   sun.position.copy(sun.target.position).add(new T.Vector3(164,175,-126))
+   renderer.shadowMap.needsUpdate=true
+  }
+  water.material.uniforms.clock.value=time*.001
+  const key=[v.x,v.z,v.y,v.pitch,v.yaw,camera.aspect].join('/')
+  if(key!==previous&&Math.abs(v.z+v.x*.1)<240){
+   previous=key
+   reflection.copy(camera);reflection.position.y=-16-camera.position.y
+   reflection.rotation.x*=-1;reflection.updateMatrixWorld()
+   water.material.uniforms.project.value.multiplyMatrices(reflection.projectionMatrix,reflection.matrixWorldInverse)
+   sky.position.copy(reflection.position);water.visible=false
+   renderer.setRenderTarget(mirror);renderer.render(scene,reflection);renderer.setRenderTarget(null)
+   sky.position.copy(camera.position);water.visible=true
+  }
+  renderer.render(scene,camera)
+ }
+ return draw
+}

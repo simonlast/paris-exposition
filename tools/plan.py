@@ -63,7 +63,7 @@ for side in (-1,1):
         add(61,'Boutiques du pont Alexandre III',side*11.25,centre,5.5,count*4.5,7,'shops',0,'A45530')
 # crop (407,1250). Long façades follow the river. 
 def cours(n,name,u,v,w,d,h=10,kind='hall',photo=''):
-    add(n,name,(748-u)*.47,(16-v)*.47,w*.47,d*.47,h,kind,-5.71,photo)
+    add(n,name,(748-u)*.47,(150-v)*.47,w*.47,d*.47,h,kind,-5.71,photo)
 for row in [
 (62,'Japon',606,312,65,48,9,'japan','A45712S'),(63,'Autriche',544,321,57,48),
 (64,'Monaco',651,368,84,30,9,'hall','A45403'),(65,'Suède',553,381,65,23,9,'colonnade','A45526'),
@@ -85,11 +85,11 @@ for row in [
 (103,'Pavillon nº 103',637,539,29,56),(106,'Pavillon du tourisme',833,541,24,47,23,'tourism'),
 (110,'Pavillon nº 110',1098,546,38,32),(114,'Pavillon nº 114',1159,524,43,43,11,'octagon')]:
     cours(*row)
-add('C','Porte de la Concorde',324,-219,25,25,20,'gate',-5.71,'A47212S')
-add('H','Porte d’honneur',0,-247,33,6,12,'honour')
+add('C','Porte de la Concorde',324,-155,25,25,20,'gate',-5.71,'A47212S')
+add('H','Porte d’honneur',0,-184,33,6,12,'honour')
 add('GP','Grand Palais',-99,-271,88,213,42,'palace',0,'A46143S')
 add('GP','Grand Palais · transept',-172,-277,58,75,27,'palace')
-add('PP','Petit Palais',92,-280,77,165,26,'petit')
+add('PP','Petit Palais',90,-281,77,135,26,'petit')
 # crop (1610,990). Western extension towards Alma
 for n,name,u,v,w,d in [(118,'Art en Alsace',150,532,39,16),(119,'Pavillon alsacien',204,546,34,37),
 (120,'Village français',390,525,116,29),(122,'Pavillon nº 122',281,481,68,39),

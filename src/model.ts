@@ -1,4 +1,4 @@
-import places from './places.json'
+import places from './places.json' with {type:'json'}
 export {places}
 export type Place = typeof places[number]
 export const rad = Math.PI/180
@@ -12,10 +12,9 @@ export function inside(p:Place,x:number,z:number,pad=.45){
   return dx<p.w/2+pad && dz<p.d/2+pad
 }
 export function walkable(x:number,z:number){
-  if(x< -834||x>366||z>625||z< -412|| (z>153&&Math.abs(x)>145) ||(z< -180&&x< -245) ||(z< -280&&x>185))return false
+  if(x< -834||x>366||z>625||z< -412|| (z-banks(x)>146&&Math.abs(x)>145) ||(z< -180&&x< -245) ||(z< -280&&x>185))return false
   const river=Math.abs(z-banks(x))
-  if(river<56 && Math.abs(x)>19.25 && Math.abs(x+231+.04*(z-23))>8.45)return false
-  if(river>=56 && river<58 && Math.abs(x)>19.25 && Math.abs(x+231+.04*(z-23))>8.45)return false
+  if(river<58 && Math.abs(x)>19.25 && Math.abs(x+231+.04*(z-23))>8.45)return false
   if(Math.abs(Math.abs(x)-24)<3 && Math.abs(Math.abs(z)-66)<3)return false
   return !places.some(p=>inside(p,x,z))
 }
@@ -26,14 +25,14 @@ function stop(name:string,zone:string,ref:string,photo:string,note:string,x:numb
 }
 // yaw zero faces the Grand Palais, +90 toward Concorde.
 export const stops=[
- stop('Pont Alexandre III','La Seine','61','A73764X','The bridge became a shopping street for the fair. Visitors could browse displays on both the road and river sides. The 44 shop units here follow the visitor guide count. Their finishes and distribution are provisional.',47,-101,27,-155,-12),
+ stop('Pont Alexandre III','La Seine','61','A73764X','The bridge became a shopping street for the fair. Visitors could browse displays on both the road and river sides. The 44 shop units here follow the visitor guide count. Their finishes and distribution are provisional.',70,94,29,-37,-11),
  stop('Rue des Boutiques','Pont Alexandre III','61','A45530','Look up at the changing heights of the shop fronts. Auguste Léon’s June view shows the scalloped roofline, shallow awnings and carved piers. The names on the model draw on surviving shop records. Their order is illustrative.',-3,-35,2,157,5),
  stop('Pavillon Primavera','Esplanade des Invalides','47','A47102S','The Printemps department store chose a round pavilion with a swelling, textured roof. Its silhouette distinguishes it from the stepped Pomone pavilion across the avenue.',0,97,2,-137,10),
  stop('Manufacture de Sèvres','Esplanade des Invalides','37','A45492','Two wings frame a water garden on the great axis of the exhibition. The view past the pool toward the Invalides is a useful test of the reconstructed scale.',0,239,3,180,0),
- stop('Hôtel du Collectionneur','Esplanade des Invalides','19','A45494','A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. Compare the model’s stepped white volumes with the photograph. Only the exterior is represented.',2,295,2,-137,7),
+ stop('Hôtel du Collectionneur','Esplanade des Invalides','19','A45494','A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. Compare the model’s stepped white volumes with the photograph. Only the exterior is represented.',2,305,2,-123,7),
  stop('Fontaine Lalique','Cour des Métiers','9','A45486','The glass fountain Les Sources de France rose in 17 octagonal tiers. Its 15-metre height is documented by the Musée Lalique. The individual glass figures remain to be modeled.',1,458,2,180,6),
- stop('Pavillon de la Pologne','Cours la Reine','66','A45677','The faceted lantern rises above a compact entrance on the Cours la Reine. The tower’s lattice and height are provisional readings of the photographs.',114,-196,2,145,14),
- stop('Porte de la Concorde','Cours la Reine','C','A47212S','This eastern entrance gathered a ring of high piers around an open space. The exact pier positions here are inferred from a view taken in October.',291,-208,2,73,11),
+ stop('Pavillon de la Pologne','Cours la Reine','66','A45677','The faceted lantern rises above a compact entrance on the Cours la Reine. The tower’s lattice and height are provisional readings of the photographs.',114,-132,2,152,14),
+ stop('Porte de la Concorde','Cours la Reine','C','A47212S','This eastern entrance gathered a ring of high piers around an open space. The exact pier positions here are inferred from a view taken in October.',291,-144,2,73,11),
  stop('Grand Palais','Rive droite','GP','A46143S','The existing exhibition hall held French and foreign sections. The master plan includes a separate inset for its first floor. The nave is blocked out here as an exterior landmark.',-4,-224,6,-67,9),
  stop('Village français','Rive droite','120','A48011','The western grounds continued past the Pont des Invalides. The village is represented by its overall plan envelope. Its lanes and individual buildings await more detailed tracing.',-380,-69,3,-43,5),
 ]
@@ -46,5 +45,5 @@ export function approach(p:Place):View{
     const x=p.x+r*Math.sin(a), z=p.z+r*Math.cos(a)
     if(walkable(x,z))return {x,z,y:1.72,yaw:-a/rad,pitch:Math.min(20,p.h*.65)}
   }
-  return {...stops[0],x:p.x,z:p.z-20,y:p.h+20,pitch:-45,yaw:180}
+  throw new Error('Unreachable location: '+p.name)
 }

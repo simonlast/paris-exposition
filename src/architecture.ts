@@ -17,7 +17,7 @@ function palace(w:number,d:number,h:number,c:number){
  for(let i=0;i<20;i++){
   const t=Math.PI*i/20,a=Math.PI*(i+1)/20
   const x=rw*Math.cos(t),y=17+rh*Math.sin(t),xx=rw*Math.cos(a),yy=17+rh*Math.sin(a)
-  beam(x,y,0,xx,yy,0,.8,d-12,i%2?0x65908a:0x719e9a)
+  box((x+xx)/2,(y+yy)/2-.4,0,Math.hypot(xx-x,yy-y)+.25,.8,d-12,i%2?0x65908a:0x719e9a,0,0,Math.atan2(yy-y,xx-x))
   box(x,y,0,.66,.67,d-10,0x42655d)
  }
  for(let j=0;j<d-15;j+=10)for(let i=0;i<12;i++){
@@ -125,7 +125,7 @@ function pavilion(p:Place){
   return
  }
  const low=['hotel','maitrise','pomone','poland','ussr','tourism','chalet','japan'].includes(kind)
- const height=low?Math.min(7,h*.68):h
+ const height=kind==='petit'?15:low?Math.min(7,h*.68):h
  box(0,0,0,w,height,d,c)
  box(0,0,0,w+.4,.55,d+.4,0x9f9079)
  box(0,height-.48,0,w+.44,.47,d+.44,stone)
@@ -169,9 +169,9 @@ function pavilion(p:Place){
    for(let i=-2;i<=2;i++)group(w*.37,0,0,90+i*22,()=>box(0,.4,4.78,1.2,6.64,.2,glass))
   }
  }else if(kind==='japan'||kind==='chalet'||kind==='petit'){
-  for(const s of both)box(0,height, s*d*.26,w+1,.47,d*.64,kind==='chalet'?0x857450:zinc,0,s*.52)
-  box(0,height,0,w*.99,d*.26,d*.49,c)
-  if(kind==='petit')oval(-w*.36,height-15,0,32,33,32,zinc)
+  for(const s of both)box(s*w*.26,height+w*.107,0,w*.59,.51,d+1,kind==='chalet'?0x857450:zinc,0,0,-s*.41)
+  box(0,height,0,w*.77,w*.109,d*.98,zinc)
+  if(kind==='petit'){drum(-w*.36,height,0,14,10,cream,24);oval(-w*.36,height+1,0,32,27,32,0x466b65);drum(-w*.36,height+27,0,2,5,gold)}
  }else if(kind==='tourism'){
   box(0,0,0,5,22,5,0xb3654b)
   box(0,21,0,7.7,2.4,7.7,cream)
