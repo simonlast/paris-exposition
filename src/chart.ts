@@ -183,5 +183,20 @@ export function chart(canvas: HTMLCanvasElement, mini = false) {
       ctx.fillText(metres + ' m', 24, height - 37)
     }
   }
-  return { draw, pan, fit, zoom, locate, unproject, pick, select: (p?: Place) => (selected = p) }
+  function snapshot() {
+    return [center.x, center.z, scale, selected ? places.indexOf(selected) : -1]
+      .map((v) => +v.toFixed(4))
+      .join(',')
+  }
+  return {
+    draw,
+    pan,
+    fit,
+    zoom,
+    locate,
+    unproject,
+    pick,
+    snapshot,
+    select: (p?: Place) => (selected = p),
+  }
 }

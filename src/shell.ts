@@ -37,7 +37,7 @@ export const shell = `
  <p>On touchscreens, drag to look and use the arrows to move. Choose a location on the map to jump there. The share button copies your camera position.</p>
  <h3>What’s reconstructed?</h3>
  <p>Plumet’s plan guides the layout. Buildings are simplified exterior studies. Most heights, colors, street details and figures are estimates. The archive includes views from multiple dates.</p>
- <div class="about">${link(sources[15][2], 'Research notes and credits')} ${link('https://github.com/simonlast/paris-exposition/issues/new', 'Send feedback')}</div>
+ <div class="about">${link(sources[15][2], 'Research notes and credits')} <a id="feedback" target="_blank" rel="noopener noreferrer">Report an issue ↗</a></div>
 </dialog>
 
 <output id="toast" hidden></output>`

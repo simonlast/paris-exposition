@@ -8,9 +8,22 @@ An explorable exterior study of the Paris decorative arts exhibition. The first 
 
 Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
 
-Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Photographs are not calibrated to the virtual camera. The share control copies the camera position and direction. For [feedback](https://github.com/simonlast/paris-exposition/issues/new), include this link and the relevant photograph number if one is available.
+Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Photographs are not calibrated to the virtual camera. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
 
 Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 80 local photographs are a subset of the 825 linked image records. The report plates are another catalogue, with 1,248 entries.
+
+## Reproduce a report
+
+After installing dependencies, run one command with the quoted link from the report. A temporary local server opens this checkout at the reported camera position, viewport, pixel ratio and touch setting. Panned maps, selected plots, archive tabs, searches, result pages, field notes and comparison opacity travel in the link. This captures a view, not the sequence of inputs leading to it.
+
+```sh
+npm run repro -- '<view link>'
+npm run repro -- 6
+npm run repro -- 6 --open
+npm run trace
+```
+
+A number selects a stop from 1 to 10. Add `--open` to interact and press Enter in the terminal to finish. Each run replaces the files in `.test/repro/`. The screenshot shows the rendered frame. The JSON file records both revisions, viewport and browser errors. The trace records the local run. The tool leaves Git untouched. To compare revisions, run the same link in each checkout and save the first capture before repeating. The live site loads the current deployment.
 
 ## Development
 
@@ -25,8 +38,8 @@ npm run check
 The check command type-checks and builds, verifies the spatial model and archive, then starts an ephemeral production preview under the Pages path for Playwright. It captures desktop and touch screenshots in .test/. Inspect all viewpoints for clipping, visibility, scale and overlap. To check the published version and measure moving frame times run the following.
 
 ```sh
-SITE_URL=https://simonlast.org/paris-exposition/ npm run test:e2e
-SITE_URL=https://simonlast.org/paris-exposition/ node tests/benchmark.mjs
+npm run test:live
+npm run bench
 ```
 
 Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Photos and indexes are local. The external archive and museum links remain third-party resources.

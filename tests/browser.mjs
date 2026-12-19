@@ -4,10 +4,13 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 
 // Exercise the compiled site below its repository path, just as Pages serves it.
-const server = process.env.SITE_URL
+const remote = process.argv.includes('--live')
+  ? 'https://simonlast.org/paris-exposition/'
+  : process.env.SITE_URL
+const server = remote
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
-const url = process.env.SITE_URL || server.resolvedUrls.local[0]
+const url = remote || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 const errors = []
 mkdirSync('.test', { recursive: true })
@@ -36,13 +39,21 @@ async function exercise(mobile) {
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
-    await page.waitForSelector('#results .photo', { state: 'attached' })
+    await page.waitForSelector('#query', { state: 'attached' })
     await page.evaluate(() => document.fonts.ready)
   }
   const share = async () => {
     await click('#share')
     await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
     return page.evaluate(() => navigator.clipboard.readText())
+  }
+  const reloadView = async () => {
+    const link = await share()
+    await page.goto('about:blank')
+    await page.goto(link)
+    await ready()
+    assert.equal(await share(), link)
+    return link
   }
   await page.goto(url)
   await ready()
@@ -70,14 +81,10 @@ async function exercise(mobile) {
     await page.mouse.move(800, 360, { steps: 5 })
     await page.mouse.up()
   }
-  const bookmark = await share()
+  const bookmark = await reloadView()
   const values = new URL(bookmark).hash.slice(1).split(',')
   assert.ok(+values[2] < 55, 'movement on the bridge')
   if (!mobile) assert.ok(Math.abs(+values[4]) > 5, 'drag rotation')
-  await page.goto('about:blank')
-  await page.goto(bookmark)
-  await ready()
-  assert.equal(await share(), bookmark)
   await shot('walking')
   console.log(name, 'walking and sharing passed')
   await click('#next')
@@ -88,6 +95,10 @@ async function exercise(mobile) {
   await page.locator('#opacity').focus()
   await page.keyboard.press('ArrowRight')
   assert.equal(await page.locator('#plate').evaluate((e) => e.style.opacity), '0.56')
+  if (!mobile) {
+    assert.match(await reloadView(), /opacity=56/)
+    assert.ok(await page.isVisible('#plate'))
+  }
   await click('#closeCompare')
   await click('#mini')
   await click('#zoomIn')
@@ -97,6 +108,10 @@ async function exercise(mobile) {
   await click('#find')
   await page.fill('#find', 'Pologne')
   await click('#list button')
+  if (mobile) {
+    assert.match(await reloadView(), /map=/)
+    assert.match(await page.innerText('#choice'), /Pologne/)
+  }
   await click('#openPhoto')
   await page.waitForFunction(() => document.querySelector('#lightbox img')?.naturalWidth > 0)
   await click('#closePhoto')
@@ -120,12 +135,18 @@ async function exercise(mobile) {
   assert.ok((await page.locator('#results a').count()) > 0)
   await click('[data-tab="2"]')
   await page.fill('#query', 'PLUMET')
+  if (!mobile) {
+    await reloadView()
+    assert.equal(await page.inputValue('#query'), 'PLUMET')
+  }
   assert.match(await page.getAttribute('#results a', 'href'), /cnum.cnam.fr/)
   await page.fill('#query', '')
   await click('[data-tab="3"]')
   assert.ok((await page.locator('#results a').count()) >= 15)
   await click('#guide')
   assert.ok(await page.isVisible('#help'))
+  const report = new URL(await page.getAttribute('#feedback', 'href'))
+  assert.match(report.searchParams.get('body'), /View: .*&build=.*&vp=/)
   await click('#closeHelp')
   await click('#brand')
   if (!mobile) {
@@ -152,6 +173,12 @@ try {
   await exercise(false)
   await exercise(true)
   assert.deepEqual(errors, [])
+} catch (error) {
+  for (const context of browser.contexts()) {
+    for (const page of context.pages())
+      await page.screenshot({ path: '.test/failure.jpg', timeout: 5000 }).catch(console.error)
+  }
+  throw error
 } finally {
   if (errors.length) console.error(errors)
   await browser.close()

@@ -155,6 +155,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
     const hits = records.filter((r) =>
       match(Array.isArray(r) ? r.join(' ') : [r.title, r.collection, r.author, r.id, r.date].join(' ')),
     )
+    page = Math.min(page, Math.max(0, Math.ceil(hits.length / 24) - 1))
     const slice = hits.slice(24 * page, 24 * page + 24)
     el('scope').textContent =
       (query.value ? hits.length + ' matches · ' : '') +
@@ -210,4 +211,20 @@ export function archive(data: Records, open: (p: Photo) => void) {
     display()
   }
   display()
+
+  return {
+    save(params: URLSearchParams) {
+      params.set('tab', String(tab))
+      params.set('page', String(page))
+      if (query.value) params.set('q', query.value.slice(0, 140))
+    },
+    restore(params: URLSearchParams) {
+      const t = Number(params.get('tab')),
+        n = Number(params.get('page'))
+      tab = tabs[t] ? t : 0
+      page = Number.isInteger(n) && n >= 0 ? n : 0
+      query.value = (params.get('q') || '').slice(0, 140)
+      display()
+    },
+  }
 }

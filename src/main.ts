@@ -2,6 +2,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
+import { bookmark, parseBookmark, revision } from './bookmark'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { icon, button, el, escape } from './icons'
@@ -237,50 +238,73 @@ el('fullscreen').onclick = async () => {
 }
 el('guide').onclick = () => {
   keys.clear()
+  const report = new URL('https://github.com/simonlast/paris-exposition/issues/new')
+  report.searchParams.set(
+    'body',
+    [
+      'What happened?',
+      '',
+      'What did you expect?',
+      '',
+      'Steps to reproduce',
+      '',
+      'View: ' + shareURL(),
+      'Build: ' + revision,
+    ].join('\n'),
+  )
+  el<HTMLAnchorElement>('feedback').href = report.href
   el<HTMLDialogElement>('help').showModal()
 }
 el('closeHelp').onclick = () => el<HTMLDialogElement>('help').close()
 
+let catalogue: ReturnType<typeof archive> | undefined
+function shareURL() {
+  const params = new URLSearchParams()
+  if (screen === 'map') params.set('map', map.snapshot())
+  if (screen === 'archive') catalogue?.save(params)
+  if (screen === 'explore') {
+    if (!el('notes').hidden) params.set('notes', '1')
+    if (!el('comparison').hidden) params.set('opacity', el<HTMLInputElement>('opacity').value)
+  }
+  return bookmark({ index, view, site, screen, air }, params)
+}
 el('share').onclick = async () => {
-  const url = new URL(location.href)
-  const { x, z, y, yaw, pitch } = view
-  url.hash = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
-    .map((v) => (typeof v === 'number' ? +v.toFixed(3) : v))
-    .join(',')
   try {
-    await navigator.clipboard.writeText(url.href)
+    await navigator.clipboard.writeText(shareURL())
     message('View link copied')
   } catch {
     message('Clipboard access is blocked. Allow clipboard access to share this view.')
   }
 }
 function restore() {
-  const parts = location.hash.slice(1).split(',')
-  const [i, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
-  if (
-    parts.length === 9 &&
-    stops[i] &&
-    [x, z, y, yaw, pitch, f, p].every(Number.isFinite) &&
-    x >= -840 &&
-    x <= 374 &&
-    z >= -424 &&
-    z <= 631 &&
-    y >= 1.7 &&
-    y <= 165 &&
-    Math.abs(pitch) <= 86 &&
-    (f || walkable(x, z))
-  ) {
-    index = i
-    view = { x, z, y, yaw, pitch }
-    air = !!f
-    site = places[p]
-    change(['map', 'archive'].includes(parts[8]) ? parts[8] : 'explore')
-    describe()
-    if (screen === 'map') {
-      map.locate(view, 1.6)
-      choose(site)
+  const state = parseBookmark(location.hash)
+  el('notes').hidden = true
+  if (!state) {
+    go(0)
+    return
+  }
+  index = state.index
+  view = state.view
+  air = state.air
+  site = state.site
+  change(state.screen)
+  describe()
+  const params = state.options
+  if (screen === 'map') {
+    const [x, z, scale, i] = (params.get('map') || '').split(',').map(Number)
+    if ([x, z, scale].every(Number.isFinite) && scale > 0 && scale <= 12) {
+      map.locate({ x, z }, scale)
+      choose(places[i])
     }
-  } else go(0)
+  }
+  if (screen === 'archive') catalogue?.restore(params)
+  if (screen === 'explore' && (params.has('notes') || params.has('opacity'))) {
+    showNotes()
+    if (params.has('opacity')) {
+      el<HTMLInputElement>('opacity').value = params.get('opacity')!
+      el('compare')?.click()
+    }
+  }
 }
 window.addEventListener('hashchange', restore)
 window.addEventListener('resize', () => {
@@ -291,8 +315,9 @@ restore()
 Promise.all(['images', 'plates'].map((name) => fetch('./data/' + name + '.json').then((r) => r.json())))
   .then(([images, plates]) => {
     data = { images, plates }
-    archive(data, preview)
-    if (!el('notes').hidden) showNotes()
+    catalogue = archive(data, preview)
+    if (location.hash) restore()
+    else if (!el('notes').hidden) showNotes()
   })
   .catch(() => {
     el('archive').innerHTML = '<p>The catalogue could not load. Reload the page to retry.</p>'

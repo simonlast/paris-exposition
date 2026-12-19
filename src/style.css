@@ -1085,3 +1085,6 @@ dt {
     bottom: calc(232px + env(safe-area-inset-bottom));
   }
 }
+#explore:has(#comparison:not([hidden])) :is(#mini, #pad) {
+  display: none !important;
+}

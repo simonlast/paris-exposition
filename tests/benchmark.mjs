@@ -5,7 +5,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-await page.goto(process.env.SITE_URL || 'http://localhost:5173')
+await page.goto(process.env.SITE_URL || 'https://simonlast.org/paris-exposition/')
 await page.waitForSelector('#load[hidden]', { state: 'attached' })
 console.log(
   await page.evaluate(() => {
@@ -19,7 +19,7 @@ for (let i = 0; i < 3; i++) {
   if (i === 2) await page.click('#next')
   await page.keyboard.down('w')
   console.log(
-    i,
+    ['Overview', 'On foot', 'Shopfronts'][i],
     await page.evaluate(async () => {
       let prev = performance.now(),
         start = prev,
