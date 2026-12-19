@@ -1,166 +1,227 @@
-import {box,group,drum,oval,beam,both,clump,cream,stone,dark,gold,trim,rnd,pick,zinc} from './kit'
-import {banks,deck,walkable} from './model'
-import {lamp} from './bridge'
+import {
+  box,
+  group,
+  drum,
+  oval,
+  beam,
+  both,
+  clump,
+  cream,
+  stone,
+  dark,
+  gold,
+  trim,
+  rnd,
+  pick,
+  zinc,
+} from './kit'
+import { banks, deck, walkable } from './model'
+import { lamp } from './bridge'
 
-const foliage=[0x657138,0x899544,0x4b652f,0x627839,0x566532,0x899342,0x414f28]
-function tree(x:number,z:number,h=10){
- const c=pick(foliage)
- drum(x,0,z,.037*h,h*.67,0x67543c,6,.53)
- clump(x,h*.28,z,h*.62,h*.71,h*.66,c)
- for(let j=0;j<14;j++){
-  const a=2.4*j,s=h*(.215+rnd()*.22),d=h*(.14+rnd()*.19)
-  clump(x+d*Math.sin(a),h*(.33+rnd()*.32),z+d*Math.cos(a),s,s*1.18,s,pick([c,c,pick(foliage)]))
- }
-}
-function bed(x:number,z:number,w:number,d:number){
- box(x,.015,z,w,.18,d,0xa59f74)
- box(x,.19,z,w-.29,.2,d-.29,0x71803d)
- for(const i of both){
-  box(x+i*(w/2-.43),.23,z,.58,.53,d-.39,0x445427)
-  box(x,.23,z+i*(d/2-.46),w-.39,.49,.57,0x56632b)
- }
- for(let j=0;j<Math.min(d,28);j++){
-  for(const i of both)clump(x+i*(w/2-1.28),.31,z+(j/d-.5)*(d-3),.68,.64,.84,pick([0xe4aa63,0xdd5443,0xffecd6,0xc35c3a]))
- }
-}
-function visitor(x:number,z:number){
- if(!walkable(x,z))return
- const h=.9+rnd()*.19
- const skin=pick([0xd79e70,0xe8b486,0xbc8259,0x815035]),dress=rnd()>.51
- const fabric=pick(dress?[0xad5642,0x264653,0xeace9b,0x7b8a77,0x9f6646]:[0x363737,0x525557,0x605447,0x524837,0xede4cf])
- const hat=pick([0x27292b,0xb8975d,0x382c25,0xe1c897])
- group(x,deck(x,z),z,rnd()*360,()=>{
-  for(const s of both){
-   beam(s*.096,.08,s*.1,s*.08,.84*h,0,.115,.135,dress?skin:fabric)
-   box(s*.096,0,s*.1,.135,.094,.25,0x423126)
-   beam(s*.175,1.32*h,0,s*.25,h*.77,-s*.07,.087,.108,fabric)
+const foliage = [0x657138, 0x899544, 0x4b652f, 0x627839, 0x566532, 0x899342, 0x414f28]
+function tree(x: number, z: number, h = 10) {
+  const c = pick(foliage)
+  drum(x, 0, z, 0.037 * h, h * 0.67, 0x67543c, 6, 0.53)
+  clump(x, h * 0.28, z, h * 0.62, h * 0.71, h * 0.66, c)
+  for (let j = 0; j < 14; j++) {
+    const a = 2.4 * j,
+      s = h * (0.215 + rnd() * 0.22),
+      d = h * (0.14 + rnd() * 0.19)
+    clump(
+      x + d * Math.sin(a),
+      h * (0.33 + rnd() * 0.32),
+      z + d * Math.cos(a),
+      s,
+      s * 1.18,
+      s,
+      pick([c, c, pick(foliage)]),
+    )
   }
-  if(dress)drum(0,.33*h,0,.265,.58*h,fabric,8,.69)
-  drum(0,.77*h,0,.206,.59*h,fabric,8,1.03)
-  oval(0,1.31*h,0,.25,.35,.266,skin)
-  drum(0,1.59*h,0,.24,.026,hat)
-  drum(0,1.6*h,0,.157,.112,hat)
- })
 }
-function flag(x:number,z:number){
- drum(x,0,z,.065,10.5,dark,8)
- oval(x,10.45,z,.24,.28,.24,gold)
- for(let i=0;i<15;i++){
-  const t=i*.22
-  box(x+t,7.95+.09*Math.sin(t*2)-t*.083,z+Math.sin(t*2)*.22,.245,2.24,.04,[0x203f74,0xfff7dc,0xcf3930][Math.floor(i/5)],23*Math.cos(t*2))
- }
-}
-function city(x:number,z:number,w:number,d:number,h:number,side:number){
- group(x,0,z,side,()=>{
-  const c=pick([0xdbc7aa,0xe7d6bd,0xc8b496,0xd9c6b1])
-  box(0,0,0,w,h,d,c)
-  box(0,h,0,w+.55,.61,d+.53,cream)
-  box(0,h+.6,0,w-1.3,4,d-2,zinc)
-  for(let j=-w/2+2;j<w/2;j+=4.4){
-   box(j,3,d/2,1.74,h-4,.1,0x5a5d59)
-   box(j,h+1,d/2-.78,1.53,1.94,.9,stone)
-   if(rnd()>.68)box(j,h+4,3,1.2,2.3,2,0xab9177)
+function bed(x: number, z: number, w: number, d: number) {
+  box(x, 0.015, z, w, 0.18, d, 0xa59f74)
+  box(x, 0.19, z, w - 0.29, 0.2, d - 0.29, 0x71803d)
+  for (const i of both) {
+    box(x + i * (w / 2 - 0.43), 0.23, z, 0.58, 0.53, d - 0.39, 0x445427)
+    box(x, 0.23, z + i * (d / 2 - 0.46), w - 0.39, 0.49, 0.57, 0x56632b)
   }
-  for(let i=6;i<h;i+=3.7)box(0,i,d/2,w,1.03,.5,c)
- })
+  for (let j = 0; j < Math.min(d, 28); j++) {
+    for (const i of both)
+      clump(
+        x + i * (w / 2 - 1.28),
+        0.31,
+        z + (j / d - 0.5) * (d - 3),
+        0.68,
+        0.64,
+        0.84,
+        pick([0xe4aa63, 0xdd5443, 0xffecd6, 0xc35c3a]),
+      )
+  }
 }
-export function landscape(){
- for(const s of both){
-  // The river is canted relative to the axis. Slabs meet the ends of the bridge.
-  group(0,0,s*56,-5.71059,()=>{
-   box(0,-10,s*601,3200,10,1202,0xd8c6a8)
-   box(0,-9,s*.4,2400,9,1.46,0xb9a482)
-   for(const x of [-580,581])box(x,0,0,1103,1,.53,stone)
-   for(let i=-870;i<455;i+=8){
-    if(Math.abs(i)>30&&Math.abs(i+231)>13)box(i,0,0,.75,1.35,.75,cream)
-   }
-  })
-  for(const k of both){
-   group(133*k,0,s*56+banks(133*k),-5.71059,()=>{
-    box(0,-9,-s*3.4,207,3.12,6.9,0xcbbca3)
-    box(0,-6.25,-s*6.8,206,.52,.39,trim)
-    for(let i=-101;i<=103;i+=5){
-     box(i,-5.95,-s*.32,.57,6,.68,stone)
-     box(i,-5.92,-s*6,.37,.54,.4,dark)
+function visitor(x: number, z: number) {
+  if (!walkable(x, z)) return
+  const h = 0.9 + rnd() * 0.19
+  const skin = pick([0xd79e70, 0xe8b486, 0xbc8259, 0x815035]),
+    dress = rnd() > 0.51
+  const fabric = pick(
+    dress
+      ? [0xad5642, 0x264653, 0xeace9b, 0x7b8a77, 0x9f6646]
+      : [0x363737, 0x525557, 0x605447, 0x524837, 0xede4cf],
+  )
+  const hat = pick([0x27292b, 0xb8975d, 0x382c25, 0xe1c897])
+  group(x, deck(x, z), z, rnd() * 360, () => {
+    for (const s of both) {
+      beam(s * 0.096, 0.08, s * 0.1, s * 0.08, 0.84 * h, 0, 0.115, 0.135, dress ? skin : fabric)
+      box(s * 0.096, 0, s * 0.1, 0.135, 0.094, 0.25, 0x423126)
+      beam(s * 0.175, 1.32 * h, 0, s * 0.25, h * 0.77, -s * 0.07, 0.087, 0.108, fabric)
     }
-    for(let i=1;i<=7;i++)box(0,-i*.81,-s*.27,206,.05,.31,0x9c846e)
-   })
-  }
-  for(let j=-36;j<27;j++){
-   if(Math.abs(j)<3||Math.abs(j+16)<2)continue
-   const x=j*15,z=banks(x)+s*62
-   if(walkable(x,z)&&Math.abs(x)>104)tree(x,z,8+rnd()*6)
-   else if(walkable(x,z))lamp(x,z)
-  }
-  for(let j=0;j<38;j++){
-   const x=j*27-565
-   if(Math.abs(x)>185)city(x,banks(x)+s*(164+rnd()*14),26,26,15+rnd()*10,s>0?180:0)
-  }
-  for(let j=0;j<19;j++){
-   const z=160+j*27
-   city(s*178,z,26,25,16+rnd()*9,s>0?90:-90)
-  }
-  for(let j=0;j<10;j++){
-   const z=84+j*13
-   for(const x of [88,103,118,134])tree(s*x+rnd()*7,z,10+rnd()*7)
-  }
-  for(let j=0;j<25;j++){
-   const z=152+j*18
-   if(Math.abs(z-290)>14&&Math.abs(z-410)>15)
-    for(const x of [76,93,111])tree(s*x+rnd()*3,z,12+rnd()*7)
-  }
-  for(const z of [94,142,186,219,253,282,315,357,404,445,481]){
-   const x=s*(z<244?7.7:11.3)
-   lamp(x,z,6.3,0,true)
-   if(z===94||z===253||z===481)flag(x+s*2,z)
-  }
-  for(const z of [120,156,197,226])bed(15*s,z,9,16)
-  for(const z of [323,354,382,411,447]){
-   bed(8.3*s,z,4,19)
-   for(const t of [-5,5])drum(8.3*s,.4,z+t,1.12,3.7,0x435226,9,.08)
-  }
-  for(const x of [-67,-52,-42,42,52,67]){
-   const z=banks(x)+s*66
-   if(walkable(x,z))tree(x,z,8+rnd()*4)
-  }
-  for(const x of [-31,31])flag(x,s*77)
-  for(let x=-217;x<318;x+=9){
-   if(Math.abs(x)<29)continue
-   const z=banks(x)-135+s*8
-   if(walkable(x,z))tree(x,z,8+rnd()*5)
-  }
-  for(let x=-640;x<332;x+=14){
-   if(Math.abs(x)<31)continue
-   const z=banks(x)-168+s*6
-   if(walkable(x,z))tree(x,z,10+rnd()*7)
-  }
- }
- for(let i=-19;i<=19;i++)city(i*27,-470+rnd()*12,26,23,14+rnd()*9,0)
- for(let i=0;i<125;i++){
-  const z=rnd()*550-70,x=(rnd()-.5)*(Math.abs(z)<70?14:23)
-  visitor(x,z)
-  if(i%3===0)visitor(x+.75,z-.25)
- }
- for(let i=0;i<93;i++){
-  const x=rnd()*495-205
-  visitor(x,banks(x)-133+(rnd()-.5)*12)
- }
- group(-231,0,23,2.29,()=>{
-  box(0,-1,0,18,1,138,stone)
-  for(let i=-2;i<=2;i++)box(0,-9,26*i,19,8,4,stone)
-  for(const s of both)box(8.86*s,0,0,.37,1.04,136,stone)
- })
- // Distant landmark west-southwest. Approximate lattice silhouette.
- group(-1395,0,476,32,()=>{
-  const profile=[[0,61],[57,35],[115,17],[180,8],[275,2]]
-  for(const k of [0,90,180,270])group(0,0,0,k,()=>{
-   for(let i=0;i<4;i++){
-    const [y,w]=profile[i],[Y,W]=profile[i+1]
-    beam(w,y,w,W,Y,W,w*.21+2,w*.21+2,0x6c5b49)
-    if(i>0)beam(w,y,w,-W,Y,W,2,2,0x6c5b49)
-    if(i===1||i===2)box(0,y,w,2*w+7,5,6,0x73604d)
-   }
+    if (dress) drum(0, 0.33 * h, 0, 0.265, 0.58 * h, fabric, 8, 0.69)
+    drum(0, 0.77 * h, 0, 0.206, 0.59 * h, fabric, 8, 1.03)
+    oval(0, 1.31 * h, 0, 0.25, 0.35, 0.266, skin)
+    drum(0, 1.59 * h, 0, 0.24, 0.026, hat)
+    drum(0, 1.6 * h, 0, 0.157, 0.112, hat)
   })
-  drum(0,269,0,9,11,0x66584d);drum(0,280,0,3,25,dark)
- })
+}
+function flag(x: number, z: number) {
+  drum(x, 0, z, 0.065, 10.5, dark, 8)
+  oval(x, 10.45, z, 0.24, 0.28, 0.24, gold)
+  for (let i = 0; i < 15; i++) {
+    const t = i * 0.22
+    box(
+      x + t,
+      7.95 + 0.09 * Math.sin(t * 2) - t * 0.083,
+      z + Math.sin(t * 2) * 0.22,
+      0.245,
+      2.24,
+      0.04,
+      [0x203f74, 0xfff7dc, 0xcf3930][Math.floor(i / 5)],
+      23 * Math.cos(t * 2),
+    )
+  }
+}
+function city(x: number, z: number, w: number, d: number, h: number, side: number) {
+  group(x, 0, z, side, () => {
+    const c = pick([0xdbc7aa, 0xe7d6bd, 0xc8b496, 0xd9c6b1])
+    box(0, 0, 0, w, h, d, c)
+    box(0, h, 0, w + 0.55, 0.61, d + 0.53, cream)
+    box(0, h + 0.6, 0, w - 1.3, 4, d - 2, zinc)
+    for (let j = -w / 2 + 2; j < w / 2; j += 4.4) {
+      box(j, 3, d / 2, 1.74, h - 4, 0.1, 0x5a5d59)
+      box(j, h + 1, d / 2 - 0.78, 1.53, 1.94, 0.9, stone)
+      if (rnd() > 0.68) box(j, h + 4, 3, 1.2, 2.3, 2, 0xab9177)
+    }
+    for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
+  })
+}
+export function landscape() {
+  for (const s of both) {
+    // The river is canted relative to the axis. Slabs meet the ends of the bridge.
+    group(0, 0, s * 56, -5.71059, () => {
+      box(0, -10, s * 601, 3200, 10, 1202, 0xd8c6a8)
+      box(0, -9, s * 0.4, 2400, 9, 1.46, 0xb9a482)
+      for (const x of [-580, 581]) box(x, 0, 0, 1103, 1, 0.53, stone)
+      for (let i = -870; i < 455; i += 8) {
+        if (Math.abs(i) > 30 && Math.abs(i + 231) > 13) box(i, 0, 0, 0.75, 1.35, 0.75, cream)
+      }
+    })
+    for (const k of both) {
+      group(133 * k, 0, s * 56 + banks(133 * k), -5.71059, () => {
+        box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
+        box(0, -6.25, -s * 6.8, 206, 0.52, 0.39, trim)
+        for (let i = -101; i <= 103; i += 5) {
+          box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
+          box(i, -5.92, -s * 6, 0.37, 0.54, 0.4, dark)
+        }
+        for (let i = 1; i <= 7; i++) box(0, -i * 0.81, -s * 0.27, 206, 0.05, 0.31, 0x9c846e)
+      })
+    }
+    for (let j = -36; j < 27; j++) {
+      if (Math.abs(j) < 3 || Math.abs(j + 16) < 2) continue
+      const x = j * 15,
+        z = banks(x) + s * 62
+      if (walkable(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
+      else if (walkable(x, z)) lamp(x, z)
+    }
+    for (let j = 0; j < 38; j++) {
+      const x = j * 27 - 565
+      if (Math.abs(x) > 185)
+        city(x, banks(x) + s * (164 + rnd() * 14), 26, 26, 15 + rnd() * 10, s > 0 ? 180 : 0)
+    }
+    for (let j = 0; j < 19; j++) {
+      const z = 160 + j * 27
+      city(s * 178, z, 26, 25, 16 + rnd() * 9, s > 0 ? 90 : -90)
+    }
+    for (let j = 0; j < 10; j++) {
+      const z = 84 + j * 13
+      for (const x of [88, 103, 118, 134]) tree(s * x + rnd() * 7, z, 10 + rnd() * 7)
+    }
+    for (let j = 0; j < 25; j++) {
+      const z = 152 + j * 18
+      if (Math.abs(z - 290) > 14 && Math.abs(z - 410) > 15)
+        for (const x of [76, 93, 111]) tree(s * x + rnd() * 3, z, 12 + rnd() * 7)
+    }
+    for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
+      const x = s * (z < 244 ? 7.7 : 11.3)
+      lamp(x, z, 6.3, 0, true)
+      if (z === 94 || z === 253 || z === 481) flag(x + s * 2, z)
+    }
+    for (const z of [120, 156, 197, 226]) bed(15 * s, z, 9, 16)
+    for (const z of [323, 354, 382, 411, 447]) {
+      bed(8.3 * s, z, 4, 19)
+      for (const t of [-5, 5]) drum(8.3 * s, 0.4, z + t, 1.12, 3.7, 0x435226, 9, 0.08)
+    }
+    for (const x of [-67, -52, -42, 42, 52, 67]) {
+      const z = banks(x) + s * 66
+      if (walkable(x, z)) tree(x, z, 8 + rnd() * 4)
+    }
+    for (const x of [-31, 31]) flag(x, s * 77)
+    for (let x = -217; x < 318; x += 9) {
+      if (Math.abs(x) < 29) continue
+      const z = banks(x) - 135 + s * 8
+      if (walkable(x, z) && x < 306) tree(x, z, 8 + rnd() * 5)
+    }
+    for (let x = -640; x < 332; x += 14) {
+      if (Math.abs(x) < 31) continue
+      const z = banks(x) - 168 + s * 6
+      if (walkable(x, z)) tree(x, z, 10 + rnd() * 7)
+    }
+  }
+  for (let i = -19; i <= 19; i++) city(i * 27, -470 + rnd() * 12, 26, 23, 14 + rnd() * 9, 0)
+  for (let i = 0; i < 125; i++) {
+    const z = rnd() * 550 - 70,
+      x = (rnd() - 0.5) * (Math.abs(z) < 70 ? 14 : 23)
+    visitor(x, z)
+    if (i % 3 === 0) visitor(x + 0.75, z - 0.25)
+  }
+  for (let i = 0; i < 93; i++) {
+    const x = rnd() * 495 - 205
+    visitor(x, banks(x) - 133 + (rnd() - 0.5) * 12)
+  }
+  group(-231, 0, 23, 2.29, () => {
+    box(0, -1, 0, 18, 1, 138, stone)
+    for (let i = -2; i <= 2; i++) box(0, -9, 26 * i, 19, 8, 4, stone)
+    for (const s of both) box(8.86 * s, 0, 0, 0.37, 1.04, 136, stone)
+  })
+  // Distant landmark west-southwest. Approximate lattice silhouette.
+  group(-1395, 0, 476, 32, () => {
+    const profile = [
+      [0, 61],
+      [57, 35],
+      [115, 17],
+      [180, 8],
+      [275, 2],
+    ]
+    for (const k of [0, 90, 180, 270])
+      group(0, 0, 0, k, () => {
+        for (let i = 0; i < 4; i++) {
+          const [y, w] = profile[i],
+            [Y, W] = profile[i + 1]
+          beam(w, y, w, W, Y, W, w * 0.21 + 2, w * 0.21 + 2, 0x6c5b49)
+          if (i > 0) beam(w, y, w, -W, Y, W, 2, 2, 0x6c5b49)
+          if (i === 1 || i === 2) box(0, y, w, 2 * w + 7, 5, 6, 0x73604d)
+        }
+      })
+    drum(0, 269, 0, 9, 11, 0x66584d)
+    drum(0, 280, 0, 3, 25, dark)
+  })
 }

@@ -1,0 +1,150 @@
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+import { strict as assert } from 'node:assert'
+import { mkdirSync } from 'node:fs'
+
+// Exercise the compiled site below its repository path, just as Pages serves it.
+const server = process.env.SITE_URL
+  ? null
+  : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
+const url = process.env.SITE_URL || server.resolvedUrls.local[0]
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const errors = []
+mkdirSync('.test', { recursive: true })
+
+async function exercise(mobile) {
+  const page = await browser.newPage({
+    viewport: mobile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
+    hasTouch: mobile,
+    isMobile: mobile,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  page.setDefaultTimeout(45000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+  })
+  const name = mobile ? 'touch' : 'desktop'
+  const click = (selector) => (mobile ? page.tap(selector) : page.click(selector))
+  const title = () => page.textContent('#title')
+  const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
+  const ready = async () => {
+    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    await page.waitForSelector('#results .photo', { state: 'attached' })
+    await page.evaluate(() => document.fonts.ready)
+  }
+  const share = async () => {
+    await click('#share')
+    await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
+    return page.evaluate(() => navigator.clipboard.readText())
+  }
+  await page.goto(url)
+  await ready()
+  assert.equal(await title(), 'Pont Alexandre III')
+  await shot('initial')
+  await click('#walk')
+  assert.match(await page.textContent('#walk'), /Aerial view/)
+  if (mobile) {
+    const cd = await page.context().newCDPSession(page)
+    const bounds = await page.locator('[data-key="w"]').boundingBox()
+    const touchPoints = [{ x: bounds.x + 21, y: bounds.y + 21 }]
+    await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+    await page.waitForTimeout(500)
+    await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  } else {
+    await page.keyboard.down('w')
+    await page.waitForTimeout(650)
+    await page.keyboard.up('w')
+    await page.mouse.move(680, 385)
+    await page.mouse.down()
+    await page.mouse.move(800, 360, { steps: 5 })
+    await page.mouse.up()
+  }
+  const bookmark = await share()
+  const values = new URL(bookmark).hash.slice(1).split(',')
+  assert.ok(+values[2] < 54.95, 'movement on the bridge')
+  if (!mobile) assert.ok(Math.abs(+values[4]) > 5, 'drag rotation')
+  await page.goto('about:blank')
+  await page.goto(bookmark)
+  await ready()
+  assert.equal(await share(), bookmark)
+  await shot('walking')
+  await click('#next')
+  assert.equal(await title(), 'Rue des Boutiques')
+  await click('#details')
+  await click('#compare')
+  assert.ok(await page.isVisible('#plate'))
+  await page.locator('#opacity').focus()
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('#plate').evaluate((e) => e.style.opacity), '0.56')
+  await click('#closeCompare')
+  await click('#mini')
+  await click('#zoomIn')
+  await click('#zoomOut')
+  await click('#fit')
+  await shot('map')
+  await click('#find')
+  await page.fill('#find', 'Pologne')
+  await click('#list button')
+  await click('#openPhoto')
+  await page.waitForFunction(() => document.querySelector('#lightbox img')?.naturalWidth > 0)
+  await click('#closePhoto')
+  await click('#jump')
+  assert.equal(await title(), 'Pologne')
+  await shot('poland')
+  await click('#archiveBtn')
+  await page.waitForFunction(() => document.querySelector('.photo img')?.naturalWidth > 0)
+  await shot('archive')
+  await click('#nextPage')
+  await click('#back')
+  await page.fill('#query', 'A45486')
+  await click('.photo')
+  await click('#goPhoto')
+  assert.equal(await title(), 'Fontaine Lalique')
+  await click('#archiveBtn')
+  await page.fill('#query', '')
+  await click('[data-tab="1"]')
+  await page.fill('#query', 'pont alexandre')
+  assert.ok((await page.locator('#results a').count()) > 0)
+  await click('[data-tab="2"]')
+  await page.fill('#query', 'PLUMET')
+  assert.match(await page.getAttribute('#results a', 'href'), /cnum.cnam.fr/)
+  await page.fill('#query', '')
+  await click('[data-tab="3"]')
+  assert.ok((await page.locator('#results a').count()) >= 15)
+  await click('#guide')
+  assert.ok(await page.isVisible('#help'))
+  await click('#closeHelp')
+  await click('#brand')
+  if (!mobile) {
+    const names = new Set()
+    for (let i = 0; i < 10; i++) {
+      names.add(await title())
+      await click('#details')
+      await page.waitForFunction(() => document.querySelector('#enlarge img')?.naturalWidth > 0)
+      await click('#closeNotes')
+      await shot('stop-' + i)
+      await click('#next')
+    }
+    assert.equal(names.size, 10)
+    await page.keyboard.press('m')
+    await page.waitForSelector('#plan')
+    await page.keyboard.press('m')
+    await page.waitForSelector('#view')
+  }
+  await page.close()
+  console.log(name, 'passed')
+}
+try {
+  console.log('Checking', url)
+  await exercise(false)
+  await exercise(true)
+  assert.deepEqual(errors, [])
+} finally {
+  if (errors.length) console.error(errors)
+  await browser.close()
+  if (server) await server.close()
+}

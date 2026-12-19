@@ -17,7 +17,7 @@ Independent scale checks against [© OpenStreetMap contributors](https://www.ope
 | To Grenelle | 1236 | 581 | 583 |
 | Lateral offset to pont des Invalides | 490 | 230 | 231 |
 
-Do not extrapolate metre-level accuracy to individual structures. Road widths, river edges, distorted printing, simplified volumes, labels and plan revisions can introduce much larger errors. Rectangles bound complex footprints. PC coordinates at most precise to a few metres. Sèvres splits into wings. The Grand Palais transept and the four runs of shops per side are interpretive subdivisions. Lettered suffixes are local identifiers. Number associations on the small Cours-la-Reine plots, outer galleries, western extension and unkeyed structures need another source. Distinct research for the colonial displays and the people represented there is still needed. The map uses historical French labels to identify the exhibits.
+Do not extrapolate metre-level accuracy to individual structures. Road widths, river edges, distorted printing, simplified volumes, labels and plan revisions can introduce much larger errors. Rectangles bound complex footprints. Individual plot coordinates are estimates. Sèvres splits into wings. The Grand Palais transept and the four runs of shops per side are interpretive subdivisions. Lettered suffixes are local identifiers. Number associations on the small Cours-la-Reine plots, outer galleries, western extension and unkeyed structures need another source. Distinct research for the colonial displays and the people represented there is still needed. The map uses historical French labels to identify the exhibits.
 
 ## Credits and reproducibility
 
