@@ -1,0 +1,45 @@
+# Paris 1925
+
+[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Project plan](PLAN.md)
+
+An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
+
+## Explore
+
+Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
+
+Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Photographs are not calibrated to the virtual camera. The share control copies the camera position and direction. For [feedback](https://github.com/simonlast/paris-exposition/issues/new), include this link and the relevant photograph number if one is available.
+
+Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 80 local photographs are a subset of the 825 linked image records. The report plates are another catalogue, with 1,248 entries.
+
+## Development
+
+Use Node 24 and Google Chrome. The site needs WebGL 2. No backend, API keys or database service are required.
+
+```sh
+npm ci
+npm run dev
+npm run check
+```
+
+The check command type-checks and builds, verifies the spatial model and archive, then starts an ephemeral production preview under the Pages path for Playwright. It captures desktop and touch screenshots in .test/. Inspect all viewpoints for clipping, visibility, scale and overlap. To check the published version and measure moving frame times run the following.
+
+```sh
+SITE_URL=https://simonlast.org/paris-exposition/ npm run test:e2e
+SITE_URL=https://simonlast.org/paris-exposition/ node tests/benchmark.mjs
+```
+
+Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Photos and indexes are local. The external archive and museum links remain third-party resources.
+
+## Architecture
+
+- **Space**. tools/plan.py transcribes the source document into src/places.json. src/model.ts owns the metre-scale convention, collision tests, viewpoints and approaches. src/chart.ts draws both maps from the same data.
+- **Scene**. src/world.ts owns the Three.js renderer, camera, sky, light and reflected river. src/kit.ts batches repeated geometry in spatial groups. Bridge, building and landscape constructors are independent of the catalogue and UI. Static shadows and reflections are reused. The renderer caps frame resolution and reduces idle redraws.
+- **Interaction**. src/main.ts coordinates the active view. src/controls.ts handles input, src/directory.ts handles map navigation and src/references.ts handles the archive and credits.
+- **Evidence**. Regenerate and inspect the catalogues using the [research instructions](research/README.md). No Python packages are needed for the site build.
+
+## Next fidelity pass
+
+Choose one short section of the bridge. Match the 1925 sightlines and measure the shop bays before adding fine geometry. Test glTF models, physically based materials and compressed textures at walking distance. Preserve the collision envelopes, primary-source records and world coordinates when replacing a model. Profile frame time, download size and memory on the same route after each change. Target 16.7 ms per moving frame on a reference desktop and check actual phones separately.
+
+Present figures are static scale markers. Future visitor work should start with a small group following walkable paths, with skeletal animation and localized, spatialized conversations. Test interactions between visitors and their surroundings on that route before scaling up the population. Interiors, crowds, voices, full landscaping and calibrated historical camera matches are outside this release.

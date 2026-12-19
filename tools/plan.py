@@ -42,10 +42,13 @@ axis('37a','Jardin des Nymphéas',326,700,47,47,1,'pool','A45492')
 axis('37b','Bassin de l’Esplanade',325,645,29,29,1,'pool')
 axis(39,'Studium Louvre',414,777,42,42,11,'louvre','A45506')
 axis(40,'La Maîtrise · Galeries Lafayette',238,779,42,42,11,'maitrise','A47095')
-for j,v in enumerate([829,976]):
-    for u in [290,365]:axis([43,46][j],['Porcelaine de Copenhague','Ganterie de Grenoble'][j],u,v,26,33,6,'hall','' if not j else 'A47967S')
+axis(42,'Pavillon nº 42',290,829,26,33,6)
+axis(41,'Pavillon nº 41',365,829,26,33,6)
+axis(46,'Ganterie de Grenoble',290,976,26,33,6,'hall','A47967S')
+axis(45,'Pavillon nº 45',365,976,26,33,6)
 for v in [868,940]:
-    for u in [237,416]:axis(44,'Magasins de la Place Clichy',u,v,26,30,6,'octagon','A45568S')
+    axis(44,'Magasins de la Place Clichy',237,v,26,30,6,'octagon','A45568S')
+    axis(43,'Porcelaine de Copenhague',416,v,26,30,6,'octagon')
 axis(47,'Primavera · Printemps',416,1022,44,44,12,'primavera','A47102S')
 axis(48,'Pomone · Au Bon Marché',242,1030,44,44,11,'pomone','A45587S')
 for n,u,v,d in [(49,463,880,230),(50,192,897,264)]:
@@ -66,16 +69,16 @@ def cours(n,name,u,v,w,d,h=10,kind='hall',photo=''):
     add(n,name,(748-u)*.47,(150-v)*.47,w*.47,d*.47,h,kind,-5.71,photo)
 for row in [
 (62,'Japon',606,312,65,48,9,'japan','A45712S'),(63,'Autriche',544,321,57,48),
-(64,'Monaco',651,368,84,30,9,'hall','A45403'),(65,'Suède',553,381,65,23,9,'colonnade','A45526'),
-(66,'Pologne',484,390,26,26,23,'poland','A45677'),(67,'Pays-Bas',412,398,66,23,12),
-('67b','Pavillon du Cours',313,409,82,22),( '67a','Pavillon du Cours',215,421,73,21),
+(62,'Japon',651,368,84,30,9,'japan','A45712S'),(63,'Autriche',553,381,65,23),
+(64,'Monaco',484,390,26,26,9,'hall','A45403'),(65,'Suède',412,398,66,23,9,'colonnade','A45526'),
+(66,'Pologne',313,409,82,22,23,'poland','A45677'),(67,'Pays-Bas',215,421,73,21,12),
 (68,'Tchécoslovaquie',118,434,75,22),(69,'Provence',130,504,83,22,7,'chalet','A45402'),
 (70,'Pavillon nº 70',262,487,64,23),(71,'Pavillon nº 71',336,479,54,21),
 (72,'Pavillon nº 72',411,468,54,20),(73,'Pavillon nº 73',480,460,25,21),
-(75,'Belgique',545,453,75,22,12),(76,'Grande-Bretagne',659,438,85,23,12,'hall','A45687'),
-(76,'Grande-Bretagne',863,345,111,26,12),(76,'Grande-Bretagne',881,276,46,47,11),
-(78,'Turquie',979,267,43,48),(79,'Danemark',988,327,40,24),(80,'Grèce',1037,320,27,24),
-(81,'Suisse',1077,317,24,22),(82,'Pavillon nº 82',1118,313,28,22),(83,'Italie',852,415,87,28,13,'colonnade'),
+(74,'Pavillon nº 74',545,453,75,22),(75,'Belgique',659,438,85,23,12),
+(76,'Grande-Bretagne',863,345,111,26,12,'hall','A45687'),(76,'Grande-Bretagne',881,276,46,47,11),
+(78,'Turquie',979,267,43,48),(78,'Turquie',988,327,40,24),(79,'Danemark',1037,320,27,24),
+(80,'Grèce',1077,317,24,22),(81,'Suisse',1118,313,28,22),(82,'Pavillon nº 82',1155,309,21,21),(83,'Italie',852,415,87,28,13,'colonnade'),
 (84,'URSS',945,402,62,23,11,'ussr'),(85,'Fédération des artistes',1002,402,18,34),
 ('85b','Fédération des artistes',1029,398,18,34),(86,'Yougoslavie',1071,385,35,20),
 (87,'Espagne',1126,382,29,18),(88,'Roseraie du Luxembourg',1180,377,31,43,6,'octagon'),
