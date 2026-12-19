@@ -42,7 +42,7 @@ npm run test:live
 npm run bench
 ```
 
-Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Photos and indexes are local. The external archive and museum links remain third-party resources.
+Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Published share links include a revision query to refresh the entry page. Recent immutable assets remain available for six hours so that cached copies of the page can still load during deployment. Photos and indexes are local. The external archive and museum links remain third-party resources.
 
 ## Architecture
 

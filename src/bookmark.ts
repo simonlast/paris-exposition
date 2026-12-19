@@ -6,6 +6,7 @@ type State = { view: View; index: number; site?: Place; air: boolean; screen: st
 // Keep the core camera tuple readable. Optional panel state lives in the same fragment.
 export function bookmark({ view, index, site, air, screen }: State, options: URLSearchParams) {
   const url = new URL(location.pathname, location.origin)
+  if (revision !== 'local') url.searchParams.set('v', revision)
   const { x, z, y, yaw, pitch } = view
   const coords = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
     .map((v) => (typeof v === 'number' ? +v.toFixed(4) : v))

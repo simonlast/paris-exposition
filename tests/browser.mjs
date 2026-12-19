@@ -1,11 +1,13 @@
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 
 // Exercise the compiled site below its repository path, just as Pages serves it.
+const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
 const remote = process.argv.includes('--live')
-  ? 'https://simonlast.org/paris-exposition/'
+  ? 'https://simonlast.org/paris-exposition/?v=' + revision
   : process.env.SITE_URL
 const server = remote
   ? null
@@ -83,6 +85,11 @@ async function exercise(mobile) {
   }
   const bookmark = await reloadView()
   const values = new URL(bookmark).hash.slice(1).split(',')
+  if (process.argv.includes('--live') || process.env.VITE_BUILD) {
+    const build = process.env.VITE_BUILD?.slice(0, 12) || revision
+    assert.equal(new URL(bookmark).searchParams.get('v'), build)
+    assert.ok(bookmark.includes('build=' + build))
+  }
   assert.ok(+values[2] < 55, 'movement on the bridge')
   if (!mobile) assert.ok(Math.abs(+values[4]) > 5, 'drag rotation')
   await shot('walking')

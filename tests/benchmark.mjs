@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
 import { chromium } from 'playwright'
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -5,7 +7,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-await page.goto(process.env.SITE_URL || 'https://simonlast.org/paris-exposition/')
+await page.goto(process.env.SITE_URL || 'https://simonlast.org/paris-exposition/?v=' + revision)
 await page.waitForSelector('#load[hidden]', { state: 'attached' })
 console.log(
   await page.evaluate(() => {
