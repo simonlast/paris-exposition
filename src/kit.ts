@@ -1,0 +1,72 @@
+import * as T from 'three'
+import {rad} from './model'
+
+export const cream=0xf3e6cd,stone=0xe3cba8, trim=0xfff1d8, dark=0x263e40, gold=0xd69938, glass=0x385259, zinc=0x526570
+let seed=1925
+export function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+export const pick=<A>(a:A[])=>a[Math.floor(rnd()*a.length)]
+export const both=[-1,1]
+const paints=new Map<string,T.BufferGeometry>()
+const base=new T.MeshStandardMaterial({roughness:.88})
+const metal=new T.MeshStandardMaterial({roughness:.35,metalness:.23})
+const bins=new Map<string,{shape:T.BufferGeometry;metal:boolean;matrix:T.Matrix4[];colors:T.Color[]}>()
+let root=new T.Matrix4()
+const obj=new T.Object3D()
+export function group(x:number,y:number,z:number,bearing:number,fn:()=>void){
+ const prev=root
+ root=root.clone().multiply(new T.Matrix4().makeRotationY(-bearing*rad).setPosition(x,y,z))
+ fn()
+ root=prev
+}
+function place(key:string,make:()=>T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,color:number,rx=0,ry=0,rz=0){
+ obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.rotation.set(rx,ry,rz,'YXZ');obj.updateMatrix()
+ const m=new T.Matrix4().multiplyMatrices(root,obj.matrix)
+ const region=Math.floor((m.elements[12]+50)/100)+','+Math.floor((m.elements[14]+50)/100)
+ const shiny=color===gold
+ const id=region+key+shiny
+ if(!bins.has(id)){
+  if(!paints.has(key))paints.set(key,make())
+  bins.set(id,{shape:paints.get(key)!,metal:shiny,matrix:[],colors:[]})
+ }
+ const bin=bins.get(id)!
+ bin.matrix.push(m);bin.colors.push(new T.Color(color))
+}
+// All helpers take elevation of base, not centre.
+export function box(x:number,y:number,z:number,w:number,h:number,d:number,c:number,ry=0,rx=0,rz=0){
+ place('b',()=>new T.BoxGeometry(),x,y+h/2,z,w,h,d,c,rx,-ry*rad,rz)
+}
+export function drum(x:number,y:number,z:number,r:number,h:number,c:number,sides=12,taper=1){
+ place('d'+sides+':'+taper,()=>new T.CylinderGeometry(taper,1,1,sides),x,y+h/2,z,r,h,r,c,0,Math.PI/sides)
+}
+export function oval(x:number,y:number,z:number,w:number,h:number,d:number,c:number,rz=0,rx=0){
+ place('o',()=>new T.SphereGeometry(.5,12,8),x,y+h/2,z,w,h,d,c,rx,0,rz)
+}
+export function clump(x:number,y:number,z:number,w:number,h:number,d:number,c:number){
+ place('t',()=>new T.DodecahedronGeometry(.5,0),x,y+h/2,z,w,h,d,c,rnd(),rnd(),rnd())
+}
+export function beam(x:number,y:number,z:number,X:number,Y:number,Z:number,w:number,d:number,c:number){
+ const dx=X-x,dy=Y-y,dz=Z-z
+ place('b',()=>new T.BoxGeometry(),(x+X)/2,(y+Y)/2,(z+Z)/2,w,Math.hypot(dx,dy,dz),d,c,Math.atan2(Math.hypot(dx,dz),dy),Math.atan2(dx,dz))
+}
+const signs:T.Mesh[]=[]
+const lettering=new Map<string,T.MeshBasicMaterial>()
+export function sign(text:string,x:number,y:number,z:number,w:number,h:number,angle=0){
+ if(!lettering.has(text)){
+  const cvs=document.createElement('canvas');cvs.width=512;cvs.height=80
+  const ctx=cvs.getContext('2d')!;ctx.fillStyle='#273634';ctx.fillRect(0,0,512,80)
+  ctx.strokeStyle=ctx.fillStyle='#fce0a1';ctx.lineWidth=3;ctx.strokeRect(3,3,506,74)
+  ctx.textAlign='center';ctx.font='bold 48px Georgia';ctx.fillText(text,256,56,474)
+  const map=new T.CanvasTexture(cvs);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  lettering.set(text,new T.MeshBasicMaterial({map}))
+ }
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,h),lettering.get(text))
+ mesh.position.set(x,y,z);mesh.rotation.y=angle*rad;mesh.applyMatrix4(root);signs.push(mesh)
+}
+export function flush(scene:T.Scene){
+ for(const bin of bins.values()){
+  const mesh=new T.InstancedMesh(bin.shape,bin.metal?metal:base,bin.matrix.length)
+  bin.matrix.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,bin.colors[i])})
+  mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+ }
+ scene.add(...signs);bins.clear();signs.length=0
+}

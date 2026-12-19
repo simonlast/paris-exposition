@@ -1,0 +1,211 @@
+import {box,group,drum,oval,beam,both,cream,stone,trim,dark,gold,glass,sign,pick,zinc} from './kit'
+import {places,type Place} from './model'
+
+function palace(w:number,d:number,h:number,c:number){
+ box(0,0,0,w,16,d,c)
+ box(0,16,0,w+.9,1.2,d+1,trim)
+ for(const i of both){
+  for(let j=3;j<d;j+=5){
+   box(i*w/2,3,j-d/2,.6,11,3,glass)
+   drum(i*(w/2+.65),2,j-d/2+2.1,.7,13,cream)
+  }
+  box(0,0,i*(d/2-5),w+3,20,13,c)
+  box(0,19.5,i*(d/2-5),w+4,1.4,14,trim)
+ }
+ // Long barrel vault, copper ribs and central lantern
+ const rw=w*.44,rh=(h-16)*.87
+ for(let i=0;i<20;i++){
+  const t=Math.PI*i/20,a=Math.PI*(i+1)/20
+  const x=rw*Math.cos(t),y=17+rh*Math.sin(t),xx=rw*Math.cos(a),yy=17+rh*Math.sin(a)
+  beam(x,y,0,xx,yy,0,.8,d-12,i%2?0x65908a:0x719e9a)
+  box(x,y,0,.66,.67,d-10,0x42655d)
+ }
+ for(let j=0;j<d-15;j+=10)for(let i=0;i<12;i++){
+  const a=Math.PI*i/12,b=a+Math.PI/12
+  beam(rw*Math.cos(a),17.5+rh*Math.sin(a),j-d/2+7,rw*Math.cos(b),17.5+rh*Math.sin(b),j-d/2+7,.86,.74,0x467065)
+ }
+ drum(0,19,0,24,13,0x598379,32)
+ oval(0,20,0,49,25,49,0x6b9586)
+ drum(0,44,0,4,3,0x366258)
+ drum(0,47,0,2,9,0x41655f,8,.07)
+}
+function tower(w:number,h:number){
+ box(0,0,0,w*.91,21,w*.91,cream)
+ for(const a of [0,90,180,270])group(0,0,0,a,()=>{
+  for(const j of [6,13,19,23,26]){
+   box(0,j,w*.46,w*.85,2.6,.25,glass)
+   for(let i=-3;i<=3;i++)box(i*w*.11,j,w*.48,.19,2.6,.4,cream)
+  }
+  for(const x of both)box(x*w*.39,0,w*.43,1.27,21,1.65,trim)
+ })
+ for(const i of [21,22,25.7,29]){
+  box(0,i,0,w+.35,.47,w+.35,stone)
+  box(0,i+.44,0,w+1,.21,w+1,cream)
+ }
+ box(0,21,0,w*.88,8,w*.88,0x55524a)
+ for(const x of both)for(const z of both){
+  drum(x*w*.43,0,z*w*.43,1.75,h-1,trim,8)
+  drum(x*w*.43,h-1.4,z*w*.43,2,.49,stone,8)
+  oval(x*w*.43,h-1,z*w*.43,3.6,1.88,3.6,zinc)
+ }
+}
+function roundHouse(w:number,h:number,c:number,louvre:boolean){
+ drum(0,0,0,w*.46,h,c,8)
+ for(let j=0;j<8;j++)group(0,0,0,j*45,()=>{
+  const a=w*.432
+  box(0,.3,a,w*.236,h*.63,.15,glass)
+  for(let k=-1;k<=1;k++)box(k*w*.063,.35,a+.08,.09,h*.64,.14,stone)
+  if(louvre)box(0,h*.66,a,w*.345,h*.28,.21,dark)
+  for(const i of both)box(i*w*.156,0,a,.53,h,.64,trim)
+ })
+ drum(0,h-.31,0,w*.5,.41,trim,8)
+ if(louvre){
+  drum(0,h,0,w*.5,1.43,zinc,8,.27)
+  drum(0,h+1.43,0,w*.13,1.25,cream)
+ }
+}
+function pavilion(p:Place){
+ const {kind,w,d,h,ref}=p
+ const c=pick([0xe8d8c1,0xf5efe4,0xeedcc4,0xe6d6b9,0xf7eddb])
+ if(kind==='palace')return palace(w,d,h,c)
+ if(kind==='tower')return tower(w,h)
+ if(kind==='octagon'||kind==='louvre')return roundHouse(w,h,c,kind==='louvre')
+ if(kind==='boat'){
+  box(0,-8.7,0,w,1.65,d,0x41484a)
+  box(0,-7,0,w-1,2.4,d-.65,cream)
+  box(0,-4.6,0,w,.21,d,trim)
+  for(let x=-14;x<=14;x+=2){
+   box(x,-6.8,0,1.17,1.9,d-.48,glass)
+   if(x%4===0)drum(x,-3.65,0,1.4,1,0xc7753c,10,.05)
+  }
+  return
+ }
+ if(kind==='gate'||kind==='honour'){
+  const n=kind==='gate'?8:4
+  for(let j=0;j<n;j++){
+   const x=n===8?10*Math.sin((j+.5)*Math.PI/4):[-15,-11,11,15][j]
+   const z=n===8?10*Math.cos((j+.5)*Math.PI/4):0
+   box(x,0,z,2.6,h,2.6,cream)
+   box(x,h-1,z,3.4,.4,3.4,stone)
+   box(x,h-.63,z,3.1,.64,3.1,gold)
+  }
+  if(n===4)sign('EXPOSITION   •   1925',0,h-1.6,0,21,2.8,180)
+  return
+ }
+ if(kind==='fountain'||kind==='pool'){
+  drum(0,.02,0,w*.51,.46,stone,32)
+  drum(0,.48,0,w*.48,.15,0x589594,32)
+  if(kind==='fountain'){
+   drum(0,.63,0,2.86,1.39,cream,8)
+   for(let j=0;j<17;j++){
+    const r=1.34-j*.063
+    drum(0,2+j*.76,0,r,.77,0x92b7b6,8,.96)
+    drum(0,2+j*.76,0,r+.18,.11,trim,8)
+   }
+  }
+  return
+ }
+ if(kind==='primavera'){
+  drum(0,0,0,w*.48,5.7,cream,32)
+  drum(0,5.56,0,w*.504,.4,stone,32)
+  for(let j=0;j<8;j++)group(0,0,0,j*45,()=>{
+   box(0,1.47,w*.472,3,2.44,.34,glass)
+   box(0,3.92,w*.5,3.23,.1,1.84,trim,0,.25)
+  })
+  for(let j=0;j<10;j++){
+   const r=w*(.5-j*.036)
+   drum(0,6+j*.69,0,r,.69,0xb4ac88,32,(r-w*.036)/r)
+   drum(0,6+j*.69,0,r+.09,.09,0xd8cba3,32)
+  }
+  for(const i of both){
+   drum(6*i,0,-9,1,8.8,cream)
+   drum(6*i,8.8,-9,1.34,.65,stone)
+   oval(6*i,9.25,-9,3.4,2,3.4,0x506432)
+  }
+  return
+ }
+ const low=['hotel','maitrise','pomone','poland','ussr','tourism','chalet','japan'].includes(kind)
+ const height=low?Math.min(7,h*.68):h
+ box(0,0,0,w,height,d,c)
+ box(0,0,0,w+.4,.55,d+.4,0x9f9079)
+ box(0,height-.48,0,w+.44,.47,d+.44,stone)
+ box(0,height,0,w+.9,.26,d+.9,trim)
+ const pillars=['court','colonnade','gallery','petit'].includes(kind)
+ for(const a of [0,90,180,270])group(0,0,0,a,()=>{
+  const len=a%180?d:w, front=(a%180?w:d)/2
+  const n=Math.max(1,Math.round(len/(pillars?4.6:5)))
+  const gap=len/n
+  for(let j=0;j<n;j++){
+   const x=(j+.5)*gap-len/2
+   box(x,.48,front,gap*(pillars?.88:.64),height*.69,.21,pillars?0x4e5048:glass)
+   if(pillars){
+    box(x+gap*.45,0,front+.31,.49,height-.42,.79,cream)
+    box(x,height-.88,front+.49,gap,.69,1.45,c)
+   }else{
+    box(x,.51,front+.13,.109,height*.68,.23,stone)
+    box(x,height*.52,front+.13,gap*.64,.12,.12,stone)
+    box(x,height*.75,front+.19,gap*.75,.25,.56,trim)
+   }
+  }
+ })
+ if(kind==='poland'){
+  for(let i=0;i<3;i++){
+   const r=4.9-1.11*i,y=7.2+5*i
+   drum(0,y,0,r,5,0x9fb7b3,8,.7)
+   for(let k=0;k<8;k++)group(0,0,0,k*45,()=>{
+    for(const s of both)beam(s*r*.38,y,r*.93,0,y+5.75,r*.65,.16,.14,dark)
+   })
+  }
+  drum(0,22,0,1.8,3,gold,8,0)
+ }else if(kind==='ussr'){
+  box(-w*.27,7,0,w*.37,4,d,0xa1372c)
+  for(let i=0;i<9;i++)box(i*2.4-9,7.2,0,2.73,.2,d,0xb43928,0,0,.54)
+  box(w*.4,0,0,.46,19,.45,0xb73924)
+ }else if(kind==='hotel'||kind==='maitrise'||kind==='pomone'){
+  box(0,height,0,w*.74,2.2,d*.73,c)
+  box(0,height+2.2,0,w*.55,1.85,d*.52,c)
+  if(kind==='hotel'){
+   drum(w*.37,0,0,4.83,10.2,c,24)
+   for(let i=-2;i<=2;i++)group(w*.37,0,0,90+i*22,()=>box(0,.4,4.78,1.2,6.64,.2,glass))
+  }
+ }else if(kind==='japan'||kind==='chalet'||kind==='petit'){
+  for(const s of both)box(0,height, s*d*.26,w+1,.47,d*.64,kind==='chalet'?0x857450:zinc,0,s*.52)
+  box(0,height,0,w*.99,d*.26,d*.49,c)
+  if(kind==='petit')oval(-w*.36,height-15,0,32,33,32,zinc)
+ }else if(kind==='tourism'){
+  box(0,0,0,5,22,5,0xb3654b)
+  box(0,21,0,7.7,2.4,7.7,cream)
+ }
+ if(kind==='court'||kind==='gallery'){
+  for(const i of both)for(const j of both){
+   box(i*w*.48,0,j*d*.48,2.6,h+2,2.6,c)
+   box(i*w*.48,h+1.88,j*d*.48,3.1,.51,3.1,stone)
+  }
+ }
+ if(['62','64','67','75','76','83','84','16','17','37','48','40','14','15','66'].includes(ref)){
+  const face=p.z>0?(p.x<0?90:-90):p.z< -187?0:180
+  sign(p.name.split(' · ')[0].toUpperCase(),Math.sin(face*Math.PI/180)*(w/2+.15),height-.94,
+    Math.cos(face*Math.PI/180)*(d/2+.15),Math.min(8,(face%180?d:w)*.77),.94,face)
+ }
+}
+export function architecture(){
+ for(const p of places)if(p.kind!=='shops')group(p.x,0,p.z,p.rot,()=>pavilion(p))
+ // Les Invalides, skyline only
+ group(0,0,695,0,()=>{
+  box(0,0,0,228,17,58,stone)
+  box(0,17,0,228,6,57,zinc)
+  for(let j=-108;j<109;j+=4){
+   for(let y=1;y<17;y+=5)box(j,y,-29,1.79,3,.6,dark)
+   if(j%12===0)box(j,22,-21,1.6,4,1.25,stone)
+  }
+  box(0,0,-28,39,25,9,cream)
+  drum(0,0,143,26,47,cream,32)
+  drum(0,47,143,24,16,0xc9b998,32)
+  drum(0,63,143,25,2,cream,32)
+  oval(0,42,143,48,52,48,gold)
+  for(let i=0;i<24;i++)group(0,0,143,15*i,()=>drum(0,47,24,1,16,trim))
+  drum(0,90,143,5,10,stone)
+  drum(0,100,143,5,7,gold,12,0)
+  drum(0,107,143,.47,5,gold)
+ })
+}
