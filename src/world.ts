@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { streetMaterials } from './streetMaterials'
+import { street } from './street'
 import { bridge } from './bridge'
 import { architecture } from './architecture'
 import { flush } from './kit'
@@ -21,25 +23,24 @@ float fbm(vec2 p){
  for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
  return f;
 }`
-function atmosphere(scene: T.Scene) {
+function atmosphere(scene: T.Scene, skyMap: T.Texture) {
   const sky = new T.Mesh(
     new T.SphereGeometry(2050, 32, 16),
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 dir;void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 dir;${noise}
-  void main(){
-   vec3 v=normalize(dir);
-   float h=max(.001,v.y);
-   vec3 col=mix(vec3(.94,.861,.725),vec3(.208,.517,.697),pow(smoothstep(0.,.65,h),.35));
-   vec2 p=v.xz/(h+.046)*1.51;
-   float clouds=fbm(p+fbm(p*.7));
-   float shape=smoothstep(.48,.72,clouds)*smoothstep(.005,.14,h);
-   col=mix(col,mix(vec3(.86,.858,.81),vec3(1.,.98,.92),smoothstep(.51,.8,clouds)),shape*.9);
-   float sun=max(0.,dot(v,normalize(vec3(.6,.6,-.46))));
-   gl_FragColor=vec4(col+vec3(1.,.86,.57)*(.49*pow(sun,14.)+.65*pow(sun,280.)),1.);
-  }`,
+      uniforms: { panorama: { value: skyMap } },
+      fragmentShader: `varying vec3 dir;uniform sampler2D panorama;
+       void main(){
+        vec3 d=normalize(dir);
+        vec2 uv=vec2((.602+(atan(d.z,d.x)-2.40)/6.2831853),.5+asin(max(.0,d.y))/3.14159);
+        vec3 sky=texture2D(panorama,uv).rgb;
+        float sun=max(dot(d,normalize(vec3(-.63,.55,.88))),0.);
+        sky=sky*vec3(1.15,1.26,1.41)+vec3(1.,.77,.51)*(.29*pow(sun,10.)+2.*pow(sun,280.));
+        gl_FragColor=vec4(mix(vec3(.99,.847,.656),sky,smoothstep(-.10,.30,d.y)),1.);
+        #include <colorspace_fragment>
+       }`,
     }),
   )
   sky.renderOrder = -10
@@ -84,23 +85,28 @@ function atmosphere(scene: T.Scene) {
   scene.add(water)
   return { sky, water, mirror, reflection }
 }
-export function world(canvas: HTMLCanvasElement) {
+export async function world(canvas: HTMLCanvasElement) {
+  const finishes = await streetMaterials()
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
-  const { sky, water, mirror, reflection } = atmosphere(scene)
+  const { sky, water, mirror, reflection } = atmosphere(scene, finishes.sky)
+  scene.environment = finishes.sky
+  scene.environmentIntensity = 0.83
+  camera.layers.enableAll()
   scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
-  scene.add(new T.HemisphereLight(0xecf3ff, 0xd7b290, 1.53))
-  const sun = new T.DirectionalLight(0xffebcb, 2.38)
+  scene.add(new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94))
+  const sun = new T.DirectionalLight(0xffe0b5, 4.34)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.bias = -0.00022
-  sun.shadow.normalBias = 0.048
+  sun.shadow.bias = -0.000046
+  sun.shadow.normalBias = 0.022
   sun.shadow.camera.near = 5
   sun.shadow.camera.far = 540
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
+  sun.shadow.camera.layers.enableAll()
   scene.add(sun, sun.target)
   bridge()
   architecture()
@@ -111,6 +117,7 @@ export function world(canvas: HTMLCanvasElement) {
   scene.traverse((obj) => {
     if (!(obj instanceof T.InstancedMesh) || processed.has(obj.material)) return
     processed.add(obj.material)
+    obj.material.color.setScalar(0.73)
     obj.material.onBeforeCompile = (s: { vertexShader: string; fragmentShader: string }) => {
       s.vertexShader =
         'varying vec3 vWorld;\n' +
@@ -143,6 +150,7 @@ export function world(canvas: HTMLCanvasElement) {
         )
     }
   })
+  const reflectStreet = street(scene, finishes)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
@@ -163,41 +171,55 @@ export function world(canvas: HTMLCanvasElement) {
     camera.aspect = w / h
     camera.fov = w < h ? 70 : 55
     camera.updateProjectionMatrix()
-    camera.position.set(v.x, v.y + deck(v.x, v.z), v.z)
+    camera.position.set(
+      v.x,
+      v.y +
+        deck(v.x, v.z) +
+        (Math.abs(v.z) < 70 && Math.abs(v.x) < 20 ? (Math.abs(v.x) > 6.38 ? 0.174 : 0.044) : 0),
+      v.z,
+    )
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     sky.position.copy(camera.position)
-    if (last.distanceTo(camera.position) > 27) {
+    const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
+    if (
+      (nearStreet
+        ? Math.round(v.z / 12) !== Math.round(last.z / 12)
+        : last.distanceTo(camera.position) > 27) ||
+      nearStreet !== (sun.shadow.camera.right === 47)
+    ) {
       last.copy(camera.position)
-      const r = v.y > 16 ? 152 : 96
+      const r = nearStreet ? 47 : v.y > 16 ? 152 : 96
       Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r })
       sun.shadow.camera.updateProjectionMatrix()
-      sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
-      sun.position.copy(sun.target.position).add(new T.Vector3(164, 175, -126))
+      if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
+      else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
+      sun.position.copy(sun.target.position).add(new T.Vector3(-126, 110, 176))
       renderer.shadowMap.needsUpdate = true
     }
     water.material.uniforms.clock.value = time * 0.001
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    if (
-      !projection.equals(previous) &&
-      frustum.setFromProjectionMatrix(projection).intersectsBox(river)
-    ) {
+    if (!projection.equals(previous)) {
+      reflectStreet(renderer, camera)
       previous.copy(projection)
-      reflection.copy(camera)
-      reflection.position.y = -16 - camera.position.y
-      reflection.rotation.x *= -1
-      reflection.updateMatrixWorld()
-      water.material.uniforms.project.value.multiplyMatrices(
-        reflection.projectionMatrix,
-        reflection.matrixWorldInverse,
-      )
-      sky.position.copy(reflection.position)
-      water.visible = false
-      renderer.setRenderTarget(mirror)
-      renderer.render(scene, reflection)
-      renderer.setRenderTarget(null)
-      sky.position.copy(camera.position)
-      water.visible = true
+      if (frustum.setFromProjectionMatrix(projection).intersectsBox(river)) {
+        reflection.copy(camera)
+        reflection.layers.disable(3)
+        reflection.position.y = -16 - camera.position.y
+        reflection.rotation.x *= -1
+        reflection.updateMatrixWorld()
+        water.material.uniforms.project.value.multiplyMatrices(
+          reflection.projectionMatrix,
+          reflection.matrixWorldInverse,
+        )
+        sky.position.copy(reflection.position)
+        water.visible = false
+        renderer.setRenderTarget(mirror)
+        renderer.render(scene, reflection)
+        renderer.setRenderTarget(null)
+        sky.position.copy(camera.position)
+        water.visible = true
+      }
     }
     renderer.render(scene, camera)
   }

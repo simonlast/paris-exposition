@@ -1088,3 +1088,9 @@ dt {
 #explore:has(#comparison:not([hidden])) :is(#mini, #pad) {
   display: none !important;
 }
+
+body.immersive header,
+body.immersive #explore > :not(#load),
+body.immersive #toast {
+  display: none;
+}

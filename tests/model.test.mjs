@@ -51,3 +51,20 @@ test('Local image files, rights metadata and scene references agree', () => {
   assert.equal(new Set(plates.map((p) => p[0])).size, 13)
   for (const [, title, url] of plates) assert.ok(title && url.startsWith('https://cnum.cnam.fr/'))
 })
+
+test('Bridge passages connect the shopping street to both river terraces', () => {
+  for (const side of [-1, 1]) {
+    for (const z of [-49.875, 0, 49.875]) {
+      for (let x = 0; x <= 18; x += 0.25)
+        assert.ok(walkable(side * x, z), `blocked at ${side * x}, ${z}`)
+    }
+    for (const z of [-61.5, -52.5, -47.25, -6.75, 6.75, 47.25, 52.5, 61.5]) {
+      assert.ok(!walkable(side * 7.95, z))
+      assert.ok(!walkable(side * 14.65, z))
+    }
+    for (let z = -69; z <= 69; z += 0.25) {
+      assert.ok(walkable(side * 7, z))
+      assert.ok(walkable(side * 16, z))
+    }
+  }
+})

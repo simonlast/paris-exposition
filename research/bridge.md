@@ -9,6 +9,14 @@ The street follows the same eight runs in the site model. The first pass concent
 
 These views guide the proportions. The window contents, exact sequence, ornamental motifs, surfaces and warm light are interpretive. The images below are material assets, never documentary evidence.
 
+## Walkthrough and checks
+
+- Stop 2 faces the east shops from the centre of the street. Use H to see the full frame. The browser test captures this view as `.test/desktop-boutiques.jpg`.
+- [Piza corner](https://simonlast.org/paris-exposition/#1,4,-2,1.72,42,8,0,-1,explore) looks north through the middle arch. Check the round sign against A45530. Its placement within the model is approximate.
+- [Textiles](https://simonlast.org/paris-exposition/#1,5,-26,1.72,60,9,0,-1,explore) shows the depth of the glazing and the opposite row in reflection. Strafe sideways to check for slipping.
+- The merchandise uses eight flat backgrounds in recessed 3D cases. The reliefs are bump-mapped. These details repeat. The striped canvas, lettering, material colours and clear afternoon are artistic choices.
+- The street uses two reflection cameras for the inward-facing glass. Each sees the opposite row. Three.js layers 1 and 2 separate the rows, layer 3 holds glass, and layer 0 holds the wider environment. The roof and side passages are open to inspection in flight mode.
+
 ## Files under public/bridge
 
 Scanned materials from Poly Haven under [CC0](https://polyhaven.com/license), encoded as JPEG. Diffuse is sRGB. Normals are OpenGL. ARM holds ambient occlusion, roughness and metallic channels.

@@ -34,7 +34,10 @@ export function walkable(x: number, z: number) {
   const river = Math.abs(z - banks(x))
   if (river < 58 && Math.abs(x) > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (Math.abs(Math.abs(x) - 24) < 3 && Math.abs(Math.abs(z) - 66) < 3) return false
-  if (Math.abs(Math.abs(x) - 11.25) < 3.4 && (Math.abs(z) < 7.6 || Math.abs(Math.abs(z) - 41) < 6.55))
+  if (
+    Math.abs(Math.abs(x) - 11.25) < 3.63 &&
+    [6.75, 47.25, 52.5, 61.5].some((edge) => Math.abs(Math.abs(z) - edge) < 0.8)
+  )
     return false
   return !places.some((p) => inside(p, x, z))
 }
@@ -73,12 +76,12 @@ export const stops = [
     'Pont Alexandre III',
     '61',
     'A45530',
-    'Look up at the changing heights of the shop fronts. Auguste Léon’s June view shows the scalloped roofline, shallow awnings and carved piers. The names on the model draw on surviving shop records. Their order is illustrative.',
-    -3,
-    -35,
-    2,
-    157,
-    5,
+    'Look up at the changing heights of the shop fronts. Auguste Léon’s June view shows the scalloped roofline, shallow awnings and carved piers. The Piza medallion is based on the photograph. Shop order, ornament, window displays and afternoon light are artistic interpretations.',
+    0,
+    -27,
+    1.72,
+    142,
+    9,
   ),
   stop(
     'Pavillon Primavera',

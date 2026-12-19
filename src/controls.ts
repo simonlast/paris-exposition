@@ -31,6 +31,7 @@ export function bindKeys(
     const k = eventKey(e)
     if (k === 'm' && !e.repeat) toggleMap()
     if (!exploring()) return
+    if (k === 'h' && !e.repeat) document.body.classList.toggle('immersive')
     if (k === ' ' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault()
       if (!e.repeat) mode()

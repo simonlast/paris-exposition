@@ -96,6 +96,15 @@ async function exercise(mobile) {
   console.log(name, 'walking and sharing passed')
   await click('#next')
   assert.equal(await title(), 'Rue des Boutiques')
+  if (!mobile) {
+    await page.keyboard.press('h')
+    assert.ok(await page.isHidden('#destination'))
+    assert.ok(await page.isHidden('header'))
+    assert.ok(await page.isVisible('#view'))
+    await shot('boutiques')
+    await page.keyboard.press('h')
+    assert.ok(await page.isVisible('#destination'))
+  }
   await click('#details')
   await click('#compare')
   assert.ok(await page.isVisible('#plate'))

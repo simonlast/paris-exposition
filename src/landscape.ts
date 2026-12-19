@@ -59,7 +59,7 @@ function bed(x: number, z: number, w: number, d: number) {
   }
 }
 function visitor(x: number, z: number) {
-  if (!walkable(x, z)) return
+  if (Math.abs(z) < 101 || !walkable(x, z)) return
   const h = 0.9 + rnd() * 0.19
   const skin = pick([0xd79e70, 0xe8b486, 0xbc8259, 0x815035]),
     dress = rnd() > 0.51

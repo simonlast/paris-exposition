@@ -38,6 +38,7 @@ function togglePanel(id: string, visible: boolean) {
 }
 function change(name: string) {
   endComparison()
+  document.body.classList.remove('immersive')
   screen = name
   keys.clear()
   document.body.dataset.page = name
@@ -331,8 +332,8 @@ canvas.addEventListener('webglcontextlost', () =>
   displayError('3D connection lost. Reload to restart the exhibition.'),
 )
 import('./world')
-  .then(({ world }) => {
-    draw = world(canvas)
+  .then(async ({ world }) => {
+    draw = await world(canvas)
     el('load').hidden = true
     frame(performance.now())
   })

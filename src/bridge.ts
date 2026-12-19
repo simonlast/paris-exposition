@@ -1,20 +1,5 @@
-import { deck, places } from './model'
-import {
-  box,
-  group,
-  drum,
-  oval,
-  beam,
-  both,
-  cream,
-  stone,
-  trim,
-  dark,
-  gold,
-  glass,
-  sign,
-  pick,
-} from './kit'
+import { deck } from './model'
+import { box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit'
 
 export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
   group(x, base, z, 0, () => {
@@ -89,20 +74,6 @@ function pylon() {
     })
   group(0, 17.02, 0, 37, fame)
 }
-const shops = [
-  'TÉTARD',
-  'DUMAS',
-  'PLEYEL',
-  'FLORINA',
-  'HERBST',
-  'P I Z A',
-  'G I M E L',
-  'BATIK',
-  'SIEGEL',
-  'ACROPOLE',
-  'ALEXANDRE',
-  'LINA MOUTON',
-]
 export function bridge() {
   const parapet = 0x344647
   for (let z = -70; z < 70; z += 2) {
@@ -139,54 +110,4 @@ export function bridge() {
       for (let j = 0; j < 7; j++) box(i * 23, -j * 1.15 - 0.26, s * 66, 9.2, 0.25, 13.25, cream)
     }
   }
-  for (const p of places.filter((p) => p.kind === 'shops')) {
-    const n = p.d / 4.5
-    for (let j = 0; j < n; j++) {
-      const z = p.z - p.d / 2 + 2.25 + 4.5 * j
-      const y = deck(p.x, z)
-      const facade = pick([0xae845f, 0xc9a676, 0xccac83, 0xb79370])
-      const shade = pick([0x942f23, 0xb07942, 0xf3dbac, 0x485e50])
-      group(p.x, y, z, 0, () => {
-        box(0, -0.19, 0, 5.45, 6.67, 4.51, facade)
-        box(0, 6.46, 0, 5.52, 0.23, 4.56, stone)
-        for (const i of both) {
-          box(i * 2.74, 0.05, 0, 0.09, 4.3, 4.1, glass)
-          for (const k of [-1, 0, 1]) box(i * 2.81, 0, k * 1.25, 0.1, 4, 0.075, gold)
-          box(i * 2.82, 0.06, 0, 0.13, 0.45, 4.32, dark)
-          box(i * 2.81, 3.41, 0, 0.17, 0.66, 4.23, dark)
-          for (const k of both) {
-            box(i * 2.72, -0.1, 2.16 * k, 0.53, 7.28, 0.41, stone)
-            box(i * 2.73, 7.15, 2.16 * k, 0.67, 0.24, 0.58, trim)
-            beam(i * 2.88, 6.55, 0, i * 2.88, 7.1, 2.19 * k, 0.16, 0.21, cream)
-            box(i * 2.81, 5.41, k, 0.14, 0.66, 0.66, cream, 0, 0, 0)
-          }
-          if (j % 3 !== 1) box(i * 3.39, 3.16, 0, 1.54, 0.085, 3.75, shade, 0, 0, -i * 0.34)
-        }
-        const side = -Math.sign(p.x)
-        sign(
-          shops[(j + (p.z > 0 ? 4 : 0) + (side > 0 ? 0 : 2)) % shops.length],
-          side * 2.92,
-          3.74,
-          0,
-          3.87,
-          0.59,
-          side * 90,
-        )
-      })
-    }
-  }
-  for (const i of both)
-    for (const z of [-41, 0, 41]) {
-      const h = deck(0, z),
-        x = i * 11.25
-      for (const k of both) {
-        const span = z === 0 ? 6.6 : 5.55
-        box(x, h, z + k * span, 6, 8.4, 1.1, 0xb89267)
-        beam(x, h + 7.55, z + k * span, x, h + 10.36, z + k * 2, 5.86, 1.14, 0xb89267)
-        beam(x, h + 8.29, z + k * span, x, h + 11, z + k * 2, 6, 0.24, cream)
-        box(x, h + 8.38, z + k * span, 6.16, 0.34, 1.3, cream)
-      }
-      box(x, h + 9.84, z, 5.9, 1.02, 4.34, 0xb89267)
-      box(x, h + 10.82, z, 6, 0.2, 4.47, cream)
-    }
 }
