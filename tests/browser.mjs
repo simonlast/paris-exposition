@@ -2,14 +2,11 @@ import { matches } from '../src/matches.ts'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
-import { execFileSync } from 'node:child_process'
+import { publishedSite, revision } from '../tools/site.mjs'
 import { mkdirSync } from 'node:fs'
 
 // Exercise the compiled site below its repository path, just as Pages serves it.
-const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
-const remote = process.argv.includes('--live')
-  ? 'https://simonlast.org/paris-exposition/?v=' + revision
-  : process.env.SITE_URL
+const remote = process.argv.includes('--live') ? publishedSite : process.env.SITE_URL
 const server = remote
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })

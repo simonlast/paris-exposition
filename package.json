@@ -30,6 +30,7 @@
     "test:visibility": "node tests/visibility.mjs",
     "test:geometry": "node tools/geometry.mjs",
     "reconstruct": "node tools/reconstruct.mjs",
+    "test:cameras": "node tests/archiveRoutes.mjs",
     "test:comparisons": "node tests/comparisons.mjs",
     "test:motion": "node tests/motion.mjs",
     "test:glass-motion": "node tests/glassMotion.mjs"

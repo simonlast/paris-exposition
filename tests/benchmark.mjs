@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
+import { publishedSite } from '../tools/site.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const browser = await chromium.launch({
@@ -11,7 +10,7 @@ const page = await browser.newPage({
   viewport: { width: 1440, height: 900 },
   permissions: ['clipboard-read', 'clipboard-write'],
 })
-const base = process.env.SITE_URL || 'https://simonlast.org/paris-exposition/?v=' + revision
+const base = process.env.SITE_URL || publishedSite
 await page.goto(base)
 await page.waitForSelector('#load[hidden]', { state: 'attached' })
 console.log(

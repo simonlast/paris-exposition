@@ -1,14 +1,14 @@
 // Exercise the same routes on a checkout or its Pages deployment. Run one
 // browser at a time so GPU timing probes never compete for the device.
 import { execFileSync } from 'node:child_process'
+import { publishedSite, revision } from './site.mjs'
 const args = process.argv.slice(2)
 const live = args.includes('--live')
 if (args.length !== Number(live)) throw Error('Use npm run qa or npm run qa -- --live')
 const run = (script, ...args) => execFileSync('npm', ['run', script, ...args], { stdio: 'inherit' })
 if (live) {
-  const rev = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
-  process.env.SITE_URL = 'https://simonlast.org/paris-exposition/?v=' + rev
-  process.env.VITE_BUILD = rev
+  process.env.SITE_URL = publishedSite
+  process.env.VITE_BUILD = revision
   run('test:e2e')
 } else {
   delete process.env.SITE_URL

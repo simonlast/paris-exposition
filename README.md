@@ -85,3 +85,9 @@ Hover over a glowing point to preview an archival photograph. Click, tap or use 
 
 
 For the full desktop and touch checks, hardware profiling and comparison sheets, run `npm run qa` locally and `npm run qa -- --live` after Pages deploys this commit. The live suite verifies the revision in the shared link. The larger detail crops use the local source modules. See [hardware requirements and limits](ENGINE.md).
+
+### Checking the links sent for review
+
+After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then leaves the photograph on foot on desktop and touch. It writes screenshots and the ten desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
+
+Wait until deployment completes before requesting a new version URL. A CDN can cache the previous entry page even under a new query. Use the exact URL written by the check, including the explicit `index.html` path. The build key identifies the capture, it does not pin a deployment.
