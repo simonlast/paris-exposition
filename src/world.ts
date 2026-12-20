@@ -1,3 +1,5 @@
+import { probeAtlas } from './renderer/probeAtlas.ts'
+import beckerURL from './becker-probe.webp?url'
 import { beginIron } from './ironTask'
 import { district } from './district'
 import { passageLight } from './quay'
@@ -28,6 +30,8 @@ import { rad, groundHeight, pavilionContact, type View } from './model'
 
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
+  const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
+  const becker = reverse ? null : probeAtlas(beckerURL)
   const iron = beginIron()
   const [finishes, visibility, leaves, shelter, gilding] = await Promise.all([
     streetMaterials(),
@@ -117,6 +121,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin])
     if (map) renderer.initTexture(map)
+  const lightMap = await becker
+  if (lightMap) {
+    renderer.initTexture(lightMap)
+    finishes.glass.becker.walking(lightMap)
+  }
   await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
@@ -127,7 +136,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   let mirrorTime = -Infinity
   let previousHeight = 0
   let previousLight = ''
-  const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
+
   type Crop = { width: number; height: number; x: number; y: number; w: number; h: number }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
     if (probe) {

@@ -513,6 +513,10 @@ export function showcase(
    }`,
   })
   const metals: T.MeshStandardMaterial[] = []
+  let fixed: T.CubeTexture | undefined
+  function walking(cube: T.CubeTexture) {
+    fixed = cube
+  }
   let captured = ''
   function prepare(
     renderer: T.WebGLRenderer,
@@ -525,6 +529,12 @@ export function showcase(
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
     material.visible = visible
     if (!visible || captured === lighting) return
+    if (fixed && lighting === 'walk') {
+      material.uniforms.env.value = fixed
+      captured = lighting
+      return
+    }
+    material.uniforms.env.value = target.texture
     // Capture only the incident street light. Never feed the result back
     // into its own cube capture when the archive changes the sun.
     for (const mat of metals) mat.visible = false
@@ -537,7 +547,7 @@ export function showcase(
     captured = lighting
   }
   const bounds = new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals }
+  return { material, prepare, metals, walking }
 }
 
 // The ornament hangs just in front of a flat pane. A probe at the centre of
