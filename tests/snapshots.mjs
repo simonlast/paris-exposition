@@ -7,6 +7,7 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  upcoming: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0',
   court: '0,52.45,129.37,1.72,65,-4,0,-1,explore',
   galleryLight: '0,48.34,128.29,1.72,90,0,0,-1,explore',
   eastWindow: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,3.7,0.729,0.74',
@@ -134,6 +135,7 @@ try {
       )
     }
     const [expected, detail] = views[name].split('&detail=')
+    if (name === 'upcoming') await page.waitForSelector('[data-target="Herbst-32"]')
     if (detail) {
       await page.waitForSelector('#inspection[open]')
       await page.waitForFunction(() => document.querySelector('#simDetail').width >= 600)
@@ -156,7 +158,10 @@ try {
     }
     const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()))
     const [pose, ...state] = shared.hash.slice(1).split('&')
-    assert.equal(pose, expected, name + ' camera changed')
+    const [camera, ...options] = expected.split('&')
+    assert.equal(pose, camera, name + ' camera changed')
+    for (const [key, value] of new URLSearchParams(options.join('&')))
+      assert.equal(new URLSearchParams(state.join('&')).get(key), value)
     if (detail) assert.equal(new URLSearchParams(state.join('&')).get('detail'), detail)
     if (live) {
       assert.equal(shared.origin + shared.pathname + shared.search, publishedSite)

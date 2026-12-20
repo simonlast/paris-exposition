@@ -1,0 +1,47 @@
+[
+  {
+    "id": "18A",
+    "title": "Lamp in Paris.jpg",
+    "author": "Victor Grigas",
+    "date": "2014-06-26",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamp_in_Paris.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Lamp_in_Paris.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "ace609f7653c72d8c7fe1d629a3cabe29f5e485442d118169108fbe33ec47136",
+    "width": 3536,
+    "height": 5304,
+    "detail": "Dropped scrolls, pressed glass and secondary lights in profile.",
+    "scope": "Modern comparison only. Same family of Pont Alexandre III standards. Use Rol 751 to fix the 1925 silhouette."
+  },
+  {
+    "id": "27A",
+    "title": "Paris - Le pont Alexandre III - PA00088798 - 039.jpg",
+    "author": "Thesupermat",
+    "date": "2012-03-23",
+    "source": "https://commons.wikimedia.org/wiki/File:Paris_-_Le_pont_Alexandre_III_-_PA00088798_-_039.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Paris_-_Le_pont_Alexandre_III_-_PA00088798_-_039.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "538c1ae6330b40bdaf1e25c2b4757eff2f8b51b215b1d97e01f6b2c8defcc6c1",
+    "width": 3123,
+    "height": 4687,
+    "detail": "Basket and central volutes. The object coordinates cover the bridge, not a specific lamp.",
+    "scope": "Modern comparison only. Same family of Pont Alexandre III standards. Use Rol 751 to fix the 1925 silhouette."
+  },
+  {
+    "id": "41A",
+    "title": "Pont Alexandre-III, 18 July 2005 02.jpg",
+    "author": "Russell Yarwood",
+    "date": "2005-07-18",
+    "source": "https://commons.wikimedia.org/wiki/File:Pont_Alexandre-III,_18_July_2005_02.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Pont_Alexandre-III%2C_18_July_2005_02.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "sha256": "15e6280f3846870b99a5f8a17220f496564aaad6710817c83ada8de2196e77aa",
+    "width": 1944,
+    "height": 2592,
+    "detail": "Casting seen from below, including the under-arm joints. Originally posted to Flickr as Paris.",
+    "scope": "Modern comparison only. Same family of Pont Alexandre III standards. Use Rol 751 to fix the 1925 silhouette."
+  }
+]

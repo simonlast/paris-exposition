@@ -762,6 +762,34 @@ dt {
   margin: 0;
   color: #696b64;
 }
+.rows .futureRow {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.futureRow img {
+  display: block;
+  width: clamp(80px, 13vw, 132px);
+  height: auto;
+}
+.futureRow h3 {
+  margin: 6px 0;
+  font-size: 23px;
+}
+.targetLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 9px;
+  gap: 7px 20px;
+  color: #754721;
+  font-size: 14px;
+}
+.targetLinks button,
+.targetLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #pages {
   display: flex;
   gap: 18px;
@@ -989,7 +1017,8 @@ dt {
     width: 100%;
   }
   .tabs {
-    gap: 16px;
+    gap: 0 16px;
+    flex-wrap: wrap;
     margin-top: 12px;
     font-size: 13px;
   }

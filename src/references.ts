@@ -1,5 +1,6 @@
 import { icon, escape, plain, el, button } from './icons'
 import { findMatch, type Match } from './matches'
+import { future, type Target } from './future'
 import { stops, places } from './model'
 
 export const sources = [
@@ -162,6 +163,22 @@ export function photoDialog(
     }
   dialog.showModal()
 }
+function targetRow(t: Target) {
+  const image =
+    t.preview && t.full
+      ? `<a href="${escape(t.full)}" target="_blank" rel="noopener noreferrer" aria-label="Open full photograph ${escape(t.id)}"><img loading="lazy" src="${escape(t.preview)}" alt=""></a>`
+      : ''
+  const licence = t.license && t.licenseUrl ? link(t.licenseUrl, t.license) : ''
+  const dimensions = t.full && t.size ? link(t.full, t.size) : (t.size ?? '')
+  return `<article class="futureRow" data-target="${escape(t.id)}">${image}
+    <div><small>${escape(t.kind)} · ${escape(t.id)}</small>
+    <h3>${escape(t.title)}</h3>
+    <p>${escape(t.question)}</p>
+    <p>${escape(t.credit)}</p>
+    <div class="targetLinks">${link(t.source, t.locator)} ${dimensions} ${licence}
+    <button data-related="${escape(t.related)}">Related view · ${escape(t.related)}</button></div></div></article>`
+}
+
 export function archive(data: Records, open: (p: Photo) => void) {
   const gallery = data.images
     .filter((p) => p.license)
@@ -169,8 +186,8 @@ export function archive(data: Records, open: (p: Photo) => void) {
       (a, b) =>
         Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)) || Number(!!b.scan) - Number(!!a.scan),
     )
-  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources']
-  const counts = [gallery.length, data.images.length, data.plates.length, sources.length]
+  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources', 'Future comparisons']
+  const counts = [gallery.length, data.images.length, data.plates.length, sources.length, future.length]
   let tab = 0,
     page = 0
   el('archive').innerHTML =
@@ -185,12 +202,23 @@ export function archive(data: Records, open: (p: Photo) => void) {
     document
       .querySelectorAll<HTMLElement>('[data-tab]')
       .forEach((b, i) => b.setAttribute('aria-pressed', String(i === tab)))
-    const records = tab === 0 ? gallery : tab === 1 ? data.images : tab === 2 ? data.plates : sources
+    const records =
+      tab === 0
+        ? gallery
+        : tab === 1
+          ? data.images
+          : tab === 2
+            ? data.plates
+            : tab === 3
+              ? sources
+              : future
     const hits = records.filter((r) =>
       match(
         Array.isArray(r)
           ? r.join(' ')
-          : [r.title, r.collection, r.author, r.id, r.date, findMatch(r.id)?.name].join(' '),
+          : 'kind' in r
+            ? [r.id, r.title, r.kind, r.credit, r.locator, r.related, r.question, r.license].join(' ')
+            : [r.title, r.collection, r.author, r.id, r.date, findMatch(r.id)?.name].join(' '),
       ),
     )
     page = Math.min(page, Math.max(0, Math.ceil(hits.length / 24) - 1))
@@ -202,12 +230,14 @@ export function archive(data: Records, open: (p: Photo) => void) {
         'Selected Commons collections include related objects, later views and dismantling. Check each record before using it as evidence.',
         'Official report, volumes 1–13. The illustrations include comparative examples outside the fair. Opens at Cnum.',
         'Plans, research, film and documentation used to interpret the grounds.',
+        'Awaiting camera alignment. Later photographs help check surviving details. Related views open the nearest registered photograph.',
       ][tab]
     el('results').className = tab === 0 ? 'gallery' : 'rows'
     el('results').innerHTML =
       slice
         .map((r, i) => {
           if (!Array.isArray(r)) {
+            if ('kind' in r) return targetRow(r)
             if (!tab)
               return `<button class="photo" data-photo="${i}"><img loading="lazy" src="./photos/${r.id}.jpg" alt=""><span>${findMatch(r.id) ? '<strong>Match photo · ' + findMatch(r.id)?.name + '</strong>' : escape(clean(r.title))}</span><small>${r.id} · ${escape(r.date || '')}</small></button>`
             return `<article><small>${escape(r.collection)}</small>${link(r.url, clean(r.title))}</article>`
@@ -216,8 +246,14 @@ export function archive(data: Records, open: (p: Photo) => void) {
         })
         .join('') || '<p>No matches in this section. Try a pavilion name in French or another tab.</p>'
     el('results')
-      .querySelectorAll('button')
+      .querySelectorAll<HTMLButtonElement>('button.photo')
       .forEach((b, i) => (b.onclick = () => open(slice[i] as Photo)))
+    el('results')
+      .querySelectorAll<HTMLButtonElement>('[data-related]')
+      .forEach((b) => {
+        const photo = gallery.find((p) => p.id === b.dataset.related)
+        if (photo) b.onclick = () => open(photo)
+      })
     el('pages').innerHTML =
       hits.length > 24
         ? `${button('back', 'Previous results', 'ChevronLeft')}${page + 1} / ${Math.ceil(hits.length / 24)}${button('nextPage', 'Next results', 'ChevronRight')}`
