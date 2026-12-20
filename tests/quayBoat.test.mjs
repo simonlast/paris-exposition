@@ -4,6 +4,7 @@ import * as T from 'three'
 import { places, banks, rad, walkable, groundHeight } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { matches } from '../src/matches.ts'
+import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { quayBoat, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
@@ -177,4 +178,42 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   )
   console.log('Plot 55 clerestory and eaves max error', Math.max(...errors).toFixed(1), 'px')
   assert.ok(Math.max(...errors) < 26, 'west elevation drift exceeds 1% of scan width')
+})
+
+test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', () => {
+  const scene = new T.Scene()
+  quayWorks(scene)
+  scene.updateMatrixWorld()
+  assert.equal(scene.children.length, 1)
+  const [mesh] = scene.children
+  assert.ok(mesh.geometry.index.count / 3 <= 2000)
+  const pos = mesh.geometry.attributes.position
+  const local = Array.from({ length: pos.count }, (_, i) => new T.Vector3().fromBufferAttribute(pos, i))
+  const apex = local.reduce((a, b) => (b.y > a.y ? b : a))
+  assert.ok(Math.min(...local.map((p) => p.y)) < -5.955)
+  const boards = local.filter((p) => Math.abs(p.z) > 0.44)
+  // Distinct gaps in the actual faces, independent of indexing and bevel counts.
+  const levels = [...new Set(boards.map((p) => p.y))].sort((a, b) => a - b)
+  assert.equal(levels.filter((y, i) => i && y - levels[i - 1] > 0.13).length, 10)
+  const corners = [apex]
+  for (const sign of [-1, 1])
+    for (const y of [levels.at(-1), levels[0]]) {
+      const pts = boards.filter((p) => p.z * sign > 0 && Math.abs(p.y - y) < 0.01)
+      corners.push(pts.reduce((c, v) => c.add(v), new T.Vector3()).divideScalar(pts.length))
+    }
+  const rol = cameraAt('751')
+  const targets = [
+    [8054, 3979, 1972, 1023],
+    [7978, 4055, 1960, 1029],
+    [8001, 4744, 1960, 1071],
+    [8052, 4122, 1981, 1029],
+    [8072, 4810, 1981, 1071],
+  ]
+  for (const [i, point] of corners.entries()) {
+    const world = point.clone().applyMatrix4(mesh.matrixWorld)
+    const [u, v, x, y] = targets[i]
+    assert.ok(project(world).distanceTo(new T.Vector2(x, y)) < 2)
+    const p = world.project(rol)
+    assert.ok(Math.hypot(4235 * (1 + p.x) - u, 3083.5 * (1 - p.y) - v) < 14)
+  }
 })

@@ -10,12 +10,12 @@ const step = 0.224
 const deg = Math.PI / 180
 // Horizontal bed to outer corner, change of direction, groove at the reveal.
 // Heights in metres from the four-cap frame. Angles measured from the left foot.
-const turns = [3.24, 3.24, 3.23, 3.178, 3.128, 3.041, 2.894, 2.724, 2.504, 2.261, 1.996, 1.654]
+const turns = [3.24, 3.24, 3.23, 3.178, 3.128, 3.041, 2.894, 2.724, 2.504, 2.261, 2.017, 1.701]
 const angles = [
-  -5, 1.9, 9.3, 16.2, 23, 30.2, 37.1, 43.8, 49.5, 55, 61.3, 66.8, 72.7, 78.5, 83.7, 90.1, 91.54,
+  -5, 1.9, 9.3, 16.2, 23, 30.2, 37.1, 43.8, 49.5, 55, 60.57, 65.76, 72.1, 78.17, 83.64, 90.1, 91.54,
 ]
-const arcTop = [1.654, 1.195, 0.798, 0.435, -0.044, -0.106]
-const rightAngles = [64.38, 69.715, 76, 81.786, 87.019, 88.46]
+const arcTop = [1.701, 1.226, 0.82, 0.435, -0.044, -0.106]
+const rightAngles = [64.38, 69.72, 76.23, 82.02, 86.03, 88.46]
 const rightHeads = [1.84, 1.49, 1.02, 0.598, 0.155, 0.106]
 const relief = (v: number) => Math.pow(Math.max(0, Math.sin(v * Math.PI)), 0.64)
 const blend = T.MathUtils.lerp
@@ -28,7 +28,13 @@ function course(k: number, t: number, side: number) {
   const r = radius - 0.054 * roll
   const mouth = r * Math.cos(Math.max(0, theta))
   const end =
-    k === 0 ? blend(base, spring + radius * Math.sin(angles[1] * deg), t) : spring + r * Math.sin(theta)
+    k === 0
+      ? blend(base, spring + radius * Math.sin(angles[1] * deg), t)
+      : spring +
+        r * Math.sin(theta) +
+        (side < 0 ? 0.033 : -0.012) *
+          T.MathUtils.smoothstep(theta, 0.98, 1.34) *
+          (1 - T.MathUtils.smoothstep(theta, 1.4, 1.53))
   const head = side > 0 ? rightHeads : arcTop
   const corner = (i: number) => (i >= 11 ? head[i - 11] : turns[i])
   const top = blend(corner(k), corner(k + 1), t)
@@ -40,7 +46,7 @@ function opening(g: Masonry) {
     for (let k = 0; k < angles.length - 1; k++) {
       const tone = (v: number) =>
         (0.92 + 0.03 * Math.sin(k * 3.74)) *
-        (k === 15 ? 0.75 : k > 9 ? 0.53 + 0.47 * relief(v) ** 0.37 : 0.19 + 0.81 * relief(v) ** 0.3)
+        (k === 15 ? 0.75 : k > 9 ? 0.73 + 0.27 * relief(v) ** 0.32 : 0.19 + 0.81 * relief(v) ** 0.3)
       if (k < 11) {
         // Turn the moulding into the exposed bearing beside the last iron post.
         g.patch(
@@ -91,21 +97,21 @@ function opening(g: Masonry) {
         forward,
       )
       // The profile continues down the intrados. The first ~1.5 m are visible in Rol.
-      const runs = [0, 0.15, 0.38, 0.7, 1, 1.32, 1.38, 1.45, 1.48, 1.54, 1.72, 2, 3.4, 7, 12, 16]
+      const runs = [0, 0.15, 0.38, 0.7, 1, 1.32, 1.405, 1.47, 1.497, 1.54, 1.72, 2, 3.4, 7, 12, 16]
       g.patch(
         runs.length - 1,
         14,
         (u, v) => {
           const q = course(k, v, side)
           const run = runs[Math.round(u * (runs.length - 1))]
-          const plain = T.MathUtils.smoothstep(run, 1.38, 1.49)
+          const plain = T.MathUtils.smoothstep(run, 1.405, 1.527)
           const a = q.theta
           const back = plain * 0.054 * q.roll
           return [
             side * (q.x + back * Math.cos(a)),
             q.y + back * Math.sin(a),
             q.z * (1 - T.MathUtils.smoothstep(run, 1.65, 2)) - run,
-            blend(tone(v), 0.34, T.MathUtils.smoothstep(run, 1.41, 1.54)),
+            blend(tone(v), 0.21, T.MathUtils.smoothstep(run, 1.43, 1.51)),
           ]
         },
         forward,
@@ -116,14 +122,53 @@ function opening(g: Masonry) {
       [shoulder, 5.4, step + 0.026],
     ]) {
       g.block((side * (from + to)) / 2, -6.1, z - 0.24, to - from + 0.008, 1.285, 0.48, 0.012, 0.84)
-      g.block((side * (from + to)) / 2, -5.98, z - 0.214, to - from + 0.028, 0.179, 0.48, 0.015, 0.69)
     }
     g.block(side * (radius + 0.231), -6.1, -0.743, 0.46, 1.286, 1.496, 0.009, 0.84)
+    g.block(side * 4.36, -6.29, 0.08, 2.14, 0.232, 0.34, 0.007, 0.59)
     g.block(side * 4.36, -6.1, -0.982, 2.14, 1.285, 1.71, 0.012, 0.81)
     g.block(side * 4.36, -8.9, -0.81, 2.14, 2.83, 2.08, 0.013, 0.52)
-    // Broad beveled sill, a visible return at the bottom of the plain plinth.
-    g.block(side * (radius + 0.161), -5.983, -0.721, 0.362, 0.182, 1.541, 0.017, 0.69)
-    g.block(side * (shoulder - 0.012), -5.985, 0.109, 0.087, 0.184, 0.302, 0.014, 0.69)
+    // The base groove climbs into the opening in Rol. Ray intersections
+    // on the jamb plane constrain the ends. Its inset depth is estimated.
+    const sill = [
+      [-6.09, 0.027, 0.63],
+      [-5.91, 0.027, 0.73],
+      [-5.868, 0.041, 0.74],
+      [-5.843, 0.042, 0.69],
+      [-5.808, 0.009, 0.32],
+      [-5.79, 0.007, 0.28],
+      [-5.758, 0.023, 0.71],
+      [-5.68, 0.023, 0.86],
+      [-4.852, 0.023, 0.86],
+      [-4.821, 0.014, 0.76],
+      [-4.814, 0, 0.38],
+    ]
+    g.patch(
+      4,
+      sill.length - 1,
+      (u, v) => {
+        const [h, projection, tone] = sill[Math.round(v * (sill.length - 1))]
+        const ramp =
+          T.MathUtils.smoothstep(h, -6.09, -5.91) * (1 - T.MathUtils.smoothstep(h, -5.68, -4.85))
+        return [side * (radius - projection), h + 0.33 * u * ramp, 0.021 - 1.54 * u, tone]
+      },
+      forward,
+    )
+    for (const [d, up] of [
+      [0.021, 0],
+      [-1.519, 0.33],
+    ]) {
+      g.patch(
+        1,
+        sill.length - 1,
+        (u, v) => {
+          const [h, projection, tone] = sill[Math.round(v * (sill.length - 1))]
+          const ramp =
+            T.MathUtils.smoothstep(h, -6.09, -5.91) * (1 - T.MathUtils.smoothstep(h, -5.68, -4.85))
+          return [side * (radius + blend(-projection, 0.02, u)), h + up * ramp, d, tone]
+        },
+        forward === d < 0,
+      )
+    }
     g.block(side * (radius + 0.23), -6.1, -8.734, 0.46, 1.285, 14.56, 0.002, 0.34)
     // Inner sill turns underneath the jamb, closing the narrow seam at the bed.
     g.block(side * (radius + 0.013), -4.856, -8.74, 0.058, 0.041, 14.54, 0.002, 0.38)
@@ -166,6 +211,8 @@ function cornice(g: Masonry) {
     }
   }
   g.block(0, 0.34, -0.18, 1.68, 0.74, 0.48, 0.018, 0.84)
+  g.block(0, 0.41, 0.067, 1.55, 0.62, 0.06, 0.017, 0.99)
+  g.block(0, 0.36, 0.052, 1.67, 0.061, 0.14, 0.01, 0.81)
   g.block(0, 1.07, -0.16, 7, 0.143, 0.55, 0.018, 0.94)
 }
 export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?: (g: Masonry) => void) {
@@ -203,6 +250,11 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    float wash=texture2D(map,vMapUv*vec2(.63,.093)).g;
    float stain=smoothstep(.16,.5,drip*wash);
    diffuseColor.rgb*=clamp(.05+.71*stone+.35*pores+.27*wear+.28*stain,.27,1.);
+   // Moisture darkens the toe and creeps up the recessed joints.
+   float heel=1.-smoothstep(-6.08,-5.58,p.y+.23*(wash-.5));
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.61,.56),heel);
+   float footJoint=1.-smoothstep(.006,.065,abs(p.y+6.055));
+   diffuseColor.rgb*=1.-.48*footJoint;
    float level=floor((p.y+4.816)/.4056);
    float stagger=mod(level,2.);
    float side=step(abs(p.z),1.51)*step(2.76,abs(p.x))*step(abs(p.x),2.9)*step(p.y,-3.45);
@@ -212,7 +264,7 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    float edge=step(3.35,abs(p.x))*step(.174,p.z)+side;
    edge*=step(-4.816,p.y);
    float seam=1.-smoothstep(.003,.016,abs(abs(p.x)-4.906));
-   diffuseColor.rgb*=1.+.19*seam*step(.21,p.z)*step(-5.91,p.y)*step(p.y,-4.816);
+   diffuseColor.rgb*=1.+.43*seam*step(.21,p.z)*step(-5.91,p.y)*step(p.y,-4.816);
    diffuseColor.rgb*=1.+.43*(1.-reveal)*min(1.,.02/span)*edge*step(p.y,-.44); `,
         )
         .replace(
@@ -221,33 +273,36 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    #include <lights_fragment_end>
    vec3 normalWorld=transformDirectionByInverseViewMatrix(geometryNormal,viewMatrix);
    // A pair of projected apertures. Keep one field through every block and the floor.
-   float depth=max(0.,-p.z);
-   float opp=max(0.,16.-depth);
+   // A return at the projecting lamp bed is exposed to the sky even
+   // when it shares a depth coordinate with an inner wall.
+   float insideVault=(1.-smoothstep(2.91,3.33,abs(p.x)))*(1.-smoothstep(-1.55,-.46,p.y));
+   float depth=max(0.,-p.z)*insideVault;
+   float opp=max(0.,47.-depth);
    float h=clamp((-p.y-1.55)/4.4,0.,1.);
    float sky=min(1.,.033+1./(1.+depth*depth*.62)+.04/(1.+opp*opp*.46));
-   float low=smoothstep(-5.95,-5.79,p.y);
+   float low=smoothstep(-6.08,-5.84,p.y);
    float beyond=max(0.,max(p.z,-16.-p.z));
    float floorShade=smoothstep(.0,.17,length(vec2(abs(p.x)-2.875,beyond)));
    float floorWeight=step(.87,normalWorld.y)*step(p.y,-5.93);
    float footShade=mix(low,floorShade,floorWeight);
    // At the reveals, the sky above the crown is hidden by the arch.
    float vault=smoothstep(.02,.55,depth)*(1.-smoothstep(1.,3.2,depth));
-   float sideExposure=clamp(.08+1.22*h,0.,1.);
-   float visibility=sky*(.36+.64*footShade)*mix(1.,sideExposure*sideExposure,vault);
+   float sideExposure=clamp(.09+1.55*h,0.,1.);
+   float visibility=sky*(.22+.78*footShade)*mix(1.,sideExposure*sideExposure,vault);
    reflectedLight.indirectDiffuse*=visibility;
    reflectedLight.indirectSpecular*=visibility;
    // Ground bounce falls toward the ceiling and grows as the side turns to the paving.
-   float groundBounce=clamp(.24-normalWorld.y*.31,0.,1.)*(.22+1.45*h);
+   float groundBounce=clamp(.24-normalWorld.y*.31,0.,1.)*(.24+1.64*h);
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.12+.53*abs(normalWorld.z))*groundBounce*visibility;
    float jamb=abs(normalWorld.z)*smoothstep(.1,.38,depth)*(1.-smoothstep(1.33,1.6,depth));
-   reflectedLight.indirectDiffuse+=diffuseColor.rgb*.45*jamb*smoothstep(.37,.67,h)*low;
+   reflectedLight.indirectDiffuse+=diffuseColor.rgb*1.08*jamb*smoothstep(.37,.67,h)*low;
    // Sky occultation under the projecting drip.
    vec3 local=localPosition;
    float run=.30+step(3.337,abs(local.x))*.224-local.z;
    float height=-.24-local.y;
    if(height>0. && local.z>-.08 && run>0.){
      float ledge=height/length(vec2(height,run));
-     reflectedLight.indirectDiffuse*=.12+.88*ledge*ledge;
+     reflectedLight.indirectDiffuse*=.26+.74*ledge*ledge;
      reflectedLight.indirectSpecular*=ledge;
    }`,
         )
@@ -265,5 +320,5 @@ export function support(g: Masonry) {
     [0.321, 0.227, 3.52],
   ])
     g.block(-2.75, -5.25 + y, -2.13, w, h, w, 0.007, y < 0.3 ? 0.47 : 0.058)
-  g.block(-2.75, -6, -2.13, 0.425, 0.77, 0.43, 0.014, 0.125)
+  g.block(-2.75, -6.1, -2.13, 0.425, 0.87, 0.43, 0.014, 0.125)
 }

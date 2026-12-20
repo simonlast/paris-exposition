@@ -3,7 +3,7 @@ import * as T from 'three'
 import { deck, galleryAt, groundHeight, rad } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
-function lens(id) {
+export function lens(id) {
   const m = matches.find((v) => v.id === id)
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)

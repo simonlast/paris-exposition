@@ -5,6 +5,30 @@ import * as T from 'three'
 export const mirrorRipple = 0.0014
 export const paneMasks = new WeakMap<T.Camera, (box: T.Box3) => boolean>()
 
+// Upper bound in drawing-buffer pixels, including a shifted or cropped lens.
+// Across the near plane the projected corners no longer bound the opening.
+const corner = new T.Vector4()
+export function paneSpan(eye: T.PerspectiveCamera, pane: T.Box3, width: number, height: number) {
+  let left = Infinity,
+    right = -Infinity,
+    top = -Infinity,
+    bottom = Infinity
+  for (let i = 0; i < 4; i++) {
+    corner
+      .set(i & 1 ? pane.min.x : pane.max.x, i & 2 ? pane.min.y : pane.max.y, pane.min.z, 1)
+      .applyMatrix4(eye.matrixWorldInverse)
+      .applyMatrix4(eye.projectionMatrix)
+    if (corner.w <= eye.near) return Infinity
+    const x = corner.x / corner.w,
+      y = corner.y / corner.w
+    left = Math.min(x, left)
+    right = Math.max(x, right)
+    bottom = Math.min(y, bottom)
+    top = Math.max(y, top)
+  }
+  return 0.5 * Math.hypot((right - left) * width, (top - bottom) * height)
+}
+
 export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
   const aperture = new T.Vector4()
   const panes: T.Box3[] = [],

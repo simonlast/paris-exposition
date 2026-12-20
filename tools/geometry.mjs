@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
+import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 const server = await createServer({
@@ -58,15 +59,61 @@ try {
   const scene = new T.Scene()
   const { decodeGilding } = await mod('gilding')
   const gilding = await readFile(new URL('../src/gilding.bin', import.meta.url))
-  pylon(
-    scene,
-    m.stucco,
-    decodeGilding(gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength)),
+  const forms = decodeGilding(
+    gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength),
   )
+  // The CPU build needs sign planes but does not rasterize the canvas labels.
+  globalThis.window = {}
+  globalThis.document = {
+    createElement: () => ({ getContext: () => ({ fillText() {}, fillRect() {}, strokeRect() {} }) }),
+  }
+  const { district: build } = await mod('district')
+  const full = new T.Scene()
+  const { updateLamps } = build(full, m, new T.Texture(), forms)
+  checkAbutmentSightlines(full, updateLamps)
+  pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
   street(scene, m)
   checkGalleryRoof(scene)
+  // A ray entering the transom from the west cannot come back to this row.
+  const { reflectedRow } = await mod('renderer/detail')
+  scene.updateMatrixWorld()
+  const western = scene.children.filter((o) => o.isMesh && o.layers.isEnabled(reflectedRow(2)))
+  assert.ok(western.length > 0)
+  for (const mesh of western)
+    assert.ok(new T.Box3().setFromObject(mesh).max.x < 0, 'Reflected western row crossed the axis')
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  let active
+  const renderer = {
+    domElement: { width: 1440, height: 900 },
+    setRenderTarget(target) {
+      if (target) active = target
+    },
+    render(_, mirror) {
+      assert.equal(mirror.layers.isEnabled(reflectedRow(2)), eye.position.x > 0)
+    },
+  }
+  function transom(x, z, zoom = 1) {
+    eye.position.set(x, 7, z)
+    eye.lookAt(11.25, 4.15, -7.095)
+    eye.zoom = zoom
+    eye.updateProjectionMatrix()
+    eye.updateMatrixWorld()
+    const frustum = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    active = null
+    m.glass.transom.prepare(renderer, scene, eye, frustum, 'walk')
+    assert.ok(active && active.samples === 4)
+    return active
+  }
+  const distant = transom(-103, 10.77)
+  const close = transom(-103, 10.77, 5)
+  assert.equal(distant.width, 64)
+  assert.equal(close.width, 512)
+  assert.equal(transom(11.25, 5.75), close)
+  assert.equal(transom(-88, 11.29), distant)
   // The lowered southern return must meet the crown and the far pier.
   // A test along just the two openings misses the slit behind the last rib.
   const ray = new T.Raycaster()

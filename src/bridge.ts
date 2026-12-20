@@ -60,10 +60,6 @@ export function bridge(scene: Scene) {
       if (x > 0 || z < 0) group(0, 18.99, 0, 37, fame)
     })
   for (const s of both) {
-    // Central bearing between the two 16 m vault segments.
-    box(0, -9, 63.75 * s, 15.6, 8.92, 16, 0x514940)
-    // Support the narrow eastern walk behind the surveyed lamp returns.
-    box(20.28, -0.78, 65.8 * s, 2.82, 0.92, 18, 0xc4afa0)
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
   }
 }

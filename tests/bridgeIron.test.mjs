@@ -140,7 +140,8 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
   }
   // The most exposed line of sight still meets the sill below its top.
   assert.ok(high <= -0.1 && far <= 20.65)
-  assert.ok((3.5 * (far - 20) + high * 6) / (far - 14) < 0.29)
+  const outer = (far * railOffset) / 19.78
+  assert.ok((3.5 * (outer - 20.3) + high * 6.3) / (outer - 14) < 0.274)
   for (const [layer, limit] of [
     [closeCity, 48000],
     [underBridge, 104000],

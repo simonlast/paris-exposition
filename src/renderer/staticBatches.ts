@@ -37,9 +37,9 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
     }
     for (const bounds of boxes) bounds.expandByScalar(0.001)
 
-    // The renderer has already submitted shadows. Test this draw only,
-    // never scene visibility, so a culled eye cannot suppress a mirror.
-    mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    // Test a single submission. A caster behind the eye or a shop wall
+    // can still light the scene, so only the light frustum trims its depth draw.
+    function trim(camera: T.Camera, shadow: boolean) {
       clip
         .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
         .multiply(mesh.matrixWorld)
@@ -52,7 +52,7 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
       }
       // Trim an invisible suffix only. Never reindex a surviving instance:
       // gl_InstanceID also indexes the baked daylight attributes.
-      const world = mesh.matrixWorld.equals(identity)
+      const world = !shadow && mesh.matrixWorld.equals(identity)
       const river = world && riverMirrors.has(camera)
       const visible = world && paneMasks.get(camera)
       let end = boxes.length
@@ -60,13 +60,15 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
         end &&
         (!frustum.intersectsBox(boxes[end - 1]) ||
           (river && deckHidesBox(camera.position, boxes[end - 1])) ||
-          (useWalls && walls!.hidden(boxes[end - 1])) ||
+          (world && useWalls && walls!.hidden(boxes[end - 1])) ||
           (visible && !visible(boxes[end - 1])))
       )
         end--
       mesh.count = Math.min(count, end * stride)
     }
-    mesh.onAfterRender = () => {
+    mesh.onBeforeRender = (_renderer, _scene, camera) => trim(camera, false)
+    mesh.onBeforeShadow = (_renderer, _scene, _eye, camera) => trim(camera, true)
+    mesh.onAfterRender = mesh.onAfterShadow = () => {
       mesh.count = count
     }
   }

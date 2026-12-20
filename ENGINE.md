@@ -14,7 +14,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run reconstruct` | Intersect measured rays for both southwest sculptures. Write point clouds and per-camera residuals to `.test/reconstruction/`. |
 | `npm run test:comparisons` | Exercise grid, zoom, navigation, sharing and camera entry on desktop and touch. |
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
-| `npm run test:visibility` | Compare rendered pixels with static batch trimming enabled and disabled from ten cameras. |
+| `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure five high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
 | `npm run test:glass-motion` | Test a 0.01° turn, a 0.5 mm strafe and an exact return at the windows. |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
@@ -56,6 +56,8 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 [ground.ts](src/ground.ts) constructs separate profiles for the road and footways. The walking view adds layer 6 for the dense profile and embedded aggregate. Reflection cameras add layer 7 with a coarse version of the same profiles. The 280 rounded curb stones are visible to both. Ground shading in [mineral.ts](src/renderer/mineral.ts) uses world metres. Run `npm test` to compare grain heights with ray intersections on the triangulated road.
 
 [shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Flight changes map resolution at 16 m. Archive views use a fixed framing for reproducible detail crops.
+
+Three submits a depth draw through `onBeforeShadow`. [Static batches](src/renderer/staticBatches.ts) use the fourth argument, the light camera, to trim trailing groups completely outside that frustum. The eye, river and shop masks never exclude a caster. Every draw restores the original instance count. The saving applies only when the map refreshes. A 33-position CPU check found about 294,000 fewer submitted triangles on a DELZA refresh and 106,000 fewer at the southwest passage. Measure frame times separately.
 
 ### Seine reflections
 

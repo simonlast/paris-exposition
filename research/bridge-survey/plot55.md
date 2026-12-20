@@ -1,0 +1,77 @@
+# Plot 55 · Reopen the view under Éditions Albert Lévy
+
+## Decision
+
+Keep the hall, cameras, moorings and western bridge portal fixed for the first trial. Extend the low promenade west, move the retaining edge inland and put walking collisions on the same section. Retain the lower bank as solid ground. The current combination of high ground, coping and repeated pillars hides the braces even though the hall by itself passes its reprojection checks.
+
+## What the photographs establish
+
+- In [Léon A73764X, 12 May](../../public/photos/full/A73764X.jpg), the clerestory spans approximately x2180–2488, y824–863. At x2110–2520, y902–1190, dark diagonals cross above a low fence. The [present hall](../../src/quayHall.ts) already places five eave and window controls within 4.4 px on the 2560 × 1899 image.
+- In [Léon A45420S, 10 June](../../public/photos/full/A45420S.jpg), x140–1530, y720–1410, the balcony stands on exposed posts. A lower promenade runs beside the barges. The retaining edge with trees and fencing recedes behind it. This confirms the ordering in depth. The photograph does not locate the exact top of the cut in metres.
+- [Rol 751, 21 April](../../public/photos/full/751.jpg) provides a negative control. The hall stays outside the frame. Keep the four visible standards on the blue boat registered and preserve the surveyed southwest passage.
+
+There is a second, smaller question about the bracing. In A73764X the clearest dark X crosses near (2356,1020). After a 1 px Gaussian on 8-bit luma, samples below 66 at x2340 occupy y1010–1014 and 1023–1027, merging around y1017–1022 at x2356. A separate horizontal band occupies y1037–1046. The present rear X projects to approximately (2371,1041). At the assumed west frame x −63.44, the observed crossing would lie near y −1.01, z 75.33, versus y −1.725, z 75.83 in the model. This is a candidate correspondence. A second frame behind the first could produce those lines. Recheck the visible diagonals after the cut before changing any timber endpoints.
+
+## Survey frame and limits
+
+Use the [IGN source, licence and four-cap transformation](axes/README.md) and [west sampling recipe](foreground.md#why-plot-55-is-obscured). The Lambert 93 window from (649400,6862765,24) to (649591,6862810,42) contained 90,952 returns. No record triggered the synthetic, withheld, virtual class 66 or invalid return filter. The following are modern surface heights relative to 35.02 m IGN69. They include objects above the paving.
+
+Follow the existing landscape rotation. Let `a = (x − 0.1(z − 56)) / √1.01` run along the bank, `s = z + 0.1x` increase inland, and `d = (s − 56) / √1.01` measure true inland distance from the bank origin. The ironwork station uses a different skew. For a point specified by a and s, use `x = a / √1.01 + 0.1(s − 56) / 1.01`, then `z = s − 0.1x`.
+
+| a (m) | Median y at s 56 |  s 62 |  s 68 |  s 72 | Returns at s 56 |
+| ----: | ---------------: | ----: | ----: | ----: | --------------: |
+|  −130 |            −6.06 | −6.21 | −6.06 | −4.16 |              55 |
+|  −115 |            −6.04 | −6.22 | −6.04 | −4.73 |              58 |
+|  −110 |            −6.04 | −6.25 | −6.04 | −4.95 |              61 |
+|  −105 |            −6.04 | −6.25 | −6.04 | −5.18 |              48 |
+|  −100 |            −6.04 | −6.25 | −6.06 | −5.40 |              56 |
+|   −95 |            −6.04 | −6.30 | −6.07 | −5.60 |              60 |
+|   −85 |            −6.03 | −6.30 | −6.06 | −5.91 |              55 |
+|   −65 |            −6.03 | −6.32 | −5.96 | −5.88 |              52 |
+
+Each cell uses |Δa| < 1.5 m and |Δs| < 0.5 m. All 32 cells have at least 45 returns and three strip IDs. The median at s 72 changes gradually by about 1.75 m over 45 m, consistent with a modern slope behind the flatter band. The percentile break near a −110 in the [earlier study](foreground.md#why-plot-55-is-obscured) is partly the threshold at y −4.9 crossing this slope. Do not construct a step at that break.
+
+At a −140 the median y at s 56 is −6.07. At a −145 the s 56 bin is sparse and s 58 reaches water near −8.0. This limits extrapolation westward. Treat the modern edge, low floating objects and access ramp as uncertain for 1925. The observations rule out the present high wall through the sightlines more strongly than they establish the original slope.
+
+## First bounded trial
+
+1. Define a single shared west bank section from a −140 to −65, continuing into the existing low apron to the east. Build a continuous solid floor from d 0 to d 21.4. Keep the adjacent mooring edge at d −3.1 and its fittings untouched. A low surface near y −6.04, with a shallow dip near s 62 and a smooth join to the existing slabs, is supported. Test a separate inland strip from s 69 to s 77.5 with the broad longitudinal trend at s 72. Round the joins to the lower floor. Exact historic ramp geometry is unresolved.
+2. Keep the upper walk at y 0 behind d 21.4, matching the adjacent upper slab at s 77.51. For orientation, (a,s) = (−130,69) maps to (x,z) = (−128.07,81.81). The back of the cut at (−95,77.5) maps to (−92.40,86.74), and (−65,77.5) to (−62.55,83.75). Treat the western closure as provisional. Inspect a narrow transition west of −140 before extending it towards the Pont des Invalides.
+3. Replace both of the old cuts in [landscape.ts](../../src/landscape.ts). The high slab currently ends at a −92. The following 27 m section still reaches the high surface at d 11. Also relocate the high edge wall, top rail, square posts, repeated horizontal strips and upright stones that occupy the newly opened space. The separate group centred at (−133,69.3) has its own local origin, approximately a −133.66. Transform its boxes before comparing coordinates. Preserve the coping, short landing at the portal, trestle boarding and low mooring fittings.
+4. Leave the structure of plot 55 unchanged through the first comparison. If the two crossings are then visible, test the candidate X against the near and rear posts, including diagonals behind the west frame. Preserve the balcony, eaves and lettering.
+
+## Collision and navigation
+
+The [walk mask](../../src/model.ts) excludes s below 67.4 between a −92.3 and −65.3, then below 77.98 east of that. Farther west the general flood limit is 58. Extending the cut with that mask would let a walker cross empty space at y 0. Use one section definition for the mesh and the upper-walk exclusion. For a straight inner edge at d 21.4, retain the east-side threshold s 77.98, about 0.47 m of clearance. Extend the same margin around the western end and sample the full transition. Preserve the opposite bank and the crossing exemption at Invalides. The existing low-flight allowance by the west portal stops at x −50. No new lower walking or flying route is needed for this fix.
+
+The two western boat links currently open at (−82,76.2) and (−118,70.8), or s 68 and 59. Both would be unsupported. For the straight trial test (−82,86.5) and (−118,90.1), at s 78.3. Check actual support and the line of sight over the new rim, then aim at each deck. The blue boat already uses s 78.3. Also check the generated approach to plot 55 and the old west bookmark (−50.5382,85.5521). Keep the seeded tree sequence stable when moving the row at s 62. Its current creation depends on walkability and consumes both the height and crown samples.
+
+## CPU ray plan
+
+Use the camera setup in [quayBoat.test.mjs](../../tests/quayBoat.test.mjs) with full roll and shift. The current checks raycast the hall in isolation. Add an assembled test that uses the same section builder as the world, including both shallow and high geometry, all repeated trim, plot 55, all three boats, the sign, landing and retained structures. Flush the actual instances with a non-null ground material and update world matrices. The isolated hall test passes null because it has no ground boxes. Three needs a material to decide which side of each slab a ray can hit. Separate the hall instances from the occluders by identity. Ignore the mirror and shadow duplicates. No browser or lighting pass is needed for this test.
+
+**Positive controls.** For each z₀ in 69.68 and 73.78 and direction k in −1 and +1, sample the brace axis at t = 0.2, 0.5 and 0.8.
+
+    x = −63.44 + 0.1 k
+    y = −2.94 + 2.43 t
+    z = z₀ + 2.05 + 2.05 k (2 t − 1)
+
+Cast from Léon's eye (−225,1.72,38.436247) to each point. Save the first distance with only the hall, then cast against all opaque geometry up to that distance. Accept the nearer brace at a crossing. Compare the first hit with the hall-only distance to within 1 cm. A CPU check of the actual hall and three barges found 12 hall hits, 0.10–0.30 m in front of the points, and no nearer boat hits. This is a reference for the future assembled test.
+
+|    z₀ |   k | a at s 56 for t 0.2 / 0.5 / 0.8 | y range at that plane |
+| ----: | --: | ------------------------------- | --------------------- |
+| 69.68 |  −1 | −97.82 / −94.63 / −91.27        | −1.58 to −0.54        |
+| 69.68 |  +1 | −91.16 / −94.52 / −97.71        | −1.75 to −0.43        |
+| 73.78 |  −1 | −107.43 / −104.70 / −101.84     | −1.33 to −0.36        |
+| 73.78 |  +1 | −101.74 / −104.59 / −107.32     | −1.48 to −0.27        |
+
+Rebuilding the current high slab through the geometry kit confirmed ten occlusions in twelve rays. Only (69.68, −1, 0.8) and (69.68, +1, 0.2) clear that slab. Require the failing baseline, record the blocking instance and depth on every miss, then seek all twelve clear in the bounded trial. Confirm the observed opening in the actual photograph before interpreting exposure of either crossing as historical agreement.
+
+**Negative and continuity controls.** Keep the two board and seam probes, the 26 px clerestory limit, the Rol frustum exclusion, boat gaps and waterline checks. Cast downward every 0.25 m along both edges and at every change in cross-section, also 1 cm either side of a join. Require solid ground over water at s ≥57 through the cut, consistent with [riverCamera.ts](../../src/renderer/riverCamera.ts). Check the top surface and positive normal at every walkable point near the edge. Exercise diagonal and parallel movement on both sides of each new corner. Test each boat link and all protected legacy camera poses. Compare A73764X and A45420S again after this test passes.
+
+## Ranked risks
+
+1. **Unsupported walking or an exposed water seam.** Couple the collision mask, approach links and physical ground in the same change. A visually clear brace does not establish safe navigation.
+2. **A second hidden wall.** The linked slab, fascia, rails and repeated fittings occupy different groups. Preserve the first-hit diagnostics and test geometry from the complete assembly.
+3. **Overfitting the present-day slope or the wrong X.** Record the low strip and aperture separately from reconstructed inland grades. Hold the camera and hall fixed while testing the first cut.
+4. **Unrelated changes to trees, shadows and frame cost.** Maintain the planted sequence, rerun the daylight bake after the section is frozen and compare the deck, Rol, Invalides and shop performance routes.

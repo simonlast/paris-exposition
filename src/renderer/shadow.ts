@@ -20,7 +20,22 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
   )
   const bound = new Set<T.Material>()
   scene.traverse((mesh) => {
-    if (!(mesh instanceof T.Mesh) || !mesh.receiveShadow) return
+    if (!(mesh instanceof T.Mesh)) return
+    // Three copies a colour map onto each depth draw. For opaque, solid
+    // casters it has no effect and otherwise creates a mapped depth shader
+    // the first time these faces enter the moving shadow frustum.
+    if (
+      mesh.castShadow &&
+      !(mesh instanceof T.InstancedMesh) &&
+      !mesh.customDepthMaterial &&
+      mesh.onBeforeShadow === T.Object3D.prototype.onBeforeShadow
+    ) {
+      mesh.onBeforeShadow = (_renderer, _scene, _eye, _sun, _geometry, depth) => {
+        if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash)
+          depth.map = null
+      }
+    }
+    if (!mesh.receiveShadow) return
     const mat = mesh.material
     if (!(mat instanceof T.MeshStandardMaterial) || bound.has(mat)) return
     bound.add(mat)

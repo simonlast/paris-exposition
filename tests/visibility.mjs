@@ -19,7 +19,8 @@ const server = await createServer({
             .replace('!riverBehindDeck(camera)', '(!window.maskEnabled || !riverBehindDeck(camera))')
             .replace(
               'scene.matrixWorldAutoUpdate = false',
-              'window.testScene = scene;scene.matrixWorldAutoUpdate = false',
+              'window.refreshDepth = () => { renderer.shadowMap.needsUpdate = true };' +
+                'window.testScene = scene;scene.matrixWorldAutoUpdate = false',
             )
         if (id.endsWith('/src/renderer/staticBatches.ts') || id.endsWith('/src/renderer/groundRows.ts'))
           return source.replace(
@@ -70,14 +71,20 @@ try {
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')
     const hooks = window.batches.map((m) => m.onBeforeRender)
+    const shadowHooks = window.batches.map((m) => m.onBeforeShadow)
     const empty = () => {}
-    function capture(cam, enabled) {
-      window.maskEnabled = enabled
-      window.testScene.matrixWorldAutoUpdate = !enabled
-      window.batches.forEach((mesh, i) => (mesh.onBeforeRender = enabled ? hooks[i] : empty))
+    function capture(cam, enabled, depth = false) {
+      window.maskEnabled = depth || enabled
+      window.testScene.matrixWorldAutoUpdate = !window.maskEnabled
+      window.batches.forEach((mesh, i) => {
+        mesh.onBeforeRender = window.maskEnabled ? hooks[i] : empty
+        mesh.onBeforeShadow = depth && !enabled ? empty : shadowHooks[i]
+      })
       const lens = cam.id ? cam : undefined
       // Force a fresh mirror and LOD pass on both sides.
       draw({ ...cam, x: cam.x + 0.001 }, 0, lens)
+      // The eye nudge alone will reuse the same cached sun tile.
+      if (depth) window.refreshDepth()
       draw(cam, 0, lens)
       const pixels = new Uint8Array(canvas.width * canvas.height * 4)
       gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
@@ -85,11 +92,9 @@ try {
         throw Error('Bad frame capture')
       return { ...count, pixels }
     }
-    return cameras.map((cam) => {
-      // Capture the optimized view first. A forced update at the new
-      // camera could otherwise conceal a stale shadow transform.
-      const b = capture(cam, true),
-        a = capture(cam, false)
+    function compare(cam, depth) {
+      const b = capture(cam, true, depth),
+        a = capture(cam, false, depth)
       let mismatch = 0
       for (let i = 0; i < a.pixels.length; i += 4)
         if (
@@ -100,12 +105,16 @@ try {
           mismatch++
       return {
         camera: cam.id || [cam.x, cam.z].join(','),
+        pass: depth ? 'sun' : 'views',
         mismatch,
         baseline: a.triangles,
         skipped: a.triangles - b.triangles,
         drawsSaved: a.calls - b.calls,
       }
-    })
+    }
+    // Check cached shadows first. A forced update at the new camera
+    // could otherwise conceal a stale transform. Then isolate depth.
+    return [...cameras.map((c) => compare(c, false)), ...cameras.map((c) => compare(c, true))]
   }, cams)
   console.table(results)
   assert.deepEqual(errors, [])
@@ -116,6 +125,10 @@ try {
   assert.ok(
     results.slice(0, 3).every((r) => r.skipped > 100000),
     'No meaningful reduction on the DELZA approach',
+  )
+  assert.ok(
+    results.some((r) => r.pass === 'sun' && r.skipped > 100000),
+    'No measurable reduction when refreshing the sun map',
   )
 } finally {
   await browser.close()

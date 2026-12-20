@@ -16,6 +16,7 @@ import {
   stops,
   approach,
   walkable,
+  walkStep,
   dist,
   type View,
   type Place,
@@ -112,7 +113,7 @@ el('score').onclick = () => {
   url.searchParams.set('study', 'ronde')
   location.href = url.href
 }
-const gallery = comparisons(canvas, align)
+const gallery = comparisons(canvas, align, shareURL)
 const screens = ['explore', 'map', 'archive', 'comparisons']
 function change(name: string) {
   leavePair()
@@ -254,10 +255,10 @@ function update(dt: number) {
     step = speed / Math.hypot(f, r)
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
-  if (air ? view.y >= flightFloor(view.x + dx, view.z) : walkable(view.x + dx, view.z))
-    view.x = clamp(view.x + dx, -840, 374)
-  if (air ? view.y >= flightFloor(view.x, view.z + dz) : walkable(view.x, view.z + dz))
-    view.z = clamp(view.z + dz, -424, 631)
+  if (air) {
+    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, -840, 374)
+    if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
+  } else walkStep(view, dx, dz)
   dirty = true
   nearest()
 }
@@ -357,6 +358,7 @@ el('closeHelp').onclick = () => el<HTMLDialogElement>('help').close()
 let catalogue: ReturnType<typeof archive> | undefined
 function shareURL() {
   const params = new URLSearchParams()
+  if (screen === 'comparisons') gallery.save(params)
   if (screen === 'map') params.set('map', map.snapshot())
   if (screen === 'archive') catalogue?.save(params)
   if (screen === 'explore') {
@@ -389,6 +391,7 @@ function restore() {
   change(state.screen)
   describe()
   const params = state.options
+  if (screen === 'comparisons') gallery.restore(params)
   const match = findMatch(params.get('match'))
   if (screen === 'explore' && match) return align(match)
   if (screen === 'map') {

@@ -112,7 +112,10 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
         box(-78.5, -9, 5.5, 27, 3.12, 11, 0xcbbca3)
         groundBox(-78.5, -9, (11 + depth) / 2, 27, 9, depth - 11, 0xd8c6a8)
-        box(-19, -9, depth / 2, 92, 3.015, depth, 0xa99880)
+        // Lower only the strip beneath the graded approach.
+        box(-47.25, -9, depth / 2, 35.5, 3.015, depth, 0xa99880)
+        box(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
+        box(4.5, -9, depth / 2, 45, 3.015, depth, 0xa99880)
         box(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
       } else {
         for (const [a, b] of [
@@ -123,6 +126,9 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
         }
         box(-20.5, -9, -depth / 2, 95, 3.015, depth + 0.02, 0xb9a482)
+        // The square northeast lamp bed crosses the skewed edge of the
+        // provisional apron. Carry its footing out to the retaining wall.
+        box(24.85, -9, 0.91, 4.3, 3.015, 1.8, 0xb9a482)
         box(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
       }
       if (s > 0)
@@ -149,7 +155,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           return
         }
         const landing = s > 0 && k < 0
-        if (landing) box(99, -9, -0.38, 38, 3.025, 0.93, 0xcbbca3)
+        if (landing) box(99, -9, -0.38, 38, 2.89, 0.93, 0xcbbca3)
         else box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
         // The landing narrows beside Poiret's three barges. Keep its back
         // edge on the embankment and overlap the short strip at x ≈ −53.

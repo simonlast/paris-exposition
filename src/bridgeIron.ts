@@ -1489,10 +1489,10 @@ function spandrels(
 
 // A camera well inside the footway cannot see the outside web. All its
 // vertices are below the iron datum by >= 0.10 m and |x| <= 20.65 m
-// in casting space. The transverse scale increases the inboard margin. Even for
-// the outermost tip a ray from 3.5 m above the road crosses x=20 at most
-// 0.252 m above it, inside the 0.365 m high solid sill. Camber along z
-// is concave, so intermediate deck heights can only increase the cover.
+// in casting space. The scaled outermost tip reaches u=21.03. A ray from
+// 3.5 m above the iron datum reaches u=20.30 at most 0.274 m above the
+// chord. The 0.365 m solid sill covers this, including the small deviation
+// of the piecewise pavement below the chord.
 // Only the eye omits this layer. Light and reflected cameras remain stable.
 export const underBridge = 10
 export function visibleIron(camera: T.Camera) {

@@ -2,7 +2,7 @@ import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
 import * as T from 'three'
-import { paneMask, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
+import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import { deck } from './model'
 import { delzaFrame } from './drapery'
@@ -459,12 +459,18 @@ function upperGlass(smudge: T.Texture) {
   mirror.layers.enable(reflectedCity)
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
-  const target = new T.WebGLRenderTarget(512, 256, {
-    ...glassSamples,
-    generateMipmaps: true,
-    minFilter: T.LinearMipMapLinearFilter,
-    colorSpace: T.SRGBColorSpace,
-  })
+  // Keep both targets resident. Implicit mip selection follows the target
+  // dimensions, preserving the same roughness bias in pane coordinates.
+  const capture = (size: number) =>
+    new T.WebGLRenderTarget(size, size / 2, {
+      ...glassSamples,
+      generateMipmaps: true,
+      minFilter: T.LinearMipMapLinearFilter,
+      colorSpace: T.SRGBColorSpace,
+    })
+  const full = capture(512),
+    small = capture(64)
+  let target = full
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -500,7 +506,17 @@ function upperGlass(smudge: T.Texture) {
     const p = eye.position,
       d = p.z - z
     material.visible = d > 0.02 && d < 32 && frustum.intersectsBox(bounds)
-    if (!material.visible || (previous.equals(p) && light === lighting)) return
+    if (!material.visible) return
+    const { width, height } = renderer.domElement
+    const span = paneSpan(eye, bounds, width, height)
+    const next = span < (target === small ? 24 : 20) ? small : full
+    if (previous.equals(p) && light === lighting && target === next) return
+    target = next
+    material.uniforms.reflection.value = target.texture
+    // West of the entire transom, every reflected ray travels east from
+    // its near plane. It cannot touch the opposite (negative x) row.
+    if (p.x < bounds.min.x - 0.01) mirror.layers.disable(reflectedRow(2))
+    else mirror.layers.enable(reflectedRow(2))
     light = lighting
     previous.copy(p)
     mirror.position.set(p.x, p.y, z - d)

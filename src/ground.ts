@@ -42,7 +42,10 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
         !footway && col === 1 ? -front : !footway && col === cols - 1 ? front : x + position.getX(i),
       z = position.getZ(i)
     const blend = Math.max(0, Math.min(1, (Math.abs(u) - 15) / 4.87))
-    const edgeX = u + blend * (drift * station(u, z) + Math.sign(u) * 0.36)
+    const b = station(u, z)
+    const apron = T.MathUtils.smoothstep(Math.abs(b), 55.6, 57.9)
+    const railX = u + drift * b + Math.sign(u) * 0.36
+    const edgeX = T.MathUtils.lerp(u, T.MathUtils.lerp(railX, u + Math.sign(u) * 3.53, apron), blend)
     position.setXYZ(i, edgeX, deck(edgeX, z) + groundLevel(u, z, footway), z)
     const ax = Math.abs(u),
       az = Math.abs(z)

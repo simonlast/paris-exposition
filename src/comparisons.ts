@@ -7,7 +7,11 @@ type Draw = Awaited<ReturnType<typeof world>>
 
 // Borrow the existing renderer only while exploration is paused. Store a
 // single small frame per plate. Each zoom reprojects the real scene.
-export function comparisons(view: HTMLCanvasElement, enter: (match: Match) => void) {
+export function comparisons(
+  view: HTMLCanvasElement,
+  enter: (match: Match) => void,
+  shareURL: () => string,
+) {
   const root = el('comparisons')
   const study = new URL(location.href)
   study.hash = ''
@@ -28,7 +32,8 @@ export function comparisons(view: HTMLCanvasElement, enter: (match: Match) => vo
  <div class="compareIntro"><h2>Comparisons</h2><p>Historical photographs on the left, the current reconstruction on the right.<br>Choose a pair to zoom and pan both views together.</p></div>
  <div id="contactSheet"></div></div>
  <dialog id="inspection" aria-labelledby="inspectTitle">
- <div class="inspectBar"><span id="inspectIndex"></span><h2 id="inspectTitle"></h2>${button('inspectClose', 'Close viewer', 'X')}</div>
+ <div class="inspectBar"><span id="inspectIndex"></span><h2 id="inspectTitle"></h2><div>${button('inspectShare', 'Copy comparison link', 'Share2')}${button('inspectClose', 'Close viewer', 'X')}</div></div>
+ <span id="inspectNotice" role="status" hidden></span>
  <div id="twin"><div><span>Photograph</span><div class="frame"><img id="scanDetail" alt=""></div></div><div><span>Reconstruction</span><div class="frame"><canvas id="simDetail"></canvas></div></div></div>
  <div class="inspectBar controls">
  <div>${button('inspectPrev', 'Previous pair', 'ChevronLeft')}${button('inspectNext', 'Next pair', 'ChevronRight')}</div>
@@ -91,6 +96,47 @@ export function comparisons(view: HTMLCanvasElement, enter: (match: Match) => vo
     if (!dialog.open) dialog.showModal()
     update(1)
     size()
+  }
+  // Normalised centres keep both crops in register when sharing a detail
+  // from a landscape desktop with a reader on a portrait phone.
+  function save(params: URLSearchParams) {
+    if (dialog.open) params.set('detail', [order[index].id, zoom, cx, cy].join(','))
+  }
+  function restore(params: URLSearchParams) {
+    const [id, ...fields] = (params.get('detail') ?? '').split(',')
+    const i = order.findIndex((m) => m.id === id)
+    const [z, x, y] = fields.map(Number)
+    if (
+      i < 0 ||
+      fields.length !== 3 ||
+      ![z, x, y].every(Number.isFinite) ||
+      z < 1 ||
+      z > 12 ||
+      x < 0 ||
+      x > 1 ||
+      y < 0 ||
+      y > 1
+    ) {
+      dialog.close()
+      return
+    }
+    show(i)
+    cx = x
+    cy = y
+    update(z)
+  }
+  let noticeTimer = 0
+  el('inspectShare').onclick = async () => {
+    const notice = el('inspectNotice')
+    try {
+      await navigator.clipboard.writeText(shareURL())
+      notice.textContent = 'Comparison link copied'
+    } catch {
+      notice.textContent = 'Allow clipboard access to copy the link.'
+    }
+    notice.hidden = false
+    clearTimeout(noticeTimer)
+    noticeTimer = window.setTimeout(() => (notice.hidden = true), 2400)
   }
   el('inspectClose').onclick = () => dialog.close()
   el('inspectPrev').onclick = () => show(index - 1)
@@ -193,5 +239,5 @@ export function comparisons(view: HTMLCanvasElement, enter: (match: Match) => vo
       view.style.cssText = style
     }
   }
-  return { paint, close: () => dialog.close() }
+  return { paint, save, restore, close: () => dialog.close() }
 }

@@ -25,6 +25,7 @@ const bins = new Map<
 >()
 let root = new T.Matrix4()
 const obj = new T.Object3D()
+const palette = new Map<number, T.Color>()
 export function group(x: number, y: number, z: number, bearing: number, fn: () => void) {
   const prev = root
   root = root.clone().multiply(new T.Matrix4().makeRotationY(-bearing * rad).setPosition(x, y, z))
@@ -45,10 +46,13 @@ function place(
   ry = 0,
   rz = 0,
 ) {
-  obj.position.set(x, y, z)
-  obj.scale.set(w, h, d)
-  obj.rotation.set(rx, ry, rz, 'YXZ')
-  obj.updateMatrix()
+  if (rx === 0 && ry === 0 && rz === 0) obj.matrix.makeScale(w, h, d).setPosition(x, y, z)
+  else {
+    obj.position.set(x, y, z)
+    obj.scale.set(w, h, d)
+    obj.rotation.set(rx, ry, rz, 'YXZ')
+    obj.updateMatrix()
+  }
   const m = new T.Matrix4().multiplyMatrices(root, obj.matrix)
   const region = Math.floor((m.elements[12] + 50) / 100) + ',' + Math.floor((m.elements[14] + 50) / 100)
   const shiny = color === gold
@@ -65,7 +69,12 @@ function place(
   }
   const bin = bins.get(id)!
   bin.matrix.push(m)
-  bin.colors.push(new T.Color(color))
+  let tone = palette.get(color)
+  if (!tone) {
+    tone = new T.Color(color)
+    palette.set(color, tone)
+  }
+  bin.colors.push(tone)
 }
 // A sculpted part uses the centre defined by its geometry.
 export function relief(
@@ -229,5 +238,6 @@ export function flush(scene: T.Scene, ground: T.Material) {
   }
   if (signs.length) scene.add(...signs)
   bins.clear()
+  palette.clear()
   signs.length = 0
 }

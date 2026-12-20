@@ -1,22 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// In the west elevation +x is south along the bridge, +z is out towards
-// the viewer. Rol 100132 resolves eleven bolstered courses above a plain
-// footing. Seven of the rolls continue around the arch without a joint.
-// Camera-fit pitch from ten seams at three stations on the west lamp
-// pier. The radial count is an estimate, see research/west-courses.md.
-export const spring = -4.33,
-  radius = 2.94,
-  vault = 2.3,
-  pitch = 0.562,
-  lowerPitch = 0.558,
-  rise = 7 * pitch,
-  crown = spring + rise,
-  footing = spring - 4 * lowerPitch
-export const divisions = 21,
-  halfWidth = 4.04,
-  depth = 14.5
 export const pi = Math.PI
 type Vertex = [x: number, y: number, z: number, tone: number, exposure?: number]
 export type Profile = [number, number, number?][]
@@ -136,7 +120,4 @@ export function shade(t: number, i: number) {
   return (
     (0.128 + 0.905 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.42)) * (0.971 + 0.04 * Math.sin(i * 8.16))
   )
-}
-export function interior(u: number) {
-  return 0.014 + aperture(u * depth, 2.84, 2 * radius) + aperture(u * depth, 2.05, 2 * radius)
 }

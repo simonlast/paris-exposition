@@ -116,7 +116,25 @@
 .inspectBar {
   justify-content: space-between;
 }
+#inspectNotice {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 15%;
+  text-align: center;
+  color: #102526;
+  background: var(--sand);
+  padding: 9px 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+  z-index: 2;
+  font-size: 13px;
+  pointer-events: none;
+}
 #inspectTitle {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
   font-size: clamp(19px, 2.5vw, 34px);
   margin: 0;
 }

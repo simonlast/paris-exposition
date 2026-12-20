@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkable } from '../src/model.ts'
+import { walkStep, walkable } from '../src/model.ts'
 
 import { bridgePoint, railOffset, surveyPitch } from '../src/bridgeSurvey.ts'
 import { candelabraSeats } from '../src/bridgeCandelabrum.ts'
@@ -46,4 +46,17 @@ test('Legacy river cameras and both abutment shadow probes remain reachable', ()
     assert.ok(walkable(x, 62))
     assert.ok(walkable(x, 75))
   }
+})
+
+test('Diagonal walks slide along both measured rails at variable refresh rates', () => {
+  for (const side of [-1, 1])
+    for (const end of [-1, 1])
+      for (const fps of [15, 30, 60, 120]) {
+        const v = { x: side * 18.148, z: end * 6.642 }
+        for (let i = 0; i < 4 * fps; i++) {
+          walkStep(v, (side * 1.54) / fps, (end * 3.69) / fps)
+          assert.ok(walkable(v.x, v.z))
+        }
+        assert.ok(Math.abs(v.z) > 21 && Math.abs(v.x) > 19)
+      }
 })

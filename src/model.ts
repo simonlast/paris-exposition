@@ -1,4 +1,4 @@
-import { station, transverse, railWalk, skew, railOffset } from './bridgeSurvey.ts'
+import { station, transverse, railWalk, skew, railOffset, drift } from './bridgeSurvey.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
@@ -90,7 +90,14 @@ export function groundHeight(x: number, z: number) {
       Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, (south - z) / pad))
     )
   }
-  const edge = Math.max(0, Math.min(1, (21 - Math.abs(x)) / 1.75, 70 - Math.abs(z)))
+  const edge = Math.max(
+    0,
+    Math.min(
+      1,
+      (21 + 2.5 * Math.min(1, Math.max(0, (Math.abs(station(x, z)) - 55) / 3)) - Math.abs(x)) / 1.75,
+      70 - Math.abs(z),
+    ),
+  )
   const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
   return edge * (deck(x, z) + 0.044 + 0.13 * curb)
 }
@@ -194,6 +201,24 @@ export function walkable(x: number, z: number) {
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
   return !places.some((p) => inside(p, x, z))
+}
+// Resolve oblique contact in rail coordinates. A world-axis slide can get
+// stuck in a narrowing lane even when there is no obstruction ahead.
+export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
+  const along = transverse(v.x, v.z)
+  if (Math.abs(station(v.x, v.z)) < 55 && Math.abs(along) > 18 && Math.abs(along) < railOffset) {
+    const limit = railOffset - 0.665 - 0.0002
+    const target = transverse(v.x + dx, v.z + dz)
+    const correction = Math.max(-limit, Math.min(limit, target)) - target
+    dx += correction * (1 + drift * skew)
+    if (walkable(v.x + dx, v.z + dz)) {
+      v.x += dx
+      v.z += dz
+      return
+    }
+  }
+  if (walkable(v.x + dx, v.z)) v.x += dx
+  if (walkable(v.x, v.z + dz)) v.z += dz
 }
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.

@@ -215,8 +215,8 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 
 - [x] Keep the M16 functional and timing results separate. Reproduce [the modern axes and historical cameras](research/bridge-survey/README.md), hold out the lamp shoes, reserve stair controls and compare two aperture curves.
 - [x] Check the southwest sculpture in an independent aerial survey. Save the offline viewer, unscaled model, measured elevations and repeatable fit.
-- [ ] Compare constant and skewed lamp rows. Settle the cap frame and check the Rol ground line, measured blocks and effective shadow against Léon. Restore the north stairs, shoulder and lower rail in the same coordinate system.
-- [ ] Refit both bridge cameras with roll, then verify that the transition back to a level walking camera is continuous. Keep the comparison projection and ordinary walk separate.
+- [x] Compare constant and skewed lamp rows. Settle the cap frame and check the Rol ground line, measured blocks and effective shadow against Léon. Restore the north stairs, shoulder and lower rail in the same coordinate system.
+- [x] Refit both bridge cameras with roll, then verify that the transition back to a level walking camera is continuous. Keep the comparison projection and ordinary walk separate.
 - [ ] Re-space the standards, ironwork and swags as a unit. Fit the western gallery height profile against the fourteen paired controls while preserving individual door dimensions.
 - [ ] Test Lina, DELZA and L’Acropole from the new camera frame and in motion. Review gilding from the ground and in close-up. Keep the existing independent three-round acceptance gate.
 - [ ] Investigate frame spikes, contact pass and GPU sum with paired runs and unchanged reference pixels. Recheck on Pages after integration.
@@ -226,12 +226,14 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Build the measured returns, eight turns, narrow crown strip, lower courses, ledge and first balustrade bay. Capture both registered crops, an oblique approach and reversed sunlight.
 - [x] Freeze 148 landmarks and eight lighting patches. Reject missing coverage. Check the scorer with reference, blank, shifted, blurred and overlit images.
 - [x] Review C, D and F independently and verify the final I corrections. Keep the section under review.
-- [ ] Connect the shortened vault to measured abutment and quay geometry. Verify the footing, inner support, shade and outer boundary in both views. Preserve the 593 physical checks. Repair the base score before accepting the section.
+- [x] Connect the shortened vault to measured abutment and quay geometry. Verify the footing, inner support, shade and outer boundary in both views. Preserve the 593 physical checks. Repair the base score before accepting the section.
 
 ## M18 · Integrated four-cap frame
 
 - [x] Align deck, iron, lamp row, tower seats, western openings and camera roll to the two resected plates. Lead and bridge team.
 - [x] Connect surveyed southwest casting, independent north return and gate, lower landing, revised outer shops, boats and background dome. Verify physical clearances, cost and primary rays.
 - [x] Integrate the passage into the real light transport and give its self-shadow a stable local depth pass. Compare the same 148 probes in the assembled district.
-- [ ] Resolve plinth contacts, crown cuts, baluster separation, far bore, visible paving and foreground. Independently review in three rounds. W2 scored 2.9 and 3.0 technical, both 2.5 aesthetic. W4 still misses the base.
+- [x] Verify the bore, foot, sign and braces and run [three rounds of independent review](research/bridge-survey/portal/integration.md). W8 opening scored 3.45 technical and 3.1 aesthetic. The base diagnostic is now 3/4.
+- [x] Add shareable detail links and restore the selected crop on desktop and touch.
+- [ ] Keep the visual gate open. Soften the transition into the vault, recover right jamb bounce, reduce fan contrast and resolve the shadow on the plinth. Check the joint behind the iron and the south gallery against both plates.
 - [ ] Run full browser, route, movement, latency and image checks. Publish a tested revision with honest study labels. Repeat on Pages.

@@ -83,8 +83,10 @@ test('The west apron crosses the threshold without a step and loses sky exposure
     for (const run of [-13.2, -9.5, -4.15, -0.025, 0.025, 0.331, 4.133, 17, 32, 41]) {
       const eye = new T.Vector3(-23.647 - run, -5.4, 63.6 + lateral + 0.1 * Math.max(run, 0))
       const [hit] = new T.Raycaster(eye, down).intersectObject(passage)
+      const slope = -0.122 * (1 - T.MathUtils.smoothstep(Math.abs(run), 0, 16 / 3))
+      // The 1.067 m slab chords deviate from the survey grade by <4 mm.
       assert.ok(
-        hit && hit.point.y >= -5.9581 && hit.point.y <= -5.9503,
+        hit && hit.point.y - slope >= -5.9621 && hit.point.y - slope <= -5.9463,
         `Paving gap at ${run}, ${lateral}`,
       )
       assert.ok(hit.face.normal.y > 0.3)

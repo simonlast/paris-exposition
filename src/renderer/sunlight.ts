@@ -69,7 +69,7 @@ export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
         #include <begin_vertex>
         vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
         vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
-        lightUV=(sunMatrix*vec4(surface+.006*N,1.)).xyz*.5+.5;
+        lightUV=(sunMatrix*vec4(surface+.009*N,1.)).xyz*.5+.5;
       `,
       )
     s.fragmentShader =

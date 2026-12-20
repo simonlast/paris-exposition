@@ -10,22 +10,25 @@ const views = {
   crest: '0,-23,0,3.4,90,34,1,-1,explore',
   vault: '1,-4.2,1.6,1.72,-85,30,0,-1,explore',
   banners: '0,-12,-91,10,-97,8,1,86,explore',
-  lampWest: '0,-22.9,58.5,8.2,38,-3,1,-1,explore',
+  lampWest: '0,-27.25,56.4,6.3,124,-3,1,-1,explore',
   terrace: '0,38.21,132.86,1.72,60,-7,0,52,explore',
   urn: '0,40.5,130.05,1.72,130,1.6,0,52,explore',
   benches: '0,38.32,128.2,1.72,-15,-14,0,52,explore',
-  lamp: '0,-21.9,58.2,8.4,42.5,-5,1,-1,explore',
+  lamp: '0,-19.55,55.6,5.87,-136,4,1,-1,explore',
   lampRow: '0,-16.7,49,1.72,-20,22,0,-1,explore',
   relief: '1,-5,5.3,1.72,-114,44,0,-1,explore',
   gallery: '1,-2.1,7.3,1.72,-100,30,0,-1,explore',
   steps: '0,44.73,130.03,1.72,14,-4,0,52,explore',
   grid: '0,70,94,29,-37,-11,1,-1,comparisons',
+  masonry: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.7,0.8148,0.615',
+  candelabrum: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.9,0.825,0.341',
+  pegasus: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,3.4,0.775,0.285',
   avenue: '0,0,21,1.72,0,4,0,-1,explore',
   shops: '1,-3.38,15.51,1.72,-90,4,0,-1,explore',
   gimel: '1,-4.37,-19.05,1.72,-90,5,0,-1,explore',
   quay: '0,-33,63.45,-3.7,91,9,1,-1,explore',
   span: '0,-29,42,-3,48,4,1,-1,explore',
-  corner: '0,-29,63,-4,76,10,1,-1,explore',
+  corner: '0,-29,63,-3.7,76,10,1,-1,explore',
   north: '0,-36,-39,-2,10,0,1,-1,explore',
   iron: '0,-32,-52,-4,0,4,1,-1,explore',
   stair: '0,-41.62,-51.6,-4.22,0,8,1,-1,explore',
@@ -33,7 +36,7 @@ const views = {
   portal: '0,-20.55,-95.4,1.72,-90,21,0,86,explore',
   inlay: '0,-24,-91.5,1.72,-65,23,0,86,explore',
   fanlight: '0,-23.5,-95,1.72,-87,38,0,86,explore',
-  lantern: '0,-30,-72,1.72,-44,17,0,86,explore',
+  lantern: '0,-30,-73.4,1.72,-46,19,0,86,explore',
   windows: '0,-49.7,-77,1.72,-8,18,0,86,explore',
   oblique: '0,-42,-79,1.72,35,17,0,86,explore',
   niche: '0,-34.9,-78.3,1.72,-12,23,0,86,explore',
@@ -74,12 +77,31 @@ try {
         matches.length,
       )
     }
+    const [expected, detail] = views[name].split('&detail=')
+    if (detail) {
+      await page.waitForSelector('#inspection[open]')
+      await page.waitForFunction(() => document.querySelector('#simDetail').width >= 600)
+      await page.evaluate(() => document.querySelector('#scanDetail').decode())
+      const [id, zoom] = detail.split(',')
+      assert.ok((await page.innerText('#inspectTitle')).endsWith(id))
+      assert.equal(await page.innerText('#fitPair'), zoom + '×')
+    }
     await page.screenshot({ path: dir + '/' + name + '.jpg', quality: 95 })
-    await page.click('#share')
-    await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
+    if (detail) {
+      await page.click('#inspectShare')
+      await page.waitForFunction(
+        () => document.querySelector('#inspectNotice').textContent === 'Comparison link copied',
+      )
+    } else {
+      await page.click('#share')
+      await page.waitForFunction(
+        () => document.querySelector('#toast').textContent === 'View link copied',
+      )
+    }
     const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()))
     const [pose, ...state] = shared.hash.slice(1).split('&')
-    assert.equal(pose, views[name], name + ' camera changed')
+    assert.equal(pose, expected, name + ' camera changed')
+    if (detail) assert.equal(new URLSearchParams(state.join('&')).get('detail'), detail)
     if (live) {
       assert.equal(shared.origin + shared.pathname + shared.search, publishedSite)
       assert.equal(new URLSearchParams(state.join('&')).get('build'), revision)

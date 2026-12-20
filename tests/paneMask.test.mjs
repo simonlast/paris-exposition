@@ -1,8 +1,33 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { paneMask, paneMasks, mirrorRipple, mirrorFrame } from '../src/renderer/paneMask.ts'
+import { paneMask, paneMasks, mirrorRipple, mirrorFrame, paneSpan } from '../src/renderer/paneMask.ts'
 import { staticBatches } from '../src/renderer/staticBatches.ts'
+
+test('The projected transom bound includes every edge under roll, crop and near clipping', () => {
+  const box = new T.Box3(new T.Vector3(9.66, 3.35, -7.095), new T.Vector3(12.84, 4.95, -7.095))
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(-103, 7, 10.77)
+  eye.rotation.set(-0.14, -1.6057, 0.055, 'YXZ')
+  eye.updateMatrixWorld()
+  for (const zoom of [1, 2, 6]) {
+    eye.setViewOffset(1440 * zoom, 900 * zoom, 720 * (zoom - 1), 450 * (zoom - 1), 1440, 900)
+    const span = paneSpan(eye, box, 1440, 900)
+    assert.equal(span < 20, zoom === 1)
+    const start = box.min.clone().project(eye)
+    for (let i = 0; i <= 20; i++)
+      for (let j = 0; j <= 20; j++) {
+        const p = new T.Vector3()
+        p.set(9.66 + (3.18 * i) / 20, 3.35 + (1.6 * j) / 20, -7.095)
+          .project(eye)
+          .sub(start)
+        assert.ok(Math.hypot(p.x * 720, p.y * 450) <= span + 1e-6)
+      }
+  }
+  eye.position.set(11, 4, -7.095)
+  eye.updateMatrixWorld()
+  assert.equal(paneSpan(eye, box, 1440, 900), Infinity)
+})
 
 function setup(side) {
   const scene = new T.Scene()

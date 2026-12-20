@@ -50,7 +50,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   const rear = -3.37
   // Rail behind both visible flights in 751. The continued pitch away
   // from the stair is estimated.
-  s.block(-18, -8, rear - 2.86, 34, 7.93, 5.72, 0, 0.87)
+  s.block(-19.5, -8, rear - 2.86, 37, 7.93, 5.72, 0, 0.87)
   s.block(-18, -0.47, rear, 34, 0.23, 0.34, 0.025, 0.78)
   s.block(-18, -0.24, rear, 34, 0.26, 0.52, 0.039, 0.88)
   s.block(-18, 0.02, rear, 34, 0.23, 0.51, 0.032, 0.78)
@@ -74,12 +74,13 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
       })
     }
   }
-  // Pylon platform. Keep the passage behind the angled iron gate clear.
+  // The landing runs under the upper walk at its rear and eastern edges.
+  // Allow for the different bank bearings and avoid coplanar top faces.
   const plan = new T.Shape()
-  plan.moveTo(-1.27, 3.95)
+  plan.moveTo(-1.27, 4.13)
   for (const [x, z] of [
-    [11, -3.95],
-    [11, 7.55],
+    [11.9, -4.13],
+    [11.9, 7.55],
     [8.15, 7.55],
     [8.03, 9.24],
     [4.46, 9.24],
@@ -90,7 +91,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   ])
     plan.lineTo(x, -z)
   const landing = new T.ExtrudeGeometry(plan, { depth: 0.437, bevelEnabled: false })
-  s.add(landing.rotateX(-pi / 2).translate(0, -0.437, 0), 0.82)
+  s.add(landing.rotateX(-pi / 2).translate(0, -0.439, 0), 0.82)
   s.block(-0.53, -0.1, 0.06, 1.58, 1.19, 0.89, 0.016, 0.84)
   s.block(-0.53, 1.04, 0.06, 1.66, 0.18, 1, 0.021, 0.9)
   s.block(3.7, 0.08, 5.41, 1.88, 1.04, 0.75, 0.022)

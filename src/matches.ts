@@ -64,7 +64,7 @@ export const matches: Match[] = [
   },
   {
     id: '751',
-    ev: -0.28,
+    ev: -0.13,
     shadowTarget: [-10, 5],
     name: 'Quai · Rol',
     x: -44.878751,

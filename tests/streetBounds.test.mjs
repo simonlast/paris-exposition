@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { detailSet, reflectedRow } from '../src/renderer/detail.ts'
+import { paneMasks } from '../src/renderer/paneMask.ts'
 
 function draw(scene, camera, mesh) {
   camera.updateMatrixWorld()
@@ -49,6 +50,46 @@ test('An eye, shifted mirror and shadow camera can trim a static suffix without 
   assert.equal(draw(scene, eye, mirror), 2)
   assert.ok(mirror.layers.isEnabled(reflectedRow(1)))
   assert.equal(draw(scene, new T.OrthographicCamera(-25, 25, 2, -2, 0.12, 25), mesh), 3)
+  assert.deepEqual(mesh.instanceMatrix.array, before)
+})
+
+test('A moving sun keeps offscreen casters and restores every shadow draw before the next pass', () => {
+  const scene = new T.Scene()
+  const mesh = new T.InstancedMesh(new T.SphereGeometry(1, 24, 12), new T.MeshStandardMaterial(), 5)
+  for (let i = 0; i < mesh.count; i++)
+    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(i * 10, 0, -10))
+  mesh.castShadow = true
+  scene.add(mesh)
+  detailSet(scene).register(mesh, 1, false)
+  const before = mesh.instanceMatrix.array.slice()
+  const mirror = new T.PerspectiveCamera(45, 1, 0.12, 2500)
+  paneMasks.set(mirror, () => false)
+  assert.equal(draw(scene, mirror, mesh), 0)
+  const sun = new T.DirectionalLight()
+  Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 })
+  sun.shadow.camera.updateProjectionMatrix()
+  for (const [x, expected] of [
+    [0, 1],
+    [40, 5],
+    [15, 0],
+    [20, 3],
+    [32.999, 4],
+    [10, 2],
+  ]) {
+    sun.position.set(x, 0, 5)
+    sun.target.position.set(x, 0, -10)
+    sun.updateMatrixWorld()
+    sun.target.updateMatrixWorld()
+    sun.shadow.updateMatrices(sun)
+    mesh.onBeforeShadow(null, mesh, mirror, sun.shadow.camera)
+    assert.equal(mesh.count, expected, 'caster prefix at ' + x)
+    mesh.onAfterShadow(null, mesh, mirror, sun.shadow.camera)
+    assert.equal(mesh.count, 5)
+    assert.equal(draw(scene, mirror, mesh), 0)
+  }
+  mirror.position.x = 40
+  paneMasks.delete(mirror)
+  assert.equal(draw(scene, mirror, mesh), 5)
   assert.deepEqual(mesh.instanceMatrix.array, before)
 })
 
