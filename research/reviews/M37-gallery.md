@@ -57,3 +57,17 @@ These are direct judgments of the registered M36 frames, with the northwest tria
 The shredded edge in the right 751 bay is gone. Native x5460–5555 y2260–2332 resolves three or four upright pale strokes with a rounded feature between them. They do not form a reliably readable word or demonstrable repetition of the elaborately carved panel at x4890–5050. Projection onto X −14.3 m lands around x1191–1217 y855–873 in A73764X. The same foreground lamp obscures this area and the weaker image cannot disambiguate it. Leaving that strip plain preserves the useful silhouette and avoids unsupported lettering. V13 roof detail rates 3.05 technical and 2.65 aesthetic. The view still lacks the mottled slope, sharp jamb shadows and changes of value beneath the bulbs in the photograph.
 
 The integrated return in V13 retains the measured step and curved shaft. In front of the backing wall, Rol x2018, 2031, 2045 and 2059 near y3340 suggest a pitch of 13–14 pixels. The adjacent gaps are narrow and dark. Jarvis x1290–1425 y3050–3145 shows a similar rail in front of dark stone with several openings visible at the right. Neither plate proves a full opening through the wall. The blind lower slab between the fish and the upright is the largest remaining local defect.
+
+## Lamp cover and gallery shoulder
+
+| Step | Reviewer 1 technical / aesthetic | Reviewer 2 technical / aesthetic | Detail |
+| --- | --- | --- | --- |
+| V5 | 2.5 / 2.5 | 2.5 / 2.55 | Exposed white globe and solid hood. The apex cuts into the foreground crest. |
+| V6 | 2.8 / 2.6 | 2.65 / 2.5 | First hollow casting. Excessive open slit at the side. |
+| V8 | 3.15 / 2.9 | 2.95 / 2.85 | Good concealment, bright side face, missing small return, overly broad carving. |
+
+Both reviewers independently requested the lower return. The V10 return sloped the wrong way. A47154 shows the lower edge rising to the right. V12 changed its axis, elevation and attachment. Uplifting the relief contrast across the full span over-darkened the leaf field. We backed off the change using measured tonal spans and preserved the physical 96 × 98 cm pitch. Remaining differences include the depth of the casts, wall illumination, crest spacing and the apparent brightness of gallery lamp sockets.
+
+## Northwest
+
+The V1 fish scored 2.9 technical and 2.6 aesthetic. Tall, isolated branches and a flat drum were visible. V6 improved the lip ornament, short side branches and the transition onto the fluted cylinder. In the integrated image both reviewers identified the slab behind the figure. The R3 guard scored 3.1 technical and 2.9 aesthetic. The low holes have the correct rhythm. The very bright projecting structure beside the sill and the bands visible in the shadow behind the guard remain unresolved. No scene passes on these local scores.

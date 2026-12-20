@@ -20,6 +20,28 @@ const roll = (t: number) => 0.084 * Math.sin(pi * t) ** 0.64
 const shade = (t: number, i: number) =>
   (0.22 + 0.72 * Math.sin(pi * t) ** 0.32) * (0.97 + 0.03 * Math.cos(8 * i))
 
+// Rol 751 x1960–2065 y3314–3376. The river-facing pilasters stand beside the
+// bottom shoe. Pitch from the visible gaps, concealed count approximate.
+function shoeGuard(inside: Masonry, origin: T.Vector3) {
+  // Plan dimensions in the four-cap frame, placed on the reflected passage.
+  function slab(x: number, y: number, z: number, w: number, h: number, d: number, t: number, edge = 0) {
+    inside.block(origin.z - z, y, origin.x - x, d, h, w, edge, t)
+  }
+  // IGN strips 40/41, from the low shelf to the raised sill.
+  // Keep the lower return behind the turned end of the first iron rib.
+  slab(-21.065, -8.68, -53.243, 1.91, 2.558, 0.65, 0.39)
+  slab(-21.065, -6.16, -53.112, 1.91, 0.167, 0.912, 0.64, 0.018)
+  slab(-21.011, -6.016, -53.196, 2.018, 0.347, 0.732, 0.58)
+  slab(-21.036, -5.696, -52.993, 2.04, 0.16, 0.315, 0.69)
+  slab(-21.036, -4.925, -52.993, 2.04, 0.161, 0.32, 0.81, 0.014)
+  for (let i = 0; i <= 7; i++) {
+    const x = -21.594 + i * 0.214
+    slab(x, -5.559, -52.993, 0.094, 0.657, 0.148, 0.76)
+    slab(x, -5.003, -52.993, 0.15, 0.092, 0.22, 0.79)
+  }
+  slab(-21.843, -5.552, -52.993, 0.41, 0.645, 0.21, 0.73)
+}
+
 export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   const root = new T.Group()
   scene.add(root)
@@ -63,7 +85,11 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   // The iron bears against the projecting masonry immediately below
   // the lamp. The through passage ends before this bearing begins.
   inside.block(-4.21, -8.38, -8.6, 2.65, 2.48, 15.82, 0, 0.51)
-  inside.block(-4.19, -6.08, -9.1875, 2.58, 5.67, 14.875, 0, 0.47)
+  // Set back just the last 2.2 m to the existing passage lining. The stone
+  // behind the short guard is recessed in both Rol and the Jarvis oblique.
+  inside.block(-4.105, -6.08, -2.85, 2.41, 5.67, 2.2, 0, 0.215)
+  inside.block(-4.19, -6.08, -10.2875, 2.58, 5.67, 12.675, 0, 0.47)
+  shoeGuard(inside, west.position)
   inside.finish(west, mat).name = 'Northwest threshold'
   const s = new Masonry()
   const rear = -3.37

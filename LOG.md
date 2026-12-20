@@ -1094,3 +1094,9 @@ See the [optical fit](research/gallery-roofs.md), [north gallery](research/bridg
 The first draft of the shared views silently landed on the initial overview. The garment study used eye heights below the supported bookmark minimum, and the fish study used a low aerial position outside the permitted route. The link tests caught both. I moved the links to a walking eye of 1.72 m and the north apron respectively. Do not change route validation for a screenshot.
 
 Two independent reviews agreed on the concealed lamp but found the missing pale return, weak side shadow and rounded carving. The datum and curb fit is strongest at Lina. The roof study still has unresolved contradictions at GIMEL and the Grand Palais. At the landing, eight small openings behind the drum and the backing depth are under review. No acceptance change.
+
+### M37 · Independent controls and a pier conflict
+
+One held-out part of the DELZA frame is the British lantern. Fitting the lens with the Grand Palais roof brought the lantern spire RMS from 71.2 to 46.8 native px. The projected roof tangent RMS improved from 64.2 to 30.2 px, GIMEL from 75.3 to 56.1 and the next canopy from 34.8 to 18.1. The maximum error over the 32 close window controls grew from 3.35 to 3.66 px. A more extreme fit failed the jamb and tassel checks and was rejected.
+
+[The short guard](research/bridge-survey/return/northwest.md) is low enough to clear the iron and has a real recessed backing. The first rail cut into the supporting shoe. Eight measured uprights in the third trial leave a minimum 31 mm clearance and add 29,256 bytes without another draw. Rol confirms the rhythm but only part of the count. The pale projection and stripes in the shadow are unresolved.

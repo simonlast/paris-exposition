@@ -94,3 +94,32 @@ test('Rol 751 · the gate, urn and two stair breaks share the four-cap camera', 
   assert.ok(Math.max(...errors) < 19)
   assert.ok(Math.hypot(...errors) / Math.sqrt(errors.length) < 12)
 })
+
+test('NW return · open guard between the stepped drum and the terminal shoe', () => {
+  const scene = new T.Scene()
+  northwest(scene, new T.Mesh(), new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const threshold = scene.getObjectByName('Northwest threshold')
+  const ray = new T.Raycaster()
+  function depth(x, y) {
+    ray.set(new T.Vector3(x, y, -51), new T.Vector3(0, 0, -1))
+    const hit = ray.intersectObject(threshold, false)[0]
+    assert.ok(hit, 'Open bearing at ' + [x, y])
+    return hit.point.z
+  }
+  // Native 751 x2018–2059 at the foot of the first post, 13–14 px pitch.
+  // Only test the visible end. The number obscured by the drum is inferred.
+  for (const x of [-20.952, -20.738, -20.524, -20.31]) {
+    for (const h of [-5.5, -5.2, -4.98]) {
+      assert.ok(depth(x, h) > -53.1, 'Missing upright')
+      assert.ok(depth(x + 0.107, h) < -53.38, 'Filled opening')
+    }
+    for (const h of [-5.57, -4.85]) assert.ok(depth(x + 0.107, h) > -53, 'Missing sill or cap')
+  }
+  // Check the whole stack through the uprights, including the bedding below.
+  for (const x of [-21.594, -20.524, -20.31]) {
+    for (let i = 0; i <= 50; i++) assert.ok(depth(x, -6.6 + i * 0.035) > -53.11, 'Broken contact')
+  }
+  assert.ok(Math.abs(depth(-21.2, -6.06) + 52.656) < 0.003)
+  assert.ok(Math.abs(depth(-21.2, -6.25) + 52.918) < 0.003)
+})
