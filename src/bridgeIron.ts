@@ -1,3 +1,5 @@
+import { archSoffit, halfSpan, ribDepth, ribTop } from './bridgeProfile.ts'
+export { archSoffit } from './bridgeProfile.ts'
 import { smooth } from './geometry/normals.ts'
 import * as T from 'three'
 import { deck } from './model.ts'
@@ -6,18 +8,17 @@ import { closeCity, reflectedCity } from './kit.ts'
 // Count from the centre cartouche in A73764X. On the west face the seven
 // lamps occupy alternate supports, beginning one and a half bays out.
 // Use the same rhythm on the east face pending a similarly clear plate.
-export const ironPitch = 107 / 31
+export const ironPitch = (2 * halfSpan) / 31
 export const lampCentres = Array.from({ length: 7 }, (_, i) => (i * 2 + 1.5) * ironPitch)
 
-// AFGC: 107 m, 1:17 rise and fifteen cast steel ribs. Retain the original
-// spring line. Rib sections and internal bracing depths remain estimates.
-export const archSoffit = (z: number) => -1.63 - (107 / 17) * (z / 53.5) ** 2
 const road = (z: number) => deck(0, z)
 const edge = 19.78
-const iron = 0x58676a,
-  lip = 0x75827e,
-  shadow = 0x313d40,
-  bronze = 0x967749
+const brass = 0xf2bb59,
+  porcelain = 0xb7b4a9
+const iron = 0xc1bfb4,
+  lip = 0xd1cfc7,
+  shadow = 0x8d8d88,
+  bronze = 0xf2bb59
 type Pair = [number, number]
 type Point = [number, number, number]
 type Ring = [number, number, number?]
@@ -126,8 +127,9 @@ function casting(maxVertices: number, maxTriangles: number) {
   // stand clear of the recesses, with the outer lip turned into the panel.
   function shell(x: number, y: number, z: number, w: number, h: number, c: number) {
     const start = used / 3
-    for (let i = 0; i <= 16; i++) {
-      const a = i / 8 - 1,
+    const count = w < 0.23 ? 6 : w < 0.34 ? 12 : 16
+    for (let i = 0; i <= count; i++) {
+      const a = (i * 2) / count - 1,
         f = i % 2
       for (const [t, d] of [
         [0, 0],
@@ -160,6 +162,8 @@ function casting(maxVertices: number, maxTriangles: number) {
       [0.85, 0.65, 0.253],
       [1, 0.18, -0.16],
     ]) {
+      // The fine outer sprigs don't need the final shoulder sample.
+      if (w < 0.057 && t === 0.85) continue
       for (const k of [-1, 0, 1]) {
         const side = ((k * b + 0.33 * Math.sin(t * Math.PI)) * w) / r
         vertex(
@@ -169,48 +173,579 @@ function casting(maxVertices: number, maxTriangles: number) {
         )
       }
     }
-    for (let i = start; i < start + 12; i += 3)
+    for (let i = start; i < used / 3 - 3; i += 3)
       for (let j = i; j <= i + 1; j++) quad(j, j + 3, j + 4, j + 1)
   }
-  // The backlit profile under every second die in Rol 100132 reads as a
-  // mask, with a brow, a protruding nose and a chin. Model those broad
-  // planes only. The plate does not resolve an individual expression.
-  function mask(y: number, z: number) {
+  // Turn the concentric ribs of the shell about its projecting axis.
+  // The inner lobe leans towards the lip of the fan in the 751 profile.
+  function rosette(x: number, y: number, z: number, r: number, c: number, fluted = false) {
+    const n = fluted ? 14 : r > 0.093 ? 8 : r < 0.08 ? 5 : 6
     const start = used / 3
-    for (const [h, r, brow, nose, shade] of [
-      [-1.31, 0.052, 0.115, 0, 0.53],
-      [-1.255, 0.114, 0.2, 0, 0.92],
-      [-1.195, 0.138, 0.194, 0.011, 0.72],
-      [-1.159, 0.161, 0.194, 0.031, 0.89],
-      [-1.116, 0.184, 0.189, 0.018, 0.65],
-      [-1.085, 0.203, 0.213, 0.081, 0.87],
-      [-1.047, 0.22, 0.218, 0.075, 1],
-      [-1.003, 0.224, 0.192, 0.058, 0.62],
-      [-0.965, 0.217, 0.18, 0.046, 0.49],
-      [-0.921, 0.216, 0.234, 0.019, 0.98],
-      [-0.834, 0.223, 0.216, 0, 0.8],
-      [-0.756, 0.174, 0.111, 0, 0.67],
-    ]) {
-      for (let j = -6; j <= 6; j++) {
-        const a = (j * Math.PI) / 12
+    for (const [t, radius] of fluted
+      ? [
+          [0, 0.85],
+          [0.29, 1],
+          [0.63, 0.71],
+          [0.69, 0.49],
+          [0.95, 0.38],
+          [0.999, 0.164],
+          [1.08, 0.001],
+        ]
+      : [
+          [0, 1],
+          [0.34, 0.95],
+          [0.51, 0.58],
+          [0.81, 0.46],
+          [1, 0.026],
+        ]) {
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n + t * 0.26
+        const d = fluted && i % 2 ? 0.929 : 1
+        const radiusAt = radius * r * d * (1 + 0.09 * Math.sin(a + 2 * t))
         vertex(
           [
-            20.321 + brow * Math.cos(a) + nose * Math.max(0, 1 - Math.abs(j) * 0.93),
-            y + h,
-            z + r * Math.sin(a),
+            x + t * r,
+            y + radiusAt * Math.cos(a) - 0.12 * t * r,
+            z + radiusAt * Math.sin(a) + 0.38 * t * r,
           ],
-          lip,
-          shade,
+          c,
+          d * (0.46 + 0.52 * t),
         )
       }
     }
-    for (let i = start; i < used / 3 - 13; i += 13)
-      for (let j = i; j < i + 12; j++) quad(j, j + 13, j + 14, j + 1)
+    for (let j = start; j < used / 3 - n; j += n)
+      for (let i = 0; i < n; i++) {
+        const k = (i + 1) % n
+        quad(j + i, j + k, j + k + n, j + i + n)
+      }
+  }
+  // Hollow half sections roll the locks in front of the dark capital.
+  function tendril(x: number, y: number, z: number, side: number, path: Point[], c: number) {
+    const start = used / 3
+    for (let i = 0; i < path.length; i++) {
+      const [dy, dz, w] = path[i]
+      const [a, b] = path[Math.max(i - 1, 0)]
+      const [u, v] = path[Math.min(i + 1, path.length - 1)]
+      const r = ((c === brass ? 0.59 : 0.93) * w) / Math.hypot(u - a, v - b)
+      for (const k of [-1, -0.38, 0.38, 1]) {
+        const s = k * r
+        const depth = (c === brass ? 0.23 : 0.65) - k * k
+        vertex(
+          [x + w * depth, y + dy - (v - b) * s * side, z + dz * side + (u - a) * s],
+          c,
+          0.78 + depth * 0.33,
+        )
+      }
+    }
+    for (let j = start; j < used / 3 - 4; j += 4)
+      for (let i = j; i < j + 3; i++) quad(i, i + 4, i + 5, i + 1)
+  }
+  // Profile from Rol 100132. The 2012 frontal detail separates the
+  // eyebrows, eyelids, lips, parted locks and wreath under the shell.
+  function mask(y: number, z: number) {
+    const start = used / 3
+    // Each row describes the centre through to the temple. Closer
+    // sampling along the midline isolates the nose and lips.
+    const rows = [
+      [-1.269, 0.055, 0.117, 0.115, 0.112, 0.103, 0.082, 0.059, 0.026, 0, 0.44],
+      [-1.256, 0.081, 0.18, 0.178, 0.175, 0.159, 0.136, 0.116, 0.065, 0.007, 0.74],
+      [-1.239, 0.104, 0.207, 0.206, 0.197, 0.178, 0.148, 0.123, 0.077, 0.008, 0.82],
+      [-1.209, 0.137, 0.214, 0.213, 0.206, 0.189, 0.169, 0.144, 0.087, 0.007, 0.95],
+      [-1.173, 0.147, 0.206, 0.203, 0.191, 0.18, 0.167, 0.144, 0.101, 0.012, 0.73],
+      [-1.154, 0.161, 0.221, 0.218, 0.211, 0.186, 0.172, 0.153, 0.103, 0.018, 1],
+      [-1.138, 0.171, 0.195, 0.192, 0.192, 0.178, 0.172, 0.153, 0.112, 0.026, 0.62],
+      [-1.126, 0.178, 0.216, 0.224, 0.211, 0.185, 0.172, 0.154, 0.116, 0.031, 1],
+      [-1.109, 0.185, 0.201, 0.207, 0.194, 0.19, 0.182, 0.165, 0.121, 0.039, 0.81],
+      [-1.094, 0.191, 0.224, 0.222, 0.208, 0.187, 0.184, 0.172, 0.13, 0.044, 0.73],
+      [-1.069, 0.198, 0.277, 0.26, 0.222, 0.194, 0.19, 0.178, 0.142, 0.048, 0.94],
+      [-1.043, 0.204, 0.276, 0.252, 0.209, 0.193, 0.194, 0.187, 0.163, 0.061, 1],
+      [-1.007, 0.21, 0.248, 0.207, 0.192, 0.19, 0.184, 0.187, 0.17, 0.064, 0.79],
+      [-0.977, 0.211, 0.228, 0.207, 0.187, 0.181, 0.178, 0.178, 0.161, 0.063, 0.69],
+      [-0.958, 0.214, 0.221, 0.202, 0.18, 0.171, 0.181, 0.171, 0.154, 0.061, 0.76],
+      [-0.936, 0.216, 0.219, 0.194, 0.178, 0.178, 0.175, 0.17, 0.151, 0.062, 0.96],
+      [-0.917, 0.218, 0.213, 0.196, 0.169, 0.163, 0.167, 0.166, 0.151, 0.064, 0.68],
+      [-0.899, 0.222, 0.211, 0.201, 0.187, 0.19, 0.207, 0.181, 0.164, 0.066, 0.54],
+      [-0.874, 0.224, 0.214, 0.211, 0.208, 0.212, 0.216, 0.204, 0.164, 0.065, 0.97],
+      [-0.842, 0.221, 0.202, 0.201, 0.199, 0.197, 0.19, 0.181, 0.156, 0.061, 1],
+      [-0.785, 0.21, 0.191, 0.19, 0.19, 0.187, 0.179, 0.161, 0.133, 0.057, 0.87],
+      [-0.686, 0.189, 0.151, 0.152, 0.145, 0.14, 0.137, 0.13, 0.113, 0.038, 0.68],
+    ]
+    const half = [0, 0.087, 0.174, 0.296, 0.452, 0.62, 0.835, 1]
+    for (const row of rows)
+      for (let i = -7; i <= 7; i++) {
+        const j = Math.abs(i)
+        const brow = row[0] > -0.98 && row[0] < -0.86
+        const arch = brow ? 0.007 * Math.sin((j - 2) * 0.94) - 0.004 : 0
+        const mouth = row[0] < -1.103 && row[0] > -1.171
+        let shade = (j > 2 && j < 6 && brow) || (!brow && j < 4) ? row[10] : 0.94
+        if (row[0] === -1.138 && j < 4) shade = 0.27
+        if (row[0] === -0.936 && j === 4) shade = 0.025
+        if (row[0] === -0.917 && j > 2 && j < 6) shade = 0.277
+        if (row[0] === -1.094 && j === 2) shade = 0.33
+        const smile = mouth ? 0.0019 * (j === 1 ? 1 : j === 3 ? 1.9 : 0) : 0
+        vertex(
+          [
+            20.24 + row[j + 2] + 0.149 * (row[0] + 1.0),
+            y + row[0] + arch + smile + 0.043 - 0.058 * (row[0] + 1),
+            z + Math.sign(i) * row[1] * half[j],
+          ],
+          porcelain,
+          shade,
+        )
+      }
+    for (let i = start; i < used / 3 - 15; i += 15)
+      for (let k = i; k < i + 14; k++) quad(k, k + 15, k + 16, k + 1)
+    tendril(
+      20.409,
+      y,
+      z,
+      1,
+      [
+        [-0.744, -0.155, 0.044],
+        [-0.706, -0.072, 0.071],
+        [-0.681, 0, 0.093],
+        [-0.706, 0.072, 0.071],
+        [-0.744, 0.155, 0.044],
+      ],
+      porcelain,
+    )
+    for (const s of [-1, 1]) {
+      tendril(
+        20.392,
+        y,
+        z,
+        s,
+        [
+          [-0.883, 0.212, 0.031],
+          [-0.907, 0.262, 0.042],
+          [-0.968, 0.262, 0.029],
+          [-0.994, 0.236, 0.021],
+          [-1.038, 0.218, 0.038],
+          [-1.076, 0.232, 0.041],
+          [-1.12, 0.306, 0.028],
+          [-1.159, 0.335, 0.008],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.418,
+        y + 0.028,
+        z,
+        s,
+        [
+          [-0.932, 0.051, 0.006],
+          [-0.924, 0.076, 0.011],
+          [-0.921, 0.099, 0.012],
+          [-0.922, 0.128, 0.009],
+          [-0.93, 0.149, 0.004],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.43,
+        y,
+        z,
+        s,
+        [
+          [-0.736, 0.003, 0.011],
+          [-0.765, 0.032, 0.048],
+          [-0.804, 0.096, 0.054],
+          [-0.815, 0.155, 0.04],
+          [-0.807, 0.206, 0.014],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.426,
+        y,
+        z,
+        s,
+        [
+          [-0.718, 0.028, 0.021],
+          [-0.745, 0.098, 0.052],
+          [-0.761, 0.166, 0.047],
+          [-0.749, 0.221, 0.012],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.356,
+        y,
+        z,
+        s,
+        [
+          [-0.785, 0.193, 0.06],
+          [-0.861, 0.269, 0.084],
+          [-0.936, 0.255, 0.058],
+          [-0.99, 0.217, 0.053],
+          [-1.051, 0.225, 0.057],
+          [-1.08, 0.275, 0.049],
+          [-1.069, 0.321, 0.016],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.344,
+        y,
+        z,
+        s,
+        [
+          [-0.97, 0.284, 0.066],
+          [-1.076, 0.293, 0.074],
+          [-1.159, 0.257, 0.064],
+          [-1.18, 0.194, 0.07],
+          [-1.245, 0.175, 0.055],
+          [-1.282, 0.228, 0.022],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.332,
+        y,
+        z,
+        s,
+        [
+          [-1.165, 0.223, 0.05],
+          [-1.229, 0.168, 0.074],
+          [-1.288, 0.112, 0.059],
+          [-1.313, 0.059, 0.028],
+          [-1.319, 0.037, 0.013],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.357,
+        y,
+        z,
+        s,
+        [
+          [-1.117, 0.233, 0.021],
+          [-1.193, 0.181, 0.059],
+          [-1.202, 0.133, 0.054],
+          [-1.253, 0.063, 0.047],
+          [-1.273, 0.059, 0.047],
+          [-1.282, 0.092, 0.033],
+          [-1.262, 0.137, 0.012],
+        ],
+        porcelain,
+      )
+      tendril(
+        20.304,
+        y,
+        z,
+        s,
+        [
+          [-0.808, 0.254, 0.04],
+          [-0.855, 0.316, 0.046],
+          [-0.923, 0.316, 0.054],
+          [-0.948, 0.287, 0.045],
+          [-1.008, 0.287, 0.044],
+          [-1.04, 0.341, 0.032],
+          [-1.043, 0.389, 0.007],
+        ],
+        porcelain,
+      )
+      rosette(20.337, y - 0.815, z + s * 0.277, 0.069, porcelain)
+      for (let k = 0; k < 3; k++)
+        leaf(
+          20.431,
+          y - 0.776 + 0.027 * k,
+          z + s * (0.264 - 0.053 * k),
+          0.151,
+          s * -0.127,
+          0.051,
+          porcelain,
+        )
+    }
+  }
+  // The ribbon returns across itself twice under the white spray.
+  function ribbon(y: number, z: number, s: number) {
+    const start = used / 3
+    for (const [dx, dy, dz] of [
+      [0.206, -0.781, 0.312],
+      [0.177, -0.849, 0.501],
+      [0.173, -0.921, 0.579],
+      [0.241, -0.956, 0.631],
+      [0.27, -0.906, 0.601],
+      [0.268, -0.883, 0.675],
+      [0.218, -0.891, 0.721],
+      [0.203, -0.914, 0.728],
+      [0.273, -0.917, 0.747],
+      [0.293, -0.869, 0.788],
+      [0.247, -0.857, 0.846],
+      [0.239, -0.884, 0.876],
+    ]) {
+      for (const u of [-1, 1, -1, 1])
+        vertex([20.127 + dx + u * 0.012, y + dy - 0.039 * s * u - 0.035, z + dz * s], brass)
+    }
+    // The folded ribbon exposes both faces in oblique views.
+    for (let k = start; k < used / 3 - 4; k += 4) {
+      quad(k, k + 4, k + 5, k + 1)
+      quad(k + 3, k + 7, k + 6, k + 2)
+    }
+  }
+  // Half a fluted ring, following the gathered leaves under the brow.
+  function clasp(y: number, z: number, s: number, k: number, face: boolean) {
+    const start = used / 3
+    const w = face ? 0.365 : 0.272 + 0.151 * k,
+      h = face ? -0.795 : -0.791 - 0.167 * k
+    for (let i = 0; i <= 6; i++) {
+      const a = (i - 3) * 0.488
+      const dx = 0.185 * Math.cos(a),
+        r = 0.106 * Math.sin(a)
+      for (const u of [-1, 0, 1]) {
+        const t = u * 0.042
+        vertex(
+          [
+            20.223 + dx + 0.009 * Math.abs(u),
+            y + h + 0.684 * r * s - t * 0.731,
+            z + s * (w + t * 0.684) + 0.731 * r,
+          ],
+          brass,
+          i === 0 || i === 6 ? 0.61 : 1,
+        )
+      }
+    }
+    for (let j = start; j < used / 3 - 3; j += 3)
+      for (let i = j; i <= j + 1; i++) quad(i, i + 3, i + 4, i + 1)
+  }
+  function drape(mid: number, half: number, path: (z: number) => number, side: number) {
+    const start = used / 3
+    const steps = 10,
+      n = 6
+    for (let i = 0; i <= steps; i++) {
+      const t = (2 * i) / steps - 1
+      const f = 1 - t * t
+      const p = mid + t * half,
+        y = path(p)
+      const slope = (path(p + 0.05) - path(p - 0.05)) * 10
+      const inv = 1 / Math.sqrt(1 + slope * slope)
+      for (let j = 0; j < n; j++) {
+        const theta = (2 * Math.PI * j) / n
+        const ang = theta + t * 0.87 - 0.22 * Math.sin(t * 8.1)
+        const fold = 0.11 * Math.cos(7.21 * t + 5 * theta) + 0.062 * Math.cos(5.4 * theta + 31.23 * t)
+        const r = (0.117 + 0.111 * f) * (1 + fold)
+        const dy = r * Math.sin(ang) * inv
+        vertex([20.112 + r * Math.cos(ang), y + dy, p - slope * dy], porcelain, 0.816 + fold)
+      }
+    }
+    for (let k = start; k < used / 3 - n; k += n)
+      for (let j = 0; j < n; j++) {
+        const b = (j + 1) % n
+        quad(k + j, k + b, k + b + n, k + j + n)
+      }
+    // Each long acanthus turns over at the lip. Roll the two edges out
+    // from the vein, then lift one edge at the end of its path.
+    type Loops = [along: number, height: number, width: number, depth: number][]
+    function blade(s: number, rows: Loops, twist: number) {
+      const base = used / 3
+      const count = rows[0][0] < 1.1 ? 3 : 5
+      const points = rows.map(([u, h, w, d]) => {
+        const z = mid + (s * u * half) / 1.73
+        return [
+          z,
+          h + path(z) + 0.018 * Math.sin(11 * u + s * 2.6 + side),
+          w,
+          20 + d + 0.019 * Math.sin(13 * u + side * s),
+        ]
+      })
+      for (let i = 0; i < points.length; i++) {
+        const [z, y, w, x] = points[i]
+        const [a, b] = points[Math.max(0, i - 1)]
+        const [p, q] = points[Math.min(points.length - 1, i + 1)]
+        const r = w / Math.hypot(p - a, q - b)
+        const turn = twist * (i / (points.length - 1) - 0.49)
+        for (let k = 0; k < count; k++) {
+          const u = (k * 2) / (count - 1) - 1
+          const edge = Math.abs(u)
+          const ridge = (u === 0 ? 0.32 : edge === 1 ? -0.53 : -0.134) + 0.84 * turn * u
+          const depth = i === 0 || i === points.length - 1 ? -0.067 : 0.005
+          const lobe = edge === 1 ? (i % 2 ? 0.885 : 1.085) : 1
+          vertex(
+            [x + w * ridge + depth, y - u * r * (p - a) * lobe, z + u * r * (q - b) * lobe],
+            porcelain,
+            (i === 0 ? 0.64 : 0.84) + 0.79 * ridge,
+          )
+        }
+      }
+      for (let j = base; j < used / 3 - count; j += count)
+        for (let i = j; i < j + count - 1; i++) quad(i, i + count, i + count + 1, i + 1)
+    }
+    for (const s of [-1, 1]) {
+      blade(
+        s,
+        [
+          [1.427, 0.229, 0.044, 0.293],
+          [1.298, 0.289, 0.082, 0.254],
+          [1.12, 0.258, 0.156, 0.291],
+          [0.937, 0.163, 0.173, 0.309],
+          [0.746, 0.126, 0.099, 0.31],
+          [0.53, 0.094, 0.012, 0.276],
+        ],
+        1.12 * s,
+      )
+      blade(
+        s,
+        [
+          [1.366, 0.283, 0.033, 0.268],
+          [1.313, 0.177, 0.095, 0.291],
+          [1.215, 0.046, 0.128, 0.27],
+          [1.103, -0.061, 0.12, 0.284],
+          [1.012, -0.179, 0.048, 0.345],
+          [1.036, -0.211, 0.011, 0.401],
+        ],
+        -0.75 * s,
+      )
+      blade(
+        s,
+        [
+          [1.399, 0.267, 0.025, 0.302],
+          [1.302, 0.195, 0.064, 0.344],
+          [1.224, 0.105, 0.071, 0.379],
+          [1.102, 0.06, 0.067, 0.349],
+          [0.984, 0.014, 0.051, 0.313],
+          [0.928, -0.068, 0.017, 0.29],
+        ],
+        0.56 * s,
+      )
+      blade(
+        s,
+        [
+          [1.077, 0.103, 0.028, 0.244],
+          [0.946, 0.081, 0.176, 0.329],
+          [0.824, -0.035, 0.173, 0.321],
+          [0.68, -0.131, 0.106, 0.38],
+          [0.617, -0.106, 0.028, 0.427],
+        ],
+        -1.42 * s,
+      )
+      blade(
+        s,
+        [
+          [0.918, -0.092, 0.044, 0.229],
+          [0.805, -0.211, 0.138, 0.282],
+          [0.646, -0.236, 0.113, 0.32],
+          [0.55, -0.252, 0.059, 0.35],
+          [0.492, -0.193, 0.027, 0.341],
+        ],
+        1.03 * s,
+      )
+      blade(
+        s,
+        [
+          [0.799, 0.037, 0.039, 0.286],
+          [0.638, 0.148, 0.16, 0.307],
+          [0.47, 0.156, 0.137, 0.343],
+          [0.337, 0.123, 0.103, 0.391],
+          [0.273, 0.199, 0.014, 0.435],
+        ],
+        1.8 * s,
+      )
+      blade(
+        s,
+        [
+          [0.846, 0.061, 0.032, 0.372],
+          [0.709, 0.014, 0.103, 0.386],
+          [0.684, -0.092, 0.11, 0.397],
+          [0.593, -0.147, 0.093, 0.381],
+          [0.497, -0.104, 0.041, 0.41],
+        ],
+        -1.37 * s,
+      )
+      blade(
+        s,
+        [
+          [0.617, -0.164, 0.025, 0.279],
+          [0.472, -0.182, 0.149, 0.346],
+          [0.339, -0.214, 0.151, 0.324],
+          [0.244, -0.275, 0.072, 0.318],
+          [0.17, -0.279, 0.03, 0.265],
+        ],
+        1.52 * s,
+      )
+      // Smaller coils and the spiral shells which sit above the folds.
+      rosette(20.312, path(mid + s * 0.514) - 0.098 + 0.026 * s, mid + s * 0.514, 0.139, porcelain)
+      rosette(20.354, path(mid + s * 1.018) + 0.108, mid + s * 1.018, 0.093, porcelain)
+      leaf(20.351, path(mid + s * 0.727) - 0.126, mid + s * 0.727, -0.126, -s * 0.18, 0.064, porcelain)
+      leaf(20.363, path(mid + s * 0.409) + 0.172, mid + s * 0.409, 0.09, s * 0.146, 0.069, porcelain)
+      leaf(20.374, path(mid + s * 0.881) + 0.143, mid + s * 0.881, 0.061, s * 0.164, 0.055, porcelain)
+      leaf(20.368, path(mid + s * 0.955) + 0.12, mid + s * 0.955, 0.131, s * 0.142, 0.056, porcelain)
+      leaf(20.323, path(mid + s * 0.465) - 0.117, mid + s * 0.465, -0.089, -s * 0.185, 0.066, porcelain)
+    }
+    if (side < 0) {
+      // The binding crosses only one of the two adjacent arrangements.
+      for (let k = -1; k <= 1; k++) {
+        const u = mid + 0.061 * k
+        tendril(
+          20.368,
+          path(u),
+          u,
+          1,
+          [
+            [0.227, -0.077, 0.025],
+            [0.169, -0.042, 0.034],
+            [0.072, 0.018, 0.032],
+            [-0.018, 0.045, 0.038],
+            [-0.081, 0.061, 0.019],
+          ],
+          porcelain,
+        )
+      }
+      blade(
+        1,
+        [
+          [0.429, 0.111, 0.017, 0.349],
+          [0.341, 0.016, 0.095, 0.417],
+          [0.201, -0.021, 0.082, 0.421],
+          [0.108, 0.015, 0.051, 0.4],
+          [0.072, -0.006, 0.017, 0.401],
+        ],
+        1.09,
+      )
+      blade(
+        -1,
+        [
+          [0.298, 0.006, 0.045, 0.345],
+          [0.228, -0.079, 0.12, 0.407],
+          [0.08, -0.175, 0.145, 0.405],
+          [-0.111, -0.183, 0.122, 0.385],
+          [-0.311, -0.118, 0.089, 0.391],
+          [-0.387, -0.071, 0.018, 0.403],
+        ],
+        -1.78,
+      )
+    } else {
+      shell(20.378, path(mid) + 0.016, mid - 0.141, 0.223, 0.192, porcelain)
+      blade(
+        1,
+        [
+          [0.376, 0.1, 0.086, 0.307],
+          [0.233, 0.082, 0.175, 0.381],
+          [0.092, -0.005, 0.146, 0.411],
+          [-0.083, -0.094, 0.101, 0.402],
+          [-0.264, -0.083, 0.047, 0.424],
+        ],
+        1.73,
+      )
+      blade(
+        1,
+        [
+          [0.296, -0.033, 0.032, 0.317],
+          [0.257, -0.096, 0.122, 0.391],
+          [0.132, -0.174, 0.125, 0.415],
+          [0.022, -0.193, 0.117, 0.368],
+          [-0.133, -0.21, 0.066, 0.313],
+          [-0.23, -0.16, 0.016, 0.342],
+        ],
+        -1.46,
+      )
+      leaf(20.372, path(mid) - 0.118, mid - 0.24, -0.121, 0.245, 0.079, porcelain)
+    }
   }
   function volute(y: number, z: number, side: number) {
     const rows: Point[][] = []
-    for (let i = 0; i <= 22; i++) {
-      const t = i / 22,
+    for (let i = 0; i <= 13; i++) {
+      const t = i / 13,
         angle = side * (t * 9.44 - 1.42)
       const r = 0.022 + 0.112 * t
       const point = (x: number, dr: number): Point => [
@@ -220,16 +755,31 @@ function casting(maxVertices: number, maxTriangles: number) {
       ]
       const row = [
         point(20.04, -0.019),
-        point(20.187, -0.018),
-        point(20.217, 0),
-        point(20.187, 0.019),
+        point(20.205, -0.018),
+        point(20.221, 0),
+        point(20.205, 0.019),
         point(20.04, 0.019),
       ]
       rows.push(side === -1 ? row : row.reverse())
     }
     strip(rows, lip, false)
   }
-  return { sweep, strip, block, lathe, shell, leaf, mask, volute, geometry }
+  return {
+    sweep,
+    strip,
+    block,
+    lathe,
+    shell,
+    leaf,
+    mask,
+    rosette,
+    tendril,
+    ribbon,
+    clasp,
+    drape,
+    volute,
+    geometry,
+  }
 }
 function rect(x: number, y: number, w: number, h: number): Pair[] {
   return [
@@ -264,14 +814,21 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
     detail
       ? [
           [-0.34, -0.15],
-          [0.48, -0.15],
-          [0.54, -0.08],
-          [0.55, 0.015],
-          [0.49, 0.085],
-          [0.26, 0.085],
-          [0.26, 0.29],
-          [0.29, 0.32],
-          [0.29, 0.365],
+          [0.423, -0.15],
+          [0.436, -0.133],
+          [0.436, -0.073],
+          [0.463, -0.064],
+          [0.462, -0.034],
+          [0.431, -0.012],
+          [0.478, 0.012],
+          [0.513, 0.068],
+          [0.524, 0.147],
+          [0.508, 0.2],
+          [0.467, 0.23],
+          [0.277, 0.23],
+          [0.277, 0.29],
+          [0.306, 0.337],
+          [0.306, 0.365],
           [-0.28, 0.365],
           [-0.28, 0.33],
           [-0.24, 0.28],
@@ -310,6 +867,29 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
       w = big ? 0.82 : 0.59
     block(edge, h + 0.06, z, w, big ? 1.3 : 1.2, d, iron)
     if (detail) {
+      // The roll below the balusters carries around the projecting foot
+      // of the die. The bottom fillet returns both sides of each tab.
+      const dz = d / 2 + 0.127
+      sweep(
+        [
+          [20.074, -0.159],
+          [20.382, -0.159],
+          [20.39, -0.06],
+          [20.424, -0.016],
+          [20.482, 0.034],
+          [20.5, 0.121],
+          [20.485, 0.194],
+          [20.442, 0.227],
+          [20.106, 0.295],
+        ],
+        z - dz,
+        z + dz,
+        1,
+        road,
+        iron,
+        true,
+        true,
+      )
       if (big) block(edge, h + 1.33, z, 1.03, 0.09, 1.07, lip)
       for (const side of [-1, 1]) {
         const x = edge + (side * w) / 2
@@ -363,8 +943,25 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
   }
 }
 
-function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
-  const span = (p: Pair[], c: number) => sweep(p, -53.5, 53.5, detail ? 62 : 31, archSoffit, c)
+function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
+  function span(profile: Pair[], c: number, count = detail ? 62 : 31, seat = 0) {
+    // Keep the thickness of the lower and upper flanges constant.
+    strip(
+      Array.from({ length: count + 1 + (seat ? 2 : 0) }, (_, i) => {
+        // Rol 751 shows the outer flanges continuing past the last post
+        // into the masonry. The bearing itself is concealed.
+        const t = i - (seat ? 1 : 0)
+        const end = t < 0 || t > count
+        const z = end ? Math.sign(t) * (halfSpan + seat) : halfSpan * ((2 * t) / count - 1)
+        return profile.map(([x, h]): Point => [
+          end ? Math.min(x, 19.99) : x,
+          h > 0.5 ? ribTop(z) + (h - 1.14) : archSoffit(z) + h,
+          z,
+        ])
+      }),
+      c,
+    )
+  }
   // Rounded lips stand proud of the rib's recessed front plate.
   span(
     detail
@@ -381,11 +978,13 @@ function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
         ]
       : rect(edge, 0, 0.76, 1.14),
     iron,
+    detail ? 62 : 31,
+    0.34,
   )
   for (let i = 0; i < 7; i++) {
     const w = i === 0 ? 0.31 : 0.62
     const x = i === 0 ? w / 2 : (edge * i) / 7
-    sweep(rect(x, 0, w, 1.09), -53.5, 53.5, 31, archSoffit, 0x222c2e)
+    span(rect(x, 0, w, 1.09), 0x222c2e, 31)
     if (detail) {
       // Short vertical webs and continuous lips are visible in the shadow
       // of the arch in 751, x=1995–3965 y=2900–3575. Pitch is estimated.
@@ -393,7 +992,15 @@ function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
       span(rect(i ? x : flange / 2, -0.012, flange, 0.103), 0x354043)
       for (let j = 1; j < 62; j++) {
         const z = ((j - 31) * ironPitch) / 2
-        block(i ? x : flange / 2, archSoffit(z) + 0.056, z, flange - 0.013, 0.98, 0.098, 0x374343)
+        block(
+          i ? x : flange / 2,
+          archSoffit(z) + 0.056,
+          z,
+          flange - 0.013,
+          ribDepth(z) - 0.16,
+          0.098,
+          0x374343,
+        )
       }
     }
   }
@@ -412,10 +1019,10 @@ function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
   )
   for (let i = 0; i <= 31; i++) {
     const z = (i - 15.5) * ironPitch,
-      y = archSoffit(z) + 0.94,
+      y = ribTop(z) - 0.2,
       top = road(z) - 0.75
     block(edge / 2, y, z, edge, 0.26, 0.26, 0x293437)
-    if (detail)
+    if (detail && top > y)
       for (let j = 0; j < 7; j++)
         block(j ? (edge * j) / 7 : 0.113, y, z, j ? 0.45 : 0.226, top - y, 0.23, 0x263335)
   }
@@ -435,11 +1042,11 @@ function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
       a,
       b,
       10,
-      (t) => archSoffit(t) + 0.465 + 0.088 * Math.cos(((t - a) * 2 * Math.PI) / (b - a)),
+      (t) => archSoffit(t) + ribDepth(t) * 0.408 + 0.088 * Math.cos(((t - a) * 2 * Math.PI) / (b - a)),
       lip,
       false,
     )
-    const h = archSoffit(z) + 0.597
+    const h = archSoffit(z) + ribDepth(z) * 0.408 + 0.132
     lathe(
       20.096,
       h,
@@ -463,17 +1070,51 @@ function ribs({ sweep, block, lathe, leaf }: Casting, detail: boolean) {
   }
 }
 
-function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Casting, detail: boolean) {
+function spandrels(
+  {
+    sweep,
+    strip,
+    block,
+    lathe,
+    shell,
+    leaf,
+    mask,
+    rosette,
+    tendril,
+    ribbon,
+    clasp,
+    drape,
+    volute,
+  }: Casting,
+  detail: boolean,
+) {
   sweep(
     detail
       ? [
           [19.56, -0.77],
-          [20.15, -0.77],
-          [20.15, -0.63],
-          [20.112, -0.6],
-          [20.112, -0.295],
-          [20.21, -0.26],
-          [20.21, -0.11],
+          [20.142, -0.77],
+          [20.157, -0.742],
+          [20.156, -0.722],
+          [20.122, -0.701],
+          [20.122, -0.653],
+          [20.147, -0.643],
+          [20.147, -0.624],
+          [20.118, -0.613],
+          [20.118, -0.469],
+          [20.15, -0.467],
+          [20.15, -0.439],
+          [20.115, -0.429],
+          [20.115, -0.384],
+          [20.149, -0.374],
+          [20.154, -0.353],
+          [20.117, -0.337],
+          [20.156, -0.312],
+          [20.18, -0.276],
+          [20.18, -0.236],
+          [20.2, -0.226],
+          [20.193, -0.192],
+          [20.16, -0.192],
+          [20.16, -0.11],
           [19.56, -0.11],
         ]
       : rect(19.86, -0.81, 0.62, 0.73),
@@ -486,11 +1127,41 @@ function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Ca
   for (let i = 0; i <= 31; i++) {
     const a = (i - 15.5) * ironPitch,
       b = a + ironPitch,
-      base = archSoffit(a) + 1.1,
+      base = ribTop(a) - 0.04,
       h = road(a),
       rise = h - base
     block(edge, base, a, 0.61, rise - 0.45, 0.43, iron)
-    if (detail && rise > 1.78 && Math.abs(a) > 15) {
+    if (detail) {
+      const span = lampCentres.some((z) => Math.abs(z - Math.abs(a)) < 0.001) ? 0.51 : 0.307
+      const profile: Pair[] = [
+        [20.021, -0.517],
+        [20.251, -0.517],
+        [20.28, -0.468],
+        [20.3, -0.452],
+        [20.303, -0.413],
+        [20.329, -0.408],
+        [20.332, -0.375],
+        [20.308, -0.364],
+        [20.344, -0.307],
+        [20.35, -0.253],
+        [20.382, -0.241],
+        [20.382, -0.166],
+        [20.35, -0.123],
+        [20.034, -0.123],
+      ]
+      strip(
+        [-1, 1].map((s) =>
+          profile.map(([x, dy]): Point => {
+            const z = a + s * span * (1 + 0.871 * (dy + 0.123))
+            return [x, road(z) + dy, z]
+          }),
+        ),
+        iron,
+        true,
+        true,
+      )
+    }
+    if (detail && rise > 1.85 && Math.abs(a) > 15) {
       block(edge, base, a, 0.785, 0.274, 0.578, lip)
       block(edge, base + 0.255, a, 0.702, 0.083, 0.501, shadow)
       block(20.094, base + 0.361, a, 0.026, rise - 1.767, 0.33, shadow)
@@ -504,47 +1175,69 @@ function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Ca
       // Capital and knot project forward of the upper lintel.
       block(edge, h - 1.525, a, 0.82, 0.074, 0.68, iron)
       lathe(
-        20.115,
+        20.036,
         h,
         a,
         [
           [-1.438, 0.114, 0.36],
-          [-1.278, 0.242, 0.63],
-          [-0.865, 0.286],
-          [-0.644, 0.273],
+          [-1.278, 0.156, 0.71],
+          [-0.865, 0.224],
+          [-0.644, 0.204],
           [-0.501, 0.08, 0.69],
         ],
         shadow,
         8,
       )
-      if (lampCentres.some((z) => Math.abs(z - Math.abs(a)) < 0.001)) {
+      const face = lampCentres.some((z) => Math.abs(z - Math.abs(a)) < 0.001)
+      if (face) {
         mask(h, a)
-        shell(20.395, h - 0.861, a, 0.466, 0.36, lip)
-      } else shell(20.307, h - 1.27, a, 0.517, 0.676, lip)
+        shell(20.257, h - 0.728, a, 0.507, 0.277, brass)
+      } else {
+        shell(20.239, h - 0.738, a, 0.524, 0.267, brass)
+        rosette(20.309, h - 0.733, a, 0.14, brass, true)
+      }
+      rosette(20.263, h - 1.365, a, 0.084, brass)
       for (const s of [-1, 1]) {
-        // The last casting dies into the quay rather than protruding through it.
         if ((s < 0 && i === 0) || (s > 0 && i === 31)) continue
-        for (let k = 0; k < 5; k++) {
+        for (let k = 0; k < 3; k++) {
+          leaf(20.271, h - 1.37, a, 0.097 * (k - 1), s * (k === 1 ? 0.151 : 0.113), 0.046, brass)
           leaf(
-            20.233,
-            h - 1.2,
-            a,
-            0.186 * k - 0.144,
-            s * (0.296 + 0.107 * Math.sin(k * 0.82)),
-            0.113,
-            k === 3 ? bronze : iron,
-          )
-          leaf(
-            20.316,
-            h - 0.818,
-            a + s * 0.136,
-            0.087 * k - 0.219,
-            s * (0.293 + 0.062 * Math.sin(k * 0.86)),
-            0.081,
-            lip,
+            20.237,
+            h - 0.752,
+            a + s * 0.304,
+            0.061 * (k - 1) - 0.087,
+            s * (0.341 + 0.033 * k),
+            0.049,
+            porcelain,
           )
         }
-        volute(h - 1.406, a + s * 0.288, s)
+        if (face) {
+          rosette(20.375, h - 0.608, a + s * 0.255, 0.088, brass)
+          ribbon(h, a, s)
+        } else {
+          tendril(
+            20.28,
+            h,
+            a,
+            s,
+            [
+              [-0.74, 0.121, 0.053],
+              [-0.905, 0.217, 0.076],
+              [-0.99, 0.236, 0.064],
+              [-1.051, 0.193, 0.076],
+              [-1.062, 0.145, 0.091],
+              [-1.091, 0.107, 0.068],
+              [-1.149, 0.114, 0.056],
+              [-1.174, 0.172, 0.04],
+              [-1.19, 0.216, 0.014],
+            ],
+            brass,
+          )
+        }
+        clasp(h, a, s, 0, face)
+        if (!face) clasp(h, a, s, 1, false)
+        volute(h - 1.451, a + s * 0.288, s)
+        leaf(20.199, h - 1.432, a + s * 0.041, -0.133, 0.149 * s, 0.047, brass)
         lathe(
           20.033,
           h,
@@ -579,8 +1272,8 @@ function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Ca
     if (Math.abs(z) < 20) {
       strip(
         [a, b].map((p) => [
-          [19.98, archSoffit(p) + 1, p],
-          [20.07, archSoffit(p) + 1, p],
+          [19.98, ribTop(p) - 0.14, p],
+          [20.07, ribTop(p) - 0.14, p],
           [20.07, road(p) - 0.81, p],
         ]),
         shadow,
@@ -588,56 +1281,24 @@ function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Ca
       )
       continue
     }
-    const sag = Math.min(0.99, (road(z) - archSoffit(z) - 2.19) * 0.76)
+    const sag = Math.max(0.08, Math.min(1.03, (road(z) - ribTop(z) - 1.05) * 0.76))
     const path = (t: number) => road(t) - 0.763 - sag * (1 - (((t - z) * 2) / ironPitch) ** 2)
     if (detail) {
-      const rows: Point[][] = []
-      for (let k = 0; k <= 22; k++) {
-        const t = k / 22,
-          p = a + t * ironPitch
-        const row: Point[] = []
-        for (let j = 0; j < 8; j++) {
-          const ang = (j * Math.PI) / 4
-          const r =
-            (0.161 + 0.137 * Math.sin(t * Math.PI)) *
-            (1 + 0.169 * Math.cos(2.58 * k + j * 3.72) + 0.083 * Math.sin(k * 1.83 - j))
-          row.push([20.191 + r * Math.cos(ang), path(p) + r * Math.sin(ang), p])
-        }
-        rows.push(row)
-      }
-      strip(rows, 0x4a5551)
-      for (let k = 1; k < 21; k++) {
-        const t = k / 21,
-          p = a + t * ironPitch
-        const r = 0.154 + 0.137 * Math.sin(t * Math.PI),
-          y = path(p)
-        const dir = t > 0.5 ? 1 : -1
-        for (let l = 0; l < 4; l++) {
-          const ang = (l - 1.5) * 0.783 + 0.247 * Math.sin(3.29 * k + l)
-          const dz = dir * (0.259 + 0.106 * Math.sin(k * 3.81 + l)),
-            dh = path(p + dz) - y
-          leaf(
-            20.187 + r * Math.cos(ang),
-            y + r * Math.sin(ang),
-            p,
-            dh + 0.126 * Math.sin(ang + 0.36),
-            dz,
-            0.116 + 0.023 * Math.sin(l * 8 + k),
-            l % 2 ? 0x69736c : 0x787d72,
-          )
-        }
-      }
+      drape(z, ironPitch / 2, path, i % 2 ? 1 : -1)
       // Inner diagonal and horizontal ties visible between the outer pilasters.
-      const lo = archSoffit(z) + 1,
+      const lo = ribTop(z) - 0.14,
         hi = road(z) - 0.83
       if (hi - lo > 1.55) {
-        block(18.9, lo, z, 0.133, hi - lo, 0.127, shadow)
-        block(19.146, lo - 0.048, z, 0.612, 0.139, 0.186, shadow)
+        // The intermediate upright and the two ends of the thin tie
+        // share a plane just inside the outer post (751, x 5850–6670).
+        const web = 19.55
+        block(web, lo, z, 0.133, hi - lo, 0.127, iron)
+        block(web, lo - 0.048, z, 0.226, 0.139, 0.186, shadow)
         for (const side of [-1, 1]) {
           const t = z + (side * ironPitch) / 2
-          const start = archSoffit(t) + 1
+          const start = ribTop(t) - 0.14
           sweep(
-            rect(18.88, 0, 0.122, 0.201),
+            rect(web, 0, 0.122, 0.201),
             Math.min(z, t),
             Math.max(z, t),
             1,
@@ -645,7 +1306,14 @@ function spandrels({ sweep, strip, block, lathe, shell, leaf, mask, volute }: Ca
             0x354541,
           )
         }
-        block(18.912, (hi + lo) / 2, z, 0.169, 0.091, ironPitch, shadow)
+        sweep(
+          rect(web, -0.032, 0.068, 0.064),
+          a,
+          b,
+          1,
+          (q) => (road(q) - 0.83 + ribTop(q) - 0.14) / 2,
+          shadow,
+        )
       }
     } else sweep(rect(20.182, -0.204, 0.33, 0.408), a, b, 5, path, iron)
   }
@@ -697,7 +1365,7 @@ export function bridgeIron(scene: T.Scene) {
     float grit=(castNoise(uv*146.)-.5)*fade;
     float stain=castNoise(uv*vec2(5.4,2.35))-.5;
     float pit=castNoise(uv*28.)-.5;
-    diffuseColor.rgb*=1.+grit*.4+stain*.19+pit*.14;
+    diffuseColor.rgb*=1.+grit*.196+stain*.158+pit*.091;
     diffuseColor.r*=1.+stain*.11;
     `,
         )
@@ -705,8 +1373,16 @@ export function bridgeIron(scene: T.Scene) {
           '#include <roughnessmap_fragment>',
           `
     #include <roughnessmap_fragment>
-    roughnessFactor+=.13*stain+.16*grit+.09*pit;
+    // The gold-leaf colour has a distinct red to blue ratio even
+    // in the recesses. Keep one material and draw for both finishes.
+    float gold=step(vColor.b*2.2,vColor.r);
+    roughnessFactor+=.11*stain+.14*grit+.093*pit-.196*gold;
     `,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+          metalnessFactor=mix(.375,.878,gold);`,
         )
   }
   for (const layer of [closeCity, underBridge, reflectedCity]) {

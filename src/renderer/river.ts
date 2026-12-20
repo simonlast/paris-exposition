@@ -1,3 +1,4 @@
+import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
 import { airGLSL, type airLight } from './air'
@@ -49,14 +50,15 @@ vec2 wave(vec2 p, vec2 axis, vec2 period, float speed) {
 }
 
 // Project the two edges of the bridge into the river from the sun.
-// The soffit at midspan is 6.37 m above water. The 107 m span and 1:17
-// arch follow bridge.ts. The deck and gallery envelopes are separate.
+// Use the same rib parabola as the mesh. Measure clearance from water.
+const float clearance=${(crown - waterLevel).toFixed(6)};
+const float halfSpan=${halfSpan.toFixed(6)},rise=${rise.toFixed(9)};
 float daylight(vec2 p) {
   vec2 ray=solarDirection.xz/max(solarDirection.y,.05);
-  float z=clamp(p.y/53.5,-1.,1.);
+  float z=clamp(p.y/halfSpan,-1.,1.);
   // One correction for the change in clearance along the ray.
-  float span=clamp((p.y+ray.y*(6.37-107./17.*z*z))/53.5,-1.,1.);
-  float soffit=6.37-107./17.*span*span;
+  float span=clamp((p.y+ray.y*(clearance-rise*z*z))/halfSpan,-1.,1.);
+  float soffit=clearance-rise*span*span;
   float crown=clamp((p.y+ray.y*9.)/70.,-1.,1.);
   float deck=9.38-1.38*crown*crown;
   float lo=min(-20.-ray.x*soffit,-20.-ray.x*deck);

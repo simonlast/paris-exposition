@@ -86,7 +86,7 @@ test('All 28 lamp shoes sit on the cap across their full 996 mm diameter', () =>
 })
 
 test('AFGC · 15 separate steel ribs and 1:17 rise over 107 m', () => {
-  const ribs = section(on(underBridge), (p) => p.z - 0.01, 'x', -1)
+  const ribs = section(on(underBridge), (p) => p.z - 0.01, 'x', archSoffit(0) + 0.42)
   assert.equal(ribs.length, 15)
   assert.ok(Math.abs(archSoffit(0) - archSoffit(53.5) - 107 / 17) < 1e-6)
 })
@@ -176,4 +176,29 @@ test('DELZA walk · lamp culling preserves every offscreen caster and reflection
   assert.equal(triangles(eye), 0)
   assert.deepEqual(keys(sun), all)
   assert.deepEqual(keys(mirror), fixed)
+})
+
+test('Outer flanges follow the variable rib section and run into both abutments', () => {
+  const ray = new T.Raycaster()
+  for (const layer of [underBridge, reflectedCity]) {
+    ray.layers.set(layer)
+    for (const x of [-19.65, 19.65]) {
+      for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
+        // Shoot towards each flange from 10 cm outside the nominal section.
+        const soffit = archSoffit(z)
+        const top = soffit + 1 + 0.42 * (z / 53.5) ** 2
+        for (const [y, sign] of [
+          [soffit, 1],
+          [top, -1],
+        ]) {
+          ray.set(new T.Vector3(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
+          const hits = ray.intersectObjects(on(layer), false)
+          assert.ok(
+            hits.some((h) => Math.abs(h.point.y - y) < 0.008),
+            [layer, x, y, z],
+          )
+        }
+      }
+    }
+  }
 })

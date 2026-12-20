@@ -344,3 +344,9 @@ A small white hull or landing at x 1512–1595, y 1136–1189 in Léon's May vie
 ### M10 · British arms
 
 The earlier straight limbs met their projected bounds but the animals looked jointed from below. Sweeping tapered sections through the bodies, paws, manes, hooves and tails improved the silhouettes from street level. The closer view also exposed a stick figure inside the shield. The smaller devices now have raised outlines. The carving costs 5,178 triangles, inside the 5,500 limit, and the maximum projected extent error is still 11.7 px in the two plates. No inscription has been inferred from unreadable pixels.
+
+### M10 · register the iron and join it to the pier
+
+A fixed-depth rib under a low arch made the bridge look heavy. Mouton's sections constrain its depth. A shared curve now drives both the mesh and sunlight on water. Raising the crown 1.11 m improved the distant A73764X outline. The Rol close-up and Léon lamp stations favoured different spacing. We kept 31 bays and recorded the disagreement in [the ironwork notes](research/ironwork.md). A ray test through both sides of each flange catches vertical offsets in the main and reflected meshes.
+
+The conservation study and later detail photographs distinguish pearl-painted iron, copper and local gilding. We revised the masks, partial shells, ribbons, swag folds and shadows around the stepped cornice. The first oblique review caught a flash of water between the arch and stone that the plate comparison barely revealed. Extending the outer flange into the pier closed the gap. The next view exposed thin horizontal braces ending in air. They now meet the uprights and follow the local elevation. The close-up still needs finer modelling of the garlands and a better projection of the lamps.
