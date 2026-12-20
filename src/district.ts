@@ -39,8 +39,15 @@ export function district(
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
-    if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish || processed.has(obj.material))
+    if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish) return
+    // Rooted sprays share the grove atlas, light response and clock.
+    if (obj.geometry.hasAttribute('bend')) {
+      obj.material = advanceTrees.material
+      obj.userData.customFinish = true
+      obj.renderOrder = 1
       return
+    }
+    if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
     obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {

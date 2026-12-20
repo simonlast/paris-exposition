@@ -18,6 +18,7 @@ export const pick = <A>(a: A[]) => a[Math.floor(rnd() * a.length)]
 export const both = [-1, 1]
 const paints = new Map<string, T.BufferGeometry>()
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
+base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 const bins = new Map<
   string,

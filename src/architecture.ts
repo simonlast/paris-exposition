@@ -1,3 +1,4 @@
+import { Shape, ExtrudeGeometry } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
@@ -22,6 +23,15 @@ import {
 import { britain } from './britain'
 import { places, type Place } from './model'
 
+// A45712S and A46150S show closed gables with pale infill and dark
+// edge boards. Fit them to the existing provisional plot-62 roof planes.
+function gable() {
+  const outline = new Shape()
+  outline.moveTo(-0.5, 0)
+  outline.lineTo(0.5, 0)
+  outline.lineTo(0, 1)
+  return new ExtrudeGeometry(outline, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5)
+}
 function palace(w: number, d: number, h: number, c: number) {
   box(0, 0, 0, w, 16, d, c)
   box(0, 16, 0, w + 0.9, 1.2, d + 1, trim)
@@ -288,7 +298,30 @@ function pavilion(p: Place) {
         0,
         -s * 0.41,
       )
-    box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
+    if (kind === 'japan') {
+      const pitch = 0.41,
+        rise = w * 0.5 * Math.tan(pitch)
+      // The soffit meets the centreline .22 widths above the eaves.
+      relief('japan-gable', gable, 0, height + 0.16, 0, w, rise, d, c)
+      const timber = 0x665446
+      for (const face of both) {
+        const z = face * (d / 2 + 0.045)
+        box(0, height + 0.245, z, w, 0.2, 0.22, timber)
+        for (const side of both)
+          box(
+            side * w * 0.25,
+            height + rise / 2 - 0.27,
+            z,
+            (w * 0.5) / Math.cos(pitch),
+            0.31,
+            0.19,
+            timber,
+            0,
+            0,
+            -side * pitch,
+          )
+      }
+    } else box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
   } else if (kind === 'tourism') {
     box(0, 0, 0, 5, 22, 5, 0xb3654b)
     box(0, 21, 0, 7.7, 2.4, 7.7, cream)

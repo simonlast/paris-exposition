@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
+import { checkBankShadows } from '../tests/bank.mjs'
 import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -71,6 +72,7 @@ try {
   const full = new T.Scene()
   const { updateLamps } = build(full, m, new T.Texture(), forms)
   checkAbutmentSightlines(full, updateLamps)
+  checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)

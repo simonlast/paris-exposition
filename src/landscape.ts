@@ -29,7 +29,7 @@ import {
   zinc,
 } from './kit'
 import { poiretCoping } from './quayBoat.ts'
-import { banks, eastApron, westApron, walkable } from './model'
+import { banks, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
 function bed(x: number, z: number, w: number, d: number) {
@@ -242,7 +242,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     group(0, 0, s * 56, -5.71059, () => {
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
-      const depth = s > 0 ? eastApron.back : 22.1
+      const depth = s > 0 ? eastApron.back : northApron.back
       groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
       // Upper walks behind the portal studies, at the edge of the cutting.
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, 0xd8c6a8)
@@ -262,11 +262,13 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       } else {
         for (const [a, b] of [
           [-1600, -68],
-          [27, 1600],
+          [northApron.end, 1600],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, 0xd8c6a8)
           box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
         }
+        const width = northApron.end - northApron.start
+        box(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
         box(-20.5, -9, -depth / 2, 95, 3.015, depth + 0.02, 0xb9a482)
         // The square northeast lamp bed crosses the skewed edge of the
         // provisional apron. Carry its footing out to the retaining wall.
@@ -280,11 +282,16 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       for (const x of [-580, 581]) {
-        const cut = x < 0 ? (s > 0 ? -westApron.start - 28.5 : 40) : s > 0 ? eastApron.end - 29.5 : 0
+        const cut =
+          x < 0
+            ? s > 0
+              ? -westApron.start - 28.5
+              : 40
+            : (s > 0 ? eastApron.end : northApron.end) - 29.5
         box(x + (Math.sign(x) * cut) / 2, 0, 0, 1103 - cut, 1, 0.53, stone)
       }
       for (let i = -870; i < 455; i += 8) {
-        if (s > 0 && i > 0 && i < eastApron.end) continue
+        if (i > 0 && i < (s > 0 ? eastApron.end : northApron.end)) continue
         if (
           !(i > (s > 0 ? westApron.start : -68) && i < -25) &&
           Math.abs(i) > 30 &&
@@ -304,9 +311,26 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
         // Behind plot 54 only the high wall resumes. The low deck is continuous.
         const upstream = s > 0 && k > 0
         const along = 133 * Math.sqrt(1.01)
-        const skip = upstream ? 103.5 + eastApron.end - along : 0
+        const northeast = s < 0 && k > 0
+        const skip = k > 0 ? 103.5 + (upstream ? eastApron.end : northApron.end) - along : 0
         const landing = s > 0 && k < 0
-        if (landing) box(99, -9, -0.38, 38, 2.89, 0.93, 0xcbbca3)
+        // Meet the lamp at u27 and carry the coping to the far quay
+        // without exposing an end face across the lower landing.
+        const projection = (a: number) => 1.3 + ((a - northApron.start) * 5.5) / 210
+        if (northeast) {
+          const slope = Math.atan2(5.5, 210)
+          group(
+            northApron.start - along,
+            0,
+            projection(northApron.start),
+            (slope * 180) / Math.PI,
+            () => {
+              const run = Math.hypot(210, 5.5)
+              box(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
+              box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+            },
+          )
+        } else if (landing) box(99, -9, -0.38, 38, 2.89, 0.93, 0xcbbca3)
         else if (!upstream) box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
         // The landing narrows beside Poiret's three barges. Keep its back
         // edge on the embankment and overlap the short strip at x ≈ −53.
@@ -316,10 +340,13 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           const end = along - 43.32
           box((end - 103.5) / 2, -9, -coping / 2, end + 103.5, 3.12, coping + 0.1, 0xcbbca3)
           box((end - 103.03) / 2, -6.25, -coping, end + 102.97, 0.52, 0.39, trim)
-        } else if (!upstream) box(0, -6.25, -s * coping, 206, 0.52, 0.39, trim)
+        } else if (!upstream && !northeast) box(0, -6.25, -s * coping, 206, 0.52, 0.39, trim)
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103) continue
-          if (upstream) {
+          if (northeast) {
+            box(i, -5.99, 0.32, 0.57, 6.04, 0.68, stone)
+            box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
+          } else if (upstream) {
             box(i, -6, -0.32, 0.57, 6.05, 0.68, stone)
             box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
           } else {
@@ -375,8 +402,8 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
-      if (x === -42 && s < 0) {
-        // The previous tree stood in the stairwell. Keep the other
+      if (Math.abs(x) === 42 && s < 0) {
+        // The previous trees stood over the landings. Keep the other
         // planted positions on the same deterministic sequence.
         for (let i = 0; i < 117; i++) rnd()
       } else if ((s > 0 && upstreamRow[x]) || walkable(x, z)) tree(x, z, 8 + rnd() * 4)

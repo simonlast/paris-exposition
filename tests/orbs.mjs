@@ -30,10 +30,11 @@ try {
     await page.goto(process.env.SITE_URL || server.resolvedUrls.local[0])
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
     await page.waitForSelector('.photo-orbs', { state: 'attached' })
-    const station = async (x, z, yaw) => {
+    const station = async (x, z, yaw, flight = false) => {
       await page.evaluate(
-        ({ x, z, yaw }) => (location.hash = '#0,' + [x, z, 1.72, yaw, 0, 0, -1, 'explore'].join(',')),
-        { x, z, yaw },
+        ({ x, z, yaw, flight }) =>
+          (location.hash = '#0,' + [x, z, 1.72, yaw, 0, Number(flight), -1, 'explore'].join(',')),
+        { x, z, yaw, flight },
       )
       await page.waitForTimeout(140)
     }
@@ -73,15 +74,17 @@ try {
     )
     // The skewed northeast pylon blocks the line of sight from its east side.
     // On the bridge side the same British entrance must be discoverable.
-    for (const [x, z, expected] of [
-      [18, -65, true],
-      [30, -75, true],
-      [30, -69, false],
-      [30, -65, false],
+    for (const [x, z, expected, flight] of [
+      [18, -65, true, false],
+      [30, -76, true, false],
+      // Preserve all three original probes above the open stairwell in flight.
+      [30, -75, true, true],
+      [30, -69, false, true],
+      [30, -65, false, true],
     ]) {
-      assert.ok(walkable(x, z))
+      assert.equal(walkable(x, z), !flight)
       const front = matches.find((m) => m.id === 'A45534')
-      await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI)
+      await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI, flight)
       assert.equal(await page.locator('.photo-orb[data-photo="A45534"]').isVisible(), expected)
     }
     assert.deepEqual(errors, [])

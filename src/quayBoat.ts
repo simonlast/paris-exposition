@@ -1,3 +1,4 @@
+import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
 import { group, box, beam, drum, relief, both } from './kit.ts'
 import type { Place } from './model.ts'
@@ -97,103 +98,182 @@ function rails(left: number, right: number, z: number, y: number, rope: boolean)
   }
 }
 
-// Repeated arched recesses and radiating treillage on the white boat.
-// A47104S shows deep white reveals and a fan of lattice above the glass.
+// A47104S. Six curved courses cross the radiating lattice and continue
+// into the next bay. Keep both lower returns at the level of the sill.
+const sill = 0.82
+// A73764X, x1800–2020 y1190–1310. The river face resolves ten bays.
+// Keep both ends fixed and use the same spacing on the quay face.
+const bays = 10
+const pitch = 2.26
+const width = bays * pitch
+const bayScale = pitch / 2.04
 function arch() {
   const shape = new T.Shape()
   shape.moveTo(-1.02, 0)
   shape.lineTo(-0.77, 0)
-  shape.lineTo(-0.77, 0.56)
-  shape.absarc(0, 0.56, 0.77, Math.PI, 0, true)
-  shape.lineTo(0.77, 0)
+  shape.absarc(0, 0, 0.77, Math.PI, 0, true)
   shape.lineTo(1.02, 0)
-  shape.lineTo(1.02, 1.95)
-  shape.lineTo(-1.02, 1.95)
+  shape.lineTo(1.02, (2.55 - sill) / bayScale)
+  shape.lineTo(-1.02, (2.55 - sill) / bayScale)
   shape.closePath()
-  return new T.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false, curveSegments: 6 })
+  return new T.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false, curveSegments: 8 })
 }
-function trellis() {
-  const segments: number[] = []
-  function strip(a: number, b: number, r: number, R: number) {
-    const point = (angle: number, radius: number) => [
-      Math.cos(angle) * radius,
-      Math.sin(angle) * radius,
-      0,
-    ]
-    segments.push(
-      ...point(a, r),
-      ...point(a, R),
-      ...point(b, R),
-      ...point(a, r),
-      ...point(b, R),
-      ...point(b, r),
-    )
-  }
-  for (let j = 0; j <= 16; j++) {
-    const a = (Math.PI * j) / 16
-    strip(a - 0.012, a + 0.012, 0.78, Math.min(1.33, 1.016 / Math.abs(Math.cos(a))))
-    if (j < 16)
-      for (let i = 0; i < 5; i++) {
-        const r = 0.78 + 0.13 * i
-        if (r * Math.abs(Math.cos(a + Math.PI / 32)) <= 1.02) strip(a, a + Math.PI / 16, r, r + 0.02)
-      }
-  }
+function panel(vertices: number[], name: string) {
   const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(segments, 3))
+  g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   g.computeVertexNormals()
+  g.name = name
   return g
 }
-
-function flowerBoxes(start: number, end: number, y: number, z: number) {
-  box((start + end) / 2, y, z, end - start, 0.25, 0.32, milk)
-  const n = Math.round((end - start) / 0.32)
-  for (let j = 0; j < n; j++) {
-    const x = start + ((j + 0.5) * (end - start)) / n
-    relief(
-      'boat-leaf',
-      () => new T.IcosahedronGeometry(1),
-      x,
-      y + 0.272 + 0.032 * Math.sin(j * 7.455),
-      z + 0.044 * Math.sin(j * 6.77),
-      0.29,
-      0.175 + 0.05 * Math.cos(j * 2.7),
-      0.19,
-      j % 2 ? 0x586142 : 0x495541,
-    )
-    if (j % 3)
-      relief(
-        'boat-leaf',
-        () => new T.IcosahedronGeometry(1),
-        x + 0.06,
-        y + 0.4 + 0.064 * Math.sin(j * 1.79),
-        z,
-        0.097,
-        0.077,
-        0.093,
-        j % 5 ? 0xc47357 : milk,
-      )
+function trellis() {
+  const v: number[] = []
+  const n = 16
+  function ribbon(a: number, b: number, r: number, R: number, radial: boolean) {
+    // Cant each fillet into the painted surface along one edge.
+    const z = radial ? 0.008 : 0.004
+    const p = (t: number, d: number) => [
+      // Keep the 1.30 m outer course clear of the adjacent opening.
+      // Its limiting horizontal radius is 2.04 - 0.77 in this master bay.
+      Math.cos(t) * (0.777 + (d - 0.777) * 0.93),
+      Math.sin(t) * d,
+      (radial ? t === a : d === r) ? -0.0003 : z,
+    ]
+    v.push(...p(a, r), ...p(a, R), ...p(b, R), ...p(a, r), ...p(b, R), ...p(b, r))
   }
+  for (let i = 0; i <= n; i++) {
+    const a = (i * Math.PI) / n
+    ribbon(a - 0.009, a + 0.009, 0.777, 1.3, true)
+    if (i === n) break
+    for (let k = 0; k < 6; k++) {
+      const r = 0.778 + k * 0.1
+      ribbon(a, a + Math.PI / n, r, r + 0.017, false)
+    }
+  }
+  // Narrow bevel just inside the opening, attaching the backing to the reveal.
+  for (let j = 0; j < n; j++) {
+    const point = (k: number, outer: boolean) => [
+      Math.cos((k * Math.PI) / n) * (outer ? 0.771 : 0.732),
+      Math.sin((k * Math.PI) / n) * (outer ? 0.771 : 0.732),
+      outer ? -0.183 : -0.241,
+    ]
+    const a = point(j, false),
+      b = point(j, true),
+      c = point(j + 1, true),
+      d = point(j + 1, false)
+    v.push(...a, ...b, ...c, ...a, ...c, ...d)
+  }
+  return panel(v, 'amours-trellis')
+}
+
+// Guard net stretched between the two rails, with the narrow opening
+// above it. A47104S x1246–1462, y739–977. Two faces share one plane.
+function meshGuard(rise = 0) {
+  const v: number[] = []
+  function wire(x: number, y: number, w: number, h: number, z: number) {
+    const a = [x, y, z],
+      b = [x + w, y, z],
+      c = [x + w, y + h, z],
+      d = [x, y + h, z]
+    v.push(...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c)
+  }
+  for (let i = 1; i < 34; i++) wire(i / 34 - 0.001, 0, 0.002, 0.611, 0)
+  for (let i = 1; i < 13; i++) wire(0, (i * 0.611) / 13, 1, 0.005, 0.002)
+  if (rise) for (let i = 0; i < v.length; i += 3) v[i + 1] = v[i + 1] * (0.66 / 0.611) - rise * v[i]
+  return panel(v, 'amours-net')
+}
+
+function guard(left: number, right: number, z: number, deck: number) {
+  const count = Math.round((right - left) / 2.7)
+  const pitch = (right - left) / count
+  for (let j = 0; j <= count; j++) {
+    const x = left + j * pitch
+    box(x, deck, z, 0.04, 0.99, 0.04, milk)
+    if (j < count) relief('amours-net', meshGuard, x, deck + 0.173, z, pitch, 1, 1, 0xe4dcc8)
+  }
+  for (const h of [0.157, 0.779, 0.971])
+    box((left + right) / 2, deck + h, z, right - left, 0.029, 0.04, milk)
+}
+
+// Lobed apron under the narrow end window in A47104S and A73764X.
+function apron() {
+  const v: number[] = []
+  for (let i = 0; i < 10; i++) {
+    const x = (i - 5) * 0.28
+    const y = i % 2 ? -0.2 : -0.01
+    v.push(
+      x,
+      0.132,
+      -0.011,
+      x,
+      y,
+      0,
+      x + 0.28,
+      -0.21 - y,
+      0,
+      x,
+      0.132,
+      -0.011,
+      x + 0.28,
+      -0.21 - y,
+      0,
+      x + 0.28,
+      0.132,
+      -0.011,
+    )
+  }
+  return panel(v, 'amours-apron')
+}
+
+// A47104S. The lower edge of the box rises over each fan. Extrude
+// through the cabin face by 57 mm to seat the full length, keeping
+// the upper planting bed level and clear of the gangway.
+function trough(end: number) {
+  const shape = new T.Shape()
+  shape.moveTo(-14.95, 2.357)
+  shape.lineTo(-14.95, 2.11)
+  const n = 18
+  for (let i = 0; i <= bays * n; i++) {
+    const phase = i / n
+    const rise = 0.093 * (1 - Math.cos(2 * Math.PI * phase))
+    shape.lineTo(phase * pitch - width / 2, 2.11 + rise)
+  }
+  shape.lineTo(end, 2.11)
+  shape.lineTo(end, 2.357)
+  shape.closePath()
+  const g = new T.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: false })
+  g.name = 'amours-trough'
+  return g.translate(0, 0, -0.16)
 }
 
 function archedCabin(y: number) {
-  box(0, 0.58, 0, 24.48, y - 0.62, 4.48, 0x554b40)
+  box(0, 0.58, 0, width, y - 0.62, 4.48, 0x554b40)
   for (const side of both) {
     group(0, 0, 0, side > 0 ? 0 : 180, () => {
-      for (let j = 0; j < 12; j++) {
-        const x = (j - 5.5) * 2.04
-        relief('boat-arch', arch, x, 0.58, 2.24, 1, 1, 1, milk)
-        relief('boat-trellis', trellis, x, 1.14, 2.488, 1, 1, 1, 0x827358)
-        if (j % 2) box(x, 0.6, 2.23, 1.58, 1.6, 0.052, 0xd8d2bf)
+      box(0, 0.58, 2.375, width, sill - 0.58, 0.284, milk)
+      for (let j = 0; j < bays; j++) {
+        const x = (j - (bays - 1) / 2) * pitch
+        relief('boat-arch', arch, x, sill, 2.24, bayScale, bayScale, 1, milk)
+        relief('boat-trellis', trellis, x, sill, 2.48, bayScale, bayScale, 1, 0x8f8776)
+        if (j % 2) box(x, sill, 2.23, 1.58 * bayScale, 0.8 * bayScale, 0.052, 0xf2ecde)
       }
-      flowerBoxes(-12.3, 12.3, 0.25, 2.62)
+      flowerBoxes(-width / 2, width / 2, 0.366, 2.59)
     })
     // The plain end panels have one small recessed window apiece.
     const end = side * 13.64
-    box(end, 0.58, 0, 2.8, y - 0.7, 4.77, 0x363735)
+    const span = 15.04 - width / 2
+    const mid = side * (15.04 - span / 2)
+    box(mid, 0.58, 0, span, y - 0.7, 4.77, 0x363735)
     box(side * 15.04, 0.51, 0, 0.1, y - 0.61, 4.96, milk)
     for (const face of both) {
       const z = face * 2.425
-      for (const offset of both) box(end + offset * 0.92, 0.58, z, 0.96, y - 0.68, 0.11, milk)
+      relief('amours-apron', apron, mid, 0.58, face * 2.488, span / 2.8, 1, 1, milk, face > 0 ? 0 : 180)
+      box(side * 14.56, 0.58, z, 0.96, y - 0.68, 0.11, milk)
+      const inner = 13.2 - width / 2
+      box(side * (13.2 - inner / 2), 0.58, z, inner, y - 0.68, 0.11, milk)
+      for (const offset of both) {
+        box(end + offset * 0.448, 0.699, face * 2.472, 0.038, 1.082, 0.033, iron)
+        box(end, 1.22 + offset * 0.524, face * 2.472, 0.88, 0.038, 0.033, iron)
+      }
       box(end, 1.76, z, 0.88, y - 1.87, 0.11, milk)
       box(end, 0.58, z, 0.88, 0.14, 0.11, milk)
     }
@@ -505,8 +585,14 @@ export function quayBoat(p: Place) {
         continue
       }
       const edge = !blue && side > 0 ? 13.71 : right
-      rails(-14.95, edge, z, deck, red)
-      flowerBoxes(-14.95, edge, deck, side * 2.51)
+      if (white) {
+        guard(-14.95, edge, z, deck)
+        relief('amours-trough' + side, () => trough(edge), 0, 0, side * 2.583, 1, 1, 1, milk)
+        flowerBoxes(-14.95, edge, 2.107, side * 2.583, { trough: false })
+      } else {
+        rails(-14.95, edge, z, deck, red)
+        flowerBoxes(-14.95, edge, deck, side * 2.51)
+      }
     }
     // A45420S shows an open landing at the head of the blue stair.
     for (const x of blue ? [-14.95] : [-14.95, right])
@@ -530,6 +616,21 @@ export function quayBoat(p: Place) {
       )
       for (const s of both) {
         const side = x + s * 0.57
+        if (white) {
+          box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
+          relief(
+            'amours-access',
+            () => meshGuard(rise),
+            side,
+            deck + 0.25,
+            2.34,
+            end - 2.34,
+            1,
+            1,
+            0xe4dcc8,
+            90,
+          )
+        }
         for (const h of [0.25, 0.55, 0.91])
           beam(side, deck + h, 2.34, side, 2.27 + h, end, 0.033, 0.034, milk)
         box(side, 2.25, end, 0.058, 1, 0.058, milk)

@@ -47,6 +47,15 @@ export const eastApron = {
   back: 21.4,
 }
 
+// Inland from z + .1x = -56. The curved return reaches the first flight
+// at head. End lies just outside the western foundation of plot 62.
+export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
+export function northReturn(a: number) {
+  const { start, lip, head, edge } = northApron
+  const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
+  return lip + (edge - lip) * t * t
+}
+
 // Permanent footprints measured at the caps, with clearance at the wider plinth.
 export const pylons = [
   [-24.194, -65.562],
@@ -206,6 +215,10 @@ export function walkable(x: number, z: number) {
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
     return false
+  if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
+    const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
+    if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
+  }
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
       apronX > eastApron.step - 0.75
@@ -252,6 +265,12 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
 // travel at the embankment instead of teleporting the camera up.
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  // Along the open western promenade keep the low aerial route between
+  // the coping and planted screen. The shore here is about 6 m below zero.
+  const along = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
+  const inland = (z - banks(x) - 56) / Math.sqrt(1.01)
+  if (along > westApron.start + 1 && along < westApron.end - 1 && inland > -2.5 && inland < 5.5)
+    return -4.25
   // Over the north landing stay riverward of the two stair flights
   // and the pylon. The paved apron is just under 6 m below the datum.
   if (x > -51 && x < -28 && z < 0 && station(x, z) > -64.5) return -4.3

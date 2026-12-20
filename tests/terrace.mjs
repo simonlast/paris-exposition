@@ -1,0 +1,60 @@
+import * as T from 'three'
+import assert from 'node:assert/strict'
+
+// Reuse the assembled scene and full-district ray probe in abutmentSightlines.
+export function checkNortheast(first, walkable, mesh) {
+  const k = Math.hypot(1, 0.1)
+  const site = (u, d, y = 1.72) => new T.Vector3((u - 0.1 * d) / k, y, -56 - (d + 0.1 * u) / k)
+  const down = (u, d) => first(site(u, d), site(u, d, -8))?.point.y
+  const clear = (u, d) => {
+    const { x, z } = site(u, d)
+    return walkable(x, z)
+  }
+  assert.ok(mesh && mesh.geometry.index.count / 3 < 10000)
+  // Sampling both the old bank line and the apron's interior exposes a
+  // retained high block, an unsupported upper walk or a water gap.
+  for (const u of [28, 32, 36, 45, 51]) {
+    for (const d of [0.2, 8, 11]) {
+      // (28,11) is inside the NE pedestal. Check the adjacent floor.
+      const x = u === 28 && d === 11 ? 29 : u
+      assert.ok(!clear(x, d) && Math.abs(down(x, d) + 6) < 0.16, 'NE deck at ' + [x, d])
+    }
+  }
+  // Look toward the solid support at (28,11) from both measured faces.
+  assert.ok(!clear(28, 11))
+  for (const y of [-5.2, -2.7, -0.08]) {
+    const river = first(site(27, 8, y), site(27, 11, y))
+    const east = first(site(30, 11, y), site(28, 11, y))
+    assert.ok(river?.object === mesh && Math.abs(river.distance - 1.39) < 0.08, 'NE river face at ' + y)
+    assert.ok(east?.object === mesh && Math.abs(east.distance - 1.66) < 0.08, 'NE end face at ' + y)
+  }
+  for (const [u, d] of [
+    [29, 13.05],
+    [31, 14.25],
+    [33, 16.25],
+    [35, 22.1],
+    [41, 22.1],
+    [47, 22.1],
+  ]) {
+    assert.ok(down(u, d) > 0.85 && !clear(u, d), 'Missing guard at ' + [u, d])
+    assert.ok(Math.abs(down(u, d + 2)) < 0.06 && clear(u, d + 2), 'Upper walk at ' + [u, d + 2])
+  }
+  // IGN grade controls. Cover both landings and each sloping flight.
+  for (const [u, y] of [
+    [35.3, -0.53],
+    [38.5, -1.81],
+    [41.3, -3.03],
+    [43.5, -3.81],
+    [46.1, -4.83],
+    [49, -5.59],
+  ]) {
+    assert.ok(Math.abs(down(u, 19.7) - y) < 0.2 && !clear(u, 19.7), 'NE grade at ' + u)
+  }
+  // Check the rail foundation below the tread line and the plot 62 return.
+  for (const u of [36.5, 41.5, 45.7]) {
+    const hit = first(site(u, 15, -5.3), site(u, 18.5, -5.3))
+    assert.equal(hit?.object, mesh, 'Unsupported cheek at ' + u)
+  }
+  const across = first(site(28, 6, -3), site(54, 6, -3))
+  assert.equal(across?.object, mesh, 'Entry blocked or unfinished exposed wall')
+}

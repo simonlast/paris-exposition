@@ -103,15 +103,17 @@ test('751 · southwestern plinth and shaft clear the opening', () => {
   assert.ok(extent('751', -1, 5.7, 14.6).left >= 990)
 })
 
-test('A45534 · walkable approaches agree with the two sides of the northeast plinth', () => {
+test('A45534 · walking and flight approaches agree with the two sides of the northeast plinth', () => {
   const m = matches.find((v) => v.id === 'A45534')
-  for (const [x, z, blocked] of [
-    [18, -65, false],
-    [30, -75, false],
-    [30, -69, true],
-    [30, -65, true],
+  for (const [x, z, blocked, onFoot] of [
+    [18, -65, false, true],
+    [30, -76, false, true],
+    // The original sight lines now fall over the northeast stair cut.
+    [30, -75, false, false],
+    [30, -69, true, false],
+    [30, -65, true, false],
   ]) {
-    assert.ok(walkable(x, z))
+    assert.equal(walkable(x, z), onFoot)
     const eye = new T.Vector3(x, groundHeight(x, z) + 1.72, z)
     const ray = new T.Raycaster(eye, new T.Vector3(m.x, 1.55, m.z).sub(eye).normalize())
     ray.layers.enableAll()

@@ -6,6 +6,7 @@ import { portal, support } from './quayPortal.ts'
 import { candelabraSeats } from './bridgeCandelabrum.ts'
 import { bridgePoint, quayPlan, railOffset, railWalk } from './bridgeSurvey.ts'
 import { railLimit } from './bridgeIron.ts'
+import { northeast } from './northeast.ts'
 import { northwest } from './northQuay.ts'
 import * as T from 'three'
 import { pylons, rad } from './model.ts'
@@ -245,6 +246,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   support(pavement)
   pavement.finish(mouth.parent!, mat).name = 'Western paving'
   northwest(scene, mouth, mat)
+  northeast(scene, mat)
   returns(scene, mouth, mat)
   quayPipe(scene)
   quayWorks(scene)

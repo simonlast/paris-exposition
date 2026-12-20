@@ -34,6 +34,8 @@ test('The west vault has a recessed barrel and a physical footing under both spr
 })
 test('Low flight stays above the river and walking stays off the quay cut', () => {
   for (const [x, z, y] of [
+    [-99.589, 66.185, -3.542],
+    [-87, 66, -3.7],
     [-33, 63.45, -3.7],
     [-49, 30, -2],
     [-29, 42, -3],
@@ -44,6 +46,9 @@ test('Low flight stays above the river and walking stays off the quay cut', () =
     assert.ok(flightFloor(x, z) <= y && flightFloor(x, z) > -8)
     assert.equal(walkable(x, z), false)
   }
+  // The promenade does not open a flight path through the screen or hall.
+  assert.equal(flightFloor(-99, 73), 1.7)
+  assert.equal(flightFloor(-57, 65), 1.7)
   assert.equal(flightFloor(-42, -60), -4.3)
   assert.equal(flightFloor(-42, -61), 1.7)
   assert.equal(flightFloor(-24, -57), 1.7)

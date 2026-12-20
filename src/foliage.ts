@@ -286,7 +286,7 @@ export function grove(
     fine.instanceMatrix.setUsage(T.DynamicDrawUsage)
     return { fine, sites }
   })
-  return (seconds: number, eye: T.Vector3, frustum: T.Frustum) => {
+  const advance = (seconds: number, eye: T.Vector3, frustum: T.Frustum) => {
     clock.value = seconds
     for (const { fine, sites } of layers) {
       fine.count = 0
@@ -300,4 +300,5 @@ export function grove(
       if (fine.visible) fine.instanceMatrix.needsUpdate = true
     }
   }
+  return Object.assign(advance, { material })
 }

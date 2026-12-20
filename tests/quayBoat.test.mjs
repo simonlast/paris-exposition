@@ -405,3 +405,153 @@ test('A45420S · blue gangway spans both landings through the deck rail', () => 
     }
   }
 })
+
+test('A73764X · ten Amours openings, fixed end frames and registered spacing', () => {
+  const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
+  const scene = new T.Scene()
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, null)
+  const matrix = new T.Matrix4()
+  const axes = [],
+    ends = []
+  for (const mesh of scene.children) {
+    const g = mesh.geometry
+    if (g.name !== 'amours-trellis' && g.type !== 'BoxGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      const u = matrix.elements
+      if (g.name === 'amours-trellis') {
+        if (u[10] < 0) {
+          const opening = new T.Vector3(0, 0.385, 0).applyMatrix4(matrix)
+          axes.push(project(opening).x)
+        }
+      } else if (Math.abs(u[5] - 0.038) < 1e-5 && Math.abs(Math.hypot(u[0], u[2]) - 0.88) < 1e-4) {
+        // Top and bottom rails of the two slim metal surrounds. Use only riverward windows.
+        const p = new T.Vector3().setFromMatrixPosition(matrix)
+        if (p.z - banks(p.x) < 48) ends.push(p)
+      }
+    }
+  }
+  // Native horizontal centres in x1800–2020, y1190–1310. Check agreement
+  // in pitch separately from the common offset due to berth and camera.
+  const photo = [1829, 1845, 1860, 1878, 1896, 1914, 1933, 1953, 1973, 1996]
+  axes.sort((a, b) => a - b)
+  assert.equal(axes.length, photo.length)
+  const deltas = axes.map((x, i) => x - photo[i])
+  const mean = deltas.reduce((sum, x) => sum + x, 0) / deltas.length
+  const rms = Math.sqrt(deltas.reduce((sum, x) => sum + (x - mean) ** 2, 0) / deltas.length)
+  console.log('Amours mean horizontal offset and centred RMS in px', mean.toFixed(1), rms.toFixed(1))
+  assert.ok(Math.abs(mean) < 37 && rms < 2)
+  ends.sort((a, b) => b.x - a.x)
+  assert.equal(ends.length, 4)
+  // The hull places the near end too far left. Preserve the independent
+  // check, including its systematic error, when changing the arches.
+  const rectangles = [new T.Vector2(1784, 1210), new T.Vector2(2065, 1287)]
+  for (const [i, target] of rectangles.entries()) {
+    const centre = project(ends[i * 2].lerp(ends[i * 2 + 1], 0.5))
+    assert.ok(centre.distanceTo(target) < [17, 76][i])
+  }
+})
+
+test('A47104S · Amours openings are recessed and guard wires terminate at the rails', () => {
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
+  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const boxes = [],
+    skin = []
+  const matrix = new T.Matrix4(),
+    p = new T.Vector3()
+  for (const mesh of scene.children) {
+    const g = mesh.geometry
+    if (g.type === 'BoxGeometry' || g.type === 'ExtrudeGeometry') skin.push(mesh)
+    if (g.type !== 'BoxGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      boxes.push(matrix.clone().invert())
+    }
+  }
+  const ray = new T.Raycaster()
+  for (const side of [-1, 1]) {
+    const at = (x, y) => {
+      ray.set(new T.Vector3(side * x, y, 3 * side), new T.Vector3(0, 0, -side))
+      return side * ray.intersectObjects(skin, false)[0].point.z
+    }
+    for (let j = 0; j < 10; j++) {
+      const x = (j - 4.5) * 2.26
+      const reveal = at(x, 1.715) - at(x, 1.24)
+      assert.ok(reveal > 0.2 && reveal < 0.26, 'Missing reveal ' + [side, j])
+      assert.ok(at(x, 0.76) > 2.48, 'Missing sill ' + [side, j])
+    }
+  }
+  let panes = 0
+  for (const mesh of scene.children) {
+    if (mesh.geometry.name !== 'amours-net') continue
+    const pos = mesh.geometry.attributes.position
+    // The first and third vertices are the opposite ends of each wire.
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      panes++
+      for (let j = 0; j < pos.count; j += 12)
+        for (const end of [j, j + 2]) {
+          p.fromBufferAttribute(pos, end).applyMatrix4(matrix)
+          const q = new T.Vector3()
+          assert.ok(
+            boxes.some((inverse) => {
+              q.copy(p).applyMatrix4(inverse)
+              return Math.max(Math.abs(q.x), Math.abs(q.y), Math.abs(q.z)) < 0.501
+            }),
+            'Unsupported net end ' + p.toArray(),
+          )
+        }
+    }
+  }
+  assert.equal(panes, 24)
+})
+
+test('A47104S · level planting bed, ten raised scallops clear of the fans on each side', () => {
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
+  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const channels = scene.children.filter((mesh) => mesh.geometry.name === 'amours-trough')
+  const ray = new T.Raycaster()
+  const matrix = new T.Matrix4()
+  const p = new T.Vector3()
+  let count = 0
+  for (const mesh of scene.children) {
+    if (mesh.geometry.name !== 'amours-trellis') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      const pos = mesh.geometry.attributes.position
+      let crest = -Infinity
+      for (let j = 0; j < pos.count; j++) {
+        p.fromBufferAttribute(pos, j).applyMatrix4(matrix)
+        crest = Math.max(crest, p.y)
+        if (p.y > 0.82 && Math.abs(p.z) > 2.479) {
+          const dx = Math.abs(p.x - matrix.elements[12])
+          const clear = Math.hypot(2.26 - dx, p.y - 0.82)
+          assert.ok(clear > 0.855, 'A trellis tip projects through the neighbouring opening')
+        }
+      }
+      const x = matrix.elements[12]
+      const z = Math.sign(matrix.elements[14]) * 2.69
+      function height(x, y, dy) {
+        ray.set(new T.Vector3(x, y, z), new T.Vector3(0, dy, 0))
+        const [hit] = ray.intersectObjects(channels, false)
+        assert.ok(hit)
+        return hit.point.y
+      }
+      const peak = height(x, 2, 1)
+      assert.ok(peak - crest > 0.025 && peak - crest < 0.055)
+      const foot = height(x - 1.13, 2, 1)
+      assert.ok(peak - foot > 0.17 && peak - foot < 0.2)
+      for (const offset of [0, 0.51, 1.1])
+        assert.ok(Math.abs(height(x + offset, 2.5, -1) - 2.357) < 1e-4)
+      count++
+    }
+  }
+  assert.equal(count, 20)
+})

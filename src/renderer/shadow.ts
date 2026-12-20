@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Match } from '../matches'
-import type { View } from '../model'
+import { eastApron, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -24,6 +24,30 @@ const deckLight = `
   }
 `
 
+// A plane just inside the two high walls in landscape.ts. In the skewed
+// frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
+// inside the nominal bank line. Retain both interrupted apron openings.
+export const bankOpenings = [
+  [-68, northApron.end],
+  [westApron.start, eastApron.end],
+] as const
+const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
+const bankLight = `
+  float bankLight(vec3 p,vec3 sun){
+    if(p.y>=0.)return 1.;
+    float z=p.z+.1*p.x;
+    float side=sign(z);
+    float rate=side*(sun.z+.1*sun.x);
+    if(rate<=.001||abs(z)>=55.70)return 1.;
+    float t=(55.70-abs(z))/rate;
+    float u=(p.x+sun.x*t)*1.00498756+.02985112*side;
+    float y=p.y+sun.y*t;
+    vec2 gap=side<0.?${northGap}:${southGap};
+    float run=min(1199.-abs(u),max(gap.x-u,u-gap.y));
+    return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
+  }
+`
+
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
@@ -34,12 +58,14 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
     'directionalLightShadow.shadowIntensity,',
     `directionalLightShadow.shadowIntensity * (1. - ${fade}),`,
   )
-  // Keep the map untouched nearby. Beyond its reach, fade to the light
-  // admitted by the solid deck instead of unconditionally lighting the web.
-  const bridge = lights.replace(
-    /getShadow\( directionalShadowMap[^)]+\)/,
-    `mix($&, deckLight(cameraPosition + eyeOffset, solarDirection), ${fade})`,
-  )
+  // Only the far part of the fade uses the conservative solid sections.
+  const distant = (fn: string) =>
+    lights.replace(
+      /getShadow\( directionalShadowMap[^)]+\)/,
+      `mix($&, ${fn}(cameraPosition + eyeOffset, solarDirection), ${fade})`,
+    )
+  const bridge = distant('deckLight')
+  const quay = distant('bankLight')
   const bound = new Set<T.Material>()
   scene.traverse((mesh) => {
     if (!(mesh instanceof T.Mesh)) return
@@ -64,14 +90,19 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
     const previous = mat.onBeforeCompile
     const key = mat.customProgramCacheKey()
     const span = mat.userData.deckShadow === true
-    mat.customProgramCacheKey = () => key + (span ? '-shadow-deck' : '-shadow-focus')
+    const bank = mat.userData.bankShadow === true
+    mat.customProgramCacheKey = () =>
+      key + (span ? '-shadow-deck' : bank ? '-shadow-bank' : '-shadow-focus')
     mat.onBeforeCompile = (shader, renderer) => {
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\n' +
-        (span ? deckLight : '') +
-        shader.fragmentShader.replace('#include <lights_fragment_begin>', span ? bridge : chunk)
+        (span ? deckLight : bank ? bankLight : '') +
+        shader.fragmentShader.replace(
+          '#include <lights_fragment_begin>',
+          span ? bridge : bank ? quay : chunk,
+        )
     }
   })
 }

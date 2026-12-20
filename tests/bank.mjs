@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import * as T from 'three'
+// Call in geometry.mjs on the assembled district. The four inside planes
+// use a 30 mm setback on the high wall faces and clear every opening.
+export function checkBankShadows(scene, openings) {
+  assert.deepEqual(openings, [
+    [-68, 52.8],
+    [-140, 79],
+  ])
+  const slabs = []
+  const m = new T.Matrix4(),
+    size = new T.Vector3()
+  for (const o of scene.children) {
+    if (!o.isInstancedMesh || !o.material.userData.bankShadow) continue
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m)
+      size.setFromMatrixScale(m)
+      if (size.x > 1000 && Math.abs(size.y - 9) < 0.001 && Math.abs(size.z - 1.46) < 0.001)
+        slabs.push(m.clone().invert())
+    }
+  }
+  assert.equal(slabs.length, 4)
+  for (const side of [-1, 1]) {
+    const [west, east] = openings[side < 0 ? 0 : 1]
+    for (const [a, b] of [
+      [-1199, west - 0.01],
+      [east + 0.01, 1199],
+    ]) {
+      // A convex box containing all four corners contains the rectangle.
+      const corners = []
+      for (const u of [a, b])
+        for (const y of [-8.99, -0.01]) {
+          const x = (u - side * 0.02985112) / 1.00498756
+          corners.push(new T.Vector3(x, y, side * 55.7 - 0.1 * x))
+        }
+      assert.ok(
+        slabs.some((inv) =>
+          corners.every((p) =>
+            p
+              .clone()
+              .applyMatrix4(inv)
+              .toArray()
+              .every((n) => Math.abs(n) < 0.5),
+          ),
+        ),
+        'Bank shadow exceeds wall ' + [side, a, b],
+      )
+    }
+  }
+}

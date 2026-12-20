@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
 import { approach, places, walkable, walkStep } from '../src/model.ts'
 import { quayHall } from '../src/quayHall.ts'
@@ -81,6 +82,14 @@ function checkTrestle(meshes, west, ray) {
 // once so a deck, tree or handrail cannot masquerade as continuous terrain.
 function checkWestBank(meshes, ray) {
   const floor = []
+  const posts = [],
+    beams = [],
+    deck = [],
+    gangway = [],
+    troughs = []
+  const size = new T.Vector3()
+  const hall = new T.Box3(new T.Vector3(-64, -8, 65), new T.Vector3(-51, 0.2, 82))
+  const crossing = new T.Vector3(-62.75, -5.64, 58)
   const search = new T.Box3(new T.Vector3(-142, -10, 59), new T.Vector3(-39, -8, 96))
   const matrix = new T.Matrix4(),
     bounds = new T.Box3()
@@ -91,6 +100,36 @@ function checkWestBank(meshes, ray) {
       o.getMatrixAt(i, matrix)
       matrix.premultiply(o.matrixWorld)
       bounds.copy(o.geometry.boundingBox).applyMatrix4(matrix)
+      // Identify the actual plot 55 boxes and inclined blue plank in the
+      // combined district. A foot behind the coping can look supported.
+      if (bounds.max.y < -4) {
+        size.setFromMatrixScale(matrix)
+        const straight =
+          o.geometry.type === 'BoxGeometry' &&
+          size.x > 1 &&
+          Math.abs(size.y - 0.25) < 0.001 &&
+          Math.abs(size.z - 0.32) < 0.001
+        if (straight || o.geometry.name === 'amours-trough') {
+          const tray = new T.Mesh(o.geometry, o.material)
+          tray.matrixWorld.copy(matrix)
+          troughs.push(tray)
+        }
+      }
+      if (o.geometry.type === 'BoxGeometry') {
+        if (hall.containsBox(bounds)) {
+          bounds.getSize(size)
+          if (size.y > 6 && size.x < 0.5 && size.z < 0.5) posts.push(matrix.clone())
+          if (size.z > 14 && size.y < 0.5 && (size.x > 11 || size.x < 0.5)) {
+            const member = new T.Mesh(o.geometry, o.material)
+            member.matrixWorld.copy(matrix)
+            if (size.x > 11) deck.push(member)
+            else beams.push(member)
+          }
+        } else if (bounds.containsPoint(crossing)) {
+          size.setFromMatrixScale(matrix)
+          if (size.x > 1 && size.x < 1.3 && size.y > 2 && size.z < 0.2) gangway.push(matrix.clone())
+        }
+      }
       const broadGrade = bounds.max.y < -3 && bounds.max.x - bounds.min.x > 60 && bounds.min.x < -64
       if (!broadGrade && !(o.geometry.type === 'BoxGeometry' && bounds.intersectsBox(search))) continue
       const slab = new T.Mesh(o.geometry, o.material)
@@ -154,17 +193,37 @@ function checkWestBank(meshes, ray) {
   }
   // The shifted high walk also carries the two seeded rows of trees.
   let treeCount = 0
+  const planted = new Set()
   for (const o of meshes)
-    if (o.isInstancedMesh && o.castShadow && o.geometry.attributes.bend) {
+    if (
+      o.isInstancedMesh &&
+      o.geometry.hasAttribute('bend') &&
+      (o.castShadow || o.geometry.name === 'Planter spray')
+    ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
+        // Planter sprays share the leaf shader. Their origins must meet the
+        // tops of the actual boat troughs, not the ground beside the boats.
+        if (o.geometry.name === 'Planter spray') {
+          ray.set(p.set(x, y + 0.08, z), down)
+          ray.far = 0.1
+          const [hit] = ray.intersectObjects(troughs, false)
+          const root = y + o.geometry.boundingBox.min.y * matrix.elements[5]
+          assert.ok(
+            hit && root < hit.point.y && Math.abs(hit.point.y - y) < 0.003,
+            'Unseated boat spray at ' + [x, y, z],
+          )
+          planted.add(hit.object)
+          continue
+        }
         if (x > -140 && x < -65 && z > 60 && z < 98) {
           if (y > -1) treeCount++
           assert.ok(Math.abs(height(x, z) - y) < 0.08, 'SW floating tree or shrub ' + [x, z])
         }
       }
     }
+  assert.ok(troughs.length && planted.size === troughs.length, 'Unplanted boat trough')
   assert.ok(treeCount >= 7, 'Missing SW tree rows')
   // Modern IGN cells are a control for the inferred grade. Use true
   // inland distances for the dip and the rising strip at about s=72.
@@ -201,6 +260,49 @@ function checkWestBank(meshes, ray) {
     ray.far = 0.5
     assert.ok(ray.intersectObjects(floor, false).length, 'Open SW grade return at d=' + d)
   }
+  // Probe the centre and four corners of each post. All ten rise into
+  // the deck. The eight outer posts also carry the longitudinal beams.
+  assert.deepEqual([posts.length, deck.length, beams.length], [10, 1, 2], 'Plot 55 supports')
+  const up = new T.Vector3(0, 1, 0)
+  let outer = 0
+  for (const post of posts) {
+    const side = Math.abs(post.elements[12] + 57.83) > 4
+    if (side) outer++
+    for (const [u, v] of [
+      [0, 0],
+      [-0.49, -0.49],
+      [-0.49, 0.49],
+      [0.49, -0.49],
+      [0.49, 0.49],
+    ]) {
+      const foot = new T.Vector3(u, -0.5, v).applyMatrix4(post)
+      const head = new T.Vector3(u, 0.5, v).applyMatrix4(post)
+      const y = height(foot.x, foot.z)
+      assert.ok(y > foot.y && y < -5.5, 'Plot 55 post off the lower pavement at ' + foot.toArray())
+      ray.set(foot, up)
+      ray.far = head.y - foot.y
+      assert.ok(ray.intersectObjects(deck, false).length, 'Plot 55 deck gap at ' + head.toArray())
+      if (side)
+        assert.ok(ray.intersectObjects(beams, false).length, 'Plot 55 beam gap at ' + head.toArray())
+    }
+  }
+  assert.equal(outer, 8)
+
+  // Only about 11 mm of coping remain at the narrowest corner of
+  // the blue landing. Check the entire end face, including its skew.
+  assert.equal(gangway.length, 1, 'Blue plank')
+  for (const u of [-0.5, 0.5]) {
+    for (const v of [-0.5, 0.5]) {
+      const foot = new T.Vector3(u, 0.5, v).applyMatrix4(gangway[0])
+      const sill = height(foot.x, foot.z)
+      assert.ok(Math.abs(sill + 5.73) < 0.001, 'Blue plank off coping at ' + foot.toArray())
+      assert.ok(
+        foot.y <= sill + 0.001 && foot.y >= sill - (v < 0 ? 0.01 : 0.14),
+        'Blue plank sill gap at ' + foot.toArray(),
+      )
+    }
+  }
+
   // A45420S. The double rail stops at the three gangways. Check
   // endpoints across the usable width and the solid rails either side.
   for (const a of [-62.325, -75.47, -113.81]) {
@@ -255,6 +357,19 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     ray.set(start, end.clone().sub(start).normalize())
     ray.far = start.distanceTo(end)
     return ray.intersectObjects(meshes, false)[0]
+  }
+  // The provisional plot 62 masses have closed gables on both faces.
+  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan')) {
+    const k = Math.hypot(1, 0.1)
+    for (const side of [-1, 1]) {
+      for (const offset of [0, 0.1, -0.1, 0.3, -0.3]) {
+        const y = 6.12 + w * (0.18 - Math.abs(offset) * 0.435)
+        const face = (a) =>
+          new T.Vector3(x + (offset * w + 0.1 * a) / k, y, z + (-0.1 * offset * w + a) / k)
+        const p = first(face(side * (d / 2 + 2)), face(side * (d / 2 - 0.1)))?.point
+        assert.ok(p, 'Gable gap ' + [w, d, offset, side])
+      }
+    }
   }
   const at = (name, ...xyz) => scene.getObjectByName(name).localToWorld(new T.Vector3(...xyz))
   // Each bottom rim must enter its support slightly, including the side
@@ -386,6 +501,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const p = first(bank(-10), bank(1))?.point
     assert.ok(p && Math.abs(p.z + 0.1 * p.x - expected) < 0.65, 'SE edge near ' + a)
   }
+  checkNortheast(first, walkable, scene.getObjectByName('Northeast landing'))
   // The east faces are studies. Check passage clearance in both directions,
   // stopping before the upper bank or the join between the two barrels.
   for (const name of ['Western passage', 'Northwest passage', 'Northeast study', 'Southeast study']) {

@@ -7,6 +7,11 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  poiretRail: '0,-99.589,66.185,-3.542,52.608,-5.679,1,-1,explore',
+  amours: '0,-92,50,-5.95,180,4,1,-1,explore',
+  treillage: '0,-98,38,-5,162,2,1,-1,explore',
+  promenade: '0,-87,66,-3.7,28,-16,1,-1,explore',
+  stairNorth: '0,32,-82,1.72,131,-17,1,-1,explore',
   trestles: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,4.4,0.886,0.529',
   poiret: '0,-37,53,1.72,-116,-6,1,-1,explore',
   mooring: '0,-82,86.5,1.72,-13,-16,0,-1,explore',
