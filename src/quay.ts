@@ -154,6 +154,56 @@ function apron(s: Masonry) {
   }
 }
 
+// Bottom, height, width, centre, depth, edge radius and stone tone.
+// Rol 100132 shows a lit drip between the two shadows below the roll.
+// The bevel projects at 45 degrees in the section built by Masonry.block.
+const setback = 0.235
+const coping = [
+  [-0.41, 0.296, 13.97, -3.775, 8.49, 0.022, 0.8],
+  [-0.117, 0.108, 14.16, -3.381, 8.53, 0.019, 1],
+  [-0.015, 0.129, 14.14, -3.61, 8.6, 0.012, 0.76],
+  [0.108, 0.256, 14.48, -3.42, 8.96, 0.126, 0.93],
+  [0.36, 0.124, 14, -0.17, 1.9, 0.015, 0.85],
+].map(([y, h, w, z, d, r, c]) => {
+  const face = z + d / 2 - setback
+  // Mitre around the projecting cheek at the end of the wall.
+  const step = halfWidth + 0.08 - (face - setback)
+  const cut = r * (1 - Math.SQRT1_2)
+  return { y, h, w, z, d, r, c, step, lip: [y + cut, face - cut, w / 2, step] }
+})
+const lampBed = [-4.7, 0.321, 0.418, 2.26, 0.181, 1.327, 0.02, 0.88] as const
+const [lampX, bedY, bedZ, bedWidth, , bedDepth, bedRadius] = lampBed
+const bedCut = bedRadius * (1 - Math.SQRT1_2)
+const lampLip = bedY + bedCut
+const lampFace = bedZ + bedDepth / 2 - bedCut
+
+// Static fill from a uniform hemisphere. At a vertical wall the cosine
+// weighted fraction left under a long ledge is (1 + sin(elevation)) / 2.
+// Store the elevation sine in spare green values [2,3] on receivers only.
+function copingSky(s: Masonry) {
+  for (const g of s.parts) {
+    g.computeBoundingBox()
+    const b = g.boundingBox!
+    if (b.max.y < -1.4 || b.min.y >= 0.49 || b.max.z < 0 || (b.min.z < -1 && b.min.y < -0.45)) continue
+    const { position: p, color } = g.attributes
+    const side = b.max.x < 0 || b.min.x > 0
+    for (let i = 0; i < p.count; i++) {
+      const x = Math.abs(p.getX(i)),
+        y = p.getY(i),
+        z = p.getZ(i)
+      let sky = 1
+      for (const {
+        lip: [height, front, , step],
+      } of coping) {
+        const dy = height - y,
+          dz = front - z + (side && x >= step - 1e-5 ? setback : 0)
+        if (dy > 0.0001 && dz > 0.0001) sky = Math.min(sky, dy / Math.sqrt(dy * dy + dz * dz))
+      }
+      color.setY(i, 2 + sky)
+    }
+  }
+}
+
 function passage(s: Masonry) {
   // Sweep the same ogee around the corner, mitre and soffit. Retain
   // separate normals at each arris. Darkness inside the barrel estimates
@@ -317,17 +367,11 @@ function passage(s: Masonry) {
   // Recessed arris masks the cut edge of the pitched deck above the fan.
   s.block(0, crown - 0.045, -0.02, 8.15, 0.084, 0.39, 0.009, 0.37)
   // Moulded bed, shadow line, projecting drip and roll beneath the coping.
-  for (const [y, h, w, z, d, r, c] of [
-    [-0.41, 0.083, 13.97, -3.69, 8.49, 0.022, 0.8],
-    [-0.33, 0.062, 14.16, -3.69, 8.53, 0.012, 0.72],
-    [-0.271, 0.23, 14.38, -3.61, 8.75, 0.082, 0.91],
-    [-0.051, 0.115, 14.54, -3.6, 8.96, 0.028, 1],
-    [0.062, 0.32, 14, -0.17, 1.29, 0.015, 0.85],
-  ]) {
+  for (const { y, h, w, z, d, r, c, step } of coping) {
     // Rol 100132: rain moulding breaks back over the voussoirs.
-    s.block(0, y, z - 0.235, w, h, d, r, c)
+    s.block(0, y, z - setback, w, h, d, r, c)
     for (const side of [-1, 1])
-      s.block((side * (4.12 + w / 2)) / 2, y, z + d / 2 - 0.23, w / 2 - 4.12, h, 0.46, r, c)
+      s.block((side * (step + w / 2)) / 2, y, z + d / 2 - 0.23, w / 2 - step, h, 0.46, r, c)
   }
 }
 
@@ -336,7 +380,7 @@ function passage(s: Masonry) {
 function intrados(t: number) {
   return 0.94 * (roll(t) - roll(0))
 }
-function parapet(s: Masonry) {
+function parapet(s: Masonry, west: boolean) {
   const first = s.parts.length
   const shape: Profile = [
     [0, 0.128, 0.54],
@@ -388,13 +432,18 @@ function parapet(s: Masonry) {
   for (let i = first; i < s.parts.length; i++) s.parts[i].scale(1, 1.085, 1).translate(0, 0.175, 0)
   s.block(0, 0.48, -0.1, 13.73, 0.125, 1.27, 0.012, 0.91)
   // The lamp foot is square across the course below the balusters.
-  // The flanking shallow pilasters and two horizontal ledges read in 751.
-  s.block(-4.7, 0.053, 0, 2.282, 0.357, 2.188, 0.018)
-  s.block(-4.7, 0.401, 0.446, 2.26, 0.101, 1.327, 0.02, 0.88)
+  if (west) s.block(...lampBed)
+  else {
+    // The east rail has no projecting cornice to carry the lamp.
+    s.block(-4.7, 0.053, 0, 2.282, 0.357, 2.188, 0.018)
+    s.block(-4.7, 0.401, 0.446, 2.26, 0.101, 1.327, 0.02, 0.88)
+  }
   s.block(-4.7, 0.5, 1.021, 2.14, 1.253, 0.044, 0.007)
+  // Continue the ashlar facing around both square edges of the lamp base.
+  for (const side of [-1, 1]) s.block(-4.7 + side * 1.079, 0.5, 0.774, 0.028, 1.24, 0.504, 0.005)
   for (const x of [-5.64, -3.76]) s.block(x, 0.51, 1.049, 0.08, 1.244, 0.018, 0.004, 0.9)
   s.block(-4.7, 1.739, 1.022, 2.22, 0.073, 0.103, 0.007)
-  s.block(0, 0.053, -0.1, 13.73, 0.442, 1.27, 0.015, 0.82)
+  s.block(0, 0.053, west ? -0.25 : -0.1, 13.73, 0.442, 1.27, 0.015, 0.82)
 }
 
 export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
@@ -404,7 +453,8 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   scene.add(root)
   const s = new Masonry()
   passage(s)
-  parapet(s)
+  copingSky(s)
+  parapet(s, true)
   const mat = limestone.clone()
   mat.vertexColors = true
   mat.color.setRGB(0.96, 0.95, 0.91)
@@ -416,7 +466,21 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
         '#include <begin_vertex>',
         '#include <begin_vertex>\nmasonryPoint=position;',
       )
-    shader.fragmentShader = 'varying vec3 masonryPoint;\n' + shader.fragmentShader
+    shader.fragmentShader =
+      `
+    uniform mat3 normalMatrix;
+    varying vec3 masonryPoint;
+    // Intersect the solar ray with each horizontal lip in local metres.
+    // A positive distance is inside the footprint of the projecting stone.
+    float lipShadow(vec3 p, vec2 travel, vec4 lip) {
+      float rise=lip.x-p.y;
+      vec2 q=p.xz+travel*rise;
+      float wing=abs(q.x)-lip.w;
+      float inset=lip.y-q.y;
+      float shadow=max(inset,min(inset+${setback},wing));
+      return rise>.0001 ? min(lip.z-abs(q.x),shadow) : -20.;
+    }
+    ` + shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader
       // Only the ambient term loses the sky on entering the vault.
       // A direct ray still reaches the first courses through the opening.
@@ -428,6 +492,26 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
         reflectedLight.indirectDiffuse *= vColor.b;
         reflectedLight.indirectSpecular *= vColor.b;
         #if NUM_DIR_LIGHTS>0
+        float edge=max(.005,.6*(fwidth(masonryPoint.y)+fwidth(masonryPoint.z)));
+        if(vColor.g>1.5){
+          // Row times inverse transpose also handles the reversed north bank.
+          vec3 ray=directionalLights[0].direction*normalMatrix;
+          vec2 travel=ray.xz/max(.01,ray.y);
+          float shade=-1.;
+          ${coping
+            .slice(0, -1)
+            .map(({ lip }) => `shade=max(shade,lipShadow(masonryPoint,travel,vec4(${lip.join(',')})));`)
+            .join('\n')}
+          float rise=${lampLip}-masonryPoint.y;
+          vec2 lamp=masonryPoint.xz+rise*travel;
+          if(rise>0.)shade=max(shade,min(${bedWidth / 2}-abs(lamp.x-(${lampX})),${lampFace}-lamp.y));
+          float lit=smoothstep(-edge,edge,-shade);
+          float sky=.5*(vColor.g-1.);
+          reflectedLight.directDiffuse*=lit;
+          reflectedLight.directSpecular*=lit;
+          reflectedLight.indirectDiffuse*=sky;
+          reflectedLight.indirectSpecular*=sky;
+        }
         if(vColor.b<.999 && masonryPoint.z<0.){
           vec3 light=transformDirectionByInverseViewMatrix(directionalLights[0].direction,viewMatrix);
           float slope=light.y/max(.01,-light.x);
@@ -495,7 +579,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   landing(scene, mat)
   retainingPier(scene, mat)
   const rails = new Masonry()
-  parapet(rails)
+  parapet(rails, false)
   const prototype = rails.finish(new T.Group(), mat)
   prototype.layers.set(closeCity)
   for (const sign of [-1, 1])

@@ -1,7 +1,7 @@
 import type { Scene } from 'three'
-import { bridgeIron } from './bridgeIron'
-import { deck, pylons } from './model'
-import { groundBox, box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit'
+import { bridgeIron } from './bridgeIron.ts'
+import { deck, pylons } from './model.ts'
+import { groundBox, box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit.ts'
 
 export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
   group(x, base, z, 0, () => {
@@ -87,7 +87,9 @@ function quayMouth() {
 export function bridge(scene: Scene) {
   for (let z = -70; z < 70; z += 2) {
     const y = deck(0, z + 1)
-    box(0, y - 0.87, z + 1, 40, 0.87, 2.03, 0xc4afa0, 0, (z + 1) * 0.00056)
+    // Seat the cut edge behind the tightest groove of each western arch.
+    const offset = Math.abs(z + 1) >= 57 && Math.abs(z + 1) <= 65 ? 0.245 : 0
+    box(offset / 2, y - 0.87, z + 1, 40 - offset, 0.87, 2.03, 0xc4afa0, 0, (z + 1) * 0.00056)
     box(0, y + 0.005, z + 1, 15, 0.016, 2.04, 0xb6a48d, 0, (z + 1) * 0.00056)
   }
   bridgeIron(scene)

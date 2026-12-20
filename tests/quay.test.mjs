@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
+import { bridge } from '../src/bridge.ts'
+import { flush } from '../src/kit.ts'
 import { quay } from '../src/quay.ts'
 import { findMatch } from '../src/matches.ts'
 import { groundHeight, rad, flightFloor, walkable } from '../src/model.ts'
@@ -161,5 +163,59 @@ test('Rol 100132 · ten horizontal joints under the west lamp', () => {
     const rms = Math.hypot(...errors) / Math.sqrt(errors.length)
     console.log('751 at', u, rms.toFixed(1), 'px rms', errors.map(Math.round).join(','))
     assert.ok(rms < 5.5)
+  }
+})
+
+test('The cut deck sits behind the upper courses on both banks', () => {
+  const scene = new T.Scene()
+  const stone = new T.MeshStandardMaterial()
+  quay(scene, stone)
+  bridge(scene)
+  const batches = []
+  flush({ add: (...objects) => batches.push(...objects) }, stone)
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  const east = new T.Vector3(1, 0, 0)
+  for (const [name, sign] of [
+    ['Western passage', 1],
+    ['Northwest passage', -1],
+  ]) {
+    const mouth = scene.getObjectByName(name)
+    for (const distance of [58.7, 60.5, 62.8, 64.3]) {
+      for (const y of [-0.46, -0.51, -0.59]) {
+        ray.set(new T.Vector3(-22, y, sign * distance), east)
+        const stoneHit = ray.intersectObject(mouth, false)[0]
+        const behind = ray.intersectObjects(batches, false)[0]
+        assert.ok(stoneHit && behind && stoneHit.distance < behind.distance, name + ' at ' + distance)
+      }
+    }
+  }
+})
+
+test('The Rol sunlight reaches the projecting drip between two shaded courses', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const shell = scene.getObjectByName('Western passage')
+  const ray = new T.Raycaster()
+  const east = new T.Vector3(1, 0, 0)
+  // Direction from the estimated April sun in parisLight for Rol 751.
+  const sun = new T.Vector3(-0.723, 0.567, 0.394).normalize()
+  for (const z of [55.9, 59.1, 62.4]) {
+    for (const [y, lit] of [
+      [-0.75, true],
+      [-0.24, false],
+      [-0.05, true],
+      [0.03, false],
+      [0.24, true],
+    ]) {
+      ray.set(new T.Vector3(-22, y, z), east)
+      const [hit] = ray.intersectObject(shell, false)
+      assert.ok(hit && hit.distance < 2.3)
+      const sky = shell.geometry.attributes.color.getY(hit.face.a)
+      assert.ok(sky >= 2 && sky <= 3)
+      ray.set(hit.point.addScaledVector(sun, 0.002), sun)
+      assert.equal(ray.intersectObject(shell, false).length === 0, lit, 'height ' + y + ' at ' + z)
+    }
   }
 })
