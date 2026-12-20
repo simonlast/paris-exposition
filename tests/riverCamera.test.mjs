@@ -1,16 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { drift } from '../src/bridgeSurvey.ts'
 import { matches } from '../src/matches.ts'
 import {
   deckHidesBox,
+  deckOcclusionHeight,
   riverBehindDeck,
   reflectCamera,
   waterLevel,
   mirrorScale,
 } from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground.ts'
-import { rad, deck, groundHeight } from '../src/model.ts'
+import { rad, deck, deckSlope, groundHeight } from '../src/model.ts'
 
 test('Seine · shifted plates and walking cameras meet their reflections at the waterline', () => {
   for (const m of [
@@ -20,7 +22,7 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
   ]) {
     const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
     camera.position.set(m.x, m.eye, m.z)
-    camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
     camera.projectionMatrix.elements[9] = 2 * m.shift
     camera.updateMatrixWorld()
     const mirror = new T.PerspectiveCamera()
@@ -73,7 +75,7 @@ test('Visible water remains enabled from the flank, over the Seine, in flight an
 test('Along the avenue every ray to the open channel crosses the deck first', () => {
   for (let x = -19; x <= 19; x += 0.25)
     for (let z = -43; z <= 43; z += 0.25)
-      assert.ok(deck(x, z) + groundLevel(x, z, Math.abs(x) > 6.4) > 0.8)
+      assert.ok(deck(x, z) + groundLevel(x, z, Math.abs(x) > 6.4) > deckOcclusionHeight)
   const c = new T.PerspectiveCamera(55, 1512 / 982, 0.12, 2500)
   const ray = new T.Vector3()
   let cases = 0
@@ -103,7 +105,7 @@ test('Along the avenue every ray to the open channel crosses the deck first', ()
                 .multiplyScalar((waterLevel - c.position.y) / ray.y)
                 .add(c.position)
               if (Math.abs(far.z + 0.1 * far.x) > 57) continue
-              const d = (0.8 - c.position.y) / ray.y
+              const d = (deckOcclusionHeight - c.position.y) / ray.y
               const hit = ray.clone().multiplyScalar(d).add(c.position)
               assert.ok(Math.abs(hit.x) < 19 && Math.abs(hit.z) < 43)
             }
@@ -115,7 +117,7 @@ test('Reflected shop bounds stay behind the physical slab, including the corners
   // Match the 2.03 m deck segments, including their local inclination.
   const point = new T.Vector3()
   const ray = new T.Ray()
-  const plane = new T.Plane(new T.Vector3(0, 1, 0), -0.65)
+  const plane = new T.Plane(new T.Vector3(0, 1, 0), -deckOcclusionHeight)
   let hits = 0,
     misses = 0
   const sign = new T.Box3(new T.Vector3(10.55, 3.65, -6.98), new T.Vector3(11.95, 5.04, -6.97))
@@ -135,7 +137,7 @@ test('Reflected shop bounds stay behind the physical slab, including the corners
                 misses++
                 continue
               }
-              assert.ok(box.min.y > 0.65)
+              assert.ok(box.min.y > deckOcclusionHeight)
               for (let k = 0; k < 8; k++) {
                 point.set(
                   (k & 1 ? box.min : box.max).x,
@@ -145,8 +147,8 @@ test('Reflected shop bounds stay behind the physical slab, including the corners
                 ray.set(eye, point.sub(eye).normalize())
                 assert.ok(ray.intersectPlane(plane, point))
                 const centre = Math.floor(point.z / 2) * 2 + 1
-                point.sub(new T.Vector3(0, deck(0, centre) - 0.435, centre))
-                point.applyAxisAngle(new T.Vector3(1, 0, 0), -centre * 0.00056)
+                point.sub(new T.Vector3(drift * centre, deck(0, centre) - 0.435, centre))
+                point.applyAxisAngle(new T.Vector3(1, 0, 0), -deckSlope(centre))
                 assert.ok(
                   Math.abs(point.x) < 20 && Math.abs(point.y) < 0.435 && Math.abs(point.z) < 1.015,
                 )

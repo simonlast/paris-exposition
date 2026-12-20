@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
 import { bookmark, parseBookmark, revision } from './bookmark'
-import { findMatch, matches, type Match } from './matches'
+import { findMatch, matches, walkingAxis, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { icon, button, el, escape } from './icons'
@@ -79,8 +79,7 @@ function resizePair() {
 }
 function leavePair() {
   if (!matched) return
-  const axis = matched.pitch + Math.atan(2 * matched.shift * Math.tan((matched.fov * rad) / 2)) / rad
-  if (view.x === matched.x && view.z === matched.z) view.pitch = axis
+  if (view.x === matched.x && view.z === matched.z) Object.assign(view, walkingAxis(matched))
   matched = undefined
   document.body.classList.remove('paired')
   el('pair').hidden = true

@@ -1,4 +1,4 @@
-import { petitDrum, petitSlate, petitZinc } from './petitDome.ts'
+import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
 import {
@@ -263,7 +263,18 @@ function pavilion(p: Place) {
       drum(w * 0.37, 10.2, 0, 5, 0.23, trim, 24)
       drum(w * 0.37, 10.43, 0, 4.74, 0.85, cream, 24, 0.49)
     }
-  } else if (kind === 'japan' || kind === 'chalet' || kind === 'petit') {
+  } else if (kind === 'petit') {
+    // The avenue wing rises to 21 m. Its ridge runs through the
+    // rotunda, while the rear roof remains a provisional mass.
+    const { x, z, width: across, height: up } = petitRoof
+    const axis = x - p.x
+    const rear = axis + 10.45
+    box((rear + w / 2) / 2, height, 0, w / 2 - rear, 4, d - 0.5, zinc)
+    for (const side of both) box(axis + side * 5.22, 17.78, 0, 12.16, 0.42, d, zinc, 0, 0, -side * 0.51)
+    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
+    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x505865)
+    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x737c85)
+  } else if (kind === 'japan' || kind === 'chalet') {
     for (const s of both)
       box(
         s * w * 0.26,
@@ -278,11 +289,6 @@ function pavilion(p: Place) {
         -s * 0.41,
       )
     box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
-    if (kind === 'petit') {
-      relief('petit-drum', petitDrum, -w * 0.36, 0, 0, 1, 1, 1, cream)
-      relief('petit-slate', petitSlate, -w * 0.36, 0, 0, 1, 1, 1, 0x505865)
-      relief('petit-zinc', petitZinc, -w * 0.36, 0, 0, 1, 1, 1, 0x737c85)
-    }
   } else if (kind === 'tourism') {
     box(0, 0, 0, 5, 22, 5, 0xb3654b)
     box(0, 21, 0, 7.7, 2.4, 7.7, cream)

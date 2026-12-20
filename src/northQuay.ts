@@ -1,55 +1,67 @@
-import {
-  spring,
-  pitch,
-  lowerPitch,
-  footing,
-  pi,
-  type Profile,
-  bevel,
-  Masonry,
-  aperture,
-  roll,
-  shade,
-  interior,
-} from './quayStone.ts'
+import { pi, type Profile, bevel, Masonry, aperture } from './quayStone.ts'
 import * as T from 'three'
 import { northGate } from './northGate.ts'
 
+// Metres in the IGN four-cap frame. The outer stair string and rear walk
+// follow the bank b=z+.106x, the gate between them and the pylon turns SE.
+const floor = -5.95
+const footing = -4.816
+const pitch = (-0.428 - footing) / 11
+const bearing = Math.atan(0.106)
+const roll = (t: number) => 0.084 * Math.sin(pi * t) ** 0.64
+const shade = (t: number, i: number) =>
+  (0.22 + 0.72 * Math.sin(pi * t) ** 0.32) * (0.97 + 0.03 * Math.cos(8 * i))
+
 export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
-  const west = mouth.clone()
+  const west = mouth.clone(false)
   west.name = 'Northwest passage'
   scene.add(west)
-  west.position.set(-19.83, 0, -60.6)
+  west.position.set(-23.387, 0, -58.707)
   west.rotation.y = -pi / 2
-  west.scale.x = -1
+  west.scale.set(-1, 1, 1)
+  const inside = new Masonry()
+  // Extend the apron across the entire barrel. Halfway is the darkest
+  // point, with daylight from both ends of the through passage.
+  inside.patch(
+    24,
+    6,
+    (u, t) => {
+      const x = (t - 0.5) * 5.76
+      const sky = (d: number) => aperture(d, 2.875 - x, 4.32) + aperture(d, 2.875 + x, 4.32)
+      return [x, floor, -16 * u, 0.78, sky(16 * u) + sky(16 - 16 * u)]
+    },
+    true,
+  )
+  // The west lamp bed extends inboard to meet the last iron post.
+  inside.block(-4.58, 0.16, -2.87, 1.03, 1.048, 2.22, 0.021, 0.91)
+  inside.block(-4.58, 1.049, -2.87, 1.22, 0.16, 2.22, 0.023)
+  inside.block(-4.39, 0.167, -1.601, 2.108, 1.04, 0.39, 0.018, 0.84)
+  // The iron bears against the projecting masonry immediately below
+  // the lamp. The through passage ends before this bearing begins.
+  inside.block(-4.21, -8.38, -8.6, 2.65, 2.48, 15.82, 0, 0.51)
+  inside.block(-4.19, -6.08, -9.1875, 2.58, 5.67, 14.875, 0, 0.47)
+  inside.finish(west, mat).name = 'Northwest threshold'
   const root = new T.Group()
   scene.add(root)
   root.name = 'North quay'
-  root.position.set(-33.06, 0, -61.8)
-  root.rotation.y = Math.atan(0.1)
-  const portal = mouth.clone()
-  portal.name = 'North gate'
-  portal.scale.set(0.552, 1, 0.64)
-  root.add(portal)
+  root.position.set(-32.4, 0, -70.87)
+  root.rotation.y = bearing
   const s = new Masonry()
-  gateReveal(s, root)
-  // Continue the upper walk behind the two flights. The gate is
-  // recessed into the same embankment.
-  // The high walk continues across the back of the stair in 751.
-  // Preserve its silhouette with a turned rail above the ledge.
-  const rear = -4.14
-  s.block(-19.7, -8, rear - 2.87, 31.86, 8, 5.72, 0, 0.87)
-  s.block(-19.7, -0.47, rear, 31.85, 0.23, 0.34, 0.025, 0.78)
-  s.block(-19.7, -0.24, rear, 31.91, 0.26, 0.52, 0.039, 0.88)
-  s.block(-19.7, 0.02, rear, 31.91, 0.23, 0.51, 0.032, 0.78)
-  s.block(-19.7, 1.03, rear, 31.94, 0.24, 0.68, 0.046, 0.97)
+  const rear = -3.37
+  // Rail behind both visible flights in 751. The continued pitch away
+  // from the stair is estimated.
+  s.block(-18, -8, rear - 2.86, 34, 7.93, 5.72, 0, 0.87)
+  s.block(-18, -0.47, rear, 34, 0.23, 0.34, 0.025, 0.78)
+  s.block(-18, -0.24, rear, 34, 0.26, 0.52, 0.039, 0.88)
+  s.block(-18, 0.02, rear, 34, 0.23, 0.51, 0.032, 0.78)
+  s.block(-18, 1.03, rear, 34, 0.24, 0.68, 0.046, 0.97)
   for (let j = 0; j <= 6; j++) {
-    const x = -4.19 - 5.14 * j
+    const x = -1.59 - 5.46 * j
     s.block(x, 0.17, rear, 1.03, 0.99, 0.62, 0.021, 0.87)
-    s.block(x, 1.17, rear, 1.22, 0.19, 0.72, 0.023)
+    s.block(x, 1.15, rear, 1.22, 0.19, 0.72, 0.023)
     if (j === 6) break
     for (let i = 0; i < 12; i++) {
-      const p = x - 0.51 - ((i + 0.5) * 4.12) / 12
+      const p = x - 0.515 - ((i + 0.5) * 4.43) / 12
       s.patch(7, 7, (u, v) => {
         const k = Math.round(7 * v)
         const r = [0.144, 0.136, 0.082, 0.134, 0.068, 0.052, 0.137, 0.135][k]
@@ -62,96 +74,91 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
       })
     }
   }
-
-  s.block(-3.1, 0.47, 0.08, 1.43, 1.1, 0.69, 0.021, 0.86)
-  s.block(-3.1, 1.544, 0.08, 1.51, 0.156, 0.78, 0.025, 0.91)
-  s.block(5.29, 0.04, 0.08, 3.13, 1.57, 0.93, 0.029, 0.89)
-  s.block(5.27, 1.554, 0.08, 3.22, 0.155, 1, 0.034, 0.95)
-  s.block(8.58, 0.065, -0.65, 4.1, 0.31, 3.43, 0.037, 0.89)
-  s.block(11.8, 0.025, 0.08, 2.94, 1.6, 0.85, 0.025, 0.89)
-  s.block(11.84, 1.54, 0.08, 3.08, 0.152, 0.98, 0.021, 0.9)
-  const edge = 3.74
-  function course(a: number, b: number, z: number, bed: number, h: number) {
-    s.patch(1, 10, (u, t) => [a + (b - a) * u, bed + t * h, z + roll(t), shade(t, Math.round(bed / h))])
-  }
-  // The north-west corner turns twice. The pylon stands over the
-  // projection which interrupts the two horizontal runs at x 1490–1760.
-  for (const [a, b, z] of [
-    [edge, 6.66, 0.21],
-    [6.66, 10.42, 0.48],
-    [10.42, 12.95, 0.21],
-  ]) {
-    const w = b - a,
-      x = a + w / 2
-    s.block(x, -8, z - 5.1, w + 0.024, 7.65, 10.07, 0, 0.56)
-    for (let i = 0; i < 11; i++) {
-      const h = i < 4 ? lowerPitch : pitch
-      const y = spring + (i - 4) * h
-      course(a, b, z, y, h)
-      if (a === 6.66)
-        for (const side of [-1, 1])
-          s.patch(
-            1,
-            10,
-            (u, t) => [side > 0 ? b : a, y + t * h, z + roll(t) - u * 0.355, shade(t, i)],
-            side < 0,
-          )
-    }
-    s.block(x, -8, z - 0.06, w + 0.013, 8 + footing + 0.007, 0.31, 0.021, 0.83)
-    s.block(x, footing - 0.14, z + 0.045, w, 0.119, 0.21, 0.013, 0.91)
-    for (const [y, h, d, r] of [
-      [-0.411, 0.085, 0.49, 0.014],
-      [-0.33, 0.063, 0.53, 0.01],
-      [-0.27, 0.234, 0.65, 0.05],
-      [-0.052, 0.141, 0.8, 0.026],
+  // Pylon platform. Keep the passage behind the angled iron gate clear.
+  const plan = new T.Shape()
+  plan.moveTo(-1.27, 3.95)
+  for (const [x, z] of [
+    [11, -3.95],
+    [11, 7.55],
+    [8.15, 7.55],
+    [8.03, 9.24],
+    [4.46, 9.24],
+    [4.46, 5.34],
+    [2.92, 5.34],
+    [-0.56, 0.05],
+    [-1.27, 0.05],
+  ])
+    plan.lineTo(x, -z)
+  const landing = new T.ExtrudeGeometry(plan, { depth: 0.437, bevelEnabled: false })
+  s.add(landing.rotateX(-pi / 2).translate(0, -0.437, 0), 0.82)
+  s.block(-0.53, -0.1, 0.06, 1.58, 1.19, 0.89, 0.016, 0.84)
+  s.block(-0.53, 1.04, 0.06, 1.66, 0.18, 1, 0.021, 0.9)
+  s.block(3.7, 0.08, 5.41, 1.88, 1.04, 0.75, 0.022)
+  s.block(3.7, 1.08, 5.41, 1.92, 0.17, 0.82, 0.02)
+  s.block(6.24, 0.05, 8.16, 3.88, 0.24, 2.19, 0.02)
+  // Turn twice beneath the pylon, from the splay to the west mouth.
+  function face(x0: number, z0: number, x1: number, z1: number) {
+    const dx = x1 - x0,
+      dz = z1 - z0,
+      len = Math.hypot(dx, dz),
+      nx = -dz / len,
+      nz = dx / len
+    for (let i = 0; i < 11; i++)
+      s.patch(1, 9, (u, t) => {
+        const d = roll(t)
+        return [x0 + dx * u + nx * d, footing + (i + t) * pitch, z0 + dz * u + nz * d, shade(t, i)]
+      })
+    for (const [y, h, d] of [
+      [-6.21, 1.398, 0.026],
+      [-0.44, 0.202, 0.08],
+      [-0.25, 0.092, 0.29],
+      [-0.166, 0.28, 0.42],
+      [0.102, 0.103, 0.3],
     ]) {
-      s.block(x, y, z - 1.23, w, h, 2.46 + 2 * d, r)
+      s.patch(1, 1, (u, t) => [x0 + dx * u + nx * d, y + t * h, z0 + dz * u + nz * d, 0.92])
+      for (const top of [false, true])
+        s.patch(
+          1,
+          1,
+          (u, t) => [
+            x0 + dx * u + nx * (d - 1.23 * t),
+            top ? y + h : y,
+            z0 + dz * u + nz * (d - 1.23 * t),
+            0.85,
+          ],
+          !top,
+        )
     }
   }
-  // A single course line runs across the river edge. Return beneath the
-  // dark arch before the staggered edge of the bridge.
-  s.block(-11.34, -8.37, 9.149, 48.94, 1.241, 0.49, 0.038, 0.78)
-  for (let i = 0; i < 32; i++) {
-    s.block(-35.2 + i * 1.537, -7.143, 9.116, 1.537, 0.166, 0.66, 0.021, 0.96)
-  }
-  // Inside the gate the apron is lit only through the iron leaves.
-  for (const [x1, x2, run] of [
-    [-1.61, 1.61, 9.15],
-    [-35.8, 13.08, 0],
-  ]) {
-    s.patch(
-      16,
-      16,
-      (u, t) => {
-        const x = x1 + (x2 - x1) * t,
-          z = run === 0 ? 9 * u : -9.15 * u
-        const sky =
-          z >= 0
-            ? 0.48 + 0.52 * Math.min(1, z / 4)
-            : Math.max(0.008, aperture(-z, 1.55 - x, 4.43) + aperture(-z, 1.55 + x, 4.43))
-        return [x, -6.974, z, 0.75, sky]
-      },
-      run > 0,
-    )
-  }
-  // Walkway through the west arch. Match the entrance exposure at
-  // the threshold and retain the seam into the side passage.
-  const inside = new Masonry()
-  inside.patch(24, 6, (u, t) => [(t - 0.5) * 5.87, -6.974, -u * 14.47, 0.73, interior(u)], true)
-  inside.finish(west, mat)
+  face(-1.27, 0.166, -0.3, 0.166)
+  face(2.7, 5.39, 4.47, 5.39)
+  face(4.42, 5.23, 4.42, 9.35)
+  face(4.16, 9.3, 8.45, 9.3)
+  // The lower landing runs to b≈−54.5. Trim the east side on the
+  // constant world X plane of the arch to avoid a second overlapping floor.
+  const end = 19.7
+  const limit = (z: number) => (9.013 - Math.sin(bearing) * z) / Math.cos(bearing)
+  s.patch(16, 22, (u, t) => {
+    const z = (end - 0.235) * u
+    return [T.MathUtils.lerp(-35, limit(z), t), floor, z, 0.75, 0.48 + 0.52 * Math.min(1, z / 4)]
+  })
+  s.block(-13.94, -8.4, end, 42.12, 2.305, 0.44, 0, 0.71)
+  for (let i = 0; i < 28; i++)
+    s.block(-35 + (i + 0.5) * 1.504, -6.11, end, 1.504, 0.16, 0.52, 0.017, 0.93)
   flight(s)
   northUrn(s)
   s.finish(root, mat).name = 'Steps to the north quay'
+  gateReveal(scene, mat)
 }
-
 // Rol 751 x1074–1168, y2835–2976. One lidded urn on the stair-end
 // pier. The scroll and vase depths are estimated from a later oblique.
 function northUrn(s: Masonry) {
-  const x = -2.9,
-    y = 1.698,
-    z = 0.058
-  s.block(x, y, z, 1.15, 0.123, 0.976, 0.023, 0.92)
-  s.turned(x, y, z, [
+  const urn = new Masonry()
+  const x = 0,
+    y = 0,
+    z = 0
+  urn.block(x, y, z, 1.15, 0.123, 0.976, 0.023, 0.92)
+  urn.turned(x, y, z, [
     [0.118, 0.495, 0.69],
     [0.146, 0.51],
     [0.19, 0.477],
@@ -162,8 +169,8 @@ function northUrn(s: Masonry) {
     [0.347, 0.283],
     [0.448, 0.267, 0.56],
     [0.467, 0.401, 0.78],
-    [0.505, 0.405],
-    [0.525, 0.365, 0.71],
+    [0.495, 0.405],
+    [0.525, 0.407, 0.71],
     [0.576, 0.493],
     [0.647, 0.581],
     [0.759, 0.638],
@@ -200,7 +207,7 @@ function northUrn(s: Masonry) {
   for (const sign of [-1, 1]) {
     // The ears curl inward over a projecting rim. Sweep an oval section
     // along each spiral, thickest near the root at the lid.
-    s.patch(8, 22, (u, v) => {
+    urn.patch(8, 22, (u, v) => {
       const a = pi * (1 - 2.38 * v),
         da = -2.38 * pi
       const r = 0.235 - 0.196 * v,
@@ -219,18 +226,23 @@ function northUrn(s: Masonry) {
       ]
     })
   }
+
+  for (const part of urn.parts) {
+    part.scale(0.76, 0.816, 0.76).translate(0.028, 1.21, 0.045)
+    s.parts.push(part)
+  }
 }
 
 // Rol 751 at x390–1080 y2950–3430 separates two rising runs, a
 // short landing and a stone ball. Tread count and depth are inferred.
 function flight(s: Masonry) {
-  const top = -3.78,
-    run = 5.36,
-    landing = 1.58,
+  const top = -1.25,
+    run = 3.67,
+    landing = 1.26,
     middle = top - run,
     lower = middle - landing,
     foot = lower - run
-  const rise = 3.49,
+  const rise = 1.9,
     slope = rise / run
   const line = (x: number) =>
     x > middle ? (x - top) * slope : x > lower ? -rise : -rise + (x - lower) * slope
@@ -238,23 +250,24 @@ function flight(s: Masonry) {
   // the wall behind the nosings so the recesses do not expose the stairs.
   const edge = (y: number) => (y >= -rise ? top + y / slope : lower + (y + rise) / slope)
   for (let i = 0; i < 11; i++) {
-    const y = spring + (i < 4 ? lowerPitch : pitch) * (i - 4)
-    const h = i < 4 ? lowerPitch : pitch
-    const a = edge(y + 0.17)
-    s.patch(1, 12, (u, t) => [a + (top - a) * u, y + t * h, 0.1536 + 0.64 * roll(t), shade(t, i - 4)])
+    const y = footing + i * pitch
+    const h = pitch
+    const a = Math.max(foot, edge(y - 0.05))
+    s.patch(1, 12, (u, t) => [a + (top - a) * u, y + t * h, 0.166 + roll(t), shade(t, i - 4)])
   }
-  const first = edge(footing + 0.17)
-  s.patch(2, 1, (u, t) => {
-    const x = u === 0 ? foot : u === 0.5 ? first : top
-    return [x, t === 0 ? -7.45 : Math.min(footing, line(x)), 0.225, 0.79]
-  })
-  s.patch(1, 1, (u, t) => [first + u * (top - first), footing, 0.225 - 0.105 * t, 0.69])
+  s.patch(1, 1, (u, t) => [
+    T.MathUtils.lerp(foot, top, u),
+    T.MathUtils.lerp(-6.11, footing, t),
+    0.225,
+    0.79,
+  ])
+  s.patch(1, 1, (u, t) => [foot + u * (top - foot), footing, 0.225 - 0.105 * t, 0.69])
   function stone(a: number, b: number, y: number, h: number, w: number, bevelSize: number, tone = 1) {
     const g = bevelSize ? bevel(b - a, h, w, bevelSize) : new T.BoxGeometry(b - a, h, w)
     const p = g.attributes.position
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + (a + b) / 2
-      p.setXYZ(i, x, p.getY(i) + line(x) + y + h / 2, p.getZ(i) + 0.065)
+      p.setXYZ(i, x, p.getY(i) * 0.74 + line(x) + 0.74 * (y + h / 2), p.getZ(i) + 0.065)
     }
     g.computeVertexNormals()
     s.add(g, tone)
@@ -281,13 +294,13 @@ function flight(s: Masonry) {
     [middle, top],
   ]) {
     const level = a === lower
-    const treads = level ? 1 : 20
+    const treads = level ? 1 : 11
     const pitch = (b - a) / treads
     for (let j = 0; j < treads; j++) {
       const x = a + j * pitch,
         y = line(x + pitch)
-      s.block(x + pitch / 2, -7.21, -2.138, pitch, 7.145 + y, 3.976, 0, 0.81)
-      s.block(x + pitch / 2 - 0.015, y - 0.068, -2.145, pitch + 0.03, 0.068, 4.03, 0.009, 0.95)
+      s.block(x + pitch / 2, -7.21, -1.774, pitch, 7.145 + y, 3.36, 0, 0.81)
+      s.block(x + pitch / 2 - 0.015, y - 0.068, -1.78, pitch + 0.03, 0.068, 3.38, 0.009, 0.95)
     }
     // Broad sill and a smaller roll under the cap follow each break.
     s.patch(1, 1, (u, t) => {
@@ -304,8 +317,8 @@ function flight(s: Masonry) {
       stone(a, b, 0.647, 0.84, 0.534, 0.026, 0.96)
       continue
     }
-    const start = a + 0.86,
-      end = b - 0.83
+    const start = a + 0.53,
+      end = b - 0.51
     stone(a, start, 0.646, 0.843, 0.514, 0.015)
     stone(end, b, 0.646, 0.843, 0.514, 0.015)
     // Ten dark intervals on each run. Turn the waists vertically and
@@ -317,58 +330,145 @@ function flight(s: Masonry) {
       s.patch(10, shape.length - 1, (u, v) => {
         const [h, r, c = 1] = shape[Math.round(v * (shape.length - 1))]
         const dx = r * Math.cos(2 * pi * u)
-        return [x + dx, line(x + dx) + 0.759 + h, 0.065 - r * Math.sin(2 * pi * u), c]
+        return [x + dx, line(x + dx) + 0.74 * (0.759 + h), 0.065 - r * Math.sin(2 * pi * u), c]
       })
     }
   }
-  const post = foot - 0.742
-  for (const [y, h, w, shade] of [
-    [-7.12, 0.98, 1.55, 0.87],
-    [-6.17, 0.19, 1.68, 0.77],
-    [-6, 0.48, 1.47, 0.91],
-    [-5.54, 0.11, 1.49, 0.65],
-    [-5.45, 0.224, 1.66, 0.99],
-    [-5.24, 0.19, 1.17, 0.82],
-  ])
-    s.block(post, y, 0.065, w, h, w, 0.033, shade)
-  s.turned(post, -5.06, 0.065, [
-    [0, 0.49, 0.84],
-    [0.08, 0.494],
-    [0.14, 0.319],
-    [0.214, 0.28],
-    [0.28, 0.29, 0.78],
-  ])
-  const sphere = new T.SphereGeometry(0.545, 20, 14)
-  s.add(sphere.translate(post, -4.315, 0.065), 0.98)
-}
-// In 751 the gate fills roughly four fifths of the outer opening.
-// Carve a splayed return inside the shared shell. Each course turns
-// into the recess and ends on the narrower elliptical frame.
-function gateReveal(s: Masonry, root: T.Group) {
-  const foot = -6.974
-  const gate = new T.Group()
-  gate.position.set(0.206, foot, 0)
-  root.add(gate)
-  const r = 1.27,
-    h = 2.17,
-    v = 1.77
-  northGate(gate, r, h, v)
-  for (let i = -4; i < 23; i++) {
-    const slope = i < 0 ? -1 : i >= 19 ? 1 : 0
-    s.patch(6, 8, (u, t) => {
-      const a = ((i + t) * pi) / 19
-      const reach = Math.min(1, 1.3 * u)
-      const f = reach * reach * (3 - 2 * reach)
-      const z = -0.092 - 1.428 * u
-      const cut = (roll(t) + 0.042) * 0.53 * (1 - f)
-      const radius = T.MathUtils.lerp(1.692, r - 0.009, f) - cut
-      const x = 0.206 * f + radius * (slope || -Math.cos(a))
-      const springY = T.MathUtils.lerp(2.644, h, f)
-      const head = T.MathUtils.lerp(2.39, v - 0.009, f) - cut
-      const y = slope
-        ? springY * (slope < 0 ? (4 + i + t) / 4 : (23 - i - t) / 4)
-        : springY + head * Math.sin(a)
-      return [x, foot + y, z, 0.76 * shade(t, i), 0.67 - 0.49 * u]
-    })
+
+  // A second landing and lower run continue west of the ball. Their
+  // height is constrained by the 2023 elevation samples, not visible
+  // treads in the 1925 view. The railing turns out around the pedestal.
+  s.block(foot - 0.855, -6.11, -1.75, 1.71, 2.31, 3.4, 0, 0.82)
+  for (let i = 0; i < 12; i++) {
+    const y = -3.8 - (i + 1) * (2.15 / 12)
+    s.block(foot - 1.71 - (i + 0.5) * 0.34, -6.12, -1.75, 0.34, 6.12 + y, 3.4, 0.008, 0.84)
   }
+  const post = -10.89
+  s.block(-10.35, -6.05, 0.27, 1.03, 3.4, 0.79, 0.02, 0.78)
+  for (const [y, h, w, c] of [
+    [-6.05, 2.26, 1.48, 0.84],
+    [-3.82, 0.13, 1.58, 0.72],
+    [-3.71, 0.68, 1.44, 0.88],
+    [-3.055, 0.1, 1.47, 0.71],
+    [-2.98, 0.19, 1.65, 0.97],
+    [-2.81, 0.16, 1.2, 0.82],
+  ])
+    s.block(post, y, 1.21, w, h, w, 0.028, c)
+  s.turned(post, -2.66, 1.21, [
+    [0, 0.44],
+    [0.07, 0.45],
+    [0.13, 0.28],
+    [0.25, 0.25],
+    [0.33, 0.266],
+  ])
+  s.add(new T.SphereGeometry(0.489, 20, 14).translate(post, -1.89, 1.21), 0.98)
+}
+// The 751 arch at (1240,3119) and the five-leaf grille behind it have
+// different centres in projection. The splay turns through the corner on
+// the diagonal between the surveyed stair and pylon rather than sliding
+// the grille horizontally. Counts behind the cart remain uncertain.
+function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
+  const frame = new T.Group()
+  frame.position.set(-30.94, 0, -68.15)
+  frame.rotation.y = (-50 * pi) / 180
+  scene.add(frame)
+  const s = new Masonry()
+  const door = new T.Group()
+  door.position.y = floor
+  frame.add(door)
+  const radius = 1.62,
+    spring = 2.09,
+    vault = 1.6,
+    depth = 0.67
+  northGate(door, radius, spring, vault, depth)
+  const jamb = 2.17
+  const widths = [2.58, 2.58, 2.58, 2.58, 2.56, 2.48, 2.39, 2.24, 2.06, 1.85, 1.58, 1.24, 0.83, 0.42, 0]
+  const run = [0, 0.12, 0.28, 0.45, 0.56, 0.62, 0.67, 0.95, 1.6, 3.1, 5.9, 8.2]
+  for (const sign of [-1, 1]) {
+    const right = sign > 0
+    for (let i = 0; i < 14; i++) {
+      function profile(t: number, d = 0): [number, number, number, number, number] {
+        const f = T.MathUtils.smoothstep(d, 0, 0.59)
+        const a = ((pi / 2) * Math.max(0, i + t - 3)) / 11
+        const cut = roll(t) * (1 - f)
+        const width = T.MathUtils.lerp(jamb, radius - 0.013, f) - cut * 0.52
+        const rise = T.MathUtils.lerp(2.48, vault - 0.013, f) - cut * 0.52
+        const level = T.MathUtils.lerp(2.08, spring, f)
+        const y =
+          i < 3 ? T.MathUtils.lerp(footing - floor, level, (i + t) / 3) : level + rise * Math.sin(a)
+        const shadow = 1 / (1 + 3.7 * d * d)
+        return [
+          i + t === 14 ? 0 : sign * width * Math.cos(a),
+          floor + y,
+          cut - d,
+          T.MathUtils.lerp(shade(t, i), 0.6, f),
+          0.016 + 0.984 * shadow,
+        ]
+      }
+      const bed = (t: number) => footing + pitch * Math.min(11, i + t)
+      const bend = (t: number) => sign * T.MathUtils.lerp(widths[i], widths[i + 1], t)
+      if (i < 11)
+        s.patch(
+          1,
+          10,
+          (u, t) => [T.MathUtils.lerp(sign * 3.22, bend(t), u), bed(t), roll(t), shade(t, i)],
+          right,
+        )
+      s.patch(
+        1,
+        10,
+        (u, t) => {
+          const [x, y, z, c] = profile(t)
+          return [T.MathUtils.lerp(bend(t), x, u), T.MathUtils.lerp(bed(t), y, u), z, c]
+        },
+        right,
+      )
+      s.patch(run.length - 1, 10, (u, t) => profile(t, run[Math.round(u * (run.length - 1))]), right)
+    }
+    // Return the dressed stone beneath the arch to the plain base.
+    s.patch(
+      run.length - 1,
+      1,
+      (u, t) => {
+        const d = run[Math.round(u * (run.length - 1))]
+        const f = T.MathUtils.smoothstep(d, 0, 0.59)
+        return [
+          sign * T.MathUtils.lerp(jamb, radius - 0.013, f),
+          T.MathUtils.lerp(floor, footing, t),
+          -d,
+          0.8,
+          0.016 + 0.984 / (1 + 3.7 * d * d),
+        ]
+      },
+      right,
+    )
+    s.block(sign * 2.7, -6.1, -0.06, 1.07, 1.286, 0.132, 0.004, 0.82)
+  }
+  // The broad upper rail and two banks of balusters are visible in Rol.
+  for (const [y, h, d] of [
+    [-0.442, 0.194, 0.018],
+    [-0.26, 0.125, 0.28],
+    [-0.145, 0.26, 0.35],
+    [0.11, 0.19, 0.208],
+    [1.05, 0.177, 0.245],
+  ])
+    s.block(0, y, d - 0.53, 6.52, h, 1.06, 0.018)
+  s.block(0, 0.22, 0, 0.76, 0.859, 0.44, 0.019)
+  for (const sign of [-1, 1]) {
+    s.block(sign * 2.97, 0.22, 0, 0.53, 0.862, 0.49, 0.023)
+    for (let i = 0; i < 8; i++)
+      s.turned(sign * (0.53 + i * 0.29), 0.294, 0, [
+        [0, 0.12],
+        [0.095, 0.12],
+        [0.18, 0.076],
+        [0.32, 0.122],
+        [0.57, 0.049],
+        [0.69, 0.075],
+        [0.71, 0.117],
+        [0.77, 0.12],
+      ])
+  }
+  s.patch(12, 1, (u, t) => [(t - 0.5) * 3.23, floor - 0.002, -8.2 * u, 0.64 / (1 + 36 * u * u)], true)
+  s.block(0, floor, -8.29, 3.34, 4.4, 0.19, 0, 0.04)
+  s.finish(frame, mat).name = 'North gate'
 }

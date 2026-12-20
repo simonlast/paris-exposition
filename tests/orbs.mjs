@@ -74,10 +74,12 @@ try {
     // The skewed northeast pylon blocks the line of sight from its east side.
     // On the bridge side the same British entrance must be discoverable.
     for (const [x, z, expected] of [
-      [22, -63, true],
-      [28, -69, true],
-      [28, -65, false],
+      [18, -65, true],
+      [30, -75, true],
+      [30, -69, false],
+      [30, -65, false],
     ]) {
+      assert.ok(walkable(x, z))
       const front = matches.find((m) => m.id === 'A45534')
       await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI)
       assert.equal(await page.locator('.photo-orb[data-photo="A45534"]').isVisible(), expected)

@@ -11,7 +11,7 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
   const m = matches.find((m) => m.id === 'A73764X')
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()
   const targets = [

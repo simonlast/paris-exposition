@@ -18,7 +18,7 @@ for (const [id, width, height, span, sag] of [
     const m = matches.find((q) => q.id === id)
     const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
     camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-    camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
     camera.projectionMatrix.elements[9] = m.shift * 2
     camera.updateMatrixWorld()
     function project({ x, y }, plane = -14.064) {

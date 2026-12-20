@@ -1,4 +1,6 @@
 import { district } from './district'
+import { localSun, masonryLayer } from './renderer/sunlight'
+import { loadGilding } from './gilding'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
@@ -24,11 +26,12 @@ import { rad, groundHeight, pavilionContact, type View } from './model'
 
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter] = await Promise.all([
+  const [finishes, visibility, leaves, shelter, gilding] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
     foliageTexture(),
     loadShelter(shelterURL),
+    loadGilding(),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -56,6 +59,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   // Keep the unlit shop depth pass consistent with the main view so the
   // first shadow refresh on a walk can reuse the startup programs.
   sun.layers.enable(shopField.layer)
+  sun.layers.enable(masonryLayer)
+  skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 2048
@@ -74,8 +79,14 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  const { updateLamps, advanceTrees, reflectStreet } = district(scene, finishes, leaves)
+  const { updateLamps, advanceTrees, reflectStreet, passage } = district(
+    scene,
+    finishes,
+    leaves,
+    gilding,
+  )
   probe?.begin('light data')
+  const passageSun = localSun(passage, new T.Vector3(-23.65, -2.4, 63.6), 7.6)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   air.bind(scene, shelter)
@@ -139,15 +150,16 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
     visibleIron(camera)
-    camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
+    camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
     if (relit) {
       previousLight = light
-      const delza = light === 'A45530'
-      skyLight.intensity = delza ? 0.82 : 1.04
-      scene.environmentIntensity = delza ? 0.65 : 0.83
+      const delza = light === 'A45530',
+        clear = light === '751'
+      skyLight.intensity = clear ? 0.62 : delza ? 0.82 : 1.04
+      scene.environmentIntensity = clear ? 0.46 : delza ? 0.65 : 0.83
       const lighting = parisLight(light)
       if (reverse && !lens) lighting.sun.z *= -1
       // A clouded sky carries a larger share of the light.
@@ -160,6 +172,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       sun.color.set(lens ? 0xffefd9 : 0xffdaa8)
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
+      passageSun.update(renderer, scene, sun)
       probe?.end()
     }
     if (updateShadow(v, lens)) {

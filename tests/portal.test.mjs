@@ -90,7 +90,7 @@ test('British arch · measured roundels project onto both 2560 px plates', () =>
     const m = findMatch(id)
     const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
     cam.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-    cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    cam.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
     cam.projectionMatrix.elements[9] = m.shift * 2
     cam.updateMatrixWorld()
     const errors = marks.map(([u, v], i) => {

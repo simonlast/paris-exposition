@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
+import { readFileSync } from 'node:fs'
+import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/bridgeSurvey.ts'
+import { walkingAxis, matches } from '../src/matches.ts'
 import { walkable, deck, groundHeight, rad, portals, pylons, inside } from '../src/model.ts'
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
@@ -11,7 +13,30 @@ import { drapery, delzaFrame } from '../src/drapery.ts'
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
 // scans at 1180 × 876. Unit of residual is percent of the full image width.
 import survey from './survey.json' with { type: 'json' }
+// Survey heights are absolute. Project the actual deck profile and oblique
+// lamp stations against observations, including the held-out shoes and shells.
+function riverSurvey(dir, width, height) {
+  const rows = (file) =>
+    readFileSync(
+      new URL('../research/bridge-survey/' + dir + '/' + file + '.csv', import.meta.url),
+      'utf8',
+    )
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(','))
+  const marks = rows('controls').map(([, x, y, z, u, v]) => [+x, +z, +y, +u, +v])
+  for (const [index, , u, v, s, t] of rows('lamps')) {
+    const b = +index * surveyPitch,
+      { x, z } = bridgePoint(-railOffset, b)
+    marks.push([x, z, railWalk(b) + 4.05, +u, +v])
+    if (s && t) marks.push([x, z, railWalk(b) + (dir === 'rol' ? 1.165 : 0.85), +s, +t])
+  }
+  return [width, height, marks]
+}
+const river = { 751: riverSurvey('rol', 8470, 6167), A73764X: riverSurvey('leon', 2560, 1899) }
 const landmarks = {
+  ...river,
   ...survey,
   A47195: [
     1135,
@@ -56,7 +81,7 @@ const landmarks = {
 function plateCamera(m) {
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()
   return camera
@@ -67,12 +92,18 @@ for (const m of matches)
     const [width, height, points] = landmarks[m.id]
     const camera = plateCamera(m)
     const errors = points.map(([x, z, h, u, v]) => {
-      const p = new T.Vector3(x, h + deck(x, z), z).project(camera)
+      const p = new T.Vector3(x, m.id in river ? h : h + deck(x, z), z).project(camera)
       return (Math.hypot((width * (p.x + 1)) / 2 - u, (height * (1 - p.y)) / 2 - v) / width) * 100
     })
     const rms = Math.sqrt(errors.reduce((s, e) => s + e * e, 0) / points.length)
     console.log(m.id, 'RMS', rms.toFixed(2) + '%', 'max', Math.max(...errors).toFixed(2) + '%')
-    assert.ok(rms < 2 && Math.max(...errors) < 3.5, errors.join(','))
+    const [limit, peak] = m.id in river ? [0.4, 1.2] : [2, 3.5]
+    assert.ok(rms < limit && Math.max(...errors) < peak, errors.join(','))
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    const centre = new T.Vector3(0, 0, 0).unproject(camera).sub(camera.position).normalize()
+    const { pitch, yaw } = walkingAxis(m)
+    const forward = new T.Vector3(0, 0, -1).applyEuler(new T.Euler(pitch * rad, -yaw * rad, 0, 'YXZ'))
+    assert.ok(forward.distanceTo(centre) < 1e-10, 'Walk departs from optical centre')
   })
 test('Primary lettering and relief have physical depth', () => {
   const { bars, rim, wires } = delzaMark()
@@ -197,49 +228,92 @@ test('A45530 · door, seams and bow project onto the lower window of the full sc
   console.log('A45530 window', errors.length, 'samples, maximum', Math.max(...errors).toFixed(2), 'px')
 })
 
-test('Southern portal spans the measured cornice, soffit and spring widths on both scans', () => {
-  // Compare widths independently of absolute position. The Léon scan
-  // shows drift along the gallery. See research/portal-study.md.
-  const { center, half, flat, high, crown } = portals.south
-  for (const [id, width, tips, soffit, spring] of [
-    ['A73764X', 2560, 1578 - 1457, 1567 - 1474, 1616 - 1423],
-    ['751', 8470, 7314 - 6607, 7256 - 6707, 7635 - 6465],
+import { arcProfile } from '../src/galleryOrnament.ts'
+
+test('Southern portal · both corners of the lip, soffit and spring register in each scan', () => {
+  const { center, half, flat, high, crown, spring, westProjection } = portals.south
+  const outer = -14 - westProjection
+  const lip = arcProfile(portals.south, 0.15).find((p) => p.x === crown)
+  const marks = readFileSync(
+    new URL('../research/bridge-survey/leon/gallery.csv', import.meta.url),
+    'utf8',
+  )
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => row.split(','))
+  for (const [id, offset, limit] of [
+    ['A73764X', 1, 5],
+    ['751', 3, 42],
   ]) {
+    const [width, height] = river[id]
     const camera = plateCamera(matches.find((m) => m.id === id))
-    for (const [x, h, radius, measured] of [
-      [-14.138, high + 1.555 + 0.255 + 0.15, crown, tips],
-      [-14, high, flat, soffit],
-      [-14, 5.112, half, spring],
+    for (const [name, x, h, radius] of [
+      ['tip', outer - 0.138, lip.y, crown],
+      ['soffit', outer, high, flat],
+      ['spring', outer, spring, half],
     ]) {
-      const u = (z) => new T.Vector3(x, deck(x, center) + h, z).project(camera).x
-      const span = (width * (u(center + radius) - u(center - radius))) / 2
-      assert.ok(
-        Math.abs(span / measured - 1) < 0.06,
-        id + ' projected ' + span.toFixed(1) + ' expected ' + measured,
-      )
+      const errors = []
+      const u = []
+      for (const [side, k] of [
+        ['left', -1],
+        ['right', 1],
+      ]) {
+        const point = new T.Vector3(x, deck(0, center) + h, center + k * radius).project(camera)
+        const row = marks.find(([feature]) => feature === 'South ' + side + ' ' + name)
+        const du = (width * (1 + point.x)) / 2 - Number(row[offset])
+        const dv = (height * (1 - point.y)) / 2 - Number(row[offset + 1])
+        u.push(Number(row[offset]))
+        errors.push(du)
+        assert.ok(
+          Math.hypot(du, dv) < limit,
+          id + ' ' + name + ' ' + side + ' missed by ' + [du, dv] + ' px',
+        )
+      }
+      assert.ok(Math.abs((errors[1] - errors[0]) / (u[1] - u[0])) < 0.05, id + ' ' + name + ' width')
     }
   }
 })
 
-test('Pylon centres agree with the plate controls and the near shaft clears the 751 spring', () => {
+test('Pylon axes project onto the photographs and clear the 751 spring', () => {
   assert.equal(pylons.length, 4)
-  for (const [x, z] of [...survey['751'][2], ...survey.A73764X[2]]) {
-    if (Math.abs(x) > 23) assert.ok(pylons.some((p) => p.x === x && p.z === z))
+  for (const [id, north, limit] of [
+    ['751', true, 21],
+    ['A73764X', false, 2],
+  ]) {
+    const [width, height, marks] = river[id]
+    const camera = plateCamera(matches.find((m) => m.id === id))
+    for (const p of pylons.filter((p) => p.z < 0 === north)) {
+      // NE has only the outline of the wing as a survey control. Check
+      // the axis at that height, independently of the provisional figure.
+      const h = north && p.x > 0 ? 23.5 : 17.55
+      const mark = marks.find(
+        ([x, z, y]) => Math.abs(x - p.x) < 0.01 && Math.abs(z - p.z) < 0.01 && y === h,
+      )
+      assert.ok(mark, 'missing measured axis for ' + id)
+      const q = new T.Vector3(p.x, h, p.z).project(camera)
+      assert.ok(
+        Math.hypot((width * (q.x + 1)) / 2 - mark[3], (height * (1 - q.y)) / 2 - mark[4]) < limit,
+      )
+    }
   }
   const camera = plateCamera(matches.find((m) => m.id === '751'))
   const sw = pylons.find((p) => p.x < 0 && p.z > 0)
   const frame = new T.Matrix4().makeRotationY(-sw.rot * rad).setPosition(sw.x, 0, sw.z)
-  const { center, half } = portals.south
-  const spring = new T.Vector3(-14, deck(0, center) + 5.112, center + half).project(camera)
-  const shaftRadius = sw.w * 2.32 / 5.7
-  for (const x of [-shaftRadius, shaftRadius])
-    for (const z of [-shaftRadius, shaftRadius]) {
-      const shaft = new T.Vector3(x, 5, z).applyMatrix4(frame).project(camera)
-      assert.ok(shaft.x > spring.x, 'near pylon hides the spring')
+  const { center, half, westProjection, spring } = portals.south
+  const end = new T.Vector3(-14 - westProjection, deck(0, center) + spring, center + half).project(
+    camera,
+  )
+  for (const x of [-sw.w / 2, sw.w / 2])
+    for (const z of [-sw.d / 2, sw.d / 2]) {
+      const plinth = new T.Vector3(x, 4.42, z).applyMatrix4(frame).project(camera)
+      assert.ok(plinth.x > end.x, 'near pylon hides the spring')
     }
   for (const p of pylons) {
     assert.ok(!walkable(p.x, p.z))
-    const corner = new T.Vector3(p.w / 2 - .01, 0, p.d / 2 - .01).applyAxisAngle(new T.Vector3(0, 1, 0), -p.rot * rad)
+    const corner = new T.Vector3(p.w / 2 - 0.01, 0, p.d / 2 - 0.01).applyAxisAngle(
+      new T.Vector3(0, 1, 0),
+      -p.rot * rad,
+    )
     assert.ok(inside(p, p.x + corner.x, p.z + corner.z, 0))
     assert.ok(!walkable(p.x + corner.x, p.z + corner.z))
   }

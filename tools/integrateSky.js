@@ -2,6 +2,7 @@ import * as T from 'three'
 import { streetMaterials } from '../src/streetMaterials'
 import { foliageTexture } from '../src/foliage'
 import { district } from '../src/district'
+import { loadGilding } from '../src/gilding'
 import { lower, extent, counts } from '../src/skyGrid'
 
 const samples = 96
@@ -35,7 +36,7 @@ async function fingerprint(scene) {
 // flattened grid. Omit wind-driven cards and transparent shop windows.
 export async function bake(check) {
   const scene = new T.Scene()
-  district(scene, await streetMaterials(), await foliageTexture())
+  district(scene, await streetMaterials(), await foliageTexture(), await loadGilding())
   scene.traverse((m) => {
     if (m.isMesh && (!m.castShadow || m.material.transparent || m.material.alphaTest > 0))
       m.visible = false

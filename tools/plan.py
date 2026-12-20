@@ -76,7 +76,8 @@ for row in [
 (70,'Pavillon nº 70',262,487,64,23),(71,'Pavillon nº 71',336,479,54,21),
 (72,'Pavillon nº 72',411,468,54,20),(73,'Pavillon nº 73',480,460,25,21),
 (74,'Pavillon nº 74',545,453,75,22),(75,'Belgique',659,438,85,23,12),
-(76,'Grande-Bretagne',863,345,111,26,12,'hall','A45687'),(76,'Grande-Bretagne',881,276,46,47,11),
+# Secondary mass at the quay estimated separately from A45687, see research/north-landing.md.
+(76,'Grande-Bretagne',863,345,111,26,12,'hall','A45687'),(76,'Grande-Bretagne',881,276,46,47,5.5),
 (78,'Turquie',979,267,43,48),(78,'Turquie',988,327,40,24),(79,'Danemark',1037,320,27,24),
 (80,'Grèce',1077,317,24,22),(81,'Suisse',1118,313,28,22),(82,'Pavillon nº 82',1155,309,21,21),(83,'Italie',852,415,87,28,13,'colonnade'),
 (84,'URSS',945,402,62,23,11,'ussr'),(85,'Fédération des artistes',1002,402,18,34),
@@ -92,7 +93,8 @@ add('C','Porte de la Concorde',324,-155,25,25,20,'gate',-5.71,'A47212S')
 add('H','Porte d’honneur',0,-184,33,6,12,'honour')
 add('GP','Grand Palais',-99,-271,88,213,42,'palace',0,'A46143S')
 add('GP','Grand Palais · transept',-172,-277,58,75,27,'palace')
-add('PP','Petit Palais',90,-281,77,135,26,'petit')
+# Permanent facade and end extents in the four-cap frame, see research/petit-palais.md
+add('PP','Petit Palais',86.5,-269.2,83,129.5,26,'petit')
 # crop (1610,990). Western extension towards Alma
 for n,name,u,v,w,d in [(118,'Art en Alsace',150,532,39,16),(119,'Pavillon alsacien',204,546,34,37),
 (120,'Village français',390,525,116,29),(122,'Pavillon nº 122',281,481,68,39),

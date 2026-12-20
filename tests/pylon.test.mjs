@@ -1,24 +1,37 @@
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import { decodeGilding, loadGilding } from '../src/gilding.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { matches } from '../src/matches.ts'
-import { groundHeight, pylons, rad } from '../src/model.ts'
+import { groundHeight, pylons, rad, walkable } from '../src/model.ts'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { pylon } from '../src/pylon.ts'
 
+const file = new URL('../src/gilding.bin', import.meta.url)
+const binary = readFileSync(file)
+const gilding = decodeGilding(
+  binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),
+)
 const scene = new T.Scene()
-pylon(scene, new T.MeshStandardMaterial())
+pylon(scene, new T.MeshStandardMaterial(), gilding)
 scene.updateMatrixWorld()
-const towers = scene.children.filter((o) => o.isLOD)
-const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity))
+const towers = scene.children.filter((o) => o.isLOD && !o.position.y)
+const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity) && !o.position.y)
 
-function extent(id, side, low, high) {
+function plate(id) {
   const m = matches.find((m) => m.id === id)
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()
+  return camera
+}
+
+function extent(id, side, low, high) {
+  const camera = plate(id)
   const tower = towers[pylons.findIndex((p) => p.z > 0 && Math.sign(p.x) === side)]
   tower.update(camera)
   const mesh = tower.levels[tower.getCurrentLevel()].object
@@ -51,7 +64,15 @@ test('Pylons share a bounded casting, from the abutment to the Fame seat', () =>
       for (const attr of Object.values(mesh.geometry.attributes))
         assert.ok(attr.array.every(Number.isFinite))
       mesh.geometry.computeBoundingBox()
-      assert.ok(Math.abs(mesh.geometry.boundingBox.max.y - 17.02) < 0.005)
+      assert.ok(Math.abs(mesh.geometry.boundingBox.max.y - 18.99) < 0.001)
+      assert.ok(Math.abs(mesh.geometry.boundingBox.max.x - 3.02) < 0.001)
+      assert.equal(pylons[i].h, 18.99)
+      const pos = mesh.geometry.attributes.position
+      let width = 0
+      for (let j = 0; j < pos.count; j++)
+        if (pos.getY(j) < 1.75) width = Math.max(width, 2 * pos.getX(j))
+      assert.equal(width, pylons[i].w)
+      assert.equal(width, pylons[i].d)
       assert.ok(Math.abs(mesh.geometry.boundingBox.min.y + 0.045) < 0.005)
     }
     assert.equal(mirrors[i].geometry, lod.levels[1].object.geometry)
@@ -60,37 +81,164 @@ test('Pylons share a bounded casting, from the abutment to the Fame seat', () =>
   }
 })
 
-test('A73764X · near and far southern shaft and cornice spans', () => {
-  // Outer limits of round columns above base mouldings. The occupied
-  // footprint includes the side face and is wider than the visible front.
-  for (const [side, shaft, cap] of [
-    [-1, 2087 - 1980, 2112 - 1954],
-    [1, 1824 - 1740, 1844 - 1724],
+test('A73764X · near and far southern shafts and coping centres', () => {
+  // The six-metre IGN upper surface projects 20–22 px wider than the
+  // apparent drip. Preserve the discrepancy as a check on the two endpoints.
+  for (const [side, shaft, u, v, left, right] of [
+    [-1, 2087 - 1980, 2034, 556, 1954, 2112],
+    [1, 1824 - 1740, 1783, 630, 1724, 1844],
   ]) {
-    assert.ok(Math.abs(extent('A73764X', side, 5, 13.34).width - shaft) < 5)
-    assert.ok(Math.abs(extent('A73764X', side, 15.9, 16.18).width - cap) < 5)
+    assert.ok(Math.abs(extent('A73764X', side, 5.7, 14.6).width - shaft) < 5)
+    const cap = extent('A73764X', side, 17.38, 17.64)
+    assert.ok(Math.abs(cap.left - left) < 14 && Math.abs(cap.right - right) < 14)
+    const p = pylons.find((p) => p.z > 0 && Math.sign(p.x) === side)
+    const q = new T.Vector3(p.x, 17.55, p.z).project(plate('A73764X'))
+    assert.ok(Math.abs((q.x + 1) * 1280 - u) < 2 && Math.abs((1 - q.y) * 949.5 - v) < 2)
   }
 })
 
 test('751 · southwestern plinth and shaft clear the opening', () => {
-  assert.ok(extent('751', -1, 0, 1).left >= 935)
-  assert.ok(extent('751', -1, 3.5, 3.9).left >= 920)
-  assert.ok(extent('751', -1, 5, 13.34).left >= 935)
+  assert.ok(extent('751', -1, 0, 1.5).left >= 950)
+  assert.ok(extent('751', -1, 4.25, 4.45).left >= 950)
+  assert.ok(extent('751', -1, 5.7, 14.6).left >= 990)
 })
 
-test('A45534 · the measured pylon clears the former corner ray and blocks the centre ray', () => {
+test('A45534 · walkable approaches agree with the two sides of the northeast plinth', () => {
   const m = matches.find((v) => v.id === 'A45534')
-  const scene = new T.Scene()
-  pylon(scene, new T.MeshStandardMaterial())
-  scene.updateMatrixWorld()
   for (const [x, z, blocked] of [
-    [22, -63, false],
-    [28, -69, false],
-    [28, -65, true],
+    [18, -65, false],
+    [30, -75, false],
+    [30, -69, true],
+    [30, -65, true],
   ]) {
-    const eye = new T.Vector3(x, 1.72, z)
+    assert.ok(walkable(x, z))
+    const eye = new T.Vector3(x, groundHeight(x, z) + 1.72, z)
     const ray = new T.Raycaster(eye, new T.Vector3(m.x, 1.55, m.z).sub(eye).normalize())
     ray.layers.enableAll()
     assert.equal(ray.intersectObjects(scene.children, true).length > 0, blocked)
+  }
+})
+
+test('One packed casting, one transfer and shared attributes for both levels and mirror', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
+    assert.equal(url.href, file.href)
+    return new Response(binary)
+  })
+  const [a, b] = await Promise.all([loadGilding(), loadGilding()])
+  assert.equal(fetch.mock.callCount(), 1)
+  assert.equal(a, b)
+  assert.throws(() => decodeGilding(new ArrayBuffer(16)), /Invalid southwest/)
+  assert.ok(binary.length < 430000)
+  const [near, far] = gilding
+  assert.equal(near.index.count, 36000 * 3)
+  assert.ok(far.index.count <= 5800 * 3)
+  assert.equal(near.attributes.position, far.attributes.position)
+  assert.equal(near.attributes.normal, far.attributes.normal)
+  const objects = scene.children.filter((o) => o.isLOD && o.position.y > 0)
+  assert.equal(objects.length, 1)
+  const [casting] = objects
+  assert.ok(casting.position.x < 0 && casting.position.z > 0)
+  const reflected = scene.children.filter((o) => o.geometry === far)
+  assert.equal(reflected.length, 1)
+  assert.deepEqual(reflected[0].matrixWorld, casting.matrixWorld)
+  assert.ok(reflected[0].layers.isEnabled(reflectedCity) && !reflected[0].layers.isEnabled(closeCity))
+  for (const [i, { object }] of casting.levels.entries()) {
+    assert.equal(object.geometry, gilding[i])
+    assert.ok(object.castShadow && object.receiveShadow && object.layers.isEnabled(closeCity))
+    assert.ok(object.geometry.index.array.every((k) => k < near.attributes.position.count))
+  }
+})
+
+test('SW · all twenty rim points touch the raised seat in both levels and register in Léon', () => {
+  const casting = scene.children.find((o) => o.isLOD && o.position.y > 0)
+  const tower = towers[pylons.findIndex((p) => p.x < 0 && p.z > 0)]
+  const camera = plate('A73764X')
+  const centre = casting.position.clone().project(camera)
+  assert.ok(Math.abs((centre.x + 1) * 1280 - 2034) < 2)
+  assert.ok(Math.abs((1 - centre.y) * 949.5 - 521) < 2)
+  for (const [i, { object: mesh }] of casting.levels.entries()) {
+    const {
+      index,
+      attributes: { position },
+    } = mesh.geometry
+    const ray = new T.Raycaster()
+    ray.layers.set(closeCity)
+    let contacts = 0
+    const image = new T.Box3()
+    for (const j of new Set(index.array)) {
+      const p = new T.Vector3().fromBufferAttribute(position, j)
+      const rim = p.y === 0
+      p.applyMatrix4(mesh.matrixWorld)
+      if (rim) {
+        contacts++
+        ray.set(p.clone().setY(p.y + 0.01), new T.Vector3(0, -1, 0))
+        const hit = ray.intersectObject(tower.levels[i].object)[0]
+        assert.ok(hit && hit.point.distanceTo(p) < 0.0001)
+      }
+      image.expandByPoint(p.project(camera))
+    }
+    assert.equal(contacts, 20)
+    // Left wing, extended hoof and crown in the native 2560 x 1899 scan.
+    assert.ok(Math.abs((image.min.x + 1) * 1280 - 1979) < 4)
+    assert.ok(Math.abs((image.max.x + 1) * 1280 - 2088) < 10)
+    assert.ok(Math.abs((1 - image.max.y) * 949.5 - 411) < 6)
+  }
+})
+
+test('SW · the installed mesh retains the measured one-way IGN return residuals', () => {
+  const casting = scene.children.find((o) => o.isLOD && o.position.y > 0)
+  const vertices = gilding[0].attributes.position
+  const world = Array.from({ length: vertices.count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(casting.matrixWorld),
+  )
+  const samples = readFileSync(
+    new URL('../research/bridge-survey/southwest/sw.csv', import.meta.url),
+    'utf8',
+  )
+    .trim()
+    .split('\n')
+    .slice(1)
+  const c = Math.cos(4.62 * rad),
+    s = Math.sin(4.62 * rad)
+  const errors = samples
+    .map((line) => {
+      const [east, north, height] = line.split(',').map(Number)
+      const e = east - 649639.58,
+        n = north - 6862845.079
+      const p = new T.Vector3(c * e - s * n, height - 35.02, -s * e - c * n)
+      let best = Infinity
+      for (const v of world) best = Math.min(best, p.distanceToSquared(v))
+      return Math.sqrt(best)
+    })
+    .sort((a, b) => a - b)
+  assert.equal(errors.length, 259)
+  assert.ok(errors[129] < 0.081 && errors[232] < 0.201)
+})
+
+test('SW · the packed close level represents the source study within its quantization step', async () => {
+  const glb = readFileSync(
+    new URL('../research/bridge-survey/southwest/pegasus36000.glb', import.meta.url),
+  )
+  const source = await new GLTFLoader().parseAsync(
+    glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength),
+    '',
+  )
+  const { attributes, index } = source.scene.children[0].geometry
+  const close = gilding[0]
+  assert.deepEqual(close.index.array, index.array)
+  for (const [name, scale, tolerance] of [
+    ['position', 5, 0.000077],
+    ['normal', 1, 0.004],
+  ]) {
+    const actual = close.attributes[name]
+    let max = 0
+    for (let i = 0; i < actual.count; i++)
+      for (let j = 0; j < 3; j++) {
+        max = Math.max(
+          max,
+          Math.abs(scale * actual.getComponent(i, j) - attributes[name].getComponent(i, j)),
+        )
+      }
+    assert.ok(max < tolerance, name + ' error ' + max)
   }
 })

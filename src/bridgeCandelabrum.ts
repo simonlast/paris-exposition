@@ -2,7 +2,6 @@ import { bronzeGroup } from './ronde.ts'
 import { smooth } from './geometry/normals.ts'
 import * as T from 'three'
 import { closeCity, reflectedCity } from './kit.ts'
-import { deck } from './model.ts'
 
 // Rol 751 (SW quadrant), checked against the silhouette in 753. For the
 // return of the lanterns, foliage, flutes and bronze group see Grandmont,
@@ -1077,14 +1076,22 @@ function stem(b: Foundry, big: boolean, sw: boolean) {
   }
 }
 
+// The quay mesh supplies each square ashlar block through y = 1.209.
+// Only the moulding and seat above that common surface belong to the lamp.
+export const candelabraSeats = [
+  { x: -22.56, z: -54.317 },
+  { x: -22.82, z: 59.22 },
+  { x: 23.234, z: -59.153 },
+  { x: 22.419, z: 54.344 },
+]
+const scale = 0.74
+const elevation = 0.211
 function plinth(stone: Foundry, sw: boolean) {
   stone.turn(
     0,
     0,
     [
-      [-0.17, 1.07],
-      [1.29, 1.07],
-      [1.33, 1.09],
+      [(1.205 - elevation) / scale, 1.09],
       [1.39, 1.09],
       [1.42, 1.04],
       [1.48, 0.961],
@@ -1135,23 +1142,30 @@ export function standard(pedestal: boolean, level: Detail, sw = false) {
 
 export function bridgeCandelabra(scene: T.Scene) {
   const templates = ([2, 1, 0] as const).map((k) => standard(true, k))
-  for (const x of [-19.78, 19.78])
-    for (const z of [-55.9, 55.9]) {
-      const lod = new T.LOD()
-      lod.position.set(x, deck(x, z), z)
-      lod.layers.set(closeCity)
-      const local = x < 0 && z > 0 ? ([2, 1, 0] as const).map((k) => standard(true, k, true)) : templates
-      local.forEach((g, i) => {
-        const copy = g.clone()
-        copy.traverse((o) => o.layers.set(closeCity))
-        lod.addLevel(copy, [0, 23, 47][i], 0.06)
-      })
-      const reflection = local[2].clone()
-      reflection.position.copy(lod.position)
-      reflection.traverse((o) => {
-        o.layers.set(reflectedCity)
-        o.castShadow = false
-      })
-      scene.add(lod, reflection)
-    }
+  for (const { x, z } of candelabraSeats) {
+    const lod = new T.LOD()
+    const sw = x < 0 && z > 0
+    // Place the casting, preserving its surveyed local measurement frame.
+    // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
+    // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
+    lod.position.set(x - (sw ? 0.154 : 0), elevation, z)
+    lod.scale.setScalar(scale)
+    if (sw) lod.rotation.y = (6.1 * Math.PI) / 180
+    lod.layers.set(closeCity)
+    const local = sw ? ([2, 1, 0] as const).map((k) => standard(true, k, true)) : templates
+    local.forEach((g, i) => {
+      const copy = g.clone()
+      copy.traverse((o) => o.layers.set(closeCity))
+      lod.addLevel(copy, [0, 23, 47][i], 0.06)
+    })
+    const reflection = local[2].clone()
+    reflection.position.copy(lod.position)
+    reflection.quaternion.copy(lod.quaternion)
+    reflection.scale.copy(lod.scale)
+    reflection.traverse((o) => {
+      o.layers.set(reflectedCity)
+      o.castShadow = false
+    })
+    scene.add(lod, reflection)
+  }
 }

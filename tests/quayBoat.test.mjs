@@ -5,14 +5,14 @@ import { places, banks, rad, walkable, groundHeight } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { matches } from '../src/matches.ts'
 import { quayHall } from '../src/quayHall.ts'
-import { quayBoat } from '../src/quayBoat.ts'
+import { quayBoat, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
 
 function cameraAt(id) {
   const m = matches.find((m) => m.id === id)
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()
   return camera
@@ -60,7 +60,9 @@ test('A73764X · three separate hulls float clear of the quay', () => {
     const lengths = points.map((p) => -(p.x - p.z * 0.1) / Math.hypot(1, 0.1))
     assert.ok(Math.min(...lengths) > previous + 0.5)
     previous = Math.max(...lengths)
-    assert.ok(points.every((p, j) => coast[j] < (p.x < -51 ? 48.7 : 53.5)))
+    // Keep 30 cm clear of the nearest coping face, including its half-depth.
+    const quay = 56 - (poiretCoping + 0.195) * Math.hypot(1, 0.1)
+    assert.ok(coast.every((b) => b < quay - 0.3))
     assert.ok(points.some((p) => p.y < waterLevel) && points.some((p) => p.y > waterLevel))
     // Clip the non-indexed triangular shell to the actual plane of the Seine.
     const line = []
@@ -89,7 +91,16 @@ test('A73764X · three separate hulls float clear of the quay', () => {
       const matrix = new T.Matrix4()
       mesh.getMatrixAt(i, matrix)
       if (Math.abs(matrix.elements[5] - 0.12) > 0.001) continue
-      const tip = new T.Vector3(0, 0.5, 0).applyMatrix4(matrix).project(camera)
+      const tip = new T.Vector3(0, 0.5, 0).applyMatrix4(matrix)
+      const down = new T.Raycaster(tip, new T.Vector3(0, -1, 0), 0, 2)
+      assert.ok(
+        down.intersectObjects(
+          meshes.filter((o) => o.geometry instanceof T.ExtrudeGeometry),
+          false,
+        ).length,
+        'detached bow standard',
+      )
+      tip.project(camera)
       tips.push([4235 * (1 + tip.x), 3083.5 * (1 - tip.y)])
     }
   }
@@ -143,10 +154,10 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   assert.ok(braces.length >= 4)
   // Probe across two boards and the joint between them. Only the
   // freestanding hoarding, at x ≈ −64.18, should block either board.
-  for (const z of [67.9, 68, 68.1]) {
+  for (const z of [72.08, 72.18, 72.28]) {
     const ray = new T.Raycaster(new T.Vector3(-64, -4.5, z), new T.Vector3(1, 0, 0), 0, 6)
     assert.equal(ray.intersectObjects(scene.children, false).length, 0)
-    if (z !== 68) {
+    if (z !== 72.18) {
       ray.ray.origin.x = -65
       assert.ok(ray.intersectObjects(scene.children, false).length > 0)
     }

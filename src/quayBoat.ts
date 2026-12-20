@@ -10,6 +10,9 @@ const milk = 0xf1e9d8,
   navy = 0x3d506f,
   wine = 0x954739
 const halfBeam = 2.5
+// Metres from the abutment wall to the edge moulding, inferred from
+// the registered waterlines and quay landings. The eastern strip differs.
+export const poiretCoping = 3.1
 
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
@@ -306,8 +309,11 @@ function bow() {
     }
   }
   for (const side of both) {
-    for (const x of [13.28, 18.08]) {
-      const z = side * 2.44
+    for (const [x, halfWidth] of [
+      [13.58, 2.37],
+      [17.68, 2.08],
+    ]) {
+      const z = side * halfWidth
       drum(x, -0.33, z, 0.091, 2.08, navy, 12)
       relief('boat-twist', stripe, x, -0.03, z, 1, 1.78, 1, 0xbec0be)
       drum(x, 1.75, z, 0.11, 0.45, 0x985644, 12)
@@ -357,7 +363,8 @@ export function quayBoat(p: Place) {
   // Four standard positions in 751 extend the blue boat toward the
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
-  group(-6.5, waterLevel, blue ? -5.36 : white ? -6.49 : -6.04, blue ? 5 : 0, () => {
+  const offset = blue ? -2.35 : white ? -1.98 : -1.36
+  group(blue ? -4.63 : white ? -4.81 : -6.97, waterLevel, offset, blue ? 2.88 : 0, () => {
     relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
     const right = blue ? 7.5 : 15
     if (white) archedCabin(deck)
@@ -402,11 +409,11 @@ export function quayBoat(p: Place) {
     // A45420S shows an open landing at the head of the blue stair.
     for (const x of blue ? [-14.95] : [-14.95, right])
       group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck, false))
+    const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset - poiretCoping
     if (!blue) {
       terrace(deck, white)
       // The light gangways in A47104S and A73765X touch the quay coping.
       const x = 14.28
-      const end = white ? 4.78 : 4.33
       const rise = deck - 2.27
       box(
         x,
@@ -431,9 +438,9 @@ export function quayBoat(p: Place) {
       // Attachments below the coping are lost behind it in the photograph.
       for (const x of [8.7, 10.7]) {
         const point = (t: number) =>
-          [x + 2.6 * t, deck - 0.15 - 0.27 * t - 0.5 * t * (1 - t), 2.54 + 1.85 * t] as const
+          [x + 2.6 * t, deck - 0.15 - 0.27 * t - 0.5 * t * (1 - t), 2.54 + (end - 2.54) * t] as const
         for (let k = 0; k < 6; k++) beam(...point(k / 6), ...point((k + 1) / 6), 0.032, 0.032, 0xd0b997)
-        drum(x + 2.6, 2.06, 4.39, 0.09, 0.21, iron, 12)
+        drum(x + 2.6, 2.06, end, 0.09, 0.21, iron, 12)
       }
     }
     if (blue) {

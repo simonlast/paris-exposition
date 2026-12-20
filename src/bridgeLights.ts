@@ -1,10 +1,13 @@
 import * as T from 'three'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
-import { lampCentres } from './bridgeIron.ts'
+import { lampCentres, lampSeat } from './bridgeIron.ts'
 import { closeCity, reflectedCity } from './kit.ts'
-import { deck } from './model.ts'
+import { bridgePoint, railOffset } from './bridgeSurvey.ts'
 
+// Globe centres 4.05 m and plinths 1.165 m above the pavement in Rol 751.
+// Scale the complete cast uniformly. All densities share the same seat.
+export const ordinaryScale = (4.05 - 1.165) / 3.58
 export const lampShadow = 11
 
 export function bridgeLights(scene: T.Scene) {
@@ -21,15 +24,19 @@ export function bridgeLights(scene: T.Scene) {
     level: number
     visible: boolean
   }[] = []
-  for (const x of [-19.78, 19.78])
+  for (const axis of [-railOffset, railOffset])
     for (const direction of [-1, 1])
       for (const distance of lampCentres) {
-        const z = direction * distance
-        const y = deck(x, z) + 1.42
+        const b = direction * distance
+        const { x, z } = bridgePoint(axis, b)
+        const y = lampSeat(b)
+        const matrix = new T.Matrix4()
+          .makeScale(ordinaryScale, ordinaryScale, ordinaryScale)
+          .setPosition(x, y, z)
         lamps.push({
-          matrix: new T.Matrix4().makeTranslation(x, y, z),
-          centre: new T.Vector3(x, y + 2, z),
-          bounds: shape.clone().translate(new T.Vector3(x, y, z)),
+          matrix,
+          centre: new T.Vector3(x, y + 2 * ordinaryScale, z),
+          bounds: shape.clone().applyMatrix4(matrix),
           level: 0,
           visible: false,
         })

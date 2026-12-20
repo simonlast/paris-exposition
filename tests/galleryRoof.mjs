@@ -7,7 +7,7 @@ function lens(id) {
   const m = matches.find((v) => v.id === id)
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()

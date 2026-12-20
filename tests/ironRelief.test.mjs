@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { bridgeIron, ironPitch, lampCentres, underBridge } from '../src/bridgeIron.ts'
+import { bridgeIron, ironPitch, ironDatum, lampCentres, underBridge } from '../src/bridgeIron.ts'
 import { closeCity } from '../src/kit.ts'
-import { deck } from '../src/model.ts'
+import { bridgePoint, transverse } from '../src/bridgeSurvey.ts'
 
 test('Rol 751 · the mask, neighbouring shell and stepped cornice project in relief', () => {
   const scene = new T.Scene()
@@ -15,10 +15,15 @@ test('Rol 751 · the mask, neighbouring shell and stepped cornice project in rel
   const bay = (station + shell) / 2
   function profile(z, height) {
     ray.layers.set(height > 0 ? closeCity : underBridge)
-    ray.set(new T.Vector3(-22, deck(0, z) + height, z), new T.Vector3(1, 0, 0))
+    const start = bridgePoint(-22, z),
+      along = bridgePoint(1, 0)
+    ray.set(
+      new T.Vector3(start.x, ironDatum(z) + height, start.z),
+      new T.Vector3(along.x, 0, along.z).normalize(),
+    )
     const [hit] = ray.intersectObjects(scene.children)
     assert.ok(hit, 'missing west ironwork')
-    return -hit.point.x
+    return -transverse(hit.point.x, hit.point.z)
   }
 
   // Test shape relationships rather than assuming the absolute depth

@@ -1,6 +1,7 @@
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
+import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -55,11 +56,34 @@ try {
   const { britishLantern } = await mod('britishLantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
-  pylon(scene, m.stucco)
+  const { decodeGilding } = await mod('gilding')
+  const gilding = await readFile(new URL('../src/gilding.bin', import.meta.url))
+  pylon(
+    scene,
+    m.stucco,
+    decodeGilding(gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength)),
+  )
   quay(scene, m.stucco)
   britishLantern(scene)
   street(scene, m)
   checkGalleryRoof(scene)
+  // The lowered southern return must meet the crown and the far pier.
+  // A test along just the two openings misses the slit behind the last rib.
+  const ray = new T.Raycaster()
+  ray.layers.set(2)
+  for (const [jamb, direction] of [
+    [45.675, -1],
+    [54.075, 1],
+  ]) {
+    for (const y of [3.64, 3.74, 3.84, 4.17]) {
+      for (const distance of [0.06, 1.1, 2.4, 2.91, 3.02]) {
+        const z = jamb + distance * direction
+        ray.set(new T.Vector3(-17, y, z), new T.Vector3(1, 0, 0))
+        const face = ray.intersectObjects(scene.children, false)[0]?.point
+        assert.ok(face && face.x < -14.45, 'Gap in the western return at ' + [y, z])
+      }
+    }
+  }
   const district = measure(scene)
   const lighting = new T.Scene()
   bridgeLights(lighting)

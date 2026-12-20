@@ -5,6 +5,7 @@ import { world } from '../world'
 import { silhouette } from './projection'
 import { pose, compareMasks } from './metrics'
 import { casting, crop, outline, landmarks, plate, evidenceHeight } from './ronde'
+import survey from '../../research/reviews/ronde-751-m18.json'
 import a from '../../research/reviews/ronde-751-r5a.json'
 import b from '../../research/reviews/ronde-751-r5b.json'
 
@@ -23,7 +24,7 @@ const go = (hash: string) => {
   return link.href
 }
 const reviews = [a, b]
-const castingCamera = '#0,-17.7,49,1.72,-155,25,0,-1,explore'
+const castingCamera = '#0,-18,54,1.72,-136.4,10,0,-1,explore'
 const render = document.querySelector<HTMLCanvasElement>('#view')!
 render.removeAttribute('style')
 render.style.width = w + 'px'
@@ -94,7 +95,10 @@ async function measure() {
     ${projection.views.map(({ id, url, source, role, fit: r }) => `<tr><td><a href="${url}" title="${source}">${id} · ${role} ↗</a></td><td>${r.hits} / ${r.rows.length}</td><td>${r.median.toFixed(1)} px</td><td>${r.relative.toFixed(1)} px</td></tr>`).join('')}
     </tbody></table></details>
     <h2>Independent critique</h2>
-    <p>Round five &nbsp; · &nbsp; Each reviewer judged the same casting independently. The two ratings stay separate. A blocking observation keeps the sculpture open.</p>
+    <p>Two reviewers checked the silhouette and pose in the new survey camera against the Rol photograph and trace. These scores cover geometry only. The eleven landmarks helped position the bronze.</p>
+    ${survey.reviews.map((r, i) => `<p><small>Reviewer ${'AB'[i]} &nbsp; · &nbsp; Pose ${r.pose}/4 &nbsp; · &nbsp; Silhouette ${r.silhouette}/4</small><br>${r.note}</p>`).join('')}
+    <h2>Earlier casting review</h2>
+    <p>Round five used the previous camera and placement. These independent assessments include surface and lighting. The sculpture remains open for revision.</p>
     <div class="reports">${reviews.map((r, i) => `<article><small>Reviewer ${'AB'[i]}</small><p>${r.verdict}</p></article>`).join('')}</div>
     <a href="${go(castingCamera)}">Inspect the figures from the deck ↗</a>
     <p class="scale">0 &nbsp; Absent or contradicted &nbsp; · &nbsp; 1 &nbsp; Coarse &nbsp; · &nbsp; 2 &nbsp; Partial &nbsp; · &nbsp; 3 &nbsp; Close &nbsp; · &nbsp; 4 &nbsp; Indistinguishable at source resolution</p>
@@ -114,7 +118,7 @@ async function measure() {
     <p>Overlap is intersection divided by union. Boundary F1 balances precision (${pct(masks.precision)}) and recall (${pct(masks.recall)}) with an 8 px tolerance. The ${fit.threshold} px pose tolerance is 3% of the traced height, rounded. Mesh cross-sections are compared with manually identified head and joint centres. Left and right follow the image. Ambiguous points can move by several pixels. A single view cannot validate hidden surfaces.</p>
     ${reviews.map((r, i) => `<p><small>Reviewer ${'AB'[i]}</small> &nbsp; ${r.reference} ${r.uncertainty}</p>`).join('')}
     <a href="https://commons.wikimedia.org/wiki/File:0_Lampadaire_du_Pont_Alexandre_III_-_Ronde_des_amours.JPG">Southwest detail by Jean-Pol Grandmont ↗</a></details>
-    <footer><a href="${url.href}">Open the full comparison ↗</a> <a href="${go('#0,-31,60.25,-5.25,94,12,1,-1,explore')}">View the quay passage ↗</a></footer>`
+    <footer><a href="${url.href}">Open the full comparison ↗</a> <a href="${go('#0,-33,63.45,-3.7,91,9,1,-1,explore')}">View the quay passage ↗</a></footer>`
   const [left, right] = Array.from(evidence.querySelectorAll('canvas'), (c) => c.getContext('2d')!)
   const range = evidence.querySelector('input')!
   const buttons = evidence.querySelectorAll<HTMLButtonElement>('nav button')

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { carving } from './carving.ts'
-type Opening = { center: number; half: number; flat: number; high: number; crown: number }
+type Opening = typeof import('./portals.json').south
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
 function capital(upper: boolean) {
@@ -95,8 +95,26 @@ function centralProfile(edge: number, crown: number, d: number) {
 }
 
 export function arcProfile({ center, half, high, crown }: Opening, d: number) {
-  const edge = half + 2.67
+  const edge = half + (center > 0 ? 3.08 : 2.67)
   if (center === 0) return centralProfile(edge, crown, d)
+  if (center > 0) {
+    // Rol 751 west face. Projected shoulder rises from the return, then
+    // bends sharply up towards the lip above the flat part of the soffit.
+    const tip = high + 1.57 + d
+    const left = new T.SplineCurve([
+      new T.Vector2(-edge, 5.04 + d),
+      new T.Vector2(-half - 1.3, 5.17 + d),
+      new T.Vector2(-half - 0.55, 5.41 + d),
+      new T.Vector2(-half, 5.63 + d),
+      new T.Vector2(-half + 0.8, 6.28 + d),
+      new T.Vector2(-crown, tip),
+    ]).getPoints(20)
+    const middle = Array.from({ length: 23 }, (_, i) => {
+      const u = (i - 11) / 12
+      return new T.Vector2(crown * u, tip - 0.55 * (1 - u * u))
+    })
+    return [...left, ...middle, ...left.reverse().map((p) => new T.Vector2(-p.x, p.y))]
+  }
   const c = new T.SplineCurve([
     new T.Vector2(-edge, 6.74 + d),
     new T.Vector2(-half - 1.92, 6.773 + d),
@@ -154,9 +172,12 @@ function slopes(grid: T.PlaneGeometry) {
 }
 const castSlopes = slopes(pattern)
 
-export function archRelief({ half, flat, high }: Opening, rim: T.Vector2[], j: number) {
-  const low = 5.112,
-    edge = half + 2.67
+export function archRelief(
+  { half, flat, high, spring: low, impost }: Opening,
+  rim: T.Vector2[],
+  j: number,
+) {
+  const edge = rim[rim.length - 1].x
   const cheek = j === 0 || j === 6
   const centralCheek = cheek && half > 5
   const g = new T.PlaneGeometry(
@@ -180,7 +201,7 @@ export function archRelief({ half, flat, high }: Opening, rim: T.Vector2[], j: n
       b = rim[l]
     const top = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) - 0.18
     const bottom = cheek
-      ? 4.27
+      ? impost + 0.1
       : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
     // A47154. One rigid pattern across the entire span, trimmed by
     // both mouldings. Phase is shared across independently culled grids.

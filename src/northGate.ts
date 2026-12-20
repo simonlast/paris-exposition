@@ -3,7 +3,7 @@ import { closeCity } from './kit.ts'
 
 // Looking into the north landing from the river. Plate 751 shows an open
 // passage below the right half of the fan. The hidden hinges are uncertain.
-export function northGate(parent: T.Object3D, radius = 1.6, spring = 2.65, vault = 2.3) {
+export function northGate(parent: T.Object3D, radius = 1.6, spring = 2.65, vault = 2.3, setback = 1.3) {
   type Point = [number, number]
   const instances: T.Matrix4[] = []
   const { sin, cos, PI } = Math
@@ -184,7 +184,7 @@ export function northGate(parent: T.Object3D, radius = 1.6, spring = 2.65, vault
   )
   instances.forEach((m, i) => mesh.setMatrixAt(i, m))
   mesh.name = 'North landing grille'
-  mesh.position.z = -1.3
+  mesh.position.z = -setback
   mesh.userData.customFinish = true
   mesh.layers.set(closeCity)
   mesh.receiveShadow = true

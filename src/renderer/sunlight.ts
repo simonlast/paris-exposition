@@ -2,10 +2,9 @@ import * as T from 'three'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
-export function sunlight(centre: T.Vector3, extent: number, layer: number) {
+export function sunlight(centre: T.Vector3, extent: number, layer: number, size = 2048) {
   const camera = new T.OrthographicCamera(-extent, extent, extent, -extent, 0.1, 48)
   camera.layers.set(layer)
-  const size = 2048
   const depth = new T.DepthTexture(size, size)
   depth.minFilter = depth.magFilter = T.LinearFilter
   depth.compareFunction = T.LessEqualCompare
@@ -32,4 +31,61 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number) {
     }
   }
   return { depth, matrix, update }
+}
+
+// Four hardware-filtered comparisons per sample, shared between the
+// instanced shop lighting and static architectural detail.
+export const localVisibility = `
+          centroid varying vec3 lightUV;
+          uniform highp sampler2DShadow sunDepth;
+          float visibilitySun(){
+            vec2 delta=vec2(1.)/vec2(textureSize(sunDepth,0));
+            vec3 uv=lightUV-vec3(0.,0.,.000035);
+            vec2 v=vec2(.68,.22)*delta;
+            return .25*(texture(sunDepth,uv+vec3(v,0.))+texture(sunDepth,uv-vec3(v,0.))+
+              texture(sunDepth,uv+vec3(-v.y,v.x,0.))+texture(sunDepth,uv+vec3(v.y,-v.x,0.)));
+          }
+`
+export const masonryLayer = 13
+// A close map resolves self-shadow within one small, static assembly. The
+// scene shadow still supplies long-range occlusion from nearby buildings.
+export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
+  const field = sunlight(centre, extent, masonryLayer, 1024)
+  receiver.layers.enable(masonryLayer)
+  const source = receiver.material as T.MeshStandardMaterial
+  const mat = source.clone()
+  const key = source.customProgramCacheKey(),
+    configure = source.onBeforeCompile
+  mat.customProgramCacheKey = () => key + '-local-sun'
+  mat.onBeforeCompile = (s, renderer) => {
+    configure.call(mat, s, renderer)
+    s.uniforms.sunMatrix = { value: field.matrix }
+    s.uniforms.sunDepth = { value: field.depth }
+    s.vertexShader =
+      'uniform mat4 sunMatrix; centroid varying vec3 lightUV;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
+        vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
+        lightUV=(sunMatrix*vec4(surface+.006*N,1.)).xyz*.5+.5;
+      `,
+      )
+    s.fragmentShader =
+      localVisibility +
+      s.fragmentShader.replace(
+        '#include <lights_fragment_end>',
+        `
+        #include <lights_fragment_end>
+        if(all(lessThan(abs(lightUV.xy-.5),vec2(.498)))){
+          float direct=visibilitySun();
+          reflectedLight.directDiffuse*=direct;
+          reflectedLight.directSpecular*=direct;
+        }
+      `,
+      )
+  }
+  receiver.material = mat
+  return field
 }

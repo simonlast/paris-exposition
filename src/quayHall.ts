@@ -5,7 +5,8 @@ import { both, group, box, beam } from './kit.ts'
 // A45420S. The side elevation and undercroft are visible in A73764X.
 // Retain the plan width. Depth, structure and colours remain estimates.
 const centre = -57.83,
-  width = 11.75
+  width = 11.75,
+  setback = 4.18
 const frame = 0x78614a,
   shadow = 0x403531,
   infill = 0xcebea4,
@@ -56,14 +57,14 @@ function heading(scene: T.Scene) {
   g.center().scale(10.15 / x, 0.034, 0.042)
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xeee5d2, roughness: 0.65 }))
   mesh.rotation.y = Math.PI
-  mesh.position.set(centre, 4.46, 65.032)
+  mesh.position.set(centre, 4.95, 65.032 + setback)
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)
 }
 
 export function quayHall(scene: T.Scene) {
   heading(scene)
-  group(centre, 0, 0, 0, () => {
+  group(centre, 0, setback, 0, () => {
     // The open trestles carry the balcony over the lower quay.
     for (const side of both) {
       const x = side * 5.61
@@ -89,7 +90,7 @@ export function quayHall(scene: T.Scene) {
     }
     for (const x of [-2.0, 2.0]) box(x, -7.12, 62, 0.31, 6.93, 0.31, frame)
     box(0, -0.29, 68.89, width, 0.31, 15.78, frame)
-    box(0, 0.02, 70.29, width - 0.22, 5.48, 10.19, infill)
+    box(0, 0.02, 70.29, width - 0.22, 5.97, 10.19, infill)
 
     // A73764X: the low boarding partly hides the feet of the X braces.
     const fence = -6.35
@@ -101,29 +102,29 @@ export function quayHall(scene: T.Scene) {
     // Dark upper lights, narrow vertical joins and projecting eaves.
     for (const side of both) {
       const x = side * 5.79
-      box(x, 3.73, 70.26, 0.09, 1.29, 10.2, glass)
+      box(x, 4.22, 70.26, 0.09, 1.29, 10.2, glass)
       for (let i = 0; i <= 9; i++) {
         const z = 65.18 + i * 1.13
-        box(x + side * 0.055, 3.7, z, 0.1, 1.36, 0.074, frame)
-        box(x, 0.02, z, 0.055, 3.74, 0.041, 0xa99478)
+        box(x + side * 0.055, 4.19, z, 0.1, 1.36, 0.074, frame)
+        box(x, 0.02, z, 0.055, 4.23, 0.041, 0xa99478)
       }
-      for (const h of [3.74, 4.36, 5.02]) box(x + side * 0.046, h, 70.26, 0.096, 0.061, 10.22, frame)
-      box(x, 0.02, 65.19, 0.25, 5.55, 0.23, frame)
-      box(x, 0.02, 75.37, 0.25, 5.55, 0.21, frame)
+      for (const h of [4.23, 4.85, 5.51]) box(x + side * 0.046, h, 70.26, 0.096, 0.061, 10.22, frame)
+      box(x, 0.02, 65.19, 0.25, 6.04, 0.23, frame)
+      box(x, 0.02, 75.37, 0.25, 6.04, 0.21, frame)
     }
-    box(0, 5.37, 70.27, width + 0.34, 0.25, 10.74, frame)
-    box(0, 5.62, 70.27, width + 0.56, 0.15, 10.96, 0xab8755)
-    box(0, 5.77, 70.27, width + 0.72, 0.19, 11.11, frame)
+    box(0, 5.86, 70.27, width + 0.34, 0.25, 10.74, frame)
+    box(0, 6.11, 70.27, width + 0.56, 0.15, 10.96, 0xab8755)
+    box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, frame)
     for (const x of [-4.48, 0, 4.48]) {
       const w = x === 0 ? 2.93 : 1.53
-      const h = x === 0 ? 3.42 : 2.39
+      const h = x === 0 ? 3.91 : 2.88
       box(x, 0.02, 65.165, w, h, 0.12, shadow)
       box(x, 0.12, 65.109, w - 0.24, h - 0.19, 0.041, glass)
       if (!x) for (let i = -2; i <= 2; i++) box(i * 0.44, 0.13, 65.079, 0.04, h - 0.24, 0.04, frame)
     }
-    box(0, 3.62, 65.15, width - 0.37, 1.56, 0.18, glass)
-    for (let i = -8; i <= 8; i++) box(i * 0.64, 3.62, 65.05, 0.034, 1.56, 0.044, shadow)
-    for (let i = -20; i <= 20; i++) box(i * 0.27, 5.17, 65.05, 0.105, 0.115, 0.12, frame)
+    box(0, 4.11, 65.15, width - 0.37, 1.56, 0.18, glass)
+    for (let i = -8; i <= 8; i++) box(i * 0.64, 4.11, 65.05, 0.034, 1.56, 0.044, shadow)
+    for (let i = -20; i <= 20; i++) box(i * 0.27, 5.66, 65.05, 0.105, 0.115, 0.12, frame)
 
     // Guardrail over the Seine and short returns to the wall.
     function rail(span: number) {

@@ -9,13 +9,14 @@ const plane = new T.Plane(),
   clip = new T.Vector4(),
   corner = new T.Vector4()
 
-// The walking and plate cameras have no roll. Mirroring their pitch also
-// mirrors the vertical principal point, including any plate crop.
+// Reflection across a horizontal plane negates pitch, roll and the
+// vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera) {
   riverMirrors.add(mirror)
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
+  mirror.rotation.z *= -1
   mirror.updateMatrixWorld()
   const proj = mirror.projectionMatrix
   const m = proj.elements
@@ -45,9 +46,10 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
 // Bound every eye-to-water ray, including a shifted lens. Only omit the
 // mirror when the entire cone intersects the opaque deck before the river.
 const cornerRay = new T.Vector3()
+export const deckOcclusionHeight = 0.25
 export function riverBehindDeck(eye: T.PerspectiveCamera) {
   const { x, y, z } = eye.position
-  // The deck is above 0.8 m for |x| < 19 and |z| < 43. Limit to cameras
+  // The deck is above 0.25 m for |x| < 19 and |z| < 43. Limit to cameras
   // well above the paving and keep the near clip clear of it.
   if (Math.abs(x) >= 19 || Math.abs(z) >= 43 || y < 2 || eye.near > 0.25) return false
   const sign = Math.sign(eye.matrixWorld.elements[10])
@@ -64,17 +66,17 @@ export function riverBehindDeck(eye: T.PerspectiveCamera) {
   // Both banks cover all water beyond |z + 0.1 x| = 57 m. The maximum
   // z travel to that strip's far edge is attained along a corner ray.
   const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
-  const reach = (run * (y - 0.8)) / (y - waterLevel)
+  const reach = (run * (y - deckOcclusionHeight)) / (y - waterLevel)
   return Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43
 }
 
-// At y=.65 the deck contains a solid 38 × 86 m rectangle. The virtual eye
+// At y=.25 the deck contains a solid 38 × 86 m rectangle. The virtual eye
 // looks up from below the river, with its near plane on the water. Both
 // depth endpoints of the box must project inside that rectangle. Each
 // lateral extremum is monotone in depth so this covers all eight corners.
 export function deckHidesBox(eye: T.Vector3, box: T.Box3) {
   const { min, max } = box
-  const slab = 0.65
+  const slab = deckOcclusionHeight
   if (min.y <= slab || eye.y >= waterLevel) return false
   const near = (slab - eye.y) / (min.y - eye.y)
   const far = (slab - eye.y) / (max.y - eye.y)

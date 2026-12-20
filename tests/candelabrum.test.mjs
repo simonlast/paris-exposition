@@ -1,10 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { quayPipe } from '../src/quayPipe.ts'
+import { portal } from '../src/quayPortal.ts'
 import * as T from 'three'
-import { bridgeCandelabra, standard } from '../src/bridgeCandelabrum.ts'
+import { bridgeCandelabra, candelabraSeats, standard } from '../src/bridgeCandelabrum.ts'
 import { matches } from '../src/matches.ts'
-import { lampCentres } from '../src/bridgeIron.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
+import { lampCentres, lampSeat } from '../src/bridgeIron.ts'
+import { groundHeight, rad } from '../src/model.ts'
+import { bridgePoint, railOffset } from '../src/bridgeSurvey.ts'
+import { ordinaryScale } from '../src/bridgeLights.ts'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 
 function closed(geometry) {
@@ -45,7 +49,7 @@ function rolCamera() {
   const m = matches.find((m) => m.id === '751')
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, m.roll * rad, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
@@ -94,6 +98,23 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
   assert.equal(mirrors.length, 4)
   for (const mirror of mirrors) {
     const matching = lamps.find((o) => o.position.equals(mirror.position))
+    assert.ok(mirror.matrixWorld.equals(matching.matrixWorld))
+    const seat = candelabraSeats.find((p) => Math.abs(p.z - mirror.position.z) < 0.001)
+    for (const { object } of matching.levels) {
+      const mesh = object.children[0],
+        pos = mesh.geometry.attributes.position
+      const p = new T.Vector3()
+      let floor = Infinity
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
+        floor = Math.min(floor, p.y)
+        if (p.y < 1.21) {
+          assert.ok(Math.abs(p.z - seat.z) < 1.055)
+          assert.ok(Math.abs(p.x - seat.x) < 1.055)
+        }
+      }
+      assert.ok(Math.abs(floor - 1.205) < 1e-5)
+    }
     assert.equal(mirror.children[1].geometry, matching.levels[2].object.children[1].geometry)
     assert.ok(!mirror.children[1].layers.isEnabled(closeCity))
   }
@@ -102,19 +123,27 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
 test('Rol 751 · narrow corner panes framed in metal at every distance', () => {
   const camera = rolCamera()
   const ray = new T.Raycaster()
+  const scene = new T.Scene()
+  bridgeCandelabra(scene)
+  const sw = scene.children.find((o) => o.isLOD && o.position.x < 0 && o.position.z > 0)
   for (const big of [true, false])
     for (const level of [0, 1, 2]) {
       const g = standard(big, level)
-      const z = big ? 55.9 : lampCentres.at(-1)
-      g.position.set(-19.78, deck(-19.78, z) + (big ? 0 : 1.42), z)
+      if (big) {
+        g.position.copy(sw.position)
+        g.rotation.copy(sw.rotation)
+        g.scale.copy(sw.scale)
+      } else {
+        const b = lampCentres.at(-1),
+          { x, z } = bridgePoint(-railOffset, b)
+        g.position.set(x, lampSeat(b), z)
+        g.scale.setScalar(ordinaryScale)
+      }
       g.updateMatrixWorld()
       const [metal, glass] = g.children.slice(-2)
-      const { x, y } = g.position
-        .clone()
-        .add(new T.Vector3(0, big ? 7.98 : 3.58, 0))
-        .project(camera)
+      const { x, y } = new T.Vector3(0, big ? 7.98 : 3.58, 0).applyMatrix4(g.matrixWorld).project(camera)
       // Use the model's own centre and silhouette. This measures the lens
-      // proportions independently of the unresolved lamp station mismatch.
+      // proportions independently of placement error in the registered photograph.
       const surfaceAt = (u) => {
         ray.setFromCamera(new T.Vector2(x + u / 4235, y), camera)
         return ray.intersectObjects([metal, glass], false)[0]?.object
@@ -161,4 +190,33 @@ test('The waist band and flared finial remain visible in the distant copies', ()
       assert.ok(fromCorner(-0.32).object === glass)
       assert.ok(fromCorner(1.24).distance < fromCorner(1.16).distance - 0.006)
     }
+})
+
+test('Rol 751 · west upright clears the lamp seat, passes behind the drip and reappears', () => {
+  const scene = new T.Scene()
+  const stone = portal(scene, new T.MeshStandardMaterial())
+  const metal = new T.Group()
+  scene.add(metal)
+  quayPipe(metal)
+  scene.updateMatrixWorld()
+  const [pipe] = metal.children
+  assert.equal(metal.children.length, 1)
+  assert.ok(pipe.geometry.index.count / 3 < 600)
+  const camera = rolCamera(),
+    ray = new T.Raycaster()
+  for (const [u, v] of [
+    [6620, 2800],
+    [6630, 3010],
+    [6634, 3050],
+    [6644, 3200],
+    [6668, 3550],
+  ]) {
+    ray.setFromCamera(new T.Vector2(u / 4235 - 1, 1 - v / 3083.5), camera)
+    assert.ok(ray.intersectObject(pipe).length, 'missing pipe at ' + v)
+    assert.equal(
+      ray.intersectObjects([stone, pipe])[0].object,
+      v === 3050 ? stone : pipe,
+      'occlusion at ' + v,
+    )
+  }
 })

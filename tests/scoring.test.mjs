@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import survey from '../research/reviews/ronde-751-m18.json' with { type: 'json' }
 import { fingerprint } from './reviewedRegion.mjs'
 import { pose, compareMasks } from '../src/scoring/metrics.ts'
 import { silhouette } from '../src/scoring/projection.ts'
@@ -57,9 +58,10 @@ test('The independent reviews remain attached to the mesh and camera that were j
   // Include every triangle that can touch the source crop, including the base.
   assert.equal(
     fingerprint(projection, crop),
-    '206bf08dbe6b6dd4f910b5a132e4883c29fcdd999889427fc1513839e23734f1',
+    survey.fingerprint,
     'Re-run the visual review before publishing scores for changed geometry',
   )
+  assert.equal(new Set(survey.reviews.map((r) => r.reviewer)).size, 2)
   const result = pose(landmarks, projection.marks, Math.round(0.03 * evidenceHeight))
   assert.equal(result.rows.length, 11)
   assert.ok(

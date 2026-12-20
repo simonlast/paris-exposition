@@ -159,19 +159,34 @@ try {
       if (label.endsWith('jamb')) await checkJamb(page, pair, label.includes('left'))
       console.log(path)
     }
+    if (west) {
+      // Direct lossless input for the frozen stone probes. Do not rescale
+      // or re-register a JPEG pair before comparing the measured edges.
+      const png = await page.evaluate(
+        (m) => {
+          const canvas = document.querySelector('#model')
+          canvas.style.width = '975px'
+          canvas.style.height = '1020px'
+          window.drawDetail(m, 0, m, { width: 8470, height: 6167, x: 6520, y: 2960, w: 1950, h: 2040 })
+          return canvas.toDataURL().split(',')[1]
+        },
+        matches.find((m) => m.id === '751'),
+      )
+      writeFileSync(dir + '/751-stone.png', Buffer.from(png, 'base64'))
+    }
     if (west)
       for (const [name, x, z, y, yaw, pitch] of [
         ['north', -36, -39, -2, 10, 0],
         ['gate', -32, -52, -4, 0, 4],
-        ['steps', -41.62, -51.6, -4.93, 0, 8],
-        ['mouth', -31, 60.25, -5.25, 94, 12],
-        ['oblique', -27, 50, -4, 142, 13],
+        ['steps', -41.62, -51.6, -4.22, 0, 8],
+        ['mouth', -33, 63.45, -3.7, 91, 9],
+        ['oblique', -27, 50, -3.7, 142, 13],
         ['balcony', -17.4, 60, 1.72, -65, 0],
         ['west', -49, 30, -2, 120, 3],
         ['bow', -61, 35, -3.2, 159, 0],
         ['span', -29, 42, -3, 48, 4],
-        ['lamps', -17.7, 49, 1.72, -155, 25],
-        ['return', -29, 63, -4, 76, 10],
+        ['lamps', -18, 54, 1.72, -136.4, 10],
+        ['return', -29, 63, -3.7, 76, 10],
         ['water', -90, 17, 2, 95, 0],
       ]) {
         const frame = await page.evaluate(

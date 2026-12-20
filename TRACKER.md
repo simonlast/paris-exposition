@@ -227,3 +227,11 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Freeze 148 landmarks and eight lighting patches. Reject missing coverage. Check the scorer with reference, blank, shifted, blurred and overlit images.
 - [x] Review C, D and F independently and verify the final I corrections. Keep the section under review.
 - [ ] Connect the shortened vault to measured abutment and quay geometry. Verify the footing, inner support, shade and outer boundary in both views. Preserve the 593 physical checks. Repair the base score before accepting the section.
+
+## M18 · Integrated four-cap frame
+
+- [x] Align deck, iron, lamp row, tower seats, western openings and camera roll to the two resected plates. Lead and bridge team.
+- [x] Connect surveyed southwest casting, independent north return and gate, lower landing, revised outer shops, boats and background dome. Verify physical clearances, cost and primary rays.
+- [x] Integrate the passage into the real light transport and give its self-shadow a stable local depth pass. Compare the same 148 probes in the assembled district.
+- [ ] Resolve plinth contacts, crown cuts, baluster separation, far bore, visible paving and foreground. Independently review in three rounds. W2 scored 2.9 and 3.0 technical, both 2.5 aesthetic. W4 still misses the base.
+- [ ] Run full browser, route, movement, latency and image checks. Publish a tested revision with honest study labels. Repeat on Pages.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { matches } from '../src/matches.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -5,18 +7,31 @@ import {
   archSoffit,
   bridgeIron,
   ironPitch,
+  ironDatum,
+  lampSeat,
+  railLimit,
   lampCentres,
   underBridge,
   visibleIron,
 } from '../src/bridgeIron.ts'
 import { ribTop } from '../src/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit.ts'
-import { deck, groundHeight } from '../src/model.ts'
+import { groundHeight, rad } from '../src/model.ts'
+import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/bridgeSurvey.ts'
 import { bridgeLights, lampShadow } from '../src/bridgeLights.ts'
 
 const scene = new T.Scene()
 bridgeIron(scene)
 scene.updateMatrixWorld()
+function fromWorld(p) {
+  const b = station(p.x, p.z)
+  p.x = transverse(p.x, p.z)
+  p.z = b
+}
+function bridgeVector(x, y, b) {
+  const at = bridgePoint(x, b)
+  return new T.Vector3(at.x, y, at.z)
+}
 const on = (layer) => scene.children.filter((m) => m.layers.isEnabled(layer))
 
 // Intersect the generated triangles with a section. Count separated lengths
@@ -28,8 +43,10 @@ function section(meshes, distance, axis, ceiling = Infinity) {
     const pos = geometry.attributes.position,
       index = geometry.index.array
     for (let i = 0; i < index.length; i += 3) {
-      for (let j = 0; j < 3; j++)
+      for (let j = 0; j < 3; j++) {
         corners[j].fromBufferAttribute(pos, index[i + j]).applyMatrix4(matrixWorld)
+        fromWorld(corners[j])
+      }
       const a = distance(corners[0]),
         b = distance(corners[1]),
         c = distance(corners[2])
@@ -58,28 +75,30 @@ function section(meshes, distance, axis, ceiling = Infinity) {
 
 test('Rol 751 · nine waisted balusters per bay and continuous rails to the end plinths', () => {
   for (const mesh of on(closeCity)) {
-    const waist = section([mesh], (p) => p.y - deck(0, p.z) - 0.91, 'z')
+    const waist = section([mesh], (p) => p.y - ironDatum(p.z) - 0.91, 'z')
     const posts = waist.filter(([a, b]) => b - a > 0.4)
     assert.equal(posts.length, 32)
     for (let i = 1; i < posts.length; i++)
       assert.equal(waist.filter(([a, b]) => a > posts[i - 1][1] && b < posts[i][0]).length, 9)
-    const cap = section([mesh], (p) => p.y - deck(0, p.z) - 1.214, 'z')
+    const cap = section([mesh], (p) => p.y - ironDatum(p.z) - 1.214, 'z')
     assert.equal(cap.length, 1)
-    assert.ok(cap[0][0] <= -54.83 && cap[0][1] >= 54.83)
+    assert.ok(Math.abs(cap[0][0] + railLimit) < 0.00001 && Math.abs(cap[0][1] - railLimit) < 0.00001)
   }
 })
 
-test('All 28 lamp shoes sit on the cap across their full 996 mm diameter', () => {
+test('All 28 surveyed caps support a 996 mm diameter footprint', () => {
   const ray = new T.Raycaster()
   ray.layers.set(closeCity)
   const down = new T.Vector3(0, -1, 0)
   for (const mesh of on(closeCity)) mesh.geometry.computeBoundingBox()
   assert.equal(lampCentres.length, 7)
-  for (const x of [-19.78, 19.78])
+  for (const axis of [-railOffset, railOffset])
     for (const sign of [-1, 1])
       for (const distance of lampCentres) {
-        const z = distance * sign,
-          y = deck(0, z) + 1.42
+        const b = distance * sign,
+          { x, z } = bridgePoint(axis, b),
+          y = lampSeat(b)
+        assert.ok(Math.abs(y - railWalk(b) - 1.165) < 1e-6)
         for (const [u, v] of [
           [0.498, 0],
           [-0.498, 0],
@@ -103,11 +122,11 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
   const eye = new T.PerspectiveCamera()
   eye.layers.enable(closeCity)
   for (const sign of [-1, 1]) {
-    eye.position.set(sign * 14, deck(0, 50) + 3.499, sign * 50)
+    eye.position.copy(bridgeVector(sign * 14, ironDatum(50) + 3.499, sign * 50))
     visibleIron(eye)
     assert.equal(eye.layers.isEnabled(underBridge), false)
     assert.equal(eye.layers.isEnabled(closeCity), true)
-    eye.position.x = sign * 14.001
+    eye.position.copy(bridgeVector(sign * 14.001, ironDatum(50) + 3.499, sign * 50))
     visibleIron(eye)
     assert.equal(eye.layers.isEnabled(underBridge), true)
   }
@@ -116,7 +135,7 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
     far = 0
   for (let i = 0; i < p.count; i++) {
     far = Math.max(far, Math.abs(p.getX(i)))
-    high = Math.max(high, p.getY(i) - deck(0, p.getZ(i)))
+    high = Math.max(high, p.getY(i) - ironDatum(p.getZ(i)))
     assert.ok(Math.abs(p.getZ(i)) <= 53.85)
   }
   // The most exposed line of sight still meets the sill below its top.
@@ -190,7 +209,7 @@ test('Outer flanges follow the variable rib section and run into both abutments'
   const ray = new T.Raycaster()
   for (const layer of [underBridge, reflectedCity]) {
     ray.layers.set(layer)
-    for (const x of [-19.65, 19.65]) {
+    for (const x of [-railOffset + 0.13, railOffset - 0.13]) {
       for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
         // Shoot towards each flange from 10 cm outside the nominal section.
         const soffit = archSoffit(z)
@@ -199,7 +218,7 @@ test('Outer flanges follow the variable rib section and run into both abutments'
           [soffit, 1],
           [top, -1],
         ]) {
-          ray.set(new T.Vector3(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
+          ray.set(bridgeVector(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
           const hits = ray.intersectObjects(on(layer), false)
           assert.ok(
             hits.some((h) => Math.abs(h.point.y - y) < 0.008),
@@ -220,7 +239,7 @@ test('Rol 751 · steel bearings project above the continuous ledge at each bank'
   const spring = archSoffit(53.5)
   for (const sign of [-1, 1]) {
     const hit = (x, y) => {
-      ray.set(new T.Vector3(x, y, sign * 51), new T.Vector3(0, 0, sign))
+      ray.set(bridgeVector(x, y, sign * 51), bridgeVector(0, 0, sign).normalize())
       return ray.intersectObjects(web, false)[0]?.distance
     }
     // Below the last flange each rib centre has a support. The spaces
@@ -242,16 +261,74 @@ test('The two ends show transverse steel crosses behind the outside columns', ()
     for (const direction of [-1, 1]) {
       const z = direction * 13.5 * ironPitch,
         lo = ribTop(z) - 0.111,
-        hi = deck(0, z) - 0.925
-      const gap = 19.78 / 7
+        hi = ironDatum(z) - 0.925
+      const gap = railOffset / 7
       for (const u of [0.25, 0.75]) {
         const x = side * (6 + u) * gap
         const hit = (v) => {
-          ray.set(new T.Vector3(x, lo + v * (hi - lo), z - 0.25), new T.Vector3(0, 0, 1))
+          ray.set(bridgeVector(x, lo + v * (hi - lo), z - 0.25), bridgeVector(0, 0, 1).normalize())
           return ray.intersectObjects(scene.children, false)[0]?.distance < 0.5
         }
         assert.ok(hit(u) && hit(1 - u), 'incomplete diagonal pair')
         assert.ok(!hit(0.5), 'closed web')
       }
     }
+})
+
+test('The 28 actual lamp matrices follow the survey and both western plates', () => {
+  const scene = new T.Scene()
+  bridgeLights(scene)
+  const row = scene.children.find((o) => o.isInstancedMesh && o.layers.isEnabled(reflectedCity))
+  const matrix = new T.Matrix4(),
+    west = new Map()
+  assert.equal(row.count, 28)
+  for (let i = 0; i < row.count; i++) {
+    row.getMatrixAt(i, matrix)
+    const shoe = new T.Vector3().applyMatrix4(matrix)
+    const globe = new T.Vector3(0, 3.58, 0).applyMatrix4(matrix)
+    const b = station(shoe.x, shoe.z)
+    const u = transverse(shoe.x, shoe.z)
+    assert.ok(Math.abs(Math.abs(u) - 20.14) < 1e-5)
+    assert.ok(Math.abs(globe.y - railWalk(b) - 4.05) < 1e-5)
+    assert.ok(Math.abs(shoe.y - railWalk(b) - 1.165) < 1e-5)
+    const index = Math.round((b / 3.627) * 2) / 2
+    assert.ok(Math.abs(b - index * 3.627) < 1e-5)
+    if (u < 0) west.set(index, [globe, shoe])
+  }
+  assert.equal(west.size, 14)
+  for (const [id, source, w, h] of [
+    ['751', 'rol', 8470, 6167],
+    ['A73764X', 'leon', 2560, 1899],
+  ]) {
+    const m = matches.find((o) => o.id === id)
+    const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, m.roll * rad, 'YXZ')
+    camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.updateMatrixWorld()
+    const rows = readFileSync('research/bridge-survey/' + source + '/lamps.csv', 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+    const errors = [[], []]
+    for (const line of rows) {
+      const [k, , gx, gy, sx, sy] = line.split(',').map(Number)
+      const [globe, shoe] = west.get(k)
+      const error = (p, x, y) => {
+        const v = p.clone().project(camera)
+        return Math.hypot((w / 2) * (1 + v.x) - x, (h / 2) * (1 - v.y) - y)
+      }
+      errors[0].push(error(globe, gx, gy))
+      if (id === '751' && sx) errors[1].push(error(shoe, sx, sy))
+    }
+    assert.deepEqual(
+      errors.map((r) => r.length),
+      id === '751' ? [14, 13] : [9, 0],
+    )
+    for (const a of errors.filter((r) => r.length)) {
+      const rms = Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length)
+      assert.ok(rms < (id === '751' ? 18 : 1.5), id + ' lamp RMS ' + rms)
+      assert.ok(Math.max(...a) < (id === '751' ? 36 : 2.5))
+    }
+  }
 })

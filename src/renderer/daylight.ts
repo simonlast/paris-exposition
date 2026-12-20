@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { sunlight } from './sunlight'
+import { localVisibility, type sunlight } from './sunlight.ts'
 
 // The light transfer for a static mesh is indexed by instance and vertex.
 // Share this order between the renderer and the offline integration tool.
@@ -69,16 +69,8 @@ export function daylight(
           )
         s.fragmentShader =
           `
-          centroid varying vec3 lightUV;
-          uniform highp sampler2DShadow sunDepth;
+          ${localVisibility}
           centroid varying vec2 exposure;
-          float visibilitySun(){
-            vec2 delta=vec2(1.)/vec2(textureSize(sunDepth,0));
-            vec3 uv=lightUV-vec3(0.,0.,.000035);
-            vec2 v=vec2(.68,.22)*delta;
-            return .25*(texture(sunDepth,uv+vec3(v,0.))+texture(sunDepth,uv-vec3(v,0.))+
-              texture(sunDepth,uv+vec3(-v.y,v.x,0.))+texture(sunDepth,uv+vec3(v.y,-v.x,0.)));
-          }
         ` +
           s.fragmentShader.replace(
             '#include <aomap_fragment>',

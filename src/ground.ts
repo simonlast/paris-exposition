@@ -1,3 +1,4 @@
+import { drift, station } from './bridgeSurvey.ts'
 import { clipGroundRows } from './renderer/groundRows.ts'
 import * as T from 'three'
 import portals from './portals.json' with { type: 'json' }
@@ -40,7 +41,9 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     const u =
         !footway && col === 1 ? -front : !footway && col === cols - 1 ? front : x + position.getX(i),
       z = position.getZ(i)
-    position.setXYZ(i, u, deck(u, z) + groundLevel(u, z, footway), z)
+    const blend = Math.max(0, Math.min(1, (Math.abs(u) - 15) / 4.87))
+    const edgeX = u + blend * (drift * station(u, z) + Math.sign(u) * 0.36)
+    position.setXYZ(i, edgeX, deck(edgeX, z) + groundLevel(u, z, footway), z)
     const ax = Math.abs(u),
       az = Math.abs(z)
     const portal = z < 0 ? portals.north : portals.south
@@ -95,7 +98,7 @@ function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
       const end = j === 139 ? 70 : j - 69 + 0.117 * Math.sin(83 * j + side)
       const z = (start + end) / 2
       o.position.set(kerbX * side, deck(0, z) + 0.0017 * Math.sin(17 * z), z)
-      o.rotation.set(0.000563 * z, side < 0 ? Math.PI : 0, 0)
+      o.rotation.set((deck(0, z - 1) - deck(0, z + 1)) / 2, side < 0 ? Math.PI : 0, 0)
       o.scale.z = end - start
       o.updateMatrix()
       stones.setMatrixAt(i, o.matrix)

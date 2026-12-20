@@ -1,18 +1,16 @@
 import * as T from 'three'
+import { southwestGroup } from './gilding.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { pylons, rad } from './model.ts'
 
-// A73764X (2560 wide), SW and SE shafts ~107 / 84 px across including
-// the round corners. The projecting cornices span ~158 / 120 px. At
-// those stations the square silhouettes gain 30.46 / 23.63 px per metre.
-// Rol 100313 (753, x6500–8350) resolves the lower steps, torus and joints.
-// For capital returns also see commons:File:Pont_Alexandre_III_-_Pylon.jpg.
-// Heights and profiles are estimates. The high trophies and pedestal
-// cartouches are relief studies only. No unverified inscriptions or figures.
+// Four-cap frame in research/bridge-survey/axes. The IGN points constrain
+// the footprint, shaft envelope, projecting bed and steps under the figures.
+// Approximate the in-between profiles from A73764X, Rol 753 and the modern
+// SW oblique in research/renommee.md. The trophies remain relief studies.
 type Section = [y: number, radius: number, shade?: number]
 type Point = [x: number, y: number, z: number, shade: number]
 const { sin, cos, PI } = Math
-const axis = 1.31
+const axis = 1.35
 
 // Lay up coursed stone and the more closely spaced mouldings as ruled
 // surfaces. A single indexed casting is shared across the four towers.
@@ -59,7 +57,7 @@ class Pier {
       ? profile
       : profile.filter(
           ([y], i) =>
-            i === 0 || i === profile.length - 1 || (y < 4.9 || y > 13.4 ? i % 4 === 1 : i % 18 === 1),
+            i === 0 || i === profile.length - 1 || (y < 5.7 || y > 14.6 ? i % 4 === 1 : i % 18 === 1),
         )
     this.patch(steps, rings.length - 1, (i, j) => {
       const [y, r, v = 1] = rings[j],
@@ -102,139 +100,153 @@ function courses(y0: number, y1: number, r: number, top: number, n: number): Sec
   out.push([y1, top])
   return out
 }
-function pedestal(s: Pier) {
+function pedestal(s: Pier, seat: number) {
   s.square([
-    [-0.045, 1.8, 0.79],
-    [0.09, 1.8, 0.84],
-    [0.125, 1.77],
-    [0.14, 1.745, 0.85],
-    ...courses(0.15, 1.17, 1.745, 1.745, 3),
-    [1.19, 1.795, 0.84],
-    [1.24, 1.825],
-    [1.29, 1.825],
-    [1.32, 1.785, 0.87],
-    [1.36, 1.78],
-    [1.42, 1.7],
-    [1.5, 1.642],
-    [1.61, 1.612],
-    [1.75, 1.6],
-    ...courses(1.76, 3.12, 1.6, 1.6, 4),
-    [3.14, 1.648],
-    [3.186, 1.649],
-    [3.202, 1.63, 0.86],
-    [3.47, 1.64],
-    [3.51, 1.69, 0.71],
-    [3.542, 1.711],
-    [3.575, 1.766, 0.68],
-    [3.628, 1.814],
-    [3.65, 1.984, 0.65],
-    [3.706, 2.021],
-    [3.77, 2.021],
-    [3.796, 2.063],
-    [3.84, 2.063],
-    [3.861, 2.023],
-    [3.92, 1.935],
-    [4.03, 1.824],
-    [4.16, 1.765],
-    [4.18, 1.747],
-    [4.43, 1.742],
-    [4.45, 1.705],
-    [4.46, 0.01],
+    [-0.045, 2.75, 0.79],
+    [0.09, 2.75, 0.84],
+    [0.125, 2.72],
+    [0.14, 2.69, 0.85],
+    ...courses(0.15, 1.29, 2.69, 2.69, 3),
+    [1.31, 2.72, 0.84],
+    [1.36, 2.75],
+    [1.43, 2.75],
+    [1.48, 2.71, 0.87],
+    [1.51, 2.68],
+    [1.6, 2.61],
+    [1.74, 2.49],
+    [1.86, 2.39],
+    [2.0, 2.31],
+    [2.12, 2.25],
+    [2.24, 2.21],
+    [2.32, 2.18],
+    ...courses(2.33, 3.56, 2.15, 2.15, 3),
+    [3.58, 2.2],
+    [3.63, 2.21],
+    [3.65, 2.19, 0.86],
+    [3.95, 2.2],
+    [3.99, 2.26, 0.71],
+    [4.02, 2.31],
+    [4.06, 2.36, 0.68],
+    [4.118, 2.44],
+    [4.18, 2.6, 0.65],
+    [4.21, 2.64],
+    [4.28, 2.64],
+    [4.32, 2.69],
+    [4.38, 2.69],
+    [4.41, 2.62],
+    [4.47, 2.48],
+    [4.57, 2.34],
+    [4.69, 2.23],
+    [4.76, 2.19],
+    [4.99, 2.18],
+    [5.05, 2.12],
+    [5.09, 0.01],
   ])
-  s.square([...courses(4.405, 13.95, 1.36, 1.36, 21), [14.14, 1.37]])
+  s.square([...courses(5.04, 15.12, 1.36, 1.36, 21), [15.31, 1.37]])
   s.square([
-    [14.1, 0.01, 0.55],
-    [14.12, 1.825, 0.61],
-    [14.165, 1.946],
-    [14.28, 1.954],
-    [14.302, 1.977, 0.8],
-    [14.42, 1.977],
-    [14.45, 2.024],
-    [14.55, 2.024],
-    [14.59, 2.074, 0.82],
-    [14.642, 2.087],
-    [14.68, 2.051, 0.81],
-    [15.23, 2.051],
-    [15.253, 2.107, 0.69],
-    [15.31, 2.107],
-    [15.34, 2.155, 0.65],
-    [15.54, 2.155, 0.8],
-    [15.56, 2.25, 0.65],
-    [15.62, 2.273],
-    [15.65, 2.341],
-    [15.72, 2.362],
-    [15.77, 2.433, 0.76],
-    [15.85, 2.483],
-    [15.91, 2.546],
-    [15.95, 2.581],
-    [16.028, 2.581],
-    [16.04, 2.54],
-    [16.05, 1.68, 0.93],
-    [16.18, 1.68],
-    [16.248, 1.645],
-    [16.29, 1.576],
-    [16.314, 1.503],
-    [16.32, 1.395],
-    [16.63, 1.38],
-    [16.665, 1.069, 0.87],
-    [16.786, 1.069],
-    [16.81, 1.123],
-    [16.853, 1.123],
-    [16.91, 1.173],
-    [17.02, 1.173],
-    [17.02, 0.001],
+    [15.27, 0.01, 0.55],
+    [15.29, 1.94, 0.61],
+    [15.34, 2.01],
+    [15.47, 2.024],
+    [15.5, 2.073, 0.8],
+    [15.63, 2.073],
+    [15.67, 2.128],
+    [15.79, 2.128],
+    [15.83, 2.21, 0.82],
+    [15.89, 2.238],
+    [15.94, 2.19, 0.81],
+    [16.5, 2.19],
+    [16.55, 2.31, 0.69],
+    [16.6, 2.31],
+    [16.64, 2.38, 0.65],
+    [16.84, 2.38, 0.8],
+    [16.86, 2.54, 0.65],
+    [16.92, 2.58],
+    [16.97, 2.66],
+    [17.03, 2.71],
+    [17.12, 2.81, 0.76],
+    [17.24, 2.89],
+    [17.34, 2.98],
+    [17.38, 3.02],
+    [17.48, 3.02],
+    // The water-shedding surface falls outwards from the raised stone.
+    // Median of the upper bed returns at all four caps is +17.55 m.
+    [17.63, 1.99, 0.93],
+    [17.85, 1.98],
+    [17.92, 1.963],
+    [17.97, 1.923],
+    [18.004, 1.858],
+    [18.01, 1.835],
+    [18.144, 1.835],
+    [18.15, 1.802, 0.87],
+    [18.154, 1.78],
+    [18.22, 1.78],
+    [18.25, 1.727],
+    [18.57, 1.242],
+    [18.61, 1.213],
+    [18.68, 1.182],
+    [18.74, 1.176],
+    [18.79, 1.187],
+    [18.827, 1.213],
+    [18.86, 1.259],
+    [18.88, 1.287],
+    [18.91, 1.287],
+    [18.92, 1.255, 0.75],
+    [18.94, 1.277],
+    [seat, 1.277],
   ])
+  s.patch(1, 1, (i, j) => [(2 * i - 1) * 1.277, seat, (1 - 2 * j) * 1.277, 1])
 }
 
 function corner(s: Pier) {
   s.square(
     [
-      [4.22, 0.001, 0.65],
-      [4.224, 0.61],
-      [4.319, 0.707],
-      [4.459, 0.707],
-      [4.49, 0.677],
-      [4.51, 0.01],
+      [4.97, 0.001, 0.65],
+      [4.974, 0.61],
+      [5.069, 0.707],
+      [5.209, 0.707],
+      [5.24, 0.677],
+      [5.26, 0.01],
     ],
     axis,
     axis,
   )
   s.column([
-    [4.46, 0.665, 0.81],
-    [4.517, 0.713],
-    [4.559, 0.713],
-    [4.595, 0.695],
-    [4.638, 0.648],
-    [4.655, 0.623, 0.71],
-    [4.684, 0.675],
-    [4.734, 0.689],
-    [4.778, 0.68],
-    [4.817, 0.633],
-    [4.835, 0.604, 0.78],
-    [4.858, 0.64],
-    [4.895, 0.641],
-    [4.921, 0.613],
-    ...courses(4.927, 13.435, 0.604, 0.538, 19),
-    [13.48, 0.565],
-    [13.513, 0.579],
-    [13.56, 0.565],
-    [13.62, 0.557, 0.79],
-    [13.679, 0.564],
-    [13.754, 0.612],
-    [13.823, 0.658],
-    [13.863, 0.658],
-    [13.9, 0.643, 0.71],
-    [14.01, 0.645],
-    [14.054, 0.584],
-    [14.17, 0.592],
+    [5.21, 0.665, 0.81],
+    [5.267, 0.713],
+    [5.309, 0.713],
+    [5.345, 0.695],
+    [5.388, 0.648],
+    [5.405, 0.623, 0.71],
+    [5.434, 0.675],
+    [5.484, 0.689],
+    [5.528, 0.68],
+    [5.567, 0.633],
+    [5.585, 0.604, 0.78],
+    [5.608, 0.64],
+    [5.645, 0.641],
+    [5.671, 0.613],
+    ...courses(5.677, 14.605, 0.604, 0.538, 19),
+    [14.65, 0.565],
+    [14.683, 0.579],
+    [14.73, 0.565],
+    [14.79, 0.557, 0.79],
+    [14.849, 0.564],
+    [14.924, 0.612],
+    [14.993, 0.658],
+    [15.033, 0.658],
+    [15.07, 0.643, 0.71],
+    [15.18, 0.645],
+    [15.224, 0.584],
+    [15.34, 0.592],
   ])
   s.square(
     [
-      [13.99, 0.001, 0.56],
-      [13.995, 0.47, 0.7],
-      [14.06, 0.67],
-      [14.14, 0.694],
-      [14.17, 0.697],
+      [15.16, 0.001, 0.56],
+      [15.165, 0.47, 0.7],
+      [15.23, 0.67],
+      [15.31, 0.694],
+      [15.34, 0.697],
     ],
     axis,
     axis,
@@ -246,28 +258,28 @@ function face(s: Pier) {
     for (const side of [-1, 1]) {
       s.square(
         [
-          [13.61, 0.06, 0.72],
-          [13.76, 0.23],
-          [14.062, 0.253],
+          [14.78, 0.06, 0.72],
+          [14.93, 0.23],
+          [15.232, 0.253],
         ],
         side * axis,
         1.721,
       )
       s.bead(
         [
-          [0.22 * side, 13.03, 0.62],
-          [0.424 * side, 12.413],
-          [0.335 * side, 11.72],
-          [0.135 * side, 11.17, 0.54],
+          [0.22 * side, 14.2, 0.62],
+          [0.424 * side, 13.583],
+          [0.335 * side, 12.89],
+          [0.135 * side, 12.34, 0.54],
         ],
         1.342,
         0.188,
       )
       s.bead(
         [
-          [0.45 * side, 10.776, 0.65],
-          [0.37 * side, 10.27],
-          [0.1 * side, 9.934, 0.29],
+          [0.45 * side, 11.946, 0.65],
+          [0.37 * side, 11.44],
+          [0.1 * side, 11.104, 0.29],
         ],
         1.341,
         0.185,
@@ -279,13 +291,13 @@ function face(s: Pier) {
   for (let j = -12; j <= 12; j++)
     s.square(
       [
-        [15.36, 0.001, 0.55],
-        [15.365, 0.044, 0.7],
-        [15.4, 0.06],
-        [15.558, 0.06],
+        [16.64, 0.001, 0.55],
+        [16.645, 0.044, 0.7],
+        [16.68, 0.068],
+        [16.838, 0.06],
       ],
-      j * 0.176,
-      2.169,
+      j * 0.194,
+      2.402,
     )
   for (const side of [-1, 1]) {
     for (const edge of [-1, 1]) {
@@ -295,17 +307,17 @@ function face(s: Pier) {
         const t = i / 22,
           a = t * PI * 3.28,
           r = 0.224 - 0.211 * t
-        spiral.push([x + edge * r * sin(a), 13.851 + r * cos(a), 1 - 0.61 * t])
+        spiral.push([x + edge * r * sin(a), 15.021 + r * cos(a), 1 - 0.61 * t])
       }
       s.square(
         [
-          [13.632, 0.001, 0.55],
-          [13.635, 0.03, 0.78],
-          [13.65, 0.139, 0.92],
-          [13.748, 0.163],
-          [14.046, 0.171],
-          [14.075, 0.14],
-          [14.076, 0.001],
+          [14.802, 0.001, 0.55],
+          [14.805, 0.03, 0.78],
+          [14.82, 0.139, 0.92],
+          [14.918, 0.163],
+          [15.216, 0.171],
+          [15.245, 0.14],
+          [15.246, 0.001],
         ],
         x,
         1.808,
@@ -313,10 +325,10 @@ function face(s: Pier) {
       s.bead(spiral, 1.955, 0.061)
       s.bead(
         [
-          [x, 13.713],
-          [x - 0.046 * edge, 13.55, 0.92],
-          [x - 0.047 * edge, 13.44, 0.36],
-          [x - 0.059 * edge, 13.363, 0.05],
+          [x, 14.883],
+          [x - 0.046 * edge, 14.72, 0.92],
+          [x - 0.047 * edge, 14.61, 0.36],
+          [x - 0.059 * edge, 14.533, 0.05],
         ],
         1.83,
         0.093,
@@ -327,30 +339,30 @@ function face(s: Pier) {
     const mirror = (a: Section[]) => a.map(([x, y, k]) => [x * side, y, k] as Section)
     s.bead(
       mirror([
-        [0.108, 13.062, 0.15],
-        [0.36, 12.856],
-        [0.478, 12.579],
-        [0.407, 12.48],
-        [0.343, 12.56, 0.19],
+        [0.108, 14.232, 0.15],
+        [0.36, 14.026],
+        [0.478, 13.749],
+        [0.407, 13.65],
+        [0.343, 13.73, 0.19],
       ]),
       1.355,
       0.096,
     )
     s.bead(
       mirror([
-        [0.41, 12.427],
-        [0.496, 12.149],
-        [0.452, 11.84],
-        [0.375, 11.631],
-        [0.292, 11.389],
-        [0.173, 11.289],
-        [0.069, 11.057, 0.35],
+        [0.41, 13.597],
+        [0.496, 13.319],
+        [0.452, 13.01],
+        [0.375, 12.801],
+        [0.292, 12.559],
+        [0.173, 12.459],
+        [0.069, 12.227, 0.35],
       ]),
       1.354,
       0.107,
     )
     for (let i = 0; i < 5; i++) {
-      const h = 11.46 + 0.238 * i
+      const h = 12.63 + 0.238 * i
       s.bead(
         mirror([
           [0.19, h - 0.148, 0.16],
@@ -364,12 +376,12 @@ function face(s: Pier) {
     }
     s.bead(
       mirror([
-        [0.49, 10.833, 0.09],
-        [0.564, 10.596],
-        [0.415, 10.266],
-        [0.306, 10.074],
-        [0.151, 9.96],
-        [0.055, 9.841, 0.32],
+        [0.49, 12.003, 0.09],
+        [0.564, 11.766],
+        [0.415, 11.436],
+        [0.306, 11.244],
+        [0.151, 11.13],
+        [0.055, 11.011, 0.32],
       ]),
       1.356,
       0.144,
@@ -378,48 +390,48 @@ function face(s: Pier) {
     // different shield and figure groups can be studied independently.
     s.bead(
       mirror([
-        [0.554, 2.721, 0.29],
-        [0.639, 2.836],
-        [0.549, 2.949],
-        [0.402, 2.887],
-        [0.41, 2.546],
-        [0.356, 2.283],
-        [0.258, 2.057],
-        [0.126, 1.942],
-        [0.045, 1.773, 0.057],
+        [0.554, 3.171, 0.29],
+        [0.639, 3.286],
+        [0.549, 3.399],
+        [0.402, 3.337],
+        [0.41, 2.996],
+        [0.356, 2.733],
+        [0.258, 2.507],
+        [0.126, 2.392],
+        [0.045, 2.223, 0.057],
       ]),
-      1.591,
+      2.141,
       0.105,
     )
     s.bead(
       mirror([
-        [0.356, 2.556, 0.4],
-        [0.605, 2.365],
-        [0.553, 2.052],
-        [0.407, 1.909],
-        [0.259, 1.664, 0.078],
+        [0.356, 3.006, 0.4],
+        [0.605, 2.815],
+        [0.553, 2.502],
+        [0.407, 2.359],
+        [0.259, 2.114, 0.078],
       ]),
-      1.589,
+      2.139,
       0.089,
     )
   }
   // Repeating running-wave frieze visible just below the drip in 753.
-  for (let i = -5; i <= 5; i++) {
+  for (let i = -7; i <= 7; i++) {
     const path: Section[] = []
     for (let j = 0; j <= 9; j++) {
       const t = j / 9,
         a = PI * (1.2 + 2.1 * t),
         r = 0.137 - 0.112 * t
-      path.push([i * 0.285 + r * cos(a), 3.339 + r * sin(a), 1 - 0.44 * t])
+      path.push([i * 0.285 + r * cos(a), 3.8 + r * sin(a), 1 - 0.44 * t])
     }
-    s.bead(path, 1.634, 0.029)
+    s.bead(path, 2.195, 0.029)
   }
 }
 
-function casting(near: boolean) {
+function casting(near: boolean, seat: number) {
   const s = new Pier()
   s.near = near
-  pedestal(s)
+  pedestal(s, seat)
   for (let i = 0; i < 4; i++) {
     s.bearing = (i * PI) / 2
     corner(s)
@@ -428,7 +440,7 @@ function casting(near: boolean) {
   return s.geometry()
 }
 
-export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial) {
+export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding: T.BufferGeometry[]) {
   const material = limestone.clone()
   material.vertexColors = true
   material.color.setRGB(0.895, 0.862, 0.806)
@@ -436,9 +448,20 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   // Preserve the pier UVs, converting the scanned plaster albedo into
   // limestone variation in the same way as the abutment.
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
+    // Pick out the gilded plinth in the same casting as the stone. Keep
+    // this transition on the raised bed, below the separately fitted group.
+    shader.vertexShader =
+      'varying float pierHeight;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\npierHeight = position.y;',
+      )
+    shader.fragmentShader =
+      'varying float pierHeight;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
       #ifdef USE_MAP
         float pore=texture2D(map,vMapUv*3.29).g;
         float stone=texture2D(map,vMapUv).g;
@@ -446,11 +469,22 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial) {
         diffuseColor.rgb*=clamp(.35+.39*pore+.33*stone+.38*wash,.38,1.04);
       #endif
     `,
-    )
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `
+      #include <metalnessmap_fragment>
+      if(pierHeight>18.15){
+        diffuseColor.rgb=vColor.rgb*vec3(.845,.553,.147);
+        roughnessFactor=.34;
+        metalnessFactor=.84;
+      }`,
+        )
   }
-  const close = casting(true),
-    far = casting(false)
-  for (const { x, z, rot } of pylons) {
+  const close = casting(true, pylons[0].h),
+    far = casting(false, pylons[0].h)
+  for (const { x, z, rot, h } of pylons) {
+    if (x < 0 && z > 0) southwestGroup(scene, x, h, z, gilding)
     // Independent bounds. A window reflection can see a different tower
     // from the eye, and must never change the eye's active silhouette.
     const lod = new T.LOD()

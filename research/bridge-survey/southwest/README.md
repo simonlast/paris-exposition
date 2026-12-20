@@ -27,11 +27,11 @@ Each fit searches headings at 10° intervals then uses bounded Powell optimizati
 | 40       |  83 | 5.164 | −0.047 | 18.966 | 0.032 | 1.1008 |    0.082 | 0.203 |
 | 41       |  85 | 4.566 | −0.106 | 18.964 | 0.051 | 1.1037 |    0.086 | 0.242 |
 
-For the separate bridge study centred on the four cap axes (649639.580, 6862845.079) and rotated 4.62° east of grid north, the same first-row transform gives a heading of +5.203° and position (−24.272, 18.979, 70.778) m. Avoid mixing these coordinates with the older map origin. The printed precision supports replication. The point residuals and strip-to-strip variation give a more useful guide to uncertainty.
+For the separate bridge study centred on the four cap axes (649639.580, 6862845.079) and rotated 4.62° east of grid north, the same first-row transform gives a heading of +5.203° and position (−24.272, 18.989, 70.778) m. The common datum is 35.02 m IGN69, 1 cm below the local paving used for the fit. Avoid mixing these coordinates with the older map origin. The printed precision supports replication. The point residuals and strip-to-strip variation give a more useful guide to uncertainty.
 
 ## Inspect the study in 3D
 
-The reconstruction of this particular casting uses the [photographic inventory](../../renommee.md). The five views used to adjust the contours give intersection-over-union of 91.6%, 91.0%, 90.2%, 87.6% and 92.7%. Additional view 48, excluded from volume reconstruction and contour optimization, gives 89.9%. Points in the overlay always show through the mesh to expose survey coverage. A nearest-vertex distance is one-way. It leaves the lower half almost untested. The mouth, gripping fingers, leg silhouettes, opening beneath the belly and contacts with the base still need work. The asset is excluded from the walking scene.
+The reconstruction of this particular casting uses the [photographic inventory](../../renommee.md). The five views used to adjust the contours give intersection-over-union of 91.6%, 91.0%, 90.2%, 87.6% and 92.7%. Additional view 48, excluded from volume reconstruction and contour optimization, gives 89.9%. Points in the overlay always show through the mesh to expose survey coverage. A nearest-vertex distance is one-way. It leaves the lower half almost untested. The mouth, gripping fingers, leg silhouettes, opening beneath the belly and contacts with the base still need work. The walking scene uses this study on the southwest support alone.
 
 From the repository root after installing the project dependencies, NumPy, SciPy and Chrome, run
 
@@ -43,3 +43,15 @@ node "$p/test.mjs"
 ```
 
 The output is `.test/Paris-1925-Laser-Study.html`. The viewer draws on changes to the view. The browser test opens it without a server, exercises all three modes, drags the sculpture and checks that reset restores the same pixels across four viewport sizes. Each held-out run starts with a new heading search. Pooling its 259 out-of-sample distances gives a median of 8.8 cm. A narrower heading initialization gave 8.7 cm.
+
+## Walking scene
+
+Run `node tools/gilding.mjs` from the repository root to bake [the source mesh](pegasus36000.glb) into a single 423,556 byte file. The front and distant meshes share the same 19,212 positions and shading normals. Meshoptimizer reduces only the distant index list, pinning the 20 contact vertices. The walking camera uses 36,000 triangles at close range and 5,772 beyond 84 m. Reflections use the latter level independently.
+
+Run `node --test tests/pylon.test.mjs` to compare the packed mesh with its source, check the installed sculpture against all 259 returns and cast rays onto its support at both detail levels. The installed group has median one-way distance 7.8 cm and 90th percentile 19.8 cm. The top of the mounting plate is at +18.99 m. Its 20 computed contacts indicate a closed joint in the model. The contact anatomy remains an interpretation. The group origin lands at (2035.2, 522.4) on the native Léon plate, against the independent mark (2034, 521).
+
+### Support
+
+In the [survey window](../axes/README.md), express each return relative to its nearest cap axis, rotated back by atan(0.106) about Y. Pool the four corners and take the larger absolute horizontal coordinate as distance to the nearest side along its normal. The first clear ground returns start around 2.7 m. On the stepped upper pedestal the median falls from 1.94 m at +17.7 to +17.8 to 1.36 m at +18.5 to +18.6. These are approximate envelopes because the airborne survey favours upward faces. The common model uses a 5.50 m plinth and a 6.04 m square coping with a sloping upper surface around +17.55 m.
+
+The fitted southern shaft widths project to about 110 and 86 pixels against 107 and 84 in A73764X. The new upper coping spans about 180 and 140 pixels against apparent edges 158 and 120 apart. This 20–22 pixel disagreement remains visible. The modern plan measurement takes precedence for the structural envelope. The aerial data do not resolve the exact 1925 mouldings, sculpture finish or the outer edge of the drip as seen from below.

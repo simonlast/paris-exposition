@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import { ok } from 'node:assert/strict'
-import { petitDrum, petitSlate, petitZinc } from '../src/petitDome.ts'
+import { petitDrum, petitSlate, petitZinc, petitRoof } from '../src/petitDome.ts'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
 import { groundHeight, places, rad } from '../src/model.ts'
@@ -37,17 +37,22 @@ test('Petit Palais drum, zinc and slate have finite outward faces within the roo
   ok(Math.abs(solids[2].boundingBox.max.y - 43.56) < 1e-5)
 })
 
-test('Rol 751 measures the left roof silhouette independently of the unresolved horizontal offset', () => {
+test('Rol 751 measures the left roof silhouette in the surveyed bridge frame', () => {
   const m = matches.find((m) => m.id === '751')
   const c = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   c.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  c.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  c.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   c.projectionMatrix.elements[9] = 2 * m.shift
   c.updateMatrixWorld()
   const pp = places.find((p) => p.kind === 'petit')
-  const axis = new T.Vector3(pp.x - 0.36 * pp.w, 0, pp.z)
+  const axis = new T.Vector3(petitRoof.x, 0, petitRoof.z)
+  ok(Math.abs(axis.x - pp.x) + 10.86 * petitRoof.width <= pp.w / 2)
+  ok(Math.abs(axis.z - pp.z) + 10.86 * petitRoof.width <= pp.d / 2)
   function toPlate(v) {
-    const t = v.add(axis).project(c)
+    const t = v
+      .multiply(new T.Vector3(petitRoof.width, petitRoof.height, petitRoof.width))
+      .add(axis)
+      .project(c)
     return [((1 + t.x) * 8470) / 2, ((1 - t.y) * 6167) / 2]
   }
   const central = toPlate(new T.Vector3(0, 40, 0))[0]
@@ -92,5 +97,10 @@ test('Rol 751 measures the left roof silhouette independently of the unresolved 
   const meanError = (x) =>
     radii.reduce((sum, [, r], i) => sum + Math.abs(left[i] - (x - r)), 0) / left.length
   ok(meanError(central) < 13)
-  ok(meanError(2888) < 230)
+  console.log(
+    '751 Petit Palais silhouette MAE',
+    meanError(central).toFixed(1),
+    meanError(2888).toFixed(1),
+  )
+  ok(meanError(2888) < 13)
 })

@@ -10,6 +10,7 @@ export type Match = View & {
   aspect: number
   fov: number
   shift: number
+  roll?: number
   eye: number
   // Estimated photographic exposure compensation in stops.
   ev?: number
@@ -44,7 +45,7 @@ export const matches: Match[] = [
     aspect: 2560 / 1900,
     fov: 41.482,
     shift: 0.2496,
-    eye: 1.479,
+    eye: 1.492,
   },
   {
     stop: 1,
@@ -59,20 +60,22 @@ export const matches: Match[] = [
     aspect: 2560 / 1900,
     fov: 40.8763,
     shift: 0.2318,
-    eye: 1.3633,
+    eye: 1.32,
   },
   {
     id: '751',
+    ev: -0.28,
     shadowTarget: [-10, 5],
     name: 'Quai · Rol',
-    x: -48.749772,
-    z: 79.259918,
+    x: -44.878751,
+    eye: 1.345301,
+    z: 82.690398,
+    yaw: 24.658589,
+    pitch: -0.444438,
+    roll: -2.441387,
+    fov: 39.746516,
+    shift: -0.030237,
     y: 1.72,
-    yaw: 29.496137,
-    pitch: -0.2359,
-    eye: 1.644423,
-    shift: -0.043638,
-    fov: 47.041222,
     aspect: 1.373439273552781,
     stop: 0,
   },
@@ -82,13 +85,14 @@ export const matches: Match[] = [
     shadowTarget: [0, 10],
     name: 'Invalides',
     x: -225,
-    z: 31.385607,
-    y: 1.72,
-    yaw: 91.380714,
-    pitch: -0.1731,
     eye: 1.72,
-    shift: -0.005528,
-    fov: 21.914076,
+    z: 38.436247,
+    yaw: 90.278225,
+    pitch: -0.041453,
+    roll: 0.302262,
+    fov: 22.279545,
+    shift: -0.006836,
+    y: 1.72,
     aspect: 1.348077935755661,
     stop: 0,
   },
@@ -170,3 +174,17 @@ export const matches: Match[] = [
   },
 ]
 export const findMatch = (id: string | null) => matches.find((m) => m.id === id)
+
+// Centre ray of the shifted plate in the unrolled walking camera.
+export function walkingAxis(m: Match) {
+  const rad = Math.PI / 180,
+    pitch = m.pitch * rad,
+    roll = (m.roll ?? 0) * rad
+  const offset = 2 * m.shift * Math.tan((m.fov * rad) / 2)
+  const x = -offset * Math.sin(roll),
+    y = offset * Math.cos(roll)
+  return {
+    yaw: m.yaw + Math.atan2(x, Math.cos(pitch) - y * Math.sin(pitch)) / rad,
+    pitch: Math.asin((Math.sin(pitch) + y * Math.cos(pitch)) / Math.hypot(1, offset)) / rad,
+  }
+}

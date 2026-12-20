@@ -104,14 +104,14 @@ try {
         new URL(await navigator.clipboard.readText()).hash.split(',').slice(1, 4).map(Number),
       )
     }
-    assert.deepEqual(await share(), [-31, 60.25, -5.25])
+    assert.deepEqual(await share(), [-33, 63.45, -3.7])
     await shot('quay')
     await page.keyboard.down('w')
     await page.waitForTimeout(260)
     await page.keyboard.up('w')
     await page.waitForSelector('#toast[hidden]', { state: 'attached' })
     const [x, , y] = await share()
-    assert.ok(x > -31 && y === -5.25)
+    assert.ok(x > -33 && y === -3.7)
     await page.close()
   }
   assert.deepEqual(errors, [])

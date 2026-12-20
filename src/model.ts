@@ -1,3 +1,4 @@
+import { station, transverse, railWalk, skew, railOffset } from './bridgeSurvey.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
@@ -32,23 +33,28 @@ export const places = plan.map((p) => {
 export type Place = (typeof places)[number]
 export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
-// Permanent footprints follow the skew of the Seine. See research/survey.md.
-// The west elevation constrains the width independently of the centres.
+// Permanent footprints measured at the caps, with clearance at the wider plinth.
 export const pylons = [
-  [-24.455, -63.84],
-  [24.46, -68.885],
-  [-24.41, 67.49],
-  [24.435, 63.115],
+  [-24.194, -65.562],
+  [24.211, -70.762],
+  [-24.196, 70.743],
+  [24.18, 65.581],
 ].map(([x, z]) => ({
   x,
   z,
-  w: 3.6,
-  d: 3.6,
-  h: 17,
-  rot: (z < 0 ? 180 : 0) - Math.atan(0.1) / rad,
+  w: 5.5,
+  d: 5.5,
+  h: 18.99,
+  rot: (z < 0 ? 180 : 0) - Math.atan(skew) / rad,
 }))
-export const deck = (x: number, z: number) =>
-  Math.abs(x) < 21 && Math.abs(z) < 70 ? 1.38 * (1 - (z / 70) ** 2) : 0
+
+// Keep the galleries level across their width. Ease out to the oblique rail.
+export function deck(x: number, z: number) {
+  if (Math.abs(x) >= 21 || Math.abs(z) >= 70) return 0
+  const blend = Math.max(0, Math.min(1, (Math.abs(x) - 14.5) / 5))
+  return Math.max(0, railWalk(z + blend * (station(x, z) - z)) - 0.174)
+}
+export const deckSlope = (z: number) => (deck(0, z - 1) - deck(0, z + 1)) / 2
 
 // Shared by the built stair, walking surface and collision boundaries.
 export const pomoneSteps = {
@@ -161,20 +167,27 @@ export function walkable(x: number, z: number) {
   }
   const ax = Math.abs(x),
     az = Math.abs(z)
-  // The rail continues past the slanted riverbank. Keep 25.5 cm clear of
-  // its 82 cm shafts in a straight line so walkers slide past the lamps.
-  const shoulder = 0.28
-  if (az < 70.35 && Math.abs(ax - 19.78) < 0.82 / 2 + 0.255) return false
-  // The end lamps sit on square plinths wider than the parapet.
-  if (Math.abs(ax - 19.78) < 1.07 + shoulder && Math.abs(az - 55.9) < 1.07 + shoulder) return false
+  const b = station(x, z)
+  const u = Math.abs(transverse(x, z))
+  // One continuous boundary through the shaft bases prevents snagging.
+  if (Math.abs(b) < 56.3 && Math.abs(u - railOffset) < 0.665) return false
+  if (
+    Math.abs(b) >= 55 &&
+    Math.abs(b) <= 70.1 &&
+    u > railOffset - 0.665 &&
+    u < 28 &&
+    !(x > 0 && Math.abs(b) > 59.125 && x < 21.14)
+  )
+    return false
   const river = Math.abs(z - banks(x))
   const apronX = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
   // North stair and landing fall away from the upper footway.
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
-  if (z < 0 && northX > -68.3 && x < -19.9 && river < 69.9) return false
+  if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
+    return false
   if (apronX > -92.3 && apronX <= -65.3 && z > 0 && river < 67.4) return false
-  if (apronX > -65.3 && x < -19.9 && z > 0 && river < 73.9) return false
-  if (river < 58 && ax > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (apronX > -65.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98) return false
+  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z)
   const dx = Math.abs(ax - 11.25)
@@ -187,9 +200,9 @@ export function walkable(x: number, z: number) {
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
   // Over the north landing stay riverward of the two stair flights
-  // and the pylon. The paved apron is just under 7 m below the datum.
-  if (x > -51 && x < -27 && z < 0 && banks(x) - z < 63.8) return -5.35
-  if (x < -21 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -5.35
+  // and the pylon. The paved apron is just under 6 m below the datum.
+  if (x > -51 && x < -28 && z < 0 && station(x, z) > -64.5) return -4.3
+  if (x < -25 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -3.74
   return 1.7
 }
 export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
@@ -337,7 +350,7 @@ export function approach(p: Place): View {
   if (p.kind === 'boat') {
     const x = p.x + 3
     return p.x > -60
-      ? { x, z: 79.3, y: 1.72, yaw: -13, pitch: -16 }
+      ? { x, z: 78.3 + banks(x), y: 1.72, yaw: -13, pitch: -16 }
       : { x, z: (x > -92 ? 68 : 59) + banks(x), y: 1.72, yaw: -42, pitch: -27 }
   }
   const angle = Math.atan2(-p.x, Math.abs(p.x) < 65 ? -p.z : 100 - p.z)

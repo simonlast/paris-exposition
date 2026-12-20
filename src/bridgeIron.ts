@@ -2,16 +2,22 @@ import { archSoffit, halfSpan, ribDepth, ribTop } from './bridgeProfile.ts'
 export { archSoffit } from './bridgeProfile.ts'
 import { smooth } from './geometry/normals.ts'
 import * as T from 'three'
-import { deck } from './model.ts'
+import { bridgePoint, railOffset, railWalk, station, surveyPitch, transverse } from './bridgeSurvey.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 
 // Count from the centre cartouche in A73764X. On the west face the seven
 // lamps occupy alternate supports, beginning one and a half bays out.
 // Use the same rhythm on the east face pending a similarly clear plate.
-export const ironPitch = (2 * halfSpan) / 31
+export const ironPitch = surveyPitch
 export const lampCentres = Array.from({ length: 7 }, (_, i) => (i * 2 + 1.5) * ironPitch)
 
-const road = (z: number) => deck(0, z)
+// Build both halves in one casting frame. Its longitudinal coordinate is
+// station b. The existing moulding templates use an origin 255 mm below
+// the pavement, giving a 1.015 m rail head and a 1.165 m lamp seat.
+export const railLimit = 55.8
+export const ironDatum = (b: number) => railWalk(b) - 0.255
+export const lampSeat = (b: number) => ironDatum(b) + 1.42
+const road = ironDatum
 const edge = 19.78
 const brass = 0xe1c689,
   porcelain = 0x7f807c
@@ -796,13 +802,15 @@ type Casting = ReturnType<typeof casting>
 function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
   // A73764X shows the railing meeting the stone pedestal. A cloth
   // obscures this return in 751. Continue the observed spacing up to it.
-  const lampFoot = 55.9 - 1.07
-  const limit = lampFoot + 0.015
+  // Two short terminal bays close onto the stone return. The last
+  // iron supports over the river are at ±14.5 pitches, within the span.
+  const post = (i: number) =>
+    i === 0 ? -railLimit + 0.255 : i === 31 ? railLimit - 0.255 : (i - 15.5) * ironPitch
   function rail(section: Pair[], c: number) {
     sweep(
       section.map(([x, y]) => [x + edge, y]),
-      -limit,
-      limit,
+      -railLimit,
+      railLimit,
       31,
       road,
       c,
@@ -860,7 +868,7 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
   }
   const half = (i: number) => (principal(i) ? 0.49 : 0.255)
   for (let i = 0; i <= 31; i++) {
-    const z = (i - 15.5) * ironPitch,
+    const z = post(i),
       h = road(z),
       big = principal(i),
       d = half(i) * 2,
@@ -882,8 +890,8 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
           [20.442, 0.227],
           [20.106, 0.295],
         ],
-        z - dz,
-        z + dz,
+        Math.max(-railLimit, z - dz),
+        Math.min(railLimit, z + dz),
         1,
         road,
         iron,
@@ -909,10 +917,8 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
         big ? bronze : iron,
       )
     }
-    if (i < 31) balusters(z + half(i), z + ironPitch - half(i + 1), 9)
+    if (i < 31) balusters(z + half(i), post(i + 1) - half(i + 1), 9)
   }
-  balusters(-lampFoot, -53.5 - half(0), 4)
-  balusters(53.5 + half(31), lampFoot, 4)
 
   function balusters(start: number, end: number, count: number) {
     const step = (end - start) / count
@@ -990,8 +996,8 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
       // of the arch in 751, x=1995–3965 y=2900–3575. Pitch is estimated.
       const flange = i ? 0.76 : 0.38
       span(rect(i ? x : flange / 2, -0.012, flange, 0.103), 0x354043)
-      for (let j = 1; j < 62; j++) {
-        const z = ((j - 31) * ironPitch) / 2
+      for (let j = -29; j <= 29; j++) {
+        const z = (j * ironPitch) / 2
         block(
           i ? x : flange / 2,
           archSoffit(z) + 0.056,
@@ -1093,7 +1099,7 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
     0x171e1e,
     false,
   )
-  for (let i = 0; i <= 31; i++) {
+  for (let i = 1; i <= 30; i++) {
     const z = (i - 15.5) * ironPitch,
       y = ribTop(z) - 0.2,
       top = road(z) - 0.75
@@ -1249,13 +1255,13 @@ function spandrels(
     road,
     shadow,
   )
-  for (let i = 0; i <= 31; i++) {
+  for (let i = 1; i <= 30; i++) {
     const a = (i - 15.5) * ironPitch,
       b = a + ironPitch,
       base = ribTop(a) - 0.04,
       h = road(a),
       rise = h - base
-    block(edge, base, a, 0.61, rise - 0.45, 0.43, iron)
+    if (rise > 0.45) block(edge, base, a, 0.61, rise - 0.45, 0.43, iron)
     if (detail) {
       const span = lampCentres.some((z) => Math.abs(z - Math.abs(a)) < 0.001) ? 0.51 : 0.307
       const profile: Pair[] = [
@@ -1321,7 +1327,7 @@ function spandrels(
         // Below the shell a recessed, flaring support bridges the two
         // volutes. Michel Petit's frontal detail separates it from the ties.
         const flare = (offset: number) =>
-          a + offset * ((i === 0 || i === 31) && a * offset > 0 ? 0.75 : 1)
+          a + offset * ((i === 1 || i === 30) && a * offset > 0 ? 0.75 : 1)
         strip(
           [
             [-1.394, 0.216, 20.221],
@@ -1369,7 +1375,7 @@ function spandrels(
       }
       rosette(20.263, h - 1.365, a, 0.084, brass)
       for (const s of [-1, 1]) {
-        if ((s < 0 && i === 0) || (s > 0 && i === 31)) continue
+        if ((s < 0 && i === 1) || (s > 0 && i === 30)) continue
         for (let k = 0; k < 3; k++) {
           leaf(20.271, h - 1.37, a, 0.097 * (k - 1), s * (k === 1 ? 0.151 : 0.113), 0.046, brass)
           leaf(
@@ -1425,7 +1431,7 @@ function spandrels(
         )
       }
     }
-    if (i === 31) break
+    if (i === 30) break
     // A shallow scallop above each swag silhouettes against the dark recess.
     const y = (z: number) => road(z) - 0.864 - 0.197 * (((z - a) / (b - a)) * 2 - 1) ** 2
     if (detail) {
@@ -1482,7 +1488,8 @@ function spandrels(
 }
 
 // A camera well inside the footway cannot see the outside web. All its
-// vertices are below the deck by >= 0.10 m and |x| <= 20.65 m. Even for
+// vertices are below the iron datum by >= 0.10 m and |x| <= 20.65 m
+// in casting space. The transverse scale increases the inboard margin. Even for
 // the outermost tip a ray from 3.5 m above the road crosses x=20 at most
 // 0.252 m above it, inside the 0.365 m high solid sill. Camber along z
 // is concave, so intermediate deck heights can only increase the cover.
@@ -1490,8 +1497,10 @@ function spandrels(
 export const underBridge = 10
 export function visibleIron(camera: T.Camera) {
   const { x, y, z } = camera.position
-  const h = y - road(z)
-  if (Math.abs(x) <= 14 && Math.abs(z) <= 50 && h > 0 && h <= 3.5) camera.layers.disable(underBridge)
+  const b = station(x, z)
+  const h = y - road(b)
+  if (Math.abs(transverse(x, z)) <= 14 && Math.abs(b) <= 50 && h > 0 && h <= 3.5)
+    camera.layers.disable(underBridge)
   else camera.layers.enable(underBridge)
 }
 
@@ -1563,7 +1572,16 @@ export function bridgeIron(scene: T.Scene) {
     const geometry = castingSide.geometry()
     for (const side of [-1, 1]) {
       const mesh = new T.Mesh(geometry, metal)
-      mesh.rotation.y = side < 0 ? Math.PI : 0
+      // The skew acts across the whole bridge, including the transverse
+      // webs. A mirrored half turns about the vertical, preserving winding.
+      const u = bridgePoint((side * railOffset) / edge, 0)
+      const b = bridgePoint(0, side)
+      mesh.matrixAutoUpdate = false
+      mesh.matrix.makeBasis(
+        new T.Vector3(u.x, 0, u.z),
+        new T.Vector3(0, 1, 0),
+        new T.Vector3(b.x, 0, b.z),
+      )
       mesh.receiveShadow = true
       mesh.castShadow = detail
       mesh.layers.set(layer)

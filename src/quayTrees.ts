@@ -6,14 +6,14 @@ import type { Planting } from './foliage.ts'
 // scale a nominal 12 m tree. Angles and spread are fixed for repeatability.
 export const upstreamRow: Record<number, Planting> = {
   42: { x: 42, z: 61.8, height: 11.5, angle: 6.07976, width: 0.94984 },
-  52: { x: 52, z: 60.8, height: 13.6, angle: 3.00197, width: 0.88011 },
+  52: { x: 52, z: 60.8, height: 14.6, angle: 3.00197, width: 0.88011 },
   67: { x: 67, z: 59.3, height: 13.86, angle: 1.41091, width: 1.07777 },
   // Move the 150 m station east to clear the end of the Vitrail roof.
   150: { x: 155.6, z: 46.44, height: 18.2, angle: 4.37218, width: 0.99414 },
-  165: { x: 165, z: 45.5, height: 18.93, angle: 1.00624, width: 0.99457 },
+  165: { x: 165, z: 45.5, height: 20.5, angle: 1.00624, width: 0.99457 },
   180: { x: 180, z: 44, height: 19.2, angle: 2.41844, width: 0.86768 },
   195: { x: 195, z: 42.5, height: 17.68, angle: 2.02907, width: 1.04036 },
   210: { x: 210, z: 41, height: 15.78, angle: 6.00264, width: 1.09696 },
   225: { x: 225, z: 39.5, height: 11.5, angle: 5.51402, width: 1.06966 },
 }
-export const upstreamCrown: Planting = { x: 162, z: 56.84, height: 19.85, width: 1.035, angle: 2.9 }
+export const upstreamCrown: Planting = { x: 162, z: 56.84, height: 21.45, width: 1.035, angle: 2.9 }

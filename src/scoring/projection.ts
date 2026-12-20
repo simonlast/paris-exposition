@@ -11,7 +11,7 @@ export function projectMesh(mesh: T.Mesh, m: Match, crop: Crop) {
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.setViewOffset(crop.width, crop.height, crop.x, crop.y - m.shift * crop.height, crop.w, crop.h)
   camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
   camera.updateMatrixWorld()
   mesh.updateWorldMatrix(true, false)
   const transform = new T.Matrix4()

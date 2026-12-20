@@ -26,6 +26,7 @@ import {
   pick,
   zinc,
 } from './kit'
+import { poiretCoping } from './quayBoat.ts'
 import { banks, walkable } from './model'
 import { lamp } from './bridge'
 
@@ -99,33 +100,35 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     group(0, 0, s * 56, -5.71059, () => {
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
-      const depth = s > 0 ? 17.55 : 18.75
+      const depth = s > 0 ? 21.4 : 22.1
       groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
+      // Upper walks behind the portal studies, at the edge of the cutting.
+      groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, 0xd8c6a8)
       if (s > 0) {
         for (const [a, b] of [
           [-1600, -92],
-          [-3, 1600],
+          [27, 1600],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
         box(-78.5, -9, 5.5, 27, 3.12, 11, 0xcbbca3)
         groundBox(-78.5, -9, (11 + depth) / 2, 27, 9, depth - 11, 0xd8c6a8)
-        box(-34, -9, depth / 2, 62, 1.985, depth, 0xa99880)
-        box(-34, -7.1, depth + 0.02, 62, 7.1, 0.08, stone)
+        box(-19, -9, depth / 2, 92, 3.015, depth, 0xa99880)
+        box(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
       } else {
         for (const [a, b] of [
           [-1600, -68],
-          [-3, 1600],
+          [27, 1600],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, 0xd8c6a8)
           box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
         }
-        box(-35.5, -9, -depth / 2, 65, 2.015, depth + 0.02, 0xb9a482)
+        box(-20.5, -9, -depth / 2, 95, 3.015, depth + 0.02, 0xb9a482)
         box(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
       }
       if (s > 0)
         for (const [a, b] of [
           [-1200, -92],
-          [-3, 1200],
+          [27, 1200],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       for (const x of [-580, 581]) {
@@ -146,13 +149,16 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           return
         }
         const landing = s > 0 && k < 0
-        if (landing) box(99, -9, -0.38, 38, 1.985, 0.93, 0xcbbca3)
+        if (landing) box(99, -9, -0.38, 38, 3.025, 0.93, 0xcbbca3)
         else box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
-        if (landing) box(-12, -9, -3.4, 183, 3.12, 6.9, 0xcbbca3)
-        box(landing ? -12 : 0, -6.25, -s * 6.8, landing ? 182 : 206, 0.52, 0.39, trim)
+        // The landing narrows beside Poiret's three barges. Keep its back
+        // edge on the embankment and overlap the short strip at x ≈ −53.
+        const coping = landing ? poiretCoping : 6.8
+        if (landing) box(-11.65, -9, -coping / 2, 183.7, 3.12, coping + 0.1, 0xcbbca3)
+        box(landing ? -12 : 0, -6.25, -s * coping, landing ? 182 : 206, 0.52, 0.39, trim)
         for (let i = -101; i <= 103; i += 5) {
           if (!(s > 0 && k < 0 && i > 41)) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
-          if (!landing || i < 41) box(i, -5.92, -s * 6, 0.37, 0.54, 0.4, dark)
+          if (!landing || i < 41) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
         }
         const cut = s > 0 && k < 0 ? 62 : 0
         for (let i = 1; i <= 7; i++) box(-cut / 2, -i * 0.81, -s * 0.27, 206 - cut, 0.05, 0.31, 0x9c846e)

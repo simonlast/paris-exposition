@@ -30,9 +30,9 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
   >()
   const base = new T.Matrix4(),
     obj = new T.Object3D()
-  function at(x: number, y: number, z: number, angle: number, widthScale = 1) {
+  function at(x: number, y: number, z: number, angle: number, widthScale = 1, heightScale = 1) {
     base.makeRotationY(angle).setPosition(x, y, z)
-    if (widthScale !== 1) base.scale(obj.scale.set(widthScale, 1, 1))
+    if (widthScale !== 1 || heightScale !== 1) base.scale(obj.scale.set(widthScale, heightScale, 1))
   }
   function put(
     geo: T.BufferGeometry,
@@ -255,17 +255,27 @@ function block(
       for (const i of both) put(cube, bronze, iron, i * 1.77, 2.423, 0.975, 0.019, 0.019, 2.008, -0.264)
     }
   }
+  // The southern portal begins just above its impost. Tie the two short
+  // returns to the same absolute level despite the changing footway height.
+  function southReturn(z: number) {
+    const p = portals.south
+    const adjacent = Math.abs(Math.abs(z - p.center) - p.half) < 0.001
+    const projection = adjacent && side < 0 ? p.westProjection : 0
+    const height = adjacent ? (p.impost + deck(0, p.center) - deck(0, z)) / 4.17 : 1
+    return { projection, height }
+  }
   function end(z: number, dir: number, detail: boolean) {
     const y = deck(0, z),
       delza = detail && side === 1 && dir === 1,
       lina = detail && side === -1 && dir === -1
     const { at, put } = delza ? facade : b
-    at(side * 11.25, y, z, dir > 0 ? 0 : Math.PI)
+    const { projection, height } = southReturn(z)
+    at(side * 11.25 - projection / 2, y, z, dir > 0 ? 0 : Math.PI, 1, height)
     const plaster = delza ? 0xd0c5b4 : wall
-    put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
-    put(cube, stucco, delza ? 0xc1b8ac : ivory, 0, 4.183, -0.181, 5.648, 0.132, 0.551)
+    put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5 + projection, 1.039, 0.615)
+    put(cube, stucco, delza ? 0xc1b8ac : ivory, 0, 4.183, -0.181, 5.648 + projection, 0.132, 0.551)
     const half = delza ? delzaFrame.width / 2 : 1.472
-    const jamb = 2.75 - half
+    const jamb = 2.75 + projection / 2 - half
     for (const i of both) {
       put(
         cube,
@@ -360,13 +370,15 @@ function block(
       for (const k of both) {
         const z = s * (k < 0 ? a : e),
           Y = deck(0, z)
-        at(x, Y, z, (dir * Math.PI) / 2)
+        const { projection, height } = southReturn(z)
+        const lip = dir < 0 ? projection : 0
+        at(x - lip, Y, z, (dir * Math.PI) / 2, 1, height)
         const step = k * s * dir
         const delzaReturn = side === 1 && z === -6.75
         // Stop the side wall behind the rearmost surface of the carving.
         const linaReturn = side === -1 && z === 6.75 && dir === 1
         const setback = delzaReturn ? returnSetback : 0
-        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : linaReturn ? 1.09 : 1.226
+        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : linaReturn ? 1.09 : 1.226 + lip
         put(
           cube,
           stucco,
@@ -396,7 +408,9 @@ function block(
               0.116,
             )
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
-        put(cube, stucco, ivory, step * 1.39, 4.174, -0.037, 2.802, 0.132, 0.32)
+        // Cross the end seam under the southern return up to the pier.
+        const moulding = !long && s > 0 && k < 0 ? 3.12 : 2.802
+        put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
     end(s * a, -s, long && a < 10)
@@ -405,24 +419,25 @@ function block(
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
   for (const opening of Object.values(portals)) {
-    const { center, half, flat, high } = opening
+    const { center, half, flat, high, spring: low, impost } = opening
+    const projection = side < 0 ? opening.westProjection : 0
     const profile = (d: number) => arcProfile(opening, d)
     const y = deck(0, center),
-      low = 5.112,
-      edge = half + 2.67
+      face = profile(0),
+      edge = face[face.length - 1].x
     const soffit = [
-      new T.Vector2(-edge, 4.17),
-      new T.Vector2(-half, 4.17),
+      new T.Vector2(-edge, impost),
+      new T.Vector2(-half, impost),
       new T.Vector2(-half, low),
       ...line(flat, high),
       new T.Vector2(half, low),
-      new T.Vector2(half, 4.17),
-      new T.Vector2(edge, 4.17),
+      new T.Vector2(half, impost),
+      new T.Vector2(edge, impost),
     ]
-    at(side * 11.25, y, center, Math.PI / 2)
-    put(casting(profile(0), soffit), stucco, wall, 0, 0, 0, 1, 1, 5.5)
-    put(casting(profile(0.15), profile(-0.144)), stucco, ivory, 0, 0, 0, 1, 1, 5.776)
-    put(casting(profile(-0.228), profile(-0.426)), stucco, ivory, 0, 0, 0, 1, 1, 5.621)
+    at(side * 11.25 - projection / 2, y, center, Math.PI / 2)
+    put(casting(face, soffit), stucco, wall, 0, 0, 0, 1, 1, 5.5 + projection)
+    put(casting(profile(0.15), profile(-0.144)), stucco, ivory, 0, 0, 0, 1, 1, 5.776 + projection)
+    put(casting(profile(-0.228), profile(-0.426)), stucco, ivory, 0, 0, 0, 1, 1, 5.621 + projection)
     const points = soffit.slice(2, -2)
     for (let j = 0; j < 3; j++) {
       const a = points[j],
@@ -487,7 +502,7 @@ function block(
       }
     }
     for (const k of both) {
-      at(side * 11.25 + k * 2.75, y, center, (k * Math.PI) / 2)
+      at(side * 11.25 + k * 2.75 - (k < 0 ? projection : 0), y, center, (k * Math.PI) / 2)
       const rim = profile(-0.215)
       for (const { x, y } of lampStations(rim)) {
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)

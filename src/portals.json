@@ -1,5 +1,5 @@
 {
-  "central": { "center": 0, "half": 6.75, "flat": 2.12, "high": 8.24, "crown": 2.39 },
-  "north": { "center": -49.875, "half": 2.625, "flat": 1.16, "high": 6.73, "crown": 1.5 },
-  "south": { "center": 49.875, "half": 4.3, "flat": 2.06, "high": 6.73, "crown": 2.65 }
+  "central": { "center": 0, "half": 6.75, "flat": 2.12, "high": 8.24, "crown": 2.39, "spring": 5.112, "impost": 4.17, "westProjection": 0 },
+  "north": { "center": -49.875, "half": 2.625, "flat": 1.16, "high": 6.73, "crown": 1.5, "spring": 5.112, "impost": 4.17, "westProjection": 0 },
+  "south": { "center": 49.875, "half": 4.2, "flat": 2, "high": 5.88, "crown": 2.56, "spring": 3.86, "impost": 3.57, "westProjection": 0.54 }
 }

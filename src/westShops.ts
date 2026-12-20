@@ -86,8 +86,8 @@ export function pairedShop(
       metal(x, 1.825 + i * 0.481, -0.208, 1.079, 0.046, 0.047)
     }
     bar(stone, 0x837258, x, 1.825, -0.229, 1.027, 0.944, 0.027)
-    metal(0.561, 3.38, 0.013, 2.075, 0.534, 0.102, 0x443833)
-    text('SIEGEL', offset + 0.561, 3.4, 0.077, 1.882, 0.493)
+    metal(0.561, 3.43, 0.013, 2.075, 0.534, 0.102, 0x443833)
+    text('SIEGEL', offset + 0.561, 3.45, 0.077, 1.882, 0.493)
   } else if (south) {
     // Vertical fragment only. Nothing beyond ECKER FILS is legible.
     const x = 1.292

@@ -1,6 +1,6 @@
 # La Renommée de la Guerre
 
-Only the downstream left-bank pylon, at x −24.41 m and z 67.49 m in the model, carries this group. The [Ministère de la Culture](https://pop.culture.gouv.fr/notice/memoire/AP22R000744) identifies the position and Léopold Steiner. [Paris Musées](https://www.parismuseescollections.paris.fr/fr/musee-jean-moulin/oeuvres/cyclistes-autour-de-barriereselements-cointet-portes-belges-barrant-le) credits Eugène Gantzlin with its completion. The trumpeter holds the reins in her right hand and the long trumpet in her left. That pairing distinguishes this silhouette even where a file title uses “Industry”.
+Only the downstream left-bank pylon, at x −24.196 m and z 70.743 m in the [four-cap frame](bridge-survey/axes/README.md), carries this group. The [Ministère de la Culture](https://pop.culture.gouv.fr/notice/memoire/AP22R000744) identifies the position and Léopold Steiner. [Paris Musées](https://www.parismuseescollections.paris.fr/fr/musee-jean-moulin/oeuvres/cyclistes-autour-de-barriereselements-cointet-portes-belges-barrant-le) credits Eugène Gantzlin with its completion. The trumpeter holds the reins in her right hand and the long trumpet in her left. That pairing distinguishes this silhouette even where a file title uses “Industry”.
 
 ## Photographs from the exhibition
 
@@ -8,7 +8,7 @@ Only the downstream left-bank pylon, at x −24.41 m and z 67.49 m in the model,
 - [Agence Rol, 21 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145055r), BnF, public domain. Use the farther of the two left-bank groups at x 2670–2930, y 1975–2165 on `750.jpg` (8488 × 6138). Looking from the opposite direction, the upper wing now extends right, with the trumpet bell isolated against the sky on the left. Reserve this view for a second check.
 - [Roger Dumas, A45593S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-lambert-sur-la-terrasse-de-la-gare-et-pavillon-du-gant-vue-vers-le-pont-alexandre-iii/617a7a42cf8b8968b337a3bc), 22 June 1925, musée départemental Albert-Kahn, CC BY-SA 4.0. On the full 2560 × 1900 scan, the extreme left edge at x 75–265, y 710–907 shows the right wing and figure. The plate edge hides the opposite wing.
 
-The A73764X camera projects the pylon axis at x 2041 px, with 24.4 px per metre near its top. The group runs roughly from y 411 to 534 px, about 5 m in apparent height. The current 17.02 m support projects at y 552, below the apparent base of the gilding. Check the intervening pale plinth separately. These are estimates from an oblique photograph. The 751 quay view crops this group out.
+The revised A73764X camera projects the pylon axis at x 2034 px, with about 24 px per metre near its top. The group runs roughly from y 411 to 534 px, about 5 m in apparent height. The [surveyed casting](bridge-survey/southwest/README.md) seats at +18.99 m, projecting to y 522 at its origin. These are estimates from an oblique photograph. The 751 quay view crops this group out.
 
 ## High-resolution checks
 

@@ -17,7 +17,12 @@ import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
 
 // The offline sky integrator needs the same seeded construction order as a walk.
-export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) {
+export function district(
+  scene: T.Scene,
+  finishes: Finishes,
+  leaves: T.Texture,
+  gilding: T.BufferGeometry[],
+) {
   probe?.begin('city')
   bridge(scene)
   const updateLamps = bridgeLights(scene)
@@ -84,10 +89,10 @@ export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) 
   })
   probe?.end()
   probe?.begin('street')
-  pylon(scene, finishes.stucco)
-  quay(scene, finishes.stucco)
+  pylon(scene, finishes.stucco, gilding)
+  const passage = quay(scene, finishes.stucco)
   const reflectStreet = street(scene, finishes)
   probe?.end()
 
-  return { updateLamps, advanceTrees, reflectStreet }
+  return { updateLamps, advanceTrees, reflectStreet, passage }
 }
