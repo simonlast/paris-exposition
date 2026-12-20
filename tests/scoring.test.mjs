@@ -58,7 +58,7 @@ test('The independent reviews remain attached to the mesh and camera that were j
     .digest('hex')
   assert.equal(
     fingerprint,
-    '7a57099373b667009e4e4c0fc3c8f148c44e8570f3f4a005af8e949f44ffb9ef',
+    '75de59fa81db7fa93528eda6065295d154d04de278fcf3e4d6dba60d1589add6',
     'Re-run the visual review before publishing scores for changed geometry',
   )
   const result = pose(landmarks, projection.marks, Math.round(0.03 * evidenceHeight))
@@ -69,4 +69,15 @@ test('The independent reviews remain attached to the mesh and camera that were j
     ),
   )
   assert.ok(result.relative <= result.median)
+})
+
+test('SW cast agrees with Rol and the camera kept out of pose fitting', () => {
+  const model = casting()
+  const measured = pose(landmarks, model.marks, 16)
+  assert.equal(measured.hits, 11)
+  assert.ok(measured.median < 9)
+  const independent = model.views.find((v) => v.id === 'F')
+  assert.equal(independent.fit.hits, 10)
+  assert.ok(independent.fit.median < 6.5)
+  assert.equal(model.views.find((v) => v.id === 'E').role, 'Uncertain corner')
 })

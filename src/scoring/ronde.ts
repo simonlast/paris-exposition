@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { projectPoint } from './camera.ts'
+import { pose } from './metrics.ts'
+import checks from '../../research/measurements/checks.json' with { type: 'json' }
 import { bridgeCandelabra } from '../bridgeCandelabrum.ts'
 import { matches } from '../matches.ts'
 import { projectMesh } from './projection.ts'
@@ -16,7 +19,30 @@ export function casting() {
   scene.updateMatrixWorld()
   lamp.update(eye)
   const metal = lamp.levels[lamp.getCurrentLevel()].object.children[1] as T.Mesh
-  return projectMesh(metal, plate, crop)
+  const projection = projectMesh(metal, plate, crop)
+  // Compare the same marked cross-sections in additional calibrated cameras.
+  // The camera matrices already include the study-to-model height transform.
+  const vertices = metal.geometry.getAttribute('position')
+  const local = Object.fromEntries(
+    Object.entries(metal.geometry.userData.marks as Record<string, [number, number]>).map(
+      ([name, [start, count]]) => {
+        const centre = new T.Vector3()
+        const p = new T.Vector3()
+        for (let i = start; i < start + count; i++) centre.add(p.fromBufferAttribute(vertices, i))
+        return [name, centre.divideScalar(count).toArray()]
+      },
+    ),
+  )
+  const views = checks.map(({ id, source, url, role, matrix, marks }) => {
+    const points = Object.entries(marks).map(([id, p]) => ({
+      id,
+      label: id,
+      point: p as [number, number],
+    }))
+    const projected = Object.fromEntries(points.map(({ id }) => [id, projectPoint(matrix, local[id])]))
+    return { id, source, url, role, fit: pose(points, projected, 12) }
+  })
+  return { ...projection, views }
 }
 
 // Annotations on the full Rol scan, relative to the rectangle above.

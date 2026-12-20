@@ -5,8 +5,8 @@ import { world } from '../world'
 import { silhouette } from './projection'
 import { pose, compareMasks } from './metrics'
 import { casting, crop, outline, landmarks, plate, evidenceHeight } from './ronde'
-import a from '../../research/reviews/ronde-751.json'
-import b from '../../research/reviews/ronde-751-b.json'
+import a from '../../research/reviews/ronde-751-r4a.json'
+import b from '../../research/reviews/ronde-751-r4b.json'
 
 const { w, h } = crop
 const app = document.querySelector('#app')!
@@ -83,12 +83,18 @@ async function measure() {
     <label id="blend" hidden>Photo <input type="range" value="50" aria-label="Model opacity"> Model</label>
     <p class="diagnosis">The central head sits ${offset(lean('point'))} of the ankle midpoint in the photograph and ${offset(lean('model'))} in the model. After correcting the median offset, ${size - fit.shiftedHits} of ${size} landmarks miss the tolerance.</p>
     <details id="points"><summary>Landmark errors &nbsp; · &nbsp; ${size} points</summary>
-    <p>Moving the whole model ${Math.round(Math.abs(fit.dx))} px ${fit.dx > 0 ? 'left' : 'right'} and ${Math.round(Math.abs(fit.dy))} px ${fit.dy > 0 ? 'up' : 'down'} removes the median offset. Only ${fit.shiftedHits} of ${size} then fall within tolerance. This diagnostic never changes the reported scores.</p>
+    <p>Moving the whole model ${Math.round(Math.abs(fit.dx))} px ${fit.dx > 0 ? 'left' : 'right'} and ${Math.round(Math.abs(fit.dy))} px ${fit.dy > 0 ? 'up' : 'down'} removes the median offset. ${fit.shiftedHits} of ${size} then fall within tolerance. This diagnostic never changes the reported scores.</p>
     <table><thead><tr><th>Feature</th><th>Original</th><th>After shift</th></tr></thead><tbody>
     ${fit.rows.map((p, i) => `<tr><td><button data-point="${i}">${i + 1} &nbsp; ${p.label}</button></td><td>${p.error.toFixed(1)} px</td><td>${p.relative.toFixed(1)} px</td></tr>`).join('')}</tbody></table>
     </details>
+    <p>On the first casting, 0 of 11 landmarks were within tolerance. The median error was 53 px, overlap was 64% and boundary F1 was 20%.</p>
+    <details id="angles"><summary>Three additional viewpoints</summary>
+    <p>Each linked photograph is measured at a height of 830 px. The camera fits share an estimated height correction. The final column removes the median displacement as a separate diagnostic. The uncertain corner is exploratory and may show a different casting.</p>
+    <table><thead><tr><th>Source</th><th>Within 12 px</th><th>Median</th><th>After shift</th></tr></thead><tbody>
+    ${projection.views.map(({ id, url, source, role, fit: r }) => `<tr><td><a href="${url}" title="${source}">${id} · ${role} ↗</a></td><td>${r.hits} / ${r.rows.length}</td><td>${r.median.toFixed(1)} px</td><td>${r.relative.toFixed(1)} px</td></tr>`).join('')}
+    </tbody></table></details>
     <h2>Independent critique</h2>
-    <p>Round two &nbsp; · &nbsp; Each reviewer judged the same casting independently. The two ratings stay separate. A blocking observation keeps the sculpture open.</p>
+    <p>Round four &nbsp; · &nbsp; Each reviewer judged the same casting independently. The two ratings stay separate. A blocking observation keeps the sculpture open.</p>
     <div class="reports">${reviews.map((r, i) => `<article><small>Reviewer ${'AB'[i]}</small><p>${r.verdict}</p></article>`).join('')}</div>
     <a href="${go(castingCamera)}">Inspect the figures from the deck ↗</a>
     <p class="scale">0 &nbsp; Absent or contradicted &nbsp; · &nbsp; 1 &nbsp; Coarse &nbsp; · &nbsp; 2 &nbsp; Partial &nbsp; · &nbsp; 3 &nbsp; Close &nbsp; · &nbsp; 4 &nbsp; Indistinguishable at source resolution</p>

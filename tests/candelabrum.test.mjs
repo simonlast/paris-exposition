@@ -76,11 +76,18 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
   const front = lower.filter(([x]) => x > 540 && x < 685)
   const frontTop = Math.min(...front.map(([, y]) => y))
   assert.ok(Math.abs(frontTop - 480) < 30)
-  // A single shared low-detail model per reflection regardless of eye distance.
+  // The southwest has independent geometry. Each reflection must use the
+  // coarse mesh of the corresponding casting, including the other three.
+  for (const level of lamp.levels) for (const part of level.object.children) closed(part.geometry)
+  assert.notEqual(
+    lamp.levels[2].object.children[1].geometry,
+    lamps[0].levels[2].object.children[1].geometry,
+  )
   const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity))
   assert.equal(mirrors.length, 4)
   for (const mirror of mirrors) {
-    assert.equal(mirror.children[1].geometry, lamp.levels[2].object.children[1].geometry)
+    const matching = lamps.find((o) => o.position.equals(mirror.position))
+    assert.equal(mirror.children[1].geometry, matching.levels[2].object.children[1].geometry)
     assert.ok(!mirror.children[1].layers.isEnabled(closeCity))
   }
 })

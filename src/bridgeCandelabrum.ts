@@ -1,3 +1,4 @@
+import { bronzeGroup } from './ronde.ts'
 import { smooth } from './geometry/normals.ts'
 import * as T from 'three'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -8,7 +9,7 @@ import { deck } from './model.ts'
 // commons:File:0_Lampadaire_du_Pont_Alexandre_III_-_Ronde_des_amours.JPG.
 // Measurements relative to the deck are estimates. No photographic textures.
 type Detail = 0 | 1 | 2
-type Knot = [number, number, number, number, number?] // x,y,z,radius, optional second radius
+export type Knot = [number, number, number, number, number?] // x,y,z,radius, optional second radius
 const tau = Math.PI * 2
 const { sin, cos } = Math
 const bronze = 0x594b42,
@@ -89,7 +90,7 @@ function circle(sides: number) {
 
 // Loft rings along a variable section. Carry one tangent-plane axis along
 // the sweep so that narrow leaves keep their edge through an overturned tip.
-class Foundry {
+export class Foundry {
   p: Float32Array
   c: Float32Array
   index: Uint16Array
@@ -800,7 +801,7 @@ function ronde(b: Foundry, i: number) {
     }
 }
 
-function stem(b: Foundry, big: boolean) {
+function stem(b: Foundry, big: boolean, sw: boolean) {
   const full = b.detail === 2
   const count = b.sides(32)
   if (big) {
@@ -808,11 +809,11 @@ function stem(b: Foundry, big: boolean) {
       0,
       0,
       [
-        [2.034, 1.19],
-        [2.12, 1.19],
-        [2.161, 1.148],
-        [2.171, 0.985],
-        [2.197, 0.46],
+        [sw ? 2.29 : 2.034, sw ? 1.104 : 1.19],
+        [sw ? 2.376 : 2.12, sw ? 1.104 : 1.19],
+        [sw ? 2.417 : 2.161, sw ? 1.07 : 1.148],
+        [sw ? 2.43 : 2.171, sw ? 0.917 : 0.985],
+        [sw ? 2.45 : 2.197, 0.46],
       ],
       bronze,
       4,
@@ -824,9 +825,9 @@ function stem(b: Foundry, big: boolean) {
       0,
       0,
       [
-        [2.14, 0.547],
-        [2.32, 0.539],
-        [2.34, 0.44],
+        [sw ? 2.358 : 2.14, 0.547],
+        [sw ? 2.48 : 2.32, 0.539],
+        [sw ? 2.5 : 2.34, 0.44],
         [2.68, 0.41],
         [2.765, 0.45],
         [2.819, 0.46],
@@ -857,7 +858,8 @@ function stem(b: Foundry, big: boolean) {
       bronze,
       count,
     )
-    for (let i = 0; i < 4; i++) ronde(b, i)
+    if (sw) bronzeGroup(b, bronze, aged)
+    else for (let i = 0; i < 4; i++) ronde(b, i)
   } else {
     b.turn(
       0,
@@ -960,7 +962,7 @@ function stem(b: Foundry, big: boolean) {
   }
 }
 
-function plinth(stone: Foundry) {
+function plinth(stone: Foundry, sw: boolean) {
   stone.turn(
     0,
     0,
@@ -979,7 +981,7 @@ function plinth(stone: Foundry) {
       [2, 0.94],
       [2.035, 0.91],
       [2.055, 0.001],
-    ].map(([h, w]) => [h, w * Math.SQRT2]),
+    ].map(([h, w]) => [sw && h > 1.42 ? h + (h - 1.42) * 0.4 : h, w * Math.SQRT2]),
     0xcdc0a9,
     4,
     0,
@@ -988,18 +990,21 @@ function plinth(stone: Foundry) {
   )
 }
 
-export function standard(pedestal: boolean, level: Detail) {
+export function standard(pedestal: boolean, level: Detail, sw = false) {
   const group = new T.Group()
   // Conservative vertex capacities avoid growing and copying JS arrays during
   // city construction. BufferAttribute exposes only the filled prefix.
-  const b = new Foundry(level, (pedestal ? [1600, 10000, 34000] : [1024, 4700, 12200])[level])
+  const b = new Foundry(
+    level,
+    (sw ? [16000, 24000, 54000] : pedestal ? [1600, 10000, 34000] : [1024, 4700, 12200])[level],
+  )
   const g = new Foundry(level, (pedestal ? [320, 1400, 14000] : [150, 750, 10800])[level])
   if (pedestal) {
     const s = new Foundry(level, 64)
-    plinth(s)
+    plinth(s, sw)
     group.add(s.finish(lime))
   }
-  stem(b, pedestal)
+  stem(b, pedestal, sw)
   b.yaw = 0
   lantern(b, g, 0, pedestal ? 7.98 : 3.58, pedestal ? 0.536 : 0.386, true)
   const firstB = b.used,
@@ -1020,12 +1025,13 @@ export function bridgeCandelabra(scene: T.Scene) {
       const lod = new T.LOD()
       lod.position.set(x, deck(x, z), z)
       lod.layers.set(closeCity)
-      templates.forEach((g, i) => {
+      const local = x < 0 && z > 0 ? ([2, 1, 0] as const).map((k) => standard(true, k, true)) : templates
+      local.forEach((g, i) => {
         const copy = g.clone()
         copy.traverse((o) => o.layers.set(closeCity))
         lod.addLevel(copy, [0, 23, 47][i], 0.06)
       })
-      const reflection = templates[2].clone()
+      const reflection = local[2].clone()
       reflection.position.copy(lod.position)
       reflection.traverse((o) => {
         o.layers.set(reflectedCity)

@@ -1,0 +1,32 @@
+{
+  "reviewer": "Independent review of the southwest bronze, fourth round",
+  "reference": "Agence Rol 751 and matched simulation, checked against Jean-Pol Grandmont’s 2011 detail, Делфина’s 2013 view and four simulated views from the bridge.",
+  "verdict": "The raised leg now reads separately from the planted foot. At walking distance the arm joints, the abrupt ankle bends and the repeated garland elements still break the impression of a continuous casting.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 2,
+      "evidence": "The lifted foot on the left now clears the base. The shin projects diagonally across another leg in the matched view. In the west view the narrow foot turns abruptly out at the heel. The bent forearm across the torso is still a straight tube.",
+      "next": "Follow the shin into the ankle, turn the instep into the toes and blend the bent arm into the shoulder. Compare those profiles from below and from the west."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 2,
+      "evidence": "The three heads and the extended right arm read close to Rol. The legs are crowded together below the pole holder. Bronze still fills much of the light gap between the temple and the shaft. Below the right hand the edge draws inward too early.",
+      "next": "Separate the pole, arm and shaft in the matched view. Check the garland and right knee together at the second angle before adding volume."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 2,
+      "evidence": "The fingers around the stem and leaves under the right hand are easier to distinguish. The garland remains a row of evenly spaced bulbs. Looking up from the east, the fish has a straight slit for a mouth. From below its fin resolves into a few smooth lobes where the close photograph shows ribs.",
+      "next": "Trace the finger overlaps and leaf clusters individually. Use the visible lip crease and fin ridges to build the fish profile."
+    },
+    {
+      "label": "Material and light",
+      "score": 2,
+      "evidence": "The west view picks up warm highlights on the cheek, calf and shaft. The highlights stop abruptly at the elbow and make the separate hair ridges conspicuous. In the east view the raised leg and the garland lose much of their relief against the backlit shaft.",
+      "next": "Check joint shading in raking light. Compare worn edges with recessed bronze from both sides after the shapes are continuous."
+    }
+  ],
+  "uncertainty": "Rol resolves gesture and large openings better than fingers. Modern views share similar directions and later surface wear. The back of the cast, the isolated outline of the fish and the depth of the garland are weakly constrained."
+}

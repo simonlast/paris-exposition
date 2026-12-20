@@ -54,3 +54,23 @@ The table lists surface points, including folds and ornament. Image coordinates 
 The Rol camera was outside the calibration. Placing the uncorrected local frame at the current southwest lamp centre and deck height projects the bronze underside near y = 2597–2609 on the full plate, roughly 55–70 px below the photographed edge. The fitted finial reaches y ≈ 1329 against about 1180 in the photograph. A uniform vertical offset cannot reconcile both. Retain the matched plate camera and keep those discrepancies visible while checking footprint, height and orientation separately.
 
 A two-view depth sweep recovered disconnected patches on textured edges. It did not recover a complete sculpted surface. A second southwest oblique with clear feet, shaft and full square cap would help identify the missing poses. A surveyed cap width would separate model scale from camera distance.
+
+### Scale check from the two bridge cameras
+
+Project all four lower corners at the southwest lamp location using the deck height, camera shift and orientation from each matched photograph. In Rol the current 1.683 m square spans 521 px. The photographed edge near y = 2560 runs approximately from x = 6818 to 7300. The width ratio suggests a **1.56 m** side. In [A73764X](../public/photos/full/A73764X.jpg) the projected width is 44.8 px and the apparent base near y = 930 spans roughly 35 ± 5 px, giving 1.31 ± 0.19 m before camera uncertainty. Haze and the overlapping dark roof make the latter a weak measurement. In C a width of about 187 px at 830 px image height gives about 1.55 m in the fitted camera. C helped calibrate the frame, so that agreement is partly circular. Use 1.56 m as a trial value only.
+
+## Additional views and reproducibility
+
+| ID | Wikimedia Commons photograph | Original | Comparison image | Use |
+| --- | --- | --- | --- | --- |
+| D | [Делфина, 2013](https://commons.wikimedia.org/wiki/File:Le_pont_Alexandre_III,_Alexander_III_bridge_Paris_5.JPG), CC BY-SA 4.0 | 3240 × 4320 | 622 × 830 | Validation. The contour was inspected during iteration. |
+| F | [108thbow, 2011](https://commons.wikimedia.org/wiki/File:Statue_Pont_Alexandre_III.jpg), CC BY-SA 3.0 | 2592 × 3872 | 556 × 830 | Withheld from pose fitting. The Grand Palais and the gesture pair agree with the southwest view. |
+| E | [bynyalcin, 2013](https://commons.wikimedia.org/wiki/File:Street_lights_on_Pont_Alexandre-III_\(19\).jpg), CC BY 3.0 | 1936 × 2592 | 620 × 830 | Exploratory upstream angle. The exact corner is uncertain and the base is partly clipped. |
+
+The three photographs are linked at source. To repeat the comparison, orient each original according to EXIF, then resize the **entire** image to the listed comparison dimensions. Pixel coordinates start in the upper left with y down. Identify visible centres of the heads, shoulders, wrists or hands, knees and ankles. Use the same labelled physical cross sections in each mesh. The landmarks are manual estimates, especially at an occlusion. A changed limb assignment can produce a large error without moving the visible contour.
+
+For each additional camera, use the base corners, lamp centres and shaft collars for pose estimation. Omit obscured controls. Keep these cameras fixed across versions. The pose measurements were excluded from camera fitting. The projection matrices include the common trial alignment between the physical mesh and the A–C study frame. It maps the trial underside at 2.29 m to 2.034 m and compresses the vertical distances from it by a factor of 1.075, estimated from the bronze underside and finial in Rol. Horizontal coordinates are unchanged. The calibration therefore depends on Rol even when the new photograph has been withheld.
+
+Average the actual ring vertices of each labelled cross section **before** perspective division. In deck-local metres, multiply the column vector `[x, y, z, 1]` by the listed 3 × 4 matrix. Divide its first and second outputs by the third to obtain the pixel point. The matrix already includes the alignment. No further transformation or cropping is needed. Measure Euclidean distance from the picked point. The modern tolerance is 12 pixels at 830 pixels high. A useful separate diagnostic subtracts the median x and y displacements from every error vector before computing their median length. This reduces sensitivity to the assumed vertical registration without concealing errors in the absolute comparison.
+
+F tests a related viewing direction. It cannot validate the opposite side. E shows a different side and remains much less certain. A good landmark result does not establish finger shape, facial anatomy, the depth of the drapery, physical contact, historical colour or complete agreement around the object.
