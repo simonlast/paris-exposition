@@ -15,10 +15,12 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 [Published M39](https://github.com/simonlast/paris-exposition/commit/dfdf62fedbbe) · [Plate measurements](research/reviews/M39-measurements.md) · [Failed pacing checks](research/reviews/M39-M5.md#integrated-scene-dfdf62fedbbe)
 
 - [x] Lead and reviewers — reproduce the 9.6 m stop, add a 16.8 m diagonal, test the rail at both fixed and boat-relative eyes.
-- [ ] Engine — verify the pre-laid captions and orbs, identify excess reflected geometry, compare pixels at the visibility boundary, measure the river again.
+- [x] Engine — verify the pre-laid captions and orbs, identify excess reflected geometry, compare pixels at the visibility boundary, measure the river again.
 - [ ] QA — check all six routes, eight continuous laps, resolution controls and a visible Chrome window on this Mac. Record misses without rounding away outliers.
-- [ ] Pomone — recover the lower cups and upper scales, compare light through the gallery apertures, review glass obliquely and keep assumptions explicit.
+- [x] Pomone — recover the lower cups and upper scales, compare light through the gallery apertures, review glass obliquely and keep assumptions explicit.
 - [ ] Lead — repeat plate and movement comparisons, review the open issues and update the public build after verification.
+
+The [M5 movement study](research/reviews/M40-motion.md) shows why average fps alone is inadequate. [WebGPU attachment tests](research/reviews/M40-webgpu.md) gave no repeatable gain. The [glass and ceiling review](research/reviews/M40-details.md) still falls below acceptance. The [higher ridge](research/bridge-survey/soffit/soffit.md) improves three projections but leaves the far width and Lina placement unresolved.
 
 ### M39 assignments and carryover
 

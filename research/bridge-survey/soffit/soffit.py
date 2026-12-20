@@ -51,3 +51,4 @@ def report(name,flat,high,pitch=1.31,centres=(.36,1.70,3.35),offset=.08):
     print('A73764X flat vs 106 observed',round(abs(ends[1]-ends[0])*1899/1900,1))
 for args in [('base',2.12,8.24,1.412,None,.101),('S2',3.33,8.24,1.298,(.42,1.77,3.419)),('S3',2.73,8.45),('S5',2.82,8.45,1.31,(.375,1.72,3.405)),('S6',2.82,8.45,1.31,(.35,1.68,3.34))]:
     report(*args)
+report('Shared rise',2.82,8.60,1.31,(.35,1.68,3.34))

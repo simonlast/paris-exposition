@@ -38,9 +38,9 @@ export function checkGalleryRoof(scene) {
         center + side * (cs * s - half),
       )
       ray.set(p.addScaledVector(inward, -0.22), inward)
-      const q = hit()
-      assert.ok(q, `Missing underside at ${side}, ${s}, ${w}`)
-      return [0.22 - q.distanceTo(p), q]
+      const contact = ray.intersectObjects(scene.children, false)[0]
+      assert.ok(contact, `Missing underside at ${side}, ${s}, ${w}`)
+      return [0.22 - contact.distance, contact.point, contact]
     }
     for (const [s, w, d] of [
       [1.12, 0.2, 0.025],
@@ -61,6 +61,44 @@ export function checkGalleryRoof(scene) {
     const arris = (hit()?.z - z) * side
     assert.ok(arris > 0.099 && arris < 0.102, `Missing impost thread at ${side}, ${arris}`)
     const camera = side > 0 ? delza : lens('A47154')
+    // Withhold the painted-board centres from the lamp fit. Native targets
+    // are diagonal intersections of the quadrilaterals in soffit/check.py.
+    const panels =
+      side > 0
+        ? [
+            [2.51, 1.31, 1171, 471],
+            [2.51, -1.31, 746, 521],
+            [0.98, 0, 1047, 746],
+          ]
+        : [
+            [2.51, -1.31, 2293, 339],
+            [0.98, 0, 2312, 605],
+          ]
+    let sum = 0
+    for (const [s, w, u, v] of panels) {
+      const [, , { object, instanceId }] = surface(s, w)
+      assert.equal(object.geometry.name, 'Painted soffit')
+      const m = new T.Matrix4()
+      object.getMatrixAt(instanceId, m)
+      const q = new T.Vector3(0, -0.5, 0).applyMatrix4(m.premultiply(object.matrixWorld)).project(camera)
+      sum += (1280 * (1 + q.x) - u) ** 2 + (950 * (1 - q.y) - v) ** 2
+    }
+    const panelRMS = Math.sqrt(sum / panels.length)
+    assert.ok(panelRMS < (side > 0 ? 38 : 73), `Soffit centres ${side} RMS ${panelRMS} px`)
+    // A73764X x406–465. Check the near edge, centre and far edge of the
+    // dark strip, separately from the carved crown above the flat soffit.
+    if (side < 0) {
+      const far = lens('A73764X')
+      for (const [px, y] of [
+        [-13.99, 748.3],
+        [-11.25, 751.5],
+        [-8.51, 753.9],
+      ]) {
+        ray.set(new T.Vector3(px, 5, center), new T.Vector3(0, 1, 0))
+        const row = 949.5 * (1 - hit().project(far).y)
+        assert.ok(Math.abs(row - y) < 2.5, `Western soffit at ${px} projects to row ${row}`)
+      }
+    }
     const rows =
       side > 0
         ? [
