@@ -135,6 +135,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
+    // Restore walking clearance on the first frame out of any distant plate.
+    camera.near = lens?.near ?? 0.12
     camera.fov = lens?.fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.

@@ -41,7 +41,8 @@
     "test:cameras": "node tests/archiveRoutes.mjs",
     "test:comparisons": "node tests/comparisons.mjs",
     "test:motion": "node tests/motion.mjs",
-    "test:glass-motion": "node tests/glassMotion.mjs"
+    "test:glass-motion": "node tests/glassMotion.mjs",
+    "test:depth": "node tests/plateDepth.mjs && node tests/clipTransitions.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

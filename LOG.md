@@ -834,3 +834,5 @@ The public QA run failed the performance gate. The DELZA approach completed 56.5
 I tested submitting adjacent depth reads earlier in the contact shader. Both versions agreed exactly across 11,193,345 pixels and carried identical geometry on the repeat route once a distant camera reset lamp detail before each pass. The first order gained 0.430 ms, the reverse lost 0.064 ms. Retain the original. The large sum from separate timing queries is a warning to profile the whole frame after every change.
 
 The public camera test then walked away from all ten images on desktop and phone. All 20 departures succeeded without browser errors.
+
+For the [distant bridge plates](research/reviews/M29-depth.md), setting the near plane to 4 m leaves over 13 m clear on Rol and 44 m on Léon. The measured hit counts stayed identical at 850,690 and 784,593. Walking needs 0.12 m clearance. Moving it for all cameras would cut off the nearest displays. Keep the limit with each plate and test both projection matrices on the first frame after a handoff. The two controls passed on the same Chrome run as the ten foreground measurements.

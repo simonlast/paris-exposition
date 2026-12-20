@@ -8,6 +8,8 @@ export type Match = View & {
   id: string
   name: string
   aspect: number
+  // Metres. Only increase for fixed plates with measured foreground clearance.
+  near?: number
   fov: number
   shift: number
   roll?: number
@@ -64,6 +66,7 @@ export const matches: Match[] = [
   },
   {
     id: '751',
+    near: 4,
     ev: -0.13,
     shadowTarget: [-10, 5],
     name: 'Quai · Rol',
@@ -81,6 +84,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A73764X',
+    near: 4,
     ev: -0.57,
     shadowTarget: [0, 10],
     name: 'Invalides',
