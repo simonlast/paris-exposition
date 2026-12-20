@@ -124,3 +124,7 @@ Seven new camera estimates now join the three shops. The [survey](research/surve
 My first Rol 100132 render showed a tree and solid paving across the opening where the image shows the railway at a lower level. I cut back the quay, revised the arch to the AFGC span and rise, and added the recessed masonry openings, suspended ironwork and lamps. The first Primavera view revealed a speculative flower bed across the foreground. I removed it. These are silhouette studies. Detail and surface quality are still well short of the photographs.
 
 The 105 projected points across ten plates give camera RMS errors of 0.28–1.15% of image width. Desktop and touch passed the full walk, archive and marker checks. All 80 screen size and plate combinations passed. The first performance run exceeded 4 million triangles at p95. I shared instance data with a simpler sphere for the small reflection targets. The repeat run reached 60.05 fps on this M5 with 3.95 million triangles at p95 and a 13.2 ms median GPU pass sum.
+
+### Backwards from DELZA
+
+I added [the project tracker](TRACKER.md) for handoffs and release checks. We found two lighting transitions. Recentring the directional shadow every 12 m moved its texels across stationary stone. Leaving the street also switched off both contact shading and highlight compression. Replaying a 0.6 mm crossing near z = 6 m changed 2.87% of the image by more than ten RGB levels. The initial stabilized pass reduced this to 0.17%. A separate change in elevation at the deck edge needs to be kept out of lighting measurements.
