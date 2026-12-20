@@ -9,6 +9,7 @@ import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
 import { delzaWindow } from '../src/delza.ts'
 import { refine } from '../src/renderer/surfaces.ts'
+import { workshop } from '../src/boutiques.ts'
 import { drapery, delzaFrame } from '../src/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
@@ -375,5 +376,62 @@ test('Pylon axes project onto the photographs and clear the 751 spring', () => {
     )
     assert.ok(inside(p, p.x + corner.x, p.z + corner.z, 0))
     assert.ok(!walkable(p.x + corner.x, p.z + corner.z))
+  }
+})
+
+test('A45530 · keyed DELZA strokes share the enamel plane and close the five slots', () => {
+  const m = { enamel: 'enamel', gold: 'gold', inlay: 'inlay', glass: { transom: {}, delza: {} } }
+  const parts = []
+  workshop((g, mat, tint, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
+    if (!mat || y < 2.55 || ![m.enamel, m.gold, m.inlay].includes(mat)) return
+    const p = new T.Mesh(g)
+    p.name = mat
+    p.position.set(x, y, z)
+    p.scale.set(w, h, d)
+    p.rotation.set(rx, ry, rz)
+    p.updateMatrixWorld()
+    parts.push(p)
+  }, m).endShop(true)
+  const enamel = parts.find((p) => p.name === m.enamel)
+  const bounds = (p) => new T.Box3().setFromObject(p)
+  const level = bounds(enamel).max.z
+  const backing = parts.find((p) => p.geometry.type === 'LatheGeometry')
+  const letters = parts.filter((p) => p.geometry.type === 'ExtrudeGeometry')
+  assert.equal(letters.length, 2)
+  const probe = new T.Raycaster(
+    new T.Vector3(0, enamel.position.y, level + 0.03),
+    new T.Vector3(0, 0, -1),
+  )
+  const rear = probe.intersectObject(backing)[0].point.z
+  for (const p of letters) {
+    const box = bounds(p)
+    assert.ok(Math.abs(box.min.z - rear) < 1e-4, 'insert seated on metal back')
+    assert.ok(Math.abs(box.max.z - level) < 0.001, 'bar and surround level with enamel')
+  }
+  const filigree = parts.filter((p) => ['TubeGeometry', 'SphereGeometry'].includes(p.geometry.type))
+  assert.equal(filigree.length, 16)
+  for (const p of filigree) {
+    const box = bounds(p)
+    assert.ok(
+      box.min.z < level && box.min.z > rear && box.max.z > level && box.max.z <= level + 0.003,
+      'set wire or terminal',
+    )
+  }
+
+  // Native dark stroke centres on the June plate. The probe uses the
+  // shifted optical axis and the real common mounting transform.
+  const camera = plateCamera(matches.find((m) => m.id === 'A45530'))
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+  for (const [y, row] of [
+    [1261, [1007, 1059, 1091, 1124, 1171]],
+    [1287, [1007, 1058, 1090, 1116, 1181]],
+  ]) {
+    for (const x of row) {
+      probe.setFromCamera({ x: x / 1280 - 1, y: 1 - y / 950 }, camera)
+      probe.ray.origin.sub(origin)
+      assert.equal(probe.intersectObject(enamel).length, 0, 'no enamel across insert ' + x)
+      assert.equal(probe.intersectObjects(parts)[0]?.object.name, m.inlay, 'dark core at ' + [x, y])
+    }
   }
 })

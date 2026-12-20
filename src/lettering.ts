@@ -225,7 +225,7 @@ export function inscription(text: string, thin = false) {
 // oblique view of the disc. Dark flat bars sit inside fine gilt borders.
 // Each curve is a separate round section. No font, texture or alpha cutout.
 export function delzaMark() {
-  const x = (u: number) => ((u - 482) * 1.422) / 878
+  const x = (u: number) => ((u - 492) * 1.438) / 878
   const y = (v: number) => ((509 - v) * 1.359) / 904
   const dark = [
     [127, 343, 151, 339, 144, 672, 119, 668],
@@ -234,14 +234,28 @@ export function delzaMark() {
     [662, 344, 688, 344, 586, 684, 561, 680],
     [745, 351, 872, 683, 848, 683, 735, 388],
   ]
-  function inlays(rim: boolean) {
-    const contours = dark.map((a) => path(a.map((c, i) => (i % 2 ? y(c) : x(c)))))
-    return new T.ExtrudeGeometry(contours, {
-      depth: rim ? 0.008 : 0.009,
-      bevelSize: rim ? 0.006 : 0.0014,
-      bevelThickness: 0.0017,
-      bevelSegments: 2,
+  // Keep the five strokes inside mitred surrounds. All surfaces are
+  // relative to the enamel plane. The visible step and section behind
+  // the disc are estimates, not readable dimensions on A45530.
+  const strokes = dark.map((a) => line(a.map((c, i) => (i % 2 ? y(c) : x(c)))))
+  const slots = strokes.map((p) =>
+    p.map((v, i) => {
+      const left = (a: T.Vector2, b: T.Vector2) => new T.Vector2(a.y - b.y, b.x - a.x).normalize()
+      const s = left(p[(i + 3) % 4], v),
+        t = left(v, p[(i + 1) % 4])
+      return v.clone().addScaledVector(t.clone().add(s), 0.0038 / (1 + s.dot(t)))
+    }),
+  )
+  function insert(frame: boolean) {
+    const shapes = (frame ? slots : strokes).map((p, i) => {
+      const s = new T.Shape(p)
+      if (frame) s.holes.push(new T.Path(strokes[i]))
+      return s
     })
+    return new T.ExtrudeGeometry(shapes, {
+      depth: frame ? 0.0105 : 0.01015,
+      bevelEnabled: false,
+    }).translate(0, 0, -0.01)
   }
   const ends: number[][] = []
   const curves = [
@@ -313,8 +327,78 @@ export function delzaMark() {
   ]
   const wires = curves.map((row, i) => {
     if ([1, 2, 3, 4, 7, 9].includes(i)) ends.push(row[row.length - 1])
-    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), 0.006)))
-    return new T.TubeGeometry(spline, 6 * row.length, 0.0051, 10)
+    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), -0.0035)))
+    return new T.TubeGeometry(spline, 6 * row.length, 0.0061, 10)
   })
-  return { rim: inlays(true), bars: inlays(false), wires, ends: ends.map(([u, v]) => [x(u), y(v)]) }
+  return {
+    front: disc(slots),
+    rim: insert(true),
+    bars: insert(false),
+    wires,
+    ends: ends.map(([u, v]) => [x(u), y(v)]),
+  }
+}
+// The enamel is cut through at the borders of the five wide inserts.
+// Bisect long edges on both adjacent triangles for per-vertex daylight.
+function disc(slots: T.Vector2[][]) {
+  const n = 128
+  const outline = Array.from({ length: n }, (_, i) =>
+    new T.Vector2(0.6925, 0).rotateAround(new T.Vector2(), (2 * Math.PI * i) / n),
+  )
+  const faces = T.ShapeUtils.triangulateShape(outline, slots)
+  const points = outline.concat(...slots),
+    midpoints = new Map<number, number>(),
+    index: number[] = []
+  function tile(a: number, b: number, c: number) {
+    const ab = points[a].distanceToSquared(points[b]),
+      bc = points[b].distanceToSquared(points[c]),
+      ca = points[c].distanceToSquared(points[a])
+    const m = Math.max(ab, bc, ca)
+    if (m <= 0.035 ** 2) {
+      index.push(a, b, c)
+      return
+    }
+    if (m === bc) [a, b, c] = [b, c, a]
+    else if (m === ca) [a, b, c] = [c, a, b]
+    const key = Math.min(a, b) * 65536 + Math.max(a, b)
+    let j = midpoints.get(key)
+    if (j === undefined) {
+      j = points.length
+      points.push(points[a].clone().lerp(points[b], 0.5))
+      midpoints.set(key, j)
+    }
+    tile(a, j, c)
+    tile(j, b, c)
+  }
+  for (const [a, b, c] of faces) tile(a, b, c)
+  const position: number[] = [],
+    uv: number[] = []
+  for (const p of points) {
+    position.push(p.x, p.y, 0)
+    uv.push(p.x, p.y)
+  }
+  // Return the rounded edge to the original metal surround.
+  let prev = 0
+  for (const [r, z] of [
+    [0.694, -0.0005],
+    [0.6955, -0.002],
+    [0.696, -0.004],
+    [0.696, -0.01],
+  ]) {
+    const start = position.length / 3
+    for (let j = 0; j < n; j++) {
+      const p = outline[j].clone().setLength(r)
+      position.push(p.x, p.y, z)
+      uv.push(p.x, p.y)
+      const k = (j + 1) % n
+      index.push(prev + j, start + j, start + k, prev + j, start + k, prev + k)
+    }
+    prev = start
+  }
+  const g = new T.BufferGeometry()
+  g.setIndex(index)
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.computeVertexNormals()
+  return g
 }

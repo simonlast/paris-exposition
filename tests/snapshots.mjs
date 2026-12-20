@@ -7,6 +7,9 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneFolds: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,7,0.495,0.452',
+  delzaInlay: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,7,0.427,0.66',
+  delzaWalk: '0,11.25,-4.56,1.72,0,28,0,-1,explore',
   pomoneCuts: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,5,0.457,0.523',
   pomoneNames: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,4.5,0.474,0.588',
   pomoneWalk: '0,27.1,98,1.72,135,8,0,52,explore',
