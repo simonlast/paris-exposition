@@ -457,7 +457,8 @@ function block(
       }
       for (let k = -1.5; k <= 1.5; k++) {
         board(0.5, 0.036, k * 1.412, length, 0.112, 0.209, 0xbbb099)
-        for (let l = 0; l <= rows; l++)
+        // At the two changes of slope only the flat board carries the joint bulb.
+        for (let l = j === 2 ? 1 : 0; l <= rows - (j === 0 ? 1 : 0); l++)
           board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, ivory, stone, bead)
       }
       for (let v = -1; v <= 1; v++) {

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { carving } from './carving.ts'
-type Opening = { half: number; flat: number; high: number; crown: number }
+type Opening = { center: number; half: number; flat: number; high: number; crown: number }
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
 function capital(upper: boolean) {
@@ -69,8 +69,34 @@ function capital(upper: boolean) {
 }
 export const cap = capital(false),
   crest = capital(true)
-export function arcProfile({ half, high, crown }: Opening, d: number) {
+// The middle span has two curved sections on each shoulder. Keep the corner
+// between them sharp and use the same points for cornice, carving and lights.
+// Heights refer to the middle of the upper moulding. See research/central-crown.md.
+function centralProfile(edge: number, crown: number, d: number) {
+  const point = (x: number, y: number) => new T.Vector2(x, y + d)
+  const root = point(-edge, 6.635),
+    turn = point(-5.52, 8.325),
+    tip = point(-crown, 10.305)
+  // A quadratic's midpoint drops by half the drop of its control point.
+  const profile = (a: T.Vector2, b: T.Vector2, dip: number) => {
+    const middle = a.clone().lerp(b, 0.5)
+    middle.y -= 2 * dip
+    return new T.QuadraticBezierCurve(a, middle, b)
+  }
+  const outer = profile(root, turn, (turn.y - root.y) / 4) // horizontal at the pier
+  const inner = profile(turn, tip, 0.43)
+  const left = [...outer.getPoints(10), ...inner.getPoints(10).slice(1)]
+  const centre = profile(tip, new T.Vector2(crown, tip.y), 0.64)
+  return [
+    ...left,
+    ...centre.getPoints(16).slice(1, -1),
+    ...left.reverse().map((p) => new T.Vector2(-p.x, p.y)),
+  ]
+}
+
+export function arcProfile({ center, half, high, crown }: Opening, d: number) {
   const edge = half + 2.67
+  if (center === 0) return centralProfile(edge, crown, d)
   const c = new T.SplineCurve([
     new T.Vector2(-edge, 6.74 + d),
     new T.Vector2(-half - 1.92, 6.773 + d),
