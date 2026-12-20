@@ -1,4 +1,5 @@
 import {
+  groundBox,
   box,
   group,
   drum,
@@ -117,7 +118,7 @@ export function landscape() {
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
-      box(0, -10, s * 601, 3200, 10, 1202, 0xd8c6a8)
+      groundBox(0, -10, s * 601, 3200, 10, 1202, 0xd8c6a8)
       box(0, -9, s * 0.4, 2400, 9, 1.46, 0xb9a482)
       for (const x of [-580, 581]) box(x, 0, 0, 1103, 1, 0.53, stone)
       for (let i = -870; i < 455; i += 8) {

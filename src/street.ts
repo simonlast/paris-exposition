@@ -1,3 +1,4 @@
+import { bridgeGround } from './ground'
 import { detailSet } from './renderer/detail'
 import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
@@ -458,57 +459,15 @@ function block(
     }
   }
 }
-function surface(
-  scene: T.Scene,
-  x: number,
-  width: number,
-  height: number,
-  tile: number,
-  m: T.MeshStandardMaterial,
-) {
-  const geo = new T.PlaneGeometry(width, 140, 64, 140)
-  geo.rotateX(-Math.PI / 2)
-  const { position, uv } = geo.attributes
-  const colours = []
-  for (let i = 0; i < position.count; i++) {
-    const u = x + position.getX(i),
-      z = position.getZ(i)
-    position.setXYZ(i, u, deck(u, z) + height, z)
-    uv.setXY(i, u / tile, -z / tile)
-    // Approximate contact shadows around projecting plinths, including the returns in each passage.
-    const ax = Math.abs(u),
-      az = Math.abs(z)
-    const edge = Math.hypot(
-      Math.max(8.24 - ax, ax - 14.26, 0),
-      Math.max(6.36 - az, 2.26 - Math.abs(az - 49.875), az - 61.9, 0),
-    )
-    const ao =
-      (0.22 + 0.78 * Math.min(Math.sqrt(edge * 1.42), 1)) *
-      (0.55 + 0.45 * Math.min(Math.abs(ax - 6.31) * 4, 1)) *
-      (0.94 + 0.04 * Math.sin(0.8 * z + u) + 0.04 * Math.cos(2.6 * u - z))
-    colours.push(ao, ao, ao)
-  }
-  geo.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
-  geo.computeVertexNormals()
-  m.vertexColors = true
-  const obj = new T.Mesh(geo, m)
-  obj.receiveShadow = true
-  scene.add(obj)
-}
 export function street(scene: T.Scene, m: Finishes) {
-  surface(scene, 0, 12.8, 0.044, 3.46, m.street)
+  bridgeGround(scene, m, deck)
   const detail = detailSet(scene)
   const mirrors = both.map((side) => {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
     const glass = shopGlass(side)
-    surface(scene, side * 13.13, 13.48, 0.174, 11.75, m.paving)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
     block(side, m, b, glass.material, facade)
     facade.flush()
-    for (let j = -69.5; j <= 69.5; j++) {
-      b.at(6.431 * side, deck(0, j), j, 0)
-      b.put(cube, m.stucco, 0xcbc4ad, 0, 0.095, 0, 0.248, 0.184, 0.99, j * 0.000563)
-    }
     b.flush()
     return glass
   })

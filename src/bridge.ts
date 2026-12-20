@@ -1,5 +1,5 @@
 import { deck } from './model'
-import { box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit'
+import { groundBox, box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit'
 
 export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
   group(x, base, z, 0, () => {
@@ -100,7 +100,7 @@ export function bridge() {
     box(0, -2.95 - 0.00174 * z * z, z, 39, 0.82, 3.23, parapet, 0, 0.00348 * z)
   for (const s of both) {
     box(0, -9, 64 * s, 44, 8.92, 20, stone)
-    box(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
+    groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
     for (const i of both) {
       box(i * 23, -9, 66 * s, 9, 9, 13, stone)
       group(i * 24, 0, s * 66, s > 0 ? 0 : 180, pylon)

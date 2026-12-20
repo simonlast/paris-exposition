@@ -1,0 +1,163 @@
+import * as T from 'three'
+import type { Finishes } from './streetMaterials'
+
+// Preserve the passage silhouette and crossfall in reflections, without
+// resubmitting every small change in slope to all four secondary views.
+export const closeGround = 6,
+  reflectedGround = 7
+type Deck = (x: number, z: number) => number
+const kerbX = 6.431,
+  width = 0.248
+export const front = kerbX - width / 2
+
+// The crossfall ends in a shallow channel along each stone edge. Keep the
+// storefront datum fixed and taper irregularities at the two abutments.
+export function groundLevel(x: number, z: number, footway: boolean) {
+  const a = Math.abs(x),
+    b = Math.abs(z)
+  const wave =
+    0.0024 * Math.sin(2.4 * x + z) * Math.cos(2.7 * z - 0.31 * x) +
+    0.0019 * Math.cos(4.7 * x - 2.3 * z) +
+    0.0017 * Math.sin(13.7 * x + 7.82 * z) * Math.cos(2.03 * x - 2.33 * z)
+  const relief = wave * T.MathUtils.smoothstep(70 - b, 0, 2)
+  if (footway) return 0.174 + relief - 0.004 * (1 - T.MathUtils.smoothstep(a, 6.55, 8.2))
+  const channel = 1 - T.MathUtils.smoothstep(Math.abs(a - front), 0.02, 0.32)
+  return 0.044 + 0.025 * (1 - (a / front) ** 2) - 0.011 * channel + relief
+}
+
+export function bed(x: number, w: number, deck: Deck, reflected = false) {
+  const footway = x !== 0
+  const cols = reflected ? 24 : 64
+  const geo = new T.PlaneGeometry(w, 140, cols, reflected ? 105 : 560)
+  geo.rotateX(-Math.PI / 2)
+  const { position } = geo.attributes
+  const colour = new T.BufferAttribute(new Float32Array(position.count * 3), 3)
+  for (let i = 0; i < position.count; i++) {
+    // Place a longitudinal row exactly under the leading edge of each stone.
+    const col = i % (cols + 1)
+    const u =
+        !footway && col === 1 ? -front : !footway && col === cols - 1 ? front : x + position.getX(i),
+      z = position.getZ(i)
+    position.setXYZ(i, u, deck(u, z) + groundLevel(u, z, footway), z)
+    const ax = Math.abs(u),
+      az = Math.abs(z)
+    const edge = Math.hypot(
+      Math.max(8.32 - ax, ax - 14.18, 0),
+      Math.max(6.58 - az, 2.26 - Math.abs(az - 49.875), az - 61.9, 0),
+    )
+    const ao = footway ? 0.25 + 0.75 * Math.min(Math.sqrt(edge * 1.27), 1) : 1
+    colour.setXYZ(i, ao, ao, ao)
+  }
+  geo.setAttribute('color', colour)
+  geo.computeVertexNormals()
+  return geo
+}
+
+// A worn round-over on the street face, with a bevel at each joint.
+// The local stone runs along z. Its origin sits on the bridge deck.
+export function kerbstone() {
+  const half = width / 2
+  const profile = new T.Shape()
+  profile.moveTo(-half, 0.008)
+  profile.lineTo(-half, 0.157)
+  profile.quadraticCurveTo(-half, 0.178, -half + 0.021, 0.178)
+  profile.lineTo(half, 0.174)
+  profile.lineTo(half, 0.008)
+  profile.closePath()
+  const g = new T.ExtrudeGeometry(profile, {
+    steps: 1,
+    depth: 0.99,
+    curveSegments: 4,
+    bevelEnabled: true,
+    bevelThickness: 0.003,
+    bevelSize: 0.002,
+    bevelSegments: 1,
+  })
+  g.translate(0, 0, -0.495)
+  return g
+}
+
+function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
+  const stones = new T.InstancedMesh(kerbstone(), mat, 280)
+  const o = new T.Object3D()
+  let i = 0
+  for (const side of [-1, 1]) {
+    let start = -70
+    for (let j = 0; j < 140; j++) {
+      const end = j === 139 ? 70 : j - 69 + 0.117 * Math.sin(83 * j + side)
+      const z = (start + end) / 2
+      o.position.set(kerbX * side, deck(0, z) + 0.0017 * Math.sin(17 * z), z)
+      o.rotation.set(0.000563 * z, side < 0 ? Math.PI : 0, 0)
+      o.scale.z = end - start
+      o.updateMatrix()
+      stones.setMatrixAt(i, o.matrix)
+      stones.setColorAt(i++, new T.Color().setScalar(0.92 + 0.094 * Math.cos(34 * z)))
+      start = end
+    }
+  }
+  stones.receiveShadow = stones.castShadow = true
+  scene.add(stones)
+}
+
+// Millimetre aggregate collects by the gutter. Use the same bed function
+// for the embedded grains and the road. No secondary pass needs this detail.
+// Interpolate on the same diagonal as PlaneGeometry. This keeps tiny stones
+// seated on the triangulated surface even at the bottom of the channel.
+export function sampleBed(geo: T.PlaneGeometry, x: number, z: number) {
+  const { widthSegments: n, heightSegments: h, width, height } = geo.parameters
+  const p = geo.attributes.position
+  const row = T.MathUtils.clamp((z / height + 0.5) * h, 0, h)
+  const j = Math.min(h - 1, Math.floor(row))
+  let i = T.MathUtils.clamp(Math.floor((x / width + 0.5) * n), 0, n - 1)
+  while (i > 0 && x < p.getX(i)) i--
+  while (i < n - 1 && x > p.getX(i + 1)) i++
+  const u = (x - p.getX(i)) / (p.getX(i + 1) - p.getX(i)),
+    v = row - j
+  const a = j * (n + 1) + i,
+    b = a + n + 1
+  if (u + v <= 1) return p.getY(a) * (1 - u - v) + p.getY(a + 1) * u + p.getY(b) * v
+  return p.getY(b + 1) * (u + v - 1) + p.getY(b) * (1 - u) + p.getY(a + 1) * (1 - v)
+}
+function aggregate(scene: T.Scene, geo: T.PlaneGeometry) {
+  const chip = new T.OctahedronGeometry()
+  const mat = new T.MeshStandardMaterial({ roughness: 0.86, flatShading: true })
+  const obj = new T.Object3D()
+  let seed = 19250618
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (const side of [-1, 1]) {
+    for (let start = -70; start < 70; start += 14) {
+      const mesh = new T.InstancedMesh(chip, mat, 600)
+      for (let j = 0; j < mesh.count; j++) {
+        const x = side * (front - 0.013 - 0.53 * random() ** 3.6),
+          z = start + 14 * random()
+        const size = 0.003 + 0.01 * random() ** 3
+        obj.position.set(x, sampleBed(geo, x, z) + 0.00065, z)
+        obj.scale.set(size, size * (0.33 + 0.39 * random()), size * (0.56 + random()))
+        obj.rotation.set(0.26 * random(), 6.28 * random(), 0.2 * random())
+        obj.updateMatrix()
+        mesh.setMatrixAt(j, obj.matrix)
+        const v = 0.026 + 0.47 * random() ** 2
+        mesh.setColorAt(j, new T.Color(v, v * 0.91, v * 0.78))
+      }
+      mesh.layers.set(closeGround)
+      mesh.receiveShadow = true
+      scene.add(mesh)
+    }
+  }
+}
+export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
+  for (const centre of [0, -13.13, 13.13]) {
+    for (const reduced of [false, true]) {
+      const geo = bed(centre, centre ? 13.48 : 12.8, deck, reduced)
+      const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
+      mesh.layers.set(reduced ? reflectedGround : closeGround)
+      mesh.receiveShadow = true
+      scene.add(mesh)
+      if (!centre && !reduced) aggregate(scene, geo)
+    }
+  }
+  kerbs(scene, deck, m.kerb)
+}

@@ -22,7 +22,7 @@ The display interiors are incomplete. Unidentified windows stay spare. Repeated 
 
 ## Surface credits
 
-The active Poly Haven scans are [White Plaster 02](https://polyhaven.com/a/white_plaster_02), [Pavement 03](https://polyhaven.com/a/pavement_03) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky), all [CC0](https://polyhaven.com/license). The pavement and plaster use OpenGL normals and packed surface maps. The 4096 px sky is tone mapped. Earlier concept atlases remain available to cached builds. The current renderer no longer loads them.
+The active Poly Haven material scans are [White Plaster 02](https://polyhaven.com/a/white_plaster_02), [Asphalt 04](https://polyhaven.com/a/asphalt_04) and [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001), all [CC0](https://polyhaven.com/license). The ground uses 1536 px colour and OpenGL normal maps with 1024 px packed occlusion and roughness. The [former paver scan](https://polyhaven.com/a/pavement_03) and [previous sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) remain available for cached releases.
 
 ## DELZA detail checks
 
@@ -41,4 +41,11 @@ The storefront also uses the 1K roughness maps from ambientCG [Surface Imperfect
 
 Walking uses the date of [A45530](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-boutiques-sur-le-pont/617a7a42cf8b8968b3379ef9) at 18:30 local time, or 17:30 UTC under [Paris summer time in 1925](https://www.timeanddate.com/time/zone/france/paris?year=1925). Applying [NOAA's approximate solar equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) at the [bridge origin](README.md) puts the sun 20.8° above the horizon, azimuth 282.1° true. The A45530 comparison assumes 08:21 UTC+1 for light across the east return. A47154 and A47195 use 13:45 and 14:30 UTC on 12 October. The dates are documented. The times and cloud cover are estimates.
 
-The current cloud layer uses the upper hemisphere of Poly Haven's [Sunflowers Pure Sky](https://polyhaven.com/a/sunflowers_puresky), a [CC0](https://polyhaven.com/license) photographic light source. It replaces Kloofendal. The sky photograph is a modern visual analogue. Only the direction of the sun is calculated for the period. [Historical research on smoke in Paris](https://temis.documentation.developpement-durable.gouv.fr/docs/Temis/0080/Temis-0080101/19780.pdf#page=131) informs the choice of a lightly hazy horizon. No measured pollution or weather record for the day is implied.
+The current cloud layer uses the upper hemisphere of Poly Haven's [Sunflowers Pure Sky](https://polyhaven.com/a/sunflowers_puresky), a [CC0](https://polyhaven.com/license) photographic light source. It replaces Kloofendal. The sky photograph is a modern visual analogue. Only the direction of the sun is calculated for the period. [Historical research on smoke in Paris](https://books.open.tudelft.nl/home/catalog/download/137/219/657?inline=1#page=42) informs the choice of a lightly hazy horizon. No measured pollution or weather record for the day is implied.
+
+
+### Street level
+
+A47195 shows the joints in the curb and changes of tone by the shop. A47154 shows the pale raised walkway and darker road. Neither clearly supports the large modern block pattern of the previous model. An [ICOMOS account of the bridge structure](https://publ.icomos.org/publicomos/jlbSai?base=technica&file=1275.pdf&html=Bur&path=Fontes_fers_aciers_architecture.pdf#page=47) describes the underlying wooden paving and asphalt and cement cover. This informs the choice of a continuous mineral surface. The specific finishes in June 1925, wear, camber, gutter, grain placement and dimensions of the individual curb stones are estimates. The same surface family on the banks stands in for less documented ground.
+
+Inspect the [curb](https://simonlast.org/paris-exposition/#1,5.45,-1,1.72,25,-53,0,-1,explore), [westward light from DELZA](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) and [sunlit shop row](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). Press H to hide the interface.

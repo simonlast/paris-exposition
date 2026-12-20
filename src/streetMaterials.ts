@@ -1,3 +1,5 @@
+import { reflectedGround, front } from './ground'
+import { mineral } from './renderer/mineral'
 import * as T from 'three'
 import { reflectedRow } from './renderer/detail'
 import { deck } from './model'
@@ -28,9 +30,10 @@ export async function streetMaterials() {
     mat.aoMapIntensity = 1.1
     return mat
   }
-  const [stucco, paving, sky, painted, veins, polish, smudge, satin] = await Promise.all([
+  const [stucco, sidewalk, asphalt, sky, painted, veins, polish, smudge, satin] = await Promise.all([
     scan('stucco', 0.24),
-    scan('paving', 0.34),
+    scan('concrete_floor_worn_001', 1),
+    scan('asphalt_04', 1),
     image('sunflowers'),
     loader.loadAsync('./photos/A47195.jpg'),
     image('Marble006'),
@@ -152,23 +155,10 @@ export async function streetMaterials() {
   `,
     )
   }
-  const pavement = new T.Color(2.3, 2.42, 2.48)
-  paving.color.copy(pavement)
-  paving.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
-     vec3 slab=texture2D(map,vMapUv).rgb;
-     diffuseColor.rgb*=vec3(.114+.53*slab.g);
-    `,
-    )
-  }
-  // The street in A47154 reads as a continuous granular surface.
-  const street = stucco.clone()
-  street.color.setRGB(1.1, 1.17, 1.23)
-  street.normalScale.setScalar(0.6)
-  street.roughness = 0.97
-  paving.roughness = 0.64
+  const kerb = mineral(sidewalk.clone(), asphalt.map!, smudge, front, 'edge')
+  const paving = mineral(sidewalk, asphalt.map!, smudge, front, 'walk')
+  const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
+  const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
     acropole: showcase(8.18, -24.125),
     delza: showcase(11.25, -6.69, smudge),
@@ -186,6 +176,8 @@ export async function streetMaterials() {
     stucco,
     paving,
     street,
+    kerb,
+    bank,
     paintedGlass,
     silk,
     ceramic,
@@ -240,6 +232,7 @@ export function shopGlass(side: number) {
     camera.rotation.y = -eye.rotation.y
     camera.layers.set(reflectedRow(side > 0 ? 2 : 1))
     camera.layers.enable(0)
+    camera.layers.enable(reflectedGround)
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     renderer.setRenderTarget(target)
@@ -260,6 +253,7 @@ export function showcase(x: number, z: number, imperfections?: T.Texture) {
   })
   const camera = new T.CubeCamera(0.1, curved ? 2500 : 220, target)
   camera.position.set(x, curved ? deck(x, z) + 1.64 : 3.22, z)
+  camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedRow(1))
   camera.layers.enable(reflectedRow(2))
   const material = new T.ShaderMaterial({
@@ -356,6 +350,7 @@ function upperGlass(smudge: T.Texture) {
   )
   const mirror = new T.PerspectiveCamera()
   mirror.rotation.y = Math.PI
+  mirror.layers.enable(reflectedGround)
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
   const target = new T.WebGLRenderTarget(512, 256, {

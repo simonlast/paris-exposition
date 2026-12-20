@@ -11,11 +11,11 @@ const june18 = 169,
 export function parisLight(id: string) {
   switch (id) {
     case 'A45530':
-      return { sun: paris(june18, 7.35), haze: 0.5, strength: 5.25 }
+      return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25 }
     case 'A47154':
-      return { sun: paris(october12, 13.75), haze: 0.78, strength: 1.6 }
+      return { sun: paris(october12, 13.75), haze: 0.91, strength: 0.66 }
     case 'A47195':
-      return { sun: paris(october12, 14.5), haze: 0.78, strength: 2.5 }
+      return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     default:
       return { sun: paris(june18, 17.5), haze: 0, strength: 4.03 }
   }

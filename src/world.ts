@@ -1,5 +1,6 @@
+import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
-import { airLight, airGLSL, horizonGLSL } from './renderer/air'
+import { airLight, airGLSL } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -53,15 +54,21 @@ function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     float f=fbm(p*vec2(1.1,4.6)+vec2(clock*.31,.04*clock));
     float bank=abs(p.y+p.x*.1);
     float shade=smoothstep(10.,32.,abs(p.x+9.+(f-.5)*6.))*(1.-smoothstep(42.,55.,bank+(f-.5)*10.));
-    vec3 col=mix(vec3(.19,.37,.36),vec3(.43,.635,.679),shade);
+    vec3 col=mix(vec3(.029,.069,.082),vec3(.092,.191,.207),shade);
     vec4 q=project*vec4(pos,1.);
     vec2 uv=q.xy/q.w*.5+.5;
     float r=noise2(p*vec2(2.,9.)+clock*.6);
     uv.y+=.12*(f-.5)+.022*(r-.5);
     uv.x+=.014*(f-.5);
     vec3 refl=texture2D(mirror,uv).rgb;
-    col=mix(col*.86,sqrt(refl)*vec3(.72,.91,.97),clamp(.78-dir.y*.58,.22,.7));
-    col+=.12*(f-.45)+.21*smoothstep(.78,.9,f);
+    float fresnel=.045+.83*pow(1.-max(.0,dir.y),4.);
+    col=mix(col,refl*vec3(.78,.86,.91),fresnel);
+    // A narrow path of reflected sunlight on the sloping facets.
+    vec3 n=normalize(vec3((r-.5)*.25,1.,(f-.5)*.48));
+    float glint=max(dot(reflect(-dir,n),solarDirection),0.);
+    float focus=mix(950.,84.,smoothstep(35.,165.,dist));
+    col+=vec3(1.,.764,.442)*shade*(1.-cloudCover)*pow(glint,focus)*focus*.003;
+    col+=.08*(f-.45);
     gl_FragColor=vec4(throughAir(col,pos-cameraPosition),1.);
    #include <colorspace_fragment>
    }`,
@@ -90,12 +97,13 @@ export async function world(canvas: HTMLCanvasElement) {
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
   const air = airLight()
   const { water, mirror, reflection } = riverSurface(scene, air)
-  const sky = skyDome(scene, finishes.sky, air, horizonGLSL)
+  const sky = skyDome(scene, finishes.sky, air)
   scene.environmentIntensity = 0.83
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
   camera.layers.enable(1)
   camera.layers.enable(2)
   camera.layers.enable(3)
+  camera.layers.enable(closeGround)
 
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
@@ -118,9 +126,9 @@ export async function world(canvas: HTMLCanvasElement) {
   bridge()
   architecture()
   landscape()
-  flush(scene)
+  flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
-  const processed = new Set<T.Material>()
+  const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
     if (!(obj instanceof T.InstancedMesh) || processed.has(obj.material)) return
     processed.add(obj.material)
@@ -236,7 +244,7 @@ export async function world(canvas: HTMLCanvasElement) {
       if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
       else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
       const delza = light === 'A45530'
-      skyLight.intensity = delza ? 0.82 : 0.94
+      skyLight.intensity = delza ? 0.82 : 1.04
       scene.environmentIntensity = delza ? 0.65 : 0.83
       const lighting = parisLight(light)
       if (reverse && !lens) lighting.sun.z *= -1
@@ -245,7 +253,7 @@ export async function world(canvas: HTMLCanvasElement) {
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens ? 0xffefd9 : 0xffdbad)
+      sun.color.set(lens ? 0xffefd9 : 0xffdaa8)
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
       probe?.end()
@@ -277,6 +285,7 @@ export async function world(canvas: HTMLCanvasElement) {
         reflection.layers.set(0)
         reflection.layers.enable(4)
         reflection.layers.enable(5)
+        reflection.layers.enable(reflectedGround)
         reflection.position.y = -16 - camera.position.y
         reflection.rotation.x *= -1
         reflection.updateMatrixWorld()

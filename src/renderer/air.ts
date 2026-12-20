@@ -74,5 +74,5 @@ export function airLight() {
       }
     })
   }
-  return { uniforms, bind }
+  return { uniforms, bind, horizonGLSL }
 }

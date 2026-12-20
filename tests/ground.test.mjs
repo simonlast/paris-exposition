@@ -1,0 +1,49 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { deck } from '../src/model.ts'
+import { bed, kerbstone, sampleBed, groundLevel } from '../src/ground.ts'
+test('Street and footway have actual relief, a crown and a recessed channel on both sides', () => {
+  for (const reduced of [true, false]) {
+    const geo = bed(0, 12.8, deck, reduced)
+    for (const s of [-1, 1]) {
+      const kerb = s * 6.307
+      assert.ok(sampleBed(geo, 0, 0) - sampleBed(geo, kerb, 0) > 0.033)
+      assert.ok(sampleBed(geo, s * 5.89, 0) > sampleBed(geo, kerb, 0) + 0.005)
+      assert.ok(groundLevel(s * 6.58, 0, true) - groundLevel(kerb, 0, false) > 0.13)
+    }
+    for (const g of [geo, bed(13.13, 13.48, deck, reduced)]) {
+      const a = g.attributes.normal
+      for (let j = 0; j < a.count; j++) assert.ok(a.getY(j) > 0.96)
+    }
+  }
+  const heights = Array.from({ length: 100 }, (_, i) => groundLevel(10, i / 10, true))
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 0.004)
+})
+test('A grit sample on the gutter profile lands on the rendered triangle', () => {
+  const g = bed(0, 12.8, deck)
+  const mesh = new T.Mesh(g, new T.MeshBasicMaterial())
+  for (const [x, z] of [
+    [6.287, 12.425],
+    [-6.081, -67.87],
+    [3.745, 0.012],
+    [-6.302, 5.812],
+    [6.367, -4.77],
+  ]) {
+    const ray = new T.Raycaster(new T.Vector3(x, 3, z), new T.Vector3(0, -1, 0))
+    const [hit] = ray.intersectObject(mesh)
+    assert.ok(Math.abs(hit.point.y - sampleBed(g, x, z)) < 1e-5)
+  }
+})
+test('The curb has a rounded nose, bevelled ends and a narrow joint', () => {
+  const kerb = kerbstone()
+  kerb.computeBoundingBox()
+  const { x, y, z } = kerb.boundingBox.getSize(new T.Vector3())
+  assert.ok(x > 0.247 && x < 0.26 && y > 0.16 && z > 0.99 && z < 1)
+  const n = kerb.attributes.normal
+  const slopes = new Set()
+  for (let i = 0; i < n.count; i++) {
+    if (n.getX(i) < -0.05 && n.getY(i) > 0.05) slopes.add(n.getY(i).toFixed(2))
+  }
+  assert.ok(slopes.size >= 4)
+})

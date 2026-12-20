@@ -20,7 +20,7 @@ const base = new T.MeshStandardMaterial({ roughness: 0.88 })
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 const bins = new Map<
   string,
-  { shape: T.BufferGeometry; metal: boolean; matrix: T.Matrix4[]; colors: T.Color[] }
+  { shape: T.BufferGeometry; ground: boolean; metal: boolean; matrix: T.Matrix4[]; colors: T.Color[] }
 >()
 let root = new T.Matrix4()
 const obj = new T.Object3D()
@@ -54,7 +54,13 @@ function place(
   const id = region + key + shiny
   if (!bins.has(id)) {
     if (!paints.has(key)) paints.set(key, make())
-    bins.set(id, { shape: paints.get(key)!, metal: shiny, matrix: [], colors: [] })
+    bins.set(id, {
+      shape: paints.get(key)!,
+      ground: key === 'ground',
+      metal: shiny,
+      matrix: [],
+      colors: [],
+    })
   }
   const bin = bins.get(id)!
   bin.matrix.push(m)
@@ -74,6 +80,9 @@ export function box(
   rz = 0,
 ) {
   place('b', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, rx, -ry * rad, rz)
+}
+export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
+  place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
 }
 export function drum(
   x: number,
@@ -170,9 +179,13 @@ export function sign(text: string, x: number, y: number, z: number, w: number, h
   mesh.applyMatrix4(root)
   signs.push(mesh)
 }
-export function flush(scene: T.Scene) {
+export function flush(scene: T.Scene, ground: T.Material) {
   for (const bin of bins.values()) {
-    const mesh = new T.InstancedMesh(bin.shape, bin.metal ? metal : base, bin.matrix.length)
+    const mesh = new T.InstancedMesh(
+      bin.shape,
+      bin.ground ? ground : bin.metal ? metal : base,
+      bin.matrix.length,
+    )
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       mesh.setColorAt(i, bin.colors[i])

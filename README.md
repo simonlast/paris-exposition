@@ -8,6 +8,8 @@ The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,
 
 In the archive, search for L’Acropole, Delza or Lina Mouton. **Match photo** opens an estimated camera beside the full scan. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all three pairs in `.test/comparisons/`. Add `-- --details` for close comparisons of the three signs and plaster relief.
 
+[Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
+
 ## Explore
 
 Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
@@ -57,7 +59,7 @@ Pushing to main runs the checks on GitHub Actions. A successful run deploys only
 
 ## DELZA lighting and performance
 
-[Walk up to DELZA](https://simonlast.org/paris-exposition/#1,11.25,-2.8,1.72,0,4,0,-1,explore). After changing its geometry run `npm run daylight` and commit the updated visibility field. Run `npm run check`, `npm run test:reflections` and `npm run perf` before publishing renderer changes. The [engine guide](ENGINE.md) covers the regression budgets, trace format and plan for rendering larger districts.
+[Walk up to DELZA](https://simonlast.org/paris-exposition/#1,11.25,-2.8,1.72,0,4,0,-1,explore). After changing its geometry run `npm run daylight` and commit the updated visibility field. Run `npm run check`, `npm run test:reflections`, `npm run test:weather` and `npm run perf` before publishing renderer changes. The [engine guide](ENGINE.md) covers the regression budgets, trace format and plan for rendering larger districts.
 
 ## Next fidelity pass
 

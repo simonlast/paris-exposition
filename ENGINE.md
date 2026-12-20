@@ -12,6 +12,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run check` | Build, unit tests, geometry fingerprint, then the desktop and emulated touch walk. This runs before Pages deploys. |
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
+| `npm run test:weather` | After building, take fixed-eye screenshots and measure moving sky against the stationary road. Check reduced motion and plate stability, then inspect `.test/summer/`. |
 | `npm run perf` | Build and run an instrumented 11 m approach from the passage. A budget violation exits with a failure. Inspect `.test/performance.json` before the next run overwrites it. |
 | `npm run bench` | Check four routes on the published site without the GPU probe. Set SITE_URL to benchmark a local server. |
 
@@ -25,6 +26,14 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 * [detail.ts](src/renderer/detail.ts) compares a fine rectangular relief with its reduced triangles at the original vertices. It scales the deviation by instance size, then estimates pixels from the projection, buffer height and nearest depth of the batch bounds. The large mesh switches down below 0.8 px and returns at 1 px. Tiny bulbs use an estimated deviation. This is a selection heuristic. A new topology needs its own error measurement and images around the transition.
 * The main camera sees layers 0 through 3 for city, two rows and glass. Secondary cameras see the city and selected rows on 4 and 5. Mirrors use coarser relief and bulb geometry, sharing transforms. The sign, letters, tassels and door keep their geometry. The upper pane projects a mirror from the moving eye, while the curved window and polished metal reuse a local cube capture. Glass never sees itself. Expensive secondary views are reused when their inputs stay fixed.
 * [contact.ts](src/renderer/contact.ts) resolves the near-street colour and depth, reconstructs view-space positions through the real lens, samples 12 nearby depths and compresses highlights. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
+
+## Sky, air and ground
+
+[parisLight.ts](src/parisLight.ts) selects a date, UTC hour and sky conditions for each camera. [sky.ts](src/renderer/sky.ts) calculates the solar direction and aligns the 6144 × 1536 upper hemisphere. The moving layer uses a slow, closed eight-minute path at an implied height, with displacement decreasing near the horizon and solar disk. The sun stays at the chosen hour. This is an animated photographic sky. It does not simulate evolving clouds or their shadows. The small light probe stays fixed. Cached window reflections refresh on viewpoint or lighting changes.
+
+[air.ts](src/renderer/air.ts) attenuates contrast along the view ray in linear light. The sky, opaque materials and river share the same horizon colour. The sun also drives highlights on ripples. The [weather study](research/bridge.md) distinguishes calculations from artistic decisions.
+
+[ground.ts](src/ground.ts) constructs separate profiles for the road and footways. The walking view adds layer 6 for the dense profile and embedded aggregate. Reflection cameras add layer 7 with a coarse version of the same profiles. The 280 rounded curb stones are visible to both. Ground shading in [mineral.ts](src/renderer/mineral.ts) uses world metres. Run `npm test` to compare grain heights with ray intersections on the triangulated road.
 
 ## Lighting a static facade
 

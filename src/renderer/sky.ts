@@ -43,12 +43,7 @@ export function registration(sun: T.Vector3) {
   return { rotation, slope }
 }
 
-export function skyDome(
-  scene: T.Scene,
-  panorama: T.Texture,
-  air: ReturnType<typeof airLight>,
-  horizonGLSL: string,
-) {
+export function skyDome(scene: T.Scene, panorama: T.Texture, air: ReturnType<typeof airLight>) {
   const uniforms = {
     panorama: { value: panorama },
     ...air.uniforms,
@@ -69,7 +64,7 @@ export function skyDome(
      }`,
       fragmentShader: `varying vec3 dir;
    uniform sampler2D panorama;
-   ${horizonGLSL}
+   ${air.horizonGLSL}
    uniform vec2 phase,registration;
 
    void main(){
@@ -89,13 +84,14 @@ export function skyDome(
      dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5);
      vec3 plate=textureGrad(panorama,uv,dx,dy).rgb;
      float l=dot(plate,vec3(.2126,.7152,.0722));
-     vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.13,1.22,1.31);
+     vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.14,1.205,1.277);
      float glare=.11*pow(cosine,12.)+.38*pow(cosine,350.);
      float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
-     sky+=vec3(1.,.83,.59)*(glare+disk*4.);
+     sky+=vec3(1.,.75,.44)*(glare+disk*4.);
      vec3 horizon=horizonLight(d);
-     sky=mix(horizon,sky,smoothstep(-.026,.235,d.y));
-     sky=mix(sky,vec3(.76,.796,.838),cloudCover);
+     sky=mix(horizon,sky,smoothstep(.0,.234,d.y));
+     vec3 veil=mix(vec3(.75,.798,.851),vec3(.93,.867,.772),smoothstep(.75,.98,solarDirection.x));
+     sky=mix(sky,veil,cloudCover);
      gl_FragColor=vec4(sky,1.);
      #include <colorspace_fragment>
    }`,

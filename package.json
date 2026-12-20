@@ -17,7 +17,8 @@
     "compare": "node tools/compare.mjs",
     "daylight": "node tools/daylight.mjs",
     "perf": "npm run build && node tests/performance.mjs",
-    "test:reflections": "node tests/reflections.mjs"
+    "test:reflections": "node tests/reflections.mjs",
+    "test:weather": "node tests/weather.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
