@@ -109,7 +109,7 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  assert.ok(Math.abs(substrate - 18.5903) < 0.001)
+  assert.ok(Math.abs(substrate - 18.59765) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -658,5 +658,39 @@ test('A47152S and A47153S · exposed ridges and the narrow diagonal below the ri
     const hit = ray.intersectObjects([rail, cuts])[0]
     assert.ok(hit?.object === (metal ? rail : cuts), 'return coverage at ' + [x, y])
     assert.ok(hit.point.applyMatrix4(inverse).z > 7.046, 'missing relief at ' + [x, y])
+  }
+})
+
+test('A47152S · alternating folds beside the dark heart clear both sloping rails', () => {
+  const hall = build()
+  const rail = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const cuts = hall.children.find((m) => m.material.vertexColors && m !== rail)
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = new T.Vector3(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  const inverse = hall.matrixWorld.clone().invert()
+  // Pairs of endpoints in centimetres on the A47152S / A47153S chart.
+  // Test both ends of each highlight through the assembled glass and leading.
+  for (const [x, y, X, Y] of [
+    [289.5, 107.5, 295.5, 103],
+    [294, 113, 302.5, 107],
+    [312.5, 104, 313, 98],
+    [320, 101.5, 320.5, 95],
+    [324.5, 137, 324, 128],
+    [338.5, 144, 339, 135.5],
+    [345.5, 144.5, 346, 134],
+    [352, 141, 352.5, 131],
+    [301, 173.5, 305, 174],
+  ]) {
+    for (const t of [0.2, 0.8]) {
+      const u = x + t * (X - x)
+      const v = y + t * (Y - y)
+      const target = new T.Vector3(u / 100 - 2.67, 8.55 - v / 100, 7.048 + t * 0.001)
+      const ray = new T.Raycaster(eye, target.applyMatrix4(hall.matrixWorld).sub(eye).normalize())
+      const hit = ray.intersectObjects([rail, cuts])[0]
+      assert.ok(
+        hit?.object === cuts && hit.point.applyMatrix4(inverse).z > 7.046,
+        'hidden cut ' + [u, v],
+      )
+    }
   }
 })

@@ -79,7 +79,7 @@ export function transom(beam: Line, strip?: Path) {
     [463, 241, 534, 274],
     [454, 286, 534, 248],
     [0, 342, 29, 345],
-    [272, 189, 369, 154],
+    [272, 191.8, 369, 156.8],
   ])
     path(p, 6.6, 7, edge)
   // Long, fine lines framing the foliage sprays.
@@ -110,8 +110,9 @@ export function transom(beam: Line, strip?: Path) {
     [168, 91, 210, 83, 282, 86, 333.9, 25.9],
     [202, 85, 219, 53, 274, 55, 302, 24],
     [168, 91, 210.6, 69.3],
-    [268.2, 85.8, 311, 86, 400.8, 87],
-    [311, 86, 367, 168],
+    [268.2, 85.8, 321, 86, 400.8, 87],
+    // The diagonal borders the right edge of the U, clear of its teeth.
+    [321, 86, 371.5, 151.7],
     [306.7, 58.9, 362, 69, 390, 60, 388, 33, 346, 36, 320, 24],
     [384.2, 33.3, 425, 7, 466, 0],
     [403.8, 64.5, 430, 77, 408, 129, 380, 139],
@@ -275,14 +276,6 @@ const fans = [
   [345, 61, 446, 49, 5, 137, 15, 63, 447],
   [360, 91, 467, 55, 3, 69, 8],
   [368, 55, 326, 51, 43, 123, 10, 53, 328],
-  [426, 568, 183, 42, 164, 200, 6, 566, 187],
-  [432, 614, 183, 58, 85, 139, 10, 615, 182],
-  [442, 645, 236, 49, 191, 265, 9, 634, 219],
-  [451, 677, 235, 59, 45, 147, 13, 674, 232],
-  [464, 558, 217, 42, 27, 80, 8, 555, 222],
-  [472, 567, 286, 52, -38, 47, 10, 571, 285],
-  [482, 601, 294, 52, 261, 306, 8, 604, 290],
-  [490, 664, 303, 46, 333, 350, 4, 668, 300],
   [494, 818, 280, 50, 28, 158, 14, 820, 281],
   [508, 898, 212, 44, 113, 214, 11, 892, 213],
   [519, 908, 373, 47, 137, 201, 9, 908, 373],
@@ -409,7 +402,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       index.push(k, k + 1 + ((j + 1) % 6), k + 1 + j)
     }
   }
-  // The right return and four cups beside the heart have near-parallel
+  // The right return and the small cups around the heart have near-parallel
   // teeth. Follow the two ends of each ridge in chart cm instead of
   // turning them towards a common centre. Intermediate edges meet
   // 1 mm inside the glass backing. Ridge depths match the other cuts.
@@ -418,21 +411,27 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     hub: [number, number],
     side: 1 | -1 = 1,
     lipFrom = rows.length,
-    profile: 'crease' | 'shoulder' = 'crease',
+    profile: 'crease' | 'shoulder' | 'cup' | 'wave' = 'crease',
   ) {
     const first = pos.length / 3
     // One pressed return beneath each comb. The continuous dark
     // web falls from the ridges to the bead and seats in the sheet.
-    const raised = profile === 'crease'
-    const jump = raised ? 4 : 6
+    const cup = profile === 'cup' || profile === 'wave'
+    // The wave uses a pressed shoulder with the raised cup centre.
+    const raised = profile !== 'shoulder'
+    const jump = !raised || profile === 'wave' ? 6 : 4
     const foot = side > 0 ? 1 : 0
     const m = rows.length - 1
     function edge(j: number, t: number) {
       const [x, y, X, Y] = rows[j]
       const u = t < 0 ? x : X,
         w = t < 0 ? y : Y
+      if (cup && t === side) {
+        const s = 1.4 / Math.hypot(hub[0] - u, hub[1] - w)
+        return [u + s * (hub[0] - u), w + s * (hub[1] - w)]
+      }
       const z = Math.hypot(X - x, Y - y),
-        v = 2.35
+        v = cup ? 1.4 : 2.35
       return [u + (v * t * (X - x)) / z, w + (v * t * (Y - y)) / z]
     }
     for (let j = 0; j <= rows.length; j++) {
@@ -457,8 +456,8 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         const pad = j === 0 ? -1.45 : j > m ? 1.45 : 0
         const inner = t === side
         mark(
-          (u + U) / 2,
-          (v + V) / 2 + pad,
+          (u + U) / 2 - (cup ? Math.sin(a) * pad : 0),
+          (v + V) / 2 + (cup ? Math.cos(a) * pad : pad),
           (inner || j > lipFrom) && j > 0 && j <= m ? 7.039 : 7.029,
           0.127,
           raised && inner ? t * 0.02 : t * 0.24,
@@ -470,7 +469,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       const val = 0.53 + 0.08 * Math.cos(j * 0.7 + x)
       mark(x, y, 7.048, val * 0.65, -0.12, turn)
       mark(X, Y, 7.049, val, 0.12, turn)
-      if (profile === 'shoulder') {
+      if (jump === 6) {
         // The photographed upper cheeks carry a broad reflected face,
         // with the main crests at the measured pitch. Extend the shoulder
         // towards the upper valley, then fall more steeply into the cut.
@@ -494,25 +493,41 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     }
     const [cx, cy] = hub
     const head = pos.length / 3
-    // Four eastern groups share an unbroken field between ridges and
+    // Raised groups share an unbroken field between ridges and
     // bead. Fold both exposed ends down through the glazing.
-    pos.push(cx / 100 - 2.67, 8.55 - cy / 100, raised ? 7.037 : 7.029)
+    pos.push(cx / 100 - 2.67, 8.55 - cy / 100, cup ? 7.036 : raised ? 7.037 : 7.029)
     if (raised) normal.push(0, 0, 1)
     else normal.push(0, -0.11, 0.9939316)
     colors.push(0.138, 0.132, 0.117)
     for (let j = 0; j <= m; j++) {
       const k = first + foot + j * jump
-      if (side > 0) index.push(head, k, k + jump)
+      if (cup && rows.length === 5) {
+        // Break the long facets behind the short runs near the bead.
+        const mid = pos.length / 3
+        const u = k * 3,
+          v = (k + jump) * 3,
+          w = head * 3
+        pos.push(
+          0.45 * (pos[u] + pos[v]) + pos[w] * 0.1,
+          0.45 * (pos[u + 1] + pos[v + 1]) + pos[w + 1] * 0.1,
+          7.038,
+        )
+        normal.push(0, 0, 1)
+        colors.push(0.16, 0.156, 0.152)
+        const a = side > 0 ? k : k + jump
+        const b = side > 0 ? k + jump : k
+        index.push(head, a, mid, head, mid, b, mid, a, b)
+      } else if (side > 0) index.push(head, k, k + jump)
       else index.push(head, k + jump, k)
     }
-
     if (raised) {
+      const bottom = pos.length / 3
       pos.push(cx / 100 - 2.67, 8.55 - cy / 100, 7.029)
       normal.push(side, 0, 0)
       colors.push(0.138, 0.132, 0.117)
       const a = first + foot
       const b = a + rows.length * jump
-      index.push(head, head + 1, side > 0 ? a : b, head, side > 0 ? b : a, head + 1)
+      index.push(head, bottom, side > 0 ? a : b, head, side > 0 ? b : a, bottom)
     }
     // On the exposed outside return, turn the fluting back down over
     // a dark perimeter line. The other ends tuck into the broad leading.
@@ -656,6 +671,139 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     0,
     'shoulder',
   )
+  // A47152S & A47153S. Straight and slightly splayed teeth bend
+  // along the two nested waves just to the right of the dark heart.
+  comb(
+    [
+      [270.5, 86.5, 277, 89.5],
+      [266, 87.5, 274, 92.2],
+      [266, 91.5, 273.5, 96],
+      [267.5, 96, 272.5, 98.5],
+      [269, 100.5, 272, 102.5],
+    ],
+    [284, 93.5],
+    1,
+    5,
+    'wave',
+  )
+  comb(
+    [
+      [289.5, 107.5, 295.5, 103],
+      [291.5, 110, 299, 104.5],
+      [294, 113, 302.5, 107],
+      [297, 115, 304.5, 110],
+      [300.5, 116.5, 304.5, 114],
+    ],
+    [307.5, 91],
+    1,
+    5,
+    'wave',
+  )
+  comb(
+    [
+      [309.5, 107.5, 310.5, 102],
+      [312.5, 104, 313, 98],
+      [316, 102.5, 316.5, 95.5],
+      [320, 101.5, 320.5, 95],
+      [323.5, 102, 323.5, 95],
+      [327, 104, 327, 99],
+      [330.5, 106, 330.5, 102.5],
+    ],
+    [319, 117],
+    -1,
+    7,
+    'wave',
+  )
+  comb(
+    [
+      [324.5, 137, 324, 128],
+      [328, 139.5, 328, 131],
+      [331.5, 141.5, 331.5, 133],
+      [335, 143, 335.5, 134.5],
+      [338.5, 144, 339, 135.5],
+      [342, 144.5, 342.5, 135],
+      [345.5, 144.5, 346, 134],
+      [349, 143, 349.5, 132.5],
+      [352, 141, 352.5, 131],
+      [355, 138.5, 355.5, 133],
+    ],
+    [337, 116],
+    1,
+    10,
+    'wave',
+  )
+  comb(
+    [
+      [280.8, 128, 279, 125],
+      [284.5, 127, 282.4, 124],
+      [287.7, 125, 285, 122.5],
+      [291, 123.5, 288, 120.5],
+      [293, 121.5, 291.5, 118],
+    ],
+    [278, 117],
+    1,
+    5,
+    'cup',
+  )
+  comb(
+    [
+      [294, 126, 296.5, 122],
+      [300, 127.5, 303.5, 121],
+      [304, 126.5, 307, 121],
+      [307, 127, 310.5, 121],
+      [310.5, 127.5, 314, 121.5],
+      [314, 129, 317.5, 123],
+      [317, 131, 320, 125.5],
+    ],
+    [311, 143],
+    -1,
+    8,
+    'wave',
+  )
+  comb(
+    [
+      [294.5, 166.5, 292, 160.5],
+      [298.5, 165, 295.5, 159.5],
+      [301.5, 163, 299, 157.5],
+      [304, 159.5, 301.5, 154.5],
+      [306, 156, 303.5, 151.5],
+      [307.5, 151, 305, 146],
+    ],
+    [286, 142],
+    1,
+    6,
+    'cup',
+  )
+  comb(
+    [
+      [349, 146.5, 352, 150],
+      [348.5, 151, 353, 156],
+      [347, 154.5, 350.5, 159],
+      [346, 158, 348.5, 161],
+    ],
+    [334, 150],
+    -1,
+    4,
+    'cup',
+  )
+  comb(
+    [
+      [301, 166.5, 309.5, 165.5],
+      [301, 170.5, 307, 170.5],
+      [301, 173.5, 305, 174],
+    ],
+    [314, 180],
+    1,
+    3,
+    'cup',
+  )
+  bead(568, 187, 29, 131)
+  bead(615, 182, 23, 145)
+  bead(674, 232, 52, 119)
+  bead(556, 234, 20, 140)
+  bead(622, 286, 190, 242)
+  bead(572, 284, 20, 140)
+  bead(668, 300, 30, 141)
   // The triangular centres at the ends of the traced runs.
   bead(307, 291, -30, 52)
   bead(422, 301, 145, 251)
@@ -815,6 +963,13 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     [482, 172, 482.8, 177.5, 485.8, 182, 490, 185.2, 496, 186.7, 502, 185.4, 508.8, 181, 513, 176],
   )
   margin(0.84, [490, 205.5, 494, 209, 499, 211.4, 507, 212, 514, 212])
+  margin(1.2, [285, 108, 292, 114, 299, 117.8, 305, 119, 313, 120, 320, 120, 322, 116])
+  margin(1.05, [305, 109, 307.5, 102, 311, 97.5, 316, 94, 323, 93, 327, 94.5])
+  margin(
+    1.5,
+    [319, 124, 321, 132, 325, 139, 331, 143, 338, 146, 346, 146.5, 352, 144.5, 357, 139, 360, 132],
+  )
+  margin(1, [293, 169, 300, 165.5, 305.5, 161, 309, 155, 309.5, 148, 307, 142])
   // The two short folds and slivers trapped in the narrow triangular gap.
   for (const [x, y, a, length] of [
     [182.8, 143, 1.25, 8],

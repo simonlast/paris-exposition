@@ -27,3 +27,5 @@ The [transom and stair study](../pomone-transom.md) separates the lead runs, 124
 ## Second exposure of the front
 
 [Auguste Léon, 5 October 1925, A47153S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a5d1) · [2560 × 1900 CC0 scan](../../public/photos/full/A47153S.jpg). Very close to A47152S. Use this for deciding which tiny divisions continue under the applied name and through the side groups. It gives no reliable additional baseline for depths. Keep a single registered frontal view in the grid. See the [shape checks](../pomone-transom.md#two-plate-shape-checks).
+
+The [paired folds study](../reviews/M44-pomone.md) uses the pale ends of five oblique cuts, a small arch and a wider scallop just right of the dark heart. Their ends turn along the curves. The stronger diagonal passes beside the scallop and a third short stroke remains above the lower rail. The depth and shoulder of each ridge are inferred. The large C on the right and the dark webs still need work.
