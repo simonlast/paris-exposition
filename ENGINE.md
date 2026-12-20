@@ -18,6 +18,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run test:targets` | Check actual HDR colour, multisample depth and screen output on Chrome and SwiftShader. |
 | `npm run survey` | Assemble the last ten paired captures from `npm run compare` in `.test/comparisons/survey.jpg`. |
 | `npm run test:river` | After building, measure ripples and reflections, fly upstream and check that reduced motion and A73764X stay still. Inspect `.test/river/`. |
+| `npm run perf:whole` | One GPU query per frame on the same walk. Include the last frame’s completion in throughput. Inspect `.test/whole-frame.json`. |
 | `npm run perf` | Build and run an instrumented 11 m approach from the passage. A budget violation exits with a failure. Inspect `.test/performance.json` before the next run overwrites it. |
 | `npm run bench` | Check four routes on the published site without the GPU probe. Set SITE_URL to benchmark a local server. |
 
@@ -61,9 +62,15 @@ The [SIGGRAPH 2025 idTech lighting talk](https://advances.realtimerendering.com/
 
 ## Performance contract
 
-[budgets.mjs](tests/budgets.mjs) defines the exact ceilings. Reference hardware is Apple M5, Chrome at 1440 × 900 and DPR 1. Target 60 fps. The test rejects under 57 fps, frame intervals above 21 ms at p95 or 34 ms at p99, CPU submission above 6 ms at p95, and a median GPU pass sum above 16.7 ms. It also limits individual passes, startup stages, draw calls and submitted triangles. The 95th percentile ceilings are 900 calls and 4 million triangles across all passes.
+[budgets.mjs](tests/budgets.mjs) defines the exact ceilings. Reference hardware is Apple M5, Chrome at 1440 × 900 and DPR 1. Target 60 fps. The test rejects under 57 fps, frame intervals above 21 ms at p95 or 34 ms at p99, CPU submission above 6 ms at p95, and a median GPU pass sum above 16.7 ms. It also limits individual passes, startup stages, draw calls and submitted triangles. The 95th percentile ceilings for the DELZA approach are 900 calls and 4 million triangles across all passes.
 
 [renderProbe.mjs](tests/renderProbe.mjs) runs only under Playwright. It collects asynchronous WebGL timer queries and CPU durations. The frame interval measures successive drawing starts. Timer results include driver effects and pass boundaries. Their sum and the draw interval can differ substantially. Neither measures display or input-to-photon latency. Startup includes the first submission separately from steady walking. Network time is recorded without a hardware budget. Unavailable timers, disjoint events or missing required samples fail the benchmark. CI checks the budget logic using synthetic traces. The real timings require the reference machine.
+
+### Interpreting the two walk profiles
+
+On some runs the sum of GPU queries for individual stages exceeded the elapsed time for the entire walk. To check the impact of where we put the timers, `npm run perf:whole` opens one WebGL timer query when the frame begins and closes it after the final draw. It collects CPU stages as usual. At keyup the test submits a fence and polls the result without blocking. The completion rate includes polling overhead. Neither profile measures physical presentation or input latency.
+
+The two profiles use the same route and viewport. The whole-frame run requires a GPU median of at most 16.7 ms and completion of at least 57 frames per second. The stage run still checks every existing component budget and their sum. Use matching call and triangle counts to check comparable work. A difference between the measurements alone cannot establish the cause. The QA runner attempts all three profiles even if one misses its budget and returns failure for any miss.
 
 ## How to grow to the whole exposition
 

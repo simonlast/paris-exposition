@@ -24,7 +24,8 @@
     "test:weather": "node tests/weather.mjs",
     "test:river": "node tests/river.mjs",
     "test:targets": "node tests/targets.mjs",
-    "qa": "node tools/qa.mjs"
+    "qa": "node tools/qa.mjs",
+    "perf:whole": "npm run build && node tests/performance.mjs --whole"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

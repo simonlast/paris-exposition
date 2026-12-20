@@ -29,7 +29,8 @@ export function summary(values) {
   const at = (q) => sorted[Math.ceil(sorted.length * q) - 1]
   return { count: sorted.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) }
 }
-export function evaluate(report) {
+const stages = ['windows', 'river', 'scene', 'contact']
+function profile(report) {
   const { frames, start, end, disjoint } = report
   if (disjoint) throw Error('GPU timer reset during measurement')
   const walk = frames.filter((f) => f.time >= start && f.time < end)
@@ -40,31 +41,60 @@ export function evaluate(report) {
     'draw calls': summary(walk.map((x) => x.calls)),
     triangles: summary(walk.map((x) => x.triangles)),
   }
-  const stages = ['windows', 'river', 'scene', 'contact']
   for (const stage of stages) {
-    for (const unit of ['gpu', 'cpu']) {
-      const values = walk.map((f) => f[unit][stage])
-      if (unit === 'gpu' && !values.some((t) => t > 0)) throw Error('No GPU timings for ' + stage)
-      timing[unit.toUpperCase() + ' ' + stage] = summary(values)
-    }
+    timing['CPU ' + stage] = summary(walk.map((f) => f.cpu[stage]))
   }
-  timing['GPU pass sum'] = summary(walk.map((f) => Object.values(f.gpu).reduce((a, b) => a + b, 0)))
   const startup = {
     ...report.startup,
     'first submit': frames[0].submit,
     'sun shadow': frames[0].cpu['sun shadow'],
   }
+  return { walk, timing, startup }
+}
+function checkLimits(timing, limits) {
   const failures = []
-  const fps = (1000 * (walk.length - 1)) / (walk.at(-1).time - walk[0].time)
-  if (fps < 57) failures.push('Walk below 57 fps')
-  for (const [key, budget] of Object.entries(ceilings)) {
+  for (const [key, budget] of Object.entries(limits)) {
     for (const [stat, limit] of Object.entries(budget)) {
       if (timing[key][stat] > limit) failures.push(key + ' ' + stat + ' exceeded ' + limit)
     }
   }
+  return failures
+}
+export function evaluate(report) {
+  const { walk, timing, startup } = profile(report)
+  for (const stage of stages) {
+    const values = walk.map((f) => f.gpu[stage])
+    if (!values.some((t) => t > 0)) throw Error('No GPU timings for ' + stage)
+    timing['GPU ' + stage] = summary(values)
+  }
+  timing['GPU pass sum'] = summary(walk.map((f) => Object.values(f.gpu).reduce((a, b) => a + b, 0)))
+  const fps = (1000 * (walk.length - 1)) / (walk.at(-1).time - walk[0].time)
+  const failures = checkLimits(timing, ceilings)
+  if (fps < 57) failures.unshift('Walk below 57 fps')
   for (const [key, limit] of Object.entries(startupLimits)) {
     if (!Number.isFinite(startup[key]) || startup[key] > limit)
       failures.push(key + ' missing or above ' + limit + ' ms')
   }
+  return { fps, startup, timing, failures }
+}
+
+// A single query per frame measures the same walk without pass boundaries.
+// Only in-window queries count. A post-keyup frame may still be pending.
+export function evaluateWhole(report) {
+  const { walk, timing, startup } = profile(report)
+  const { completed, start, end } = report
+  if (!Number.isFinite(completed) || completed < end) throw Error('Invalid GPU completion timestamp')
+  const values = walk.map(({ gpu }) => {
+    if (!(gpu?.frame > 0) || Object.keys(gpu).length !== 1)
+      throw Error('Expected one complete GPU frame query per walk frame')
+    return gpu.frame
+  })
+  timing['GPU frame'] = summary(values)
+  const fps = (1000 * walk.length) / (completed - start)
+  const failures = checkLimits(timing, {
+    'frame interval': ceilings['frame interval'],
+    'GPU frame': { p50: 16.7 },
+  })
+  if (fps < 57) failures.unshift('Walk below 57 completed fps')
   return { fps, startup, timing, failures }
 }

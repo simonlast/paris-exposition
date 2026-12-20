@@ -1,6 +1,7 @@
 // Installed by Playwright. Poll after submission so the test never forces a
 // GPU flush or waits for query completion inside the measured frame.
-export function installProbe() {
+export function installProbe(mode = 'passes') {
+  const whole = mode === 'whole'
   const frames = [],
     startup = {},
     pending = []
@@ -11,6 +12,15 @@ export function installProbe() {
     ext,
     query,
     disjoint = false
+  function beginQuery() {
+    query = gl.createQuery()
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, query)
+  }
+  function endQuery(label) {
+    gl.endQuery(ext.TIME_ELAPSED_EXT)
+    pending.push({ frame: current, stage: label, query })
+    query = undefined
+  }
   function collect() {
     if (!gl || !ext) return
     if (gl.getParameter(ext.GPU_DISJOINT_EXT)) disjoint = true
@@ -24,6 +34,7 @@ export function installProbe() {
     frame() {
       collect()
       current = { time: performance.now(), cpu: {}, gpu: {} }
+      if (whole && gl) beginQuery()
     },
     begin(label, context) {
       stage = label
@@ -31,24 +42,22 @@ export function installProbe() {
         if (!gl) {
           gl = context
           ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
-          if (!ext) throw Error('Component profiling requires WebGL2 timer queries')
+          if (!ext) throw Error('Profiling requires WebGL2 timer queries')
         }
-        query = gl.createQuery()
-        gl.beginQuery(ext.TIME_ELAPSED_EXT, query)
+        // The first frame supplies its context at the first GPU stage.
+        // A whole-frame query stays open across all later stages.
+        if (current && !query) beginQuery()
       }
       start = performance.now()
     },
     end() {
       const duration = performance.now() - start
-      if (query) {
-        gl.endQuery(ext.TIME_ELAPSED_EXT)
-        pending.push({ frame: current, stage, query })
-        query = undefined
-      }
+      if (!whole && query) endQuery(stage)
       if (current) current.cpu[stage] = duration
       else startup[stage] = duration
     },
     present(calls, triangles) {
+      if (whole && query) endQuery('frame')
       frames.push({ ...current, calls, triangles, submit: performance.now() - current.time })
     },
     read() {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluate, summary } from './budgets.mjs'
+import { evaluate, evaluateWhole, summary } from './budgets.mjs'
 
 const trace = () => ({
   start: 0,
@@ -29,4 +29,38 @@ test('A partial GPU trace cannot pass the benchmark', () => {
   delete data.frames[66].gpu.river
   assert.throws(() => evaluate(data), /samples/)
   assert.throws(() => evaluate({ ...data, disjoint: true }), /timer reset/)
+})
+
+const wholeTrace = () => {
+  const data = trace()
+  for (const frame of data.frames) frame.gpu = { frame: 16.7 }
+  return { ...data, completed: data.end + 10 }
+}
+test('Whole-frame control measures through fence completion, excluding later frames', () => {
+  const data = wholeTrace()
+  data.frames.push({ time: data.end, gpu: {} })
+  const result = evaluateWhole(data)
+  assert.deepEqual(result.failures, [])
+  assert.equal(result.fps, 180000 / 3010)
+  assert.equal(result.timing['GPU frame'].count, 180)
+  assert.equal(result.timing['CPU scene'].p50, 0.5)
+  data.completed = 3200
+  assert.deepEqual(evaluateWhole(data).failures, ['Walk below 57 completed fps'])
+})
+test('Whole-frame control enforces frame pacing and median independently', () => {
+  const data = wholeTrace()
+  for (let i = 0; i < 91; i++) data.frames[i].gpu.frame = 17
+  assert.deepEqual(evaluateWhole(data).failures, ['GPU frame p50 exceeded 16.7'])
+  for (let i = 1; i < data.frames.length; i += 10) data.frames[i].time += 10
+  assert.ok(evaluateWhole(data).failures.includes('frame interval p95 exceeded 21'))
+})
+test('Whole-frame control rejects incomplete, mixed and disjoint queries', () => {
+  const data = wholeTrace()
+  assert.throws(() => evaluateWhole({ ...data, disjoint: true }), /timer reset/)
+  for (const completed of [undefined, data.end - 1, Infinity])
+    assert.throws(() => evaluateWhole({ ...data, completed }), /completion timestamp/)
+  for (const gpu of [{}, { frame: 0 }, { frame: 10, scene: 5 }]) {
+    data.frames[45].gpu = gpu
+    assert.throws(() => evaluateWhole(data), /GPU frame query/)
+  }
 })

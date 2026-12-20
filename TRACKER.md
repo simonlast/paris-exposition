@@ -8,31 +8,36 @@ The lead assigns work, integrates changes, inspects the images and verifies each
 
 ## Milestones
 
-- [x] **1 · Sources** — [commit](https://github.com/simonlast/paris-exposition/commit/c8d00e655aa4) · [public archive](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=0&q=53145086f)
+- [x] **1 · Sources** — [commit](https://github.com/simonlast/paris-exposition/commit/c8d00e655aa4) · [public archive](https://simonlast.org/paris-exposition/?v=818f22d2b885#0,70,94,29,-37,-11,1,-1,archive&tab=0&q=53145086f)
   - [x] Bridge and pavilion researchers selected distinct period views. The lead verified all 16 original JPEGs on Pages against the local files.
-- [x] **2 · Walkable evidence** — [commit](https://github.com/simonlast/paris-exposition/commit/ddcab1ed9a27) · [west quay](https://simonlast.org/paris-exposition/#0,-51,85.516874,1.72,27.768149,-0.2359,0,-1,explore&match=751)
+- [x] **2 · Walkable evidence** — [commit](https://github.com/simonlast/paris-exposition/commit/ddcab1ed9a27) · [west quay](https://simonlast.org/paris-exposition/?v=818f22d2b885#0,-51,85.516874,1.72,27.768149,-0.2359,0,-1,explore&match=751)
   - [x] Architecture agents rebuilt Pomone, Primavera and Britain. The lead registered the wider views, cut the lower quay and revised the ironwork.
   - [x] The interaction agent built glowing camera markers. The lead checked all ten camera jumps, 80 layout combinations and reflection cost locally.
   - [x] Verified the published revision, previews, click, keyboard and touch activation, shared views and walking. The public GPU profile missed the pass budget. See milestone 3.
-- [x] **3 · Stone and stable shadows** — [commit](https://github.com/simonlast/paris-exposition/commit/3d7b7435c96f) · [DELZA](https://simonlast.org/paris-exposition/#0,18.148,6.642,1.72,-22.581,1.108,0,-1,explore&match=A45530)
+- [x] **3 · Stone and stable shadows** — [commit](https://github.com/simonlast/paris-exposition/commit/3d7b7435c96f) · [DELZA](https://simonlast.org/paris-exposition/?v=818f22d2b885#0,18.148,6.642,1.72,-22.581,1.108,0,-1,explore&match=A45530)
   - [x] Two reviewers measured the four wave lanes independently. The lead reproduced the backward walk from DELZA.
   - [x] The lead modelled the five-repeat recesses and alternating profiles. Reviewers inspected both sides in reverse light. Verified 400 rays, 20 measured bends and regenerated visibility data.
   - [x] The lighting agent stabilized the shadow map. The lead smoothed the contact transition and tested the reverse walk. Flight still changes map resolution at 16 m.
   - [x] Public tests passed the reverse walk and nine crossings. The walk reached 60.04 fps. Median GPU pass sum exceeded the limit at 18.59 ms. Carry performance work into milestone 4.
 
-### 4 · Seine and south approach — [river](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) · [garden](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore)
+- [x] **4 · Seine and south approach** — [commit](https://github.com/simonlast/paris-exposition/commit/818f22d2b885) · [river](https://simonlast.org/paris-exposition/?v=818f22d2b885#0,108,18,7,-95,-12,1,-1,explore) · [garden](https://simonlast.org/paris-exposition/?v=818f22d2b885#0,39,129.81,1.72,90,-10,0,-1,explore)
+  - [x] The bridge researcher checked the [southern portal widths](research/portal-study.md), adjusted adjoining bays and corrected the skew of the pylon bases. The navigation reviewer checked railings, lamp pedestals, marker occlusion and clearance.
+  - [x] The pavilion team built the [garden](research/garden.md). A separate reviewer checked tread edges and urns against the photographs, tested the climb and removed the unsupported stair overhang.
+  - [x] The water agent modelled ripples, Fresnel reflection and projected shadows. The lead fixed the reflection camera and tested both banks. The independent review caught a wind discontinuity on the shadow edge.
+  - [x] Revisiting DELZA, the lighting agent tested fifteen sky fill variants. A second reviewer compared both jambs in daylight and the plate. The lead added nine contrast checks.
+  - [x] Local QA includes desktop, touch, nine lighting transitions, two HDR backends, ten camera pairs, the DELZA walk and the river flight.
+  - [x] [Deployment](https://github.com/simonlast/paris-exposition/actions/runs/50589922583) verified. All 16 scan checks, 80 layouts, 20 camera departures, the terrace round trip and river budget passed. The walk held about 60 fps but failed the per-pass GPU limits in two runs out of three.
 
-- [x] The bridge researcher checked the [southern portal widths](research/portal-study.md), adjusted adjoining bays and corrected the skew of the pylon bases. The navigation reviewer checked railings, lamp pedestals, marker occlusion and clearance.
-- [x] The pavilion team built the [garden](research/garden.md). A separate reviewer checked tread edges and urns against the photographs, tested the climb and removed the unsupported stair overhang.
-- [x] The water agent modelled ripples, Fresnel reflection and projected shadows. The lead fixed the reflection camera and tested both banks. The independent review caught a wind discontinuity on the shadow edge.
-- [x] Revisiting DELZA, the lighting agent tested fifteen sky fill variants. A second reviewer compared both jambs in daylight and the plate. The lead added nine contrast checks.
-- [x] Local QA includes desktop, touch, nine lighting transitions, two HDR backends, ten camera pairs, the DELZA walk and the river flight.
+### Performance follow-up
+
+- [x] Separate total GPU time from the sum of stage timings. Repeat the same approach and wait for completion after keyup. Record both traces even on failure.
+- [ ] Resolve the varying stage costs on the M5. Recheck scene shading and contact resolve with controlled changes at identical cameras. Keep the stage thresholds in force. See [measurements](LOG.md#public-release-and-timing-control).
 
 ### Release verification
 
 [![Verify and publish](https://github.com/simonlast/paris-exposition/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/simonlast/paris-exposition/actions/workflows/pages.yml)
 
-For the current build, check the [deployment record](https://github.com/simonlast/paris-exposition/deployments/github-pages) and run `npm run qa -- --live`. The runner checks the public build ID and saves both timing reports in `.test/`. The release report should contain the revision, scene links, test results and outstanding misses. Use `?v=` with the first 12 characters of the commit before the fragment to bypass an older cached page.
+For the current build, check the [deployment record](https://github.com/simonlast/paris-exposition/deployments/github-pages) and run `npm run qa -- --live`. The runner checks the public build ID and saves three timing reports in `.test/`. The release report should contain the revision, scene links, test results and outstanding misses. Use `?v=` with the first 12 characters of the commit before the fragment to bypass an older cached page.
 
 ## Next evidence needed
 

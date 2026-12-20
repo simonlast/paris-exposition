@@ -18,5 +18,16 @@ for (const script of ['test:targets', 'test:orbs', 'test:shadow', 'test:reflecti
   run(script)
 run('compare', ...(live ? [] : ['--', '--details']))
 run('survey')
-execFileSync(process.execPath, ['tests/performance.mjs'], { stdio: 'inherit' })
-run('test:river')
+// Collect all three measurements even if one exceeds its budget.
+for (const [command, ...args] of [
+  [process.execPath, 'tests/performance.mjs', '--whole'],
+  [process.execPath, 'tests/performance.mjs'],
+  ['npm', 'run', 'test:river'],
+]) {
+  try {
+    execFileSync(command, args, { stdio: 'inherit' })
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}
