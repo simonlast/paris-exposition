@@ -35,6 +35,14 @@ const routes = {
     [-24, 2.2, 1, 90, 0],
     [-24.4, 4, 1.2, 63, 3],
   ],
+  // Approach the projecting courses and look across the recessed
+  // joints in the arch. Keep the walk and reverse in identical light.
+  pier: [
+    [-31, 61.5, -3.7, 51, -23],
+    [-27.5, 60.9, -3.7, 69, 14],
+    [-25.8, 62.65, -3.7, 59, 7],
+    [-25.5, 63.35, -3.7, 51, 11],
+  ],
   north: [
     [-34, -47, -3.7, 44, -4],
     [-32, -47, -3.7, 29, -4],

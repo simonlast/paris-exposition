@@ -140,8 +140,12 @@ export function landingPost() {
     [2.038, 0.09, 0.62],
     [2.069, 0.121],
     [2.107, 0.113],
+    [2.149, 0.093],
+    [2.19, 0.078],
     [2.209, 0.072],
-    [2.239, 0.062],
+    [2.229, 0.067],
+    [2.24, 0.058],
+    [2.249, 0.045],
     [2.254, 0.025],
   ])
   s.add(
@@ -163,12 +167,12 @@ export function landingPost() {
     const a = (k * pi) / 2 - 0.3
     if (k % 2 === 0) {
       // Folded central shoot. The edges enter the flared stem.
-      s.patch(12, 7, (u, v) => {
+      s.patch(24, 10, (u, v) => {
         const f = 2 * u - 1
         // The side blades turn out from the tall centre about halfway up.
         const lobe = Math.cos(3 * pi * f)
         const y = 0.281 + v * (0.401 - 0.045 * f * f + 0.025 * lobe)
-        const w = 0.091 + 0.347 * v ** 1.65
+        const w = 0.091 + 0.347 * (1 - Math.cos((v * pi) / 2))
         const crest = Math.sin(pi * v)
         const r = skin(y) - 0.015 + (0.059 + 0.027 * lobe) * crest
         return point(a - 0.071 + f * w + 0.014 * crest, y, r - 0.036 * f * f)
@@ -176,7 +180,7 @@ export function landingPost() {
       for (const side of [-1, 1]) {
         // From either side of the tall shoot a raised blade opens outward,
         // curling back on itself above the lower rim.
-        s.patch(20, 5, (u, v) => {
+        s.patch(36, 6, (u, v) => {
           const f = side * (2 * v - 1)
           const q = 9.73 * u
           const t = 1 - u
@@ -199,18 +203,22 @@ export function landingPost() {
     }
     // The tips flank the rounded central bud in the silhouette.
     // Each small lobe returns into the bud at either end.
-    s.patch(6, 6, (u, v) => {
+    s.patch(10, 10, (u, v) => {
       const f = 2 * u - 1
       const [y, r] = [
         [2.043, 0.066],
-        [2.082, 0.132],
-        [2.135, 0.132],
-        [2.203, 0.115],
-        [2.206, 0.1],
-        [2.158, 0.092],
+        [2.065, 0.12],
+        [2.091, 0.134],
+        [2.118, 0.136],
+        [2.159, 0.124],
+        [2.187, 0.12],
+        [2.2, 0.115],
+        [2.204, 0.108],
+        [2.198, 0.098],
+        [2.158, 0.083],
         [2.094, 0.073],
-      ][Math.round(v * 6)]
-      return point(a + f * (0.48 - 0.19 * v), y - 0.039 * f * f, r - 0.056 * f * f)
+      ][Math.round(v * 10)]
+      return point(a + f * (0.48 - 0.32 * v), y - 0.052 * f * f, r - 0.056 * f * f)
     })
   }
   return s.parts

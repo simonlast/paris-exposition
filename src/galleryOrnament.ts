@@ -184,10 +184,11 @@ export function archRelief(
       1,
       1,
       centralCheek ? 117 : cheek || half > 5 ? 80 : 64,
-      centralCheek ? 90 : cheek ? 84 : 60,
+      centralCheek ? 96 : cheek ? 84 : 60,
     ),
     p = g.attributes.position
-  const slopes = cheek ? new Float32Array(2 * p.count) : undefined
+  const shoulder = half > 5 && (j === 1 || j === 5)
+  const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
   const N = pattern.parameters.widthSegments
   const tint = new T.BufferAttribute(new Uint8Array(p.count * 3), 3, true)
   g.setAttribute('color', tint)
@@ -209,12 +210,22 @@ export function archRelief(
     // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
     const t = p.getY(i) + 0.5
     const row = t * g.parameters.heightSegments
-    const y = centralCheek
+    let y = centralCheek
       ? bottom +
         Math.min(row, 68) * (periodY / 36) +
         (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
           (g.parameters.heightSegments - 68)
       : bottom + (top - bottom) * t
+    if (centralCheek) {
+      // Both grids use 60 rows above the spring at the joint. The lower
+      // 36 end on a common coarse row, so the shared edge survives the fold.
+      const join = low + 0.115
+      const seam =
+        row <= 36
+          ? y + (join - bottom - periodY) * T.MathUtils.smoothstep(row, 0, 36)
+          : join + ((top - join) * (row - 36)) / 60
+      y = T.MathUtils.lerp(seam, y, T.MathUtils.smoothstep(Math.abs(x) - half, 0, 0.1))
+    }
     g.attributes.uv.setXY(i, x, y)
     const u = (((x + edge - 0.25) / periodX + 1) % 1) * N,
       v = (((4.27 - y) / periodY + 9) % 1) * N
@@ -244,12 +255,21 @@ export function archRelief(
   }
   g.computeVertexNormals()
   if (slopes) {
-    const n = new T.Vector3()
+    const n = new T.Vector3(),
+      face = new T.Vector3()
     for (let i = 0; i < p.count; i++) {
       const dx = slopes[2 * i],
         dy = slopes[2 * i + 1]
       if (dx || dy) {
         n.set(dx, dy, 1).normalize()
+        if (!cheek) {
+          face.fromBufferAttribute(g.attributes.normal, i)
+          // Let one repeat carry the cast's local slope into the sloping
+          // strip. Use geometric normals again beyond that repeat.
+          const distance = half - Math.abs(p.getX(i))
+          const blend = T.MathUtils.smoothstep(distance, 0, periodX)
+          n.lerp(face, blend).normalize()
+        }
         g.attributes.normal.setXYZ(i, n.x, n.y, n.z)
       }
     }

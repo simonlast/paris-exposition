@@ -330,10 +330,9 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
               box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
-        } else if (landing) box(99, -9, -0.38, 38, 2.89, 0.93, 0xcbbca3)
-        else if (!upstream) box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
+        } else if (!landing && !upstream) box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
         // The landing narrows beside Poiret's three barges. Keep its back
-        // edge on the embankment and overlap the short strip at x ≈ −53.
+        // edge on the embankment and overlap the masonry return in quay.ts.
         const coping = landing ? poiretCoping : 6.8
         if (landing) {
           // June braced rail. Stop short of the April coping at a=-43.28.

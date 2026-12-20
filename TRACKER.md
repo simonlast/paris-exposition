@@ -378,9 +378,9 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 
 ## M31 · Western passage in raking light
 
-- [ ] Separate the shape of the rolls from their lighting. Recover the joint planes in Rol 751, measure signed contrast and fixed brightness bands, then check the turns under the summer sun.
-- [ ] Remove the strip of paving protruding through the southwest bank. Verify continuity under the ironwork and down to the river.
-- [ ] Trace the bright gaps between the shafts to their actual visible surfaces.
-- [ ] Test registered and oblique views across the two gallery relief transitions. Measure both physical separation and normal disagreement at both densities.
+- [x] Separate the shape of the rolls from their lighting. Recover the joint planes in Rol 751, measure signed contrast and fixed brightness bands, then check the turns under the summer sun.
+- [x] Fit the southwest bank to the 1925 edge and later survey. Check continuity below the rail and the upper edge from the registered camera.
+- [x] Trace the bright gaps between the shafts to their actual visible surfaces.
+- [x] Test registered and oblique views across the two gallery relief transitions. Measure both physical separation and normal disagreement at both densities.
 - [x] Share repeated lamp construction without changing the independent pedestal or adding draw calls. Check retained bytes and time independently.
 - [ ] Recheck all camera pairs, independent judgments, moving detail, contacts, resources and public navigation. No scene passes until all three rounds and the technical and aesthetic thresholds are met.

@@ -211,6 +211,19 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
     stone.block(x - side * 8.27, -6.04, z - bank * 0.035, 15.23, 5.63, 2.05, 0, 0.54)
     stone.block(x - side * 1.7, -0.73, z + bank * 4.39, 2.9, 0.85, 10.55, 0.02, 0.82)
   }
+  // The narrow apron under the April rail follows the coping more
+  // closely than the main bank. Keep the two ends beneath the June
+  // apron and the bridge, and turn at the side of the abutment.
+  const ledge = new T.BoxGeometry(1, 2.89, 1, 4)
+  const stations = [-53.66, -35.9, -23.98, -23.72, -15.66]
+  const p = ledge.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const j = Math.round((p.getX(i) + 0.5) * 4)
+    const front = j === 2 ? -0.39 : -0.845
+    p.setXYZ(i, stations[j], p.getY(i) - 7.555, p.getZ(i) > 0 ? 0.085 : front)
+  }
+  ledge.computeVertexNormals()
+  stone.add(ledge.rotateY(Math.atan(0.1)).translate(0, 0, 56), 0.56)
   southwestSeat(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
 }

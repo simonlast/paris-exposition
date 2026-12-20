@@ -416,6 +416,40 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   ]) {
     visible('Landing fence', [x, x > 0 ? 0.763 * 0.91 : 0.763, 0], u, v, 24)
   }
+  // At both heights the retaining wall must stay just outside the coping
+  // and turn in towards the plinth. Check the projected upper edge on 751.
+  const coping = scene.getObjectByName('Landing fence').parent
+  const bank = (x, y, z) => coping.localToWorld(new T.Vector3(x, y, z))
+  const lip = []
+  for (const x of [-8.3, -2.4, 0.4, 3.57, 6.55]) {
+    for (const y of [-0.28, -2.03]) {
+      const hit = first(bank(x, y, -1.6), bank(x, y, -0.1))
+      assert.ok(
+        hit?.object.name === 'Bridge bearings' && hit.distance > 0.6 && hit.distance < 1,
+        'Southwest retaining wall at ' + [x, y],
+      )
+      if (x > 0 && y === -0.28) {
+        const z = coping.worldToLocal(hit.point).z + 0.005
+        const top = first(bank(x, 0, z), bank(x, -0.4, z))
+        assert.ok(top?.object.name === 'Bridge bearings', 'Missing apron at ' + x)
+        const p = top.point.project(camera)
+        lip.push([(p.x + 1) * 4235, (1 - p.y) * 3083.5])
+      }
+    }
+    assert.ok(first(bank(x, 0.05, 0.53), bank(x, -0.24, 0.53)), 'Gap behind coping at ' + x)
+  }
+  for (const [x, y] of [
+    [5660, 4975],
+    [6070, 4887],
+    [6560, 4787],
+  ]) {
+    const i = lip.findIndex(([u]) => u >= x)
+    assert.ok(i > 0, 'Apron does not reach ' + x)
+    const [a, b] = lip[i - 1],
+      [c, d] = lip[i]
+    const dy = b + ((x - a) * (d - b)) / (c - a) - y
+    assert.ok(Math.abs(dy) < 12, '751 apron at ' + x + ' misses by ' + dy.toFixed(1) + ' px')
+  }
   // Two bays west and four east. Sight a solid top rail and an open space
   // above the diagonal in every bay, without requiring a particular backdrop.
   for (const [u, x, y] of [

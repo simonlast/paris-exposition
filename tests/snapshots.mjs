@@ -14,6 +14,8 @@ const views = {
   hall: '0,-81,69,-2,103,15,1,-1,explore',
   collar: '0,-29.95,-50.67,-4.12,-16,0,1,-1,explore',
   bud: '0,-32,-51,-4,37,2,1,-1,explore',
+  pier: '0,-27.5,60.9,-3.7,69,14,1,-1,explore',
+  returnStone: '0,-25.8,62.65,-3.7,59,7,1,-1,explore',
   railEast: '0,-31,61.5,-3.7,51,-23,1,-1,explore',
   strap: '0,-28,61,-3.7,-1,-38,1,-1,explore',
   archWalk: '0,-8,5.5,1.72,93,19,1,-1,explore',

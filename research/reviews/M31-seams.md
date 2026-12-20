@@ -1,0 +1,18 @@
+# Southwest reveal and bearing joint review
+
+These marks concern only the visible masonry joints in Rol 751, with the pier and turn eye positions as physical cross-checks. Four requires indistinguishability at the evidenced resolution. The observations informed the models and are fit checks on the same plate.
+
+| Round | Technical / 4 | Aesthetic / 4 | Decision |
+| --- | ---: | ---: | --- |
+| J4 | 3.4 | 3.1 | Keep the turn, joint stations and narrow reveal. The stagger reads around each roll. |
+| J5 | 2.8 | 2.9 | Reject the return treatment. The brighter joints and brighter face individually improve several matches. |
+
+**J4.** The continuous cut through the projecting course removes the earlier, abrupt shaded scallop on the narrow return. At full frame the stagger is present without a bright grid. In the pier view the upper facets darken and catch pale mortar as in the negative, though parts of the horizontal beds still look like smooth manufactured strips. Rol’s fixed upper/lower joint contrasts are +28/−5.3 levels. J4 gives +30/−6.9, with individual mean absolute errors 8.7/4.6. Its course-band difference is 38.8 vs 50.1, with 11/11 arris picks at 1.5 px RMS and relative falloff error .030.
+
+**J5.** The front face is better exposed, reaching .96 of the measured average vs J4’s .90. Upper/lower contrast reaches +29.6/−4.3. 33 of 34 fan grooves register. However in turn2 x460–590 y110–550 and in 751-stone x350–430 y250–620, the short return abruptly changes material at the start of the inclined face. The lighting tag ends at the geometric bend, giving each stone another edge. Rol has a few narrow pale vertical marks in this area but does not show a uniform second band on every course. The arris now scores only 8/11 at 12.6 px RMS. The fixed course-band difference falls to 35.6. The good .028 falloff error does not catch this local defect.
+
+**Inside the passage.** The four bright features above the lowest roll stay positive in both tests under ±2 native-pixel displacements in x and y. Stock was within one gray level of zero at all four positions. Positive centroids in J4/J5 stay within 1.5 native pixels of Rol. The fixed contrasts from bottom to top are +29.9/+34.1/+7.3/+12.1 in Rol, +20.7/+20.4/+16.7/+9.3 in J4, +23.8/+23.8/+19.3/+10.7 in J5. J5 improves the two strongest marks, while the third crosses the shadow limit and becomes overly bright. Under the same probe it remains 10 native pixels wide in all three. The last remains 6–7 px vs about 12. Shadow position, grain and the dry or wet state of the underlying stone confound absolute intensity. Keep the four physical centres unchanged.
+
+For a further trial retain the controlled exposure of J5 on the front and J4’s continuous treatment into the inclined courses. Do not force an independent tint per seam. Verify the eye-level turn and the arris picks before accepting the change.
+
+**J6, final cross-check.** Prefer J6, 3.6 technical and 3.3 aesthetic on these surfaces. The artificial second band on the return has gone. All 11 arris observations again register with 1.5 px RMS. The fixed face-band separation rises to 43.9, closer to 50.1 in Rol, and the lit face reaches .98 of the source mean. Falloff RMS is slightly higher at .037. J5’s four inner contrasts remain unchanged and the third is still overly emphatic. In the lossless crop the new narrow horizontal bed above the plinth breaks into dots. Ninety first-hit rays at 15 positions across the bed, from the Rol eye and perpendicular to the wall, at the bed and ±0.5 mm, all met the bevel at local z .2440–.2456 m. This points to sampling at that resolution. No open seam was found.

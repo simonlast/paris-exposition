@@ -53,6 +53,57 @@ function course(k: number, t: number, side: number) {
     roll,
   }
 }
+// Reprojected vertical joints on the southwest lamp cheek. Rows count
+// upwards from the plinth. The outermost two rows are less certain.
+const outerJoints = [
+  [4.775, 3.895],
+  [4.265],
+  [4.775, 3.805],
+  [4.23],
+  [4.755, 3.8],
+  [4.27],
+  [4.75, 3.78],
+  [4.275],
+  [4.745, 3.785],
+  [4.275],
+  [4.8, 3.85],
+]
+// Depth behind the front groove plane, counted from the bottom.
+// No usable station in the lowest or the shadowed higher courses.
+const revealJoints = [0, 0.53, 0.76, 0.53, 0.735]
+function projectingCourse(g: Masonry, side: number, k: number, tone: (t: number) => number) {
+  // An arris, a shallow trough and slightly raised mortar. Blend the
+  // profile into the horizontal bed so adjoining solids close.
+  const sections: Array<[x: number, cut: number, mortar: number]> = []
+  // The outer rows lie underneath the drip and beside the plinth.
+  // Their fills are less distinct in 751 than those on the open face.
+  const contrast = k === 10 ? 0.2 : k === 0 ? 0.65 : 1
+  if (side < 0)
+    for (const x of outerJoints[k]) {
+      for (const [dx, cut, fill] of [
+        [0.032, 0, 0],
+        [0.02, -0.003, 0.5],
+        [0, -0.001, 1],
+        [-0.02, -0.003, 0.5],
+        [-0.032, 0, 0],
+      ]) {
+        sections.push([x + dx, cut, fill * contrast])
+      }
+    }
+  const slices = sections.length + 1
+  g.patch(
+    slices,
+    14,
+    (u, v) => {
+      const q = course(k, v, side)
+      const i = Math.round(u * slices)
+      const [x, cut, mortar] =
+        i === 0 ? [5.43, 0, 0] : i === slices ? [shoulder - q.z * 0.84, 0, 0] : sections[i - 1]
+      return [side * x, q.bed, q.z + step + cut * q.roll, tone(v), 2 + mortar]
+    },
+    side > 0,
+  )
+}
 function opening(g: Masonry) {
   for (const side of [-1, 1]) {
     const forward = side > 0
@@ -72,15 +123,7 @@ function opening(g: Masonry) {
           !forward,
         )
 
-        g.patch(
-          1,
-          14,
-          (u, v) => {
-            const q = course(k, v, side)
-            return [side * blend(5.43, shoulder - q.z * 0.84, u), q.bed, q.z + step, tone(v)]
-          },
-          forward,
-        )
+        projectingCourse(g, side, k, tone)
         g.patch(
           1,
           14,
@@ -110,23 +153,29 @@ function opening(g: Masonry) {
         forward,
       )
       // The profile continues down the intrados. The first ~1.5 m are visible in Rol.
-      const runs = [0, 0.15, 0.38, 0.7, 1, 1.34, 1.427, 1.475, 1.51, 1.532, 1.72, 2, 3.4, 7, 12, 16]
+      const seam = side < 0 ? (revealJoints[k] ?? 0) : 0
+      const lip = seam ? [seam - 0.031, seam - 0.019, seam + 0.019, seam + 0.031] : [0.15, 0.38, 0.7, 1]
+      const runs = [0, ...lip, 1.34, 1.427, 1.475, 1.51, 1.532, 1.72, 2, 3.4, 7, 12, 16]
       g.patch(
         runs.length - 1,
         14,
         (u, v) => {
           const q = course(k, v, side)
-          const run = runs[Math.round(u * (runs.length - 1))]
+          const station = Math.round(u * (runs.length - 1))
+          // The first four stations use the groove plane, not the
+          // changing face of the roll, as their depth datum.
+          const run = runs[station] + (seam && station >= 1 && station <= 4 ? q.z : 0)
+          const joint = seam && (station === 2 || station === 3)
           // Turn the ridge into the lining on a quarter ellipse.
           const uEnd = T.MathUtils.clamp((run - 1.427) / 0.105, 0, 1)
           const plain = 1 - Math.sqrt(1 - uEnd * uEnd)
           const a = q.theta
-          const back = plain * rollDepth * q.roll
+          const back = plain * rollDepth * q.roll + (joint ? 0.003 * q.roll : 0)
           return [
             side * (q.x + back * Math.cos(a)),
             q.y + back * Math.sin(a),
             q.z * (1 - T.MathUtils.smoothstep(run, 1.65, 2)) - run,
-            blend(tone(v), 0.4, T.MathUtils.smoothstep(run, 1.46, 1.72)),
+            blend(tone(v) * (joint ? 1.4 : 1), 0.4, T.MathUtils.smoothstep(run, 1.46, 1.72)),
           ]
         },
         forward,
@@ -136,12 +185,31 @@ function opening(g: Masonry) {
       [radius, shoulder, 0.026],
       [shoulder, 5.4, step + 0.026],
     ]) {
-      g.block((side * (from + to)) / 2, -6.1, z - 0.24, to - from + 0.008, 1.285, 0.48, 0.012, 0.84)
+      if (side < 0 && from === shoulder) {
+        // In Rol the thin filled joint disappears at the horizontal bed.
+        // The supporting core reaches just inside the bevel on both axes.
+        const bed = -5.34,
+          station = 4.906
+        const a = from - 0.004,
+          b = to + 0.004
+        g.block(-(a + b) / 2, bed, z - 0.24, b - a, -4.815 - bed, 0.48, 0.003, 0.87)
+        for (const [start, end] of [
+          [a, station - 0.01],
+          [station + 0.01, b],
+        ]) {
+          g.block(-(start + end) / 2, -6.1, z - 0.24, end - start, bed + 6.1, 0.48, 0.003, 0.84)
+        }
+        // Near-flush mortar closes the two bevels at the bed.
+        g.block(-(a + b) / 2, bed - 0.014, z - 0.011, b - a - 0.01, 0.028, 0.0217, 0, 0.81)
+        g.block(-station, -6.095, z - 0.016, 0.04, bed + 6.095, 0.03, 0, 1.29)
+      } else {
+        g.block((side * (from + to)) / 2, -6.1, z - 0.24, to - from + 0.008, 1.285, 0.48, 0.012, 0.84)
+      }
     }
     g.block(side * (radius + 0.231), -6.1, -0.743, 0.46, 1.286, 1.496, 0.009, 0.84)
     g.block(side * 4.36, -6.29, 0.08, 2.14, 0.232, 0.34, 0.007, 0.59)
     g.block(side * 4.36, -6.1, -0.982, 2.14, 1.285, 1.71, 0.012, 0.81)
-    g.block(side * 4.36, -8.9, -0.81, 2.14, 2.83, 2.08, 0.013, 0.52)
+    g.block(side * 4.36, -8.9, -0.81, 2.14, 2.83, 2.08, 0, 0.52)
     // The base groove climbs into the opening in Rol. Ray intersections
     // on the jamb plane constrain the ends. Its inset depth is estimated.
     const sill = [
@@ -308,6 +376,16 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    float wash=texture2D(map,vMapUv*vec2(.63,.093)).g;
    float stain=smoothstep(.16,.5,drip*wash);
    diffuseColor.rgb*=clamp(.05+.71*stone+.35*pores+.27*wear+.28*stain,.27,1.);
+   // Use the geometric slope before the pore-scale normal map.
+   vec3 nStone=transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix);
+   // The blue channel carries sky access above the ledge. Below it,
+   // only the projecting boss faces use the disjoint range [2,3].
+   float rounds=step(1.5,vColor.b);
+   float mortar=max(0.,vColor.b-2.);
+   float shelf=smoothstep(-.23,.26,nStone.y)*(1.-smoothstep(.39,.69,nStone.y));
+   float deposit=shelf*(.45+.54*wash);
+   float grout=mix(.91,.72,shelf);
+   diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.98),1.61*diffuseColor.rgb)*mix(1.-deposit,grout,mortar),rounds);
    // Moisture darkens the toe and creeps up the recessed joints.
    float heel=1.-smoothstep(-6.08,-5.58,p.y+.23*(wash-.5));
    diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.61,.56),heel);
@@ -315,17 +393,7 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    diffuseColor.rgb*=1.-.19*revealBed*step(abs(p.x),2.92);
    float footJoint=1.-smoothstep(.006,.065,abs(p.y+6.055));
    diffuseColor.rgb*=1.-.48*footJoint;
-   float level=floor((p.y+4.816)/.4056);
-   float stagger=mod(level,2.);
-   float side=step(abs(p.z),1.51)*step(2.76,abs(p.x))*step(abs(p.x),2.9)*step(p.y,-3.45);
-   float joint=mix((abs(p.x)-4.915+.46*stagger)*.82,(-p.z-.61+.32*stagger)*1.15,side);
-   float span=max(.001,fwidth(joint));
-   float reveal=smoothstep(.0,.006+span,min(fract(joint),1.-fract(joint)));
-   float edge=step(3.35,abs(p.x))*step(.174,p.z)+side;
-   edge*=step(-4.816,p.y);
-   float seam=1.-smoothstep(.003,.016,abs(abs(p.x)-4.906));
-   diffuseColor.rgb*=1.+.43*seam*step(.21,p.z)*step(-5.91,p.y)*step(p.y,-4.816);
-   diffuseColor.rgb*=1.+.43*(1.-reveal)*min(1.,.02/span)*edge*step(p.y,-.44); `,
+`,
         )
         .replace(
           '#include <lights_fragment_end>',
@@ -357,6 +425,13 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    // Ground bounce falls toward the ceiling and grows as the side turns to the paving.
    float groundBounce=clamp(.24-normalWorld.y*.31,0.,1.)*(.24+1.64*h);
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.12+.53*abs(normalWorld.z))*groundBounce*visibility;
+   #if NUM_DIR_LIGHTS>0
+   vec3 sunDirQ=directionalLights[0].direction*mat3(viewMatrix);
+   // Approximate diffuse return from sunlit paving over the lower hemisphere.
+   vec3 apronLight=directionalLights[0].color*(.42*max(sunDirQ.y,0.)/PI);
+   float floorView=.5*(1.-normalWorld.y);
+   reflectedLight.indirectDiffuse+=rounds*diffuseColor.rgb*apronLight*floorView*visibility;
+   #endif
    float jamb=abs(normalWorld.z)*smoothstep(.1,.38,depth)*(1.-smoothstep(1.18,1.88,depth));
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*1.39*jamb*(.4+.6*smoothstep(-4.79,-4.34,p.y))*smoothstep(.37,.67,h)*low;
    // Sky occultation under the projecting drip.

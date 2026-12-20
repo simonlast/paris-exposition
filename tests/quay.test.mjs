@@ -289,3 +289,57 @@ test('Southwest shoe joins the surveyed shelf and the rear masonry', () => {
     assert.ok(wall < point(u, 56.07, 0).z && wall > point(u, 55.8, 0).z)
   }
 })
+
+test('Rol 751 vertical joints dip into the rolls on the outside and inside the passage', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const wall = scene.getObjectByName('Western passage')
+  const ray = new T.Raycaster()
+  const read = (x, y, z, direction) => {
+    ray.set(
+      new T.Vector3(x, y, z).applyMatrix4(wall.matrixWorld),
+      direction.transformDirection(wall.matrixWorld),
+    )
+    const [hit] = ray.intersectObject(wall, false)
+    assert.ok(hit)
+    return hit.distance
+  }
+  // Sample the shoulder, raised joint centre and uncut limestone independently.
+  for (const [k, x] of [
+    [1, -4.265],
+    [2, -4.775],
+    [2, -3.805],
+    [8, -3.785],
+    [9, -4.275],
+  ]) {
+    for (const t of [4 / 14, 0.5, 10 / 14]) {
+      const y = -4.816 + 0.4056 * (k + t)
+      const depth = (off) => read(x + off, y, 1, new T.Vector3(0, 0, -1))
+      for (const sign of [-1, 1]) {
+        const face = depth(sign * 0.04),
+          cut = depth(sign * 0.02)
+        assert.ok(cut > depth(0) && depth(0) > face + 0.0005)
+        assert.ok(cut - face > 0.002 && cut - face < 0.0031)
+      }
+    }
+  }
+  // Inner joints have a constant station along the passage, even as the
+  // radius changes across a course. Shoot radially from the spring line.
+  for (const [k, d, a, b] of [
+    [1, 0.53, 1.9, 9.3],
+    [2, 0.76, 9.3, 16.2],
+    [3, 0.53, 16.2, 23],
+    [4, 0.735, 23, 30.2],
+  ]) {
+    for (const t of [4 / 14, 0.5, 10 / 14]) {
+      const angle = T.MathUtils.degToRad(a + (b - a) * t)
+      const radius = (offset) =>
+        read(0, -4.5, -d + offset, new T.Vector3(-Math.cos(angle), Math.sin(angle), 0))
+      for (const sign of [-1, 1]) {
+        const cut = radius(0) - radius(0.04 * sign)
+        assert.ok(cut > 0.002 && cut < 0.0031, `Missing joint at course ${k}`)
+      }
+    }
+  }
+})
