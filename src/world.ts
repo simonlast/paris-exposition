@@ -1,4 +1,5 @@
 import { probeAtlas } from './renderer/probeAtlas.ts'
+import delzaURL from './delza-probe.webp?url'
 import beckerURL from './becker-probe.webp?url'
 import { beginIron } from './ironTask'
 import { district } from './district'
@@ -31,7 +32,8 @@ import { rad, groundHeight, pavilionContact, type View } from './model'
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
-  const becker = reverse ? null : probeAtlas(beckerURL)
+  const delzaMap = reverse ? null : probeAtlas(delzaURL)
+  const beckerMap = reverse ? null : probeAtlas(beckerURL)
   const iron = beginIron()
   const [finishes, visibility, leaves, shelter, gilding] = await Promise.all([
     streetMaterials(),
@@ -116,16 +118,18 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
   renderer.setRenderTarget(mirror)
+  const delzaLight = await delzaMap
+  if (delzaLight) {
+    renderer.initTexture(delzaLight)
+    finishes.glass.delza.walking(delzaLight)
+  }
   const ready = renderer.compileAsync(scene, camera)
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin])
     if (map) renderer.initTexture(map)
-  const lightMap = await becker
-  if (lightMap) {
-    renderer.initTexture(lightMap)
-    finishes.glass.becker.walking(lightMap)
-  }
+  const beckerLight = await beckerMap
+  if (beckerLight) renderer.initTexture(beckerLight)
   await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
@@ -182,6 +186,12 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
     if (relit) {
+      // A return from an archive must restore the sign before it can
+      // appear in a street reflection, even with the window out of frame.
+      if (!lens) {
+        if (delzaLight) finishes.glass.delza.walking(delzaLight)
+        if (beckerLight) finishes.glass.becker.walking(beckerLight)
+      }
       previousLight = light
       const delza = light === 'A45530',
         clear = light === '751'

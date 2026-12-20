@@ -7,7 +7,9 @@ import { resolve } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const check = process.argv.includes('--check')
-const out = resolve('src/becker-probe.webp')
+const delza = process.argv.includes('--delza')
+const shop = delza ? 'delza' : 'becker'
+const out = resolve('src/' + shop + '-probe.webp')
 const server = await createServer({
   publicDir: process.env.PUBLIC_DIR,
   server: { hmr: false, host: '127.0.0.1', watch: null },
@@ -16,7 +18,7 @@ const server = await createServer({
       name: 'capture-local-light',
       enforce: 'pre',
       resolveId(source) {
-        if (source.endsWith('/becker-probe.webp?url')) return '\0virtual:probe'
+        if (source.endsWith('-probe.webp?url')) return '\0virtual:probe'
         if (source === '/capture.ts') return '\0virtual:capture'
       },
       load(id) {
@@ -32,7 +34,7 @@ const server = await createServer({
           let side=0
           T.CubeCamera.prototype.update=function(renderer,scene){
             update.call(this,renderer,scene)
-            if(this.position.x!==-8.4||this.position.z!==16.2)return
+            if(this.position.x!==${delza ? 11.25 : -8.4}||this.position.z!==${delza ? -6.69 : 16.2})return
             const target=this.renderTarget
             side=target.width
             for(let i=0;i<6;i++){
@@ -42,7 +44,7 @@ const server = await createServer({
             }
           }
           const draw=await world(document.querySelector('canvas'))
-          draw({x:-4,y:1.72,z:16,yaw:-90,pitch:0},0)
+          draw(${delza ? '{x:11.25,y:1.72,z:-2.8,yaw:0,pitch:4}' : '{x:-4,y:1.72,z:16,yaw:-90,pitch:0}'},0)
           if(faces.length!==6)throw Error('Incomplete walk capture')
           const atlas=document.createElement('canvas')
           atlas.width=3*side;atlas.height=2*side
@@ -80,10 +82,22 @@ try {
       `
 from PIL import Image
 import sys
-Image.open(sys.stdin.buffer).convert("RGB").save(sys.stdout.buffer, "WEBP", lossless=True,method=5)
+im = Image.open(sys.stdin.buffer).convert("RGB")
+if sys.argv[1] == "delza":
+    # The metal PMREM consumes a file cubemap. Change the handedness by
+    # reflecting X, exchanging ±X and mirroring each face horizontally.
+    side = im.width // 3
+    out = Image.new("RGB", im.size)
+    for i,j in enumerate([1,0,2,3,4,5]):
+        x,y=(j%3)*side,(j//3)*side
+        face=im.crop((x,y,x+side,y+side)).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        out.paste(face,((i%3)*side,(i//3)*side))
+    im=out
+im.save(sys.stdout.buffer, "WEBP", lossless=True,method=5)
 `,
+      shop,
     ],
-    { input: Buffer.from(img, 'base64') },
+    { input: Buffer.from(img, 'base64'), maxBuffer: 8 * 1024 * 1024 },
   )
   if (check) assert.ok(readFileSync(out).equals(b), 'probe changed')
   else writeFileSync(out, b)

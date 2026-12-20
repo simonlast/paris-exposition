@@ -441,6 +441,7 @@ export function showcase(
       exposure: { value: exposure },
       blur: { value: blur },
       env: { value: target.texture },
+      cubeX: { value: 1 },
       centre: { value: camera.position },
     },
     vertexShader: `varying vec3 p,n;
@@ -450,7 +451,7 @@ export function showcase(
     n=normalize(${westPane ? 'cross(t[0].xyz,t[1].xyz)' : 'mat3(t)*normal'});
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
-    fragmentShader: `uniform sampler2D surface; uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre;
+    fragmentShader: `uniform sampler2D surface; uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre; uniform float cubeX;
    varying vec3 p,n;
    void main(){
     vec3 eye=normalize(p-cameraPosition);
@@ -483,7 +484,7 @@ export function showcase(
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
     `
     }
-    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : westPane ? '1.16+veil*.9' : folded ? 'veil*.42' : 'blur'}).rgb;
+    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),${curved ? '.65+marks*2.' : westPane ? '1.16+veil*.9' : folded ? 'veil*.42' : 'blur'}).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
@@ -513,11 +514,15 @@ export function showcase(
    }`,
   })
   const metals: T.MeshStandardMaterial[] = []
-  let fixed: T.CubeTexture | undefined
-  function walking(cube: T.CubeTexture) {
-    fixed = cube
-  }
   let captured = ''
+  function walking(cube: T.CubeTexture) {
+    captured = 'walk'
+    material.uniforms.env.value = cube
+    material.uniforms.cubeX.value = curved ? -1 : 1
+    // DELZA also lights the sign metals through Three's prefiltered
+    // environment. Use the file convention for both consumers.
+    for (const mat of metals) mat.envMap = cube
+  }
   function prepare(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
@@ -529,11 +534,7 @@ export function showcase(
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
     material.visible = visible
     if (!visible || captured === lighting) return
-    if (fixed && lighting === 'walk') {
-      material.uniforms.env.value = fixed
-      captured = lighting
-      return
-    }
+    material.uniforms.cubeX.value = 1
     material.uniforms.env.value = target.texture
     // Capture only the incident street light. Never feed the result back
     // into its own cube capture when the archive changes the sun.
