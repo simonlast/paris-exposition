@@ -9,6 +9,7 @@ npm run compare -- --west
 node "$dir/camera.mjs"
 .venv/bin/python "$dir/bands.py" "$render/751-stone.png"
 .venv/bin/python "$dir/bed.py" "$render/751-stone.png"
+.venv/bin/python "$dir/vertical.py" "$render/751-stone.png"
 .venv/bin/python "$dir/joints.py" public/photos/full/751.jpg "$render/751-stone.png"
 .venv/bin/python "$dir/inner/score.py" "$render/751-stone.png"
 ```
@@ -37,3 +38,5 @@ The modeled slope favors direct light above. Ordinary paving bounce alone is unl
 For the surveyed joints see the [outer projection](cheek.md) and [four inner planes](inner/inner.md). All three diagnostics use different samples of the same fitting image. Check contrast and geometry from the side and under the summer sun before judging the result.
 
 The horizontal plinth joint is nearly flush with the two chamfers. `bed.py` follows its projection for 174 half-size columns. Subtract the darkest level within two rows from the mean six rows above and below. Report the median, p95, change between adjacent columns and count over 15 levels. Isolated high values indicate aliasing that the much longer course probes miss.
+
+At sixty points along the upright joint, `vertical.py` compares the peak in a seven-column window with the two flanks. A wide join can agree near the toe yet look too light on average. The maximum is sensitive to film blur. Use the three height ranges and inspect the shoulder in the side view before changing the profile.

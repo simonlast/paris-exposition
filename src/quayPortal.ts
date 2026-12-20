@@ -194,14 +194,14 @@ function opening(g: Masonry) {
           b = to + 0.004
         g.block(-(a + b) / 2, bed, z - 0.24, b - a, -4.815 - bed, 0.48, 0.003, 0.87)
         for (const [start, end] of [
-          [a, station - 0.01],
-          [station + 0.01, b],
+          [a, station - 0.006],
+          [station + 0.006, b],
         ]) {
           g.block(-(start + end) / 2, -6.1, z - 0.24, end - start, bed + 6.1, 0.48, 0.003, 0.84)
         }
         // Near-flush mortar closes the two bevels at the bed.
         g.block(-(a + b) / 2, bed - 0.014, z - 0.011, b - a - 0.01, 0.028, 0.0217, 0, 0.81)
-        g.block(-station, -6.095, z - 0.016, 0.04, bed + 6.095, 0.03, 0, 1.29)
+        g.block(-station, -6.095, z - 0.016, 0.04, bed + 6.095, 0.028, 0, 1.29)
       } else {
         g.block((side * (from + to)) / 2, -6.1, z - 0.24, to - from + 0.008, 1.285, 0.48, 0.012, 0.84)
       }
