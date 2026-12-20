@@ -13,11 +13,11 @@ const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 // A45530. Each knot coincides with a seam. Depth is inferred from the
 // foreshortening toward the door, not a measured radius in plan.
 const seams = [
-  [-0.92, -0.096],
-  [-0.708, 0.034],
-  [-0.532, 0.124],
-  [-0.324, 0.195],
-  [-0.112, 0.242],
+  [-1.093, -0.45],
+  [-0.836, -0.235],
+  [-0.6, -0.025],
+  [-0.352, 0.137],
+  [-0.12, 0.226],
   [0.231, 0.255],
   [0.57, 0.252],
   [0.822, 0.247],
@@ -51,46 +51,60 @@ function strip(cols: number, rows: number, point: (u: number, t: number) => T.Ve
   return g
 }
 
-function entrance(put: Put, m: Finishes) {
-  const centre = -1.216
-  put(new T.PlaneGeometry(), m.glass.delza.material, 0xffffff, centre, 1.32, -0.131, 0.684, 1.93, 1)
-  put(box, m.bronze, 0xd0bc9d, centre, 0.27, -0.106, 0.68, 0.184, 0.056)
-  for (const x of [-1.565, -0.883]) {
-    put(box, m.bronze, dark, x, 1.225, -0.117, 0.047, 2.1, 0.077)
-    put(rod, m.gold, brass, x, 1.225, -0.073, 0.008, 2.1, 0.008)
+// A45530. The low rail rises slightly towards the display and the upper
+// one falls. Use a recessed leaf meeting the bow at a common corner post.
+// The angle is estimated. All hardware lies in the leaf frame, +z out.
+function entrance(place: Put, m: Finishes) {
+  const [x0, z0] = seams[0]
+  const angle = (46 * Math.PI) / 180
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  const put: Put = (geo, mat, tint, x, y, z, w, h, d, rx = 0, rz = 0) =>
+    place(geo, mat, tint, x0 + c * x + s * z, y, z0 - s * x + c * z, w, h, d, rx, rz, angle)
+  const pane = new T.PlaneGeometry()
+  pane.name = 'door glass'
+  put(pane, m.glass.delza.material, 0xffffff, -0.303, 1.312, -0.031, 0.586, 1.918, 1)
+  put(box, m.bronze, 0x998579, -0.304, 0.252, -0.029, 0.592, 0.216, 0.048)
+  for (const x of [-0.608, 0]) {
+    put(box, m.bronze, dark, x, 1.212, -0.026, 0.039, 2.136, 0.072)
+    put(rod, m.gold, brass, x, 1.212, 0.011, 0.006, 2.136, 0.006)
   }
-  for (const y of [0.362, 2.24]) put(box, m.bronze, 0xb09070, centre, y, -0.098, 0.68, 0.018, 0.046)
-  for (const y of [0.46, 2.13])
-    put(rod, m.gold, brass, centre, y, -0.078, 0.005, 0.63, 0.005, 0, Math.PI / 2)
+  put(box, m.bronze, 0xb09070, -0.304, 0.358, -0.025, 0.59, 0.018, 0.046)
+  put(box, m.bronze, 0xb09070, -0.304, 2.255, -0.025, 0.59, 0.033, 0.046)
+  for (const y of [0.444, 2.134])
+    put(rod, m.gold, brass, -0.303, y, 0, 0.005, 0.57, 0.005, 0, Math.PI / 2)
 
-  // The scrolls turn inwards from opposite stiles. Bend the wire into
-  // the outer rail, leaving an open eye at the centre.
+  // Keep four square scrolls per stile. A common outer tangency joins
+  // each curl to its upright, leaving the opening at the centre.
   for (const side of [-1, 1]) {
-    const x = centre + side * 0.264
+    const x = side < 0 ? -0.532 : -0.056
     const path = Array.from({ length: 49 }, (_, i) => {
       const t = i / 48,
         a = t * 3 * Math.PI,
-        r = 0.047 - 0.041 * t
+        r = 0.039 - 0.034 * t
       return v(side * r * Math.cos(a), r * Math.sin(a), 0)
     })
-    const scroll = tube(path, 0.0047, 48)
+    const scroll = tube(path, 0.004, 48)
     scroll.name = 'door scroll'
-    for (const dx of [-0.051, 0.051]) put(rod, m.gold, brass, x + dx, 1.3, -0.075, 0.005, 1.884, 0.005)
-    for (const y of [0.411, 0.985, 1.58, 2.183]) {
-      for (const dy of [-0.053, 0.053])
-        put(rod, m.gold, brass, x, y + dy, -0.075, 0.005, 0.102, 0.005, 0, Math.PI / 2)
-      put(scroll, m.gold, brass, x, y, -0.075, 1, 1, 1)
+    for (const dx of [-0.043, 0.043]) put(rod, m.gold, brass, x + dx, 1.3, 0, 0.005, 1.884, 0.005)
+    for (const y of [0.4, 0.975, 1.58, 2.178]) {
+      // At the first and last stations one full-width wire already spans the leaf.
+      for (const dy of [-0.044, 0.044]) {
+        if ((y === 0.4 && dy > 0) || (y === 2.178 && dy < 0)) continue
+        put(rod, m.gold, brass, x, y + dy, 0, 0.005, 0.086, 0.005, 0, Math.PI / 2)
+      }
+      put(scroll, m.gold, brass, x, y, 0, 1, 1, 1)
     }
   }
-  put(box, m.bronze, 0xba9d73, -0.912, 1.32, -0.056, 0.05, 0.137, 0.034)
+  put(box, m.bronze, 0xa99074, -0.025, 1.32, 0.009, 0.043, 0.137, 0.025)
   const pull = tube(
     [
-      v(-1.43, 0.934, -0.078),
-      v(-1.418, 0.947, -0.022),
-      v(-1.387, 1, -0.011),
-      v(-1.05, 1.574, -0.011),
-      v(-1.016, 1.622, -0.022),
-      v(-1.003, 1.631, -0.078),
+      v(-0.489, 0.931, 0),
+      v(-0.476, 0.944, 0.065),
+      v(-0.458, 0.992, 0.073),
+      v(-0.13, 1.56, 0.073),
+      v(-0.113, 1.61, 0.065),
+      v(-0.099, 1.624, 0),
     ],
     0.008,
     36,
@@ -98,10 +112,10 @@ function entrance(put: Put, m: Finishes) {
   pull.name = 'door pull'
   put(pull, m.gold, 0xfff7e9, 0, 0, 0, 1, 1, 1)
   for (const [x, y] of [
-    [-1.43, 0.934],
-    [-1.003, 1.631],
+    [-0.489, 0.931],
+    [-0.099, 1.624],
   ])
-    put(bead, m.gold, brass, x, y, -0.075, 0.019, 0.019, 0.012)
+    put(bead, m.gold, brass, x, y, 0, 0.016, 0.016, 0.012)
 }
 
 function valance(put: Put, m: Finishes) {
@@ -116,7 +130,7 @@ function valance(put: Put, m: Finishes) {
         drop = Math.sin(a)
       return face(
         i + 0.5 - 0.5 * Math.cos(a),
-        0.965 - t * (0.275 + 0.136 * drop),
+        0.958 - t * (0.283 + 0.136 * drop),
         0.012 + 0.013 * t * drop,
       )
     }
@@ -173,7 +187,7 @@ export function delzaWindow(put: Put, m: Finishes) {
   const glass = strip(80, 1, (u, t) => face(u * spans, 2.266 - 1.313 * t, -0.014))
   glass.name = 'bow window'
   put(glass, m.glass.delza.material, 0xffffff, 0, 0, 0, 1, 1, 1)
-  const base = strip(160, 30, (u, t) => face(u * spans, 0.965 - 0.8 * t, -0.006))
+  const base = strip(160, 30, (u, t) => face(u * spans, 0.965 - 0.821 * t, -0.006))
   put(base, m.marble, 0xffffff, 0, 0, 0, 1, 1, 1)
   for (const y of [0.19, 0.346, 0.959, 2.267]) {
     const rail = tube(
@@ -184,23 +198,24 @@ export function delzaWindow(put: Put, m: Finishes) {
     put(rail, m.bronze, y < 0.5 ? 0x4e4747 : 0xb09177, 0, 0, 0, 1, 1, 1)
   }
   // Close the returns and recess the shelf behind the glass.
-  put(box, m.marble, 0xffffff, -0.92, 0.56, -0.84, 0.018, 0.784, 1.5)
+  const [left, depth] = seams[0]
+  put(box, m.marble, 0xffffff, left, 0.548, (depth - 1.58) / 2, 0.018, 0.808, depth + 1.58)
   put(box, m.marble, 0xffffff, 1.546, 0.56, 0.155, 0.105, 0.784, 0.129)
-  put(box, m.bronze, 0x221f24, 0.328, 0.921, -0.85, 2.5, 0.064, 1.42)
+  put(box, m.bronze, 0x221f24, (1.58 + left) / 2, 0.921, -1.06, 1.58 - left, 0.064, 1)
   const shelf = strip(80, 12, (u, t) => {
     const p = face(u * spans, 0.953, -0.008)
-    p.z = T.MathUtils.lerp(-0.14, p.z, t)
+    p.z = T.MathUtils.lerp(-0.56, p.z, t)
     return p
   })
   put(shelf, m.bronze, 0x221f24, 0, 0, 0, 1, 1, 1)
   // The pale card is visible, its text is unresolved.
   put(box, m.stone, 0xfff5ef, 0.333, 0.999, 0.189, 0.125, 0.096, 0.004, -0.31)
-  put(box, m.bronze, dark, 0, 2.334, -0.119, 3.18, 0.138, 0.496)
+  put(box, m.bronze, dark, 0, 2.334, -0.195, 3.18, 0.138, 0.648)
   put(box, m.bronze, 0x726563, 0, 2.264, 0.194, 3.18, 0.026, 0.22)
   put(box, m.bronze, 0x9e8d74, 0, 2.274, 0.302, 3.18, 0.009, 0.012)
   put(box, m.bronze, dark, 1.543, 1.613, 0.191, 0.088, 1.318, 0.046)
-  put(box, m.bronze, dark, -1.566, 1.233, -0.054, 0.045, 2.1, 0.278)
-  for (const s of [0, 0.66, 2.24, 4.1, 6.12, 8.03, 10]) {
+  put(box, m.bronze, dark, -1.55, 1.212, -0.022, 0.085, 2.136, 0.2)
+  for (const s of [0.66, 2.24, 4.1, 6.12, 8.03, 10]) {
     const p = face(s, 1.615)
     put(box, m.bronze, 0x867461, p.x, p.y, p.z - 0.013, 0.029, 1.31, 0.043)
     put(rod, m.gold, 0xc9ac86, p.x, p.y, p.z + 0.007, 0.007, 1.315, 0.007)

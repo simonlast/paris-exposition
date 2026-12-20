@@ -1,0 +1,11 @@
+# DELZA · where the door meets the display
+
+[Auguste Léon, A45530](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-boutiques-sur-le-pont/617a7a42cf8b8968b3379ef9), 18 June 1925. The left door is best seen on the native 2560 × 1900 scan, x884–1010 y1360–1725. From left to right, the low horizontal wire rises from y1662 to 1659 and the base rises from y1712 to 1708. The upper wire falls from about y1399 to 1401. These small opposing gradients support an inset hinge-to-display line. They do not fix the angle. The paving and kick boundaries are less certain than the curl centres.
+
+In the previous model, the glass ended at local x−0.874 while the first curved seam started at −0.920. The door crossed the return by 46 mm in plan. The metal upright ran past the curve and a straight shelf and room floor cut across the corner. A small reprojection error hid that collision.
+
+D2 tries a 46° recess from the left, with the bow and leaf ending in one solid post. Both pane edges enter the post by about 9 mm across its narrow dimension. There is a 29 mm interval between the sheets. The shelf terminates behind the deepest face, the interior floor stops behind the door and the kick extends down into the paved approach. The door, kick, scrolls, clasp and pull share a single local frame. The existing glass shader reads the new pane normal. No extra mirror pass. The faint line left of the pull in the source could be a reflection. The scene probe cannot resolve it reliably.
+
+The existing 32 marks for pull, eight scrolls and eleven seams at two levels remain within 3.43 px. A separate test checks the actual pane edges, common post and 217 rays across the joint from seven viewpoints. These tests exercise geometry and registration. They do not establish a measured radius or the width of a functioning entrance. The absolute base in the reconstruction still projects about 7 px high. The bottom and top marks constrain the direction of the recess more securely than their absolute paving height.
+
+Regenerate local visibility after integration with `npm run daylight`, then run `node --test tests/matches.test.mjs` and `COMPARE_IDS=A45530 npm run compare -- --details` and inspect both oblique approaches.

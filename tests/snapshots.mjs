@@ -8,6 +8,9 @@ import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
   reflection: '0,-6,19.76,1.72,-90,5,1,-1,explore',
+  paintedCeiling: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,2.1,0.359,0.295',
+  delzaDoor: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,5.3,0.379,0.812',
+  boatStair: '0,-42.25,63.6,1.72,0,-32,1,-1,explore',
   eastCrowns: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,2.2,0.77,0.488',
   eastPlate: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0&q=100133',
   gallerySlope: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.5,0.601,0.347',

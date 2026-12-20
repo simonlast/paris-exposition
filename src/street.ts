@@ -1,3 +1,4 @@
+import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
 import { pierLamp, cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
@@ -53,7 +54,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     if (facade) geo = refine(geo, w, h, d)
     // Avoid one bounding sphere spanning both ends of a 140 m street.
     const cell =
-      geo === smallPanel || geo === bead || geo === column || geo === scroll || geo === coffer
+      geo === smallPanel || geo === bead || geo === column || geo === scroll
         ? Math.floor(base.elements[14] / 18)
         : 0
     const key = geo.id + ':' + m.id + ':' + cell
@@ -98,6 +99,54 @@ function casting(top: T.Vector2[], bottom: T.Vector2[]) {
   geo.translate(0, 0, -0.5)
   return geo
 }
+// A45530 and A47154. A narrow channel for the lamps runs between two
+// raised shoulders. Depth is relative to the underside of the arch.
+const fillet = column.clone().rotateZ(Math.PI / 2)
+const ribSection = [
+  [0, 0.054],
+  [0.021, 0.054],
+  [0.03, 0.073],
+  [0.043, 0.075],
+  [0.049, 0.067],
+  [0.184, 0.067],
+  [0.207, 0.055],
+  [0.209, 0.043],
+  [0.209, 0.013],
+]
+const ceilingRail = casting(
+  [new T.Vector2(-0.209, 0.008), new T.Vector2(0.209, 0.008)],
+  [
+    ...ribSection
+      .slice(1)
+      .reverse()
+      .map(([x, d]) => new T.Vector2(-x, -d)),
+    ...ribSection.map(([x, d]) => new T.Vector2(x, -d)),
+  ],
+).rotateY(Math.PI / 2)
+const ceilingTie = casting(
+  [new T.Vector2(-0.175, 0.006), new T.Vector2(0.175, 0.006)],
+  [
+    [-0.175, -0.035],
+    [-0.165, -0.048],
+    [-0.145, -0.052],
+    [0.145, -0.052],
+    [0.165, -0.048],
+    [0.175, -0.035],
+  ].map(([x, y]) => new T.Vector2(x, y)),
+)
+// The lamp channels meet narrow side returns. A45530 shows a step on
+// both sides and a very narrow bright outside edge in raking light.
+const ceilingMargin = casting(
+  [new T.Vector2(-0.293, 0.006), new T.Vector2(0.293, 0.006)],
+  [
+    [-0.293, -0.032],
+    [-0.277, -0.086],
+    [-0.265, -0.091],
+    [0.265, -0.091],
+    [0.277, -0.086],
+    [0.293, -0.032],
+  ].map(([x, d]) => new T.Vector2(x, d)),
+).rotateY(Math.PI / 2)
 const line = (w: number, y: number) => [new T.Vector2(-w, y), new T.Vector2(w, y)]
 function arc(w: number, y: number, rise: number) {
   return Array.from(
@@ -106,8 +155,23 @@ function arc(w: number, y: number, rise: number) {
   )
 }
 const panel = carving(),
-  scroll = carving('scroll'),
-  coffer = carving('coffer')
+  scroll = carving('scroll')
+// Pigment on the bottom face of a solid recessed board. The two
+// approaches read upright in A45530 and A47154, so turn the UVs at
+// the crown. The lower crossbar truncates the repeated painted tile.
+function paintedBoard(direction: number, visible = 1) {
+  const shape = new T.BoxGeometry()
+  shape.name = 'Painted soffit'
+  const { position, normal, uv } = shape.attributes
+  for (let i = 0; i < position.count; i++) {
+    if (normal.getY(i) > -0.99) uv.setXY(i, 0, 0)
+    else
+      uv.setXY(i, 0.5 + direction * position.getZ(i), 1 - (0.5 + direction * position.getX(i)) * visible)
+  }
+  return shape
+}
+const ceilingArt = [paintedBoard(-1), paintedBoard(1), paintedBoard(1)]
+const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt[1], paintedBoard(1, 6 / 7)]
 const smallPanel = folding(new T.PlaneGeometry(1, 1, 96, 60))
 // The same carved field repeats along the street. Retain horizon
 // occlusion calculated from the full relief on the cheaper casting.
@@ -314,6 +378,10 @@ function block(
     const plaster = delza ? 0xd0c5b4 : wall
     put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5 + projection, 1.039, 0.615)
     put(cube, stucco, delza ? 0xc1b8ac : ivory, 0, 4.183, -0.181, 5.648 + projection, 0.132, 0.551)
+    if (delza || lina) {
+      // The thin glint on the top arris continues across the whole return.
+      put(fillet, stone, ivory, 0, 4.245, 0.095, 5.637, 0.006, 0.006)
+    }
     const half = delza || lina ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 + projection / 2 - half
     for (const i of both) {
@@ -529,6 +597,93 @@ function block(
           ang,
         )
       }
+      const field = (
+        row: number,
+        col: number,
+        t: number,
+        pitch: number,
+        width: number,
+        depth: number,
+        trim = false,
+      ) => {
+        const paint = (col + row) % 2 === 0
+        const face = (trim ? trimmedArt : ceilingArt)[j]
+        board(
+          t,
+          0.008,
+          col * pitch,
+          width,
+          0.034,
+          depth,
+          paint ? 0xffffff : soffitRed,
+          paint ? m.soffitPaint : stone,
+          paint ? face : cube,
+        )
+      }
+      if (opening === portals.central) {
+        const pitch = 1.31
+        const slope = j !== 1
+        const u = (s: number) => (j === 2 ? 1 - s / length : s / length)
+        // The lower lamp row is inset from the spring. The inclined
+        // field abuts the separate level field under the crown.
+        const joints = slope
+          ? [0.35, 1.68, 3.34, length]
+          : Array.from({ length: rows + 1 }, (_, i) => (i * length) / rows)
+        // Return the lower ends into the impost. A square-cut beam stopping
+        // at the nominal spring would leave its lower section unsupported.
+        const start = slope ? -0.086 : 0
+        for (const side of both)
+          board(
+            u((length + start) / 2),
+            0,
+            side * 2.455,
+            length - start,
+            1,
+            1,
+            0xb7aea0,
+            stucco,
+            ceilingMargin,
+          )
+        for (let k = -1.5; k <= 1.5; k++) {
+          board(
+            u((length + start) / 2),
+            0,
+            k * pitch,
+            length - start,
+            1,
+            1,
+            0xaea89e,
+            stucco,
+            ceilingRail,
+          )
+          for (let i = 0; i < joints.length - (slope ? 1 : 0); i++) {
+            board(u(joints[i]), 0.08, k * pitch, 0.032, 0.033, 0.032, ivory, stone, bead)
+          }
+        }
+        for (let v = -1; v <= 1; v++) {
+          for (let i = 0; i < joints.length; i++) {
+            const trim = slope && i === 0
+            const front = joints[i] + 0.098
+            board(
+              u(trim ? (front + start) / 2 : joints[i]),
+              0,
+              v * pitch,
+              trim ? (front - start) / 0.35 : 1,
+              1,
+              pitch - 0.4,
+              0xbab7ac,
+              stucco,
+              ceilingTie,
+            )
+            if (i === joints.length - 1) break
+            const first = joints[i] + (trim ? 0.089 : 0.166)
+            const last = joints[i + 1] - 0.166
+            const t = u((first + last) / 2)
+            field(i, v, t, pitch, last - first, 0.9, trim)
+          }
+        }
+        continue
+      }
       for (let k = -1.5; k <= 1.5; k++) {
         board(0.5, 0.036, k * 1.412, length, 0.112, 0.209, 0xbbb099)
         // At the two changes of slope only the flat board carries the joint bulb.
@@ -537,26 +692,8 @@ function block(
       }
       for (let v = -1; v <= 1; v++) {
         for (let l = 0; l < rows; l++) {
-          board((l + 0.5) / rows, 0.008, v * 1.412, length / rows - 0.12, 0.034, 1.216, 0x735142, stone)
+          field(l, v, (l + 0.5) / rows, 1.412, length / rows - 0.12, 1.216)
           board(l / rows, 0.031, v * 1.412, 0.196, 0.098, 1.257, 0xb8a991)
-          if ((l + v) % 2 === 0) {
-            const t = (l + 0.5) / rows
-            // Rotate the carving into the inclined soffit.
-            const face = grid('soffit:' + opening.center + ':' + j, () => {
-              const g = coffer.clone().scale(length / rows - 0.24, 1.12, 0.71)
-              const p = g.attributes.position
-              for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, p.getX(i), p.getY(i))
-              return g.rotateX(Math.PI / 2).rotateZ(ang)
-            })
-            b.panelAt(
-              face,
-              m.relief,
-              0xeedba6,
-              a.x + (e.x - a.x) * t + 0.031 * Math.sin(ang),
-              a.y + (e.y - a.y) * t - 0.031 * Math.cos(ang),
-              v * 1.412,
-            )
-          }
         }
       }
     }

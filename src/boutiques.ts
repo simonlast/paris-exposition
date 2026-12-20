@@ -145,11 +145,11 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, stucco, wall, 0.61, 2.734, z, 0.64, 6.052, 2 * radius)
     put(cube, stucco, wall, -0.32, 4.88, z, 1.22, 1.76, 2 * radius)
   }
-  function room(w: number, h: number, velvet: number, lining = 0x563b28) {
+  function room(w: number, h: number, velvet: number, lining = 0x563b28, floorFront = 0.04) {
     put(cube, stone, 0x1d1615, 0, h / 2, -1.75, w, h, 0.09)
     put(cube, stone, velvet, 0, h / 2, -1.58, w, h, 0.04)
     for (const i of both) put(cube, bronze, lining, (i * w) / 2, h / 2, -0.88, 0.05, h, 1.74)
-    put(cube, bronze, 0x422e21, 0, 0.199, -0.84, w, 0.062, 1.76)
+    put(cube, bronze, 0x422e21, 0, 0.199, (floorFront - 1.72) / 2, w, 0.062, 1.72 + floorFront)
     put(cube, stone, 0x513629, 0, h, -0.84, w, 0.07, 1.7)
   }
   // A broken line of glazing in plan, with a real mullion at each return.
@@ -418,7 +418,13 @@ export function workshop(put: Put, m: Finishes) {
   }
   function endShop(delza: boolean) {
     const width = delza ? delzaFrame.width : 2.96
-    room(width, 4.25, delza ? 0x1d1b21 : 0x211511, delza ? 0x231f24 : undefined)
+    room(
+      width,
+      4.25,
+      delza ? 0x1d1b21 : 0x211511,
+      delza ? 0x231f24 : undefined,
+      delza ? -0.54 : undefined,
+    )
     if (delza) {
       // A45530. The dark upper pane continues behind the roundel. The
       // two upper hangers and lower clips wrap over the front of the rim.

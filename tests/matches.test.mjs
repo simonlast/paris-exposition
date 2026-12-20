@@ -8,6 +8,7 @@ import { walkable, deck, groundHeight, rad, portals, pylons, inside } from '../s
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
 import { delzaWindow } from '../src/delza.ts'
+import { refine } from '../src/renderer/surfaces.ts'
 import { drapery, delzaFrame } from '../src/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
@@ -226,6 +227,64 @@ test('A45530 · door, seams and bow project onto the lower window of the full sc
   assert.ok(pane.normal.getX(0) < -0.35 && pane.normal.getZ(0) > 0.75)
   assert.ok(pane.normal.getZ(Math.floor(pane.normal.count / 4)) > 0.99)
   console.log('A45530 window', errors.length, 'samples, maximum', Math.max(...errors).toFixed(2), 'px')
+})
+
+test('DELZA · both glass edges seat in the same upright and never cross', () => {
+  const front = new T.MeshBasicMaterial()
+  const parts = []
+  delzaWindow(
+    (g, mat, tint, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
+      if (
+        !g.name.endsWith('glass') &&
+        g.name !== 'bow window' &&
+        !(g instanceof T.BoxGeometry && h >= 2 && x < 0)
+      )
+        return
+      const mesh = new T.Mesh(refine(g, w, h, d), front)
+      mesh.name = g.name
+      mesh.position.set(x, y, z)
+      mesh.rotation.set(rx, ry, rz)
+      mesh.scale.set(w, h, d)
+      mesh.updateMatrixWorld()
+      parts.push(mesh)
+    },
+    { glass: { delza: {} } },
+  )
+  const edge = (name, dir) => {
+    const mesh = parts.find((p) => p.name === name)
+    const pos = mesh.geometry.attributes.position
+    const vertices = Array.from({ length: pos.count }, (_, i) =>
+      new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld),
+    )
+    return vertices.sort((a, b) => dir * (a.x - b.x))[0].setY(1.5)
+  }
+  const door = edge('door glass', -1),
+    bow = edge('bow window', 1)
+  // A plane can project beautifully onto the plate and still cut through its neighbour.
+  assert.ok(door.x < bow.x)
+  const post = parts.find(
+    (p) =>
+      !p.name &&
+      [door, bow].every((v) =>
+        p
+          .worldToLocal(v.clone())
+          .toArray()
+          .every((value) => Math.abs(value) < 0.5),
+      ),
+  )
+  assert.ok(post)
+  const centre = door.clone().lerp(bow, 0.5)
+  const ray = new T.Raycaster()
+  // Travel across the mouth at street height, including grazing angles.
+  for (const x of [-4, -2, -0.5, 0, 1, 2, 4]) {
+    const eye = new T.Vector3(x, centre.y, 1)
+    for (let mm = -45; mm <= 45; mm += 3) {
+      const point = centre.clone()
+      point.x += mm / 1000
+      ray.set(eye, point.sub(eye).normalize())
+      assert.ok(ray.intersectObjects(parts).length, 'Open joint at ' + x + ' m, ' + mm + ' mm')
+    }
+  }
 })
 
 import { arcProfile } from '../src/galleryOrnament.ts'

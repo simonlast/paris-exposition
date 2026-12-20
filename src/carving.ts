@@ -4,14 +4,13 @@ import * as T from 'three'
 // follow the half-panel traced on A47195, measured down from the cornice.
 // Heights are lengths in millimetres, never the brightness of the photograph.
 type Point = [number, number]
-export function carving(kind: 'panel' | 'scroll' | 'repeat' | 'coffer' = 'panel') {
+export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
   const floral = kind !== 'panel'
   const repeat = kind === 'repeat',
     pointed = kind === 'scroll',
     symmetric = kind === 'panel' || pointed
   const [nx, ny, w, h] = {
     panel: [360, 226, 570, 356],
-    coffer: [80, 60, 570, 356],
     scroll: [64, 74, 162, 428],
     repeat: [96, 96, 480, 480],
   }[kind]
@@ -94,73 +93,7 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' | 'coffer' = 'panel'
       40,
     )
   }
-  if (kind === 'coffer') {
-    // A45530. A single curling stem runs diagonally across the polychrome panel.
-    stroke(
-      [
-        [68, 356],
-        [82, 282],
-        [151, 179],
-        [322, 119],
-        [446, 128],
-        [546, 99],
-      ],
-      23,
-      69,
-      14,
-    )
-    stroke(
-      [
-        [52, 332],
-        [136, 254],
-        [272, 220],
-        [374, 174],
-      ],
-      24,
-      58,
-      8,
-      true,
-    )
-    stroke(
-      [
-        [369, 132],
-        [459, 151],
-        [485, 212],
-        [435, 229],
-        [391, 207],
-        [419, 178],
-        [440, 192],
-      ],
-      25,
-      56,
-      11,
-    )
-    for (const [x, y, r] of [
-      [108, 72, 68],
-      [311, 66, 64],
-      [234, 289, 58],
-      [491, 303, 83],
-    ])
-      flower(x, y, r)
-    plane(
-      [
-        [198, 190],
-        [218, 111],
-        [303, 136],
-      ],
-      63,
-      0.27,
-    )
-    plane(
-      [
-        [14, 241],
-        [80, 171],
-        [75, 244],
-      ],
-      65,
-      0.42,
-    )
-  } else if (repeat) {
+  if (repeat) {
     // One square of the repeating cast, traced by hand after rectifying A47154.
     // Asymmetric. The large rolled leaf is followed by two oblique folded leaves.
     const cut = (width: number, rise: number, ...points: Point[]) => stroke(points, width, rise, 4)
@@ -620,10 +553,9 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' | 'coffer' = 'panel'
   }
   const across = neighbours(nx, 1),
     down = neighbours(ny, nx + 1)
-  // Physical dimensions of a typical cast, in millimetres. Soffit
-  // lengths vary slightly along the inclined sections.
-  const sx = repeat || pointed ? 960 : kind === 'coffer' ? 1400 : 2754
-  const sy = repeat ? 980 : pointed ? 2804 : kind === 'coffer' ? 1120 : 1730
+  // Physical dimensions of a typical cast, in millimetres.
+  const sx = repeat || pointed ? 960 : 2754
+  const sy = repeat ? 980 : pointed ? 2804 : 1730
   const widths = taps.map((k) => 1 / (18 + (k * sx) / nx))
   const heights = taps.map((k) => 1 / (18 + (k * sy) / ny))
   for (let i = 0; i < pos.count; i++) {
@@ -653,10 +585,7 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' | 'coffer' = 'panel'
     }
     const recess = repeat ? 0.246 : pointed ? 0.21 : floral ? 0.145 : 0.096
     const ao = (1 - recess * shade) * (repeat || pointed ? 1 : 0.76 + 0.24 * Math.min(1, edge * 0.33))
-    if (kind === 'coffer') {
-      const lift = Math.min(1, z / 580)
-      colors.push(ao * (0.34 + 0.66 * lift), ao * (0.2 + 0.7 * lift), ao * (0.18 + 0.67 * lift))
-    } else colors.push(ao, ao, ao)
+    colors.push(ao, ao, ao)
   }
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.computeVertexNormals()

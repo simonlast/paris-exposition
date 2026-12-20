@@ -1,3 +1,4 @@
+import { createSoffitPaint } from './soffitPaint'
 import { vestibule } from './renderer/vestibule.ts'
 import courtURL from './court.webp?url'
 import landingSkyURL from './landing-sky.png?url'
@@ -39,6 +40,7 @@ export async function streetMaterials() {
     return mat
   }
   const [
+    soffitPaint,
     stucco,
     sidewalk,
     asphalt,
@@ -54,6 +56,7 @@ export async function streetMaterials() {
     landingSky,
     court,
   ] = await Promise.all([
+    createSoffitPaint(),
     scan('stucco', 0.24),
     scan('concrete_floor_worn_001', 1),
     scan('asphalt_04', 1),
@@ -289,6 +292,7 @@ export async function streetMaterials() {
     valance,
     enamel,
     inlay,
+    soffitPaint,
     stucco,
     paving,
     street,

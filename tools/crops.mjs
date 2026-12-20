@@ -33,6 +33,9 @@ export const crops = [
   ['A45587S', 'Terrace urns', 2560, 1900, 1160, 879, 1190, 880],
   ['A45534', 'British portal', 2560, 1900, 785, 501, 709, 1060],
   ['A45536', 'Portal return', 2560, 1900, 1455, 389, 827, 1330],
+  ['A45530', 'Painted ceiling', 2560, 1900, 272, 95, 1300, 1007],
+  ['A45530', 'Impost', 2560, 1900, 665, 790, 896, 352],
+  ['A47154', 'Painted ceiling', 2560, 1900, 1810, 50, 725, 856],
 ]
 export function cropName(id, label) {
   return id + '-' + label.toLowerCase().replaceAll(' ', '-')

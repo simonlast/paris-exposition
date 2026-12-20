@@ -127,11 +127,13 @@ try {
       const m = (study ? studies : matches).find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
       const clip = await page.evaluate(
-        async ({ m, label, crop, exact, study }) => {
+        async ({ m, label, crop, study }) => {
           const img = new Image()
           img.src = './photos/full/' + m.id + '.jpg'
           await img.decode()
-          if (exact && (img.naturalWidth !== crop.width || img.naturalHeight !== crop.height))
+          if (m.id === 'A45530' && (img.naturalWidth !== 2560 || img.naturalHeight !== 1900))
+            throw Error('Expected the full scan of A45530')
+          if (study && (img.naturalWidth !== crop.width || img.naturalHeight !== crop.height))
             throw Error('Expected the full scan of ' + m.id)
           const source = document.querySelector('#scan'),
             target = document.querySelector('#model')
@@ -164,7 +166,7 @@ try {
             height: Math.ceil(target.getBoundingClientRect().bottom) + 16,
           }
         },
-        { m, label, crop, study, exact: study || id === 'A45530' },
+        { m, label, crop, study },
       )
       assert.ok(clip.height <= page.viewportSize().height, 'Incomplete crop: ' + label)
       const path = dir + '/' + cropName(id, label) + '.jpg'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { deck, galleryAt, groundHeight, rad } from '../src/model.ts'
+import { deck, galleryAt, groundHeight, portals, rad, westAxis } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
 export function lens(id) {
@@ -23,6 +23,88 @@ export function checkGalleryRoof(scene) {
   for (const side of [-1, 1]) {
     ray.layers.set(side > 0 ? 1 : 2)
     const x = 11.25 * side
+    // Cast normal to each inclined soffit from the walkway side. These are
+    // actual first hits, including the return beneath the first row of lights.
+    const { half, flat, high, spring } = portals.central
+    const center = side > 0 ? 0 : westAxis
+    const slope = Math.atan2(high - spring, half - flat)
+    const cs = Math.cos(slope),
+      sn = Math.sin(slope)
+    const inward = new T.Vector3(0, cs, -side * sn)
+    const surface = (s, w) => {
+      const p = new T.Vector3(
+        x + side * w,
+        deck(0, center) + spring + sn * s,
+        center + side * (cs * s - half),
+      )
+      ray.set(p.addScaledVector(inward, -0.22), inward)
+      const q = hit()
+      assert.ok(q, `Missing underside at ${side}, ${s}, ${w}`)
+      return [0.22 - q.distanceTo(p), q]
+    }
+    for (const [s, w, d] of [
+      [1.12, 0, 0.025],
+      [1.12, 0.655, 0.054],
+      [1.12, 0.689, 0.074],
+      [1.12, 0.77, 0.067],
+      [1.68, 0, 0.052],
+      [0.14, 0, 0.052],
+      [0.14, 0.655, 0.054],
+      [0.14, 2.455, 0.091],
+    ]) {
+      const [actual] = surface(s, w)
+      assert.ok(Math.abs(actual - d) < 0.002, `Soffit at ${side}, ${s}, ${w} projects ${actual}`)
+    }
+    const z = center - side * half
+    ray.set(new T.Vector3(x, deck(0, z) + 4.245, z + side * 0.24), new T.Vector3(0, 0, -side))
+    const arris = (hit()?.z - z) * side
+    assert.ok(arris > 0.099 && arris < 0.102, `Missing impost thread at ${side}, ${arris}`)
+    const camera = side > 0 ? delza : lens('A47154')
+    const rows =
+      side > 0
+        ? [
+            [
+              [784, 865],
+              [973, 852],
+              [1173, 837],
+              [1387, 822],
+            ],
+            [
+              [699, 679],
+              [892, 660],
+              [1101, 640],
+              [1325, 613],
+            ],
+            [
+              [572, 417],
+              [778, 383],
+              [998, 355],
+              [1237, 317],
+            ],
+          ]
+        : [
+            [
+              [2037, 654],
+              [2197, 679],
+              [2371, 706],
+            ],
+            [
+              [2145, 469],
+              [2311, 500],
+              [2473, 526],
+            ],
+            [[2296, 212]],
+          ]
+    const errors = rows.flatMap((row, i) =>
+      row.map(([u, v], k) => {
+        const [d, tip] = surface([0.35, 1.68, 3.34][i], (k - 1.5) * 1.31)
+        assert.ok(d > 0.106 && d < 0.115, `Missing soffit bulb at ${side}, ${i}, ${k}`)
+        const q = tip.addScaledVector(inward, 0.033).project(camera)
+        return (1280 * (1 + q.x) - u) ** 2 + (950 * (1 - q.y) - v) ** 2
+      }),
+    )
+    const rms = Math.sqrt(errors.reduce((a, b) => a + b) / errors.length)
+    assert.ok(rms < (side > 0 ? 35 : 67), `Soffit lights ${side} RMS ${rms} px`)
     for (const sign of [-1, 1]) {
       for (const [i, station] of galleryAt(sign, x).piers.entries()) {
         const z = station * sign
