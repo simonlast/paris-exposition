@@ -293,3 +293,11 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Measure 37 stroke positions, repair both side returns and recheck the L on foot. The corrected [sign crop](research/lina/README.md) rose from 28.6 to 60.8.
 - [ ] Reconstruct the swept rib relief from traced repeats. Check its phase and reversal on both sides of the crown.
 - [ ] Investigate the A47154 collar, void above the display, reflected building and distant roofline. The sign and full plate are both below visual acceptance.
+
+## M24 · [M23 review](research/reviews/M23.md) and the next western studies
+
+- [x] Identify the synchronous WebGL calls at the first river turn, test a correction and count first-use driver checks during motion.
+- [ ] Restore distant deck shade on sheltered steel without a moving contrast boundary. Verify the bank separately.
+- [ ] Replace four repetitions with the traced scrolls. Measure spacing, depth and phase in two photographs and check the uphill shoe contact.
+- [ ] Check the modern cartouche photographs and laser survey before any sculptural claims.
+- [ ] Retest all routes and component limits. Keep unresolved misses open even with smooth median delivery.

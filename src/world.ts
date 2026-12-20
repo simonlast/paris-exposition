@@ -111,6 +111,10 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin])
     if (map) renderer.initTexture(map)
   await ready
+  // compileAsync waits for linking. The first uniform lookup also checks
+  // the driver logs and resolves locations. Finish that work before the
+  // user turns towards a material outside the initial camera frustum.
+  for (const program of renderer.info.programs!) program.getUniforms()
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity

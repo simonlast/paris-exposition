@@ -33,6 +33,13 @@ try {
     await page.addInitScript(() => {
       const gl = WebGL2RenderingContext.prototype
       const shaderSource = gl.shaderSource
+      // Linked programs can still make synchronous driver calls on first use.
+      const programLog = gl.getProgramInfoLog
+      window.linkChecks = 0
+      gl.getProgramInfoLog = function (program) {
+        if (window.start && !window.end) window.linkChecks++
+        return programLog.call(this, program)
+      }
       window.shadersDuringWalk = []
       gl.shaderSource = function (shader, source) {
         if (window.start && !window.end) {
@@ -80,6 +87,7 @@ try {
         start,
         end,
         samples,
+        linkChecks,
         shadersDuringWalk,
         ...window.renderProbe.read(),
       }
@@ -92,6 +100,7 @@ try {
     const row = {
       name,
       size: data.size.join('×'),
+      linkChecks: data.linkChecks,
       shaders: data.shadersDuringWalk.length,
       shadowCompiles: data.shadersDuringWalk.filter((s) => s === 'MeshDepthMaterial').length,
       fps: r((1000 * gaps.length) / (f.at(-1).time - f[0].time)),
@@ -112,6 +121,8 @@ try {
   console.table(results)
   assert.deepEqual(errors, [])
   assert.ok(results.length > 0)
+  for (const row of results)
+    assert.equal(row.linkChecks, 0, 'synchronous program check while moving on ' + row.name)
   for (const row of results)
     assert.equal(row.shaders, 0, 'shader compilation while moving on ' + row.name)
   for (const row of results)

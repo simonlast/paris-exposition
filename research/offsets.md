@@ -9,6 +9,7 @@ node tools/outlines.mjs
 node tools/outlines.mjs --details
 python3 research/offsets.py "$COMPARE_DIR"/751*.jpg "$COMPARE_DIR"/A*.jpg > "$COMPARE_DIR"/offsets.json
 python3 research/test_offsets.py
+python3 research/measurements.py "$COMPARE_DIR" "$(git rev-parse --short=12 HEAD)" > "$COMPARE_DIR/report.md"
 ```
 
 Each record gives an upper-left-origin window centre in the photograph and the displacement to a matching pattern in the simulation. A negative `dx` means the simulated feature is left of the photograph. Coordinates are panel pixels at the capture resolution. For a native crop measurement, multiply each axis by the original crop span divided by the captured span on that axis. Use the exact rectangles in [crops.mjs](../tools/crops.mjs). A displacement does not establish which dimension of a 3D object needs to change.
