@@ -37,3 +37,21 @@ test('Low flight stays above the river and walking stays off the quay cut', () =
   assert.equal(flightFloor(-17, 61), 1.7)
   assert.equal(flightFloor(-49, 79), 1.7)
 })
+
+test('Both footing caps face upward and close the joint inside the dark passage', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const passage = scene.getObjectByName('Western passage')
+  const down = new T.Vector3(0, -1, 0)
+  for (const side of [-1, 1]) {
+    for (const d of [2.9, 5.6, 9.9, 13.2]) {
+      for (const x of [2.908, 2.922, 2.939]) {
+        const eye = new T.Vector3(-19.83 + d, -6.25, 60.6 + side * x)
+        const [hit] = new T.Raycaster(eye, down).intersectObject(passage)
+        assert.ok(hit && Math.abs(hit.point.y + 6.366) < 0.0001, 'Missing footing return')
+        assert.ok(hit.face.normal.y > 0.99)
+      }
+    }
+  }
+})

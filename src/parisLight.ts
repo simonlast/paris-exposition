@@ -13,7 +13,7 @@ export function parisLight(id: string) {
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25 }
     case '751':
-      return { sun: paris(111, 14), haze: 0.27, strength: 3.77 }
+      return { sun: paris(111, 15.15), haze: 0.24, strength: 4.08 }
     case 'A73764X':
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A47102S':

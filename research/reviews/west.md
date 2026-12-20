@@ -40,3 +40,12 @@ After the third review we closed the footing return, removed the railing across 
 The 751 study scores the projected medium-detail bronze at the same camera and pixel scale as the negative. A hand trace and eleven visible joints are estimates. Compare raw positions before interpreting the translation diagnostic. Eight of the points describe the central figure. The raw median error is 53 px. Only 3 of 11 points meet the 16 px tolerance even after subtracting the median shift. Shaft and plinth registration can mask anatomical failures in a full-lamp score. Restricting the mask to the bronze and using a boundary measure exposes these failures.
 
 The reviewers also challenged the scorer. A hole crossing the trace added a false bronze island, and the masks originally had unequal lower limits. Both stop at the same row now. A browser test checks background and interior samples. A geometry fingerprint requires a fresh judgment when a change moves the projected casting.
+
+## Passage rounds 4–7
+
+The [full negative](../../public/photos/full/751.jpg) shows rounded ends on the underside of the arch. The mitres continue to a dark vertical break. On the lower courses, the visible break lies near column 7580. The projection below the spring line puts this about 1.7–1.9 m behind the mouth, with uncertainty in the exact end. That is a constraint on the length of a stone return, not the total depth of the passage. Only one upright and its stepped foot are easy to place. The interior behind them, material of the upright and height of the landing are uncertain.
+
+- R4 turned the ribs onto the soffit. Reviewers scored the passage 2–3 technical and 2 aesthetic. A narrow white line ran down both sides. The ledge triangles had downward-facing normals and a 2 mm gap.
+- R5 closed the joint by sharing its full profile. Upward ledges now have a regression check at 24 points. The dark gradient still erased too much detail under direct light.
+- R6 separated daylight into direct and indirect contributions, raised the parapet and shortened the landing fence. Reviewers scored it 2.75–3 technical and 2.5–3 aesthetic. The floor stayed light too deep into the arch. Lower courses appeared to extend indefinitely.
+- R7 ends the relief, adds the upright and moves the estimated April exposure from 16.1 to 15.15 UTC. The pillar in the foreground, projection of the footing, shadow extent, unmodeled equipment and ground materials still disagree with the negative. Do not consider this accepted.

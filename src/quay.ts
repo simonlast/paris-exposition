@@ -8,16 +8,17 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // the viewer. Rol 100132 resolves eleven bolstered courses above a plain
 // footing. Seven of the rolls continue around the arch without a joint.
 const spring = -4.33,
-  radius = 2.73,
-  vault = 2.18,
+  radius = 2.94,
+  vault = 2.3,
   pitch = 0.528,
+  lowerPitch = 0.509,
   rise = 7 * pitch,
   crown = spring + rise
 const divisions = 19,
-  halfWidth = 4.23,
+  halfWidth = 4.04,
   depth = 14.5
 const pi = Math.PI
-type Vertex = [number, number, number, number]
+type Vertex = [x: number, y: number, z: number, tone: number, exposure?: number]
 type Profile = [number, number, number?][]
 
 class Masonry {
@@ -30,7 +31,7 @@ class Masonry {
       const x = pos.getX(i),
         y = pos.getY(i),
         z = pos.getZ(i)
-      tones.push(shade, shade, shade)
+      tones.push(shade, shade, 1)
       uv.push(x + 0.66 * z, y - 0.71 * z)
     }
     g.setAttribute('color', new T.Float32BufferAttribute(tones, 3))
@@ -49,9 +50,9 @@ class Masonry {
       indices = []
     for (let j = 0; j <= m; j++)
       for (let i = 0; i <= n; i++) {
-        const [x, y, z, t] = f(i / n, j / m)
+        const [x, y, z, t, sky = 1] = f(i / n, j / m)
         pos.push(x, y, z)
-        tone.push(t, t, t)
+        tone.push(t, t, sky)
         uv.push(x + 0.731 * z, y - 0.57 * z)
         if (i && j) {
           const c = j * (n + 1) + i,
@@ -84,6 +85,19 @@ class Masonry {
   }
 }
 
+function bend(course: number) {
+  return 3.64 - 0.031 * Math.max(0, course) ** 2
+}
+
+// The high-relief return is finite. The last raised arris projects near
+// column 7580 of 751. Continue in plain masonry behind the reveal.
+const reveal = 1.78
+function lining(u: number, t: number) {
+  const d = depth * u
+  const relief = 1 - T.MathUtils.smoothstep(d, reveal - 0.23, reveal)
+  return { inset: intrados(t) * (1 - relief), z: roll(t) * relief - d, tone: 1 - relief }
+}
+
 function passage(s: Masonry) {
   // Sweep the same ogee around the corner, mitre and soffit. Retain
   // separate normals at each arris. Darkness inside the barrel estimates
@@ -95,10 +109,11 @@ function passage(s: Masonry) {
       function course(t: number) {
         const k = j + t,
           angle = (pi * Math.max(0, k)) / divisions
-        const y = spring + (j < 0 ? 0.466 : pitch) * k
-        const joint = side * (k > 0 ? (pitch * k) / Math.tan(angle) : (pitch * divisions) / pi)
-        const x = side * radius * Math.cos(angle)
-        return { x, y, joint, end: k > 0 ? spring + vault * Math.sin(angle) : y }
+        const y = spring + (j < 0 ? lowerPitch : pitch) * k
+        const joint = side * bend(k)
+        const relief = intrados(t)
+        const x = side * (radius - relief) * Math.cos(angle)
+        return { x, y, joint, end: k > 0 ? spring + (vault - relief) * Math.sin(angle) : y }
       }
       // Narrow step in the face where the lamp base joins the main wall.
       s.patch(
@@ -135,16 +150,14 @@ function passage(s: Masonry) {
         12,
         (u, t) => {
           const { x, end } = course(t)
+          const angle = (Math.PI * Math.max(0, j + t)) / divisions
+          const { inset, z, tone } = lining(u, t)
           return [
-            x -
-              side *
-                roll(t) *
-                0.71 *
-                Math.min(1, u * 27) *
-                Math.max(0, Math.cos((pi * Math.max(0, j + t)) / 14)),
-            end,
-            roll(t) - u * depth,
-            shade(t, j) * interior(u),
+            x + side * inset * Math.cos(angle),
+            end + inset * Math.sin(angle),
+            z,
+            T.MathUtils.lerp(shade(t, j), 0.16, tone),
+            interior(u),
           ]
         },
         flip,
@@ -155,7 +168,7 @@ function passage(s: Masonry) {
         (u, t) => [start + side * 0.08 * u, course(t).y, roll(t) + u * 0.24, shade(t, j) * 0.75],
         !flip,
       )
-      const out = side * (side < 0 ? 6.92 : 7.25)
+      const out = side * (side < 0 ? 6.62 : 7.25)
       s.patch(
         1,
         12,
@@ -169,7 +182,7 @@ function passage(s: Masonry) {
       )
       s.patch(1, 12, (u, t) => [out, course(t).y, roll(t) + 0.24 - u * 8, shade(t, j)], !flip)
     }
-    const base = spring - 4 * 0.466
+    const base = spring - 4 * lowerPitch
     // Floor-level course returns to the darker vault, like the rolls above.
     s.patch(
       27,
@@ -178,7 +191,8 @@ function passage(s: Masonry) {
         side * (radius - 0.034),
         -7.04 + t * (base + 7.04),
         0.069 - u * depth,
-        interior(u) * (0.55 + 0.45 * t),
+        0.55 + 0.45 * t,
+        interior(u),
       ],
       flip,
     )
@@ -186,12 +200,13 @@ function passage(s: Masonry) {
       27,
       1,
       (u, t) => [
-        side * (radius - 0.036 + t * 0.18),
-        base - 0.002,
-        0.069 - u * depth,
-        interior(u) * 0.27,
+        side * (radius - 0.034 + t * 0.034),
+        base,
+        T.MathUtils.lerp(0.069 - u * depth, lining(u, 0).z, t),
+        0.27,
+        interior(u),
       ],
-      !flip,
+      flip,
     )
     s.block(
       (side * (halfWidth + radius)) / 2,
@@ -203,19 +218,20 @@ function passage(s: Masonry) {
       0.036,
       0.69,
     )
-    s.block(side * 3.51, -7.06, 0.1, 1.55, 0.214, 0.13, 0.027, 0.55)
-    s.block(side * 5.62, -7.06, 0.381, 2.74, 0.214, 0.13, 0.027, 0.55)
-    s.block(side * 3.51, base - 0.092, 0.079, 1.55, 0.076, 0.112, 0.016, 0.59)
-    s.block(side * 5.62, base - 0.092, 0.368, 2.74, 0.076, 0.112, 0.016, 0.59)
-    s.block(side * 5.59, -8.63, -3.61, 2.78, base + 8.63, 8.05, 0.04, 0.8)
+    s.block(side * 3.51, -7.06, 0.1, 1.19, 0.214, 0.13, 0.027, 0.55)
+    s.block(side * 5.35, -7.06, 0.381, 2.58, 0.214, 0.13, 0.027, 0.55)
+    s.block(side * 3.51, base - 0.092, 0.079, 1.19, 0.076, 0.112, 0.016, 0.59)
+    s.block(side * 5.35, base - 0.092, 0.368, 2.58, 0.076, 0.112, 0.016, 0.59)
+    s.block(side * 5.39, -8.63, -3.61, 2.56, base + 8.63, 8.05, 0.04, 0.8)
   }
   for (let i = 7; i < divisions - 7; i++) {
     const point = (t: number) => {
       const angle = (pi * (i + t)) / divisions
+      const relief = intrados(t)
       return {
-        start: -rise / Math.tan(angle),
-        x: -radius * Math.cos(angle),
-        y: spring + vault * Math.sin(angle),
+        start: bend(7) * ((i + t - 9.5) / 2.5),
+        x: -(radius - relief) * Math.cos(angle),
+        y: spring + (vault - relief) * Math.sin(angle),
       }
     }
     s.patch(3, 12, (u, t) => {
@@ -224,11 +240,29 @@ function passage(s: Masonry) {
     })
     s.patch(27, 12, (u, t) => {
       const { x, y } = point(t)
-      return [x, y, roll(t) - u * depth, shade(t, i) * interior(u)]
+      const angle = (Math.PI * (i + t)) / divisions
+      const { inset, z, tone } = lining(u, t)
+      return [
+        x - inset * Math.cos(angle),
+        y + inset * Math.sin(angle),
+        z,
+        T.MathUtils.lerp(shade(t, i), 0.16, tone),
+        interior(u),
+      ]
     })
   }
-  s.block(0, -7.3, -depth + 0.16, 5.8, 6.95, 0.21, 0, 0.0008)
-  s.patch(2, 27, (t, u) => [(t - 0.5) * 5.6, -6.981, -u * depth, 0.77 * interior(u)])
+  s.block(0, -7.3, -depth + 0.16, 6.13, 6.95, 0.21, 0, 0.0008)
+  s.patch(2, 27, (t, u) => [(t - 0.5) * 6.02, -6.981, -u * depth, 0.62, interior(u)])
+  // Only the left upright and stepped foot can be read in 751.
+  // The material in shadow is uncertain.
+  for (const [y, w, h, shade] of [
+    [-6.99, 0.68, 0.21, 0.68],
+    [-6.79, 0.55, 0.105, 0.24],
+    [-6.69, 0.614, 0.087, 0.77],
+    [-6.61, 0.44, 0.15, 0.18],
+    [-6.47, 0.36, 3.57, 0.064],
+  ])
+    s.block(-2.53, y, -2.23, w, h, w, 0.014, shade)
   // Solid core beneath the projected lamp plinth and deck.
   s.block(-5.1, -8.72, -7.35, 3.46, 8.16, 14.54, 0, 0.41)
   s.block(5.33, -8.72, -7.35, 3.83, 8.16, 14.54, 0, 0.41)
@@ -244,19 +278,25 @@ function passage(s: Masonry) {
     s.block(0, y, z, w, h, d, r, c)
 }
 
+// The ridges turn the corner onto the underside of each voussoir.
+// The mitre is shared by the face and the return, including at the crown.
+function intrados(t: number) {
+  return 0.94 * (roll(t) - roll(0))
+}
 function roll(t: number) {
   return 0.163 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.66) - 0.042
 }
 function shade(t: number, i: number) {
   return (
-    (0.13 + 0.86 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.41)) * (0.971 + 0.04 * Math.sin(i * 8.16))
+    (0.065 + 0.93 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.42)) * (0.971 + 0.04 * Math.sin(i * 8.16))
   )
 }
 function interior(u: number) {
-  return 0.01 + 0.89 * Math.exp(-15 * u)
+  return 0.005 + 0.62 * Math.exp(-11 * u)
 }
 
 function parapet(s: Masonry) {
+  const first = s.parts.length
   const shape: Profile = [
     [0, 0.128, 0.54],
     [0.044, 0.122],
@@ -304,9 +344,10 @@ function parapet(s: Masonry) {
   s.block(6.25, 0.38, 0.1, 1.22, 1.1, 0.91)
   s.block(6.25, 1.39, 0.1, 1.33, 0.1, 1.02)
   s.block(-3.47, 0.38, 0.1, 0.48, 1.08, 0.7)
+  for (let i = first; i < s.parts.length; i++) s.parts[i].scale(1, 1.085, 1).translate(0, 0.076, 0)
   s.block(-4.99, 0.08, 0, 2.48, 0.418, 2.14, 0.028)
   s.block(-4.99, 0.4, 0.39, 2.45, 0.15, 1.55, 0.02, 0.84)
-  s.block(0, 0.053, -0.1, 13.73, 0.342, 1.27, 0.015, 0.82)
+  s.block(0, 0.053, -0.1, 13.73, 0.442, 1.27, 0.015, 0.82)
 }
 
 export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
@@ -330,6 +371,17 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
       )
     shader.fragmentShader = 'varying vec3 masonryPoint;\n' + shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader
+      // Only the ambient term loses the sky on entering the vault.
+      // A direct ray still reaches the first courses through the opening.
+      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
+      .replace(
+        '#include <lights_fragment_end>',
+        `
+        #include <lights_fragment_end>
+        reflectedLight.indirectDiffuse *= vColor.b;
+        reflectedLight.indirectSpecular *= vColor.b;
+      `,
+      )
       .replace(
         '#include <map_fragment>',
         `
@@ -458,7 +510,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     }
   }
   fence(-3.97, -1.23, 2)
-  fence(1.18, 11.61, 4)
+  fence(1.18, 9.04, 4)
   for (let i = -10; i < 10; i++) {
     const x = i * 1.19 + 0.2
     s.block(x, -1.68, 0, 1.189, 1.51, 0.59, 0.013, 0.55)
@@ -539,8 +591,8 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
 function retainingPier(scene: T.Scene, mat: T.MeshStandardMaterial) {
   const { x, z, rot } = pylons.find((p) => p.z > 0 && p.x < 0)!
   const pier = new Masonry()
-  pier.block(1.03, -8.87, 0, 5.96, 2.73, 3.87, 0.034, 0.7)
-  pier.block(1.03, -6.23, 0, 5.81, 5.82, 3.71, 0, 0.38)
+  pier.block(1.2, -8.87, 0, 5.58, 2.73, 3.55, 0.034, 0.7)
+  pier.block(1.2, -6.23, 0, 5.42, 5.82, 3.25, 0, 0.38)
   for (let i = 0; i < 11; i++) {
     const y = -6.19 + 0.501 * i
     const corners = [
@@ -559,9 +611,9 @@ function retainingPier(scene: T.Scene, mat: T.MeshStandardMaterial) {
           const r = 0.987 * roll(t) + 1.859
           const dx = T.MathUtils.lerp(a[0], b[0], u)
           return [
-            1.03 + (r + 1.03) * dx,
+            1.2 + (r + 0.86) * dx,
             y + t * 0.501,
-            r * T.MathUtils.lerp(a[1], b[1], u),
+            (r - 0.17) * T.MathUtils.lerp(a[1], b[1], u),
             shade(t, i),
           ]
         },
