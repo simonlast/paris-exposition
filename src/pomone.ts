@@ -1,10 +1,11 @@
+import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
 import { closeCity } from './kit.ts'
 import { places, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
-import { transom, mosaic } from './pomoneLights.ts'
+import { mosaic } from './pomoneLights.ts'
 
 // Roux-Spitz, Bâtiments et jardins, figs. 26–27. Coordinates are relative
 // to the central hall, +z toward the entrance stair. Heights from A47152S
@@ -291,10 +292,30 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     lightsMaterial.vertexColors = true
     lightsMaterial.onBeforeCompile = glass.onBeforeCompile
     place(g, lightsMaterial, 0, 0, 0, 1, 1, 1, 0xffffff)
-    transom(beam)
-    letters('AU BON MARCHE', 4.32, 4.95, 0.29, 7.116)
+    const metal = lead.clone()
+    metal.vertexColors = true
+    place(pomoneNames(beam), metal, 0, 0, 0, 1, 1, 1, 0xffffff)
+    // Internal divisions at 5–6 cm pitch on the clearest uprights.
+    for (const x of [135, 216, 285, 372, 485])
+      for (let i = 0; i < 5; i++)
+        box(x * 0.01 - 2.67, 8.55 - (397 + i * 5.2) * 0.01, 7.124, 0.037, 0.016, 0.007, steel)
+    for (let i = 0; i < 19; i++) {
+      const a = (i * Math.PI * 2) / 19
+      box(
+        -0.78 + 0.158 * Math.cos(a),
+        4.457 + 0.135 * Math.sin(a),
+        7.124,
+        0.037,
+        0.015,
+        0.007,
+        steel,
+        0,
+        0,
+        a,
+      )
+    }
+    box(0, 4.3, 7.109, 0.018, 0.33, 0.019, steel)
     letters("ATELIER D'ART", 4.723, 1.97, 0.146, 7.116)
-    letters('POMONE', 4.901, 1.958, 0.38, 7.116)
   }
   // At full scan resolution a sloping line and a stepped line alternate
   // beside the open gates. Both continue around the outer tower returns.

@@ -1,4 +1,4 @@
-import { transom } from '../src/pomoneLights.ts'
+import { transom, mosaic } from '../src/pomoneLights.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
@@ -66,7 +66,10 @@ test('A47152S · verify built transom and name positions against 2560-pixel plat
 })
 test('Cut glass has real depth, varied normals, bounded coverage and no collapsed panes', () => {
   const hall = build()
-  assert.ok(hall.children.length <= 8)
+  const inscriptions = hall.children.filter((m) => m.geometry.name === 'Pomone transom lettering')
+  assert.equal(inscriptions.length, 1)
+  assert.equal(inscriptions[0].count, 1)
+  assert.ok(hall.children.length - inscriptions.length <= 8)
   let triangles = 0
   for (const mesh of hall.children) {
     assert.ok(
@@ -80,7 +83,13 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   const { position, normal } = g.attributes
   const tri = new T.Triangle(),
     n = new T.Vector3()
-  let area = 0
+  // The ridges sit over the substrate. Summing both counts an overlap
+  // twice. Check each layer and the bounds of the assembled chart.
+  const ridges = []
+  mosaic([], [], [], ridges)
+  const start = g.index.count - ridges.length
+  let substrate = 0,
+    relief = 0
   const orientations = new Set()
   g.computeBoundingBox()
   const { min, max } = g.boundingBox
@@ -95,10 +104,17 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     tri.getNormal(n)
     assert.ok(n.z > -0.0001)
     if (n.z > 0.7) orientations.add(Math.round(n.y * 1000))
-    area += size * n.z
+    if (i < start) substrate += size * n.z
+    else relief += size * n.z
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
-  assert.ok(orientations.size >= 25 && area > 18 && area < 5.34 * 4.35)
+  assert.ok(orientations.size >= 25)
+  assert.ok(Math.abs(substrate - 18.42455) < 0.001)
+  assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
+  assert.ok(
+    min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
+    JSON.stringify(g.boundingBox),
+  )
 })
 
 for (const side of [-1, 1])
@@ -254,9 +270,12 @@ test('A47152S · continuous inset scales seated in the original backing', () => 
   const parts = new Map()
   for (let i = 0; i < p.count; i++) {
     const id = root(i)
-    if (!parts.has(id)) parts.set(id, { low: Infinity, high: -Infinity, n: 0, foot: false })
+    if (!parts.has(id))
+      parts.set(id, { low: Infinity, high: -Infinity, n: 0, foot: false, rim: new T.Box2() })
     const part = parts.get(id)
     const z = p.getZ(i)
+    // Orthographic chart in cm, origin at the top left of the frame.
+    if (z < 7.03) part.rim.expandByPoint(new T.Vector2(267 + p.getX(i) * 100, 855 - p.getY(i) * 100))
     part.n++
     part.low = Math.min(z, part.low)
     part.high = Math.max(z, part.high)
@@ -270,6 +289,37 @@ test('A47152S · continuous inset scales seated in the original backing', () => 
     cut.every((a) => a.foot),
     'cut does not penetrate backing',
   )
+  // The left and right oblique sprays turn in opposing pairs. The
+  // staircase beneath the diagonal has wider, nearly horizontal cuts.
+  const centre = new T.Vector2()
+  const size = new T.Vector2()
+  for (const [x, y, width, height] of [
+    [51, 88, 2, 9],
+    [65, 85, 2, 9],
+    [56, 98, 2, 9],
+    [93, 311, 3, 9],
+    [104, 306, 4, 9],
+    [428, 323, 5, 14],
+    [437, 322, 3, 14],
+    [452, 310, 3, 17],
+    [458, 316, 3, 17],
+    [136, 266, 6, 16],
+    [154, 271, 7, 19],
+    [164, 269, 3, 12],
+    [172, 278, 7, 10],
+    [130, 288, 12, 3],
+    [153, 289, 12, 3],
+    [206, 240, 11, 2],
+    [226, 236, 11, 2],
+    [211, 249, 11, 2],
+  ]) {
+    const hit = cut.some(({ rim }) => {
+      rim.getCenter(centre)
+      rim.getSize(size)
+      return size.x >= width && size.y >= height && Math.hypot(centre.x - x, centre.y - y) < 3.5
+    })
+    assert.ok(hit, 'missing blade at ' + [x, y])
+  }
 })
 
 test('A47152S · dark stair strips separate progressively towards the foot', () => {
@@ -375,4 +425,123 @@ test('A47152S · folded inner cups meet at the traced hubs on the backing plane'
       'missing hub at ' + [x, y],
     )
   }
+})
+test('A47152S · closed bevelled lettering, clear counters and seated dividers', () => {
+  const hall = build()
+  const mesh = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  assert.equal(mesh.count, 1)
+  const m = new T.Matrix4()
+  mesh.getMatrixAt(0, m)
+  assert.ok(m.equals(new T.Matrix4()))
+  const g = mesh.geometry,
+    p = g.attributes.position
+  // The rear came channels share the batch and end at 7.108 m.
+  // The inscription ribbons start at 7.109 m.
+  const edges = new Set()
+  const adjacency = Array.from({ length: p.count }, () => new Set())
+  for (let j = 0; j < g.index.count; j += 3) {
+    const ids = [0, 1, 2].map((k) => g.index.getX(j + k))
+    if (p.getZ(ids[0]) <= 7.1085) continue
+    for (let k = 0; k < 3; k++) {
+      const a = ids[k],
+        b = ids[(k + 1) % 3]
+      adjacency[a].add(b)
+      assert.ok(!edges.has(a * p.count + b))
+      edges.add(a * p.count + b)
+    }
+  }
+  for (const [a, neighbors] of adjacency.entries())
+    for (const b of neighbors) assert.ok(edges.has(b * p.count + a))
+  const parts = [],
+    seen = new Set()
+  for (let i = 0; i < p.count; i++) {
+    if (seen.has(i) || p.getZ(i) <= 7.1085) continue
+    const part = new Set([i])
+    for (const a of part) {
+      seen.add(a)
+      for (const b of adjacency[a]) part.add(b)
+    }
+    const corners = [...part].map((a) => new T.Vector3().fromBufferAttribute(p, a))
+    parts.push({ part, box: new T.Box3().setFromPoints(corners), faces: [], volume: 0 })
+  }
+  for (let i = 0; i < g.index.count; i += 3) {
+    const ids = [0, 1, 2].map((k) => g.index.getX(i + k))
+    if (p.getZ(ids[0]) <= 7.1085) continue
+    const section = parts.find((part) => part.part.has(ids[0]))
+    const t = new T.Triangle().setFromAttributeAndIndices(p, ...ids)
+    assert.ok(t.getArea() > 1e-9)
+    section.faces.push(t)
+    section.volume += (t.getNormal(new T.Vector3()).dot(t.a) * t.getArea()) / 3
+  }
+  for (const piece of parts) assert.ok(piece.volume > 0)
+  // Read adjacent occupied x intervals in each band independently of mesh order.
+  function glyphs(upper) {
+    const spans = parts
+      .filter((a) => (upper ? a.box.min.y > 4.8 : a.box.min.y <= 4.8))
+      .map((a) => a.box)
+      .sort((a, b) => a.min.x - b.min.x)
+    const letters = []
+    for (const box of spans) {
+      if (letters.length && letters.at(-1).max.x >= box.min.x) letters.at(-1).union(box)
+      else letters.push(box.clone())
+    }
+    for (let i = 1; i < letters.length; i++) assert.ok(letters[i].min.x - letters[i - 1].max.x > 0.009)
+    return letters
+  }
+  assert.equal(glyphs(true).length, 6)
+  assert.equal(glyphs(false).length, 11)
+  // Sweep all bars through their actual local triangles, including turned
+  // dividers on the O. Intersecting axis-aligned bounds alone do not prove contact.
+  const frame = [],
+    tabs = []
+  for (const member of hall.children)
+    if (member.geometry.type === 'BoxGeometry')
+      for (let i = 0; i < member.count; i++) {
+        member.getMatrixAt(i, m)
+        const c = new T.Vector3().setFromMatrixPosition(m)
+        if (c.y > 5.4 || c.y < 4.18) continue
+        if (Math.abs(c.z - 7.124) < 0.0001) tabs.push(m.clone().invert())
+        if (Math.abs(c.z - 7.1) < 0.0001) frame.push(m.clone().invert())
+      }
+  assert.equal(tabs.length, 44)
+  assert.equal(frame.length, 9)
+  const cube = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
+  const local = new T.Triangle()
+  function cuts(t, inv) {
+    local.copy(t)
+    for (const point of [local.a, local.b, local.c]) point.applyMatrix4(inv)
+    return cube.intersectsTriangle(local)
+  }
+  const joined = new Set(
+    parts.filter((part) => part.faces.some((t) => frame.some((inv) => cuts(t, inv)))),
+  )
+  // Cross strokes can be supported through neighbouring uprights.
+  for (const a of joined)
+    for (const b of parts) {
+      if (joined.has(b) || !a.box.intersectsBox(b.box)) continue
+      const hit = new T.Vector3(),
+        ray = new T.Ray()
+      if (
+        b.faces.some((t) =>
+          [t.a, t.b, t.c].some((u, i) => {
+            const v = [t.b, t.c, t.a][i]
+            ray.origin.copy(u)
+            ray.direction.subVectors(v, u).normalize()
+            return a.faces.some(
+              (q) =>
+                ray.intersectTriangle(q.a, q.b, q.c, false, hit) && hit.distanceTo(u) < u.distanceTo(v),
+            )
+          }),
+        )
+      )
+        joined.add(b)
+    }
+  assert.equal(joined.size, parts.length)
+  // Require actual intersections near both tips of every divider.
+  for (const inv of tabs)
+    for (const sign of [-1, 1]) {
+      const end = new T.Matrix4().makeScale(1 / 0.32, 1, 1)
+      end.multiply(new T.Matrix4().makeTranslation(-0.34 * sign, 0, 0)).multiply(inv)
+      assert.ok(parts.some((b) => b.faces.some((q) => cuts(q, end))))
+    }
 })

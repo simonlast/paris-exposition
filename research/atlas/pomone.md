@@ -21,3 +21,5 @@ The [east stair and gallery](../garden.md) have their own urns, chairs, turf, st
 Compare a rectified repeat with the next bay, then inspect the cast shadow, transmission and highlights from the moving camera. A convincing outline alone cannot pass the interior pattern.
 
 The [transom and stair study](../pomone-transom.md) separates the lead runs, 124 panes, cut ridges, lower risers and platform. Check the upper scales and lower cluster individually. Both lost detail correlation in P23 while the overall fit improved. On the garden side see the [rectified arcade](../garden.md) for the overlapping returns.
+
+[Shape and hierarchy](../reviews/M41-pomone.md) documents the overlapping combs, curved blades, two stroke sections, contact checks and remaining unfilled shapes behind POMONE. The estimate of repeated marks around the O is weaker than the upright rhythm. The model retains the previous backing and light. The exact glass construction remains unknown.

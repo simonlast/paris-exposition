@@ -7,6 +7,12 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneCuts: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,5,0.457,0.523',
+  pomoneNames: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,4.5,0.474,0.588',
+  pomoneWalk: '0,27.1,98,1.72,135,8,0,52,explore',
+  acropoleShelves: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47195,3,0.223,0.6',
+  mastBand: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,6,0.394,0.835',
+  hangingGarden: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47102S,5,0.736,0.369',
   paleTurn: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,6.3,0.449,0.247',
   vergeLamp: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,4,0.14,0.224',
   arcadeWeave: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,3.4,0.83,0.53',
