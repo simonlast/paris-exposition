@@ -112,7 +112,17 @@ export function workshop(put: Put, m: Finishes) {
   const { stone, bronze, ceramic, stucco, silk, opal } = m
   function text(name: string, x: number, y: number, z: number, w: number, h: number, color = ivory) {
     if (!names.has(name)) names.set(name, inscription(name, name === 'LINA MOUTON'))
-    put(names.get(name)!, color === ivory ? opal : bronze, color, x, y, z, w, h, 0.026)
+    put(
+      names.get(name)!,
+      color === ivory ? opal : bronze,
+      color,
+      x,
+      y,
+      z,
+      w,
+      h,
+      name === 'LINA MOUTON' ? 0.011 : 0.026,
+    )
   }
   function room(w: number, h: number, velvet: number) {
     put(cube, stone, 0x1d1615, 0, h / 2, -1.75, w, h, 0.09)
@@ -242,7 +252,7 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, opal, ivory, 0, 3.475, 0.007, 3.603, 0.215, 0.055)
     put(cube, bronze, black, 0, 3.342, -0.174, 3.62, 0.049, 0.593)
     put(cube, m.gold, gold, 0, 3.617, 0.017, 3.61, 0.032, 0.056)
-    text('L ACROPOLE', 0, 3.474, 0.058, 3.116, 0.204, 0x211918)
+    text('L ACROPOLE', 0, 3.49, 0.058, 3.07, 0.194, 0x211918)
     for (const i of both) {
       put(rod, m.gold, gold, i * 1.692, 3.495, 0.083, 0.008, 0.237, 0.008)
       put(ball, m.gold, gold, i * 1.692, 3.612, 0.083, 0.024, 0.024, 0.024)
@@ -281,16 +291,20 @@ export function workshop(put: Put, m: Finishes) {
     )
     put(cube, bronze, black, 0, 0.334, -0.048, 2.96, 0.201, 0.1)
     for (const x of [-1.435, delza ? -0.81 : -0.688, 1.435])
-      put(cube, bronze, black, x, 1.32, 0, 0.057, 2.25, 0.063)
-    for (const y of [0.411, 2.431, 3.984]) put(cube, bronze, black, 0, y, 0, 2.96, 0.071, 0.083)
+      put(cube, bronze, black, x, 1.29, 0, 0.057, delza ? 2.076 : 2.25, 0.063)
+    for (const y of [0.411, delza ? 2.349 : 2.431, 3.984])
+      put(cube, bronze, black, 0, y, 0, 2.96, 0.071, 0.083)
     if (delza) {
       // A45530. The dark upper pane continues behind the roundel. The
       // two upper hangers and lower clips wrap over the front of the rim.
-      put(plane, m.glass.delza.material, 0xffffff, 0, 3.207, -0.035, 2.91, 1.49, 1)
-      put(rod, m.gold, gold, 0, 3.928, 0.106, 0.019, 2.84, 0.019, 0, Math.PI / 2)
-      put(rod, bronze, 0x988278, 0, 2.431, 0.096, 0.064, 2.91, 0.064, 0, Math.PI / 2)
+      put(plane, m.glass.delza.material, 0xffffff, 0, 3.227, -0.035, 2.91, 1.47, 1)
+      // A45530. Keep the fittings, wires and rail in the same frame.
+      const mount: Put = (geo, mat, tint, x, y, z, w, h, d, ...rotation) =>
+        put(geo, mat, tint, x, y - 0.152, z, w, h, d, ...rotation)
+      mount(rod, m.gold, gold, 0, 3.928, 0.106, 0.019, 2.84, 0.019, 0, Math.PI / 2)
+      mount(rod, bronze, 0x988278, 0, 2.496, 0.096, 0.064, 2.91, 0.064, 0, Math.PI / 2)
       for (let i = -15; i <= 15; i++)
-        put(rod, m.gold, gold, i * 0.09, 2.431, 0.096, 0.065, 0.008, 0.065, 0, Math.PI / 2)
+        mount(rod, m.gold, gold, i * 0.09, 2.496, 0.096, 0.065, 0.008, 0.065, 0, Math.PI / 2)
       function clip(points: number[][]) {
         const path = new T.CatmullRomCurve3(points.map(([y, z]) => new T.Vector3(0, y, z)))
         return new T.TubeGeometry(path, 24, 0.021, 12)
@@ -312,33 +326,33 @@ export function workshop(put: Put, m: Finishes) {
       ])
       for (const i of both) {
         for (const offset of [-0.031, 0.031])
-          put(hanger, m.gold, gold, i * 0.408 + offset, 0, 0, 1, 1, 1)
-        put(hook, m.gold, gold, i * 0.349, 0, 0, 1, 1, 1)
+          mount(hanger, m.gold, gold, i * 0.408 + offset, 0, 0, 1, 1, 1)
+        mount(hook, m.gold, gold, i * 0.349, 0.044, 0, 1, 1, 1)
       }
-      put(disc, m.gold, gold, 0, 3.13, 0.148, 0.731, 0.068, 0.731, Math.PI / 2)
-      put(disc, stone, 0xb6b5b9, 0, 3.13, 0.19, 0.706, 0.031, 0.706, Math.PI / 2)
+      mount(disc, m.gold, gold, 0, 3.13, 0.152, 0.71, 0.05, 0.71, Math.PI / 2)
+      mount(disc, stone, 0xc5c3c3, 0, 3.13, 0.19, 0.699, 0.031, 0.699, Math.PI / 2)
       const mark = delzaMark()
-      put(mark.rim, m.gold, gold, 0, 3.13, 0.206, 1, 1, 1)
-      put(mark.bars, bronze, 0x39291d, 0, 3.13, 0.216, 1, 1, 1)
-      for (const curve of mark.wires) put(curve, m.gold, 0xf9d180, 0, 3.13, 0.207, 1, 1, 1)
-      for (const [x, y] of mark.ends) put(ball, m.gold, gold, x, 3.13 + y, 0.216, 0.014, 0.014, 0.01)
+      mount(mark.rim, m.gold, gold, 0, 3.13, 0.206, 1, 1, 1)
+      mount(mark.bars, bronze, 0x39291d, 0, 3.13, 0.216, 1, 1, 1)
+      for (const curve of mark.wires) mount(curve, m.gold, 0xf9d180, 0, 3.13, 0.207, 1, 1, 1)
+      for (const [x, y] of mark.ends) mount(ball, m.gold, gold, x, 3.13 + y, 0.216, 0.014, 0.014, 0.01)
       for (const i of both) {
-        put(chain, m.gold, gold, i * 0.866, 3.46, 0.092, 1, 1, 1)
+        mount(chain, m.gold, gold, i * 0.866, 3.46, 0.092, 1, 1, 1)
         for (let j = -14; j <= 14; j++) {
           const t = j / 14
-          put(
+          mount(
             ball,
             m.gold,
             gold,
             i * (0.866 + 0.43 * t),
             3.46 + 0.46 * t * t,
             0.092,
-            0.033,
-            0.052,
-            0.033,
+            0.028,
+            0.046,
+            0.029,
           )
         }
-        put(rod, m.gold, gold, 1.286 * i, 3.41, 0.084, 0.038, 1, 0.038)
+        mount(rod, m.gold, gold, 1.286 * i, 3.41, 0.084, 0.038, 1, 0.038)
       }
       for (let j = 0; j < 7; j++) {
         const x = -0.656 + j * 0.308
@@ -348,7 +362,7 @@ export function workshop(put: Put, m: Finishes) {
         put(ball, m.gold, gold, x + 0.151, 0.563, 0.065, 0.022, 0.049, 0.02)
       }
       for (let j = 0; j < 7; j++) {
-        put(fringe, m.gold, gold, j * 0.315 - 0.665, 2.266, 0.043, 1, 1, 1)
+        put(fringe, m.gold, gold, j * 0.315 - 0.665, 2.211, 0.043, 1, 1, 1)
         for (let k = -5; k <= 5; k++) {
           const t = k / 5
           put(
@@ -356,7 +370,7 @@ export function workshop(put: Put, m: Finishes) {
             m.gold,
             gold,
             j * 0.315 - 0.665 + 0.157 * t,
-            2.266 + 0.109 * t * t,
+            2.211 + 0.109 * t * t,
             0.043,
             0.011,
             0.014,
@@ -375,7 +389,7 @@ export function workshop(put: Put, m: Finishes) {
       put(cube, stone, ivory, 0.093, 1.105, -0.072, 0.12, 0.108, 0.006, -0.3)
     } else {
       put(cube, bronze, 0x8d7e69, 0, 3.2, -0.058, 2.945, 1.51, 0.079)
-      for (const y of [2.689, 3.741])
+      for (const y of [2.673, 3.689])
         for (let j = -4; j <= 4; j++)
           put(
             cube,
@@ -390,8 +404,8 @@ export function workshop(put: Put, m: Finishes) {
             0,
             (j % 2 ? 1 : -1) * 0.58,
           )
-      put(cube, bronze, 0x332d25, 0, 3.19, 0.008, 2.789, 0.633, 0.08)
-      text('LINA MOUTON', 0, 3.19, 0.069, 2.68, 0.604)
+      put(cube, bronze, 0x332d25, 0, 3.129, 0.008, 2.838, 0.636, 0.08)
+      text('LINA MOUTON', 0, 3.129, 0.054, 2.788, 0.588)
       figure(-1.18, 0.347, -0.31, 0.84, 0xd2c4aa)
       figure(-0.58, 0.364, -0.36, 1.056, 0x735144)
       figure(0.41, 0.38, -0.195, 0.829, 0xe7cfaf)

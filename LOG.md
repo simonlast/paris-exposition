@@ -44,3 +44,11 @@ The mobile walking pad could obscure a comparison even after being hidden. The t
 A 390 × 844 capture at 3× pixel density showed the opaque header covering the first caption and part of A47195. The two image boxes were still equal. The comparison now reserves the actual header height and lets long captions extend outwards in landscape. Cycled through all three plates at eight viewport sizes from 320 × 568 to 1440 × 900. All 24 layouts passed after the fix. The desktop and touch browser suites now exercise **Next photo** through all three views and check the edges against the header, both captions and the walking button.
 
 For rechecking movement, copy the comparison link, reopen it, choose **Walk from here** and copy the new link. The first two ground coordinates must be identical. Moving forward must change them. This passed locally for each scene using both keyboard and emulated touch.
+
+### Close comparisons from the locked cameras
+
+The full photographs hid errors in the sign geometry. I added `npm run compare -- --details` to project a smaller rectangle of each shifted plate directly onto the render target. Both sides use the same rectangle. The procedure leaves the camera position, direction and focal length alone. The three sign crops and one plaster detail are saved beside the complete pairs.
+
+The DELZA disc was about 18 px left and 15 px high on the 1180 px reference. Moving the camera to favour the disc made the piers worse. Recessing the glass and lowering the mount brought the disc centre within about 3 px. This depth is one plausible fit. Recessing the glass also exposed an intersection with the building core and an obstructed L on Lina Mouton. I corrected the inner returns and thinned the Lina Mouton strokes. Narrowing the ribs and building raised areas behind them reduced the tubular appearance of the Acropole plaster. The central motif and the shapes inside each scroll are still approximate.
+
+The updated seven-point RMS figures are 0.61% (A47195), 1.08% (A45530) and 0.95% (A47154). The most visible remaining errors are the pier silhouettes in the distance, incomplete reflections in the near glass, missing smaller display objects and the simplified relief. The photographs do not resolve every line or supply the dimensions of the sign fittings.

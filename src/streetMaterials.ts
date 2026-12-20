@@ -120,8 +120,8 @@ export async function streetMaterials() {
   paving.roughness = 0.64
   const glass = {
     acropole: showcase(8.18, -24.125),
-    delza: showcase(11.25, -6.26),
-    lina: showcase(-11.25, 6.26),
+    delza: showcase(11.25, -6.69),
+    lina: showcase(-11.25, 6.335),
   }
   return {
     glass,

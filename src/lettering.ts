@@ -7,9 +7,9 @@ const line = (a: number[]) =>
 const path = (a: number[]) => new T.Shape(line(a))
 const box = (x: number, y: number, w: number, h: number) =>
   path([x, y, x + w, y, x + w, y + h, x, y + h])
-function letter(c: string, t: number, wide: boolean) {
-  const v = wide ? 0.225 : t,
-    h = wide ? 0.134 : t * (t > 0.17 ? 0.38 : 0.62)
+function letter(c: string, t: number, wide: boolean, thin: boolean) {
+  const v = wide ? 0.208 : t,
+    h = wide ? 0.12 : thin ? 0.065 : t * 0.62
   function oval(inset: number) {
     const shape = new T.Shape()
     const r = 0.5 - inset,
@@ -126,22 +126,25 @@ function letter(c: string, t: number, wide: boolean) {
 }
 export function inscription(text: string, thin = false) {
   const wide = text === 'L ACROPOLE',
-    t = thin ? 0.187 : 0.15
+    t = thin ? 0.145 : 0.15
   const outlines: T.Shape[] = []
   let offset = 0
   for (const c of text) {
     if (c === ' ') {
-      offset += wide ? 0.08 : 0.46
+      offset += wide ? 0.08 : thin ? 0.473 : 0.46
       continue
     }
-    const shapes = letter(c, t, wide)
+    // A47154. The L has a short foot, and the M takes more space than
+    // the adjoining condensed capitals.
+    const width = thin ? (c === 'L' ? 0.75 : c === 'M' ? 1.27 : 1) : 1
+    const shapes = letter(c, t, wide, thin)
     for (const shape of shapes) {
-      const move = (a: T.Vector2[]) => a.map((p) => new T.Vector2(p.x + offset, p.y))
+      const move = (a: T.Vector2[]) => a.map((p) => new T.Vector2(p.x * width + offset, p.y))
       const translated = new T.Shape(move(shape.getPoints(10)))
       translated.holes = shape.holes.map((p) => new T.Path(move(p.getPoints(10))))
       outlines.push(translated)
     }
-    offset += (c === 'I' ? t : 1) + (wide ? 0.39 : thin ? 0.18 : 0.26)
+    offset += (c === 'I' ? t : width) + (wide ? 0.39 : thin ? 0.228 : 0.26)
   }
   const g = new T.ExtrudeGeometry(outlines, {
     depth: 1,
@@ -160,7 +163,7 @@ export function inscription(text: string, thin = false) {
 // Each curve is a separate round section. No font, texture or alpha cutout.
 export function delzaMark() {
   const x = (u: number) => ((u - 497) * 1.434) / 878
-  const y = (v: number) => ((490 - v) * 1.434) / 904
+  const y = (v: number) => ((509 - v) * 1.36) / 904
   const dark = [
     [128, 351, 155, 347, 149, 672, 120, 668],
     [341, 346, 367, 341, 361, 699, 331, 701],

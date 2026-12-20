@@ -93,8 +93,8 @@ for (let i = 0; i < smallPanel.attributes.position.count; i++) {
 smallPanel.computeVertexNormals()
 const crown = (y: number) => arc(2.875, y, 0.708)
 const field = casting(crown(6.11), line(2.875, 3.766))
-const cornice = casting(crown(6.29), crown(5.8))
-const lip = casting(crown(5.82), crown(5.789))
+const cornice = casting(crown(6.29), arc(2.875, 5.587, 0.921))
+const lip = casting(arc(2.875, 5.605, 0.921), arc(2.875, 5.576, 0.921))
 const wave = new T.TubeGeometry(
   new T.CatmullRomCurve3(
     Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
@@ -151,7 +151,7 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
     put(lip, stucco, 0xd8cbb4, 0, 0, -0.115, 1, 1, 0.307)
     put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
-    lights(2.74, 5.841, 0.643, 10)
+    lights(2.74, 5.864, 0.653, 13)
     if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
     else put(smallPanel, stucco, wall, 0, 4.936, 0.003, 2.754, 1.73, 0.44)
     for (const i of both) {
@@ -212,8 +212,12 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
         if (j % 2 === 0) put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
       }
     }
-    if (delza || lina) endShop(delza)
-    else {
+    if (delza || lina) {
+      // Recess the glazing behind the fluted returns. The apparent offset of
+      // each sign from the jambs is especially clear at these oblique angles.
+      at(side * 11.25, y, z - dir * (delza ? 0.43 : 0.075), dir > 0 ? 0 : Math.PI)
+      endShop(delza)
+    } else {
       room(2.95, 4.18, 0x372d22)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
     }
@@ -225,7 +229,7 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
       e = Math.abs(p.z) + p.d * 0.5
     const y = deck(0, p.z)
     at(p.x, y, p.z, 0)
-    put(cube, stucco, wall, 0, 2.734, 0, 1.86, 6.052, p.d - 3.7)
+    put(cube, stucco, wall, 0, 2.734, 0, 1.86, 6.052, p.d - 4.52)
     put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
     for (const dir of both) {
       const x = p.x + dir * 2.75
@@ -248,7 +252,7 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
           Y = deck(0, z)
         at(x, Y, z, (dir * Math.PI) / 2)
         const step = k * s * dir
-        put(cube, stucco, wall, step * 1.431, 2.036, -0.705, 2.862, 4.104, 1.369)
+        put(cube, stucco, wall, step * 1.431, 2.036, -0.628, 2.862, 4.104, 1.226)
         for (let j = 0; j < 8; j++)
           put(column, stucco, wall, step * (0.17 + j * 0.33), 2.21, -0.049, 0.169, 3.81, 0.116)
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)

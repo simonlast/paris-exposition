@@ -37,7 +37,7 @@ export function carving(kind: 'panel' | 'scroll' | 'coffer' = 'panel') {
           const f = 1 - ((u - dx * k) ** 2 + (v - dy * k) ** 2) / (r * r)
           if (f > 0) {
             const i = y * (nx + 1) + x
-            depth[i] = Math.max(depth[i], base + rise * Math.sqrt(f))
+            depth[i] = Math.max(depth[i], base + rise * (floral ? Math.sqrt(f) : f))
           }
         }
       }
@@ -226,6 +226,79 @@ export function carving(kind: 'panel' | 'scroll' | 'coffer' = 'panel') {
       59,
     )
   } else {
+    // Broad stepped fields behind the much narrower moulded edges. The
+    // ground between their crests is raised, particularly in the curtains
+    // on either side and in the paired lower scrolls of A47195.
+    plane(
+      [
+        [1, 2],
+        [98, 2],
+        [144, 83],
+        [114, 162],
+        [14, 204],
+      ],
+      17,
+      0.035,
+    )
+    plane(
+      [
+        [14, 92],
+        [93, 34],
+        [143, 105],
+        [115, 183],
+        [67, 167],
+        [50, 193],
+        [11, 202],
+      ],
+      31,
+      0.044,
+    )
+    plane(
+      [
+        [171, 208],
+        [194, 111],
+        [266, 32],
+        [284, 34],
+        [285, 205],
+      ],
+      12,
+      0.077,
+    )
+    plane(
+      [
+        [3, 252],
+        [42, 219],
+        [111, 214],
+        [145, 276],
+        [129, 343],
+        [27, 347],
+        [4, 314],
+      ],
+      30,
+      0.04,
+    )
+    plane(
+      [
+        [182, 355],
+        [196, 241],
+        [247, 205],
+        [285, 221],
+        [285, 355],
+      ],
+      24,
+      0.03,
+    )
+    plane(
+      [
+        [224, 350],
+        [228, 258],
+        [265, 263],
+        [285, 326],
+        [285, 350],
+      ],
+      35,
+      0.056,
+    )
     // Fanned, stepped surrounds of the upper masks.
     for (let i = 0; i < 6; i++) {
       stroke(
@@ -416,8 +489,8 @@ export function carving(kind: 'panel' | 'scroll' | 'coffer' = 'panel') {
         [265, 150],
         [284, 80],
       ],
-      17,
-      65,
+      8,
+      39,
       8,
       true,
     )
@@ -466,8 +539,8 @@ export function carving(kind: 'panel' | 'scroll' | 'coffer' = 'panel') {
         shade += Math.min(1, horizon)
       }
     const edge = Math.min(x, y, nx - x, ny - y)
-    pos.setZ(i, (z / 8 + 2) * 0.001 * Math.min(edge * 0.6, 1))
-    const ao = (1 - 0.145 * shade) * (0.76 + 0.24 * Math.min(1, edge * 0.33))
+    pos.setZ(i, (z / 8 + 2) * (floral ? 0.001 : 0.00074) * Math.min(edge * 0.6, 1))
+    const ao = (1 - (floral ? 0.145 : 0.096) * shade) * (0.76 + 0.24 * Math.min(1, edge * 0.33))
     if (kind === 'coffer') {
       const lift = Math.min(1, z / 580)
       colors.push(ao * (0.34 + 0.66 * lift), ao * (0.2 + 0.7 * lift), ao * (0.18 + 0.67 * lift))

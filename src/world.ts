@@ -168,7 +168,8 @@ export async function world(canvas: HTMLCanvasElement) {
   const last = new T.Vector3(999, 0, 999)
   let previousLight = ''
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
-  const draw = (v: View, time: number, lens?: Match) => {
+  type Crop = { width: number; height: number; x: number; y: number; w: number; h: number }
+  const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (
@@ -180,8 +181,21 @@ export async function world(canvas: HTMLCanvasElement) {
     }
     camera.aspect = w / h
     camera.fov = lens?.fov ?? (w < h ? 70 : 55)
-    camera.updateProjectionMatrix()
-    if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
+    if (lens && crop) {
+      // A sub-frame on the same shifted plate, rendered at full resolution.
+      camera.setViewOffset(
+        crop.width,
+        crop.height,
+        crop.x,
+        crop.y - lens.shift * crop.height,
+        crop.w,
+        crop.h,
+      )
+    } else {
+      if (camera.view?.enabled) camera.clearViewOffset()
+      camera.updateProjectionMatrix()
+      if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
+    }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.set(
       v.x,

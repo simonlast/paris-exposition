@@ -4,6 +4,9 @@ import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { matches } from '../src/matches.ts'
 
+const details = process.argv.includes('--details')
+if (details && process.env.SITE_URL)
+  throw Error('Detail renders require a local checkout. Unset SITE_URL.')
 const server = process.env.SITE_URL
   ? null
   : await createServer({ server: { host: '127.0.0.1', port: 4217 }, logLevel: 'error' })
@@ -43,6 +46,64 @@ try {
       clip: { x: a.x, y: a.y - 25, width: b.x - a.x + b.width, height: b.height + 25 },
     })
     console.log(dir + '/' + m.id + '.jpg')
+  }
+  if (details) {
+    // A bare page loads the same scene without starting the walking controls.
+    await page.route('**/study.html', (r) =>
+      r.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><meta charset="utf-8">
+       <style>body{background:#162f31;color:#fff;font:17px system-ui;margin:16px;display:flex;gap:12px}figure{margin:0}canvas{display:block;margin-top:10px}</style>
+       <figure><span></span><canvas id="scan"></canvas></figure>
+       <figure>Reconstruction · same camera and crop<canvas id="model"></canvas></figure>`,
+      }),
+    )
+    await page.goto(url + 'study.html')
+    await page.evaluate(async () => {
+      const { world } = await import('/src/world.ts')
+      window.drawDetail = await world(document.querySelector('#model'))
+    })
+    // Scan size and crop rectangle in the registration tests' pixel coordinates.
+    for (const [id, label, width, height, x, y, w, h] of [
+      ['A45530', 'DELZA', 1180, 876, 397, 497, 218, 164],
+      ['A47154', 'LINA MOUTON', 1180, 876, 923, 434, 218, 106],
+      ['A47195', 'L ACROPOLE', 1135, 1530, 169, 475, 798, 134],
+      ['A47195', 'Relief', 1135, 1530, 235, 0, 664, 464],
+    ]) {
+      const m = matches.find((m) => m.id === id)
+      const crop = { width, height, x, y, w, h }
+      const clip = await page.evaluate(
+        async ({ m, label, crop }) => {
+          const img = new Image()
+          img.src = './photos/' + m.id + '.jpg'
+          await img.decode()
+          const source = document.querySelector('#scan'),
+            target = document.querySelector('#model')
+          document.querySelector('span').textContent = label + ' · Auguste Léon, 1925 · ' + m.id
+          const { width, height, x, y, w, h } = crop
+          const sx = img.naturalWidth / width,
+            sy = img.naturalHeight / height
+          source.width = 900
+          source.height = Math.round((900 * h) / w)
+          target.style.width = source.width + 'px'
+          target.style.height = source.height + 'px'
+          source
+            .getContext('2d')
+            .drawImage(img, x * sx, y * sy, w * sx, h * sy, 0, 0, source.width, source.height)
+          window.drawDetail(m, 0, m, crop)
+          return {
+            x: 0,
+            y: 0,
+            width: 1844,
+            height: Math.ceil(target.getBoundingClientRect().bottom) + 16,
+          }
+        },
+        { m, label, crop },
+      )
+      const path = dir + '/' + id + '-' + label.toLowerCase().replaceAll(' ', '-') + '.jpg'
+      await page.screenshot({ path, quality: 97, clip })
+      console.log(path)
+    }
   }
   assert.deepEqual(errors, [])
 } finally {

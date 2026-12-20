@@ -14,7 +14,7 @@ The [Musée des Arts Décoratifs register](https://dr.madparis.fr/les-boutiques-
 ## Review
 
 1. Search the archive by name or plate number. Use **Match photo**, **Next photo** and **Walk from here**. Returning to walking keeps the ground position and direction and restores walking eye height and field of view.
-2. Run `npm run compare` for the three pairs under `.test/comparisons/`. The browser checks that both halves use the same dimensions. Set `SITE_URL` to test a deployment.
+2. Run `npm run compare` for the three pairs under `.test/comparisons/`. The browser checks that both halves use the same dimensions. Set `SITE_URL` to test a deployment. Locally, `npm run compare -- --details` also renders the three inscriptions and plaster at 900 pixels wide. It uses a sub-frustum of the full plate, preserving perspective. The left and right crops share a single rectangle in reference pixels.
 3. Compare the [DELZA face](https://simonlast.org/paris-exposition/#1,11.25,-3.7,1.72,0,24,0,-1,explore), [oblique view](https://simonlast.org/paris-exposition/#1,12.9,-4.5,1.72,-36,27,0,-1,explore) and [plaster relief](https://simonlast.org/paris-exposition/#1,5,-24.12,1.72,90,35,0,-1,explore). Press H to hide controls. In development, add `?reverseLight=1` before the hash in a walking link to change the sun direction.
 4. [Camera parameters](../src/matches.ts) use a shifted perspective projection. [Registration tests](../tests/matches.test.mjs) project seven reference points per scan. Reference dimensions are in pixels. Coordinates in the model are metres above the local deck. These checks measure framing against the chosen anchors. Compare the silhouettes, reflections and spacing independently by eye.
 
