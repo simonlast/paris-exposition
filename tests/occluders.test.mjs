@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as T from 'three'
+import { shopOccluders } from '../src/renderer/occluders.ts'
+import { staticBatches } from '../src/renderer/staticBatches.ts'
+import { deck, groundHeight } from '../src/model.ts'
+import { delzaFrame } from '../src/drapery.ts'
+import { workshop } from '../src/boutiques.ts'
+
+const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+function shop() {
+  const wall = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 1)
+  // Capture the actual central shop lining rather than constructing a test wall.
+  const stone = new T.MeshStandardMaterial()
+  const put = (_, material, _color, x, y, z, w, h, d) => {
+    if (material === stone && w === delzaFrame.width && d === 0.04)
+      wall.setMatrixAt(
+        0,
+        new T.Matrix4().makeScale(w, h, d).setPosition(origin.x + x, origin.y + y, origin.z + z),
+      )
+  }
+  workshop(put, { stone }).room(delzaFrame.width, 4.25, 0)
+  wall.layers.set(1)
+  const walls = shopOccluders()
+  walls.register(wall)
+  const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  camera.layers.enable(1)
+  camera.layers.enable(3)
+  camera.position.set(11.25, groundHeight(11.25, 5.75) + 1.72, 5.75)
+  camera.rotation.x = (14 * Math.PI) / 180
+  const prepare = () => {
+    camera.updateMatrixWorld()
+    walls.prepare(
+      camera,
+      new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      ),
+    )
+  }
+  prepare()
+  return { wall, walls, camera, prepare }
+}
+const box = (x, y, z, s = 0.25) =>
+  new T.Box3().setFromCenterAndSize(new T.Vector3(x, y, z), new T.Vector3(s, s, s))
+
+test('A hidden box must be entirely behind DELZA, including every off-axis corner', () => {
+  const { wall, walls, camera, prepare } = shop()
+  assert.ok(walls.hidden(box(11.25, 3, -27)))
+  assert.ok(!walls.hidden(box(11.25, 3, -8)))
+  assert.ok(!walls.hidden(box(11.25, 3, -27, 9)))
+  const matrix = new T.Matrix4()
+  wall.getMatrixAt(0, matrix)
+  const actual = new T.Mesh(wall.geometry, wall.material)
+  actual.applyMatrix4(matrix)
+  actual.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  let checked = 0
+  for (const x of [7, 10, 11.25, 15]) {
+    camera.position.x = x
+    prepare()
+    for (let z = -10; z > -60; z -= 4)
+      for (let u = -9; u < 32; u += 1.3)
+        for (let h = -1; h <= 11; h += 2) {
+          const b = box(u, h, z, 0.79)
+          if (!walls.hidden(b)) continue
+          checked++
+          for (let i = 0; i < 8; i++) {
+            const p = new T.Vector3(
+              (i & 1 ? b.max : b.min).x,
+              (i & 2 ? b.max : b.min).y,
+              (i & 4 ? b.max : b.min).z,
+            )
+            ray.set(camera.position, p.clone().sub(camera.position).normalize())
+            const hit = ray.intersectObject(actual)[0]
+            assert.ok(hit && hit.distance < camera.position.distanceTo(p))
+          }
+        }
+  }
+  assert.ok(checked > 100)
+})
+
+test('No wall rejection for a clipped, hidden or unrendered lining, or a mirror camera', () => {
+  const { wall, walls, camera, prepare } = shop()
+  const target = box(11.25, 3, -27)
+  camera.layers.disable(3)
+  prepare()
+  assert.equal(walls.hidden(target), false)
+  camera.layers.enable(3)
+  for (const enabled of [false, true]) {
+    wall.visible = enabled
+    wall.material.visible = !enabled
+    prepare()
+    assert.equal(walls.hidden(target), false)
+  }
+  wall.material.visible = true
+  camera.near = 15
+  camera.updateProjectionMatrix()
+  prepare()
+  assert.equal(walls.hidden(target), false)
+})
+
+test('Only the invisible suffix is trimmed and later cameras see the original instance order', () => {
+  const { walls, camera } = shop()
+  const mesh = new T.InstancedMesh(new T.SphereGeometry(0.1, 32, 32), new T.MeshStandardMaterial(), 3)
+  for (const [i, z] of [-26, -6, -27].entries())
+    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(11.25, 3, z))
+  const data = mesh.instanceMatrix.array.slice()
+  staticBatches(walls)(mesh)
+  mesh.onBeforeRender(null, null, camera)
+  assert.equal(mesh.count, 2)
+  mesh.onAfterRender()
+  assert.equal(mesh.count, 3)
+  const mirror = camera.clone()
+  mirror.layers.disable(3)
+  mesh.onBeforeRender(null, null, mirror)
+  assert.equal(mesh.count, 3)
+  assert.deepEqual(mesh.instanceMatrix.array, data)
+})

@@ -1,5 +1,6 @@
 import { staticBatches } from './staticBatches.ts'
 import * as T from 'three'
+import { shopOccluders } from './occluders.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
 // Reflection cameras see the same rows on 4 and 5.
@@ -65,8 +66,10 @@ type Level = {
 }
 export function detailSet(scene: T.Scene) {
   const levels: Level[] = []
-  const bounds = staticBatches()
+  const walls = shopOccluders()
+  const bounds = staticBatches(walls)
   function register(mesh: T.InstancedMesh, row: number, tiny: boolean) {
+    walls.register(mesh)
     const layer = reflectedRow(row)
     const full = mesh.geometry
     const level = lower(full, tiny)

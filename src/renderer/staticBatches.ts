@@ -1,9 +1,13 @@
 import * as T from 'three'
+import type { shopOccluders } from './occluders.ts'
 
 // A sphere enclosing a long row is a poor fit for narrow shop mirrors.
 // Keep conservative boxes for runs of adjacent, immutable instances.
 // Test in mesh space so crop, shifted and reflected projections work unchanged.
-export function staticBatches() {
+export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
+  const identity = new T.Matrix4()
+  let last: T.Camera | undefined
+  let useWalls = false
   const frustum = new T.Frustum()
   const clip = new T.Matrix4(),
     previous = new T.Matrix4().multiplyScalar(0)
@@ -37,14 +41,21 @@ export function staticBatches() {
       clip
         .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
         .multiply(mesh.matrixWorld)
-      if (!clip.equals(previous)) {
+      if (camera !== last || !clip.equals(previous)) {
+        last = camera
         frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
         previous.copy(clip)
+        useWalls = !!walls && mesh.matrixWorld.equals(identity)
+        if (useWalls) walls!.prepare(camera, frustum)
       }
       // Trim an invisible suffix only. Never reindex a surviving instance:
       // gl_InstanceID also indexes the baked daylight attributes.
       let end = boxes.length
-      while (end && !frustum.intersectsBox(boxes[end - 1])) end--
+      while (
+        end &&
+        (!frustum.intersectsBox(boxes[end - 1]) || (useWalls && walls!.hidden(boxes[end - 1])))
+      )
+        end--
       mesh.count = Math.min(count, end * stride)
     }
     mesh.onAfterRender = () => {
