@@ -23,7 +23,7 @@ const views = {
   masonry: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.7,0.8148,0.615',
   capital: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5.4,0.843,0.449',
   landing: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.8,0.644,0.769',
-  shells: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.25,0.683,0.529',
+  shells: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.3,0.683,0.529',
   finial: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5.5,0.626,0.766',
   bearing: '0,-27,50,-3.7,142,13,1,-1,explore',
   balcony: '0,-17.4,60,1.72,-65,0,0,-1,explore',

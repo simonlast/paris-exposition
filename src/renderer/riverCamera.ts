@@ -42,6 +42,40 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   return true
 }
 
+// The central slab is higher than the approach. Get conservative x
+// limits on the horizontal strip of water by intersecting each side
+// plane n·p+c >= 0 with y=-8 and |w|<=57, w=z+0.1x. The least
+// restrictive bound for x on a given plane is at one of the two banks.
+const clipMatrix = new T.Matrix4(),
+  view = new T.Frustum()
+export const crownHeight = 0.82
+function behindCrown(eye: T.PerspectiveCamera) {
+  const { x, y, z } = eye.position
+  // Stay outside both street mirrors. Below DELZA's transom sill its
+  // reflected rays all rise, so the glass cannot sample the river.
+  if (Math.abs(x) < 8.5 || y > 3.25 || Math.abs(z) >= 15) return false
+  view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
+  let lo = -Infinity,
+    hi = Infinity
+  for (let i = 0; i < 4; i++) {
+    const { normal: n, constant: c } = view.planes[i]
+    const a = n.x - 0.1 * n.z
+    const b = -c - waterLevel * n.y - 57 * Math.abs(n.z)
+    if (a > 1e-6) lo = Math.max(lo, b / a)
+    if (a < -1e-6) hi = Math.min(hi, b / a)
+  }
+  // The 40 m slabs overlap. At y=.82 the central 30 m spans
+  // |x|<=19.8 even allowing for drift and local slope.
+  const t = (y - crownHeight) / (y - waterLevel)
+  return (
+    lo <= hi &&
+    x + (lo - x) * t > -19.8 &&
+    x + (hi - x) * t < 19.8 &&
+    z + (-57 - 0.1 * hi - z) * t > -15 &&
+    z + (57 - 0.1 * lo - z) * t < 15
+  )
+}
+
 // On the bridge, many views along the avenue cannot see any of the Seine.
 // Bound every eye-to-water ray, including a shifted lens. Only omit the
 // mirror when the entire cone intersects the opaque deck before the river.
@@ -55,19 +89,18 @@ export function riverBehindDeck(eye: T.PerspectiveCamera) {
   const sign = Math.sign(eye.matrixWorld.elements[10])
   let slope = 0
   for (let i = 0; i < 4; i++) {
-    const ray = cornerRay
-      .set((i & 1) * 2 - 1, (i & 2) - 1, 0)
-      .applyMatrix4(eye.projectionMatrixInverse)
-      .transformDirection(eye.matrixWorld)
+    const ray = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).applyMatrix4(eye.projectionMatrixInverse)
+    if (ray.lengthSq() > 0.25) return false
+    ray.transformDirection(eye.matrixWorld)
     // This cone also stays inside the length of the two bank slabs.
-    if (-ray.z * sign <= Math.abs(ray.x)) return false
+    if (-ray.z * sign * 2 <= Math.abs(ray.x)) return false
     slope = Math.max(slope, Math.abs(ray.x / ray.z))
   }
   // Both banks cover all water beyond |z + 0.1 x| = 57 m. The maximum
   // z travel to that strip's far edge is attained along a corner ray.
   const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
   const reach = (run * (y - deckOcclusionHeight)) / (y - waterLevel)
-  return Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43
+  return (slope < 1 && Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43) || behindCrown(eye)
 }
 
 // At y=.25 the deck contains a solid 38 × 86 m rectangle. The virtual eye

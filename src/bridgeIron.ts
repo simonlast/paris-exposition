@@ -1574,7 +1574,13 @@ function spandrels(
       base = ribTop(a) - 0.04,
       h = road(a),
       rise = h - base
-    if (rise > 0.45) block(edge, base, a, 0.61, rise - 0.45, 0.43, iron)
+    // Léon constrains the broadside flange width. Rol separates the posts
+    // in depth. Keep the rear on the longitudinal tie and recess the shaft
+    // below the projecting capital and above the flared foot.
+    const back = edge - 0.305,
+      depth = 0.41,
+      front = back + depth
+    if (rise > 0.45) block(back + depth / 2, base, a, depth, rise - 0.45, 0.43, iron)
     if (detail) {
       const span = lampCentres.some((z) => Math.abs(z - Math.abs(a)) < 0.001) ? 0.51 : 0.307
       const profile: Pair[] = [
@@ -1608,11 +1614,11 @@ function spandrels(
     if (detail && rise > 1.85 && Math.abs(a) > 15) {
       block(edge, base, a, 0.785, 0.274, 0.578, lip)
       block(edge, base + 0.255, a, 0.702, 0.083, 0.501, shadow)
-      block(20.094, base + 0.361, a, 0.026, rise - 1.767, 0.33, shadow)
-      block(20.108, base + 0.396, a, 0.015, rise - 1.841, 0.274, iron)
+      block(front + 0.009, base + 0.361, a, 0.026, rise - 1.767, 0.33, shadow)
+      block(front + 0.023, base + 0.396, a, 0.015, rise - 1.841, 0.274, iron)
       for (const s of [-1, 1]) {
-        block(edge + s * 0.215, base + 0.378, a, 0.037, rise - 1.827, 0.478, lip)
-        block(20.092, base + 0.342, a + s * 0.171, 0.087, rise - 1.732, 0.046, lip)
+        block(back + depth / 2 + s * 0.115, base + 0.378, a, 0.037, rise - 1.827, 0.478, lip)
+        block(front + 0.007, base + 0.342, a + s * 0.171, 0.087, rise - 1.732, 0.046, lip)
       }
       block(edge, h - 1.44, a, 0.74, 0.17, 0.61, lip)
       shell(20.168, base + 0.02, a, 0.46, 0.246, bronze)

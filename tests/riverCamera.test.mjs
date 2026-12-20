@@ -6,6 +6,7 @@ import { matches } from '../src/matches.ts'
 import {
   deckHidesBox,
   deckOcclusionHeight,
+  crownHeight,
   riverBehindDeck,
   reflectCamera,
   waterLevel,
@@ -157,4 +158,64 @@ test('Reflected shop bounds stay behind the physical slab, including the corners
             }
       }
   assert.ok(hits > 35000 && misses > 5000)
+})
+
+test('DELZA footway · only skip the Seine behind the solid crown', () => {
+  const c = new T.PerspectiveCamera(55, 1512 / 982, 0.12, 2500)
+  function pose(x, z, yaw, pitch, shift = 0, horizontal = 0, roll = 0, y = 1.72 + groundHeight(x, z)) {
+    c.position.set(x, y, z)
+    c.rotation.set(pitch * rad, -yaw * rad, roll * rad, 'YXZ')
+    c.projectionMatrix.elements[8] = horizontal
+    c.projectionMatrix.elements[9] = shift
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
+    c.updateMatrixWorld()
+    return riverBehindDeck(c)
+  }
+  for (let i = 0; i <= 32; i++) assert.ok(pose(11.25, -3.7 + i / 10, 0, 17))
+  for (const z of [-9, -4, 0, 2, 7]) assert.equal(pose(11.25, z, 0, 17), false)
+  assert.equal(pose(11.25, -3, 78, -18), false)
+  assert.equal(pose(11.25, -3, 0, 17, 0, 0.25), false)
+  assert.equal(pose(11.25, -3, 0, 17, 0, 0, 0, 4.1), false)
+  assert.equal(pose(11.25, -3, 0, 17, 11), false)
+  // Every extremum in each panel lies at a corner of the interval,
+  // because slab coordinates are affine in world x,z at fixed height.
+  const point = new T.Vector3()
+  for (let m = -15; m <= 15; m += 2) {
+    for (const x of [-19.8, 19.8])
+      for (const z of [Math.max(-15, m - 1), Math.min(15, m + 1)]) {
+        point.set(x - drift * m, crownHeight - deck(0, m) + 0.435, z - m)
+        point.applyAxisAngle(new T.Vector3(1, 0, 0), -deckSlope(m))
+        assert.ok(Math.abs(point.x) < 20 && Math.abs(point.y) < 0.435 && Math.abs(point.z) < 1.015)
+      }
+  }
+  // A real water ray can be hidden by either the central or outer slab.
+  let rays = 0
+  for (const yaw of [0, 2, 178, 180, 33, 90])
+    for (const pitch of [-5, 10, 17])
+      for (const [dx, dy, roll] of [
+        [0, 0, 0],
+        [-0.12, -0.18, 1],
+        [0.07, 0.09, -2],
+      ])
+        for (const x of [11.25, -11.25, 12.5, -10])
+          for (const z of [-3.7, -2, 1, 4]) {
+            if (!pose(x, z, yaw, pitch, dy, dx, roll)) continue
+            for (let i = 0; i <= 24; i++)
+              for (let j = 0; j <= 24; j++) {
+                const ray = point
+                  .set(i / 12 - 1, j / 12 - 1, -1)
+                  .unproject(c)
+                  .sub(c.position)
+                if (ray.y >= 0) continue
+                const d = (waterLevel - c.position.y) / ray.y
+                if (Math.abs(z + d * ray.z + 0.1 * (x + d * ray.x)) > 57) continue
+                function hit(y, w, l) {
+                  const t = (y - c.position.y) / ray.y
+                  return t > 1 && Math.abs(x + t * ray.x) < w && Math.abs(z + t * ray.z) < l
+                }
+                assert.ok(hit(crownHeight, 19.8, 15) || hit(deckOcclusionHeight, 19, 43))
+                rays++
+              }
+          }
+  assert.ok(rays > 1000)
 })

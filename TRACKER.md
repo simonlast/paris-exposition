@@ -272,10 +272,17 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 
 ## M22 · next visual and efficiency studies
 
-- [ ] Check the final short swag and wall bracket across dates before modelling. Improve attachment shadows and compare both river cameras.
+- [x] Check the final short swag and wall bracket across dates before modelling. Improve attachment shadows and compare both river cameras.
 - [x] Measure the bollard foot, leaves and upper finial on the enlarged plate. Keep the landing clear of construction stock.
 - [x] Test distant and reflected mesh costs against subpixel motion and geometry memory. Keep archive detail.
 - [x] Estimate the light from the apron into the passage and test it independently of the existing sky and direct-sun paths.
-- [ ] Compare the repeated full garland with the close photograph. Recheck the short return and the raised panels under grazing light after baking visibility.
+- [x] Compare the repeated full garland with the close photograph. Recheck the short return and the raised panels under grazing light after baking visibility.
 - [ ] Investigate the missing reflected band without introducing hard false edges on the water.
 - [ ] Repeat both timing methods and all five walks. Keep the live DELZA p95 miss and separate pass overruns open.
+
+## M23 · following the [M22 inspection](research/reviews/M22.md)
+
+- [ ] Resolve the offset of the post centres and the transverse tie pattern without moving a calibrated camera. Verify the short garland from below.
+- [ ] Revisit the 25 px horizontal offset of the landing ornament and the shadow at its foot. Require evidence for the two crossing lines before modelling them.
+- [ ] Keep the water experiments separate until a moving reflection clears the broken line and band tests.
+- [ ] Profile construction and the scene and contact boundary, preserving the independent completed-frame tests.

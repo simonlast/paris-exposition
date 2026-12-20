@@ -46,6 +46,7 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'visibility.html')
   const cams = [
     ...[5.75, 0, -5.38].map((z) => ({ x: 11.25, y: 1.72, z, yaw: 0, pitch: 14 })),
+    ...[-3.7, -2, -0.5, 0].map((z) => ({ x: 11.25, z, y: 1.72, yaw: 0, pitch: 17 })),
     ...[21, 14, 4, 0, -4, -14, -21].map((z) => ({ x: 0, y: 1.72, z, yaw: 0, pitch: 4 })),
     ...[3, -3, 5, -5].map((x) => ({ x, y: 1.72, z: 4, yaw: 180, pitch: -6 })),
     ...[-7.9, 4.7].map((x) => ({ x, y: 1.72, z: 0, yaw: 60, pitch: -3 })),
