@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { deck } from './model'
+import { delzaFrame } from './drapery'
 
 export async function streetMaterials() {
   const loader = new T.TextureLoader()
@@ -121,6 +123,7 @@ export async function streetMaterials() {
   const glass = {
     acropole: showcase(8.18, -24.125),
     delza: showcase(11.25, -6.69),
+    transom: upperGlass(),
     lina: showcase(-11.25, 6.335),
   }
   return {
@@ -137,6 +140,7 @@ export async function streetMaterials() {
     secondaryGlass,
     stone,
     gold,
+    pleats: passementerie(),
     bronze,
     light,
     awning,
@@ -245,4 +249,116 @@ export function showcase(x: number, z: number) {
   }
   const bounds = new T.Sphere(camera.position, 3.1)
   return { material, prepare }
+}
+
+// The ornament hangs just in front of a flat pane. A probe at the centre of
+// the window cannot reproduce the parallax of its reflection. Use the pane
+// itself as an off-axis near plane. Only objects in front of it are visible.
+function upperGlass() {
+  const { width, height, centre, pane } = delzaFrame
+  const z = delzaFrame.z + pane,
+    x = 11.25,
+    y = deck(x, -6.75) + centre
+  const bounds = new T.Box3(
+    new T.Vector3(x - width / 2, y - height / 2, z),
+    new T.Vector3(x + width / 2, y + height / 2, z),
+  )
+  const mirror = new T.PerspectiveCamera()
+  mirror.rotation.y = Math.PI
+  mirror.layers.enable(1)
+  mirror.layers.enable(2)
+  const target = new T.WebGLRenderTarget(512, 256, {
+    generateMipmaps: true,
+    minFilter: T.LinearMipMapLinearFilter,
+    colorSpace: T.SRGBColorSpace,
+  })
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { reflection: { value: target.texture } },
+    vertexShader: `varying vec2 st;
+    void main(){
+      st=vec2(1.-uv.x,uv.y);
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+    }`,
+    fragmentShader: `varying vec2 st;
+    uniform sampler2D reflection;
+    void main(){
+      vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
+      vec3 reflected=texture2D(reflection,st+ripple,1.85).rgb;
+      gl_FragColor=vec4(vec3(.012,.013,.018)+reflected*vec3(.11,.123,.162),.75);
+      #include <colorspace_fragment>
+    }`,
+  })
+  const previous = new T.Vector3()
+  let light = ''
+  function prepare(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    eye: T.PerspectiveCamera,
+    frustum: T.Frustum,
+    lighting: string,
+  ) {
+    const p = eye.position,
+      d = p.z - z
+    material.visible = d > 0.02 && d < 32 && frustum.intersectsBox(bounds)
+    if (!material.visible || (previous.equals(p) && light === lighting)) return
+    light = lighting
+    previous.copy(p)
+    mirror.position.set(p.x, p.y, z - d)
+    mirror.near = d
+    mirror.far = 2500
+    mirror.projectionMatrix.makePerspective(
+      p.x - bounds.max.x,
+      p.x - bounds.min.x,
+      bounds.max.y - p.y,
+      bounds.min.y - p.y,
+      d,
+      mirror.far,
+    )
+    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
+    renderer.setRenderTarget(target)
+    renderer.render(scene, mirror)
+    renderer.setRenderTarget(null)
+  }
+  return { material, prepare }
+}
+
+// A fine longitudinal grain follows the changing circumference of the folds.
+// Reuse one filtered field for surface relief, colour and specular breakup.
+function passementerie() {
+  const width = 256,
+    height = 128,
+    bytes = new Uint8Array(width * height * 4)
+  let seed = 45530
+  function sample() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (let x = 0; x < width; x++) {
+    const fibre = sample()
+    for (let y = 0; y < height; y++) {
+      const tone = 0.62 * fibre + 0.38 * sample()
+      const offset = 4 * (y * width + x)
+      bytes[offset] = bytes[offset + 1] = bytes[offset + 2] = Math.round(135 + 120 * tone)
+      bytes[offset + 3] = 255
+    }
+  }
+  const grain = new T.DataTexture(bytes, width, height)
+  grain.wrapS = grain.wrapT = T.RepeatWrapping
+  grain.generateMipmaps = true
+  grain.minFilter = T.LinearMipMapLinearFilter
+  grain.magFilter = T.LinearFilter
+  grain.anisotropy = 4
+  grain.needsUpdate = true
+  return new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.38,
+    metalness: 0.71,
+    envMapIntensity: 1.68,
+    map: grain,
+    roughnessMap: grain,
+    bumpMap: grain,
+    bumpScale: 0.00009,
+  })
 }

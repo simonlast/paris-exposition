@@ -22,6 +22,8 @@ async function exercise(mobile) {
     viewport: mobile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
     // Hosted runners render WebGL on the CPU. Keep layout sizes, sample fewer pixels.
     deviceScaleFactor: process.env.CI ? 0.5 : 1,
+    // Hold the water still between actions on the CPU runner.
+    reducedMotion: process.env.CI ? 'reduce' : 'no-preference',
     hasTouch: mobile,
     isMobile: mobile,
     permissions: ['clipboard-read', 'clipboard-write'],

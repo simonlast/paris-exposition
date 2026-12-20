@@ -23,3 +23,7 @@ The display interiors are incomplete. Unidentified windows stay spare. Repeated 
 ## Surface credits
 
 The active Poly Haven scans are [White Plaster 02](https://polyhaven.com/a/white_plaster_02), [Pavement 03](https://polyhaven.com/a/pavement_03) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky), all [CC0](https://polyhaven.com/license). The pavement and plaster use OpenGL normals and packed surface maps. The 4096 px sky is tone mapped. Earlier concept atlases remain available to cached builds. The current renderer no longer loads them.
+
+## DELZA detail checks
+
+Use the [left tassel](https://simonlast.org/paris-exposition/#1,10.17,-4.86,1.72,4,40,0,-1,explore) and [right tassel](https://simonlast.org/paris-exposition/#1,12.44,-4.95,1.72,-4,41,0,-1,explore) to inspect the lengthwise folds, gathered centres and tapered ends. Walk sideways to check the reflected outline. The geometry in [drapery.ts](../src/drapery.ts) follows the original 2560 × 1900 scan of A45530. The close comparisons use the web copy of the same plate. The projected silhouettes in [the registration test](../tests/matches.test.mjs) use full-scan coordinates, with a five-pixel tolerance on the lower edge in each measured strip. This tests the chosen contours, leaving the texture and the curvature through depth open to revision.

@@ -102,6 +102,7 @@ export async function world(canvas: HTMLCanvasElement) {
   scene.environment = new T.CanvasTexture(probe, T.EquirectangularReflectionMapping)
   scene.environment.colorSpace = T.SRGBColorSpace
   scene.environmentIntensity = 0.83
+  finishes.pleats.envMap = finishes.gold.envMap = scene.environment
   camera.layers.enableAll()
   scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
   scene.add(new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94))

@@ -1,4 +1,5 @@
 import { carving } from './carving'
+import { delzaFrame } from './drapery'
 import { workshop } from './boutiques'
 import * as T from 'three'
 import { deck, places } from './model'
@@ -203,19 +204,26 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
     at(side * 11.25, y, z, dir > 0 ? 0 : Math.PI)
     put(cube, stucco, wall, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
     put(cube, stucco, ivory, 0, 4.183, -0.181, 5.648, 0.132, 0.551)
+    const half = delza ? delzaFrame.width / 2 : 1.472
+    const jamb = 2.75 - half
     for (const i of both) {
-      put(cube, stucco, wall, i * 2.107, 2.029, -0.27, 1.27, 4.21, 0.496)
-      put(cube, stucco, 0xd8cfbe, i * 2.113, 0.303, -0.223, 1.31, 0.442, 0.669)
-      for (let j = 0; j < 5; j++) {
-        const x = i * (1.604 + j * 0.248)
-        put(column, stucco, wall, x, 2.291, -0.039, 0.135, 3.643, 0.088)
-        if (j % 2 === 0) put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
+      put(cube, stucco, wall, i * (half + jamb / 2), 2.029, -0.27, jamb, 4.21, 0.496)
+      put(cube, stucco, 0xd8cfbe, i * (half + jamb / 2), 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
+      const count = delza ? 4 : 5,
+        pitch = jamb / count
+      for (let j = 0; j < count; j++) {
+        const x = i * (half + pitch * (j + 0.5))
+        put(column, stucco, wall, x, 2.291, -0.039, pitch * 0.536, 3.643, 0.088)
+        if (j % 2 === 0) {
+          for (const offset of delza ? [-0.024, 0.024] : [0])
+            put(wave, stone, 0xc2ac83, x + offset, 0.46, 0.055, 1, 3.64, 1)
+        }
       }
     }
     if (delza || lina) {
       // Recess the glazing behind the fluted returns. The apparent offset of
       // each sign from the jambs is especially clear at these oblique angles.
-      at(side * 11.25, y, z - dir * (delza ? 0.43 : 0.075), dir > 0 ? 0 : Math.PI)
+      at(side * 11.25, y, delza ? delzaFrame.z : z - dir * 0.075, dir > 0 ? 0 : Math.PI)
       endShop(delza)
     } else {
       room(2.95, 4.18, 0x372d22)
@@ -252,7 +260,8 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
           Y = deck(0, z)
         at(x, Y, z, (dir * Math.PI) / 2)
         const step = k * s * dir
-        put(cube, stucco, wall, step * 1.431, 2.036, -0.628, 2.862, 4.104, 1.226)
+        const depth = side === 1 && z === -6.75 ? 2.75 - delzaFrame.width / 2 - 0.02 : 1.226
+        put(cube, stucco, wall, step * 1.431, 2.036, -depth / 2 - 0.015, 2.862, 4.104, depth)
         for (let j = 0; j < 8; j++)
           put(column, stucco, wall, step * (0.17 + j * 0.33), 2.21, -0.049, 0.169, 3.81, 0.116)
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)

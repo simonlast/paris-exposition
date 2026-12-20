@@ -240,6 +240,7 @@ function update(dt: number) {
 }
 let lastTime = 0,
   renderTime = -1e4
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 function frame(time: number) {
   const dt = Math.min(0.07, (time - lastTime) / 1000)
   lastTime = time
@@ -247,7 +248,9 @@ function frame(time: number) {
     update(dt)
     // Only the water animates. Avoid redrawing still shop views on the bridge.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
-    if (dirty || (!onStreet && Math.abs(view.z + view.x * 0.1) < 97 && time - renderTime > 100)) {
+    const animateRiver =
+      !matched && !reduceMotion.matches && !onStreet && Math.abs(view.z + view.x * 0.1) < 97
+    if (dirty || (animateRiver && time - renderTime > 100)) {
       draw(view, time, matched)
       if (dirty) minimap.draw(view)
       dirty = false
