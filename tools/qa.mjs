@@ -14,6 +14,7 @@ if (live) {
   delete process.env.SITE_URL
   run('check')
   run('test:visibility')
+  run('test:contact')
   run('test:glass-motion')
 }
 for (const script of [

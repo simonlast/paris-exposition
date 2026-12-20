@@ -29,6 +29,7 @@
     "perf:whole": "npm run build && node tests/performance.mjs --whole",
     "test:scorecard": "node tests/scorecard.mjs",
     "test:visibility": "node tests/visibility.mjs",
+    "test:contact": "node tests/contact.mjs",
     "test:geometry": "node tools/geometry.mjs",
     "reconstruct": "node tools/reconstruct.mjs",
     "test:cameras": "node tests/archiveRoutes.mjs",

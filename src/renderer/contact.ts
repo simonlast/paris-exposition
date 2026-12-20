@@ -53,7 +53,9 @@ export function contactPass() {
      const float angle=2.39996323 * float(UNROLLED_LOOP_INDEX);
      vec2 dir=basis*vec2(cos(angle),sin(angle));
      float r=(float(UNROLLED_LOOP_INDEX)+.75)/12.;
-     vec2 u=st+dir*pixels*max(1.75,r*r*span);
+     // The depth sampler is nearest. Reconstruct at the centre of the
+     // selected texel, or oblique flat walls occlude themselves.
+     vec2 u=st+pixels*round(dir*max(1.75,r*r*span));
      vec3 delta=point(u)-p;
      float d=length(delta);
      sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
