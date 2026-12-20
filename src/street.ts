@@ -1,29 +1,16 @@
+import { carving } from './carving'
+import { workshop } from './boutiques'
 import * as T from 'three'
 import { deck, places } from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
 const ivory = 0xfff7ec,
-  chalk = 0xfff8ed,
-  brass = 0xe5af56,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
-const medallion = new T.CylinderGeometry(1, 1, 1, 64)
-
-function panel(col: number, row: number, nx: number, ny: number) {
-  const g = new T.PlaneGeometry()
-  const uv = g.attributes.uv
-  for (let i = 0; i < 4; i++)
-    uv.setXY(i, (col + 0.008 + 0.984 * uv.getX(i)) / nx, 1 - (row + 0.992 - 0.984 * uv.getY(i)) / ny)
-  return g
-}
-const windows = Array.from({ length: 4 }, (_, i) => panel(i % 2, Math.floor(i / 2), 2, 2))
-const signs = Array.from({ length: 16 }, (_, i) => panel(i % 2, Math.floor(i / 2), 2, 8))
-const friezes = Array.from({ length: 3 }, (_, i) => panel(0, i, 1, 3))
-
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
 function batch(scene: T.Scene, layer: number) {
   const rows = new Map<
@@ -47,12 +34,13 @@ function batch(scene: T.Scene, layer: number) {
     d: number,
     rx = 0,
     rz = 0,
+    ry = 0,
   ) {
     const key = geo.id + ':' + m.id
     if (!rows.has(key)) rows.set(key, { shape: geo, mat: m, matrix: [], colors: [] })
     const row = rows.get(key)!
     obj.position.set(x, y, z)
-    obj.rotation.set(rx, 0, rz)
+    obj.rotation.set(rx, ry, rz)
     obj.scale.set(w, h, d)
     obj.updateMatrix()
     row.matrix.push(new T.Matrix4().multiplyMatrices(base, obj.matrix))
@@ -83,270 +71,335 @@ function casting(top: T.Vector2[], bottom: T.Vector2[]) {
 }
 const line = (w: number, y: number) => [new T.Vector2(-w, y), new T.Vector2(w, y)]
 function arc(w: number, y: number, rise: number) {
-  return Array.from({ length: 25 }, (_, i) => {
-    const t = (i - 12) / 12
-    return new T.Vector2(w * t, y + rise * t * t)
-  })
+  return Array.from(
+    { length: 33 },
+    (_, i) => new T.Vector2(w * (i / 16 - 1), y + rise * (i / 16 - 1) ** 2),
+  )
 }
-const fascia = casting(arc(2.25, 6.22, 0.65), line(2.25, 3.75))
-const cornice = casting(arc(2.26, 6.39, 0.65), arc(2.26, 6.17, 0.65))
-const moulding = casting(arc(2.26, 6.115, 0.65), arc(2.26, 6.044, 0.65))
-const crest = casting(arc(0.49, 0, 0.16), arc(0.49, -0.43, 0.15))
-
+const cap = casting(arc(0.5, 0, 0.28), arc(0.5, -0.4, 0.24))
+const crest = casting(arc(0.5, 0, 0.08), arc(0.5, -0.5, 0.06))
+const panel = carving(),
+  scroll = carving('scroll'),
+  coffer = carving('coffer')
+const smallPanel = new T.PlaneGeometry(1, 1, 96, 60)
+for (let i = 0; i < smallPanel.attributes.position.count; i++) {
+  const x = i % 97,
+    y = Math.floor(i / 97)
+  smallPanel.attributes.position.setZ(
+    i,
+    panel.attributes.position.getZ(Math.round((y * 226) / 60) * 361 + Math.round((x * 360) / 96)),
+  )
+}
+smallPanel.computeVertexNormals()
+const crown = (y: number) => arc(2.875, y, 0.708)
+const field = casting(crown(6.11), line(2.875, 3.766))
+const cornice = casting(crown(6.29), crown(5.8))
+const lip = casting(crown(5.82), crown(5.789))
+const wave = new T.TubeGeometry(
+  new T.CatmullRomCurve3(
+    Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
+  ),
+  82,
+  0.009,
+  6,
+)
+export type Put = ReturnType<typeof batch>['put']
 function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.Material) {
   const { put, at } = b
-  const { stucco, stone, gold, bronze, light } = m
-
-  function shop(id: number, outer: boolean, piza = false) {
-    const index = id % 16,
-      which = piza ? 3 : index % 8
-    const paint = [0x33443b, 0x4d231f, 0x242222, 0x203537][index % 4]
-    const stoneColor = [ivory, 0xfff6ed, 0xfff6eb, ivory][id % 4]
-    put(fascia, stucco, stoneColor, 0, 0, -0.35, 1, 1, 0.7)
-    put(cornice, stucco, chalk, 0, 0, -0.31, 1, 1, 0.88)
-    put(moulding, gold, brass, 0, 0, 0.022, 1, 1, 0.055)
-    put(friezes[id % 3], m.relief, ivory, 0, 5.01, 0.022, 3.79, 1.87, 1)
-    for (const k of both) {
-      put(cube, stone, 0xd2ac77, 0, 5.01 + k * 0.96, 0.038, 3.85, 0.055, 0.072)
-      put(cube, stone, 0xd2ac77, k * 1.925, 5.01, 0.038, 0.052, 1.97, 0.07)
-    }
-    for (let j = -9; j <= 9; j++) {
-      const x = j * 0.215,
-        y = 6.016 + 0.65 * (x / 2.25) ** 2
-      put(bead, light, 0xffe2ab, x, y, 0.084, 0.042, 0.053, 0.042)
-    }
-    // The recessed showcase is a shallow stage, with the image behind its trim and glass.
-    put(cube, stone, paint, 0, 1.89, -0.57, 4.51, 4.05, 0.22)
-    put(windows[which % 4], m.displays[Math.floor(which / 4)], 0xffffff, 0, 1.905, -0.449, 4.1, 2.895, 1)
-    put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.91, 0.01, 4.04, 2.84, 1)
-    // Recessed returns, sill and head conceal the edges of the scene at grazing angles.
-    put(cube, bronze, paint, 0, 0.283, -0.19, 4.33, 0.55, 0.58)
-    put(cube, gold, brass, 0, 0.529, -0.213, 3.97, 0.012, 0.47)
-    put(cube, bronze, iron, 0, 3.218, -0.221, 3.97, 0.09, 0.487)
-    put(cube, stone, 0x8b7464, 0, 0.084, -0.07, 4.38, 0.164, 0.61)
-    put(cube, gold, brass, 0, 0.51, 0.12, 4.11, 0.028, 0.07)
-    put(cube, bronze, iron, 0, 0.187, 0.12, 4.16, 0.096, 0.094)
-    for (const y of [0.261, 0.429]) put(cube, gold, brass, 0, y, 0.11, 3.932, 0.011, 0.033)
-    for (let j = -4; j <= 4; j++)
-      put(cube, gold, brass, j * 0.467, 0.345, 0.114, 0.034, 0.034, 0.022, 0, Math.PI / 4)
-    put(cube, bronze, iron, 0, 3.58, -0.16, 4.22, 0.75, 0.46)
-    if (piza) {
-      // The circular nameplate spans the transom at the arch in Léon's June view.
-      put(medallion, gold, brass, 0, 3.53, 0.182, 0.88, 0.102, 0.88, Math.PI / 2)
-      put(medallion, stone, 0xd6c8ad, 0, 3.53, 0.241, 0.843, 0.044, 0.843, Math.PI / 2)
-      put(signs[9], m.inscriptions, 0xffffff, 0, 3.53, 0.271, 1.28, 0.68, 1)
-      for (const i of both) {
-        put(cube, gold, brass, i * 0.51, 4.14, 0.164, 0.048, 0.49, 0.053)
-        for (let j = -6; j <= 6; j++) {
-          const t = j / 6
-          put(bead, gold, brass, i * (1.3 + 0.59 * t), 3.64 + 0.26 * t * t, 0.142, 0.056, 0.063, 0.043)
-        }
-      }
-    } else put(signs[index], m.inscriptions, 0xffffff, 0, 3.56, 0.085, 3.974, 0.586, 1)
-    for (const jy of [0.55, 3.22, 3.904]) put(cube, gold, brass, 0, jy, 0.098, 4.12, 0.044, 0.07)
-    for (const i of both) {
-      put(cube, bronze, paint, i * 2.056, 1.94, -0.14, 0.198, 3.94, 0.65)
-      put(cube, bronze, paint, i * 1.967, 1.92, -0.247, 0.031, 2.81, 0.5)
-      for (let j = 1; j < 5; j++)
-        put(column, gold, brass, i * 1.946, 1.91, -j * 0.098, 0.008, 2.79, 0.008)
-      put(cube, gold, brass, i * 1.985, 1.92, 0.138, 0.047, 3.49, 0.095)
-      put(cube, bronze, iron, i * 0.877, 1.92, 0.046, 0.058, 2.79, 0.088)
-      put(cube, gold, brass, i * 0.877, 1.92, 0.095, 0.015, 2.79, 0.017)
-      put(cube, gold, brass, i * 1.427, 0.325, 0.14, 0.97, 0.017, 0.027)
-      put(cube, bronze, iron, i * 1.43, 2.83, 0.045, 1.042, 0.04, 0.061)
-      if (id % 3 !== 0) {
-        for (let j = -2; j <= 2; j++)
-          put(cube, gold, brass, i * 1.43 + j * 0.19, 3.014, 0.081, 0.012, 0.402, 0.025, 0, 0.4 * i)
-      }
-    }
-    if (!outer && id % 2 === 1) {
-      // Glazed door on one side with a bar pull and a brass kick plate.
-      const edge = id % 4 === 1 ? -1 : 1
-      put(cube, bronze, paint, edge * 1.424, 0.417, 0.164, 1.026, 0.491, 0.05)
-      put(cube, gold, brass, edge * 1.424, 0.339, 0.197, 0.964, 0.197, 0.019)
-      put(cube, bronze, iron, edge * 1.424, 0.339, 0.21, 0.871, 0.154, 0.01)
-      for (const i of both)
-        put(bead, gold, brass, edge * 1.424 + i * 0.391, 0.339, 0.22, 0.017, 0.017, 0.014)
-      for (const y of [0.669, 2.611]) put(cube, gold, brass, edge * 1.424, y, 0.133, 1.059, 0.036, 0.049)
-      for (const y of [1.048, 1.734]) {
-        put(bead, gold, brass, edge * 0.977, y, 0.136, 0.061, 0.061, 0.047)
-        put(cube, gold, brass, edge * 0.977, y, 0.197, 0.025, 0.025, 0.125)
-      }
-      put(column, gold, brass, edge * 0.977, 1.389, 0.25, 0.027, 0.819, 0.027)
-      put(cube, stone, 0x99806d, edge * 1.427, 0.181, 0.233, 1.127, 0.089, 0.408)
-    }
-    // Scalloped valance, rolled edge, striped woven canvas and brass stays.
-    if ((id % 4 === 0 || id % 7 === 2) && !outer) {
-      const stripe = index % 8 === 0 ? 0xa15d48 : 0x487166
-      for (let j = -8; j <= 8; j++) {
-        const x = j * 0.232,
-          c = j % 2 ? stripe : ivory
-        put(cube, m.awning, c, x, 3.5, 0.97, 0.233, 0.035, 2.074, 0.497)
-        put(cube, m.awning, c, x, 2.901, 1.876, 0.233, 0.217, 0.043)
-        put(bead, m.awning, c, x, 2.803, 1.875, 0.119, 0.082, 0.022)
-      }
-      for (const i of both) {
-        put(cube, bronze, iron, i * 1.87, 2.716, 0.94, 0.035, 0.046, 1.93, -0.31)
-        put(bead, gold, brass, i * 1.87, 3.017, 1.88, 0.063, 0.063, 0.064)
-      }
+  const { stucco, stone, bronze, light } = m
+  const { room, text, acropole, endShop, figure } = workshop(put, m)
+  const wall = 0xf1e7d3
+  function lights(width: number, y: number, rise: number, n: number) {
+    for (let j = -n; j <= n; j++) {
+      const x = (width * j) / n,
+        h = y + rise * (j / n) ** 2
+      put(column, bronze, 0x706050, x, h, 0.13, 0.014, 0.071, 0.014)
+      put(bead, light, 0xeee5d6, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
-  function pier(x: number, h: number, width: number) {
-    const level = h - 0.06
-    put(cube, stucco, ivory, x, level / 2, -0.14, width, level, 0.63)
-    for (let j = -2; j <= 2; j++) {
-      put(
-        column,
-        stucco,
-        j % 2 ? 0xf0e5d2 : ivory,
-        x + width * j * 0.172,
-        level * 0.495,
-        0.156,
-        width * 0.085,
-        level - 0.49,
-        0.125,
-      )
+  function pier() {
+    // Wide pier between double bays. The scalloped capital wraps onto both returns.
+    put(cube, stucco, wall, 0, 4.36, -0.02, 1.48, 8.8, 1.068)
+    put(cube, stucco, wall, 0, 4.02, 0.56, 1.13, 8.08, 0.21)
+    for (let k = -2; k <= 2; k++) {
+      put(column, stucco, ivory, k * 0.216, 7.62, 0.641, 0.114, 1.49, 0.053)
+      put(column, stucco, ivory, k * 0.216, 8.806, 0.41, 0.137, 0.583, 0.175)
     }
-    for (const [y, w, d, c] of [
-      [0.11, 1.24, 0.23, 0xa48c72],
-      [0.26, 1.16, 0.085, ivory],
-      [0.335, 1.09, 0.052, ivory],
-      [level - 0.25, 1.14, 0.175, ivory],
-    ]) {
-      put(cube, stucco, c, x, y, 0.056, width * w, d, 0.628)
-    }
-    put(crest, stucco, chalk, x, level, 0.006, width * 1.25, 1, 0.85)
-    put(crest, gold, brass, x, level - 0.39, 0.172, width * 1.17, 0.115, 0.563)
     for (const i of both)
-      put(cube, gold, brass, x + i * width * 0.334, level * 0.572, 0.27, 0.016, level * 0.6, 0.017)
-    for (let j = -1; j <= 1; j++)
-      put(
-        cube,
-        gold,
-        brass,
-        x + j * width * 0.198,
-        h - 1.48 - Math.abs(j) * 0.19,
-        0.292,
-        0.09,
-        0.54,
-        0.042,
-        0,
-        0.05,
+      put(cap, stucco, wall, 0.67 * i, 8.43, 0.041, 1.277, 1, 0.402, 0, 0, Math.PI / 2)
+    put(cap, stucco, wall, 0, 8.37, 0.041, 1.712, 1, 1.47)
+    put(cap, stucco, ivory, 0, 8.54, 0.024, 1.765, 0.78, 1.574)
+    put(crest, stucco, wall, 0, 9.045, 0.035, 1.13, 1, 1.03)
+    for (let i = -2; i <= 2; i++) put(crest, stucco, wall, i * 0.228, 9.115, 0.501, 0.238, 0.84, 0.297)
+    for (const i of both) {
+      put(cube, stucco, 0xc6bca7, i * 0.7, 3.745, 0.568, 0.109, 7.53, 0.149)
+      put(column, stucco, wall, i * 0.741, 7.59, 0.429, 0.127, 0.346, 0.228)
+      put(cube, stucco, wall, i * 0.514, 3.41, 0.684, 0.062, 6.827, 0.087)
+    }
+    put(scroll, m.relief, ivory, 0, 5.52, 0.668, 0.932, 2.89, 1)
+    for (const i of both)
+      put(cube, stucco, wall, i * 0.236, 3.863, 0.682, 0.026, 0.69, 0.044, 0, -i * 0.72)
+  }
+  function bay(z: number, dir: number, index: number, sign: number) {
+    const outer = dir === side
+    const featured = side === 1 && !outer && z === -24.125
+    const lina = side === -1 && !outer && sign === 1
+    const delza = side === 1 && outer && sign === -1
+    const gimel = side === -1 && !outer && sign === -1 && index === 1
+    at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2)
+    put(field, stucco, wall, 0, 0, -0.37, 1, 1, 0.74)
+    put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
+    put(lip, stucco, 0xd8cbb4, 0, 0, -0.115, 1, 1, 0.307)
+    put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
+    lights(2.74, 5.841, 0.643, 10)
+    if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
+    else put(smallPanel, stucco, wall, 0, 4.936, 0.003, 2.754, 1.73, 0.44)
+    for (const i of both) {
+      put(cube, stucco, wall, i * 2.414, 1.877, -0.38, 0.911, 3.788, 0.762)
+      put(cube, stucco, 0xd6ccb9, i * 2.414, 0.237, -0.367, 0.914, 0.222, 0.833)
+      put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
+      put(cube, bronze, iron, i * 1.806, 1.929, -0.037, 0.043, 3.42, 0.115)
+    }
+    put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
+    if (featured) {
+      acropole()
+      return
+    }
+    room(3.72, 3.72, 0x443d36)
+    put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
+    put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
+    put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
+    if (lina && index === 0) {
+      put(cube, bronze, iron, 1.04, 2.481, -0.053, 0.493, 2.225, 0.14)
+      ;[...'ECKER'].forEach((ch, j) => text(ch, 1.04, 3.373 - j * 0.31, 0.033, 0.272, 0.271))
+      ;[...'FILS'].forEach((ch, j) =>
+        text(ch, 1.04, 1.908 - j * 0.14, 0.033, ch === 'I' ? 0.021 : 0.104, 0.124),
       )
+      figure(0.031, 0.393, -0.338, 1.099, 0xbbaa8e)
+    }
+    if (lina && index === 1) {
+      for (let j = -3; j <= 3; j++)
+        put(cube, stone, j % 2 ? 0x958166 : 0xc1b69d, j * 0.52, 1.924, -0.637, 0.52, 3.357, 0.16)
+      put(cube, bronze, iron, 0, 2.024, -0.227, 1.08, 1.036, 0.041)
+      put(cube, stone, 0xc0ad8a, 0, 2.024, -0.197, 0.971, 0.95, 0.031)
+      text('SIEGEL', 0, 3.36, 0.045, 2.74, 0.372)
+    }
+    if (gimel) {
+      put(cube, bronze, 0x34271e, 0, 3.28, -0.054, 3.53, 0.66, 0.102)
+      text('GIMEL', 0, 3.29, 0.026, 2.476, 0.427)
+    }
+    if (
+      ((lina || delza) && [2, 4].includes(index)) ||
+      (side === -1 && !outer && sign === -1 && index === 0)
+    ) {
+      put(cube, m.awning, ivory, 0, 3.22, 0.966, 3.646, 0.033, 2.226, 0.49)
+      for (const i of both) put(cube, bronze, iron, i * 1.77, 2.423, 0.975, 0.019, 0.019, 2.008, -0.264)
+    }
   }
-  const shops = places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)
-  let count = 0
-  for (const p of shops) {
-    const n = p.d / 4.5
-    for (let j = 0; j < n; j++) {
-      const z = p.z + (j - (n - 1) / 2) * 4.5
-      const y = deck(p.x, z)
-      const id = (count + (side > 0 ? 0 : 6)) % 16
-      at(p.x, y, z, 0)
-      put(cube, stucco, 0xd9c8ae, 0, 2.94, 0, 4.12, 6.26, 3.49)
-      put(cube, stucco, 0xc5b49c, 0, 5.94, 0, 4.25, 0.31, 4.5)
-      for (const dir of both) {
-        at(side * 11.25 + dir * 2.75, y, z, (dir * Math.PI) / 2)
-        const front = dir === side ? id + 4 : id
-        shop(front % 16 === 9 ? 1 : front, dir === side)
-        if (j > 0 || z < -58) pier(dir * 2.25, j % 2 === 0 ? 7.35 : 8.32, j % 2 === 0 ? 0.44 : 0.57)
-        if (j === n - 1 && z > 58) pier(-dir * 2.25, 8.87, 0.68)
+  function end(z: number, dir: number, detail: boolean) {
+    const y = deck(0, z),
+      delza = detail && side === 1 && dir === 1,
+      lina = detail && side === -1 && dir === -1
+    at(side * 11.25, y, z, dir > 0 ? 0 : Math.PI)
+    put(cube, stucco, wall, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
+    put(cube, stucco, ivory, 0, 4.183, -0.181, 5.648, 0.132, 0.551)
+    for (const i of both) {
+      put(cube, stucco, wall, i * 2.107, 2.029, -0.27, 1.27, 4.21, 0.496)
+      put(cube, stucco, 0xd8cfbe, i * 2.113, 0.303, -0.223, 1.31, 0.442, 0.669)
+      for (let j = 0; j < 5; j++) {
+        const x = i * (1.604 + j * 0.248)
+        put(column, stucco, wall, x, 2.291, -0.039, 0.135, 3.643, 0.088)
+        if (j % 2 === 0) put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
       }
-      count++
     }
-    for (const end of both) {
-      const z = p.z + end * p.d * 0.5,
-        y = deck(p.x, z)
-      at(p.x, y, z, end === 1 ? 0 : Math.PI)
-      const piza = side > 0 && z === -6.75
-      shop(piza ? 9 : end === 1 ? 3 : 5, true, piza)
-      for (const i of both) pier(2.32 * i, 7.3, 0.77)
+    if (delza || lina) endShop(delza)
+    else {
+      room(2.95, 4.18, 0x372d22)
+      put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
     }
   }
-  for (const [center, half] of [
-    [0, 6.75],
-    [-49.875, 2.625],
-    [49.875, 2.625],
+  for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
+    const s = Math.sign(p.z),
+      long = p.d > 20
+    const a = Math.abs(p.z) - p.d * 0.5,
+      e = Math.abs(p.z) + p.d * 0.5
+    const y = deck(0, p.z)
+    at(p.x, y, p.z, 0)
+    put(cube, stucco, wall, 0, 2.734, 0, 1.86, 6.052, p.d - 3.7)
+    put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
+    for (const dir of both) {
+      const x = p.x + dir * 2.75
+      if (long) {
+        for (let j = 0; j < 6; j++) bay(s * (a + 3 + 5.75 * (j + 0.5)), dir, j, s)
+        for (let j = 0; j <= 3; j++) {
+          const z = s * (a + 3 + 11.5 * j)
+          at(x, deck(0, z), z, (dir * Math.PI) / 2)
+          pier()
+        }
+      } else {
+        at(x, y, p.z, (dir * Math.PI) / 2)
+        put(cube, stucco, wall, 0, 5.001, -0.44, 9, 2.46, 0.84)
+        put(cube, bronze, iron, 0, 2.02, -0.353, 9, 3.91, 0.06)
+        put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, 0.01, 8.98, 3.628, 1)
+        pier()
+      }
+      for (const k of both) {
+        const z = s * (k < 0 ? a : e),
+          Y = deck(0, z)
+        at(x, Y, z, (dir * Math.PI) / 2)
+        const step = k * s * dir
+        put(cube, stucco, wall, step * 1.431, 2.036, -0.705, 2.862, 4.104, 1.369)
+        for (let j = 0; j < 8; j++)
+          put(column, stucco, wall, step * (0.17 + j * 0.33), 2.21, -0.049, 0.169, 3.81, 0.116)
+        put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
+        put(cube, stucco, ivory, step * 1.39, 4.174, -0.037, 2.802, 0.132, 0.32)
+      }
+    }
+    end(s * a, -s, long && a < 10)
+    end(s * e, s, false)
+  }
+  // The portal springs from the fluted return. Its outer moulding
+  // follows the inclined soffit, then curves up into the neighbouring pier.
+  for (const [center, half, flat, high] of [
+    [0, 6.75, 2.12, 8.03],
+    [-49.875, 2.625, 1.16, 6.73],
+    [49.875, 2.625, 1.16, 6.73],
   ]) {
     const y = deck(0, center),
-      low = half > 4 ? 5.41 : 4.52,
-      high = half > 4 ? 9.33 : 7.09
-    const inner = half * 0.42
-    const opening = [new T.Vector2(-half, low), ...line(inner, high), new T.Vector2(half, low)]
+      low = 5.112,
+      edge = half + 2.67
+    const soffit = [
+      new T.Vector2(-edge, 4.17),
+      new T.Vector2(-half, 4.17),
+      new T.Vector2(-half, low),
+      ...line(flat, high),
+      new T.Vector2(half, low),
+      new T.Vector2(half, 4.17),
+      new T.Vector2(edge, 4.17),
+    ]
+    function profile(d: number) {
+      const left = [
+        new T.Vector2(-edge, 7.38 + d),
+        new T.Vector2(-half - 1.7, 6.93 + d),
+        new T.Vector2(-half - 0.82, 6.88 + d),
+        new T.Vector2(-half, 7.04 + d),
+      ]
+      return [
+        ...left,
+        ...arc(flat + (half > 4 ? 1 : 0.34), high + 1.555 + d, 0.255),
+        ...left.reverse().map((p) => new T.Vector2(-p.x, p.y)),
+      ]
+    }
     at(side * 11.25, y, center, Math.PI / 2)
-    const crown = (a: number) => arc(half, (half > 4 ? 10.24 : 7.86) + a, 0.72)
-    put(casting(crown(0), opening), stucco, ivory, 0, 0, 0, 1, 1, 5.68)
-    put(casting(crown(0.19), crown(-0.12)), stucco, chalk, 0, 0, 0, 1, 1, 6.03)
-    put(casting(crown(-0.13), crown(-0.208)), gold, brass, 0, 0, 0, 1, 1, 5.891)
-    const coffers = Math.round((inner * 2) / 1.25)
+    put(casting(profile(0), soffit), stucco, wall, 0, 0, 0, 1, 1, 5.5)
+    put(casting(profile(0.15), profile(-0.144)), stucco, ivory, 0, 0, 0, 1, 1, 5.776)
+    put(casting(profile(-0.17), profile(-0.248)), stucco, ivory, 0, 0, 0, 1, 1, 5.621)
+    const points = soffit.slice(2, -2)
     for (let j = 0; j < 3; j++) {
-      const a = opening[j],
-        e = opening[j + 1],
-        l = e.distanceTo(a),
+      const a = points[j],
+        e = points[j + 1],
+        length = e.distanceTo(a),
         ang = Math.atan2(e.y - a.y, e.x - a.x)
-      for (const k of both) {
+      const rows = Math.max(2, Math.round(length / 1.64))
+      const board = (
+        t: number,
+        offset: number,
+        z: number,
+        w: number,
+        h: number,
+        d: number,
+        c: number,
+        mat = stucco,
+        geo: T.BufferGeometry = cube,
+      ) => {
         put(
-          cube,
-          stone,
-          0xc3a475,
-          (a.x + e.x) / 2,
-          (a.y + e.y) / 2,
-          k * 2.846,
-          l + 0.14,
-          0.147,
-          0.139,
-          0,
-          ang,
-        )
-        put(
-          cube,
-          gold,
-          brass,
-          (a.x + e.x) / 2,
-          (a.y + e.y) / 2 + 0.171,
-          k * 2.86,
-          l + 0.094,
-          0.039,
-          0.082,
+          geo,
+          mat,
+          c,
+          a.x + (e.x - a.x) * t + offset * Math.sin(ang),
+          a.y + (e.y - a.y) * t - offset * Math.cos(ang),
+          z,
+          w,
+          h,
+          d,
           0,
           ang,
         )
       }
-      const nr = j === 1 ? coffers : Math.ceil(l / 1.12)
-      for (let u = 0; u < nr; u++) {
-        const t = (u + 0.5) / nr,
-          x = T.MathUtils.lerp(a.x, e.x, t),
-          h = T.MathUtils.lerp(a.y, e.y, t)
-        for (let v = -2; v <= 2; v++) {
-          put(cube, bronze, iron, x, h - 0.024, v * 1.06, l / nr - 0.051, 0.057, 1.031, 0, ang)
-          put(cube, gold, brass, x, h - 0.065, v * 1.06, l / nr - 0.165, 0.036, 0.92, 0, ang)
-          put(cube, stone, 0x724c34, x, h - 0.103, v * 1.06, l / nr - 0.216, 0.037, 0.85, 0, ang)
-          put(bead, gold, brass, x, h - 0.133, v * 1.06, 0.141, 0.072, 0.147)
+      for (let k = -1.5; k <= 1.5; k++) {
+        board(0.5, 0.036, k * 1.412, length, 0.112, 0.209, 0xbbb099)
+        for (let l = 0; l <= rows; l++)
+          board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, ivory, stone, bead)
+      }
+      for (let v = -1; v <= 1; v++) {
+        for (let l = 0; l < rows; l++) {
+          board((l + 0.5) / rows, 0.008, v * 1.412, length / rows - 0.12, 0.034, 1.216, 0x735142, stone)
+          board(l / rows, 0.031, v * 1.412, 0.196, 0.098, 1.257, 0xb8a991)
+          if ((l + v) % 2 === 0) {
+            const t = (l + 0.5) / rows
+            // Rotate the carving into the inclined soffit.
+            const face = coffer
+              .clone()
+              .scale(length / rows - 0.24, 1.12, 0.71)
+              .rotateX(Math.PI / 2)
+              .rotateZ(ang)
+            put(
+              face,
+              m.relief,
+              0xeedba6,
+              a.x + (e.x - a.x) * t + 0.031 * Math.sin(ang),
+              a.y + (e.y - a.y) * t - 0.031 * Math.cos(ang),
+              v * 1.412,
+              1,
+              1,
+              1,
+            )
+          }
         }
       }
     }
     for (const k of both) {
-      at(side * 11.25 + k * 2.862, y, center, (k * Math.PI) / 2)
-      put(friezes[1], m.relief, ivory, 0, high + 0.48, 0.001, inner * 1.91, 0.6, 1)
-      for (let j = -18; j <= 18; j++) {
-        const t = j / 18
-        put(
-          bead,
-          light,
-          0xffe4ad,
-          t * half,
-          (half > 4 ? 10 : 7.62) + 0.72 * t * t,
-          0.11,
-          0.047,
-          0.055,
-          0.047,
-        )
+      at(side * 11.25 + k * 2.75, y, center, (k * Math.PI) / 2)
+      const rim = profile(-0.31)
+      // Keep the plasterwork entirely within the stepped reveal.
+      for (let i = 0; i < rim.length - 1; i++) {
+        const a = rim[i],
+          b = rim[i + 1],
+          n = Math.max(1, Math.round(a.distanceTo(b) / 0.255))
+        for (let j = 0; j < n; j++)
+          put(
+            bead,
+            light,
+            ivory,
+            a.x + ((b.x - a.x) * j) / n,
+            a.y + ((b.y - a.y) * j) / n,
+            0.102,
+            0.028,
+            0.031,
+            0.028,
+          )
       }
-      for (const i of both) pier(i * (half + 0.04), high + 1.86, 0.751)
+      for (let j = 0; j < 7; j++) {
+        const g = scroll.clone(),
+          p = g.attributes.position
+        for (let i = 0; i < p.count; i++) {
+          const x = ((2 * (p.getX(i) + j + 0.5)) / 7 - 1) * (edge - 0.33)
+          const l = rim.findIndex((v) => v.x > x),
+            a = rim[l - 1],
+            b = rim[l]
+          const top = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) - 0.1
+          const bottom =
+            Math.abs(x) > half
+              ? 4.27
+              : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
+          p.setXYZ(i, x, bottom + (top - bottom) * (p.getY(i) + 0.5), p.getZ(i) * 0.9 + 0.004)
+        }
+        g.computeVertexNormals()
+        put(g, m.relief, wall, 0, 0, 0, 1, 1, 1)
+      }
     }
   }
 }
-
 function surface(
   scene: T.Scene,
   x: number,
@@ -385,31 +438,15 @@ function surface(
   scene.add(obj)
 }
 export function street(scene: T.Scene, m: Finishes) {
-  surface(scene, 0, 12.8, 0.044, 2.98, m.setts)
+  surface(scene, 0, 12.8, 0.044, 3.46, m.street)
   const mirrors = both.map((side) => {
     const b = batch(scene, side > 0 ? 1 : 2)
     const glass = shopGlass(side)
-    surface(scene, side * 13.13, 13.48, 0.174, 7.84, m.paving)
+    surface(scene, side * 13.13, 13.48, 0.174, 11.75, m.paving)
     block(side, m, b, glass.material)
     for (let j = -69.5; j <= 69.5; j++) {
       b.at(6.431 * side, deck(0, j), j, 0)
       b.put(cube, m.stucco, 0xcbc4ad, 0, 0.095, 0, 0.248, 0.184, 0.99, j * 0.000563)
-      if ((j + 0.5) % 14 === 0) {
-        b.put(cube, m.bronze, iron, -side * 0.316, 0.044, 0, 0.371, 0.015, 0.593, j * 0.000563)
-        for (let i = -4; i <= 4; i++)
-          b.put(
-            cube,
-            m.bronze,
-            0x817057,
-            -side * 0.316,
-            0.055,
-            i * 0.061,
-            0.335,
-            0.012,
-            0.025,
-            j * 0.000563,
-          )
-      }
     }
     b.flush()
     return glass

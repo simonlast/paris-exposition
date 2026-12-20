@@ -39,6 +39,12 @@ export function walkable(x: number, z: number) {
     [6.75, 47.25, 52.5, 61.5].some((edge) => Math.abs(Math.abs(z) - edge) < 0.8)
   )
     return false
+  const az = Math.abs(z)
+  if (
+    Math.abs(Math.abs(x) - 11.25) < 3.85 &&
+    [9.75, 21.25, 32.75, 44.25, 57].some((p) => Math.abs(az - p) < 1.1)
+  )
+    return false
   return !places.some((p) => inside(p, x, z))
 }
 export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
@@ -64,7 +70,7 @@ export const stops = [
     'La Seine',
     '61',
     'A73764X',
-    'The bridge became a shopping street for the fair. Visitors could browse displays on both the road and river sides. The 44 shop units here follow the visitor guide count. Their finishes and distribution are provisional.',
+    'The bridge became a shopping street for the fair. The guide described 44 shops with displays toward both the road and the river. The plan marks the gallery runs. Individual addresses and the number of tenants per bay remain uncertain.',
     70,
     94,
     29,
@@ -75,13 +81,13 @@ export const stops = [
     'Rue des Boutiques',
     'Pont Alexandre III',
     '61',
-    'A45530',
-    'Look up at the changing heights of the shop fronts. Auguste Léon’s June view shows the scalloped roofline, shallow awnings and carved piers. The Piza medallion is based on the photograph. Shop order, ornament, window displays and afternoon light are artistic interpretations.',
-    0,
-    -27,
+    'A47195',
+    'L’Acropole’s three projecting display cases alternate with two recessed doors. The glass panels use motifs from Auguste Léon’s October photograph. The relief and lettering are modeled in depth. Case contents, proportions, colours and location are approximate.',
+    3,
+    -25.4,
     1.72,
-    142,
-    9,
+    104,
+    13,
   ),
   stop(
     'Pavillon Primavera',

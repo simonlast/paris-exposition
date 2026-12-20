@@ -1,0 +1,254 @@
+import * as T from 'three'
+
+// Normalised outlines. The shop signs were individual commissions, with very
+// different stroke contrast and counter shapes. Model the cut metal directly.
+const line = (a: number[]) =>
+  a.reduce<T.Vector2[]>((p, x, i) => (i % 2 ? p : [...p, new T.Vector2(x, a[i + 1])]), [])
+const path = (a: number[]) => new T.Shape(line(a))
+const box = (x: number, y: number, w: number, h: number) =>
+  path([x, y, x + w, y, x + w, y + h, x, y + h])
+function letter(c: string, t: number, wide: boolean) {
+  const v = wide ? 0.225 : t,
+    h = wide ? 0.134 : t * (t > 0.17 ? 0.38 : 0.62)
+  function oval(inset: number) {
+    const shape = new T.Shape()
+    const r = 0.5 - inset,
+      top = 1 - inset * 0.36,
+      bottom = inset * 0.36
+    shape.moveTo(inset, 0.191)
+    shape.lineTo(inset, 0.809)
+    shape.bezierCurveTo(inset, top, 0.5 - r * 0.45, top, 0.5, top)
+    shape.bezierCurveTo(0.5 + r * 0.45, top, 1 - inset, top, 1 - inset, 0.809)
+    shape.lineTo(1 - inset, 0.191)
+    shape.bezierCurveTo(1 - inset, bottom, 0.5 + r * 0.45, bottom, 0.5, bottom)
+    shape.bezierCurveTo(0.5 - r * 0.45, bottom, inset, bottom, inset, 0.191)
+    return shape
+  }
+  const upright = box(0, 0, v, 1)
+  const ring = (x: number, y: number, rx: number, ry: number, from: number, to: number) => {
+    const shape = new T.Shape()
+    shape.absellipse(x, y, rx, ry, from, to, false, 0)
+    shape.absellipse(x, y, rx - v, ry - h, to, from, true, 0)
+    return shape
+  }
+  switch (c) {
+    case 'A':
+      if (wide) {
+        const a = path([0, 0, 0, 1, 0.66, 1, 1, 0, 0.88, 0, 0.8, 0.19, v, 0.19, v, 0])
+        a.holes.push(new T.Path(line([v, 0.32, 0.76, 0.32, 0.56, 0.9, v, 0.9])))
+        return [a]
+      }
+      return [
+        path([0, 0, 0.43, 1, 0.59, 1, 1, 0, 1 - v, 0, 0.46, 0.9, 0.08, 0]),
+        box(0.24, 0.28, 0.49, h),
+      ]
+
+    case 'C':
+      return [ring(0.5, 0.5, 0.5, 0.5, 0.34, Math.PI * 2 - 0.34)]
+    case 'G':
+      return [
+        ring(0.5, 0.5, 0.5, 0.5, 0.36, Math.PI * 1.81),
+        box(0.56, 0.415, 0.44, h),
+        box(1 - v, 0.15, v, 0.34),
+      ]
+    case 'O': {
+      if (!wide) {
+        const outer = oval(0)
+        outer.holes.push(oval(v))
+        return [outer]
+      }
+      const shape = new T.Shape()
+      shape.absellipse(0.5, 0.5, 0.5, 0.5, 0, 2 * Math.PI, false)
+      const hole = new T.Path()
+      hole.absellipse(0.5, 0.5, 0.5 - v, 0.5 - h, 0, Math.PI * 2, true)
+      shape.holes.push(hole)
+      return [shape]
+    }
+    case 'R':
+    case 'P': {
+      const a = new T.Shape()
+      a.moveTo(0, 0)
+      a.lineTo(0, 1)
+      a.lineTo(0.65, 1)
+      a.bezierCurveTo(1.12, 1, 1.12, 0.33, 0.65, 0.33)
+      a.lineTo(v, 0.33)
+      a.lineTo(v, 0)
+      const hole = new T.Path()
+      hole.moveTo(v, 0.33 + h)
+      hole.lineTo(0.61, 0.33 + h)
+      hole.bezierCurveTo(0.61 + 0.36 - v * 0.45, 0.33 + h, 0.61 + 0.36 - v * 0.45, 1 - h, 0.61, 1 - h)
+      hole.lineTo(v, 1 - h)
+      a.holes.push(hole)
+      return c === 'P' ? [a] : [a, path([0.54, 0.35, 0.71, 0.35, 1, 0, 0.83, 0])]
+    }
+    case 'I':
+      return [upright]
+    case 'L':
+      return [upright, box(v, 0, 1 - v, h)]
+    case 'F':
+    case 'E':
+      return [
+        upright,
+        box(v, 1 - h, 1 - v, h),
+        box(v, 0.46, 0.82 - v, h),
+        ...(c === 'E' ? [box(v, 0, 1 - v, h)] : []),
+      ]
+    case 'M':
+      return [
+        upright,
+        box(1 - v, 0, v, 1),
+        path([v, 1, 0.5, 0.28, 1 - v, 1, 1 - v, 0.77, 0.54, 0.04, 0.46, 0.04, v, 0.77]),
+      ]
+    case 'N':
+      return [upright, box(1 - v, 0, v, 1), path([v, 1, 1 - v, 0.23, 1 - v, 0, v, 0.77])]
+    case 'T':
+      return [box(0.5 - v / 2, 0, v, 1 - h), box(0, 1 - h, 1, h)]
+    case 'U':
+      return [
+        box(0, 0.3, v, 0.7),
+        box(1 - v, 0.3, v, 0.7),
+        ring(0.5, 0.3, 0.5, 0.3, Math.PI, 2 * Math.PI),
+      ]
+    case 'S':
+      return [
+        ring(0.5, 0.724, 0.49, 0.275, 0.18, Math.PI * 1.5),
+        ring(0.5, 0.276, 0.49, 0.275, -Math.PI + 0.18, Math.PI * 0.5),
+      ]
+    case 'K':
+      return [
+        upright,
+        path([v, 0.46, 0.8, 1, 1, 1, v, 0.29]),
+        path([0.47, 0.59, 1, 0, 0.78, 0, 0.36, 0.48]),
+      ]
+    default:
+      return []
+  }
+}
+export function inscription(text: string, thin = false) {
+  const wide = text === 'L ACROPOLE',
+    t = thin ? 0.187 : 0.15
+  const outlines: T.Shape[] = []
+  let offset = 0
+  for (const c of text) {
+    if (c === ' ') {
+      offset += wide ? 0.08 : 0.46
+      continue
+    }
+    const shapes = letter(c, t, wide)
+    for (const shape of shapes) {
+      const move = (a: T.Vector2[]) => a.map((p) => new T.Vector2(p.x + offset, p.y))
+      const translated = new T.Shape(move(shape.getPoints(10)))
+      translated.holes = shape.holes.map((p) => new T.Path(move(p.getPoints(10))))
+      outlines.push(translated)
+    }
+    offset += (c === 'I' ? t : 1) + (wide ? 0.39 : thin ? 0.18 : 0.26)
+  }
+  const g = new T.ExtrudeGeometry(outlines, {
+    depth: 1,
+    bevelSegments: 1,
+    bevelSize: 0.006,
+    bevelThickness: 0.05,
+  })
+  g.center()
+  g.computeBoundingBox()
+  const size = g.boundingBox!.getSize(new T.Vector3())
+  return g.scale(1 / size.x, 1 / size.y, 1 / size.z)
+}
+
+// DELZA, A45530. Control points from the enlarged sign, corrected for the
+// oblique view of the disc. Dark flat bars sit inside fine gilt borders.
+// Each curve is a separate round section. No font, texture or alpha cutout.
+export function delzaMark() {
+  const x = (u: number) => ((u - 497) * 1.434) / 878
+  const y = (v: number) => ((490 - v) * 1.434) / 904
+  const dark = [
+    [128, 351, 155, 347, 149, 672, 120, 668],
+    [341, 346, 367, 341, 361, 699, 331, 701],
+    [468, 328, 497, 326, 490, 701, 462, 698],
+    [660, 343, 690, 343, 589, 684, 559, 679],
+    [746, 352, 874, 674, 846, 674, 736, 388],
+  ]
+  function inlays(rim: boolean) {
+    const contours = dark.map((a) => path(a.map((c, i) => (i % 2 ? y(c) : x(c)))))
+    return new T.ExtrudeGeometry(contours, {
+      depth: rim ? 0.008 : 0.009,
+      bevelSize: rim ? 0.006 : 0.0014,
+      bevelThickness: 0.0017,
+      bevelSegments: 2,
+    })
+  }
+  const ends: number[][] = []
+  const curves = [
+    [
+      [131, 346],
+      [195, 347],
+      [264, 380],
+      [305, 448],
+      [313, 538],
+      [290, 618],
+      [229, 672],
+      [162, 681],
+      [120, 674],
+    ],
+    [
+      [338, 341],
+      [384, 330],
+      [428, 302],
+      [458, 286],
+    ],
+    [
+      [363, 493],
+      [401, 485],
+      [426, 462],
+    ],
+    [
+      [331, 708],
+      [405, 711],
+      [476, 732],
+      [525, 740],
+      [546, 725],
+      [544, 704],
+    ],
+    [
+      [466, 323],
+      [506, 311],
+      [512, 286],
+    ],
+    [
+      [462, 706],
+      [520, 716],
+      [568, 706],
+      [611, 687],
+    ],
+    [
+      [550, 325],
+      [581, 321],
+      [621, 331],
+      [692, 339],
+    ],
+    [
+      [558, 687],
+      [623, 703],
+      [706, 724],
+      [744, 722],
+      [760, 704],
+    ],
+    [
+      [638, 684],
+      [746, 349],
+    ],
+    [
+      [842, 653],
+      [804, 646],
+      [751, 624],
+      [699, 603],
+      [673, 614],
+    ],
+  ]
+  const wires = curves.map((row, i) => {
+    if ([1, 2, 3, 4, 7, 9].includes(i)) ends.push(row[row.length - 1])
+    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), 0.006)))
+    return new T.TubeGeometry(spline, 6 * row.length, 0.0057, 8)
+  })
+  return { rim: inlays(true), bars: inlays(false), wires, ends: ends.map(([u, v]) => [x(u), y(v)]) }
+}

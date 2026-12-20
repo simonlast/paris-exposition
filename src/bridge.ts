@@ -106,7 +106,6 @@ export function bridge() {
       group(i * 24, 0, s * 66, s > 0 ? 0 : 180, pylon)
       lamp(i * 19, 58 * s, 5.3, deck(19, 58), true)
       lamp(i * 19, 32 * s, 5.3, deck(19, 32), true)
-      lamp(i * 19, 0, 5.3, deck(19, 0), true)
       for (let j = 0; j < 7; j++) box(i * 23, -j * 1.15 - 0.26, s * 66, 9.2, 0.25, 13.25, cream)
     }
   }

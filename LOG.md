@@ -15,8 +15,26 @@ Revisit Léon’s street, corner and glazing photographs. Build the details as g
 
 ### Three repeatable comparisons
 
-Scope narrowed to one fully furnished window plus two connected architectural views. A47195 is the face of L’Acropole. A45530 shows Piza from the outer walkway. A47154 shows Lina Mouton from the roadway. Replaced the small archive copies of those CC0 plates with higher resolution versions from the same Commons records.
+Scope narrowed to one fully furnished window plus two connected architectural views. A47195 is the face of L’Acropole. A45530 shows Delza from the outer walkway. A47154 shows Lina Mouton from the roadway. Replaced the small archive copies of those CC0 plates with higher resolution versions from the same Commons records.
 
 A73764X and A47104S show the spans from the river. There are pairs of bays between major piers, and the curved crown rises well above the clear opening. The first model placed a tall pier between every pair of individual windows and treated the portal as a separate box. A joint perspective fit using the guide’s 5.5 m gallery width suggests roughly 5 m to the spring and 11–12 m between major piers. The nominal 11 m pylon height in the guide and the apparent heights in the images differ. The central and outer spans need separate treatment.
 
 Use the whole scan, including its margins, to judge framing. A level, shifted lens gives nearly parallel verticals. Tilting a wide game camera up to centre the shop did not reproduce them. These are estimated poses in the model. No original lens, tripod position or exact shop addresses are known.
+
+### First matched render
+
+The double views exposed foreshortening mistakes a street screenshot concealed. The Delza opening occupies just over half the 5.5 m end, and its two piers are fluted across the returns. The underside shows three lanes of alternating ornamental and plain coffers. The lettering in A47195 shows a gap between the L and the angular A, with no clearly visible apostrophe. Preserve the gap on the physical sign. A47154 shows SIEGEL and the vertical fragment ECKER FILS alongside LINA MOUTON. A45530 also shows GIMEL across the road.
+
+The [Musée des Arts Décoratifs register](https://dr.madparis.fr/les-boutiques-du-pont-alexandre-iii) identifies Acropole as shop 23, Siegel as 26 and Boucher et Delorme as responsible for the staff work. The surfaces should read as fine cast plaster. Brown weathered blockwork was a poor fit.
+
+### Lettering and a second look at the glass
+
+I initially misread the mark in A45530. Simon identified DELZA. Enlarging the disc revealed the very fine lines joining the heavy strokes. Replacing the text string alone would still have given the wrong silhouette. I traced the five dark contours and ten finer paths in `src/lettering.ts`. The model now has bevelled solids, edging, round wires and terminals. A second inspection from below exposed missing lower clips and an opaque panel behind the disc. I rebuilt the hangers, clips, rail and upper glazing. The paths are my interpretation of the scan. The alloy, depth and rear construction are unknown.
+
+The Acropole opening now has angled glass faces, projecting plinths, shelves, small vessels and figures. Only the painted upper panes use the photograph as surface colour. I removed the overscale hat displays and the old illustrated window backgrounds. The Acropole panel and coffer ornament are modelled reliefs. Reversing the sun in development changed the highlights along the relief, the shadows across the sign and the reflected brightness of the glass. The recurring carvings are simplified and too uniform. The dark interiors and distant roofline still differ visibly from the plates.
+
+### Registration and review
+
+`npm run compare` records all three full-frame pairs. The seven selected landmarks per plate give RMS errors of 0.62% for A47195, 1.32% for A45530 and 1.04% for A47154, relative to scan width. These are fit residuals. They say nothing about the accuracy of a letter or ornament between anchors. Check those close up, then move sideways to inspect their depth. Recheck the foreground curb and the visibility of the bridge pylon in A47154 before refining distant decoration.
+
+The mobile walking pad could obscure a comparison even after being hidden. The touch test now checks both stacking order and pad visibility. New geometry tests check depth and finite normals. See [bridge notes](research/bridge.md) for the evidence, assumptions and review cameras.

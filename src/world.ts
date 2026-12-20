@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { contactPass } from './contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { street } from './street'
@@ -88,6 +89,7 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
 }
 export async function world(canvas: HTMLCanvasElement) {
   const finishes = await streetMaterials()
+  const contact = contactPass()
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
@@ -164,6 +166,8 @@ export async function world(canvas: HTMLCanvasElement) {
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   const last = new T.Vector3(999, 0, 999)
+  let previousLight = ''
+  const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const draw = (v: View, time: number, lens?: Match) => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
@@ -189,19 +193,32 @@ export async function world(canvas: HTMLCanvasElement) {
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     sky.position.copy(camera.position)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
+    const light = lens?.id || 'walk'
+    const detail = nearStreet && v.z > -36 && v.z < 14
+    const radius = detail ? 22 : nearStreet ? 47 : v.y > 16 ? 152 : 96
     if (
+      previousLight !== light ||
       (nearStreet
         ? Math.round(v.z / 12) !== Math.round(last.z / 12)
         : last.distanceTo(camera.position) > 27) ||
-      nearStreet !== (sun.shadow.camera.right === 47)
+      sun.shadow.camera.right !== radius
     ) {
       last.copy(camera.position)
-      const r = nearStreet ? 47 : v.y > 16 ? 152 : 96
+      previousLight = light
+      const r = radius
+      sun.shadow.normalBias = detail ? 0.004 : 0.022
+      sun.shadow.bias = detail ? -0.000011 : -0.000046
+      sun.shadow.radius = detail ? 1.6 : 1
       Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r })
       sun.shadow.camera.updateProjectionMatrix()
       if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
       else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
-      sun.position.copy(sun.target.position).add(new T.Vector3(-126, 110, 176))
+      const delza = light === 'A45530'
+      sun.position
+        .copy(sun.target.position)
+        .add(delza ? new T.Vector3(165, 110, -121) : new T.Vector3(-126, 110, reverse ? -176 : 176))
+      sun.intensity = light === 'A47154' ? 1.6 : light === 'A47195' ? 2.5 : 4.1
+      sun.color.set(lens ? 0xffefd9 : 0xffe1bc)
       renderer.shadowMap.needsUpdate = true
     }
     water.material.uniforms.clock.value = time * 0.001
@@ -210,6 +227,8 @@ export async function world(canvas: HTMLCanvasElement) {
     if (!projection.equals(previous)) {
       frustum.setFromProjectionMatrix(projection)
       reflectStreet(renderer, camera, frustum)
+      for (const pane of Object.values(finishes.glass))
+        pane.prepare(renderer, scene, camera, frustum, light)
       previous.copy(projection)
       if (frustum.intersectsBox(river)) {
         mirror.setSize(
@@ -234,7 +253,8 @@ export async function world(canvas: HTMLCanvasElement) {
         water.visible = true
       }
     }
-    renderer.render(scene, camera)
+    if (nearStreet) contact(renderer, scene, camera)
+    else renderer.render(scene, camera)
   }
   return draw
 }

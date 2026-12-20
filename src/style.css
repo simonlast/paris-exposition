@@ -1095,8 +1095,8 @@ body.immersive #toast {
   display: none;
 }
 .paired #explore > :not(#pair, #load),
-.paired #toast:not([hidden]):empty {
-  display: none;
+body.immersive #pad[hidden] {
+  display: none !important;
 }
 .paired #pair:not([hidden]) {
   position: fixed;
@@ -1142,4 +1142,15 @@ body.immersive #toast {
   #pair footer {
     gap: 8px;
   }
+}
+
+.paired #toast {
+  top: auto;
+  bottom: 68px;
+}
+.paired header {
+  background: var(--ink);
+}
+#pair #otherPlate {
+  color: var(--sand);
 }

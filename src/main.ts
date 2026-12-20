@@ -93,6 +93,7 @@ el('fromHere').onclick = leavePair
 function change(name: string) {
   leavePair()
   endComparison()
+  el('toast').hidden = true
   document.body.classList.remove('immersive')
   screen = name
   keys.clear()
@@ -347,6 +348,7 @@ function restore() {
     return
   }
   index = state.index
+  leavePair()
   view = state.view
   air = state.air
   site = state.site
