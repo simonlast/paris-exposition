@@ -16,7 +16,6 @@ if (controls.length)
       /^--isolate=(contact|scene|windows|river|none)$/.test(controls[0]),
     'Use --isolate=contact|scene|windows|river|none without --whole',
   )
-const fence = whole || !!isolate
 const trace = isolate
   ? `.test/isolate-${isolate}.json`
   : whole
@@ -46,7 +45,7 @@ try {
   await page.waitForTimeout(800)
   // Time from the actual input events. Awaiting Playwright between a
   // timestamp and keydown can include an idle frame with cached mirrors.
-  await page.evaluate((measureCompletion) => {
+  await page.evaluate(() => {
     const gl = document.getElementById('view').getContext('webgl2')
     window.addEventListener(
       'keydown',
@@ -59,7 +58,6 @@ try {
       'keyup',
       () => {
         window.walkEnd = performance.now()
-        if (!measureCompletion) return
         // Submit once after the final frame, then poll without stalling the GPU.
         // The observed completion includes browser scheduling and polling delay.
         const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
@@ -79,14 +77,14 @@ try {
       },
       { once: true },
     )
-  }, fence)
+  })
   await page.keyboard.down('w')
   await page.waitForTimeout(2780)
   await page.keyboard.up('w')
   await page.waitForFunction(
     ({ whole, isolate }) => {
       const { frames } = window.renderProbe.read()
-      if ((whole || isolate) && !window.walkCompleted) return false
+      if (!window.walkCompleted) return false
       if (isolate)
         return (
           isolate === 'none' ||
@@ -135,11 +133,20 @@ try {
     : whole
       ? evaluateWhole(report)
       : evaluate(report)
-  writeFileSync(trace, JSON.stringify({ ...report, timing, fps, failures }, null, 2))
+  // Same [keydown, keyup) frames in both modes. Only evaluateWhole gates on
+  // completed fps. The pass budget still uses its existing inter-frame rate.
+  const completion = {
+    frames: timing['draw calls'].count,
+    inputMs: report.end - report.start,
+    drainMs: report.completed - report.end,
+    fps: (1000 * timing['draw calls'].count) / (report.completed - report.start),
+  }
+  writeFileSync(trace, JSON.stringify({ ...report, timing, fps, failures, completion }, null, 2))
   const rounded = (row) =>
     Object.fromEntries(Object.entries(row).map(([key, n]) => [key, +n.toFixed(2)]))
   console.log(report.renderer)
   console.log('Startup (ms)', rounded(startup))
+  console.log('Observed through GPU fence', rounded(completion))
   console.log(
     isolate ? 'Diagnostic only, ' + isolate : whole ? 'Completed workload' : 'Drawn frames',
     fps.toFixed(2),

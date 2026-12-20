@@ -236,4 +236,13 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Verify the bore, foot, sign and braces and run [three rounds of independent review](research/bridge-survey/portal/integration.md). W8 opening scored 3.45 technical and 3.1 aesthetic. The base diagnostic is now 3/4.
 - [x] Add shareable detail links and restore the selected crop on desktop and touch.
 - [ ] Keep the visual gate open. Soften the transition into the vault, recover right jamb bounce, reduce fan contrast and resolve the shadow on the plinth. Check the joint behind the iron and the south gallery against both plates.
-- [ ] Run full browser, route, movement, latency and image checks. Publish a tested revision with honest study labels. Repeat on Pages.
+- [x] Run full browser, route, movement, latency and image checks. Publish a tested revision with honest study labels. Repeat on Pages.
+
+## M19 · indirect light, contact and the view through the arch
+
+- [x] Verify the published M18 review build on Pages. Record the timing miss separately from functional browser tests.
+- [x] Calculate five orders of diffuse light transfer for the southwest opening. Retain direct shadows and document the field's assumptions.
+- [x] Inspect the wall and plinth at full resolution. Test both the periodic grazing shadow and the high-frequency diagonal grid. Check the shape and light of the sign against both scans.
+- [x] Review L3, L6 and L8 independently. L8 technical grades range from 3.5 to 3.6 and aesthetic grades from 3.0 to 3.4. The visual gate remains open.
+- [ ] Verify the footprint correction on both surfaces, check the inferred southeast bank and the updated northern landing from both approaches. Repeat the full performance and browser checks on the integrated revision.
+- [ ] Reconcile the bright end grain by the slatted board, low contrast on the reveal, contact at the foot and the large bearing behind the iron. Maintain the camera and light controls. Do not infer decoration from the modern works.

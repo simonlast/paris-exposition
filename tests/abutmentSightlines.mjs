@@ -99,7 +99,35 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   ]) {
     assert.ok(walkable(x, z), 'Blocked upper walk at ' + [x, z])
     const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -0.1, z))
-    assert.ok(hit && Math.abs(hit.point.y) < 0.08 && hit.face.normal.y > 0.99, 'Landing gap at ' + [x, z])
+    assert.ok(
+      hit && Math.abs(hit.point.y) < 0.08 && hit.face.normal.y > 0.99,
+      'Landing gap at ' + [x, z],
+    )
+  }
+  // The 1440×900 mouth view looks diagonally through the skew. A ray
+  // above the paving must pass the old bank at x27.4, while a lower
+  // one reaches the low landing. Leave the final backdrop unconstrained.
+  const mouth = new T.Vector3(-33, -3.7, 63.45)
+  assert.ok(!first(mouth, new T.Vector3(74, -4.07, 55.43)), 'SE exit blocked')
+  const landing = first(mouth, new T.Vector3(68, -6.32, 55.8))
+  assert.ok(landing && landing.point.x > 49 && landing.point.y < -5.8, 'SE paving missing')
+  // Along-bank and inland coordinates of the return and the upper walk.
+  for (const [a, d] of [
+    [29, 14.65],
+    [38, 17.4],
+    [63, 21.4],
+  ]) {
+    for (const offset of [-3, 0, 1.6]) {
+      const x = (a + 0.1 * (d + offset)) / Math.sqrt(1.01)
+      const z = 56 + (d + offset - 0.1 * a) / Math.sqrt(1.01)
+      const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
+      assert.equal(walkable(x, z), offset > 0, 'SE edge at ' + [a, d, offset])
+      const y = hit?.point.y
+      assert.ok(
+        offset < 0 ? y < -5.5 : offset ? Math.abs(y) < 0.08 : y > 0.6,
+        'SE guard or footing at ' + [a, d, offset],
+      )
+    }
   }
   // The east faces are studies. Check passage clearance in both directions,
   // stopping before the upper bank or the join between the two barrels.

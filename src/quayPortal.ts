@@ -1,3 +1,4 @@
+import { withBounce } from './renderer/vault.ts'
 import * as T from 'three'
 import { Masonry } from './quayStone.ts'
 const pitch = 0.4056
@@ -38,7 +39,17 @@ function course(k: number, t: number, side: number) {
   const head = side > 0 ? rightHeads : arcTop
   const corner = (i: number) => (i >= 11 ? head[i - 11] : turns[i])
   const top = blend(corner(k), corner(k + 1), t)
-  return { x: mouth, y: end, joint: top, bed: Math.min(-0.428, a), z: 0.084 * roll, theta, roll }
+  // The radial beds converge at the crown. Retain the measured outer
+  // peaks and taper the depth of the grooves as the pitch decreases.
+  return {
+    x: mouth,
+    y: end,
+    joint: top,
+    bed: Math.min(-0.428, a),
+    z: 0.084 * (roll + 0.39 * (1 - roll) * T.MathUtils.smoothstep(k + t, 10, 12)),
+    theta,
+    roll,
+  }
 }
 function opening(g: Masonry) {
   for (const side of [-1, 1]) {
@@ -46,7 +57,7 @@ function opening(g: Masonry) {
     for (let k = 0; k < angles.length - 1; k++) {
       const tone = (v: number) =>
         (0.92 + 0.03 * Math.sin(k * 3.74)) *
-        (k === 15 ? 0.75 : k > 9 ? 0.73 + 0.27 * relief(v) ** 0.32 : 0.19 + 0.81 * relief(v) ** 0.3)
+        (k === 15 ? 0.75 : k > 9 ? 0.82 + 0.18 * relief(v) ** 0.29 : 0.19 + 0.81 * relief(v) ** 0.3)
       if (k < 11) {
         // Turn the moulding into the exposed bearing beside the last iron post.
         g.patch(
@@ -111,7 +122,7 @@ function opening(g: Masonry) {
             side * (q.x + back * Math.cos(a)),
             q.y + back * Math.sin(a),
             q.z * (1 - T.MathUtils.smoothstep(run, 1.65, 2)) - run,
-            blend(tone(v), 0.21, T.MathUtils.smoothstep(run, 1.43, 1.51)),
+            blend(tone(v), 0.4, T.MathUtils.smoothstep(run, 1.29, 1.93)),
           ]
         },
         forward,
@@ -169,7 +180,7 @@ function opening(g: Masonry) {
         forward === d < 0,
       )
     }
-    g.block(side * (radius + 0.23), -6.1, -8.734, 0.46, 1.285, 14.56, 0.002, 0.34)
+    g.block(side * (radius + 0.23), -6.1, -8.734, 0.46, 1.285, 14.56, 0.002, 0.57)
     // Inner sill turns underneath the jamb, closing the narrow seam at the bed.
     g.block(side * (radius + 0.013), -4.856, -8.74, 0.058, 0.041, 14.54, 0.002, 0.38)
     g.block(side * 4.15, -6.15, -8.83, 2.22, 5.75, 14.65, 0.014, 0.065)
@@ -253,6 +264,8 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    // Moisture darkens the toe and creeps up the recessed joints.
    float heel=1.-smoothstep(-6.08,-5.58,p.y+.23*(wash-.5));
    diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.61,.56),heel);
+   float revealBed=1.-smoothstep(.01,.055,abs(p.y+4.818));
+   diffuseColor.rgb*=1.-.19*revealBed*step(abs(p.x),2.92);
    float footJoint=1.-smoothstep(.006,.065,abs(p.y+6.055));
    diffuseColor.rgb*=1.-.48*footJoint;
    float level=floor((p.y+4.816)/.4056);
@@ -294,8 +307,8 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    // Ground bounce falls toward the ceiling and grows as the side turns to the paving.
    float groundBounce=clamp(.24-normalWorld.y*.31,0.,1.)*(.24+1.64*h);
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.12+.53*abs(normalWorld.z))*groundBounce*visibility;
-   float jamb=abs(normalWorld.z)*smoothstep(.1,.38,depth)*(1.-smoothstep(1.33,1.6,depth));
-   reflectedLight.indirectDiffuse+=diffuseColor.rgb*1.08*jamb*smoothstep(.37,.67,h)*low;
+   float jamb=abs(normalWorld.z)*smoothstep(.1,.38,depth)*(1.-smoothstep(1.18,1.88,depth));
+   reflectedLight.indirectDiffuse+=diffuseColor.rgb*1.39*jamb*(.4+.6*smoothstep(-4.79,-4.34,p.y))*smoothstep(.37,.67,h)*low;
    // Sky occultation under the projecting drip.
    vec3 local=localPosition;
    float run=.30+step(3.337,abs(local.x))*.224-local.z;
@@ -306,6 +319,7 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
      reflectedLight.indirectSpecular*=ledge;
    }`,
         )
+    withBounce(s, false)
   }
   return g.finish(root, mat)
 }
@@ -319,6 +333,6 @@ export function support(g: Masonry) {
     [0.274, 0.354, 0.048],
     [0.321, 0.227, 3.52],
   ])
-    g.block(-2.75, -5.25 + y, -2.13, w, h, w, 0.007, y < 0.3 ? 0.47 : 0.058)
+    g.block(-2.75, -5.25 + y, -2.13, w, h, w, 0.007, y < 0.3 ? 0.77 : 0.058)
   g.block(-2.75, -6.1, -2.13, 0.425, 0.87, 0.43, 0.014, 0.125)
 }

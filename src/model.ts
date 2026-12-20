@@ -33,6 +33,18 @@ export const places = plan.map((p) => {
 export type Place = (typeof places)[number]
 export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
+// Coordinates in the southeast bank frame, measured along the quay and
+// inland from z + 0.1x = 56. The last retaining return meets plot 54.
+export const eastApron = {
+  start: 27,
+  turn: 31.75,
+  step: 46,
+  end: 79,
+  lip: 12.65,
+  ledge: 17.4,
+  back: 21.4,
+}
+
 // Permanent footprints measured at the caps, with clearance at the wider plinth.
 export const pylons = [
   [-24.194, -65.562],
@@ -192,6 +204,13 @@ export function walkable(x: number, z: number) {
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
     return false
+  if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
+    const edge =
+      apronX > eastApron.step - 0.75
+        ? eastApron.back
+        : Math.min(eastApron.ledge, eastApron.lip + Math.max(0, apronX - eastApron.start + 0.32))
+    if (river < 56 + edge * Math.sqrt(1.01) + 0.8) return false
+  }
   if (apronX > -92.3 && apronX <= -65.3 && z > 0 && river < 67.4) return false
   if (apronX > -65.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98) return false
   if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false

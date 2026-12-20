@@ -1,6 +1,7 @@
+import { withBounce } from './renderer/vault.ts'
 import { quayWorks } from './quayWorks.ts'
 import { quayPipe } from './quayPipe.ts'
-import { pi, type Profile, Masonry, aperture, roll, shade } from './quayStone.ts'
+import { pi, type Profile, Masonry, floorExposure, roll, shade } from './quayStone.ts'
 import { portal, support } from './quayPortal.ts'
 import { candelabraSeats } from './bridgeCandelabrum.ts'
 import { bridgePoint, railOffset, railWalk } from './bridgeSurvey.ts'
@@ -50,15 +51,11 @@ function paving(s: Masonry) {
               Math.exp(-Math.max(0, radius - Math.abs(x)) * 3.4) *
               T.MathUtils.smoothstep(1 - z, 0, 2)
           const base = 1 - 0.67 * Math.exp(-4 * Math.max(0, Math.hypot(x + 2.75, z + 2.13) - 0.25))
-          const d = Math.max(-z, 0)
           const h = spring - y + (pi / 4) * vault
-          const sky =
-            z > 0
-              ? 0.5 + Math.atan((2 * z) / h) / pi
-              : aperture(d, radius - x, h) + aperture(d, radius + x, h)
+          const sky = floorExposure(-z, x, radius, h, 46.893)
           positions.push(x, y, z)
           uv.push(x * 0.55, z * 0.69)
-          colors.push(edge ? 0.48 : heavy, -1, base * wall * Math.max(0.012, sky))
+          colors.push(edge ? 0.48 : heavy, -1, base * wall * sky)
           if (u && v) {
             const n = a + 4 * v + u
             index.push(n - 5, n - 1, n - 4, n - 4, n - 1, n)
@@ -141,6 +138,35 @@ function bore(stone: Masonry, west: T.Vector3, east: T.Vector3) {
     true,
   )
 }
+// IGN strips 39-41 give a narrow landing behind the southwest shoe.
+// Its inboard edge follows the width of that bearing. Interpolate the
+// rise between sampled heights. The underside and course joints are hidden.
+function southwestSeat(stone: Masonry) {
+  const top = [
+    [53.79, -5.87],
+    [54.5, -5.87],
+    [54.92, -5.61],
+    [56.26, -5.61],
+  ]
+  const point = (i: number, across: number, up: number): [number, number, number, number] => {
+    const [b, height] = top[i]
+    const { x, z } = bridgePoint(-20.35 + 1.61 * across, b)
+    return [x, T.MathUtils.lerp(-8.9, height, up), z, 0.54]
+  }
+  const n = top.length - 1
+  for (let i = 0; i < n; i++) {
+    stone.patch(1, 1, (u, v) => point(i + v, u, 1), true)
+    // A continuous plan chart avoids projecting the inclined face nearly edge-on.
+    const { position, uv } = stone.parts.at(-1)!.attributes
+    for (let j = 0; j < position.count; j++) uv.setXY(j, position.getX(j), position.getZ(j))
+    stone.patch(1, 1, (u, v) => point(i + v, u, 0))
+  }
+  for (const side of [0, 1]) {
+    stone.patch(n, 1, (u, v) => point(Math.round(n * u), side, v), side === 1)
+    stone.patch(1, 1, (u, v) => point(side * n, u, v), side === 0)
+  }
+}
+
 // Bridge the skew from each square lamp bed to the end of the iron.
 // The east portals are typological studies using the western section.
 function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
@@ -177,6 +203,7 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
     stone.block(x - side * 1.7, -0.73, z + bank * 4.39, 2.9, 0.85, 10.55, 0.02, 0.82)
     stone.block(x - side * 0.95, 0.1, z, 0.34, 1.106, 2.08, 0.018, 0.93)
   }
+  southwestSeat(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
 }
 
@@ -198,6 +225,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
        reflectedLight.indirectSpecular*=vColor.b;
      `,
       )
+    withBounce(shader, true)
   }
   const pavement = new Masonry()
   paving(pavement)

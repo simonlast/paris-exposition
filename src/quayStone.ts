@@ -113,6 +113,22 @@ export function aperture(run: number, width: number, height: number) {
     r = Math.hypot(d, height)
   return (Math.atan(width / d) - (d / r) * Math.atan(width / r)) / (2 * pi)
 }
+// Positive run is into the passage. Both surveyed mouths admit sky,
+// even though the straight lining stops where the skew begins. Keep
+// the same exterior horizon approximation and small bounce floor as SW.
+export function floorExposure(
+  run: number,
+  lateral: number,
+  radius: number,
+  height: number,
+  span: number,
+) {
+  if (run <= 0) return 0.5 + Math.atan((-2 * run) / height) / pi
+  const x = Math.min(Math.abs(lateral), radius)
+  const light = (d: number) => aperture(d, radius - x, height) + aperture(d, radius + x, height)
+  return Math.max(0.012, light(run) + light(span - run))
+}
+
 export function roll(t: number) {
   return 0.163 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.66) - 0.042
 }

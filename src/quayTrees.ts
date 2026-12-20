@@ -5,9 +5,11 @@ import type { Planting } from './foliage.ts'
 // line constrains elevation more tightly than planting depth. Heights
 // scale a nominal 12 m tree. Angles and spread are fixed for repeatability.
 export const upstreamRow: Record<number, Planting> = {
-  42: { x: 42, z: 61.8, height: 11.5, angle: 6.07976, width: 0.94984 },
-  52: { x: 52, z: 60.8, height: 14.6, angle: 3.00197, width: 0.88011 },
-  67: { x: 67, z: 59.3, height: 13.86, angle: 1.41091, width: 1.07777 },
+  // Set the three upper trunks inland of the SE cut, retaining the
+  // observed positions of the crown tips in Léon’s camera.
+  42: { x: 116.665, z: 68.334, height: 14.235, angle: 6.07976, width: 0.94984 },
+  52: { x: 129.461, z: 67.054, height: 18.202, angle: 3.00197, width: 0.88011 },
+  67: { x: 148.656, z: 65.134, height: 17.255, angle: 1.41091, width: 1.07777 },
   // Move the 150 m station east to clear the end of the Vitrail roof.
   150: { x: 155.6, z: 46.44, height: 18.2, angle: 4.37218, width: 0.99414 },
   165: { x: 165, z: 45.5, height: 20.5, angle: 1.00624, width: 0.99457 },

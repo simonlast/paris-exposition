@@ -50,13 +50,14 @@ export const masonryLayer = 13
 // A close map resolves self-shadow within one small, static assembly. The
 // scene shadow still supplies long-range occlusion from nearby buildings.
 export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
-  const field = sunlight(centre, extent, masonryLayer, 1024)
+  const resolution = 1024
+  const field = sunlight(centre, extent, masonryLayer, resolution)
   receiver.layers.enable(masonryLayer)
   const source = receiver.material as T.MeshStandardMaterial
   const mat = source.clone()
   const key = source.customProgramCacheKey(),
     configure = source.onBeforeCompile
-  mat.customProgramCacheKey = () => key + '-local-sun'
+  mat.customProgramCacheKey = () => key + '-local-sun-' + extent
   mat.onBeforeCompile = (s, renderer) => {
     configure.call(mat, s, renderer)
     s.uniforms.sunMatrix = { value: field.matrix }
@@ -69,7 +70,15 @@ export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
         #include <begin_vertex>
         vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
         vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
-        lightUV=(sunMatrix*vec4(surface+.009*N,1.)).xyz*.5+.5;
+        // A bilinear comparison can reach a texel beyond its centre.
+        // Project the four taps and their interpolation footprint on
+        // the receiver normal. This bounds the separation required by
+        // a plane without moving a face-on shadow along the light ray.
+        vec2 projected=(sunMatrix*vec4(N,0.)).xy*${extent.toFixed(6)};
+        vec2 tap=mat2(.68,-.22,.22,.68)*projected;
+        float radius=abs(projected.x)+abs(projected.y)+max(abs(tap.x),abs(tap.y));
+        float offset=max(.004,radius*${((2 * extent) / resolution).toFixed(8)});
+        lightUV=(sunMatrix*vec4(surface+offset*N,1.)).xyz*.5+.5;
       `,
       )
     s.fragmentShader =

@@ -2,6 +2,8 @@ import '../research/bridge-survey/portal/geometry.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
+import { bridgePoint } from '../src/bridgeSurvey.ts'
+import { bridgeIron, underBridge } from '../src/bridgeIron.ts'
 import { bridge } from '../src/bridge.ts'
 import { flush } from '../src/kit.ts'
 import { quay } from '../src/quay.ts'
@@ -223,5 +225,62 @@ test('The Rol sunlight reaches the projecting drip between two shaded courses', 
       ray.set(hit.point.addScaledVector(sun, 0.002), sun)
       assert.equal(ray.intersectObject(shell, false).length === 0, lit, 'height ' + y + ' at ' + z)
     }
+  }
+})
+
+test('Southwest shoe joins the surveyed shelf and the rear masonry', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  bridgeIron(scene)
+  scene.updateMatrixWorld()
+  const stone = scene.getObjectByName('Bridge bearings')
+  const ray = new T.Raycaster()
+  const down = new T.Vector3(0, -1, 0)
+  const point = (u, b, y) => {
+    const { x, z } = bridgePoint(u, b)
+    return new T.Vector3(x, y, z)
+  }
+  const surface = (u, b) => {
+    ray.set(point(u, b, -4.95), down)
+    return ray.intersectObject(stone, false)[0]?.point.y
+  }
+  // Individual fit controls in the 4.62° frame. Expect a level bed
+  // followed by a rise of roughly a quarter metre towards the masonry.
+  for (const [u, b, y] of [
+    [-19.911, 53.933, -5.87],
+    [-20.178, 54.297, -5.88],
+    [-19.934, 54.474, -5.85],
+    [-20.151, 54.499, -5.85],
+    [-20.165, 55.251, -5.57],
+    [-20.014, 54.813, -5.63],
+  ])
+    assert.ok(Math.abs(surface(u, b) - y) < 0.07, [u, b, y])
+  // At the outboard edge, one conflicting return lies at y -7.11.
+  // Keep the estimated seat narrow until the outer limit is resolved.
+  assert.equal(surface(-20.41, 54.492), undefined)
+  assert.equal(surface(-21.2, 54.5), undefined)
+  // A reversed side or an unclosed shell would expose water through the shelf.
+  const east = point(1, 0, 0).normalize()
+  for (const b of [54, 54.75, 55.3]) {
+    ray.set(point(-21, b, -6.25), east)
+    const face = ray.intersectObject(stone, false)[0]
+    assert.ok(face && face.face.normal.x < -0.95 && face.distance < 0.7)
+  }
+  const web = scene.children.filter((o) => o.layers.isEnabled(underBridge))
+  for (const u of [-20.15, -19.8]) {
+    for (let k = 0; k < 55; k++) {
+      const b = 53.81 + k * 0.042
+      const y = surface(u, b)
+      assert.ok(y > -5.91 && y < -5.55, [u, b, y])
+    }
+    // The top overlaps both neighbours. Check the actual built shoe
+    // and keep the vertical clearance back to the abutment.
+    ray.layers.set(underBridge)
+    ray.set(point(u, 53.81, -4.95), down)
+    assert.ok(ray.intersectObjects(web, false)[0]?.point.y > -5.5)
+    ray.layers.set(0)
+    ray.set(point(u, 55.8, -5.2), new T.Vector3(0, 0, 1))
+    const wall = ray.intersectObject(stone, false)[0]?.point.z
+    assert.ok(wall < point(u, 56.07, 0).z && wall > point(u, 55.8, 0).z)
   }
 })

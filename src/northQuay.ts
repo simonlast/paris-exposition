@@ -1,10 +1,12 @@
-import { pi, type Profile, bevel, Masonry, aperture } from './quayStone.ts'
+import { pi, type Profile, bevel, Masonry, floorExposure } from './quayStone.ts'
 import * as T from 'three'
 import { northGate } from './northGate.ts'
 
 // Metres in the IGN four-cap frame. The outer stair string and rear walk
 // follow the bank b=z+.106x, the gate between them and the pylon turns SE.
 const floor = -5.95
+// Straight spring height plus an equal-area rectangle for the arch.
+const openingHeight = -4.5 - floor + (pi / 4) * 2.875
 const footing = -4.816
 const pitch = (-0.428 - footing) / 11
 const bearing = Math.atan(0.106)
@@ -13,6 +15,11 @@ const shade = (t: number, i: number) =>
   (0.22 + 0.72 * Math.sin(pi * t) ** 0.32) * (0.97 + 0.03 * Math.cos(8 * i))
 
 export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
+  const root = new T.Group()
+  scene.add(root)
+  root.name = 'North quay'
+  root.position.set(-32.4, 0, -70.87)
+  root.rotation.y = bearing
   const west = mouth.clone(false)
   west.name = 'Northwest passage'
   scene.add(west)
@@ -20,18 +27,28 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   west.rotation.y = -pi / 2
   west.scale.set(-1, 1, 1)
   const inside = new Masonry()
-  // Extend the apron across the entire barrel. Halfway is the darkest
-  // point, with daylight from both ends of the through passage.
+  // At 16 m the straight lining gives way to the skew. The eastern
+  // opening lies at x +24.061, across the full width of the deck.
   inside.patch(
     24,
     6,
     (u, t) => {
       const x = (t - 0.5) * 5.76
-      const sky = (d: number) => aperture(d, 2.875 - x, 4.32) + aperture(d, 2.875 + x, 4.32)
-      return [x, floor, -16 * u, 0.78, sky(16 * u) + sky(16 - 16 * u)]
+      return [x, floor, -16 * u, 0.75, floorExposure(16 * u, x, 2.875, openingHeight, 47.448)]
     },
     true,
   )
+  // The walk and the bore use different axes. Continue the outside stone
+  // grain in the quay frame so the map and normal map cross the threshold.
+  west.updateMatrix()
+  root.updateMatrix()
+  const frame = root.matrix.clone().invert().multiply(west.matrix)
+  const { position, uv } = inside.parts[0].attributes
+  const p = new T.Vector3()
+  for (let i = 0; i < position.count; i++) {
+    p.fromBufferAttribute(position, i).applyMatrix4(frame)
+    uv.setXY(i, p.x + 0.731 * p.z, floor - 0.57 * p.z)
+  }
   // The west lamp bed extends inboard to meet the last iron post.
   inside.block(-4.58, 0.16, -2.87, 1.03, 1.048, 2.22, 0.021, 0.91)
   inside.block(-4.58, 1.049, -2.87, 1.22, 0.16, 2.22, 0.023)
@@ -41,11 +58,6 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   inside.block(-4.21, -8.38, -8.6, 2.65, 2.48, 15.82, 0, 0.51)
   inside.block(-4.19, -6.08, -9.1875, 2.58, 5.67, 14.875, 0, 0.47)
   inside.finish(west, mat).name = 'Northwest threshold'
-  const root = new T.Group()
-  scene.add(root)
-  root.name = 'North quay'
-  root.position.set(-32.4, 0, -70.87)
-  root.rotation.y = bearing
   const s = new Masonry()
   const rear = -3.37
   // Rail behind both visible flights in 751. The continued pitch away
@@ -141,7 +153,11 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   const limit = (z: number) => (9.013 - Math.sin(bearing) * z) / Math.cos(bearing)
   s.patch(16, 22, (u, t) => {
     const z = (end - 0.235) * u
-    return [T.MathUtils.lerp(-35, limit(z), t), floor, z, 0.75, 0.48 + 0.52 * Math.min(1, z / 4)]
+    // Bias unchanged sample count towards the steep gradient at the wall.
+    const x = T.MathUtils.lerp(-35, limit(z), t * (2 - t))
+    const run = (x - limit(z)) * Math.cos(bearing)
+    const sky = floorExposure(run, 0, 2.875, openingHeight, 47.448)
+    return [x, floor, z, 0.75, Math.min(sky, 0.48 + 0.52 * Math.min(1, z / 4))]
   })
   s.block(-13.94, -8.4, end, 42.12, 2.305, 0.44, 0, 0.71)
   for (let i = 0; i < 28; i++)
