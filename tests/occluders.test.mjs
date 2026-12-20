@@ -116,3 +116,36 @@ test('Only the invisible suffix is trimmed and later cameras see the original in
   assert.equal(mesh.count, 3)
   assert.deepEqual(mesh.instanceMatrix.array, data)
 })
+
+test('The long core occludes from both sides, without hiding the roof or avenue', () => {
+  const wall = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 1)
+  wall.setMatrixAt(
+    0,
+    new T.Matrix4().makeScale(1.86, 6.052, 40.5 - 4.52).setPosition(11.25, deck(0, -27) + 2.734, -27),
+  )
+  wall.layers.set(1)
+  const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  camera.layers.enable(1)
+  camera.layers.enable(3)
+  for (const transparent of [true, false]) {
+    wall.material.transparent = transparent
+    const walls = shopOccluders()
+    walls.register(wall)
+    for (const reverse of [true, false]) {
+      camera.position.set(reverse ? 18 : 0, 3, -24.125)
+      camera.rotation.y = ((reverse ? 1 : -1) * Math.PI) / 2
+      camera.updateMatrixWorld()
+      walls.prepare(
+        camera,
+        new T.Frustum().setFromProjectionMatrix(
+          new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+        ),
+      )
+      const target = reverse ? 8 : 15
+      assert.equal(walls.hidden(box(target, 3, -24)), !transparent)
+      assert.ok(!walls.hidden(box(reverse ? 15 : 8, 3, -24)))
+      assert.ok(!walls.hidden(box(target, 18, -24)))
+      assert.ok(!walls.hidden(box(target, 3, 32)))
+    }
+  }
+})

@@ -14,7 +14,8 @@ type Wall = {
   sign: number
 }
 
-// The opaque lining in workshop.room is a four-centimetre-thick box.
+// The opaque lining in workshop.room is 4 cm thick. The structural core
+// in street spans 1.86 m across each row.
 // Read the actual instances so a missing shop cannot hide its neighbours.
 // The 4 cm inset also excludes the 6 mm bevel of the detailed DELZA casting.
 export function shopOccluders() {
