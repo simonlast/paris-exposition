@@ -234,3 +234,11 @@ The original 1440 × 900 route missed an important workload. On a 1512 × 982 vi
 The glass reviewer isolated three panes and a thin metal joint. Subpixel camera movement made the joint flash by 88 brightness levels. Increasing roughness did not help. Interpolating the baked lighting and light coordinates at covered MSAA samples lowered the yaw residual at p99.9 to 9.95 and the sideways residual to 7. A separate multisample pass on ordinary panes lowered their yaw residual from 10.1 to 6.27. The test also requires exact equality on returning to the initial pose. New panels should be tested against a nearby opaque strip.
 
 The comparison grid is for browsing. It borrows the live renderer only while walking is paused. Zooming reprojects the chosen sub-frame and uses the native historical scan. Keep image analysis in the standalone tools. Do not load photographic originals for a normal walk.
+
+### M7 deployment and moving checks
+
+Published 5f24c6b9cac2. The public grid passed the ten-pair desktop and touch suite. A second test opened the archive, entered each pair, switched to Explore and measured movement from all twenty starts. Ten direct desktop shares reopened at the correct plate. The live bronze study returned 11/11, 87% overlap and 55% boundary agreement at both widths. The five motion routes returned 58.8–60 fps. The whole DELZA query took 12.49 ms median. Pass profiling failed at 18.37 ms total, with the scene and contact over budget. Never infer smooth motion from average fps.
+
+### M8 · Acropole
+
+The first shop revision got brighter without fixing the letter feet. Inspecting the actual facade from below revealed the projecting lip masking both Ls. After repositioning the lip and correcting the case geometry, ray tests from the source and three obliques cleared the full feet. The measured head joints improved from 16.62 to 5.85 px RMS at 1520 × 2048. Two critics then found the empty display and the thin wirework. [Evidence and limits](research/acropole.md) include the uncertainty in the wirework and the glare retained on the transom. Visual review stays open.

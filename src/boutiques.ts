@@ -1,10 +1,11 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
 import type { Put } from './street'
-import { inscription, delzaMark } from './lettering'
-import { drapery, delzaFrame } from './drapery'
-import { delzaWindow } from './delza'
-import { both } from './kit'
+import { inscription, delzaMark } from './lettering.ts'
+import { drapery, delzaFrame } from './drapery.ts'
+import { delzaWindow } from './delza.ts'
+import { both } from './kit.ts'
 
 const gold = 0xdab77d,
   black = 0x211e1c,
@@ -14,32 +15,59 @@ const cube = new T.BoxGeometry(),
 const ball = new T.SphereGeometry(1, 18, 12),
   rod = new T.CylinderGeometry(1, 1, 1, 16)
 const names = new Map<string, T.BufferGeometry>()
-function lathe(profile: number[][], sides = 40) {
+function lathe(profile: number[][], sides: number) {
   return new T.LatheGeometry(
     profile.map(([x, y]) => new T.Vector2(x, y)),
     sides,
   )
 }
-const vase = lathe([
-  [0, 0],
-  [0.63, 0],
-  [0.66, 0.05],
-  [0.51, 0.075],
-  [0.5, 0.105],
-  [0.74, 0.24],
-  [0.96, 0.49],
-  [1, 0.58],
-  [0.98, 0.65],
-  [0.91, 0.7],
-  [0.51, 0.79],
-  [0.4, 0.85],
-  [0.41, 0.95],
-  [0.48, 0.985],
-  [0.48, 1],
-  [0.4, 1],
-  [0.32, 0.78],
-  [0, 0.7],
-])
+// A47195, x386 and x1170. Rounded white vessel and tall dark support.
+// The profile below each shoulder is approximate through reflected glass.
+const globular = lathe(
+  [
+    [0, 0],
+    [0.38, 0],
+    [0.4, 0.039],
+    [0.35, 0.063],
+    [0.6, 0.113],
+    [0.78, 0.222],
+    [0.935, 0.365],
+    [1, 0.527],
+    [0.985, 0.666],
+    [0.858, 0.808],
+    [0.61, 0.923],
+    [0.19, 0.966],
+    [0.17, 1],
+    [0, 1],
+  ],
+  22,
+)
+const stem = lathe(
+  [
+    [0, 0],
+    [0.73, 0],
+    [0.78, 0.036],
+    [0.49, 0.053],
+    [0.19, 0.091],
+    [0.164, 0.161],
+    [0.12, 0.272],
+    [0.19, 0.342],
+    [0.53, 0.398],
+    [0.69, 0.45],
+    [0.79, 0.59],
+    [0.74, 0.648],
+    [0.95, 0.716],
+    [1, 0.8],
+    [0.91, 0.874],
+    [0.71, 0.928],
+    [0.63, 0.976],
+    [0.68, 1],
+    [0.51, 1],
+    [0.51, 0.95],
+    [0, 0.943],
+  ],
+  18,
+)
 const urn = lathe(
   [
     [0, 0],
@@ -59,26 +87,31 @@ const urn = lathe(
   ],
   12,
 )
-// The only photographic colour on the new fronts is the painted transom glass.
-// Each quadrilateral corresponds to one pane in the CC0 plate, above the exhibits.
-function transom(l: number, r: number, top: number, bottom: number) {
-  const g = new T.PlaneGeometry(),
-    uv = g.attributes.uv
-  for (let i = 0; i < 4; i++) uv.setXY(i, (i % 2 ? r : l) / 1135, 1 - (i < 2 ? top : bottom) / 1530)
+// The only photographic colour on these fronts is the painted transom.
+// Corners in the full 1520 × 2048 A47195 plate, between the dark stiles.
+// Crop away the rebates. Let the physical muntins cast their own shadows.
+function transom(l: number, r: number, tl: number, tr: number, bl: number, br: number) {
+  const g = new T.PlaneGeometry()
+  const uv = g.attributes.uv
+  for (const [i, v] of [tl, tr, bl, br].entries()) uv.setXY(i, (i % 2 ? r : l) / 1520, 1 - v / 2048)
   return g
 }
 const stained = [
-  transom(208, 304, 601, 770),
-  transom(340, 451, 615, 771),
-  transom(481, 558, 602, 772),
-  transom(578, 661, 597, 771),
-  transom(699, 805, 610, 771),
-  transom(846, 933, 585, 770),
+  transom(278, 411, 800, 829, 1041, 1047),
+  transom(452, 604, 825, 821, 1041, 1037),
+  transom(644, 740, 824, 792, 1042, 1033),
+  transom(769, 887, 786, 806, 1033, 1038),
+  transom(932, 1086, 815, 812, 1042, 1033),
+  transom(1126, 1248, 802, 780, 1034, 1027),
 ]
 export function workshop(put: Put, m: Finishes) {
   const { stone, bronze, ceramic, stucco, opal } = m
   function text(name: string, x: number, y: number, z: number, w: number, h: number, color = ivory) {
-    if (!names.has(name)) names.set(name, inscription(name, name === 'LINA MOUTON'))
+    if (!names.has(name)) {
+      const lettering = inscription(name, name === 'LINA MOUTON')
+      lettering.name = name
+      names.set(name, lettering)
+    }
     put(
       names.get(name)!,
       color === ivory ? opal : bronze,
@@ -97,9 +130,6 @@ export function workshop(put: Put, m: Finishes) {
     for (const i of both) put(cube, bronze, lining, (i * w) / 2, h / 2, -0.88, 0.05, h, 1.74)
     put(cube, bronze, 0x422e21, 0, 0.199, -0.84, w, 0.062, 1.76)
     put(cube, stone, 0x513629, 0, h, -0.84, w, 0.07, 1.7)
-  }
-  function pot(x: number, y: number, z: number, r: number, h: number, c: number, angular = false) {
-    put(angular ? urn : vase, ceramic, c, x, y, z, r, h, r)
   }
   // A broken line of glazing in plan, with a real mullion at each return.
   function bar(
@@ -129,57 +159,208 @@ export function workshop(put: Put, m: Finishes) {
       Math.atan2(z - Z, X - x),
     )
   }
+  // A47195. Projecting outer cases and a shallow V in the middle.
+  // The doors sit back on the two straight runs. Their heavier joinery
+  // continues to the threshold. The central stile stops on the plinth.
   function acropole() {
-    room(3.76, 3.73, 0x584b36)
-    const xs = [-1.8, -1.237, -0.497, 0, 0.497, 1.237, 1.8],
+    room(3.76, 3.73, 0x877d6d, 0x675d52)
+    const xs = [-1.76, -1.229, -0.509, 0, 0.538, 1.269, 1.766],
       zs = [0.085, -0.319, -0.319, 0.085, -0.319, -0.319, 0.085]
+    const rim = 0x413931,
+      pale = 0xf9f7f2
     for (let j = 0; j < 6; j++) {
       const x = xs[j],
         X = xs[j + 1],
         z = zs[j],
-        Z = zs[j + 1],
-        door = j === 1 || j === 4
-      const bottom = door ? 0.29 : 0.868
-      bar(x, X, z, Z, (bottom + 2.31) / 2, 2.31 - bottom, 1, 0xffffff, m.glass.acropole.material, plane)
-      bar(x, X, z, Z, 2.815, 0.976, 1, 0xffffff, m.paintedGlass, stained[j])
-      if (!door) {
-        bar(x, X, z, Z, 0.548, 0.641, 0.044, ivory, stucco)
-        bar(x, X, z, Z, 0.87, 0.022, 0.052, gold, m.gold)
+        Z = zs[j + 1]
+      const door = j === 1 || j === 4
+      const bottom = door ? 0.397 : 0.837
+      bar(
+        x,
+        X,
+        z,
+        Z,
+        (bottom + 2.345) / 2,
+        2.345 - bottom,
+        1,
+        0xffffff,
+        m.glass.acropole.material,
+        plane,
+      )
+      bar(x, X, z, Z, 2.829, 0.961, 1, 0xffffff, m.paintedGlass, stained[j])
+      bar(x, X, z, Z, 2.345, 0.071, 0.085, black)
+      bar(x, X, z + 0.038, Z + 0.038, 2.322, 0.012, 0.017, rim)
+      bar(x, X, z, Z, 3.294, 0.074, 0.083, black)
+      if (door) {
+        bar(x, X, z, Z, 0.312, 0.18, 0.082, black)
+        for (const y of [0.394, 2.299]) bar(x, X, z + 0.019, Z + 0.019, y, 0.026, 0.067, rim)
+        for (const u of [x + 0.064, X - 0.064])
+          put(cube, bronze, rim, u, 1.346, z + 0.019, 0.026, 1.905, 0.067)
       } else {
-        put(rod, bronze, black, X - 0.083, 1.35, z + 0.062, 0.013, 0.132, 0.013, 0, Math.PI / 2)
-      }
-      for (const y of [0.253, 2.32, 3.32]) {
-        bar(x, X, z, Z, y, 0.066, 0.074, black)
-        bar(x, X, z + 0.04, Z + 0.04, y, 0.009, 0.011, gold, m.gold)
+        bar(x, X, z, Z, 0.838, 0.013, 0.056, black)
       }
     }
     xs.forEach((x, j) => {
-      put(cube, bronze, black, x, 1.809, zs[j], 0.063, 3.065, 0.084)
-      put(cube, m.gold, gold, x, 1.809, zs[j] + 0.044, 0.008, 3.065, 0.012)
+      const door = j !== 0 && j !== 3 && j !== 6
+      const y = door ? 0.221 : 0.837,
+        w = door ? 0.104 : j === 3 ? 0.072 : 0.042
+      put(cube, bronze, black, x, (3.331 + y) / 2, zs[j], w, 3.331 - y, 0.104)
+      put(cube, bronze, rim, x, (3.331 + y) / 2, zs[j] + 0.054, w * 0.48, 3.331 - y, 0.014)
     })
-    put(cube, opal, ivory, 0, 3.475, 0.007, 3.603, 0.215, 0.055)
-    put(cube, bronze, black, 0, 3.342, -0.174, 3.62, 0.049, 0.593)
-    put(cube, m.gold, gold, 0, 3.617, 0.017, 3.61, 0.032, 0.056)
-    text('L ACROPOLE', 0, 3.49, 0.058, 3.07, 0.194, 0x211918)
+    // Three solid plinths. Their top faces must meet the folded glazing,
+    // including the triangular nose below the central window.
+    const plinths = [
+      [0, 1],
+      [2, 3, 4],
+      [5, 6],
+    ].map((indices) => {
+      const outline = indices.map((i) => new T.Vector2(xs[i], -zs[i]))
+      outline.push(new T.Vector2(outline.at(-1)!.x, 1.07), new T.Vector2(outline[0].x, 1.07))
+      return new T.Shape(outline)
+    })
+    const cases = new T.ExtrudeGeometry(plinths, { depth: 0.614, bevelEnabled: false })
+    put(cases, stone, pale, 0, 0.221, 0, 1, 1, 1, -Math.PI / 2)
+    for (const side of both) put(cube, bronze, rim, side * 1.779, 1.783, -0.014, 0.028, 3.122, 0.271)
+    // Only the small horizontal handle of the left door is legible.
+    put(rod, bronze, black, -0.618, 1.446, -0.23, 0.011, 0.105, 0.011, 0, Math.PI / 2)
+    put(rod, bronze, rim, -0.565, 1.446, -0.251, 0.014, 0.053, 0.014, Math.PI / 2)
+
+    // The shop name is cut metal standing proud of a bright band.
+    // The thin guide returns around the projecting underside of the head.
+    const glassBand = opal.clone()
+    glassBand.emissive.set(0xeeeef4)
+    glassBand.emissiveIntensity = 0.24
+    put(cube, glassBand, 0xf1f6ff, 0, 3.484, 0.078, 3.55, 0.237, 0.069)
+    put(cube, bronze, black, 0, 3.338, -0.145, 3.584, 0.062, 0.588)
+    put(cube, bronze, rim, 0, 3.36, 0.139, 3.582, 0.016, 0.024)
+    text('L ACROPOLE', 0, 3.481, 0.125, 3.063, 0.196, 0x211f21)
+    put(rod, stone, pale, 0, 3.609, 0.146, 0.029, 3.568, 0.029, 0, Math.PI / 2)
     for (const i of both) {
-      put(rod, m.gold, gold, i * 1.692, 3.495, 0.083, 0.008, 0.237, 0.008)
-      put(ball, m.gold, gold, i * 1.692, 3.612, 0.083, 0.024, 0.024, 0.024)
-      for (const y of [1.396, 1.665]) {
-        put(cube, bronze, 0x584435, i * 1.508, y, -0.459, 0.52, 0.023, 0.366)
-        if (y > 1.4)
-          for (const k of both)
-            put(rod, bronze, black, i * 1.508 + k * 0.239, 1.279, -0.586, 0.006, 0.813, 0.006)
-      }
-      put(cube, stone, ivory, i * 1.512, 0.522, -0.521, 0.53, 0.649, 0.474)
+      const x = i * 1.653
+      put(rod, bronze, rim, i * 1.765, 3.609, 0.146, 0.034, 0.04, 0.034, 0, Math.PI / 2)
+      put(cube, bronze, black, i * 1.754, 3.487, 0.094, 0.054, 0.241, 0.097)
+      put(rod, bronze, 0xaba18b, x, 3.49, 0.166, 0.005, 0.244, 0.005, 0.075)
+      put(ball, bronze, rim, x, 3.603, 0.174, 0.012, 0.012, 0.012)
+      put(rod, bronze, 0xc8c1b3, i * 1.703, 3.361, 0.158, 0.004, 0.109, 0.004, 0, i * 1.285)
+      const low = i > 0 ? 0.795 : 2.284
+      put(rod, bronze, 0xbcb6ac, i * 1.754, (3.347 + low) / 2, 0.158, 0.004, 3.347 - low, 0.004)
+      put(cube, bronze, 0x9c958f, i * 1.754, 2.288, 0.13, 0.041, 0.026, 0.069)
     }
-    pot(-1.341, 0.87, -0.415, 0.084, 0.21, 0xe8dfc9)
-    pot(-1.59, 0.87, -0.462, 0.072, 0.32, 0xad926e, true)
-    put(cube, stucco, ivory, 0, 0.54, -0.61, 0.96, 0.632, 0.589)
-    put(cube, bronze, 0x291f1d, 0, 0.884, -0.467, 0.67, 0.061, 0.339)
-    put(cube, bronze, black, 0, 1.011, -0.77, 0.246, 0.201, 0.21)
-    pot(-0.281, 0.916, -0.422, 0.034, 0.187, ivory, true)
-    pot(0.227, 0.916, -0.39, 0.062, 0.159, 0x344369)
-    for (const i of both) put(cube, stone, ivory, i * 0.132, 0.905, -0.294, 0.074, 0.026, 0.006, -0.27)
+    put(cube, bronze, rim, 1.754, 0.81, 0.112, 0.022, 0.022, 0.098)
+    put(new T.TorusGeometry(0.022, 0.003, 6, 24), bronze, 0xbcb6ac, 1.754, 1.617, 0.158, 1, 2.22, 1)
+    display()
+    ledge()
+  }
+
+  // A47195. Rising wire runs above the pale ledge, at x450–603 and
+  // x934–1090. The ledge crosses pane folds at a continuous height.
+  // Treat it as interior joinery. Return depths and hidden ends are unknown.
+  function ledge() {
+    const wires: T.BufferGeometry[] = []
+    function wire(path: number[][], radius: number, segments: number) {
+      const p = path.map(([x, y]) => new T.Vector3(x, y, -1.431))
+      wires.push(new T.TubeGeometry(new T.CatmullRomCurve3(p), segments, radius, 6, false))
+    }
+    for (const [a, b, base] of [
+      [-1.34, -0.633, [-1.339, -1.247, -1.165, -1.11, -0.997, -0.941, -0.861, -0.792, -0.708]],
+      [0.695, 1.397, [0.698, 0.758, 0.834, 0.883, 0.948, 1.018, 1.094, 1.141, 1.218, 1.265, 1.31]],
+    ] as const) {
+      const y = (x: number) => 1.59 + 0.266 * (Math.abs(x) - 0.61)
+      wire(
+        [
+          [a, y(a)],
+          [b, y(b)],
+        ],
+        0.006,
+        2,
+      )
+      for (const x of base) {
+        const dx = Math.min(0.088, (y(x) - 1.56) * 0.5)
+        const top = y(x + dx)
+        wire(
+          [
+            [x, 1.555],
+            [x + dx * 0.16, 1.55 + (top - 1.55) * 0.53],
+            [x + dx, top],
+          ],
+          0.0045,
+          6,
+        )
+      }
+    }
+    wire(
+      [
+        [-1.183, 1.56],
+        [-1.16, 1.72],
+        [-1.078, 1.814],
+        [-1.035, 1.807],
+        [-1.04, 1.764],
+        [-1.079, 1.763],
+      ],
+      0.0057,
+      17,
+    )
+    wire(
+      [
+        [0.715, 1.56],
+        [0.743, 1.675],
+        [0.818, 1.732],
+        [0.836, 1.69],
+        [0.812, 1.673],
+      ],
+      0.0046,
+      14,
+    )
+    // Only the ascending line of the centre panel is clear.
+    wire(
+      [
+        [0.016, 1.557],
+        [0.342, 1.87],
+      ],
+      0.005,
+      2,
+    )
+    put(mergeGeometries(wires), bronze, 0x413934, 0, 0, 0, 1, 1, 1)
+  }
+  function display() {
+    // Dark shelf edges at y=1250 and 1318 in the scan. The hangers pass
+    // through the shelf corners and meet the underside of the transom.
+    for (const i of both) {
+      const x = i * 1.527
+      for (const y of [1.384, 1.636]) put(cube, bronze, 0x645548, x, y, -0.478, 0.495, 0.012, 0.315)
+      for (const dx of [-0.212, 0.212])
+        put(rod, bronze, black, x + dx, 1.5765, -0.461, 0.0035, 1.483, 0.0035)
+      put(cube, bronze, black, x, 2.321, -0.404, 0.554, 0.025, 0.166)
+    }
+    // The dark case and two small cards are visible behind the central V.
+    // Keep the top inside both angled facets.
+    put(cube, bronze, 0x443738, 0.015, 0.854, -0.544, 0.767, 0.04, 0.415)
+    put(cube, bronze, 0x312726, 0.096, 0.984, -0.657, 0.524, 0.22, 0.188)
+    put(cube, bronze, black, 0.096, 1.098, -0.657, 0.535, 0.012, 0.201)
+    for (const i of both) put(cube, stone, ivory, i * 0.139, 0.894, -0.345, 0.067, 0.042, 0.005, -0.27)
+    // Visible contours at native plate x=345,386,673,826,1170,1228.
+    // Neither the reflected contours nor these tints fix the material.
+    put(stem, ceramic, 0xac9f8a, -1.603, 0.835, -0.512, 0.056, 0.442, 0.056)
+    put(globular, ceramic, 0xf1ece0, -1.419, 0.835, -0.414, 0.092, 0.219, 0.092)
+    put(urn, ceramic, ivory, -0.334, 0.874, -0.446, 0.03, 0.191, 0.03)
+    put(urn, ceramic, 0x303657, 0.236, 0.874, -0.415, 0.056, 0.118, 0.056)
+    put(ball, bronze, 0xddcfaf, 0.236, 0.985, -0.415, 0.054, 0.033, 0.054)
+    put(stem, ceramic, 0x493830, 1.546, 0.835, -0.528, 0.069, 0.531, 0.069)
+    put(globular, ceramic, 0x30292b, 1.682, 0.835, -0.388, 0.066, 0.235, 0.066)
+    // The dark raised contour behind the centre case spans x=795–846.
+    put(urn, ceramic, 0x241d1c, 0.174, 1.104, -0.655, 0.1, 0.114, 0.094)
+    // Low pieces on the shelf at y=1318. Avoid the unresolved silhouettes
+    // on the shelf above, including the pale figures.
+    for (const x of [-1.666, -1.602, -1.536])
+      put(cube, stone, 0xd7cfbd, x, 1.429, -0.413, 0.05, 0.08, 0.013, -0.32, 0.1)
+    put(ball, ceramic, 0x756759, 1.675, 1.446, -0.423, 0.058, 0.064, 0.034, -0.49, -0.2)
+    for (const x of [1.559, 1.744]) put(ball, bronze, 0xad9e85, x, 1.412, -0.38, 0.022, 0.022, 0.022)
+    // Broad light and dark divisions visible behind the display. Depth
+    // beyond the showcases is not resolved. Leave that surface unmarked.
+    put(cube, stone, 0xded7c8, 0, 1.284, -1.492, 3.671, 0.529, 0.142)
+    put(cube, bronze, 0x443b35, 0, 1.555, -1.487, 3.671, 0.013, 0.15)
+    for (const x of [-1.274, -0.486, 0.512, 1.267])
+      put(cube, stone, 0xc9bfac, x, 2.44, -1.499, 0.096, 1.76, 0.129)
   }
   function endShop(delza: boolean) {
     const width = delza ? delzaFrame.width : 2.96
