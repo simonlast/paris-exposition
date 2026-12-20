@@ -142,7 +142,9 @@ test('Rol 751 · narrow corner panes framed in metal at every distance', () => {
       }
       g.updateMatrixWorld()
       const [metal, glass] = g.children.slice(-2)
-      const { x, y } = new T.Vector3(0, big ? 7.98 : 3.58, 0).applyMatrix4(g.matrixWorld).project(camera)
+      const { x, y } = new T.Vector3(0, big ? 7.875 : 3.58, 0)
+        .applyMatrix4(g.matrixWorld)
+        .project(camera)
       // Use the model's own centre and silhouette. This measures the lens
       // proportions independently of placement error in the registered photograph.
       const surfaceAt = (u) => {
@@ -180,7 +182,7 @@ test('The waist band and flared finial remain visible in the distant copies', ()
     for (const level of [0, 1, 2]) {
       const g = standard(large, level)
       const [metal, glass] = g.children.slice(-2)
-      const y = large ? 7.98 : 3.58,
+      const y = large ? 7.875 : 3.58,
         r = large ? 0.536 : 0.386
       function fromCorner(dy) {
         const h = y + r * dy
@@ -278,7 +280,7 @@ test('Principal lamps · daylight between basket stays with solid rim and shaft 
   for (const big of [true, false])
     for (const level of [1, 2]) {
       const metal = standard(big, level).children.at(-2)
-      const [y, r, width] = big ? [7.98, 0.536, 0.504] : [3.58, 0.386, 0.401]
+      const [y, r, width] = big ? [7.875, 0.536, 0.504] : [3.58, 0.386, 0.401]
       // Restrict the segment to the central basket, excluding the side lanterns.
       function blocked(x, h) {
         ray.set(new T.Vector3(x * width, y + h * r, width), new T.Vector3(0, 0, -1))
@@ -300,7 +302,7 @@ test('Principal lamps · no glazing bar projects through the groove above the ri
   for (const big of [true, false])
     for (const level of [1, 2]) {
       const metal = standard(big, level).children.at(-2)
-      const [y, r, width] = big ? [7.98, 0.536, 0.504] : [3.58, 0.386, 0.401]
+      const [y, r, width] = big ? [7.875, 0.536, 0.504] : [3.58, 0.386, 0.401]
       // The tightest section is between the lip and the roof. Checking
       // only the top vertices misses penetration halfway along the bar.
       for (const degrees of [32, 58]) {
@@ -339,6 +341,41 @@ test('Corner lamps share the glass at each density and retain the independent SW
       assert.deepEqual(a.index.array, b.index.array)
       for (const name in b.attributes)
         assert.deepEqual(a.attributes[name].array, b.attributes[name].array)
+    }
+  }
+})
+
+test('Rol 751 · main globe lies between the eave, the belt and the basket lip', () => {
+  const scene = new T.Scene()
+  bridgeCandelabra(scene)
+  const sw = scene.children.find((o) => o.isLOD && o.position.x < 0 && o.position.z > 0)
+  const camera = rolCamera()
+  scene.updateMatrixWorld()
+  sw.update(camera)
+  const [, metal, glass] = sw.levels[sw.getCurrentLevel()].object.children
+  const ray = new T.Raycaster()
+  ray.layers.set(closeCity)
+  // The wide lower panes and the taller pressed faces must both stay clear.
+  // Native scan columns clear of the two narrow corner stiles. Offsets
+  // sample the front edge of a broad dark band, not a rendered highlight.
+  for (const [x, lid, belt, lip] of [
+    [6960, 1330, 1446, 1515],
+    [7065, 1330, 1440, 1510],
+  ]) {
+    for (const [h, expected] of [
+      [lid - 10, metal],
+      [lid + 21, glass],
+      [belt - 18, glass],
+      [belt - 2, metal],
+      [belt + 20, glass],
+      [lip - 21, glass],
+      [lip - 6, metal],
+    ]) {
+      ray.setFromCamera(new T.Vector2(x / 4235 - 1, 1 - h / 3083.5), camera)
+      assert.ok(
+        ray.intersectObjects([metal, glass], false)[0]?.object === expected,
+        'Missing lamp section at ' + [x, h],
+      )
     }
   }
 })

@@ -7,89 +7,7 @@ import { pomoneArcade, pomoneSteps } from './model.ts'
 const { pitch, first, x, recess } = pomoneArcade
 const { width, center, north, south } = pomoneSteps
 
-// Compare the interval x=1874…2468 of A45587S with the right edge
-// of A47096S. In each bay, the dark ribbon crosses three warm discs,
-// then disappears behind the middle one. Rows of pale fragments pick
-// out the rims. Counts, profiles and individual colours are estimates.
-function wreaths() {
-  const pos: number[] = [],
-    colors: number[] = [],
-    idx: number[] = []
-  const color = new T.Color()
-  function vertex(x: number, y: number, z: number, tint: number) {
-    pos.push(x, y, z)
-    color.setHex(tint)
-    colors.push(color.r, color.g, color.b)
-  }
-  function course(
-    x: number,
-    y: number,
-    z: number,
-    r: number,
-    w: number,
-    n: number,
-    beads: boolean,
-    tint: number,
-    contrast: number,
-  ) {
-    const step = (Math.PI * 2) / n
-    function point(a: number, r: number, d: number, c: number) {
-      vertex(x + r * Math.cos(a), y + r * Math.sin(a), z + d, c)
-    }
-    for (let i = 0; i < n; i++) {
-      const t = i * step,
-        k = pos.length / 3
-      const c = (i * 13) % 7 < 3 ? tint : contrast
-      const s = beads ? 0.346 : 0.5
-      point(t - step * s, r - w, 0, c)
-      point(t - step * s, r + w, 0, c)
-      point(t + step * s, r + w, 0, c)
-      point(t + step * s, r - w, 0, c)
-      if (beads) {
-        point(t, r, 0.022, c)
-        idx.push(k, k + 1, k + 4, k + 1, k + 2, k + 4, k + 2, k + 3, k + 4, k + 3, k, k + 4)
-      } else {
-        idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
-        if (w > 0.06) {
-          const depth = 0.334 - z
-          point(t - step * s, r - w, depth, 0x382f29)
-          point(t - step * s, r + w, depth, 0x382f29)
-          point(t + step * s, r + w, depth, 0x382f29)
-          point(t + step * s, r - w, depth, 0x382f29)
-          idx.push(k + 5, k + 6, k + 2, k + 5, k + 2, k + 1, k + 7, k + 4, k, k + 7, k, k + 3)
-        }
-      }
-    }
-  }
-  for (let k = 0; k < 4; k++) {
-    const x = (k * pitch) / 4,
-      y = k === 0 ? 4.939 : 5.062,
-      r = k === 0 ? 0.555 : 0.659,
-      z = k === 2 ? 0.377 : k === 0 ? 0.358 : 0.353
-    course(x, y, z, r - 0.046, 0.103, 36, false, 0x413737, 0x433933)
-    course(x, y, z + 0.001, r - 0.046, 0.015, 36, false, 0xb29b6a, 0x826946)
-    // Spandrel ornaments visible through the upper half of the hoops.
-    for (let i = 0; i < 28; i++) {
-      const a = 0.278 + (2.584 * i) / 27,
-        k = pos.length / 3
-      const t = 0x796044 + ((i * 19) % 5) * 0x070502
-      function tessera(q: number, radius: number, d: number, tint: number) {
-        vertex(x + Math.cos(q) * radius, y + Math.sin(q) * radius, d, tint)
-      }
-      const inner = r - 0.261 + 0.024 * Math.cos(i * 2)
-      tessera(a - 0.047, inner, 0.335, t)
-      tessera(a - 0.047, r - 0.146, 0.335, t)
-      tessera(a + 0.047, r - 0.146, 0.335, t)
-      tessera(a + 0.047, inner, 0.335, t)
-      tessera(a, r - 0.199, 0.369, t)
-      idx.push(k, k + 1, k + 4, k + 1, k + 2, k + 4, k + 2, k + 3, k + 4, k + 3, k, k + 4)
-    }
-    if (k === 2) course(x, y, z - 0.0005, r - 0.047, 0.087, 42, true, 0xc8a776, 0xa88558)
-    else {
-      course(x, y, z - 0.0005, r + 0.014, 0.034, 52, true, 0xbda76d, 0xb69760)
-      course(x, y, z - 0.0005, r - 0.106, 0.032, 42, true, 0xc7a66e, 0x9a794b)
-    }
-  }
+function ornament(pos: number[], colors: number[], idx: number[]) {
   const g = new T.BufferGeometry()
   g.setIndex(idx)
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
@@ -97,6 +15,228 @@ function wreaths() {
   g.computeVertexNormals()
   return g
 }
+
+// A45587S, rectified between piers at z=116.94,121.48 and 126.02.
+// A47096S confirms the two rows on the flanking hoops and uninterrupted
+// dark tie except at the left stroke of the broad central wreath.
+// Individual bead counts, projection and colours are inferred.
+function wreaths() {
+  const pos: number[] = [],
+    colors: number[] = [],
+    idx: number[] = []
+  const color = new T.Color()
+  function vertex(x: number, y: number, z: number, tint: number, intensity = 1) {
+    pos.push(x, y, z)
+    color.setHex(tint).multiplyScalar(intensity)
+    colors.push(color.r, color.g, color.b)
+    return pos.length / 3 - 1
+  }
+  function strip(u: number, y: number, z: number, w: number, h: number, c: number) {
+    const v = vertex(u, y, 0.335, c)
+    vertex(u + w, y, w < h ? z : 0.335, c)
+    vertex(u + w, y + h, z, c)
+    vertex(u, y + h, w < h ? 0.335 : z, c)
+    idx.push(v, v + 1, v + 2, v, v + 2, v + 3)
+  }
+  // Front face of the fascia is at 336 mm. Continue the pier lattice
+  // across its field with fine crossing fillets beneath the dark tie.
+  for (let j = 0; j < 62; j++) strip((j * pitch) / 62, 4.334, 0.339, 0.012, 1.53, 0x917c64)
+  for (let j = 0; j < 21; j++) strip(0, 4.34 + j * 0.073, 0.34, pitch, 0.012, 0x9b866b)
+
+  function hoop(cx: number, y: number, r: number, course: number, level: number) {
+    function at(a: number, R: number, z: number, tint: number, power = 1) {
+      return vertex(cx + R * Math.cos(a), y + R * Math.sin(a), z, tint, power)
+    }
+    const tau = Math.PI * 2
+    // Closed dark beds. The thin contrasting divider sits between rows.
+    for (let i = 0; i < 32; i++) {
+      const a = (tau * i) / 32
+      const n = at(a, r - 0.094, 0.335, 0x53484b)
+      at(a, r - 0.091, level, 0x594b48)
+      at(a, r + 0.091, level, 0x594b48)
+      at(a, r + 0.094, 0.335, 0x53484b)
+      const next = i === 31 ? n - 31 * 4 : n + 4
+      for (let j = 0; j < 3; j++) {
+        const p = n + j,
+          q = next + j
+        idx.push(p, p + 1, q + 1, p, q + 1, q)
+      }
+    }
+    for (let i = 0; i < 32; i++) {
+      const a = (tau * i) / 32
+      const v = at(a, r - 0.012, level - 0.001, 0x948561)
+      at(a, r, level + 0.008, 0xd1bf97)
+      at(a, r + 0.012, level - 0.001, 0x948561)
+      const next = i === 31 ? v - 93 : v + 3
+      idx.push(v, v + 1, next + 1, v, next + 1, next, v + 1, v + 2, next + 2, v + 1, next + 2, next + 1)
+    }
+    for (const side of [-1, 1]) {
+      const n = course + 4 * side
+      for (let i = 0; i < n; i++) {
+        const a = ((i + 0.23 * side) * tau) / n,
+          R = r + side * 0.05
+        const tint = (i * 19 + course) % 7 < 3 ? 0xbca579 : 0xd6c39a
+        const v = at(a, R, level + 0.022, tint)
+        for (let k = 0; k < 5; k++) {
+          const phi = (tau * k) / 5 + i * 0.48
+          at(a + (0.028 * Math.sin(phi)) / R, R + 0.031 * Math.cos(phi), level - 0.001, tint, 0.79)
+        }
+        for (let k = 0; k < 5; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 5))
+      }
+    }
+    // Smaller warm pieces on the inside of the upper arcs.
+    for (let i = 0; i < 20; i++) {
+      const a = 0.238 + 0.14 * i,
+        R = r - 0.148 + 0.01 * Math.cos(i * 2.45)
+      const tint = i % 3 ? 0xae9878 : 0x92785b
+      const v = at(a, R, 0.366, tint)
+      at(a - 0.063, r - 0.09, 0.341, tint)
+      at(a + 0.063, r - 0.09, 0.341, tint)
+      at(a + 0.053, R - 0.042, 0.336, tint)
+      at(a - 0.053, R - 0.042, 0.336, tint)
+      for (let k = 0; k < 4; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 4))
+    }
+  }
+  hoop(0, 4.872, 0.478, 34, 0.366)
+  hoop(pitch * 0.25 - 0.085, 5.075, 0.575, 42, 0.352)
+  hoop(pitch * 0.75 - 0.095, 5.075, 0.575, 42, 0.352)
+
+  const cx = pitch * 0.5 - 0.09
+  // The left edge of the middle wreath crosses in front of the darker
+  // band, the right edge falls behind. Relief depth follows that weave.
+  const woven = (a: number) => 0.358 + 0.075 * Math.max(0, -Math.cos(a))
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12
+    const at = (r: number, z: number) =>
+      vertex(cx + r * Math.cos(a), 5.074 + r * Math.sin(a), z, 0x897256)
+    const n = at(0.486, 0.335)
+    at(0.493, woven(a) - 0.009)
+    at(0.656, woven(a) - 0.009)
+    at(0.662, 0.335)
+    const next = i === 23 ? n - 23 * 4 : n + 4
+    for (let j = 0; j < 3; j++) {
+      const p = n + j,
+        q = next + j
+      idx.push(p, p + 1, q + 1, p, q + 1, q)
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16
+    const height = woven(a)
+    const tint = i % 5 < 2 ? 0xb69e7c : 0xd2c09f
+    const petal = (b: number, r: number, d: number, c: number, power = 1) =>
+      vertex(cx + r * Math.cos(b), 5.074 + r * Math.sin(b), height + d, c, power)
+    const v = petal(a, 0.574, 0.019, tint)
+    petal(a - 0.105, 0.54, -0.008, tint, 0.73)
+    petal(a + 0.057, 0.474 + 0.024 * Math.sin(i * 2.11), -0.015, tint, 0.71)
+    petal(a + 0.105, 0.54, -0.008, tint, 0.73)
+    petal(a + 0.095, 0.647, -0.012, tint, 0.71)
+    petal(a - 0.056, 0.695 + 0.04 * Math.cos(i * 1.42), -0.006, tint, 0.73)
+    petal(a - 0.095, 0.647, -0.012, tint, 0.73)
+    for (let k = 0; k < 6; k++) idx.push(v, v + 1 + ((k + 1) % 6), v + 1 + k)
+  }
+  // An inner fan rises above the ribbon in the centre of the brighter ring.
+  for (let i = 0; i < 18; i++) {
+    const a = 0.128 + i * 0.168
+    const add = (b: number, r: number, z: number, c: number) =>
+      vertex(cx + r * Math.cos(b), 5.074 + r * Math.sin(b), z, c)
+    const v = add(a, 0.361, 0.369, 0x947a55)
+    add(a - 0.082, 0.468, 0.335, 0x79603e)
+    add(a + 0.082, 0.468, 0.335, 0xb4986b)
+    add(a + 0.046, 0.277, 0.335, 0x867458)
+    add(a - 0.046, 0.277, 0.335, 0x75624b)
+    for (let k = 0; k < 4; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 4))
+  }
+  return ornament(pos, colors, idx)
+}
+
+// Both plates resolve an overhanging cluster at the grid head. Drooping
+// side tips and a separate compact lower cluster are clear. Smaller lobes
+// and the way they meet the backing grid are estimates.
+function capitals() {
+  const pos: number[] = [],
+    colors: number[] = [],
+    idx: number[] = []
+  const color = new T.Color()
+  function point(u: number, y: number, d: number, tint: number, gain: number) {
+    pos.push(u, y, d)
+    color.setHex(tint).multiplyScalar(gain)
+    colors.push(color.r, color.g, color.b)
+    return pos.length / 3 - 1
+  }
+  function blade(
+    x: number,
+    y: number,
+    dx: number,
+    h: number,
+    z: number,
+    r: number,
+    d: number,
+    tint: number,
+  ) {
+    const L = Math.hypot(dx, h)
+    const s = point(x, y, 0.307, tint, 0.49)
+    for (const [t, width] of [
+      [0.3, 0.61],
+      [0.61, 1],
+      [0.78, 0.59],
+    ]) {
+      for (let i = 0; i < 6; i++) {
+        const a = ((i + 0.5) * Math.PI) / 3
+        const w = r * width * Math.cos(a)
+        const depth =
+          0.307 + (z - 0.307) * Math.sin(t * 1.81) + d * width * Math.sin(a) * (i === 1 ? 1.28 : 0.79)
+        point(
+          x + dx * (1.46 * t - 0.46 * t * t) + (w * h) / L,
+          y - t * h + (w * dx) / L + 0.042 * width * Math.sin(a),
+          depth,
+          tint,
+          0.62 + (i === 1 ? 0.71 : 0.33) * Math.sin(a),
+        )
+      }
+    }
+    const end = point(x + dx, y - h, z + 0.028, tint, 0.79)
+    for (let j = 0; j < 6; j++) {
+      const p = s + 1 + j,
+        q = s + 1 + ((j + 1) % 6)
+      idx.push(s, q, p)
+      for (const i of [0, 6]) idx.push(p + i, q + i, p + i + 6, q + i, q + i + 6, p + i + 6)
+      idx.push(p + 12, q + 12, end)
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3; j++) {
+      const k = j / 2
+      blade(
+        side * (0.045 + 0.088 * k),
+        3.72 - 0.12 * k,
+        side * (0.063 + 0.147 * k),
+        0.51 + 0.061 * k,
+        0.449,
+        0.079,
+        0.088,
+        j === 1 ? 0xa8896a : 0xa08772,
+      )
+    }
+    for (let j = 0; j < 2; j++) {
+      blade(
+        side * (0.019 + 0.053 * j),
+        3.695 - 0.034 * j,
+        side * (0.094 + 0.117 * j),
+        0.407 + 0.044 * j,
+        0.525,
+        0.103,
+        0.087,
+        j ? 0xb39972 : 0xac947a,
+      )
+    }
+    blade(side * 0.05, 3.014, side * 0.051, 0.232, 0.398, 0.069, 0.062, 0xb99f70)
+  }
+  blade(0, 3.737, 0, 0.492, 0.556, 0.079, 0.065, 0xac9679)
+  blade(0, 3.022, 0, 0.197, 0.438, 0.064, 0.062, 0xc8a879)
+  return ornament(pos, colors, idx)
+}
+
 function gallery(scene: T.Scene, court: T.Texture) {
   const frame = new T.Group()
   frame.position.set(x, 0, first)
@@ -104,9 +244,22 @@ function gallery(scene: T.Scene, court: T.Texture) {
   frame.name = 'Gallery'
   const ring = new T.InstancedMesh(
     wreaths(),
-    new T.MeshStandardMaterial({ roughness: 0.67, metalness: 0.19, vertexColors: true }),
+    new T.MeshStandardMaterial({ roughness: 0.57, metalness: 0.28, vertexColors: true }),
     5,
   )
+  // Preserve hot ridges on exposed metal, while the darker grooves
+  // and underlying wire have a softer, broader highlight.
+  ring.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <metalnessmap_fragment>',
+      `
+      #include <metalnessmap_fragment>
+      float burnish=smoothstep(.23,.6,diffuseColor.r);
+      metalnessFactor=.18+.23*burnish;
+      roughnessFactor=.635-.147*burnish;
+    `,
+    )
+  }
   const glass = new T.MeshStandardMaterial({ roughness: 0.224, metalness: 0.093, color: 0x4e4b46 })
   glass.onBeforeCompile = (s) => {
     s.uniforms.court = { value: court }
@@ -193,6 +346,11 @@ function gallery(scene: T.Scene, court: T.Texture) {
     mesh.receiveShadow = true
     frame.add(mesh)
   }
+  const flowers = new T.InstancedMesh(capitals(), ring.material, 6)
+  for (let i = 0; i <= 5; i++) flowers.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
+  flowers.userData.customFinish = true
+  flowers.castShadow = flowers.receiveShadow = true
+  frame.add(flowers)
   scene.add(frame)
 }
 

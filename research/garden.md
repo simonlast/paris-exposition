@@ -44,3 +44,14 @@ node --test tests/garden.test.mjs tests/pomone.test.mjs
 ```
 
 Set `PYTHON` to select a Python executable. A first argument to the capture command writes an alternate WebP for comparison. Inspect [across the terrace](https://simonlast.org/paris-exposition/#0,48.34,128.29,1.72,90,0,0,-1,explore), [under the roof](https://simonlast.org/paris-exposition/#0,52.45,129.37,1.72,65,-4,0,-1,explore) and [toward the end opening](https://simonlast.org/paris-exposition/#0,52.9,127.91,1.72,160,0,0,-1,explore). Compare side by side with A45587S and check the A47152S street view for any new obstruction.
+
+
+## The covered walk ornament
+
+On [the June plate](../public/photos/full/A45587S.jpg), inspect x = 1874–2468 at y = 888–1145. [The September plate](../public/photos/full/A47096S.jpg), x = 2090–2490 at y = 760–932, confirms the repeated thin grid, paired rows of beads on the flanking hoops and the dark tie crossing the small lower ring. The left edge of the broad middle wreath covers that tie. The right edge falls behind it. On the piers the hanging tips form a dark central gap above a shorter cluster and a tall grille with three openings across. The counts, radii, hidden surfaces, folds and metallic finish are interpretations. A lamp or a particular flower species cannot be identified.
+
+Rectifying the June strip onto x = 51.544 m at 120 px/m gives a dark band near 4.88 m, about 0.20 m high. To repeat, for each height from 4.77 to 5.24 m average green over z = 121.94–124.84 m, then take the outer limits below 30% of that profile’s range above minimum. The trial gave 4.89 m and 0.22 m. Relative placement matters more than absolute height here. [The CPU test](../tests/garden.test.mjs) traces the actual intersections of the dark strip and the two sides of the central wreath. The lower test follows the overhang and the opening between the two clusters.
+
+At native scale, after a Gaussian blur of 1.15 pixels on both images, the mean absolute green difference in x = 1790–2440, y = 895–1109 fell from 32.2 to 21.9 levels. The partly silhouetted capital at x = 1814–1886, y = 1200–1274 went from 45.9 to 46.7 and remains uncertain against the different background. The nearer cap at x = 2436–2497, y = 1124–1215 went from 40.0 to 37.7. These are same-view comparative checks, sensitive to exposure and framing.
+
+[Inspect the projecting tips](https://simonlast.org/paris-exposition/#0,49.8,125.95,1.72,90,38,0,-1,explore) and [look along the frieze](https://simonlast.org/paris-exposition/#0,48.32,130.85,1.72,41,29,0,-1,explore). The first trial kept the board too dark and the hanging tips uniformly rounded. Folding the front ridges and changing their roughness kept highlights visible in sunlight. A 0.6 mm strafe at z = 125.5–126.4 in 0.1 m increments, 1280 × 950, increased peak single-pixel green variation from 106 to 139. The worst fraction moving over 22 levels fell from 0.421% to 0.252%. All ten returns to the same pose agreed.

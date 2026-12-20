@@ -11,14 +11,18 @@ export async function checkDeckLight(page) {
     return [x, y, z]
   }
   const cases = [
-    ['above', point(-42, 0, 2), point(42, 0, 3), 0],
+    ['above', point(-42, 0, 2), point(42, 0, 3), 0, 0],
+    ['level', point(26, 0, -2), point(26, 41, -2), 0, 0.5],
+    ['descending', point(26, 0, 4), point(26, 41, waterLevel), 0, 0.5],
+    ['folded', point(26, 0, 2 * waterLevel - 4), point(26, 41, 4), 0, 0.5],
+    ['asymmetric', point(26, 0, 2 * waterLevel - 1), point(26, 41, -6), 0, 8 / 11],
     ['central', point(0, 0), point(0, 47), 1],
     ['outside', point(24, 0), point(24, 47), 0],
     ['width', point(-40, 12), point(40, 12), railOffset / 40],
     ['length', point(7, -70), point(7, 70), halfSpan / 70],
     ['return', point(7, 70), point(7, -70), halfSpan / 70],
-    ['west', point(-23, 0), point(-23, 10), 1, [1, 1, 0]],
-    ['east', point(19, 0), point(19, 10), 0, [1, 1, 0]],
+    ['west', point(-23, 0), point(-23, 10), 1, 1, [1, 1, 0]],
+    ['east', point(19, 0), point(19, 10), 0, 1, [1, 1, 0]],
     // Both legs count. The first half of this ray is below the water
     // in mirror coordinates but wholly below the deck in real space.
     ['reflection', point(-40, 12, 2 * waterLevel + 4), point(40, 12), railOffset / 40],
@@ -40,7 +44,7 @@ export async function checkDeckLight(page) {
         gl.FRAGMENT_SHADER,
         'uniform vec3 cameraPosition, endPoint; out vec4 value;\n' +
           source +
-          'void main(){value=vec4(shadeFraction(cameraPosition,endPoint-cameraPosition),0.,0.,1.);}',
+          'void main(){value=vec4(shadeFraction(cameraPosition,endPoint-cameraPosition),basinSegment(cameraPosition.y,endPoint.y-cameraPosition.y),0.,1.);}',
       )
       gl.linkProgram(program)
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
@@ -48,21 +52,26 @@ export async function checkDeckLight(page) {
       const uniform = (name, v) => gl.uniform3fv(gl.getUniformLocation(program, name), v)
       const pixel = new Uint8Array(4)
       gl.disable(gl.DITHER)
-      return cases.map(([, from, to, , sun = [0, 1, 0]]) => {
+      return cases.map(([, from, to, , , sun = [0, 1, 0]]) => {
         uniform('cameraPosition', from)
         uniform('endPoint', to)
         uniform('solarDirection', sun)
         gl.drawArrays(gl.POINTS, 0, 1)
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
-        return pixel[0] / 255
+        return [pixel[0] / 255, pixel[1] / 255]
       })
     },
     { source: airGLSL, cases },
   )
-  cases.forEach(([label, , , expected], i) =>
+  cases.forEach(([label, , , expected, basin = 1], i) => {
+    const [deck, layer] = result[i]
     assert.ok(
-      Math.abs(result[i] - expected) < 1 / 255,
-      'Projected deck light ' + label + ' measured ' + result[i] + ' expected ' + expected,
-    ),
-  )
+      Math.abs(deck - expected) < 1 / 255,
+      'Projected deck light ' + label + ' measured ' + deck + ' expected ' + expected,
+    )
+    assert.ok(
+      Math.abs(layer - basin) < 1 / 255,
+      'Basin ray ' + label + ' measured ' + layer + ' expected ' + basin,
+    )
+  })
 }

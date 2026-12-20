@@ -52,7 +52,7 @@ export function pairedShop(
   }
   if (south) bar(stucco, 0xf1e7d3, inner * 2.4775 - offset, 3.763, -0.24, 0.795, 0.12, 0.462)
   bar(stone, 0xbdb2a1, 0, 0.186, -0.058, width + 0.195, 0.089, 0.595)
-  bar(stone, 0x403a36, 0, 1.86, -1.58, width + 0.097, 3.72, 0.04)
+  bar(stone, south && !index ? 0x1a1416 : 0x403a36, 0, 1.86, -1.58, width + 0.097, 3.72, 0.04)
   bar(stone, 0x635949, 0, 3.665, -0.754, width, 0.065, 1.628)
   bar(stone, 0x514840, 0, 0.255, -0.768, width, 0.056, 1.578)
   put(plane, glass, 0xffffff, offset, 1.939, 0.01, width, 3.322, 1)
@@ -96,14 +96,14 @@ export function pairedShop(
     put(ecker, m.opal, 0xe3d5c4, offset + x, 2.562, 0.023, 0.401, 1.647, 0.026)
     // A47154. Top rail and the pale return at left.
     bar(stone, 0xd7d0c0, -0.35, 3.54, -0.071, 2.736, 0.094, 0.127)
-    bar(stone, 0xdad1c4, -0.614, 1.907, -0.866, 2.417, 3.288, 0.039, 0.484)
+    bar(stone, 0x332628, -1.705, 1.937, -0.794, 0.09, 3.396, 1.543)
+    bar(stone, 0xe7dfcc, -1.513, 1.937, -0.047, 0.373, 3.396, 0.064)
+    bar(stone, 0xe7dfcc, -1.493, 1.937, -0.542, 0.349, 3.396, 0.97)
     bar(stone, 0xb8af9a, -0.297, 0.315, -0.733, 2.78, 0.057, 1.39)
-    const cloth = new T.MeshStandardMaterial({ roughness: 0.86, vertexColors: true, side: T.DoubleSide })
-    const cx = -0.357
-    put(mantle(), cloth, 0xffffff, offset + cx, 0, -0.534, 1, 1, 1)
-    metal(cx, 0.361, -0.534, 0.289, 0.036, 0.218, trim)
-    metal(cx, 1.101, -0.534, 0.027, 1.475, 0.031, trim)
-    metal(cx + 0.025, 1.838, -0.534, 0.168, 0.026, 0.134, trim)
+    const cloth = new T.MeshStandardMaterial({ roughness: 0.69, vertexColors: true, side: T.DoubleSide })
+    const cx = -0.534
+    put(mantle(), cloth, 0xffffff, offset + cx, 0, -0.534, 1, 1, 1, 0, 0, 0.974)
+    metal(cx, 0.351, -0.534, 0.154, 0.016, 0.15, trim)
   } else if (index === 1) {
     // A45530 x222–397. Right-hand panel, inset sill, narrow trim
     // and upper recess in the dark storefront across the street.
@@ -277,56 +277,214 @@ function eckerLetters() {
 }
 const ecker = eckerLetters()
 
-// Only the garment is modelled. The light fold, dark right return and
-// irregular hem can be distinguished. Hidden stand and fastening estimated.
+// A47154 (1318–1393,1249–1470). One thin support, a russet taper, two
+// long unequal folds and a turned-up collar. The journal describes a
+// mannequin, but the face, back of the garment and its cut are unresolved.
 function mantle() {
-  const rows = [
-    [0.04, 1.865, 0.097, 0.091],
-    [0.038, 1.851, 0.133, 0.116],
-    [0.03, 1.824, 0.136, 0.118],
-    [0.02, 1.791, 0.109, 0.086],
-    [0.001, 1.74, 0.205, 0.127],
-    [-0.008, 1.681, 0.244, 0.123],
-    [-0.016, 1.563, 0.244, 0.131],
-    [-0.025, 1.428, 0.238, 0.156],
-    [-0.041, 1.227, 0.274, 0.179],
-    [-0.061, 0.977, 0.299, 0.16],
-    [-0.072, 0.828, 0.304, 0.142],
-  ]
   const pos: number[] = [],
     rgb: number[] = [],
     idx: number[] = []
-  const n = 52
-  rows.forEach(([offset, y, rx, rz], j) => {
-    const t = j / (rows.length - 1)
-    for (let i = 0; i < n; i++) {
-      const a = (2 * Math.PI * i) / n,
-        u = Math.cos(a),
-        v = Math.sin(a)
-      const edge = Math.exp(-120 * (u + 0.31 - t * 0.12) ** 2) * Math.max(v, 0)
-      const pleat = Math.cos(10 * a + u * 0.68 + 2.7 * t) + 0.22 * Math.cos(20 * a - t * 0.9)
-      const seam = Math.exp(-((y - 1.72 - 0.128 * u) ** 2) * 580) * Math.max(0, v)
-      const lift = 0.022 * pleat * (0.6 + t) + 0.043 * edge + 0.027 * seam
-      pos.push(
-        offset + (rx + lift) * u,
-        y + (-0.07 * u + 0.019 * pleat - 0.079 * v) * t ** 8,
-        (rz + lift) * v,
-      )
-      const shade = 0.79 + 0.145 * pleat + 0.06 * edge + 0.12 * seam
-      const c = new T.Color(
-        u < -0.64 ? 0x86755e : u < -0.46 ? 0x453932 : edge > 0.14 ? 0xe0d1b8 : 0xd0c4ac,
-      ).multiplyScalar(shade)
-      rgb.push(c.r, c.g, c.b)
-      if (j) {
-        const b = (j - 1) * n + i,
-          d = (j - 1) * n + ((i + 1) % n)
-        idx.push(b, d, b + n, b + n, d, d + n)
+  const cream = 0xf1ecdc,
+    tan = 0x776758,
+    deep = 0x483833
+  // Each horizontal section gives the centre, two radii and diffuse colour.
+  function loft(n: number, rows: number[][], tweak?: (a: number, p: T.Vector3, t: number) => void) {
+    const first = pos.length / 3
+    for (const [j, [x, y, z, rx, rz, col]] of rows.entries()) {
+      const c = new T.Color(col)
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n,
+          p = new T.Vector3(x + rx * Math.sin(a), y, z + rz * Math.cos(a))
+        tweak?.(a, p, j / (rows.length - 1))
+        pos.push(p.x, p.y, p.z)
+        rgb.push(c.r, c.g, c.b)
+        if (j) {
+          const b = first + (j - 1) * n + i,
+            d = first + (j - 1) * n + ((i + 1) % n)
+          idx.push(b, b + n, d, b + n, d + n, d)
+        }
       }
     }
-  })
+    const end = first + n * (rows.length - 1)
+    for (const ix of [first, end]) {
+      const center = new T.Vector3(),
+        v = pos.length / 3
+      for (let k = 0; k < n; k++) center.add(new T.Vector3().fromArray(pos, (ix + k) * 3))
+      center.divideScalar(n)
+      center.y += ix === first ? -0.005 : 0.019
+      pos.push(center.x, center.y, center.z)
+      rgb.push(...rgb.slice(ix * 3, ix * 3 + 3))
+      for (let k = 0; k < n; k++)
+        if (ix === first) idx.push(v, ix + k, ix + ((k + 1) % n))
+        else idx.push(v, ix + ((k + 1) % n), ix + k)
+    }
+  }
+  // The pale base flares behind the glazing rail. The post meets the
+  // narrow tip and carries through to the inside of the exposed core.
+  loft(20, [
+    [0, 0.57, 0, 0.012, 0.012, tan],
+    [0, 0.432, 0, 0.012, 0.012, cream],
+    [0, 0.411, 0, 0.017, 0.017, cream],
+    [0, 0.393, 0, 0.032, 0.032, cream],
+    [0, 0.374, 0, 0.071, 0.071, cream],
+    [0, 0.368, 0, 0.102, 0.102, cream],
+    [0, 0.358, 0, 0.107, 0.107, tan],
+  ])
+  // Plain, undecorated display form.
+  loft(32, [
+    [0.123, 2.067, 0, 0.009, 0.011, cream],
+    [0.123, 2.062, 0, 0.031, 0.039, cream],
+    [0.121, 2.048, 0, 0.06, 0.067, cream],
+    [0.118, 2.017, 0, 0.079, 0.088, cream],
+    [0.114, 1.967, 0, 0.086, 0.095, cream],
+    [0.108, 1.927, 0.007, 0.082, 0.098, cream],
+    [0.095, 1.889, 0.01, 0.068, 0.085, tan],
+    [0.078, 1.853, 0, 0.057, 0.056, tan],
+    [0.045, 1.729, 0, 0.057, 0.055, tan],
+  ])
+  loft(32, [
+    [0, 1.8, 0, 0.079, 0.068, deep],
+    [0, 1.64, 0, 0.163, 0.092, deep],
+    [0, 1.23, 0, 0.101, 0.095, deep],
+    [0, 0.63, 0, 0.057, 0.051, 0x724530],
+    [0, 0.492, 0, 0.049, 0.061, 0x8b5034],
+    [0, 0.48, 0, 0.042, 0.051, cream],
+    [0, 0.452, 0, 0.036, 0.046, cream],
+  ])
+  // Long falling cloth with a slight flare and a folded hem.
+  loft(
+    76,
+    [
+      [0.037, 1.805, 0, 0.078, 0.053, tan],
+      [0.029, 1.781, 0, 0.134, 0.097, cream],
+      [0.021, 1.75, 0, 0.188, 0.131, cream],
+      [0.014, 1.715, 0, 0.21, 0.131, cream],
+      [0.012, 1.65, 0, 0.201, 0.135, cream],
+      [0.004, 1.59, 0.01, 0.188, 0.135, cream],
+      [0.003, 1.526, 0.012, 0.179, 0.142, cream],
+      [0, 1.41, 0.008, 0.176, 0.133, cream],
+      [0, 1.27, 0.009, 0.179, 0.129, cream],
+      [0.001, 1.1, 0.013, 0.197, 0.13, cream],
+      [0.003, 0.983, 0.014, 0.204, 0.139, cream],
+      [0.004, 0.903, 0.014, 0.208, 0.144, cream],
+      [0.006, 0.798, 0.012, 0.213, 0.145, cream],
+      [0.007, 0.726, 0.01, 0.219, 0.15, cream],
+      [0.007, 0.718, 0.01, 0.22, 0.15, tan],
+      [0.007, 0.714, 0.01, 0.216, 0.144, tan],
+    ],
+    (a, p, t) => {
+      const u = Math.sin(a),
+        v = Math.cos(a)
+      const fl =
+        0.019 * Math.cos(8 * a + u * 1.3 + 2.4 * t) +
+        0.012 * Math.cos(13 * a - 3.1 * t) +
+        0.005 * Math.cos(19 * a + 6 * t)
+      p.x += fl * u
+      p.z += fl * v
+      p.y += (0.036 * v - 0.018 * Math.cos(a * 3) + 0.42 * fl - 0.068 * u) * Math.pow(t, 5)
+    },
+  )
+  // A short overfold covers the joins at both shoulders.
+  loft(
+    64,
+    [
+      [0.036, 1.82, 0.0, 0.105, 0.092, tan],
+      [0.025, 1.797, 0.0, 0.153, 0.138, cream],
+      [0.016, 1.752, 0.014, 0.225, 0.153, cream],
+      [0.009, 1.718, 0.022, 0.247, 0.156, cream],
+      [0.009, 1.709, 0.017, 0.224, 0.142, tan],
+      [0.015, 1.69, 0, 0.173, 0.085, tan],
+    ],
+    (a, p) => {
+      p.y += 0.035 * Math.sin(a) - 0.048 * Math.sin(a) ** 2 + 0.014 * Math.cos(8 * a)
+      p.z += 0.012 * Math.sin(10 * a)
+    },
+  )
+  // The raised edge stands proud at the right and wraps below the form.
+  loft(
+    56,
+    [
+      [0.085, 1.873, 0, 0.091, 0.095, deep],
+      [0.093, 1.916, -0.01, 0.101, 0.105, tan],
+      [0.096, 1.931, -0.011, 0.12, 0.119, cream],
+      [0.095, 1.924, -0.011, 0.133, 0.129, cream],
+      [0.087, 1.904, 0, 0.142, 0.136, cream],
+      [0.074, 1.857, 0, 0.15, 0.151, cream],
+      [0.056, 1.807, 0.015, 0.154, 0.154, tan],
+      [0.047, 1.764, 0.015, 0.142, 0.143, tan],
+      [0.045, 1.707, 0.01, 0.122, 0.111, tan],
+    ],
+    (a, p, t) => {
+      p.y += (0.057 * Math.sin(a) - 0.051 * Math.cos(a)) * (1 - 0.55 * t) + 0.008 * Math.sin(5 * a + t)
+    },
+  )
+  // Unequal pendant sides. Lift the outermost fold above each elbow.
+  for (const s of [-1, 1]) {
+    loft(
+      36,
+      [
+        [0.01 + 0.138 * s, 1.748, -0.012, 0.027, 0.045, tan],
+        [0.01 + 0.157 * s, 1.722, -0.011, 0.076, 0.08, cream],
+        [0.01 + 0.193 * s, 1.677, -0.008, 0.081, 0.095, tan],
+        [0.01 + 0.21 * s, 1.62, 0, 0.086, 0.098, tan],
+        [0.01 + 0.232 * s, 1.568, 0.009, 0.093, 0.099, cream],
+        [0.01 + 0.24 * s, 1.539, 0.011, 0.095, 0.105, tan],
+        [0.01 + 0.245 * s, 1.513, 0.022, 0.095, 0.117, cream],
+        [0.01 + 0.239 * s, 1.481, 0.026, 0.091, 0.113, tan],
+        [0.01 + 0.23 * s, 1.457, 0.017, 0.083, 0.103, tan],
+        [0.01 + 0.229 * s, 1.409, 0, 0.068, 0.081, tan],
+        [0.01 + 0.228 * s, 1.361, -0.009, 0.066, 0.082, tan],
+        [0.01 + 0.225 * s, 1.26, -0.021, 0.064, 0.082, tan],
+        [0.01 + 0.227 * s, 1.057, -0.018, 0.068, 0.094, cream],
+        [0.01 + 0.236 * s, 0.86, -0.001, 0.069, 0.076, cream],
+        [0.01 + 0.239 * s, 0.833, 0, 0.073, 0.083, deep],
+        [0.01 + 0.239 * s, 0.796, 0, 0.065, 0.078, deep],
+      ],
+      (a, p, t) => {
+        p.x +=
+          0.012 * Math.sin(7 * a + 3 * t) + 0.015 * s * t * t + (s < 0 ? 0.05 * Math.min(1, 3 * t) : 0)
+        p.z += 0.016 * Math.sin(5 * a + 7 * t)
+        p.y +=
+          0.054 * Math.sin(s * a + 0.53) * Math.exp(-27 * (t - 0.37) ** 2) -
+          0.011 * Math.sin(3 * a) * t -
+          (0.088 * s + 0.066) * t
+      },
+    )
+  }
+  // The front lengths fall diagonally, one reaching lower than the other.
+  for (const side of [-1, 1]) {
+    loft(
+      24,
+      [
+        [0.045 + side * 0.045, 1.771, 0.087, 0.024, 0.047, tan],
+        [0.041 + side * 0.049, 1.72, 0.121, 0.036, 0.047, cream],
+        [0.028 + side * 0.059, 1.671, 0.138, 0.036, 0.038, cream],
+        [0.016 + side * 0.063, 1.51, 0.158, 0.04, 0.042, cream],
+        [0.002 + side * 0.059, 1.446, 0.154, 0.043, 0.038, cream],
+        [-0.001 + side * 0.043, 1.315, 0.14, 0.049, 0.034, cream],
+        [-0.011 + side * 0.053, 1.23, 0.147, 0.054, 0.039, cream],
+        [-0.024 + side * 0.072, 1.112, 0.155, 0.06, 0.05, cream],
+        [-0.027 + side * 0.091, 1.04, 0.165, 0.064, 0.042, cream],
+        [-0.029 + side * 0.091, 0.988, 0.17, 0.069, 0.043, tan],
+        [-0.031 + side * 0.092, 0.967, 0.168, 0.068, 0.048, deep],
+      ],
+      (a, p, t) => {
+        p.y += Math.pow(t, 3) * (0.075 * Math.sin(a) + side * 0.124)
+        p.x += 0.009 * Math.sin(4 * a + t * 8)
+        p.z += 0.009 * Math.cos(5 * a + t * 7) + 0.005 * side
+      },
+    )
+  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3))
+  g.setAttribute(
+    'color',
+    new T.Uint8BufferAttribute(
+      rgb.map((x) => Math.round(x * 255)),
+      3,
+      true,
+    ),
+  )
   g.setIndex(idx)
   g.computeVertexNormals()
   g.name = 'A47154 mantle'

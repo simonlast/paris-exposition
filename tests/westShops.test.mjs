@@ -34,7 +34,7 @@ function camera(id) {
   const p = matches.find((m) => m.id === id)
   const c = new T.PerspectiveCamera(p.fov, p.aspect, 0.12, 2500)
   c.position.set(p.x, groundHeight(p.x, p.z) + p.eye, p.z)
-  c.rotation.set(p.pitch * rad, -p.yaw * rad, 0, 'YXZ')
+  c.rotation.set(p.pitch * rad, -p.yaw * rad, (p.roll ?? 0) * rad, 'YXZ')
   c.projectionMatrix.elements[9] = p.shift * 2
   c.updateMatrixWorld()
   return c
@@ -105,12 +105,41 @@ for (const [sign, id] of [
       const b = bounds(cloth)
       assert.ok(b.min.y > deck(0, 12.625) + 0.35)
       assert.ok(b.max.x < -8.5)
+      assert.ok(cloth.geometry.index.count / 3 <= 10000)
+      // The post of the dress form must meet the plate behind the sill.
+      const base = b.getCenter(new T.Vector3())
+      base.y = b.min.y
+      assert.ok(scene.some((o) => o.material === bronze && bounds(o).containsPoint(base)))
+      // Native coordinates in A47154. Slice the projected triangles at the
+      // elbow, lower drape and exposed support. The mannequin leans right.
+      const pos = cloth.geometry.attributes.position,
+        ix = cloth.geometry.index.array
+      const image = Array.from({ length: pos.count }, (_, i) =>
+        coords(cloth, pos.getX(i), pos.getY(i), pos.getZ(i)),
+      )
+      const top = image.reduce((a, b) => (a[1] < b[1] ? a : b))
+      assert.ok(Math.abs(top[0] - 1366) < 10 && Math.abs(top[1] - 1250) < 9, 'form ' + top)
+      for (const [y, left, right] of [
+        [1318, 1318, 1393],
+        [1378, 1321, 1389],
+        [1446, 1347, 1352],
+      ]) {
+        const xs = []
+        for (let i = 0; i < ix.length; i++) {
+          const [x0, y0] = image[ix[i]],
+            [x1, y1] = image[ix[i % 3 === 2 ? i - 2 : i + 1]]
+          if (y0 < y !== y1 < y) xs.push(x0 + ((x1 - x0) * (y - y0)) / (y1 - y0))
+        }
+        const lo = Math.min(...xs),
+          hi = Math.max(...xs)
+        assert.ok(Math.abs(lo - left) < 10 && Math.abs(hi - right) < 10, 'mantle row ' + [y, lo, hi])
+      }
     }
     let triangles = 0
     for (const m of scene) {
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
       assert.ok(m.geometry.attributes.normal.array.every(Number.isFinite))
-      triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
+      if (m !== cloth) triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
     }
     assert.ok(triangles < (sign > 0 ? 4200 : 1800))
   })

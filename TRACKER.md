@@ -451,3 +451,7 @@ The [integrated review](research/reviews/M33-integrated.md) still finds simplifi
 - [ ] Pavilion · correct basin light and awnings, test for avoidable work behind masonry during walks.
 - [ ] Garden · resolve the Pomone frieze, BECKER FILS display and SIEGEL returns. Verify the photographed sign before grading.
 - [ ] Cross-review physical and visual results at three stages. Keep open any view below the acceptance threshold.
+
+- [x] [Nine future comparisons](src/future.ts) searchable separately from the graded grid. Primary pages, image dimensions, authority, coverage and alternate views recorded. Original modern controls verified by checksum.
+- [x] Integrated and tested the western support, upper lamp, water return, Pomone frieze, inserted cloak, five awnings and geometry occlusion guards. Acceptance remains open on each scene.
+- [ ] M37 · Roll the paired tower and door fit across the west gallery. Check north and south porches, upright clearances, sign positions, door contacts and camera bookmarks. Resolve the two newly discovered window photographs in that frame.

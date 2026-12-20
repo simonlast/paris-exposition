@@ -51,6 +51,17 @@ float shadeFraction(vec3 p,vec3 v){
   vec3 eye=vec3(p.x,2.*riverY-p.y,p.z);
   return mix(deckFraction(surface,p+v),deckFraction(eye,surface),split);
 }
+// Length fraction of the path below quay level. The shallow layer is
+// constant up to four metres above water and tapers to zero at y = 0.
+// Use an odd primitive to fold reflected rays through the mirror plane.
+float basinSegment(float start,float dy){
+  vec2 v=vec2(start,start+dy)-riverY;
+  vec2 h=min(abs(v),vec2(-riverY));
+  vec2 q=max(vec2(0.),h+riverY+4.);
+  vec2 g=sign(v)*(h-.125*q*q);
+  if(abs(dy)<.001) return clamp((-riverY-h.x)*.25,0.,1.);
+  return min(1.,abs((g.y-g.x)/dy));
+}
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
   vec3 d=offset/max(metres,.001);
@@ -58,13 +69,29 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   // Above it the air clears. Optical depth increases at grazing sun angles.
   float altitude=max(0.,cameraPosition.y+.5*offset.y);
   float low=exp(-altitude/72.);
-  float mu=max(dot(d,solarDirection),0.);
+  float cosine=dot(d,solarDirection);
+  float mu=max(cosine,0.);
   float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
+  vec3 horizon=horizonLight(d);
+  float bottom=cameraPosition.y+min(0.,offset.y);
+  if(bottom>=deckY) return mix(horizon,radiance,transmission);
   float shade=shadeFraction(cameraPosition,offset);
-  return mix(horizonLight(d)*(1.-(.8-.24*cloudCover)*shade),radiance,transmission);
+  float source=1.-(.8-.24*cloudCover)*shade;
+  // Confine the extra calculation to rays entering the basin. Estimate
+  // reduced aerosol backscatter with g=.6, retaining the forward lobe.
+  if(bottom<0. && cosine<.52 && cloudCover<.85 && depth<.3){
+    float inv=inversesqrt(1.36-1.2*cosine);
+    float phase=min(1.,.64*inv*inv*inv);
+    float layer=basinSegment(cameraPosition.y,offset.y);
+    // The aerosol share is roughly .00025/(.00011+.00025).
+    // Multiple scattering through haze and cloud weakens directionality.
+    float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
+    source*=1.-.70*layer*(1.-phase)*direct;
+  }
+  return mix(horizon*source,radiance,transmission);
 }
 `
 

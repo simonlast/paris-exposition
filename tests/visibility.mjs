@@ -21,7 +21,10 @@ const server = await createServer({
           return source.replace('if (rect)', 'if (rect && window.maskEnabled)')
         if (id.endsWith('/src/world.ts'))
           return source
-            .replace('!riverBehindDeck(camera)', '(!window.maskEnabled || !riverBehindDeck(camera))')
+            .replace(
+              '!riverBehindDeck(camera, true)',
+              '(!window.maskEnabled || !riverBehindDeck(camera, true))',
+            )
             .replace(
               'scene.matrixWorldAutoUpdate = false',
               'window.refreshDepth = () => { renderer.shadowMap.needsUpdate = true };' +
@@ -70,7 +73,9 @@ try {
     let count
     window.renderProbe = {
       frame() {},
-      begin() {},
+      begin(stage) {
+        if (stage === 'river') window.hasRiver = true
+      },
       end() {},
       present(c, t) {
         count = { calls: c, triangles: t }
@@ -96,12 +101,13 @@ try {
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
       window.emptyRows = 0
+      window.hasRiver = false
       draw(cam, 0, lens)
       const pixels = new Uint8Array(canvas.width * canvas.height * 4)
       gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
       if (gl.getError() !== 0 || !pixels.some((v, i) => i % 4 === 1 && v > 35))
         throw Error('Bad frame capture')
-      return { ...count, pixels, emptyRows: window.emptyRows }
+      return { ...count, pixels, river: window.hasRiver, emptyRows: window.emptyRows }
     }
     function compare(cam, depth) {
       const b = capture(cam, true, depth),
@@ -116,6 +122,7 @@ try {
           mismatch++
       return {
         camera: cam.id || [cam.x, cam.z, cam.yaw].join(','),
+        riverSaved: a.river && !b.river,
         pass: depth ? 'sun' : 'views',
         mismatch,
         emptyRows: b.emptyRows,
@@ -133,6 +140,10 @@ try {
   assert.ok(
     results.some((r) => r.pass === 'views' && r.emptyRows > 0),
     'No empty mirrors tested',
+  )
+  assert.ok(
+    results.some((r) => r.pass === 'views' && r.riverSaved),
+    'Full river control did not run',
   )
   for (const view of results) {
     assert.equal(view.mismatch, 0, 'Visible changes at ' + view.camera)

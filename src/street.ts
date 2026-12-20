@@ -1,3 +1,4 @@
+import { shade } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
 import { cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
 import { pairedShop } from './westShops.ts'
@@ -258,13 +259,13 @@ function block(
     put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
-    if (
-      ((lina || delza) && [2, 4].includes(index)) ||
-      (side === -1 && !outer && sign === -1 && index === 2)
-    ) {
-      put(cube, m.awning, ivory, 0, 3.22, 0.966, 3.646, 0.033, 2.226, 0.49)
-      for (const i of both) put(cube, bronze, iron, i * 1.77, 2.423, 0.975, 0.019, 0.019, 2.008, -0.264)
-    }
+    // A47154 looks past Lina Mouton. In A45530 the two eastern shades
+    // sit on the far halves of their pairs. A third faces the avenue.
+    if (lina && (index === 2 || index === 5))
+      shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
+    if (delza && (index === 3 || index === 5))
+      shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
+    if (side === -1 && !outer && sign === -1 && index === 2) shade(put, m, cube, socket, 'opposite')
   }
   // The southern portal begins just above its impost. Tie the two short
   // returns to the same absolute level despite the changing footway height.

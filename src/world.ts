@@ -220,7 +220,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     if (
       (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
       frustum.intersectsBox(river) &&
-      !riverBehindDeck(camera) &&
+      !riverBehindDeck(camera, true) &&
       reflectCamera(camera, reflection)
     ) {
       mirrorTime = seconds

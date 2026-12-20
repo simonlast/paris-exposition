@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { waterLevel } from '../bridgeSurvey.ts'
+import { station, transverse, waterLevel } from '../bridgeSurvey.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
@@ -49,7 +49,7 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82
-function behindCrown(eye: T.PerspectiveCamera) {
+function behindCrown(eye: T.PerspectiveCamera, includeRail: boolean) {
   const { x, y, z } = eye.position
   // Stay outside both street mirrors. Below DELZA's transom sill its
   // reflected rays all rise, so the glass cannot sample the river.
@@ -67,13 +67,27 @@ function behindCrown(eye: T.PerspectiveCamera) {
   // The 40 m slabs overlap. At y=.82 the central 30 m spans
   // |x|<=19.8 even allowing for drift and local slope.
   const t = (y - crownHeight) / (y - waterLevel)
-  return (
-    lo <= hi &&
+  if (lo > hi) return false
+  if (
     x + (lo - x) * t > -19.8 &&
     x + (hi - x) * t < 19.8 &&
     z + (-57 - 0.1 * hi - z) * t > -15 &&
     z + (57 - 0.1 * lo - z) * t < 15
   )
+    return true
+  if (!includeRail || lo < -200 || hi > 200) return false
+
+  // |z + .1x| <= 57 and |x| <= 200 imply |b| < 59 and |u - x| < .39.
+  // At y=.6, the overlapping slabs contain |u|<=19.92 up to |b|=19.
+  // Their outer edges intersect the solid sill, which extends at least
+  // to y=1.07 for |b|<=16, or 1.02 for |b|<=19. A ray inside the sill
+  // at that height must cross it or strike the deck before y=.6.
+  const r = (y - 0.6) / (y - waterLevel)
+  const b = Math.abs(station(x, z)) * (1 - r) + 59 * r
+  if (b > 19) return false
+  const q = (y - (b <= 16 ? 1.07 : 1.02)) / (y - waterLevel)
+  const u = transverse(x, z) * (1 - q)
+  return u + (lo - 0.39) * q > -19.92 && u + (hi + 0.39) * q < 19.92
 }
 
 // On the bridge, many views along the avenue cannot see any of the Seine.
@@ -81,7 +95,7 @@ function behindCrown(eye: T.PerspectiveCamera) {
 // mirror when the entire cone intersects the opaque deck before the river.
 const cornerRay = new T.Vector3()
 export const deckOcclusionHeight = 0.25
-export function riverBehindDeck(eye: T.PerspectiveCamera) {
+export function riverBehindDeck(eye: T.PerspectiveCamera, includeRail = false) {
   const { x, y, z } = eye.position
   // The deck is above 0.25 m for |x| < 19 and |z| < 43. Limit to cameras
   // well above the paving and keep the near clip clear of it.
@@ -93,14 +107,20 @@ export function riverBehindDeck(eye: T.PerspectiveCamera) {
     if (ray.lengthSq() > 0.25) return false
     ray.transformDirection(eye.matrixWorld)
     // This cone also stays inside the length of the two bank slabs.
-    if (-ray.z * sign * 2 <= Math.abs(ray.x)) return false
-    slope = Math.max(slope, Math.abs(ray.x / ray.z))
+    if (-ray.z * sign * 2 <= Math.abs(ray.x)) {
+      if (!includeRail) return false
+      // A wide cone still admits an independent bound on the water strip.
+      slope = 2
+    } else slope = Math.max(slope, Math.abs(ray.x / ray.z))
   }
   // Both banks cover all water beyond |z + 0.1 x| = 57 m. The maximum
   // z travel to that strip's far edge is attained along a corner ray.
   const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
   const reach = (run * (y - deckOcclusionHeight)) / (y - waterLevel)
-  return (slope < 1 && Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43) || behindCrown(eye)
+  return (
+    (slope < 1 && Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43) ||
+    behindCrown(eye, includeRail)
+  )
 }
 
 // At y=.25 the deck contains a solid 38 × 86 m rectangle. The virtual eye

@@ -2451,7 +2451,10 @@ export function visibleIron(camera: T.Camera) {
   const { x, y, z } = camera.position
   const b = station(x, z)
   const h = y - road(b)
-  if (Math.abs(transverse(x, z)) <= 14 && Math.abs(b) <= 50 && h > 0 && h <= 3.5)
+  // Walking 2.1 m over the datum at u=16 gives a smaller rise than
+  // the original bound: −0.10 + 2.20 × (21.03−20.30)/(21.03−16) < 0.22.
+  const limit = h <= 2.1 ? 16 : 14
+  if (Math.abs(transverse(x, z)) <= limit && Math.abs(b) <= 50 && h > 0 && h <= 3.5)
     camera.layers.disable(underBridge)
   else camera.layers.enable(underBridge)
 }

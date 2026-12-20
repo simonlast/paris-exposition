@@ -482,16 +482,35 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
   return g.finish(root, mat)
 }
 export function support(g: Masonry) {
-  // The visible upright projects farther toward the outer face than a square section.
-  // Keep its edge in the bore and extend the lower steps to carry it.
-  for (const [y, w, h] of [
-    [0, 0.42, 0.1],
-    [0.097, 0.38, 0.06],
-    [0.154, 0.428, 0.035],
-    [0.188, 0.326, 0.09],
-    [0.274, 0.354, 0.048],
-    [0.321, 0.227, 3.52],
-  ])
-    g.block(-2.75, -5.25 + y, -2.005, w, h, 0.55 + (w - 0.227) * 0.55, 0.007, y < 0.3 ? 0.77 : 0.058)
-  g.block(-2.75, -6.1, -2.005, 0.425, 0.87, 0.66, 0.014, 0.125)
+  // Rol 751, x7670–7855. Two bright collars with a deep reveal between
+  // them. The foreshortened flanks constrain only the two exposed arrises.
+  // Keep the shaft centred in the existing seat and the head in the vault.
+  function tier(y: number, h: number, x: number, z: number, cut: number, tone: number, r = 0.006) {
+    const s = new T.Shape()
+    const back = -Math.max(x, 0.133)
+    s.moveTo(back, -z)
+    s.lineTo(x - cut, -z)
+    s.lineTo(x, cut - z)
+    s.lineTo(x, z - cut)
+    s.lineTo(x - cut, z)
+    s.lineTo(back, z)
+    s.closePath()
+    const geo = new T.ExtrudeGeometry(s, {
+      depth: h - 2 * r,
+      bevelThickness: r,
+      bevelSize: r,
+      bevelSegments: 1,
+    })
+    g.add(geo.rotateX(-Math.PI / 2).translate(-2.75, y + r, -2.005), tone)
+  }
+  // The dark west face continues through the collar. Both lips cross
+  // this bearing and emerge at its chamfer toward the bore.
+  tier(-6.1, 0.919, 0.189, 0.306, 0.121, 0.084)
+  tier(-6.095, 1.147, 0.109, 0.342, 0.037, 0.043)
+  tier(-5.191, 0.036, 0.212, 0.326, 0.147, 0.135)
+  tier(-5.163, 0.07, 0.206, 0.321, 0.145, 0.69, 0.01)
+  tier(-5.104, 0.075, 0.177, 0.3, 0.118, 0.155)
+  tier(-5.039, 0.061, 0.19, 0.309, 0.131, 0.73, 0.009)
+  tier(-4.989, 0.046, 0.149, 0.284, 0.079, 0.109)
+  tier(-4.955, 3.55, 0.111, 0.269, 0.03, 0.043)
 }

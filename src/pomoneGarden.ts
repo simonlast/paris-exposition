@@ -159,7 +159,7 @@ function arcade() {
     const length = pitch * bays,
       center = first + length / 2,
       frame = 0x302f32,
-      band = 0x564a3d,
+      band = 0x7e7468,
       brass = 0xb59968
 
     box(center, 4.19, -3.675, length + 0.72, 0.22, 7.89, 0x29262a)
@@ -181,43 +181,11 @@ function arcade() {
       for (let j = 0; j <= 5; j++) box(x, 1.636 + j * 0.218, 0.369, 0.346, 0.021, 0.022, brass)
       for (let k = 0; k < 5; k++) {
         const u = x + (k - 2) * 0.073
-        for (const y of [1.469, 2.847])
-          box(u, y, 0.37, 0.053, 0.106, 0.044, 0xb99b6b, 0, 0, (k - 2) * 0.39)
-      }
-      // Salient fan visible on the rightmost pier of both plates.
-      box(x, 2.986, 0.349, 0.296, 0.208, 0.093, 0x7e653f)
-      for (let j = -6; j <= 6; j++) {
-        const w = j / 6
-        beam(
-          x + 0.322 * w,
-          3.124 - 0.12 * Math.abs(w) + 0.036 * Math.cos(j * 2.4),
-          0.388,
-          x + 0.211 * w,
-          3.705 - 0.277 * Math.abs(w),
-          0.353,
-          0.072,
-          0.153,
-          j % 2 ? brass : 0x967b56,
-        )
-        beam(
-          x + 0.311 * w,
-          3.204 - 0.125 * Math.abs(w),
-          0.473,
-          x + 0.157 * w,
-          3.666 - 0.23 * Math.abs(w),
-          0.417,
-          0.045,
-          0.057,
-          j % 2 ? 0x80643f : 0xc29f5e,
-        )
-      }
-      for (let j = -4; j <= 4; j++) {
-        const q = 0.071 * j
-        box(x + q, 3.286 - 0.094 * Math.abs(q / 0.284), 0.477, 0.064, 0.116, 0.13, brass, 0, 0, j * 0.22)
+        box(u, 1.469, 0.37, 0.053, 0.106, 0.044, 0xb99b6b, 0, 0, (k - 2) * 0.39)
       }
       if (i === bays) break
       const mid = x + pitch / 2
-      box(mid, 4.81, 0.338, pitch - 1.044, 0.268, 0.012, 0x252326)
+      box(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
       // Deep head, dark returns and a set-back glazed plane. The left bay
       // in the June plate has daylight through a gap, represented by the
       // existing open end between the gallery and its western neighbour.

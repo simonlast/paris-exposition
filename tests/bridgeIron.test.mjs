@@ -17,7 +17,7 @@ import {
 } from '../src/bridgeIron.ts'
 import { ribTop } from '../src/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { deck, groundHeight, rad } from '../src/model.ts'
 import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/bridgeSurvey.ts'
 import { bridgeLights, lampShadow } from '../src/bridgeLights.ts'
 
@@ -410,4 +410,39 @@ test('The solid railing foot screens the terminal web below the open balusters',
           }
         }
       }
+})
+
+test('Walking sight lines shelter the web to u=16, retaining the original higher-view limit', () => {
+  const eye = new T.PerspectiveCamera()
+  for (const side of [-1, 1])
+    for (const [offset, height, visible] of [
+      [16, 2.099, false],
+      [16.01, 2.099, true],
+      [16, 2.101, true],
+    ]) {
+      eye.position.copy(bridgeVector(side * offset, ironDatum(0) + height, 0))
+      visibleIron(eye)
+      assert.equal(eye.layers.isEnabled(underBridge), visible)
+    }
+  assert.ok(-0.1 + (2.2 * (21.03 - 20.3)) / (21.03 - 16) < 0.22)
+})
+
+test('Both solid sills overlap the deck and reach the occlusion height', () => {
+  const caster = new T.Raycaster()
+  caster.layers.set(closeCity)
+  const down = new T.Vector3(0, -1, 0)
+  const up = new T.Vector3(0, 1, 0)
+  for (const side of [-1, 1])
+    for (const b of [-19, -16, -12, -9, -4, 0, 4, 9, 12, 16, 19]) {
+      const point = bridgeVector(side * 19.92, 0, b)
+      caster.set(point, up)
+      const bottom = caster.intersectObjects(on(closeCity), false).at(0)
+      assert.ok(bottom && bottom.point.y < deck(point.x, point.z) - 0.03)
+      point.y = 3
+      caster.set(point, down)
+      const hits = caster.intersectObjects(on(closeCity), false)
+      assert.ok(
+        hits.some((hit) => hit.point.y >= (Math.abs(b) <= 16 ? 1.07 : 1.02) && hit.point.y < 1.3),
+      )
+    }
 })

@@ -173,3 +173,35 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   })
   assert.ok(triangles < 52000, 'garden triangles ' + triangles)
 })
+
+test('Pomone · the dark tie weaves through the hoops and the fan clears its pendant', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const [rings, , fan] = scene.getObjectByName('Gallery').children
+  assert.equal(fan.count, 6)
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(1, 0, 0), 0, 2)
+  function probe(dz, y) {
+    ray.ray.origin.set(50, y, 121.48 + dz)
+    return ray.intersectObjects(scene.children, true)[0]
+  }
+  // A45587S and A47096S. The left edge of the central wreath
+  // alone interrupts the continuous dark tie.
+  const over = probe(1.65, 4.88)
+  const tie = probe(2.71, 4.88)
+  assert.equal(over.object === rings, true)
+  assert.ok(tie && tie.object !== rings && over.point.x < tie.point.x - 0.005)
+  for (const z of [0.48, 1.05, 2.15, 3.5]) {
+    const hit = probe(z, 4.88)
+    assert.ok(hit && Math.abs(hit.point.x - tie.point.x) < 0.002)
+  }
+  for (const [u, y] of [
+    [-0.27, 3.22],
+    [0, 3.5],
+    [0.27, 3.22],
+    [0, 2.9],
+  ])
+    assert.ok(probe(u, y)?.object === fan, 'missing blade at ' + [u, y])
+  assert.ok(probe(0, 3.12)?.object !== fan, 'filled the central gap')
+})

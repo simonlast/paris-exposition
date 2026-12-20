@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drift } from '../src/bridgeSurvey.ts'
+import { drift, station, transverse } from '../src/bridgeSurvey.ts'
 import { matches } from '../src/matches.ts'
 import {
   deckHidesBox,
@@ -218,4 +218,71 @@ test('DELZA footway · only skip the Seine behind the solid crown', () => {
               }
           }
   assert.ok(rays > 1000)
+})
+
+test('DELZA · the rail extension intercepts the cone above the slab, including cropped lenses', () => {
+  const eye = new T.PerspectiveCamera(55, 1569 / 1019, 0.12, 2500)
+  const ray = new T.Vector3(),
+    p = new T.Vector3()
+  let intercepted = 0,
+    open = 0,
+    cases = 0
+  for (const yaw of [-155, -2, 0, 5, 15, -26, 90, 180])
+    for (const side of [-1, 1])
+      for (const [u, z] of [
+        [11.25, 0],
+        [10.79, 3.94],
+        [14.31, 1.02],
+        [14.14, 2.98],
+        [15.9, 0],
+      ])
+        for (const [dx, dy, roll] of [
+          [0, 0, 0],
+          [0.1, -0.08, 1],
+          [-0.08, 0.2, -2],
+        ]) {
+          const x = side * u
+          eye.position.set(x, groundHeight(x, z) + 1.72, z)
+          eye.rotation.set(5 * rad, -yaw * side * rad, roll * rad, 'YXZ')
+          eye.projectionMatrix.elements[8] = dx
+          eye.projectionMatrix.elements[9] = dy
+          eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+          eye.updateMatrixWorld()
+          if (riverBehindDeck(eye)) continue
+          if (!riverBehindDeck(eye, true)) {
+            open++
+            continue
+          }
+          cases++
+          for (let j = 0; j <= 32; j++)
+            for (let i = 0; i <= 32; i++) {
+              ray
+                .set(i / 16 - 1, j / 16 - 1, -1)
+                .unproject(eye)
+                .sub(eye.position)
+              if (ray.y >= 0) continue
+              const t = (waterLevel - eye.position.y) / ray.y
+              p.copy(eye.position).addScaledVector(ray, t)
+              if (Math.abs(p.z + 0.1 * p.x) > 57) continue
+              const floor = (0.6 - eye.position.y) / ray.y
+              p.copy(eye.position).addScaledVector(ray, floor)
+              const across = transverse(p.x, p.z)
+              if (Math.abs(across) <= 19.92) {
+                const m = 2 * Math.floor(p.z / 2) + 1
+                p.sub(new T.Vector3(drift * m, deck(0, m) - 0.435, m)).applyAxisAngle(
+                  new T.Vector3(1, 0, 0),
+                  -deckSlope(m),
+                )
+                assert.ok(Math.abs(p.x) < 20 && Math.abs(p.y) < 0.435 && Math.abs(p.z) < 1.015)
+              } else {
+                const start = transverse(x, z)
+                const hit = (floor * (Math.sign(across) * 19.92 - start)) / (across - start)
+                p.copy(eye.position).addScaledVector(ray, hit)
+                const b = Math.abs(station(p.x, p.z))
+                assert.ok(hit > 1 && b <= 19 && p.y <= (b <= 16 ? 1.07 : 1.02))
+                intercepted++
+              }
+            }
+        }
+  assert.ok(cases > 10 && intercepted > 20 && open > 20, [cases, intercepted, open].join())
 })

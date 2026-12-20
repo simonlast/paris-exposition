@@ -13,7 +13,7 @@ const server = await createServer({
       enforce: 'pre',
       transform(code, id) {
         if (!id.endsWith('/src/world.ts')) return
-        const guard = '!riverBehindDeck(camera)'
+        const guard = '!riverBehindDeck(camera, true)'
         assert.ok(code.includes(guard) && code.includes('return draw'), 'River test hooks changed')
         return code
           .replace(guard, `(location.search === '?full' || ${guard})`)
@@ -30,6 +30,7 @@ try {
   const rows = reduced.map(({ view, river, calls, triangles, seen, hash }, i) => ({
     view,
     river,
+    control: full[i].river,
     saved: full[i].calls - calls,
     triangles: full[i].triangles - triangles,
     exact: hash === full[i].hash,
@@ -44,6 +45,15 @@ try {
   assert.ok(
     rows.slice(1, 5).every((r) => !r.seen),
     'Water visible through a window while backing up',
+  )
+  for (const view of ['11.25,0,0,17', '10.79,3.94,-2.2,5', '14.31,1.02,-155,5']) {
+    const row = rows.find((r) => r.view === view)
+    assert.ok(row?.control && !row.river && row.saved > 0, 'Missing opaque sill comparison at ' + view)
+  }
+  const exposed = rows.find((r) => r.view === '14.14,2.98,-189,5')
+  assert.ok(
+    exposed?.river && exposed.seen.includes('scene'),
+    'Exposed water behind the railing disappeared',
   )
   assert.ok(rows.at(-1).river && rows.at(-1).seen.includes('scene'), 'Open river control missing')
 } finally {
@@ -121,6 +131,9 @@ async function walk() {
     [34.7, 100, 175],
     start,
     [15, 0, 80, -10],
+    [10.79, 3.94, -2.2, 5],
+    [14.31, 1.02, -155, 5],
+    [14.14, 2.98, -189, 5],
     start,
     [-103, 10, 92, -8, 7],
   ]

@@ -204,7 +204,13 @@ void main(){
     reflection=radiance(r,v,dist,unresolved);
     reflection=spanReturn(reflection,v,r.y,sqrt(sigma2));
   }
-  float openSky=.18+.82*smoothstep(9.,29.,abs(p.x));
+  // Allow a 6% secondary return from the underside.
+  // Irradiance reaching the water from either side of the span.
+  // Cosine-weighted sky beyond an infinite strip at the local soffit.
+  float b=(p.y+${skew}*p.x)/${1 + skew * drift};
+  float h=clearance-rise*min(1.,b*b/(halfSpan*halfSpan));
+  vec2 edge=${railOffset}+vec2(1.,-1.)*(p.x-(${drift})*b);
+  float openSky=1.-.47*dot(edge,inversesqrt(edge*edge+h*h));
   // Backscatter from suspended sediment receives cool diffuse sky light
   // and warmer direct light. Ripple slopes modulate the incident flux.
   float incident=max(dot(n,solarDirection),.0);

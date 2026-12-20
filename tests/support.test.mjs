@@ -19,6 +19,7 @@ test('Inner upright spans the bright gap and seats on the rolled foot and throug
   assert.ok(shaft.min.z < -2.24 && shaft.max.z > -1.77, 'short upright')
   // Stay ~20 mm inside the bevels at the shaft corners. Every box,
   // including the narrowest moulding, must carry this entire rectangle.
+  const parts = body.parts.map((p) => new T.Mesh(p))
   for (const [i, box] of bounds.entries()) {
     assert.ok(box.max.z < -1.61, 'touches the reveal')
     if (i) assert.ok(bounds[i - 1].max.y > box.min.y + 0.0005, 'gap under tier ' + i)
@@ -26,6 +27,15 @@ test('Inner upright spans the bright gap and seats on the rolled foot and throug
       for (const z of [shaft.min.z + 0.02, shaft.max.z - 0.02])
         assert.ok(box.containsPoint(new T.Vector3(x, (box.min.y + box.max.y) / 2, z)))
   }
+
+  // Bevels cut the corners of the bounding boxes. Probe the actual
+  // upper surface of each course independently at those same stations.
+  for (const x of [shaft.min.x + 0.02, shaft.max.x - 0.02])
+    for (const z of [shaft.min.z + 0.02, shaft.max.z - 0.02]) {
+      const probe = new T.Raycaster(new T.Vector3(x, 0, z), new T.Vector3(0, -1, 0))
+      for (const p of parts)
+        assert.ok(probe.intersectObject(p, false).length, 'Unseated corner ' + [x, z])
+    }
 
   const scene = new T.Scene()
   quay(scene, new T.MeshStandardMaterial())
@@ -66,5 +76,33 @@ test('Inner upright spans the bright gap and seats on the rolled foot and throug
     const hit = ray.intersectObjects([floor, shell], false)[0]
     assert.equal(hit.object, post ? floor : shell)
     if (post) assert.ok(shaft.distanceToPoint(floor.worldToLocal(hit.point)) < 1e-6)
+  }
+
+  // Native 751. Sample the two peaks of each profile and the recessed
+  // return between them. Keep the obscured foot out of the measurement.
+  for (const [x, top, bottom] of [
+    [7695, 4523, 4558],
+    [7744, 4529, 4557],
+    [7764, 4530, 4560],
+    [7780, 4528, 4562],
+    [7796, 4529, 4561],
+  ]) {
+    for (const y of [top, (top + bottom) / 2, bottom]) {
+      ray.setFromCamera(new T.Vector2((2 * x) / 8470 - 1, 1 - (2 * y) / 6167), camera)
+      const hit = ray.intersectObjects([shell, floor], false)[0]
+      assert.ok(hit?.object === floor, 'Missing inner support at ' + [x, y])
+      const lip = x > 7720 && (y === top || y === bottom)
+      assert.equal(floor.geometry.attributes.color.getY(hit.face.a) > 0.4, lip, 'Collar at ' + [x, y])
+    }
+  }
+  // Check the relief independently of colour. Both light returns must
+  // project into the opening, even around the turned shoulder.
+  for (const z of [-2.1, -2.01, -1.92]) {
+    const section = (y) => {
+      ray.set(floor.localToWorld(new T.Vector3(0, y, z)), new T.Vector3(0, 0, -1))
+      return ray.intersectObjects([shell, floor], false)[0].distance
+    }
+    assert.ok(section(-5.066) - section(-5.13) > 0.02)
+    assert.ok(section(-5.066) - section(-5.008) > 0.01)
   }
 })
