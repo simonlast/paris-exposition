@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Paris 1925 · Southwest passage</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #102729;
+      color: #fff3da;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 32px;
+      align-items: center;
+      padding: 24px 5%;
+      max-width: 1540px;
+      margin: auto;
+      min-height: 100dvh;
+    }
+    small {
+      color: #e0bd86;
+      letter-spacing: 1.65px;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 650;
+    }
+    h1 {
+      font:
+        normal 39px/1.07 Georgia,
+        serif;
+      margin: 14px 0;
+    }
+    p,
+    footer {
+      color: #c3d5d3;
+    }
+    footer {
+      font-size: 13px;
+    }
+    aside {
+      padding: 14px 0;
+    }
+    nav {
+      display: grid;
+      gap: 4px;
+      margin: 22px 0;
+    }
+    button {
+      font: 500 14px system-ui;
+      text-align: left;
+      border: 1px solid #ffffff22;
+      border-radius: 6px;
+      color: inherit;
+      padding: 10px 13px;
+      background: transparent;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      color: #14292a;
+      background: #f9e9ca;
+    }
+    #plate {
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: ew-resize;
+      background: #091e20;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-right: 2px solid #feebc8;
+      pointer-events: none;
+    }
+    #rule:after {
+      position: absolute;
+      content: '↔';
+      background: #feebc8;
+      color: #152728;
+      top: 50%;
+      width: 28px;
+      line-height: 28px;
+      border-radius: 50%;
+      text-align: center;
+      left: -13px;
+    }
+    section {
+      width: min(100%, calc((100dvh - 110px) * var(--shape)));
+      margin: auto;
+    }
+    .bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .bar[hidden] {
+      display: none;
+    }
+    input {
+      min-width: 0;
+      flex: 1;
+      accent-color: #e0bd86;
+    }
+    a {
+      color: inherit;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #fff2;
+      margin: 17px 0;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+        padding: 14px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      nav {
+        grid-template-columns: 1fr 1fr;
+        margin: 14px 0;
+      }
+      button {
+        font-size: 12px;
+        padding: 10px 7px;
+      }
+      section {
+        width: 100%;
+      }
+    }
+  </style>
+  <main>
+    <section>
+      <div id="plate">
+        <canvas></canvas>
+        <div id="rule"></div>
+      </div>
+      <div class="bar">
+        <span id="left">1925</span
+        ><input aria-label="Split position" type="range" min="0" max="100" value="50" /><span id="right"
+          >Model</span
+        >
+      </div>
+    </section>
+    <aside>
+      <small>Paris 1925 &nbsp; / &nbsp; Geometry study</small>
+      <h1></h1>
+      <nav></nav>
+      <p></p>
+      <hr />
+      <footer>
+        Isolated 3D section · 31,376 triangles<br />Outside the published walking scene.<br /><br />Drag
+        to compare. Use the arrow keys to change views.<br /><br /><a
+          href="https://gallica.bnf.fr/ark:/12148/btv1b53145086f"
+          >Agence Rol · BnF</a
+        >
+        &nbsp; / &nbsp;
+        <a
+          href="https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-boutiques-sur-le-pont/617a7a42cf8b8968b337dafa"
+          >Auguste Léon · MDAK</a
+        >
+      </footer>
+    </aside>
+  </main>
+  <script>
+    const data = /*embedded*/ [],
+      q = (s) => document.querySelector(s),
+      canvas = q('canvas'),
+      ctx = canvas.getContext('2d'),
+      control = q('input'),
+      plate = q('#plate')
+    let index = -1,
+      draw = () => {}
+    const load = async (src) => {
+      let img = new Image()
+      img.src = src
+      await img.decode()
+      return img
+    }
+    async function show(i) {
+      index = i
+      draw = () => {}
+      plate.dataset.ready = ''
+      const v = data[i],
+        w = v.crop[2],
+        h = v.crop[3]
+      document.querySelectorAll('button').forEach((el, j) => el.setAttribute('aria-pressed', i === j))
+      const [image, ref] = await Promise.all([load(v.img), v.photo && load(v.photo)])
+      if (i !== index) return
+      canvas.width = Math.max(w, image.width)
+      canvas.height = Math.max(h, image.height)
+      q('section').style.setProperty('--shape', w / h)
+      plate.style.aspectRatio = w + '/' + h
+      q('h1').textContent = v.title
+      q('p').textContent = v.text
+      q('.bar').hidden = q('#rule').hidden = !ref
+      q('#left').textContent = i === 2 ? 'Sun' : '1925'
+      q('#right').textContent = i === 2 ? 'Reversed' : 'Model'
+      plate.style.cursor = ref ? 'ew-resize' : 'default'
+      control.value = 50
+      draw = () => {
+        const a = canvas.width,
+          b = canvas.height
+        ctx.drawImage(image, 0, 0, a, b)
+        if (ref) {
+          ctx.save()
+          ctx.beginPath()
+          ctx.rect(0, 0, (a * control.value) / 100, b)
+          ctx.clip()
+          ctx.drawImage(ref, ...v.crop, 0, 0, a, b)
+          ctx.restore()
+          q('#rule').style.left = control.value + '%'
+        }
+      }
+      draw()
+      plate.dataset.ready = i
+    }
+    data.forEach((v, i) => {
+      const b = document.createElement('button')
+      b.textContent = v.name
+      b.onclick = () => show(i)
+      q('nav').appendChild(b)
+    })
+    control.oninput = () => draw()
+    function move(e) {
+      const r = plate.getBoundingClientRect()
+      control.value = ((e.clientX - r.left) * 100) / r.width
+      draw()
+    }
+    plate.onpointerdown = (e) => {
+      plate.setPointerCapture(e.pointerId)
+      move(e)
+    }
+    plate.onpointermove = (e) => {
+      if (plate.hasPointerCapture(e.pointerId)) move(e)
+    }
+    onkeydown = (e) => {
+      if (e.target !== control && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+        show((index + (e.key === 'ArrowLeft' ? 3 : 1)) % 4)
+    }
+    show(0)
+  </script>
+</html>

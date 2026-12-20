@@ -220,3 +220,10 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [ ] Re-space the standards, ironwork and swags as a unit. Fit the western gallery height profile against the fourteen paired controls while preserving individual door dimensions.
 - [ ] Test Lina, DELZA and L’Acropole from the new camera frame and in motion. Review gilding from the ground and in close-up. Keep the existing independent three-round acceptance gate.
 - [ ] Investigate frame spikes, contact pass and GPU sum with paired runs and unchanged reference pixels. Recheck on Pages after integration.
+
+### M17 · measured southwest section
+
+- [x] Build the measured returns, eight turns, narrow crown strip, lower courses, ledge and first balustrade bay. Capture both registered crops, an oblique approach and reversed sunlight.
+- [x] Freeze 148 landmarks and eight lighting patches. Reject missing coverage. Check the scorer with reference, blank, shifted, blurred and overlit images.
+- [x] Review C, D and F independently and verify the final I corrections. Keep the section under review.
+- [ ] Connect the shortened vault to measured abutment and quay geometry. Verify the footing, inner support, shade and outer boundary in both views. Preserve the 593 physical checks. Repair the base score before accepting the section.
