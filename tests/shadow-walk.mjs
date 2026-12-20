@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { matches } from '../src/matches.ts'
 import { walkable } from '../src/model.ts'
 import { sunAt } from '../src/renderer/sky.ts'
 
@@ -15,7 +16,11 @@ const server = process.env.SITE_URL
     })
 const site = process.env.SITE_URL || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome' })
-const page = await browser.newPage({ viewport: { width: 1120, height: 700 }, reducedMotion: 'reduce' })
+const page = await browser.newPage({
+  viewport: { width: 1120, height: 700 },
+  reducedMotion: 'reduce',
+  permissions: ['clipboard-read', 'clipboard-write'],
+})
 const folder = '.test/shadow-walk'
 mkdirSync(folder, { recursive: true })
 const errors = []
@@ -56,6 +61,35 @@ async function frame(label, x, z, yaw, pitch) {
     .screenshot({ path: folder + '/' + label + '.png', animations: 'disabled' })
   return pixels.toString('base64')
 }
+// Reproduce the reported walk using the real archive exit and controls.
+// The camera reaches the parapet, then slides along it past z = 18 m.
+async function backAway() {
+  const m = matches.find(({ id }) => id === 'A45530')
+  await page.goto('about:blank')
+  await page.goto(
+    site + '#' + [m.stop, m.x, m.z, m.y, m.yaw, m.pitch, 0, -1, 'explore'].join(',') + '&match=' + m.id,
+  )
+  await page.waitForSelector('#load[hidden]', { state: 'attached' })
+  await page.click('#fromHere')
+  await page.keyboard.press('h')
+  await page.keyboard.down('s')
+  try {
+    for (let i = 0; i < 3; i++) {
+      await page.waitForTimeout(1100)
+      await page.locator('#view').screenshot({ path: folder + '/reverse-' + i + '.png' })
+    }
+  } finally {
+    await page.keyboard.up('s')
+  }
+  await page.keyboard.press('h')
+  await page.click('#share')
+  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
+  const url = await page.evaluate(() => navigator.clipboard.readText())
+  const [, x, z, , , , flight] = new URL(url).hash.split(',').map(Number)
+  assert.ok(flight === 0 && walkable(x, z) && z > 18 && x > 19, 'Unexpected reverse walk ' + url)
+  console.log('Backwards from DELZA', url)
+}
+
 async function difference(images) {
   return page.evaluate(async (images) => {
     const canvas = document.createElement('canvas')
@@ -109,6 +143,7 @@ try {
     if (mean <= 0 || mean > (contact ? 0.88 : 0.45) || percent > (contact ? 1.1 : 0.7))
       failures.push(name)
   }
+  await backAway()
   assert.deepEqual(errors, [])
   assert.deepEqual(failures, [], 'Inspect shadow transitions in ' + folder)
 } finally {

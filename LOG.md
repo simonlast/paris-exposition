@@ -136,3 +136,33 @@ The first pass looked plausible from a distance but failed on the actual image. 
 The second milestone passed the live interaction tests but missed the M5 GPU pass target on repeat at 17.50 ms despite 60 fps. I removed unused alpha from the HDR colour buffer, kept four samples and factored out the zero terms in the inverse projection. The first repeat recorded 13.49 ms across passes and 4.21 ms for the resolve and contact shading. The profiler now measures from the actual key events. An extra idle frame before keydown could have no mirror samples.
 
 For walking, shadows move by whole texels in the sun's frame. The edge fades before the next refresh. A separate aerial map resolution still changes at 16 m. Keeping a consistent render target while walking and smoothing elevation at the abutment reduced changed pixels there to 0.40% for a 0.6 mm crossing. At DELZA the z = 6 m test at x = 18 m measured 0.13%. The same browser walked backwards out of A45530 past z = 18 m. These tests cover discrete boundaries, not every possible route.
+
+### Stone and shadow release
+
+[3d7b7435c96f](https://github.com/simonlast/paris-exposition/commit/3d7b7435c96f) passed Pages, desktop, emulated touch, orbs, reflections, the nine shadow crossings and two backwards walks on the public build. The 11 m approach drew 60.04 fps at 17.6 ms p95 on the M5. The median GPU pass sum was 18.59 ms, with 8.97 ms for the scene and 6.15 ms for contact including multisample resolve. This exceeds our ceilings, despite passing locally. Frame intervals and WebGL timer results describe different things. Keep both.
+
+### Testing the south opening and Pomone garden
+
+The width of the smaller southern opening was wrong. Two projections from different positions agree on a clear opening near 8.6 m. The six bays still fit when the last four become a little narrower. Removed an unsupported sheet of glass between the return flutes. The [portal study](research/portal-study.md) separates the width checks from the errors in position.
+
+Pomone's rear view was missing the stair and gallery. The garden now shares its five treads with a continuous walk surface. We checked ascent, descent and the raised edges. A second agent compared ten corners and vessel endpoints from the built meshes with A45587S. The neighbouring building still occludes too much of A47096S to call it a registered view.
+
+### What the independent DELZA review caught
+
+Passing the projection and visibility tests did not make the broad faces read correctly. The left pair of faces differed by 2 brightness levels in the render and 25 in the plate. We tested the sky contribution on each facet using the actual blurred environment around the sun, preserving the shadow and daylight visibility calculations. The new left pair differs by 27. On the inner right it is 29 against 26. On the outer right it is 55 against 76. We kept that last miss visible, since exposure and indirect illumination are uncertain. A second reviewer checked both jambs, the walk and the obliques. The crop test now compares relative contrast in three bands down each pair. A single average could hide a flat section.
+
+### Where the quay interpretation failed
+
+I had read the long lines in the foreground of Rol 100132 as a railway. Checking the full negative disproved the model. One of the two tracks ran into solid masonry. Two independent reviewers and I saw tightly grouped lengths of stock and overlapping boards, with no clear paired rails continuing through the passage. Removed both tracks, the sleepers and the railway attribution. The lowered quay and rusticated opening are visible. The stored material and the exact extent of the passage are uncertain.
+
+The same review found that the near pylon obscured the shop arch. Replacing the symmetric positions with the four skewed footprint centres and rechecking both bridge cameras cleared the opening. The right pier remains partly hidden. Corrected the marker occlusion and walk boundaries together, checked old camera locations and seated the plinths 4 cm into the paving without moving their tops.
+
+### The river and the frame budget
+
+A reflected camera has to invert the shifted principal point as well as pitch. The oblique clip plane now excludes submerged masonry. A filtered slope texture supplies three scales of ripples, with depth setting the distortion and lens focal length setting the blur. A reviewer found a line where wind strength followed the projected sun shadow. Separated shelter from lighting. The mirror updates at rest twice a second for drifting clouds. The frozen plate and reduced-motion checks compare whole frames. The actual surface stays planar, bridge shadows use envelopes and the long view still shows more horizontal ripple contrast than the scan.
+
+The first combined build drew 60 fps but ran above the GPU pass budgets. I grouped the scroll and coffer batches spatially, avoiding roughly 250,000 hidden triangles in one passage frame. A single multisample colour and depth target now serves every camera. The screen pass schedules all twelve golden-angle depth reads independently. An eight-sample trial was not needed. The complete local suite measured 60.03 fps on the walk and 60.00 fps over water. Median pass sums were 14.99 and 15.81 ms. Subsequent checks tightened walking clearance and removed the two unsupported tracks.
+
+The stair review found a sawtooth shadow from an unsupported projecting nosing. Removing that lip kept the five photographed upper edges and reduced the spread in brightness on the risers from 19 to 7 levels. The final ten-point garden RMS is 22.2 px at 2560 px wide. Run `npm run qa` to repeat the full sequence locally, then `npm run qa -- --live` after Pages publishes HEAD.
+
+Final clean local pass after the quay and clearance corrections completed all 44 tests and both browser routes. The walk and flight drew 60.04 and 60.02 fps with 17.5 ms p95 intervals. GPU pass medians summed per frame were 14.23 and 15.72 ms respectively. The replay command now rejects blocked walking positions, unknown plate IDs and any unexpected change of camera during restoration. Old matched links still use the latest plate calibration.

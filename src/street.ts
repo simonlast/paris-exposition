@@ -7,7 +7,7 @@ import { carving } from './carving'
 import { delzaFrame } from './drapery'
 import { workshop } from './boutiques'
 import * as T from 'three'
-import { deck, places } from './model'
+import { deck, places, galleryAt, portals } from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
@@ -25,8 +25,9 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
   >()
   const base = new T.Matrix4(),
     obj = new T.Object3D()
-  function at(x: number, y: number, z: number, angle: number) {
+  function at(x: number, y: number, z: number, angle: number, widthScale = 1) {
     base.makeRotationY(angle).setPosition(x, y, z)
+    if (widthScale !== 1) base.scale(obj.scale.set(widthScale, 1, 1))
   }
   function put(
     geo: T.BufferGeometry,
@@ -45,7 +46,9 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     if (facade) geo = refine(geo, w, h, d)
     // Avoid one bounding sphere spanning both ends of a 140 m street.
     const cell =
-      geo === smallPanel || geo === bead || geo === column ? Math.floor(base.elements[14] / 18) : 0
+      geo === smallPanel || geo === bead || geo === column || geo === scroll || geo === coffer
+        ? Math.floor(base.elements[14] / 18)
+        : 0
     const key = geo.id + ':' + m.id + ':' + cell
     if (!rows.has(key)) rows.set(key, { shape: geo, mat: m, matrix: [], colors: [] })
     const row = rows.get(key)!
@@ -159,13 +162,13 @@ function block(
     for (const i of both)
       put(cube, stucco, wall, i * 0.236, 3.863, 0.682, 0.026, 0.69, 0.044, 0, -i * 0.72)
   }
-  function bay(z: number, dir: number, index: number, sign: number) {
+  function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
     const featured = side === 1 && !outer && z === -24.125
     const lina = side === -1 && !outer && sign === 1
     const delza = side === 1 && outer && sign === -1
     const gimel = side === -1 && !outer && sign === -1 && index === 1
-    at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2)
+    at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
     put(field, stucco, wall, 0, 0, -0.37, 1, 1, 0.74)
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
     put(lip, stucco, 0xd8cbb4, 0, 0, -0.115, 1, 1, 0.307)
@@ -259,8 +262,12 @@ function block(
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
     const s = Math.sign(p.z),
       long = p.d > 20
-    const a = Math.abs(p.z) - p.d * 0.5,
-      e = Math.abs(p.z) + p.d * 0.5
+    const { edges, piers } = galleryAt(p.z)
+    const a = edges[long ? 0 : 2],
+      e = edges[long ? 1 : 3]
+    // At the short southern block the fluted returns reach the pier.
+    // Keep the glass on the north block out of the grooves in the stone.
+    const returnLength = !long && s > 0 ? 3 : 2.862
     const y = deck(0, p.z)
     at(p.x, y, p.z, 0)
     put(cube, stucco, wall, 0, 2.734, 0, 1.86, 6.052, p.d - 4.52)
@@ -268,17 +275,23 @@ function block(
     for (const dir of both) {
       const x = p.x + dir * 2.75
       if (long) {
-        for (let j = 0; j < 6; j++) bay(s * (a + 3 + 5.75 * (j + 0.5)), dir, j, s)
+        for (let j = 0; j < 3; j++) {
+          const width = (piers[j + 1] - piers[j]) / 2
+          for (let i = 0; i < 2; i++) bay(s * (piers[j] + width * (i + 0.5)), dir, j * 2 + i, s, width)
+        }
         for (let j = 0; j <= 3; j++) {
-          const z = s * (a + 3 + 11.5 * j)
+          const z = s * piers[j]
           at(x, deck(0, z), z, (dir * Math.PI) / 2)
           pier()
         }
       } else {
         at(x, y, p.z, (dir * Math.PI) / 2)
-        put(cube, stucco, wall, 0, 5.001, -0.44, 9, 2.46, 0.84)
-        put(cube, bronze, iron, 0, 2.02, -0.353, 9, 3.91, 0.06)
-        put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, 0.01, 8.98, 3.628, 1)
+        put(cube, stucco, wall, 0, 5.001, -0.44, p.d, 2.46, 0.84)
+        const opening = p.d - 2 * returnLength
+        if (opening > 1.48) {
+          put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
+          put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, -0.024, opening, 3.628, 1)
+        }
         pier()
       }
       for (const k of both) {
@@ -294,10 +307,10 @@ function block(
           cube,
           stucco,
           wall,
-          step * (1.431 + setback / 2),
+          step * ((returnLength + setback) / 2),
           2.036,
           -depth / 2 - 0.015,
-          2.862 - setback,
+          returnLength - setback,
           4.104,
           depth,
         )
@@ -322,11 +335,7 @@ function block(
   }
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
-  for (const [center, half, flat, high] of [
-    [0, 6.75, 2.12, 8.03],
-    [-49.875, 2.625, 1.16, 6.73],
-    [49.875, 2.625, 1.16, 6.73],
-  ]) {
+  for (const { center, half, flat, high, crown } of Object.values(portals)) {
     const y = deck(0, center),
       low = 5.112,
       edge = half + 2.67
@@ -348,7 +357,7 @@ function block(
       ]
       return [
         ...left,
-        ...arc(flat + (half > 4 ? 1 : 0.34), high + 1.555 + d, 0.255),
+        ...arc(crown, high + 1.555 + d, 0.255),
         ...left.reverse().map((p) => new T.Vector2(-p.x, p.y)),
       ]
     }

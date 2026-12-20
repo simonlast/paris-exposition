@@ -92,6 +92,25 @@ export async function streetMaterials() {
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.81,.71),polish*.85);
     `,
       )
+    // The two broad facets see different parts of the sky even in shade.
+    // Replace up to half the uniform hemisphere fill with a blurred sample
+    // around the sun. A wrapped cosine approximates the angular spread.
+    // Its mean over all normals is one. The daylight pass applies visibility.
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `
+      #if NUM_DIR_LIGHTS > 0 && defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
+        vec3 toSun=directionalLights[0].direction;
+        vec3 axis=envMapRotation*transformNormalByInverseViewMatrix(toSun,viewMatrix);
+        vec3 sky=PI*envMapIntensity*textureLod(envMap,axis,roughnessToMip(.32)).rgb;
+        const float wrap=.3;
+        float lobe=4.*max(0.,dot(geometryNormal,toSun)+wrap)/((1.+wrap)*(1.+wrap));
+        float share=min(.5,.12*luminance(directionalLights[0].color));
+        irradiance=mix(irradiance,sky*lobe,share);
+      #endif
+      #include <lights_fragment_end>
+    `,
+    )
   }
   const relief = stucco.clone()
   relief.onBeforeCompile = stucco.onBeforeCompile

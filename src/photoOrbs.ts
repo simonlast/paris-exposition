@@ -1,24 +1,18 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { matches, type Match } from './matches'
-import { groundHeight, places, rad } from './model'
+import { groundHeight, places, pylons, rad } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
 // The ray runs from the camera station towards the visitor, stopping at the eye.
 function buildings() {
-  const walls = places.map(({ x, z, w, d, h, rot }) => ({
+  const walls = [...places, ...pylons].map(({ x, z, w, d, h, rot }) => ({
     local: new Matrix4()
       .makeRotationY(-rot * rad)
       .setPosition(x, groundHeight(x, z), z)
       .invert(),
     bounds: new Box3(new Vector3(-w / 2, -8, -d / 2), new Vector3(w / 2, h, d / 2)),
   }))
-  for (const x of [-24, 24])
-    for (const z of [-66, 66])
-      walls.push({
-        local: new Matrix4().makeTranslation(-x, 0, -z),
-        bounds: new Box3(new Vector3(-2.85, 0, -2.85), new Vector3(2.85, 17, 2.85)),
-      })
   const ray = new Ray(),
     local = new Ray(),
     hit = new Vector3()

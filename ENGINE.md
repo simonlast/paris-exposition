@@ -13,6 +13,11 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
 | `npm run test:weather` | After building, take fixed-eye screenshots and measure moving sky against the stationary road. Check reduced motion and plate stability, then inspect `.test/summer/`. |
+| `npm run qa` | Run the checkout suite serially, including GPU probes. Use `npm run qa -- --live` after Pages publishes HEAD to repeat against the deployed build. |
+| `npm run test:shadow` | Cross nine shadow and ground transitions in one session. Leave A45530 and walk backwards. Inspect `.test/shadow-walk/`. |
+| `npm run test:targets` | Check actual HDR colour, multisample depth and screen output on Chrome and SwiftShader. |
+| `npm run survey` | Assemble the last ten paired captures from `npm run compare` in `.test/comparisons/survey.jpg`. |
+| `npm run test:river` | After building, measure ripples and reflections, fly upstream and check that reduced motion and A73764X stay still. Inspect `.test/river/`. |
 | `npm run perf` | Build and run an instrumented 11 m approach from the passage. A budget violation exits with a failure. Inspect `.test/performance.json` before the next run overwrites it. |
 | `npm run bench` | Check four routes on the published site without the GPU probe. Set SITE_URL to benchmark a local server. |
 
@@ -25,7 +30,7 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 * The city groups instances in 100 m regions. Dense repeats on the bridge use 18 m runs so a batch outside the view can be culled. Other materials keep their original batches. Smaller runs can raise draw calls, so measure both. [MDN's WebGL guidance](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) explains the costs of many small draws and synchronous queries.
 * [detail.ts](src/renderer/detail.ts) compares a fine rectangular relief with its reduced triangles at the original vertices. It scales the deviation by instance size, then estimates pixels from the projection, buffer height and nearest depth of the batch bounds. The large mesh switches down below 0.8 px and returns at 1 px. Tiny bulbs use an estimated deviation. This is a selection heuristic. A new topology needs its own error measurement and images around the transition.
 * The main camera sees layers 0 through 3 for city, two rows and glass. Secondary cameras see the city and selected rows on 4 and 5. Mirrors use coarser relief and bulb geometry, sharing transforms. The sign, letters, tassels and door keep their geometry. The upper pane projects a mirror from the moving eye, while the curved window and polished metal reuse a local cube capture. Glass never sees itself. Expensive secondary views are reused when their inputs stay fixed.
-* [contact.ts](src/renderer/contact.ts) resolves the near-street colour and depth, reconstructs view-space positions through the real lens, samples 12 nearby depths and compresses highlights. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
+* [contact.ts](src/renderer/contact.ts) resolves a single 4× multisample linear HDR target (R11F G11F B10F) and depth, reconstructs view-space positions through the real lens, and near the street samples 12 nearby depths and compresses highlights. Precomputing the golden-angle offsets lets the GPU issue the reads independently. The screen quad uses a single-sample default framebuffer. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
 
 ## Sky, air and ground
 
@@ -34,6 +39,16 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 [air.ts](src/renderer/air.ts) attenuates contrast along the view ray in linear light. The sky, opaque materials and river share the same horizon colour. The sun also drives highlights on ripples. The [weather study](research/bridge.md) distinguishes calculations from artistic decisions.
 
 [ground.ts](src/ground.ts) constructs separate profiles for the road and footways. The walking view adds layer 6 for the dense profile and embedded aggregate. Reflection cameras add layer 7 with a coarse version of the same profiles. The 280 rounded curb stones are visible to both. Ground shading in [mineral.ts](src/renderer/mineral.ts) uses world metres. Run `npm test` to compare grain heights with ray intersections on the triangulated road.
+
+[shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Flight changes map resolution at 16 m. Archive views use a fixed framing for reproducible detail crops.
+
+### Seine reflections
+
+[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. The surface stays at −8 m, with no displaced waves or boat wakes.
+
+The shader projects the bridge and bank profiles along the sun direction. Check [the flight start](https://simonlast.org/paris-exposition/#0,-125,10,7,92,-8,1,-1,explore) against 751 and A73764X. In June the midspan shadow extends from about x = −3.5 to +55.6 m. Shaded water can still reflect the bright horizon through the arch. The galleries use a continuous envelope, so individual openings and boats cast no detailed shadows on the water.
+
+Run `npm run build && npm run test:river` at 1440 × 900. [The flight test](tests/river.mjs) writes frames and percentiles to `.test/river/timing.json`. The mirror pass allows 2.5 ms CPU at p95 and 4.5/7 ms GPU at p50/p95. The main scene, including the water shader, allows 10/14 ms GPU at p50/p95. The overall median GPU ceiling remains 16.7 ms. Compare runs with the same camera and hardware before increasing mirror resolution or coverage.
 
 ## Lighting a static facade
 

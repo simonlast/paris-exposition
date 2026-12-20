@@ -1,12 +1,12 @@
 # Paris 1925
 
-[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
+[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
 
 An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
-In the archive, search for L’Acropole, Delza or Lina Mouton. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for close comparisons of the three signs and plaster relief.
+Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for close comparisons of the three signs, DELZA stonework and plaster relief. Run `npm run survey` afterwards to see all ten pairs together.
 
 [Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
 
@@ -17,6 +17,8 @@ Start walking from the bridge. Drag to look, use WASD or arrow keys to move and 
 Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** in the archive for estimated camera registrations. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
 
 Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 88 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 16 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
+
+[Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
 
 ## Reproduce a report
 
@@ -70,3 +72,6 @@ Present figures are static scale markers. Future visitor work should start with 
 ## Camera stations
 
 Hover over a glowing point to preview an archival photograph. Click, tap or use Enter to compare its view, then choose **Walk from here**. H hides the markers with the rest of the interface. The [survey](research/survey.md) records the checked views, remaining discrepancies and how to repeat the checks.
+
+
+For the full desktop and touch checks, hardware profiling and comparison sheets, run `npm run qa` locally and `npm run qa -- --live` after Pages deploys this commit. The live suite verifies the revision in the shared link. The larger detail crops use the local source modules. See [hardware requirements and limits](ENGINE.md).

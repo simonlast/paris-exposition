@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { rad } from './model'
+import { rad } from './model.ts'
 
 export const cream = 0xf3e6cd,
   stone = 0xe3cba8,

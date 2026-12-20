@@ -118,7 +118,7 @@ export function landscape() {
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
-      // Rol 100132 looks over the low railway apron behind the south abutment.
+      // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
       const depth = s > 0 ? 22.5 : 0
       groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
@@ -130,10 +130,6 @@ export function landscape() {
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
         box(-39, -9, depth / 2, 28, 3.18, depth, 0xa99880)
         box(-39, -5.82, depth + 0.02, 28, 5.82, 0.08, stone)
-        for (const t of [4.5, 10.5]) {
-          for (let j = 0; j < 39; j++) box(-52.6 + j * 0.71, -5.82, t, 0.22, 0.13, 2.55, 0x776052)
-          for (const side of both) box(-39, -5.69, t + side * 0.718, 28, 0.125, 0.085, 0x4b4a42)
-        }
       }
       if (s < 0) box(0, -9, -0.4, 2400, 9, 1.46, 0xb9a482)
       else

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
-import { walkable, deck, groundHeight, rad } from '../src/model.ts'
+import { walkable, deck, groundHeight, rad, portals, pylons, inside } from '../src/model.ts'
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
 import { delzaWindow } from '../src/delza.ts'
@@ -195,4 +195,51 @@ test('A45530 · door, seams and bow project onto the lower window of the full sc
   assert.ok(pane.normal.getX(0) < -0.35 && pane.normal.getZ(0) > 0.75)
   assert.ok(pane.normal.getZ(Math.floor(pane.normal.count / 4)) > 0.99)
   console.log('A45530 window', errors.length, 'samples, maximum', Math.max(...errors).toFixed(2), 'px')
+})
+
+test('Southern portal spans the measured cornice, soffit and spring widths on both scans', () => {
+  // Compare widths independently of absolute position. The Léon scan
+  // shows drift along the gallery. See research/portal-study.md.
+  const { center, half, flat, high, crown } = portals.south
+  for (const [id, width, tips, soffit, spring] of [
+    ['A73764X', 2560, 1578 - 1457, 1567 - 1474, 1616 - 1423],
+    ['751', 8470, 7314 - 6607, 7256 - 6707, 7635 - 6465],
+  ]) {
+    const camera = plateCamera(matches.find((m) => m.id === id))
+    for (const [x, h, radius, measured] of [
+      [-14.138, high + 1.555 + 0.255 + 0.15, crown, tips],
+      [-14, high, flat, soffit],
+      [-14, 5.112, half, spring],
+    ]) {
+      const u = (z) => new T.Vector3(x, deck(x, center) + h, z).project(camera).x
+      const span = (width * (u(center + radius) - u(center - radius))) / 2
+      assert.ok(
+        Math.abs(span / measured - 1) < 0.06,
+        id + ' projected ' + span.toFixed(1) + ' expected ' + measured,
+      )
+    }
+  }
+})
+
+test('Pylon centres agree with the plate controls and the near shaft clears the 751 spring', () => {
+  assert.equal(pylons.length, 4)
+  for (const [x, z] of [...survey['751'][2], ...survey.A73764X[2]]) {
+    if (Math.abs(x) > 23) assert.ok(pylons.some((p) => p.x === x && p.z === z))
+  }
+  const camera = plateCamera(matches.find((m) => m.id === '751'))
+  const sw = pylons.find((p) => p.x < 0 && p.z > 0)
+  const frame = new T.Matrix4().makeRotationY(-sw.rot * rad).setPosition(sw.x, 0, sw.z)
+  const { center, half } = portals.south
+  const spring = new T.Vector3(-14, deck(0, center) + 5.112, center + half).project(camera)
+  for (const x of [-2.32, 2.32])
+    for (const z of [-2.32, 2.32]) {
+      const shaft = new T.Vector3(x, 5, z).applyMatrix4(frame).project(camera)
+      assert.ok(shaft.x > spring.x, 'near pylon hides the spring')
+    }
+  for (const p of pylons) {
+    assert.ok(!walkable(p.x, p.z))
+    const corner = new T.Vector3(2.84, 0, 2.84).applyAxisAngle(new T.Vector3(0, 1, 0), -p.rot * rad)
+    assert.ok(inside(p, p.x + corner.x, p.z + corner.z, 0))
+    assert.ok(!walkable(p.x + corner.x, p.z + corner.z))
+  }
 })

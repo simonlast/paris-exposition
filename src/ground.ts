@@ -1,4 +1,5 @@
 import * as T from 'three'
+import portals from './portals.json' with { type: 'json' }
 import type { Finishes } from './streetMaterials'
 
 // Preserve the passage silhouette and crossfall in reflections, without
@@ -41,9 +42,15 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     position.setXYZ(i, u, deck(u, z) + groundLevel(u, z, footway), z)
     const ax = Math.abs(u),
       az = Math.abs(z)
+    const portal = z < 0 ? portals.north : portals.south
     const edge = Math.hypot(
       Math.max(8.32 - ax, ax - 14.18, 0),
-      Math.max(6.58 - az, 2.26 - Math.abs(az - 49.875), az - 61.9, 0),
+      Math.max(
+        portals.central.half - 0.17 - az,
+        portal.half - 0.365 - Math.abs(z - portal.center),
+        az - 61.9,
+        0,
+      ),
     )
     const ao = footway ? 0.25 + 0.75 * Math.min(Math.sqrt(edge * 1.27), 1) : 1
     colour.setXYZ(i, ao, ao, ao)

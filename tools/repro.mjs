@@ -1,9 +1,12 @@
 // Replays a shared state against this checkout. Never navigate to a supplied host.
+// Negative check: npm run repro -- '#0,19,58,1.72,90,0,0,-1,explore'
+// The lamp blocks this position. Expect exit 1 and the coordinates in report.json.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { stops } from '../src/model.ts'
+import { findMatch } from '../src/matches.ts'
 
 const args = process.argv.slice(2)
 const target = args.find((a) => !a.startsWith('--')) || '1'
@@ -52,10 +55,27 @@ const report = {
   errors: [],
 }
 console.log('Replaying', report.reported || 'preset', 'on', current, width + '×' + height)
-const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 4207 } })
+const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 4218 } })
 let browser
 try {
   await server.listen()
+  // The normal UI opens the overview for an invalid bookmark. A reproduction
+  // must reject it instead, including a walk now blocked by revised geometry.
+  const { parseBookmark } = await server.ssrLoadModule('/src/bookmark.ts')
+  const requested = parseBookmark(hash)
+  if (!requested) {
+    const fields = hash.split('&')[0].split(',')
+    if (fields[6] === '0') {
+      fields[6] = '1'
+      if (parseBookmark(fields.join(',')))
+        throw Error(`Walking position (${fields[1]}, ${fields[2]}) is blocked in ${current}`)
+    }
+    throw Error('Invalid bookmark in this checkout: ' + hash)
+  }
+  const id = requested.options.get('match')
+  const match = findMatch(id)
+  if (id !== null && (!match || requested.screen !== 'explore'))
+    throw Error('Invalid historical camera: ' + id)
   browser = await chromium.launch({
     channel: 'chrome',
     headless: !headed,
@@ -80,6 +100,28 @@ try {
     await page.goto(server.resolvedUrls.local[0] + hash)
     await page.waitForSelector('#load[hidden]', { state: 'attached', timeout: 15000 })
     await page.waitForSelector('#query', { state: 'attached' })
+    // Read the application's current state without writing to the clipboard.
+    report.restored = await page.evaluate(() => {
+      document.getElementById('guide').click()
+      const feedback = new URL(document.getElementById('feedback').href)
+      document.getElementById('closeHelp').click()
+      return feedback.searchParams.get('body').match(/^View: (.+)$/m)?.[1]
+    })
+    const actual = report.restored && parseBookmark(new URL(report.restored).hash)
+    // A matched plate follows the current calibration, even for older links.
+    const expected = match || requested.view
+    if (
+      !actual ||
+      actual.index !== (match?.stop ?? requested.index) ||
+      actual.screen !== requested.screen ||
+      actual.air !== (match ? false : requested.air) ||
+      actual.options.get('match') !== id ||
+      Object.keys(requested.view).some((key) => {
+        const value = key === 'yaw' ? expected[key] % 360 : expected[key]
+        return actual.view[key] !== +value.toFixed(4)
+      })
+    )
+      throw Error(`Bookmark did not restore the requested camera. Received ${report.restored}`)
     await page.evaluate(async () => {
       await document.fonts.ready
       await Promise.all(
@@ -109,9 +151,13 @@ try {
     console.error(report.errors)
     process.exitCode = 1
   }
+} catch (error) {
+  report.errors.push(error.message)
+  console.error(error.message)
+  process.exitCode = 1
 } finally {
   writeFileSync(dir + '/report.json', JSON.stringify(report, null, 2))
-  console.log('Capture in ' + dir + ' · npm run trace')
+  console.log(dir + '/report.json' + (report.restored ? ' · npm run trace' : ''))
   await browser?.close()
   await server.close()
 }

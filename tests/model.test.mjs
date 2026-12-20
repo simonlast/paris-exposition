@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import plan from '../src/places.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { places, stops, inside, walkable, approach, deck } from '../src/model.ts'
@@ -22,7 +23,8 @@ test('Both bridges can be crossed and the river cannot be walked on', () => {
   }
   assert.equal(deck(0, 70), 0)
   assert.equal(deck(0, -70), 0)
-  const shops = places.filter((p) => p.kind === 'shops')
+  // The guide count informs the plan, not the lengths revised from photographs.
+  const shops = plan.filter((p) => p.kind === 'shops')
   assert.equal(
     shops.reduce((n, p) => n + p.d / 4.5, 0),
     44,
@@ -71,13 +73,19 @@ test('Local image files, rights metadata and scene references agree', () => {
 
 test('Bridge passages connect the shopping street to both river terraces', () => {
   for (const side of [-1, 1]) {
-    for (const z of [-49.875, 0, 49.875]) {
+    for (const z of [-49.875, 0, 46.4, 47.25, 49.875, 52.5, 53.35]) {
       for (let x = 0; x <= 18; x += 0.25)
         assert.ok(walkable(side * x, z), `blocked at ${side * x}, ${z}`)
     }
-    for (const z of [-61.5, -52.5, -47.25, -6.75, 6.75, 47.25, 52.5, 61.5]) {
+    for (const z of [-61.5, -52.5, -47.25, -6.75, 6.75, 45.575, 54.175, 61.5]) {
       assert.ok(!walkable(side * 7.95, z))
       assert.ok(!walkable(side * 14.65, z))
+    }
+    // Pier trim extends beyond the end-wall collision buffer.
+    for (const z of [31.9125, 42.575, 57.8375]) {
+      assert.ok(!walkable(side * 7.5, z + 1))
+      assert.ok(!walkable(side * 15, z - 1))
+      assert.ok(walkable(side * 15, z + 1.2))
     }
     for (let z = -69; z <= 69; z += 0.25) {
       assert.ok(walkable(side * 7, z))

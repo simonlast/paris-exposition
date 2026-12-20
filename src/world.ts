@@ -1,7 +1,9 @@
 import { streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
-import { airLight, airGLSL } from './renderer/air'
+import { riverSurface } from './renderer/river'
+import { reflectCamera } from './renderer/riverCamera'
+import { airLight } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -33,55 +35,6 @@ float fbm(vec2 p){
  for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
  return f;
 }`
-function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
-  const mirror = new T.WebGLRenderTarget(640, 384)
-  mirror.texture.colorSpace = T.SRGBColorSpace
-  const reflection = new T.PerspectiveCamera()
-  const water = new T.Mesh(
-    new T.PlaneGeometry(3200, 440),
-    new T.ShaderMaterial({
-      uniforms: {
-        ...air.uniforms,
-        clock: { value: 0 },
-        mirror: { value: mirror.texture },
-        project: { value: new T.Matrix4() },
-      },
-      vertexShader: `varying vec3 pos;void main(){pos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
-      fragmentShader: `varying vec3 pos;uniform float clock;uniform sampler2D mirror;uniform mat4 project;${noise}${airGLSL}
-   void main(){
-    vec2 p=pos.xz;
-    float dist=length(cameraPosition-pos);
-    vec3 dir=normalize(cameraPosition-pos);
-    float f=fbm(p*vec2(1.1,4.6)+vec2(clock*.31,.04*clock));
-    float bank=abs(p.y+p.x*.1);
-    float shade=smoothstep(10.,32.,abs(p.x+9.+(f-.5)*6.))*(1.-smoothstep(42.,55.,bank+(f-.5)*10.));
-    vec3 col=mix(vec3(.029,.069,.082),vec3(.092,.191,.207),shade);
-    vec4 q=project*vec4(pos,1.);
-    vec2 uv=q.xy/q.w*.5+.5;
-    float r=noise2(p*vec2(2.,9.)+clock*.6);
-    uv.y+=.12*(f-.5)+.022*(r-.5);
-    uv.x+=.014*(f-.5);
-    vec3 refl=texture2D(mirror,uv).rgb;
-    float fresnel=.045+.83*pow(1.-max(.0,dir.y),4.);
-    col=mix(col,refl*vec3(.78,.86,.91),fresnel);
-    // A narrow path of reflected sunlight on the sloping facets.
-    vec3 n=normalize(vec3((r-.5)*.25,1.,(f-.5)*.48));
-    float glint=max(dot(reflect(-dir,n),solarDirection),0.);
-    float focus=mix(950.,84.,smoothstep(35.,165.,dist));
-    col+=vec3(1.,.764,.442)*shade*(1.-cloudCover)*pow(glint,focus)*focus*.003;
-    col+=.08*(f-.45);
-    gl_FragColor=vec4(throughAir(col,pos-cameraPosition),1.);
-   #include <colorspace_fragment>
-   }`,
-    }),
-  )
-  water.rotation.order = 'YXZ'
-  water.rotation.x = -Math.PI / 2
-  water.rotation.y = 0.09967
-  water.position.y = -8
-  scene.add(water)
-  return { water, mirror, reflection }
-}
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
   const [finishes, visibility] = await Promise.all([
@@ -91,7 +44,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   if (probe) renderer.info.autoReset = false
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
@@ -181,6 +134,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   const updateShadow = streetShadows(scene, sun)
+  let mirrorTime = -Infinity
   let previousHeight = 0
   let previousLight = ''
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
@@ -221,7 +175,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
-    if (previousLight !== light) {
+    const relit = previousLight !== light
+    if (relit) {
       previousLight = light
       const delza = light === 'A45530'
       skyLight.intensity = delza ? 0.82 : 1.04
@@ -244,7 +199,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     water.material.uniforms.clock.value = seconds
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    if (!projection.equals(previous) || previousHeight !== canvas.height) {
+    const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    if (moved || relit) {
       previousHeight = canvas.height
       frustum.setFromProjectionMatrix(projection)
       probe?.begin('street mirrors', gl)
@@ -255,43 +211,43 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
         pane.prepare(renderer, scene, camera, frustum, light)
       probe?.end()
       previous.copy(projection)
-      if (frustum.intersectsBox(river)) {
-        probe?.begin('river', gl)
-        mirror.setSize(
-          Math.min(640, Math.ceil(canvas.width * 0.45)),
-          Math.min(384, Math.ceil(canvas.height * 0.45)),
-        )
-        reflection.copy(camera)
-        reflection.layers.set(0)
-        reflection.layers.enable(4)
-        reflection.layers.enable(5)
-        reflection.layers.enable(reflectedGround)
-        reflection.layers.enable(reflectedCity)
-        reflection.position.y = -16 - camera.position.y
-        reflection.rotation.x *= -1
-        reflection.updateMatrixWorld()
-        water.material.uniforms.project.value.multiplyMatrices(
-          reflection.projectionMatrix,
-          reflection.matrixWorldInverse,
-        )
-        water.visible = false
-        renderer.setRenderTarget(mirror)
-        renderer.render(scene, reflection)
-        renderer.setRenderTarget(null)
-        water.visible = true
-        probe?.end()
-      }
     }
-    // Keep the same multisample resolve throughout a walk, even where
-    // contact strength has faded away. Switching targets changes edge colours.
-    if (nearStreet || (!lens && v.y <= 3)) {
-      const margin = Math.min(21 - Math.abs(v.x), 80 - Math.abs(v.z), 14 - v.y)
-      contact(renderer, scene, camera, lens ? 1 : T.MathUtils.smoothstep(margin, 0, 3))
-    } else {
-      probe?.begin('scene', gl)
-      renderer.render(scene, camera)
+    // The sky moves about a pixel per second in the reflection. Refresh it
+    // even when the eye rests. A plate or reduced-motion view holds time at 0.
+    if (
+      (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
+      frustum.intersectsBox(river) &&
+      reflectCamera(camera, reflection)
+    ) {
+      mirrorTime = seconds
+      probe?.begin('river', gl)
+      mirror.setSize(
+        Math.min(640, Math.ceil(canvas.width * 0.45)),
+        Math.min(384, Math.ceil(canvas.height * 0.45)),
+      )
+      water.material.uniforms.mirrorFocal.value =
+        mirror.height * 0.5 * reflection.projectionMatrix.elements[5]
+      reflection.layers.set(0)
+      reflection.layers.enable(4)
+      reflection.layers.enable(5)
+      reflection.layers.enable(reflectedGround)
+      reflection.layers.enable(reflectedCity)
+      water.material.uniforms.project.value.multiplyMatrices(
+        reflection.projectionMatrix,
+        reflection.matrixWorldInverse,
+      )
+      water.visible = false
+      renderer.setRenderTarget(mirror)
+      renderer.render(scene, reflection)
+      renderer.setRenderTarget(null)
+      water.visible = true
       probe?.end()
     }
+    // Each camera uses one multisample target. The final screen quad
+    // needs no second set of subsamples on the default framebuffer.
+    const margin = Math.min(21 - Math.abs(v.x), 80 - Math.abs(v.z), 14 - v.y)
+    const strength = lens ? Number(nearStreet) : T.MathUtils.smoothstep(margin, 0, 3)
+    contact(renderer, scene, camera, strength)
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }

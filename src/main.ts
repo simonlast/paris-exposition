@@ -252,7 +252,9 @@ function frame(time: number) {
     const motion = !matched && !reduceMotion.matches
     const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
     const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
-    if (dirty || (motion && (sky || water) && time - renderTime >= 100)) {
+    // Within the channel, glints change much faster than the drifting sky.
+    const idleMs = water && (air || Math.abs(view.x) >= 16) ? 32 : 100
+    if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
       draw(view, motion ? time : 0, matched)
       if (dirty) minimap.draw(view)
       dirty = false

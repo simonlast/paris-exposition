@@ -47,3 +47,19 @@ test('The curb has a rounded nose, bevelled ends and a narrow joint', () => {
   }
   assert.ok(slopes.size >= 4)
 })
+
+test('The widened passage clears the old shadows on the pavement', () => {
+  const surface = bed(13.13, 13.48, deck)
+  const { position, color } = surface.attributes
+  const { widthSegments, heightSegments, height } = surface.parameters
+  for (const [z, expected] of [
+    [47.25, 1],
+    [52.5, 1],
+    [-47.25, 0.25],
+    [-52.5, 0.25],
+  ]) {
+    const i = Math.round((z / height + 0.5) * heightSegments) * (widthSegments + 1) + widthSegments / 2
+    assert.equal(position.getZ(i), z)
+    assert.equal(color.getX(i), expected)
+  }
+})

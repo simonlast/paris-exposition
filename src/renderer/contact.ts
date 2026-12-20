@@ -30,7 +30,7 @@ export function contactPass() {
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
    uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength;
    vec3 point(vec2 u){
-    float z=1./(depth.x*texture2D(zBuffer,u).x+depth.y);
+    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
@@ -41,15 +41,22 @@ export function contactPass() {
     vec3 y=closer(point(st+ey)-p,p-point(st-ey));
     vec3 n=normalize(cross(x,y));
     float radius=clamp(-p.z*.033,.072,.47),sum=0.;
-    vec2 dir=vec2(cos(seed*6.283),sin(seed*6.283));
-    for(int i=0;i<12;i++){
-     float r=(float(i)+.75)/12.;
-     vec2 u=st+dir*pixels*max(1.75,r*r*radius*focal/-p.z);
+    vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
+    mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
+    float span=radius*focal/-p.z;
+    #pragma unroll_loop_start
+    for ( int i = 0; i < 12; i ++ ) {
+    {
+     const float angle=2.39996323 * float(UNROLLED_LOOP_INDEX);
+     vec2 dir=basis*vec2(cos(angle),sin(angle));
+     float r=(float(UNROLLED_LOOP_INDEX)+.75)/12.;
+     vec2 u=st+dir*pixels*max(1.75,r*r*span);
      vec3 delta=point(u)-p;
      float d=length(delta);
      sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
-     dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
     }
+    }
+    #pragma unroll_loop_end
     return 1.-min(.66,sum*.1827)*(1.-smoothstep(18.,34.,-p.z));
    }
    void main(){

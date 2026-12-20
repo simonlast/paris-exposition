@@ -10,24 +10,36 @@ The lead assigns work, integrates changes, inspects the images and verifies each
 
 - [x] **1 · Sources** — [commit](https://github.com/simonlast/paris-exposition/commit/c8d00e655aa4) · [public archive](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=0&q=53145086f)
   - [x] Bridge and pavilion researchers selected distinct period views. The lead verified all 16 original JPEGs on Pages against the local files.
-- [x] **2 · Walkable evidence** — [commit](https://github.com/simonlast/paris-exposition/commit/ddcab1ed9a27) · [west quay](https://simonlast.org/paris-exposition/#0,-50.5382,85.5521,1.72,27.5296,-0.2359,0,-1,explore&match=751)
+- [x] **2 · Walkable evidence** — [commit](https://github.com/simonlast/paris-exposition/commit/ddcab1ed9a27) · [west quay](https://simonlast.org/paris-exposition/#0,-51,85.516874,1.72,27.768149,-0.2359,0,-1,explore&match=751)
   - [x] Architecture agents rebuilt Pomone, Primavera and Britain. The lead registered the wider views, cut the lower quay and revised the ironwork.
   - [x] The interaction agent built glowing camera markers. The lead checked all ten camera jumps, 80 layout combinations and reflection cost locally.
   - [x] Verified the published revision, previews, click, keyboard and touch activation, shared views and walking. The public GPU profile missed the pass budget. See milestone 3.
-- [ ] **3 · Stone and stable shadows**
+- [x] **3 · Stone and stable shadows** — [commit](https://github.com/simonlast/paris-exposition/commit/3d7b7435c96f) · [DELZA](https://simonlast.org/paris-exposition/#0,18.148,6.642,1.72,-22.581,1.108,0,-1,explore&match=A45530)
   - [x] Two reviewers measured the four wave lanes independently. The lead reproduced the backward walk from DELZA.
-  - [x] The lead models the five-repeat recesses and alternating profiles. Reviewers inspect both jamb crops and the reverse light. Check projected positions and the regenerated visibility data.
-  - [x] The lighting agent stabilizes directional shadows and tests camera boundaries. The lead smooths the contact transition, checks the reverse walk and inspects aerial shadow coverage.
-  - [ ] Verify the public release and repeat the latency tests.
-- [ ] **4 · Seine and south approach**
-  - [ ] The bridge researcher fits the southern portals across three views and checks the adjacent shops and walking clearance.
-  - [ ] The pavilion team reconstructs the Pomone garden. A second reviewer checks the stairs and urns against two photographs.
-  - [ ] The water agent builds a moving, filtered surface with Fresnel reflection and sun-driven shadows. The lead corrects the reflected camera and checks the view at both banks.
-  - [ ] The independent QA agent checks moving water, static ground and frozen archive views. The lead checks performance, image quality and the final deployment.
+  - [x] The lead modelled the five-repeat recesses and alternating profiles. Reviewers inspected both sides in reverse light. Verified 400 rays, 20 measured bends and regenerated visibility data.
+  - [x] The lighting agent stabilized the shadow map. The lead smoothed the contact transition and tested the reverse walk. Flight still changes map resolution at 16 m.
+  - [x] Public tests passed the reverse walk and nine crossings. The walk reached 60.04 fps. Median GPU pass sum exceeded the limit at 18.59 ms. Carry performance work into milestone 4.
+
+### 4 · Seine and south approach — [river](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) · [garden](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore)
+
+- [x] The bridge researcher checked the [southern portal widths](research/portal-study.md), adjusted adjoining bays and corrected the skew of the pylon bases. The navigation reviewer checked railings, lamp pedestals, marker occlusion and clearance.
+- [x] The pavilion team built the [garden](research/garden.md). A separate reviewer checked tread edges and urns against the photographs, tested the climb and removed the unsupported stair overhang.
+- [x] The water agent modelled ripples, Fresnel reflection and projected shadows. The lead fixed the reflection camera and tested both banks. The independent review caught a wind discontinuity on the shadow edge.
+- [x] Revisiting DELZA, the lighting agent tested fifteen sky fill variants. A second reviewer compared both jambs in daylight and the plate. The lead added nine contrast checks.
+- [x] Local QA includes desktop, touch, nine lighting transitions, two HDR backends, ten camera pairs, the DELZA walk and the river flight.
+
+### Release verification
+
+[![Verify and publish](https://github.com/simonlast/paris-exposition/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/simonlast/paris-exposition/actions/workflows/pages.yml)
+
+For the current build, check the [deployment record](https://github.com/simonlast/paris-exposition/deployments/github-pages) and run `npm run qa -- --live`. The runner checks the public build ID and saves both timing reports in `.test/`. The release report should contain the revision, scene links, test results and outstanding misses. Use `?v=` with the first 12 characters of the commit before the fragment to bypass an older cached page.
 
 ## Next evidence needed
 
-- [ ] Resolve the south end bays using Rol 100313 and a second unobstructed sightline before registering the approach.
-- [ ] Locate the Amours deck for A47104S. Find an east elevation and a clear view along the shop street.
-- [ ] Check the secondary portal and Pomone lantern against an additional camera before moving either.
-- [ ] Reconstruct missing elements from verified detail views, including bridge sculpture, the British crest, Pomone glazing and the Primavera outdoor seating. Keep uncertain colours and finishes labeled.
+[Camera fits to revisit](research/holdouts.md) records trial poses, discrepancies and full-scan crop coordinates.
+
+- [ ] **DELZA** · Recheck the right outer roll, cap and plinth registration, cut-edge brightness and the remaining vertical drift. Find evidence for the display and the opposing shops visible in the glass.
+- [ ] **South approach** · Resolve the end shop, flanking piers and sculptural lamp on Rol 100313. Keep the procession out of the matched set until the foreground and distant features agree.
+- [ ] **River** · Locate the Amours deck for A47104S. Find an east elevation and a clear view along the shop street. Refine the bridge underside, boats, reflected ironwork and bank geometry.
+- [ ] **Bridge** · Resolve residual drift of the southern portal from Pont des Invalides. Verify the northern opening separately. Model the sculptural groups from detail views.
+- [ ] **Pavilions** · Check the Pomone lantern, planting, fretwork and glazing, British crest, Primavera outdoor seating and the Ganterie foreground. Keep uncertain colours and finishes labeled.

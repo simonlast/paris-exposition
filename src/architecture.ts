@@ -1,3 +1,4 @@
+import { pomoneGarden } from './pomoneGarden'
 import { primavera } from './primavera'
 import {
   box,
@@ -298,6 +299,8 @@ function pavilion(p: Place) {
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)
       for (const j of both) {
+        // The photographed garden arcade replaces this placeholder turret.
+        if (ref === '50' && i === -1 && j === -1) continue
         box(i * w * 0.48, 0, j * d * 0.48, 2.6, h + 2, 2.6, c)
         box(i * w * 0.48, h + 1.88, j * d * 0.48, 3.1, 0.51, 3.1, stone)
       }
@@ -319,6 +322,7 @@ function pavilion(p: Place) {
 }
 export function architecture() {
   for (const p of places) if (p.kind !== 'shops') group(p.x, 0, p.z, p.rot, () => pavilion(p))
+  pomoneGarden()
   // Les Invalides, skyline only
   group(0, 0, 695, 0, () => {
     box(0, 0, 0, 228, 17, 58, stone)

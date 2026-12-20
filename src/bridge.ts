@@ -1,4 +1,4 @@
-import { deck } from './model'
+import { deck, pylons } from './model'
 import { groundBox, box, group, drum, oval, beam, both, cream, stone, trim, dark, gold } from './kit'
 
 export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
@@ -46,7 +46,7 @@ function fame() {
 }
 function pylon() {
   for (const [y, w, h, c] of [
-    [0, 5.7, 0.6, stone],
+    [-0.04, 5.7, 0.64, stone], // Bed the plinth into the sloped quay without raising its top.
     [0.6, 5.35, 1.95, cream],
     [2.55, 5.64, 0.4, trim],
     [2.95, 5.16, 0.38, stone],
@@ -201,12 +201,12 @@ export function bridge() {
       Math.atan2(archSoffit(a) - archSoffit(b), b - a),
     )
   }
+  for (const { x, z, rot } of pylons) group(x, 0, z, rot, pylon)
   for (const s of both) {
     box(0, -9, 63.75 * s, 44, 8.92, 20.5, stone)
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
     for (const i of both) {
       group(i * 27.5, 0, s * 63.7, -90 * i, quayMouth)
-      group(i * 24, 0, s * 66, s > 0 ? 0 : 180, pylon)
       lamp(i * 19, 58 * s, 5.3, deck(19, 58), true)
 
       box(i * 22.85, -9, s * 63.7, 1.8, 9, 14.1, stone)

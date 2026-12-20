@@ -4,6 +4,55 @@ import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { matches } from '../src/matches.ts'
 
+// Compare contrast across broad facets in the paired A45530 crops.
+// Use ratios of neighbouring strips, since exposure and colour on the
+// autochrome vary. A geometrically correct cut can still look flat.
+async function checkJamb(page, jpeg, left) {
+  const samples = await page.evaluate(
+    async ({ src, pairs }) => {
+      const img = new Image()
+      img.src = 'data:image/jpeg;base64,' + src
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(img, 0, 0)
+      function mean(x, y) {
+        const { data } = ctx.getImageData(x - 12, y, 24, 405)
+        let sum = 0
+        for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2]
+        return sum / ((3 * data.length) / 4)
+      }
+      return pairs.flatMap(([a, b]) =>
+        [430, 840, 1245].map((y) =>
+          [0, 912].map((offset) => {
+            const dark = mean(offset + a, y),
+              light = mean(offset + b, y)
+            return (light - dark) / (light + dark)
+          }),
+        ),
+      )
+    },
+    {
+      src: jpeg.toString('base64'),
+      pairs: left
+        ? [[440, 501]]
+        : [
+            [328, 400],
+            [590, 685],
+          ],
+    },
+  )
+  for (const [plate, rendered] of samples) {
+    console.log('Jamb contrast, plate and model', plate.toFixed(3), rendered.toFixed(3))
+    assert.ok(
+      plate > 0.08 && rendered > 0.6 * plate && rendered < 1.55 * plate,
+      'Inspect facet lighting on the ' + (left ? 'left' : 'right') + ' jamb',
+    )
+  }
+}
+
 const details = process.argv.includes('--details')
 if (details && process.env.SITE_URL)
   throw Error('Detail renders require a local checkout. Unset SITE_URL.')
@@ -110,7 +159,8 @@ try {
       )
       assert.ok(clip.height <= page.viewportSize().height, 'Incomplete crop: ' + label)
       const path = dir + '/' + id + '-' + label.toLowerCase().replaceAll(' ', '-') + '.jpg'
-      await page.screenshot({ path, quality: 97, clip })
+      const pair = await page.screenshot({ path, quality: 97, clip })
+      if (label.endsWith('jamb')) await checkJamb(page, pair, label.includes('left'))
       console.log(path)
     }
   }

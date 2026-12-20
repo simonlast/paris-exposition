@@ -1,23 +1,98 @@
-import places from './places.json' with { type: 'json' }
-export { places }
+import plan from './places.json' with { type: 'json' }
+import portals from './portals.json' with { type: 'json' }
+export { portals }
+
+// Longitudinal distances from midspan. Keep the first pair of bays fixed
+// by the shop plates. Share any length correction across the other two pairs.
+function gallery({ center, half }: typeof portals.south) {
+  const near = Math.abs(center) - half,
+    far = Math.abs(center) + half
+  const edges = [portals.central.half, near, far, 61.5]
+  const first = edges[0] + 3,
+    second = first + 11.5,
+    last = near - 3
+  const piers = [first, second, (second + last) / 2, last, (far + edges[3]) / 2]
+  return { edges, piers }
+}
+const north = gallery(portals.north),
+  south = gallery(portals.south)
+export const galleryAt = (z: number) => (z < 0 ? north : south)
+
+// The plan distributes 44 tenants at a nominal pitch. The photographs
+// constrain the actual extent of the runs. See research/portal-study.md.
+export const places = plan.map((p) => {
+  if (p.kind !== 'shops') return p
+  const { edges } = galleryAt(p.z)
+  const i = p.d > 20 ? 0 : 2
+  return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
+})
 export type Place = (typeof places)[number]
 export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
+// Permanent footprints follow the skew of the Seine. See research/survey.md.
+// Only the centres and bearing change. Retain the existing square plinths.
+export const pylons = [
+  [-24.455, -63.84],
+  [24.46, -68.885],
+  [-24.41, 67.49],
+  [24.435, 63.115],
+].map(([x, z]) => ({
+  x,
+  z,
+  w: 5.7,
+  d: 5.7,
+  h: 17,
+  rot: (z < 0 ? 180 : 0) - Math.atan(0.1) / rad,
+}))
 export const deck = (x: number, z: number) =>
   Math.abs(x) < 21 && Math.abs(z) < 70 ? 1.38 * (1 - (z / 70) ** 2) : 0
+
+// Shared by the built stair, walking surface and collision boundaries.
+export const pomoneSteps = {
+  foot: 41.72,
+  center: 129.81,
+  width: 5.35,
+  tread: 0.28,
+  count: 5,
+  terrace: 0.634,
+  north: 121.55,
+  south: 135.12,
+  back: 51.63,
+  pad: 0.45,
+}
+export const pomoneArcade = {
+  x: 51.9,
+  first: 112.4,
+  pitch: 4.54,
+  recess: 2.14,
+}
+
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (x > 40 && x < 55 && z > 120 && z < 136) {
+    // Interpolate through the centres of the five treads. Fade inside
+    // the perimeter collision buffer so an aerial camera also crosses smoothly.
+    const { foot, tread, count, terrace, north, south, pad } = pomoneSteps
+    const wall = pomoneArcade.x + pomoneArcade.recess
+    const progress = (x - foot + tread / 2) / (count * tread)
+    return (
+      terrace *
+      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, (south - z) / pad))
+    )
+  }
   const edge = Math.max(0, Math.min(1, (21 - Math.abs(x)) / 1.75, 70 - Math.abs(z)))
   const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
   return edge * (deck(x, z) + 0.044 + 0.13 * curb)
 }
-export function inside(p: Place, x: number, z: number, pad = 0.45) {
+export function inside(p: Place | (typeof pylons)[number], x: number, z: number, pad = 0.45) {
   const a = p.rot * rad,
     c = Math.cos(a),
     s = Math.sin(a)
   const dx = Math.abs((x - p.x) * c + (z - p.z) * s),
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
+  const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
+  if (!('kind' in p)) return inBounds
   if (
     p.ref === '76' &&
     p.w > 40 &&
@@ -49,7 +124,7 @@ export function inside(p: Place, x: number, z: number, pad = 0.45) {
   if (p.kind === 'hotel' && Math.hypot(x - p.x - p.w * 0.37, z - p.z) < 4.85 + pad) return true
   if (['octagon', 'pool', 'fountain', 'louvre'].includes(p.kind))
     return Math.hypot(dx, dz) < p.w * 0.48 + pad
-  return dx < p.w / 2 + pad && dz < p.d / 2 + pad
+  return inBounds
 }
 export function walkable(x: number, z: number) {
   if (
@@ -62,22 +137,39 @@ export function walkable(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
+  // Pomone's terrace has one entrance, between the two planted banks.
+  if (x > 40 && x < 60 && z > 111 && z < 136) {
+    const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
+    const { x: arcade, first, pitch, recess } = pomoneArcade
+    if (x > arcade - 0.4 - pad) {
+      if (x > arcade + recess - 0.13 - pad || z < north + pad || z > south - pad) return false
+      // Walk into a recessed bay but stop short of the nearest pier and its base.
+      const pier = first + Math.round((z - first) / pitch) * pitch
+      if (x < arcade + 0.32 + pad && Math.abs(z - pier) < 0.42 + pad) return false
+    }
+    if (x > foot - pad - 0.05 && z > north - pad && z < south + pad) {
+      if (z < north + pad || z > south - pad) return false
+      // The raised curb runs 84 cm behind the steps and carries the vases and rails.
+      if (x < foot + count * tread + 0.84 + pad && Math.abs(z - center) > width / 2 - pad) return false
+    }
+  }
+  const ax = Math.abs(x),
+    az = Math.abs(z)
+  // The rail continues past the slanted riverbank. Keep 28 cm clear of
+  // its 77 cm pedestals in a straight line so walkers slide past the lamps.
+  const shoulder = 0.28
+  if (az < 70.35 && Math.abs(ax - 19.78) < 0.77 / 2 + shoulder) return false
+  // The end lamps stand inboard on their own 32 cm radius plinths.
+  if ((ax - 19) ** 2 + (az - 58) ** 2 < (0.32 + shoulder) ** 2) return false
   const river = Math.abs(z - banks(x))
   const apronX = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
   if (apronX > -53.3 && apronX < -24.7 && z > 0 && river < 79) return false
-  if (river < 58 && Math.abs(x) > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
-  if (Math.abs(Math.abs(x) - 24) < 3 && Math.abs(Math.abs(z) - 66) < 3) return false
-  if (
-    Math.abs(Math.abs(x) - 11.25) < 3.63 &&
-    [6.75, 47.25, 52.5, 61.5].some((edge) => Math.abs(Math.abs(z) - edge) < 0.8)
-  )
-    return false
-  const az = Math.abs(z)
-  if (
-    Math.abs(Math.abs(x) - 11.25) < 3.85 &&
-    [9.75, 21.25, 32.75, 44.25, 57].some((p) => Math.abs(az - p) < 1.1)
-  )
-    return false
+  if (river < 58 && ax > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (pylons.some((p) => inside(p, x, z))) return false
+  const { edges, piers } = galleryAt(z)
+  const dx = Math.abs(ax - 11.25)
+  if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
+  if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
   return !places.some((p) => inside(p, x, z))
 }
 export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
