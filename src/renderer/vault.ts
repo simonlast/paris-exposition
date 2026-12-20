@@ -45,7 +45,11 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
       float late=smoothstep(.567073,.706,direction.y);
       float reflected=mix(response.g,mix(response.b,response.a,late),first)*westSun;
       vec3 sunFill=directionalLights[0].color*reflected/PI;
-      vec3 skyFill=response.r*vec3(.27,.31,.38);
+      // Preserve the current sky when switching between the registered
+      // light and an evening walk. Cosine-weighted linear RGB of the
+      // upper probe, plus the same hemisphere as the open pavement.
+      vec3 skyFill=response.r*(vec3(.279,.321,.346)*envMapIntensity+
+        hemisphereLights[0].skyColor/PI);
       float reach=smoothstep(.78,2.,runM)*(1.-smoothstep(13.,16.,runM));
       vec3 fill=(skyFill+sunFill)*diffuseColor.rgb;
       ${

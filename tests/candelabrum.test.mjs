@@ -1,3 +1,4 @@
+import { parisLight } from '../src/parisLight.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { quayPipe } from '../src/quayPipe.ts'
@@ -219,4 +220,55 @@ test('Rol 751 · west upright clears the lamp seat, passes behind the drip and r
       'occlusion at ' + v,
     )
   }
+})
+
+test('Rol 751 · the table follows the quay, with a recessed throat and two distinct lips', () => {
+  const scene = new T.Scene(),
+    copies = []
+  bridgeCandelabra(scene, copies)
+  scene.updateMatrixWorld()
+  assert.equal(copies.length, 4)
+  const [table] = copies
+  for (const copy of copies) {
+    assert.equal(copy.geometry, table.geometry)
+    assert.ok(copy.matrixWorld.equals(table.matrixWorld))
+  }
+  const p = table.geometry.attributes.position
+  const points = Array.from({ length: p.count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(table.matrixWorld),
+  )
+  const camera = rolCamera()
+  // Native pixels from the cap in Rol. Test the two contour breaks
+  // and the arris separately, independent of tessellation or vertex order.
+  for (const [lo, hi, x, y, cx, cy] of [
+    [1.8, 1.9, 275, 153, 551, 137],
+    [1.62, 1.71, 326, 202, 557, 190],
+    [1.4, 1.45, 217, 271, 564, 258],
+  ]) {
+    const band = points.filter((v) => v.y >= lo && v.y <= hi)
+    const west = Math.min(...band.map((v) => v.x))
+    const face = band.filter((v) => v.x < west + 0.01)
+    const ends = [Math.min(...face.map((v) => v.z)), Math.max(...face.map((v) => v.z))]
+    for (const [z, u, v] of [
+      [ends[0], x, y],
+      [ends[1], cx, cy],
+    ]) {
+      const q = new T.Vector3(west, (lo + hi) / 2, z).project(camera)
+      const error = Math.hypot((1 + q.x) * 4235 - 6510 - u, (1 - q.y) * 3083.5 - 2430 - v)
+      assert.ok(error < 15, 'capital misses ' + [u, v] + ' by ' + error.toFixed(2) + ' pixels')
+    }
+  }
+  // Cast toward the fitted April sun. Only the underside is occluded.
+  const ray = new T.Raycaster()
+  ray.layers.enableAll()
+  const axis = new T.Vector3(0, 0, -1)
+  const { sun } = parisLight('751')
+  function shaded(y) {
+    ray.set(new T.Vector3(-22.94, y, 61), axis)
+    const [hit] = ray.intersectObject(table)
+    ray.set(hit.point.clone().addScaledVector(axis, -0.001), sun)
+    return !!ray.intersectObject(table).length
+  }
+  assert.ok(shaded(1.68))
+  assert.ok(!shaded(1.53))
 })

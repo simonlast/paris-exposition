@@ -1086,7 +1086,99 @@ export const candelabraSeats = [
 ]
 const scale = 0.74
 const elevation = 0.211
-function plinth(stone: Foundry, sw: boolean) {
+const southwestYaw = (6.1 * Math.PI) / 180
+
+// Widths are half-sections in metres. Rol 751, crop at (6510,2430):
+// square bed, projecting roll, recessed throat, two fillets and table.
+// The bronze is turned on the table. The stone follows the abutment.
+const capital = [
+  [1.205, 0.829],
+  [1.214, 0.836],
+  [1.365, 0.836],
+  [1.38, 0.825],
+  [1.389, 0.828],
+  [1.399, 0.86],
+  [1.408, 0.873],
+  [1.43, 0.875],
+  [1.447, 0.869],
+  [1.46, 0.851],
+  [1.467, 0.812],
+  [1.497, 0.81],
+  [1.51, 0.794],
+  [1.53, 0.709],
+  [1.558, 0.637],
+  [1.593, 0.589],
+  [1.633, 0.566],
+  [1.686, 0.559],
+  [1.728, 0.559],
+  [1.733, 0.565],
+  [1.738, 0.602],
+  [1.743, 0.61],
+  [1.765, 0.61],
+  [1.772, 0.604],
+  [1.779, 0.597],
+  [1.79, 0.597],
+  [1.798, 0.693],
+  [1.811, 0.712],
+  [1.837, 0.715],
+  [1.885, 0.715],
+  [1.9, 0.709],
+  [1.91, 0.696],
+  [1.911, 0.686],
+  [1.911, 0.65],
+]
+function plinth(sw: boolean) {
+  const stone = new Foundry(0, sw ? capital.length * 8 : 64)
+  if (sw) {
+    // Two vertices per face keep a narrow arris without smoothing
+    // the entire elevation as happens with a four-sided lathe.
+    const rows = capital.map(([y, r]) => [(y - elevation) / scale, r / scale])
+    stone.turn(0, 0, rows, 0xbeb6a8, 8, 0, 0, Math.PI / 8)
+    for (let j = 0; j < rows.length; j++) {
+      const r = rows[j][1]
+      for (let k = 0; k < 8; k++) {
+        const i = (j * 8 + k) * 3
+        for (const c of [i, i + 2]) {
+          const f = stone.p[c]
+          stone.p[c] = Math.sign(f) * (r - (Math.abs(f) < 0.5 * r ? 0.009 : 0))
+        }
+      }
+    }
+    const mesh = stone.finish(lime)
+    // At each ring integrate the visible sky above a long horizontal
+    // moulding. The limiting tangent to the section gives the fraction
+    // of projected sky. Leave a floor for light from the stone below.
+    const sky = new Float32Array(rows.length * 8)
+    for (const [j, [y, r]] of rows.entries()) {
+      let visible = 1
+      for (let k = j + 1; k < rows.length; k++) {
+        const [height, width] = rows[k]
+        if (width > r) visible = Math.min(visible, (height - y) / Math.hypot(height - y, width - r))
+      }
+      sky.fill(0.22 + 0.78 * visible, j * 8, j * 8 + 8)
+    }
+    mesh.geometry.setAttribute('openness', new T.BufferAttribute(sky, 1))
+    mesh.material = lime.clone()
+    const configure = lime.onBeforeCompile
+    mesh.material.customProgramCacheKey = () => 'limestone-cap'
+    mesh.material.onBeforeCompile = (shader, renderer) => {
+      configure.call(lime, shader, renderer)
+      shader.vertexShader =
+        'attribute float openness;varying float capSky;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\ncapSky=openness;',
+        )
+      shader.fragmentShader =
+        'varying float capSky;\n' +
+        shader.fragmentShader.replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=capSky;reflectedLight.indirectSpecular*=capSky;',
+        )
+    }
+    mesh.geometry.translate(0.039 / scale, 0, 0.048 / scale).rotateY(-southwestYaw)
+    return mesh
+  }
   stone.turn(
     0,
     0,
@@ -1103,16 +1195,17 @@ function plinth(stone: Foundry, sw: boolean) {
       [2, 0.94],
       [2.035, 0.91],
       [2.055, 0.001],
-    ].map(([h, w]) => [sw && h > 1.42 ? h + (h - 1.42) * 0.4 : h, w * Math.SQRT2]),
+    ].map(([h, w]) => [h, w * Math.SQRT2]),
     0xcdc0a9,
     4,
     0,
     0,
     Math.PI / 4,
   )
+  return stone.finish(lime)
 }
 
-export function standard(pedestal: boolean, level: Detail, sw = false) {
+export function standard(pedestal: boolean, level: Detail, sw = false, table?: T.Mesh) {
   const group = new T.Group()
   // Conservative vertex capacities avoid growing and copying JS arrays during
   // city construction. BufferAttribute exposes only the filled prefix.
@@ -1122,9 +1215,7 @@ export function standard(pedestal: boolean, level: Detail, sw = false) {
   )
   const g = new Foundry(level, (pedestal ? [320, 1680, 14000] : [150, 1180, 10800])[level])
   if (pedestal) {
-    const s = new Foundry(level, 64)
-    plinth(s, sw)
-    group.add(s.finish(lime))
+    group.add(table?.clone() ?? plinth(sw))
   }
   stem(b, pedestal, sw)
   b.yaw = 0
@@ -1140,8 +1231,13 @@ export function standard(pedestal: boolean, level: Detail, sw = false) {
   return group
 }
 
-export function bridgeCandelabra(scene: T.Scene) {
-  const templates = ([2, 1, 0] as const).map((k) => standard(true, k))
+export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
+  // The table is static. Only the bronze and glass change density.
+  function levels(sw: boolean) {
+    const table = plinth(sw)
+    return ([2, 1, 0] as const).map((k) => standard(true, k, sw, table))
+  }
+  const templates = levels(false)
   for (const { x, z } of candelabraSeats) {
     const lod = new T.LOD()
     const sw = x < 0 && z > 0
@@ -1150,9 +1246,9 @@ export function bridgeCandelabra(scene: T.Scene) {
     // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
     lod.position.set(x - (sw ? 0.154 : 0), elevation, z)
     lod.scale.setScalar(scale)
-    if (sw) lod.rotation.y = (6.1 * Math.PI) / 180
+    if (sw) lod.rotation.y = southwestYaw
     lod.layers.set(closeCity)
-    const local = sw ? ([2, 1, 0] as const).map((k) => standard(true, k, true)) : templates
+    const local = sw ? levels(true) : templates
     local.forEach((g, i) => {
       const copy = g.clone()
       copy.traverse((o) => o.layers.set(closeCity))
@@ -1166,6 +1262,10 @@ export function bridgeCandelabra(scene: T.Scene) {
       o.layers.set(reflectedCity)
       o.castShadow = false
     })
+    if (sw) {
+      capitalMeshes.push(reflection.children[0] as T.Mesh)
+      for (const { object } of lod.levels) capitalMeshes.push(object.children[0] as T.Mesh)
+    }
     scene.add(lod, reflection)
   }
 }

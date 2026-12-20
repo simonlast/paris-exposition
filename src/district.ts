@@ -25,7 +25,8 @@ export function district(
 ) {
   probe?.begin('city')
   bridge(scene)
-  const updateLamps = bridgeLights(scene)
+  const capitalMeshes: T.Mesh[] = []
+  const updateLamps = bridgeLights(scene, capitalMeshes)
   architecture()
   britishLantern(scene)
   britishBanners(scene)
@@ -94,5 +95,5 @@ export function district(
   const reflectStreet = street(scene, finishes)
   probe?.end()
 
-  return { updateLamps, advanceTrees, reflectStreet, passage }
+  return { updateLamps, advanceTrees, reflectStreet, passage, capitalMeshes }
 }

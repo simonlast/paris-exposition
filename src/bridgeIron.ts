@@ -797,6 +797,48 @@ function rect(x: number, y: number, w: number, h: number): Pair[] {
 }
 type Casting = ReturnType<typeof casting>
 
+// The stepped iron fascia runs beneath the stone sill to the terminal
+// posts in A73764X. Keep it in the railing batch so the shorter span and
+// the occlusion test for the open web remain independent.
+function fascia(sweep: Casting['sweep'], detail: boolean, a: number, b: number, steps: number) {
+  sweep(
+    detail
+      ? [
+          [19.56, -0.77],
+          [20.142, -0.77],
+          [20.157, -0.742],
+          [20.156, -0.722],
+          [20.122, -0.701],
+          [20.122, -0.653],
+          [20.147, -0.643],
+          [20.147, -0.624],
+          [20.118, -0.613],
+          [20.118, -0.469],
+          [20.15, -0.467],
+          [20.15, -0.439],
+          [20.115, -0.429],
+          [20.115, -0.384],
+          [20.149, -0.374],
+          [20.154, -0.353],
+          [20.117, -0.337],
+          [20.156, -0.312],
+          [20.18, -0.276],
+          [20.18, -0.236],
+          [20.2, -0.226],
+          [20.193, -0.192],
+          [20.16, -0.192],
+          [20.16, -0.11],
+          [19.56, -0.11],
+        ]
+      : rect(19.86, -0.81, 0.62, 0.73),
+    a,
+    b,
+    steps,
+    road,
+    shadow,
+  )
+}
+
 // Rol 100132 (751), crop x=5070–6720 y=2625–4425: nine pear-shaped
 // balusters each side of a square die, alternating with lamp pedestals.
 function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
@@ -1219,42 +1261,6 @@ function spandrels(
   }: Casting,
   detail: boolean,
 ) {
-  sweep(
-    detail
-      ? [
-          [19.56, -0.77],
-          [20.142, -0.77],
-          [20.157, -0.742],
-          [20.156, -0.722],
-          [20.122, -0.701],
-          [20.122, -0.653],
-          [20.147, -0.643],
-          [20.147, -0.624],
-          [20.118, -0.613],
-          [20.118, -0.469],
-          [20.15, -0.467],
-          [20.15, -0.439],
-          [20.115, -0.429],
-          [20.115, -0.384],
-          [20.149, -0.374],
-          [20.154, -0.353],
-          [20.117, -0.337],
-          [20.156, -0.312],
-          [20.18, -0.276],
-          [20.18, -0.236],
-          [20.2, -0.226],
-          [20.193, -0.192],
-          [20.16, -0.192],
-          [20.16, -0.11],
-          [19.56, -0.11],
-        ]
-      : rect(19.86, -0.81, 0.62, 0.73),
-    -53.85,
-    53.85,
-    31,
-    road,
-    shadow,
-  )
   for (let i = 1; i <= 30; i++) {
     const a = (i - 15.5) * ironPitch,
       b = a + ironPitch,
@@ -1464,15 +1470,20 @@ function spandrels(
     if (detail) {
       drape(z, ironPitch / 2, path, i % 2 ? 1 : -1)
       // Uprights and a low tie are visible between the outer pilasters.
-      const lo = ribTop(z) - 0.14,
-        hi = road(z) - 0.83
+      // The three outer secondary uprights stand shoreward of mid-bay
+      // in Rol 751 and A73764X. Keep the feet on the rib, then mirror
+      // their offsets for the unmeasured ends of the casting.
+      const inset = Math.abs(z) > 50 ? 0.45 : Math.abs(z) > 43 ? 0.225 : 0
+      const post = z + Math.sign(z) * inset
+      const lo = ribTop(post) - 0.14,
+        hi = road(post) - 0.83
       if (hi - lo > 1.55) {
-        // A narrow, flanged upright midway between pilasters, and a
+        // A narrow, flanged upright between pilasters, and a
         // longitudinal tie just behind it. Rol 751, x 5990–6170.
         const web = 19.55
-        block(web, lo, z, 0.121, hi - lo, 0.115, lip)
-        for (const side of [-1, 1]) block(web + side * 0.06, lo, z, 0.024, hi - lo, 0.157, iron)
-        block(web, lo - 0.048, z, 0.226, 0.16, 0.213, shadow)
+        block(web, lo, post, 0.121, hi - lo, 0.115, lip)
+        for (const side of [-1, 1]) block(web + side * 0.06, lo, post, 0.024, hi - lo, 0.157, iron)
+        block(web, lo - 0.048, post, 0.226, 0.16, 0.213, shadow)
         sweep(
           rect(19.455, -0.037, 0.104, 0.074),
           a,
@@ -1481,7 +1492,7 @@ function spandrels(
           (q) => (road(q) - 0.83 + ribTop(q) - 0.14) / 2,
           0x535956,
         )
-        block(web, (hi + lo) / 2 - 0.117, z, 0.218, 0.234, 0.217, iron)
+        block(web, (hi + lo) / 2 - 0.117, post, 0.218, 0.234, 0.217, iron)
       }
     } else sweep(rect(20.182, -0.204, 0.33, 0.408), a, b, 5, path, iron)
   }
@@ -1564,8 +1575,13 @@ export function bridgeIron(scene: T.Scene) {
         : detail
           ? casting(36000, 48000)
           : casting(12000, 8000)
-    if (layer !== underBridge) railing(castingSide, detail)
+    if (layer !== underBridge) {
+      railing(castingSide, detail)
+      fascia(castingSide.sweep, detail, -railLimit, -53.85, 1)
+      fascia(castingSide.sweep, detail, 53.85, railLimit, 1)
+    }
     if (layer !== closeCity) {
+      fascia(castingSide.sweep, detail, -53.85, 53.85, 31)
       ribs(castingSide, detail)
       spandrels(castingSide, detail)
     }

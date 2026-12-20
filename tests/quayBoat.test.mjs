@@ -195,6 +195,23 @@ test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', (
   // Distinct gaps in the actual faces, independent of indexing and bevel counts.
   const levels = [...new Set(boards.map((p) => p.y))].sort((a, b) => a - b)
   assert.equal(levels.filter((y, i) => i && y - levels[i - 1] > 0.13).length, 10)
+  // Inspect the front and back of each board and the shaft on its axis.
+  // A frontal outline can pass with a detached board or too much exposed
+  // end grain in the oblique view. Keep a small, nonzero overlap.
+  const axis = new T.Vector3(1, 0, 0).transformDirection(mesh.matrixWorld)
+  const ray = new T.Raycaster()
+  for (let i = 0; i < 10; i++) {
+    const centre = new T.Vector3(0, -3.69 + 0.168 * i, 0).applyMatrix4(mesh.matrixWorld)
+    function distances(dir) {
+      ray.set(centre.clone().addScaledVector(axis, -dir), axis.clone().multiplyScalar(dir))
+      return ray.intersectObject(mesh).map((h) => dir * (h.distance - 1))
+    }
+    const [face, ...behind] = distances(1)
+    const edge = distances(-1).at(-1)
+    const pole = behind.find((x) => x > face + 0.005)
+    assert.ok(face < edge && edge - face < 0.024, 'Rol sign end projects too far')
+    assert.ok(edge > pole && edge - pole < 0.006, 'board misses or cuts through shaft')
+  }
   const corners = [apex]
   for (const sign of [-1, 1])
     for (const y of [levels.at(-1), levels[0]]) {

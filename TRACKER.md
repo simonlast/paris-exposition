@@ -261,3 +261,18 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [ ] Verify the dark aperture, low rail and permanent fittings separately from opening-week equipment. Improve the topiary silhouette and remove striped stair shadows before a visual pass.
 - [ ] Look behind the rear wall of plot 55 and under the eastern foundation at plot 54. Keep the water study distinct from both terrain checks.
 - [ ] Full integrated and live QA on the next publication. The current Pages milestone is M19.
+
+## M21 · southwest cap, iron return and lower landing
+
+- [x] Register the table separately from the casting, test the two lips, shadow and illuminated sweep. Review the plate, oblique, balcony and mouth. Check the 13 mm pavement intersection and the thin upright from behind.
+- [x] Test the lower elbow, uprights and fascia from both river cameras. Check four curls, all five stays and both surfaces of every board. See the [terminal](research/bridge-survey/terminal.md) and [foreground](research/bridge-survey/foreground.md) notes.
+- [x] Check the paving albedo against the light bake, account for sky changes in the vault, rebuild shelter and repeat the frozen measurements. Record three rounds in [the log](LOG.md).
+- [ ] Recheck the first pier, light between the balusters, grain on the throat and the 7.3 px foot residual. Resolve the remaining post error without detaching it.
+- [ ] Complete local and deployed QA including the new independent river completion test. No scene acceptance.
+
+## M22 · next visual and efficiency studies
+
+- [ ] Check the final short swag and wall bracket across dates before modelling. Improve attachment shadows and compare both river cameras.
+- [ ] Measure the bollard foot, leaves and upper finial on the enlarged plate. Keep the landing clear of construction stock.
+- [ ] Test distant and reflected mesh costs against subpixel motion and geometry memory. Keep archive detail.
+- [ ] Estimate the light from the apron into the passage and test it independently of the existing sky and direct-sun paths.

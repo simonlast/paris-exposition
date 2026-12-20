@@ -21,3 +21,9 @@ Project the four points (−0.116, y, ±w/2) for y = −2.094 and −3.774 with 
 | 1.00 | 0.67 | 79.5 / 80.8 | 21.4 | 11.56 | 0.77 |
 
 Keep 0.92 m and 0.67 rad. Reducing the turn 0.02 rad changes the apparent Rol width by 8 px. Broadening to 1.00 m pushes the worst Rol miss to 16.45 px, beyond 14 px. At 0.96 m, the improvement in Léon is just 0.21 px RMS, well below its edge uncertainty. The Rol lower corners are obscured and the lower edge slope remains uncertain. In a future light study examine end-face incidence and the shadow cast onto the shaft. No new geometry is supported.
+
+## M21 · Testing the end profile
+
+The apparent width also depends on timber thickness. Use the negative local X face with the back at −0.099 m, keeping 3 mm engagement in a pole of radius 0.102 m. Intersect the projected riverward leading edge with y4434 in the native 751 scan. At the same 0.92 m width and 0.67 rad turn, a square 34 mm section starts near x7983 and an 18 mm one near x7990. The photograph changes from dark to light near x7990. The bright end narrows from about 15 to 8 px before rounding. The change in thickness is an estimate from a blurred edge. A smaller bevel also required scaling the occlusion ramp to stop the shadowed joint from dimming the full face.
+
+The thin trial does not resolve the shadow on the shaft. In the fitted local frame, the April light direction is approximately (−0.322, 0.567, 0.758). Rays from the pole towards this sun still hit timber until x8110 at y4434. Rol shows a light shaft from roughly x8075. Pole and screen alignment, time and photographic response remain uncertain. No lettering or external fasteners can be resolved. The [contact checks](../../../tests/quayBoat.test.mjs) trace each board from both sides through the shared axis.

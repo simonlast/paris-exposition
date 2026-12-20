@@ -37,7 +37,7 @@ function paving(s: Masonry) {
       const end = left + ((right - left) * (i === count - 1 ? count : i + 1 + offset)) / count
       const variation = Math.cos(i * 4.7 + j * 38.9)
       const a = positions.length / 3
-      const heavy = 0.81 + 0.088 * variation
+      const heavy = 0.89 + 0.053 * variation
       const xz = [0, 0.008, 0.992, 1]
       for (const [v, t] of xz.entries())
         for (const [u, l] of xz.entries()) {
@@ -54,7 +54,9 @@ function paving(s: Masonry) {
           const h = spring - y + (pi / 4) * vault
           const sky = floorExposure(-z, x, radius, h, 46.893)
           positions.push(x, y, z)
-          uv.push(x * 0.55, z * 0.69)
+          // Separate cuts from the same quarry, with no grain continuing
+          // across a joint. Use one metric scale for both directions.
+          uv.push(x * 0.56 + variation, z * 0.56 + Math.sin(i + j * 6.31))
           colors.push(edge ? 0.48 : heavy, -1, base * wall * sky)
           if (u && v) {
             const n = a + 4 * v + u
@@ -192,8 +194,8 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
     const width = Math.hypot(dx, dz)
     const first = stone.parts.length
     const top = railWalk(railLimit) + 1.015
-    stone.block(0, -0.43, 0, width + 0.24, 0.62, 1.09, 0.019, 0.7)
-    stone.block(0, 0.15, 0, width + 0.02, top - 0.24, 0.63, 0.018, 0.83)
+    stone.block(0, -0.43, 0, width + 0.24, 0.585, 1.09, 0.019, 0.7)
+    stone.block(0, 0.115, 0, width + 0.02, top - 0.205, 0.63, 0.018, 0.83)
     stone.block(0, top - 0.145, 0, width + 0.08, 0.145, 0.77, 0.022, 0.97)
     for (const g of stone.parts.slice(first))
       g.rotateY(-Math.atan2(dz, dx)).translate((x + end.x) / 2, 0, (z + end.z) / 2)
@@ -201,7 +203,6 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
     stone.block(x - side * 8.27, -9, z - bank * 0.035, 15.23, 3.08, 2.05, 0, 0.45)
     stone.block(x - side * 8.27, -6.04, z - bank * 0.035, 15.23, 5.63, 2.05, 0, 0.54)
     stone.block(x - side * 1.7, -0.73, z + bank * 4.39, 2.9, 0.85, 10.55, 0.02, 0.82)
-    stone.block(x - side * 0.95, 0.1, z, 0.34, 1.106, 2.08, 0.018, 0.93)
   }
   southwestSeat(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
@@ -217,6 +218,20 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
+      .replace(
+        '#include <map_fragment>',
+        `
+       // The backing scan contains darker plaster. Retain its aggregate
+       // and blend a broad, rotated stain field over the cut limestone.
+       float baseStone = texture2D(map, vMapUv).g;
+       float grit = texture2D(map, vMapUv*3.91).g;
+       float cloud = texture2D(map, mat2(.19,.093,-.093,.19)*vMapUv).g;
+       float vein=clamp(.43*baseStone+.65*grit+.78*cloud-.45,-.25,.27);
+       // Mean linear albedo of the paving is 0.29 in the vault bake.
+       vec3 tint=vColor.g<0. ? vec3(.347,.345,.334) : vec3(.52,.51,.48);
+       diffuseColor.rgb *= tint + vein*vec3(.9,1.,1.05);
+      `,
+      )
       .replace(
         '#include <lights_fragment_end>',
         `
@@ -268,48 +283,74 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
       r,
     )
   }
+  // The curls fall outside the uprights in Rol 751. Start inside the
+  // end of the rail, taper into the loop and close the cut end.
+  function curl(x: number, side: number) {
+    const guide = [
+      [0, 0.98],
+      [0.105, 0.98],
+      [0.231, 0.951],
+      [0.306, 0.875],
+      [0.332, 0.763],
+      [0.307, 0.671],
+      [0.241, 0.607],
+      [0.157, 0.611],
+      [0.113, 0.677],
+      [0.128, 0.748],
+      [0.18, 0.774],
+      [0.227, 0.744],
+      [0.239, 0.704],
+    ]
+    const path = new T.CatmullRomCurve3(guide.map(([a, b]) => new T.Vector3(x + side * a, b, 0)))
+    const coil = new T.TubeGeometry(path, 24, 1, 7)
+    const { position, normal } = coil.attributes
+    for (let j = 0; j <= 24; j++) {
+      const p = path.getPointAt(j / 24)
+      const radius = 0.0135 + 0.0175 * (1 - T.MathUtils.smoothstep(j, 0, 12))
+      for (let k = 8 * j; k < 8 * j + 8; k++) {
+        position.setXYZ(
+          k,
+          p.x + normal.getX(k) * radius,
+          p.y + normal.getY(k) * radius,
+          p.z + normal.getZ(k) * radius,
+        )
+      }
+    }
+    rail.add(coil)
+    const tip = path.getPoint(1)
+    rail.add(new T.SphereGeometry(0.014, 7, 4).translate(tip.x, tip.y, tip.z))
+  }
   function fence(start: number, end: number, bays: number) {
     const w = (end - start) / bays
-    bar(start, 0.98, end, 0.98, 0.033)
-    for (const side of [-1, 1]) {
-      const x = side < 0 ? start : end
-      tube(
-        Array.from({ length: 23 }, (_, i) => {
-          const a = i * 0.32,
-            r = 0.223 - i * 0.008
-          return [x + side * Math.sin(a) * r, 0.757 + Math.cos(a) * r, 0]
-        }),
-        0.019,
-        26,
-      )
-    }
+    bar(start - 0.008, 0.98, end + 0.008, 0.98, 0.033)
+    curl(start, -1)
+    curl(end, 1)
     for (let i = 0; i <= bays; i++) {
       const x = start + w * i
-      bar(x, -0.03, x, 0.98, 0.023)
-      rail.turned(x, -0.015, 0, [
-        [0, 0.085],
-        [0.036, 0.085],
-        [0.05, 0.052],
-        [0.082, 0.045],
-        [0.13, 0.029],
-      ])
-      tube(
-        [
-          [x, 0, 0.22],
-          [x, 0.31, 0.015],
-        ],
-        0.014,
-      )
+      rail.block(x, -0.008, 0, 0.05, 0.988, 0.049, 0.003)
+      rail.block(x, -0.008, 0, 0.074, 0.08, 0.073, 0)
+      // Two braces in the short run, three in the longer one. Their
+      // lower ends bear on the coping on the landward side of the rail.
+      if (i % 2 === 0)
+        tube(
+          [
+            [x, 0, 0.22],
+            [x, 0.355, 0.008],
+          ],
+          0.019,
+        )
       if (i === bays) continue
-      const mid = x + w * 0.5
-      bar(x, 0.065, mid - 0.084, 0.535, 0.014)
-      bar(mid - 0.084, 0.535, mid + 0.084, 0.48, 0.014)
-      bar(mid + 0.084, 0.48, x + w, 0.95, 0.014)
-      bar(mid - 0.084, 0.535, mid + 0.34, 0.058, 0.012)
+      const a = x + w * 0.445,
+        b = x + w * 0.555
+      bar(x, 0.055, a, 0.501, 0.016)
+      bar(a - 0.003, 0.501, b + 0.003, 0.497, 0.016)
+      bar(b, 0.497, x + w, 0.955, 0.016)
+      bar(x, 0.955, a, 0.501, 0.0065)
+      bar(b, 0.497, x + w, 0.055, 0.0065)
     }
   }
-  fence(-2.87, -0.87, 2)
-  fence(0.93, 5.89, 4)
+  fence(-2.885, -0.964, 2)
+  fence(0.97, 5.945, 4)
   for (let i = -10; i <= 5; i++) {
     const x = i * 1.19 + 0.2
     s.block(x, -1.68, 0, 1.189, 1.51, 0.59, 0.013, 0.55)

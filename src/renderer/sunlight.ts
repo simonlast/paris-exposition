@@ -49,24 +49,28 @@ export const localVisibility = `
 export const masonryLayer = 13
 // A close map resolves self-shadow within one small, static assembly. The
 // scene shadow still supplies long-range occlusion from nearby buildings.
-export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
+export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number) {
   const resolution = 1024
   const field = sunlight(centre, extent, masonryLayer, resolution)
-  receiver.layers.enable(masonryLayer)
-  const source = receiver.material as T.MeshStandardMaterial
-  const mat = source.clone()
-  const key = source.customProgramCacheKey(),
-    configure = source.onBeforeCompile
-  mat.customProgramCacheKey = () => key + '-local-sun-' + extent
-  mat.onBeforeCompile = (s, renderer) => {
-    configure.call(mat, s, renderer)
-    s.uniforms.sunMatrix = { value: field.matrix }
-    s.uniforms.sunDepth = { value: field.depth }
-    s.vertexShader =
-      'uniform mat4 sunMatrix; centroid varying vec3 lightUV;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
+  // Only the first mesh in each group casts. Its siblings share the
+  // same surface and transform across camera, LOD and reflection passes.
+  for (const group of groups) {
+    const receiver = group[0]
+    receiver.layers.enable(masonryLayer)
+    const source = receiver.material as T.MeshStandardMaterial
+    const mat = source.clone()
+    const key = source.customProgramCacheKey(),
+      configure = source.onBeforeCompile
+    mat.customProgramCacheKey = () => key + '-local-sun-' + extent
+    mat.onBeforeCompile = (s, renderer) => {
+      configure.call(mat, s, renderer)
+      s.uniforms.sunMatrix = { value: field.matrix }
+      s.uniforms.sunDepth = { value: field.depth }
+      s.vertexShader =
+        'uniform mat4 sunMatrix; centroid varying vec3 lightUV;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
         #include <begin_vertex>
         vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
         vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
@@ -80,12 +84,12 @@ export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
         float offset=max(.004,radius*${((2 * extent) / resolution).toFixed(8)});
         lightUV=(sunMatrix*vec4(surface+offset*N,1.)).xyz*.5+.5;
       `,
-      )
-    s.fragmentShader =
-      localVisibility +
-      s.fragmentShader.replace(
-        '#include <lights_fragment_end>',
-        `
+        )
+      s.fragmentShader =
+        localVisibility +
+        s.fragmentShader.replace(
+          '#include <lights_fragment_end>',
+          `
         #include <lights_fragment_end>
         if(all(lessThan(abs(lightUV.xy-.5),vec2(.498)))){
           float direct=visibilitySun();
@@ -93,8 +97,9 @@ export function localSun(receiver: T.Mesh, centre: T.Vector3, extent: number) {
           reflectedLight.directSpecular*=direct;
         }
       `,
-      )
+        )
+    }
+    for (const mesh of group) mesh.material = mat
   }
-  receiver.material = mat
   return field
 }

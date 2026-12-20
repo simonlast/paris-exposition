@@ -47,7 +47,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     assert.equal(count, expected, name + ' rim samples')
   }
   contact('West quay sign', 'Western paving', (p) => p.y < -5.94, 17)
-  contact('Landing fence', 'Landing bollard', (p) => p.z > 0.18 && p.y < 0.08, 8 * 8)
+  contact('Landing fence', 'Landing bollard', (p) => p.z > 0.18 && p.y < 0.08, 5 * 8)
   // Aim into each physical feature, then compare its first visible surface to
   // the independently read mark in the 8470 × 6167 negative. The thin fence
   // reads to about 5 px, but the whole landing is provisionally placed.
@@ -61,6 +61,15 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     assert.ok(error < tolerance, name + ' at ' + [x, y] + ' is ' + error.toFixed(1) + ' px away')
   }
   visible('Landing bollard', [0, 2.199, 0], 5296, 4362, 40)
+  // The outermost bend of each scroll returns clear of its upright.
+  for (const [x, u, v] of [
+    [-3.217, 4397, 5012],
+    [-0.632, 5120, 4890],
+    [0.638, 5451, 4852],
+    [6.277, 6755, 4615],
+  ]) {
+    visible('Landing fence', [x, 0.763, 0], u, v, 24)
+  }
   // Two bays west and four east. Sight a solid top rail and an open space
   // above the diagonal in every bay, without requiring a particular backdrop.
   for (const [u, x, y] of [

@@ -7,10 +7,10 @@ Compare [Rol 751](../../public/photos/full/751.jpg), 21 April 1925, x7770–8280
 | Feature          | Rol observation | Léon observation | Rol geometry | Léon geometry |
 | ---------------- | --------------- | ---------------- | ------------ | ------------- |
 | Dome apex        | 8054,3979       | 1972,1023        | 8058,3978    | 1972,1024     |
-| Top riverward    | 7978,4055       | 1960,1029        | 7975,4060    | 1961,1030     |
-| Top bankward     | 8052,4122       | 1981,1029        | 8048,4117    | 1980,1030     |
-| Bottom riverward | 8001,4744       | 1960,1071        | 8002,4732    | 1961,1071     |
-| Bottom bankward  | 8072,4810       | 1981,1071        | 8076,4820    | 1980,1071     |
+| Top riverward    | 7978,4055       | 1960,1029        | 7979,4061    | 1961,1030     |
+| Top bankward     | 8052,4122       | 1981,1029        | 8052,4118    | 1981,1030     |
+| Bottom riverward | 8001,4744       | 1960,1071        | 8005,4732    | 1961,1071     |
+| Bottom bankward  | 8072,4810       | 1981,1071        | 8079,4819    | 1980,1071     |
 
 Use full-frame pixel coordinates, with (0,0) at upper left. Back-project the observations through the [Rol](rol/README.md) and [Léon](leon/README.md) cameras. Near the dome, the preliminary picks (8053,3978) and (1971,1023) yield closest points 0.027 m apart near (−27.90, −1.83, 67.68) m. This measures internal agreement only. The summit in Léon spans a few pixels, and the camera parameters have systematic uncertainty.
 
@@ -18,9 +18,15 @@ Fit a vertical pole and a single rectangle to the five pairs. Let (x,z) be the p
 
     (x,z) − d (cos θ, sin θ) ± 0.5 width (−sin θ, cos θ).
 
-Vary x, z, summit, panel top, height, width, θ and d by least squares. Divide the pixel residuals by 7 for Rol and 1.3 for Léon. Add one contact term (d − 0.121) / 0.009 m, based on the visible shaft width and estimated board thickness. The fit gives (−27.930, 67.720), summit −1.831, top −2.094, height 1.679, width 0.919, θ 0.670 radians and d 0.118. Rounded board positions leave 3 mm of engagement with the shaft. The upper timbers are 34 mm thick by estimate. Direct checks against the generated vertices in `node --test tests/quayBoat.test.mjs` bound error to 14 px in Rol and 2 px in Léon. These are fit residuals, not withheld checks.
+Vary x, z, summit, panel top, height, width, θ and d by least squares. Divide the pixel residuals by 7 for Rol and 1.3 for Léon. Add one contact term (d − 0.121) / 0.009 m, based on the visible shaft width and estimated board thickness. The fit gives (−27.930, 67.720), summit −1.831, top −2.094, height 1.679, width 0.919, θ 0.670 radians and d 0.118. The original study estimated the boards at 34 mm thick. The [oblique silhouette check](portal/board.md) supports a thinner trial. The present 18 mm section has d = 0.108 m to retain 3 mm engagement with the shaft. Direct checks against the generated vertices in `node --test tests/quayBoat.test.mjs` bound error to 14 px in Rol and 2 px in Léon. These are fit residuals, not withheld checks.
 
 At x8040 the dark lines in Rol are near y4177, 4251, 4321, 4393, 4462, 4533, 4598, 4667, 4737 and 4809. From the projected top near 4110 to the lower edge that supports ten divisions. The interpretation as individual boards and the shallow joint profiles remain estimates. A pair of narrow bands near y5360 and a rounded top with a dark band are visible. The foot disappears behind the foreground. Treating y5433 as the ground would put the post near (−26.52, 66.41) and its apex at x1935 in Léon, about 37 px too far left. Instead the pole continues through the occluded area to the surveyed apron at around −5.95 m. The rendered contact is at −5.953 m. No unseen foot ornament is assumed.
+
+## The landing rail
+
+In Rol x4380–6780 y4530–5250, the short run has two open bays and the long run four. Five diagonal stays lean onto the paving side, two on the short run and three on the long one. The darker fine return under the central jog is easiest to see in the two bays at x4500–5030. The model takes this line down to the next post. Its thickness and the exact joint are estimates. Do not use the diagonal marks across the bollard to place permanent hardware.
+
+The four scrolls curl clear of the posts. The [assembled sightline test](../../tests/abutmentSightlines.mjs) samples their outer bends against (4397,5012), (5120,4890), (5451,4852) and (6755,4615) in Rol, to within 24 px on the full scan. It also checks every brace foot on the coping. These controls do not resolve the cross section of the iron.
 
 ## Temporary work and surface
 

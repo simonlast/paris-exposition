@@ -10,8 +10,8 @@ import { bridgePoint, railOffset } from './bridgeSurvey.ts'
 export const ordinaryScale = (4.05 - 1.165) / 3.58
 export const lampShadow = 11
 
-export function bridgeLights(scene: T.Scene) {
-  bridgeCandelabra(scene)
+export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
+  bridgeCandelabra(scene, capitalMeshes)
   const templates = ([0, 1, 2] as const).map((level) => standard(false, level))
   // Bound the union so changing detail cannot make a lamp pop at a crop edge.
   const shape = new T.Box3()
