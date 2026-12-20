@@ -1,3 +1,4 @@
+import { gzipSync, gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -7,7 +8,9 @@ await server.listen()
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const check = process.argv.includes('--check')
-  const path = 'src/delza-daylight.bin'
+  const sky = process.argv.includes('--sky')
+  const path = sky ? 'src/shelter.bin' : 'src/delza-daylight.bin'
+  const task = sky ? 'npm run shelter' : 'npm run daylight'
   const page = await browser.newPage()
   page.on('console', (m) => console.log(m.text()))
   page.on('pageerror', (e) => console.error(e))
@@ -15,29 +18,32 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<html></html>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'light.html')
-  const result = await page.evaluate(async (n) => {
-    const { bake } = await import('/tools/integrate.js')
-    const { bytes, byteLength } = await bake(n)
-    let text = ''
-    for (let i = 0; i < bytes.length; i += 8192)
-      text += String.fromCharCode(...bytes.subarray(i, i + 8192))
-    return { encoded: btoa(text), byteLength }
-  }, check)
+  const result = await page.evaluate(
+    async ([n, sky]) => {
+      const { bake } = sky ? await import('/tools/integrateSky.js') : await import('/tools/integrate.js')
+      const { bytes, byteLength } = await bake(n)
+      let text = ''
+      for (let i = 0; i < bytes.length; i += 8192)
+        text += String.fromCharCode(...bytes.subarray(i, i + 8192))
+      return { encoded: btoa(text), byteLength }
+    },
+    [check, sky],
+  )
   const bytes = Buffer.from(result.encoded, 'base64')
   if (check) {
-    const file = readFileSync(path)
-    assert.equal(file.length, result.byteLength, 'Incomplete visibility data. Run npm run daylight.')
+    const file = sky ? gunzipSync(readFileSync(path)) : readFileSync(path)
+    assert.equal(file.length, result.byteLength, `Incomplete visibility data. Run ${task}.`)
     assert.ok(
       bytes.equals(file.subarray(0, bytes.length)),
-      'Outdated DELZA visibility. Run npm run daylight and commit the result.',
+      `Outdated visibility. Run ${task} and commit the result.`,
     )
-    console.log('DELZA lighting geometry is current')
+    console.log(path, 'lighting geometry is current')
   } else {
     assert.ok(
       bytes.subarray(32).some((b) => b > 150),
       'Empty visibility field',
     )
-    writeFileSync(path, bytes)
+    writeFileSync(path, sky ? gzipSync(bytes, { level: 9 }) : bytes)
     console.log(path, bytes.length, 'bytes')
   }
 } finally {

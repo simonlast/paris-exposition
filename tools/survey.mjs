@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { matches } from '../src/matches.ts'
 import photos from '../public/data/images.json' with { type: 'json' }
 
-const dir = '.test/comparisons'
+const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const base64 = (file) => readFileSync(file, 'base64')
 const stations = matches.map(({ id, name, aspect }) => {
   const file = dir + '/' + id + '.jpg'

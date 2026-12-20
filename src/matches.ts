@@ -11,6 +11,8 @@ export type Match = View & {
   fov: number
   shift: number
   eye: number
+  // Estimated photographic exposure compensation in stops.
+  ev?: number
   // Centre the sun map on the subject when it lies beyond the foreground.
   shadowTarget?: [x: number, z: number]
 }
@@ -18,6 +20,7 @@ export const matches: Match[] = [
   {
     stop: 1,
     id: 'A47195',
+    ev: 0.42,
     name: 'L’Acropole',
     x: 1.339,
     z: -24.007,
@@ -46,6 +49,7 @@ export const matches: Match[] = [
   {
     stop: 1,
     id: 'A47154',
+    ev: 0.38,
     name: 'Lina Mouton',
     x: 1.665,
     z: -4.685,
@@ -74,6 +78,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A73764X',
+    ev: -0.57,
     shadowTarget: [0, 10],
     name: 'Invalides',
     x: -225,
@@ -89,6 +94,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A47102S',
+    ev: 0.27,
     name: 'Primavera',
     x: -0.4719,
     z: 123.7631,
@@ -118,6 +124,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A45587S',
+    ev: 1,
     name: 'Pomone · garden',
     x: 35.5898,
     z: 143.3068,

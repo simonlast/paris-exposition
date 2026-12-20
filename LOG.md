@@ -384,3 +384,13 @@ Packing unit normals into normalized 16-bit components reduced the district geom
 Holding sun and shadow work constant did not remove the avenue hitch. Repeating the route from another start moved the hitch in time but kept it around z = 15. The two photo markers appeared and disappeared three times as their rounded distance crossed 48 px. Measuring before rounding removed two transitions. The remaining hitch moved to the new first appearance of the marker. This explains why optimizing shadow refresh was ineffective and leaves the cause of the first appearance cost open.
 
 A tilt trial on the Rol plate improved the distant landing and ironwork while hurting the nearer railing. That argues for fitting both banks together. Neither a new camera nor new station heights entered this build.
+
+### M12 · finding the missing shadows
+
+Invalides was looking towards a bridge 225 m away with its 96 m shadow volume centred 24 m ahead. Both river cameras now centre their shadow maps on the subject. Tests project top and bottom corners of both abutments and check that departure restores the walking map. The changing sky exposure is a separate issue. The shop bake resolves DELZA at high density, but most other surfaces received uniform ambient light under the sky, inside recesses and beneath the span.
+
+The first volume trial improved the British entrance and the bridge. Two independent reviewers caught lost detail in the coffers and shop cases. The second pass returned more indirect light in overcast conditions and preserved more fill in the deepest shadow. A single world-space lookup serves all views. It adds 8 MiB of texture memory and about 1.84 MB of compressed transfer. Initial motion tests at 1569 × 1019 gave 59.1–60 fps, with a remaining 77.9 ms outlier in the garden. The marker experiment confirmed that changing the overlap test to unrounded coordinates eliminates the repeated blink, but a stationary mouse over the view can still trigger a long frame when a marker enters.
+
+The garden urns and Primavera awning support the simulated sun direction. The first render of the garden was substantially too dim relative to the scan. We tested exposure compensation over the whole frame, including the sky and paving, keeping the estimated direction. Five archive exposures now differ from the walking exposure. They remain estimates. Shadow visibility, tone response, and the historical colour of painted material are separate uncertainties.
+
+The [eleventh lamp study](research/studies/ronde11/README.md) improved the Rol outline to 90.7% overlap and 72.9% boundary F1. It lost five landmarks in the reserved D view. Both reviews kept anatomy and sculptural detail at 2/4. We saved the measurement script, geometry and criticism outside the runtime.

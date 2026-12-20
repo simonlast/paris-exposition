@@ -1,9 +1,8 @@
+import { district } from './district'
+import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
-import { pylon } from './pylon'
-import { quayHall } from './quayHall'
 import { underBridge, visibleIron } from './bridgeIron'
-import { bridgeLights, lampShadow } from './bridgeLights'
-import { quay } from './quay'
+import { lampShadow } from './bridgeLights'
 import { streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
@@ -13,43 +12,23 @@ import { airLight } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
+import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
-import { street } from './street'
-import { bridge } from './bridge'
-import { architecture } from './architecture'
-import { pomone } from './pomone'
-import { pomoneGarden } from './pomoneGarden'
-import { flush, closeCity, reflectedCity } from './kit'
-import { landscape } from './landscape'
+import { closeCity, reflectedCity } from './kit'
 import { rad, groundHeight, pavilionContact, type View } from './model'
 
-const noise = `
-float hash(vec2 p){
- vec3 p3=fract(p.xyx*.1031);
- p3+=dot(p3,p3.yzx+33.33);
- return fract((p3.x+p3.y)*p3.z);
-}
-float noise2(vec2 p){
- vec2 i=floor(p), u=fract(p); u=u*u*(3.-2.*u);
- return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
-}
-float fbm(vec2 p){
- float f=0.;
- float a=.57;
- for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
- return f;
-}`
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
-  const [finishes, visibility, leaves] = await Promise.all([
+  const [finishes, visibility, leaves, shelter] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
     foliageTexture(),
+    loadShelter(shelterURL),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -95,64 +74,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  probe?.begin('city')
-  bridge(scene)
-  const updateLamps = bridgeLights(scene)
-  architecture()
-  pomoneGarden(scene, leaves, finishes.stucco)
-  pomone(scene, finishes, leaves)
-  const advanceTrees = landscape(scene, leaves, finishes.bank)
-  quayHall(scene)
-  flush(scene, finishes.bank)
-  // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
-  const processed = new Set<T.Material>([finishes.bank])
-  scene.traverse((obj) => {
-    if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish || processed.has(obj.material))
-      return
-    processed.add(obj.material)
-    obj.material.color.setScalar(0.73)
-    obj.material.onBeforeCompile = (s: { vertexShader: string; fragmentShader: string }) => {
-      s.vertexShader =
-        'varying vec3 vWorld;\n' +
-        s.vertexShader.replace(
-          '#include <project_vertex>',
-          `
-    vWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
-    #include <project_vertex>`,
-        )
-      s.fragmentShader =
-        'varying vec3 vWorld;\n' +
-        noise +
-        '\n' +
-        s.fragmentShader.replace(
-          '#include <color_fragment>',
-          `
-    #include <color_fragment>
-    vec2 pt=vWorld.xz+vWorld.y*vec2(.723,1.);
-    vec2 uv=pt/vec2(1.25,.72);
-    vec2 edge=abs(fract(uv+.5)-.5)/max(fwidth(uv),vec2(.0001));
-    float seam=(1.-min(min(edge.x,edge.y),1.))*max(0.,1.-length(fwidth(uv))*5.);
-    float grit=noise2(pt*59.);
-    float patina=noise2(pt*.78)*.08+noise2(pt*11.)*.09;
-    float distanceFade=1.-smoothstep(18.,65.,length(vViewPosition));
-    float groundAO=smoothstep(0.,.8,vWorld.y);
-    float shade=mix(.73,1.,groundAO);
-    if(vWorld.y>.07)diffuseColor.rgb*=shade;
-    diffuseColor.rgb*=1.+distanceFade*(patina-.085+(grit-.5)*.11);
-    diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);`,
-        )
-    }
-  })
-  probe?.end()
-  probe?.begin('street')
-  pylon(scene, finishes.stucco)
-  quay(scene, finishes.stucco)
-  const reflectStreet = street(scene, finishes)
-  probe?.end()
+  const { updateLamps, advanceTrees, reflectStreet } = district(scene, finishes, leaves)
   probe?.begin('light data')
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
-  air.bind(scene)
+  air.bind(scene, shelter)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
@@ -219,6 +145,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       scene.environmentIntensity = delza ? 0.65 : 0.83
       const lighting = parisLight(light)
       if (reverse && !lens) lighting.sun.z *= -1
+      // A clouded sky carries a larger share of the light.
+      skyLight.intensity *= 1 + 0.48 * lighting.haze
       sky.align(lighting.sun, lighting.haze)
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
@@ -292,7 +220,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     const strength = lens
       ? Number(nearStreet || lens.id === '751')
       : Math.max(T.MathUtils.smoothstep(margin, 0, 3), 1 - T.MathUtils.smoothstep(quayDistance, 21, 39))
-    contact(renderer, scene, camera, Math.max(strength, pavilionContact(v.x, v.z, v.y)))
+    contact(renderer, scene, camera, Math.max(strength, pavilionContact(v.x, v.z, v.y)), lens?.ev)
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }

@@ -21,6 +21,7 @@ export function contactPass() {
     pixels: { value: new T.Vector2() },
     focal: { value: 1 },
     strength: { value: 1 },
+    gain: { value: 1 },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -30,7 +31,7 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength;
+   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
@@ -66,17 +67,25 @@ export function contactPass() {
     vec3 source=texture2D(frame,st).rgb;
     vec3 rgb=source;
     if(strength>0.)rgb*=contact(point(st),seed);
-    // Roll off bright plaster and glass without clipping metallic glints.
-    vec3 high=max(vec3(0.),rgb-.63);
-    rgb=rgb-high+high/(1.+high*2.7);
-    gl_FragColor=vec4(mix(source,rgb,strength),1.);
+    // A common photographic response keeps the same middle grey as contact
+    // shading fades. Compress highlights and keep dark shop details legible.
+    vec3 c=gain*mix(source,rgb,strength);
+    vec3 printLight=c*(c+.072)/(c*(c+.09)+.182);
+    gl_FragColor=vec4(mix(min(c,1.),printLight,.54),1.);
     #include <colorspace_fragment>
    }`,
     }),
   )
   quad.frustumCulled = false
   const screen = new T.OrthographicCamera()
-  return (renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, strength: number) => {
+  return (
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    camera: T.PerspectiveCamera,
+    strength: number,
+    ev = 0,
+  ) => {
+    uniforms.gain.value = 2 ** ev
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { skyExposure } from './shelter.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -25,7 +26,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float altitude=max(0.,cameraPosition.y+.5*offset.y);
   float low=exp(-altitude/72.);
   float mu=max(dot(d,solarDirection),0.);
-  float depth=metres*(.00016+.00042*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
   return mix(horizonLight(d),radiance,transmission);
 }
@@ -35,7 +36,7 @@ export function airLight() {
   const solarDirection = { value: new T.Vector3() },
     cloudCover = { value: 0 }
   const uniforms = { solarDirection, cloudCover }
-  function bind(scene: T.Scene) {
+  function bind(scene: T.Scene, shelter: T.Data3DTexture) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
@@ -52,6 +53,13 @@ export function airLight() {
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
         Object.assign(s.uniforms, uniforms)
+        // DELZA has its own finer per-vertex daylight integration.
+        if (mat instanceof T.MeshStandardMaterial && !key.includes('-daylight')) {
+          s.uniforms.skyVolume = { value: shelter }
+          s.fragmentShader =
+            'uniform highp sampler3D skyVolume;\n' +
+            s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
+        }
         s.vertexShader =
           'varying vec3 eyeOffset;\n' +
           s.vertexShader.replace(

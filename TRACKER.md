@@ -151,8 +151,10 @@ The first [north review](research/reviews/north.md) after the splay correction s
 
 - [x] Verify [M11](https://simonlast.org/paris-exposition/index.html?v=2fab50945c20#0,70,94,29,-37,-11,1,-1,comparisons) on Pages. All 80 layout checks, 20 departures and five performance routes passed. Investigate individual slow frames.
 - [x] Track the strength and placement of light and shade independently of outline registration.
-- [ ] Include both banks in the shadow maps for the two distant cameras.
-- [ ] Test diffuse sky visibility on sheltering architecture at walking speed and from the plates. Check DELZA against its separate high-resolution bake.
+- [x] Include both banks in the shadow maps for the two distant cameras.
+- [x] Test diffuse sky visibility on sheltering architecture at walking speed and from the plates. Check DELZA against its separate high-resolution bake.
 - [ ] Recheck the gates, alleys, entrance arches and reflections for over-darkening and light leaks. Obtain fresh reviews across the set.
 - [ ] Resolve the [measured disagreement between views of the bridge](research/lamp-stations.md) before adopting revised station spacing.
 - [ ] Re-run checks and verify the published revision. No individual scene has cleared its acceptance criteria.
+
+The first exposure pass helped the bridge and the British portals but darkened the display cases. The second returned diffuse fill. A third introduced estimated exposure stops for five plates and kept the direction of the summer sun after checking the urns and the shadow under the Primavera awning. The [reserved sculpture trial](research/studies/ronde11/README.md) remains outside the web build. Priorities after the lighting pass include L’Acropole’s missing display depth, the Primavera glass and the western bridge silhouette.
