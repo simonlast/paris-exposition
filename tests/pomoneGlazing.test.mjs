@@ -1,3 +1,4 @@
+import { transom } from '../src/pomoneLights.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
@@ -200,4 +201,149 @@ test('Pomone glazing overlays cover five backed panes, leaving the exit open and
     hits.sort((a, b) => a - b),
     [-2.349, -0.721, 0.721, 1.54, 2.349],
   )
+})
+
+test('A47152S · both ends of every came intersect another fitted member', () => {
+  const pieces = []
+  const centre = new T.Vector3(),
+    delta = new T.Vector3(),
+    axis = new T.Matrix3()
+  transom((x, y, z, X, Y, Z, w, d) => {
+    if (z > 7.09) return // the applied name frame sits above the leading
+    const a = new T.Vector3(x, y, z),
+      b = new T.Vector3(X, Y, Z)
+    centre.addVectors(a, b).multiplyScalar(0.5)
+    delta.subVectors(b, a)
+    const h = delta.length()
+    assert.ok(h > 0.002)
+    axis.set(delta.y / h, delta.x / h, 0, -delta.x / h, delta.y / h, 0, 0, 0, 1)
+    const half = new T.Vector3(w / 2, h / 2 + 0.00125, d / 2)
+    const slab = new OBB(centre.clone(), half, axis.clone())
+    pieces.push({ a, b, slab })
+  })
+  assert.ok(pieces.length > 440)
+  for (const piece of pieces) {
+    for (const p of [piece.a, piece.b]) {
+      // Cut a slice through the leading at its endpoint, not its whole
+      // length. A long overhanging bar can touch something at the middle.
+      const tip = piece.slab.clone()
+      tip.center.copy(p)
+      tip.halfSize.y = 0.00125
+      assert.ok(
+        pieces.some((q) => q !== piece && tip.intersectsOBB(q.slab, 1e-8)),
+        p.toArray().join(),
+      )
+    }
+  }
+})
+
+test('A47152S · continuous inset scales seated in the original backing', () => {
+  const hall = build()
+  const g = hall.children.find((m) => m.material.vertexColors).geometry
+  const p = g.attributes.position
+  const roots = new Int32Array(p.count).map((_, i) => i)
+  function root(i) {
+    while (i !== roots[i]) i = roots[i]
+    return i
+  }
+  for (let i = 0; i < g.index.count; i += 3) {
+    const j = root(g.index.getX(i))
+    roots[root(g.index.getX(i + 1))] = j
+    roots[root(g.index.getX(i + 2))] = j
+  }
+  const parts = new Map()
+  for (let i = 0; i < p.count; i++) {
+    const id = root(i)
+    if (!parts.has(id)) parts.set(id, { low: Infinity, high: -Infinity, n: 0, foot: false })
+    const part = parts.get(id)
+    const z = p.getZ(i)
+    part.n++
+    part.low = Math.min(z, part.low)
+    part.high = Math.max(z, part.high)
+    if (z < 7.03 && Math.abs(p.getX(i)) <= 2.67 && p.getY(i) >= 4.2 && p.getY(i) <= 8.55)
+      part.foot = true
+  }
+  const cut = [...parts.values()].filter((a) => a.high > 7.046)
+  assert.ok(cut.length >= 500)
+  assert.ok(cut.filter((a) => a.n >= 33).length >= 65, 'missing ridged sweeps')
+  assert.ok(
+    cut.every((a) => a.foot),
+    'cut does not penetrate backing',
+  )
+})
+
+test('A47152S · dark stair strips separate progressively towards the foot', () => {
+  const hall = build()
+  const m = new T.Matrix4(),
+    c = new T.Color(),
+    p = new T.Vector3()
+  const spacings = Array.from({ length: 9 }, () => [])
+  for (const mesh of hall.children) {
+    if (!(mesh.geometry instanceof T.BoxGeometry)) continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      p.setFromMatrixPosition(m)
+      if (Math.abs(p.x) > 0.4 || p.z < 9.9 || p.z > 12.2 || p.y > 1.42) continue
+      mesh.getColorAt(i, c)
+      if (c.r > 0.08) continue
+      spacings[Math.floor((p.y * 9) / 1.42)].push(p.x)
+    }
+  }
+  const counts = spacings.map((list) => list.length)
+  assert.deepEqual(counts, [2, 2, 2, 2, 3, 4, 6, 6, 4])
+  // Adjacent groups repeat at ~0.80m. Across bottom four risers
+  // the paired dark strokes diverge by ~7 cm per step.
+  const gaps = spacings.slice(0, 4).map(([x, X]) => X - x)
+  for (let i = 0; i < 4; i++) assert.ok(Math.abs(gaps[i] - (0.24 + 0.07 * i)) < 0.022)
+})
+test('A47152S · dressed treads are seated and platform chevrons meet at both edges', () => {
+  const hall = build(),
+    m = new T.Matrix4()
+  const ends = []
+  const lanes = Array.from({ length: 9 }, () => [])
+  for (const mesh of hall.children) {
+    if (!(mesh.geometry instanceof T.BoxGeometry) || mesh.geometry.index.count !== 24) continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const p = mesh.geometry.attributes.position
+      const tread = [8, 9, 10, 11].map((j) => new T.Vector3().fromBufferAttribute(p, j).applyMatrix4(m))
+      const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
+      if (z < 9.65) {
+        assert.ok(
+          tread.every(
+            (t) => Math.abs(t.x) < 3.125 && t.z >= 6.85 && t.z <= 9.79 && t.y > 1.42 && t.y < 1.423,
+          ),
+        )
+        ends.push(...tread)
+      } else {
+        const k = Math.floor((y * 9) / 1.42)
+        assert.ok(
+          tread.every(
+            (t) =>
+              Math.abs(t.y - ((k + 1) * 1.42) / 9 - 0.002) < 0.00001 &&
+              Math.abs(t.x) < 4.68 - 0.195 * k + 0.001,
+          ),
+        )
+        assert.ok(Math.abs(x) < 4.68 - 0.195 * k)
+        lanes[k].push(tread)
+      }
+    }
+  }
+  // All strip edges are linear in z. Disjoint ordered intervals
+  // along both ends guarantee no crossing anywhere on a tread.
+  for (const lane of lanes) {
+    assert.ok(lane.length > 1)
+    lane.sort((a, b) => a[0].x - b[0].x)
+    for (let i = 1; i < lane.length; i++) {
+      for (const j of [0, 2]) assert.ok(lane[i][j].x > lane[i - 1][j + 1].x + 0.001)
+    }
+  }
+  assert.equal(ends.length, 3 * 14 * 4)
+  for (const p of ends) {
+    if (Math.abs(p.x) > 2.75) continue
+    assert.ok(
+      ends.some((q) => q !== p && p.distanceTo(q) < 0.00001),
+      'open corner at ' + p.toArray(),
+    )
+  }
 })

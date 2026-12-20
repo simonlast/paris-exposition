@@ -27,7 +27,7 @@ parts = []
 for p in pane.geoms:
     if p.area < 25:
         continue
-    outline = p.buffer(0.89, join_style='mitre', mitre_limit=1.1).simplify(0.59)
+    outline = p.buffer(0.39, join_style='mitre', mitre_limit=1.1).simplify(0.59)
     for piece in g.get_parts(g.set_precision(outline, 1)):
         if piece.area > 10:
             parts.append([int(v) for point in list(piece.exterior.coords)[:-1] for v in point])

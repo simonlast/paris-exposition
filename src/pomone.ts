@@ -4,7 +4,7 @@ import { closeCity } from './kit.ts'
 import { places, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
-import { transom } from './pomoneLights.ts'
+import { transom, mosaic } from './pomoneLights.ts'
 
 // Roux-Spitz, Bâtiments et jardins, figs. 26–27. Coordinates are relative
 // to the central hall, +z toward the entrance stair. Heights from A47152S
@@ -35,9 +35,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // Estimated double surface reflection and the open portion of the sky seen
     // over the opposite gallery, which the distant daylight probe lacks.
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
+    #ifdef POMONE_MOSAIC
+    float sky=smoothstep(.144,.289,ray.y);
+    const float scatter = .075;
+    reflectedLight.indirectSpecular *= 1.13;
+    #else
     float sky=smoothstep(.128,.523,ray.y);
+    const float scatter = .044;
+    #endif
     reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
-    reflectedLight.indirectSpecular+=sky*.044*vec3(1.,1.027,1.07);
+    reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
     `,
     )
@@ -87,8 +94,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const batch = bins.get(mat)!
     if (!batch.has(g)) batch.set(g, { m: [], c: [] })
     const b = batch.get(g)!
-    b.m.push(new T.Matrix4().multiplyMatrices(local, p.matrix))
+    const transform = new T.Matrix4().multiplyMatrices(local, p.matrix)
+    b.m.push(transform)
     b.c.push(c)
+    return transform
   }
   function box(
     x: number,
@@ -215,19 +224,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
       const cx = (left + right) * 0.5,
         cy = (lower + upper) * 0.5
-      const sx = (0.008 * dx) / (right - left),
-        sy = (0.008 * dy) / (upper - lower)
+      const sx = (0.002 * dx) / (right - left),
+        sy = (0.002 * dy) / (upper - lower)
       n.set(-sx, -sy, 1).normalize()
-      const tone = 0.087 + 0.056 * Math.cos(2.42 * i)
+      const heart = cy > 6.65 && cy < 7.71 && Math.abs(cx + 0.12) < 0.31
+      const tone = heart ? 0.142 : 0.179 + 0.039 * Math.cos(2.42 * i)
       // Uneven rolled surfaces spread the highlight across adjacent pieces.
-      n.set(n.x + 0.067 * dx, n.y + 0.074 * dy, n.z).normalize()
+      n.set(n.x + 0.032 * dx, n.y + (heart ? -0.04 : 0.043 * dy), n.z).normalize()
       for (const { x, y } of contour) {
-        pos.push(x, y, 7.04 + sx * (x - cx) + sy * (y - cy))
-        normal.push(n.x, n.y, n.z)
+        pos.push(x, y, 7.034 + sx * (x - cx) + sy * (y - cy))
+        const nx = n.x + (0.092 * (x - cx)) / (right - left),
+          ny = n.y + (0.108 * (y - cy)) / (upper - lower)
+        const inv = 1 / Math.hypot(nx, ny, n.z)
+        normal.push(nx * inv, ny * inv, n.z * inv)
         colors.push(tone * 1.03, tone, tone * 0.95)
       }
-      for (const f of T.ShapeUtils.triangulateShape(contour, []))
-        index.push(k + f[0], k + f[1], k + f[2])
+      for (const [a, b, c] of T.ShapeUtils.triangulateShape(contour, [])) {
+        // Earcut may close one edge with three collinear chart points.
+        const u = contour[a],
+          v = contour[b],
+          w = contour[c]
+        if ((v.x - u.x) * (w.y - u.y) - (w.x - u.x) * (v.y - u.y) > 1e-8) index.push(k + a, k + b, k + c)
+      }
       // Turn the edge back into the dark supporting layer.
       for (const { x, y } of contour) {
         pos.push(x, y, 7.026)
@@ -241,12 +259,29 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         index.push(a, b, b + len, b + len, a + len, a)
       }
     }
+    mosaic(pos, normal, colors, index)
     const g = new T.BufferGeometry()
     g.setIndex(index)
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    g.setAttribute(
+      'normal',
+      new T.Int16BufferAttribute(
+        normal.map((x) => Math.round(x * 32767)),
+        3,
+        true,
+      ),
+    )
+    g.setAttribute(
+      'color',
+      new T.Uint8BufferAttribute(
+        colors.map((x) => Math.round(x * 255)),
+        3,
+        true,
+      ),
+    )
     const lightsMaterial = glass.clone()
+    lightsMaterial.roughness = 0.073
+    lightsMaterial.defines = { ...lightsMaterial.defines, POMONE_MOSAIC: 1 }
     lightsMaterial.vertexColors = true
     lightsMaterial.onBeforeCompile = glass.onBeforeCompile
     place(g, lightsMaterial, 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -588,34 +623,120 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     }
     box(0, 0, 8.32, 6.25, 1.42, 2.94, base)
-    // The riser and the adjoining two treads bury three tile faces.
-    // Only the two returns and the slightly recessed front are exposed.
+    // The running inlay has its own two returns, vertical face and
+    // angled band across the tread, all in one repeated profile. The
+    // edge of the nosing separates each riser from the tread.
     const tileShape = new T.BoxGeometry()
     const indices = tileShape.index!.array
-    tileShape.setIndex([...indices.slice(0, 12), ...indices.slice(24, 30)])
+    const vertices = tileShape.attributes.position
+    for (let i = 0; i < vertices.count; i++) {
+      const tread = tileShape.attributes.normal.getY(i) > 0
+      const front = vertices.getZ(i) > 0
+      if (tread) vertices.setY(i, (1.42 / 9 + 0.002 - 0.0645) / 0.129)
+      vertices.setZ(i, tread ? (front ? 0.05 : -1) : front ? 0 : -0.05)
+    }
+    tileShape.setIndex([...indices.slice(0, 18), ...indices.slice(24, 30)])
     tileShape.clearGroups()
+    // Shearing the top keeps each strip flush across the whole width
+    // of a riser. The buried returns slope only at the back.
+    function strip(
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      dx: number,
+      c: number,
+    ) {
+      const m = place(tileShape, finishes.bronze, x, y, z, w, h, d, c)
+      m.elements[8] = -dx
+    }
+    // The plan (fig. 26) shows nested chevrons across the platform.
+    // Their number, density and depth are less legible than the pitch.
+    for (const z of [7.17, 7.65, 8.38]) {
+      for (let i = -7; i < 7; i++) {
+        const dx = i % 2 ? 0.4 : -0.4
+        strip(
+          (i + 0.5) * 0.4 - (0.475 * dx) / 1.05,
+          1.41995,
+          z + 0.76 / 1.05,
+          0.046,
+          0.0014,
+          0.76 / 1.05,
+          dx / 1.05,
+          0x999285,
+        )
+      }
+    }
     for (let k = 0; k < 9; k++) {
       const z = 12.18 - 0.28 * k,
         w = 9.36 - 0.39 * k,
         y = (k * 1.42) / 9
       box(0, 0, z - 0.14, w, y + 0.129, 0.284, frame)
-      box(0, y + 0.129, z - 0.131, w + 0.025, 1.42 / 9 - 0.129, 0.302, lip)
-      const cells = Math.floor(w / 0.278)
-      for (let i = 0; i < cells; i++) {
-        const x = (i + 0.5 - cells / 2) * 0.278
-        place(
-          tileShape,
-          finishes.bronze,
-          x,
-          y + 0.0645,
-          z + 0.006,
-          0.118,
-          0.129,
-          0.015,
-          (i + k) % 4 ? 0x564b42 : 0x8e8173,
-        )
-        place(tileShape, finishes.bronze, x - 0.097, y + 0.0645, z + 0.006, 0.024, 0.129, 0.014, lip)
-        place(tileShape, finishes.bronze, x + 0.097, y + 0.0645, z + 0.006, 0.024, 0.129, 0.014, lip)
+      box(0, y + 0.129, z - 0.131, w + 0.025, 1.42 / 9 - 0.129, 0.302, 0xb6aa96)
+      // In A47152S (x550–1600, y1498–1678) the dark and pale
+      // inlays fan out across each repeat. Offsets are centimetres
+      // from the grid axis projected through each successive riser.
+      // Pairs give the front and rear offsets along the tread.
+      const [dark, pale] = [
+        [[-16, -17, 8, 13], []],
+        [
+          [-17, -20, 13, 18],
+          [2, 4],
+        ],
+        [
+          [-20, -22, 18, 23],
+          [-2, -4, 4, 6],
+        ],
+        [
+          [-22, -25, 23, 31],
+          [-12, -8, -4, 0, 6, 10],
+        ],
+        [
+          [-25, -27, 7, 5, 31, 37],
+          [-8, -11, 15, 12],
+        ],
+        [
+          [-27, -27, 5, 2, 18, 14, 37, 26],
+          [-11, -18, 12, 8, 23, 21],
+        ],
+        [
+          [-36, -45, -27, -31, -11, -16, 2, -5, 14, 10, 26, 24],
+          [-32, -39, -18, -23, -7, -12, 8, 4, 21, 15, 32, 30],
+        ],
+        [
+          [-31, -36, -16, -21, -5, -12, 10, 8.5, 24, 16.5, 35, 33],
+          [-23, -28, -12, -16.5, 4, -3, 15, 12.5, 30, 24],
+        ],
+        [
+          [-13, -20, 10, 4, 16, 22, 33, 40],
+          [-28, -34, -3, -1, 24, 30],
+        ],
+      ][k]
+      for (let i = -6; i <= 6; i++) {
+        function tiles(row: number[], width: number, c: number) {
+          for (let j = 0; j < row.length; j += 2) {
+            const offset = row[j]
+            const x = i * 0.8 + offset * 0.01
+            if (Math.abs(x) + width * 0.5 > w * 0.5) continue
+            // The two dark runs diverge towards the top of the
+            // flight. The much denser higher lanes are uncertain.
+            const lean = 0.01 * (row[j + 1] - offset) * (0.288 / 0.28)
+            strip(
+              x,
+              y + 0.0645,
+              z + 0.004,
+              width,
+              0.129,
+              0.288,
+              T.MathUtils.clamp(x + lean, -(w - width) / 2, (w - width) / 2) - x,
+              c,
+            )
+          }
+        }
+        tiles(dark, 0.042, 0x463e39)
+        tiles(pale, 0.029, lip)
       }
     }
   }

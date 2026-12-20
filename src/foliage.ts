@@ -82,38 +82,52 @@ function crown(fine: boolean, form: number) {
     const k = xyz.length / 3
     const origin = tile === 1 ? 0.5 : 0,
       base = tile === 2 ? 0 : 0.5
-    // Bend the larger clusters over a central spine. A straight sheet
-    // edge-on would otherwise read as a hard line through the crown.
-    const along = folded ? [-1, 0, 1] : [-1, 1]
-    const normal = new T.Vector3().crossVectors(forward, across)
-    for (const sign of along) {
-      for (const t of [0, 1]) {
-        const q = p
-          .clone()
-          .addScaledVector(forward, (t - 0.049) * size)
-          .addScaledVector(across, sign * size * 0.431)
-          .addScaledVector(normal, folded ? -Math.abs(sign) * (0.075 + t * 0.083) * size : 0)
-        if (q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
+    // Curve larger sprays along the stalk, and rotate their leaves
+    // gradually about it. The tip hangs below the growing tangent.
+    const curl = Math.sin(a * 1.71 - roll + form)
+    const bow = 0.088 + 0.032 * curl
+    const twist = 0.34 * Math.sin(roll * 2.41 + a)
+    const turn = new T.Vector3().crossVectors(forward, across)
+    // The stem meets the bottom row of each atlas cell at (258, 17).
+
+    const stations = folded ? [0, 0.52, 1] : [0, 1]
+    for (let j = 0; j < stations.length; j++) {
+      const t = stations[j]
+      const center = p.clone().addScaledVector(forward, t * size * 0.952)
+      const side = across.clone().applyAxisAngle(forward, twist * t)
+      const arc = t * (0.914 - t)
+      if (folded) {
+        center.addScaledVector(up, 4 * bow * arc * size).addScaledVector(turn, 0.18 * curl * arc * size)
+      }
+      const tangent = forward.clone()
+      if (folded)
+        tangent
+          .addScaledVector(up, 4 * bow * (0.914 - 2 * t))
+          .addScaledVector(turn, 0.18 * curl * (0.914 - 2 * t))
+          .normalize()
+      for (const sign of [-1, 1]) {
+        const q = center.clone().addScaledVector(side, sign * size * 0.417)
+        if (t > 0 && q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
         const n = q
           .clone()
           .sub(up.clone().multiplyScalar(6.1))
           .normalize()
-          .addScaledVector(forward, 0.32)
+          .addScaledVector(tangent, 0.32)
           .addScaledVector(up, 0.27)
           .normalize()
         const open = Math.min(1, Math.hypot(q.x, q.z, 1.14 * (q.y - 6.05)) * 0.213)
         vertex(
           q,
           n,
-          origin + 0.25 + 0.244 * sign,
-          base + 0.006 + 0.488 * t,
-          0.12 + 0.46 * open + 0.27 * t + 0.13 * forward.y,
+          origin + 0.2515 + 0.242 * sign,
+          base + 0.0165 + 0.477 * t,
+          0.12 + 0.46 * open + 0.27 * t + 0.13 * tangent.y,
           t * (tile === 2 ? 1 : 0.81),
         )
       }
+      const i = k + 2 * j
+      if (j) quad(i - 2, i, i - 1, i + 1)
     }
-    quad(k, k + 1, k + 2, k + 3)
-    if (along.length === 3) quad(k + 2, k + 3, k + 4, k + 5)
   }
   const bole = [-0.13, 0.12, 0.39, 0.94, 1.97, 2.84, 3.58, 5.85, 9.12].map(trunk)
   if (!fine) {
@@ -131,7 +145,7 @@ function crown(fine: boolean, form: number) {
       radial(
         a + 0.22 - 0.43 * Math.sin(form * 1.69),
         span * (0.43 + 0.11 * Math.cos(i * 1.37 + form * 1.71)),
-        0.23 * Math.cos(i * 2.76 + form * 2.09),
+        0.306 * Math.cos(i * 2.76 + form * 2.09),
       ),
     )
     const tip = trunk(y + 1.84).add(radial(a, span, 0.31 * Math.cos(i * 4.3)))
@@ -139,7 +153,7 @@ function crown(fine: boolean, form: number) {
       const crook = root
         .clone()
         .lerp(elbow, 0.32)
-        .add(radial(a + 0.82, 0.128, 0.07))
+        .add(radial(a + 0.96 * Math.cos(form + 2.73 * i), 0.186, 0.082 * Math.sin(2.53 * i)))
       if (i < 3) wood([root, crook, elbow, tip], [0.164, 0.128, 0.083, 0.036], 5)
       else wood([root, elbow, tip], [0.147 - 0.006 * i, 0.081, 0.034], 3)
     }
@@ -148,15 +162,22 @@ function crown(fine: boolean, form: number) {
     for (let j = 0; j < 3; j++) {
       const t = i * 1.73 + j * 4.62 + form * 1.77
       const angle = a + (j - 1.25) * 1.72 + 0.43 * Math.cos(i * 1.31 + j + form * 2.7)
-      const tilt = 0.206 + 0.024 * i + 0.55 * Math.sin(t)
+      const tilt = 0.168 + 0.028 * i + 0.55 * Math.sin(t)
       const roll = 1.29 * Math.cos(j * 4.2 + i * 0.4 + form * 2.3)
       const len = 0.77 + 0.19 * Math.sin(t * 2.26)
-      const start = tip.clone().lerp(elbow, j === 1 ? 0 : 0.31 * (1 + Math.cos(t)))
+      const start = tip.clone().lerp(elbow, j === 1 ? 0 : 0.35 * (1 + Math.cos(t)))
       pin.copy(start).add(radial(angle, Math.cos(tilt) * len, Math.sin(tilt) * len))
       if (!fine) {
         wood([start, pin], [0.044, 0.012], 3)
         spray(pin, angle, tilt, 2.96 - len + 0.23 * Math.sin(t * 0.79), 0, roll, j !== 0)
-        spray(pin, angle + 1.39, tilt + 0.29, 1.88 + 0.325 * Math.cos(t * 1.824), 0, roll + 1.55)
+        spray(
+          pin,
+          angle + 1.39,
+          tilt + 0.236 - 0.116 * Math.cos(t * 1.53),
+          1.951 + 0.29 * Math.cos(t * 1.824),
+          0,
+          roll + 1.55,
+        )
         if (j === 1 && i % 3 === 0) spray(pin, angle - 1.16, tilt - 0.34, 2.01, 1, roll - 0.87)
       } else {
         for (const side of [-1, 1]) {
@@ -178,8 +199,8 @@ function crown(fine: boolean, form: number) {
   if (!fine) {
     const top = bole.at(-1)!
     for (let q = 0; q < 9; q++) {
-      const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.52 - 0.146 * q : 0)
-      spray(p, q * 2.4 + form, 0.285 + 0.103 * q, 1.96 + 0.27 * Math.sin(q * 2.04), 0, q * 1.35 + 0.53)
+      const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.58 - 0.154 * q : 0)
+      spray(p, q * 2.4 + form, 0.235 + 0.106 * q, 1.96 + 0.27 * Math.sin(q * 2.04), 0, q * 1.35 + 0.53)
     }
   }
   const g = new T.BufferGeometry()

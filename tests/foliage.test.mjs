@@ -162,3 +162,43 @@ test('Trunk ground sections agree with the indirect light footprint and fit the 
     }
   }
 })
+
+test('All leaf stalks meet their supporting branch even halfway through the close detail fade', () => {
+  const { scene } = plot([0.11, 2.56, 5.23].map((angle) => ({ ...sample(0, 0), angle })))
+  for (const { geometry: g } of scene.children) {
+    const { position: p, uv, bend } = g.attributes
+    const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
+    for (const t of [0, 0.5]) {
+      const point = (i) =>
+        new T.Vector3()
+          .fromBufferAttribute(p, i)
+          .addScaledVector(new T.Vector3().fromBufferAttribute(bend, i), -t)
+      const segments = [],
+        roots = []
+      let last
+      for (let i = 0; i < p.count; i++) {
+        if (wood(i)) {
+          // UV increases around each wood ring. Skip the seam's duplicate vertex.
+          let j = i + 1
+          while (j < p.count && wood(j) && uv.getX(j) > uv.getX(j - 1)) j++
+          const center = new T.Vector3()
+          for (let k = i; k < j - 1; k++) center.add(point(k))
+          center.divideScalar(j - i - 1)
+          if (last && uv.getY(i) > uv.getY(i - 1)) segments.push(new T.Line3(last, center))
+          last = center
+          i = j - 1
+        } else if (uv.getY(i) % 0.5 < 0.05 && uv.getX(i) % 0.5 < 0.2) {
+          assert.equal(bend.getW(i) + bend.getW(i + 1), 0)
+          roots.push(point(i).lerp(point(i + 1), 0.5))
+        }
+      }
+      const hit = new T.Vector3()
+      assert.ok(roots.length >= 70)
+      for (const p of roots)
+        assert.ok(
+          segments.some((line) => line.closestPointToPoint(p, true, hit).distanceTo(p) < 0.0001),
+          p.toArray().join(','),
+        )
+    }
+  }
+})
