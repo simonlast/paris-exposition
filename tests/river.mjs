@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { ceilings, summary } from './budgets.mjs'
+import { ceilings, evaluateWhole, summary } from './budgets.mjs'
 import { matches } from '../src/matches.ts'
-import { installProbe } from './renderProbe.mjs'
+import { installProbe, measureInput } from './renderProbe.mjs'
+
+const whole = process.argv.includes('--whole')
 
 const server = process.env.SITE_URL
   ? null
@@ -21,7 +23,7 @@ const page = await browser.newPage({
   reducedMotion: 'no-preference',
   permissions: ['clipboard-read', 'clipboard-write'],
 })
-await page.addInitScript(installProbe)
+await page.addInitScript(installProbe, whole ? 'whole' : 'passes')
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (m) => {
@@ -109,20 +111,26 @@ async function fly() {
   // Force fresh mirror passes. Idle frames reuse the previous reflection.
   await page.keyboard.down('w')
   await page.waitForTimeout(320)
-  const start = await page.evaluate(() => performance.now())
+  await page.evaluate(measureInput, true)
   await page.waitForTimeout(2750)
-  const end = await page.evaluate(() => performance.now())
   await page.keyboard.up('w')
   await page.waitForFunction(
-    (end) =>
+    (last) =>
+      window.walkCompleted &&
       window.renderProbe
         .read()
-        .frames.filter((f) => f.time < end)
-        .every((f) => f.gpu.contact !== undefined),
-    end,
+        .frames.every(
+          (f) => f.time < window.walkStart || f.time >= window.walkEnd || f.gpu[last] !== undefined,
+        ),
+    whole ? 'frame' : 'contact',
     { timeout: 4000 },
   )
-  const report = await page.evaluate(() => window.renderProbe.read())
+  const report = await page.evaluate(() => ({
+    ...window.renderProbe.read(),
+    start: window.walkStart,
+    end: window.walkEnd,
+    completed: window.walkCompleted,
+  }))
   await page.keyboard.press('h')
   await page.click('#share')
   await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
@@ -130,8 +138,32 @@ async function fly() {
   const x = Number(new URL(camera).hash.split(',')[1])
   assert.ok(x > -94 && x < -80, 'The camera must fly upstream over the water')
   assert.ok(!report.disjoint, 'GPU timer reset')
+  const { start, end, completed } = report
   const frames = report.frames.filter((f) => f.time >= start && f.time < end)
   assert.ok(frames.length >= 100, 'Too few rendered frames on the river')
+  const { fps, timing, failures } = whole ? evaluateWhole(report, 'River flight') : passes(frames)
+  const completion = {
+    frames: frames.length,
+    inputMs: end - start,
+    drainMs: completed - end,
+    fps: (1000 * frames.length) / (completed - start),
+  }
+  const trace = { site, camera, start, end, completed, completion, fps, timing, failures, frames }
+  writeFileSync(folder + (whole ? '/whole-frame.json' : '/timing.json'), JSON.stringify(trace, null, 2))
+  console.log(camera, whole ? 'Completed workload' : 'Drawn frames', fps.toFixed(2) + ' fps')
+  console.log('Observed through GPU fence', completion)
+  console.table(
+    Object.fromEntries(
+      Object.entries(timing).map(([name, t]) => [
+        name,
+        { count: t.count, p50: +t.p50.toFixed(2), p95: +t.p95.toFixed(2), p99: +t.p99.toFixed(2) },
+      ]),
+    ),
+  )
+  return { fps, timing, failures }
+}
+
+function passes(frames) {
   const fps = (1000 * (frames.length - 1)) / (frames.at(-1).time - frames[0].time)
   const timing = {
     'frame interval': summary(frames.slice(1).map((f, i) => f.time - frames[i].time)),
@@ -142,19 +174,6 @@ async function fly() {
     'GPU contact': summary(frames.map((f) => f.gpu.contact)),
     'GPU pass sum': summary(frames.map((f) => Object.values(f.gpu).reduce((a, b) => a + b, 0))),
   }
-  writeFileSync(
-    folder + '/timing.json',
-    JSON.stringify({ site, camera, start, end, fps, timing, frames }, null, 2),
-  )
-  console.log(camera, fps.toFixed(2) + ' fps')
-  console.table(
-    Object.fromEntries(
-      Object.entries(timing).map(([name, t]) => [
-        name,
-        { count: t.count, p50: +t.p50.toFixed(2), p95: +t.p95.toFixed(2), p99: +t.p99.toFixed(2) },
-      ]),
-    ),
-  )
   return { fps, timing }
 }
 
@@ -190,7 +209,8 @@ try {
   await fixedEye('A73764X')
   assert.deepEqual(errors, [])
   console.log('Seine motion, downstream, reduced motion and static A73764X passed')
-  checkFlight(flight)
+  if (whole) assert.deepEqual(flight.failures, [])
+  else checkFlight(flight)
 } finally {
   await browser.close()
   await server?.close()

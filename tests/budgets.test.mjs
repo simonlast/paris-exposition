@@ -64,3 +64,19 @@ test('Whole-frame control rejects incomplete, mixed and disjoint queries', () =>
     assert.throws(() => evaluateWhole(data), /GPU frame query/)
   }
 })
+
+test('The river gate uses the same completion and pacing targets without street-specific caps', () => {
+  const data = wholeTrace()
+  for (const frame of data.frames) {
+    frame.calls = 1100
+    frame.triangles = 4200000
+  }
+  const result = evaluateWhole(data, 'River flight')
+  assert.deepEqual(result.failures, [])
+  assert.equal(result.timing['CPU river'].count, 180)
+  assert.equal(result.timing['draw calls'].p95, 1100)
+  data.completed = 3200
+  assert.deepEqual(evaluateWhole(data, 'River flight').failures, ['River flight below 57 completed fps'])
+  data.frames[42].gpu = { contact: 2 }
+  assert.throws(() => evaluateWhole(data, 'River flight'), /GPU frame query/)
+})

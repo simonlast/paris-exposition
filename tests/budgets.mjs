@@ -30,11 +30,11 @@ export function summary(values) {
   return { count: sorted.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) }
 }
 const stages = ['windows', 'river', 'scene', 'contact']
-function profile(report) {
+function profile(report, route = 'DELZA approach') {
   const { frames, start, end, disjoint } = report
   if (disjoint) throw Error('GPU timer reset during measurement')
   const walk = frames.filter((f) => f.time >= start && f.time < end)
-  if (end - start < 2500 || walk.length < 100) throw Error('Too few rendered frames on DELZA approach')
+  if (end - start < 2500 || walk.length < 100) throw Error('Too few rendered frames on ' + route)
   const timing = {
     'frame interval': summary(walk.slice(1).map((x, i) => x.time - walk[i].time)),
     'CPU submit': summary(walk.map((x) => x.submit)),
@@ -80,8 +80,8 @@ export function evaluate(report) {
 
 // A single query per frame measures the same walk without pass boundaries.
 // Only in-window queries count. A post-keyup frame may still be pending.
-export function evaluateWhole(report) {
-  const { walk, timing, startup } = profile(report)
+export function evaluateWhole(report, route = 'Walk') {
+  const { walk, timing, startup } = profile(report, route)
   const { completed, start, end } = report
   if (!Number.isFinite(completed) || completed < end) throw Error('Invalid GPU completion timestamp')
   const values = walk.map(({ gpu }) => {
@@ -95,6 +95,6 @@ export function evaluateWhole(report) {
     'frame interval': ceilings['frame interval'],
     'GPU frame': { p50: 16.7 },
   })
-  if (fps < 57) failures.unshift('Walk below 57 completed fps')
+  if (fps < 57) failures.unshift(route + ' below 57 completed fps')
   return { fps, startup, timing, failures }
 }

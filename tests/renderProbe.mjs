@@ -68,3 +68,41 @@ export function installProbe(mode = 'passes') {
     },
   }
 }
+
+// Serialized by page.evaluate. On the river the camera is already moving
+// after its warm-up. Both routes end on the actual release of the walk key.
+export function measureInput(moving = false) {
+  const gl = document.getElementById('view').getContext('webgl2')
+  if (moving) window.walkStart = performance.now()
+  else
+    window.addEventListener(
+      'keydown',
+      () => {
+        window.walkStart = performance.now()
+      },
+      { once: true },
+    )
+  window.addEventListener(
+    'keyup',
+    () => {
+      window.walkEnd = performance.now()
+      // Flush only once, after submission. Observed completion includes
+      // browser scheduling and polling delay, without blocking the GPU.
+      const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+      if (!fence) throw Error('Unable to create the walk completion fence')
+      gl.flush()
+      function poll() {
+        const status = gl.clientWaitSync(fence, 0, 0)
+        if (status === gl.TIMEOUT_EXPIRED) {
+          setTimeout(poll, 1)
+          return
+        }
+        gl.deleteSync(fence)
+        if (status === gl.WAIT_FAILED) throw Error('Walk completion fence failed')
+        window.walkCompleted = performance.now()
+      }
+      setTimeout(poll, 1)
+    },
+    { once: true },
+  )
+}

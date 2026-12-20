@@ -29,10 +29,11 @@ for (const script of [
   run(script)
 run('compare', ...(live ? [] : ['--', '--details']))
 run('survey')
-// Collect all three measurements even if one exceeds its budget.
+// Collect all measurements even if one exceeds its budget.
 for (const [command, ...args] of [
   [process.execPath, 'tests/performance.mjs', '--whole'],
   [process.execPath, 'tests/performance.mjs'],
+  ['npm', 'run', 'test:river', '--', '--whole'],
   ['npm', 'run', 'test:river'],
   ['npm', 'run', 'test:motion'],
 ]) {

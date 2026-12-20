@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { installProbe } from './renderProbe.mjs'
+import { installProbe, measureInput } from './renderProbe.mjs'
 const whole = process.argv.includes('--whole')
 // Diagnostic only. A control must never overwrite a release profile.
 const controls = process.argv.filter((arg) => arg.startsWith('--isolate'))
@@ -45,39 +45,7 @@ try {
   await page.waitForTimeout(800)
   // Time from the actual input events. Awaiting Playwright between a
   // timestamp and keydown can include an idle frame with cached mirrors.
-  await page.evaluate(() => {
-    const gl = document.getElementById('view').getContext('webgl2')
-    window.addEventListener(
-      'keydown',
-      () => {
-        window.walkStart = performance.now()
-      },
-      { once: true },
-    )
-    window.addEventListener(
-      'keyup',
-      () => {
-        window.walkEnd = performance.now()
-        // Submit once after the final frame, then poll without stalling the GPU.
-        // The observed completion includes browser scheduling and polling delay.
-        const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-        if (!fence) throw Error('Unable to create the walk completion fence')
-        gl.flush()
-        function poll() {
-          const status = gl.clientWaitSync(fence, 0, 0)
-          if (status === gl.TIMEOUT_EXPIRED) {
-            setTimeout(poll, 1)
-            return
-          }
-          gl.deleteSync(fence)
-          if (status === gl.WAIT_FAILED) throw Error('Walk completion fence failed')
-          window.walkCompleted = performance.now()
-        }
-        setTimeout(poll, 1)
-      },
-      { once: true },
-    )
-  })
+  await page.evaluate(measureInput)
   await page.keyboard.down('w')
   await page.waitForTimeout(2780)
   await page.keyboard.up('w')
