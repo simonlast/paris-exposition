@@ -35,3 +35,29 @@ The diagnostic undoes projection on the scan and model separately at the known c
 Ridge hits compare the strongest positive 15% at ±2 cm in both directions against a ±13 cm horizontal shift. They are sensitive to the density of decoration. In the upper arch the hit fraction is .63 against .49 shifted. In the dark centre it is .59 against .68, so the fine centring is **unresolved** despite improved field contrast. The original glints centred at (337,77) and (491,76) average 163 and 147. P23 reaches 144 and 139, compared with 70 and 104 previously. The dark centre at (251,139) reads 78 against 97.
 
 Earlier isolated pale marks left empty outlines. Larger rims and less glass tilt helped. Putting all the dividing wires forward made conspicuous straight cuts across the slivers. P23 drops the finer seams beneath them. The remaining gaps are the blank interiors of several crescents, overly continuous grey expanses, exact lead crossings and the apparent contrast of the upper scales, about 1.8 times that in the plate. A next trial should trace individual interior strokes in the two losing fields above and reassess the adjacent groups independently.
+
+## Follow-up on the upper scales and lower cups, P30
+
+The field average hid local losses. The upper scales at x290–357 y99–155 cm and the pair below the arch at x177–249 y263–314 cm lost detail across all nine positions in the first comparison. The follow-up trace moves the pale crescents relative to their dark rims, fills in the radial folds where the photograph resolves them and moves the crossing struts away from the ridges. The triangular wedge boundaries follow shifts in tone. The interpretation as separate glass pieces and the folds' precise depth remain uncertain.
+
+The revised model has 124 cut glass sections, 490 leading segments before the applied inscription, 92 swept groups, 18 modelled inner fans and 49,820 triangles in eight batches. The added detail uses about 1.6 kB. Regenerate the same way as above. To test for local losses, retain the original file from each run under a different name.
+
+```sh
+python3 research/pomone-score.py --against old/A47152S-entrance-grille.jpg new/A47152S-entrance-grille.jpg
+```
+
+Each of nine fixed regions compares signed detail correlation at the registered location and at the eight adjacent 1 cm offsets, pairing old and new at the same offset. A drop of at least .03 at centre and a loss at seven or more positions **fails** the command. The threshold is a study tolerance. Comparing the original JPEG against its lossless rendering changed the tested correlations by at most .016. UNRESOLVED marks r below .10. CONTRAST flags ratios of local detail standard deviation to scan outside .70–1.45. These last two flags request inspection even if the change passes. The offsets are sensitivity checks on the same exposure, not nine independent photographs.
+
+| Local detail r | P23 | P30 | Losses |
+|---|---:|---:|---:|
+| Scales | .124 | .240 | 0/9 |
+| Larger lower field | .067 | .095 | 0/9 |
+| Upper cup | .235 | .284 | 0/9 |
+| Lower twins | .021 | .264 | 0/9 |
+| Right arc | .110 | .262 | 0/9 |
+| Dark centre | .275 | .297 | 0/9 |
+| Oblique spray | .261 | .235 | 6/9 |
+| Shoulder | .111 | .096 | 6/9 |
+| Upper arch | .115 | .113 | 6/9 |
+
+P30 field correlation rises to .469, detail to .154. The larger lower field remains worse than the original .127. The scales have 1.64 times the local contrast of the original. Some flatter panels still obscure the character of the thin interior cuts, especially at a low viewing angle where the reflected sky dominates. The test is for registration and local legibility. It cannot identify the precise glass composition or validate the tilt of each cut.

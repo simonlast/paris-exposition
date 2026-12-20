@@ -347,3 +347,32 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
     )
   }
 })
+
+test('A47152S · folded inner cups meet at the traced hubs on the backing plane', () => {
+  const g = build().children.find((m) => m.material.vertexColors).geometry
+  const p = g.attributes.position
+  const valence = new Uint16Array(p.count)
+  for (let j = 0; j < g.index.count; j++) valence[g.index.getX(j)]++
+  // Chart centimetres from the upper left. The chart resolves the
+  // groups better than any single facet. Allow up to 4 cm to the hub.
+  for (const [x, y] of [
+    [284, 94],
+    [307, 91],
+    [337, 117],
+    [204, 282],
+    [222, 278],
+    [225, 289],
+    [337, 270],
+    [368, 266],
+  ]) {
+    assert.ok(
+      valence.some(
+        (n, i) =>
+          n >= 12 &&
+          Math.abs(p.getZ(i) - 7.036) < 0.001 &&
+          Math.hypot(p.getX(i) * 100 + 267 - x, 855 - p.getY(i) * 100 - y) < 4,
+      ),
+      'missing hub at ' + [x, y],
+    )
+  }
+})

@@ -227,10 +227,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const sx = (0.002 * dx) / (right - left),
         sy = (0.002 * dy) / (upper - lower)
       n.set(-sx, -sy, 1).normalize()
-      const heart = cy > 6.65 && cy < 7.71 && Math.abs(cx + 0.12) < 0.31
-      const tone = heart ? 0.142 : 0.179 + 0.039 * Math.cos(2.42 * i)
+      // The plate distinguishes darker glazing in the angular centre,
+      // the triangular wedge above it and the two lower flanking fields.
+      // This estimates tint and roll per whole cut pane.
+      const centre = cy > 6.65 && cy < 7.71 && Math.abs(cx + 0.12) < 0.31
+      const wedge =
+        (cy > 7.0 && cy < 7.69 && cx > 0.52 && cx < 1.14) ||
+        (cy > 5.25 && cy < 5.9 && cx > -0.25 && cx < 1.13)
+      const tone = wedge ? 0.134 : centre ? 0.142 : 0.179 + 0.039 * Math.cos(2.42 * i)
       // Uneven rolled surfaces spread the highlight across adjacent pieces.
-      n.set(n.x + 0.032 * dx, n.y + (heart ? -0.04 : 0.043 * dy), n.z).normalize()
+      n.set(n.x + 0.032 * dx, n.y + (wedge ? -0.049 : centre ? -0.04 : 0.043 * dy), n.z).normalize()
       for (const { x, y } of contour) {
         pos.push(x, y, 7.034 + sx * (x - cx) + sy * (y - cy))
         const nx = n.x + (0.092 * (x - cx)) / (right - left),

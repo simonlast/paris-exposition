@@ -1,0 +1,25 @@
+# Three rounds on the Pomone transom and gallery paint
+
+Grades cover only the specified detail and its local context. Technical includes registration and evidential support. Aesthetic includes readability, light, finish and credibility in the walk. Scale 0 absent or contradicted, 1 coarse, 2 partial, 3 close, 4 indistinguishable at the supported resolution. These are judgements, not percentages. I built the Pomone study, reviewed the assembled ceiling separately and then implemented the C5 paint change. C5 is a self-check of that revision.
+
+## Pomone · A47152S
+
+1. **P23, 3.0 technical / 2.8 aesthetic.** Raised intersecting arcs, separate dark cells and alternating riser marks were legible at the entrance. On the rectified chart the upper scales and lower paired fans had lost their interior cuts. Stronger leading alone made these losses easy to overlook. Upper and lower detail correlations were .124 and .021 respectively.
+2. **P30, 3.3 technical / 3.0 aesthetic.** The paired lower cups read as fluted, overlapping sweeps at the threshold. The upper triplet is much clearer through the tilted glazing. The central bar and lettering keep a distinct depth over the glass. Same-location correlations reach .240 and .264, with no flagged loss across nine regions. The broad lower region remains unresolved at .095, shoulder .096, and upper scales have 1.64× scan contrast. In the close approach the pale metal nearly disappears into broad silver-grey panes. The field still looks flatter than the photograph.
+3. **Challenge with P31–38, retain P30.** A finite octagonal rear-aperture experiment reproduced the bright upper-right stripe more closely, 140→160 versus 166 luma. Its companion left aperture worsened from 127 to 145 versus 108. Strong rolled-glass relief introduced visible repeating streaks. The photograph does not isolate transmission from exterior reflection. The next optical check should measure the skyline and its reflected angles before introducing more surface variation.
+
+The 124 fitted panes, 490 leading segments and 92 ornament groups take 49,820 triangles across the eight pavilion batches and an estimated 608,955 bytes for the measured buffers. P30 added 322 triangles and 1,611 bytes over P23. The count includes the pavilion. The glass study does not verify exact materials, unseen interiors, letter outlines or each facet's tilt.
+
+## Gallery · A45530 and A47154
+
+1. **C0, 2.85 technical / 2.8 aesthetic.** In the close DELZA comparison the branch turns the correct way and the cup has the expected hollow. Its upper-left lobe was a narrow, angular crescent. The warm mass present in three repeats was missing. Median panel brightness relative to the surrounding shoulders was already within two levels on both complete DELZA boards. The shared assembly sits too far left and low.
+2. **C1, 3.0 / 2.9. C2 and C3, 2.8 / 2.65.** The revised paint contour restored a more continuous ochre edge with two small darker interruptions. C1 left a conspicuous bright silver band at Lina. The strongest pigment reduction improved its brightness ratio but reduced rendered correlation on the left DELZA repeat from .808 to .734. Changing the crest from 8 to 6.65 mm moved correlations by at most .006. No persuasive evidence for modelling the warm curl as another raised object.
+3. **C5, 3.1 / 3.0 for motif and response.** The flatter ochre curl has more substance and the pale turn recedes into the composition. Mean absolute rail-relative contrast errors across the five panels decreased .070→.048 for the curl and .142→.093 for the turn. Right DELZA correlation improved .814→.850, left slipped .808→.786, lower improved .713→.741. Lina upper slipped .559→.555, lower improved .348→.362. The warm area now reads somewhat too bright on the left and the remaining facets have harder corners than the scan. Keep the 8 mm study. The revised WebP is 1,048 bytes smaller with no geometry change.
+
+**Placement remains partial, 2/4.** DELZA right and left corner means are (−27,+29) and (−30,+37) native pixels. Lina upper is (+86,−22). Bulbs move the same way. Recheck the shared inclined supports and camera constraints against the western plate before moving any pigment coordinates. A single brighter ceiling would aggravate the opposing Lina exposure.
+
+## Independent review
+
+The second reviewer rated P30 **3.05 technical and 2.8 aesthetic**. The upper-right group and paired fans now overlap as in the source. The centre washes out at grazing angles. Repeated triangles appear detached against grey, and the metal letters lack the original intermittent highlights. The next glass study needs an independent control for what the pavilion reflects.
+
+The reviewer scored C5 **3.0 and 2.7 at DELZA**, **2.1 and 2.1 at Lina**. DELZA's curl is now 13 levels above the rail against 11 observed. Its stem contrast is still 25 against 13 observed. At Lina the corrected curl overshoots, +19 against +9 observed. Both assemblies remain out of position. See [five repeat measurements](../bridge-survey/soffit/relative.md) and [glass regions](../pomone-transom.md). Neither view qualifies for acceptance.
