@@ -60,7 +60,7 @@ function crown(fine: boolean, form: number) {
           n,
           0.515 + (0.47 * i) / sides,
           0.015 + (0.47 * j) / (points.length - 1),
-          j === 0 ? 0.28 : j === 1 && sides > 5 ? 0.46 : 0.81,
+          sides > 5 && j < 2 ? 0.28 + j * 0.18 : 0.57 + 0.21 * (j / (points.length - 1)),
         )
         if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)
       }
@@ -68,7 +68,15 @@ function crown(fine: boolean, form: number) {
   }
   // Each spray is fixed in space, from attached stalk to drooping tips.
   // The normals follow the volume of the crown rather than the individual strips.
-  function spray(p: T.Vector3, a: number, tilt: number, size: number, tile: number, roll: number) {
+  function spray(
+    p: T.Vector3,
+    a: number,
+    tilt: number,
+    size: number,
+    tile: number,
+    roll: number,
+    folded = false,
+  ) {
     const forward = radial(a, Math.cos(tilt), Math.sin(tilt))
     const across = radial(a + Math.PI / 2, 1, 0).applyAxisAngle(forward, roll)
     const k = xyz.length / 3
@@ -76,15 +84,15 @@ function crown(fine: boolean, form: number) {
       base = tile === 2 ? 0 : 0.5
     // Bend the larger clusters over a central spine. A straight sheet
     // edge-on would otherwise read as a hard line through the crown.
-    const along = tile === 2 ? [-1, 1] : [-1, 0, 1]
+    const along = folded ? [-1, 0, 1] : [-1, 1]
     const normal = new T.Vector3().crossVectors(forward, across)
     for (const sign of along) {
       for (const t of [0, 1]) {
         const q = p
           .clone()
-          .addScaledVector(forward, (t - 0.03) * size)
-          .addScaledVector(across, sign * size * 0.51)
-          .addScaledVector(normal, tile === 2 ? 0 : -Math.abs(sign) * (0.11 + t * 0.09) * size)
+          .addScaledVector(forward, (t - 0.049) * size)
+          .addScaledVector(across, sign * size * 0.431)
+          .addScaledVector(normal, folded ? -Math.abs(sign) * (0.075 + t * 0.083) * size : 0)
         if (q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
         const n = q
           .clone()
@@ -93,13 +101,13 @@ function crown(fine: boolean, form: number) {
           .addScaledVector(forward, 0.32)
           .addScaledVector(up, 0.27)
           .normalize()
-        const open = Math.min(1, q.distanceTo(new T.Vector3(0, 6.4, 0)) * 0.21)
+        const open = Math.min(1, Math.hypot(q.x, q.z, 1.14 * (q.y - 6.05)) * 0.213)
         vertex(
           q,
           n,
           origin + 0.25 + 0.244 * sign,
           base + 0.006 + 0.488 * t,
-          0.19 + 0.22 * open + 0.47 * t + 0.19 * forward.y,
+          0.12 + 0.46 * open + 0.27 * t + 0.13 * forward.y,
           t * (tile === 2 ? 1 : 0.81),
         )
       }
@@ -107,22 +115,22 @@ function crown(fine: boolean, form: number) {
     quad(k, k + 1, k + 2, k + 3)
     if (along.length === 3) quad(k + 2, k + 3, k + 4, k + 5)
   }
+  const bole = [-0.13, 0.12, 0.39, 0.94, 1.97, 2.84, 3.58, 5.85, 9.12].map(trunk)
   if (!fine) {
-    wood(
-      [-0.13, 0.12, 0.39, 0.94, 1.97, 2.84, 3.58, 5.85, 8.95].map(trunk),
-      [0.62, 0.424, 0.32, 0.273, 0.246, 0.232, 0.197, 0.138, 0.028],
-      10,
-    )
+    wood(bole, [0.62, 0.424, 0.32, 0.273, 0.246, 0.232, 0.197, 0.138, 0.028], 10)
   }
   for (let i = 0; i < 10; i++) {
     const a = 2.4 * i + form * 0.64 * Math.sin(i * 2.24),
       y = 2.68 + 0.445 * i + 0.27 * Math.sin(form * 2.4 + i * 1.79)
-    const root = trunk(y),
+    const upper = bole.findIndex((p) => p.y >= y)
+    const l = bole[upper - 1],
+      h = bole[upper]
+    const root = l.clone().lerp(h, (y - l.y) / (h.y - l.y)),
       span = 1.91 + 0.43 * Math.sin(i * 1.75 + form * 2.22) - 0.75 * (i / 10) ** 3
     const elbow = trunk(y + 1.11).add(
       radial(
-        a + 0.33 - 0.65 * Math.sin(form * 1.69),
-        span * (0.41 + 0.18 * Math.cos(i * 1.37 + form * 1.71)),
+        a + 0.22 - 0.43 * Math.sin(form * 1.69),
+        span * (0.43 + 0.11 * Math.cos(i * 1.37 + form * 1.71)),
         0.23 * Math.cos(i * 2.76 + form * 2.09),
       ),
     )
@@ -135,28 +143,43 @@ function crown(fine: boolean, form: number) {
       if (i < 3) wood([root, crook, elbow, tip], [0.164, 0.128, 0.083, 0.036], 5)
       else wood([root, elbow, tip], [0.147 - 0.006 * i, 0.081, 0.034], 3)
     }
-    for (let j = 0; j < 6; j++) {
-      pin.copy(tip).lerp(elbow, j === 5 ? 0 : 0.135 * (1 + Math.cos(i * 1.33 + j * 2.61)))
-      const angle = a + (j - 2.5) * 0.85 + 0.22 * Math.cos(i * 1.31 + j + form * 2.7)
-      const tilt = 0.22 + 0.21 * (i / 10) + 0.55 * Math.sin(i * 1.73 + j * 2.31 + form * 1.77)
-      const size = 2.79 + 0.24 * Math.sin(i * 2.73 + j * 0.87)
-      const roll = 0.99 * Math.cos(j * 2.1 + i * 0.4 + form * 2.3)
+    // Three permanent forks carry uneven groups of foliage. Each finer twig
+    // folds into its own support at distance, leaving the outer sprays in place.
+    for (let j = 0; j < 3; j++) {
+      const t = i * 1.73 + j * 4.62 + form * 1.77
+      const angle = a + (j - 1.25) * 1.72 + 0.43 * Math.cos(i * 1.31 + j + form * 2.7)
+      const tilt = 0.206 + 0.024 * i + 0.55 * Math.sin(t)
+      const roll = 1.29 * Math.cos(j * 4.2 + i * 0.4 + form * 2.3)
+      const len = 0.77 + 0.19 * Math.sin(t * 2.26)
+      const start = tip.clone().lerp(elbow, j === 1 ? 0 : 0.31 * (1 + Math.cos(t)))
+      pin.copy(start).add(radial(angle, Math.cos(tilt) * len, Math.sin(tilt) * len))
       if (!fine) {
-        spray(pin, angle, tilt, size, 0, roll)
-        if (j % 2 === 0) spray(pin, angle + 0.24, tilt + 0.15, 2.68, 0, roll + 1.24)
+        wood([start, pin], [0.044, 0.012], 3)
+        spray(pin, angle, tilt, 2.96 - len + 0.23 * Math.sin(t * 0.79), 0, roll, j !== 0)
+        spray(pin, angle + 1.39, tilt + 0.29, 1.88 + 0.325 * Math.cos(t * 1.824), 0, roll + 1.55)
+        if (j === 1 && i % 3 === 0) spray(pin, angle - 1.16, tilt - 0.34, 2.01, 1, roll - 0.87)
       } else {
-        const fork = pin
-          .clone()
-          .add(radial(angle, Math.cos(tilt) * size * 0.52, Math.sin(tilt) * size * 0.52))
-        wood([pin, fork], [0.032, 0.009], 3)
-        spray(fork, angle + 0.37, tilt - 0.14, 1.71, 1, -roll)
-        spray(fork, angle - 0.37, tilt + 0.32, 1.6, 1, roll + 0.75)
-        spray(fork, angle + 0.85, tilt - 0.37, 1.07, 2, 0.36 - roll)
-        const top = fork.clone().add(radial(angle, Math.cos(tilt) * 0.94, Math.sin(tilt) * 0.94))
-        wood([fork, top], [0.012, 0.005], 3)
-        spray(top, angle - 0.62, tilt - 0.23, 1.14, 2, 0.35 + roll)
-        spray(top, angle + 0.16, tilt + 0.12, 0.93, 2, -0.81 - roll)
+        for (const side of [-1, 1]) {
+          const az = angle + side * (0.69 + 0.22 * Math.sin(t))
+          const slope = tilt + side * 0.34 * Math.cos(t * 2.02)
+          const fork = pin.clone().add(radial(az, Math.cos(slope) * 0.87, Math.sin(slope) * 0.87))
+          const end = fork
+            .clone()
+            .add(radial(az + 0.35 * side, Math.cos(slope) * 0.68, Math.sin(slope + 0.18) * 0.68))
+          wood([pin, fork, end], [0.015, 0.01, 0.004], 3)
+          spray(fork, az, slope + 0.13, 1.25, 1, -roll, true)
+          spray(fork, az + side * 0.72, slope - 0.47, 1.02, 1, roll + 0.74)
+          spray(end, az + side * 0.24, slope + 0.27, 0.851, 2, roll - 0.53)
+          spray(end, az - side * 0.41, slope - 0.19, 0.753, 2, roll + 1.06)
+        }
       }
+    }
+  }
+  if (!fine) {
+    const top = bole.at(-1)!
+    for (let q = 0; q < 9; q++) {
+      const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.52 - 0.146 * q : 0)
+      spray(p, q * 2.4 + form, 0.285 + 0.103 * q, 1.96 + 0.27 * Math.sin(q * 2.04), 0, q * 1.35 + 0.53)
     }
   }
   const g = new T.BufferGeometry()
@@ -225,15 +248,23 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     if(leaf) normal*=faceDirection;`,
       )
       .replace(
-        '#include <opaque_fragment>',
+        '#include <lights_fragment_end>',
         `
-    #if NUM_DIR_LIGHTS>0
-      if(leaf){
-       float glow=max(dot(-normalize(vViewPosition),directionalLights[0].direction),0.);
-       outgoingLight+=diffuseColor.rgb*vec3(1.25,1.,.46)*(.024+.129*directionalLights[0].color.g*glow*glow);
+    #include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS == 1
+      // The district has one sun. Three's directLight already includes
+      // shadow visibility here. A backlit leaf transmits along the light
+      // direction. An occluded one gets only the local diffuse sky.
+      if (leaf){
+        float back = max(0., -dot(normal, directLight.direction));
+        float view = max(0., -dot(geometryViewDir, directLight.direction));
+        float lobe = back*(.045+.086*view*view);
+        reflectedLight.directDiffuse += diffuseColor.rgb*vec3(1.17,1.,.55)*directLight.color*lobe;
+        // Diffuse exchange within a small cluster, strongest under
+        // upward-facing shoots. Keep the bole and twigs unchanged.
+        reflectedLight.indirectDiffuse *= vec3(1.19,1.14,1.06);
       }
-    #endif
-    #include <opaque_fragment>`,
+    #endif`,
       )
   }
   return material

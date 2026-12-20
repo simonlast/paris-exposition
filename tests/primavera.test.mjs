@@ -81,3 +81,48 @@ test('Primavera · each of eight repeated lens fields has finite normals and ver
   for (const m of [...meshes, ...scene.children])
     assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
 })
+
+test('Primavera · the curved crown meets the roof and projects against the sky in A47102S', () => {
+  // Native upper contour above the vents, ordered left to right. Include
+  // the actual raised seams, with no translation of the camera or samples.
+  const outline = [515, 489, 474, 461, 453, 450, 445, 450, 455, 466, 482, 500]
+  const rows = outline.map(() => Infinity)
+  const joins = [new Set(), new Set()]
+  const p = new T.Vector3(),
+    matrix = new T.Matrix4()
+  for (const mesh of meshes) {
+    const { geometry: g } = mesh
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      if (g.type !== 'LatheGeometry' && matrix.elements[13] < 11.55) continue
+      const section = []
+      for (let v = 0; v < g.attributes.position.count; v++) {
+        p.fromBufferAttribute(g.attributes.position, v).applyMatrix4(matrix)
+        if (g.type === 'LatheGeometry' && Math.abs(p.y - 11.59) < 0.001) {
+          const key = [p.x, p.z].map((x) => Math.round(x * 1e4)).join()
+          joins[g.attributes.position.getY(0) < 5 ? 0 : 1].add(key)
+        }
+        section.push(project(p))
+      }
+      // The silhouette is the upper envelope of the projected edges.
+      const idx = g.index
+      for (let t = 0; t < (idx?.count ?? section.length); t += 3)
+        for (let j = 0; j < 3; j++) {
+          const a = t + j,
+            b = t + ((j + 1) % 3)
+          const [x, y] = section[idx ? idx.getX(a) : a]
+          const [u, v] = section[idx ? idx.getX(b) : b]
+          if (x === u) continue
+          for (let k = 0; k < rows.length; k++) {
+            const s = (1003 + 30 * k - x) / (u - x)
+            if (s >= 0 && s <= 1) rows[k] = Math.min(rows[k], y + s * (v - y))
+          }
+        }
+    }
+  }
+  assert.ok(joins[0].size >= 60)
+  assert.deepEqual(joins[0], joins[1], 'Open joint between dome and shoulder')
+  const rms = Math.sqrt(rows.reduce((s, y, i) => s + (y - outline[i]) ** 2, 0) / rows.length)
+  assert.ok(Math.abs(Math.min(...rows) - 446) < 5, 'Check crown elevation')
+  assert.ok(rms < 16, 'Primavera crown silhouette RMS ' + rms + ' px')
+})

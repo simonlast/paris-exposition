@@ -157,8 +157,21 @@ function cabinWalls(deck: number) {
   let landingStart = 0
   const parts: T.BufferGeometry[] = []
   const unit = arch().scale(bayScale, bayScale, 1)
-  for (let j = 0; j < bays; j++)
-    parts.push(unit.clone().translate((j - (bays - 1) / 2) * pitch, sill, 2.24))
+  // The arch closes against the dark cabin at z=2.24, slab at y=2.55,
+  // continuous sill at .82 and its neighbours. Keep both outer ends.
+  for (let j = 0; j < bays; j++) {
+    const { normal } = unit.attributes
+    const indices: number[] = []
+    for (let i = 0; i < normal.count; i += 3) {
+      if (normal.getZ(i) < -0.999) continue
+      if (Math.abs(normal.getY(i)) > 0.999) continue
+      if (j > 0 && normal.getX(i) < -0.999) continue
+      if (j < bays - 1 && normal.getX(i) > 0.999) continue
+      indices.push(i, i + 1, i + 2)
+    }
+    unit.setIndex(indices)
+    parts.push(unit.toNonIndexed().translate((j - (bays - 1) / 2) * pitch, sill, 2.24))
+  }
 
   // The flat panels flanking both end windows receive the same light
   // as the arch faces. All are flush at z = 2.48 m.
@@ -273,28 +286,50 @@ function guard(left: number, right: number, z: number, deck: number) {
 // Lobed apron under the narrow end window in A47104S and A73764X.
 function apron() {
   const v: number[] = []
+  // Lean over the outer edge of the hull before starting the teeth.
+  // Continuous seat at y=.58, then five points on each straight end.
+  v.push(
+    -1.4,
+    0.097,
+    -0.041,
+    -1.4,
+    0.009,
+    0,
+    1.4,
+    0.009,
+    0,
+    -1.4,
+    0.097,
+    -0.041,
+    1.4,
+    0.009,
+    0,
+    1.4,
+    0.097,
+    -0.041,
+  )
   for (let i = 0; i < 10; i++) {
     const x = (i - 5) * 0.28
-    const y = i % 2 ? -0.2 : -0.01
+    const y = i % 2 ? -0.24 : -0.055
     v.push(
       x,
-      0.132,
-      -0.011,
+      0.009,
+      0,
       x,
       y,
       0,
       x + 0.28,
-      -0.21 - y,
+      -0.295 - y,
       0,
       x,
-      0.132,
-      -0.011,
-      x + 0.28,
-      -0.21 - y,
+      0.009,
       0,
       x + 0.28,
-      0.132,
-      -0.011,
+      -0.295 - y,
+      0,
+      x + 0.28,
+      0.009,
+      0,
     )
   }
   return panel(v, 'amours-apron')
@@ -303,11 +338,11 @@ function apron() {
 // A47104S. The lower edge of the box rises over each fan. Extrude
 // through the cabin face by 57 mm to seat the full length, keeping
 // the upper planting bed level and clear of the gangway.
-function trough(end: number) {
+function trough(end: number, side: number) {
   const shape = new T.Shape()
   shape.moveTo(-14.95, 2.357)
   shape.lineTo(-14.95, 2.11)
-  const n = 18
+  const n = 16
   for (let i = 0; i <= bays * n; i++) {
     const phase = i / n
     const rise = 0.093 * (1 - Math.cos(2 * Math.PI * phase))
@@ -317,8 +352,92 @@ function trough(end: number) {
   shape.lineTo(end, 2.357)
   shape.closePath()
   const g = new T.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: false })
-  g.name = 'amours-trough'
-  return g.translate(0, 0, -0.16)
+  // Only the back, inside the arch wall, is fully hidden.
+  const indices: number[] = []
+  for (let i = 0; i < g.attributes.normal.count; i += 3)
+    if (side * g.attributes.normal.getZ(i) > -0.999) indices.push(i, i + 1, i + 2)
+  g.setIndex(indices)
+  const shell = g.toNonIndexed()
+  shell.name = 'amours-trough'
+  return shell.translate(0, 0, -0.16)
+}
+
+// A45420S x1735–1980 and A73764X x1740–1950. Ten shallow pale
+// ovals above a pair of low returns. Exact depth and use are unresolved.
+function dish() {
+  const v: number[] = []
+  const steps = 12
+  function rim(i: number, y: number) {
+    const a = (2 * Math.PI * i) / steps
+    return [0.47 * Math.sin(a), y, 0.47 * Math.cos(a)]
+  }
+  for (let i = 0; i < steps; i++) {
+    const a = rim(i, 0.078),
+      b = rim(i + 1, 0.078),
+      c = rim(i + 1, 0.112),
+      d = rim(i, 0.112)
+    v.push(0, 0, 0, ...b, ...a, ...a, ...b, ...c, ...a, ...c, ...d, 0, 0.046, 0, ...d, ...c)
+  }
+  return panel(v, 'Poiret basin')
+}
+
+// A73764X x2010–2135 and A45420S x1620–1740. Return the
+// scalloped white face over the rounded ends of the darker hull.
+function roundEnd() {
+  const v: number[] = []
+  function p(i: number, y: number) {
+    const a = Math.PI * (i / 20 - 0.5)
+    return [2.517 * Math.cos(a), y, 2.517 * Math.sin(a)]
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = p(i, 2.7),
+      b = p(i + 1, 2.7),
+      c = p(i + 1, i % 2 ? 0.525 : 0.34),
+      d = p(i, i % 2 ? 0.34 : 0.525)
+    v.push(...d, ...a, ...b, ...d, ...b, ...c, 0, 2.7, 0, ...b, ...a)
+  }
+  const g = panel(v, 'Poiret rounded end')
+  const { position, normal } = g.attributes
+  for (let i = 0; i < position.count; i++) {
+    if (Math.abs(normal.getY(i)) < 0.95)
+      normal.setXYZ(i, position.getX(i) / 2.517, 0, position.getZ(i) / 2.517)
+  }
+  return g
+}
+
+// A45420S x1700–1800. Four pale curved arms have dark tips.
+// Their use and the distance off the face cannot be established.
+function curvedArm() {
+  const p = new T.CubicBezierCurve3(
+    new T.Vector3(0, 0, 0),
+    new T.Vector3(0.07, 0.15, -0.115),
+    new T.Vector3(-0.18, 0.24, -0.37),
+    new T.Vector3(-0.18, -0.12, -0.36),
+  )
+  const g = new T.TubeGeometry(p, 7, 0.018, 3)
+  g.name = 'Poiret arm'
+  return g
+}
+function riverFrame() {
+  for (const x of [13.03, 11.3, 9.04, 6.78]) {
+    relief('poiret-arm', curvedArm, x, 1.91, -2.458, 1, 1, 1, 0xb3afa5)
+    drum(x - 0.18, 1.686, -2.818, 0.044, 0.126, iron, 6)
+  }
+  const z = -4.42
+  const pipe = 0x514b3f
+  const span = 21.8
+  for (const x of both) {
+    box((x * span) / 2, 0.12, (z - 2.26) / 2, 0.042, 0.042, -2.26 - z, pipe)
+    box(x * (span / 2 - 0.16), 0.12, (z + 0.57 - 2.26) / 2, 0.038, 0.036, -2.83 - z, pipe)
+  }
+  box(0, 0.115, z, span + 0.04, 0.062, 0.061, pipe)
+  box(0, 0.115, z + 0.57, span - 0.29, 0.05, 0.047, pipe)
+  for (let j = 0; j < 10; j++) {
+    const x = (j - 4.5) * pitch
+    box(x, 0.16, z, 0.056, 0.21, 0.056, pipe)
+    box(x, 0.134, z + 0.285, 0.034, 0.032, 0.555, pipe)
+    relief('poiret-basin', dish, x, 0.36, z, 1, 1, 1, 0xd3cdb4)
+  }
 }
 
 function archedCabin(y: number) {
@@ -339,9 +458,10 @@ function archedCabin(y: number) {
     const span = 15.04 - width / 2
     const mid = side * (15.04 - span / 2)
     box(mid, 0.58, 0, span, y - 0.7, 4.77, 0x363735)
-    box(side * 15.04, 0.51, 0, 0.1, y - 0.61, 4.96, milk)
+    box(side * 15.02, 0.58, 0, 0.04, y - 0.58, 5.034, milk)
+    relief('poiret-round', roundEnd, side * 15.04, 0, 0, 1, 1, 1, milk, side > 0 ? 0 : 180)
     for (const face of both) {
-      relief('amours-apron', apron, mid, 0.58, face * 2.488, span / 2.8, 1, 1, milk, face > 0 ? 0 : 180)
+      relief('amours-apron', apron, mid, 0.58, face * 2.517, span / 2.8, 1, 1, milk, face > 0 ? 0 : 180)
       for (const offset of both) {
         box(end + offset * 0.448, 0.699, face * 2.472, 0.038, 1.082, 0.033, iron)
         box(end, 1.22 + offset * 0.524, face * 2.472, 0.88, 0.038, 0.033, iron)
@@ -665,15 +785,17 @@ function deckSlab(length: number, row: number) {
 
 export function quayBoat(p: Place) {
   const { blue, white, red, deck, x, z: offset, angle } = berth(p)
-  const paint = blue ? navy : red ? wine : milk
+  const paint = blue ? navy : red ? wine : 0x2d3539
   // Four standard positions in 751 extend the blue boat toward the
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
   group(x, waterLevel, offset, angle, () => {
     relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
     const right = blue ? stairEdge : 15
-    if (white) archedCabin(deck)
-    else framedCabin(-15, blue ? right : 10.5, deck, blue)
+    if (white) {
+      archedCabin(deck)
+      riverFrame()
+    } else framedCabin(-15, blue ? right : 10.5, deck, blue)
     if (red) {
       box(12.75, 0.56, 0, 4.5, deck - 0.65, 4.96, wine)
       for (const side of both)
@@ -731,7 +853,7 @@ export function quayBoat(p: Place) {
       const edge = !blue && side > 0 ? 13.71 : right
       if (white) {
         guard(-14.95, edge, z, deck)
-        relief('amours-trough' + side, () => trough(edge), 0, 0, side * 2.583, 1, 1, 1, milk)
+        relief('amours-trough' + side, () => trough(edge, side), 0, 0, side * 2.583, 1, 1, 1, milk)
         flowerBoxes(-14.95, edge, 2.107, side * 2.583, { trough: false })
       } else {
         rails(-14.95, edge, z, deck, red)

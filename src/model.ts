@@ -310,7 +310,7 @@ export function berth(p: Place) {
     red,
     white,
     x: blue ? -4.63 : white ? -4.81 : -6.97,
-    z: blue ? -2.35 : white ? -1.98 : -1.36,
+    z: blue ? -2.35 : white ? -1.79 : -1.36,
     angle: blue ? 2.88 : 0,
     deck: white ? 2.7 : 2.57,
   }

@@ -1,3 +1,4 @@
+import { britishLamp } from './britishLamp.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
@@ -36,14 +37,19 @@ export function district(
   architecture()
   probe?.mark?.('architecture')
   britishLantern(scene)
-  britishBanners(scene)
+  britishLamp(scene)
+  const breeze = britishBanners(scene, finishes.banner)
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
   pomoneGarden(scene, leaves, finishes.stucco, finishes.court)
   pomone(scene, finishes, leaves)
   probe?.mark?.('Pomone')
-  const advanceTrees = landscape(scene, leaves, finishes.bank)
+  const advanceGrove = landscape(scene, leaves, finishes.bank)
+  function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum) {
+    breeze(seconds)
+    advanceGrove(seconds, eye, frustum)
+  }
   probe?.mark?.('landscape')
   quayHall(scene)
   flush(scene, finishes.bank)
@@ -62,7 +68,7 @@ export function district(
     }
     // Rooted sprays share the grove atlas, light response and clock.
     if (obj.geometry.hasAttribute('bend')) {
-      obj.material = advanceTrees.material
+      obj.material = advanceGrove.material
       obj.userData.customFinish = true
       obj.renderOrder = 1
       return

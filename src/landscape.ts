@@ -15,14 +15,12 @@ import {
   box,
   group,
   drum,
-  oval,
   beam,
   both,
   clump,
   cream,
   stone,
   dark,
-  gold,
   trim,
   rnd,
   pick,
@@ -50,23 +48,6 @@ function bed(x: number, z: number, w: number, d: number) {
         0.84,
         pick([0xe4aa63, 0xdd5443, 0xffecd6, 0xc35c3a]),
       )
-  }
-}
-function flag(x: number, z: number) {
-  drum(x, 0, z, 0.065, 10.5, dark, 8)
-  oval(x, 10.45, z, 0.24, 0.28, 0.24, gold)
-  for (let i = 0; i < 15; i++) {
-    const t = i * 0.22
-    box(
-      x + t,
-      7.95 + 0.09 * Math.sin(t * 2) - t * 0.083,
-      z + Math.sin(t * 2) * 0.22,
-      0.245,
-      2.24,
-      0.04,
-      [0x203f74, 0xfff7dc, 0xcf3930][Math.floor(i / 5)],
-      23 * Math.cos(t * 2),
-    )
   }
 }
 function city(x: number, z: number, w: number, d: number, h: number, side: number) {
@@ -396,7 +377,6 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
       const x = s * (z < 244 ? 7.7 : 11.3)
       lamp(x, z, 6.3, 0, true)
-      if (z === 94 || z === 253 || z === 481) flag(x + s * 2, z)
     }
     for (const z of [156, 197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
@@ -411,7 +391,6 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
         for (let i = 0; i < 117; i++) rnd()
       } else if ((s > 0 && upstreamRow[x]) || walkable(x, z)) tree(x, z, 8 + rnd() * 4)
     }
-    for (const x of [-31, 31]) flag(x, s * 77)
     for (let x = -217; x < 318; x += 9) {
       if (Math.abs(x) < 29) continue
       const z = banks(x) - 135 + s * 8

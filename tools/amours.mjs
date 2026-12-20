@@ -3,14 +3,14 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
-import { places } from '../src/model.ts'
+import { berth, places } from '../src/model.ts'
 import { group, flush } from '../src/kit.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { amoursMap, quayBoat } from '../src/quayBoat.ts'
 
 const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
 const scene = new T.Scene()
-group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
 flush(scene, null)
 const support = new T.Box3().setFromObject(scene.children.find((o) => o.geometry.name === 'Amours arch'))
 support.min.x = amoursMap.start

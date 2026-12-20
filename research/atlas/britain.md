@@ -22,3 +22,5 @@ The [25 May parliamentary reply](https://hansard.parliament.uk/commons/1925-05-2
 [Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B06](../../FEEDBACK.md)
 
 Inspect the pole and pendants against the sky, walk around the standards and check the near face of each roundel. Require a credible view through the open leaf.
+
+The [lamp](../../src/britishLamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The [textile drawing](../banners/banners.svg) reconstructs only those standards supported by the views above. The heraldic reading and unseen folds are estimates. Rebuild the map from the repository root with `python research/banners/banners.py` using PyMuPDF and Pillow. The attachment points remain fixed during gusts. The sun shadow retains the resting fold.

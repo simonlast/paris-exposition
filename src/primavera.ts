@@ -131,10 +131,21 @@ function lantern(outer: boolean) {
     return pts
   }
   const g = new T.Shape(outer ? [...arch(0.315), ...arch(0.205).reverse()] : arch(0.205))
-  return new T.ExtrudeGeometry(g, { bevelEnabled: false, depth: outer ? 0.257 : 0.065 })
+  const hood = new T.ExtrudeGeometry(g, { bevelEnabled: false, depth: outer ? 0.257 : 0.065 })
+  // Return the sides of every projecting dormer into the sloped roof.
+  if (outer) {
+    const p = hood.attributes.position
+    for (let i = 0; i < p.count; i++) if (p.getZ(i) === 0) p.setZ(i, -0.6 * p.getY(i))
+    hood.computeVertexNormals()
+  }
+  return hood
 }
 
 function roof() {
+  // Keep the two radial profiles on exactly the same ring.
+  const radius = 2.58,
+    seat = 11.59,
+    sectors = 96
   relief(
     'primavera-roof',
     () =>
@@ -144,9 +155,9 @@ function roof() {
           new T.Vector2(10, 4.36),
           new T.Vector2(10, 4.55),
           new T.Vector2(3.4, 10.73),
-          new T.Vector2(2.35, 11.83),
+          new T.Vector2(radius, seat),
         ],
-        96,
+        sectors,
       ),
     0,
     0,
@@ -164,31 +175,38 @@ function roof() {
 
   for (let j = 0; j < 16; j++)
     group(0, 0, 0, j * 22.5, () => {
-      relief('primavera-vent', () => lantern(true), 0, 10.697, 3.264, 1, 1, 1, ivory)
-      relief('primavera-void', () => lantern(false), 0, 10.697, 3.337, 1, 1, 1, dark)
-      box(0, 10.662, 3.413, 0.805, 0.083, 0.23, ivory)
+      relief('primavera-vent', () => lantern(true), 0, 10.872, 3.087, 0.764, 0.686, 1, ivory)
+      relief('primavera-void', () => lantern(false), 0, 10.872, 3.16, 0.764, 0.686, 1, dark)
+      box(0, 10.714, 3.297, 0.638, 0.18, 0.22, ivory)
     })
+  // A47102S. A shallow cap meets the step above the dormers.
+  // Follow the same meridian with the skin and the standing seams.
+  const cap = (r: number) => seat + 1.15 * (1 - (r / radius) ** 2)
+  const steps = 6
   for (let j = 0; j < 20; j++)
     group(0, 0, 0, j * 18, () => {
-      for (let k = 0; k < 4; k++) {
-        const point = (i: number) => [
-          11.83 + 1.024 * Math.sin((i * Math.PI) / 8),
-          2.382 * Math.cos((i * Math.PI) / 8),
-        ]
-        const [y, z] = point(k),
-          [v, w] = point(k + 1)
-        beam(0, y, z, 0, v, w, 0.023, 0.022, sill)
+      for (let i = 0; i < steps; i++) {
+        const r = (radius * i) / steps
+        const t = (radius * (i + 1)) / steps
+        beam(0, cap(r) + 0.006, r, 0, cap(t) + 0.006, t, 0.018, 0.016, sill)
       }
     })
   relief(
     'primavera-crown',
-    () => new T.SphereGeometry(1, 20, 4, 0, tau, 0, Math.PI / 2),
+    () =>
+      new T.LatheGeometry(
+        Array.from({ length: steps + 1 }, (_, i) => {
+          const r = radius * (1 - i / steps)
+          return new T.Vector2(r, cap(r))
+        }),
+        sectors,
+      ),
     0,
-    11.83,
     0,
-    2.38,
-    1.02,
-    2.38,
+    0,
+    1,
+    1,
+    1,
     0x878b83,
   )
 }

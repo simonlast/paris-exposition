@@ -2,7 +2,7 @@ import { bays } from './britishSide.ts'
 import { portal } from './britishPortal.ts'
 import { clippedCrown } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
-import { beam, both, box, drum, group, oval, trim } from './kit.ts'
+import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
 import type { Place } from './model.ts'
 import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
 export { britishTrees } from './britainGarden.ts'
@@ -75,29 +75,29 @@ function seats() {
 function verge() {
   group(lampSite.x, 0, lampSite.z, 0, () => {
     box(-0.74, 0, 0, 2.91, 0.121, 1.51, base)
-    drum(0, 0.119, 0, 0.288, 8.14, base, 4, 0.49)
-    drum(0, 8.259, 0, 0.069, 1.361, 0x615441, 8)
-    drum(0, 8.851, 0, 0.141, 0.039, 0xb1a282, 10)
-    oval(0, 9.451, 0, 0.18, 0.18, 0.18, 0xcebd96)
-    for (const side of both) {
-      const top = side < 0 ? 9.75 : 9.07
-      for (let j = 0; j < 9; j++) {
-        const part = (n: number) => [
-          side * 0.461 * (0.5 - 0.5 * Math.cos((n * Math.PI) / 9)),
-          top - 0.458 + 0.408 * Math.sin((n * Math.PI) / 9),
-        ]
-        const [x, y] = part(j),
-          [u, v] = part(j + 1)
-        beam(x, y, 0, u, v, 0, 0.048, 0.05, 0x6d624e)
-      }
-      const x = side * 0.461,
-        y = top - 0.601
-      drum(x, y - 0.39, 0, 0.015, 0.553, bronze, 6)
-      drum(x, y - 0.715, 0, 0.224, 0.145, 0x574536, 10, 0.582)
-      drum(x, y - 0.57, 0, 0.13, 0.201, 0x756046, 10)
-      drum(x, y - 0.376, 0, 0.157, 0.075, 0x5f4d38, 10, 0.43)
-      oval(x, y - 1.052, 0, 0.344, 0.399, 0.344, 0xe3d5bd)
-    }
+    // Tall square plinth, sloping shoulder and a narrow metal neck.
+    relief(
+      'verge-post',
+      () => {
+        const g = new T.CylinderGeometry(1, 1, 1, 4, 5)
+        const p = g.attributes.position
+        for (let i = 0; i < p.count; i++) {
+          const j = Math.round((0.5 - p.getY(i)) * 5)
+          const r = [0.112, 0.132, 0.164, 0.207, 0.282, 0.309][j]
+          p.setXYZ(i, p.getX(i) * r, [8.746, 7.948, 7.82, 1.864, 1.71, 0.118][j], p.getZ(i) * r)
+        }
+        const post = g.rotateY(Math.PI / 4).toNonIndexed()
+        post.computeVertexNormals()
+        return post
+      },
+      0.022,
+      0,
+      0,
+      1,
+      1,
+      1,
+      base,
+    )
   })
   group(mastSite.x, 0, mastSite.z, 0, () => {
     box(1.04, 0, 0, 5.12, 0.165, 2.26, base)

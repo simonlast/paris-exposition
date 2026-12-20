@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="320" viewBox="0 0 832 320">
+  <rect width="832" height="320" fill="white"/>
+  <!-- Folded upper fields in A45534 and A45535. White pendant. -->
+
+  <rect x="0" width="256" height="320" fill="#e8e3d6"/>
+  <g transform="translate(24 0) scale(.84 1)"><path fill="#445a3f" d="M18 228L48 222 71 226 87 223 112 232 149 229 175 223 198 225 229 218 198 244 172 252 138 258 111 255 59 243Z"/>
+  <path fill="#668060" d="M23 227L58 224 82 235 95 231 119 237 152 236 197 230 207 234 182 241 139 246 93 239 67 239Z"/>
+  <g fill="#682820">
+    <!-- Body and four contacts to the green band. -->
+    <path d="M69 141Q79 159 117 152T180 170L192 196 215 208 212 227 194 230 197 221 203 217 172 207 157 192 133 185 104 200 84 191 78 202 61 218 60 226 37 227 46 217 59 216 72 192 81 181 62 170Z"/>
+    <path d="M105 181L90 205 67 201 53 188 32 192 28 186 16 183 28 180 19 174 31 174 25 167 43 175 49 182 71 187 77 171Z M137 180Q138 202 153 205L136 220 123 220 114 232 145 231 168 207 161 187Z"/>
+    <!-- Blunt left crest with tapered snout and curled neck -->
+    <path d="M88 180Q56 169 62 141L67 128 42 121 30 111 20 116 22 106 16 98 41 96 45 86 57 86 84 78 76 95 91 91 80 105 86 122 98 133 89 143 107 159Z"/>
+    <path d="M41 109L38 119 28 123 28 127 50 130 68 128 73 118Z M51 158L48 131 68 145 67 157 53 169Z"/>
+    <!-- Upturned tail and dominant wing contour -->
+    <path d="M159 157C204 144 205 167 205 126L196 130 216 96 220 130 211 126Q222 165 191 175L169 173Z"/>
+    <path d="M80 165L108 116Q112 101 137 87L201 55 184 74 213 70 195 94 177 119 179 126 152 135 146 149 121 150 111 164Z"/>
+  </g>
+  <path fill="#883c33" d="M91 153L125 109 153 91 196 66 129 115 105 156Z M114 149L135 120 186 95 151 122 139 140Z M146 164Q175 164 180 182L165 175Z M62 94L76 88 68 101 71 119 53 105 35 109 38 104Z"/>
+  </g>
+  <!-- The rear red pendant. Three separate narrow gold profiles. -->
+  <rect x="256" width="256" height="320" fill="#773724"/>
+  <defs><g id="passant" fill="#d9b35f">
+    <path d="M4 47L14 33 37 32 50 25 49 18 38 18 31 12 40 8 40 3 49 7 58 5 66 9 65 19 70 24Q94 21 121 24L146 21Q159 24 158 35L165 40 176 38 184 47 166 50 145 42 141 35Q127 39 131 42L122 51 105 50 110 45 118 44 115 35 89 39 73 36 66 47 57 49 40 48 46 43 54 42 55 35 36 41 22 40 13 48Z"/>
+    <path d="M147 29C163 28 154 11 140 15Q125 17 128 7L120 6 132 0 138 6Q135 14 147 9C156 4 184 26 151 34Z"/>
+    <path fill="#ede0a2" d="M36 12L45 7 57 10 61 19 52 15 46 18 46 12Z M78 25L100 26 133 24 141 29 116 29 91 31Z M144 11Q163 7 166 23L162 19Z"/>
+  </g>
+  </defs><g transform="translate(286 46)"><use href="#passant" xlink:href="#passant" xmlns:xlink="http://www.w3.org/1999/xlink"/></g>
+  <g transform="translate(288 112)"><use href="#passant" xlink:href="#passant" xmlns:xlink="http://www.w3.org/1999/xlink"/></g>
+  <g transform="translate(289 172)"><use href="#passant" xlink:href="#passant" xmlns:xlink="http://www.w3.org/1999/xlink"/></g>
+  <!-- A45525. Tilted harp silhouette, pale shoulder and single central line. -->
+  <rect x="512" width="256" height="320" fill="#303657"/>
+  <g transform="translate(512 0)">
+    <path fill="#c8a45e" d="M48 86Q75 60 104 73L142 81 186 68 196 81 184 93 157 160 128 223 112 218 119 206 83 137 70 102Z"/>
+    <path fill="#363356" d="M90 93Q110 86 126 95T169 89L126 194Z"/>
+    <path fill="#dec891" d="M72 84L105 76 134 84 156 84 182 78 146 92 106 85 82 95 94 113 115 182 88 126Z M106 88L111 89 122 165 118 157Z M132 89L136 90 128 183 123 198Z M151 89L155 89 137 168 133 174Z"/>
+  </g>
+</svg>

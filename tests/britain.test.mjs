@@ -1,3 +1,4 @@
+import { britishLamp } from '../src/britishLamp.ts'
 import { britishArms } from '../src/britishArms.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -46,7 +47,6 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, mat)
       built.push({
-        lamp: mesh.geometry instanceof T.SphereGeometry && mesh.geometry.parameters.widthSegments === 12,
         stem:
           mesh.geometry instanceof T.CylinderGeometry && mesh.geometry.parameters.radialSegments === 7,
         pos: new T.Vector3().setFromMatrixPosition(mat),
@@ -63,6 +63,7 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
     camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
     camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
     camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.updateMatrixWorld()
     function project(v) {
       const p = v.project(camera)
@@ -87,13 +88,39 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
     // One percent of plate width maximum, about a third of the smallest crown.
     assert.ok(Math.max(...errors) < 25.6 && rms < 13)
     if (id === 'A45534') {
-      const lamps = built.filter((p) => p.lamp && Math.abs(p.scale.y - 0.399) < 0.001 && p.pos.y > 7)
-      assert.equal(lamps.length, 2)
-      for (const [u, v] of [
-        [254, 465],
-        [392, 567],
+      britishLamp(scene)
+      const lamp = scene.getObjectByName('Britain · verge lamp')
+      lamp.updateMatrixWorld()
+      const g = lamp.geometry
+      const { position, color, normal } = g.attributes
+      const boxes = [new T.Box2(), new T.Box2()]
+      assert.ok(g.index.count / 3 < 7500)
+      for (let i = 0; i < position.count; i++) {
+        const v = new T.Vector3().fromBufferAttribute(position, i)
+        assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal, i).length() - 1) < 1e-5)
+        // Recover the two actual opal domes independently of vertex order.
+        if (color.getZ(i) > 0.43)
+          boxes[Number(v.x > 0)].expandByPoint(project(v.applyMatrix4(lamp.matrixWorld)))
+      }
+      for (const [i, x, y, w, h] of [
+        [0, 254, 465, 55, 53],
+        [1, 392, 567, 50, 47],
       ]) {
-        assert.ok(lamps.some((p) => project(p.pos.clone()).distanceTo(new T.Vector2(u, v)) < 24))
+        // The brass skirt partly masks the globe. Compare visible extent,
+        // not the hidden top vertices or the centre of an ideal sphere.
+        const bounds = new T.Box2()
+        const ray = new T.Raycaster()
+        const area = boxes[i]
+        for (let a = Math.floor(area.min.x); a < area.max.x; a += 3) {
+          for (let b = Math.floor(area.min.y); b < area.max.y; b += 3) {
+            ray.setFromCamera(new T.Vector2(a / 1280 - 1, 1 - b / 950), camera)
+            const front = ray.intersectObject(lamp, false)[0]
+            if (front && color.getZ(front.face.a) > 0.43) bounds.expandByPoint(new T.Vector2(a, b))
+          }
+        }
+        assert.ok(bounds.getCenter(new T.Vector2()).distanceTo(new T.Vector2(x, y)) < 12)
+        const size = bounds.getSize(new T.Vector2())
+        assert.ok(Math.abs(size.x - w) < 9 && Math.abs(size.y - h) < 9, JSON.stringify(size))
       }
     }
   }
@@ -133,6 +160,7 @@ test('British arms · raised openwork at the arch in both registered views', () 
     camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
     camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
     camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.updateMatrixWorld()
     const bounds = new T.Box2()
     for (const vertex of vertices) {

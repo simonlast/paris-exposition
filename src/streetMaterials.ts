@@ -1,3 +1,4 @@
+import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { vestibule } from './renderer/vestibule.ts'
 import courtURL from './court.webp?url'
@@ -54,6 +55,7 @@ export async function streetMaterials() {
     fanSky,
     deckSky,
     landingSky,
+    banner,
     court,
   ] = await Promise.all([
     createSoffitPaint(),
@@ -70,8 +72,11 @@ export async function streetMaterials() {
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
     loader.loadAsync(landingSkyURL),
+    loader.loadAsync(bannerURL),
     loader.loadAsync(courtURL),
   ])
+  banner.colorSpace = T.SRGBColorSpace
+  banner.anisotropy = 8
   linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = landingSky.anisotropy = 8
   painted.colorSpace = T.SRGBColorSpace
   painted.anisotropy = 8
@@ -285,6 +290,7 @@ export async function streetMaterials() {
     fanSky,
     deckSky,
     landingSky,
+    banner,
     court,
     satin,
     smudge,

@@ -16,23 +16,42 @@ function drape(fabric: Mold, at: (u: number, t: number) => T.Vector3, n: number,
   }
 }
 
-export function britishBanners(scene: T.Scene) {
+export function britishBanners(scene: T.Scene, banner?: T.Texture) {
+  const fields = new Map<Mold, { slot: number; height: number }>()
+  const columns = 32,
+    rows = 36
+  const hems: T.Vector3[] = []
   const parts = new Map<number, Mold>()
   const rod = layer(parts, 0x765e46)
-  function hang(x: number, z: number, top: number, w: number, h: number, angle: number, tint: number) {
+  function hang(
+    x: number,
+    z: number,
+    top: number,
+    w: number,
+    h: number,
+    angle: number,
+    tint: number,
+    cant = 0,
+    slip = 0,
+  ) {
+    hems.push(new T.Vector3(x, top - h, z))
     const c = Math.cos(angle),
       s = Math.sin(angle)
     const point = (a: number, b: number, d: number) =>
-      new T.Vector3(x + c * a + s * d, top - b, z - s * a + c * d)
-    const bar = w * 0.55
+      new T.Vector3(x + c * a + s * d, top - b + cant * a, z - s * a + c * d)
+    // The hitches lie astride the pole. A45534 pins the slight cant of
+    // both spars and a sideways slide along the first, under tension.
+    const bar = w * 0.51 + Math.abs(slip)
     rod.cord([point(-bar, 0, 0.126), point(bar, 0, 0.126)], 0.021, 8)
-    for (const u of [-0.39, 0.39]) rod.cord([point(u * w, 0.0, 0.126), point(0, -0.12, 0.028)], 0.009, 5)
+    for (const u of [-0.39, 0.39])
+      rod.cord([point(u * w, 0.0, 0.126), point(0, -0.245, 0.028)], 0.009, 5)
     const cloth = layer(parts, tint)
+    fields.set(cloth, { slot: fields.size, height: h })
     // Rigid at the crossbar. Folds gather towards the weighted end.
-    function at(u: number, t: number, depth = 0) {
+    function at(u: number, t: number) {
       const gather = (1 - Math.exp(-5 * t)) * (1 - 0.15 * t * t * t)
       const wave = Math.sin(t * 6.4 + z)
-      const a = w * ((u - 0.5) * (1 - 0.74 * gather) + 0.12 * t * wave)
+      const a = slip * (1 - t) + w * ((u - 0.5) * (1 - 0.74 * gather) + 0.12 * t * wave)
       const ripple = Math.sin(15 * u + t * 4) + 0.37 * Math.sin(28 * u - 2 * t)
       const d = 0.126 + gather * (0.187 + 0.068 * ripple + 0.084 * t * wave)
       // The lower folds turn outwards around the mast, clearing the coping
@@ -40,102 +59,23 @@ export function britishBanners(scene: T.Scene) {
       const twist = T.MathUtils.smoothstep(h * t, 1, 4.1)
       const theta = T.MathUtils.lerp(angle, Math.sign(x) * 1.44, twist)
       return new T.Vector3(
-        x + Math.cos(theta) * a + Math.sin(theta) * (d + depth),
-        top - h * t - 0.031 * t * ripple,
-        z - Math.sin(theta) * a + Math.cos(theta) * (d + depth),
+        x + Math.cos(theta) * a + Math.sin(theta) * d,
+        top - h * t - 0.031 * t * ripple + cant * a,
+        z - Math.sin(theta) * a + Math.cos(theta) * d,
       )
     }
-    const m = 36
-    drape(cloth, at, 32, m)
+    drape(cloth, at, columns, rows)
     for (const u of [0, 1])
       cloth.cord(
-        Array.from({ length: m + 1 }, (_, i) => at(u, i / m)),
+        Array.from({ length: rows + 1 }, (_, i) => at(u, i / rows)),
         0.006,
         5,
       )
     rod.cord([at(0.5, 1), at(0.5, 1).add(new T.Vector3(0, -0.127, 0))], 0.027, 7)
-    // Plate-scale outlines. Follow the folded cloth rather than projecting
-    // a flat heraldic image. The fine embroidery is unresolved.
-    return (color: number, outline: number[][], radius: number) => {
-      layer(parts, color).cord(
-        outline.map(([u, d]) => at(u, d / h, 0.012)),
-        radius,
-        6,
-      )
-    }
   }
-  const white = hang(-7.83, -4.3, 15.44, 1.18, 5.72, 0.11, 0xe8e2d2)
-  const red = hang(-7.83, -9.7, 15.65, 1.54, 5.27, 0.96, 0x683526)
-  const blue = hang(7.83, -9.7, 15.81, 1.06, 6.65, -1.25, 0x2f3759)
-  white(
-    0x436344,
-    [
-      [0.17, 1.02],
-      [0.45, 1.1],
-      [0.6, 1.09],
-      [0.87, 1.01],
-    ],
-    0.046,
-  )
-  white(
-    0x883b2d,
-    [
-      [0.25, 0.53],
-      [0.18, 0.47],
-      [0.32, 0.51],
-      [0.29, 0.86],
-      [0.69, 0.76],
-      [0.87, 0.94],
-    ],
-    0.057,
-  )
-  for (let i = 0; i < 4; i++)
-    white(
-      0x883b2d,
-      [
-        [0.35 + 0.067 * i, 0.79],
-        [0.62 + 0.05 * i, 0.41 + 0.045 * i],
-        [0.84, 0.29 + 0.05 * i],
-      ],
-      0.039,
-    )
-  for (let i = 0; i < 3; i++) {
-    const d = 0.22 + 0.32 * i
-    red(
-      0xd6b373,
-      [
-        [0.19, d + 0.18],
-        [0.31, d],
-        [0.38, d + 0.13],
-        [0.67, d + 0.06],
-        [0.82, d + 0.14],
-        [0.75, d - 0.053],
-      ],
-      0.033,
-    )
-    red(
-      0xd6b373,
-      [
-        [0.42, d + 0.126],
-        [0.36, d + 0.215],
-        [0.6, d + 0.19],
-        [0.8, d + 0.22],
-      ],
-      0.022,
-    )
-  }
-  blue(
-    0xceb783,
-    [
-      [0.23, 0.31],
-      [0.7, 0.39],
-      [0.8, 0.56],
-      [0.51, 1.05],
-      [0.29, 0.87],
-      [0.23, 0.31],
-    ],
-    0.032,
-  )
+  hang(-7.83, -4.3, 15.32, 1.18, 5.6, 0.11, 0xe8e2d2, 0.076, 0.074)
+  hang(-7.83, -9.7, 15.45, 1.54, 5.07, 0.96, 0x683526, 0.27)
+  hang(7.83, -9.7, 15.81, 1.06, 6.65, -1.25, 0x2f3759)
   // Inferred from the changing outline of the shadow in A45534–35.
   // The hem and the crossbar cast separate shadows on the curved wall.
   const sheet = layer(parts, 0xebe8d8)
@@ -154,13 +94,90 @@ export function britishBanners(scene: T.Scene) {
   for (const u of [0, 0.25, 0.5, 0.75, 1]) {
     rod.cord([v(-2.49 + 1.94 * u, 16.38), field(u, 0)], 0.012, 5)
   }
+  hems.push(field(0.5, 1))
   const geometry = tintedCasting(parts)
+  // Map the first 1.4 m of each pennant by developed cloth coordinates,
+  // keeping the insignia continuous through the pleats. Hardware samples
+  // the white margin. Below the insignia the ground colour continues.
+  const colours = geometry.attributes.color
+  const uv = new T.BufferAttribute(new Uint16Array(colours.count * 2), 2, true)
+  let first = 0
+  for (const part of parts.values()) {
+    const field = fields.get(part)
+    for (let i = 0; i < part.p.length / 3; i++) {
+      if (field && i < (columns + 1) * (rows + 1)) {
+        const u = (i % (columns + 1)) / columns
+        const fall = (Math.floor(i / (columns + 1)) * field.height) / rows
+        uv.setXY(
+          first + i,
+          (field.slot * 256 + 8 + 240 * u) / 832,
+          1 - (16 + 205 * Math.min(fall, 1.4)) / 320,
+        )
+        colours.setXYZ(first + i, 1, 1, 1)
+      } else uv.setXY(first + i, 800 / 832, 0.5)
+    }
+    first += part.p.length / 3
+  }
+  geometry.setAttribute('uv', uv)
   const mesh = new T.Mesh(
     geometry,
-    new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.93 }),
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      side: T.DoubleSide,
+      roughness: 0.93,
+      map: banner ?? null,
+    }),
   )
   mesh.name = 'British banners'
   mesh.applyMatrix4(britishFrame())
   mesh.castShadow = mesh.receiveShadow = true
+  // Hold the depth caster at rest, as for trees. A moving cast shape
+  // would jump when the cached sun map advances to the next block.
+  geometry.computeBoundingSphere()
+  geometry.boundingSphere!.radius += 0.19
+  const breeze = bannerWind(hems.map((h) => h.applyMatrix4(mesh.matrix)))
+  mesh.material.onBeforeCompile = (shader) => {
+    shader.uniforms.bannerBend = { value: breeze.bends }
+    shader.vertexShader =
+      'uniform vec4 bannerBend[4];\n' +
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>
+          int mast = position.z>0. ? 3 : position.x>0. ? 2 : position.z> -6. ? 0 : 1;
+          vec4 swing = bannerBend[mast];
+          // Stiff top and cords. All attached trim follows the same
+          // continuous cubic bend. Shear normals by its exact derivative.
+          float d = max(0.,15.18-position.y) * .15625;
+          vec2 shift = swing.xy + swing.zw*(1.-d);
+          objectNormal.y += .15625*d*dot(objectNormal.xz,2.*shift-d*swing.zw);`,
+        )
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz += d*d*shift;')
+  }
   scene.add(mesh)
+  return breeze
+}
+
+// Same wave direction and gust envelope as the nearby canopy. Two phases
+// let the lower edge trail the gather without moving the stitched hoist.
+function bannerWind(hems: T.Vector3[]) {
+  const bends = hems.map(() => new T.Vector4(0, 0, 0, 0))
+  function advance(seconds: number) {
+    const start = T.MathUtils.smoothstep(seconds, 0, 0.7)
+    for (let i = 0; i < hems.length; i++) {
+      const { x, z } = hems[i]
+      const phase = x * 0.18 - z * 0.07 + 0.79 * seconds
+      const crest = Math.sin(phase) + 0.52 * Math.sin(phase * 1.43 + z * 0.08)
+      const gust = start * (0.14 + 0.86 * T.MathUtils.smoothstep(crest, 0.42, 1.42))
+      const wave = phase * 3.2 + i
+      const bow = Math.sin(wave + 0.7 * Math.sin(phase * 2))
+      bends[i].set(
+        gust * (i === 2 ? 0.044 : -0.044) * (1 + bow),
+        gust * (0.036 * Math.cos(wave) - 0.057),
+        gust * 0.102 * Math.cos(wave + 0.7),
+        gust * 0.091 * Math.sin(wave + 0.7),
+      )
+    }
+  }
+  return Object.assign(advance, { bends })
 }

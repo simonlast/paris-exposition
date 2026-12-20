@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { places, banks, walkable, flightFloor } from '../src/model.ts'
+import { berth, places, banks, walkable, flightFloor } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { lens as cameraAt } from './galleryRoof.mjs'
 import { mayQuay } from '../tools/studies.mjs'
@@ -457,7 +457,7 @@ test('A73764X · ten Amours openings, fixed end frames and registered spacing', 
 test('A47104S · Amours openings are recessed and guard wires terminate at the rails', () => {
   const scene = new T.Scene()
   const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
-  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
   flush(scene, null)
   scene.updateMatrixWorld()
   const boxes = [],
@@ -515,7 +515,7 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
 test('A47104S · level planting bed, ten raised scallops clear of the fans on each side', () => {
   const scene = new T.Scene()
   const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
-  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
   flush(scene, null)
   scene.updateMatrixWorld()
   const channels = scene.children.filter((mesh) => mesh.geometry.name === 'amours-trough')
@@ -594,7 +594,7 @@ test('Plot 55 · daylight across the clerestory, capped panels and recessed entr
 test('Amours · the trough shadow crosses the terminal bays and stops at the landing', () => {
   const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
   const scene = new T.Scene()
-  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
   flush(scene, null)
   scene.updateMatrixWorld()
   const wall = scene.children.find((o) => o.geometry.name === 'Amours arch')
@@ -980,4 +980,63 @@ test('A73765X study · five of the six yellow crowns project inside the frame', 
   )
   for (const i of [0, 3]) assert.ok(Math.abs(errors[i][0]) < 10 && Math.abs(errors[i][1]) < 32)
   assert.ok(errors.every(([x, y]) => Math.abs(x) < 95 && Math.abs(y) < 45))
+})
+
+test('A45420S · ten outboard rims on a connected frame and seated tips', () => {
+  const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
+  const scene = new T.Scene()
+  const { x, z } = berth(boat)
+  group(-x, -waterLevel, -z, 0, () => quayBoat(boat))
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const rack = scene.children.find((o) => o.geometry.name === 'Poiret basin')
+  assert.equal(rack.count, 10)
+  const boxes = scene.children.filter((o) => o.geometry.type === 'BoxGeometry')
+  const hull = scene.children.filter((o) => o.geometry.type === 'ExtrudeGeometry')
+  const arms = scene.children.find((o) => o.geometry.name === 'Poiret arm')
+  assert.equal(arms.count, 4)
+  const ray = new T.Raycaster()
+  function depth(objects, start, direction) {
+    ray.set(new T.Vector3(...start), new T.Vector3(...direction))
+    return ray.intersectObjects(objects, false)[0]?.distance
+  }
+  const m = new T.Matrix4()
+  for (let i = 0; i < rack.count; i++) {
+    rack.getMatrixAt(i, m)
+    const centre = new T.Vector3().setFromMatrixPosition(m)
+    assert.ok(Math.abs(centre.x - (i - 4.5) * 2.26) < 0.001 && centre.z < -4)
+    const down = [0, -1, 0]
+    const postTop = 0.6 - depth(boxes, [centre.x, 0.6, centre.z], down)
+    const head = 0.6 - depth([rack], [centre.x + 0.005, 0.6, centre.z], down)
+    assert.ok(centre.y < postTop && postTop < head)
+    assert.ok(depth(boxes, [centre.x, 0.14, -4.6], [0, 0, 1]) < 0.2)
+  }
+  for (const side of [-1, 1]) {
+    const origin = [10.9 * side, 0.141, -4.5],
+      dir = [0, 0, 1]
+    const hits = depth(hull, origin, dir)
+    assert.ok(hits > 1.9 && hits < 2.23)
+    // From inside, the return must start behind the flared hull skin.
+    const root = depth(boxes, [10.9 * side, 0.141, -2], [0, 0, -1])
+    assert.ok(root > 0 && root < 2.5 - hits)
+    for (const z of [-4.42, -4.1, -3.5, -2.65])
+      assert.ok(depth(boxes, [10.9 * side, 0.33, z], [0, -1, 0]) < 0.18)
+    for (const d of [-0.03, 0.02, 0.06, 1, 2]) {
+      const at = depth(scene.children, [side * (15.04 + d), 3, 0.25], [0, -1, 0])
+      assert.ok(Math.abs(at - 0.3) < 0.001, 'Deck open at rounded end')
+    }
+  }
+  for (let i = 0; i < arms.count; i++) {
+    arms.getMatrixAt(i, m)
+    const p = new T.Vector3().setFromMatrixPosition(m)
+    const wall = scene.children.filter((o) => o.geometry.name === 'Amours arch')
+    const d = depth(wall, [p.x, p.y, -3], [0, 0, 1])
+    assert.ok(d < 3 + p.z && d > 3 + p.z - 0.05)
+    const tip = depth(
+      scene.children.filter((o) => o.geometry.type === 'CylinderGeometry'),
+      [p.x - 0.18, p.y, p.z - 0.36],
+      [0, -1, 0],
+    )
+    assert.ok(tip < 0.12 && tip > 0.08)
+  }
 })

@@ -74,3 +74,68 @@ test('A45534 · rays through the photographed shadow hit the banner, adjacent su
   ])
     assert.ok(!occluded(x, y), 'stray shadow at ' + x + ',' + y)
 })
+
+test('four tapered standards · calm and gust keep rods fixed and folded hems clear', () => {
+  const scene = new T.Scene()
+  const wind = britishBanners(scene)
+  const p = scene.children[0].geometry.attributes.position
+  const peak = [0, 0, 0, 0]
+  let calm = 0
+  // Sweep a minute of the analytic field over the actual vertices.
+  for (let step = 0; step < 240; step++) {
+    wind(step / 4)
+    if (wind.bends.every((v) => v.length() < 0.04)) calm++
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i),
+        z = p.getZ(i)
+      const mast = z > 0 ? 3 : x > 0 ? 2 : z > -6 ? 0 : 1
+      const wave = wind.bends[mast]
+      const d = Math.max(0, 15.18 - y) / 6.4
+      const dx = d * d * (wave.x + wave.z * (1 - d))
+      const dz = d * d * (wave.y + wave.w * (1 - d))
+      const offset = Math.hypot(dx, dz)
+      if (y >= 15.28 || !step) assert.equal(offset, 0)
+      peak[mast] = Math.max(peak[mast], offset)
+      if (y > 11.62 || mast === 3) continue
+      assert.ok(Math.abs(x + dx) > 7.59)
+      assert.ok(Math.hypot(Math.abs(x + dx) - 7.83, z + dz + (mast ? 9.7 : 4.3)) > 0.092)
+    }
+  }
+  assert.ok(calm > 30, 'no quiet intervals')
+  assert.ok(
+    peak.every((m) => m > 0.026 && m < 0.19),
+    String(peak),
+  )
+  wind(0)
+  assert.ok(
+    wind.bends.every((v) => v.length() === 0),
+    'archive and reduced-motion hold',
+  )
+})
+
+test('Each pennant samples its own device continuously over the upper pleats', () => {
+  const scene = new T.Scene(),
+    sheet = new T.Texture()
+  britishBanners(scene, sheet)
+  const mesh = scene.children[0]
+  assert.equal(mesh.material.map, sheet)
+  const { position: p, uv } = mesh.geometry.attributes
+  const spans = [
+    [1, 0],
+    [1, 0],
+    [1, 0],
+  ]
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i) * 832,
+      v = (1 - uv.getY(i)) * 320
+    if (Math.abs(u - 800) < 0.01) continue // rods, cords, plain field
+    const panel = p.getX(i) > 0 ? 2 : p.getZ(i) > -6 ? 0 : 1
+    const across = (u - 8 - panel * 256) / 240
+    assert.ok(across > -0.001 && across < 1.001)
+    if (v < 220) assert.ok(p.getY(i) > 13.9)
+    spans[panel][0] = Math.min(spans[panel][0], across)
+    spans[panel][1] = Math.max(spans[panel][1], across)
+  }
+  for (const [lo, hi] of spans) assert.ok(hi - lo > 0.999)
+})
