@@ -92,7 +92,7 @@ export function shopOccluders() {
       const side = eye[i] < a[i] ? 1 : -1
       const delta = (side === 1 ? a[i] : b[i]) - eye[i]
       const d = delta * side
-      if (d < 0.25 || d > 70) continue
+      if (d < 0.25 || d > 150) continue
       // All four corners must survive the near clip plane.
       const near =
         delta * forward[i] +

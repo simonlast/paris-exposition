@@ -131,8 +131,9 @@ test('The long core occludes from both sides, without hiding the roof or avenue'
     wall.material.transparent = transparent
     const walls = shopOccluders()
     walls.register(wall)
-    for (const reverse of [true, false]) {
-      camera.position.set(reverse ? 18 : 0, 3, -24.125)
+    for (const x of [18, 0, -100, 100]) {
+      const reverse = x > 11.25
+      camera.position.set(x, 3, -24.125)
       camera.rotation.y = ((reverse ? 1 : -1) * Math.PI) / 2
       camera.updateMatrixWorld()
       walls.prepare(

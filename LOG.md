@@ -500,3 +500,11 @@ A wider crown improved the garden silhouette while intruding on the other regist
 Four separate octahedra per flower made the heads look like spikes. A single folded bloom halved the geometry per head, leaving room for the narrow flower band and turf beside the chair. A regular seed progression made the lawn look striped. A local random sequence removed those lines without changing shared placement. The vase on the right catches more light than in the plate, while the turning and feet now read closer to the photographed contour. The small seat at the lower right is present.
 
 The projected crown overlap increased from 0.479 to 0.789. The mean vertical error dropped from 81.4 to 22.5 pixels. The tested frontage and clearance constraints are in tests/gardenCanopy.test.mjs. R6 uses 51,130 triangles versus 51,648. Four sunlight studies still missed the deep shadow across the right vase. We retained the existing illumination and documented the mismatch.
+
+### M15 · central cheek normals and river view
+
+Reconstruct the slope of a leaf from the original metric height grid and sample it at the corresponding position on the arch. Keep geometric normals at cut edges. The central side panels use 117 × 90 cells, aligning the repeated design in the straight section. Against the denser original, the angular RMS discrepancy fell from 14.63° to 7.02° and the depth discrepancy from 2.79 to 1.97 mm. Buffer use rose by 475,360 bytes to 39,153,408 for the district. The geometry limit is unchanged. The casts still look soft relative to the photograph.
+
+Extended the opaque shop-wall test to 150 m to include the river approach. At x −104 and y 1.72, it removes another 105,062 triangles and forty draws. At y 7 it removes another 33,280 triangles and fifteen draws. Across 41 views there were no changed RGB pixels. The full integrated 23-view test and glass motion checks passed.
+
+The new `npm run snapshots` suite checked 26 fixed views locally. It restores each from a fresh document, waits for the fonts and grid, captures the frame, then uses Share to check the actual camera and save the link alongside the image. It complements the dynamic departure tests on the ten plate cameras.

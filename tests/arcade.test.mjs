@@ -134,3 +134,28 @@ test('Opposite sides of the repeating plaster mould meet in depth and occlusion'
   for (let i = 0; i <= w; i++) check(i, h * (w + 1) + i)
   for (let j = 0; j <= h; j++) check(j * (w + 1), j * (w + 1) + w)
 })
+test('Portal cheek carries the same physical leaf and slope into the next repeat', () => {
+  for (const side of [0, 6]) {
+    const g = archRelief(opening, profile, side)
+    const { position, normal } = g.attributes
+    const { widthSegments: w, heightSegments: h } = g.parameters
+    const nx = Math.round((w * 0.96) / 2.34)
+    const ny = Math.round(0.98 / (position.getY((h - 1) * (w + 1)) - position.getY(h * (w + 1))))
+    let slope = 0,
+      pairs = 0
+    const a = new T.Vector3(),
+      b = new T.Vector3()
+    for (let y = 4; y < ny - 7; y++)
+      for (let x = 5; x < w - nx - 5; x++) {
+        const i = (h - y) * (w + 1) + x
+        a.fromBufferAttribute(normal, i)
+        slope = Math.max(slope, Math.hypot(a.x, a.y))
+        for (const k of [i + nx, i - ny * (w + 1)]) {
+          assert.ok(Math.abs(position.getZ(k) - position.getZ(i)) < 0.00001)
+          assert.ok(a.distanceTo(b.fromBufferAttribute(normal, k)) < 0.01)
+          pairs++
+        }
+      }
+    assert.ok(pairs > 500 && slope > 0.6)
+  }
+})

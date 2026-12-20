@@ -108,12 +108,39 @@ export function* lampStations(rim: T.Vector2[]) {
 }
 
 const pattern = carving('repeat')
+const periodX = 0.96,
+  periodY = 0.98,
+  depthScale = 1.04
+// Derive slopes in metres on the unclipped repeating relief before resampling
+// onto the warped arch grids. Neighbours wrap over the duplicated end column.
+function slopes(grid: T.PlaneGeometry) {
+  const n = grid.parameters.widthSegments
+  const height = (x: number, y: number) =>
+    grid.attributes.position.getZ(((x + n) % n) + ((y + n) % n) * (n + 1))
+  const field = new T.BufferAttribute(new Float32Array((n + 1) ** 2 * 2), 2)
+  for (let y = 0; y <= n; y++)
+    for (let x = 0; x <= n; x++) {
+      const du = (height(x - 1, y) - height(x + 1, y)) * 0.5
+      const dv = (height(x, y + 1) - height(x, y - 1)) * 0.5
+      field.setXY(y * (n + 1) + x, (du * n * depthScale) / periodX, (dv * n * depthScale) / periodY)
+    }
+  return field
+}
+const castSlopes = slopes(pattern)
+
 export function archRelief({ half, flat, high }: Opening, rim: T.Vector2[], j: number) {
   const low = 5.112,
     edge = half + 2.67
   const cheek = j === 0 || j === 6
-  const g = new T.PlaneGeometry(1, 1, cheek || half > 5 ? 80 : 64, cheek ? 84 : 60),
+  const centralCheek = cheek && half > 5
+  const g = new T.PlaneGeometry(
+      1,
+      1,
+      centralCheek ? 117 : cheek || half > 5 ? 80 : 64,
+      centralCheek ? 90 : cheek ? 84 : 60,
+    ),
     p = g.attributes.position
+  const slopes = cheek ? new Float32Array(2 * p.count) : undefined
   const N = pattern.parameters.widthSegments
   const tint = new T.BufferAttribute(new Float32Array(p.count * 3), 3)
   g.setAttribute('color', tint)
@@ -131,18 +158,27 @@ export function archRelief({ half, flat, high }: Opening, rim: T.Vector2[], j: n
       : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
     // A47154. One rigid pattern across the entire span, trimmed by
     // both mouldings. Phase is shared across independently culled grids.
-    const y = bottom + (top - bottom) * (p.getY(i) + 0.5)
+    // Keep the lower repeats on a constant pitch. Only the final rows
+    // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
+    const t = p.getY(i) + 0.5
+    const row = t * g.parameters.heightSegments
+    const y = centralCheek
+      ? bottom +
+        Math.min(row, 68) * (periodY / 36) +
+        (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
+          (g.parameters.heightSegments - 68)
+      : bottom + (top - bottom) * t
     g.attributes.uv.setXY(i, x, y)
-    const u = (((x + edge - 0.25) / 0.96 + 1) % 1) * N,
-      v = (((4.27 - y) / 0.98 + 9) % 1) * N
+    const u = (((x + edge - 0.25) / periodX + 1) % 1) * N,
+      v = (((4.27 - y) / periodY + 9) % 1) * N
     const ix = Math.floor(u),
       iy = Math.floor(v),
       k = ix + iy * (N + 1),
       h = u - ix,
       w = v - iy
-    const sample = (field: T.BufferAttribute | T.InterleavedBufferAttribute) =>
-      (field.getZ(k) * (1 - h) + field.getZ(k + 1) * h) * (1 - w) +
-      (field.getZ(k + N + 1) * (1 - h) + field.getZ(k + N + 2) * h) * w
+    const sample = (field: T.BufferAttribute | T.InterleavedBufferAttribute, channel = 2) =>
+      (field.getComponent(k, channel) * (1 - h) + field.getComponent(k + 1, channel) * h) * (1 - w) +
+      (field.getComponent(k + N + 1, channel) * (1 - h) + field.getComponent(k + N + 2, channel) * h) * w
     const mask = Math.min(
       1,
       16 * (top - y),
@@ -150,10 +186,26 @@ export function archRelief({ half, flat, high }: Opening, rim: T.Vector2[], j: n
       16 * Math.max(0, edge - 0.33 - Math.abs(x)),
       cheek ? 16 * Math.max(Math.abs(x) - half, y - low - 0.115) : 1,
     )
-    p.setXYZ(i, x, y, 0.002 + sample(pattern.attributes.position) * mask * 1.04)
+    p.setXYZ(i, x, y, 0.002 + sample(pattern.attributes.position) * mask * depthScale)
+    // Where the rim truncates a leaf, keep true normals from the cut mesh.
+    if (slopes && mask === 1) {
+      slopes[2 * i] = sample(castSlopes, 0)
+      slopes[2 * i + 1] = sample(castSlopes, 1)
+    }
     const ao = sample(pattern.attributes.color)
     tint.setXYZ(i, ao, ao, ao)
   }
   g.computeVertexNormals()
+  if (slopes) {
+    const n = new T.Vector3()
+    for (let i = 0; i < p.count; i++) {
+      const dx = slopes[2 * i],
+        dy = slopes[2 * i + 1]
+      if (dx || dy) {
+        n.set(dx, dy, 1).normalize()
+        g.attributes.normal.setXYZ(i, n.x, n.y, n.z)
+      }
+    }
+  }
   return g
 }
