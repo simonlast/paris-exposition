@@ -407,4 +407,21 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 - [x] Complete the terminal post, its plain foot and its two short garlands. Probe the seat at every corner. Identify any extrapolated symmetry.
 - [x] Check the masked and rolled brackets at the centre, the end boss and the springing. Review registration and reflected clearance independently.
 - [x] Locate gained and lost contours in the paired captures. Preserve the original scores and flag differences in the source panels.
-- [ ] Repeat the ten views and thirty details, camera departures, movement checks, geometry and browser timings. Publish verified review links and keep remaining failures open.
+- [x] Repeat the ten views and thirty details, camera departures, movement checks, geometry and browser timings. Publish verified review links and keep remaining failures open.
+
+[Published M33](https://github.com/simonlast/paris-exposition/commit/76c6527618e2) · [landing](https://simonlast.org/paris-exposition/index.html?v=76c6527618e2#0,-28,52.5,-2.45,115,0,1,-1,explore&build=76c6527618e2&vp=1260x810x1x0) · [carving](https://simonlast.org/paris-exposition/index.html?v=76c6527618e2#0,-26.1,53.95,-3.45,137,0,1,-1,explore&build=76c6527618e2&vp=1260x810x1x0) · [brackets](https://simonlast.org/paris-exposition/index.html?v=76c6527618e2#0,-26.7,29.08,-1.55,90,2,1,-1,explore&build=76c6527618e2&vp=1260x810x1x0). [Measurements](research/reviews/M33-measurements.md) and [visual review](research/reviews/M33-integrated.md). Still a study.
+
+## M34 · Surface and reflected light
+
+- [x] Review all ten views and isolate repeatable differences between adjacent materials. [Baseline](research/reviews/M33-batch.md).
+- [x] Test whether the lamp transition reduces peak changes or spreads the error over more frames. [Near and far tests](research/reviews/M33-lamps.md).
+- [ ] Bridge lead to compare direct and reflected rays, measure the contrast of the water against the opening in both river views and check moving water. Reject any geometry discontinuities.
+- [ ] Stone reviewer to assess the nearest turn and the reveal under grazing light, with the 55 course and 11 arris samples held fixed.
+- [ ] Pavilion reviewer to measure four paving changes against adjacent wall colours. Keep an independent street control and hold lower paving and exposure.
+- [ ] Garden reviewer to reproject the railing and right urn from June and September. Check the shoulder, actual rim profile and plan clearance.
+- [ ] Profile city construction in Chrome and review the cost of code and transfer. Verify whole-frame latency and five walking paths.
+- [ ] Test the integrated version at the ten archive stations, thirty details and moving cameras. Review on the deployed site and retain failures in the log.
+
+### Further visual work
+
+The [integrated review](research/reviews/M33-integrated.md) still finds simplified festoon silhouettes, too much light in the throat, an unfinished gallery and weak background continuity. Compare photos of the shell and leaf clusters independently, ensuring that any iron changes survive measured web reduction. Keep the three rounds of review open on every plate.
