@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
+const panes = process.argv.includes('--panes')
 const server = await createServer({
   logLevel: 'error',
   cacheDir: '.test/rail-savings/vite',
@@ -13,6 +14,16 @@ const server = await createServer({
       name: 'rail-control',
       enforce: 'pre',
       transform(code, id) {
+        if (panes) {
+          if (id.endsWith('/src/renderer/paneMask.ts')) {
+            const fence = '  castBounds(scene)'
+            assert.ok(code.includes(fence), 'Static cast registration changed')
+            return code.replace(fence, '  if (!globalThis.fullCasts) castBounds(scene)')
+          }
+          if (id.endsWith('/src/world.ts'))
+            return code.replace('return draw', 'return Object.assign(draw, {renderer, reflection})')
+          return
+        }
         if (id.endsWith('/src/bridgeIron.ts')) {
           const gate = 'h <= 2.1 ? 16 : 14'
           assert.ok(code.includes(gate), 'Iron web gate changed')
@@ -45,7 +56,10 @@ try {
     }
     const sum = (list, k) => list.reduce((v, c) => v + c[k], 0)
     const water = sum(a, 'river') - sum(b, 'river')
-    if (path === 'open') assert.equal(sum(b, 'river'), b.length, 'Open water missing')
+    if (panes) {
+      assert.equal(water, 0, 'Water changed during pane test')
+      if (path === 'avenue') assert.ok(sum(a, 'tris') > sum(b, 'tris'), 'No static casts skipped')
+    } else if (path === 'open') assert.equal(sum(b, 'river'), b.length, 'Open water missing')
     else assert.ok(water > 0, 'No river savings on ' + path)
     if (path === 'crossing')
       assert.ok(a[0].tris > b[0].tris && a[0].river === b[0].river, 'Web control missing')
@@ -67,7 +81,7 @@ try {
   await server.close()
 }
 
-async function run(deckOnly) {
+async function run(control) {
   const page = await browser.newPage({ viewport: { width: 1569, height: 1019 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -81,14 +95,15 @@ async function run(deckOnly) {
     }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'savings.html')
-  const rows = await page.evaluate(sample, deckOnly)
+  const rows = await page.evaluate(sample, { control, panes })
   await page.close()
   assert.deepEqual(errors, [])
   return rows
 }
 
-async function sample(deckOnly) {
-  globalThis.deckOnly = deckOnly
+async function sample({ control, panes }) {
+  globalThis.deckOnly = control && !panes
+  globalThis.fullCasts = control && panes
   const { walkStep, rad } = await import('/src/model.ts')
   const canvas = document.querySelector('canvas')
   const draw = await (await import('/src/world.ts')).world(canvas)
@@ -119,6 +134,34 @@ async function sample(deckOnly) {
     const record = { ...frame, hash }
     frame = null
     return record
+  }
+  if (panes) {
+    const avenue = [],
+      river = [],
+      reveals = []
+    const p = { x: -103, z: 10, y: 7, pitch: -8 }
+    for (let i = 0; i <= 240; i++) {
+      const yaw = 92 - 190 * 0.19 * Math.sin((i * 1.4) / 60)
+      if (i % 12 === 0) {
+        river.push(await capture({ ...p, yaw }))
+        avenue.push(await capture({ x: 0, z: 21 - (4 * i) / 60, y: 1.72, yaw: 0, pitch: 4 }))
+      }
+      p.x += 0.2 * Math.sin(yaw * rad)
+      p.z -= 0.2 * Math.cos(yaw * rad)
+    }
+    for (const [x, z, yaw, pitch] of [
+      [-7.5, 19.5, -117, 4],
+      [7.5, -17, 80, 0],
+      [8.48, -12, 8, 5],
+      [8.5, -12, 8, 5],
+      [14.5, -12, -18, 3],
+      [14.52, -12, -18, 3],
+      [-7.4, 24, -75, 4],
+      [-4.6, 8, -155, -2],
+      [7.2, -8, 135, 0],
+    ])
+      reveals.push(await capture({ x, z, y: 1.72, yaw, pitch }))
+    return { avenue, river, reveals }
   }
   const crossing = [],
     approach = [],

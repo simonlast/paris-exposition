@@ -1,14 +1,16 @@
 # Paris 1925
 
-[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
+[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Feedback](FEEDBACK.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
 
 An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
+The [future comparison queue](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) separates unregistered photographs from scored cameras. Use `npm run compare -- --study` to inspect [partial camera fits](research/bridge-survey/may-depth.md) locally.
+
 Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) for the ten photo pairs. Select either image, click a detail to zoom, then drag to pan both sides. Use the arrow keys or the chevrons to change pairs. Press 0 to fit the whole image or Escape to return. **Go to view** opens the corresponding camera in the world.
 
-Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 30 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
+Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 33 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
 
 To work on one feature, capture only its relevant views. Use a separate directory so a subset never replaces the full report.
 
@@ -35,7 +37,7 @@ Start walking from the bridge. Drag to look, use WASD or arrow keys to move and 
 
 Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** in the archive for estimated camera registrations. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
 
-Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 88 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 17 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
+Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 89 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 19 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
 
 [Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
 
@@ -89,6 +91,8 @@ Extend the measured stretch from DELZA to a neighbouring bay. Check the joints f
 The simulation has no visitors or shop mannequins. Sculptural figures remain part of the architecture. Future visitor work should start with a small group following walkable paths, with skeletal animation and localized, spatialized conversations. Test interactions between visitors and their surroundings on that route before scaling up the population. Interiors, crowds, voices, full landscaping and calibrated historical camera matches are outside this release.
 
 ## Camera stations
+
+The [future comparison queue](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) separates unregistered photographs from scored cameras. Use `npm run compare -- --study` to inspect [partial camera fits](research/bridge-survey/may-depth.md) locally.
 
 Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) for the ten photo pairs. Select either image, click a detail to zoom, then drag to pan both sides. Use the arrow keys or the chevrons to change pairs. Press 0 to fit the whole image or Escape to return. **Go to view** opens the corresponding camera in the world.
 

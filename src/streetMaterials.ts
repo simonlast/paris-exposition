@@ -1,3 +1,4 @@
+import { vestibule } from './renderer/vestibule.ts'
 import courtURL from './court.webp?url'
 import landingSkyURL from './landing-sky.png?url'
 import deckSkyURL from './deck-sky.png?url'
@@ -271,6 +272,7 @@ export async function streetMaterials() {
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
+    siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
   return {

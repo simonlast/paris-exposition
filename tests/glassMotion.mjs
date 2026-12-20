@@ -168,6 +168,8 @@ try {
         ['disc', 680, 126, 80, 24],
       ],
     ],
+    // The entire virtual word with a clear margin above and below.
+    ['siegel', -4.3, 19.76, -90, [['rear', 596, 197, 230, 67]]],
     // A47152S. Sample the two unobstructed glazing fields above the
     // diagonal brace and between mullions. Both must reflect the square.
     [
@@ -224,9 +226,9 @@ try {
     assert.ok(row.pctAbove10 < limit, row.name + ' discontinuity on ' + row.step)
     if (row.name === 'mullion') assert.ok(row.p999 < 14, 'Thin metal highlight shimmer')
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
-    if (row.name === 'bow' || row.name === 'transom') assert.ok(row.p999 < 5, row.name + ' shimmer')
+    if (['bow', 'transom', 'rear'].includes(row.name)) assert.ok(row.p999 < 5, row.name + ' shimmer')
   }
-  for (const name of ['flat', 'outer', 'bow', 'transom', 'entrance', 'sidelight'])
+  for (const name of ['flat', 'outer', 'rear', 'bow', 'transom', 'entrance', 'sidelight'])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),
       name + ' did not move',

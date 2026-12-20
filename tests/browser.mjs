@@ -212,6 +212,12 @@ async function exercise(mobile) {
   await scan.scrollIntoViewIfNeeded()
   await scan.evaluate((img) => img.decode())
   assert.ok(await page.locator('[data-target="A73765X"] a[href$="/full/A73765X.jpg"]').count())
+  await page.fill('#query', '750')
+  const east = page.locator('[data-target="750"]')
+  await east.locator('img').scrollIntoViewIfNeeded()
+  await east.locator('img').evaluate((img) => img.decode())
+  assert.equal(await east.locator('a[href$="/full/750.jpg"] img').count(), 1)
+  assert.equal(await east.locator('[data-related="A45530"]').count(), 1)
   await page.fill('#query', 'later detail')
   assert.equal(await page.locator('[data-target] img').count(), 3)
   for (const img of await page.locator('[data-target] img').all()) {

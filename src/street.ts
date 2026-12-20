@@ -183,7 +183,12 @@ function block(
   // The two bankside plates locate each crest at the same level
   // across the building. The steep fall belongs to the superstructure.
   function towerScale(z: number, i: number) {
-    if (side > 0) return 1
+    // A45530 supports a descending eastern skyline. Preserve the DELZA
+    // return and keep the last transverse eave above the existing roof.
+    if (side > 0) {
+      if (z > 0 || i === 0 || i >= 4) return 1
+      return ([9.5, 8.9, 8.35][i - 1] - deck(0, z)) / 9.04
+    }
     if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
     if (i >= 4) return 1
     return ([9.95, 9.2, 8.31, 7.41][i] - deck(0, z)) / 9.04

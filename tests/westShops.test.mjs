@@ -1,17 +1,28 @@
+import { vestibule, behindJamb } from '../src/renderer/vestibule.ts'
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { pairedShop } from '../src/westShops.ts'
 import { workshop } from '../src/boutiques.ts'
-import { deck, galleryAt, groundHeight, portals, rad, westNorthCenter } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+import { deck, galleryAt, portals, westNorthCenter } from '../src/model.ts'
+import { lens as camera } from './galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
 const glass = new T.MeshStandardMaterial({ transparent: true })
 const bronze = new T.MeshStandardMaterial()
 const stone = new T.MeshStandardMaterial()
 const secondaryGlass = glass.clone()
-const m = { secondaryGlass, ceramic: stone, stone, bronze, opal: stone, stucco: stone, valance: stone }
+const rearGlass = glass.clone()
+const m = {
+  glass: { siegel: { material: rearGlass } },
+  secondaryGlass,
+  ceramic: stone,
+  stone,
+  bronze,
+  opal: stone,
+  stucco: stone,
+  valance: stone,
+}
 function setup(sign) {
   const pieces = []
 
@@ -41,15 +52,57 @@ function setup(sign) {
   }
   return pieces
 }
-function camera(id) {
-  const p = matches.find((m) => m.id === id)
-  const c = new T.PerspectiveCamera(p.fov, p.aspect, 0.12, 2500)
-  c.position.set(p.x, groundHeight(p.x, p.z) + p.eye, p.z)
-  c.rotation.set(p.pitch * rad, -p.yaw * rad, (p.roll ?? 0) * rad, 'YXZ')
-  c.projectionMatrix.elements[9] = p.shift * 2
-  c.updateMatrixWorld()
-  return c
-}
+// Each range ends in the open interval between two separate extrusions.
+const capital = (q) => [53, 73, 124, 178, 226, 276].findIndex((x) => (q.x + 0.5) * 274 < x)
+// René Herbst, plate 32. Fixed lens from mirror.py --lens. The private
+// print is not needed to reproject the physical letters or their backs.
+test('SIEGEL · each hanging capital fits the frontal plate and the extremes in A47154', () => {
+  const sign = setup(1).find((o) => o.geometry.name === 'SIEGEL')
+  const front = camera({
+    x: 1.076549828,
+    z: 19.327630763,
+    eye: 1.598180703,
+    yaw: -92.872987218,
+    pitch: 0,
+    fov: 29.419036554,
+    shift: 0.121484594,
+    aspect: 623 / 814,
+  })
+  const side = camera('A47154')
+  const p = sign.geometry.attributes.position
+  const boxes = (c, width, height) => {
+    const bounds = Array.from({ length: 6 }, () => new T.Box3())
+    for (let i = 0; i < p.count; i++) {
+      const q = new T.Vector3().fromBufferAttribute(p, i)
+      const glyph = capital(q)
+      q.applyMatrix4(sign.matrixWorld).project(c)
+      bounds[glyph].expandByPoint(new T.Vector3((width * (1 + q.x)) / 2, (height * (1 - q.y)) / 2, 0))
+    }
+    return bounds.map(({ min, max }) => [min.x, min.y, max.x, max.y])
+  }
+  function fit(b, target, tolerance) {
+    assert.ok(
+      b.every((v, i) => Math.abs(v - target[i]) < tolerance),
+      b + ' vs ' + target,
+    )
+  }
+  // The sign slopes upward in the print. The upper edges are in shadow.
+  const direct = boxes(front, 623, 814)
+  const print = [
+    [173, 178, 220, 241],
+    [232, 177, 242, 240],
+    [252, 177, 297, 240],
+    [298, 176, 347, 239],
+    [352, 175, 397, 238],
+    [401, 175, 447, 236],
+  ]
+  print.forEach((target, i) => fit(direct[i], target, 5))
+  // Use separate extrema. The left S merges with a pale fold, whereas
+  // the lower edge of L is independently readable at y=1126–1127.
+  const oblique = boxes(side, 2560, 1900)
+  fit(oblique[0], [1078, 1091, 1089, 1134], 9)
+  fit(oblique[5], [1143, 1083, 1158, 1128], 9)
+})
 for (const [sign, id] of [
   [1, 'A47154'],
   [-1, 'A45530'],
@@ -71,8 +124,9 @@ for (const [sign, id] of [
       // Plate 32 puts SIEGEL's glass at the back of an open vestibule.
       // Use its front jambs to check the outer edge projection.
       const panes = scene.filter((o) => o.material === secondaryGlass)
-      assert.equal(panes.length, 3)
-      const [rear, leftCase, rightCase] = panes
+      assert.equal(panes.length, 2)
+      const [leftCase, rightCase] = panes
+      const rear = scene.find((o) => o.material === rearGlass)
       assert.ok(bounds(rear).max.x < -9.8)
       for (const frame of [leftCase, rightCase]) {
         const b = bounds(frame)
@@ -131,7 +185,7 @@ for (const [sign, id] of [
       } else assert.ok(b.min.z > -26.3 && b.max.z < -23.2)
       if (sign > 0) {
         const corners = [...coords(obj, -0.5, 0.5), ...coords(obj, 0.5, -0.5)]
-        const target = name === 'SIEGEL' ? [1077, 1094, 1158, 1140] : [1392, 1072, 1418, 1286]
+        const target = name === 'SIEGEL' ? [1078, 1092, 1158, 1127] : [1392, 1072, 1418, 1286]
         assert.ok(
           corners.every((v, i) => Math.abs(v - target[i]) < 12),
           name + ' ' + corners,
@@ -147,7 +201,7 @@ for (const [sign, id] of [
         const contact = new Set()
         for (let i = 0; i < p.count; i++) {
           const q = new T.Vector3().fromBufferAttribute(p, i)
-          const glyph = [53, 73, 123, 178, 226, 276].findIndex((x) => (q.x + 0.5) * 274 < x)
+          const glyph = capital(q)
           if (shelf.containsPoint(obj.localToWorld(q))) contact.add(glyph)
         }
         assert.equal(contact.size, 6, 'detached capital')
@@ -251,4 +305,108 @@ test('Rol 751 · northwest cap sequence and the paired lip and soffit tips', () 
     near(wall - 0.138, soffit + 1.72, z + dir * crown, u, v)
     near(wall, soffit, z + dir * flat, a, b)
   }
+})
+
+test('SIEGEL · both opaque linings block every rejected corner past the near plane', () => {
+  const shop = setup(1)
+  const pane = new T.Box3().setFromObject(shop.find((o) => o.material === rearGlass))
+  const centre = pane.getCenter(new T.Vector3())
+  const sides = shop.filter((o) => {
+    if (o.geometry !== cube || o.material.transparent || !o.material.depthWrite) return false
+    const b = new T.Box3().setFromObject(o)
+    const size = b.getSize(new T.Vector3())
+    return (
+      Math.abs(size.x - 1.647) < 0.001 &&
+      Math.abs(size.y - 3.46) < 0.001 &&
+      Math.abs(b.getCenter(new T.Vector3()).z - centre.z) < 2
+    )
+  })
+  assert.equal(sides.length, 2)
+  const eye = new T.PerspectiveCamera(56, 1.6)
+  const ray = new T.Raycaster()
+  let seed = 1925
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+  let skipped = 0
+  for (let i = 0; i < 512; i++) {
+    eye.position.copy(centre).add(new T.Vector3(1.39 + 25 * rnd() ** 2, 8 * rnd() - 4, 72 * rnd() - 36))
+    eye.near = 0.02 + 0.39 * rnd()
+    eye.lookAt(centre)
+    eye.rotateY(rnd() - 0.5)
+    eye.rotateX(rnd() - 0.5)
+    eye.updateMatrixWorld()
+    if (!behindJamb(eye, pane)) continue
+    skipped++
+    for (const { y } of [pane.min, pane.max])
+      for (const { z } of [pane.min, pane.max]) {
+        const toPane = new T.Vector3(pane.min.x, y, z).sub(eye.position)
+        ray.far = toPane.length()
+        ray.set(eye.position, toPane.normalize())
+        const hit = ray.intersectObjects(sides, false)[0]
+        assert.ok(hit && -hit.point.applyMatrix4(eye.matrixWorldInverse).z > eye.near)
+      }
+  }
+  assert.ok(skipped > 50)
+  eye.position.set(15.9, 2.5, 0)
+  eye.lookAt(centre)
+  eye.updateMatrixWorld()
+  assert.ok(!behindJamb(eye, pane), 'View through the portal lost')
+})
+
+test('SIEGEL · mirrored rays hit the sign backs through the physical rear glass', () => {
+  const parts = setup(1)
+  const rear = parts.find((o) => o.material === rearGlass)
+  const sign = parts.find((o) => o.geometry.name === 'SIEGEL')
+  const display = parts.find((o) => o.geometry.name === 'Herbst 32')
+  const view = vestibule({ samples: 4 })
+  const scene = new T.Scene()
+  const pane = new T.InstancedMesh(plane, view.material, 1)
+  pane.setMatrixAt(0, rear.matrixWorld)
+  scene.add(pane)
+  const box = new T.Box3().setFromObject(pane)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12)
+  const centre = box.getCenter(new T.Vector3())
+  let draws = 0
+  const renderer = {
+    setRenderTarget() {},
+    render(_, camera) {
+      draws++
+      camera.updateMatrixWorld()
+      assert.ok(camera.layers.isEnabled(4) && camera.layers.isEnabled(5) && !camera.layers.isEnabled(3))
+      const paneX = box.min.x,
+        original = eye.position
+      const d = original.x - paneX
+      // Projection onto the plane must match an independent ray toward
+      // the virtual point, including lateral motion of the viewer.
+      const { normal, position } = sign.geometry.attributes
+      let count = 0
+      for (let i = 0; i < position.count; i++) {
+        if (normal.getZ(i) > -0.99) continue
+        const q = sign.localToWorld(new T.Vector3().fromBufferAttribute(position, i))
+        const hit = original.clone().lerp(q, d / (q.x - paneX + d))
+        const image = q.project(camera)
+        const y = T.MathUtils.lerp(box.min.y, box.max.y, (1 + image.y) / 2)
+        const z = T.MathUtils.lerp(box.min.z, box.max.z, (1 + image.x) / 2)
+        assert.ok(Math.hypot(y - hit.y, z - hit.z) < 1e-5 && image.z > -1)
+        count++
+      }
+      assert.ok(count > 100)
+      assert.ok(new T.Box3().setFromObject(display).max.x < camera.position.x + camera.near)
+    },
+  }
+  function render(angle) {
+    eye.lookAt(centre)
+    eye.rotateY(angle)
+    eye.updateMatrixWorld()
+    const f = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    view.prepare(renderer, scene, eye, f, 'walk')
+  }
+  eye.position.set(1.07655, 2.45, 19.32763)
+  render(0)
+  render(0.01)
+  assert.equal(draws, 1)
+  eye.position.set(-6, 2.6, 21.1)
+  render(0.05)
+  assert.equal(draws, 2)
 })

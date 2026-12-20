@@ -1,23 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { places, banks, rad, walkable, groundHeight, flightFloor } from '../src/model.ts'
+import { places, banks, walkable, flightFloor } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
-import { matches } from '../src/matches.ts'
+import { lens as cameraAt } from './galleryRoof.mjs'
+import { mayQuay } from '../tools/studies.mjs'
 import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { quayBoat, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
 
-function cameraAt(id) {
-  const m = matches.find((m) => m.id === id)
-  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
-  camera.projectionMatrix.elements[9] = 2 * m.shift
-  camera.updateMatrixWorld()
-  return camera
-}
 const invalides = cameraAt('A73764X')
 function project(p) {
   const v = p.clone().project(invalides)
@@ -941,4 +933,42 @@ test('Délices · the fabric hangs in ten curved scallops with compatible normal
   const h = [...hem].sort((a, b) => a[0] - b[0]).map((entry) => entry[1])
   assert.ok(h.length >= 60 && Math.min(...h) > 0.045 && Math.max(...h) < 0.16)
   assert.equal(h.filter((v, i) => v > h.at(i - 1) && v > h[(i + 1) % h.length]).length, 10)
+})
+
+test('A73765X study · five of the six yellow crowns project inside the frame', () => {
+  const c = cameraAt(mayQuay)
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, null)
+  const caps = []
+  const m = new T.Matrix4()
+  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Poiret canopy')) {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const q = new T.Vector3()
+        .fromBufferAttribute(mesh.geometry.attributes.position, 0)
+        .applyMatrix4(m)
+        .project(c)
+      if (Math.abs(q.x) < 1 && Math.abs(q.y) < 1) caps.push([1280 * (1 + q.x), 949.5 * (1 - q.y)])
+    }
+  }
+  assert.equal(caps.length, 5)
+  caps.sort((a, b) => a[0] - b[0])
+  // Fit used crowns 1 and 4 only. The remaining three have substantial
+  // residuals. Preserve the original side-view checks above independently.
+  const marks = [
+    [355, 1003],
+    [827, 983],
+    [1250, 972],
+    [1883, 947],
+    [2430, 930],
+  ]
+  const errors = caps.map(([x, y], i) => [x - marks[i][0], y - marks[i][1]])
+  console.log(
+    'A73765X residuals in native pixels',
+    errors.map((pair) => pair.map(Math.round)),
+  )
+  for (const i of [0, 3]) assert.ok(Math.abs(errors[i][0]) < 10 && Math.abs(errors[i][1]) < 32)
+  assert.ok(errors.every(([x, y]) => Math.abs(x) < 95 && Math.abs(y) < 45))
 })

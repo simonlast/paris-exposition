@@ -17,8 +17,18 @@ const server = await createServer({
             'if (rect === null) {',
             'if (rect === null && window.maskEnabled) { window.emptyRows++',
           )
+        if (id.endsWith('/src/renderer/vestibule.ts'))
+          return source
+            .replace('!behindJamb(eye, bounds)', '(!window.maskEnabled || !behindJamb(eye, bounds))')
+            .replace(
+              'renderer.render(scene, mirror)',
+              'renderer.render(scene, mirror);window.rearCapture=true',
+            )
         if (id.endsWith('/src/renderer/paneMask.ts'))
-          return source.replace('if (rect)', 'if (rect && window.maskEnabled)')
+          return source
+            .replace('if (rect)', 'if (rect && window.maskEnabled)')
+            .replace('mesh.onBeforeRender =', 'window.batches.push(mesh);mesh.onBeforeRender =')
+            .replace('clipped = true', 'clipped = true;window.castSkips++')
         if (id.endsWith('/src/world.ts'))
           return source
             .replace(
@@ -60,6 +70,15 @@ try {
     ...[21, 14, 4, 0, -4, -14, -21].map((z) => ({ x: 0, y: 1.72, z, yaw: 0, pitch: 4 })),
     ...[3, -3, 5, -5].map((x) => ({ x, y: 1.72, z: 4, yaw: 180, pitch: -6 })),
     ...[-7.9, 4.7].map((x) => ({ x, y: 1.72, z: 0, yaw: 60, pitch: -3 })),
+    // Oblique reveals, through the glass and either side of the inner
+    // and outer mirror plane cutoffs. Keep all existing full-frame views.
+    { x: -7.4, y: 1.72, z: 24, yaw: -75, pitch: 4 },
+    { x: -4.6, y: 1.72, z: 8, yaw: -155, pitch: -2 },
+    { x: 15.9, y: 1.72, z: 0, yaw: -90, pitch: 5 },
+    { x: -7.5, y: 1.72, z: 19.5, yaw: -117, pitch: 4 },
+    { x: 7.5, y: 1.72, z: -17, yaw: 80, pitch: 0 },
+    ...[8.48, 8.5].map((x) => ({ x, y: 1.72, z: -12, yaw: 8, pitch: 5 })),
+    ...[14.5, 14.52].map((x) => ({ x, y: 1.72, z: -12, yaw: -18, pitch: 3 })),
     { x: 8.48, y: 1.72, z: 0, yaw: 170, pitch: 23 },
     { x: -33, y: -3.7, z: 63.45, yaw: 91, pitch: 9 },
     ...[-125, -103, 108].map((x) => ({ x, y: 7, z: 10, yaw: x < 0 ? 92 : -95, pitch: -8 })),
@@ -100,14 +119,22 @@ try {
       draw({ ...cam, x: cam.x + 0.001 }, 0, lens)
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
-      window.emptyRows = 0
+      window.emptyRows = window.castSkips = 0
+      window.rearCapture = false
       window.hasRiver = false
       draw(cam, 0, lens)
       const pixels = new Uint8Array(canvas.width * canvas.height * 4)
       gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
       if (gl.getError() !== 0 || !pixels.some((v, i) => i % 4 === 1 && v > 35))
         throw Error('Bad frame capture')
-      return { ...count, pixels, river: window.hasRiver, emptyRows: window.emptyRows }
+      return {
+        ...count,
+        pixels,
+        casts: window.castSkips,
+        rear: window.rearCapture,
+        river: window.hasRiver,
+        emptyRows: window.emptyRows,
+      }
     }
     function compare(cam, depth) {
       const b = capture(cam, true, depth),
@@ -126,6 +153,8 @@ try {
         pass: depth ? 'sun' : 'views',
         mismatch,
         emptyRows: b.emptyRows,
+        casts: b.casts - a.casts,
+        rear: !a.rear ? 'off' : b.rear ? 'visible' : 'occluded',
         baseline: a.triangles,
         skipped: a.triangles - b.triangles,
         drawsSaved: a.calls - b.calls,
@@ -145,6 +174,15 @@ try {
     results.some((r) => r.pass === 'views' && r.riverSaved),
     'Full river control did not run',
   )
+  assert.ok(
+    results.some((r) => r.pass === 'views' && r.camera === '0,21,0' && r.casts > 0),
+    'Avenue sample did not exercise pane rejection for static meshes',
+  )
+  const rear = (camera) => results.find((r) => r.camera === camera && r.pass === 'views')?.rear
+  assert.equal(rear('-7.4,24,-75'), 'occluded')
+  assert.equal(rear('-4.6,8,-155'), 'occluded')
+  assert.equal(rear('-7.5,19.5,-117'), 'visible')
+  assert.equal(rear('15.9,0,-90'), 'visible')
   for (const view of results) {
     assert.equal(view.mismatch, 0, 'Visible changes at ' + view.camera)
     assert.ok(view.skipped >= 0 && view.drawsSaved >= 0)

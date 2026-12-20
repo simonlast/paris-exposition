@@ -123,10 +123,55 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
   }
 }
 
+// Large static district meshes have no instance bounds to trim. Test
+// each one against the same glass footprints as the adjacent batches.
+// Keep scene visibility intact because a pane can trigger a shadow update.
+function castBounds(scene: T.Scene) {
+  const box = new T.Box3(),
+    plain = T.Object3D.prototype
+  scene.traverse((mesh) => {
+    if (
+      !(mesh instanceof T.Mesh) ||
+      mesh.constructor !== T.Mesh ||
+      !mesh.layers.isEnabled(0) ||
+      !(mesh.material instanceof T.MeshStandardMaterial) ||
+      mesh.material.transparent ||
+      mesh.material.displacementMap ||
+      mesh.morphTargetInfluences ||
+      mesh.onBeforeRender !== plain.onBeforeRender ||
+      mesh.onAfterRender !== plain.onAfterRender
+    )
+      return
+    const g = mesh.geometry
+    if (
+      (g.index?.count ?? g.attributes.position?.count ?? 0) < 18000 ||
+      g.hasAttribute('bend') ||
+      g.drawRange.count !== Infinity ||
+      g.drawRange.start !== 0
+    )
+      return
+    let clipped = false
+    mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      const mask = paneMasks.get(camera)
+      if (!mask || mesh.geometry !== g) return
+      if (!g.boundingBox) g.computeBoundingBox()
+      box.copy(g.boundingBox!).applyMatrix4(mesh.matrixWorld).expandByScalar(0.003)
+      if (mask(box)) return
+      g.setDrawRange(0, 0)
+      clipped = true
+    }
+    mesh.onAfterRender = () => {
+      if (clipped) g.setDrawRange(0, Infinity)
+      clipped = false
+    }
+  })
+}
+
 // Four strips cover only pixels that the glass cannot sample. A single
 // near-depth draw lets early fragment tests reject work on the mirror.
 // The main and shadow cameras never see this layer.
 export function mirrorFrame(scene: T.Scene) {
+  castBounds(scene)
   const layer = 12
   const shape = new T.PlaneGeometry(2, 2, 3, 3)
   const index = Array.from(shape.index!.array)

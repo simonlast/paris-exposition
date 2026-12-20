@@ -25,6 +25,14 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | G06 | The flags look artificial and should wave subtly. | Check documented count, design, proportions, attachments and cloth shape. Test breeze, calm periods, shadows, reduced motion and frame cost. | Open |
 | G07 | The ECKER frontage is not square with the street. | A47154 x1185–1485 y1010–1510 and the Collas window print. Recover the actual shop plane, returns and reflection. Do not rotate the name alone. | Open |
 
+## Materials and photographic quality
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| M01 | Stone reads as synthetic and digital, including close views. | Check the scale of granular detail, joints, wear, variation, grazing highlights, indirect light and shadow contact in both light and shade. | Open |
+| M02 | Awnings do not read as cloth. | Check drape, thickness, hem, seam, tension, weave, translucency, reflection and shadow against the paired photos. | Open |
+| M03 | The scene as a whole is immediately identifiable as a simulation. A viewer should have to look twice to tell it from a photograph. | Judge full-size, unlabelled walking stills as well as paired crops. Record the first obvious visual tells separately from the geometric score. Verify in motion and judge material and lighting together. | Open |
+
 ## Lina Mouton
 
 | ID | What the user saw | Evidence or check needed | State |

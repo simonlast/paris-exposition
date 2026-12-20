@@ -1,3 +1,4 @@
+import { studies, studyCrops } from './studies.mjs'
 import { selection } from './selection.mjs'
 import { crops, cropName } from './crops.mjs'
 import { chromium } from 'playwright'
@@ -55,9 +56,12 @@ async function checkJamb(page, jpeg, left) {
   }
 }
 
+const study = process.argv.includes('--study')
+if (study && (process.env.COMPARE_IDS !== undefined || process.argv.includes('--west')))
+  throw Error('Use --study separately from registered views')
 const include = selection()
 const west = process.argv.includes('--west')
-const details = west || process.argv.includes('--details')
+const details = study || west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
   throw Error('Detail renders require a local checkout. Unset SITE_URL.')
 const server = process.env.SITE_URL
@@ -66,7 +70,7 @@ const server = process.env.SITE_URL
 await server?.listen()
 const url = process.env.SITE_URL || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome' })
-const dir = process.env.COMPARE_DIR || '.test/comparisons'
+const dir = process.env.COMPARE_DIR || (study ? '.test/studies' : '.test/comparisons')
 mkdirSync(dir, { recursive: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1120 } })
@@ -75,7 +79,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
-  for (const m of matches) {
+  for (const m of study ? [] : matches) {
     if (!include(m.id)) continue
     await page.goto(url + '#1,0,0,1.72,0,0,0,-1,explore&match=' + m.id)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -118,21 +122,24 @@ try {
       const { world } = await import('/src/world.ts')
       window.drawDetail = await world(document.querySelector('#model'))
     })
-    for (const [id, label, width, height, x, y, w, h] of crops) {
+    for (const [id, label, width, height, x, y, w, h] of study ? studyCrops : crops) {
       if (!include(id)) continue
-      const m = matches.find((m) => m.id === id)
+      const m = (study ? studies : matches).find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
       const clip = await page.evaluate(
-        async ({ m, label, crop }) => {
+        async ({ m, label, crop, exact, study }) => {
           const img = new Image()
           img.src = './photos/full/' + m.id + '.jpg'
           await img.decode()
-          if (m.id === 'A45530' && (img.naturalWidth !== 2560 || img.naturalHeight !== 1900))
-            throw Error('Expected the full 2560 × 1900 plate for A45530')
+          if (exact && (img.naturalWidth !== crop.width || img.naturalHeight !== crop.height))
+            throw Error('Expected the full scan of ' + m.id)
           const source = document.querySelector('#scan'),
             target = document.querySelector('#model')
           document.querySelector('span').textContent =
-            label + (m.id === '751' ? ' · Agence Rol · ' : ' · 1925 · ') + m.id
+            (study ? 'Study · ' : '') +
+            label +
+            (m.id === '751' ? ' · Agence Rol · ' : ' · 1925 · ') +
+            m.id
           const { width, height, x, y, w, h } = crop
           const sx = img.naturalWidth / width,
             sy = img.naturalHeight / height
@@ -144,6 +151,12 @@ try {
             .getContext('2d')
             .drawImage(img, x * sx, y * sy, w * sx, h * sy, 0, 0, source.width, source.height)
           window.drawDetail(m, 0, m, crop)
+          const probe = document.createElement('canvas')
+          probe.width = probe.height = 8
+          const ctx = probe.getContext('2d')
+          ctx.drawImage(target, 0, 0, 8, 8)
+          const samples = ctx.getImageData(0, 0, 8, 8).data
+          if (!samples.some((v, i) => i % 4 === 1 && v > 30)) throw Error('Empty rendering ' + label)
           return {
             x: 0,
             y: 0,
@@ -151,7 +164,7 @@ try {
             height: Math.ceil(target.getBoundingClientRect().bottom) + 16,
           }
         },
-        { m, label, crop },
+        { m, label, crop, study, exact: study || id === 'A45530' },
       )
       assert.ok(clip.height <= page.viewportSize().height, 'Incomplete crop: ' + label)
       const path = dir + '/' + cropName(id, label) + '.jpg'

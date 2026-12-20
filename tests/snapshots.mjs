@@ -7,6 +7,9 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  reflection: '0,-6,19.76,1.72,-90,5,1,-1,explore',
+  eastCrowns: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,2.2,0.77,0.488',
+  eastPlate: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0&q=100133',
   gallerySlope: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.5,0.601,0.347',
   walkSiegel: '0,-4.3,20.06,1.72,-90,4,1,-1,explore',
   twinCases: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.5,0.475,0.571',
@@ -149,6 +152,12 @@ try {
     }
     const [expected, detail] = views[name].split('&detail=')
     if (name === 'upcoming') await page.waitForSelector('[data-target="Herbst-32"]')
+    if (name === 'eastPlate') {
+      const scan = page.locator('[data-target="750"] img')
+      await scan.scrollIntoViewIfNeeded()
+      await scan.evaluate((img) => img.decode())
+      assert.equal(await page.locator('[data-target]').count(), 1)
+    }
     if (detail) {
       await page.waitForSelector('#inspection[open]')
       await page.waitForFunction(() => document.querySelector('#simDetail').width >= 600)

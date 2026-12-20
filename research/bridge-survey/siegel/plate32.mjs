@@ -35,7 +35,7 @@ const server = await createServer({
         assert(code.includes('return draw\n'), 'world factory changed')
         return code.replace(
           'return draw\n',
-          'return { draw, camera, scene, T, pane: finishes.secondaryGlass }\n',
+          'return { draw, camera, scene, T, panes: [finishes.secondaryGlass, finishes.glass.siegel.material] }\n',
         )
       },
     },
@@ -70,7 +70,7 @@ try {
         throw Error('Supply uncropped 623 × 814 figure 7, upright positive')
       const canvas = document.querySelector('canvas')
       const { world } = await import('/src/world.ts')
-      const { draw, camera, scene, T, pane } = await world(canvas)
+      const { draw, camera, scene, T, panes } = await world(canvas)
       draw({ ...lens, y: lens.eye }, 0, { ...lens, id: 'Herbst-32' })
       const frame = canvas.toDataURL()
       const pair = document.createElement('canvas')
@@ -84,7 +84,7 @@ try {
       const plain = pair.toDataURL()
       const cases = []
       scene.traverseVisible((o) => {
-        if (o.material !== pane || !o.isInstancedMesh || !camera.layers.test(o.layers)) return
+        if (!panes.includes(o.material) || !o.isInstancedMesh || !camera.layers.test(o.layers)) return
         for (let i = 0; i < o.count; i++) {
           const mat = new T.Matrix4()
           o.getMatrixAt(i, mat)

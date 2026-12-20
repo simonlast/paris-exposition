@@ -77,6 +77,21 @@ export const future: Target[] = [
   },
 
   {
+    id: '750',
+    title: 'Pont Alexandre III · East elevation',
+    kind: 'Period photograph',
+    credit: 'Agence Rol · 21 April 1925 · BnF · Gallica · Public domain',
+    source:
+      'https://commons.wikimedia.org/wiki/File:21-4-25%2C_exposition_%28des%29_arts_d%C3%A9coratifs_%28pavillons_sur_le_pont_Alexandre_III%29_-_btv1b53145055r.jpg',
+    locator: 'Rol 100133',
+    question:
+      'Use the rail lamps and both pylons to check the four receding pairs of gallery crowns. Scaffolding hides the north end.',
+    related: 'A45530',
+    preview: './photos/750.jpg',
+    full: './photos/full/750.jpg',
+    size: '8488 × 6138',
+  },
+  {
     id: '753',
     title: 'Pont Alexandre III · South approach',
     kind: 'Period photograph',

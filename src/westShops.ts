@@ -62,10 +62,10 @@ export function pairedShop(
     bar(stone, 0xb7a694, 0, 3.777, -1.197, width, 0.078, 2.29)
     bar(stone, 0x131018, 0, 1.97, -2.264, 2.18, 3.39, 0.051)
     bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.135, 0.25, 0.86)
-    put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
+    put(plane, m.glass.siegel.material, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
     metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.036, 3.484, -0.178, 1.951, 0.486, 0.023)
+    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     put(rearDisplay(), cloth, 0xffffff, offset, 0, -1.84, 1, 1, 1)
     put(chain, bronze, 0xe9debc, offset, 0, 0, 1, 1, 1)
 

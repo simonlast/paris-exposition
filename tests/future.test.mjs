@@ -30,3 +30,35 @@ test('Bridge lamp controls preserve full originals, source links and attribution
     )
   }
 })
+
+test('Study cameras cover real archive scans without entering the graded grid', async () => {
+  const { studies, studyCrops } = await import('../tools/studies.mjs')
+  for (const lens of studies) {
+    const t = future.find((t) => t.id === lens.id)
+    assert.ok(t?.full)
+    for (const k of ['x', 'y', 'z', 'eye', 'pitch', 'yaw', 'shift', 'fov', 'aspect'])
+      assert.ok(Number.isFinite(lens[k]), lens.id + ' ' + k)
+    assert.ok(studyCrops.some(([id]) => id === lens.id))
+  }
+  for (const [id, name, width, height, x, y, w, h] of studyCrops) {
+    const pose = studies.find((p) => p.id === id)
+    assert.equal(pose?.aspect, width / height, id)
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, name)
+  }
+})
+test('Rol 100133 and Léon A73765X preserve the full sources used for registration', () => {
+  for (const [id, hash] of [
+    ['750', '05c578b7847c813d634e0bab997b97d22b11a950bfbf3a23ce7f1f38f552341d'],
+    ['A73765X', 'e6757d8744488a5174922413cb75853a6b4fd4602fa9b9a3741de94553c0c8bd'],
+  ]) {
+    const t = future.find((v) => v.id === id)
+    assert.equal(t.kind, 'Period photograph')
+    assert.equal(
+      createHash('sha256')
+        .update(readFileSync('public/' + t.full))
+        .digest('hex'),
+      hash,
+      id,
+    )
+  }
+})
