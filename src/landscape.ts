@@ -1,3 +1,6 @@
+import type * as T from 'three'
+import { britishPlanting, britishTrees } from './britain'
+import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
   box,
@@ -16,29 +19,9 @@ import {
   pick,
   zinc,
 } from './kit'
-import { banks, deck, walkable } from './model'
+import { banks, walkable } from './model'
 import { lamp } from './bridge'
 
-const foliage = [0x657138, 0x899544, 0x4b652f, 0x627839, 0x566532, 0x899342, 0x414f28]
-function tree(x: number, z: number, h = 10) {
-  const c = pick(foliage)
-  drum(x, 0, z, 0.037 * h, h * 0.67, 0x67543c, 6, 0.53)
-  clump(x, h * 0.28, z, h * 0.62, h * 0.71, h * 0.66, c)
-  for (let j = 0; j < 14; j++) {
-    const a = 2.4 * j,
-      s = h * (0.215 + rnd() * 0.22),
-      d = h * (0.14 + rnd() * 0.19)
-    clump(
-      x + d * Math.sin(a),
-      h * (0.33 + rnd() * 0.32),
-      z + d * Math.cos(a),
-      s,
-      s * 1.18,
-      s,
-      pick([c, c, pick(foliage)]),
-    )
-  }
-}
 function bed(x: number, z: number, w: number, d: number) {
   box(x, 0.015, z, w, 0.18, d, 0xa59f74)
   box(x, 0.19, z, w - 0.29, 0.2, d - 0.29, 0x71803d)
@@ -58,30 +41,6 @@ function bed(x: number, z: number, w: number, d: number) {
         pick([0xe4aa63, 0xdd5443, 0xffecd6, 0xc35c3a]),
       )
   }
-}
-function visitor(x: number, z: number) {
-  if (Math.abs(z) < 101 || !walkable(x, z)) return
-  const h = 0.9 + rnd() * 0.19
-  const skin = pick([0xd79e70, 0xe8b486, 0xbc8259, 0x815035]),
-    dress = rnd() > 0.51
-  const fabric = pick(
-    dress
-      ? [0xad5642, 0x264653, 0xeace9b, 0x7b8a77, 0x9f6646]
-      : [0x363737, 0x525557, 0x605447, 0x524837, 0xede4cf],
-  )
-  const hat = pick([0x27292b, 0xb8975d, 0x382c25, 0xe1c897])
-  group(x, deck(x, z), z, rnd() * 360, () => {
-    for (const s of both) {
-      beam(s * 0.096, 0.08, s * 0.1, s * 0.08, 0.84 * h, 0, 0.115, 0.135, dress ? skin : fabric)
-      box(s * 0.096, 0, s * 0.1, 0.135, 0.094, 0.25, 0x423126)
-      beam(s * 0.175, 1.32 * h, 0, s * 0.25, h * 0.77, -s * 0.07, 0.087, 0.108, fabric)
-    }
-    if (dress) drum(0, 0.33 * h, 0, 0.265, 0.58 * h, fabric, 8, 0.69)
-    drum(0, 0.77 * h, 0, 0.206, 0.59 * h, fabric, 8, 1.03)
-    oval(0, 1.31 * h, 0, 0.25, 0.35, 0.266, skin)
-    drum(0, 1.59 * h, 0, 0.24, 0.026, hat)
-    drum(0, 1.6 * h, 0, 0.157, 0.112, hat)
-  })
 }
 function flag(x: number, z: number) {
   drum(x, 0, z, 0.065, 10.5, dark, 8)
@@ -114,7 +73,15 @@ function city(x: number, z: number, w: number, d: number, h: number, side: numbe
     for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
   })
 }
-export function landscape() {
+export function landscape(scene: T.Scene, leaves: T.Texture) {
+  const trees: Planting[] = []
+  function tree(x: number, z: number, height: number) {
+    trees.push({ x, z, height, angle: rnd() * Math.PI * 2, width: 0.86 + rnd() * 0.25 })
+    // Preserve the survey layout downstream of the former canopy generator.
+    // It consumed four samples for the centre and eight for each of 14 clumps.
+    for (let i = 2; i < 116; i++) rnd()
+  }
+
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
@@ -216,16 +183,6 @@ export function landscape() {
     }
   }
   for (let i = -19; i <= 19; i++) city(i * 27, -470 + rnd() * 12, 26, 23, 14 + rnd() * 9, 0)
-  for (let i = 0; i < 125; i++) {
-    const z = rnd() * 550 - 70,
-      x = (rnd() - 0.5) * (Math.abs(z) < 70 ? 14 : 23)
-    visitor(x, z)
-    if (i % 3 === 0) visitor(x + 0.75, z - 0.25)
-  }
-  for (let i = 0; i < 93; i++) {
-    const x = rnd() * 495 - 205
-    visitor(x, banks(x) - 133 + (rnd() - 0.5) * 12)
-  }
   group(-231, 0, 23, 2.29, () => {
     box(0, -1, 0, 18, 1, 138, stone)
     for (let i = -2; i <= 2; i++) box(0, -9, 26 * i, 19, 8, 4, stone)
@@ -253,4 +210,5 @@ export function landscape() {
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
+  return grove(scene, leaves, trees.concat(britishTrees), britishPlanting)
 }

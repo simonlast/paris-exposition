@@ -190,3 +190,47 @@ The scorer uses the actual generated cross-sections after posing and projects th
 A second QA run found a real stability regression at x = 21, z = 75. Changed pixels clustered in the lower right of the frame, where two flat support boxes ended at exactly the height of the bank. Lowering their tops 3 cm reduced the fraction changing by more than ten intensity levels across the 0.6 mm move from 1.637% to 0.124%. The same run walked backward from DELZA to z = 21.72. The original test thresholds remain in force.
 
 The [three-camera study](research/ronde.md) locates hand, knee, foot and ornament features on the southwest cast. Reprojection error alone understates the uncertainty in depth. Keep the physical observations, current procedural approximation and independent reviews distinct until a replacement is tested.
+
+### Release 362f3b6247c3 and next priorities
+
+The published quay milestone passed 80 viewport and camera layouts, 20 archive jumps with walking, the backwards DELZA path, and the scorecard controls on desktop and mobile. Whole-frame DELZA ran at 59.74 fps and 11.12 ms GPU median. The river passed 60 fps but missed the 16.7 ms stage budget at 18.08 ms. The separate whole-workload check introduced in the previous log entry remains necessary. The review threshold is still open.
+
+### Mirror visibility and the cost of hidden detail
+
+A single sphere kept a long row of shops alive in narrow reflections. The CPU audit also found 42 instances whose warped geometries inherited undersized bounds from a cloned panel. Recomputing the bounds and sharing identical panels left zero failures and preserved all 211,077 baked vertices across 75 batches. Per-camera trimming now skips only trailing groups wholly outside that view so the retained instance IDs still index the same light samples. In the integrated street and kit trial, a DELZA view shed about one million triangles and 117 draws with zero changed pixels in the sampled comparisons. These checks share cached showcase reflections and do not establish a frame-time gain.
+
+The deck hid the river from 93 of 167 sampled approach poses in a CPU prototype. A second reviewer checked the tilted shore limits and highlighted the shifted near-plane corner and front-face test. The catch was render order. A shop pane can still show the preceding water reflection before the next river pass runs. Skipping it safely would require preserving prior camera and lighting state. We stopped at the proof and kept the river pass.
+
+### Summer trees
+
+The distant tree masses became flat streaks from the path in the first pass. A second reviewer pointed out how palmate the hanging sprays are in A45402. We compared the high irregular crowns on A45420S and the tiered light and deep shade on A45534. Two tapered, forked trunk forms carry folded branch fans and a finer set of shoots inside 48 m. We thinned coverage when seen edge-on, darkened the shade and kept a common wind phase in world space. The fourth trial staggered the forks but produced pointed silhouettes over the row, so the third trial remains.
+
+The 501 existing trees use 28 static batches before culling. Each core has 480 triangles compared with 564 previously. Visible nearby trees add 1,560 triangles each. Browser checks covered the deck, quay, path, row, trunk, aerial view and two archive stations. CPU tests check reflected geometry, wind allowance and frozen time. Regenerating the 275 KiB atlas gave identical bytes. Species, exact positions and seasonal changes are unresolved. Grazing clusters and branch seams still read artificially under a tree. Cached shadows use the still core.
+
+### Southwest bronze, three isolated trials
+
+The earlier DELZA jamb review showed why an apparent match from a single angle can hide a physical error. At the lamp, the finial aligned while the silhouette and pose did not. First inspected the actual 751 crop independently of the other reviewers. Recorded those findings before changing the casting.
+
+Two explicitly identified photographs of the same downstream lamp gave a stereo pair. A third view checked 35 triangulated surface observations. Only 24 passed the reprojection and sensitivity checks. Depth varied by a median 8.5 cm across alternate fits. A dense stereo sweep recovered disconnected patches. No scan-quality surface emerged. A direct transplant into 751 missed the base and finial by different amounts. Kept the archival camera fixed and tested a provisional 1.56 m bronze footprint and separate vertical alignment.
+
+Three isolated 3D candidates share the original historical landmarks. The second confines the trial to the southwest lamp. Reviewers caught the misplaced pole, repeated fish, spikes in the garland and toes resembling loose beads. The third reshaped those parts and used actual triangle intersections to verify contact throughout the lower bronze at all three detail levels. This check cannot establish smooth anatomical joins. The arm and chin still have visible seams.
+
+The third trial improved 751 contour overlap from 64% to 86%, boundary F1 from 20% to 52% and median landmark error from 53 to 8.6 px. All eleven measured centres fit within 16 px. The D contour was inspected between trials and counts as validation. F stayed out of the fitting process and reached 10 of 10 within 12 px. Both show similar directions. E, a much more oblique view with uncertain corner identity, reached only 3 of 8. The camera fit and manual picks limit these numbers. The other side remains unresolved. Keep the original and proposed geometry separate until surface quality, visibility and runtime pass independent checks.
+
+### Glass motion checks
+
+A bright line near the DELZA bow initially looked like unstable reflection. Green-channel residuals in the bow region reached 79 levels at the 99.9th percentile on a half-millimetre camera step. A difference image placed nearly all of that spike on a metal mullion. Its 7 mm radius rod projects to about three pixels and intersects its bronze backing. The glass alone remained within one level on that translation. A single broad crop would have attributed the spike to the wrong material.
+
+Run node tests/glassMotion.mjs on Vite. GLASS_BASE=1 substitutes .test/engine/glass.ts for src/streetMaterials.ts only. The baseline copied from the earlier revision also predates pane scissoring. This comparison does not isolate changes in unrelated materials or lighting. Both measurements use one browser page, zero pitch, 1440×900 and reduced motion, with real hash changes. Reproject the two 0.01° yaw neighbours along the same visible rays. For translation use a symmetric half-millimetre strafe without forcing any single depth. Record the absolute deviation from the two-neighbour mean on the green channel. Static A/B/A returns matched every PNG byte, with real movement on every pane.
+
+The multisampled targets reduced the flat pane yaw tail over 10 levels from 0.101% to 0.012%. Its 99.9th percentile fell from 10.10 to 6.27. The transom translation changed from 2.5 to 1 at the same percentile. DELZA bow glass stayed at 1.21 in yaw and 1 in translation. Before specular filtering the adjacent narrow metal control alone remained near 88 in yaw. The enamel and stone controls remained unchanged. Saved the PNGs and metrics in .test/engine/glass-base and .test/engine/glass-current. These small motions test local stability. They cannot certify distant visibility cutoffs, turning a corner, or a changed lighting key.
+
+The fourth revision separated the projected foot and knee and connected the shin through the ankle. Rechecking the actual integrated mesh gives 86.9% overlap and 55.5% boundary F1. The remaining disagreement at the grip, drapery and faces is visible on the second independent review. The gilded group is still offline. Its five-camera landmark fit improves on the old guess but a false wing surface closed a leg gap from below. Keep checks at steep angles.
+
+### Motion, glass and the comparison viewer
+
+The original 1440 × 900 route missed an important workload. On a 1512 × 982 viewport at DPR 2 a walk down the gallery took 25.7 ms at p95 and 74.3 ms at worst. Cropping the glass render alone still measured 26.2 ms at p95 and risked stale border pixels. I dropped that experiment. The fixed walking budget is now 1.6 million pixels at four samples. Plates retain 2.6 million. Rerunning the five routes with the new foliage gave 59.8–60 fps with a remaining single-frame spike on the avenue.
+
+The glass reviewer isolated three panes and a thin metal joint. Subpixel camera movement made the joint flash by 88 brightness levels. Increasing roughness did not help. Interpolating the baked lighting and light coordinates at covered MSAA samples lowered the yaw residual at p99.9 to 9.95 and the sideways residual to 7. A separate multisample pass on ordinary panes lowered their yaw residual from 10.1 to 6.27. The test also requires exact equality on returning to the initial pose. New panels should be tested against a nearby opaque strip.
+
+The comparison grid is for browsing. It borrows the live renderer only while walking is paused. Zooming reprojects the chosen sub-frame and uses the native historical scan. Keep image analysis in the standalone tools. Do not load photographic originals for a normal walk.

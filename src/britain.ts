@@ -1,5 +1,7 @@
-import { beam, both, box, drum, group, oval, trim } from './kit'
-import type { Place } from './model'
+import { beam, both, box, drum, group, oval, trim } from './kit.ts'
+import { type Place, places, rad } from './model.ts'
+import type { Planting } from './foliage.ts'
+import * as T from 'three'
 
 // Easton & Robertson, Architects' Journal, 20 Aug 1924 pp. 266 and 269.
 // Use the competition plan for the broad hall and narrower gallery. A45534
@@ -29,11 +31,128 @@ function arch(rx: number, ry: number, spring: number, z: number, w: number, dept
   }
 }
 
-function topiary(x: number, z: number, s: number) {
-  box(x, 0, z, 0.56 * s, 0.55 * s, 0.56 * s, 0xb19a68)
-  box(x, 0.48 * s, z, 0.61 * s, 0.09 * s, 0.61 * s, bronze)
-  drum(x, 0.53 * s, z, 0.035 * s, 1.3 * s, bronze, 8)
-  oval(x, 1.65 * s, z, 1.18 * s, 0.98 * s, 1.16 * s, 0x3b4933)
+// Local x across the entrance, z towards the visitor. The measured top and
+// spread of each crown come from A45534, A45536 and the side view A46152S.
+type Vessel = 'crate' | 'sill' | 'blue' | 'side'
+const sites: [x: number, z: number, top: number, width: number, vessel: Vessel][] = [
+  [-7.1, -1.04, 2.31, 1.18, 'crate'],
+  [-4.09, 0.39, 2.04, 1.21, 'crate'],
+  [-1.47, -0.69, 2.46, 0.74, 'sill'],
+  [1.5, -0.73, 2.48, 0.76, 'sill'],
+  [4.37, 0.45, 2.01, 1.16, 'crate'],
+  [7.61, -0.87, 2, 1.21, 'crate'],
+  [-8.81, -3.24, 2.58, 0.84, 'blue'],
+  [-8.85, -10.13, 2.35, 0.87, 'blue'],
+  [-7.34, -13.94, 2.04, 0.76, 'side'],
+  [-7.34, -15.82, 1.95, 0.74, 'side'],
+  [-7.34, -24.3, 2.02, 0.72, 'side'],
+]
+function height(w: number, vessel: Vessel) {
+  return w * (vessel === 'crate' ? 0.82 : 0.94)
+}
+
+function standards() {
+  for (const [x, z, top, w, vessel] of sites) {
+    const h = height(w, vessel)
+    const floor = vessel === 'sill' ? 1 : 0
+    const depth = vessel === 'blue' ? 0.858 : vessel === 'sill' ? 0.436 : 0.5
+    group(x, floor, z, vessel === 'crate' ? 35 : 0, () => {
+      if (vessel === 'blue') {
+        box(0, 0, 0, 0.54, 0.37, 0.54, base)
+        drum(0, 0.37, 0, 0.32, 0.05, 0x506065, 8)
+        drum(0, 0.42, 0, 0.36, 0.37, 0x8a9ea6, 8, 1.1)
+        drum(0, 0.79, 0, 0.401, 0.068, 0x9aaeb6, 8)
+        drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
+      } else if (vessel === 'sill') {
+        drum(0, 0, 0, 0.264, 0.376, 0x655a50, 4, 1.3)
+        drum(0, 0.376, 0, 0.371, 0.06, 0x9a8b70, 4)
+        drum(0, 0.412, 0, 0.308, 0.03, 0x382d24, 4)
+      } else {
+        box(0, 0.046, 0, 0.495, 0.426, 0.495, 0xba9d69)
+        box(0, 0.452, 0, 0.528, 0.048, 0.528, 0x8b764d)
+        box(0, 0.476, 0, 0.442, 0.03, 0.442, 0x382d24)
+        for (const side of [0, 90, 180, 270]) {
+          group(0, 0, 0, side, () => {
+            box(0.232, 0, 0.232, 0.048, 0.5, 0.048, 0x8d7d5b)
+            box(0, 0.234, 0.25, 0.132, 0.13, 0.016, 0x544e47)
+            for (const sign of both)
+              box(0.042 * sign, 0.274, 0.264, 0.018, 0.066, 0.026, 0xb3a689)
+            box(0, 0.26, 0.275, 0.101, 0.021, 0.017, 0xc9bc9d)
+          })
+        }
+      }
+      drum(0, depth, 0, 0.032 * w, top - floor - h * 0.46 - depth, 0x4e3823, 7, 0.76)
+    })
+  }
+}
+
+// The opening east of the hall reveals trunks at x≈1930–2045 on A45534.
+// Their depths are estimates. Keep the sightline through the aisle clear.
+export const britishTrees: Planting[] = [
+  { x: -34.75, z: -105.65, height: 8.4, width: 0.9, angle: 5.62 },
+  { x: -43.93, z: -104.71, height: 12.95, width: 0.93, angle: 2.06 },
+  { x: -52.05, z: -105.37, height: 14.9, width: 0.92, angle: 0.27 },
+  { x: -60.3, z: -106.07, height: 14.1, width: 1, angle: 4.27 },
+  { x: -68.66, z: -106.58, height: 14.5, width: 0.95, angle: 1.72 },
+  { x: -44.19, z: -111.49, height: 9.1, width: 1.11, angle: 3.94 },
+  { x: -52.18, z: -111.94, height: 10.65, width: 0.96, angle: 0.78 },
+]
+
+// Fixed sprays on a rounded dome, with a steep side down to the clipped
+// underside. One shared crown and the same leaf material as the avenue.
+function clippedCrown() {
+  const xyz: number[] = [], normal: number[] = [], uv: number[] = [],
+    color: number[] = [], bend: number[] = [], index: number[] = []
+  const up = new T.Vector3(0, 1, 0)
+  const count = 219
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.39996
+    const t = (i + 0.5) / count
+    const b = t * 2.06 - 0.52
+    const side = new T.Vector3(Math.cos(a), 0, Math.sin(a))
+    const radial = 0.417 * Math.cos(Math.max(b, 0)) + 0.014 * Math.sin(8.32 * i)
+    const center = side.clone().multiplyScalar(radial)
+    center.y = b < 0 ? 0.37 + b * 0.525 : 0.37 + 0.542 * Math.sin(b)
+    const n = side.clone().multiplyScalar(Math.cos(b)).addScaledVector(up, Math.sin(b))
+    const across = new T.Vector3().crossVectors(side, up).applyAxisAngle(n, 1.53 * i)
+    const along = new T.Vector3().crossVectors(across, n).applyAxisAngle(across, 0.78 * Math.cos(0.57 * i))
+    const r = 0.114 + 0.027 * Math.sin(2.94*i)
+    const k = xyz.length / 3
+    for (const j of both)
+      for (const s of both) {
+        const tip = center.clone().addScaledVector(across, r * s).addScaledVector(along, r * j)
+        const light = 0.77 + 0.21 * Math.sin(i * 4.63) + 0.28 * tip.y
+        xyz.push(tip.x, tip.y, tip.z)
+        normal.push(n.x, n.y, n.z)
+        color.push(light, light, light)
+        uv.push((i % 4 === 0 ? 0.25 : 0.75) + s * 0.244, 0.75 + j * 0.244)
+        bend.push(0, 0, 0, j === 1 ? 0.1 : 0)
+      }
+    index.push(k, k+1, k+2, k+2, k+1, k+3)
+  }
+  const g = new T.BufferGeometry()
+  for (const [name,data,size] of [
+    ['position',xyz,3],['normal',normal,3],['uv',uv,2],['color',color,3],['bend',bend,4]
+  ] as const) g.setAttribute(name,new T.Float32BufferAttribute(data,size))
+  g.setIndex(index)
+  return g
+}
+
+export function britishPlanting(scene: T.Scene, material: T.MeshStandardMaterial) {
+  const hall = places.find((p) => p.ref === '76' && p.w > 40)!
+  const front = new T.Matrix4().makeRotationY(-hall.rot * rad).setPosition(hall.x,0,hall.z)
+  front.multiply(new T.Matrix4().makeRotationY(Math.PI/2).setPosition(hall.w/2-1.75,0,0))
+  const mesh = new T.InstancedMesh(clippedCrown(),material,sites.length)
+  sites.forEach(([x,z,top,w,vessel],i)=>{
+    const h = height(w,vessel)
+    const matrix = new T.Matrix4().makeRotationY(2.72*i).scale(new T.Vector3(w,h,w)).setPosition(x,top-h,z)
+    mesh.setMatrixAt(i,matrix.premultiply(front))
+  })
+  mesh.castShadow = mesh.receiveShadow = true
+  mesh.renderOrder = 1
+  mesh.userData.customFinish = true
+  mesh.name = 'Britain · clipped standards'
+  scene.add(mesh)
 }
 
 function fanlight() {
@@ -56,7 +175,6 @@ function fanlight() {
       beam(s * (1.62 + zig), y, -1.71, s * (1.62 - zig), y + 0.288, -1.71, 0.067, 0.056, gilt)
     }
     box(1.79 * s, 1, -1.74, 0.08, 5.52, 0.08, bronze)
-    group(0, 1, 0, 0, () => topiary(s * 1.48, -0.98, 0.67))
   }
   // Open door, with the visible left leaf folded into the entrance.
   box(-0.84, 1, -1.69, 0.36, 5.12, 0.09, 0x62492e)
@@ -78,11 +196,6 @@ function entrance() {
     box(x, 2.72, 0.08, 0.32, 1.2, 0.17, gilt)
     oval(x, 4.08, 0.055, 0.17, 0.22, 0.12, bronze)
     for (let i = 0; i < 4; i++) box(4 * s, 1, -0.075 - i * 0.47, 0.14, 11.47, 0.155, plaster, 45)
-    for (const [u, z, r] of [
-      [4.23, 0.84, 1],
-      [7.24, -0.8, 0.95],
-    ])
-      topiary(u * s, z, r)
   }
 
   // A recessed, open arch. Narrow vertical spandrel sections stop above
@@ -218,5 +331,6 @@ export function britain(p: Place) {
     drum(0, 22.35, -36, 0.1, 1.37, bronze)
     hall()
     entrance()
+    standards()
   })
 }

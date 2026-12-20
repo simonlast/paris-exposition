@@ -23,12 +23,18 @@ function inspectTarget() {
       this.getParameter(this.SAMPLES) > 0
     ) {
       const bits = [this.RED_BITS, this.GREEN_BITS, this.BLUE_BITS, this.ALPHA_BITS, this.DEPTH_BITS]
-      window.qaSceneTarget = {
+      const target = {
         bits: bits.map((p) => this.getParameter(p)),
         samples: this.getParameter(this.SAMPLES),
         complete: this.checkFramebufferStatus(this.DRAW_FRAMEBUFFER) === this.FRAMEBUFFER_COMPLETE,
       }
-      proto.clear = clear
+      // The transom is also multisampled. Identify the main pass by the
+      // full viewport, independently of format, and check both attachments.
+      const [, , width, height] = this.getParameter(this.VIEWPORT)
+      if (width === this.drawingBufferWidth && height === this.drawingBufferHeight) {
+        window.qaSceneTarget = target
+        proto.clear = clear
+      } else if (width === 512 && height === 256) window.qaTransom = target
     }
     return clear.call(this, mask)
   }
@@ -45,6 +51,7 @@ async function inspectFrame(png) {
     color: counts(gl.R11F_G11F_B10F),
     depth: counts(gl.DEPTH_COMPONENT24),
     target: window.qaSceneTarget,
+    transom: window.qaTransom,
     lost: gl.isContextLost(),
     error: gl.getError(),
   }
@@ -105,6 +112,7 @@ async function check(name, args) {
       '4× HDR and depth required',
     )
     assert.deepEqual(report.target, { bits: [11, 11, 10, 0, 24], samples: 4, complete: true })
+    assert.deepEqual(report.transom, { bits: [8, 8, 8, 8, 24], samples: 4, complete: true })
     assert.ok(report.nonblack > 0.9 && report.mean > 25 && report.deviation > 15, 'Blank or flat scene')
   } finally {
     await browser.close()

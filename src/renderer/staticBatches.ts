@@ -1,0 +1,54 @@
+import * as T from 'three'
+
+// A sphere enclosing a long row is a poor fit for narrow shop mirrors.
+// Keep conservative boxes for runs of adjacent, immutable instances.
+// Test in mesh space so crop, shifted and reflected projections work unchanged.
+export function staticBatches() {
+  const frustum = new T.Frustum()
+  const clip = new T.Matrix4(),
+    previous = new T.Matrix4().multiplyScalar(0)
+  const matrix = new T.Matrix4(),
+    box = new T.Box3()
+  return (mesh: T.InstancedMesh, variant?: T.BufferGeometry) => {
+    // Fixed instance transforms, one material, no pre-existing draw hooks.
+    const g = mesh.geometry
+    const vertices = g.index?.count ?? g.attributes.position.count
+    if (vertices * mesh.count < 3000) return
+    const stride = vertices >= 720 ? 1 : 8
+    if (!g.boundingBox) g.computeBoundingBox()
+    const shape = g.boundingBox!.clone()
+    // Include both densities. Tiny bulbs can extend beyond the fine mesh.
+    if (variant && variant.attributes.position !== g.attributes.position) {
+      if (!variant.boundingBox) variant.computeBoundingBox()
+      shape.union(variant.boundingBox!)
+    }
+    const boxes: T.Box3[] = []
+    const count = mesh.count
+    for (let i = 0; i < count; i++) {
+      if (i % stride === 0) boxes.push(new T.Box3())
+      mesh.getMatrixAt(i, matrix)
+      boxes[boxes.length - 1].union(box.copy(shape).applyMatrix4(matrix))
+    }
+    for (const bounds of boxes) bounds.expandByScalar(0.001)
+
+    // The renderer has already submitted shadows. Test this draw only,
+    // never scene visibility, so a culled eye cannot suppress a mirror.
+    mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      clip
+        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+        .multiply(mesh.matrixWorld)
+      if (!clip.equals(previous)) {
+        frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+        previous.copy(clip)
+      }
+      // Trim an invisible suffix only. Never reindex a surviving instance:
+      // gl_InstanceID also indexes the baked daylight attributes.
+      let end = boxes.length
+      while (end && !frustum.intersectsBox(boxes[end - 1])) end--
+      mesh.count = Math.min(count, end * stride)
+    }
+    mesh.onAfterRender = () => {
+      mesh.count = count
+    }
+  }
+}

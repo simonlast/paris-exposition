@@ -11,6 +11,12 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run daylight` | After changing DELZA geometry, its surroundings or the integration algorithm, regenerate and commit the visibility field. Requires WebGL 2 and floating point render targets. |
 | `npm run check` | Build, unit tests, geometry fingerprint, then the desktop and emulated touch walk. This runs before Pages deploys. |
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
+| `npm run reconstruct` | Intersect measured rays for both southwest sculptures. Write point clouds and per-camera residuals to `.test/reconstruction/`. |
+| `npm run test:comparisons` | Exercise grid, zoom, navigation, sharing and camera entry on desktop and touch. |
+| `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
+| `npm run test:visibility` | Compare rendered pixels with static batch trimming enabled and disabled from ten cameras. |
+| `npm run test:motion` | After building, measure five high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
+| `npm run test:glass-motion` | Test a 0.01° turn, a 0.5 mm strafe and an exact return at the windows. |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
 | `npm run test:weather` | After building, take fixed-eye screenshots and measure moving sky against the stationary road. Check reduced motion and plate stability, then inspect `.test/summer/`. |
 | `npm run qa` | Run the checkout suite serially, including GPU probes. Use `npm run qa -- --live` after Pages publishes HEAD to repeat against the deployed build. |
@@ -90,3 +96,14 @@ The next experiment should span two adjacent detailed sections plus a long sight
 4. **Measure the limits.** Add peak resident bytes, network bytes, time to visible detail, request cancellations, long frames and missing geometry checks. Run cold and warm traversals. Use the photo crops to catch lighting seams or losses in relief. Consider occlusion culling only after profiling hidden geometry, since synchronising visibility results with the CPU can itself stall the frame.
 
 Block streaming, compressed texture delivery and dynamic crowd lighting remain future work. A short run on one laptop cannot establish a whole-world or phone budget.
+
+
+## Measured geometry
+
+Give `npm run reconstruct -- path/to/measurements.json` a local frame description and a list of cameras as in [the Ronde measurements](research/measurements/ronde.json). Each camera has an ID, a fit flag, a 3 × 4 projection matrix in source pixels, and labelled image points. Measure the same physical location in two or more fit cameras. Reserve another camera to challenge depth or pose. Inspect the largest pixel residuals and the largest 3D displacement caused by moving one observation by one pixel. This sensitivity excludes camera error. The PLY includes only the specified guides when a guide list exists. All points remain in the diagnostic JSON.
+
+This is a sparse reconstruction. A named point can guide a sweep, an irregular profile or a sculpted asset. It cannot establish the unseen surface. The offline solver minimizes distance to rays. The original stereo study used a homogeneous triangulation, so small residual differences are expected. See [camera evidence](research/ronde.md).
+
+## Motion and foliage
+
+Exploration uses a steady 1.6 million pixel ceiling with four coverage samples. Archive views and inspection crops allow 2.6 million. There is no per-frame resolution change while walking. Static batches cull only complete trailing ranges outside the active camera to keep baked attributes and all off-screen shadow casters. View-dependent foliage uses a separate visible list. Rebuild the deterministic atlas with `python tools/foliage.py` using NumPy, Pillow and SciPy. Summer gusts run on the vertex shader. Shadow silhouettes use a stationary core, so inspect close ground contact when changing the bend amplitude.

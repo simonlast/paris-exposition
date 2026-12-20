@@ -2,7 +2,24 @@
 
 ## Active goal
 
-Bring the western quay opening, bridge lighting, adjacent ironwork and moorings to the visual standard of DELZA or better. Check registration, physical construction, lighting, surface detail, motion and cost at both archive lenses and at human scale. Other scenes remain studies.
+Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
+
+**Working threshold** · Require two independent final judgments with at least 3/4 for every applicable technical and aesthetic criterion and at least 3.5/4 on average from each reviewer. Count no missing scores as passes. For measurable bronze silhouettes aim at 90% overlap, boundary F1 of 80% within 8 px, 10 of 11 landmarks within 16 px and at least 90% on the reserved camera. Define similarly specific measurements for other subjects before fitting. Do not transfer the bronze thresholds to an unrelated view. Inspect movement, shadows, reflections, the widest image and the least convincing detail. Keep unresolved contradictions explicit. The lead reviews the evidence before acceptance.
+
+| Plate | Priority check | Owner | Status |
+| --- | --- | --- | --- |
+| A45530 DELZA | Thin-metal shimmer, lettering, jamb ends and window returns | Lead | Open |
+| A47195 L’Acropole | Facets, sign, door recess and display | Shop modeler | Open |
+| A47154 Lina Mouton | Surround, glazing and sign silhouette | Lead | Open |
+| 751 Quay | Passage return, iron, bronze contours and unseen faces | Lead and sculpture reviewers | Blocked by visual review |
+| A73764X Invalides | Arch positions, upper figure, skyline and reflected iron | Sculpture modeler | Open |
+| A47102S Primavera | Seating, glazing and plant massing | Pavilion modeler | Open |
+| A47152S Pomone | Pier depth, lantern and grille | Pavilion modeler | Open |
+| A45587S Pomone | Garden spacing, pool and canopy shadows | Foliage modeler | Open |
+| A45534 Britain | Tree occlusion, potted standards, crest | Pavilion and foliage modelers | Open |
+| A45536 Britain | Check the same geometry from the side | Independent reviewer | Open |
+
+The lead owns releases and serial GPU tests. Makers isolate experiments, share inputs and ask a different reviewer to challenge them. At every handoff read the relevant LOG entry and record the problem, attempted fixes, failed approaches, measured change and remaining risks. Turn recurring defects into regression tests. Revisit the tracker after each full QA cycle.
 
 ### Acceptance for every scene
 

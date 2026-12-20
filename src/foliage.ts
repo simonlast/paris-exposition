@@ -1,0 +1,288 @@
+import * as T from 'three'
+import { closeCity } from './kit.ts'
+import { staticBatches } from './renderer/staticBatches.ts'
+
+export async function foliageTexture() {
+  const atlas = await new T.TextureLoader().loadAsync('./bridge/foliage.png')
+  atlas.colorSpace = T.SRGBColorSpace
+  atlas.anisotropy = 2
+  return atlas
+}
+
+export type Planting = { x: number; z: number; height: number; angle: number; width: number }
+const reach = 48
+const up = new T.Vector3(0, 1, 0)
+const radial = (a: number, r: number, dy: number) => new T.Vector3(r * Math.sin(a), dy, r * Math.cos(a))
+
+// A45420S and A45534 show irregular tiers above about a quarter clear trunk.
+// The shape is an estimate of mature summer growth, not a species identification.
+// The fine layer adds short forks whose bases stay attached during the fade.
+function crown(fine: boolean, form: number) {
+  const trunk = (y: number) =>
+    form
+      ? new T.Vector3(-0.062 * y + 0.115 * Math.sin(1.6 * y), y, 0.06 * Math.sin(y * 1.33))
+      : new T.Vector3(0.057 * y + 0.083 * Math.sin(y * 1.18), y, 0.093 * Math.cos(y * 1.22))
+  const xyz: number[] = [],
+    normals: number[] = [],
+    colors: number[] = [],
+    uv: number[] = [],
+    bend: number[] = [],
+    index: number[] = []
+  const pin = new T.Vector3()
+  function vertex(p: T.Vector3, n: T.Vector3, u: number, v: number, tone: number, flex = 0) {
+    xyz.push(p.x, p.y, p.z)
+    normals.push(n.x, n.y, n.z)
+    colors.push(tone, tone, tone)
+    uv.push(u, v)
+    bend.push(fine ? p.x - pin.x : 0, fine ? p.y - pin.y : 0, fine ? p.z - pin.z : 0, flex)
+  }
+  function quad(a: number, b: number, c: number, d: number) {
+    index.push(a, b, c, c, b, d)
+  }
+  // Tapered, continuous rings. Flare the butt and carry the grain up the bole.
+  function wood(points: T.Vector3[], radii: number[], sides: number) {
+    const axis = points.at(-1)!.clone().sub(points[0]).normalize()
+    const right = new T.Vector3(1, 0, 0).cross(axis).normalize()
+    const across = new T.Vector3().crossVectors(axis, right)
+    points.forEach((p, j) => {
+      for (let i = 0; i <= sides; i++) {
+        const a = (i * 2 * Math.PI) / sides,
+          n = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
+        const k = xyz.length / 3
+        const r = radii[j] * (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * 3 + j * 0.42))
+        vertex(
+          p.clone().addScaledVector(n, r),
+          n,
+          0.515 + (0.47 * i) / sides,
+          0.015 + (0.47 * j) / (points.length - 1),
+          j === 0 ? 0.35 : 0.86,
+        )
+        if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)
+      }
+    })
+  }
+  // Each spray is fixed in space, from attached stalk to drooping tips.
+  // The normals follow the volume of the crown rather than the individual strips.
+  function spray(p: T.Vector3, a: number, tilt: number, size: number, tile: number, roll: number) {
+    const forward = radial(a, Math.cos(tilt), Math.sin(tilt))
+    const across = radial(a + Math.PI / 2, 1, 0).applyAxisAngle(forward, roll)
+    const k = xyz.length / 3
+    const origin = tile === 1 ? 0.5 : 0,
+      base = tile === 2 ? 0 : 0.5
+    // Bend the larger clusters over a central spine. A straight sheet
+    // edge-on would otherwise read as a hard line through the crown.
+    const along = tile === 2 ? [-1, 1] : [-1, 0, 1]
+    const normal = new T.Vector3().crossVectors(forward, across)
+    for (const sign of along) {
+      for (const t of [0, 1]) {
+        const q = p
+          .clone()
+          .addScaledVector(forward, (t - 0.03) * size)
+          .addScaledVector(across, sign * size * 0.51)
+          .addScaledVector(normal, tile === 2 ? 0 : -Math.abs(sign) * (0.13 + t * 0.12) * size)
+        const n = q
+          .clone()
+          .sub(up.clone().multiplyScalar(6.1))
+          .normalize()
+          .addScaledVector(forward, 0.32)
+          .addScaledVector(up, 0.27)
+          .normalize()
+        const open = Math.min(1, q.distanceTo(new T.Vector3(0, 6.4, 0)) * 0.21)
+        vertex(
+          q,
+          n,
+          origin + 0.25 + 0.244 * sign,
+          base + 0.006 + 0.488 * t,
+          0.25 + 0.21 * open + 0.54 * t + 0.22 * forward.y,
+          t * (tile === 2 ? 1 : 0.81),
+        )
+      }
+    }
+    quad(k, k + 1, k + 2, k + 3)
+    if (along.length === 3) quad(k + 2, k + 3, k + 4, k + 5)
+  }
+  if (!fine) {
+    wood(
+      [-0.12, 0.18, 0.82, 2.58, 3.31, 5.74, 8.95].map(trunk),
+      [0.49, 0.364, 0.266, 0.222, 0.208, 0.155, 0.032],
+      10,
+    )
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = 2.4 * i + form * 0.64 * Math.sin(i * 2.24),
+      y = 2.44 + 0.474 * i + form * (0.51 - 0.06 * i)
+    const root = trunk(y),
+      span = 1.91 + 0.43 * Math.sin(i * 1.75 + form * 2.22) - 0.75 * (i / 10) ** 3
+    const elbow = trunk(y + 1.11).add(
+      radial(
+        a + 0.33 - form * 0.74,
+        span * (0.41 + 0.18 * Math.cos(i * 1.37 + form * 1.71)),
+        0.23 * Math.cos(i * 2.76 + form * 2.09),
+      ),
+    )
+    const tip = trunk(y + 1.84).add(radial(a, span, 0.31 * Math.cos(i * 4.3)))
+    if (!fine) wood([root, elbow, tip], [0.162 - 0.005 * i, 0.102, 0.032], 3)
+    pin.copy(tip)
+    for (let j = 0; j < 6; j++) {
+      const angle = a + (j - 2.5) * 0.85 + 0.22 * Math.cos(i * 1.31 + j + form * 2.7)
+      const tilt = 0.17 + 0.35 * (i / 10) + 0.56 * Math.sin(i * 1.73 + j * 2.31 + form * 1.77)
+      const size = 2.96 + 0.46 * Math.sin(i * 2.73 + j * 0.87)
+      const roll = 0.99 * Math.cos(j * 2.1 + i * 0.4 + form * 2.3)
+      if (!fine) spray(tip, angle, tilt, size, 0, roll)
+      else {
+        const fork = tip
+          .clone()
+          .add(radial(angle, Math.cos(tilt) * size * 0.52, Math.sin(tilt) * size * 0.52))
+        wood([tip, fork], [0.032, 0.009], 3)
+        spray(fork, angle + 0.37, tilt - 0.14, 1.71, 1, -roll)
+        spray(fork, angle - 0.37, tilt + 0.32, 1.6, 1, roll + 0.75)
+        spray(fork, angle + 0.85, tilt - 0.37, 1.07, 2, 0.36 - roll)
+        const top = fork.clone().add(radial(angle, Math.cos(tilt) * 0.94, Math.sin(tilt) * 0.94))
+        wood([fork, top], [0.012, 0.005], 3)
+        spray(top, angle - 0.62, tilt - 0.23, 1.14, 2, 0.35 + roll)
+        spray(top, angle + 0.16, tilt + 0.12, 0.93, 2, -0.81 - roll)
+      }
+    }
+  }
+  const g = new T.BufferGeometry()
+  for (const [name, arr, components] of [
+    ['position', xyz, 3],
+    ['normal', normals, 3],
+    ['color', colors, 3],
+    ['uv', uv, 2],
+    ['bend', bend, 4],
+  ] as const)
+    g.setAttribute(name, new T.Float32BufferAttribute(arr, components))
+  g.setIndex(index)
+  g.computeBoundingBox()
+  g.computeBoundingSphere()
+  // Tip motion is at most 9 cm in world space, including the smallest instance.
+  g.boundingBox!.expandByScalar(0.16)
+  g.boundingSphere!.radius += 0.16
+  return g
+}
+
+export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
+  const material = new T.MeshStandardMaterial({
+    map: atlas,
+    vertexColors: true,
+    roughness: 0.93,
+    side: T.DoubleSide,
+    alphaTest: 0.34,
+  })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.summerTime = clock
+    shader.vertexShader =
+      'attribute vec4 bend; uniform float summerTime;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+    #include <begin_vertex>
+    vec3 root=instanceMatrix[3].xyz;
+    float fold=smoothstep(23.,${reach.toFixed(1)},distance(cameraPosition,root));
+    transformed -= bend.xyz*fold;
+    if(bend.w>0. && summerTime>0.) {
+      vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
+      float phase=dot(world.xz,vec2(.18,-.07))+.79*summerTime;
+      float gust=.14+.86*smoothstep(.42,1.42,sin(phase)+.52*sin(phase*1.43+world.z*.08));
+      float sway=mix(1.,1.-fold,step(.001,length(bend.xyz)))*smoothstep(0.,.7,summerTime)*gust*(.043+.018*sin(phase*3.8+world.y)+.009*sin(7.3*summerTime+world.z*4.2));
+      vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
+      mat3 m=mat3(instanceMatrix);
+      transformed += (drift*m)/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+    }`,
+      )
+    // At grazing angles, the texel footprint gets long enough to
+    // fuse the leaves into a streak. Thin that coverage before the cutout.
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <alphatest_fragment>',
+        `
+    bool leaf = vMapUv.y>.5 || vMapUv.x<.5;
+    vec2 du=dFdx(vMapUv),dv=dFdy(vMapUv);
+    float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
+    if(leaf) diffuseColor.a*=smoothstep(.105,.28,ratio);
+    #include <alphatest_fragment>`,
+      )
+      .replace(
+        '#include <normal_fragment_begin>',
+        `
+    #include <normal_fragment_begin>
+    if(leaf) normal*=faceDirection;`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+    #if NUM_DIR_LIGHTS>0
+      if(leaf){
+       float glow=max(dot(-normalize(vViewPosition),directionalLights[0].direction),0.);
+       outgoingLight+=diffuseColor.rgb*vec3(1.25,1.,.46)*(.024+.129*directionalLights[0].color.g*glow*glow);
+      }
+    #endif
+    #include <opaque_fragment>`,
+      )
+  }
+  return material
+}
+
+export function grove(
+  scene: T.Scene,
+  atlas: T.Texture,
+  trees: Planting[],
+  decorate?: (scene: T.Scene, material: T.MeshStandardMaterial) => void,
+) {
+  const clock = { value: 0 }
+  const material = foliageMaterial(atlas, clock)
+  decorate?.(scene, material)
+  function batch(shape: T.BufferGeometry, count: number) {
+    const mesh = new T.InstancedMesh(shape, material, count)
+    mesh.userData.customFinish = true
+    mesh.receiveShadow = true
+    mesh.renderOrder = 1
+    scene.add(mesh)
+    return mesh
+  }
+  const layers = [0, 1].map((form) => {
+    const rows = trees.filter((t) => Number(t.angle > Math.PI) === form)
+    const skeleton = crown(false, form),
+      shoots = crown(true, form)
+    const blocks = new Map<string, T.Matrix4[]>()
+    const bounds = staticBatches()
+    const sites = rows.map(({ x, z, height, width, angle }) => {
+      const h = height / 12
+      const m = new T.Matrix4()
+        .makeRotationY(angle)
+        .scale(new T.Vector3(h * width, h, h * (1 + 0.13 * Math.sin(angle * 5.8))))
+        .setPosition(x, 0, z)
+      const key = Math.floor(x / 224) + ',' + Math.floor(z / 224)
+      if (!blocks.has(key)) blocks.set(key, [])
+      blocks.get(key)!.push(m)
+      return { m, box: shoots.boundingBox!.clone().applyMatrix4(m) }
+    })
+    // Keep the core, including its cutout shadows, visible to every camera.
+    for (const instances of blocks.values()) {
+      const mesh = batch(skeleton, instances.length)
+      instances.forEach((m, i) => mesh.setMatrixAt(i, m))
+      mesh.castShadow = true
+      bounds(mesh)
+    }
+    const fine = batch(shoots, rows.length)
+    fine.layers.set(closeCity)
+    fine.frustumCulled = false
+    fine.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    return { fine, sites }
+  })
+  return (seconds: number, eye: T.Vector3, frustum: T.Frustum) => {
+    clock.value = seconds
+    for (const { fine, sites } of layers) {
+      fine.count = 0
+      for (const { m, box } of sites) {
+        const dx = m.elements[12] - eye.x,
+          dz = m.elements[14] - eye.z
+        if (dx * dx + dz * dz + eye.y * eye.y < reach * reach && frustum.intersectsBox(box))
+          fine.setMatrixAt(fine.count++, m)
+      }
+      fine.visible = fine.count > 0
+      if (fine.visible) fine.instanceMatrix.needsUpdate = true
+    }
+  }
+}

@@ -75,7 +75,13 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       if (!mat.transparent) detail.register(mesh, layer, shape === bead)
     }
   }
-  return { at, put, flush }
+  // Each panel retains its own projected-error decision and placement
+  // in the render list, even when its immutable grid is shared.
+  function panelAt(shape: T.PlaneGeometry, mat: T.Material, c: number, x: number, y: number, z: number) {
+    const matrix = new T.Matrix4().makeTranslation(x, y, z).premultiply(base)
+    rows.set('piece:' + rows.size, { shape, mat, matrix: [matrix], colors: [new T.Color(c)] })
+  }
+  return { at, put, panelAt, flush }
 }
 
 // A section through a curved cornice or lintel, with the same profile on both sides.
@@ -120,16 +126,27 @@ const wave = new T.TubeGeometry(
   6,
 )
 export type Put = ReturnType<typeof batch>['put']
+// The three openings differ in width, roof pitch and carving envelope.
+// One set of grids per opening serves both faces and both shop rows.
+// Never cache a DELZA receiver: its lightOffset belongs to one batch.
+function portalGrids() {
+  const variants = new Map<string, T.PlaneGeometry>()
+  return (key: string, build: () => T.PlaneGeometry) => {
+    if (!variants.has(key)) variants.set(key, build())
+    return variants.get(key)!
+  }
+}
 function block(
   side: number,
   m: Finishes,
   b: ReturnType<typeof batch>,
   glass: T.Material,
   facade: ReturnType<typeof batch>,
+  grid: ReturnType<typeof portalGrids>,
 ) {
   const { put, at } = b
   const { stucco, stone, bronze, light } = m
-  const { room, text, acropole, endShop, figure } = workshop(put, m)
+  const { room, text, acropole, endShop } = workshop(put, m)
   const wall = 0xf1e7d3
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
@@ -197,7 +214,6 @@ function block(
       ;[...'FILS'].forEach((ch, j) =>
         text(ch, 1.04, 1.908 - j * 0.14, 0.033, ch === 'I' ? 0.021 : 0.104, 0.124),
       )
-      figure(0.031, 0.393, -0.338, 1.099, 0xbbaa8e)
     }
     if (lina && index === 1) {
       for (let j = -3; j <= 3; j++)
@@ -409,21 +425,20 @@ function block(
           if ((l + v) % 2 === 0) {
             const t = (l + 0.5) / rows
             // Rotate the carving into the inclined soffit.
-            const face = coffer
-              .clone()
-              .scale(length / rows - 0.24, 1.12, 0.71)
-              .rotateX(Math.PI / 2)
-              .rotateZ(ang)
-            put(
+            const face = grid('soffit:' + center + ':' + j, () =>
+              coffer
+                .clone()
+                .scale(length / rows - 0.24, 1.12, 0.71)
+                .rotateX(Math.PI / 2)
+                .rotateZ(ang),
+            )
+            b.panelAt(
               face,
               m.relief,
               0xeedba6,
               a.x + (e.x - a.x) * t + 0.031 * Math.sin(ang),
               a.y + (e.y - a.y) * t - 0.031 * Math.cos(ang),
               v * 1.412,
-              1,
-              1,
-              1,
             )
           }
         }
@@ -451,22 +466,28 @@ function block(
           )
       }
       for (let j = 0; j < 7; j++) {
-        const g = scroll.clone(),
-          p = g.attributes.position
-        for (let i = 0; i < p.count; i++) {
-          const x = ((2 * (p.getX(i) + j + 0.5)) / 7 - 1) * (edge - 0.33)
-          const l = rim.findIndex((v) => v.x > x),
-            a = rim[l - 1],
-            b = rim[l]
-          const top = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) - 0.1
-          const bottom =
-            Math.abs(x) > half
-              ? 4.27
-              : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
-          p.setXYZ(i, x, bottom + (top - bottom) * (p.getY(i) + 0.5), p.getZ(i) * 0.9 + 0.004)
-        }
-        g.computeVertexNormals()
-        put(g, m.relief, wall, 0, 0, 0, 1, 1, 1)
+        const face = grid('rim:' + center + ':' + j, () => {
+          const g = scroll.clone(),
+            p = g.attributes.position
+          for (let i = 0; i < p.count; i++) {
+            const x = ((2 * (p.getX(i) + j + 0.5)) / 7 - 1) * (edge - 0.33)
+            const l = rim.findIndex((v) => v.x > x),
+              a = rim[l - 1],
+              b = rim[l]
+            const top = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) - 0.1
+            const bottom =
+              Math.abs(x) > half
+                ? 4.27
+                : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
+            p.setXYZ(i, x, bottom + (top - bottom) * (p.getY(i) + 0.5), p.getZ(i) * 0.9 + 0.004)
+          }
+          // The source can already have bounds from the piers. After
+          // deformation its cloned unit box and sphere are no longer valid.
+          g.boundingBox = g.boundingSphere = null
+          g.computeVertexNormals()
+          return g
+        })
+        b.panelAt(face, m.relief, wall, 0, 0, 0)
       }
     }
   }
@@ -474,11 +495,12 @@ function block(
 export function street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   const detail = detailSet(scene)
+  const grid = portalGrids()
   const mirrors = both.map((side) => {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
     const glass = shopGlass(side)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
-    block(side, m, b, glass.material, facade)
+    block(side, m, b, glass.material, facade, grid)
     facade.flush()
     b.flush()
     return glass

@@ -1,3 +1,4 @@
+import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { rad } from './model.ts'
 
@@ -194,12 +195,13 @@ export function sign(text: string, x: number, y: number, z: number, w: number, h
   mesh.applyMatrix4(root)
   signs.push(mesh)
 }
-// Lamps, sculpture and visitors recur in many reflection passes. The smaller
+// Lamps and sculpture recur in many reflection passes. The smaller
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
   reflectedCity = 9
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
+  const bounds = staticBatches()
   for (const bin of bins.values()) {
     const mesh = new T.InstancedMesh(
       bin.shape,
@@ -210,6 +212,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
       mesh.setMatrixAt(i, m)
       mesh.setColorAt(i, bin.colors[i])
     })
+    bounds(mesh)
     mesh.castShadow = true
     mesh.receiveShadow = true
     if (bin.shape === paints.get('o')) {
@@ -219,6 +222,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
       small.receiveShadow = true
       mesh.layers.set(closeCity)
       small.layers.set(reflectedCity)
+      bounds(small)
       scene.add(small)
     }
     scene.add(mesh)

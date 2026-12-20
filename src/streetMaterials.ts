@@ -123,7 +123,6 @@ export async function streetMaterials() {
     emissive: 0xffddaf,
     emissiveIntensity: 0.21,
   })
-  const silk = new T.MeshStandardMaterial({ roughness: 0.71, side: T.DoubleSide })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
   const opal = new T.MeshStandardMaterial({
     color: 0xfff9e5,
@@ -226,7 +225,6 @@ export async function streetMaterials() {
     kerb,
     bank,
     paintedGlass,
-    silk,
     ceramic,
     opal,
     sky,
@@ -245,7 +243,7 @@ export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(side: number) {
   const panes = new T.Box3(new T.Vector3(8.49 * side, 0, -62), new T.Vector3(8.49 * side, 5, 62))
-  const target = new T.WebGLRenderTarget()
+  const target = new T.WebGLRenderTarget(1, 1, { samples: 4 })
   target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
@@ -275,6 +273,9 @@ export function shopGlass(side: number) {
     const scale = Math.min(2 / 3, 960 / Math.max(width, height))
     target.setSize(Math.ceil(width * scale), Math.ceil(height * scale))
     camera.copy(eye)
+    // A horizontal crop offset reverses across a vertical mirror.
+    camera.projectionMatrix.elements[8] *= -1
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.x = 2 * side * 8.49 - eye.position.x
     camera.rotation.y = -eye.rotation.y
     camera.layers.set(reflectedRow(side > 0 ? 2 : 1))
@@ -404,6 +405,7 @@ function upperGlass(smudge: T.Texture) {
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
   const target = new T.WebGLRenderTarget(512, 256, {
+    samples: 4,
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,

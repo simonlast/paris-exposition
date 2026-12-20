@@ -59,31 +59,6 @@ const urn = lathe(
   ],
   12,
 )
-const dress = lathe(
-  [
-    [0.26, 0],
-    [0.27, 0.028],
-    [0.24, 0.18],
-    [0.182, 0.43],
-    [0.177, 0.5],
-    [0.144, 0.63],
-    [0.193, 0.81],
-    [0.177, 0.92],
-    [0.2, 0.974],
-    [0.087, 1.04],
-    [0.078, 1.06],
-  ],
-  64,
-)
-for (let i = 0; i < dress.attributes.position.count; i++) {
-  const p = dress.attributes.position,
-    x = p.getX(i),
-    z = p.getZ(i),
-    y = p.getY(i)
-  const r = 1 + 0.093 * Math.cos(20 * Math.atan2(x, z)) * Math.max(0, 1 - y * 1.6)
-  p.setXYZ(i, x * r, y, z * r * 0.72)
-}
-dress.computeVertexNormals()
 // The only photographic colour on the new fronts is the painted transom glass.
 // Each quadrilateral corresponds to one pane in the CC0 plate, above the exhibits.
 function transom(l: number, r: number, top: number, bottom: number) {
@@ -101,7 +76,7 @@ const stained = [
   transom(846, 933, 585, 770),
 ]
 export function workshop(put: Put, m: Finishes) {
-  const { stone, bronze, ceramic, stucco, silk, opal } = m
+  const { stone, bronze, ceramic, stucco, opal } = m
   function text(name: string, x: number, y: number, z: number, w: number, h: number, color = ivory) {
     if (!names.has(name)) names.set(name, inscription(name, name === 'LINA MOUTON'))
     put(
@@ -125,65 +100,6 @@ export function workshop(put: Put, m: Finishes) {
   }
   function pot(x: number, y: number, z: number, r: number, h: number, c: number, angular = false) {
     put(angular ? urn : vase, ceramic, c, x, y, z, r, h, r)
-  }
-  function figure(x: number, y: number, z: number, s: number, c: number) {
-    put(rod, bronze, 0x29221c, x, y + 0.014 * s, z, 0.21 * s, 0.028 * s, 0.21 * s)
-    for (const k of both) {
-      put(ball, silk, c, x + k * s * 0.052, y + s * 0.219, z, 0.043 * s, 0.204 * s, 0.043 * s)
-      put(
-        ball,
-        silk,
-        c,
-        x + k * s * 0.052,
-        y + s * 0.056,
-        z + s * 0.034,
-        0.051 * s,
-        0.032 * s,
-        0.086 * s,
-      )
-    }
-    put(dress, silk, c, x, y + s * 0.32, z, s, s, s)
-    put(rod, ceramic, 0xd6bb95, x, y + s * 1.408, z, 0.067 * s, 0.12 * s, 0.067 * s)
-    put(ball, ceramic, 0xe1caac, x, y + s * 1.546, z, 0.095 * s, 0.129 * s, 0.108 * s)
-    for (const i of both) {
-      put(
-        ball,
-        silk,
-        c,
-        x + i * 0.195 * s,
-        y + s * 1.17,
-        z,
-        0.058 * s,
-        0.159 * s,
-        0.076 * s,
-        0,
-        i * 0.24,
-      )
-      put(
-        ball,
-        silk,
-        c,
-        x + i * 0.231 * s,
-        y + s * 0.932,
-        z + 0.035 * s,
-        0.045 * s,
-        0.17 * s,
-        0.048 * s,
-        -0.24,
-        i * 0.082,
-      )
-      put(
-        ball,
-        ceramic,
-        0xb3997a,
-        x + i * 0.242 * s,
-        y + s * 0.759,
-        z + 0.073 * s,
-        0.031 * s,
-        0.059 * s,
-        0.032 * s,
-      )
-    }
   }
   // A broken line of glazing in plan, with a real mullion at each return.
   function bar(
@@ -255,15 +171,12 @@ export function workshop(put: Put, m: Finishes) {
             put(rod, bronze, black, i * 1.508 + k * 0.239, 1.279, -0.586, 0.006, 0.813, 0.006)
       }
       put(cube, stone, ivory, i * 1.512, 0.522, -0.521, 0.53, 0.649, 0.474)
-      figure(i * 1.56, 1.676, -0.426, 0.201, 0xeee5ce)
     }
     pot(-1.341, 0.87, -0.415, 0.084, 0.21, 0xe8dfc9)
     pot(-1.59, 0.87, -0.462, 0.072, 0.32, 0xad926e, true)
-    figure(1.53, 0.872, -0.38, 0.233, 0x50382b)
     put(cube, stucco, ivory, 0, 0.54, -0.61, 0.96, 0.632, 0.589)
     put(cube, bronze, 0x291f1d, 0, 0.884, -0.467, 0.67, 0.061, 0.339)
     put(cube, bronze, black, 0, 1.011, -0.77, 0.246, 0.201, 0.21)
-    figure(0.069, 0.914, -0.47, 0.283, 0xede7d9)
     pot(-0.281, 0.916, -0.422, 0.034, 0.187, ivory, true)
     pot(0.227, 0.916, -0.39, 0.062, 0.159, 0x344369)
     for (const i of both) put(cube, stone, ivory, i * 0.132, 0.905, -0.294, 0.074, 0.026, 0.006, -0.27)
@@ -378,10 +291,7 @@ export function workshop(put: Put, m: Finishes) {
           )
       put(cube, bronze, 0x332d25, 0, 3.129, 0.008, 2.838, 0.636, 0.08)
       text('LINA MOUTON', 0, 3.129, 0.054, 2.788, 0.588)
-      figure(-1.18, 0.347, -0.31, 0.84, 0xd2c4aa)
-      figure(-0.58, 0.364, -0.36, 1.056, 0x735144)
-      figure(0.41, 0.38, -0.195, 0.829, 0xe7cfaf)
     }
   }
-  return { text, room, figure, acropole, endShop }
+  return { text, room, acropole, endShop }
 }

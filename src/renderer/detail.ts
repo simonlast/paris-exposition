@@ -1,3 +1,4 @@
+import { staticBatches } from './staticBatches.ts'
 import * as T from 'three'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
@@ -64,10 +65,12 @@ type Level = {
 }
 export function detailSet(scene: T.Scene) {
   const levels: Level[] = []
+  const bounds = staticBatches()
   function register(mesh: T.InstancedMesh, row: number, tiny: boolean) {
     const layer = reflectedRow(row)
     const full = mesh.geometry
     const level = lower(full, tiny)
+    bounds(mesh, level?.coarse)
     if (!level) {
       mesh.layers.enable(layer)
       return
@@ -78,6 +81,7 @@ export function detailSet(scene: T.Scene) {
     other.instanceColor = mesh.instanceColor
     other.receiveShadow = true
     other.layers.set(layer)
+    bounds(other)
     scene.add(other)
     const scale = new T.Vector3(),
       matrix = new T.Matrix4()

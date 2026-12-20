@@ -13,10 +13,13 @@ if (live) {
 } else {
   delete process.env.SITE_URL
   run('check')
+  run('test:visibility')
+  run('test:glass-motion')
 }
 for (const script of [
   'test:targets',
   'test:scorecard',
+  'test:comparisons',
   'test:orbs',
   'test:shadow',
   'test:reflections',
@@ -30,6 +33,7 @@ for (const [command, ...args] of [
   [process.execPath, 'tests/performance.mjs', '--whole'],
   [process.execPath, 'tests/performance.mjs'],
   ['npm', 'run', 'test:river'],
+  ['npm', 'run', 'test:motion'],
 ]) {
   try {
     execFileSync(command, args, { stdio: 'inherit' })

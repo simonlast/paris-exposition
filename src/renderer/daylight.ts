@@ -50,8 +50,11 @@ export function daylight(
         s.uniforms.visibility = { value: sky }
         s.uniforms.sunDepth = { value: sun.depth }
         s.uniforms.sunMatrix = { value: sun.matrix }
+        // A thin, partially covered MSAA triangle can miss the pixel centre.
+        // Interpolate exposure and light UV inside coverage, otherwise tiny
+        // head movements extrapolate the bake into bright flashing stripes.
         s.vertexShader =
-          'uniform mat4 sunMatrix;varying vec3 lightUV;attribute float lightOffset;uniform sampler2D visibility;varying vec2 exposure;\n' +
+          'uniform mat4 sunMatrix;centroid varying vec3 lightUV;attribute float lightOffset;uniform sampler2D visibility;centroid varying vec2 exposure;\n' +
           s.vertexShader.replace(
             '#include <begin_vertex>',
             `
@@ -66,9 +69,9 @@ export function daylight(
           )
         s.fragmentShader =
           `
-          varying vec3 lightUV;
+          centroid varying vec3 lightUV;
           uniform highp sampler2DShadow sunDepth;
-          varying vec2 exposure;
+          centroid varying vec2 exposure;
           float visibilitySun(){
             vec2 delta=vec2(1.)/vec2(textureSize(sunDepth,0));
             vec3 uv=lightUV-vec3(0.,0.,.000035);

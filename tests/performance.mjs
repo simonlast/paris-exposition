@@ -101,6 +101,8 @@ try {
   assert.ok(x === 11.25 && z < -4, 'Camera must traverse the passage')
   assert.deepEqual(errors, [])
   mkdirSync('.test', { recursive: true })
+  // Preserve incomplete queries and skipped stages when evaluation fails.
+  writeFileSync(trace, JSON.stringify(report))
   const { startup, timing, fps, failures } = whole ? evaluateWhole(report) : evaluate(report)
   writeFileSync(trace, JSON.stringify({ ...report, timing, fps, failures }, null, 2))
   const rounded = (row) =>

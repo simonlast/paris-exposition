@@ -1,3 +1,4 @@
+import { foliageTexture } from './foliage'
 import { pylon } from './pylon'
 import { quayHall } from './quayHall'
 import { underBridge, visibleIron } from './bridgeIron'
@@ -42,9 +43,10 @@ float fbm(vec2 p){
 }`
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
-  const [finishes, visibility] = await Promise.all([
+  const [finishes, visibility, leaves] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+    foliageTexture(),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -89,7 +91,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   bridge(scene)
   const updateLamps = bridgeLights(scene)
   architecture()
-  landscape()
+  const advanceTrees = landscape(scene, leaves)
   quayHall(scene)
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
@@ -158,13 +160,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    if (
-      canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
-      canvas.height !== Math.floor(h * renderer.getPixelRatio())
-    ) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(2600000 / (w * h))))
-      renderer.setSize(w, h, false)
-    }
+    // Fix the walking sample budget for the entire route. No resize while
+    // moving. Allow extra pixel density for frozen comparisons and crops.
+    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt((lens ? 2600000 : 1600000) / (w * h)))
+    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
+      renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
     camera.fov = lens?.fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
@@ -213,9 +213,10 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    advanceTrees(seconds, camera.position, frustum)
     if (moved || relit) {
       previousHeight = canvas.height
-      frustum.setFromProjectionMatrix(projection)
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       reflectStreet(renderer, camera, frustum)
