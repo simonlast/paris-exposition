@@ -101,8 +101,10 @@ export function photoOrbs(open: (m: Match) => void) {
         continue
       }
       projected.copy(point).project(camera)
-      const x = Math.round(((projected.x + 1) * width) / 2),
-        y = Math.round(((1 - projected.y) * height) / 2)
+      // Test overlap before rounding. Independent pixel rounding can put a
+      // separating pair back inside the threshold on the following frame.
+      const x = ((projected.x + 1) * width) / 2,
+        y = ((1 - projected.y) * height) / 2
       if (
         Math.abs(projected.z) > 1 ||
         x < 23 ||
@@ -124,12 +126,14 @@ export function photoOrbs(open: (m: Match) => void) {
       orb.x = x
       orb.y = y
       visible.push(orb)
-      button.style.transform = `translate3d(${x - 22}px,${y - 22}px,0)`
+      const px = Math.round(x),
+        py = Math.round(y)
+      button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
       button.style.setProperty(
         '--light',
         String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
       )
-      button.style.setProperty('--offset', Math.max(112 - x, Math.min(0, width - x - 112)) + 'px')
+      button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))
     }
   }
