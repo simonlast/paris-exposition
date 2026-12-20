@@ -22,7 +22,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | G03 | The small pillar or turret on top of each intervening pier looks square in the model and cylindrical in the photo. | Check the crown silhouette, visible curvature and profile against elevated and street-level images. | Open |
 | G04 | On the DELZA side the uprights look more triangular than the model’s columns. | Check the folded faces and changes in section separately from the small top cylinder and window jambs. | Open |
 | G05 | The small raised sidewalk and drop of a few inches to street level are missing or invisible. | Measure both edges, step height, walking surface, threshold and contact shadows at DELZA and down the row. | Open |
-| G06 | The flags look artificial and should wave subtly. | Check documented count, design, proportions, attachments and cloth shape. Test breeze, calm periods, shadows, reduced motion and frame cost. | Open |
+| G06 | The flags look artificial and should wave subtly. | Check documented count, design, proportions, attachments and cloth shape. Test breeze, calm periods, shadows, reduced motion and frame cost. | In progress |
 | G07 | The ECKER frontage is not square with the street. | A47154 x1185–1485 y1010–1510 and the Collas window print. Recover the actual shop plane, returns and reflection. Do not rotate the name alone. | Open |
 
 ## Materials and photographic quality
@@ -39,6 +39,39 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | --- | --- | --- | --- |
 | L01 | The interior is too simple. The figures need convincing bodies and beautifully made, historically accurate clothes. | A47154. Identify the static mannequins, their poses, head shapes, garments, hems, material, drape, stands and occlusion. Keep them distinct from visitors. | Open |
 | L02 | There is no handle on the door. | Locate the pull, anchors, dimensions and finish in the original scan. Verify attachment and visibility through the glass. | Open |
+
+## Quai · [Agence Rol 751](public/photos/full/751.jpg)
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | Inspect the passage separately from the river arch. Measure the proud stone, joints, lines and cast shadow in an oblique view. | Open |
+| Q02 | Boat steps flicker strongly during movement. Eliminate flicker everywhere. | Check the nine tread caps and landing from 751, sideways, backing up and approaching. Search the other vessels for coincident surfaces. | In progress |
+| Q03 | The sculpture at the apex of the bridge is wrong. | Match the centre group, figures, cartouche, profile and silhouette against both bank views and detail photos. | Open |
+| Q04 | Street level looks artificial. | Check height, paving breakup, seams, wear, curb and shadow contact from the photographed view and ground level. | Open |
+| Q05 | The distant horse on a high pylon looks obviously fake. | Check the actual group, attitude, proportions and silhouette at native resolution and against detail records. | Open |
+| Q06 | A whole vessel is missing across the river. | Identify it and its date before matching visible hull length, superstructure, mooring and occlusion. | In progress |
+| Q07 | The lined signboard needs writing. What did it say? | Inspect around x8040 y4100–4800 and alternate exposures. Distinguish a verified inscription from an inferred function. | Open |
+
+## Invalides · [A73764X](public/photos/full/A73764X.jpg)
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| I01 | Some boats are missing. | Count distinct hulls and moorings, accounting for the date difference from 751. | In progress |
+| I02 | Boat sizes look unrealistic. | Match waterlines, beam, deck heights and relative lengths to bridge dimensions and bank features. | In progress |
+| I03 | Fine details including something hanging off a boat are missing. | Inspect suspended shapes and supports separately at scan resolution before assigning a purpose. | In progress |
+| F01 | Trees look conspicuously artificial. Foliage is a major realism blocker across Invalides, Primavera and both Pomone views. | Research current real-time techniques. Compare crown silhouette, sky gaps, branching, leaf groups, light through leaves, material and wind against all four plates. Inspect in motion for shimmer and measure GPU cost. | In progress |
+
+## [Primavera](public/photos/full/A47102S.jpg), Pomone [front](public/photos/full/A47152S.jpg) and [garden](public/photos/full/A45587S.jpg)
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| P01 | Primavera is too geometric. A subtle curve at the top is missing. | Fit the upper contour and its tangent against the scan, distinguish lens effects from roof shape. | Open |
+| P02 | Primavera stone and other surfaces look too perfect and fake. | Review M01 and F01 here. Inspect surface scale and light falloff in the original and from walking height. | Open |
+| P03 | Pomone front stairs have the wrong pattern. | Rectify each stair edge and inset, count courses and identify the paving repeat separately from shadows. | Open |
+| P04 | The broad divisions of the Pomone front are plausible but the semicircles inside are completely wrong. The glass mosaic needs a fresh start. | Trace the actual interior repeats, intersections, borders and terminations from rectified close crops. Check against independent bays. | In progress |
+| P05 | The original glass catches light beautifully. | Test facet response and changing highlights with camera motion and stable distant filtering. | Open |
+| P06 | On the long building in the garden, the pattern should interlock in spirals. The model has circles. | Zoom in, unwarp the band separately, check connectivity, handedness, spacing and endpoints. Do not assume the front and side repeat identically. | Open |
+| P07 | Foliage looks wrong at Primavera, at the Pomone entrance and in the garden. | Each view needs its own F01 check. Improving the close tree at one angle alone cannot close this. | In progress |
 
 ## Earlier feedback still relevant
 
