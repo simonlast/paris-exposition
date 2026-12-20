@@ -1,0 +1,38 @@
+# Paris in 1925 · scene atlas
+
+Start with a place. Follow a photograph to the full scan or a study to the measurements. The [catalogue](../../public/data/images.json) records author, date, rights and collection links by accession. Read [image credits and plan registration](../README.md) before reusing an image. Dates below are in 1925. Pixel measurements start in the upper left of the native scan unless a different image is named.
+
+## Rue des Boutiques
+
+| Shop | First photograph | Detail worth checking |
+|---|---|---|
+| [DELZA](delza.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | The recessed leaf meets bowed glass beneath the round sign. |
+| [GIMEL](gimel.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | Read the small inscription across the street independently of DELZA. |
+| [Lina Mouton](lina-mouton.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Locate the pull and the dress forms within the two returns. |
+| [Becker fils](becker.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Only ECKER FILS is clear on the vertical sign. |
+| [SIEGEL](siegel.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | A frontal plate reveals two cabinets and an open mouth. |
+| [L’Acropole](acropole.md) | [12 October · A47195](../../public/photos/full/A47195.jpg) | Two recessed leaves alternate with three projecting cases. |
+
+[Other documented shops](register.md) · [Common architecture](bridge.md) · [Upper ornament](../pavilion-details.md) · [Roof study](../gallery-roofs.md)
+
+## River and pavilions
+
+| Area | Main comparison | Related evidence |
+|---|---|---|
+| [Western quay and bridge](bridge.md) | [21 April · Rol 751](../../public/photos/full/751.jpg) | [Eastern elevation, same day](../../public/photos/full/750.jpg) |
+| [Moorings and river](boats.md) | [12 May · A73764X](../../public/photos/full/A73764X.jpg) | [Reverse view](../../public/photos/full/A45420S.jpg) and [north quay](../../public/photos/full/A73765X.jpg) |
+| [Primavera](primavera.md) | [24 September · A47102S](../../public/photos/full/A47102S.jpg) | [Site plan and controls](../README.md) |
+| [Pomone](pomone.md) | [5 October · A47152S](../../public/photos/full/A47152S.jpg) and [22 June · A45587S](../../public/photos/full/A45587S.jpg) | [Garden from the Pavillon du Gant](../../public/photos/full/A47096S.jpg) |
+| [Great Britain](britain.md) | [18 June · A45534](../../public/photos/full/A45534.jpg) and [A45536](../../public/photos/full/A45536.jpg) | [Distant banners](../../public/photos/full/A45525.jpg) |
+
+[Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/places.json) · [Cameras](../../src/matches.ts) · [Candidate views](../../src/future.ts)
+
+## Adding a detail
+
+1. **Observed** names the source, date, visible feature and its location. Keep a museum caption separate from what is legible in the picture. Prefer a second date or viewpoint.
+2. **Inferred** records the interpretation and competing explanations. Give the uncertainty on size, colour or material where it matters. A fitted camera or an artist's rendering is insufficient historical evidence.
+3. **Unknown** records what a photograph cannot resolve and the next evidence that might settle it. An unseen wall, reversed word or seasonal change needs its own check.
+4. **Invented** is reserved for later art direction. Identify the exact part, the period analogue, why it was needed and how to replace it. Leave it out of historical scores. No new invented stock is authorized by an empty entry.
+5. Link the model, a reproducible check and the [feedback IDs](../../FEEDBACK.md). Record experiments and failed approaches in the [log](../../LOG.md). Keep [milestones and review status](../../TRACKER.md) out of historical claims.
+
+Use [the entry template](template.md) as a starting point. Add one line to this index and run `node --test tests/atlas.test.mjs`. These pages are working notes. A link or a passing test does not mean a reconstruction has passed visual review.

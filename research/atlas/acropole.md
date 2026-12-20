@@ -1,0 +1,17 @@
+# L’Acropole
+
+[Atlas](README.md) · [12 October · Auguste Léon · A47195](../../public/photos/full/A47195.jpg) · [Museum record and detail study](../acropole.md) · [Shop 23](register.md)
+
+## Evidence
+
+Use the 1520 × 2048 portrait original. The upper word reads **L ACROPOLE** with a flat top on the A. No apostrophe is securely visible on this sign. Six coloured paintings run over three pale projecting cases and two door leaves. One central upright terminates on the case. The pull is clearest on the left. The two dark shelf edges occur near y1250 and y1318.
+
+## Interpretation and limits
+
+Curled strokes at x450–603 and x934–1090 may form stylized lettering on or immediately behind the door panes. Front mounting, reverse mounting and reflections give different occlusions at the stile. Fit them independently of the fascia. The pale interval near y1275 continues across the angled panes. It could be a ledge. Interior supports and stock are approximate, and labels cannot be transcribed reliably.
+
+## In the simulation
+
+[Cases and room](../../src/boutiques.ts) · [Fascia](../../src/lettering.ts) · [Sight-line tests](../../tests/acropole.test.mjs) · [Feedback A01–A07](../../FEEDBACK.md)
+
+Compare counters, terminals and spacing across the entire word. Check the head and the returns under raking light. The six current artwork samples can retain glare and lose definition. Inspect them during a sideways walk, then check the small objects in each case and the interior as separate subjects.

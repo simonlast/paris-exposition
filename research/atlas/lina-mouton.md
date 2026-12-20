@@ -1,0 +1,17 @@
+# Lina Mouton
+
+[Atlas](README.md) · [5 October · Auguste Léon · A47154](../../public/photos/full/A47154.jpg) · [Museum caption and street context](../bridge.md) · [SIEGEL](siegel.md) · [Becker fils](becker.md)
+
+## Evidence
+
+The museum caption identifies couture and dresses for young girls. Inspect the end shop, pale LINA MOUTON capitals and garments beneath. The [stroke study](../lina/README.md) measures letter centres and widths in the rectified comparison. The adjacent side street shows the raised pavement, fabric projections and glazed returns under the arch.
+
+## Interpretation and limits
+
+The garment silhouettes are evidence for static display forms. They do not establish every seam, fabric, colour, mount or the stock behind the front row. Trace shoulder, waist, hem and stand against the glass edge before inferring size. Verify the door pull separately from bright vertical reflections. Check the painted panels at the opposite approach against [DELZA](delza.md).
+
+## In the simulation
+
+[Shop](../../src/lina.ts) · [Physical lettering](../../src/lettering.ts) · [Tests](../../tests/lina.test.mjs) · [Feedback L01–L02, G05 and M02](../../FEEDBACK.md)
+
+Inspect a lateral walk for pull attachment, garment volume and the second side of the showcase. A successful lettering measurement says nothing about the dress forms.

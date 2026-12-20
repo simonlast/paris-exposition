@@ -1,10 +1,23 @@
 # Paris 1925 project tracker
 
-[User feedback and reproduction notes](FEEDBACK.md) · [Work log](LOG.md)
+[Scene atlas](research/atlas/README.md) · [User feedback and reproduction notes](FEEDBACK.md) · [Work log](LOG.md)
 
 ## Active goal
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
+
+### Current assignments · M38–M39
+
+| Work | Owner | Next check |
+|---|---|---|
+| M38 · DELZA door, soffit, SIEGEL, blue boat stair | Lead | Verify the Pages revision, full route replay, GPU limits and close links. Reopen D02 under D08. |
+| Q01–Q07 and I01–I03 · western quay and boats | Boat modeler and lead | Match bow, hanging frame, upper fittings and hull proportions across dates. Prioritize outstanding passage and sculpture controls. |
+| F01 and P01 · projected canopy and Primavera | Geometry modeler and lead | Check silhouette and light gaps in near and far views separately. Compare cap and shoulders to measured contours. |
+| G06, B05 and P03–P05 · standards and Pomone front | Ornament modeler | Verify fabric attachment, motif continuity and faceted glass from a second viewpoint. |
+| D08, B01 and P06 · mixed finishes, lamp and interlocked band | Lead | Compare a flat control with a shallow pale relief and painted flowers. Recover the lamp profile and the path across each crossing. |
+| Atlas and remaining shop issues | Lead with each maker | Keep the sources, uncertainty and [review register](FEEDBACK.md) linked. Carry every unresolved detail to the next review. |
+
+Rotate reviewers after integration. The maker records the method, problems and failed trials. An independent reviewer compares source structure and detail in round one, then construction and materials from another angle in round two. Round three repeats open objections on foot and checks motion, lighting and frame pacing. Every round judges accuracy and beauty. Report a tested release separately from scene acceptance.
 
 **Working threshold** · Require two independent final judgments with at least 3/4 for every applicable technical and aesthetic criterion and at least 3.5/4 on average from each reviewer. Count no missing scores as passes. For measurable bronze silhouettes aim at 90% overlap, boundary F1 of 80% within 8 px, 10 of 11 landmarks within 16 px and at least 90% on the reserved camera. Define similarly specific measurements for other subjects before fitting. Do not transfer the bronze thresholds to an unrelated view. Inspect movement, shadows, reflections, the widest image and the least convincing detail. Keep unresolved contradictions explicit. The lead reviews the evidence before acceptance.
 

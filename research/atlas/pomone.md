@@ -1,0 +1,21 @@
+# Pomone · Au Bon Marché
+
+[Atlas](README.md) · [A47152S, 5 October](../../public/photos/full/A47152S.jpg) · [A45587S, 22 June](../../public/photos/full/A45587S.jpg) · [A47096S, 24 September](../../public/photos/full/A47096S.jpg)
+
+## Evidence
+
+In [A47152S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a5d0), rectify corners (940,741), (1503,709), (1498,1190), (940,1197) to a 534 × 435 chart. Thin angular lines bound sprays of tapered bright lozenges alternating with overlapping scales. Each scale has a small pale three-point centre and a fringe of tightly spaced, individually tapered slivers along one edge. The dark central field x215–298 y84–187 carries fine polygons but no bright fringe. The garden frieze in [A45587S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a3b6) x2040–2495 y895–1120 instead joins interlocking turns on a horizontal band. Do not transplant it onto the front.
+
+Front stair crop x800–1600 y1498–1678 shows continuous pale nosings. Dark inlays are tightly paired high on the stair and progressively farther apart toward its foot, with pale subdivisions on the central rows. Glass bevel, metal alloy, reflection strength and exact inlay material remain inferences. Preserve the changing spacing and test glints by walking across the view.
+
+## Interpretation and limits
+
+The [published section and entrance study](../pomone.md) constrain the large openings. Neither the colour of the glass nor the geometry of every small reflection can be read directly. Check the ends of the dark band against September before treating the garden pattern as closed loops. Two dated views support a light stroke crossing in front on one side and behind on the other. Test each crossing.
+
+The [east stair and gallery](../garden.md) have their own urns, chairs, turf, steps and overhanging ornaments. These steps do not establish the inlay pitch on the entrance stair. A45587S is by Roger Dumas, Département des Hauts-de-Seine, musée Albert-Kahn, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## In the simulation
+
+[Front](../../src/pomone.ts) · [Glass](../../src/pomoneLights.ts) · [Covered walk](../../src/pomoneBeds.ts) · [Garden checks](../../tests/garden.test.mjs) · [Feedback P03–P07](../../FEEDBACK.md)
+
+Compare a rectified repeat with the next bay, then inspect the cast shadow, transmission and highlights from the moving camera. A convincing outline alone cannot pass the interior pattern.

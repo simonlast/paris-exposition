@@ -1,6 +1,6 @@
 # Paris 1925
 
-[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Feedback](FEEDBACK.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
+[Open the exhibition](https://simonlast.org/paris-exposition/) · [Scene atlas](research/atlas/README.md) · [Research and image credits](research/README.md) · [Feedback](FEEDBACK.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
 
 An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
 

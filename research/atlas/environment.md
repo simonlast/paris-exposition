@@ -1,0 +1,21 @@
+# Summer afternoon · shared materials and light
+
+[Atlas](README.md) · [Sun calculation and material sources](../bridge.md) · [Feedback M01–M03, F01 and H07–H11](../../FEEDBACK.md)
+
+## Evidence and interpretation
+
+Walking uses 18 June 1925 at 18:30 local summer time. The estimated sun is 20.8° high, azimuth 282.1° true. The date comes from [A45530](../../public/photos/full/A45530.jpg). The hour, warmth, visibility and breeze are art direction. Separate archive exposures use other dates and lighting. The autochromes are useful for relative values and silhouettes but cannot supply calibrated albedo. Do not add grain from a plate to the material.
+
+For canopy structure compare [A73764X](../../public/photos/full/A73764X.jpg), [A47102S](../../public/photos/full/A47102S.jpg), [A47152S](../../public/photos/full/A47152S.jpg), [A45587S](../../public/photos/full/A45587S.jpg) and [A45534](../../public/photos/full/A45534.jpg). Distinguish avenue trees, clipped standards, trailing vines, roof baskets and flower beds. A missing building can expose trees that should be hidden. Avoid tuning the canopy to disguise a missing façade.
+
+## In the simulation
+
+[Sky](../../src/renderer/sky.ts) · [Haze](../../src/renderer/air.ts) · [Water](../../src/renderer/river.ts) · [Trees](../../src/foliage.ts) · [Clipped crowns](../../src/clippedCrown.ts) · [Paving](../../src/ground.ts) · [Material response](../../src/renderer/mineral.ts)
+
+### Vegetation experiments
+
+[Epic’s Nanite Foliage overview](https://dev.epicgames.com/documentation/unreal-engine/nanite-foliage) describes instanced geometry, distant voxel representations and hierarchical wind. [SpeedTree’s runtime LOD guide](https://docs.unity.com/en-us/speedtree-runtime-sdk/10/level-of-detail) describes distance transitions. These are engineering references. Neither system runs in this WebGL project.
+
+Test separately how the crown branches, how light transmits through individual leaves, and whether distant filtering preserves the projected amount of canopy as the camera moves. Avoid scaling up identical quads to cover holes. Keep stable attachments from wood to stem to leaf. Check overlapping transparent fragments, shadow coverage and actual GPU time before trading geometry for cutouts. Record failed trials even when one view improves.
+
+Use the same sky and crown regions for each trial. Compare bright gaps relative to local sky and canopy after equal blur, then examine the silhouette, clump spacing and near-leaf shape at full resolution. A bright fraction can match despite a repeated triangular gap. Inspect in motion for disappearing edges, synchronized wind and distant shimmer.
