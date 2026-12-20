@@ -909,3 +909,36 @@ test('Amours · all five cloth skirts clear the aisle at eye height', () => {
   }
   assert.equal(count, 5)
 })
+
+test('Délices · the fabric hangs in ten curved scallops with compatible normals', () => {
+  const scene = new T.Scene()
+  quayBoat(places.find((p) => p.kind === 'boat' && p.x < -100))
+  flush(scene, null)
+  const canopy = scene.children.find((o) => o.geometry.name === 'Poiret canopy')
+  const {
+    index,
+    attributes: { position, normal },
+  } = canopy.geometry
+  const xy = new T.Vector3(),
+    n = new T.Vector3(),
+    triangle = new T.Triangle()
+  for (let j = 0; j < index.count; j += 3) {
+    const ids = [index.getX(j), index.getX(j + 1), index.getX(j + 2)]
+    triangle.setFromAttributeAndIndices(position, ...ids)
+    triangle.getNormal(n)
+    for (const i of ids) assert.ok(xy.fromBufferAttribute(normal, i).dot(n) > 0.8)
+  }
+  // Merge seam vertices by azimuth. Measure the hanging depth as a
+  // fraction of the nearest yellow parasol diameter in A73765X.
+  const m = new T.Matrix4()
+  canopy.getMatrixAt(0, m)
+  const s = new T.Vector3().setFromMatrixScale(m)
+  const hem = new Map()
+  for (let i = 0; i < position.count; i++) {
+    const p = xy.fromBufferAttribute(position, i)
+    if (p.y < 0) hem.set(Math.atan2(p.z, p.x), ((0.081 - p.y) * s.y) / (2 * s.x))
+  }
+  const h = [...hem].sort((a, b) => a[0] - b[0]).map((entry) => entry[1])
+  assert.ok(h.length >= 60 && Math.min(...h) > 0.045 && Math.max(...h) < 0.16)
+  assert.equal(h.filter((v, i) => v > h.at(i - 1) && v > h[(i + 1) % h.length]).length, 10)
+})

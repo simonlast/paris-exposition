@@ -49,7 +49,12 @@ function paving(s: Masonry) {
             0.66 *
               Math.exp(-Math.max(0, radius - Math.abs(x)) * 3.4) *
               T.MathUtils.smoothstep(1 - z, 0, 2)
-          const base = 1 - 0.67 * Math.exp(-4 * Math.max(0, Math.hypot(x + 2.75, z + 2.13) - 0.25))
+          const base =
+            1 -
+            0.67 *
+              Math.exp(
+                -4 * Math.max(0, Math.hypot(x + 2.75, Math.max(0, Math.abs(z + 2.005) - 0.1175)) - 0.25),
+              )
           const h = spring - y + (pi / 4) * vault
           const sky = floorExposure(-z, x, radius, h, 46.893)
           positions.push(x, y, z)

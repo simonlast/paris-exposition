@@ -54,10 +54,10 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
       vec3 fill=(skyFill+sunFill)*diffuseColor.rgb;
       ${
         floor
-          ? `float gap=max(0.,length(vec2(sideM+2.75,runM-2.13))-.25);
+          ? `float gap=max(0.,length(vec2(sideM+2.75,max(0.,abs(runM-2.005)-.1175)))-.25);
         fill*=(1.-.67*exp(-4.*gap))*(1.-.66*exp(-3.4*max(0.,2.875-abs(sideM))));`
           : `// The upright screens part of the aperture from the adjoining lining.
-        float shadow=1.-smoothstep(.0,1.4,length(vec2(sideM+2.75,runM-2.13)));
+        float shadow=1.-smoothstep(.0,1.4,length(vec2(sideM+2.75,max(0.,abs(runM-2.005)-.1615))));
         fill*=mix(.59,1.,1.-smoothstep(-5.0,-2.75,atPoint.y))*(1.-.79*shadow);`
       }
       reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,fill,reach);

@@ -69,6 +69,35 @@ const lampViews = [
     ],
   },
 ]
+// Close red and yellow hems and an oblique, receding row.
+// Use the same homography and screen metrics as the net and glass.
+const hems = [
+  {
+    name: 'oak',
+    pose: { x: -95.34, z: 58.805, y: -3.58, yaw: 53.14, pitch: -21 },
+    patches: [
+      ['red', 462, 134, 484, 96],
+      ['fringe', 630, 146, 160, 68],
+      ['cloth', 530, 30, 336, 56],
+      ['water', 532, 198, 96, 28],
+    ],
+  },
+  {
+    name: 'shadow',
+    pose: { x: -84.063, z: 58.019, y: -3.58, yaw: -75.35, pitch: -14 },
+    patches: [['deck', 435, 527, 224, 120]],
+  },
+  {
+    name: 'yellow',
+    pose: { x: -116.727, z: 61.406, y: -3.71, yaw: 50.42, pitch: -22 },
+    patches: [['yellow', 452, 6, 444, 52]],
+  },
+  {
+    name: 'aisle',
+    pose: { x: -84.063, z: 58.019, y: -3.58, yaw: -75.35, pitch: -14 },
+    patches: [['row', 560, 239, 320, 44]],
+  },
+]
 const tag = process.env.NET_TAG || 'current'
 assert.match(tag, /^[a-z0-9_-]+$/i)
 const out = resolve(process.env.NET_OUT || '.test/rail', tag) + '/'
@@ -81,7 +110,7 @@ const run = {
   dpr: 1,
   time: 1500,
   step: 0.4,
-  views: [...views, ...lampViews],
+  views: [...views, ...lampViews, ...hems],
   rows: [],
   fidelity: [],
   errors: [],
@@ -166,6 +195,15 @@ try {
   assert.deepEqual(run.errors, [], 'Browser errors')
   for (const row of run.rows) {
     assert.equal(row.backPixels, 0, 'Failure to return to pose ' + JSON.stringify(row))
+    if (hems.some((v) => v.name === row.name)) {
+      assert.ok(row.detail > 0.3 && row.travel > 0.3, 'Blank or static hem ' + JSON.stringify(row))
+      // Keep the original unmasked crop and specular water control in the report.
+      // Their pitch residuals exceed the fabric limit even with no fringe drawn.
+      const unstable = row.tileOver4Pct >= 14 || row.over12Pct >= 14
+      if (row.patch === 'red' || row.patch === 'water') {
+        if (unstable) console.warn('Water in frame, above cloth threshold', row)
+      } else assert.ok(!unstable, 'Hem shimmer ' + JSON.stringify(row))
+    }
     if (row.patch === 'net')
       assert.ok(row.detail > 0.3 && row.travel > 0.3, 'Blank or static net ' + JSON.stringify(row))
     if (lampViews.some((v) => v.name === row.name)) {
@@ -246,6 +284,45 @@ function sequence({ name, pose, axis, patches, time, step }) {
     const inv = pv.clone().invert()
     return [frames[i], frames[i + 2]].map((f) => f.pv.clone().multiply(inv).elements)
   })
+  // Include every 4px tile intersecting the physical cloth in any of
+  // the nine projections. The opaque mesh covers the transparent gaps,
+  // and the extra 1px around it covers antialiasing at the outline.
+  function clothTiles(x, y, w, h) {
+    const mask = context(w / 4, h / 4)
+    mask.scale(0.25, 0.25)
+    mask.lineWidth = 2
+    mask.lineJoin = 'round'
+    const point = window.currentCamera.position.clone()
+    const instance = window.currentCamera.matrixWorld.clone()
+    window.railScene.traverse((mesh) => {
+      if (mesh.geometry?.name !== 'Poiret canopy') return
+      const {
+        index,
+        attributes: { position },
+      } = mesh.geometry
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, instance)
+        instance.premultiply(mesh.matrixWorld)
+        for (const { pv } of frames) {
+          const m = pv.clone().multiply(instance)
+          for (let k = 0; k < index.count; k += 3) {
+            mask.beginPath()
+            for (let j = k; j < k + 3; j++) {
+              point.fromBufferAttribute(position, index.getX(j)).applyMatrix4(m)
+              if (Math.abs(point.z) > 1) break
+              mask.lineTo(((point.x + 1) * W) / 2 - x, ((1 - point.y) * H) / 2 - y)
+              if (j === k + 2) {
+                mask.closePath()
+                mask.fill()
+                mask.stroke()
+              }
+            }
+          }
+        }
+      }
+    })
+    return mask.getImageData(0, 0, w / 4, h / 4).data.filter((value, i) => i % 4 === 3)
+  }
   const sheet = context(
     width * 4,
     patches.reduce((n, p) => n + p[4] + 26, 0),
@@ -255,14 +332,23 @@ function sequence({ name, pose, axis, patches, time, step }) {
   sheet.fillStyle = 'white'
   sheet.font = '13px sans-serif'
   let line = 0
+  const cloth = []
   const rows = patches.map(([patch, x, y, w, h], k) => {
-    const { stats, peaks } = window.residuals(
+    const args = [
       frames.map((f) => f.pixels[k].luma),
       warps,
       [start, end].map((f) => f.pixels[k].luma),
       [x, y, w, h, pad],
       [W, H],
-    )
+    ]
+    const { stats, peaks } = window.residuals(...args)
+    if (patch === 'red') {
+      const tiles = clothTiles(x, y, w, h)
+      const coverage = tiles.filter(Boolean).length / tiles.length
+      if (coverage < 0.5 || coverage > 0.95) throw Error('Unexpected canopy coverage: ' + coverage)
+      const hem = window.residuals(...args, tiles)
+      cloth.push({ name, axis, patch: 'allFabric', coverage, ...hem.stats })
+    }
     const heat = sheet.createImageData(w, h)
     for (let p = 0; p < peaks.length; p++) {
       heat.data[4 * p] = heat.data[4 * p + 1] = heat.data[4 * p + 2] = peaks[p] * 4
@@ -279,7 +365,7 @@ function sequence({ name, pose, axis, patches, time, step }) {
     line += 26 + h
     return { name, axis, patch, ...stats }
   })
-  return { rows, image: sheet.canvas.toDataURL().split(',')[1] }
+  return { rows: rows.concat(cloth), image: sheet.canvas.toDataURL().split(',')[1] }
 }
 
 // Draw a physical reference with the same eye, shadow setup and walk light.

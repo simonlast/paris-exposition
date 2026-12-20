@@ -1,10 +1,13 @@
 // This function also runs verbatim in Chrome. frames contain luma arrays, one pair
 // of column-major NDC-to-neighbour transforms per interior phase, and two returns.
-export function residuals(frames, warps, returns, rect, viewport) {
+export function residuals(frames, warps, returns, rect, viewport, tiles) {
   const [W, H] = viewport
   const [left, top, w, h, pad] = rect
   const stride = w + 2 * pad
   if (w % 4 || h % 4 || !pad) throw Error('Use padded 4px tiles')
+  if (tiles && tiles.length !== (w * h) / 16) throw Error('Wrong tile mask size')
+  const pixels = tiles ? tiles.filter(Boolean).length * 16 : w * h
+  if (!pixels) throw Error('Empty motion sample')
   const hist = new Uint32Array(256),
     tileHist = new Uint32Array(256)
   const peaks = new Float32Array(w * h)
@@ -37,6 +40,7 @@ export function residuals(frames, warps, returns, rect, viewport) {
     const [before, after] = warps[f - 1]
     for (let row = 0; row < h; row += 4)
       for (let col = 0; col < w; col += 4) {
+        if (tiles && !tiles[(row * w) / 16 + col / 4]) continue
         let tile = 0
         for (let j = row; j < row + 4; j++)
           for (let i = col; i < col + 4; i++) {
@@ -72,7 +76,7 @@ export function residuals(frames, warps, returns, rect, viewport) {
     for (let i = 0; i < hist.length; i++) if ((count += hist[i]) >= n * p) return i
     throw Error('Invalid samples')
   }
-  const n = w * h * (frames.length - 2),
+  const n = pixels * (frames.length - 2),
     round = (x) => +x.toFixed(4)
   return {
     peaks,
@@ -84,8 +88,8 @@ export function residuals(frames, warps, returns, rect, viewport) {
       tileMean: round((tileMean * 16) / n),
       tileP99: pct(tileHist, n / 16, 0.99),
       tileOver4Pct: round((1600 * coherent) / n),
-      detail: round(spatial / (w * h)),
-      travel: round(travel / (w * h)),
+      detail: round(spatial / pixels),
+      travel: round(travel / pixels),
       backMax: round(backMax),
       backPixels,
     },

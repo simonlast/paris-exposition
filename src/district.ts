@@ -1,3 +1,4 @@
+import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
 import { britishSide } from './britishSide.ts'
@@ -39,7 +40,7 @@ export function district(
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
-  let canvas: T.MeshStandardMaterial | undefined
+  let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<T.Texture, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
@@ -57,12 +58,10 @@ export function district(
       return
     }
     if (obj.geometry.name === 'Poiret canopy') {
-      if (!canvas) {
-        canvas = (obj.material as T.MeshStandardMaterial).clone()
-        canvas.side = T.DoubleSide
-        canvas.roughness = 0.94
-      }
-      obj.material = canvas
+      canopy ??= canopyFinish(obj.material as T.MeshStandardMaterial)
+      obj.material = canopy.canvas
+      obj.customDepthMaterial = canopy.depth
+      return
     }
     const name = obj.geometry.name
     if (name === 'Amours arch' || name === 'Poiret deck') {

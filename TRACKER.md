@@ -359,6 +359,6 @@ M28 released as a study at 38106c8c599b. All 61 shared views, 80 layouts and 20 
 
 - [x] Separate long-distance depth precision from surface errors. Test all foreground distances, both matrices on exit and cropped pairs.
 - [ ] Check the single western casting against two 1925 photographs and four later views. Test supports, closed components, front and side projections, lighting and material at eye height. Include the withheld marks and omissions.
-- [ ] Recheck the deeper support in the southwest arch. Verify the paving, contact and brightness profile.
+- [x] Recheck the deeper support in the southwest arch. Verify the paving, contact and brightness profile.
 - [ ] Resolve canopy shadow bands, review the red and yellow hems in motion and isolate the river beneath the red hem. Check water against an oversampled reference.
 - [ ] Repeat performance, technical and aesthetic review. No pass without three rounds and the existing score thresholds.

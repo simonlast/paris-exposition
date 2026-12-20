@@ -351,7 +351,8 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
   return g.finish(root, mat)
 }
 export function support(g: Masonry) {
-  // Visible inner square support on the left. No inference about the hidden top.
+  // The visible upright projects farther toward the outer face than a square section.
+  // Keep its edge in the bore and extend the lower steps to carry it.
   for (const [y, w, h] of [
     [0, 0.42, 0.1],
     [0.097, 0.38, 0.06],
@@ -360,6 +361,6 @@ export function support(g: Masonry) {
     [0.274, 0.354, 0.048],
     [0.321, 0.227, 3.52],
   ])
-    g.block(-2.75, -5.25 + y, -2.13, w, h, w, 0.007, y < 0.3 ? 0.77 : 0.058)
-  g.block(-2.75, -6.1, -2.13, 0.425, 0.87, 0.43, 0.014, 0.125)
+    g.block(-2.75, -5.25 + y, -2.005, w, h, 0.55 + (w - 0.227) * 0.55, 0.007, y < 0.3 ? 0.77 : 0.058)
+  g.block(-2.75, -6.1, -2.005, 0.425, 0.87, 0.66, 0.014, 0.125)
 }

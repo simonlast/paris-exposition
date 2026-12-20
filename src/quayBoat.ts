@@ -41,38 +41,61 @@ function hull() {
 // Render the same membrane from above and below. A second skin would
 // double the triangles and put two shadow casters in the same plane.
 function canopy() {
-  // A73765X (218–495, 1003–1101). The skirt is about 14% of the diameter.
-  // Two panels across each gore, four at the hem. Split the normal at the seam.
-  const positions: number[] = [],
+  // In A73765X the first yellow cap rises ~60 px in 277. Its hem
+  // hangs another 19–39 px, spanning five lobes across the visible half.
+  const positions: number[] = [0, 0.52, 0],
+    normals: number[] = [0, 1, 0],
     indices: number[] = []
-  const stitch = (a: number, b: number, c: number) => indices.push(a, c, b)
-  positions.push(0, 0.52, 0)
+  const add = (a: number, r: number, y: number, tilt: number, twist = 0) => {
+    positions.push(r * Math.cos(a), y, r * Math.sin(a))
+    const n = new T.Vector3(Math.cos(a + twist), tilt, Math.sin(a + twist)).normalize()
+    normals.push(n.x, n.y, n.z)
+  }
+  // Keep the apex and ribs. Derive the cloth normals from the curved
+  // profile y = .52 - .05 r - .39 r² instead of averaging unequal faces.
+  const step = Math.PI / 10
+  for (let j = 0; j < 10; j++) add(j * 2 * step, 0.54, 0.379, 1 / 0.471)
+  for (let j = 0; j < 20; j++) add(j * step, 1 - 0.012 * (j % 2), 0.089 - 0.013 * (j % 2), 1 / 0.83)
+  // Independent normals at the crease. Use three short chords per half lobe
+  // to carry the slack along the hanging edge.
+  // Extra endpoints close the UV seam. X counts fringe intervals,
+  // Y measures height above the scalloped bottom in metres.
+  const uv = Array.from({ length: 31 * 2 }, (_, i) => (i % 2 ? 0.35 : 0))
+  for (let j = 0; j <= 20; j++) {
+    const y = 0.089 - 0.013 * (j % 2)
+    add((j % 20) * step, 1 - 0.012 * (j % 2), y, 0.09)
+    uv.push(j * 4.5, 0.81 * (y + 0.042 + 0.134 * (j % 2)))
+  }
+  for (let j = 0; j <= 60; j++) {
+    uv.push(j * 1.5, 0)
+    const a = ((j % 60) * step) / 3
+    const span = Math.sin(((j % 6) * Math.PI) / 6)
+    const sag = span * (0.72 + 0.28 * span)
+    const drop = 0.134 + 0.007 * Math.cos(3 * a) - 0.005 * Math.cos(7 * a)
+    const fold = 15 * a + 0.46 * Math.sin(3 * a)
+    const radius = 0.998 - 0.01 * sag + 0.008 * Math.cos(fold)
+    add(a, radius, -0.042 - drop * sag, 0.023 * Math.cos(fold), 0.12 * Math.sin(fold))
+  }
+  for (let j = 0; j < 10; j++) {
+    const a = 1 + j,
+      b = 1 + ((j + 1) % 10)
+    const i = 11 + j * 2,
+      n = 11 + ((j * 2 + 2) % 20)
+    indices.push(0, b, a, a, i + 1, i, a, b, i + 1, b, n, i + 1)
+  }
   for (let j = 0; j < 20; j++) {
-    const a = (Math.PI * j) / 10,
-      b = (Math.PI * (j + 0.5)) / 10
-    const fold = (j % 2) * 0.017
-    for (const [r, y, t] of [
-      [0.54, 0.398 - fold, a],
-      [1, 0.09 - fold, a],
-      [1, 0.09 - fold, a],
-      [1.005 - fold, -0.02 - (j % 2) * 0.166, a],
-      [1.015, -0.135, b],
-    ])
-      positions.push(Math.cos(t) * r, y, Math.sin(t) * r)
-    const i = 1 + j * 5,
-      n = 1 + ((j + 1) % 20) * 5
-    stitch(0, i, n)
-    stitch(i, i + 1, n)
-    stitch(n, i + 1, n + 1)
-    stitch(i + 2, i + 3, i + 4)
-    stitch(i + 2, i + 4, n + 2)
-    stitch(n + 2, i + 4, n + 3)
+    const a = 31 + j,
+      b = a + 1
+    const i = 52 + j * 3,
+      n = i + 3
+    indices.push(a, i + 1, i, a, i + 2, i + 1, a, b, i + 2, b, n, i + 2)
   }
   const g = new T.BufferGeometry()
   g.name = 'Poiret canopy'
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(indices)
-  g.computeVertexNormals()
   return g
 }
 

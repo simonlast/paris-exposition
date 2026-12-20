@@ -55,3 +55,16 @@ test('Recover native edge contrast after linear supersample resolve', () => {
   assert.equal(fidelity(blurred, truth, 4, 4).bias, 0)
   assert.throws(() => fidelity(new Uint8Array(64), truth, 4, 4), /Empty/)
 })
+
+test('Projected cloth coverage counts every selected tile, including the last', () => {
+  const tiles = new Uint8Array((rect[2] * rect[3]) / 16)
+  const flash = frames.map((p) => p.slice())
+  const selected = () => residuals(flash, warps, backs, rect, [W, H], tiles).stats
+  assert.throws(selected, /Empty motion/)
+  for (let y = 16; y < 20; y++) for (let x = 48; x < 52; x++) flash[4][y * 56 + x] += 32
+  tiles[tiles.length - 1] = 1
+  assert.equal(selected().backPixels, 16)
+  assert.ok(selected().tileOver4Pct > 14 && selected().over12Pct > 14)
+  tiles.fill(1)
+  assert.deepEqual(selected(), check(flash))
+})
