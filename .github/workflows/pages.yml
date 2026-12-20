@@ -47,7 +47,7 @@ jobs:
           path: dist
   deploy:
     needs: check
-    if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
