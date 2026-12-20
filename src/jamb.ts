@@ -28,7 +28,7 @@ export function section(t: number): [number, number][] {
     [0.07, flute(0.07)],
   ]
 }
-export function jamb(side: number) {
+export function jamb(side: number, rolls = 2) {
   const xyz: number[] = [],
     index: number[] = [],
     honed: number[] = []
@@ -55,7 +55,8 @@ export function jamb(side: number) {
       }
     }
   }
-  for (const centre of [1.66, 2.24]) {
+  for (let i = 0; i < rolls; i++) {
+    const centre = 1.66 + 0.58 * i
     // Keep a round tangent on each flank and a hard normal on the lips.
     const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows))
     for (let k = 0; k < 8; k++) {
@@ -80,9 +81,10 @@ export function jamb(side: number) {
     strip(1, 60, (u) => [centre + 0.286 + 0.008 * u, 0.09], 0.38)
     strip(1, 60, (u) => [centre + 0.294 + 0.216 * u, 0.09 - 0.064 * u])
   }
-  for (const x of [1.59, 2.75]) strip(1, 60, (u) => [x, 0.026 - 0.21 * (x < 2 ? 1 - u : u)])
+  for (const x of [1.59, 1.59 + rolls * 0.58])
+    strip(1, 60, (u) => [x, 0.026 - 0.21 * (x < 2 ? 1 - u : u)])
   const g = new T.BufferGeometry()
-  g.name = 'DELZA · carved jamb'
+  g.name = 'Boutiques · carved jamb'
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setAttribute('honed', new T.Float32BufferAttribute(honed, 1))
   g.setIndex(index)

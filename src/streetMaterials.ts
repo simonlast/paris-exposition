@@ -205,10 +205,10 @@ export async function streetMaterials() {
   const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
-    acropole: showcase(8.18, -24.125),
-    delza: showcase(11.25, -6.69, smudge),
+    acropole: showcase(8.18, -24.125, { exposure: 1 }),
+    delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
-    lina: showcase(-11.25, 6.335),
+    lina: showcase(-11.25, 6.335, { exposure: 0.43, blur: 1.08 }),
   }
   return {
     glass,
@@ -300,7 +300,11 @@ export function shopGlass(side: number) {
 
 // Each faceted showcase has several pane normals. A shared local radiance
 // probe gives the facets different reflections, without a camera per pane.
-export function showcase(x: number, z: number, imperfections?: T.Texture) {
+export function showcase(
+  x: number,
+  z: number,
+  { exposure, blur = 0, imperfections }: { exposure: number; blur?: number; imperfections?: T.Texture },
+) {
   const curved = !!imperfections
   const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
     generateMipmaps: true,
@@ -318,6 +322,8 @@ export function showcase(x: number, z: number, imperfections?: T.Texture) {
     depthWrite: false,
     uniforms: {
       surface: { value: imperfections },
+      exposure: { value: exposure },
+      blur: { value: blur },
       env: { value: target.texture },
       centre: { value: camera.position },
     },
@@ -328,7 +334,7 @@ export function showcase(x: number, z: number, imperfections?: T.Texture) {
     n=normalize(mat3(t)*normal);
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
-    fragmentShader: `uniform sampler2D surface; uniform samplerCube env;uniform vec3 centre;
+    fragmentShader: `uniform sampler2D surface; uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre;
    varying vec3 p,n;
    void main(){
     vec3 eye=normalize(p-cameraPosition);
@@ -345,8 +351,8 @@ export function showcase(x: number, z: number, imperfections?: T.Texture) {
     }
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : '0.'}).rgb;
-    if(abs(centre.z)<8.)col*=.43;
+    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : 'blur'}).rgb;
+    col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
     ${

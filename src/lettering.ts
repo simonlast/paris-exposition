@@ -9,12 +9,19 @@ const box = (x: number, y: number, w: number, h: number) =>
   path([x, y, x + w, y, x + w, y + h, x, y + h])
 function letter(c: string, t: number, wide: boolean, thin: boolean) {
   const v = wide ? 0.208 : t,
-    h = wide ? 0.12 : thin ? 0.065 : t * 0.62
+    h = wide ? 0.12 : thin ? 0.073 : t * 0.62
   function oval(inset: number) {
     const shape = new T.Shape()
     const r = 0.5 - inset,
       top = 1 - inset * 0.36,
       bottom = inset * 0.36
+    if (thin) {
+      shape.absellipse(0.5, 0.81, r, 0.19 - (0.066 * inset) / 0.174, 0, Math.PI, false, 0)
+      shape.lineTo(inset, 0.19)
+      shape.absellipse(0.5, 0.19, r, 0.19 - (0.066 * inset) / 0.174, Math.PI, Math.PI * 2, false, 0)
+      shape.closePath()
+      return shape
+    }
     shape.moveTo(inset, 0.191)
     shape.lineTo(inset, 0.809)
     shape.bezierCurveTo(inset, top, 0.5 - r * 0.45, top, 0.5, top)
@@ -97,13 +104,34 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
       return [
         upright,
         box(1 - v, 0, v, 1),
-        path([v, 1, 0.5, 0.28, 1 - v, 1, 1 - v, 0.77, 0.54, 0.04, 0.46, 0.04, v, 0.77]),
+        path([
+          v,
+          1,
+          0.5,
+          thin ? 0.218 : 0.28,
+          1 - v,
+          1,
+          1 - v,
+          0.77,
+          0.54,
+          thin ? 0.006 : 0.04,
+          0.46,
+          thin ? 0.006 : 0.04,
+          v,
+          0.77,
+        ]),
       ]
     case 'N':
       return [upright, box(1 - v, 0, v, 1), path([v, 1, 1 - v, 0.23, 1 - v, 0, v, 0.77])]
     case 'T':
       return [box(0.5 - v / 2, 0, v, 1 - h), box(0, 1 - h, 1, h)]
     case 'U':
+      if (thin)
+        return [
+          box(0, 0.19, v, 0.81),
+          box(1 - v, 0.19, v, 0.81),
+          ring(0.5, 0.19, 0.5, 0.19, Math.PI, 2 * Math.PI),
+        ]
       return [
         box(0, 0.3, v, 0.7),
         box(1 - v, 0.3, v, 0.7),
@@ -126,7 +154,25 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
 }
 export function inscription(text: string, thin = false) {
   const wide = text === 'L ACROPOLE',
-    t = thin ? 0.145 : 0.15
+    t = thin ? 0.174 : 0.15
+  // A47154, native 2560 × 1900. Back-project the two side bearings
+  // of each glyph onto the letter plane before normalizing the word.
+  const measured =
+    text === 'LINA MOUTON'
+      ? [
+          [0, 0.215],
+          [0.256, 0.314],
+          [0.365, 0.601],
+          [0.635, 0.901],
+          [1.092, 1.437],
+          [1.49, 1.752],
+          [1.797, 2.054],
+          [2.1, 2.342],
+          [2.38, 2.635],
+          [2.674, 2.933],
+        ]
+      : undefined
+  let glyph = 0
   const outlines: T.Shape[] = []
   let offset = 0
   for (const c of text) {
@@ -137,9 +183,19 @@ export function inscription(text: string, thin = false) {
     // A47154. The L has a short foot, and the M takes more space than
     // the adjoining condensed capitals.
     const width = thin ? (c === 'L' ? 0.75 : c === 'M' ? 1.27 : 1) : 1
-    const shapes = letter(c, t, wide, thin)
+    const shapes = letter(c, thin && c === 'M' ? 0.144 : t, wide, thin)
+    const interval = measured?.[glyph++]
     for (const shape of shapes) {
-      const move = (a: T.Vector2[]) => a.map((p) => new T.Vector2(p.x * width + offset, p.y))
+      const move = (a: T.Vector2[]) =>
+        a.map(
+          (p) =>
+            new T.Vector2(
+              interval
+                ? interval[0] + (p.x * (interval[1] - interval[0])) / (c === 'I' ? t : 1)
+                : p.x * width + offset,
+              p.y,
+            ),
+        )
       const translated = new T.Shape(move(shape.getPoints(10)))
       translated.holes = shape.holes.map((p) => new T.Path(move(p.getPoints(10))))
       outlines.push(translated)

@@ -278,3 +278,9 @@ Release 69fc6cc69884 passed 88 unit tests, desktop and touch interactions, visib
 ### M9 measurement
 
 The [paired contour check](research/registration.md) makes a useful distinction between covering the photographed edges and adding many unsupported edges. At 512 px, British front improved 60.3→73.8 and Acropole 59.0→68.7 after subtracting the displaced controls. The controls alone often get more than 40% raw agreement. A bright sky, close vegetation or different plate border can still bias this comparison. Never use the number by itself to accept a scene.
+
+### M9 · Lina Mouton
+
+A47154 crops the L at the jamb. The early sketch treated that as a graphic problem and showed the upright from too many angles. A ray from the camera now meets stone first at three points on the upright and reaches the foot directly. Walking in front reveals the whole raised letter. Eight projected points on the glazing and lettering must stay below 9 px RMS and 16 px maximum on the 2560 px plate. The first lower corner missed by 17 px and led to a 64 mm sill correction.
+
+The R2 display read as flat and the R3 plinth intersected the surround. R4 split the two panes and rebuilt the leaded bands as individually bevelled pieces. R5 split the garments, shelf shading and narrow stands from the probe. Two critics gave the sign up to 3.6/4 technical but the display as little as 2.6 for appearance. They found the train too symmetrical and the side cuts missing. R6 wrapped four physical cuts around the corner, but the wall backing reached into the opening. R7 trimmed it back. Recheck the bodice, eave spot, glass at grazing angles and lack of convincing texture. Colour, textile folds and supports are inferences. No people or simulated mannequin anatomy were introduced.

@@ -1,3 +1,4 @@
+import { linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
@@ -114,7 +115,7 @@ export function workshop(put: Put, m: Finishes) {
     }
     put(
       names.get(name)!,
-      color === ivory ? opal : bronze,
+      color === ivory || name === 'LINA MOUTON' ? opal : bronze,
       color,
       x,
       y,
@@ -449,29 +450,8 @@ export function workshop(put: Put, m: Finishes) {
       for (const [x, y] of mark.ends) mount(ball, m.gold, gold, x, 3.13 + y, 0.216, 0.014, 0.014, 0.01)
       delzaWindow(put, m)
     } else {
-      put(plane, m.glass.lina.material, 0xffffff, 0, 1.38, -0.035, width - 0.05, 2.24, 1)
-      put(cube, bronze, black, 0, 0.334, -0.048, width, 0.201, 0.1)
-      for (const x of [-width / 2 + 0.045, -0.688, width / 2 - 0.045])
-        put(cube, bronze, black, x, 1.29, 0, 0.057, 2.25, 0.063)
-      for (const y of [0.411, 2.431, 3.984]) put(cube, bronze, black, 0, y, 0, width, 0.071, 0.083)
-      put(cube, bronze, 0x8d7e69, 0, 3.2, -0.058, 2.945, 1.51, 0.079)
-      for (const y of [2.673, 3.689])
-        for (let j = -4; j <= 4; j++)
-          put(
-            cube,
-            bronze,
-            0x231e19,
-            j * 0.31,
-            y,
-            0.004,
-            0.052,
-            0.655,
-            0.037,
-            0,
-            (j % 2 ? 1 : -1) * 0.58,
-          )
-      put(cube, bronze, 0x332d25, 0, 3.129, 0.008, 2.838, 0.636, 0.08)
-      text('LINA MOUTON', 0, 3.129, 0.054, 2.788, 0.588)
+      linaWindow(put, m, plane)
+      text('LINA MOUTON', 0, 3.136, -0.054, 2.875, 0.56, 0xb9c0c9)
     }
   }
   return { text, room, acropole, endShop }

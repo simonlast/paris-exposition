@@ -246,14 +246,32 @@ function block(
     const half = delza ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 - half
     for (const i of both) {
-      put(cube, stucco, plaster, i * (half + jamb / 2), 2.029, delza ? -0.427 : -0.27, jamb, 4.21, 0.496)
+      put(
+        cube,
+        stucco,
+        plaster,
+        i * (half + jamb / 2),
+        2.029,
+        delza || lina ? -0.427 : -0.27,
+        jamb,
+        4.21,
+        0.496,
+      )
       const centre = i * (half + jamb / 2)
       if (delza) {
         put(cube, stucco, 0xb1a698, centre, 0.302, -0.224, jamb + 0.065, 0.267, 0.66)
         put(cube, stucco, 0xd8cdbd, centre, 0.442, -0.222, jamb + 0.07, 0.018, 0.674)
         put(cube, stucco, 0x9c9385, centre, 0.145, -0.202, jamb + 0.11, 0.09, 0.74)
+      } else if (lina) {
+        put(cube, stucco, 0xc4baaa, centre + 0.035 * i, 0.32, -0.145, jamb + 0.053, 0.306, 0.568)
+        put(cube, stucco, 0xe1dacc, centre + 0.043 * i, 0.479, -0.144, jamb + 0.081, 0.024, 0.607)
+        put(cube, stucco, 0xb8b0a2, centre + 0.04 * i, 0.171, -0.135, jamb + 0.08, 0.075, 0.633)
       } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
-      if (delza) {
+      if (lina) {
+        // A47154 shares the wave cuts but has a narrower opening.
+        const scale = jamb / (2.75 - 1.59)
+        put(carvedJamb(i), m.jambStone, plaster, 2.75 * (1 - scale) * i, 0, 0, scale, 1, 1)
+      } else if (delza) {
         put(carvedJamb(i), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
       } else {
         const pitch = jamb / 5
@@ -317,31 +335,37 @@ function block(
         const step = k * s * dir
         const delzaReturn = side === 1 && z === -6.75
         // Stop the side wall behind the rearmost surface of the carving.
+        const linaReturn = side === -1 && z === 6.75 && dir === 1
         const setback = delzaReturn ? returnSetback : 0
-        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : 1.226
+        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : linaReturn ? 1.09 : 1.226
         put(
           cube,
           stucco,
           wall,
           step * ((returnLength + setback) / 2),
           2.036,
-          -depth / 2 - 0.015,
+          -depth / 2 - (linaReturn ? 0.16 : 0.015),
           returnLength - setback,
           4.104,
           depth,
         )
-        for (let j = 0; j < 8; j++)
-          put(
-            column,
-            stucco,
-            wall,
-            step * (0.17 + j * 0.33 + (j === 0 ? setback / 2 : 0)),
-            2.21,
-            -0.049,
-            0.169 - (j === 0 ? setback / 2 : 0),
-            3.81,
-            0.116,
-          )
+        if (linaReturn) {
+          // A47154 shows the wave cuts continuing around the street corner.
+          const scale = (returnLength - 0.12) / (4 * 0.58)
+          put(carvedJamb(step, 4), m.jambStone, wall, step * (0.12 - 1.59 * scale), 0, 0, scale, 1, 1)
+        } else
+          for (let j = 0; j < 8; j++)
+            put(
+              column,
+              stucco,
+              wall,
+              step * (0.17 + j * 0.33 + (j === 0 ? setback / 2 : 0)),
+              2.21,
+              -0.049,
+              0.169 - (j === 0 ? setback / 2 : 0),
+              3.81,
+              0.116,
+            )
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
         put(cube, stucco, ivory, step * 1.39, 4.174, -0.037, 2.802, 0.132, 0.32)
       }
