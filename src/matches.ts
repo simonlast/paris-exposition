@@ -11,6 +11,8 @@ export type Match = View & {
   fov: number
   shift: number
   eye: number
+  // Centre the sun map on the subject when it lies beyond the foreground.
+  shadowTarget?: [x: number, z: number]
 }
 export const matches: Match[] = [
   {
@@ -57,6 +59,7 @@ export const matches: Match[] = [
   },
   {
     id: '751',
+    shadowTarget: [-10, 5],
     name: 'Quai · Rol',
     x: -48.749772,
     z: 79.259918,
@@ -71,6 +74,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A73764X',
+    shadowTarget: [0, 10],
     name: 'Invalides',
     x: -225,
     z: 31.385607,

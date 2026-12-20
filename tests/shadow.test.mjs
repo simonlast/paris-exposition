@@ -21,7 +21,7 @@ function fixture(size) {
   const direction = sunAt(169, 17.5, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
   function draw(v, photo = false) {
-    const refresh = update(v, photo)
+    const refresh = update(v, photo ? v : undefined)
     if (refresh) {
       scene.updateMatrixWorld()
       sun.shadow.updateMatrices(sun)
@@ -79,3 +79,28 @@ test('Flight covers the bridge and archive crops retain the detailed DELZA map',
   assert.ok(draw(photo, false))
   assert.equal(focus.z, 1)
 })
+
+for (const [id, day, hour] of [
+  ['751', 111, 15.15],
+  ['A73764X', 132, 14.5],
+]) {
+  test(id + ' · both abutments receive direct shadows in the matched photograph', () => {
+    const { draw, sun } = fixture(2048)
+    const m = matches.find((m) => m.id === id)
+    const d = sunAt(day, hour, 48.863646, 2.313536, 4)
+    sun.position.copy(d).multiplyScalar(270)
+    assert.ok(draw(m, true))
+    for (const x of [-38, 20])
+      for (const y of [-8, 24])
+        for (const z of [-70, 70]) {
+          const uv = new T.Vector3(x, y, z).applyMatrix4(sun.shadow.matrix)
+          assert.ok(
+            uv.toArray().every((t) => t > 0.005 && t < 0.995),
+            JSON.stringify({ x, y, z, uv }),
+          )
+        }
+    assert.equal(draw(m, true), false)
+    assert.ok(draw(m))
+    assert.equal(sun.shadow.camera.right, 48)
+  })
+}

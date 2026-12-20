@@ -229,7 +229,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       detailSun.update(renderer, scene, sun)
       probe?.end()
     }
-    if (updateShadow(v, !!lens)) {
+    if (updateShadow(v, lens)) {
       sun.updateMatrixWorld()
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true

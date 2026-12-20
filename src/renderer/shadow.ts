@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Match } from '../matches'
 import type { View } from '../model'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
@@ -50,7 +51,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     cy = 0,
     cz = 0
   let wasPhoto = false
-  return (v: View, photo: boolean) => {
+  return (v: View, lens?: Match) => {
+    const photo = !!lens
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = photo !== wasPhoto || incoming.distanceToSquared(direction) > 1e-16
     wasPhoto = photo
@@ -64,7 +66,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       // Plates are static. Keep the original framing and fine bias for crops.
       const bridge = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
       r = bridge ? (v.z > -36 && v.z < 14 ? 22 : 47) : v.y > 16 ? 152 : 96
-      if (bridge) ground.set(0, 0, Math.round(v.z / 12) * 12)
+      if (lens?.shadowTarget) ground.set(lens.shadowTarget[0], 0, lens.shadowTarget[1])
+      else if (bridge) ground.set(0, 0, Math.round(v.z / 12) * 12)
       else {
         const a = (v.yaw * Math.PI) / 180
         ground.set(v.x + Math.sin(a) * 24, 0, v.z - Math.cos(a) * 24)
