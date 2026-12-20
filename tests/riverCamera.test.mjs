@@ -2,7 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
-import { riverBehindDeck, reflectCamera, waterLevel, mirrorScale } from '../src/renderer/riverCamera.ts'
+import {
+  deckHidesBox,
+  riverBehindDeck,
+  reflectCamera,
+  waterLevel,
+  mirrorScale,
+} from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground.ts'
 import { rad, deck, groundHeight } from '../src/model.ts'
 
@@ -103,4 +109,50 @@ test('Along the avenue every ray to the open channel crosses the deck first', ()
             }
         }
   assert.ok(cases >= 10)
+})
+
+test('Reflected shop bounds stay behind the physical slab, including the corners of the far face', () => {
+  // Match the 2.03 m deck segments, including their local inclination.
+  const point = new T.Vector3()
+  const ray = new T.Ray()
+  const plane = new T.Plane(new T.Vector3(0, 1, 0), -0.65)
+  let hits = 0,
+    misses = 0
+  const sign = new T.Box3(new T.Vector3(10.55, 3.65, -6.98), new T.Vector3(11.95, 5.04, -6.97))
+  assert.ok(deckHidesBox(new T.Vector3(-103, -23, 10), sign))
+  assert.ok(!deckHidesBox(new T.Vector3(-103, 7, 10), sign))
+  assert.ok(!deckHidesBox(new T.Vector3(-250, -23, 10), sign))
+  const size = new T.Vector3(3.4, 1.6, 2.75)
+  for (const from of [-125, -103, -31, 17, 108])
+    for (const z of [-60, 10, 42])
+      for (const y of [-17, -23, -47]) {
+        const eye = new T.Vector3(from, y, z)
+        for (const x of [-18, -11, 1, 11, 18])
+          for (let end = -60; end <= 60; end += 4)
+            for (const h of [1, 3, 5, 9]) {
+              const box = new T.Box3().setFromCenterAndSize(new T.Vector3(x, h, end), size)
+              if (!deckHidesBox(eye, box)) {
+                misses++
+                continue
+              }
+              assert.ok(box.min.y > 0.65)
+              for (let k = 0; k < 8; k++) {
+                point.set(
+                  (k & 1 ? box.min : box.max).x,
+                  (k & 2 ? box.min : box.max).y,
+                  (k & 4 ? box.min : box.max).z,
+                )
+                ray.set(eye, point.sub(eye).normalize())
+                assert.ok(ray.intersectPlane(plane, point))
+                const centre = Math.floor(point.z / 2) * 2 + 1
+                point.sub(new T.Vector3(0, deck(0, centre) - 0.435, centre))
+                point.applyAxisAngle(new T.Vector3(1, 0, 0), -centre * 0.00056)
+                assert.ok(
+                  Math.abs(point.x) < 20 && Math.abs(point.y) < 0.435 && Math.abs(point.z) < 1.015,
+                )
+                hits++
+              }
+            }
+      }
+  assert.ok(hits > 35000 && misses > 5000)
 })

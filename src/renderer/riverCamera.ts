@@ -3,6 +3,7 @@ import * as T from 'three'
 export const waterLevel = -8
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
+export const riverMirrors = new WeakSet<T.Camera>()
 const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
 const plane = new T.Plane(),
   clip = new T.Vector4(),
@@ -11,6 +12,7 @@ const plane = new T.Plane(),
 // The walking and plate cameras have no roll. Mirroring their pitch also
 // mirrors the vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera) {
+  riverMirrors.add(mirror)
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
@@ -64,4 +66,22 @@ export function riverBehindDeck(eye: T.PerspectiveCamera) {
   const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
   const reach = (run * (y - 0.8)) / (y - waterLevel)
   return Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43
+}
+
+// At y=.65 the deck contains a solid 38 × 86 m rectangle. The virtual eye
+// looks up from below the river, with its near plane on the water. Both
+// depth endpoints of the box must project inside that rectangle. Each
+// lateral extremum is monotone in depth so this covers all eight corners.
+export function deckHidesBox(eye: T.Vector3, box: T.Box3) {
+  const { min, max } = box
+  const slab = 0.65
+  if (min.y <= slab || eye.y >= waterLevel) return false
+  const near = (slab - eye.y) / (min.y - eye.y)
+  const far = (slab - eye.y) / (max.y - eye.y)
+  return (
+    eye.x + (min.x - eye.x) * (min.x < eye.x ? near : far) > -19 &&
+    eye.x + (max.x - eye.x) * (max.x > eye.x ? near : far) < 19 &&
+    eye.z + (min.z - eye.z) * (min.z < eye.z ? near : far) > -43 &&
+    eye.z + (max.z - eye.z) * (max.z > eye.z ? near : far) < 43
+  )
 }

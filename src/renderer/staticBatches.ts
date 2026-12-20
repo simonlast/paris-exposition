@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
 
@@ -51,11 +52,14 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
       }
       // Trim an invisible suffix only. Never reindex a surviving instance:
       // gl_InstanceID also indexes the baked daylight attributes.
-      const visible = mesh.matrixWorld.equals(identity) && paneMasks.get(camera)
+      const world = mesh.matrixWorld.equals(identity)
+      const river = world && riverMirrors.has(camera)
+      const visible = world && paneMasks.get(camera)
       let end = boxes.length
       while (
         end &&
         (!frustum.intersectsBox(boxes[end - 1]) ||
+          (river && deckHidesBox(camera.position, boxes[end - 1])) ||
           (useWalls && walls!.hidden(boxes[end - 1])) ||
           (visible && !visible(boxes[end - 1])))
       )
