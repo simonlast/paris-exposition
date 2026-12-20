@@ -108,3 +108,18 @@ The unmodified run varied far more across sessions than these changes did within
 ### Exploratory pacing check
 
 Run `node tools/pacing.mjs WALK.json [OTHER.json]` on raw motion traces. Each quarter by frame count compares GPU time for frame i with the interval from render start i to i+1 and, separately, i+3 to i+4. The table shows Pearson r and the median and median absolute deviation of interval minus GPU time in ms. In quarters 2 and 4 of the 50.97 fps avenue run, lag 3 gave r .959 and .961 and median differences 6.395 and 6.518 ms. Lag 0 gave .611 and −.022. The unmodified 59.80 fps repeat gave .096 and −.075 at lag 3. This pattern is consistent with delayed pressure on frame submission. We chose the lag after inspecting the data. It cannot establish queue depth, clock frequency or time spent compositing. The 60 Hz display also limits cadence in faster runs. Keep the existing acceptance checks unchanged.
+
+## Release 0a57d5756ba2
+
+The 1925 × 1246 M5 headless soak completed 288.06 m at 59.96 fps. GPU p95 was 13.83 ms. Two animation intervals were over 25 ms. No new shaders, link checks or shadow compiles. A completed frame measures browser and GPU work, not display scanout.
+
+| Route | Completed fps | GPU p95 ms | Animation intervals over 25 ms |
+| --- | ---: | ---: | ---: |
+| Backwards | 59.11 | 14.38 | 3 |
+| Diagonal | 58.62 | 15.19 | 5 |
+| Avenue | 55.13 | 15.70 | 18 |
+| Crossing | 58.40 | 15.64 | 4 |
+| River | 59.55 | 14.48 | 1 |
+| Garden | 59.56 | 11.95 | 0 |
+
+The separate short routes still fail. The 1.6 MP control also missed interval p95, median GPU contact cost and diagonal motion budgets. Keep the failures, including the weaker avenue despite its GPU p95 being under one 60 Hz interval. The visible Chrome measurements above predate the final ridge and reflections.

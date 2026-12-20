@@ -1,3 +1,4 @@
+import type { ProbeLayout } from './renderer/probeAtlas'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
@@ -515,12 +516,14 @@ export function showcase(
   })
   const metals: T.MeshStandardMaterial[] = []
   let captured = ''
-  function walking(cube: T.CubeTexture) {
+  function walking(cube: T.CubeTexture, layout: ProbeLayout) {
     captured = 'walk'
     material.uniforms.env.value = cube
-    material.uniforms.cubeX.value = curved ? -1 : 1
-    // DELZA also lights the sign metals through Three's prefiltered
-    // environment. Use the file convention for both consumers.
+    // Three reflects X for prefiltered file environments. A raw
+    // camera atlas already has the handedness of a live capture.
+    material.uniforms.cubeX.value = layout === 'environment' ? -1 : 1
+    if (metals.length && layout !== 'environment')
+      throw Error('Prefiltered metals require environment layout')
     for (const mat of metals) mat.envMap = cube
   }
   function prepare(
@@ -548,7 +551,7 @@ export function showcase(
     captured = lighting
   }
   const bounds = new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals, walking }
+  return { material, prepare, metals, walking, target }
 }
 
 // The ornament hangs just in front of a flat pane. A probe at the centre of

@@ -9,11 +9,17 @@ function paris(day: number, hour: number) {
 const june18 = 169,
   october12 = 285
 export function parisLight(id: string) {
+  const { sun, haze, strength, sky = 1.04, environment = 0.83 } = exposure(id)
+  return { sun, haze, strength, sky: sky * (1 + 0.48 * haze), environment }
+}
+
+// A clouded sky carries a larger share of the light.
+function exposure(id: string) {
   switch (id) {
     case 'A45530':
-      return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25 }
+      return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
     case '751':
-      return { sun: paris(111, 15.15), haze: 0.24, strength: 4.08 }
+      return { sun: paris(111, 15.15), haze: 0.24, strength: 4.08, sky: 0.62, environment: 0.46 }
     case 'A73764X':
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A47102S':

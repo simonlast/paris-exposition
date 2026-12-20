@@ -1,5 +1,7 @@
 import * as T from 'three'
 
+export type ProbeLayout = 'camera' | 'environment'
+
 // One lossless 3 × 2 grid of raw CubeCamera faces. readPixels starts
 // at row zero of each face and we keep that row order on upload.
 export async function probeAtlas(url: string) {

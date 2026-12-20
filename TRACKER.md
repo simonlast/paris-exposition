@@ -10,6 +10,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M41 · Shop displays, planting and boat standards
+
+[Live M40](https://simonlast.org/paris-exposition/?v=0a57d5756ba2) · [All 56 comparisons](research/reviews/M40-measurements.md) · [Critiques](research/reviews/M40-scene-notes.md)
+
+- [x] Separate fixed sunlight probe data, baker and material binding. Require pixel parity for the ten plates and 46 crops.
+- [ ] Establish the two upper L’Acropole case silhouettes and cross-check the Moreau view with independent landmarks.
+- [ ] Join Primavera trailing sprays to physical stems and test the crown from below.
+- [ ] Match the alternating diagonal stripes on the four Rol 751 standards and check for shimmer in motion.
+- [ ] Check all shared lighting, camera history, cost and motion. Keep the avenue timing failure and incomplete scene reviews open.
+
 ### M40 · M5 and material detail
 
 [Published M39](https://github.com/simonlast/paris-exposition/commit/dfdf62fedbbe) · [Plate measurements](research/reviews/M39-measurements.md) · [Failed pacing checks](research/reviews/M39-M5.md#integrated-scene-dfdf62fedbbe)
@@ -18,7 +28,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Engine — verify the pre-laid captions and orbs, identify excess reflected geometry, compare pixels at the visibility boundary, measure the river again.
 - [ ] QA — check all six routes, eight continuous laps, resolution controls and a visible Chrome window on this Mac. Record misses without rounding away outliers.
 - [x] Pomone — recover the lower cups and upper scales, compare light through the gallery apertures, review glass obliquely and keep assumptions explicit.
-- [ ] Lead — repeat plate and movement comparisons, review the open issues and update the public build after verification.
+- [x] Lead — repeat plate and movement comparisons, review the open issues and update the public build after verification.
 
 The [M5 movement study](research/reviews/M40-motion.md) shows why average fps alone is inadequate. [WebGPU attachment tests](research/reviews/M40-webgpu.md) gave no repeatable gain. The [glass and ceiling review](research/reviews/M40-details.md) still falls below acceptance. The [higher ridge](research/bridge-survey/soffit/soffit.md) improves three projections but leaves the far width and Lina placement unresolved.
 
