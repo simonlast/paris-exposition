@@ -15,6 +15,7 @@ if (live) {
   run('check')
   run('test:visibility')
   run('test:contact')
+  run('test:showcase')
   run('test:glass-motion')
   run('test:court-motion')
   run('test:rail')

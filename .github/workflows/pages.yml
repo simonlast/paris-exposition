@@ -14,6 +14,10 @@ concurrency:
 
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, desktop, touch]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -23,27 +27,27 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run build && npm run check:${{ matrix.suite }}
         env:
           VITE_BUILD: ${{ github.sha }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-screenshots
+          name: browser-screenshots-${{ matrix.suite }}
           include-hidden-files: true
           path: .test/*.jpg
       - name: Retain assets referenced by cached HTML
-        if: github.ref == 'refs/heads/main'
+        if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
         run: bash tools/retain-assets.sh
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main'
+    if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

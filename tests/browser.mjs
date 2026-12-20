@@ -253,8 +253,11 @@ async function exercise(mobile) {
 }
 try {
   console.log('Checking', url)
-  await exercise(false)
-  await exercise(true)
+  const desktop = process.argv.includes('--desktop')
+  const touch = process.argv.includes('--touch')
+  assert.ok(!(desktop && touch), 'Run without selectors to exercise both inputs')
+  if (!touch) await exercise(false)
+  if (!desktop) await exercise(true)
   assert.deepEqual(errors, [])
 } catch (error) {
   for (const context of browser.contexts()) {
