@@ -168,3 +168,5 @@ All ten images have at least one native detail crop, with 23 in total. The new c
 - [ ] Survey the Lina neighbours, confirm sign outlines and verify adjoining angles. Test the revised Petit Palais roof against the Rol image and reserve views.
 - [ ] Isolate and reduce first-use upload stalls. Recheck all timing gates and refresh sky visibility with accepted geometry.
 - [ ] Judge close crops and wide views separately, with independent critique. Verify the new revision from Pages. All ten scenes remain under review.
+
+M13 preflight passed on the fifth entrance trial. On enlargement the arch grille still showed the wrong loop and wire sequence. Check the new lattice against the unscaled source, refresh diffuse lighting, repeat QA and publish. The front and side portals have both undergone more than three reviews. Both still lack the necessary aesthetic scores. See the adjoining shops, British side fountain, far planter, skyline registration and remote bridge lighting before declaring any plate finished.

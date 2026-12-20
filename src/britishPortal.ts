@@ -123,17 +123,17 @@ function grille(m: Map<number, Mold>) {
   const backing = layer(m, slate)
   const apex = backing.vertex(arc(0, 0, -1.56, 0))
   for (let i = 0; i <= 48; i++) {
-    const point = backing.vertex(arc(1.09, 1.64, -1.56, (Math.PI * i) / 48))
+    const point = backing.vertex(arc(1.09, 1.712, -1.56, (Math.PI * i) / 48))
     if (i) backing.indices.push(apex, point - 1, point)
   }
   const recess = layer(m, 0x62716e)
   recess.span(56, (i) => [
-    arc(1.084, 1.655, -1.196, (Math.PI * i) / 56),
-    arc(1.065, 1.638, -1.57, (Math.PI * i) / 56),
+    arc(1.084, 1.727, -1.196, (Math.PI * i) / 56),
+    arc(1.065, 1.71, -1.57, (Math.PI * i) / 56),
   ])
   for (const [r, h, z, th] of [
-    [1.08, 1.66, -1.19, 0.043],
-    [1.145, 1.73, -1.2, 0.025],
+    [1.08, 1.732, -1.19, 0.043],
+    [1.145, 1.802, -1.2, 0.025],
   ]) {
     pale.cord(
       path(48, (i) => arc(r, h, z, (Math.PI * i) / 48)),
@@ -142,14 +142,14 @@ function grille(m: Map<number, Mold>) {
     )
   }
   const ray = (i: number) =>
-    arc(i % 2 === 0 ? 1.523 : 1.232, i % 2 === 0 ? 2.189 : 1.835, -1.182, (Math.PI * i) / 28)
+    arc(i % 2 === 0 ? 1.523 : 1.232, i % 2 === 0 ? 2.227 : 1.87, -1.182, (Math.PI * i) / 28)
   const screen = layer(m, cream)
   // Serrated metal band. The points and edges read against a pale screen.
   screen.span(56, (i) => [
     arc(1.766, 2.64, -1.24, (Math.PI * i) / 56),
-    arc(1.1, 1.67, -1.24, (Math.PI * i) / 56),
+    arc(1.1, 1.742, -1.24, (Math.PI * i) / 56),
   ])
-  lit.span(28, (i) => [ray(i), arc(1.12, 1.7, -1.18, (Math.PI * i) / 28)])
+  lit.span(28, (i) => [ray(i), arc(1.12, 1.762, -1.18, (Math.PI * i) / 28)])
   edge.cord(path(28, ray), 0.014)
   for (const b of [0, 0.056]) {
     edge.cord(
@@ -162,48 +162,81 @@ function grille(m: Map<number, Mold>) {
   // Narrow six-lobed lattice. Clip each curved segment where it enters
   // the rim. The nodes are connected by slender raised collars.
   pale.cord(
-    path(56, (i) => arc(1.063, 1.64, -1.469, (Math.PI * i) / 56)),
+    path(56, (i) => arc(1.063, 1.712, -1.469, (Math.PI * i) / 56)),
     0.032,
     8,
   )
   const dx = 0.169,
-    dy = 0.326
-  const inner = (x: number, y: number) => (x / 1.085) ** 2 + ((y - 6.18) / 1.665) ** 2
+    dy = 0.324,
+    first = 6.219
+  const inner = (x: number, y: number) => Math.hypot(x / 1.065, (y - 6.18) / 1.712)
+  pale.line(
+    [
+      [-1.076, first, -1.469],
+      [1.076, first, -1.469],
+    ],
+    0.025,
+  )
+  const bars = layer(m, steel)
+  for (const row of [2, 4]) {
+    const y = first + row * dy
+    const r = 1.065 * Math.sqrt(1 - ((y - 6.18) / 1.712) ** 2)
+    bars.line(
+      [
+        [-r, y, -1.505],
+        [r, y, -1.505],
+      ],
+      0.013,
+    )
+  }
+  // Follow each wire from the base into the arch. A shared row of
+  // paired eyelets ties the two wires together at every intersection.
   for (let row = 0; row <= 5; row++)
     for (let col = -7; col <= 7; col++) {
       if ((row + col) % 2 === 0) continue
       const x = col * dx,
-        y = 6.18 + dy * row
-      if (inner(x, y) < 0.965 && row > 0) {
-        for (const s of both)
-          for (const t of both) {
-            pale.line(
-              [
-                [x, y, -1.454],
-                [x + 0.047 * s, y + 0.021 * t, -1.456],
-                [x + 0.037 * s, y + 0.055 * t, -1.455],
-                [x, y, -1.454],
-              ],
-              0.018,
-              5,
-            )
-          }
+        y = first + dy * row
+      if (inner(x, y) < 0.98 && row > 0) {
+        for (const side of both)
+          pale.cord(
+            path(8, (k) => {
+              const a = (k * tau) / 8
+              return V(x + side * (0.024 + 0.023 * Math.cos(a)), y + 0.033 * Math.sin(a), -1.452)
+            }),
+            0.014,
+            5,
+          )
+        pale.line(
+          [
+            [x, y - 0.045, -1.45],
+            [x, y + 0.072, -1.45],
+          ],
+          0.015,
+          5,
+        )
       }
       for (const s of both) {
         const pts: T.Vector3[] = []
+        const sample = (t: number) =>
+          V(x + s * (dx * t + 0.025 * Math.sin(Math.PI * t)), y + dy * t, -1.471)
+        const inside = (v: T.Vector3) => inner(v.x, v.y) <= 1
+        let prev = sample(0)
         for (let k = 0; k <= 6; k++) {
-          const t = k / 6
-          const X = x + s * (dx * t + 0.026 * (row % 2 ? 1 : -1) * Math.sin(Math.PI * t)),
-            Y = y + dy * t
-          const rho = Math.sqrt(inner(X, Y))
-          // End wires inside the collar, never mid-air on the sloped reveal.
-          if (rho < 1 || pts.length || k === 0) {
-            const q = 1 / Math.max(1, rho)
-            pts.push(V(X * q, 6.18 + (Y - 6.18) * q, -1.471))
-            if (rho >= 1 && k !== 0) break
+          const p = sample(k / 6)
+          if (inside(p) !== inside(prev)) {
+            let a = 0,
+              b = 1
+            for (let j = 0; j < 9; j++) {
+              const t = (a + b) / 2
+              if (inside(prev.clone().lerp(p, t)) === inside(prev)) a = t
+              else b = t
+            }
+            pts.push(prev.clone().lerp(p, (a + b) / 2))
           }
+          if (inside(p)) pts.push(p)
+          prev = p
         }
-        if (pts.length >= 2 && pts.some((p) => inner(p.x, p.y) < 0.986)) pale.cord(pts, 0.019, 6)
+        if (pts.length > 1 && pts[0].distanceTo(pts.at(-1)!) > 0.018) pale.cord(pts, 0.017, 6)
       }
     }
 }
@@ -348,7 +381,7 @@ function threshold(m: Map<number, Mold>) {
   // Crown of the projecting canopy, rising toward the centre.
   const cap = (i: number, d: number, dy: number) => {
     const x = i / 40 - 1
-    return V(x * 1.74, 5.994 + 0.251 * (1 - x * x) ** 2 + dy, d)
+    return V(x * 1.74, 5.994 + 0.202 * (1 - x * x) ** 2 + dy, d)
   }
   const front = -0.646
   black.span(80, (i) => [cap(i, front, -0.08), cap(i, front, 0.018)])
@@ -361,7 +394,7 @@ function threshold(m: Map<number, Mold>) {
       (j) => [low(i, j ? front + 0.012 : -1.24), cap(i, j ? front + 0.012 : -1.24, 0.018)],
       i === 80,
     )
-  for (const y of [0.147, 0.105, 0.063]) litTrim(pale, y)
+  for (const y of [0.118, 0.081, 0.044]) litTrim(pale, y)
   function litTrim(b: Mold, y: number) {
     b.cord(
       path(40, (i) => V(i / 20 - 1, 5.937 + y * (1 - (i / 20 - 1) ** 2), front + 0.019)),
