@@ -324,3 +324,12 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Test the narrow iron shaft hypothesis against the two plates and reject any branch that weakens support.
 - [ ] Time city setup, contact and the full river path. M25 contact over 5 ms. First visible UI mutation and direction-dependent sculpture changes still need work.
 - [ ] Recheck all registered views and adversarial findings. Stronger acceptance criteria remain in force across all ten images.
+
+## M27 · Light at the western quay
+
+- [x] Record the [M26 camera survey](research/reviews/M26-measurements.md) and local and live performance. Keep all ten under review.
+- [ ] Make the lamp lenses and bronze legible from the street, across the water, into the light and from Rol’s camera. Check the effect on silhouettes and transitions.
+- [ ] Test moving wire against physical strips sampled at 8× and 10×. Check stationary return, distant shimmer and oblique width.
+- [ ] Resolve the shadow seam at the last fan on each face. Test the short trough at the gangway independently.
+- [ ] Check the quay hall’s upper lights, doorway and bracket intervals against May and June. Inspect the northeast landing from both directions.
+- [ ] Measure complete geometry memory, run local and public tests and repeat independent visual review. Leave the timing and visual gates unchanged.
