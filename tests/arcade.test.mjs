@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { carving } from '../src/carving.ts'
 import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
-import { portals, westAxis, deck, groundHeight, rad } from '../src/model.ts'
+import { lens } from './galleryRoof.mjs'
+import { galleryAt, portals, westAxis, deck, groundHeight, rad } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
 const opening = portals.central
@@ -202,4 +203,42 @@ test('A45530 and A47154 · pier lamp stems are inside their hoods and meet the g
       assert.equal(ray.intersectObjects([shell, cheek, base]).length, 0)
     }
   }
+})
+
+// Isolate the drum from its much wider scalloped shoulder. Registration
+// uncertainty affects the centre, so measure projected span per exposure.
+test('Gallery turrets · sight widths from street and river', () => {
+  const profiles = [
+    ['A45530', 14, 0, 178],
+    ['A45530', 14, 1, 127],
+    ['A47154', -8.5, 0, 199],
+    ['751', -14, 2, 209],
+    ['A73764X', -14, 1, 31],
+    ['A73764X', -14, 2, 29],
+  ]
+  let sum = 0
+  const v = new T.Vector3(),
+    p = crest.attributes.position
+  for (const [id, x, i, width] of profiles) {
+    const m = matches.find((a) => a.id === id)
+    const c = lens(m)
+    const sign = x === 14 ? -1 : 1,
+      dir = x === -14 ? -1 : 1
+    const z = galleryAt(sign, x).piers[i] * sign
+    const y = deck(0, z)
+    const h = x === 14 ? (i === 0 ? 1 : (9.5 - y) / 9.04) : ((i === 0 ? 9.95 : 8.31) - y) / 9.04
+    const pixels = id === '751' ? 8470 : 2560
+    let lo = Infinity,
+      hi = -Infinity
+    for (let j = 0; j < p.count; j++) {
+      if (p.getY(j) < -0.16) continue
+      v.set(x + dir * (p.getZ(j) + 0.04), y + h * (8.953 + p.getY(j)), z - dir * p.getX(j)).project(c)
+      lo = Math.min(lo, v.x)
+      hi = Math.max(hi, v.x)
+    }
+    const diff = ((hi - lo) * pixels * 0.5) / width - 1
+    assert.ok(Math.abs(diff) < 0.155, id + ' turret ' + i)
+    sum += diff ** 2
+  }
+  assert.ok(Math.sqrt(sum / profiles.length) < 0.08)
 })

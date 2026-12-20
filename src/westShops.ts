@@ -149,27 +149,102 @@ export function pairedShop(
   bar(stone, south && !index ? 0x1a1416 : 0x403a36, 0, 1.86, -1.58, width + 0.097, 3.72, 0.04)
   bar(stone, 0x635949, 0, 3.665, -0.754, width, 0.065, 1.628)
   bar(stone, 0x514840, 0, 0.255, -0.768, width, 0.056, 1.578)
+  if (south) {
+    // A47154. The outer head follows the street. The recessed glazing
+    // falls away at the lettered end. Keep the case inside the opening.
+    const turn = Math.atan2(0.36, 2.38)
+    const c = Math.cos(turn),
+      s = Math.sin(turn)
+    const span = Math.hypot(2.38, 0.36)
+    function face(
+      geo: T.BufferGeometry,
+      mat: T.Material,
+      tint: number,
+      along: number,
+      y: number,
+      d: number,
+      w: number,
+      h: number,
+      depth: number,
+    ) {
+      put(
+        geo,
+        mat,
+        tint,
+        offset - 1.68 + c * along + s * d,
+        y,
+        -0.17 - s * along + c * d,
+        w,
+        h,
+        depth,
+        0,
+        0,
+        turn,
+      )
+    }
+    const top = 3.46,
+      bottom = 0.273
+    face(
+      plane,
+      m.glass.becker.material,
+      0xffffff,
+      span / 2,
+      (top + bottom) / 2,
+      0,
+      span,
+      top - bottom,
+      1,
+    )
+    for (const t of [0, span]) face(cube, stone, pale, t, 1.93, -0.013, 0.058, 3.412, 0.066)
+    face(cube, stone, 0xe6dfd0, span / 2, 3.548, 0, span, 0.18, 0.07)
+
+    face(cube, bronze, trim, span / 2, 3.541, 0.037, span, 0.012, 0.009)
+    face(cube, bronze, dark, span / 2, 0.261, 0, span, 0.046, 0.061)
+    // Collas separates the bright R FILS from the reflected roof. The
+    // letter backs meet the actual pane with no opaque panel in between.
+    face(ecker, m.opal, 0xdbd4c7, span - 0.212, 2.578, 0.012, 0.307, 1.644, 0.024)
+    // Pale left reveal and the return to the right jamb.
+    bar(stone, pale, -1.699, 1.93, -0.792, 0.077, 3.41, 1.565)
+    // Collas shows the dark neighbouring display raised above the main
+    // floor. No second inscription or unlocated figure is added here.
+    const ret = -Math.atan2(0.52, 1.02)
+    put(
+      plane,
+      m.glass.becker.material,
+      0xffffff,
+      offset + 1.21,
+      2.005,
+      -0.27,
+      Math.hypot(0.52, 1.02),
+      2.91,
+      1,
+      0,
+      0,
+      ret,
+    )
+    bar(stone, pale, 1.21, 3.547, -0.27, 1.14, 0.175, 0.045, ret)
+    const corner = new T.Shape([
+      new T.Vector2(0.715, 0.54),
+      new T.Vector2(1.73, 0.016),
+      new T.Vector2(1.73, 1.56),
+      new T.Vector2(0.715, 1.56),
+    ])
+    const riser = new T.ExtrudeGeometry(corner, { depth: 0.271, bevelEnabled: false }).rotateX(
+      -Math.PI / 2,
+    )
+    put(riser, stone, 0x493833, offset, 0.28, 0, 1, 1, 1)
+    bar(stone, 0x30292a, 0.72, 1.933, -1.053, 0.064, 3.4, 1.055)
+    face(cube, stone, 0xb8af9a, span / 2 + 0.07, 0.301, -0.54, span - 0.19, 0.085, 1.045)
+    const cx = -0.767
+    put(mantle(), cloth, 0xffffff, offset + cx, 0, -0.682, 1, 1, 1, 0, 0, 0.817)
+    metal(cx + 0.064, 0.351, -0.59, 0.295, 0.016, 0.296, trim)
+    return
+  }
   put(plane, glass, 0xffffff, offset, 1.939, 0.01, width, 3.322, 1)
   metal(0, 0.272, -0.005, width, 0.085, 0.11)
   metal(0, 3.625, -0.009, width, 0.07, 0.12)
   metal(0, 0.312, 0.051, width, 0.012, 0.017, trim)
-  if (south) {
-    // Vertical fragment only. Nothing beyond ECKER FILS is legible.
-    const x = 1.292
-    metal(x, 2.622, -0.046, 0.479, 1.964, 0.112)
-    for (const i of [-1, 1]) metal(x + i * 0.234, 2.622, 0.011, 0.013, 1.964, 0.02, trim)
-    put(ecker, m.opal, 0xe3d5c4, offset + x, 2.562, 0.023, 0.401, 1.647, 0.026)
-    // A47154. Top rail and the pale return at left.
-    bar(stone, 0xd7d0c0, -0.35, 3.54, -0.071, 2.736, 0.094, 0.127)
-    bar(stone, 0x332628, -1.705, 1.937, -0.794, 0.09, 3.396, 1.543)
-    bar(stone, 0xe7dfcc, -1.513, 1.937, -0.047, 0.373, 3.396, 0.064)
-    bar(stone, 0xe7dfcc, -1.493, 1.937, -0.542, 0.349, 3.396, 0.97)
-    bar(stone, 0xb8af9a, -0.297, 0.315, -0.733, 2.78, 0.057, 1.39)
-
-    const cx = -0.511
-    put(mantle(), cloth, 0xffffff, offset + cx, 0, -0.534, 1, 1, 1, 0, 0, 0.817)
-    metal(cx + 0.064, 0.351, -0.442, 0.295, 0.016, 0.296, trim)
-  } else if (index === 1) {
+  if (index === 1) {
     // A45530 x222–397. Right-hand panel, inset sill, narrow trim
     // and upper recess in the dark storefront across the street.
     metal(0, 3.257, -0.04, width, 0.69, 0.12, 0x503f30)

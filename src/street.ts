@@ -2,7 +2,17 @@ import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
-import { pierLamp, cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
+import {
+  edgeBlade,
+  pierFoot,
+  delzaReturn as foldedCheek,
+  pierLamp,
+  cap,
+  crest,
+  arcProfile,
+  lampStations,
+  archRelief,
+} from './galleryOrnament.ts'
 import { pairedShop, pairOffset } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
@@ -252,26 +262,26 @@ function block(
       put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
-  function pier() {
+  function pier(byDelza = false) {
     // The first southern capital shows a longer neck above the two
     // courses in A47154. The full-width cap must remain below the crest.
     const neck = side < 0 ? 0.314 : 0
     // Wide pier between double bays. The scalloped capital wraps onto both returns.
-    put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
+    if (byDelza) {
+      // The sheltered end of the lower shaft returns behind the fourth
+      // fold. Keep the upper two courses centred on their original axis.
+      put(cube, stucco, wall, 0, 6.215, -0.02, 1.48, 4.194, 1.068)
+      put(pierFoot, stucco, wall, 0, 2.04, 0, 1, 4.16, 1)
+    } else put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
     put(cube, stucco, wall, 0, 4.02 - neck / 2, 0.56, 1.13, 8.08 - neck, 0.21)
     for (let k = -2; k <= 2; k++) {
       put(column, stucco, ivory, k * 0.216, 7.167 - neck / 2, 0.641, 0.114, 1.892 - neck, 0.047)
     }
     put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
-    put(crest, stucco, wall, 0, 8.953, 0.04, 0.54, 1, 0.538)
-    for (const i of [-1, 0, 1])
-      for (const j of [-1, 0, 1]) {
-        if (i || j)
-          put(cube, stucco, wall, i * 0.47, 8.71 - neck / 2, 0.04 + j * 0.46, 0.17, 0.64 + neck, 0.171)
-      }
-    put(cube, stucco, 0xc7b89d, 0, 8.606 - neck / 2, 0.04, 0.913, 0.648 + neck, 0.91)
+    put(crest, stucco, 0xc7b89d, 0, 8.953, 0.04, 1, 1, 1)
     for (const i of both) {
-      put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
+      if (byDelza && i < 0) put(edgeBlade, stucco, wall, 0, 3.665, 0, 1, 7.4, 1)
+      else put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
       pierLamp(put, m, cube, socket, bead, i, neck)
       put(cube, stucco, wall, i * 0.514, 3.158, 0.684, 0.062, 6.343, 0.087)
     }
@@ -452,7 +462,7 @@ function block(
         for (let j = 0; j <= 3; j++) {
           const z = s * piers[j]
           at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j))
-          pier()
+          pier(side === 1 && dir === 1 && s < 0 && j === 0)
         }
       } else {
         at(x, y, p.z, (dir * Math.PI) / 2)
@@ -501,6 +511,8 @@ function block(
           // A47154 shows the wave cuts continuing around the street corner.
           const scale = (returnLength - 0.12) / (4 * 0.58)
           put(carvedJamb(step, 4), m.jambStone, wall, step * (0.12 - 1.59 * scale), 0, 0, scale, 1, 1)
+        } else if (delzaReturn && dir === 1) {
+          put(foldedCheek, stucco, wall, 0, 2.293, 0, 1, 3.652, 1)
         } else
           for (let j = 0; j < 8; j++)
             put(

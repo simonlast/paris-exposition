@@ -14,7 +14,7 @@ const stone = new T.MeshStandardMaterial()
 const secondaryGlass = glass.clone()
 const rearGlass = glass.clone()
 const m = {
-  glass: { siegel: { material: rearGlass } },
+  glass: { siegel: { material: rearGlass }, becker: { material: glass } },
   secondaryGlass,
   ceramic: stone,
   stone,
@@ -116,11 +116,10 @@ for (const [sign, id] of [
   }
   test(id + ' · paired doors and physical shop letters', () => {
     const windows = scene.filter((o) => o.material === glass)
-    assert.equal(windows.length, sign > 0 ? 1 : 2)
+    assert.equal(windows.length, 2)
     if (sign > 0) {
       // Horizontal edge positions in A47154 at the top rail. The central
       // share of the pier is only ~24 px. Earlier openings left over 100.
-      const [right] = windows
       // Plate 32 puts SIEGEL's glass at the back of an open vestibule.
       // Use its front jambs to check the outer edge projection.
       const panes = scene.filter((o) => o.material === secondaryGlass)
@@ -156,7 +155,7 @@ for (const [sign, id] of [
       }
       const edges = [
         ...posts.slice(-2).map((post) => coords(post, 0, 0.5)[0]),
-        ...[-0.5, 0.5].map((x) => coords(right, x, 0.5)[0]),
+        ...posts.slice(0, 2).map((post) => coords(post, 0, 0.5)[0]),
       ]
       const observed = [1013, 1194, 1218, 1431]
       for (const [i, x] of edges.entries()) assert.ok(Math.abs(x - observed[i]) < 12)
@@ -276,6 +275,58 @@ for (const [sign, id] of [
     assert.ok(triangles < (sign > 0 ? 4200 : 1800))
   })
 }
+
+test('A47154 · Becker case, letter contact and stepped return', () => {
+  const parts = setup(1)
+  const pane = parts.find((o) => o.material === glass)
+  const letters = parts.find((o) => o.geometry.name === 'ECKER FILS')
+  const cloth = parts.find((o) => o.geometry.name === 'A47154 mantle')
+  const photo = camera('A47154')
+  // Check the glazing independently from the street-parallel opening.
+  for (const [x, y, u, v] of [
+    [-0.5, 0.5, 1255, 1080],
+    [0.5, 0.5, 1425, 1061],
+    [-0.5, -0.5, 1255, 1475],
+    [0.5, -0.5, 1425, 1478],
+  ]) {
+    const p = pane.localToWorld(new T.Vector3(x, y, 0)).project(photo)
+    assert.ok(Math.hypot(1280 * (p.x + 1) - u, 950 * (1 - p.y) - v) < 11)
+  }
+  const l = pane.localToWorld(new T.Vector3(-0.5, 0, 0))
+  const r = pane.localToWorld(new T.Vector3(0.5, 0, 0))
+  assert.ok(l.x - r.x > 0.23 && l.x - r.x < 0.5, 'right end should recede')
+  const inPane = new T.Matrix4().copy(pane.matrixWorld).invert()
+  const { position, normal } = letters.geometry.attributes
+  const seats = new Set()
+  for (let i = 0; i < position.count; i++) {
+    if (normal.getZ(i) > -0.999) continue
+    const p = letters.localToWorld(new T.Vector3().fromBufferAttribute(position, i)).applyMatrix4(inPane)
+    assert.ok(
+      Math.abs(p.z) < 1e-6 && Math.max(Math.abs(p.x), Math.abs(p.y)) < 0.5,
+      'letter misses glass',
+    )
+    const line = (0.5 - position.getY(i)) * 213
+    seats.add([30, 62, 95, 127, 160, 175, 188, 201, 214].findIndex((limit) => line < limit))
+  }
+  assert.equal(seats.size, 9)
+  // The reflected roof continues behind R and FILS in the Collas print.
+  const inward = new T.Vector3()
+    .subVectors(r, l)
+    .cross(new T.Vector3(0, -1, 0))
+    .normalize()
+  for (const line of [30, 95, 160, 188]) {
+    const p = letters.localToWorld(new T.Vector3(0.22, 0.5 - line / 213, -0.5))
+    const ray = new T.Raycaster(p.addScaledVector(inward, -0.04), inward, 0, 0.14)
+    const hits = ray.intersectObjects(parts, false)
+    assert.equal(hits.length, 1, 'opaque panel or obscured inscription')
+    assert.equal(hits[0].object, pane)
+  }
+  const pos = cloth.geometry.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const q = cloth.localToWorld(new T.Vector3().fromBufferAttribute(pos, i)).applyMatrix4(inPane)
+    assert.ok(q.z < -0.03, 'garment crosses pane')
+  }
+})
 
 test('Rol 751 · northwest cap sequence and the paired lip and soffit tips', () => {
   const c = camera('751')

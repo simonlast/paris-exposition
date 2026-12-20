@@ -131,8 +131,8 @@ export async function streetMaterials() {
         '#include <roughnessmap_fragment>',
         `
       #include <roughnessmap_fragment>
-      roughnessFactor *= mix(.84,.29,polish);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.81,.71),polish*.85);
+      roughnessFactor *= mix(.84,.53,polish);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.81,.71),polish*.40);
     `,
       )
     // The two broad facets see different parts of the sky even in shade.
@@ -280,6 +280,7 @@ export async function streetMaterials() {
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
+    becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
@@ -420,12 +421,13 @@ export function showcase(
   }: { folded?: T.Texture; fade?: boolean; exposure: number; blur?: number; imperfections?: T.Texture },
 ) {
   const curved = !!imperfections
+  const westPane = folded && x < 0
   const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
   })
-  const camera = new T.CubeCamera(0.1, curved ? 2500 : 220, target)
+  const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
   camera.position.set(x, curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedCity)
@@ -445,7 +447,7 @@ export function showcase(
    void main(){
     mat4 t=modelMatrix*instanceMatrix;
     p=(t*vec4(position,1.)).xyz;
-    n=normalize(mat3(t)*normal);
+    n=normalize(${westPane ? 'cross(t[0].xyz,t[1].xyz)' : 'mat3(t)*normal'});
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
     fragmentShader: `uniform sampler2D surface; uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre;
@@ -472,7 +474,7 @@ export function showcase(
       float veil=texture2D(surface,st*.63).r;
       ripple.yz+=.0028*(veil-.28);
       vec3 r=reflect(eye,normalize(n+ripple));
-      float street=(p.x+8.5)/max(.001,-r.x);
+      float street=${westPane ? '(8.5-p.x)/max(.001,r.x)' : '(p.x+8.5)/max(.001,-r.x)'};
       float pavement=(p.y-1.26)/max(.001,-r.y);
       float d=clamp(min(street,pavement),.1,27.);
     `
@@ -481,7 +483,7 @@ export function showcase(
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
     `
     }
-    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : folded ? 'veil*.42' : 'blur'}).rgb;
+    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : westPane ? '1.16+veil*.9' : folded ? 'veil*.42' : 'blur'}).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);

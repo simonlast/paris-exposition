@@ -14,14 +14,14 @@ export function cut(t: number) {
 const flute = (x: number) => -0.006 + 0.032 * (1 - Math.sqrt(Math.max(0, 1 - (x / 0.07) ** 2)))
 export function section(t: number): [number, number][] {
   const u = cut(t),
-    a = 0.014 - 0.45 * u,
-    b = 0.014 + 0.45 * u
+    a = 0.014 - 0.38 * u,
+    b = 0.014 + 0.38 * u
   return [
     [-0.07, flute(-0.07)],
     [u - 0.026, flute(u - 0.026)],
     [u - 0.016, a],
     [u - 0.009, a - 0.001],
-    [u, Math.min(a, b) - 0.007],
+    [u, Math.min(a, b) - 0.0058],
     [u + 0.009, b - 0.001],
     [u + 0.016, b],
     [u + 0.026, flute(u + 0.026)],

@@ -178,4 +178,27 @@ export function checkGalleryRoof(scene) {
       assert.equal(Boolean(p && Math.abs(p.z - 22.61) < 0.5), dy > 0, `Lina roof at ${x},${y + dy}`)
     }
   }
+  // A45530. Follow the actual visible surface through the return, not
+  // just the unoccluded geometry. A square core can bury the last fold.
+  ray.layers.set(1)
+  for (const [y, marks] of [
+    [1174, [1550, 1580, 1610, 1635]],
+    [1324, [1547, 1577, 1606, 1632]],
+    [1580, [1544, 1572, 1600, 1625]],
+  ]) {
+    let previous = 0
+    const peaks = []
+    for (let x = 1535; x <= 1646; x += 2) {
+      ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), delza)
+      const p = hit()
+      assert.ok(p && p.x > 13.984 && p.x < 14.122, 'DELZA return profile at ' + x + ',' + y)
+      if (previous - p.x > 0.02) peaks.push(x - 2)
+      previous = p.x
+    }
+    assert.equal(peaks.length, 4)
+    assert.ok(
+      peaks.every((x, j) => Math.abs(x - marks[j]) <= 10),
+      'Check DELZA cuts at row ' + y,
+    )
+  }
 }

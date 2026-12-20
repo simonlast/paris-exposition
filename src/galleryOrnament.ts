@@ -3,7 +3,7 @@ import { carving } from './carving.ts'
 type Opening = typeof import('./portals.json').south
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
-function capital(upper: boolean) {
+function capital() {
   const positions: number[] = [],
     indices: number[] = []
   function point(x: number, y: number, z: number) {
@@ -16,7 +16,7 @@ function capital(upper: boolean) {
     // Exterior elevation of one face, starting at the left-hand corner.
     function rim(i: number, r: number, y: number, h: number) {
       const t = (2 * i) / n - 1
-      const v = upper ? ((Math.abs(t) - 0.5) * 2) ** 2 : t * t
+      const v = t * t
       const x = t * r,
         Y = y + h * v
       return side === 0
@@ -28,21 +28,12 @@ function capital(upper: boolean) {
             : point(-r, Y, x)
     }
     // radius, central elevation and rise towards the corner
-    const outline = upper
-      ? [
-          [0.89, -0.43, 0.03],
-          [0.89, -0.13, 0.07],
-          [0.94, -0.13, 0.07],
-          [0.94, -0.066, 0.07],
-          [1, -0.066, 0.07],
-          [1, 0.004, 0.071],
-        ]
-      : [
-          [0.935, -0.555, 0.19],
-          [0.935, -0.262, 0.218],
-          [1, -0.262, 0.218],
-          [1, 0, 0.24],
-        ]
+    const outline = [
+      [0.935, -0.555, 0.19],
+      [0.935, -0.262, 0.218],
+      [1, -0.262, 0.218],
+      [1, 0, 0.24],
+    ]
     for (let j = 1; j < outline.length; j++) {
       const [a, b, c] = outline[j - 1],
         [d, e, f] = outline[j]
@@ -67,8 +58,112 @@ function capital(upper: boolean) {
   g.computeVertexNormals()
   return g
 }
-export const cap = capital(false),
-  crest = capital(true)
+// A45530 and A47154. Eight flat uprights interrupt a round neck.
+// Carry both dipped courses around the drum under the projecting lip.
+function turret() {
+  const p: number[] = [],
+    ids: number[] = []
+  const point = (x: number, y: number, z: number) => {
+    p.push(x, y, z)
+    return p.length / 3 - 1
+  }
+  const bottom = point(0, -0.93, 0),
+    top = point(0, 0.02, 0)
+  function row(i: number, r: number, y: number, h: number) {
+    const sector = Math.PI / 4,
+      a = Math.floor(i / 7) * sector
+    const t = i % 7,
+      post = t === 0 || t === 1
+    const f = (t - 2) / 4
+    const angle = a + (post ? (2 * t - 1) * 0.146 : 0.158 + f * (sector - 0.316))
+    // Each post bridges the courses. A narrow step at its sides is
+    // cast into the whole profile so no vertical plates can detach.
+    const radius = post ? 0.671 + 0.06 * (r - 0.638) : r
+    const rise = post ? 1 : (2 * f - 1) ** 2
+    return point(radius * Math.sin(angle), y + h * rise, radius * Math.cos(angle))
+  }
+  const layers = [
+    [0.577, -0.93, 0],
+    [0.577, -0.131, 0.044],
+    [0.621, -0.131, 0.044],
+    [0.621, -0.053, 0.047],
+    [0.645, -0.053, 0.047],
+    [0.645, 0.027, 0.048],
+  ]
+  const n = 56
+  for (let i = 0; i < n; i++) {
+    for (let j = 1; j < layers.length; j++) {
+      const [r, y, h] = layers[j - 1],
+        [s, z, k] = layers[j]
+      const a = row(i, r, y, h),
+        b = row((i + 1) % n, r, y, h)
+      const c = row(i, s, z, k),
+        d = row((i + 1) % n, s, z, k)
+      ids.push(a, b, c, c, b, d)
+    }
+    const [r, y, h] = layers[0],
+      [s, z, k] = layers[layers.length - 1]
+    ids.push(bottom, row((i + 1) % n, r, y, h), row(i, r, y, h))
+    ids.push(top, row(i, s, z, k), row((i + 1) % n, s, z, k))
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  g.setIndex(ids)
+  g.computeVertexNormals()
+  return g
+}
+export const cap = capital(),
+  crest = turret()
+// A45530 x1510–1660. Four cuts separate wide faces in the return
+// beside the carved jamb. Keep each arris just inside the plinth.
+function foldedReturn() {
+  const section = new T.Shape()
+  section.moveTo(0.161, -0.058)
+  section.lineTo(0.161, 0.002)
+  for (let i = 0; i < 4; i++) {
+    const a = 0.267 + i * 0.66
+    section.lineTo(a - 0.008, 0.089)
+    section.lineTo(a + 0.008, 0.089)
+    section.lineTo(a + 0.336, -0.012)
+    section.lineTo(a + 0.351, 0.019)
+  }
+  section.lineTo(2.765, 0.075)
+  section.lineTo(2.82, 0.075)
+  section.lineTo(2.82, -0.058)
+  section.closePath()
+  return new T.ExtrudeGeometry(section, { bevelEnabled: false, depth: 1 })
+    .rotateX(Math.PI / 2)
+    .translate(0, 0.5, 0)
+}
+export const delzaReturn = foldedReturn()
+
+// Section of the shaft behind the end of the DELZA fold. Return
+// diagonally into the side wall instead of burying the last arris.
+function notchedPier() {
+  const a = new T.Shape()
+  a.moveTo(-0.203, -0.554)
+  a.lineTo(0.74, -0.554)
+  a.lineTo(0.74, 0.514)
+  a.lineTo(-0.74, 0.514)
+  a.lineTo(-0.74, 0.257)
+  a.lineTo(-0.203, 0.064)
+  a.closePath()
+  return new T.ExtrudeGeometry(a, { bevelEnabled: false, depth: 1 })
+    .rotateX(Math.PI / 2)
+    .translate(0, 0.5, 0)
+}
+export const pierFoot = notchedPier()
+const blade = new T.Shape()
+blade.moveTo(-0.683, 0.378)
+blade.lineTo(-0.854, 0.397)
+blade.lineTo(-0.852, 0.452)
+blade.lineTo(-0.746, 0.531)
+blade.lineTo(-0.694, 0.528)
+blade.closePath()
+export const edgeBlade = new T.ExtrudeGeometry(blade, { bevelEnabled: false, depth: 1 })
+  .rotateX(Math.PI / 2)
+  .translate(0, 0.5, 0)
+
 // The middle span has two curved sections on each shoulder. Keep the corner
 // between them sharp and use the same points for cornice, carving and lights.
 // Heights refer to the middle of the upper moulding. See research/central-crown.md.

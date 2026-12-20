@@ -15,3 +15,5 @@ A reflection may explain the doubled inscription. The frontage could turn away f
 [Window study](../west-displays.md) · [Model](../../src/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback G07](../../FEEDBACK.md)
 
 Do not silently complete the visible inscription. Evaluate the full name as an identification independently of the surviving letters.
+
+The [pane study](../reviews/M39-becker.md) keeps the outer stone in line. The glass, feet and header turn together by an estimated 9.53°. All nine visible letters meet the glass. Check the high-contrast post and the first approach to the reflected street in motion. The second display in Collas remains unresolved.
