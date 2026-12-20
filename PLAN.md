@@ -34,3 +34,5 @@ Build a benchmark area with measured models, materials, ornaments and historical
 1. Retain full-size original photographs with their provenance. Separate independent camera stations from stereo companions and supporting evidence.
 2. Register the western span, both approaches and the department-store pavilions. Check camera projections, rebuild visible silhouettes and walk out of each comparison.
 3. Revisit the Seine against the bridge scans. Verify movement, static archive frames, reflection alignment and frame cost. Publish and repeat the checks on Pages.
+
+The expanded survey goal also calls for subtle photo orbs in the walk, with a hover preview and a click or tap into the matched camera. Use independent reviews for the DELZA pillar study. Resolve the five carved waves and the alternating rounded and angular stone profiles before accepting the close-up. Record landmark disagreements and keep unsupported views out of the matched set.

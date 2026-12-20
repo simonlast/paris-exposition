@@ -1,3 +1,4 @@
+import { matches } from '../src/matches.ts'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
@@ -155,7 +156,8 @@ async function exercise(mobile) {
   if (!mobile) assert.match(await reloadView(), /match=A45530/)
   // Both the top edge of a portrait scan and its caption can be hidden by
   // the immersive header while the two image rectangles still match.
-  for (const id of ['A45530', 'A47154', 'A47195']) {
+  const start = matches.findIndex((m) => m.id === 'A45530')
+  for (const { id } of [...matches.slice(start), ...matches.slice(0, start)]) {
     if (id !== 'A45530') await click('#otherPlate')
     await page.locator('#original').evaluate((img) => img.decode())
     const [header, caption, photo, label, render, button] = await Promise.all(

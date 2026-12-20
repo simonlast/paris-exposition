@@ -1,3 +1,4 @@
+import { photoOrbs } from './photoOrbs'
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
@@ -78,15 +79,15 @@ function leavePair() {
 function align(m: Match) {
   change('explore')
   matched = m
-  index = m.id === 'A45530' ? 0 : 1
-  site = undefined
+  index = m.stop
+  site = m.ref ? places.find((p) => p.ref === m.ref) : undefined
   air = false
   view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
   el('notes').hidden = true
   el('pair').hidden = false
   const img = el<HTMLImageElement>('original')
   img.src = './photos/' + m.id + '.jpg'
-  img.alt = m.name + ' · Auguste Léon, 1925'
+  img.alt = getPhoto(m.id)?.title || m.name
   el('historical').textContent = m.name + ' · 1925 · ' + m.id
   document.body.classList.add('paired')
   describe()
@@ -408,7 +409,7 @@ canvas.addEventListener('webglcontextlost', () =>
 )
 import('./world')
   .then(async ({ world }) => {
-    draw = await world(canvas)
+    draw = await world(canvas, photoOrbs(align))
     el('load').hidden = true
     frame(performance.now())
   })

@@ -6,7 +6,7 @@ An explorable exterior study of the Paris decorative arts exhibition. The first 
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
-In the archive, search for L’Acropole, Delza or Lina Mouton. **Match photo** opens an estimated camera beside the full scan. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all three pairs in `.test/comparisons/`. Add `-- --details` for close comparisons of the three signs and plaster relief.
+In the archive, search for L’Acropole, Delza or Lina Mouton. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for close comparisons of the three signs and plaster relief.
 
 [Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
 
@@ -66,3 +66,7 @@ Pushing to main runs the checks on GitHub Actions. A successful run deploys only
 Extend the measured stretch from DELZA to a neighbouring bay. Check the joints from both historical and walking views. Test glTF models, physically based materials and compressed textures at walking distance. Preserve the collision envelopes, primary-source records and world coordinates when replacing a model. Profile frame time, download size and memory on the same route after each change. Target 16.7 ms per moving frame on a reference desktop and check actual phones separately.
 
 Present figures are static scale markers. Future visitor work should start with a small group following walkable paths, with skeletal animation and localized, spatialized conversations. Test interactions between visitors and their surroundings on that route before scaling up the population. Interiors, crowds, voices, full landscaping and calibrated historical camera matches are outside this release.
+
+## Camera stations
+
+Hover over a glowing point to preview an archival photograph. Click, tap or use Enter to compare its view, then choose **Walk from here**. H hides the markers with the rest of the interface. The [survey](research/survey.md) records the checked views, remaining discrepancies and how to repeat the checks.

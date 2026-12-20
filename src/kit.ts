@@ -66,7 +66,22 @@ function place(
   bin.matrix.push(m)
   bin.colors.push(new T.Color(color))
 }
-// All helpers take elevation of base, not centre.
+// A sculpted part uses the centre defined by its geometry.
+export function relief(
+  key: string,
+  make: () => T.BufferGeometry,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number,
+  bearing = 0,
+) {
+  place('relief:' + key, make, x, y, z, w, h, d, c, 0, -bearing * rad)
+}
+// All helpers below take elevation of base, not centre.
 export function box(
   x: number,
   y: number,
@@ -179,6 +194,11 @@ export function sign(text: string, x: number, y: number, z: number, w: number, h
   mesh.applyMatrix4(root)
   signs.push(mesh)
 }
+// Lamps, sculpture and visitors recur in many reflection passes. The smaller
+// targets only need the low-frequency silhouette. Share the instance buffers.
+export const closeCity = 8,
+  reflectedCity = 9
+const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   for (const bin of bins.values()) {
     const mesh = new T.InstancedMesh(
@@ -192,6 +212,15 @@ export function flush(scene: T.Scene, ground: T.Material) {
     })
     mesh.castShadow = true
     mesh.receiveShadow = true
+    if (bin.shape === paints.get('o')) {
+      const small = new T.InstancedMesh(distantOval, mesh.material, mesh.count)
+      small.instanceMatrix = mesh.instanceMatrix
+      small.instanceColor = mesh.instanceColor
+      small.receiveShadow = true
+      mesh.layers.set(closeCity)
+      small.layers.set(reflectedCity)
+      scene.add(small)
+    }
     scene.add(mesh)
   }
   scene.add(...signs)

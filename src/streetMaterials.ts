@@ -1,3 +1,4 @@
+import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
 import * as T from 'three'
@@ -233,6 +234,7 @@ export function shopGlass(side: number) {
     camera.layers.set(reflectedRow(side > 0 ? 2 : 1))
     camera.layers.enable(0)
     camera.layers.enable(reflectedGround)
+    camera.layers.enable(reflectedCity)
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     renderer.setRenderTarget(target)
@@ -254,6 +256,7 @@ export function showcase(x: number, z: number, imperfections?: T.Texture) {
   const camera = new T.CubeCamera(0.1, curved ? 2500 : 220, target)
   camera.position.set(x, curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
+  camera.layers.enable(reflectedCity)
   camera.layers.enable(reflectedRow(1))
   camera.layers.enable(reflectedRow(2))
   const material = new T.ShaderMaterial({
@@ -351,6 +354,7 @@ function upperGlass(smudge: T.Texture) {
   const mirror = new T.PerspectiveCamera()
   mirror.rotation.y = Math.PI
   mirror.layers.enable(reflectedGround)
+  mirror.layers.enable(reflectedCity)
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
   const target = new T.WebGLRenderTarget(512, 256, {

@@ -1,3 +1,4 @@
+import { primavera } from './primavera'
 import {
   box,
   group,
@@ -15,6 +16,8 @@ import {
   pick,
   zinc,
 } from './kit'
+import { pomone } from './pomone'
+import { britain } from './britain'
 import { places, type Place } from './model'
 
 function palace(w: number, d: number, h: number, c: number) {
@@ -134,6 +137,8 @@ function pavilion(p: Place) {
   if (['53', '54', '76', '78', '131'].includes(ref) && Math.abs(p.z) < 80)
     box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
+  if (kind === 'pomone') return pomone()
+  if (ref === '76' && w > 40) return britain(p)
   if (kind === 'palace') return palace(w, d, h, c)
   if (kind === 'tower') return tower(w, h)
   if (kind === 'octagon' || kind === 'louvre') return roundHouse(w, h, c, kind === 'louvre')
@@ -143,7 +148,10 @@ function pavilion(p: Place) {
     box(0, -4.6, 0, w, 0.21, d, trim)
     for (let x = -14; x <= 14; x += 2) {
       box(x, -6.8, 0, 1.17, 1.9, d - 0.48, glass)
-      if (x % 4 === 0) drum(x, -3.65, 0, 1.4, 1, 0xc7753c, 10, 0.05)
+      if (x % 4 === 0) {
+        drum(x, -4.39, 0, 0.035, 1.18, 0x554132, 6)
+        drum(x, -3.28, 0, 1.14, 0.44, 0xd0a960, 10, 0.05)
+      }
     }
     return
   }
@@ -172,26 +180,7 @@ function pavilion(p: Place) {
     }
     return
   }
-  if (kind === 'primavera') {
-    drum(0, 0, 0, w * 0.48, 5.7, cream, 32)
-    drum(0, 5.56, 0, w * 0.504, 0.4, stone, 32)
-    for (let j = 0; j < 8; j++)
-      group(0, 0, 0, j * 45, () => {
-        box(0, 1.47, w * 0.472, 3, 2.44, 0.34, glass)
-        box(0, 3.92, w * 0.5, 3.23, 0.1, 1.84, trim, 0, 0.25)
-      })
-    for (let j = 0; j < 10; j++) {
-      const r = w * (0.5 - j * 0.036)
-      drum(0, 6 + j * 0.69, 0, r, 0.69, 0xb4ac88, 32, (r - w * 0.036) / r)
-      drum(0, 6 + j * 0.69, 0, r + 0.09, 0.09, 0xd8cba3, 32)
-    }
-    for (const i of both) {
-      drum(6 * i, 0, -9, 1, 8.8, cream)
-      drum(6 * i, 8.8, -9, 1.34, 0.65, stone)
-      oval(6 * i, 9.25, -9, 3.4, 2, 3.4, 0x506432)
-    }
-    return
-  }
+  if (kind === 'primavera') return primavera()
   if (ref === '120') {
     for (let i = 0; i < 6; i++) {
       const x = ((i - 2.5) * w) / 6,
@@ -218,9 +207,7 @@ function pavilion(p: Place) {
     sign('VILLAGE FRANÇAIS', 0, 5, -d / 2 - 0.31, 7.3, 1.12, 180)
     return
   }
-  const low = ['hotel', 'maitrise', 'pomone', 'poland', 'ussr', 'tourism', 'chalet', 'japan'].includes(
-    kind,
-  )
+  const low = ['hotel', 'maitrise', 'poland', 'ussr', 'tourism', 'chalet', 'japan'].includes(kind)
   const height = kind === 'petit' ? 15 : low ? Math.min(7, h * 0.68) : h
   box(0, 0, 0, w, height, d, c)
   box(0, 0, 0, w + 0.4, 0.55, d + 0.4, 0x9f9079)
@@ -269,7 +256,7 @@ function pavilion(p: Place) {
     box(-w * 0.27, 7, 0, w * 0.37, 4, d, 0xa1372c)
     for (let i = 0; i < 9; i++) box(i * 2.4 - 9, 7.2, 0, 2.73, 0.2, d, 0xb43928, 0, 0, 0.54)
     box(w * 0.4, 0, 0, 0.46, 19, 0.45, 0xb73924)
-  } else if (kind === 'hotel' || kind === 'maitrise' || kind === 'pomone') {
+  } else if (kind === 'hotel' || kind === 'maitrise') {
     box(0, height, 0, w * 0.74, 2.2, d * 0.73, c)
     box(0, height + 2.2, 0, w * 0.55, 1.85, d * 0.52, c)
     if (kind === 'hotel') {
@@ -316,9 +303,7 @@ function pavilion(p: Place) {
       }
   }
   if (
-    ['62', '64', '67', '75', '76', '83', '84', '16', '17', '37', '48', '40', '14', '15', '66'].includes(
-      ref,
-    )
+    ['62', '64', '67', '75', '76', '83', '84', '16', '17', '37', '40', '14', '15', '66'].includes(ref)
   ) {
     const face = p.z > 0 ? (p.x < 0 ? 90 : -90) : p.z < -187 ? 0 : 180
     sign(

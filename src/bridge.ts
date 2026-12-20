@@ -74,6 +74,102 @@ function pylon() {
     })
   group(0, 17.02, 0, 37, fame)
 }
+// The lower quays pass through rusticated openings under the pylons.
+// Rol 100132 shows the western mouth, with a shallow, nearly circular head.
+function quayMouth() {
+  const r = 2.55,
+    spring = -3.98
+  box(0, -6, -1.35, 6, 5.78, 0.18, 0x302b28)
+  for (const side of both) {
+    box(side * 4.82, -9, -1.9, 4.54, 8.96, 4.1, stone)
+    for (let i = 0; i < 10; i++) {
+      const y = -5.85 + i * 0.56
+      const opening = y < spring ? r : Math.sqrt(Math.max(0, r * r - (y - spring) ** 2))
+      const w = 7.1 - opening
+      box(side * (7.1 - w / 2), y, 0.13, w, 0.45, 0.28, cream)
+    }
+  }
+  for (let j = 0; j < 21; j++) {
+    const ang = (Math.PI * (j + 0.5)) / 21,
+      a = Math.sin(ang),
+      b = Math.cos(ang)
+    const h = Math.min(1.55, -spring / a - r)
+    box(
+      (r + h / 2) * b,
+      (r + h / 2) * a + spring - h / 2,
+      -1.69,
+      0.46,
+      h,
+      4.07,
+      j % 2 ? stone : cream,
+      0,
+      0,
+      ang - Math.PI / 2,
+    )
+  }
+  box(0, -1.43, -1.87, 14.2, 1.4, 3.96, stone)
+  box(0, -0.36, 0.1, 14.42, 0.35, 0.76, trim)
+  box(0, -6.2, -1.8, 14.2, 0.42, 4.5, stone)
+}
+
+// The arch has a 107 m clear span and a rise/span ratio of 1/17 (AFGC).
+// Keep the steel visible between the piers and the hanging swags.
+export const archSoffit = (z: number) => -1.63 - (107 / 17) * (z / 53.5) ** 2
+function ironwork(i: number) {
+  const x = i * 19.78,
+    steel = 0x415250
+  for (let j = -15; j < 15; j++) {
+    const a = (j * 107) / 30,
+      b = ((j + 1) * 107) / 30
+    const bottom = archSoffit(a) + 0.83
+    const top = deck(0, a) - 0.73
+    if (j !== 0) {
+      box(x, bottom, a, 0.59, top - bottom, 0.34, steel)
+      box(x, bottom, a, 0.76, 0.27, 0.54, 0x68736a)
+    }
+    const swags = 8
+    const edge = (t: number) =>
+      deck(0, a + (b - a) * t) - 0.87 - Math.min(0.94, (top - bottom) * 0.66) * 4 * t * (1 - t)
+    for (let k = 0; k < swags; k++) {
+      const l = k / swags,
+        r = (k + 1) / swags
+      beam(
+        x + i * 0.36,
+        edge(l),
+        a + (b - a) * l,
+        x + i * 0.36,
+        edge(r),
+        a + (b - a) * r,
+        0.19,
+        0.22,
+        0x837b5e,
+      )
+    }
+  }
+  for (let j = -27; j < 27; j++) {
+    const a = (j * 107) / 54,
+      b = ((j + 1) * 107) / 54
+    for (const d of [0, 0.78])
+      beam(
+        x + i * 0.421,
+        archSoffit(a) + d,
+        a,
+        x + i * 0.421,
+        archSoffit(b) + d,
+        b,
+        0.12,
+        0.123,
+        0x9c8a65,
+      )
+  }
+  for (const s of both)
+    for (const z of [6, 17, 28, 39, 50]) {
+      const y = deck(0, z)
+      box(x, y, s * z, 0.77, 1.25, 0.9, steel)
+      lamp(x, s * z, 4.69, y + 0.48, true)
+    }
+}
+
 export function bridge() {
   const parapet = 0x344647
   for (let z = -70; z < 70; z += 2) {
@@ -87,26 +183,34 @@ export function bridge() {
       box(x, y, z, 0.25, 1.22, 0.25, parapet)
       for (let j = 0; j < 5; j++) box(x, y, z + 0.4 * j, 0.08, 1, 0.08, parapet)
       box(x + i * 0.34, y - 0.47, z + 1, 0.08, 0.12, 2.1, gold)
-      if (Math.abs(z) < 54) {
-        const t = -2.19 - 0.00174 * z * z
-        box(x, t, z, 0.6, y - t - 0.64, 0.39, parapet)
-        box(x, t - 0.75, z, 0.85, 1, 2.23, parapet, 0, 0.00348 * z)
-        box(x + i * 0.44, t - 0.67, z, 0.06, 0.1, 2.25, gold, 0, 0.00348 * z)
-        if (z % 6 === 0) oval(x + i * 0.34, y - 1.49, z, 0.42, 0.8, 0.76, gold)
-      }
     }
   }
-  for (let z = -54; z <= 54; z += 3)
-    box(0, -2.95 - 0.00174 * z * z, z, 39, 0.82, 3.23, parapet, 0, 0.00348 * z)
+  for (const side of both) ironwork(side)
+  for (let j = -27; j < 27; j++) {
+    const a = (j * 107) / 54,
+      b = ((j + 1) * 107) / 54
+    box(
+      0,
+      (archSoffit(a) + archSoffit(b)) / 2,
+      (a + b) / 2,
+      40.28,
+      0.84,
+      b - a + 0.12,
+      parapet,
+      0,
+      Math.atan2(archSoffit(a) - archSoffit(b), b - a),
+    )
+  }
   for (const s of both) {
-    box(0, -9, 64 * s, 44, 8.92, 20, stone)
+    box(0, -9, 63.75 * s, 44, 8.92, 20.5, stone)
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
     for (const i of both) {
-      box(i * 23, -9, 66 * s, 9, 9, 13, stone)
+      group(i * 27.5, 0, s * 63.7, -90 * i, quayMouth)
       group(i * 24, 0, s * 66, s > 0 ? 0 : 180, pylon)
       lamp(i * 19, 58 * s, 5.3, deck(19, 58), true)
-      lamp(i * 19, 32 * s, 5.3, deck(19, 32), true)
-      for (let j = 0; j < 7; j++) box(i * 23, -j * 1.15 - 0.26, s * 66, 9.2, 0.25, 13.25, cream)
+
+      box(i * 22.85, -9, s * 63.7, 1.8, 9, 14.1, stone)
+      box(i * 24.65, -1.04, s * 70.7, 5.62, 1.04, 5, stone)
     }
   }
 }

@@ -1,0 +1,142 @@
+import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
+import { matches, type Match } from './matches'
+import { groundHeight, places, rad } from './model'
+import './photoOrbs.css'
+
+// Occlude against the plan envelopes, including their orientation and height.
+// The ray runs from the camera station towards the visitor, stopping at the eye.
+function buildings() {
+  const walls = places.map(({ x, z, w, d, h, rot }) => ({
+    local: new Matrix4()
+      .makeRotationY(-rot * rad)
+      .setPosition(x, groundHeight(x, z), z)
+      .invert(),
+    bounds: new Box3(new Vector3(-w / 2, -8, -d / 2), new Vector3(w / 2, h, d / 2)),
+  }))
+  for (const x of [-24, 24])
+    for (const z of [-66, 66])
+      walls.push({
+        local: new Matrix4().makeTranslation(-x, 0, -z),
+        bounds: new Box3(new Vector3(-2.85, 0, -2.85), new Vector3(2.85, 17, 2.85)),
+      })
+  const ray = new Ray(),
+    local = new Ray(),
+    hit = new Vector3()
+  return (from: Vector3, eye: Vector3) => {
+    const distance = from.distanceToSquared(eye)
+    ray.origin.copy(from)
+    ray.direction.subVectors(eye, from).normalize()
+    for (const wall of walls) {
+      local.copy(ray).applyMatrix4(wall.local)
+      if (local.intersectBox(wall.bounds, hit) && local.origin.distanceToSquared(hit) < distance)
+        return true
+    }
+    return false
+  }
+}
+
+function marker(m: Match, open: (m: Match) => void) {
+  const button = document.createElement('button')
+  button.className = 'photo-orb'
+  button.dataset.photo = m.id
+  button.hidden = true
+  button.setAttribute('aria-label', `Compare historical photograph · ${m.name} · ${m.id}`)
+  const preview = document.createElement('span')
+  preview.className = 'orb-preview'
+  preview.setAttribute('aria-hidden', 'true')
+  const image = new Image()
+  image.alt = ''
+  image.decoding = 'async'
+  const title = document.createElement('strong')
+  title.textContent = m.name
+  const label = document.createElement('small')
+  label.textContent = '1925 · Compare photograph'
+  preview.append(image, title, label)
+  button.append(preview)
+  const load = () => {
+    if (!image.src) image.src = './photos/' + m.id + '.jpg'
+  }
+  button.onpointerenter = (e) => {
+    if (e.pointerType !== 'touch') load()
+  }
+  button.onfocus = load
+  button.onclick = () => open(m)
+  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.y > 3 ? m.y : 1.55), m.z)
+  return { button, point, checked: new Vector3(Infinity, 0, 0), blocked: false, distance: 0, x: 0, y: 0 }
+}
+
+export function photoOrbs(open: (m: Match) => void) {
+  const layer = document.createElement('div')
+  layer.className = 'photo-orbs'
+  layer.setAttribute('role', 'group')
+  layer.setAttribute('aria-label', 'Historical camera positions')
+  const orbs = matches.map((m) => marker(m, open))
+  layer.append(...orbs.map((o) => o.button))
+  document.querySelector('#explore')!.prepend(layer)
+  const blocked = buildings()
+  const projected = new Vector3()
+  const visible: typeof orbs = []
+  const previous = new Matrix4(),
+    projection = new Matrix4()
+  let width = 0,
+    height = 0
+  return (camera: PerspectiveCamera) => {
+    if (
+      width === innerWidth &&
+      height === innerHeight &&
+      previous.equals(camera.matrixWorld) &&
+      projection.equals(camera.projectionMatrix)
+    )
+      return
+    previous.copy(camera.matrixWorld)
+    projection.copy(camera.projectionMatrix)
+    width = innerWidth
+    height = innerHeight
+    const eye = camera.position
+    const reach = Math.min(150, 89 + 2 * eye.y)
+    const compact = width <= 760
+    const top = compact && height > 530 ? 143 : 103
+    const bottom = Math.min(height * 0.31, compact ? 215 : 164)
+    for (const orb of orbs) orb.distance = orb.point.distanceTo(eye)
+    orbs.sort((a, b) => a.distance - b.distance)
+    visible.length = 0
+    for (const orb of orbs) {
+      const { button, point, distance } = orb
+      if (distance < 0.7 || distance > reach) {
+        if (!button.hidden) button.hidden = true
+        continue
+      }
+      projected.copy(point).project(camera)
+      const x = Math.round(((projected.x + 1) * width) / 2),
+        y = Math.round(((1 - projected.y) * height) / 2)
+      if (
+        Math.abs(projected.z) > 1 ||
+        x < 23 ||
+        x > width - 23 ||
+        y < top ||
+        y > height - bottom ||
+        visible.some((o) => Math.hypot(x - o.x, y - o.y) < 48)
+      ) {
+        if (!button.hidden) button.hidden = true
+        continue
+      }
+      // Rotation alone cannot change visibility from this eye position.
+      if (orb.checked.distanceToSquared(eye) > 0.04) {
+        orb.checked.copy(eye)
+        orb.blocked = blocked(point, eye)
+      }
+      if (button.hidden !== orb.blocked) button.hidden = orb.blocked
+      if (orb.blocked) continue
+      orb.x = x
+      orb.y = y
+      visible.push(orb)
+      button.style.transform = `translate3d(${x - 22}px,${y - 22}px,0)`
+      button.style.setProperty(
+        '--light',
+        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
+      )
+      button.style.setProperty('--offset', Math.max(112 - x, Math.min(0, width - x - 112)) + 'px')
+      button.classList.toggle('below', y < Math.min(top + 190, height / 2))
+    }
+  }
+}

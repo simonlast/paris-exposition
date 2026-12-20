@@ -5,18 +5,44 @@ export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
 export const deck = (x: number, z: number) =>
   Math.abs(x) < 21 && Math.abs(z) < 70 ? 1.38 * (1 - (z / 70) ** 2) : 0
+export const groundHeight = (x: number, z: number) =>
+  deck(x, z) + (Math.abs(z) < 70 && Math.abs(x) < 20 ? (Math.abs(x) > 6.38 ? 0.174 : 0.044) : 0)
 export function inside(p: Place, x: number, z: number, pad = 0.45) {
   const a = p.rot * rad,
     c = Math.cos(a),
     s = Math.sin(a)
   const dx = Math.abs((x - p.x) * c + (z - p.z) * s),
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
+  if (
+    p.ref === '76' &&
+    p.w > 40 &&
+    dx < p.w / 2 + pad &&
+    (x - p.x) * c + (z - p.z) * s > p.w / 2 - 12 - pad &&
+    dz < 7.5 + pad
+  )
+    return true
+  if (p.kind === 'pomone' || p.kind === 'primavera') {
+    const u = p.kind === 'pomone' ? p.x - x : x - p.x
+    const r = (u - (z - p.z)) / Math.SQRT2,
+      d = Math.abs(u + z - p.z) / Math.SQRT2
+    if (p.kind === 'primavera')
+      return (
+        Math.hypot(dx, dz) < p.w * 0.48 + pad ||
+        (r > 0 && Math.hypot(r / (13.1 + pad), d / (6.1 + pad)) < 1)
+      )
+    return (
+      (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
+      (d < 10 + pad && Math.abs(r) < 4.25 + pad) ||
+      (d < 4.25 + pad && r > -10 - pad && r < 0) ||
+      (d < 5.5 + pad && r > 0 && r < 12.2 + pad)
+    )
+  }
   if (p.kind === 'gate')
     return Math.min(Math.hypot(dx - 9.24, dz - 3.83), Math.hypot(dx - 3.83, dz - 9.24)) < 1.8 + pad
   if (p.kind === 'honour')
     return (Math.abs(dx - 11) < 1.3 + pad || Math.abs(dx - 15) < 1.3 + pad) && dz < 1.3 + pad
   if (p.kind === 'hotel' && Math.hypot(x - p.x - p.w * 0.37, z - p.z) < 4.85 + pad) return true
-  if (['octagon', 'primavera', 'pool', 'fountain', 'louvre'].includes(p.kind))
+  if (['octagon', 'pool', 'fountain', 'louvre'].includes(p.kind))
     return Math.hypot(dx, dz) < p.w * 0.48 + pad
   return dx < p.w / 2 + pad && dz < p.d / 2 + pad
 }
@@ -32,6 +58,8 @@ export function walkable(x: number, z: number) {
   )
     return false
   const river = Math.abs(z - banks(x))
+  const apronX = (x - (z - 56) * .1) / Math.sqrt(1.01)
+  if(apronX > -53.3 && apronX < -24.7 && z>0 && river < 79) return false
   if (river < 58 && Math.abs(x) > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (Math.abs(Math.abs(x) - 24) < 3 && Math.abs(Math.abs(z) - 66) < 3) return false
   if (

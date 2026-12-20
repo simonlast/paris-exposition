@@ -114,3 +114,13 @@ I inspected the three historical pairs, the DELZA crops, the threshold, the road
 All three existing cameras face shops. I reviewed the broader collection by physical sightline. A47105S repeats A47104S and A47103S repeats A47102S as stereo companions. I kept the original catalogue records and selected one eye per pair for detailed work. The April Rol negatives add an oblique view under the western span and a south approach above the inaugural crowd. Six newly local Albert-Kahn views show Britain from two angles, the relationship with Italy, Japan with Belgium behind it, Belgium's facade and the garden behind Pomone.
 
 Saved 16 full Commons originals including the three shops. The largest is 8470 × 6167. A47195 tops out at 1520 × 2048 in this source. No enlargement. The museum download page requests sign-in. The 58 MB of originals are available separately from the archive thumbnails. Cross-checking credits also caught the date of Lina Mouton in our notes. Its museum record gives 5 October, a week before L’Acropole.
+
+### Ten stations and the bridge approaches
+
+Milestone 1 went live at c8d00e655aa4. The version in the shared URL agreed with the deployment. I opened all 16 scan links via the public archive and verified the returned JPEGs byte for byte.
+
+Seven new camera estimates now join the three shops. The [survey](research/survey.md) keeps the weaker observations and failed fits visible. The south approach on Rol 100313 is still too ambiguous. I kept the image as evidence. I used the two views each of Pomone and Britain to check depth, and the side view of Primavera to constrain its roof. The physical letters are studies of the visible text. Relative tones are more useful than sampling the autochromes for absolute colour.
+
+My first Rol 100132 render showed a tree and solid paving across the opening where the image shows the railway at a lower level. I cut back the quay, revised the arch to the AFGC span and rise, and added the recessed masonry openings, suspended ironwork and lamps. The first Primavera view revealed a speculative flower bed across the foreground. I removed it. These are silhouette studies. Detail and surface quality are still well short of the photographs.
+
+The 105 projected points across ten plates give camera RMS errors of 0.28–1.15% of image width. Desktop and touch passed the full walk, archive and marker checks. All 80 screen size and plate combinations passed. The first performance run exceeded 4 million triangles at p95. I shared instance data with a simpler sphere for the small reflection targets. The repeat run reached 60.05 fps on this M5 with 3.95 million triangles at p95 and a 13.2 ms median GPU pass sum.

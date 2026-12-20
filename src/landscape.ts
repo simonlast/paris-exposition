@@ -118,11 +118,37 @@ export function landscape() {
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
-      groundBox(0, -10, s * 601, 3200, 10, 1202, 0xd8c6a8)
-      box(0, -9, s * 0.4, 2400, 9, 1.46, 0xb9a482)
-      for (const x of [-580, 581]) box(x, 0, 0, 1103, 1, 0.53, stone)
+      // Rol 100132 looks over the low railway apron behind the south abutment.
+      // Retain a continuous upper walk along the lip of the cutting.
+      const depth = s > 0 ? 22.5 : 0
+      groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
+      if (s > 0) {
+        for (const [a, b] of [
+          [-1600, -53],
+          [-25, 1600],
+        ])
+          groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
+        box(-39, -9, depth / 2, 28, 3.18, depth, 0xa99880)
+        box(-39, -5.82, depth + 0.02, 28, 5.82, 0.08, stone)
+        for (const t of [4.5, 10.5]) {
+          for (let j = 0; j < 39; j++) box(-52.6 + j * 0.71, -5.82, t, 0.22, 0.13, 2.55, 0x776052)
+          for (const side of both) box(-39, -5.69, t + side * 0.718, 28, 0.125, 0.085, 0x4b4a42)
+        }
+      }
+      if (s < 0) box(0, -9, -0.4, 2400, 9, 1.46, 0xb9a482)
+      else
+        for (const [a, b] of [
+          [-1200, -53],
+          [-25, 1200],
+        ])
+          box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
+      for (const x of [-580, 581]) {
+        const cut = s > 0 && x < 0 ? 24.5 : 0
+        box(x - cut / 2, 0, 0, 1103 - cut, 1, 0.53, stone)
+      }
       for (let i = -870; i < 455; i += 8) {
-        if (Math.abs(i) > 30 && Math.abs(i + 231) > 13) box(i, 0, 0, 0.75, 1.35, 0.75, cream)
+        if (!(s > 0 && i > -53 && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+          box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
     for (const k of both) {
@@ -130,10 +156,11 @@ export function landscape() {
         box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
         box(0, -6.25, -s * 6.8, 206, 0.52, 0.39, trim)
         for (let i = -101; i <= 103; i += 5) {
-          box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
+          if (!(s > 0 && k < 0 && i > 80)) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
           box(i, -5.92, -s * 6, 0.37, 0.54, 0.4, dark)
         }
-        for (let i = 1; i <= 7; i++) box(0, -i * 0.81, -s * 0.27, 206, 0.05, 0.31, 0x9c846e)
+        const cut = s > 0 && k < 0 ? 23 : 0
+        for (let i = 1; i <= 7; i++) box(-cut / 2, -i * 0.81, -s * 0.27, 206 - cut, 0.05, 0.31, 0x9c846e)
       })
     }
     for (let j = -36; j < 27; j++) {
@@ -166,7 +193,7 @@ export function landscape() {
       lamp(x, z, 6.3, 0, true)
       if (z === 94 || z === 253 || z === 481) flag(x + s * 2, z)
     }
-    for (const z of [120, 156, 197, 226]) bed(15 * s, z, 9, 16)
+    for (const z of [156, 197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
       bed(8.3 * s, z, 4, 19)
       for (const t of [-5, 5]) drum(8.3 * s, 0.4, z + t, 1.12, 3.7, 0x435226, 9, 0.08)

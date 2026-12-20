@@ -12,9 +12,9 @@ import { streetMaterials } from './streetMaterials'
 import { street } from './street'
 import { bridge } from './bridge'
 import { architecture } from './architecture'
-import { flush } from './kit'
+import { flush, closeCity, reflectedCity } from './kit'
 import { landscape } from './landscape'
-import { rad, deck, type View } from './model'
+import { rad, groundHeight, type View } from './model'
 
 const noise = `
 float hash(vec2 p){
@@ -81,7 +81,7 @@ function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   scene.add(water)
   return { water, mirror, reflection }
 }
-export async function world(canvas: HTMLCanvasElement) {
+export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
   const [finishes, visibility] = await Promise.all([
     streetMaterials(),
@@ -104,6 +104,7 @@ export async function world(canvas: HTMLCanvasElement) {
   camera.layers.enable(2)
   camera.layers.enable(3)
   camera.layers.enable(closeGround)
+  camera.layers.enable(closeCity)
 
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
@@ -120,6 +121,7 @@ export async function world(canvas: HTMLCanvasElement) {
   renderer.shadowMap.autoUpdate = false
   sun.shadow.camera.layers.enable(1)
   sun.shadow.camera.layers.enable(2)
+  sun.shadow.camera.layers.enable(closeCity)
   scene.add(sun, sun.target)
   probe?.end()
   probe?.begin('city')
@@ -214,13 +216,7 @@ export async function world(canvas: HTMLCanvasElement) {
       if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    camera.position.set(
-      v.x,
-      (lens?.eye ?? v.y) +
-        deck(v.x, v.z) +
-        (Math.abs(v.z) < 70 && Math.abs(v.x) < 20 ? (Math.abs(v.x) > 6.38 ? 0.174 : 0.044) : 0),
-      v.z,
-    )
+    camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
@@ -286,6 +282,7 @@ export async function world(canvas: HTMLCanvasElement) {
         reflection.layers.enable(4)
         reflection.layers.enable(5)
         reflection.layers.enable(reflectedGround)
+        reflection.layers.enable(reflectedCity)
         reflection.position.y = -16 - camera.position.y
         reflection.rotation.x *= -1
         reflection.updateMatrixWorld()
@@ -307,6 +304,7 @@ export async function world(canvas: HTMLCanvasElement) {
       renderer.render(scene, camera)
       probe?.end()
     }
+    markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }
   return draw

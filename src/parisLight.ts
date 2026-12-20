@@ -12,8 +12,20 @@ export function parisLight(id: string) {
   switch (id) {
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25 }
+    case '751':
+      return { sun: paris(111, 14), haze: 0.27, strength: 3.77 }
+    case 'A73764X':
+      return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
+    case 'A47102S':
+      return { sun: paris(267, 9.4), haze: 0.64, strength: 2.66 }
+    case 'A45587S':
+      return { sun: paris(173, 11), haze: 0.55, strength: 2.9 }
+    case 'A45534':
+    case 'A45536':
+      return { sun: paris(june18, 8.2), haze: 0.57, strength: 3.6 }
+    case 'A47152S':
     case 'A47154':
-      return { sun: paris(october12, 13.75), haze: 0.91, strength: 0.66 }
+      return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     default:

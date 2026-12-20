@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
-import { walkable, deck, rad } from '../src/model.ts'
+import { walkable, deck, groundHeight, rad } from '../src/model.ts'
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
 import { delzaWindow } from '../src/delza.ts'
@@ -10,7 +10,9 @@ import { drapery, delzaFrame } from '../src/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
 // scans at 1180 × 876. Unit of residual is percent of the full image width.
+import survey from './survey.json' with { type: 'json' }
 const landmarks = {
+  ...survey,
   A47195: [
     1135,
     1530,
@@ -53,7 +55,7 @@ const landmarks = {
 }
 function plateCamera(m) {
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, deck(m.x, m.z) + m.eye + (Math.abs(m.x) > 6.38 ? 0.174 : 0.044), m.z)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
   camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()

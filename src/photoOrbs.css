@@ -1,0 +1,94 @@
+/* The layer inherits Explore's paired, immersive and page visibility. */
+#explore:has(:is(#notes, #comparison, #load):not([hidden])) .photo-orbs,
+body:has(dialog[open]) .photo-orbs {
+  display: none;
+}
+.photo-orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.photo-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  touch-action: manipulation;
+  transition: none;
+}
+.photo-orb::before,
+.photo-orb::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  opacity: var(--light);
+}
+.photo-orb::before {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 40% 34%, white 12%, #fff6ca 48%, #f8d395 83%);
+  box-shadow:
+    0 0 7px 3px #ffda93bb,
+    0 0 17px 6px #efb06170;
+}
+.photo-orb::after {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #fff9d8dc;
+  box-shadow: 0 0 1px 1px #32240e4a;
+}
+.orb-preview {
+  display: none;
+  position: absolute;
+  bottom: 43px;
+  left: calc(50% + var(--offset));
+  transform: translateX(-50%);
+  width: min(204px, 90vw);
+  background: #172e30f5;
+  border: 1px solid #f8da9e88;
+  border-radius: 9px;
+  color: var(--sand);
+  box-shadow: 0 5px 22px #04151955;
+  padding: 5px 5px 10px;
+  pointer-events: none;
+}
+.below .orb-preview {
+  top: 43px;
+  bottom: auto;
+}
+.orb-preview img {
+  display: block;
+  width: 100%;
+  height: min(123px, 25vh);
+  object-fit: contain;
+  border-radius: 5px;
+  background: #112122;
+}
+.orb-preview strong,
+.orb-preview small {
+  display: block;
+  line-height: 1.25;
+}
+.orb-preview strong {
+  font-size: 14px;
+  margin: 7px 3px 3px;
+  font-weight: 600;
+}
+.orb-preview small {
+  font-size: 11px;
+  color: var(--gold);
+}
+.photo-orb:is(:hover, :focus-visible) {
+  z-index: 1;
+  --light: 1 !important;
+}
+.photo-orb:focus-visible .orb-preview {
+  display: block;
+}
+@media (hover: hover) {
+  .photo-orb:hover .orb-preview {
+    display: block;
+  }
+}
