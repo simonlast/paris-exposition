@@ -22,9 +22,11 @@ export function shopLighting(scene: T.Scene, m: Finishes, binary: ArrayBuffer) {
       m.glass.delza.metals.push(mat)
     }
     if (source === m.stucco) mat.normalScale.setScalar(0.7)
-    mat.customProgramCacheKey = () => source.customProgramCacheKey() + '-daylight' + metal
+    const baseFinish = source.onBeforeCompile.bind(source)
+    const key = source.customProgramCacheKey()
+    mat.customProgramCacheKey = () => key + '-daylight' + metal
     mat.onBeforeCompile = (s, renderer) => {
-      source.onBeforeCompile(s, renderer)
+      baseFinish(s, renderer)
       if (metal)
         s.vertexShader = s.vertexShader.replace(
           '#include <uv_vertex>',

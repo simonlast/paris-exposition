@@ -31,7 +31,7 @@ export async function streetMaterials() {
   const [stucco, paving, sky, painted, veins, polish, smudge, satin] = await Promise.all([
     scan('stucco', 0.24),
     scan('paving', 0.34),
-    image('sky'),
+    image('sunflowers'),
     loader.loadAsync('./photos/A47195.jpg'),
     image('Marble006'),
     image('Marble006-roughness', false),

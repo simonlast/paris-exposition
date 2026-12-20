@@ -1,0 +1,134 @@
+import * as T from 'three'
+import type { airLight } from './air'
+
+const rad = Math.PI / 180
+// NOAA's fractional-year approximation. The exposition dates are in 1925,
+// a non-leap year. Return a unit vector toward the sun in the site's frame.
+export function sunAt(
+  day: number,
+  utcHour: number,
+  latitude: number,
+  longitude: number,
+  bearing: number,
+) {
+  const g = ((2 * Math.PI) / 365) * (day - 1 + (utcHour - 12) / 24)
+  const { sin, cos } = Math
+  const eq =
+    229.18 *
+    (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+  const dec =
+    0.006918 -
+    0.399912 * cos(g) +
+    0.070257 * sin(g) -
+    0.006758 * cos(2 * g) +
+    0.000907 * sin(2 * g) -
+    0.002697 * cos(3 * g) +
+    0.00148 * sin(3 * g)
+  const h = (utcHour * 15 + longitude + eq / 4 - 180) * rad,
+    lat = latitude * rad
+  const east = -cos(dec) * sin(h)
+  const north = sin(dec) * cos(lat) - cos(dec) * cos(h) * sin(lat)
+  const up = sin(dec) * sin(lat) + cos(dec) * cos(h) * cos(lat)
+  return new T.Vector3(east, up, -north).applyAxisAngle(new T.Vector3(0, 1, 0), bearing * rad)
+}
+
+// Sunflowers Pure Sky. Brightest HDR sample is at (614,133) on the 1K plate.
+// Project the upper hemisphere onto an implied cloud layer. Match both solar
+// elevation and azimuth before applying any motion.
+const sourceU = 614.5 / 1024
+const sourceSlope = Math.tan(Math.PI * (0.5 - 133.5 / 512))
+export function registration(sun: T.Vector3) {
+  const rotation = 2 * Math.PI * (sourceU - 0.5) - Math.atan2(sun.z, sun.x)
+  const slope = (sourceSlope * Math.hypot(sun.x, sun.z)) / sun.y
+  return { rotation, slope }
+}
+
+export function skyDome(
+  scene: T.Scene,
+  panorama: T.Texture,
+  air: ReturnType<typeof airLight>,
+  horizonGLSL: string,
+) {
+  const uniforms = {
+    panorama: { value: panorama },
+    ...air.uniforms,
+    phase: { value: new T.Vector2() },
+    registration: { value: new T.Vector2() },
+  }
+  const dome = new T.Mesh(
+    new T.SphereGeometry(1, 32, 16),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `varying vec3 dir;
+     void main(){
+       dir=position;
+       vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+       gl_Position=clip.xyww;
+     }`,
+      fragmentShader: `varying vec3 dir;
+   uniform sampler2D panorama;
+   ${horizonGLSL}
+   uniform vec2 phase,registration;
+
+   void main(){
+     vec3 d=normalize(dir);
+     float cosine=clamp(dot(d,solarDirection),0.,1.);
+     // At cloud height an equal horizontal displacement subtends a
+     // smaller angle towards the horizon. Leave the solar core stationary.
+     vec2 drift=phase*(1.-smoothstep(.80,.995,cosine));
+     float scale=mix(1.,registration.y,smoothstep(.24,.985,cosine));
+     vec3 ray=vec3(d.x,max(0.,d.y)*scale,d.z);
+     ray.xz+=drift*ray.y;
+     float u=.5+(atan(ray.z,ray.x)+registration.x)*.159154943;
+     float v=atan(ray.y,length(ray.xz))*.636619772;
+     vec2 uv=vec2(u,v);
+     // Shortest derivatives across the longitude seam.
+     vec2 dx=dFdx(uv),dy=dFdy(uv);
+     dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5);
+     vec3 plate=textureGrad(panorama,uv,dx,dy).rgb;
+     float l=dot(plate,vec3(.2126,.7152,.0722));
+     vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.13,1.22,1.31);
+     float glare=.11*pow(cosine,12.)+.38*pow(cosine,350.);
+     float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
+     sky+=vec3(1.,.83,.59)*(glare+disk*4.);
+     vec3 horizon=horizonLight(d);
+     sky=mix(horizon,sky,smoothstep(-.026,.235,d.y));
+     sky=mix(sky,vec3(.76,.796,.838),cloudCover);
+     gl_FragColor=vec4(sky,1.);
+     #include <colorspace_fragment>
+   }`,
+    }),
+  )
+  dome.frustumCulled = false
+  dome.renderOrder = 100
+  scene.add(dome)
+
+  // A small, static radiance probe keeps convolution off the animation path.
+  const probe = document.createElement('canvas')
+  probe.width = 1024
+  probe.height = 512
+  const ctx = probe.getContext('2d')!
+  ctx.drawImage(panorama.image as HTMLImageElement, 0, 0, 1024, 256)
+  const ground = ctx.createLinearGradient(0, 256, 0, 512)
+  ground.addColorStop(0, '#b4a899')
+  ground.addColorStop(1, '#847c73')
+  ctx.fillStyle = ground
+  ctx.fillRect(0, 256, 1024, 256)
+  scene.environment = new T.CanvasTexture(probe, T.EquirectangularReflectionMapping)
+  scene.environment.colorSpace = T.SRGBColorSpace
+  function align(sun: T.Vector3, haze: number) {
+    const { rotation, slope } = registration(sun)
+    uniforms.registration.value.set(rotation, slope)
+    uniforms.solarDirection.value.copy(sun)
+    uniforms.cloudCover.value = haze
+    scene.environmentRotation.y = rotation
+  }
+  function advance(seconds: number) {
+    // A continuous closed path avoids a reset or a visible change of direction.
+    const t = (seconds * Math.PI) / 240
+    uniforms.phase.value.set(0.235 * Math.sin(t), 0.186 * (Math.cos(t) - 1))
+  }
+  return { align, advance }
+}

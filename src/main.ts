@@ -246,12 +246,13 @@ function frame(time: number) {
   lastTime = time
   if (screen === 'explore' && draw) {
     update(dt)
-    // Only the water animates. Avoid redrawing still shop views on the bridge.
+    // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
-    const animateRiver =
-      !matched && !reduceMotion.matches && !onStreet && Math.abs(view.z + view.x * 0.1) < 97
-    if (dirty || (animateRiver && time - renderTime > 100)) {
-      draw(view, time, matched)
+    const motion = !matched && !reduceMotion.matches
+    const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
+    const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
+    if (dirty || (motion && (sky || water) && time - renderTime >= 100)) {
+      draw(view, motion ? time : 0, matched)
       if (dirty) minimap.draw(view)
       dirty = false
       renderTime = time

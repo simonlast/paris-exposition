@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { airLight, airGLSL, horizonGLSL } from './renderer/air'
+import { skyDome } from './renderer/sky'
+import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
@@ -28,28 +31,7 @@ float fbm(vec2 p){
  for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
  return f;
 }`
-function atmosphere(scene: T.Scene, skyMap: T.Texture) {
-  const sky = new T.Mesh(
-    new T.SphereGeometry(2050, 32, 16),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      vertexShader: `varying vec3 dir;void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      uniforms: { panorama: { value: skyMap } },
-      fragmentShader: `varying vec3 dir;uniform sampler2D panorama;
-       void main(){
-        vec3 d=normalize(dir);
-        vec2 uv=vec2((.602+(atan(d.z,d.x)-2.40)/6.2831853),.5+asin(max(.0,d.y))/3.14159);
-        vec3 sky=texture2D(panorama,uv).rgb;
-        float sun=max(dot(d,normalize(vec3(-.63,.55,.88))),0.);
-        sky=sky*vec3(1.15,1.26,1.41)+vec3(1.,.77,.51)*(.29*pow(sun,10.)+2.*pow(sun,280.));
-        gl_FragColor=vec4(mix(vec3(.99,.847,.656),sky,smoothstep(-.10,.30,d.y)),1.);
-        #include <colorspace_fragment>
-       }`,
-    }),
-  )
-  sky.renderOrder = 100
-  scene.add(sky)
+function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   const mirror = new T.WebGLRenderTarget(640, 384)
   mirror.texture.colorSpace = T.SRGBColorSpace
   const reflection = new T.PerspectiveCamera()
@@ -57,12 +39,13 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
     new T.PlaneGeometry(3200, 440),
     new T.ShaderMaterial({
       uniforms: {
+        ...air.uniforms,
         clock: { value: 0 },
         mirror: { value: mirror.texture },
         project: { value: new T.Matrix4() },
       },
       vertexShader: `varying vec3 pos;void main(){pos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
-      fragmentShader: `varying vec3 pos;uniform float clock;uniform sampler2D mirror;uniform mat4 project;${noise}
+      fragmentShader: `varying vec3 pos;uniform float clock;uniform sampler2D mirror;uniform mat4 project;${noise}${airGLSL}
    void main(){
     vec2 p=pos.xz;
     float dist=length(cameraPosition-pos);
@@ -79,7 +62,8 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
     vec3 refl=texture2D(mirror,uv).rgb;
     col=mix(col*.86,sqrt(refl)*vec3(.72,.91,.97),clamp(.78-dir.y*.58,.22,.7));
     col+=.12*(f-.45)+.21*smoothstep(.78,.9,f);
-    gl_FragColor=vec4(mix(col,vec3(.85,.85,.79),smoothstep(90.,560.,dist)),1.);
+    gl_FragColor=vec4(throughAir(col,pos-cameraPosition),1.);
+   #include <colorspace_fragment>
    }`,
     }),
   )
@@ -88,7 +72,7 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
   water.rotation.y = 0.09967
   water.position.y = -8
   scene.add(water)
-  return { sky, water, mirror, reflection }
+  return { water, mirror, reflection }
 }
 export async function world(canvas: HTMLCanvasElement) {
   probe?.begin('assets')
@@ -104,20 +88,15 @@ export async function world(canvas: HTMLCanvasElement) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
-  const { sky, water, mirror, reflection } = atmosphere(scene, finishes.sky)
-  // Keep the 4K background, but convolve only a 256px cube face for indirect light.
-  const skyProbe = document.createElement('canvas')
-  skyProbe.width = 1024
-  skyProbe.height = 512
-  skyProbe.getContext('2d')!.drawImage(finishes.sky.image, 0, 0, skyProbe.width, skyProbe.height)
-  scene.environment = new T.CanvasTexture(skyProbe, T.EquirectangularReflectionMapping)
-  scene.environment.colorSpace = T.SRGBColorSpace
+  const air = airLight()
+  const { water, mirror, reflection } = riverSurface(scene, air)
+  const sky = skyDome(scene, finishes.sky, air, horizonGLSL)
   scene.environmentIntensity = 0.83
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
   camera.layers.enable(1)
   camera.layers.enable(2)
   camera.layers.enable(3)
-  scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
+
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
@@ -185,6 +164,7 @@ export async function world(canvas: HTMLCanvasElement) {
   probe?.begin('light data')
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
+  air.bind(scene)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
@@ -234,7 +214,6 @@ export async function world(canvas: HTMLCanvasElement) {
       v.z,
     )
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
-    sky.position.copy(camera.position)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const detail = nearStreet && v.z > -36 && v.z < 14
@@ -259,17 +238,22 @@ export async function world(canvas: HTMLCanvasElement) {
       const delza = light === 'A45530'
       skyLight.intensity = delza ? 0.82 : 0.94
       scene.environmentIntensity = delza ? 0.65 : 0.83
-      sun.position
-        .copy(sun.target.position)
-        .add(delza ? new T.Vector3(200, 188, -25) : new T.Vector3(-126, 110, reverse ? -176 : 176))
-      sun.intensity = light === 'A47154' ? 1.6 : light === 'A47195' ? 2.5 : delza ? 5.8 : 4.1
-      sun.color.set(lens ? 0xffefd9 : 0xffe1bc)
+      const lighting = parisLight(light)
+      if (reverse && !lens) lighting.sun.z *= -1
+      sky.align(lighting.sun, lighting.haze)
+      finishes.pleats.envMapRotation.copy(scene.environmentRotation)
+      finishes.gold.envMapRotation.copy(scene.environmentRotation)
+      sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
+      sun.intensity = lighting.strength
+      sun.color.set(lens ? 0xffefd9 : 0xffdbad)
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
       probe?.end()
       renderer.shadowMap.needsUpdate = true
     }
-    water.material.uniforms.clock.value = time * 0.001
+    const seconds = lens ? 0 : time * 0.001
+    sky.advance(seconds)
+    water.material.uniforms.clock.value = seconds
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     if (!projection.equals(previous) || previousHeight !== canvas.height) {
@@ -300,12 +284,10 @@ export async function world(canvas: HTMLCanvasElement) {
           reflection.projectionMatrix,
           reflection.matrixWorldInverse,
         )
-        sky.position.copy(reflection.position)
         water.visible = false
         renderer.setRenderTarget(mirror)
         renderer.render(scene, reflection)
         renderer.setRenderTarget(null)
-        sky.position.copy(camera.position)
         water.visible = true
         probe?.end()
       }
