@@ -6,12 +6,22 @@ import { shopOccluders } from './occluders.ts'
 // Reflection cameras see the same rows on 4 and 5.
 export const reflectedRow = (row: number) => row + 3
 
+// The carved panels already share full-grid indices. Their reduced
+// topology is identical too, but their individual errors can differ.
+const grids = new WeakMap<
+  T.BufferAttribute,
+  { w: number; h: number; step: number; index: T.BufferAttribute }
+>()
+
 // Reuse the exact vertices, normals and edge coordinates. Measure the
 // deviation at omitted vertices from the triangles that replace them.
 export function reduceGrid(grid: T.PlaneGeometry, step: number) {
   const { widthSegments: w, heightSegments: h } = grid.parameters
   const coarse = new T.BufferGeometry()
   for (const [name, attr] of Object.entries(grid.attributes)) coarse.setAttribute(name, attr)
+  const previous = grid.index && grids.get(grid.index)
+  const shared =
+    previous && previous.w === w && previous.h === h && previous.step === step ? previous.index : null
   const index: number[] = [],
     p = grid.attributes.position
   const delta = new T.Vector3(),
@@ -23,7 +33,7 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
         dx = Math.min(step, w - x),
         dy = Math.min(step, h - y),
         b = a + dy * (w + 1)
-      index.push(a, b, a + dx, b, b + dx, a + dx)
+      if (!shared) index.push(a, b, a + dx, b, b + dx, a + dx)
       for (let j = 0; j <= dy; j++)
         for (let i = 0; i <= dx; i++) {
           const u = i / dx,
@@ -38,7 +48,8 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
           delta.z = Math.max(delta.z, Math.abs(sample.z))
         }
     }
-  coarse.setIndex(index)
+  coarse.setIndex(shared ?? index)
+  if (!shared && grid.index) grids.set(grid.index, { w, h, step, index: coarse.index! })
   return { coarse, delta }
 }
 

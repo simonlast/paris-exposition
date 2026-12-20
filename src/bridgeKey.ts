@@ -48,30 +48,33 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
         float mottle=keyNoise(37.*mark)*(1.-smoothstep(.012,.046,footprint));
         float grain=keyNoise(171.*mark)*(1.-smoothstep(.002,.009,footprint));
         float gilt=step(vColor.b*2.3,vColor.r);
-        float surface=.29*stain+.206*mottle+.155*grain;
+        float surface=.265*stain+.19*mottle+.21*grain;
+        float hollow=1.-smoothstep(.08,.77,keySky);
         // Age and wear vary slowly. Preserve coloured reflections
         // from polished raised metal, approaching bronze in sheltered cuts.
         float wear=smoothstep(.18,.87,keySky+.52*mottle);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.094,.112,.10),.19*(1.-wear)*(1.-gilt));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.031,.054,.049),(.24+.2*mottle)*(1.-wear)*(1.-gilt));
         diffuseColor.rgb*=1.+surface*mix(1.14,.82,gilt);
         // The exposed foil returns more yellow and red than
         // oxidised edges, especially at the raised edges.
         diffuseColor.rgb=mix(diffuseColor.rgb,
-          min(vec3(.97,.79,.395),diffuseColor.rgb*mix(vec3(1.07,1.15,1.18),vec3(1.39,1.55,1.68),wear)),gilt);
+          min(vec3(.966,.724,.33),diffuseColor.rgb*mix(vec3(1.01,.91,.86),vec3(1.34,1.35,1.49),wear)),gilt);
+        // Thin oxide in the recesses, bright ridges on exposed metal.
+        diffuseColor.rgb*=mix(vec3(.65,.67,.74),vec3(1.),gilt)*(1.-hollow*vec3(.31,.37,.39));
       `,
         )
         .replace(
           '#include <roughnessmap_fragment>',
           `
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(mix(.436,.255,gilt)+.43*surface+.112*(1.-wear),.148,.8);
+        roughnessFactor=clamp(mix(.366,.175,gilt)+.34*surface+.22*(1.-wear),.113,.8);
       `,
         )
         .replace(
           '#include <metalnessmap_fragment>',
           `
         #include <metalnessmap_fragment>
-        metalnessFactor=mix(.674+.162*wear,.977,gilt);
+        metalnessFactor=mix(.705+.195*wear,.957,gilt);
       `,
         )
         .replace(
@@ -79,8 +82,8 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
           `
         #include <normal_fragment_maps>
         // At a distance the fine slopes collapse into the wider lobe.
-        vec3 micro=vec3(mottle,grain,stain)*.085+vec3(grain,stain,mottle)*.043;
-        normal=normalize(normal+mat3(viewMatrix)*micro*(1.+gilt*.4));
+        vec3 micro=vec3(mottle,grain,stain)*.1+vec3(grain,stain,mottle)*.065;
+        normal=normalize(normal+mat3(viewMatrix)*micro*(1.+gilt*.55));
       `,
         )
         .replace(

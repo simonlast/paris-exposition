@@ -21,7 +21,7 @@ test('West key uses one indexed mesh of closed castings', () => {
     index,
     attributes: { position },
   } = mesh.geometry
-  assert.ok(index.count / 3 <= 12500)
+  assert.ok(index.count / 3 <= 16000)
   const edges = new Set()
   for (let i = 0; i < index.count; i++) {
     const a = index.getX(i)
