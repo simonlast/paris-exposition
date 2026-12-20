@@ -4,12 +4,12 @@
 // The stone and paving reflectances are estimates, uniform within each strip.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { quayPlan } from '../src/bridgeSurvey.ts'
 import { parisLight } from '../src/parisLight.ts'
 
 const output = new URL('../src/vault.json', import.meta.url)
-const radius = 2.875,
-  spring = 1.5,
-  length = 16
+const { radius, springHeight: spring, depth: length } = quayPlan
+const pavingAlbedo = 0.29
 const wall = 4,
   arch = 24,
   floor = 16
@@ -36,7 +36,7 @@ function section() {
       return [-radius * Math.cos(a), spring + radius * Math.sin(a), Math.cos(a), -Math.sin(a)]
     })
     strip(wall, spring, 0.38, (t) => [radius, spring * (1 - t), -1, 0])
-    strip(floor, 2 * radius, 0.29, (t) => [radius * (1 - 2 * t), 0, 0, 1])
+    strip(floor, 2 * radius, pavingAlbedo, (t) => [radius * (1 - 2 * t), 0, 0, 1])
   }
   assert.equal(patches.length, count)
   return patches
@@ -102,6 +102,49 @@ function sky(p, strips = 256) {
   return (sum * du * d) / (2 * Math.PI)
 }
 
+// Project the finite lower quay back onto the western opening. At aperture
+// ordinate t*y the ground is depth*t/(1-t) metres outside. Clip the range
+// against the two oblique edges, far end and soffit. Coplanar paving sees
+// none of the apron directly, but receives its bounce via the walls.
+// Approximate the dipped paving by its plane. Assume full sunlight and
+// the same open-sky fraction as the exterior in floorExposure.
+function apron(p, strips = 256, strata = 32) {
+  if (!p.y) return [0, 0]
+  const d = p.depth,
+    du = (2 * radius) / strips
+  const { north, south, slope, rows, back } = quayPlan
+  const run = (length * rows) / back
+  let direct = 0,
+    diffuse = 0
+  for (let i = 0; i < strips; i++) {
+    const u = (i + 0.5) * du - radius
+    const x = u - p.x
+    const hi = Math.min(
+      (spring + Math.sqrt(radius * radius - u * u)) / p.y,
+      run / (run + d),
+      (u - north) / (p.x + slope * d - north),
+      (south - u) / (south - p.x - slope * d),
+    )
+    const a = d * d + x * x,
+      b = Math.sqrt(a)
+    // Integral of (N dot ray)/length(ray)^4 in the vertical direction.
+    const integral = (y) =>
+      (p.nx * x * (y / (a + y * y) + Math.atan(y / b) / b) + (p.ny * y * y) / (a + y * y)) / a
+    let prev = integral(-p.y)
+    for (let j = 1; j <= strata; j++) {
+      const t = (hi * j) / strata
+      const value = integral(p.y * (t - 1))
+      const projected = ((value - prev) * du * d) / (2 * Math.PI)
+      const mid = t - hi / (2 * strata)
+      const r = (d * mid) / (1 - mid)
+      diffuse += projected * (0.5 + Math.atan((2 * r) / (spring + (Math.PI * radius) / 4)) / Math.PI)
+      direct += projected
+      prev = value
+    }
+  }
+  return [pavingAlbedo * diffuse, pavingAlbedo * direct]
+}
+
 function sunlight(patches, id) {
   const { x, y, z } = parisLight(id).sun
   // For these three suns every entering ray strikes the lining or paving
@@ -136,13 +179,27 @@ function solve(matrix, direct, total = direct) {
 function bake(check) {
   const patches = section()
   const matrix = exchange(patches)
+  const ground = patches.map((p) => apron(p))
+  if (check) {
+    for (const [i, p] of patches.entries()) {
+      const fine = apron(p, 512, 96)
+      for (const [k, v] of ground[i].entries()) {
+        assert.ok(v >= 0 && v <= pavingAlbedo, 'Apron flux out of bounds')
+        assert.ok(Math.abs(fine[k] - v) < 0.0002, 'Apron integration has not converged')
+      }
+    }
+  }
+  const skylight = Float32Array.from(patches, (p) => sky(p))
+  const ideal = solve(matrix, skylight)
   const map = Buffer.alloc(count * 4)
   // RGBA stores square-root encoded incident irradiance per unit source.
   // Red includes the sky itself. GBA exclude direct sun, rendered at runtime.
   for (const [k, id] of ['sky', 'walk', '751', 'A73764X'].entries()) {
-    const direct = k === 0 ? Float32Array.from(patches, (p) => sky(p)) : sunlight(patches, id)
-    const total = solve(matrix, direct)
-    const reference = check && solve(matrix, direct, total)
+    const direct = k === 0 ? skylight : sunlight(patches, id)
+    const sun = k === 0 ? 0 : parisLight(id).sun.y
+    const source = direct.map((v, i) => v + (k === 0 ? ground[i][0] : sun * ground[i][1]))
+    const total = solve(matrix, source)
+    const reference = check && solve(matrix, source, total)
     for (let i = 0; i < count; i++) {
       const value = total[i] - (k === 0 ? 0 : direct[i])
       assert.ok(value >= 0 && value < 1, id + ' irradiance out of range')
@@ -166,7 +223,7 @@ function bake(check) {
       [offset + width - floor, floor],
     ]) {
       for (let i = 0; i < n / 2; i++)
-        assert.equal(map[4 * (start + i)], map[4 * (start + n - 1 - i)], 'Asymmetric sky')
+        assert.equal(ideal[start + i], ideal[start + n - 1 - i], 'Asymmetric sky')
     }
   }
   return JSON.stringify(map.toString('base64')) + '\n'

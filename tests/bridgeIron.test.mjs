@@ -1,3 +1,4 @@
+import { smooth } from '../src/geometry/normals.ts'
 import { readFileSync } from 'node:fs'
 import { matches } from '../src/matches.ts'
 import { test } from 'node:test'
@@ -331,5 +332,25 @@ test('The 28 actual lamp matrices follow the survey and both western plates', ()
       assert.ok(rms < (id === '751' ? 18 : 1.5), id + ' lamp RMS ' + rms)
       assert.ok(Math.max(...a) < (id === '751' ? 36 : 2.5))
     }
+  }
+})
+
+test('ironwork normals fit signed shorts without clipping the lighting on a fold', () => {
+  for (const geometry of new Set(scene.children.map((m) => m.geometry))) {
+    const { position, normal } = geometry.attributes
+    const raw = smooth(position.array, geometry.index.array)
+    assert.equal(normal.array.byteLength, position.count * 6)
+    assert.ok(normal.normalized)
+    let max = 0
+    for (let i = 0; i < normal.count; i++) {
+      const x = normal.getX(i),
+        y = normal.getY(i),
+        z = normal.getZ(i)
+      const k = 3 * i
+      const err = Math.hypot(x - raw[k], y - raw[k + 1], z - raw[k + 2])
+      max = Math.max(max, err)
+      assert.ok(Math.abs(1 - Math.hypot(x, y, z)) < 0.00003)
+    }
+    assert.ok(max < 0.000027)
   }
 })

@@ -268,11 +268,14 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Test the lower elbow, uprights and fascia from both river cameras. Check four curls, all five stays and both surfaces of every board. See the [terminal](research/bridge-survey/terminal.md) and [foreground](research/bridge-survey/foreground.md) notes.
 - [x] Check the paving albedo against the light bake, account for sky changes in the vault, rebuild shelter and repeat the frozen measurements. Record three rounds in [the log](LOG.md).
 - [ ] Recheck the first pier, light between the balusters, grain on the throat and the 7.3 px foot residual. Resolve the remaining post error without detaching it.
-- [ ] Complete local and deployed QA including the new independent river completion test. No scene acceptance.
+- [x] Run local and [deployed QA](https://github.com/simonlast/paris-exposition/actions/runs/50630992163) including the independent river completion test. Both full-frame routes passed. Separate pass budgets and the live backward walk missed targets. No scene acceptance.
 
 ## M22 · next visual and efficiency studies
 
 - [ ] Check the final short swag and wall bracket across dates before modelling. Improve attachment shadows and compare both river cameras.
-- [ ] Measure the bollard foot, leaves and upper finial on the enlarged plate. Keep the landing clear of construction stock.
-- [ ] Test distant and reflected mesh costs against subpixel motion and geometry memory. Keep archive detail.
-- [ ] Estimate the light from the apron into the passage and test it independently of the existing sky and direct-sun paths.
+- [x] Measure the bollard foot, leaves and upper finial on the enlarged plate. Keep the landing clear of construction stock.
+- [x] Test distant and reflected mesh costs against subpixel motion and geometry memory. Keep archive detail.
+- [x] Estimate the light from the apron into the passage and test it independently of the existing sky and direct-sun paths.
+- [ ] Compare the repeated full garland with the close photograph. Recheck the short return and the raised panels under grazing light after baking visibility.
+- [ ] Investigate the missing reflected band without introducing hard false edges on the water.
+- [ ] Repeat both timing methods and all five walks. Keep the live DELZA p95 miss and separate pass overruns open.

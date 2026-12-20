@@ -126,7 +126,12 @@ function casting(maxVertices: number, maxTriangles: number) {
     g.setAttribute('position', new T.BufferAttribute(points, 3))
     g.setAttribute('color', new T.BufferAttribute(colour.subarray(0, used), 3))
     g.setIndex(new T.BufferAttribute(triangles, 1))
-    g.setAttribute('normal', new T.BufferAttribute(smooth(points, triangles), 3))
+    // Preserve the area-weighted accumulation in float. Only the final
+    // unit vector is bounded, so signed normalized shorts are sufficient.
+    const normals = smooth(points, triangles)
+    const packed = new Int16Array(normals.length)
+    for (let i = 0; i < normals.length; i++) packed[i] = Math.round(normals[i] * 32767)
+    g.setAttribute('normal', new T.BufferAttribute(packed, 3, true))
     return g
   }
   // Scalloped shell seen at the foot of each post in 751. Exposed flutes
@@ -515,7 +520,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     for (let j = start; j < used / 3 - 3; j += 3)
       for (let i = j; i <= j + 1; i++) quad(i, i + 3, i + 4, i + 1)
   }
-  function drape(mid: number, half: number, path: (z: number) => number, side: number) {
+  function drape(mid: number, half: number, path: (z: number) => number, side: number, compact = false) {
     const start = used / 3
     const steps = 10,
       n = 6
@@ -545,7 +550,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     type Loops = [along: number, height: number, width: number, depth: number][]
     function blade(s: number, rows: Loops, twist: number) {
       const base = used / 3
-      const count = rows[0][0] < 0.48 ? 3 : 5
+      const count = compact || rows[0][0] < 0.48 ? 3 : 5
       const points = rows.map(([u, h, w, d]) => {
         const z = mid + (s * u * half) / 1.73
         return [
@@ -671,6 +676,7 @@ function casting(maxVertices: number, maxTriangles: number) {
       )
       // Smaller coils and the spiral shells which sit above the folds.
       rosette(20.312, path(mid + s * 0.514) - 0.098 + 0.026 * s, mid + s * 0.514, 0.139, porcelain)
+      if (compact) continue
       rosette(20.354, path(mid + s * 1.018) + 0.108, mid + s * 1.018, 0.093, porcelain)
       leaf(20.351, path(mid + s * 0.727) - 0.126, mid + s * 0.727, -0.126, -s * 0.18, 0.064, porcelain)
       leaf(20.363, path(mid + s * 0.409) + 0.172, mid + s * 0.409, 0.09, s * 0.146, 0.069, porcelain)
@@ -748,6 +754,99 @@ function casting(maxVertices: number, maxTriangles: number) {
       leaf(20.372, path(mid) - 0.118, mid - 0.24, -0.121, 0.245, 0.079, porcelain)
     }
   }
+  // The end swag turns outwards towards the quay. A73764X x1640–1700
+  // gives the span along the bridge. Rol 751 x1960–2060 on the other
+  // landing gives the crossfall in plan. The connections are hidden.
+  function terminal(sign: number, detail: boolean) {
+    const a = 14.5 * ironPitch,
+      b = 54.65
+    const x0 = 20.115,
+      x1 = 21.68
+    const half = Math.hypot(x1 - x0, b - a) / 2
+    const path = (z: number) => -0.756 - 0.69 * (1 - (z / half) ** 2)
+    const first = used
+    if (detail) {
+      drape(0, half, path, sign, true)
+      for (const side of [-1, 1]) clasp(-0.026, side * half, -side, 0, true)
+    } else sweep(rect(x0 + 0.1, -0.275, 0.478, 0.485), -half, half, 8, path, iron, true, true)
+    const u = (b - a) / (2 * half),
+      v = (sign * (x1 - x0)) / (2 * half)
+    for (let i = first; i < used; i += 3) {
+      const dx = pos[i] - x0,
+        dz = pos[i + 2] + sign * half
+      pos[i] = x0 + u * dx + v * dz
+      pos[i + 2] = sign * a + u * dz - v * dx
+    }
+    // Behind the leaves the shallow head continues around the corner
+    // and dies in the masonry. Estimate the depth of the hidden return.
+    const rows: Point[][] = []
+    function row(x: number, z: number, bottom: number) {
+      const section: Pair[] = detail
+        ? [
+            [-0.37, bottom],
+            [-0.086, bottom],
+            [0, bottom + 0.054],
+            [0, bottom + 0.093],
+            [-0.029, bottom + 0.112],
+            [-0.029, -0.394],
+            [0.015, -0.38],
+            [0.015, -0.333],
+            [-0.021, -0.322],
+            [-0.021, -0.258],
+            [-0.37, -0.258],
+          ]
+        : [
+            [-0.36, bottom],
+            [0, bottom],
+            [0, -0.31],
+            [-0.36, -0.31],
+          ]
+      rows.push(section.map(([offset, y]): Point => [x + offset, y, sign * z]))
+    }
+    for (let k = 0; k <= 6; k++) {
+      const t = k / 6
+      row(x0 + 0.07 + (x1 - x0 + 0.04) * t, a + t * (b - a), -0.912 + 0.72 * t * (1 - t))
+    }
+    row(x1 + 0.13, b + 0.14, -0.902)
+    row(x1 + 0.13, 55.95, -0.896)
+    if (sign < 0) rows.reverse()
+    strip(rows, iron, true, true)
+    if (!detail) return
+    // The gathered end curls over against the top rail of the return.
+    const curl: Point[] = [
+      [-0.356, 0.236, 0.042],
+      [-0.403, 0.112, 0.047],
+      [-0.51, 0.028, 0.056],
+      [-0.64, -0.034, 0.068],
+      [-0.723, -0.117, 0.093],
+      [-0.747, -0.208, 0.099],
+      [-0.723, -0.295, 0.105],
+      [-0.655, -0.339, 0.094],
+      [-0.585, -0.309, 0.072],
+      [-0.568, -0.256, 0.056],
+      [-0.617, -0.223, 0.036],
+    ]
+    strip(
+      curl.map(([y, t, r], i) => {
+        const [h0, z0] = curl[Math.max(i - 1, 0)],
+          [h1, z1] = curl[Math.min(i + 1, curl.length - 1)]
+        const x = x1 + 0.108 + (Math.min(0, t) * (x1 - x0)) / (b - a)
+        return Array.from({ length: 7 }, (_, j): Point => {
+          const angle = (j * 2 * Math.PI) / 7
+          const f = (r * 0.72 * Math.sin(angle)) / Math.hypot(h1 - h0, z1 - z0)
+          return [
+            x + r * 0.86 * Math.cos(angle),
+            y + sign * f * (z1 - z0),
+            sign * (b + t) - f * (h1 - h0),
+          ]
+        })
+      }),
+      brass,
+      true,
+      true,
+    )
+  }
+
   function volute(y: number, z: number, side: number) {
     const rows: Point[][] = []
     for (let i = 0; i <= 13; i++) {
@@ -783,6 +882,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     ribbon,
     clasp,
     drape,
+    terminal,
     volute,
     geometry,
   }
@@ -1573,10 +1673,11 @@ export function bridgeIron(scene: T.Scene) {
       layer === underBridge
         ? casting(116000, 110000)
         : detail
-          ? casting(36000, 48000)
+          ? casting(38000, 48000)
           : casting(12000, 8000)
     if (layer !== underBridge) {
       railing(castingSide, detail)
+      for (const bank of [-1, 1]) castingSide.terminal(bank, detail)
       fascia(castingSide.sweep, detail, -railLimit, -53.85, 1)
       fascia(castingSide.sweep, detail, 53.85, railLimit, 1)
     }

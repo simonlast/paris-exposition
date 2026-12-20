@@ -99,3 +99,53 @@ test('The skew return meets the pedestal without breaking through the footway', 
     }
   }
 })
+
+test('The short end swags preserve both 1925 profiles in the eye and reflection meshes', () => {
+  const ray = new T.Raycaster()
+  for (const layer of [closeCity, reflectedCity]) {
+    ray.layers.set(layer)
+    ray.layers.enable(0)
+    if (layer === closeCity) ray.layers.enable(underBridge)
+    // In Rol the opposite end is almost head on. Léon sees the nearer
+    // end along the river. Both show daylight between head and leaves.
+    for (const [id, w, h, x, hole, upper, lower, below] of [
+      ['751', 8470, 6167, 2020, 3080, 3096, 3115, 3134],
+      ['A73764X', 2560, 1899, 1665, 998, 1007, 1013, 1021],
+    ]) {
+      const camera = lens(id)
+      for (const y of [hole, upper, lower, below]) {
+        ray.setFromCamera(new T.Vector2((2 * x) / w - 1, 1 - (2 * y) / h), camera)
+        const hit = ray.intersectObjects(scene.children)[0]
+        const swag = hit?.object.layers.isEnabled(layer) && transverse(hit.point.x, hit.point.z) < -21
+        assert.equal(Boolean(swag), y === upper || y === lower, [layer, id, x, y].join(' '))
+      }
+    }
+  }
+})
+
+test('All four iron returns enter the stone behind the last gathered leaves', () => {
+  const ray = new T.Raycaster()
+  for (const side of [-1, 1])
+    for (const bank of [-1, 1]) {
+      for (const u of [21.91, 22.04, 22.11])
+        for (const y of [-0.5, -0.72, -0.84]) {
+          const at = (b) => {
+            const p = bridgePoint(side * u, bank * b)
+            return new T.Vector3(p.x, y, p.z)
+          }
+          // Probe the abutment from the river and the end cap from the
+          // masonry. A gap would put the cap closer to the midspan.
+          const dir = at(56).sub(at(53)).normalize()
+          ray.layers.set(0)
+          ray.set(at(53), dir)
+          const face = ray.intersectObjects(scene.children)[0].point
+          ray.set(at(56), dir.clone().negate())
+          for (const layer of [closeCity, reflectedCity]) {
+            ray.layers.set(layer)
+            const cap = ray.intersectObjects(scene.children)[0].point
+            const overlap = bank * (station(cap.x, cap.z) - station(face.x, face.z))
+            assert.ok(overlap > 0.04 && overlap < 0.5, [side, bank, u, y, layer, overlap].join(' '))
+          }
+        }
+    }
+})

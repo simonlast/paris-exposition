@@ -135,7 +135,14 @@ try {
   const lighting = new T.Scene()
   bridgeLights(lighting)
   const lamps = measure(lighting)
-  console.table({ district, lamps })
+  // Iron is built separately from the street, like the lamps. Count the
+  // backing stores as well as the ranges uploaded for the three layers.
+  const { bridgeIron } = await mod('bridgeIron')
+  const castings = new T.Scene()
+  bridgeIron(castings)
+  const iron = measure(castings)
+  console.table({ district, lamps, iron })
+  assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
     district.bytes > 0 && district.bytes <= 40000000,
     'Check for duplicate portal grids or instance data',

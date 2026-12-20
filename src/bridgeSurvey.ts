@@ -21,3 +21,16 @@ export function railWalk(b: number) {
   const i = Math.min(13, Math.floor(u))
   return profile[i] + (profile[i + 1] - profile[i]) * (u - i)
 }
+
+// Lower quay, measured in metres from the southwest opening. Positive run
+// extends west. The lighting bake and paving mesh need the same perimeter.
+export const quayPlan = {
+  radius: 2.875,
+  springHeight: 1.5,
+  depth: 16,
+  back: 15,
+  rows: 44,
+  north: -5.39,
+  south: 14.8,
+  slope: 0.1,
+}
