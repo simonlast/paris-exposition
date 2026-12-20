@@ -17,3 +17,5 @@ Run `python research/bridge-survey/grand-palais.py --cache /tmp/grand-palais.npy
 ## Registration caveat
 
 The independently selected A45530 gallery lens gives an upper envelope **65, 93, 97, 88, 85, 84 pixels too low** when projecting the modern point cloud in ±3 px neighbourhoods at x591, 610, 635, 660, 684 and 700. These are native scan residuals, not render pixels. The first two rays reach the apron and are less informative than the steep shoulder. Raising the permanent hall to remove the bias would fail the surveyed height test. The GIMEL jambs and balcony also show correlated offsets. Keep the roof and lettering on their supports while investigating the registration of the near DELZA wall against the rest of the bridge.
+
+The [subsequent DELZA registration](delza-depth.md) reports both the original pose and the revised camera used from M37 onward.

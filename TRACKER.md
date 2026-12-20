@@ -1,5 +1,7 @@
 # Paris 1925 project tracker
 
+[User feedback and reproduction notes](FEEDBACK.md) · [Work log](LOG.md)
+
 ## Active goal
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
@@ -469,4 +471,14 @@ The [integrated review](research/reviews/M33-integrated.md) still finds simplifi
 - [x] Added the May river scan and the Jarvis return study. Seven period photographs and four later controls in the next build.
 - [x] Recovered the west gallery fall, separated the portals, tested the two-lip capital and covered lamp. The close camera, the distant opposite row and the Grand Palais still need reconciliation.
 - [x] Built the northwest fish and drum, checked the open mouth, fin profiles and surveyed sections. Recomputed sky visibility on the landing after the first bake check caught the old geometry.
-- [x] Modelled both SIEGEL cases and the three folded walls at each end of the recess, the cut sign, chain and the Becker garment with two feet and sash. First frontal projection shows a 31 px maximum corner error. Revisit case depth before promotion.
+- [x] Modelled both SIEGEL cases and the folded returns and the three display forms, the cut sign, chain and the Becker garment with two feet and sash. First frontal projection showed a 31 px maximum corner error. The revised cases reach 6.83 px on the same six fitted picks.
+
+### M37 live · M38 correction pass
+
+- [x] [Published build under review](https://github.com/simonlast/paris-exposition/commit/974c8d788049). 103 public snapshot links, desktop and touch E2E, 80 layouts and 20 departures passed. [Ten pairs and 33 crops](research/reviews/M37-measurements.md). No final approvals.
+- [ ] Performance still fails. Main avenue 49.4 fps and 27.1 ms p95. Check every engine stage without changing the budget.
+- [ ] Lead · D03, D06, integrate arch, optics and independent review. Keep all [observations](FEEDBACK.md) open until checked.
+- [ ] Bridge modelling · D01, D07, G01–G05. Check both arch photographs and Rol 100133.
+- [ ] Ornament modelling · D02 flat motif and opposite slopes. Continue G06 and L01 after review.
+- [ ] Window modelling · D04, D05, G07 and L02. Angles, physical contacts, glazing and pulls.
+- [ ] Require three independent challenges per affected scene and check the cost of movement before accepting.
