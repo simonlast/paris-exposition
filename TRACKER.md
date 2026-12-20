@@ -185,3 +185,12 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Test oblique flat surfaces for false contact shadows, with a physical projection to confirm shadow response.
 - [ ] Resolve the drop in successive bridge pier heights. Use the distant and near plates independently. Keep the existing camera while evaluating geometry.
 - [ ] Check the pitch of the bay scrolls against the original, ribs on lamp globes, the lower landing shadow, the far British planter, and the tree line behind Pomone.
+
+## M15 · walking cost, lamp casings and garden depth
+
+- [x] Check [M14 live](https://simonlast.org/paris-exposition/index.html?v=159f6ab223dc#0,-30,-72,1.72,-44,17,0,86,explore) and record separate functional and timing results. Every scene remains under review.
+- [ ] Prove which camera cones cannot see the river, then require unchanged pixels. Compare against the full mirror pass.
+- [ ] Close the relief repeat in height and self-shadow, check native crops and reject any reduced plaster detail.
+- [ ] Confirm the lantern pattern across near, oblique and distant views. Reject the pointed cap from the first four experiments.
+- [ ] Reconcile the garden canopy with both Pomone photographs. Include a walk past the urns and confirm the moved trunk is collidable.
+- [ ] Save verified inspection links alongside matched camera checks and repeat release tests.
