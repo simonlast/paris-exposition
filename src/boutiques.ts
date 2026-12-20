@@ -2,11 +2,14 @@ import { linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
+import type { Place } from './model'
 import type { Put } from './street'
 import { inscription, delzaMark } from './lettering.ts'
 import { drapery, delzaFrame } from './drapery.ts'
 import { delzaWindow } from './delza.ts'
 import { both } from './kit.ts'
+
+export const acropoleZ = -24.125
 
 const gold = 0xdab77d,
   black = 0x211e1c,
@@ -125,6 +128,23 @@ export function workshop(put: Put, m: Finishes) {
       name === 'LINA MOUTON' ? 0.011 : 0.026,
     )
   }
+  // Local coordinates of a row. The east shops open to the west, so
+  // the deeper L’Acropole display requires a recess on the negative X
+  // side. Retain the full backing on both adjoining stretches.
+  function core(p: Place, wall: number) {
+    const half = p.d / 2 - 2.26
+    const z = acropoleZ - p.z
+    function fill(a: number, b: number) {
+      put(cube, stucco, wall, 0, 2.734, (a + b) / 2, 1.86, 6.052, b - a)
+    }
+    if (p.x < 0 || Math.abs(z) > half) return fill(-half, half)
+    const radius = 1.91
+    fill(-half, z - radius)
+    fill(z + radius, half)
+    // A 3.04 m pocket leaves 64 cm before the opposite display.
+    put(cube, stucco, wall, 0.61, 2.734, z, 0.64, 6.052, 2 * radius)
+    put(cube, stucco, wall, -0.32, 4.88, z, 1.22, 1.76, 2 * radius)
+  }
   function room(w: number, h: number, velvet: number, lining = 0x563b28) {
     put(cube, stone, 0x1d1615, 0, h / 2, -1.75, w, h, 0.09)
     put(cube, stone, velvet, 0, h / 2, -1.58, w, h, 0.04)
@@ -164,7 +184,12 @@ export function workshop(put: Put, m: Finishes) {
   // The doors sit back on the two straight runs. Their heavier joinery
   // continues to the threshold. The central stile stops on the plinth.
   function acropole() {
-    room(3.76, 3.73, 0x877d6d, 0x675d52)
+    // Keep the floor clear through both doors. The pale band in A47195
+    // returns behind the wirework, leaving the rear surround in shadow.
+    put(cube, stone, 0xa69b86, 0, 1.865, -2.95, 3.76, 3.73, 0.04)
+    for (const i of both) put(cube, stone, 0xc2b49d, i * 1.88, 1.865, -1.47, 0.05, 3.73, 2.94)
+    put(cube, bronze, 0x6e5948, 0, 0.196, -1.45, 3.76, 0.062, 2.98)
+    put(cube, stone, 0x513629, 0, 3.73, -1.47, 3.76, 0.07, 2.94)
     const xs = [-1.76, -1.229, -0.509, 0, 0.538, 1.269, 1.766],
       zs = [0.085, -0.319, -0.319, 0.085, -0.319, -0.319, 0.085]
     const rim = 0x413931,
@@ -346,8 +371,8 @@ export function workshop(put: Put, m: Finishes) {
     put(urn, ceramic, ivory, -0.334, 0.874, -0.446, 0.03, 0.191, 0.03)
     put(urn, ceramic, 0x303657, 0.236, 0.874, -0.415, 0.056, 0.118, 0.056)
     put(ball, bronze, 0xddcfaf, 0.236, 0.985, -0.415, 0.054, 0.033, 0.054)
-    put(stem, ceramic, 0x493830, 1.546, 0.835, -0.528, 0.069, 0.531, 0.069)
-    put(globular, ceramic, 0x30292b, 1.682, 0.835, -0.388, 0.066, 0.235, 0.066)
+    put(stem, ceramic, 0x211819, 1.546, 0.835, -0.528, 0.069, 0.531, 0.069)
+    put(globular, ceramic, 0x241e1b, 1.682, 0.835, -0.388, 0.066, 0.235, 0.066)
     // The dark raised contour behind the centre case spans x=795–846.
     put(urn, ceramic, 0x241d1c, 0.174, 1.104, -0.655, 0.1, 0.114, 0.094)
     // Low pieces on the shelf at y=1318. Avoid the unresolved silhouettes
@@ -356,12 +381,40 @@ export function workshop(put: Put, m: Finishes) {
       put(cube, stone, 0xd7cfbd, x, 1.429, -0.413, 0.05, 0.08, 0.013, -0.32, 0.1)
     put(ball, ceramic, 0x756759, 1.675, 1.446, -0.423, 0.058, 0.064, 0.034, -0.49, -0.2)
     for (const x of [1.559, 1.744]) put(ball, bronze, 0xad9e85, x, 1.412, -0.38, 0.022, 0.022, 0.022)
-    // Broad light and dark divisions visible behind the display. Depth
-    // beyond the showcases is not resolved. Leave that surface unmarked.
-    put(cube, stone, 0xded7c8, 0, 1.284, -1.492, 3.671, 0.529, 0.142)
-    put(cube, bronze, 0x443b35, 0, 1.555, -1.487, 3.671, 0.013, 0.15)
-    for (const x of [-1.274, -0.486, 0.512, 1.267])
-      put(cube, stone, 0xc9bfac, x, 2.44, -1.499, 0.096, 1.76, 0.129)
+    // The bright edge at the mouth of the vessel on the right shelf,
+    // immediately below the dark bronze rail.
+    put(rod, bronze, 0xbda889, 1.546, 1.364, -0.528, 0.049, 0.008, 0.049)
+    put(rod, bronze, 0x746552, 1.546, 0.845, -0.528, 0.055, 0.008, 0.055)
+    // Native plate y1279. A continuous top and a shallow recessed front
+    // under the wirework. The floor and backing continue beneath it.
+    put(cube, stone, 0xd7d0c5, 0, 1.286, -1.595, 2.86, 0.524, 0.225)
+    put(cube, stone, 0xfff8e6, 0, 1.534, -1.591, 2.887, 0.029, 0.248)
+    put(cube, bronze, 0x443b35, 0, 1.555, -1.571, 2.894, 0.013, 0.321)
+    // The dark inner panel at x692–873 is set back from the light frame.
+    // The image constrains the opening. The depth and finish are estimates.
+    for (const i of both) {
+      put(cube, stone, 0xad9d86, i * 1.213, 0.626, -1.62, 0.117, 0.798, 0.172)
+      put(cube, stone, 0xd9d1be, 0.067 + i * 0.485, 2.002, -1.627, 0.17, 0.881, 0.184)
+      put(cube, bronze, 0x50473b, 0.067 + i * 0.405, 2.002, -1.753, 0.024, 0.881, 0.147)
+      put(cube, stone, 0xbeb4a3, 0.067 + i * 0.406, 2.002, -2.017, 0.025, 0.881, 0.383)
+      // Straight returns at x548 and 1042. Separate from the front glass.
+      const x = i < 0 ? -1.006 : 1.247
+      put(cube, stone, 0x716554, x, 1.983, -2.093, 0.071, 1.088, 0.097)
+      put(cube, stone, 0xeee9dc, x - i * 0.031, 1.983, -2.031, 0.026, 1.088, 0.039)
+      put(cube, bronze, 0x6e5e4a, x + i * 0.043, 1.983, -2.038, 0.014, 1.088, 0.032)
+    }
+    put(cube, stone, 0x7c7167, 0.067, 2.002, -2.225, 0.828, 0.885, 0.053)
+    put(cube, bronze, 0x685745, 0.067, 2.424, -1.747, 0.791, 0.035, 0.151)
+    put(cube, stone, 0xe6dfd1, 0, 2.489, -1.677, 2.849, 0.096, 0.325)
+    put(cube, stone, 0xd8d0bf, 0, 1.498, -1.959, 2.849, 0.102, 0.512)
+    put(cube, bronze, 0x584d43, 0, 1.016, -1.585, 2.86, 0.021, 0.217)
+    put(cube, bronze, 0x4b413a, 0, 0.288, -2.907, 3.75, 0.123, 0.064)
+    // Dark narrow fold where the side cases turn back behind the doors.
+    for (const x of [-1.229, -0.509, 0.538, 1.269]) {
+      put(cube, bronze, 0x5e5147, x, 2.313, -0.696, 0.029, 0.041, 0.752)
+      put(cube, bronze, 0x554a40, x, 1.567, -1.06, 0.019, 1.465, 0.021)
+      put(cube, bronze, 0x50463d, x, 0.842, -0.696, 0.015, 0.015, 0.752)
+    }
   }
   function endShop(delza: boolean) {
     const width = delza ? delzaFrame.width : 2.96
@@ -454,5 +507,5 @@ export function workshop(put: Put, m: Finishes) {
       text('LINA MOUTON', 0, 3.136, -0.054, 2.875, 0.56, 0xb9c0c9)
     }
   }
-  return { text, room, acropole, endShop }
+  return { text, room, acropole, endShop, core }
 }

@@ -202,8 +202,8 @@ export function delzaWindow(put: Put, m: Finishes) {
   put(box, m.bronze, dark, -1.566, 1.233, -0.054, 0.045, 2.1, 0.278)
   for (const s of [0, 0.66, 2.24, 4.1, 6.12, 8.03, 10]) {
     const p = face(s, 1.615)
-    put(box, m.bronze, 0xbaa68d, p.x, p.y, p.z - 0.013, 0.029, 1.31, 0.043)
-    put(rod, m.gold, 0xffedc8, p.x, p.y, p.z + 0.007, 0.007, 1.315, 0.007)
+    put(box, m.bronze, 0x867461, p.x, p.y, p.z - 0.013, 0.029, 1.31, 0.043)
+    put(rod, m.gold, 0xc9ac86, p.x, p.y, p.z + 0.007, 0.007, 1.315, 0.007)
   }
   const loops: T.BufferGeometry[] = []
   const hooks = [2.24, 3.18, 4.1, 5.06, 6.12, 7.06, 8.03, 9, 10]

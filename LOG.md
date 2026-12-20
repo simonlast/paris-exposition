@@ -394,3 +394,19 @@ The first volume trial improved the British entrance and the bridge. Two indepen
 The garden urns and Primavera awning support the simulated sun direction. The first render of the garden was substantially too dim relative to the scan. We tested exposure compensation over the whole frame, including the sky and paving, keeping the estimated direction. Five archive exposures now differ from the walking exposure. They remain estimates. Shadow visibility, tone response, and the historical colour of painted material are separate uncertainties.
 
 The [eleventh lamp study](research/studies/ronde11/README.md) improved the Rol outline to 90.7% overlap and 72.9% boundary F1. It lost five landmarks in the reserved D view. Both reviews kept anatomy and sculptural detail at 2/4. We saved the measurement script, geometry and criticism outside the runtime.
+
+### M12 · glare on a small turn and two material studies
+
+The desktop and touch walkthrough passed, then the 0.01° glass test caught a jump on the vertical bronze edge. I cancelled publication of ab8b151. Returning to the old tone curve still left 2.893% of its pixels over the 10-level limit. Extra glass fill alone did not fix it. The measured edge was at x945 on the standard 1440 × 900 DELZA capture.
+
+We measured vertical median green levels between y230 and 474 on the 900 px A45530 window subframes. The four bars reached 148–180 on the plate and 228–234 on the first render. The bronze and its thin gilt trim now use lower reflectance and the glass returns slightly more diffuse light. The same peaks reached 170–179. The reprojection p99.9 dropped from 14.18 to 8.76 and no sampled mullion pixels exceeded 10. No test threshold changed. These readings judge contrast within the photograph. They cannot establish the alloy or true colour.
+
+### L’Acropole · separating the case from the wall
+
+The room behind L’Acropole used to end in a single pale horizontal division. We tested the same A47195 crop, both obliques and a pavement view. The first deeper version passed the shop-only rays and still lost its verticals in the real scene. The opaque 1.86 m core across the shop row intercepted the view at 1.82 m. Narrowing the whole row proved the cause. A local recess restores the back frame while retaining the neighbours and opposite wall. The revised test checks the assembled backing and display together. Both reviewers preferred the unobstructed version. The right vessel still has less contrast than in the photograph.
+
+### Primavera · cast glass against the sky
+
+The roof initially looked uniformly pale in a front approach. A47102S shows subtle variation among lenses and small highlights. The photographed shadow under the sign cornice already reaches approximately the PRIMAVERA baseline. With the present model, 09:24 UTC gives 0.74 m of shadow on that panel, around 43% of its height. Reversing the light would contradict the awning shadow. I kept the date and light and tested six material variants in four views.
+
+The chosen treatment varies tint from pale tan to opal and uses a Beer–Lambert approximation for the light returning through the cap from its backing. Its opaque render pass keeps the existing sun and sky reflections and casts the original shadow. It adds one 39,024-byte vertex attribute. Positions, normals, indices and all eight placements matched the previous 22,240 triangles exactly. A second reviewer independently preferred the lighter treatment. Darker variants looked perforated at walking distance. As a check, grayscale standard deviation divided by mean on a central roof crop was 0.065 on the photograph, 0.058 before and 0.067 after. The field was x359–640, y316–447 on 1200 × 891 images smoothed at σ1 pixel. This is a local contrast comparison only. The low facet count remains evident up close.

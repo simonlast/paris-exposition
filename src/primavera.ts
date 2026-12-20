@@ -18,10 +18,40 @@ const tau = 2 * Math.PI,
 const radiusAt = (t: number) => 10 - 6.6 * t
 const heightAt = (t: number) => 4.55 + 6.18 * t
 
+// Opaque-backed cast glass. The period account describes lenses ranging
+// from pale tan to opal. Their precise tint and optical depth are unknown.
+function opal() {
+  const mat = new T.MeshStandardMaterial({ roughness: 0.16 })
+  mat.customProgramCacheKey = () => 'primavera-opal'
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader =
+      'attribute vec3 castLens; varying vec3 vLens;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLens=castLens;')
+    s.fragmentShader =
+      'varying vec3 vLens;\n' +
+      s.fragmentShader.replace(
+        '#include <lights_physical_fragment>',
+        `
+        // Beer–Lambert proxy for the diffuse return from the glass and
+        // cement. Optical path increases on oblique rays (IOR ~1.5).
+        float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        float lengthScale=inversesqrt(1.-.4444*(1.-nv*nv));
+        float trans=exp(-26.*vLens.y*(1.-vLens.x*vLens.x)*lengthScale);
+        vec3 opal=mix(vec3(.22,.28,.32),vec3(.36,.26,.16),vLens.z);
+        diffuseColor.rgb=mix(opal,vec3(.54,.505,.448),trans);
+        #include <lights_physical_fragment>
+        `,
+      )
+  }
+  return mat
+}
+
 // The photographs resolve mixed sizes and tilted ovals in alternating
 // full and shortened roof fields. Use deterministic clearances between
 // lenses, leaving the raised ribs and dormer apertures clear.
 function glass() {
+  // Radius fraction, cap depth in metres and tint for each lens vertex.
+  const lenses: number[] = []
   const xyz: number[] = [],
     normal: number[] = [],
     indices: number[] = []
@@ -65,6 +95,9 @@ function glass() {
           .toArray(),
       )
       normal.push(...n.toArray())
+      // Keep the original seed sequence and all positions intact.
+      const tint = ((Math.imul(base + 71, 2654435761) >>> 0) / 4294967296) ** 2
+      lenses.push(0, r * 0.42, tint)
       const ratio = 0.71 + 0.28 * random()
       for (let i = 0; i < sides; i++) {
         const b = (tau * i) / sides
@@ -74,6 +107,7 @@ function glass() {
           .addScaledVector(up, ratio * Math.sin(b))
         xyz.push(...center.clone().addScaledVector(radial, r).addScaledVector(n, -0.013).toArray())
         normal.push(...n.clone().addScaledVector(radial, 1.57).normalize().toArray())
+        lenses.push(1, r * 0.42, tint)
         indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
       }
     }
@@ -81,6 +115,7 @@ function glass() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  g.setAttribute('castLens', new T.Float32BufferAttribute(lenses, 3))
   g.setIndex(indices)
   return g
 }
@@ -760,12 +795,8 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
   mesh.renderOrder = 1
   mesh.name = 'Primavera · baskets and trailing ivy'
   scene.add(mesh)
-  // Four unique glass sectors share their own glossier dielectric finish.
-  const glassMesh = new T.InstancedMesh(
-    glass(),
-    new T.MeshStandardMaterial({ color: 0xb1ada4, roughness: 0.25 }),
-    8,
-  )
+  // Repeat the four distinct fields across the 32 roof bays.
+  const glassMesh = new T.InstancedMesh(glass(), opal(), 8)
   glassMesh.castShadow = glassMesh.receiveShadow = true
   glassMesh.name = 'Primavera · cast glass lenses'
   glassMesh.userData.customFinish = true

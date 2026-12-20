@@ -207,7 +207,7 @@ export async function streetMaterials() {
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
     pomone: showcase(34.812, 105.652, { exposure: 0.68, blur: 0.89, fade: true }),
-    acropole: showcase(8.18, -24.125, { exposure: 1 }),
+    acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
     lina: showcase(-11.25, 6.335, { exposure: 0.43, blur: 1.08 }),
@@ -311,8 +311,9 @@ export function showcase(
     exposure,
     blur = 0,
     imperfections,
+    folded,
     fade = false,
-  }: { fade?: boolean; exposure: number; blur?: number; imperfections?: T.Texture },
+  }: { folded?: T.Texture; fade?: boolean; exposure: number; blur?: number; imperfections?: T.Texture },
 ) {
   const curved = !!imperfections
   const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
@@ -330,7 +331,7 @@ export function showcase(
     transparent: true,
     depthWrite: false,
     uniforms: {
-      surface: { value: imperfections },
+      surface: { value: imperfections ?? folded },
       exposure: { value: exposure },
       blur: { value: blur },
       env: { value: target.texture },
@@ -358,9 +359,25 @@ export function showcase(
     `
         : ''
     }
+    ${
+      folded
+        ? `
+      // Project the shared street probe onto the pavement and opposite
+      // row from the actual pane. A side facet looks along the street.
+      vec2 st=vec2(p.z+.37*p.x,p.y);
+      float veil=texture2D(surface,st*.63).r;
+      ripple.yz+=.0028*(veil-.28);
+      vec3 r=reflect(eye,normalize(n+ripple));
+      float street=(p.x+8.5)/max(.001,-r.x);
+      float pavement=(p.y-1.26)/max(.001,-r.y);
+      float d=clamp(min(street,pavement),.1,27.);
+    `
+        : `
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : 'blur'}).rgb;
+    `
+    }
+    vec3 col=textureCube(env,p+r*d-centre,${curved ? '.65+marks*2.' : folded ? 'veil*.42' : 'blur'}).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
@@ -373,8 +390,16 @@ export function showcase(
       // room without dimming the street reflected at the outer surface.
       float opacity=mix(.48,.88,grazing);
       gl_FragColor=vec4(col*vec3(.83,.91,1.)*mix(reflectance,.83,grazing)/opacity+
-                        vec3(.009,.011,.017)+.029*marks,opacity);`
-        : `
+                        vec3(.021,.024,.029)+.029*marks,opacity);`
+        : folded
+          ? `
+    // Estimated reflectance of the display and glass together. Blend
+    // transmission and reflection separately in linear light.
+    float f=mix(.19,.86,grazing);
+    float a=f+.085*(1.-f);
+    gl_FragColor=vec4(col*(f/a)*vec3(.94,.98,1.)+veil*.073,a);
+    `
+          : `
     gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));`
     }
     ${fade ? 'gl_FragColor.a*=1.-smoothstep(28.,32.,distance(cameraPosition,centre));' : ''}

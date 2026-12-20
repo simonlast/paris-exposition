@@ -6,7 +6,7 @@ import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving } from './carving'
 import { delzaFrame } from './drapery'
-import { workshop } from './boutiques'
+import { workshop, acropoleZ } from './boutiques'
 import * as T from 'three'
 import { deck, places, galleryAt, portals } from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
@@ -147,7 +147,7 @@ function block(
 ) {
   const { put, at } = b
   const { stucco, stone, bronze, light } = m
-  const { room, text, acropole, endShop } = workshop(put, m)
+  const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
@@ -182,7 +182,7 @@ function block(
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
-    const featured = side === 1 && !outer && z === -24.125
+    const featured = side === 1 && !outer && z === acropoleZ
     const lina = side === -1 && !outer && sign === 1
     const delza = side === 1 && outer && sign === -1
     const gimel = side === -1 && !outer && sign === -1 && index === 1
@@ -305,7 +305,7 @@ function block(
     const returnLength = !long && s > 0 ? 3 : 2.862
     const y = deck(0, p.z)
     at(p.x, y, p.z, 0)
-    put(cube, stucco, wall, 0, 2.734, 0, 1.86, 6.052, p.d - 4.52)
+    core(p, wall)
     put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
     for (const dir of both) {
       const x = p.x + dir * 2.75

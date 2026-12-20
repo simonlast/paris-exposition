@@ -63,6 +63,21 @@ test('Primavera · each of eight repeated lens fields has finite normals and ver
   assert.equal(crowns.count, 8)
   assert.ok(crowns.geometry.index.count > 0)
   assert.ok(crowns.geometry.attributes.normal.array.every(Number.isFinite))
+  const { castLens, position } = crowns.geometry.attributes
+  assert.equal(castLens.count, position.count)
+  assert.ok(castLens.array.every(Number.isFinite))
+  const index = crowns.geometry.index
+  for (let i = 0; i < index.count; i += 3) {
+    const apex = index.getX(i)
+    assert.equal(castLens.getX(apex), 0)
+    assert.ok(castLens.getY(apex) > 0 && castLens.getY(apex) < 0.08)
+    assert.ok(castLens.getZ(apex) >= 0 && castLens.getZ(apex) <= 1)
+    for (const rim of [index.getX(i + 1), index.getX(i + 2)]) {
+      assert.equal(castLens.getX(rim), 1)
+      assert.equal(castLens.getY(rim), castLens.getY(apex))
+      assert.equal(castLens.getZ(rim), castLens.getZ(apex))
+    }
+  }
   for (const m of [...meshes, ...scene.children])
     assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
 })
