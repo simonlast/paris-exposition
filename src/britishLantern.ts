@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { layer, Mold } from './geometry/mold.ts'
-import { places, rad } from './model.ts'
+import { britishMetal } from './britishMetal.ts'
 
 // A45536 fixes the three visible corner spires and glass roof. A45525
 // corroborates the opposite elevation. A46152S shows the openwork passing
@@ -341,38 +341,12 @@ export function britishLantern(scene: T.Scene) {
     )
   }
   vane(m)
-  const site = places.find((p) => p.ref === '76' && p.w > 40)!
-  const transform = new T.Matrix4()
-    .makeRotationY(-rad * site.rot)
-    .setPosition(site.x, 0, site.z)
-    .multiply(new T.Matrix4().makeRotationY(pi / 2).setPosition(site.w / 2 - 1.75 - 37.65, 0, 0))
-  const add = (name: string, g: T.BufferGeometry, mat: T.MeshStandardMaterial) => {
-    const mesh = new T.Mesh(g, mat)
-    mesh.name = 'British lantern · ' + name
-    mesh.castShadow = !mat.transparent
-    mesh.receiveShadow = true
-    mesh.applyMatrix4(transform)
-    scene.add(mesh)
-  }
-  const hardware = new Mold(),
-    tints: number[] = []
-  for (const [tone, part] of m) {
-    const first = hardware.p.length / 3
-    const color = new T.Color(tone)
-    for (let i = 0; i < part.p.length; i += 3) tints.push(color.r, color.g, color.b)
-    for (const x of part.p) hardware.p.push(x)
-    for (const j of part.indices) hardware.indices.push(first + j)
-  }
-  const body = hardware.geometry()
-  body.setAttribute('color', new T.Float32BufferAttribute(tints, 3))
-  add(
-    'sheet, standards and ship',
-    body,
-    new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.42, roughness: 0.399 }),
-  )
-  add(
-    'glazing',
-    panes.geometry(),
+  britishMetal(
+    scene,
+    m,
+    panes,
+    'British lantern',
+    -37.65,
     new T.MeshStandardMaterial({
       color: 0xbac2c5,
       metalness: 0.45,

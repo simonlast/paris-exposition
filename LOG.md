@@ -464,3 +464,7 @@ The new concert hall lantern has a glazed drum, stepped finials, lattice and shi
 ### M14 · contact shadows on slanted surfaces
 
 A flat grey wall sloping away from the camera gave pixel values of 140–143 at 10 m. The depth texture returns the nearest sample. The shader was reconstructing the point at the requested fractional coordinate instead of the centre of the sampled texel. Rounding the offset consistently across the twelve directions made the wall read 143 throughout the test patch. A 250 mm block showed no contact darkening because it exceeded the 99 mm kernel reach at 3 m. A 25 mm projection gave 97–143, confirming the shader is still active. The new `npm run test:contact` uses a shifted lens, five plane orientations and this positive control. This isolates one artefact. The measured error of three grey levels cannot explain all the texture noise on reliefs.
+
+### M14 · British fountain court
+
+The oblique summer plate shows three openings on the side where the first model had a solid wall behind panes. The [August stereo views](research/fountain-court.md) resolved the bowed stiles, projecting crowns, coupled scrolls and the thirteen grooves under the hood. Photographs of a separate fountain were misleading and were excluded. The sixth trial closes the lower tips of the scalloped reveal and backs the lobes. The test casts rays through all three cutouts and checks twelve projected window measurements (5.8 px RMS). The niche still lacks its ceramic figure and the surrounding garden is sparse.

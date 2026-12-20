@@ -1,6 +1,7 @@
 // Scan size and crop rectangle in the registration tests' pixel coordinates.
 export const crops = [
   ['A45536', 'Concert hall lantern', 2560, 1900, 80, 118, 484, 729],
+  ['A45536', 'Fountain court', 2560, 1900, 110, 627, 922, 993],
   ['A47154', 'Portal shoulder', 2560, 1900, 1440, 144, 558, 826],
   ['751', 'Shop roofs', 8470, 6167, 4313, 1715, 1560, 870],
   ['751', 'Petit Palais', 8470, 6167, 2360, 1815, 978, 728],

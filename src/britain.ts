@@ -1,3 +1,4 @@
+import { bays } from './britishSide.ts'
 import { portal } from './britishPortal.ts'
 import { clippedCrown } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
@@ -282,7 +283,15 @@ function hall() {
         [12.4 + 2 * r, 7.4],
       ]) {
         const side = (w - 3.24) / 2
-        for (const sign of both) box((1.62 + side / 2) * sign, y, -6.8, side, h, d, c)
+        for (const sign of both) {
+          if (sign === 1 || w === 12.4) box((1.62 + side / 2) * sign, y, -6.8, side, h, d, c)
+          else {
+            // Recess the south niche into the hall, leaving the shoulder trims intact.
+            box(-4.34, y, -6.8, 5.44, h, d, c)
+            for (const dir of both) box(-7.28, y, -6.8 + dir * 2.484, 0.44, h, 2.432, c)
+            box(-7.28, 8.014, -6.8, 0.44, 11.49 - 8.014, 2.536, c)
+          }
+        }
         box(0, 6, -6.8, 3.24, h - 5, d, c)
         box(0, 1, -6.8 - d / 2 + 1, 3.24, 5, 2, c)
       }
@@ -292,21 +301,9 @@ function hall() {
     }
     for (const s of both) for (const t of both) drum(s * 6.2, y, -6.8 + t * 3.7, r, h, c, 24)
   }
-  // River-facing ceramic fountain niche, A46152S. Figure not yet modeled.
+  // The masts flank the opening. See britishSide for the ceramic lining.
   group(-7.5, 0, -7, 90, () => {
-    oval(0, 4.2, 0.035, 3.66, 4.72, 0.08, 0x334257)
-    box(0, 1, 0.11, 2.92, 5.58, 0.075, 0xb8925d)
-    oval(0, 4.75, 0.1, 2.92, 3.7, 0.088, 0xb8925d)
-    for (let i = -6; i <= 6; i++) {
-      const x = i * 0.2
-      const rise = Math.sqrt(1 - (x / 1.46) ** 2)
-      box(x, 1, 0.15, 0.034, 5.5 + 1.36 * rise, 0.04, bronze)
-      box(x, 7.15 + 1.36 * (rise - 1), 0.15, 0.034, 0.34, 0.04, bronze)
-    }
-    arch(1.46, 1.85, 6.58, 0.16, 0.16, 0.23, base)
-    arch(1.85, 2.36, 6.58, 0.11, 0.11, 0.35, base)
     for (const s of both) {
-      box(s * 1.5, 1, 0.16, 0.19, 5.58, 0.24, base)
       drum(s * 2.7, 0.43, 0.33, 0.092, 15.83, bronze, 10, 0.415)
       oval(s * 2.7, 16.251, 0.33, 0.176, 0.176, 0.176, gilt)
       box(s * 2.7, 0, 0.33, 0.46, 0.55, 0.46, base)
@@ -317,14 +314,18 @@ function hall() {
 export function britain(p: Place) {
   group(p.w / 2 - 1.75, 0, 0, -90, () => {
     const length = p.w - 1.75
-    box(0, 0, -(length + 11.8) / 2, p.d, 8.85, length - 11.8, plaster)
+    box(0.189, 0, -(length + 11.8) / 2, p.d - 0.378, 8.85, length - 11.8, plaster)
     box(0, 8.85, -(length + 11.8) / 2, p.d + 0.22, 0.17, length - 11.8, base)
-    // Only the three tall south bays seen in A45536 and A46152S.
-    for (const z of [-15, -20.5, -26]) {
-      box(-p.d / 2, 1.22, z, 0.12, 5.33, 2.06, lead)
-      for (const i of [-1, 0, 1]) box(-p.d / 2 - 0.075, 1.22, z + i * 0.5, 0.081, 5.33, 0.056, bronze)
-      box(-p.d / 2 - 0.09, 1.15, z, 0.23, 0.13, 2.27, base)
+    const strip = (a: number, b: number, y: number, h: number) =>
+      box(-p.d / 2 + 0.189, y, (a + b) / 2, 0.378, h, b - a, plaster)
+    let start = -length
+    for (const z of bays) {
+      strip(start, z - 0.9, 0, 8.85)
+      strip(z - 0.9, z + 0.9, 0, 1.938)
+      strip(z - 0.9, z + 0.9, 7.04, 1.81)
+      start = z + 0.9
     }
+    strip(start, -11.8, 0, 8.85)
     // Concert hall roof. The glazed lantern above it is built in britishLantern.ts.
     box(0, 8.85, -36, 11.6, 3.1, 11.5, plaster)
     for (const z of [-4.3, -9.7]) {
