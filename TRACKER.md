@@ -441,3 +441,13 @@ The [integrated review](research/reviews/M33-integrated.md) still finds simplifi
 
 - [ ] Verify the position and profile of the inner pier against the narrow light bands in Rol.
 - [ ] Test the light reaching the shadowed water and the lower shore. Check May and April independently.
+
+#### M35 results and M36 assignments
+
+- [x] M35 published at 301c08571787. All 89 shared views, 80 layouts and 20 desktop and phone departures verified. [Paired measurements](research/reviews/M35-measurements.md). Performance and scene acceptance remain open.
+- [ ] Lead · fit the west portal, roof steps, street view and held-out openings. Check all glass and door clearances and rebake lighting.
+- [ ] Lead · catalogue the new shop and lighting photographs as future comparison targets. Keep unregistered and later evidence out of the graded set.
+- [ ] Bridge · recover the cast lamp arms and west support, check silhouette and control points, solve the opposite shop locations.
+- [ ] Pavilion · correct basin light and awnings, test for avoidable work behind masonry during walks.
+- [ ] Garden · resolve the Pomone frieze, BECKER FILS display and SIEGEL returns. Verify the photographed sign before grading.
+- [ ] Cross-review physical and visual results at three stages. Keep open any view below the acceptance threshold.

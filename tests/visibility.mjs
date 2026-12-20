@@ -139,8 +139,8 @@ try {
     assert.ok(view.skipped >= 0 && view.drawsSaved >= 0)
   }
   assert.ok(
-    results.slice(0, 3).every((r) => r.skipped > 100000),
-    'No meaningful reduction on the DELZA approach',
+    results.slice(0, 5).every((r) => r.skipped > 100000),
+    'No meaningful reduction on the east walk or DELZA approach',
   )
   assert.ok(
     results.some((r) => r.pass === 'sun' && r.skipped > 100000),
