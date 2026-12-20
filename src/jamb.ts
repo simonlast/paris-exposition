@@ -1,0 +1,91 @@
+import * as T from 'three'
+
+// A45530. Local +z faces the passer-by. Each half-round has a meandering
+// V-cut. The intervening arris stays straight over the whole height.
+// All dimensions in metres. The plate resolves the period better than depth.
+export const sill = 0.448,
+  head = 4.122
+export const returnSetback = 0.161
+const rows = 180
+export function cut(t: number) {
+  return -0.037 * Math.sin(((sill + (head - sill) * t - 0.504) * 2 * Math.PI) / 0.697)
+}
+
+const flute = (x: number) => -0.006 + 0.032 * (1 - Math.sqrt(Math.max(0, 1 - (x / 0.07) ** 2)))
+export function section(t: number): [number, number][] {
+  const u = cut(t),
+    a = 0.014 - 0.45 * u,
+    b = 0.014 + 0.45 * u
+  return [
+    [-0.07, flute(-0.07)],
+    [u - 0.026, flute(u - 0.026)],
+    [u - 0.016, a],
+    [u - 0.009, a - 0.001],
+    [u, Math.min(a, b) - 0.007],
+    [u + 0.009, b - 0.001],
+    [u + 0.016, b],
+    [u + 0.026, flute(u + 0.026)],
+    [0.07, flute(0.07)],
+  ]
+}
+export function jamb(side: number) {
+  const xyz: number[] = [],
+    index: number[] = [],
+    honed: number[] = []
+  // Separate strips allow a sharp normal at a cut edge, while the roll
+  // keeps its continuous tangent. Each row runs from the window outwards.
+  function strip(
+    n: number,
+    steps: number,
+    profile: (u: number, t: number) => [number, number],
+    edge = 0,
+  ) {
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps
+      for (let k = 0; k <= n; k++) {
+        const [x, z] = profile(k / n, t)
+        const a = xyz.length / 3,
+          b = a + n + 1
+        honed.push(edge)
+        xyz.push(side * x, sill + (head - sill) * t, z)
+        if (j < steps && k < n) {
+          if (side > 0) index.push(a, a + 1, b, b, a + 1, b + 1)
+          else index.push(a, b, a + 1, b, b + 1, a + 1)
+        }
+      }
+    }
+  }
+  for (const centre of [1.66, 2.24]) {
+    // Keep a round tangent on each flank and a hard normal on the lips.
+    const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows))
+    for (let k = 0; k < 8; k++) {
+      const arc = k === 0 || k === 7
+      strip(
+        arc ? 9 : 1,
+        rows,
+        (u, t) => {
+          const points = cross[Math.round(t * rows)]
+          const [x, z] = points[k],
+            [X, Z] = points[k + 1]
+          const w = arc ? 0.5 - 0.5 * Math.cos(Math.PI * u) : u
+          const dx = x + (X - x) * w
+          return [centre + dx, arc ? flute(dx) : z + (Z - z) * u]
+        },
+        k === 2 || k === 5 ? 1 : 0,
+      )
+    }
+    // The hard break between adjoining rolls is visible between both
+    // pairs of waves. Leave a small bevel across the apex.
+    strip(1, 60, (u) => [centre + 0.07 + 0.216 * u, 0.026 + 0.064 * u])
+    strip(1, 60, (u) => [centre + 0.286 + 0.008 * u, 0.09], 0.38)
+    strip(1, 60, (u) => [centre + 0.294 + 0.216 * u, 0.09 - 0.064 * u])
+  }
+  for (const x of [1.59, 2.75]) strip(1, 60, (u) => [x, 0.026 - 0.21 * (x < 2 ? 1 - u : u)])
+  const g = new T.BufferGeometry()
+  g.name = 'DELZA · carved jamb'
+  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+  g.setAttribute('honed', new T.Float32BufferAttribute(honed, 1))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}

@@ -5,8 +5,13 @@ export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
 export const deck = (x: number, z: number) =>
   Math.abs(x) < 21 && Math.abs(z) < 70 ? 1.38 * (1 - (z / 70) ** 2) : 0
-export const groundHeight = (x: number, z: number) =>
-  deck(x, z) + (Math.abs(z) < 70 && Math.abs(x) < 20 ? (Math.abs(x) > 6.38 ? 0.174 : 0.044) : 0)
+// Ease the eye down where the footway meets the embankment. The pier
+// width and the cambered road end at different lines on the plan.
+export function groundHeight(x: number, z: number) {
+  const edge = Math.max(0, Math.min(1, (21 - Math.abs(x)) / 1.75, 70 - Math.abs(z)))
+  const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
+  return edge * (deck(x, z) + 0.044 + 0.13 * curb)
+}
 export function inside(p: Place, x: number, z: number, pad = 0.45) {
   const a = p.rot * rad,
     c = Math.cos(a),
@@ -58,8 +63,8 @@ export function walkable(x: number, z: number) {
   )
     return false
   const river = Math.abs(z - banks(x))
-  const apronX = (x - (z - 56) * .1) / Math.sqrt(1.01)
-  if(apronX > -53.3 && apronX < -24.7 && z>0 && river < 79) return false
+  const apronX = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
+  if (apronX > -53.3 && apronX < -24.7 && z > 0 && river < 79) return false
   if (river < 58 && Math.abs(x) > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (Math.abs(Math.abs(x) - 24) < 3 && Math.abs(Math.abs(z) - 66) < 3) return false
   if (

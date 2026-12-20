@@ -7,14 +7,18 @@ export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     samples: 4,
     depthTexture: new T.DepthTexture(1, 1),
-    type: T.HalfFloatType,
+    // Linear HDR. No alpha is read after the resolve. Pack RGB into 32 bits.
+    format: T.RGBFormat,
+    type: T.UnsignedInt101111Type,
   })
   const uniforms = {
     frame: { value: target.texture },
     zBuffer: { value: target.depthTexture },
-    inverse: { value: new T.Matrix4() },
+    ray: { value: new T.Vector4() },
+    depth: { value: new T.Vector2() },
     pixels: { value: new T.Vector2() },
     focal: { value: 1 },
+    strength: { value: 1 },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -24,10 +28,10 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform mat4 inverse;uniform vec2 pixels;uniform float focal;
+   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength;
    vec3 point(vec2 u){
-    vec4 p=inverse*vec4(vec3(u,texture2D(zBuffer,u).x)*2.-1.,1.);
-    return p.xyz/p.w;
+    float z=1./(depth.x*texture2D(zBuffer,u).x+depth.y);
+    return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
    float contact(vec3 p,float seed){
@@ -50,23 +54,30 @@ export function contactPass() {
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-    vec3 rgb=texture2D(frame,st).rgb*contact(point(st),seed);
+    vec3 source=texture2D(frame,st).rgb;
+    vec3 rgb=source;
+    if(strength>0.)rgb*=contact(point(st),seed);
     // Roll off bright plaster and glass without clipping metallic glints.
     vec3 high=max(vec3(0.),rgb-.63);
     rgb=rgb-high+high/(1.+high*2.7);
-    gl_FragColor=vec4(rgb,1.);
+    gl_FragColor=vec4(mix(source,rgb,strength),1.);
     #include <colorspace_fragment>
    }`,
     }),
   )
   quad.frustumCulled = false
   const screen = new T.OrthographicCamera()
-  return (renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera) => {
+  return (renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, strength: number) => {
+    uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width, height } = renderer.domElement
     target.setSize(width, height)
-    uniforms.inverse.value.copy(camera.projectionMatrixInverse)
+    // Factor out the zero terms of the inverse perspective matrix for all
+    // 17 taps. Include the off-axis principal point of archive crops.
+    const m = camera.projectionMatrixInverse.elements
+    uniforms.ray.value.set(2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5])
+    uniforms.depth.value.set(2 * m[11], m[15] - m[11])
     uniforms.pixels.value.set(1 / width, 1 / height)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)

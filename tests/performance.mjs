@@ -27,11 +27,22 @@ try {
   await page.goto(site + '#1,11.25,5.75,1.72,0,14,0,-1,explore')
   await page.waitForSelector('#load[hidden]', { state: 'attached', timeout: 15000 })
   await page.waitForTimeout(800)
-  const start = await page.evaluate(() => performance.now())
+  // Time from the actual input events. Awaiting Playwright between a
+  // timestamp and keydown can include an idle frame with cached mirrors.
+  await page.evaluate(() => {
+    for (const type of ['keydown', 'keyup'])
+      window.addEventListener(
+        type,
+        () => {
+          window[type] = performance.now()
+        },
+        { once: true },
+      )
+  })
   await page.keyboard.down('w')
   await page.waitForTimeout(2780)
   await page.keyboard.up('w')
-  const end = await page.evaluate(() => performance.now())
+  const [start, end] = await page.evaluate(() => [window.keydown, window.keyup])
   await page.waitForFunction(
     (end) => {
       const { frames } = window.renderProbe.read()

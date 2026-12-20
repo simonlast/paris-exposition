@@ -1,3 +1,4 @@
+import { streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { airLight, airGLSL } from './renderer/air'
@@ -179,7 +180,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
-  const last = new T.Vector3(999, 0, 999)
+  const updateShadow = streetShadows(scene, sun)
   let previousHeight = 0
   let previousLight = ''
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
@@ -220,25 +221,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
-    const detail = nearStreet && v.z > -36 && v.z < 14
-    const radius = detail ? 22 : nearStreet ? 47 : v.y > 16 ? 152 : 96
-    if (
-      previousLight !== light ||
-      (nearStreet
-        ? Math.round(v.z / 12) !== Math.round(last.z / 12)
-        : last.distanceTo(camera.position) > 27) ||
-      sun.shadow.camera.right !== radius
-    ) {
-      last.copy(camera.position)
+    if (previousLight !== light) {
       previousLight = light
-      const r = radius
-      sun.shadow.normalBias = detail ? 0.004 : 0.022
-      sun.shadow.bias = detail ? -0.000011 : -0.000046
-      sun.shadow.radius = detail ? 1.6 : 1
-      Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r })
-      sun.shadow.camera.updateProjectionMatrix()
-      if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
-      else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
       const delza = light === 'A45530'
       skyLight.intensity = delza ? 0.82 : 1.04
       scene.environmentIntensity = delza ? 0.65 : 0.83
@@ -253,8 +237,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
       probe?.end()
-      renderer.shadowMap.needsUpdate = true
     }
+    if (updateShadow(v, !!lens)) renderer.shadowMap.needsUpdate = true
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
@@ -298,8 +282,12 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
         probe?.end()
       }
     }
-    if (nearStreet) contact(renderer, scene, camera)
-    else {
+    // Keep the same multisample resolve throughout a walk, even where
+    // contact strength has faded away. Switching targets changes edge colours.
+    if (nearStreet || (!lens && v.y <= 3)) {
+      const margin = Math.min(21 - Math.abs(v.x), 80 - Math.abs(v.z), 14 - v.y)
+      contact(renderer, scene, camera, lens ? 1 : T.MathUtils.smoothstep(margin, 0, 3))
+    } else {
       probe?.begin('scene', gl)
       renderer.render(scene, camera)
       probe?.end()

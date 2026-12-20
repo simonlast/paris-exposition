@@ -58,6 +58,7 @@ try {
        <figure>Reconstruction · same camera and crop<canvas id="model"></canvas></figure>`,
       }),
     )
+    await page.setViewportSize({ width: 1920, height: 2240 })
     await page.goto(url + 'study.html')
     await page.evaluate(async () => {
       const { world } = await import('/src/world.ts')
@@ -66,6 +67,8 @@ try {
     // Scan size and crop rectangle in the registration tests' pixel coordinates.
     for (const [id, label, width, height, x, y, w, h] of [
       ['A45530', 'DELZA facade', 2560, 1900, 631, 965, 932, 795],
+      ['A45530', 'DELZA left jamb', 2560, 1900, 641, 1040, 306, 684],
+      ['A45530', 'DELZA right jamb', 2560, 1900, 1250, 1010, 320, 710],
       ['A45530', 'DELZA window', 2560, 1900, 855, 1331, 492, 405],
       ['A45530', 'DELZA', 1180, 876, 397, 497, 218, 164],
       ['A45530', 'DELZA ornament', 1180, 876, 398, 508, 96, 82],
@@ -105,6 +108,7 @@ try {
         },
         { m, label, crop },
       )
+      assert.ok(clip.height <= page.viewportSize().height, 'Incomplete crop: ' + label)
       const path = dir + '/' + id + '-' + label.toLowerCase().replaceAll(' ', '-') + '.jpg'
       await page.screenshot({ path, quality: 97, clip })
       console.log(path)

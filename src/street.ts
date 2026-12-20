@@ -1,3 +1,4 @@
+import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
 import { detailSet } from './renderer/detail'
 import { refine } from './renderer/surfaces'
@@ -14,7 +15,6 @@ const ivory = 0xfff7ec,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
-const fluting = new T.CylinderGeometry(1, 1, 1, 40, 76, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
@@ -108,16 +108,6 @@ const crown = (y: number) => arc(2.875, y, 0.708)
 const field = casting(crown(6.11), line(2.875, 3.766))
 const cornice = casting(crown(6.29), arc(2.875, 5.587, 0.921))
 const lip = casting(arc(2.875, 5.605, 0.921), arc(2.875, 5.576, 0.921))
-// Follow the fluted surface even at the peaks of the paired waves.
-function fillet(offset: number) {
-  const path = Array.from({ length: 109 }, (_, j) => {
-    const x = offset + 0.042 * Math.sin((j * Math.PI) / 12)
-    const z = 0.109 * Math.sqrt(1 - (x / 0.155) ** 2)
-    return new T.Vector3(x, j / 108, z)
-  })
-  return new T.TubeGeometry(new T.CatmullRomCurve3(path), 144, 0.0065, 8)
-}
-const pair = [fillet(-0.024), fillet(0.024)]
 const wave = new T.TubeGeometry(
   new T.CatmullRomCurve3(
     Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
@@ -237,31 +227,21 @@ function block(
     const half = delza ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 - half
     for (const i of both) {
-      put(cube, stucco, plaster, i * (half + jamb / 2), 2.029, -0.27, jamb, 4.21, 0.496)
+      put(cube, stucco, plaster, i * (half + jamb / 2), 2.029, delza ? -0.427 : -0.27, jamb, 4.21, 0.496)
       const centre = i * (half + jamb / 2)
       if (delza) {
         put(cube, stucco, 0xb1a698, centre, 0.302, -0.224, jamb + 0.065, 0.267, 0.66)
         put(cube, stucco, 0xd8cdbd, centre, 0.442, -0.222, jamb + 0.07, 0.018, 0.674)
         put(cube, stucco, 0x9c9385, centre, 0.145, -0.202, jamb + 0.11, 0.09, 0.74)
       } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
-      const count = delza ? 4 : 5,
-        pitch = jamb / count
-      for (let j = 0; j < count; j++) {
-        const x = i * (half + pitch * (j + 0.5))
-        put(
-          delza ? fluting : column,
-          stucco,
-          plaster,
-          x,
-          delza ? 2.271 : 2.291,
-          -0.039,
-          pitch * 0.536,
-          delza ? 3.685 : 3.643,
-          delza ? 0.109 : 0.088,
-        )
-        if (j % 2 === 0) {
-          if (delza) for (const line of pair) put(line, m.gold, 0xc9baa5, x, 0.448, -0.039, 1, 3.676, 1)
-          else put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
+      if (delza) {
+        put(carvedJamb(i), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
+      } else {
+        const pitch = jamb / 5
+        for (let j = 0; j < 5; j++) {
+          const x = i * (half + pitch * (j + 0.5))
+          put(column, stucco, plaster, x, 2.291, -0.039, pitch * 0.536, 3.643, 0.088)
+          if (j % 2 === 0) put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
         }
       }
     }
@@ -306,10 +286,33 @@ function block(
           Y = deck(0, z)
         at(x, Y, z, (dir * Math.PI) / 2)
         const step = k * s * dir
-        const depth = side === 1 && z === -6.75 ? 2.75 - delzaFrame.width / 2 - 0.02 : 1.226
-        put(cube, stucco, wall, step * 1.431, 2.036, -depth / 2 - 0.015, 2.862, 4.104, depth)
+        const delzaReturn = side === 1 && z === -6.75
+        // Stop the side wall behind the rearmost surface of the carving.
+        const setback = delzaReturn ? returnSetback : 0
+        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : 1.226
+        put(
+          cube,
+          stucco,
+          wall,
+          step * (1.431 + setback / 2),
+          2.036,
+          -depth / 2 - 0.015,
+          2.862 - setback,
+          4.104,
+          depth,
+        )
         for (let j = 0; j < 8; j++)
-          put(column, stucco, wall, step * (0.17 + j * 0.33), 2.21, -0.049, 0.169, 3.81, 0.116)
+          put(
+            column,
+            stucco,
+            wall,
+            step * (0.17 + j * 0.33 + (j === 0 ? setback / 2 : 0)),
+            2.21,
+            -0.049,
+            0.169 - (j === 0 ? setback / 2 : 0),
+            3.81,
+            0.116,
+          )
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
         put(cube, stucco, ivory, step * 1.39, 4.174, -0.037, 2.802, 0.132, 0.32)
       }

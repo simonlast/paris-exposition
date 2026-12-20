@@ -14,6 +14,8 @@
     "trace": "playwright show-trace .test/repro/trace.zip",
     "bench": "node tests/benchmark.mjs",
     "test:orbs": "node tests/orbs.mjs",
+    "test:shadow": "node tests/shadow-walk.mjs",
+    "survey": "node tools/survey.mjs",
     "test:live": "node tests/browser.mjs --live",
     "compare": "node tools/compare.mjs",
     "daylight": "node tools/daylight.mjs",

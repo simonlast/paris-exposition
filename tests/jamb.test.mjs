@@ -1,0 +1,87 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { cut, head, jamb, returnSetback, section, sill } from '../src/jamb.ts'
+import { matches } from '../src/matches.ts'
+import { deck, groundHeight, rad } from '../src/model.ts'
+
+const m = matches.find((m) => m.id === 'A45530')
+const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+// Work in the jamb's local frame for both visibility and registration.
+camera.position.set(m.x - 11.25, m.eye + groundHeight(m.x, m.z) - deck(0, -6.75), m.z + 6.75)
+camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+camera.projectionMatrix.elements[9] = 2 * m.shift
+camera.updateMatrixWorld()
+
+// Sample the carved profile through the actual triangles. A second ray
+// from the historical eye detects a fold blocking the view of its own lip.
+function profile(mesh, side, centre, t) {
+  const y = sill + (head - sill) * t
+  const points = section(t)
+  const hit = [2, 4, 6].map((i) => {
+    const [x, z] = points[i]
+    const origin = new T.Vector3(side * (centre + x), y, 1)
+    const ray = new T.Raycaster(origin, new T.Vector3(0, 0, -1))
+    const p = ray.intersectObject(mesh)[0]?.point
+    assert.ok(p && Math.abs(p.z - z) < 0.004, 'missing cut at ' + origin.toArray())
+    assert.ok(p.z > -returnSetback, 'side wall clips the cut')
+    if (i !== 4) {
+      const d = p.clone().sub(camera.position)
+      const eye = new T.Raycaster(camera.position, d.clone().normalize(), 0, d.length() - 0.004)
+      assert.equal(eye.intersectObject(mesh).length, 0, 'lip hidden at ' + p.toArray())
+    }
+    return p
+  })
+  assert.ok((hit[0].z + hit[2].z) * 0.5 - hit[1].z > 0.004, 'cut must have depth')
+  return [hit[0], hit[2]].map((p) => {
+    p.project(camera)
+    return [1280 * (p.x + 1), 950 * (1 - p.y)]
+  })
+}
+
+// Centres of the five double highlights on each jamb, bottom to top.
+// Coordinates in the 2560 × 1900 plate are [y, inner x, outer x].
+const left = [
+  [1570, 837, 757],
+  [1458, 839, 759],
+  [1345, 841, 762],
+  [1234, 843, 765],
+  [1125, 845, 767],
+]
+const right = [
+  [1646, 1325, 1419],
+  [1526, 1327, 1421],
+  [1405, 1329, 1423],
+  [1285, 1331, 1425],
+  [1164, 1333, 1427],
+]
+test('A45530 · four physical cuts stay visible and open on alternating bends', () => {
+  const turns = []
+  for (let i = 1; i < 1024; i++) {
+    const a = cut((i - 1) / 1024),
+      b = cut(i / 1024),
+      c = cut((i + 1) / 1024)
+    if ((b - a) * (c - b) < 0) turns.push(i / 1024)
+  }
+  assert.equal(turns.length, 10)
+  for (const side of [-1, 1]) {
+    const mesh = new T.Mesh(jamb(side))
+    for (const [j, centre] of [1.66, 2.24].entries()) {
+      for (let n = 0; n < 40; n++) profile(mesh, side, centre, (n + 0.5) / 40)
+      for (const [i, t] of turns.entries()) {
+        const [[x, y], [u, v]] = profile(mesh, side, centre, t)
+        const gap = Math.abs(x - u)
+        if ((i % 2 === 0) === (side === 1)) {
+          const row = (side === 1 ? right : left)[Math.floor(i / 2)]
+          // Permit the measured horizontal drift between sill and head
+          // but reject a misplaced or reversed cycle.
+          assert.ok(
+            Math.abs((x + u) / 2 - row[1 + j]) < 15 && Math.abs((y + v) / 2 - row[0]) < 17,
+            'off plate at ' + row,
+          )
+          assert.ok(gap > 5, 'double highlight collapsed')
+        } else assert.ok(gap < 5, 'opposing edges should nearly coincide')
+      }
+    }
+  }
+})

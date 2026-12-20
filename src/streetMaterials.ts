@@ -67,6 +67,32 @@ export async function streetMaterials() {
     `,
     )
   }
+  // Freshly cut edges have less weathering and a finer polish. They use
+  // the same limestone texture, visibility field and dielectric lighting.
+  const jambStone = stucco.clone()
+  const stoneFinish = stucco.onBeforeCompile.bind(stucco)
+  jambStone.customProgramCacheKey = () => 'carved-stone'
+  jambStone.onBeforeCompile = (s, r) => {
+    stoneFinish(s, r)
+    s.vertexShader =
+      'attribute float honed;varying float polish;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      polish=honed;`,
+      )
+    s.fragmentShader =
+      'varying float polish;\n' +
+      s.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',
+        `
+      #include <roughnessmap_fragment>
+      roughnessFactor *= mix(.84,.29,polish);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.81,.71),polish*.85);
+    `,
+      )
+  }
   const relief = stucco.clone()
   relief.onBeforeCompile = stucco.onBeforeCompile
   relief.vertexColors = true
@@ -168,6 +194,7 @@ export async function streetMaterials() {
   }
   return {
     glass,
+    jambStone,
     satin,
     smudge,
     marble,
