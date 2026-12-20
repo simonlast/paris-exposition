@@ -112,25 +112,44 @@ void main(){
   // Wind shelter follows the bridge, independent of the projected sun shadow.
   float exposure=smoothstep(12.,39.,abs(p.x+5.));
   float shelter=(.4+.6*bank)*(.64+.36*exposure)*(.55+.84*gust);
-  vec2 slope=.082*current+shelter*(.159*wind+.148*capillary);
   float unresolved=smoothstep(.017,.4,coverage);
+  // Projected area favours wavelets facing the eye. Estimate lost slope
+  // variance by the footprint relative to each wave texture's texel.
+  // Characteristic widths in metres are 3.8, 18 and 69 divided by 128.
+  // The six finite differences have squared weights summing to 12.
+  // Uniform noise variance is 1/12, packed at .25 of full scale.
+  float ripple=smoothstep(.02,.13,coverage);
+  float chop=smoothstep(.10,.55,coverage);
+  float swell=smoothstep(.4,1.8,coverage);
+  vec3 sigma=.25*vec3(.148*ripple*shelter,.159*chop*shelter,.082*swell);
+  float sigma2=dot(sigma,sigma);
+  // Do not retain short-wave variance in both the explicit surface
+  // normal and the unresolved Fresnel average.
+  vec2 slope=.082*current*(1.-.42*swell)+shelter*(.159*wind*(1.-.6*chop)+.148*capillary*(1.-ripple));
   vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
   vec3 r=reflect(-v,n);
   // Air to water at n=1.333. Reduce grazing back faces where the next
   // crest hides their reflection.
   float cosI=clamp(dot(n,v),0.,1.);
+  // Use the projected mean slope for Fresnel only. The mirror already
+  // integrates unresolved directions via its reflection footprint.
+  float meanCos=max(.0001,v.y);
+  float facing=sqrt(cosI*cosI+sigma2);
+  // Smith masking for the unresolved waves seen at a grazing angle.
+  float mask=2.*meanCos/(meanCos+sqrt(meanCos*meanCos+sigma2));
+  cosI=min(facing,1.);
   float cosT=sqrt(1.-.5625*(1.-cosI*cosI));
   vec2 i=vec2(cosI,.75*cosI), t=vec2(.75*cosT,cosT);
   vec2 amplitudes=(i-t)/(i+t);
   float f=.5*dot(amplitudes,amplitudes);
-  f*=smoothstep(-.075,.025,r.y);
+  f*=mask*smoothstep(-.075,.025,r.y);
   vec3 reflection=radiance(r,v,dist,unresolved);
   float openSky=.18+.82*smoothstep(9.,29.,abs(p.x));
   // Backscatter from suspended sediment receives cool diffuse sky light
   // and warmer direct light. Ripple slopes modulate the incident flux.
   float incident=max(dot(n,solarDirection),.0);
   float sunFlux=lit*incident*(1.-.76*cloudCover);
-  vec3 body=vec3(.033,.081,.093)*openSky+vec3(.101,.163,.144)*sunFlux;
+  vec3 body=vec3(.033,.081,.093)*openSky+vec3(.115,.181,.155)*sunFlux;
   body*=1.+.081*current.x;
   body*=.68+.32*bank;
   // The mirror was rendered with atmosphere from the virtual eye,

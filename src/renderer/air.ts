@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
+import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -18,6 +20,37 @@ vec3 horizonLight(vec3 ray){
 export const airGLSL =
   horizonGLSL +
   `
+// Integrate the segment in the deck's solar shadow. The slab is the
+// oblique clear span, projected along the light at mean deck height.
+const float deckY=.75;
+const float riverY=${waterLevel.toFixed(2)};
+vec3 deckSpace(vec3 p){
+  vec2 q=p.xz+(deckY-p.y)*solarDirection.xz/max(.05,solarDirection.y);
+  float b=(q.y+${skew}*q.x)/${1 + skew * drift};
+  return vec3(q.x-(${drift})*b,b,p.y);
+}
+float deckFraction(vec3 p,vec3 q){
+  if(min(p.y,q.y)>=deckY) return 0.;
+  vec3 a=deckSpace(p), delta=deckSpace(q)-a;
+  // Parallel rays retain the slab if they start inside. Bound reciprocals
+  // to avoid 0 times infinity at the water or a deck edge.
+  vec3 inv=mix(vec3(-1.),vec3(1.),step(vec3(0.),delta))/max(abs(delta),vec3(.0001));
+  vec2 halfDeck=vec2(${railOffset},${halfSpan});
+  vec3 lo=(vec3(-halfDeck,riverY)-a)*inv;
+  vec3 hi=(vec3(halfDeck,deckY)-a)*inv;
+  vec3 enter=min(lo,hi),leave=max(lo,hi);
+  float first=max(0.,max(enter.x,max(enter.y,enter.z)));
+  float last=min(1.,min(leave.x,min(leave.y,leave.z)));
+  return max(last-first,0.);
+}
+float shadeFraction(vec3 p,vec3 v){
+  // Split reflected rays at the surface and fold the virtual eye back up.
+  if(p.y>=riverY) return deckFraction(p,p+v);
+  float split=clamp((riverY-p.y)/max(v.y,.001),0.,1.);
+  vec3 surface=p+v*split;
+  vec3 eye=vec3(p.x,2.*riverY-p.y,p.z);
+  return mix(deckFraction(surface,p+v),deckFraction(eye,surface),split);
+}
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
   vec3 d=offset/max(metres,.001);
@@ -28,7 +61,10 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float mu=max(dot(d,solarDirection),0.);
   float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
-  return mix(horizonLight(d),radiance,transmission);
+  // Attenuation through air is unchanged. Only the light scattered into
+  // the eye falls in the shadow. The diffuse share rises in cloud.
+  float shade=shadeFraction(cameraPosition,offset);
+  return mix(horizonLight(d)*(1.-(.8-.24*cloudCover)*shade),radiance,transmission);
 }
 `
 

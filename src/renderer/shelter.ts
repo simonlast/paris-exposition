@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { waterLevel } from '../bridgeSurvey.ts'
 import { counts, lower, extent } from '../skyGrid.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
@@ -24,6 +25,9 @@ export const skyExposure = `
     vec3 probeN=geometryNormal*mat3(viewMatrix);
     vec3 uvw=(cameraPosition+eyeOffset+probeN*.37-vec3(${lower}))/vec3(${extent});
     vec3 skyBoundary=min(uvw,1.-uvw)*vec3(${extent});
+    // The lower guard cell ends one metre below water. Reach full
+    // coverage at the surface, or the far abutment brightens at its foot.
+    skyBoundary.y=min((1.-uvw.y)*${extent[1].toFixed(1)},uvw.y*${((3 * extent[1]) / (waterLevel - lower[1])).toFixed(2)});
     float skyMix=smoothstep(0.,3.,min(min(skyBoundary.x,skyBoundary.y),skyBoundary.z));
     float openness=texture(skyVolume,uvw).r;
     float exposureSky=mix(1.,min(1.,.235+openness*1.24),skyMix);

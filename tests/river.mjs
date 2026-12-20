@@ -1,3 +1,4 @@
+import { checkDeckLight } from './riverLight.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -207,6 +208,7 @@ try {
   await open(plate)
   assert.match(await page.getAttribute('#original', 'src'), /A73764X/)
   await fixedEye('A73764X')
+  if (!whole) await checkDeckLight(page)
   assert.deepEqual(errors, [])
   console.log('Seine motion, downstream, reduced motion and static A73764X passed')
   if (whole) assert.deepEqual(flight.failures, [])

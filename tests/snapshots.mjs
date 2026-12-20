@@ -7,6 +7,10 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  urns: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,2.1,0.725,0.664',
+  forecourt: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,1.4,0.5,0.6',
+  riverLight: '0,-90,17,2,95,0,1,-1,explore',
+  course: '0,-25.25,61,-3.4,105,-6,1,-1,explore',
   yellowFloor: '0,-116.727,61.406,-3.73,50.42,-22,1,-1,explore',
   oakFloor: '0,-95.34,58.805,-3.6,53.14,-21,1,-1,explore',
   yellow: '0,-116.727,61.406,-3.71,50.42,-22,1,-1,explore',
