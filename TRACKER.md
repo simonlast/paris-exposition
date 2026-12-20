@@ -189,8 +189,17 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 ## M15 · walking cost, lamp casings and garden depth
 
 - [x] Check [M14 live](https://simonlast.org/paris-exposition/index.html?v=159f6ab223dc#0,-30,-72,1.72,-44,17,0,86,explore) and record separate functional and timing results. Every scene remains under review.
-- [ ] Prove which camera cones cannot see the river, then require unchanged pixels. Compare against the full mirror pass.
-- [ ] Close the relief repeat in height and self-shadow, check native crops and reject any reduced plaster detail.
-- [ ] Confirm the lantern pattern across near, oblique and distant views. Reject the pointed cap from the first four experiments.
-- [ ] Reconcile the garden canopy with both Pomone photographs. Include a walk past the urns and confirm the moved trunk is collidable.
-- [ ] Save verified inspection links alongside matched camera checks and repeat release tests.
+- [x] Prove which camera cones cannot see the river, then require unchanged pixels. Compare against the full mirror pass.
+- [x] Close the relief repeat in height and self-shadow, check native crops and reject any reduced plaster detail.
+- [x] Confirm the lantern pattern across near, oblique and distant views. Reject the pointed cap from the first four experiments.
+- [x] Reconcile the garden canopy with both Pomone photographs. Include a walk past the urns and confirm the moved trunk is collidable.
+- [x] Save verified inspection links alongside matched camera checks and repeat release tests.
+
+## M16 · river motion, gallery crown and architectural shadows
+
+- [x] Verify the [M15 lamps](https://simonlast.org/paris-exposition/index.html?v=40c1a16d545c#0,-22.9,58.5,8.2,38,-3,1,-1,explore) and [ten pairs](https://simonlast.org/paris-exposition/index.html?v=40c1a16d545c#0,70,94,29,-37,-11,1,-1,comparisons). Keep timing and visual failures open.
+- [ ] Profile the river turn. Verify culling against full renders, including reflections and raised views. Repeat the timing sweep.
+- [ ] Clear the deck at the western coping, restore the square plinth returns and check the shadows measured under the lip.
+- [ ] Fit the illuminated crest from Rol, Léon and two additional views. Check adjoining openings.
+- [ ] Correct the British lantern parapet and niche against the side and stereo views.
+- [ ] Cross-review the registered crops, moving cameras and material response. Retain the separate visual acceptance criteria for all ten scenes.
