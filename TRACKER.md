@@ -382,5 +382,5 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 - [ ] Remove the strip of paving protruding through the southwest bank. Verify continuity under the ironwork and down to the river.
 - [ ] Trace the bright gaps between the shafts to their actual visible surfaces.
 - [ ] Test registered and oblique views across the two gallery relief transitions. Measure both physical separation and normal disagreement at both densities.
-- [ ] Share repeated lamp construction without changing the independent pedestal or adding draw calls. Check retained bytes and time independently.
+- [x] Share repeated lamp construction without changing the independent pedestal or adding draw calls. Check retained bytes and time independently.
 - [ ] Recheck all camera pairs, independent judgments, moving detail, contacts, resources and public navigation. No scene passes until all three rounds and the technical and aesthetic thresholds are met.

@@ -904,3 +904,7 @@ The local 247 tests and browser checks passed. Whole-frame GPU medians were 10.1
 [Pages](https://github.com/simonlast/paris-exposition/actions/runs/50655870888) deployed successfully. All 70 public bookmarks round-tripped and the desktop and touch flows passed. The five routes delivered 58.6–60 fps including 60 backing away from DELZA. The slowest single frame was 44.8 ms in the garden. Public whole-frame GPU medians at DELZA and on the river were 12.31 and 12.61 ms with completed throughput 58.42 and 59.62 fps. Live QA returned 1. The separate contact medians were 4.93 and 5.16 ms against 5. Pass sums were 14.43 and 17.34 against 16.7. The city took 109.5 ms in the separate DELZA run.
 
 All 80 public layouts and 20 desktop and phone departures from the photographic cameras passed with no reported browser errors. The separate shop test recorded 18.6 ms p95.
+
+## M31 · One glass assembly per density
+
+The twin types of high standard have different lower castings. They use the same pressed lantern glass. Share that mesh per density and copy the common upper bronze into each existing batch after constructing its stem. Compare all attributes, triangle indices and survey marks with the independently generated southwest standard. All nine lamp checks passed. The geometry inventory counts 17 lamp geometries instead of 20 at the same 62 meshes. Live buffer length fell from 7,403,184 to 6,700,536 bytes, with 730,224 fewer allocated bytes. Alternating startup trials drifted as the machine warmed. Claim only the storage saving.

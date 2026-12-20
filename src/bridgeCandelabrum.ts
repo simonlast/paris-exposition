@@ -1347,7 +1347,17 @@ function plinth(sw: boolean) {
   return stone.finish(lime)
 }
 
-export function standard(pedestal: boolean, level: Detail, sw = false, table?: T.Mesh) {
+// The two bronze pedestals differ below the lantern. Copy the common
+// metal suffix into the same draw, and reuse the pressed glass outright.
+type Head = { metal: Foundry; start: number; offset: number; glass: T.Mesh }
+
+export function standard(
+  pedestal: boolean,
+  level: Detail,
+  sw = false,
+  table?: T.Mesh,
+  heads?: Map<Detail, Head>,
+) {
   const group = new T.Group()
   // Conservative vertex capacities avoid growing and copying JS arrays during
   // city construction. BufferAttribute exposes only the filled prefix.
@@ -1355,11 +1365,24 @@ export function standard(pedestal: boolean, level: Detail, sw = false, table?: T
     level,
     (sw ? [3840, 18000, 41000] : pedestal ? [1600, 8750, 31000] : [1024, 4096, 10240])[level],
   )
-  const g = new Foundry(level, (pedestal ? [340, 1560, 13500] : [156, 1080, 10240])[level], true)
   if (pedestal) {
     group.add(table?.clone() ?? plinth(sw))
   }
   stem(b, pedestal, sw)
+  const head = heads?.get(level)
+  if (head) {
+    const { metal, start, offset, glass } = head
+    const shift = (b.used - start) / 3
+    b.p.set(metal.p.subarray(start, metal.used), b.used)
+    b.c.set(metal.c.subarray(start, metal.used), b.used)
+    b.used += metal.used - start
+    for (let i = offset; i < metal.written; i++) b.index[b.written++] = metal.index[i] + shift
+    group.add(b.finish(cast), glass.clone())
+    return group
+  }
+  const start = b.used,
+    offset = b.written
+  const g = new Foundry(level, (pedestal ? [340, 1560, 13500] : [156, 1080, 10240])[level], true)
   b.yaw = 0
   lantern(b, g, 0, pedestal ? 7.98 : 3.58, pedestal ? 0.536 : 0.386, pedestal ? 0.504 : 0.401)
   const firstB = b.used,
@@ -1369,15 +1392,19 @@ export function standard(pedestal: boolean, level: Detail, sw = false, table?: T
   branch(b, g, pedestal)
   b.repeat(firstB, indexB, pedestal ? 4 : 2)
   g.repeat(firstG, indexG, pedestal ? 4 : 2)
-  group.add(b.finish(cast), g.finish(pressed))
+  const bronze = b.finish(cast)
+  const glass = g.finish(pressed)
+  heads?.set(level, { metal: b, start, offset, glass })
+  group.add(bronze, glass)
   return group
 }
 
 export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
   // The table is static. Only the bronze and glass change density.
+  const heads = new Map<Detail, Head>()
   function levels(sw: boolean) {
     const table = plinth(sw)
-    return ([2, 1, 0] as const).map((k) => standard(true, k, sw, table))
+    return ([2, 1, 0] as const).map((k) => standard(true, k, sw, table, heads))
   }
   const templates = levels(false)
   for (const { x, z } of candelabraSeats) {

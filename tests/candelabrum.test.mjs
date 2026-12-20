@@ -319,3 +319,26 @@ test('Principal lamps · no glazing bar projects through the groove above the ri
       }
     }
 })
+
+test('Corner lamps share the glass at each density and retain the independent SW bronze', () => {
+  const scene = new T.Scene()
+  bridgeCandelabra(scene)
+  const lamps = scene.children.filter((o) => o.isLOD)
+  const sw = lamps.find((o) => o.position.x < 0 && o.position.z > 0)
+  for (const [i, { object }] of sw.levels.entries()) {
+    const [, metal, glass] = object.children
+    for (const lamp of lamps) assert.ok(lamp.levels[i].object.children[2].geometry === glass.geometry)
+    const [, soloMetal, soloGlass] = standard(true, 2 - i, true).children
+    for (const [assembled, solo] of [
+      [metal, soloMetal],
+      [glass, soloGlass],
+    ]) {
+      const a = assembled.geometry,
+        b = solo.geometry
+      assert.deepEqual(a.userData.marks, b.userData.marks)
+      assert.deepEqual(a.index.array, b.index.array)
+      for (const name in b.attributes)
+        assert.deepEqual(a.attributes[name].array, b.attributes[name].array)
+    }
+  }
+})
