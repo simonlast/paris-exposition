@@ -1,4 +1,13 @@
-import { station, transverse, railWalk, skew, railOffset, drift, waterLevel, northBollard } from './bridgeSurvey.ts'
+import {
+  station,
+  transverse,
+  railWalk,
+  skew,
+  railOffset,
+  drift,
+  waterLevel,
+  northBollard,
+} from './bridgeSurvey.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
@@ -96,7 +105,7 @@ export const pomoneArcade = {
   x: 51.9,
   first: 112.4,
   pitch: 4.54,
-  recess: 2.14,
+  recess: 2.778,
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
@@ -184,7 +193,10 @@ export function walkable(x: number, z: number) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
     const { x: arcade, first, pitch, recess } = pomoneArcade
     if (x > arcade - 0.4 - pad) {
-      if (x > arcade + recess - 0.13 - pad || z < north + pad || z > south - pad) return false
+      // The mullions stand 195 mm proud of the rear wall. The terminal
+      // return wraps back across the whole depth of the last bay.
+      if (x > arcade + recess - 0.195 - pad || z < north + pad || z > first + 5 * pitch - 0.352 - pad)
+        return false
       // Walk into a recessed bay but stop short of the nearest pier and its base.
       const pier = first + Math.round((z - first) / pitch) * pitch
       if (x < arcade + 0.32 + pad && Math.abs(z - pier) < 0.42 + pad) return false
@@ -238,6 +250,9 @@ export function walkable(x: number, z: number) {
   if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z)
+  // The two glazed fronts north of DELZA are flush with the pier
+  // returns. Keep the same body clearance as at the ends of this run.
+  if (x > 14 && x < 15.1 && z < -piers[0] && z > -piers[1]) return false
   const dx = Math.abs(ax - 11.25)
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false

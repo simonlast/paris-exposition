@@ -230,16 +230,22 @@ function arcade() {
         box(u, terrace, -recess + 0.098, 0.18, 3.55, 0.11, 0x272428)
         box(u, 1.394, -recess + 0.163, 0.055, 2.022, 0.035, 0x62564a)
       }
-      for (let j = -2; j <= 2; j++)
-        box(mid + j * 0.883, 1.08, -recess + 0.095, 0.058, 2.634, 0.069, 0x241e20)
-      for (let j = 0; j < 4; j++) {
-        const u = mid + (j - 1.5) * 0.883
-        box(u, 1.084, -recess + 0.096, 0.832, 2.57, 0.052, 0x312e2e)
-        if (j === 0 || j === 3) {
-          for (const s of [-1, 1])
-            box(u + s * 0.379, 1.366, -recess + 0.124, 0.022, 1.687, 0.039, 0x967e5a)
-          for (const y of [1.359, 3.037]) box(u, y, -recess + 0.124, 0.765, 0.021, 0.039, 0x967e5a)
-        }
+      // Tall side panels frame a narrower, darker pair. In A45587S the
+      // visible light outlines span about 60 then 78 pixels at the right.
+      for (const dz of [-1.8, -0.6, 0, 0.6, 1.8])
+        box(mid + dz, 1.08, -recess + 0.135, 0.051, 2.634, 0.12, 0x241e20)
+      for (const side of [-1, 1]) {
+        // A47096S also resolves a lighter rectangle, inset below a dark head.
+        const u = mid + side * 1.2
+        for (const s of [-1, 1]) box(u + s * 0.574, 1.389, -recess + 0.146, 0.022, 1.645, 0.05, 0xb39a71)
+        for (const y of [1.388, 3.02]) box(u, y, -recess + 0.146, 1.17, 0.021, 0.05, 0xb39a71)
+      }
+      // Shaded returns. Retain the light coming through the end openings.
+      if (i === 0 || i === bays - 1) {
+        const end = i === 0 ? first : first + length
+        box(end, terrace, -0.68, 0.704, 3.56, 0.81, frame)
+        box(end, terrace, -recess / 2, 0.614, 0.778, recess, 0x292629)
+        box(end, 3.43, -recess / 2, 0.61, 0.76, recess, frame)
       }
     }
   })
@@ -266,7 +272,12 @@ function foldingChairs() {
     })
 }
 
-export function pomoneGarden(scene: Scene, leaves: Texture, stucco: MeshStandardMaterial) {
+export function pomoneGarden(
+  scene: Scene,
+  leaves: Texture,
+  stucco: MeshStandardMaterial,
+  court: Texture,
+) {
   stair()
   arcade()
   foldingChairs()
@@ -308,5 +319,5 @@ export function pomoneGarden(scene: Scene, leaves: Texture, stucco: MeshStandard
     9.54,
     0x556130,
   )
-  gardenFinish(scene, leaves, stucco)
+  gardenFinish(scene, leaves, stucco, court)
 }

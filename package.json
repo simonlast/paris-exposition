@@ -44,6 +44,7 @@
     "test:comparisons": "node tests/comparisons.mjs",
     "test:motion": "node tests/motion.mjs",
     "test:glass-motion": "node tests/glassMotion.mjs",
+    "test:court-motion": "node tests/courtMotion.mjs",
     "test:depth": "node tests/plateDepth.mjs && node tests/clipTransitions.mjs",
     "test:river-integration": "node tests/riverIntegration.mjs"
   },

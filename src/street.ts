@@ -1,3 +1,4 @@
+import { eastShop, eastFront, eastPane } from './eastShops.ts'
 import { cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
 import { pairedShop } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
@@ -173,6 +174,7 @@ function block(
   m: Finishes,
   b: ReturnType<typeof batch>,
   glass: T.Material,
+  outerGlass: T.Material,
   facade: ReturnType<typeof batch>,
   grid: ReturnType<typeof portalGrids>,
 ) {
@@ -217,8 +219,12 @@ function block(
     const lina = side === -1 && !outer && sign === 1
     const delza = side === 1 && outer && sign === -1
     const paired = side === -1 && !outer && index < 2
-    at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
-    put(field, stucco, wall, 0, 0, -0.37, 1, 1, 0.74)
+    const east = delza && index < 2
+    const x = side * 11.25 + dir * 2.75
+    at(x + (east ? eastFront : 0), deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
+    // Maintain the same inner plane as the other bays behind the raised face.
+    const depth = 0.74 + (east ? eastFront : 0)
+    put(field, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
     put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
     put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
@@ -227,6 +233,11 @@ function block(
     else {
       const dx = paired && sign === 1 ? (index === 1 ? 0.266 : -1.037) : 0
       put(smallPanel, m.fold, wall, dx, 4.936, 0.003, 2.754, 1.73, 0.74)
+    }
+    if (east) {
+      at(x, deck(0, z), z, Math.PI / 2)
+      eastShop(put, m, cube, plane, column, index, outerGlass)
+      return
     }
     if (paired) {
       pairedShop(put, m, glass, cube, plane, sign, index, text)
@@ -522,11 +533,13 @@ export function street(scene: T.Scene, m: Finishes) {
   const detail = detailSet(scene)
   const grid = portalGrids()
   const frame = mirrorFrame(scene)
+  // Only one face of the eastern row is visible at a time.
+  const outer = shopGlass(1, frame, { x: 14 + eastPane, left: -20, right: -12 })
   const mirrors = both.map((side) => {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
-    const glass = shopGlass(side, frame)
+    const glass = shopGlass(side, frame, undefined, side > 0 ? outer.target : undefined)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
-    block(side, m, b, glass.material, facade, grid)
+    block(side, m, b, glass.material, outer.material, facade, grid)
     facade.flush()
     b.flush()
     return glass
@@ -535,6 +548,8 @@ export function street(scene: T.Scene, m: Finishes) {
     detail.select(camera, renderer.domElement.height)
     const visible =
       Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
+    outer.material.visible = camera.position.x > 14 + eastPane && frustum.intersectsBox(outer.panes)
+    if (outer.material.visible) outer.render(renderer, scene, camera)
     for (const mirror of mirrors) {
       mirror.material.visible = visible && frustum.intersectsBox(mirror.panes)
       if (mirror.material.visible) mirror.render(renderer, scene, camera)

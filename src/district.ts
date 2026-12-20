@@ -1,6 +1,7 @@
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
+import { britishCrown } from './britishCrown.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
@@ -37,8 +38,9 @@ export function district(
   britishLantern(scene)
   britishBanners(scene)
   britishSide(scene)
+  britishCrown(scene)
   probe?.mark?.('Britain')
-  pomoneGarden(scene, leaves, finishes.stucco)
+  pomoneGarden(scene, leaves, finishes.stucco, finishes.court)
   pomone(scene, finishes, leaves)
   probe?.mark?.('Pomone')
   const advanceTrees = landscape(scene, leaves, finishes.bank)

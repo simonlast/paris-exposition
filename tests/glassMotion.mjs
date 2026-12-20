@@ -145,6 +145,7 @@ try {
   const angle = 0.01,
     step = 0.0005
   for (const [name, x, z, yaw, patches] of [
+    ['east', 18.6, -17.32, -90, [['outer', 555, 360, 118, 180]]],
     [
       'street',
       4,
@@ -225,7 +226,7 @@ try {
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
     if (row.name === 'bow' || row.name === 'transom') assert.ok(row.p999 < 5, row.name + ' shimmer')
   }
-  for (const name of ['flat', 'bow', 'transom', 'entrance', 'sidelight'])
+  for (const name of ['flat', 'outer', 'bow', 'transom', 'entrance', 'sidelight'])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),
       name + ' did not move',

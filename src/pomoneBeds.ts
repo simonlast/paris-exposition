@@ -97,7 +97,7 @@ function wreaths() {
   g.computeVertexNormals()
   return g
 }
-function gallery(scene: T.Scene) {
+function gallery(scene: T.Scene, court: T.Texture) {
   const frame = new T.Group()
   frame.position.set(x, 0, first)
   frame.rotation.y = -Math.PI / 2
@@ -109,22 +109,70 @@ function gallery(scene: T.Scene) {
   )
   const glass = new T.MeshStandardMaterial({ roughness: 0.224, metalness: 0.093, color: 0x4e4b46 })
   glass.onBeforeCompile = (s) => {
+    s.uniforms.court = { value: court }
+    s.vertexShader =
+      'varying vec3 port;\n' +
+      s.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+      port=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+      #include <project_vertex>
+    `,
+      )
+    s.fragmentShader =
+      `varying vec3 port;
+    uniform sampler2D court;
+    vec2 fromCourt(vec3 v){
+      return vec2(-v.z/2.8,v.y)*(.5/max(.01,-v.x))+.5;
+    }
+    ` + s.fragmentShader
     s.fragmentShader = s.fragmentShader.replace(
-      '#include <lights_fragment_end>',
+      '#include <opaque_fragment>',
       `
-    #include <lights_fragment_end>
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
-    // The source is dark through the gallery. The roof occludes the sky
-    // above these recessed windows, leaving a narrow band of reflected light.
-    float light=smoothstep(-.13,.24,ray.y)*(1.-smoothstep(.25,.54,ray.y));
-    reflectedLight.indirectDiffuse*=.45;
-    reflectedLight.indirectSpecular*=.66+light*1.96;
-    reflectedLight.indirectSpecular+=light*vec3(.022,.021,.019);
-    reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*1.53);
+    // Back-project the reflection through the actual piers and canopy lip.
+    float depth=port.x-${x};
+    float span=depth/max(.008,-ray.x);
+    vec3 at=port+span*ray;
+    float pitch=${pitch};
+    float lateral=abs(mod(at.z-${first}+.5*pitch,pitch)-.5*pitch);
+    float footprint=clamp(.021*span+.5*fwidth(at.z),.022,.51);
+    float post=.355+abs(ray.z)*.315*span/depth;
+    float view=smoothstep(post-footprint,post+footprint,lateral);
+    view*=smoothstep(-footprint,footprint,4.19-at.y);
+    view*=smoothstep(-footprint,footprint,at.y-.634);
+    // First locate the coarse depth at the reflected sight line. Use it
+    // for one correction into the fixed probe. Limit the range to the
+    // courtyard to suppress silhouette stretch across depth discontinuities.
+    float i=floor((port.z-${first})/pitch);
+    vec3 offset=port-vec3(51.41,2.354,${first}+pitch*(i+.5));
+    vec3 slope=ray/max(.003,-ray.x);
+    vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
+    vec2 lo=vec2(.02,i+.045),hi=vec2(.98,i+.955);
+    float field=textureLod(court,clamp(coarse+vec2(0.,i),lo,hi)/vec2(1.,5.),3.).a;
+    float range=clamp(10.*field/max(.01,1.-field),14.,30.);
+    vec2 st=fromCourt(offset+slope*(offset.x+range));
+    view*=1.-smoothstep(.424,.494,max(abs(st.x-.5),abs(st.y-.5)));
+    vec2 uv=clamp(st+vec2(0.,i),lo,hi)/vec2(1.,5.);
+    vec3 returned=textureLod(court,uv,clamp(log2(max(.1,length(fwidth(st)*vec2(420.,150.)))),0.,2.)).rgb;
+    // Invert the square-root encoding and allow 0.18 EV of exposure.
+    returned=2.27*returned*returned;
+    float F=.04+.96*pow(1.-clamp(dot(geometryViewDir,normal),0.,1.),5.);
+    // Sum both surfaces of a thin sheet. The probe already contains
+    // shelter and indirect light, so add it after scene occlusion.
+    float film=2.*F/(1.+F);
+    float mask=smoothstep(.02,.05,diffuseColor.r);
+    float framed=mask*smoothstep(1.378,1.406,port.y)*(1.-smoothstep(3.008,3.031,port.y));
+    vec3 backing=mix(vec3(.014,.012,.011),vec3(.031,.029,.024),framed)*(1.-film);
+    reflectedLight.directDiffuse*=.042+.054*framed;
+    vec3 reflected=mix(vec3(.017,.015,.012),returned,view)*film;
+    reflectedLight.directSpecular*=.15/(1.+reflectedLight.directSpecular*1.24);
+    outgoingLight=backing+reflectedLight.directDiffuse+reflectedLight.directSpecular+reflected;
+    #include <opaque_fragment>
    `,
     )
   }
-  const windows = new T.InstancedMesh(new T.PlaneGeometry(0.822, 2.529), glass, 20)
+  const windows = new T.InstancedMesh(new T.PlaneGeometry(1, 2.618), glass, 20)
   const m = new T.Matrix4()
   for (let i = 0; i < 5; i++) {
     ring.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
@@ -133,7 +181,8 @@ function gallery(scene: T.Scene) {
         4 * i + j,
         m
           .makeRotationY(0.007 * Math.cos(i * 4 + j * 1.714))
-          .setPosition((i + 0.5) * pitch + (j - 1.5) * 0.883, 2.365, -recess + 0.128),
+          .scale(new T.Vector3(j === 0 || j === 3 ? 1.16 : 0.56, 1, 1))
+          .setPosition((i + 0.5) * pitch + [-1.2, -0.3, 0.3, 1.2][j], 2.404, -recess + 0.128),
       )
       windows.setColorAt(4 * i + j, new T.Color().setScalar(j === 1 || j === 2 ? 0.148 : 0.91))
     }
@@ -178,9 +227,14 @@ function corolla() {
 // A45587S is a close June view. The three urns carry loose sprays of
 // dark leaves and small pale flower heads. Slight trails over the rims
 // are most legible against the largest vessel.
-export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshStandardMaterial) {
+export function gardenFinish(
+  scene: T.Scene,
+  atlas: T.Texture,
+  stucco: T.MeshStandardMaterial,
+  court: T.Texture,
+) {
   terraceLight(scene, stucco)
-  gallery(scene)
+  gallery(scene, court)
   const spray = new T.PlaneGeometry()
   const uv = spray.attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.006 + 0.485 * uv.getX(i), 0.009 + 0.481 * uv.getY(i))
@@ -408,7 +462,7 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
    float clear=.5-.5*u*inversesqrt(u*u+12.65);
    vec2 delta=vec2(terracePoint.x-51.9,mod(terracePoint.z-112.4+2.27,4.54)-2.27);
    float pier=.44*.16/(dot(delta,delta)+.16);
-   float wall=54.-terracePoint.x;
+   float wall=${x + recess - 0.128}-terracePoint.x;
    float gallery=.5+.5*wall*inversesqrt(wall*wall+12.65);
    float post=min(min(abs(terracePoint.z-122.56),abs(terracePoint.z-126.73)),abs(terracePoint.z-132.8));
    vec2 urn=vec2(terracePoint.x-43.445,post);

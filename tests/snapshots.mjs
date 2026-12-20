@@ -7,6 +7,12 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  court: '0,52.45,129.37,1.72,65,-4,0,-1,explore',
+  galleryLight: '0,48.34,128.29,1.72,90,0,0,-1,explore',
+  eastWindow: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,3.7,0.729,0.74',
+  eastWalk: '0,17.1,-10.5,1.72,-44,3,1,-1,explore',
+  folds: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45536,2.6,0.695,0.191',
+  pediment: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,2.6,0.437,0.222',
   urns: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,2.1,0.725,0.664',
   forecourt: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,1.4,0.5,0.6',
   riverLight: '0,-90,17,2,95,0,1,-1,explore',

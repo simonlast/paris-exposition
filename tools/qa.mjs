@@ -16,6 +16,7 @@ if (live) {
   run('test:visibility')
   run('test:contact')
   run('test:glass-motion')
+  run('test:court-motion')
   run('test:rail')
 }
 for (const script of [

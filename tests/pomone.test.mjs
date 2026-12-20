@@ -26,7 +26,7 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
   for (let z = 122.1; z < 134.6; z += 0.1) {
     assert.ok(walkable(45, z))
     assert.equal(groundHeight(45, z), pomoneSteps.terrace)
-    assert.ok(!walkable(53.95, z))
+    assert.ok(!walkable(54.05, z))
   }
   for (const z of [122.56, 125, 126.73, 132.8, 134.3]) {
     assert.equal(walkable(41, z), z !== 122.56)
@@ -40,12 +40,13 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
 
 test('Walk between the gallery piers without passing through them', () => {
   for (const z of [121.48, 126.02, 130.56, 135.1]) assert.ok(!walkable(51.9, z))
+  for (const x of [52.55, 53.5, 54]) assert.ok(!walkable(x, 134.35))
   for (const z of [123.75, 128.29, 132.83]) {
-    for (let x = 50; x < 53.46; x += 0.05) {
+    for (let x = 50; x < 54.03; x += 0.05) {
       assert.ok(walkable(x, z))
       assert.equal(groundHeight(x, z), pomoneSteps.terrace)
     }
-    assert.ok(!walkable(53.5, z))
+    assert.ok(!walkable(54.05, z))
   }
 })
 

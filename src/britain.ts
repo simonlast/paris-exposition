@@ -253,20 +253,6 @@ function entrance() {
   arch(2.36, 3.12, 6.58, 0, 0.08, 0.12, base)
   for (const sign of both) box(sign * 2.36, 1, 0, 0.08, 5.58, 0.12, base)
   portal()
-  // The stepped crown is a series of folded fins, with the lower pairs
-  // wrapping around the two sides in A45536.
-  box(0, 12.39, -0.87, 8.25, 0.12, 1.95, bronze)
-  for (let i = -10; i <= 10; i++) {
-    const h = 1.04 - 0.46 * (i / 10) ** 4
-    box(i * 0.38, 12.51, -0.134, 0.27, h, 0.27, gilt, 45)
-  }
-  for (const s of both) {
-    for (let i = 1; i <= 3; i++) box(s * 3.865, 12.51, -0.134 - i * 0.452, 0.28, 0.62, 0.28, gilt, 45)
-    for (let j = 0; j < 3; j++) {
-      const x = (3.61 + j * 0.175) * s
-      box(x, 10.35 - j * 0.105, 0.02, 0.024, 2.05 + j * 0.105, 0.044, bronze)
-    }
-  }
 }
 
 function hall() {

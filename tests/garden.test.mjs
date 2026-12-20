@@ -20,10 +20,11 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
 
   // Read the built instances, independent of batching and placement order.
   const { width, center, foot, tread } = pomoneSteps
-  const meshes = [],
+  const panels = [],
+    meshes = [],
     slabs = [],
     urns = []
-  pomoneGarden(new T.Scene(), new T.Texture(), new T.MeshStandardMaterial())
+  pomoneGarden(new T.Scene(), new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
   flush({ add: (...items) => meshes.push(...items) }, null)
   for (const mesh of meshes) {
     const g = mesh.geometry
@@ -33,6 +34,8 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
       mesh.getMatrixAt(i, matrix)
       const box = g.boundingBox.clone().applyMatrix4(matrix)
       const { min, max } = box
+      if (g instanceof T.BoxGeometry && Math.abs(max.y - min.y - 1.645) < 0.001 && min.x > 54)
+        panels.push(box)
       if (g instanceof T.LatheGeometry) {
         const centre = box.getCenter(new T.Vector3())
         const pos = g.attributes.position
@@ -46,6 +49,35 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
       if (g instanceof T.BoxGeometry && Math.abs(max.z - min.z - width) < 0.04) slabs.push(box)
     }
   }
+  // The two light side frames least obscured by the first two piers.
+  // Check the built edge positions against native June pixels.
+  panels.sort((a, b) => a.min.z - b.min.z)
+  assert.equal(panels.length, 20)
+  const corners = [
+    [2026, 1281],
+    [2026, 1418],
+    [2086, 1275],
+    [2086, 1418],
+    [2291, 1256],
+    [2291, 1412],
+    [2369, 1250],
+    [2369, 1412],
+  ]
+  const observed = [2, 3, 6, 7].flatMap((i) => {
+    const { min, max } = panels[i]
+    const point = min.clone().lerp(max, 0.5)
+    return [project(point.setY(max.y)), project(point.setY(min.y))]
+  })
+  const residuals = observed.map((p, i) => p.distanceTo(new T.Vector2(...corners[i])))
+  const panelRMS = Math.sqrt(residuals.reduce((v, r) => v + r * r, 0) / residuals.length)
+  console.log(
+    'A45587S frame RMS',
+    panelRMS.toFixed(1),
+    'px, max',
+    Math.max(...residuals).toFixed(1),
+    'px',
+  )
+  assert.ok(panelRMS < 10 && Math.max(...residuals) < 15, residuals.join(', '))
   assert.equal(urns.length, 3)
   urns.sort((a, b) => a.ends[0].x - b.ends[0].x)
   // Widest visible part of each vessel. The railing covers part of the first.
@@ -98,7 +130,7 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
 })
 test('Pomone pierced gallery and flowering strips use a bounded set of instanced batches', () => {
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial())
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
   const arcade = scene.getObjectByName('Gallery')
   const [rings, windows] = arcade.children
   assert.equal(rings.count, 5)
@@ -109,7 +141,7 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   const m = new T.Matrix4()
   windows.getMatrixAt(2, m)
   const p = new T.Vector3().setFromMatrixPosition(m).applyMatrix4(windows.matrixWorld)
-  assert.ok(p.x > 53.9 && p.x < 53.93)
+  assert.ok(Math.abs(p.x - 54.55) < 0.003)
   const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
   assert.equal(plants.length, 3)
   for (const mesh of plants) {

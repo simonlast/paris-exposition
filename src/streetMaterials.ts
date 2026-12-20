@@ -1,3 +1,4 @@
+import courtURL from './court.webp?url'
 import landingSkyURL from './landing-sky.png?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
@@ -50,6 +51,7 @@ export async function streetMaterials() {
     fanSky,
     deckSky,
     landingSky,
+    court,
   ] = await Promise.all([
     scan('stucco', 0.24),
     scan('concrete_floor_worn_001', 1),
@@ -64,6 +66,7 @@ export async function streetMaterials() {
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
     loader.loadAsync(landingSkyURL),
+    loader.loadAsync(courtURL),
   ])
   linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = landingSky.anisotropy = 8
   painted.colorSpace = T.SRGBColorSpace
@@ -277,6 +280,7 @@ export async function streetMaterials() {
     fanSky,
     deckSky,
     landingSky,
+    court,
     satin,
     smudge,
     marble,
@@ -313,21 +317,33 @@ const glassSamples = {
 }
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
-export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
-  const panes = new T.Box3(new T.Vector3(8.49 * side, 0, -62), new T.Vector3(8.49 * side, 5, 62))
-  const target = new T.WebGLRenderTarget(1, 1, glassSamples)
+export function shopGlass(
+  side: number,
+  frame: ReturnType<typeof mirrorFrame>,
+  outer?: { x: number; left: number; right: number },
+  target = new T.WebGLRenderTarget(1, 1, glassSamples),
+) {
+  const x = outer?.x ?? 8.49 * side
+  const panes = new T.Box3(
+    new T.Vector3(x, 0, outer?.left ?? -62),
+    new T.Vector3(x, 6, outer?.right ?? 62),
+  )
   target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { reflection: { value: target.texture }, project: { value: projection } },
+    uniforms: {
+      reflection: { value: target.texture },
+      project: { value: projection },
+      attenuation: { value: outer ? 0.47 : 1 },
+    },
     vertexShader: `varying vec3 pos;void main(){
     pos=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
     gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
   }`,
-    fragmentShader: `uniform sampler2D reflection;uniform mat4 project;varying vec3 pos;
+    fragmentShader: `uniform sampler2D reflection;uniform mat4 project;uniform float attenuation;varying vec3 pos;
   void main(){
    vec4 q=project*vec4(pos,1.);
    vec2 uv=q.xy/q.w*.5+.5;
@@ -337,6 +353,7 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
    vec3 r=texture2D(reflection,uv).rgb;
    float l=dot(r,vec3(.299,.587,.114));
    gl_FragColor=vec4(r*vec3(.75,.89,.95)+vec3(.02,.026,.028),min(.81,.103+.57*f+l*.14));
+   gl_FragColor.a*=attenuation;
    #include <colorspace_fragment>
   }`,
   })
@@ -350,9 +367,13 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
     // A horizontal crop offset reverses across a vertical mirror.
     camera.projectionMatrix.elements[8] *= -1
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    camera.position.x = 2 * side * 8.49 - eye.position.x
+    camera.position.x = 2 * x - eye.position.x
     camera.rotation.y = -eye.rotation.y
-    camera.layers.set(reflectedRow(side > 0 ? 2 : 1))
+    // The outward-facing panes see the balustrade and the riverbank.
+    // There is no facing row beyond the rail.
+    camera.layers.disableAll()
+    if (!outer) camera.layers.enable(reflectedRow(side > 0 ? 2 : 1))
+    camera.rotation.z = -eye.rotation.z
     camera.layers.enable(0)
     camera.layers.enable(reflectedGround)
     camera.layers.enable(reflectedCity)
@@ -370,7 +391,7 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
   }
-  return { panes, material, render }
+  return { panes, material, render, target }
 }
 
 // Each faceted showcase has several pane normals. A shared local radiance
