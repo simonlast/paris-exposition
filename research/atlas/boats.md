@@ -25,3 +25,5 @@ The ten pale ovals are compatible with shallow round dishes or fittings on the m
 Use the blue boat nearest the bridge as the stair identifier. Names attached to the coloured hulls conflict across sources. Check the [April landing](../../public/photos/full/751.jpg), [May view](../../public/photos/full/A73764X.jpg), [June reverse](../../public/photos/full/A45420S.jpg) and [September quay](../../public/photos/full/A47104S.jpg) separately.
 
 H7 interprets the ten pale marks as concave pieces on paired members, with four bent upper fittings and dark tips. The white hull moves 0.19 m toward the bank to clear the fittings. The dark waterline and squared-off terminal pieces still need review in a closer view. The April workboat and the object beyond the May arch remain separate open questions.
+
+[Four painted shafts](../reviews/M41-standards.md) identifies the alternating hand of the diagonals beneath the studded collars in Rol 751. Count around the hidden side and colour remain provisional.

@@ -25,6 +25,49 @@ function lathe(profile: number[][], sides: number) {
     sides,
   )
 }
+// A47195. Both pale objects widen down to the upper ledge. Approximate the
+// outer envelope only. Their backs, finish and purpose are unresolved.
+function upperForm() {
+  // Height, half-width and lateral offset in fractions of the outer span.
+  const bands = [
+    [0, 0.32, 0],
+    [0.02, 0.39, 0],
+    [0.055, 0.48, 0],
+    [0.1, 0.5, 0],
+    [0.24, 0.49, 0.01],
+    [0.37, 0.46, 0.033],
+    [0.53, 0.39, 0.051],
+    [0.67, 0.31, 0.072],
+    [0.77, 0.245, 0.106],
+    [0.83, 0.18, 0.142],
+    [0.87, 0.107, 0.165],
+    [0.91, 0.111, 0.179],
+    [0.975, 0.106, 0.211],
+    [1, 0.082, 0.222],
+  ]
+  const n = 20,
+    points = [],
+    indices = []
+  for (const [j, [h, r, lean]] of bands.entries()) {
+    for (let i = 0; i < n; i++) {
+      const a = (2 * Math.PI * i) / n
+      points.push(lean + r * Math.sin(a), h, r * Math.cos(a))
+      const p = j * n + i,
+        q = j * n + ((i + 1) % n)
+      if (j) indices.push(p - n, q - n, p, q - n, q, p)
+    }
+  }
+  const top = (bands.length - 1) * n
+  for (let k = 1; k < n - 1; k++) indices.push(0, k + 1, k, top, top + k, top + k + 1)
+  const g = new T.BufferGeometry()
+  g.name = 'Acropole upper shelf'
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
+const shelfForm = upperForm()
+
 // A47195, x386 and x1170. Rounded white vessel and tall dark support.
 // The profile below each shoulder is approximate through reflected glass.
 const globular = lathe(
@@ -375,8 +418,10 @@ export function workshop(put: Put, m: Finishes) {
     put(globular, ceramic, 0x241e1b, 1.682, 0.835, -0.388, 0.066, 0.235, 0.066)
     // The dark raised contour behind the centre case spans x=795–846.
     put(urn, ceramic, 0x241d1c, 0.174, 1.104, -0.655, 0.1, 0.114, 0.094)
-    // Low pieces on the shelf at y=1318. Avoid the unresolved silhouettes
-    // on the shelf above, including the pale figures.
+    // The right envelope sits in front of the suspension rod. Both feet
+    // bear on the shelf top. Nothing inferred about the central silhouette.
+    put(shelfForm, stone, 0xfff9ed, -1.627, 1.642, -0.46, 0.141, 0.218, 0.102)
+    put(shelfForm, stone, 0xf8efdf, 1.684, 1.642, -0.38, 0.218, 0.242, 0.092)
     for (const x of [-1.666, -1.602, -1.536])
       put(cube, stone, 0xd7cfbd, x, 1.429, -0.413, 0.05, 0.08, 0.013, -0.32, 0.1)
     put(ball, ceramic, 0x756759, 1.675, 1.446, -0.423, 0.058, 0.064, 0.034, -0.49, -0.2)

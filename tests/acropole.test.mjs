@@ -127,3 +127,49 @@ test('A47195 rear surround lies behind the wire cap and projects to the recessed
     }
   }
 })
+test('A47195 · upper shelf envelopes clear the hangers and follow the two light silhouettes', () => {
+  const c = camera()
+  const forms = meshes.filter((m) => m.geometry.name === 'Acropole upper shelf')
+  assert.equal(forms.length, 2)
+  const visible = meshes.filter((m) => m.material !== pane)
+  const ray = new T.Raycaster()
+  // Row limits read from the native scan. Glare and fine dark details
+  // obscure the edges, especially at the small upper ends.
+  const rows = [
+    [1198, 331, 350, 1211, 1226],
+    [1207, 327, 343, 1197, 1240],
+    [1219, 318, 343, 1192, 1247],
+    [1231, 315, 349, 1189, 1247],
+    [1240, 314, 349, 1187, 1245],
+  ]
+  for (const [i, form] of forms.entries()) {
+    const delta = []
+    for (const [v, ...edges] of rows) {
+      const hits = []
+      for (let u = edges[2 * i] - 15; u <= edges[2 * i + 1] + 15; u++) {
+        ray.setFromCamera(new T.Vector2((u + 0.5) / 760 - 1, 1 - (v + 0.5) / 1024), c)
+        if (ray.intersectObjects(visible)[0]?.object === form) hits.push(u)
+      }
+      assert.ok(hits.length)
+      delta.push(hits[0] - edges[2 * i], hits.at(-1) - edges[2 * i + 1])
+    }
+    const rms = Math.sqrt(delta.reduce((a, x) => a + x * x, 0) / delta.length)
+    assert.ok(rms < 6, `Shelf ${i} outer silhouette RMS ${rms} px`)
+    // The X axis runs into the case. Check the footprint in world XZ.
+    const vertices = form.geometry.attributes.position
+    const support = new T.Box3()
+    const bounds = new T.Box3().setFromObject(form)
+    for (let k = 0; k < vertices.count; k++) {
+      if (vertices.getY(k) === 0)
+        support.expandByPoint(form.localToWorld(new T.Vector3().fromBufferAttribute(vertices, k)))
+    }
+    assert.ok(!support.isEmpty())
+    const rest = visible.filter((m) => m !== form)
+    ray.set(support.getCenter(new T.Vector3()).add(new T.Vector3(0, 0.01, 0)), new T.Vector3(0, -1, 0))
+    const { object, distance } = ray.intersectObjects(rest)[0]
+    assert.ok(Math.abs(distance - 0.01) < 1e-5)
+    assert.ok(new T.Box3().setFromObject(object).expandByScalar(1e-5).containsBox(support))
+    for (const m of rest.filter((m) => m.geometry.type === 'CylinderGeometry'))
+      assert.ok(!bounds.intersectsBox(new T.Box3().setFromObject(m)))
+  }
+})

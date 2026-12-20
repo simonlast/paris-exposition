@@ -534,28 +534,60 @@ function cafe(x: number, y: number, z: number, paint: number, angles: number[]) 
   }
 }
 
-// Rol 100132 shows four striped standards beside the blue bow. Their
-// rotation and colours are an estimate from the monochrome photograph.
-function stripe() {
-  const v: number[] = []
-  for (let i = 0; i < 24; i++) {
-    function pt(k: number, side: number) {
-      const a = k * 0.24 + side * 0.25
-      return [0.097 * Math.cos(a), k / 24, 0.097 * Math.sin(a)]
+// Rol 751. The shaft and paint sit just inside the existing 110 mm collar.
+// The first and third posts wind in the opposite direction to the
+// two against the quay. Angles at the collar are estimates in radians.
+const masts = [
+  [13.58, -2.37, 2.1],
+  [13.58, 2.37, 2.64],
+  [17.68, -2.08, 2.03],
+  [17.68, 2.08, 1.3],
+]
+const shaftRadius = 0.108
+
+function stripes() {
+  const pos: number[] = [],
+    normals: number[] = [],
+    index: number[] = []
+  const face = Math.PI / 6,
+    half = 0.325
+  // Small depth bias on the matching facets, not a measured thickness.
+  const radius = shaftRadius + 0.00175
+  for (const [x, z, phase] of masts) {
+    // The riverward stripes reappear sooner. The unseen repeat count
+    // is provisional. Both hands share measured slope and band width.
+    const count = z < 0 ? 4 : 3,
+      pitch = (2 * Math.PI) / count
+    const span = -Math.sign(z) * 2.25 * 1.2
+    for (let band = 0; band < count; band++) {
+      const top = phase + pitch * band
+      const bottom = top + span
+      // Unroll one painted stripe. Split at both corners and at the
+      // arrises of kit.drum's twelve facets to keep the film seated.
+      const cuts = [top - half, top + half, bottom - half, bottom + half].sort((a, b) => a - b)
+      const hi = cuts[3]
+      for (let t = (Math.round(cuts[0] / face) + 0.5) * face; t < hi; t += face) cuts.push(t)
+      cuts.sort((a, b) => a - b)
+      for (const [i, t] of cuts.entries()) {
+        const a = face * (Math.round(t / face) - 0.5)
+        const u = (t - a) / face
+        const angle = (f: (t: number) => number) => ((1 - u) * f(a) + u * f(a + face)) * radius
+        const m = pos.length / 3
+        for (const w of both) {
+          const h = T.MathUtils.clamp((t - top) / span + (w * half) / Math.abs(span), 0, 1)
+          pos.push(x + angle(Math.cos), 1.75 - h * 1.2, z + angle(Math.sin))
+          normals.push(Math.cos(t), 0, Math.sin(t))
+        }
+        if (i > 1) index.push(m - 2, m, m - 1)
+        if (i > 0 && i < cuts.length - 1) index.push(m, m + 1, m - 1)
+      }
     }
-    for (let j = 0; j < 4; j++)
-      v.push(
-        ...pt(i, j),
-        ...pt(i + 1, j),
-        ...pt(i, j + 1),
-        ...pt(i + 1, j),
-        ...pt(i + 1, j + 1),
-        ...pt(i, j + 1),
-      )
   }
   const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
-  g.computeVertexNormals()
+  g.name = 'Poiret shaft paint'
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setIndex(index)
   return g
 }
 const stairEdge = 7.115
@@ -672,32 +704,26 @@ function bow() {
       }
     }
   }
-  for (const side of both) {
-    for (const [x, halfWidth] of [
-      [13.58, 2.37],
-      [17.68, 2.08],
-    ]) {
-      const z = side * halfWidth
-      drum(x, -0.33, z, 0.091, 2.08, navy, 12)
-      relief('boat-twist', stripe, x, -0.03, z, 1, 1.78, 1, 0xbec0be)
-      drum(x, 1.75, z, 0.11, 0.45, 0x985644, 12)
-      drum(x, 2.2, z, 0.155, 0.05, milk, 12)
-      drum(x, 2.25, z, 0.041, 0.12, navy, 6)
-      for (let j = 0; j < 8; j++) {
-        const a = (j * Math.PI) / 4
-        for (let k = 0; k < 2; k++)
-          relief(
-            'boat-leaf',
-            () => new T.IcosahedronGeometry(1),
-            x + 0.104 * Math.sin(a),
-            1.86 + 0.2 * k + 0.05 * (j % 2),
-            z + 0.104 * Math.cos(a),
-            0.038,
-            0.05,
-            0.038,
-            milk,
-          )
-      }
+  relief('boat-twist', stripes, 0, 0, 0, 1, 1, 1, 0xbec0be)
+  for (const [x, z] of masts) {
+    drum(x, -0.33, z, shaftRadius, 2.08, navy, 12)
+    drum(x, 1.75, z, 0.11, 0.45, 0x985644, 12)
+    drum(x, 2.2, z, 0.155, 0.05, milk, 12)
+    drum(x, 2.25, z, 0.041, 0.12, navy, 6)
+    for (let j = 0; j < 8; j++) {
+      const a = (j * Math.PI) / 4
+      for (let k = 0; k < 2; k++)
+        relief(
+          'boat-leaf',
+          () => new T.IcosahedronGeometry(1),
+          x + 0.104 * Math.sin(a),
+          1.86 + 0.2 * k + 0.05 * (j % 2),
+          z + 0.104 * Math.cos(a),
+          0.038,
+          0.05,
+          0.038,
+          milk,
+        )
     }
   }
 }

@@ -126,3 +126,112 @@ test('Primavera · the curved crown meets the roof and projects against the sky 
   assert.ok(Math.abs(Math.min(...rows) - 446) < 5, 'Check crown elevation')
   assert.ok(rms < 16, 'Primavera crown silhouette RMS ' + rms + ' px')
 })
+
+test('Primavera · hanging and upper sprays start on stems seated in the baskets', () => {
+  const plants = scene.getObjectByName('Primavera · baskets and trailing ivy')
+  const m = new T.Matrix4()
+  const stems = [],
+    shoots = [],
+    seats = [],
+    blossoms = []
+  const baskets = []
+  for (const mesh of meshes) {
+    const type = mesh.geometry.type
+    if (type === 'BufferGeometry') {
+      const pos = mesh.geometry.attributes.position
+      mesh.getMatrixAt(0, m)
+      for (let v = 0; v < pos.count; v++) {
+        const p = new T.Vector3().fromBufferAttribute(pos, v).applyMatrix4(m)
+        if (p.y > 8.65) blossoms.push(p)
+      }
+    }
+    if (type !== 'BoxGeometry' && type !== 'CylinderGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const y = m.elements[13]
+      if (type === 'CylinderGeometry') {
+        if ([8.236, 4.51, 8.534].some((h) => Math.abs(y - h) < 0.001)) {
+          const basket = new T.Mesh(mesh.geometry)
+          basket.matrixWorld.copy(m)
+          if (y > 8.5) seats.push(basket)
+          else baskets.push(basket)
+        }
+      } else if (
+        y > 3 &&
+        [0, 2].every((k) => new T.Vector3().setFromMatrixColumn(m, k).length() < 0.016)
+      ) {
+        const parts = y > 8.59 ? shoots : stems
+        parts.push(
+          new T.Line3(
+            new T.Vector3(0, -0.5, 0).applyMatrix4(m),
+            new T.Vector3(0, 0.5, 0).applyMatrix4(m),
+          ),
+        )
+      }
+    }
+  }
+  assert.equal(stems.length, 42 * 4)
+  let roots = 0
+  for (const segment of stems) {
+    if (stems.some((s) => s.end.distanceTo(segment.start) < 0.00002)) continue
+    const dir = segment.delta(new T.Vector3()).negate()
+    const ray = new T.Raycaster(segment.end, dir.clone().normalize(), 0, dir.length())
+    assert.ok(ray.intersectObjects(baskets, false).length, 'Detached vine')
+    roots++
+  }
+  assert.equal(roots, 42)
+  assert.equal(shoots.length, 2 * 68)
+  let blooms = 0
+  for (const branch of shoots) {
+    const dir = branch.delta(new T.Vector3()).negate()
+    const ray = new T.Raycaster(branch.end, dir.clone().normalize(), 0, dir.length())
+    assert.ok(ray.intersectObjects(seats, false).length, 'Detached crown shoot')
+    if (blossoms.some((p) => p.distanceTo(branch.end) < 0.00002)) blooms++
+  }
+  assert.equal(blooms, 72)
+  // The branch starts at texel (258,17) in the top-right tile.
+  const uv = plants.geometry.attributes.uv
+  const remap = (v, min, max) => (2 * (v - min)) / (max - min) - 1
+  const base = new T.Vector3(
+    remap(0.5 + 258 / 1024, uv.getX(0), uv.getX(1)),
+    remap(0.5 + 17 / 1024, uv.getY(0), uv.getY(2)),
+    0,
+  )
+  const point = new T.Vector3()
+  const tips = []
+  let fans = 0
+  for (let i = 0; i < plants.count; i++) {
+    plants.getMatrixAt(i, m)
+    const root = base.clone().applyMatrix4(m)
+    if (root.y > 8.55) {
+      assert.ok(m.determinant() > 0)
+      assert.ok(
+        shoots.some((s) => s.closestPointToPoint(root, true, point).distanceTo(root) < 0.00002),
+        'Detached crown spray',
+      )
+      fans++
+      continue
+    }
+    if (m.elements[5] > -0.8 * new T.Vector3().setFromMatrixColumn(m, 1).length()) continue
+    assert.ok(
+      stems.some((s) => s.closestPointToPoint(root, true, point).distanceTo(root) < 0.00002),
+      'Unattached spray',
+    )
+    tips.push([...project(new T.Vector3(0, 0.74, 0).applyMatrix4(m)), root.y > 6])
+  }
+  assert.equal(fans, 616)
+  assert.equal(tips.length, 12 * 24 + 30 * 19)
+  // A47102S at 2560 px, two near drops, one far and one corner.
+  // The ±30 px allowance includes the existing shaft misregistration.
+  for (const [x, y] of [
+    [1811, 879],
+    [1864, 871],
+    [2128, 954],
+    [810, 1193],
+  ]) {
+    const rows = tips
+      .filter(([u, , high]) => high === y < 1000 && Math.abs(u - x) < 30)
+      .map(([, v]) => v)
+    assert.ok(Math.abs(Math.max(...rows) - y) < 30, 'Check vine reach at x=' + x)
+  }
+})

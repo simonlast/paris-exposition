@@ -421,6 +421,8 @@ function entrance() {
       drum(0, 7.486, 0, 1.012, 0.66, ivory, 32)
       drum(0, 8.14, 0, 0.806, 0.192, dark, 16)
       drum(0, 8.32, 0, 1.052, 0.13, light, 32)
+      // The dark shoulder above the pale rim is clearest on the MAD oblique.
+      drum(0, 8.444, 0, 0.955, 0.18, 0x585540, 32)
       for (let j = 0; j < 9; j++)
         group(0, 0, 0, j * 40, () => box(0, 7.792, 0.981, 0.23, 0.545, 0.108, light))
     })
@@ -520,6 +522,21 @@ function chair(folded: boolean) {
   return g
 }
 
+// Compact blooms wrap the lower belt. The deeper shoots carry the
+// rounded green crown. Counts, branching and colour are inferred.
+const shoots = both.flatMap((s) =>
+  Array.from({ length: 68 }, (_, i) => {
+    const a = i * 2.4 + s,
+      lower = i < 36
+    const t = lower ? 0 : (i - 36) / 32
+    const r = lower ? 1.066 : 0.89 * Math.sqrt(1 - t * t)
+    const y = lower ? 8.838 + 0.123 * Math.cos(2.89 * i + s) : 8.846 + t * (s < 0 ? 0.54 : 0.357)
+    const point = (d: number, h: number) =>
+      new T.Vector3(3.5 * s + d * Math.sin(a), h, 10.45 + d * Math.cos(a))
+    return { a, lower, root: point(Math.min(0.91, r * 0.86), 8.598), tip: point(r, y) }
+  }),
+)
+
 // Pale bloom clusters visible throughout the lower troughs, and in the
 // shaded belts of the high planters in the frontal photograph.
 function florets() {
@@ -584,17 +601,30 @@ function florets() {
       i,
       0.039,
     )
-  for (const s of both)
-    for (let j = 0; j < 28; j++) {
-      const a = j * 2.4
-      cluster(
-        3.5 * s + 1.084 * Math.cos(a),
-        8.83 + 0.137 * Math.cos(j * 2.89),
-        10.45 + 1.084 * Math.sin(a),
-        j,
-        0.057,
+  // Two staggered rings meet at the twig and the outer tip. Shoots
+  // overhang the rim, so the undersides matter at walking height.
+  for (const { a, lower, tip } of shoots) {
+    if (!lower) continue
+    const r = 0.045 + 0.015 * Math.sin(1.37 * a)
+    const k = xyz.length / 3
+    xyz.push(tip.x, tip.y, tip.z)
+    const point = (d: number, u: number, v: number) => {
+      xyz.push(
+        tip.x + d * Math.sin(a) + u * Math.cos(a),
+        tip.y + v,
+        tip.z + d * Math.cos(a) - u * Math.sin(a),
       )
     }
+    for (let j = 0; j < 5; j++) {
+      const t = (j * tau) / 5 + a
+      point(0.57 * r, r * Math.cos(t), r * Math.sin(t))
+      point(1.46 * r, 0.85 * r * Math.cos(t + tau / 10), 0.85 * r * Math.sin(t + tau / 10))
+      const p = k + 1 + 2 * j,
+        q = k + 1 + 2 * ((j + 1) % 5)
+      index.push(k, q, p, p, q, p + 1, p + 1, q, q + 1, p + 1, q + 1, k + 11)
+    }
+    point(1.94 * r, 0, 0)
+  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setIndex(index)
@@ -619,6 +649,42 @@ function foldingChair(x: number, z: number, angle: number) {
     box(0, 0.826, -0.284, 0.338, 0.012, 0.013, metal)
     box(0, 0.131, -0.085, 0.399, 0.016, 0.016, metal)
   })
+}
+
+// Both the solid stem and the spray roots use this path. The MAD front
+// view places the strands in the openings under the lip. The oblique
+// also shows shorter drops on the exposed faces of the corner baskets.
+function tendrils() {
+  const runs: { path: T.Vector3[]; count: number; a: number }[] = []
+  function drape(x: number, z: number, a: number, r: number, tower: boolean) {
+    const phase = a * 1.86 + x
+    const length = tower ? 1.63 + 0.145 * Math.sin(a * 4.64 + 1.11) : 1.23 + 0.121 * Math.cos(phase)
+    const path = []
+    const y = tower ? 8.208 : 4.67
+    // The hidden end passes into the recess or the lower basket.
+    const root = tower ? 0.775 : 0.91
+    path.push(new T.Vector3(x + root * Math.sin(a), tower ? 8.26 : 4.6, z + root * Math.cos(a)))
+    for (let j = 0; j <= 3; j++) {
+      const b = a + 0.034 * Math.sin(phase + 1.97 * j)
+      const d = r + 0.021 * Math.cos(phase - 1.73 * j)
+      path.push(new T.Vector3(x + d * Math.sin(b), y - (length * j) / 3, z + d * Math.cos(b)))
+    }
+    runs.push({ path, count: tower ? 24 : 19, a })
+  }
+  for (const s of both) {
+    // Six unobstructed slots per tower. Turn the innermost shoot past
+    // the edge of the lintel and leave the three blocked sectors empty.
+    for (const slot of [-53, -20, 20, 60, 100, 140])
+      drape(3.5 * s, 10.45, (s * slot * tau) / 360, 1.077, true)
+  }
+  for (let i = 1; i <= 6; i++) {
+    const a = (-i * tau) / 8
+    const x = -3.83 * Math.cos(a) + 9.24 * Math.sin(a)
+    const z = 3.83 * Math.sin(a) + 9.24 * Math.cos(a) - 0.55
+    for (let j = -2; j <= 2; j++)
+      drape(x, z, a - tau / 16 + 0.453 * j, 1.043 + 0.034 * j * j, false)
+  }
+  return runs
 }
 
 export function primavera() {
@@ -656,6 +722,15 @@ export function primavera() {
     facade()
     roof()
     entrance()
+    for (const { root, tip } of shoots)
+      beam(root.x, root.y, root.z, tip.x, tip.y, tip.z, 0.015, 0.015, 0x52532b)
+    for (const { path } of tendrils())
+      for (let j = 1; j < path.length; j++) {
+        const a = path[j - 1],
+          b = path[j]
+        const size = 0.014 - 0.0015 * j
+        beam(a.x, a.y, a.z, b.x, b.y, b.z, size, size, 0x56522b)
+      }
     relief('primavera-florets', florets, 0, 0, 0, 1, 1, 1, 0xe4dccc)
   })
 }
@@ -681,7 +756,14 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
     new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.106, 0, 0, 0, 0.106], 4),
   )
   leaf.setIndex([0, 1, 2, 2, 1, 3])
-  const count = 68 + 2 * (2 * 170 + 8 * 22) + 6 * (2 * 170 + 7 * 22 + 126) + 6 * 2 * 202
+  const runs = tendrils()
+  const count =
+    68 +
+    14 * 170 +
+    6 * 126 +
+    6 * 2 * 202 +
+    runs.reduce((n, r) => n + r.count, 0) +
+    shoots.reduce((n, r) => n + (r.lower ? 5 : 4), 0)
   const mesh = new T.InstancedMesh(leaf, material, count)
   const world = new T.Matrix4()
     .makeRotationY((-entranceBearing * Math.PI) / 180)
@@ -692,7 +774,8 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
   const n = new T.Vector3(),
     right = new T.Vector3(),
     u = new T.Vector3()
-  let id = 0
+  let id = 0,
+    seed = 0
   function spray(
     x: number,
     y: number,
@@ -704,12 +787,15 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
     light: number,
   ) {
     n.set(Math.sin(a) * Math.cos(t), Math.sin(t), Math.cos(a) * Math.cos(t))
-    right.set(Math.cos(a), 0, -Math.sin(a)).applyAxisAngle(n, 0.63 * Math.cos(4.6 * id))
-    u.crossVectors(n, right).applyAxisAngle(right, 0.64 * Math.sin(1.69 * id))
-    m.makeBasis(right.multiplyScalar(w), u.multiplyScalar(h), n).setPosition(x, y, z).premultiply(world)
+    right.set(Math.cos(a), 0, -Math.sin(a)).applyAxisAngle(n, 0.63 * Math.cos(4.6 * seed))
+    u.crossVectors(n, right).applyAxisAngle(right, 0.64 * Math.sin(1.69 * seed))
+    m.makeBasis(right.multiplyScalar(w), u.multiplyScalar(h), n)
+      .setPosition(x, y, z)
+      .premultiply(world)
     mesh.setMatrixAt(id, m)
-    mesh.setColorAt(id, tone.setScalar(light * (0.81 + 0.266 * Math.sin(id * 3.67))))
+    mesh.setColorAt(id, tone.setScalar(light * (0.81 + 0.266 * Math.sin(seed * 3.67))))
     id++
+    seed++
   }
   function mound(x: number, y: number, z: number, r: number, h: number) {
     for (let i = 0; i < 170; i++) {
@@ -728,27 +814,6 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
       )
     }
   }
-  function ivy(x: number, y: number, z: number, r: number, h: number, n: number) {
-    for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5) * tau) / n
-      const l = h * (0.86 + 0.14 * Math.cos(i * 2.37))
-      for (let j = 0; j < 22; j++) {
-        const t = j / 22,
-          b = a + 0.064 * Math.sin(t * 5.98 + i) + 0.056 * Math.cos(j * 3.4)
-        const d = r + 0.048 * Math.cos(4.3 * j)
-        spray(
-          x + d * Math.sin(b),
-          y - l * t,
-          z + d * Math.cos(b),
-          b + 0.52 * Math.sin(j * 2.27),
-          0.12,
-          0.126 - 0.046 * t,
-          0.134,
-          1.16,
-        )
-      }
-    }
-  }
   for (let i = 0; i < 68; i++)
     spray(
       (i / 68 - 0.5) * 2.99,
@@ -761,9 +826,9 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
       0.73,
     )
   for (const s of both) {
-    mound(s * 3.5, 8.46, 10.45, 1.215, s < 0 ? 1.36 : 1.091)
+    seed += 170
     mound(s * 2.13, 1.803, 10.651, 0.315, 0.89)
-    ivy(s * 3.5, 8.18, 10.45, 1.037, 1.87, 8)
+    seed += 8 * 22 // Preserve the established variation outside the pendants.
   }
   for (let i = 1; i < 8; i++) {
     const a = (-i * Math.PI) / 4,
@@ -774,7 +839,7 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
         z = 3.83 * s + 9.24 * c - 0.55
       mound(x, 4.66, z, 1.13, 1.24)
       mound(x, 0.82, z, 1.16, 0.61)
-      ivy(x, 4.82, z, 1.02, 1.34, 7)
+      seed += 7 * 22
       for (let j = 0; j < 126; j++) {
         const t = j / 126,
           b = 2.4 * j
@@ -805,6 +870,61 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
           ground ? 2.12 : 1.39,
         )
       }
+    }
+  }
+  // Anchor sprays at atlas texel (258, 17) in the upper-right 512 px tile.
+  const stalkX = (258 / 1024 - 0.25) / 0.244
+  const stalkY = (17 / 1024 - 0.25) / 0.244
+  const center = new T.Vector3()
+  function attached(light: number) {
+    center.addScaledVector(right, -stalkX).addScaledVector(u, -stalkY)
+    m.makeBasis(right, u, n).setPosition(center).premultiply(world)
+    mesh.setMatrixAt(id, m)
+    mesh.setColorAt(id++, tone.setScalar(light))
+  }
+  const face = new T.Vector3()
+  for (const { root, tip, lower, a } of shoots) {
+    for (let j = 0; j < (lower ? 5 : 4); j++) {
+      const phase = a * 3.82 + j * 2.1
+      const turn = a + 1.11 * Math.sin(phase)
+      const tilt =
+        lower && j >= 3
+          ? -0.34 + 0.15 * Math.cos(phase)
+          : lower && j === 0
+            ? -0.39
+            : 0.89 + 0.42 * Math.sin(phase * 1.4)
+      center.lerpVectors(root, tip, j === 0 ? 0.31 : lower && j >= 3 ? 0.72 : 0.94 - 0.14 * (j - 1))
+      u.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt))
+      right.set(Math.cos(turn), 0, -Math.sin(turn)).applyAxisAngle(u, 0.94 * Math.cos(phase * 2.1))
+      // The fan's light follows the rounded canopy, as on the street
+      // trees. Individual cards can face down even on the sunny crown.
+      n.set(Math.sin(a), lower ? 0.12 : 0.6 + (tip.y - 8.84) * 2, Math.cos(a)).normalize()
+      face.crossVectors(right, u)
+      if (face.dot(n) < 0) {
+        right.negate()
+        face.negate()
+      }
+      n.addScaledVector(face, 0.4).normalize()
+      right.multiplyScalar(0.18 + 0.032 * Math.sin(phase))
+      u.multiplyScalar(lower && j === 0 ? 0.147 : 0.204)
+      attached(1.24 + 0.48 * Math.sin(phase) + (lower ? 0 : 0.62))
+    }
+  }
+  for (const { path, count, a } of runs) {
+    for (let j = 0; j < count; j++) {
+      const phase = j * 2.4 + 3.31 * a
+      const t = (j + 0.15 + 0.14 * Math.cos(phase)) / (count - 0.6)
+      const k = Math.floor(3 * t)
+      center.lerpVectors(path[k + 1], path[k + 2], t * 3 - k)
+      const turn = a + 1.27 * Math.sin(phase)
+      const tilt = 0.19 + 0.49 * Math.sin(phase + j * 0.22)
+      u.set(Math.sin(turn) * tilt, -1, Math.cos(turn) * tilt).normalize()
+      right.set(-Math.cos(turn), 0, Math.sin(turn)).applyAxisAngle(u, 0.5 * Math.cos(phase))
+      n.crossVectors(right, u)
+      const width = 0.089 - 0.035 * t + 0.059 * Math.sin(Math.PI * t) + 0.027 * Math.cos(phase)
+      right.multiplyScalar(width)
+      u.multiplyScalar(0.132 + 0.024 * Math.cos(j * 1.78))
+      attached(0.97 + 0.32 * Math.cos(phase))
     }
   }
   if (id !== count) throw Error('Check Primavera spray count')
