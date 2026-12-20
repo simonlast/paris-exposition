@@ -13,7 +13,8 @@
     "repro": "node tools/repro.mjs",
     "trace": "playwright show-trace .test/repro/trace.zip",
     "bench": "node tests/benchmark.mjs",
-    "test:live": "node tests/browser.mjs --live"
+    "test:live": "node tests/browser.mjs --live",
+    "compare": "node tools/compare.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

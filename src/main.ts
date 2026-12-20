@@ -3,6 +3,7 @@ import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
 import { bookmark, parseBookmark, revision } from './bookmark'
+import { findMatch, matches, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { icon, button, el, escape } from './icons'
@@ -20,7 +21,8 @@ let view: View = { ...stops[0] },
   site: Place | undefined,
   screen = 'explore',
   dirty = true
-let data: Records | undefined, draw: ((v: View, t: number) => void) | undefined
+let matched: Match | undefined
+let data: Records | undefined, draw: ((v: View, t: number, lens?: Match) => void) | undefined
 let hasMap = false,
   air = true,
   keys = new Set<string>(),
@@ -31,12 +33,65 @@ const message = (s: string) => {
   clearTimeout(timer)
   timer = window.setTimeout(() => (el('toast').hidden = true), 2900)
 }
-const preview = (p: Photo) => photoDialog(p, go, (i) => visit(places[i]))
+const preview = (p: Photo) => photoDialog(p, go, (i) => visit(places[i]), align)
 const getPhoto = (id: string) => data?.images.find((p) => p.id === id && p.license)
 function togglePanel(id: string, visible: boolean) {
   el(id).hidden = !visible
 }
+// Keep one live WebGL canvas. Its image rectangle and the scan always have identical dimensions.
+function resizePair() {
+  if (!matched) return
+  const stacked = innerWidth < innerHeight * 0.92
+  const top = el('pair').getBoundingClientRect().top
+  const width = innerWidth - 24,
+    height = innerHeight - top - 76
+  const w = Math.floor(
+    Math.min(
+      stacked ? width : (width - 12) / 2,
+      (stacked ? (height - 62) / 2 : height - 30) * matched.aspect,
+    ),
+  )
+  const h = Math.round(w / matched.aspect)
+  const x = Math.round((innerWidth - (stacked ? w : 2 * w + 12)) / 2),
+    y = Math.round(top + height / 2 - (stacked ? h + 16 : h / 2) + 12)
+  for (const [i, pane] of [el('original'), canvas].entries()) {
+    const left = x + (stacked ? 0 : i * (w + 12)),
+      py = y + (stacked ? i * (h + 32) : 0)
+    Object.assign(pane.style, { left: left + 'px', top: py + 'px', width: w + 'px', height: h + 'px' })
+    Object.assign(el(i ? 'rendered' : 'historical').style, { left: left + 'px', top: py - 24 + 'px' })
+  }
+}
+function leavePair() {
+  if (!matched) return
+  const axis = matched.pitch + Math.atan(2 * matched.shift * Math.tan((matched.fov * rad) / 2)) / rad
+  if (view.x === matched.x && view.z === matched.z) view.pitch = axis
+  matched = undefined
+  document.body.classList.remove('paired')
+  el('pair').hidden = true
+  Object.assign(canvas.style, { left: '', top: '', width: '100%', height: '100%' })
+  dirty = true
+}
+function align(m: Match) {
+  change('explore')
+  matched = m
+  index = m.id === 'A45530' ? 0 : 1
+  site = undefined
+  air = false
+  view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+  el('notes').hidden = true
+  el('pair').hidden = false
+  const img = el<HTMLImageElement>('original')
+  img.src = './photos/' + m.id + '.jpg'
+  img.alt = m.name + ' · Auguste Léon, 1925'
+  el('historical').textContent = m.name + ' · 1925 · ' + m.id
+  document.body.classList.add('paired')
+  describe()
+  resizePair()
+}
+el('otherPlate').onclick = () => align(matches[(matches.indexOf(matched!) + 1) % matches.length])
+el('fromHere').onclick = leavePair
 function change(name: string) {
+  leavePair()
   endComparison()
   document.body.classList.remove('immersive')
   screen = name
@@ -75,6 +130,7 @@ function describe() {
 function go(i: number) {
   index = (i + stops.length) % stops.length
   site = undefined
+  leavePair()
   view = { ...stops[index] }
   air = view.y > 3
   if (!air) view.y = 1.72
@@ -118,6 +174,7 @@ function showNotes() {
 }
 el('closeCompare').onclick = endComparison
 function mode() {
+  leavePair()
   if (air) {
     const x = view.x,
       z = view.z
@@ -166,6 +223,7 @@ function update(dt: number) {
     up = axis('e', 'q')
   if (up) altitude(up * dt * 28)
   if (!f && !r) return
+  leavePair()
   const a = rad * view.yaw,
     step = speed / Math.hypot(f, r)
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
@@ -185,7 +243,7 @@ function frame(time: number) {
     // Only the water animates. Avoid redrawing still shop views on the bridge.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
     if (dirty || (!onStreet && Math.abs(view.z + view.x * 0.1) < 97 && time - renderTime > 100)) {
-      draw(view, time)
+      draw(view, time, matched)
       if (dirty) minimap.draw(view)
       dirty = false
       renderTime = time
@@ -208,6 +266,7 @@ bindKeys(keys, {
   },
 })
 drag(canvas, (dx, dy) => {
+  leavePair()
   view.yaw -= dx * 0.19
   view.pitch = clamp(view.pitch + dy * 0.18, -85, 84)
   dirty = true
@@ -266,6 +325,7 @@ function shareURL() {
   if (screen === 'map') params.set('map', map.snapshot())
   if (screen === 'archive') catalogue?.save(params)
   if (screen === 'explore') {
+    if (matched) params.set('match', matched.id)
     if (!el('notes').hidden) params.set('notes', '1')
     if (!el('comparison').hidden) params.set('opacity', el<HTMLInputElement>('opacity').value)
   }
@@ -293,6 +353,8 @@ function restore() {
   change(state.screen)
   describe()
   const params = state.options
+  const match = findMatch(params.get('match'))
+  if (screen === 'explore' && match) return align(match)
   if (screen === 'map') {
     const [x, z, scale, i] = (params.get('map') || '').split(',').map(Number)
     if ([x, z, scale].every(Number.isFinite) && scale > 0 && scale <= 12) {
@@ -311,6 +373,7 @@ function restore() {
 }
 window.addEventListener('hashchange', restore)
 window.addEventListener('resize', () => {
+  resizePair()
   dirty = true
   if (screen === 'map') renderMap()
 })

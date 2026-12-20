@@ -7,6 +7,11 @@ export const shell = `
  <div class="tools">${button('share', 'Share viewpoint', 'Share2')}${button('fullscreen', 'Toggle fullscreen', 'Expand')}${button('guide', 'Controls and about', 'CircleHelp')}</div>
 </header>
 <main id="explore">
+ <section id="pair" hidden>
+   <img id="original" alt="">
+   <span id="historical"></span><span id="rendered">Reconstruction · estimated camera</span>
+   <footer><button id="otherPlate">Next photo ${icon('ChevronRight')}</button><button id="fromHere" class="solid">Walk from here ${icon('Footprints')}</button></footer>
+ </section>
  <div class="shade"></div>
  <div id="load"><img src="./mark.svg" alt="">Opening the exhibition…</div>
  <div id="destination">

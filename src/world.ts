@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { street } from './street'
 import { bridge } from './bridge'
@@ -163,12 +164,10 @@ export async function world(canvas: HTMLCanvasElement) {
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   const last = new T.Vector3(999, 0, 999)
-  const draw = (v: View, time: number) => {
-    const w = innerWidth,
-      h = innerHeight
+  const draw = (v: View, time: number, lens?: Match) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
     if (
-      w !== canvas.clientWidth ||
-      h !== canvas.clientHeight ||
       canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
       canvas.height !== Math.floor(h * renderer.getPixelRatio())
     ) {
@@ -176,11 +175,13 @@ export async function world(canvas: HTMLCanvasElement) {
       renderer.setSize(w, h, false)
     }
     camera.aspect = w / h
-    camera.fov = w < h ? 70 : 55
+    camera.fov = lens?.fov ?? (w < h ? 70 : 55)
     camera.updateProjectionMatrix()
+    if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.set(
       v.x,
-      v.y +
+      (lens?.eye ?? v.y) +
         deck(v.x, v.z) +
         (Math.abs(v.z) < 70 && Math.abs(v.x) < 20 ? (Math.abs(v.x) > 6.38 ? 0.174 : 0.044) : 0),
       v.z,

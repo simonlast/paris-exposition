@@ -1,4 +1,5 @@
 import { icon, escape, plain, el, button } from './icons'
+import { findMatch, type Match } from './matches'
 import { stops, places } from './model'
 
 export const sources = [
@@ -119,13 +120,24 @@ const clean = (s: string) =>
 export function credit(p: Photo) {
   return `<small class="credit">${escape(p.author || '')} · ${escape(p.date || '')} · ${p.id}<br>Département des Hauts-de-Seine, musée Albert-Kahn<br>${p.museum ? link(p.museum, 'Museum record') + ' · ' : ''}${link(p.url, 'Wikimedia Commons')} · ${link(p.license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/licenses/by-sa/4.0/', p.license || 'Terms')}</small>`
 }
-export function photoDialog(p: Photo, go: (i: number) => void, visit: (i: number) => void) {
+export function photoDialog(
+  p: Photo,
+  go: (i: number) => void,
+  visit: (i: number) => void,
+  align: (m: Match) => void,
+) {
+  const m = findMatch(p.id)
   const dialog = el<HTMLDialogElement>('lightbox')
   const stop = stops.findIndex((s) => s.photo === p.id),
     site = places.findIndex((s) => s.photo === p.id)
-  dialog.innerHTML = `${button('closePhoto', 'Close photograph', 'X')}<img src="./photos/${p.id}.jpg" alt="${escape(p.title)}"><section><h3>${escape(clean(p.title))}</h3>${credit(p)}${stop >= 0 || site >= 0 ? '<button class="solid" id="goPhoto">Visit location ' + icon('ArrowUpRight') + '</button>' : ''}</section>`
+  dialog.innerHTML = `${button('closePhoto', 'Close photograph', 'X')}<img src="./photos/${p.id}.jpg" alt="${escape(p.title)}"><section><h3>${escape(clean(p.title))}</h3>${credit(p)}${m ? '<button class="solid" id="matchPhoto">Match photo · ' + m.name + ' ' + icon('Frame') + '</button>' : stop >= 0 || site >= 0 ? '<button class="solid" id="goPhoto">Visit location ' + icon('ArrowUpRight') + '</button>' : ''}</section>`
   el('closePhoto').onclick = () => dialog.close()
-  if (stop >= 0 || site >= 0)
+  if (m)
+    el('matchPhoto').onclick = () => {
+      dialog.close()
+      align(m)
+    }
+  else if (stop >= 0 || site >= 0)
     el('goPhoto').onclick = () => {
       dialog.close()
       if (stop >= 0) go(stop)
@@ -134,7 +146,9 @@ export function photoDialog(p: Photo, go: (i: number) => void, visit: (i: number
   dialog.showModal()
 }
 export function archive(data: Records, open: (p: Photo) => void) {
-  const gallery = data.images.filter((p) => p.license)
+  const gallery = data.images
+    .filter((p) => p.license)
+    .sort((a, b) => Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)))
   const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources']
   const counts = [gallery.length, data.images.length, data.plates.length, sources.length]
   let tab = 0,
@@ -153,7 +167,11 @@ export function archive(data: Records, open: (p: Photo) => void) {
       .forEach((b, i) => b.setAttribute('aria-pressed', String(i === tab)))
     const records = tab === 0 ? gallery : tab === 1 ? data.images : tab === 2 ? data.plates : sources
     const hits = records.filter((r) =>
-      match(Array.isArray(r) ? r.join(' ') : [r.title, r.collection, r.author, r.id, r.date].join(' ')),
+      match(
+        Array.isArray(r)
+          ? r.join(' ')
+          : [r.title, r.collection, r.author, r.id, r.date, findMatch(r.id)?.name].join(' '),
+      ),
     )
     page = Math.min(page, Math.max(0, Math.ceil(hits.length / 24) - 1))
     const slice = hits.slice(24 * page, 24 * page + 24)
@@ -171,7 +189,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
         .map((r, i) => {
           if (!Array.isArray(r)) {
             if (!tab)
-              return `<button class="photo" data-photo="${i}"><img loading="lazy" src="./photos/${r.id}.jpg" alt=""><span>${escape(clean(r.title))}</span><small>${r.id} · ${escape(r.date || '')}</small></button>`
+              return `<button class="photo" data-photo="${i}"><img loading="lazy" src="./photos/${r.id}.jpg" alt=""><span>${findMatch(r.id) ? '<strong>Match photo · ' + findMatch(r.id)?.name + '</strong>' : escape(clean(r.title))}</span><small>${r.id} · ${escape(r.date || '')}</small></button>`
             return `<article><small>${escape(r.collection)}</small>${link(r.url, clean(r.title))}</article>`
           }
           return `<article><small>${tab === 2 ? 'Vol. ' + r[0] : escape(String(r[1]))}</small>${link(String(r[2]), String(tab === 2 ? r[1] : r[0]))}${r[3] ? '<p>' + escape(String(r[3])) + '</p>' : ''}</article>`

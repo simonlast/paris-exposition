@@ -1094,3 +1094,52 @@ body.immersive #explore > :not(#load),
 body.immersive #toast {
   display: none;
 }
+.paired #explore > :not(#pair, #load),
+.paired #toast:not([hidden]):empty {
+  display: none;
+}
+.paired #pair:not([hidden]) {
+  position: fixed;
+  inset: var(--top) 0 0;
+  color: var(--sand);
+}
+#pair span,
+#original {
+  position: fixed;
+}
+#pair span {
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+#pair footer {
+  position: fixed;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+}
+#pair button {
+  gap: 7px;
+  font-size: 14px;
+}
+#pair #fromHere {
+  padding: 12px 18px;
+}
+.paired #view,
+#original {
+  outline: 1px solid #ffffff22;
+}
+@media (max-width: 740px) {
+  .paired #pair:not([hidden]) {
+    top: 112px;
+  }
+  #pair span {
+    font-size: 12px;
+  }
+  #pair footer {
+    gap: 8px;
+  }
+}
