@@ -42,7 +42,8 @@
     "test:comparisons": "node tests/comparisons.mjs",
     "test:motion": "node tests/motion.mjs",
     "test:glass-motion": "node tests/glassMotion.mjs",
-    "test:depth": "node tests/plateDepth.mjs && node tests/clipTransitions.mjs"
+    "test:depth": "node tests/plateDepth.mjs && node tests/clipTransitions.mjs",
+    "test:river-integration": "node tests/riverIntegration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
