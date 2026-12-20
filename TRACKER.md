@@ -322,14 +322,22 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Replace the pointed planter clumps with rooted sprays. Check the actual width at eye level, breeze, parallax and reflections. Keep all three boats under 65,000 triangles together.
 - [x] Inspect the northeast pedestal seat and the stair landing from both sides. Preserve the seed of the surrounding district. Check all ten hall posts and all four blue sill corners.
 - [x] Test the narrow iron shaft hypothesis against the two plates and reject any branch that weakens support.
-- [ ] Time city setup, contact and the full river path. M25 contact over 5 ms. First visible UI mutation and direction-dependent sculpture changes still need work.
+- [x] Time city setup, contact and the full river path. M25 contact over 5 ms. First visible UI mutation and direction-dependent sculpture changes still need work.
 - [ ] Recheck all registered views and adversarial findings. Stronger acceptance criteria remain in force across all ten images.
 
 ## M27 · Light at the western quay
 
 - [x] Record the [M26 camera survey](research/reviews/M26-measurements.md) and local and live performance. Keep all ten under review.
-- [ ] Make the lamp lenses and bronze legible from the street, across the water, into the light and from Rol’s camera. Check the effect on silhouettes and transitions.
-- [ ] Test moving wire against physical strips sampled at 8× and 10×. Check stationary return, distant shimmer and oblique width.
-- [ ] Resolve the shadow seam at the last fan on each face. Test the short trough at the gangway independently.
-- [ ] Check the quay hall’s upper lights, doorway and bracket intervals against May and June. Inspect the northeast landing from both directions.
+- [x] Make the lamp lenses and bronze legible from the street, across the water, into the light and from Rol’s camera. Check the effect on silhouettes and transitions.
+- [x] Test moving wire against physical strips sampled at 8× and 10×. Check stationary return, distant shimmer and oblique width.
+- [x] Resolve the shadow seam at the last fan on each face. Test the short trough at the gangway independently.
+- [x] Check the quay hall’s upper lights, doorway and bracket intervals against May and June. Inspect the northeast landing from both directions.
 - [ ] Measure complete geometry memory, run local and public tests and repeat independent visual review. Leave the timing and visual gates unchanged.
+
+### Review queue after M27
+
+* The [four lamp challenges](research/reviews/M27-glass.md) leave ornament and sculpture below the visual bar. Retest the lateral bowl flutes, clips, highlights and far cage at different inclinations. Inspect the lowest oblique view as well as the registered crop.
+* The [boat critique](research/reviews/M27-boat.md) ranks furnishings and contact light lowest. Verify the new supports from below. Preserve the whole-hull and first and last arch checks.
+* The [under-deck field](research/bridge-survey/access.md) improves broad depth. Inspect the exposed brace glints, remaining absolute registration and direction dependence.
+* The [central key study](research/bridge-survey/cartouche/relief.md) is measurement only. Add dedicated April and May crop controls before introducing a cast.
+* The bounds audit gave exact agreement. It did not establish a whole-city speedup. Timing, disclosure of worst frames and three adversarial challenges per scene still apply.

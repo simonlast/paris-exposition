@@ -1,3 +1,4 @@
+import { pressed } from './renderer/pressedGlass.ts'
 import { bronzeGroup } from './ronde.ts'
 import { smooth } from './geometry/normals.ts'
 import * as T from 'three'
@@ -11,12 +12,11 @@ type Detail = 0 | 1 | 2
 export type Knot = [number, number, number, number, number?] // x,y,z,radius, optional second radius
 const tau = Math.PI * 2
 const { sin, cos } = Math
-const bronze = 0x594b42,
-  aged = 0x57473a,
-  high = 0x81674e,
+const bronze = 0x6e635b,
+  aged = 0x63584d,
+  high = 0x756453,
   glass = 0x9da4a6
-const cast = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.7 })
-const pressed = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.135, metalness: 0.26 })
+const cast = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.37, metalness: 0.63 })
 const lime = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.83 })
 
 // Mip-filtered pitting and oxidation. Both meshes and instances sample
@@ -50,8 +50,9 @@ for (const m of [cast, lime]) {
           `
       #include <color_fragment>
       vec2 st=vCasting.xy+vCasting.z*vec2(.716,-.669);
-      vec3 pits=texture2D(pores,st*1.85).rgb-.5;
-      vec3 stain=texture2D(pores,st*.307).rgb-.5;
+      vec2 alt=vCasting.zy+vCasting.x*vec2(-.59,.73);
+      vec3 pits=(texture2D(pores,st*1.85).rgb+texture2D(pores,alt*1.15).rgb-1.)*.66;
+      vec3 stain=texture2D(pores,(st+alt*.45)*.307).rgb-.5;
       float age=texture2D(pores,st*.071).g-.5+stain.g*.53+pits.b*.51;
       vec3 oxide=mix(diffuseColor.rgb,vec3(.056,.085,.071),smoothstep(.05,.57,age)*.85);
       diffuseColor.rgb=mix(diffuseColor.rgb,oxide,metalness);
@@ -62,7 +63,7 @@ for (const m of [cast, lime]) {
           '#include <normal_fragment_maps>',
           `
       #include <normal_fragment_maps>
-      normal=normalize(normal+pits*.097+stain*.072);
+      normal=normalize(normal+pits*.055+stain*.048);
       roughnessFactor=clamp(roughnessFactor+age*.16+pits.g*.18,.22,1.);
     `,
         )
@@ -102,7 +103,9 @@ export class Foundry {
     this.marks[id] = [this.used / 3 + ring * sides, sides]
   }
   yaw = 0
-  constructor(detail: Detail, capacity: number) {
+  readonly lenses: boolean
+  constructor(detail: Detail, capacity: number, lenses = false) {
+    this.lenses = lenses
     this.p = new Float32Array(3 * capacity)
     this.c = new Float32Array(3 * capacity)
     this.index = new Uint16Array(6 * capacity)
@@ -183,6 +186,10 @@ export class Foundry {
       const ptr = this.used
       this.c.set(this.c.subarray(first, first + length), ptr)
       for (let i = first; i < first + length; i += 3) {
+        if (this.lenses) {
+          this.c[ptr + i - first] = this.c[i] * c + this.c[i + 2] * s
+          this.c[ptr + i - first + 2] = this.c[i + 2] * c - this.c[i] * s
+        }
         const x = this.p[i],
           z = this.p[i + 2]
         this.p[this.used++] = x * c + z * s
@@ -228,7 +235,10 @@ export class Foundry {
     const p = this.p.subarray(0, this.used),
       index = this.index.subarray(0, this.written)
     geom.setAttribute('position', new T.BufferAttribute(p, 3))
-    geom.setAttribute('color', new T.BufferAttribute(this.c.subarray(0, this.used), 3))
+    geom.setAttribute(
+      this.lenses ? 'lens' : 'color',
+      new T.BufferAttribute(this.c.subarray(0, this.used), 3),
+    )
     geom.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
     geom.setIndex(new T.BufferAttribute(index, 1))
     geom.userData.marks = this.marks
@@ -238,8 +248,141 @@ export class Foundry {
   }
 }
 
-// Uneven fluting swells across the pressed glass. Keep the ridges
-// shallow and smooth out individual ribs in the distant copy.
+// The principal globe sits on an openwork basket. Rol 751 resolves light
+// below its lower rim. The inclined stays, flared clips and folded crest
+// follow later photographs. Their hidden returns are estimates.
+function principalMetal(b: Foundry, y: number, r: number, width: number) {
+  const fine = b.detail === 2
+  const form = (pairs: number[][]) => pairs.map(([v, w]) => [y + v * r, width * w])
+  b.turn(
+    0,
+    0,
+    form([
+      [-1.705, 0.153],
+      [-1.639, 0.181],
+      [-1.593, 0.338],
+      [-1.548, 0.359],
+      [-1.531, 0.255],
+    ]),
+    bronze,
+    b.sides(16),
+  )
+  b.turn(
+    0,
+    0,
+    form([
+      [-1.222, 0.49],
+      [-1.194, 0.59],
+      [-1.14, 0.616],
+      [-1.089, 0.596],
+    ]),
+    bronze,
+    b.sides(16),
+  )
+
+  // Bend each stay out under the lip. Pair the feet with the glazing bars.
+  const foot = b.used,
+    base = b.written
+  for (const side of [-1, 1]) {
+    b.yaw = (tau * (45 + 13 * side)) / 360
+    b.sweep(
+      [
+        [0, y - 1.579 * r, 0.285 * width, 0.056 * width, 0.045 * width],
+        [0, y - 1.522 * r, 0.374 * width, 0.035 * width, 0.04 * width],
+        ...(fine ? [[0, y - 1.305 * r, 0.453 * width, 0.036 * width, 0.032 * width] as Knot] : []),
+        [0, y - 1.224 * r, 0.537 * width, 0.079 * width, 0.068 * width],
+        [0, y - 1.145 * r, 0.601 * width, 0.043 * width, 0.036 * width],
+      ],
+      bronze,
+      b.sides(6),
+    )
+  }
+  b.yaw = 0
+  b.repeat(foot, base, 4)
+
+  // Octagonal eaves and two small shelves below the finial.
+  b.turn(
+    0,
+    0,
+    form([
+      [0.503, 0.87],
+      [0.558, 0.955],
+      [0.611, 0.967],
+      [0.629, 0.927],
+      [0.653, 0.948],
+      [0.819, 0.681],
+      [0.872, 0.523],
+      [0.921, 0.524],
+      [0.943, 0.421],
+      [0.987, 0.323],
+      [1.026, 0.299],
+      [1.078, 0.369],
+      [1.121, 0.312],
+      [1.138, 0.232],
+    ]),
+    bronze,
+    8,
+    0,
+    0,
+    tau / 16,
+  )
+
+  // Slant the flutes around the swell. Keep the crown of the bud above
+  // the centre of the upright. The reverse of the fold is inferred.
+  const start = b.used
+  b.turn(
+    0,
+    0,
+    form([
+      [1.115, 0.202],
+      [1.161, 0.259],
+      [1.24, 0.31],
+      [1.324, 0.292],
+      [1.42, 0.207],
+      [1.468, 0.137],
+      [1.529, 0.173],
+      [1.613, 0.134],
+      [1.655, 0.158],
+      [1.743, 0.071],
+      [1.79, 0.014],
+    ]),
+    high,
+    fine ? 24 : 12,
+    fine ? 6 : 4,
+    fine ? 0.118 : 0.081,
+  )
+  for (let p = start; p < b.used; p += 3) {
+    const x = b.p[p],
+      z = b.p[p + 2],
+      a = 1.31 * ((b.p[p + 1] - y) / r - 1.115)
+    b.p[p] = x * cos(a) + z * sin(a)
+    b.p[p + 2] = z * cos(a) - x * sin(a)
+  }
+
+  // A shell spreads out from the rim over each broad light. Separate,
+  // overlapping flutes keep the scallops distinct along its upper edge.
+  const clip = b.used,
+    offset = b.written
+  const lobes = fine ? 2 : 1
+  for (let i = -lobes; i <= lobes; i++) {
+    const t = i / lobes,
+      a = Math.abs(t),
+      w = width * (fine ? 0.062 : 0.117)
+    b.sweep(
+      [
+        [0.061 * t * width, y + 0.529 * r, 0.878 * width, w * 0.53, 0.043 * width],
+        [0.109 * t * width, y + 0.61 * r, 0.953 * width, w * 0.81, 0.062 * width],
+        [0.161 * t * width, y + 0.752 * r, 0.988 * width, w, 0.051 * width],
+        [0.169 * t * width, y + (0.894 - 0.056 * a) * r, 0.96 * width, w, 0.054 * width],
+        [0.151 * t * width, y + (0.954 - 0.066 * a) * r, 0.89 * width, w * 0.67, 0.031 * width],
+      ],
+      high,
+      b.sides(6),
+    )
+  }
+  b.repeat(clip, offset, 4)
+}
+
 function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, principalWidth = 0) {
   const fine = b.detail === 2
   const principal = principalWidth > 0
@@ -313,21 +456,19 @@ function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, princi
       for (let i = 0; i < panels.length; i++) {
         const [h, w] = panels[i]
         let d = w
-        if (b.detail && !corner) {
-          const a = 2 * t - 1
-          const v = (h - y) / r
-          if (principal) {
-            const rho = Math.hypot(a, v * 1.85)
-            d +=
-              r *
-              Math.max(0, 1 - rho * rho) *
-              (0.049 * Math.max(0, 1 - rho * rho * 32) +
-                0.034 * sin((fine ? 25 : 10) * Math.atan2(v * 1.85, a)) * Math.min(1, rho * 2))
-          } else if (fine) {
-            d += r * 0.026 * cos(22 * Math.atan2(v + 0.89, a)) * Math.max(0, (1 - a * a) * (1 - v * v))
-          }
+        if (b.detail && principal && !corner) {
+          const rho = Math.hypot(2 * t - 1, ((h - y) / r + 0.04) * 1.92)
+          // The broad swell and boss survive a profile view. The smaller
+          // radial facets are integrated in the lens shader at all levels.
+          d += r * (0.012 * Math.max(0, 1 - rho * rho) + 0.044 * Math.max(0, 1 - rho * rho * 17))
         }
         const p = start + 3 * (i * sides + column)
+        // Glass uses the colour storage for coordinates relative to the
+        // centre of each globe. Offset the smaller lights by four radii
+        // to distinguish their fan pattern. The four plain tubes use zero.
+        g.c[p] = (d * dx) / width
+        g.c[p + 1] = (h - y) / r + (principal ? 0 : 4)
+        g.c[p + 2] = (d * dz) / width
         g.p[p] = cx + d * dx
         g.p[p + 2] = cz + d * dz
       }
@@ -337,7 +478,8 @@ function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, princi
     b.sweep(
       (b.detail ? pane : panels).map(([h, d]) => [
         d * sin(bearing(j)),
-        h,
+        // Seat the tops inside the octagonal drip, below its bevel.
+        principal && b.detail ? Math.min(h, y + 0.58 * r) : h,
         z + d * cos(bearing(j)),
         r * 0.049,
       ]),
@@ -390,80 +532,63 @@ function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, princi
     )
     return
   }
-  b.turn(
-    0,
-    z,
-    form([
-      [-1.69, 0.2],
-      [-1.54, 0.28],
-      [-1.49, 0.46],
-      [-1.4, 0.49],
-      [-1.33, 0.34],
-      [-1.19, 0.53],
-      [-1.12, 0.56],
-      [-1.11, 0.02],
-    ]),
-    bronze,
-    b.sides(20),
-  )
-  b.turn(
-    0,
-    z,
-    form([
-      [0.466, 0.02],
-      [0.486, 0.923],
-      [0.625, 0.951],
-      [0.69, 0.9],
-      [0.77, 0.63],
-      [0.9, 0.56],
-      [0.95, 0.6],
-      [1, 0.38],
-      [1.14, 0.32],
-      [1.17, 0.12],
-    ]),
-    bronze,
-    b.sides(20),
-  )
-  b.turn(
-    0,
-    z,
-    form([
-      [1.1, 0.205],
-      [1.22, 0.302],
-      [1.36, 0.25],
-      [1.47, 0.13],
-      [1.57, 0.171],
-      [1.72, 0.102],
-      [1.79, 0.006],
-    ]),
-    high,
-    b.sides(28),
-    fine ? 7 : 0,
-    0.1,
-  )
+  if (principal) principalMetal(b, y, r, width)
+  else {
+    b.turn(
+      0,
+      z,
+      form([
+        [-1.69, 0.2],
+        [-1.54, 0.28],
+        [-1.49, 0.46],
+        [-1.4, 0.49],
+        [-1.33, 0.34],
+        [-1.19, 0.53],
+        [-1.12, 0.56],
+        [-1.11, 0.02],
+      ]),
+      bronze,
+      b.sides(20),
+    )
+    b.turn(
+      0,
+      z,
+      form([
+        [0.466, 0.02],
+        [0.486, 0.923],
+        [0.625, 0.951],
+        [0.69, 0.9],
+        [0.77, 0.63],
+        [0.9, 0.56],
+        [0.95, 0.6],
+        [1, 0.38],
+        [1.14, 0.32],
+        [1.17, 0.12],
+      ]),
+      bronze,
+      b.sides(20),
+    )
+    b.turn(
+      0,
+      z,
+      form([
+        [1.1, 0.205],
+        [1.22, 0.302],
+        [1.36, 0.25],
+        [1.47, 0.13],
+        [1.57, 0.171],
+        [1.72, 0.102],
+        [1.79, 0.006],
+      ]),
+      high,
+      b.sides(28),
+      fine ? 7 : 0,
+      0.1,
+    )
+  }
   for (let j = 0; j < cuts; j++) {
     const t = bearing(j)
     if (fine || principal) {
-      if (principal && !(j % 2)) {
-        // The shell on the cap sits above each broad pane. The paired
-        // stiles terminate beneath it on either side of a narrow pane.
-        const yaw = b.yaw
-        b.yaw += (tau * j) / 8
-        b.sweep(
-          [
-            [0, y + r * 0.562, r * 0.893, r * 0.08, r * 0.053],
-            [0, y + r * 0.687, r * 0.912, r * 0.143, r * 0.088],
-            [0, y + r * 0.839, r * 0.9, r * 0.192, r * 0.086],
-            [0, y + r * 0.928, r * 0.857, r * 0.159, r * 0.056],
-            [0, y + r * 0.977, r * 0.828, r * 0.036, r * 0.019],
-          ],
-          high,
-          b.sides(14),
-          fine ? 6 : 0,
-          0.19,
-        )
-        b.yaw = yaw
-      }
       if (!principal)
         b.boss(
           0.84 * r * sin(t),
@@ -619,6 +744,7 @@ function branch(b: Foundry, g: Foundry, big: boolean) {
     )
   }
   g.yaw = b.yaw
+  const start = g.used
   g.turn(
     0,
     0.58 * r,
@@ -632,6 +758,7 @@ function branch(b: Foundry, g: Foundry, big: boolean) {
     glass,
     g.sides(12),
   )
+  g.c.fill(0, start, g.used)
 }
 
 // Ronde des Amours. The photograph fixes gesture and silhouette, not
@@ -967,7 +1094,7 @@ function stem(b: Foundry, big: boolean, sw: boolean) {
         [6.613, 0.173],
         [6.69, 0.174],
         [6.706, 0.095],
-        [7.172, 0.087],
+        [7.11, 0.087],
       ]),
       bronze,
       count,
@@ -1008,7 +1135,7 @@ function stem(b: Foundry, big: boolean, sw: boolean) {
         [2.524, 0.116],
         [2.573, 0.115],
         [2.609, 0.062],
-        [3.045, 0.067],
+        [2.955, 0.067],
       ]),
       bronze,
       count,
@@ -1213,7 +1340,7 @@ export function standard(pedestal: boolean, level: Detail, sw = false, table?: T
     level,
     (sw ? [3840, 18000, 41000] : pedestal ? [1600, 8750, 31000] : [1024, 4096, 10240])[level],
   )
-  const g = new Foundry(level, (pedestal ? [340, 1560, 13500] : [156, 1080, 10240])[level])
+  const g = new Foundry(level, (pedestal ? [340, 1560, 13500] : [156, 1080, 10240])[level], true)
   if (pedestal) {
     group.add(table?.clone() ?? plinth(sw))
   }

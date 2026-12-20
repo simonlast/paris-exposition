@@ -621,3 +621,44 @@ test('Amours · the trough shadow crosses the terminal bays and stops at the lan
     }
   }
 })
+
+test('Poiret · all four chair slats engage both inclined uprights', () => {
+  const scene = new T.Scene()
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, null)
+  const slats = [],
+    uprights = []
+  const matrix = new T.Matrix4()
+  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      const size = new T.Vector3().setFromMatrixScale(matrix)
+      const slat = size.distanceTo(new T.Vector3(0.023, 0.047, 0.43)) < 0.001
+      if (
+        !slat &&
+        !(size.y > 0.9 && Math.abs(size.x - 0.027) < 0.001 && Math.abs(size.z - 0.024) < 0.001)
+      )
+        continue
+      if (slat) slats.push(matrix.clone().invert())
+      else uprights.push(matrix.clone())
+    }
+  }
+  assert.ok(uprights.length > 0)
+  const counts = new Map(uprights.map((u) => [u, 0]))
+  for (const slat of slats) {
+    let contacts = 0
+    for (const u of uprights) {
+      // The upright centre line must enter the inset slat, 6 mm above its lower edge.
+      const m = slat.clone().multiply(u)
+      const y = (-0.37 - m.elements[13]) / m.elements[5]
+      if (Math.abs(y) >= 0.499) continue
+      const p = new T.Vector3(0, y, 0).applyMatrix4(m)
+      if (Math.abs(p.x) < 0.48 && Math.abs(p.z) < 0.49) {
+        contacts++
+        counts.set(u, counts.get(u) + 1)
+      }
+    }
+    assert.equal(contacts, 2, 'detached chair slat')
+  }
+  for (const n of counts.values()) assert.equal(n, 4, 'incomplete chair back')
+})

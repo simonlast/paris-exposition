@@ -6,7 +6,22 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
-import { bridgeCasting, castingLayers } from '../src/bridgeIron.ts'
+import { deck } from '../src/model.ts'
+import { bridgePoint } from '../src/bridgeSurvey.ts'
+import { bridgeCasting, castingLayers, castingScale } from '../src/bridgeIron.ts'
+
+// Local samples stop after 65 cm. The deck still cuts out most of
+// the hemisphere below the road. Integrate the angular widths of the
+// two long openings in the bridge cross section. Approximate the ends
+// as infinite and retain a fraction for indirect bounce from the river.
+function skylight(x, y, z) {
+  const across = x * castingScale
+  const gap = Math.max(0, deck(0, bridgePoint(across, z).z) - 0.87 - y)
+  if (across >= 20 || !gap) return 1
+  const angle = Math.atan2(gap, 20 - across) + Math.atan2(gap, 20 + across)
+  const inside = T.MathUtils.smoothstep(20 - across, 0, 0.65) * T.MathUtils.smoothstep(gap, 0, 0.2)
+  return 1 - 0.765 * (1 - angle / Math.PI) * inside
+}
 
 function bake(shapes) {
   // The reflected proxy sees the same full-resolution occluders as the eye.
@@ -30,7 +45,7 @@ function bake(shapes) {
       total += cosine
       flux += cosine * (hit ? T.MathUtils.smoothstep(hit.distance, 0.02, 0.65) : 1)
     }
-    return total > 0 ? flux / total : 1
+    return (0.18 + 0.82 * (total > 0 ? flux / total : 1)) * skylight(p.x, p.y, p.z)
   }
   function project(shape) {
     const { position, normal } = shape.attributes,
@@ -81,6 +96,15 @@ assert.equal(process.argv.length, check ? 3 : 2, 'Expected only optional --check
 const shapes = Object.fromEntries(castingLayers.map(([k, layer]) => [k, bridgeCasting(layer)]))
 const data = check ? JSON.parse(readFileSync(output, 'utf8')) : bake(shapes)
 const source = createHash('sha256').update(readFileSync(new URL(import.meta.url)))
+// Include the actual survey profile and transformation used for the
+// occluding deck, even when the iron casting itself has not changed.
+source.update(
+  JSON.stringify([
+    castingScale,
+    bridgePoint(1, 1),
+    Array.from({ length: 141 }, (_, z) => deck(0, z - 70)),
+  ]),
+)
 const asset = createHash('sha256')
 for (const [k, g] of Object.entries(shapes)) {
   const { position, normal } = g.attributes

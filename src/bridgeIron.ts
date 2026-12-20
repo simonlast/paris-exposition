@@ -20,6 +20,7 @@ export const ironDatum = (b: number) => railWalk(b) - 0.255
 export const lampSeat = (b: number) => ironDatum(b) + 1.42
 const road = ironDatum
 const edge = 19.78
+export const castingScale = railOffset / edge
 const brass = 0xe1c689,
   porcelain = 0x7f807c
 const iron = 0x7a7c7b,
@@ -2139,9 +2140,8 @@ export function bridgeIron(scene: T.Scene) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          float skyCast=.18+.82*exposureCast;
-          reflectedLight.indirectDiffuse*=skyCast;
-          reflectedLight.indirectSpecular*=skyCast;`,
+          reflectedLight.indirectDiffuse*=exposureCast;
+          reflectedLight.indirectSpecular*=exposureCast;`,
         )
         .replace(
           '#include <color_fragment>',
@@ -2185,7 +2185,7 @@ export function bridgeIron(scene: T.Scene) {
       const mesh = new T.Mesh(geometry, metal)
       // The skew acts across the whole bridge, including the transverse
       // webs. A mirrored half turns about the vertical, preserving winding.
-      const u = bridgePoint((side * railOffset) / edge, 0)
+      const u = bridgePoint(side * castingScale, 0)
       const b = bridgePoint(0, side)
       mesh.matrixAutoUpdate = false
       mesh.matrix.makeBasis(

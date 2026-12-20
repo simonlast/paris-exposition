@@ -272,3 +272,50 @@ test('Rol 751 · the table follows the quay, with a recessed throat and two dist
   assert.ok(shaded(1.68))
   assert.ok(!shaded(1.53))
 })
+
+test('Principal lamps · daylight between basket stays with solid rim and shaft seat', () => {
+  const ray = new T.Raycaster()
+  for (const big of [true, false])
+    for (const level of [1, 2]) {
+      const metal = standard(big, level).children.at(-2)
+      const [y, r, width] = big ? [7.98, 0.536, 0.504] : [3.58, 0.386, 0.401]
+      // Restrict the segment to the central basket, excluding the side lanterns.
+      function blocked(x, h) {
+        ray.set(new T.Vector3(x * width, y + h * r, width), new T.Vector3(0, 0, -1))
+        ray.far = 2 * width
+        return ray.intersectObject(metal, false).length > 0
+      }
+      assert.ok(!blocked(0, -1.39), 'basket centre blocked')
+      assert.ok(blocked(0, -1.19) && blocked(0, -1.59), 'missing rim or socket')
+      for (const side of [-1, 1]) {
+        assert.ok(blocked(side * 0.23, -1.39), 'missing inner stay')
+        assert.ok(!blocked(side * 0.3, -1.39), 'infill between stays')
+        assert.ok(blocked(side * 0.365, -1.39), 'missing outer stay')
+      }
+    }
+})
+
+test('Principal lamps · no glazing bar projects through the groove above the rim', () => {
+  const ray = new T.Raycaster()
+  for (const big of [true, false])
+    for (const level of [1, 2]) {
+      const metal = standard(big, level).children.at(-2)
+      const [y, r, width] = big ? [7.98, 0.536, 0.504] : [3.58, 0.386, 0.401]
+      // The tightest section is between the lip and the roof. Checking
+      // only the top vertices misses penetration halfway along the bar.
+      for (const degrees of [32, 58]) {
+        const a = (degrees * Math.PI) / 180
+        const d = new T.Vector3(Math.sin(a), 0, Math.cos(a))
+        ray.set(
+          d
+            .clone()
+            .multiplyScalar(width)
+            .setY(y + 0.629 * r),
+          d.negate(),
+        )
+        const hit = ray.intersectObject(metal, false)[0]
+        const radius = (0.927 * width * Math.cos(Math.PI / 8)) / Math.cos((13 * Math.PI) / 180)
+        assert.ok(hit && Math.abs(width - hit.distance - radius) < 0.001)
+      }
+    }
+})

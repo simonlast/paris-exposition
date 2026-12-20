@@ -39,6 +39,36 @@ const views = [
     ],
   },
 ]
+// The same reprojected micro-movements catch subpixel facets and
+// transmission changes. Only rails have a bare-mesh reference.
+const lampViews = [
+  {
+    name: 'glass',
+    pose: { x: -23.15, z: 57.55, y: 6.1, yaw: 174, pitch: 0 },
+    patches: [
+      ['sunburst', 602, 312, 236, 228],
+      ['skirt', 632, 570, 168, 92],
+      ['socket', 622, 680, 204, 104],
+    ],
+  },
+  {
+    name: 'overlap',
+    pose: { x: -27.25, z: 56.4, y: 6.3, yaw: 124, pitch: -3 },
+    patches: [
+      ['small', 625, 471, 160, 160],
+      ['finial', 624, 206, 176, 204],
+      ['pane', 657, 418, 120, 88],
+    ],
+  },
+  {
+    name: 'oblique',
+    pose: { x: -24.2, z: 57.55, y: 6.1, yaw: 126, pitch: 0 },
+    patches: [
+      ['ribs', 802, 248, 172, 196],
+      ['bars', 980, 248, 132, 196],
+    ],
+  },
+]
 const tag = process.env.NET_TAG || 'current'
 assert.match(tag, /^[a-z0-9_-]+$/i)
 const out = resolve(process.env.NET_OUT || '.test/rail', tag) + '/'
@@ -51,7 +81,7 @@ const run = {
   dpr: 1,
   time: 1500,
   step: 0.4,
-  views,
+  views: [...views, ...lampViews],
   rows: [],
   fidelity: [],
   errors: [],
@@ -110,7 +140,7 @@ try {
       window.currentCamera = c
     })
   })
-  for (const view of views)
+  for (const view of run.views)
     for (const axis of ['yaw', 'pitch']) {
       const { rows, image } = await page.evaluate(sequence, {
         ...view,
@@ -138,6 +168,14 @@ try {
     assert.equal(row.backPixels, 0, 'Failure to return to pose ' + JSON.stringify(row))
     if (row.patch === 'net')
       assert.ok(row.detail > 0.3 && row.travel > 0.3, 'Blank or static net ' + JSON.stringify(row))
+    if (lampViews.some((v) => v.name === row.name)) {
+      const limit = { glass: 2, overlap: 7, oblique: 4 }[row.name]
+      assert.ok(
+        row.detail > 1 && row.travel > 1,
+        'Missing lamp texture or movement ' + JSON.stringify(row),
+      )
+      assert.ok(row.tileOver4Pct < limit && row.over12Pct < 8, 'Lamp shimmer ' + JSON.stringify(row))
+    }
     if (row.patch === 'wall' || row.patch === 'window')
       assert.ok(row.p99 <= 4, 'Control shimmer ' + JSON.stringify(row))
     if (row.patch === 'foot')

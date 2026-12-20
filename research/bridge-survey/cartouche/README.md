@@ -50,3 +50,5 @@ Survey mode fits each camera to its iron controls alone. In b2 only three points
 | Right chin | 25–26 mm | (3044, 2786) | (448, 916) |
 
 The facial estimates move another 10–14 mm between fixed and joint. Both hands, the sceptre tip and right foot miss by over 100 mm in at least one omitted view. Identify the same fingertip, toe and finial in additional obliques before using those positions. Compare projections in the original [Rol plate](../../../public/photos/full/751.jpg) and [Léon plate](../../../public/photos/full/A73764X.jpg). Archive pixels are predictions from frozen historical poses, separate from the observed modern check errors.
+
+The [follow-up stereo and clearance study](relief.md) records the limits of the measured relief, including rejected points and the conflicting toe depths. The central sculptural group is still absent from the model.

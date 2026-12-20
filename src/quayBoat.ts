@@ -363,7 +363,7 @@ function cafe(x: number, y: number, z: number, paint: number) {
     group(x + s * 0.74, y, z, s > 0 ? 0 : 180, () => {
       box(0, 0.42, 0, 0.42, 0.043, 0.42, paint)
       for (const i of both) {
-        beam(-0.19, 0, 0.18 * i, 0.24, 0.86, 0.18 * i, 0.027, 0.024, paint)
+        beam(-0.19, 0, 0.18 * i, 0.258, 0.896, 0.18 * i, 0.027, 0.024, paint)
         beam(0.195, 0, 0.18 * i, -0.17, 0.431, 0.18 * i, 0.027, 0.024, paint)
       }
       for (let k = 0; k < 4; k++) box(0.134 + 0.036 * k, 0.65 + k * 0.074, 0, 0.023, 0.047, 0.43, paint)
