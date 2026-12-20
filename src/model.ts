@@ -1,3 +1,4 @@
+import { hitsBritishForecourt } from './britainGarden.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
@@ -127,6 +128,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 export function walkable(x: number, z: number) {
+  if (hitsBritishForecourt(x, z)) return false
   if (
     x < -834 ||
     x > 366 ||

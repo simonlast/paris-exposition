@@ -10,6 +10,9 @@ export async function foliageTexture() {
 }
 
 export type Planting = { x: number; z: number; height: number; angle: number; width: number }
+export const treeForm = (angle: number) =>
+  T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
+export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
 const reach = 48
 const up = new T.Vector3(0, 1, 0)
 const radial = (a: number, r: number, dy: number) => new T.Vector3(r * Math.sin(a), dy, r * Math.cos(a))
@@ -19,9 +22,11 @@ const radial = (a: number, r: number, dy: number) => new T.Vector3(r * Math.sin(
 // The fine layer adds short forks whose bases stay attached during the fade.
 function crown(fine: boolean, form: number) {
   const trunk = (y: number) =>
-    form
-      ? new T.Vector3(-0.062 * y + 0.115 * Math.sin(1.6 * y), y, 0.06 * Math.sin(y * 1.33))
-      : new T.Vector3(0.057 * y + 0.083 * Math.sin(y * 1.18), y, 0.093 * Math.cos(y * 1.22))
+    form === 2
+      ? new T.Vector3(0.062 * Math.sin(y * 2.35), y, 0.077 * y - 0.065 * Math.sin(y * 1.45))
+      : form
+        ? new T.Vector3(-0.062 * y + 0.115 * Math.sin(1.6 * y), y, 0.06 * Math.sin(y * 1.33))
+        : new T.Vector3(0.057 * y + 0.083 * Math.sin(y * 1.18), y, 0.093 * Math.cos(y * 1.22))
   const xyz: number[] = [],
     normals: number[] = [],
     colors: number[] = [],
@@ -55,7 +60,7 @@ function crown(fine: boolean, form: number) {
           n,
           0.515 + (0.47 * i) / sides,
           0.015 + (0.47 * j) / (points.length - 1),
-          j === 0 ? 0.35 : 0.86,
+          j === 0 ? 0.28 : j === 1 && sides > 5 ? 0.46 : 0.81,
         )
         if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)
       }
@@ -79,7 +84,8 @@ function crown(fine: boolean, form: number) {
           .clone()
           .addScaledVector(forward, (t - 0.03) * size)
           .addScaledVector(across, sign * size * 0.51)
-          .addScaledVector(normal, tile === 2 ? 0 : -Math.abs(sign) * (0.13 + t * 0.12) * size)
+          .addScaledVector(normal, tile === 2 ? 0 : -Math.abs(sign) * (0.11 + t * 0.09) * size)
+        if (q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
         const n = q
           .clone()
           .sub(up.clone().multiplyScalar(6.1))
@@ -93,7 +99,7 @@ function crown(fine: boolean, form: number) {
           n,
           origin + 0.25 + 0.244 * sign,
           base + 0.006 + 0.488 * t,
-          0.25 + 0.21 * open + 0.54 * t + 0.22 * forward.y,
+          0.19 + 0.22 * open + 0.47 * t + 0.19 * forward.y,
           t * (tile === 2 ? 1 : 0.81),
         )
       }
@@ -103,37 +109,46 @@ function crown(fine: boolean, form: number) {
   }
   if (!fine) {
     wood(
-      [-0.12, 0.18, 0.82, 2.58, 3.31, 5.74, 8.95].map(trunk),
-      [0.49, 0.364, 0.266, 0.222, 0.208, 0.155, 0.032],
+      [-0.13, 0.12, 0.39, 0.94, 1.97, 2.84, 3.58, 5.85, 8.95].map(trunk),
+      [0.62, 0.424, 0.32, 0.273, 0.246, 0.232, 0.197, 0.138, 0.028],
       10,
     )
   }
   for (let i = 0; i < 10; i++) {
     const a = 2.4 * i + form * 0.64 * Math.sin(i * 2.24),
-      y = 2.44 + 0.474 * i + form * (0.51 - 0.06 * i)
+      y = 2.68 + 0.445 * i + 0.27 * Math.sin(form * 2.4 + i * 1.79)
     const root = trunk(y),
       span = 1.91 + 0.43 * Math.sin(i * 1.75 + form * 2.22) - 0.75 * (i / 10) ** 3
     const elbow = trunk(y + 1.11).add(
       radial(
-        a + 0.33 - form * 0.74,
+        a + 0.33 - 0.65 * Math.sin(form * 1.69),
         span * (0.41 + 0.18 * Math.cos(i * 1.37 + form * 1.71)),
         0.23 * Math.cos(i * 2.76 + form * 2.09),
       ),
     )
     const tip = trunk(y + 1.84).add(radial(a, span, 0.31 * Math.cos(i * 4.3)))
-    if (!fine) wood([root, elbow, tip], [0.162 - 0.005 * i, 0.102, 0.032], 3)
-    pin.copy(tip)
+    if (!fine) {
+      const crook = root
+        .clone()
+        .lerp(elbow, 0.32)
+        .add(radial(a + 0.82, 0.128, 0.07))
+      if (i < 3) wood([root, crook, elbow, tip], [0.164, 0.128, 0.083, 0.036], 5)
+      else wood([root, elbow, tip], [0.147 - 0.006 * i, 0.081, 0.034], 3)
+    }
     for (let j = 0; j < 6; j++) {
+      pin.copy(tip).lerp(elbow, j === 5 ? 0 : 0.135 * (1 + Math.cos(i * 1.33 + j * 2.61)))
       const angle = a + (j - 2.5) * 0.85 + 0.22 * Math.cos(i * 1.31 + j + form * 2.7)
-      const tilt = 0.17 + 0.35 * (i / 10) + 0.56 * Math.sin(i * 1.73 + j * 2.31 + form * 1.77)
-      const size = 2.96 + 0.46 * Math.sin(i * 2.73 + j * 0.87)
+      const tilt = 0.22 + 0.21 * (i / 10) + 0.55 * Math.sin(i * 1.73 + j * 2.31 + form * 1.77)
+      const size = 2.79 + 0.24 * Math.sin(i * 2.73 + j * 0.87)
       const roll = 0.99 * Math.cos(j * 2.1 + i * 0.4 + form * 2.3)
-      if (!fine) spray(tip, angle, tilt, size, 0, roll)
-      else {
-        const fork = tip
+      if (!fine) {
+        spray(pin, angle, tilt, size, 0, roll)
+        if (j % 2 === 0) spray(pin, angle + 0.24, tilt + 0.15, 2.68, 0, roll + 1.24)
+      } else {
+        const fork = pin
           .clone()
           .add(radial(angle, Math.cos(tilt) * size * 0.52, Math.sin(tilt) * size * 0.52))
-        wood([tip, fork], [0.032, 0.009], 3)
+        wood([pin, fork], [0.032, 0.009], 3)
         spray(fork, angle + 0.37, tilt - 0.14, 1.71, 1, -roll)
         spray(fork, angle - 0.37, tilt + 0.32, 1.6, 1, roll + 0.75)
         spray(fork, angle + 0.85, tilt - 0.37, 1.07, 2, 0.36 - roll)
@@ -200,7 +215,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     bool leaf = vMapUv.y>.5 || vMapUv.x<.5;
     vec2 du=dFdx(vMapUv),dv=dFdy(vMapUv);
     float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
-    if(leaf) diffuseColor.a*=smoothstep(.105,.28,ratio);
+    if(leaf) diffuseColor.a*=smoothstep(.115,.286,ratio);
     #include <alphatest_fragment>`,
       )
       .replace(
@@ -241,8 +256,8 @@ export function grove(
     scene.add(mesh)
     return mesh
   }
-  const layers = [0, 1].map((form) => {
-    const rows = trees.filter((t) => Number(t.angle > Math.PI) === form)
+  const layers = [0, 1, 2].map((form) => {
+    const rows = trees.filter((t) => treeForm(t.angle) === form)
     const skeleton = crown(false, form),
       shoots = crown(true, form)
     const blocks = new Map<string, T.Matrix4[]>()
@@ -251,7 +266,7 @@ export function grove(
       const h = height / 12
       const m = new T.Matrix4()
         .makeRotationY(angle)
-        .scale(new T.Vector3(h * width, h, h * (1 + 0.13 * Math.sin(angle * 5.8))))
+        .scale(new T.Vector3(h * width, h, h * treeDepth(angle)))
         .setPosition(x, 0, z)
       const key = Math.floor(x / 224) + ',' + Math.floor(z / 224)
       if (!blocks.has(key)) blocks.set(key, [])

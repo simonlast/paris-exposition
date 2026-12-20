@@ -1,3 +1,5 @@
+import { treeLight } from './treeLight.ts'
+import { britishPots } from './britainGarden.ts'
 import type * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
@@ -73,7 +75,7 @@ function city(x: number, z: number, w: number, d: number, h: number, side: numbe
     for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
   })
 }
-export function landscape(scene: T.Scene, leaves: T.Texture) {
+export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandardMaterial) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     trees.push({ x, z, height, angle: rnd() * Math.PI * 2, width: 0.86 + rnd() * 0.25 })
@@ -210,5 +212,6 @@ export function landscape(scene: T.Scene, leaves: T.Texture) {
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
+  treeLight(bank, trees.concat(britishTrees), britishPots)
   return grove(scene, leaves, trees.concat(britishTrees), britishPlanting)
 }

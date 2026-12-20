@@ -1,0 +1,83 @@
+import plan from './places.json' with { type: 'json' }
+
+// Placement in the entrance frame. The two plates constrain crown tops and
+// spread. A46152S separates the blue vessels beside the fountain.
+export type Vessel = 'crate' | 'sill' | 'blue' | 'side'
+export const sites: [x: number, z: number, top: number, width: number, vessel: Vessel][] = [
+  [-7.1, -1.04, 2.79, 1.16, 'crate'],
+  [-4.13, 0.39, 2.47, 1.17, 'crate'],
+  [-1.47, -0.69, 2.78, 0.73, 'sill'],
+  [1.5, -0.73, 2.83, 0.75, 'sill'],
+  [4.37, 0.45, 2.43, 1.14, 'crate'],
+  [7.61, -0.87, 2.45, 1.17, 'crate'],
+  [-8.81, -3.24, 2.9, 0.82, 'blue'],
+  [-8.85, -10.13, 2.69, 0.85, 'blue'],
+  [-7.34, -13.94, 2.33, 0.74, 'side'],
+  [-7.34, -15.82, 2.24, 0.71, 'side'],
+  [-7.34, -24.3, 2.32, 0.7, 'side'],
+]
+
+// The trunks behind the right shoulder on A45534 converge at x=1930–2045.
+// Depth and spacing under the overlapped crowns are estimates.
+export const britishTrees = [
+  { x: -34.95, z: -105.4, height: 7.54, width: 0.94, angle: 4.09 },
+  { x: -43.93, z: -104.62, height: 12.74, width: 0.89, angle: 2.46 },
+  { x: -52.05, z: -105.01, height: 14.88, width: 0.88, angle: 1.09 },
+  { x: -60.3, z: -106.07, height: 14.72, width: 1, angle: 4.27 },
+  { x: -68.66, z: -106.58, height: 14.5, width: 0.95, angle: 1.72 },
+  { x: -44.19, z: -111.49, height: 8.95, width: 1.11, angle: 3.94 },
+  { x: -52.18, z: -111.94, height: 10.65, width: 0.96, angle: 0.78 },
+]
+
+export const chairs = [
+  [-6.35, -1.25, 6, 1],
+  [-5.79, -1.23, 14, 0],
+  [-5, -1.24, -14, 0],
+  [-3.573, 0.575, -7, 1],
+  [-3.082, 0.412, -16, 0],
+  [3.11, 0.55, 9, 0],
+  [3.664, 0.512, 17, 0],
+  [5.07, -1.115, -12, 1],
+  [5.85, -1.12, -11, 0],
+  [6.38, -1.13, 8, 0],
+  [6.996, -0.72, 12, 0],
+  [-8.83, -8.82, 78, 1],
+  [-8.91, -8.08, 91, 0],
+  [-8.9, -7.38, 75, 1],
+  [-8.94, -6.14, 76, 1],
+  [-8.81, -5.03, 87, 0],
+  [-8.75, -4.26, 84, 1],
+  [-8.83, -2.37, 102, 1],
+  [-8.845, -1.19, 104, 0],
+  [-8.84, -0.534, 88, 0],
+]
+export const lampSite = { x: -5.181, z: 12.9 }
+export const mastSite = { x: 8.08, z: 8.43 }
+
+const hall = plan.find((p) => p.ref === '76' && p.w > 40)!
+const a = (hall.rot * Math.PI) / 180
+const cos = Math.cos(a),
+  sin = Math.sin(a)
+function obstacle(side: number, depth: number, radius: number) {
+  const u = hall.w / 2 - 1.75 + depth
+  return {
+    x: hall.x + u * cos + side * sin,
+    z: hall.z + u * sin - side * cos,
+    radius,
+  }
+}
+export const britishPots = sites.map(([x, z, , , vessel]) =>
+  obstacle(x, z, vessel === 'blue' ? 0.41 : 0.39),
+)
+
+const obstacles = [
+  obstacle(lampSite.x, lampSite.z, 0.31),
+  obstacle(mastSite.x, mastSite.z, 0.23),
+  ...chairs.map(([x, z]) => obstacle(x, z, 0.31)),
+  ...britishPots,
+  ...britishTrees.map(({ x, z, height }) => ({ x, z, radius: 0.035 * height })),
+]
+export function hitsBritishForecourt(x: number, z: number) {
+  if (x < -70 || x > -15 || z < -113 || z > -79) return false
+  return obstacles.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.radius + 0.28) ** 2)
+}

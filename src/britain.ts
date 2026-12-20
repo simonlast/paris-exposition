@@ -1,6 +1,7 @@
 import { beam, both, box, drum, group, oval, trim } from './kit.ts'
-import { type Place, places, rad } from './model.ts'
-import type { Planting } from './foliage.ts'
+import type { Place } from './model.ts'
+import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
+export { britishTrees } from './britainGarden.ts'
 import * as T from 'three'
 
 // Easton & Robertson, Architects' Journal, 20 Aug 1924 pp. 266 and 269.
@@ -31,24 +32,124 @@ function arch(rx: number, ry: number, spring: number, z: number, w: number, dept
   }
 }
 
-// Local x across the entrance, z towards the visitor. The measured top and
-// spread of each crown come from A45534, A45536 and the side view A46152S.
-type Vessel = 'crate' | 'sill' | 'blue' | 'side'
-const sites: [x: number, z: number, top: number, width: number, vessel: Vessel][] = [
-  [-7.1, -1.04, 2.31, 1.18, 'crate'],
-  [-4.09, 0.39, 2.04, 1.21, 'crate'],
-  [-1.47, -0.69, 2.46, 0.74, 'sill'],
-  [1.5, -0.73, 2.48, 0.76, 'sill'],
-  [4.37, 0.45, 2.01, 1.16, 'crate'],
-  [7.61, -0.87, 2, 1.21, 'crate'],
-  [-8.81, -3.24, 2.58, 0.84, 'blue'],
-  [-8.85, -10.13, 2.35, 0.87, 'blue'],
-  [-7.34, -13.94, 2.04, 0.76, 'side'],
-  [-7.34, -15.82, 1.95, 0.74, 'side'],
-  [-7.34, -24.3, 2.02, 0.72, 'side'],
-]
 function height(w: number, vessel: Vessel) {
   return w * (vessel === 'crate' ? 0.82 : 0.94)
+}
+
+// The front plate distinguishes thin wire backs and crossed folding chairs.
+// The following positions use the chairs visible clear of their neighbours.
+function seats() {
+  function chair(x: number, z: number, angle: number, folding: boolean) {
+    const c = folding ? 0x846545 : 0x47423b
+    group(x, 0, z, angle, () => {
+      for (const s of both) {
+        const a = s * 0.193
+        beam(a, 0, 0.213, a, folding ? 0.803 : 0.56, folding ? -0.27 : 0.185, 0.016, 0.015, c)
+        if (folding) beam(a, 0, -0.212, a, 0.434, 0.182, 0.015, 0.016, c)
+        else {
+          beam(a, 0, -0.2, a, 0.775, -0.212, 0.016, 0.015, c)
+          beam(a, 0.56, 0.185, a, 0.59, -0.213, 0.016, 0.014, c)
+          beam(a, 0.777, -0.214, a * 0.819, 0.815, -0.238, 0.016, 0.015, c)
+        }
+      }
+      if (folding) {
+        for (const y of [0.736, 0.802]) box(0, y, -0.256, 0.391, 0.047, 0.021, c)
+      } else {
+        beam(-0.164, 0.815, -0.241, 0.164, 0.815, -0.241, 0.016, 0.015, c)
+        beam(-0.192, 0.75, -0.215, 0.192, 0.75, -0.215, 0.016, 0.015, c)
+        for (let i = -2; i <= 2; i++)
+          beam(i * 0.055, 0.427, -0.18, i * 0.067, 0.755, -0.22, 0.011, 0.012, c)
+      }
+      for (let i = 0; i < 6; i++) box(0, 0.424, -0.174 + 0.07 * i, 0.406, 0.019, 0.058, c)
+    })
+  }
+  for (const [x, z, b, f] of chairs) chair(x, z, b, Boolean(f))
+}
+
+// Frontal A45534 and oblique A45536. The two opposed pendants are at
+// different heights. Estimate pavement positions from the verge endpoints.
+function verge() {
+  group(lampSite.x, 0, lampSite.z, 0, () => {
+    box(-0.74, 0, 0, 2.91, 0.121, 1.51, base)
+    drum(0, 0.119, 0, 0.288, 8.14, base, 4, 0.49)
+    drum(0, 8.259, 0, 0.069, 1.361, 0x615441, 8)
+    drum(0, 8.851, 0, 0.141, 0.039, 0xb1a282, 10)
+    oval(0, 9.451, 0, 0.18, 0.18, 0.18, 0xcebd96)
+    for (const side of both) {
+      const top = side < 0 ? 9.75 : 9.07
+      for (let j = 0; j < 9; j++) {
+        const part = (n: number) => [
+          side * 0.461 * (0.5 - 0.5 * Math.cos((n * Math.PI) / 9)),
+          top - 0.458 + 0.408 * Math.sin((n * Math.PI) / 9),
+        ]
+        const [x, y] = part(j),
+          [u, v] = part(j + 1)
+        beam(x, y, 0, u, v, 0, 0.048, 0.05, 0x6d624e)
+      }
+      const x = side * 0.461,
+        y = top - 0.601
+      drum(x, y - 0.39, 0, 0.015, 0.553, bronze, 6)
+      drum(x, y - 0.715, 0, 0.224, 0.145, 0x574536, 10, 0.582)
+      drum(x, y - 0.57, 0, 0.13, 0.201, 0x756046, 10)
+      drum(x, y - 0.376, 0, 0.157, 0.075, 0x5f4d38, 10, 0.43)
+      oval(x, y - 1.052, 0, 0.344, 0.399, 0.344, 0xe3d5bd)
+    }
+  })
+  group(mastSite.x, 0, mastSite.z, 0, () => {
+    box(1.04, 0, 0, 5.12, 0.165, 2.26, base)
+    drum(0, 0.165, 0, 0.219, 0.315, lead, 12)
+    drum(0, 0.48, 0, 0.161, 17.58, 0x68584f, 12, 0.583)
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      drum(0.166 * Math.sin(a), 0.48, 0.166 * Math.cos(a), 0.026, 2.041, 0xaf8952, 6)
+    }
+  })
+}
+function upperTrim() {
+  for (const s of both) {
+    // Arch, lower swag and pendant return continuously around the corner.
+    const sample = (v: number) => {
+      const d = v * (2.2 + 0.65 * Math.PI + 7.4)
+      const a = Math.max(0, Math.min(Math.PI / 2, (d - 2.2) / 1.3))
+      const x = Math.min(6.2, 4 + d) + 1.315 * Math.sin(a)
+      const z = -3.1 + 1.315 * Math.cos(a) - Math.max(0, d - 2.2 - 0.65 * Math.PI)
+      return [s * x, z, a]
+    }
+    for (let j = 0; j < 13; j++) {
+      for (let k = 0; k < 7; k++) {
+        const [x, z] = sample((j + k / 7) / 13),
+          [u, v] = sample((j + (k + 1) / 7) / 13)
+        const y = (n: number) => 11.167 + 0.306 * Math.sin((Math.PI * n) / 7)
+        beam(x, y(k), z, u, y(k + 1), v, 0.019, 0.024, bronze)
+        const h = (n: number) => 11.058 - 0.102 * Math.sin((Math.PI * n) / 7)
+        beam(x, h(k), z, u, h(k + 1), v, 0.017, 0.019, 0xa88e62)
+      }
+      for (let k = 0; k < 7; k++) {
+        if (j >= 6 && j < 12) continue
+        const [x, z, da] = sample((j + k / 7) / 13),
+          [u, v, db] = sample((j + (k + 1) / 7) / 13)
+        const h = (n: number) => 1.046 + 0.088 * (1 - n / 7) ** 5 + 0.061 * (n / 7) ** 3
+        beam(
+          x + s * 0.041 * Math.sin(da),
+          h(k),
+          z + 0.041 * Math.cos(da),
+          u + s * 0.041 * Math.sin(db),
+          h(k + 1),
+          v + 0.041 * Math.cos(db),
+          0.023,
+          0.033,
+          0x544d45,
+        )
+      }
+      const [q, r] = sample(j / 13)
+      beam(q, 11.061, r, q, 10.781, r, 0.025, 0.023, bronze)
+      const [x, z, a] = sample((j + 0.5) / 13)
+      group(x, 0, z, (-s * a * 180) / Math.PI, () => {
+        for (const n of both) box(n * 0.104, 11.29, 0, 0.137, 0.115, 0.031, 0xc9b187, 0, 0, Math.PI / 4)
+        box(0, 11.22, 0, 0.154, 0.157, 0.031, 0xc9b187, 0, 0, Math.PI / 4)
+      })
+    }
+  }
 }
 
 function standards() {
@@ -60,8 +161,16 @@ function standards() {
       if (vessel === 'blue') {
         box(0, 0, 0, 0.54, 0.37, 0.54, base)
         drum(0, 0.37, 0, 0.32, 0.05, 0x506065, 8)
-        drum(0, 0.42, 0, 0.36, 0.37, 0x8a9ea6, 8, 1.1)
+        drum(0, 0.42, 0, 0.36, 0.37, 0x758c9c, 8, 1.1)
+        drum(0, 0.455, 0, 0.376, 0.046, 0x617784, 8)
+        drum(0, 0.753, 0, 0.402, 0.037, 0x627e90, 8)
         drum(0, 0.79, 0, 0.401, 0.068, 0x9aaeb6, 8)
+        for (let i = 0; i < 8; i++) {
+          group(0, 0, 0, i * 45, () => {
+            box(0, 0.509, 0.351, 0.237, 0.212, 0.017, 0x829daa, 0, 0.083)
+            box(0, 0.561, 0.361, 0.073, 0.084, 0.012, 0x9bb2bb, 0, 0.083, Math.PI / 4)
+          })
+        }
         drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
       } else if (vessel === 'sill') {
         drum(0, 0, 0, 0.264, 0.376, 0x655a50, 4, 1.3)
@@ -75,8 +184,7 @@ function standards() {
           group(0, 0, 0, side, () => {
             box(0.232, 0, 0.232, 0.048, 0.5, 0.048, 0x8d7d5b)
             box(0, 0.234, 0.25, 0.132, 0.13, 0.016, 0x544e47)
-            for (const sign of both)
-              box(0.042 * sign, 0.274, 0.264, 0.018, 0.066, 0.026, 0xb3a689)
+            for (const sign of both) box(0.042 * sign, 0.274, 0.264, 0.018, 0.066, 0.026, 0xb3a689)
             box(0, 0.26, 0.275, 0.101, 0.021, 0.017, 0xc9bc9d)
           })
         }
@@ -86,23 +194,15 @@ function standards() {
   }
 }
 
-// The opening east of the hall reveals trunks at x≈1930–2045 on A45534.
-// Their depths are estimates. Keep the sightline through the aisle clear.
-export const britishTrees: Planting[] = [
-  { x: -34.75, z: -105.65, height: 8.4, width: 0.9, angle: 5.62 },
-  { x: -43.93, z: -104.71, height: 12.95, width: 0.93, angle: 2.06 },
-  { x: -52.05, z: -105.37, height: 14.9, width: 0.92, angle: 0.27 },
-  { x: -60.3, z: -106.07, height: 14.1, width: 1, angle: 4.27 },
-  { x: -68.66, z: -106.58, height: 14.5, width: 0.95, angle: 1.72 },
-  { x: -44.19, z: -111.49, height: 9.1, width: 1.11, angle: 3.94 },
-  { x: -52.18, z: -111.94, height: 10.65, width: 0.96, angle: 0.78 },
-]
-
 // Fixed sprays on a rounded dome, with a steep side down to the clipped
 // underside. One shared crown and the same leaf material as the avenue.
 function clippedCrown() {
-  const xyz: number[] = [], normal: number[] = [], uv: number[] = [],
-    color: number[] = [], bend: number[] = [], index: number[] = []
+  const xyz: number[] = [],
+    normal: number[] = [],
+    uv: number[] = [],
+    color: number[] = [],
+    bend: number[] = [],
+    index: number[] = []
   const up = new T.Vector3(0, 1, 0)
   const count = 219
   for (let i = 0; i < count; i++) {
@@ -115,38 +215,51 @@ function clippedCrown() {
     center.y = b < 0 ? 0.37 + b * 0.525 : 0.37 + 0.542 * Math.sin(b)
     const n = side.clone().multiplyScalar(Math.cos(b)).addScaledVector(up, Math.sin(b))
     const across = new T.Vector3().crossVectors(side, up).applyAxisAngle(n, 1.53 * i)
-    const along = new T.Vector3().crossVectors(across, n).applyAxisAngle(across, 0.78 * Math.cos(0.57 * i))
-    const r = 0.114 + 0.027 * Math.sin(2.94*i)
+    const along = new T.Vector3()
+      .crossVectors(across, n)
+      .applyAxisAngle(across, 0.78 * Math.cos(0.57 * i))
+    const r = 0.114 + 0.027 * Math.sin(2.94 * i)
     const k = xyz.length / 3
     for (const j of both)
       for (const s of both) {
-        const tip = center.clone().addScaledVector(across, r * s).addScaledVector(along, r * j)
-        const light = 0.77 + 0.21 * Math.sin(i * 4.63) + 0.28 * tip.y
+        const tip = center
+          .clone()
+          .addScaledVector(across, r * s)
+          .addScaledVector(along, r * j)
+        const light = 0.62 + 0.23 * Math.sin(i * 4.63) + 0.4 * tip.y
         xyz.push(tip.x, tip.y, tip.z)
         normal.push(n.x, n.y, n.z)
         color.push(light, light, light)
         uv.push((i % 4 === 0 ? 0.25 : 0.75) + s * 0.244, 0.75 + j * 0.244)
         bend.push(0, 0, 0, j === 1 ? 0.1 : 0)
       }
-    index.push(k, k+1, k+2, k+2, k+1, k+3)
+    index.push(k, k + 1, k + 2, k + 2, k + 1, k + 3)
   }
   const g = new T.BufferGeometry()
-  for (const [name,data,size] of [
-    ['position',xyz,3],['normal',normal,3],['uv',uv,2],['color',color,3],['bend',bend,4]
-  ] as const) g.setAttribute(name,new T.Float32BufferAttribute(data,size))
+  for (const [name, data, size] of [
+    ['position', xyz, 3],
+    ['normal', normal, 3],
+    ['uv', uv, 2],
+    ['color', color, 3],
+    ['bend', bend, 4],
+  ] as const)
+    g.setAttribute(name, new T.Float32BufferAttribute(data, size))
   g.setIndex(index)
+  g.computeBoundingSphere()
+  g.boundingSphere!.radius += 0.02
   return g
 }
 
 export function britishPlanting(scene: T.Scene, material: T.MeshStandardMaterial) {
-  const hall = places.find((p) => p.ref === '76' && p.w > 40)!
-  const front = new T.Matrix4().makeRotationY(-hall.rot * rad).setPosition(hall.x,0,hall.z)
-  front.multiply(new T.Matrix4().makeRotationY(Math.PI/2).setPosition(hall.w/2-1.75,0,0))
-  const mesh = new T.InstancedMesh(clippedCrown(),material,sites.length)
-  sites.forEach(([x,z,top,w,vessel],i)=>{
-    const h = height(w,vessel)
-    const matrix = new T.Matrix4().makeRotationY(2.72*i).scale(new T.Vector3(w,h,w)).setPosition(x,top-h,z)
-    mesh.setMatrixAt(i,matrix.premultiply(front))
+  const mesh = new T.InstancedMesh(clippedCrown(), material, sites.length)
+  sites.forEach(([, , top, w, vessel], i) => {
+    const { x, z } = britishPots[i]
+    const h = height(w, vessel)
+    const matrix = new T.Matrix4()
+      .makeRotationY(2.72 * i + 1.67045)
+      .scale(new T.Vector3(w, h, w))
+      .setPosition(x, top - h, z)
+    mesh.setMatrixAt(i, matrix)
   })
   mesh.castShadow = mesh.receiveShadow = true
   mesh.renderOrder = 1
@@ -292,7 +405,8 @@ function hall() {
     arch(1.85, 2.36, 6.58, 0.11, 0.11, 0.35, base)
     for (const s of both) {
       box(s * 1.5, 1, 0.16, 0.19, 5.58, 0.24, base)
-      drum(s * 2.7, 0.43, 0.33, 0.092, 12.44, bronze)
+      drum(s * 2.7, 0.43, 0.33, 0.092, 15.83, bronze, 10, 0.415)
+      oval(s * 2.7, 16.251, 0.33, 0.176, 0.176, 0.176, gilt)
       box(s * 2.7, 0, 0.33, 0.46, 0.55, 0.46, base)
     }
   })
@@ -329,8 +443,15 @@ export function britain(p: Place) {
     }
     drum(0, 18.25, -36, 3.68, 4.1, 0x807768, 4, 0.18)
     drum(0, 22.35, -36, 0.1, 1.37, bronze)
+    for (const z of [-4.3, -9.7]) {
+      drum(7.83, 0, z, 0.089, 16.26, bronze, 10, 0.415)
+      oval(7.83, 16.251, z, 0.176, 0.176, 0.176, gilt)
+    }
     hall()
     entrance()
+    verge()
+    upperTrim()
     standards()
+    seats()
   })
 }

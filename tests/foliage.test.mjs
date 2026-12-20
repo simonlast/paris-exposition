@@ -1,3 +1,4 @@
+import { treeLight } from '../src/treeLight.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -65,9 +66,9 @@ test('One atlas, shared geometry and cutout casters survive independent reflecti
 })
 
 test('Crown density stays bounded, leaves articulate above the ground and bounds include gusts', () => {
-  const { scene } = plot([sample(0, 0), { ...sample(0, 0), angle: 4 }])
+  const { scene } = plot([sample(0, 0), { ...sample(0, 0), angle: 4 }, { ...sample(0, 0), angle: 4.9 }])
   for (const { geometry: g, castShadow } of scene.children) {
-    assert.ok(g.index.count / 3 <= (castShadow ? 560 : 1800))
+    assert.ok(g.index.count / 3 <= (castShadow ? 700 : 1800))
     const { position, normal, uv, bend } = g.attributes
     const p = new T.Vector3()
     let moving = 0
@@ -77,7 +78,7 @@ test('Crown density stays bounded, leaves articulate above the ground and bounds
       const leaf = uv.getX(i) < 0.5 || uv.getY(i) > 0.5
       if (!leaf) assert.equal(bend.getW(i), 0)
       if (bend.getW(i)) moving++
-      if (leaf) assert.ok(p.y > 1.8 && p.y < 13)
+      if (leaf) assert.ok(p.y > 2.7 && p.y < 13)
       // At the narrowest 8 m instance, 8 cm of tip travel is < .14 local m.
       for (let t = 0; t <= 1; t++) {
         assert.ok(g.boundingBox.clone().expandByScalar(-0.14).containsPoint(p))
@@ -86,5 +87,78 @@ test('Crown density stays bounded, leaves articulate above the ground and bounds
       }
     }
     assert.ok(moving > 60)
+  }
+})
+
+test('Ground tiles cover every affected footprint, including dense crossings over cell boundaries', () => {
+  const bank = new T.MeshStandardMaterial()
+  const trees = [
+    { ...sample(-0.4, -1), angle: 4 },
+    { ...sample(4, 8), angle: 2.95 },
+  ]
+  const pots = [-1, -0.1, 1, 2, 3].map((x) => ({ x, z: 0.5, radius: 0.36 }))
+  treeLight(bank, trees, pots)
+  const shader = { uniforms: {}, fragmentShader: T.ShaderLib.standard.fragmentShader }
+  bank.onBeforeCompile(shader)
+  const { width, data } = shader.uniforms.groveLight.value.image
+  assert.ok(shader.fragmentShader.includes('reflectedLight.indirectDiffuse*=visibleSky'))
+  for (let z = -14; z < 22; z += 0.5)
+    for (let x = -15; x < 20; x += 0.5) {
+      const id = 4 * (Math.floor((x + 768) / 8) + width * Math.floor((z + 384) / 8))
+      const refs = data.slice(data[id] * 4, data[id] * 4 + data[id + 1])
+      for (const site of [...trees, ...pots]) {
+        if (Math.hypot(site.x - x, site.z - z) >= Math.max(2, (site.height ?? 0) * 1.18)) continue
+        assert.ok(
+          refs.some(
+            (i) => Math.abs(data[i * 4] - site.x) < 0.001 && Math.abs(data[i * 4 + 1] - site.z) < 0.001,
+          ),
+        )
+      }
+    }
+})
+
+test('Trunk ground sections agree with the indirect light footprint and fit the shared GPU buffers', () => {
+  const trees = Array.from({ length: 540 }, (_, i) => ({
+    angle: (2.4 * i) % (2 * Math.PI),
+    width: 0.86 + (i % 10) * 0.027,
+    height: 8 + (i % 11),
+    x: -580 + 35 * (i % 27),
+    z: -165 + 36 * Math.floor(i / 27),
+  }))
+  const { scene, core } = plot(trees)
+  const bank = new T.MeshStandardMaterial()
+  treeLight(bank, trees, [])
+  const shader = { uniforms: {}, fragmentShader: T.ShaderLib.standard.fragmentShader }
+  bank.onBeforeCompile(shader)
+  const { width, data } = shader.uniforms.groveLight.value.image
+  assert.ok(data.byteLength < 600 * 1024)
+  const buffers = new Set()
+  for (const mesh of scene.children) {
+    buffers.add(mesh.instanceMatrix.array)
+    for (const attr of Object.values(mesh.geometry.attributes)) buffers.add(attr.array)
+    buffers.add(mesh.geometry.index.array)
+  }
+  const bytes = [...buffers].reduce((s, a) => s + a.byteLength, 0)
+  assert.ok(bytes < 850 * 1024, bytes)
+  const m = new T.Matrix4(),
+    a = new T.Vector3(),
+    b = new T.Vector3()
+  for (const mesh of core) {
+    const p = mesh.geometry.attributes.position
+    for (let j = 0; j < mesh.count; j++) {
+      mesh.getMatrixAt(j, m)
+      const i = trees.findIndex((t) => t.x === m.elements[12] && t.z === m.elements[14])
+      assert.ok(i >= 0)
+      const offset = 4 * (width * width + i)
+      let radius = 0
+      for (let k = 0; k < 10; k++) {
+        a.fromBufferAttribute(p, k).applyMatrix4(m)
+        b.fromBufferAttribute(p, k + 11).applyMatrix4(m)
+        assert.ok(a.y < 0 && b.y > 0)
+        a.lerp(b, -a.y / (b.y - a.y))
+        radius += Math.hypot(a.x - data[offset], a.z - data[offset + 1]) * 0.1
+      }
+      assert.ok(Math.abs(radius / data[offset + 2] - 1) < 0.04)
+    }
   }
 })

@@ -91,7 +91,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   bridge(scene)
   const updateLamps = bridgeLights(scene)
   architecture()
-  const advanceTrees = landscape(scene, leaves)
+  const advanceTrees = landscape(scene, leaves, finishes.bank)
   quayHall(scene)
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
