@@ -160,3 +160,11 @@ The first [north review](research/reviews/north.md) after the splay correction s
 The first exposure pass helped the bridge and the British portals but darkened the display cases. The second returned diffuse fill. A third introduced estimated exposure stops for five plates and kept the direction of the summer sun after checking the urns and the shadow under the Primavera awning. The [reserved sculpture trial](research/studies/ronde11/README.md) remains outside the web build. Priorities after the lighting pass include L’Acropole’s missing display depth, the Primavera glass and the western bridge silhouette.
 
 All ten images have at least one native detail crop, with 23 in total. The new crop for the two shops by Lina scores 5.7, the weakest close view. The glazing revision restored a visible back frame and shelf at L’Acropole. A separate close-turn check rejected the first DELZA finish. The corrected finish stayed within the existing thresholds. Whole-frame timing is strong, but the per-pass and frame-pacing checks still have intermittent failures. Keep the garden probe, the nearby shop row and Petit Palais on the next work list.
+
+## M13 · resolve the foreground and skyline against multiple views
+
+- [x] Verify [M12 on Pages](https://simonlast.org/paris-exposition/index.html?v=0a06d0b5e4d3#0,70,94,29,-37,-11,1,-1,comparisons). All 13 links opened, all layout and departure checks passed. Two per-pass GPU budgets failed.
+- [ ] Reconstruct the British portal against A45534, A45535 and A45536 including the oblique depth, individual settings, doors, standards, display and canopy. Check moving angles, mesh quality and foreground occlusion.
+- [ ] Survey the Lina neighbours, confirm sign outlines and verify adjoining angles. Test the revised Petit Palais roof against the Rol image and reserve views.
+- [ ] Isolate and reduce first-use upload stalls. Recheck all timing gates and refresh sky visibility with accepted geometry.
+- [ ] Judge close crops and wide views separately, with independent critique. Verify the new revision from Pages. All ten scenes remain under review.
