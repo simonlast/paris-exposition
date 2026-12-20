@@ -242,17 +242,6 @@ Published 5f24c6b9cac2. The public grid passed the ten-pair desktop and touch su
 ### M8 · Acropole
 
 The first shop revision got brighter without fixing the letter feet. Inspecting the actual facade from below revealed the projecting lip masking both Ls. After repositioning the lip and correcting the case geometry, ray tests from the source and three obliques cleared the full feet. The measured head joints improved from 16.62 to 5.85 px RMS at 1520 × 2048. Two critics then found the empty display and the thin wirework. [Evidence and limits](research/acropole.md) include the uncertainty in the wirework and the glare retained on the transom. Visual review stays open.
-### Mirror visibility and the cost of hidden detail
-
-A single sphere kept a long row of shops alive in narrow reflections. The CPU audit also found 42 instances whose warped geometries inherited undersized bounds from a cloned panel. Recomputing the bounds and sharing identical panels left zero failures and preserved all 211,077 baked vertices across 75 batches. Per-camera trimming now skips only trailing groups wholly outside that view so the retained instance IDs still index the same light samples. In the integrated street and kit trial, a DELZA view shed about one million triangles and 117 draws with zero changed pixels in the sampled comparisons. These checks share cached showcase reflections and do not establish a frame-time gain.
-
-The deck hid the river from 93 of 167 sampled approach poses in a CPU prototype. A second reviewer checked the tilted shore limits and highlighted the shifted near-plane corner and front-face test. The catch was render order. A shop pane can still show the preceding water reflection before the next river pass runs. Skipping it safely would require preserving prior camera and lighting state. We stopped at the proof and kept the river pass.
-
-### Summer trees
-
-The distant tree masses became flat streaks from the path in the first pass. A second reviewer pointed out how palmate the hanging sprays are in A45402. We compared the high irregular crowns on A45420S and the tiered light and deep shade on A45534. Two tapered, forked trunk forms carry folded branch fans and a finer set of shoots inside 48 m. We thinned coverage when seen edge-on, darkened the shade and kept a common wind phase in world space. The fourth trial staggered the forks but produced pointed silhouettes over the row, so the third trial remains.
-
-The 501 existing trees use 28 static batches before culling. Each core has 480 triangles compared with 564 previously. Visible nearby trees add 1,560 triangles each. Browser checks covered the deck, quay, path, row, trunk, aerial view and two archive stations. CPU tests check reflected geometry, wind allowance and frozen time. Regenerating the 275 KiB atlas gave identical bytes. Species, exact positions and seasonal changes are unresolved. Grazing clusters and branch seams still read artificially under a tree. Cached shadows use the still core.
 
 ### Trees, rounds 5 and 6
 
@@ -267,3 +256,9 @@ The photographic evidence does not identify species, every seat or exact trunk p
 ### M8 · West passage
 
 [Four more iterations](research/reviews/west.md) against the native 751 crop and nine other views revealed an inverted flange and the difference between stone profile, loss of ambient light and direct sunlight. The bright line vanished in both directions after the geometric repair. The 1.78 m return follows the photographed vertical break. Keep inspecting the same upright from low flight. Do not infer missing equipment or doorway detail from the black area.
+
+### M8 · Walking and hidden surfaces
+
+A trace of the avenue walk found five pairs of depth shaders compiling 1.46 seconds into the route, at the first shadow refresh. The preceding shop depth pass had a different light count during startup. Keeping the light layers consistent reduced the ten shader submissions to zero in repeated traces. The movement test records every shader type on each route and rejects new depth shaders on the avenue. The isolated high-DPI run still reached only 56.9 fps and the whole-frame DELZA query measured 12.54 ms median. The much higher pass sum does not establish that any one shader is the bottleneck. An experimental build with the entire contact calculation bypassed still reported a 5.54 ms median for the final draw, so we kept all 12 samples.
+
+A triangle audit also found the entire 140 m long road and both footways in most views. Clip the contiguous draw range against the measured bounds of successive rows. Across ten fixed camera comparisons the trimmed batches and row ranges changed zero pixels. The first DELZA pose skipped 1,139,712 triangles in total before adding the shop wall tests.

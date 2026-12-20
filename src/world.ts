@@ -15,6 +15,7 @@ import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
+import { shopField } from './shopField'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -70,6 +71,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
+  // Three keys shadow programs with the preceding pass's light counts.
+  // Keep the unlit shop depth pass consistent with the main view so the
+  // first shadow refresh on a walk can reuse the startup programs.
+  sun.layers.enable(shopField.layer)
+  skyLight.layers.enable(shopField.layer)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 2048
   sun.shadow.mapSize.set(shadowSize, shadowSize)

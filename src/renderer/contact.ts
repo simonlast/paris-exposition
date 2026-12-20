@@ -6,6 +6,8 @@ import { probe } from './profiling'
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     samples: 4,
+    storeMultisampledColorBuffer: false,
+    storeMultisampledDepthBuffer: false,
     depthTexture: new T.DepthTexture(1, 1),
     // Linear HDR. No alpha is read after the resolve. Pack RGB into 32 bits.
     format: T.RGBFormat,
@@ -79,6 +81,8 @@ export function contactPass() {
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width, height } = renderer.domElement
+    // Only the near-field contact pass samples the resolved depth.
+    target.resolveDepthBuffer = strength > 0
     target.setSize(width, height)
     // Factor out the zero terms of the inverse perspective matrix for all
     // 17 taps. Include the off-axis principal point of archive crops.

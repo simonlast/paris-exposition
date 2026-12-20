@@ -82,3 +82,15 @@ For the current build, check the [deployment record](https://github.com/simonlas
 - [ ] **River** · Locate the Amours deck for A47104S. Find an east elevation and a clear view along the shop street. Refine the bridge underside, boats, reflected ironwork and bank geometry.
 - [ ] **Bridge** · Resolve residual drift of the southern portal from Pont des Invalides. Verify the northern opening separately. Model the sculptural groups from detail views.
 - [ ] **Pavilions** · Check the Pomone lantern, planting, fretwork and glazing, British crest, Primavera outdoor seating and the Ganterie foreground. Keep uncertain colours and finishes labeled.
+
+## Review queue after the first ten-pair release
+
+| Priority | Evidence this round | Next decision |
+| --- | --- | --- |
+| West passage | R7 profile return, illuminated opening, footing regression | Check the right pier, landing level and view from the river against [the critique](research/reviews/west.md). |
+| Acropole | R7 restored both L feet and vessels | Check the painted transoms and interior depth on a moving camera. |
+| Britain | R3b crown-top RMS 8.5 and 8.2 px | Resolve the crest and banner evidence before adding flags or lettering. |
+| Pomone and Primavera | Glazing, pavilion details and terrace studies in progress | Review in isolation, then together with corrected light. |
+| Engine | Avenue cold shadow compile count zero | Retain full optical quality while bringing high-DPI pacing and pass timings within budget. |
+
+All ten remain open. Logged image improvements, regression tests and successful deployments are independent of visual acceptance.

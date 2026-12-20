@@ -239,11 +239,18 @@ export async function streetMaterials() {
   }
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
+// Mirrors sample only the resolved colour and clear every time they render.
+const glassSamples = {
+  samples: 4,
+  resolveDepthBuffer: false,
+  storeMultisampledColorBuffer: false,
+  storeMultisampledDepthBuffer: false,
+}
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(side: number) {
   const panes = new T.Box3(new T.Vector3(8.49 * side, 0, -62), new T.Vector3(8.49 * side, 5, 62))
-  const target = new T.WebGLRenderTarget(1, 1, { samples: 4 })
+  const target = new T.WebGLRenderTarget(1, 1, glassSamples)
   target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
@@ -405,7 +412,7 @@ function upperGlass(smudge: T.Texture) {
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
   const target = new T.WebGLRenderTarget(512, 256, {
-    samples: 4,
+    ...glassSamples,
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,

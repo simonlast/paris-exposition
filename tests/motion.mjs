@@ -30,6 +30,17 @@ try {
       if (m.type() === 'error') errors.push(m.text())
     })
     await page.addInitScript(installProbe, 'whole')
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype
+      const shaderSource = gl.shaderSource
+      window.shadersDuringWalk = []
+      gl.shaderSource = function (shader, source) {
+        if (window.start && !window.end) {
+          window.shadersDuringWalk.push(source.match(/#define SHADER_TYPE (\w+)/)?.[1] ?? 'unknown')
+        }
+        return shaderSource.call(this, shader, source)
+      }
+    })
     const url = site + '#' + pose + ',-1,explore'
     await page.goto(url)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -64,7 +75,14 @@ try {
     await page.waitForTimeout(280)
     const data = await page.evaluate(() => {
       const c = document.querySelector('#view')
-      return { size: [c.width, c.height], start, end, samples, ...window.renderProbe.read() }
+      return {
+        size: [c.width, c.height],
+        start,
+        end,
+        samples,
+        shadersDuringWalk,
+        ...window.renderProbe.read(),
+      }
     })
     writeFileSync(folder + '/' + name + '.json', JSON.stringify({ url, ...data }))
     const f = data.frames.filter((v) => v.time >= data.start && v.time < data.end)
@@ -74,6 +92,7 @@ try {
     const row = {
       name,
       size: data.size.join('×'),
+      shadowCompiles: data.shadersDuringWalk.filter((s) => s === 'MeshDepthMaterial').length,
       fps: r((1000 * gaps.length) / (f.at(-1).time - f[0].time)),
       p95: r(timing.p95),
       p99: r(timing.p99),
@@ -92,6 +111,8 @@ try {
   console.table(results)
   assert.deepEqual(errors, [])
   assert.ok(results.length > 0)
+  for (const row of results)
+    if (row.name === 'avenue') assert.equal(row.shadowCompiles, 0, 'cold shadow compilation on avenue')
   for (const row of results)
     assert.ok(row.fps >= 57 && row.p95 <= 21 && row.p99 <= 34, row.name + ' missed motion budgets')
 } finally {

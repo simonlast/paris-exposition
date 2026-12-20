@@ -12,7 +12,7 @@ const server = await createServer({
       name: 'measure-visibility',
       enforce: 'pre',
       transform(source, id) {
-        if (id.endsWith('/src/renderer/staticBatches.ts'))
+        if (id.endsWith('/src/renderer/staticBatches.ts') || id.endsWith('/src/renderer/groundRows.ts'))
           return source.replace(
             'mesh.onBeforeRender =',
             'window.batches.push(mesh);mesh.onBeforeRender =',

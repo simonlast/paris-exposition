@@ -1,3 +1,4 @@
+import { clipGroundRows } from './renderer/groundRows.ts'
 import * as T from 'three'
 import portals from './portals.json' with { type: 'json' }
 import type { Finishes } from './streetMaterials'
@@ -160,6 +161,7 @@ export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
     for (const reduced of [false, true]) {
       const geo = bed(centre, centre ? 13.48 : 12.8, deck, reduced)
       const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
+      if (!reduced) clipGroundRows(mesh)
       mesh.layers.set(reduced ? reflectedGround : closeGround)
       mesh.receiveShadow = true
       scene.add(mesh)
