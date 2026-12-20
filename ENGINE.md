@@ -2,6 +2,23 @@
 
 We want detailed streets at walking height, continuous flight across the grounds and the ability to crop a historical lens without losing the relief. The first measured scene is [DELZA](https://simonlast.org/paris-exposition/#1,11.25,-2.8,1.72,0,4,0,-1,explore). The exhibition is currently resident in memory. This version controls how much geometry is drawn. It still constructs the whole world on startup.
 
+## Quality target on the M5
+
+Build for the 10-core M5 in the development MacBook Air. Judge continuous motion at 60 Hz in Chrome on Metal. Keep a fixed pixel density for a walk. Use full physical resolution as a stress measurement. Smaller screen checks still catch broken controls. They do not determine lighting, geometry or material quality.
+
+Run `npm run perf:m5` alone on the machine. This checks the active adapter, emulates a full-screen 1440 × 932 CSS layout at DPR 2 and exercises the five walking routes, including a backwards departure and turns. For one route use `npm run perf:m5 -- backwards`. After building, `node tests/motion.mjs --sweep` repeats those routes at the old 1.6 MP ceiling, shipping settings and 2880 × 1864. Results go in `.test/m5/`. Set QA_DIR to preserve each run. A test observer sets the experimental sample count before the first frame. The deployed viewer has no quality switch.
+
+For the shipping rows require 57 completed fps, whole-frame GPU p95 within 16.67 ms, no interval between render starts over 50 ms and at most two animation timestamp gaps over 25 ms in 4.2 seconds. Keep the existing pacing, warm shader and pass checks. Record the time of each location caption change against render starts. Distinguish camera submission, animation timestamps, work completed through the final fence and physical display. A fence cannot establish when a frame reached the LCD. This is automated Chrome running headless on the hardware. For a release, repeat tests after warming the machine and check real movement at the display.
+
+### Renderer decisions
+
+* Keep the current WebGL 2 raster pipeline for the walk while building a representative WebGPU study. The M5 adapter advertises timestamp queries, subgroups, half precision, BC and ASTC in this Chrome build. [Three's renderer documentation](https://threejs.org/manual/pages/webgpurenderer) explains why our shader hooks would require a rewrite. Compare the same DELZA geometry, shifted lens, solid inlays, sky, window reflections and shadow transitions. Port when a side-by-side test wins on image quality or frame time after paying the full integration cost.
+* Use the largely fixed date and sun. Start with one high-sample offline lighting reference and measure indirect colour and occlusion on the ceiling, jambs and recesses under the same sun. Bake diffuse transport for stationary surfaces. Keep the view-dependent reflection, specular lobe, leaves, flags and river in the real-time budget. Test a cached local reflection with a real first approach and an archive-to-walk lighting change before expanding it.
+* Buy detail at the scale the camera resolves. Compare a sharp close approach and tiny rotations to an oversampled control. Reprojection needs a disocclusion test at the rail, moving glass and canopy before relying on temporal reconstruction. Measure shimmer, ghost trails, new-surface latency and GPU cost. Full-screen contrast or grain is a poor proxy for real detail.
+* Before adding districts, separate visibility from residency. Extend the existing projected-error selector to bounded blocks with shared mesh and texture storage, worker decoding and a measured per-frame upload allowance. Evaluate [KTX2](https://www.khronos.org/ktx/) mip chains by upload time, resident bytes and material error on oblique stone and glass. Keep shadow and reflection dependencies alive beyond the camera frustum. Track cold arrival, a fast turn and an immediate return.
+
+See [the M5 resolution study](research/reviews/M39-M5.md) for the actual tradeoff and open work.
+
 ## Reproduce a change
 
 Use Node 24, Chrome and `npm ci`. Run the following from the root.
@@ -118,7 +135,7 @@ This is a sparse reconstruction. A named point can guide a sweep, an irregular p
 
 ## Motion and foliage
 
-Exploration uses a steady 1.6 million pixel ceiling with four coverage samples. Archive views and inspection crops allow 2.6 million. There is no per-frame resolution change while walking. Static batches cull only complete trailing ranges outside the active camera to keep baked attributes and all off-screen shadow casters. View-dependent foliage uses a separate visible list. Rebuild the deterministic atlas with `python tools/foliage.py` using NumPy, Pillow and SciPy. Summer gusts run on the vertex shader. Shadow silhouettes use a stationary core, so inspect close ground contact when changing the bend amplitude.
+Exploration uses a steady 2.4 million pixel ceiling with four coverage samples. Archive views and inspection crops allow 2.6 million. There is no per-frame resolution change while walking. Static batches cull only complete trailing ranges outside the active camera to keep baked attributes and all off-screen shadow casters. View-dependent foliage uses a separate visible list. Rebuild the deterministic atlas with `python tools/foliage.py` using NumPy, Pillow and SciPy. Summer gusts run on the vertex shader. Shadow silhouettes use a stationary core, so inspect close ground contact when changing the bend amplitude.
 
 See [the outline diagnostic](research/registration.md) to compare saved views at two scales with mismatched controls. Run `node tools/outlines.mjs` after `npm run compare`.
 

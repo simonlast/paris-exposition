@@ -141,6 +141,7 @@ function change(name: string) {
 function endComparison() {
   el('comparison').hidden = true
 }
+let displayedAir: boolean | undefined
 function describe() {
   const s = stops[index]
   el('title').textContent = site?.name || s.name
@@ -148,10 +149,15 @@ function describe() {
   el('count').innerHTML = site
     ? '№ ' + site.ref
     : `0${index + 1}`.slice(-2) + ' <em>/</em> ' + stops.length
-  el('walk').innerHTML = air
-    ? icon('Footprints', 20) + 'Start walking'
-    : icon('Bird', 21) + 'Aerial view'
-  el('hint').textContent = air ? 'Drag to look · Scroll for altitude' : 'WASD to move · Drag to look'
+  // Changing streets does not change navigation mode. Keep the live
+  // icon and hint in place while the position caption changes.
+  if (air !== displayedAir) {
+    displayedAir = air
+    el('walk').innerHTML = air
+      ? icon('Footprints', 20) + 'Start walking'
+      : icon('Bird', 21) + 'Aerial view'
+    el('hint').textContent = air ? 'Drag to look · Scroll for altitude' : 'WASD to move · Drag to look'
+  }
   if (!el('notes').hidden) showNotes()
 }
 function go(i: number) {

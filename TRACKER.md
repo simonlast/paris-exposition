@@ -6,15 +6,20 @@
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
 
-### Current assignments · M38–M39
+### Machine target
+
+[Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
+
+### Current assignments · M39
 
 | Work | Owner | Next check |
 |---|---|---|
-| M38 · DELZA door, soffit, SIEGEL, blue boat stair | Lead | Verify the Pages revision, full route replay, GPU limits and close links. Reopen D02 under D08. |
+| M38 · DELZA door, soffit, SIEGEL, blue boat stair | Lead | M38 live. Follow up GPU costs and D08. Keep the location-change hitch open. |
 | Q01–Q07 and I01–I03 · western quay and boats | Boat modeler and lead | Match bow, hanging frame, upper fittings and hull proportions across dates. Prioritize outstanding passage and sculpture controls. |
 | F01 and P01 · projected canopy and Primavera | Geometry modeler and lead | Check silhouette and light gaps in near and far views separately. Compare cap and shoulders to measured contours. |
 | G06, B05 and P03–P05 · standards and Pomone front | Ornament modeler | Verify fabric attachment, motif continuity and faceted glass from a second viewpoint. |
 | D08, B01 and P06 · mixed finishes, lamp and interlocked band | Lead | Compare a flat control with a shallow pale relief and painted flowers. Recover the lamp profile and the path across each crossing. |
+| Frame pacing and detailed views | Lead and reflection modeler | Replay fixed M5 routes, check the first Becker reflection and profile the title-change interval. |
 | Atlas and remaining shop issues | Lead with each maker | Keep the sources, uncertainty and [review register](FEEDBACK.md) linked. Carry every unresolved detail to the next review. |
 
 Rotate reviewers after integration. The maker records the method, problems and failed trials. An independent reviewer compares source structure and detail in round one, then construction and materials from another angle in round two. Round three repeats open objections on foot and checks motion, lighting and frame pacing. Every round judges accuracy and beauty. Report a tested release separately from scene acceptance.

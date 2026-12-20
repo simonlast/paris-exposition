@@ -138,7 +138,12 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       h = canvas.clientHeight
     // Fix the walking sample budget for the entire route. No resize while
     // moving. Allow extra pixel density for frozen comparisons and crops.
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt((lens ? 2600000 : 1600000) / (w * h)))
+    const sweep = lens ? undefined : probe?.walkPixels
+    const ratio = Math.min(
+      devicePixelRatio,
+      sweep ? 2 : 1.5,
+      Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
+    )
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h

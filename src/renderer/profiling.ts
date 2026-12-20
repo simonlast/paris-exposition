@@ -4,6 +4,8 @@ export interface RenderProbe {
   begin(stage: string, context?: WebGL2RenderingContext): void
   end(): void
   mark?(part: string): void
+  // An isolated resolution sweep sets a fixed density before the first draw.
+  walkPixels?: number
   frame(): void
   present(calls: number, triangles: number): void
 }

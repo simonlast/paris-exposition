@@ -1,6 +1,7 @@
 // Installed by Playwright. Poll after submission so the test never forces a
 // GPU flush or waits for query completion inside the measured frame.
-export function installProbe(mode = 'passes') {
+export function installProbe(options = 'passes') {
+  const mode = typeof options === 'string' ? options : options.mode
   const whole = mode === 'whole'
   const frames = [],
     startup = {},
@@ -31,6 +32,7 @@ export function installProbe(mode = 'passes') {
     }
   }
   window.renderProbe = {
+    walkPixels: options.walkPixels,
     frame() {
       collect()
       current = { time: performance.now(), cpu: {}, gpu: {}, riverSubmitted: false }
