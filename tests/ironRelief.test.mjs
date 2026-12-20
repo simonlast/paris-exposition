@@ -28,6 +28,11 @@ test('Rol 751 · the mask, neighbouring shell and stepped cornice project in rel
   assert.ok(nose > profile(station, -1.175) + 0.045)
   assert.ok(profile(shell, -0.72) > profile(shell, -1.018) + 0.1)
   assert.ok(nose > profile(shell, -1.018) + 0.12)
+  // Broad, flaring holder right under the shell, narrowing above the scrolls.
+  for (const side of [-1, 1]) {
+    const wing = shell + side * 0.18
+    assert.ok(profile(wing, -0.92) > profile(wing, -1.224) + 0.02)
+  }
   assert.ok(profile(station, 0.11) > profile(bay, 0.11) + 0.08)
   assert.ok(profile(station, -0.2) > profile(bay, -0.2) + 0.08)
   assert.ok(profile(bay, -0.374) > profile(bay, -0.41) + 0.012)

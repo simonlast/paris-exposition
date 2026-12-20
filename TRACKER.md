@@ -174,8 +174,14 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 ## M14 · the roofline, cast plaster and rolled stone courses
 
 - [x] Verify the [M13 grille](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#0,-23.5,-95,1.72,-87,38,0,86,explore), [shop row](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#1,-3.38,15.51,1.72,-90,4,0,-1,explore) and [comparison grid](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#0,70,94,29,-37,-11,1,-1,comparisons) on Pages. All functional tests passed, two timing budgets missed. No final acceptance for any scene.
-- [ ] Reconcile the apparently continuous roof from 751 with the sky visible between the shop piers from Pont des Invalides.
+- [x] Reconcile the apparently continuous roof from 751 with the sky visible between the shop piers from Pont des Invalides.
 - [ ] Check the two distinct carved motifs, cornice caps and wire sockets against both bridge entrances. Check high-frequency texture stability under motion.
 - [ ] Resolve the British concert hall lantern and check the distant ship silhouette from across the bridge.
-- [ ] Measure the western abutment using the registered horizontal joints, validate against the wide view and keep all three shared openings intact.
+- [x] Measure the western abutment using the registered horizontal joints, validate against the wide view and keep all three shared openings intact.
 - [ ] Verify iteration costs and run the complete release suite and off-axis checks.
+
+- [x] Measure the window openings in the British side court and resolve the hood return against the August stereo views. Leave the niche sculpture open.
+- [x] Compare five ironwork revisions to both bridge plates. Reject the sixth for voids visible in the close views.
+- [x] Test oblique flat surfaces for false contact shadows, with a physical projection to confirm shadow response.
+- [ ] Resolve the drop in successive bridge pier heights. Use the distant and near plates independently. Keep the existing camera while evaluating geometry.
+- [ ] Check the pitch of the bay scrolls against the original, ribs on lamp globes, the lower landing shadow, the far British planter, and the tree line behind Pomone.

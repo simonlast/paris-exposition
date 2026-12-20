@@ -468,3 +468,9 @@ A flat grey wall sloping away from the camera gave pixel values of 140–143 at 
 ### M14 · British fountain court
 
 The oblique summer plate shows three openings on the side where the first model had a solid wall behind panes. The [August stereo views](research/fountain-court.md) resolved the bowed stiles, projecting crowns, coupled scrolls and the thirteen grooves under the hood. Photographs of a separate fountain were misleading and were excluded. The sixth trial closes the lower tips of the scalloped reveal and backs the lobes. The test casts rays through all three cutouts and checks twelve projected window measurements (5.8 px RMS). The niche still lacks its ceramic figure and the surrounding garden is sparse.
+
+### M14 · the west span
+
+Matching the ironwork to both plates suggests a rough painted finish and a much darker recessed strip. The [sampling rectangles](research/ironwork.md) allow comparison without assuming the original paint colour. The fifth trial has median intensities for face, garland, rib and recess of 143, 136, 173 and 75 versus 145, 147, 174 and 61 in Rol. On A73764X the rib is 129 versus 109. The sixth made the diagonal bracing too prominent and introduced gaps in the leaves. Kept the fifth. The transverse braces, flared clasps and folded ridges add 20,344 triangles in total across both sides at close range, with no additional draws. Leaves and stems still read angular from underneath.
+
+Independent review of the combined build gave technical and aesthetic estimates of 3.45 and 3.1 for the west passage, 2.7 and 2.6 for the gallery roofs, and 3.15 and 2.85 for the portal shoulder. In particular the capped piers miss their relationship to the lamps, some scrolls look oversized and the far side of the arch is too light. These remain open. All 147 CPU tests passed, as did the type check and geometry budget. The measured district buffers use 38,678,048 bytes.

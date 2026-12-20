@@ -74,3 +74,19 @@ The gate uses 303 transformed rectangular bars, 3,636 triangles and one draw. A 
 ## Station sources
 
 The [Archives nationales](https://www.archives-nationales.culture.gouv.fr/archives-la-loupe/le-pont-alexandre-iii-raconte-par-les-archives) catalogue lists CP/F/12/4445/M/3, pièce 3 as undated. Its [plan](https://s3.fr-par.scw.cloud/an-p0-bucket/an-public/files/D%C3%A9couvrir/Archives%20%C3%A0%20la%20loupe/Pont%20Alexandre%20III/visuel_pont_alexandreIII.3.jpg?VersionId=1780578787588331) is labelled for the 1900 exhibition. The north staircase, bend at the pylon and paired rows of ordinary lamps are legible. Positions on both rows independently support seven ordinary lamps on each side of the central interval. For exact station marks and the separate fit to Rol see the lamp analysis above. CP/F/12/4445/M/1, pièce 3 shows a preliminary perspective. CP/F/12/4445/M/2A, pièce 48 gives the preliminary central sculpture. Neither fixes the 1925 gate profile.
+
+## Western girders in daylight
+
+The photographs show pearl-grey iron substantially darker than the brightest plaster. To check this, compare median encoded luma (0–255, coefficients 0.2126, 0.7152, 0.0722 on sRGB) in the following rectangles of the full scans. Coordinates are x, y, width, height. Pool the pixels before computing medians.
+
+| Surface | Rol 751 | Léon A73764X |
+| --- | --- | --- |
+| Plaster | 231 at (5640,2690,150,40) | 134 at (1278,864,36,17), (1352,865,18,27) |
+| Pier faces | 145 at (6242,3465,45,435), (5794,3432,29,268) | 102 at (1467,1016,6,31), (1553,1025,6,43), (1637,1023,6,66) |
+| Garland | 147 at (5913,3317,157,65) | 100 at (1491,1002,32,8), (1586,1006,17,10) |
+| Lower rib | 174 at (5450,3730,80,30), (5605,3810,115,22) | 109 at (1409,1061,33,16), (1322,1040,33,11) |
+| Recessed fascia | 61 at (5880,3080,100,23) | 67 at (1488,974,42,12) |
+
+The source values include weather, camera response, exposure, ageing and scan processing. They constrain local contrast. They cannot yield a unique paint recipe. The simulation uses a rough dielectric grey coating, a darker recessed band and brighter metal leaf. Raking light breaks across the folded crests, ridged clasp and flared plate below the spiral shell. The 1925 plates and the later detail agree on those masses. Their exact curvature, sectional thicknesses, gold coverage and paint roughness remain estimates.
+
+In the open bays the transverse braces cross from rib to rib behind the principal piers. The intermediate upright now stands free of the previous pair of oblique bars in the front plane. The exact brace count, gusset sizes, cross sections and repetition away from the photographed end remain uncertain. In `node --test tests/bridgeIron.test.mjs tests/ironRelief.test.mjs`, rays along the bridge meet both diagonals and pass through the clear space between them. The shell test checks the projection of each side of the flared holder above its neck.

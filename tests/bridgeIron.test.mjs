@@ -1,7 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { archSoffit, bridgeIron, lampCentres, underBridge, visibleIron } from '../src/bridgeIron.ts'
+import {
+  archSoffit,
+  bridgeIron,
+  ironPitch,
+  lampCentres,
+  underBridge,
+  visibleIron,
+} from '../src/bridgeIron.ts'
+import { ribTop } from '../src/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { deck, groundHeight } from '../src/model.ts'
 import { bridgeLights, lampShadow } from '../src/bridgeLights.ts'
@@ -225,4 +233,25 @@ test('Rol 751 · steel bearings project above the continuous ledge at each bank'
       assert.ok(hit(gap, spring - 0.808) < 2.55)
     }
   }
+})
+
+test('The two ends show transverse steel crosses behind the outside columns', () => {
+  const ray = new T.Raycaster()
+  ray.layers.set(underBridge)
+  for (const side of [-1, 1])
+    for (const direction of [-1, 1]) {
+      const z = direction * 13.5 * ironPitch,
+        lo = ribTop(z) - 0.111,
+        hi = deck(0, z) - 0.925
+      const gap = 19.78 / 7
+      for (const u of [0.25, 0.75]) {
+        const x = side * (6 + u) * gap
+        const hit = (v) => {
+          ray.set(new T.Vector3(x, lo + v * (hi - lo), z - 0.25), new T.Vector3(0, 0, 1))
+          return ray.intersectObjects(scene.children, false)[0]?.distance < 0.5
+        }
+        assert.ok(hit(u) && hit(1 - u), 'incomplete diagonal pair')
+        assert.ok(!hit(0.5), 'closed web')
+      }
+    }
 })

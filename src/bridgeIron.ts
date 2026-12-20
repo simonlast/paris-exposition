@@ -13,12 +13,12 @@ export const lampCentres = Array.from({ length: 7 }, (_, i) => (i * 2 + 1.5) * i
 
 const road = (z: number) => deck(0, z)
 const edge = 19.78
-const brass = 0xf2bb59,
-  porcelain = 0xb7b4a9
-const iron = 0xc1bfb4,
-  lip = 0xd1cfc7,
-  shadow = 0x8d8d88,
-  bronze = 0xf2bb59
+const brass = 0xe1c689,
+  porcelain = 0x7f807c
+const iron = 0x7a7c7b,
+  lip = 0x939593,
+  shadow = 0x373b3a,
+  bronze = 0xe1c689
 type Pair = [number, number]
 type Point = [number, number, number]
 type Ring = [number, number, number?]
@@ -209,7 +209,7 @@ function casting(maxVertices: number, maxTriangles: number) {
             z + radiusAt * Math.sin(a) + 0.38 * t * r,
           ],
           c,
-          d * (0.46 + 0.52 * t),
+          d * (0.275 + 0.925 * t),
         )
       }
     }
@@ -226,10 +226,10 @@ function casting(maxVertices: number, maxTriangles: number) {
       const [dy, dz, w] = path[i]
       const [a, b] = path[Math.max(i - 1, 0)]
       const [u, v] = path[Math.min(i + 1, path.length - 1)]
-      const r = ((c === brass ? 0.59 : 0.93) * w) / Math.hypot(u - a, v - b)
+      const r = ((c === brass ? 0.69 : 0.93) * w) / Math.hypot(u - a, v - b)
       for (const k of [-1, -0.38, 0.38, 1]) {
         const s = k * r
-        const depth = (c === brass ? 0.23 : 0.65) - k * k
+        const depth = (c === brass ? 0.36 : 0.65) - (c === brass ? 1.51 : 1) * k * k
         vertex(
           [x + w * depth, y + dy - (v - b) * s * side, z + dz * side + (u - a) * s],
           c,
@@ -491,10 +491,10 @@ function casting(maxVertices: number, maxTriangles: number) {
       h = face ? -0.795 : -0.791 - 0.167 * k
     for (let i = 0; i <= 6; i++) {
       const a = (i - 3) * 0.488
-      const dx = 0.185 * Math.cos(a),
-        r = 0.106 * Math.sin(a)
+      const dx = 0.202 * Math.cos(a),
+        r = 0.131 * Math.sin(a)
       for (const u of [-1, 0, 1]) {
-        const t = u * 0.042
+        const t = u * 0.049
         vertex(
           [
             20.223 + dx + 0.009 * Math.abs(u),
@@ -522,11 +522,11 @@ function casting(maxVertices: number, maxTriangles: number) {
       const inv = 1 / Math.sqrt(1 + slope * slope)
       for (let j = 0; j < n; j++) {
         const theta = (2 * Math.PI * j) / n
-        const ang = theta + t * 0.87 - 0.22 * Math.sin(t * 8.1)
+        const ang = theta + t * 1.12 - 0.22 * Math.sin(t * 8.1)
         const fold = 0.11 * Math.cos(7.21 * t + 5 * theta) + 0.062 * Math.cos(5.4 * theta + 31.23 * t)
-        const r = (0.117 + 0.111 * f) * (1 + fold)
+        const r = (0.113 + 0.109 * f) * (1 + fold)
         const dy = r * Math.sin(ang) * inv
-        vertex([20.112 + r * Math.cos(ang), y + dy, p - slope * dy], porcelain, 0.816 + fold)
+        vertex([20.112 + r * Math.cos(ang), y + dy, p - slope * dy], porcelain, 0.491 + 1.25 * fold)
       }
     }
     for (let k = start; k < used / 3 - n; k += n)
@@ -539,7 +539,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     type Loops = [along: number, height: number, width: number, depth: number][]
     function blade(s: number, rows: Loops, twist: number) {
       const base = used / 3
-      const count = rows[0][0] < 1.1 ? 3 : 5
+      const count = rows[0][0] < 0.48 ? 3 : 5
       const points = rows.map(([u, h, w, d]) => {
         const z = mid + (s * u * half) / 1.73
         return [
@@ -558,13 +558,13 @@ function casting(maxVertices: number, maxTriangles: number) {
         for (let k = 0; k < count; k++) {
           const u = (k * 2) / (count - 1) - 1
           const edge = Math.abs(u)
-          const ridge = (u === 0 ? 0.32 : edge === 1 ? -0.53 : -0.134) + 0.84 * turn * u
+          const ridge = (u === 0 ? 0.455 : edge === 1 ? -0.461 : -0.214) + 0.84 * turn * u
           const depth = i === 0 || i === points.length - 1 ? -0.067 : 0.005
-          const lobe = edge === 1 ? (i % 2 ? 0.885 : 1.085) : 1
+          const lobe = edge === 1 ? (i % 2 ? 0.744 : 1.19) : 1
           vertex(
             [x + w * ridge + depth, y - u * r * (p - a) * lobe, z + u * r * (q - b) * lobe],
             porcelain,
-            (i === 0 ? 0.64 : 0.84) + 0.79 * ridge,
+            Math.max(0.13, (i === 0 ? 0.51 : 0.78) + 1.14 * ridge),
           )
         }
       }
@@ -577,10 +577,10 @@ function casting(maxVertices: number, maxTriangles: number) {
         [
           [1.427, 0.229, 0.044, 0.293],
           [1.298, 0.289, 0.082, 0.254],
-          [1.12, 0.258, 0.156, 0.291],
+          [1.12, 0.258, 0.169, 0.328],
           [0.937, 0.163, 0.173, 0.309],
           [0.746, 0.126, 0.099, 0.31],
-          [0.53, 0.094, 0.012, 0.276],
+          [0.53, 0.094, 0.043, 0.304],
         ],
         1.12 * s,
       )
@@ -588,23 +588,23 @@ function casting(maxVertices: number, maxTriangles: number) {
         s,
         [
           [1.366, 0.283, 0.033, 0.268],
-          [1.313, 0.177, 0.095, 0.291],
+          [1.313, 0.177, 0.127, 0.311],
           [1.215, 0.046, 0.128, 0.27],
           [1.103, -0.061, 0.12, 0.284],
           [1.012, -0.179, 0.048, 0.345],
-          [1.036, -0.211, 0.011, 0.401],
+          [1.036, -0.211, 0.036, 0.357],
         ],
         -0.75 * s,
       )
       blade(
         s,
         [
-          [1.399, 0.267, 0.025, 0.302],
+          [1.399, 0.267, 0.058, 0.302],
           [1.302, 0.195, 0.064, 0.344],
-          [1.224, 0.105, 0.071, 0.379],
+          [1.224, 0.105, 0.081, 0.379],
           [1.102, 0.06, 0.067, 0.349],
           [0.984, 0.014, 0.051, 0.313],
-          [0.928, -0.068, 0.017, 0.29],
+          [0.928, -0.068, 0.043, 0.312],
         ],
         0.56 * s,
       )
@@ -747,7 +747,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     for (let i = 0; i <= 13; i++) {
       const t = i / 13,
         angle = side * (t * 9.44 - 1.42)
-      const r = 0.022 + 0.112 * t
+      const r = 0.022 + 0.124 * t
       const point = (x: number, dr: number): Point => [
         x,
         y + (r + dr) * Math.sin(angle),
@@ -755,9 +755,9 @@ function casting(maxVertices: number, maxTriangles: number) {
       ]
       const row = [
         point(20.04, -0.019),
-        point(20.205, -0.018),
-        point(20.221, 0),
-        point(20.205, 0.019),
+        point(20.224, -0.021),
+        point(20.248, 0),
+        point(20.224, 0.022),
         point(20.04, 0.019),
       ]
       rows.push(side === -1 ? row : row.reverse())
@@ -977,7 +977,7 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
           [19.34, 1.14],
         ]
       : rect(edge, 0, 0.76, 1.14),
-    iron,
+    lip,
     detail ? 62 : 31,
     0.34,
   )
@@ -1101,6 +1101,55 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
     if (detail && top > y)
       for (let j = 0; j < 7; j++)
         block(j ? (edge * j) / 7 : 0.113, y, z, j ? 0.45 : 0.226, top - y, 0.23, 0x263335)
+    if (detail && top - y > 1.5) {
+      // Across each rib gap the diagonals cross one another, not the front
+      // openings. Offset the two webs longitudinally so their faces touch.
+      const beam = 0x767a79
+      block(edge / 2, top - 0.293, z, edge, 0.16, 0.267, beam)
+      for (let j = 0; j < 7; j++) {
+        const left = (edge * j) / 7,
+          right = (edge * (j + 1)) / 7
+        const lo = y + 0.089,
+          hi = top - 0.175
+        const across = right - left,
+          up = hi - lo
+        const f = 0.068 / Math.hypot(across, up)
+        for (const side of [-1, 1]) {
+          const dx = -side * up * f,
+            dy = across * f
+          const d = z + side * 0.049
+          strip(
+            [left, right].map((x, end) => {
+              const h = side > 0 === end > 0 ? hi : lo
+              return [
+                [x - dx, h - dy, d - 0.051],
+                [x + dx, h + dy, d - 0.051],
+                [x + dx, h + dy, d + 0.051],
+                [x - dx, h - dy, d + 0.051],
+              ] as Point[]
+            }),
+            beam,
+          )
+        }
+        // Triangular gussets are clearest behind the last pilasters.
+        for (const side of [-1, 1]) {
+          const x = side > 0 ? left : right
+          strip(
+            [-0.115, 0.115].map((d) => {
+              const section: Point[] = [
+                [x, lo - 0.045, z + d],
+                [x + side * 0.44, lo - 0.045, z + d],
+                [x, lo + 0.42, z + d],
+              ]
+              return side > 0 ? section : section.reverse()
+            }),
+            beam,
+            true,
+            true,
+          )
+        }
+      }
+    }
   }
   if (!detail) return
   // Four bosses per bay. A raised sinusoidal ribbon links the castings.
@@ -1269,6 +1318,52 @@ function spandrels(
         mask(h, a)
         shell(20.257, h - 0.728, a, 0.507, 0.277, brass)
       } else {
+        // Below the shell a recessed, flaring support bridges the two
+        // volutes. Michel Petit's frontal detail separates it from the ties.
+        const flare = (offset: number) =>
+          a + offset * ((i === 0 || i === 31) && a * offset > 0 ? 0.75 : 1)
+        strip(
+          [
+            [-1.394, 0.216, 20.221],
+            [-1.338, 0.242, 20.247],
+            [-1.297, 0.23, 20.243],
+            [-1.267, 0.219, 20.222],
+            [-1.153, 0.243, 20.246],
+            [-1.036, 0.329, 20.262],
+            [-0.946, 0.431, 20.265],
+            [-0.752, 0.442, 20.254],
+            [-0.644, 0.269, 20.201],
+          ].map(
+            ([dy, w, x]) =>
+              [
+                [20.003, h + dy, flare(-w)],
+                [20.152, h + dy, flare(-w)],
+                [x, h + dy, flare(-w * 0.772)],
+                [x + 0.01, h + dy, a],
+                [x, h + dy, flare(w * 0.772)],
+                [20.152, h + dy, flare(w)],
+                [20.003, h + dy, flare(w)],
+              ].reverse() as Point[],
+          ),
+          iron,
+          true,
+          true,
+        )
+        lathe(
+          20.23,
+          h,
+          a,
+          [
+            [-0.958, 0.049, 0.46],
+            [-0.881, 0.092, 0.86],
+            [-0.814, 0.14, 0.93],
+            [-0.766, 0.12, 0.47],
+            [-0.685, 0.083, 0.34],
+          ],
+          porcelain,
+          8,
+          0.882,
+        )
         shell(20.239, h - 0.738, a, 0.524, 0.267, brass)
         rosette(20.309, h - 0.733, a, 0.14, brass, true)
       }
@@ -1278,8 +1373,8 @@ function spandrels(
         for (let k = 0; k < 3; k++) {
           leaf(20.271, h - 1.37, a, 0.097 * (k - 1), s * (k === 1 ? 0.151 : 0.113), 0.046, brass)
           leaf(
-            20.237,
-            h - 0.752,
+            20.298,
+            h - 0.798,
             a + s * 0.304,
             0.061 * (k - 1) - 0.087,
             s * (0.341 + 0.033 * k),
@@ -1292,20 +1387,20 @@ function spandrels(
           ribbon(h, a, s)
         } else {
           tendril(
-            20.28,
+            20.311,
             h,
             a,
             s,
             [
               [-0.74, 0.121, 0.053],
-              [-0.905, 0.217, 0.076],
-              [-0.99, 0.236, 0.064],
-              [-1.051, 0.193, 0.076],
+              [-0.905, 0.24, 0.091],
+              [-0.99, 0.248, 0.082],
+              [-1.051, 0.19, 0.089],
               [-1.062, 0.145, 0.091],
               [-1.091, 0.107, 0.068],
               [-1.149, 0.114, 0.056],
               [-1.174, 0.172, 0.04],
-              [-1.19, 0.216, 0.014],
+              [-1.19, 0.216, 0.021],
             ],
             brass,
           )
@@ -1313,7 +1408,8 @@ function spandrels(
         clasp(h, a, s, 0, face)
         if (!face) clasp(h, a, s, 1, false)
         volute(h - 1.451, a + s * 0.288, s)
-        leaf(20.199, h - 1.432, a + s * 0.041, -0.133, 0.149 * s, 0.047, brass)
+        leaf(20.244, h - 1.432, a + s * 0.041, -0.152, 0.139 * s, 0.067, brass)
+        leaf(20.233, h - 1.413, a + s * 0.041, -0.081, 0.174 * s, 0.053, brass)
         lathe(
           20.033,
           h,
@@ -1361,35 +1457,25 @@ function spandrels(
     const path = (t: number) => road(t) - 0.763 - sag * (1 - (((t - z) * 2) / ironPitch) ** 2)
     if (detail) {
       drape(z, ironPitch / 2, path, i % 2 ? 1 : -1)
-      // Inner diagonal and horizontal ties visible between the outer pilasters.
+      // Uprights and a low tie are visible between the outer pilasters.
       const lo = ribTop(z) - 0.14,
         hi = road(z) - 0.83
       if (hi - lo > 1.55) {
-        // The intermediate upright and the two ends of the thin tie
-        // share a plane just inside the outer post (751, x 5850–6670).
+        // A narrow, flanged upright midway between pilasters, and a
+        // longitudinal tie just behind it. Rol 751, x 5990–6170.
         const web = 19.55
-        block(web, lo, z, 0.133, hi - lo, 0.127, iron)
-        block(web, lo - 0.048, z, 0.226, 0.139, 0.186, shadow)
-        for (const side of [-1, 1]) {
-          const t = z + (side * ironPitch) / 2
-          const start = ribTop(t) - 0.14
-          sweep(
-            rect(web, 0, 0.122, 0.201),
-            Math.min(z, t),
-            Math.max(z, t),
-            1,
-            (q) => start + ((hi - start) * (q - t)) / (z - t),
-            0x354541,
-          )
-        }
+        block(web, lo, z, 0.121, hi - lo, 0.115, lip)
+        for (const side of [-1, 1]) block(web + side * 0.06, lo, z, 0.024, hi - lo, 0.157, iron)
+        block(web, lo - 0.048, z, 0.226, 0.16, 0.213, shadow)
         sweep(
-          rect(web, -0.032, 0.068, 0.064),
+          rect(19.455, -0.037, 0.104, 0.074),
           a,
           b,
           1,
           (q) => (road(q) - 0.83 + ribTop(q) - 0.14) / 2,
-          shadow,
+          0x535956,
         )
+        block(web, (hi + lo) / 2 - 0.117, z, 0.218, 0.234, 0.217, iron)
       }
     } else sweep(rect(20.182, -0.204, 0.33, 0.408), a, b, 5, path, iron)
   }
@@ -1410,7 +1496,7 @@ export function visibleIron(camera: T.Camera) {
 }
 
 export function bridgeIron(scene: T.Scene) {
-  const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.39 })
+  const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.63, metalness: 0.046 })
   metal.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 castingPosition;\n' +
@@ -1452,13 +1538,13 @@ export function bridgeIron(scene: T.Scene) {
     // The gold-leaf colour has a distinct red to blue ratio even
     // in the recesses. Keep one material and draw for both finishes.
     float gold=step(vColor.b*2.2,vColor.r);
-    roughnessFactor+=.11*stain+.14*grit+.093*pit-.196*gold;
+    roughnessFactor+=.11*stain+.14*grit+.093*pit-.288*gold;
     `,
         )
         .replace(
           '#include <metalnessmap_fragment>',
           `#include <metalnessmap_fragment>
-          metalnessFactor=mix(.375,.878,gold);`,
+          metalnessFactor=mix(.046,.925,gold);`,
         )
   }
   for (const layer of [closeCity, underBridge, reflectedCity]) {
