@@ -1108,6 +1108,7 @@ body.immersive #pad[hidden] {
   position: fixed;
 }
 #pair span {
+  white-space: nowrap;
   font-size: 13px;
   letter-spacing: 0.03em;
 }
@@ -1133,9 +1134,6 @@ body.immersive #pad[hidden] {
   outline: 1px solid #ffffff22;
 }
 @media (max-width: 740px) {
-  .paired #pair:not([hidden]) {
-    top: 112px;
-  }
   #pair span {
     font-size: 12px;
   }
@@ -1150,6 +1148,19 @@ body.immersive #pad[hidden] {
 }
 .paired header {
   background: var(--ink);
+  height: var(--top);
+  padding-bottom: 0;
+}
+@media (max-width: 760px) {
+  .paired header {
+    padding-bottom: 16px;
+  }
+}
+@media (max-height: 640px) {
+  #pair span {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
 }
 #pair #otherPlate {
   color: var(--sand);

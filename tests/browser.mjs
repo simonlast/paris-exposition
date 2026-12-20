@@ -151,6 +151,25 @@ async function exercise(mobile) {
   assert.ok(await page.isHidden('#pad'))
   await shot('match')
   if (!mobile) assert.match(await reloadView(), /match=A45530/)
+  // Both the top edge of a portrait scan and its caption can be hidden by
+  // the immersive header while the two image rectangles still match.
+  for (const id of ['A45530', 'A47154', 'A47195']) {
+    if (id !== 'A45530') await click('#otherPlate')
+    await page.locator('#original').evaluate((img) => img.decode())
+    const [header, caption, photo, label, render, button] = await Promise.all(
+      ['header', '#historical', '#original', '#rendered', '#view', '#fromHere'].map((s) =>
+        page.locator(s).boundingBox(),
+      ),
+    )
+    assert.ok((await page.textContent('#historical')).includes(id))
+    assert.ok(caption.y >= header.y + header.height)
+    assert.ok(caption.y + caption.height <= photo.y)
+    assert.ok(label.y >= (mobile ? photo.y + photo.height : header.y + header.height))
+    assert.ok(label.y + label.height <= render.y)
+    assert.ok(render.y + render.height <= button.y)
+    assert.equal(photo.width, render.width)
+    assert.equal(photo.height, render.height)
+  }
   await click('#fromHere')
   assert.ok(await page.isHidden('#pair'))
   assert.ok(await page.isVisible('#view'))

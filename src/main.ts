@@ -58,7 +58,11 @@ function resizePair() {
     const left = x + (stacked ? 0 : i * (w + 12)),
       py = y + (stacked ? i * (h + 32) : 0)
     Object.assign(pane.style, { left: left + 'px', top: py + 'px', width: w + 'px', height: h + 'px' })
-    Object.assign(el(i ? 'rendered' : 'historical').style, { left: left + 'px', top: py - 24 + 'px' })
+    const label = el(i ? 'rendered' : 'historical')
+    label.style.top = py - 24 + 'px'
+    // On short landscape screens, let wide captions extend away from the centre gap.
+    const overflow = Math.max(0, label.offsetWidth - w)
+    label.style.left = Math.round(left - overflow * (stacked ? 0.5 : 1 - i)) + 'px'
   }
 }
 function leavePair() {

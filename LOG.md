@@ -38,3 +38,9 @@ The Acropole opening now has angled glass faces, projecting plinths, shelves, sm
 `npm run compare` records all three full-frame pairs. The seven selected landmarks per plate give RMS errors of 0.62% for A47195, 1.32% for A45530 and 1.04% for A47154, relative to scan width. These are fit residuals. They say nothing about the accuracy of a letter or ornament between anchors. Check those close up, then move sideways to inspect their depth. Recheck the foreground curb and the visibility of the bridge pylon in A47154 before refining distant decoration.
 
 The mobile walking pad could obscure a comparison even after being hidden. The touch test now checks both stacking order and pad visibility. New geometry tests check depth and finite normals. See [bridge notes](research/bridge.md) for the evidence, assumptions and review cameras.
+
+### Caption clipping on phones
+
+A 390 × 844 capture at 3× pixel density showed the opaque header covering the first caption and part of A47195. The two image boxes were still equal. The comparison now reserves the actual header height and lets long captions extend outwards in landscape. Cycled through all three plates at eight viewport sizes from 320 × 568 to 1440 × 900. All 24 layouts passed after the fix. The desktop and touch browser suites now exercise **Next photo** through all three views and check the edges against the header, both captions and the walking button.
+
+For rechecking movement, copy the comparison link, reopen it, choose **Walk from here** and copy the new link. The first two ground coordinates must be identical. Moving forward must change them. This passed locally for each scene using both keyboard and emulated touch.
