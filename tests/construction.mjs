@@ -39,17 +39,30 @@ try {
               row[section] = performance.now() - start
             },
           }
-          const [{ Scene }, { district }, { streetMaterials }, { loadGilding }, { foliageTexture }] =
-            await Promise.all([
-              import('/node_modules/three/build/three.module.js'),
-              import('/src/district.ts'),
-              import('/src/streetMaterials.ts'),
-              import('/src/gilding.ts'),
-              import('/src/foliage.ts'),
-            ])
+          const [
+            { Scene },
+            { district },
+            { streetMaterials },
+            { loadGilding },
+            { foliageTexture },
+            { beginIron },
+          ] = await Promise.all([
+            import('/node_modules/three/build/three.module.js'),
+            import('/src/district.ts'),
+            import('/src/streetMaterials.ts'),
+            import('/src/gilding.ts'),
+            import('/src/foliage.ts'),
+            import('/src/ironTask.ts'),
+          ])
+          const startBuild = performance.now()
+          const iron = beginIron()
           const [m, g, t] = await Promise.all([streetMaterials(), loadGilding(), foliageTexture()])
           const scene = new Scene()
-          district(scene, m, t, g)
+          district(scene, m, t, g, iron.layers)
+          const built = performance.now()
+          await iron.finish()
+          row['iron wait'] = performance.now() - built
+          row['assets + construction'] = performance.now() - startBuild
           if (
             !scene.getObjectByName('Western passage') ||
             !scene.getObjectByName('North landing bollard')

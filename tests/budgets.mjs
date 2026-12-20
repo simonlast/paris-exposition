@@ -16,6 +16,7 @@ export const ceilings = {
 const startupLimits = {
   setup: 200,
   city: 100,
+  'city + iron wait': 100,
   street: 420,
   'light data': 40,
   'first submit': 1250,
@@ -58,6 +59,8 @@ function profile(report, route = 'DELZA approach') {
   }
   const startup = {
     ...report.startup,
+    // Charge the exposed worker wait against the same construction limit.
+    'city + iron wait': report.startup.city + report.startup['iron wait'],
     'first submit': frames[0].submit,
     'sun shadow': frames[0].cpu['sun shadow'],
   }

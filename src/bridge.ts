@@ -1,6 +1,6 @@
-import type { Scene } from 'three'
+import type { Scene, BufferGeometry } from 'three'
 import { bridgeKey } from './bridgeKey.ts'
-import { bridgeIron } from './bridgeIron.ts'
+import { attachIron, castIron } from './bridgeIron.ts'
 import { drift } from './bridgeSurvey.ts'
 import { deck, deckSlope, pylons } from './model.ts'
 import { groundBox, box, group, drum, oval, beam, both, dark, gold } from './kit.ts'
@@ -49,12 +49,16 @@ function fame() {
   beam(0, 1.53, 0.7, 1, 2.5, 0.4, 0.16, 0.18, gold)
 }
 export function bridge(scene: Scene) {
+  assembleBridge(scene, castIron())
+}
+
+export function assembleBridge(scene: Scene, iron: BufferGeometry[]) {
   for (let z = -70; z < 70; z += 2) {
     const y = deck(0, z + 1)
     box(drift * (z + 1), y - 0.87, z + 1, 40, 0.87, 2.03, 0xc4afa0, 0, deckSlope(z + 1))
     box(0, y + 0.005, z + 1, 15, 0.016, 2.04, 0xb6a48d, 0, deckSlope(z + 1))
   }
-  bridgeIron(scene)
+  attachIron(scene, iron)
   bridgeKey(scene)
 
   for (const { x, z, rot } of pylons)

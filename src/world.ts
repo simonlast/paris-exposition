@@ -1,3 +1,4 @@
+import { beginIron } from './ironTask'
 import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
@@ -27,6 +28,7 @@ import { rad, groundHeight, pavilionContact, type View } from './model'
 
 export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.PerspectiveCamera) => void) {
   probe?.begin('assets')
+  const iron = beginIron()
   const [finishes, visibility, leaves, shelter, gilding] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
@@ -85,7 +87,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     finishes,
     leaves,
     gilding,
+    iron.layers,
   )
+  probe?.begin('iron wait')
+  await iron.finish()
+  probe?.end()
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)

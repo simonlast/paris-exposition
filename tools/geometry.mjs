@@ -33,7 +33,7 @@ try {
   globalThis.window = {}
   const { district: build } = await mod('district')
   const full = new T.Scene()
-  const { updateLamps } = build(full, m, new T.Texture(), forms)
+  const { updateLamps } = build(full, m, new T.Texture(), forms, (await mod('bridgeIron')).castIron())
   const { shopLighting } = await mod('shopLighting')
   const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
   shopLighting(

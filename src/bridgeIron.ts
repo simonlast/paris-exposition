@@ -2433,7 +2433,23 @@ export function bridgeCasting(layer: number, web: Selection | null = access.sele
   return castingSide.geometry(layer === underBridge && web ? web : undefined)
 }
 
+export function castIron() {
+  return castingLayers.map(([key, layer]) => {
+    const geometry = bridgeCasting(layer)
+    const bytes = atob(access[key])
+    if (bytes.length !== geometry.attributes.position.count) throw Error('Stale iron access bake')
+    const exposure = new Uint8Array(bytes.length)
+    for (let i = 0; i < bytes.length; i++) exposure[i] = bytes.charCodeAt(i)
+    geometry.setAttribute('access', new T.BufferAttribute(exposure, 1, true))
+    return geometry
+  })
+}
+
 export function bridgeIron(scene: T.Scene) {
+  attachIron(scene, castIron())
+}
+
+export function attachIron(scene: T.Scene, layers: T.BufferGeometry[]) {
   const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.63, metalness: 0.046 })
   metal.userData.deckShadow = true
   metal.onBeforeCompile = (shader) => {
@@ -2492,14 +2508,10 @@ export function bridgeIron(scene: T.Scene) {
           metalnessFactor=mix(.046,.925,gold);`,
         )
   }
-  for (const [key, layer] of castingLayers) {
+  for (let i = 0; i < castingLayers.length; i++) {
+    const layer = castingLayers[i][1]
     const detail = layer !== reflectedCity
-    const geometry = bridgeCasting(layer)
-    const bytes = atob(access[key])
-    if (bytes.length !== geometry.attributes.position.count) throw Error('Stale iron access bake')
-    const exposure = new Uint8Array(bytes.length)
-    for (let i = 0; i < bytes.length; i++) exposure[i] = bytes.charCodeAt(i)
-    geometry.setAttribute('access', new T.BufferAttribute(exposure, 1, true))
+    const geometry = layers[i]
     for (const side of [-1, 1]) {
       const mesh = new T.Mesh(geometry, metal)
       // The skew acts across the whole bridge, including the transverse

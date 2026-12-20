@@ -12,7 +12,7 @@ import { pylon } from './pylon'
 import { quayHall } from './quayHall'
 import { quay } from './quay'
 import { street } from './street'
-import { bridge } from './bridge'
+import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
@@ -24,9 +24,10 @@ export function district(
   finishes: Finishes,
   leaves: T.Texture,
   gilding: T.BufferGeometry[],
+  iron: T.BufferGeometry[],
 ) {
   probe?.begin('city')
-  bridge(scene)
+  assembleBridge(scene, iron)
   probe?.mark?.('bridge')
   const capitalMeshes: T.Mesh[] = []
   const updateLamps = bridgeLights(scene, capitalMeshes)

@@ -5,7 +5,7 @@ import { evaluate, evaluateWhole, summary } from './budgets.mjs'
 const trace = () => ({
   start: 0,
   end: 3000,
-  startup: { setup: 12, city: 12, street: 165, 'light data': 1 },
+  startup: { setup: 12, city: 12, 'iron wait': 1, street: 165, 'light data': 1 },
   frames: Array.from({ length: 180 }, (_, i) => ({
     time: (i * 1000) / 60,
     submit: 1.4,
@@ -107,4 +107,15 @@ test('Occluded river frames count for pacing and totals but have no river sample
     }
     assert.throws(() => run(report), /samples/)
   }
+})
+
+test('Parallel casting must include its wait in the city budget', () => {
+  const data = trace()
+  data.startup.city = 95
+  data.startup['iron wait'] = 5
+  assert.deepEqual(evaluate(data).failures, [])
+  data.startup['iron wait'] = 6
+  assert.deepEqual(evaluate(data).failures, ['city + iron wait missing or above 100 ms'])
+  delete data.startup['iron wait']
+  assert.deepEqual(evaluate(data).failures, ['city + iron wait missing or above 100 ms'])
 })

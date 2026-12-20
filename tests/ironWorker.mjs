@@ -1,0 +1,105 @@
+// node tests/ironWorker.mjs checks the synchronous source and a real worker.
+// After npm run build, add --built to check publication below the Pages prefix.
+import { chromium } from 'playwright'
+import { createServer, preview } from 'vite'
+import assert from 'node:assert/strict'
+
+const base = '/paris-exposition/'
+const config = { base, logLevel: 'error' }
+const built = process.argv.includes('--built')
+const app = built
+  ? await preview({
+      ...config,
+      preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
+    })
+  : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
+const browser = await chromium.launch({ channel: 'chrome' })
+
+async function checkTransfer(site) {
+  const page = await browser.newPage()
+  await page.route('**/probe.html', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Iron</title>' }),
+  )
+  await page.goto(site + 'probe.html')
+  const count = await page.evaluate(async () => {
+    const { beginIron } = await import('./src/ironTask.ts')
+    const { castIron } = await import('./src/bridgeIron.ts')
+    const job = beginIron()
+    const expected = castIron()
+    const slots = [...job.layers]
+    await job.finish()
+    if (expected.length !== slots.length) throw Error('Changed iron layer count')
+    const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength)
+    const fields = (g) => ({ ...g.attributes, index: g.index })
+    let total = 0
+    for (const [i, geometry] of expected.entries()) {
+      if (job.layers[i] !== slots[i]) throw Error('Worker replaced an attached geometry')
+      const output = fields(slots[i])
+      for (const [name, a] of Object.entries(fields(geometry))) {
+        const b = output[name]
+        if (
+          !b ||
+          b.normalized !== a.normalized ||
+          b.itemSize !== a.itemSize ||
+          b.array.constructor !== a.array.constructor ||
+          b.array.buffer.byteLength !== a.array.buffer.byteLength ||
+          b.array.byteLength !== a.array.byteLength
+        )
+          throw Error('Different iron layout ' + i + '/' + name)
+        const actual = bytes(b.array)
+        if (!bytes(a.array).every((v, j) => v === actual[j]))
+          throw Error('Different iron bytes ' + i + '/' + name)
+        total += actual.length
+      }
+    }
+    return total
+  })
+  assert.ok(count > 0)
+  console.log('Identical live iron bytes', count)
+}
+
+async function checkBuild(site) {
+  const page = await browser.newPage()
+  const workers = []
+  page.on('worker', (w) => workers.push(w.url()))
+  async function start() {
+    await page.goto(site)
+    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    return page.evaluate(
+      () =>
+        performance.getEntriesByType('resource').find((r) => r.name.includes('cast.worker-'))
+          ?.transferSize,
+    )
+  }
+  const cold = await start()
+  await page.goto('about:blank')
+  const warm = await start()
+  assert.equal(workers.length, 2)
+  assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
+  assert.equal(workers[0], workers[1])
+  assert.ok(cold > 0)
+  assert.equal(warm, 0)
+  console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
+  const failure = await browser.newPage()
+  let intercepted = false
+  await failure.route('**/cast.worker-*.js', (r) => {
+    intercepted = true
+    return r.abort()
+  })
+  await failure.goto(site)
+  await failure
+    .locator('#load')
+    .filter({ hasText: 'Unable to start 3D' })
+    .waitFor({ state: 'visible', timeout: 10000 })
+  assert.ok(intercepted)
+  console.log('Missing worker displays startup error')
+}
+
+try {
+  if (!built) await app.listen()
+  const site = app.resolvedUrls.local[0]
+  await (built ? checkBuild(site) : checkTransfer(site))
+} finally {
+  await browser.close()
+  await app.close()
+}
