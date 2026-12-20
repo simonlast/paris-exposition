@@ -367,9 +367,9 @@ M29 shipped as a study at [dafaf47cd01d](https://github.com/simonlast/paris-expo
 
 ## M30 · Light and stone at the western landings
 
-- [ ] Align the southwestern tablet, turned shafts, reveals and coping in Rol and Léon. Verify their contacts, looking through and across the stonework.
-- [ ] Seat the north post, board and five rail feet in the paving. Probe the contact, foreground and transition under the arch.
-- [ ] Test the southwest lining where the last roll turns away. Hold camera, sun and colour fixed and compare the brightness profile and close walk.
-- [ ] Review the cap and neck of the surveyed post at both landings. Identify estimated repeat details and omit the lines crossing the water.
-- [ ] Check relief continuity through the balusters on a frozen reverse flight. Reject improvements that smear the nearby stone, break cached sunlight or add a pacing problem.
+- [x] Align the southwestern tablet, turned shafts, reveals and coping in Rol and Léon. Verify their contacts, looking through and across the stonework.
+- [x] Seat the north post, board and five rail feet in the paving. Probe the contact, foreground and transition under the arch.
+- [x] Test the southwest lining where the last roll turns away. Hold camera, sun and colour fixed and compare the brightness profile and close walk.
+- [x] Review the cap and neck of the surveyed post at both landings. Identify estimated repeat details and omit the lines crossing the water.
+- [x] Check relief continuity through the balusters on a frozen reverse flight. Reject improvements that smear the nearby stone, break cached sunlight or add a pacing problem.
 - [ ] Profile city startup by construction stage on fresh pages. Keep the 100 ms ceiling. Re-run all image pairs, motion, resource checks, independent critiques and public QA before grading.

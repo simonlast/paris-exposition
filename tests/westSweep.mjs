@@ -170,6 +170,10 @@ try {
   // A 0.2% change at the readback size is 1,152 pixels. Track the more
   // diffuse component separately. Include isolated edge pixels in the mean.
   for (const { i, mean, percent } of result.stats) {
+    // Through the parapet the upper gallery can switch between two
+    // grids. At the three obliques, allow a few unstable edge pixels.
+    if (route === 'galley' && [5, 10, 15].includes(i))
+      assert.ok(percent < 0.02, 'Broad gallery pop at ' + i + ': ' + percent + '%')
     assert.ok(
       mean < 0.1 && percent < 0.2,
       'Revisit drift at ' + i + ': ' + JSON.stringify({ mean, percent }),

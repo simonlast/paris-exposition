@@ -19,6 +19,7 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
   const { widthSegments: w, heightSegments: h } = grid.parameters
   const coarse = new T.BufferGeometry()
   for (const [name, attr] of Object.entries(grid.attributes)) coarse.setAttribute(name, attr)
+  const { collapse: shift, target, normal: n, color: c } = grid.attributes
   const previous = grid.index && grids.get(grid.index)
   const shared =
     previous && previous.w === w && previous.h === h && previous.step === step ? previous.index : null
@@ -34,15 +35,35 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
         dy = Math.min(step, h - y),
         b = a + dy * (w + 1)
       if (!shared) index.push(a, b, a + dx, b, b + dx, a + dx)
-      for (let j = 0; j <= dy; j++)
-        for (let i = 0; i <= dx; i++) {
+
+      // Adjacent cells interpolate their common edge identically. Visit
+      // each omitted vertex once. Leave all shared vertices untouched.
+      for (let j = y ? 1 : 0; j <= dy; j++)
+        for (let i = x ? 1 : 0; i <= dx; i++) {
+          if ((i === 0 || i === dx) && (j === 0 || j === dy)) continue
           const u = i / dx,
-            v = j / dy
-          const first = u + v <= 1
-          sample.fromBufferAttribute(p, first ? a : b + dx).multiplyScalar(Math.abs(1 - u - v))
-          sample.addScaledVector(point.fromBufferAttribute(p, a + dx), first ? u : 1 - v)
-          sample.addScaledVector(point.fromBufferAttribute(p, b), first ? v : 1 - u)
-          sample.sub(point.fromBufferAttribute(p, a + i + j * (w + 1)))
+            v = j / dy,
+            first = u + v <= 1
+          const o = first ? a : b + dx,
+            l = a + dx,
+            k = a + i + j * (w + 1)
+          const q = Math.abs(1 - u - v),
+            r = first ? u : 1 - v,
+            s = first ? v : 1 - u
+          sample.fromBufferAttribute(p, o).multiplyScalar(q)
+          sample.addScaledVector(point.fromBufferAttribute(p, l), r)
+          sample.addScaledVector(point.fromBufferAttribute(p, b), s)
+          sample.sub(point.fromBufferAttribute(p, k))
+          if (shift) {
+            shift.setXY(k, sample.y, sample.z)
+            target.setXYZW(
+              k,
+              q * n.getX(o) + r * n.getX(l) + s * n.getX(b),
+              q * n.getY(o) + r * n.getY(l) + s * n.getY(b),
+              q * n.getZ(o) + r * n.getZ(l) + s * n.getZ(b),
+              q * c.getX(o) + r * c.getX(l) + s * c.getX(b),
+            )
+          }
           delta.x = Math.max(delta.x, Math.abs(sample.x))
           delta.y = Math.max(delta.y, Math.abs(sample.y))
           delta.z = Math.max(delta.z, Math.abs(sample.z))
@@ -74,6 +95,7 @@ type Level = {
   coarse: T.BufferGeometry
   error: number
   low: boolean
+  transfer?: T.InstancedBufferAttribute
 }
 export function detailSet(scene: T.Scene) {
   const levels: Level[] = []
@@ -82,7 +104,7 @@ export function detailSet(scene: T.Scene) {
   function register(mesh: T.InstancedMesh, row: number, tiny: boolean) {
     walls.register(mesh)
     const layer = reflectedRow(row)
-    const full = mesh.geometry
+    let full = mesh.geometry
     const level = lower(full, tiny)
     bounds(mesh, level?.coarse)
     if (!level) {
@@ -90,6 +112,25 @@ export function detailSet(scene: T.Scene) {
       return
     }
     const { coarse, delta } = level
+    // Batch spheres can span several shop bays. Use the same nearest
+    // depth for the transition and the index choice. Keep the vertex
+    // arrays shared. Only the scalar weight belongs to this batch.
+    let transfer: T.InstancedBufferAttribute | undefined
+    if (full.attributes.collapse) {
+      const still = coarse.attributes.handoff
+      if (still instanceof T.InstancedBufferAttribute)
+        still.meshPerAttribute = Math.max(still.meshPerAttribute, mesh.count)
+      const view = new T.BufferGeometry()
+      view.index = full.index
+      view.attributes = { ...full.attributes }
+      view.boundingBox = full.boundingBox
+      if (!full.boundingSphere) full.computeBoundingSphere()
+      view.boundingSphere = full.boundingSphere
+      transfer = new T.InstancedBufferAttribute(new Float32Array(1), 1, false, mesh.count)
+      view.setAttribute('handoff', transfer)
+      mesh.geometry = view
+      full = view
+    }
     const other = new T.InstancedMesh(coarse, mesh.material, mesh.count)
     other.instanceMatrix = mesh.instanceMatrix
     other.instanceColor = mesh.instanceColor
@@ -105,7 +146,7 @@ export function detailSet(scene: T.Scene) {
       error = Math.max(error, scale.setFromMatrixScale(matrix).multiply(delta).length())
     }
     mesh.computeBoundingSphere()
-    levels.push({ mesh, full, coarse, error, low: false })
+    levels.push({ mesh, full, coarse, error, low: false, transfer })
   }
   // A crop changes the effective focal length, even at constant eye distance.
   // Hysteresis avoids alternating indices at the boundary on small movements.
@@ -117,9 +158,30 @@ export function detailSet(scene: T.Scene) {
       const bounds = entry.mesh.boundingSphere!
       const near = forward.dot(bounds.center) - origin - bounds.radius
       const px = (focal * entry.error) / Math.max(eye.near, near)
-      entry.low = px < (entry.low ? 1 : 0.8)
+      // The vertical casts arrive at the reduced surface at 0.86px.
+      // Keep a deadband before swapping indices to avoid tiny jitters.
+      const restore = entry.transfer ? 0.86 : 1
+      if (entry.transfer) {
+        const weight = Math.fround(1 - T.MathUtils.smoothstep(px, restore, 1.025))
+        if (entry.transfer.getX(0) !== weight) {
+          entry.transfer.setX(0, weight)
+          entry.transfer.needsUpdate = true
+        }
+      }
+      entry.low = px < (entry.low ? restore : 0.8)
       entry.mesh.geometry = entry.low ? entry.coarse : entry.full
     }
   }
   return { register, select }
+}
+
+// On the vertical casts X is already linear. Fold only omitted vertices'
+// Y and Z, ambient and normals toward the triangles replacing them.
+// The reduced and full topologies retain the same vertex buffers.
+export function folding(grid: T.PlaneGeometry) {
+  const count = grid.attributes.position.count
+  grid.setAttribute('collapse', new T.BufferAttribute(new Int16Array(2 * count), 2, true))
+  grid.setAttribute('target', new T.BufferAttribute(new Int8Array(4 * count), 4, true))
+  grid.setAttribute('handoff', new T.InstancedBufferAttribute(new Float32Array(1), 1))
+  return grid
 }

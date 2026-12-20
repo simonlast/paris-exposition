@@ -189,7 +189,7 @@ export function archRelief(
     p = g.attributes.position
   const slopes = cheek ? new Float32Array(2 * p.count) : undefined
   const N = pattern.parameters.widthSegments
-  const tint = new T.BufferAttribute(new Float32Array(p.count * 3), 3)
+  const tint = new T.BufferAttribute(new Uint8Array(p.count * 3), 3, true)
   g.setAttribute('color', tint)
   for (let i = 0; i < p.count; i++) {
     const u0 = p.getX(i) + 0.5

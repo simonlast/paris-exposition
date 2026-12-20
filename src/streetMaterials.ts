@@ -147,6 +147,34 @@ export async function streetMaterials() {
   relief.onBeforeCompile = stucco.onBeforeCompile
   relief.vertexColors = true
   relief.shadowSide = T.DoubleSide
+  // Blend the geometry and lighting of the carved surfaces before the
+  // index change. A zero target marks shared vertices. Reflections
+  // reuse only these. The shadow pass retains the original depth mesh.
+  const fold = relief.clone()
+  fold.customProgramCacheKey = () => 'carved-grid'
+  fold.onBeforeCompile = (s, r) => {
+    stoneFinish(s, r)
+    s.vertexShader =
+      'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
+      s.vertexShader
+        .replace(
+          '#include <uv_vertex>',
+          `
+        float weight=step(.001,target.w)*handoff;
+        vec2 shift=collapse*weight;
+        #include <uv_vertex>`,
+        )
+        .replace('sheet=uv*span.xy;', 'sheet=(uv+vec2(0.,shift.x))*span.xy;')
+        .replace(
+          '#include <color_vertex>',
+          'vColor=vec4(instanceColor*mix(color.x,target.w,weight),1.);',
+        )
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
+        )
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
+  }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
     roughness: 0.35,
@@ -265,6 +293,7 @@ export async function streetMaterials() {
     opal,
     sky,
     relief,
+    fold,
     secondaryGlass,
     stone,
     gold,

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { refine } from '../src/renderer/surfaces.ts'
-import { reduceGrid, detailSet, reflectedRow } from '../src/renderer/detail.ts'
+import { reduceGrid, detailSet, reflectedRow, folding } from '../src/renderer/detail.ts'
 import { daylight } from '../src/renderer/daylight.ts'
 import { sunlight } from '../src/renderer/sunlight.ts'
 
@@ -145,4 +145,44 @@ test('Equal carving topology shares indices, never the estimated displacement', 
   assert.notEqual(closer.coarse.index, relief.coarse.index)
   assert.equal(closer.coarse.index.count, 3 * 4 * 6)
   assert.equal(relief.coarse.index.count, 2 * 3 * 6)
+})
+
+test('Cast response stays continuous through both index thresholds and leaves reflections fixed', () => {
+  const scene = new T.Scene(),
+    levels = detailSet(scene)
+  const g = folding(new T.PlaneGeometry(1, 1, 64, 60))
+  g.attributes.position.setZ(66, 0.05)
+  g.setAttribute(
+    'color',
+    new T.BufferAttribute(new Uint8Array(3 * g.attributes.position.count).fill(255), 3, true),
+  )
+  const mesh = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 1)
+  scene.add(mesh)
+  levels.register(mesh, 1, false)
+  const fine = mesh.geometry,
+    mirror = scene.children[1].geometry
+  const weight = fine.attributes.handoff
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  function at(px) {
+    eye.position.z =
+      mesh.boundingSphere.center.z +
+      mesh.boundingSphere.radius +
+      (eye.projectionMatrix.elements[5] * 300 * 0.05) / px
+    eye.updateMatrixWorld()
+    levels.select(eye, 600)
+    assert.equal(mirror.attributes.handoff.getX(0), 0)
+    return mesh.geometry
+  }
+  assert.equal(at(1.04), fine)
+  assert.equal(weight.getX(0), 0)
+  assert.equal(at(0.94), fine)
+  assert.ok(weight.getX(0) > 0.4 && weight.getX(0) < 0.6)
+  assert.equal(at(0.83), fine)
+  assert.equal(weight.getX(0), 1)
+  const version = weight.version
+  assert.equal(at(0.79), mirror)
+  assert.equal(at(0.83), mirror)
+  assert.equal(weight.version, version)
+  assert.equal(at(0.87), fine)
+  assert.ok(weight.getX(0) > 0.98)
 })

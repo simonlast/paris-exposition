@@ -4,6 +4,7 @@ import * as T from 'three'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
+import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
 import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
@@ -50,6 +51,7 @@ try {
   britishLantern(scene)
   street(scene, m)
   checkGalleryRoof(scene)
+  checkCastTransitions(scene)
   // A ray entering the transom from the west cannot come back to this row.
   const { reflectedRow } = await mod('renderer/detail')
   scene.updateMatrixWorld()

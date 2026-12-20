@@ -3,7 +3,7 @@ import { pairedShop } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
-import { detailSet } from './renderer/detail'
+import { detailSet, folding } from './renderer/detail'
 import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving } from './carving'
@@ -114,10 +114,10 @@ const cowl = casting(
 const panel = carving(),
   scroll = carving('scroll'),
   coffer = carving('coffer')
-const smallPanel = new T.PlaneGeometry(1, 1, 96, 60)
+const smallPanel = folding(new T.PlaneGeometry(1, 1, 96, 60))
 // The same carved field repeats along the street. Retain horizon
 // occlusion calculated from the full relief on the cheaper casting.
-const tint = new T.BufferAttribute(new Float32Array(smallPanel.attributes.position.count * 3), 3)
+const tint = new T.BufferAttribute(new Uint8Array(smallPanel.attributes.position.count * 3), 3, true)
 for (let i = 0; i < smallPanel.attributes.position.count; i++) {
   const x = i % 97,
     y = Math.floor(i / 97)
@@ -226,7 +226,7 @@ function block(
     if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
     else {
       const dx = paired && sign === 1 ? (index === 1 ? 0.266 : -1.037) : 0
-      put(smallPanel, m.relief, wall, dx, 4.936, 0.003, 2.754, 1.73, 0.74)
+      put(smallPanel, m.fold, wall, dx, 4.936, 0.003, 2.754, 1.73, 0.74)
     }
     if (paired) {
       pairedShop(put, m, glass, cube, plane, sign, index, text)
@@ -511,8 +511,8 @@ function block(
         put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + center + ':' + j, () => archRelief(opening, rim, j))
-        b.panelAt(face, m.relief, wall, 0, 0, 0)
+        const face = grid('rim:' + center + ':' + j, () => folding(archRelief(opening, rim, j)))
+        b.panelAt(face, m.fold, wall, 0, 0, 0)
       }
     }
   }
