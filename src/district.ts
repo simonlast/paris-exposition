@@ -135,7 +135,7 @@ export function district(
   probe?.end()
   probe?.begin('street')
   pylon(scene, finishes.stucco, gilding)
-  const passage = quay(scene, finishes.stucco)
+  const passage = quay(scene, finishes.stucco, finishes.landingSky)
   const reflectStreet = street(scene, finishes)
   probe?.end()
 

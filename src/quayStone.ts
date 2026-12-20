@@ -78,6 +78,7 @@ export class Masonry {
     g.setIndex(indices)
     g.computeVertexNormals()
     this.parts.push(g)
+    return g
   }
   turned(x: number, y: number, z: number, profile: Profile) {
     this.patch(16, profile.length - 1, (u, v) => {

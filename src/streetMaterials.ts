@@ -1,3 +1,4 @@
+import landingSkyURL from './landing-sky.png?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
 import linaSkyURL from './lina-sky.png?url'
@@ -48,6 +49,7 @@ export async function streetMaterials() {
     linaSky,
     fanSky,
     deckSky,
+    landingSky,
   ] = await Promise.all([
     scan('stucco', 0.24),
     scan('concrete_floor_worn_001', 1),
@@ -61,8 +63,9 @@ export async function streetMaterials() {
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
+    loader.loadAsync(landingSkyURL),
   ])
-  linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = 8
+  linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = landingSky.anisotropy = 8
   painted.colorSpace = T.SRGBColorSpace
   painted.anisotropy = 8
   sky.wrapS = T.RepeatWrapping
@@ -245,6 +248,7 @@ export async function streetMaterials() {
     linaSky,
     fanSky,
     deckSky,
+    landingSky,
     satin,
     smudge,
     marble,

@@ -4,6 +4,12 @@ import { northGate } from './northGate.ts'
 
 // Metres in the IGN four-cap frame. The outer stair string and rear walk
 // follow the bank b=z+.106x, the gate between them and the pylon turns SE.
+// The second vertex colour channel distinguishes the northern floor
+// from the western slabs and upright stone in the shared shading pass.
+function floorReceiver(g: T.BufferGeometry) {
+  const c = g.attributes.color
+  for (let i = 0; i < c.count; i++) c.setY(i, 2)
+}
 const floor = -5.95
 // Straight spring height plus an equal-area rectangle for the arch.
 const openingHeight = -4.5 - floor + (pi / 4) * 2.875
@@ -29,7 +35,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   const inside = new Masonry()
   // At 16 m the straight lining gives way to the skew. The eastern
   // opening lies at x +24.061, across the full width of the deck.
-  inside.patch(
+  const threshold = inside.patch(
     24,
     6,
     (u, t) => {
@@ -38,12 +44,13 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
     },
     true,
   )
+  floorReceiver(threshold)
   // The walk and the bore use different axes. Continue the outside stone
   // grain in the quay frame so the map and normal map cross the threshold.
   west.updateMatrix()
   root.updateMatrix()
   const frame = root.matrix.clone().invert().multiply(west.matrix)
-  const { position, uv } = inside.parts[0].attributes
+  const { position, uv } = threshold.attributes
   const p = new T.Vector3()
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i).applyMatrix4(frame)
@@ -151,7 +158,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   // constant world X plane of the arch to avoid a second overlapping floor.
   const end = 19.7
   const limit = (z: number) => (9.013 - Math.sin(bearing) * z) / Math.cos(bearing)
-  s.patch(16, 22, (u, t) => {
+  const pavement = s.patch(16, 22, (u, t) => {
     const z = (end - 0.235) * u
     // Bias unchanged sample count towards the steep gradient at the wall.
     const x = T.MathUtils.lerp(-35, limit(z), t * (2 - t))
@@ -159,6 +166,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
     const sky = floorExposure(run, 0, 2.875, openingHeight, 47.448)
     return [x, floor, z, 0.75, Math.min(sky, 0.48 + 0.52 * Math.min(1, z / 4))]
   })
+  floorReceiver(pavement)
   s.block(-13.94, -8.4, end, 42.12, 2.305, 0.44, 0, 0.71)
   for (let i = 0; i < 28; i++)
     s.block(-35 + (i + 0.5) * 1.504, -6.11, end, 1.504, 0.16, 0.52, 0.017, 0.93)

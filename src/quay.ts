@@ -1,3 +1,4 @@
+import { landing as chart } from './landing.ts'
 import { withBounce } from './renderer/vault.ts'
 import { quayWorks } from './quayWorks.ts'
 import { quayPipe } from './quayPipe.ts'
@@ -212,7 +213,7 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   stone.finish(scene, mat).name = 'Bridge bearings'
 }
 
-export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
+export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingSky: T.Texture) {
   const mouth = portal(scene, limestone)
   mouth.name = 'Western passage'
   const mat = limestone.clone()
@@ -220,11 +221,17 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   mat.normalScale.setScalar(0.46)
   mat.color.setRGB(0.96, 0.95, 0.925)
   mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
-      .replace(
-        '#include <map_fragment>',
-        `
+    shader.uniforms.landingSky = { value: landingSky }
+    shader.uniforms.landingChart = {
+      value: new T.Vector4(chart.x, chart.z, chart.width, -chart.height),
+    }
+    shader.fragmentShader =
+      'uniform sampler2D landingSky; uniform vec4 landingChart;\n' +
+      shader.fragmentShader
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
+        .replace(
+          '#include <map_fragment>',
+          `
        // The backing scan contains darker plaster. Retain its aggregate
        // and blend a broad, rotated stain field over the cut limestone.
        float baseStone = texture2D(map, vMapUv).g;
@@ -235,15 +242,28 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
        vec3 tint=vColor.g<0. ? vec3(.347,.345,.334) : vec3(.52,.51,.48);
        diffuseColor.rgb *= tint + vein*vec3(.9,1.,1.05);
       `,
-      )
-      .replace(
-        '#include <lights_fragment_end>',
-        `
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `
        #include <lights_fragment_end>
-       reflectedLight.indirectDiffuse*=vColor.b;
-       reflectedLight.indirectSpecular*=vColor.b;
+       // Floor exposure stores the large-scale horizon and bore. This
+       // short-range chart adds the shade of the nearest fixtures. Fade
+       // it out at the chart border. Derivatives cross primitive edges.
+       vec3 site=cameraPosition-vViewPosition*mat3(viewMatrix);
+       vec2 uvLanding=(site.xz-landingChart.xy)/landingChart.zw;
+       vec2 dx=dFdx(uvLanding),dy=dFdy(uvLanding);
+       float visibility=vColor.b;
+       if(vColor.g>1.5) {
+         vec2 inside=min(uvLanding,1.-uvLanding)*abs(landingChart.zw);
+         float edge=smoothstep(.0,1.,min(inside.x,inside.y));
+         float localSky=textureGrad(landingSky,uvLanding,dx,dy).r;
+         visibility*=mix(1.,localSky,edge);
+       }
+       reflectedLight.indirectDiffuse*=visibility;
+       reflectedLight.indirectSpecular*=visibility;
      `,
-      )
+        )
     withBounce(shader, true)
   }
   const pavement = new Masonry()

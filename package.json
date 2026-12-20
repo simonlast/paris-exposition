@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/browser.mjs",
-    "check": "npm run build && npm test && npm run test:geometry && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && npm run shelter -- --check && npm run test:e2e",
+    "check": "npm run build && npm test && npm run test:geometry && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && npm run shelter -- --check && npm run test:e2e",
     "repro": "node tools/repro.mjs",
     "trace": "playwright show-trace .test/repro/trace.zip",
     "bench": "node tests/benchmark.mjs",
