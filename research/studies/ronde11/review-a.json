@@ -1,0 +1,32 @@
+{
+  "reviewer": "Pavilion and bridge detail review",
+  "reference": "Rol 751 and the southwest comparisons 15, 40, handA, handB, handC and fish. Verified both V11 freeze digests.",
+  "verdict": "V11 is the strongest of these trials. The mouth and wrist separate, the shoulder drape reads from behind and the fish finally has a broad fan. The reaching hand, shoulder and fish head still read as assemblies in close view.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 2,
+      "evidence": "In all three hand views the thumb now rises alongside the mouth and leaves the nose visible. A shows the original elbow low with the forearm quite horizontal. V11 still raises the wrist into the cheek and straightens the inside of the elbow. In B the four regularly spaced fingers are visible from behind, where the original hand closes around foliage. In 15 the raised arm reaches the correct side of the staff, but the original forearm leans further away from the head and meets the wrist with a softer bend.",
+      "next": "Lower the wrist, model the uneven finger lengths around a continuous folded leaf, and raise the shoulder toward the cheek. Keep the mouth clear of the thumb."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 3,
+      "evidence": "In Rol the central collar now fills the previous broad opening below the loop and leaves a visible gap above the base. The standing figure still has a straight extended arm and the lifted foot on the left ends in a narrow downward point. In 40 the raised mantle now projects over the right shoulder, but a rounded gap remains between the mantle and trunk where the dark original drape fills most of the space.",
+      "next": "Soften the hanging ankle and taper the shoulder fold into the rib cage. Preserve the opening behind the staff hand visible in 15."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 2,
+      "evidence": "The fish fan spans much more of the original area and its rays meet behind the gill. Their spacing is too uniform and the dorsal triangle remains sharp. The cheek in the source has a convex folded plane under the eye. The raised straight border above a smooth round jaw loses it. The 15 collar has supporting evidence for a flared leaf mass, less for the exact pointed subdivisions.",
+      "next": "Curve the fin rays into an uneven perimeter, roll the mouth and gill into the head and broaden the collar leaves where photographed."
+    },
+    {
+      "label": "Multiple viewpoints",
+      "score": 3,
+      "evidence": "The hand correction survives both side angles and the closer frontal view. The collar and shoulder ridge help 15 and 40 without hiding the chain in Rol. At 40 the raised leg and jaw still lack the slight outward turn of the source. In C the staff and drapery do not yet show the continuous folds visible behind the forearm.",
+      "next": "Recheck the shoulder-to-garland path in A through C together and use 40 to constrain the outer edge of the foot."
+    }
+  ],
+  "uncertainty": "The small leaf, finger, fin and mantle contours are constrained mainly by later photographs. Rol cannot independently establish their number or depth. The neutral comparisons do not address the appearance of the finished material or light."
+}

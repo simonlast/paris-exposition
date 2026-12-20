@@ -1,0 +1,32 @@
+{
+  "reviewer": "pomone",
+  "reference": "Verified both g11-freeze.sha256 digests. Independent comparison of lineup11-rol, 15, 40, handA, handB, handC and fish.",
+  "verdict": "Retain V11 over V10 for the hand, raised arm, broadening of the pedestal and fan of the fish. The likeness remains partial at close range. Several exact forms are unsupported.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 2,
+      "evidence": "handA–C show a hand cupped round a leafy strand under the chin, bent across the chest. V11 moves the gesture down from the nose and fills the former pointed wrist. A large upright digit is still bare against the cheek, and the rounded elbow floats away from the lower shoulder line. In 15 the raised forearm has the correct inward bend and reaches the stem at approximately the right height. A wedge between the arm and drapery is too narrow.",
+      "next": "Tuck the thumb against the strand and carry the leaves through to the palm. Shape the elbow as a change of direction, with the upper arm pressing toward the cheek as in handB."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 3,
+      "evidence": "Rol supports the spread of the feet, lifted knee, diagonal stem and hanging loops. The corrected swollen collar and stepped roll fill some of V10's conspicuous empty space above the foot. The left figure's supporting lower leg still leans outward in 15 where the photograph curves back in. The gap under the dangling foot differs.",
+      "next": "Use 15 for the calf and the contact between the broad collar and base. Check these against the different overlap in 40 before changing the roll."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 2,
+      "evidence": "The broad ribbed fan, upright dorsal fin and folded cheeks in fish are well evidenced. V11 improves the fan dramatically. The source jaw is shorter and rougher with stacked gill folds. Its raised rear fin dips into a fork, unlike the straight comb at the top of V11. Leaf-like lobes around the shaft are supported by 15, but a regimented line of detached diamond motifs around the base is not.",
+      "next": "Vary the rays at the end of the fan, preserve the notch in the rear fin and push the head down into the lower folds. Avoid isolated repeating base ornaments without another view."
+    },
+    {
+      "label": "Multiple viewpoints",
+      "score": 3,
+      "evidence": "The hand revision reads consistently across three views and remains legible within 40. Both 15 and 40 show a cloth curl lifting off the shoulder. Its mass is warranted. The V11 cuff looks like a thick cylindrical band in 40 and two parallel rods trailing behind the lifted arm in 15. The exact number of trailing pleats is unresolved.",
+      "next": "Build the outer curl around the shoulder and verify the fold turns back on itself from 15, 40 and Rol. Keep a sliver of space between its tip and the nearby arm."
+    }
+  ],
+  "uncertainty": "Rol supports overall placement and gesture only. Most specific anatomical, drapery and fish details come from later photographs. The modern photographs do not verify their exact 1925 condition. The diagnostic views do not establish surface finish or lighting."
+}
