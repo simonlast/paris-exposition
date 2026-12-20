@@ -205,6 +205,7 @@ export async function streetMaterials() {
   const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
+    pomone: showcase(34.812, 105.652, { exposure: 0.68, blur: 0.89, fade: true }),
     acropole: showcase(8.18, -24.125, { exposure: 1 }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
@@ -303,7 +304,12 @@ export function shopGlass(side: number) {
 export function showcase(
   x: number,
   z: number,
-  { exposure, blur = 0, imperfections }: { exposure: number; blur?: number; imperfections?: T.Texture },
+  {
+    exposure,
+    blur = 0,
+    imperfections,
+    fade = false,
+  }: { fade?: boolean; exposure: number; blur?: number; imperfections?: T.Texture },
 ) {
   const curved = !!imperfections
   const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
@@ -368,6 +374,7 @@ export function showcase(
         : `
     gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));`
     }
+    ${fade ? 'gl_FragColor.a*=1.-smoothstep(28.,32.,distance(cameraPosition,centre));' : ''}
     #include <colorspace_fragment>
    }`,
   })

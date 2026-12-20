@@ -1,5 +1,5 @@
 import { gardenFinish } from './pomoneBeds.ts'
-import { pomoneSeats } from './pomoneSeats.ts'
+import { pomonePots, pomoneSeats } from './pomoneSeats.ts'
 import {
   LatheGeometry,
   CylinderGeometry,
@@ -9,7 +9,7 @@ import {
   type MeshStandardMaterial,
   Vector2,
 } from 'three'
-import { beam, box, group, relief } from './kit.ts'
+import { beam, box, group, relief, drum } from './kit.ts'
 import { pomoneSteps, pomoneArcade } from './model.ts'
 
 // A45587S and A47096S. The approach rises eastward. The stair, vessels
@@ -236,7 +236,7 @@ function arcade() {
 // swept back. Slat spacing and pivot hardware remain estimates.
 function foldingChairs() {
   for (const [x, z, bearing] of pomoneSeats)
-    group(x, x > 43 ? terrace : 0.008, z, bearing, () => {
+    group(x, x > 43 ? terrace : x > 35 && x < 41 ? 0.008 : 0, z, bearing, () => {
       const iron = 0x4e493d,
         ash = 0xac8861
       for (const sign of [-1, 1]) {
@@ -257,6 +257,21 @@ export function pomoneGarden(scene: Scene, leaves: Texture, stucco: MeshStandard
   stair()
   arcade()
   foldingChairs()
+  // Square vessels with the double pointed rib visible on the front.
+  for (const p of pomonePots) {
+    group(p.x, 0, p.z, -135, () => {
+      box(0, 0, 0, 1.095, 0.66, 1.095, 0x9f896c)
+      box(0, 0.66, 0, 1.123, 0.066, 1.123, 0xae9879)
+      box(0, 0.726, 0, 0.998, 0.015, 0.998, earth)
+      for (const direction of [0, 90, 180, 270])
+        group(0, 0, 0, direction, () => {
+          for (const y of [0.473, 0.561])
+            for (const s of [-1, 1])
+              beam(0, y, 0.556, s * 0.531, y - 0.149, 0.556, 0.021, 0.024, 0x816948)
+        })
+      drum(0, 0.727, 0, 0.047, p.top - p.height - 0.499, 0x564432, 8, 0.84)
+    })
+  }
   // Raised return at the far left of A45587S.
   box(35.298, 0, 121.489, 1.236, 0.687, 2.796, pale)
   box(35.298, 0.687, 121.489, 1.249, 0.021, 2.813, rim)

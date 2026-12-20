@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { OBB } from 'three/addons/math/OBB.js'
+import { closeCity, reflectedCity } from '../src/kit.ts'
 import { pomone } from '../src/pomone.ts'
 import { matches } from '../src/matches.ts'
 import { groundHeight, rad } from '../src/model.ts'
@@ -9,7 +10,11 @@ function build() {
   const scene = new T.Scene()
   pomone(
     scene,
-    { stucco: new T.MeshStandardMaterial(), bronze: new T.MeshStandardMaterial() },
+    {
+      stucco: new T.MeshStandardMaterial(),
+      glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
+      bronze: new T.MeshStandardMaterial(),
+    },
     new T.Texture(),
   )
   scene.updateMatrixWorld()
@@ -95,57 +100,104 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   assert.ok(orientations.size >= 25 && area > 18 && area < 5.34 * 4.35)
 })
 
-test('The open gate and its bent ribs connect to the left jamb', () => {
+for (const side of [-1, 1])
+  test('The open gate and all its ribs connect to jamb ' + side, () => {
+    const hall = build()
+    const jamb = [],
+      gate = []
+    const matrix = new T.Matrix4()
+    for (const mesh of hall.children) {
+      if (!(mesh.geometry instanceof T.BoxGeometry)) continue
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix)
+        const centre = new T.Vector3().setFromMatrixPosition(matrix)
+        if (
+          side * centre.x > 3 ||
+          side * centre.x < 2.56 ||
+          centre.z < 7.05 ||
+          centre.z > 9.45 ||
+          centre.y < 1.42 ||
+          centre.y > 4.17
+        )
+          continue
+        const size = new T.Vector3().setFromMatrixScale(matrix).multiplyScalar(0.5)
+        const obb = new OBB(
+          centre,
+          size,
+          new T.Matrix3().setFromMatrix4(new T.Matrix4().extractRotation(matrix)),
+        )
+        if (centre.z < 7.09) {
+          if (Math.abs(size.y - 1.39) < 0.0001) jamb.push(obb)
+        } else gate.push(obb)
+      }
+    }
+    assert.equal(jamb.length, 1)
+    assert.equal(gate.length, 67)
+    // Flood through oriented solids from the pivot. Coplanar but separated
+    // pieces can overlap in an axis-aligned box, particularly at this angle.
+    // Single-precision instance matrices leave tiny nonzero cross products
+    // between parallel axes. Allow 1e-6 in the SAT rotation coefficients.
+    // Independently verify both centreline endpoints of each rib piece.
+    const ribs = gate.filter((g) => g.halfSize.x < 0.02)
+    assert.equal(ribs.length, 62)
+    for (const rib of ribs) {
+      const axis = new T.Vector3().fromArray(rib.rotation.elements, 3)
+      for (const side of [-1, 1]) {
+        const point = rib.center.clone().addScaledVector(axis, side * (rib.halfSize.y - 0.00125))
+        assert.ok(
+          gate.some((g) => g !== rib && g.clampPoint(point, new T.Vector3()).distanceTo(point) < 0.0001),
+        )
+      }
+    }
+    const reached = new Set(jamb)
+    for (const piece of reached) {
+      for (const other of gate)
+        if (!reached.has(other) && piece.intersectsOBB(other, 1e-6)) reached.add(other)
+    }
+    assert.equal(reached.size, gate.length + 1)
+  })
+
+test('Exit open into the hall, entrance glazed, adjacent grille closed', () => {
   const hall = build()
-  const jamb = [],
-    gate = []
-  const matrix = new T.Matrix4()
-  for (const mesh of hall.children) {
-    if (!(mesh.geometry instanceof T.BoxGeometry)) continue
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix)
-      const centre = new T.Vector3().setFromMatrixPosition(matrix)
-      if (
-        centre.x < -3 ||
-        centre.x > -2.56 ||
-        centre.z < 7.05 ||
-        centre.z > 9.45 ||
-        centre.y < 1.42 ||
-        centre.y > 4.17
-      )
-        continue
-      const size = new T.Vector3().setFromMatrixScale(matrix).multiplyScalar(0.5)
-      const obb = new OBB(
-        centre,
-        size,
-        new T.Matrix3().setFromMatrix4(new T.Matrix4().extractRotation(matrix)),
-      )
-      if (centre.z < 7.09) jamb.push(obb)
-      else gate.push(obb)
-    }
+  function depth(x) {
+    const origin = new T.Vector3(x, 2.7, 8.3)
+    const ray = new T.Raycaster(
+      origin.applyMatrix4(hall.matrixWorld),
+      new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld),
+    )
+    return ray.intersectObject(hall)[0].distance
   }
-  assert.equal(jamb.length, 1)
-  assert.equal(gate.length, 54)
-  // Flood through oriented solids from the pivot. Coplanar but separated
-  // pieces can overlap in an axis-aligned box, particularly at this angle.
-  // Single-precision instance matrices leave tiny nonzero cross products
-  // between parallel axes. Allow 1e-6 in the SAT rotation coefficients.
-  // Independently verify both centreline endpoints of each rib piece.
-  const ribs = gate.filter((g) => g.halfSize.x < 0.02)
-  assert.equal(ribs.length, 50)
-  for (const rib of ribs) {
-    const axis = new T.Vector3().fromArray(rib.rotation.elements, 3)
-    for (const side of [-1, 1]) {
-      const point = rib.center.clone().addScaledVector(axis, side * (rib.halfSize.y - 0.00125))
-      assert.ok(
-        gate.some((g) => g !== rib && g.clampPoint(point, new T.Vector3()).distanceTo(point) < 0.0001),
-      )
-    }
+  assert.ok(depth(-1.54) > 12 && depth(-1.54) < 14, depth(-1.54))
+  assert.ok(depth(1.54) > 1.2 && depth(1.54) < 1.4)
+  assert.ok(depth(-0.7) > 1.2 && depth(-0.7) < 1.4)
+})
+test('Pomone glazing overlays cover five backed panes, leaving the exit open and the probe clear', () => {
+  const hall = build()
+  const transparent = hall.children.filter((mesh) => mesh.material.transparent)
+  assert.equal(transparent.length, 1)
+  const [surface] = transparent
+  assert.equal(surface.count, 5)
+  assert.ok(surface.layers.isEnabled(closeCity))
+  assert.ok(!surface.layers.isEnabled(reflectedCity))
+  assert.ok(!surface.layers.isEnabled(0))
+  const m = new T.Matrix4(),
+    ray = new T.Raycaster()
+  const hits = []
+  for (let i = 0; i < surface.count; i++) {
+    surface.getMatrixAt(i, m)
+    const p = new T.Vector3().setFromMatrixPosition(m)
+    assert.ok(p.z > 7.04 && p.z < 7.062)
+    hits.push(+p.x.toFixed(3))
+    const v = new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld)
+    ray.set(p.applyMatrix4(hall.matrixWorld), v)
+    ray.far = 0.026
+    const hitsBack = ray
+      .intersectObjects(hall.children)
+      .filter((hit) => hit.object.material.isMeshStandardMaterial)
+    assert.ok(hitsBack.length, 'No physical backing on glass ' + i)
   }
-  const reached = new Set(jamb)
-  for (const piece of reached) {
-    for (const other of gate)
-      if (!reached.has(other) && piece.intersectsOBB(other, 1e-6)) reached.add(other)
-  }
-  assert.equal(reached.size, gate.length + 1)
+  assert.deepEqual(
+    hits.sort((a, b) => a - b),
+    [-2.349, -0.721, 0.721, 1.54, 2.349],
+  )
 })

@@ -1,5 +1,6 @@
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
+import { closeCity } from './kit.ts'
 import { places, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
@@ -16,7 +17,7 @@ const wall = 0xd9cfbe,
   pane = 0x5d5e5c,
   frame = 0x826f55
 const both = [-1, 1]
-type Surfaces = Pick<Finishes, 'stucco' | 'bronze'>
+type Surfaces = Pick<Finishes, 'stucco' | 'bronze'> & { glass: Pick<Finishes['glass'], 'pomone'> }
 export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const site = places.find((p) => p.kind === 'pomone')!
   const hall = new T.Group()
@@ -34,14 +35,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // Estimated double surface reflection and the open portion of the sky seen
     // over the opposite gallery, which the distant daylight probe lacks.
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
-    float sky=smoothstep(.124,.327,ray.y);
-    reflectedLight.indirectSpecular*=mix(.86,5.9,sky);
+    float sky=smoothstep(.128,.523,ray.y);
+    reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
     reflectedLight.indirectSpecular+=sky*.044*vec3(1.,1.027,1.07);
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
     `,
     )
   }
-  const lead = new T.MeshStandardMaterial({ roughness: 0.42, metalness: 0.52 })
+  const door = finishes.glass.pomone.material
+  // Reuse one finish for the framing metal and the cast lead strips.
+  // The archive resolves relative tints more clearly than polish.
+  const lead = new T.MeshStandardMaterial({ roughness: 0.519, metalness: 0.467 })
   const leaf = new T.MeshStandardMaterial({
     alphaTest: 0.38,
     map: foliage,
@@ -99,13 +103,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     rz = 0,
   ) {
     const mat =
-      c === wall || c === lip || c === base
-        ? stone
-        : c === pane || c === 0x544f4c
-          ? glass
-          : c === steel
-            ? lead
-            : finishes.bronze
+      c === wall || c === lip || c === base ? stone : c === pane || c === 0x544f4c ? glass : lead
     place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
   }
   function drum(y: number, r: number, h: number, c: number) {
@@ -220,7 +218,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const sx = (0.008 * dx) / (right - left),
         sy = (0.008 * dy) / (upper - lower)
       n.set(-sx, -sy, 1).normalize()
-      const tone = 0.083 + 0.072 * Math.cos(2.42 * i)
+      const tone = 0.087 + 0.056 * Math.cos(2.42 * i)
       // Uneven rolled surfaces spread the highlight across adjacent pieces.
       n.set(n.x + 0.067 * dx, n.y + 0.074 * dy, n.z).normalize()
       for (const { x, y } of contour) {
@@ -257,32 +255,115 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     letters("ATELIER D'ART", 4.723, 1.97, 0.146, 7.116)
     letters('POMONE', 4.901, 1.958, 0.38, 7.116)
   }
-  function entrance() {
-    glasswork()
-    group(-1.54, 0, 0, 0, () => letters('SORTIE', 3.928, 0.84, 0.135, 7.093))
-    group(1.54, 0, 0, 0, () => letters('ENTREE', 3.928, 0.84, 0.135, 7.093))
-    // Open leaf at the left jamb. The other leaf is almost edge-on.
-    group(-2.61, 1.42, 7.1, -82, () => {
-      for (const y of [0, 2.69]) box(-1.1, y, 0, 2.24, 0.063, 0.07, frame)
-      for (const x of [-2.2, 0]) box(x, 0, 0, 0.063, 2.7, 0.07, frame)
-      // Parallel bent ribs on the open leaf turn upward to the head rail.
+  // At full scan resolution a sloping line and a stepped line alternate
+  // beside the open gates. Both continue around the outer tower returns.
+  function herringbone() {
+    for (const s of both) {
+      for (const wing of both) {
+        const x = s * 4.8 + wing * 1.66
+        group(x, 0, 8.5, -90 * wing, () => {
+          for (let i = 0; i < 3; i++) {
+            const high = 2.776 + i * 1.406
+            const low = high - 1.266
+            beam(-1.322, low, 0.007, -0.054, high, 0.007, 0.013, 0.015, 0xb9a487)
+            for (let j = 0; j < 6; j++) {
+              const a = -0.054 + 0.216 * j,
+                y = high - 0.211 * j
+              beam(a, y, 0.007, a + 0.018, y - 0.212, 0.007, 0.016, 0.016, 0xac946f)
+              beam(a + 0.018, y - 0.212, 0.007, a + 0.216, y - 0.211, 0.007, 0.016, 0.016, 0xac946f)
+            }
+            beam(-1.312, high + 0.011, 0.006, -0.055, low, 0.006, 0.011, 0.013, 0xc1af91)
+            beam(-0.055, low, 0.006, 1.231, high + 0.011, 0.006, 0.011, 0.013, 0xc1af91)
+          }
+        })
+      }
+    }
+  }
+  // Roux-Spitz figs. 26–27. The open left exit looks into the central
+  // hall. Only the enclosing shell and stepped reveals are evidenced.
+  // Furniture and illumination inside the hall are unknown.
+  function envelope() {
+    function inner(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
+      place(cube, stone, x, y + h / 2, z, w, h, d, c)
+    }
+    // Preserve the plan's central void with a pair of chamfered returns.
+    box(0, 1.42, -5.835, 14, 8.04, 2.33, wall)
+    box(0, 4.171, 6.886, 8.862, 5.289, 0.228, wall)
+    inner(0, 1.42, -4.57, 8.868, 8.04, 0.202, 0x201e22)
+    inner(0, 1.42, 1.145, 8.86, 0.028, 11.265, 0x443a2d)
+    for (const sign of both) {
+      box(sign * 5.712, 1.42, 1.165, 2.576, 8.04, 11.67, wall)
+      box(sign * 3.542, 1.42, 6.886, 1.764, 2.8, 0.228, wall)
+      inner(sign * 4.375, 1.42, 1.048, 0.1, 8.04, 11.433, 0x292626)
+      place(cube, stone, sign * 3.85, 5.44, -3.954, 0.104, 8.04, 1.574, 0x232122, (sign * Math.PI) / 4)
+      inner(sign * 3.54, 1.42, 6.712, 1.777, 2.8, 0.123, 0x312e28)
+      inner(sign * 2.62, 1.42, 6.858, 0.098, 2.75, 0.272, 0x534c40)
+      box(sign * 2.688, 1.42, 7.014, 0.034, 7.172, 0.054, casing)
+      box(sign * 2.729, 1.42, 7.009, 0.029, 7.172, 0.039, lip)
+    }
+    box(0, 8.551, 7.021, 5.48, 0.041, 0.057, casing)
+  }
+  function gate(s: number) {
+    // The right-hand gate nearly coincides with the line of sight to
+    // its jamb. A47152S resolves the opposite leaf and the low kick plate.
+    group(s * 2.61, 1.42, 7.1, s * 82, () => {
+      for (const y of [0, 2.69]) box(s * 1.1, y, 0, 2.24, 0.063, 0.07, frame)
+      for (const x of [s * 2.2, 0]) box(x, 0, 0, 0.063, 2.7, 0.07, frame)
+      box(s * 1.1, 0.048, 0, 2.16, 0.153, 0.036, casing)
       for (let i = 0; i < 5; i++) {
         const t = i * 0.211,
-          x = -2.004 + t
+          x = s * (2.004 - t)
         let X = x,
           Y = 1.59 - 0.111 * i
         beam(x, 0, 0, x, Y, 0, 0.031, 0.031, casing)
         for (let k = 1; k <= 9; k++) {
           const a = (k * Math.PI) / 18,
-            u = x + 0.979 * Math.sin(a),
+            u = x - s * 0.979 * Math.sin(a),
             v = Y + (2.702 - Y) * (1 - Math.cos(a))
           beam(X, Y, 0, u, v, 0, 0.03, 0.031, casing)
           X = u
           Y = v
         }
       }
+      // Diagonals beneath the curved ribs on the far side of A47152S.
+      // Scale and terminal shapes are provisional, especially on the right.
+      for (let i = 0; i < 4; i++) {
+        const x = s * (0.197 + i * 0.186)
+        beam(x, 0.168, 0.003, x + s * 0.54, 1.244, 0.003, 0.022, 0.022, casing)
+        beam(x + s * 0.54, 1.244, 0.003, x, 2.121, 0.003, 0.022, 0.022, casing)
+        beam(x, 2.121, 0.003, x, 2.718, 0.003, 0.022, 0.022, casing)
+      }
     })
-    box(0, 1.42, 7.016, 5.34, 2.78, 0.036, 0x544f4c)
+  }
+  function entrance() {
+    glasswork()
+    group(-1.54, 0, 0, 0, () => letters('SORTIE', 3.928, 0.84, 0.135, 7.093))
+    group(1.54, 0, 0, 0, () => letters('ENTREE', 3.928, 0.84, 0.135, 7.093))
+
+    for (const side of both) gate(side)
+    // A narrow mortise at each stop, and the deep threshold of the
+    // dark exit. Recess the material behind the return of the metal.
+    box(-1.54, 1.42, 6.893, 1.052, 0.034, 0.424, frame)
+    box(0, 1.42, 7.016, 0.83, 2.78, 0.036, 0x3b3632)
+    for (const s of both) {
+      for (const x of [1.067, 2.013]) {
+        box(s * x, 1.42, 6.98, 0.054, 2.21, 0.187, casing)
+        box(s * x, 1.42, 7.08, 0.022, 2.21, 0.041, frame)
+      }
+      box(s * 1.54, 3.553, 7.004, 0.981, 0.061, 0.17, casing)
+      box(s * 1.54, 3.662, 7.016, 0.978, 0.485, 0.034, 0x292825)
+      box(s * 1.54, 3.918, 7.066, 0.846, 0.182, 0.016, 0x191718)
+    }
+    box(1.54, 1.42, 7.035, 0.98, 2.18, 0.027, 0x212022)
+    // A reflective surface slightly in front of each solid glazing unit.
+    // Keep it in closeCity to exclude it from its own local sky capture.
+    place(frond, door, 1.54, 2.51, 7.051, 0.98, 2.18, 0.002, 0xffffff)
+    for (const s of both)
+      for (const x of [0.721, 2.349])
+        place(frond, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
+    box(1.54, 1.42, 7.06, 0.989, 0.191, 0.058, frame)
+    // The central brass panel has a darker bevel just inside each bar.
+    for (let j = -2; j <= 2; j++) box(j * 0.19 + 0.041, 1.42, 7.047, 0.033, 2.737, 0.041, casing)
     // The door lights catch different reflections in A47152S. Keep the
     // dark left aperture and set the neighbouring glazing in the metal frame.
     for (const side of both) {
@@ -296,7 +377,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           0.548,
           2.734,
           0.017,
-          x > 2 ? 0x585651 : 0x494947,
+          x > 2 ? 0x383735 : 0x2a2926,
           0.017 * side,
         )
         box(x * side, 3.614, 7.054, 0.548, 0.018, 0.036, frame)
@@ -304,15 +385,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(side * 1.544, 3.71, 7.045, 0.942, 0.362, 0.037, pane)
     }
     box(0, 1.42, 7.06, 0.845, 0.202, 0.08, steel)
+    // Slim metal stops and reflective side lights. The depth of
+    // these mouldings is inferred from the edge highlights.
     for (const s of both) {
-      box(s * 1.56, 1.42, 7.05, 1.04, 0.12, 0.07, frame)
+      for (const x of [0.476, 0.961, 2.124, 2.563]) {
+        box(s * x, 1.579, 7.053, 0.019, 2.498, 0.053, casing)
+        box(s * x + 0.014, 1.584, 7.069, 0.009, 2.488, 0.035, steel)
+      }
+      for (const x of [0.721, 2.349]) {
+        box(s * x, 1.42, 7.056, 0.516, 0.173, 0.054, casing)
+        box(s * x, 1.583, 7.084, 0.524, 0.012, 0.025, frame)
+      }
+      box(s * 2.665, 4.236, 7.062, 0.017, 4.298, 0.077, steel)
+      box(s * 1.544, 3.629, 7.095, 1.107, 0.041, 0.042, frame)
+      box(s * 1.54, 4.078, 7.083, 0.927, 0.021, 0.042, casing)
+    }
+    for (const s of both) {
       beam(0.425 * s, 1.86, 7.074, 1.025 * s, 2.44, 7.074, 0.023, 0.024, steel)
     }
     beam(1.06, 2.655, 7.078, 2.04, 1.69, 7.078, 0.031, 0.042, steel)
     box(0, 4.145, 7.069, 5.34, 0.059, 0.087, steel)
     for (let k = -2; k <= 2; k++) box(k * 0.19, 1.42, 7.055, 0.065, 2.78, 0.075, steel)
     for (const s of both) {
-      box(s * 1.54, 1.42, 7.045, 0.98, 2.18, 0.025, s < 0 ? 0x151412 : 0x544f4c)
       box(s * 1.54, 3.918, 7.063, 1.047, 0.021, 0.063, steel)
       box(s * 1.54, 3.6, 7.06, 1.04, 0.063, 0.08, steel)
       for (const x of [1.02, 2.06, 2.65]) box(x * s, 1.42, 7.064, 0.05, 2.78, 0.07, steel)
@@ -329,7 +423,25 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         box(s * x, y, z + 0.34, 2, top - y, 0.69, wall)
         box(s * x, top - 0.15, (z + 7) / 2, 3.48, 0.15, z - 6.86, casing)
         box(s * x, top - 0.15, z + 0.48, 2.08, 0.15, 0.59, casing)
-        box(s * x, Math.max(y, 4.26), z + 0.693, 1.53, top - Math.max(y, 4.26) - 0.13, 0.04, pane)
+        // The uppermost window of the right stair catches a pale group
+        // of lozenges. Assume individual uneven panes under the chevrons.
+        const sill = Math.max(y, 4.26)
+        for (let j = -2; j <= 2; j++) {
+          const a = 0.043 * Math.sin(j * 1.093 + s * 2.7 + y * 2.4)
+          place(
+            cube,
+            glass,
+            s * x + j * 0.305,
+            sill + (top - sill - 0.13) / 2,
+            z + 0.695,
+            0.305,
+            top - sill - 0.13,
+            0.016,
+            0x494843,
+            a,
+            0.006 * Math.cos(j + 2 * y),
+          )
+        }
 
         // Double folded chevrons. Three complete V’s are clear on the
         // left-hand first tier. The second and third landings catch the sky.
@@ -352,7 +464,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
                   glassFace,
                   0.017,
                   0.019,
-                  0x534d45,
+                  0x746d63,
                 )
               }
             }
@@ -441,24 +553,47 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const x = s * 4.72 + j * 0.392
         box(x, 1.54, 11.05, 0.349, 1.016, 0.75, frame)
         box(x, 1.54, 11.432, 0.314, 0.999, 0.061, 0x726a59)
-        for (const sign of both) {
-          for (let i = -1; i <= 1; i++)
+        place(cube, lead, x, 2.036, 11.463, 0.276, 0.946, 0.024, 0x7a7469)
+        box(x, 1.53, 11.463, 0.313, 0.022, 0.042, casing)
+        for (const side of both) {
+          box(x + 0.163 * side, 1.54, 11.45, 0.021, 1.034, 0.071, 0xb39869)
+          box(x + 0.138 * side, 1.554, 11.466, 0.012, 0.974, 0.026, steel)
+          for (let i = 0; i < 4; i++) {
+            const d = 11.267 + 0.042 * i
+            // Slightly taller central crest, visible above the rectangular supports.
             beam(
-              x + i * 0.054,
-              2.514,
-              11.301,
-              x + sign * 0.096,
-              2.853 - 0.067 * Math.abs(j),
-              11.301,
-              0.085,
-              0.089,
-              0x8f8d82,
+              x + 0.029 * side,
+              2.527,
+              d,
+              x + side * (0.047 + 0.043 * i),
+              2.884 - 0.077 * Math.abs(j) - 0.039 * i,
+              d,
+              0.059,
+              0.041,
+              0xa69d8a,
             )
-          box(x + 0.163 * sign, 1.54, 11.45, 0.021, 1.034, 0.071, 0xb39869)
+            beam(
+              x + 0.012 * side,
+              2.525,
+              d - 0.232,
+              x + side * (0.055 + 0.041 * i),
+              2.82 - 0.092 * Math.abs(j) - 0.047 * i,
+              d - 0.232,
+              0.058,
+              0.042,
+              0x928679,
+            )
+          }
         }
       }
     }
     box(0, 0, 8.32, 6.25, 1.42, 2.94, base)
+    // The riser and the adjoining two treads bury three tile faces.
+    // Only the two returns and the slightly recessed front are exposed.
+    const tileShape = new T.BoxGeometry()
+    const indices = tileShape.index!.array
+    tileShape.setIndex([...indices.slice(0, 12), ...indices.slice(24, 30)])
+    tileShape.clearGroups()
     for (let k = 0; k < 9; k++) {
       const z = 12.18 - 0.28 * k,
         w = 9.36 - 0.39 * k,
@@ -468,9 +603,19 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const cells = Math.floor(w / 0.278)
       for (let i = 0; i < cells; i++) {
         const x = (i + 0.5 - cells / 2) * 0.278
-        box(x, y, z + 0.006, 0.11, 0.127, 0.015, (i + k) % 4 ? 0x564b42 : 0x8e8173)
-        box(x - 0.097, y, z + 0.006, 0.024, 0.127, 0.014, lip)
-        box(x + 0.097, y, z + 0.006, 0.024, 0.127, 0.014, lip)
+        place(
+          tileShape,
+          finishes.bronze,
+          x,
+          y + 0.0645,
+          z + 0.006,
+          0.118,
+          0.129,
+          0.015,
+          (i + k) % 4 ? 0x564b42 : 0x8e8173,
+        )
+        place(tileShape, finishes.bronze, x - 0.097, y + 0.0645, z + 0.006, 0.024, 0.129, 0.014, lip)
+        place(tileShape, finishes.bronze, x + 0.097, y + 0.0645, z + 0.006, 0.024, 0.129, 0.014, lip)
       }
     }
   }
@@ -481,7 +626,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     for (let i = 0; i < count; i++) {
       const t = i * 2.399 + y + z
       const x = ((i + 0.5) / count - 0.5) * w,
-        h = 0.41 + 0.058 * Math.cos(t * 2) + 0.051 * Math.sin(t * 0.26)
+        h = 0.46 + 0.069 * Math.cos(t * 2) + 0.071 * Math.sin(t * 0.26) + 0.081 * Math.cos(x * 2.335)
       for (const side of both) {
         const tone = 0.46 + 0.08 * Math.sin(t * 5)
         const color = new T.Color().setRGB(tone, tone + 0.047, tone - 0.023).getHex()
@@ -532,8 +677,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     if (backLettering) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95)
   }
   box(0, 0, 0, 14, 1.42, 14, base)
-  box(0, 1.42, 0, 14, 8.04, 14, wall)
-  box(0, 9.46, 0, 14.2, 0.19, 14.2, lip)
+  envelope()
+  herringbone()
+  box(0, 9.454, 0, 14.27, 0.196, 14.27, lip)
   // Short planters flanking the steps and returning along the rear
   // corner. Keep the salon windows and the terrace approach clear.
   for (const s of both) {
@@ -552,21 +698,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       hedge(9.65, 6.48, 13.15)
       for (let k = -5; k <= 5; k++)
         for (const s of both)
-          beam(k * 1.24, 9.14, 7.022, k * 1.24 + s * 0.62, 9.36, 7.022, 0.039, 0.04, lip)
+          for (const h of [9.117, 9.201])
+            beam(k * 1.24, h, 7.009, k * 1.24 + s * 0.62, h + 0.178, 7.009, 0.024, 0.026, 0xae9e88)
     })
   const radius = 5.95 / Math.cos(Math.PI / 8)
-  drum(9.65, radius, 2.35, wall)
+  drum(9.65, radius - 0.19, 2.35, wall)
   drum(12, radius + 0.11, 0.1, lip)
-  drum(12.1, radius - 0.14, 0.4, wall)
+  drum(12.1, radius - 0.06, 0.435, wall)
+  drum(11.89, radius + 0.151, 0.115, casing)
   for (let j = 0; j < 8; j++)
     group(0, 0, 0, 45 * j, () => {
-      box(0, 10.16, 5.956, 3.97, 0.87, 0.022, pane)
-      box(0, 11.04, 6.008, 4.03, 0.073, 0.135, lip)
+      box(0, 10.15, 5.785, 3.97, 0.871, 0.031, pane)
+      box(0, 9.65, 5.878, 4.923, 0.52, 0.195, wall)
+      box(0, 11.015, 5.878, 4.923, 0.946, 0.195, wall)
+      for (const s of both) {
+        box(s * 2.215, 10.161, 5.878, 0.49, 0.862, 0.194, wall)
+        for (let j = 0; j < 3; j++) box(s * (2.224 + j * 0.068), 9.65, 6.064, 0.033, 2.35, 0.051, frame)
+      }
+      box(0, 11.018, 5.949, 4.03, 0.024, 0.098, casing)
       for (const s of both) {
         box(s * 2.007, 10.16, 5.991, 0.072, 0.891, 0.082, lip)
-        box(s * 0.65, 10.16, 5.979, 0.042, 0.87, 0.052, steel)
+        box(s * 0.65, 10.16, 5.832, 0.045, 0.87, 0.069, steel)
         box(s * 2.34, 9.65, 5.982, 0.183, 2.35, 0.142, lip)
-        box(s * 2.313, 9.65, 6.061, 0.023, 2.35, 0.021, frame)
       }
     })
   entrance()
@@ -576,6 +729,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     for (const [g, b] of list) {
       const mesh = new T.InstancedMesh(g, mat, b.m.length)
       mesh.userData.customFinish = true
+      if (mat === door) mesh.layers.set(closeCity)
       for (let i = 0; i < b.m.length; i++) {
         mesh.setMatrixAt(i, b.m[i])
         mesh.setColorAt(i, color.setHex(b.c[i]))

@@ -1,8 +1,10 @@
+import { upstreamCrown, upstreamRow } from './quayTrees.ts'
+import { pomoneStandards } from './pomoneBeds.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
 import { britishPots } from './britainGarden.ts'
-import { pomoneTree } from './pomoneSeats.ts'
+import { pomonePots, pomoneTree } from './pomoneSeats.ts'
 import type * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
@@ -81,7 +83,12 @@ function city(x: number, z: number, w: number, d: number, h: number, side: numbe
 export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandardMaterial) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
-    trees.push({ x, z, height, angle: rnd() * Math.PI * 2, width: 0.86 + rnd() * 0.25 })
+    const angle = rnd() * Math.PI * 2,
+      width = 0.86 + rnd() * 0.25
+    const offset = z - banks(x)
+    // Preserve the seeded sequence when substituting a measured station.
+    const station = offset >= 61 && offset <= 67 ? upstreamRow[x] : undefined
+    trees.push(station ?? { x, z, height, angle, width })
     // Preserve the survey layout downstream of the former canopy generator.
     // It consumed four samples for the centre and eight for each of 14 clumps.
     for (let i = 2; i < 116; i++) rnd()
@@ -215,11 +222,12 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
-  trees.push(pomoneTree)
+  trees.push(upstreamCrown, pomoneTree)
   const allTrees = trees.concat(britishTrees, primaveraTrees)
-  treeLight(bank, allTrees, britishPots)
+  treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material) => {
     britishPlanting(scene, material)
+    pomoneStandards(scene, material)
     primaveraDetails(scene, material)
   })
 }

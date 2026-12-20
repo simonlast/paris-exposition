@@ -8,6 +8,12 @@ import { rad, walkable } from '../src/model.ts'
 
 const baseline = process.env.GLASS_BASE === '1'
 const source = readFileSync(baseline ? '.test/engine/glass.ts' : 'src/streetMaterials.ts', 'utf8')
+// The saved pre-Pomone control predates the door. Register its probe
+// using that revision’s API so the other windows still have a baseline.
+const materials =
+  baseline && !source.includes('pomone:')
+    ? source.replace('const glass = {', 'const glass = { pomone: showcase(34.812, 105.652),')
+    : source
 const directory = '.test/engine/glass-' + (baseline ? 'base' : 'current')
 mkdirSync(directory, { recursive: true })
 const server = await createServer({
@@ -17,7 +23,7 @@ const server = await createServer({
       name: 'glass-snapshot',
       enforce: 'pre',
       load(id) {
-        if (id.endsWith('/src/streetMaterials.ts')) return source
+        if (id.endsWith('/src/streetMaterials.ts')) return materials
       },
     },
   ],
@@ -161,6 +167,18 @@ try {
         ['disc', 680, 126, 80, 24],
       ],
     ],
+    // A47152S. Sample the two unobstructed glazing fields above the
+    // diagonal brace and between mullions. Both must reflect the square.
+    [
+      'pomone',
+      28.3,
+      100.1,
+      137,
+      [
+        ['entrance', 739, 290, 69, 54],
+        ['sidelight', 383, 295, 20, 123],
+      ],
+    ],
   ]) {
     const initial = await shot(name, x, z, yaw)
     await shot(name + '-left', x, z, yaw - angle)
@@ -173,6 +191,29 @@ try {
     await shot(name + '-after', x + dx, z + dz, yaw)
     rows.push(...(await page.evaluate(measure, { patches, angle: angle * rad })))
   }
+  // Walk 2 cm towards the door through its 32 m incident-light boundary.
+  // Measure the clear area above the door handle, away from high-contrast
+  // trim. A hard switch to the backing causes a visible jump here.
+  if (!baseline) {
+    const radius = Math.sqrt(32 ** 2 - (3.22 - 1.72) ** 2)
+    for (const offset of [0.01, -0.01]) {
+      const dx = (radius + offset) / Math.SQRT2
+      await shot('pomone-edge-' + offset, 34.812 - dx, 105.652 - dx, 135)
+    }
+    const change = await page.evaluate(() => {
+      const [a, b] = window.glassFrames
+      let error = 0,
+        n = 0
+      for (let y = 408; y < 424; y++)
+        for (let x = 753; x < 770; x++) {
+          const i = 4 * (1440 * y + x) + 1
+          error += Math.abs(a[i] - b[i])
+          n++
+        }
+      return error / n
+    })
+    assert.ok(change < 2, 'Pomone reflection jumps at 32 m by ' + change.toFixed(2))
+  }
   console.table(rows)
   writeFileSync(directory + '/metrics.json', JSON.stringify({ angle, step, rows }, null, 2))
   assert.deepEqual(errors, [])
@@ -184,7 +225,7 @@ try {
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
     if (row.name === 'bow' || row.name === 'transom') assert.ok(row.p999 < 5, row.name + ' shimmer')
   }
-  for (const name of ['flat', 'bow', 'transom'])
+  for (const name of ['flat', 'bow', 'transom', 'entrance', 'sidelight'])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),
       name + ' did not move',

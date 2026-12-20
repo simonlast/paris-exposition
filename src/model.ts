@@ -117,7 +117,9 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
       (d < 10 + pad && Math.abs(r) < 4.25 + pad) ||
       (d < 4.25 + pad && r > -10 - pad && r < 0) ||
-      (d < 5.5 + pad && r > 0 && r < 12.2 + pad)
+      (d < 5.5 + pad && r > 0 && r < 12.2 + pad) ||
+      // White beds flanking the tiled entrance stair.
+      (Math.abs(d - 6.55) < 0.94 + pad && Math.abs(r - 8.7) < 2.475 + pad)
     )
   }
   if (p.kind === 'gate')

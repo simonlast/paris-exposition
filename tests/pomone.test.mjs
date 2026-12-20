@@ -60,3 +60,26 @@ test('Walk around the chairs, not through the bed or solitary seat', async () =>
   for (let x = 36; x < 41.15; x += 0.05) assert.equal(walkable(x, 122.56), false)
   assert.equal(walkable(59.82, 101.92), false)
 })
+
+test('Pomone approach crosses the reflection boundary, clearing the clipped standards and beds', async () => {
+  const { pomonePots, pomoneSeats } = await import('../src/pomoneSeats.ts')
+  for (const p of pomonePots) {
+    assert.ok(!walkable(p.x, p.z))
+    assert.ok(!walkable(p.x + 0.77, p.z))
+  }
+  for (const [x, z] of pomoneSeats.filter(([x]) => x < 30)) {
+    const distance = (40.08 - x + 110.92 - z) / Math.SQRT2
+    assert.ok(distance > 8.7 + 2.475 + 0.3, 'chair in the stair planter')
+  }
+  for (let d = 35; d >= 6; d -= 0.025) {
+    const x = 34.812 - d / Math.SQRT2,
+      z = 105.652 - d / Math.SQRT2
+    assert.ok(walkable(x, z), 'blocked approach at ' + d + ' m')
+    assert.equal(groundHeight(x, z), 0)
+  }
+  for (const side of [-1, 1]) {
+    const x = 40.08 - (9.97 + side * 6.55) / Math.SQRT2
+    const z = 110.92 - (9.97 - side * 6.55) / Math.SQRT2
+    assert.ok(!walkable(x, z), 'can walk through planted bed')
+  }
+})
