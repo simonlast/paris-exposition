@@ -2,7 +2,6 @@ import * as T from 'three'
 import { pylons, rad } from './model.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // In the west elevation +x is south along the bridge, +z is out towards
 // the viewer. Rol 100132 resolves eleven bolstered courses above a plain
@@ -20,6 +19,30 @@ const divisions = 19,
 const pi = Math.PI
 type Vertex = [x: number, y: number, z: number, tone: number, exposure?: number]
 type Profile = [number, number, number?][]
+
+// A one-segment bevel has the topology of a 3×3 grid on each face.
+// Keep the grid indexed, including the separate normals at the arrises.
+// The outer row of each grid rounds away from the flat centre.
+function bevel(w: number, h: number, d: number, edge: number) {
+  const box = new T.BoxGeometry(1, 1, 1, 3, 3, 3)
+  const { position, normal } = box.attributes
+  const r = Math.min(edge, w / 2, h / 2, d / 2)
+  const n = new T.Vector3()
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i)
+    n.set(x - Math.sign(x) / 6, y - Math.sign(y) / 6, z - Math.sign(z) / 6).normalize()
+    position.setXYZ(
+      i,
+      Math.sign(x) * (w / 2 - r) + r * n.x,
+      Math.sign(y) * (h / 2 - r) + r * n.y,
+      Math.sign(z) * (d / 2 - r) + r * n.z,
+    )
+    normal.setXYZ(i, n.x, n.y, n.z)
+  }
+  return box
+}
 
 class Masonry {
   parts: T.BufferGeometry[] = []
@@ -40,7 +63,7 @@ class Masonry {
     this.parts.push(g)
   }
   block(x: number, y: number, z: number, w: number, h: number, d: number, edge = 0.012, shade = 1) {
-    const g = edge ? new RoundedBoxGeometry(w, h, d, 1, edge) : new T.BoxGeometry(w, h, d)
+    const g = edge ? bevel(w, h, d, edge) : new T.BoxGeometry(w, h, d)
     this.add(g.translate(x, y + h / 2, z), shade)
   }
   patch(n: number, m: number, f: (u: number, v: number) => Vertex, flip = false) {
@@ -92,12 +115,94 @@ function bend(course: number) {
 // The high-relief return is finite. The last raised arris projects near
 // column 7580 of 751. Continue in plain masonry behind the reveal.
 const reveal = 1.78
+const rebate = [0, 0.822, 0.835, 0.848, 1.238, 1.628]
+function station(u: number) {
+  const k = Math.round(u * 27)
+  return k < rebate.length ? rebate[k] : 1.628 + ((depth - 1.628) * (k - 5)) / 22
+}
 function lining(u: number, t: number) {
-  const d = depth * u
+  // 751 shows a narrow transverse joint across the return, just
+  // behind the mouth. The depth of the rebate is inferred.
+  const d = station(u)
+  const joint = d === rebate[2] ? 0.012 : 0
   const relief = 1 - T.MathUtils.smoothstep(d, reveal - 0.23, reveal)
-  return { inset: intrados(t) * (1 - relief), z: roll(t) * relief - d, tone: 1 - relief }
+  return {
+    inset: intrados(t) * (1 - relief) + joint,
+    z: roll(t) * relief - d,
+    tone: joint ? 0.53 : 1 - relief,
+    distance: d / depth,
+  }
 }
 
+// Cosine-weighted solid angle of an aperture. Integrate the projected
+// horizontal strips from the receiver to a rectangle with the width
+// and approximate area of the vault. The high arch is not rectangular.
+function aperture(run: number, width: number, height: number) {
+  const d = Math.max(0.001, run),
+    r = Math.hypot(d, height)
+  return (Math.atan(width / d) - (d / r) * Math.atan(width / r)) / (2 * pi)
+}
+function paving(s: Masonry) {
+  const positions: number[] = [],
+    colors: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  const rows = 44,
+    back = 15
+  const pitch = depth / back
+  for (let j = -back; j < rows; j++) {
+    const count = j < 0 ? 5 : 13
+    const left = j < 0 ? -2.932 : -3.4
+    const right = j < 0 ? 2.932 : 14.8
+    for (let i = 0; i < count; i++) {
+      const offset = (j % 2) * 0.31
+      const start = left + ((right - left) * (i === 0 ? 0 : i + offset)) / count
+      const end = left + ((right - left) * (i === count - 1 ? count : i + 1 + offset)) / count
+      const variation = Math.cos(i * 4.7 + j * 38.9)
+      const a = positions.length / 3
+      const heavy = 0.81 + 0.088 * variation
+      const xz = [0, 0.008, 0.992, 1]
+      for (const [v, t] of xz.entries())
+        for (const [u, l] of xz.entries()) {
+          const z = (j + t) * pitch
+          const x = T.MathUtils.lerp(start, end, l) + 0.1 * Math.max(0, z)
+          const edge = u === 0 || v === 0 || u === 3 || v === 3
+          const y = -6.984 + (edge ? 0 : 0.006 + 0.0015 * variation)
+          const wall =
+            1 -
+            0.66 *
+              Math.exp(-Math.max(0, radius - Math.abs(x)) * 3.4) *
+              T.MathUtils.smoothstep(1 - z, 0, 2)
+          const base = 1 - 0.67 * Math.exp(-4 * Math.max(0, Math.hypot(x + 2.53, z + 2.62) - 0.25))
+          const d = Math.max(-z, 0)
+          const h = spring - y + (pi / 4) * vault
+          const sky =
+            z > 0
+              ? 0.5 + Math.atan((2 * z) / h) / pi
+              : aperture(d, radius - x, h) + aperture(d, radius + x, h)
+          positions.push(x, y, z)
+          uv.push(x * 0.55, z * 0.69)
+          colors.push(edge ? 0.48 : heavy, -1, base * wall * Math.max(0.012, sky))
+          if (u && v) {
+            const n = a + 4 * v + u
+            index.push(n - 5, n - 1, n - 4, n - 4, n - 1, n)
+          }
+        }
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  s.parts.push(g)
+  // Exposed returns at the two long sides and on the last riser.
+  const run = pitch * rows
+  for (const x of [-3.4, 14.8])
+    s.patch(1, 1, (u, v) => [x + 0.1 * u * run, -7.037 + 0.053 * v, u * run, 0.59], x > 0)
+  s.patch(1, 1, (u, v) => [-3.4 + 18.2 * u + 0.1 * run, -7.037 + 0.053 * v, run, 0.59])
+}
 function passage(s: Masonry) {
   // Sweep the same ogee around the corner, mitre and soffit. Retain
   // separate normals at each arris. Darkness inside the barrel estimates
@@ -151,13 +256,13 @@ function passage(s: Masonry) {
         (u, t) => {
           const { x, end } = course(t)
           const angle = (Math.PI * Math.max(0, j + t)) / divisions
-          const { inset, z, tone } = lining(u, t)
+          const { inset, z, tone, distance } = lining(u, t)
           return [
             x + side * inset * Math.cos(angle),
             end + inset * Math.sin(angle),
             z,
-            T.MathUtils.lerp(shade(t, j), 0.16, tone),
-            interior(u),
+            T.MathUtils.lerp(shade(t, j), 0.269, tone),
+            interior(distance),
           ]
         },
         flip,
@@ -168,7 +273,7 @@ function passage(s: Masonry) {
         (u, t) => [start + side * 0.08 * u, course(t).y, roll(t) + u * 0.24, shade(t, j) * 0.75],
         !flip,
       )
-      const out = side * (side < 0 ? 6.62 : 7.25)
+      const out = side * (side < 0 ? 6.92 : 7.25)
       s.patch(
         1,
         12,
@@ -190,9 +295,9 @@ function passage(s: Masonry) {
       (u, t) => [
         side * (radius - 0.034),
         -7.04 + t * (base + 7.04),
-        0.069 - u * depth,
+        0.069 - station(u),
         0.55 + 0.45 * t,
-        interior(u),
+        interior(station(u) / depth),
       ],
       flip,
     )
@@ -200,11 +305,11 @@ function passage(s: Masonry) {
       27,
       1,
       (u, t) => [
-        side * (radius - 0.034 + t * 0.034),
+        side * (radius - 0.034 + t * (0.034 + lining(u, 0).inset)),
         base,
-        T.MathUtils.lerp(0.069 - u * depth, lining(u, 0).z, t),
+        T.MathUtils.lerp(0.069 - station(u), lining(u, 0).z, t),
         0.27,
-        interior(u),
+        interior(station(u) / depth),
       ],
       flip,
     )
@@ -219,10 +324,11 @@ function passage(s: Masonry) {
       0.69,
     )
     s.block(side * 3.51, -7.06, 0.1, 1.19, 0.214, 0.13, 0.027, 0.55)
-    s.block(side * 5.35, -7.06, 0.381, 2.58, 0.214, 0.13, 0.027, 0.55)
+    const extra = side < 0 ? 0.3 : 0
+    s.block(side * (5.35 + extra / 2), -7.06, 0.381, 2.58 + extra, 0.214, 0.13, 0.027, 0.55)
     s.block(side * 3.51, base - 0.092, 0.079, 1.19, 0.076, 0.112, 0.016, 0.59)
-    s.block(side * 5.35, base - 0.092, 0.368, 2.58, 0.076, 0.112, 0.016, 0.59)
-    s.block(side * 5.39, -8.63, -3.61, 2.56, base + 8.63, 8.05, 0.04, 0.8)
+    s.block(side * (5.35 + extra / 2), base - 0.092, 0.368, 2.58 + extra, 0.076, 0.112, 0.016, 0.59)
+    s.block(side * (5.39 + extra / 2), -8.63, -3.61, 2.56 + extra, base + 8.63, 8.05, 0.04, 0.8)
   }
   for (let i = 7; i < divisions - 7; i++) {
     const point = (t: number) => {
@@ -241,30 +347,40 @@ function passage(s: Masonry) {
     s.patch(27, 12, (u, t) => {
       const { x, y } = point(t)
       const angle = (Math.PI * (i + t)) / divisions
-      const { inset, z, tone } = lining(u, t)
+      const { inset, z, tone, distance } = lining(u, t)
       return [
         x - inset * Math.cos(angle),
         y + inset * Math.sin(angle),
         z,
-        T.MathUtils.lerp(shade(t, i), 0.16, tone),
-        interior(u),
+        T.MathUtils.lerp(shade(t, i), 0.269, tone),
+        interior(distance),
       ]
     })
   }
   s.block(0, -7.3, -depth + 0.16, 6.13, 6.95, 0.21, 0, 0.0008)
-  s.patch(2, 27, (t, u) => [(t - 0.5) * 6.02, -6.981, -u * depth, 0.55, interior(u)])
+  paving(s)
+  const support = s.parts.length
   // Only the left upright and stepped foot can be read in 751.
-  // The material in shadow is uncertain.
   for (const [y, w, h, shade] of [
-    [-6.99, 0.68, 0.21, 0.68],
-    [-6.79, 0.55, 0.105, 0.24],
-    [-6.69, 0.614, 0.087, 0.77],
-    [-6.61, 0.44, 0.15, 0.18],
-    [-6.47, 0.36, 3.57, 0.064],
+    [-7.01, 0.66, 0.18, 0.55],
+    [-6.836, 0.615, 0.05, 0.33],
+    [-6.79, 0.635, 0.043, 0.91],
+    [-6.751, 0.55, 0.088, 0.2],
+    [-6.668, 0.592, 0.063, 0.94],
+    [-6.608, 0.443, 0.116, 0.21],
+    [-6.497, 0.385, 0.05, 0.11],
+    [-6.46, 0.392, 0.083, 0.13],
+    [-6.392, 0.36, 3.48, 0.104],
   ])
-    s.block(-2.53, y, -2.62, w * 0.78, h, w * 0.78, 0.014, shade)
+    s.block(-2.53, y, -2.62, w * 0.78, h, w * 0.78, 0.011, shade)
+  // Two slim edge highlights on the upright. The upper bearings are lost in shadow.
+  for (const i of [-1, 1]) s.block(-2.53 + i * 0.125, -6.39, -2.471, 0.037, 3.47, 0.044, 0.007, 0.153)
+  for (const g of s.parts.slice(support)) {
+    const attr = g.getAttribute('color')
+    for (let i = 0; i < attr.count; i++) attr.setZ(i, 0.09 + interior(2.62 / depth))
+  }
   // Solid core beneath the projected lamp plinth and deck.
-  s.block(-5.1, -8.72, -7.35, 3.46, 8.16, 14.54, 0, 0.41)
+  s.block(-5.145, -8.72, -7.35, 3.55, 8.16, 14.54, 0, 0.41)
   s.block(5.33, -8.72, -7.35, 3.83, 8.16, 14.54, 0, 0.41)
   // Recessed arris masks the cut edge of the pitched deck above the fan.
   s.block(0, crown - 0.062, -0.02, 8.15, 0.084, 0.39, 0.009, 0.37)
@@ -294,7 +410,7 @@ function shade(t: number, i: number) {
   )
 }
 function interior(u: number) {
-  return 0.006 + 0.5 * Math.exp(-10 * u) + 0.15 * (1 - T.MathUtils.smoothstep(u, 0, 0.82))
+  return 0.014 + aperture(u * depth, 2.84, 2 * radius) + aperture(u * depth, 2.05, 2 * radius)
 }
 
 function parapet(s: Masonry) {
@@ -382,6 +498,25 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
         #include <lights_fragment_end>
         reflectedLight.indirectDiffuse *= vColor.b;
         reflectedLight.indirectSpecular *= vColor.b;
+        #if NUM_DIR_LIGHTS>0
+        if(vColor.b<.999 && masonryPoint.z<0.){
+          vec3 light=transformDirectionByInverseViewMatrix(directionalLights[0].direction,viewMatrix);
+          float slope=light.y/max(.01,-light.x);
+          float groundLit=1.-smoothstep(1.4,8.,-masonryPoint.z*slope);
+          float received=groundLit*(1.-vColor.b)*clamp(light.y,0.,1.);
+          float bounce=vColor.g<0.?.013:.067;
+          reflectedLight.indirectDiffuse+=bounce*received*diffuseColor.rgb*directionalLights[0].color;
+          if(vColor.g<0.){
+            float t=-masonryPoint.z/max(.001,-light.x);
+            vec2 q=masonryPoint.xy+light.zy*t;
+            vec2 face=vec2(q.x/2.86,max(0.,q.y+4.33)/2.22);
+            float blur=.019+.003*min(t,20.);
+            float visibility=1.-smoothstep(1.-blur,1.+blur,length(face));
+            reflectedLight.directDiffuse*=visibility;
+            reflectedLight.directSpecular*=visibility;
+          }
+        }
+        #endif
       `,
       )
       .replace(
@@ -402,7 +537,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
       float joint=abs(fract((p.x+.61*p.z)*.84+floor((p.y+4.33)/.528)*.5)-.5);
       float width=max(.001,fwidth(joint));
       float grout=1.-smoothstep(.003,.003+width,joint);
-      diffuseColor.rgb *= 1.+.18*grout*min(1.,.009/width)*step(p.y,-.68);
+      diffuseColor.rgb *= 1.+.18*grout*min(1.,.009/width)*step(p.y,-.68)*step(0.,vColor.g);
     `,
       )
       .replace(

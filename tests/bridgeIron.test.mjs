@@ -202,3 +202,27 @@ test('Outer flanges follow the variable rib section and run into both abutments'
     }
   }
 })
+
+test('Rol 751 · steel bearings project above the continuous ledge at each bank', () => {
+  const ray = new T.Raycaster()
+  ray.layers.set(underBridge)
+  const web = on(underBridge)
+  const ribs = section(web, (p) => p.z - 0.01, 'x', archSoffit(0) + 0.42)
+  const centres = ribs.map(([a, b]) => (a + b) / 2)
+  const spring = archSoffit(53.5)
+  for (const sign of [-1, 1]) {
+    const hit = (x, y) => {
+      ray.set(new T.Vector3(x, y, sign * 51), new T.Vector3(0, 0, sign))
+      return ray.intersectObjects(web, false)[0]?.distance
+    }
+    // Below the last flange each rib centre has a support. The spaces
+    // in between are open to the abutment, except at the waterline.
+    for (const [i, x] of centres.entries()) {
+      assert.ok(hit(x, spring - 0.29) < 2.55)
+      if (!i) continue
+      const gap = (x + centres[i - 1]) / 2
+      assert.equal(hit(gap, spring - 0.29), undefined)
+      assert.ok(hit(gap, spring - 0.808) < 2.55)
+    }
+  }
+})

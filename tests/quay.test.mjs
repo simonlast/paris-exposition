@@ -16,7 +16,7 @@ test('The west vault has a recessed barrel and a physical footing under both spr
   }
   assert.ok(reach(60.6, -4) > 14 && reach(60.6, -4) < 17)
   assert.ok(reach(60.6, -2.4) > 14)
-  for (const z of [55.7, 65.3]) {
+  for (const z of [53.73, 55.7, 65.3]) {
     assert.ok(reach(z, -7.94) < 2)
     const profile = Array.from({ length: 157 }, (_, i) => reach(z, -0.7 - i * 0.035))
     assert.ok(profile.every((d) => d < 2))
@@ -53,5 +53,30 @@ test('Both footing caps face upward and close the joint inside the dark passage'
         assert.ok(hit.face.normal.y > 0.99)
       }
     }
+  }
+})
+
+test('The west apron crosses the threshold without a step and loses sky exposure under the barrel', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const passage = scene.getObjectByName('Western passage')
+  const colors = passage.geometry.attributes.color
+  const down = new T.Vector3(0, -1, 0)
+  assert.ok(passage.geometry.index.count / 3 < 55000)
+  for (const lateral of [-2.1, -1, 0.003, 0.75, 2.1]) {
+    const exposure = []
+    for (const run of [-13.2, -9.5, -4.15, -0.025, 0.025, 0.331, 4.133, 17, 32, 41]) {
+      const eye = new T.Vector3(-19.83 - run, -6.1, 60.6 + lateral + 0.1 * Math.max(run, 0))
+      const [hit] = new T.Raycaster(eye, down).intersectObject(passage)
+      assert.ok(
+        hit && hit.point.y >= -6.9841 && hit.point.y <= -6.9763,
+        `Paving gap at ${run}, ${lateral}`,
+      )
+      assert.ok(hit.face.normal.y > 0.3)
+      assert.ok(colors.getY(hit.face.a) < 0)
+      exposure.push(colors.getZ(hit.face.a))
+    }
+    assert.ok(exposure[0] > 0 && exposure[0] < exposure[3] && exposure[3] < exposure[6])
   }
 })

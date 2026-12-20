@@ -1004,6 +1004,82 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
       }
     }
   }
+  // Rol 751, opposite springing at x1995–2440. The steel bearings
+  // terminate on a continuous low ledge. The first three tilted plates
+  // are visible. Continue their spacing at the hidden ribs by symmetry.
+  const foot = archSoffit(halfSpan) - 0.69
+  const hinge = archSoffit(halfSpan) + ribDepth(halfSpan) / 2
+  const bank = halfSpan + 0.328
+  for (const sign of [-1, 1]) {
+    const face = halfSpan - 1.08
+    // Keep even the reflected outline below the last inclined flange.
+    block(10.25, foot - 0.67, (sign * (face + bank)) / 2, 20.5, 0.67, bank - face, 0x4b4941)
+    if (!detail) continue
+    sweep(
+      [
+        [0, foot - 0.28],
+        [20.53, foot - 0.28],
+        [20.617, foot - 0.18],
+        [20.617, foot - 0.098],
+        [20.52, foot + 0.008],
+        [0, foot + 0.008],
+      ],
+      Math.min(sign * (face - 0.08), sign * bank),
+      Math.max(sign * (face - 0.08), sign * bank),
+      1,
+      () => 0,
+      shadow,
+      true,
+      true,
+    )
+    for (let i = 0; i <= 7; i++) {
+      const outside = i === 7
+      const half = i === 0 ? 0.28 : outside ? 0.748 : 0.598
+      const x = i === 0 ? half : outside && sign < 0 ? 19.153 : (i * edge) / 7
+      const y = ribTop(halfSpan) + 0.058
+      const c = outside ? 0xb5b0a3 : 0x706f69
+      block(x, foot, sign * (halfSpan - 0.294), half * 2, 0.172, 1.17, c)
+      // Short plate leaning towards the abutment, then the dark
+      // opening between exposed boss and inclined bearing surface.
+      const back = halfSpan - 0.037
+      const section: Pair[] = [
+        [foot + 0.096, back - 0.564],
+        [y, back - 0.311],
+        [y, bank],
+        [foot + 0.096, bank],
+      ]
+      if (sign < 0) section.reverse()
+      strip(
+        [x - half, x + half].map((u) => section.map(([v, z]): Point => [u, v, sign * z])),
+        c,
+        true,
+        true,
+      )
+      if (!outside || sign < 0) continue
+      const z = sign * (halfSpan - 0.622)
+      block(edge + 0.292, hinge - 0.546, z, 0.198, 1.21, 0.665, 0x42403a)
+      // Axis across the span. Rings share the centre so the rim is
+      // legible at the far bank without a separate material or draw.
+      const rings: Pair[] = [
+        [20.136, 0.268],
+        [20.18, 0.27],
+        [20.218, 0.204],
+        [20.295, 0.204],
+        [20.319, 0.16],
+        [20.329, 0.039],
+        [20.329, 0.001],
+      ]
+      strip(
+        rings.map(([u, r]) =>
+          Array.from({ length: 18 }, (_, k): Point => {
+            const angle = (k * Math.PI) / 9
+            return [u, hinge + r * Math.cos(angle), z + r * Math.sin(angle)]
+          }),
+        ),
+        iron,
+      )
+    }
+  }
   // The steel deck and inner posts are almost black in the open spandrels.
   sweep(
     [
@@ -1028,7 +1104,7 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
   }
   if (!detail) return
   // Four bosses per bay. A raised sinusoidal ribbon links the castings.
-  for (let i = 0; i < 124; i++) {
+  for (let i = 0; i < 123; i++) {
     const a = (i / 124 - 0.5) * 107,
       b = ((i + 1) / 124 - 0.5) * 107,
       z = (a + b) / 2
