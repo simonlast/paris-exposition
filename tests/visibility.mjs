@@ -12,6 +12,11 @@ const server = await createServer({
       name: 'measure-visibility',
       enforce: 'pre',
       transform(source, id) {
+        if (id.endsWith('/src/streetMaterials.ts'))
+          return source.replace(
+            'if (rect === null) {',
+            'if (rect === null && window.maskEnabled) { window.emptyRows++',
+          )
         if (id.endsWith('/src/renderer/paneMask.ts'))
           return source.replace('if (rect)', 'if (rect && window.maskEnabled)')
         if (id.endsWith('/src/world.ts'))
@@ -55,9 +60,11 @@ try {
     ...[-125, -103, 108].map((x) => ({ x, y: 7, z: 10, yaw: x < 0 ? 92 : -95, pitch: -8 })),
     { x: -88, y: 7, z: 11, yaw: 92, pitch: -8 },
     ...matches.filter((m) => ['A45530', 'A47195', '751', 'A73764X'].includes(m.id)),
+    ...[-90, 90].map((yaw) => ({ x: 0, z: 0, y: 1.72, yaw, pitch: 4 })),
   ]
   const results = await page.evaluate(async (cameras) => {
     window.batches = []
+    window.emptyRows = 0
     let count
     window.renderProbe = {
       frame() {},
@@ -86,12 +93,13 @@ try {
       draw({ ...cam, x: cam.x + 0.001 }, 0, lens)
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
+      window.emptyRows = 0
       draw(cam, 0, lens)
       const pixels = new Uint8Array(canvas.width * canvas.height * 4)
       gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
       if (gl.getError() !== 0 || !pixels.some((v, i) => i % 4 === 1 && v > 35))
         throw Error('Bad frame capture')
-      return { ...count, pixels }
+      return { ...count, pixels, emptyRows: window.emptyRows }
     }
     function compare(cam, depth) {
       const b = capture(cam, true, depth),
@@ -105,9 +113,10 @@ try {
         )
           mismatch++
       return {
-        camera: cam.id || [cam.x, cam.z].join(','),
+        camera: cam.id || [cam.x, cam.z, cam.yaw].join(','),
         pass: depth ? 'sun' : 'views',
         mismatch,
+        emptyRows: b.emptyRows,
         baseline: a.triangles,
         skipped: a.triangles - b.triangles,
         drawsSaved: a.calls - b.calls,
@@ -119,6 +128,7 @@ try {
   }, cams)
   console.table(results)
   assert.deepEqual(errors, [])
+  assert.ok(results.some((r) => r.pass === 'views' && r.emptyRows > 0), 'No empty mirrors tested')
   for (const view of results) {
     assert.equal(view.mismatch, 0, 'Visible changes at ' + view.camera)
     assert.ok(view.skipped >= 0 && view.drawsSaved >= 0)

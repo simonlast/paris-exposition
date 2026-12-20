@@ -8,7 +8,17 @@ import { installProbe, measureInput } from './renderProbe.mjs'
 const whole = process.argv.includes('--whole')
 // Diagnostic only. A control must never overwrite a release profile.
 const controls = process.argv.filter((arg) => arg.startsWith('--isolate'))
-const isolate = controls[0]?.split('=')[1]
+// Optional, short walks from the same oblique views as visibility.mjs.
+// Empty mirrors may submit no GPU work. Measure draws without timer queries.
+const options = process.argv.filter((arg) => arg.startsWith('--oblique'))
+const oblique = options[0]?.split('=')[1]
+if (options.length)
+  assert.ok(
+    !whole && !controls.length && options.length === 1 && /^--oblique=(west|east)$/.test(options[0]),
+    'Use --oblique=west or --oblique=east alone',
+  )
+const origin = oblique === 'west' ? -7.9 : 4.7
+const isolate = oblique ? 'none' : controls[0]?.split('=')[1]
 if (controls.length)
   assert.ok(
     !whole &&
@@ -17,7 +27,9 @@ if (controls.length)
     'Use --isolate=contact|scene|windows|river|none without --whole',
   )
 const trace = isolate
-  ? `.test/isolate-${isolate}.json`
+  ? oblique
+    ? `.test/oblique-${oblique}.json`
+    : `.test/isolate-${isolate}.json`
   : whole
     ? '.test/whole-frame.json'
     : '.test/performance.json'
@@ -40,14 +52,17 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text().slice(0, 300))
 })
 try {
-  await page.goto(site + '#1,11.25,5.75,1.72,0,14,0,-1,explore')
+  const hash = oblique
+    ? `#1,${origin},0,1.72,60,-3,0,-1,explore`
+    : '#1,11.25,5.75,1.72,0,14,0,-1,explore'
+  await page.goto(site + hash)
   await page.waitForSelector('#load[hidden]', { state: 'attached', timeout: 15000 })
   await page.waitForTimeout(800)
   // Time from the actual input events. Awaiting Playwright between a
   // timestamp and keydown can include an idle frame with cached mirrors.
   await page.evaluate(measureInput)
   await page.keyboard.down('w')
-  await page.waitForTimeout(2780)
+  await page.waitForTimeout(oblique ? 800 : 2780)
   await page.keyboard.up('w')
   await page.waitForFunction(
     ({ whole, isolate }) => {
@@ -79,7 +94,7 @@ try {
   await page.click('#share')
   await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
   const link = await page.evaluate(() => navigator.clipboard.readText())
-  if (isolate) report.diagnostic = isolate
+  if (isolate) report.diagnostic = oblique ? `oblique-${oblique}` : isolate
   report.camera = link
   report.build = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
   report.site = site
@@ -91,7 +106,13 @@ try {
     return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
   })
   const [x, z] = new URL(link).hash.slice(1).split(',').slice(1, 3).map(Number)
-  assert.ok(x === 11.25 && z < -4, 'Camera must traverse the passage')
+  const distance = oblique ? Math.hypot(x - origin, z) : 5.75 - z
+  if (oblique)
+    assert.ok(
+      distance > 2.6 && x > origin && x < 8.49 && Math.abs(x - origin + z * Math.sqrt(3)) < 0.05,
+      'Oblique walk must stay on the expected ray inside the row bounds',
+    )
+  else assert.ok(x === 11.25 && z < -4, 'Camera must traverse the passage')
   assert.deepEqual(errors, [])
   mkdirSync('.test', { recursive: true })
   // Preserve incomplete queries and skipped stages when evaluation fails.
@@ -116,10 +137,10 @@ try {
   console.log('Startup (ms)', rounded(startup))
   console.log('Observed through GPU fence', rounded(completion))
   console.log(
-    isolate ? 'Diagnostic only, ' + isolate : whole ? 'Completed workload' : 'Drawn frames',
+    isolate ? 'Diagnostic only, ' + report.diagnostic : whole ? 'Completed workload' : 'Drawn frames',
     fps.toFixed(2),
     'fps,',
-    (5.75 - z).toFixed(2),
+    distance.toFixed(2),
     'm',
   )
   console.table(Object.fromEntries(Object.entries(timing).map(([key, row]) => [key, rounded(row)])))
@@ -135,7 +156,8 @@ try {
 function diagnose({ frames, startup, start, end, completed, disjoint }, stage) {
   assert.ok(!disjoint && Number.isFinite(completed) && completed >= end, 'Invalid GPU timing')
   const walk = frames.filter((f) => f.time >= start && f.time < end)
-  assert.ok(end - start >= 2500 && walk.length >= 100, 'Incomplete traversal')
+  if (oblique) assert.ok(end - start >= 700 && walk.length >= 20, 'Incomplete oblique walk')
+  else assert.ok(end - start >= 2500 && walk.length >= 100, 'Incomplete traversal')
   const expected = stage === 'none' ? [] : [stage]
   for (const frame of walk) assert.deepEqual(Object.keys(frame.gpu), expected)
   const timing = {
@@ -144,6 +166,7 @@ function diagnose({ frames, startup, start, end, completed, disjoint }, stage) {
     'draw calls': summary(walk.map((f) => f.calls)),
     triangles: summary(walk.map((f) => f.triangles)),
   }
+  if (oblique) timing['CPU street mirrors'] = summary(walk.map((f) => f.cpu['street mirrors']))
   if (stage !== 'none') {
     timing['CPU ' + stage] = summary(walk.map((f) => f.cpu[stage]))
     const samples = walk.map((f) => f.gpu[stage])

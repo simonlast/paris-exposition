@@ -296,7 +296,8 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
   function render(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
     const { width, height } = renderer.domElement
     const scale = Math.min(2 / 3, 960 / Math.max(width, height))
-    target.setSize(Math.ceil(width * scale), Math.ceil(height * scale))
+    const w = Math.ceil(width * scale),
+      h = Math.ceil(height * scale)
     camera.copy(eye)
     // A horizontal crop offset reverses across a vertical mirror.
     camera.projectionMatrix.elements[8] *= -1
@@ -309,7 +310,14 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
     camera.layers.enable(reflectedCity)
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    frame(camera, prepareMask(scene, eye, projection, target.width, target.height))
+    const rect = prepareMask(scene, eye, projection, w, h)
+    if (rect === null) {
+      // street() rechecks the coarse row bounds before every render.
+      material.visible = false
+      return
+    }
+    target.setSize(w, h)
+    frame(camera, rect)
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

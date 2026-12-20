@@ -63,7 +63,9 @@ function setup(side) {
       mirror.matrixWorldInverse,
     )
     const before = projection.clone()
-    frame(mirror, prepare(scene, eye, projection, width, height))
+    const rect = prepare(scene, eye, projection, width, height)
+    if (rect === null) return null
+    frame(mirror, rect)
     assert.ok(before.equals(projection))
     return paneMasks.get(mirror)
   }
@@ -141,4 +143,25 @@ test('The pane mask trims only the reflecting camera and clears on a near crossi
   assert.equal(project(), undefined)
   assert.equal(paneMasks.has(mirror), false)
   assert.ok(!mirror.layers.test(border.layers))
+})
+
+test('A gap skips only that row pass and reentry restores the mask', () => {
+  for (const side of [-1, 1]) {
+    const { eye, mirror, panes, project } = setup(side)
+    eye.rotation.y = (-side * Math.PI) / 2
+    eye.position.set(0, 3, -12.63)
+    assert.ok(project())
+    eye.position.z = -25
+    assert.equal(project(), null)
+    assert.equal(paneMasks.has(mirror), false)
+    eye.position.z = -37.63
+    assert.ok(project())
+
+    // Missing instances and near crossings still need a full reflection.
+    const unknown = paneMask(mirror, panes.material)
+    assert.equal(unknown(new T.Scene(), eye, new T.Matrix4(), 960, 600), undefined)
+    eye.position.set(side * 8.44, 3, -12.63)
+    eye.rotation.y = 0
+    assert.equal(project(), undefined)
+  }
 })

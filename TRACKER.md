@@ -345,7 +345,7 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 ## M28 · Western landings and close detail
 
 - [x] Record the [ten-view M27 survey](research/reviews/M27-measurements.md), functional results, independent challenges and timing failures. The artistic gate remains open for every view.
-- [ ] Verify empty storefront mirror rejection against full views, re-entry and two moving oblique approaches. Keep the published workloads unchanged.
+- [x] Verify empty storefront mirror rejection against full views, re-entry and two moving oblique approaches. Keep the published workloads unchanged.
 - [ ] Verify the northwest sign, bollard and railing in Rol, against the second Léon camera and from walking height. Test actual footing, silhouette and rail gaps.
 - [ ] Recheck the May plate using separated lamp, boat, quay hall and rail changes. Seat both ends of every balcony brace. Check the parasols against the reverse view.
 - [ ] Check deck horizon light against all chair legs and pedestals. Compare three rounds at table height and ensure that moving the camera leaves the contact in place.

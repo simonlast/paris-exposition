@@ -115,8 +115,11 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
       matrix.makeScale(2 * x, 2 * y, 1).setPosition(-(right + left) * x, -(top + bottom) * y, 0)
       regions[count++].setFromProjectionMatrix(matrix.multiply(projection))
     }
+    // Only a complete scan of known panes can rule out this pass.
+    // Undefined above keeps the full view when projection is uncertain.
+    if (!count) return null
     paneMasks.set(camera, visible)
-    return count ? aperture : undefined
+    return aperture
   }
 }
 
