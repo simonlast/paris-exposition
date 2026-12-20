@@ -1,5 +1,7 @@
+import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, relief, both } from './kit.ts'
 import type { Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
@@ -118,6 +120,56 @@ function arch() {
   shape.closePath()
   return new T.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false, curveSegments: 8 })
 }
+
+// The landing cuts one planter short. Reserve a strip on the left of the
+// shared map for that end alone. At 100 texels per metre the 1.28 m
+// gutter and 3136-texel shift align samples through the first six mips.
+const outer = 15.04
+export const amoursMap = {
+  shift: 31.36,
+  start: outer - 35.84,
+}
+function cabinWalls(deck: number) {
+  let landingStart = 0
+  const parts: T.BufferGeometry[] = []
+  const unit = arch().scale(bayScale, bayScale, 1)
+  for (let j = 0; j < bays; j++)
+    parts.push(unit.clone().translate((j - (bays - 1) / 2) * pitch, sill, 2.24))
+
+  // The flat panels flanking both end windows receive the same light
+  // as the arch faces. All are flush at z = 2.48 m.
+  for (const side of both) {
+    function board(x: number, y: number, w: number, h: number) {
+      parts.push(new T.BoxGeometry(w, h, 0.11).toNonIndexed().translate(side * x, y + h / 2, 2.425))
+    }
+    const inner = 13.2 - width / 2
+    board(13.2 - inner / 2, 0.58, inner, deck - 0.68)
+    // Start the second island at the landing window, clear of the fan.
+    if (side > 0) landingStart = parts.reduce((sum, g) => sum + g.attributes.position.count, 0)
+    board(14.56, 0.58, 0.96, deck - 0.68)
+    board(13.64, 1.76, 0.88, deck - 1.87)
+    board(13.64, 0.58, 0.88, 0.14)
+  }
+  const front = mergeGeometries(parts)
+  const back = front.clone().rotateY(Math.PI)
+  for (const wall of [front, back]) {
+    const { position, uv } = wall.attributes
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i)
+      // Keep the shared boundary vertices on their respective islands.
+      const short = wall === front && i >= landingStart
+      uv.setXY(
+        i,
+        (x - (short ? amoursMap.shift : 0) - amoursMap.start) / (outer - amoursMap.start),
+        (position.getY(i) - 0.58) / (deck - 0.68),
+      )
+    }
+  }
+  const wall = mergeGeometries([front, back])
+  wall.name = 'Amours arch'
+  return wall
+}
+
 function panel(vertices: number[], name: string) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
@@ -179,7 +231,7 @@ function meshGuard(rise = 0) {
   for (let i = 1; i < 34; i++) wire(i / 34 - 0.001, 0, 0.002, 0.611, 0)
   for (let i = 1; i < 13; i++) wire(0, (i * 0.611) / 13, 1, 0.005, 0.002)
   if (rise) for (let i = 0; i < v.length; i += 3) v[i + 1] = v[i + 1] * (0.66 / 0.611) - rise * v[i]
-  return panel(v, 'amours-net')
+  return wireEdges(panel(v, 'amours-net'))
 }
 
 function guard(left: number, right: number, z: number, deck: number) {
@@ -246,13 +298,13 @@ function trough(end: number) {
 }
 
 function archedCabin(y: number) {
+  relief('boat-arch', () => cabinWalls(y), 0, 0, 0, 1, 1, 1, milk)
   box(0, 0.58, 0, width, y - 0.62, 4.48, 0x554b40)
   for (const side of both) {
     group(0, 0, 0, side > 0 ? 0 : 180, () => {
       box(0, 0.58, 2.375, width, sill - 0.58, 0.284, milk)
       for (let j = 0; j < bays; j++) {
         const x = (j - (bays - 1) / 2) * pitch
-        relief('boat-arch', arch, x, sill, 2.24, bayScale, bayScale, 1, milk)
         relief('boat-trellis', trellis, x, sill, 2.48, bayScale, bayScale, 1, 0x8f8776)
         if (j % 2) box(x, sill, 2.23, 1.58 * bayScale, 0.8 * bayScale, 0.052, 0xf2ecde)
       }
@@ -265,17 +317,11 @@ function archedCabin(y: number) {
     box(mid, 0.58, 0, span, y - 0.7, 4.77, 0x363735)
     box(side * 15.04, 0.51, 0, 0.1, y - 0.61, 4.96, milk)
     for (const face of both) {
-      const z = face * 2.425
       relief('amours-apron', apron, mid, 0.58, face * 2.488, span / 2.8, 1, 1, milk, face > 0 ? 0 : 180)
-      box(side * 14.56, 0.58, z, 0.96, y - 0.68, 0.11, milk)
-      const inner = 13.2 - width / 2
-      box(side * (13.2 - inner / 2), 0.58, z, inner, y - 0.68, 0.11, milk)
       for (const offset of both) {
         box(end + offset * 0.448, 0.699, face * 2.472, 0.038, 1.082, 0.033, iron)
         box(end, 1.22 + offset * 0.524, face * 2.472, 0.88, 0.038, 0.033, iron)
       }
-      box(end, 1.76, z, 0.88, y - 1.87, 0.11, milk)
-      box(end, 0.58, z, 0.88, 0.14, 0.11, milk)
     }
   }
 }

@@ -20,6 +20,18 @@ export function checkNortheast(first, walkable, mesh) {
       assert.ok(!clear(x, d) && Math.abs(down(x, d) + 6) < 0.16, 'NE deck at ' + [x, d])
     }
   }
+  // Check the narrow wedge where the skewed coping slab meets the
+  // square lamp bed, then the pavement on each side of the join.
+  for (const [u, d] of [
+    [27.001, -0.79],
+    [27.018, -0.08],
+    [26.8, 0.5],
+    [27.2, 0.5],
+    [38, -1.2],
+  ]) {
+    const hit = first(site(u, d, -5.5), site(u, d, -6.1))
+    assert.ok(hit?.object === mesh && Math.abs(hit.point.y + 5.965) < 0.005, 'NE paving at ' + [u, d])
+  }
   // Look toward the solid support at (28,11) from both measured faces.
   assert.ok(!clear(28, 11))
   for (const y of [-5.2, -2.7, -0.08]) {

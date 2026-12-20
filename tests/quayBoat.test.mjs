@@ -465,7 +465,8 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
     p = new T.Vector3()
   for (const mesh of scene.children) {
     const g = mesh.geometry
-    if (g.type === 'BoxGeometry' || g.type === 'ExtrudeGeometry') skin.push(mesh)
+    if (g.type === 'BoxGeometry' || g.type === 'ExtrudeGeometry' || g.name === 'Amours arch')
+      skin.push(mesh)
     if (g.type !== 'BoxGeometry') continue
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
@@ -554,4 +555,69 @@ test('A47104S · level planting bed, ten raised scallops clear of the fans on ea
     }
   }
   assert.equal(count, 20)
+})
+
+test('Plot 55 · daylight across the clerestory, capped panels and recessed entrance', () => {
+  const scene = new T.Scene()
+  quayHall(scene)
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  const across = new T.Vector3(1, 0, 0)
+  const shore = new T.Vector3(0, 0, 1)
+  function hits(x, y, z, d) {
+    ray.set(new T.Vector3(x, y, z), d)
+    return ray.intersectObjects(scene.children, false)
+  }
+  for (const z of [70.2, 73, 75.8, 79]) {
+    for (const y of [4.61, 5.26]) {
+      const panes = hits(-66, y, z, across)
+      assert.equal(panes.length, 2)
+      assert.ok(panes.every((h) => h.object.material.transparent && !h.object.material.depthWrite))
+    }
+    for (const y of [0.3, 2.2, 4.83, 5.7]) {
+      const [cover] = hits(-66, y, z, across)
+      assert.ok(!cover.object.material.transparent && cover.point.x < -63.5)
+    }
+  }
+  // The 11.8 px western rhythm at 30 px/m is resolvable in A73764X.
+  // Check the cut between neighboring eave teeth, leaving the roof position fixed.
+  const depth = (z) => hits(-66, 6.18, z, across)[0].distance
+  assert.ok(depth(74.645) - depth(74.45) > 0.32)
+  assert.ok(Math.abs(depth(74.45) - depth(74.84)) < 0.001)
+  const front = (x) => hits(-57.83 + x, 2.4, 67, shore)[0].distance
+  assert.ok(front(0) - front(1.57) > 0.19)
+  assert.ok(front(4.48) - front(3.78) > 0.19)
+})
+
+test('Amours · the trough shadow crosses the terminal bays and stops at the landing', () => {
+  const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
+  const scene = new T.Scene()
+  group(4.81, -waterLevel, 1.98, 0, () => quayBoat(boat))
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const wall = scene.children.find((o) => o.geometry.name === 'Amours arch')
+  const channels = scene.children.filter((o) => o.geometry.name === 'amours-trough')
+  const ray = new T.Raycaster()
+  for (const face of [-1, 1]) {
+    function uvAt(x, y) {
+      ray.set(new T.Vector3(x, y, face * 3), new T.Vector3(0, 0, -face))
+      const hit = ray.intersectObject(wall, false)[0]
+      assert.ok(hit && Math.abs(hit.point.z - face * 2.48) < 0.00001)
+      return hit.uv
+    }
+    for (const end of [-1, 1]) {
+      const inside = uvAt(end * 11.29, 2)
+      const outside = uvAt(end * 11.31, 2)
+      const landing = face === 1 && end === 1
+      assert.ok(Math.abs(inside.y - outside.y) < 1e-5)
+      assert.ok(Math.abs(inside.x - outside.x) < 0.001)
+      const jump = (uvAt(end * 13.19, 2).x - uvAt(end * 13.21, 2).x) * 3584
+      assert.ok(Math.abs(jump + end * 2 - (landing ? 3136 : 0)) < 0.01)
+      const outer = uvAt(end * 14.4, 2)
+      assert.equal(outer.x < 0.11, landing)
+      ray.set(new T.Vector3(end * 14.4, 2, face * 2.61), new T.Vector3(0, 1, 0))
+      assert.equal(ray.intersectObjects(channels, false).length > 0, !landing)
+    }
+  }
 })

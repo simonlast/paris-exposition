@@ -1,3 +1,4 @@
+import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
@@ -37,15 +38,30 @@ export function district(
   quayHall(scene)
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
+  const wires = wireMaterial()
+  let arch: T.MeshStandardMaterial | undefined
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
     if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish) return
+    if (obj.geometry.hasAttribute('wire')) {
+      obj.material = wires
+      obj.userData.customFinish = true
+      return
+    }
     // Rooted sprays share the grove atlas, light response and clock.
     if (obj.geometry.hasAttribute('bend')) {
       obj.material = advanceTrees.material
       obj.userData.customFinish = true
       obj.renderOrder = 1
       return
+    }
+    if (obj.geometry.name === 'Amours arch') {
+      if (!arch) {
+        arch = (obj.material as T.MeshStandardMaterial).clone()
+        arch.aoMap = finishes.fanSky
+        arch.aoMapIntensity = 0.9
+      }
+      obj.material = arch
     }
     if (processed.has(obj.material)) return
     processed.add(obj.material)

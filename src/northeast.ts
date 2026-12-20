@@ -34,6 +34,29 @@ export function northeast(scene: T.Scene, mat: T.Material) {
     const d = back * v
     return [start + u * (end - start), level(d), -d, 0.71]
   })
+  // The structural slabs below the lamp and sloping coping stop 20 mm
+  // below the paving. Continue the same surface to both edges. Terminate
+  // under the raised mouth sill and inside the pylon footing.
+  const lamp = start - 4.3
+  s.patch(4, 14, (u, v) => {
+    const d = (back * v * 14) / 24
+    return [lamp + 4.3 * u, level(d), -d, 0.71]
+  })
+  s.patch(26, 1, (u, v) => [
+    start + u * (end - start),
+    level(0),
+    (1 - v) * (1.3 + (u * (end - start) * 5.5) / 210),
+    0.71,
+  ])
+  s.patch(4, 1, (u, v) => [lamp + 4.3 * u, level(0), 1.81 * (1 - v), 0.71])
+  s.patch(4, 1, (u, v) => [lamp + 4.3 * u, level(0) - 0.04 * (1 - v), 1.81, 0.71])
+  for (const x of [lamp, start])
+    s.patch(1, 1, (u, v) => [x, level(0) - 0.04 * (1 - v), 1.81 * u, 0.71], x === start)
+
+  // The river slab is skewed by 5.5 m in 210. Its square end
+  // leaves a wedge up to 34 mm wide against the lamp bed.
+  s.block(start + 0.02, -9, 0.65, 0.06, 3.03, 1.31, 0, 0.71)
+
   // Return and backing of plot 62. Use the same dressed limestone as the
   // opposite stairs. Reveals between courses are changes in section.
   function facing(a: number, b: number, c: number, d: number) {
@@ -131,13 +154,13 @@ export function northeast(scene: T.Scene, mat: T.Material) {
   let top = 0
   for (const [a, b, landing, y, count] of runs) {
     const step = (b - a) / count
-    for (let i = 0; i < count; i++)
+    // The final tread and landing are level. Make one cap to avoid
+    // overlapping two coplanar noses over the same 28 mm strip.
+    for (let i = 0; i < count - 1; i++)
       tread(a + i * step, a + (i + 1) * step, top + ((i + 1) * (y - top)) / count)
+    tread(b - step, landing, y)
     rail(a, b, top, y, front, count)
-    if (landing > b) {
-      tread(b, landing, y)
-      rail(b, landing, y, y, front, 2)
-    }
+    if (landing > b) rail(b, landing, y, y, front, 2)
     post(a, top)
     top = y
   }

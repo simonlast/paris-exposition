@@ -62,8 +62,39 @@ function heading(scene: T.Scene) {
   scene.add(mesh)
 }
 
+// A73764X, x2190–2472, y825–861. The dark band shows two depths of
+// framing. Leave a real sightline through the side panels. The rear
+// elevation is unresolved and remains closed.
+function clerestory(scene: T.Scene) {
+  const panes = new T.InstancedMesh(
+    new T.BoxGeometry(),
+    new T.MeshStandardMaterial({
+      color: 0x50595d,
+      roughness: 0.23,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.44,
+      depthWrite: false,
+    }),
+    2,
+  )
+  panes.userData.customFinish = true
+  panes.name = 'Hall clerestory'
+  panes.receiveShadow = true
+  both.forEach((side, i) =>
+    panes.setMatrixAt(
+      i,
+      new T.Matrix4()
+        .makeScale(0.018, 1.29, 10.2)
+        .setPosition(centre + side * 5.77, 4.865, 70.26 + setback),
+    ),
+  )
+  scene.add(panes)
+}
+
 export function quayHall(scene: T.Scene) {
   heading(scene)
+  clerestory(scene)
   group(centre, 0, setback, 0, () => {
     // The open trestles carry the balcony over the lower quay.
     for (const side of both) {
@@ -97,7 +128,10 @@ export function quayHall(scene: T.Scene) {
     }
     for (const x of [-2.0, 2.0]) box(x, -7.12, 62, 0.31, 6.93, 0.31, frame)
     box(0, -0.29, 68.89, width, 0.31, 15.78, frame)
-    box(0, 0.02, 70.29, width - 0.22, 5.97, 10.19, infill)
+    box(0, 0.02, 70.415, width - 0.53, 4.2, 9.94, infill)
+    box(0, 4.22, 65.31, width - 0.22, 1.3, 0.22, shadow)
+    box(0, 4.22, 75.27, width - 0.22, 1.3, 0.22, infill)
+    box(0, 5.51, 70.29, width - 0.22, 0.48, 10.19, infill)
 
     // A73764X: the low boarding partly hides the feet of the X braces.
     const fence = -6.35
@@ -106,28 +140,52 @@ export function quayHall(scene: T.Scene) {
     for (const z of [66, 69.35, 72.69, 76]) box(fence - 0.053, -7.12, z, 0.115, 3.44, 0.128, frame)
     box(fence, -3.96, 71, 0.144, 0.091, 10.05, frame)
 
-    // Dark upper lights, narrow vertical joins and projecting eaves.
+    // Recessed infill below the glazing. The horizontal change of tone
+    // near y956 in May is clear. Its exact depth and finish are inferred.
     for (const side of both) {
       const x = side * 5.79
-      box(x, 4.22, 70.26, 0.09, 1.29, 10.2, glass)
+      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xb5a58c)
+      box(x, 1.06, 70.26, 0.085, 0.056, 10.2, 0xa79073)
       for (let i = 0; i <= 9; i++) {
         const z = 65.18 + i * 1.13
-        box(x + side * 0.055, 4.19, z, 0.1, 1.36, 0.074, frame)
-        box(x, 0.02, z, 0.055, 4.23, 0.041, 0xa99478)
+        if (i < 9) box(side * 5.68, 1.1, z + 0.565, 0.167, 3.12, 1.122, infill)
+        box(x + side * 0.031, 4.19, z, 0.142, 1.36, 0.074, frame)
+        box(x, 1.08, z, 0.074, 3.15, 0.043, 0xaa977f)
       }
-      for (const h of [4.23, 4.85, 5.51]) box(x + side * 0.046, h, 70.26, 0.096, 0.061, 10.22, frame)
+      for (const h of [4.23, 4.83, 5.51]) box(x + side * 0.043, h, 70.26, 0.165, 0.061, 10.22, frame)
       box(x, 0.02, 65.19, 0.25, 6.04, 0.23, frame)
       box(x, 0.02, 75.37, 0.25, 6.04, 0.21, frame)
     }
-    box(0, 5.86, 70.27, width + 0.34, 0.25, 10.74, frame)
-    box(0, 6.11, 70.27, width + 0.56, 0.15, 10.96, 0xab8755)
+
+    // Rows of dark gaps under the eaves in both plates. The western
+    // rhythm is about 11.8 native pixels, or 0.39 m in the surveyed view.
+    box(0, 5.86, 70.27, width + 0.34, 0.25, 10.74, infill)
+    box(0, 6.11, 70.27, width - 0.18, 0.15, 10.1, shadow)
+    for (const side of both) {
+      for (let j = 0; j < 27; j++)
+        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.105, 0xb69c77)
+      for (let j = 0; j < 31; j++)
+        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0xb69c77)
+    }
     box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, frame)
+
+    // A45420S. Deep jambs around the central light, a closer pitch of
+    // pale verticals in its lower half, two shorter lights by the corners.
+    for (const side of both) {
+      box(side * 5.494, 0.02, 65.31, 0.445, 4.09, 0.263, infill)
+      box(side * 2.68, 0.02, 65.31, 2.11, 4.09, 0.263, infill)
+    }
     for (const x of [-4.48, 0, 4.48]) {
-      const w = x === 0 ? 2.93 : 1.53
-      const h = x === 0 ? 3.91 : 2.88
-      box(x, 0.02, 65.165, w, h, 0.12, shadow)
-      box(x, 0.12, 65.109, w - 0.24, h - 0.19, 0.041, glass)
-      if (!x) for (let i = -2; i <= 2; i++) box(i * 0.44, 0.13, 65.079, 0.04, h - 0.24, 0.04, frame)
+      const w = x === 0 ? 3.25 : 1.54
+      const h = x === 0 ? 4.09 : 2.66
+      if (x) box(x, h, 65.31, w, 4.11 - h, 0.263, infill)
+      box(x, 0.02, 65.421, w, h - 0.02, 0.11, glass)
+      for (const side of both) box(x + side * (w / 2 - 0.074), 0.02, 65.225, 0.15, h, 0.24, shadow)
+      box(x, h - 0.13, 65.225, w, 0.15, 0.24, shadow)
+      if (!x) {
+        for (let i = -2; i <= 2; i++) box(i * 0.488, 0.02, 65.342, 0.045, 2.21, 0.068, 0xb7ae94)
+        box(x, 2.2, 65.33, w - 0.23, 0.048, 0.076, frame)
+      }
     }
     box(0, 4.11, 65.15, width - 0.37, 1.56, 0.18, glass)
     for (let i = -8; i <= 8; i++) box(i * 0.64, 4.11, 65.05, 0.034, 1.56, 0.044, shadow)

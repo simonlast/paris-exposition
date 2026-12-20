@@ -327,6 +327,7 @@ function entryTitle() {
   const p = g.attributes.position
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + camber(p.getX(i)))
   g.computeVertexNormals()
+  g.computeBoundingBox()
   return g
 }
 function camber(x: number) {

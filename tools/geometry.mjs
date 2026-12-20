@@ -1,6 +1,7 @@
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
+import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -13,42 +14,7 @@ const server = await createServer({
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
 T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
-const point = new T.Vector3()
-function measure(scene) {
-  const arrays = new Set(),
-    buffers = new Set(),
-    geometries = new Set()
-  let bytes = 0,
-    allocated = 0,
-    objects = 0
-  scene.traverse((o) => {
-    const g = o.geometry
-    if (!g) return
-    objects++
-    for (const a of [...Object.values(g.attributes), g.index, o.instanceMatrix, o.instanceColor]) {
-      if (!a || arrays.has(a.array)) continue
-      arrays.add(a.array)
-      bytes += a.array.byteLength
-      if (!buffers.has(a.array.buffer)) {
-        buffers.add(a.array.buffer)
-        allocated += a.array.buffer.byteLength
-      }
-    }
-    if (geometries.has(g)) return
-    geometries.add(g)
-    const pos = g.attributes.position
-    if (!g.boundingSphere) g.computeBoundingSphere()
-    for (let i = 0; i < pos.count; i++) {
-      point.fromBufferAttribute(pos, i)
-      if (
-        !(g.boundingSphere.distanceToPoint(point) <= 1e-5) ||
-        (g.boundingBox && !(g.boundingBox.distanceToPoint(point) <= 1e-5))
-      )
-        throw Error('Invalid bounds on ' + (o.name || g.type) + ' at vertex ' + i)
-    }
-  })
-  return { objects, shapes: geometries.size, bytes, allocated }
-}
+const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
   const m = await streetMaterials()
@@ -71,6 +37,16 @@ try {
   const { district: build } = await mod('district')
   const full = new T.Scene()
   const { updateLamps } = build(full, m, new T.Texture(), forms)
+  const { shopLighting } = await mod('shopLighting')
+  const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
+  shopLighting(
+    full,
+    m,
+    visibility.buffer.slice(visibility.byteOffset, visibility.byteOffset + visibility.byteLength),
+  )
+  const assembled = measure(full, tracker)
+  // Stop before the isolated controls build further copies of district parts.
+  const intermediates = tracker.stop() - assembled.allocated
   checkAbutmentSightlines(full, updateLamps)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   pylon(scene, m.stucco, forms)
@@ -143,7 +119,17 @@ try {
   const castings = new T.Scene()
   bridgeIron(castings)
   const iron = measure(castings)
-  console.table({ district, lamps, iron })
+  console.table({ district, lamps, iron, assembled })
+  console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
+  assert.ok(
+    assembled.bytes > district.bytes && assembled.allocated <= 64_000_000,
+    'District storage exceeds 64 MB or district incomplete',
+  )
+  assert.ok(assembled.upload <= 63_000_000, 'District attribute uploads exceed 63 MB')
+  assert.ok(
+    intermediates > 0 && intermediates <= 19_000_000,
+    'Check geometry construction against the 19 MB intermediate budget',
+  )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
     district.bytes > 0 && district.bytes <= 40000000,
@@ -151,5 +137,6 @@ try {
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')
 } finally {
+  tracker.stop()
   await server.close()
 }
