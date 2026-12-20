@@ -58,8 +58,6 @@ try {
        <figure>Reconstruction · same camera and crop<canvas id="model"></canvas></figure>`,
       }),
     )
-    // Keep the full-resolution plate out of the app's payload.
-    await page.route('**/study-A45530.jpg', (r) => r.fulfill({ path: 'research/A45530.jpg' }))
     await page.goto(url + 'study.html')
     await page.evaluate(async () => {
       const { world } = await import('/src/world.ts')
@@ -80,7 +78,7 @@ try {
       const clip = await page.evaluate(
         async ({ m, label, crop }) => {
           const img = new Image()
-          img.src = m.id === 'A45530' ? './study-A45530.jpg' : './photos/' + m.id + '.jpg'
+          img.src = './photos/full/' + m.id + '.jpg'
           await img.decode()
           if (m.id === 'A45530' && (img.naturalWidth !== 2560 || img.naturalHeight !== 1900))
             throw Error('Expected the full 2560 × 1900 plate for A45530')

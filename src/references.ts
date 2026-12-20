@@ -109,6 +109,7 @@ export type Photo = {
   date?: string
   url: string
   museum?: string
+  scan?: [number, number]
 }
 export type Records = { images: Photo[]; plates: [number, string, string][] }
 export const link = (url: string, title: string) =>
@@ -118,7 +119,23 @@ const clean = (s: string) =>
     .replace(/^L['’]Exposition des [Aa]rts [Dd]écoratifs,? /i, '')
     .replace(/ - A\d+[XS]*.jpg$|\.(jpg|jpeg|png)$/i, '')
 export function credit(p: Photo) {
-  return `<small class="credit">${escape(p.author || '')} · ${escape(p.date || '')} · ${p.id}<br>Département des Hauts-de-Seine, musée Albert-Kahn<br>${p.museum ? link(p.museum, 'Museum record') + ' · ' : ''}${link(p.url, 'Wikimedia Commons')} · ${link(p.license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/licenses/by-sa/4.0/', p.license || 'Terms')}</small>`
+  const bnf = p.collection === 'BnF · Gallica'
+  const institution = bnf
+    ? 'Bibliothèque nationale de France'
+    : 'Département des Hauts-de-Seine, musée Albert-Kahn'
+  const terms =
+    p.license === 'Public domain'
+      ? 'Public domain'
+      : link(
+          p.license === 'CC0 1.0'
+            ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+            : 'https://creativecommons.org/licenses/by-sa/4.0/',
+          p.license || 'Terms',
+        )
+  const scan = p.scan
+    ? '<br>' + link('./photos/full/' + p.id + '.jpg', 'Full scan · ' + p.scan.join(' × '))
+    : ''
+  return `<small class="credit">${escape(p.author || '')} · ${escape(p.date || '')} · ${p.id}<br>${institution}<br>${p.museum ? link(p.museum, bnf ? 'Gallica record' : 'Museum record') + ' · ' : ''}${link(p.url, 'Wikimedia Commons')} · ${terms}${scan}</small>`
 }
 export function photoDialog(
   p: Photo,
@@ -148,7 +165,10 @@ export function photoDialog(
 export function archive(data: Records, open: (p: Photo) => void) {
   const gallery = data.images
     .filter((p) => p.license)
-    .sort((a, b) => Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)))
+    .sort(
+      (a, b) =>
+        Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)) || Number(!!b.scan) - Number(!!a.scan),
+    )
   const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources']
   const counts = [gallery.length, data.images.length, data.plates.length, sources.length]
   let tab = 0,
@@ -178,7 +198,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
     el('scope').textContent =
       (query.value ? hits.length + ' matches · ' : '') +
       [
-        'Color studies from the Musée Albert-Kahn. Open a photograph for its date, credit and source.',
+        'Musée Albert-Kahn and BnF photographs. Open a plate for credits and available full scans.',
         'Selected Commons collections include related objects, later views and dismantling. Check each record before using it as evidence.',
         'Official report, volumes 1–13. The illustrations include comparative examples outside the fair. Opens at Cnum.',
         'Plans, research, film and documentation used to interpret the grounds.',

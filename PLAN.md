@@ -28,3 +28,9 @@ Compare sightlines against period photographs and choose a short route for full 
 ## 5. After review
 
 Build a benchmark area with measured models, materials, ornaments and historically supported color. Set web performance budgets before expanding across the grounds. Later passes can add timed lighting, working fountains, spatial sound, visitors, interior exhibits, and historical camera alignment with image overlays where permitted.
+
+## Bridge and pavilion survey
+
+1. Retain full-size original photographs with their provenance. Separate independent camera stations from stereo companions and supporting evidence.
+2. Register the western span, both approaches and the department-store pavilions. Check camera projections, rebuild visible silhouettes and walk out of each comparison.
+3. Revisit the Seine against the bridge scans. Verify movement, static archive frames, reflection alignment and frame cost. Publish and repeat the checks on Pages.

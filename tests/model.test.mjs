@@ -34,9 +34,26 @@ test('Local image files, rights metadata and scene references agree', () => {
     photos = images.filter((p) => p.license)
   const files = readdirSync('public/photos').filter((f) => f.endsWith('.jpg'))
   assert.equal(files.length, photos.length)
-  assert.ok(photos.length >= 80)
+  assert.ok(photos.length >= 88)
+  const scans = photos.filter((p) => p.scan)
+  assert.deepEqual(
+    readdirSync('public/photos/full')
+      .filter((f) => f.endsWith('.jpg'))
+      .sort(),
+    scans.map((p) => p.id + '.jpg').sort(),
+  )
+  for (const p of scans) {
+    const bytes = readFileSync('public/photos/full/' + p.id + '.jpg')
+    assert.equal(bytes.readUInt16BE(0), 0xffd8)
+    let i = 2
+    // Read the frame header, skipping the EXIF thumbnail and other metadata.
+    while (![0xffc0, 0xffc1, 0xffc2].includes(bytes.readUInt16BE(i))) i += 2 + bytes.readUInt16BE(i + 2)
+    assert.deepEqual([bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)], p.scan)
+    assert.ok(Math.max(...p.scan) >= 2048)
+    if (p.license === 'Public domain') assert.ok(p.museum.startsWith('https://gallica.bnf.fr/ark:/'))
+  }
   for (const p of photos) {
-    assert.ok(['CC0 1.0', 'CC BY-SA 4.0'].includes(p.license))
+    assert.ok(['CC0 1.0', 'CC BY-SA 4.0', 'Public domain'].includes(p.license))
     assert.ok(p.author && p.date && p.url)
     assert.equal(readFileSync('public/photos/' + p.id + '.jpg').readUInt16BE(0), 0xffd8)
   }
