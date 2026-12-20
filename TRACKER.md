@@ -455,3 +455,13 @@ The [integrated review](research/reviews/M33-integrated.md) still finds simplifi
 - [x] [Nine future comparisons](src/future.ts) searchable separately from the graded grid. Primary pages, image dimensions, authority, coverage and alternate views recorded. Original modern controls verified by checksum.
 - [x] Integrated and tested the western support, upper lamp, water return, Pomone frieze, inserted cloak, five awnings and geometry occlusion guards. Acceptance remains open on each scene.
 - [ ] M37 · Roll the paired tower and door fit across the west gallery. Check north and south porches, upright clearances, sign positions, door contacts and camera bookmarks. Resolve the two newly discovered window photographs in that frame.
+
+### M36 verified · M37 in progress
+
+- [x] Deployed [M36](https://github.com/simonlast/paris-exposition/commit/c818b100ef9d) and checked all 95 share links including [future comparisons](https://simonlast.org/paris-exposition/index.html?v=c818b100ef9d#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0&build=c818b100ef9d&vp=1260x810x1x0), 80 layouts and all 20 camera departures. [43 paired measurements](research/reviews/M36-measurements.md). No scene approved.
+- [ ] Performance · median contact 5.29/5 ms, river scene 10.06/10 ms, avenue p95 21.3/21 ms live. Preserve the pixel comparison in [the rail test](tests/railSavings.mjs) and distinguish average frame rate from the slowest frames.
+- [ ] Lead · reconcile tower height, roof position, portal, coloured skylight, pier lamps and awnings. Formalise measurements from both banks and street level.
+- [ ] Bridge survey · reconstruct the Grand Palais drum from surveyed extents and check it through A45530. Add A73765X to the comparison queue at full resolution.
+- [ ] Shop modelling · test Herbst plate 32 independently of A47154. Check the reflection of plate 37. Use Collas to verify the garment, sash, sign and support.
+- [ ] Quay modelling · verify NW drum, fish and rail against the surveyed landing and 751. Check that the high opening still admits daylight.
+- [ ] Reviewers · independently critique three iterations per view and distinguish held-out data from prior model constraints. Retain all unresolved errors.

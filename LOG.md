@@ -1064,3 +1064,21 @@ The [support](research/bridge-survey/portal/reveal.md) carries two real courses.
 At Pomone the frieze crosses the centre of the wreaths. The early rigid fans still need finer notches after the ninth iteration. [Five awning studies](research/reviews/M36-awnings.md) measure the cloth from its mounting point. The west station study remains separate. The window immediately before SIEGEL has a physical cloak and a display stand. A later discovery of Collas's photograph warrants a separate pass over the spotted material, collar and base.
 
 Testing the solid curb as an occluder made it possible to skip 54 river reflections on 241 turn frames and 111 on 169 approach frames. All 417 test images matched the full render exactly in the isolated experiment. Measure time separately, since removing triangles in one pass does not predict overall frame time. The assembled scene allocates 62,451,130 bytes of geometry, with 39,704,882 bytes in the district test. Rebaked the district sky volume and checked the existing DELZA vertex light.
+
+### M36 · Production and independent checks
+
+Published [c818b100ef9d](https://github.com/simonlast/paris-exposition/commit/c818b100ef9d). [Future comparisons](https://simonlast.org/paris-exposition/index.html?v=c818b100ef9d#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0&build=c818b100ef9d&vp=1260x810x1x0) separates the nine sources from the ten fitted cameras. The PDF records link directly to the figures in the publications. [Measurements](research/reviews/M36-measurements.md) cover the ten paired frames and 33 crops. Replaying the two bridge routes on the final integration gave 413 identical images including three open views. The earlier study counted 417. The [diagnostic](research/reviews/M36-railSavings.md) records the route definition and why it measures work independently of latency.
+
+The western passage had 55/55 course detections with 1.3 px RMS. Fan grooves gave 33/34, 4.7 px RMS. The intrados measured 5.2 px RMS, the base 5.5 px and the boundaries 6.8 px. Relative light error was 0.037. These checks still do not validate the forms around the quay opening. The northern return lacked the large inverted fish and the material behind it needs a separate depth survey.
+
+On the live site all 95 share links, desktop and touch interactions, 80 plate layouts and 20 camera departures passed. Performance did not pass. On the Mac M5, live city setup measured 89.3 and 87.6 ms, but the local runs took 160 and 142.5 ms. GPU contact took 5.29 ms at the median against 5. River scene shading took 10.06 ms against 10. At 1569 × 1019 the five live walks gave the following results. No shader creation, program checks or shadow recompilation during any route.
+
+| Route | Local fps | Live fps | Live p95 ms | Live p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Backward from DELZA | 60 | 60 | 18 | 18.7 |
+| Avenue | 49 | 57.9 | 21.3 | 22.3 |
+| Crossing | 58.7 | 59.6 | 18.4 | 19.7 |
+| River | 51.4 | 59.3 | 18.4 | 24.1 |
+| Garden | 60 | 59.8 | 17 | 17.6 |
+
+The avenue missed the 21 ms p95 requirement. Isolate future runs from all other browser workloads, keep both local and live samples and do not discard failed timing runs.
