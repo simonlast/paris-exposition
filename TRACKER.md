@@ -311,6 +311,16 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Identify the hidden trestles through a full district ray test and test the shifted ground with the two boat approaches.
 - [x] Check the exposed braces against the May diagonals, the June balcony and an oblique view.
 - [x] Verify rail support, clear access to the three boats, panel placement and planting from both dates.
-- [ ] Inspect the shadowed stone turn at the north grille, the gilded scrolls and the new northeast study separately.
-- [ ] Time the integrated district, including memory, visibility, walk stability and startup. No changes to limits.
+- [x] Inspect the shadowed stone turn at the north grille, the gilded scrolls and the new northeast study separately.
+- [x] Time the integrated district, including memory, visibility, walk stability and startup. No changes to limits.
 - [ ] Retest the whole set and record three independent challenges before any acceptance.
+
+## M26 · Close-range quay detail
+
+- [x] Record the [M25 review](research/reviews/M25.md), measure all ten pairs and 28 details, identify high-change regions on a frozen reverse flight. Keep the five movement runs independent.
+- [ ] Resolve the count and extent of the white boat apertures in May and the oblique summer view. Preserve outer hulls and end windows. Inspect lattice, recessed openings, mesh rails, approach from the water and from the coping.
+- [ ] Replace the pointed planter clumps with rooted sprays. Check the actual width at eye level, breeze, parallax and reflections. Keep all three boats under 65,000 triangles together.
+- [ ] Inspect the northeast pedestal seat and the stair landing from both sides. Preserve the seed of the surrounding district. Check all ten hall posts and all four blue sill corners.
+- [ ] Test the narrow iron shaft hypothesis against the two plates and reject any branch that weakens support.
+- [ ] Time city setup, contact and the full river path. M25 contact over 5 ms. First visible UI mutation and direction-dependent sculpture changes still need work.
+- [ ] Recheck all registered views and adversarial findings. Stronger acceptance criteria remain in force across all ten images.

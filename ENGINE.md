@@ -86,6 +86,8 @@ The [SIGGRAPH 2025 idTech lighting talk](https://advances.realtimerendering.com/
 
 ### Checking transitions across the bridge
 
+Run `npm run test:west` to retrace the western iron, stair approach and boat landing in Chrome. The clock stays fixed at 1.5 s in both directions. Inspect `.test/west-roundtrip/views.jpg`, `differences.png` and `results.json`. Red marks a change over ten 8-bit levels in any channel. The image shows the worst sample by area near each key pose. The test limits this area to 0.2% and mean maximum channel error to 0.1 at every sampled position. Derived from the M25 baseline, these limits guard against regressions. Still check the local highlights. Use the motion suite for pace and moving light, since this test forces a synchronous readback.
+
 Run `node tests/riverTransitions.mjs` after changing mirror culling or capture order. It compares all pixels across 21 views of two freshly loaded worlds. One renders the river regardless of deck occlusion. The other uses the normal visibility checks. The first window capture can see water inside a reflection even where no water is visible from the eye. Comparing only the current main camera can miss that dependency.
 
 The approach can now include frames without a river submission. The probe records whether the river pass started. Stage percentiles count only submissions. Pacing and pass sums use every frame. An interrupted timer or a trace with no river samples still fails.

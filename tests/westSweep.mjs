@@ -1,0 +1,154 @@
+// Revisit identical camera poses in reverse order with the world clock held.
+// Reveal history-dependent shadows, stale mirrors and LOD changes. The pixel
+// readback is synchronous and deliberately separate from the latency tests.
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { createServer } from 'vite'
+import { chromium } from 'playwright'
+import { flightFloor } from '../src/model.ts'
+const stops = [
+  [-25.5, 42.4, -3, 90, 0],
+  [-28.6, 42, -2, 121, 3],
+  [-29.5, 43, 1.72, 143, -8],
+  [-33, 48, 1.72, 176, -13],
+  [-37, 53, 1.72, 244, -6],
+  [-53, 47, 1.72, 238, -15],
+  [-72, 47, -2, 198, -4],
+  [-96, 38, -2, 149, -5],
+  [-114, 27, -1, 133, -3],
+]
+const samples = 20
+const path = stops
+  .slice(1)
+  .flatMap((next, i) =>
+    Array.from({ length: samples }, (_, k) =>
+      next.map((b, j) => stops[i][j] + ((b - stops[i][j]) * k) / samples),
+    ),
+  )
+path.push(stops.at(-1))
+for (const [x, z, y] of path) assert.ok(y >= flightFloor(x, z), 'Unreachable ' + [x, z, y])
+const server = await createServer({
+  server: { host: '127.0.0.1', port: 4251, strictPort: true, hmr: false, watch: null },
+  logLevel: 'error',
+})
+await server.listen()
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({ viewport: { width: 1120, height: 700 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 250))
+  })
+  await page.route('**/path.html', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<canvas style="width:960px;height:600px"></canvas>' }),
+  )
+  await page.goto(server.resolvedUrls.local[0] + 'path.html')
+  const result = await page.evaluate(
+    async ({ path, samples }) => {
+      const { world } = await import('/src/world.ts')
+      const canvas = document.querySelector('canvas')
+      const draw = await world(canvas)
+      const gl = canvas.getContext('webgl2')
+      const saved = new Map(),
+        stats = []
+      const spread = document.createElement('canvas')
+      spread.width = 3 * 480
+      spread.height = Math.ceil((path.length - 1 + samples) / (samples * 3)) * 300
+      const context = spread.getContext('2d')
+      const diff = document.createElement('canvas')
+      diff.width = spread.width
+      diff.height = spread.height
+      const differences = diff.getContext('2d')
+      const overlay = document.createElement('canvas')
+      overlay.width = 960
+      overlay.height = 600
+      const ink = overlay.getContext('2d')
+      const highlight = ink.createImageData(960, 600)
+      const worst = Array(9).fill(-1)
+      const pixels = new Uint8Array(960 * 600 * 4)
+      for (const backwards of [false, true]) {
+        for (let j = 0; j < path.length; j++) {
+          const i = backwards ? path.length - 1 - j : j
+          const [x, z, y, yaw, pitch] = path[i]
+          draw({ x, z, y, yaw, pitch }, 1500)
+          if (i % (samples / 4) !== 0) continue
+          gl.readPixels(0, 0, 960, 600, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+          if (gl.getError() !== 0 || !pixels.some((c, i) => i % 4 === 1 && c > 70))
+            throw Error('Missing image at ' + i)
+          if (!backwards) {
+            if (i % samples === 0)
+              context.drawImage(
+                canvas,
+                480 * ((i / samples) % 3),
+                300 * Math.floor(i / samples / 3),
+                480,
+                300,
+              )
+            saved.set(i, pixels.slice())
+          } else {
+            const original = saved.get(i)
+            let sum = 0,
+              high = 0,
+              max = 0
+            const rgba = highlight.data
+            for (let k = 0; k < pixels.length; k += 4) {
+              const d = Math.max(
+                Math.abs(original[k] - pixels[k]),
+                Math.abs(original[k + 1] - pixels[k + 1]),
+                Math.abs(original[k + 2] - pixels[k + 2]),
+              )
+              // WebGL reads bottom to top. Mark a repeatability error in red.
+              const dest = (599 - Math.floor(k / 3840)) * 3840 + (k % 3840)
+              const value = pixels[k + 1] * 0.45
+              rgba[dest] = d > 10 ? 255 : value
+              rgba[dest + 1] = d > 10 ? 5 : value
+              rgba[dest + 2] = d > 10 ? 5 : value
+              rgba[dest + 3] = 255
+              sum += d
+              if (d > 10) high++
+              max = Math.max(max, d)
+            }
+            const slot = Math.round(i / samples)
+            if (high > worst[slot]) {
+              ink.putImageData(highlight, 0, 0)
+              const left = 480 * (slot % 3),
+                top = 300 * Math.floor(slot / 3)
+              differences.drawImage(overlay, left, top, 480, 300)
+              differences.font = '16px monospace'
+              differences.fillStyle = 'white'
+              differences.fillText('Frame ' + i + '   ' + high + ' pixels', left + 12, top + 24)
+              worst[slot] = high
+            }
+            stats.push({ i, mean: sum / (960 * 600), percent: (100 * high) / (960 * 600), max })
+          }
+        }
+      }
+      return {
+        stats,
+        errors: diff.toDataURL('image/png').split(',')[1],
+        preview: spread.toDataURL('image/jpeg', 0.95).split(',')[1],
+      }
+    },
+    { path, samples },
+  )
+  const out = '.test/west-roundtrip'
+  mkdirSync(out, { recursive: true })
+  writeFileSync(out + '/differences.png', Buffer.from(result.errors, 'base64'))
+  writeFileSync(out + '/views.jpg', Buffer.from(result.preview, 'base64'))
+  writeFileSync(out + '/results.json', JSON.stringify({ path, samples, stats: result.stats }, null, 2))
+  console.log('Forward and back', path.length * 2, 'frames,', result.stats.length, 'matched positions')
+  console.table(result.stats.sort((a, b) => b.mean - a.mean).slice(0, 7))
+  assert.deepEqual(errors, [])
+  // A 0.2% change at the readback size is 1,152 pixels. Track the more
+  // diffuse component separately. Include isolated edge pixels in the mean.
+  for (const { i, mean, percent } of result.stats) {
+    assert.ok(
+      mean < 0.1 && percent < 0.2,
+      'Revisit drift at ' + i + ': ' + JSON.stringify({ mean, percent }),
+    )
+  }
+} finally {
+  await browser.close()
+  await server.close()
+}
