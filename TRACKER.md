@@ -170,3 +170,12 @@ All ten images have at least one native detail crop, with 23 in total. The new c
 - [ ] Judge close crops and wide views separately, with independent critique. Verify the new revision from Pages. All ten scenes remain under review.
 
 M13 preflight passed on the fifth entrance trial. On enlargement the arch grille still showed the wrong loop and wire sequence. Check the new lattice against the unscaled source, refresh diffuse lighting, repeat QA and publish. The front and side portals have both undergone more than three reviews. Both still lack the necessary aesthetic scores. See the adjoining shops, British side fountain, far planter, skyline registration and remote bridge lighting before declaring any plate finished.
+
+## M14 · the roofline, cast plaster and rolled stone courses
+
+- [x] Verify the [M13 grille](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#0,-23.5,-95,1.72,-87,38,0,86,explore), [shop row](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#1,-3.38,15.51,1.72,-90,4,0,-1,explore) and [comparison grid](https://simonlast.org/paris-exposition/index.html?v=bc47be075c45#0,70,94,29,-37,-11,1,-1,comparisons) on Pages. All functional tests passed, two timing budgets missed. No final acceptance for any scene.
+- [ ] Reconcile the apparently continuous roof from 751 with the sky visible between the shop piers from Pont des Invalides.
+- [ ] Check the two distinct carved motifs, cornice caps and wire sockets against both bridge entrances. Check high-frequency texture stability under motion.
+- [ ] Resolve the British concert hall lantern and check the distant ship silhouette from across the bridge.
+- [ ] Measure the western abutment using the registered horizontal joints, validate against the wide view and keep all three shared openings intact.
+- [ ] Verify iteration costs and run the complete release suite and off-axis checks.
