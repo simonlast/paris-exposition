@@ -3,7 +3,7 @@ import { icon, button } from './icons'
 export const shell = `
 <header>
  <button id="brand" aria-label="Paris 1925, return to the bridge"><img src="./mark.svg" alt=""> Paris 1925</button>
- <nav><button id="exploreBtn">${icon('Compass')}Explore</button><button id="mapBtn">${icon('Plan')}Map</button><button id="archiveBtn">${icon('Images')}Archive</button></nav>
+ <nav><button id="exploreBtn">${icon('Compass')}Explore</button><button id="mapBtn">${icon('Plan')}Map</button><button id="archiveBtn">${icon('Images')}Archive</button><button id="comparisonsBtn">${icon('Columns2')}Comparisons</button></nav>
  <div class="tools">${button('share', 'Share viewpoint', 'Share2')}${button('fullscreen', 'Toggle fullscreen', 'Expand')}${button('guide', 'Controls and about', 'CircleHelp')}</div>
 </header>
 <main id="explore">
@@ -32,6 +32,7 @@ export const shell = `
  <section id="choice" hidden></section>
  <div class="attribution">${link(sources[0][2], 'Plumet, pl. 1')} · ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')}</div>
 </main>
+<main id="comparisons" hidden></main>
 <main id="archive" hidden>Loading the catalogue…</main>
 <dialog id="lightbox"></dialog>
 <dialog id="help">

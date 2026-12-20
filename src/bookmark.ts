@@ -40,7 +40,7 @@ export function parseBookmark(hash: string) {
   )
     return
   const screen = parts[8]
-  if (!['explore', 'map', 'archive'].includes(screen)) return
+  if (!['explore', 'map', 'archive', 'comparisons'].includes(screen)) return
   return {
     view: { x, z, y, yaw, pitch },
     index,

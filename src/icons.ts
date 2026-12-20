@@ -1,5 +1,6 @@
 import {
   createElement,
+  Columns2,
   Compass,
   Map as Plan,
   Images,
@@ -34,6 +35,7 @@ import {
   ExternalLink,
 } from 'lucide'
 const icons = {
+  Columns2,
   Compass,
   Plan,
   Images,

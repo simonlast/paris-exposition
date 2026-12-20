@@ -1,3 +1,4 @@
+import { comparisons } from './comparisons'
 import { photoOrbs } from './photoOrbs'
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
@@ -33,7 +34,7 @@ let view: View = { ...stops[0] },
   screen = 'explore',
   dirty = true
 let matched: Match | undefined
-let data: Records | undefined, draw: ((v: View, t: number, lens?: Match) => void) | undefined
+let data: Records | undefined, draw: Awaited<ReturnType<typeof import('./world').world>> | undefined
 let hasMap = false,
   air = true,
   keys = new Set<string>(),
@@ -112,15 +113,18 @@ el('score').onclick = () => {
   url.searchParams.set('study', 'ronde')
   location.href = url.href
 }
+const gallery = comparisons(canvas, align)
+const screens = ['explore', 'map', 'archive', 'comparisons']
 function change(name: string) {
   leavePair()
   endComparison()
   el('toast').hidden = true
   document.body.classList.remove('immersive')
+  if (screen === 'comparisons' && name !== screen) gallery.close()
   screen = name
   keys.clear()
   document.body.dataset.page = name
-  for (const n of ['explore', 'map', 'archive']) {
+  for (const n of screens) {
     togglePanel(n, n === name)
     el(n + 'Btn').setAttribute('aria-pressed', String(name === n))
   }
@@ -280,6 +284,7 @@ function frame(time: number) {
       renderTime = time
     }
   }
+  if (screen === 'comparisons' && draw) gallery.paint(draw)
   requestAnimationFrame(frame)
 }
 bindKeys(keys, {
@@ -307,7 +312,7 @@ canvas.onwheel = (e) => {
   altitude(clamp(e.deltaY * 0.041, -9, 9))
 }
 const { choose, renderMap } = directoryUI(plan, map, () => view, change, getPhoto, preview, visit)
-for (const n of ['map', 'archive', 'explore']) el(n + 'Btn').onclick = () => change(n)
+for (const n of screens) el(n + 'Btn').onclick = () => change(n)
 el('details').onclick = () => {
   endComparison()
   if (el('notes').hidden) showNotes()

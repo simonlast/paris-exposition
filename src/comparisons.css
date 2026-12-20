@@ -1,0 +1,265 @@
+#comparisons {
+  overflow: auto;
+}
+.compareWrap {
+  width: min(91%, 1480px);
+  margin: 0 auto;
+  padding: 48px 0 90px;
+}
+.compareIntro,
+.cardTitle,
+.cardActions,
+.inspectBar,
+.inspectBar > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.compareIntro {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 23px;
+  margin-bottom: 24px;
+}
+.compareIntro h2 {
+  font: 600 clamp(42px, 5vw, 72px)/1 var(--serif);
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.compareIntro p {
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 0;
+}
+#contactSheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px;
+}
+#contactSheet article {
+  display: flex;
+  flex-direction: column;
+}
+.cardTitle {
+  margin-bottom: 10px;
+}
+.cardTitle small {
+  color: #64624e;
+  letter-spacing: 0.06em;
+}
+.cardTitle h3 {
+  margin: 0 auto 0 0;
+  font-size: 26px;
+}
+.pairThumb {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  background: #122827;
+  color: var(--sand);
+  gap: 3px;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.pairThumb > span,
+.pairThumb > img {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+}
+.pairThumb canvas {
+  width: 100%;
+  height: 100%;
+}
+.pairThumb em {
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.cardActions {
+  justify-content: flex-end;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.cardActions a {
+  margin-right: auto;
+  color: var(--ink);
+}
+.cardActions button {
+  border-radius: 25px;
+  padding: 8px 15px;
+  border: 1px solid #172e3050;
+}
+.cardActions button:hover {
+  color: var(--sand);
+  background: var(--ink);
+}
+#inspection[open] {
+  border: 0;
+  border-radius: 0;
+  position: fixed;
+  inset: 0;
+  background: #0f2425;
+  color: var(--sand);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 14px 2%;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: none;
+  gap: 12px;
+}
+.inspectBar {
+  justify-content: space-between;
+}
+#inspectTitle {
+  font-size: clamp(19px, 2.5vw, 34px);
+  margin: 0;
+}
+#inspection .circle {
+  background: #203b3b;
+  color: var(--sand);
+  border: 1px solid #fff5;
+}
+#inspectIndex,
+#twin span {
+  font-size: 13px;
+  color: #e8d3af;
+  white-space: nowrap;
+}
+#twin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+}
+#twin.vertical {
+  flex-direction: column;
+}
+#twin span {
+  display: block;
+  height: 25px;
+}
+#twin .frame {
+  width: var(--paneW);
+  height: var(--paneH);
+  position: relative;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+}
+#twin.enlarged .frame {
+  cursor: grab;
+}
+#twin.enlarged .frame:active {
+  cursor: grabbing;
+}
+#twin img,
+#twin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#fitPair {
+  width: 45px;
+  height: 36px;
+}
+#inspectEnter {
+  padding: 0 15px;
+  height: 42px;
+}
+@media (max-width: 1060px) {
+  nav button {
+    padding: 0 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 905px) {
+  nav button {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  nav button svg {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  #contactSheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compareIntro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .compareWrap {
+    padding-top: 26px;
+  }
+}
+@media (max-width: 520px) {
+  nav button {
+    font-size: 12px;
+    padding: 0 2.2vw;
+  }
+  nav button svg,
+  #inspectEnter svg {
+    display: none;
+  }
+  .inspectBar,
+  .inspectBar > div {
+    gap: 4px;
+  }
+  #inspection .circle {
+    width: 34px;
+    height: 34px;
+  }
+  #fitPair {
+    width: 36px;
+    font-size: 13px;
+  }
+  #inspectEnter {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 13px;
+    gap: 0;
+  }
+  .cardTitle h3 {
+    font-size: 23px;
+  }
+}
+@media (max-height: 480px) {
+  #inspection[open] {
+    padding: 5px 10px;
+    gap: 5px;
+  }
+  #inspection .circle,
+  #inspectEnter {
+    height: 32px;
+  }
+  #inspection .circle {
+    width: 32px;
+  }
+}
+
+#inspection .circle:hover {
+  background: #345352;
+}
+@media (min-width: 901px) {
+  .pairThumb {
+    max-height: 23vw;
+  }
+  .pairThumb > img,
+  .pairThumb > span {
+    max-height: 23vw;
+    object-fit: contain;
+  }
+  .pairThumb canvas {
+    object-fit: contain;
+  }
+}
