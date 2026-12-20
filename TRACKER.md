@@ -403,8 +403,8 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 ## M33 · Carving and the last two bays
 
 - [x] Fit three supplementary cameras without using carving or shaft landmarks. Preserve credits, residuals, controls and scan hashes.
-- [ ] Sculpture maker and independent reviewers to check the mouth, brow, eye, foliage and stone drum from three sides and in grazing light.
-- [ ] Complete the terminal post, its plain foot and its two short garlands. Probe the seat at every corner. Identify any extrapolated symmetry.
-- [ ] Check the masked and rolled brackets at the centre, the end boss and the springing. Review registration and reflected clearance independently.
-- [ ] Locate gained and lost contours in the paired captures. Preserve the original scores and flag differences in the source panels.
+- [x] Sculpture maker and independent reviewers to check the mouth, brow, eye, foliage and stone drum from three sides and in grazing light.
+- [x] Complete the terminal post, its plain foot and its two short garlands. Probe the seat at every corner. Identify any extrapolated symmetry.
+- [x] Check the masked and rolled brackets at the centre, the end boss and the springing. Review registration and reflected clearance independently.
+- [x] Locate gained and lost contours in the paired captures. Preserve the original scores and flag differences in the source panels.
 - [ ] Repeat the ten views and thirty details, camera departures, movement checks, geometry and browser timings. Publish verified review links and keep remaining failures open.

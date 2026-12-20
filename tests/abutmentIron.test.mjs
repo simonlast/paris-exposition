@@ -1,3 +1,4 @@
+import views from '../research/bridge-survey/return/poses.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
@@ -116,7 +117,15 @@ test('The short end swags preserve both 1925 profiles in the eye and reflection 
       for (const y of [hole, upper, lower, below]) {
         ray.setFromCamera(new T.Vector2((2 * x) / w - 1, 1 - (2 * y) / h), camera)
         const hit = ray.intersectObjects(scene.children)[0]
-        const swag = hit?.object.layers.isEnabled(layer) && transverse(hit.point.x, hit.point.z) < -21
+        // Rol sees the outward turn. Léon looks straight at the first
+        // run between the two shafts, inboard of that turn (W29).
+        const u = hit && -transverse(hit.point.x, hit.point.z)
+        const b = hit && Math.abs(station(hit.point.x, hit.point.z))
+        const swag =
+          hit?.object.layers.isEnabled(layer) &&
+          (id === '751'
+            ? u > 21 && u < 21.5 && b > 54.97 && b < 55.5
+            : u > 20.6 && u < 20.95 && b > 53.3 && b < 53.8)
         assert.equal(Boolean(swag), y === upper || y === lower, [layer, id, x, y].join(' '))
       }
     }
@@ -148,4 +157,79 @@ test('All four iron returns enter the stone behind the last gathered leaves', ()
           }
         }
     }
+})
+
+// Compare vertical envelopes of the actual end casting, apart from the
+// masonry and post that can mask it. Existing first-hit rays check visibility.
+test('Two terminal swags in the Rol, Léon and W29 projections', () => {
+  const { width, height, pose } = views.w29
+  const [x, y, z, yaw, pitch, roll, fov, shift] = pose
+  const w29 = new T.PerspectiveCamera(fov, width / height)
+  w29.position.set(x, y, z)
+  w29.rotation.set(pitch * rad, -yaw * rad, roll * rad, 'YXZ')
+  w29.projectionMatrix.elements[9] = 2 * shift
+  w29.updateMatrixWorld()
+  for (const layer of [closeCity, reflectedCity]) {
+    const rail = scene.children.find((o) => o.layers.isEnabled(layer) && o.matrixWorld.elements[0] < 0)
+    const { index, attributes } = rail.geometry
+    const point = new T.Vector3()
+    const p = attributes.position
+    // Native scan column and the upper and lower visible rows. Léon and
+    // W29 look across the straight portion, Rol shows the turn. In W29
+    // only the bottom of the foreshortened turn is consistently legible.
+    // prettier-ignore
+    const controls = [
+      ['A73764X', 2560, 1899, 1, 3, 2, [
+        [1657,1002,1013],[1663,1006,1016],[1669,1006,1018],[1675,1005,1015],[1681,1001,1011],
+      ]],
+      ['751', 8470, 6167, -1, 11, 4, [
+        [1990,3091,3115],[1995,3093,3119],[2000,3094,3125],[2005,3093,3121],[2010,3094,3124],
+        [2015,3093,3124],[2025,3090,3105],[2030,3086,3106],
+      ]],
+      ['w29', width, height, 1, 13, 7, [
+        [4360,2284,2324],[4380,2286,2317],[4390,2292,2331],[4400,2288,2333],
+        [4420,2286,2322],[4440,2278,2316],[4450,2262,2308],
+        [4560,null,2314],[4580,null,2315],[4600,null,2317],
+      ]],
+    ]
+    for (const [id, w, h, bank, rms, minimumSag, traces] of controls) {
+      const camera = id === 'w29' ? w29 : lens(id)
+      const xy = new Map()
+      for (let i = 0; i < p.count; i++) {
+        // Below the scalloped band and beyond the last regular upright.
+        if (-bank * p.getZ(i) < 52.55 || p.getY(i) < -2 || p.getY(i) > -0.92 || p.getX(i) < 19.95)
+          continue
+        point.fromBufferAttribute(p, i).applyMatrix4(rail.matrixWorld).project(camera)
+        xy.set(i, [((1 + point.x) * w) / 2, ((1 - point.y) * h) / 2])
+      }
+      const spans = traces.map(() => [Infinity, -Infinity])
+      for (let k = 0; k < index.count; k++) {
+        const a = xy.get(index.array[k]),
+          b = xy.get(index.array[k % 3 === 2 ? k - 2 : k + 1])
+        if (!a || !b) continue
+        traces.forEach(([col], i) => {
+          if (col < Math.min(a[0], b[0]) || col >= Math.max(a[0], b[0])) return
+          const v = a[1] + ((b[1] - a[1]) * (col - a[0])) / (b[0] - a[0])
+          spans[i][0] = Math.min(v, spans[i][0])
+          spans[i][1] = Math.max(v, spans[i][1])
+        })
+      }
+      const errors = []
+      const tops = []
+      traces.forEach(([col, top, bottom], i) => {
+        const [u, v] = spans[i]
+        if (top !== null) {
+          errors.push(u - top)
+          tops.push(u)
+        } else assert.ok(Math.abs(v - bottom) < 14, 'W29 turn at ' + col)
+        errors.push(v - bottom)
+      })
+      const score = Math.sqrt(errors.reduce((s, d) => s + d * d, 0) / errors.length)
+      const sag = Math.max(...tops) - (tops[0] + tops.at(-1)) / 2
+      assert.ok(
+        score < rms && sag > minimumSag,
+        [layer, id, 'terminal RMS', score, 'sag', sag].join(' '),
+      )
+    }
+  }
 })

@@ -1,5 +1,6 @@
 // Offline local visibility for the rail and ironwork, in casting metres.
 // Run node tools/iron.mjs to rebuild, --check for a cheap consistency test.
+import { compileWeb } from './casting.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -8,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import { deck } from '../src/model.ts'
 import { bridgePoint } from '../src/bridgeSurvey.ts'
-import { bridgeCasting, castingLayers, castingScale } from '../src/bridgeIron.ts'
+import { bridgeCasting, castingLayers, castingScale, underBridge } from '../src/bridgeIron.ts'
 
 // Local samples stop after 65 cm. The deck still cuts out most of
 // the hemisphere below the road. Integrate the angular widths of the
@@ -93,8 +94,12 @@ function bake(shapes) {
 const output = new URL('../src/ironAccess.json', import.meta.url)
 const check = process.argv[2] === '--check'
 assert.equal(process.argv.length, check ? 3 : 2, 'Expected only optional --check')
-const shapes = Object.fromEntries(castingLayers.map(([k, layer]) => [k, bridgeCasting(layer)]))
-const data = check ? JSON.parse(readFileSync(output, 'utf8')) : bake(shapes)
+const selection = compileWeb(bridgeCasting(underBridge, null), castingScale)
+const shapes = Object.fromEntries(
+  castingLayers.map(([k, layer]) => [k, bridgeCasting(layer, selection)]),
+)
+const data = check ? JSON.parse(readFileSync(output, 'utf8')) : { ...bake(shapes), selection }
+if (check) assert.deepEqual(data.selection, selection, 'Stale web. Run npm run iron.')
 const source = createHash('sha256').update(readFileSync(new URL(import.meta.url)))
 // Include the actual survey profile and transformation used for the
 // occluding deck, even when the iron casting itself has not changed.

@@ -1,3 +1,4 @@
+import { southwestCarving } from './quayCarving.ts'
 import { landingPost } from './landingPost.ts'
 import postSky from './postSky.json' with { type: 'json' }
 import { landing as chart } from './landing.ts'
@@ -162,7 +163,10 @@ function bore(stone: Masonry, west: T.Vector3, east: T.Vector3) {
 // IGN strips 39-41 give a narrow landing behind the southwest shoe.
 // Its inboard edge follows the width of that bearing. Interpolate the
 // rise between sampled heights. The underside and course joints are hidden.
-function southwestSeat(stone: Masonry) {
+// Use that section by symmetry beneath the other terminal posts. Work in
+// station space before the bridge skew so each landing meets its own shoe.
+function terminalSeat(stone: Masonry, side: number, bank: number) {
+  const flip = side === bank
   const top = [
     [53.79, -5.87],
     [54.5, -5.87],
@@ -171,20 +175,20 @@ function southwestSeat(stone: Masonry) {
   ]
   const point = (i: number, across: number, up: number): [number, number, number, number] => {
     const [b, height] = top[i]
-    const { x, z } = bridgePoint(-20.35 + 1.61 * across, b)
+    const { x, z } = bridgePoint(side * (20.35 - 1.61 * across), bank * b)
     return [x, T.MathUtils.lerp(-8.9, height, up), z, 0.54]
   }
   const n = top.length - 1
   for (let i = 0; i < n; i++) {
-    stone.patch(1, 1, (u, v) => point(i + v, u, 1), true)
+    stone.patch(1, 1, (u, v) => point(i + v, u, 1), !flip)
     // A continuous plan chart avoids projecting the inclined face nearly edge-on.
     const { position, uv } = stone.parts.at(-1)!.attributes
     for (let j = 0; j < position.count; j++) uv.setXY(j, position.getX(j), position.getZ(j))
-    stone.patch(1, 1, (u, v) => point(i + v, u, 0))
+    stone.patch(1, 1, (u, v) => point(i + v, u, 0), flip)
   }
-  for (const side of [0, 1]) {
-    stone.patch(n, 1, (u, v) => point(Math.round(n * u), side, v), side === 1)
-    stone.patch(1, 1, (u, v) => point(side * n, u, v), side === 0)
+  for (const end of [0, 1]) {
+    stone.patch(n, 1, (u, v) => point(Math.round(n * u), end, v), (end === 1) !== flip)
+    stone.patch(1, 1, (u, v) => point(end * n, u, v), (end === 0) !== flip)
   }
 }
 
@@ -200,8 +204,8 @@ function southwestReturn(stone: Masonry) {
     [-6.17, 0.911, 0.84],
     [-6.17, 0.608, 0.84],
     [-6.15, 0.599, 0.84],
-    [-4.66, 0.599, 0.84],
-    [-4.62, 0.57, 0.8],
+    [-5.837, 0.599, 0.84],
+    [-5.815, 0.57, 0.8],
   ]
   const g = stone.patch(32, profile.length - 1, (u, v) => {
     const [y, r, shade] = profile[Math.round(v * (profile.length - 1))]
@@ -230,6 +234,7 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   for (const { x, z } of candelabraSeats) {
     const side = Math.sign(x),
       bank = Math.sign(z)
+    terminalSeat(stone, side, bank)
     if (x < 0 && z < 0) continue // integrated into the north stair assembly
     if (x > 0) {
       const east = mouth.clone(false)
@@ -273,8 +278,8 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   }
   ledge.computeVertexNormals()
   stone.add(ledge.rotateY(Math.atan(0.1)).translate(0, 0, 56), 0.56)
-  southwestSeat(stone)
   southwestReturn(stone)
+  southwestCarving(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
 }
 

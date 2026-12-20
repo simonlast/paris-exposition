@@ -137,7 +137,13 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
   for (let i = 0; i < p.count; i++) {
     far = Math.max(far, Math.abs(p.getX(i)))
     high = Math.max(high, p.getY(i) - ironDatum(p.getZ(i)))
-    assert.ok(Math.abs(p.getZ(i)) <= 53.85)
+    // W29 resolves the last post beyond the springing. Every part of
+    // the extended web must still be behind the same solid sill.
+    if (Math.abs(p.getZ(i)) > 53.85) {
+      assert.ok(Math.abs(p.getZ(i)) < railLimit)
+      assert.ok(p.getX(i) >= 19.36 && p.getX(i) < 20.47)
+      assert.ok(p.getY(i) <= ironDatum(p.getZ(i)) - 0.12)
+    }
   }
   // The most exposed line of sight still meets the sill below its top.
   assert.ok(high <= -0.1 && far <= 20.65)
@@ -376,4 +382,32 @@ test('Diffuse light reaches the walkway face and inset of each iron post', () =>
       )
     }
   }
+})
+
+// Conservative targets combine the highest and farthest allowed limits.
+// From each upper corner of the culled volume the cast sill must hide
+// them. Lifting the same ray above the sill should reveal a real gap.
+test('The solid railing foot screens the terminal web below the open balusters', () => {
+  const ray = new T.Raycaster()
+  ray.layers.set(closeCity)
+  const rail = on(closeCity)
+  const outer = (20.47 * railOffset) / 19.78
+  for (const side of [-1, 1])
+    for (const bank of [-1, 1])
+      for (const eyeB of [-50, 50]) {
+        const eye = bridgeVector(side * 14, ironDatum(eyeB) + 3.5, eyeB)
+        for (const b of [53.86, 54.97, 55.78]) {
+          const target = bridgeVector(side * outer, ironDatum(b) - 0.12, bank * b)
+          ray.set(eye, target.clone().sub(eye).normalize())
+          const [hit] = ray.intersectObjects(rail, false)
+          assert.ok(hit && hit.distance < eye.distanceTo(target) - 0.1)
+          const stationAtHit = station(hit.point.x, hit.point.z)
+          assert.ok(hit.point.y - ironDatum(stationAtHit) < 0.38)
+          if (b === 54.97 && bank * eyeB > 0) {
+            target.y += 0.67
+            ray.set(eye, target.sub(eye).normalize())
+            assert.equal(ray.intersectObjects(rail, false).length, 0)
+          }
+        }
+      }
 })

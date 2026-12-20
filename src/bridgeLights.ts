@@ -10,6 +10,37 @@ import { bridgePoint, railOffset } from './bridgeSurvey.ts'
 export const ordinaryScale = (4.05 - 1.165) / 3.58
 export const lampShadow = 11
 
+// Share the same pixel sample between metal and glass, and between the
+// two densities. Exactly one model covers a given screen sample in the
+// transition. The sun and the river keep one solid lamp at each site.
+function transition(source: T.Material) {
+  const material = source.clone()
+  const prepare = source.onBeforeCompile
+  const key = source.customProgramCacheKey()
+  material.customProgramCacheKey = () => key + '-lamp'
+  material.onBeforeCompile = (shader, renderer) => {
+    prepare.call(material, shader, renderer)
+    shader.vertexShader =
+      'attribute float levelMix; flat varying float lampCut;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nlampCut=levelMix;',
+      )
+    shader.fragmentShader =
+      'flat varying float lampCut;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+    if(lampCut!=0.){
+      float sampleRank=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+      if((sampleRank<abs(lampCut)) != (lampCut>0.)) discard;
+    }
+    #include <opaque_fragment>`,
+      )
+  }
+  return material
+}
+
 export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
   bridgeCandelabra(scene, capitalMeshes)
   const templates = ([0, 1, 2] as const).map((level) => standard(false, level))
@@ -23,6 +54,7 @@ export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
     bounds: T.Box3
     level: number
     visible: boolean
+    blend: number
   }[] = []
   for (const axis of [-railOffset, railOffset])
     for (const direction of [-1, 1])
@@ -39,15 +71,18 @@ export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
           bounds: shape.clone().applyMatrix4(matrix),
           level: 0,
           visible: false,
+          blend: 0,
         })
       }
 
-  // One matrix buffer per density. The eye draws the visible prefix,
-  // the sun draws every lamp at the same density, including offscreen casts.
   function batch(template: T.Group, layer: number, matrices: T.InstancedBufferAttribute) {
     return template.children.map((child) => {
       const { geometry, material } = child as T.Mesh
-      const mesh = new T.InstancedMesh(geometry, material, lamps.length)
+      const mesh = new T.InstancedMesh(
+        geometry,
+        layer === closeCity ? transition(material as T.Material) : material,
+        lamps.length,
+      )
       mesh.instanceMatrix = matrices
       mesh.userData.customFinish = true
       mesh.layers.set(layer)
@@ -61,11 +96,20 @@ export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
   const buffer = () => new T.InstancedBufferAttribute(new Float32Array(16 * lamps.length), 16)
   const rows = templates.map((template) => {
     const matrices = buffer().setUsage(T.DynamicDrawUsage)
+    const shadow = buffer().setUsage(T.DynamicDrawUsage)
+    const blend = new T.InstancedBufferAttribute(new Float32Array(lamps.length), 1).setUsage(
+      T.DynamicDrawUsage,
+    )
+    const eye = batch(template, closeCity, matrices)
+    for (const part of eye) part.geometry.setAttribute('levelMix', blend)
     return {
-      eye: batch(template, closeCity, matrices),
-      sun: batch(template, lampShadow, matrices),
+      eye,
+      sun: batch(template, lampShadow, shadow),
       matrices,
+      shadow,
+      blend,
       count: 0,
+      casters: 0,
     }
   })
   // Reflected viewpoints see a different subset. Keep an independent static copy.
@@ -78,27 +122,43 @@ export function bridgeLights(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
   return (eye: T.Vector3, frustum: T.Frustum) => {
     for (const lamp of lamps) {
       const d = eye.distanceTo(lamp.centre)
-      const level = d < (lamp.level === 2 ? 13 : 12) ? 2 : d < (lamp.level >= 1 ? 35 : 32) ? 1 : 0
+      const level = d < 12.5 ? 2 : d < 33.5 ? 1 : 0
       const visible = frustum.intersectsBox(lamp.bounds)
-      if (level !== lamp.level || visible !== lamp.visible) dirty = true
+      // Positive for the nearer side of each transition. The paired
+      // model uses its negative and the same threshold.
+      const t = d < 20 ? (d - 11.75) / 1.5 : (d - 32) / 3
+      const blend = visible && t > 0 && t < 1 ? (t < 0.5 ? 1 : -1) * (1 - t) : 0
+      if (level !== lamp.level || visible !== lamp.visible || blend !== lamp.blend) dirty = true
       lamp.level = level
       lamp.visible = visible
+      lamp.blend = blend
     }
     if (!dirty) return
     dirty = false
-    for (const row of rows) row.count = 0
-    for (const visible of [true, false]) {
-      for (const lamp of lamps) {
-        if (visible !== lamp.visible) continue
-        const row = rows[lamp.level]
-        lamp.matrix.toArray(row.matrices.array, row.count++ * 16)
+    for (const row of rows) row.count = row.casters = 0
+    for (const { matrix, visible, level, blend } of lamps) {
+      const row = rows[level]
+      matrix.toArray(row.shadow.array, 16 * row.casters++)
+      if (!visible) continue
+      matrix.toArray(row.matrices.array, 16 * row.count)
+      row.blend.setX(row.count++, blend)
+      if (blend) {
+        const other = rows[level - Math.sign(blend)]
+        matrix.toArray(other.matrices.array, 16 * other.count)
+        other.blend.setX(other.count++, -blend)
       }
-      for (const row of rows)
-        for (const mesh of visible ? row.eye : row.sun) {
-          mesh.count = row.count
-          mesh.visible = row.count > 0
-        }
     }
-    for (const row of rows) if (row.count) row.matrices.needsUpdate = true
+    for (const row of rows) {
+      for (const mesh of row.eye) {
+        mesh.count = row.count
+        mesh.visible = row.count > 0
+      }
+      for (const mesh of row.sun) {
+        mesh.count = row.casters
+        mesh.visible = row.casters > 0
+      }
+      if (row.count) row.blend.needsUpdate = row.matrices.needsUpdate = true
+      if (row.casters) row.shadow.needsUpdate = true
+    }
   }
 }

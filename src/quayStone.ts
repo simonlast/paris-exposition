@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export const pi = Math.PI
 type Vertex = [x: number, y: number, z: number, tone: number, exposure?: number]
@@ -87,18 +86,53 @@ export class Masonry {
     })
   }
   finish(root: T.Object3D, mat: T.Material) {
-    const geometry = mergeGeometries(this.parts)
-    // Unit vectors stay in [-1,1]. Normalized shorts halve bandwidth
-    // with at most 1/65534 component error. Positions stay in metres.
-    const normals = geometry.attributes.normal.array
-    geometry.setAttribute(
-      'normal',
-      new T.Int16BufferAttribute(
-        Int16Array.from(normals, (n) => Math.round(n * 32767)),
-        3,
-        true,
-      ),
-    )
+    // Pack straight into the shared mesh. The parts have metric UVs and
+    // independent RGB data, including custom exposure and material channels.
+    let count = 0,
+      length = 0
+    for (const g of this.parts) {
+      count += g.attributes.position.count
+      length += g.index!.count
+    }
+    const geometry = new T.BufferGeometry()
+    const Index = count > 65535 ? T.Uint32BufferAttribute : T.Uint16BufferAttribute
+    const index = new Index(length, 1)
+    geometry.setIndex(index)
+    const buffers: Record<string, T.BufferAttribute> = {
+      position: new T.BufferAttribute(new Float32Array(count * 3), 3),
+      color: new T.BufferAttribute(new Float32Array(count * 3), 3),
+      uv: new T.BufferAttribute(new Float32Array(count * 2), 2),
+      normal: new T.Int16BufferAttribute(count * 3, 3, true),
+    }
+
+    let vertex = 0,
+      cursor = 0
+    for (const g of this.parts) {
+      const keys = Object.keys(g.attributes)
+      if (keys.length !== 4) throw Error('Incomplete stone attributes')
+      for (const name of keys) {
+        const src = g.attributes[name],
+          dst = buffers[name]
+        if (
+          !dst ||
+          src.normalized ||
+          src.itemSize !== dst.itemSize ||
+          !(src.array instanceof Float32Array) ||
+          src.array.length !== dst.itemSize * g.attributes.position.count
+        )
+          throw Error('Unexpected stone attribute ' + name)
+        const offset = vertex * src.itemSize
+        if (name === 'normal') {
+          // Unit vectors stay in [-1,1]. Quantize once after all transforms.
+          for (let i = 0; i < src.array.length; i++)
+            dst.array[offset + i] = Math.round(src.array[i] * 32767)
+        } else dst.array.set(src.array, offset)
+      }
+      const indices = g.index!.array
+      for (let i = 0; i < indices.length; i++) index.array[cursor++] = indices[i] + vertex
+      vertex += g.attributes.position.count
+    }
+    for (const name of Object.keys(this.parts[0].attributes)) geometry.setAttribute(name, buffers[name])
     const mesh = new T.Mesh(geometry, mat)
     mesh.castShadow = mesh.receiveShadow = true
     root.add(mesh)

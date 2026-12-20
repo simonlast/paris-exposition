@@ -1,3 +1,4 @@
+import { selectFaces, type Selection } from './geometry/casting.ts'
 import access from './ironAccess.json' with { type: 'json' }
 import { archSoffit, halfSpan, ribDepth, ribTop } from './bridgeProfile.ts'
 export { archSoffit } from './bridgeProfile.ts'
@@ -19,6 +20,7 @@ export const railLimit = 55.8
 export const ironDatum = (b: number) => railWalk(b) - 0.255
 export const lampSeat = (b: number) => ironDatum(b) + 1.42
 const road = ironDatum
+const terminalStation = 54.97
 const edge = 19.78
 export const castingScale = railOffset / edge
 const brass = 0xe1c689,
@@ -65,9 +67,12 @@ function casting(maxVertices: number, maxTriangles: number) {
   function quad(a: number, b: number, c: number, d: number) {
     faces(a, b, d, b, c, d)
   }
-  function strip(rows: Point[][], c: number, closed = true, caps = false) {
+  // Each profile edge has its own vertices. Skip buried walls at the
+  // source, retaining the original end caps and every surviving normal.
+  function strip(rows: Point[][], c: number, closed = true, caps = false, omit?: number[]) {
     const n = rows[0].length
     for (let j = 0; j < (closed ? n : n - 1); j++) {
+      if (omit?.includes(j)) continue
       const k = (j + 1) % n
       const start = used / 3
       for (const row of rows) {
@@ -99,6 +104,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     c: number,
     closed = true,
     caps = false,
+    omit?: number[],
   ) {
     strip(
       Array.from({ length: steps + 1 }, (_, i) => {
@@ -108,10 +114,50 @@ function casting(maxVertices: number, maxTriangles: number) {
       c,
       closed,
       caps,
+      omit,
     )
   }
   function block(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
     sweep(rect(x, y, w, h), z - d / 2, z + d / 2, 1, () => 0, c, true, true)
+  }
+  // One continuous mitred frame on each face of the square die.
+  // The back enters the post and the lower edge of the field enters
+  // the raised rim. Neither surface needs a hidden wall.
+  function panel(x: number, h: number, z: number, side: number, d: number) {
+    function ring(depth: number, low: number, high: number, inset: number): Point[] {
+      const u = x + side * depth,
+        r = side * (d / 2 - inset)
+      return [
+        [u, h + low, z + r],
+        [u, h + low, z - r],
+        [u, h + high, z - r],
+        [u, h + high, z + r],
+      ]
+    }
+    function face(row: Point[], c: number) {
+      const a = used / 3
+      for (const v of row) vertex(v, c)
+      quad(a, a + 1, a + 2, a + 3)
+    }
+    const back = ring(0.014, 0.37, 1.0795, 0.0455)
+    strip([ring(-0.006, 0.37, 1.0795, 0.0455), back], shadow)
+    const reveal = ring(0.014, 0.3745, 1.0795, 0.0455)
+    face([back[0], back[1], reveal[1], reveal[0]], shadow)
+    const outer = ring(0.056, 0.3745, 1.0795, 0.0455)
+    const inner = ring(0.056, 0.4175, 1.0365, 0.0865)
+    const bed = ring(0.0235, 0.4175, 1.0365, 0.0865)
+    strip([reveal, outer], lip)
+    strip([outer, inner], lip)
+    strip([inner, bed], lip)
+    face(ring(0.0235, 0.3745, 1.076, 0.049), shadow)
+    const field = ring(0.033, 0.406, 1.032, 0.088)
+    const seat = ring(0.021, 0.406, 1.032, 0.088)
+    strip(
+      [seat, field].map(([a, b, c, d]) => [b, c, d, a]),
+      iron,
+      false,
+    )
+    face(field, iron)
   }
   function lathe(x: number, y: number, z: number, profile: Ring[], c: number, n = 6, width = 1) {
     const start = used / 3
@@ -161,10 +207,10 @@ function casting(maxVertices: number, maxTriangles: number) {
         }
       }
       const first = used / 3
-      for (let i = 1; i <= 43; i++) {
+      for (let i = 1; i <= 42; i++) {
         for (let j = i === 1 ? 0 : 1; j < profiles.length; j++) {
           const [u, lo, hi, flute] = profiles[j]
-          const end = (i === 1 && j === 0) || (i === 43 && j === profiles.length - 1)
+          const end = (i === 1 && j === 0) || (i === 42 && j === profiles.length - 1)
           for (const [y, depth, shade] of [
             [lo, -0.012, 0.42],
             [lo + 0.017, 0.083, 0.82],
@@ -177,7 +223,7 @@ function casting(maxVertices: number, maxTriangles: number) {
           row(first, 6)
         }
       }
-      for (let i = 1; i <= 43; i++) {
+      for (let i = 1; i <= 42; i++) {
         // The broad gold turn, the small gilt return below it, then the
         // inward pale curl. Both edges of each turn go into the backing.
         // Preserve edge curves without extra triangles in the hidden
@@ -284,9 +330,112 @@ function casting(maxVertices: number, maxTriangles: number) {
       }
     }
   }
-  function geometry() {
+  // Rol 7492 x1300–2150 y580–1040 resolves the six curled tips and
+  // fluted raised centre. W29 gives the position on the west face.
+  function ribEnd(sign: number) {
+    const first = used / 3
+    const n = 48
+    const z = 53.774 * sign
+    const h = -6.168
+    // A continuous scalloped rim turns up between the tips, then
+    // folds into the dark annular groove around the smaller flutes.
+    for (let row = 0; row < 7; row++) {
+      for (let i = 0; i < n; i++) {
+        const k = (n + sign * i) % 8
+        const tip = [1, 0.58, 0.143, 0.022, 0, 0.028, 0.211, 0.717][k]
+        const rim = Math.sin((k * Math.PI) / 8)
+        const channel = k === 1 || k === 7 ? 0.047 : 0
+        const ridge = i % 2
+        const [x, r, twist, light] = [
+          [19.812, 0.167, 0.13, 0.55],
+          [20.108 + 0.082 * tip, 0.296 + 0.231 * tip, 0.131, 0.84],
+          [20.189 + 0.096 * tip - channel, 0.269 + 0.153 * tip, 0.084, 1],
+          [20.199 + 0.087 * rim, 0.21 + 0.037 * rim, 0.119, 1],
+          [20.121, 0.192, 0.141, 0.58],
+          [20.222 + 0.039 * ridge, 0.154 + 0.018 * ridge, 0.101, 0.716 + 0.29 * ridge],
+          [20.32 + 0.011 * ridge, 0.037, 0.069, 0.68 + 0.3 * ridge],
+        ][row]
+        const a = (2 * Math.PI * i) / n + sign * twist
+        vertex([x, h + r * Math.cos(a), z + r * Math.sin(a)], brass, light)
+      }
+    }
+    const centre = used / 3
+    vertex([20.351, h, z], brass)
+    for (let i = 0; i < n; i++) {
+      const a = first + i,
+        b = first + ((i + 1) % n)
+      for (let j = 0; j < 6 * n; j += n) quad(j + a, j + b, j + b + n, j + a + n)
+      index[written++] = a + 6 * n
+      index[written++] = b + 6 * n
+      index[written++] = centre
+    }
+    function stitch(start: number, width: number) {
+      const j = used / 3 - width * 2
+      if (j < start) return
+      for (let a = j; a < j + width - 1; a++) {
+        if (sign > 0) quad(a, a + width, a + width + 1, a + 1)
+        else quad(a, a + 1, a + width + 1, a + width)
+      }
+    }
+    // The last scroll on the rib winds inwards through a turn and a half.
+    // Wind a raised band into the plate with a corrugated inner shoulder.
+    const base = used / 3
+    for (let i = 0; i <= 42; i++) {
+      const t = i / 42,
+        a = -1.39 - 9.37 * t
+      const radius = 0.238 - 0.218 * t
+      const fold = i % 2
+      for (const [k, depth] of [
+        [-1, 0],
+        [-0.63, 0.248],
+        [0.18, 0.368 - 0.056 * fold],
+        [0.82, 0.245 - 0.019 * fold],
+        [1, 0],
+      ]) {
+        const r = radius + k * (0.012 + 0.09 * (1 - t))
+        const x = 19.843 + (i === 0 || i === 42 ? 0 : depth * (1 - 0.154 * t))
+        vertex([x, -5.953 + r * Math.cos(a), sign * (52.837 + r * Math.sin(a))], brass)
+      }
+      stitch(base, 5)
+    }
+    // Fluted leaves taper into the rib at their edges, folding over
+    // one another as they rise from the root of the spiral.
+    for (const [b, top, rise, width] of [
+      [51.806, -6.071, -0.118, 0.096],
+      [51.681, -5.951, -0.041, 0.128],
+      [51.692, -5.804, 0.016, 0.117],
+      [51.912, -5.6, 0.009, 0.093],
+      [52.019, -5.426, 0.096, 0.132],
+      [52.398, -5.483, 0.087, 0.081],
+    ]) {
+      const start = used / 3
+      for (const t of [0, 0.18, 0.39, 0.58, 0.728, 0.91, 1]) {
+        const curve = 4 * t * (1 - t)
+        const roll = Math.sin(t * 11.1 + 7 * top)
+        for (const [k, d] of [
+          [-1, 0],
+          [-0.73, 0.268],
+          [-0.46, 0.225],
+          [0, 0.343],
+          [0.43, 0.19],
+          [0.73, 0.251],
+          [1, 0],
+        ]) {
+          const y = T.MathUtils.lerp(-5.94 + width * 0.32, top, t) + curve * (rise + 0.032 * roll)
+          const lobe = k * width * (0.061 + curve * (1 + k * 0.185 * roll))
+          const height = d * Math.sqrt(curve) * (1 + roll * k * 0.21)
+          vertex([19.837 + height, y + lobe, sign * T.MathUtils.lerp(52.73 + rise * 0.2, b, t)], brass)
+        }
+        stitch(start, 7)
+      }
+    }
+  }
+
+  function geometry(selection?: Selection) {
     if (used > pos.length || written > index.length)
       throw Error('Bridge casting exceeded geometry budget')
+    if (selection)
+      ({ used, written } = selectFaces(selection, used, pos, colour, index.subarray(0, written)))
     const g = new T.BufferGeometry()
     const points = pos.subarray(0, used),
       triangles = index.subarray(0, written)
@@ -301,7 +450,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     g.setAttribute('normal', new T.BufferAttribute(packed, 3, true))
     return g
   }
-  function shoe(base: number, z: number) {
+  function shoe(base: number, z: number, terminal: boolean) {
     // The splayed foot intersects the sloping rib on both edges. Thin
     // overhang and an undercut below the shaft, Rol x6226–6400 y3950–4060.
     strip(
@@ -315,7 +464,7 @@ function casting(maxVertices: number, maxTriangles: number) {
       ].map(([t, r, w]) => {
         // A horizontal bottom at this depth appeared through the underside
         // of the rolled edge. Follow the slope at each end of the seat.
-        const y = (b: number) => (t < 0 ? ribTop(b) - 0.036 : base + t)
+        const y = (b: number) => (t < 0 ? (terminal ? -5.85 : ribTop(b) - 0.036) : base + t)
         return [
           [19.68 - r, y(z + w), z + w],
           [19.68 + r, y(z + w), z + w],
@@ -327,6 +476,7 @@ function casting(maxVertices: number, maxTriangles: number) {
       true,
       true,
     )
+    if (terminal) return
     // The later upstream and downstream views both show the ornament
     // turning out towards the rib. Sink all four borders in the plinth.
     const start = used / 3
@@ -349,9 +499,16 @@ function casting(maxVertices: number, maxTriangles: number) {
       }
     }
   }
-  function shell(x: number, y: number, z: number, w: number, h: number, c: number) {
+  function shell(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    c: number,
+    count = w < 0.23 ? 6 : w < 0.34 ? 12 : 16,
+  ) {
     const start = used / 3
-    const count = w < 0.23 ? 6 : w < 0.34 ? 12 : 16
     for (let i = 0; i <= count; i++) {
       const a = (i * 2) / count - 1,
         f = i % 2
@@ -1166,31 +1323,42 @@ function casting(maxVertices: number, maxTriangles: number) {
       }
     }
   }
-  // The end swag turns outwards towards the quay. A73764X x1640–1700
-  // gives the span along the bridge. Rol 751 x1960–2060 on the other
-  // landing gives the crossfall in plan. The connections are hidden.
+  // W29 x4274–4508 separates the straight garland from the one turning
+  // round the post. Léon sees the first broadside, Rol x1960–2060 the
+  // second. Keep each drop in its own vertical plane.
   function terminal(sign: number, detail: boolean) {
-    const a = 14.5 * ironPitch,
-      b = 54.65
+    const start = 14.5 * ironPitch
+    const a = terminalStation,
+      b = 55.54
     const x0 = 20.115,
       x1 = 21.68
-    const half = Math.hypot(x1 - x0, b - a) / 2
-    const path = (z: number) => -0.756 - 0.69 * (1 - (z / half) ** 2)
-    const first = used
-    if (detail) {
-      drape(0, half, path, sign, true)
-      for (const side of [-1, 1]) clasp(-0.026, side * half, -side, 0, true)
-    } else sweep(rect(x0 + 0.1, -0.275, 0.478, 0.485), -half, half, 8, path, iron, true, true)
-    const u = (b - a) / (2 * half),
-      v = (sign * (x1 - x0)) / (2 * half)
-    for (let i = first; i < used; i += 3) {
-      const dx = pos[i] - x0,
-        dz = pos[i + 2] + sign * half
-      pos[i] = x0 + u * dx + v * dz
-      pos[i + 2] = sign * a + u * dz - v * dx
+    function hang(from: number, to: number, width: number) {
+      const length = Math.hypot(width, to - from)
+      const half = length / 2
+      const path = (z: number) => -0.756 - (width ? 0.645 : 0.69) * (1 - (z / half) ** 2)
+      const first = used
+      if (detail) {
+        drape(0, half, path, sign, true)
+        if (width) clasp(-0.026, sign * half, -sign, 0, true)
+      } else sweep(rect(x0 + 0.1, -0.275, 0.478, 0.485), -half, half, 8, path, iron, true, true)
+      const u = (to - from) / length,
+        v = (sign * width) / length
+      for (let i = first; i < used; i += 3) {
+        const dx = pos[i] - x0,
+          dz = pos[i + 2] + sign * half
+        // The leaves clear the outer cheek of the capital before turning.
+        // Rotate the width of the drape along that curved centre line.
+        const t = (sign * dz) / length
+        const bend = width ? 0.28 : 0
+        const tangent = u + (4 * bend * (1 - 2 * t)) / length
+        const normal = dx / Math.hypot(tangent, v)
+        pos[i] = x0 + tangent * normal + v * dz
+        pos[i + 2] = sign * (from + 4 * bend * t * (1 - t)) + u * dz - v * normal
+      }
     }
-    // Behind the leaves the shallow head continues around the corner
-    // and dies in the masonry. Estimate the depth of the hidden return.
+    hang(start, a, 0)
+    hang(a, b, x1 - x0)
+    // Two scalloped heads share the section at the corner.
     const rows: Point[][] = []
     function row(x: number, z: number, bottom: number) {
       const section: Pair[] = detail
@@ -1215,9 +1383,11 @@ function casting(maxVertices: number, maxTriangles: number) {
           ]
       rows.push(section.map(([offset, y]): Point => [x + offset, y, sign * z]))
     }
-    for (let k = 0; k <= 6; k++) {
-      const t = k / 6
-      row(x0 + 0.07 + (x1 - x0 + 0.04) * t, a + t * (b - a), -0.912 + 0.72 * t * (1 - t))
+    for (let k = 0; k <= 12; k++) {
+      const t = (k % 6) / 6
+      const x = x0 + 0.07 + (x1 - x0 + 0.04) * Math.max(0, (k - 6) / 6)
+      const z = k < 6 ? start + t * (a - start) : a + ((k - 6) / 6) * (b - a)
+      row(x, z, -0.912 + 0.72 * t * (1 - t))
     }
     row(x1 + 0.13, b + 0.14, -0.902)
     row(x1 + 0.13, 55.95, -0.896)
@@ -1242,7 +1412,7 @@ function casting(maxVertices: number, maxTriangles: number) {
       curl.map(([y, t, r], i) => {
         const [h0, z0] = curl[Math.max(i - 1, 0)],
           [h1, z1] = curl[Math.min(i + 1, curl.length - 1)]
-        const x = x1 + 0.108 + (Math.min(0, t) * (x1 - x0)) / (b - a)
+        const x = x1 + 0.108 + 0.76 * Math.min(0, t)
         return Array.from({ length: 7 }, (_, j): Point => {
           const angle = (j * 2 * Math.PI) / 7
           const f = (r * 0.72 * Math.sin(angle)) / Math.hypot(h1 - h0, z1 - z0)
@@ -1257,6 +1427,123 @@ function casting(maxVertices: number, maxTriangles: number) {
       true,
       true,
     )
+  }
+
+  // Rol x3200–4230. The castings continue towards the centre,
+  // successively losing their feet, faces and full projecting scrolls.
+  // The back of each seat enters the inclined top flange. Only its toe
+  // projects in front of that edge, entirely above the upper arris.
+  function shortSupport(j: number, y: number, z: number) {
+    const large = j === 7.5
+    const short = j < 4
+    const half = large ? 0.31 : short ? 0.183 : 0.222
+    const toe = large ? 20.265 : j === 4.5 ? 20.148 : 20.218
+    const ceiling = y - (j === 4.5 ? 0.543 : knee(y, z) - 0.023)
+    strip(
+      [
+        [0, 19.968, 0.82],
+        [short ? 0.261 : 0.124, toe - 0.073, 0.96],
+        [0.622, toe, 1],
+        [1, toe - 0.045, 0.8],
+      ].map(([t, x, scale]) => {
+        const p = (u: number, s: number): Point => {
+          const b = z + s * half * scale
+          return [u, t ? ribTop(b) + t * (ceiling - ribTop(b)) : ribTop(b) - 0.028, b]
+        }
+        return [p(19.816, 1), p(x, 1), p(x, -1), p(19.816, -1)]
+      }),
+      short ? brass : iron,
+      true,
+      true,
+    )
+    if (large) {
+      mask(y, z)
+      shell(20.257, y - 0.728, z, 0.507, 0.277, brass)
+      for (const s of [-1, 1]) {
+        rosette(20.341, y - 0.62, z + s * 0.236, 0.084, brass)
+        clasp(y - 0.099, z, s, 0, true)
+        ribbon(y, z, s)
+      }
+      return
+    }
+    if (j === 6.5) {
+      shell(20.202, y - 0.749, z, 0.524, 0.27, brass)
+      rosette(20.199, y - 0.809, z, 0.154, brass, true)
+    } else if (j === 4.5) {
+      rosette(20.133, y - 0.702, z, 0.072, brass)
+    } else {
+      // Seen almost end-on in the 2011 study, these are rolled
+      // brackets under the fan with a short projection past the lip.
+      const r = short ? 0.104 : 0.12
+      const h = ceiling - (short ? 0.154 : 0.186)
+      const w = short ? 0.19 : 0.229
+      // A recessed lip at each end of the roll catches the light from
+      // below. Keep the same folded crest as on the larger seats.
+      const first = used / 3
+      const sections = 10
+      vertex([20.29, h, z - w * 0.89], brass)
+      for (const [u, v] of [
+        [-1.08, 0.59],
+        [-0.91, 1],
+        [0.91, 1],
+        [1.08, 0.59],
+      ]) {
+        for (let i = 0; i < sections; i++) {
+          const a = (i * 2 * Math.PI) / sections
+          const returnLip = v === 0.59 ? 1 + 0.12 * Math.sin(a * 2) : 1
+          vertex([20.294 + r * v * Math.cos(a), h + r * v * Math.sin(a), z + w * u * returnLip], brass)
+        }
+      }
+      const last = used / 3
+      vertex([20.29, h, z + w * 0.89], brass)
+      for (let k = 0; k < sections; k++) {
+        const a = first + 1 + k,
+          b = first + 1 + ((k + 1) % sections)
+        const end = 3 * sections
+        for (let l = 0; l < end; l += sections) quad(a + l, b + l, b + l + sections, a + l + sections)
+        faces(first, b, a, last, a + end, b + end)
+      }
+      shell(20.292, h + 0.004, z, w * 2.25, r * 1.91, brass, 12)
+    }
+    // Two folded lobes on the same branch. Bury the entire border
+    // inside the flange. The taper follows the sloping top chord.
+    const reach = short ? 0.62 : j === 4.5 ? 0.85 : 1.05
+    const height = j === 4.5 ? 0.248 : short ? 0.194 : 0.334
+    for (const s of [-1, 1]) {
+      const start = used / 3
+      for (const [u, lower, upper] of [
+        [0, 0, 0],
+        [0.09, 0.21, 0.62],
+        [0.23, 0.41, 0.83],
+        [0.39, 0.31, 1],
+        [0.49, 0.22, 0.61],
+        [0.63, 0.4, 0.73],
+        [0.82, 0.27, 0.48],
+        [1, 0, 0],
+      ]) {
+        // Curl back over the valley and turn the higher tips outwards.
+        const radial = Math.sqrt(upper)
+        for (const [x, h, along] of [
+          [0.02, 0, 0],
+          [0.42, lower * 0.85, 0.07],
+          [0.31, lower * 1.14, 0.085],
+          [0.34, upper, 0.13],
+          [-0.018, 0, 0],
+        ]) {
+          const b = z + s * reach * (0.032 + u * 0.968 + 0.27 * h)
+          vertex(
+            [19.94 + x * (0.046 + radial), ribTop(b) - 0.017 + height * h + along * 0.073, b],
+            porcelain,
+          )
+        }
+        const offset = used / 3 - 10
+        if (offset >= start)
+          for (let a = offset; a < offset + 4; a++) {
+            if (s > 0) quad(a, a + 1, a + 6, a + 5)
+            else quad(a, a + 5, a + 6, a + 1)
+          }
+      }
+    }
   }
 
   function volute(y: number, z: number, side: number) {
@@ -1283,9 +1570,11 @@ function casting(maxVertices: number, maxTriangles: number) {
   }
   return {
     scrolls,
+    ribEnd,
     sweep,
     strip,
     block,
+    panel,
     lathe,
     shoe,
     shell,
@@ -1297,6 +1586,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     clasp,
     drape,
     terminal,
+    shortSupport,
     volute,
     geometry,
   }
@@ -1314,48 +1604,53 @@ type Casting = ReturnType<typeof casting>
 // The stepped iron fascia runs beneath the stone sill to the terminal
 // posts in A73764X. Keep it in the railing batch so the shorter span and
 // the occlusion test for the open web remain independent.
-function fascia(sweep: Casting['sweep'], detail: boolean, a: number, b: number, steps: number) {
-  sweep(
-    detail
-      ? [
-          [19.56, -0.77],
-          [20.142, -0.77],
-          [20.157, -0.742],
-          [20.156, -0.722],
-          [20.122, -0.701],
-          [20.122, -0.653],
-          [20.147, -0.643],
-          [20.147, -0.624],
-          [20.118, -0.613],
-          [20.118, -0.469],
-          [20.15, -0.467],
-          [20.15, -0.439],
-          [20.115, -0.429],
-          [20.115, -0.384],
-          [20.149, -0.374],
-          [20.154, -0.353],
-          [20.117, -0.337],
-          [20.156, -0.312],
-          [20.18, -0.276],
-          [20.18, -0.236],
-          [20.2, -0.226],
-          [20.193, -0.192],
-          [20.16, -0.192],
-          [20.16, -0.11],
-          [19.56, -0.11],
-        ]
-      : rect(19.86, -0.81, 0.62, 0.73),
-    a,
-    b,
-    steps,
-    road,
+function fascia(strip: Casting['strip'], detail: boolean, a: number, b: number, steps: number) {
+  const section: Pair[] = detail
+    ? [
+        [19.56, -0.77],
+        [20.142, -0.77],
+        [20.157, -0.742],
+        [20.156, -0.722],
+        [20.122, -0.701],
+        [20.122, -0.653],
+        [20.147, -0.643],
+        [20.147, -0.624],
+        [20.118, -0.613],
+        [20.118, -0.469],
+        [20.15, -0.467],
+        [20.15, -0.439],
+        [20.115, -0.429],
+        [20.115, -0.384],
+        [20.149, -0.374],
+        [20.154, -0.353],
+        [20.117, -0.337],
+        [20.156, -0.312],
+        [20.18, -0.276],
+        [20.18, -0.236],
+        [20.2, -0.226],
+        [20.193, -0.192],
+        [20.16, -0.192],
+        [20.16, -0.11],
+        [19.56, -0.11],
+      ]
+    : rect(19.86, -0.81, 0.62, 0.73)
+  // The bottom course meets the upper flange. Carrying the haunch
+  // depth across the crown sliced through the raised scroll centres.
+  strip(
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const z = a + ((b - a) * i) / steps
+      const h = road(z)
+      const cap = detail ? 0.11 : 0.08
+      const scale = Math.min(1, (h - ribTop(z) - cap - 0.006) / (-section[0][1] - cap))
+      return section.map(([x, dy]): Point => [x, h - cap + (dy + cap) * scale, z])
+    }),
     shadow,
   )
 }
 
 // Rol 100132 (751), crop x=5070–6720 y=2625–4425: nine pear-shaped
 // balusters each side of a square die, alternating with lamp pedestals.
-function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
+function railing({ sweep, block, panel, lathe, shell }: Casting, detail: boolean) {
   // A73764X shows the railing meeting the stone pedestal. A cloth
   // obscures this return in 751. Continue the observed spacing up to it.
   // Two short terminal bays close onto the stone return. The last
@@ -1455,15 +1750,7 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
         true,
       )
       if (big) block(edge, h + 1.33, z, 1.03, 0.09, 1.07, lip)
-      for (const side of [-1, 1]) {
-        const x = edge + (side * w) / 2
-        block(x, h + 0.37, z, 0.047, 0.706, d - 0.098, shadow)
-        block(x + side * 0.022, h + 0.406, z, 0.022, 0.626, d - 0.176, iron)
-        for (const s of [-1, 1]) {
-          block(x + side * 0.035, h + 0.373, z + s * (d / 2 - 0.066), 0.042, 0.7, 0.041, lip)
-          block(x + side * 0.035, h + 0.705 + s * 0.331, z, 0.042, 0.043, d - 0.098, lip)
-        }
-      }
+      for (const side of [-1, 1]) panel(edge + (side * w) / 2, h, z, side, d)
       shell(
         edge + w / 2 + 0.028,
         h + (big ? 0.91 : 0.52),
@@ -1505,7 +1792,9 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
   }
 }
 
-function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
+function ribs({ strip, sweep, block, scrolls, ribEnd }: Casting, detail: boolean) {
+  const postHeight = (z: number) => road(z) - 0.75 - (ribTop(z) - 0.2)
+
   function span(profile: Pair[], c: number, count = detail ? 62 : 31, seat = 0, closed = true) {
     // Keep the thickness of the lower and upper flanges constant.
     strip(
@@ -1551,17 +1840,21 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
     // coarser 31-chord underside differs from 62 chords by at most 7 mm
     // within a 12 mm overlap. The reflected proxy carries no flange.
     const core = rect(x, 0, w, 1.09)
-    if (detail) core.push(core.shift()!)
+    if (detail) {
+      core.push(core.shift()!)
+      if (!i) core.pop() // both halves meet at X = 0
+    }
     span(core, 0x222c2e, 31, 0, !detail)
     if (detail) {
       // Short vertical webs and continuous lips are visible in the shadow
       // of the arch in 751, x=1995–3965 y=2900–3575. Pitch is estimated.
       const flange = i ? 0.76 : 0.38
-      span(rect(i ? x : flange / 2, -0.012, flange, 0.103), 0x354043)
+      span(rect(i ? x : flange / 2, -0.012, flange, 0.103), 0x354043, 62, 0, i !== 0)
       for (let j = -29; j <= 29; j++) {
         const z = (j * ironPitch) / 2
         // Stiffener feet penetrate the lower flange by at least 21 mm.
-        // Both end faces remain, only the buried underside is omitted.
+        // Odd half stations have a transverse member. Its closed form
+        // buries the stiffener head. The axial strip starts inside the core.
         const section = rect(
           i ? x : flange / 2,
           archSoffit(z) + 0.056,
@@ -1569,7 +1862,9 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
           ribDepth(z) - 0.16,
         )
         section.push(section.shift()!)
-        sweep(section, z - 0.049, z + 0.049, 1, () => 0, 0x374343, false, true)
+        const buried = i ? [] : [2]
+        if (j % 2 && postHeight(z) <= 1.5) buried.push(1)
+        sweep(section, z - 0.049, z + 0.049, 1, () => 0, 0x374343, false, true, buried)
       }
     }
   }
@@ -1577,13 +1872,49 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
   // terminate on a continuous low ledge. The first three tilted plates
   // are visible. Continue their spacing at the hidden ribs by symmetry.
   const foot = archSoffit(halfSpan) - 0.69
-  const hinge = archSoffit(halfSpan) + ribDepth(halfSpan) / 2
   const bank = halfSpan + 0.328
   for (const sign of [-1, 1]) {
     const face = halfSpan - 1.08
     // Keep even the reflected outline below the last inclined flange.
     block(10.25, foot - 0.67, (sign * (face + bank)) / 2, 20.5, 0.67, bank - face, 0x4b4941)
+
+    // Behind the six-point boss the narrow plate curves down into
+    // the seat of the outermost shaft. Rol x2040–2110, W29 x4390–4518.
+    const end = [
+      [53.71, -5.596, -6.778],
+      [53.93, -5.703, -6.823],
+      [54.36, -5.762, -6.911],
+      [54.7, -5.786, -7.083],
+      [54.96, -5.746, -7.308],
+    ]
+    if (sign < 0) end.reverse()
+    strip(
+      end.map(([b, top, bottom]) => {
+        const h = -6.187 - 0.213 * (b - 53.77)
+        const points: Pair[] = detail
+          ? [
+              [19.805, bottom],
+              [20.051, bottom],
+              [20.051, bottom + 0.064],
+              [20.019, bottom + 0.072],
+              [20.019, h - 0.029],
+              [20.067, h - 0.017],
+              [20.067, h + 0.035],
+              [20.019, h + 0.045],
+              [20.019, top - 0.067],
+              [20.067, top - 0.058],
+              [20.067, top],
+              [19.805, top],
+            ]
+          : rect(19.93, bottom, 0.25, top - bottom)
+        return points.map(([x, y]): Point => [x, y, sign * b])
+      }),
+      iron,
+      true,
+      true,
+    )
     if (!detail) continue
+    ribEnd(sign)
     sweep(
       [
         [0, foot - 0.28],
@@ -1604,7 +1935,7 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
     for (let i = 0; i <= 7; i++) {
       const outside = i === 7
       const half = i === 0 ? 0.28 : outside ? 0.748 : 0.598
-      const x = i === 0 ? half : outside && sign < 0 ? 19.153 : (i * edge) / 7
+      const x = i === 0 ? half : outside ? 19.086 : (i * edge) / 7
       const y = ribTop(halfSpan) + 0.058
       const c = outside ? 0xb5b0a3 : 0x706f69
       block(x, foot, sign * (halfSpan - 0.294), half * 2, 0.172, 1.17, c)
@@ -1623,29 +1954,6 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
         c,
         true,
         true,
-      )
-      if (!outside || sign < 0) continue
-      const z = sign * (halfSpan - 0.622)
-      block(edge + 0.226, hinge - 0.546, z, 0.342, 1.21, 0.665, 0x42403a)
-      // Axis across the span. Rings share the centre so the rim is
-      // legible at the far bank without a separate material or draw.
-      const rings: Pair[] = [
-        [20.136, 0.268],
-        [20.18, 0.27],
-        [20.218, 0.204],
-        [20.295, 0.204],
-        [20.319, 0.16],
-        [20.329, 0.039],
-        [20.329, 0.001],
-      ]
-      strip(
-        rings.map(([u, r]) =>
-          Array.from({ length: 18 }, (_, k): Point => {
-            const angle = (k * Math.PI) / 9
-            return [u, hinge + r * Math.cos(angle), z + r * Math.sin(angle)]
-          }),
-        ),
-        iron,
       )
     }
   }
@@ -1669,7 +1977,7 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
     // On the open frames the lower chord clears the top of the arch.
     // Coyau's underside view shows the projecting bottom edge of the
     // channel. Rol 751 resolves this above the last two outer feet.
-    const open = top - y > 1.5
+    const open = postHeight(z) > 1.5
     const seat = ribTop(z) + 0.21
     if (detail && open) {
       strip(
@@ -1695,9 +2003,13 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
         false,
       )
     } else block(edge / 2, open ? seat : y, z, edge, 0.26, 0.26, 0x293437)
-    if (detail && top > y)
-      for (let j = 0; j < 7; j++)
-        block(j ? (edge * j) / 7 : 0.113, y, z, j ? 0.45 : 0.226, top - y, 0.23, 0x263335)
+    // Four short rows lie entirely inside the 260 mm cross member.
+    // The other posts start inside a solid arch rib below its upper face.
+    if (detail && top - y > 0.26)
+      for (let j = 0; j < 7; j++) {
+        const profile = rect(j ? (edge * j) / 7 : 0.113, y, j ? 0.45 : 0.226, top - y)
+        sweep(profile, z - 0.115, z + 0.115, 1, () => 0, 0x263335, true, true, j ? [0] : [0, 3])
+      }
     if (detail && open) {
       // Across each rib gap the diagonals cross one another, not the front
       // openings. Offset the two webs longitudinally so their faces touch.
@@ -1778,7 +2090,7 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
               return side > 0 ? section : section.reverse()
             }),
             beam,
-            true,
+            false, // the vertical edge is inside a post or its outer pilaster
             true,
           )
         }
@@ -1788,6 +2100,9 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
   if (!detail) return
   scrolls()
 }
+
+// The projecting knees shorten where the lip approaches the deck.
+const knee = (h: number, z: number) => Math.min(0.517, h - ribTop(z) - 0.175)
 
 function spandrels(
   {
@@ -1804,14 +2119,18 @@ function spandrels(
     ribbon,
     clasp,
     drape,
+    shortSupport,
     volute,
   }: Casting,
   detail: boolean,
 ) {
-  for (let i = 1; i <= 30; i++) {
-    const a = (i - 15.5) * ironPitch,
+  // W29 separates two equal-width shafts at the landing. The last
+  // interval is just 2.38 m and ends in a plain foot on a level bearing.
+  for (let i = 0; i <= 31; i++) {
+    const terminal = i === 0 || i === 31
+    const a = terminal ? Math.sign(i - 15.5) * terminalStation : (i - 15.5) * ironPitch,
       b = a + ironPitch,
-      base = ribTop(a) - 0.04,
+      base = terminal ? -5.68 : ribTop(a) - 0.04,
       h = road(a),
       rise = h - base
     // Léon constrains the broadside flange width. Rol separates the posts
@@ -1843,7 +2162,7 @@ function spandrels(
         [-1, 1].map((s) =>
           profile.map(([x, dy]): Point => {
             const z = a + s * span * (1 + 0.871 * (dy + 0.123))
-            return [x, road(z) + dy, z]
+            return [x, road(z) - 0.123 + (dy + 0.123) * ((knee(h, a) - 0.123) / 0.394), z]
           }),
         ),
         iron,
@@ -1851,8 +2170,10 @@ function spandrels(
         true,
       )
     }
+    const j = Math.abs(i - 15.5)
+    if (detail && (j === 1.5 || (j >= 3.5 && j <= 7.5))) shortSupport(j, h, a)
     if (detail && rise > 1.85 && Math.abs(a) > 15) {
-      shoe(base, a)
+      shoe(base, a, terminal)
       block(front + 0.009, base + 0.361, a, 0.026, rise - 1.767, 0.33, shadow)
       block(front + 0.023, base + 0.396, a, 0.015, rise - 1.841, 0.274, iron)
       for (const s of [-1, 1]) {
@@ -1883,8 +2204,7 @@ function spandrels(
       } else {
         // Below the shell a recessed, flaring support bridges the two
         // volutes. Michel Petit's frontal detail separates it from the ties.
-        const flare = (offset: number) =>
-          a + offset * ((i === 1 || i === 30) && a * offset > 0 ? 0.75 : 1)
+        const flare = (offset: number) => a + offset
         strip(
           [
             [-1.394, 0.216, 20.221],
@@ -1932,7 +2252,6 @@ function spandrels(
       }
       rosette(20.263, h - 1.365, a, 0.084, brass)
       for (const s of [-1, 1]) {
-        if ((s < 0 && i === 1) || (s > 0 && i === 30)) continue
         for (let k = 0; k < 3; k++) {
           leaf(20.271, h - 1.37, a, 0.097 * (k - 1), s * (k === 1 ? 0.151 : 0.113), 0.046, brass)
           leaf(
@@ -1988,9 +2307,25 @@ function spandrels(
         )
       }
     }
-    if (i === 30) break
+    if (terminal || i === 30) continue
     // A shallow scallop above each swag silhouettes against the dark recess.
-    const y = (z: number) => road(z) - 0.864 - 0.197 * (((z - a) / (b - a)) * 2 - 1) ** 2
+    const z = (a + b) / 2
+    if (Math.abs(z) < 20) {
+      // Only the narrow infill between the two mouldings is present
+      // here. Close through both at the back of the upper flange.
+      strip(
+        [a, b].map((p) => [
+          [19.86, ribTop(p) - 0.03, p],
+          [19.992, ribTop(p) - 0.03, p],
+          [19.992, Math.max(ribTop(p) + 0.054, road(p) - 0.72), p],
+        ]),
+        shadow,
+        false,
+      )
+      continue
+    }
+    const y = (z: number) =>
+      Math.max(ribTop(z) + 0.014, road(z) - 0.864 - 0.197 * (((z - a) / (b - a)) * 2 - 1) ** 2)
     if (detail) {
       const rows: Point[][] = []
       for (let j = 0; j <= 6; j++) {
@@ -2002,22 +2337,6 @@ function spandrels(
         ])
       }
       strip(rows, iron, false)
-    }
-    const z = (a + b) / 2
-    if (Math.abs(z) < 20) {
-      // The web disappears inside the rib near the crown. Keep both
-      // edges in order where the upper flange passes through its head.
-      const seat = (p: number) => Math.min(ribTop(p) - 0.14, road(p) - 0.83)
-      strip(
-        [a, b].map((p) => [
-          [19.98, seat(p), p],
-          [20.07, seat(p), p],
-          [20.07, road(p) - 0.81, p],
-        ]),
-        shadow,
-        false,
-      )
-      continue
     }
     const sag = Math.max(0.08, Math.min(1.03, (road(z) - ribTop(z) - 1.05) * 0.76))
     const path = (t: number) => road(t) - 0.763 - sag * (1 - (((t - z) * 2) / ironPitch) ** 2)
@@ -2092,26 +2411,26 @@ export const castingLayers = [
 ] as const
 
 // The baker uses this exact indexed geometry, including packed normals.
-export function bridgeCasting(layer: number) {
+export function bridgeCasting(layer: number, web: Selection | null = access.selection) {
   const detail = layer !== reflectedCity
   const castingSide =
     layer === underBridge
-      ? casting(116000, 110000)
+      ? casting(118000, 116000)
       : detail
-        ? casting(38000, 48000)
+        ? casting(40000, 48000)
         : casting(12000, 8000)
   if (layer !== underBridge) {
     railing(castingSide, detail)
     for (const bank of [-1, 1]) castingSide.terminal(bank, detail)
-    fascia(castingSide.sweep, detail, -railLimit, -53.85, 1)
-    fascia(castingSide.sweep, detail, 53.85, railLimit, 1)
+    fascia(castingSide.strip, detail, -railLimit, -53.85, 1)
+    fascia(castingSide.strip, detail, 53.85, railLimit, 1)
   }
   if (layer !== closeCity) {
-    fascia(castingSide.sweep, detail, -53.85, 53.85, 31)
+    fascia(castingSide.strip, detail, -53.85, 53.85, 31)
     ribs(castingSide, detail)
     spandrels(castingSide, detail)
   }
-  return castingSide.geometry()
+  return castingSide.geometry(layer === underBridge && web ? web : undefined)
 }
 
 export function bridgeIron(scene: T.Scene) {
