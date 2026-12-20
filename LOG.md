@@ -928,3 +928,5 @@ All 55 course and 11 arris controls register at RMS 1.3 and 1.5 pixels on the ha
 ### M31 · Selecting the rising joint
 
 In a [separate plinth review](research/reviews/M31-plinth.md) the 20 mm clear opening was much brighter along its height than the historical seam. Retain the J12 12 mm opening. Repeating on the assembled wall gave 17.5 versus 14 levels of local vertical contrast, down from 27.75. The horizontal bed retained two outliers of 174. This check is sensitive to film blur and the reversed trend along the joint is still unresolved. The 13 stationary comparisons on the 122-frame pier reversal agreed again. The projecting face earned 3.5 technical and 3.2 aesthetic in that review. The wider passage earned 2.9 and 2.6.
+
+The first complete check rejected the old direct visibility data after the gallery grids gained rows. The landing map and diffuse sky bake alone were insufficient. Regenerated the direct field and restarted the full suite.
