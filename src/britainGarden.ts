@@ -52,7 +52,7 @@ export const chairs = [
   [-8.84, -0.534, 88, 0],
 ]
 export const lampSite = { x: -5.181, z: 12.9 }
-export const mastSite = { x: 8.08, z: 8.43 }
+export const mastSite = { x: 7.57, z: 10.4 }
 
 const hall = plan.find((p) => p.ref === '76' && p.w > 40)!
 const a = (hall.rot * Math.PI) / 180

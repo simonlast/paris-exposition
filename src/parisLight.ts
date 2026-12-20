@@ -1,4 +1,4 @@
-import { sunAt } from './renderer/sky'
+import { sunAt } from './renderer/sky.ts'
 
 // The bridge axis faces 4 degrees east of true north. See research/README.md.
 // Use UTC internally. Paris observed UTC+1 on 18 June and UTC on 12 October.
@@ -22,7 +22,7 @@ export function parisLight(id: string) {
       return { sun: paris(173, 11), haze: 0.55, strength: 2.9 }
     case 'A45534':
     case 'A45536':
-      return { sun: paris(june18, 8.2), haze: 0.57, strength: 3.6 }
+      return { sun: paris(june18, 7.2), haze: 0.57, strength: 3.6 }
     case 'A47152S':
     case 'A47154':
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }

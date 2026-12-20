@@ -227,7 +227,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
     }
     scene.add(mesh)
   }
-  scene.add(...signs)
+  if (signs.length) scene.add(...signs)
   bins.clear()
   signs.length = 0
 }

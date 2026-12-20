@@ -66,6 +66,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       // Plates are static. Keep the original framing and fine bias for crops.
       const bridge = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
       r = bridge ? (v.z > -36 && v.z < 14 ? 22 : 47) : v.y > 16 ? 152 : 96
+      // Keep the full pavilion in view and resolve narrow mast shadows.
+      if (lens?.id === 'A45534' || lens?.id === 'A45536') r = 32
       if (lens?.shadowTarget) ground.set(lens.shadowTarget[0], 0, lens.shadowTarget[1])
       else if (bridge) ground.set(0, 0, Math.round(v.z / 12) * 12)
       else {
@@ -104,10 +106,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       focus.set(0.5 + (x - cx) / (2 * r), 0.5 + (y - cy) / (2 * r), r / coverage)
       if (!refresh) return false
     }
-    const detail = r === 22
+    const detail = r === 22 || r === 32
     shadow.normalBias = detail ? 0.004 : photo || r === aerial ? 0.022 : 0.009
     shadow.bias = detail ? -0.000011 : photo || r === aerial ? -0.000046 : -0.000022
-    shadow.radius = detail ? 1.6 : 1
+    shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
     Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
     camera.updateProjectionMatrix()
     sun.position.copy(target.position).addScaledVector(direction, 270)

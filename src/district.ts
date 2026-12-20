@@ -1,3 +1,4 @@
+import { britishBanners } from './britishBanners.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
@@ -14,22 +15,6 @@ import { architecture } from './architecture'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
-const noise = `
-float hash(vec2 p){
- vec3 p3=fract(p.xyx*.1031);
- p3+=dot(p3,p3.yzx+33.33);
- return fract((p3.x+p3.y)*p3.z);
-}
-float noise2(vec2 p){
- vec2 i=floor(p), u=fract(p); u=u*u*(3.-2.*u);
- return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
-}
-float fbm(vec2 p){
- float f=0.;
- float a=.57;
- for(int i=0;i<6;i++){f+=a*noise2(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.;a*=.49;}
- return f;
-}`
 
 // The offline sky integrator needs the same seeded construction order as a walk.
 export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) {
@@ -38,6 +23,7 @@ export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) 
   const updateLamps = bridgeLights(scene)
   architecture()
   britishLantern(scene)
+  britishBanners(scene)
   britishSide(scene)
   pomoneGarden(scene, leaves, finishes.stucco)
   pomone(scene, finishes, leaves)
@@ -51,7 +37,10 @@ export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) 
       return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
-    obj.material.onBeforeCompile = (s: { vertexShader: string; fragmentShader: string }) => {
+    obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {
+      s.uniforms.lime = { value: finishes.stucco.map }
+      s.uniforms.slope = { value: finishes.stucco.normalMap }
+      s.uniforms.weather = { value: finishes.smudge }
       s.vertexShader =
         'varying vec3 vWorld;\n' +
         s.vertexShader.replace(
@@ -61,26 +50,36 @@ export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) 
     #include <project_vertex>`,
         )
       s.fragmentShader =
-        'varying vec3 vWorld;\n' +
-        noise +
-        '\n' +
-        s.fragmentShader.replace(
-          '#include <color_fragment>',
-          `
+        'uniform sampler2D lime, slope, weather; varying vec3 vWorld;\n' +
+        s.fragmentShader
+          .replace(
+            '#include <color_fragment>',
+            `
     #include <color_fragment>
     vec2 pt=vWorld.xz+vWorld.y*vec2(.723,1.);
     vec2 uv=pt/vec2(1.25,.72);
     vec2 edge=abs(fract(uv+.5)-.5)/max(fwidth(uv),vec2(.0001));
     float seam=(1.-min(min(edge.x,edge.y),1.))*max(0.,1.-length(fwidth(uv))*5.);
-    float grit=noise2(pt*59.);
-    float patina=noise2(pt*.78)*.08+noise2(pt*11.)*.09;
-    float distanceFade=1.-smoothstep(18.,65.,length(vViewPosition));
-    float groundAO=smoothstep(0.,.8,vWorld.y);
-    float shade=mix(.73,1.,groundAO);
+    vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
+    float pigment=texture2D(lime,st).g-.245;
+    float cloud=texture2D(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
+    float stain=texture2D(weather,vec2(vWorld.x-vWorld.z*.69,vWorld.y+pt.x*.22)*vec2(.32,.137)).r;
+    float splash=1.-smoothstep(.0,.64+stain,vWorld.y);
+    float shade=mix(1.,.72-.23*stain,splash);
     if(vWorld.y>.07)diffuseColor.rgb*=shade;
-    diffuseColor.rgb*=1.+distanceFade*(patina-.085+(grit-.5)*.11);
+    float variation=clamp(1.06*pigment+.66*cloud+(.158-stain)*.205,-.37,.26);
+    diffuseColor.rgb*=1.+variation*vec3(.90,1.,1.13);
     diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);`,
-        )
+          )
+          .replace(
+            '#include <normal_fragment_maps>',
+            `
+    #include <normal_fragment_maps>
+    vec2 gradient=texture2D(slope,st).rg-vec2(.508,.507);
+
+    vec3 relief=vec3(gradient.x-.18*gradient.y,gradient.y,dot(gradient,vec2(.83,.26)));
+    normal=normalize(normal+mat3(viewMatrix)*relief*.86);`,
+          )
     }
   })
   probe?.end()
