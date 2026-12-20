@@ -1,0 +1,38 @@
+{
+  "reviewer": "Bridge ironwork study",
+  "reference": "Agence Rol 751, full plate and matched candelabrum crop, with the second walk-up view and modern photographs of the Gauquié group",
+  "verdict": "Revise the group before using it as a close-up reference.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 1,
+      "evidence": "In 751 the nearest figure leans away from the shaft with its chest turned and its head tipped back. The model faces almost straight out with both feet planted apart. The figure on the left has lost the lifted knee and raised arm.",
+      "next": "Register the four figures by their gestures. Fit the raised wrist, bent knee, supporting foot and tilted head of each visible figure to the photographs."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 2,
+      "evidence": "The group fills roughly the right width between the stone cap and the collar. The triangular opening under the raised arm at the left of 751 is missing. In the walk-up view there is a large empty space below the linked hands where a garland should loop down.",
+      "next": "Check the open spaces between limbs and shaft from both angles and trace the sag of the garlands between their actual handholds."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 1,
+      "evidence": "There are locks of hair and flutes on the shaft. The mouths, individual fins and spreading tails of the fish at the feet have become low rounded lumps. The leaves and small flowers between the hands are absent.",
+      "next": "Use close views of the same cast to identify the projecting fins and leaves. Recheck their silhouettes against the bottom of the bronze in 751."
+    },
+    {
+      "label": "Material and light",
+      "score": 2,
+      "evidence": "The shoulders and legs catch warm glints while the recesses remain dark. The faces and hands largely vanish in the walk-up view. The lantern globes show smooth pale surfaces where the photographs show many narrow streaks of reflected light.",
+      "next": "Check grazing highlights on the modeled relief and use a ribbed glass surface for the globes. Judge the tonal separation in the shadows from below."
+    },
+    {
+      "label": "Multiple viewpoints",
+      "score": 1,
+      "evidence": "The lanterns remain legible from below. The walk-up angle exposes the repeated upright poses, flat backs of the hands and lack of hanging ornament behind the front pair. Only the plate view has a matched camera.",
+      "next": "Match a second photograph from another side and verify the order of the figures and the points where the ornament crosses the shaft."
+    }
+  ],
+  "uncertainty": "Rol 751 records one side at a distance. Modern photographs resolve the casting, but the precise corner and rotation of each example need checking. Neither the current patina nor the exposure of the old plate establishes the bronze colour in 1925."
+}

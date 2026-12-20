@@ -10,13 +10,19 @@ Hover over a glowing point to preview the photograph taken there. Click or tap t
 
 [Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
 
+## Western quay
+
+[Open the photo comparison](https://simonlast.org/paris-exposition/#0,-48.749772,79.259918,1.72,29.496137,-0.2359,0,-1,explore&match=751) · [Inspect the arch](https://simonlast.org/paris-exposition/#0,-31,60.25,-5.25,94,12,1,-1,explore) · [Review the bronze](https://simonlast.org/paris-exposition/?study=ronde)
+
+Choose **Scorecard** on the quay comparison to inspect the eleven projected landmarks, missing and excess contours, opacity overlay and independent critiques. Read the [three rounds of review](research/reviews/west.md) for visual limitations. The bronze and the wider scene remain open studies.
+
 ## Explore
 
 Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
 
 Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** in the archive for estimated camera registrations. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
 
-Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 88 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 16 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
+Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 88 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 17 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
 
 [Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
 

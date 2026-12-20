@@ -1,0 +1,292 @@
+:root {
+  background: #10282a;
+  color: #f8f2e5;
+  font:
+    16px/1.5 'DM Sans Variable',
+    sans-serif;
+  --gold: #f2d097;
+  --line: #ffffff30;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+#view {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+main,
+header {
+  max-width: 1120px;
+  width: 92%;
+  margin: auto;
+}
+header,
+footer,
+.heading,
+figcaption,
+.reports,
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+header,
+footer {
+  padding: 22px 0;
+  font-size: 14px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 36px;
+}
+header span,
+#key,
+p,
+figcaption {
+  color: #c3d2ce;
+}
+a,
+small,
+.eyebrow,
+button {
+  color: var(--gold);
+}
+a {
+  text-decoration: none;
+}
+a:hover,
+button:hover {
+  text-decoration: underline;
+}
+small,
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+h1,
+h2,
+.metrics b {
+  font-family: 'Cormorant Garamond Variable', Georgia, serif;
+  line-height: 1.05;
+  font-weight: 500;
+}
+h1 {
+  font-size: clamp(40px, 5vw, 70px);
+  margin: 10px 0 24px;
+}
+h2 {
+  font-size: 44px;
+  margin: 45px 0 0;
+}
+strong {
+  font-size: 14px;
+  color: #ffb087;
+  padding: 6px 14px;
+  border: 1px solid #ffb08777;
+  border-radius: 20px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.metrics,
+.plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.metrics {
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  font-size: 14px;
+  color: #c3d2ce;
+}
+.metrics b {
+  display: block;
+  font-size: 42px;
+  color: #fff;
+  margin-bottom: 3px;
+  font-variant-numeric: lining-nums;
+}
+#poseScore,
+em {
+  color: #ffae79;
+}
+.blue {
+  color: #74ecf3;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+nav {
+  justify-content: start;
+  gap: 8px;
+  margin: 20px 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+nav button {
+  border-radius: 3px;
+  padding: 8px 15px;
+}
+[aria-pressed='true'] {
+  background: var(--gold);
+  color: #142929;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+canvas {
+  display: block;
+}
+figure canvas {
+  width: 100%;
+  height: auto;
+  background: #111;
+}
+#key,
+.scale {
+  font-size: 14px;
+  margin-block: 12px 22px;
+}
+input {
+  width: min(56%, 450px);
+  vertical-align: middle;
+  accent-color: var(--gold);
+}
+#blend:not([hidden]) {
+  display: block;
+  text-align: center;
+  margin-bottom: 20px;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+summary {
+  cursor: pointer;
+  font-size: 18px;
+}
+summary span {
+  float: right;
+  color: var(--gold);
+  font-size: 15px;
+}
+.reports {
+  align-items: start;
+  gap: 40px;
+  margin-top: 16px;
+}
+article {
+  flex: 1;
+}
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: right;
+  padding: 6px 0;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+footer {
+  padding: 24px 0 48px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  header span {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .heading,
+  .reports {
+    display: block;
+  }
+  .metrics {
+    margin-top: 16px;
+  }
+  header {
+    margin-bottom: 22px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  summary {
+    font-size: 16px;
+  }
+  summary span {
+    float: none;
+    display: block;
+    margin: 6px 0 0 20px;
+  }
+  figcaption {
+    font-size: 12px;
+    display: block;
+  }
+  figcaption a,
+  figcaption span + span {
+    display: block;
+  }
+  body {
+    font-size: 14px;
+  }
+  h1 {
+    margin-bottom: 16px;
+  }
+  .plates {
+    gap: 6px;
+  }
+  article {
+    margin-top: 20px;
+  }
+}
+
+@media (min-width: 920px) {
+  main {
+    max-width: 1000px;
+  }
+  header {
+    padding-block: 14px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 54px;
+    margin: 4px 0 14px;
+  }
+  .metrics {
+    padding: 12px 0;
+  }
+  .metrics b {
+    font-size: 34px;
+  }
+  nav {
+    margin: 10px auto;
+  }
+  .plates {
+    max-width: min(100%, 115vh);
+    margin: auto;
+  }
+}

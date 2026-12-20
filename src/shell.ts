@@ -10,7 +10,7 @@ export const shell = `
  <section id="pair" hidden>
    <img id="original" alt="">
    <span id="historical"></span><span id="rendered">Reconstruction · estimated camera</span>
-   <footer><button id="otherPlate">Next photo ${icon('ChevronRight')}</button><button id="fromHere" class="solid">Walk from here ${icon('Footprints')}</button></footer>
+   <footer><button id="otherPlate">Next photo ${icon('ChevronRight')}</button><button id="score" hidden>Scorecard</button><button id="fromHere" class="solid">Walk from here ${icon('Footprints')}</button></footer>
  </section>
  <div class="shade"></div>
  <div id="load"><img src="./mark.svg" alt="">Opening the exhibition…</div>

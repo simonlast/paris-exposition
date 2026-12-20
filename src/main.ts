@@ -8,7 +8,17 @@ import { findMatch, matches, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { icon, button, el, escape } from './icons'
-import { places, rad, stops, approach, walkable, dist, type View, type Place } from './model'
+import {
+  flightFloor,
+  places,
+  rad,
+  stops,
+  approach,
+  walkable,
+  dist,
+  type View,
+  type Place,
+} from './model'
 import { chart } from './chart'
 import { archive, credit, photoDialog, link, sources, type Photo, type Records } from './references'
 
@@ -89,12 +99,19 @@ function align(m: Match) {
   img.src = './photos/' + m.id + '.jpg'
   img.alt = getPhoto(m.id)?.title || m.name
   el('historical').textContent = m.name + ' · 1925 · ' + m.id
+  el('score').hidden = m.id !== '751'
   document.body.classList.add('paired')
   describe()
   resizePair()
 }
 el('otherPlate').onclick = () => align(matches[(matches.indexOf(matched!) + 1) % matches.length])
 el('fromHere').onclick = leavePair
+el('score').onclick = () => {
+  const url = new URL(location.href)
+  url.hash = ''
+  url.searchParams.set('study', 'ronde')
+  location.href = url.href
+}
 function change(name: string) {
   leavePair()
   endComparison()
@@ -218,7 +235,7 @@ function nearest() {
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
 function altitude(d: number) {
   if (!air) return
-  view.y = clamp(view.y + d, 5, 165)
+  view.y = clamp(view.y + d, flightFloor(view.x, view.z), 165)
   dirty = true
 }
 function update(dt: number) {
@@ -234,8 +251,10 @@ function update(dt: number) {
     step = speed / Math.hypot(f, r)
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
-  if (air || walkable(view.x + dx, view.z)) view.x = clamp(view.x + dx, -840, 374)
-  if (air || walkable(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
+  if (air ? view.y >= flightFloor(view.x + dx, view.z) : walkable(view.x + dx, view.z))
+    view.x = clamp(view.x + dx, -840, 374)
+  if (air ? view.y >= flightFloor(view.x, view.z + dz) : walkable(view.x, view.z + dz))
+    view.z = clamp(view.z + dz, -424, 631)
   dirty = true
   nearest()
 }

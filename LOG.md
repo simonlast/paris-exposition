@@ -174,3 +174,19 @@ Final clean local pass after the quay and clearance corrections completed all 44
 The river flight passed at 60.01 fps with a 12.55 ms median GPU pass sum. The three DELZA approaches reached 60.01–60.06 fps. The stage medians summed per frame were 18.66, 14.73 and 18.07 ms. Runs 1 and 3 missed the scene, contact and total GPU limits. The slowest individual frame interval was 18.8 ms. On those two runs the sum of all GPU stage durations exceeded the duration of the walk. No queries were missing or disjoint. These timings cannot be treated as a literal measure of wall time.
 
 I repeated the same walk with a single GPU query around each frame. GPU medians were 9.43, 10.56 and 11.24 ms. The 95th percentiles were 13.66, 14.17 and 14.29 ms. The first moving frame in run 1 took 37.98 ms. Including a final GPU completion fence gave 59.44–59.93 completed frames per second. The control explains why we should keep both measurements. It does not establish which driver or scheduling behaviour causes the difference. The stage failures remain open. Both profiles and the river run now execute serially even if a budget fails.
+
+### Western quay and measurement tools
+
+The [timing release](https://github.com/simonlast/paris-exposition/commit/2b0df7e2f65f) passed all 49 checks and public camera routes. The completed approach ran at 59.76 fps with GPU p50 8.33 ms and p95 13.89 ms. Stage medians summed per frame reached 13.99 ms for the walk and 9.18 ms for the river.
+
+For the new study the lead rebuilt the western passage from Rol's full scan. A horizontal course and a fan stone now meet at one mitre. Both continue into the vault. The image establishes the visible returns. It cannot establish the full underground route. Three agents built the iron, lamp standards, shafts, boats and Lévy hall. Their cross-checks are in the [adversarial review](research/reviews/west.md). The detailed sculpture at the top of the southwest pylon remains a silhouette study.
+
+The narrower pylon made an old orb test fail. An independent ray against the actual geometry confirmed the unobstructed line from (28, −69). Retain that check and a true obstruction from (28, −65). The low-flight bookmark permits inspection above the Seine and landing, without creating a fictitious staircase down from the upper walk.
+
+The early integrated build drew 4.24 million triangles at p95 during the DELZA approach, with 114.3 ms city construction. Visibility now packs lamp matrices with the visible subset first, keeps the complete shadow set, and culls each distant tower independently. Direct indexed normals and typed casting buffers brought city time to 80.9 ms and triangles to 3.84 million in one local run. Stage timings still varied, including a 17.77 ms GPU sum above budget. Keep the original limits. A first successful run is insufficient evidence of consistent timing.
+
+The scorer uses the actual generated cross-sections after posing and projects the selected detail level. The reviewers independently scored anatomy and detail 1/4. A 64% silhouette overlap and 20% boundary F1 expose a problem that the successful lamp tip test missed. Keep separate critiques and redraw the reference mask only to correct evidence errors.
+
+A second QA run found a real stability regression at x = 21, z = 75. Changed pixels clustered in the lower right of the frame, where two flat support boxes ended at exactly the height of the bank. Lowering their tops 3 cm reduced the fraction changing by more than ten intensity levels across the 0.6 mm move from 1.637% to 0.124%. The same run walked backward from DELZA to z = 21.72. The original test thresholds remain in force.
+
+The [three-camera study](research/ronde.md) locates hand, knee, foot and ornament features on the southwest cast. Reprojection error alone understates the uncertainty in depth. Keep the physical observations, current procedural approximation and independent reviews distinct until a replacement is tested.

@@ -1,0 +1,32 @@
+{
+  "reviewer": "Independent review of the southwest candelabrum",
+  "reference": "Agence Rol 751, full negative and matched crop, checked against Jean-Pol GRANDMONT’s 2011 southwest view of La Ronde des amours and a low view from the bridge deck.",
+  "verdict": "The lamp is identifiable from the quay. The bronze group still tells a different story. The figures appear to hold hands in a circle where the sculpture shows children twisting against the pull of a garland.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 1,
+      "evidence": "In 751 the nearest child leans left at the shoulders, turns the head right and shifts the hips right. The model stands squarely over two spread feet. The raised knee on the right survives, but the deck view exposes abrupt changes in width at knees and shoulders.",
+      "next": "Set the bearing foot, pelvis, shoulder line and gaze separately for each child. Check the bent arm across the chest and the grip on the garland from the reverse angle."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 2,
+      "evidence": "The crown and two outer lanterns bracket the group convincingly. Below them, three heads sit almost level. In 751 the middle head rises above both neighbours. The model leaves clean gaps around the elbows where hanging foliage breaks up the outline.",
+      "next": "Match the three head heights and outer elbow positions in 751. Turn around the base to verify the gaps between the planted leg, raised foot and shaft."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 1,
+      "evidence": "The modern view resolves separate fingers around a leafy swag, a folded drape and a fish with spreading fins over the plinth edge. The deck view shows joined hands, repeated ridges in the hair and rounded lumps at the feet. The broad swag is missing even at the scale of 751.",
+      "next": "Build the hanging garland and the hands around it first. Give the fish a projecting jaw, fins and tail, then check the folds and individual faces at walking distance."
+    },
+    {
+      "label": "Material and light",
+      "score": 2,
+      "evidence": "Bronze catches the sun on shoulders and legs, but the highlights break into small flat patches in the low view. Hair, skin and the shaft share much the same sheen. The main lantern reads as smooth grey glass where the close photograph shows strong ribs and broken reflections.",
+      "next": "Smooth the large anatomical planes, preserve sharp recesses and vary roughness across exposed ridges. Test ribbed glass in both backlight and sidelight."
+    }
+  ],
+  "uncertainty": "The 1925 negative establishes the quay silhouette, not fine facial features or bronze colour. The 2011 photograph shows another angle and a later surface condition. The deck view checks the model in the round without claiming a camera match."
+}

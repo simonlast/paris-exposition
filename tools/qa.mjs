@@ -14,7 +14,14 @@ if (live) {
   delete process.env.SITE_URL
   run('check')
 }
-for (const script of ['test:targets', 'test:orbs', 'test:shadow', 'test:reflections', 'test:weather'])
+for (const script of [
+  'test:targets',
+  'test:scorecard',
+  'test:orbs',
+  'test:shadow',
+  'test:reflections',
+  'test:weather',
+])
   run(script)
 run('compare', ...(live ? [] : ['--', '--details']))
 run('survey')

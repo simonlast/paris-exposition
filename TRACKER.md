@@ -2,6 +2,23 @@
 
 ## Active goal
 
+Bring the western quay opening, bridge lighting, adjacent ironwork and moorings to the visual standard of DELZA or better. Check registration, physical construction, lighting, surface detail, motion and cost at both archive lenses and at human scale. Other scenes remain studies.
+
+### Acceptance for every scene
+
+Three rounds of independent adversarial review are mandatory. In **each** round a reviewer other than the maker must challenge both technical accuracy and visual quality against evidence, record observed defects, and retest earlier findings on the next revision. A surviving blocker requires further work and review. Deployment, automated tests and a good silhouette alone cannot confer scene acceptance.
+
+- [x] M6 · Lead integrates the west passage, lighting, access and tests. Ironwork, lighting standards and moored vessels each have a separate maker.
+- [x] Round 1 · Compare native crops and unposed close views.
+- [x] Round 2 · Recheck defects and alternate angles, including movement.
+- [x] Round 3 · [Record scores and blockers](research/reviews/west.md). All three reviewers require further work.
+- [x] Build geometry and pose measurements, source overlays and separate judgments for the bronze.
+- [ ] M7 · Reconstruct the actual Ronde des Amours from calibrated views and challenge the result from a held-out angle. Check the upper gilded group separately.
+- [ ] M8 · Retest the dark passage, iron masks, quay surfaces, boats and glazed hall from below and in motion. Require a fresh review after corrections.
+- [ ] Publish the tested revision and verify the live site.
+
+### Wider project
+
 Make a coherent, walkable study of Pont Alexandre III and its adjoining pavilions. Show exactly where the evidence comes from, bring the DELZA stonework closer to its photograph, keep shadows steady in motion and render a convincing summer Seine within our [performance budget](tests/budgets.mjs).
 
 The lead assigns work, integrates changes, inspects the images and verifies each public release. An independent reviewer checks the maker's output. Check a release off only after its deployed revision and user interactions pass. [PLAN.md](PLAN.md) holds scope, [LOG.md](LOG.md) records findings and [the survey](research/survey.md) lists photographic evidence and gaps.

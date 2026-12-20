@@ -24,6 +24,14 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 
 To repeat the instrumented walk against a release, use `SITE_URL="https://simonlast.org/paris-exposition/?v=$(git rev-parse --short=12 HEAD)" node tests/performance.mjs`. The test checks the shared camera link for movement and the requested revision. Close other GPU workloads and run several times on the same machine. Inspect outliers as well as medians. A contact pass or a reflection can regress even while the browser remains at its refresh limit.
 
+## Reusable scene measurements
+
+`npm run compare -- --west` records both river comparisons, five detail pairs and nine fixed explorer cameras. Set `COMPARE_DIR` to preserve the evidence for a review. After building, run `npm run test:scorecard` to exercise the study at desktop and phone sizes. The scorecard and critique data are loaded separately from the walk.
+
+[projection.ts](src/scoring/projection.ts) projects an indexed mesh and its marked cross-sections through a registered lens. [metrics.ts](src/scoring/metrics.ts) accepts binary masks or point arrays, independently of the subject. A new subject needs a trace, named observations, a justified tolerance and mesh landmarks. Declare the image extent once for both masks. Keep a separate holdout view and record independently judged scores. Never replace the raw score with a post-alignment result.
+
+[bridgeLights.ts](src/bridgeLights.ts) stores one instance buffer for each density. The eye draws only its visible prefix. The light sees the complete row on layer 11 even when lamps are off screen. The river retains a separate coarse copy. [bridgeIron.ts](src/bridgeIron.ts) hides the exterior web on layer 10 only when the footway geometrically occludes it. [normals.ts](src/geometry/normals.ts) computes area-weighted normals directly on typed triangle buffers shared by these casting builders.
+
 ## What gets drawn
 
 [world.ts](src/world.ts) owns the eye, light state and order of passes. [street.ts](src/street.ts) places instances in metres. Keep new shop descriptions there or in their own model files. The reusable parts in [src/renderer](src/renderer/) have no photo IDs, DOM controls or shop coordinates.

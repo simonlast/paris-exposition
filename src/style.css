@@ -1165,3 +1165,14 @@ body.immersive #pad[hidden] {
 #pair #otherPlate {
   color: var(--sand);
 }
+
+@media (max-width: 460px) {
+  #pair footer:has(#score:not([hidden])) button {
+    font-size: 12px;
+    gap: 2px;
+    padding: 10px 4px;
+  }
+  #pair footer:has(#score:not([hidden])) svg {
+    display: none;
+  }
+}

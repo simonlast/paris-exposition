@@ -25,7 +25,8 @@
     "test:river": "node tests/river.mjs",
     "test:targets": "node tests/targets.mjs",
     "qa": "node tools/qa.mjs",
-    "perf:whole": "npm run build && node tests/performance.mjs --whole"
+    "perf:whole": "npm run build && node tests/performance.mjs --whole",
+    "test:scorecard": "node tests/scorecard.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
