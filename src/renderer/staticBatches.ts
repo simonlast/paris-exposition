@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
 
 // A sphere enclosing a long row is a poor fit for narrow shop mirrors.
@@ -50,10 +51,13 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
       }
       // Trim an invisible suffix only. Never reindex a surviving instance:
       // gl_InstanceID also indexes the baked daylight attributes.
+      const visible = mesh.matrixWorld.equals(identity) && paneMasks.get(camera)
       let end = boxes.length
       while (
         end &&
-        (!frustum.intersectsBox(boxes[end - 1]) || (useWalls && walls!.hidden(boxes[end - 1])))
+        (!frustum.intersectsBox(boxes[end - 1]) ||
+          (useWalls && walls!.hidden(boxes[end - 1])) ||
+          (visible && !visible(boxes[end - 1])))
       )
         end--
       mesh.count = Math.min(count, end * stride)

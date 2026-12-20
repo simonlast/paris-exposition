@@ -348,3 +348,13 @@ Checked the 751 crop and oblique, threshold, return, joint and footing views. Th
 Adding individual slabs pushed the district to 40,448,664 bytes. The rounded ashlar pieces stored six vertices per quad, duplicating identical attributes. Building the same bevel on an indexed 3×3 grid per face saves 2,006,400 bytes, down to 38,442,264. We kept the existing 40 MB limit.
 
 At the opposite springing, Rol resolves a strip at water level, upright bearings and a boss. Exposing the boss on the near side contradicted the overlap of the pier. The visible far end now has the raised pin. All fifteen ribs have support, continuing the partially visible structure by symmetry. The ledge and gaps are tested with horizontal rays at both banks. A roughly 210 px vertical error at the far end of 751 remains under investigation.
+
+### M10 · public verification at 2bbc2b4b4bb3
+
+Verified the actual revision against the copied URLs, including low flight and both matched bridge photographs. Desktop, touch, 80 layouts, 20 departures, shadow movement, reflections, comparison controls, weather and the matched cameras worked. The high-density walks measured 60 fps backwards at DELZA, 51.2 on the avenue, 60 crossing, 60 over the river and 59.1 in the garden. The avenue p95 interval was 23.9 ms, the worst garden frame 88.3 ms. No new shaders appeared during movement. Whole-frame GPU median was 9.24 ms on the DELZA walk. The separate pass probe recorded contact at 5.17 ms, city construction at 103.1 ms and river pass sum at 17.50 ms. These fail the budgets. See the [milestone table](TRACKER.md).
+
+### M11 · visibility in the upper panes
+
+The visible window samples only a small region of its reflected scene. Project each pane's full bounds through the unchanged mirror matrix, enlarge its footprint by the shader ripple and three texels, then test static batches against those small frusta. At an eye-plane crossing the projected bounds become unbounded, so that mirror keeps every candidate. The ordinary lamps use the same immutable reflected batch treatment. No target resize, reordering, change in sampling or new resolution modes.
+
+An independent sweep of 47 views and the 15-view integrated visibility test found zero changed pixels. Four alternating avenue walks at 1569 × 1019 reduced 1,156 calls and 3.9M triangles to 1,014 and 3.3M at p95. Average frame rate moved from 52.6–52.9 to 53.7–55.5. Both still missed the budget. Comparing against an untrimmed renderer also counts earlier optimizations, so keep these measurements separate.

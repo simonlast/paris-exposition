@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { staticBatches } from './renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
 import { lampCentres } from './bridgeIron.ts'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -63,7 +64,8 @@ export function bridgeLights(scene: T.Scene) {
   // Reflected viewpoints see a different subset. Keep an independent static copy.
   const mirror = buffer()
   lamps.forEach(({ matrix }, i) => matrix.toArray(mirror.array, i * 16))
-  batch(templates[0], reflectedCity, mirror)
+  const bounds = staticBatches()
+  for (const mesh of batch(templates[0], reflectedCity, mirror)) bounds(mesh)
 
   let dirty = true
   return (eye: T.Vector3, frustum: T.Frustum) => {

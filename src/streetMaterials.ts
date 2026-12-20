@@ -2,6 +2,7 @@ import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
 import * as T from 'three'
+import { paneMask, mirrorRipple } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import { deck } from './model'
 import { delzaFrame } from './drapery'
@@ -269,13 +270,14 @@ export function shopGlass(side: number) {
    vec2 uv=q.xy/q.w*.5+.5;
    vec3 v=normalize(cameraPosition-pos);
    float f=pow(1.-abs(v.x),3.);
-   uv+=.0014*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
+   uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
    vec3 r=texture2D(reflection,uv).rgb;
    float l=dot(r,vec3(.299,.587,.114));
    gl_FragColor=vec4(r*vec3(.75,.89,.95)+vec3(.02,.026,.028),min(.86,.23+.59*f+l*.33));
    #include <colorspace_fragment>
   }`,
   })
+  const prepareMask = paneMask(camera, material)
   function render(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
     const { width, height } = renderer.domElement
     const scale = Math.min(2 / 3, 960 / Math.max(width, height))
@@ -292,6 +294,7 @@ export function shopGlass(side: number) {
     camera.layers.enable(reflectedCity)
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    prepareMask(scene, eye, projection, target.width, target.height)
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

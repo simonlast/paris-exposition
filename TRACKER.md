@@ -119,3 +119,28 @@ Full-frame measurements below use the 512 px control-corrected outline score. Th
 - [ ] Pavilion maker checks the crest and tests the mask and garland forms against the new references.
 - [ ] Garden maker checks the Pomone door glass while independently reviewing the span.
 - [ ] Lead investigates residual slow frames with all shader programs prepared and checks the five routes in sequence.
+
+## M10 · bridge, entrance and sculpture
+
+[Public release](https://simonlast.org/paris-exposition/index.html?v=2bbc2b4b4bb3#0,70,94,29,-37,-11,1,-1,comparisons) · 20/20 archive walks, 80/80 layouts, 0 shader submissions while moving. The avenue, contact, construction and river timing checks missed their limits. All ten scenes remain open.
+
+| Camera or enlarged detail | M9 → M10, registered edges at 512 px | What remains |
+| --- | --- | --- |
+| 751 full | 57.2 → 57.1 | North landing, arch heights and canopy |
+| 751 ironwork | 11.1 → 16.6 | Lamp placement, braces and foliate relief |
+| 751 landing | 22.1 → 24.0 | Closer bollard shape and paving detail |
+| 751 passage | 32.4 → 31.9 | Footing height, fan and casing |
+| 751 candelabrum | 24.1 → 24.2 | V8 and V9 failed independent checks. Keep V4b |
+| A73764X | 42.8 → 49.2 | Shifted lamp rows, cartouche, moorings |
+| A47152S | 68.7 → 72.9 | Furnishings, textured plaster and lantern |
+| A45587S | 74.1 → 75.5 | Roofline and plant silhouettes |
+
+A reviewer gave the new bearings 2.3/4 technical and 2.1/4 aesthetic at the far end, 2.9 and 2.7 at the near end. The broad alignment of all verticals, missing corner and unmodelled apron remain stronger objections than the pin detail. Independent bronze reviews still find stiff contours and overly regular relief.
+
+## M11 · north landing and rendering cost
+
+- [x] Register all 14 ordinary lamps to a single projected line and locate both outer returns in the original plan.
+- [x] Retain the exact mirror image while submitting fewer objects on the avenue. Test shifted lenses, crossing a pane and turning back.
+- [ ] Test a shared arch shell at the north landing with separate stair, grille and return geometry. Check walking boundaries and inspect the reflected silhouette.
+- [ ] Refit the deck, its offset lamp plinths and the two cameras together. Recheck the sculpture and all held views.
+- [ ] Recheck all ten comparisons and the high-density walks before visual acceptance.
