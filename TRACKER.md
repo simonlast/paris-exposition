@@ -415,13 +415,29 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 
 - [x] Review all ten views and isolate repeatable differences between adjacent materials. [Baseline](research/reviews/M33-batch.md).
 - [x] Test whether the lamp transition reduces peak changes or spreads the error over more frames. [Near and far tests](research/reviews/M33-lamps.md).
-- [ ] Bridge lead to compare direct and reflected rays, measure the contrast of the water against the opening in both river views and check moving water. Reject any geometry discontinuities.
+- [x] Bridge lead to compare direct and reflected rays, measure the contrast of the water against the opening in both river views and check moving water. Reject any geometry discontinuities.
 - [x] Stone reviewer to assess the nearest turn and the reveal under grazing light, with the 55 course and 11 arris samples held fixed.
 - [x] Pavilion reviewer to measure four paving changes against adjacent wall colours. Keep an independent street control and hold lower paving and exposure.
 - [x] Garden reviewer to reproject the railing and right urn from June and September. Check the shoulder, actual rim profile and plan clearance.
-- [ ] Profile city construction in Chrome and review the cost of code and transfer. Verify whole-frame latency and five walking paths.
-- [ ] Test the integrated version at the ten archive stations, thirty details and moving cameras. Review on the deployed site and retain failures in the log.
+- [x] Profile city construction in Chrome and review the cost of code and transfer. Verify whole-frame latency and five walking paths.
+- [x] Test the integrated version at the ten archive stations, thirty details and moving cameras. Review on the deployed site and retain failures in the log.
 
 ### Further visual work
 
 The [integrated review](research/reviews/M33-integrated.md) still finds simplified festoon silhouettes, too much light in the throat, an unfinished gallery and weak background continuity. Compare photos of the shell and leaf clusters independently, ensuring that any iron changes survive measured web reduction. Keep the three rounds of review open on every plate.
+
+[Published M34](https://github.com/simonlast/paris-exposition/commit/427d970ed532) · [stone](https://simonlast.org/paris-exposition/index.html?v=427d970ed532#0,-25.25,61,-3.4,105,-6,1,-1,explore&build=427d970ed532&vp=1260x810x1x0) · [river](https://simonlast.org/paris-exposition/index.html?v=427d970ed532#0,-90,17,2,95,0,1,-1,explore&build=427d970ed532&vp=1260x810x1x0) · [Pomone rail and lip](https://simonlast.org/paris-exposition/index.html?v=427d970ed532#0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S%2C2.1%2C0.725%2C0.664&build=427d970ed532&vp=1260x810x1x0) · [measurements](research/reviews/M34-measurements.md). Performance gate open.
+
+## M35 · Glazing, folds and reflected openings
+
+- [ ] Lead to recover the paired tall lights north of DELZA from Léon, measure their opening edges, arch and transom. Inspect both directions of travel.
+- [ ] Bridge modeler to recover the folded crown and hanging metalwork on Britain from both sides. Check the rear return against independent photography.
+- [ ] Garden modeler to register the recessed gallery from June and verify it against September. Test mirror depth, movement and the junction with the last pier.
+- [ ] Water modeler to compare first hits from the surface and mirror over an ensemble of wave slopes. Reject any correction that cuts into the bank or boats.
+- [ ] Reproduce the crossing slowdown on the released build. Time the contact pass in alternating order and retain the original limits.
+- [ ] Integrate in one district. Run geometry, visibility, mirror, performance and browser checks, full paired captures, local and Pages links. Revisit the visual findings separately.
+
+## M36 · Western passage follow-up
+
+- [ ] Verify the position and profile of the inner pier against the narrow light bands in Rol.
+- [ ] Test the light reaching the shadowed water and the lower shore. Check May and April independently.
