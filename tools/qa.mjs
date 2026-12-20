@@ -18,6 +18,7 @@ if (live) {
   run('test:glass-motion')
   run('test:court-motion')
   run('test:rail')
+  run('test:treads')
 }
 for (const script of [
   'test:targets',

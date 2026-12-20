@@ -448,7 +448,8 @@ function bow() {
     steps = 9,
     end = 11.99,
     tread = (end - start) / steps,
-    landing = 1.12
+    landing = 1.12,
+    lip = 0.048
   const level = (i: number) => 2.57 - ((i + 1) * (2.57 - landing)) / (steps + 1)
   // The uninterrupted edge at Rol x2559–3810 is set slightly inboard
   // of the standards. Nothing beyond the visible platform is assumed.
@@ -490,7 +491,7 @@ function bow() {
         }
       }
       for (let i = 0; i < steps; i++) {
-        const upper = axis + slope * (level(i) - 0.048 - floor)
+        const upper = axis + slope * (level(i) - lip - floor)
         const a = Math.max(start + i * tread, Math.min(axis, upper))
         const b = Math.min(start + (i + 1) * tread, Math.max(axis, upper))
         if (b <= a) continue
@@ -506,8 +507,10 @@ function bow() {
   for (let i = 0; i < steps; i++) {
     const x = start + (i + 0.5) * tread
     const y = level(i)
-    box(x, 0.565, 0, tread, y - 0.565, 4.58, 0x7589a2)
-    box(x, y - 0.048, 0, tread, 0.048, 4.7, 0xc6c1b3)
+    // The dark backing stops at the underside. Coplanar top faces flash
+    // between blue and pale stone under even a small change in viewpoint.
+    box(x, 0.565, 0, tread, y - lip - 0.565, 4.58, 0x7589a2)
+    box(x, y - lip, 0, tread, lip, 4.7, 0xc6c1b3)
     for (const side of both) {
       // The two square pots on each side of the tread flank a short
       // crossed panel. Both faces are visible in A45420S and 751.

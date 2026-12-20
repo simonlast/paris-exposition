@@ -70,8 +70,31 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | P03 | Pomone front stairs have the wrong pattern. | Rectify each stair edge and inset, count courses and identify the paving repeat separately from shadows. | Open |
 | P04 | The broad divisions of the Pomone front are plausible but the semicircles inside are completely wrong. The glass mosaic needs a fresh start. | Trace the actual interior repeats, intersections, borders and terminations from rectified close crops. Check against independent bays. | In progress |
 | P05 | The original glass catches light beautifully. | Test facet response and changing highlights with camera motion and stable distant filtering. | Open |
-| P06 | On the long building in the garden, the pattern should interlock in spirals. The model has circles. | Zoom in, unwarp the band separately, check connectivity, handedness, spacing and endpoints. Do not assume the front and side repeat identically. | Open |
+| P06 | On the long building in the garden, the pattern should interlock in spirals. The model has circles. | Zoom in, unwarp the band separately, check connectivity, handedness, spacing and endpoints. Do not assume the front and side repeat identically. | In progress |
 | P07 | Foliage looks wrong at Primavera, at the Pomone entrance and in the garden. | Each view needs its own F01 check. Improving the close tree at one angle alone cannot close this. | In progress |
+
+## Britain · [front](public/photos/full/A45534.jpg) and [return](public/photos/full/A45536.jpg)
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| B01 | Street lamp looks extremely simple. | Inspect the foot, shaft section, arms, attachments, caps, glazing and pendants at full resolution. | In progress |
+| B02 | The entrance is broadly credible but lacks the fine detail of the original arch. | Check reveals, edges, joints, grilles, borders and hardware from both sides. | Open |
+| B03 | The blue and brown circular details read as arbitrary shapes. | Identify what each roundel depicted from archival close views or makers’ records. Check individual designs at walking distance. | Open |
+| B04 | The open doorway looks empty. | Reconstruct what was visible beyond the threshold from the entrance sight line. Verify furnishings against interior photos or a plan. | Open |
+| B05 | The side standards have unconvincing patterns at close range. | Identify each device, edges, proportions, reverse and attachment in both photos. Wind alone cannot fix this. | In progress |
+| B06 | Foliage and stone still read as artificial. | Check F01 and M01 separately on the clipped specimens, avenue trees, light façade and shaded recesses. | Open |
+
+## [L’Acropole](public/photos/full/A47195.jpg)
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| A01 | The carved stone above the storefront is wrong here too. | Include this plate in G01. Match individual repeats and their end cuts at both piers. | Open |
+| A02 | The stone cuts around the frame lack detail. | Trace the head, rebates, jambs, sill and end profile separately at full 1520 × 2048. | Open |
+| A03 | Fascia lettering still looks wrong at close range. Precise typeface is essential. | Compare each character silhouette including terminals, width, counter, spacing, slope and baseline. Check the flat-topped A and punctuation against the source. | Open |
+| A04 | Painted panels above doors are pixelated. | Inspect all six panels and source resolution. Recover outlines, paint and colour detail at walking distance. Check for fixed glare and compression. | Open |
+| A05 | Stylized wire lettering appears inside the shop. The user reads the shop name on or immediately behind the door glass. | Rectify both door leaves. Test mounting on the front and back surfaces against reflections and occlusion. Retain the uncertainty about depth. | Open |
+| A06 | The shop interior needs fully realized objects. | Build an inventory of visible contents, supports and scale, separate from the cases. | Open |
+| A07 | The window cabinets and their contents need close-up detail and beauty. | Resolve silhouettes, materials, bases, spacing, contact and visibility of objects through the three cases. | Open |
 
 ## Earlier feedback still relevant
 

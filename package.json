@@ -42,6 +42,7 @@
     "snapshots": "node tests/snapshots.mjs",
     "test:cameras": "node tests/archiveRoutes.mjs",
     "test:comparisons": "node tests/comparisons.mjs",
+    "test:treads": "node tests/treadMotion.mjs",
     "test:motion": "node tests/motion.mjs",
     "test:glass-motion": "node tests/glassMotion.mjs",
     "test:court-motion": "node tests/courtMotion.mjs",

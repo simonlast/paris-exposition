@@ -297,7 +297,16 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
     .filter(({ size }) => Math.abs(size.y - 0.25) < 0.001 && Math.abs(size.z - 0.235) < 0.001)
     .map(bounds)
   assert.equal(pots.length, 4 * stairs.length)
+  const supports = boxes.filter(({ size }) => size.z > 4.5 && size.z < 4.6 && size.y > 0.5).map(bounds)
   for (const tread of stairs) {
+    const under = supports.filter(
+      (b) => Math.abs(tread.min.x - b.min.x) < 0.001 && Math.abs(tread.max.x - b.max.x) < 0.001,
+    )
+    assert.equal(under.length, 1, 'a single backing under each stair')
+    assert.ok(
+      Math.abs(under[0].max.y - tread.min.y) < 0.001,
+      'backing must meet underside without crossing the tread',
+    )
     const supported = pots.filter(
       ({ min, max }) =>
         min.x >= tread.min.x &&
