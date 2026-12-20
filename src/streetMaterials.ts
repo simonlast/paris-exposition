@@ -1,6 +1,6 @@
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
-import { vestibule } from './renderer/vestibule.ts'
+import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
 import courtURL from './court.webp?url'
 import landingSkyURL from './landing-sky.png?url'
 import deckSkyURL from './deck-sky.png?url'
@@ -618,9 +618,17 @@ function upperGlass(smudge: T.Texture) {
     if (!material.visible) return
     const { width, height } = renderer.domElement
     const span = paneSpan(eye, bounds, width, height)
-    const next = span < (target === small ? 24 : 20) ? small : full
-    if (previous.equals(p) && light === lighting && target === next) return
-    target = next
+    // Keep the same hysteresis across hidden frames. Only a rendered
+    // target can satisfy the position/lighting cache on re-entry.
+    target = span < (target === small ? 24 : 20) ? small : full
+    material.visible = !behindDelzaReturn(eye, bounds)
+    if (!material.visible) return
+    if (
+      previous.equals(p) &&
+      light === lighting &&
+      material.uniforms.reflection.value === target.texture
+    )
+      return
     material.uniforms.reflection.value = target.texture
     // West of the entire transom, every reflected ray travels east from
     // its near plane. It cannot touch the opposite (negative x) row.

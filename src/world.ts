@@ -140,7 +140,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   type Crop = { width: number; height: number; x: number; y: number; w: number; h: number }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
     if (probe) {
-      probe.frame()
+      probe.frame(v)
       renderer.info.reset()
     }
     const w = canvas.clientWidth,

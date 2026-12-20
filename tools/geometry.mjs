@@ -72,8 +72,8 @@ try {
       assert.equal(mirror.layers.isEnabled(reflectedRow(2)), eye.position.x > 0)
     },
   }
-  function transom(x, z, zoom = 1) {
-    eye.position.set(x, 7, z)
+  function transom(x, z, zoom = 1, hidden = false, y = 7) {
+    eye.position.set(x, y, z)
     eye.lookAt(11.25, 4.15, -7.095)
     eye.zoom = zoom
     eye.updateProjectionMatrix()
@@ -83,6 +83,11 @@ try {
     )
     active = null
     m.glass.transom.prepare(renderer, scene, eye, frustum, 'walk')
+    assert.equal(m.glass.transom.material.visible, !hidden)
+    if (hidden) {
+      assert.equal(active, null)
+      return
+    }
     assert.ok(active && active.samples === 4)
     return active
   }
@@ -92,6 +97,52 @@ try {
   assert.equal(close.width, 512)
   assert.equal(transom(11.25, 5.75), close)
   assert.equal(transom(-88, 11.29), distant)
+  // Two fluted returns and their opaque backing, isolated from any
+  // nearer obstacle. Check actual triangles at both viewing limits.
+  const pane = scene.children.find((mesh) => mesh.material === m.glass.transom.material)
+  assert.ok(pane && pane.layers.mask === 1 << 3)
+  const aperture = new T.Box3().setFromObject(pane)
+  const stone = scene.children.filter((mesh) => {
+    if (mesh.name !== 'DELZA' || mesh.material.transparent || !mesh.material.depthWrite) return false
+    if (mesh.geometry.name === 'Boutiques · carved jamb') return true
+    const box = new T.Box3().setFromObject(mesh)
+    return Math.abs(box.max.y - aperture.max.y - 0.134) < 0.001
+  })
+  assert.equal(stone.length, 3)
+  const probe = new T.Raycaster()
+  probe.layers.set(1)
+  for (const x of [-100, 100]) {
+    const d = Math.max(aperture.max.x - x, x - aperture.min.x)
+    const limit = (0.425 * d) / 3.54
+    for (const z of [-7.06, -7.095 + 0.999 * limit]) {
+      transom(x, z, 1, true)
+      for (const u of [0, 0.1, 0.29, 0.5, 0.71, 0.9, 1])
+        for (const v of [0, 0.5, 1]) {
+          const q = aperture.min.clone().lerp(aperture.max, u)
+          q.y = T.MathUtils.lerp(aperture.min.y, aperture.max.y, v)
+          const dir = q.sub(eye.position)
+          probe.far = dir.length() - 0.001
+          probe.set(eye.position, dir.normalize())
+          assert.ok(
+            probe.intersectObjects(stone, false).length,
+            `Exposed DELZA return ${x},${z} at ${u},${v}`,
+          )
+        }
+    }
+    transom(x, -7.095 + 1.001 * limit)
+  }
+  // A high eye or a near plane clipping the return voids the proof.
+  transom(-100, 1, 1, false, 12)
+  eye.near = 108
+  transom(-100, 1)
+  eye.near = 0.12
+  // Return to the same position at ~22 px. Hidden zoom changes still
+  // determine which of the two hysteretic targets should be current.
+  assert.equal(transom(-103, 10.77), distant)
+  transom(-100, 1, 3, true)
+  assert.equal(transom(-103, 10.77, 1.7), close)
+  transom(-100, 1, 1, true)
+  assert.equal(transom(-103, 10.77, 1.7), distant)
   // The lowered southern return must meet the crown and the far pier.
   // A test along just the two openings misses the slit behind the last rib.
   const ray = new T.Raycaster()

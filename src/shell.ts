@@ -15,8 +15,8 @@ export const shell = `
  <div class="shade"></div>
  <div id="load"><img src="./mark.svg" alt="">Opening the exhibition…</div>
  <div id="destination">
-  <div class="eyebrow"><i></i><span id="zone"></span></div><h1 id="title"></h1>
-  <div class="actions">${button('prev', 'Previous viewpoint', 'ChevronLeft')}<span id="count"></span>${button('next', 'Next viewpoint', 'ChevronRight')}<b></b><button id="details">${icon('BookOpen')} Field notes</button></div>
+  <div id="captions"></div>
+  <div class="actions">${button('prev', 'Previous viewpoint', 'ChevronLeft')}<span id="counts"></span>${button('next', 'Next viewpoint', 'ChevronRight')}<b></b><button id="details">${icon('BookOpen')} Field notes</button></div>
  </div>
  <div class="mode"><button id="walk" class="solid"></button><span id="hint"></span></div>
  <button id="mini" title="Open map" aria-label="Open map"><canvas id="radar"></canvas><span>N</span>${icon('Maximize2', 15)}</button>

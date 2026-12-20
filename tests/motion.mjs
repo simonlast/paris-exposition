@@ -6,26 +6,40 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { installProbe, measureInput } from './renderProbe.mjs'
 import { summary } from './budgets.mjs'
+import { orbitPose, duration, period, preflight, measureLaps, checkLap } from './orbit.mjs'
+import { mainPanel, macState, showWindow, inspectWindow, checkDisplay } from './display.mjs'
+const headed = process.env.M5_HEADED === '1'
+if (headed)
+  assert.ok(['--m5', '--soak'].includes(process.argv[2]), 'Use M5_HEADED=1 with --m5 or --soak')
+const panel = headed ? mainPanel() : undefined
+const soak = process.argv[2] === '--soak'
+if (soak) preflight()
 const sweep = process.argv[2] === '--sweep'
 const rounded = (row) =>
   Object.fromEntries(
     Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? Number(v.toFixed(2)) : v]),
   )
-const machine = sweep || process.argv[2] === '--m5'
-const route = process.argv[machine ? 3 : 2]
-const viewport = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
+const machine = soak || sweep || process.argv[2] === '--m5'
+const route = soak ? 'orbit' : process.argv[machine ? 3 : 2]
+const emulated = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
 const server = process.env.SITE_URL
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4246 } })
 const site = process.env.SITE_URL || server.resolvedUrls.local[0]
-const folder = process.env.QA_DIR || (machine ? '.test/m5' : '.test/motion')
+const folder = process.env.QA_DIR || (headed ? '.test/m5-headed' : machine ? '.test/m5' : '.test/motion')
 mkdirSync(folder, { recursive: true })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: !headed,
+  args: headed ? ['--start-maximized'] : [],
+})
+let orbitLaps = []
 const results = [],
   errors = []
 try {
   for (const pixels of sweep ? [1600000, 0, 2880 * 1864] : [0]) {
     for (const [name, pose, key, turn] of [
+      ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
       ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
       ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
       ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
@@ -34,12 +48,18 @@ try {
       ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
     ]) {
       if (route && name !== route) continue
-      const page = await browser.newPage({ viewport, deviceScaleFactor: 2 })
+      const page = await browser.newPage(
+        headed ? { viewport: null } : { viewport: emulated, deviceScaleFactor: 2 },
+      )
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text())
       })
-      await page.addInitScript(installProbe, { mode: 'whole', walkPixels: pixels || undefined })
+      await page.addInitScript(installProbe, {
+        mode: 'whole',
+        walkPixels: pixels || undefined,
+        capturePose: soak,
+      })
       await page.addInitScript(() => {
         const gl = WebGL2RenderingContext.prototype
         const shaderSource = gl.shaderSource
@@ -61,7 +81,13 @@ try {
       const url = site + '#' + pose + ',-1,explore'
       await page.goto(url)
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
+      const pid = headed ? await showWindow(page) : undefined
       await page.waitForTimeout(650)
+      const display = headed
+        ? { panel, before: macState(pid), begin: await page.evaluate(inspectWindow, true) }
+        : undefined
+      if (display) assert.ok(display.before.chrome, 'Test window was not foregrounded')
+      const viewport = display?.begin.viewport ?? emulated
       const gpu =
         machine &&
         (await page.evaluate(() => {
@@ -73,8 +99,8 @@ try {
       await page.evaluate(() => {
         window.locationChanges = []
         new MutationObserver(() => window.locationChanges.push(performance.now())).observe(
-          document.querySelector('#title'),
-          { childList: true },
+          document.querySelector('#captions'),
+          { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] },
         )
       })
       await page.mouse.move(740, 490)
@@ -83,25 +109,32 @@ try {
         window.addEventListener('keydown', () => (window.start = performance.now()), { once: true }),
       )
       await page.keyboard.down(key)
-      await page.evaluate(async (x) => {
-        const c = document.querySelector('#view')
-        const samples = []
-        while (performance.now() - window.start < 4200) {
-          const t = await new Promise(requestAnimationFrame)
-          samples.push(t)
-          if (x)
-            c.dispatchEvent(
-              new PointerEvent('pointermove', {
-                pointerId: 1,
-                clientX: 740 + x * Math.sin((t - window.start) * 0.0014),
-                clientY: 490,
-                buttons: 1,
-              }),
-            )
-        }
-        window.samples = samples
-        window.end = performance.now()
-      }, turn)
+      await page.evaluate(
+        async ({ x, lap, ms }) => {
+          const c = document.querySelector('#view')
+          const samples = []
+          while (performance.now() - window.start < ms) {
+            const t = await new Promise(requestAnimationFrame)
+            samples.push(t)
+            // Continuing a captured drag outside the canvas leaves the
+            // application in charge of yaw, speed, ground and collisions.
+            if (x || lap)
+              c.dispatchEvent(
+                new PointerEvent('pointermove', {
+                  pointerId: 1,
+                  clientX: lap
+                    ? 740 - (360 / 0.19) * (Math.max(0, t - window.start) / lap)
+                    : 740 + x * Math.sin((t - window.start) * 0.0014),
+                  clientY: 490,
+                  buttons: 1,
+                }),
+              )
+          }
+          window.samples = samples
+          window.end = performance.now()
+        },
+        { x: turn, lap: soak ? period : 0, ms: soak ? duration : 4200 },
+      )
       await page.keyboard.up(key)
       await page.mouse.up()
       await page.waitForFunction(() => window.walkCompleted > 0)
@@ -122,11 +155,17 @@ try {
           ...window.renderProbe.read(),
         }
       })
+      if (display) {
+        display.end = await page.evaluate(inspectWindow, false)
+        display.after = macState(pid)
+        console.log(display)
+      }
       // Exercise the actual bookmark encoder after timing, without
       // overwriting the user's clipboard.
       const finalPose = await page.evaluate(async () => {
         const saved = new Promise((resolve) => {
           navigator.clipboard.writeText = async (s) => resolve(s)
+          setTimeout(() => resolve(''), 2500)
         })
         document.querySelector('#share').click()
         return new URL(await saved).hash.slice(1).split(',').slice(1, 6).map(Number)
@@ -134,15 +173,44 @@ try {
       const label = machine ? name + '-' + (pixels || 'shipping') : name
       writeFileSync(
         folder + '/' + label + '.json',
-        JSON.stringify({ url, finalPose, gpu, chrome: browser.version(), viewport, pixels, ...data }),
+        JSON.stringify({
+          url,
+          finalPose,
+          gpu,
+          chrome: browser.version(),
+          viewport,
+          display,
+          pixels,
+          ...data,
+        }),
       )
+      if (display) checkDisplay(display)
       assert.equal(data.disjoint, false)
       if (machine)
         assert.ok(
           Math.abs(data.size[0] * data.size[1] - (pixels || 2400000)) < 5000,
           'sweep resolution was not applied',
         )
-      const f = data.frames.filter((v) => v.time >= data.start && v.time < data.end)
+      let travelled = 0
+      if (soak) {
+        const laps = measureLaps(data)
+        writeFileSync(folder + '/orbit-laps.json', JSON.stringify(laps, null, 2))
+        console.table(laps.map(rounded))
+        orbitLaps = laps
+        travelled = laps.reduce((total, lap) => total + lap.metres, 0)
+      }
+      assert.ok(
+        data.walkStart <= data.start &&
+          data.end <= data.walkEnd &&
+          data.walkEnd <= data.walkCompleted &&
+          Number.isFinite(data.walkCompleted),
+        'Invalid input or completion times',
+      )
+      const f = data.frames.filter((v) => v.time >= data.walkStart && v.time < data.walkEnd)
+      assert.ok(
+        f.length && f.every((v) => v.gpu.frame > 0 && Object.keys(v.gpu).length === 1),
+        'Missing whole-frame GPU observation',
+      )
       const movement = f.filter((x) => 'street mirrors' in x.cpu).length / f.length
       const [, originX, originZ] = pose.split(',').map(Number)
       const distance = Math.hypot(finalPose[0] - originX, finalPose[1] - originZ)
@@ -150,7 +218,9 @@ try {
         // The original 0° departure reaches the opposite wall after 9.6 m.
         assert.ok(Math.abs(distance - 9.6) < 0.15 && Math.abs(finalPose[0] - originX) < 0.01)
       } else {
-        assert.ok(movement >= 0.95 && distance > 1, name + ' stalled along route')
+        assert.ok(movement >= 0.95, name + ' stalled along route')
+        if (soak) assert.ok(distance < 0.4 && travelled > 287, 'Orbit failed to close')
+        else assert.ok(distance > 1, name + ' stalled along route')
         const yawDelta = finalPose[3] - Number(pose.split(',')[4])
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
         if (name === 'diagonal')
@@ -159,15 +229,14 @@ try {
       const gaps = f.slice(1).map((p, i) => p.time - f[i].time)
       const timing = summary(gaps)
       const r = (v) => Math.round(v * 10) / 10
-      const completed = data.frames.filter((x) => x.time >= data.walkStart && x.time < data.walkEnd)
       const cadence = data.samples.slice(1).map((x, i) => x - data.samples[i])
       const gpuTimes = summary(f.map((p) => p.gpu.frame))
       assert.ok(gpuTimes.p50 > 0, 'GPU timer did not advance')
       const row = {
-        metres: distance,
+        metres: soak ? travelled : distance,
         moving: 100 * movement,
         name: label,
-        completed: (1000 * completed.length) / (data.walkCompleted - data.walkStart),
+        completed: (1000 * f.length) / (data.walkCompleted - data.walkStart),
         drain: data.walkCompleted - data.walkEnd,
         rafWorst: Math.max(...cadence),
         rafLate: cadence.filter((x) => x > 25).length,
@@ -193,7 +262,7 @@ try {
         const title = data.locationChanges.some((t) => t >= prev.time && t < next.time)
         return [
           {
-            afterMs: r(prev.time - data.start),
+            afterMs: r(prev.time - data.walkStart),
             duration: r(duration),
             title,
             submit: r(prev.submit),
@@ -209,6 +278,7 @@ try {
     }
   }
   console.table(results.map(rounded))
+  orbitLaps.forEach(checkLap)
   assert.deepEqual(errors, [])
   assert.ok(results.length > 0)
   for (const row of results)
@@ -220,7 +290,10 @@ try {
   for (const row of results.filter((x) => !machine || x.name.endsWith('-shipping'))) {
     if (machine)
       assert.ok(
-        row.completed >= 57 && row.rafLate <= 2 && row.worst <= 50 && row.gpu95 <= 16.67,
+        row.completed >= 57 &&
+          row.rafLate <= (soak ? Math.floor((2 * duration) / 4200) : 2) &&
+          row.worst <= 50 &&
+          row.gpu95 <= 16.67,
         row.name + ' missed M5 budget',
       )
     assert.ok(row.fps >= 57 && row.p95 <= 21 && row.p99 <= 34, row.name + ' missed motion budgets')

@@ -142,13 +142,47 @@ function endComparison() {
   el('comparison').hidden = true
 }
 let displayedAir: boolean | undefined
+// Prepare the fixed stop labels once. A layout during a walk also makes Blink
+// recompute mouse hover before the next animation callback.
+function caption(name: string, zone: string, number: string) {
+  const label = document.createElement('div')
+  label.innerHTML = '<div class="eyebrow"><i></i><span></span></div><h1></h1>'
+  const heading = label.querySelector('h1')!
+  const area = label.querySelector('span')!
+  const counter = document.createElement('span')
+  heading.textContent = name
+  area.textContent = zone
+  counter.innerHTML = number
+  label.style.visibility = counter.style.visibility = 'hidden'
+  el('captions').append(label)
+  el('counts').append(counter)
+  return { label, heading, area, counter }
+}
+const captions = stops.map((s, i) =>
+  caption(s.name, s.zone, `${String(i + 1).padStart(2, '0')} <em>/</em> ${stops.length}`),
+)
+const placeCaption = caption('', '', '')
+let active: ReturnType<typeof caption> | undefined
 function describe() {
-  const s = stops[index]
-  el('title').textContent = site?.name || s.name
-  el('zone').textContent = site ? 'Plan nº ' + site.ref : s.zone
-  el('count').innerHTML = site
-    ? '№ ' + site.ref
-    : `0${index + 1}`.slice(-2) + ' <em>/</em> ' + stops.length
+  const next = site ? placeCaption : captions[index]
+  if (site) {
+    next.heading.textContent = site.name
+    next.area.textContent = 'Plan nº ' + site.ref
+    next.counter.textContent = '№ ' + site.ref
+  }
+  if (next !== active) {
+    if (active) {
+      active.heading.removeAttribute('id')
+      active.area.removeAttribute('id')
+      active.counter.removeAttribute('id')
+      active.label.style.visibility = active.counter.style.visibility = 'hidden'
+    }
+    next.heading.id = 'title'
+    next.area.id = 'zone'
+    next.counter.id = 'count'
+    next.label.style.visibility = next.counter.style.visibility = 'visible'
+    active = next
+  }
   // Changing streets does not change navigation mode. Keep the live
   // icon and hint in place while the position caption changes.
   if (air !== displayedAir) {

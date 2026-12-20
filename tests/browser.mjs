@@ -235,6 +235,9 @@ async function exercise(mobile) {
   if (!mobile) {
     const names = new Set()
     for (let i = 0; i < 10; i++) {
+      assert.equal(await page.getByRole('heading').and(page.locator('#captions h1')).count(), 1)
+      assert.equal(await page.locator('#counts > span:visible').count(), 1)
+      assert.equal(await page.locator('#count').innerText(), String(i + 1).padStart(2, '0') + ' / 10')
       names.add(await title())
       await click('#details')
       await page.waitForFunction(() => document.querySelector('#enlarge img')?.naturalWidth > 0)

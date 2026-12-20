@@ -13,10 +13,15 @@ const server = await createServer({
       enforce: 'pre',
       transform(source, id) {
         if (id.endsWith('/src/streetMaterials.ts'))
-          return source.replace(
-            'if (rect === null) {',
-            'if (rect === null && window.maskEnabled) { window.emptyRows++',
-          )
+          return source
+            .replace(
+              '!behindDelzaReturn(eye, bounds)',
+              'window.transomVisible = (!window.maskEnabled || !behindDelzaReturn(eye, bounds))',
+            )
+            .replace(
+              'if (rect === null) {',
+              'if (rect === null && window.maskEnabled) { window.emptyRows++',
+            )
         if (id.endsWith('/src/renderer/vestibule.ts'))
           return source
             .replace('!behindJamb(eye, bounds)', '(!window.maskEnabled || !behindJamb(eye, bounds))')
@@ -81,6 +86,17 @@ try {
     ...[14.5, 14.52].map((x) => ({ x, y: 1.72, z: -12, yaw: -18, pitch: 3 })),
     { x: 8.48, y: 1.72, z: 0, yaw: 170, pitch: 23 },
     { x: -33, y: -3.7, z: 63.45, yaw: 91, pitch: 9 },
+    // Sweep both grazing limits of the DELZA upper pane.
+    ...[-100, 100].flatMap((x) =>
+      [-0.02, 0.02].map((offset) => ({
+        x,
+        y: 7,
+        z: -7.095 + (0.425 * (Math.abs(x - 11.25) + 1.59)) / 3.54 + offset,
+        yaw: x < 0 ? 95 : -95,
+        pitch: -4,
+      })),
+    ),
+    { x: -81, y: 7, z: 0.75, yaw: 74, pitch: -8 },
     ...[-125, -103, 108].map((x) => ({ x, y: 7, z: 10, yaw: x < 0 ? 92 : -95, pitch: -8 })),
     { x: -88, y: 7, z: 11, yaw: 92, pitch: -8 },
     ...matches.filter((m) => ['A45530', 'A47195', '751', 'A73764X'].includes(m.id)),
@@ -120,6 +136,7 @@ try {
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
       window.emptyRows = window.castSkips = 0
+      window.transomVisible = false
       window.rearCapture = false
       window.hasRiver = false
       draw(cam, 0, lens)
@@ -131,6 +148,7 @@ try {
         ...count,
         pixels,
         casts: window.castSkips,
+        transom: window.transomVisible,
         rear: window.rearCapture,
         river: window.hasRiver,
         emptyRows: window.emptyRows,
@@ -154,6 +172,7 @@ try {
         mismatch,
         emptyRows: b.emptyRows,
         casts: b.casts - a.casts,
+        transom: !a.transom ? 'off' : b.transom ? 'visible' : 'occluded',
         rear: !a.rear ? 'off' : b.rear ? 'visible' : 'occluded',
         baseline: a.triangles,
         skipped: a.triangles - b.triangles,
@@ -177,6 +196,10 @@ try {
   assert.ok(
     results.some((r) => r.pass === 'views' && r.camera === '0,21,0' && r.casts > 0),
     'Avenue sample did not exercise pane rejection for static meshes',
+  )
+  assert.equal(
+    results.find((r) => r.pass === 'views' && r.camera === '-81,0.75,74')?.transom,
+    'occluded',
   )
   const rear = (camera) => results.find((r) => r.camera === camera && r.pass === 'views')?.rear
   assert.equal(rear('-7.4,24,-75'), 'occluded')

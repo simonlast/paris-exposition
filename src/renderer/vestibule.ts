@@ -24,6 +24,31 @@ export function behindJamb(eye: T.PerspectiveCamera, pane: T.Box3) {
   return -(1 - t) * closestZ > eye.near + 0.01
 }
 
+// Looking almost along the facade, the DELZA transom disappears behind
+// the nearer fluted jamb. Its outer return runs from .161 to .371 m in
+// front of the glass. Below .161 the opaque backing reaches .166, with
+// the bevel already clear 12 mm inboard. Above .371 a ray still meets
+// the continuous face if it passes behind the first .435 m arris.
+export function behindDelzaReturn(eye: T.PerspectiveCamera, pane: T.Box3) {
+  const { min: a, max: b } = pane
+  const p = eye.position
+  const side = Math.max(a.x - p.x, p.x - b.x)
+  const d = p.z - a.z
+  if (side <= 1.2 || d <= 0) return false
+
+  // From the farthest pane edge toward the eye, 360 mm into the
+  // 1.16 m jamb. Keep 10 mm clear of that crest.
+  const width = b.x - a.x
+  if (d * (width + 0.36) > 0.425 * (width + side)) return false
+  const t = (width + 1.16) / (width + side)
+  if ((p.y - a.y) * t < -1.9 || (p.y - b.y) * t > 0.115) return false
+
+  // Keep the entire segment across the jamb beyond the near plane.
+  const m = eye.matrixWorldInverse.elements
+  const nearest = (p.x - (m[2] > 0 ? b : a).x) * m[2] + (p.y - (m[6] > 0 ? b : a).y) * m[6] + d * m[10]
+  return (1 - t) * nearest > eye.near + 0.01
+}
+
 // The Siegel rear glass reflects the backs of the letters hanging inside
 // its own recess. Use the physical aperture as the off-axis near plane.
 export function vestibule(samples: T.RenderTargetOptions) {

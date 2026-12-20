@@ -8,7 +8,16 @@ body:has(dialog[open]) .photo-orbs {
   inset: 0;
   pointer-events: none;
 }
+/* Showing a projected marker should only change visibility and transforms.
+   Establish both positioning and the pseudo-element opacity groups up front. */
+#explore .photo-orb[hidden] {
+  display: inline-flex !important;
+  visibility: hidden;
+  pointer-events: none;
+}
 .photo-orb {
+  transform: translate3d(0, 0, 0);
+  --light: 0;
   position: absolute;
   top: 0;
   left: 0;

@@ -6,7 +6,7 @@ export interface RenderProbe {
   mark?(part: string): void
   // An isolated resolution sweep sets a fixed density before the first draw.
   walkPixels?: number
-  frame(): void
+  frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }
 

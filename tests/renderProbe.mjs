@@ -33,9 +33,10 @@ export function installProbe(options = 'passes') {
   }
   window.renderProbe = {
     walkPixels: options.walkPixels,
-    frame() {
+    frame(view) {
       collect()
       current = { time: performance.now(), cpu: {}, gpu: {}, riverSubmitted: false }
+      if (options.capturePose) current.pose = [view.x, view.z, view.yaw]
       if (whole && gl) beginQuery()
     },
     begin(label, context) {

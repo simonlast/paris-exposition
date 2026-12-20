@@ -224,6 +224,15 @@ main {
   letter-spacing: 0.2em;
   line-height: 1.6;
 }
+#captions,
+#counts {
+  display: grid;
+  align-items: end;
+}
+#captions > div,
+#counts > span {
+  grid-area: 1 / 1;
+}
 #destination .eyebrow {
   color: var(--gold);
   font-size: 12px;
@@ -279,13 +288,13 @@ h1 {
   background: #fff6;
   margin: 0 5px;
 }
-#count {
+#counts {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   font-size: 13px;
   white-space: nowrap;
 }
-#count em {
+#counts em {
   color: #fff9;
   font-style: normal;
   margin: 0 4px;
