@@ -7,14 +7,30 @@ import { group, flush } from '../src/kit.ts'
 import { places, groundHeight, rad } from '../src/model.ts'
 import { findMatch } from '../src/matches.ts'
 
-test('British gallery · three recessed glazed bays and thirteen channels at the river niche', () => {
+test('British gallery · four recessed glazed bays and thirteen channels at the river niche', () => {
   const site = places.find((p) => p.ref === '76' && p.w > 40)
   const scene = new T.Scene()
   britishSide(scene)
   assert.equal(scene.children.length, 2)
   const [shell, glass] = scene.children
-  assert.equal(glass.geometry.index.count, 3 * 5 * 10 * 6)
-  assert.ok((glass.geometry.index.count + shell.geometry.index.count) / 3 < 16000)
+  const centres = [-26.52, -21.85, -17.18, -12.51]
+  assert.equal(glass.geometry.index.count, centres.length * 5 * 10 * 6)
+  // Keep the original three-bay ceiling. The fourth has the same allowance
+  // as one existing aperture. Measure actual triangles in each bay.
+  const counts = centres.map(() => 0)
+  let trim = 0
+  for (const { geometry } of [shell, glass]) {
+    const { index, attributes } = geometry
+    for (let k = 0; k < index.count; k += 3) {
+      const z = attributes.position.getZ(index.getX(k))
+      const bay = centres.findIndex((c) => Math.abs(c - z) < 1.1)
+      if (bay < 0) trim++
+      else counts[bay]++
+    }
+  }
+  assert.ok(counts.every((n) => n > 0 && n <= 2342))
+  assert.ok(trim <= 8900 && trim + counts[0] + counts[1] + counts[2] < 16000)
+  console.log('British flank triangles', counts, 'other trim', trim)
   group(site.x, 0, site.z, site.rot, () => britain(site))
   flush(
     {
@@ -34,7 +50,7 @@ test('British gallery · three recessed glazed bays and thirteen channels at the
   }
   // These rays must reach the glazing behind the aperture through the
   // built wall, not just a copy of the gallery windows in isolation.
-  for (const z of [-26.52, -21.85, -17.18]) {
+  for (const z of centres) {
     const ray = sample(z, 3.13)
     assert.equal(ray.object, glass)
     assert.ok(ray.distance > 2.35 && ray.distance < 2.41)
@@ -67,8 +83,14 @@ test('British gallery · three recessed glazed bays and thirteen channels at the
     if (Math.abs(p.y - 6.813) < 0.0001 && Math.abs(p.x + site.d / 2) < 0.0001) heads.push(p)
   }
   const edges = [...new Set(heads.map((p) => p.z))].sort((a, b) => a - b)
-  assert.equal(edges.length, 6)
-  for (const [i, z] of edges.entries()) {
+  assert.equal(edges.length, 8)
+  // The fourth bay is mostly obscured. Check the visible left jamb
+  // against x645 at the head and sill without folding it into the RMS.
+  for (const y of [1.938, 6.813]) {
+    const p = new T.Vector3(-site.d / 2, y, edges[6]).applyMatrix4(shell.matrixWorld).project(camera)
+    assert.ok(Math.abs(1280 * (1 + p.x) - 645) < 4)
+  }
+  for (const [i, z] of edges.slice(0, 6).entries()) {
     const m = marks[Math.floor(i / 2)]
     for (const [y, u, v] of [
       [6.813, m[2 * (i % 2)], m[2 * (i % 2) + 1]],
@@ -84,37 +106,58 @@ test('British gallery · three recessed glazed bays and thirteen channels at the
   // A45536. Sample eight pixels each side of the two roof edges. The
   // lantern is a separate assembly, so these rays test its occluder.
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-  const ray=new T.Raycaster()
-  const rayAt=(u,v)=>{
-    ray.setFromCamera(new T.Vector2(u/1280-1,1-v/950),camera)
-    const hit=ray.intersectObjects(scene.children,false)[0]
+  const ray = new T.Raycaster()
+  const rayAt = (u, v) => {
+    ray.setFromCamera(new T.Vector2(u / 1280 - 1, 1 - v / 950), camera)
+    const hit = ray.intersectObjects(scene.children, false)[0]
     return hit && shell.worldToLocal(hit.point)
   }
-  for(const [u,v] of [[243,746],[305,758],[397,773],[537,792]]){
-    assert.equal(rayAt(u,v-8),undefined,'hall hides the lower lantern')
-    assert.ok(Math.abs(rayAt(u,v+8).z+30.25)<.04,'sky gap below lantern')
+  for (const [u, v] of [
+    [243, 746],
+    [305, 758],
+    [397, 773],
+    [537, 792],
+  ]) {
+    assert.equal(rayAt(u, v - 8), undefined, 'hall hides the lower lantern')
+    assert.ok(Math.abs(rayAt(u, v + 8).z + 30.25) < 0.04, 'sky gap below lantern')
   }
-  for(const [u,v] of [[152,986],[263,943],[375,904],[545,840]]){
-    assert.ok(Math.abs(rayAt(u,v-8).z+30.25)<.04,'gallery hides the hall')
-    assert.ok(rayAt(u,v+8).x<-site.d/2,'missing gallery overhang')
+  for (const [u, v] of [
+    [152, 986],
+    [263, 943],
+    [375, 904],
+    [545, 840],
+  ]) {
+    assert.ok(Math.abs(rayAt(u, v - 8).z + 30.25) < 0.04, 'gallery hides the hall')
+    assert.ok(rayAt(u, v + 8).x < -site.d / 2, 'missing gallery overhang')
   }
   // The nine stepped joints stand proud of the wall and the connecting
   // strips. A46152S confirms the square shape of the upper settings.
-  const joints=[[241,894],[301,902],[298,861],[358,872],[355,825],[413,837],[409,797],[468,804],[465,848]]
-  for(const [u,v] of joints) {
-    const depth=rayAt(u,v).z+30.25
-    assert.ok(depth>.016 && depth<.04,`joint at ${u},${v}`)
+  const joints = [
+    [241, 894],
+    [301, 902],
+    [298, 861],
+    [358, 872],
+    [355, 825],
+    [413, 837],
+    [409, 797],
+    [468, 804],
+    [465, 848],
+  ]
+  for (const [u, v] of joints) {
+    const depth = rayAt(u, v).z + 30.25
+    assert.ok(depth > 0.016 && depth < 0.04, `joint at ${u},${v}`)
   }
   // Sweep both turns through the spring. A crack would expose the
   // plaster directly behind the ceramic and a ledge would jump in depth.
-  for (const s of [-1,1]){
+  for (const s of [-1, 1]) {
     let previous
-    for(const t of [-.4,-.23,-.06,-.03,-.005,.005,.03,.06,.23,.4]){
-      const hit=sample(-6.8+s*1.58,5.85+t)
-      assert.equal(hit.object,shell)
-      assert.ok(hit.distance<.72)
-      if(previous!==undefined && Math.abs(t)<.01)assert.ok(Math.abs(hit.distance-previous)<.023)
-      previous=hit.distance
+    for (const t of [-0.4, -0.23, -0.06, -0.03, -0.005, 0.005, 0.03, 0.06, 0.23, 0.4]) {
+      const hit = sample(-6.8 + s * 1.58, 5.85 + t)
+      assert.equal(hit.object, shell)
+      assert.ok(hit.distance < 0.72)
+      if (previous !== undefined && Math.abs(t) < 0.01)
+        assert.ok(Math.abs(hit.distance - previous) < 0.023)
+      previous = hit.distance
     }
   }
 })

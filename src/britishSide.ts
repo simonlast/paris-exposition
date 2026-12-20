@@ -4,7 +4,9 @@ import { britishMetal, britishSite } from './britishMetal.ts'
 
 // Side wall coordinates. The three measured window centres are in A45536.
 // The August views A46152S and A46153S resolve the glazing and openwork.
-export const bays = [-26.52, -21.85, -17.18]
+// Architectural Record, Oct 1925 p. 368, shows a fourth bay behind
+// the entrance shoulder. Its left jamb alone is visible in A45536.
+export const bays = [-26.52, -21.85, -17.18, -12.51]
 const tau = Math.PI * 2
 const signs = [-1, 1]
 const plaster = 0xf1e5d3,
@@ -55,7 +57,14 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
       const v = ledge.vertex(p(0))
       ledge.indices.push(v, ledge.vertex(p(s > 0 ? j : j - 1)), ledge.vertex(p(s > 0 ? j - 1 : j)))
     }
-    metal.span(1,(i)=>[at(s*.899,sill,-.278+i*.264),at(s*.899,crown(s*.899),-.278+i*.264)],s<0)
+    metal.span(
+      1,
+      (i) => [
+        at(s * 0.899, sill, -0.278 + i * 0.264),
+        at(s * 0.899, crown(s * 0.899), -0.278 + i * 0.264),
+      ],
+      s < 0,
+    )
     metal.cord([at(s * 0.871, sill, -0.225), at(s * 0.871, crown(0.871), -0.225)], 0.047, 4)
   }
   // Individual quarries sit behind a continuous grid. Slight surface
@@ -187,7 +196,7 @@ function niche(m: Colours) {
     ry = 2.065
   const arch = (t: number, w: number, h: number, d: number) =>
     at(w * Math.sin(Math.PI * (t - 0.5)), spring + h * Math.cos(Math.PI * (t - 0.5)), d)
-  const intervals=55
+  const intervals = 55
   const ring = (b: Mold, w0: number, h0: number, d0: number, w1: number, h1: number, d1: number) => {
     b.span(intervals, (k) => [arch(k / intervals, w0, h0, d0), arch(k / intervals, w1, h1, d1)])
   }
@@ -209,34 +218,43 @@ function niche(m: Colours) {
     ]
     for (const [j, part] of [inside, blue, bronze, rim, blue, blue].entries()) {
       const v = (k: number, y: number) => at(s * border[k][0], y, border[k][1])
-      part.span(1, (i) => [v(i + j, 1), v(i + j, j===5?spring-.94:spring)], s < 0)
+      part.span(1, (i) => [v(i + j, 1), v(i + j, j === 5 ? spring - 0.94 : spring)], s < 0)
     }
     // Turn down and inward at each spring. The eased tangent matches
     // the hood and continues against the vertical reveal below it.
-    const turn=(t:number)=>t*t*(3-2*t)
-    const height=(t:number)=>spring-.94*(1-t)
-    const p = (t: number) =>
-      at(s * (rx + 0.13 + 0.451 * turn(t)), height(t), 0.075 + turn(t) * 0.411)
+    const turn = (t: number) => t * t * (3 - 2 * t)
+    const height = (t: number) => spring - 0.94 * (1 - t)
+    const p = (t: number) => at(s * (rx + 0.13 + 0.451 * turn(t)), height(t), 0.075 + turn(t) * 0.411)
     const q = (t: number) => at(s * (rx + 0.13), height(t), 0.075)
-    const shoulder = (t:number) => {
-      const v=q(t).lerp(p(t),.59)
-      v.x+=.106*turn(t)*Math.sin(t*Math.PI)
+    const shoulder = (t: number) => {
+      const v = q(t).lerp(p(t), 0.59)
+      v.x += 0.106 * turn(t) * Math.sin(t * Math.PI)
       return v
     }
-    const low=layer(m,0x557188)
-    for (const [j,part] of [low,darkBlue].entries()) {
-      const a=j?shoulder:q,b=j?p:shoulder
-      part.span(12,(i)=>[a((i+1)/13),b((i+1)/13)],s>0)
-      part.indices.push(part.vertex(q(0)),part.vertex((s>0?b:a)(1/13)),part.vertex((s>0?a:b)(1/13)))
+    const low = layer(m, 0x557188)
+    for (const [j, part] of [low, darkBlue].entries()) {
+      const a = j ? shoulder : q,
+        b = j ? p : shoulder
+      part.span(12, (i) => [a((i + 1) / 13), b((i + 1) / 13)], s > 0)
+      part.indices.push(
+        part.vertex(q(0)),
+        part.vertex((s > 0 ? b : a)(1 / 13)),
+        part.vertex((s > 0 ? a : b)(1 / 13)),
+      )
     }
     // Each moulding meets the same edge on its upper and lower returns.
-    const bead=(t:number)=>at(s*(rx+.13+.481*turn(t)),height(t),.038+turn(t)*.453)
-    const edge = (t: number) => at(s*(rx+.13+.51*turn(t)),height(t),-.003+turn(t)*.434)
-    bronze.span(13,(i)=>[p(i/13),bead(i/13)],s>0)
-    rim.span(13, (i) => [bead(i/13), edge(i/13)], s > 0)
-    const reveal=(t:number)=>at(s*(rx+.13+.499*turn(t)),height(t),-.006+turn(t)*.392)
-    inside.span(13,(i)=>[edge(i/13),reveal(i/13)],s>0)
-    wall.span(13,(i)=>[reveal(i/13),at(s*(rx+.13+.499*turn(i/13)),height(i/13),-.009)],s>0)
+    const bead = (t: number) => at(s * (rx + 0.13 + 0.481 * turn(t)), height(t), 0.038 + turn(t) * 0.453)
+    const edge = (t: number) => at(s * (rx + 0.13 + 0.51 * turn(t)), height(t), -0.003 + turn(t) * 0.434)
+    bronze.span(13, (i) => [p(i / 13), bead(i / 13)], s > 0)
+    rim.span(13, (i) => [bead(i / 13), edge(i / 13)], s > 0)
+    const reveal = (t: number) =>
+      at(s * (rx + 0.13 + 0.499 * turn(t)), height(t), -0.006 + turn(t) * 0.392)
+    inside.span(13, (i) => [edge(i / 13), reveal(i / 13)], s > 0)
+    wall.span(
+      13,
+      (i) => [reveal(i / 13), at(s * (rx + 0.13 + 0.499 * turn(i / 13)), height(i / 13), -0.009)],
+      s > 0,
+    )
   }
   // Close the flat cutout behind the raised arch, including both shoulders.
   wall.span(intervals, (i) => [
@@ -252,8 +270,12 @@ function niche(m: Colours) {
     proud = -0.316
   const groove = (x: number, t: number, d: number) => {
     const a = (Math.PI / 2) * x
-    const fan=t*(.23+.77*t)
-    return at(rx * (x * (1 - fan) + Math.sin(a) * fan), spring - 0.09 * (1 - t) + ry * Math.cos(a) * t, d)
+    const fan = t * (0.23 + 0.77 * t)
+    return at(
+      rx * (x * (1 - fan) + Math.sin(a) * fan),
+      spring - 0.09 * (1 - t) + ry * Math.cos(a) * t,
+      d,
+    )
   }
   const back = (u: number, y: number, d: number) => at(rx * u, y, d)
   for (let j = -7; j <= 6; j++) {
@@ -273,8 +295,8 @@ function niche(m: Colours) {
     // Ease out from the vertical stems. Split angles at each edge so adjacent
     // bands use the same vertices along curved seams.
     for (const [t0, t1, cut] of [
-      [0,.22,1],
-      [.22, 0.452, 1],
+      [0, 0.22, 1],
+      [0.22, 0.452, 1],
       [0.452, 0.531, 0],
       [0.531, 0.745, 1],
       [0.745, 0.81, 0],
@@ -295,7 +317,7 @@ function niche(m: Colours) {
             x === l,
           )
         for (const t of [t0, t1])
-          if (t > 0 && t!==.22)
+          if (t > 0 && t !== 0.22)
             inside.span(1, (i) => [groove(i ? l : a, t, proud), groove(i ? l : a, t, deep)], t === t1)
       }
     }
@@ -329,16 +351,24 @@ function niche(m: Colours) {
   }
   ring(bronze, 1.84, 3.1, 0.486, 1.87, 3.138, 0.491)
   ring(rim, 1.87, 3.138, 0.491, 1.899, 3.173, 0.431)
-  ring(inside,1.899,3.173,.431,1.888,3.16,.386)
+  ring(inside, 1.899, 3.173, 0.431, 1.888, 3.16, 0.386)
   ring(wall, 1.888, 3.16, 0.386, 1.888, 3.16, -0.009)
   // A46153S, beneath the stepped fountain pedestal. Nine shallow blue
   // scallops are visible along the lip. The sculpture remains deferred.
-  for(let j=-4;j<=4;j++){
-    const scale = .143, x=j*scale*2
-    const point=(k:number,h:number)=>at(x+scale*Math.cos(k*Math.PI/7),.886+h,.094)
-    const strip=layer(m,0xa8b3a8)
-    strip.span(7,(k)=>[point(k,0),point(k,.014+.089*Math.sin(k*Math.PI/7))],true)
-    strip.span(7,(k)=>[point(k,.014+.089*Math.sin(k*Math.PI/7)),at(x+scale*Math.cos(k*Math.PI/7),.90+.089*Math.sin(k*Math.PI/7),.08)],true)
+  for (let j = -4; j <= 4; j++) {
+    const scale = 0.143,
+      x = j * scale * 2
+    const point = (k: number, h: number) => at(x + scale * Math.cos((k * Math.PI) / 7), 0.886 + h, 0.094)
+    const strip = layer(m, 0xa8b3a8)
+    strip.span(7, (k) => [point(k, 0), point(k, 0.014 + 0.089 * Math.sin((k * Math.PI) / 7))], true)
+    strip.span(
+      7,
+      (k) => [
+        point(k, 0.014 + 0.089 * Math.sin((k * Math.PI) / 7)),
+        at(x + scale * Math.cos((k * Math.PI) / 7), 0.9 + 0.089 * Math.sin((k * Math.PI) / 7), 0.08),
+      ],
+      true,
+    )
   }
   const foot = [
     [0.857, 0.023],
@@ -354,24 +384,33 @@ function niche(m: Colours) {
 
 // The low wave border turns from the entrance to the niche and
 // continues beyond the other mast. A45536 and the lower edge of A46152S.
-function lowerWaves(m:Colours){
-  const metal=layer(m,0x504337)
-  const turn=2.2+1.3*Math.PI/2
-  const onWall=(u:number,y:number)=>{
-    const a=Math.max(0,Math.min(Math.PI/2,(u-2.2)/1.3))
-    return new T.Vector3(-Math.min(6.2,4+u)-1.302*Math.sin(a),y,-3.1+1.302*Math.cos(a)-Math.max(0,u-turn))
+function lowerWaves(m: Colours) {
+  const metal = layer(m, 0x504337)
+  const turn = 2.2 + (1.3 * Math.PI) / 2
+  const onWall = (u: number, y: number) => {
+    const a = Math.max(0, Math.min(Math.PI / 2, (u - 2.2) / 1.3))
+    return new T.Vector3(
+      -Math.min(6.2, 4 + u) - 1.302 * Math.sin(a),
+      y,
+      -3.1 + 1.302 * Math.cos(a) - Math.max(0, u - turn),
+    )
   }
-  for(const [start,end,n] of [[0,turn+2.356,11],[turn+5.044,turn+7.4,4]]){
-    const step=(end-start)/n
-    for(let j=0;j<n;j++){
-      const u=start+j*step
-      const strand=path(6,(t)=>onWall(u+t*step,1.035+.138*(1-t)**2-.031*Math.sin(t*Math.PI)))
-      for(let k=1;k<=9;k++){
-        const a=(k-5)*Math.PI/5
-        const r=.09-.0084*k
-        strand.push(onWall(u+step-r*Math.sin(a),1.125+r*Math.cos(a)))
+  for (const [start, end, n] of [
+    [0, turn + 2.356, 11],
+    [turn + 5.044, turn + 7.4, 4],
+  ]) {
+    const step = (end - start) / n
+    for (let j = 0; j < n; j++) {
+      const u = start + j * step
+      const strand = path(6, (t) =>
+        onWall(u + t * step, 1.035 + 0.138 * (1 - t) ** 2 - 0.031 * Math.sin(t * Math.PI)),
+      )
+      for (let k = 1; k <= 9; k++) {
+        const a = ((k - 5) * Math.PI) / 5
+        const r = 0.09 - 0.0084 * k
+        strand.push(onWall(u + step - r * Math.sin(a), 1.125 + r * Math.cos(a)))
       }
-      metal.cord(strand,.015,3)
+      metal.cord(strand, 0.015, 3)
     }
   }
 }

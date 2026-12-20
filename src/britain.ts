@@ -314,31 +314,33 @@ function hall() {
 // The A45536 roof edge cuts the lantern below its arched panels. At
 // the current front plane its height is 13.65 m. A46152S separates the
 // stepped bands and square knots from the nearer gallery coping.
-function concertHall(width:number) {
-  box(0, 8.85, -36, 11.6, 4.80, 11.5, plaster)
-  const band=0xd4be94
-  const joint=(x:number,y:number)=>{
-    box(x,y-.132,-30.241,.264,.264,.03,band)
-    box(x,y-.055,-30.226,.11,.11,.011,0xe5d8bd)
+function concertHall(width: number) {
+  box(0, 8.85, -36, 11.6, 4.8, 11.5, plaster)
+  const band = 0xd4be94
+  const joint = (x: number, y: number) => {
+    box(x, y - 0.132, -30.241, 0.264, 0.264, 0.03, band)
+    box(x, y - 0.055, -30.226, 0.11, 0.11, 0.011, 0xe5d8bd)
   }
   // Stop the band where it passes out of sight behind the coping.
-  const span=.98, rise=.668
-  for(let j=0;j<4;j++){
-    const x=-4.2+j*span, y=11.273+j*rise
-    box(x+span/2,y-.058,-30.246,span,.116,.013,band)
-    const drop = j===0?1.164:rise
-    box(x,y-drop,-30.246,.116,drop,.013,band)
-    joint(x,y)
-    joint(x+span,y)
+  const span = 0.98,
+    rise = 0.668
+  for (let j = 0; j < 4; j++) {
+    const x = -4.2 + j * span,
+      y = 11.273 + j * rise
+    box(x + span / 2, y - 0.058, -30.246, span, 0.116, 0.013, band)
+    const drop = j === 0 ? 1.164 : rise
+    box(x, y - drop, -30.246, 0.116, drop, 0.013, band)
+    joint(x, y)
+    joint(x + span, y)
   }
-  box(-.28,12.609,-30.246,.116,rise,.013,band)
-  joint(-.28,12.609)
-  box(.179,12.551,-30.246,.918,.116,.013,band)
+  box(-0.28, 12.609, -30.246, 0.116, rise, 0.013, band)
+  joint(-0.28, 12.609)
+  box(0.179, 12.551, -30.246, 0.918, 0.116, 0.013, band)
   // The pale cap projects above a shadow line. Its outer edge follows
-  // the three bays and stops short of the higher hall.
-  box(0,9.02,-20.2,width,.145,16.8,plaster)
-  box(0,9.165,-20.2,width+.071,.074,16.8,0x796e58)
-  box(0,9.239,-20.2,width+.22,.125,16.8,trim)
+  // the four bays and stops short of the higher hall.
+  box(0, 9.02, -20.2, width, 0.145, 16.8, plaster)
+  box(0, 9.165, -20.2, width + 0.071, 0.074, 16.8, 0x796e58)
+  box(0, 9.239, -20.2, width + 0.22, 0.125, 16.8, trim)
 }
 
 export function britain(p: Place) {
@@ -355,7 +357,7 @@ export function britain(p: Place) {
       strip(z - 0.9, z + 0.9, 7.04, 1.81)
       start = z + 0.9
     }
-    strip(start, -11.8, 0, 8.85)
+    // The last window returns into the entrance wall at z = −11.8.
     concertHall(p.d)
     for (const z of [-4.3, -9.7]) {
       drum(7.83, 0, z, 0.089, 16.26, bronze, 10, 0.415)
