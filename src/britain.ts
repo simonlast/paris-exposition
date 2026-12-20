@@ -129,7 +129,7 @@ function upperTrim() {
         beam(x, h(k), z, u, h(k + 1), v, 0.017, 0.019, 0xa88e62)
       }
       for (let k = 0; k < 7; k++) {
-        if (j >= 6 && j < 12) continue
+        if (s < 0 || (j >= 6 && j < 12)) continue
         const [x, z, da] = sample((j + k / 7) / 13),
           [u, v, db] = sample((j + (k + 1) / 7) / 13)
         const h = (n: number) => 1.046 + 0.088 * (1 - n / 7) ** 5 + 0.061 * (n / 7) ** 3
@@ -311,11 +311,41 @@ function hall() {
   })
 }
 
+// The A45536 roof edge cuts the lantern below its arched panels. At
+// the current front plane its height is 13.65 m. A46152S separates the
+// stepped bands and square knots from the nearer gallery coping.
+function concertHall(width:number) {
+  box(0, 8.85, -36, 11.6, 4.80, 11.5, plaster)
+  const band=0xd4be94
+  const joint=(x:number,y:number)=>{
+    box(x,y-.132,-30.241,.264,.264,.03,band)
+    box(x,y-.055,-30.226,.11,.11,.011,0xe5d8bd)
+  }
+  // Stop the band where it passes out of sight behind the coping.
+  const span=.98, rise=.668
+  for(let j=0;j<4;j++){
+    const x=-4.2+j*span, y=11.273+j*rise
+    box(x+span/2,y-.058,-30.246,span,.116,.013,band)
+    const drop = j===0?1.164:rise
+    box(x,y-drop,-30.246,.116,drop,.013,band)
+    joint(x,y)
+    joint(x+span,y)
+  }
+  box(-.28,12.609,-30.246,.116,rise,.013,band)
+  joint(-.28,12.609)
+  box(.179,12.551,-30.246,.918,.116,.013,band)
+  // The pale cap projects above a shadow line. Its outer edge follows
+  // the three bays and stops short of the higher hall.
+  box(0,9.02,-20.2,width,.145,16.8,plaster)
+  box(0,9.165,-20.2,width+.071,.074,16.8,0x796e58)
+  box(0,9.239,-20.2,width+.22,.125,16.8,trim)
+}
+
 export function britain(p: Place) {
   group(p.w / 2 - 1.75, 0, 0, -90, () => {
     const length = p.w - 1.75
     box(0.189, 0, -(length + 11.8) / 2, p.d - 0.378, 8.85, length - 11.8, plaster)
-    box(0, 8.85, -(length + 11.8) / 2, p.d + 0.22, 0.17, length - 11.8, base)
+    box(0, 8.85, -(length + 11.8) / 2, p.d, 0.17, length - 11.8, plaster)
     const strip = (a: number, b: number, y: number, h: number) =>
       box(-p.d / 2 + 0.189, y, (a + b) / 2, 0.378, h, b - a, plaster)
     let start = -length
@@ -326,8 +356,7 @@ export function britain(p: Place) {
       start = z + 0.9
     }
     strip(start, -11.8, 0, 8.85)
-    // Concert hall roof. The glazed lantern above it is built in britishLantern.ts.
-    box(0, 8.85, -36, 11.6, 3.1, 11.5, plaster)
+    concertHall(p.d)
     for (const z of [-4.3, -9.7]) {
       drum(7.83, 0, z, 0.089, 16.26, bronze, 10, 0.415)
       oval(7.83, 16.251, z, 0.176, 0.176, 0.176, gilt)

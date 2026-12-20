@@ -81,4 +81,40 @@ test('British gallery · three recessed glazed bays and thirteen channels at the
   const rms = Math.sqrt(residuals.reduce((s, r) => s + r * r, 0) / residuals.length)
   console.log('A45536 gallery RMS', rms.toFixed(1), 'px, peak', Math.max(...residuals).toFixed(1))
   assert.ok(rms < 9 && Math.max(...residuals) < 15)
+  // A45536. Sample eight pixels each side of the two roof edges. The
+  // lantern is a separate assembly, so these rays test its occluder.
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  const ray=new T.Raycaster()
+  const rayAt=(u,v)=>{
+    ray.setFromCamera(new T.Vector2(u/1280-1,1-v/950),camera)
+    const hit=ray.intersectObjects(scene.children,false)[0]
+    return hit && shell.worldToLocal(hit.point)
+  }
+  for(const [u,v] of [[243,746],[305,758],[397,773],[537,792]]){
+    assert.equal(rayAt(u,v-8),undefined,'hall hides the lower lantern')
+    assert.ok(Math.abs(rayAt(u,v+8).z+30.25)<.04,'sky gap below lantern')
+  }
+  for(const [u,v] of [[152,986],[263,943],[375,904],[545,840]]){
+    assert.ok(Math.abs(rayAt(u,v-8).z+30.25)<.04,'gallery hides the hall')
+    assert.ok(rayAt(u,v+8).x<-site.d/2,'missing gallery overhang')
+  }
+  // The nine stepped joints stand proud of the wall and the connecting
+  // strips. A46152S confirms the square shape of the upper settings.
+  const joints=[[241,894],[301,902],[298,861],[358,872],[355,825],[413,837],[409,797],[468,804],[465,848]]
+  for(const [u,v] of joints) {
+    const depth=rayAt(u,v).z+30.25
+    assert.ok(depth>.016 && depth<.04,`joint at ${u},${v}`)
+  }
+  // Sweep both turns through the spring. A crack would expose the
+  // plaster directly behind the ceramic and a ledge would jump in depth.
+  for (const s of [-1,1]){
+    let previous
+    for(const t of [-.4,-.23,-.06,-.03,-.005,.005,.03,.06,.23,.4]){
+      const hit=sample(-6.8+s*1.58,5.85+t)
+      assert.equal(hit.object,shell)
+      assert.ok(hit.distance<.72)
+      if(previous!==undefined && Math.abs(t)<.01)assert.ok(Math.abs(hit.distance-previous)<.023)
+      previous=hit.distance
+    }
+  }
 })
