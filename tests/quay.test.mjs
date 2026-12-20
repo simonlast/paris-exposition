@@ -30,10 +30,15 @@ test('Low flight stays above the river and walking stays off the quay cut', () =
     [-31, 60.25, -5.25],
     [-49, 30, -2],
     [-29, 42, -3],
+    [-32, -52, -4],
+    [-36, -39, -2],
+    [-42, -57, -5.25],
   ]) {
     assert.ok(flightFloor(x, z) <= y && flightFloor(x, z) > -8)
     assert.equal(walkable(x, z), false)
   }
+  assert.equal(flightFloor(-42, -60), 1.7)
+  assert.equal(flightFloor(-24, -57), 1.7)
   assert.equal(flightFloor(-17, 61), 1.7)
   assert.equal(flightFloor(-49, 79), 1.7)
 })
@@ -60,10 +65,13 @@ test('The west apron crosses the threshold without a step and loses sky exposure
   const scene = new T.Scene()
   quay(scene, new T.MeshStandardMaterial())
   scene.updateMatrixWorld()
-  const passage = scene.getObjectByName('Western passage')
+  const passage = scene.getObjectByName('Western paving')
   const colors = passage.geometry.attributes.color
   const down = new T.Vector3(0, -1, 0)
-  assert.ok(passage.geometry.index.count / 3 < 55000)
+  assert.ok(
+    (passage.geometry.index.count + scene.getObjectByName('Western passage').geometry.index.count) / 3 <
+      55000,
+  )
   for (const lateral of [-2.1, -1, 0.003, 0.75, 2.1]) {
     const exposure = []
     for (const run of [-13.2, -9.5, -4.15, -0.025, 0.025, 0.331, 4.133, 17, 32, 41]) {
@@ -78,5 +86,29 @@ test('The west apron crosses the threshold without a step and loses sky exposure
       exposure.push(colors.getZ(hit.face.a))
     }
     assert.ok(exposure[0] > 0 && exposure[0] < exposure[3] && exposure[3] < exposure[6])
+  }
+})
+
+test('The three arches share one stone mesh and the two northern openings are clear', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const west = scene.getObjectByName('Western passage')
+  for (const name of ['Northwest passage', 'North gate']) {
+    const opening = scene.getObjectByName(name)
+    assert.equal(opening.geometry, west.geometry)
+    const normal = opening.geometry.attributes.normal
+    assert.ok(normal.normalized && normal.array instanceof Int16Array)
+    const ray = new T.Raycaster()
+    const forward = new T.Vector3(0, 0, -1).transformDirection(opening.matrixWorld)
+    for (const [x, y] of [
+      [1, -5],
+      [0, -2.41],
+      [-0.7, -4.4],
+    ]) {
+      const start = opening.localToWorld(new T.Vector3(x, y, 1))
+      ray.set(start, forward)
+      assert.ok(ray.intersectObject(opening, false)[0].distance > 8)
+    }
   }
 })

@@ -144,3 +144,5 @@ A reviewer gave the new bearings 2.3/4 technical and 2.1/4 aesthetic at the far 
 - [ ] Test a shared arch shell at the north landing with separate stair, grille and return geometry. Check walking boundaries and inspect the reflected silhouette.
 - [ ] Refit the deck, its offset lamp plinths and the two cameras together. Recheck the sculpture and all held views.
 - [ ] Recheck all ten comparisons and the high-density walks before visual acceptance.
+
+The first [north review](research/reviews/north.md) after the splay correction scores the gate 3/4 for technical match and 2.5/4 for appearance. The landing overall remains 2/4. The 512 px north detail scored 12.2. Next compare registration, plinth height, gate finish and missing sculpture. Reproduce all six bridge details with `npm run compare -- --west` followed by `node tools/outlines.mjs --west --details`.

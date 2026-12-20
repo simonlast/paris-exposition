@@ -99,7 +99,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     group(0, 0, s * 56, -5.71059, () => {
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
-      const depth = s > 0 ? 17.55 : 0
+      const depth = s > 0 ? 17.55 : 18.75
       groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
       if (s > 0) {
         for (const [a, b] of [
@@ -111,25 +111,40 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
         groundBox(-78.5, -9, (11 + depth) / 2, 27, 9, depth - 11, 0xd8c6a8)
         box(-34, -9, depth / 2, 62, 1.985, depth, 0xa99880)
         box(-34, -7.1, depth + 0.02, 62, 7.1, 0.08, stone)
+      } else {
+        for (const [a, b] of [
+          [-1600, -68],
+          [-3, 1600],
+        ]) {
+          groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, 0xd8c6a8)
+          box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+        }
+        box(-35.5, -9, -depth / 2, 65, 2.015, depth + 0.02, 0xb9a482)
+        box(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
       }
-      if (s < 0) box(0, -9, -0.4, 2400, 9, 1.46, 0xb9a482)
-      else
+      if (s > 0)
         for (const [a, b] of [
           [-1200, -92],
           [-3, 1200],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       for (const x of [-580, 581]) {
-        const cut = s > 0 && x < 0 ? 63.5 : 0
+        const cut = x < 0 ? (s > 0 ? 63.5 : 40) : 0
         box(x - cut / 2, 0, 0, 1103 - cut, 1, 0.53, stone)
       }
       for (let i = -870; i < 455; i += 8) {
-        if (!(s > 0 && i > -92 && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+        if (!(i > (s > 0 ? -92 : -68) && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
     for (const k of both) {
       group(133 * k, 0, s * 56 + banks(133 * k), -5.71059, () => {
+        if (s < 0 && k < 0) {
+          box(-19, -9, 3.4, 168, 3.12, 6.9, 0xcbbca3)
+          box(-19, -6.25, 6.8, 168, 0.52, 0.39, trim)
+          for (let i = -101; i < 65; i += 5) box(i, -5.95, 0.32, 0.57, 6, 0.68, stone)
+          return
+        }
         const landing = s > 0 && k < 0
         if (landing) box(99, -9, -0.38, 38, 1.985, 0.93, 0xcbbca3)
         else box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
@@ -180,7 +195,11 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
-      if (walkable(x, z)) tree(x, z, 8 + rnd() * 4)
+      if (x === -42 && s < 0) {
+        // The previous tree stood in the stairwell. Keep the other
+        // planted positions on the same deterministic sequence.
+        for (let i = 0; i < 117; i++) rnd()
+      } else if (walkable(x, z)) tree(x, z, 8 + rnd() * 4)
     }
     for (const x of [-31, 31]) flag(x, s * 77)
     for (let x = -217; x < 318; x += 9) {

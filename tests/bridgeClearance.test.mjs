@@ -8,7 +8,9 @@ test('The parapet stops walkers even where it crosses onto dry land', () => {
       for (let z = 0; z <= 70; z += 0.25) {
         assert.ok(!walkable(side * 19.78, end * z))
         assert.ok(walkable(side * 18, end * z))
-        if (z > 60) assert.equal(walkable(side * 20.65, end * z), side > 0 || end < 0)
+        // Both western openings replace the old flat bank. The upper
+        // walk resumes past the north opening before the end of the rail.
+        if (z > 60) assert.equal(walkable(side * 20.65, end * z), side > 0 || (end < 0 && z >= 68))
       }
       // A full sprint frame (12 m/s for 70 ms) cannot skip the rail.
       for (const x of [19.36, 20.2]) assert.ok(!walkable(side * x, end * 63))

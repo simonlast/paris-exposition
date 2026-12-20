@@ -9,14 +9,17 @@ import { outlines } from '../src/scoring/edges.ts'
 const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] })
 const details = process.argv.includes('--details')
+const include = (id) => !process.argv.includes('--west') || id === '751' || id === 'A73764X'
 const subjects = details
-  ? crops.map(([plate, label, , , , , w, h]) => ({
-      id: cropName(plate, label),
-      aspect: w / h,
-      w: 900,
-      h: Math.round((900 * h) / w),
-    }))
-  : matches
+  ? crops
+      .filter(([id]) => include(id))
+      .map(([plate, label, , , , , w, h]) => ({
+        id: cropName(plate, label),
+        aspect: w / h,
+        w: 900,
+        h: Math.round((900 * h) / w),
+      }))
+  : matches.filter(({ id }) => include(id))
 const report = {}
 try {
   const page = await browser.newPage()

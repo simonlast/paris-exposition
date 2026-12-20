@@ -169,6 +169,9 @@ export function walkable(x: number, z: number) {
   if (Math.abs(ax - 19.78) < 1.07 + shoulder && Math.abs(az - 55.9) < 1.07 + shoulder) return false
   const river = Math.abs(z - banks(x))
   const apronX = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
+  // North stair and landing fall away from the upper footway.
+  const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
+  if (z < 0 && northX > -68.3 && x < -19.9 && river < 69.9) return false
   if (apronX > -92.3 && apronX <= -65.3 && z > 0 && river < 67.4) return false
   if (apronX > -65.3 && x < -19.9 && z > 0 && river < 73.9) return false
   if (river < 58 && ax > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
@@ -183,6 +186,9 @@ export function walkable(x: number, z: number) {
 // travel at the embankment instead of teleporting the camera up.
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  // Over the north landing stay riverward of the two stair flights
+  // and the pylon. The paved apron is just under 7 m below the datum.
+  if (x > -51 && x < -27 && z < 0 && banks(x) - z < 63.8) return -5.35
   if (x < -21 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -5.35
   return 1.7
 }

@@ -97,14 +97,11 @@ export function bridge(scene: Scene) {
       group(0, 17.02, 0, 37, fame)
     })
   for (const s of both) {
-    box(s > 0 ? 9 : 0, -9, 63.75 * s, s > 0 ? 26 : 44, 8.92, 20.5, 0x514940)
+    box(9, -9, 63.75 * s, 26, 8.92, 20.5, 0x514940)
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
-    for (const i of both) {
-      if (i === -1 && s === 1) continue
-      group(i * 27.5, 0, s * 63.7, -90 * i, quayMouth)
-
-      box(i * 22.85, -9, s * 63.7, 1.8, 8.97, 14.1, stone)
-      box(i * 24.65, -1.04, s * 70.7, 5.62, 1.01, 5, stone)
-    }
+    // The two western openings are built with the quay masonry.
+    group(27.5, 0, s * 63.7, -90, quayMouth)
+    box(22.85, -9, s * 63.7, 1.8, 8.97, 14.1, stone)
+    box(24.65, -1.04, s * 70.7, 5.62, 1.01, 5, stone)
   }
 }
