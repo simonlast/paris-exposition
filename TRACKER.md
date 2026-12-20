@@ -244,5 +244,12 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Calculate five orders of diffuse light transfer for the southwest opening. Retain direct shadows and document the field's assumptions.
 - [x] Inspect the wall and plinth at full resolution. Test both the periodic grazing shadow and the high-frequency diagonal grid. Check the shape and light of the sign against both scans.
 - [x] Review L3, L6 and L8 independently. L8 technical grades range from 3.5 to 3.6 and aesthetic grades from 3.0 to 3.4. The visual gate remains open.
-- [ ] Verify the footprint correction on both surfaces, check the inferred southeast bank and the updated northern landing from both approaches. Repeat the full performance and browser checks on the integrated revision.
+- [x] Verify the footprint correction on both surfaces, check the inferred southeast bank and the updated northern landing from both approaches. Repeat the full performance and browser checks on the integrated revision.
 - [ ] Reconcile the bright end grain by the slatted board, low contrast on the reveal, contact at the foot and the large bearing behind the iron. Maintain the camera and light controls. Do not infer decoration from the modern works.
+
+### M19 · release review
+
+- [x] Publish 33977a4cf238 and repeat the image, layout, camera and motion checks on Pages. Keep release timing failures visible in [the log](LOG.md).
+- [x] Save [the ten full-frame scores and next discrepancies](research/reviews/M19.md) separately from crop grades. No full-frame acceptance.
+- [ ] Improve the bright boat stair lattice, potted stair spacing and transition at plot 54. Check the width of the supports at the waterline as well as the photograph.
+- [ ] Test the [river ray hypothesis](research/bridge-survey/water/README.md), preserving the exposure of the near water. Instrument queue completion and isolate window work over the river.
