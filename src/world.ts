@@ -23,9 +23,10 @@ import { street } from './street'
 import { bridge } from './bridge'
 import { architecture } from './architecture'
 import { pomone } from './pomone'
+import { pomoneGarden } from './pomoneGarden'
 import { flush, closeCity, reflectedCity } from './kit'
 import { landscape } from './landscape'
-import { rad, groundHeight, type View } from './model'
+import { rad, groundHeight, pavilionContact, type View } from './model'
 
 const noise = `
 float hash(vec2 p){
@@ -98,6 +99,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   bridge(scene)
   const updateLamps = bridgeLights(scene)
   architecture()
+  pomoneGarden(scene, leaves, finishes.stucco)
   pomone(scene, finishes, leaves)
   const advanceTrees = landscape(scene, leaves, finishes.bank)
   quayHall(scene)
@@ -273,7 +275,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     const strength = lens
       ? Number(nearStreet || lens.id === '751')
       : Math.max(T.MathUtils.smoothstep(margin, 0, 3), 1 - T.MathUtils.smoothstep(quayDistance, 21, 39))
-    contact(renderer, scene, camera, strength)
+    contact(renderer, scene, camera, Math.max(strength, pavilionContact(v.x, v.z, v.y)))
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }

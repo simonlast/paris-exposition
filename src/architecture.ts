@@ -1,5 +1,4 @@
 import { quayBoat } from './quayBoat'
-import { pomoneGarden } from './pomoneGarden'
 import { primavera } from './primavera'
 import {
   box,
@@ -312,7 +311,6 @@ function pavilion(p: Place) {
 }
 export function architecture() {
   for (const p of places) if (p.kind !== 'shops') group(p.x, 0, p.z, p.rot, () => pavilion(p))
-  pomoneGarden()
   // Les Invalides, skyline only
   group(0, 0, 695, 0, () => {
     box(0, 0, 0, 228, 17, 58, stone)

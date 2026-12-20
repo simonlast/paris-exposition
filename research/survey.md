@@ -6,9 +6,9 @@ The [photo archive](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1
 | --- | --- | --- |
 | [751 · Rol 100132](../public/photos/full/751.jpg), 21 April | Oblique span from the south quay, lower quay level, opening, ironwork, lamp rhythm | Before opening. Boats and temporary works changed. |
 | [A73764X](../public/photos/full/A73764X.jpg), 12 May | Western elevation from an inferred position on Pont des Invalides, both southern pylons and their parallax, deck and crown | The smaller portal projects approximately 28 px too far right on the 960 px preview. The photo does not specify a camera station. |
-| [A45534](../public/photos/full/A45534.jpg), 18 June | British pavilion, entrance width, fanlight, shoulders and crown | Crest, flags, sculpture and chairs absent |
+| [A45534](../public/photos/full/A45534.jpg), 18 June | British pavilion, entrance width, fanlight, shoulders and crown | [Royal arms](pavilion-details.md) simplified, flags and roof sculpture absent, chair positions approximate |
 | [A45536](../public/photos/full/A45536.jpg), 18 June | Side windows, fountain niche, gallery and depth of the entrance | Lantern provisional. North and rear largely unobserved. |
-| [A47102S](../public/photos/full/A47102S.jpg), 24 September | Primavera roof pitch, entrance columns, window and sign | Estimated rib and lens counts, opaque lens material, schematic planting, no café furniture |
+| [A47102S](../public/photos/full/A47102S.jpg), 24 September | Primavera roof pitch, entrance columns, window and sign | [Estimated lens counts](pavilion-details.md#primavera), opaque glass, provisional tree depth, chair spacing and canopy lettering |
 | [A47152S](../public/photos/full/A47152S.jpg), 5 October | Pomone entrance, steps, glazing, projecting bays | Simplified figures, incomplete fretwork and approximate lettering |
 | [A45587S](../public/photos/full/A45587S.jpg), 22 June | Pomone side and rear projections, depth, octagonal lantern | Two upper roof corners off by roughly 35–47 px at 960 px. See [garden test](garden.md) for stairs and vessels. Arcade depth and planting are estimates. |
 

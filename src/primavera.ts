@@ -1,50 +1,79 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { beam, both, box, drum, group, relief } from './kit'
+import { beam, both, box, drum, group, relief } from './kit.ts'
+import { site, primaveraSeats, entranceBearing, stair } from './primaveraSites.ts'
 
 // Primavera, Patout plate 48 plan 7. Dimensions in metres, +z faces
 // the steps. The two closest octagon corners are controls on A47102S.
-const ivory = 0xe7e1d3,
-  stone = 0xbdb3a2,
+const ivory = 0xd6d2c7,
+  stone = 0xada192,
   sill = 0x918679,
   bronze = 0x725e43,
   light = 0xf7f1d9,
   dark = 0x38352d,
-  leaf = 0x4b592b
+  leaf = 0x596338
 const tau = 2 * Math.PI,
-  bays = 40,
+  bays = 32,
   slope = 6.18 / 6.6
 const radiusAt = (t: number) => 10 - 6.6 * t
 const heightAt = (t: number) => 4.55 + 6.18 * t
 
-// Low, convex glass bosses. A single indexed batch carries the whole
-// staggered field. Analytic rim normals keep highlights round at distance.
+// The photographs resolve mixed sizes and tilted ovals in alternating
+// full and shortened roof fields. Use deterministic clearances between
+// lenses, leaving the raised ribs and dormer apertures clear.
 function glass() {
   const xyz: number[] = [],
     normal: number[] = [],
     indices: number[] = []
-  for (let j = 0; j < 18; j++) {
-    const t = (j + 0.5) / 18,
-      r = radiusAt(t)
-    const count = Math.max(1, Math.round(((r * tau) / bays - 0.1) / 0.422 + (j % 2 ? -0.24 : 0.24)))
-    for (let k = 0; k < count * bays; k++) {
-      const a = ((k + 0.5) * tau) / (count * bays),
+  const length = Math.hypot(6.18, 6.6)
+  let seed = 42
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  for (let j = 0; j < 4; j++) {
+    const field: { x: number; t: number; r: number }[] = []
+    const max = j % 2 ? length + 0.78 : length
+    for (let sample = 0; sample < 620; sample++) {
+      const t = 0.14 + random() * (max - 0.31)
+      const radius = radiusAt(t / length)
+      const x = (random() - 0.5) * ((radius * tau) / bays - 0.14)
+      let r = Math.min(0.187, (0.5 * radius * tau) / bays - 0.046 - Math.abs(x), max - t, t)
+      for (const p of field) {
+        const d = (x - p.x) ** 2 + (t - p.t) ** 2
+        if (d < (r + p.r + 0.016) ** 2) r = Math.sqrt(d) - p.r - 0.016
+        if (r < 0.057) break
+      }
+      if (r < 0.057) continue
+      field.push({ x, t, r })
+      const a = (j * tau) / bays + x / radius,
         s = Math.sin(a),
         c = Math.cos(a)
-      const center = new T.Vector3(s * r, heightAt(t), c * r)
+      const center = new T.Vector3(
+        s * radius,
+        heightAt(t / length) + 0.121 * Math.max(0, t - length),
+        c * radius,
+      )
       const tangent = new T.Vector3(c, 0, -s)
       const up = new T.Vector3(-s, slope, -c).normalize()
       const n = new T.Vector3().crossVectors(tangent, up)
+      tangent.applyAxisAngle(n, tau * random())
+      up.crossVectors(n, tangent)
       const base = xyz.length / 3,
-        sides = 5
-      xyz.push(...center.clone().addScaledVector(n, 0.059).toArray())
+        sides = r > 0.11 ? 7 : 5
+      xyz.push(
+        ...center
+          .clone()
+          .addScaledVector(n, r * 0.42)
+          .toArray(),
+      )
       normal.push(...n.toArray())
-      const size = Math.min(0.165, (((r * tau) / bays - 0.085) / count) * 0.42)
+      const ratio = 0.71 + 0.28 * random()
       for (let i = 0; i < sides; i++) {
-        const b = (tau * i) / sides + j * 2.4
-        const radial = tangent.clone().multiplyScalar(Math.cos(b)).addScaledVector(up, Math.sin(b))
-        xyz.push(...center.clone().addScaledVector(radial, size).addScaledVector(n, -0.017).toArray())
-        normal.push(...n.clone().addScaledVector(radial, 0.92).normalize().toArray())
+        const b = (tau * i) / sides
+        const radial = tangent
+          .clone()
+          .multiplyScalar(Math.cos(b))
+          .addScaledVector(up, ratio * Math.sin(b))
+        xyz.push(...center.clone().addScaledVector(radial, r).addScaledVector(n, -0.013).toArray())
+        normal.push(...n.clone().addScaledVector(radial, 1.57).normalize().toArray())
         indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
       }
     }
@@ -55,6 +84,21 @@ function glass() {
   g.setIndex(indices)
   return g
 }
+// Follow the fan shape around each recessed aperture with a continuous rim.
+function lantern(outer: boolean) {
+  const arch = (r: number) => {
+    const pts = [new T.Vector2(r * 1.28, 0)]
+    for (let j = 0; j <= 8; j++) {
+      const a = (j * Math.PI) / 8
+      pts.push(new T.Vector2(r * Math.cos(a), 0.329 + r * Math.sin(a)))
+    }
+    pts.push(new T.Vector2(-r * 1.28, 0))
+    return pts
+  }
+  const g = new T.Shape(outer ? [...arch(0.315), ...arch(0.205).reverse()] : arch(0.205))
+  return new T.ExtrudeGeometry(g, { bevelEnabled: false, depth: outer ? 0.257 : 0.065 })
+}
+
 function roof() {
   relief(
     'primavera-roof',
@@ -67,7 +111,7 @@ function roof() {
           new T.Vector2(3.4, 10.73),
           new T.Vector2(2.35, 11.83),
         ],
-        48,
+        96,
       ),
     0,
     0,
@@ -77,18 +121,28 @@ function roof() {
     1,
     ivory,
   )
-  relief('primavera-glass', glass, 0, 0, 0, 1, 1, 1, 0xc6c6b8)
+
   for (let i = 0; i < bays; i++)
-    group(0, 0, 0, (i * 360) / bays, () => {
+    group(0, 0, 0, ((i + 0.5) * 360) / bays, () => {
       beam(0, 4.56, 10, 0, 10.76, 3.4, 0.069, 0.065, light)
     })
 
   for (let j = 0; j < 16; j++)
     group(0, 0, 0, j * 22.5, () => {
-      box(0, 10.7, 3.3, 0.45, 0.73, 0.09, dark, 0, -0.16)
-      for (const s of both) {
-        beam(s * 0.32, 10.62, 3.46, s * 0.22, 11.31, 3.34, 0.16, 0.27, light)
-        beam(s * 0.22, 11.31, 3.34, 0, 11.41, 3.32, 0.15, 0.26, light)
+      relief('primavera-vent', () => lantern(true), 0, 10.697, 3.264, 1, 1, 1, ivory)
+      relief('primavera-void', () => lantern(false), 0, 10.697, 3.337, 1, 1, 1, dark)
+      box(0, 10.662, 3.413, 0.805, 0.083, 0.23, ivory)
+    })
+  for (let j = 0; j < 20; j++)
+    group(0, 0, 0, j * 18, () => {
+      for (let k = 0; k < 4; k++) {
+        const point = (i: number) => [
+          11.83 + 1.024 * Math.sin((i * Math.PI) / 8),
+          2.382 * Math.cos((i * Math.PI) / 8),
+        ]
+        const [y, z] = point(k),
+          [v, w] = point(k + 1)
+        beam(0, y, z, 0, v, w, 0.023, 0.022, sill)
       }
     })
   relief(
@@ -149,53 +203,72 @@ function plaque() {
     title('DES GRANDS MAGASINS DU PRINTEMPS').scale(4.93, 0.188, 1).translate(0, -0.34, 0),
   ])
 }
-function foliage(x: number, y: number, z: number, w: number, h: number, d: number, t: number) {
-  relief(
-    'primavera-leaf',
-    () => new T.IcosahedronGeometry(0.5),
-    x,
-    y,
-    z,
-    w,
-    h,
-    d,
-    Math.sin(t) > 0 ? leaf : 0x73763e,
-    11 * Math.sin(t),
-  )
-}
-function planting(y: number, z: number, width: number, n: number) {
-  box(0, y - 0.03, z, width, 0.22, 0.46, leaf)
-  for (let i = 0; i < n; i++) {
-    const t = i * 2.4 + y
-    foliage(
-      ((i + 0.5) / n - 0.5) * width,
-      y + 0.19,
-      z + 0.044 * Math.sin(t),
-      (width / n) * 1.56,
-      0.57 + 0.11 * Math.cos(t),
-      0.72,
-      t,
-    )
-  }
+function enamel() {
+  const pts = [
+    [-0.495, -0.5],
+    [0.495, -0.5],
+    [0.495, 0.362],
+    [0.372, 0.55],
+    [0.172, 0.657],
+    [-0.172, 0.657],
+    [-0.372, 0.55],
+    [-0.495, 0.362],
+  ]
+  const xyz: number[] = [],
+    index: number[] = []
+  for (let row = 0; row < 6; row++)
+    for (let j = -19; j < 20; j++) {
+      const x = (j - 0.22 + 0.48 * (row % 2)) * 0.188
+      const y = (row - 2.5) * 0.227
+      const k = xyz.length / 3
+      xyz.push(x + 0.018 * Math.sin(j * 2.34), y, 0.026 + 0.014 * Math.cos(j * 3.53 + row * 1.57))
+      for (const [u, v] of pts) xyz.push(x + 0.182 * u, y + 0.201 * v, 0.001)
+      for (let b = 0; b < 8; b++) index.push(k, k + b + 1, k + ((b + 1) % 8) + 1)
+    }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
 }
 function facade() {
   drum(0, 0, -0.55, 10, 4.35, ivory, 8)
   drum(0, 4.32, -0.55, 10.12, 0.23, sill, 8)
   for (let i = 0; i < 8; i++)
     group(0, 0, -0.55, 45 * i, () => {
-      if (i !== 0) {
-        box(0, 0.04, 9.66, 7.74, 0.45, 0.98, stone)
-        planting(0.48, 9.72, 7.51, i <= 2 ? 7 : 5)
+      if (i !== 0 && i !== 4) {
+        box(0, 0, 9.672, 7.74, 0.464, 1.254, stone)
+        if (i === 1 || i === 7) {
+          const j = i === 1 ? 1 : -1
+          box(4.38 * j, 0, 9.7, 1.26, 0.48, 1.34, stone)
+          box(4.38 * j, 0.46, 9.78, 1.31, 0.096, 1.26, ivory)
+          box(4.38 * j, 0.53, 9.6, 1.26, 0.47, 0.34, leaf)
+        }
+        box(0, 0.46, 9.79, 7.75, 0.096, 1.15, ivory)
+        box(0, 0.53, 9.52, 7.51, 0.497, 0.49, leaf)
         box(0, 4.31, 9.62, 8.31, 0.24, 1.04, sill)
-        planting(4.52, 9.88, 7.5, i <= 2 ? 7 : 5)
+        box(0, 4.52, 10.092, 7.51, 0.253, 0.232, leaf)
+        for (let j = -32; j <= 32; j++) box(j * 0.126, 4.31, 10.146, 0.014, 0.24, 0.016, light)
+        box(0, 4.31, 10.143, 8.32, 0.022, 0.022, light)
+        box(0, 4.53, 10.143, 8.32, 0.022, 0.022, light)
       }
-      if (i === 1) {
-        box(0.32, 2.56, 9.26, 8.16, 1.74, 0.075, stone)
-        relief('primavera-plaque', plaque, 0.91, 3.37, 9.327, 1, 1, 0.064, light)
+      if (i === 1 || i === 7) {
+        box(0, 0.42, 9.24, 7.64, 2.15, 0.052, 0xbeb6ab)
+        for (let j = -58; j <= 58; j++) box(j * 0.065, 0.48, 9.27, 0.042, 2.09, 0.038, 0xd4cabc)
+        box(0, 2.55, 9.352, 7.66, 0.09, 0.14, stone)
+        box(0, 2.56, 9.26, 7.68, 1.74, 0.075, 0x857e72)
+        relief('primavera-enamel', enamel, 0, 3.417, 9.298, 1, 1, 1, 0xb9af9f)
+        relief('primavera-plaque', plaque, (i === 1 ? 1 : -1) * 0.91, 3.37, 9.352, 1, 1, 0.111, light)
         for (const x of both)
-          for (const y of [3.3, 3.44]) box(0.91 + x * 1.38, y, 9.329, 0.64, 0.045, 0.066, light)
+          for (const y of [3.3, 3.44])
+            box((i === 1 ? 1 : -1) * 0.91 + x * 1.38, y, 9.351, 0.64, 0.045, 0.066, light)
       }
       if (i === 6 || i === 2) {
+        box(0, 0.66, 9.222, 7.56, 3.64, 0.061, 0xa49a8a)
+        for (let n = -48; n <= 48; n++) {
+          const center = Math.abs(n) < 14
+          box(n * 0.076, 0.66, 9.256, 0.036, center ? 1.21 : 3.64, 0.024, 0xb6aea3)
+        }
         box(0, 1.9, 9.246, 1.98, 1.95, 0.068, dark)
         for (let j = -1; j <= 1; j++) box(0.49 * j, 1.9, 9.285, 0.039, 1.95, 0.045, sill)
         box(0, 2.75, 9.285, 1.94, 0.03, 0.055, sill)
@@ -203,57 +276,505 @@ function facade() {
         for (const s of both) beam(s, 2.83, 9.24, s, 2.83, 10.35, 0.028, 0.028, bronze)
       }
       if (i !== 0 && i !== 7) {
-        drum(-3.83, 0, 9.24, 0.71, 4.4, leaf, 8)
-        drum(-3.83, 0, 9.24, 1.08, 0.68, stone, 8)
+        drum(-3.83, 0.68, 9.24, 0.665, 3.72, leaf, 8, 0.52)
+        drum(-3.83, 0, 9.24, 1.08, 0.86, stone, 8)
         drum(-3.83, 4.4, 9.24, 0.99, 0.22, sill, 8)
-        foliage(-3.83, 4.96, 9.24, 2.14, 1.34, 2.14, i)
-        group(-3.83, 0, 9.24, 0, () => planting(4.62, 0.47, 1.41, 3))
+        for (let j = 0; j < 40; j++)
+          group(-3.83, 0, 9.24, j * 9, () => box(0, 4.02, 0.975, 0.018, 0.6, 0.032, light))
+        drum(-3.83, 4.02, 9.24, 0.969, 0.395, dark, 16)
       }
     })
 }
+// Both frontal views show a mildly arched fascia with a glazed soffit.
+// PRI is visible on A47102S. The remaining letters are inferred from the side plaques.
+function entryTitle() {
+  const g = title('PRIMAVERA').scale(4.93, 0.45, 0.065)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + camber(p.getX(i)))
+  g.computeVertexNormals()
+  return g
+}
+function camber(x: number) {
+  return 0.238 * (1 - (x / 2.7) ** 2)
+}
+function portico() {
+  box(0, 0.94, 8.5, 7.3, 6.89, 3.21, 0xa8a093)
+  for (const s of both) {
+    for (let k = 0; k < 33; k++)
+      box(3.656 * s, 0.99, 7.04 + k * 0.093, 0.026, 6.86 + 0.01 * k, 0.04, 0xbeb2a5)
+    beam(3.661 * s, 7.813, 6.95, 3.661 * s, 8.09, 10.05, 0.13, 0.161, stone)
+    for (let k = 0; k < 23; k++)
+      box(3.716 * s, 7.744 + 0.012 * k, 6.99 + k * 0.137, 0.027, 0.199, 0.016, light)
+    // Dark reveals are visible between the columns on the side plate.
+    box(2.487 * s, 1.134, 10.41, 0.135, 5.978, 0.774, 0x28221e)
+    for (let j = 0; j < 24; j++) box(2.412 * s, 1.186 + j * 0.24, 10.401, 0.018, 0.016, 0.49, 0x574c3e)
+  }
+  box(0, 1.134, 10.13, 5.36, 6.03, 0.104, 0x3b3937)
+  box(0, 1.134, 10.193, 3.84, 5.29, 0.047, 0x504c47)
+  for (let i = -24; i <= 24; i++) box(i * 0.078, 1.164, 10.218, 0.049, 5.209, 0.046, 0x5d564e)
+  for (const s of both) {
+    box(s * 2.03, 1.134, 10.248, 0.191, 5.554, 0.196, bronze)
+    box(s * 2.41, 1.134, 10.204, 0.599, 2.28, 0.18, 0x241d19)
+    drum(s * 2.13, 1.134, 10.651, 0.253, 0.086, sill)
+    drum(s * 2.13, 1.219, 10.651, 0.304, 0.412, bronze, 12, 1.122)
+    drum(s * 2.13, 1.629, 10.651, 0.344, 0.175, bronze, 12, 0.752)
+    drum(s * 2.13, 1.804, 10.651, 0.268, 0.054, sill)
+  }
+  box(0, 1.134, 10.412, 3.11, 0.174, 0.478, stone)
+  box(0, 1.297, 10.418, 3.05, 0.076, 0.422, leaf)
+  box(0, 6.395, 10.223, 3.92, 0.133, 0.147, bronze)
+  box(0, 6.534, 10.23, 5.03, 0.58, 0.131, dark)
+  box(0, 7.1, 10.369, 5.941, 0.827, 1.054, 0x51453f)
+  // The shallow stepped return continues into the upper bands on the two shafts.
+  for (let i = -24; i < 24; i++) {
+    const x = i * 0.123
+    const v = camber(x),
+      u = camber(x + 0.123)
+    beam(x, 7.459 + v, 10.991, x + 0.123, 7.459 + u, 10.991, 0.155, 0.677, sill)
+    beam(x, 7.884 + v, 10.992, x + 0.123, 7.884 + u, 10.992, 0.151, 0.21, sill)
+    box(x, 7.779 + v, 11.067, 0.013, 0.21, 0.026, light)
+    for (const h of [7.781, 7.981]) beam(x, h + v, 11.073, x + 0.123, h + u, 11.073, 0.021, 0.023, light)
+  }
+  relief('primavera-entry', entryTitle, 0, 7.463, 11.084, 1, 1, 1, light)
+}
+
 function entrance() {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     relief(
       'primavera-stair',
-      () => new T.CylinderGeometry(1, 1, 1, 12),
+      () => new T.CylinderGeometry(1, 1, 1, 36),
       0,
-      ((i + 0.5) * 0.94) / 6,
-      10.22,
-      5.02 - 0.28 * i,
-      0.94 / 6,
-      3.1 - 0.28 * i,
+      ((i + 0.5) * 1.134) / 8,
+      stair.center,
+      stair.width - 0.383 * i,
+      1.134 / 8,
+      stair.depth - 0.31 * i,
       ivory,
     )
   }
-  box(0, 0.94, 9.12, 6, 6.31, 1.49, dark)
-  box(0, 0.94, 8.3, 7.3, 7.3, 2.84, stone)
-  box(0, 7.25, 9.75, 7, 0.94, 2.27, stone)
-  box(0, 8.19, 9.75, 7.4, 0.14, 2.38, light)
-  relief('primavera-entry', () => title('PRIMAVERA'), 0, 7.72, 10.91, 4.91, 0.53, 0.064, light)
+  for (const h of [0.56, 1]) beam(0, 1.134 + h, 11.714, 0, h, 14.18, 0.029, 0.029, sill)
+  for (const t of [0.045, 0.81])
+    box(0, 1.134 * (1 - t) - 0.278, 11.714 + t * 2.466, 0.028, 1.278, 0.028, sill)
+  portico()
   for (const s of both)
     group(s * 3.5, 0, 10.45, 0, () => {
-      drum(0, 0, 0, 0.97, 7.53, stone, 16)
-      drum(0, 7.53, 0, 1.09, 0.52, ivory, 16)
-      drum(0, 8.35, 0, 1.13, 0.1, light, 16)
-      foliage(0, 8.77, 0, 2.34, 1.53, 2.34, 1)
-      for (let k = 0; k < 8; k++)
-        group(0, 0, 0, 45 * k, () => {
-          foliage(0, 8.76, 0.83, 1, 0.91 + 0.21 * Math.cos(k * 2.4), 0.91, k * 2.4)
-          if (k % 2) {
-            beam(0, 8.72, 1.026, 0.071 * Math.cos(k), 7.47, 1.02, 0.127, 0.071, leaf)
-            foliage(0.043, 7.55, 1.032, 0.21, 0.91, 0.174, k)
-          }
-          box(0, 0.94, 0.965, 0.23, 6.59, 0.07, ivory)
-          box(0, 8.04, 0.94, 0.2, 0.32, 0.22, ivory)
-        })
-      beam(-s * 0.8, 1.79, 0.88, -s * 0.28, 0.83, 2.26, 0.044, 0.044, sill)
-      box(-s * 0.28, 0.05, 2.26, 0.041, 0.8, 0.041, sill)
+      box(0, 0, 0, 2.014, 1.134, 2.08, stone)
+      drum(0, 1.134, 0, 0.945, 6.352, 0x655d50, 32)
+      for (let row = 0; row < 8; row++)
+        drum(0, 1.134 + row * 0.794, 0, 0.964, 0.783, row % 2 ? 0xb9b2aa : 0xb6ac9f, 32)
+      for (let k = 0; k < 64; k++)
+        group(0, 0, 0, (k * 360) / 64, () => box(0, 1.134, 0.96, 0.048, 6.36, 0.022, 0x93897b))
+      drum(0, 7.486, 0, 1.012, 0.66, ivory, 32)
+      drum(0, 8.14, 0, 0.806, 0.192, dark, 16)
+      drum(0, 8.32, 0, 1.052, 0.13, light, 32)
+      for (let j = 0; j < 9; j++)
+        group(0, 0, 0, j * 40, () => box(0, 7.792, 0.981, 0.23, 0.545, 0.108, light))
     })
 }
+// Café chairs. The half-ellipse carries five narrow vertical wires. Use
+// indexed triangular tubes so the full run costs two instanced batches.
+function chair(folded: boolean) {
+  const xyz: number[] = [],
+    index: number[] = []
+  function wire(path: number[][], r = 0.0093) {
+    const points = path.map((p) => new T.Vector3().fromArray(p))
+    const first = xyz.length / 3
+    points.forEach((p, i) => {
+      const t = new T.Vector3()
+        .subVectors(points[Math.min(points.length - 1, i + 1)], points[Math.max(0, i - 1)])
+        .normalize()
+      const a = new T.Vector3()
+        .crossVectors(t, Math.abs(t.z) > 0.82 ? new T.Vector3(0, 1, 0) : new T.Vector3(0, 0, 1))
+        .normalize()
+      const b = new T.Vector3().crossVectors(t, a)
+      for (let j = 0; j < 3; j++) {
+        xyz.push(
+          ...p
+            .clone()
+            .addScaledVector(a, r * Math.cos((j * tau) / 3))
+            .addScaledVector(b, r * Math.sin((j * tau) / 3))
+            .toArray(),
+        )
+        if (i) {
+          const k = first + 3 * i + j,
+            l = first + 3 * i + ((j + 1) % 3)
+          index.push(k - 3, l - 3, k, l - 3, l, k)
+        }
+      }
+    })
+  }
+  for (const s of both) {
+    const d = 0.202 * s
+    wire([
+      [d, 0.001, -0.201],
+      [d * 0.83, 0.419, -0.159],
+      [d, 0.728, -0.227],
+    ])
+    wire([
+      [d, 0.001, 0.205],
+      [d * 0.85, 0.432, 0.168],
+      [d, 0.539, 0.18],
+      [d, 0.572, -0.204],
+    ])
+    wire([
+      [d, 0.57, -0.204],
+      [d, 0.702, -0.227],
+    ])
+  }
+  const arc = Array.from({ length: 9 }, (_, i) => {
+    const t = (i / 8) * 2 - 1
+    return [t * 0.203, 0.873 - 0.145 * t * t, -0.251 + 0.024 * t * t]
+  })
+  wire(arc, 0.013)
+  wire([
+    [-0.2, 0.729, -0.227],
+    [0.2, 0.729, -0.227],
+  ])
+  for (let j = -2; j <= 2; j++) {
+    const t = j / 3
+    wire(
+      [
+        [t * 0.131, 0.436, -0.185],
+        [t * 0.19, 0.729, -0.227],
+        [t * 0.203, 0.873 - 0.145 * t * t, -0.251 + 0.024 * t * t],
+      ],
+      0.007,
+    )
+  }
+  for (const z of [-0.159, 0.166])
+    wire([
+      [-0.177, 0.425, z],
+      [0.177, 0.425, z],
+    ])
+  if (folded)
+    for (const s of both)
+      wire([
+        [s * 0.093, 0.426, 0.166],
+        [s * 0.093, 0.412, 0.126],
+        [s * 0.093, 0.267, 0.126],
+      ])
+  const disc = new T.CylinderGeometry(0.22, 0.22, 0.022, 12)
+  if (folded) disc.rotateX(Math.PI / 2)
+  disc.translate(0, folded ? 0.272 : 0.434, folded ? 0.126 : 0)
+  const offset = xyz.length / 3
+  xyz.push(...disc.attributes.position.array)
+  for (const k of disc.index!.array) index.push(offset + k)
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+// Pale bloom clusters visible throughout the lower troughs, and in the
+// shaded belts of the high planters in the frontal photograph.
+function florets() {
+  const xyz: number[] = [],
+    index: number[] = []
+  function bud(x: number, y: number, z: number, r: number, a: number) {
+    const k = xyz.length / 3
+    xyz.push(x + 0.54 * r * Math.sin(a), y + r * 0.79, z + 0.54 * r * Math.cos(a))
+    for (let i = 0; i < 5; i++) {
+      const t = a + (tau * i) / 5
+      xyz.push(x + r * Math.sin(t), y + 0.3 * r * Math.sin(i * 2.41), z + r * Math.cos(t))
+      index.push(k, k + 1 + i, k + 1 + ((i + 1) % 5))
+    }
+  }
+  function cluster(x: number, y: number, z: number, i: number, r: number) {
+    for (let j = 0; j < 4; j++) {
+      const a = j * 2.39 + i
+      bud(
+        x + 1.13 * r * Math.sin(a),
+        y + 0.56 * r * Math.sin(2.39 * a),
+        z + 1.13 * r * Math.cos(a),
+        r,
+        a,
+      )
+    }
+  }
+  for (let i = 1; i < 8; i++) {
+    const angle = (-i * Math.PI) / 4,
+      s = Math.sin(angle),
+      c = Math.cos(angle)
+    const start = i === 7 ? -4.995 : -3.748,
+      end = i === 1 ? 4.995 : 3.748
+    if (i !== 4)
+      for (let j = 0; j < 58; j++) {
+        const x = start + ((end - start) * j) / 58
+        const z = 10.261 + 0.067 * Math.sin(j * 4.351)
+        cluster(
+          x * c + z * s,
+          0.812 + 0.104 * Math.cos(3.876 * j + i),
+          z * c - x * s - 0.55,
+          j + i,
+          0.062 + 0.012 * Math.cos(j * 2.63),
+        )
+      }
+    if (i === 7) continue
+    for (let k = 0; k < 24; k++) {
+      const a = k * 2.399
+      cluster(
+        -3.83 * c + 9.24 * s + 0.99 * Math.cos(a),
+        1.058 + 0.105 * Math.sin(3.21 * k),
+        3.83 * s + 9.24 * c - 0.55 + 0.99 * Math.sin(a),
+        k,
+        0.054,
+      )
+    }
+  }
+  for (let i = 0; i < 26; i++)
+    cluster(
+      (i / 26 - 0.5) * 2.91,
+      1.491 + 0.061 * Math.cos(i * 1.7),
+      10.52 + 0.033 * Math.sin(i * 2.16),
+      i,
+      0.039,
+    )
+  for (const s of both)
+    for (let j = 0; j < 28; j++) {
+      const a = j * 2.4
+      cluster(
+        3.5 * s + 1.084 * Math.cos(a),
+        8.83 + 0.137 * Math.cos(j * 2.89),
+        10.45 + 1.084 * Math.sin(a),
+        j,
+        0.057,
+      )
+    }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+function foldingChair(x: number, z: number, angle: number) {
+  group(x - site.x, 0, z - site.z, angle, () => {
+    const metal = 0x8a7863,
+      wood = 0x997957
+    for (const s of both) {
+      const a = 0.198 * s
+      beam(a, 0.001, 0.222, a, 0.789, -0.253, 0.014, 0.014, metal)
+      beam(a, 0.001, -0.21, a, 0.436, 0.186, 0.014, 0.014, metal)
+      beam(a, 0.773, -0.239, a * 0.84, 0.831, -0.283, 0.012, 0.014, metal)
+      beam(a, 0.408, 0.193, a, 0.408, -0.17, 0.017, 0.017, metal)
+    }
+    for (const h of [0.741, 0.669])
+      box(0, h, -0.204 - (h - 0.669) * 0.595, 0.419, 0.052, 0.025, wood, 0, -0.539)
+    for (let i = 0; i < 5; i++) box(0, 0.42, i * 0.076 - 0.137, 0.42, 0.019, 0.065, wood)
+    box(0, 0.826, -0.284, 0.338, 0.012, 0.013, metal)
+    box(0, 0.131, -0.085, 0.399, 0.016, 0.016, metal)
+  })
+}
+
 export function primavera() {
-  group(0, 0, 0, -135, () => {
+  for (const { x, z, angle, folded, crossed } of primaveraSeats) {
+    if (crossed) foldingChair(x, z, angle)
+    else {
+      relief(
+        'primavera-chair' + folded,
+        () => chair(folded),
+        x - site.x,
+        0,
+        z - site.z,
+        1,
+        1,
+        1,
+        folded ? 0x827867 : 0x9c8870,
+        angle,
+      )
+      if (folded)
+        group(x - site.x, 0, z - site.z, angle, () => {
+          for (let i = -3; i <= 3; i++)
+            box(
+              i * 0.045,
+              0.272 - 0.5 * Math.sqrt(0.127 - 0.0081 * i * i),
+              0.145,
+              0.038,
+              Math.sqrt(0.127 - 0.0081 * i * i),
+              0.018,
+              0xb2a48c,
+            )
+        })
+    }
+  }
+  group(0, 0, 0, entranceBearing, () => {
     facade()
     roof()
     entrance()
+    relief('primavera-florets', florets, 0, 0, 0, 1, 1, 1, 0xe4dccc)
   })
+}
+
+// A47102S shows the foliage beds, tapering columns at each exposed corner,
+// long pendant vines and high flower baskets over both portal shafts.
+export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMaterial) {
+  // One fixed spray quad for all the planters. The third matrix axis is
+  // the outward normal of the plant, distinct from the spray's own tilt.
+  const leaf = new T.BufferGeometry()
+  leaf.setAttribute(
+    'position',
+    new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3),
+  )
+  leaf.setAttribute(
+    'uv',
+    new T.Float32BufferAttribute([0.506, 0.506, 0.994, 0.506, 0.506, 0.994, 0.994, 0.994], 2),
+  )
+  leaf.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3))
+  leaf.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(12).fill(1), 3))
+  leaf.setAttribute(
+    'bend',
+    new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.106, 0, 0, 0, 0.106], 4),
+  )
+  leaf.setIndex([0, 1, 2, 2, 1, 3])
+  const count = 68 + 2 * (2 * 170 + 8 * 22) + 6 * (2 * 170 + 7 * 22 + 126) + 6 * 2 * 202
+  const mesh = new T.InstancedMesh(leaf, material, count)
+  const world = new T.Matrix4()
+    .makeRotationY((-entranceBearing * Math.PI) / 180)
+    .setPosition(site.x, 0, site.z)
+  const m = new T.Matrix4(),
+    tone = new T.Color()
+
+  const n = new T.Vector3(),
+    right = new T.Vector3(),
+    u = new T.Vector3()
+  let id = 0
+  function spray(
+    x: number,
+    y: number,
+    z: number,
+    a: number,
+    t: number,
+    w: number,
+    h: number,
+    light: number,
+  ) {
+    n.set(Math.sin(a) * Math.cos(t), Math.sin(t), Math.cos(a) * Math.cos(t))
+    right.set(Math.cos(a), 0, -Math.sin(a)).applyAxisAngle(n, 0.63 * Math.cos(4.6 * id))
+    u.crossVectors(n, right).applyAxisAngle(right, 0.64 * Math.sin(1.69 * id))
+    m.makeBasis(right.multiplyScalar(w), u.multiplyScalar(h), n).setPosition(x, y, z).premultiply(world)
+    mesh.setMatrixAt(id, m)
+    mesh.setColorAt(id, tone.setScalar(light * (0.81 + 0.266 * Math.sin(id * 3.67))))
+    id++
+  }
+  function mound(x: number, y: number, z: number, r: number, h: number) {
+    for (let i = 0; i < 170; i++) {
+      const a = i * 2.4 + x
+      const t = 0.0057 * i
+      const radius = r * (0.915 * Math.sqrt(1 - t * t) + 0.078 * Math.sin(2.83 * i))
+      spray(
+        x + radius * Math.sin(a),
+        y + t * h * 0.88 + 0.053 * r * Math.sin(i * 1.84),
+        z + radius * Math.cos(a),
+        a,
+        t * 1.26,
+        r * 0.179,
+        r * 0.177,
+        1.4 + t * 1.19,
+      )
+    }
+  }
+  function ivy(x: number, y: number, z: number, r: number, h: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      const a = ((i + 0.5) * tau) / n
+      const l = h * (0.86 + 0.14 * Math.cos(i * 2.37))
+      for (let j = 0; j < 22; j++) {
+        const t = j / 22,
+          b = a + 0.064 * Math.sin(t * 5.98 + i) + 0.056 * Math.cos(j * 3.4)
+        const d = r + 0.048 * Math.cos(4.3 * j)
+        spray(
+          x + d * Math.sin(b),
+          y - l * t,
+          z + d * Math.cos(b),
+          b + 0.52 * Math.sin(j * 2.27),
+          0.12,
+          0.126 - 0.046 * t,
+          0.134,
+          1.16,
+        )
+      }
+    }
+  }
+  for (let i = 0; i < 68; i++)
+    spray(
+      (i / 68 - 0.5) * 2.99,
+      1.463 + 0.056 * Math.sin(i * 2.41),
+      10.445 + 0.058 * Math.sin(i * 1.18),
+      i * 2.39,
+      0.63,
+      0.154,
+      0.181,
+      0.73,
+    )
+  for (const s of both) {
+    mound(s * 3.5, 8.46, 10.45, 1.215, s < 0 ? 1.36 : 1.091)
+    mound(s * 2.13, 1.803, 10.651, 0.315, 0.89)
+    ivy(s * 3.5, 8.18, 10.45, 1.037, 1.87, 8)
+  }
+  for (let i = 1; i < 8; i++) {
+    const a = (-i * Math.PI) / 4,
+      s = Math.sin(a),
+      c = Math.cos(a)
+    if (i !== 7) {
+      const x = -3.83 * c + 9.24 * s,
+        z = 3.83 * s + 9.24 * c - 0.55
+      mound(x, 4.66, z, 1.13, 1.24)
+      mound(x, 0.82, z, 1.16, 0.61)
+      ivy(x, 4.82, z, 1.02, 1.34, 7)
+      for (let j = 0; j < 126; j++) {
+        const t = j / 126,
+          b = 2.4 * j
+        const r = 0.72 - t * 0.38
+        spray(x + r * Math.sin(b), 1.23 + t * 2.8, z + r * Math.cos(b), b, 0.19, 0.27, 0.29, 0.63)
+      }
+    }
+    if (i === 4) continue
+    for (const base of [0.47, 4.591]) {
+      const ground = base < 1
+      for (let j = 0; j < 202; j++) {
+        const phase = j * 2.4 + i
+        const u =
+          (j / 202 - 0.5) * 7.57 +
+          (ground && i === 1 ? (j / 202) * 1.28 : ground && i === 7 ? (j / 202 - 1) * 1.28 : 0)
+        const v = (ground ? 10.063 : 10.162) + 0.214 * Math.cos(phase)
+        const x = u * c + v * s,
+          z = v * c - u * s - 0.55
+        const b = Math.sin(phase)
+        spray(
+          x,
+          base + 0.19 + b * 0.133,
+          z,
+          a + Math.cos(phase) * 0.86,
+          0.4 + b * 0.73,
+          0.263,
+          0.24,
+          ground ? 2.12 : 1.39,
+        )
+      }
+    }
+  }
+  if (id !== count) throw Error('Check Primavera spray count')
+  mesh.boundingSphere = new T.Sphere(new T.Vector3(site.x, 4.9, site.z), 14.5)
+  mesh.castShadow = mesh.receiveShadow = true
+  mesh.userData.customFinish = true
+  mesh.renderOrder = 1
+  mesh.name = 'Primavera · baskets and trailing ivy'
+  scene.add(mesh)
+  // Four unique glass sectors share their own glossier dielectric finish.
+  const glassMesh = new T.InstancedMesh(
+    glass(),
+    new T.MeshStandardMaterial({ color: 0xb1ada4, roughness: 0.25 }),
+    8,
+  )
+  glassMesh.castShadow = glassMesh.receiveShadow = true
+  glassMesh.name = 'Primavera · cast glass lenses'
+  glassMesh.userData.customFinish = true
+  for (let j = 0; j < 8; j++)
+    glassMesh.setMatrixAt(
+      j,
+      new T.Matrix4()
+        .makeRotationY(((-entranceBearing + 45 * j) * Math.PI) / 180)
+        .setPosition(site.x, 0, site.z),
+    )
+  scene.add(glassMesh)
 }

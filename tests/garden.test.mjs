@@ -23,7 +23,7 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   const meshes = [],
     slabs = [],
     urns = []
-  pomoneGarden()
+  pomoneGarden(new T.Scene(), new T.Texture(), new T.MeshStandardMaterial())
   flush({ add: (...items) => meshes.push(...items) }, null)
   for (const mesh of meshes) {
     const g = mesh.geometry
@@ -95,4 +95,49 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   // A local fit should stay within one tread interval on average.
   // Allow 1.5% of the width for a single obscured corner.
   assert.ok(rms < 2560 * 0.01 && max < 2560 * 0.015, errors.join(', '))
+})
+test('Pomone pierced gallery and flowering strips use a bounded set of instanced batches', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial())
+  const arcade = scene.getObjectByName('Gallery')
+  const [rings, windows] = arcade.children
+  assert.equal(rings.count, 5)
+  assert.equal(windows.count, 20)
+  scene.updateMatrixWorld()
+  const first = new T.Vector3(0, 4.94, 0.36).applyMatrix4(rings.matrixWorld)
+  assert.ok(Math.abs(first.x - 51.54) < 0.001 && Math.abs(first.z - 112.4) < 0.001)
+  const m = new T.Matrix4()
+  windows.getMatrixAt(2, m)
+  const p = new T.Vector3().setFromMatrixPosition(m).applyMatrix4(windows.matrixWorld)
+  assert.ok(p.x > 53.9 && p.x < 53.93)
+  const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
+  assert.equal(plants.length, 3)
+  for (const mesh of plants) {
+    assert.ok(mesh.receiveShadow && mesh.userData.customFinish)
+    assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+  }
+  const sprays = plants.find((mesh) => mesh.geometry instanceof T.PlaneGeometry)
+  assert.ok(sprays.material.alphaTest > 0.3 && !sprays.material.transparent)
+  const tips = [0, 0, 0]
+  for (let i = 0; i < sprays.count; i++) {
+    sprays.getMatrixAt(i, m)
+    const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
+    for (const [j, t] of [122.56, 126.73, 132.8].entries())
+      if (y > 1.95 && Math.hypot(x - 43.445, z - t) < 0.54) tips[j]++
+  }
+  assert.ok(tips.every((n) => n >= 20))
+  flush(
+    {
+      add: (...items) => {
+        if (items.length) scene.add(...items)
+      },
+    },
+    null,
+  )
+  let triangles = 0
+  scene.traverse((m) => {
+    if (m.geometry)
+      triangles += (m.count * (m.geometry.index?.count ?? m.geometry.attributes.position.count)) / 3
+  })
+  assert.ok(triangles < 52000, 'garden triangles ' + triangles)
 })

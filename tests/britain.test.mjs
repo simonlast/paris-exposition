@@ -1,3 +1,4 @@
+import { britishArms } from '../src/britishArms.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -98,4 +99,52 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
   }
   for (const { x, z } of [...britishPots, ...britishTrees]) assert.equal(walkable(x, z), false)
   for (const { x, z } of matches) assert.equal(walkable(x, z), true)
+})
+test('British arms · raised openwork at the arch in both registered views', () => {
+  const meshes = []
+  const site = places.find((p) => p.ref === '76' && p.w > 40)
+  group(site.x, 0, site.z, site.rot, () => group(site.w / 2 - 1.75, 0, 0, -90, britishArms))
+  flush({ add: (...items) => meshes.push(...items) }, null)
+  assert.ok(meshes.length <= 5)
+  const vertices = []
+  let triangles = 0
+  for (const mesh of meshes) {
+    const mat = new T.Matrix4()
+    mesh.getMatrixAt(0, mat)
+    const g = mesh.geometry
+    g.computeBoundingBox()
+    assert.ok(g.boundingBox.max.z - g.boundingBox.min.z > 0.012)
+    assert.ok(g.boundingBox.max.z < 0.073)
+    triangles += g.index.count / 3
+    const pos = g.attributes.position
+    for (let i = 0; i < pos.count; i++)
+      vertices.push(new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mat))
+  }
+  console.log('Arms', triangles, 'triangles')
+  assert.ok(triangles < 5500)
+  // Outer extent from the visible tip of the crown and ends of the ribbon.
+  // At the same two poses used for the topiary tests.
+  for (const [id, box] of [
+    ['A45534', [1048, 547, 1259, 727]],
+    ['A45536', [1878, 433, 2036, 650]],
+  ]) {
+    const m = matches.find((m) => m.id === id)
+    const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.updateMatrixWorld()
+    const bounds = new T.Box2()
+    for (const vertex of vertices) {
+      const p = vertex.clone().project(camera)
+      bounds.expandByPoint(new T.Vector2(1280 * (1 + p.x), 950 * (1 - p.y)))
+    }
+    const diffs = [bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y].map((v, i) => v - box[i])
+    console.log(
+      id,
+      'projected crest extent errors',
+      diffs.map((v) => v.toFixed(1)),
+    )
+    assert.ok(diffs.every((v) => Math.abs(v) < 14))
+  }
 })

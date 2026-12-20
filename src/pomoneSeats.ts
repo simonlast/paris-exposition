@@ -1,0 +1,25 @@
+// Two rows of slatted chairs and a single oblique seat in A45587S,
+// estimated by intersecting floor rays. The upper row recedes along z.
+export const pomoneSeats = [
+  [37.08, 130.03, -81],
+  [37.95, 123.77, -9],
+  [38.49, 123.78, -4],
+  [39.03, 123.76, 4],
+  [39.53, 123.77, 1],
+  [40.04, 123.82, 6],
+  [46.29, 122.08, 87],
+  [46.25, 122.61, 83],
+  [46.29, 123.13, 95],
+  [46.31, 123.65, 90],
+  [46.26, 124.24, 86],
+]
+// A45587S shows a crown above the cornice and foliage in the first
+// visible opening. Depth and spread are estimated on that sight line.
+export const pomoneTree = { x: 59.82, z: 101.92, height: 12, width: 0.93, angle: 3.37 }
+export function hitsPomoneGarden(x: number, z: number) {
+  if (x < 33 || x > 61 || z < 101 || z > 133.24) return false
+  if ((x - pomoneTree.x) ** 2 + (z - pomoneTree.z) ** 2 < 0.81 ** 2) return true
+  if (x > 34.32 && x < 44.55 && z > 119.72 && z < 123.2) return true
+  if (x > 33.61 && x < 36.04 && z > 122.65 && z < 133.24) return true
+  return pomoneSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.55 ** 2)
+}

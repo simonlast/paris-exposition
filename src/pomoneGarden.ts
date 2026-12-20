@@ -1,8 +1,12 @@
+import { gardenFinish } from './pomoneBeds.ts'
+import { pomoneSeats } from './pomoneSeats.ts'
 import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  IcosahedronGeometry,
   LatheGeometry,
+  CylinderGeometry,
+  BoxGeometry,
+  type Scene,
+  type Texture,
+  type MeshStandardMaterial,
   Vector2,
 } from 'three'
 import { beam, box, group, relief } from './kit.ts'
@@ -54,44 +58,32 @@ function urn(z: number, plinth = 0) {
   if (plinth) box(x, curb, z, 0.64, plinth, 0.62, pale)
   relief('pomone-vessel', vessel, x, base, z, 1, height, 1, 0xd6cbb6)
   const soil = base + 1.114 * height
-  box(x, soil, z, 0.4, 0.026, 0.4, earth)
-  for (let i = 0; i < 7; i++) {
-    const a = i * 2.4 + z,
-      r = 0.084 + 0.052 * i,
-      dx = r * Math.cos(a),
-      dz = r * Math.sin(a),
-      dy = 0.56 - i * 0.068
-    beam(x, soil, z, x + dx, soil + dy, z + dz, 0.02, 0.02, 0x56602d)
-    for (const t of [0.66, 1])
-      relief(
-        'pomone-leaves',
-        () => new IcosahedronGeometry(0.5),
-        x + dx * t,
-        soil + dy * t,
-        z + dz * t,
-        0.186,
-        0.178,
-        0.164,
-        t === 1 ? 0x747940 : 0x47502d,
-        i * 37,
-      )
-  }
+  relief(
+    'urn-earth',
+    () => new CylinderGeometry(1, 1, 1, 20),
+    x,
+    soil + 0.007,
+    z,
+    0.287,
+    0.078,
+    0.287,
+    earth,
+  )
 }
 
 function railing(start: number, end: number) {
   const x = 43.51
   for (const z of [start, end]) {
-    box(x, curb, z, 0.124, 0.894, 0.124, rail)
-    box(x, curb + 0.87, z, 0.156, 0.053, 0.156, rail)
+    box(x, curb, z, 0.124, 0.83, 0.124, rail)
+    box(x, curb + 0.816, z, 0.156, 0.053, 0.156, rail)
   }
-  for (const y of [0.13, 0.731]) box(x, curb + y, (start + end) / 2, 0.105, 0.082, end - start, rail)
+  for (const y of [0.085, 0.64]) box(x, curb + y, (start + end) / 2, 0.105, 0.082, end - start, rail)
   const n = Math.ceil((end - start) / 0.32)
   for (let i = 1; i < n; i++)
-    box(x, curb + 0.211, start + (i * (end - start)) / n, 0.063, 0.52, 0.072, rail)
+    box(x, curb + 0.166, start + (i * (end - start)) / n, 0.063, 0.485, 0.072, rail)
 }
 
 function stair() {
-  const rake = Math.atan(curb / (count * tread))
   // A45587S resolves five bright treads but no measurable overhang.
   // One solid step lets the light separate the tread from the riser.
   for (let i = 0; i < count; i++) {
@@ -100,10 +92,30 @@ function stair() {
   }
   for (const s of [-1, 1]) {
     const z = center + s * (width / 2 + 0.086)
-    box(foot + 0.732, 0.278, z, 1.604, 0.236, 0.18, pale, 0, 0, rake)
-    box(foot + 0.06, 0, z, 0.17, 0.244, 0.19, pale)
-    for (let i = 0; i < count; i++)
-      box(foot + (i + 0.5) * tread, 0, z, tread, 0.137 + i * (curb / count), 0.167, pale)
+    // A solid sloping cheek, with a low square stop and a thin cap.
+    relief(
+      'pomone-stair-wall',
+      () => {
+        const g = new BoxGeometry(),
+          p = g.attributes.position
+        for (let i = 0; i < p.count; i++) {
+          const tx = p.getX(i) + 0.5
+          p.setY(i, p.getY(i) < 0 ? 0 : 0.211 + tx * (curb - 0.239))
+        }
+        g.computeVertexNormals()
+        return g
+      },
+      (foot + landing) / 2,
+      0,
+      z,
+      landing - foot,
+      1,
+      0.18,
+      pale,
+    )
+    beam(foot, 0.211, z, landing, curb - 0.016, z, 0.189, 0.038, rim)
+    box(foot + 0.053, 0, z, 0.186, 0.256, 0.194, pale)
+    box(foot + 0.053, 0.256, z, 0.193, 0.024, 0.199, rim)
     // Narrow grass borders and retaining edges on either side of the stair.
     const end = s < 0 ? north : south,
       span = Math.abs(end - z),
@@ -125,98 +137,129 @@ function stair() {
   railing(133.52, 135.08)
 }
 
-// The frieze shows beaded scrolls around a dark horizontal ribbon.
-// Repeat a narrow raised rim and faceted tesserae as one instanced mesh.
-// The individual mosaic design remains schematic.
-function medallion() {
-  const vertices: number[] = []
-  function point(t: number, r: number, depth: number) {
-    vertices.push(r * Math.cos(t), r * Math.sin(t), depth)
-  }
-  const count = 30,
-    step = (Math.PI * 2) / count
-  for (let i = 0; i < count; i++) {
-    const t = i * step
-    point(t, 0.362, 0)
-    point(t, 0.385, 0.01)
-    point(t + step, 0.385, 0.01)
-    point(t + step, 0.385, 0.01)
-    point(t + step, 0.362, 0)
-    point(t, 0.362, 0)
-    for (const [a, b, c, d] of [
-      [-0.31, 0.403, -0.43, 0.5],
-      [-0.43, 0.5, 0.43, 0.5],
-      [0.43, 0.5, 0.31, 0.403],
-      [0.31, 0.403, -0.31, 0.403],
-    ]) {
-      point(t + step * a, b, 0)
-      point(t + step * c, d, 0)
-      point(t, 0.442, 0.022)
-    }
-  }
-  const mesh = new BufferGeometry()
-  mesh.setAttribute('position', new Float32BufferAttribute(vertices, 3))
-  mesh.computeVertexNormals()
-  return mesh
-}
-
+// The paired pierced grilles have three narrow openings across, five
+// courses down and a broad, tapering ornament above (A45587S, x2470).
 function arcade() {
   const { pitch, first, recess } = pomoneArcade,
     bays = 5
-  // Local x follows the frieze along the quay gallery. Only the run
-  // behind the garden is dressed. The arcade continues as plan massing.
   group(pomoneArcade.x, 0, 0, 90, () => {
     const length = pitch * bays,
       center = first + length / 2,
-      frame = 0x3d3736,
-      band = 0x655647
-    box(center, 0, -3.675, length + 0.72, terrace, 7.89, pale)
-    box(center, 4.19, -3.675, length + 0.72, 0.22, 7.89, frame)
+      frame = 0x302f32,
+      band = 0x564a3d,
+      brass = 0xb59968
+
+    box(center, 4.19, -3.675, length + 0.72, 0.22, 7.89, 0x29262a)
     box(center, 4.326, 0.03, length + 0.72, 1.574, 0.612, band)
     box(center, 5.86, -3.65, length + 0.82, 0.15, 8.03, frame)
-
+    box(center, 5.951, 0.363, length + 0.82, 0.044, 0.061, 0xab9476)
+    box(center, 4.249, 0.313, length + 0.72, 0.071, 0.056, 0x251f1d)
     for (let i = 0; i <= bays; i++) {
       const x = first + i * pitch
       box(x, terrace, 0, 0.71, 3.64, 0.63, frame)
       box(x, terrace, 0.04, 0.84, 0.38, 0.72, 0x292629)
-      box(x, 1.45, 0.319, 0.35, 1.54, 0.053, 0x937951)
-      for (let j = -1; j <= 1; j++) box(x + 0.094 * j, 1.54, 0.352, 0.05, 1.33, 0.026, band)
-      for (let j = 0; j < 5; j++) box(x, 1.49 + j * 0.329, 0.375, 0.36, 0.03, 0.035, 0xb39a6b)
-      for (const side of [-1, 1])
-        box(x + side * 0.11, 2.977, 0.367, 0.31, 0.49, 0.125, 0xab955f, 0, 0, side * 0.56)
+      box(x, 1.008, 0.048, 0.805, 0.036, 0.688, 0x3e3839)
+      box(x, 1.381, 0.319, 0.421, 1.646, 0.044, 0x2f2a25)
+      for (let j = -4; j <= 4; j++) box(x + 0.073 * j, 2.98, 0.317, 0.009, 1.29, 0.017, 0x5b4a39)
+      for (let j = 0; j < 17; j++) box(x, 3.05 + 0.073 * j, 0.323, 0.654, 0.008, 0.014, 0x5e4d3a)
+      box(x, 1.424, 0.341, 0.366, 0.242, 0.025, 0x96774a)
+      box(x, 2.727, 0.341, 0.366, 0.262, 0.025, 0x96774a)
+      for (let j = 0; j < 4; j++) box(x + 0.102 * (j - 1.5), 1.643, 0.353, 0.019, 1.105, 0.037, brass)
+      for (let j = 0; j <= 5; j++) box(x, 1.636 + j * 0.218, 0.369, 0.346, 0.021, 0.022, brass)
+      for (let k = 0; k < 5; k++) {
+        const u = x + (k - 2) * 0.073
+        for (const y of [1.469, 2.847])
+          box(u, y, 0.37, 0.053, 0.106, 0.044, 0xb99b6b, 0, 0, (k - 2) * 0.39)
+      }
+      // Salient fan visible on the rightmost pier of both plates.
+      box(x, 2.986, 0.349, 0.296, 0.208, 0.093, 0x7e653f)
+      for (let j = -6; j <= 6; j++) {
+        const w = j / 6
+        beam(
+          x + 0.322 * w,
+          3.124 - 0.12 * Math.abs(w) + 0.036 * Math.cos(j * 2.4),
+          0.388,
+          x + 0.211 * w,
+          3.705 - 0.277 * Math.abs(w),
+          0.353,
+          0.072,
+          0.153,
+          j % 2 ? brass : 0x967b56,
+        )
+        beam(
+          x + 0.311 * w,
+          3.204 - 0.125 * Math.abs(w),
+          0.473,
+          x + 0.157 * w,
+          3.666 - 0.23 * Math.abs(w),
+          0.417,
+          0.045,
+          0.057,
+          j % 2 ? 0x80643f : 0xc29f5e,
+        )
+      }
+      for (let j = -4; j <= 4; j++) {
+        const q = 0.071 * j
+        box(x + q, 3.286 - 0.094 * Math.abs(q / 0.284), 0.477, 0.064, 0.116, 0.13, brass, 0, 0, j * 0.22)
+      }
       if (i === bays) break
-      box(x + pitch / 2, 4.81, 0.3, pitch - 0.775, 0.29, 0.081, 0x262326)
-      box(x + pitch / 2, terrace, -recess, pitch, 3.57, 0.157, 0x302d30)
+      const mid = x + pitch / 2
+      box(mid, 4.81, 0.338, pitch - 1.044, 0.268, 0.012, 0x252326)
+      // Deep head, dark returns and a set-back glazed plane. The left bay
+      // in the June plate has daylight through a gap, represented by the
+      // existing open end between the gallery and its western neighbour.
+      box(mid, terrace, -recess, pitch, 3.57, 0.157, 0x211e23)
+      box(mid, 3.776, -recess + 0.102, pitch - 0.32, 0.312, 0.049, 0x79583b)
+      box(mid, 3.71, -recess + 0.108, pitch - 0.32, 0.068, 0.046, 0x342927)
+      box(mid, terrace, -recess + 0.087, pitch - 0.34, 0.474, 0.077, 0x242024)
+      for (const sign of [-1, 1]) {
+        const u = mid + sign * (pitch / 2 - 0.439)
+        box(u, terrace, -recess + 0.098, 0.18, 3.55, 0.11, 0x272428)
+        box(u, 1.394, -recess + 0.163, 0.055, 2.022, 0.035, 0x62564a)
+      }
+      for (let j = -2; j <= 2; j++)
+        box(mid + j * 0.883, 1.08, -recess + 0.095, 0.058, 2.634, 0.069, 0x241e20)
       for (let j = 0; j < 4; j++) {
-        const y = j === 0 ? 4.941 : 5.104
-        const d = j === 0 ? 1.205 : 1.474
-        relief(
-          'pomone-frieze',
-          medallion,
-          x + (j * pitch) / 4,
-          y,
-          0.335 + (j % 2) * 0.014,
-          d,
-          d,
-          0.82,
-          j === 2 ? 0xdac79b : 0xad966e,
-        )
-        box(
-          x + ((j + 0.5) * pitch) / 4,
-          terrace,
-          -recess + 0.097,
-          0.913,
-          3.26,
-          0.055,
-          j % 2 ? 0x494042 : 0x423d3a,
-        )
+        const u = mid + (j - 1.5) * 0.883
+        box(u, 1.084, -recess + 0.096, 0.832, 2.57, 0.052, 0x312e2e)
+        if (j === 0 || j === 3) {
+          for (const s of [-1, 1])
+            box(u + s * 0.379, 1.366, -recess + 0.124, 0.022, 1.687, 0.039, 0x967e5a)
+          for (const y of [1.359, 3.037]) box(u, y, -recess + 0.124, 0.765, 0.021, 0.039, 0x967e5a)
+        }
       }
     }
   })
 }
 
-export function pomoneGarden() {
-  box((landing + back) / 2, 0, (north + south) / 2, back - landing, terrace, south - north, pale)
+// The profile of the outlying chair resolves the crossed legs and
+// swept back. Slat spacing and pivot hardware remain estimates.
+function foldingChairs() {
+  for (const [x, z, bearing] of pomoneSeats)
+    group(x, x > 43 ? terrace : 0.008, z, bearing, () => {
+      const iron = 0x4e493d,
+        ash = 0xac8861
+      for (const sign of [-1, 1]) {
+        const a = sign * 0.187
+        beam(a, 0, 0.203, a, 0.442, -0.185, 0.019, 0.022, iron)
+        beam(a, 0.439, -0.184, a, 0.813, -0.251, 0.019, 0.021, iron)
+        beam(a + sign * 0.018, 0, -0.209, a + sign * 0.018, 0.438, 0.191, 0.016, 0.022, iron)
+        box(a, 0.419, 0, 0.025, 0.019, 0.409, iron)
+        box(sign * 0.196, 0.217, 0.01, 0.044, 0.032, 0.032, iron)
+      }
+      for (let i = 0; i < 6; i++) box(0, 0.437, i * 0.069 - 0.173, 0.42, 0.016, 0.059, ash)
+      for (let i = 0; i < 2; i++)
+        box(0, 0.701 + i * 0.064, -0.222 - i * 0.012, 0.416, 0.05, 0.016, ash, 0, -0.178)
+    })
+}
+
+export function pomoneGarden(scene: Scene, leaves: Texture, stucco: MeshStandardMaterial) {
   stair()
   arcade()
+  foldingChairs()
+  // Raised return at the far left of A45587S.
+  box(35.298, 0, 121.489, 1.236, 0.687, 2.796, pale)
+  box(35.298, 0.687, 121.489, 1.249, 0.021, 2.813, rim)
+  box(34.817, 0, 127.92, 1.897, 0.053, 10.03, 0x687542)
+  gardenFinish(scene, leaves, stucco)
 }

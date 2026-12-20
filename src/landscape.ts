@@ -1,5 +1,8 @@
+import { primaveraTrees } from './primaveraSites.ts'
+import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
 import { britishPots } from './britainGarden.ts'
+import { pomoneTree } from './pomoneSeats.ts'
 import type * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
@@ -212,6 +215,11 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
-  treeLight(bank, trees.concat(britishTrees), britishPots)
-  return grove(scene, leaves, trees.concat(britishTrees), britishPlanting)
+  trees.push(pomoneTree)
+  const allTrees = trees.concat(britishTrees, primaveraTrees)
+  treeLight(bank, allTrees, britishPots)
+  return grove(scene, leaves, allTrees, (scene, material) => {
+    britishPlanting(scene, material)
+    primaveraDetails(scene, material)
+  })
 }

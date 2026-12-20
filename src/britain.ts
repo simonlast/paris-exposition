@@ -1,3 +1,4 @@
+import { britishArms } from './britishArms.ts'
 import { beam, both, box, drum, group, oval, trim } from './kit.ts'
 import type { Place } from './model.ts'
 import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
@@ -295,6 +296,7 @@ function fanlight() {
 }
 
 function entrance() {
+  britishArms()
   // Five steps run back into the reveal up to the door sill.
   for (let i = 0; i < 5; i++)
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)

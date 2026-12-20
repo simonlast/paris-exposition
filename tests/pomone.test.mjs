@@ -29,7 +29,7 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
     assert.ok(!walkable(53.95, z))
   }
   for (const z of [122.56, 125, 126.73, 132.8, 134.3]) {
-    assert.ok(walkable(41, z))
+    assert.equal(walkable(41, z), z !== 122.56)
     for (const x of [41.75, 42.5, 43.445, 43.9]) assert.ok(!walkable(x, z))
   }
   // Even sprinting at the maximum 70 ms timestep cannot skip a retaining edge.
@@ -47,4 +47,16 @@ test('Walk between the gallery piers without passing through them', () => {
     }
     assert.ok(!walkable(53.5, z))
   }
+})
+
+test('Walk around the chairs, not through the bed or solitary seat', async () => {
+  const { pomoneSeats } = await import('../src/pomoneSeats.ts')
+  for (const [x, z] of pomoneSeats) {
+    assert.equal(walkable(x, z), false)
+    assert.equal(groundHeight(x, z), x > 43 ? 0.634 : 0)
+    assert.equal(walkable(x + 0.2, z + 0.24), false)
+  }
+  for (let z = 123.2; z < 128; z += 0.05) assert.equal(walkable(40.81, z), true)
+  for (let x = 36; x < 41.15; x += 0.05) assert.equal(walkable(x, 122.56), false)
+  assert.equal(walkable(59.82, 101.92), false)
 })

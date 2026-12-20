@@ -1,4 +1,6 @@
+import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
+import { hitsPomoneGarden } from './pomoneSeats.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
@@ -108,8 +110,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       d = Math.abs(u + z - p.z) / Math.SQRT2
     if (p.kind === 'primavera')
       return (
-        Math.hypot(dx, dz) < p.w * 0.48 + pad ||
-        (r > 0 && Math.hypot(r / (13.1 + pad), d / (6.1 + pad)) < 1)
+        Math.hypot(dx, dz) < 11.56 + pad ||
+        Math.hypot((r - stair.center) / (stair.depth + pad), d / (stair.width + pad)) < 1
       )
     return (
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
@@ -128,7 +130,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 export function walkable(x: number, z: number) {
-  if (hitsBritishForecourt(x, z)) return false
+  if (hitsBritishForecourt(x, z) || hitsPomoneGarden(x, z) || hitsPrimavera(x, z)) return false
   if (
     x < -834 ||
     x > 366 ||
@@ -344,4 +346,20 @@ export function approach(p: Place): View {
       if (walkable(x, z)) return { x, z, y: 1.72, yaw: -a / rad, pitch: Math.min(20, p.h * 0.65) }
     }
   throw new Error('Unreachable location: ' + p.name)
+}
+
+// Contact shadows disappear beyond 34 m in the depth shader. Fade the resolve
+// outside that reach, using the same footprint for walking and archive lenses.
+const pavilions = places.filter(
+  (p) => p.kind === 'primavera' || p.kind === 'pomone' || (p.ref === '76' && p.w > 40),
+)
+export function pavilionContact(x: number, z: number, height: number) {
+  let nearest = Infinity
+  for (const p of pavilions) {
+    const dx = Math.max(0, Math.abs(x - p.x) - p.w / 2)
+    const dz = Math.max(0, Math.abs(z - p.z) - p.d / 2)
+    nearest = Math.min(nearest, dx * dx + dz * dz)
+  }
+  const weight = Math.max(0, Math.min(1, (44 - Math.sqrt(nearest)) / 10, (20 - height) / 8))
+  return weight * weight * (3 - 2 * weight)
 }
