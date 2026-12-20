@@ -19,8 +19,9 @@ export const pomoneSeats = [
   [46.26, 124.24, 86],
 ]
 // A45587S shows a crown above the cornice and foliage in the first
-// visible opening. Depth and spread are estimated on that sight line.
-export const pomoneTree = { x: 59.82, z: 101.92, height: 12, width: 0.93, angle: 3.37 }
+// visible opening. Keep the crown behind the left wing in A47152S.
+// The two sight lines bound the depth without locating the trunk exactly.
+export const pomoneTree = { x: 55.78, z: 107.81, height: 11.71, width: 0.873, angle: 3.916 }
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
 export const pomonePots = [

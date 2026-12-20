@@ -492,3 +492,11 @@ The cast plaster was periodic before horizon sampling but its one-dimensional ar
 ### M15 · alternate panes on the lamps
 
 Rol shows a narrow pane between two stiles occupying 19–24% of the head at its equator. Earlier models had eight equal panes and the distant version lost all the stiles. Four broad panes with pressed motifs now alternate with four narrow returns. The first trials exposed triangular finials and a pinched foot at a distance. Reallocated polygons from the shaft to restore each stepped crown. Transparent trials let the background relief show through the glass almost undistorted and failed to resolve overlapping lanterns. Kept the eighth, more diffusing version. It is still too opaque. See the [measurement record](research/ironwork.md).
+
+### Pomone · planting and long sight lines
+
+A wider crown improved the garden silhouette while intruding on the other registered view. Moving along the first sight line and testing both views plus actual triangle clearances resolved most of that conflict. A fitted solid ellipse scored higher overlap than every real cutout canopy even though it lost the visible gaps. Keep both the edge error and a visual check. Projection checks shape. The exact planting depth is uncertain.
+
+Four separate octahedra per flower made the heads look like spikes. A single folded bloom halved the geometry per head, leaving room for the narrow flower band and turf beside the chair. A regular seed progression made the lawn look striped. A local random sequence removed those lines without changing shared placement. The vase on the right catches more light than in the plate, while the turning and feet now read closer to the photographed contour. The small seat at the lower right is present.
+
+The projected crown overlap increased from 0.479 to 0.789. The mean vertical error dropped from 81.4 to 22.5 pixels. The tested frontage and clearance constraints are in tests/gardenCanopy.test.mjs. R6 uses 51,130 triangles versus 51,648. Four sunlight studies still missed the deep shadow across the right vase. We retained the existing illumination and documented the mismatch.

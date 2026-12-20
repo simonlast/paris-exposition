@@ -147,6 +147,34 @@ function gallery(scene: T.Scene) {
   scene.add(frame)
 }
 
+// A45587S resolves the colour and size of the flower heads.
+// Four curved lobes approximate each open bloom. Species remain unknown.
+function corolla() {
+  const bud = new T.BufferGeometry()
+  const points = [0, 0, 0],
+    faces: number[] = [],
+    tones = [0.68, 0.41, 0.075]
+  function ring(a: number, r: number, y: number, tone: number) {
+    points.push(r * Math.sin(a), y, r * Math.cos(a))
+    tones.push(tone, tone, tone)
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2,
+      k = i * 4 + 1,
+      j = i === 3 ? 1 : k + 4
+    ring(a - Math.PI / 4, 0.37, 0.06, 0.68)
+    ring(a - 0.45, 1.12, 0.42, 1)
+    ring(a, 1.36, 0.22, 0.94)
+    ring(a + 0.45, 1.12, 0.48, 1)
+    faces.push(0, k, j, k, k + 1, k + 2, k, k + 2, j, j, k + 2, k + 3)
+  }
+  bud.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  bud.setAttribute('color', new T.Float32BufferAttribute(tones, 3))
+  bud.setIndex(faces)
+  bud.computeVertexNormals()
+  return bud
+}
+
 // A45587S is a close June view. The three urns carry loose sprays of
 // dark leaves and small pale flower heads. Slight trails over the rims
 // are most legible against the largest vessel.
@@ -164,7 +192,8 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
   })
   const material = new T.MeshStandardMaterial({ roughness: 0.74 })
   const stalk = new T.CylinderGeometry(0.7, 1, 1, 4, 1, true)
-  const bud = new T.OctahedronGeometry(1)
+  const bud = corolla()
+  const petals = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, side: T.DoubleSide })
   const batches = new Map<T.BufferGeometry, { m: T.Matrix4[]; c: number[] }>()
   const q = new T.Object3D()
   const color = new T.Color()
@@ -189,38 +218,35 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
     add(stalk, 0x5b6334)
   }
   function flower(p: T.Vector3, w: number, a: number, tint: number) {
-    for (let i = 0; i < 4; i++) {
-      const t = a + Math.PI * i * 0.5
-      q.position.set(p.x + w * 0.48 * Math.cos(t), p.y + 0.002 * i, p.z + w * 0.48 * Math.sin(t))
-      q.rotation.set(Math.cos(a) * 0.51, t, 0.716, 'YXZ')
-      q.scale.set(0.76 * w, 0.37 * w, w)
-      add(bud, tint)
-    }
+    q.position.copy(p)
+    q.rotation.set(0.59 + 0.46 * Math.sin(3 * a), a, 0.39 * Math.cos(a), 'YXZ')
+    q.scale.setScalar(w)
+    add(bud, tint)
   }
   for (const z of [122.56, 126.73, 132.8]) {
     const base = new T.Vector3(43.445, 1.863, z)
     for (let j = 0; j < 26; j++) {
       const a = j * 2.4 + z,
         over = j > 17,
-        r = over ? 0.292 : 0.061 + j * 0.0117,
-        h = over ? 0.179 : 0.513 - j * 0.018 + 0.061 * Math.cos(a * 3),
+        r = over ? 0.266 : 0.061 + j * 0.008,
+        h = over ? 0.173 : 0.462 - j * 0.014 + 0.072 * Math.cos(a * 3) + 0.038 * Math.sin(a + z),
         end = base.clone().add(new T.Vector3(r * Math.cos(a), h, r * Math.sin(a)))
       stem(base, end, 0.004)
       const tip = end
         .clone()
-        .add(new T.Vector3(0.119 * Math.cos(a), over ? -0.093 : 0.062, 0.119 * Math.sin(a)))
+        .add(new T.Vector3(0.108 * Math.cos(a), over ? -0.059 : 0.089, 0.109 * Math.sin(a)))
       stem(end, tip, 0.0031)
-      leaves(end.x, end.y - 0.049, end.z, 0.241, a, over ? 1.113 : 0.33, 0.49)
-      leaves(tip.x, tip.y - 0.063, tip.z, 0.18, a + 1.79, 0.61, 0.798)
-      if (over) {
+      leaves(end.x, end.y - 0.049, end.z, 0.196, a, over ? 1.113 : 0.33, 0.406)
+      leaves(tip.x, tip.y - 0.063, tip.z, 0.163, a + 1.79, 0.61, 0.685)
+      if (over && Math.sin(a + z * 0.14) > -0.31) {
         const droop = tip
           .clone()
           .add(new T.Vector3(0.075 * Math.cos(a), -0.114 - 0.089 * Math.sin(3 * a), 0.075 * Math.sin(a)))
         stem(tip, droop, 0.0029)
-        leaves(droop.x, droop.y + 0.038, droop.z, 0.188, a + 0.31, 0.104, 0.545)
+        leaves(droop.x, droop.y + 0.038, droop.z, 0.139, a + 0.31, 0.104, 0.545)
       }
-      if (j % 3 !== 0) {
-        flower(tip, 0.026, a, 0xf2e3c3)
+      if (j < 12 || j === 15) {
+        flower(tip, 0.025, a, 0xf2e3c3)
         flower(end, 0.019, a + 0.57, 0xe0d7b7)
       }
     }
@@ -243,15 +269,20 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
             x + 0.051 * Math.cos(a + l),
             y + 0.04 * Math.sin(t * 2.7 + l) + 0.021,
             z + 0.052 * Math.cos(a + l * 7),
-            k > 4 ? 0.422 : 0.349,
-            a + l * 1.54,
-            0.86 + 0.38 * Math.cos(t + k),
-            k >= 6 ? 0.176 : 0.565,
+            k > 4 ? 0.337 : 0.258,
+            a + l * 1.833,
+            1.05 + 0.32 * Math.cos(t + k),
+            k >= 6 ? 0.23 : 0.58,
           )
         if (k === 5 || k === 7) {
-          const top = new T.Vector3(x, y + 0.063, z)
+          const top = new T.Vector3(x, y + 0.119 + 0.034 * Math.sin(a * 3.47), z)
           stem(new T.Vector3(x, y - 0.011, z), top, 0.002)
-          flower(top, 0.018, a, k === 5 ? 0xb9afb7 : 0x7a423b)
+          flower(top, 0.026, a, k === 5 ? 0x998fa2 : 0x872c1e)
+          if (k === 5 || j % 2 === 0) {
+            const tip = top.clone().add(new T.Vector3(0.046 * Math.sin(a), 0.032, 0.046 * Math.cos(a)))
+            stem(top, tip, 0.0016)
+            flower(tip, 0.019, a + 1.1, k === 5 ? 0xa69bbb : 0x712920)
+          }
         }
       }
     }
@@ -265,13 +296,13 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
       const a = t + j * 1.257,
         dx = x + 0.096 * Math.cos(a),
         z = 121.52 + 0.266 * Math.sin(a),
-        height = 1.28 + 0.103 * Math.sin(t * 3.41) + 0.07 * Math.cos(a)
+        height = 1.19 + 0.157 * Math.sin(t * 3.41) + 0.086 * Math.cos(a) + 0.098 * Math.sin(t * 0.39)
       leaves(dx, height - 0.367, z, 0.742, a, 0.22, 0.484)
       leaves(dx, height - 0.124, z, 0.594, a + 0.721, 0.834, 0.703)
     }
     for (let j = 0; j < 3; j++) {
       const z = 122.34 + j * 0.157,
-        y = 0.592 + 0.081 * Math.sin(t * 3 + j),
+        y = 0.537 + 0.14 * Math.sin(t * 3 + j) + 0.063 * Math.cos(t * 0.34),
         a = t + j * 1.731
       leaves(x, y - 0.147, z, 0.428, a, 0.856, 0.655)
       const p = new T.Vector3(x, y, z)
@@ -287,14 +318,35 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
       const a = t + i * 1.23
       leaves(
         34.21 + i * 0.204 + 0.069 * Math.cos(a),
-        0.166 + 0.099 * Math.sin(t * 3.237 + i),
+        0.123 + 0.062 * Math.sin(t * 3.237 + i),
         z + 0.051 * Math.sin(a),
-        0.529,
+        0.423 + 0.084 * Math.sin(a * 2.39),
         a,
         0.53,
         0.427,
       )
     }
+  }
+  // Scatter short tufts on the turf beside the single chair. Use
+  // a separate seed to keep the street layout independent.
+  let seed = 45587
+  function scatter() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (let i = 0; i < 1280; i++) {
+    const f = scatter(),
+      a = 2 * Math.PI * scatter(),
+      x = 35.67 + (0.62 + 0.57 * f) * scatter()
+    leaves(
+      x,
+      0.023,
+      123.03 + 9.42 * f,
+      0.11 + 0.078 * scatter(),
+      a,
+      1.13 + 0.31 * scatter(),
+      0.54 + 0.58 * scatter(),
+    )
   }
   for (const p of pomonePots)
     for (let i = 0; i < 38; i++) {
@@ -312,7 +364,7 @@ export function gardenFinish(scene: T.Scene, atlas: T.Texture, stucco: T.MeshSta
     }
   const cull = staticBatches()
   for (const [g, list] of batches) {
-    const mesh = new T.InstancedMesh(g, g === spray ? mat : material, list.m.length)
+    const mesh = new T.InstancedMesh(g, g === spray ? mat : g === bud ? petals : material, list.m.length)
     for (let i = 0; i < list.m.length; i++) {
       mesh.setMatrixAt(i, list.m[i])
       mesh.setColorAt(i, color.setHex(list.c[i]))

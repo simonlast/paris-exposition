@@ -21,7 +21,7 @@ const landing = foot + count * tread,
   pale = 0xe6d9c5,
   rim = 0xf4e9d7,
   earth = 0x53463a,
-  rail = 0x825138
+  rail = 0x644736
 
 // The flared lip, short neck, full belly and narrow foot are particularly
 // clear on the right of A45587S. Continue the profile inside the open rim.
@@ -30,9 +30,11 @@ function vessel() {
     [0, 0],
     [0.24, 0],
     [0.24, 0.048],
+    [0.231, 0.057],
     [0.215, 0.075],
     [0.35, 0.115],
-    [0.455, 0.225],
+    [0.428, 0.156],
+    [0.486, 0.263],
     [0.51, 0.4],
     [0.516, 0.55],
     [0.485, 0.73],
@@ -40,14 +42,15 @@ function vessel() {
     [0.343, 1.052],
     [0.325, 1.14],
     [0.36, 1.183],
-    [0.36, 1.225],
+    [0.36, 1.216],
+    [0.351, 1.225],
     [0.314, 1.225],
     [0.286, 1.143],
     [0, 1.11],
   ]
   return new LatheGeometry(
     profile.map(([r, y]) => new Vector2(r, y)),
-    20,
+    28,
   )
 }
 
@@ -56,7 +59,7 @@ function urn(z: number, plinth = 0) {
     base = curb + plinth,
     height = 1 - plinth / 1.225
   if (plinth) box(x, curb, z, 0.64, plinth, 0.62, pale)
-  relief('pomone-vessel', vessel, x, base, z, 1, height, 1, 0xd6cbb6)
+  relief('pomone-vessel', vessel, x, base, z, 1, height, 1, 0xbeb19a)
   const soil = base + 1.114 * height
   relief(
     'urn-earth',
@@ -121,7 +124,7 @@ function stair() {
       span = Math.abs(end - z),
       mid = (end + z) / 2
     box(landing + 0.42, terrace, mid, 0.84, curb - terrace, span, pale)
-    box(42.49, 0.117, mid, 1.492, 0.312, span, 0x617044, 0, 0, 0.396)
+    box(42.49, 0.117, mid, 1.492, 0.312, span, 0x4c5b32, 0, 0, 0.396)
     box(42.27, 0, mid, 0.5, 0.243, span, 0x53633c)
     box(42.82, 0, mid, 0.6, 0.422, span, 0x53633c)
     box(41.79, 0, mid, 0.135, 0.171, span, pale)
@@ -275,6 +278,25 @@ export function pomoneGarden(scene: Scene, leaves: Texture, stucco: MeshStandard
   // Raised return at the far left of A45587S.
   box(35.298, 0, 121.489, 1.236, 0.687, 2.796, pale)
   box(35.298, 0.687, 121.489, 1.249, 0.021, 2.813, rim)
-  box(34.817, 0, 127.92, 1.897, 0.053, 10.03, 0x687542)
+  box(34.817, 0, 127.92, 1.897, 0.026, 10.03, 0x52602f)
+  // At the apron the turf runs diagonally to the paving. Floor rays
+  // through (465,1634) and (708,1801) of A45587S bound the visible strip.
+  relief(
+    'pomone-turf',
+    () => {
+      const g = new BoxGeometry(),
+        p = g.attributes.position
+      for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) < 0 ? 0 : 0.875 + 0.6 * p.getZ(i))
+      g.computeVertexNormals()
+      return g
+    },
+    35.75,
+    0.009,
+    127.74,
+    1,
+    0.018,
+    9.54,
+    0x556130,
+  )
   gardenFinish(scene, leaves, stucco)
 }

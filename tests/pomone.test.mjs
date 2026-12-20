@@ -50,7 +50,7 @@ test('Walk between the gallery piers without passing through them', () => {
 })
 
 test('Walk around the chairs, not through the bed or solitary seat', async () => {
-  const { pomoneSeats } = await import('../src/pomoneSeats.ts')
+  const { pomoneSeats, pomoneTree } = await import('../src/pomoneSeats.ts')
   for (const [x, z] of pomoneSeats) {
     assert.equal(walkable(x, z), false)
     assert.equal(groundHeight(x, z), x > 43 ? 0.634 : 0)
@@ -58,7 +58,8 @@ test('Walk around the chairs, not through the bed or solitary seat', async () =>
   }
   for (let z = 123.2; z < 128; z += 0.05) assert.equal(walkable(40.81, z), true)
   for (let x = 36; x < 41.15; x += 0.05) assert.equal(walkable(x, 122.56), false)
-  assert.equal(walkable(59.82, 101.92), false)
+  assert.equal(walkable(pomoneTree.x, pomoneTree.z), false)
+  assert.equal(walkable(59.82, 101.92), true, 'retired tree position still blocked')
 })
 
 test('Pomone approach crosses the reflection boundary, clearing the clipped standards and beds', async () => {
