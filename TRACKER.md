@@ -12,7 +12,12 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 ### M45–M46 · Gallery, west bank and garden
 
+[Live comparisons](https://simonlast.org/paris-exposition/index.html?v=6dedeb639f00#0,70,94,29,-37,-11,1,-1,comparisons&build=6dedeb639f00&vp=1260x810x1x0) · [Pomone upper folds](https://simonlast.org/paris-exposition/index.html?v=6dedeb639f00#0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S%2C8%2C0.487%2C0.412&build=6dedeb639f00&vp=1260x810x1x0) · [Frame timing](research/reviews/M45-motion.md)
+
+Zero of ten scenes accepted. The [register](FEEDBACK.md) has 24 open, 27 in progress and one awaiting recheck, excluding 15 earlier reminders. A single issue can affect several views. The next checks are the western passage, Pomone inner lobes, the landing across the river and canopy structure. Recheck the shops, both British views and Primavera as complete scenes after the shared changes.
+
 - [x] Recheck the [incised stone](research/delza-cuts.md), [upper folds](research/reviews/M45-folds.md) and [rolled bronze](research/bridge-survey/cartouche/rim.md). Retain the physical checks as well as the case views.
+- [x] Verify M45 on GitHub Pages. Ten direct links, desktop and touch journeys, both grid sizes and all twenty paired camera departures passed.
 - [x] Verify three probes and both browser journeys locally on the changed build. Record [limitations of the pane fit](research/reviews/M45-pane-review.md).
 - [ ] Q01. Check the projecting key against the portal joints and return from both banks.
 - [ ] Q06 and I01. Resolve stationary landing roofs and separate craft in Rol and Léon before adding hulls.

@@ -45,7 +45,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
-| Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | Inspect the passage separately from the river arch. Measure the proud stone, joints, lines and cast shadow in an oblique view. | Open |
+| Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | The first local projecting block left a gap. Test continuity through the bore and compare the width of the two neighbouring stones with the key in a frontal view. The oblique view alone hid an oversized left neighbour. | In progress |
 | Q02 | Boat steps flicker strongly during movement. Eliminate flicker everywhere. | Check the nine tread caps and landing from 751, sideways, backing up and approaching. Search the other vessels for coincident surfaces. | In progress |
 | Q03 | The sculpture at the apex of the bridge is wrong. | [M45 double lip](research/bridge-survey/cartouche/rim.md). The surrounding figures and smaller scrolls still need reconstruction against both banks. | In progress |
 | Q04 | Street level looks artificial. | Check height, paving breakup, seams, wear, curb and shadow contact from the photographed view and ground level. | Open |
@@ -111,9 +111,9 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | H07 | Everything looked too perfect. Lighting, stone texture and air lacked photographic realism. Early colour technology may shift hues. | Check exposure, texture scale, sky movement, late summer afternoon light and atmosphere across views. Do not reproduce scan grain as material. |
 | H08 | Ground needs actual depth and grit. River water should look realistic. | Review visible wear, shadows, the curb in G05 and moving water from bridge and bank. |
 | H09 | Shadows jump while walking backward from DELZA. Reflections in the glass jitter. | Recheck the original backward route, pure turns, small lateral steps and camera departures. Retain motion probes. |
-| H10 | Walking has jitter and dropped frames. | [M39](research/reviews/M39-M5.md#integrated-scene-dfdf62fedbbe) missed the avenue and river budgets. Follow the wall and diagonal controls separately, including the first change of caption. |
+| H10 | Walking has jitter and dropped frames. | [M45](research/reviews/M45-motion.md) missed the diagonal, avenue, crossing and river budgets even with other renders stopped. Keep the cold approach and frame completion times separate. |
 | H11 | Prioritize a stunning result and prove it runs smoothly on the actual M5. Broad compatibility, phones and old laptops are outside the performance target. | Test the real Metal adapter at fixed quality, include sustained turns and a visible browser check. Compare fine detail against native rendering. Distinguish display, frame starts, GPU work and completion. |
-| H11 | Foliage looks stiff and sparse. Paris in summer should feel lush, with occasional light breezes. | Recheck species, canopy volume, motion, contact and self-shadow. Keep simulated people out for now. |
+| H15 | Foliage looks stiff and sparse. Paris in summer should feel lush, with occasional light breezes. | Recheck species, canopy volume, motion, contact and self-shadow. Keep simulated people out for now. |
 | H12 | The hand-built statue was an obvious facsimile. | Check separate native silhouettes, landmarks, unseen angles and material, including poor scores. |
 | H13 | Most of the ten comparisons still lack detail and convincing realism. | All ten remain open. Require photographic and aesthetic critique in three rounds and keep the human comparison grid separate from analysis tools. |
 | H14 | New references belong in a future comparison set. | Keep accession, full resolution where available, rights, related camera and intended measurement. Separate later controls and unregistered views from graded cameras. |
