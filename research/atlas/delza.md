@@ -21,3 +21,5 @@ The fitted [door section](../bridge-survey/delza-door.md) uses a 46° recess. Th
 [Door](../../src/delza.ts) · [Rod and fabric](../../src/drapery.ts) · [Letter paths](../../src/lettering.ts) · [Jamb section](../../src/jamb.ts) · [Door tests](../../tests/matches.test.mjs) · [Jamb tests](../../tests/jamb.test.mjs)
 
 Check D01–D08 and H04–H06 in the [register](../../FEEDBACK.md). Inspect the hinge side, then walk backwards. Reject a visible gap, crossing glass, changing wire attachment or a falsely raised letter even when the face-on contours match.
+
+D08 tests the [mixed finish](../bridge-survey/soffit/README.md) with an 8 mm rounded crest only on the main pale branch. Pigment shapes remain visible across it. The exposed red field reads too cleanly in the current side view.

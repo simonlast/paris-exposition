@@ -5,7 +5,7 @@ Run from the project root. Requires PyMuPDF, Pillow and NumPy.
 from pathlib import Path
 import numpy as np
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageFilter
 
 source = Path(__file__).with_name('soffit.svg')
 target = Path('src/soffitPaint.webp')
@@ -33,4 +33,13 @@ def row(j):
     return left + (right-left)*(x-ix)[:,:,None]
 line = row(iy)
 out = line + (row(np.minimum(iy+1,size[1]-1))-line)*(y-iy)[:,:,None]
-Image.fromarray(np.rint(out).astype('uint8')).save(target, quality=94, method=4)
+# Earth pigments on a light ground. Lift the deepest fills and lower
+# chroma, preserving tonal separation between the flowers and field.
+grey = out @ np.array([.2126, .7152, .0722])
+out = 35 + .86 * grey[:,:,None] + .66 * (out - grey[:,:,None])
+# A few millimetres of soft broken boundary, with low frequency changes
+# in coverage. No shadow or specular highlights in the paint layer.
+coverage = 1 + .029 * edge() + .012 * rng.standard_normal(grey.shape)
+out *= coverage[:,:,None]
+paint = Image.fromarray(np.clip(np.rint(out), 0, 255).astype('uint8'))
+paint.filter(ImageFilter.GaussianBlur(1.24)).save(target, quality=94, method=4)

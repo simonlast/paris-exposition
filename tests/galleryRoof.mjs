@@ -43,7 +43,8 @@ export function checkGalleryRoof(scene) {
       return [0.22 - q.distanceTo(p), q]
     }
     for (const [s, w, d] of [
-      [1.12, 0, 0.025],
+      [1.12, 0.2, 0.025],
+      [1.12, 0, side < 0 ? 0.03 : 0.0325],
       [1.12, 0.655, 0.054],
       [1.12, 0.689, 0.074],
       [1.12, 0.77, 0.067],

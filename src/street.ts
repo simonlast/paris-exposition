@@ -1,3 +1,4 @@
+import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
@@ -156,20 +157,6 @@ function arc(w: number, y: number, rise: number) {
 }
 const panel = carving(),
   scroll = carving('scroll')
-// Pigment on the bottom face of a solid recessed board. The two
-// approaches read upright in A45530 and A47154, so turn the UVs at
-// the crown. The lower crossbar truncates the repeated painted tile.
-function paintedBoard(direction: number, visible = 1) {
-  const shape = new T.BoxGeometry()
-  shape.name = 'Painted soffit'
-  const { position, normal, uv } = shape.attributes
-  for (let i = 0; i < position.count; i++) {
-    if (normal.getY(i) > -0.99) uv.setXY(i, 0, 0)
-    else
-      uv.setXY(i, 0.5 + direction * position.getZ(i), 1 - (0.5 + direction * position.getX(i)) * visible)
-  }
-  return shape
-}
 const ceilingArt = [paintedBoard(-1), paintedBoard(1), paintedBoard(1)]
 const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt[1], paintedBoard(1, 6 / 7)]
 const smallPanel = folding(new T.PlaneGeometry(1, 1, 96, 60))

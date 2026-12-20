@@ -1,7 +1,7 @@
 import * as T from 'three'
 import pigmentURL from './soffitPaint.webp?url'
 
-export const soffitRed = 0x844f40
+export const soffitRed = 0x956b5c
 
 // Surface pigment only. The rails, slab setback and shadows belong to the soffit.
 export async function createSoffitPaint() {
