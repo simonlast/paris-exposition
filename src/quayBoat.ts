@@ -60,7 +60,7 @@ function canopy() {
   // to carry the slack along the hanging edge.
   // Extra endpoints close the UV seam. X counts fringe intervals,
   // Y measures height above the scalloped bottom in metres.
-  const uv = Array.from({ length: 31 * 2 }, (_, i) => (i % 2 ? 0.35 : 0))
+  const uv: number[] = Array.from({ length: 31 * 2 }, (_, i) => (i % 2 ? 0.35 : 0))
   for (let j = 0; j <= 20; j++) {
     const y = 0.089 - 0.013 * (j % 2)
     add((j % 20) * step, 1 - 0.012 * (j % 2), y, 0.09)

@@ -1,4 +1,5 @@
 import type { Scene } from 'three'
+import { bridgeKey } from './bridgeKey.ts'
 import { bridgeIron } from './bridgeIron.ts'
 import { drift } from './bridgeSurvey.ts'
 import { deck, deckSlope, pylons } from './model.ts'
@@ -54,6 +55,7 @@ export function bridge(scene: Scene) {
     box(0, y + 0.005, z + 1, 15, 0.016, 2.04, 0xb6a48d, 0, deckSlope(z + 1))
   }
   bridgeIron(scene)
+  bridgeKey(scene)
 
   for (const { x, z, rot } of pylons)
     group(x, 0, z, rot, () => {

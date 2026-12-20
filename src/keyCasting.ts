@@ -1,0 +1,962 @@
+import * as T from 'three'
+
+// West only. In the survey frame, tuples read south, elevation, and
+// westward relief beyond X = −20 m. See bridge-survey/cartouche.
+type Pair = [number, number]
+type Site = [number, number, number]
+type Knot = [number, number, number, number, number?]
+const bronze = 0x453e3d,
+  edge = 0x5f5450
+const gold = 0xddaf56,
+  bright = 0xf5cf79,
+  shade = 0xb98a45
+const { sin, cos, PI } = Math
+
+function casting() {
+  const vertices: number[] = [],
+    colors: number[] = [],
+    indices: number[] = []
+  const tone = new T.Color()
+  function vertex([z, y, w]: Site, c: number) {
+    const i = vertices.length / 3
+    vertices.push(-20 - w, y, z)
+    tone.setHex(c)
+    colors.push(tone.r, tone.g, tone.b)
+    return i
+  }
+  function loft(rows: Site[][], c: number) {
+    const sides = rows[0].length
+    let start = vertices.length / 3
+    for (const row of rows) {
+      const next = vertices.length / 3
+      for (const p of row) vertex(p, c)
+      if (next === start) continue
+      for (let i = 0; i < sides; i++) {
+        const j = (i + 1) % sides
+        indices.push(start + i, start + j, next + i, next + i, start + j, next + j)
+      }
+      start = next
+    }
+    for (const end of [0, rows.length - 1]) {
+      const pts = rows[end],
+        center: Site = [0, 0, 0]
+      for (const p of pts) for (let i = 0; i < 3; i++) center[i] += p[i] / sides
+      const a = vertex(center, c),
+        base = start - (rows.length - 1 - end) * sides
+      for (let i = 0; i < sides; i++) {
+        const p = base + i,
+          q = base + ((i + 1) % sides)
+        indices.push(a, end ? p : q, end ? q : p)
+      }
+    }
+  }
+  function sweep(path: Knot[], c: number, n = 8) {
+    loft(
+      path.map(([u, y, w, r, d = r], i) => {
+        const a = path[Math.max(0, i - 1)],
+          b = path[Math.min(path.length - 1, i + 1)]
+        const theta = Math.atan2(b[1] - a[1], b[0] - a[0])
+        return Array.from({ length: n }, (_, j): Site => {
+          const angle = (2 * PI * j) / n
+          return [u - sin(theta) * r * cos(angle), y + cos(theta) * r * cos(angle), w + d * sin(angle)]
+        })
+      }),
+      c,
+    )
+  }
+  // The two frontal traces run clockwise. Rows extend from the
+  // concealed back towards the river.
+  function panel(outline: Pair[], z: number, y: number, slope: number, rows: Pair[], c: number) {
+    loft(
+      rows.map(([r, w]) =>
+        outline
+          .map(([u, h]): Site => [z + (u - z) * r, y + (h - y) * r, w + (y - h) * r * slope])
+          .reverse(),
+      ),
+      c,
+    )
+  }
+  function build() {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    g.setIndex(indices)
+    g.computeVertexNormals()
+    return g
+  }
+  return { sweep, panel, loft, build }
+}
+type Studio = ReturnType<typeof casting>
+
+// Measured front outline in c10. The rear sinks into the existing
+// cornice. The gradient in depth follows the b2 prow and stern.
+const field: Pair[] = [
+  [1.175, 1.794],
+  [1.377, 1.944],
+  [1.909, 2.122],
+  [2.498, 2.163],
+  [2.775, 2.055],
+  [3.064, 1.904],
+  [3.184, 1.697],
+  [3.142, 1.44],
+  [2.991, 1.274],
+  [2.861, 1.178],
+  [2.534, 1.107],
+  [1.929, 1.066],
+  [1.627, 1.104],
+  [1.447, 1.191],
+  [1.268, 1.322],
+  [1.172, 1.494],
+]
+function mount({ sweep, panel }: Studio) {
+  panel(
+    field,
+    2.18,
+    1.615,
+    0.15,
+    [
+      [0.78, 0.29],
+      [1.03, 0.46],
+      [1.056, 0.54],
+      [1.05, 0.604],
+      [0.96, 0.646],
+    ],
+    bronze,
+  )
+  panel(
+    field,
+    2.18,
+    1.615,
+    0.15,
+    [
+      [0.98, 0.584],
+      [1, 0.62],
+      [0.967, 0.667],
+      [0.877, 0.686],
+      [0.72, 0.704],
+      [0.57, 0.722],
+      [0.39, 0.732],
+      [0.24, 0.745],
+      [0.1, 0.75],
+    ],
+    gold,
+  )
+
+  // The two eyes have distinct heights. Each turn goes back into the
+  // shoulder of the backing. The rear fixing itself cannot be seen.
+  for (const s of [-1, 1]) {
+    const north = s < 0
+    const z = north ? 1.254 : 3.178,
+      y = north ? 0.781 : 0.818,
+      w = north ? 0.953 : 0.93
+    const roll: Knot[] = [
+      [z - s * 0.014, 1.495, 0.5, 0.085, 0.108],
+      [z + s * 0.026, 1.326, 0.55, 0.113, 0.191],
+      [z - s * 0.04, 1.183, 0.601, 0.139, 0.21],
+      [z - s * 0.157, 1.057, 0.662, 0.115, 0.194],
+    ]
+    for (let i = 0; i <= 20; i++) {
+      const a = 2.71 + (i * PI) / 10,
+        r = 0.226 - 0.00972 * i
+      roll.push([
+        z + s * r * cos(a),
+        y + r * sin(a),
+        w - 0.141 - 0.051 * (1 - i / 20),
+        0.077 - 0.00196 * i,
+        0.191 - 0.003 * i,
+      ])
+    }
+    sweep(roll, bronze, 10)
+    // The outboard ridge rolls forward towards the eye. The wider
+    // shoulder merges into the edge of the shield.
+    sweep(
+      roll
+        .slice(0, 16)
+        .map(([u, h, d, r], i): Knot => [
+          u - s * 0.029,
+          h + 0.012,
+          d + (i === 0 || i === 15 ? 0.105 : 0.148),
+          r * (i === 0 || i === 15 ? 0.26 : 0.61),
+          0.048,
+        ]),
+      edge,
+      6,
+    )
+    sweep(
+      [
+        [z - s * 0.073, 1.427, 0.593, 0.138, 0.134],
+        [z - s * 0.087, 1.249, 0.603, 0.163, 0.125],
+        [z - s * 0.227, 1.106, 0.639, 0.158, 0.152],
+        [z - s * 0.287, 0.97, 0.648, 0.121, 0.145],
+        [z - s * 0.223, 0.838, 0.647, 0.068, 0.092],
+      ],
+      bronze,
+      7,
+    )
+    sweep(
+      [
+        [z - 0.066, y, w - 0.117, 0.037, 0.078],
+        [z, y, w - 0.077, 0.07, 0.079],
+        [z + 0.066, y, w - 0.117, 0.037, 0.078],
+      ],
+      edge,
+    )
+  }
+  for (const sign of [-1, 1]) {
+    // The returns roll in beneath the oars, catching the light on their edges.
+    const u = 2.191 + 0.36 * sign
+    sweep(
+      [
+        [u - 0.056 * sign, 0.413, 0.79, 0.033],
+        [u, 0.398, 0.76, 0.062, 0.071],
+        [u + 0.042 * sign, 0.482, 0.746, 0.055],
+        [u + 0.031 * sign, 0.658, 0.74, 0.045],
+        [u + 0.004 * sign, 0.851, 0.76, 0.063],
+        [u + 0.064 * sign, 1.024, 0.756, 0.071],
+        [u + 0.167 * sign, 1.102, 0.714, 0.051],
+      ],
+      bronze,
+    )
+  }
+  // Projecting apron and rolled lower return.
+  panel(
+    [
+      [1.715, 1.13],
+      [2.684, 1.132],
+      [2.595, 0.78],
+      [2.617, 0.403],
+      [2.347, 0.505],
+      [2.19, 0.548],
+      [2.02, 0.5],
+      [1.776, 0.415],
+      [1.788, 0.82],
+    ],
+    2.19,
+    0.812,
+    -0.02,
+    [
+      [0.9, 0.405],
+      [1, 0.634],
+      [0.985, 0.728],
+      [0.8, 0.756],
+    ],
+    bronze,
+  )
+  sweep(
+    [
+      [1.788, 0.413, 0.705, 0.029],
+      [1.835, 0.408, 0.766, 0.063],
+      [1.923, 0.436, 0.76, 0.046],
+      [2.072, 0.51, 0.784, 0.042],
+      [2.18, 0.54, 0.801, 0.039],
+      [2.291, 0.517, 0.802, 0.04],
+      [2.444, 0.432, 0.781, 0.047],
+      [2.542, 0.399, 0.769, 0.06],
+      [2.598, 0.421, 0.735, 0.026],
+    ],
+    edge,
+  )
+  // Bronze throat between the lower apron and the six-pointed rosette.
+  sweep(
+    [
+      [2.177, 0.226, 0.475, 0.094, 0.104],
+      [2.184, 0.344, 0.499, 0.122, 0.099],
+      [2.183, 0.417, 0.518, 0.134, 0.13],
+      [2.18, 0.525, 0.539, 0.184, 0.163],
+      [2.18, 0.615, 0.557, 0.185, 0.165],
+    ],
+    bronze,
+    10,
+  )
+  // Folded bronze lip under the seven blades. Oblique b2 shows
+  // separate uneven folds turning towards the centre of the apron.
+  for (const s of [-1, 1]) {
+    const turn = (u: number) => 2.226 + s * u
+    sweep(
+      [
+        [turn(0.423), 0.93, 0.706, 0.042],
+        [turn(0.359), 0.894, 0.758, 0.067],
+        [turn(0.211), 0.836, 0.792, 0.079],
+        [turn(0.111), 0.805, 0.808, 0.082],
+        [turn(0.036), 0.757, 0.802, 0.073],
+        [turn(0.048), 0.687, 0.766, 0.032],
+      ],
+      bronze,
+      7,
+    )
+    for (const t of [0.153, 0.296]) {
+      sweep(
+        [
+          [turn(t - 0.098), 0.773, 0.788, 0.022],
+          [turn(t - 0.021), 0.864, 0.822, 0.049],
+          [turn(t + 0.02), 0.887, 0.848, 0.038],
+          [turn(t + 0.058), 0.869, 0.879, 0.027],
+          [turn(t + 0.066), 0.836, 0.891, 0.012],
+        ],
+        edge,
+        6,
+      )
+    }
+  }
+  // Six alternating points and valleys traced above the lower rib edge.
+  const seed: Pair[] = [
+    [2.165, 0.378],
+    [2.288, 0.242],
+    [2.596, 0.329],
+    [2.445, 0.06],
+    [2.545, -0.222],
+    [2.284, -0.186],
+    [2.179, -0.422],
+    [2.045, -0.207],
+    [1.807, -0.227],
+    [1.889, 0.043],
+    [1.755, 0.292],
+    [2.027, 0.233],
+  ]
+  panel(
+    seed,
+    2.19,
+    0.035,
+    0,
+    [
+      [0.82, 0.29],
+      [1, 0.439],
+      [0.93, 0.493],
+      [0.66, 0.501],
+      [0.46, 0.522],
+    ],
+    shade,
+  )
+  for (let i = 0; i < 12; i += 2) {
+    const [u, h] = seed[i]
+    const [u1, v1] = seed[i + 1]
+    const mid = (u1 + u) / 2,
+      hmid = (v1 + h) / 2
+    sweep(
+      [
+        [2.2 + (u - 2.2) * 0.79, 0.04 + (h - 0.04) * 0.79, 0.525, 0.019],
+        [mid, hmid, 0.523, 0.034],
+        [u1, v1, 0.537, 0.045, 0.036],
+        [2.2 + (u1 - 2.2) * 0.66, 0.04 + (v1 - 0.04) * 0.66, 0.535, 0.018],
+      ],
+      gold,
+      6,
+    )
+    sweep(
+      [
+        [2.19, 0.035, 0.5, 0.056],
+        [(u + 2.19) / 2, (h + 0.035) / 2, 0.516, 0.079, 0.058],
+        [2.19 * 0.19 + u * 0.81, 0.035 * 0.19 + h * 0.81, 0.509, 0.049, 0.048],
+        [u, h, 0.459, 0.011],
+      ],
+      gold,
+      6,
+    )
+  }
+  const petals: Pair[] = Array.from({ length: 48 }, (_, i) => {
+    const a = (PI * i) / 24,
+      r = i % 2 ? 0.136 : 0.173
+    return [2.203 + r * sin(a), 0.048 + r * cos(a)]
+  })
+  panel(
+    petals,
+    2.203,
+    0.048,
+    0,
+    [
+      [0.85, 0.482],
+      [1, 0.538],
+      [0.94, 0.556],
+      [0.74, 0.586],
+      [0.63, 0.576],
+      [0.29, 0.595],
+      [0.18, 0.603],
+    ],
+    shade,
+  )
+}
+
+// A flared shell rises behind the crown. The corrugations and rolled
+// mouths are visible in b2. Their hidden returns remain approximate.
+function shell({ loft, sweep }: Studio) {
+  const ribs = 6
+  const rows: Site[][] = []
+  for (const [h, spread, depth, amplitude] of [
+    [1.91, 0.37, 0.412, 0.022],
+    [2.074, 0.443, 0.483, 0.031],
+    [2.24, 0.498, 0.504, 0.039],
+    [2.423, 0.547, 0.487, 0.062],
+    [2.627, 0.643, 0.451, 0.085],
+    [2.795, 0.704, 0.452, 0.107],
+    [2.858, 0.681, 0.416, 0.095],
+    [2.942, 0.624, 0.381, 0.011],
+  ]) {
+    const front: Site[] = []
+    for (let i = 0; i <= 4 * ribs; i++) {
+      const t = i / (2 * ribs) - 1
+      const flute = 1 - Math.abs(cos((i * PI) / 4))
+      front.push([
+        2.172 + spread * t,
+        h + (h < 2 || h > 2.9 ? 0 : 0.084 * (0.45 - t * t)),
+        depth + (h < 2 || h > 2.9 ? -0.022 * t * t : 0.066 * t * t + amplitude * flute),
+      ])
+    }
+    const [lo, y] = front[0],
+      [hi] = front.at(-1)!
+    front.push([hi - 0.073, y, 0.231], [2.174, h, 0.186], [lo + 0.073, y, 0.231])
+    rows.push(front)
+  }
+  loft(rows, bronze)
+  for (let i = 0; i < ribs; i++) {
+    const k = (2 * i + 1) / ribs - 1
+    const z = 2.172 + 0.68 * k,
+      y = 2.871 + 0.139 * (0.45 - k * k)
+    const w = 0.454 + 0.093 * k * k
+    // The leaf curls out over its own shoulder. Section inclinations
+    // turn from vertical to almost horizontal around the rolled lip.
+    loft(
+      [
+        [0.073, -0.26, -0.028, 0.064, 0.056, 0.01],
+        [0.028, -0.101, 0.03, 0.089, 0.081, 0.32],
+        [0, 0.011, 0.078, 0.103, 0.072, 0.69],
+        [-0.023, 0.069, 0.146, 0.102, 0.047, 1.21],
+        [-0.046, 0.072, 0.209, 0.068, 0.029, 1.76],
+        [-0.06, 0.041, 0.239, 0.02, 0.013, 2.39],
+      ].map(([d, h, deep, radius, width, tilt]) =>
+        Array.from({ length: 8 }, (_, j): Site => {
+          const a = (-j * PI) / 4,
+            offset = width * sin(a)
+          return [z - k * d + radius * cos(a), y + h - offset * sin(tilt), w + deep + offset * cos(tilt)]
+        }),
+      ),
+      bronze,
+    )
+    sweep(
+      [
+        [z - 0.098, y - 0.022, w + 0.081, 0.027],
+        [z - 0.039, y + 0.029, w + 0.149, 0.038],
+        [z + 0.037, y + 0.027, w + 0.152, 0.033],
+        [z + 0.085, y - 0.011, w + 0.096, 0.018],
+      ],
+      edge,
+      6,
+    )
+  }
+
+  for (const s of [-1, 1]) {
+    const left = s < 0
+    const mirrored = (knots: Knot[]): Knot[] =>
+      knots.map(([z, y, w, r, d]) => [2.177 + s * z, y, w, r, d])
+    // Lower neck flares to either side over the gilt field.
+    sweep(
+      mirrored([
+        [0.334, 1.989, 0.465, 0.164, 0.173],
+        [0.434, 2.151, 0.502, 0.121, 0.165],
+        [0.476, 2.374, 0.472, 0.092, 0.133],
+        [0.529, 2.581, 0.431, 0.093, 0.139],
+        [0.721, 2.672, 0.379, 0.117, 0.122],
+        [0.888, 2.612, 0.332, 0.104, 0.109],
+        [0.993, 2.52, 0.303, 0.071, 0.082],
+        [1.058, 2.482, 0.288, 0.024, 0.059],
+      ]),
+      bronze,
+    )
+    sweep(
+      mirrored([
+        [0.42, 2.204, 0.565, 0.019],
+        [0.48, 2.382, 0.583, 0.038],
+        [0.521, 2.564, 0.546, 0.042],
+        [0.646, 2.703, 0.49, 0.056],
+        [0.783, 2.707, 0.459, 0.044],
+        [0.902, 2.598, 0.363, 0.017],
+      ]),
+      edge,
+      7,
+    )
+    // Each side springs out towards an open scroll. S eye depth
+    // is the only triangulated depth in the outer scrolls.
+    const z = left ? 0.864 : 3.54,
+      y = left ? 2.82 : 2.909
+    const roll: Knot[] = mirrored([
+      [0.657, 2.642, 0.379, 0.061],
+      [0.888, 2.719, 0.311, 0.084],
+      [1.027, 2.775, 0.247, 0.068],
+      [1.137, y - 0.12, 0.195, 0.054],
+    ])
+    for (let j = 0; j <= 17; j++) {
+      const a = -2.165 + j * 0.331,
+        r = 0.212 - 0.00825 * j
+      roll.push([
+        z + s * r * cos(a),
+        y + r * sin(a),
+        0.157 - 0.01 * j,
+        0.044 - 0.00088 * j,
+        0.059 - 0.0013 * j,
+      ])
+    }
+    sweep(roll, bronze, 7)
+    sweep(
+      [
+        [z + s * 0.043, y + 0.025, -0.003, 0.032],
+        [z, y + 0.018, 0.022, 0.05],
+        [z - s * 0.056, y + 0.016, 0.042, 0.033],
+        [z - s * 0.118, y - 0.054, 0.096, 0.025],
+        [z - s * 0.155, y - 0.134, 0.154, 0.029],
+      ],
+      edge,
+      7,
+    )
+    // Side spirals have a leaf-like lip over their inner shoulder.
+    sweep(
+      mirrored([
+        [0.818, 2.673, 0.318, 0.052],
+        [0.845, 2.778, 0.317, 0.076],
+        [0.797, 2.881, 0.342, 0.068],
+        [0.721, 2.91, 0.392, 0.053],
+        [0.651, 2.87, 0.453, 0.014],
+      ]),
+      bronze,
+      7,
+    )
+  }
+}
+
+export function keyCasting(includeShip = true) {
+  const metal = casting()
+  mount(metal)
+  shell(metal)
+  if (includeShip) ship(metal)
+  return metal.build()
+}
+
+// Paris galley. North is the prow, at the left of the frontal scan.
+function ship({ sweep, panel, loft }: Studio) {
+  // The raised rim arches beneath the mural crown. The shallow
+  // horizontal rules run behind both sails, interrupted by the hull.
+  sweep(
+    [
+      [1.491, 1.945, 0.538, 0.014],
+      [1.735, 2.031, 0.579, 0.022],
+      [1.981, 2.076, 0.607, 0.024],
+      [2.217, 2.098, 0.617, 0.028],
+      [2.45, 2.103, 0.603, 0.025],
+      [2.691, 2.031, 0.588, 0.021],
+      [2.87, 1.967, 0.562, 0.013],
+    ],
+    shade,
+    6,
+  )
+  for (let j = 0; j < 4; j++) {
+    const h = 1.768 + 0.052 * j
+    const d = 0.739 - (h - 1.61) * 0.15
+    sweep(
+      [
+        [1.309 + 0.089 * j, h - 0.061, d - 0.065, 0.008],
+        [1.466 + 0.073 * j, h - 0.024, d - 0.018, 0.011],
+        [1.93, h + 0.009, d + 0.011, 0.011],
+        [2.276, h + 0.028, d + 0.016, 0.012],
+        [2.7, h + 0.013, d + 0.004, 0.012],
+        [2.932 - 0.054 * j, h - 0.025, d - 0.023, 0.009],
+        [3.072 - 0.056 * j, h - 0.063, d - 0.075, 0.007],
+      ],
+      shade,
+      6,
+    )
+  }
+  // The curving gunwale projects above a heavier hull. Keep the seven
+  // measured blades independent through their lower arc.
+  sweep(
+    [
+      [1.439, 1.408, 0.725, 0.028, 0.048],
+      [1.548, 1.294, 0.761, 0.104, 0.1],
+      [1.793, 1.224, 0.79, 0.121, 0.122],
+      [2.117, 1.183, 0.812, 0.107, 0.143],
+      [2.462, 1.212, 0.807, 0.121, 0.117],
+      [2.759, 1.277, 0.77, 0.087, 0.102],
+      [2.937, 1.39, 0.735, 0.081, 0.091],
+      [2.983, 1.479, 0.71, 0.034, 0.046],
+    ],
+    shade,
+    10,
+  )
+  sweep(
+    [
+      [1.456, 1.383, 0.812, 0.042],
+      [1.636, 1.337, 0.876, 0.047],
+      [1.885, 1.289, 0.915, 0.035],
+      [2.176, 1.271, 0.937, 0.037],
+      [2.449, 1.291, 0.913, 0.036],
+      [2.668, 1.332, 0.866, 0.038],
+      [2.921, 1.392, 0.839, 0.045],
+    ],
+    bright,
+  )
+  const blades: Site[] = [
+    [1.968, 0.917, 0.983],
+    [2.094, 0.919, 1.013],
+    [2.212, 0.926, 1.01],
+    [2.339, 0.925, 1],
+    [2.464, 0.929, 0.982],
+    [2.58, 0.945, 0.961],
+    [2.696, 0.988, 0.919],
+  ]
+  for (const [z, y, w] of blades) {
+    const lift = Math.max(0, z - 2.35) * 0.158
+    const head = 1.228 + 0.235 * (z - 2.2) ** 2
+    sweep(
+      [
+        [z - 0.135, head + 0.008, w + lift * 0.52 - 0.062, 0.031, 0.063],
+        [z - 0.126, head - 0.026, w + lift - 0.046, 0.036, 0.039],
+        [z - 0.118, head - 0.043, w + lift - 0.045, 0.031, 0.029],
+        [z - 0.1, head - 0.07, w + lift - 0.046, 0.015],
+        [z - 0.079, y + 0.139, w - 0.034, 0.022],
+        [z - 0.055, y + 0.111, w + lift * 0.69 - 0.03, 0.05, 0.021],
+        [z, y + 0.021, w - 0.014, 0.048, 0.022],
+        [z + 0.007, y, w - 0.02, 0.029, 0.016],
+      ],
+      bright,
+      6,
+    )
+  }
+  // Chased lilies on the striated ground and the prow finial.
+  function lily(z: number, y: number, w: number, size: number) {
+    function branch(path: Knot[]) {
+      sweep(
+        path.map(([u, h, d, r]) => [z + u * size, y + h * size, w + (d - 0.15 * h) * size, r * size]),
+        bright,
+        6,
+      )
+    }
+    branch([
+      [0, -0.52, 0, 0.015],
+      [0, -0.31, 0, 0.103],
+      [0, -0.13, 0, 0.066],
+      [0, 0.21, 0.024, 0.14],
+      [0, 0.38, 0.039, 0.095],
+      [0, 0.565, 0.013, 0.012],
+    ])
+    for (const s of [-1, 1])
+      branch([
+        [0, -0.27, 0.026, 0.051],
+        [s * 0.19, -0.021, 0.041, 0.069],
+        [s * 0.36, 0.049, 0.035, 0.102],
+        [s * 0.455, -0.02, 0.031, 0.077],
+        [s * 0.45, -0.14, 0.031, 0.059],
+        [s * 0.353, -0.179, 0.047, 0.014],
+      ])
+    branch([
+      [-0.212, -0.246, 0.04, 0.04],
+      [0, -0.246, 0.098, 0.061],
+      [0.212, -0.246, 0.04, 0.04],
+    ])
+  }
+  lily(1.556, 1.875, 0.682, 0.202)
+  lily(2.797, 1.864, 0.693, 0.195)
+  lily(1.407, 1.602, 0.744, 0.174)
+  sweep(
+    [
+      [1.388, 1.568, 0.729, 0.023],
+      [1.518, 1.61, 0.74, 0.037],
+      [1.633, 1.574, 0.731, 0.03],
+    ],
+    gold,
+    7,
+  )
+  // Raised prow ornament and the flared stern.
+  sweep(
+    [
+      [1.573, 1.102, 0.818, 0.025],
+      [1.548, 1.184, 0.808, 0.066],
+      [1.515, 1.33, 0.798, 0.098],
+      [1.551, 1.429, 0.795, 0.091],
+      [1.661, 1.49, 0.756, 0.061],
+      [1.664, 1.564, 0.733, 0.047],
+      [1.633, 1.664, 0.713, 0.065],
+      [1.559, 1.741, 0.708, 0.05],
+      [1.451, 1.802, 0.712, 0.012],
+    ],
+    gold,
+  )
+  // Paired projecting rails and the rolled leaf at the prow, b2.
+  for (const shift of [0, 0.046]) {
+    sweep(
+      [
+        [1.545, 1.31 + shift, 0.837, 0.025],
+        [1.42, 1.36 + shift, 0.797, 0.021],
+        [1.264, 1.405 + shift, 0.709, 0.013],
+      ],
+      bright,
+      6,
+    )
+    sweep(
+      [
+        [1.616 + shift, 1.53, 0.771, 0.013],
+        [1.602 + shift, 1.642, 0.77, 0.016],
+        [1.55 + shift, 1.716, 0.753, 0.013],
+        [1.472 + shift, 1.758, 0.725, 0.011],
+      ],
+      bright,
+      5,
+    )
+  }
+  sweep(
+    [
+      [1.535, 1.346, 0.866, 0.021],
+      [1.609, 1.187, 0.84, 0.013],
+      [1.677, 1.146, 0.82, 0.012],
+      [1.709, 1.159, 0.823, 0.011],
+      [1.749, 1.31, 0.875, 0.014],
+    ],
+    shade,
+    5,
+  )
+  sweep(
+    [
+      [2.546, 1.313, 0.748, 0.037, 0.082],
+      [2.642, 1.396, 0.758, 0.092, 0.093],
+      [2.833, 1.427, 0.729, 0.12, 0.116],
+      [2.942, 1.478, 0.716, 0.113, 0.094],
+      [2.987, 1.59, 0.707, 0.024, 0.037],
+    ],
+    gold,
+  )
+  for (const y of [1.357, 1.447])
+    sweep(
+      [
+        [2.596, y, 0.836, 0.019],
+        [2.837, y + 0.025, 0.838, 0.018],
+        [2.932, y + 0.048, 0.829, 0.019],
+      ],
+      bright,
+      6,
+    )
+  // Recesses framed by the two rails across the poop.
+  for (let i = 0; i < 6; i++) {
+    const z = 2.635 + i * 0.052,
+      y = 1.409 + (0.019 * i) / 5 + 0.025 * (i / 5) ** 2
+    sweep(
+      [
+        [z, y - 0.017, 0.834, 0.011, 0.019],
+        [z, y, 0.848, 0.018, 0.016],
+        [z, y + 0.017, 0.834, 0.011, 0.019],
+      ],
+      bright,
+      6,
+    )
+  }
+  // Horizontal sections follow the sail trace in c10. The front
+  // bows out between the raised edge and the return into the field.
+  // Ridges run with the curved right hem, over the belly of each
+  // sail. Loft the reverse separately so the foot casts a shadow
+  // across the rigging. Depth is constrained only at the corners.
+  function cloth(profile: number[][], main: boolean) {
+    const ribs = main ? 27 : 18
+    const rows = profile.map(([h, left, right, depth, belly, roll]) => {
+      const row: Site[] = []
+      for (let i = 0; i <= ribs; i++) {
+        const t = i / ribs
+        const arch = Math.sqrt(4 * t * (1 - t))
+        const groove =
+          Math.max(0, Math.min(1, (belly - roll - 0.014) * 26)) * (i % 3 === 1 ? -0.0018 : 0.0013) * arch
+        row.push([right - (right - left) * t, h, depth + (belly - roll) * arch + groove + 0.044 * t])
+      }
+      // Fold the lower third back into the shield. The oblique image
+      // sees a broad shadow between this edge and the bright lip.
+      const undercut = main
+        ? T.MathUtils.smoothstep(1.755 - h, 0, 0.21) * T.MathUtils.smoothstep(h, 1.25, 1.44)
+        : 0
+      row.push([left - 0.009, h, depth - 0.013 - 0.102 * undercut])
+      row.push([left - 0.004, h, depth - 0.032 - 0.186 * undercut])
+      for (let i = 1; i < 7; i++) {
+        const t = i / 7
+        row.push([
+          left + (right - left) * t,
+          h,
+          depth - (0.032 + 0.186 * undercut) * (1 - t) - (0.043 + roll) * sin(t * PI),
+        ])
+      }
+      if (main) {
+        const camber = 0.062 * T.MathUtils.smoothstep(h, 1.635, 1.796)
+        for (const point of row) point[2] += (camber * (right - point[0])) / (right - left)
+      }
+      return row
+    })
+    loft(rows, gold)
+    const hem: Knot[] = rows.slice(main ? 3 : 1).map((row, i) => [...row[0], i === 0 ? 0.006 : 0.009])
+    sweep(hem, bright, 6)
+  }
+  cloth(
+    [
+      [1.999, 1.941, 1.997, 0.684, 0.027, 0],
+      [1.967, 1.851, 2.227, 0.687, 0.058, 0.011],
+      [1.879, 1.831, 2.464, 0.724, 0.072, 0.032],
+      [1.85, 1.812, 2.534, 0.718, 0.081, 0.04],
+      [1.786, 1.793, 2.279, 0.747, 0.111, 0.029],
+      [1.713, 1.826, 2.206, 0.792, 0.126, 0.02],
+      [1.632, 1.846, 2.148, 0.835, 0.122, 0.01],
+      [1.536, 1.912, 2.137, 0.889, 0.102, 0.018],
+      [1.442, 2.015, 2.141, 0.884, 0.063, 0.021],
+      [1.374, 2.088, 2.171, 0.876, 0.045, 0.021],
+      [1.326, 2.132, 2.169, 0.871, 0.031, 0.008],
+      [1.301, 2.156, 2.19, 0.876, 0.018, 0.003],
+    ],
+    true,
+  )
+  cloth(
+    [
+      [1.832, 2.713, 2.791, 0.724, 0.014, 0],
+      [1.809, 2.639, 2.993, 0.737, 0.022, 0.012],
+      [1.775, 2.578, 2.848, 0.738, 0.059, 0.014],
+      [1.722, 2.509, 2.748, 0.754, 0.076, 0.018],
+      [1.65, 2.461, 2.698, 0.783, 0.08, 0.023],
+      [1.585, 2.441, 2.686, 0.821, 0.061, 0.024],
+      [1.553, 2.441, 2.694, 0.823, 0.032, 0.023],
+      [1.524, 2.463, 2.714, 0.793, 0.017, 0.003],
+    ],
+    false,
+  )
+  // Gilt turnover on the port edge. The ridge and the visible
+  // reverse are separate contours in c10 and b2.
+  sweep(
+    [
+      [1.815, 1.747, 0.787, 0.011],
+      [1.839, 1.647, 0.847, 0.016],
+      [1.861, 1.592, 0.883, 0.017],
+      [1.931, 1.523, 0.922, 0.018],
+      [2.008, 1.449, 0.923, 0.017],
+      [2.092, 1.373, 0.912, 0.014],
+      [2.155, 1.306, 0.912, 0.01],
+    ],
+    gold,
+    6,
+  )
+  // A third, angled edge connects the lower corner of the mainsail
+  // to the rigging on the rail. The shallow aft mast enters the yard.
+  sweep(
+    [
+      [2.742, 1.479, 0.751, 0.027],
+      [2.726, 1.563, 0.774, 0.024],
+      [2.744, 1.669, 0.756, 0.018],
+      [2.766, 1.782, 0.747, 0.02],
+    ],
+    bright,
+    6,
+  )
+  sweep(
+    [
+      [2.334, 1.796, 0.74, 0.014],
+      [2.384, 1.631, 0.783, 0.014],
+      [2.492, 1.356, 0.812, 0.021],
+      [2.493, 1.289, 0.846, 0.017],
+    ],
+    gold,
+    6,
+  )
+  for (let i = 0; i < 4; i++) {
+    const z = 2.219 + 0.042 * i
+    sweep(
+      [
+        [2.19 + 0.023 * i, 1.781, 0.768, 0.013],
+        [z, 1.61, 0.81 - 0.003 * i, 0.009],
+        [z + 0.051 + 0.011 * i, 1.319, 0.897 - 0.013 * i, 0.011],
+      ],
+      bright,
+      5,
+    )
+  }
+  // Narrow transverse steps terminate inside the four standing lines.
+  for (let j = 0; j < 6; j++) {
+    const t = (j + 1) / 7
+    const h = 1.319 + 0.291 * t
+    const x = 2.27 - 0.051 * t
+    sweep(
+      [
+        [x, h, 0.897 - 0.087 * t, 0.007],
+        [x + 0.159 - 0.033 * t, h, 0.858 - 0.057 * t, 0.007],
+      ],
+      bright,
+      5,
+    )
+  }
+  sweep(
+    [
+      [2.949, 1.148, 0.795, 0.02],
+      [2.92, 1.176, 0.773, 0.029],
+      [2.889, 1.266, 0.755, 0.039],
+      [2.918, 1.378, 0.755, 0.039],
+    ],
+    gold,
+    6,
+  )
+  // Coronet, mast and curled pennant.
+  // Follow the stepped courses in b2 as one turned section. A second
+  // shallow sleeve would repeatedly cross the flaring wall.
+  const coronet: Knot[] = [
+    [2.2, 2.036, 0.656, 0.112],
+    [2.2, 2.077, 0.668, 0.147, 0.107],
+    [2.2, 2.099, 0.67, 0.17, 0.132],
+    [2.2, 2.116, 0.67, 0.151, 0.118],
+    [2.2, 2.135, 0.669, 0.127, 0.108],
+  ]
+  for (let j = 0; j < 3; j++) {
+    const h = 2.15 + 0.032 * j,
+      r = 0.134 + 0.016 * j
+    coronet.push(
+      [2.2, h - 0.006, 0.67, r, 0.112 + 0.008 * j],
+      [2.2, h, 0.67, r + 0.013, 0.123 + 0.008 * j],
+      [2.2, h + 0.006, 0.67, r + 0.006, 0.115 + 0.008 * j],
+    )
+  }
+  coronet.push(
+    [2.2, 2.232, 0.677, 0.179, 0.139],
+    [2.2, 2.242, 0.681, 0.207, 0.152],
+    [2.2, 2.26, 0.682, 0.194, 0.144],
+    [2.2, 2.294, 0.685, 0.202, 0.147],
+  )
+  sweep(coronet, gold, 11)
+  for (let i = -2; i <= 2; i++) {
+    const a = i * 0.665
+    const u = 2.2 + 0.173 * sin(a),
+      d = 0.675 + 0.128 * cos(a)
+    sweep(
+      [
+        [u, 2.264, d, 0.026, 0.026],
+        [u, 2.303, d, 0.031, 0.029],
+        [u, 2.328, d, 0.029, 0.028],
+      ],
+      gold,
+      5,
+    )
+  }
+  sweep(
+    [
+      [2.2, 2.274, 0.779, 0.014],
+      [2.202, 2.547, 0.868, 0.01],
+      [2.202, 2.576, 0.8787, 0.014],
+    ],
+    bright,
+    6,
+  )
+  panel(
+    [
+      [2.192, 2.53],
+      [2.192, 2.392],
+      [2.316, 2.371],
+      [2.412, 2.326],
+      [2.32, 2.308],
+      [2.202, 2.318],
+      [2.061, 2.348],
+      [1.991, 2.413],
+      [2.033, 2.475],
+    ],
+    2.115,
+    2.412,
+    0,
+    [
+      [1, 0.761],
+      [1, 0.828],
+      [0.64, 0.867],
+    ],
+    gold,
+  )
+}
