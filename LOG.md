@@ -508,3 +508,9 @@ Reconstruct the slope of a leaf from the original metric height grid and sample 
 Extended the opaque shop-wall test to 150 m to include the river approach. At x −104 and y 1.72, it removes another 105,062 triangles and forty draws. At y 7 it removes another 33,280 triangles and fifteen draws. Across 41 views there were no changed RGB pixels. The full integrated 23-view test and glass motion checks passed.
 
 The new `npm run snapshots` suite checked 26 fixed views locally. It restores each from a fresh document, waits for the fonts and grid, captures the frame, then uses Share to check the actual camera and save the link alongside the image. It complements the dynamic departure tests on the ten plate cameras.
+
+### M15 · fifth independent review of the bronze
+
+The release test correctly stopped when the hash of the lamp changed. The bronze and the case above it occupy one metal mesh. A direct comparison with 814d2e3 recovered the previous reviewed hash and established exact equality of all 12,610 projected and local positions, normals, colours and 23,453 triangle triplets touching the scoring window. The 191,154 foreground pixels, marks and reserved-camera results were identical. We now fingerprint all triangles whose bounding boxes intersect the full study rectangle, even if all three corners are outside. The fingerprint includes winding, crop, subpixel positions and marks. A separate test challenges all four cases.
+
+Two reviewers independently returned 2/4 for gesture, 3/4 for silhouette, 1/4 for sculptural detail and 2/4 for material under the new lighting. One additionally scored the oblique views 2/4. Both reviewed the native 751 crop and five rendered angles against modern photographs. The knee, grip, lower garlands, animal relief and surface response block acceptance. Retain the previous reviews in the repository.

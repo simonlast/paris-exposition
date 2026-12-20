@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createHash } from 'node:crypto'
+import { fingerprint } from './reviewedRegion.mjs'
 import { pose, compareMasks } from '../src/scoring/metrics.ts'
 import { silhouette } from '../src/scoring/projection.ts'
 import { casting, crop, landmarks, evidenceHeight } from '../src/scoring/ronde.ts'
@@ -53,12 +53,11 @@ test('Winding, clipping, false positives, empty shapes and contour tolerance', (
 })
 test('The independent reviews remain attached to the mesh and camera that were judged', () => {
   const projection = casting()
-  const fingerprint = createHash('sha256')
-    .update(JSON.stringify(projection.points.map((p) => p.map(Math.round))))
-    .digest('hex')
+  // The ornamental lantern shares a mesh with the reviewed bronze below.
+  // Include every triangle that can touch the source crop, including the base.
   assert.equal(
-    fingerprint,
-    '75de59fa81db7fa93528eda6065295d154d04de278fcf3e4d6dba60d1589add6',
+    fingerprint(projection, crop),
+    '206bf08dbe6b6dd4f910b5a132e4883c29fcdd999889427fc1513839e23734f1',
     'Re-run the visual review before publishing scores for changed geometry',
   )
   const result = pose(landmarks, projection.marks, Math.round(0.03 * evidenceHeight))
@@ -80,4 +79,30 @@ test('SW cast agrees with Rol and the camera kept out of pose fitting', () => {
   assert.equal(independent.fit.hits, 10)
   assert.ok(independent.fit.median < 6.5)
   assert.equal(model.views.find((v) => v.id === 'E').role, 'Uncertain corner')
+})
+
+test('Review includes crossing triangles, their winding and the camera marks', () => {
+  const rect = { w: 10, h: 10 }
+  const m = {
+    points: [
+      [-5, 2],
+      [12, 5],
+      [12, 15],
+      [15, 20],
+      [30, 20],
+    ],
+    indices: [0, 1, 2, 2, 3, 4],
+    marks: { a: [1, 3] },
+  }
+  const key = fingerprint(m, rect)
+  m.points[4] = [20, 18]
+  assert.equal(key, fingerprint(m, rect))
+  m.indices = [0, 2, 1, 2, 3, 4]
+  assert.notEqual(key, fingerprint(m, rect))
+  m.indices = [0, 1, 2, 2, 3, 4]
+  m.points[1][0] += 0.002
+  assert.notEqual(key, fingerprint(m, rect))
+  m.points[1][0] = 12
+  m.marks.a[1] += 1
+  assert.notEqual(key, fingerprint(m, rect))
 })

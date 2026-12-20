@@ -5,8 +5,8 @@ import { world } from '../world'
 import { silhouette } from './projection'
 import { pose, compareMasks } from './metrics'
 import { casting, crop, outline, landmarks, plate, evidenceHeight } from './ronde'
-import a from '../../research/reviews/ronde-751-r4a.json'
-import b from '../../research/reviews/ronde-751-r4b.json'
+import a from '../../research/reviews/ronde-751-r5a.json'
+import b from '../../research/reviews/ronde-751-r5b.json'
 
 const { w, h } = crop
 const app = document.querySelector('#app')!
@@ -94,7 +94,7 @@ async function measure() {
     ${projection.views.map(({ id, url, source, role, fit: r }) => `<tr><td><a href="${url}" title="${source}">${id} · ${role} ↗</a></td><td>${r.hits} / ${r.rows.length}</td><td>${r.median.toFixed(1)} px</td><td>${r.relative.toFixed(1)} px</td></tr>`).join('')}
     </tbody></table></details>
     <h2>Independent critique</h2>
-    <p>Round four &nbsp; · &nbsp; Each reviewer judged the same casting independently. The two ratings stay separate. A blocking observation keeps the sculpture open.</p>
+    <p>Round five &nbsp; · &nbsp; Each reviewer judged the same casting independently. The two ratings stay separate. A blocking observation keeps the sculpture open.</p>
     <div class="reports">${reviews.map((r, i) => `<article><small>Reviewer ${'AB'[i]}</small><p>${r.verdict}</p></article>`).join('')}</div>
     <a href="${go(castingCamera)}">Inspect the figures from the deck ↗</a>
     <p class="scale">0 &nbsp; Absent or contradicted &nbsp; · &nbsp; 1 &nbsp; Coarse &nbsp; · &nbsp; 2 &nbsp; Partial &nbsp; · &nbsp; 3 &nbsp; Close &nbsp; · &nbsp; 4 &nbsp; Indistinguishable at source resolution</p>

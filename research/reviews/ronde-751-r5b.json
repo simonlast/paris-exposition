@@ -1,0 +1,38 @@
+{
+  "reviewer": "Independent sculpture and sightline review",
+  "reference": "Agence Rol 751, 600 × 590 crop at (6710, 2010), the reconstruction seen from west, east, north, south and below, with four modern photographs for comparison.",
+  "verdict": "The group reads convincingly at bridge distance. At the plinth, the transitions at the joints and the shape of the garland still give away the reconstruction.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 2,
+      "evidence": "The three head positions, the diagonal rod and the outward lean agree with Rol. All eleven landmarks fall within 16 pixels. The north view reveals a hard bend in the supporting knee. The raised leg in the south view lacks the change in contour between calf, ankle and foot visible in the photographs.",
+      "next": "Refine the bent knee, supporting ankle and foot together. Check the stance from the opposite bank before revisiting the face."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 3,
+      "evidence": "In the registered crop the outside shoulders and high hand are close. The opening between the right hand and the garland survives. The diagonal sweep at the lower left is shorter and the model closes much of the narrow illuminated gap beside the central shaft.",
+      "next": "Measure the visible gap alongside the left leg and shaft. Check the edge of the lifted foot independently of the head and shoulder landmarks."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 1,
+      "evidence": "The west view shows the rod, separate fingers and hanging ornaments. The clustered curls and folded leaves in the photographs become thick ridges and beads. The fish and crab in the south view have simple rounded bodies with little of the observed fin and shell relief.",
+      "next": "Model the overlapping leaf edges, the parted fins and the overhanging lower edge of the shell from the sharpest photographs."
+    },
+    {
+      "label": "Material and light",
+      "score": 2,
+      "evidence": "The highlights shift convincingly between the west and south views. Broad, similarly bright streaks run along the limbs and shaft. The dark east view loses the separation between neighbouring arms. Modern photographs show stronger variation between low recesses and worn edges.",
+      "next": "Compare the same pose in diffuse and raking light. Separate the response of projecting ridges and sheltered folds using the actual relief."
+    },
+    {
+      "label": "Multiple viewpoints",
+      "score": 2,
+      "evidence": "Each approach reveals a recognisably different gesture. From below the diagonal rod and raised arm hold their profiles. The east and north views expose abrupt knee and shoulder transitions, and the folds behind the garland have much less depth than in the oblique photographs.",
+      "next": "Use a low oblique photograph of the same corner to check overlapping arms, hanging cloth and the contact between the foot and its support."
+    }
+  ],
+  "uncertainty": "Rol resolves the pose better than the eyes, curls or fine foliage. The later comparisons differ in lighting and some may show related casts on other corners. They cannot establish the bronze finish in 1925. The eleven landmarks measure a fitted view."
+}

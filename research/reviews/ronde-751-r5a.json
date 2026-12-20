@@ -1,0 +1,32 @@
+{
+  "reviewer": "Gallery and sculpture review",
+  "reference": "Agence Rol 751, 600 × 590 crop at (6710, 2010). Southwest photographs by Jean-Pol Grandmont, Jebulon and Coyau. Five views around the modeled bronze.",
+  "verdict": "The group reads clearly from the quay. The grip, weight on the feet and unfinished fish still block a close match.",
+  "criteria": [
+    {
+      "label": "Anatomy and gesture",
+      "score": 2,
+      "evidence": "The raised hand, turned middle head and lifted outer knee agree with Rol. From the west, the rod hand merges into the garland and the elbow has a sharp bend. From the south the planted feet narrow abruptly from thick ankles. Grandmont shows a much clearer heel and transfer of weight.",
+      "next": "Separate the fingers around the rod and carry the planted shin through a shaped ankle into the heel and arch."
+    },
+    {
+      "label": "Silhouette and negative space",
+      "score": 3,
+      "evidence": "All three heads, the diagonal rod and the opening under the right forearm fall close to Rol. The left grip sits about 20 pixels farther right in the crop. A broad gap between the hanging leaves and the base replaces the narrower broken openings in the photograph.",
+      "next": "Check the raised wrist and lower the leaf tips against the full crop while preserving the gap above the lifted foot."
+    },
+    {
+      "label": "Sculptural detail",
+      "score": 1,
+      "evidence": "The shaft flutes and the sweep of the garland survive the turn around the lamp. The fish seen from the south has a blunt snout and a few isolated fin ridges. The photographs show a projecting lip, folded gill plates and a broad fan of fine ribs. Thick parallel rolls simplify the hair.",
+      "next": "Rebuild the lip, gills and fan as overlapping surfaces. Vary the direction and depth of the locks around the temples."
+    },
+    {
+      "label": "Material and light",
+      "score": 2,
+      "evidence": "Sun catches the middle shoulder and forward shin in the same places as Rol. From the west, straight bright streaks cross the limbs and the shaft alike. From below, the dark folds lose separation from the garland.",
+      "next": "Reduce the directional streaks and test the highlight width across a shoulder, a recess and the raised leaf edges under the same sun."
+    }
+  ],
+  "uncertainty": "Rol leaves the far hands and most of the fish in shadow. The modern photographs help with their shapes, but cannot establish the finish or wear in 1925. The five rendered angles reveal model defects and do not provide independent historical evidence."
+}
