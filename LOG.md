@@ -716,3 +716,11 @@ The moving light map ran out below the bridge. A [projection of the deck](resear
 [Three rib iterations](research/bridge-survey/pitch.md) found a strong count match but poor light and dark agreement in Rol. Moving the casting in depth helped both photos. A free camera then revealed a support corner coming through the underside. Seating each foot along the slope fixed that. The shared ironwork retains 103,936 triangles and drops 4,089 vertices. All 24,312 open-edge probes sit in the plate. The maker scored the near work 3.1 technical and 2.5 aesthetic, the independent review 3.3 and 3.0. The gilded turns and crests are still faceted. No visual promotion.
 
 Four [later camera fits](research/bridge-survey/cartouche/README.md) and the sparse survey give an initial scale for the missing central ornament. Nose and chin cross-checks miss by 22–93 mm. Hands and feet fare worse. Keep the study separate from visible geometry until the evidence supports it. The portable fit and both repeat tests reproduce locally. All 199 automated unit checks, desktop and touch journeys, seven selected links, the extended shadow walk and 21 river transitions passed before the timed suite.
+
+### M24 · live and timed
+
+[1b4c75c0e405 deployed](https://github.com/simonlast/paris-exposition/actions/runs/50638397786). The 43 links, desktop and touch, 80 viewport cases and ten pairs passed. No motion route logged a new shader or diagnostic read. The five live routes passed at 58.8–60 fps. River p99 fell from 34.3 to 20.1 ms and the maximum from 49 to 38.8 ms. Backwards p95 was 18.4 ms. Crossing still had a 48.1 ms frame. Local avenue p95 missed at 23 ms.
+
+The timing command still returned nonzero. Measured through the GPU fence, DELZA and river delivered 59.92 and 59.71 fps on Pages and 58.49 and 59.73 locally. Whole-frame GPU medians were 10.42 and 13.49 ms live, 12.42 and 11.82 locally. Timed pass sums were 19.26 and 21.58 ms live, 21.24 and 20.06 locally. Live DELZA scene, contact and city cost 8.97, 7.32 and 102.9 ms. Preserve the original limits while isolating submission and resolve costs. The warm-up removes one measured stall. It cannot fix every missed frame.
+
+All 20 departures from the historical cameras passed on desktop and phone with no browser errors.

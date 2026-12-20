@@ -300,7 +300,17 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Restore distant deck shade on sheltered steel without a moving contrast boundary.
 - [x] Replace four repetitions with the traced scrolls. Measure spacing, depth and phase in two photographs and check the uphill shoe contact.
 - [x] Check the modern cartouche photographs and laser survey before any sculptural claims.
-- [ ] Retest all routes and component limits. Keep unresolved misses open even with smooth median delivery.
+- [x] Retest all routes and component limits. Keep unresolved misses open even with smooth median delivery.
 - [ ] Resolve the low Rol agreement and angular gilded turns. Check the [two-camera measurements](research/bridge-survey/pitch.md) after each change.
 - [ ] Test the northeast quay setback against the plan, surveyed levels and view from the water before extending the bank shadow.
 - [ ] Reduce the omitted-view errors on the [western cartouche](research/bridge-survey/cartouche/README.md). No sculpture accepted.
+
+## M25 · West promenade and the two landings
+
+- [x] Release M24 and verify 43 shared links, all 20 departures and 80 sizes and plate combinations. All five live walks passed. Keep the component budgets open.
+- [x] Identify the hidden trestles through a full district ray test and test the shifted ground with the two boat approaches.
+- [ ] Check the exposed braces against the May diagonals, the June balcony and an oblique view.
+- [ ] Verify rail support, clear access to the three boats, panel placement and planting from both dates.
+- [ ] Inspect the shadowed stone turn at the north grille, the gilded scrolls and the new northeast study separately.
+- [ ] Time the integrated district, including memory, visibility, walk stability and startup. No changes to limits.
+- [ ] Retest the whole set and record three independent challenges before any acceptance.
