@@ -332,7 +332,7 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Test moving wire against physical strips sampled at 8× and 10×. Check stationary return, distant shimmer and oblique width.
 - [x] Resolve the shadow seam at the last fan on each face. Test the short trough at the gangway independently.
 - [x] Check the quay hall’s upper lights, doorway and bracket intervals against May and June. Inspect the northeast landing from both directions.
-- [ ] Measure complete geometry memory, run local and public tests and repeat independent visual review. Leave the timing and visual gates unchanged.
+- [x] Measure complete geometry memory, run local and public tests and repeat independent visual review. Leave the timing and visual gates unchanged.
 
 ### Review queue after M27
 
@@ -341,3 +341,14 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 * The [under-deck field](research/bridge-survey/access.md) improves broad depth. Inspect the exposed brace glints, remaining absolute registration and direction dependence.
 * The [central key study](research/bridge-survey/cartouche/relief.md) is measurement only. Add dedicated April and May crop controls before introducing a cast.
 * The bounds audit gave exact agreement. It did not establish a whole-city speedup. Timing, disclosure of worst frames and three adversarial challenges per scene still apply.
+
+## M28 · Western landings and close detail
+
+- [x] Record the [ten-view M27 survey](research/reviews/M27-measurements.md), functional results, independent challenges and timing failures. The artistic gate remains open for every view.
+- [ ] Verify empty storefront mirror rejection against full views, re-entry and two moving oblique approaches. Keep the published workloads unchanged.
+- [ ] Verify the northwest sign, bollard and railing in Rol, against the second Léon camera and from walking height. Test actual footing, silhouette and rail gaps.
+- [ ] Recheck the May plate using separated lamp, boat, quay hall and rail changes. Seat both ends of every balcony brace. Check the parasols against the reverse view.
+- [ ] Check deck horizon light against all chair legs and pedestals. Compare three rounds at table height and ensure that moving the camera leaves the contact in place.
+- [ ] Inspect the new pressed-glass profile from the side and against the light. Reject squared specular bands, separated fittings and loss of clarity on approach.
+- [ ] Test a partial setting for the western arms in two 1925 cameras and at least two later views. Keep missing nymphs and reeds explicit. Check bridge contact and withheld projections.
+- [ ] Verify local and public quality, all 10 matched cameras, timing and motion before giving this study a release or a grade.
