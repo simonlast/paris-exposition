@@ -43,7 +43,9 @@ export function shopOccluders() {
       const e = matrix.elements
       const lining =
         Math.abs(Math.hypot(e[8], e[10]) - 0.04) < 1e-6 && e[5] >= 3.4 && Math.hypot(e[0], e[2]) >= 2.9
-      const core = Math.abs(e[0] - 1.86) < 1e-6 && e[5] > 6 && e[10] > 2
+      // The shorter western core is 82% of the former height. Never
+      // project its shadow above the actual transformed upper edge.
+      const core = Math.abs(e[0] - 1.86) < 1e-6 && e[5] > 4.9 && e[10] > 2
       if (!lining && !core) continue
       if (
         e[1] ||

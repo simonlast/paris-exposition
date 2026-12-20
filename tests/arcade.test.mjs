@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { carving } from '../src/carving.ts'
-import { cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
-import { portals, deck, groundHeight, rad } from '../src/model.ts'
+import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
+import { portals, westAxis, deck, groundHeight, rad } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
 const opening = portals.central
@@ -109,11 +109,15 @@ for (const [name, x, marks] of [
     const m = matches.find((q) => q.id === name)
     const eye = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
     eye.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
-    eye.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    eye.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
     eye.projectionMatrix.elements[9] = 2 * m.shift
     eye.updateMatrixWorld()
     const points = Array.from(lampStations(profile), (l) => {
-      const p = new T.Vector3(x, deck(0, 0) + l.y, -l.x).project(eye)
+      const p = new T.Vector3(
+        x,
+        deck(0, x < 0 ? westAxis : 0) + l.y,
+        (x < 0 ? westAxis : 0) - l.x,
+      ).project(eye)
       return [(p.x + 1) * 1280, (1 - p.y) * 950]
     })
     const e = marks.map(([u, v]) => Math.min(...points.map(([a, b]) => Math.hypot(u - a, v - b))))
@@ -157,5 +161,45 @@ test('Portal cheek carries the same physical leaf and slope into the next repeat
         }
       }
     assert.ok(pairs > 500 && slope > 0.6)
+  }
+})
+
+test('A45530 and A47154 · pier lamp stems are inside their hoods and meet the glass', () => {
+  const metal = new T.MeshBasicMaterial({ side: T.DoubleSide })
+  const rod = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
+  const globe = new T.SphereGeometry(1, 8, 6)
+  for (const side of [-1, 1]) {
+    for (const neck of [0, 0.314]) {
+      const parts = []
+      function put(g, mat, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
+        const m = new T.Mesh(g, metal)
+        m.position.set(x, y, z)
+        m.rotation.set(rx, ry, rz)
+        m.scale.set(w, h, d)
+        m.updateMatrixWorld()
+        parts.push(m)
+      }
+      pierLamp(put, {}, new T.BoxGeometry(), rod, globe, side, neck)
+      const [base, shell, cheek, stem, bulb] = parts
+      const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 1, 0))
+      // The open stem must enter the underside but cannot break through
+      // the curved top. Sample every generator around both ends.
+      const pos = stem.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        const v = stem.localToWorld(new T.Vector3().fromBufferAttribute(pos, i))
+        if (pos.getY(i) < 0) {
+          assert.ok(v.distanceTo(bulb.position) < bulb.scale.x)
+          continue
+        }
+        ray.ray.origin.copy(v)
+        assert.equal(ray.intersectObject(shell).length, 1, 'mount outside shell')
+      }
+      assert.ok(new T.Box3().setFromObject(base).intersectsBox(new T.Box3().setFromObject(cheek)))
+      const opening = new T.Box3().setFromObject(cheek)
+      assert.ok(opening.distanceToPoint(bulb.position) > bulb.scale.x)
+      ray.ray.origin.copy(bulb.position)
+      ray.ray.direction.set(0, -1, 0)
+      assert.equal(ray.intersectObjects([shell, cheek, base]).length, 0)
+    }
   }
 })

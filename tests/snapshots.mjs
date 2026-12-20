@@ -7,9 +7,17 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  gallerySlope: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.5,0.601,0.347',
+  walkSiegel: '0,-4.3,20.06,1.72,-90,4,1,-1,explore',
+  twinCases: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.5,0.475,0.571',
+  hood: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.6,0.665,0.294',
+  glassCrest: '0,-7.29,12.69,1.72,-151,-6,1,-1,explore',
+  northFish: '0,-28.35,-49.7,-3.77,61,6,1,-1,explore',
+  fishPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,8,0.223,0.529',
+  nave: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,4.2,0.18,0.577',
   frieze: '0,49.8,125.95,1.72,90,38,0,-1,explore',
   sleeves: '0,-25,59.22,4.85,90,9,1,-1,explore',
-  mantle: '0,-6.1,14.1,1.72,-90,-10,0,-1,explore',
+  mantle: '0,-6.82,14.94,1.72,-124,-9,0,-1,explore',
   canopies: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.2,0.25,0.668',
   reveal: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5.5,0.902,0.722',
   upcoming: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0',

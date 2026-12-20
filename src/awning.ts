@@ -2,6 +2,11 @@ import * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 
+// Centre the shade over its opening. Positive station runs south.
+export function shopShift(index: number) {
+  return index === 2 ? 0.769 : 0
+}
+
 // Unit width, drop and reach, with the roller at (0,0,0). The outline
 // bows on the near A47154 awning and the second A45530 rail-side shade.
 // Only the far A47154 shade shows a filled end and a hanging front edge.
@@ -72,8 +77,8 @@ const cheek = gusset()
 // Dimensions are estimates in metres. Keep fittings on the stiles and
 // move them with the window if the corresponding opening is re-surveyed.
 const fittings = {
-  linaNear: { cover: loose, top: 3.705, reach: 1.675, drop: 1.32, pivot: 2.183, linen: 0xfff6e3 },
-  linaFar: { cover: screened, top: 3.705, reach: 1.884, drop: 1.385, pivot: 2.32, linen: 0xfff6e3 },
+  linaNear: { cover: loose, top: 3.874, reach: 1.57, drop: 1.385, pivot: 2.183, linen: 0xfff6e3 },
+  linaFar: { cover: screened, top: 3.948, reach: 1.695, drop: 1.565, pivot: 2.32, linen: 0xfff6e3 },
   railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xf9e2b7 },
   railFar: { cover: loose, top: 3.705, reach: 1.846, drop: 1.404, pivot: 2.286, linen: 0xefcc90 },
   opposite: { cover: taut, top: 3.705, reach: 0.95, drop: 1.17, pivot: 2.48, linen: 0xf9e2b7 },

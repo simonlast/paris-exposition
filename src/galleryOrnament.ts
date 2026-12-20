@@ -250,7 +250,10 @@ export function archRelief(
       slopes[2 * i] = sample(castSlopes, 0)
       slopes[2 * i + 1] = sample(castSlopes, 1)
     }
-    const ao = sample(pattern.attributes.color)
+    // The upright in A47154 has deeper shadow between the leaves.
+    // Vary horizon occlusion in wall coordinates across the grid join.
+    const upright = T.MathUtils.smoothstep(Math.abs(x) - half, -0.2, 0.38)
+    const ao = sample(pattern.attributes.color) ** (1 + 0.355 * upright)
     tint.setXYZ(i, ao, ao, ao)
   }
   if (shoulder && j === 1) {
@@ -284,4 +287,53 @@ export function archRelief(
     }
   }
   return g
+}
+
+// The hood in A45530 has a curved return, a square lower lip and a
+// recessed bulb. Its inner cheek is visible when walking past the pier.
+// Sweep a constant thickness around the bend, then close the mounting side.
+function fixture() {
+  const lower = 7.275,
+    start = 0.345,
+    radius = 0.383,
+    y = lower + 0.117
+  function arc(r: number) {
+    return Array.from({ length: 13 }, (_, i) => {
+      const angle = ((1 - i / 12) * Math.PI) / 2
+      return new T.Vector2(start + r * Math.cos(angle), y + r * Math.sin(angle))
+    })
+  }
+  const outer = [...arc(radius), new T.Vector2(start + radius, lower)]
+  const inner = [...arc(radius - 0.028), new T.Vector2(start + radius - 0.028, lower)]
+  const shell = new T.ExtrudeGeometry(new T.Shape([...outer, ...inner.slice().reverse()]), {
+    depth: 0.222,
+    bevelEnabled: false,
+  })
+  shell.translate(0, 0, -0.111)
+  // Close the outer cheek only. The bulb remains accessible from below.
+  const cheek = new T.ExtrudeGeometry(new T.Shape([...inner, new T.Vector2(start, lower)]), {
+    depth: 1,
+    bevelEnabled: false,
+  })
+  cheek.translate(0, 0, -0.5)
+  return { hood: shell, hoodCheek: cheek }
+}
+const { hood, hoodCheek } = fixture()
+
+export function pierLamp(
+  put: import('./street').Put,
+  { stucco, bronze, stone }: import('./streetMaterials').Finishes,
+  returnBlock: T.BufferGeometry,
+  socket: T.BufferGeometry,
+  bead: T.BufferGeometry,
+  i: number,
+  neck: number,
+) {
+  const lowered = neck * 0.52
+  // A short return under the visor catches light in both plates.
+  put(returnBlock, stucco, 0xe1d9c9, i * 0.793, 7.283 - lowered, 0.435, 0.133, 0.16, 0.202, 0.58)
+  put(hood, stucco, 0xf1e7d3, i * 0.754, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
+  put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
+  put(socket, bronze, 0x282626, i * 0.804, 7.4935 - lowered, 0.613, 0.009, 0.3, 0.009)
+  put(bead, stone, 0xbab09f, i * 0.804, 7.316 - lowered, 0.613, 0.04, 0.04, 0.04)
 }

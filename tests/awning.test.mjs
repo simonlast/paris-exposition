@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shade } from '../src/awning.ts'
+import { shade, shopShift } from '../src/awning.ts'
 import { deck, galleryAt, groundHeight } from '../src/model.ts'
 import { lens } from './galleryRoof.mjs'
 
@@ -17,7 +17,7 @@ for (const [name, id, x, sign, i, dx, dy] of [
   ['linaFar', 'A47154', -8.5, 1, 5, -117, 120],
   ['railNear', 'A45530', 14, -1, 3, 113, 114],
   ['railFar', 'A45530', 14, -1, 5, 108, 77],
-  ['opposite', 'A45530', -8.5, -1, 2, 48, 78],
+  ['opposite', 'A45530', -8.5, -1, 4, 48, 78],
 ])
   test(id + ' · ' + name + ' projection, physical supports and headroom', () => {
     const { piers } = galleryAt(sign, x)
@@ -26,7 +26,7 @@ for (const [name, id, x, sign, i, dx, dy] of [
     const z = sign * (piers[j] + ((i % 2) + 0.5) * width)
     const frame = new T.Matrix4()
       .makeRotationY(Math.PI / 2)
-      .setPosition(x, deck(0, z), z)
+      .setPosition(x, deck(0, z), z + (id === 'A47154' ? shopShift(i) : 0))
       .scale(new T.Vector3(width / 5.75, 1, 1))
     const meshes = []
     function put(geometry, material, color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
@@ -63,9 +63,16 @@ for (const [name, id, x, sign, i, dx, dy] of [
     const sag = 0.5 * (points[0].y + tip.y) - middle.y
     assert.ok(name === 'railFar' || name === 'linaNear' ? sag > 0.15 : sag < 0.04)
     const d = project(tip).sub(first)
+    if (id === 'A47154') {
+      const [u, v] = i === 2 ? [891, 1106] : [508, 1182]
+      assert.ok(Math.abs(1280 * (1 + first.x) - u) < 15)
+      assert.ok(Math.abs(950 * (1 - first.y) - v) < 5)
+      // The fitting must clear the pier return, including the finial.
+      assert.ok(width / 2 + (i % 2 ? -1 : 1) * shopShift(i) - (1.85 * width) / 5.75 > 0.86)
+    }
     assert.ok(Math.abs(1280 * d.x - dx) < 10)
     // The far end panel is too shallow. Matching all 120 px on the current wall would put the bar at head level.
-    assert.ok(Math.abs(-950 * d.y - dy) < (name === 'linaFar' ? 40 : 18))
+    assert.ok(Math.abs(-950 * d.y - dy) < 18)
     const arms = bars.filter((m) => m.scale.y < 3)
     assert.equal(arms.length, 2)
     for (const arm of arms) {

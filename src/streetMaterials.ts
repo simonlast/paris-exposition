@@ -9,7 +9,7 @@ import { mineral } from './renderer/mineral'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
-import { deck } from './model'
+import { deck, westAxis } from './model'
 import { delzaFrame } from './drapery'
 
 export async function streetMaterials() {
@@ -271,7 +271,7 @@ export async function streetMaterials() {
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
-    lina: showcase(-11.25, 6.335, { exposure: 0.43, blur: 1.08 }),
+    lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
   return {
     glass,

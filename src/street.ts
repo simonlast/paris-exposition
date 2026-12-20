@@ -1,7 +1,7 @@
-import { shade } from './awning.ts'
+import { shade, shopShift } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
-import { cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
-import { pairedShop } from './westShops.ts'
+import { pierLamp, cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
+import { pairedShop, pairOffset } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
@@ -12,7 +12,7 @@ import { carving } from './carving'
 import { delzaFrame } from './drapery'
 import { workshop, acropoleZ } from './boutiques'
 import * as T from 'three'
-import { deck, places, galleryAt, portals } from './model'
+import { deck, places, galleryAt, portals, westAxis, westNorthCenter } from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
@@ -105,14 +105,6 @@ function arc(w: number, y: number, rise: number) {
     (_, i) => new T.Vector2(w * (i / 16 - 1), y + rise * (i / 16 - 1) ** 2),
   )
 }
-// Rolled termination in profile, turning down over the end of the strip.
-const cowl = casting(
-  Array.from({ length: 11 }, (_, i) => {
-    const a = (Math.PI / 2) * (1 - i / 10)
-    return new T.Vector2(0.33 + 0.36 * Math.cos(a), 7.4 + 0.36 * Math.sin(a))
-  }),
-  [new T.Vector2(0.33, 7.332), new T.Vector2(0.69, 7.332)],
-)
 const panel = carving(),
   scroll = carving('scroll'),
   coffer = carving('coffer')
@@ -131,7 +123,12 @@ for (let i = 0; i < smallPanel.attributes.position.count; i++) {
 smallPanel.setAttribute('color', tint)
 smallPanel.computeVertexNormals()
 const crown = (y: number) => arc(2.875, y, 0.708)
-const field = casting(crown(6.11), line(2.875, 3.766))
+// Full-size scallops step down the gallery. Keep the lower cut horizontal
+// and preserve the physical radius where each field meets its coping.
+const fields = [0, 0.34, 0.81, 1.34].map((fall) => ({
+  fall,
+  shape: casting(crown(6.11), line(2.875, 3.766 + fall)),
+}))
 const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
 const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
 const wave = new T.TubeGeometry(
@@ -183,6 +180,14 @@ function block(
   const { stucco, stone, bronze } = m
   const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
+  // The two bankside plates locate each crest at the same level
+  // across the building. The steep fall belongs to the superstructure.
+  function towerScale(z: number, i: number) {
+    if (side > 0) return 1
+    if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
+    if (i >= 4) return 1
+    return ([9.95, 9.2, 8.31, 7.41][i] - deck(0, z)) / 9.04
+  }
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
       const x = (width * j) / n,
@@ -192,24 +197,26 @@ function block(
     }
   }
   function pier() {
+    // The first southern capital shows a longer neck above the two
+    // courses in A47154. The full-width cap must remain below the crest.
+    const neck = side < 0 ? 0.314 : 0
     // Wide pier between double bays. The scalloped capital wraps onto both returns.
-    put(cube, stucco, wall, 0, 4.136, -0.02, 1.48, 8.352, 1.068)
-    put(cube, stucco, wall, 0, 4.02, 0.56, 1.13, 8.08, 0.21)
+    put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
+    put(cube, stucco, wall, 0, 4.02 - neck / 2, 0.56, 1.13, 8.08 - neck, 0.21)
     for (let k = -2; k <= 2; k++) {
-      put(column, stucco, ivory, k * 0.216, 7.167, 0.641, 0.114, 1.892, 0.047)
+      put(column, stucco, ivory, k * 0.216, 7.167 - neck / 2, 0.641, 0.114, 1.892 - neck, 0.047)
     }
-    put(cap, stucco, ivory, 0, 8.425, 0.024, 0.88, 1, 0.79)
+    put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
     put(crest, stucco, wall, 0, 8.953, 0.04, 0.54, 1, 0.538)
     for (const i of [-1, 0, 1])
       for (const j of [-1, 0, 1]) {
-        if (i || j) put(cube, stucco, wall, i * 0.47, 8.71, 0.04 + j * 0.46, 0.17, 0.64, 0.171)
+        if (i || j)
+          put(cube, stucco, wall, i * 0.47, 8.71 - neck / 2, 0.04 + j * 0.46, 0.17, 0.64 + neck, 0.171)
       }
-    put(cube, stucco, 0xc7b89d, 0, 8.606, 0.04, 0.913, 0.648, 0.91)
+    put(cube, stucco, 0xc7b89d, 0, 8.606 - neck / 2, 0.04, 0.913, 0.648 + neck, 0.91)
     for (const i of both) {
       put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
-      put(cowl, stucco, wall, i * 0.754, 0, 0, 1, 1, 0.222, 0, 0, -Math.PI / 2)
-      put(socket, bronze, 0x706050, i * 0.825, 7.296, 0.606, 0.036, 0.089, 0.036)
-      put(bead, stone, ivory, i * 0.825, 7.244, 0.606, 0.049, 0.049, 0.049)
+      pierLamp(put, m, cube, socket, bead, i, neck)
       put(cube, stucco, wall, i * 0.514, 3.158, 0.684, 0.062, 6.343, 0.087)
     }
     put(scroll, m.relief, wall, 0, 4.953, 0.663, 0.96, 2.804, 0.87)
@@ -219,34 +226,49 @@ function block(
     const featured = side === 1 && !outer && z === acropoleZ
     const lina = side === -1 && !outer && sign === 1
     const delza = side === 1 && outer && sign === -1
-    const paired = side === -1 && !outer && index < 2
+    const shop = sign > 0 ? index : index - 2
+    const paired = side === -1 && !outer && (shop === 0 || shop === 1)
     const east = delza && index < 2
+    const shift = lina ? shopShift(index) : 0
     const x = side * 11.25 + dir * 2.75
-    at(x + (east ? eastFront : 0), deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
+    const pair = Math.floor(index / 2)
+    const { fall, shape } = fields[side < 0 ? pair + 1 : 0]
+    const place = (offset = 0) =>
+      at(x + (east ? eastFront : 0), deck(0, z) + offset, z, (dir * Math.PI) / 2, width / 5.75)
     // Maintain the same inner plane as the other bays behind the raised face.
     const depth = 0.74 + (east ? eastFront : 0)
-    put(field, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
+    place(-fall)
+    put(shape, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
     put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
-    put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
     lights(2.74, 5.916, 0.691, 13)
+    place()
     if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
-    else {
-      const dx = paired && sign === 1 ? (index === 1 ? 0.266 : -1.037) : 0
-      put(smallPanel, m.fold, wall, dx, 4.936, 0.003, 2.754, 1.73, 0.74)
+    // Rol 751 shows two carved pairs, then a very low band with possible
+    // lettering. Leave that last band clear until there is a legible view.
+    else if (side > 0 || pair < 2) {
+      const dx = paired ? pairOffset(sign, shop) : 0
+      const height = 1.73 - fall * 0.76
+      put(smallPanel, m.fold, wall, dx, 4.071 - fall * 0.21 + height / 2, 0.003, 2.754, height, 0.74)
     }
+    put(cube, stucco, wall, 0, 3.763, -0.24, (paired && sign < 0) || shift ? 5.75 : 4.16, 0.12, 0.462)
     if (east) {
       at(x, deck(0, z), z, Math.PI / 2)
       eastShop(put, m, cube, plane, column, index, outerGlass)
       return
     }
     if (paired) {
-      pairedShop(put, m, glass, cube, plane, sign, index, text)
+      pairedShop(put, m, glass, cube, plane, sign, shop, text)
       return
     }
+    // In A47154 the near awning sits off centre in its bay.
+    // Carry the complete shop opening and take up the change in the jambs.
+    if (shift) at(x, deck(0, z), z + shift, Math.PI / 2, width / 5.75)
     for (const i of both) {
-      put(cube, stucco, wall, i * 2.414, 1.877, -0.38, 0.911, 3.788, 0.762)
-      put(cube, stucco, 0xd6ccb9, i * 2.414, 0.237, -0.367, 0.914, 0.222, 0.833)
+      const extra = (i * shift * 5.75) / width
+      const jamb = i * (2.414 + extra / 2)
+      put(cube, stucco, wall, jamb, 1.877, -0.38, 0.911 + extra, 3.788, 0.762)
+      put(cube, stucco, 0xd6ccb9, jamb, 0.237, -0.367, 0.914 + extra, 0.222, 0.833)
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       put(cube, bronze, iron, i * 1.806, 1.929, -0.037, 0.043, 3.42, 0.115)
     }
@@ -265,15 +287,16 @@ function block(
       shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
     if (delza && (index === 3 || index === 5))
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
-    if (side === -1 && !outer && sign === -1 && index === 2) shade(put, m, cube, socket, 'opposite')
+    if (side === -1 && !outer && sign === -1 && index === 4) shade(put, m, cube, socket, 'opposite')
   }
   // The southern portal begins just above its impost. Tie the two short
   // returns to the same absolute level despite the changing footway height.
-  function southReturn(z: number) {
+  function broadReturn(z: number) {
     const p = portals.south
-    const adjacent = Math.abs(Math.abs(z - p.center) - p.half) < 0.001
+    const center = side < 0 && z < 0 ? westNorthCenter : p.center
+    const adjacent = Math.abs(Math.abs(z - center) - p.half) < 0.001
     const projection = adjacent && side < 0 ? p.westProjection : 0
-    const height = adjacent ? (p.impost + deck(0, p.center) - deck(0, z)) / 4.17 : 1
+    const height = adjacent ? (p.impost + deck(0, center) - deck(0, z)) / 4.17 : 1
     return { projection, height }
   }
   function end(z: number, dir: number, detail: boolean) {
@@ -281,7 +304,7 @@ function block(
       delza = detail && side === 1 && dir === 1,
       lina = detail && side === -1 && dir === -1
     const { at, put } = delza ? facade : b
-    const { projection, height } = southReturn(z)
+    const { projection, height } = broadReturn(z)
     at(side * 11.25 - projection / 2, y, z, dir > 0 ? 0 : Math.PI, 1, height)
     const plaster = delza ? 0xd0c5b4 : wall
     put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5 + projection, 1.039, 0.615)
@@ -336,20 +359,25 @@ function block(
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
     const s = Math.sign(p.z),
       long = p.d > 20
-    const { edges, piers } = galleryAt(p.z)
+    const { edges, piers } = galleryAt(p.z, p.x)
     const a = edges[long ? 0 : 2],
       e = edges[long ? 1 : 3]
     // At the short southern block the fluted returns reach the pier.
     // Keep the glass on the north block out of the grooves in the stone.
-    const returnLength = !long && s > 0 ? 3 : 2.862
+    const terminal = side < 0 && s < 0 && !long
+    const returnLength = !long && (s > 0 || terminal) ? 3 : 2.862
     const y = deck(0, p.z)
-    at(p.x, y, p.z, 0)
+    at(p.x, y, p.z, 0, 1, side < 0 && (long || terminal) ? 0.82 : 1)
     core(p, wall)
     put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
-    for (const station of long ? piers.slice(0, 4) : piers.slice(4)) {
+    for (const [i, station] of piers.entries()) {
+      if (long !== i < 4) continue
       const z = s * station
-      at(p.x, deck(0, z), z, Math.PI / 2)
+      const scale = towerScale(z, i)
+      // The roof ridge stays about 91 cm below the top of the pier.
+      // Compressing this interval with the shaft lifts the last pitch.
+      at(p.x, deck(0, z) - 0.91 * (1 - scale), z, Math.PI / 2, 1, scale)
       put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46)
       put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46)
       put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46)
@@ -363,29 +391,34 @@ function block(
         }
         for (let j = 0; j <= 3; j++) {
           const z = s * piers[j]
-          at(x, deck(0, z), z, (dir * Math.PI) / 2)
+          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j))
           pier()
         }
       } else {
         at(x, y, p.z, (dir * Math.PI) / 2)
-        put(cube, stucco, wall, 0, 5.001, -0.44, p.d, 2.46, 0.84)
+        const lintel = terminal ? 1.34 : 2.46
+        put(cube, stucco, wall, 0, 3.771 + lintel / 2, -0.44, p.d, lintel, 0.84)
         const opening = p.d - 2 * returnLength
         if (opening > 1.48) {
           put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
           put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, -0.024, opening, 3.628, 1)
+        }
+        if (terminal) {
+          const z = -piers[4]
+          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, 4))
         }
         pier()
       }
       for (const k of both) {
         const z = s * (k < 0 ? a : e),
           Y = deck(0, z)
-        const { projection, height } = southReturn(z)
+        const { projection, height } = broadReturn(z)
         const lip = dir < 0 ? projection : 0
         at(x - lip, Y, z, (dir * Math.PI) / 2, 1, height)
         const step = k * s * dir
-        const delzaReturn = side === 1 && z === -6.75
+        const delzaReturn = side === 1 && long && s < 0 && k < 0
         // Stop the side wall behind the rearmost surface of the carving.
-        const linaEnd = side === -1 && z === 6.75
+        const linaEnd = side === -1 && long && s > 0 && k < 0
         const linaReturn = linaEnd && dir === 1
         const setback = delzaReturn || linaEnd ? returnSetback : 0
         const inset = linaReturn ? 0.16 : 0.015
@@ -423,7 +456,7 @@ function block(
             )
         put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
-        const moulding = !long && s > 0 && k < 0 ? 3.12 : 2.802
+        const moulding = !long && (s > 0 || terminal) && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
@@ -432,8 +465,15 @@ function block(
   }
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
-  for (const opening of Object.values(portals)) {
-    const { center, half, flat, high, spring: low, impost } = opening
+  for (const station of Object.values(portals)) {
+    const nw = side < 0 && station === portals.north
+    const opening = nw ? portals.south : station
+    const { half, flat, high, spring: low, impost } = opening
+    const center = nw
+      ? westNorthCenter
+      : opening === portals.central && side < 0
+        ? westAxis
+        : opening.center
     const projection = side < 0 ? opening.westProjection : 0
     const profile = (d: number) => arcProfile(opening, d)
     const y = deck(0, center),
@@ -497,7 +537,7 @@ function block(
           if ((l + v) % 2 === 0) {
             const t = (l + 0.5) / rows
             // Rotate the carving into the inclined soffit.
-            const face = grid('soffit:' + center + ':' + j, () => {
+            const face = grid('soffit:' + opening.center + ':' + j, () => {
               const g = coffer.clone().scale(length / rows - 0.24, 1.12, 0.71)
               const p = g.attributes.position
               for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, p.getX(i), p.getY(i))
@@ -523,7 +563,9 @@ function block(
         put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + center + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
+        const face = grid('rim:' + opening.center + ':' + j, () =>
+          folding(archRelief(opening, rim, j), 'xy'),
+        )
         b.panelAt(face, m.fold, wall, 0, 0, 0)
       }
     }

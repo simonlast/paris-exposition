@@ -6,6 +6,51 @@ import { Masonry, pi } from './quayStone.ts'
 // rustication. Use a side profile and IGN returns for depth, the two views
 // from the north for the changing width and split forehead.
 export function southwestCarving(stone: Masonry) {
+  fish(stone, false)
+}
+
+// Northwest return, Rol 751 x1820–1960 y3040–3420, the 2014 Jarvis
+// photograph and IGN strips 40–41. The ledge is close to the adjoining
+// apron. The body and the narrower shoulder rise against the rolled face.
+export function northwestCarving(stone: Masonry) {
+  const x = -22.56,
+    z = -52.9
+  const drum = stone.patch(20, 8, (u, v) => {
+    const [y, r, shade] = [
+      [-8.88, 0.718, 0.54],
+      [-6.31, 0.742, 0.67],
+      [-6.27, 0.785, 0.7],
+      [-6.22, 0.793, 0.73],
+      [-6.175, 0.933, 0.8],
+      [-6.056, 0.933, 0.84],
+      [-5.996, 0.904, 0.84],
+      [-5.996, 0.606, 0.84],
+      [-5.725, 0.592, 0.83],
+    ][Math.round(v * 8)]
+    return [x + r * Math.sin(2 * pi * u), y, z + r * Math.cos(2 * pi * u), shade]
+  })
+  const { uv, position } = drum.attributes
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, ((i % 21) / 20) * 4, position.getY(i) - position.getZ(21 * Math.floor(i / 21)))
+  stone.add(new T.CircleGeometry(0.592, 20).rotateX(-pi / 2).translate(x, -5.725, z), 0.83)
+  stone.add(new T.CircleGeometry(0.718, 20).rotateX(pi / 2).translate(x, -8.88, z), 0.54)
+  const first = stone.parts.length
+  fish(stone, true)
+  // Both carvings bend to the east above the forehead. Keep that handedness
+  // when reversing the depth axis, including the winding of the triangles.
+  const reversal = new T.Matrix4().makeScale(1, 1, -1).setPosition(x + 23.04, 0.1, z + 57.74)
+  for (const g of stone.parts.slice(first)) {
+    g.applyMatrix4(reversal)
+    const indices = g.index!.array
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i]
+      indices[i] = indices[i + 1]
+      indices[i + 1] = a
+    }
+  }
+}
+
+function fish(stone: Masonry, north: boolean) {
   const axis = -23.04
   type Row = [y: number, half: number, front: number, back: number, dx?: number, shade?: number]
   // Form the hooked profile as one surface, including the undercut mouth.
@@ -15,9 +60,16 @@ export function southwestCarving(stone: Masonry) {
     const g = stone.patch(n, rows.length - 1, (u, v) => {
       const k = Math.round(v * (rows.length - 1))
       const [y, r, f, b, dx = 0, t = 0.84] = rows[k]
-      const a = 2 * pi * (u - 0.5)
+      const angle = 2 * pi * (u - 0.5)
+      // Reserve samples for the pendant ends. The back enters masonry.
+      const a = north && n === 40 ? angle - 0.39 * Math.sin(angle) : angle
       p.set(dx - r * Math.sin(a), y, f + (b - f) * (0.5 - 0.5 * Math.cos(a)))
       shape?.(p, a, k)
+      if (north) {
+        // The shaft turns just below the projecting rolls. The flukes
+        // spread out under the overhang, with no intermediate bare course.
+        p.y += 0.174 * T.MathUtils.smoothstep(p.y, -2.03, -0.78)
+      }
       return [axis + p.x, p.y, p.z, t]
     })
     const { normal, uv, position } = g.attributes
@@ -42,7 +94,7 @@ export function southwestCarving(stone: Masonry) {
   // The pendent tongues above the plain band are legible on h18
   // at a related corner. Their exact number here is uncertain.
   shell(
-    80,
+    north ? 40 : 80,
     [
       [-5.84, 0.587, 57.145, 58.33],
       [-5.804, 0.603, 57.137, 58.34],
@@ -65,10 +117,19 @@ export function southwestCarving(stone: Masonry) {
       const split = Math.pow(0.5 + 0.5 * lobe, 7)
       const breadth = Math.pow(0.5 - 0.5 * lobe, 4)
       const drop =
-        0.124 + 0.07 * Math.cos(4 * a) + 0.032 * Math.cos(3 * a) - 0.1 * breadth - 0.042 * split
+        0.124 +
+        0.07 * Math.cos(4 * a) +
+        0.032 * Math.cos(3 * a) -
+        (north ? 0.145 : 0.1) * breadth -
+        0.042 * split
       p.y -= drop * [0.997, 1, 0.96, 0.18, 0][k - 5]
       const bulge =
         (0.015 + 0.032 * lobe - 0.028 * split - 0.014 * breadth) * [0, 0.4, 1, 0.89, 0.16][k - 5]
+      if (north) {
+        const groove = 0.041 * Math.pow(0.5 - 0.5 * lobe, 2) * [0, 0.6, 1, 1, 0.5][k - 5]
+        p.x += groove * Math.sin(a)
+        p.z += groove * Math.cos(a)
+      }
       p.x -= bulge * Math.sin(a)
       p.z -= bulge * Math.cos(a)
     },
@@ -84,7 +145,7 @@ export function southwestCarving(stone: Masonry) {
     0,
   ]
   shell(
-    40,
+    north ? 24 : 40,
     [
       [-4.873, 0.412, 57.312, 58.176, 0, 0.65],
       [-4.808, 0.425, 57.179, 58.199, 0, 0.75],
@@ -150,7 +211,12 @@ export function southwestCarving(stone: Masonry) {
         p.z += split * c * [0.24, 0.68, 1, 0.95, 0.83, 0.48, 0.11][k - 18]
         p.y += 0.069 * (1 - 2 * Math.cos(a * 6)) * c * [0, 0.1, 0.25, 0.37, 0.4, 0.17, 0.01][k - 18]
       }
-      if (k >= 25 && k < 36) p.z += (0.031 * Math.cos(8 * a) + 0.012 * Math.cos(15 * a)) * c
+      if (k >= 25 && k < 36)
+        p.z += (0.031 * Math.cos(8 * a) + (north ? 0 : 0.012 * Math.cos(15 * a))) * c
+      if (north && k >= 25 && k <= 32) {
+        p.x -= 0.042 * Math.sin(a)
+        p.z += 0.042 * c
+      }
     },
   )
   const fan = [
@@ -169,7 +235,7 @@ export function southwestCarving(stone: Masonry) {
     // Three narrow flutes follow the swept rim to the corners of the jaw.
     // In h18 the lowest ridge ends above the tongue at the cheek.
     stone.patch(
-      18,
+      north ? 8 : 18,
       11,
       (u, v) => {
         const k = Math.round(v * 11)
@@ -199,7 +265,7 @@ export function southwestCarving(stone: Masonry) {
     )
     // Four approximate flutes spread back from the cheek.
     stone.patch(
-      24,
+      north ? 12 : 24,
       9,
       (u, v) => {
         const i = Math.round(v * 9),
@@ -207,15 +273,16 @@ export function southwestCarving(stone: Masonry) {
         const [z, w, h, r] = fan[i]
         const t = Math.sin(a),
           c = Math.cos(a)
-        const rib = Math.cos(4 * pi * t) * (1 - t * t) * h * 0.145
+        const rib = Math.cos((north ? 3 : 4) * pi * t) * (1 - t * t) * h * (north ? 0.22 : 0.145)
         const bulge = (0.14 + rib) * c * Math.min(1, h / 0.2) - 0.025 * t
         return [axis + side * (w + bulge), r + h * t, z - 0.036 * t, 0.84]
       },
       side < 0,
     )
     // Recess the socket under the brow. Cap the centre with a shallow disk.
+    const sides = north ? 10 : 20
     const eye = stone.patch(
-      20,
+      sides,
       8,
       (u, v) => {
         const i = Math.round(v * 8),
@@ -235,8 +302,8 @@ export function southwestCarving(stone: Masonry) {
       side === 1,
     )
     const idx = Array.from(eye.index!.array)
-    const ix = 8 * 21
-    for (let j = 1; j < 19; j++) {
+    const ix = 8 * (sides + 1)
+    for (let j = 1; j < sides - 1; j++) {
       if (side > 0) idx.push(ix, ix + j + 1, ix + j)
       else idx.push(ix, ix + j, ix + j + 1)
     }
@@ -245,6 +312,32 @@ export function southwestCarving(stone: Masonry) {
     // lean out from the rolls. Only their outline resolves in the winter view.
     for (const j of [0, 1, 2]) {
       const root = -3.935 + j * 0.406
+      if (north) {
+        // Jarvis 2014, x1120–1280 y2840–2990. Narrow curled returns
+        // sweep up beside the neck. Their internal cuts are indistinct.
+        const w = 0.582 - j * 0.067
+        const y = root - j * 0.118
+        shell(
+          8,
+          [
+            [y, 0.078, 57.98, 58.198, side * 0.16],
+            [y + 0.256, 0.131, 57.797, 58.23, side * w * 0.57],
+            [y + 0.493, 0.107, 57.721, 58.242, side * w * 0.83],
+            [y + 0.643, 0.111, 57.666, 58.23, side * w],
+            [y + 0.79, 0.114, 57.674, 58.251, side * (w + 0.042)],
+            [y + 0.89, 0.105, 57.799, 58.26, side * w],
+            [y + 0.936, 0.086, 57.904, 58.27, side * (w - 0.055)],
+            [y + 1.03, 0.046, 58.193, 58.266, side * (w - 0.08)],
+          ],
+          (p, a, k) => {
+            const f = Math.sin((pi * k) / 7)
+            const c = Math.max(0, Math.cos(a))
+            p.z += c * f * (0.056 * Math.cos(3 * a) + 0.038 * j)
+            p.y += (side * 0.063 - 0.081 * c) * f
+          },
+        )
+        continue
+      }
       shell(
         16,
         [
@@ -271,7 +364,7 @@ export function southwestCarving(stone: Masonry) {
     }
     // The flukes turn down from the narrow neck at the soffit.
     shell(
-      14,
+      north ? 10 : 14,
       [
         [-1.36, 0.048, 58.19, 58.245, side * 0.431],
         [-1.283, 0.129, 58.052, 58.236, side * 0.418],
@@ -282,8 +375,12 @@ export function southwestCarving(stone: Masonry) {
         [-0.782, 0.212, 58.221, 58.312, side * 0.308],
       ],
       (p, a, k) => {
-        if (k > 0 && k < 6) p.z += 0.027 * Math.cos(a * 6) * Math.max(0, Math.cos(a))
-        p.y += 0.011 * Math.cos(a * 3)
+        if (north) {
+          p.x += 0.07 * side * Math.sin((k * pi) / 6)
+          p.z -= 0.06 * Math.max(0, Math.cos(a)) * Math.sin((k * pi) / 6)
+        }
+        if (k > 0 && k < 6) p.z += (north ? 0.012 : 0.027) * Math.cos(a * 6) * Math.max(0, Math.cos(a))
+        p.y += (north ? 0.007 : 0.011) * Math.cos(a * 3)
       },
     )
   }

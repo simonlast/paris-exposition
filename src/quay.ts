@@ -1,4 +1,4 @@
-import { southwestCarving } from './quayCarving.ts'
+import { southwestCarving, northwestCarving } from './quayCarving.ts'
 import { landingPost } from './landingPost.ts'
 import postSky from './postSky.json' with { type: 'json' }
 import { landing as chart } from './landing.ts'
@@ -280,6 +280,7 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   stone.add(ledge.rotateY(Math.atan(0.1)).translate(0, 0, 56), 0.56)
   southwestReturn(stone)
   southwestCarving(stone)
+  northwestCarving(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
 }
 

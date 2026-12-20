@@ -1086,3 +1086,11 @@ The avenue missed the 21 ms p95 requirement. Isolate future runs from all other 
 ### M37 · Two more controls
 
 The [archive queue](src/future.ts) now has seven period photographs and four later controls. The 12 May 1925 quay view A73765X was already in the archive at preview size. The native 2560 × 1899 scan shows the rounded ribbed end of the Grand Palais. The image index and acquisition script now retain it. The 2014 Jarvis view resolves the fish at the northern landing. It also shows where to look for a short pierced guard behind the sculpture. Each target opens its own source separately from its nearest fitted camera. Neither is counted as a registered comparison.
+
+### M37 · West row and northern landing
+
+See the [optical fit](research/gallery-roofs.md), [north gallery](research/bridge-survey/north-gallery.md), [shop displays](research/west-displays.md), [stone return](research/bridge-survey/return/northwest.md) and [independent critique](research/reviews/M37-gallery.md). The shops now use separate west and east stations for the portals, pavement and walking limits. A shifted lens alone could not explain the roof fall. Scaling the entire bay distorted the door and gave one plaque a height under 23 cm. Preserving the opening and cutting the field to the full curve restored the lip. The ambiguous lettering behind the lamp remains blank. The shorter cores also need their real height in the occlusion test. A test now exercises the reduced wall in both directions.
+
+The first draft of the shared views silently landed on the initial overview. The garment study used eye heights below the supported bookmark minimum, and the fish study used a low aerial position outside the permitted route. The link tests caught both. I moved the links to a walking eye of 1.72 m and the north apron respectively. Do not change route validation for a screenshot.
+
+Two independent reviews agreed on the concealed lamp but found the missing pale return, weak side shadow and rounded carving. The datum and curb fit is strongest at Lina. The roof study still has unresolved contradictions at GIMEL and the Grand Palais. At the landing, eight small openings behind the drum and the backing depth are under review. No acceptance change.

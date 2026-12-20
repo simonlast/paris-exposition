@@ -1,4 +1,4 @@
-import { Shape, ExtrudeGeometry } from 'three'
+import { Shape, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
@@ -31,7 +31,122 @@ function gable() {
   outline.lineTo(0, 1)
   return new ExtrudeGeometry(outline, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5)
 }
-function palace(w: number, d: number, h: number, c: number) {
+// A73765X and A45530. Rounded hips meet a straight roof light. A quarter
+// turn maps the same surveyed cross-section onto the shorter transept.
+function vault(half: number) {
+  const section = [
+    [29.4, 17],
+    [28.5, 22.6],
+    [22, 23.7],
+    [20.9, 25],
+    [20, 26.7],
+    [18.7, 28.7],
+    [17, 30.5],
+    [15, 32.3],
+    [12.5, 34.25],
+    [9.3, 35.9],
+    [6, 37],
+  ]
+  const points: [number, number, number][] = []
+  const faces: number[] = []
+  const count = 28
+  const metal = 0x384954
+  for (const [i, [radius, y]] of section.entries()) {
+    for (let k = 0; k < count; k++) {
+      const corner = Math.floor(k / 7)
+      const j = k % 7
+      const angle = ((corner + j / 6) * Math.PI) / 2
+      const extent = Math.min(radius * 0.43, radius - 6)
+      const x = (corner === 0 || corner === 3 ? 1 : -1) * (radius - extent) + extent * Math.cos(angle)
+      const z = (corner < 2 ? 1 : -1) * (half + radius - extent) + extent * Math.sin(angle)
+      const a = points.length,
+        b = i * count + ((k + 1) % count)
+      points.push([x, y, z])
+      if (!i) continue
+      faces.push(a - count, a, b - count)
+      if (radius > 6 || j === 6) faces.push(a, b, b - count)
+      if (i >= 3 && j % 2 === 0) beam(...points[a - count], x, y, z, 0.36, 0.36, 0x9caab0)
+    }
+    // Fine uprights across the flat between the radial members.
+    if (half > 70 && i >= 3)
+      for (const side of both) {
+        const prev = points[(i - 1) * count + 6],
+          current = points[i * count + 6]
+        for (let j = -11; j <= 11; j++) {
+          beam(
+            (prev[0] * j) / 12,
+            prev[1],
+            side * prev[2],
+            (current[0] * j) / 12,
+            current[1],
+            side * current[2],
+            0.066,
+            0.11,
+            metal,
+          )
+        }
+      }
+    if (i >= 3 && radius > 6)
+      for (let k = 0; k < count; k++) {
+        beam(...points[i * count + k], ...points[i * count + ((k + 1) % count)], 0.22, 0.22, metal)
+      }
+  }
+  relief(
+    'vault-' + half,
+    () => {
+      const g = new BufferGeometry()
+      g.setAttribute('position', new Float32BufferAttribute(points.flat(), 3))
+      g.setIndex(faces)
+      g.computeVertexNormals()
+      return g
+    },
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0x657480,
+  )
+  box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, metal)
+  relief(
+    'nave-ridge',
+    () => {
+      const profile = new Shape()
+      profile.moveTo(-6.3, 38.2)
+      profile.lineTo(0, 39.1)
+      profile.lineTo(6.3, 38.2)
+      profile.closePath()
+      return new ExtrudeGeometry(profile, { depth: 1, bevelEnabled: false })
+    },
+    0,
+    0,
+    -half - 6.3,
+    1,
+    1,
+    2 * half + 12.6,
+    0x677e83,
+  )
+  for (const side of both) {
+    for (let j = 10 - half; j < half - 5; j += 10)
+      for (let i = 3; i < section.length; i++) {
+        const [x, y] = section[i - 1],
+          [u, v] = section[i]
+        beam(side * x, y, j, side * u, v, j, 0.36, 0.36, 0x889da1)
+      }
+  }
+}
+
+function palaisRoof() {
+  group(6.5, 0, 0.75, 0, () => vault(76.25))
+  group(-12.5, 0, 1, 90, () => vault(27))
+  drum(6.5, 19, 1, 23, 13, 0x4e646e, 32)
+  oval(6.5, 20, 1, 49, 26, 49, 0x607781)
+  drum(6.5, 44, 1, 4, 3, 0x366258)
+  drum(6.5, 47, 1, 2, 9, 0x41655f, 8, 0.07)
+}
+
+function palace(w: number, d: number, c: number) {
   box(0, 0, 0, w, 16, d, c)
   box(0, 16, 0, w + 0.9, 1.2, d + 1, trim)
   for (const i of both) {
@@ -42,7 +157,7 @@ function palace(w: number, d: number, h: number, c: number) {
     box(0, 0, i * (d / 2 - 5), w + 3, 20, 13, c)
     box(0, 19.5, i * (d / 2 - 5), w + 4, 1.4, 14, trim)
   }
-  // Stone end screens, with a fan of glazing and ribs under the vault.
+  // Stone end screens
   for (const side of both)
     group(0, 0, side * (d / 2 + 1.55), side < 0 ? 180 : 0, () => {
       for (let j = -8; j <= 8; j++) {
@@ -53,57 +168,27 @@ function palace(w: number, d: number, h: number, c: number) {
       }
       box(0, 17, 0, w + 2, 1, 1, trim)
       for (let i = -5; i <= 5; i++) box(i * 2.1, 2, 1, 1.82, 10, 1.1, dark)
-      for (let k = -15; k <= 15; k++) {
-        const x = k * w * 0.027,
-          top = (h - 16) * 0.86 * Math.sqrt(1 - (x / (w * 0.44)) ** 2)
-        box(x, 17, -7.85, w * 0.027, top, 0.25, 0x5c837d)
-        box(x, 17, -7.55, 0.21, top, 0.32, 0x2c504d)
-      }
     })
-  // Long barrel vault, copper ribs and central lantern
-  const rw = w * 0.44,
-    rh = (h - 16) * 0.87
-  for (let i = 0; i < 20; i++) {
-    const t = (Math.PI * i) / 20,
-      a = (Math.PI * (i + 1)) / 20
-    const x = rw * Math.cos(t),
-      y = 17 + rh * Math.sin(t),
-      xx = rw * Math.cos(a),
-      yy = 17 + rh * Math.sin(a)
-    box(
-      (x + xx) / 2,
-      (y + yy) / 2 - 0.4,
-      0,
-      Math.hypot(xx - x, yy - y) + 0.25,
-      0.8,
-      d - 12,
-      i % 2 ? 0x65908a : 0x719e9a,
-      0,
-      0,
-      Math.atan2(yy - y, xx - x),
-    )
-    box(x, y, 0, 0.66, 0.67, d - 10, 0x42655d)
-  }
-  for (let j = 0; j < d - 15; j += 10)
-    for (let i = 0; i < 12; i++) {
-      const a = (Math.PI * i) / 12,
-        b = a + Math.PI / 12
-      beam(
-        rw * Math.cos(a),
-        17.5 + rh * Math.sin(a),
-        j - d / 2 + 7,
-        rw * Math.cos(b),
-        17.5 + rh * Math.sin(b),
-        j - d / 2 + 7,
-        0.86,
-        0.74,
-        0x467065,
-      )
-    }
-  drum(0, 19, 0, 24, 13, 0x598379, 32)
-  oval(0, 20, 0, 49, 25, 49, 0x6b9586)
-  drum(0, 44, 0, 4, 3, 0x366258)
-  drum(0, 47, 0, 2, 9, 0x41655f, 8, 0.07)
+  if (d > 2 * w) return palaisRoof()
+  // The far return has a lower pitched ridge, no second lantern.
+  relief(
+    'western-pitch',
+    () => {
+      const profile = new Shape()
+      profile.moveTo(-w / 2, 17)
+      profile.lineTo(-6, 31)
+      profile.lineTo(w / 2, 17)
+      profile.closePath()
+      return new ExtrudeGeometry(profile, { depth: d, bevelEnabled: false })
+    },
+    0,
+    0,
+    -d / 2,
+    1,
+    1,
+    1,
+    zinc,
+  )
 }
 function tower(w: number, h: number) {
   box(0, 0, 0, w * 0.91, 21, w * 0.91, cream)
@@ -152,7 +237,7 @@ function pavilion(p: Place) {
   // Pomone has its own glass, stone and planting batches in world.ts.
   if (kind === 'pomone') return
   if (ref === '76' && w > 40) return britain(p)
-  if (kind === 'palace') return palace(w, d, h, c)
+  if (kind === 'palace') return palace(w, d, c)
   if (kind === 'tower') return tower(w, h)
   if (kind === 'octagon' || kind === 'louvre') return roundHouse(w, h, c, kind === 'louvre')
   if (kind === 'boat') return quayBoat(p)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { arcProfile, archRelief } from '../src/galleryOrnament.ts'
 import { matches } from '../src/matches.ts'
-import { deck, groundHeight, portals, rad } from '../src/model.ts'
+import { deck, groundHeight, portals, westAxis, rad } from '../src/model.ts'
 
 const opening = portals.central
 const rim = arcProfile(opening, -0.215)
@@ -22,7 +22,7 @@ for (const [id, width, height, span, sag] of [
     camera.projectionMatrix.elements[9] = m.shift * 2
     camera.updateMatrixWorld()
     function project({ x, y }, plane = -14.064) {
-      const p = new T.Vector3(plane, y + deck(0, 0), x).project(camera)
+      const p = new T.Vector3(plane, y + deck(0, westAxis), x + westAxis).project(camera)
       return new T.Vector2((width * (1 + p.x)) / 2, (height * (1 - p.y)) / 2)
     }
     const peak = (side) => rim.filter((p) => side * p.x > 0).reduce((a, b) => (a.y > b.y ? a : b))

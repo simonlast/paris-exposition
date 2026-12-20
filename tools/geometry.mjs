@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
+import { checkPalais } from '../tests/palais.mjs'
 import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -46,6 +47,7 @@ try {
   const intermediates = tracker.stop() - assembled.allocated
   checkAbutmentSightlines(full, updateLamps)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
+  checkPalais(full)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
@@ -97,6 +99,8 @@ try {
   for (const [jamb, direction] of [
     [45.675, -1],
     [54.075, 1],
+    [-40.72, 1],
+    [-49.12, -1],
   ]) {
     for (const y of [3.64, 3.74, 3.84, 4.17]) {
       for (const distance of [0.06, 1.1, 2.4, 2.91, 3.02]) {

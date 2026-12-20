@@ -23,7 +23,7 @@ export function checkGalleryRoof(scene) {
     ray.layers.set(side > 0 ? 1 : 2)
     const x = 11.25 * side
     for (const sign of [-1, 1]) {
-      for (const [i, station] of galleryAt(sign).piers.entries()) {
+      for (const [i, station] of galleryAt(sign, x).piers.entries()) {
         const z = station * sign
         const y = deck(x, z)
         function top(offset, dx = 0) {
@@ -31,11 +31,13 @@ export function checkGalleryRoof(scene) {
           return hit()?.y - y
         }
         const ridge = top(0)
+        const crest = sign > 0 ? [9.95, 9.2, 8.31, 7.41] : [10.25, 9.2, 8.31, 7.41, 7.32]
+        const scale = side < 0 && i < crest.length ? (crest[i] - y) / 9.04 : 1
         const intoBay = (i === 3 ? -1 : 1) * sign
         const label = `Gallery at ${x},${z}`
         for (const dx of [-1.91, 1.91]) assert.ok(Math.abs(top(0, dx) - ridge) < 0.01, label)
-        assert.ok(Math.abs(top(0.36 * intoBay) - 7.59) < 0.03, label)
-        assert.ok(Math.abs(top(0.727 * intoBay) - 6.99) < 0.02, label)
+        assert.ok(Math.abs(top(0.36 * intoBay) + 0.91 * (1 - scale) - 7.59 * scale) < 0.03, label)
+        assert.ok(Math.abs(top(0.727 * intoBay) + 0.91 * (1 - scale) - 6.99 * scale) < 0.02, label)
         // Preserve the sky between piers in A73764X and A47104S.
         assert.ok(top(1.55 * intoBay) < 6.3, label)
         if (side < 0 && sign > 0 && i < 3) {
@@ -57,7 +59,7 @@ export function checkGalleryRoof(scene) {
     for (const dy of [-12, 12]) {
       ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - (y + dy) / 950), lina)
       const p = hit()
-      assert.equal(Boolean(p && Math.abs(p.z - 21.25) < 0.5), dy > 0, `Lina roof at ${x},${y + dy}`)
+      assert.equal(Boolean(p && Math.abs(p.z - 22.61) < 0.5), dy > 0, `Lina roof at ${x},${y + dy}`)
     }
   }
 }

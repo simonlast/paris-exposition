@@ -1,5 +1,36 @@
 # Rooftops between the bridge piers
 
+## Revised west gallery, M37
+
+The earlier constant-height hypothesis below is superseded for the west row. The east row remains provisional. Coordinates are in the [four-cap bridge frame](bridge-survey/axes/README.md). Run `.venv/bin/python research/bridge-survey/south-gallery.py` and `.venv/bin/python research/bridge-survey/north-gallery.py` from the root.
+
+### Independent heights from the river
+
+[Rol 751](../public/photos/full/751.jpg) and [Léon A73764X](../public/photos/full/A73764X.jpg) see four successive crowns from very different bearings. Intersecting their rays in the horizontal plane gives two independent heights at the same station. Using the old [gallery marks](bridge-survey/leon/gallery.csv) and a second reading reveals the uncertainty due to which point on a scallop is chosen. The largest difference between the two heights in either reading is 8.4 cm. This measures internal agreement only. Systematic camera or survey errors can affect both solutions.
+
+| Pier | X | Z | Y Léon | Y Rol | Built Z | Built Y |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | −13.99 | 12.17 | 10.24 | 10.22 | 12.25 | 9.95 |
+| 2 | −14.06 | 22.41 | 9.15 | 9.20 | 22.61 | 9.20 |
+| 3 | −14.03 | 32.65 | 8.29 | 8.32 | 32.81 | 8.31 |
+| 4 | −14.07 | 43.06 | 7.38 | 7.31 | 43.01 | 7.41 |
+
+The last two columns are a working fit. The first crown is about 27 cm lower than the river estimate. The near street silhouette and ridge constrain this choice. A single height scale for every part distorted the awnings and changed the last ridge-to-cap interval by 21 pixels. We now preserve the doors at walking scale, carry the fixed cross-roof clearance separately and cut each wall to the profile of its own coping. The west central opening is centred at Z +2.27 m and the northwest one at −44.92 m. [North registration](bridge-survey/north.md) and [north study](bridge-survey/north-gallery.md) explain the differing certainty on either side of the central opening.
+
+### Street controls and unresolved errors
+
+The earlier DELZA and Lina close-up projections supply priors. In [A47154](../public/photos/full/A47154.jpg), the solver uses 20 close samples from the old Lina lettering and window, five end-wall controls, four crest and curb pairs, and two pylon landmarks. The estimated optical station is (2.9465, 2.3393, −3.705), with a 36.1936° vertical field, zero roll and a 0.2396 frame shift. The end-wall shift of 2.2697 m is conditional on a 2.27 ± 0.1 m prior. It does not resolve the absolute position of both galleries to millimetres.
+
+The working centre-line model has native RMS errors of 24.8 px at the crests, 17.4 px at the curb and 34.7 px at the pylon. The 0.85 px close-control error measures change from the previous model. The independent letter check is `research/lina/strokes.py`. The near and far awnings have measured wall-to-front vectors (−145,132) and (−117,120) in the scan. The revised geometry gives (−145.6,132.6) and (−117.0,106.4). The far roller still starts about 14 px to the right. Moving it farther down the row to fit that one corner puts the cloth through stone.
+
+### Local visual checks
+
+At x1540–1803 y315–639 of [A45530](../public/photos/full/A45530.jpg) the lamp sits under a curved cover. A47154 x1514–1735 y170–438 gives the opposite view. The first open shell exposed a black strip and a floating-looking globe. The second design hid the lamp with a solid cheek, but the stem missed the inner radius. The test now follows every stem generator into the curved casting, checks the lower tip against the glass and verifies a clear opening beneath it. The short sloping return remained visible on both scans. Its depth and finish remain estimates.
+
+Under the last western scallops the old repeated relief compressed to a shredded strip. At Rol x5460–5555 y2260–2332 the lamp overlaps several light strokes. The second view at A73764X x1191–1217 y855–873 is inconclusive. We leave that band clear pending a legible view. A large cast clearly survives at x4890–5050. The tight corners, hood shade, dark shop glazing from the quay and coarse repeated forms still need a walking-distance review.
+
+## Earlier working model
+
 A steep roof crosses each shop row from one tall pier to the other. The evidence for this arrangement comes from comparing different directions. The absolute heights, eave width and colours remain estimates.
 
 [Rol 100132](../public/photos/full/751.jpg) on 21 April 1925 seems to show an almost uninterrupted roof above the west row. Look closely at columns 4470–5710, rows 1720–2370. The eave runs into the side of the next partly concealed capital. In this view the perspective compresses the gaps between different pairs of piers. Across the river, [Léon A73764X](../public/photos/full/A73764X.jpg) in May shows sky above the scalloped bays. On [A47104S](../public/photos/full/A47104S.jpg) in September the nearer and farther piers separate. At columns 1580–1636 the lit sloping face and the thin dark line below it run between them. A longitudinal ridge at the same height would close those gaps.

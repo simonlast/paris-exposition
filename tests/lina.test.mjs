@@ -7,7 +7,7 @@ import { deck, groundHeight, rad } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
 const plate = matches.find((m) => m.id === 'A47154')
-const frame = new T.Matrix4().makeRotationY(Math.PI).setPosition(-11.25, deck(0, 6.75), 6.825)
+const frame = new T.Matrix4().makeRotationY(Math.PI).setPosition(-11.25, deck(0, 9.02), 9.095)
 const windowMaterial = new T.MeshStandardMaterial({ transparent: true })
 const meshes = []
 function put(shape, mat, color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {

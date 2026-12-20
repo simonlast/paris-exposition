@@ -465,3 +465,8 @@ The [integrated review](research/reviews/M33-integrated.md) still finds simplifi
 - [ ] Shop modelling · test Herbst plate 32 independently of A47154. Check the reflection of plate 37. Use Collas to verify the garment, sash, sign and support.
 - [ ] Quay modelling · verify NW drum, fish and rail against the surveyed landing and 751. Check that the high opening still admits daylight.
 - [ ] Reviewers · independently critique three iterations per view and distinguish held-out data from prior model constraints. Retain all unresolved errors.
+
+- [x] Added the May river scan and the Jarvis return study. Seven period photographs and four later controls in the next build.
+- [x] Recovered the west gallery fall, separated the portals, tested the two-lip capital and covered lamp. The close camera, the distant opposite row and the Grand Palais still need reconciliation.
+- [x] Built the northwest fish and drum, checked the open mouth, fin profiles and surveyed sections. Recomputed sky visibility on the landing after the first bake check caught the old geometry.
+- [x] Modelled both SIEGEL cases and the three folded walls at each end of the recess, the cut sign, chain and the Becker garment with two feet and sash. First frontal projection shows a 31 px maximum corner error. Revisit case depth before promotion.

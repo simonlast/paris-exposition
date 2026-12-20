@@ -29,13 +29,36 @@ function gallery({ center, half }: typeof portals.south) {
 }
 const north = gallery(portals.north),
   south = gallery(portals.south)
-export const galleryAt = (z: number) => (z < 0 ? north : south)
+
+// Rol 751 × A73764X locate the west opening independently of the
+// DELZA end on the other row. Distances remain positive away from midspan.
+export const westAxis = 2.27
+// The northwestern lip and soffit in Rol 751 repeat the broad southern section.
+// The eastern opening keeps the earlier hypothesis until independently measured.
+export const westNorthCenter = -44.92
+const westNorth = {
+  edges: [
+    portals.central.half - westAxis,
+    -westNorthCenter - portals.south.half,
+    -westNorthCenter + portals.south.half,
+    61.5,
+  ],
+  piers: [7.34, 17.5, 27.65, 37.72, 52.12],
+}
+const westSouth = {
+  edges: [portals.central.half + westAxis, ...south.edges.slice(1)],
+  piers: [12.25, 22.61, 32.81, 43.01, south.piers[4]],
+}
+export function galleryAt(z: number, x: number) {
+  if (x < 0) return z < 0 ? westNorth : westSouth
+  return z < 0 ? north : south
+}
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
   if (p.kind !== 'shops') return p
-  const { edges } = galleryAt(p.z)
+  const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
 })
@@ -249,7 +272,7 @@ export function walkable(x: number, z: number) {
     return false
   if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
-  const { edges, piers } = galleryAt(z)
+  const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier
   // returns. Keep the same body clearance as at the ends of this run.
   if (x > 14 && x < 15.1 && z < -piers[0] && z > -piers[1]) return false

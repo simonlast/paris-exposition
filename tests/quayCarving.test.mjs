@@ -3,8 +3,9 @@ import cameras from '../research/bridge-survey/return/poses.json' with { type: '
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { lens } from './galleryRoof.mjs'
 import { Masonry } from '../src/quayStone.ts'
-import { southwestCarving } from '../src/quayCarving.ts'
+import { northwestCarving, southwestCarving } from '../src/quayCarving.ts'
 
 // Test the indexed stone surface, separately from the obscuring iron and wall.
 const stone = new Masonry()
@@ -39,15 +40,14 @@ test('SW carving · IGN depth and open mouth on the measured stem', () => {
   assert.ok(recess > lower + 0.12 && lower > upper + 0.06)
 })
 
-test('SW carving · no folded quads or inverted shading at the mouth and fins', () => {
-  const g = mesh.geometry
+function checkSurface(g, limit) {
   const { position, normal } = g.attributes
   const ix = g.index.array
   const bytes = Object.values(g.attributes).reduce(
     (total, a) => total + a.array.byteLength,
     ix.byteLength,
   )
-  assert.ok(bytes <= 260000, 'Carving bytes ' + bytes)
+  assert.ok(bytes <= limit, 'Carving bytes ' + bytes)
   const face = new T.Triangle()
   const outward = new T.Vector3()
   const corner = new T.Vector3()
@@ -60,6 +60,61 @@ test('SW carving · no folded quads or inverted shading at the mouth and fins', 
     n.set(0, 0, 0)
     for (let j = 0; j < 3; j++) n.add(corner.fromBufferAttribute(normal, ix[i + j]))
     assert.ok(face.getArea() > 1e-7 && n.normalize().dot(outward) > 0, 'Triangle ' + i / 3)
+  }
+}
+
+test('SW carving · no folded quads or inverted shading at the mouth and fins', () => {
+  checkSurface(mesh.geometry, 260000)
+})
+
+test('NW carving · drum, split lips, crest and branches on the north bearing', () => {
+  const nw = new Masonry()
+  northwestCarving(nw)
+  const figure = nw.finish(new T.Scene(), new T.MeshStandardMaterial())
+  checkSurface(figure.geometry, 145000)
+  const front = (x, y) => {
+    ray.set(new T.Vector3(x, y, -51), new T.Vector3(0, 0, -1))
+    const hit = ray.intersectObject(figure, false)[0]
+    assert.ok(hit, 'Open NW section ' + [x, y])
+    return hit.point.z
+  }
+  // IGN returns on the water stem, rim, collar, jaw, brow and upper branches.
+  // Depth scatter near the waterline is greater than at the upper lip.
+  for (const [x, y, z, limit] of [
+    [-22.287, -7.62, -52.195, 0.115],
+    [-22.256, -7.5, -52.318, 0.115],
+    [-23.081, -6.08, -52.091, 0.09],
+    [-22.382, -6.06, -52.007, 0.09],
+    [-22.617, -6, -52.068, 0.1],
+    [-22.651, -5.76, -52.236, 0.11],
+    [-22.75, -5.64, -52.349, 0.09],
+    [-22.62, -4.37, -52.098, 0.1],
+    [-22.706, -4.3, -52.172, 0.1],
+    [-23.098, -3.91, -53.053, 0.1],
+    [-22.09, -3.81, -52.613, 0.1],
+    [-22.56, -3.7, -52.595, 0.115],
+    [-22.458, -3.62, -52.583, 0.1],
+    [-22.893, -2.7, -53.12, 0.1],
+    [-22.034, -2.42, -53.039, 0.1],
+  ])
+    assert.ok(Math.abs(front(x, y) - z) < limit, 'NW depth ' + [x, y, z])
+  const lower = front(-22.56, -4.625)
+  assert.ok(front(-22.56, -4.5) < lower - 0.19 && front(-22.56, -4.325) > lower + 0.055)
+  // Check the isolated outer silhouette in Rol. The fixed pose places this
+  // corner about 15–25 native pixels right of the historic image.
+  const camera = lens('751')
+  for (const [row, left, right] of [
+    [3070, 1845, 1932],
+    [3280, 1836, 1946],
+    [3360, 1850, 1948],
+    [3410, 1840, 1974],
+  ]) {
+    const intersects = (x) => {
+      ray.setFromCamera(new T.Vector2(x / 4235 - 1, 1 - row / 3083.5), camera)
+      return ray.intersectObject(figure, false).length > 0
+    }
+    assert.ok(!intersects(left - 34) && !intersects(right + 34), 'NW extent ' + row)
+    assert.ok(intersects(left + 34) && intersects(right - 34), 'NW span ' + row)
   }
 })
 
