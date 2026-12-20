@@ -173,7 +173,7 @@ export function delzaWindow(put: Put, m: Finishes) {
   const glass = strip(80, 1, (u, t) => face(u * spans, 2.266 - 1.313 * t, -0.014))
   glass.name = 'bow window'
   put(glass, m.glass.delza.material, 0xffffff, 0, 0, 0, 1, 1, 1)
-  const base = strip(80, 1, (u, t) => face(u * spans, 0.965 - 0.8 * t, -0.006))
+  const base = strip(160, 30, (u, t) => face(u * spans, 0.965 - 0.8 * t, -0.006))
   put(base, m.marble, 0xffffff, 0, 0, 0, 1, 1, 1)
   for (const y of [0.19, 0.346, 0.959, 2.267]) {
     const rail = tube(
@@ -187,7 +187,7 @@ export function delzaWindow(put: Put, m: Finishes) {
   put(box, m.marble, 0xffffff, -0.92, 0.56, -0.84, 0.018, 0.784, 1.5)
   put(box, m.marble, 0xffffff, 1.546, 0.56, 0.155, 0.105, 0.784, 0.129)
   put(box, m.bronze, 0x221f24, 0.328, 0.921, -0.85, 2.5, 0.064, 1.42)
-  const shelf = strip(80, 1, (u, t) => {
+  const shelf = strip(80, 12, (u, t) => {
     const p = face(u * spans, 0.953, -0.008)
     p.z = T.MathUtils.lerp(-0.14, p.z, t)
     return p

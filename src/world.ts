@@ -1,5 +1,8 @@
 import * as T from 'three'
-import { contactPass } from './contact'
+import { probe } from './renderer/profiling'
+import transferURL from './delza-daylight.bin?url'
+import { shopLighting } from './shopLighting'
+import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { street } from './street'
@@ -45,7 +48,7 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
        }`,
     }),
   )
-  sky.renderOrder = -10
+  sky.renderOrder = 100
   scene.add(sky)
   const mirror = new T.WebGLRenderTarget(640, 384)
   mirror.texture.colorSpace = T.SRGBColorSpace
@@ -88,22 +91,32 @@ function atmosphere(scene: T.Scene, skyMap: T.Texture) {
   return { sky, water, mirror, reflection }
 }
 export async function world(canvas: HTMLCanvasElement) {
-  const finishes = await streetMaterials()
+  probe?.begin('assets')
+  const [finishes, visibility] = await Promise.all([
+    streetMaterials(),
+    new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+  ])
+  probe?.end()
+  probe?.begin('setup')
   const contact = contactPass()
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  if (probe) renderer.info.autoReset = false
+  const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
   const { sky, water, mirror, reflection } = atmosphere(scene, finishes.sky)
   // Keep the 4K background, but convolve only a 256px cube face for indirect light.
-  const probe = document.createElement('canvas')
-  probe.width = 1024
-  probe.height = 512
-  probe.getContext('2d')!.drawImage(finishes.sky.image, 0, 0, probe.width, probe.height)
-  scene.environment = new T.CanvasTexture(probe, T.EquirectangularReflectionMapping)
+  const skyProbe = document.createElement('canvas')
+  skyProbe.width = 1024
+  skyProbe.height = 512
+  skyProbe.getContext('2d')!.drawImage(finishes.sky.image, 0, 0, skyProbe.width, skyProbe.height)
+  scene.environment = new T.CanvasTexture(skyProbe, T.EquirectangularReflectionMapping)
   scene.environment.colorSpace = T.SRGBColorSpace
   scene.environmentIntensity = 0.83
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
-  camera.layers.enableAll()
+  camera.layers.enable(1)
+  camera.layers.enable(2)
+  camera.layers.enable(3)
   scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
@@ -118,8 +131,11 @@ export async function world(canvas: HTMLCanvasElement) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
-  sun.shadow.camera.layers.enableAll()
+  sun.shadow.camera.layers.enable(1)
+  sun.shadow.camera.layers.enable(2)
   scene.add(sun, sun.target)
+  probe?.end()
+  probe?.begin('city')
   bridge()
   architecture()
   landscape()
@@ -162,16 +178,27 @@ export async function world(canvas: HTMLCanvasElement) {
         )
     }
   })
+  probe?.end()
+  probe?.begin('street')
   const reflectStreet = street(scene, finishes)
+  probe?.end()
+  probe?.begin('light data')
+  const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
+  probe?.end()
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   const last = new T.Vector3(999, 0, 999)
+  let previousHeight = 0
   let previousLight = ''
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   type Crop = { width: number; height: number; x: number; y: number; w: number; h: number }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
+    if (probe) {
+      probe.frame()
+      renderer.info.reset()
+    }
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (
@@ -230,31 +257,42 @@ export async function world(canvas: HTMLCanvasElement) {
       if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
       else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
       const delza = light === 'A45530'
-      skyLight.intensity = delza ? 0.62 : 0.94
-      scene.environmentIntensity = delza ? 0.49 : 0.83
+      skyLight.intensity = delza ? 0.82 : 0.94
+      scene.environmentIntensity = delza ? 0.65 : 0.83
       sun.position
         .copy(sun.target.position)
         .add(delza ? new T.Vector3(200, 188, -25) : new T.Vector3(-126, 110, reverse ? -176 : 176))
       sun.intensity = light === 'A47154' ? 1.6 : light === 'A47195' ? 2.5 : delza ? 5.8 : 4.1
       sun.color.set(lens ? 0xffefd9 : 0xffe1bc)
+      probe?.begin('sun shadow', gl)
+      detailSun.update(renderer, scene, sun)
+      probe?.end()
       renderer.shadowMap.needsUpdate = true
     }
     water.material.uniforms.clock.value = time * 0.001
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    if (!projection.equals(previous)) {
+    if (!projection.equals(previous) || previousHeight !== canvas.height) {
+      previousHeight = canvas.height
       frustum.setFromProjectionMatrix(projection)
+      probe?.begin('street mirrors', gl)
       reflectStreet(renderer, camera, frustum)
+      probe?.end()
+      probe?.begin('windows', gl)
       for (const pane of Object.values(finishes.glass))
         pane.prepare(renderer, scene, camera, frustum, light)
+      probe?.end()
       previous.copy(projection)
       if (frustum.intersectsBox(river)) {
+        probe?.begin('river', gl)
         mirror.setSize(
           Math.min(640, Math.ceil(canvas.width * 0.45)),
           Math.min(384, Math.ceil(canvas.height * 0.45)),
         )
         reflection.copy(camera)
-        reflection.layers.disable(3)
+        reflection.layers.set(0)
+        reflection.layers.enable(4)
+        reflection.layers.enable(5)
         reflection.position.y = -16 - camera.position.y
         reflection.rotation.x *= -1
         reflection.updateMatrixWorld()
@@ -269,10 +307,16 @@ export async function world(canvas: HTMLCanvasElement) {
         renderer.setRenderTarget(null)
         sky.position.copy(camera.position)
         water.visible = true
+        probe?.end()
       }
     }
     if (nearStreet) contact(renderer, scene, camera)
-    else renderer.render(scene, camera)
+    else {
+      probe?.begin('scene', gl)
+      renderer.render(scene, camera)
+      probe?.end()
+    }
+    probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }
   return draw
 }

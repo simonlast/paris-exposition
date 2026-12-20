@@ -338,8 +338,16 @@ export function workshop(put: Put, m: Finishes) {
         128,
       )
       mount(rim, m.gold, 0xbca583, 0, 3.13, 0.17, 1, 1, 1, Math.PI / 2)
-      const face = new T.CylinderGeometry(0.696, 0.696, 0.012, 128)
-      mount(face, m.enamel, 0xf0eff3, 0, 3.13, 0.199, 1, 1, 1, Math.PI / 2)
+      const face = new T.CylinderGeometry(0.696, 0.696, 0.012, 128, 1, true)
+      mount(face, m.enamel, 0xd8dce5, 0, 3.13, 0.199, 1, 1, 1, Math.PI / 2)
+      const front = new T.RingGeometry(0, 0.696, 320, 100)
+      const pos = front.attributes.position
+      for (let j = 0; j < pos.count; j++) {
+        const r = Math.hypot(pos.getX(j), pos.getY(j))
+        pos.setZ(j, -0.0055 * T.MathUtils.smoothstep(r, 0.674, 0.696))
+      }
+      front.computeVertexNormals()
+      mount(front, m.enamel, 0xd8dce5, 0, 3.13, 0.205, 1, 1, 1)
       const mark = delzaMark()
       mount(mark.rim, m.gold, gold, 0, 3.13, 0.206, 1, 1, 1)
       mount(mark.bars, m.inlay, 0x7b7371, 0, 3.13, 0.216, 1, 1, 1)

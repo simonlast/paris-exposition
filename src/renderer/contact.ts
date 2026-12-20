@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { probe } from './profiling'
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -37,15 +38,15 @@ export function contactPass() {
     vec3 n=normalize(cross(x,y));
     float radius=clamp(-p.z*.033,.072,.47),sum=0.;
     vec2 dir=vec2(cos(seed*6.283),sin(seed*6.283));
-    for(int i=0;i<16;i++){
-     float r=(float(i)+.75)/16.;
+    for(int i=0;i<12;i++){
+     float r=(float(i)+.75)/12.;
      vec2 u=st+dir*pixels*max(1.75,r*r*radius*focal/-p.z);
      vec3 delta=point(u)-p;
      float d=length(delta);
      sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
      dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
     }
-    return 1.-min(.66,sum*.137)*(1.-smoothstep(18.,34.,-p.z));
+    return 1.-min(.66,sum*.1827)*(1.-smoothstep(18.,34.,-p.z));
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
@@ -61,6 +62,8 @@ export function contactPass() {
   quad.frustumCulled = false
   const screen = new T.OrthographicCamera()
   return (renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera) => {
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    probe?.begin('scene', gl)
     const { width, height } = renderer.domElement
     target.setSize(width, height)
     uniforms.inverse.value.copy(camera.projectionMatrixInverse)
@@ -68,7 +71,10 @@ export function contactPass() {
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
+    probe?.end()
+    probe?.begin('contact', gl)
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
+    probe?.end()
   }
 }

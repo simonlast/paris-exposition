@@ -76,3 +76,13 @@ The first render obscured the banded rail with a new beam. Recessing it revealed
 With the fixed camera the new 32 samples of the pull, scrolls and seams are within 3.48 px at the measured features. These are fit checks against the same image used to place the geometry. They cannot establish its depth or the identity of the finishes. The plate still has more varied highlights, especially at the lower edge of the sign, and different objects reflected in the glass. The exact construction inside the gathers cannot be established at this resolution.
 
 Local verification passed on the M5. I checked the plate, the separate crops, front and oblique walk views and reversed sunlight. All ten tests and both desktop and emulated touch runs passed with standard and reduced motion. The 1440 × 900 Chrome benchmark travelled 11.67 m toward DELZA at 60.01 fps with 18.4 ms at the 95th percentile. The other three routes averaged 59.95–60.00 fps. These are short local measurements.
+
+### DELZA · lighting at walking distance
+
+A45530 puts the front in shade with the right return in sun. The old broad fill made the recesses under the cornice, the folded ends and both sides of the door look equally exposed. The street shadow map also covered about 22 mm per texel up close. Several wires fit inside a single texel.
+
+I kept the fitted camera and the physical letters. I separated direct sun from the visibility of sky and pavement, using the model itself to sample the two hemispheres. The small sun map now covers 8 m at 3.9 mm per texel. The gilding sees the street and the bent glass varies with the eye. I compared the full shop, window, folds and lettering, then reversed the sun in the development build. The first version of the new tessellation treated some custom cylinders as unit primitives, which enlarged some fittings. That mistake now has a regression test. Another test reprojects the same areas of both panes after a sideways step.
+
+The direct shadows, changing highlights and shaded reveals are clearer. The scene beyond the window is incomplete. Reflections, exact finishes and the balance of sky and ground light remain interpretations. The A45530 comparison uses the estimated historical lighting direction. The walking view keeps the warmer sun. I added no extra stock, signage or simulated film defects to obscure these differences.
+
+The renderer now has a checked-in 443,338-byte visibility field for 221,653 vertices across 76 opaque batches. A check on the input geometry and file length runs before deployment. This is local, static visibility. Moving figures would need their own lighting and shadow treatment.

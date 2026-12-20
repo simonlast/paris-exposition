@@ -1,3 +1,6 @@
+import { detailSet } from './renderer/detail'
+import { refine } from './renderer/surfaces'
+import { shopField } from './shopField'
 import { carving } from './carving'
 import { delzaFrame } from './drapery'
 import { workshop } from './boutiques'
@@ -10,10 +13,11 @@ const ivory = 0xfff7ec,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
+const fluting = new T.CylinderGeometry(1, 1, 1, 40, 76, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
-function batch(scene: T.Scene, layer: number) {
+function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSet>, facade = false) {
   const rows = new Map<
     string,
     { shape: T.BufferGeometry; mat: T.Material; matrix: T.Matrix4[]; colors: T.Color[] }
@@ -37,7 +41,11 @@ function batch(scene: T.Scene, layer: number) {
     rz = 0,
     ry = 0,
   ) {
-    const key = geo.id + ':' + m.id
+    if (facade) geo = refine(geo, w, h, d)
+    // Avoid one bounding sphere spanning both ends of a 140 m street.
+    const cell =
+      geo === smallPanel || geo === bead || geo === column ? Math.floor(base.elements[14] / 18) : 0
+    const key = geo.id + ':' + m.id + ':' + cell
     if (!rows.has(key)) rows.set(key, { shape: geo, mat: m, matrix: [], colors: [] })
     const row = rows.get(key)!
     obj.position.set(x, y, z)
@@ -49,7 +57,9 @@ function batch(scene: T.Scene, layer: number) {
   }
   function flush() {
     for (const { shape, mat, matrix, colors } of rows.values()) {
-      const mesh = new T.InstancedMesh(shape, mat, matrix.length)
+      const lit = facade && !mat.transparent
+      const mesh = new T.InstancedMesh(lit ? shape.clone() : shape, mat, matrix.length)
+      if (lit) mesh.name = shopField.name
       matrix.forEach((m, i) => {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, colors[i])
@@ -58,6 +68,7 @@ function batch(scene: T.Scene, layer: number) {
       mesh.receiveShadow = true
       mesh.castShadow = !mat.transparent && shape !== bead
       scene.add(mesh)
+      if (!mat.transparent) detail.register(mesh, layer, shape === bead)
     }
   }
   return { at, put, flush }
@@ -115,7 +126,13 @@ const wave = new T.TubeGeometry(
   6,
 )
 export type Put = ReturnType<typeof batch>['put']
-function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.Material) {
+function block(
+  side: number,
+  m: Finishes,
+  b: ReturnType<typeof batch>,
+  glass: T.Material,
+  facade: ReturnType<typeof batch>,
+) {
   const { put, at } = b
   const { stucco, stone, bronze, light } = m
   const { room, text, acropole, endShop, figure } = workshop(put, m)
@@ -211,6 +228,7 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
     const y = deck(0, z),
       delza = detail && side === 1 && dir === 1,
       lina = detail && side === -1 && dir === -1
+    const { at, put } = delza ? facade : b
     at(side * 11.25, y, z, dir > 0 ? 0 : Math.PI)
     const plaster = delza ? 0xd0c5b4 : wall
     put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
@@ -230,7 +248,7 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
       for (let j = 0; j < count; j++) {
         const x = i * (half + pitch * (j + 0.5))
         put(
-          column,
+          delza ? fluting : column,
           stucco,
           plaster,
           x,
@@ -250,7 +268,8 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
       // Recess the glazing behind the fluted returns. The apparent offset of
       // each sign from the jambs is especially clear at these oblique angles.
       at(side * 11.25, y, delza ? delzaFrame.z : z - dir * 0.075, dir > 0 ? 0 : Math.PI)
-      endShop(delza)
+      if (delza) workshop(put, m).endShop(true)
+      else endShop(false)
     } else {
       room(2.95, 4.18, 0x372d22)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
@@ -478,11 +497,14 @@ function surface(
 }
 export function street(scene: T.Scene, m: Finishes) {
   surface(scene, 0, 12.8, 0.044, 3.46, m.street)
+  const detail = detailSet(scene)
   const mirrors = both.map((side) => {
-    const b = batch(scene, side > 0 ? 1 : 2)
+    const b = batch(scene, side > 0 ? 1 : 2, detail)
     const glass = shopGlass(side)
     surface(scene, side * 13.13, 13.48, 0.174, 11.75, m.paving)
-    block(side, m, b, glass.material)
+    const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
+    block(side, m, b, glass.material, facade)
+    facade.flush()
     for (let j = -69.5; j <= 69.5; j++) {
       b.at(6.431 * side, deck(0, j), j, 0)
       b.put(cube, m.stucco, 0xcbc4ad, 0, 0.095, 0, 0.248, 0.184, 0.99, j * 0.000563)
@@ -491,6 +513,7 @@ export function street(scene: T.Scene, m: Finishes) {
     return glass
   })
   return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum) => {
+    detail.select(camera, renderer.domElement.height)
     const visible =
       Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
     for (const mirror of mirrors) {
