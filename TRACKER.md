@@ -391,9 +391,20 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 
 - [x] Test the terminal seat against the visible plinth foot. Keep the supports and brace contacts, and preserve the unaffected side as a control.
 - [x] Determine which marks near the terminal curl are consistent with a cast shadow on a physically present receiver. Use both photographic error and direct visibility. Reject any placement dependent on a plane beyond the masonry.
-- [ ] Compare a stable expansion of the local shadow field with redrawing the same surface on a new grid. Require full camera, movement, summer and memory checks before promotion.
+- [x] Compare a stable expansion of the local shadow field with redrawing the same surface on a new grid. Require full camera, movement, summer and memory checks before promotion.
 - [x] Diagnose the seven-pixel ridges on the gallery incline. Separate contact shading, shadows, column spacing and triangle direction.
-- [ ] Measure the proposed ironwork speed-up with fresh browser pages and unchanged geometry. Check cold start, both whole-frame routes and all five movement paths.
-- [ ] Repeat the ten registered views and thirty crops, publish a checked milestone and hold every scene to the same three-round standard.
+- [x] Measure the proposed ironwork speed-up with fresh browser pages and unchanged geometry. Check cold start, both whole-frame routes and all five movement paths.
+- [x] Repeat the ten registered views and thirty crops, publish a checked milestone and hold every scene to the same three-round standard.
 
 [Cross-scene priorities](research/reviews/M31-priorities.md) cover the western key, the shop and roof rhythm and the British fountain.
+
+[Published M32](https://github.com/simonlast/paris-exposition/commit/f4bf0cc94c41) · [landing](https://simonlast.org/paris-exposition/index.html?v=f4bf0cc94c41#0,-25.24,59.88,-3.72,34,-40,1,-1,explore&build=f4bf0cc94c41&vp=1260x810x1x0) · [negative](https://simonlast.org/paris-exposition/index.html?v=f4bf0cc94c41#0,70,94,29,-37,-11,1,-1,comparisons&detail=751%2C2.8%2C0.644%2C0.769&build=f4bf0cc94c41&vp=1260x810x1x0) · [measurements](research/reviews/M32-measurements.md). No scene accepted. Both performance reports exceeded budgets. The fresh browser timings rejected the proposed ironwork rewrite.
+
+## M33 · Carving and the last two bays
+
+- [x] Fit three supplementary cameras without using carving or shaft landmarks. Preserve credits, residuals, controls and scan hashes.
+- [ ] Sculpture maker and independent reviewers to check the mouth, brow, eye, foliage and stone drum from three sides and in grazing light.
+- [ ] Complete the terminal post, its plain foot and its two short garlands. Probe the seat at every corner. Identify any extrapolated symmetry.
+- [ ] Check the masked and rolled brackets at the centre, the end boss and the springing. Review registration and reflected clearance independently.
+- [ ] Locate gained and lost contours in the paired captures. Preserve the original scores and flag differences in the source panels.
+- [ ] Repeat the ten views and thirty details, camera departures, movement checks, geometry and browser timings. Publish verified review links and keep remaining failures open.
