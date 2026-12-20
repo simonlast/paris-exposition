@@ -12,6 +12,8 @@ const server = await createServer({
       name: 'measure-visibility',
       enforce: 'pre',
       transform(source, id) {
+        if (id.endsWith('/src/renderer/paneMask.ts'))
+          return source.replace('if (rect)', 'if (rect && window.maskEnabled)')
         if (id.endsWith('/src/world.ts'))
           return source.replace(
             'scene.matrixWorldAutoUpdate = false',
@@ -66,6 +68,7 @@ try {
     const hooks = window.batches.map((m) => m.onBeforeRender)
     const empty = () => {}
     function capture(cam, enabled) {
+      window.maskEnabled = enabled
       window.testScene.matrixWorldAutoUpdate = !enabled
       window.batches.forEach((mesh, i) => (mesh.onBeforeRender = enabled ? hooks[i] : empty))
       const lens = cam.id ? cam : undefined

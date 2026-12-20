@@ -2,7 +2,7 @@ import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
 import * as T from 'three'
-import { paneMask, mirrorRipple } from './renderer/paneMask.ts'
+import { paneMask, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import { deck } from './model'
 import { delzaFrame } from './drapery'
@@ -250,7 +250,7 @@ const glassSamples = {
 }
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
-export function shopGlass(side: number) {
+export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
   const panes = new T.Box3(new T.Vector3(8.49 * side, 0, -62), new T.Vector3(8.49 * side, 5, 62))
   const target = new T.WebGLRenderTarget(1, 1, glassSamples)
   target.texture.colorSpace = T.SRGBColorSpace
@@ -294,7 +294,7 @@ export function shopGlass(side: number) {
     camera.layers.enable(reflectedCity)
     camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    prepareMask(scene, eye, projection, target.width, target.height)
+    frame(camera, prepareMask(scene, eye, projection, target.width, target.height))
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

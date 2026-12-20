@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { paneMask, paneMasks, mirrorRipple } from '../src/renderer/paneMask.ts'
+import { paneMask, paneMasks, mirrorRipple, mirrorFrame } from '../src/renderer/paneMask.ts'
 import { staticBatches } from '../src/renderer/staticBatches.ts'
 
 function setup(side) {
@@ -24,6 +24,7 @@ function setup(side) {
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   const mirror = new T.PerspectiveCamera()
   const prepare = paneMask(mirror, panes.material)
+  const frame = mirrorFrame(scene)
   function project(width = 960, height = 600) {
     eye.updateMatrixWorld()
     mirror.copy(eye)
@@ -37,16 +38,16 @@ function setup(side) {
       mirror.matrixWorldInverse,
     )
     const before = projection.clone()
-    prepare(scene, eye, projection, width, height)
+    frame(mirror, prepare(scene, eye, projection, width, height))
     assert.ok(before.equals(projection))
     return paneMasks.get(mirror)
   }
-  return { scene, eye, mirror, panes, project }
+  return { scene, eye, mirror, panes, project, border: scene.children.at(-1) }
 }
 
 test('Each visible pane retains the full ripple and filter footprint, including shifted crops', () => {
   for (const side of [-1, 1]) {
-    const { eye, mirror, panes, project } = setup(side)
+    const { eye, mirror, panes, project, border } = setup(side)
     const m = new T.Matrix4()
     let checks = 0
     for (let i = 0; i < 25; i++) {
@@ -75,6 +76,11 @@ test('Each visible pane retains the full ripple and filter footprint, including 
                     depth,
                   ).unproject(mirror)
                   assert.ok(visible(new T.Box3(sample, sample)))
+                  const rect = border.material.uniforms.bounds.value
+                  const probe = sample.project(mirror)
+                  assert.ok(mirror.layers.test(border.layers))
+                  assert.ok(probe.x >= rect.x - 1e-8 && probe.x <= rect.y + 1e-8)
+                  assert.ok(probe.y >= rect.z - 1e-8 && probe.y <= rect.w + 1e-8)
                   checks++
                 }
           }
@@ -85,9 +91,13 @@ test('Each visible pane retains the full ripple and filter footprint, including 
 })
 
 test('The pane mask trims only the reflecting camera and clears on a near crossing', () => {
-  const { scene, eye, mirror, project } = setup(1)
+  const { scene, eye, mirror, project, border } = setup(1)
   eye.position.set(0, 3, 10)
   assert.ok(project())
+  assert.ok(mirror.layers.test(border.layers))
+  assert.ok(!eye.layers.test(border.layers))
+  assert.ok(!border.material.colorWrite && border.material.depthWrite && !border.castShadow)
+  assert.equal(border.geometry.index.count, 48)
   const mesh = new T.InstancedMesh(new T.SphereGeometry(0.15, 32, 20), new T.MeshBasicMaterial(), 2)
   mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 3, -35.26))
   mesh.setMatrixAt(1, new T.Matrix4().makeTranslation(16.98, 3, -35.26))
@@ -105,4 +115,5 @@ test('The pane mask trims only the reflecting camera and clears on a near crossi
   eye.position.set(8.44, 3, -12.63)
   assert.equal(project(), undefined)
   assert.equal(paneMasks.has(mirror), false)
+  assert.ok(!mirror.layers.test(border.layers))
 })

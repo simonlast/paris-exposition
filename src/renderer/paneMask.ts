@@ -6,6 +6,7 @@ export const mirrorRipple = 0.0014
 export const paneMasks = new WeakMap<T.Camera, (box: T.Box3) => boolean>()
 
 export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
+  const aperture = new T.Vector4()
   const panes: T.Box3[] = [],
     regions: T.Frustum[] = []
   const matrix = new T.Matrix4(),
@@ -44,6 +45,7 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
     paneMasks.delete(camera)
     if (!panes.length) return
     count = 0
+    aperture.set(1, -1, 1, -1)
     primary.setFromProjectionMatrix(
       matrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
@@ -80,11 +82,54 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
       right = T.MathUtils.clamp(right, -1, 1) + dx
       bottom = T.MathUtils.clamp(bottom, -1, 1) - dy
       top = T.MathUtils.clamp(top, -1, 1) + dy
+      aperture.x = Math.max(-1, Math.min(aperture.x, left))
+      aperture.y = Math.min(1, Math.max(aperture.y, right))
+      aperture.z = Math.max(-1, Math.min(aperture.z, bottom))
+      aperture.w = Math.min(1, Math.max(aperture.w, top))
       const x = 1 / (right - left),
         y = 1 / (top - bottom)
       matrix.makeScale(2 * x, 2 * y, 1).setPosition(-(right + left) * x, -(top + bottom) * y, 0)
       regions[count++].setFromProjectionMatrix(matrix.multiply(projection))
     }
     paneMasks.set(camera, visible)
+    return count ? aperture : undefined
+  }
+}
+
+// Four strips cover only pixels that the glass cannot sample. A single
+// near-depth draw lets early fragment tests reject work on the mirror.
+// The main and shadow cameras never see this layer.
+export function mirrorFrame(scene: T.Scene) {
+  const layer = 12
+  const shape = new T.PlaneGeometry(2, 2, 3, 3)
+  const index = Array.from(shape.index!.array)
+  index.splice(4 * 6, 6) // Leave the centre of the 3 × 3 grid open.
+  shape.setIndex(index)
+  const bounds = new T.Vector4()
+  const frame = new T.Mesh(
+    shape,
+    new T.ShaderMaterial({
+      uniforms: { bounds: { value: bounds } },
+      colorWrite: false,
+      vertexShader: `uniform vec4 bounds;
+    void main(){
+      vec2 p=position.xy;
+      if(abs(p.x)<.9)p.x=p.x<0.?bounds.x:bounds.y;
+      if(abs(p.y)<.9)p.y=p.y<0.?bounds.z:bounds.w;
+      gl_Position=vec4(p,-1.,1.);
+    }`,
+      fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }',
+    }),
+  )
+  frame.layers.set(layer)
+  frame.renderOrder = -100
+  frame.frustumCulled = false
+  scene.add(frame)
+  return (camera: T.Camera, rect?: T.Vector4) => {
+    camera.layers.disable(layer)
+    if (rect) {
+      bounds.copy(rect)
+      camera.layers.enable(layer)
+    }
   }
 }

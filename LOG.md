@@ -358,3 +358,11 @@ Verified the actual revision against the copied URLs, including low flight and b
 The visible window samples only a small region of its reflected scene. Project each pane's full bounds through the unchanged mirror matrix, enlarge its footprint by the shader ripple and three texels, then test static batches against those small frusta. At an eye-plane crossing the projected bounds become unbounded, so that mirror keeps every candidate. The ordinary lamps use the same immutable reflected batch treatment. No target resize, reordering, change in sampling or new resolution modes.
 
 An independent sweep of 47 views and the 15-view integrated visibility test found zero changed pixels. Four alternating avenue walks at 1569 × 1019 reduced 1,156 calls and 3.9M triangles to 1,014 and 3.3M at p95. Average frame rate moved from 52.6–52.9 to 53.7–55.5. Both still missed the budget. Comparing against an untrimmed renderer also counts earlier optimizations, so keep these measurements separate.
+
+### Avenue · avoiding fragment work in the street mirrors
+
+The remaining full-size mirrors still shaded the sky, paving and distant façades around the pane outlines. We kept the camera, texture and sample locations and drew a depth-only border outside the union of projected panes. A single 16-triangle frame serves both mirrors on a dedicated layer. The primary and shadow cameras never enable it. Moving the virtual eye through a pane disables this optimization. The ripple and filter probe now checks the depth opening as well as the geometric bounds.
+
+The isolated comparison found no changed pixels at 47 fixed cameras. Two alternating 1569 × 1019 avenue walks with the border had whole-frame GPU medians of 10.2 and 10.6 ms versus 12.0 and 12.1 ms without. The geometric mask was active throughout. Two additional draws per frame moved average FPS from 53.8 and 52.9 to 56.4 and 55.7. Frame interval p95 was 21.8 and 23.2 ms with the border, 22.6 and 23.2 without. This improves the median but still misses the pacing target.
+
+The final static review used 540 poses including shifted lenses. Of 722 mirror calls, 467 used the depth border. All 55,404 edge probes, including 1,698 clamped samples, stayed in bounds. The optimized path also matched the unrestricted draw at all 15 integration cameras.

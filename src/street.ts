@@ -1,3 +1,4 @@
+import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
 import { detailSet } from './renderer/detail'
@@ -520,9 +521,10 @@ export function street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   const detail = detailSet(scene)
   const grid = portalGrids()
+  const frame = mirrorFrame(scene)
   const mirrors = both.map((side) => {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
-    const glass = shopGlass(side)
+    const glass = shopGlass(side, frame)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
     block(side, m, b, glass.material, facade, grid)
     facade.flush()
