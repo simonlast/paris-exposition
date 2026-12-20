@@ -61,3 +61,21 @@ Each of nine fixed regions compares signed detail correlation at the registered 
 | Upper arch | .115 | .113 | 6/9 |
 
 P30 field correlation rises to .469, detail to .154. The larger lower field remains worse than the original .127. The scales have 1.64 times the local contrast of the original. Some flatter panels still obscure the character of the thin interior cuts, especially at a low viewing angle where the reflected sky dominates. The test is for registration and local legibility. It cannot identify the precise glass composition or validate the tilt of each cut.
+
+## Two-plate shape checks
+
+In A47153S the same corners fall at (930.87,745.29), (1494.81,712.33), (1490.40,1194.23), (931.46,1202.05). The projective fit used glass outside the name. Omitting the left and right thirds in separate fits moved the corners by less than 0.2 px. Decimals preserve resampling and imply no such precision in the actual building.
+
+With NumPy, Pillow and SciPy installed, run the following from the repository root.
+
+```sh
+python3 research/test_shape_layers.py
+python3 research/pomone-score.py --layers .test/comparisons/A47152S-entrance-grille.jpg
+python3 research/pomone-slivers.py
+```
+
+Append any additional candidate files in order. For the sliver check use the lossless 1280 × 950 render specified above. Each trial uses the same geometry projection with no per-region alignment. The short PNG clips the foot, so the layer check omits the lower inscription and trims inputs before filtering if any PNG is supplied.
+
+At blur radii σ = 1.4, 3.2 and 7 cm, compare local curvature and direction. The directional second derivative discards linear brightness ramps. A change of contrast polarity still counts against a match. The weight at each point is the positive part of the dot product of both photograph responses. This discounts marks that fail to repeat. Read each row as reference repeatability followed by signed agreement, the average when shifted ±13 cm horizontally, and relative response magnitude. A repetitive pattern may also score well shifted. Near-zero agreement, reversal of polarity, or a result weaker than its shifted control warrants inspection. Use both images for fitting. These measures do not independently grade beauty, material or the three-dimensional profile.
+
+For the name, pick visible ridge ends in A47152S with up to 1.2 cm centre adjustment and 16° angle refinement. Check against A47153S. Measure 11 samples along 5 cm of shaft against tracks 2 cm either side. Nine of 27 marks overlap letter faces at a majority of samples and are excluded from the exposed count. A visible ridge needs a difference above eight grayscale levels. This fixed check is insensitive to the continuity between neighbouring cuts, so also inspect their contours.

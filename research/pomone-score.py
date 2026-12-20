@@ -1,7 +1,7 @@
 """A47152S transom. Usage from repo root: python3 research/pomone-score.py [--against old.jpg] candidate.jpg [...]
 Use the paired A47152S-entrance-grille.jpg from npm run compare or the native x900,y690,w640,h475 archival cut rendered
 at 1280x950. No image registration search or exposure correction.
-Python 3.10+, NumPy and Pillow.
+Python 3.10+, NumPy and Pillow. Add SciPy for --layers.
 """
 import argparse
 from PIL import Image, ImageFilter
@@ -103,10 +103,52 @@ def capture(path):
         raise ValueError('Expected the untouched entrance-grille comparison or lossless crop')
     return rectify(path,quad)
 
+# Corroborating photograph. Independent chart fit from non-lettered glass.
+second = [(930.87,745.29),(1494.81,712.33),(1490.40,1194.23),(931.46,1202.05)]
+regions = {
+    'whole': (17,12,516,380),
+    'upper left': (35,12,160,190),
+    'right C': (438,135,469,176),
+    'right combs': (485,161,510,211),
+    'left spray': (128,245,183,293),
+    'twins': controls['twins'],
+    'name': (170,323,363,366),
+    'name interior': (170,328,363,362),
+    'shoulder': controls['shoulder'],
+}
+
+def layers(paths):
+    from shape_layers import ridges, score as compare
+    b = rectify('public/photos/full/A47153S.jpg',second)[0]
+    # The tight PNG ends inside the bottom rail. Never filter through
+    # missing samples, even when comparing it to a complete JPEG.
+    complete = all(Image.open(path).size != (1280,950) for path in paths)
+    height = 435 if complete else 400
+    windows = regions.copy()
+    if complete:
+        windows['bottom rail'] = (17,391,515,423)
+    candidates = [capture(path)[0] for path in paths]
+    for i,path in enumerate(paths):
+        print(f'#{i+1} {path}')
+    print('region           A/B   per candidate: agreement (shifted) energy')
+    for sigma in (1.4,3.2,7.0):
+        print(f'sigma {sigma} cm')
+        a, other, *renders = (ridges(im[:height],sigma) for im in [ref[0],b,*candidates])
+        for name,bounds in windows.items():
+            row = [compare(a,other,r,bounds) for r in renders]
+            cells = [f'{v.match:+.3f} ({v.shifted:+.3f}) {v.energy:.2f}' for v in row]
+            print(f'{name:15} {row[0].repeat:.3f}', '  '.join(cells))
+
 args=argparse.ArgumentParser(description=__doc__)
+args.add_argument('--layers',action='store_true',help='Compare form at three scales using two photographs')
 args.add_argument('--against',help='Earlier comparison or equivalent crop')
 args.add_argument('images',nargs='+')
 opts=args.parse_args()
+if opts.layers:
+    if opts.against:
+        args.error('Pass all --layers candidates as positional arguments')
+    layers(opts.images)
+    raise SystemExit
 previous=capture(opts.against) if opts.against else None
 print('A47152S')
 score(ref,ref)
