@@ -205,12 +205,14 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
+      water.material.uniforms.indirect.value = true
       reflectStreet(renderer, camera, frustum)
       probe?.end()
       probe?.begin('windows', gl)
       for (const pane of Object.values(finishes.glass))
         pane.prepare(renderer, scene, camera, frustum, light)
       probe?.end()
+      water.material.uniforms.indirect.value = false
       previous.copy(projection)
     }
     // The sky moves about a pixel per second in the reflection. Refresh it

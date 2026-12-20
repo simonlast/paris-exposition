@@ -1,3 +1,4 @@
+import { skew, drift, railOffset } from '../bridgeSurvey'
 import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
@@ -38,6 +39,7 @@ function slopeMap() {
 const surface = `
 varying vec3 pos;
 uniform float clock, mirrorFocal;
+uniform bool indirect;
 uniform sampler2D mirror, reflectedDepth, slopes;
 uniform mat4 project;
 ${airGLSL}
@@ -92,6 +94,57 @@ vec3 radiance(vec3 reflected, vec3 view, float distanceToEye, float unresolved) 
   return textureLod(mirror,coords,log2(max(1.,radius))).rgb;
 }
 
+// Approximate a single slope distribution by a parabola on +/-sqrt(5) RMS.
+// Integrate (1-t*t)(mu + k*t)(1-6*k*t) for the projected facet area
+// and a first-order Fresnel attenuation, clipped at the local horizon.
+vec4 slopeMass(vec4 cosine, float center, float mu, float k){
+  vec4 t=clamp((cosine-center)/(2.*k),-1.,1.);
+  vec4 t2=t*t;
+  return mu*t*(1.-t2/3.)+k*(1.-6.*mu)*t2*(.5-.25*t2)
+       -6.*k*k*t*t2*(1./3.-.2*t2);
+}
+
+// At grazing angles one depth from the mirror can see straight through
+// the opening, even when many unresolved facets reflect the soffit.
+// Integrate only that missed portion. Its radiance comes from the mirror.
+vec3 spanReturn(vec3 light,vec3 view,float elevation,float lost){
+  if(lost<.005 || view.y>.25) return light;
+  vec2 heading=normalize(-view.xz);
+  const mat2 frame=mat2(1.,${skew},${-drift},1.)/${1 + drift * skew};
+  vec2 u=frame*pos.xz, v=frame*heading;
+  // A more oblique chord cannot clear both faces before reaching a bank.
+  if(abs(v.x)<.25) return light;
+  vec2 path=(${railOffset}*sign(v.x)*vec2(1.,-1.)-u.x)/v.x;
+  float front=path.y,back=path.x;
+  if(front<=0.) return light;
+  vec2 plane=(u.y+path*v.y)/halfSpan;
+  // A near-abutment ray can hit the shore, the end drums or a boat.
+  // Limit to the part of the reflected beam clear of the haunches.
+  float across=max(abs(plane.x),abs(plane.y));
+  if(across>=1.) return light;
+  vec2 height=clearance-rise*plane*plane;
+  // Vertical direction cosines enclosing the soffit from this point.
+  // sqrt(5) * ~.67 for bilinear filtering and the three wave directions.
+  vec2 angle=height*inversesqrt(height*height+path*path);
+  float k=lost*1.5;
+  vec4 m=slopeMass(vec4(angle,0.,1.),elevation,.5*(elevation+view.y),k);
+  float weight=(m.y-m.x)/max(.0001,m.w-m.z);
+  // Fade to the ordinary mirror where the resolved slope already points
+  // at the arch or the through-view assumption becomes unreliable.
+  weight*=smoothstep(-.5*lost,.9*lost,angle.x-elevation);
+  weight*=(1.-smoothstep(.65,1.,across))*smoothstep(.0,8.,front);
+  weight*=smoothstep(.005,.03,lost)*(1.-smoothstep(.15,.25,view.y));
+  if(weight<.001) return light;
+  vec2 mid=pos.xz+heading*.5*(front+back);
+  float b=.5*(plane.x+plane.y);
+  vec4 clip=project*vec4(mid.x,riverY+clearance-rise*b*b,mid.y,1.);
+  if(clip.w<=0.) return light;
+  vec2 uv=clip.xy/clip.w*.5+.5;
+  vec2 edge=min(uv,1.-uv);
+  weight*=smoothstep(.0,.06,min(edge.x,edge.y));
+  return mix(light,textureLod(mirror,uv,1.).rgb,clamp(weight,0.,1.));
+}
+
 void main(){
   vec2 p=pos.xz;
   vec3 delta=cameraPosition-pos;
@@ -143,7 +196,14 @@ void main(){
   vec2 amplitudes=(i-t)/(i+t);
   float f=.5*dot(amplitudes,amplitudes);
   f*=mask*smoothstep(-.075,.025,r.y);
-  vec3 reflection=radiance(r,v,dist,unresolved);
+  // Water in a window reflects the sky on its second bounce. The
+  // planar map belongs to the main eye, never to the reflected eye.
+  vec3 reflection;
+  if(indirect) reflection=horizonLight(r);
+  else {
+    reflection=radiance(r,v,dist,unresolved);
+    reflection=spanReturn(reflection,v,r.y,sqrt(sigma2));
+  }
   float openSky=.18+.82*smoothstep(9.,29.,abs(p.x));
   // Backscatter from suspended sediment receives cool diffuse sky light
   // and warmer direct light. Ripple slopes modulate the incident flux.
@@ -178,6 +238,7 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
       uniforms: {
         ...air.uniforms,
         clock: { value: 0 },
+        indirect: { value: false },
         mirrorFocal: { value: 1 },
         mirror: { value: mirror.texture },
         reflectedDepth: { value: mirror.depthTexture },
