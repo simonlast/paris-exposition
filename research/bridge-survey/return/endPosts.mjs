@@ -17,24 +17,26 @@ w29.updateMatrixWorld()
 const layers = castingLayers.slice(0, 2).map(([, layer]) => bridgeCasting(layer))
 
 function section(camera, w, h, row, b) {
-  let left = Infinity, right = -Infinity
+  let left = Infinity,
+    right = -Infinity
   const p = new T.Vector3()
   for (const g of layers) {
-    const pos = g.attributes.position, idx = g.index.array
+    const pos = g.attributes.position,
+      idx = g.index.array
     const points = new Map()
     for (let i = 0; i < pos.count; i++) {
       if (Math.abs(pos.getZ(i) + b) > 0.52 || Math.abs(pos.getX(i) - 19.68) > 0.47) continue
       const v = bridgePoint(-pos.getX(i) * castingScale, -pos.getZ(i))
       p.set(v.x, pos.getY(i), v.z).project(camera)
-      points.set(i, [(p.x + 1) * w / 2, (1 - p.y) * h / 2 - row])
+      points.set(i, [((p.x + 1) * w) / 2, ((1 - p.y) * h) / 2 - row])
     }
     for (let i = 0; i < idx.length; i += 3) {
       if (!points.has(idx[i]) || !points.has(idx[i + 1]) || !points.has(idx[i + 2])) continue
       for (let j = 0; j < 3; j++) {
         const [x, y] = points.get(idx[i + j])
-        const [u, v] = points.get(idx[i + (j + 1) % 3])
-        if ((y < 0) === (v < 0)) continue
-        const hit = x - y * (u - x) / (v - y)
+        const [u, v] = points.get(idx[i + ((j + 1) % 3)])
+        if (y < 0 === v < 0) continue
+        const hit = x - (y * (u - x)) / (v - y)
         left = Math.min(left, hit)
         right = Math.max(right, hit)
       }

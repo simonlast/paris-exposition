@@ -8,6 +8,7 @@ export function outlines(
   width: number,
   height: number,
   tolerance: number,
+  onScanEdge?: (index: number, weight: number, matched: boolean) => void,
 ) {
   if (
     ![width, height, tolerance].every(Number.isSafeInteger) ||
@@ -72,16 +73,19 @@ export function outlines(
       const mid = (top + ((y - top + dy + rows) % rows)) * width + left + ((x - left + dx + span) % span)
       const w = source.strength[p]
       weight += w
+      let matched = false
       for (const k of offsets) {
         const q = mid + k
         if (
           target.strength[q] &&
           Math.abs(source.nx[p] * target.nx[q] + source.ny[p] * target.ny[q]) >= 0.8660254
         ) {
+          matched = true
           agree += w
           break
         }
       }
+      if (onScanEdge && source === scan && !dx && !dy) onScanEdge(p, w, matched)
     }
     return agree / weight
   }

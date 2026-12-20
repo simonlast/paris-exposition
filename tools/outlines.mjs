@@ -8,6 +8,9 @@ import { join } from 'node:path'
 import { matches } from '../src/matches.ts'
 import { lightPattern } from '../src/scoring/light.ts'
 import { outlines } from '../src/scoring/edges.ts'
+import { recallDelta } from './recall.mjs'
+const baseline = process.env.BASELINE_DIR
+const changes = {}
 const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const include = selection()
 const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] })
@@ -15,8 +18,9 @@ const details = process.argv.includes('--details')
 const subjects = details
   ? crops
       .filter(([id]) => include(id))
-      .map(([plate, label, , , , , w, h]) => ({
+      .map(([plate, label, , , x, y, w, h]) => ({
         id: cropName(plate, label),
+        rect: [x, y, w, h],
         aspect: w / h,
         w: 900,
         h: Math.round((900 * h) / w),
@@ -25,42 +29,61 @@ const subjects = details
 const report = {}
 try {
   const page = await browser.newPage()
-  for (const { id, aspect, w: cropWidth, h: cropHeight } of subjects) {
-    const jpeg = readFileSync(join(dir, id + '.jpg'), 'base64')
-    const planes = await page.evaluate(
-      async ({ jpeg, aspect, cropWidth, cropHeight }) => {
-        const img = new Image()
-        img.src = 'data:image/jpeg;base64,' + jpeg
-        await img.decode()
-        const w = cropWidth ?? (img.width - 12) / 2,
-          h = cropHeight ?? img.height - 25,
-          left = (img.width - 2 * w - 12) / 2,
-          top = img.height - h - left
-        if (left !== (cropWidth ? 16 : 0) || top < 0) throw Error('Invalid crop margin')
-        if (cropWidth ? Math.round(w / aspect) !== h : Math.abs(w / h - aspect) > 0.004)
-          throw Error('Unexpected pair dimensions')
-        return [256, 512].map((width) => {
-          const height = Math.round(width / aspect),
-            el = document.createElement('canvas')
-          el.width = width
-          el.height = height
-          const ctx = el.getContext('2d', { willReadFrequently: true })
-          ctx.imageSmoothingQuality = 'high'
-          const images = [0, 1].map((index) => {
-            ctx.drawImage(img, left + index * (w + 12), top, w, h, 0, 0, width, height)
-            const pixels = ctx.getImageData(0, 0, width, height).data
-            let bytes = ''
-            for (let j = 0; j < pixels.length; j += 4)
-              bytes += String.fromCharCode(
-                Math.round(0.299 * pixels[j] + 0.587 * pixels[j + 1] + 0.114 * pixels[j + 2]),
-              )
-            return btoa(bytes)
+  for (const { id, aspect, w: cropWidth, h: cropHeight, rect } of subjects) {
+    const load = async (dir) => {
+      const jpeg = readFileSync(join(dir, id + '.jpg'), 'base64')
+      return page.evaluate(
+        async ({ jpeg, aspect, cropWidth, cropHeight }) => {
+          const img = new Image()
+          img.src = 'data:image/jpeg;base64,' + jpeg
+          await img.decode()
+          const w = cropWidth ?? (img.width - 12) / 2,
+            h = cropHeight ?? img.height - 25,
+            left = (img.width - 2 * w - 12) / 2,
+            top = img.height - h - left
+          if (left !== (cropWidth ? 16 : 0) || top < 0) throw Error('Invalid crop margin')
+          if (cropWidth ? Math.round(w / aspect) !== h : Math.abs(w / h - aspect) > 0.004)
+            throw Error('Unexpected pair dimensions')
+          return [256, 512].map((width) => {
+            const height = Math.round(width / aspect),
+              el = document.createElement('canvas')
+            el.width = width
+            el.height = height
+            const ctx = el.getContext('2d', { willReadFrequently: true })
+            ctx.imageSmoothingQuality = 'high'
+            const images = [0, 1].map((index) => {
+              ctx.drawImage(img, left + index * (w + 12), top, w, h, 0, 0, width, height)
+              const pixels = ctx.getImageData(0, 0, width, height).data
+              let bytes = ''
+              for (let j = 0; j < pixels.length; j += 4)
+                bytes += String.fromCharCode(
+                  Math.round(0.299 * pixels[j] + 0.587 * pixels[j + 1] + 0.114 * pixels[j + 2]),
+                )
+              return btoa(bytes)
+            })
+            return { width, height, images, panel: [0, 0, w, h] }
           })
-          return { width, height, images }
-        })
-      },
-      { jpeg, aspect, cropWidth, cropHeight },
-    )
+        },
+        { jpeg, aspect, cropWidth, cropHeight },
+      )
+    }
+    const planes = await load(dir)
+    if (baseline) {
+      const old = (await load(baseline))[1]
+      const { width, height, images } = planes[1]
+      if (old.width !== width || old.height !== height || old.images[0] !== images[0]) {
+        changes[id] = { skipped: 'Reference pixels differ' }
+        console.warn('Skipping change map for ' + id + ' because the reference panels differ')
+      } else {
+        const [photo, before, after] = [images[0], old.images[1], images[1]].map((s) =>
+          Buffer.from(s, 'base64'),
+        )
+        changes[id] = {
+          coordinates: rect ? 'scan' : 'panel',
+          ...recallDelta(photo, before, after, width, height, rect ?? planes[1].panel),
+        }
+      }
+    }
     report[id] = planes.map(({ width, height, images }) => {
       const [a, b] = images.map((data) => Buffer.from(data, 'base64'))
       const radius = width / 128
@@ -97,3 +120,9 @@ writeFileSync(
   join(dir, details ? 'details.json' : 'outlines.json'),
   JSON.stringify(report, null, 2) + '\n',
 )
+
+if (baseline)
+  writeFileSync(
+    join(dir, details ? 'detail-changes.json' : 'frame-changes.json'),
+    JSON.stringify(changes, null, 2) + '\n',
+  )
