@@ -10,6 +10,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M42 · Pomone entrance, P08
+
+[Live M41](https://simonlast.org/paris-exposition/index.html?v=37f9c98b043b) · [Review and controls](research/reviews/M42-pomone.md)
+
+- [x] Confirm thin divisions against A47153S, then trace the cuts, rim behind O, N seam and nested side groups.
+- [x] Check approaching, oblique and matched views. Eliminate changes to untouched panes during a local edit.
+- [x] Separate fine, intermediate and broad shape agreement. Reject the first high shoulder trial despite its local ridge hits.
+- [ ] Fit the broad inner lobes left of the heart and near the right return. Resolve the arch overlap above the shoulder. Check the sign and ATELIER from the entrance.
+- [ ] Meet the visual and M5 gates. Both readers scored 3.2 technical and 3.0 aesthetic on the glass. No scene accepted.
+
 ### M41 · Shop displays, planting and boat standards
 
 [Live M40](https://simonlast.org/paris-exposition/?v=0a57d5756ba2) · [All 56 comparisons](research/reviews/M40-measurements.md) · [Critiques](research/reviews/M40-scene-notes.md)

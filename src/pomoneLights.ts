@@ -87,9 +87,8 @@ export function transom(beam: Line, strip?: Path) {
     [2, 62, 21, 85, 28, 135, 39, 154],
     [28, 135, 72, 104, 102, 81],
     [24, 106.3, 55, 102, 65, 132],
-    [30, 45, 74, 34, 33, 60, 52, 118],
-    [33, 60, 81.1, 46.7],
-    [40, 80, 98, 58],
+    [69.5, 36.7, 32.5, 57, 52, 118],
+    [39.5, 79, 97, 57.3],
     [67, 35, 65, 0],
     [103, 63, 142, 6, 155, 0],
     [103, 63, 129, 75, 178, 62, 177, 38, 218, 30, 202, 0],
@@ -99,9 +98,9 @@ export function transom(beam: Line, strip?: Path) {
     [28, 156, 17, 191, 0, 193],
     [0, 193, 32, 188, 47, 169, 51.5, 185.4],
     [0, 218, 75, 237, 99, 221, 92, 177, 71, 192, 50, 191],
-    [57.1, 153.6, 100, 135, 94, 94, 132, 97, 138, 167, 106, 185, 118.2, 229.6],
+    [57.1, 153.6, 100, 135, 95.5, 104, 130.9, 95.8, 138, 167, 106, 185, 118.2, 229.6],
     [100, 135, 133, 110, 153.5, 134.3],
-    [94, 94, 131, 97, 148.3, 69.9],
+    [130.9, 95.8, 148.3, 69.9],
     [80.8, 185, 113, 156, 138, 149],
     [106.8, 189.7, 140, 206],
     [141, 137, 224, 119, 241, 84, 262, 84, 297, 182],
@@ -152,7 +151,7 @@ export function transom(beam: Line, strip?: Path) {
     [52, 340, 74, 316, 64, 373, 20.8, 394.4],
     [73.1, 317, 106, 334, 152, 435],
     [107, 334, 120, 297, 171, 301, 208, 391, 224, 435],
-    [187.2, 340.5, 255, 323, 290, 378, 350, 329],
+    [187.2, 340.5, 255, 323, 290, 378, 306, 361.5, 341, 340.4, 350, 329],
   ]
   for (const p of veins) path(p, 1.9, 4.25)
   // Pale fine web in the otherwise dark heart of the upper lights.
@@ -170,20 +169,18 @@ export function transom(beam: Line, strip?: Path) {
   // Fine seams where adjacent motifs abut. Short paths through the
   // groups of scales alternate with the slant cuts under each sweep.
   for (const p of [
+    [30, 45, 67, 35],
     [29.5, 46.2, 55, 65, 94.3, 59.9],
     [51.1, 115.2, 75, 113, 67.9, 63.3],
     [151.1, 105.8, 122, 56, 145, 4.6],
     [54.6, 163, 102, 136, 96.3, 109.9],
     [112.4, 156.4, 141, 128, 147.6, 103],
-    [138.3, 189.8, 167, 163, 150.2, 135],
-    [197.2, 196, 187, 171, 201, 140, 212.5, 124.3],
     [212.7, 65.2, 225, 52, 258, 58, 261, 84],
     [274, 94, 286, 112, 309, 122, 313, 139, 334, 158, 343.5, 163],
     [285.2, 148.9, 307, 128, 309, 122],
     [296.5, 192.4, 318, 164, 332.8, 167],
     [263.9, 85.7, 274, 94, 255, 108, 281, 143, 255, 176, 249.3, 188.1],
     [230.3, 176.2, 237, 153, 219.8, 131.7],
-    [327.1, 62.6, 378, 54, 404, 65],
     [382.3, 128.7, 402, 144, 408.9, 183.5],
     [392.3, 193.6, 415, 148, 426.5, 112],
     [479.2, 113.9, 486, 165, 452, 192.6],
@@ -226,110 +223,102 @@ export function transom(beam: Line, strip?: Path) {
   path([168, 367, 366, 367], 2, 10, edge)
 }
 
-// File drawing in half-centimetres. Origin at upper left of the rectified
+// Radial groups in half-centimetres. Origin at upper left of the rectified
 // grille. Centres of the pale triads, outer radii, clockwise sweeps and
 // separated teeth. Partial motifs terminate at cames or under an overlap.
 // Rows give centre, radius, start/end degrees and estimated tooth
 // count. Additional coordinates mark the hub of an observed inner
 // fan. A clipped hub (0, 0) has no separately visible bead.
+// First value fixes the phase of the facet variation independently
+// per group. A final single zero omits the bead and leaves the cup open.
 const fans = [
-  // The cut groups turn into one another on both sides of the main arch.
-  [926, 310, 47, 89, 245, 15, 920, 308],
-  [1017, 238, 43, 98, 160, 8, 0, 0],
-  [875, 589, 36, 224, 303, 10, 873, 590],
-  [138, 110, 33, -18, 14, 4, 0, 0],
-  [329, 148, 43, 151, 250, 10],
-  [692, 109, 46, 166, 251, 9],
-  [1023, 501, 42, -5, 86, 9],
-  [988, 719, 41, -12, 51, 7],
-
-  [120, 104, 42, 90, 161, 9],
-  [145, 140, 47, 28, 96, 8],
-  [67, 249, 45, -28, 42, 9],
-  [253, 119, 49, -59, 64, 15],
-  [319, 12, 60, 1, 103, 14],
-  [390, 22, 49, -17, 85, 12],
-  [439, 10, 51, 0, 68, 10, 0, 0],
-  [509, 20, 43, -17, 82, 12],
-  [563, 2, 41, 20, 113, 10, 0, 0],
-  [630, 2, 43, 19, 93, 9, 0, 0],
-  [886, 42, 55, 67, 218, 17],
-  [997, 106, 44, 126, 232, 12],
-  [988, 35, 40, 54, 133, 8],
-  [977, 196, 39, -105, -17, 9],
-  [1014, 179, 48, 1, 100, 13],
-  [357, 203, 42, 57, 136, 9],
-  [470, 111, 49, 48, 130, 11, 469, 111],
-  [604, 121, 48, 50, 96, 6],
-  [699, 112, 46, -135, -20, 13],
-  [830, 149, 53, -115, -43, 9],
-  [178, 237, 43, -105, 49, 16],
-  [239, 219, 38, 101, 184, 9],
-  [153, 308, 52, 12, 129, 13, 155, 309],
-  [232, 360, 43, -67, 44, 11],
-  [150, 424, 35, 184, 294, 9],
-  [61, 446, 49, 5, 137, 15, 63, 447],
-  [91, 467, 55, 3, 69, 8],
-  [55, 326, 51, 43, 123, 10, 53, 328],
-  [307, 291, 44, -30, 52, 8],
-  [422, 301, 48, 145, 251, 14],
-  [372, 305, 46, -154, -86, 9],
-  [349, 341, 40, 106, 188, 8],
-  [421, 345, 48, 143, 209, 9, 416, 346],
-  [568, 183, 42, 164, 200, 6, 566, 187],
-  [614, 183, 58, 85, 139, 10, 615, 182],
-  [645, 236, 49, 191, 265, 9, 634, 219],
-  [677, 235, 59, 45, 147, 13, 674, 232],
-  [558, 217, 42, 27, 80, 8, 555, 222],
-  [567, 286, 52, -38, 47, 10, 571, 285],
-  [601, 294, 52, 261, 306, 8, 604, 290],
-  [664, 303, 46, 333, 350, 4, 668, 300],
-  [818, 280, 50, 28, 158, 14, 820, 281],
-  [898, 212, 44, 113, 214, 11, 892, 213],
-  [908, 373, 47, 137, 201, 9, 908, 373],
-  [1011, 327, 44, 75, 178, 12, 1010, 325],
-  [1022, 375, 46, 92, 164, 9, 1022, 375],
-  [759, 377, 60, 81, 153, 11],
-  [862, 410, 48, 17, 106, 10, 859, 412],
-  [334, 456, 46, -25, 54, 10],
-  [534, 410, 45, 30, 151, 14],
-  [622, 457, 47, -85, 14, 11],
-  [236, 540, 46, 126, 208, 10],
-  [173, 538, 49, -9, 64, 9],
-  [125, 625, 52, 37, 129, 12, 125, 624],
-  [405, 580, 47, 36, 147, 13, 408, 566],
-  [436, 561, 50, -49, 8, 7, 442, 555],
-  [451, 574, 42, 23, 93, 9, 447, 575],
-  [424, 571, 49, -156, -137, 6, 0, 0],
-  [405, 630, 49, 196, 206, 4, 406, 639],
-  [435, 649, 49, 287, 314, 5, 0, 0],
-  [498, 640, 47, -83, -5, 9, 500, 627],
-  [497, 578, 41, 47, 130, 7, 497, 577],
-  [422, 677, 47, 195, 281, 11],
-  [484, 680, 51, 117, 231, 14],
-  [503, 652, 48, 231, 324, 10],
-  [547, 694, 52, 160, 219, 9],
-  [318, 681, 47, -66, 60, 13],
-  [183, 700, 46, -75, 67, 15],
-  [179, 752, 54, -157, -25, 17, 176, 752],
-  [223, 741, 47, -23, 86, 12, 220, 741],
-  [81, 737, 43, -90, -19, 7, 0, 0],
-  [33, 748, 53, -74, 65, 14, 35, 748],
-  [98, 780, 44, -61, 30, 10],
-  [660, 486, 42, 43, 143, 10],
-  [674, 544, 45, -108, -59, 7, 674, 542],
-  [737, 540, 43, 152, 261, 11, 737, 534],
-  [811, 512, 40, 129, 236, 11, 812, 506],
-  [894, 599, 51, 138, 252, 14],
-  [1009, 600, 51, 18, 128, 13],
-  [1017, 665, 46, 198, 318, 13],
-  [790, 701, 57, -81, 35, 15],
-  [779, 716, 54, 49, 162, 16],
-  [719, 708, 51, -25, 89, 12],
-  [673, 746, 45, 94, 212, 14],
-  [943, 708, 45, 16, 125, 13],
-  [902, 791, 47, 174, 276, 12],
-  [1019, 790, 45, -100, -11, 10],
+  [15, 1017, 238, 43, 98, 160, 8, 0, 0],
+  [23, 875, 589, 36, 224, 303, 10, 873, 590],
+  [33, 119, 105, 40, -14, 10, 4, 0, 0],
+  [37, 329, 148, 43, 151, 250, 10],
+  [56, 1023, 501, 42, -5, 86, 9],
+  [65, 988, 719, 41, -12, 51, 7],
+  [72, 119, 105, 40, 97, 154, 9],
+  [81, 145, 153, 39, -19, 74, 8, 145, 154],
+  [89, 69, 246, 34, -83, -20, 9],
+  [98, 257, 118, 46, -92, 25, 15],
+  [113, 319, 12, 60, 1, 103, 14],
+  [127, 390, 22, 49, -17, 85, 12],
+  [139, 439, 10, 51, 0, 68, 10, 0, 0],
+  [149, 509, 20, 43, -17, 82, 12],
+  [161, 563, 2, 41, 20, 113, 10, 0, 0],
+  [171, 630, 2, 43, 19, 93, 9, 0, 0],
+  [180, 886, 42, 55, 67, 218, 17],
+  [197, 997, 106, 44, 126, 232, 12],
+  [209, 988, 35, 40, 54, 133, 8],
+  [217, 977, 196, 39, -105, -17, 9],
+  [226, 1014, 179, 48, 1, 100, 13],
+  [239, 357, 203, 42, 57, 136, 9],
+  [248, 470, 111, 49, 48, 130, 11, 469, 111],
+  [259, 604, 121, 48, 50, 96, 6],
+  // One centre behind the top arc. The descending shoulder crops
+  // the right end of this sweep in both A47152S and A47153S.
+  [265, 699, 122, 50, 183, 329, 17, 697, 111],
+  [278, 830, 149, 53, -115, -43, 9],
+  [287, 72, 242, 51, 9, 65, 8, 0, 0],
+  [295, 257, 118, 44, 168, 189, 4, 0, 0],
+  [299, 232, 222, 41, -27, -6, 4, 0, 0],
+  [303, 233, 223, 38, 126, 186, 9, 232, 222],
+  [312, 153, 308, 52, 12, 129, 13, 155, 309],
+  [325, 234, 364, 46, -63, 33, 11],
+  [336, 150, 424, 35, 184, 294, 9],
+  [345, 61, 446, 49, 5, 137, 15, 63, 447],
+  [360, 91, 467, 55, 3, 69, 8],
+  [368, 55, 326, 51, 43, 123, 10, 53, 328],
+  [426, 568, 183, 42, 164, 200, 6, 566, 187],
+  [432, 614, 183, 58, 85, 139, 10, 615, 182],
+  [442, 645, 236, 49, 191, 265, 9, 634, 219],
+  [451, 677, 235, 59, 45, 147, 13, 674, 232],
+  [464, 558, 217, 42, 27, 80, 8, 555, 222],
+  [472, 567, 286, 52, -38, 47, 10, 571, 285],
+  [482, 601, 294, 52, 261, 306, 8, 604, 290],
+  [490, 664, 303, 46, 333, 350, 4, 668, 300],
+  [494, 818, 280, 50, 28, 158, 14, 820, 281],
+  [508, 898, 212, 44, 113, 214, 11, 892, 213],
+  [519, 908, 373, 47, 137, 201, 9, 908, 373],
+  [549, 759, 377, 60, 81, 153, 11],
+  [560, 862, 410, 48, 17, 106, 10, 859, 412],
+  [570, 334, 456, 46, -25, 54, 10],
+  [580, 534, 410, 45, 30, 151, 14],
+  [594, 622, 457, 47, -85, 14, 11],
+  [605, 236, 540, 46, 126, 208, 10],
+  [615, 173, 538, 49, -9, 64, 9],
+  [624, 125, 625, 52, 37, 129, 12, 125, 624],
+  [636, 405, 580, 47, 36, 147, 13, 408, 566],
+  [649, 436, 561, 50, -49, 8, 7, 442, 555],
+  [656, 451, 574, 42, 23, 93, 9, 447, 575],
+  [665, 424, 571, 49, -156, -137, 6, 0, 0],
+  [671, 405, 630, 49, 196, 206, 4, 406, 639],
+  [675, 435, 649, 49, 287, 314, 5, 0, 0],
+  [680, 498, 640, 47, -83, -5, 9, 500, 627],
+  [689, 497, 578, 41, 47, 130, 7, 497, 577],
+  [696, 422, 677, 47, 195, 281, 11, 0],
+  [721, 503, 652, 48, 231, 324, 10],
+  [753, 183, 700, 46, -75, 67, 15],
+  [768, 179, 752, 54, -157, -25, 17, 176, 752],
+  [785, 223, 741, 47, -23, 86, 12, 220, 741],
+  [797, 81, 737, 43, -90, -19, 7, 0, 0],
+  [804, 33, 748, 53, -74, 65, 14, 35, 748],
+  [818, 98, 780, 44, -61, 30, 10],
+  [828, 660, 486, 42, 43, 143, 10],
+  [838, 674, 544, 45, -108, -59, 7, 674, 542],
+  [845, 737, 540, 43, 152, 261, 11, 737, 534],
+  [856, 811, 512, 40, 129, 236, 11, 812, 506],
+  [867, 894, 599, 51, 138, 252, 14],
+  [881, 1009, 600, 51, 18, 128, 13],
+  [894, 1017, 665, 46, 198, 318, 13],
+  [907, 790, 701, 57, -81, 35, 15],
+  [922, 779, 716, 54, 49, 162, 16],
+  [938, 719, 708, 51, -25, 89, 12],
+  [950, 673, 746, 45, 94, 183.3, 11],
+  [964, 943, 708, 45, 16, 125, 13],
+  [977, 902, 791, 47, 174, 276, 12],
+  [989, 1019, 790, 45, -100, -11, 10],
 ]
 // Separate runs of slant-cut leaves. Direction and opening of the two
 // edges alternate, with no continuous spine in the photograph.
@@ -399,11 +388,238 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       for (const i of [0, 1, 5, 1, 2, 5, 2, 3, 5, 3, 4, 5, 4, 0, 5]) index.push(k + i)
     }
   }
-  for (const [x, y, r, start, end, count, tipX, tipY] of fans) {
-    // Darker fluting behind the ridges, on the resolved groups. At
-    // the clipped ends the central triangular bead sits off axis.
+  function bead(x: number, y: number, start: number, end: number) {
+    const k = pos.length / 3
+    pos.push(x / 200 - 2.67, 8.55 - y / 200, 7.049)
+    normal.push(0, 0, 1)
+    colors.push(0.96, 0.9, 0.8)
+    for (let j = 0; j < 6; j++) {
+      const a = ((start + end) * Math.PI) / 360 + (j * Math.PI) / 3
+      const c = Math.cos(a),
+        s = Math.sin(a),
+        d = j % 2 ? 5 : 13
+      pos.push((x + c * d) / 200 - 2.67, 8.55 - (y + s * d) / 200, 7.029)
+      normal.push(c * 0.6, -s * 0.6, 0.8)
+      colors.push(0.65, 0.61, 0.58)
+      index.push(k, k + 1 + ((j + 1) % 6), k + 1 + j)
+    }
+  }
+  // The right return and four cups beside the heart have near-parallel
+  // teeth. Follow the two ends of each ridge in chart cm instead of
+  // turning them towards a common centre. Intermediate edges meet
+  // 1 mm inside the glass backing. Ridge depths match the other cuts.
+  function comb(rows: number[][], hub: [number, number], side: 1 | -1 = 1, lipFrom = rows.length) {
+    const first = pos.length / 3
+    // One pressed return beneath each comb. The continuous dark
+    // web falls from the ridges to the bead and seats in the sheet.
+    const foot = side > 0 ? 1 : 0
+    const m = rows.length - 1
+    function edge(j: number, t: number) {
+      const [x, y, X, Y] = rows[j]
+      const u = t < 0 ? x : X,
+        w = t < 0 ? y : Y
+      const z = Math.hypot(X - x, Y - y),
+        v = 2.35
+      return [u + (v * t * (X - x)) / z, w + (v * t * (Y - y)) / z]
+    }
+    for (let j = 0; j <= rows.length; j++) {
+      const k = pos.length / 3
+      const p = Math.min(j, m),
+        q = Math.max(0, j - 1)
+      const [x, y, X, Y] = rows[p]
+      const a = Math.atan2(Y - y, X - x)
+      function mark(u: number, v: number, z: number, tint: number, tx: number, ty: number) {
+        pos.push(u / 100 - 2.67, 8.55 - v / 100, z)
+        const inv = 1 / Math.hypot(tx, ty, 1)
+        normal.push(
+          (Math.cos(a) * tx - Math.sin(a) * ty) * inv,
+          -(Math.sin(a) * tx + Math.cos(a) * ty) * inv,
+          inv,
+        )
+        colors.push(tint, tint * 0.976, tint * 0.95)
+      }
+      for (const t of [-1, 1]) {
+        const [u, v] = edge(p, t)
+        const [U, V] = edge(q, t)
+        const pad = j === 0 ? -1.45 : j > m ? 1.45 : 0
+        const inner = t === side
+        mark(
+          (u + U) / 2,
+          (v + V) / 2 + pad,
+          (inner || j > lipFrom) && j > 0 && j <= m ? 7.039 : 7.029,
+          0.127,
+          t * 0.24,
+          0.12,
+        )
+      }
+      if (j === rows.length) break
+      const turn = 0.18 * Math.sin((j + x) * 4.37)
+      const val = 0.53 + 0.08 * Math.cos(j * 0.7 + x)
+      mark(x, y, 7.048, val * 0.65, -0.12, turn)
+      mark(X, Y, 7.049, val, 0.12, turn)
+      for (const i of [0, 4, 2, 4, 3, 2, 4, 5, 3, 3, 5, 1, 3, 1, 2, 0, 2, 1]) index.push(k + i)
+    }
+    const [cx, cy] = hub
+    const head = pos.length / 3
+    pos.push(cx / 100 - 2.67, 8.55 - cy / 100, 7.029)
+    normal.push(0, -0.11, 0.9939316)
+    colors.push(0.138, 0.132, 0.117)
+    for (let j = 0; j <= m; j++) {
+      const k = first + foot + j * 4
+      if (side > 0) index.push(head, k, k + 4)
+      else index.push(head, k + 4, k)
+    }
+
+    // On the exposed outside return, turn the fluting back down over
+    // a dark perimeter line. The other ends tuck into the broad leading.
+    if (lipFrom <= m)
+      for (let j = lipFrom; j <= m + 1; j++) {
+        const u = first + 1 - foot + j * 4
+        const v = pos.length / 3
+        pos.push(pos[3 * u] - 0.014 * side, pos[3 * u + 1], 7.029)
+        normal.push(-side * 0.24, 0, Math.sqrt(1 - 0.24 * 0.24))
+        colors.push(0.031, 0.031 * 0.976, 0.031 * 0.95)
+        if (j === lipFrom) continue
+        if (side > 0) index.push(v - 1, v, u - 4, u - 4, v, u)
+        else index.push(v - 1, u - 4, v, u - 4, u, v)
+      }
+  }
+  comb(
+    [
+      [444, 140, 453, 138],
+      [442, 144, 456, 141.5],
+      [440, 148, 453, 145.5],
+      [438.5, 151.5, 451.5, 149.5],
+      [438, 155, 450, 153.5],
+      [438, 158.5, 451, 156.5],
+      [439, 162, 452, 159.5],
+      [442, 165, 455, 163],
+      [446, 168, 459, 166],
+      [451, 171, 463, 168.5],
+      [455, 174, 465, 172],
+      [459, 177, 468, 176],
+    ],
+    [467, 153.5],
+  )
+  comb(
+    [
+      [485, 163, 490, 163],
+      [484.5, 167, 490, 167.5],
+      [484, 170.5, 490, 171],
+      [484.5, 174, 491, 174],
+      [485, 177.5, 494, 177.5],
+      [487, 181, 497, 181],
+      [492, 184.5, 501, 184.5],
+    ],
+    [507, 169],
+    1,
+    2,
+  )
+  comb(
+    [
+      [485, 190.5, 488.5, 188.75],
+      [485.5, 193.5, 490.5, 190],
+      [486, 197, 491, 193],
+      [487, 201, 491, 197],
+      [486.5, 205, 490, 201],
+    ],
+    [498.5, 195.5],
+  )
+  comb(
+    [
+      [516, 172, 518.5, 173.5],
+      [515, 175.5, 518, 177],
+      [514, 179, 517, 180],
+      [513, 182.5, 516.5, 183],
+      [512, 186, 516, 186],
+      [511, 189.5, 515.5, 189.5],
+      [510, 193, 515, 193],
+      [509, 196.5, 514.5, 196.5],
+      [507, 200, 514, 200],
+      [504, 203, 513.5, 203],
+      [500.5, 206.5, 513, 206.5],
+      [498.5, 210, 512, 210],
+    ],
+    [498.5, 195.5],
+    -1,
+    0,
+  )
+  // Between the two great arcs, left of the angular dark centre.
+  // Each crescent is clipped differently. Both plates resolve a
+  // second, smaller cluster of cuts caught between the upper two.
+  comb(
+    [
+      [163, 134, 168.5, 137.5],
+      [161, 136, 170, 142],
+      [163.5, 141, 170, 145],
+      [163.5, 145, 169.5, 148],
+      [163, 148.5, 168, 151],
+      [162, 152, 166, 154],
+      [159, 154.5, 163, 157],
+      [156.5, 157, 159, 159],
+      [151.5, 159, 155, 160.5],
+    ],
+    [153.5, 145.5],
+    -1,
+    0,
+  )
+  comb(
+    [
+      [205.5, 126, 211, 129.5],
+      [201.5, 127, 208, 131.5],
+      [197.5, 128, 205, 134],
+      [194.5, 131, 201.5, 136],
+      [192, 134, 199, 139],
+      [190.5, 137, 197, 141.5],
+      [190, 140.5, 195, 144],
+      [190, 144.5, 195, 147.5],
+      [191, 148.5, 196, 151.5],
+      [193, 153, 198, 156],
+    ],
+    [211, 150.5],
+    1,
+    0,
+  )
+  comb(
+    [
+      [187.5, 161, 194.5, 159.5],
+      [187, 165, 197, 163],
+      [189, 168.5, 196, 167],
+      [191, 171.5, 195, 170.5],
+      [192, 175, 194.5, 174.5],
+      [192, 178.5, 195, 178],
+      [192, 182, 197, 181],
+      [191.5, 185.5, 199, 184],
+      [196, 188.5, 202, 187.5],
+    ],
+    [213.5, 171.5],
+    1,
+    0,
+  )
+  comb(
+    [
+      [177.5, 164, 179.5, 166.5],
+      [174, 168, 176.5, 170.5],
+      [171, 171, 174.5, 175.5],
+      [169.5, 176, 173.5, 181.5],
+      [168.5, 181, 170.5, 184],
+    ],
+    [183.5, 181.5],
+    1,
+    0,
+  )
+  // The triangular centres at the ends of the traced runs.
+  bead(934, 307, 89, 245)
+  bead(307, 291, -30, 52)
+  bead(422, 301, 145, 251)
+  bead(372, 305, -154, -86)
+  bead(367, 363, 106, 188)
+  bead(427, 343, 100, 78)
+  bead(1014, 338, 75, 178)
+  bead(997, 391, 92, 164)
+  for (const [phase, x, y, r, start, end, count, tipX, tipY] of fans) {
     const centre = pos.length / 3
-    if (tipX !== undefined) {
+    if (tipY !== undefined) {
       pos.push((tipX || x) / 200 - 2.67, 8.55 - (tipY || y) / 200, 7.036)
       normal.push(0, -0.11, 0.9939316)
       colors.push(0.138, 0.132, 0.117)
@@ -411,10 +627,14 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     // One continuous scalloped strip per sweep. The dark came between
     // successive cuts turns along the outer lip, framing the pale ridges.
     // Torsion fitted from the leaning facets beside the dark heart.
+    // Two teeth can share a chord on the buried skirt. Limit
+    // sagitta to 5 mm, retaining every crest and valley above it.
+    const unit = ((end - start + 16) * Math.PI) / (180 * count)
+    const pair = r * 1.03 * (1 - Math.cos(unit)) <= 1
+    let lip = 0
     for (let j = 0; j <= count; j++) {
       const a = ((start - 8 + ((end - start + 16) * j) / count) * Math.PI) / 180
       const k = pos.length / 3
-      const unit = ((end - start + 16) * Math.PI) / (180 * count)
       function mark(
         off: number,
         R: number,
@@ -432,33 +652,128 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         normal.push((c * tx - s * ty) * inv, -(s * tx + c * ty) * inv, inv)
         colors.push(val, val * 0.976, val * 0.95)
       }
-      mark(0, 0.682, 0.097, tipX !== undefined ? 7.039 : 7.029, 0.127, -0.14, 0.08)
+      mark(0, 0.682, 0.097, tipY !== undefined ? 7.039 : 7.029, 0.127, -0.14, 0.08)
       mark(0, 0.91, 0, 7.044, 0.171, 0.14, 0.09)
-      mark(0, 1.03, 0, 7.029, 0.031, 0.24, 0.12)
+      if (!pair || j % 2 === 0 || j === count) {
+        const rim = k + 2
+        mark(0, 1.03, 0, 7.029, 0.031, 0.24, 0.12)
+        if (j > 0) {
+          if (pair && j % 2 === 0) {
+            const mid = k - 3
+            index.push(lip - 1, mid, lip, mid, rim, lip, mid, k + 1, rim)
+          } else index.push(lip - 1, k + 1, lip, k + 1, rim, lip)
+        }
+        lip = rim
+      }
       if (j === count) break
-      const v = (tipX !== undefined ? 0.53 : 0.768) + 0.08 * Math.cos(j * 0.7 + x)
-      const turn = (tipX !== undefined ? 0.18 : 0.38) * Math.sin(++n * 4.37)
-      mark(0.5, 0.682, 0.09, 7.048, tipX !== undefined ? v * 0.65 : v, -0.12, turn)
+      const v = (tipY !== undefined ? 0.53 : 0.768) + 0.08 * Math.cos(j * 0.7 + x)
+      const turn = (tipY !== undefined ? 0.18 : 0.38) * Math.sin((phase + j + 1) * 4.37)
+      mark(0.5, 0.682, 0.09, 7.048, tipY !== undefined ? v * 0.65 : v, -0.12, turn)
       mark(0.5, 0.91, 0, 7.049, v, 0.12, turn)
-      if (tipX !== undefined) index.push(centre, k + 3, k, centre, k + 5, k + 3)
-      for (const id of [0, 3, 1, 3, 4, 1, 3, 5, 4, 5, 6, 4, 1, 6, 2, 6, 7, 2]) index.push(k + id)
+      const next = pos.length / 3
+      const inner = next - 2,
+        outer = next - 1
+      if (tipY !== undefined) index.push(centre, inner, k, centre, next, inner)
+      index.push(k, inner, k + 1, inner, outer, k + 1, inner, next, outer, next, next + 1, outer)
     }
     if (tipX === 0) continue
+    bead(tipX ?? x, tipY ?? y, start, end)
+  }
+  // A47152S and A47153S. Only the ends visible through the name are
+  // known. These are straight cuts in chart cm, not complete fans.
+  // Their bevels seat in the pane and stop short of the name frame.
+  for (const [x, y, X, Y] of [
+    [213.7, 337.6, 222.3, 333.5],
+    [213.5, 341.9, 222.5, 337.6],
+    [214.8, 345.3, 222.9, 341.3],
+    [215.9, 348.6, 225.8, 343.7],
+    [217.6, 351.6, 226.2, 347.5],
+    [220.9, 354.4, 225.1, 351.8],
+    [237.7, 352.7, 242.5, 351.2],
+    [237.1, 357.1, 242.2, 355.1],
+    [247.8, 354.5, 246.1, 362.8],
+    [250.4, 359.5, 248.2, 366.1],
+    [253.2, 362.1, 252.3, 366],
+    [271.3, 340.6, 276, 343.4],
+    [273.1, 338, 277.3, 339.6],
+    [274.2, 334.9, 278.4, 336.6],
+    [314.8, 360.8, 320.4, 366.5],
+    [317.3, 358.4, 323.1, 363.5],
+    [319.8, 356.5, 324.1, 360.3],
+    [325.3, 352.1, 329.4, 355.5],
+  ]) {
     const k = pos.length / 3
-    pos.push((tipX ?? x) / 200 - 2.67, 8.55 - (tipY ?? y) / 200, 7.049)
-    normal.push(0, 0, 1)
-    colors.push(0.96, 0.9, 0.8)
-    for (let j = 0; j < 6; j++) {
-      const a = ((start + end) * Math.PI) / 360 + (j * Math.PI) / 3
+    const length = Math.hypot(X - x, Y - y)
+    const c = (X - x) / length,
+      s = (Y - y) / length
+    // Four receding margins, then the narrow reflected face.
+    for (const inset of [false, true]) {
+      const v = inset ? 0.74 : 0.125
+      for (const side of [-1, 1]) {
+        const w = side * (inset ? 0.63 : 1.11)
+        for (const end of [-1, 1]) {
+          const u = (length * (end + 1)) / 2 - (inset ? end * 0.55 : 0)
+          pos.push(
+            (x + u * c - w * s) / 100 - 2.67,
+            8.55 - (y + u * s + w * c) / 100,
+            inset ? 7.048 : 7.029,
+          )
+          const t = end * (inset ? 0.06 : 0.38),
+            h = side * (inset ? 0.14 : 0.66)
+          const inv = 1 / Math.hypot(t, h, 1)
+          normal.push((t * c - h * s) * inv, -(t * s + h * c) * inv, inv)
+          colors.push(v, v * 0.976, v * 0.95)
+        }
+      }
+    }
+    for (const i of [
+      0, 4, 5, 0, 5, 1, 1, 5, 7, 1, 7, 3, 3, 7, 6, 3, 6, 2, 2, 6, 4, 2, 4, 0, 4, 6, 7, 4, 7, 5,
+    ])
+      index.push(k + i)
+  }
+  // Through the O and N openings, the dark margins run past several
+  // cuts. Terminate where they disappear behind the narrow metal frames.
+  function margin(radius: number, path: number[]) {
+    for (let j = 0; j < path.length; j += 2) {
+      const p = Math.max(0, j - 2),
+        q = Math.min(path.length - 2, j + 2)
+      const a = Math.atan2(path[q + 1] - path[p + 1], path[q] - path[p])
       const c = Math.cos(a),
         s = Math.sin(a),
-        d = j % 2 ? 5 : 13
-      pos.push(((tipX ?? x) + c * d) / 200 - 2.67, 8.55 - ((tipY ?? y) + s * d) / 200, 7.029)
-      normal.push(c * 0.6, -s * 0.6, 0.8)
-      colors.push(0.65, 0.61, 0.58)
-      index.push(k, k + 1 + ((j + 1) % 6), k + 1 + j)
+        k = pos.length / 3
+      const raised = j !== p && j !== q
+      for (const i of [-1, 0, 1]) {
+        const offset = radius * i
+        const z = i ? 7.029 : raised ? 7.043 : 7.029
+        pos.push((path[j] - s * offset) / 100 - 2.67, 8.55 - (path[j + 1] + c * offset) / 100, z)
+        normal.push(-s * i * 0.6, -c * i * 0.6, i ? 0.8 : 1)
+        colors.push(0.04, 0.038, 0.036)
+      }
+      if (j) for (const i of [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]) index.push(k - 3 + i)
     }
   }
+  margin(
+    0.94,
+    [
+      216.7, 329.2, 215, 332, 212.2, 336, 210.9, 339, 210.7, 342, 211.3, 346, 214.4, 349.8, 215.8, 352.5,
+      218.8, 354.7, 220.8, 356.1,
+    ],
+  )
+  margin(0.61, [311, 360.4, 313.5, 358.9, 318.8, 355.7, 324.9, 351.4, 327, 350.1])
+  margin(1.1, [190, 151, 195, 156, 200, 159, 206, 161.5, 212, 161, 218, 159, 221, 157])
+  margin(1.2, [171, 143, 169, 152, 165, 157, 158, 161, 152, 162, 148, 161])
+  // The two short folds and slivers trapped in the narrow triangular gap.
+  for (const [x, y, a, length] of [
+    [182.8, 143, 1.25, 8],
+    [186.5, 142, 1.3, 9],
+    [180.4, 155.2, 1.4, 7],
+    [183.7, 154, 1.35, 6],
+    [186.2, 153.5, 1.3, 6],
+    [174, 136, 1.28, 8],
+    [171, 149, 2, 7],
+    [168, 162, 2.6, 10],
+  ])
+    stone(x * 2, y * 2, a, length * 2, 7)
   // Keep variation independent across the two runs.
   n = 992
   // The broad spray below the arch has three dense rows of
@@ -605,6 +920,27 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     [316, 586, -0.52, 18, 1],
     [344, 584, -0.43, 21, 1],
     [355, 570, -1.34, 28, 1],
+    [175, 265, -1.14, 25, -1],
+    [188, 260, -1.31, 26, 1],
+    [177, 227, -1.08, 18, 1],
   ])
     stone(x, y, a, w, Math.min(14.8, 0.49 * w), hand)
+  // A47152S and A47153S. Short slanted glints below the shoulder
+  // and two finer cuts emerging beyond the upper rim, in chart cm.
+  for (const [x, y, a, length] of [
+    [322, 72.5, 1.3, 12],
+    [326.5, 74, 1.34, 13],
+    [330, 74.5, 1.24, 13],
+    [340, 75.5, 1.55, 13],
+    [355.5, 77, 1.77, 11],
+    [365, 75.5, 1.54, 12],
+    [370.5, 74, 1.75, 13],
+    [374, 75.5, 1.57, 13],
+    [379, 75.5, 1.75, 12],
+    [388, 74.5, 1.46, 14],
+    [393, 73.5, 1.35, 14],
+    [391, 38, 1.43, 8],
+    [394.5, 38.5, 1.49, 8],
+  ])
+    stone(x * 2, y * 2, a, length * 2, length > 10 ? 8 : 6, length > 10 ? -1 : 1)
 }

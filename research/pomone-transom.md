@@ -79,3 +79,13 @@ Append any additional candidate files in order. For the sliver check use the los
 At blur radii σ = 1.4, 3.2 and 7 cm, compare local curvature and direction. The directional second derivative discards linear brightness ramps. A change of contrast polarity still counts against a match. The weight at each point is the positive part of the dot product of both photograph responses. This discounts marks that fail to repeat. Read each row as reference repeatability followed by signed agreement, the average when shifted ±13 cm horizontally, and relative response magnitude. A repetitive pattern may also score well shifted. Near-zero agreement, reversal of polarity, or a result weaker than its shifted control warrants inspection. Use both images for fitting. These measures do not independently grade beauty, material or the three-dimensional profile.
 
 For the name, pick visible ridge ends in A47152S with up to 1.2 cm centre adjustment and 16° angle refinement. Check against A47153S. Measure 11 samples along 5 cm of shaft against tracks 2 cm either side. Nine of 27 marks overlap letter faces at a majority of samples and are excluded from the exposed count. A visible ridge needs a difference above eight grayscale levels. This fixed check is insensitive to the continuity between neighbouring cuts, so also inspect their contours.
+
+Capture the model directly in Chrome, without resampling the human comparison page.
+
+```sh
+COMPARE_IDS=A47152S npm run compare -- --raw
+python3 research/pomone-score.py --layers .test/comparisons/A47152S-transom.png
+python3 research/pomone-slivers.py .test/comparisons/A47152S-transom.png
+```
+
+The same capture path supports the 751 stone probe. Add new fixed windows in tools/crops.mjs. The [M42 review](reviews/M42-pomone.md) records three scales and the failures they exposed. The current generator uses Shapely 2.2 with GEOS 3.14.1. Each pane is identified by one interior chart point so splitting a neighbouring pane cannot change its rolled surface. Update the marks when a new division genuinely replaces an old pane.

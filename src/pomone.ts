@@ -205,7 +205,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       index: number[] = [],
       colors: number[] = []
     const n = new T.Vector3()
-    for (const [i, pts] of lights.entries()) {
+    for (const [i, ...pts] of lights) {
       const contour: T.Vector2[] = []
       const k = pos.length / 3
       const dx = Math.sin(i * 23.53),

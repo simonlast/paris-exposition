@@ -55,6 +55,23 @@ def report(path, corners, size=(2560, 1900)):
         if m.any():
             print(' ',key,np.round(q[m],1))
 
+    # The dark boundary should lie below the two flanks. These points
+    # are independent of the candidate geometry. Keep the ends in the
+    # test even when they cross metalwork in the rendered capture.
+    for label, points in [
+        ('O return', [(215,332), (213,336), (210.5,339), (210.5,342),
+                      (211,346), (215,350), (216.5,352), (219,354)]),
+        ('N margin', [(310.8,360.4), (312.9,358.8), (316.1,356.9),
+                      (319.3,354.8), (322.7,352.9), (326.3,351)]),
+    ]:
+        tangent = np.gradient(np.array(points), axis=0)
+        normal = tangent[:, ::-1] * [-1, 1] / np.linalg.norm(tangent, axis=1)[:, None]
+        xy = np.array(points)[:,None] + normal[:,None]*np.array([-2,0,2])[:,None]
+        left, middle, right = map_coordinates(image, [2*xy[:,:,1], 2*xy[:,:,0]], order=1).T
+        dark = .5*(left + right) - middle
+        print(' ',label,'median',round(np.median(dark),1),
+              'above 8',f'{sum(dark>8)}/{len(dark)}')
+
 report(Path('public/photos/full/A47152S.jpg'),[(940,741),(1503,709),(1498,1190),(940,1197)])
 if args.second:
     report(args.second, [(930.87,745.29),(1494.81,712.33),(1490.4,1194.23),(931.46,1202.05)])

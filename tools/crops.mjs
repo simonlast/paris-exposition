@@ -50,3 +50,10 @@ export const crops = [
 export function cropName(id, label) {
   return id + '-' + label.toLowerCase().replaceAll(' ', '-')
 }
+
+// Frozen lossless test inputs. Scan rectangle in native pixels followed
+// by output scale. Keep numerical checks independent of the comparison UI.
+export const measurements = [
+  ['751', 'stone', 8470, 6167, 6520, 2960, 1950, 2040, 0.5],
+  ['A47152S', 'transom', 2560, 1900, 900, 690, 640, 475, 2],
+]

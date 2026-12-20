@@ -109,7 +109,7 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  assert.ok(Math.abs(substrate - 18.42455) < 0.001)
+  assert.ok(Math.abs(substrate - 18.43765) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -406,6 +406,9 @@ test('A47152S · folded inner cups meet at the traced hubs on the backing plane'
   // Chart centimetres from the upper left. The chart resolves the
   // groups better than any single facet. Allow up to 4 cm to the hub.
   for (const [x, y] of [
+    [348.5, 55.5],
+    [72, 77],
+    [116, 111],
     [284, 94],
     [307, 91],
     [337, 117],
@@ -544,4 +547,68 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
       end.multiply(new T.Matrix4().makeTranslation(-0.34 * sign, 0, 0)).multiply(inv)
       assert.ok(parts.some((b) => b.faces.some((q) => cuts(q, end))))
     }
+})
+
+test('A47152S and A47153S · check the crescent ridges on both sides of the heart', () => {
+  const p = [],
+    faces = []
+  mosaic(p, [], [], faces)
+  // Intersect actual raised edges with vertical chart sections. Values in
+  // cm from the upper left of the panel, within about two source pixels.
+  for (const [x, heights] of [
+    [166, [136, 139, 143, 146, 150, 154]],
+    [194, [135, 139, 143, 147, 151, 154]],
+    [193, [160, 164, 168, 171, 175, 178, 182, 185]],
+    [443, [144, 147, 151, 154, 158, 161, 165]],
+    [488, [163, 167, 171, 174, 178, 181]],
+    [489, [190, 194, 199, 202]],
+    [513, [183, 186, 190, 193, 196, 199, 203, 207]],
+  ]) {
+    const rows = new Set()
+    for (let i = 0; i < faces.length; i += 3)
+      for (let j = 0; j < 3; j++) {
+        const a = faces[i + j] * 3,
+          b = faces[i + ((j + 1) % 3)] * 3
+        if (Math.min(p[a + 2], p[b + 2]) < 7.0478 || p[b] <= p[a]) continue
+        const u = ((x - 267) * 0.01 - p[a]) / (p[b] - p[a])
+        if (u >= 0 && u <= 1) rows.add(855 - 100 * (p[a + 1] + u * (p[b + 1] - p[a + 1])))
+      }
+    for (const y of heights)
+      assert.ok(
+        [...rows].some((r) => Math.abs(y - r) < 1.45),
+        'missing ridge at ' + [x, y],
+      )
+  }
+})
+test('A47152S and A47153S · raised cuts in the O, M and N openings', () => {
+  const geometry = build().children.find((m) => m.material.vertexColors).geometry
+  // Cast into the glass alone. The alphabet sits on another plane.
+  const glass = new T.Mesh(geometry)
+  const probe = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 0, -1))
+  for (const [x, y, angle] of [
+    [218.7, 335.2, -26],
+    [217.1, 340.2, -25],
+    [220.4, 346.4, -27],
+    [239.6, 352.1, -18],
+    [239.4, 356.2, -21],
+    [247, 358.4, 102],
+    [249.3, 362.8, 109],
+    [273, 341.6, 31],
+    [275, 338.7, 20],
+    [276.1, 335.7, 22],
+    [317.2, 363.3, 45],
+    [319.3, 360.2, 41],
+    [321.8, 358.3, 41],
+    [327.1, 353.6, 40],
+  ]) {
+    const c = Math.cos(angle * rad),
+      s = Math.sin(angle * rad)
+    function z(u, v) {
+      probe.ray.origin.set((x + c * u - s * v) / 100 - 2.67, 8.55 - (y + s * u + c * v) / 100, 7.06)
+      return probe.intersectObject(glass, false)[0]?.point.z ?? 0
+    }
+    const face = Math.min(z(-1, 0), z(1, 0))
+    const sides = Math.max(z(0, -1.5), z(0, 1.5))
+    assert.ok(face > 7.046 && face - sides > 0.006, 'missing narrow cut near ' + [x, y])
+  }
 })

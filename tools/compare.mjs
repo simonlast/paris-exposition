@@ -1,6 +1,6 @@
 import { studies, studyCrops } from './studies.mjs'
 import { selection } from './selection.mjs'
-import { crops, cropName } from './crops.mjs'
+import { crops, cropName, measurements } from './crops.mjs'
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -61,7 +61,11 @@ if (study && (process.env.COMPARE_IDS !== undefined || process.argv.includes('--
   throw Error('Use --study separately from registered views')
 const include = selection()
 const west = process.argv.includes('--west')
-const details = study || west || process.argv.includes('--details')
+const raw = process.argv.includes('--raw')
+if (raw && (study || west)) throw Error('Use --raw separately from --study and --west')
+const windows = measurements.filter(([id]) => include(id))
+if (raw && !windows.length) throw Error('No measurement crops for the selected plates')
+const details = raw || study || west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
   throw Error('Detail renders require a local checkout. Unset SITE_URL.')
 const server = process.env.SITE_URL
@@ -79,7 +83,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
-  for (const m of study ? [] : matches) {
+  for (const m of study || raw ? [] : matches) {
     if (!include(m.id)) continue
     await page.goto(url + '#1,0,0,1.72,0,0,0,-1,explore&match=' + m.id)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -122,7 +126,7 @@ try {
       const { world } = await import('/src/world.ts')
       window.drawDetail = await world(document.querySelector('#model'))
     })
-    for (const [id, label, width, height, x, y, w, h] of study ? studyCrops : crops) {
+    for (const [id, label, width, height, x, y, w, h] of raw ? [] : study ? studyCrops : crops) {
       if (!include(id)) continue
       const m = (study ? studies : matches).find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
@@ -174,20 +178,26 @@ try {
       if (label.endsWith('jamb')) await checkJamb(page, pair, label.includes('left'))
       console.log(path)
     }
-    if (west) {
-      // Direct lossless input for the frozen stone probes. Do not rescale
-      // or re-register a JPEG pair before comparing the measured edges.
-      const png = await page.evaluate(
-        (m) => {
-          const canvas = document.querySelector('#model')
-          canvas.style.width = '975px'
-          canvas.style.height = '1020px'
-          window.drawDetail(m, 0, m, { width: 8470, height: 6167, x: 6520, y: 2960, w: 1950, h: 2040 })
-          return canvas.toDataURL().split(',')[1]
-        },
-        matches.find((m) => m.id === '751'),
-      )
-      writeFileSync(dir + '/751-stone.png', Buffer.from(png, 'base64'))
+    if (west || raw) {
+      for (const [id, label, width, height, x, y, w, h, scale] of windows) {
+        const png = await page.evaluate(
+          ({ m, crop, scale }) => {
+            const canvas = document.querySelector('#model')
+            const w = crop.w * scale,
+              h = crop.h * scale
+            canvas.style.width = w + 'px'
+            canvas.style.height = h + 'px'
+            window.drawDetail(m, 0, m, crop)
+            if (canvas.width !== w || canvas.height !== h)
+              throw Error('Unexpected measurement resolution ' + m.id)
+            return canvas.toDataURL().split(',')[1]
+          },
+          { m: matches.find((m) => m.id === id), crop: { width, height, x, y, w, h }, scale },
+        )
+        const path = dir + '/' + cropName(id, label) + '.png'
+        writeFileSync(path, Buffer.from(png, 'base64'))
+        console.log(path)
+      }
     }
     if (west)
       for (const [name, x, z, y, yaw, pitch] of [
