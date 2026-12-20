@@ -1,3 +1,4 @@
+import { lens } from './galleryRoof.mjs'
 import '../research/bridge-survey/portal/geometry.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -342,4 +343,51 @@ test('Rol 751 vertical joints dip into the rolls on the outside and inside the p
       }
     }
   }
+})
+
+test('Rol 751 · exposed stone return behind the terminal scroll and flared toe', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const stone = scene.getObjectByName('Bridge bearings')
+  const ray = new T.Raycaster()
+  // Two returns near the outward face, one above. Strip 39 only.
+  for (const [x, y, z] of [
+    [-23.233, -5.81, 57.136],
+    [-23.112, -5.77, 57.146],
+    [-23.396, -4.66, 57.239],
+  ]) {
+    ray.set(new T.Vector3(x, y, 56), new T.Vector3(0, 0, 1))
+    const [hit] = ray.intersectObject(stone, false)
+    assert.ok(hit && Math.abs(hit.point.z - z) < 0.065, 'Return at ' + [x, y])
+  }
+  const camera = lens('751')
+  const cast = (x, y) => {
+    ray.setFromCamera(new T.Vector2(x / 4235 - 1, 1 - y / 3083.5), camera)
+    return ray.intersectObject(stone, false)[0]
+  }
+  // Native silhouette. Test both faces of the bracket at each station
+  // without mistaking the diagonal and handrail for stone.
+  for (const [x, y] of [
+    [6670, 4610],
+    [6670, 4660],
+    [6583, 4754],
+  ]) {
+    assert.ok(!cast(x - 10, y) && cast(x + 10, y), 'Waterline at ' + [x, y])
+  }
+  for (const [x, y] of [
+    [6590, 4736],
+    [6610, 4716],
+    [6630, 4705],
+    [6650, 4700],
+  ]) {
+    assert.ok(!cast(x, y - 11) && cast(x, y + 11), 'Upper rim at ' + [x, y])
+  }
+  // The former square ledge protruded 6 cm above the round footing.
+  for (const x of [6660, 6670, 6680]) {
+    const lip = cast(x, 4742)
+    assert.ok(lip && Math.abs(lip.point.y + 6.17) < 0.002, 'Interrupted stone shelf at ' + x)
+  }
+  const back = cast(6710, 4650)
+  assert.ok(back?.face.normal.x < -0.9 && back.point.z < 58, 'Exposed west-facing return')
 })

@@ -389,10 +389,10 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 
 ## M32 · Fine shadow and relief
 
-- [ ] Test the terminal seat against the visible plinth foot. Keep the supports and brace contacts, and preserve the unaffected side as a control.
-- [ ] Determine which marks near the terminal curl are consistent with a cast shadow on a physically present receiver. Use both photographic error and direct visibility. Reject any placement dependent on a plane beyond the masonry.
+- [x] Test the terminal seat against the visible plinth foot. Keep the supports and brace contacts, and preserve the unaffected side as a control.
+- [x] Determine which marks near the terminal curl are consistent with a cast shadow on a physically present receiver. Use both photographic error and direct visibility. Reject any placement dependent on a plane beyond the masonry.
 - [ ] Compare a stable expansion of the local shadow field with redrawing the same surface on a new grid. Require full camera, movement, summer and memory checks before promotion.
-- [ ] Diagnose the seven-pixel ridges on the gallery incline. Separate contact shading, shadows, column spacing and triangle direction.
+- [x] Diagnose the seven-pixel ridges on the gallery incline. Separate contact shading, shadows, column spacing and triangle direction.
 - [ ] Measure the proposed ironwork speed-up with fresh browser pages and unchanged geometry. Check cold start, both whole-frame routes and all five movement paths.
 - [ ] Repeat the ten registered views and thirty crops, publish a checked milestone and hold every scene to the same three-round standard.
 

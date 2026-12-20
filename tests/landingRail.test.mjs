@@ -89,3 +89,35 @@ test('Landing braces end inside the posts, with no exposed open rim', () => {
     assert.ok(count >= 7)
   }
 })
+
+test('All four landing scroll caps cover the cut ends of the tubes', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial(), new T.Texture())
+  const mesh = new T.Mesh(scene.getObjectByName('Landing fence').geometry)
+  const pos = mesh.geometry.getAttribute('position')
+  const ray = new T.Raycaster()
+  const point = new T.Vector3()
+  for (const [station, side] of [
+    [-2.885, -1],
+    [-0.964, 1],
+    [0.97, -1],
+    [6.45, 1],
+  ]) {
+    const height = 0.704 * (station > 0 ? 0.91 : 1)
+    const tip = railPoint(station + side * 0.239, height, 0, station)
+    let count = 0
+    // Probe the actual 13.5 mm rim. An inscribed polygon can miss
+    // individual corners even if its nominal radius exceeds the rod.
+    for (let i = 0; i < pos.count; i++) {
+      point.fromBufferAttribute(pos, i)
+      if (Math.abs(point.distanceTo(tip) - 0.0135) > 0.00001) continue
+      const inward = tip.clone().sub(point).normalize()
+      ray.set(tip.clone().addScaledVector(inward, -0.02), inward)
+      ray.far = 0.02
+      const hit = ray.intersectObject(mesh, false)[0]
+      assert.ok(hit && hit.distance < 0.0064, 'Exposed scroll rim at ' + station)
+      count++
+    }
+    assert.ok(count >= 7, 'Missing tip ring at ' + station)
+  }
+})

@@ -188,6 +188,41 @@ function southwestSeat(stone: Masonry) {
   }
 }
 
+// Rol 751, behind the terminal scroll. IGN strip 39 places the
+// rounded face near Z 57.14. The width at the water and hidden
+// height under the lower courses are inferred from the silhouette.
+function southwestReturn(stone: Masonry) {
+  const profile = [
+    [-8.88, 0.86, 0.54],
+    [-6.33, 0.86, 0.67],
+    [-6.29, 0.926, 0.71],
+    [-6.19, 0.926, 0.81],
+    [-6.17, 0.911, 0.84],
+    [-6.17, 0.608, 0.84],
+    [-6.15, 0.599, 0.84],
+    [-4.66, 0.599, 0.84],
+    [-4.62, 0.57, 0.8],
+  ]
+  const g = stone.patch(32, profile.length - 1, (u, v) => {
+    const [y, r, shade] = profile[Math.round(v * (profile.length - 1))]
+    return [-23.04 + r * Math.sin(2 * pi * u), y, 57.74 + r * Math.cos(2 * pi * u), shade]
+  })
+  for (const row of [0, profile.length - 1]) {
+    const [y, r, shade] = profile[row]
+    stone.add(
+      new T.CircleGeometry(r, 32).rotateX(row ? -pi / 2 : pi / 2).translate(-23.04, y, 57.74),
+      shade,
+    )
+  }
+  // Unwrap each ring to avoid the planar UV fold at the silhouette.
+  const { uv, position } = g.attributes
+  for (let i = 0; i < uv.count; i++) {
+    const y = position.getY(i)
+    const r = profile[Math.floor(i / 33)][1]
+    uv.setXY(i, ((i % 33) / 32) * 4, y - r)
+  }
+}
+
 // Bridge the skew from each square lamp bed to the end of the iron.
 // The east portals are typological studies using the western section.
 function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
@@ -226,17 +261,20 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   // The narrow apron under the April rail follows the coping more
   // closely than the main bank. Keep the two ends beneath the June
   // apron and the bridge, and turn at the side of the abutment.
-  const ledge = new T.BoxGeometry(1, 2.89, 1, 4)
-  const stations = [-53.66, -35.9, -23.98, -23.72, -15.66]
+  // Tuck the apron behind the circular toe and return to the original
+  // bank face within its footprint. Do not carry the cut along the bank.
+  const stations = [-53.66, -35.9, -23.98, -23.72, -23.2, -15.66]
+  const ledge = new T.BoxGeometry(1, 2.89, 1, stations.length - 1)
   const p = ledge.attributes.position
   for (let i = 0; i < p.count; i++) {
-    const j = Math.round((p.getX(i) + 0.5) * 4)
-    const front = j === 2 ? -0.39 : -0.845
+    const j = Math.round((p.getX(i) + 0.5) * (stations.length - 1))
+    const front = j === 2 ? -0.39 : j === 3 ? -0.47 : -0.845
     p.setXYZ(i, stations[j], p.getY(i) - 7.555, p.getZ(i) > 0 ? 0.085 : front)
   }
   ledge.computeVertexNormals()
   stone.add(ledge.rotateY(Math.atan(0.1)).translate(0, 0, 56), 0.56)
   southwestSeat(stone)
+  southwestReturn(stone)
   stone.finish(scene, mat).name = 'Bridge bearings'
 }
 
@@ -265,8 +303,8 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
        float grit = texture2D(map, vMapUv*3.91).g;
        float cloud = texture2D(map, mat2(.19,.093,-.093,.19)*vMapUv).g;
        float vein=clamp(.43*baseStone+.65*grit+.78*cloud-.45,-.25,.27);
-       // Mean linear albedo of the paving is 0.29 in the vault bake.
-       vec3 tint=vColor.g<0. ? vec3(.347,.345,.334) : vec3(.52,.51,.48);
+       // Mean linear albedo of the paving is 0.39 in the vault bake.
+       vec3 tint=vColor.g<0. ? vec3(.462,.46,.444) : vec3(.52,.51,.48);
        diffuseColor.rgb *= tint + vein*vec3(.9,1.,1.05);
       `,
         )
@@ -345,9 +383,14 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     metalness: 0.42,
     vertexColors: true,
   })
+  // Estimated relative finishes from the four member classes in 751.
+  // Preserve a common neutral hue on the rods, flats and socketed posts.
+  const roundTone = 1.07,
+    strapTone = 0.85,
+    postTone = 1.42
   function tube(points: number[][], r: number, segments = 1) {
     const path = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)))
-    rail.add(new T.TubeGeometry(path, segments, r, 7))
+    rail.add(new T.TubeGeometry(path, segments, r, 7), roundTone)
   }
   // A continuous rising strap with a short jog, and finer returns.
   // A flat section lets the opposed edges catch different amounts of
@@ -393,7 +436,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
       rail.patch(last, 1, (u, v) => {
         const i = Math.round(u * last)
         const [offset, z] = rim[(side + v) % rim.length]
-        return [path[i].x + offset * cuts[i].x, path[i].y + offset * cuts[i].y, z, 1]
+        return [path[i].x + offset * cuts[i].x, path[i].y + offset * cuts[i].y, z, strapTone]
       })
     }
   }
@@ -418,12 +461,14 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     const path = new T.CatmullRomCurve3(
       guide.map(([a, b]) => new T.Vector3(x + side * a, level + b * scale, 0)),
     )
-    const coil = new T.TubeGeometry(path, 24, 1, 7)
+    const steps = 48,
+      ring = 8
+    const coil = new T.TubeGeometry(path, steps, 1, ring - 1)
     const { position, normal } = coil.attributes
-    for (let j = 0; j <= 24; j++) {
-      const p = path.getPointAt(j / 24)
-      const radius = 0.0135 + 0.0225 * (1 - T.MathUtils.smoothstep(j, 0, 12))
-      for (let k = 8 * j; k < 8 * j + 8; k++) {
+    for (let j = 0; j <= steps; j++) {
+      const p = path.getPointAt(j / steps)
+      const radius = 0.0135 + 0.0225 * (1 - T.MathUtils.smoothstep(j, 0, steps / 2))
+      for (let k = ring * j; k < ring * (j + 1); k++) {
         position.setXYZ(
           k,
           p.x + normal.getX(k) * radius,
@@ -432,9 +477,9 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
         )
       }
     }
-    rail.add(coil)
+    rail.add(coil, roundTone)
     const tip = path.getPoint(1)
-    rail.add(new T.SphereGeometry(0.014, 7, 4).translate(tip.x, tip.y, tip.z))
+    rail.add(new T.SphereGeometry(0.0147, 12, 8).translate(tip.x, tip.y, tip.z), roundTone)
   }
   // One shallow turn beyond the bollard. The angle and grade
   // are fitted to the photographed posts and a possible shadow.
@@ -463,8 +508,8 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     for (let i = 0; i <= bays; i++) {
       const x = start + w * i
       const y = level(x)
-      rail.block(x, y - 0.008, 0, 0.032, 0.98 * scale + 0.008, 0.044, 0.002)
-      rail.block(x, y - 0.008, 0, 0.074, 0.08, 0.073, 0)
+      rail.block(x, y - 0.008, 0, 0.032, 0.98 * scale + 0.008, 0.044, 0.002, postTone)
+      rail.block(x, y - 0.008, 0, 0.074, 0.08, 0.073, 0, postTone)
       if (i % 2 === 0)
         tube(
           [
@@ -521,6 +566,10 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   stoneVisibility(postParts, postSky)
   s.parts.push(...postParts)
   const fenceMesh = rail.finish(root, iron)
+  // The masonry builder stores sky visibility in blue. This mesh uses
+  // a standard metal material, so all three channels carry reflectance.
+  const color = fenceMesh.geometry.attributes.color
+  for (let i = 0; i < color.count; i++) color.setZ(i, color.getX(i))
   fenceMesh.scale.y = 0.87
   fenceMesh.name = 'Landing fence'
   const post = s.finish(root, stone)

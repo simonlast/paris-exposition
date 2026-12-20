@@ -9,7 +9,7 @@ import { parisLight } from '../src/parisLight.ts'
 
 const output = new URL('../src/vault.json', import.meta.url)
 const { radius, springHeight: spring, depth: length } = quayPlan
-const pavingAlbedo = 0.29
+const pavingAlbedo = 0.39
 const wall = 4,
   arch = 24,
   floor = 16
@@ -164,7 +164,7 @@ function sunlight(patches, id) {
 }
 
 function solve(matrix, direct, total = direct) {
-  for (let step = 0; step < 5; step++) {
+  for (let step = 0; step < 7; step++) {
     const next = direct.slice()
     for (let i = 0; i < count; i++) {
       let sum = 0
