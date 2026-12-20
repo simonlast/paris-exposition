@@ -146,3 +146,13 @@ A reviewer gave the new bearings 2.3/4 technical and 2.1/4 aesthetic at the far 
 - [ ] Recheck all ten comparisons and the high-density walks before visual acceptance.
 
 The first [north review](research/reviews/north.md) after the splay correction scores the gate 3/4 for technical match and 2.5/4 for appearance. The landing overall remains 2/4. The 512 px north detail scored 12.2. Next compare registration, plinth height, gate finish and missing sculpture. Reproduce all six bridge details with `npm run compare -- --west` followed by `node tools/outlines.mjs --west --details`.
+
+## M12 · light and depth in all ten photographs
+
+- [x] Verify [M11](https://simonlast.org/paris-exposition/index.html?v=2fab50945c20#0,70,94,29,-37,-11,1,-1,comparisons) on Pages. All 80 layout checks, 20 departures and five performance routes passed. Investigate individual slow frames.
+- [x] Track the strength and placement of light and shade independently of outline registration.
+- [ ] Include both banks in the shadow maps for the two distant cameras.
+- [ ] Test diffuse sky visibility on sheltering architecture at walking speed and from the plates. Check DELZA against its separate high-resolution bake.
+- [ ] Recheck the gates, alleys, entrance arches and reflections for over-darkening and light leaks. Obtain fresh reviews across the set.
+- [ ] Resolve the [measured disagreement between views of the bridge](research/lamp-stations.md) before adopting revised station spacing.
+- [ ] Re-run checks and verify the published revision. No individual scene has cleared its acceptance criteria.

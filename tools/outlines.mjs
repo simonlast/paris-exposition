@@ -5,6 +5,7 @@ import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { matches } from '../src/matches.ts'
+import { lightPattern } from '../src/scoring/light.ts'
 import { outlines } from '../src/scoring/edges.ts'
 const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] })
@@ -62,7 +63,14 @@ try {
     report[id] = planes.map(({ width, height, images }) => {
       const [a, b] = images.map((data) => Buffer.from(data, 'base64'))
       const radius = width / 128
-      return { width, height, radius, ...outlines(a, b, width, height, radius) }
+      return {
+        width,
+        height,
+        radius,
+        ...outlines(a, b, width, height, radius),
+        broad: lightPattern(a, b, width, height, Math.min(width / 16, Math.floor(height / 8))),
+        fine: lightPattern(a, b, width, height, Math.min(width / 64, Math.floor(height / 8))),
+      }
     })
   }
 } finally {
@@ -78,6 +86,10 @@ console.table(
     recall: pct(fine.recall),
     raw: pct(fine.f1),
     control: pct(fine.chance),
+    broadRatio: pct(fine.broad.ratio),
+    broadMatch: pct(fine.broad.agreement),
+    fineRatio: pct(fine.fine.ratio),
+    fineMatch: pct(fine.fine.agreement),
   })),
 )
 writeFileSync(
