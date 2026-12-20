@@ -109,7 +109,7 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  assert.ok(Math.abs(substrate - 18.43765) < 0.001)
+  assert.ok(Math.abs(substrate - 18.5903) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -610,5 +610,53 @@ test('A47152S and A47153S · raised cuts in the O, M and N openings', () => {
     const face = Math.min(z(-1, 0), z(1, 0))
     const sides = Math.max(z(0, -1.5), z(0, 1.5))
     assert.ok(face > 7.046 && face - sides > 0.006, 'missing narrow cut near ' + [x, y])
+  }
+})
+
+test('Pomone · broad raised shoulder above each of the four runs beside the heart', () => {
+  const p = [],
+    faces = []
+  mosaic(p, [], [], faces)
+  let crests = 0
+  for (let j = 0; j < faces.length; j += 3) {
+    const ids = faces.slice(j, j + 3).map((i) => 3 * i)
+    const ridge = ids.filter((i) => p[i + 2] >= 7.0478)
+    if (ridge.length !== 2) continue
+    const [a, b] = ridge.sort((i, k) => p[i] - p[k])
+    const x = p[a] * 100 + 267,
+      y = 855 - p[a + 1] * 100
+    if (x < 150 || x > 212 || y < 125 || y > 190) continue
+    const c = ids.find((i) => !ridge.includes(i))
+    // Only the upper face of each crest. A sharp crease has a direct
+    // drop to the low seam here instead of the wider rolled shoulder.
+    if ((p[b] - p[a]) * (p[c + 1] - p[a + 1]) <= (p[b + 1] - p[a + 1]) * (p[c] - p[a])) continue
+    assert.ok(p[c + 2] > 7.045 && p[c + 2] < p[a + 2], 'missing shoulder near ' + [x, y])
+    crests++
+  }
+  assert.equal(crests, 33)
+})
+
+test('A47152S and A47153S · exposed ridges and the narrow diagonal below the right shoulder', () => {
+  const hall = build()
+  const rail = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const cuts = hall.children.find((m) => m.material.vertexColors && m !== rail)
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = new T.Vector3(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  const inverse = hall.matrixWorld.clone().invert()
+  // Sightlines through the first two ridges, two bright tips, sloping
+  // came and the wider arch retained immediately to the right.
+  for (const [x, y, metal] of [
+    [440.5, 151.2, false],
+    [441, 154.7, false],
+    [507, 169, false],
+    [498.5, 195.5, false],
+    [428.7, 180, true],
+    [477, 170, true],
+  ]) {
+    const target = new T.Vector3(x / 100 - 2.67, 8.55 - y / 100, metal ? 7.063 : 7.049)
+    const ray = new T.Raycaster(eye, target.applyMatrix4(hall.matrixWorld).sub(eye).normalize())
+    const hit = ray.intersectObjects([rail, cuts])[0]
+    assert.ok(hit?.object === (metal ? rail : cuts), 'return coverage at ' + [x, y])
+    assert.ok(hit.point.applyMatrix4(inverse).z > 7.046, 'missing relief at ' + [x, y])
   }
 })
