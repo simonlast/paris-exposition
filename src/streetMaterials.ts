@@ -27,11 +27,13 @@ export async function streetMaterials() {
     mat.aoMapIntensity = 1.1
     return mat
   }
-  const [stucco, paving, sky, painted] = await Promise.all([
+  const [stucco, paving, sky, painted, veins, polish] = await Promise.all([
     scan('stucco', 0.24),
     scan('paving', 0.34),
     image('sky'),
     loader.loadAsync('./photos/A47195.jpg'),
+    image('Marble006'),
+    image('Marble006-roughness', false),
   ])
   painted.colorSpace = T.SRGBColorSpace
   painted.anisotropy = 8
@@ -84,6 +86,50 @@ export async function streetMaterials() {
     metalness: 0.84,
     depthWrite: false,
   })
+  for (const tex of [veins, polish]) tex.wrapS = tex.wrapT = T.RepeatWrapping
+  const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
+  const valance = new T.MeshStandardMaterial({
+    roughness: 0.68,
+    bumpMap: stucco.map,
+    bumpScale: 0.0008,
+    side: T.DoubleSide,
+  })
+  const enamel = new T.MeshStandardMaterial({
+    roughness: 0.6,
+    metalness: 0.08,
+    roughnessMap: polish,
+    bumpMap: stucco.map,
+    bumpScale: 0.0011,
+  })
+  const inlay = new T.MeshStandardMaterial({ metalness: 0.38, roughness: 0.53, roughnessMap: polish })
+  // Break up broad highlights in the opaque finishes. Sample in model
+  // units so that the grain doesn't stretch over the length of a rail.
+  for (const finish of [valance, enamel, inlay]) {
+    finish.map = stucco.map
+    finish.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace(
+        '#include <uv_vertex>',
+        `
+        #include <uv_vertex>
+        vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+        vMapUv=p.xy+p.z*vec2(.42,.91);
+        #ifdef USE_BUMPMAP
+          vBumpMapUv = vMapUv;
+        #endif
+        #ifdef USE_ROUGHNESSMAP
+          vRoughnessMapUv = vMapUv;
+        #endif
+      `,
+      )
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+        float variation=texture2D(map,vMapUv*.92).g*.64+texture2D(map,vMapUv*6.).g*.36;
+        diffuseColor.rgb*=clamp(.63+.84*variation,.59,1.28);
+      `,
+      )
+    }
+  }
   const stone = new T.MeshStandardMaterial({ roughness: 0.62 })
   const gold = new T.MeshStandardMaterial({ metalness: 0.78, roughness: 0.29, envMapIntensity: 1.4 })
   const bronze = new T.MeshStandardMaterial({ metalness: 0.66, roughness: 0.28 })
@@ -122,12 +168,16 @@ export async function streetMaterials() {
   paving.roughness = 0.64
   const glass = {
     acropole: showcase(8.18, -24.125),
-    delza: showcase(11.25, -6.69),
+    delza: showcase(11.25, -6.69, true),
     transom: upperGlass(),
     lina: showcase(-11.25, 6.335),
   }
   return {
     glass,
+    marble,
+    valance,
+    enamel,
+    inlay,
     stucco,
     paving,
     street,
@@ -196,14 +246,14 @@ export function shopGlass(side: number) {
 
 // Each faceted showcase has several pane normals. A shared local radiance
 // probe gives the facets different reflections, without a camera per pane.
-export function showcase(x: number, z: number) {
-  const target = new T.WebGLCubeRenderTarget(256, {
+export function showcase(x: number, z: number, curved = false) {
+  const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
   })
   const camera = new T.CubeCamera(0.1, 220, target)
-  camera.position.set(x, 3.22, z)
+  camera.position.set(x, curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(1)
   camera.layers.enable(2)
   const material = new T.ShaderMaterial({
@@ -214,7 +264,7 @@ export function showcase(x: number, z: number) {
    void main(){
     mat4 t=modelMatrix*instanceMatrix;
     p=(t*vec4(position,1.)).xyz;
-    n=normalize(t[2].xyz);
+    n=normalize(mat3(t)*normal);
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
     fragmentShader: `uniform samplerCube env;uniform vec3 centre;
@@ -223,12 +273,20 @@ export function showcase(x: number, z: number) {
     vec3 eye=normalize(p-cameraPosition);
     vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
     vec3 r=reflect(eye,normalize(n+ripple));
-    float d=r.y<-.17?min(14.,(1.48-p.y)/r.y):14.;
-    vec3 col=textureCube(env,p+r*d-centre).rgb;
+    float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
+    vec3 col=textureCube(env,p+r*d-centre,${curved ? '1.45' : '0.'}).rgb;
     if(abs(centre.z)<8.)col*=.43;
     float light=dot(col,vec3(.21,.72,.07));
-    float grazing=pow(1.-abs(dot(eye,n)),3.);
-    gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));
+    float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
+    ${
+      curved
+        ? `
+      float recess = smoothstep(-.60,-.28,p.z-centre.z);
+      float reflectance = mix(.1,.215,recess);
+      gl_FragColor=vec4(col*vec3(.83,.91,1.)+vec3(.013,.016,.023),mix(reflectance,.83,grazing));`
+        : `
+    gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));`
+    }
     #include <colorspace_fragment>
    }`,
   })
@@ -285,8 +343,8 @@ function upperGlass() {
     uniform sampler2D reflection;
     void main(){
       vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
-      vec3 reflected=texture2D(reflection,st+ripple,1.85).rgb;
-      gl_FragColor=vec4(vec3(.012,.013,.018)+reflected*vec3(.11,.123,.162),.75);
+      vec3 reflected=texture2D(reflection,st+ripple,2.0).rgb;
+      gl_FragColor=vec4(vec3(.012,.013,.018)+reflected*vec3(.105,.105,.13),.75);
       #include <colorspace_fragment>
     }`,
   })

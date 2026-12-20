@@ -96,6 +96,16 @@ const crown = (y: number) => arc(2.875, y, 0.708)
 const field = casting(crown(6.11), line(2.875, 3.766))
 const cornice = casting(crown(6.29), arc(2.875, 5.587, 0.921))
 const lip = casting(arc(2.875, 5.605, 0.921), arc(2.875, 5.576, 0.921))
+// Follow the fluted surface even at the peaks of the paired waves.
+function fillet(offset: number) {
+  const path = Array.from({ length: 109 }, (_, j) => {
+    const x = offset + 0.042 * Math.sin((j * Math.PI) / 12)
+    const z = 0.109 * Math.sqrt(1 - (x / 0.155) ** 2)
+    return new T.Vector3(x, j / 108, z)
+  })
+  return new T.TubeGeometry(new T.CatmullRomCurve3(path), 144, 0.0065, 8)
+}
+const pair = [fillet(-0.024), fillet(0.024)]
 const wave = new T.TubeGeometry(
   new T.CatmullRomCurve3(
     Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
@@ -202,21 +212,37 @@ function block(side: number, m: Finishes, b: ReturnType<typeof batch>, glass: T.
       delza = detail && side === 1 && dir === 1,
       lina = detail && side === -1 && dir === -1
     at(side * 11.25, y, z, dir > 0 ? 0 : Math.PI)
-    put(cube, stucco, wall, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
-    put(cube, stucco, ivory, 0, 4.183, -0.181, 5.648, 0.132, 0.551)
+    const plaster = delza ? 0xd0c5b4 : wall
+    put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5, 1.039, 0.615)
+    put(cube, stucco, delza ? 0xc1b8ac : ivory, 0, 4.183, -0.181, 5.648, 0.132, 0.551)
     const half = delza ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 - half
     for (const i of both) {
-      put(cube, stucco, wall, i * (half + jamb / 2), 2.029, -0.27, jamb, 4.21, 0.496)
-      put(cube, stucco, 0xd8cfbe, i * (half + jamb / 2), 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
+      put(cube, stucco, plaster, i * (half + jamb / 2), 2.029, -0.27, jamb, 4.21, 0.496)
+      const centre = i * (half + jamb / 2)
+      if (delza) {
+        put(cube, stucco, 0xb1a698, centre, 0.302, -0.224, jamb + 0.065, 0.267, 0.66)
+        put(cube, stucco, 0xd8cdbd, centre, 0.442, -0.222, jamb + 0.07, 0.018, 0.674)
+        put(cube, stucco, 0x9c9385, centre, 0.145, -0.202, jamb + 0.11, 0.09, 0.74)
+      } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
       const count = delza ? 4 : 5,
         pitch = jamb / count
       for (let j = 0; j < count; j++) {
         const x = i * (half + pitch * (j + 0.5))
-        put(column, stucco, wall, x, 2.291, -0.039, pitch * 0.536, 3.643, 0.088)
+        put(
+          column,
+          stucco,
+          plaster,
+          x,
+          delza ? 2.271 : 2.291,
+          -0.039,
+          pitch * 0.536,
+          delza ? 3.685 : 3.643,
+          delza ? 0.109 : 0.088,
+        )
         if (j % 2 === 0) {
-          for (const offset of delza ? [-0.024, 0.024] : [0])
-            put(wave, stone, 0xc2ac83, x + offset, 0.46, 0.055, 1, 3.64, 1)
+          if (delza) for (const line of pair) put(line, m.gold, 0xc9baa5, x, 0.448, -0.039, 1, 3.676, 1)
+          else put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
         }
       }
     }

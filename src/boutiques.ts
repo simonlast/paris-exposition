@@ -3,6 +3,7 @@ import type { Finishes } from './streetMaterials'
 import type { Put } from './street'
 import { inscription, delzaMark } from './lettering'
 import { drapery, delzaFrame } from './drapery'
+import { delzaWindow } from './delza'
 import { both } from './kit'
 
 const gold = 0xdab77d,
@@ -11,8 +12,7 @@ const gold = 0xdab77d,
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
 const ball = new T.SphereGeometry(1, 18, 12),
-  rod = new T.CylinderGeometry(1, 1, 1, 16),
-  disc = new T.CylinderGeometry(1, 1, 1, 64)
+  rod = new T.CylinderGeometry(1, 1, 1, 16)
 const names = new Map<string, T.BufferGeometry>()
 function lathe(profile: number[][], sides = 40) {
   return new T.LatheGeometry(
@@ -116,10 +116,10 @@ export function workshop(put: Put, m: Finishes) {
       name === 'LINA MOUTON' ? 0.011 : 0.026,
     )
   }
-  function room(w: number, h: number, velvet: number) {
+  function room(w: number, h: number, velvet: number, lining = 0x563b28) {
     put(cube, stone, 0x1d1615, 0, h / 2, -1.75, w, h, 0.09)
     put(cube, stone, velvet, 0, h / 2, -1.58, w, h, 0.04)
-    for (const i of both) put(cube, bronze, 0x563b28, (i * w) / 2, h / 2, -0.88, 0.05, h, 1.74)
+    for (const i of both) put(cube, bronze, lining, (i * w) / 2, h / 2, -0.88, 0.05, h, 1.74)
     put(cube, bronze, 0x422e21, 0, 0.199, -0.84, w, 0.062, 1.76)
     put(cube, stone, 0x513629, 0, h, -0.84, w, 0.07, 1.7)
   }
@@ -270,23 +270,7 @@ export function workshop(put: Put, m: Finishes) {
   }
   function endShop(delza: boolean) {
     const width = delza ? delzaFrame.width : 2.96
-    room(width, 4.25, delza ? 0x342f32 : 0x211511)
-    put(
-      plane,
-      delza ? m.glass.delza.material : m.glass.lina.material,
-      0xffffff,
-      0,
-      delza ? 1.31 : 1.38,
-      -0.035,
-      width - 0.05,
-      delza ? 2.18 : 2.24,
-      1,
-    )
-    put(cube, bronze, black, 0, 0.334, -0.048, width, 0.201, 0.1)
-    for (const x of [-width / 2 + 0.045, delza ? -0.89 : -0.688, width / 2 - 0.045])
-      put(cube, bronze, black, x, 1.29, 0, 0.057, delza ? 2.076 : 2.25, 0.063)
-    for (const y of [0.411, delza ? 2.349 : 2.431, 3.984])
-      put(cube, bronze, black, 0, y, 0, width, 0.071, 0.083)
+    room(width, 4.25, delza ? 0x1d1b21 : 0x211511, delza ? 0x231f24 : undefined)
     if (delza) {
       // A45530. The dark upper pane continues behind the roundel. The
       // two upper hangers and lower clips wrap over the front of the rim.
@@ -301,15 +285,18 @@ export function workshop(put: Put, m: Finishes) {
         delzaFrame.height,
         1,
       )
+      put(cube, stucco, 0xbeb19f, 0, 3.99, 0.177, width, 0.248, 0.47)
+      put(cube, bronze, 0x5e5243, 0, 3.834, 0.105, width, 0.07, 0.084)
+      put(cube, m.gold, 0x958068, 0, 3.802, 0.153, width, 0.008, 0.021)
       // A45530. Keep the fittings, wires and rail in the same frame.
       const mount: Put = (geo, mat, tint, x, y, z, w, h, d, ...rotation) =>
         put(geo, mat, tint, x, y + delzaFrame.mount, z, w, h, d, ...rotation)
       for (const side of both)
         put(cube, bronze, 0x4d3c32, side * (width / 2 - 0.027), 3.18, 0.069, 0.054, 1.59, 0.047)
-      mount(rod, m.gold, gold, 0, 3.89, 0.175, 0.018, width + 0.02, 0.018, 0, Math.PI / 2)
-      mount(rod, stone, 0xaca699, 0, 2.496, 0.132, 0.061, width, 0.061, 0, Math.PI / 2)
+      mount(rod, m.gold, gold, 0, 3.882, 0.175, 0.018, width + 0.02, 0.018, 0, Math.PI / 2)
+      mount(rod, m.enamel, 0xcec7c2, 0, 2.496, 0.132, 0.061, width, 0.061, 0, Math.PI / 2)
       for (let i = -13; i <= 13; i++)
-        mount(rod, m.gold, gold, i * 0.117, 2.496, 0.132, 0.064, 0.024, 0.064, 0, Math.PI / 2)
+        mount(rod, m.gold, gold, i * 0.117, 2.496, 0.132, 0.064, 0.032, 0.064, 0, Math.PI / 2)
       mount(drapery(), m.pleats, 0xffffff, 0, 0, 0, 1, 1, 1)
       function clip(points: number[][]) {
         const path = new T.CatmullRomCurve3(points.map(([y, z]) => new T.Vector3(0, y, z)))
@@ -336,57 +323,35 @@ export function workshop(put: Put, m: Finishes) {
         mount(hanger, m.gold, gold, i * 0.419, 0, 0, 1, 1, 1)
         mount(hook, m.gold, gold, i * 0.349, 0.044, 0, 1, 1, 1)
       }
-      mount(disc, m.gold, gold, 0, 3.13, 0.152, 0.71, 0.05, 0.71, Math.PI / 2)
-      mount(disc, stone, 0xc5c3c3, 0, 3.13, 0.19, 0.699, 0.031, 0.699, Math.PI / 2)
+      // The rolled edge catches the sky at grazing angles.
+      const rim = lathe(
+        [
+          [0, -0.038],
+          [0.693, -0.038],
+          [0.701, -0.036],
+          [0.705, -0.032],
+          [0.705, 0.022],
+          [0.701, 0.027],
+          [0.694, 0.029],
+          [0, 0.029],
+        ],
+        128,
+      )
+      mount(rim, m.gold, 0xbca583, 0, 3.13, 0.17, 1, 1, 1, Math.PI / 2)
+      const face = new T.CylinderGeometry(0.696, 0.696, 0.012, 128)
+      mount(face, m.enamel, 0xf0eff3, 0, 3.13, 0.199, 1, 1, 1, Math.PI / 2)
       const mark = delzaMark()
       mount(mark.rim, m.gold, gold, 0, 3.13, 0.206, 1, 1, 1)
-      mount(mark.bars, bronze, 0x39291d, 0, 3.13, 0.216, 1, 1, 1)
-      for (const curve of mark.wires) mount(curve, m.gold, 0xf9d180, 0, 3.13, 0.207, 1, 1, 1)
+      mount(mark.bars, m.inlay, 0x7b7371, 0, 3.13, 0.216, 1, 1, 1)
+      for (const curve of mark.wires) mount(curve, m.gold, 0xffe6ae, 0, 3.13, 0.2035, 1, 1, 1)
       for (const [x, y] of mark.ends) mount(ball, m.gold, gold, x, 3.13 + y, 0.216, 0.014, 0.014, 0.01)
-      for (let j = 0; j < 7; j++) {
-        const x = -0.656 + j * 0.308
-        put(cube, silk, 0x69646a, x, 0.875, 0.039, 0.294, 0.356, 0.033)
-        put(ball, silk, 0x69646a, x, 0.7, 0.039, 0.146, 0.104, 0.017)
-        put(rod, m.gold, gold, x + 0.151, 0.818, 0.065, 0.011, 0.461, 0.011)
-        put(ball, m.gold, gold, x + 0.151, 0.563, 0.065, 0.022, 0.049, 0.02)
-      }
-      // A45530. Two short scallops above the door, then a wider pair and
-      // four intermediate spans. Each has a single bright centre.
-      const hooks = [-0.5, -0.33, -0.17, 0.183, 0.521, 0.761, 1.006, 1.22, 1.436]
-      const fringe = new T.TubeGeometry(
-        new T.CatmullRomCurve3([
-          new T.Vector3(-0.17, 0.114, 0),
-          new T.Vector3(-0.125, 0.057, 0),
-          new T.Vector3(0, 0, 0.009),
-          new T.Vector3(0.125, 0.057, 0),
-          new T.Vector3(0.17, 0.114, 0),
-        ]),
-        22,
-        0.007,
-        8,
-      )
-      put(rod, m.gold, gold, hooks[0], 2.198, 0.079, 0.006, 0.13, 0.006)
-      for (let j = 1; j < hooks.length; j++) {
-        const x = (hooks[j - 1] + hooks[j]) / 2,
-          w = hooks[j] - hooks[j - 1]
-        put(fringe, m.gold, gold, x, 2.1, 0.079, w / 0.34, 1, 1)
-        put(ball, m.gold, gold, x, 2.1, 0.088, 0.019, 0.014, 0.013)
-        put(rod, m.gold, gold, hooks[j], 2.198, 0.079, 0.006, 0.13, 0.006)
-        put(ball, m.gold, gold, hooks[j], 2.124, 0.079, 0.01, 0.023, 0.01)
-      }
-      for (let j = 0; j < 7; j++) {
-        put(cube, bronze, 0x635039, j * 0.31 - 0.659, 0.511, -0.045, 0.303, 0.202, 0.041)
-      }
-      for (const x of [-0.48, 0.37, 1.07]) put(rod, m.gold, gold, x, 1.432, -0.03, 0.012, 1.978, 0.012)
-      const eye = new T.TorusGeometry(0.037, 0.006, 8, 24)
-      for (const x of [-1.454, -0.98]) {
-        put(rod, m.gold, gold, x - 0.037, 1.414, 0.072, 0.005, 1.952, 0.005)
-        put(rod, m.gold, gold, x + 0.037, 1.414, 0.072, 0.005, 1.952, 0.005)
-        for (let j = 0; j < 4; j++) put(eye, m.gold, gold, x, 0.526 + j * 0.537, 0.074, 1, 1, 1)
-      }
-      put(cube, m.gold, gold, -1.217, 1.31, 0.071, 0.018, 0.888, 0.022, 0, -0.54)
-      put(cube, stone, ivory, 0.093, 1.105, -0.072, 0.12, 0.108, 0.006, -0.3)
+      delzaWindow(put, m)
     } else {
+      put(plane, m.glass.lina.material, 0xffffff, 0, 1.38, -0.035, width - 0.05, 2.24, 1)
+      put(cube, bronze, black, 0, 0.334, -0.048, width, 0.201, 0.1)
+      for (const x of [-width / 2 + 0.045, -0.688, width / 2 - 0.045])
+        put(cube, bronze, black, x, 1.29, 0, 0.057, 2.25, 0.063)
+      for (const y of [0.411, 2.431, 3.984]) put(cube, bronze, black, 0, y, 0, width, 0.071, 0.083)
       put(cube, bronze, 0x8d7e69, 0, 3.2, -0.058, 2.945, 1.51, 0.079)
       for (const y of [2.673, 3.689])
         for (let j = -4; j <= 4; j++)

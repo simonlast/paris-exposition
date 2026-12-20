@@ -5,6 +5,7 @@ import { matches } from '../src/matches.ts'
 import { walkable, deck, rad } from '../src/model.ts'
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
+import { delzaWindow } from '../src/delza.ts'
 import { drapery, delzaFrame } from '../src/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
@@ -128,4 +129,68 @@ test('A45530 · both hanging loops and the flared tips register with the origina
   }
   assert.ok(mesh.attributes.normal.array.every(Number.isFinite))
   assert.ok(mesh.index.count / 3 < 60000)
+})
+
+test('A45530 · door, seams and bow project onto the lower window of the full scan', () => {
+  const camera = plateCamera(matches.find((m) => m.id === 'A45530'))
+  const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+  const parts = {}
+  delzaWindow(
+    (geo, mat, tint, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
+      if (!geo.name) return
+      const transform = new T.Object3D()
+      transform.position.set(x, y, z)
+      transform.scale.set(w, h, d)
+      transform.rotation.set(rx, ry, rz)
+      transform.updateMatrix()
+      const { position, normal } = geo.clone().applyMatrix4(transform.matrix).attributes
+      assert.ok(normal.array.every(Number.isFinite))
+      const vertices = Array.from({ length: position.count }, (_, i) =>
+        new T.Vector3().fromBufferAttribute(position, i),
+      )
+      const scan = vertices.map((v) => {
+        const p = v.clone().add(origin).project(camera)
+        return [1280 * (1 + p.x), 950 * (1 - p.y)]
+      })
+      parts[geo.name] ??= []
+      parts[geo.name].push({ vertices, normal, scan })
+    },
+    { glass: { delza: {} } },
+  )
+  const errors = []
+  function near(points, u, v) {
+    const distance = Math.min(...points.map(([x, y]) => Math.hypot(x - u, y - v)))
+    errors.push(distance)
+    assert.ok(distance < 4, `(${u}, ${v}) missed by ${distance.toFixed(1)} px`)
+  }
+  const [handle] = parts['door pull']
+  near(handle.scan, 914, 1587)
+  near(handle.scan, 972, 1480)
+  assert.ok(
+    Math.max(...handle.vertices.map((p) => p.z)) - Math.min(...handle.vertices.map((p) => p.z)) > 0.06,
+  )
+  const scrolls = parts['door scroll']
+  assert.equal(scrolls.length, 8)
+  for (const [i, scroll] of scrolls.entries()) {
+    const centre = scroll.scan.reduce(
+      ([a, b], [x, y]) => [a + x / scroll.scan.length, b + y / scroll.scan.length],
+      [0, 0],
+    )
+    near([centre], i < 4 ? 904 : 977, [1669, 1579, 1484, 1391][i % 4])
+  }
+  // Each seam has an outermost point where the vertical piping turns
+  // into the two hems. Check both levels so a flat rectangle would fail.
+  const [panels] = parts.scallops
+  const seams = [983, 1003, 1021, 1045, 1073, 1123, 1174, 1213, 1252, 1288, 1321]
+  for (const [i, u] of seams.entries()) {
+    near(panels.scan, u, 1582 + i)
+    near(panels.scan, u, 1626 + i)
+  }
+  const [pane] = parts['bow window']
+  assert.ok(
+    Math.max(...pane.vertices.map((p) => p.z)) - Math.min(...pane.vertices.map((p) => p.z)) > 0.3,
+  )
+  assert.ok(pane.normal.getX(0) < -0.35 && pane.normal.getZ(0) > 0.75)
+  assert.ok(pane.normal.getZ(Math.floor(pane.normal.count / 4)) > 0.99)
+  console.log('A45530 window', errors.length, 'samples, maximum', Math.max(...errors).toFixed(2), 'px')
 })

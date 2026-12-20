@@ -162,14 +162,14 @@ export function inscription(text: string, thin = false) {
 // oblique view of the disc. Dark flat bars sit inside fine gilt borders.
 // Each curve is a separate round section. No font, texture or alpha cutout.
 export function delzaMark() {
-  const x = (u: number) => ((u - 497) * 1.434) / 878
-  const y = (v: number) => ((509 - v) * 1.36) / 904
+  const x = (u: number) => ((u - 482) * 1.422) / 878
+  const y = (v: number) => ((509 - v) * 1.359) / 904
   const dark = [
-    [128, 351, 155, 347, 149, 672, 120, 668],
-    [341, 346, 367, 341, 361, 699, 331, 701],
-    [468, 328, 497, 326, 490, 701, 462, 698],
-    [660, 343, 690, 343, 589, 684, 559, 679],
-    [746, 352, 874, 674, 846, 674, 736, 388],
+    [127, 343, 151, 339, 144, 672, 119, 668],
+    [342, 345, 367, 340, 360, 699, 334, 701],
+    [470, 330, 497, 328, 491, 702, 464, 699],
+    [662, 344, 688, 344, 586, 684, 561, 680],
+    [745, 351, 872, 683, 848, 683, 735, 388],
   ]
   function inlays(rim: boolean) {
     const contours = dark.map((a) => path(a.map((c, i) => (i % 2 ? y(c) : x(c)))))
@@ -183,8 +183,8 @@ export function delzaMark() {
   const ends: number[][] = []
   const curves = [
     [
-      [131, 346],
-      [195, 347],
+      [131, 339],
+      [195, 340],
       [264, 380],
       [305, 448],
       [313, 538],
@@ -251,7 +251,7 @@ export function delzaMark() {
   const wires = curves.map((row, i) => {
     if ([1, 2, 3, 4, 7, 9].includes(i)) ends.push(row[row.length - 1])
     const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), 0.006)))
-    return new T.TubeGeometry(spline, 6 * row.length, 0.0057, 8)
+    return new T.TubeGeometry(spline, 6 * row.length, 0.0051, 10)
   })
   return { rim: inlays(true), bars: inlays(false), wires, ends: ends.map(([u, v]) => [x(u), y(v)]) }
 }

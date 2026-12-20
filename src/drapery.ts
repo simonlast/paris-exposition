@@ -88,7 +88,7 @@ export function drapery() {
         ? 0.34 + 0.24 * step(t, 0, 0.54) + 0.42 * step(t, 0.51, 0.96)
         : 0.22 + 0.78 * Math.sin(Math.PI * t) ** 0.77
       const bound = drop ? step(t, 0.882, 0.917) : gather(t, centre)
-      const radius = (drop ? 0.05 : 0.045) * fullness
+      const radius = (drop ? 0.052 : 0.046) * fullness
       // End a pendant with one shared tip vertex. Avoid an entire ring
       // collapsing to a point and producing degenerate triangles.
       if (drop && j === n) {
@@ -99,9 +99,9 @@ export function drapery() {
       }
       for (let k = 0; k < sides; k++) {
         const a = (tau * k) / sides
-        const twist = drop ? 0.37 * t - 0.24 : -0.3 * Math.sin(5.7 * t)
+        const twist = drop ? 0.37 * t - 0.24 : -0.3 * Math.sin(5.7 * t) + 0.13 * Math.sin(17 * t)
         const fold = (a + twist) * (drop ? 11 : 7)
-        const ridge = 0.5 + 0.5 * Math.cos(fold + 0.33 * Math.sin(2 * a + 3 * t))
+        const ridge = 0.5 + 0.5 * Math.cos(fold + 0.52 * Math.sin(2 * a + 3 * t))
         // Only the middle is bunched. Short, obliquely pinched folds meet
         // over the face, then run out into the lengthwise ridges.
         const pinch = drop ? (t - 0.93) * 20 : (t - centre) * 25
@@ -109,7 +109,10 @@ export function drapery() {
           0.5 +
           0.5 *
             Math.cos(
-              tau * pinch + 1.3 * Math.sin(2 * a + 0.65 * Math.sin(31 * t)) + 0.32 * Math.sin(7 * a),
+              tau * pinch +
+                0.32 * Math.cos(t * 57 + a) +
+                1.3 * Math.sin(2 * a + 0.65 * Math.sin(31 * t)) +
+                0.32 * Math.sin(7 * a),
             )
         const puff = 0.5 + 0.5 * Math.cos(7 * a + 0.7 * Math.sin(tau * pinch))
         const hem = drop ? Math.abs(t - 0.906) : Math.abs(Math.abs(t - centre) - 0.093)
@@ -117,7 +120,7 @@ export function drapery() {
         const fullnessAtAngle =
           T.MathUtils.lerp(
             0.77 + 0.22 * ridge ** 0.5 + 0.018 * Math.sin(19 * a + 6 * t),
-            0.79 + 0.2 * wrap + 0.18 * puff,
+            0.713 + 0.25 * wrap + 0.24 * puff,
             bound,
           ) +
           piping * 0.093
@@ -127,7 +130,7 @@ export function drapery() {
           .clone()
           .addScaledVector(up, r * Math.cos(a))
           .addScaledVector(out, r * Math.sin(a) * (drop ? 0.9 : 0.69))
-        const sheen = T.MathUtils.lerp(0.21 + 0.68 * ridge, 0.14 + 0.48 * wrap + 0.37 * puff, bound)
+        const sheen = T.MathUtils.lerp(0.21 + 0.68 * ridge, 0.06 + 0.57 * wrap + 0.37 * puff, bound)
         const c = shadow.clone().lerp(gold, sheen + 0.11 * piping)
         positions.push(point.x, point.y, point.z)
         colors.push(c.r, c.g, c.b)

@@ -105,7 +105,8 @@ export async function world(canvas: HTMLCanvasElement) {
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
   camera.layers.enableAll()
   scene.fog = new T.FogExp2(0xf3e8d4, 0.00148)
-  scene.add(new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94))
+  const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
+  scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 2048
@@ -229,10 +230,12 @@ export async function world(canvas: HTMLCanvasElement) {
       if (nearStreet) sun.target.position.set(0, 0, Math.round(v.z / 12) * 12)
       else sun.target.position.set(v.x + Math.sin(v.yaw * rad) * 24, 0, v.z - Math.cos(v.yaw * rad) * 24)
       const delza = light === 'A45530'
+      skyLight.intensity = delza ? 0.62 : 0.94
+      scene.environmentIntensity = delza ? 0.49 : 0.83
       sun.position
         .copy(sun.target.position)
-        .add(delza ? new T.Vector3(165, 110, -121) : new T.Vector3(-126, 110, reverse ? -176 : 176))
-      sun.intensity = light === 'A47154' ? 1.6 : light === 'A47195' ? 2.5 : 4.1
+        .add(delza ? new T.Vector3(200, 188, -25) : new T.Vector3(-126, 110, reverse ? -176 : 176))
+      sun.intensity = light === 'A47154' ? 1.6 : light === 'A47195' ? 2.5 : delza ? 5.8 : 4.1
       sun.color.set(lens ? 0xffefd9 : 0xffe1bc)
       renderer.shadowMap.needsUpdate = true
     }

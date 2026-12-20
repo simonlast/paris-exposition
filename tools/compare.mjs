@@ -58,6 +58,8 @@ try {
        <figure>Reconstruction · same camera and crop<canvas id="model"></canvas></figure>`,
       }),
     )
+    // Keep the full-resolution plate out of the app's payload.
+    await page.route('**/study-A45530.jpg', (r) => r.fulfill({ path: 'research/A45530.jpg' }))
     await page.goto(url + 'study.html')
     await page.evaluate(async () => {
       const { world } = await import('/src/world.ts')
@@ -65,6 +67,8 @@ try {
     })
     // Scan size and crop rectangle in the registration tests' pixel coordinates.
     for (const [id, label, width, height, x, y, w, h] of [
+      ['A45530', 'DELZA facade', 2560, 1900, 631, 965, 932, 795],
+      ['A45530', 'DELZA window', 2560, 1900, 855, 1331, 492, 405],
       ['A45530', 'DELZA', 1180, 876, 397, 497, 218, 164],
       ['A45530', 'DELZA ornament', 1180, 876, 398, 508, 96, 82],
       ['A47154', 'LINA MOUTON', 1180, 876, 923, 434, 218, 106],
@@ -76,8 +80,10 @@ try {
       const clip = await page.evaluate(
         async ({ m, label, crop }) => {
           const img = new Image()
-          img.src = './photos/' + m.id + '.jpg'
+          img.src = m.id === 'A45530' ? './study-A45530.jpg' : './photos/' + m.id + '.jpg'
           await img.decode()
+          if (m.id === 'A45530' && (img.naturalWidth !== 2560 || img.naturalHeight !== 1900))
+            throw Error('Expected the full 2560 × 1900 plate for A45530')
           const source = document.querySelector('#scan'),
             target = document.querySelector('#model')
           document.querySelector('span').textContent = label + ' · Auguste Léon, 1925 · ' + m.id
