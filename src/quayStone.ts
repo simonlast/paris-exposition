@@ -81,7 +81,7 @@ export class Masonry {
     return g
   }
   turned(x: number, y: number, z: number, profile: Profile) {
-    this.patch(16, profile.length - 1, (u, v) => {
+    return this.patch(16, profile.length - 1, (u, v) => {
       const [h, r, c = 1] = profile[Math.round(v * (profile.length - 1))]
       return [x + r * Math.cos(2 * pi * u), y + h, z - r * Math.sin(2 * pi * u), c]
     })
@@ -137,4 +137,16 @@ export function shade(t: number, i: number) {
   return (
     (0.128 + 0.905 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.42)) * (0.971 + 0.04 * Math.sin(i * 8.16))
   )
+}
+
+// R is the local stone tone, G selects the floor finish. B holds the
+// visible fraction of the hemisphere used for indirect illumination.
+export function stoneVisibility(parts: T.BufferGeometry[], data: { exposure: string }) {
+  const bytes = atob(data.exposure)
+  let offset = 0
+  for (const g of parts) {
+    const color = g.attributes.color
+    for (let i = 0; i < color.count; i++) color.setZ(i, bytes.charCodeAt(offset++) / 255)
+  }
+  if (offset !== bytes.length) throw Error('Stale stone visibility')
 }

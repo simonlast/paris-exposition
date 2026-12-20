@@ -1,6 +1,7 @@
+import balusterSky from './balusterSky.json' with { type: 'json' }
 import { withBounce } from './renderer/vault.ts'
 import * as T from 'three'
-import { Masonry } from './quayStone.ts'
+import { Masonry, stoneVisibility } from './quayStone.ts'
 const pitch = 0.4056
 const base = -4.816
 const centre = 63.6
@@ -189,7 +190,8 @@ function opening(g: Masonry) {
     g.block(side * 4.15, -6.15, -8.83, 2.22, 5.75, 14.65, 0.014, 0.065)
   }
 }
-function cornice(g: Masonry) {
+export function cornice(g: Masonry) {
+  const shafts: T.BufferGeometry[] = []
   const top = -0.439
   for (const [h, t, d, r] of [
     [0, 0.192, 0.008, 0.004],
@@ -221,31 +223,33 @@ function cornice(g: Masonry) {
       // The two runs are evenly pitched, with an estimated common offset.
       const x = -0.061 + side * (0.944 + 0.249 * i)
       g.block(x, 0.391, -0.171, 0.243, 0.073, 0.243, 0.005, 0.92)
-      g.turned(x, 0.46, -0.171, [
-        [0, 0.104, 0.83],
-        [0.013, 0.108],
-        [0.029, 0.089],
-        [0.039, 0.07, 0.72],
-        [0.057, 0.066, 0.72],
-        [0.069, 0.082],
-        [0.081, 0.084],
-        [0.089, 0.073, 0.81],
-        [0.103, 0.077],
-        [0.14, 0.108],
-        [0.182, 0.109],
-        [0.211, 0.097],
-        [0.245, 0.069],
-        [0.28, 0.055],
-        [0.328, 0.046],
-        [0.362, 0.045],
-        [0.385, 0.065, 0.86],
-        [0.4, 0.055],
-        [0.413, 0.048, 0.69],
-        [0.446, 0.054, 0.82],
-        [0.463, 0.078],
-        [0.477, 0.103],
-        [0.49, 0.108],
-      ])
+      shafts.push(
+        g.turned(x, 0.46, -0.171, [
+          [0, 0.104, 0.83],
+          [0.013, 0.108],
+          [0.029, 0.089],
+          [0.039, 0.07, 0.72],
+          [0.057, 0.066, 0.72],
+          [0.069, 0.082],
+          [0.081, 0.084],
+          [0.089, 0.073, 0.81],
+          [0.103, 0.077],
+          [0.14, 0.108],
+          [0.182, 0.109],
+          [0.211, 0.097],
+          [0.245, 0.069],
+          [0.28, 0.055],
+          [0.328, 0.046],
+          [0.362, 0.045],
+          [0.385, 0.065, 0.86],
+          [0.4, 0.055],
+          [0.413, 0.048, 0.69],
+          [0.446, 0.054, 0.82],
+          [0.463, 0.078],
+          [0.477, 0.103],
+          [0.49, 0.108],
+        ]),
+      )
       g.block(x, 0.948, -0.171, 0.23, 0.074, 0.23, 0.007, 0.87)
     }
   }
@@ -265,6 +269,7 @@ function cornice(g: Masonry) {
   g.block(0, 1.065, -0.16, 6.662, 0.072, 0.541, 0.01, 0.97)
   g.block(0, 1.134, -0.16, 6.659, 0.019, 0.492, 0.003, 0.79)
   g.block(0, 1.151, -0.16, 6.69, 0.049, 0.553, 0.009, 1)
+  return shafts
 }
 export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?: (g: Masonry) => void) {
   const g = new Masonry()
@@ -273,7 +278,9 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
   root.rotation.y = -Math.PI / 2
   scene.add(root)
   opening(g)
-  cornice(g)
+  // Only the turns resolve these local sightlines. Sampling broad
+  // blocks at their corners would darken their whole exposed face.
+  stoneVisibility(cornice(g), balusterSky)
   additional?.(g)
   const mat = scan.clone()
   mat.vertexColors = true
@@ -342,6 +349,9 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    float vault=smoothstep(.02,.55,depth)*(1.-smoothstep(1.,3.2,depth));
    float sideExposure=clamp(.09+1.55*h,0.,1.);
    float visibility=sky*(.22+.78*footShade)*mix(1.,sideExposure*sideExposure,vault);
+   // At the rail the blue channel stores short-range self-occlusion.
+   // Leave the barrel's unrelated exchange weight below the deck alone.
+   if(p.y>0.) visibility*=vColor.b;
    reflectedLight.indirectDiffuse*=visibility;
    reflectedLight.indirectSpecular*=visibility;
    // Ground bounce falls toward the ceiling and grows as the side turns to the paving.

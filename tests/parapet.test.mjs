@@ -132,3 +132,31 @@ test('Rol and Léon see nine shafts before the panel and the start of the next b
     2.5,
   )
 })
+
+test('Baluster returns lose more sky than open fronts and wide shoulders', () => {
+  function light(shaft, dx, dz) {
+    const { position, color } = shaft.attributes
+    const { x, z } = shaft.boundingBox.getCenter(new T.Vector3())
+    // Average both vertices if the probe lies on the longitudinal seam.
+    const samples = []
+    for (let i = 0; i < position.count; i++) {
+      if (Math.abs(position.getY(i) - 0.642) > 0.012) continue
+      if ((position.getX(i) - x) * dx + (position.getZ(i) - z) * dz > 0.105) samples.push(color.getZ(i))
+    }
+    assert.ok(samples.length)
+    return samples.reduce((a, b) => a + b) / samples.length
+  }
+  for (const shaft of shafts) assert.ok(light(shaft, 0, 1) > 0.87)
+  for (const [side, outer, inside, middle] of [
+    [-1, 0, 8, 4],
+    [1, 17, 9, 13],
+  ]) {
+    const jamb = light(shafts[outer], side, 0)
+    const neck = light(shafts[middle], side, 0)
+    const panel = light(shafts[inside], -side, 0)
+    assert.ok(
+      jamb > 0.12 && jamb < neck - 0.12 && neck < panel - 0.1,
+      'Access from jamb to open shoulder ' + [jamb, neck, panel],
+    )
+  }
+})
