@@ -107,3 +107,5 @@ This is a sparse reconstruction. A named point can guide a sweep, an irregular p
 ## Motion and foliage
 
 Exploration uses a steady 1.6 million pixel ceiling with four coverage samples. Archive views and inspection crops allow 2.6 million. There is no per-frame resolution change while walking. Static batches cull only complete trailing ranges outside the active camera to keep baked attributes and all off-screen shadow casters. View-dependent foliage uses a separate visible list. Rebuild the deterministic atlas with `python tools/foliage.py` using NumPy, Pillow and SciPy. Summer gusts run on the vertex shader. Shadow silhouettes use a stationary core, so inspect close ground contact when changing the bend amplitude.
+
+See [the outline diagnostic](research/registration.md) to compare saved views at two scales with mismatched controls. Run `node tools/outlines.mjs` after `npm run compare`.

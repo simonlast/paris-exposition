@@ -270,3 +270,11 @@ The shop row shared large draws. A CPU triangle audit showed that a single opaqu
 ### Pomone, cut glass
 
 The first lead drawing read as a pattern on a dark board. Both reviewers pointed to the bright fragments high in A47152S. We polygonized the traced bars into 105 openings and tilted individual panes. A stronger reflection lost the lettering, so round seven reduced that gain and kept the changing sky direction. Six fitted marks give 12 px RMS on the full scan. The gate contact test initially misclassified parallel axes from Float32 transforms. We verified all 100 rib endpoints independently within 0.1 mm. Remaining issues include opaque doors, glare over some letters, estimated small motifs and provisional masonry finishes. See research/pomone.md.
+
+### M8 verification and next cameras
+
+Release 69fc6cc69884 passed 88 unit tests, desktop and touch interactions, visibility, reflections, shadows and the full live QA run. Desktop and phone walked away from all ten exact cameras. The public benchmark reported 11.54 ms median whole DELZA GPU, 15.34 ms instrumented pass sum, 14.71 ms river sum, 59.1–60 fps across five high-DPI walks. The crossing maximum still reached 54.7 ms. Local repeats missed the same budgets at 19.95 ms DELZA pass sum and 21.3 ms avenue p95. Record both. An occasional smooth run is insufficient evidence of stable pacing.
+
+### M9 measurement
+
+The [paired contour check](research/registration.md) makes a useful distinction between covering the photographed edges and adding many unsupported edges. At 512 px, British front improved 60.3→73.8 and Acropole 59.0→68.7 after subtracting the displaced controls. The controls alone often get more than 40% raw agreement. A bright sky, close vegetation or different plate border can still bias this comparison. Never use the number by itself to accept a scene.
