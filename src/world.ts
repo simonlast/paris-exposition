@@ -22,6 +22,7 @@ import { streetMaterials } from './streetMaterials'
 import { street } from './street'
 import { bridge } from './bridge'
 import { architecture } from './architecture'
+import { pomone } from './pomone'
 import { flush, closeCity, reflectedCity } from './kit'
 import { landscape } from './landscape'
 import { rad, groundHeight, type View } from './model'
@@ -97,6 +98,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   bridge(scene)
   const updateLamps = bridgeLights(scene)
   architecture()
+  pomone(scene, finishes, leaves)
   const advanceTrees = landscape(scene, leaves, finishes.bank)
   quayHall(scene)
   flush(scene, finishes.bank)

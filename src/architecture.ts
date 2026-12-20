@@ -18,7 +18,6 @@ import {
   pick,
   zinc,
 } from './kit'
-import { pomone } from './pomone'
 import { britain } from './britain'
 import { places, type Place } from './model'
 
@@ -140,7 +139,8 @@ function pavilion(p: Place) {
     box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (ref === '55') return
-  if (kind === 'pomone') return pomone()
+  // Pomone has its own glass, stone and planting batches in world.ts.
+  if (kind === 'pomone') return
   if (ref === '76' && w > 40) return britain(p)
   if (kind === 'palace') return palace(w, d, h, c)
   if (kind === 'tower') return tower(w, h)

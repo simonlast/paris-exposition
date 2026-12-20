@@ -266,3 +266,7 @@ A triangle audit also found the entire 140 m long road and both footways in most
 ### M8 · Shop occlusion
 
 The shop row shared large draws. A CPU triangle audit showed that a single opaque case back could hide hundreds of thousands of relief triangles. Derive the occluders from solid boxes in the real scene. Exclude transparent, clipped and off-axis surfaces. Trim only a hidden suffix, preserving baked instance indices. The isolated comparison found zero RGB changes on 16 views. The integrated visibility check at the first DELZA pose skips 1,484,112 triangles and 156 draws, including the previous culling and the new road cuts. All ten views compare pixel-exactly. A subsequent walk measured 11.43 ms whole-frame GPU median, 13.93 ms pass sum. The moving river still exceeded budget at 18.08 ms despite 60 fps. The average hides substantial variation in pass timings across runs.
+
+### Pomone, cut glass
+
+The first lead drawing read as a pattern on a dark board. Both reviewers pointed to the bright fragments high in A47152S. We polygonized the traced bars into 105 openings and tilted individual panes. A stronger reflection lost the lettering, so round seven reduced that gain and kept the changing sky direction. Six fitted marks give 12 px RMS on the full scan. The gate contact test initially misclassified parallel axes from Float32 transforms. We verified all 100 rib endpoints independently within 0.1 mm. Remaining issues include opaque doors, glare over some letters, estimated small motifs and provisional masonry finishes. See research/pomone.md.
