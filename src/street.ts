@@ -1,3 +1,4 @@
+import { pairedShop } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
@@ -105,14 +106,18 @@ const panel = carving(),
   scroll = carving('scroll'),
   coffer = carving('coffer')
 const smallPanel = new T.PlaneGeometry(1, 1, 96, 60)
+// The same carved field repeats along the street. Retain horizon
+// occlusion calculated from the full relief on the cheaper casting.
+const tint = new T.BufferAttribute(new Float32Array(smallPanel.attributes.position.count * 3), 3)
 for (let i = 0; i < smallPanel.attributes.position.count; i++) {
   const x = i % 97,
     y = Math.floor(i / 97)
-  smallPanel.attributes.position.setZ(
-    i,
-    panel.attributes.position.getZ(Math.round((y * 226) / 60) * 361 + Math.round((x * 360) / 96)),
-  )
+  const j = Math.round((y * 226) / 60) * 361 + Math.round((x * 360) / 96)
+  smallPanel.attributes.position.setZ(i, panel.attributes.position.getZ(j))
+  const ao = panel.attributes.color.getX(j)
+  tint.setXYZ(i, ao, ao, ao)
 }
+smallPanel.setAttribute('color', tint)
 smallPanel.computeVertexNormals()
 const crown = (y: number) => arc(2.875, y, 0.708)
 const field = casting(crown(6.11), line(2.875, 3.766))
@@ -185,7 +190,7 @@ function block(
     const featured = side === 1 && !outer && z === acropoleZ
     const lina = side === -1 && !outer && sign === 1
     const delza = side === 1 && outer && sign === -1
-    const gimel = side === -1 && !outer && sign === -1 && index === 1
+    const paired = side === -1 && !outer && index < 2
     at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
     put(field, stucco, wall, 0, 0, -0.37, 1, 1, 0.74)
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
@@ -193,7 +198,11 @@ function block(
     put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
     lights(2.74, 5.864, 0.653, 13)
     if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
-    else put(smallPanel, stucco, wall, 0, 4.936, 0.003, 2.754, 1.73, 0.44)
+    else put(smallPanel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.44)
+    if (paired) {
+      pairedShop(put, m, glass, cube, plane, sign, index, text)
+      return
+    }
     for (const i of both) {
       put(cube, stucco, wall, i * 2.414, 1.877, -0.38, 0.911, 3.788, 0.762)
       put(cube, stucco, 0xd6ccb9, i * 2.414, 0.237, -0.367, 0.914, 0.222, 0.833)
@@ -209,27 +218,9 @@ function block(
     put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
-    if (lina && index === 0) {
-      put(cube, bronze, iron, 1.04, 2.481, -0.053, 0.493, 2.225, 0.14)
-      ;[...'ECKER'].forEach((ch, j) => text(ch, 1.04, 3.373 - j * 0.31, 0.033, 0.272, 0.271))
-      ;[...'FILS'].forEach((ch, j) =>
-        text(ch, 1.04, 1.908 - j * 0.14, 0.033, ch === 'I' ? 0.021 : 0.104, 0.124),
-      )
-    }
-    if (lina && index === 1) {
-      for (let j = -3; j <= 3; j++)
-        put(cube, stone, j % 2 ? 0x958166 : 0xc1b69d, j * 0.52, 1.924, -0.637, 0.52, 3.357, 0.16)
-      put(cube, bronze, iron, 0, 2.024, -0.227, 1.08, 1.036, 0.041)
-      put(cube, stone, 0xc0ad8a, 0, 2.024, -0.197, 0.971, 0.95, 0.031)
-      text('SIEGEL', 0, 3.36, 0.045, 2.74, 0.372)
-    }
-    if (gimel) {
-      put(cube, bronze, 0x34271e, 0, 3.28, -0.054, 3.53, 0.66, 0.102)
-      text('GIMEL', 0, 3.29, 0.026, 2.476, 0.427)
-    }
     if (
       ((lina || delza) && [2, 4].includes(index)) ||
-      (side === -1 && !outer && sign === -1 && index === 0)
+      (side === -1 && !outer && sign === -1 && index === 2)
     ) {
       put(cube, m.awning, ivory, 0, 3.22, 0.966, 3.646, 0.033, 2.226, 0.49)
       for (const i of both) put(cube, bronze, iron, i * 1.77, 2.423, 0.975, 0.019, 0.019, 2.008, -0.264)

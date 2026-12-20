@@ -273,7 +273,7 @@ export function shopGlass(side: number, frame: ReturnType<typeof mirrorFrame>) {
    uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
    vec3 r=texture2D(reflection,uv).rgb;
    float l=dot(r,vec3(.299,.587,.114));
-   gl_FragColor=vec4(r*vec3(.75,.89,.95)+vec3(.02,.026,.028),min(.86,.23+.59*f+l*.33));
+   gl_FragColor=vec4(r*vec3(.75,.89,.95)+vec3(.02,.026,.028),min(.81,.103+.57*f+l*.14));
    #include <colorspace_fragment>
   }`,
   })

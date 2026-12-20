@@ -1,3 +1,4 @@
+import { portal } from './britishPortal.ts'
 import { clippedCrown } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
 import { beam, both, box, drum, group, oval, trim } from './kit.ts'
@@ -175,9 +176,19 @@ function standards() {
         }
         drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
       } else if (vessel === 'sill') {
-        drum(0, 0, 0, 0.264, 0.376, 0x655a50, 4, 1.3)
-        drum(0, 0.376, 0, 0.371, 0.06, 0x9a8b70, 4)
-        drum(0, 0.412, 0, 0.308, 0.03, 0x382d24, 4)
+        group(0, 0, 0, 0, () => {
+          drum(0, 0, 0, 0.368, 0.35, 0x665952, 4, 1.286)
+          drum(0, 0.35, 0, 0.483, 0.043, 0x999082, 4)
+          drum(0, 0.393, 0, 0.53, 0.043, 0xe3d9bd, 4)
+          drum(0, 0.432, 0, 0.454, 0.008, 0x382d24, 4)
+          drum(0, 0.025, 0, 0.389, 0.026, 0xa79580, 4)
+        })
+        for (const side of [0, 90, 180, 270])
+          group(0, 0, 0, side, () => {
+            box(0, 0.205, 0.318, 0.105, 0.108, 0.022, base, 0, 0.195, Math.PI / 4)
+            box(0, 0.227, 0.334, 0.06, 0.06, 0.02, bronze, 0, 0.195, Math.PI / 4)
+            box(0, 0.115, 0.304, 0.025, 0.099, 0.02, base, 0, 0.195)
+          })
       } else {
         box(0, 0.046, 0, 0.495, 0.426, 0.495, 0xba9d69)
         box(0, 0.452, 0, 0.528, 0.048, 0.528, 0x8b764d)
@@ -214,32 +225,6 @@ export function britishPlanting(scene: T.Scene, material: T.MeshStandardMaterial
   scene.add(mesh)
 }
 
-function fanlight() {
-  // The serrated sunburst above the canopy and the narrower zigzags down its jambs.
-  const ray = (i: number) => {
-    const a = (i * Math.PI) / 32
-    const r = i % 2 === 0 ? 1.67 : 1.32
-    return [r * Math.cos(a), 6.52 + (r + 0.46) * Math.sin(a)]
-  }
-  for (let i = 0; i < 32; i++) {
-    const [x, y] = ray(i),
-      [u, v] = ray(i + 1)
-    beam(x, y, -1.71, u, v, -1.71, 0.067, 0.051, gilt)
-  }
-  arch(1.79, 2.31, 6.52, -1.74, 0.082, 0.08, bronze)
-  for (const s of both) {
-    for (let i = 0; i < 18; i++) {
-      const y = 1 + i * 0.288
-      const zig = i % 2 === 0 ? 0.095 : -0.095
-      beam(s * (1.62 + zig), y, -1.71, s * (1.62 - zig), y + 0.288, -1.71, 0.067, 0.056, gilt)
-    }
-    box(1.79 * s, 1, -1.74, 0.08, 5.52, 0.08, bronze)
-  }
-  // Open door, with the visible left leaf folded into the entrance.
-  box(-0.84, 1, -1.69, 0.36, 5.12, 0.09, 0x62492e)
-  for (let i = 0; i < 5; i++) box(-0.84, 1.16 + i, -1.625, 0.25, 0.74, 0.06, 0x493020)
-}
-
 function entrance() {
   britishArms()
   // Five steps run back into the reveal up to the door sill.
@@ -248,13 +233,7 @@ function entrance() {
   for (const s of both) {
     box(3.155 * s, 0, -0.9, 1.69, 12.47, 1.8, plaster)
     box(3.155 * s, 0, -0.9, 1.7, 1, 1.84, base)
-    box(2.325 * s, 1, -0.9, 0.048, 5.86, 1.8, 0xc3aa84)
-    // Tapered, tiered sconces and the narrow ribs at each return.
-    const x = s * 2.95
-    for (const k of [-1, 0, 1]) box(x + k * 0.146, 1, 0.042, 0.026, 3.12, 0.074, bronze)
-    for (let j = 0; j < 6; j++) box(x, 2.66 + j * 0.244, 0.14, 0.66 - j * 0.054, 0.061, 0.33, bronze)
-    box(x, 2.72, 0.08, 0.32, 1.2, 0.17, gilt)
-    oval(x, 4.08, 0.055, 0.17, 0.22, 0.12, bronze)
+    box(2.325 * s, 1, -0.9, 0.048, 5.58, 1.8, 0xc3aa84)
     for (let i = 0; i < 4; i++) box(4 * s, 1, -0.075 - i * 0.47, 0.14, 11.47, 0.155, plaster, 45)
   }
 
@@ -265,51 +244,14 @@ function entrance() {
       b = (Math.PI * (i + 1)) / 48
     const l = 2.31 * Math.cos(b),
       r = 2.31 * Math.cos(a)
-    const y = 6.86 + 2.82 * Math.max(Math.sin(a), Math.sin(b))
+    const y = 6.58 + 3.07 * Math.max(Math.sin(a), Math.sin(b))
     box((l + r) / 2, y, -0.9, r - l, 12.47 - y, 1.8, plaster)
   }
-  arch(2.39, 2.9, 6.86, -0.9, 0.16, 1.796, plaster)
-  arch(2.31, 2.82, 6.86, -0.9, 0.052, 1.799, 0xc3aa84)
-  arch(2.36, 2.87, 6.86, 0, 0.08, 0.12, base)
-  for (const i of [-1, 0, 1]) {
-    const a = i * 0.71
-    oval(2.27 * Math.sin(a), 6.86 + 2.78 * Math.cos(a) - 0.055, -0.9, 0.55, 0.11, 0.56, bronze, -a)
-    oval(2.24 * Math.sin(a), 6.86 + 2.745 * Math.cos(a) - 0.049, -0.9, 0.45, 0.098, 0.46, base, -a)
-  }
-  // Recessed diamond fanlight above the open double doors.
-  fanlight()
-  box(0, 1, -1.78, 2.1, 5.12, 0.06, 0x211e21)
-  box(0, 6.12, -1.78, 2.12, 0.42, 0.066, lead)
-  for (let i = 0; i < 18; i++) {
-    const x = (i - 8.5) * 0.12
-    box(x, 6.52, -1.78, 0.12, 1.55 * Math.sqrt(1 - (x / 1.08) ** 2), 0.067, lead)
-  }
-  arch(1.1, 1.55, 6.52, -1.69, 0.128, 0.18, base)
-  for (const s of both) {
-    box(s * 1.08, 1, -1.68, 0.115, 5.18, 0.18, gilt)
-    box(s * 1.38, 1, -1.7, 0.065, 5.18, 0.15, bronze)
-    beam(0, 6.54, -1.56, 1.76 * s, 6.18, -1.56, 0.46, 0.12, base)
-    for (let i = -4; i <= 4; i++) {
-      // Clip each glazing bar to the half-ellipse and the sill.
-      const x0 = 0.33 * i,
-        slope = 0.6 * s
-      const A = (slope / 1.08) ** 2 + 1 / 1.55 ** 2,
-        B = (2 * slope * x0) / 1.08 ** 2,
-        C = (x0 / 1.08) ** 2 - 1
-      const discriminant = B * B - 4 * A * C
-      if (discriminant < 0) continue
-      const root = Math.sqrt(discriminant)
-      const lo = Math.max(0, (-B - root) / (2 * A)),
-        hi = (-B + root) / (2 * A)
-      if (hi > lo)
-        beam(x0 + slope * lo, 6.52 + lo, -1.71, x0 + slope * hi, 6.52 + hi, -1.71, 0.032, 0.035, trim)
-    }
-    for (let i = 0; i < 4; i++) {
-      const y = 1.57 + i * 1.43
-      oval(2.29 * s, y, -0.9, 0.054, 0.67, 0.5, bronze)
-      oval(2.264 * s, y + 0.057, -0.9, 0.046, 0.556, 0.414, base)
-    }
-  }
+  arch(2.39, 3.15, 6.58, -0.9, 0.16, 1.796, plaster)
+
+  arch(2.36, 3.12, 6.58, 0, 0.08, 0.12, base)
+  for (const sign of both) box(sign * 2.36, 1, 0, 0.08, 5.58, 0.12, base)
+  portal()
   // The stepped crown is a series of folded fins, with the lower pairs
   // wrapping around the two sides in A45536.
   box(0, 12.39, -0.87, 8.25, 0.12, 1.95, bronze)
@@ -333,8 +275,21 @@ function hall() {
     [1, 10.49, 1.3, plaster],
     [11.49, 0.13, 1.39, trim],
   ]) {
-    box(0, y, -6.8, 12.4, h, 7.4 + 2 * r, c)
-    box(0, y, -6.8, 12.4 + 2 * r, h, 7.4, c)
+    // Open the hall behind the door down to the measured sill.
+    if (y === 1) {
+      for (const [w, d] of [
+        [12.4, 7.4 + 2 * r],
+        [12.4 + 2 * r, 7.4],
+      ]) {
+        const side = (w - 3.24) / 2
+        for (const sign of both) box((1.62 + side / 2) * sign, y, -6.8, side, h, d, c)
+        box(0, 6, -6.8, 3.24, h - 5, d, c)
+        box(0, 1, -6.8 - d / 2 + 1, 3.24, 5, 2, c)
+      }
+    } else {
+      box(0, y, -6.8, 12.4, h, 7.4 + 2 * r, c)
+      box(0, y, -6.8, 12.4 + 2 * r, h, 7.4, c)
+    }
     for (const s of both) for (const t of both) drum(s * 6.2, y, -6.8 + t * 3.7, r, h, c, 24)
   }
   // River-facing ceramic fountain niche, A46152S. Figure not yet modeled.
