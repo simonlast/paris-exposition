@@ -286,3 +286,6 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [ ] Revisit the 25 px horizontal offset of the landing ornament and the shadow at its foot. Require evidence for the two crossing lines before modelling them.
 - [ ] Keep the water experiments separate until a moving reflection clears the broken line and band tests.
 - [ ] Profile construction and the scene and contact boundary, preserving the independent completed-frame tests.
+- [x] Seat transverse channels, test all twelve ends, recapture landing and centre post against the fixed rail. [Steel](research/bridge-survey/steel.md) and [carved post](research/bridge-survey/bollard.md).
+- [ ] Recover the lower edge at the post foot and the reflected light under the transverse lip. Both details remain under the review threshold.
+- [ ] Fit the individual letters and left reveal of A47154 against independent stroke and projection measurements.

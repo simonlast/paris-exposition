@@ -18,24 +18,24 @@ test('Rol 751 · landing finial, waist and lower flare follow the measured silho
     const p = mesh.localToWorld(vertex).project(camera)
     return new T.Vector2((1 + p.x) * 4235, (1 - p.y) * 3083.5)
   })
-  // Widths in the full negative constrain the profile independently of the
-  // whole landing's residual horizontal offset. These are fitted samples.
-  const widths = [
-    [4370, 38],
-    [4410, 80],
-    [4450, 95],
-    [4500, 116],
-    [4560, 170],
-    [4590, 222],
+  // Fitted width and centre in the full negative. Omit the centre at
+  // y4680 where the edge is unstable, and y4820 where a rail curl overlaps.
+  const rows = [
+    [4370, 38, 5296.4],
+    [4410, 80, 5297.2],
+    [4450, 95, 5299.3],
+    [4500, 116, 5301.6],
+    [4560, 170, 5305.6],
+    [4590, 222, 5303.3],
     [4680, 145],
-    [4710, 139],
-    [4750, 151],
+    [4710, 139, 5304.1],
+    [4750, 151, 5307.9],
     [4820, 183],
-    [4860, 218],
-    [4900, 260],
-    [4930, 269],
+    [4860, 218, 5315.2],
+    [4900, 260, 5314.7],
+    [4930, 269, 5315.2],
   ]
-  for (const [y, expected] of widths) {
+  for (const [y, expected, centre] of rows) {
     let lo = Infinity,
       hi = -Infinity
     for (let i = 0; i < index.count; i++) {
@@ -47,9 +47,11 @@ test('Rol 751 · landing finial, waist and lower flare follow the measured silho
       lo = Math.min(lo, x)
       hi = Math.max(hi, x)
     }
+    if (centre !== undefined)
+      assert.ok(Math.abs((lo + hi) / 2 - centre) < 9, `Rol row ${y} shifted away from ${centre}`)
     assert.ok(hi > lo, `Rol row ${y} misses the bollard`)
     assert.ok(
-      Math.abs(hi - lo - expected) < 18,
+      Math.abs(hi - lo - expected) < 13,
       `Rol row ${y} has width ${hi - lo} px, expected ~${expected}`,
     )
   }

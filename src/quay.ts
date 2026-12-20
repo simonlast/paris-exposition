@@ -349,14 +349,17 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   }
   fence(-2.885, -0.964, 2)
   fence(0.97, 5.945, 4)
+  // The post sits slightly east of the opening centre in Rol 751.
+  // Leave the coping joints and both rail runs at their surveyed marks.
+  const offset = 0.092
   for (let i = -10; i <= 5; i++) {
-    const x = i * 1.19 + 0.2
+    const x = i * 1.19 + 0.2 - offset
     s.block(x, -1.68, 0, 1.189, 1.51, 0.59, 0.013, 0.55)
     s.block(x, -0.17, 0, 1.187, 0.184, 0.69, 0.015, 0.86 + 0.08 * Math.sin(i * 31))
   }
   // The apron drops by about 12 cm to the threshold. A short end
   // return closes the space between the coping and the abutment.
-  s.block(6.84, -1.68, 0, 0.36, 1.55, 0.69, 0.015, 0.62)
+  s.block(6.84 - offset, -1.68, 0, 0.36, 1.55, 0.69, 0.015, 0.62)
   // Rol 751, x5110–5510 y4360–5170. Angular steps, the flared stem,
   // two neck grooves and a small bud. Only the near relief is legible.
   // Continue the paired curls on the opposite side, without the diagonal lines
@@ -376,14 +379,16 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
       const bud = Math.cos((a + pi / 8) * 4)
       if (y > 1.41 && y < 1.57) {
         const fold = Math.sin(((y - 1.41) * pi) / 0.16)
-        return point(a, y - 0.024 * bud * fold, r + 0.032 * fold * (lobe - bud * 0.5), t)
+        return point(a, y - 0.024 * bud * fold, r + 0.034 * fold * (lobe - bud * 0.51), t)
       }
-      if (y > 1.715 && y < 1.89) return point(a, y, r + 0.017 * lobe, t)
+      if (y > 1.715 && y < 1.89) return point(a, y, r + 0.014 * lobe, t)
       if (y > 2.04 && y < 2.16) return point(a, y, r + 0.011 * bud, t)
       return point(a, y, r, t)
     })
   }
-  rings(8, [
+  // In the two exposed tiers each octagonal facet has its own plane.
+  // The narrow arris on the lower course follows the upper course round it.
+  const plinth: Profile = [
     [-0.055, 0.687, 0.76],
     [0.055, 0.687, 0.85],
     [0.069, 0.674],
@@ -395,7 +400,13 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     [0.238, 0.606],
     [0.25, 0.587],
     [0.268, 0.324],
-  ])
+  ]
+  for (let k = 0; k < 8; k++) {
+    s.patch(1, plinth.length - 1, (u, v) => {
+      const [y, r, t] = plinth[Math.round(v * (plinth.length - 1))]
+      return point(((k + u + 0.5) * pi) / 4, y, r, t)
+    })
+  }
   s.add(
     new T.CircleGeometry(0.687, 8)
       .rotateX(pi / 2)
@@ -412,9 +423,9 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     [0.6, 0.37],
     [0.716, 0.319],
     [0.844, 0.288],
-    [0.989, 0.257],
-    [1.14, 0.238],
-    [1.255, 0.233],
+    [0.989, 0.245],
+    [1.14, 0.228],
+    [1.255, 0.226],
     [1.325, 0.237],
     [1.37, 0.254],
   ]
@@ -426,15 +437,15 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     [1.412, 0.313],
     [1.452, 0.342],
     [1.508, 0.363],
-    [1.557, 0.349],
-    [1.574, 0.302],
-    [1.584, 0.206, 0.55],
-    [1.624, 0.201, 0.68],
-    [1.637, 0.258],
+    [1.557, 0.338],
+    [1.582, 0.283],
+    [1.592, 0.208, 0.55],
+    [1.607, 0.206, 0.68],
+    [1.632, 0.265],
     [1.699, 0.262],
     [1.72, 0.135, 0.6],
-    [1.811, 0.191],
-    [1.865, 0.17],
+    [1.811, 0.177],
+    [1.865, 0.166],
     [1.896, 0.126],
     [1.93, 0.098, 0.64],
     [1.946, 0.145],
@@ -444,8 +455,8 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     [2.069, 0.121],
     [2.107, 0.106],
     [2.155, 0.085],
-    [2.213, 0.068],
-    [2.249, 0.055],
+    [2.209, 0.072],
+    [2.239, 0.055],
     [2.254, 0.025],
   ])
   s.add(
@@ -467,27 +478,32 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     const a = (k * pi) / 2 - 0.3
     if (k % 2 === 0) {
       // Folded central shoot. The edges enter the flared stem.
-      s.patch(8, 6, (u, v) => {
+      s.patch(12, 7, (u, v) => {
         const f = 2 * u - 1
-        const y = 0.258 + 0.434 * v
-        const r = skin(y) - 0.01 + (0.043 + 0.022 * Math.cos(f * 3 * pi)) * Math.sin(pi * v)
-        return point(a + f * (0.05 + 0.232 * Math.sin(pi * v)), y, r - 0.032 * f * f)
+        // The side blades turn out from the tall centre about halfway up.
+        const lobe = Math.cos(3 * pi * f)
+        const y = 0.281 + v * (0.401 - 0.045 * f * f + 0.025 * lobe)
+        const w = 0.091 + 0.347 * v ** 1.65
+        const crest = Math.sin(pi * v)
+        const r = skin(y) - 0.015 + (0.059 + 0.027 * lobe) * crest
+        return point(a - 0.071 + f * w + 0.014 * crest, y, r - 0.036 * f * f)
       })
       for (const side of [-1, 1]) {
         // From either side of the tall shoot a raised blade opens outward,
         // curling back on itself above the lower rim.
-        s.patch(18, 5, (u, v) => {
+        s.patch(20, 5, (u, v) => {
           const f = side * (2 * v - 1)
-          const q = 9.5 * u
+          const q = 9.73 * u
           const t = 1 - u
           const h = 0.177 * t + 0.023
-          const w = 0.044 * t + 0.012
-          const angle = a + side * (0.757 - (h + f * w) * 2.33 * Math.cos(q) - 0.236 * t * t * t * t)
+          const w = 0.049 * t + 0.014
+          const angle =
+            a - 0.038 + side * (0.708 - (h + f * w) * 2.33 * Math.cos(q) - 0.236 * t * t * t * t)
           const y =
-            0.421 -
-            0.156 * t * t * t * t +
+            0.45 -
+            0.157 * t * t * t * t +
             (h + f * w) * Math.sin(q) +
-            0.103 * Math.sin(pi * Math.min(1, u * 2.26)) ** 2
+            0.087 * Math.sin(pi * Math.min(1, u * 2.26)) ** 2
           const r =
             skin(y) -
             0.012 +
@@ -515,7 +531,9 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   const fenceMesh = rail.finish(root, iron)
   fenceMesh.scale.y = 0.87
   fenceMesh.name = 'Landing fence'
-  s.finish(root, stone).name = 'Landing bollard'
+  const post = s.finish(root, stone)
+  post.position.x = offset
+  post.name = 'Landing bollard'
 }
 
 // Raised masonry under the southwestern pylon, projected beyond the

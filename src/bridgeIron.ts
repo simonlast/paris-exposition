@@ -1452,15 +1452,77 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
     const z = (i - 15.5) * ironPitch,
       y = ribTop(z) - 0.2,
       top = road(z) - 0.75
-    block(edge / 2, y, z, edge, 0.26, 0.26, 0x293437)
+    // On the open frames the lower chord clears the top of the arch.
+    // Coyau's underside view shows the projecting bottom edge of the
+    // channel. Rol 751 resolves this above the last two outer feet.
+    const open = top - y > 1.5
+    const seat = ribTop(z) + 0.21
+    if (detail && open) {
+      strip(
+        [0, edge].map((x) => [
+          [x, seat + 0.037, z - 0.113],
+          [x, seat + 0.248, z - 0.113],
+          [x, seat + 0.248, z + 0.113],
+          [x, seat + 0.037, z + 0.113],
+        ]),
+        0x444c4b,
+        false,
+      )
+      strip(
+        [0, edge].map((x) => [
+          [x, seat + 0.037, z + 0.113],
+          [x, seat + 0.037, z + 0.162],
+          [x, seat, z + 0.162],
+          [x, seat, z - 0.162],
+          [x, seat + 0.037, z - 0.162],
+          [x, seat + 0.037, z - 0.113],
+        ]),
+        0x929590,
+        false,
+      )
+    } else block(edge / 2, open ? seat : y, z, edge, 0.26, 0.26, 0x293437)
     if (detail && top > y)
       for (let j = 0; j < 7; j++)
         block(j ? (edge * j) / 7 : 0.113, y, z, j ? 0.45 : 0.226, top - y, 0.23, 0x263335)
-    if (detail && top - y > 1.5) {
+    if (detail && open) {
       // Across each rib gap the diagonals cross one another, not the front
       // openings. Offset the two webs longitudinally so their faces touch.
       const beam = 0x767a79
-      block(edge / 2, top - 0.293, z, edge, 0.16, 0.267, beam)
+      // At the axis both beams meet. The other end is buried in the
+      // shaft. Leave out both hidden caps, as for the lower chord.
+      strip(
+        [0, edge].map((x) => [
+          [x, top - 0.293, z - 0.1335],
+          [x, top - 0.133, z - 0.1335],
+          [x, top - 0.133, z + 0.1335],
+          [x, top - 0.293, z + 0.1335],
+        ]),
+        beam,
+      )
+      // Rol 751 shows a separate short, almost horizontal member
+      // behind each of the three narrow uprights. It crosses the
+      // diagonals at roughly one quarter of their rise. The visible
+      // collar is rounded. The connections behind the posts are hidden.
+      if (Math.abs(z) > 40 && Math.abs(z) < 50) {
+        const height = ribTop(z) + 0.267 * (top - 0.175 - ribTop(z))
+        const b = z + Math.sign(z) * 0.072
+        strip(
+          [
+            [(edge * 6) / 7, 0.045],
+            [18.45, 0.045],
+            [18.47, 0.071],
+            [18.54, 0.071],
+            [18.56, 0.045],
+            [19.71, 0.045],
+          ].map(([x, r]) =>
+            Array.from({ length: 6 }, (_, i): Point => {
+              const t = (i * Math.PI) / 3
+              return [x, height + r * Math.cos(t), b + r * Math.sin(t)]
+            }),
+          ),
+          0x9b9d9d,
+        )
+      }
       for (let j = 0; j < 7; j++) {
         const left = (edge * j) / 7,
           right = (edge * (j + 1)) / 7
@@ -1475,7 +1537,10 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
           const d = z + side * 0.049
           strip(
             [left, right].map((x, end) => {
-              const h = side > 0 === end > 0 ? hi : lo
+              const upper = side > 0 === end > 0
+              const h = upper ? hi : seat + 0.094
+              // The lower end enters the channel on the same slope.
+              if (!upper) x += ((end ? -1 : 1) * across * (h - lo)) / up
               return [
                 [x - dx, h - dy, d - 0.051],
                 [x + dx, h + dy, d - 0.051],
@@ -1492,9 +1557,9 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
           strip(
             [-0.115, 0.115].map((d) => {
               const section: Point[] = [
-                [x, lo - 0.045, z + d],
-                [x + side * 0.44, lo - 0.045, z + d],
-                [x, lo + 0.42, z + d],
+                [x, seat + 0.061, z + d],
+                [x + side * 0.44, seat + 0.061, z + d],
+                [x, seat + 0.526, z + d],
               ]
               return side > 0 ? section : section.reverse()
             }),
@@ -1800,15 +1865,29 @@ function spandrels(
         block(web, lo, post, 0.121, hi - lo, 0.115, lip)
         for (const side of [-1, 1]) block(web + side * 0.06, lo, post, 0.024, hi - lo, 0.157, iron)
         block(web, lo - 0.048, post, 0.226, 0.16, 0.213, shadow)
+        // Two parallel highlights at x6515–6640 run along the bridge.
+        // The spacing fits the lips of a shallow channel. Interpolate
+        // along the narrow upright centreline and bury both ends in the posts.
+        const tie = (p: number) => road(p) * 0.78 + ribTop(p) * 0.22 - 1.16
         sweep(
-          rect(19.455, -0.037, 0.104, 0.074),
+          [
+            [web - 0.052, -0.061],
+            [web + 0.052, -0.061],
+            [web + 0.052, -0.039],
+            [web - 0.022, -0.039],
+            [web - 0.022, 0.039],
+            [web + 0.052, 0.039],
+            [web + 0.052, 0.061],
+            [web - 0.052, 0.061],
+          ],
           a,
           b,
           1,
-          (q) => (road(q) - 0.83 + ribTop(q) - 0.14) / 2,
-          0x535956,
+          tie,
+          0x838785,
         )
-        block(web, (hi + lo) / 2 - 0.117, post, 0.218, 0.234, 0.217, iron)
+        const centre = T.MathUtils.lerp(tie(a), tie(b), (post - a) / (b - a))
+        block(web, centre - 0.078, post, 0.194, 0.156, 0.171, iron)
       }
     } else sweep(rect(20.182, -0.204, 0.33, 0.408), a, b, 5, path, iron)
   }
