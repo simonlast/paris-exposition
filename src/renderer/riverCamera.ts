@@ -38,3 +38,30 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   inv.copy(proj).invert()
   return true
 }
+
+// On the bridge, many views along the avenue cannot see any of the Seine.
+// Bound every eye-to-water ray, including a shifted lens. Only omit the
+// mirror when the entire cone intersects the opaque deck before the river.
+const cornerRay = new T.Vector3()
+export function riverBehindDeck(eye: T.PerspectiveCamera) {
+  const { x, y, z } = eye.position
+  // The deck is above 0.8 m for |x| < 19 and |z| < 43. Limit to cameras
+  // well above the paving and keep the near clip clear of it.
+  if (Math.abs(x) >= 19 || Math.abs(z) >= 43 || y < 2 || eye.near > 0.25) return false
+  const sign = Math.sign(eye.matrixWorld.elements[10])
+  let slope = 0
+  for (let i = 0; i < 4; i++) {
+    const ray = cornerRay
+      .set((i & 1) * 2 - 1, (i & 2) - 1, 0)
+      .applyMatrix4(eye.projectionMatrixInverse)
+      .transformDirection(eye.matrixWorld)
+    // This cone also stays inside the length of the two bank slabs.
+    if (-ray.z * sign <= Math.abs(ray.x)) return false
+    slope = Math.max(slope, Math.abs(ray.x / ray.z))
+  }
+  // Both banks cover all water beyond |z + 0.1 x| = 57 m. The maximum
+  // z travel to that strip's far edge is attained along a corner ray.
+  const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
+  const reach = (run * (y - 0.8)) / (y - waterLevel)
+  return Math.abs(x) + slope * reach < 19 && Math.abs(z) + reach < 43
+}

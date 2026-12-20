@@ -15,10 +15,12 @@ const server = await createServer({
         if (id.endsWith('/src/renderer/paneMask.ts'))
           return source.replace('if (rect)', 'if (rect && window.maskEnabled)')
         if (id.endsWith('/src/world.ts'))
-          return source.replace(
-            'scene.matrixWorldAutoUpdate = false',
-            'window.testScene = scene;scene.matrixWorldAutoUpdate = false',
-          )
+          return source
+            .replace('!riverBehindDeck(camera)', '(!window.maskEnabled || !riverBehindDeck(camera))')
+            .replace(
+              'scene.matrixWorldAutoUpdate = false',
+              'window.testScene = scene;scene.matrixWorldAutoUpdate = false',
+            )
         if (id.endsWith('/src/renderer/staticBatches.ts') || id.endsWith('/src/renderer/groundRows.ts'))
           return source.replace(
             'mesh.onBeforeRender =',
@@ -43,7 +45,8 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'visibility.html')
   const cams = [
     ...[5.75, 0, -5.38].map((z) => ({ x: 11.25, y: 1.72, z, yaw: 0, pitch: 14 })),
-    ...[21, 14, 4].map((z) => ({ x: 0, y: 1.72, z, yaw: 0, pitch: 4 })),
+    ...[21, 14, 4, 0, -4, -14, -21].map((z) => ({ x: 0, y: 1.72, z, yaw: 0, pitch: 4 })),
+    ...[3, -3, 5, -5].map((x) => ({ x, y: 1.72, z: 4, yaw: 180, pitch: -6 })),
     ...[-7.9, 4.7].map((x) => ({ x, y: 1.72, z: 0, yaw: 60, pitch: -3 })),
     { x: 8.48, y: 1.72, z: 0, yaw: 170, pitch: 23 },
     { x: -31, y: -5.25, z: 60.25, yaw: 94, pitch: 12 },

@@ -603,24 +603,46 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' | 'coffer' = 'panel'
         }
     }
   }
+  // The edge of an isolated cast sees open space. The repeated panel
+  // sees the adjacent tile, skipping the duplicated endpoint on each axis.
+  // Compute the sample offsets once per row/column, outside the inner loop.
+  const taps = [1, 3, 6, 12, 24]
+  function neighbours(size: number, stride: number) {
+    return Array.from({ length: size + 1 }, (_, u) =>
+      [-1, 1].map((sign) =>
+        taps.map((k) => {
+          const v = u + k * sign
+          if (repeat) return (((v + size) % size) - u) * stride
+          return v < 0 || v > size ? 0 : (v - u) * stride
+        }),
+      ),
+    )
+  }
+  const across = neighbours(nx, 1),
+    down = neighbours(ny, nx + 1)
+  // Physical dimensions of a typical cast, in millimetres. Soffit
+  // lengths vary slightly along the inclined sections.
+  const sx = repeat || pointed ? 960 : kind === 'coffer' ? 1400 : 2754
+  const sy = repeat ? 980 : pointed ? 2804 : kind === 'coffer' ? 1120 : 1730
+  const widths = taps.map((k) => 1 / (18 + (k * sx) / nx))
+  const heights = taps.map((k) => 1 / (18 + (k * sy) / ny))
   for (let i = 0; i < pos.count; i++) {
     const x = i % (nx + 1),
       y = Math.floor(i / (nx + 1))
     let shade = 0,
       z = depth[i] * 4
-    for (const sign of [-1, 1])
-      for (const step of [1, nx + 1]) {
-        const d = step * sign
-        z += depth[i + d] || 0
+    for (let axis = 0; axis < 2; axis++) {
+      const row = axis === 0 ? across[x] : down[y]
+      const weights = axis === 0 ? widths : heights
+      for (let side = 0; side < 2; side++) {
+        const offset = row[side]
+        z += depth[i + offset[0]]
         let horizon = 0
-        for (const k of [1, 3, 6, 12, 24])
-          horizon = Math.max(
-            horizon,
-            ((depth[i + d * k] || 0) - depth[i]) /
-              (18 + (k * (repeat ? 960 : pointed ? (step === 1 ? 940 : 2750) : 2600)) / nx),
-          )
+        for (let t = 0; t < taps.length; t++)
+          horizon = Math.max(horizon, (depth[i + offset[t]] - depth[i]) * weights[t])
         shade += Math.min(1, horizon)
       }
+    }
     const edge = repeat ? 2 : Math.min(x, y, nx - x, ny - y)
     pos.setZ(i, (z / 8 + 2) * (floral ? 0.001 : 0.00074) * Math.min(edge * 0.6, 1))
     if (pointed) {

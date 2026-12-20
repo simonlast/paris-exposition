@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { carving } from '../src/carving.ts'
 import { cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
 import { portals, deck, groundHeight, rad } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
@@ -121,3 +122,15 @@ for (const [name, x, marks] of [
     assert.ok(rms < (name === 'A47154' ? 35 : 22) && Math.max(...e) < 53, name + ' ' + rms)
   })
 }
+
+test('Opposite sides of the repeating plaster mould meet in depth and occlusion', () => {
+  const g = carving('repeat')
+  const { widthSegments: w, heightSegments: h } = g.parameters
+  const { position, color } = g.attributes
+  const check = (i, j) => {
+    assert.equal(position.getZ(i), position.getZ(j))
+    assert.equal(color.getX(i), color.getX(j))
+  }
+  for (let i = 0; i <= w; i++) check(i, h * (w + 1) + i)
+  for (let j = 0; j <= h; j++) check(j * (w + 1), j * (w + 1) + w)
+})

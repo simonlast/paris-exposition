@@ -7,7 +7,7 @@ import { streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { riverSurface } from './renderer/river'
-import { reflectCamera } from './renderer/riverCamera'
+import { reflectCamera, riverBehindDeck } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
@@ -192,6 +192,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     if (
       (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
       frustum.intersectsBox(river) &&
+      !riverBehindDeck(camera) &&
       reflectCamera(camera, reflection)
     ) {
       mirrorTime = seconds
