@@ -1,0 +1,96 @@
+import { test } from 'node:test'
+import { ok } from 'node:assert/strict'
+import { petitDrum, petitSlate, petitZinc } from '../src/petitDome.ts'
+import * as T from 'three'
+import { matches } from '../src/matches.ts'
+import { groundHeight, places, rad } from '../src/model.ts'
+
+test('Petit Palais drum, zinc and slate have finite outward faces within the roof silhouette budget', () => {
+  const solids = [petitDrum(), petitSlate(), petitZinc()]
+  let tris = 0
+  for (const shape of solids) {
+    const { position, normal } = shape.attributes
+    const p = (i) => new T.Vector3().fromBufferAttribute(position, i)
+    const idx = shape.index.array
+    for (let i = 0; i < position.count; i++)
+      ok(Math.abs(new T.Vector3().fromBufferAttribute(normal, i).length() - 1) < 1e-6)
+    for (let i = 0; i < idx.length; i += 3)
+      ok(new T.Triangle(p(idx[i]), p(idx[i + 1]), p(idx[i + 2])).getArea() > 1e-6)
+    tris += idx.length / 3
+  }
+  ok(tris < 8100)
+  function hit(angle, y, part) {
+    const axis = new T.Vector3(Math.sin(angle), 0, Math.cos(angle))
+    const eye = axis.clone().multiplyScalar(20).setY(y)
+    const ray = new T.Raycaster(eye, axis.negate())
+    return ray.intersectObject(new T.Mesh(solids[part]))[0]?.point.lengthSq() - y * y
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (Math.PI * k) / 4
+    ok(hit(a, 22.3, 0) > 10 ** 2)
+    ok(hit(a, 26, 1) > 8.8 ** 2)
+    ok(hit(a + Math.PI / 8, 35.4, 2) > 2.7 ** 2)
+    ok(Number.isNaN(hit(a, 35.4, 2)))
+    ok(hit(a, 35.4, 1) < 1.6 ** 2)
+  }
+  solids[2].computeBoundingBox()
+  ok(Math.abs(solids[2].boundingBox.max.y - 43.56) < 1e-5)
+})
+
+test('Rol 751 measures the left roof silhouette independently of the unresolved horizontal offset', () => {
+  const m = matches.find((m) => m.id === '751')
+  const c = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  c.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
+  c.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  c.projectionMatrix.elements[9] = 2 * m.shift
+  c.updateMatrixWorld()
+  const pp = places.find((p) => p.kind === 'petit')
+  const axis = new T.Vector3(pp.x - 0.36 * pp.w, 0, pp.z)
+  function toPlate(v) {
+    const t = v.add(axis).project(c)
+    return [((1 + t.x) * 8470) / 2, ((1 - t.y) * 6167) / 2]
+  }
+  const central = toPlate(new T.Vector3(0, 40, 0))[0]
+  const radii = [
+    [2000, 4],
+    [2012, 11],
+    [2028, 17],
+    [2046, 9],
+    [2070, 13],
+    [2092, 48],
+    [2106, 57],
+    [2126, 54],
+    [2146, 51],
+    [2166, 48],
+    [2184, 59],
+    [2197, 71],
+    [2208, 70],
+    [2227, 95],
+    [2252, 154],
+    [2265, 169],
+    [2302, 183],
+    [2318, 196],
+    [2346, 211],
+    [2366, 218],
+  ]
+  const left = radii.map(() => Infinity)
+  for (const shape of [petitDrum(), petitSlate(), petitZinc()]) {
+    const points = shape.attributes.position
+    const screen = Array.from({ length: points.count }, (_, i) =>
+      toPlate(new T.Vector3().fromBufferAttribute(points, i)),
+    )
+    const indices = shape.index.array
+    for (let i = 0; i < indices.length; i++) {
+      const [x1, y1] = screen[indices[i]]
+      const [x2, y2] = screen[indices[i % 3 === 2 ? i - 2 : i + 1]]
+      for (const [j, [y]] of radii.entries()) {
+        if (y >= Math.min(y1, y2) && y < Math.max(y1, y2))
+          left[j] = Math.min(left[j], x1 + ((x2 - x1) * (y - y1)) / (y2 - y1))
+      }
+    }
+  }
+  const meanError = (x) =>
+    radii.reduce((sum, [, r], i) => sum + Math.abs(left[i] - (x - r)), 0) / left.length
+  ok(meanError(central) < 13)
+  ok(meanError(2888) < 230)
+})

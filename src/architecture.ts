@@ -1,3 +1,4 @@
+import { petitDrum, petitSlate, petitZinc } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
 import {
@@ -14,6 +15,7 @@ import {
   gold,
   glass,
   sign,
+  relief,
   pick,
   zinc,
 } from './kit'
@@ -277,9 +279,9 @@ function pavilion(p: Place) {
       )
     box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
     if (kind === 'petit') {
-      drum(-w * 0.36, height, 0, 14, 10, cream, 24)
-      oval(-w * 0.36, height + 1, 0, 32, 27, 32, 0x466b65)
-      drum(-w * 0.36, height + 27, 0, 2, 5, gold)
+      relief('petit-drum', petitDrum, -w * 0.36, 0, 0, 1, 1, 1, cream)
+      relief('petit-slate', petitSlate, -w * 0.36, 0, 0, 1, 1, 1, 0x505865)
+      relief('petit-zinc', petitZinc, -w * 0.36, 0, 0, 1, 1, 1, 0x737c85)
     }
   } else if (kind === 'tourism') {
     box(0, 0, 0, 5, 22, 5, 0xb3654b)
