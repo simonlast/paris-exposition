@@ -142,8 +142,49 @@ function casting(maxVertices: number, maxTriangles: number) {
     g.setAttribute('normal', new T.BufferAttribute(packed, 3, true))
     return g
   }
-  // Scalloped shell seen at the foot of each post in 751. Exposed flutes
-  // stand clear of the recesses, with the outer lip turned into the panel.
+  function shoe(base: number, z: number) {
+    // The splayed foot intersects the sloping rib on both edges. Thin
+    // overhang and an undercut below the shaft, Rol x6226–6400 y3950–4060.
+    strip(
+      [
+        [-0.043, 0.286, 0.289],
+        [0.108, 0.286, 0.289],
+        [0.201, 0.25, 0.245],
+        [0.259, 0.25, 0.245],
+        [0.281, 0.29, 0.281],
+        [0.345, 0.29, 0.281],
+      ].map(([t, r, w]) => [
+        [19.68 - r, base + t, z + w],
+        [19.68 + r, base + t, z + w],
+        [19.68 + r, base + t, z - w],
+        [19.68 - r, base + t, z - w],
+      ] as Point[]),
+      lip,
+      true,
+      true,
+    )
+    // The later upstream and downstream views both show the ornament
+    // turning out towards the rib. Sink all four borders in the plinth.
+    const start = used / 3
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 6 - 1,
+        s = u * u,
+        groove = i % 2,
+        seat = 0.054 + ribTop(z + 0.256 * u) - base - 0.04
+      for (const [x, y, w] of [
+        [19.921, seat, 0.256],
+        [20.107 - 0.035 * groove, seat + 0.029 + 0.026 * groove, 0.256],
+        [20.02 - 0.026 * groove, 0.227 - 0.034 * s, 0.179],
+        [19.917, 0.309 - 0.019 * s, 0.153],
+      ]) {
+        vertex([Math.abs(u) === 1 ? 19.91 : x, base + y, z + w * u], 0xffdf99)
+      }
+      if (i) {
+        const k = start + 4 * i
+        for (let j = k; j < k + 3; j++) quad(j - 4, j - 3, j + 1, j)
+      }
+    }
+  }
   function shell(x: number, y: number, z: number, w: number, h: number, c: number) {
     const start = used / 3
     const count = w < 0.23 ? 6 : w < 0.34 ? 12 : 16
@@ -1081,6 +1122,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     strip,
     block,
     lathe,
+    shoe,
     shell,
     leaf,
     mask,
@@ -1621,6 +1663,7 @@ function spandrels(
     strip,
     block,
     lathe,
+    shoe,
     shell,
     leaf,
     mask,
@@ -1677,8 +1720,7 @@ function spandrels(
       )
     }
     if (detail && rise > 1.85 && Math.abs(a) > 15) {
-      block(edge, base, a, 0.785, 0.274, 0.578, lip)
-      block(edge, base + 0.255, a, 0.702, 0.083, 0.501, shadow)
+      shoe(base, a)
       block(front + 0.009, base + 0.361, a, 0.026, rise - 1.767, 0.33, shadow)
       block(front + 0.023, base + 0.396, a, 0.015, rise - 1.841, 0.274, iron)
       for (const s of [-1, 1]) {
@@ -1686,7 +1728,6 @@ function spandrels(
         block(front + 0.007, base + 0.342, a + s * 0.171, 0.087, rise - 1.732, 0.046, lip)
       }
       block(edge, h - 1.44, a, 0.74, 0.17, 0.61, lip)
-      shell(20.168, base + 0.02, a, 0.46, 0.246, bronze)
       // Capital and knot project forward of the upper lintel.
       block(edge, h - 1.525, a, 0.82, 0.074, 0.68, iron)
       lathe(

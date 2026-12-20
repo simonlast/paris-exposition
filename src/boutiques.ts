@@ -1,4 +1,4 @@
-import { linaWindow } from './lina.ts'
+import { linaNameY, linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
@@ -118,7 +118,7 @@ export function workshop(put: Put, m: Finishes) {
     }
     put(
       names.get(name)!,
-      color === ivory || name === 'LINA MOUTON' ? opal : bronze,
+      name === 'LINA MOUTON' ? ceramic : color === ivory ? opal : bronze,
       color,
       x,
       y,
@@ -504,7 +504,7 @@ export function workshop(put: Put, m: Finishes) {
       delzaWindow(put, m)
     } else {
       linaWindow(put, m, plane)
-      text('LINA MOUTON', 0, 3.136, -0.054, 2.875, 0.56, 0xb9c0c9)
+      text('LINA MOUTON', 0, linaNameY, -0.0555, 2.875, 0.56, 0xdfddd6)
     }
   }
   return { text, room, acropole, endShop, core }

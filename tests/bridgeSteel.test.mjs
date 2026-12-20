@@ -82,3 +82,31 @@ test('Each longitudinal channel end is seated inside the back of its shaft', () 
     assert.ok(shaft && min.x - shaft.point.x >= 0.02, 'Channel projects behind shaft at ' + z)
   }
 })
+
+test('The bright shoe flares towards the rib and returns below the shaft', () => {
+  const web = new T.Mesh(bridgeCasting(underBridge))
+  const ray = new T.Raycaster()
+  for (let j = 8.5; j <= 14.5; j++)
+    for (const sign of [-1, 1]) {
+      const z = sign * j * ironPitch
+      const top = ribTop(z)
+      const face = (y, dz = 0) => {
+        ray.set(new T.Vector3(20.32, top + y, z + dz), new T.Vector3(-1, 0, 0))
+        const [hit] = ray.intersectObject(web)
+        assert.ok(hit && hit.distance < 0.5)
+        return hit.point.x
+      }
+      // Check the splayed central fin and the ledge above its shoulder.
+      assert.ok(face(0.072) > face(0.18) + 0.045)
+      assert.ok(face(0.265, 0.2) > face(0.19, 0.2) + 0.02)
+      // From beneath the lip, an outward-facing return closes the gilt face.
+      ray.set(new T.Vector3(20.01, top + 0.003, z), new T.Vector3(0, 1, 0))
+      const [lip] = ray.intersectObject(web)
+      assert.ok(lip && lip.distance < 0.06 && lip.face.normal.y < -0.65)
+      // The foot must intersect even the downhill corner of the inclined rib.
+      const b = z + sign * 0.282
+      ray.set(new T.Vector3(19.944, ribTop(b) - 0.21, b), new T.Vector3(0, 1, 0))
+      const [seat] = ray.intersectObject(web)
+      assert.ok(seat && seat.point.y < ribTop(b) - 0.012)
+    }
+})

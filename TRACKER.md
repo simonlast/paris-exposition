@@ -289,3 +289,7 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Seat transverse channels, test all twelve ends, recapture landing and centre post against the fixed rail. [Steel](research/bridge-survey/steel.md) and [carved post](research/bridge-survey/bollard.md).
 - [ ] Recover the lower edge at the post foot and the reflected light under the transverse lip. Both details remain under the review threshold.
 - [ ] Fit the individual letters and left reveal of A47154 against independent stroke and projection measurements.
+- [x] Correct the slope, lip, footing and surface normals of the cast ornament. Verify contact on fourteen feet and check brightness in Rol and Léon.
+- [x] Measure 37 stroke positions, repair both side returns and recheck the L on foot. The corrected [sign crop](research/lina/README.md) rose from 28.6 to 60.8.
+- [ ] Reconstruct the swept rib relief from traced repeats. Check its phase and reversal on both sides of the crown.
+- [ ] Investigate the A47154 collar, void above the display, reflected building and distant roofline. The sign and full plate are both below visual acceptance.

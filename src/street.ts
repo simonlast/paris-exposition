@@ -274,7 +274,7 @@ function block(
     const plaster = delza ? 0xd0c5b4 : wall
     put(cube, stucco, plaster, 0, 4.615, -0.298, 5.5 + projection, 1.039, 0.615)
     put(cube, stucco, delza ? 0xc1b8ac : ivory, 0, 4.183, -0.181, 5.648 + projection, 0.132, 0.551)
-    const half = delza ? delzaFrame.width / 2 : 1.472
+    const half = delza || lina ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 + projection / 2 - half
     for (const i of both) {
       put(
@@ -298,11 +298,8 @@ function block(
         put(cube, stucco, 0xe1dacc, centre + 0.043 * i, 0.479, -0.144, jamb + 0.081, 0.024, 0.607)
         put(cube, stucco, 0xb8b0a2, centre + 0.04 * i, 0.171, -0.135, jamb + 0.08, 0.075, 0.633)
       } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
-      if (lina) {
-        // A47154 shares the wave cuts but has a narrower opening.
-        const scale = jamb / (2.75 - 1.59)
-        put(carvedJamb(i), m.jambStone, plaster, 2.75 * (1 - scale) * i, 0, 0, scale, 1, 1)
-      } else if (delza) {
+      // In A47154 the sharp ridges have the same pitch as on DELZA.
+      if (delza || lina) {
         put(carvedJamb(i), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
       } else {
         const pitch = jamb / 5
@@ -376,16 +373,21 @@ function block(
         const step = k * s * dir
         const delzaReturn = side === 1 && z === -6.75
         // Stop the side wall behind the rearmost surface of the carving.
-        const linaReturn = side === -1 && z === 6.75 && dir === 1
-        const setback = delzaReturn ? returnSetback : 0
-        const depth = delzaReturn ? 2.75 - delzaFrame.width / 2 - 0.02 : linaReturn ? 1.09 : 1.226 + lip
+        const linaEnd = side === -1 && z === 6.75
+        const linaReturn = linaEnd && dir === 1
+        const setback = delzaReturn || linaEnd ? returnSetback : 0
+        const inset = linaReturn ? 0.16 : 0.015
+        // The cheek must end at the stone opening. Any excess buries the
+        // reveal, and seen from A47154 it clips the foot of the L.
+        const depth =
+          delzaReturn || linaEnd ? 2.75 - delzaFrame.width / 2 - (linaEnd ? inset : 0.02) : 1.226 + lip
         put(
           cube,
           stucco,
           wall,
           step * ((returnLength + setback) / 2),
           2.036,
-          -depth / 2 - (linaReturn ? 0.16 : 0.015),
+          -depth / 2 - inset,
           returnLength - setback,
           4.104,
           depth,

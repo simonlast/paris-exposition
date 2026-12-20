@@ -20,6 +20,8 @@ const views = {
   gallery: '1,-2.1,7.3,1.72,-100,30,0,-1,explore',
   steps: '0,44.73,130.03,1.72,14,-4,0,52,explore',
   grid: '0,70,94,29,-37,-11,1,-1,comparisons',
+  lina: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,4.9,0.8746,0.556',
+  linaWalk: '0,-10.4,3.04,1.72,-167,14,0,-1,explore',
   masonry: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.7,0.8148,0.615',
   capital: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5.4,0.843,0.449',
   landing: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,2.8,0.644,0.769',

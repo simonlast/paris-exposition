@@ -6,6 +6,10 @@ type Point = [number, number]
 // A47154. Two rows of interlocking diagonal bands separated by the name.
 // Measured knots in each band, ordered from street left, top edge first.
 // Work in rectified coordinates, with one shared edge for every cut.
+// The 11 mm letters meet the face of the fascia at z = -0.061.
+// The measured name band divides the two fields at a common pair of joints.
+export const linaNameY = 3.093
+const fasciaHeight = 0.613
 const box = new T.BoxGeometry()
 export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   const dark = 0x24201e,
@@ -13,7 +17,7 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, c = dark) {
     put(box, m.bronze, c, x, y, z, w, h, d)
   }
-  bar(0, 0.243, -0.065, 2.956, 0.126, 0.11)
+  bar(0, 0.152, -0.065, 2.956, 0.308, 0.11)
   for (const x of [-1.445, -0.697, 1.445]) {
     bar(x, 1.348, -0.014, 0.048, 2.107, 0.104)
     for (const i of [-1, 1]) bar(x + 0.022 * i, 1.348, 0.043, 0.008, 2.102, 0.011, gunmetal)
@@ -27,11 +31,22 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
     [0.38, 2.12],
   ])
     put(plane, m.glass.lina.material, 0xffffff, x, 1.351, -0.035, w, 2.118, 1)
-  for (const i of [-1, 1]) bar(i * 1.466, 2.095, -0.086, 0.028, 3.647, 0.272)
-  for (const i of [-1, 1]) bar(i * 1.46, 3.155, -0.016, 0.024, 1.506, 0.096)
-  bar(0, 3.89, -0.029, 2.944, 0.064, 0.088)
-  put(box, m.stucco, 0xb9ad99, 0, 4.022, -0.061, 2.945, 0.206, 0.143)
-  bar(0, 3.142, -0.107, 2.936, 0.613, 0.092, 0x302b29)
+  // A47154. Keep the narrow display between broad, dark side reveals.
+  // The upper rebate masks the L stem but clears the foot of the letter.
+  for (const i of [-1, 1]) {
+    bar(i * 1.5475, 1.9595, -0.116, 0.085, 3.919, 0.212)
+    bar(i * 1.519, 3.155, -0.003, 0.142, 1.506, 0.014)
+  }
+  bar(0, 3.89, -0.029, 3.18, 0.064, 0.088)
+  put(box, m.stucco, 0xb9ad99, 0, 4.022, -0.061, 3.18, 0.206, 0.143)
+  const board = box.clone()
+  board.name = 'Lina fascia'
+  const metal = m.bronze.clone()
+  metal.aoMap = m.linaSky
+  metal.aoMapIntensity = 0.82
+  metal.roughnessMap = m.satin
+  metal.roughness = 0.69
+  put(board, metal, 0x686868, 0, linaNameY, -0.107, 2.936, fasciaHeight, 0.092)
   garments(put)
   // Reduce the optical depth of the reveal without exposing the unfinished
   // shop shell at the base, even from the side.
@@ -58,30 +73,23 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   const lining = new T.MeshStandardMaterial({ roughness: 0.91, vertexColors: true })
   put(shelf, lining, 0x62574b, 0, 0.291, -0.845, 1, 1, 1)
   const panel = m.ceramic.clone()
-  panel.roughness = 0.35
+  // ExtrudeGeometry gives each front face its local, metre-scale UVs.
+  panel.roughness = 0.68
+  panel.roughnessMap = m.satin
+  panel.normalMap = m.stucco.normalMap
+  panel.normalScale.setScalar(0.18)
   panel.vertexColors = true
   for (const row of [0, 1]) {
-    const lo = row ? 3.443 : 2.428,
-      hi = row ? 3.86 : 2.836
-    bar(0, (lo + hi) * 0.5, -0.102, 2.886, hi - lo, 0.065, 0x322d2c)
+    const lo = row ? linaNameY + fasciaHeight / 2 : 2.428,
+      hi = row ? 3.86 : linaNameY - fasciaHeight / 2
+    bar(0, (lo + hi) * 0.5, -0.102, 2.91, hi - lo, 0.065, 0x454041)
     const pieces: T.BufferGeometry[] = []
     const tones: number[] = []
     function pane(tone: number, sides: Point[]) {
-      // Slice incomplete cells at the jamb, before insetting their edges.
-      for (const edge of [0, 1]) {
-        const next: Point[] = []
-        sides.forEach(([x, y], i) => {
-          const [X, Y] = sides[(i + 1) % sides.length]
-          if (edge === 0 ? x >= edge : x <= edge) next.push([x, y])
-          if ((x - edge) * (X - edge) < 0) next.push([edge, y + ((Y - y) * (edge - x)) / (X - x)])
-        })
-        sides = next
-      }
-      if (sides.length < 3) return
       const corners = sides.map(
         ([x, y]) => new T.Vector2(-1.444 + (2.888 * x) / (1 + 0.124 * (1 - x)), hi - y * (hi - lo)),
       )
-      const inset = corners.map((p, i) => {
+      let inset = corners.map((p, i) => {
         const normal = (j: number) =>
           corners[(j + 1) % corners.length]
             .clone()
@@ -92,6 +100,19 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
           b = normal((i + corners.length - 1) % corners.length)
         return p.clone().addScaledVector(a.clone().add(b), 0.014 / (1 + a.dot(b)))
       })
+      // Clip after insetting so a return shorter than the reveal
+      // cannot turn inside out and fold a face back across itself.
+      for (const side of [-1, 1]) {
+        const next: T.Vector2[] = []
+        inset.forEach((a, i) => {
+          const b = inset[(i + 1) % inset.length]
+          if (side * a.x <= 1.43) next.push(a)
+          const t = (side * 1.43 - a.x) / (b.x - a.x)
+          if (t > 0 && t < 1) next.push(a.clone().lerp(b, t))
+        })
+        inset = next
+      }
+      if (inset.length < 3) return
       const g = new T.ExtrudeGeometry(new T.Shape(inset), {
         depth: 0.008,
         bevelSize: 0.002,
@@ -112,9 +133,11 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
     // A dark rising ribbon alternates with a paler falling one. The
     // partial triangles at both ends are cut by the side rebates.
     for (let i = -2; i <= 2; i++) {
-      const x = (row ? 0.468 : 0.62) + i * 0.342
+      // The top register contracts toward the right return in A47154.
       function knot(offset: number, h: number): Point {
-        return [row ? x + offset : x - offset, row ? h : 1 - h]
+        const s = i + offset / 0.342
+        const u = s * (row ? (s < 0 ? 0.365 : 0.296) : 0.383)
+        return [row ? 0.514 + u : 0.61 - u, row ? h : 1 - h]
       }
       const a = knot(0, 0),
         b = knot(0.064, 0),
@@ -124,12 +147,14 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
         v = knot(0.017, 1),
         w = knot(0.172, 1),
         z = knot(0.211, 1)
-      const l = knot(0.112, 0.314),
-        r = knot(0.27, 0.453)
+      // Each triangle apex meets the diagonal in the adjoining strip.
+      const depth = row ? 0.434 + i * 0.128 : 0.42
+      const l = knot(0.064 + (0.172 - 0.064) * depth, depth),
+        r = knot(0.342 + (0.211 - 0.342) * 0.453, 0.453)
       pane(0x757473, [a, b, l, v, u])
       pane(0x918b83, [b, c, r, z, w])
-      pane(0xbab8b5, [c, d, r])
-      pane(0xb0b0ad, [v, l, w])
+      pane(0xa4a19d, [c, d, r])
+      pane(0x9b9a98, [v, l, w])
     }
     const forms = mergeGeometries(pieces)
     forms.setAttribute('color', new T.Float32BufferAttribute(tones, 3))

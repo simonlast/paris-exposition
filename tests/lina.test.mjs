@@ -22,16 +22,13 @@ function put(shape, mat, color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
 const stone = new T.MeshStandardMaterial()
 workshop(put, {
   opal: stone,
-  ceramic: stone,
+  ceramic: new T.MeshStandardMaterial({ name: 'ceramic' }),
   bronze: stone,
   stucco: stone,
   stone,
   glass: { lina: { material: windowMaterial } },
 }).endShop(false)
-for (const i of [-1, 1]) {
-  const scale = (2.75 - 1.472) / (2.75 - 1.59)
-  put(jamb(i), stone, 0, 2.75 * (1 - scale) * i, 0, 0.075, scale, 1, 1)
-}
+for (const i of [-1, 1]) put(jamb(i), stone, 0, 0, 0, 0.075, 1, 1, 1)
 const camera = new T.PerspectiveCamera(plate.fov, plate.aspect, 0.12, 2500)
 camera.position.set(plate.x, plate.eye + groundHeight(plate.x, plate.z), plate.z)
 camera.rotation.set(plate.pitch * rad, -plate.yaw * rad, 0, 'YXZ')
@@ -50,6 +47,7 @@ test('Lina Mouton · the first L is physically present but occluded from the his
     assert.ok(visible(front, -0.494, h))
     assert.ok(!visible(camera.position, -0.494, h))
   }
+  assert.ok(visible(camera.position, -0.475, -0.465))
   assert.ok(visible(camera.position, -0.444, -0.465))
 })
 test('A47154 · glass corners, central upright and sign register in the 2560 px negative', () => {
@@ -79,5 +77,55 @@ test('Lina Mouton · dresses clear both glass and floor, all geometry finite', (
   assert.ok(min.y > 0.291 && max.y < 2.4, String(min.y))
   for (const m of meshes) {
     for (const a of Object.values(m.geometry.attributes)) assert.ok(a.array.every(Number.isFinite))
+  }
+})
+
+test('A47154 · letter height and contact across both diagonal fields', () => {
+  // Vertical extents of I and T in the name crop. The paired image has
+  // 438 rows from y=434…540 in the 876-row reference.
+  const pos = letters.geometry.attributes.position
+  for (const [lo, hi, top, bottom] of [
+    [-0.428, -0.407, 99, 275],
+    [0.21, 0.302, 128, 297],
+  ]) {
+    let min = Infinity,
+      max = -Infinity
+    for (let i = 0; i < pos.count; i++) {
+      const p = new T.Vector3().fromBufferAttribute(pos, i)
+      if (p.x < lo || p.x > hi || p.z <= 0) continue
+      letters.localToWorld(p).project(camera)
+      const row = ((438 * (1 - p.y) - 434) * 438) / 106
+      min = Math.min(min, row)
+      max = Math.max(max, row)
+    }
+    assert.ok(Math.max(Math.abs(min - top), Math.abs(max - bottom)) < 6, [min, max].join(','))
+  }
+
+  const name = new T.Box3().setFromObject(letters, true)
+  // Sight through the space between A and M from in front of the sign.
+  const origin = letters.localToWorld(new T.Vector3(-0.16, 0, 0))
+  origin.z -= 0.2
+  const hit = new T.Raycaster(origin, new T.Vector3(0, 0, 1)).intersectObjects(meshes, false)[0]
+  assert.ok(Math.abs(hit.point.z - name.max.z) < 1e-5)
+  const board = new T.Box3().setFromObject(hit.object)
+  const fields = meshes.filter((mesh) => mesh !== letters && mesh.material.name === 'ceramic')
+  assert.equal(fields.length, 2)
+  const [lower, upper] = fields
+    .map((m) => new T.Box3().setFromObject(m, true))
+    .sort((a, b) => a.min.y - b.min.y)
+  assert.ok(lower.max.y < board.min.y && board.min.y < name.min.y)
+  assert.ok(name.max.y < board.max.y && board.max.y < upper.min.y)
+})
+
+test('Lina Mouton · beveled ceramics have one visible surface per sightline', () => {
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 0, 1))
+  for (const field of meshes.filter((m) => m !== letters && m.material.name === 'ceramic')) {
+    const b = new T.Box3().setFromObject(field, true)
+    for (let x = b.min.x + 0.013; x < b.max.x; x += 0.03)
+      for (let y = b.min.y + 0.007; y < b.max.y; y += 0.015) {
+        ray.ray.origin.set(x, y, b.min.z - 0.01)
+        const hits = ray.intersectObject(field, false)
+        if (hits.length > 1) assert.ok(hits.at(-1).distance - hits[0].distance < 1e-6)
+      }
   }
 })

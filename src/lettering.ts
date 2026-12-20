@@ -40,6 +40,13 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
   }
   switch (c) {
     case 'A':
+      if (thin) {
+        // One casting, including the bar. The inner diagonals meet
+        // below the flat cap and leave a triangular counter.
+        const a = path([0, 0, 0.43, 1, 0.59, 1, 1, 0, 0.826, 0, 0.711, 0.28, 0.294, 0.28, 0.174, 0])
+        a.holes.push(new T.Path(line([0.326, 0.353, 0.681, 0.353, 0.508, 0.776])))
+        return [a]
+      }
       if (wide) {
         const a = path([0, 0, 0, 1, 0.66, 1, 1, 0, 0.88, 0, 0.8, 0.19, v, 0.19, v, 0])
         a.holes.push(new T.Path(line([v, 0.32, 0.76, 0.32, 0.56, 0.9, v, 0.9])))
@@ -160,15 +167,15 @@ export function inscription(text: string, thin = false) {
   const measured =
     text === 'LINA MOUTON'
       ? [
-          [0, 0.215],
-          [0.256, 0.314],
-          [0.365, 0.601],
-          [0.635, 0.901],
-          [1.092, 1.437],
-          [1.49, 1.752],
-          [1.797, 2.054],
-          [2.1, 2.342],
-          [2.38, 2.635],
+          [0, 0.179],
+          [0.224, 0.264],
+          [0.325, 0.557],
+          [0.602, 0.871],
+          [1.063, 1.411],
+          [1.471, 1.71],
+          [1.778, 2.017],
+          [2.087, 2.332],
+          [2.371, 2.628],
           [2.674, 2.933],
         ]
       : undefined
