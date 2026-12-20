@@ -174,7 +174,7 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   assert.ok(triangles < 52000, 'garden triangles ' + triangles)
 })
 
-test('Pomone · the dark tie weaves through the hoops and the fan clears its pendant', () => {
+test('Pomone · the dark tie weaves through the scrolls and the fan clears its pendant', () => {
   const scene = new T.Scene()
   pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
   flush(scene, new T.MeshStandardMaterial())
@@ -192,6 +192,13 @@ test('Pomone · the dark tie weaves through the hoops and the fan clears its pen
   const tie = probe(2.71, 4.88)
   assert.equal(over.object === rings, true)
   assert.ok(tie && tie.object !== rings && over.point.x < tie.point.x - 0.005)
+  // Keep the overlapping leaf visible down the entire height of the tie.
+  for (let y = 4.76; y <= 4.98; y += 0.01) {
+    const left = 2.18 - Math.sqrt(0.57 ** 2 - (y - 5.074) ** 2)
+    const right = 4.36 - left
+    assert.equal(probe(left, y)?.object === rings, true, 'severed crossing at ' + y)
+    assert.ok(Math.abs(probe(right, y).point.x - tie.point.x) < 0.002, 'broken return at ' + y)
+  }
   for (const z of [0.48, 1.05, 2.15, 3.5]) {
     const hit = probe(z, 4.88)
     assert.ok(hit && Math.abs(hit.point.x - tie.point.x) < 0.002)
@@ -204,4 +211,34 @@ test('Pomone · the dark tie weaves through the hoops and the fan clears its pen
   ])
     assert.ok(probe(u, y)?.object === fan, 'missing blade at ' + [u, y])
   assert.ok(probe(0, 3.12)?.object !== fan, 'filled the central gap')
+})
+
+test('A45587S · twin beaded scrolls turn into the adjacent lower field', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  const g = scene.getObjectByName('Gallery').children[0].geometry
+  const pos = g.attributes.position
+  // Use the rectified June chart in the plane of the metalwork. These
+  // lower diagonal contacts are missed by three separate circular hoops.
+  for (const [x, y] of [
+    [160, 127],
+    [600, 129],
+    [178, 42],
+    [285, 89],
+    [347, 206],
+    [392, 241],
+    [457, 197],
+    [581, 44],
+    [475, 91],
+    [413, 208],
+    [368, 243],
+    [303, 199],
+  ]) {
+    let d = Infinity
+    for (let j = 0; j < pos.count; j++) {
+      if (pos.getZ(j) < 0.372) continue
+      d = Math.min(d, Math.hypot((pos.getX(j) * 790) / 4.54 - x, ((5.9 - pos.getY(j)) * 287) / 1.65 - y))
+    }
+    assert.ok(d < 14, [x, y, d].join(', '))
+  }
 })

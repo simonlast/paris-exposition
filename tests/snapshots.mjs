@@ -7,6 +7,13 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  paleTurn: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,6.3,0.449,0.247',
+  vergeLamp: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,4,0.14,0.224',
+  arcadeWeave: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,3.4,0.83,0.53',
+  primaveraCap: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47102S,4.1,0.455,0.269',
+  basins: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,5,0.729,0.66',
+  dragon: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,6,0.213,0.23',
+  mosaicGlass: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3,0.468,0.51',
   reflection: '0,-6,19.76,1.72,-90,5,1,-1,explore',
   paintedCeiling: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,2.1,0.359,0.295',
   delzaDoor: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,5.3,0.379,0.812',

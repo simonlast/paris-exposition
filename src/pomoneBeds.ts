@@ -17,7 +17,7 @@ function ornament(pos: number[], colors: number[], idx: number[]) {
 }
 
 // A45587S, rectified between piers at z=116.94,121.48 and 126.02.
-// A47096S confirms the two rows on the flanking hoops and uninterrupted
+// A47096S confirms the two rows on the flanking turns and uninterrupted
 // dark tie except at the left stroke of the broad central wreath.
 // Individual bead counts, projection and colours are inferred.
 function wreaths() {
@@ -43,68 +43,116 @@ function wreaths() {
   for (let j = 0; j < 62; j++) strip((j * pitch) / 62, 4.334, 0.339, 0.012, 1.53, 0x917c64)
   for (let j = 0; j < 21; j++) strip(0, 4.34 + j * 0.073, 0.34, pitch, 0.012, 0x9b866b)
 
-  function hoop(cx: number, y: number, r: number, course: number, level: number) {
-    function at(a: number, R: number, z: number, tint: number, power = 1) {
-      return vertex(cx + R * Math.cos(a), y + R * Math.sin(a), z, tint, power)
+  // Paired turns, measured in the 790 × 287 projected bay chart.
+  // Follow the flared upper arch down into the adjacent lower curl.
+  // The route under the opaque tie must be interpolated.
+  function scroll(guide: number[][], length: number, course: number, level: number) {
+    const line = new T.CatmullRomCurve3(
+      guide.map(([u, v]) => new T.Vector3((u * pitch) / 790, 5.9 - (v * 1.65) / 287, 0)),
+    )
+    const path = line.getSpacedPoints(length)
+    function at(t: number, offset: number, d: number, tint: number, gain = 1) {
+      const p = line.getPointAt(t)
+      const tangent = line.getTangentAt(t)
+      return vertex(p.x - tangent.y * offset, p.y + tangent.x * offset, d, tint, gain)
     }
-    const tau = Math.PI * 2
-    // Closed dark beds. The thin contrasting divider sits between rows.
-    for (let i = 0; i < 32; i++) {
-      const a = (tau * i) / 32
-      const n = at(a, r - 0.094, 0.335, 0x53484b)
-      at(a, r - 0.091, level, 0x594b48)
-      at(a, r + 0.091, level, 0x594b48)
-      at(a, r + 0.094, 0.335, 0x53484b)
-      const next = i === 31 ? n - 31 * 4 : n + 4
-      for (let j = 0; j < 3; j++) {
-        const p = n + j,
-          q = next + j
-        idx.push(p, p + 1, q + 1, p, q + 1, q)
-      }
+    // Bevel into the fascia. The centre arris separates two tracks.
+    for (let i = 0; i < path.length; i++) {
+      const t = i / length
+      const w = Math.min(1, 0.54 + Math.min(t, 1 - t) * 13)
+      const k = at(t, -0.086 * w, 0.335, 0x574949)
+      at(t, -0.071 * w, level, 0x695b54)
+      at(t, 0, level + 0.009, 0x837161)
+      at(t, 0.071 * w, level, 0x695b54)
+      at(t, 0.086 * w, 0.335, 0x574949)
+      if (i > 0) for (let j = k; j < k + 4; j++) idx.push(j - 5, j, j + 1, j - 5, j + 1, j - 4)
     }
-    for (let i = 0; i < 32; i++) {
-      const a = (tau * i) / 32
-      const v = at(a, r - 0.012, level - 0.001, 0x948561)
-      at(a, r, level + 0.008, 0xd1bf97)
-      at(a, r + 0.012, level - 0.001, 0x948561)
-      const next = i === 31 ? v - 93 : v + 3
-      idx.push(v, v + 1, next + 1, v, next + 1, next, v + 1, v + 2, next + 2, v + 1, next + 2, next + 1)
-    }
+    // Place beads by distance along each offset, so the inner return
+    // doesn't collapse at the tight end of the scroll.
     for (const side of [-1, 1]) {
-      const n = course + 4 * side
+      const samples = path.map((p, i) => {
+        const d = line.getTangentAt(i / length)
+        return p.clone().add(new T.Vector3(-d.y, d.x, 0).multiplyScalar(0.047 * side))
+      })
+      const dist = [0]
+      for (let i = 1; i <= length; i++) dist.push(dist[i - 1] + samples[i].distanceTo(samples[i - 1]))
+      const n = Math.round((course * dist[length]) / line.getLength())
+      let j = 1
       for (let i = 0; i < n; i++) {
-        const a = ((i + 0.23 * side) * tau) / n,
-          R = r + side * 0.05
-        const tint = (i * 19 + course) % 7 < 3 ? 0xbca579 : 0xd6c39a
-        const v = at(a, R, level + 0.022, tint)
-        for (let k = 0; k < 5; k++) {
-          const phi = (tau * k) / 5 + i * 0.48
-          at(a + (0.028 * Math.sin(phi)) / R, R + 0.031 * Math.cos(phi), level - 0.001, tint, 0.79)
+        const s = ((i + 0.5) * dist[length]) / n
+        while (j < length && dist[j] < s) j++
+        const t = (j - 1 + (s - dist[j - 1]) / (dist[j] - dist[j - 1])) / length
+        const r = side * 0.046
+        const tint = (i * 19 + course) % 7 < 3 ? 0xb29e7f : 0xcebc9b
+        const k = at(t, r, level + 0.03, tint)
+        for (let q = 0; q < 4; q++) {
+          const a = (q * Math.PI) / 2 + i * 0.19
+          at(t + (Math.cos(a) * 0.43) / course, r + Math.sin(a) * 0.036, level - 0.003, tint, 0.76)
         }
-        for (let k = 0; k < 5; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 5))
+        for (let q = 0; q < 4; q++) idx.push(k, k + 1 + q, k + 1 + ((q + 1) % 4))
       }
-    }
-    // Smaller warm pieces on the inside of the upper arcs.
-    for (let i = 0; i < 20; i++) {
-      const a = 0.238 + 0.14 * i,
-        R = r - 0.148 + 0.01 * Math.cos(i * 2.45)
-      const tint = i % 3 ? 0xae9878 : 0x92785b
-      const v = at(a, R, 0.366, tint)
-      at(a - 0.063, r - 0.09, 0.341, tint)
-      at(a + 0.063, r - 0.09, 0.341, tint)
-      at(a + 0.053, R - 0.042, 0.336, tint)
-      at(a - 0.053, R - 0.042, 0.336, tint)
-      for (let k = 0; k < 4; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 4))
     }
   }
-  hoop(0, 4.872, 0.478, 34, 0.366)
-  hoop(pitch * 0.25 - 0.085, 5.075, 0.575, 42, 0.352)
-  hoop(pitch * 0.75 - 0.095, 5.075, 0.575, 42, 0.352)
-
+  // The short turn over the upright tucks behind both neighbours.
+  scroll(
+    [
+      [43, 141],
+      [13, 119],
+      [-29, 127],
+      [-52, 172],
+      [-38, 224],
+      [4, 251],
+      [49, 228],
+      [70, 177],
+      [55, 118],
+      [6, 88],
+      [-50, 105],
+      [-74, 155],
+      [-70, 217],
+      [-32, 258],
+      [24, 257],
+      [50, 232],
+    ],
+    32,
+    50,
+    0.351,
+  )
+  const flanks = [
+    [147, 142],
+    [161, 127],
+    [194, 123],
+    [225, 152],
+    [224, 199],
+    [183, 239],
+    [123, 236],
+    [81, 205],
+    [66, 155],
+    [81, 96],
+    [122, 56],
+    [176, 42],
+    [234, 53],
+    [285, 89],
+    [321, 147],
+    [351, 207],
+    [396, 241],
+    [445, 234],
+    [480, 198],
+    [477, 156],
+    [450, 128],
+    [415, 132],
+    [396, 152],
+  ]
+  scroll(flanks, 45, 65, 0.367)
+  scroll(
+    flanks.map(([u, v]) => [760 - u, v + 2]),
+    45,
+    65,
+    0.352,
+  )
   const cx = pitch * 0.5 - 0.09
   // The left edge of the middle wreath crosses in front of the darker
   // band, the right edge falls behind. Relief depth follows that weave.
-  const woven = (a: number) => 0.358 + 0.075 * Math.max(0, -Math.cos(a))
+  const woven = (a: number) => 0.355 + 0.089 * T.MathUtils.smoothstep(-Math.cos(a), 0.12, 0.72)
   for (let i = 0; i < 24; i++) {
     const a = (i * Math.PI) / 12
     const at = (r: number, z: number) =>

@@ -20,11 +20,11 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | D08 | On reinspection of five close crops the white branch may be in low relief while the red and yellow flowers look painted. | Compare the dark edge on the pale turn across both approaches. Check contrast against other painted edges, then compare flat and shallow physical trials under changing light. Keep the height hypothetical. | In progress |
 | G01 | Carvings over the shop windows look poor. | Rectify the friezes and compare individual motifs, edge profiles, spacing, depth and response to light. Distinguish these from the red and yellow paint in the soffit. | Open |
 | G02 | Carvings on the side of the arch also look poor. | Compare the curved band, infill, outer lip and shadow breaks separately at both angles. | Open |
-| G03 | The small pillar or turret on top of each intervening pier looks square in the model and cylindrical in the photo. | Check the crown silhouette, visible curvature and profile against elevated and street-level images. | Open |
-| G04 | On the DELZA side the uprights look more triangular than the model’s columns. | Check the folded faces and changes in section separately from the small top cylinder and window jambs. | Open |
+| G03 | The small pillar or turret on top of each intervening pier looks square in the model and cylindrical in the photo. | Check the crown silhouette, visible curvature and profile against elevated and street-level images. | In progress |
+| G04 | On the DELZA side the uprights look more triangular than the model’s columns. | Check the folded faces and changes in section separately from the small top cylinder and window jambs. | In progress |
 | G05 | The small raised sidewalk and drop of a few inches to street level are missing or invisible. | Measure both edges, step height, walking surface, threshold and contact shadows at DELZA and down the row. | Open |
 | G06 | The flags look artificial and should wave subtly. | Check documented count, design, proportions, attachments and cloth shape. Test breeze, calm periods, shadows, reduced motion and frame cost. | In progress |
-| G07 | The ECKER frontage is not square with the street. | A47154 x1185–1485 y1010–1510 and the Collas window print. Recover the actual shop plane, returns and reflection. Do not rotate the name alone. | Open |
+| G07 | The ECKER frontage is not square with the street. | A47154 x1185–1485 y1010–1510 and the Collas window print. Recover the actual shop plane, returns and reflection. Do not rotate the name alone. | In progress |
 
 ## Materials and photographic quality
 
@@ -66,11 +66,11 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
-| P01 | Primavera is too geometric. A subtle curve at the top is missing. | Fit the upper contour and its tangent against the scan, distinguish lens effects from roof shape. | Open |
+| P01 | Primavera is too geometric. A subtle curve at the top is missing. | Fit the upper contour and its tangent against the scan, distinguish lens effects from roof shape. | In progress |
 | P02 | Primavera stone and other surfaces look too perfect and fake. | Review M01 and F01 here. Inspect surface scale and light falloff in the original and from walking height. | Open |
-| P03 | Pomone front stairs have the wrong pattern. | Rectify each stair edge and inset, count courses and identify the paving repeat separately from shadows. | Open |
+| P03 | Pomone front stairs have the wrong pattern. | Rectify each stair edge and inset, count courses and identify the paving repeat separately from shadows. | In progress |
 | P04 | The broad divisions of the Pomone front are plausible but the semicircles inside are completely wrong. The glass mosaic needs a fresh start. | Trace the actual interior repeats, intersections, borders and terminations from rectified close crops. Check against independent bays. | In progress |
-| P05 | The original glass catches light beautifully. | Test facet response and changing highlights with camera motion and stable distant filtering. | Open |
+| P05 | The original glass catches light beautifully. | Test facet response and changing highlights with camera motion and stable distant filtering. | In progress |
 | P06 | On the long building in the garden, the pattern should interlock in spirals. The model has circles. | Zoom in, unwarp the band separately, check connectivity, handedness, spacing and endpoints. Do not assume the front and side repeat identically. | In progress |
 | P07 | Foliage looks wrong at Primavera, at the Pomone entrance and in the garden. | Each view needs its own F01 check. Improving the close tree at one angle alone cannot close this. | In progress |
 
