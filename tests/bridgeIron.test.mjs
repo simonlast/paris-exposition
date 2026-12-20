@@ -354,3 +354,26 @@ test('ironwork normals fit signed shorts without clipping the lighting on a fold
     assert.ok(max < 0.000027)
   }
 })
+
+test('Diffuse light reaches the walkway face and inset of each iron post', () => {
+  // Both panel corners and the centre of the backing can lie inside
+  // the applied trim. Probe the visible faces from the footway.
+  const rail = on(closeCity)[0].clone()
+  rail.matrixWorld.identity()
+  const ray = new T.Raycaster()
+  ray.layers.set(closeCity)
+  for (let i = 0; i < 32; i++) {
+    const z = i === 0 ? -railLimit + 0.255 : i === 31 ? railLimit - 0.255 : (i - 15.5) * ironPitch
+    for (const height of [0.7, 1.11]) {
+      ray.set(new T.Vector3(19, ironDatum(z) + height, z), new T.Vector3(1, 0, 0))
+      const hit = ray.intersectObject(rail)[0]
+      const { a, b, c } = hit.face
+      const field = rail.geometry.attributes.access
+      const value = hit.barycoord.dot(new T.Vector3(field.getX(a), field.getX(b), field.getX(c)))
+      assert.ok(
+        value > 0.7 && value <= 1.000001,
+        'Unexpected sky access at post ' + i + ' and height ' + height,
+      )
+    }
+  }
+})

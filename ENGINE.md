@@ -124,6 +124,12 @@ The renderer samples one 256 × 64 × 512 trilinear texture at a position biased
 
 A matched camera may specify an exposure adjustment in stops. These are visual estimates based on relative brightness within the frame. They apply equally to all pixels, also in cropped views. Walking restores zero compensation. The two views across the Seine target their direct shadow maps at the bridge, keeping both banks in view even with an off-centre crop.
 
+### Checking the cast iron
+
+Rebuild the [local visibility field](research/bridge-survey/access.md) with `npm run iron` after changing the railing, web or their reflected shapes. Then run `npm run shelter` for the district. The offline acceleration structure is a development dependency. Only the three packed fields enter the client. The geometry check budgets the shared iron buffers separately from the street and lamps.
+
+Use `npm run compare -- --west` to inspect the [garlands](research/bridge-survey/garland.md), the rail backing in the street and balcony views, and the [landing stone](research/bridge-survey/bollard.md). Check the frames at the same resolution. The plate constrains the silhouettes. A later close photograph guides the carving. The [water experiments](research/bridge-survey/water/slope.md) are separate from the live shader.
+
 ### Checking the passage
 
 The [vault field](research/bridge-survey/portal/lighting.md) is generated offline by `node tools/vault.mjs`. The normal check verifies its contents without rewriting them. When changing the section or exposure directions, check the texture layout and the interpolation elevations in `src/renderer/vault.ts`. Rebuild the district exposure volume separately with `npm run shelter` after geometry changes.

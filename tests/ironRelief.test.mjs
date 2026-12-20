@@ -41,4 +41,23 @@ test('Rol 751 · the mask, neighbouring shell and stepped cornice project in rel
   assert.ok(profile(station, 0.11) > profile(bay, 0.11) + 0.08)
   assert.ok(profile(station, -0.2) > profile(bay, -0.2) + 0.08)
   assert.ok(profile(bay, -0.374) > profile(bay, -0.41) + 0.012)
+
+  // Petit, Detail 5. Seen from the west, the left centre has raised
+  // bindings. To the right a spire leans out beside a fluted fan.
+  const left = station + ironPitch / 2
+  for (const z of [-0.1, -0.025, 0.05]) {
+    const ridge = profile(left - z, -1.77)
+    assert.ok(ridge > profile(left - z + 0.035, -1.77) + 0.012)
+    assert.ok(ridge > profile(left - z - 0.035, -1.77) + 0.012)
+  }
+  const spire = profile(bay - 0.69, -1.69)
+  assert.ok(spire > profile(bay - 0.69, -1.585) + 0.048)
+  assert.ok(spire > profile(bay - 0.69, -1.795) + 0.048)
+  assert.ok(spire > profile(bay - 0.79, -1.69) + 0.048)
+  // Multiple ridges across the shell itself, with real recessed channels.
+  for (const z of [0.13, 0.18, 0.23, 0.28]) {
+    const ridge = profile(bay - z, -1.69)
+    assert.ok(ridge > profile(bay - z - 0.025, -1.69) + 0.007)
+    assert.ok(ridge > profile(bay - z + 0.025, -1.69) + 0.007)
+  }
 })
