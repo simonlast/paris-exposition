@@ -352,3 +352,13 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Inspect the new pressed-glass profile from the side and against the light. Reject squared specular bands, separated fittings and loss of clarity on approach.
 - [ ] Test a partial setting for the western arms in two 1925 cameras and at least two later views. Keep missing nymphs and reeds explicit. Check bridge contact and withheld projections.
 - [ ] Verify local and public quality, all 10 matched cameras, timing and motion before giving this study a release or a grade.
+
+M28 released as a study at 38106c8c599b. All 61 shared views, 80 layouts and 20 camera departures passed. The [paired survey](research/reviews/M28-measurements.md) includes the empty western mounting. Live performance failed the DELZA and river gates. All visual reviews remain open.
+
+## M29 · Western key, parasols and river stability
+
+- [ ] Separate long-distance depth precision from surface errors. Test all foreground distances, both matrices on exit and cropped pairs.
+- [ ] Check the single western casting against two 1925 photographs and four later views. Test supports, closed components, front and side projections, lighting and material at eye height. Include the withheld marks and omissions.
+- [ ] Recheck the deeper support in the southwest arch. Verify the paving, contact and brightness profile.
+- [ ] Resolve canopy shadow bands, review the red and yellow hems in motion and isolate the river beneath the red hem. Check water against an oversampled reference.
+- [ ] Repeat performance, technical and aesthetic review. No pass without three rounds and the existing score thresholds.
