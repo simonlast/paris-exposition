@@ -40,9 +40,12 @@ function vessel() {
     [0.485, 0.73],
     [0.403, 0.92],
     [0.343, 1.052],
-    [0.325, 1.14],
-    [0.36, 1.183],
-    [0.36, 1.216],
+    [0.325, 1.117],
+    [0.324, 1.139],
+    [0.355, 1.149],
+    [0.364, 1.159],
+    [0.364, 1.21],
+    [0.359, 1.221],
     [0.351, 1.225],
     [0.314, 1.225],
     [0.286, 1.143],
@@ -54,12 +57,12 @@ function vessel() {
   )
 }
 
-function urn(z: number, plinth = 0) {
+function urn(z: number, plinth = 0, finish = 0xbeb19a) {
   const x = 43.445,
     base = curb + plinth,
     height = 1 - plinth / 1.225
   if (plinth) box(x, curb, z, 0.64, plinth, 0.62, pale)
-  relief('pomone-vessel', vessel, x, base, z, 1, height, 1, 0xbeb19a)
+  relief('pomone-vessel', vessel, x, base, z, 1, height, 1, finish)
   const soil = base + 1.114 * height
   relief(
     'urn-earth',
@@ -74,16 +77,21 @@ function urn(z: number, plinth = 0) {
   )
 }
 
-function railing(start: number, end: number) {
-  const x = 43.51
+function railing(start: number, end: number, southRun = false) {
+  // Four slim uprights are visible beside the right vessel in A45587S.
+  // The September sight line constrains the depth of the square post.
+  const x = southRun ? 43.7 : 43.51,
+    post = southRun ? 0.9 : 0.83,
+    low = southRun ? 0.156 : 0.085,
+    high = southRun ? 0.7 : 0.64,
+    n = southRun ? 5 : Math.ceil((end - start) / 0.32)
   for (const z of [start, end]) {
-    box(x, curb, z, 0.124, 0.83, 0.124, rail)
-    box(x, curb + 0.816, z, 0.156, 0.053, 0.156, rail)
+    box(x, curb, z, 0.124, post, 0.124, rail)
+    box(x, curb + post - 0.014, z, 0.156, 0.053, 0.156, rail)
   }
-  for (const y of [0.085, 0.64]) box(x, curb + y, (start + end) / 2, 0.105, 0.082, end - start, rail)
-  const n = Math.ceil((end - start) / 0.32)
+  for (const y of [low, high]) box(x, curb + y, (start + end) / 2, 0.105, 0.082, end - start, rail)
   for (let i = 1; i < n; i++)
-    box(x, curb + 0.166, start + (i * (end - start)) / n, 0.063, 0.485, 0.072, rail)
+    box(x, curb + low + 0.08, start + (i * (end - start)) / n, 0.063, high - low - 0.078, 0.072, rail)
 }
 
 function stair() {
@@ -135,9 +143,11 @@ function stair() {
   }
   urn(122.56)
   urn(126.73, 0.112)
-  urn(132.8)
-  railing(123.36, 126.17)
-  railing(133.52, 135.08)
+  // A45587S and A47096S both show a darker vessel at the south end.
+  // Its belly value is estimated. Keep the glancing light in the shader.
+  urn(132.8, 0, 0x71716e)
+  railing(123.36, 126.12)
+  railing(133.51, 134.79, true)
 }
 
 // The paired pierced grilles have three narrow openings across, five

@@ -416,9 +416,9 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 - [x] Review all ten views and isolate repeatable differences between adjacent materials. [Baseline](research/reviews/M33-batch.md).
 - [x] Test whether the lamp transition reduces peak changes or spreads the error over more frames. [Near and far tests](research/reviews/M33-lamps.md).
 - [ ] Bridge lead to compare direct and reflected rays, measure the contrast of the water against the opening in both river views and check moving water. Reject any geometry discontinuities.
-- [ ] Stone reviewer to assess the nearest turn and the reveal under grazing light, with the 55 course and 11 arris samples held fixed.
-- [ ] Pavilion reviewer to measure four paving changes against adjacent wall colours. Keep an independent street control and hold lower paving and exposure.
-- [ ] Garden reviewer to reproject the railing and right urn from June and September. Check the shoulder, actual rim profile and plan clearance.
+- [x] Stone reviewer to assess the nearest turn and the reveal under grazing light, with the 55 course and 11 arris samples held fixed.
+- [x] Pavilion reviewer to measure four paving changes against adjacent wall colours. Keep an independent street control and hold lower paving and exposure.
+- [x] Garden reviewer to reproject the railing and right urn from June and September. Check the shoulder, actual rim profile and plan clearance.
 - [ ] Profile city construction in Chrome and review the cost of code and transfer. Verify whole-frame latency and five walking paths.
 - [ ] Test the integrated version at the ten archive stations, thirty details and moving cameras. Review on the deployed site and retain failures in the log.
 

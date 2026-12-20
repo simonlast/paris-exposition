@@ -83,6 +83,10 @@ function city(x: number, z: number, w: number, d: number, h: number, side: numbe
     for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
   })
 }
+// Upper bank grain already has a warm mineral tint. Combined albedo
+// is sRGB 175/164/145 before aggregate, light and wear.
+const bankTones = 0xcdc8c1
+
 // Waterward distance from the bank line, in terrain coordinates.
 // Carry the quay edge past plots 54 and 53 without a transverse end wall.
 const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
@@ -92,11 +96,11 @@ const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
 // behind the southeast plinth are represented by solid retaining faces.
 function southeastLanding() {
   const { start, turn, step, end, lip, ledge, back } = eastApron
-  const surface = 0xd8c6a8
-  groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, surface)
+  groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, bankTones)
   group(start, 0, lip, 45, () => {
     const length = (turn - start) * Math.SQRT2
-    box(length / 2, -9, 2, length, 8.99, 4, surface)
+    // The diagonal uses ordinary masonry, whose base multiplier is 0.73.
+    box(length / 2, -9, 2, length, 8.99, 4, 0xc9bda7)
   })
   // A low stone deck meets the existing low strip below the arch.
   box((end - 18) / 2, -9, back / 2, end + 18, 3.015, back, 0xa99880)
@@ -243,16 +247,16 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
       const depth = s > 0 ? eastApron.back : northApron.back
-      groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, 0xd8c6a8)
+      groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
-      groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, 0xd8c6a8)
+      groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
       if (s > 0) {
         southeastLanding()
         for (const [a, b] of [
           [-1600, westApron.start],
           [eastApron.end, 1600],
         ])
-          groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
+          groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         quayBeds()
         // Lower only the strip beneath the graded approach.
@@ -264,7 +268,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           [-1600, -68],
           [northApron.end, 1600],
         ]) {
-          groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, 0xd8c6a8)
+          groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
         }
         const width = northApron.end - northApron.start

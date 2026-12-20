@@ -396,6 +396,39 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
 `,
         )
         .replace(
+          '#include <roughnessmap_fragment>',
+          `
+   #include <roughnessmap_fragment>
+   // The exposed sweep is smoother than the recessed beds and mortar.
+   // vColor.r already follows the physical roll on each cut stone.
+   float dressed=smoothstep(.69,.94,vColor.r)*(1.-mortar);
+   // A 1024-pixel metre scan. Add its fine mineral variation only
+   // at close range. Retain the large-scale wash and measured bands.
+   vec2 sampleSpan=fwidth(vMapUv);
+   float closeStone=1.-smoothstep(.0015,.006,max(sampleSpan.x,sampleSpan.y));
+   roughnessFactor*=mix(1.,mix(.95,.71,dressed),closeStone);
+   diffuseColor.rgb*=1.+closeStone*clamp((pores-.243)*1.33,-.12,.12);
+`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+   #ifdef USE_NORMALMAP_TANGENTSPACE
+   // A coarser 1.84 mm grain below the 0.98 mm skin. Undo the second
+   // sample's rotation and remove its measured DC bias.
+   mat2 turn=mat2(.8,.6,-.6,.8);
+   vec2 bias=vec2(.015,.014);
+   vec3 skin=2.*texture2D(normalMap,vNormalMapUv).rgb-1.;
+   skin.xy*=normalScale;
+   vec2 grain=(2.*texture2D(normalMap,turn*vNormalMapUv*.53).rg-1.-bias)*turn;
+   // Transition to the original unresolved surface as the footprint
+   // grows. The nearby extra relief comes from the coarser grains.
+   skin.xy+=closeStone*(.60-.19*dressed)*grain;
+   normal=normalize(tbn*skin);
+   #endif
+`,
+        )
+        .replace(
           '#include <lights_fragment_end>',
           `
    #include <lights_fragment_end>
