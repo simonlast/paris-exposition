@@ -7,6 +7,7 @@ const centre = 63.6
 const spring = -4.5
 const radius = 2.875
 const shoulder = 3.337
+const rollDepth = 0.069 // Trial against the Rol reveal, between 54 and 81 mm.
 const step = 0.224
 const deg = Math.PI / 180
 // Horizontal bed to outer corner, change of direction, groove at the reveal.
@@ -26,7 +27,7 @@ function course(k: number, t: number, side: number) {
   const theta = blend(angle(k), angle(k + 1), t) * deg
   const crest = k === 15
   const roll = crest ? 0.15 * Math.sin(t * Math.PI * 0.5) : relief(t)
-  const r = radius - 0.054 * roll
+  const r = radius - rollDepth * roll
   const mouth = r * Math.cos(Math.max(0, theta))
   const end =
     k === 0
@@ -57,7 +58,7 @@ function opening(g: Masonry) {
     for (let k = 0; k < angles.length - 1; k++) {
       const tone = (v: number) =>
         (0.92 + 0.03 * Math.sin(k * 3.74)) *
-        (k === 15 ? 0.75 : k > 9 ? 0.82 + 0.18 * relief(v) ** 0.29 : 0.19 + 0.81 * relief(v) ** 0.3)
+        (k === 15 ? 0.75 : k > 9 ? 0.82 + 0.18 * relief(v) ** 0.29 : 0.19 + 0.81 * relief(v) ** 0.35)
       if (k < 11) {
         // Turn the moulding into the exposed bearing beside the last iron post.
         g.patch(
@@ -108,21 +109,23 @@ function opening(g: Masonry) {
         forward,
       )
       // The profile continues down the intrados. The first ~1.5 m are visible in Rol.
-      const runs = [0, 0.15, 0.38, 0.7, 1, 1.32, 1.405, 1.47, 1.497, 1.54, 1.72, 2, 3.4, 7, 12, 16]
+      const runs = [0, 0.15, 0.38, 0.7, 1, 1.34, 1.427, 1.475, 1.51, 1.532, 1.72, 2, 3.4, 7, 12, 16]
       g.patch(
         runs.length - 1,
         14,
         (u, v) => {
           const q = course(k, v, side)
           const run = runs[Math.round(u * (runs.length - 1))]
-          const plain = T.MathUtils.smoothstep(run, 1.405, 1.527)
+          // Turn the ridge into the lining on a quarter ellipse.
+          const uEnd = T.MathUtils.clamp((run - 1.427) / 0.105, 0, 1)
+          const plain = 1 - Math.sqrt(1 - uEnd * uEnd)
           const a = q.theta
-          const back = plain * 0.054 * q.roll
+          const back = plain * rollDepth * q.roll
           return [
             side * (q.x + back * Math.cos(a)),
             q.y + back * Math.sin(a),
             q.z * (1 - T.MathUtils.smoothstep(run, 1.65, 2)) - run,
-            blend(tone(v), 0.4, T.MathUtils.smoothstep(run, 1.29, 1.93)),
+            blend(tone(v), 0.4, T.MathUtils.smoothstep(run, 1.46, 1.72)),
           ]
         },
         forward,

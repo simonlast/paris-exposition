@@ -437,7 +437,22 @@ function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, princi
     if (fine && i > 0) {
       const [h0, w0] = pane[i - 1]
       const n = principal ? 4 : 2
-      for (let j = 1; j < n; j++) panels.push([h0 + ((h - h0) * j) / n, w0 + ((w - w0) * j) / n])
+      // Preserve the waist and hard folds below it. Above it the
+      // casting swells continuously between the measured rings. A
+      // straight subdivision leaves a flat band across the highlight.
+      const slope = (lo: number, hi: number) => (pane[hi][1] - pane[lo][1]) / (pane[hi][0] - pane[lo][0])
+      const startSlope = i <= belt ? 0 : slope(Math.max(belt, i - 2), i)
+      const endSlope = slope(i - 1, Math.min(pane.length - 1, i + 1))
+      for (let j = 1; j < n; j++) {
+        const t = j / n
+        const bend =
+          i <= belt
+            ? 0
+            : t *
+              (1 - t) *
+              ((1 - t) * ((h - h0) * startSlope - (w - w0)) - t * ((h - h0) * endSlope - (w - w0)))
+        panels.push([h0 + (h - h0) * t, w0 + (w - w0) * t + bend])
+      }
     }
     panels.push([h, w])
   }

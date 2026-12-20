@@ -1,6 +1,6 @@
 import * as T from 'three'
-
-export const waterLevel = -8
+import { waterLevel } from '../bridgeSurvey.ts'
+export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
 export const riverMirrors = new WeakSet<T.Camera>()

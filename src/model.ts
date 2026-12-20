@@ -1,4 +1,4 @@
-import { station, transverse, railWalk, skew, railOffset, drift } from './bridgeSurvey.ts'
+import { station, transverse, railWalk, skew, railOffset, drift, waterLevel, northBollard } from './bridgeSurvey.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
@@ -261,10 +261,45 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
   if (walkable(v.x + dx, v.z)) v.x += dx
   if (walkable(v.x, v.z + dz)) v.z += dz
 }
+// The plan and photographed berth differ. Apply the same local transform
+// to the model and the low camera route along each restaurant's aisle.
+export function berth(p: Place) {
+  const blue = p.x > -70,
+    red = p.x < -100,
+    white = !blue && !red
+  return {
+    blue,
+    red,
+    white,
+    x: blue ? -4.63 : white ? -4.81 : -6.97,
+    z: blue ? -2.35 : white ? -1.98 : -1.36,
+    angle: blue ? 2.88 : 0,
+    deck: white ? 2.7 : 2.57,
+  }
+}
+const aisles = places
+  .filter((p) => p.kind === 'boat')
+  .map((p) => {
+    const local = berth(p)
+    // The bookmark stores four decimal places. A minimum like
+    // -3.7299999999999995 would reject the shared position -3.73.
+    const floor = +(waterLevel + local.deck + 1.7).toFixed(4)
+    return { p, local, floor, c: Math.cos(p.rot * rad), s: Math.sin(p.rot * rad) }
+  })
+  .filter((a) => !a.local.blue)
+
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  if (x < -70 && x > -145 && z > 50 && z < 68)
+    for (const { p, local, floor, c, s } of aisles) {
+      const across = (z - p.z) * c - (x - p.x) * s - local.z
+      const along = (x - p.x) * c + (z - p.z) * s - local.x
+      // Amours has lower skirts. Keep the near plane clear of the
+      // scalloped edge at any bearing, including at the aisle boundary.
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along) < 14) return floor
+    }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.
   const along = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
@@ -273,7 +308,8 @@ export function flightFloor(x: number, z: number) {
     return -4.25
   // Over the north landing stay riverward of the two stair flights
   // and the pylon. The paved apron is just under 6 m below the datum.
-  if (x > -51 && x < -28 && z < 0 && station(x, z) > -64.5) return -4.3
+  if (x > -51 && x < -28 && z < 0 && station(x, z) > -64.5)
+    return Math.hypot(x - northBollard.x, z - northBollard.z) < 0.63 ? -3.49 : -4.3
   if (x < -25 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -3.74
   return 1.7
 }

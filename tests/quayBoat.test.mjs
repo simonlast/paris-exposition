@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { places, banks, rad, walkable, groundHeight } from '../src/model.ts'
+import { places, banks, rad, walkable, groundHeight, flightFloor } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { matches } from '../src/matches.ts'
 import { quayWorks } from '../src/quayWorks.ts'
@@ -622,43 +622,290 @@ test('Amours · the trough shadow crosses the terminal bays and stops at the lan
   }
 })
 
-test('Poiret · all four chair slats engage both inclined uprights', () => {
+test('Poiret · slatted chairs meet their decks and both uprights, paired canopies meet their poles', () => {
   const scene = new T.Scene()
   for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush(scene, null)
-  const slats = [],
-    uprights = []
-  const matrix = new T.Matrix4()
-  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
+  const feet = [],
+    decks = [],
+    backs = [],
+    posts = [],
+    canopies = [],
+    poles = [],
+    seats = []
+  for (const mesh of scene.children) {
+    const g = mesh.geometry
     for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix)
-      const size = new T.Vector3().setFromMatrixScale(matrix)
-      const slat = size.distanceTo(new T.Vector3(0.023, 0.047, 0.43)) < 0.001
-      if (
-        !slat &&
-        !(size.y > 0.9 && Math.abs(size.x - 0.027) < 0.001 && Math.abs(size.z - 0.024) < 0.001)
-      )
-        continue
-      if (slat) slats.push(matrix.clone().invert())
-      else uprights.push(matrix.clone())
+      const m = new T.Matrix4()
+      mesh.getMatrixAt(i, m)
+      const s = new T.Vector3().setFromMatrixScale(m)
+      if (g.type === 'BoxGeometry') {
+        if (s.x > 18 && Math.abs(s.z - 5.12) < 0.001 && Math.abs(s.y - 0.15) < 0.001)
+          decks.push(m.clone().invert())
+        if (Math.abs(s.x - 0.027) < 0.001 && Math.abs(s.z - 0.024) < 0.001 && s.y > 0.4) {
+          feet.push(new T.Vector3(0, -0.5, 0).applyMatrix4(m))
+          if (s.y > 0.8) posts.push(m.clone().invert())
+        }
+        if (s.distanceTo(new T.Vector3(0.42, 0.037, 0.42)) < 0.001)
+          seats.push(new T.Vector3().setFromMatrixPosition(m))
+      }
+      if (g.name === 'Poiret slats') backs.push({ m, g })
+      if (g.name === 'Poiret canopy') canopies.push({ m, g })
+      if (g.type === 'CylinderGeometry' && Math.abs(s.x - 0.017) < 0.001 && s.y > 1.8)
+        poles.push(m.clone().invert())
     }
   }
-  assert.ok(uprights.length > 0)
-  const counts = new Map(uprights.map((u) => [u, 0]))
-  for (const slat of slats) {
-    let contacts = 0
-    for (const u of uprights) {
-      // The upright centre line must enter the inset slat, 6 mm above its lower edge.
-      const m = slat.clone().multiply(u)
-      const y = (-0.37 - m.elements[13]) / m.elements[5]
-      if (Math.abs(y) >= 0.499) continue
-      const p = new T.Vector3(0, y, 0).applyMatrix4(m)
-      if (Math.abs(p.x) < 0.48 && Math.abs(p.z) < 0.49) {
-        contacts++
-        counts.set(u, counts.get(u) + 1)
+  assert.equal(decks.length, 3)
+  assert.ok(backs.length >= 60)
+  assert.equal(feet.length, backs.length * 4)
+  assert.equal(posts.length, backs.length * 2)
+  assert.equal(seats.length, backs.length)
+  for (const [i, p] of seats.entries())
+    for (const q of seats.slice(i + 1)) assert.ok(p.distanceTo(q) > 0.6, 'overlapping chairs')
+  for (const foot of feet) {
+    const hits = decks.filter((inv) => {
+      const p = foot.clone().applyMatrix4(inv)
+      return Math.abs(p.x) < 0.499 && Math.abs(p.z) < 0.499 && Math.abs(p.y - 0.5) < 0.001
+    })
+    assert.equal(hits.length, 1, 'chair misses deck')
+  }
+  const p = new T.Vector3()
+  for (const { m, g } of backs) {
+    const pos = g.attributes.position
+    // Measure the centre of each rail end from the real bar vertices.
+    for (let i = 0; i < 8; i++) {
+      const box = new T.Box3()
+      for (let k = 0; k < 24; k++) box.expandByPoint(p.fromBufferAttribute(pos, 24 * i + k))
+      for (const z of [box.min.z, box.max.z]) {
+        const tip = box.getCenter(new T.Vector3()).setZ(z).applyMatrix4(m)
+        assert.equal(
+          posts.filter((inv) => {
+            p.copy(tip).applyMatrix4(inv)
+            return Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < 0.499
+          }).length,
+          1,
+          'detached chair slat',
+        )
       }
     }
-    assert.equal(contacts, 2, 'detached chair slat')
   }
-  for (const n of counts.values()) assert.equal(n, 4, 'incomplete chair back')
+  assert.equal(canopies.length, 11)
+  assert.equal(poles.length, canopies.length)
+  for (const { m, g } of canopies) {
+    const tip = new T.Vector3().fromBufferAttribute(g.attributes.position, 0).applyMatrix4(m)
+    assert.equal(
+      poles.filter((inv) => {
+        p.copy(tip).applyMatrix4(inv)
+        return Math.hypot(p.x, p.z) < 0.1 && p.y < 0.5 && p.y > 0.48
+      }).length,
+      1,
+      'detached canopy',
+    )
+  }
+})
+test('A73764X · six Délices parasols, spacing, heights and apparent width', () => {
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, null)
+  // Native crest x,y and approximate hem width. The two nearest skirts overlap
+  // and the last one meets the black border. No common offset is subtracted.
+  const marks = [
+    [2145, 1124, 65],
+    [2216, 1151, 70],
+    [2307, 1169, 78],
+    [2371, 1179, 78],
+    [2418, 1194, 81],
+    [2480, 1201, 84],
+  ]
+  const caps = []
+  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Poiret canopy')) {
+    const pos = mesh.geometry.attributes.position
+    const m = new T.Matrix4()
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const box = new T.Box2()
+      for (let j = 0; j < pos.count; j++)
+        box.expandByPoint(project(new T.Vector3().fromBufferAttribute(pos, j).applyMatrix4(m)))
+      const tip = project(new T.Vector3().fromBufferAttribute(pos, 0).applyMatrix4(m))
+      caps.push([tip.x, tip.y, box.max.x - box.min.x])
+    }
+  }
+  assert.equal(caps.length, marks.length)
+  caps.sort((a, b) => a[0] - b[0])
+  const rms = [0, 1, 2].map(
+    (k) => Math.hypot(...caps.map((q, i) => q[k] - marks[i][k])) / Math.sqrt(marks.length),
+  )
+  console.log(
+    'Délices parasol RMS (x,y,width) px',
+    rms.map((x) => x.toFixed(1)),
+  )
+  assert.ok(rms[0] < 32 && rms[1] < 15 && rms[2] < 8)
+})
+test('Amours and Délices · each sloping handrail terminates in a single post at deck level', () => {
+  for (const boat of places.filter((p) => p.kind === 'boat' && p.x < -70)) {
+    const scene = new T.Scene()
+    group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+    flush(scene, null)
+    const posts = [],
+      ends = []
+    for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
+      for (let i = 0; i < mesh.count; i++) {
+        const m = new T.Matrix4()
+        mesh.getMatrixAt(i, m)
+        const s = new T.Vector3().setFromMatrixScale(m)
+        if (s.x < 0.06 && s.z < 0.06 && m.elements[5] > 0.9) posts.push(m.clone().invert())
+        if (Math.abs(s.x - 0.033) < 1e-5 && Math.abs(s.z - 0.034) < 1e-5 && m.elements[5] < -0.2)
+          ends.push(new T.Vector3(0, -0.5, 0).applyMatrix4(m))
+      }
+    }
+    assert.equal(ends.length, 6)
+    for (const point of ends) {
+      const inPost = posts.filter((inv) => {
+        const p = point.clone().applyMatrix4(inv)
+        return Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < 0.499
+      })
+      assert.equal(inPost.length, 1, 'gap or duplicate at ' + point.toArray())
+    }
+  }
+})
+test('Poiret · only the three deck tops sample the visibility rows, with a shared metric scale', () => {
+  const scene = new T.Scene()
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, null)
+  const tops = scene.children.filter((o) => o.geometry.name === 'Poiret deck')
+  const m = new T.Matrix4()
+  const rows = []
+  for (const slab of tops) {
+    assert.equal(slab.count, 1)
+    slab.getMatrixAt(0, m)
+    const { position, normal, uv } = slab.geometry.attributes
+    const size = new T.Vector3().setFromMatrixScale(m)
+    const row = slab.geometry.userData.row
+    rows.push(row)
+    let top = 0
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i),
+        v = uv.getY(i)
+      if (normal.getY(i) <= 0) {
+        assert.equal(u + v, 0)
+        continue
+      }
+      top++
+      const x = position.getX(i) * size.x,
+        z = position.getZ(i) * size.z
+      assert.ok(Math.abs(32 * (u - 0.5) - x) < 1e-5)
+      assert.ok(Math.abs(24 * (v - 0.5) - row + z) < 1e-5)
+    }
+    assert.equal(top, 4)
+  }
+  assert.deepEqual(
+    rows.sort((a, b) => a - b),
+    [-8, 0, 8],
+  )
+})
+
+test('Plot 55 · all eight braces finish inside their supporting timbers', () => {
+  const scene = new T.Scene()
+  quayHall(scene)
+  flush(scene, null)
+  const timbers = [],
+    braces = []
+  const v = new T.Vector3()
+  for (const mesh of scene.children) {
+    if (!mesh.isInstancedMesh || mesh.geometry.type !== 'BoxGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      const m = new T.Matrix4()
+      mesh.getMatrixAt(i, m)
+      if (m.elements[13] >= 0) continue
+      const axis = new T.Vector3().setFromMatrixColumn(m, 1)
+      if (Math.abs(axis.z) > 3 && axis.y > 1.5) braces.push(m)
+      else timbers.push(m.invert())
+    }
+  }
+  assert.equal(braces.length, 8)
+  for (const brace of braces)
+    for (const x of [-0.5, 0.5])
+      for (const y of [-0.5, 0.5])
+        for (const z of [-0.5, 0.5]) {
+          const p = new T.Vector3(x, y, z).applyMatrix4(brace)
+          assert.ok(
+            timbers.some((inv) => {
+              v.copy(p).applyMatrix4(inv)
+              return Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) < 0.5
+            }),
+            'exposed cut at ' + p.toArray(),
+          )
+        }
+})
+
+test('The low camera route remains at eye height over each restaurant deck', () => {
+  const scene = new T.Scene()
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, null)
+  const m = new T.Matrix4()
+  let count = 0
+  for (const o of scene.children) {
+    if (o.geometry.name !== 'Poiret deck' || o.geometry.userData.row < 0) continue
+    o.getMatrixAt(0, m)
+    const length = new T.Vector3().setFromMatrixScale(m).x
+    for (const offset of [o.geometry.userData.row === 0 ? -0.08 : -0.25, 0, 0.25])
+      for (let i = -69; i <= 69; i++) {
+        const p = new T.Vector3((i * 0.2) / length, 0.5, offset / 5.12).applyMatrix4(m)
+        const floor = flightFloor(p.x, p.z)
+        assert.ok(Math.abs(floor - p.y - 1.7) < 1e-4)
+        assert.equal(+floor.toFixed(4), floor)
+      }
+    count++
+  }
+  assert.equal(count, 2)
+  for (const [x, z, y] of [
+    [-116.727, 61.406, -3.71],
+    [-95.34, 58.805, -3.58],
+  ])
+    assert.ok(flightFloor(x, z) <= y)
+})
+
+test('Amours · all five cloth skirts clear the aisle at eye height', () => {
+  const scene = new T.Scene()
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, null)
+  const deck = scene.children.find(
+    (o) => o.geometry.name === 'Poiret deck' && o.geometry.userData.row === 0,
+  )
+  const m = new T.Matrix4()
+  deck.getMatrixAt(0, m)
+  const centre = new T.Vector3(0, 0.5, 0).applyMatrix4(m)
+  const across = new T.Vector3().setFromMatrixColumn(m, 2).normalize()
+  const eye = flightFloor(centre.x, centre.z)
+  assert.ok(Math.abs(eye - centre.y - 1.7) < 1e-4)
+  let count = 0
+  for (const o of scene.children.filter((o) => o.geometry.name === 'Poiret canopy')) {
+    const {
+      index,
+      attributes: { position },
+    } = o.geometry
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m)
+      const vertex = (j) => new T.Vector3().fromBufferAttribute(position, index.getX(j)).applyMatrix4(m)
+      // Intersect actual triangle edges with the horizontal eye plane.
+      let nearest
+      for (let j = 0; j < index.count; j += 3)
+        for (let k = 0; k < 3; k++) {
+          const a = vertex(j + k),
+            b = vertex(j + ((k + 1) % 3))
+          if (a.y > eye === b.y > eye) continue
+          const p = a.lerp(b, (eye - a.y) / (b.y - a.y))
+          if (!nearest || p.dot(across) > nearest.dot(across)) nearest = p
+        }
+      if (!nearest) continue // The yellow hems are entirely above this plane.
+      count++
+      // Reserve the 12 cm near plane and an oblique viewing margin.
+      for (const margin of [0, 0.18]) {
+        const p = nearest.clone().addScaledVector(across, margin)
+        assert.ok(flightFloor(p.x, p.z) > eye, 'Clips cloth at ' + p.toArray())
+      }
+    }
+  }
+  assert.equal(count, 5)
 })

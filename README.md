@@ -8,7 +8,7 @@ The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,
 
 Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) for the ten photo pairs. Select either image, click a detail to zoom, then drag to pan both sides. Use the arrow keys or the chevrons to change pairs. Press 0 to fit the whole image or Escape to return. **Go to view** opens the corresponding camera in the world.
 
-Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 28 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
+Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 30 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
 
 To work on one feature, capture only its relevant views. Use a separate directory so a subset never replaces the full report.
 
@@ -96,6 +96,10 @@ Hover over a glowing point to preview an archival photograph. Click, tap or use 
 
 
 Run `npm run snapshots -- lantern quay` after building to open two fixed walking or flight views, check the restored camera and save the image and copied link to `.test/snapshots/local/`. Omit the names to check every fixed view. Use `npm run snapshots -- --live` to require the deployed revision, with results saved under its commit ID. The list in [tests/snapshots.mjs](tests/snapshots.mjs) complements the ten matched cameras in `npm run test:cameras`.
+
+For the western quay use `npm run compare -- --west` to inspect the paired crops and fixed views in the same light. Use `npm run snapshots -- oak yellow hall bollard prism` to check the shared cameras in the interface. The oak and yellow views are low flight routes along the centre of each deck. Run `npm run test:west` to retrace the river route. Add `-- oak`, `-- yellow` or `-- north` to repeat a shorter sweep through the new details.
+
+Run `node tools/boatDecks.mjs` to regenerate the visibility texture after changing fixed deck geometry. The build checks the input and baked data with `npm run check`. The [furniture survey](research/bridge-survey/furniture.md) and [north landing study](research/bridge-survey/north.md) describe the image controls and limits.
 
 For the full desktop and touch checks, hardware profiling and comparison sheets, run `npm run qa` locally and `npm run qa -- --live` after Pages deploys this commit. The live suite verifies the revision in the shared link. The larger detail crops use the local source modules. See [hardware requirements and limits](ENGINE.md).
 

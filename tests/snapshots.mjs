@@ -7,6 +7,12 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  yellowFloor: '0,-116.727,61.406,-3.73,50.42,-22,1,-1,explore',
+  oakFloor: '0,-95.34,58.805,-3.6,53.14,-21,1,-1,explore',
+  yellow: '0,-116.727,61.406,-3.71,50.42,-22,1,-1,explore',
+  oak: '0,-95.34,58.805,-3.58,53.14,-21,1,-1,explore',
+  hall: '0,-81,69,-2,103,15,1,-1,explore',
+  bollard: '0,-32,-47,-3.7,29,-4,1,-1,explore',
   poiretRail: '0,-99.589,66.185,-3.542,52.608,-5.679,1,-1,explore',
   amours: '0,-92,50,-5.95,180,4,1,-1,explore',
   treillage: '0,-98,38,-5,162,2,1,-1,explore',

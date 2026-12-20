@@ -346,9 +346,9 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 
 - [x] Record the [ten-view M27 survey](research/reviews/M27-measurements.md), functional results, independent challenges and timing failures. The artistic gate remains open for every view.
 - [x] Verify empty storefront mirror rejection against full views, re-entry and two moving oblique approaches. Keep the published workloads unchanged.
-- [ ] Verify the northwest sign, bollard and railing in Rol, against the second Léon camera and from walking height. Test actual footing, silhouette and rail gaps.
-- [ ] Recheck the May plate using separated lamp, boat, quay hall and rail changes. Seat both ends of every balcony brace. Check the parasols against the reverse view.
-- [ ] Check deck horizon light against all chair legs and pedestals. Compare three rounds at table height and ensure that moving the camera leaves the contact in place.
-- [ ] Inspect the new pressed-glass profile from the side and against the light. Reject squared specular bands, separated fittings and loss of clarity on approach.
+- [x] Verify the northwest sign, bollard and railing in Rol, against the second Léon camera and from walking height. Test actual footing, silhouette and rail gaps.
+- [x] Recheck the May plate using separated lamp, boat, quay hall and rail changes. Seat both ends of every balcony brace. Check the parasols against the reverse view.
+- [x] Check deck horizon light against all chair legs and pedestals. Compare three rounds at table height and ensure that moving the camera leaves the contact in place.
+- [x] Inspect the new pressed-glass profile from the side and against the light. Reject squared specular bands, separated fittings and loss of clarity on approach.
 - [ ] Test a partial setting for the western arms in two 1925 cameras and at least two later views. Keep missing nymphs and reeds explicit. Check bridge contact and withheld projections.
 - [ ] Verify local and public quality, all 10 matched cameras, timing and motion before giving this study a release or a grade.

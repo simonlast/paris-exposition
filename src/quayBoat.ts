@@ -3,7 +3,7 @@ import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, relief, both } from './kit.ts'
-import type { Place } from './model.ts'
+import { berth, type Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
 
 // The three Poiret barges in A73764X. Work in metres above the water,
@@ -38,39 +38,40 @@ function hull() {
 }
 
 // A73765X: close-fitting gores with an independent scalloped skirt.
-// Keep the underside visible in the Seine reflection.
+// Render the same membrane from above and below. A second skin would
+// double the triangles and put two shadow casters in the same plane.
 function canopy() {
-  const vertices: number[] = []
-  const count = 10
-  function edge(k: number, r: number, y: number) {
-    const a = (k * Math.PI * 2) / count
-    const fold = Math.abs(Math.sin(k * Math.PI))
-    return [r * Math.cos(a), y - fold * 0.018 * r, r * Math.sin(a)]
-  }
-  function gores(k: number) {
-    const hem = Math.abs(Math.sin(k * Math.PI))
-    return [
-      edge(k, 0, 0.46),
-      edge(k, 0.43, 0.38),
-      edge(k, 0.8, 0.24),
-      edge(k, 1, 0.09),
-      edge(k, 1.015, -0.015 - 0.12 * hem),
-    ]
-  }
-  for (let j = 0; j < count * 4; j++) {
-    const l = gores(j / 4),
-      r = gores((j + 1) / 4)
-    for (let n = 0; n < 4; n++) {
-      const a = l[n],
-        b = r[n],
-        c = r[n + 1],
-        d = l[n + 1]
-      if (n) vertices.push(...a, ...b, ...c, ...a, ...c, ...b)
-      vertices.push(...a, ...c, ...d, ...a, ...d, ...c)
-    }
+  // A73765X (218–495, 1003–1101). The skirt is about 14% of the diameter.
+  // Two panels across each gore, four at the hem. Split the normal at the seam.
+  const positions: number[] = [],
+    indices: number[] = []
+  const stitch = (a: number, b: number, c: number) => indices.push(a, c, b)
+  positions.push(0, 0.52, 0)
+  for (let j = 0; j < 20; j++) {
+    const a = (Math.PI * j) / 10,
+      b = (Math.PI * (j + 0.5)) / 10
+    const fold = (j % 2) * 0.017
+    for (const [r, y, t] of [
+      [0.54, 0.398 - fold, a],
+      [1, 0.09 - fold, a],
+      [1, 0.09 - fold, a],
+      [1.005 - fold, -0.02 - (j % 2) * 0.166, a],
+      [1.015, -0.135, b],
+    ])
+      positions.push(Math.cos(t) * r, y, Math.sin(t) * r)
+    const i = 1 + j * 5,
+      n = 1 + ((j + 1) % 20) * 5
+    stitch(0, i, n)
+    stitch(i, i + 1, n)
+    stitch(n, i + 1, n + 1)
+    stitch(i + 2, i + 3, i + 4)
+    stitch(i + 2, i + 4, n + 2)
+    stitch(n + 2, i + 4, n + 3)
   }
   const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  g.name = 'Poiret canopy'
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setIndex(indices)
   g.computeVertexNormals()
   return g
 }
@@ -355,19 +356,39 @@ function framedCabin(left: number, right: number, y: number, blue: boolean) {
     }
   }
 }
-// A73765X and A45420S show slatted metal chairs around small tables.
-function cafe(x: number, y: number, z: number, paint: number) {
+// A73765X x398–575 y1162–1242. Narrow horizontal rails and two interior stays.
+// One repeated part, with the ends of each bar buried in the receiving members.
+function chairBack() {
+  const vertices: number[] = []
+  function bar(y: number, z: number, h: number, w: number) {
+    const g = new T.BoxGeometry(h > w ? 0.009 : 0.014, h, w).toNonIndexed()
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      // Skip only the end faces of rails or stays.
+      if (h > w ? Math.abs(g.attributes.normal.getY(i)) : Math.abs(g.attributes.normal.getZ(i))) continue
+      const v = y + p.getY(i)
+      vertices.push(v * 0.1 + 0.143 + p.getX(i), v, z + p.getZ(i))
+    }
+  }
+  for (let i = 0; i < 8; i++) bar(0.521 + i * 0.052, 0, 0.021, 0.38)
+  for (const s of both) bar(0.703, s * 0.066, 0.364, 0.012)
+  return panel(vertices, 'Poiret slats')
+}
+
+function cafe(x: number, y: number, z: number, paint: number, angles: number[]) {
   drum(x, y, z, 0.047, 0.7, paint, 6)
-  drum(x, y + 0.7, z, 0.37, 0.048, 0xcdbaa1, 12)
-  for (const s of both)
-    group(x + s * 0.74, y, z, s > 0 ? 0 : 180, () => {
-      box(0, 0.42, 0, 0.42, 0.043, 0.42, paint)
+  drum(x, y + 0.7, z, 0.37, 0.036, 0xcdbaa1, 24)
+  for (const angle of angles) {
+    const a = (angle * Math.PI) / 180
+    group(x + Math.cos(a) * 0.68, y, z + Math.sin(a) * 0.68, angle, () => {
+      box(0, 0.42, 0, 0.42, 0.037, 0.42, paint)
       for (const i of both) {
-        beam(-0.19, 0, 0.18 * i, 0.258, 0.896, 0.18 * i, 0.027, 0.024, paint)
-        beam(0.195, 0, 0.18 * i, -0.17, 0.431, 0.18 * i, 0.027, 0.024, paint)
+        beam(0.143, 0, 0.19 * i, 0.2326, 0.896, 0.19 * i, 0.027, 0.024, paint)
+        beam(-0.195, 0, 0.19 * i, -0.17, 0.431, 0.19 * i, 0.027, 0.024, paint)
       }
-      for (let k = 0; k < 4; k++) box(0.134 + 0.036 * k, 0.65 + k * 0.074, 0, 0.023, 0.047, 0.43, paint)
+      relief('poiret-slats', chairBack, 0, 0, 0, 1, 1, 1, paint)
     })
+  }
 }
 
 // Rol 100132 shows four striped standards beside the blue bow. Their
@@ -534,19 +555,45 @@ function bow() {
     }
   }
 }
-// Fitting a row along the outboard rail of each deck puts the red
-// parasols at the white boat's stern in A73764X. Count and spacing
-// behind this foreground group are uncertain.
+// A73764X shows overlapping red canopies followed by a looser yellow group.
+// In A73765X three nearest yellow crowns are spaced about 1.8 diameters,
+// the next two near three diameters. Deck bearings remain estimates.
 function terrace(y: number, white: boolean) {
-  const n = white ? 5 : 6
-  for (let j = 0; j < n; j++) {
-    const x = white ? 6 - j * 4.6 : 12.75 - j * 5.08
-    const z = -1.17
-    cafe(x, y, z, iron)
-    cafe(x - 0.46, y, 1.03, j % 3 ? iron : navy)
-    const rim = y + (white ? 1.65 : 1.81)
-    drum(x, y, z, 0.021, rim - y + 0.41, 0x513a26, 6)
-    relief('boat-parasol', canopy, x, rim, z, 0.97, 0.9, 0.97, white ? 0xa75140 : 0xd4a24f)
+  const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.62, 8.56, 3.5, 0.12, -3.26, -6.64]
+  const rim = y + (white ? 1.68 : 1.99)
+  const radius = white ? 0.88 : 0.79
+  const z = white ? -1.17 : -1.49
+  // Keep an aisle free along the landing side. The turned groups and mixed
+  // paints on Amours are based on A45420S, with individual seats unlocated.
+  for (const [j, x] of row.entries()) {
+    const setting = (white ? j : 5 - j) % 3
+    const paint = white ? [0x92977e, iron, 0x9a7249][setting] : iron
+    const outboard = white
+      ? [
+          [12, 164, 266],
+          [-25, 205],
+          [-8, 147, 239],
+        ]
+      : [
+          [-16, 92, 189],
+          [18, 169],
+          [-9, 84, 199],
+        ]
+    cafe(x, y, z, paint, outboard[setting])
+    const inside = white ? x - 0.46 : 12.29 - j * 5.08
+    cafe(
+      inside,
+      y,
+      1.03,
+      j % 3 ? iron : navy,
+      [
+        [15, 107, 185],
+        [37, 159],
+        [-12, 69, 174],
+      ][setting],
+    )
+    drum(x, y, z, 0.017, rim - y + 0.44, 0x513a26, 6)
+    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0xa45d4d : 0xe4c485, j * 11)
   }
 }
 // A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
@@ -570,19 +617,33 @@ function blueGangway(deck: number) {
       box(u + t * dx, deck - rise * t - 0.035, v + t * dz, 0.054, 0.985, 0.054, milk)
   }
 }
+// Each row of the shared sky map is 8 m across, with clear gutters
+// between the three 5.12 m beams. Only the deck surface receives it.
+export const deckMap = { width: 32, height: 24, beam: 5.12 }
+function deckSlab(length: number, row: number) {
+  const g = new T.BoxGeometry()
+  g.name = 'Poiret deck'
+  g.userData.row = row
+  const { position, normal, uv } = g.attributes
+  for (let i = 0; i < position.count; i++) {
+    if (normal.getY(i) > 0)
+      uv.setXY(
+        i,
+        0.5 + (position.getX(i) * length) / deckMap.width,
+        0.5 + (row - position.getZ(i) * deckMap.beam) / deckMap.height,
+      )
+    else uv.setXY(i, 0, 0) // The lower left corner is open sky.
+  }
+  return g
+}
+
 export function quayBoat(p: Place) {
-  // A73764X displaces the bankside marks in the plan toward midstream.
-  // Keep the map footprints separate from this photographic fit.
-  const blue = p.x > -70,
-    red = p.x < -100,
-    white = !blue && !red
+  const { blue, white, red, deck, x, z: offset, angle } = berth(p)
   const paint = blue ? navy : red ? wine : milk
-  const deck = white ? 2.7 : 2.57
   // Four standard positions in 751 extend the blue boat toward the
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
-  const offset = blue ? -2.35 : white ? -1.98 : -1.36
-  group(blue ? -4.63 : white ? -4.81 : -6.97, waterLevel, offset, blue ? 2.88 : 0, () => {
+  group(x, waterLevel, offset, angle, () => {
     relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
     const right = blue ? stairEdge : 15
     if (white) archedCabin(deck)
@@ -617,7 +678,18 @@ export function quayBoat(p: Place) {
           )
         }
     }
-    box((right - 15) / 2, deck - 0.15, 0, right + 15, 0.15, 5.12, milk)
+    const row = blue ? -8 : white ? 0 : 8
+    relief(
+      'poiret-deck' + row,
+      () => deckSlab(right + 15, row),
+      (right - 15) / 2,
+      deck - 0.075,
+      0,
+      right + 15,
+      0.15,
+      deckMap.beam,
+      milk,
+    )
     for (const side of both) {
       const z = side * 2.34
       if (blue && side > 0) {
@@ -662,8 +734,10 @@ export function quayBoat(p: Place) {
       )
       for (const s of both) {
         const side = x + s * 0.57
+        // The last side post at x13.71 carries one end. The other
+        // at x14.85 falls 15 cm short of the transverse guard.
+        if (s > 0) box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
         if (white) {
-          box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
           relief(
             'amours-access',
             () => meshGuard(rise),
@@ -716,7 +790,15 @@ export function quayBoat(p: Place) {
       box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)
       for (const side of both)
         beam(-11, deck + 5.14, 0, -11, deck + 4.1, side * 0.77, 0.022, 0.022, milk)
-      for (const x of [-13, -7.8, -3.6, 0.6]) for (const side of both) cafe(x, deck, side * 1.16, navy)
+      for (const x of [-13, -7.8, -3.6, 0.6])
+        for (const side of both)
+          cafe(
+            x,
+            deck,
+            side * 1.16,
+            x < -7 && side > 0 ? 0x899c88 : x < 0 && side < 0 ? 0x875e4a : navy,
+            [side * 12, 160 - side * 18],
+          )
     }
   })
 }

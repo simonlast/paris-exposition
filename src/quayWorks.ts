@@ -76,4 +76,5 @@ export function quayWorks(scene: T.Scene) {
   mesh.rotation.y = -0.67
   mesh.position.set(-27.93, 0, 67.72)
   mesh.name = 'West quay sign'
+  return mesh
 }

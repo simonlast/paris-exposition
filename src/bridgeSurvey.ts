@@ -1,6 +1,9 @@
 // Four-cap frame and fitted centre lines. See research/bridge-survey/axes.
 // x is the transverse ordinate at midspan. b is distance along the oblique row.
 // The ordinary station pitch is independent of clear span and masonry.
+// Reference surface in the reconstruction. Actual levels varied.
+export const waterLevel = -8
+export const northBollard = { x: -30.6, z: -52.87 }
 export const surveyPitch = 3.627
 export const skew = 0.106
 export const drift = -0.0065

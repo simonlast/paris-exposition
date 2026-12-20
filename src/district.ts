@@ -39,7 +39,8 @@ export function district(
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
-  let arch: T.MeshStandardMaterial | undefined
+  let canvas: T.MeshStandardMaterial | undefined
+  const mapped = new Map<T.Texture, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
     if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish) return
@@ -55,13 +56,25 @@ export function district(
       obj.renderOrder = 1
       return
     }
-    if (obj.geometry.name === 'Amours arch') {
-      if (!arch) {
-        arch = (obj.material as T.MeshStandardMaterial).clone()
-        arch.aoMap = finishes.fanSky
-        arch.aoMapIntensity = 0.9
+    if (obj.geometry.name === 'Poiret canopy') {
+      if (!canvas) {
+        canvas = (obj.material as T.MeshStandardMaterial).clone()
+        canvas.side = T.DoubleSide
+        canvas.roughness = 0.94
       }
-      obj.material = arch
+      obj.material = canvas
+    }
+    const name = obj.geometry.name
+    if (name === 'Amours arch' || name === 'Poiret deck') {
+      const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky
+      let material = mapped.get(sky)
+      if (!material) {
+        material = (obj.material as T.MeshStandardMaterial).clone()
+        material.aoMap = sky
+        material.aoMapIntensity = 0.9
+        mapped.set(sky, material)
+      }
+      obj.material = material
     }
     if (processed.has(obj.material)) return
     processed.add(obj.material)
@@ -86,6 +99,7 @@ export function district(
             `
     #include <color_fragment>
     vec2 pt=vWorld.xz+vWorld.y*vec2(.723,1.);
+    #ifndef USE_AOMAP
     vec2 uv=pt/vec2(1.25,.72);
     vec2 edge=abs(fract(uv+.5)-.5)/max(fwidth(uv),vec2(.0001));
     float seam=(1.-min(min(edge.x,edge.y),1.))*max(0.,1.-length(fwidth(uv))*5.);
@@ -93,6 +107,7 @@ export function district(
     // walk it used to draw diagonal mortar joints across timber.
     #ifndef FLAT_SHADED
       seam*=smoothstep(.8,.96,dot(vNormal,viewMatrix[1].xyz));
+    #endif
     #endif
     vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
     float pigment=texture2D(lime,st).g-.245;
@@ -103,7 +118,9 @@ export function district(
     if(vWorld.y>.07)diffuseColor.rgb*=shade;
     float variation=clamp(1.06*pigment+.66*cloud+(.158-stain)*.205,-.37,.26);
     diffuseColor.rgb*=1.+variation*vec3(.90,1.,1.13);
-    diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);`,
+    #ifndef USE_AOMAP
+    diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);
+    #endif`,
           )
           .replace(
             '#include <normal_fragment_maps>',

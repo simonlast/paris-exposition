@@ -1,3 +1,4 @@
+import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
@@ -34,21 +35,34 @@ export async function streetMaterials() {
     mat.aoMapIntensity = 1.1
     return mat
   }
-  const [stucco, sidewalk, asphalt, sky, painted, veins, polish, smudge, satin, linaSky, fanSky] =
-    await Promise.all([
-      scan('stucco', 0.24),
-      scan('concrete_floor_worn_001', 1),
-      scan('asphalt_04', 1),
-      image('sunflowers'),
-      loader.loadAsync('./photos/A47195.jpg'),
-      image('Marble006'),
-      image('Marble006-roughness', false),
-      image('SurfaceImperfections001', false),
-      image('Metal032', false),
-      loader.loadAsync(linaSkyURL),
-      loader.loadAsync(fanSkyURL),
-    ])
-  linaSky.anisotropy = fanSky.anisotropy = 8
+  const [
+    stucco,
+    sidewalk,
+    asphalt,
+    sky,
+    painted,
+    veins,
+    polish,
+    smudge,
+    satin,
+    linaSky,
+    fanSky,
+    deckSky,
+  ] = await Promise.all([
+    scan('stucco', 0.24),
+    scan('concrete_floor_worn_001', 1),
+    scan('asphalt_04', 1),
+    image('sunflowers'),
+    loader.loadAsync('./photos/A47195.jpg'),
+    image('Marble006'),
+    image('Marble006-roughness', false),
+    image('SurfaceImperfections001', false),
+    image('Metal032', false),
+    loader.loadAsync(linaSkyURL),
+    loader.loadAsync(fanSkyURL),
+    loader.loadAsync(deckSkyURL),
+  ])
+  linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = 8
   painted.colorSpace = T.SRGBColorSpace
   painted.anisotropy = 8
   sky.wrapS = T.RepeatWrapping
@@ -230,6 +244,7 @@ export async function streetMaterials() {
     jambStone,
     linaSky,
     fanSky,
+    deckSky,
     satin,
     smudge,
     marble,

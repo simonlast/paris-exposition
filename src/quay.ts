@@ -4,7 +4,7 @@ import { quayPipe } from './quayPipe.ts'
 import { pi, type Profile, Masonry, floorExposure, roll, shade } from './quayStone.ts'
 import { portal, support } from './quayPortal.ts'
 import { candelabraSeats } from './bridgeCandelabrum.ts'
-import { bridgePoint, quayPlan, railOffset, railWalk } from './bridgeSurvey.ts'
+import { bridgePoint, quayPlan, railOffset, railWalk, northBollard } from './bridgeSurvey.ts'
 import { railLimit } from './bridgeIron.ts'
 import { northeast } from './northeast.ts'
 import { northwest } from './northQuay.ts'
@@ -249,7 +249,14 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
   northeast(scene, mat)
   returns(scene, mouth, mat)
   quayPipe(scene)
-  quayWorks(scene)
+  // The same pale board and domed shaft beside the opposite opening.
+  // Its width, board joints and back are indistinct in the two plates.
+  const sign = quayWorks(scene).clone()
+  sign.name = 'North quay sign'
+  sign.position.set(-27.35, -5.95 * 0.04, -61.65)
+  sign.rotation.y = 1.13
+  sign.scale.y = 0.96
+  scene.add(sign)
   landing(scene, mat)
   retainingPier(scene, mat)
   return mouth
@@ -362,6 +369,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   // The apron drops by about 12 cm to the threshold. A short end
   // return closes the space between the coping and the abutment.
   s.block(6.84 - offset, -1.68, 0, 0.36, 1.55, 0.69, 0.015, 0.62)
+  const profileStart = s.parts.length
   // Rol 751, x5110–5510 y4360–5170. Angular steps, the flared stem,
   // two neck grooves and a small bud. Only the near relief is legible.
   // Continue the paired curls on the opposite side, without the diagonal lines
@@ -536,6 +544,26 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   const post = s.finish(root, stone)
   post.position.x = offset
   post.name = 'Landing bollard'
+
+  // The north post sits inland from the water edge. Keep the quay
+  // coping on its own line and reuse just the visible turned profile.
+  const north = new Masonry()
+  north.parts.push(...s.parts.slice(profileStart))
+  const bollard = north.finish(scene, stone)
+  bollard.name = 'North landing bollard'
+  bollard.position.set(northBollard.x, -5.95, northBollard.z)
+  bollard.rotation.y = Math.atan(0.106)
+
+  // Rol x1446–1793. Five slender uprights and one continuous rail.
+  // Neither diagonal ties nor curled ends resolve here.
+  const northRail = new Masonry()
+  const pitch = 1.31
+  northRail.block(0, 0.77, 0, 4 * pitch + 0.04, 0.042, 0.04, 0.005)
+  for (let i = -2; i <= 2; i++) northRail.block(i * pitch, -0.012, 0, 0.038, 0.796, 0.038, 0.004)
+  const run = northRail.finish(scene, iron)
+  run.name = 'North landing rail'
+  run.position.set(-27.1, -5.95, -52.07)
+  run.rotation.y = bollard.rotation.y
 }
 
 // Raised masonry under the southwestern pylon, projected beyond the

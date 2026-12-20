@@ -8,8 +8,8 @@ const centre = -57.83,
   width = 11.75,
   setback = 4.18
 const frame = 0x78614a,
-  shadow = 0x403531,
-  infill = 0xcebea4,
+  shadow = 0x332925,
+  infill = 0xe9dfc9,
   glass = 0x394146
 
 // A45420S x=150…536, y=535…619. Condensed block capitals, without
@@ -69,11 +69,11 @@ function clerestory(scene: T.Scene) {
   const panes = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshStandardMaterial({
-      color: 0x50595d,
-      roughness: 0.23,
-      metalness: 0.08,
+      color: 0x252c33,
+      roughness: 0.15,
+      metalness: 0.025,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.16,
       depthWrite: false,
     }),
     2,
@@ -112,13 +112,13 @@ export function quayHall(scene: T.Scene) {
           const a = trestles[i - 1],
             b = trestles[i]
           beam(
-            x + turn * 0.1,
-            -1.94,
+            x + turn * 0.078,
+            -1.79,
             turn < 0 ? b : a,
-            x + turn * 0.1,
+            x + turn * 0.078,
             -0.13,
             turn < 0 ? a : b,
-            0.19,
+            0.15,
             0.24,
             shadow,
           )
@@ -129,7 +129,7 @@ export function quayHall(scene: T.Scene) {
     for (const x of [-2.0, 2.0]) box(x, -7.12, 62, 0.31, 6.93, 0.31, frame)
     box(0, -0.29, 68.89, width, 0.31, 15.78, frame)
     box(0, 0.02, 70.415, width - 0.53, 4.2, 9.94, infill)
-    box(0, 4.22, 65.31, width - 0.22, 1.3, 0.22, shadow)
+    box(0, 4.22, 65.31, width - 0.22, 1.3, 0.22, infill)
     box(0, 4.22, 75.27, width - 0.22, 1.3, 0.22, infill)
     box(0, 5.51, 70.29, width - 0.22, 0.48, 10.19, infill)
 
@@ -144,15 +144,19 @@ export function quayHall(scene: T.Scene) {
     // near y956 in May is clear. Its exact depth and finish are inferred.
     for (const side of both) {
       const x = side * 5.79
-      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xb5a58c)
+      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xbfb29d)
       box(x, 1.06, 70.26, 0.085, 0.056, 10.2, 0xa79073)
       for (let i = 0; i <= 9; i++) {
         const z = 65.18 + i * 1.13
         if (i < 9) box(side * 5.68, 1.1, z + 0.565, 0.167, 3.12, 1.122, infill)
-        box(x + side * 0.031, 4.19, z, 0.142, 1.36, 0.074, frame)
-        box(x, 1.08, z, 0.074, 3.15, 0.043, 0xaa977f)
+        box(x + side * 0.031, 4.19, z, 0.142, 1.36, 0.074, shadow)
+        box(x, 1.08, z, 0.074, 3.15, 0.06, 0x998875)
       }
-      for (const h of [4.23, 4.83, 5.51]) box(x + side * 0.043, h, 70.26, 0.165, 0.061, 10.22, frame)
+      // A73764X x2405–2471. The extra dips are clear in the lower
+      // lights only. Their continuation down the elevation is inferred.
+      for (let i = 0; i < 9; i++)
+        box(x + side * 0.005, 4.23, 65.18 + (i + 0.5) * 1.13, 0.074, 0.6, 0.036, shadow)
+      for (const h of [4.23, 4.83, 5.51]) box(x + side * 0.043, h, 70.26, 0.165, 0.061, 10.22, shadow)
       box(x, 0.02, 65.19, 0.25, 6.04, 0.23, frame)
       box(x, 0.02, 75.37, 0.25, 6.04, 0.21, frame)
     }
@@ -163,9 +167,9 @@ export function quayHall(scene: T.Scene) {
     box(0, 6.11, 70.27, width - 0.18, 0.15, 10.1, shadow)
     for (const side of both) {
       for (let j = 0; j < 27; j++)
-        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.105, 0xb69c77)
+        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x988771)
       for (let j = 0; j < 31; j++)
-        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0xb69c77)
+        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x988771)
     }
     box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, frame)
 

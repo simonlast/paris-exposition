@@ -6,17 +6,39 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { flightFloor } from '../src/model.ts'
-const stops = [
-  [-25.5, 42.4, -3, 90, 0],
-  [-28.6, 42, -2, 121, 3],
-  [-29.5, 43, 1.72, 143, -8],
-  [-33, 48, 1.72, 176, -13],
-  [-37, 53, 1.72, 244, -6],
-  [-53, 47, 1.72, 238, -15],
-  [-72, 47, -2, 198, -4],
-  [-96, 38, -2, 149, -5],
-  [-114, 27, -1, 133, -3],
-]
+const routes = {
+  west: [
+    [-25.5, 42.4, -3, 90, 0],
+    [-28.6, 42, -2, 121, 3],
+    [-29.5, 43, 1.72, 143, -8],
+    [-33, 48, 1.72, 176, -13],
+    [-37, 53, 1.72, 244, -6],
+    [-53, 47, 1.72, 238, -15],
+    [-72, 47, -2, 198, -4],
+    [-96, 38, -2, 149, -5],
+    [-114, 27, -1, 133, -3],
+  ],
+  // Sweep the full table and both near legs in each light. The decks
+  // have a 1:10 berth angle. Stay in the open aisle at seated groups.
+  oak: [
+    [-96.54, 58.925, -3.58, 66, -17],
+    [-95.34, 58.805, -3.58, 53.14, -21],
+    [-94.14, 58.685, -3.58, 29, -23],
+  ],
+  yellow: [
+    [-117.927, 61.526, -3.71, 64, -18],
+    [-116.727, 61.406, -3.71, 50.42, -22],
+    [-115.527, 61.286, -3.71, 26, -20],
+  ],
+  north: [
+    [-34, -47, -3.7, 44, -4],
+    [-32, -47, -3.7, 29, -4],
+    [-30, -47, -3.7, 9, -5],
+  ],
+}
+const route = process.argv[2] || 'west'
+assert.ok(Object.hasOwn(routes, route))
+const stops = routes[route]
 const samples = 20
 const path = stops
   .slice(1)
@@ -65,7 +87,7 @@ try {
       overlay.height = 600
       const ink = overlay.getContext('2d')
       const highlight = ink.createImageData(960, 600)
-      const worst = Array(9).fill(-1)
+      const worst = Array(1 + (path.length - 1) / samples).fill(-1)
       const pixels = new Uint8Array(960 * 600 * 4)
       for (const backwards of [false, true]) {
         for (let j = 0; j < path.length; j++) {
@@ -132,7 +154,7 @@ try {
     },
     { path, samples },
   )
-  const out = '.test/west-roundtrip'
+  const out = '.test/' + route + '-roundtrip'
   mkdirSync(out, { recursive: true })
   writeFileSync(out + '/differences.png', Buffer.from(result.errors, 'base64'))
   writeFileSync(out + '/views.jpg', Buffer.from(result.preview, 'base64'))
