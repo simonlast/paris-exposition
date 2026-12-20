@@ -29,11 +29,7 @@ try {
   const forms = decodeGilding(
     gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength),
   )
-  // The CPU build needs sign planes but does not rasterize the canvas labels.
   globalThis.window = {}
-  globalThis.document = {
-    createElement: () => ({ getContext: () => ({ fillText() {}, fillRect() {}, strokeRect() {} }) }),
-  }
   const { district: build } = await mod('district')
   const full = new T.Scene()
   const { updateLamps } = build(full, m, new T.Texture(), forms)

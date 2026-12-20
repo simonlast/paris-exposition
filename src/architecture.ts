@@ -15,7 +15,6 @@ import {
   dark,
   gold,
   glass,
-  sign,
   relief,
   pick,
   zinc,
@@ -166,7 +165,6 @@ function pavilion(p: Place) {
       box(x, h - 1, z, 3.4, 0.4, 3.4, stone)
       box(x, h - 0.63, z, 3.1, 0.64, 3.1, gold)
     }
-    if (n === 4) sign('EXPOSITION   •   1925', 0, h - 1.6, 0, 21, 2.8, 180)
     return
   }
   if (kind === 'fountain' || kind === 'pool') {
@@ -206,7 +204,6 @@ function pavilion(p: Place) {
       box(x, 0, 0, 1.5, 3, d + 0.2, dark)
       box(x, H, 0, 4, 1.1, d, stone)
     }
-    sign('VILLAGE FRANÇAIS', 0, 5, -d / 2 - 0.31, 7.3, 1.12, 180)
     return
   }
   const low = ['hotel', 'maitrise', 'poland', 'ussr', 'tourism', 'chalet', 'japan'].includes(kind)
@@ -334,20 +331,6 @@ function pavilion(p: Place) {
         box(i * w * 0.48, 0, j * d * 0.48, 2.6, h + 2, 2.6, c)
         box(i * w * 0.48, h + 1.88, j * d * 0.48, 3.1, 0.51, 3.1, stone)
       }
-  }
-  if (
-    ['62', '64', '67', '75', '76', '83', '84', '16', '17', '37', '40', '14', '15', '66'].includes(ref)
-  ) {
-    const face = p.z > 0 ? (p.x < 0 ? 90 : -90) : p.z < -187 ? 0 : 180
-    sign(
-      p.name.split(' · ')[0].toUpperCase(),
-      Math.sin((face * Math.PI) / 180) * (w / 2 + 0.15),
-      height - 0.94,
-      Math.cos((face * Math.PI) / 180) * (d / 2 + 0.15),
-      Math.min(8, (face % 180 ? d : w) * 0.77),
-      0.94,
-      face,
-    )
   }
 }
 export function architecture() {

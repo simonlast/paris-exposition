@@ -3,6 +3,7 @@
 export interface RenderProbe {
   begin(stage: string, context?: WebGL2RenderingContext): void
   end(): void
+  mark?(part: string): void
   frame(): void
   present(calls: number, triangles: number): void
 }

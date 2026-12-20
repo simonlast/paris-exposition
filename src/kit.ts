@@ -178,33 +178,6 @@ export function beam(
     Math.atan2(dx, dz),
   )
 }
-const signs: T.Mesh[] = []
-const lettering = new Map<string, T.MeshBasicMaterial>()
-export function sign(text: string, x: number, y: number, z: number, w: number, h: number, angle = 0) {
-  if (!lettering.has(text)) {
-    const cvs = document.createElement('canvas')
-    cvs.width = 512
-    cvs.height = 80
-    const ctx = cvs.getContext('2d')!
-    ctx.fillStyle = '#273634'
-    ctx.fillRect(0, 0, 512, 80)
-    ctx.strokeStyle = ctx.fillStyle = '#fce0a1'
-    ctx.lineWidth = 3
-    ctx.strokeRect(3, 3, 506, 74)
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 48px Georgia'
-    ctx.fillText(text, 256, 56, 474)
-    const map = new T.CanvasTexture(cvs)
-    map.colorSpace = T.SRGBColorSpace
-    map.anisotropy = 4
-    lettering.set(text, new T.MeshBasicMaterial({ map }))
-  }
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), lettering.get(text))
-  mesh.position.set(x, y, z)
-  mesh.rotation.y = angle * rad
-  mesh.applyMatrix4(root)
-  signs.push(mesh)
-}
 // Lamps and sculpture recur in many reflection passes. The smaller
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
@@ -237,8 +210,6 @@ export function flush(scene: T.Scene, ground: T.Material) {
     }
     scene.add(mesh)
   }
-  if (signs.length) scene.add(...signs)
   bins.clear()
   palette.clear()
-  signs.length = 0
 }

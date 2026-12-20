@@ -414,7 +414,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [0.638, 5451, 4852],
     [6.277, 6755, 4615],
   ]) {
-    visible('Landing fence', [x, 0.763, 0], u, v, 24)
+    visible('Landing fence', [x, x > 0 ? 0.763 * 0.91 : 0.763, 0], u, v, 24)
   }
   // Two bays west and four east. Sight a solid top rail and an open space
   // above the diagonal in every bay, without requiring a particular backdrop.
@@ -426,7 +426,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [4.03, 6268, 4658],
     [5.27, 6545, 4602],
   ]) {
-    visible('Landing fence', [u, 0.98, 0], x, y, 35)
+    visible('Landing fence', [u, u > 0 ? 0.98 * 0.91 : 0.98, 0], x, y, 35)
     const gap = at('Landing fence', u, 0.71, 0)
     assert.ok(!first(camera.position, gap), 'Filled railing at ' + x)
   }

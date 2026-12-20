@@ -27,17 +27,24 @@ export function district(
 ) {
   probe?.begin('city')
   bridge(scene)
+  probe?.mark?.('bridge')
   const capitalMeshes: T.Mesh[] = []
   const updateLamps = bridgeLights(scene, capitalMeshes)
+  probe?.mark?.('lamps')
   architecture()
+  probe?.mark?.('architecture')
   britishLantern(scene)
   britishBanners(scene)
   britishSide(scene)
+  probe?.mark?.('Britain')
   pomoneGarden(scene, leaves, finishes.stucco)
   pomone(scene, finishes, leaves)
+  probe?.mark?.('Pomone')
   const advanceTrees = landscape(scene, leaves, finishes.bank)
+  probe?.mark?.('landscape')
   quayHall(scene)
   flush(scene, finishes.bank)
+  probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
   let canopy: ReturnType<typeof canopyFinish> | undefined
@@ -132,11 +139,15 @@ export function district(
           )
     }
   })
+  probe?.mark?.('materials')
   probe?.end()
   probe?.begin('street')
   pylon(scene, finishes.stucco, gilding)
+  probe?.mark?.('pylon')
   const passage = quay(scene, finishes.stucco, finishes.landingSky)
+  probe?.mark?.('quay')
   const reflectStreet = street(scene, finishes)
+  probe?.mark?.('arcades')
   probe?.end()
 
   return { updateLamps, advanceTrees, reflectStreet, passage, capitalMeshes }

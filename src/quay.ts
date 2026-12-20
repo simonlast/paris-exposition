@@ -308,14 +308,53 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     const path = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)))
     rail.add(new T.TubeGeometry(path, segments, r, 7))
   }
-  function bar(a: number, b: number, c: number, d: number, r: number) {
-    tube(
-      [
-        [a, b, 0],
-        [c, d, 0],
-      ],
-      r,
-    )
+  // A continuous rising strap with a short jog, and finer returns.
+  // A flat section lets the opposed edges catch different amounts of
+  // direct sun. Rol resolves the visible widths, not the hidden depths.
+  function strap(path: T.Vector2[], width: number, depth: number) {
+    const last = path.length - 1
+    const edges = path.slice(1).map((p, i) => {
+      const d = p.clone().sub(path[i]).normalize()
+      return new T.Vector2(-d.y, d.x)
+    })
+    const cuts = path.map((_, i) => {
+      const a = edges[Math.max(0, i - 1)]
+      const b = edges[Math.min(i, last - 1)]
+      return a
+        .clone()
+        .add(b)
+        .divideScalar(1 + a.dot(b))
+    })
+    // A narrow arris on the broad band. Both ends of the thinner
+    // returns terminate inside the broad band or a post.
+    const w = width / 2
+    const d = depth / 2
+    const c = 0.002
+    const rim =
+      last === 1
+        ? [
+            [-w, d],
+            [w, d],
+            [w, -d],
+            [-w, -d],
+          ]
+        : [
+            [c - w, d],
+            [w - c, d],
+            [w, d - c],
+            [w, c - d],
+            [w - c, -d],
+            [c - w, -d],
+            [-w, c - d],
+            [-w, d - c],
+          ]
+    for (let side = 0; side < rim.length; side++) {
+      rail.patch(last, 1, (u, v) => {
+        const i = Math.round(u * last)
+        const [offset, z] = rim[(side + v) % rim.length]
+        return [path[i].x + offset * cuts[i].x, path[i].y + offset * cuts[i].y, z, 1]
+      })
+    }
   }
   // The curls fall outside the uprights in Rol 751. Start inside the
   // end of the rail, taper into the loop and close the cut end.
@@ -340,7 +379,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     const { position, normal } = coil.attributes
     for (let j = 0; j <= 24; j++) {
       const p = path.getPointAt(j / 24)
-      const radius = 0.0135 + 0.0175 * (1 - T.MathUtils.smoothstep(j, 0, 12))
+      const radius = 0.0135 + 0.0225 * (1 - T.MathUtils.smoothstep(j, 0, 12))
       for (let k = 8 * j; k < 8 * j + 8; k++) {
         position.setXYZ(
           k,
@@ -356,12 +395,18 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   }
   function fence(start: number, end: number, bays: number) {
     const w = (end - start) / bays
-    bar(start - 0.008, 0.98, end + 0.008, 0.98, 0.033)
+    tube(
+      [
+        [start - 0.008, 0.98, 0],
+        [end + 0.008, 0.98, 0],
+      ],
+      0.036,
+    )
     curl(start, -1)
     curl(end, 1)
     for (let i = 0; i <= bays; i++) {
       const x = start + w * i
-      rail.block(x, -0.008, 0, 0.05, 0.988, 0.049, 0.003)
+      rail.block(x, -0.008, 0, 0.032, 0.988, 0.044, 0.002)
       rail.block(x, -0.008, 0, 0.074, 0.08, 0.073, 0)
       // Two braces in the short run, three in the longer one. Their
       // lower ends bear on the coping on the landward side of the rail.
@@ -369,22 +414,24 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
         tube(
           [
             [x, 0, 0.22],
-            [x, 0.355, 0.008],
+            [x, 0.355, 0.004],
           ],
-          0.019,
+          0.015,
         )
       if (i === bays) continue
-      const a = x + w * 0.445,
-        b = x + w * 0.555
-      bar(x, 0.055, a, 0.501, 0.016)
-      bar(a - 0.003, 0.501, b + 0.003, 0.497, 0.016)
-      bar(b, 0.497, x + w, 0.955, 0.016)
-      bar(x, 0.955, a, 0.501, 0.0065)
-      bar(b, 0.497, x + w, 0.055, 0.0065)
+      const a = new T.Vector2(x + w * 0.445, 0.501)
+      const b = new T.Vector2(x + w * 0.555, 0.497)
+      strap([new T.Vector2(x, 0.055), a, b, new T.Vector2(x + w, 0.955)], 0.025, 0.032)
+      strap([new T.Vector2(x, 0.955), a], 0.007, 0.016)
+      strap([b, new T.Vector2(x + w, 0.055)], 0.007, 0.016)
     }
   }
   fence(-2.885, -0.964, 2)
+  // The longer rail in 751 stands lower above its seat. The eight
+  // centimetres of difference are measured at the top, not the coping.
+  const long = rail.parts.length
   fence(0.97, 5.945, 4)
+  for (const part of rail.parts.slice(long)) part.scale(1, 0.91, 1)
   // The post sits slightly east of the opening centre in Rol 751.
   // Leave the coping joints and both rail runs at their surveyed marks.
   const offset = 0.092

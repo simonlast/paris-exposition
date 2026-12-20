@@ -1,0 +1,75 @@
+// Profile CPU construction independently of image decode, shader compile
+// and first draw. Each sample gets a fresh scene and module-level state.
+// npm run perf remains the end-to-end startup gate.
+import { createServer } from 'vite'
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { summary } from './budgets.mjs'
+
+const server = await createServer({
+  server: { host: '127.0.0.1', watch: null, hmr: false },
+  logLevel: 'error',
+})
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  await server.listen()
+  const samples = []
+  for (let i = 0; i < 9; i++) {
+    const page = await browser.newPage()
+    try {
+      await page.route('**/build.html', (r) =>
+        r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }),
+      )
+      await page.goto(server.resolvedUrls.local[0] + 'build.html')
+      samples.push(
+        await page.evaluate(async () => {
+          const row = {}
+          let previous, start, section
+          window.renderProbe = {
+            begin(name) {
+              section = name
+              previous = start = performance.now()
+            },
+            mark(part) {
+              const now = performance.now()
+              row[section + ' / ' + part] = now - previous
+              previous = now
+            },
+            end() {
+              row[section] = performance.now() - start
+            },
+          }
+          const [{ Scene }, { district }, { streetMaterials }, { loadGilding }, { foliageTexture }] =
+            await Promise.all([
+              import('/node_modules/three/build/three.module.js'),
+              import('/src/district.ts'),
+              import('/src/streetMaterials.ts'),
+              import('/src/gilding.ts'),
+              import('/src/foliage.ts'),
+            ])
+          const [m, g, t] = await Promise.all([streetMaterials(), loadGilding(), foliageTexture()])
+          const scene = new Scene()
+          district(scene, m, t, g)
+          if (
+            !scene.getObjectByName('Western passage') ||
+            !scene.getObjectByName('North landing bollard')
+          )
+            throw Error('Incomplete district')
+          return row
+        }),
+      )
+    } finally {
+      await page.close()
+    }
+  }
+  const rows = {}
+  for (const key of Object.keys(samples[0])) {
+    const { p50, max } = summary(samples.map((row) => row[key]))
+    rows[key] = { median: +p50.toFixed(2), max: +max.toFixed(2) }
+  }
+  assert.ok(rows.city && rows.street && rows['city / bridge'] && rows['street / quay'])
+  console.table(rows)
+} finally {
+  await browser.close()
+  await server.close()
+}
