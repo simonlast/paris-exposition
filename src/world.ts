@@ -157,6 +157,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
+  // Geometry is static. Wind and water use uniforms, and lamp selection
+  // updates instance buffers. Mirrors share the same world transforms.
+  // A moving scene node must update its own branch before the first pass.
+  scene.updateMatrixWorld(true)
+  scene.matrixWorldAutoUpdate = false
   const updateShadow = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -224,7 +229,11 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
       detailSun.update(renderer, scene, sun)
       probe?.end()
     }
-    if (updateShadow(v, !!lens)) renderer.shadowMap.needsUpdate = true
+    if (updateShadow(v, !!lens)) {
+      sun.updateMatrixWorld()
+      sun.target.updateMatrixWorld()
+      renderer.shadowMap.needsUpdate = true
+    }
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds

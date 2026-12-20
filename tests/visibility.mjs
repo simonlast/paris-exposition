@@ -1,5 +1,5 @@
-// Compare identical, frozen world views with and without static instance
-// trimming. Only this test server instruments the scene and its draw hooks.
+// Compare each frozen view to a fresh world transform traversal with
+// untrimmed batches. Only this server instruments the scene and draw hooks.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -12,6 +12,11 @@ const server = await createServer({
       name: 'measure-visibility',
       enforce: 'pre',
       transform(source, id) {
+        if (id.endsWith('/src/world.ts'))
+          return source.replace(
+            'scene.matrixWorldAutoUpdate = false',
+            'window.testScene = scene;scene.matrixWorldAutoUpdate = false',
+          )
         if (id.endsWith('/src/renderer/staticBatches.ts') || id.endsWith('/src/renderer/groundRows.ts'))
           return source.replace(
             'mesh.onBeforeRender =',
@@ -59,6 +64,7 @@ try {
     const hooks = window.batches.map((m) => m.onBeforeRender)
     const empty = () => {}
     function capture(cam, enabled) {
+      window.testScene.matrixWorldAutoUpdate = !enabled
       window.batches.forEach((mesh, i) => (mesh.onBeforeRender = enabled ? hooks[i] : empty))
       const lens = cam.id ? cam : undefined
       // Force a fresh mirror and LOD pass on both sides.
@@ -71,8 +77,10 @@ try {
       return { ...count, pixels }
     }
     return cameras.map((cam) => {
-      const a = capture(cam, false),
-        b = capture(cam, true)
+      // Capture the optimized view first. A forced update at the new
+      // camera could otherwise conceal a stale shadow transform.
+      const b = capture(cam, true),
+        a = capture(cam, false)
       let mismatch = 0
       for (let i = 0; i < a.pixels.length; i += 4)
         if (
