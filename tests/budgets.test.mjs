@@ -80,3 +80,31 @@ test('The river gate uses the same completion and pacing targets without street-
   data.frames[42].gpu = { contact: 2 }
   assert.throws(() => evaluateWhole(data, 'River flight'), /GPU frame query/)
 })
+
+test('Occluded river frames count for pacing and totals but have no river samples', () => {
+  for (const [report, run] of [
+    [trace(), evaluate],
+    [wholeTrace(), evaluateWhole],
+  ]) {
+    const frame = report.frames[42]
+    delete frame.cpu.river
+    delete frame.gpu.river
+    assert.throws(() => run(report), /samples/)
+    frame.riverSubmitted = true
+    assert.throws(() => run(report), /samples/)
+    frame.riverSubmitted = false
+    const { timing } = run(report)
+    assert.equal(timing['CPU river'].count, 179)
+    assert.equal(timing['frame interval'].count, 179)
+    if (run === evaluate) assert.equal(timing['GPU river'].count, 179)
+    assert.equal(timing[run === evaluate ? 'GPU pass sum' : 'GPU frame'].count, 180)
+    frame.gpu.river = 0
+    assert.throws(() => run(report), /Unexpected river/)
+    for (const f of report.frames) {
+      f.riverSubmitted = false
+      delete f.cpu.river
+      delete f.gpu.river
+    }
+    assert.throws(() => run(report), /samples/)
+  }
+})

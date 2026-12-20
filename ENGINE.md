@@ -32,6 +32,8 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 
 ## Reusable scene measurements
 
+Use [local displacement checks](research/offsets.md) to locate residuals after a pose fit. They report panel coordinates and signed offsets without changing the registrations. See [the 38 M22 measurements](research/reviews/M22-measurements.md) for an example.
+
 `npm run compare -- --west` records both river comparisons, five detail pairs and nine fixed explorer cameras. Set `COMPARE_DIR` to preserve the evidence for a review. After building, run `npm run test:scorecard` to exercise the study at desktop and phone sizes. The scorecard and critique data are loaded separately from the walk.
 
 [projection.ts](src/scoring/projection.ts) projects an indexed mesh and its marked cross-sections through a registered lens. [metrics.ts](src/scoring/metrics.ts) accepts binary masks or point arrays, independently of the subject. A new subject needs a trace, named observations, a justified tolerance and mesh landmarks. Declare the image extent once for both masks. Keep a separate holdout view and record independently judged scores. Never replace the raw score with a post-alignment result.
@@ -81,6 +83,12 @@ The [SIGGRAPH 2025 idTech lighting talk](https://advances.realtimerendering.com/
 [budgets.mjs](tests/budgets.mjs) defines the exact ceilings. Reference hardware is Apple M5, Chrome at 1440 × 900 and DPR 1. Target 60 fps. The test rejects under 57 fps, frame intervals above 21 ms at p95 or 34 ms at p99, CPU submission above 6 ms at p95, and a median GPU pass sum above 16.7 ms. It also limits individual passes, startup stages, draw calls and submitted triangles. The 95th percentile ceilings for the DELZA approach are 900 calls and 4 million triangles across all passes.
 
 [renderProbe.mjs](tests/renderProbe.mjs) runs only under Playwright. It collects asynchronous WebGL timer queries and CPU durations. The frame interval measures successive drawing starts. Timer results include driver effects and pass boundaries. Their sum and the draw interval can differ substantially. Neither measures display or input-to-photon latency. Startup includes the first submission separately from steady walking. Network time is recorded without a hardware budget. Unavailable timers, disjoint events or missing required samples fail the benchmark. CI checks the budget logic using synthetic traces. The real timings require the reference machine.
+
+### Checking transitions across the bridge
+
+Run `node tests/riverTransitions.mjs` after changing mirror culling or capture order. It compares all pixels across 21 views of two freshly loaded worlds. One renders the river regardless of deck occlusion. The other uses the normal visibility checks. The first window capture can see water inside a reflection even where no water is visible from the eye. Comparing only the current main camera can miss that dependency.
+
+The approach can now include frames without a river submission. The probe records whether the river pass started. Stage percentiles count only submissions. Pacing and pass sums use every frame. An interrupted timer or a trace with no river samples still fails.
 
 ### Interpreting the two walk profiles
 

@@ -30,6 +30,18 @@ export function summary(values) {
   return { count: sorted.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) }
 }
 const stages = ['windows', 'river', 'scene', 'contact']
+// The deck can hide the river during part of the approach. Time the
+// submitted mirrors only, keeping every frame in the pacing and sum gates.
+// A missing timer after a begin event is still an incomplete trace.
+function submissions(walk, stage) {
+  if (stage !== 'river') return walk
+  return walk.filter((frame) => {
+    if (frame.riverSubmitted !== false) return true
+    if ('river' in frame.cpu || 'river' in frame.gpu) throw Error('Unexpected river sample')
+    return false
+  })
+}
+
 function profile(report, route = 'DELZA approach') {
   const { frames, start, end, disjoint } = report
   if (disjoint) throw Error('GPU timer reset during measurement')
@@ -42,7 +54,7 @@ function profile(report, route = 'DELZA approach') {
     triangles: summary(walk.map((x) => x.triangles)),
   }
   for (const stage of stages) {
-    timing['CPU ' + stage] = summary(walk.map((f) => f.cpu[stage]))
+    timing['CPU ' + stage] = summary(submissions(walk, stage).map((f) => f.cpu[stage]))
   }
   const startup = {
     ...report.startup,
@@ -63,7 +75,7 @@ function checkLimits(timing, limits) {
 export function evaluate(report) {
   const { walk, timing, startup } = profile(report)
   for (const stage of stages) {
-    const values = walk.map((f) => f.gpu[stage])
+    const values = submissions(walk, stage).map((f) => f.gpu[stage])
     if (!values.some((t) => t > 0)) throw Error('No GPU timings for ' + stage)
     timing['GPU ' + stage] = summary(values)
   }

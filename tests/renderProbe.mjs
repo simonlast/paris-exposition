@@ -33,11 +33,12 @@ export function installProbe(mode = 'passes') {
   window.renderProbe = {
     frame() {
       collect()
-      current = { time: performance.now(), cpu: {}, gpu: {} }
+      current = { time: performance.now(), cpu: {}, gpu: {}, riverSubmitted: false }
       if (whole && gl) beginQuery()
     },
     begin(label, context) {
       stage = label
+      if (current && label === 'river') current.riverSubmitted = true
       // In an isolation run, keep CPU timing for every stage but open
       // a GPU query only at the selected label (or never for 'none').
       if (context && (whole || mode === 'passes' || mode === label)) {
