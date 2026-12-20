@@ -10,6 +10,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M43–M44 · Glass, lettering and the west shell
+
+- [x] Register the [three folded groups](research/reviews/M44-pomone.md) on the two plates. Grade geometry separately from the finish. Preserve 121 identifiable sheets.
+- [x] Test the [DELZA inlay](research/reviews/M44-delza.md) from the plate and at grazing incidence. Remove the first L’Acropole cube draw during walks.
+- [x] Taper the [west shell](research/bridge-survey/cartouche/fan.md) against two native details. Check for a gap and exposed lip supports.
+- [x] Rebuild and verify daylight, shelter and three walk probes. Test geometry, glass motion and both browser journeys.
+- [ ] M45. Resolve the broad right crescent and the upper folds, check the depth of the gallery waves, measure the transverse marks on the shell. Recheck the two bridge views and both sides of the gallery.
+- [ ] Close M5 performance gaps and reach the independent technical and visual thresholds on each full scene. None accepted.
+
 ### M42 · Pomone entrance, P08
 
 [Live M41](https://simonlast.org/paris-exposition/index.html?v=37f9c98b043b) · [Review and controls](research/reviews/M42-pomone.md)

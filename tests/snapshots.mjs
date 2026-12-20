@@ -7,6 +7,8 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  bronzeFan: '0,-21.92,1.34,2.5,123,8,1,-1,explore',
+  bronzeFront: '0,-21.76,2.3,2.62,85,6,1,-1,explore',
   pomoneFolds: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,7,0.495,0.452',
   delzaInlay: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,7,0.427,0.66',
   delzaWalk: '0,11.25,-4.56,1.72,0,28,0,-1,explore',

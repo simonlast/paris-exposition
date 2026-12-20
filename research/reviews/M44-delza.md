@@ -16,3 +16,12 @@ At native y1261 the five dark centres read approximately x1007, 1059, 1091, 1124
 The comparison above uses x861 y1078 w474 h356 from the native scan and the same camera cut rendered at 1280 × 950 then resized to 474 × 356. Convert to grayscale and subtract Gaussian blur σ8 px from σ1.4 px before Pearson correlation over native x987–1200 y1184–1316 inclusive. No registration search. This measures position and contrast together, with limited sensitivity to terminals. Visual judgement at the registered station and the 71.5° oblique governs. I grade D3 at 3.45/4 for fit and 3.1/4 for appearance. The wire is more consistently bright and the enamel more even than on the autochrome.
 
 The enamel mesh has 10,354 triangles including its turned edge, replacing the 64,000-triangle front and separate side wall. Subdividing long edges to 35 mm keeps the daylight samples local. No material or rendering pass was added. Regenerate with `npm run daylight`, verify with `node --test tests/matches.test.mjs`, and inspect A45530 and both near approaches. Current matched and oblique stills show no visible triangular shading patches. This does not test temporal shimmer.
+
+## Repeat the check
+
+```sh
+COMPARE_IDS=A45530 COMPARE_DIR=.test/inlay node tools/compare.mjs --raw
+.venv/bin/python research/delza-inlay.py .test/inlay/A45530-inlay.png
+```
+
+This production control uses the exact double-size rectangle, 948 × 712. On the integrated scene the score was .8808. The ten measured centres were within .77 native pixels of the tracing. Two other readers graded D3 at 3.35/3.2 and 3.45/3.15 for technical and aesthetic quality. They flagged excess glint on L/Z and weak separation at the A crossbar on foot.

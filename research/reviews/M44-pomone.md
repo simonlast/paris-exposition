@@ -70,3 +70,22 @@ In M43 the eight radial groups overlap at the high arch. H1 traces individual ri
 These are local A47152S correlations on x265–362 y85–168. Use the four source and 1280 × 950 render corners from `research/pomone-score.py`, rectify grayscale to 1068 × 870 with bicubic sampling and subtract Gaussian blurs with the listed sigmas before clipping to the window. No exposure fit or shift search. The existing `--against` controls improve from .271 to .629 for scales, .308 to .593 for upper cup and .093 to .370 for shoulder, with no regional regression. The shoulder still loses broad shape agreement at 7 cm (.686 to .650 in `--layers`). The scales have 1.63× source detail contrast and the smooth fields behind the bright cuts look too regular.
 
 **Prefer H6.** Of 468 rays from the A47152S station to nine equal-interval midpoints on each of the 52 new ridges, six meet a rail first. None are completely hidden. The new test samples both ends of nine crests through the built glass and lead. With `python3 tools/pomone.py` and `node --test tests/pomoneGlazing.test.mjs`, all 17 checks pass. The 121 pane IDs are unchanged. Outlines 8, 10, 79, 94, 95, 96 and 102 change. The substrate covers 18.59765 m². The isolated assembly uses 49,884 triangles, up 139, with no new material or draw.
+
+## Pomone · H6 independent visual review
+
+**Prefer H6 to the M43 Mix.** I contributed to the four left crescents present in both variants. This judgement concerns the new work to their right. It covers the two registered entrance photographs, the native crop, an eye-height stair view, a near upward view and the oblique from across the stair. There is no moving-frame evidence in this set.
+
+| Assembly | Technical /4 | Aesthetic /4 | Principal visual difference |
+|---|---:|---:|---|
+| M42 | 2.8 | 2.65 | Short rays converge on isolated bright centres. The sloping lead bisects the large right shoulder and the tips poke outside it. |
+| M43 Mix | 3.0 | 2.85 | The four left units and outside return are clearer. In the nested field right of centre the order of larger and smaller shapes still breaks down. |
+| H2 | 3.2 | 2.95 | More convincing lower turn. The broad tip leaks past the diagonal, especially when looking up. |
+| H6 | 3.4 | 3.15 | The taller upper crescent opens down, the shallow strip crosses below it and the lower cup sweeps up to the diagonal. These shapes survive foreshortening. |
+
+The A47152S and A47153S exposures both show a narrow diagonal passing outside the right tooth group. The repositioned bar and shortened teeth in H6 correct a real silhouette error. From the near stair the thin tips now sit within the pane, with a clear change of curvature from the upper to the lower row. In the oblique view the broad plain pane to the right remains more conspicuous than in the originals. The downward ends of the smaller crescents still look abruptly clipped. From the walk the broad circles, separating strokes and letter rails dominate. This is a strong local improvement and a smaller whole-window change.
+
+The fixed paired shape score over x272–349 y100–159 cm changes from .383/.510/.659 in M42 to .384/.510/.659 in Mix and .758/.803/.838 in H6 at 1.4/3.2/7 cm. Widening to x260–365 y87–177 gives .241/.469/.647 in Mix and .627/.707/.747 in H6. Over the complete transom M42 .171/.308/.403 moves to Mix .181/.317/.405 and H6 .197/.328/.409. The four left groups are unchanged to three decimals. The distant right return still trails M42 at 7 cm, .267 vs .303. These angles corroborate placement. The depth remains inferred. Both source plates informed the study.
+
+No clear blocker in these stills. The next large gain would come from joining the isolated lower cells to their neighbours, checking the plain right shoulder against the paired sources and restoring finer outlines visible between clusters. The dark interlocking centre and the raised pale teeth read as separate layers from the oblique. I would keep their current depth until a close profile or independent photograph supports a change.
+
+Running the paired scale checks on the integrated build confirmed whole-field .197/.328/.409. Agreement of the two scans themselves was .935/.974/.982. On the large right crescent broad agreement fell from .099 to .028. This is still an open objection to the shape despite better small details. Do not use the restricted H6 scores as the score for the complete panel.
