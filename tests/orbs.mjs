@@ -75,7 +75,8 @@ try {
     // On the bridge side the same British entrance must be discoverable.
     for (const [x, z, expected] of [
       [22, -63, true],
-      [28, -69, false],
+      [28, -69, true],
+      [28, -65, false],
     ]) {
       const front = matches.find((m) => m.id === 'A45534')
       await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI)

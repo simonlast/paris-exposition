@@ -30,7 +30,7 @@ export type Place = (typeof places)[number]
 export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
 // Permanent footprints follow the skew of the Seine. See research/survey.md.
-// Only the centres and bearing change. Retain the existing square plinths.
+// The west elevation constrains the width independently of the centres.
 export const pylons = [
   [-24.455, -63.84],
   [24.46, -68.885],
@@ -39,8 +39,8 @@ export const pylons = [
 ].map(([x, z]) => ({
   x,
   z,
-  w: 5.7,
-  d: 5.7,
+  w: 3.6,
+  d: 3.6,
   h: 17,
   rot: (z < 0 ? 180 : 0) - Math.atan(0.1) / rad,
 }))
@@ -155,15 +155,16 @@ export function walkable(x: number, z: number) {
   }
   const ax = Math.abs(x),
     az = Math.abs(z)
-  // The rail continues past the slanted riverbank. Keep 28 cm clear of
-  // its 77 cm pedestals in a straight line so walkers slide past the lamps.
+  // The rail continues past the slanted riverbank. Keep 25.5 cm clear of
+  // its 82 cm shafts in a straight line so walkers slide past the lamps.
   const shoulder = 0.28
-  if (az < 70.35 && Math.abs(ax - 19.78) < 0.77 / 2 + shoulder) return false
-  // The end lamps stand inboard on their own 32 cm radius plinths.
-  if ((ax - 19) ** 2 + (az - 58) ** 2 < (0.32 + shoulder) ** 2) return false
+  if (az < 70.35 && Math.abs(ax - 19.78) < 0.82 / 2 + 0.255) return false
+  // The end lamps sit on square plinths wider than the parapet.
+  if (Math.abs(ax - 19.78) < 1.07 + shoulder && Math.abs(az - 55.9) < 1.07 + shoulder) return false
   const river = Math.abs(z - banks(x))
   const apronX = (x - (z - 56) * 0.1) / Math.sqrt(1.01)
-  if (apronX > -53.3 && apronX < -24.7 && z > 0 && river < 79) return false
+  if (apronX > -92.3 && apronX <= -65.3 && z > 0 && river < 67.4) return false
+  if (apronX > -65.3 && x < -19.9 && z > 0 && river < 73.9) return false
   if (river < 58 && ax > 19.25 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z)
@@ -171,6 +172,13 @@ export function walkable(x: number, z: number) {
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
   return !places.some((p) => inside(p, x, z))
+}
+// Fly low over the western arm of the river. Stop horizontal
+// travel at the embankment instead of teleporting the camera up.
+export function flightFloor(x: number, z: number) {
+  if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  if (x < -21 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -5.35
+  return 1.7
 }
 export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
 export type Stop = View & { name: string; zone: string; ref: string; photo: string; note: string }
@@ -314,6 +322,12 @@ export const stops = [
 export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =>
   Math.hypot(a.x - b.x, a.z - b.z)
 export function approach(p: Place): View {
+  if (p.kind === 'boat') {
+    const x = p.x + 3
+    return p.x > -60
+      ? { x, z: 79.3, y: 1.72, yaw: -13, pitch: -16 }
+      : { x, z: (x > -92 ? 68 : 59) + banks(x), y: 1.72, yaw: -42, pitch: -27 }
+  }
   const angle = Math.atan2(-p.x, Math.abs(p.x) < 65 ? -p.z : 100 - p.z)
   for (const offset of [12, 6, 2])
     for (let i = 0; i < 40; i++) {

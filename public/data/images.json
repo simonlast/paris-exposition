@@ -341,7 +341,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "10 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/exposition-des-arts-decoratifs-rive-gauche-avec-les-trois-peniches-poiret-le-manege-de-la-vie-parisienne-et-les-montagnes-russes/617a7a42cf8b8968b3379f2b"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/exposition-des-arts-decoratifs-rive-gauche-avec-les-trois-peniches-poiret-le-manege-de-la-vie-parisienne-et-les-montagnes-russes/617a7a42cf8b8968b3379f2b",
+  "scan": [
+   2560,
+   1900
+  ]
  },
  {
   "id": "A45418",

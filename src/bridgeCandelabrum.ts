@@ -1,0 +1,1036 @@
+import { smooth } from './geometry/normals.ts'
+import * as T from 'three'
+import { closeCity, reflectedCity } from './kit.ts'
+import { deck } from './model.ts'
+
+// Rol 751 (SW quadrant), checked against the silhouette in 753. For the
+// return of the lanterns, foliage, flutes and bronze group see Grandmont,
+// commons:File:0_Lampadaire_du_Pont_Alexandre_III_-_Ronde_des_amours.JPG.
+// Measurements relative to the deck are estimates. No photographic textures.
+type Detail = 0 | 1 | 2
+type Knot = [number, number, number, number, number?] // x,y,z,radius, optional second radius
+const tau = Math.PI * 2
+const { sin, cos } = Math
+const bronze = 0x594b42,
+  aged = 0x57473a,
+  high = 0x81674e,
+  glass = 0x9ea9a5
+const cast = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.7 })
+const pressed = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.126, metalness: 0.41 })
+const lime = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.83 })
+
+// Mip-filtered pitting and oxidation. Both meshes and instances sample
+// casting-local coordinates, so the texture is stationary in the mirrors.
+const grain = new Uint8Array(128 * 128 * 4)
+const pores = new T.DataTexture(grain, 128, 128)
+let seed = 751
+for (let i = 0; i < grain.length; i++) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+  grain[i] = seed >>> 24
+}
+pores.generateMipmaps = true
+pores.wrapS = pores.wrapT = T.RepeatWrapping
+pores.minFilter = T.LinearMipmapLinearFilter
+pores.magFilter = T.LinearFilter
+pores.needsUpdate = true
+for (const m of [cast, lime]) {
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.pores = { value: pores }
+    shader.vertexShader =
+      'varying vec3 vCasting;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvCasting=position;',
+      )
+    shader.fragmentShader =
+      'varying vec3 vCasting; uniform sampler2D pores;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
+      #include <color_fragment>
+      vec2 st=vCasting.xy+vCasting.z*vec2(.716,-.669);
+      vec3 pits=texture2D(pores,st*1.85).rgb-.5;
+      vec3 stain=texture2D(pores,st*.307).rgb-.5;
+      float age=texture2D(pores,st*.071).g-.5+stain.g*.53+pits.b*.51;
+      vec3 oxide=mix(diffuseColor.rgb,vec3(.056,.085,.071),smoothstep(.05,.57,age)*.85);
+      diffuseColor.rgb=mix(diffuseColor.rgb,oxide,metalness);
+      diffuseColor.rgb*=1.+(pits.r*.42+stain.b*.34+age*.47)*(.49+metalness);
+    `,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+      #include <normal_fragment_maps>
+      normal=normalize(normal+pits*.097+stain*.072);
+      roughnessFactor=clamp(roughnessFactor+age*.16+pits.g*.18,.22,1.);
+    `,
+        )
+  }
+}
+
+const axis = new T.Vector3(),
+  u = new T.Vector3(),
+  v = new T.Vector3(),
+  tone = new T.Color()
+const circles = new Map<number, Float64Array>()
+function circle(sides: number) {
+  let ring = circles.get(sides)
+  if (!ring) {
+    ring = new Float64Array(sides * 2)
+    for (let i = 0; i < sides; i++) {
+      ring[i * 2] = cos((tau * i) / sides)
+      ring[i * 2 + 1] = sin((tau * i) / sides)
+    }
+    circles.set(sides, ring)
+  }
+  return ring
+}
+
+// Loft rings along a variable section. Carry one tangent-plane axis along
+// the sweep so that narrow leaves keep their edge through an overturned tip.
+class Foundry {
+  p: Float32Array
+  c: Float32Array
+  index: Uint16Array
+  used = 0
+  written = 0
+  // Keep semantic cross-sections attached to the actual casting. Only
+  // measurement tools dereference these rings, after all pose transforms.
+  marks: Record<string, [number, number]> = {}
+  mark(id: string, ring: number, sides: number) {
+    this.marks[id] = [this.used / 3 + ring * sides, sides]
+  }
+  yaw = 0
+  constructor(detail: Detail, capacity: number) {
+    this.p = new Float32Array(3 * capacity)
+    this.c = new Float32Array(3 * capacity)
+    this.index = new Uint16Array(6 * capacity)
+    this.detail = detail
+    this.density = 0.25 * (1 << detail)
+  }
+  detail: Detail
+  density: number
+  sides(n: number) {
+    return Math.max(4, Math.round(n * this.density))
+  }
+  sweep(knots: Knot[], color: number, sides: number, flute = 0, amount = 0, angle = 0) {
+    tone.setHex(color)
+    const ring = circle(sides)
+    if (this.used + 3 * sides * knots.length > this.p.length)
+      throw Error('Section exceeds casting capacity')
+    const start = this.used / 3
+    const nx = cos(this.yaw),
+      nz = -sin(this.yaw)
+    for (let i = 0; i < knots.length; i++) {
+      const k = knots[i],
+        a = knots[i - 1] ?? k,
+        b = knots[i + 1] ?? k
+      axis.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
+      if (!i) u.set(Math.abs(axis.x) > 0.9 ? 0 : 1, 0, Math.abs(axis.x) > 0.9 ? 1 : 0)
+      v.crossVectors(axis, u).normalize()
+      u.crossVectors(v, axis)
+      const base = this.used / 3
+      for (let j = 0; j < sides; j++) {
+        const t = (tau * j) / sides + angle,
+          f = flute ? cos(t * flute) : 0
+        const w = (angle ? cos(t) : ring[2 * j]) * k[3] * (1 + amount * f),
+          d = (angle ? sin(t) : ring[2 * j + 1]) * (k[4] ?? k[3]) * (1 + amount * f)
+        const x = k[0] + u.x * w + v.x * d,
+          z = k[2] + u.z * w + v.z * d
+        const cursor = this.used
+        this.p[cursor] = x * nx - z * nz
+        this.p[cursor + 1] = k[1] + u.y * w + v.y * d
+        this.p[cursor + 2] = x * nz + z * nx
+        const wear = 1 + 0.17 * f
+        this.c[cursor] = tone.r * wear
+        this.c[cursor + 1] = tone.g * wear
+        this.c[cursor + 2] = tone.b * wear
+        this.used += 3
+        if (i) {
+          const a = base + j,
+            b = base + ((j + 1) % sides)
+          this.strip(a - sides, b - sides, a, a, b - sides, b)
+        }
+      }
+    }
+    // Close each casting, even the narrow ends seen from underneath.
+    const end = this.used / 3 - sides
+    for (let j = 1; j < sides - 1; j++) {
+      this.strip(start, start + j + 1, start + j, end, end + j, end + j + 1)
+    }
+  }
+  strip(a: number, b: number, c: number, d: number, e: number, f: number) {
+    const k = this.written
+    this.index[k] = a
+    this.index[k + 1] = b
+    this.index[k + 2] = c
+    this.index[k + 3] = d
+    this.index[k + 4] = e
+    this.index[k + 5] = f
+    this.written += 6
+  }
+  // The arms turn by exact quarter- or half-turns. Copy vertices, indices
+  // and colours, preserving the original ring order and the hand poses.
+  repeat(first: number, offset: number, count: number) {
+    const length = this.used - first,
+      n = this.written - offset
+    if (this.used + length * (count - 1) > this.p.length) throw Error('Arm exceeds casting capacity')
+    for (let j = 1; j < count; j++) {
+      const a = (tau * j) / count,
+        c = cos(a),
+        s = sin(a)
+      const ptr = this.used
+      this.c.set(this.c.subarray(first, first + length), ptr)
+      for (let i = first; i < first + length; i += 3) {
+        const x = this.p[i],
+          z = this.p[i + 2]
+        this.p[this.used++] = x * c + z * s
+        this.p[this.used++] = this.p[i + 1]
+        this.p[this.used++] = z * c - x * s
+      }
+      const base = (ptr - first) / 3
+      for (let k = offset; k < offset + n; k++) this.index[this.written++] = this.index[k] + base
+    }
+  }
+  turn(
+    x: number,
+    z: number,
+    profile: number[][],
+    color: number,
+    n: number,
+    flute = 0,
+    amount = 0,
+    angle = 0,
+  ) {
+    this.sweep(
+      profile.map(([y, r]) => [x, y, z, r]),
+      color,
+      n,
+      flute,
+      amount,
+      angle,
+    )
+  }
+  boss(x: number, y: number, z: number, r: number, h: number, d: number, col = bronze, n = 10) {
+    const path: Knot[] = []
+    const count = this.sides(n)
+    const rows = Math.max(3, Math.ceil(count * 0.6))
+    for (let i = 0; i <= rows; i++) {
+      const t = Math.PI * (i / rows - 0.5),
+        a = Math.max(0.03, cos(t))
+      path.push([x, y + h * sin(t), z, r * a, d * a])
+    }
+    this.sweep(path, col, count)
+  }
+  finish(mat: T.Material) {
+    const geom = new T.BufferGeometry()
+    const p = this.p.subarray(0, this.used),
+      index = this.index.subarray(0, this.written)
+    geom.setAttribute('position', new T.BufferAttribute(p, 3))
+    geom.setAttribute('color', new T.BufferAttribute(this.c.subarray(0, this.used), 3))
+    geom.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
+    geom.setIndex(new T.BufferAttribute(index, 1))
+    geom.userData.marks = this.marks
+    const mesh = new T.Mesh(geom, mat)
+    mesh.castShadow = mesh.receiveShadow = true
+    return mesh
+  }
+}
+
+// Uneven fluting swells across the pressed glass. Keep the ridges
+// shallow and smooth out individual ribs in the distant copy.
+function lantern(b: Foundry, g: Foundry, z: number, y: number, r: number, principal = false) {
+  const fine = b.detail === 2
+  const cuts = principal ? 8 : 6
+  // Angular shoulders, convex prismatic lenses, waist and flared lower panes.
+  const body = principal
+    ? [
+        [-1.17, 0.47],
+        [-1.03, 0.59],
+        [-0.82, 0.6],
+        [-0.62, 0.83],
+        [-0.51, 0.923],
+        [-0.41, 0.97],
+        [-0.24, 1],
+        [0, 1],
+        [0.18, 0.96],
+        [0.45, 0.87],
+        [0.64, 0.84],
+      ]
+    : [
+        [-1.35, 0.34],
+        [-1.13, 0.47],
+        [-0.97, 0.6],
+        [-0.84, 0.63],
+        [-0.58, 0.78],
+        [-0.36, 0.93],
+        [-0.1, 1],
+        [0.16, 0.99],
+        [0.41, 0.91],
+        [0.62, 0.76],
+        [0.68, 0.65],
+      ]
+  const form = (pairs: number[][]) => pairs.map(([v, w]) => [y + v * r, w * r])
+  const pane = form(body)
+  g.yaw = b.yaw
+  const sides = b.detail ? [0, 3, principal ? 20 : 12][b.detail] * cuts : cuts
+  const panels: number[][] = []
+  const start = g.used
+  for (let i = 0; i < pane.length; i++) {
+    const [h, w] = pane[i]
+    if (!b.detail && i % 2) continue
+    if (fine && i > 0) {
+      const [h0, w0] = pane[i - 1]
+      const n = principal ? 4 : 2
+      for (let j = 1; j < n; j++) panels.push([h0 + ((h - h0) * j) / n, w0 + ((w - w0) * j) / n])
+    }
+    panels.push([h, w])
+  }
+  g.turn(0, z, panels, glass, sides)
+  if (fine) {
+    // Radiating lens ribs between each pair of stiles. Fade towards
+    // the pressed centre and edge to leave a continuous joint.
+    const span = sides / cuts
+    const normals = circle(sides)
+    const ca = cos(b.yaw),
+      sa = sin(b.yaw)
+    for (let i = 0; i < panels.length; i++) {
+      const h = (panels[i][0] - y) / r
+      const v = principal ? h * 1.72 : h + 0.62
+      // The same rosette repeats between every pair of adjacent ribs.
+      for (let j = 0; j < span; j++) {
+        const a = (((j / span - cuts * 0.25 + cuts) % 1) - 0.5) * 2
+        const rho = Math.sqrt(a * a + v * v)
+        const offset =
+          r *
+          (0.024 * sin(12 * Math.atan2(v, a)) * Math.min(1, rho * 3) * Math.max(0, 1 - rho * rho) +
+            0.012 * cos((3 * tau * j) / span))
+        for (let k = j; k < sides; k += span) {
+          const p = start + (i * sides + k) * 3,
+            c = normals[2 * k],
+            s = normals[2 * k + 1]
+          g.p[p] += offset * (ca * c - sa * s)
+          g.p[p + 2] -= offset * (sa * c + ca * s)
+        }
+      }
+    }
+  }
+  b.turn(
+    0,
+    z,
+    form([
+      [-1.69, 0.2],
+      [-1.54, 0.28],
+      [-1.49, 0.46],
+      [-1.4, 0.49],
+      [-1.33, 0.34],
+      [-1.19, 0.53],
+      [-1.12, 0.56],
+      [-1.11, 0.02],
+    ]),
+    bronze,
+    b.sides(20),
+  )
+  b.turn(
+    0,
+    z,
+    form([
+      [0.625, 0.02],
+      [0.635, 0.86],
+      [0.7, 0.94],
+      [0.75, 0.91],
+      [0.77, 0.63],
+      [0.9, 0.56],
+      [0.95, 0.6],
+      [1, 0.38],
+      [1.14, 0.32],
+      [1.17, 0.12],
+    ]),
+    bronze,
+    b.sides(20),
+  )
+  b.turn(
+    0,
+    z,
+    form([
+      [1.1, 0.205],
+      [1.22, 0.302],
+      [1.36, 0.25],
+      [1.47, 0.13],
+      [1.57, 0.171],
+      [1.72, 0.102],
+      [1.79, 0.006],
+    ]),
+    high,
+    b.detail ? b.sides(28) : 6,
+    fine ? 7 : 0,
+    0.1,
+  )
+  if (!b.detail) return
+  for (let j = 0; j < cuts; j++) {
+    const t = (tau * j) / cuts
+    b.sweep(
+      pane.map(([h, d]) => [d * sin(t), h, z + d * cos(t), r * 0.063]),
+      bronze,
+      b.sides(6),
+    )
+    if (fine || principal) {
+      b.boss(
+        0.84 * r * sin(t),
+        y + 0.75 * r,
+        z + 0.84 * r * cos(t),
+        r * 0.105,
+        r * 0.19,
+        r * 0.105,
+        high,
+        8,
+      )
+      b.boss(
+        0.57 * r * sin(t),
+        y - 1.09 * r,
+        z + 0.57 * r * cos(t),
+        r * 0.092,
+        r * 0.085,
+        r * 0.092,
+        high,
+        7,
+      )
+    }
+  }
+  for (const [i, h] of [
+    [2, 0.04],
+    [4, 0.045],
+    [9, 0.05],
+  ]) {
+    const [a, d] = pane[i]
+    b.turn(
+      0,
+      z,
+      [
+        [a - r * h, d],
+        [a - r * h * 0.72, d + r * 0.053],
+        [a + r * h * 0.72, d + r * 0.053],
+        [a + r * h, d],
+      ],
+      bronze,
+      cuts * (fine ? 5 : 2),
+    )
+  }
+}
+
+// Acanthus blades following the elbow and the four short upright glass tubes.
+function branch(b: Foundry, g: Foundry, big: boolean) {
+  const r = big ? 1.31 : 0.61,
+    y = big ? 6.74 : 2.8
+  b.yaw = big ? tau / 8 : 0
+  const arm = (path: number[][], tone: number, n = 10) =>
+    b.sweep(
+      path.map(([z, h, a, d]) => [0, y + h, z * r, a, d]),
+      tone,
+      b.sides(n),
+    )
+  arm(
+    [
+      [0.03, -1.15, 0.15],
+      [0.22, -0.94, 0.13],
+      [0.4, -0.83, 0.099],
+      [0.63, -0.85, 0.085],
+      [0.8, -0.87, 0.065],
+      [0.92, -0.84, 0.066],
+      [0.97, -0.78, 0.074],
+      [1, -0.685, 0.085],
+      [1, -0.57, 0.112],
+      [1, -0.54, 0.145],
+      [1, -0.49, 0.15],
+      [1, -0.44, 0.061],
+      [1, -0.36, 0.052],
+    ],
+    bronze,
+    14,
+  )
+  if (b.detail) {
+    arm(
+      [
+        [0.09, -1.13, 0.034],
+        [0.17, -0.9, 0.095, 0.08],
+        [0.32, -0.785, 0.108, 0.055],
+        [0.51, -0.77, 0.131, 0.05],
+        [0.65, -0.79, 0.084, 0.035],
+        [0.72, -0.735, 0.061, 0.036],
+        [0.69, -0.664, 0.047],
+        [0.61, -0.679, 0.032],
+        [0.62, -0.72, 0.009],
+      ],
+      high,
+    )
+    arm(
+      [
+        [0.28, -0.85, 0.022],
+        [0.42, -0.86, 0.105, 0.051],
+        [0.52, -0.93, 0.077, 0.04],
+        [0.58, -1.01, 0.045, 0.032],
+        [0.62, -0.975, 0.005],
+      ],
+      bronze,
+    )
+    if (b.detail === 2)
+      for (const s of [-1, 1]) {
+        b.sweep(
+          [
+            [s * 0.06, y - 0.95, r * 0.19, 0.02],
+            [s * 0.095, y - 0.84, r * 0.33, 0.04],
+            [s * 0.125, y - 0.82, r * 0.44, 0.046],
+            [s * 0.12, y - 0.87, r * 0.61, 0.03],
+            [s * 0.09, y - 0.93, r * 0.74, 0.005],
+          ],
+          high,
+          7,
+        )
+        for (let k = 0; k < 6; k++)
+          b.boss(s * 0.06, y - 0.846 + 0.048 * k, r * (0.91 + 0.016 * k), 0.017, 0.02, 0.021, high, 6)
+      }
+  }
+  lantern(b, g, r, y, big ? 0.259 : 0.241)
+  if (!big) return
+  b.yaw += tau / 8
+  arm(
+    [
+      [0.08, -1.07, 0.109],
+      [0.31, -0.88, 0.095],
+      [0.51, -0.73, 0.061],
+      [0.574, -0.585, 0.045],
+      [0.58, -0.37, 0.048],
+    ],
+    bronze,
+  )
+  if (b.detail) {
+    arm(
+      [
+        [0.15, -1.02, 0.05],
+        [0.32, -0.84, 0.11, 0.04],
+        [0.44, -0.58, 0.081, 0.039],
+        [0.36, -0.408, 0.043, 0.024],
+        [0.31, -0.4, 0.007],
+      ],
+      high,
+    )
+    arm(
+      [
+        [0.43, -0.82, 0.07],
+        [0.59, -0.66, 0.085, 0.047],
+        [0.68, -0.55, 0.053, 0.026],
+        [0.8, -0.53, 0.004],
+      ],
+      bronze,
+    )
+  }
+  g.yaw = b.yaw
+  g.turn(
+    0,
+    0.58 * r,
+    [
+      [y - 0.4, 0.054],
+      [y - 0.34, 0.066],
+      [y + 0.014, 0.063],
+      [y + 0.047, 0.042],
+      [y + 0.107, 0.006],
+    ],
+    glass,
+    g.sides(12),
+  )
+}
+
+// Ronde des Amours. The photograph fixes gesture and silhouette, not
+// individual features or the obscured rear figures. Alternate the planted
+// and lifted steps. Garland samples use the same orbit as the hands.
+function ronde(b: Foundry, i: number) {
+  const fine = b.detail === 2
+  const a = ((i + 0.5) * tau) / 4
+  b.yaw = a
+  const lean = i % 2 === 0 ? 1 : -1
+  const pose = (path: Knot[], n: number) =>
+    b.sweep(
+      path.map(([x, y, z, r, d]) => [lean * x, y, z, r, d]),
+      bronze,
+      b.sides(n),
+    )
+  if (!b.detail) {
+    pose(
+      [
+        [-0.12, 2.19, 0.79, 0.113],
+        [0.055, 2.76, 0.81, 0.17],
+        [0.08, 3.23, 0.84, 0.256],
+        [0, 3.79, 0.78, 0.244],
+        [-0.06, 4.03, 0.81, 0.119],
+      ],
+      20,
+    )
+    b.boss(-0.12 * lean, 4.2, 0.839, 0.208, 0.24, 0.215, bronze, 20)
+    b.sweep(
+      [
+        [0, 3.77, 0.82, 0.121],
+        [0.43, 3.48, 0.82, 0.125],
+        [0.714, 3.37, 0.713, 0.08],
+        [0.823, 3.77, 0, 0.118],
+      ],
+      bronze,
+      4,
+    )
+    return
+  }
+  pose(
+    [
+      [0.04, 3.05, 0.84, 0.124, 0.122],
+      [0.062, 3.14, 0.82, 0.235, 0.19],
+      [0.07, 3.26, 0.822, 0.261, 0.209],
+      [0.07, 3.38, 0.871, 0.234, 0.21],
+      [0.055, 3.46, 0.87, 0.214, 0.183],
+      [0.033, 3.565, 0.836, 0.202, 0.168],
+      [-0.014, 3.696, 0.828, 0.238, 0.168],
+      [-0.04, 3.793, 0.803, 0.259, 0.155],
+      [-0.064, 3.878, 0.801, 0.232, 0.143],
+      [-0.079, 3.958, 0.819, 0.12, 0.109],
+      [-0.092, 4.068, 0.841, 0.105],
+    ],
+    18,
+  )
+  for (const s of [-1, 1]) {
+    const lift = s === 1 && i === 0
+    const ankle = s < 0 ? -0.25 : 0.388
+    const thigh = 0.062 + 0.125 * s
+    const knee = thigh + 0.124 * s
+    const leg: Knot[] = lift
+      ? [
+          [0.28, 2.69, 1.014, 0.085],
+          [0.28, 2.78, 1.027, 0.083],
+          [0.284, 2.99, 1.09, 0.12],
+          [0.261, 3.065, 1.14, 0.123],
+          [0.25, 3.14, 1.195, 0.123],
+          [0.22, 3.24, 1.204, 0.142],
+          [0.18, 3.233, 1.085, 0.167],
+          [0.17, 3.21, 0.962, 0.17],
+        ]
+      : [
+          [ankle, 2.224, 0.87, 0.082],
+          [ankle, 2.325, 0.821, 0.077],
+          [ankle, 2.48, 0.778, 0.091],
+          [knee, 2.62, 0.796, 0.121],
+          [knee, 2.721, 0.838, 0.124],
+          [knee, 2.813, 0.85, 0.122],
+          [knee, 2.905, 0.826, 0.129],
+          [thigh, 3.049, 0.797, 0.162],
+          [thigh, 3.17, 0.813, 0.167],
+          [thigh, 3.251, 0.821, 0.135],
+        ]
+    b.mark(i + '.knee' + s, lift ? 5 : 4, b.sides(14))
+    b.mark(i + '.ankle' + s, 0, b.sides(14))
+    pose(leg, 14)
+    const [ax, ay, az] = leg[0]
+    pose(
+      [
+        [ax, ay + 0.13, az - 0.033, 0.063],
+        [ax, ay + 0.024, az - 0.022, 0.094],
+        [ax, ay - 0.026, az + 0.063, 0.098, 0.075],
+        [ax + 0.023 * s, ay - 0.041, az + 0.141, 0.099, 0.056],
+        [ax + 0.049 * s, ay - 0.049, az + 0.192, 0.028],
+      ],
+      12,
+    )
+    b.mark(i + '.shoulder' + s, 1, b.sides(12))
+    b.mark(i + '.hand' + s, 7, b.sides(12))
+    const el = s < 0 ? 0.09 : -0.075
+    pose(
+      [
+        [-0.024 + s * 0.132, 3.835, 0.797, 0.088],
+        [-0.04 + s * 0.211, 3.811, 0.811, 0.129],
+        [-0.014 + s * 0.3, 3.747, 0.831, 0.119],
+        [s * 0.391, 3.668 + el, 0.861, 0.098],
+        [s * 0.461, 3.609 + el, 0.919, 0.091],
+        [s * 0.519, 3.57 + el, 0.94, 0.077],
+        [s * 0.546, 3.542 + el, 0.937, 0.059],
+        [s * 0.572, 3.493 + el, 0.906, 0.078],
+        [s * 0.59, 3.466 + el, 0.88, 0.026],
+      ],
+      12,
+    )
+    if (fine)
+      for (let j = 0; j < 4; j++) {
+        const x = (0.533 + j * 0.026) * s
+        pose(
+          [
+            [x, 3.54 + el, 0.944, 0.021],
+            [x + 0.016 * s, 3.49 + el, 0.98, 0.019],
+            [x + 0.016 * s, 3.445 + el, 0.97, 0.014],
+            [x, 3.431 + el, 0.944, 0.007],
+          ],
+          6,
+        )
+      }
+  }
+  // Build the cranium and ringlets in a local frame inclined outward.
+  b.mark(i + '.head', 4, b.sides(20))
+  const startHead = b.used
+  const x = -0.117 * lean
+  b.sweep(
+    [
+      [x, 3.962, 0.932, 0.043, 0.063],
+      [x, 4, 0.943, 0.097, 0.119],
+      [x, 4.064, 0.912, 0.154, 0.165],
+      [x, 4.13, 0.904, 0.178, 0.18],
+      [x, 4.195, 0.884, 0.178, 0.181],
+      [x, 4.275, 0.88, 0.178, 0.182],
+      [x, 4.359, 0.87, 0.14],
+      [x, 4.406, 0.85, 0.02],
+    ],
+    bronze,
+    b.sides(20),
+  )
+  b.boss(x, 4.292, 0.844, 0.199, 0.172, 0.207, bronze, 16)
+  if (fine) {
+    for (const s of [-1, 1]) {
+      b.boss(x + s * 0.173, 4.123, 0.87, 0.037, 0.055, 0.037, bronze, 8)
+      b.boss(x + s * 0.065, 4.142, 1.046, 0.04, 0.013, 0.018, aged, 10)
+      b.sweep(
+        [
+          [x + s * 0.016, 4.144, 1.057, 0.016],
+          [x + s * 0.061, 4.162, 1.046, 0.019],
+          [x + s * 0.106, 4.149, 1.025, 0.008],
+        ],
+        bronze,
+        8,
+      )
+    }
+    b.sweep(
+      [
+        [x, 4.147, 1.053, 0.019],
+        [x, 4.084, 1.094, 0.029],
+        [x, 4.068, 1.087, 0.032],
+        [x, 4.068, 1.044, 0.016],
+      ],
+      bronze,
+      10,
+    )
+    b.boss(x, 4.036, 1.069, 0.041, 0.014, 0.017, bronze, 10)
+  }
+  // Retain the silhouette on the 751 plate. Individual fingers and eyes
+  // disappear at this distance but the carved curls remain a visible contour.
+  const locks = fine ? 15 : 9,
+    samples = fine ? 8 : 4
+  for (let j = 0; j < locks; j++) {
+    const path: Knot[] = []
+    for (let k = 0; k <= samples; k++) {
+      const t = k / samples,
+        angle = (j * tau) / locks + t * 0.24 + sin(10 * t + j) * 0.14
+      const h = t * (1.63 + 0.51 * (1 - cos(angle)))
+      const r = (0.213 + 0.011 * sin(j * 5 + t * 15)) * sin(h)
+      path.push([
+        x + sin(angle) * r,
+        4.266 + cos(h) * 0.183 + 0.021 * sin(j * 3 + 5 * t),
+        0.847 + cos(angle) * r,
+        0.006 + (0.041 + 0.009 * sin(t * 15 + j)) * sin(Math.PI * t),
+      ])
+    }
+    b.sweep(path, bronze, fine ? 6 : 4)
+  }
+  // Heads turn and incline toward adjacent dancers.
+  const turn = lean * (i % 2 ? 0.57 : 0.34),
+    tilt = i % 2 ? 0.35 : 0.08
+  for (let k = startHead; k < b.used; k += 3) {
+    const u = b.p[k] * cos(a) - b.p[k + 2] * sin(a) - x
+    const v = b.p[k + 1] - 3.985
+    const w = b.p[k] * sin(a) + b.p[k + 2] * cos(a) - 0.88
+    const d = w * cos(tilt) + v * sin(tilt)
+    const X = x + u * cos(turn) + d * sin(turn),
+      Z = 0.88 + d * cos(turn) - u * sin(turn)
+    b.p[k] = X * cos(a) + Z * sin(a)
+    b.p[k + 1] = 3.985 + v * cos(tilt) - w * sin(tilt)
+    b.p[k + 2] = Z * cos(a) - X * sin(a)
+  }
+  // Festoon suspended between adjacent hands.
+  const garland: Knot[] = []
+  for (let j = 0; j <= 12; j++) {
+    const t = j / 12,
+      p = 0.47 + 0.631 * t,
+      h = 3.516 - 0.21 * sin(t * Math.PI) - 0.079 * lean,
+      d = 1.035
+    garland.push([d * sin(p), h, d * cos(p), 0.065 + 0.022 * sin(j * 4)])
+    if (fine) {
+      const r = d + 0.033 + 0.018 * sin(5 * j)
+      b.boss(r * sin(p), h + 0.01 * sin(j * 2), r * cos(p), 0.044, 0.047, 0.04, high, 7)
+      b.sweep(
+        [
+          [d * sin(p), h, d * cos(p), 0.012],
+          [r * sin(p), h - 0.047, r * cos(p), 0.04, 0.022],
+          [(r + 0.015) * sin(p), h - 0.093 + 0.032 * sin(j * 3.31), (r + 0.035) * cos(p + 0.054), 0.004],
+        ],
+        bronze,
+        6,
+      )
+    }
+  }
+  b.sweep(garland, bronze, b.sides(10))
+  // Fish rising over the projecting lower rim between the figures.
+  b.yaw = a + tau / 8
+  b.sweep(
+    [
+      [0, 2.19, 0.478, 0.034],
+      [0, 2.299, 0.655, 0.088],
+      [0, 2.365, 0.776, 0.147, 0.098],
+      [0, 2.308, 0.935, 0.174, 0.126],
+      [0, 2.258, 1.02, 0.118, 0.097],
+      [0, 2.234, 1.118, 0.015],
+    ],
+    bronze,
+    b.sides(14),
+  )
+  if (fine)
+    for (const s of [-1, 1]) {
+      b.boss(0.118 * s, 2.34, 0.995, 0.038, 0.035, 0.037, high, 8)
+      for (let j = 0; j < 5; j++)
+        b.sweep(
+          [
+            [0.093 * s, 2.265, 0.892, 0.028],
+            [0.213 * s, 2.23 + 0.024 * j, 0.762, 0.035, 0.017],
+            [0.27 * s, 2.16 + 0.04 * j, 0.683, 0.008],
+          ],
+          bronze,
+          6,
+        )
+    }
+}
+
+function stem(b: Foundry, big: boolean) {
+  const full = b.detail === 2
+  const count = b.sides(32)
+  if (big) {
+    b.turn(
+      0,
+      0,
+      [
+        [2.034, 1.19],
+        [2.12, 1.19],
+        [2.161, 1.148],
+        [2.171, 0.985],
+        [2.197, 0.46],
+      ],
+      bronze,
+      4,
+      0,
+      0,
+      Math.PI / 4,
+    )
+    b.turn(
+      0,
+      0,
+      [
+        [2.14, 0.547],
+        [2.32, 0.539],
+        [2.34, 0.44],
+        [2.68, 0.41],
+        [2.765, 0.45],
+        [2.819, 0.46],
+        [2.846, 0.362],
+        [3.14, 0.39],
+        [3.34, 0.55],
+        [3.48, 0.43],
+        [3.64, 0.386],
+        [4.19, 0.274],
+        [4.805, 0.161],
+        [4.885, 0.17],
+        [4.94, 0.247],
+        [5.017, 0.282],
+        [5.141, 0.302],
+        [5.265, 0.273],
+        [5.306, 0.342],
+        [5.343, 0.391],
+        [5.418, 0.391],
+        [5.464, 0.205],
+        [5.63, 0.149],
+        [6.198, 0.125],
+        [6.424, 0.112],
+        [6.613, 0.173],
+        [6.69, 0.174],
+        [6.706, 0.095],
+        [7.172, 0.087],
+      ],
+      bronze,
+      count,
+    )
+    for (let i = 0; i < 4; i++) ronde(b, i)
+  } else {
+    b.turn(
+      0,
+      0,
+      [
+        [0, 0.498],
+        [0.034, 0.494],
+        [0.076, 0.448],
+        [0.087, 0.31],
+        [0.445, 0.248],
+        [0.599, 0.236],
+        [0.659, 0.271],
+        [0.707, 0.31],
+        [0.768, 0.301],
+        [0.81, 0.252],
+        [0.845, 0.165],
+        [0.948, 0.143],
+        [1.03, 0.185],
+        [1.116, 0.189],
+        [1.269, 0.147],
+        [1.488, 0.113],
+        [1.696, 0.086],
+        [1.816, 0.094],
+        [1.841, 0.132],
+        [1.889, 0.13],
+        [1.93, 0.108],
+        [1.989, 0.15],
+        [2.058, 0.179],
+        [2.12, 0.132],
+        [2.16, 0.085],
+        [2.481, 0.081],
+        [2.524, 0.116],
+        [2.573, 0.115],
+        [2.609, 0.062],
+        [3.045, 0.067],
+      ],
+      bronze,
+      count,
+    )
+    for (let i = 0; i < 4; i++) {
+      b.yaw = (i * tau) / 4 + tau / 8
+      b.sweep(
+        [
+          [0, 0.08, 0.369, 0.089],
+          [0, 0.138, 0.39, 0.091],
+          [0, 0.184, 0.398, 0.055],
+          [0, 0.245, 0.414, 0.118],
+          [0, 0.33, 0.368, 0.129],
+          [0, 0.511, 0.272, 0.084],
+          [0, 0.636, 0.216, 0.045],
+        ],
+        bronze,
+        b.sides(14),
+      )
+      b.yaw += tau / 8
+      b.boss(0, 0.409, 0.281, 0.138, 0.198, 0.069, bronze, 14)
+      if (b.detail) {
+        b.boss(0, 0.412, 0.306, 0.108, 0.152, 0.06, high, 14)
+        b.boss(0, 0.415, 0.33, 0.08, 0.117, 0.055, bronze, 14)
+      }
+    }
+  }
+  if (!b.detail) return
+  for (let i = 0; i < 16; i++) {
+    b.yaw = (tau * i) / 16
+    b.sweep(
+      big
+        ? [
+            [0, 3.412, 0.448, 0.025],
+            [0, 3.599, 0.41, 0.021],
+            [0, 4.189, 0.269, 0.019],
+            [0, 4.785, 0.163, 0.012],
+            [0, 4.858, 0.165, 0.024],
+          ]
+        : [
+            [0, 1.081, 0.184, 0.015],
+            [0, 1.324, 0.135, 0.014],
+            [0, 1.684, 0.086, 0.009],
+            [0, 1.841, 0.093, 0.01],
+          ],
+      high,
+      b.sides(6),
+    )
+    if (big && i % 4 === 0) {
+      b.boss(0, 5.115, 0.266, 0.156, 0.159, 0.063, bronze, 14)
+      if (full)
+        for (let j = -4; j <= 4; j++) {
+          b.sweep(
+            [
+              [0, 4.962, 0.295, 0.008],
+              [0.032 * j, 5.081, 0.343 - 0.002 * j * j, 0.016],
+              [0.031 * j, 5.207, 0.324 - 0.002 * j * j, 0.012],
+              [0.021 * j, 5.249, 0.273, 0.004],
+            ],
+            high,
+            6,
+          )
+        }
+    }
+  }
+}
+
+function plinth(stone: Foundry) {
+  stone.turn(
+    0,
+    0,
+    [
+      [-0.17, 1.07],
+      [1.29, 1.07],
+      [1.33, 1.09],
+      [1.39, 1.09],
+      [1.42, 1.04],
+      [1.48, 0.961],
+      [1.55, 0.918],
+      [1.71, 0.88],
+      [1.85, 0.88],
+      [1.89, 0.92],
+      [1.95, 0.94],
+      [2, 0.94],
+      [2.035, 0.91],
+      [2.055, 0.001],
+    ].map(([h, w]) => [h, w * Math.SQRT2]),
+    0xcdc0a9,
+    4,
+    0,
+    0,
+    Math.PI / 4,
+  )
+}
+
+export function standard(pedestal: boolean, level: Detail) {
+  const group = new T.Group()
+  // Conservative vertex capacities avoid growing and copying JS arrays during
+  // city construction. BufferAttribute exposes only the filled prefix.
+  const b = new Foundry(level, (pedestal ? [1600, 10000, 34000] : [1024, 4700, 12200])[level])
+  const g = new Foundry(level, (pedestal ? [320, 1400, 14000] : [150, 750, 10800])[level])
+  if (pedestal) {
+    const s = new Foundry(level, 64)
+    plinth(s)
+    group.add(s.finish(lime))
+  }
+  stem(b, pedestal)
+  b.yaw = 0
+  lantern(b, g, 0, pedestal ? 7.98 : 3.58, pedestal ? 0.536 : 0.386, true)
+  const firstB = b.used,
+    indexB = b.written,
+    firstG = g.used,
+    indexG = g.written
+  branch(b, g, pedestal)
+  b.repeat(firstB, indexB, pedestal ? 4 : 2)
+  g.repeat(firstG, indexG, pedestal ? 4 : 2)
+  group.add(b.finish(cast), g.finish(pressed))
+  return group
+}
+
+export function bridgeCandelabra(scene: T.Scene) {
+  const templates = ([2, 1, 0] as const).map((k) => standard(true, k))
+  for (const x of [-19.78, 19.78])
+    for (const z of [-55.9, 55.9]) {
+      const lod = new T.LOD()
+      lod.position.set(x, deck(x, z), z)
+      lod.layers.set(closeCity)
+      templates.forEach((g, i) => {
+        const copy = g.clone()
+        copy.traverse((o) => o.layers.set(closeCity))
+        lod.addLevel(copy, [0, 23, 47][i], 0.06)
+      })
+      const reflection = templates[2].clone()
+      reflection.position.copy(lod.position)
+      reflection.traverse((o) => {
+        o.layers.set(reflectedCity)
+        o.castShadow = false
+      })
+      scene.add(lod, reflection)
+    }
+}

@@ -1,3 +1,4 @@
+import { quayBoat } from './quayBoat'
 import { pomoneGarden } from './pomoneGarden'
 import { primavera } from './primavera'
 import {
@@ -138,24 +139,13 @@ function pavilion(p: Place) {
   if (['53', '54', '76', '78', '131'].includes(ref) && Math.abs(p.z) < 80)
     box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
+  if (ref === '55') return
   if (kind === 'pomone') return pomone()
   if (ref === '76' && w > 40) return britain(p)
   if (kind === 'palace') return palace(w, d, h, c)
   if (kind === 'tower') return tower(w, h)
   if (kind === 'octagon' || kind === 'louvre') return roundHouse(w, h, c, kind === 'louvre')
-  if (kind === 'boat') {
-    box(0, -8.7, 0, w, 1.65, d, 0x41484a)
-    box(0, -7, 0, w - 1, 2.4, d - 0.65, cream)
-    box(0, -4.6, 0, w, 0.21, d, trim)
-    for (let x = -14; x <= 14; x += 2) {
-      box(x, -6.8, 0, 1.17, 1.9, d - 0.48, glass)
-      if (x % 4 === 0) {
-        drum(x, -4.39, 0, 0.035, 1.18, 0x554132, 6)
-        drum(x, -3.28, 0, 1.14, 0.44, 0xd0a960, 10, 0.05)
-      }
-    }
-    return
-  }
+  if (kind === 'boat') return quayBoat(p)
   if (kind === 'gate' || kind === 'honour') {
     const n = kind === 'gate' ? 8 : 4
     for (let j = 0; j < n; j++) {

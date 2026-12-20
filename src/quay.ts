@@ -1,0 +1,578 @@
+import * as T from 'three'
+import { pylons, rad } from './model.ts'
+import { closeCity, reflectedCity } from './kit.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+// In the west elevation +x is south along the bridge, +z is out towards
+// the viewer. Rol 100132 resolves eleven bolstered courses above a plain
+// footing. Seven of the rolls continue around the arch without a joint.
+const spring = -4.33,
+  radius = 2.73,
+  vault = 2.18,
+  pitch = 0.528,
+  rise = 7 * pitch,
+  crown = spring + rise
+const divisions = 19,
+  halfWidth = 4.23,
+  depth = 14.5
+const pi = Math.PI
+type Vertex = [number, number, number, number]
+type Profile = [number, number, number?][]
+
+class Masonry {
+  parts: T.BufferGeometry[] = []
+  add(g: T.BufferGeometry, shade = 1) {
+    const pos = g.getAttribute('position'),
+      tones = [],
+      uv = []
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i),
+        y = pos.getY(i),
+        z = pos.getZ(i)
+      tones.push(shade, shade, shade)
+      uv.push(x + 0.66 * z, y - 0.71 * z)
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(tones, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    if (!g.index) g.setIndex(Array.from({ length: pos.count }, (_, i) => i))
+    this.parts.push(g)
+  }
+  block(x: number, y: number, z: number, w: number, h: number, d: number, edge = 0.012, shade = 1) {
+    const g = edge ? new RoundedBoxGeometry(w, h, d, 1, edge) : new T.BoxGeometry(w, h, d)
+    this.add(g.translate(x, y + h / 2, z), shade)
+  }
+  patch(n: number, m: number, f: (u: number, v: number) => Vertex, flip = false) {
+    const pos = [],
+      tone = [],
+      uv = [],
+      indices = []
+    for (let j = 0; j <= m; j++)
+      for (let i = 0; i <= n; i++) {
+        const [x, y, z, t] = f(i / n, j / m)
+        pos.push(x, y, z)
+        tone.push(t, t, t)
+        uv.push(x + 0.731 * z, y - 0.57 * z)
+        if (i && j) {
+          const c = j * (n + 1) + i,
+            a = c - n - 2,
+            b = a + 1,
+            d = c - 1
+          if (flip) indices.push(a, d, b, b, d, c)
+          else indices.push(a, b, d, b, c, d)
+        }
+      }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(tone, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    g.setIndex(indices)
+    g.computeVertexNormals()
+    this.parts.push(g)
+  }
+  turned(x: number, y: number, z: number, profile: Profile) {
+    this.patch(16, profile.length - 1, (u, v) => {
+      const [h, r, c = 1] = profile[Math.round(v * (profile.length - 1))]
+      return [x + r * Math.cos(2 * pi * u), y + h, z - r * Math.sin(2 * pi * u), c]
+    })
+  }
+  finish(root: T.Object3D, mat: T.Material) {
+    const mesh = new T.Mesh(mergeGeometries(this.parts), mat)
+    mesh.castShadow = mesh.receiveShadow = true
+    root.add(mesh)
+    return mesh
+  }
+}
+
+function passage(s: Masonry) {
+  // Sweep the same ogee around the corner, mitre and soffit. Retain
+  // separate normals at each arris. Darkness inside the barrel estimates
+  // its decreasing exposure to the hemisphere at the mouth.
+  for (const side of [-1, 1]) {
+    const flip = side === 1
+    for (let j = -4; j < 7; j++) {
+      const start = side * halfWidth
+      function course(t: number) {
+        const k = j + t,
+          angle = (pi * Math.max(0, k)) / divisions
+        const y = spring + (j < 0 ? 0.466 : pitch) * k
+        const joint = side * (k > 0 ? (pitch * k) / Math.tan(angle) : (pitch * divisions) / pi)
+        const x = side * radius * Math.cos(angle)
+        return { x, y, joint, end: k > 0 ? spring + vault * Math.sin(angle) : y }
+      }
+      // Narrow step in the face where the lamp base joins the main wall.
+      s.patch(
+        1,
+        12,
+        (u, t) => {
+          const { y, joint } = course(t)
+          return [T.MathUtils.lerp(start, joint, u), y, roll(t), shade(t, j)]
+        },
+        flip,
+      )
+      if (j >= 0)
+        s.patch(
+          3,
+          12,
+          (u, t) => {
+            const { x, y, joint, end } = course(t)
+            return [T.MathUtils.lerp(joint, x, u), T.MathUtils.lerp(y, end, u), roll(t), shade(t, j)]
+          },
+          flip,
+        )
+      else
+        s.patch(
+          1,
+          12,
+          (u, t) => {
+            const { x, y, joint } = course(t)
+            return [T.MathUtils.lerp(joint, x, u), y, roll(t), shade(t, j)]
+          },
+          flip,
+        )
+      s.patch(
+        27,
+        12,
+        (u, t) => {
+          const { x, end } = course(t)
+          return [
+            x -
+              side *
+                roll(t) *
+                0.71 *
+                Math.min(1, u * 27) *
+                Math.max(0, Math.cos((pi * Math.max(0, j + t)) / 14)),
+            end,
+            roll(t) - u * depth,
+            shade(t, j) * interior(u),
+          ]
+        },
+        flip,
+      )
+      s.patch(
+        1,
+        12,
+        (u, t) => [start + side * 0.08 * u, course(t).y, roll(t) + u * 0.24, shade(t, j) * 0.75],
+        !flip,
+      )
+      const out = side * (side < 0 ? 6.92 : 7.25)
+      s.patch(
+        1,
+        12,
+        (u, t) => [
+          T.MathUtils.lerp(out, start + side * 0.08, u),
+          course(t).y,
+          roll(t) + 0.24,
+          shade(t, j),
+        ],
+        flip,
+      )
+      s.patch(1, 12, (u, t) => [out, course(t).y, roll(t) + 0.24 - u * 8, shade(t, j)], !flip)
+    }
+    const base = spring - 4 * 0.466
+    // Floor-level course returns to the darker vault, like the rolls above.
+    s.patch(
+      27,
+      3,
+      (u, t) => [
+        side * (radius - 0.034),
+        -7.04 + t * (base + 7.04),
+        0.069 - u * depth,
+        interior(u) * (0.55 + 0.45 * t),
+      ],
+      flip,
+    )
+    s.patch(
+      27,
+      1,
+      (u, t) => [
+        side * (radius - 0.036 + t * 0.18),
+        base - 0.002,
+        0.069 - u * depth,
+        interior(u) * 0.27,
+      ],
+      !flip,
+    )
+    s.block(
+      (side * (halfWidth + radius)) / 2,
+      -8.63,
+      -0.023,
+      halfWidth - radius + 0.062,
+      base + 8.63,
+      0.205,
+      0.036,
+      0.69,
+    )
+    s.block(side * 3.51, -7.06, 0.1, 1.55, 0.214, 0.13, 0.027, 0.55)
+    s.block(side * 5.62, -7.06, 0.381, 2.74, 0.214, 0.13, 0.027, 0.55)
+    s.block(side * 3.51, base - 0.092, 0.079, 1.55, 0.076, 0.112, 0.016, 0.59)
+    s.block(side * 5.62, base - 0.092, 0.368, 2.74, 0.076, 0.112, 0.016, 0.59)
+    s.block(side * 5.59, -8.63, -3.61, 2.78, base + 8.63, 8.05, 0.04, 0.8)
+  }
+  for (let i = 7; i < divisions - 7; i++) {
+    const point = (t: number) => {
+      const angle = (pi * (i + t)) / divisions
+      return {
+        start: -rise / Math.tan(angle),
+        x: -radius * Math.cos(angle),
+        y: spring + vault * Math.sin(angle),
+      }
+    }
+    s.patch(3, 12, (u, t) => {
+      const { start, x, y } = point(t)
+      return [T.MathUtils.lerp(start, x, u), T.MathUtils.lerp(crown, y, u), roll(t), shade(t, i)]
+    })
+    s.patch(27, 12, (u, t) => {
+      const { x, y } = point(t)
+      return [x, y, roll(t) - u * depth, shade(t, i) * interior(u)]
+    })
+  }
+  s.block(0, -7.3, -depth + 0.16, 5.8, 6.95, 0.21, 0, 0.0008)
+  s.patch(2, 27, (t, u) => [(t - 0.5) * 5.6, -6.981, -u * depth, 0.77 * interior(u)])
+  // Solid core beneath the projected lamp plinth and deck.
+  s.block(-5.1, -8.72, -7.35, 3.46, 8.16, 14.54, 0, 0.41)
+  s.block(5.33, -8.72, -7.35, 3.83, 8.16, 14.54, 0, 0.41)
+  // Moulded bed, shadow line, projecting drip and roll beneath the coping.
+  for (const [y, h, w, z, d, r, c] of [
+    [crown, 0.24, 13.91, -3.73, 8.28, 0.025, 0.47],
+    [-0.41, 0.083, 13.97, -3.69, 8.49, 0.022, 0.8],
+    [-0.33, 0.062, 14.16, -3.69, 8.53, 0.012, 0.72],
+    [-0.271, 0.23, 14.38, -3.61, 8.75, 0.082, 0.91],
+    [-0.051, 0.115, 14.54, -3.6, 8.96, 0.028, 1],
+    [0.062, 0.32, 14, -0.17, 1.29, 0.015, 0.85],
+  ])
+    s.block(0, y, z, w, h, d, r, c)
+}
+
+function roll(t: number) {
+  return 0.163 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.66) - 0.042
+}
+function shade(t: number, i: number) {
+  return (
+    (0.13 + 0.86 * Math.pow(Math.max(0, Math.sin(pi * t)), 0.41)) * (0.971 + 0.04 * Math.sin(i * 8.16))
+  )
+}
+function interior(u: number) {
+  return 0.01 + 0.89 * Math.exp(-15 * u)
+}
+
+function parapet(s: Masonry) {
+  const shape: Profile = [
+    [0, 0.128, 0.54],
+    [0.044, 0.122],
+    [0.066, 0.077, 0.57],
+    [0.1, 0.08],
+    [0.14, 0.108],
+    [0.212, 0.126],
+    [0.253, 0.122],
+    [0.306, 0.109],
+    [0.39, 0.073],
+    [0.464, 0.054],
+    [0.497, 0.059, 0.6],
+    [0.522, 0.082],
+    [0.545, 0.084],
+    [0.55, 0.071, 0.44],
+    [0.59, 0.112],
+    [0.6, 0.12, 0.51],
+  ]
+  for (const sign of [-1, 1]) {
+    const a = sign < 0 ? -3.6 : 0.82,
+      b = sign < 0 ? -0.82 : 3.6
+    const x = (a + b) / 2
+    for (let i = 0; i < 9; i++) {
+      const p = a + ((i + 0.5) * (b - a)) / 9
+      s.block(p, 0.531, 0.105, 0.244, 0.092, 0.244, 0.009, 0.84)
+      s.turned(p, 0.623, 0.105, shape)
+      s.block(p, 1.222, 0.105, 0.242, 0.091, 0.242, 0.01, 0.72)
+    }
+    s.block(x, 0.38, 0.1, b - a, 0.152, 0.62, 0.022, 0.83)
+    s.block(x, 1.312, 0.1, b - a, 0.06, 0.6, 0.016, 0.78)
+    s.block(x, 1.371, 0.1, b - a, 0.11, 0.77, 0.021)
+    s.block(sign * 4, 0.38, 0.105, 0.8, 1.1, 0.86)
+  }
+  s.block(0, 0.38, 0.1, 1.645, 1, 0.79)
+  s.block(0, 0.4, 0.512, 1.18, 0.89, 0.11, 0.016, 0.84)
+  s.block(0, 1.37, 0.1, 1.74, 0.114, 0.9)
+  for (let i = 0; i < 4; i++) {
+    const x = 4.54 + i * 0.31
+    s.block(x, 0.531, 0.105, 0.244, 0.092, 0.244, 0.009, 0.84)
+    s.turned(x, 0.623, 0.105, shape)
+    s.block(x, 1.222, 0.105, 0.242, 0.091, 0.242, 0.01, 0.72)
+  }
+  s.block(5.03, 0.38, 0.1, 1.26, 0.152, 0.62, 0.022, 0.83)
+  s.block(5.03, 1.312, 0.1, 1.26, 0.168, 0.77, 0.021)
+  s.block(6.25, 0.38, 0.1, 1.22, 1.1, 0.91)
+  s.block(6.25, 1.39, 0.1, 1.33, 0.1, 1.02)
+  s.block(-3.47, 0.38, 0.1, 0.48, 1.08, 0.7)
+  s.block(-4.99, 0.08, 0, 2.48, 0.418, 2.14, 0.028)
+  s.block(-4.99, 0.4, 0.39, 2.45, 0.15, 1.55, 0.02, 0.84)
+  s.block(0, 0.053, -0.1, 13.73, 0.342, 1.27, 0.015, 0.82)
+}
+
+export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial) {
+  const root = new T.Group()
+  root.position.set(-19.83, 0, 60.6)
+  root.rotation.y = -pi / 2
+  scene.add(root)
+  const s = new Masonry()
+  passage(s)
+  parapet(s)
+  const mat = limestone.clone()
+  mat.vertexColors = true
+  mat.color.setRGB(0.91, 0.89, 0.83)
+  mat.normalScale.setScalar(0.56)
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec3 masonryPoint;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nmasonryPoint=position;',
+      )
+    shader.fragmentShader = 'varying vec3 masonryPoint;\n' + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
+      float pore=texture2D(map,vMapUv*3.29).g;
+      float stone=texture2D(map,vMapUv).g;
+      float wash=texture2D(map,vMapUv*vec2(.43,.16)).g;
+      float grime=texture2D(map,vMapUv*vec2(.95,.18)).g;
+      vec3 p=masonryPoint;
+      float run=texture2D(map,vec2((p.x+p.z*.7)*.74,p.y*.064)).r;
+      float tide=1.-smoothstep(-7.78,-6.51,p.y+.29*grime+.23*run);
+      float stain=clamp(.68-wash*run*2.5,0.,1.);
+      diffuseColor.rgb *= clamp(.01+.59*pore+.60*stone+.44*wash+.18*grime,.34,1.16);
+      diffuseColor.rgb *= mix(vec3(1.),vec3(.675,.644,.585),stain);
+      diffuseColor.rgb *= mix(vec3(1.),vec3(.29,.32,.26),tide);
+      // Staggered hairline mortar joints in the three exposed ashlar runs.
+      float joint=abs(fract((p.x+.61*p.z)*.84+floor((p.y+4.33)/.528)*.5)-.5);
+      float width=max(.001,fwidth(joint));
+      float grout=1.-smoothstep(.003,.003+width,joint);
+      diffuseColor.rgb *= 1.+.18*grout*min(1.,.009/width)*step(p.y,-.68);
+    `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+      // Attenuate residual environment specular where the sky is occluded.
+      outgoingLight *= .08+.92*smoothstep(.001,.13,vColor.r);
+      #include <opaque_fragment>
+    `,
+      )
+  }
+  s.finish(root, mat).name = 'Western passage'
+  landing(scene, mat)
+  retainingPier(scene, mat)
+  const rails = new Masonry()
+  parapet(rails)
+  const prototype = rails.finish(new T.Group(), mat)
+  prototype.layers.set(closeCity)
+  for (const sign of [-1, 1])
+    for (const direction of [-1, 1]) {
+      if (sign === -1 && direction === 1) continue
+      const rail = prototype.clone()
+      rail.position.set(sign * 19.83, 0, direction * 60.6)
+      rail.rotation.y = (sign * pi) / 2
+      rail.scale.x = -direction * sign
+      // Preserve the coping silhouette in the smaller river reflection.
+      const proxy = new Masonry()
+      proxy.block(0.9, 0.059, 0.055, 12, 0.49, 0.77, 0)
+      proxy.block(0.9, 1.31, 0.055, 12, 0.18, 0.77, 0)
+      for (let i = 0; i < 34; i++) proxy.block(i * 0.31 - 3.52, 0.53, 0.1, 0.146, 0.78, 0.15, 0, 0.74)
+      const reflection = proxy.finish(scene, mat)
+      reflection.castShadow = false
+      reflection.layers.set(reflectedCity)
+      reflection.position.copy(rail.position)
+      reflection.rotation.copy(rail.rotation)
+      reflection.scale.copy(rail.scale)
+      scene.add(rail)
+    }
+}
+
+// Two bays to the west of the bollard and four on the bridge side.
+// The diagonal is interrupted at the centre of each bay by a short bar.
+function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
+  const root = new T.Group()
+  root.position.set(-32.18, -6.975, 58.1)
+  root.rotation.y = Math.atan(0.1)
+  scene.add(root)
+  const s = new Masonry(),
+    rail = new Masonry()
+  const iron = new T.MeshStandardMaterial({
+    color: 0xaeb3af,
+    roughness: 0.43,
+    metalness: 0.42,
+    vertexColors: true,
+  })
+  function tube(points: number[][], r: number, segments = 1) {
+    const path = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)))
+    rail.add(new T.TubeGeometry(path, segments, r, 7))
+  }
+  function bar(a: number, b: number, c: number, d: number, r: number) {
+    tube(
+      [
+        [a, b, 0],
+        [c, d, 0],
+      ],
+      r,
+    )
+  }
+  function fence(start: number, end: number, bays: number) {
+    const w = (end - start) / bays
+    bar(start, 0.98, end, 0.98, 0.033)
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? start : end
+      tube(
+        Array.from({ length: 23 }, (_, i) => {
+          const a = i * 0.32,
+            r = 0.223 - i * 0.008
+          return [x + side * Math.sin(a) * r, 0.757 + Math.cos(a) * r, 0]
+        }),
+        0.019,
+        26,
+      )
+    }
+    for (let i = 0; i <= bays; i++) {
+      const x = start + w * i
+      bar(x, -0.03, x, 0.98, 0.023)
+      rail.turned(x, -0.015, 0, [
+        [0, 0.085],
+        [0.036, 0.085],
+        [0.05, 0.052],
+        [0.082, 0.045],
+        [0.13, 0.029],
+      ])
+      tube(
+        [
+          [x, 0.03, 0.22],
+          [x, 0.31, 0.015],
+        ],
+        0.014,
+      )
+      if (i === bays) continue
+      const mid = x + w * 0.5
+      bar(x, 0.065, mid - 0.084, 0.535, 0.014)
+      bar(mid - 0.084, 0.535, mid + 0.084, 0.48, 0.014)
+      bar(mid + 0.084, 0.48, x + w, 0.95, 0.014)
+      bar(mid - 0.084, 0.535, mid + 0.34, 0.058, 0.012)
+    }
+  }
+  fence(-3.97, -1.23, 2)
+  fence(1.18, 11.61, 4)
+  for (let i = -10; i < 10; i++) {
+    const x = i * 1.19 + 0.2
+    s.block(x, -1.68, 0, 1.189, 1.51, 0.59, 0.013, 0.55)
+    s.block(x, -0.17, 0, 1.187, 0.184, 0.69, 0.015, 0.86 + 0.08 * Math.sin(i * 31))
+  }
+  const base: Profile = [
+    [0, 0.93],
+    [0.12, 0.93],
+    [0.16, 0.855],
+    [0.205, 0.855],
+    [0.246, 0.82],
+    [0.27, 0.639],
+    [0.361, 0.639],
+    [0.409, 0.483],
+    [0.455, 0.381],
+    [0.49, 0.39, 0.72],
+    [0.531, 0.443],
+    [0.57, 0.486],
+    [0.69, 0.502],
+    [0.821, 0.472],
+    [1.03, 0.396],
+    [1.4, 0.332],
+    [1.64, 0.32],
+    [1.74, 0.34],
+    [1.783, 0.429, 0.66],
+    [1.85, 0.48],
+    [1.938, 0.48],
+    [1.978, 0.432],
+    [2.022, 0.348, 0.68],
+    [2.082, 0.344],
+    [2.156, 0.292],
+    [2.17, 0.245, 0.68],
+    [2.206, 0.285],
+    [2.25, 0.283],
+    [2.276, 0.2],
+    [2.35, 0.157],
+    [2.48, 0.174],
+    [2.58, 0.128],
+    [2.631, 0.046],
+    [2.635, 0],
+  ]
+  s.turned(0, 0, 0, base.slice(5))
+  for (let i = 0; i < 5; i++) {
+    const [y, r] = base[i]
+    s.add(
+      new T.CylinderGeometry(r, r, base[i + 1][0] - y, 8)
+        .rotateY(pi / 8)
+        .translate(0, (base[i + 1][0] + y) / 2, 0),
+      0.91,
+    )
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i * pi) / 6
+    for (const [y, r, h] of [
+      [0.58, 0.481, 0.266],
+      [1.98, 0.36, 0.181],
+      [2.18, 0.241, 0.086],
+    ]) {
+      s.patch(6, 5, (u, v) => {
+        const angle = a + (u - 0.5) * (0.49 - 0.32 * v * v)
+        const rib = 0.06 * Math.sin(v * pi) * Math.sin(u * pi)
+        const radius = r + rib - 0.11 * v * v
+        return [
+          Math.cos(angle) * radius,
+          y + h * v,
+          -Math.sin(angle) * radius,
+          0.68 + 0.35 * Math.sin(u * pi),
+        ]
+      })
+    }
+  }
+  rail.finish(root, iron)
+  s.finish(root, stone)
+}
+
+// Raised masonry under the southwestern pylon, projected beyond the
+// plane of the vault. The stepped section continues around all corners.
+function retainingPier(scene: T.Scene, mat: T.MeshStandardMaterial) {
+  const { x, z, rot } = pylons.find((p) => p.z > 0 && p.x < 0)!
+  const pier = new Masonry()
+  pier.block(1.03, -8.87, 0, 5.96, 2.73, 3.87, 0.034, 0.7)
+  pier.block(1.03, -6.23, 0, 5.81, 5.82, 3.71, 0, 0.38)
+  for (let i = 0; i < 11; i++) {
+    const y = -6.19 + 0.501 * i
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]
+    for (let k = 0; k < 4; k++) {
+      const a = corners[k],
+        b = corners[(k + 1) % 4]
+      pier.patch(
+        1,
+        10,
+        (u, t) => {
+          const r = 0.987 * roll(t) + 1.859
+          const dx = T.MathUtils.lerp(a[0], b[0], u)
+          return [
+            1.03 + (r + 1.03) * dx,
+            y + t * 0.501,
+            r * T.MathUtils.lerp(a[1], b[1], u),
+            shade(t, i),
+          ]
+        },
+        true,
+      )
+    }
+  }
+  pier.block(1.03, -0.68, 0, 6.07, 0.253, 4.01, 0.028, 0.66)
+  pier.block(1.03, -0.43, 0, 6.23, 0.092, 4.17, 0.021, 0.87)
+  pier.block(1.03, -0.34, 0, 6.31, 0.297, 4.25, 0.056)
+  const mesh = pier.finish(scene, mat)
+  mesh.position.set(x, 0, z)
+  mesh.rotation.y = -rot * rad
+}

@@ -8,7 +8,7 @@ A47195 A45561S A45489 A45415 A45557S A45494 A45579S A45514 A45549S A45677 A45411
 # The Rol scans have no Kahn accession number. Match their stable BnF identifiers.
 rol = {'btv1b53145086f': '21 April 1925', 'btv1b53145516f': '28 April 1925'}
 selected += 'A45534 A45536 A45525 A46150S A47136S A47096S'.split()
-masters = set('A47195 A47154 A45530 A47104S A73764X A47102S A47152S A45587S'.split() + selected[-6:])
+masters = set('A45420S A47195 A47154 A45530 A47104S A73764X A47102S A47152S A45587S'.split() + selected[-6:])
 items=[]
 dest=Path('public/photos')
 (dest/'full').mkdir(exist_ok=True,parents=True)

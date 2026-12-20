@@ -1,3 +1,8 @@
+import { pylon } from './pylon'
+import { quayHall } from './quayHall'
+import { underBridge, visibleIron } from './bridgeIron'
+import { bridgeLights, lampShadow } from './bridgeLights'
+import { quay } from './quay'
 import { streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
@@ -76,17 +81,22 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   sun.shadow.camera.layers.enable(1)
   sun.shadow.camera.layers.enable(2)
   sun.shadow.camera.layers.enable(closeCity)
+  sun.shadow.camera.layers.enable(underBridge)
+  sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
   probe?.begin('city')
-  bridge()
+  bridge(scene)
+  const updateLamps = bridgeLights(scene)
   architecture()
   landscape()
+  quayHall(scene)
   flush(scene, finishes.bank)
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
-    if (!(obj instanceof T.InstancedMesh) || processed.has(obj.material)) return
+    if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish || processed.has(obj.material))
+      return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
     obj.material.onBeforeCompile = (s: { vertexShader: string; fragmentShader: string }) => {
@@ -123,6 +133,8 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   })
   probe?.end()
   probe?.begin('street')
+  pylon(scene, finishes.stucco)
+  quay(scene, finishes.stucco)
   const reflectStreet = street(scene, finishes)
   probe?.end()
   probe?.begin('light data')
@@ -172,6 +184,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
+    visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
@@ -203,6 +216,7 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     if (moved || relit) {
       previousHeight = canvas.height
       frustum.setFromProjectionMatrix(projection)
+      updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       reflectStreet(renderer, camera, frustum)
       probe?.end()
@@ -246,7 +260,10 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     const margin = Math.min(21 - Math.abs(v.x), 80 - Math.abs(v.z), 14 - v.y)
-    const strength = lens ? Number(nearStreet) : T.MathUtils.smoothstep(margin, 0, 3)
+    const quayDistance = Math.hypot(v.x + 22, v.z - 56)
+    const strength = lens
+      ? Number(nearStreet || lens.id === '751')
+      : Math.max(T.MathUtils.smoothstep(margin, 0, 3), 1 - T.MathUtils.smoothstep(quayDistance, 21, 39))
     contact(renderer, scene, camera, strength)
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)

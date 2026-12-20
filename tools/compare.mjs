@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { matches } from '../src/matches.ts'
@@ -53,7 +53,8 @@ async function checkJamb(page, jpeg, left) {
   }
 }
 
-const details = process.argv.includes('--details')
+const west = process.argv.includes('--west')
+const details = west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
   throw Error('Detail renders require a local checkout. Unset SITE_URL.')
 const server = process.env.SITE_URL
@@ -62,7 +63,7 @@ const server = process.env.SITE_URL
 await server?.listen()
 const url = process.env.SITE_URL || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome' })
-const dir = '.test/comparisons'
+const dir = process.env.COMPARE_DIR || '.test/comparisons'
 mkdirSync(dir, { recursive: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1120 } })
@@ -72,6 +73,7 @@ try {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
   for (const m of matches) {
+    if (west && !['751', 'A73764X'].includes(m.id)) continue
     await page.goto(url + '#1,0,0,1.72,0,0,0,-1,explore&match=' + m.id)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
     await page.waitForSelector('#query', { state: 'attached' })
@@ -115,6 +117,11 @@ try {
     })
     // Scan size and crop rectangle in the registration tests' pixel coordinates.
     for (const [id, label, width, height, x, y, w, h] of [
+      ['751', 'Passage', 8470, 6167, 6520, 2660, 1950, 2270],
+      ['751', 'Ironwork', 8470, 6167, 4850, 2500, 1870, 1744],
+      ['751', 'Candelabrum', 8470, 6167, 6390, 1040, 1220, 2100],
+      ['751', 'Landing', 8470, 6167, 4100, 4120, 3330, 1350],
+      ['A73764X', 'Moorings', 2560, 1900, 1590, 625, 970, 790],
       ['A45530', 'DELZA facade', 2560, 1900, 631, 965, 932, 795],
       ['A45530', 'DELZA left jamb', 2560, 1900, 641, 1040, 306, 684],
       ['A45530', 'DELZA right jamb', 2560, 1900, 1250, 1010, 320, 710],
@@ -125,6 +132,7 @@ try {
       ['A47195', 'L ACROPOLE', 1135, 1530, 169, 475, 798, 134],
       ['A47195', 'Relief', 1135, 1530, 235, 0, 664, 464],
     ]) {
+      if (west && !['751', 'A73764X'].includes(id)) continue
       const m = matches.find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
       const clip = await page.evaluate(
@@ -136,7 +144,8 @@ try {
             throw Error('Expected the full 2560 × 1900 plate for A45530')
           const source = document.querySelector('#scan'),
             target = document.querySelector('#model')
-          document.querySelector('span').textContent = label + ' · Auguste Léon, 1925 · ' + m.id
+          document.querySelector('span').textContent =
+            label + (m.id === '751' ? ' · Agence Rol · ' : ' · 1925 · ') + m.id
           const { width, height, x, y, w, h } = crop
           const sx = img.naturalWidth / width,
             sy = img.naturalHeight / height
@@ -163,6 +172,30 @@ try {
       if (label.endsWith('jamb')) await checkJamb(page, pair, label.includes('left'))
       console.log(path)
     }
+    if (west)
+      for (const [name, x, z, y, yaw, pitch] of [
+        ['mouth', -31, 60.25, -5.25, 94, 12],
+        ['oblique', -27, 50, -4, 142, 13],
+        ['balcony', -17.4, 60, 1.72, -65, 0],
+        ['west', -49, 30, -2, 120, 3],
+        ['bow', -61, 35, -3.2, 159, 0],
+        ['span', -29, 42, -3, 48, 4],
+        ['lamps', -17.7, 49, 1.72, -155, 25],
+        ['return', -29, 63, -4, 76, 10],
+        ['water', -90, 17, 2, 95, 0],
+      ]) {
+        const frame = await page.evaluate(
+          ({ x, z, y, yaw, pitch }) => {
+            const c = document.querySelector('#model')
+            c.style.width = '1440px'
+            c.style.height = '900px'
+            window.drawDetail({ x, z, y, yaw, pitch }, 1500)
+            return c.toDataURL('image/jpeg', 0.965).split(',')[1]
+          },
+          { x, z, y, yaw, pitch },
+        )
+        writeFileSync(dir + '/' + name + '.jpg', Buffer.from(frame, 'base64'))
+      }
   }
   assert.deepEqual(errors, [])
 } finally {

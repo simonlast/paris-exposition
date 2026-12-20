@@ -25,7 +25,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float altitude=max(0.,cameraPosition.y+.5*offset.y);
   float low=exp(-altitude/72.);
   float mu=max(dot(d,solarDirection),0.);
-  float depth=metres*(.00024+.00075*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  float depth=metres*(.00016+.00042*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
   return mix(horizonLight(d),radiance,transmission);
 }

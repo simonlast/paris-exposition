@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as T from 'three'
+import { places, banks, rad, walkable, groundHeight } from '../src/model.ts'
+import { waterLevel } from '../src/renderer/riverCamera.ts'
+import { matches } from '../src/matches.ts'
+import { quayHall } from '../src/quayHall.ts'
+import { quayBoat } from '../src/quayBoat.ts'
+import { flush, group } from '../src/kit.ts'
+
+function cameraAt(id) {
+  const m = matches.find((m) => m.id === id)
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.updateMatrixWorld()
+  return camera
+}
+const invalides = cameraAt('A73764X')
+function project(p) {
+  const v = p.clone().project(invalides)
+  return new T.Vector2(1280 * (1 + v.x), 949.5 * (1 - v.y))
+}
+
+test('A73764X · three separate hulls float clear of the quay', () => {
+  const hulls = [],
+    meshes = []
+  let triangles = 0
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush({ add: (...items) => meshes.push(...items) }, null)
+  for (const mesh of meshes) {
+    const g = mesh.geometry,
+      pos = g.attributes.position
+    triangles += ((g.index?.count ?? pos.count) * mesh.count) / 3
+    if (!(g instanceof T.ExtrudeGeometry)) continue
+    g.computeBoundingBox()
+    if (g.boundingBox.max.x - g.boundingBox.min.x < 30) continue
+    for (let i = 0; i < mesh.count; i++) {
+      const matrix = new T.Matrix4()
+      mesh.getMatrixAt(i, matrix)
+      const points = Array.from({ length: pos.count }, (_, j) =>
+        new T.Vector3().fromBufferAttribute(pos, j).applyMatrix4(matrix),
+      )
+      hulls.push(points)
+    }
+  }
+  assert.equal(hulls.length, 3)
+  hulls.sort((a, b) => b[0].x - a[0].x)
+  // Leftmost visible waterline of each colour on the full 2560 × 1899 scan.
+  // The bow transitions are partly hidden by the boat in front.
+  const marks = [
+    [1595, 1182],
+    [1768, 1235],
+    [2140, 1340],
+  ]
+  let previous = -Infinity
+  for (const [i, points] of hulls.entries()) {
+    const coast = points.map((p) => p.z - banks(p.x))
+    const lengths = points.map((p) => -(p.x - p.z * 0.1) / Math.hypot(1, 0.1))
+    assert.ok(Math.min(...lengths) > previous + 0.5)
+    previous = Math.max(...lengths)
+    assert.ok(points.every((p, j) => coast[j] < (p.x < -51 ? 48.7 : 53.5)))
+    assert.ok(points.some((p) => p.y < waterLevel) && points.some((p) => p.y > waterLevel))
+    // Clip the non-indexed triangular shell to the actual plane of the Seine.
+    const line = []
+    for (let j = 0; j < points.length; j++) {
+      const a = points[j],
+        b = points[j % 3 === 2 ? j - 2 : j + 1]
+      if (a.y < waterLevel !== b.y < waterLevel) {
+        line.push(project(a.clone().lerp(b, (waterLevel - a.y) / (b.y - a.y))))
+      }
+    }
+    assert.ok(line.length > 2)
+    const edge = line.sort((a, b) => a.x - b.x)[0]
+    const err = edge.distanceTo(new T.Vector2(...marks[i]))
+    console.log('Poiret', i, 'waterline error', err.toFixed(1), 'px')
+    assert.ok(err < 32, 'bow drift exceeds 1.25% of scan width')
+  }
+  console.log('Poiret', triangles, 'triangles', meshes.length, 'batches')
+  assert.ok(triangles <= 65000 && meshes.length <= 34, 'Poiret geometry budget')
+
+  // The four small finials constrain the horizontal spread of the blue
+  // bow in 751. Unknown water-level changes limit the vertical fit.
+  const camera = cameraAt('751')
+  const tips = []
+  for (const mesh of meshes.filter((m) => m.geometry instanceof T.CylinderGeometry)) {
+    for (let i = 0; i < mesh.count; i++) {
+      const matrix = new T.Matrix4()
+      mesh.getMatrixAt(i, matrix)
+      if (Math.abs(matrix.elements[5] - 0.12) > 0.001) continue
+      const tip = new T.Vector3(0, 0.5, 0).applyMatrix4(matrix).project(camera)
+      tips.push([4235 * (1 + tip.x), 3083.5 * (1 - tip.y)])
+    }
+  }
+  assert.equal(tips.length, 4)
+  const targets = [
+    [2566, 4710],
+    [3042, 4936],
+    [3609, 4628],
+    [4137, 4809],
+  ]
+  tips.sort((a, b) => a[0] - b[0])
+  const errors = [0, 1].map((k) => Math.max(...tips.map((t, i) => Math.abs(t[k] - targets[i][k]))))
+  console.log('751 bow finials max error x and y', errors.map(Math.round), 'px')
+  assert.ok(errors[0] < 85, 'bow drift exceeds 1% of Rol scan width')
+})
+
+test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', () => {
+  const scene = new T.Scene()
+  quayHall(scene)
+  flush({ add: (...items) => items.forEach((o) => scene.add(o)) }, null)
+  scene.updateMatrixWorld()
+  const camera = cameraAt('751')
+  const frustum = new T.Frustum().setFromProjectionMatrix(
+    new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+  )
+  const envelope = new T.Box3().setFromObject(scene)
+  assert.ok(!frustum.intersectsBox(envelope), 'hall cuts into the Rol view')
+  const signs = scene.children.filter((o) => o.geometry instanceof T.ExtrudeGeometry)
+  assert.equal(signs.length, 1)
+  const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
+  assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')
+  assert.ok(!walkable(-58, 62) && !walkable(-58, 72) && walkable(-58, 85))
+  const blocks = []
+  for (const mesh of scene.children.filter((o) => o.isInstancedMesh)) {
+    mesh.geometry.computeBoundingBox()
+    for (let j = 0; j < mesh.count; j++) {
+      const matrix = new T.Matrix4()
+      mesh.getMatrixAt(j, matrix)
+      blocks.push(mesh.geometry.boundingBox.clone().applyMatrix4(matrix))
+    }
+  }
+  // Identify the west clerestory band by span. Keep the underside open
+  // between its trestles and below the crossed braces.
+  const clerestory = blocks.find(
+    (b) => b.max.x < -63 && b.max.z - b.min.z > 10 && b.min.y > 3 && b.max.y - b.min.y > 1,
+  )
+  assert.ok(clerestory)
+  const braces = blocks.filter(
+    (b) => b.max.x < -63 && b.max.y < 0 && b.max.z - b.min.z > 4 && b.max.y - b.min.y > 2,
+  )
+  assert.ok(braces.length >= 4)
+  // Probe across two boards and the joint between them. Only the
+  // freestanding hoarding, at x ≈ −64.18, should block either board.
+  for (const z of [67.9, 68, 68.1]) {
+    const ray = new T.Raycaster(new T.Vector3(-64, -4.5, z), new T.Vector3(1, 0, 0), 0, 6)
+    assert.equal(ray.intersectObjects(scene.children, false).length, 0)
+    if (z !== 68) {
+      ray.ray.origin.x = -65
+      assert.ok(ray.intersectObjects(scene.children, false).length > 0)
+    }
+  }
+
+  // Corners of the band and the eaves, hand picked in the 2560 × 1899 original.
+  const { min, max } = clerestory
+  const controls = [
+    [min.z, max.y, 2180, 824],
+    [max.z, max.y, 2488, 824],
+    [min.z, min.y, 2180, 863],
+    [max.z, min.y, 2488, 863],
+    [min.z, envelope.max.y, 2180, 796],
+  ]
+  const errors = controls.map(([z, y, u, v]) =>
+    project(new T.Vector3(min.x, y, z)).distanceTo(new T.Vector2(u, v)),
+  )
+  console.log('Plot 55 clerestory and eaves max error', Math.max(...errors).toFixed(1), 'px')
+  assert.ok(Math.max(...errors) < 26, 'west elevation drift exceeds 1% of scan width')
+})

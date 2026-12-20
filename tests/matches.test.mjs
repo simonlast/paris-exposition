@@ -231,14 +231,15 @@ test('Pylon centres agree with the plate controls and the near shaft clears the 
   const frame = new T.Matrix4().makeRotationY(-sw.rot * rad).setPosition(sw.x, 0, sw.z)
   const { center, half } = portals.south
   const spring = new T.Vector3(-14, deck(0, center) + 5.112, center + half).project(camera)
-  for (const x of [-2.32, 2.32])
-    for (const z of [-2.32, 2.32]) {
+  const shaftRadius = sw.w * 2.32 / 5.7
+  for (const x of [-shaftRadius, shaftRadius])
+    for (const z of [-shaftRadius, shaftRadius]) {
       const shaft = new T.Vector3(x, 5, z).applyMatrix4(frame).project(camera)
       assert.ok(shaft.x > spring.x, 'near pylon hides the spring')
     }
   for (const p of pylons) {
     assert.ok(!walkable(p.x, p.z))
-    const corner = new T.Vector3(2.84, 0, 2.84).applyAxisAngle(new T.Vector3(0, 1, 0), -p.rot * rad)
+    const corner = new T.Vector3(p.w / 2 - .01, 0, p.d / 2 - .01).applyAxisAngle(new T.Vector3(0, 1, 0), -p.rot * rad)
     assert.ok(inside(p, p.x + corner.x, p.z + corner.z, 0))
     assert.ok(!walkable(p.x + corner.x, p.z + corner.z))
   }
