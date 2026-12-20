@@ -20,6 +20,7 @@ test('Bridge lamp controls preserve full originals, source links and attribution
   for (const lamp of lamps) {
     const t = future.find((f) => f.id === lamp.id)
     assert.equal(t.kind, 'Later detail')
+    assert.doesNotMatch(t.title, /undefined/)
     assert.ok(t.credit.includes(lamp.author) && t.licenseUrl && t.license)
     assert.equal(
       createHash('sha256')

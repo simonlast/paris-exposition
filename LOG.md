@@ -1082,3 +1082,7 @@ On the live site all 95 share links, desktop and touch interactions, 80 plate la
 | Garden | 60 | 59.8 | 17 | 17.6 |
 
 The avenue missed the 21 ms p95 requirement. Isolate future runs from all other browser workloads, keep both local and live samples and do not discard failed timing runs.
+
+### M37 · Two more controls
+
+The [archive queue](src/future.ts) now has seven period photographs and four later controls. The 12 May 1925 quay view A73765X was already in the archive at preview size. The native 2560 × 1899 scan shows the rounded ribbed end of the Grand Palais. The image index and acquisition script now retain it. The 2014 Jarvis view resolves the fish at the northern landing. It also shows where to look for a short pierced guard behind the sculpture. Each target opens its own source separately from its nearest fitted camera. Neither is counted as a registered comparison.

@@ -20,6 +20,12 @@ export type Target = {
   licenseUrl?: string
 }
 
+const lampTitles: Record<string, string> = {
+  '18A': 'Lamp profile',
+  '27A': 'Lantern basket',
+  '41A': 'Arm joints from below',
+}
+
 export const future: Target[] = [
   {
     id: 'Herbst-32',
@@ -89,7 +95,7 @@ export const future: Target[] = [
     id: 'A47096S',
     title: 'Pomone · Across the Ganterie garden',
     kind: 'Period photograph',
-    credit: 'Léon Auguste · 24 September 1925 · Albert-Kahn · CC0 1.0',
+    credit: 'Auguste Léon · 24 September 1925 · Albert-Kahn · CC0 1.0',
     source:
       'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Gant_%28Grenoble%29%2C_sur_l%27esplanade_des_Invalides_-_A47096S.jpg',
     locator: 'Photograph record',
@@ -99,9 +105,37 @@ export const future: Target[] = [
     full: './photos/full/A47096S.jpg',
     size: '2560 × 1900',
   },
-  ...lamps.map((p, i): Target => ({
+  {
+    id: 'A73765X',
+    title: 'Grand Palais · Port des Champs-Élysées',
+    kind: 'Period photograph',
+    credit: 'Auguste Léon · 12 May 1925 · Albert-Kahn · CC0 1.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Exposition_des_Arts_d%C3%A9coratifs%2C_le_port_des_Champs-Elys%C3%A9es_avec_la_p%C3%A9niche_%22D%C3%A9lices%22de_Paul_Poiret%2C_le_restaurant_turc_La_Corne_d%27or_devant_le_Grand_Palais_et_le_restaurant_La_Tamise%2C_vu_depuis_le_quai_d%27Orsay_-_A73765X.jpg',
+    locator: 'Photograph record',
+    question:
+      'Use the rounded end of the glazed nave above the quay to check its ribs, lantern and location behind DELZA. Register the pier and moored barges independently.',
+    related: 'A73764X',
+    preview: './photos/A73765X.jpg',
+    full: './photos/full/A73765X.jpg',
+    size: '2560 × 1899',
+  },
+  {
+    id: 'Jarvis-486B',
+    title: 'Pont Alexandre III · Northwest stone return',
+    kind: 'Later detail',
+    credit: 'Dennis G. Jarvis · June 2014 · Wikimedia Commons',
+    source:
+      'https://commons.wikimedia.org/wiki/File:France-000486B_-_Alexandre_III_Bridge_(14893917832).jpg',
+    locator: 'Photograph record',
+    question:
+      'Inspect the folded fins, downward-facing mouth and fluted collar at x1080–1380, y2640–3280. Confirm the outline in Rol before using any modern detail.',
+    related: '751',
+    size: '6000 × 4000',
+  },
+  ...lamps.map((p): Target => ({
     id: p.id,
-    title: 'Pont Alexandre III · ' + ['Lamp profile', 'Lantern basket', 'Arm joints from below'][i],
+    title: 'Pont Alexandre III · ' + lampTitles[p.id],
     kind: 'Later detail',
     credit: p.author + ' · ' + p.date + ' · Wikimedia Commons',
     source: p.source,
