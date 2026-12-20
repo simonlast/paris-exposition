@@ -2,7 +2,7 @@ import {
   spring,
   pitch,
   lowerPitch,
-  crown,
+  footing,
   pi,
   type Profile,
   bevel,
@@ -97,10 +97,9 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
             side < 0,
           )
     }
-    s.block(x, -8, z - 0.06, w + 0.013, 1.641, 0.31, 0.021, 0.83)
-    s.block(x, -6.51, z + 0.045, w, 0.119, 0.21, 0.013, 0.91)
+    s.block(x, -8, z - 0.06, w + 0.013, 8 + footing + 0.007, 0.31, 0.021, 0.83)
+    s.block(x, footing - 0.14, z + 0.045, w, 0.119, 0.21, 0.013, 0.91)
     for (const [y, h, d, r] of [
-      [crown, 0.24, 0.34, 0.02],
       [-0.411, 0.085, 0.49, 0.014],
       [-0.33, 0.063, 0.53, 0.01],
       [-0.27, 0.234, 0.65, 0.05],
@@ -244,12 +243,12 @@ function flight(s: Masonry) {
     const a = edge(y + 0.17)
     s.patch(1, 12, (u, t) => [a + (top - a) * u, y + t * h, 0.1536 + 0.64 * roll(t), shade(t, i - 4)])
   }
-  const first = edge(-6.366 + 0.17)
+  const first = edge(footing + 0.17)
   s.patch(2, 1, (u, t) => {
     const x = u === 0 ? foot : u === 0.5 ? first : top
-    return [x, t === 0 ? -7.45 : Math.min(-6.366, line(x)), 0.225, 0.79]
+    return [x, t === 0 ? -7.45 : Math.min(footing, line(x)), 0.225, 0.79]
   })
-  s.patch(1, 1, (u, t) => [first + u * (top - first), -6.366, 0.225 - 0.105 * t, 0.69])
+  s.patch(1, 1, (u, t) => [first + u * (top - first), footing, 0.225 - 0.105 * t, 0.69])
   function stone(a: number, b: number, y: number, h: number, w: number, bevelSize: number, tone = 1) {
     const g = bevelSize ? bevel(b - a, h, w, bevelSize) : new T.BoxGeometry(b - a, h, w)
     const p = g.attributes.position

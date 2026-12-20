@@ -1,0 +1,123 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
+import { portals, deck, groundHeight, rad } from '../src/model.ts'
+import { matches } from '../src/matches.ts'
+
+const opening = portals.central
+const profile = arcProfile(opening, -0.215)
+test('Curved pier courses turn all four corners form a closed shell', () => {
+  for (const g of [cap, crest]) {
+    const index = g.index.array,
+      p = g.attributes.position,
+      edges = new Map()
+    const point = (i) => new T.Vector3().fromBufferAttribute(p, i)
+    let volume = 0
+    for (let i = 0; i < index.length; i += 3) {
+      const a = point(index[i]),
+        b = point(index[i + 1]),
+        c = point(index[i + 2])
+      volume += a.dot(new T.Vector3().crossVectors(b, c)) / 6
+      for (const [u, v] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ]) {
+        const x = u.toArray().join(),
+          y = v.toArray().join()
+        const key = x < y ? [x, y].join('|') : [y, x].join('|')
+        edges.set(key, (edges.get(key) ?? 0) + (x < y ? 1 : -1))
+      }
+    }
+    assert.ok(volume > 0)
+    for (const [key, count] of edges) assert.equal(count, 0, key)
+  }
+})
+
+test('A47154 · two full repeats on the vertical shoulder and a continuous metric chart', () => {
+  const g = archRelief(opening, profile, 0),
+    { position, normal, uv } = g.attributes
+  let low = Infinity,
+    high = -Infinity
+  for (let i = 0; i < position.count; i++) {
+    const depth = position.getZ(i)
+    low = Math.min(low, depth)
+    high = Math.max(high, depth)
+    assert.equal(position.getX(i), uv.getX(i))
+    assert.equal(position.getY(i), uv.getY(i))
+    assert.ok(normal.getZ(i) > 0)
+  }
+  assert.ok(low >= 0 && high - low > 0.028 && high < 0.065)
+  const m = new T.Mesh(g)
+  const height = (x, y) =>
+    1 - new T.Raycaster(new T.Vector3(x, y, 1), new T.Vector3(0, 0, -1)).intersectObject(m)[0].distance
+  let error = 0
+  for (let j = 0; j < 8; j++) {
+    const x = -8.9 + j * 0.097,
+      y = 4.41 + ((j * 3) % 8) * 0.083
+    const h = height(x, y)
+    error += Math.abs(h - height(x + 0.96, y)) + Math.abs(h - height(x, y + 0.98))
+  }
+  assert.ok(error / 16 < 0.005, error / 16)
+})
+
+test('Lamp pitch follows the curved cornice across all three passages', () => {
+  for (const p of Object.values(portals)) {
+    const lamps = [...lampStations(arcProfile(p, -0.215))]
+    for (let i = 1; i < lamps.length; i++) {
+      const a = lamps[i - 1],
+        b = lamps[i]
+      const pitch = Math.hypot(b.x - a.x, b.y - a.y)
+      // A straight-line chord spanning a corner can be shorter than the developed pitch.
+      assert.ok(pitch > 0.145 && pitch < 0.205, pitch)
+    }
+  }
+})
+// Independent samples on the two 2560 × 1900 scans. The gallery is viewed
+// obliquely, so check the line, not correspondence to a particular bulb.
+for (const [name, x, marks] of [
+  [
+    'A47154',
+    -8.366,
+    [
+      [1661, 561],
+      [1702, 540],
+      [1761, 496],
+      [1817, 441],
+      [1869, 368],
+      [1922, 284],
+      [1969, 186],
+    ],
+  ],
+  [
+    'A45530',
+    14.134,
+    [
+      [1663, 733],
+      [1645, 713],
+      [1616, 668],
+      [1588, 607],
+      [1562, 535],
+      [1535, 441],
+      [1511, 335],
+    ],
+  ],
+]) {
+  test(name + ' · light line follows the shoulder of the portal', () => {
+    const m = matches.find((q) => q.id === name)
+    const eye = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    eye.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+    eye.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    eye.projectionMatrix.elements[9] = 2 * m.shift
+    eye.updateMatrixWorld()
+    const points = Array.from(lampStations(profile), (l) => {
+      const p = new T.Vector3(x, deck(0, 0) + l.y, -l.x).project(eye)
+      return [(p.x + 1) * 1280, (1 - p.y) * 950]
+    })
+    const e = marks.map(([u, v]) => Math.min(...points.map(([a, b]) => Math.hypot(u - a, v - b))))
+    const rms = Math.sqrt(e.reduce((s, x) => s + x * x, 0) / e.length)
+    // These are regression limits on the current fit, not survey precision.
+    assert.ok(rms < (name === 'A47154' ? 35 : 22) && Math.max(...e) < 53, name + ' ' + rms)
+  })
+}

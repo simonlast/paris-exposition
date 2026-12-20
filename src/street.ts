@@ -1,3 +1,4 @@
+import { cap, crest, arcProfile, lampStations, archRelief } from './galleryOrnament.ts'
 import { pairedShop } from './westShops.ts'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
@@ -17,6 +18,8 @@ const ivory = 0xfff7ec,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
+// Open ends are buried in the wall and the bulb.
+const socket = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
@@ -100,8 +103,14 @@ function arc(w: number, y: number, rise: number) {
     (_, i) => new T.Vector2(w * (i / 16 - 1), y + rise * (i / 16 - 1) ** 2),
   )
 }
-const cap = casting(arc(0.5, 0, 0.28), arc(0.5, -0.4, 0.24))
-const crest = casting(arc(0.5, 0, 0.08), arc(0.5, -0.5, 0.06))
+// Rolled termination in profile, turning down over the end of the strip.
+const cowl = casting(
+  Array.from({ length: 11 }, (_, i) => {
+    const a = (Math.PI / 2) * (1 - i / 10)
+    return new T.Vector2(0.33 + 0.36 * Math.cos(a), 7.4 + 0.36 * Math.sin(a))
+  }),
+  [new T.Vector2(0.33, 7.332), new T.Vector2(0.69, 7.332)],
+)
 const panel = carving(),
   scroll = carving('scroll'),
   coffer = carving('coffer')
@@ -121,8 +130,8 @@ smallPanel.setAttribute('color', tint)
 smallPanel.computeVertexNormals()
 const crown = (y: number) => arc(2.875, y, 0.708)
 const field = casting(crown(6.11), line(2.875, 3.766))
-const cornice = casting(crown(6.29), arc(2.875, 5.587, 0.921))
-const lip = casting(arc(2.875, 5.605, 0.921), arc(2.875, 5.576, 0.921))
+const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
+const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
 const wave = new T.TubeGeometry(
   new T.CatmullRomCurve3(
     Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
@@ -131,14 +140,31 @@ const wave = new T.TubeGeometry(
   0.009,
   6,
 )
+// A steep roof crosses the shop at each pair of tall piers, leaving the
+// scallops against the sky between them. Rol 100132 and A47104S.
+const crossRoof = casting(
+  [new T.Vector2(-0.72, 7.05), new T.Vector2(0, 8.13), new T.Vector2(0.72, 7.05)],
+  line(0.72, 6.98),
+)
 export type Put = ReturnType<typeof batch>['put']
 // The three openings differ in width, roof pitch and carving envelope.
 // One set of grids per opening serves both faces and both shop rows.
 // Never cache a DELZA receiver: its lightOffset belongs to one batch.
 function portalGrids() {
   const variants = new Map<string, T.PlaneGeometry>()
+  // Each grid deforms independently. Only its triangle connectivity
+  // depends on the segment counts, so reuse that buffer across openings.
+  const indices = new Map<string, T.BufferAttribute>()
   return (key: string, build: () => T.PlaneGeometry) => {
-    if (!variants.has(key)) variants.set(key, build())
+    if (!variants.has(key)) {
+      const shape = build()
+      const { widthSegments, heightSegments } = shape.parameters
+      const size = widthSegments + 'x' + heightSegments
+      const index = indices.get(size)
+      if (index) shape.setIndex(index)
+      else indices.set(size, shape.index!)
+      variants.set(key, shape)
+    }
     return variants.get(key)!
   }
 }
@@ -151,39 +177,39 @@ function block(
   grid: ReturnType<typeof portalGrids>,
 ) {
   const { put, at } = b
-  const { stucco, stone, bronze, light } = m
+  const { stucco, stone, bronze } = m
   const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
       const x = (width * j) / n,
         h = y + rise * (j / n) ** 2
-      put(column, bronze, 0x706050, x, h, 0.13, 0.014, 0.071, 0.014)
-      put(bead, light, 0xeee5d6, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
+      put(socket, bronze, 0x706050, x, h - 0.046, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
+      put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
   function pier() {
     // Wide pier between double bays. The scalloped capital wraps onto both returns.
-    put(cube, stucco, wall, 0, 4.36, -0.02, 1.48, 8.8, 1.068)
+    put(cube, stucco, wall, 0, 4.136, -0.02, 1.48, 8.352, 1.068)
     put(cube, stucco, wall, 0, 4.02, 0.56, 1.13, 8.08, 0.21)
     for (let k = -2; k <= 2; k++) {
-      put(column, stucco, ivory, k * 0.216, 7.62, 0.641, 0.114, 1.49, 0.053)
-      put(column, stucco, ivory, k * 0.216, 8.806, 0.41, 0.137, 0.583, 0.175)
+      put(column, stucco, ivory, k * 0.216, 7.167, 0.641, 0.114, 1.892, 0.047)
     }
-    for (const i of both)
-      put(cap, stucco, wall, 0.67 * i, 8.43, 0.041, 1.277, 1, 0.402, 0, 0, Math.PI / 2)
-    put(cap, stucco, wall, 0, 8.37, 0.041, 1.712, 1, 1.47)
-    put(cap, stucco, ivory, 0, 8.54, 0.024, 1.765, 0.78, 1.574)
-    put(crest, stucco, wall, 0, 9.045, 0.035, 1.13, 1, 1.03)
-    for (let i = -2; i <= 2; i++) put(crest, stucco, wall, i * 0.228, 9.115, 0.501, 0.238, 0.84, 0.297)
+    put(cap, stucco, ivory, 0, 8.425, 0.024, 0.88, 1, 0.79)
+    put(crest, stucco, wall, 0, 8.953, 0.04, 0.54, 1, 0.538)
+    for (const i of [-1, 0, 1])
+      for (const j of [-1, 0, 1]) {
+        if (i || j) put(cube, stucco, wall, i * 0.47, 8.71, 0.04 + j * 0.46, 0.17, 0.64, 0.171)
+      }
+    put(cube, stucco, 0xc7b89d, 0, 8.606, 0.04, 0.913, 0.648, 0.91)
     for (const i of both) {
-      put(cube, stucco, 0xc6bca7, i * 0.7, 3.745, 0.568, 0.109, 7.53, 0.149)
-      put(column, stucco, wall, i * 0.741, 7.59, 0.429, 0.127, 0.346, 0.228)
-      put(cube, stucco, wall, i * 0.514, 3.41, 0.684, 0.062, 6.827, 0.087)
+      put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
+      put(cowl, stucco, wall, i * 0.754, 0, 0, 1, 1, 0.222, 0, 0, -Math.PI / 2)
+      put(socket, bronze, 0x706050, i * 0.825, 7.296, 0.606, 0.036, 0.089, 0.036)
+      put(bead, stone, ivory, i * 0.825, 7.244, 0.606, 0.049, 0.049, 0.049)
+      put(cube, stucco, wall, i * 0.514, 3.158, 0.684, 0.062, 6.343, 0.087)
     }
-    put(scroll, m.relief, ivory, 0, 5.52, 0.668, 0.932, 2.89, 1)
-    for (const i of both)
-      put(cube, stucco, wall, i * 0.236, 3.863, 0.682, 0.026, 0.69, 0.044, 0, -i * 0.72)
+    put(scroll, m.relief, wall, 0, 4.953, 0.663, 0.96, 2.804, 0.87)
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
@@ -194,11 +220,14 @@ function block(
     at(side * 11.25 + dir * 2.75, deck(0, z), z, (dir * Math.PI) / 2, width / 5.75)
     put(field, stucco, wall, 0, 0, -0.37, 1, 1, 0.74)
     put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
-    put(lip, stucco, 0xd8cbb4, 0, 0, -0.115, 1, 1, 0.307)
+    put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
     put(cube, stucco, wall, 0, 3.763, -0.24, 4.16, 0.12, 0.462)
-    lights(2.74, 5.864, 0.653, 13)
+    lights(2.74, 5.916, 0.691, 13)
     if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
-    else put(smallPanel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.44)
+    else {
+      const dx = paired && sign === 1 ? (index === 1 ? 0.266 : -1.037) : 0
+      put(smallPanel, m.relief, wall, dx, 4.936, 0.003, 2.754, 1.73, 0.74)
+    }
     if (paired) {
       pairedShop(put, m, glass, cube, plane, sign, index, text)
       return
@@ -298,6 +327,14 @@ function block(
     at(p.x, y, p.z, 0)
     core(p, wall)
     put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
+    // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
+    for (const station of long ? piers.slice(0, 4) : piers.slice(4)) {
+      const z = s * station
+      at(p.x, deck(0, z), z, Math.PI / 2)
+      put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46)
+      put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46)
+      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46)
+    }
     for (const dir of both) {
       const x = p.x + dir * 2.75
       if (long) {
@@ -367,7 +404,9 @@ function block(
   }
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
-  for (const { center, half, flat, high, crown } of Object.values(portals)) {
+  for (const opening of Object.values(portals)) {
+    const { center, half, flat, high } = opening
+    const profile = (d: number) => arcProfile(opening, d)
     const y = deck(0, center),
       low = 5.112,
       edge = half + 2.67
@@ -380,23 +419,10 @@ function block(
       new T.Vector2(half, 4.17),
       new T.Vector2(edge, 4.17),
     ]
-    function profile(d: number) {
-      const left = [
-        new T.Vector2(-edge, 7.38 + d),
-        new T.Vector2(-half - 1.7, 6.93 + d),
-        new T.Vector2(-half - 0.82, 6.88 + d),
-        new T.Vector2(-half, 7.04 + d),
-      ]
-      return [
-        ...left,
-        ...arc(crown, high + 1.555 + d, 0.255),
-        ...left.reverse().map((p) => new T.Vector2(-p.x, p.y)),
-      ]
-    }
     at(side * 11.25, y, center, Math.PI / 2)
     put(casting(profile(0), soffit), stucco, wall, 0, 0, 0, 1, 1, 5.5)
     put(casting(profile(0.15), profile(-0.144)), stucco, ivory, 0, 0, 0, 1, 1, 5.776)
-    put(casting(profile(-0.17), profile(-0.248)), stucco, ivory, 0, 0, 0, 1, 1, 5.621)
+    put(casting(profile(-0.228), profile(-0.426)), stucco, ivory, 0, 0, 0, 1, 1, 5.621)
     const points = soffit.slice(2, -2)
     for (let j = 0; j < 3; j++) {
       const a = points[j],
@@ -441,13 +467,12 @@ function block(
           if ((l + v) % 2 === 0) {
             const t = (l + 0.5) / rows
             // Rotate the carving into the inclined soffit.
-            const face = grid('soffit:' + center + ':' + j, () =>
-              coffer
-                .clone()
-                .scale(length / rows - 0.24, 1.12, 0.71)
-                .rotateX(Math.PI / 2)
-                .rotateZ(ang),
-            )
+            const face = grid('soffit:' + center + ':' + j, () => {
+              const g = coffer.clone().scale(length / rows - 0.24, 1.12, 0.71)
+              const p = g.attributes.position
+              for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, p.getX(i), p.getY(i))
+              return g.rotateX(Math.PI / 2).rotateZ(ang)
+            })
             b.panelAt(
               face,
               m.relief,
@@ -462,47 +487,13 @@ function block(
     }
     for (const k of both) {
       at(side * 11.25 + k * 2.75, y, center, (k * Math.PI) / 2)
-      const rim = profile(-0.31)
-      // Keep the plasterwork entirely within the stepped reveal.
-      for (let i = 0; i < rim.length - 1; i++) {
-        const a = rim[i],
-          b = rim[i + 1],
-          n = Math.max(1, Math.round(a.distanceTo(b) / 0.255))
-        for (let j = 0; j < n; j++)
-          put(
-            bead,
-            light,
-            ivory,
-            a.x + ((b.x - a.x) * j) / n,
-            a.y + ((b.y - a.y) * j) / n,
-            0.102,
-            0.028,
-            0.031,
-            0.028,
-          )
+      const rim = profile(-0.215)
+      for (const { x, y } of lampStations(rim)) {
+        put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
+        put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + center + ':' + j, () => {
-          const g = scroll.clone(),
-            p = g.attributes.position
-          for (let i = 0; i < p.count; i++) {
-            const x = ((2 * (p.getX(i) + j + 0.5)) / 7 - 1) * (edge - 0.33)
-            const l = rim.findIndex((v) => v.x > x),
-              a = rim[l - 1],
-              b = rim[l]
-            const top = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) - 0.1
-            const bottom =
-              Math.abs(x) > half
-                ? 4.27
-                : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
-            p.setXYZ(i, x, bottom + (top - bottom) * (p.getY(i) + 0.5), p.getZ(i) * 0.9 + 0.004)
-          }
-          // The source can already have bounds from the piers. After
-          // deformation its cloned unit box and sphere are no longer valid.
-          g.boundingBox = g.boundingSphere = null
-          g.computeVertexNormals()
-          return g
-        })
+        const face = grid('rim:' + center + ':' + j, () => archRelief(opening, rim, j))
         b.panelAt(face, m.relief, wall, 0, 0, 0)
       }
     }

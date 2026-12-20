@@ -54,9 +54,16 @@ export async function streetMaterials() {
       '#include <uv_vertex>',
       `
    #include <uv_vertex>
-   vec3 local=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-   vec3 n=abs(normal);
-   vMapUv=(n.x>.8?local.zy:(n.y>.8?local.xz:local.xy))*1.38+vec2(instanceMatrix[3].z,instanceMatrix[3].y)*.23;
+   vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+   // Only the relief carries vertex colours. Its fixed casting chart
+   // keeps steep adjacent faces on one axis across the entire triangle.
+   #ifdef USE_COLOR
+     vec2 sheet=uv*span.xy;
+   #else
+     vec3 local=position*span,n=abs(normal);
+     vec2 sheet=n.x>.8?local.zy:(n.y>.8?local.xz:local.xy);
+   #endif
+   vMapUv=sheet*1.38+vec2(instanceMatrix[3].z,instanceMatrix[3].y)*.23;
    vNormalMapUv=vMapUv;vAoMapUv=vMapUv;vRoughnessMapUv=vMapUv;`,
     )
     s.fragmentShader = s.fragmentShader.replace(

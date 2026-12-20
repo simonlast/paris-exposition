@@ -1,6 +1,7 @@
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
+import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 const server = await createServer({
@@ -51,11 +52,14 @@ try {
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
+  const { britishLantern } = await mod('britishLantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
   pylon(scene, m.stucco)
   quay(scene, m.stucco)
+  britishLantern(scene)
   street(scene, m)
+  checkGalleryRoof(scene)
   const district = measure(scene)
   const lighting = new T.Scene()
   bridgeLights(lighting)

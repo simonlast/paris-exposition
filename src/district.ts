@@ -1,3 +1,4 @@
+import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
@@ -35,6 +36,7 @@ export function district(scene: T.Scene, finishes: Finishes, leaves: T.Texture) 
   bridge(scene)
   const updateLamps = bridgeLights(scene)
   architecture()
+  britishLantern(scene)
   pomoneGarden(scene, leaves, finishes.stucco)
   pomone(scene, finishes, leaves)
   const advanceTrees = landscape(scene, leaves, finishes.bank)

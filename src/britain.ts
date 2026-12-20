@@ -325,26 +325,8 @@ export function britain(p: Place) {
       for (const i of [-1, 0, 1]) box(-p.d / 2 - 0.075, 1.22, z + i * 0.5, 0.081, 5.33, 0.056, bronze)
       box(-p.d / 2 - 0.09, 1.15, z, 0.23, 0.13, 2.27, base)
     }
-    // The lantern over the concert hall, approximated from the section and A45536.
+    // Concert hall roof. The glazed lantern above it is built in britishLantern.ts.
     box(0, 8.85, -36, 11.6, 3.1, 11.5, plaster)
-    box(0, 11.95, -36, 5.2, 6.3, 5.2, 0x847f74)
-    for (const s of both)
-      for (const t of both) {
-        box(2.59 * s, 11.95, -36 + 2.59 * t, 0.31, 7.24, 0.31, base)
-        oval(2.59 * s, 19.19, -36 + 2.59 * t, 0.25, 0.58, 0.25, gilt)
-      }
-    for (const s of both) {
-      for (let i = -1; i <= 1; i++) {
-        box(s * 2.62, 11.95, -36 + i, 0.11, 6.3, 0.08, bronze)
-        box(i, 11.95, -36 + 2.62 * s, 0.08, 6.3, 0.11, bronze)
-      }
-      for (let i = 1; i <= 6; i++) {
-        box(s * 2.62, 11.95 + i, -36, 0.08, 0.064, 5.2, bronze)
-        box(0, 11.95 + i, -36 + 2.62 * s, 5.2, 0.064, 0.08, bronze)
-      }
-    }
-    drum(0, 18.25, -36, 3.68, 4.1, 0x807768, 4, 0.18)
-    drum(0, 22.35, -36, 0.1, 1.37, bronze)
     for (const z of [-4.3, -9.7]) {
       drum(7.83, 0, z, 0.089, 16.26, bronze, 10, 0.415)
       oval(7.83, 16.251, z, 0.176, 0.176, 0.176, gilt)
