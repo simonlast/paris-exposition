@@ -19,3 +19,5 @@ The [plan](../README.md) supplies the coordinate convention. The [street study](
 [Gallery](../../src/street.ts) · [Cross sections](../../src/portals.json) · [Roof checks](../../tests/galleryRoof.mjs) · [Feedback G01–G06, Q01–Q07](../../FEEDBACK.md)
 
 Run the two close arch views and A73764X together. Keep the right-hand passage and west key crops separate. Walk down from the street to check sill, curb and contacts in motion.
+
+The [shell study](../bridge-survey/cartouche/fan.md) projects the ribs onto two modern photographs. Use their trend toward the crown to study the casting. Keep the wider 1925 views for placement. The two flanking figures, rolled rims and fine transverse texture remain unresolved.

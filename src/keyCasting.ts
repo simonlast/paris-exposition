@@ -381,16 +381,22 @@ function mount({ sweep, panel }: Studio) {
 function shell({ loft, sweep }: Studio) {
   const ribs = 5
   const rows: Site[][] = []
-  function section(h: number, spread: number, depth: number, amplitude: number) {
+  // The photographed flutes converge at a forward throat. Keep the
+  // outer returns buried in the two side scrolls as the lands narrow.
+  function section(h: number, spread: number, depth: number, amplitude: number, bend = 0) {
     const front: Site[] = []
     for (let i = 0; i <= 4 * ribs; i++) {
       const t = i / (2 * ribs) - 1
-      const flute = Math.pow(Math.abs(sin((i * PI) / 4)), 0.83)
-      const arch = h < 2 || h > 2.94 ? 0 : 0.198 * (0.3 - t * t)
+      const flute = Math.pow(Math.abs(sin((i * PI) / 4)), 0.56)
+      const margin = t ** 8
+      const arch = bend * (0.3 - t * t)
       front.push([
-        2.172 + spread * t,
+        2.172 +
+          spread * t +
+          (0.421 - 0.99 * spread) * t * margin +
+          (0.424 - spread) * 0.221 * (1 - margin),
         h + arch,
-        depth + (h < 2 || h > 2.94 ? -0.022 : 0.08) * t * t + amplitude * flute,
+        depth + (0.43 * bend - 0.012) * t * t + amplitude * flute - 0.47 * bend * margin,
       ])
     }
     const [lo, y] = front[0],
@@ -398,40 +404,44 @@ function shell({ loft, sweep }: Studio) {
     front.push([hi - 0.073, y, 0.231], [2.174, h, 0.167], [lo + 0.073, y, 0.231])
     rows.push(front)
   }
-  section(1.91, 0.37, 0.412, 0)
-  section(2.158, 0.372, 0.491, 0.032)
-  section(2.338, 0.355, 0.488, 0.045)
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8
-    section(2.413 + t * 0.449, 0.352 + 0.069 * t, 0.471 - 0.019 * t + 0.008 * (i % 2), 0.04 + 0.061 * t)
-  }
-  section(2.919, 0.422, 0.432, 0.097)
+  section(1.91, 0.345, 0.412, 0)
+  section(2.158, 0.306, 0.501, 0.02, 0.067)
+  section(2.338, 0.212, 0.586, 0.025, 0.123)
+  section(2.515, 0.256, 0.637, 0.014, 0.193)
+  section(2.566, 0.263, 0.619, 0.028, 0.198)
+  section(2.635, 0.28, 0.571, 0.048, 0.198)
+  section(2.709, 0.305, 0.52, 0.069, 0.198)
+  section(2.77, 0.345, 0.49, 0.082, 0.198)
+  section(2.818, 0.387, 0.472, 0.092, 0.198)
+  section(2.86, 0.418, 0.474, 0.096, 0.198)
+  section(2.889, 0.423, 0.488, 0.097, 0.198)
+  section(2.919, 0.422, 0.44, 0.081, 0.198)
   section(3.012, 0.436, 0.362, 0)
   loft(rows, bronze)
 
   // Cup each mouth forwards, then turn the edge down into the shade.
   for (let i = 0; i < ribs; i++) {
     const k = (2 * i + 1) / ribs - 1
-    const z = 2.172 + 0.401 * k
+    const z = 2.172 + 0.431 * k
     const y = 2.888 + 0.225 * (0.3 - k * k) + 0.019 * k,
-      w = 0.463 + 0.08 * k * k
+      w = 0.483 + 0.08 * k * k
     loft(
       [
-        [0.039, -0.151, 0.023, 0.038, 0.041, 0.05],
-        [0.007, -0.046, 0.033, 0.066, 0.059, 0.24],
-        [0, 0.017, 0.061, 0.079, 0.047, 0.61],
-        [-0.016, 0.055, 0.102, 0.098, 0.029, 1.1],
-        [-0.021, 0.066, 0.154, 0.112, 0.019, 1.63],
-        [-0.024, 0.053, 0.18, 0.105, 0.012, 2.41],
-        [-0.022, 0.024, 0.182, 0.094, 0.009, 3.02],
-        [-0.016, 0.009, 0.161, 0.039, 0.007, 3.73],
+        [0.043, -0.047, -0.011, 0.025, 0.024, 0.08],
+        [0.022, 0.012, -0.012, 0.034, 0.035, 0.34],
+        [0.008, 0.046, 0.028, 0.061, 0.032, 0.86],
+        [-0.007, 0.066, 0.087, 0.09, 0.023, 1.24],
+        [-0.012, 0.065, 0.145, 0.101, 0.017, 1.76],
+        [-0.011, 0.048, 0.178, 0.097, 0.011, 2.38],
+        [-0.01, 0.025, 0.176, 0.088, 0.008, 3.02],
+        [-0.009, 0.016, 0.155, 0.041, 0.007, 3.73],
       ].map(([d, h, deep, r, b, tilt]) =>
         Array.from({ length: 8 }, (_, j): Site => {
           const a = (-j * PI) / 4,
             offset = b * sin(a)
           return [
             z - k * d + r * cos(a),
-            y + h - offset * sin(tilt) - 0.022 * cos(a) ** 2 - k * 0.012 * cos(a),
+            y + h - offset * sin(tilt) - 0.021 * cos(a) ** 2 - k * 0.009 * cos(a),
             w + deep + offset * cos(tilt),
           ]
         }),
@@ -443,13 +453,13 @@ function shell({ loft, sweep }: Studio) {
     sweep(
       [
         [z - 0.101, y + 0.027 + 0.02 * k, w + 0.108, 0.013],
-        [z - 0.063, y + 0.079 + 0.01 * k, w + 0.145, 0.02],
-        [z - 0.011, y + 0.097, w + 0.157, 0.018],
-        [z + 0.061, y + 0.079 - 0.01 * k, w + 0.143, 0.018],
+        [z - 0.063, y + 0.072 + 0.01 * k, w + 0.145, 0.019],
+        [z - 0.011, y + 0.096, w + 0.16, 0.018],
+        [z + 0.061, y + 0.071 - 0.01 * k, w + 0.143, 0.018],
         [z + 0.101, y + 0.028 - 0.02 * k, w + 0.113, 0.014],
       ],
       edge,
-      5,
+      6,
     )
   }
 
