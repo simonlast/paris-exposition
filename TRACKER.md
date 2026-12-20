@@ -309,8 +309,8 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 
 - [x] Release M24 and verify 43 shared links, all 20 departures and 80 sizes and plate combinations. All five live walks passed. Keep the component budgets open.
 - [x] Identify the hidden trestles through a full district ray test and test the shifted ground with the two boat approaches.
-- [ ] Check the exposed braces against the May diagonals, the June balcony and an oblique view.
-- [ ] Verify rail support, clear access to the three boats, panel placement and planting from both dates.
+- [x] Check the exposed braces against the May diagonals, the June balcony and an oblique view.
+- [x] Verify rail support, clear access to the three boats, panel placement and planting from both dates.
 - [ ] Inspect the shadowed stone turn at the north grille, the gilded scrolls and the new northeast study separately.
 - [ ] Time the integrated district, including memory, visibility, walk stability and startup. No changes to limits.
 - [ ] Retest the whole set and record three independent challenges before any acceptance.

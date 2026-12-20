@@ -134,12 +134,16 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
   assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')
   assert.ok(!walkable(-58, 62) && !walkable(-58, 72) && walkable(-58, 85))
-  const blocks = []
+  const blocks = [],
+    braces = []
   for (const mesh of scene.children.filter((o) => o.isInstancedMesh)) {
     mesh.geometry.computeBoundingBox()
     for (let j = 0; j < mesh.count; j++) {
       const matrix = new T.Matrix4()
       mesh.getMatrixAt(j, matrix)
+      const axis = new T.Vector3().setFromMatrixColumn(matrix, 1)
+      const mid = new T.Vector3().setFromMatrixPosition(matrix)
+      if (mid.x < -63 && mid.y < 0 && Math.abs(axis.z) > 3 && axis.y > 1.5) braces.push({ axis, mid })
       blocks.push(mesh.geometry.boundingBox.clone().applyMatrix4(matrix))
     }
   }
@@ -149,10 +153,27 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
     (b) => b.max.x < -63 && b.max.z - b.min.z > 10 && b.min.y > 3 && b.max.y - b.min.y > 1,
   )
   assert.ok(clerestory)
-  const braces = blocks.filter(
-    (b) => b.max.x < -63 && b.max.y < 0 && b.max.z - b.min.z > 4 && b.max.y - b.min.y > 2,
-  )
-  assert.ok(braces.length >= 4)
+  // A73764X, x2290–2420. The two dark diagonal ridges meet at
+  // (2359,1020). Test the measured slopes as well as the crossing.
+  assert.equal(braces.length, 4)
+  const residuals = []
+  for (const rear of [false, true]) {
+    const bay = braces.filter(({ mid }) => mid.z > 73 === rear)
+    assert.equal(bay.length, 2)
+    assert.ok(bay[0].axis.z * bay[1].axis.z < 0, 'missing opposite diagonal')
+    for (const { axis, mid } of bay) {
+      assert.ok(Math.abs(axis.z) > (rear ? 4 : 3))
+      if (!rear) continue
+      const [intercept, slope] = axis.z > 0 ? [1020.41, -0.359] : [1018.36, 0.429]
+      for (const t of [-0.3, 0, 0.3]) {
+        const { x, y } = project(mid.clone().addScaledVector(axis, t))
+        residuals.push((y - intercept - slope * (x - 2356)) / Math.hypot(1, slope))
+      }
+    }
+  }
+  const rms = Math.hypot(...residuals) / Math.sqrt(residuals.length)
+  console.log('Plot 55 rear brace line RMS', rms.toFixed(2), 'px')
+  assert.ok(rms < 5, 'rear brace drifted by more than a timber width')
   // Probe across two boards and the joint between them. Only the
   // freestanding hoarding, at x ≈ −64.18, should block either board.
   for (const z of [72.08, 72.18, 72.28]) {
@@ -334,5 +355,53 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
     const axes = intercepts.sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 0.005)
     assert.ok(axes.length > 42)
     for (let i = 1; i < axes.length; i++) assert.ok(Math.abs(axes[i] - axes[i - 1] - 0.15) < 0.008)
+  }
+})
+
+test('A45420S · blue gangway spans both landings through the deck rail', () => {
+  const boat = places.find((p) => p.kind === 'boat' && p.x > -70)
+  const scene = new T.Scene()
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, new T.MeshBasicMaterial())
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  // Locate each landing independently in the bank frame. The head
+  // is set into the deck and the foot reaches the centre of the coping.
+  function at(t, side = 0) {
+    const a = -63.09 + 0.765 * t + 0.949 * side,
+      d = -5.406 + 2.306 * t - 0.315 * side
+    return new T.Vector3(
+      (a + 0.1 * d) / Math.sqrt(1.01),
+      -5.43 - 0.3 * t,
+      56 + (d - 0.1 * a) / Math.sqrt(1.01),
+    )
+  }
+  for (const side of [-0.4, 0, 0.4]) {
+    for (const t of [0.02, 0.5, 0.98]) {
+      const top = at(t, side)
+      ray.set(top.clone().setY(-4), new T.Vector3(0, -1, 0))
+      ray.far = 2
+      const hits = ray.intersectObjects(scene.children, false)
+      assert.ok(
+        hits.length && Math.abs(hits[0].point.y - top.y) < 0.012,
+        'gangway gap or intrusion at ' + [side, t],
+      )
+      if (t === 0.02)
+        assert.ok(
+          hits.some((h) => Math.abs(h.point.y + 5.43) < 0.001),
+          'gangway misses deck',
+        )
+    }
+    const path = at(1, side).sub(at(0, side))
+    for (const rise of [0.12, 0.48, 0.91]) {
+      const eye = at(-0.23, side)
+      eye.y += rise
+      ray.set(eye, path.clone().normalize())
+      ray.far = path.length() * 1.2
+      assert.ok(
+        !ray.intersectObjects(scene.children, false).length,
+        'blue berth obstructed at ' + [side, rise],
+      )
+    }
   }
 })

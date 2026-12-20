@@ -1,7 +1,238 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { walkable } from '../src/model.ts'
+import { approach, places, walkable, walkStep } from '../src/model.ts'
+import { quayHall } from '../src/quayHall.ts'
+import { flush } from '../src/kit.ts'
+
+// Compare each trestle with its first exposed surface in the assembled
+// district. The same box geometry is batched with neighbouring buildings,
+// so identify the individual instance by its transform, not its batch.
+function checkTrestle(meshes, west, ray) {
+  const hall = new T.Scene()
+  quayHall(hall)
+  flush(hall, new T.MeshBasicMaterial())
+  hall.updateMatrixWorld()
+  const matrix = (hit) => {
+    const m = new T.Matrix4()
+    if (hit.instanceId !== undefined) hit.object.getMatrixAt(hit.instanceId, m)
+    return m.premultiply(hit.object.matrixWorld)
+  }
+  const misses = []
+  for (const [z, half] of [
+    [69.68, 1.65],
+    [72.98, 2.38],
+  ])
+    for (const k of [-1, 1])
+      for (const t of [0.2, 0.5, 0.8]) {
+        const target = new T.Vector3(
+          -63.44 + 0.1 * k,
+          -1.94 + 1.81 * t,
+          z + half + half * k * (2 * t - 1),
+        )
+        ray.set(west.position, target.clone().sub(west.position).normalize())
+        ray.far = target.distanceTo(west.position)
+        const [isolated] = ray.intersectObjects(hall.children, false)
+        const mark = [z, k, t].join('/')
+        assert.ok(
+          isolated?.instanceId !== undefined && ray.far - isolated.distance < 0.31,
+          'Missing brace ' + mark,
+        )
+        // A horizontal fascia used to hide the upper four probes.
+        // At the X itself either hand can be the nearer diagonal.
+        const axis = matrix(isolated).elements
+        assert.ok(
+          axis[5] > 1 && Math.abs(axis[6]) > 3 && (t === 0.5 || axis[6] * k > 0),
+          'Wrong trestle member ' + mark,
+        )
+        ray.far = isolated.distance + 0.01
+        const [hit] = ray.intersectObjects(meshes, false)
+        if (!hit) misses.push(mark + ' no hit')
+        else if (
+          Math.abs(isolated.distance - hit.distance) > 0.01 ||
+          !matrix(hit).equals(matrix(isolated))
+        ) {
+          const point = hit.point
+            .toArray()
+            .map((x) => x.toFixed(2))
+            .join(',')
+          const id =
+            (hit.object.name || hit.object.geometry.type) + '#' + hit.object.id + '/' + hit.instanceId
+          misses.push(
+            mark +
+              ' ' +
+              id +
+              ' at (' +
+              point +
+              '), ' +
+              (isolated.distance - hit.distance).toFixed(2) +
+              ' m before brace',
+          )
+        }
+      }
+  assert.equal(
+    misses.length,
+    0,
+    'A73764X plot 55 blocked ' + misses.length + '/12\n' + misses.join('\n'),
+  )
+}
+
+// Broad masonry and ground are instanced. Isolate their actual transforms
+// once so a deck, tree or handrail cannot masquerade as continuous terrain.
+function checkWestBank(meshes, ray) {
+  const floor = []
+  const search = new T.Box3(new T.Vector3(-142, -10, 59), new T.Vector3(-39, -8, 96))
+  const matrix = new T.Matrix4(),
+    bounds = new T.Box3()
+  for (const o of meshes) {
+    if (!o.isInstancedMesh) continue
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, matrix)
+      matrix.premultiply(o.matrixWorld)
+      bounds.copy(o.geometry.boundingBox).applyMatrix4(matrix)
+      const broadGrade = bounds.max.y < -3 && bounds.max.x - bounds.min.x > 60 && bounds.min.x < -64
+      if (!broadGrade && !(o.geometry.type === 'BoxGeometry' && bounds.intersectsBox(search))) continue
+      const slab = new T.Mesh(o.geometry, o.material)
+      slab.matrixWorld.copy(matrix)
+      floor.push(slab)
+    }
+  }
+  const p = new T.Vector3(),
+    down = new T.Vector3(0, -1, 0),
+    normals = new T.Matrix3()
+  function height(x, z) {
+    ray.set(p.set(x, 0.1, z), down)
+    ray.far = 8
+    const [hit] = ray.intersectObjects(floor, false)
+    assert.ok(
+      hit &&
+        hit.face.normal.clone().applyNormalMatrix(normals.getNormalMatrix(hit.object.matrixWorld)).y >
+          (hit.point.y > -0.1 ? 0.99 : 0.8),
+      'SW missing pavement at ' + [x, z],
+    )
+    return hit.point.y
+  }
+  function at(a, d) {
+    return [(a + 0.1 * d) / Math.sqrt(1.01), 56 + (d - 0.1 * a) / Math.sqrt(1.01)]
+  }
+  function check(a, d) {
+    const [x, z] = at(a, d)
+    const y = height(x, z),
+      canWalk = walkable(x, z)
+    const mark = ' a,d ' + [a, d] + ' height ' + y
+    if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
+    if (a > -140 && d > 0.1 && d < 21.3) {
+      assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
+    }
+    if ((a < -140.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
+  }
+  for (let a = -141; a <= -64; a += 0.25)
+    for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
+  for (const a of [-140.75, -140.01, -140, -139.99, -92.01, -91.99, -65.01, -65, -64.99])
+    for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
+  // Try to leave the supported upper rim with parallel and diagonal
+  // steps. The resolver slides along world axes here, not the bank axes.
+  for (const [a, d, da, dd] of [
+    [-141, 12, 1, 0],
+    [-141, 20, 1, 1],
+    [-141, 22.4, 0, -1],
+    [-139, 22.4, -1, -1],
+    [-92, 22.4, 1, -1],
+    [-66, 22.4, 1, 0],
+  ]) {
+    const [x, z] = at(a, d)
+    const end = at(a + da, d + dd)
+    const v = { x, z }
+    for (let i = 0; i < 60; i++) {
+      walkStep(v, (end[0] - x) * 0.055, (end[1] - z) * 0.055)
+      assert.ok(
+        walkable(v.x, v.z) && Math.abs(height(v.x, v.z)) < 0.08,
+        'SW walk left the rim ' + [a, d],
+      )
+    }
+  }
+  // The shifted high walk also carries the two seeded rows of trees.
+  let treeCount = 0
+  for (const o of meshes)
+    if (o.isInstancedMesh && o.castShadow && o.geometry.attributes.bend) {
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, matrix)
+        const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
+        if (x > -140 && x < -65 && z > 60 && z < 98) {
+          if (y > -1) treeCount++
+          assert.ok(Math.abs(height(x, z) - y) < 0.08, 'SW floating tree or shrub ' + [x, z])
+        }
+      }
+    }
+  assert.ok(treeCount >= 7, 'Missing SW tree rows')
+  // Modern IGN cells are a control for the inferred grade. Use true
+  // inland distances for the dip and the rising strip at about s=72.
+  for (const [a, dip, ramp] of [
+    [-130, -6.21, -4.16],
+    [-115, -6.22, -4.73],
+    [-105, -6.25, -5.18],
+    [-95, -6.3, -5.6],
+    [-85, -6.3, -5.91],
+    [-65.1, -6.32, -5.88],
+  ]) {
+    for (const [d, level] of [
+      [0.5, -6.04],
+      [6, dip],
+      [12, -6.04],
+      [16, ramp],
+    ]) {
+      const h = height(...at(a, d))
+      assert.ok(Math.abs(h - level) < 0.09, 'SW grade at ' + [a, d, h])
+    }
+  }
+  // At the eastern join the graded surface changes from below to
+  // above the adjoining slab. Sight the return from the low side.
+  for (const d of [1, 6, 12, 16, 18, 20]) {
+    const [x, z] = at(-64.8, d),
+      [u, w] = at(-65.3, d)
+    const y0 = height(x, z),
+      y1 = height(u, w),
+      y = (y0 + y1) / 2
+    const a = new T.Vector3(x, y, z),
+      b = new T.Vector3(u, y, w)
+    const [from, to] = y0 < y1 ? [a, b] : [b, a]
+    ray.set(from, to.clone().sub(from).normalize())
+    ray.far = 0.5
+    assert.ok(ray.intersectObjects(floor, false).length, 'Open SW grade return at d=' + d)
+  }
+  // A45420S. The double rail stops at the three gangways. Check
+  // endpoints across the usable width and the solid rails either side.
+  for (const a of [-62.325, -75.47, -113.81]) {
+    for (const offset of [-1.3, -0.67, 0, 0.67, 1.3]) {
+      const [x, z] = at(a + offset, -1.9)
+      for (const y of [-5.32, -4.92]) {
+        ray.set(p.set(x, y, z), new T.Vector3(-0.1, 0, -1).normalize())
+        ray.far = 0.86
+        const [hit] = ray.intersectObjects(meshes, false)
+        assert.equal(Boolean(hit), Math.abs(offset) > 1, 'West rail opening at ' + [a, offset, y])
+      }
+    }
+    for (const side of [-0.35, 0.35]) {
+      const [x, z] = at(a + side, -3.15 - (a > -70 ? 0.332 * side : 0))
+      ray.set(p.set(x, -5.39, z), down)
+      ray.far = 0.46
+      const hits = ray.intersectObjects(meshes, false)
+      assert.ok(
+        hits.some((h) => Math.abs(h.point.y + 5.73) < 0.001),
+        'Missing quay sill at ' + [a, side],
+      )
+      ray.set(p.set(x, -5.99, z), new T.Vector3(0, 1, 0))
+      const [base] = ray.intersectObjects(meshes, false)
+      assert.ok(base && base.point.y < -5.73, 'Gangway misses sill at ' + [a, side])
+    }
+  }
+  const targets = places.filter((p) => p.kind === 'boat' || p.ref === '55')
+  assert.equal(targets.length, 4)
+  for (const { x, z } of [...targets.map(approach), { x: -50.5382, z: 85.5521 }]) {
+    assert.ok(walkable(x, z) && Math.abs(height(x, z)) < 0.08, 'SW unsupported approach ' + [x, z])
+  }
+}
 
 // Test the full district. Terrain, supporting blocks and lamp batches are
 // absent from a portal-only measurement and can eclipse a correct silhouette.
@@ -141,6 +372,8 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   // At A73764X a broad end wall used to interrupt the water just below
   // the bridge. Plot 54 still stands to the right of this sightline.
   const west = lens('A73764X')
+  checkTrestle(meshes, west, ray)
+  checkWestBank(meshes, ray)
   assert.ok(!first(west.position, new T.Vector3(80, -7.12, 42.89)), 'SE terminal wall')
   for (const [a, expected] of [
     [76, 54.2],

@@ -133,17 +133,17 @@ function casting(maxVertices: number, maxTriangles: number) {
     // engraved flute. All follow the varying slope of the girder.
     const profiles = [
       [-0.33, -0.135, 0.165, 0.052],
-      [-0.23, -0.167, 0.177, 0.047],
-      [-0.13, -0.187, 0.15, -0.025],
-      [-0.028, -0.187, 0.17, 0.008],
-      [0.071, -0.156, 0.204, 0.098],
-      [0.171, -0.111, 0.209, 0.123],
-      [0.265, -0.081, 0.2, 0.122],
-      [0.342, -0.079, 0.187, 0.101],
-      [0.406, -0.103, 0.17, 0.088],
-      [0.479, -0.085, 0.163, 0.072],
-      [0.541, -0.085, 0.181, 0.067],
-      [0.604, -0.109, 0.188, 0.061],
+      [-0.237, -0.17, 0.18, 0.044],
+      [-0.135, -0.187, 0.15, -0.025],
+      [-0.055, -0.188, 0.163, 0.003],
+      [0.047, -0.172, 0.194, 0.081],
+      [0.145, -0.13, 0.209, 0.12],
+      [0.253, -0.089, 0.203, 0.125],
+      [0.326, -0.092, 0.194, 0.108],
+      [0.396, -0.106, 0.175, 0.091],
+      [0.466, -0.09, 0.16, 0.078],
+      [0.53, -0.087, 0.167, 0.071],
+      [0.595, -0.092, 0.188, 0.06],
       [0.67, -0.135, 0.165, 0.052],
     ]
     for (const side of [-1, 1]) {
@@ -166,9 +166,9 @@ function casting(maxVertices: number, maxTriangles: number) {
           const end = (i === 1 && j === 0) || (i === 43 && j === profiles.length - 1)
           for (const [y, depth, shade] of [
             [lo, -0.012, 0.42],
-            [lo + 0.017, 0.096, 0.86],
-            [lo + 0.064, 0.076, 1.09],
-            [flute, 0.03, 0.8],
+            [lo + 0.017, 0.083, 0.82],
+            [lo + 0.046, 0.092, 1.12],
+            [flute, 0.029, 0.75],
             [flute * 0.5 + hi * 0.5, 0.077, 1.02],
             [hi, -0.012, 0.6],
           ])
@@ -179,81 +179,104 @@ function casting(maxVertices: number, maxTriangles: number) {
       for (let i = 1; i <= 43; i++) {
         // The broad gold turn, the small gilt return below it, then the
         // inward pale curl. Both edges of each turn go into the backing.
+        // Preserve edge curves without extra triangles in the hidden
+        // backing. Use cubic midpoints on the crest, two crest intervals
+        // for every interval of the edges sunk into the plate.
         function turn(path: number[][], c: number) {
-          const start = used / 3
+          const point = (j: number) => path[Math.max(0, Math.min(j, path.length - 1))]
+          const tri = (a: number, b: number, c: number) => {
+            index[written++] = a
+            index[written++] = side > 0 ? b : c
+            index[written++] = side > 0 ? c : b
+          }
+          let last = used / 3
           for (let j = 0; j < path.length; j++) {
             const [u, v, r, d] = path[j]
-            const a = path[Math.max(0, j - 1)],
-              b = path[Math.min(path.length - 1, j + 1)]
-            const du = b[0] - a[0],
-              dv = b[1] - a[1]
-            const w = r / Math.hypot(du, dv)
-            const crest = j === 0 || j === path.length - 1 ? -0.005 : d
-            const offsets = [-1, 0, 1]
-            for (const f of offsets) {
-              vertex(posAt(i + u - dv * w * f, v + du * w * f, Math.abs(f) === 1 ? -0.012 : crest), c)
+            const tip = j === 0 || j === path.length - 1
+            const a = point(j - 1),
+              b = point(j + 1)
+            if (j > 0) {
+              const prev = point(j - 2)
+              const mid = (k: number) => (9 * (a[k] + path[j][k]) - b[k] - prev[k]) / 16
+              vertex(posAt(i + mid(0), mid(1), mid(3)), c)
             }
-            row(start, offsets.length)
+            const k = used / 3
+            vertex(posAt(i + u, v, d), c)
+            if (!tip) {
+              const du = b[0] - a[0],
+                dv = b[1] - a[1],
+                w = r / Math.hypot(du, dv)
+              vertex(posAt(i + u + dv * w, v - du * w, -0.012), c)
+              vertex(posAt(i + u - dv * w, v + du * w, -0.012), c)
+            }
+            if (j > 0) {
+              const m = k - 1
+              const l = j === 1 ? k : last
+              const q = tip ? last : k
+              tri(last, m, l + 1)
+              tri(last, l + 2, m)
+              if (j > 1 && !tip) {
+                tri(m, k + 1, last + 1)
+                tri(last + 2, k + 2, m)
+              }
+              tri(m, k, q + 1)
+              tri(m, q + 2, k)
+            }
+            last = k
           }
         }
-        // Lower edge of the gilded hook rotates into the central eye.
         turn(
           [
-            [0.045, 0.172, 0.009, 0.042],
-            [-0.016, 0.147, 0.027, 0.092],
-            [-0.067, 0.091, 0.036, 0.108],
-            [-0.083, 0.041, 0.035, 0.114],
-            [-0.082, -0.004, 0.038, 0.117],
-            [-0.062, -0.042, 0.038, 0.122],
-            [-0.028, -0.062, 0.032, 0.122],
-            [0.011, -0.065, 0.032, 0.116],
-            [0.04, -0.042, 0.027, 0.099],
-            [0.05, -0.011, 0.023, 0.091],
-            [0.028, 0.021, 0.009, 0.051],
+            [0.05, 0.18, 0, -0.008],
+            [-0.028, 0.138, 0.032, 0.101],
+            [-0.077, 0.067, 0.039, 0.112],
+            [-0.082, -0.002, 0.041, 0.117],
+            [-0.054, -0.049, 0.041, 0.118],
+            [0.0, -0.06, 0.029, 0.114],
+            [0.04, -0.036, 0.025, 0.089],
+            [0.042, 0.035, 0, -0.008],
           ],
           0xffdf99,
         )
         const base = used / 3
-        for (let j = 0; j < 10; j++) {
-          const theta = (Math.PI / 5) * j
+        for (let j = 0; j < 13; j++) {
+          const theta = ((Math.PI * 2) / 13) * j
           const r = Math.cos(theta),
             s = Math.sin(theta)
           vertex(posAt(i + 0.007 + 0.063 * r, 0.071 * s, -0.008), 0xffdf99)
           vertex(posAt(i + 0.008 + 0.048 * r, 0.045 * s, 0.125), 0xffdf99)
         }
         vertex(posAt(i + 0.016, 0.011, 0.149), 0xffdf99)
-        for (let j = 0; j < 10; j++) {
+        for (let j = 0; j < 13; j++) {
           const a = base + j * 2,
-            b = base + ((j + 1) % 10) * 2
+            b = base + ((j + 1) % 13) * 2
           if (side > 0) quad(a, a + 1, b + 1, b)
           else quad(a, b, b + 1, a + 1)
           index[written++] = a + 1
-          index[written++] = side > 0 ? base + 20 : b + 1
-          index[written++] = side > 0 ? b + 1 : base + 20
+          index[written++] = side > 0 ? base + 26 : b + 1
+          index[written++] = side > 0 ? b + 1 : base + 26
         }
         turn(
           [
-            [0.49, -0.052, 0.024, 0.035],
-            [0.418, -0.091, 0.018, 0.054],
-            [0.381, -0.116, 0.017, 0.078],
-            [0.35, -0.132, 0.021, 0.092],
-            [0.313, -0.116, 0.018, 0.092],
-            [0.308, -0.079, 0.014, 0.068],
-            [0.33, -0.047, 0.014, 0.06],
+            [0.397, -0.038, 0, -0.008],
+            [0.372, -0.099, 0.015, 0.038],
+            [0.35, -0.125, 0.018, 0.073],
+            [0.322, -0.13, 0.017, 0.084],
+            [0.307, -0.105, 0.021, 0.097],
+            [0.32, -0.056, 0, -0.008],
           ],
           0xffdf99,
         )
         turn(
           [
-            [-0.15, -0.028, 0.021, 0.025],
-            [-0.214, 0.039, 0.048, 0.089],
-            [-0.248, 0.111, 0.05, 0.11],
-            [-0.225, 0.16, 0.042, 0.117],
-            [-0.17, 0.175, 0.036, 0.126],
-            [-0.124, 0.15, 0.026, 0.102],
-            [-0.117, 0.104, 0.03, 0.099],
-            [-0.155, 0.063, 0.034, 0.073],
-            [-0.221, 0.059, 0.019, 0.05],
+            [-0.141, -0.032, 0, -0.008],
+            [-0.215, 0.035, 0.038, 0.091],
+            [-0.245, 0.119, 0.039, 0.104],
+            [-0.221, 0.164, 0.033, 0.111],
+            [-0.166, 0.178, 0.036, 0.113],
+            [-0.134, 0.144, 0.029, 0.097],
+            [-0.154, 0.105, 0.028, 0.094],
+            [-0.215, 0.083, 0, -0.008],
           ],
           lip,
         )
@@ -1482,7 +1505,7 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
 }
 
 function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
-  function span(profile: Pair[], c: number, count = detail ? 62 : 31, seat = 0) {
+  function span(profile: Pair[], c: number, count = detail ? 62 : 31, seat = 0, closed = true) {
     // Keep the thickness of the lower and upper flanges constant.
     strip(
       Array.from({ length: count + 1 + (seat ? 2 : 0) }, (_, i) => {
@@ -1498,6 +1521,7 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
         ])
       }),
       c,
+      closed,
     )
   }
   // Rounded lips stand proud of the rib's recessed front plate.
@@ -1522,7 +1546,12 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
   for (let i = 0; i < 7; i++) {
     const w = i === 0 ? 0.31 : 0.62
     const x = i === 0 ? w / 2 : (edge * i) / 7
-    span(rect(x, 0, w, 1.09), 0x222c2e, 31)
+    // The lower face is buried by the continuous flange below. Its
+    // coarser 31-chord underside differs from 62 chords by at most 7 mm
+    // within a 12 mm overlap. The reflected proxy carries no flange.
+    const core = rect(x, 0, w, 1.09)
+    if (detail) core.push(core.shift()!)
+    span(core, 0x222c2e, 31, 0, !detail)
     if (detail) {
       // Short vertical webs and continuous lips are visible in the shadow
       // of the arch in 751, x=1995–3965 y=2900–3575. Pitch is estimated.
@@ -1530,15 +1559,16 @@ function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
       span(rect(i ? x : flange / 2, -0.012, flange, 0.103), 0x354043)
       for (let j = -29; j <= 29; j++) {
         const z = (j * ironPitch) / 2
-        block(
+        // Stiffener feet penetrate the lower flange by at least 21 mm.
+        // Both end faces remain, only the buried underside is omitted.
+        const section = rect(
           i ? x : flange / 2,
           archSoffit(z) + 0.056,
-          z,
           flange - 0.013,
           ribDepth(z) - 0.16,
-          0.098,
-          0x374343,
         )
+        section.push(section.shift()!)
+        sweep(section, z - 0.049, z + 0.049, 1, () => 0, 0x374343, false, true)
       }
     }
   }

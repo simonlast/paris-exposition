@@ -1,3 +1,4 @@
+import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { pomoneStandards } from './pomoneBeds.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -5,11 +6,12 @@ import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
 import { britishPots } from './britainGarden.ts'
 import { pomonePots, pomoneTree } from './pomoneSeats.ts'
-import type * as T from 'three'
+import * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  relief,
   box,
   group,
   drum,
@@ -27,7 +29,7 @@ import {
   zinc,
 } from './kit'
 import { poiretCoping } from './quayBoat.ts'
-import { banks, eastApron, walkable } from './model'
+import { banks, eastApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
 function bed(x: number, z: number, w: number, d: number) {
@@ -121,6 +123,106 @@ function southeastLanding() {
   parapet(end, back, end, 18.5)
 }
 
+// A73764X looks under the west side of plot 55. The trestles and the
+// open promenade in A45420S put the high edge well behind the moorings.
+// The western closure is provisional. See research/bridge-survey/plot55.md.
+function southwestLanding() {
+  // A45420S. Two rails braced towards the river on individual foot
+  // straps. Gaps stay open at the gangways. More distant posts are
+  // harder to separate. Stop at the last group beside the red boat.
+  function barrier(a: number, b: number, n: number) {
+    const z = -poiretCoping + 0.86
+    const length = b - a
+    for (const y of [-5.35, -4.95]) box(a + length / 2, y, z, length, 0.062, 0.068, 0x9d8f77)
+    for (let i = 0; i <= n; i++) {
+      const x = a + (length * i) / n
+      box(x, -5.89, z, 0.105, 0.98, 0.105, 0x897e6b)
+      beam(x, -5.853, z - 0.52, x, -5.011, z, 0.067, 0.06, 0x978568)
+      box(x, -5.887, z - 0.31, 0.1, 0.039, 0.785, 0x5b5147)
+      box(x, -5.852, z - 0.64, 0.028, 0.068, 0.029, 0x4e493e)
+    }
+  }
+  barrier(-74.58, -63.2, 7)
+  barrier(-61.45, -43.47, 11)
+  barrier(-112.8, -76.4, 22)
+  barrier(-126.2, -114.8, 7)
+
+  const { start, end, back } = westApron
+  const middle = (start + end) / 2,
+    width = end - start
+  // The backing overlaps neighbouring solids. On the survey seam the
+  // rounded instance transforms can otherwise leave a hairline gap.
+  box(middle, -9, back / 2, width + 0.04, 2.55, back + 0.04, 0xcbbca3)
+  relief(
+    'west-grade',
+    () => {
+      // Rounded drainage dip and rising strip behind it. The crossfall
+      // and the break at 16 m interpolate recent levels, not dated steps.
+      const p: number[] = [],
+        indices: number[] = []
+      let stride = 0
+      const sections = [
+        [start - 0.01, -4.16],
+        [-130, -4.16],
+        [-115, -4.73],
+        [-105, -5.18],
+        [-100, -5.4],
+        [-85, -5.91],
+        [end + 0.01, -5.88],
+      ]
+      for (const [x, level] of sections) {
+        const dip = T.MathUtils.lerp(-6.21, -6.32, (x - start) / width)
+        const row = [
+          [0, -5.88],
+          [0.5, -6.04],
+          [5, dip + 0.02],
+          [6, dip],
+          [7, dip + 0.02],
+          [12, -6.04],
+          [13, -6.02],
+          [16, level],
+          [back + 0.01, level],
+        ]
+        const n = row.length
+        stride = 3 * n
+        for (const [i, [z, y]] of row.entries()) {
+          const j = p.length / 3
+          p.push(x, y, z)
+          if (i > 0 && j >= n) indices.push(j - n - 1, j - n, j, j - n - 1, j, j - 1)
+        }
+      }
+      // Duplicate the last edge before turning down at the east joint.
+      // A separate row keeps the wall normals out of the paving.
+      const endIndex = p.length
+      for (let i = endIndex - stride; i < endIndex; i += 3) {
+        const j = p.length / 3,
+          z = p[i + 2]
+        p.push(end, p[i + 1], z, end, -6.48, z)
+        if (j > endIndex / 3) indices.push(j - 2, j, j - 1, j - 1, j, j + 1)
+      }
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+      g.setIndex(indices)
+      g.computeVertexNormals()
+      return g
+    },
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xcbbca3,
+  )
+  box(middle, -6.5, back + 0.02, width, 6.5, 0.12, stone)
+  // A45420S, courses beneath the tree line and a projecting cap.
+  for (let i = 1; i < 8; i++) box(middle, -0.81 * i, back - 0.05, width, 0.045, 0.08, 0x998774)
+  box(middle, -0.29, back - 0.12, width, 0.29, 0.4, stone)
+  box(middle, 0, back, width, 1, 0.53, stone)
+  box(start, 0, back / 2, 0.53, 1, back, stone)
+  for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
+}
+
 export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandardMaterial) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
@@ -147,12 +249,12 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       if (s > 0) {
         southeastLanding()
         for (const [a, b] of [
-          [-1600, -92],
+          [-1600, westApron.start],
           [eastApron.end, 1600],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, 0xd8c6a8)
-        box(-78.5, -9, 5.5, 27, 3.12, 11, 0xcbbca3)
-        groundBox(-78.5, -9, (11 + depth) / 2, 27, 9, depth - 11, 0xd8c6a8)
+        southwestLanding()
+        quayBeds()
         // Lower only the strip beneath the graded approach.
         box(-47.25, -9, depth / 2, 35.5, 3.015, depth, 0xa99880)
         box(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
@@ -173,17 +275,21 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       }
       if (s > 0)
         for (const [a, b] of [
-          [-1200, -92],
+          [-1200, westApron.start],
           [eastApron.end, 1200],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       for (const x of [-580, 581]) {
-        const cut = x < 0 ? (s > 0 ? 63.5 : 40) : s > 0 ? eastApron.end - 29.5 : 0
+        const cut = x < 0 ? (s > 0 ? -westApron.start - 28.5 : 40) : s > 0 ? eastApron.end - 29.5 : 0
         box(x + (Math.sign(x) * cut) / 2, 0, 0, 1103 - cut, 1, 0.53, stone)
       }
       for (let i = -870; i < 455; i += 8) {
         if (s > 0 && i > 0 && i < eastApron.end) continue
-        if (!(i > (s > 0 ? -92 : -68) && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+        if (
+          !(i > (s > 0 ? westApron.start : -68) && i < -25) &&
+          Math.abs(i) > 30 &&
+          Math.abs(i + 231) > 13
+        )
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
@@ -205,19 +311,23 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
         // The landing narrows beside Poiret's three barges. Keep its back
         // edge on the embankment and overlap the short strip at x ≈ −53.
         const coping = landing ? poiretCoping : 6.8
-        if (landing) box(-11.65, -9, -coping / 2, 183.7, 3.12, coping + 0.1, 0xcbbca3)
-        if (!upstream) box(landing ? -12 : 0, -6.25, -s * coping, landing ? 182 : 206, 0.52, 0.39, trim)
+        if (landing) {
+          // June braced rail. Stop short of the April coping at a=-43.28.
+          const end = along - 43.32
+          box((end - 103.5) / 2, -9, -coping / 2, end + 103.5, 3.12, coping + 0.1, 0xcbbca3)
+          box((end - 103.03) / 2, -6.25, -coping, end + 102.97, 0.52, 0.39, trim)
+        } else if (!upstream) box(0, -6.25, -s * coping, 206, 0.52, 0.39, trim)
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103) continue
           if (upstream) {
             box(i, -6, -0.32, 0.57, 6.05, 0.68, stone)
             box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i <= 41) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
-            if (!landing || i < 41) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
+            if (!landing || i - along < westApron.start) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
+            if (!landing || i - along < -127) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
           }
         }
-        const cut = s > 0 && k < 0 ? 62 : 0
+        const cut = landing ? 103 - along - westApron.start : 0
         for (let i = 1; i <= 7; i++)
           box((skip - cut) / 2, -i * 0.81, -s * 0.27, 206 - cut - skip, 0.05, 0.31, 0x9c846e)
       })
@@ -225,7 +335,9 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     for (let j = -36; j < 27; j++) {
       if (Math.abs(j) < 3 || Math.abs(j + 16) < 2) continue
       const x = j * 15,
-        z = banks(x) + s * 62
+        // Move the three planted stations with the upper walk. Keep
+        // their calls in order to preserve the other seeded crowns.
+        z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s * 62)
       if (walkable(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
       else if (walkable(x, z)) lamp(x, z)
     }
@@ -240,7 +352,11 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     }
     for (let j = 0; j < 10; j++) {
       const z = 84 + j * 13
-      for (const x of [88, 103, 118, 134]) tree(s * x + rnd() * 7, z, 10 + rnd() * 7)
+      for (const x of [88, 103, 118, 134]) {
+        const along = s * x + rnd() * 7
+        const inland = s < 0 && j === 0 ? 82.5 + banks(along) : z
+        tree(along, inland, 10 + rnd() * 7)
+      }
     }
     for (let j = 0; j < 25; j++) {
       const z = 152 + j * 18
@@ -284,7 +400,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     for (const s of both) box(8.86 * s, 0, 0, 0.37, 1.04, 136, stone)
   })
   // Distant landmark west-southwest. Approximate lattice silhouette.
-  group(-1395, 0, 476, 32, () => {
+  group(-1351, 0, 683, 32, () => {
     const profile = [
       [0, 61],
       [57, 35],
@@ -310,6 +426,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material) => {
     britishPlanting(scene, material)
+    quayShrubs(scene, material)
     pomoneStandards(scene, material)
     primaveraDetails(scene, material)
   })

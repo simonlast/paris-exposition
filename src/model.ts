@@ -33,8 +33,10 @@ export const places = plan.map((p) => {
 export type Place = (typeof places)[number]
 export const rad = Math.PI / 180
 export const banks = (x: number) => -x * 0.1
-// Coordinates in the southeast bank frame, measured along the quay and
-// inland from z + 0.1x = 56. The last retaining return meets plot 54.
+// South bank coordinates along the quay and inland from z + 0.1x = 56.
+// The western setback opens the view below plot 55. The last retaining
+// return on the eastern side meets plot 54.
+export const westApron = { start: -140, end: -65, back: 21.4 }
 export const eastApron = {
   start: 27,
   turn: 31.75,
@@ -211,8 +213,15 @@ export function walkable(x: number, z: number) {
         : Math.min(eastApron.ledge, eastApron.lip + Math.max(0, apronX - eastApron.start + 0.32))
     if (river < 56 + edge * Math.sqrt(1.01) + 0.8) return false
   }
-  if (apronX > -92.3 && apronX <= -65.3 && z > 0 && river < 67.4) return false
-  if (apronX > -65.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98) return false
+  if (
+    z > 0 &&
+    apronX > westApron.start - 0.5 &&
+    apronX <= westApron.end - 0.3 &&
+    river < 56 + westApron.back * Math.sqrt(1.01) + 0.47
+  )
+    return false
+  if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
+    return false
   if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z)
@@ -393,9 +402,7 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 export function approach(p: Place): View {
   if (p.kind === 'boat') {
     const x = p.x + 3
-    return p.x > -60
-      ? { x, z: 78.3 + banks(x), y: 1.72, yaw: -13, pitch: -16 }
-      : { x, z: (x > -92 ? 68 : 59) + banks(x), y: 1.72, yaw: -42, pitch: -27 }
+    return { x, z: 78.3 + banks(x), y: 1.72, yaw: -13, pitch: -16 }
   }
   const angle = Math.atan2(-p.x, Math.abs(p.x) < 65 ? -p.z : 100 - p.z)
   for (const offset of [12, 6, 2])

@@ -68,25 +68,32 @@ export function quayHall(scene: T.Scene) {
     // The open trestles carry the balcony over the lower quay.
     for (const side of both) {
       const x = side * 5.61
-      for (const z of [62, 65.5, 69.6, 73.7]) {
+      // A73764X, the rear diagonals cross near (2359,1020), with a
+      // lower girder at y1043. Use shared posts and allow the upper ends
+      // to disappear into the fascia. The obscured frame is inferred.
+      const trestles = [65.5, 68.8, 73.56]
+      for (const z of [62, ...trestles]) {
         box(x, -7.12, z, 0.33, 6.97, 0.36, frame)
         box(x, -0.85, z, 0.45, 0.65, 0.48, shadow)
       }
-      for (const z of [65.5, 69.6])
-        for (const turn of both)
+      for (let i = 1; i < trestles.length; i++)
+        for (const turn of both) {
+          const a = trestles[i - 1],
+            b = trestles[i]
           beam(
             x + turn * 0.1,
-            -2.94,
-            z + 2.05 - turn * 2.05,
+            -1.94,
+            turn < 0 ? b : a,
             x + turn * 0.1,
-            -0.51,
-            z + 2.05 + turn * 2.05,
+            -0.13,
+            turn < 0 ? a : b,
             0.19,
             0.24,
             shadow,
           )
-      box(x, -3.02, 69.6, 0.31, 0.23, 8.4, frame)
-      box(x, -0.53, 68.8, 0.42, 0.32, 14.7, shadow)
+        }
+      box(x, -1.91, 69.53, 0.31, 0.23, 8.26, frame)
+      box(x, -0.38, 68.8, 0.42, 0.17, 14.7, shadow)
     }
     for (const x of [-2.0, 2.0]) box(x, -7.12, 62, 0.31, 6.93, 0.31, frame)
     box(0, -0.29, 68.89, width, 0.31, 15.78, frame)

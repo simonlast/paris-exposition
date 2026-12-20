@@ -7,6 +7,10 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  trestles: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,4.4,0.886,0.529',
+  poiret: '0,-37,53,1.72,-116,-6,1,-1,explore',
+  mooring: '0,-82,86.5,1.72,-13,-16,0,-1,explore',
+  grille: '0,-32,-52,-4,0,4,1,-1,explore',
   crest: '0,-23,0,3.4,90,34,1,-1,explore',
   vault: '1,-4.2,1.6,1.72,-85,30,0,-1,explore',
   banners: '0,-12,-91,10,-97,8,1,86,explore',

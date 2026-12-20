@@ -66,6 +66,11 @@ export function district(
     vec2 uv=pt/vec2(1.25,.72);
     vec2 edge=abs(fract(uv+.5)-.5)/max(fwidth(uv),vec2(.0001));
     float seam=(1.-min(min(edge.x,edge.y),1.))*max(0.,1.-length(fwidth(uv))*5.);
+    // The paving pattern belongs on upward faces. Below the upper
+    // walk it used to draw diagonal mortar joints across timber.
+    #ifndef FLAT_SHADED
+      seam*=smoothstep(.8,.96,dot(vNormal,viewMatrix[1].xyz));
+    #endif
     vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
     float pigment=texture2D(lime,st).g-.245;
     float cloud=texture2D(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;

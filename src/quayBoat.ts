@@ -423,6 +423,27 @@ function terrace(y: number, white: boolean) {
     relief('boat-parasol', canopy, x, rim, z, 0.97, 0.9, 0.97, white ? 0xa75140 : 0xd4a24f)
   }
 }
+// A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
+// between a break in the lower promenade rail and the inboard deck.
+// Work in blue boat coordinates. The offset berth is 2.88° to the quay.
+const accessX = -9.6
+function blueGangway(deck: number) {
+  const x = accessX,
+    z = 2.305
+  // The shore sill is centred in the 1.75 m opening at a −62.325.
+  const dx = -8.72 - x,
+    dz = 4.57 - z
+  const length = Math.hypot(dx, dz)
+  const rise = deck - 2.27
+  beam(x, deck - 0.061, z, x + dx, 2.27 - 0.061, z + dz, 1.12, 0.12, milk)
+  for (const side of both) {
+    const u = x + (side * 0.51 * dz) / length,
+      v = z - (side * 0.51 * dx) / length
+    for (const h of [0.48, 0.91]) beam(u, deck + h, v, u + dx, 2.27 + h, v + dz, 0.033, 0.034, milk)
+    for (const t of [0, 0.5, 1])
+      box(u + t * dx, deck - rise * t - 0.035, v + t * dz, 0.054, 0.985, 0.054, milk)
+  }
+}
 export function quayBoat(p: Place) {
   // A73764X displaces the bankside marks in the plan toward midstream.
   // Keep the map footprints separate from this photographic fit.
@@ -473,6 +494,16 @@ export function quayBoat(p: Place) {
     box((right - 15) / 2, deck - 0.15, 0, right + 15, 0.15, 5.12, milk)
     for (const side of both) {
       const z = side * 2.34
+      if (blue && side > 0) {
+        for (const [start, end] of [
+          [-14.95, accessX - 0.77],
+          [accessX + 0.77, right],
+        ]) {
+          rails(start, end, z, deck, false)
+          flowerBoxes(start, end, deck, side * 2.51)
+        }
+        continue
+      }
       const edge = !blue && side > 0 ? 13.71 : right
       rails(-14.95, edge, z, deck, red)
       flowerBoxes(-14.95, edge, deck, side * 2.51)
@@ -515,6 +546,7 @@ export function quayBoat(p: Place) {
       }
     }
     if (blue) {
+      blueGangway(deck)
       group(3, 0, 0, 0, bow)
       // Raised edging on the blue sidewall above the windows (A45420S).
       const bay = (right + 15) / 12

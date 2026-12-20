@@ -20,6 +20,20 @@ test('Rol 751 · diagonal splay meets both jambs and leaves the right passage op
     assert.ok(first, 'Missing surface at ' + [x, y, z])
     return first
   }
+  // Rol 751 x1151–1242 y3119–3272 shows the grooves continuing into
+  // the splay. Check the relief through the turn, then its flush seat.
+  function relief(depth, course) {
+    function radius(t) {
+      const a = ((course + t) * Math.PI) / 22
+      return hit([shell], 0, 2.085, -depth, -Math.cos(a), Math.sin(a), 0).distance
+    }
+    return (radius(0.04) + radius(0.96)) / 2 - radius(0.5)
+  }
+  for (const course of [0, 4, 10]) {
+    const roll = relief(0.45, course)
+    assert.ok(roll > 0.02 && roll < 0.06)
+    assert.ok(Math.abs(relief(0.67, course)) < 0.002)
+  }
   function bore(z) {
     const left = hit([shell], 0, 1.55, z, -1, 0, 0).distance
     const right = hit([shell], 0, 1.55, z, 1, 0, 0).distance

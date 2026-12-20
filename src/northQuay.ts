@@ -407,9 +407,14 @@ function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
       function profile(t: number, d = 0): [number, number, number, number, number] {
         const f = T.MathUtils.smoothstep(d, 0, 0.59)
         const a = ((pi / 2) * Math.max(0, i + t - 3)) / 11
-        const cut = roll(t) * (1 - f)
-        const width = T.MathUtils.lerp(jamb, radius - 0.013, f) - cut * 0.52
-        const rise = T.MathUtils.lerp(2.48, vault - 0.013, f) - cut * 0.52
+        // The courses roll round the arris and continue into the splay
+        // in 751. Fade the frontal projection first, retaining a rounded
+        // inner ridge until the short transition to the grille seat.
+        const ridge = roll(t)
+        const cut = ridge * (1 - f)
+        const relief = ridge * (0.52 + 0.22 * f) * (1 - T.MathUtils.smoothstep(d, 0.38, 0.59))
+        const width = T.MathUtils.lerp(jamb, radius - 0.013, f) - relief
+        const rise = T.MathUtils.lerp(2.48, vault - 0.013, f) - relief
         const level = T.MathUtils.lerp(2.08, spring, f)
         const y =
           i < 3 ? T.MathUtils.lerp(footing - floor, level, (i + t) / 3) : level + rise * Math.sin(a)
