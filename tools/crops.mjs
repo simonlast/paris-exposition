@@ -15,6 +15,14 @@ export const crops = [
   ['A47154', 'LINA MOUTON', 1180, 876, 923, 434, 218, 106],
   ['A47195', 'L ACROPOLE', 1135, 1530, 169, 475, 798, 134],
   ['A47195', 'Relief', 1135, 1530, 235, 0, 664, 464],
+  ['A47195', 'Display cases', 1520, 2048, 204, 940, 1112, 781],
+  ['A47154', 'Adjoining shops', 2560, 1900, 931, 631, 599, 910],
+  ['A47102S', 'Opal glass', 2560, 1900, 419, 393, 1352, 735],
+  ['A47102S', 'Door towers', 2560, 1900, 1604, 490, 704, 1060],
+  ['A47152S', 'Entrance grille', 2560, 1900, 851, 620, 758, 938],
+  ['A45587S', 'Terrace urns', 2560, 1900, 1160, 879, 1190, 880],
+  ['A45534', 'British portal', 2560, 1900, 785, 501, 709, 1060],
+  ['A45536', 'Portal return', 2560, 1900, 1455, 389, 827, 1330],
 ]
 export function cropName(id, label) {
   return id + '-' + label.toLowerCase().replaceAll(' ', '-')
