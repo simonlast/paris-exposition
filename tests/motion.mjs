@@ -7,6 +7,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { installProbe, measureInput } from './renderProbe.mjs'
 import { summary } from './budgets.mjs'
 const sweep = process.argv[2] === '--sweep'
+const rounded = (row) =>
+  Object.fromEntries(
+    Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? Number(v.toFixed(2)) : v]),
+  )
 const machine = sweep || process.argv[2] === '--m5'
 const route = process.argv[machine ? 3 : 2]
 const viewport = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
@@ -23,6 +27,7 @@ try {
   for (const pixels of sweep ? [1600000, 0, 2880 * 1864] : [0]) {
     for (const [name, pose, key, turn] of [
       ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
+      ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
       ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
       ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
       ['river', '0,-103,10,7,92,-8,1', 'w', 190],
@@ -117,43 +122,69 @@ try {
           ...window.renderProbe.read(),
         }
       })
+      // Exercise the actual bookmark encoder after timing, without
+      // overwriting the user's clipboard.
+      const finalPose = await page.evaluate(async () => {
+        const saved = new Promise((resolve) => {
+          navigator.clipboard.writeText = async (s) => resolve(s)
+        })
+        document.querySelector('#share').click()
+        return new URL(await saved).hash.slice(1).split(',').slice(1, 6).map(Number)
+      })
       const label = machine ? name + '-' + (pixels || 'shipping') : name
       writeFileSync(
         folder + '/' + label + '.json',
-        JSON.stringify({ url, gpu, chrome: browser.version(), viewport, pixels, ...data }),
+        JSON.stringify({ url, finalPose, gpu, chrome: browser.version(), viewport, pixels, ...data }),
       )
       assert.equal(data.disjoint, false)
-      if (pixels)
+      if (machine)
         assert.ok(
-          Math.abs(data.size[0] * data.size[1] - pixels) < 5000,
+          Math.abs(data.size[0] * data.size[1] - (pixels || 2400000)) < 5000,
           'sweep resolution was not applied',
         )
       const f = data.frames.filter((v) => v.time >= data.start && v.time < data.end)
+      const movement = f.filter((x) => 'street mirrors' in x.cpu).length / f.length
+      const [, originX, originZ] = pose.split(',').map(Number)
+      const distance = Math.hypot(finalPose[0] - originX, finalPose[1] - originZ)
+      if (name === 'backwards') {
+        // The original 0° departure reaches the opposite wall after 9.6 m.
+        assert.ok(Math.abs(distance - 9.6) < 0.15 && Math.abs(finalPose[0] - originX) < 0.01)
+      } else {
+        assert.ok(movement >= 0.95 && distance > 1, name + ' stalled along route')
+        const yawDelta = finalPose[3] - Number(pose.split(',')[4])
+        if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
+        if (name === 'diagonal')
+          assert.ok(distance >= 16.5 && distance < 17.3, 'Incomplete diagonal departure')
+      }
       const gaps = f.slice(1).map((p, i) => p.time - f[i].time)
       const timing = summary(gaps)
       const r = (v) => Math.round(v * 10) / 10
       const completed = data.frames.filter((x) => x.time >= data.walkStart && x.time < data.walkEnd)
       const cadence = data.samples.slice(1).map((x, i) => x - data.samples[i])
+      const gpuTimes = summary(f.map((p) => p.gpu.frame))
+      assert.ok(gpuTimes.p50 > 0, 'GPU timer did not advance')
       const row = {
+        metres: distance,
+        moving: 100 * movement,
         name: label,
-        completed: r((1000 * completed.length) / (data.walkCompleted - data.walkStart)),
-        drain: r(data.walkCompleted - data.walkEnd),
-        rafWorst: r(Math.max(...cadence)),
+        completed: (1000 * completed.length) / (data.walkCompleted - data.walkStart),
+        drain: data.walkCompleted - data.walkEnd,
+        rafWorst: Math.max(...cadence),
         rafLate: cadence.filter((x) => x > 25).length,
         size: data.size.join('×'),
         linkChecks: data.linkChecks,
         shaders: data.shadersDuringWalk.length,
         shadowCompiles: data.shadersDuringWalk.filter((s) => s === 'MeshDepthMaterial').length,
-        fps: r((1000 * gaps.length) / (f.at(-1).time - f[0].time)),
-        p95: r(timing.p95),
-        p99: r(timing.p99),
-        worst: r(timing.max),
+        fps: (1000 * gaps.length) / (f.at(-1).time - f[0].time),
+        p95: timing.p95,
+        p99: timing.p99,
+        worst: timing.max,
         missed: gaps.filter((x) => x > 25).length,
-        submit: r(summary(f.map((p) => p.submit)).p95),
-        gpu: r(summary(f.map((p) => p.gpu.frame)).p50),
-        gpu95: r(summary(f.map((p) => p.gpu.frame)).p95),
+        submit: summary(f.map((p) => p.submit)).p95,
+        gpu: gpuTimes.p50,
+        gpu95: gpuTimes.p95,
         calls: summary(f.map((p) => p.calls)).p95,
-        triM: r(summary(f.map((p) => p.triangles)).p95 / 1e6),
+        triM: summary(f.map((p) => p.triangles)).p95 / 1e6,
       }
       const stalls = gaps.flatMap((duration, i) => {
         if (duration <= 25) return []
@@ -173,11 +204,11 @@ try {
       })
       if (stalls.length) console.table(stalls.slice(0, 5))
       results.push(row)
-      console.log(row)
+      console.log(rounded(row))
       await page.close()
     }
   }
-  console.table(results)
+  console.table(results.map(rounded))
   assert.deepEqual(errors, [])
   assert.ok(results.length > 0)
   for (const row of results)

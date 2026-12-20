@@ -10,7 +10,17 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
-### Current assignments · M39
+### M40 · M5 and material detail
+
+[Published M39](https://github.com/simonlast/paris-exposition/commit/dfdf62fedbbe) · [Plate measurements](research/reviews/M39-measurements.md) · [Failed pacing checks](research/reviews/M39-M5.md#integrated-scene-dfdf62fedbbe)
+
+- [x] Lead and reviewers — reproduce the 9.6 m stop, add a 16.8 m diagonal, test the rail at both fixed and boat-relative eyes.
+- [ ] Engine — verify the pre-laid captions and orbs, identify excess reflected geometry, compare pixels at the visibility boundary, measure the river again.
+- [ ] QA — check all six routes, eight continuous laps, resolution controls and a visible Chrome window on this Mac. Record misses without rounding away outliers.
+- [ ] Pomone — recover the lower cups and upper scales, compare light through the gallery apertures, review glass obliquely and keep assumptions explicit.
+- [ ] Lead — repeat plate and movement comparisons, review the open issues and update the public build after verification.
+
+### M39 assignments and carryover
 
 | Work | Owner | Next check |
 |---|---|---|

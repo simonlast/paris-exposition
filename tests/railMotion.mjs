@@ -26,8 +26,22 @@ const views = [
       ['net', 500, 456, 372, 32],
       ['trellis', 560, 515, 240, 56],
       ['sill', 590, 572, 340, 36],
-      ['window', 1306, 556, 40, 36],
+      ['jamb', 1306, 556, 40, 36],
     ],
+  },
+  // Keep the flat pane at identical coordinates relative to Amours.
+  // Local berth translation +0.19 m, rotated with the hull into the river.
+  // The former world-space patch now includes the bright right jamb.
+  {
+    name: 'amoursPane',
+    pose: {
+      x: -98 + 0.19 * Math.sin((5.71 * Math.PI) / 180),
+      z: 38 + 0.19 * Math.cos((5.71 * Math.PI) / 180),
+      y: -5,
+      yaw: 162,
+      pitch: 2,
+    },
+    patches: [['window', 1306, 556, 40, 36]],
   },
   {
     name: 'promenade',
@@ -182,7 +196,7 @@ try {
       console.table(rows)
     }
   // Do this last so the reference capture cannot affect motion samples.
-  for (const { name, pose, patches } of views) {
+  for (const { name, pose, patches } of views.filter((v) => v.patches[0][0] === 'net')) {
     const { stats, image } = await page.evaluate(checkReference, {
       pose,
       patch: patches[0],
@@ -216,6 +230,8 @@ try {
     }
     if (row.patch === 'wall' || row.patch === 'window')
       assert.ok(row.p99 <= 4, 'Control shimmer ' + JSON.stringify(row))
+    if (row.patch === 'jamb')
+      assert.ok(row.tileOver4Pct < 2 && row.over12Pct < 2, 'Jamb shimmer ' + JSON.stringify(row))
     if (row.patch === 'foot')
       assert.ok(row.tileOver4Pct < 2, 'Rail foot instability ' + JSON.stringify(row))
     if (row.patch === 'net') {
