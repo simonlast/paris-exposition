@@ -982,7 +982,40 @@ function casting(maxVertices: number, maxTriangles: number) {
     // in the modern frontal photograph. The body narrows in steps as
     // the spire projects and turns away from the opening.
     function conch(z: number, y: number, r: number, lean: number) {
-      if (shallow) return rosette(20.322, y, z, r, porcelain)
+      // The shallow bays have room for one pronounced rolling shoulder
+      // and a smaller taper. Turn the two points out from the binding.
+      if (shallow) {
+        const first = used / 3
+        const turn = (z < mid ? -1 : 1) * (lean < 0 ? 0.42 : 0.34)
+        for (const [t, flare, shade] of [
+          [0, 1, 0.29],
+          [0.39, 0.97, 1.21],
+          [0.49, 0.57, 0.47],
+          [0.78, 0.48, 1.23],
+          [1, 0.0005, 0.93],
+        ]) {
+          for (let j = 0; j < 8; j++) {
+            const angle = (Math.PI * j) / 4 + t * 0.22
+            const ridge = Math.sin(Math.PI * t) * Math.cos(angle - 2.74 * t)
+            const lip = flare * r * (1 + 0.09 * Math.sin(angle + 2 * t))
+            vertex(
+              [
+                20.322 + r * (t + 0.154 * ridge),
+                y + lip * Math.cos(angle) + r * 0.264 * t,
+                z + lip * Math.sin(angle) + r * turn * t,
+              ],
+              porcelain,
+              shade + 0.14 * ridge,
+            )
+          }
+        }
+        for (let j = first; j < used / 3 - 8; j += 8)
+          for (let i = 0; i < 8; i++) {
+            const k = (i + 1) % 8
+            quad(j + i, j + k, j + k + 8, j + i + 8)
+          }
+        return
+      }
       // A tapering whorl. Evaluate the raised shoulder as a helix
       // rather than separate rings about the axis of the shell.
       const base = used / 3,
@@ -1184,11 +1217,30 @@ function casting(maxVertices: number, maxTriangles: number) {
           const floret = mid + s * 1.011
           leaf(20.33, path(floret) + 0.08, floret, j * 0.119, -0.12 * s, 0.056, porcelain)
         }
-      leaf(20.351, path(mid + s * 0.727) - 0.126, mid + s * 0.727, -0.126, -s * 0.18, 0.064, porcelain)
+      // The underside breaks into short overhanging tips either side
+      // of the lip. The lower pair roll inwards towards the centre.
+      const inner = s === side
+      leaf(
+        20.351,
+        path(mid + s * 0.727) - 0.126,
+        mid + s * 0.727,
+        inner ? -0.222 : -0.174,
+        -s * 0.127,
+        0.072,
+        porcelain,
+      )
       leaf(20.363, path(mid + s * 0.409) + 0.172, mid + s * 0.409, 0.09, s * 0.146, 0.069, porcelain)
       leaf(20.374, path(mid + s * 0.881) + 0.143, mid + s * 0.881, 0.061, s * 0.164, 0.055, porcelain)
       leaf(20.368, path(mid + s * 0.955) + 0.12, mid + s * 0.955, 0.131, s * 0.142, 0.056, porcelain)
-      leaf(20.323, path(mid + s * 0.465) - 0.117, mid + s * 0.465, -0.089, -s * 0.185, 0.066, porcelain)
+      leaf(
+        20.323,
+        path(mid + s * 0.465) - 0.117,
+        mid + s * 0.465,
+        inner ? -0.172 : -0.222,
+        -s * 0.142,
+        0.075,
+        porcelain,
+      )
     }
     // The two garlands either side of the mask carry different casts.
     // The band is next to a curved, striated lip in the frontal detail.
@@ -1227,8 +1279,8 @@ function casting(maxVertices: number, maxTriangles: number) {
         [
           [0.453, 0.063, 0.052, 0.303],
           [0.25, -0.041, 0.11, 0.405],
-          [0.001, -0.17, 0.136, 0.408],
-          [-0.167, -0.141, 0.115, 0.392],
+          [0.001, compact ? -0.17 : -0.214, 0.136, 0.408],
+          [-0.167, compact ? -0.141 : -0.177, 0.115, 0.392],
           [-0.234, -0.098, 0.074, 0.389],
           [-0.298, 0.039, 0.024, 0.337],
         ],

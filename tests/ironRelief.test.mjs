@@ -55,6 +55,17 @@ test('Rol 751 · the mask, neighbouring shell and stepped cornice project in rel
   assert.ok(spire > profile(bay - 0.69, -1.585) + 0.048)
   assert.ok(spire > profile(bay - 0.69, -1.795) + 0.048)
   assert.ok(spire > profile(bay - 0.79, -1.69) + 0.048)
+  // The shorter central drapes taper to a raised point on both sides of
+  // the post at 7.5 pitches. Probe either side of the tip and its shoulders.
+  for (const [z, y] of [
+    [7 * ironPitch + 0.8242, -0.45825],
+    [8 * ironPitch - 0.5322, -0.77351],
+  ]) {
+    const read = (dz, dy) => profile(z + dz, y + dy - ironDatum(z + dz))
+    const peak = Math.min(read(0.005, -0.005), read(-0.005, 0.005))
+    assert.ok(peak > Math.max(read(0, -0.1), read(0, 0.1)) + 0.04)
+    assert.ok(read(0, -0.075) > read(0, -0.1) + 0.025)
+  }
   // Multiple ridges across the shell itself, with real recessed channels.
   for (const z of [0.13, 0.18, 0.23, 0.28]) {
     const ridge = profile(bay - z, -1.69)

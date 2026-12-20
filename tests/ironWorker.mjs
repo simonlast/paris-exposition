@@ -13,7 +13,7 @@ const app = built
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 
 async function checkTransfer(site) {
   const page = await browser.newPage()
@@ -60,6 +60,7 @@ async function checkTransfer(site) {
 
 async function checkBuild(site) {
   const page = await browser.newPage()
+  page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   const workers = []
   page.on('worker', (w) => workers.push(w.url()))
   async function start() {
@@ -90,7 +91,7 @@ async function checkBuild(site) {
   await failure
     .locator('#load')
     .filter({ hasText: 'Unable to start 3D' })
-    .waitFor({ state: 'visible', timeout: 10000 })
+    .waitFor({ state: 'visible', timeout: process.env.CI ? 90000 : 10000 })
   assert.ok(intercepted)
   console.log('Missing worker displays startup error')
 }

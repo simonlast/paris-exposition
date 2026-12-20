@@ -20,6 +20,8 @@ The production city sample cleared 100 ms. Development still missed it and its s
 
 A separate exact offline packing trial grouped each component by byte significance and delta-encoded position bits and indices. It added 523 kB net, or 320 kB if normals were computed again from the decoded triangles. At 100 Mbit/s this alone would cost 42 or 26 ms of unoverlapped transfer. The retained implementation avoids that additional geometry download.
 
+With Chrome network emulation at 4 MB/s down, 0.5 MB/s up and 60 ms latency, two further ABBA cycles gave city medians of 115.2 and 98.0 ms. Worker fetch took 248.2 ms and the join stayed under 0.1 ms. Assembly rose from 3632.0 to 3663.1 ms. Navigation to first submission rose from 4627.2 to 4639.1 ms. That 12 ms difference is within the dispersion of these runs. The added request competes with other assets on a slow first load. Recheck on a mobile connection before adding more workers.
+
 ## Recheck
 
 ```sh
