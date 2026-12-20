@@ -372,4 +372,15 @@ M29 shipped as a study at [dafaf47cd01d](https://github.com/simonlast/paris-expo
 - [x] Test the southwest lining where the last roll turns away. Hold camera, sun and colour fixed and compare the brightness profile and close walk.
 - [x] Review the cap and neck of the surveyed post at both landings. Identify estimated repeat details and omit the lines crossing the water.
 - [x] Check relief continuity through the balusters on a frozen reverse flight. Reject improvements that smear the nearby stone, break cached sunlight or add a pacing problem.
-- [ ] Profile city startup by construction stage on fresh pages. Keep the 100 ms ceiling. Re-run all image pairs, motion, resource checks, independent critiques and public QA before grading.
+- [x] Profile city startup by construction stage on fresh pages. Keep the 100 ms ceiling. Re-run all image pairs, motion, resource checks, independent critiques and public QA before grading.
+
+M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/commit/a5c75892c41c). See the [ten views and thirty crops](research/reviews/M30-measurements.md), [landing critique](research/reviews/M30-landing.md) and [gallery review](research/reviews/M30-relief.md). Keep the performance targets. The best result for gallery motion does not establish the quality of the relief itself.
+
+## M31 · Western passage in raking light
+
+- [ ] Separate the shape of the rolls from their lighting. Recover the joint planes in Rol 751, measure signed contrast and fixed brightness bands, then check the turns under the summer sun.
+- [ ] Remove the strip of paving protruding through the southwest bank. Verify continuity under the ironwork and down to the river.
+- [ ] Trace the bright gaps between the shafts to their actual visible surfaces.
+- [ ] Test registered and oblique views across the two gallery relief transitions. Measure both physical separation and normal disagreement at both densities.
+- [ ] Share repeated lamp construction without changing the independent pedestal or adding draw calls. Check retained bytes and time independently.
+- [ ] Recheck all camera pairs, independent judgments, moving detail, contacts, resources and public navigation. No scene passes until all three rounds and the technical and aesthetic thresholds are met.
