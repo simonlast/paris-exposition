@@ -92,6 +92,7 @@ try {
     const row = {
       name,
       size: data.size.join('×'),
+      shaders: data.shadersDuringWalk.length,
       shadowCompiles: data.shadersDuringWalk.filter((s) => s === 'MeshDepthMaterial').length,
       fps: r((1000 * gaps.length) / (f.at(-1).time - f[0].time)),
       p95: r(timing.p95),
@@ -112,7 +113,7 @@ try {
   assert.deepEqual(errors, [])
   assert.ok(results.length > 0)
   for (const row of results)
-    if (row.name === 'avenue') assert.equal(row.shadowCompiles, 0, 'cold shadow compilation on avenue')
+    assert.equal(row.shaders, 0, 'shader compilation while moving on ' + row.name)
   for (const row of results)
     assert.ok(row.fps >= 57 && row.p95 <= 21 && row.p99 <= 34, row.name + ' missed motion budgets')
 } finally {

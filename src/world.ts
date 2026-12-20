@@ -158,6 +158,14 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   const updateShadow = streetShadows(scene, sun)
+  // A turn can expose a shop or tree material that was outside the initial
+  // frustum. Compile all variants while loading, with the same linear output
+  // and lights as the scene pass. The canvas has a different colour space.
+  probe?.begin('shader preparation')
+  renderer.setRenderTarget(mirror)
+  await renderer.compileAsync(scene, camera)
+  renderer.setRenderTarget(null)
+  probe?.end()
   let mirrorTime = -Infinity
   let previousHeight = 0
   let previousLight = ''

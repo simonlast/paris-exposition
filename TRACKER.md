@@ -94,3 +94,28 @@ For the current build, check the [deployment record](https://github.com/simonlas
 | Engine | Avenue cold shadow compile count zero | Retain full optical quality while bringing high-DPI pacing and pass timings within budget. |
 
 All ten remain open. Logged image improvements, regression tests and successful deployments are independent of visual acceptance.
+
+## M9 · ten paired views
+
+Full-frame measurements below use the 512 px control-corrected outline score. These are registration diagnostics. **Zero of ten have visual sign-off.** Every row still needs the independent final judgments defined above.
+
+| View | M8 → M9 | Main remaining defect |
+| --- | --- | --- |
+| DELZA | 57.5 → 57.5 | Return seams, optical response and thin-metal highlights |
+| L’Acropole | 68.7 → 68.7 | Interior and low-detail relief |
+| Lina Mouton | 53.3 → 52.2 | The sign improved from 17.1 to 42.5 separately. Distant pylon, neighbouring bays, textile and material detail still need work |
+| West quay | 57.2 → 57.2 | Ironwork 11.1, landing 22.1, candelabrum 24.1, arch 32.4 on enlarged crops |
+| Invalides | 42.8 → 42.8 | Portal positions, moorings, reflected span, upper sculpture |
+| Primavera | 51.4 → 70.2 | Check dome mosaic, gold threads and lens finish against written evidence |
+| Pomone front | 68.0 → 68.7 | Gate opening, topiaries and reflections |
+| Pomone garden | 60.7 → 74.1 | Terrace seat positions, planting, paving and door reflections |
+| Britain front | 73.8 → 75.6 | Heraldic supporters look schematic up close |
+| Britain side | 58.3 → 59.3 | Cross-check the same arms, plants and entrance angles |
+
+### Next work
+
+- [ ] Lead fits the ironwork from both bridge views and checks the passage floor and footing.
+- [ ] Sculpture maker checks the number of distinct figures and holds out unseen views. Re-score before replacing the public mesh.
+- [ ] Pavilion maker checks the crest and tests the mask and garland forms against the new references.
+- [ ] Garden maker checks the Pomone door glass while independently reviewing the span.
+- [ ] Lead investigates residual slow frames with all shader programs prepared and checks the five routes in sequence.
