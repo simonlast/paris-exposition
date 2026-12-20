@@ -104,3 +104,7 @@ In eight fresh, maximized foreground documents, walk the same route in both orde
 | 2.0 MP | 59.29, 59.53 | 2, 1 |
 
 The unmodified run varied far more across sessions than these changes did within one session. No compelling evidence to remove blur or lower image quality. The earlier 50.97 fps result remains a failure.
+
+### Exploratory pacing check
+
+Run `node tools/pacing.mjs WALK.json [OTHER.json]` on raw motion traces. Each quarter by frame count compares GPU time for frame i with the interval from render start i to i+1 and, separately, i+3 to i+4. The table shows Pearson r and the median and median absolute deviation of interval minus GPU time in ms. In quarters 2 and 4 of the 50.97 fps avenue run, lag 3 gave r .959 and .961 and median differences 6.395 and 6.518 ms. Lag 0 gave .611 and −.022. The unmodified 59.80 fps repeat gave .096 and −.075 at lag 3. This pattern is consistent with delayed pressure on frame submission. We chose the lag after inspecting the data. It cannot establish queue depth, clock frequency or time spent compositing. The 60 Hz display also limits cadence in faster runs. Keep the existing acceptance checks unchanged.
