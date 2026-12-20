@@ -1,6 +1,6 @@
 # Paris 1925
 
-[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Project plan](PLAN.md)
+[Open the exhibition](https://simonlast.org/paris-exposition/) · [Research and image credits](research/README.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
 
 An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
 
@@ -55,8 +55,12 @@ Pushing to main runs the checks on GitHub Actions. A successful run deploys only
 - **Interaction**. src/main.ts coordinates the active view. src/controls.ts handles input, src/directory.ts handles map navigation and src/references.ts handles the archive and credits.
 - **Evidence**. Regenerate and inspect the catalogues using the [research instructions](research/README.md). No Python packages are needed for the site build.
 
+## DELZA lighting and performance
+
+[Walk up to DELZA](https://simonlast.org/paris-exposition/#1,11.25,-2.8,1.72,0,4,0,-1,explore). After changing its geometry run `npm run daylight` and commit the updated visibility field. Run `npm run check`, `npm run test:reflections` and `npm run perf` before publishing renderer changes. The [engine guide](ENGINE.md) covers the regression budgets, trace format and plan for rendering larger districts.
+
 ## Next fidelity pass
 
-Choose one short section of the bridge. Match the 1925 sightlines and measure the shop bays before adding fine geometry. Test glTF models, physically based materials and compressed textures at walking distance. Preserve the collision envelopes, primary-source records and world coordinates when replacing a model. Profile frame time, download size and memory on the same route after each change. Target 16.7 ms per moving frame on a reference desktop and check actual phones separately.
+Extend the measured stretch from DELZA to a neighbouring bay. Check the joints from both historical and walking views. Test glTF models, physically based materials and compressed textures at walking distance. Preserve the collision envelopes, primary-source records and world coordinates when replacing a model. Profile frame time, download size and memory on the same route after each change. Target 16.7 ms per moving frame on a reference desktop and check actual phones separately.
 
 Present figures are static scale markers. Future visitor work should start with a small group following walkable paths, with skeletal animation and localized, spatialized conversations. Test interactions between visitors and their surroundings on that route before scaling up the population. Interiors, crowds, voices, full landscaping and calibrated historical camera matches are outside this release.

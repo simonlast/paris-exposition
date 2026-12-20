@@ -86,3 +86,11 @@ I kept the fitted camera and the physical letters. I separated direct sun from t
 The direct shadows, changing highlights and shaded reveals are clearer. The scene beyond the window is incomplete. Reflections, exact finishes and the balance of sky and ground light remain interpretations. The A45530 comparison uses the estimated historical lighting direction. The walking view keeps the warmer sun. I added no extra stock, signage or simulated film defects to obscure these differences.
 
 The renderer now has a checked-in 443,338-byte visibility field for 221,653 vertices across 76 opaque batches. A check on the input geometry and file length runs before deployment. This is local, static visibility. Moving figures would need their own lighting and shadow treatment.
+
+### DELZA · cost of a moving view
+
+The first instrumented run with local lighting drew a median 6.93 million triangles per frame including secondary cameras. The main scene was only part of the cost. I split repeated objects into spatial groups, gave reflections separate indices for the relief and small lamps, and selected main-view detail using projected error. Keeping the lens shift and focal length in this decision matters when inspecting a small crop of the plate. The median is now about 3.55 million triangles, a 49% reduction. This is a comparison within the lighting iteration.
+
+Four short local production runs on the M5, Chrome 1440 × 900 at DPR 1, averaged 59.99–60.02 fps. The p95 draw interval was 17.2–17.6 ms. On the first run the median CPU submission was 1.5 ms and the median GPU measurements were 1.93 ms for the windows, 0.88 ms for the river, 5.49 ms for the main view and 4.86 ms for contact shading. Median GPU pass sums across the four runs ranged from 10.86 to 13.10 ms. The p95 sums reached 22.15 ms. Timers varied enough that a triangle reduction alone cannot establish a proportional GPU speedup.
+
+All 17 unit checks passed, plus desktop and emulated touch with standard and reduced motion. The sideways test travelled 1.67 m. The four-route uninstrumented local benchmark measured 60.03 fps on the 11.67 m approach. The [engine guide](ENGINE.md) records the test commands, limitations, rendering research and a staged plan for scaling beyond this resident world.

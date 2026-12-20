@@ -9,12 +9,15 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/browser.mjs",
-    "check": "npm run build && npm test && npm run test:e2e",
+    "check": "npm run build && npm test && node tools/daylight.mjs --check && npm run test:e2e",
     "repro": "node tools/repro.mjs",
     "trace": "playwright show-trace .test/repro/trace.zip",
     "bench": "node tests/benchmark.mjs",
     "test:live": "node tests/browser.mjs --live",
-    "compare": "node tools/compare.mjs"
+    "compare": "node tools/compare.mjs",
+    "daylight": "node tools/daylight.mjs",
+    "perf": "npm run build && node tests/performance.mjs",
+    "test:reflections": "node tests/reflections.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
