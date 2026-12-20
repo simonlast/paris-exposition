@@ -38,7 +38,9 @@ export function installProbe(mode = 'passes') {
     },
     begin(label, context) {
       stage = label
-      if (context) {
+      // In an isolation run, keep CPU timing for every stage but open
+      // a GPU query only at the selected label (or never for 'none').
+      if (context && (whole || mode === 'passes' || mode === label)) {
         if (!gl) {
           gl = context
           ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')

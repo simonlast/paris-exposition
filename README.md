@@ -10,6 +10,15 @@ Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,
 
 Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 23 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
 
+To work on one feature, capture only its relevant views. Use a separate directory so a subset never replaces the full report.
+
+```sh
+COMPARE_IDS=A45534,A45536 COMPARE_DIR=.test/portal npm run compare -- --details
+COMPARE_IDS=A45534,A45536 COMPARE_DIR=.test/portal node tools/outlines.mjs --details
+```
+
+To investigate a slow pass, run `npm run build` then `node tests/performance.mjs --isolate=contact`. Substitute `scene`, `windows`, `river` or `none` to change the measured stage or omit GPU timers. Each control follows the same walk and tracks completion, storing a separate `.test/isolate-<stage>.json`. These runs diagnose query overhead. Keep the whole-frame and all-pass measurements in the release suite.
+
 [Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
 
 ## Western quay

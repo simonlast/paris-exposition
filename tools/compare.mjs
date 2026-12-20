@@ -1,3 +1,4 @@
+import { selection } from './selection.mjs'
 import { crops, cropName } from './crops.mjs'
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -54,6 +55,7 @@ async function checkJamb(page, jpeg, left) {
   }
 }
 
+const include = selection()
 const west = process.argv.includes('--west')
 const details = west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
@@ -74,7 +76,7 @@ try {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
   for (const m of matches) {
-    if (west && !['751', 'A73764X'].includes(m.id)) continue
+    if (!include(m.id)) continue
     await page.goto(url + '#1,0,0,1.72,0,0,0,-1,explore&match=' + m.id)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
     await page.waitForSelector('#query', { state: 'attached' })
@@ -117,7 +119,7 @@ try {
       window.drawDetail = await world(document.querySelector('#model'))
     })
     for (const [id, label, width, height, x, y, w, h] of crops) {
-      if (west && !['751', 'A73764X'].includes(id)) continue
+      if (!include(id)) continue
       const m = matches.find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
       const clip = await page.evaluate(

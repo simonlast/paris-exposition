@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { runInNewContext } from 'node:vm'
 import { installProbe } from './renderProbe.mjs'
 
-for (const mode of [undefined, 'whole']) {
+for (const mode of [undefined, 'whole', 'none', 'scene', 'contact']) {
   test('Render probe · ' + (mode ?? 'default passes'), () => {
     // Exercise the standalone function that Playwright serializes into the page.
     let tick = 0,
@@ -50,18 +50,28 @@ for (const mode of [undefined, 'whole']) {
       probe.present(14, 160)
       assert.equal(active, null)
     }
-    assert.equal(issued, whole ? 2 : 4)
+    assert.equal(issued, !mode ? 4 : mode === 'none' ? 0 : 2)
     assert.equal(probe.read().pending, issued)
     ready = issued
     const report = structuredClone(probe.read())
     assert.equal(report.pending, 0)
     assert.equal(report.frames.length, 2)
     assert.equal(report.startup.setup, 1)
-    assert.deepEqual(deleted, whole ? [1, 2] : [1, 2, 3, 4])
+    assert.deepEqual(
+      deleted,
+      Array.from({ length: issued }, (_, i) => i + 1),
+    )
     for (const [i, frame] of report.frames.entries()) {
       assert.deepEqual(frame.cpu, { scene: 1, contact: 1 })
       assert.equal(frame.submit, 5)
-      assert.deepEqual(frame.gpu, whole ? { frame: i + 1 } : { scene: i * 2 + 1, contact: i * 2 + 2 })
+      assert.deepEqual(
+        frame.gpu,
+        !mode
+          ? { scene: i * 2 + 1, contact: i * 2 + 2 }
+          : mode === 'none'
+            ? {}
+            : { [whole ? 'frame' : mode]: i + 1 },
+      )
     }
   })
 }

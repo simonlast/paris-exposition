@@ -20,3 +20,16 @@ test('Every graded photograph has a bounded detail view and a distinct compariso
   }
   assert.deepEqual(plates, new Set(matches.map(({ id }) => id)))
 })
+
+import { selection } from '../tools/selection.mjs'
+test('Capture and scoring accept only known plates and share selection rules', () => {
+  const portal = selection('A45534, A45536', false)
+  assert.deepEqual(
+    matches.filter((m) => portal(m.id)).map((m) => m.id),
+    ['A45534', 'A45536'],
+  )
+  assert.ok(selection(undefined, true)('751'))
+  assert.throws(() => selection('A45534,', false))
+  assert.throws(() => selection('A45534', true))
+  assert.throws(() => selection('A45535', false))
+})
