@@ -198,8 +198,15 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 ## M16 · river motion, gallery crown and architectural shadows
 
 - [x] Verify the [M15 lamps](https://simonlast.org/paris-exposition/index.html?v=40c1a16d545c#0,-22.9,58.5,8.2,38,-3,1,-1,explore) and [ten pairs](https://simonlast.org/paris-exposition/index.html?v=40c1a16d545c#0,70,94,29,-37,-11,1,-1,comparisons). Keep timing and visual failures open.
-- [ ] Profile the river turn. Verify culling against full renders, including reflections and raised views. Repeat the timing sweep.
-- [ ] Clear the deck at the western coping, restore the square plinth returns and check the shadows measured under the lip.
-- [ ] Fit the illuminated crest from Rol, Léon and two additional views. Check adjoining openings.
-- [ ] Correct the British lantern parapet and niche against the side and stereo views.
-- [ ] Cross-review the registered crops, moving cameras and material response. Retain the separate visual acceptance criteria for all ten scenes.
+- [x] Profile the river turn. Verify culling against full renders, including reflections and raised views. Repeat the timing sweep.
+- [x] Clear the deck at the western coping, restore the square plinth returns and check the shadows measured under the lip.
+- [x] Fit the illuminated crest from Rol, Léon and two additional views. Check adjoining openings.
+- [x] Correct the British lantern parapet and niche against the side and stereo views.
+- [x] Cross-review the registered crops, moving cameras and material response. Retain the separate visual acceptance criteria for all ten scenes.
+
+### Open after M16
+
+- [ ] Verify the deployed revision at 30 cameras plus the ten archive departures and check the river turn under load. Keep the timing budgets intact.
+- [ ] The main arch width and dip fit. Resolve absolute position against 751 and the far gallery against A73764X. Reconcile paving and plinth heights. Distinguish the four sculptural groups.
+- [ ] The British wing casts the shadow in the front view. Measure the return that hides it in the side view, the missing sculpture, crest and railings. Check the back of the fourth aperture and the top edges of the standard emblems at walking range.
+- [ ] DELZA, Lina and L’Acropole still need the adjacent windows, folds, smaller cuts and displays. Pomone needs glazing, lettering and directional light on the terrace. Resolve the Primavera doorway and roof. Keep three rounds and two passing reviews required for each of the ten scenes.
