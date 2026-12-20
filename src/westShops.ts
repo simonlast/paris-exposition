@@ -61,11 +61,11 @@ export function pairedShop(
     bar(stone, 0xd8c7ae, 0, 0.255, -0.768, width, 0.056, 1.578)
     bar(stone, 0xb7a694, 0, 3.777, -1.197, width, 0.078, 2.29)
     bar(stone, 0x131018, 0, 1.97, -2.264, 2.18, 3.39, 0.051)
-    bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.05, 0.25, 0.86)
-    put(plane, m.secondaryGlass, 0xffffff, offset, 2.07, -1.45, 2.03, 3.16, 1)
-    metal(0, 0.52, -1.451, 2.04, 0.019, 0.034)
+    bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.135, 0.25, 0.86)
+    put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
+    metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xe9e3d5, offset, 3.478, -0.178, 2.035, 0.5, 0.023)
+    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.036, 3.484, -0.178, 1.951, 0.486, 0.023)
     put(rearDisplay(), cloth, 0xffffff, offset, 0, -1.84, 1, 1, 1)
     put(chain, bronze, 0xe9debc, offset, 0, 0, 1, 1, 1)
 
@@ -77,8 +77,8 @@ export function pairedShop(
       [1.941, 0.26],
       [1.793, 0.306],
       [1.796, 0.47],
-      [1.425, 0.701],
-      [1.541, 0.897],
+      [1.512, 0.752],
+      [1.564, 0.888],
       [1.311, 0.982],
       [1.335, 1.097],
       [1.164, 1.189],
@@ -86,7 +86,7 @@ export function pairedShop(
       [0.996, 1.46],
     ]
     for (const sign of [-1, 1]) {
-      bar(stone, 0x443934, sign * 1.016, 1.97, -1.854, 0.063, 3.389, 0.85)
+      bar(stone, 0x443934, sign * 1.039 - 0.025, 1.97, -1.854, 0.063, 3.389, 0.85)
       for (let j = 1; j < folds.length; j++) {
         const [x0, d0] = folds[j - 1],
           [x1, d1] = folds[j]
@@ -106,7 +106,7 @@ export function pairedShop(
       }
 
       // Shallow glazed case with two shelves. The contents are unresolved.
-      const angle = -sign * 0.904
+      const angle = -sign * 0.978
       const { sin, cos } = Math
       function shelf(
         geo: T.BufferGeometry,
@@ -123,9 +123,9 @@ export function pairedShop(
           geo,
           mat,
           c,
-          offset + 1.255 * sign + cos(angle) * u + sin(angle) * v,
+          offset + 1.391 * sign + cos(angle) * u + sin(angle) * v,
           y,
-          -0.616 - sin(angle) * u + cos(angle) * v,
+          -0.629 - sin(angle) * u + cos(angle) * v,
           w,
           h,
           d,
@@ -135,14 +135,14 @@ export function pairedShop(
         )
       }
       for (const i of [-1, 1]) {
-        shelf(cube, bronze, 0x413531, i * 0.233, 1.824, -0.111, 0.024, 0.998, 0.261)
-        shelf(cube, bronze, dark, 0, 1.824 + i * 0.486, -0.111, 0.485, 0.026, 0.261)
-        shelf(cube, bronze, trim, 0, 1.824 + i * 0.157, -0.063, 0.463, 0.011, 0.137)
+        shelf(cube, bronze, 0x413531, i * 0.223, 1.885, -0.081, 0.024, 0.925, 0.19)
+        shelf(cube, bronze, dark, 0, 1.885 + i * 0.45, -0.081, 0.467, 0.025, 0.19)
+        shelf(cube, bronze, trim, 0, 1.885 + i * 0.148, -0.037, 0.429, 0.011, 0.091)
       }
-      shelf(cube, stone, 0xe1d6be, 0, 1.824, -0.107, 0.45, 0.967, 0.021)
-      shelf(cube, m.ceramic, 0xd2c6ae, -sign * 0.11, 1.386, -0.032, 0.119, 0.072, 0.009)
-      shelf(cube, stone, 0x806957, sign * 0.125, 1.732, -0.046, 0.115, 0.135, 0.054)
-      shelf(plane, m.secondaryGlass, 0xffffff, 0, 1.824, 0.008, 0.449, 0.964, 1)
+      shelf(cube, stone, 0x9b8d79, 0, 1.885, -0.091, 0.439, 0.902, 0.02)
+      shelf(cube, m.ceramic, 0xd2c6ae, -sign * 0.11, 1.483, -0.032, 0.119, 0.072, 0.009)
+      shelf(cube, stone, 0x4c3f31, sign * 0.125, 1.809, -0.046, 0.115, 0.135, 0.054)
+      shelf(plane, m.secondaryGlass, 0xffffff, 0, 1.885, 0.008, 0.43, 0.892, 1)
     }
     return
   }
@@ -463,7 +463,47 @@ function dressmaking(name: string) {
     g.name = name
     return g
   }
-  return { loft, finish }
+  // A cut length of cloth. The seams between adjacent quarter cells
+  // carry the sharp diagonals on the two fabrics without a texture.
+  function fabric(
+    cols: number,
+    rows: number,
+    at: (u: number, v: number) => T.Vector3,
+    dye: (i: number, j: number, k: number) => number,
+  ) {
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < cols; i++) {
+        const corners = [
+          at(i / cols, j / rows),
+          at(i / cols, (j + 1) / rows),
+          at((i + 1) / cols, (j + 1) / rows),
+          at((i + 1) / cols, j / rows),
+        ]
+        // The striped panels have one colour per cell. Share both
+        // diagonal vertices and avoid undersampling the folds.
+        if (dye(i, j, 0) === dye(i, j, 1)) {
+          const tint = new T.Color(dye(i, j, 0)),
+            start = pos.length / 3
+          for (const p of corners) {
+            pos.push(p.x, p.y, p.z)
+            rgb.push(tint.r, tint.g, tint.b)
+          }
+          idx.push(start, start + 1, start + 2, start, start + 2, start + 3)
+          continue
+        }
+        const mid = at((i + 0.5) / cols, (j + 0.5) / rows)
+        for (let k = 0; k < 4; k++) {
+          const tint = new T.Color(dye(i, j, k)),
+            start = pos.length / 3
+          for (const p of [corners[k], corners[(k + 1) % 4], mid]) {
+            pos.push(p.x, p.y, p.z)
+            rgb.push(tint.r, tint.g, tint.b)
+          }
+          idx.push(start, start + 1, start + 2)
+        }
+      }
+  }
+  return { loft, fabric, finish }
 }
 
 // A47154 x1318–1393 gives the installed silhouette. Collas's closer
@@ -775,15 +815,15 @@ function mantle() {
 // The photograph places three garments behind the case. Keep the
 // exposed supports plain, without faces, figures or lettering.
 function rearDisplay() {
-  const { loft, finish } = dressmaking('Herbst 32')
+  const { loft, fabric, finish } = dressmaking('Herbst 32')
   const post = 0xeddcc1
   for (const [x, w, c, hem] of [
-    [-0.548, 0.213, 0xfffbed, 0.77],
+    [-0.588, 0.213, 0xfffbed, 0.77],
     [0.17, 0.247, 0x25252a, 0.66],
-    [0.719, 0.189, 0x665353, 0.945],
+    [0.716, 0.188, 0x302e30, 1.298],
   ]) {
     loft(
-      12,
+      10,
       [
         [x, 2.138, 0, 0.04, 0.033, post],
         [x, 2.122, 0, 0.046, 0.039, post],
@@ -794,7 +834,7 @@ function rearDisplay() {
         [x, 1.79, 0.015, w * 0.97, 0.148, c],
         [x, 1.605, 0.009, w * 0.83, 0.118, c],
         [x, 1.443, 0, w * 0.81, 0.118, c],
-        [x, 1.317, 0, w, 0.142, c],
+        [x, 1.352, 0, w, 0.142, c],
         [x, hem + 0.013, 0, w * 1.09, 0.159, c],
         [x, hem, 0, w * 1.07, 0.157, c],
         [x, hem - 0.003, 0, 0.023, 0.023, post],
@@ -803,6 +843,7 @@ function rearDisplay() {
         [x, 0.515, 0, 0.14, 0.136, post],
       ],
       (a, p, t) => {
+        p.y += Math.max(0, (p.y - 0.77) / 1.368) * (x > 0.5 ? 0.11 : 0.2)
         if (t < 0.21 || t > 0.74) return
         const crease = Math.sin(5 * a + 2 * t) * 0.022
         p.z += crease * Math.cos(a)
@@ -814,26 +855,45 @@ function rearDisplay() {
   // Light shirt against the dark middle garment. Layered, longer
   // wrap on the left stand. Value and cut under glass are estimates.
   loft(10, [
-    [0.17, 2.035, 0.048, 0.053, 0.041, 0xe6e2d8],
-    [0.17, 1.987, 0.103, 0.072, 0.039, 0xfff9ed],
-    [0.17, 1.886, 0.129, 0.064, 0.042, 0xfff9ed],
-    [0.17, 1.785, 0.151, 0.048, 0.043, 0xe9e4da],
-    [0.17, 1.615, 0.125, 0.029, 0.024, 0xe9e4da],
-    [0.17, 1.515, 0.117, 0.031, 0.023, 0xe8e0c4],
+    [0.17, 2.218, 0.048, 0.053, 0.041, 0xe6e2d8],
+    [0.17, 2.158, 0.103, 0.072, 0.039, 0xfff9ed],
+    [0.17, 2.052, 0.129, 0.064, 0.042, 0xfff9ed],
+    [0.17, 1.936, 0.151, 0.048, 0.043, 0xe9e4da],
+    [0.17, 1.737, 0.125, 0.029, 0.024, 0xe9e4da],
+    [0.17, 1.662, 0.131, 0.033, 0.023, 0xe8e0c4],
   ])
-  loft(
-    10,
-    [
-      [-0.57, 2.018, 0.042, 0.083, 0.066, 0x908789],
-      [-0.682, 1.966, 0.052, 0.08, 0.109, 0x9a8d84],
-      [-0.728, 1.883, 0.104, 0.067, 0.09, 0x8c7e75],
-      [-0.723, 1.66, 0.115, 0.062, 0.067, 0xa0927d],
-      [-0.729, 1.32, 0.141, 0.084, 0.068, 0xd1c9bb],
-      [-0.744, 0.71, 0.123, 0.079, 0.07, 0xbbb2a1],
-    ],
-    (a, p, t) => {
-      p.y += t * t * 0.092 * Math.sin(a)
+  // Plate 32. The left striped wrap sweeps over the shoulder, with
+  // broad diagonal ends. Keep that rhythm distinct from the dark
+  // checked skirt on the right. Their back surfaces are inferred.
+  fabric(
+    6,
+    26,
+    (u, v) => {
+      const band = 13 * v
+      const f = band % 1
+      const t = (Math.floor(band) + (f < 0.5 ? 0.35 * f : 0.175 + 1.65 * (f - 0.5))) / 13
+      const a = 2.07 * (u - 0.52)
+      const r = 0.236 + 0.019 * Math.sin(11 * u + 4 * t)
+      return new T.Vector3(
+        -0.68 + r * Math.sin(a) + 0.083 * (1 - t) ** 4,
+        2.189 - 1.438 * t + 0.195 * (u - 0.55) - 0.05 * Math.abs(Math.sin(a)),
+        0.064 + r * Math.cos(a) - 0.28 * (1 - t) ** 12,
+      )
     },
+    (i, j) => (j % 2 || (j > 14 && i > 1) ? 0xeae0ce : 0x514b4a),
+  )
+  fabric(
+    10,
+    4,
+    (u, v) => {
+      const a = 2 * Math.PI * (u - 0.5)
+      return new T.Vector3(
+        0.716 + (0.108 + 0.091 * Math.min(1, 3.2 * v)) * Math.sin(a),
+        1.412 - 0.449 * v + 0.017 * Math.sin(3 * a),
+        (0.075 + 0.103 * Math.min(1, 3.4 * v)) * Math.cos(a),
+      )
+    },
+    (i, j, k) => (k % 2 ? ((i + j + (k === 3 ? 1 : 0)) % 2 ? 0x746a5f : 0xd0bfa2) : 0x4c4845),
   )
   return finish()
 }
