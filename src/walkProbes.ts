@@ -2,6 +2,11 @@
 // shadow focus during capture. Each probe's centre belongs to its mesh.
 export const walkProbes = [
   {
+    id: 'acropole',
+    eye: { x: 1.34, y: 1.72, z: -24.01, yaw: 89, pitch: 3 },
+    layout: 'camera',
+  },
+  {
     id: 'becker',
     eye: { x: -4, y: 1.72, z: 16, yaw: -90, pitch: 0 },
     layout: 'camera',

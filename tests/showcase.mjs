@@ -1,5 +1,5 @@
 // node tests/showcase.mjs · use the production walk cube, then run its live control.
-// Render only at time zero. Compare exactly the case pixels inside each view.
+// Compare the same case pixels across both archive and cold walk entries.
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -11,6 +11,14 @@ await server.listen()
 const browser = await chromium.launch({ channel: 'chrome' })
 // Each route crosses a visibility boundary. Crop only the glass and its receivers.
 const routes = [
+  {
+    id: 'acropole',
+    archive: 'A47195',
+    entry: { x: 0, y: 1.72, z: 6.7, yaw: 0, pitch: 4 },
+    outside: { z: 7 },
+    plateCrop: [310, 360, 530, 390],
+    walkCrop: [400, 240, 640, 590],
+  },
   {
     id: 'becker',
     archive: 'A47154',
@@ -28,7 +36,7 @@ const routes = [
     walkCrop: [210, 10, 1020, 860],
   },
 ]
-async function sample(live, route) {
+async function sample(live, route, firstMs = null) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -41,7 +49,7 @@ async function sample(live, route) {
   )
   await page.goto(server.resolvedUrls.local[0] + 'case.html')
   const result = await page.evaluate(
-    async ({ id, archive, entry, outside, plateCrop, walkCrop, live }) => {
+    async ({ id, archive, entry, outside, plateCrop, walkCrop, live, firstMs }) => {
       const { world } = await import('/src/world.ts')
       const { matches } = await import('/src/matches.ts')
       const { walkProbes } = await import('/src/walkProbes.ts')
@@ -56,13 +64,13 @@ async function sample(live, route) {
         ctx = c.getContext('2d', { willReadFrequently: true })
       const front = walkProbes.find((s) => s.id === id).eye
       const plate = matches.find((m) => m.id === archive)
-      function frame(p) {
+      function frame(p, ms = 0) {
         if (p === plate) {
           canvas.style.width = '1213px'
           draw(p, 0, plate)
         } else {
           canvas.style.width = '1440px'
-          draw(p, 0)
+          draw(p, ms)
         }
         const { calls, triangles } = window.renderProbe.read().frames.at(-1)
         if (p !== plate && p !== front) return { calls, triangles }
@@ -74,6 +82,16 @@ async function sample(live, route) {
         if (!bytes.some((v, i) => i % 4 === 1 && v > 90) || !bytes.some((v, i) => i % 4 === 1 && v < 80))
           throw Error('Blank control')
         return { calls, triangles, image: c.toDataURL() }
+      }
+      if (firstMs !== null) {
+        // A fresh document crosses the visibility boundary before the first
+        // archive. Hold the final eye and sky identical across arrival phases.
+        const initial = frame({ ...entry, ...outside }, firstMs),
+          crossing = frame(entry, firstMs),
+          approach = frame(front, 128000),
+          again = frame(plate),
+          returning = frame(front, 128000)
+        return { initial, crossing, approach, again, returning }
       }
       // Exit into a direction that cannot see the window, then return
       // to the same archive. The cached sun and the texture must agree.
@@ -91,11 +109,83 @@ async function sample(live, route) {
         returning = frame(front)
       return { direct, original, crossing, approach, again, returning }
     },
-    { ...route, live },
+    { ...route, live, firstMs },
   )
   await page.close()
   assert.deepEqual(errors, [])
   return result
+}
+async function rgb(control, first, second) {
+  return control.evaluate(
+    async (urls) => {
+      const [a, b] = await Promise.all(
+        urls.map(async (src) => {
+          const image = new Image()
+          image.src = src
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          const ctx = canvas.getContext('2d')
+          ctx.drawImage(image, 0, 0)
+          return ctx.getImageData(0, 0, image.width, image.height).data
+        }),
+      )
+      if (a.length !== b.length) throw Error('Different crop dimensions')
+      let total = 0,
+        large = 0,
+        max = 0
+      for (let i = 0; i < a.length; i++) {
+        if (i % 4 === 3) continue
+        const delta = Math.abs(a[i] - b[i])
+        total += delta
+        if (delta > 4) large++
+        max = Math.max(max, delta)
+      }
+      return { mean: total / (a.length * 0.75), over4: large / (a.length * 0.75), max }
+    },
+    [first.image, second.image],
+  )
+}
+
+// A live capture freezes the sky, foliage, light focus and water at first
+// visibility. The main parity gate below compares the calibrated eye. Log
+// these changes separately so a path-dependent live control is observable.
+async function coldWalk(control, route, original) {
+  const reverse = { ...route, entry: { ...route.entry, z: -54, yaw: 165 }, outside: { z: -55.1 } }
+  let reference, liveEarly
+  for (const [name, path, firstMs] of [
+    ['avenue', route, 0],
+    ['reverse', reverse, 0],
+    ['late', route, 120000],
+  ]) {
+    const fixed = await sample(false, path, firstMs)
+    const live = await sample(true, path, firstMs)
+    assert.equal(live.initial.calls, fixed.initial.calls, 'Cold walk must start outside capture')
+    assert.ok(
+      live.crossing.calls - fixed.crossing.calls > 200 &&
+        live.crossing.triangles - fixed.crossing.triangles > 500000,
+      'Expected first live cube on crossing',
+    )
+    assert.ok(
+      original.image === fixed.again.image && original.image === live.again.image,
+      'Cold walk altered archive',
+    )
+    reference ??= fixed.approach
+    assert.ok(
+      fixed.approach.image === reference.image && fixed.returning.image === reference.image,
+      'Cold entry changed the fixed window',
+    )
+    liveEarly ??= live.approach
+    console.log(
+      'Acropole cold walk',
+      name,
+      'fixed vs live',
+      await rgb(control, fixed.approach, live.approach),
+    )
+    if (name !== 'avenue')
+      console.log('Live avenue vs ' + name, await rgb(control, liveEarly, live.approach))
+  }
 }
 try {
   assert.deepEqual(routes.map((r) => r.id).sort(), walkProbes.map((s) => s.id).sort())
@@ -111,34 +201,13 @@ try {
     // Hardware differences in a local bake can affect individual triangles.
     // Challenge gross changes in direction, brightness or stale lighting.
     const control = await browser.newPage()
-    const error = await control.evaluate(
-      async (urls) => {
-        const [a, b] = await Promise.all(
-          urls.map(async (src) => {
-            const image = new Image()
-            image.src = src
-            await image.decode()
-            const canvas = document.createElement('canvas')
-            canvas.width = image.width
-            canvas.height = image.height
-            const ctx = canvas.getContext('2d')
-            ctx.drawImage(image, 0, 0)
-            return ctx.getImageData(0, 0, image.width, image.height).data
-          }),
-        )
-        let total = 0,
-          large = 0,
-          max = 0
-        for (let i = 0; i < a.length; i++) {
-          const delta = Math.abs(a[i] - b[i])
-          total += delta
-          if (delta > 4) large++
-          max = Math.max(max, delta)
-        }
-        return { mean: total / (a.length * 0.75), over4: large / (a.length * 0.75), max }
-      },
-      [fixed.direct.image, live.direct.image],
+    const error = await rgb(control, fixed.direct, live.direct)
+    console.log(
+      route.id,
+      'RGB after live capture on approach',
+      await rgb(control, fixed.approach, live.approach),
     )
+    if (route.id === 'acropole') await coldWalk(control, route, fixed.original)
     await control.close()
     console.log('Full resolution RGB error', error)
     assert.ok(error.mean < 0.25 && error.over4 < 0.001, 'Walk cube diverged from a fresh centre capture')
