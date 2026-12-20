@@ -405,7 +405,7 @@ function block(
       } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
       // In A47154 the sharp ridges have the same pitch as on DELZA.
       if (delza || lina) {
-        put(carvedJamb(i), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
+        put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
       } else {
         const pitch = jamb / 5
         for (let j = 0; j < 5; j++) {

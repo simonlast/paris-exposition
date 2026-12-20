@@ -1,3 +1,4 @@
+import panels from '../src/pomonePanels.json' with { type: 'json' }
 import { transom, mosaic } from '../src/pomoneLights.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -109,7 +110,7 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  assert.ok(Math.abs(substrate - 18.59765) < 0.001)
+  assert.ok(Math.abs(substrate - 18.6007) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -661,7 +662,7 @@ test('A47152S and A47153S · exposed ridges and the narrow diagonal below the ri
   }
 })
 
-test('A47152S · alternating folds beside the dark heart clear both sloping rails', () => {
+test('A47152S · alternating folds above and beside the heart clear the leading', () => {
   const hall = build()
   const rail = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
   const cuts = hall.children.find((m) => m.material.vertexColors && m !== rail)
@@ -671,6 +672,14 @@ test('A47152S · alternating folds beside the dark heart clear both sloping rail
   // Pairs of endpoints in centimetres on the A47152S / A47153S chart.
   // Test both ends of each highlight through the assembled glass and leading.
   for (const [x, y, X, Y] of [
+    [284.5, 44, 289.5, 38],
+    [288, 50, 293, 43],
+    [294, 54, 296.5, 50],
+    [301.5, 55.5, 304.5, 50],
+    [310.5, 52, 313, 46.5],
+    [267, 64, 260, 62.5],
+    [265, 70.5, 255, 68.5],
+    [277, 70.5, 285, 68],
     [289.5, 107.5, 295.5, 103],
     [294, 113, 302.5, 107],
     [312.5, 104, 313, 98],
@@ -693,4 +702,61 @@ test('A47152S · alternating folds beside the dark heart clear both sloping rail
       )
     }
   }
+})
+
+test('Rolled substrate · limit equivalent bow on broad panes, keep the small cuts', () => {
+  const sheet = build().children.find((m) => m.material.defines?.POMONE_MOSAIC !== undefined)
+  const { normal, position } = sheet.geometry.attributes
+  let offset = 0
+  for (const [id, ...points] of panels) {
+    // Pane vertices alternate between full front and back outlines.
+    const face = Array.from({ length: points.length / 2 }, (_, i) => offset + i)
+    offset += points.length
+    // Independently calibrated centre and wedges retain their established roll.
+    if ([10, 74, 95, 104].includes(id)) continue
+    for (const [axis, full] of [
+      [0, 0.092],
+      [1, 0.108],
+    ]) {
+      const span = (values) => Math.max(...values) - Math.min(...values)
+      const length = span(face.map((i) => position.getComponent(i, axis)))
+      const slope = span(face.map((i) => normal.getComponent(i, axis) / normal.getZ(i)))
+      // Opposite edges on a parabolic bow differ in slope by 8h/L.
+      assert.ok((slope * length) / 8 < 0.00201, 'excess bow on ' + id)
+      if (length * full <= 0.016)
+        assert.ok(Math.abs(slope - full) < 0.0003, 'lost short-axis roll on ' + id)
+    }
+  }
+})
+
+test('Pomone · no cut crosses the fine seam at the tip of the upper fan', () => {
+  const pos = [],
+    index = []
+  mosaic(pos, [], [], index)
+  let checked = false
+  transom((x, y, z, X, Y, Z, w, d) => {
+    if (Math.abs(x + 0.13) > 0.001 || Math.abs(Y - 7.704) > 0.001) return
+    checked = true
+    // Rotate the folds into the seam frame. Stay inside its mitred ends,
+    // allowing 1 mm clearance on either side, including the buried skirt.
+    const angle = -Math.atan2(Y - y, X - x)
+    const origin = new T.Vector3(x, y, z),
+      axis = new T.Vector3(0, 0, 1)
+    const box = new T.Box3(
+      new T.Vector3(0.012, -w / 2 - 0.001, -d / 2),
+      new T.Vector3(Math.hypot(X - x, Y - y) - 0.012, w / 2 + 0.001, d / 2),
+    )
+    const vertices = Array.from({ length: pos.length / 3 }, (_, i) =>
+      new T.Vector3()
+        .fromArray(pos, 3 * i)
+        .sub(origin)
+        .applyAxisAngle(axis, angle),
+    )
+    const tri = new T.Triangle()
+    for (let i = 0; i < index.length; i += 3) {
+      tri.set(vertices[index[i]], vertices[index[i + 1]], vertices[index[i + 2]])
+      assert.ok(!box.intersectsTriangle(tri), 'cut intersects upper seam')
+    }
+  })
+  assert.ok(checked)
 })

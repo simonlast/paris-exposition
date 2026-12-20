@@ -11,24 +11,34 @@ export function cut(t: number) {
   return -0.037 * Math.sin(((sill + (head - sill) * t - 0.504) * 2 * Math.PI) / 0.697)
 }
 
-const flute = (x: number) => -0.006 + 0.032 * (1 - Math.sqrt(Math.max(0, 1 - (x / 0.07) ** 2)))
-export function section(t: number): [number, number][] {
+// A45530 resolves the narrow paired edges. Absolute tool depth is uncertain.
+// Preserve the line of the two edges where they meet the broad facets.
+const flute = (x: number, fine: boolean) =>
+  0.026 - (fine ? 0.019 : 0.032) * Math.sqrt(Math.max(0, 1 - (x / 0.07) ** 2))
+export function section(t: number, fine = false): [number, number][] {
   const u = cut(t),
-    a = 0.014 - 0.38 * u,
-    b = 0.014 + 0.38 * u
+    lift = fine ? 0.016 : 0.014,
+    bias = (fine ? 0.24 : 0.38) * u,
+    a = lift - bias,
+    b = lift + bias,
+    run = fine ? 0.031 : 0.026,
+    lip = fine ? 0.0175 : 0.016,
+    inside = fine ? 0.006 : 0.009,
+    bevel = 0.001,
+    shoulder = fine ? bias * 0.4 : bias
   return [
-    [-0.07, flute(-0.07)],
-    [u - 0.026, flute(u - 0.026)],
-    [u - 0.016, a],
-    [u - 0.009, a - 0.001],
-    [u, Math.min(a, b) - 0.0058],
-    [u + 0.009, b - 0.001],
-    [u + 0.016, b],
-    [u + 0.026, flute(u + 0.026)],
-    [0.07, flute(0.07)],
+    [-0.07, 0.026],
+    [u - run, flute(u - run, fine)],
+    [u - lip, a],
+    [u - inside, lift - shoulder - bevel],
+    [u, fine ? lift - 0.0048 : Math.min(a, b) - 0.0058],
+    [u + inside, lift + shoulder - bevel],
+    [u + lip, b],
+    [u + run, flute(u + run, fine)],
+    [0.07, 0.026],
   ]
 }
-export function jamb(side: number, rolls = 2) {
+export function jamb(side: number, rolls = 2, fine = false) {
   const xyz: number[] = [],
     index: number[] = [],
     honed: number[] = []
@@ -58,7 +68,7 @@ export function jamb(side: number, rolls = 2) {
   for (let i = 0; i < rolls; i++) {
     const centre = 1.66 + 0.58 * i
     // Keep a round tangent on each flank and a hard normal on the lips.
-    const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows))
+    const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows, fine))
     for (let k = 0; k < 8; k++) {
       const arc = k === 0 || k === 7
       strip(
@@ -70,7 +80,7 @@ export function jamb(side: number, rolls = 2) {
             [X, Z] = points[k + 1]
           const w = arc ? 0.5 - 0.5 * Math.cos(Math.PI * u) : u
           const dx = x + (X - x) * w
-          return [centre + dx, arc ? flute(dx) : z + (Z - z) * u]
+          return [centre + dx, arc ? flute(dx, fine) : z + (Z - z) * u]
         },
         k === 2 || k === 5 ? 1 : 0,
       )

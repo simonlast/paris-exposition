@@ -10,6 +10,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M45–M46 · Gallery, west bank and garden
+
+- [x] Recheck the [incised stone](research/delza-cuts.md), [upper folds](research/reviews/M45-folds.md) and [rolled bronze](research/bridge-survey/cartouche/rim.md). Retain the physical checks as well as the case views.
+- [x] Verify three probes and both browser journeys locally on the changed build. Record [limitations of the pane fit](research/reviews/M45-pane-review.md).
+- [ ] Q01. Check the projecting key against the portal joints and return from both banks.
+- [ ] Q06 and I01. Resolve stationary landing roofs and separate craft in Rol and Léon before adding hulls.
+- [ ] P08. Rebuild the inner scallops above the name. Test the width and dark centres independently of illumination.
+- [ ] F01. Compare the *distribution* of interior sky gaps against four registered views. Address disconnected clusters and long exposed stems.
+- [ ] Verify frame delivery on the avenue and the cold first lap, then repeat technical and visual reviews. No scene accepted.
+
 ### M43–M44 · Glass, lettering and the west shell
 
 - [x] Register the [three folded groups](research/reviews/M44-pomone.md) on the two plates. Grade geometry separately from the finish. Preserve 121 identifiable sheets.

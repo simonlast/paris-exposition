@@ -236,12 +236,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         (cy > 7.0 && cy < 7.69 && cx > 0.52 && cx < 1.14) ||
         (cy > 5.25 && cy < 5.9 && cx > -0.25 && cx < 1.13)
       const tone = wedge ? 0.134 : centre ? 0.142 : 0.179 + 0.039 * Math.cos(2.42 * i)
-      // Uneven rolled surfaces spread the highlight across adjacent pieces.
-      n.set(n.x + 0.032 * dx, n.y + (wedge ? -0.049 : centre ? -0.04 : 0.043 * dy), n.z).normalize()
+      // A parabolic bow of sag h over a span L turns the edge by 4h/L.
+      // Limit the rolled normal field to an estimated 2 mm equivalent bow
+      // per axis. Keep the measured dark centre and wedge treatment.
+      const rx = centre || wedge ? 1 : Math.min(1, 0.008 / (0.046 * (right - left)))
+      const ry = centre || wedge ? 1 : Math.min(1, 0.008 / (0.054 * (upper - lower)))
+      n.set(
+        n.x + 0.032 * dx * rx,
+        n.y + (wedge ? -0.049 : centre ? -0.04 : 0.043 * dy * ry),
+        n.z,
+      ).normalize()
       for (const { x, y } of contour) {
         pos.push(x, y, 7.034 + sx * (x - cx) + sy * (y - cy))
-        const nx = n.x + (0.092 * (x - cx)) / (right - left),
-          ny = n.y + (0.108 * (y - cy)) / (upper - lower)
+        const nx = n.x + (0.092 * (x - cx) * rx) / (right - left),
+          ny = n.y + (0.108 * (y - cy) * ry) / (upper - lower)
         const inv = 1 / Math.hypot(nx, ny, n.z)
         normal.push(nx * inv, ny * inv, n.z * inv)
         colors.push(tone * 1.03, tone, tone * 0.95)

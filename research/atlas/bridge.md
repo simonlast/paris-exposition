@@ -21,3 +21,5 @@ The [plan](../README.md) supplies the coordinate convention. The [street study](
 Run the two close arch views and A73764X together. Keep the right-hand passage and west key crops separate. Walk down from the street to check sill, curb and contacts in motion.
 
 The [shell study](../bridge-survey/cartouche/fan.md) projects the ribs onto two modern photographs. Use their trend toward the crown to study the casting. Keep the wider 1925 views for placement. The two flanking figures, rolled rims and fine transverse texture remain unresolved.
+
+[The double lip](../bridge-survey/cartouche/rim.md) uses nine seam stations on the west shell. Modern oblique and frontal views inform the rolled profile. The 1925 views establish placement of the group. Fine cross-cuts are still unresolved and the underlying figures remain a major gap.

@@ -107,8 +107,8 @@ export function transom(beam: Line, strip?: Path) {
     [137.2, 179.1, 171, 154, 182.2, 128.1],
     [175, 206, 196.2, 125],
     [213, 122, 226, 189],
-    [168, 91, 210, 83, 282, 86, 333.9, 25.9],
-    [202, 85, 219, 53, 274, 55, 302, 24],
+    [168, 91, 210, 83, 284, 86, 336, 26.2],
+    [202, 85, 219, 51, 269.5, 53.5, 296, 24],
     [168, 91, 210.6, 69.3],
     [268.2, 85.8, 321, 86, 400.8, 87],
     // The diagonal borders the right edge of the U, clear of its teeth.
@@ -183,7 +183,7 @@ export function transom(beam: Line, strip?: Path) {
     [151.1, 105.8, 122, 56, 145, 4.6],
     [54.6, 163, 102, 136, 96.3, 109.9],
     [112.4, 156.4, 141, 128, 147.6, 103],
-    [212.7, 65.2, 225, 52, 258, 58, 261, 84],
+    [212.7, 65.2, 225, 52, 254, 56, 249, 84.6],
     [274, 94, 286, 112, 309, 122, 313, 139, 334, 158, 343.5, 163],
     [285.2, 148.9, 307, 128, 309, 122],
     [296.5, 192.4, 318, 164, 332.8, 167],
@@ -260,7 +260,8 @@ const fans = [
   [217, 977, 196, 39, -105, -17, 9],
   [226, 1014, 179, 48, 1, 100, 13],
   [239, 357, 203, 42, 57, 136, 9],
-  [248, 470, 111, 49, 48, 130, 11, 469, 111],
+  // End the buried rim just clear of the fine seam at (250,76).
+  [248, 470, 111, 49, 62, 130, 10, 469, 111],
   [259, 604, 121, 48, 50, 96, 6],
   // One centre behind the top arc. The descending shoulder crops
   // the right end of this sweep in both A47152S and A47153S.
@@ -330,10 +331,8 @@ const sprays = [
   [47, 315, 27, 373, 4],
   [335, 199, 418, 121, 5],
   [397, 241, 429, 179, 4],
-  [488, 103, 570, 63, 5],
-  [519, 159, 593, 114, 5],
-  [542, 73, 574, 141, 4],
-  [686, 15, 748, 59, 4],
+  // Keep the roll and tint of later sprays after replacing 28 cuts.
+  [686, 15, 748, 59, 4, 28],
   [825, 61, 943, 20, 7],
   [950, 164, 1021, 56, 7],
   [805, 76, 871, 146, 4],
@@ -804,6 +803,50 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
   bead(622, 286, 190, 242)
   bead(572, 284, 20, 140)
   bead(668, 300, 30, 141)
+  // A47152S and A47153S, chart centimetres. Beneath the top bow a
+  // clipped U changes direction. Its two neighbours meet in a cusp
+  // immediately over the heart. Terminate each below the observed rim.
+  comb(
+    [
+      [284.5, 44, 289.5, 38],
+      [286, 47, 290, 42],
+      [288, 50, 293, 43],
+      [291, 52, 293.5, 48],
+      [294, 54, 296.5, 50],
+      [297.5, 55, 300, 51],
+      [301.5, 55.5, 304.5, 50],
+      [306, 55, 308, 51],
+      [310.5, 52, 313, 46.5],
+    ],
+    [306.5, 41.5],
+    1,
+    9,
+    'wave',
+  )
+  bead(613, 83, 105, 137)
+  comb(
+    [
+      [263.5, 76.5, 253.5, 76.5],
+      [265, 70.5, 255, 68.5],
+      [267, 64, 260, 62.5],
+    ],
+    [276, 74],
+    -1,
+    3,
+    'wave',
+  )
+  comb(
+    [
+      [280.5, 64.5, 287, 61],
+      [277, 70.5, 285, 68],
+      [277, 76.5, 283.5, 75],
+      [273, 81, 279.5, 80.5],
+    ],
+    [295, 71],
+    1,
+    4,
+    'wave',
+  )
   // The triangular centres at the ends of the traced runs.
   bead(307, 291, -30, 52)
   bead(422, 301, 145, 251)
@@ -1085,7 +1128,8 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     [1029, 119, 1.12, 25, 1],
   ])
     stone(x, y, a, w, Math.min(14.8, 0.36 * w), hand)
-  for (const [x, y, X, Y, m] of sprays) {
+  for (const [x, y, X, Y, m, skip] of sprays) {
+    n += skip ?? 0
     const a = Math.atan2(Y - y, X - x)
     for (let j = 0; j < m; j++) {
       for (const sign of [-1, 1]) {
@@ -1151,4 +1195,21 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     [394.5, 38.5, 1.49, 8],
   ])
     stone(x * 2, y * 2, a, length * 2, length > 10 ? 8 : 6, length > 10 ? -1 : 1)
+  // Slender, clipped flanks immediately below the high rail.
+  n = 1660
+  for (const [x, y, a, length] of [
+    [257.5, 57.5, -0.72, 8],
+    [266, 58, -0.26, 10],
+    [276, 61, -0.66, 9],
+    [250, 44, 0.05, 12],
+    [255, 50, 0.32, 10],
+    [265, 37.5, -0.1, 12],
+    [272, 41, 0.08, 12],
+    [272, 46.5, 0.08, 12],
+    [277, 33.5, -0.74, 9],
+    [284, 33.5, -0.93, 8],
+    [319, 37.5, 1.46, 10],
+    [321, 43, 2.07, 12],
+  ])
+    stone(x * 2, y * 2, a, length * 2, 9)
 }

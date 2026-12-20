@@ -422,44 +422,40 @@ function shell({ loft, sweep }: Studio) {
   // Cup each mouth forwards, then turn the edge down into the shade.
   for (let i = 0; i < ribs; i++) {
     const k = (2 * i + 1) / ribs - 1
-    const z = 2.172 + 0.431 * k
-    const y = 2.888 + 0.225 * (0.3 - k * k) + 0.019 * k,
-      w = 0.483 + 0.08 * k * k
+    const z = 2.193 + (0.498 - 0.113 * k * k) * k
+    const y = 2.94 - 0.276 * k * k + 0.012 * k,
+      w = 0.508 + 0.024 * k * k
+    // A rolled cross section runs continuously across each flute.
+    // The two projecting lips share a tucked seam and a shadowed throat.
+    const rim = [
+      [-0.019, 0.008],
+      [0.022, 0.061],
+      [0.097, 0.085],
+      [0.16, 0.102],
+      [0.19, 0.098],
+      [0.197, 0.084],
+      [0.185, 0.063],
+      [0.206, 0.055],
+      [0.218, 0.032],
+      [0.201, 0.014],
+      [0.176, 0.013],
+      [0.153, 0.028],
+      [0.06, 0.016],
+    ]
     loft(
-      [
-        [0.043, -0.047, -0.011, 0.025, 0.024, 0.08],
-        [0.022, 0.012, -0.012, 0.034, 0.035, 0.34],
-        [0.008, 0.046, 0.028, 0.061, 0.032, 0.86],
-        [-0.007, 0.066, 0.087, 0.09, 0.023, 1.24],
-        [-0.012, 0.065, 0.145, 0.101, 0.017, 1.76],
-        [-0.011, 0.048, 0.178, 0.097, 0.011, 2.38],
-        [-0.01, 0.025, 0.176, 0.088, 0.008, 3.02],
-        [-0.009, 0.016, 0.155, 0.041, 0.007, 3.73],
-      ].map(([d, h, deep, r, b, tilt]) =>
-        Array.from({ length: 8 }, (_, j): Site => {
-          const a = (-j * PI) / 4,
-            offset = b * sin(a)
-          return [
-            z - k * d + r * cos(a),
-            y + h - offset * sin(tilt) - 0.021 * cos(a) ** 2 - k * 0.009 * cos(a),
-            w + deep + offset * cos(tilt),
-          ]
-        }),
-      ),
+      [-1, -0.83, -0.46, 0, 0.46, 0.83, 1].map((t) => {
+        const a = t * t
+        const shrink = 1 - 0.19 * a
+        // Turn up the inner end of each shoulder into the higher
+        // overhanging lip. Keep the centre and outer rolls full.
+        const end = k * t < 0 ? 0.92 * a ** 12 : 0
+        return rim.map(([d, h]): Site => [
+          z + (0.112 - 0.02 * k * k) * t + 0.004 * k,
+          y + (h + (0.095 - h) * end) * shrink - 0.027 * a - 0.034 * k * t,
+          w + (d + (0.18 - d) * end) * (1 - 0.115 * a) + 0.013 * k * t,
+        ])
+      }),
       bronze,
-    )
-    // A second thin ridge sweeps above the first and meets the tips
-    // at either side. Separate sweeps leave a dark furrow in between.
-    sweep(
-      [
-        [z - 0.101, y + 0.027 + 0.02 * k, w + 0.108, 0.013],
-        [z - 0.063, y + 0.072 + 0.01 * k, w + 0.145, 0.019],
-        [z - 0.011, y + 0.096, w + 0.16, 0.018],
-        [z + 0.061, y + 0.071 - 0.01 * k, w + 0.143, 0.018],
-        [z + 0.101, y + 0.028 - 0.02 * k, w + 0.113, 0.014],
-      ],
-      edge,
-      6,
     )
   }
 

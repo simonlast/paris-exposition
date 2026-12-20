@@ -9,7 +9,7 @@ const m = matches.find((m) => m.id === 'A45530')
 const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
 // Work in the jamb's local frame for both visibility and registration.
 camera.position.set(m.x - 11.25, m.eye + groundHeight(m.x, m.z) - deck(0, -6.75), m.z + 6.75)
-camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
 camera.projectionMatrix.elements[9] = 2 * m.shift
 camera.updateMatrixWorld()
 
@@ -17,7 +17,7 @@ camera.updateMatrixWorld()
 // from the historical eye detects a fold blocking the view of its own lip.
 function profile(mesh, side, centre, t) {
   const y = sill + (head - sill) * t
-  const points = section(t)
+  const points = section(t, true)
   const hit = [2, 4, 6].map((i) => {
     const [x, z] = points[i]
     const origin = new T.Vector3(side * (centre + x), y, 1)
@@ -33,6 +33,9 @@ function profile(mesh, side, centre, t) {
     return p
   })
   assert.ok((hit[0].z + hit[2].z) * 0.5 - hit[1].z > 0.004, 'cut must have depth')
+  // Guard the chosen maximum as well as the minimum cut. The
+  // previous profile drops nearly 34 mm from the higher of the two lips.
+  assert.ok(Math.max(hit[0].z, hit[2].z) - hit[1].z < 0.026, 'excessive relief')
   return [hit[0], hit[2]].map((p) => {
     p.project(camera)
     return [1280 * (p.x + 1), 950 * (1 - p.y)]
@@ -65,7 +68,7 @@ test('A45530 · four physical cuts stay visible and open on alternating bends', 
   }
   assert.equal(turns.length, 10)
   for (const side of [-1, 1]) {
-    const mesh = new T.Mesh(jamb(side))
+    const mesh = new T.Mesh(jamb(side, 2, true))
     for (const [j, centre] of [1.66, 2.24].entries()) {
       for (let n = 0; n < 40; n++) profile(mesh, side, centre, (n + 0.5) / 40)
       for (const [i, t] of turns.entries()) {
@@ -83,5 +86,27 @@ test('A45530 · four physical cuts stay visible and open on alternating bends', 
         } else assert.ok(gap < 5, 'opposing edges should nearly coincide')
       }
     }
+  }
+})
+
+test('DELZA · shallow roll and cut retain both straight facets', () => {
+  for (const side of [-1, 1]) {
+    const fine = jamb(side, 2, true)
+    const original = jamb(side)
+
+    const p = fine.attributes.position
+    const q = original.attributes.position
+    let changed = 0
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) * side
+      const radius = Math.min(Math.abs(x - 1.66), Math.abs(x - 2.24))
+      if (radius >= 0.07 - 1e-6) {
+        assert.ok(
+          Math.abs(x - q.getX(i) * side) < 1e-6 && Math.abs(p.getZ(i) - q.getZ(i)) < 1e-6,
+          'broad face moved',
+        )
+      } else if (Math.abs(p.getZ(i) - q.getZ(i)) > 0.002) changed++
+    }
+    assert.ok(changed > 0, 'storefront still uses the deeper turret section')
   }
 })

@@ -27,3 +27,5 @@ D08 tests the [mixed finish](../bridge-survey/soffit/README.md) with an 8 mm rou
 [G03 and G04](../gallery-piers.md) distinguish the round crest from its square base. The four folded faces beside the corner are distinct from the meanders around the window. A45530 constrains their lateral spacing more tightly than their depth.
 
 The [D06 lettering study](../reviews/M44-delza.md) fits five broad insets through openings in the disc. The dark centres are nearly flush and a separate fine wire rises above them. This addresses the lack of strong offset shadows on A45530. Construction and dimensions of the backs remain inferred.
+
+[The J6 section](../delza-cuts.md) keeps both pale edges and the broad facets, with a 19 mm central roll and an inferred shallower incision. The right pair remains dimmer and narrower than in A45530. The sculpture on the turrets and the LINA MOUTON side are independent controls.
