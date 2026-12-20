@@ -2031,15 +2031,17 @@ function spandrels(
       const lo = ribTop(post) - 0.14,
         hi = road(post) - 0.83
       if (hi - lo > 1.55) {
-        // A narrow, flanged upright between pilasters, and a
-        // longitudinal tie just behind it. Rol 751, x 5990–6170.
+        // Only the three offset end stations give clear narrow profiles
+        // in Rol 751 and Léon A73764X. Their flanges sit farther back.
         const web = 19.55
-        block(web, lo, post, 0.121, hi - lo, 0.115, lip)
-        for (const side of [-1, 1]) block(web + side * 0.06, lo, post, 0.024, hi - lo, 0.157, iron)
-        block(web, lo - 0.048, post, 0.226, 0.16, 0.213, shadow)
-        // Two parallel highlights at x6515–6640 run along the bridge.
-        // The spacing fits the lips of a shallow channel. Interpolate
-        // along the narrow upright centreline and bury both ends in the posts.
+        const column = inset ? 19.46 : web
+        const half = inset ? 0.048 : 0.06
+        block(column, lo, post, inset ? 0.096 : 0.121, hi - lo, 0.115, lip)
+        for (const side of [-1, 1]) block(column + side * half, lo, post, 0.024, hi - lo, 0.157, iron)
+        // This foot is entirely enclosed by the rib in the outer bays.
+        if (!inset) block(web, lo - 0.048, post, 0.226, 0.16, 0.213, shadow)
+        // Retain the full longitudinal tie under the paired highlights
+        // at x6515–6640. Both ends have to seat inside the main posts.
         const tie = (p: number) => road(p) * 0.78 + ribTop(p) * 0.22 - 1.16
         sweep(
           [

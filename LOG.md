@@ -746,3 +746,9 @@ Five live motion routes passed at 59.8–60 fps with zero first-use shader check
 QA still returned nonzero. At DELZA and the river the whole-frame GPU medians were 9.90 and 12.79 ms live, 11.53 and 10.01 ms local. Live throughput through completion was 59.14 and 59.48 fps. The separate contact pass took 5.08 and 5.86 ms against 5 ms. Sum medians were 14.89 and 18.92 against 16.7. Local contact was 5.64 and 3.48 with sums 16.95 and 14.70. City setup also missed 100 ms locally. Keep these separate from movement pacing.
 
 All 80 layout combinations and 20 archive departures across desktop and touch passed.
+
+### M26 · the intervening iron shafts
+
+The main lamp seats and principal uprights share much of the same leftward error. Keep the main axes. The [narrower uprights](research/bridge-survey/supports.md) at the three offset ends benefit from another 90 mm of setback. Widths of 35.7 and 39.5 px now compare with 36 and 40 in Rol. Their centres remain 48 and 41 px left. Removing the buried foot at these stations saves 144 triangles. The assembled crop improved from 38.4 to 39.6 fine, with no change to the primary supports. The new ray tests check the rib, fascia, collar and channel at these sections.
+
+Trimming the conservative vertex capacities in the lamp builder cut reserved buffers from 9,115,416 to 7,681,608 bytes with the same 7,292,448 used. Sharing the glass would require managing a second construction dependency and did not show a useful cold-start speedup in the trial. Preserve the simpler version.

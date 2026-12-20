@@ -1211,9 +1211,9 @@ export function standard(pedestal: boolean, level: Detail, sw = false, table?: T
   // city construction. BufferAttribute exposes only the filled prefix.
   const b = new Foundry(
     level,
-    (sw ? [16000, 24000, 54000] : pedestal ? [1600, 10000, 34000] : [1024, 4700, 12200])[level],
+    (sw ? [3840, 18000, 41000] : pedestal ? [1600, 8750, 31000] : [1024, 4096, 10240])[level],
   )
-  const g = new Foundry(level, (pedestal ? [320, 1680, 14000] : [150, 1180, 10800])[level])
+  const g = new Foundry(level, (pedestal ? [340, 1560, 13500] : [156, 1080, 10240])[level])
   if (pedestal) {
     group.add(table?.clone() ?? plinth(sw))
   }
