@@ -206,7 +206,17 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 
 ### Open after M16
 
-- [ ] Verify the deployed revision at 30 cameras plus the ten archive departures and check the river turn under load. Keep the timing budgets intact.
+- [x] Verify the deployed revision at 30 cameras plus the ten archive departures and check the river turn under load. Keep the timing budgets intact.
 - [ ] The main arch width and dip fit. Resolve absolute position against 751 and the far gallery against A73764X. Reconcile paving and plinth heights. Distinguish the four sculptural groups.
 - [ ] The British wing casts the shadow in the front view. Measure the return that hides it in the side view, the missing sculpture, crest and railings. Check the back of the fourth aperture and the top edges of the standard emblems at walking range.
 - [ ] DELZA, Lina and L’Acropole still need the adjacent windows, folds, smaller cuts and displays. Pomone needs glazing, lettering and directional light on the terrace. Resolve the Primavera doorway and roof. Keep three rounds and two passing reviews required for each of the ten scenes.
+
+## Next · western bridge refit
+
+- [x] Keep the M16 functional and timing results separate. Reproduce [the modern axes and historical cameras](research/bridge-survey/README.md), hold out the lamp shoes, reserve stair controls and compare two aperture curves.
+- [x] Check the southwest sculpture in an independent aerial survey. Save the offline viewer, unscaled model, measured elevations and repeatable fit.
+- [ ] Compare constant and skewed lamp rows. Settle the cap frame and check the Rol ground line, measured blocks and effective shadow against Léon. Restore the north stairs, shoulder and lower rail in the same coordinate system.
+- [ ] Refit both bridge cameras with roll, then verify that the transition back to a level walking camera is continuous. Keep the comparison projection and ordinary walk separate.
+- [ ] Re-space the standards, ironwork and swags as a unit. Fit the western gallery height profile against the fourteen paired controls while preserving individual door dimensions.
+- [ ] Test Lina, DELZA and L’Acropole from the new camera frame and in motion. Review gilding from the ground and in close-up. Keep the existing independent three-round acceptance gate.
+- [ ] Investigate frame spikes, contact pass and GPU sum with paired runs and unchanged reference pixels. Recheck on Pages after integration.

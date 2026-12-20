@@ -1,0 +1,16 @@
+feature,x,y,z,u,v,weight_px,role
+NW cornice centre,-24.19,17.55,-65.56,1625,1970,17,fit
+NW plinth ledge centre,-24.19,4.42,-65.56,1660,2759,17,fit
+NW plinth foot centre,-24.19,0.1,-65.56,1675,3015,18,fit
+NE wing envelope top,24.21,23.5,-70.76,4140,1718,36,fit
+SW ornate lamp finial,-23.1,6.8,59.1,6995,1178,50,fit
+SW ornate lamp bedding,-23.1,0.24,59.1,7040,3040,50,fit
+SW landing bollard top,-30.72,-3.75,59.28,5300,4360,60,fit
+SW landing bollard foot,-30.72,-6,59.28,5300,5080,60,fit
+NW ornate lamp finial,-22.5,6.8,-54.3,1870,2588,24,fit
+NW ornate lamp bedding,-22.5,0.24,-54.3,1888,3010,23,fit
+NW ball centre,-43.1,-1.86,-68.51,445,3185,,check
+NW urn upper centre,-32.15,3.24,-70.9,1120,2837,,check
+NW stair top rail break,-33.5,1.22,-70.1,1057,2975,,check
+NW landing near gate,-32,-6.1,-70,1140,3395,,check
+NW landing bollard top,-30.45,-3.75,-52.9,1373,3275,,check

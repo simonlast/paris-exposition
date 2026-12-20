@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pégase · Pont Alexandre III</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0e2123;
+      color: #fff5d9;
+      font:
+        15px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      min-height: 100dvh;
+    }
+    main {
+      position: relative;
+      background: radial-gradient(ellipse at 46% 38%, #405755, #1b3538 60%, #102529);
+      min-height: 590px;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    aside {
+      padding: clamp(24px, 4vh, 64px) 32px;
+      border-left: 1px solid #ffffff1c;
+      align-self: center;
+    }
+    h1 {
+      font:
+        normal 39px/1.02 Georgia,
+        serif;
+      letter-spacing: -0.9px;
+      margin: 22px 0 10px;
+    }
+    small,
+    b {
+      font:
+        600 11px/1.4 -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #eac480;
+    }
+    p {
+      color: #c8d6d4;
+      font-size: 14px;
+    }
+    button {
+      font:
+        500 14px -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      padding: 10px 15px;
+      color: #f8f0d8;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      border-radius: 28px;
+    }
+    button:hover {
+      background: #ffffff1f;
+    }
+    [aria-pressed='true'],
+    button[aria-pressed='true']:hover {
+      background: #f7e9c9;
+      color: #162122;
+    }
+    nav {
+      border-radius: 40px;
+      padding: 4px;
+      background: #0a1f22da;
+      border: 1px solid #ebd39f3d;
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+    }
+    #reset {
+      position: absolute;
+      bottom: 16px;
+      right: 14px;
+      border: 1px solid #fff4;
+    }
+    #hint {
+      position: absolute;
+      bottom: 23px;
+      left: 24px;
+      color: #cee0d9;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    section {
+      border-block: 1px solid #ffffff2e;
+      margin: 22px 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+      color: #cad5d0;
+      font-size: 12px;
+    }
+    strong {
+      display: block;
+      font:
+        normal 31px Georgia,
+        serif;
+      color: #fff5d9;
+    }
+    i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #77faff;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    i + i,
+    i:last-child {
+      background: #ff827d;
+    }
+    a {
+      color: #dfc897;
+      text-underline-offset: 3px;
+    }
+    footer {
+      font-size: 12px;
+      color: #a7bfbd;
+      margin-top: 22px;
+    }
+    #key {
+      position: absolute;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      white-space: nowrap;
+      padding: 6px 12px;
+      background: #08191bc9;
+      border-radius: 32px;
+    }
+    @media (min-width: 811px) {
+      main {
+        height: 100dvh;
+        position: sticky;
+        top: 0;
+      }
+    }
+    @media (max-width: 810px) {
+      body {
+        display: block;
+      }
+      main {
+        height: min(72dvh, 100vw);
+        min-height: 375px;
+      }
+      aside {
+        padding: 24px;
+      }
+      h1 {
+        font-size: 32px;
+        margin-top: 12px;
+      }
+      nav {
+        top: 11px;
+      }
+      button {
+        padding: 8px 12px;
+      }
+      #hint {
+        bottom: 16px;
+        left: 12px;
+        font-size: 12px;
+      }
+      #reset {
+        bottom: 8px;
+      }
+      #key {
+        bottom: 46px;
+      }
+    }
+  </style>
+  <main>
+    <canvas
+      aria-label="Rotate the gilded Pegasus and compare its silhouette with the 2023 survey"
+    ></canvas>
+    <nav>
+      <button aria-pressed="true">Sculpture</button><button aria-pressed="false">Overlay</button
+      ><button aria-pressed="false">Survey</button>
+    </nav>
+    <div id="hint">Drag to orbit · Pinch or scroll</div>
+    <button id="reset">Reset</button>
+    <div hidden id="key"><i></i>Within 20 cm　<i></i>Over 20 cm</div>
+  </main>
+  <aside>
+    <small>Pont Alexandre III &nbsp; / &nbsp; SW</small>
+    <h1>La Renommée<br />de la Guerre</h1>
+    <p>Léopold Steiner and Eugène Gantzlin<br />Paris · Left bank, downstream</p>
+    <section>
+      <div><strong id="median"></strong>Median distance</div>
+      <div><strong id="p90"></strong>90th percentile</div>
+    </section>
+    <b>Checking the fit</b>
+    <p>
+      Switch to Overlay to see 259 laser returns from three flight lines over the bridge. Each dot is
+      coloured by its distance to the nearest vertex of the fitted sculpture. Dots on the far side stay
+      visible.
+    </p>
+    <p>
+      With one flight line withheld at a time, the combined median rises to <span id="withheld"></span>.
+      The survey sees mostly upper surfaces. The face, hands and folds remain interpretations.
+    </p>
+    <footer>
+      Study only · 36,000 triangles · Reconstructed from
+      <a href="https://github.com/simonlast/paris-exposition/blob/0f2f52273358/research/renommee.md"
+        >photographs</a
+      >. Survey by
+      <a href="https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd">IGN LiDAR HD</a>, 3 March
+      2023, Licence Ouverte 2.0. Gilding shown in studio light.
+    </footer>
+  </aside>
+  <script>
+    /*APP*/
+  </script>
+</html>

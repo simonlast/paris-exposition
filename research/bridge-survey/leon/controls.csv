@@ -1,0 +1,8 @@
+feature,x,y,z,u,v,weight_u,weight_v,role
+SW cap centre,-24.20,17.55,70.74,2034,556,4,6,fit
+SE cap centre,24.18,17.55,65.58,1783,630,4,6,fit
+SW ornate lamp finial,-23.10,6.8,59.1,1752,810,,,check
+SW ornate lamp bedding,-23.10,0.24,59.1,1752,972,,,check
+SW plinth foot,-24.20,0,70.74,2034,973,,,check
+SW gilt base centre,-24.20,18.98,70.74,2034,521,,,check
+Western centre shield,-20.15,1.15,2.145,402,942,,,check
