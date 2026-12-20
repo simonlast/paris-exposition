@@ -26,3 +26,9 @@ The first run used the published [M7](https://github.com/simonlast/paris-exposit
 | A45536 | 50.7 | 54.9 | 51.4 | 58.3 | 78.7 | 49.0 |
 
 Acropole, Pomone entrance and the two Britain views improved at both scales. The quay lost 2.6 points at the coarser scale even as the new arch matched more local detail. Inspect the wide shot and the landing before revising the local stonework again. Pont des Invalides has the weakest registration. Do not compensate for that with extra noise in the water.
+
+## Reading a detail independently
+
+Capture with `npm run compare -- --details` and measure with `node tools/outlines.mjs --details`. The output `details.json` uses the same two widths, directions, control displacements and radii as the full plates. Both scripts share [the scan rectangles](../tools/crops.mjs). The 16-pixel outer frame, gutter and title are excluded. Compare successive captures of the **same rectangle**. At 512 pixels across a small sign, a four-pixel tolerance is much stricter in world units than at 512 pixels across the entire street.
+
+For example, between 69fc6cc and 58e2dcb the Lina Mouton sign's fine precision went from 71.5% to 79.4% and recall from 47.0% to 61.0%. The control-corrected sign score rose from 17.1 to 42.5. The complete A47154 view moved from 53.3 to 52.2. Much of the improved panel lies inside the border excluded from the full-view measure. The neighbouring bays and distant pylon are still poor matches. Neither the full view nor the close-up is sufficient on its own.
