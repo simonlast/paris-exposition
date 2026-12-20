@@ -32,6 +32,7 @@
     "test:contact": "node tests/contact.mjs",
     "test:geometry": "node tools/geometry.mjs",
     "reconstruct": "node tools/reconstruct.mjs",
+    "snapshots": "node tests/snapshots.mjs",
     "test:cameras": "node tests/archiveRoutes.mjs",
     "test:comparisons": "node tests/comparisons.mjs",
     "test:motion": "node tests/motion.mjs",

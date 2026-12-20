@@ -1,0 +1,90 @@
+// Exercise the human-facing links in a fresh document, without changing
+// any run-time camera or shader. tests/archiveRoutes covers plate departures.
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { preview } from 'vite'
+import { matches } from '../src/matches.ts'
+import { publishedSite, revision } from '../tools/site.mjs'
+const views = {
+  terrace: '0,38.21,132.86,1.72,60,-7,0,52,explore',
+  urn: '0,40.5,130.05,1.72,130,1.6,0,52,explore',
+  benches: '0,38.32,128.2,1.72,-15,-14,0,52,explore',
+  lamp: '0,-21.9,58.2,8.4,42.5,-5,1,-1,explore',
+  lampRow: '0,-16.7,49,1.72,-20,22,0,-1,explore',
+  relief: '1,-5,5.3,1.72,-114,44,0,-1,explore',
+  gallery: '1,-2.1,7.3,1.72,-100,30,0,-1,explore',
+  steps: '0,44.73,130.03,1.72,14,-4,0,52,explore',
+  grid: '0,70,94,29,-37,-11,1,-1,comparisons',
+  avenue: '0,0,21,1.72,0,4,0,-1,explore',
+  shops: '1,-3.38,15.51,1.72,-90,4,0,-1,explore',
+  gimel: '1,-4.37,-19.05,1.72,-90,5,0,-1,explore',
+  quay: '0,-31,60.25,-5.25,94,12,1,-1,explore',
+  span: '0,-29,42,-3,48,4,1,-1,explore',
+  corner: '0,-29,63,-4,76,10,1,-1,explore',
+  north: '0,-36,-39,-2,10,0,1,-1,explore',
+  iron: '0,-32,-52,-4,0,4,1,-1,explore',
+  stair: '0,-41.62,-51.6,-4.93,0,8,1,-1,explore',
+  door: '0,30.65,102.12,1.72,141,11,0,52,explore',
+  portal: '0,-20.55,-95.4,1.72,-90,21,0,86,explore',
+  inlay: '0,-24,-91.5,1.72,-65,23,0,86,explore',
+  fanlight: '0,-23.5,-95,1.72,-87,38,0,86,explore',
+  lantern: '0,-30,-72,1.72,-44,17,0,86,explore',
+  windows: '0,-49.7,-77,1.72,-8,18,0,86,explore',
+  oblique: '0,-42,-79,1.72,35,17,0,86,explore',
+  niche: '0,-34.9,-78.3,1.72,-12,23,0,86,explore',
+}
+const live = process.argv.includes('--live')
+const names = process.argv.slice(2).filter((a) => a !== '--live')
+const chosen = names.length ? names : Object.keys(views)
+for (const key of chosen) assert.ok(Object.hasOwn(views, key), 'Unknown snapshot ' + key)
+const dir = process.env.QA_DIR || '.test/snapshots/' + (live ? revision : 'local')
+mkdirSync(dir, { recursive: true })
+const server = live
+  ? null
+  : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4255 } })
+const base = live ? publishedSite : server.resolvedUrls.local[0]
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1260, height: 810 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url())
+  })
+  for (const name of chosen) {
+    await page.goto('about:blank')
+    const url = base + '#' + views[name]
+    await page.goto(url)
+    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    await page.evaluate(() => document.fonts.ready)
+    if (name === 'grid') {
+      await page.waitForFunction(
+        (count) => document.querySelectorAll('.pairThumb canvas:not([hidden])').length === count,
+        matches.length,
+      )
+    }
+    await page.screenshot({ path: dir + '/' + name + '.jpg', quality: 95 })
+    await page.click('#share')
+    await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
+    const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+    const [pose, ...state] = shared.hash.slice(1).split('&')
+    assert.equal(pose, views[name], name + ' camera changed')
+    if (live) {
+      assert.equal(shared.origin + shared.pathname + shared.search, publishedSite)
+      assert.equal(new URLSearchParams(state.join('&')).get('build'), revision)
+    }
+    assert.deepEqual(errors, [])
+    writeFileSync(dir + '/' + name + '.txt', shared.href + '\n')
+    console.log(name, shared.href)
+  }
+} finally {
+  await browser.close()
+  await server?.close()
+}

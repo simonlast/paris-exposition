@@ -93,6 +93,8 @@ Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,
 Hover over a glowing point to preview an archival photograph. Click, tap or use Enter to compare its view, then choose **Walk from here**. H hides the markers with the rest of the interface. The [survey](research/survey.md) records the checked views, remaining discrepancies and how to repeat the checks.
 
 
+Run `npm run snapshots -- lantern quay` after building to open two fixed walking or flight views, check the restored camera and save the image and copied link to `.test/snapshots/local/`. Omit the names to check every fixed view. Use `npm run snapshots -- --live` to require the deployed revision, with results saved under its commit ID. The list in [tests/snapshots.mjs](tests/snapshots.mjs) complements the ten matched cameras in `npm run test:cameras`.
+
 For the full desktop and touch checks, hardware profiling and comparison sheets, run `npm run qa` locally and `npm run qa -- --live` after Pages deploys this commit. The live suite verifies the revision in the shared link. The larger detail crops use the local source modules. See [hardware requirements and limits](ENGINE.md).
 
 ### Checking the links sent for review
