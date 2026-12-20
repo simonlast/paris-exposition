@@ -155,6 +155,12 @@ async function fly() {
       ]),
     ),
   )
+  return { fps, timing }
+}
+
+// Evaluate budgets after every route, so a slow flight cannot mask a
+// broken downstream view, reduced-motion setting or frozen photograph.
+function checkFlight({ fps, timing }) {
   assert.ok(fps >= 57, 'River flight below 57 fps')
   assert.ok(timing['GPU river'].p50 > 0 && timing['GPU scene'].p50 > 0, 'Missing GPU samples')
   // The full span fills the reflection here. Its scene and mirror budgets
@@ -172,7 +178,7 @@ async function fly() {
 try {
   await open(station)
   await fixedEye('seine', true)
-  await fly()
+  const flight = await fly()
   await open(downstream)
   await shot('downstream')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -183,7 +189,8 @@ try {
   assert.match(await page.getAttribute('#original', 'src'), /A73764X/)
   await fixedEye('A73764X')
   assert.deepEqual(errors, [])
-  console.log('Seine motion, river flight, reduced motion and static A73764X passed')
+  console.log('Seine motion, downstream, reduced motion and static A73764X passed')
+  checkFlight(flight)
 } finally {
   await browser.close()
   await server?.close()

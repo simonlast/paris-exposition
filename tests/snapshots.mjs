@@ -7,6 +7,10 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  crest: '0,-23,0,3.4,90,34,1,-1,explore',
+  vault: '1,-4.2,1.6,1.72,-85,30,0,-1,explore',
+  banners: '0,-12,-91,10,-97,8,1,86,explore',
+  lampWest: '0,-22.9,58.5,8.2,38,-3,1,-1,explore',
   terrace: '0,38.21,132.86,1.72,60,-7,0,52,explore',
   urn: '0,40.5,130.05,1.72,130,1.6,0,52,explore',
   benches: '0,38.32,128.2,1.72,-15,-14,0,52,explore',
