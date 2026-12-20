@@ -22,6 +22,7 @@ export function checkCastTransitions(scene) {
       }
       let stride = 1
       while (stride < position.count && position.getX(stride) > position.getX(stride - 1)) stride++
+      const rising = mirror.geometry.index.getX(2) === 3 * stride + 3
       const height = position.count / stride - 1
       assert.ok(Number.isInteger(height) && height > 0)
       const error = new T.Vector3()
@@ -37,8 +38,12 @@ export function checkCastTransitions(scene) {
         const u = (x - left) / w,
           v = (y - lower) / h
         const first = u + v <= 1
-        const ids = [first ? a : a + w + h * stride, a + w, a + h * stride]
-        const factors = [Math.abs(1 - u - v), first ? u : 1 - v, first ? v : 1 - u]
+        const ids = rising
+          ? [a, a + w + h * stride, u > v ? a + w : a + h * stride]
+          : [first ? a : a + w + h * stride, a + w, a + h * stride]
+        const factors = rising
+          ? [1 - Math.max(u, v), Math.min(u, v), Math.abs(u - v)]
+          : [Math.abs(1 - u - v), first ? u : 1 - v, first ? v : 1 - u]
         assert.ok(ids.every((id) => shared.has(id)))
         const blend = (data, k) =>
           ids.reduce((sum, id, j) => sum + data.getComponent(id, k) * factors[j], 0)

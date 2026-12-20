@@ -13,7 +13,7 @@ test('A47154 · the plaster follows the same edge across the central shoulder', 
     r = p.clone(),
     n = p.clone()
   const panel = (j) => {
-    const g = folding(archRelief(opening, rim, j))
+    const g = folding(archRelief(opening, rim, j), 'xy')
     const { coarse } = reduceGrid(g, 3)
     const { position, normal } = g.attributes
     // A sampled slope can face away from a steep inclined triangle.
@@ -53,5 +53,38 @@ test('A47154 · the plaster follows the same edge across the central shoulder', 
       }
     }
     assert.ok(Math.sqrt(sum / (height - 7)) < (5 * Math.PI) / 180)
+  }
+})
+
+test('The folded plaster uses a single metric stream and recycles the original UV buffer', () => {
+  for (const opening of Object.values(portals)) {
+    const rim = arcProfile(opening, -0.215)
+    for (let j = 0; j < 7; j++) {
+      const g = archRelief(opening, rim, j)
+      if (opening === portals.central && (j === 1 || j === 5)) {
+        const w = g.parameters.widthSegments + 1
+        const point = (i) => new T.Vector2(g.attributes.position.getX(i), g.attributes.position.getY(i))
+        const index = g.index.array
+        for (let k = 0; k < index.length; k += 6) {
+          const a = index[k]
+          const diagonal = point(index[k + 2]).distanceTo(point(index[k + 3]))
+          assert.ok(diagonal <= point(a).distanceTo(point(a + w + 1)) + 1e-6)
+          assert.ok(diagonal <= point(a + w).distanceTo(point(a + 1)) + 1e-6)
+        }
+      }
+      const original = g.attributes.uv.array
+      const coords = original.slice()
+      folding(g, 'xy')
+      const { position, uv, collapse, target } = g.attributes
+      assert.ok(uv.isInterleavedBufferAttribute && uv.data === position.data)
+      assert.equal(collapse.array.buffer, original.buffer)
+      assert.equal(target.array.buffer, original.buffer)
+      assert.equal(target.array.byteOffset, collapse.array.byteLength)
+      assert.ok(original.every((n) => n === 0))
+      for (let i = 0; i < position.count; i++) {
+        assert.equal(coords[2 * i], uv.getX(i))
+        assert.equal(coords[2 * i + 1], uv.getY(i))
+      }
+    }
   }
 })

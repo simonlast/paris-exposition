@@ -1,5 +1,6 @@
 import { district } from './district'
-import { localSun, masonryLayer } from './renderer/sunlight'
+import { passageLight } from './quay'
+import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
@@ -79,14 +80,14 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  const { updateLamps, advanceTrees, reflectStreet, passage, capitalMeshes } = district(
+  const { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes } = district(
     scene,
     finishes,
     leaves,
     gilding,
   )
   probe?.begin('light data')
-  const passageSun = localSun([[passage], capitalMeshes], new T.Vector3(-23.65, -2.4, 63.6), 7.6)
+  const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   air.bind(scene, shelter)

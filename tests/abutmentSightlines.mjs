@@ -5,6 +5,7 @@ import { lens } from './galleryRoof.mjs'
 import { approach, places, walkable, walkStep } from '../src/model.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
+import { inRail, railPoint } from './railAxis.mjs'
 
 // Compare each trestle with its first exposed surface in the assembled
 // district. The same box geometry is batched with neighbouring buildings,
@@ -393,7 +394,24 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     assert.equal(count, expected, name + ' rim samples')
   }
   contact('West quay sign', 'Western paving', (p) => p.y < -5.94, 17)
-  contact('Landing fence', 'Landing bollard', (p) => p.z > 0.18 && p.y < 0.08, 5 * 8)
+  contact(
+    'Landing fence',
+    'Landing bollard',
+    (v) => {
+      const p = inRail(v.clone())
+      return p.z > 0.18 && p.y < 0.08
+    },
+    5 * 8,
+  )
+  contact(
+    'Landing fence',
+    'Landing bollard',
+    (v) => {
+      const p = inRail(v.clone())
+      return p.y < 0 && Math.abs(p.z) < 0.07
+    },
+    8 * 60,
+  )
   // Aim into each physical feature, then compare its first visible surface to
   // the independently read mark in the 8470 × 6167 negative. The thin fence
   // reads to about 5 px, but the whole landing is provisionally placed.
@@ -412,9 +430,11 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [-3.217, 4397, 5012],
     [-0.632, 5120, 4890],
     [0.638, 5451, 4852],
-    [6.277, 6755, 4615],
+    [6.782, 6755, 4615],
   ]) {
-    visible('Landing fence', [x, x > 0 ? 0.763 * 0.91 : 0.763, 0], u, v, 24)
+    // Each loop stays at the elevation of its upright.
+    const station = x < 0 ? x : x < 1 ? 0.97 : 6.45
+    visible('Landing fence', railPoint(x, x > 0 ? 0.763 * 0.91 : 0.763, 0, station).toArray(), u, v, 24)
   }
   // At both heights the retaining wall must stay just outside the coping
   // and turn in towards the plinth. Check the projected upper edge on 751.
@@ -450,18 +470,34 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const dy = b + ((x - a) * (d - b)) / (c - a) - y
     assert.ok(Math.abs(dy) < 12, '751 apron at ' + x + ' misses by ' + dy.toFixed(1) + ' px')
   }
+  // The high coping used to cut off the bottom of the plinth.
+  // Bracket the dark foot line on the same unshifted negative.
+  for (const [x, y] of [
+    [6800, 4799],
+    [6840, 4807],
+    [6890, 4811],
+    [7000, 4834],
+    [7045, 4843],
+  ]) {
+    for (const offset of [-25, 10]) {
+      const p = new T.Vector3(x / 4235 - 1, 1 - (y + offset) / 3083.5, 0.999).unproject(camera)
+      const hit = first(camera.position, p)
+      const expected = offset < 0 ? 'Western passage' : 'Western paving'
+      assert.ok(hit?.object.name === expected, '751 plinth foot at ' + [x, y + offset])
+    }
+  }
   // Two bays west and four east. Sight a solid top rail and an open space
   // above the diagonal in every bay, without requiring a particular backdrop.
   for (const [u, x, y] of [
     [-2.37, 4647, 4922],
     [-1.37, 4924, 4864],
-    [1.55, 5681, 4765],
-    [2.79, 5980, 4708],
-    [4.03, 6268, 4658],
-    [5.27, 6545, 4602],
+    [1.61, 5681, 4765],
+    [2.974, 5980, 4708],
+    [4.34, 6268, 4658],
+    [5.706, 6545, 4602],
   ]) {
-    visible('Landing fence', [u, u > 0 ? 0.98 * 0.91 : 0.98, 0], x, y, 35)
-    const gap = at('Landing fence', u, 0.71, 0)
+    visible('Landing fence', railPoint(u, u > 0 ? 0.98 * 0.91 : 0.98).toArray(), x, y, 35)
+    const gap = at('Landing fence', ...railPoint(u, 0.71).toArray())
     assert.ok(!first(camera.position, gap), 'Filled railing at ' + x)
   }
   for (const [z, x, y] of [

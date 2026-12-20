@@ -144,11 +144,11 @@ export function district(
   probe?.begin('street')
   pylon(scene, finishes.stucco, gilding)
   probe?.mark?.('pylon')
-  const passage = quay(scene, finishes.stucco, finishes.landingSky)
+  const landing = quay(scene, finishes.stucco, finishes.landingSky)
   probe?.mark?.('quay')
   const reflectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
   probe?.end()
 
-  return { updateLamps, advanceTrees, reflectStreet, passage, capitalMeshes }
+  return { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes }
 }

@@ -2,13 +2,17 @@ import * as T from 'three'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
-export function sunlight(centre: T.Vector3, extent: number, layer: number, size = 2048) {
-  const camera = new T.OrthographicCamera(-extent, extent, extent, -extent, 0.1, 48)
+export function sunlight(centre: T.Vector3, extent: number, layer: number, size = 2048, leftGutter = 0) {
+  // Reserve whole columns for an adjacent caster, preserving the
+  // depth, UV phase and filter radius of the existing receivers.
+  const width = size + leftGutter
+  const pitch = (2 * extent) / size
+  const camera = new T.OrthographicCamera(-extent - leftGutter * pitch, extent, extent, -extent, 0.1, 48)
   camera.layers.set(layer)
-  const depth = new T.DepthTexture(size, size)
+  const depth = new T.DepthTexture(width, size)
   depth.minFilter = depth.magFilter = T.LinearFilter
   depth.compareFunction = T.LessEqualCompare
-  const target = new T.WebGLRenderTarget(size, size, { depthTexture: depth, format: T.RedFormat })
+  const target = new T.WebGLRenderTarget(width, size, { depthTexture: depth, format: T.RedFormat })
   const material = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   const matrix = new T.Matrix4()
   const previous = new T.Vector3()
@@ -49,9 +53,10 @@ export const localVisibility = `
 export const masonryLayer = 13
 // A close map resolves self-shadow within one small, static assembly. The
 // scene shadow still supplies long-range occlusion from nearby buildings.
-export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number) {
+export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, leftGutter = 0) {
   const resolution = 1024
-  const field = sunlight(centre, extent, masonryLayer, resolution)
+  const field = sunlight(centre, extent, masonryLayer, resolution, leftGutter)
+  const halfWidth = (extent * (resolution + leftGutter)) / resolution
   // Only the first mesh in each group casts. Its siblings share the
   // same surface and transform across camera, LOD and reflection passes.
   for (const group of groups) {
@@ -61,7 +66,7 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number) 
     const mat = source.clone()
     const key = source.customProgramCacheKey(),
       configure = source.onBeforeCompile
-    mat.customProgramCacheKey = () => key + '-local-sun-' + extent
+    mat.customProgramCacheKey = () => key + '-local-sun-' + extent + '-' + halfWidth
     mat.onBeforeCompile = (s, renderer) => {
       configure.call(mat, s, renderer)
       s.uniforms.sunMatrix = { value: field.matrix }
@@ -78,7 +83,7 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number) 
         // Project the four taps and their interpolation footprint on
         // the receiver normal. This bounds the separation required by
         // a plane without moving a face-on shadow along the light ray.
-        vec2 projected=(sunMatrix*vec4(N,0.)).xy*${extent.toFixed(6)};
+        vec2 projected=(sunMatrix*vec4(N,0.)).xy*vec2(${halfWidth.toFixed(6)},${extent.toFixed(6)});
         vec2 tap=mat2(.68,-.22,.22,.68)*projected;
         float radius=abs(projected.x)+abs(projected.y)+max(abs(tap.x),abs(tap.y));
         float offset=max(.004,radius*${((2 * extent) / resolution).toFixed(8)});
@@ -91,7 +96,7 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number) 
           '#include <lights_fragment_end>',
           `
         #include <lights_fragment_end>
-        if(all(lessThan(abs(lightUV.xy-.5),vec2(.498)))){
+        if(all(lessThan(abs(lightUV.xy-.5),vec2(.5)-2./vec2(textureSize(sunDepth,0))))){
           float direct=visibilitySun();
           reflectedLight.directDiffuse*=direct;
           reflectedLight.directSpecular*=direct;

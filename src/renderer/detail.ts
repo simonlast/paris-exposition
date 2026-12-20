@@ -20,6 +20,9 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
   const coarse = new T.BufferGeometry()
   for (const [name, attr] of Object.entries(grid.attributes)) coarse.setAttribute(name, attr)
   const { collapse: shift, target, normal: n, color: c } = grid.attributes
+  // A rising rim uses the top-left to bottom-right diagonal. Mirror
+  // barycentric u and the corners together so both levels use that cut.
+  const rising = grid.index?.getX(2) === w + 2
   const previous = grid.index && grids.get(grid.index)
   const shared =
     previous && previous.w === w && previous.h === h && previous.step === step ? previous.index : null
@@ -34,34 +37,38 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
         dx = Math.min(step, w - x),
         dy = Math.min(step, h - y),
         b = a + dy * (w + 1)
-      if (!shared) index.push(a, b, a + dx, b, b + dx, a + dx)
+      if (!shared) {
+        if (rising) index.push(a, b, b + dx, a, b + dx, a + dx)
+        else index.push(a, b, a + dx, b, b + dx, a + dx)
+      }
 
       // Adjacent cells interpolate their common edge identically. Visit
       // each omitted vertex once. Leave all shared vertices untouched.
       for (let j = y ? 1 : 0; j <= dy; j++)
         for (let i = x ? 1 : 0; i <= dx; i++) {
           if ((i === 0 || i === dx) && (j === 0 || j === dy)) continue
-          const u = i / dx,
+          const u = (rising ? dx - i : i) / dx,
             v = j / dy,
             first = u + v <= 1
-          const o = first ? a : b + dx,
-            l = a + dx,
+          const o = first ? (rising ? a + dx : a) : rising ? b : b + dx,
+            l = rising ? a : a + dx,
+            bottom = rising ? b + dx : b,
             k = a + i + j * (w + 1)
           const q = Math.abs(1 - u - v),
             r = first ? u : 1 - v,
             s = first ? v : 1 - u
           sample.fromBufferAttribute(p, o).multiplyScalar(q)
           sample.addScaledVector(point.fromBufferAttribute(p, l), r)
-          sample.addScaledVector(point.fromBufferAttribute(p, b), s)
+          sample.addScaledVector(point.fromBufferAttribute(p, bottom), s)
           sample.sub(point.fromBufferAttribute(p, k))
           if (shift) {
             shift.setXY(k, sample.y, sample.z)
             target.setXYZW(
               k,
-              q * n.getX(o) + r * n.getX(l) + s * n.getX(b),
-              q * n.getY(o) + r * n.getY(l) + s * n.getY(b),
-              q * n.getZ(o) + r * n.getZ(l) + s * n.getZ(b),
-              q * c.getX(o) + r * c.getX(l) + s * c.getX(b),
+              q * n.getX(o) + r * n.getX(l) + s * n.getX(bottom),
+              q * n.getY(o) + r * n.getY(l) + s * n.getY(bottom),
+              q * n.getZ(o) + r * n.getZ(l) + s * n.getZ(bottom),
+              q * c.getX(o) + r * c.getX(l) + s * c.getX(bottom),
             )
           }
           delta.x = Math.max(delta.x, Math.abs(sample.x))
@@ -178,10 +185,19 @@ export function detailSet(scene: T.Scene) {
 // On the vertical casts X is already linear. Fold only omitted vertices'
 // Y and Z, ambient and normals toward the triangles replacing them.
 // The reduced and full topologies retain the same vertex buffers.
-export function folding(grid: T.PlaneGeometry) {
+export function folding(grid: T.PlaneGeometry, chart: 'uv' | 'xy' = 'uv') {
   const count = grid.attributes.position.count
-  grid.setAttribute('collapse', new T.BufferAttribute(new Int16Array(2 * count), 2, true))
-  grid.setAttribute('target', new T.BufferAttribute(new Int8Array(4 * count), 4, true))
+  // Arch UVs are exactly position.xy, in metres. Share one immutable
+  // vertex stream and reuse the freed Float32 pairs for the fold data.
+  const bytes = chart === 'xy' ? grid.attributes.uv.array.buffer : new ArrayBuffer(8 * count)
+  if (chart === 'xy') {
+    const surface = new T.InterleavedBuffer(grid.attributes.position.array, 3)
+    grid.setAttribute('position', new T.InterleavedBufferAttribute(surface, 3, 0))
+    grid.setAttribute('uv', new T.InterleavedBufferAttribute(surface, 2, 0))
+    new Uint8Array(bytes).fill(0)
+  }
+  grid.setAttribute('collapse', new T.BufferAttribute(new Int16Array(bytes, 0, 2 * count), 2, true))
+  grid.setAttribute('target', new T.BufferAttribute(new Int8Array(bytes, 4 * count, 4 * count), 4, true))
   grid.setAttribute('handoff', new T.InstancedBufferAttribute(new Float32Array(1), 1))
   return grid
 }

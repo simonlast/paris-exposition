@@ -207,7 +207,7 @@ function opening(g: Masonry) {
       }
     }
     g.block(side * (radius + 0.231), -6.1, -0.743, 0.46, 1.286, 1.496, 0.009, 0.84)
-    g.block(side * 4.36, -6.29, 0.08, 2.14, 0.232, 0.34, 0.007, 0.59)
+    g.block(side * 4.36, -6.29, 0.074, 2.14, 0.232, 0.34, 0.007, 0.59)
     g.block(side * 4.36, -6.1, -0.982, 2.14, 1.285, 1.71, 0.012, 0.81)
     g.block(side * 4.36, -8.9, -0.81, 2.14, 2.83, 2.08, 0, 0.52)
     // The base groove climbs into the opening in Rol. Ray intersections

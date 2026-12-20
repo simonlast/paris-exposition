@@ -153,13 +153,13 @@ export type Put = ReturnType<typeof batch>['put']
 function portalGrids() {
   const variants = new Map<string, T.PlaneGeometry>()
   // Each grid deforms independently. Only its triangle connectivity
-  // depends on the segment counts, so reuse that buffer across openings.
+  // depends on the segment counts and diagonal, so share matching buffers.
   const indices = new Map<string, T.BufferAttribute>()
   return (key: string, build: () => T.PlaneGeometry) => {
     if (!variants.has(key)) {
       const shape = build()
       const { widthSegments, heightSegments } = shape.parameters
-      const size = widthSegments + 'x' + heightSegments
+      const size = widthSegments + 'x' + heightSegments + ':' + shape.index!.getX(2)
       const index = indices.get(size)
       if (index) shape.setIndex(index)
       else indices.set(size, shape.index!)
@@ -511,7 +511,7 @@ function block(
         put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + center + ':' + j, () => folding(archRelief(opening, rim, j)))
+        const face = grid('rim:' + center + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
         b.panelAt(face, m.fold, wall, 0, 0, 0)
       }
     }

@@ -253,6 +253,15 @@ export function archRelief(
     const ao = sample(pattern.attributes.color)
     tint.setXYZ(i, ao, ao, ao)
   }
+  if (shoulder && j === 1) {
+    // Here both mouldings climb. Keep each diagonal on the short path
+    // across the slope, preserving the same carved vertices and winding.
+    const index = g.index!.array
+    for (let k = 0; k < index.length; k += 6) {
+      index[k + 2] = index[k + 4]
+      index[k + 3] = index[k]
+    }
+  }
   g.computeVertexNormals()
   if (slopes) {
     const n = new T.Vector3(),

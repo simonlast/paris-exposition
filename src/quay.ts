@@ -12,6 +12,7 @@ import { railLimit } from './bridgeIron.ts'
 import { northeast } from './northeast.ts'
 import { northwest } from './northQuay.ts'
 import * as T from 'three'
+import { localSun } from './renderer/sunlight.ts'
 import { pylons, rad } from './model.ts'
 
 const { radius, depth } = quayPlan
@@ -21,6 +22,11 @@ const spring = -6 + quayPlan.springHeight,
 // at the outer cheek. Blend into the measured -5.95 landing and barrel.
 function apronLevel(run: number) {
   return -0.122 * (1 - T.MathUtils.smoothstep(Math.abs(run), 0, 16 / 3))
+}
+// The last six metres of the coping descend toward the plinth.
+// Grade the adjacent slab edge to meet the seat on that side.
+function waterEdge(run: number) {
+  return Math.min(0, -0.148 * Math.max(0, 1 - run / 6.35) - apronLevel(run))
 }
 function paving(s: Masonry) {
   const positions: number[] = [],
@@ -46,7 +52,8 @@ function paving(s: Masonry) {
           const z = (j + t) * pitch
           const x = T.MathUtils.lerp(start, end, l) + slope * Math.max(0, z)
           const edge = u === 0 || v === 0 || u === 3 || v === 3
-          const y = -5.958 + apronLevel(z) + (edge ? 0 : 0.006 + 0.0015 * variation)
+          const grade = j >= 0 && i === 0 && u < 2 ? waterEdge(z) : 0
+          const y = -5.958 + apronLevel(z) + grade + (edge ? 0 : 0.006 + 0.0015 * variation)
           const wall =
             1 -
             0.66 *
@@ -85,7 +92,12 @@ function paving(s: Masonry) {
     s.patch(
       rows,
       1,
-      (u, v) => [x + slope * u * run, -6.011 + apronLevel(u * run) + 0.053 * v, u * run, 0.59],
+      (u, v) => [
+        x + slope * u * run,
+        -6.011 + apronLevel(u * run) + 0.053 * v + (x === north ? waterEdge(u * run) : 0),
+        u * run,
+        0.59,
+      ],
       x > 0,
     )
   s.patch(1, 1, (u, v) => [north + (south - north) * u + slope * run, -6.011 + 0.053 * v, run, 0.59])
@@ -284,7 +296,8 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   const pavement = new Masonry()
   paving(pavement)
   support(pavement)
-  pavement.finish(mouth.parent!, mat).name = 'Western paving'
+  const floor = pavement.finish(mouth.parent!, mat)
+  floor.name = 'Western paving'
   northwest(scene, mouth, mat)
   northeast(scene, mat)
   returns(scene, mouth, mat)
@@ -297,9 +310,24 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   sign.rotation.y = 1.13
   sign.scale.y = 0.96
   scene.add(sign)
-  landing(scene, mat)
+  const { fence, seat } = landing(scene, mat)
   retainingPier(scene, mat)
-  return mouth
+  return { passage: mouth, fence, seat, floor }
+}
+
+// Fine ironwork disappears in the city shadow map. Cast it once in the
+// detail pass, extending the existing masonry field by 3.8 m to the left.
+export function passageLight(
+  { passage, fence, seat, floor }: ReturnType<typeof quay>,
+  capitals: T.Mesh[],
+) {
+  fence.castShadow = false
+  return localSun(
+    [[passage], capitals, [fence], [seat], [floor]],
+    new T.Vector3(-23.65, -2.4, 63.6),
+    7.6,
+    256,
+  )
 }
 
 // Two bays to the west of the bollard and four on the bridge side.
@@ -371,7 +399,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   }
   // The curls fall outside the uprights in Rol 751. Start inside the
   // end of the rail, taper into the loop and close the cut end.
-  function curl(x: number, side: number) {
+  function curl(x: number, side: number, level: number, scale: number) {
     const guide = [
       [0, 0.98],
       [0.105, 0.98],
@@ -387,7 +415,9 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
       [0.227, 0.744],
       [0.239, 0.704],
     ]
-    const path = new T.CatmullRomCurve3(guide.map(([a, b]) => new T.Vector3(x + side * a, b, 0)))
+    const path = new T.CatmullRomCurve3(
+      guide.map(([a, b]) => new T.Vector3(x + side * a, level + b * scale, 0)),
+    )
     const coil = new T.TubeGeometry(path, 24, 1, 7)
     const { position, normal } = coil.attributes
     for (let j = 0; j <= 24; j++) {
@@ -406,56 +436,87 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
     const tip = path.getPoint(1)
     rail.add(new T.SphereGeometry(0.014, 7, 4).translate(tip.x, tip.y, tip.z))
   }
-  function fence(start: number, end: number, bays: number) {
+  // One shallow turn beyond the bollard. The angle and grade
+  // are fitted to the photographed posts and a possible shadow.
+  // See the southwest rail study. Keep upright sections plumb.
+  const turn = 0.795
+  const fall = 0.021
+  const yaw = Math.atan(0.092)
+  function along(g: T.BufferGeometry, offset: number) {
+    g.translate(offset - turn, 0, 0)
+      .rotateY(yaw)
+      .translate(turn - offset, 0, 0)
+  }
+  function fence(start: number, end: number, bays: number, scale = 1) {
     const w = (end - start) / bays
+    const level = (x: number) => (start < 0 ? 0 : (-(x - turn) * fall) / 0.87)
+    const top = (x: number) => level(x) + 0.98 * scale
     tube(
       [
-        [start - 0.008, 0.98, 0],
-        [end + 0.008, 0.98, 0],
+        [start - 0.008, top(start), 0],
+        [end + 0.008, top(end), 0],
       ],
       0.036,
     )
-    curl(start, -1)
-    curl(end, 1)
+    curl(start, -1, level(start), scale)
+    curl(end, 1, level(end), scale)
     for (let i = 0; i <= bays; i++) {
       const x = start + w * i
-      rail.block(x, -0.008, 0, 0.032, 0.988, 0.044, 0.002)
-      rail.block(x, -0.008, 0, 0.074, 0.08, 0.073, 0)
-      // Two braces in the short run, three in the longer one. Their
-      // lower ends bear on the coping on the landward side of the rail.
+      const y = level(x)
+      rail.block(x, y - 0.008, 0, 0.032, 0.98 * scale + 0.008, 0.044, 0.002)
+      rail.block(x, y - 0.008, 0, 0.074, 0.08, 0.073, 0)
       if (i % 2 === 0)
         tube(
           [
-            [x, 0, 0.22],
-            [x, 0.355, 0.004],
+            [x, y, 0.22],
+            [x, y + 0.355 * scale, 0.004],
           ],
           0.015,
         )
       if (i === bays) continue
-      const a = new T.Vector2(x + w * 0.445, 0.501)
-      const b = new T.Vector2(x + w * 0.555, 0.497)
-      strap([new T.Vector2(x, 0.055), a, b, new T.Vector2(x + w, 0.955)], 0.025, 0.032)
-      strap([new T.Vector2(x, 0.955), a], 0.007, 0.016)
-      strap([b, new T.Vector2(x + w, 0.055)], 0.007, 0.016)
+      const point = (f: number, h: number) => new T.Vector2(x + w * f, level(x + w * f) + h * scale)
+      const a = point(0.445, 0.501)
+      const b = point(0.555, 0.497)
+      strap([point(0, 0.055), a, b, point(1, 0.955)], 0.025, 0.032)
+      strap([point(0, 0.955), a], 0.007, 0.016)
+      strap([b, point(1, 0.055)], 0.007, 0.016)
     }
   }
   fence(-2.885, -0.964, 2)
-  // The longer rail in 751 stands lower above its seat. The eight
-  // centimetres of difference are measured at the top, not the coping.
   const long = rail.parts.length
-  fence(0.97, 5.945, 4)
-  for (const part of rail.parts.slice(long)) part.scale(1, 0.91, 1)
-  // The post sits slightly east of the opening centre in Rol 751.
-  // Leave the coping joints and both rail runs at their surveyed marks.
+  fence(0.97, 6.45, 4, 0.91)
+  for (const part of rail.parts.slice(long)) along(part, 0)
+  // The post was registered separately. Its .092 m shift does
+  // not move the coping joints or either iron railing.
   const offset = 0.092
-  for (let i = -10; i <= 5; i++) {
-    const x = i * 1.19 + 0.2 - offset
-    s.block(x, -1.68, 0, 1.189, 1.51, 0.59, 0.013, 0.55)
-    s.block(x, -0.17, 0, 1.187, 0.184, 0.69, 0.015, 0.86 + 0.08 * Math.sin(i * 31))
+  const seat = (i: number, end: number) => {
+    const start = i * 1.19 - 0.395
+    const width = end - start
+    const centre = (end + start) / 2 - offset
+    s.block(centre, -1.68, 0, width - 0.001, 1.51, 0.59, 0.013, 0.55)
+    s.block(centre, -0.17, 0, width - 0.003, 0.184, 0.69, 0.015, 0.86 + 0.08 * Math.sin(i * 31))
   }
-  // The apron drops by about 12 cm to the threshold. A short end
-  // return closes the space between the coping and the abutment.
-  s.block(6.84 - offset, -1.68, 0, 0.36, 1.55, 0.69, 0.015, 0.62)
+  for (let i = -10; i <= 0; i++) seat(i, i * 1.19 + turn)
+  const bend = s.parts.length
+  for (let i = 1; i < 5; i++) seat(i, i * 1.19 + turn)
+  // The lower course continues under the plinth.
+  const cut = 6.585
+  seat(5, cut)
+  s.block((cut + 7.02) / 2 - offset, -1.68, 0, 7.02 - cut, 1.55, 0.69, 0.006, 0.62)
+  // Cut the first course flush where it meets the straight coping.
+  const grade = new T.Matrix4().makeShear(-fall, 0, 0, 0, 0, 0)
+  for (const part of s.parts.slice(bend)) {
+    const pos = part.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + offset
+      if (x < turn + 0.04) pos.setX(i, x - offset - Math.tan(yaw) * pos.getZ(i))
+    }
+    part
+      .translate(offset - turn, 0, 0)
+      .applyMatrix4(grade)
+      .translate(turn - offset, 0, 0)
+    along(part, offset)
+  }
   const postParts = landingPost()
   stoneVisibility(postParts, postSky)
   s.parts.push(...postParts)
@@ -485,6 +546,7 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   run.name = 'North landing rail'
   run.position.set(-27.1, -5.95, -52.07)
   run.rotation.y = bollard.rotation.y
+  return { fence: fenceMesh, seat: post }
 }
 
 // Raised masonry under the southwestern pylon, projected beyond the

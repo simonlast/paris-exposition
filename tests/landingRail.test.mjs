@@ -1,3 +1,4 @@
+import { inRail, railPoint } from './railAxis.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
@@ -74,14 +75,15 @@ test('Landing braces end inside the posts, with no exposed open rim', () => {
   const p = new T.Vector3()
   // In the local mesh, take a transverse section through each brace end.
   // A ray from the water must enter the post before it reaches the rim.
-  for (const x of [-2.885, -0.964, 0.97, 3.4575, 5.945]) {
+  for (const x of [-2.885, -0.964, 0.97, 3.71, 6.45]) {
     let count = 0
     for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i)
+      inRail(p.fromBufferAttribute(pos, i))
       if (Math.abs(p.x - x) > 0.03 || p.y < 0.29 || p.y > 0.39) continue
-      ray.set(new T.Vector3(p.x, p.y, -0.06), new T.Vector3(0, 0, 1))
+      const origin = railPoint(p.x, p.y, -0.06)
+      ray.set(origin, railPoint(p.x, p.y, 0).sub(origin).normalize())
       const hit = ray.intersectObject(fence, false)[0]
-      assert.ok(hit && hit.point.z < p.z - 0.0005, 'Exposed brace at ' + x)
+      assert.ok(hit && inRail(hit.point.clone()).z < p.z - 0.0005, 'Exposed brace at ' + x)
       count++
     }
     assert.ok(count >= 7)

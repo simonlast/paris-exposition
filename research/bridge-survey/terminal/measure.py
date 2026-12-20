@@ -8,6 +8,9 @@ cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('frames', nargs='*', type=Path)
 cli.add_argument('--reference', type=Path, default=Path('public/photos/full/751.jpg'))
 cli.add_argument('--rays', type=Path, default=Path("mask.json"))
+cli.add_argument('--common', type=Path, help='require receiver visibility in this mask as well')
+regions = {'joint': (6720,6852,4600,4760), 'loop': (6730,6770,4600,4708), 'original': (6772,6852,4640,4760)}
+cli.add_argument('--region', choices=regions, default='joint')
 args = cli.parse_args()
 frames = args.frames or sorted((Path(".")).glob('*/751-stone.png'))
 raw = np.asarray(json.loads(args.rays.read_text())['surface'])
@@ -26,14 +29,20 @@ def blur(data, sigma):
 # Limit the view to the exposed wall. Keep away from the mortar itself, visible
 # floor and the silhouette of the real rail against the wall. No per-frame fit.
 v = (wall == 3)
-region = (x >= 6772) & (x <= 6852) & (y >= 4640) & (y <= 4760)
+x0,x1,y0,y1 = regions[args.region]
+region = (x >= x0) & (x <= x1) & (y >= y0) & (y <= y1)
 clear = abs(x - (6837 + .048*(y-4629))) >= 7
 keep = region & clear & (blur(v.astype(float), 4/step) > .965)
+if args.common:
+    other = np.asarray(json.loads(args.common.read_text())['surface'])
+    assert np.array_equal(other[:,:2],raw[:,:2]), 'grid mismatch'
+    keep &= blur((other[:,2]==3).astype(float), 4/step) > .965
+assert keep.any(), 'no common wall'
 rays = blur((shade > 0).astype(float), 2.32/step)
 lit = keep & (rays < .05)
 umbra = keep & (rays > .7)
 print('native grid', step, 'px. Kept, lit and shadow samples', keep.sum(),lit.sum(),umbra.sum())
-print('frame                  contrast correlation lit_med dark_med L1_Rol IoU(.10/.15/.20)')
+print('frame                  correlation L1_Rol')
 def panel(file):
     im = Image.open(file)
     if im.size == (8470,6167):
@@ -53,13 +62,8 @@ ref = panel(args.reference)
 for file in [args.reference, *frames]:
     p = panel(file)
     # All optical comparisons in relative display levels, not irradiance.
-    a, b = np.median(p[lit]), np.median(p[umbra])
-    rho = np.corrcoef(p[keep],rays[keep])[0,1]
+    rho = 'n/a'
+    if min(p[keep].std(),rays[keep].std()) > .001:
+        rho = f'{np.corrcoef(p[keep],rays[keep])[0,1]:+.3f}'
     gap = np.mean(abs(p[keep] - ref[keep]))
-    true = (rays>.5) & keep
-    vals = []
-    for t in [.10,.15,.20]:
-        q = keep & (p > t)
-        vals.append((q&true).sum()/max(1,(q|true).sum()))
-    print(f'{file.parent.name:<22} {b-a:+.3f} {rho:+.3f}      {a:+.3f}  {b:+.3f}   {gap:.3f}  '+
-          '/'.join(f'{val:.2f}' for val in vals))
+    print(f'{file.parent.name:<22} {rho:>11} {gap:.3f}')

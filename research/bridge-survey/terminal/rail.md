@@ -1,5 +1,7 @@
 # Last scroll at the southwest quay
 
+This baseline uses M31 at `01931dba2171`. See [the revised seat](turn.md) for the subsequent trial.
+
 Rol 751, 21 April 1925, resolves a small bright turn and a darker loop against the landing plinth. A shadow could explain part of that second shape. It does not establish a second fitting. Leave the loop unresolved. The plausible shadow readings merit a depth trial once a second view constrains where the long rail actually reaches the quay.
 
 ## Contact and direction
