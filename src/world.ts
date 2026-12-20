@@ -94,7 +94,12 @@ export async function world(canvas: HTMLCanvasElement, markers?: (camera: T.Pers
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
   renderer.setRenderTarget(mirror)
-  await renderer.compileAsync(scene, camera)
+  const ready = renderer.compileAsync(scene, camera)
+  // The first garden reflection sees the shops even from a blank plaza.
+  // Transfer their display maps while the driver compiles the shaders.
+  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin])
+    if (map) renderer.initTexture(map)
+  await ready
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
