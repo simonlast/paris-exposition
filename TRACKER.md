@@ -383,4 +383,17 @@ M30 published at [a5c75892c41c](https://github.com/simonlast/paris-exposition/co
 - [x] Trace the bright gaps between the shafts to their actual visible surfaces.
 - [x] Test registered and oblique views across the two gallery relief transitions. Measure both physical separation and normal disagreement at both densities.
 - [x] Share repeated lamp construction without changing the independent pedestal or adding draw calls. Check retained bytes and time independently.
-- [ ] Recheck all camera pairs, independent judgments, moving detail, contacts, resources and public navigation. No scene passes until all three rounds and the technical and aesthetic thresholds are met.
+- [x] Recheck all camera pairs, independent judgments, moving detail, contacts, resources and public navigation. No scene passes until all three rounds and the technical and aesthetic thresholds are met.
+
+[Published M31](https://github.com/simonlast/paris-exposition/commit/01931dba2171) · [walk](https://simonlast.org/paris-exposition/index.html?v=01931dba2171#0,-27.5,60.9,-3.7,69,14,1,-1,explore&build=01931dba2171&vp=1260x810x1x0) · [same-camera detail](https://simonlast.org/paris-exposition/index.html?v=01931dba2171#0,70,94,29,-37,-11,1,-1,comparisons&detail=751%2C2.7%2C0.8148%2C0.615&build=01931dba2171&vp=1260x810x1x0) · [paired measurements](research/reviews/M31-measurements.md). The isolated stone front reached 3.5 technical and 3.2 aesthetic. The whole passage and landing reached 2.9 and 2.6. Retain the independent grades and the performance misses. No full view passes.
+
+## M32 · Fine shadow and relief
+
+- [ ] Test the terminal seat against the visible plinth foot. Keep the supports and brace contacts, and preserve the unaffected side as a control.
+- [ ] Determine which marks near the terminal curl are consistent with a cast shadow on a physically present receiver. Use both photographic error and direct visibility. Reject any placement dependent on a plane beyond the masonry.
+- [ ] Compare a stable expansion of the local shadow field with redrawing the same surface on a new grid. Require full camera, movement, summer and memory checks before promotion.
+- [ ] Diagnose the seven-pixel ridges on the gallery incline. Separate contact shading, shadows, column spacing and triangle direction.
+- [ ] Measure the proposed ironwork speed-up with fresh browser pages and unchanged geometry. Check cold start, both whole-frame routes and all five movement paths.
+- [ ] Repeat the ten registered views and thirty crops, publish a checked milestone and hold every scene to the same three-round standard.
+
+[Cross-scene priorities](research/reviews/M31-priorities.md) cover the western key, the shop and roof rhythm and the British fountain.
