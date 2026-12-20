@@ -252,7 +252,7 @@ function passage(s: Masonry) {
     })
   }
   s.block(0, -7.3, -depth + 0.16, 6.13, 6.95, 0.21, 0, 0.0008)
-  s.patch(2, 27, (t, u) => [(t - 0.5) * 6.02, -6.981, -u * depth, 0.62, interior(u)])
+  s.patch(2, 27, (t, u) => [(t - 0.5) * 6.02, -6.981, -u * depth, 0.55, interior(u)])
   // Only the left upright and stepped foot can be read in 751.
   // The material in shadow is uncertain.
   for (const [y, w, h, shade] of [
@@ -262,10 +262,12 @@ function passage(s: Masonry) {
     [-6.61, 0.44, 0.15, 0.18],
     [-6.47, 0.36, 3.57, 0.064],
   ])
-    s.block(-2.53, y, -2.23, w, h, w, 0.014, shade)
+    s.block(-2.53, y, -2.62, w * 0.78, h, w * 0.78, 0.014, shade)
   // Solid core beneath the projected lamp plinth and deck.
   s.block(-5.1, -8.72, -7.35, 3.46, 8.16, 14.54, 0, 0.41)
   s.block(5.33, -8.72, -7.35, 3.83, 8.16, 14.54, 0, 0.41)
+  // Recessed arris masks the cut edge of the pitched deck above the fan.
+  s.block(0, crown - 0.062, -0.02, 8.15, 0.084, 0.39, 0.009, 0.37)
   // Moulded bed, shadow line, projecting drip and roll beneath the coping.
   for (const [y, h, w, z, d, r, c] of [
     [crown, 0.24, 13.91, -3.73, 8.28, 0.025, 0.47],
@@ -292,7 +294,7 @@ function shade(t: number, i: number) {
   )
 }
 function interior(u: number) {
-  return 0.005 + 0.62 * Math.exp(-11 * u)
+  return 0.006 + 0.5 * Math.exp(-10 * u) + 0.15 * (1 - T.MathUtils.smoothstep(u, 0, 0.82))
 }
 
 function parapet(s: Masonry) {
