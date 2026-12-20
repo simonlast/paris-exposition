@@ -129,6 +129,21 @@ export function checkAbutmentSightlines(scene, updateLamps) {
       )
     }
   }
+  // At A73764X a broad end wall used to interrupt the water just below
+  // the bridge. Plot 54 still stands to the right of this sightline.
+  const west = lens('A73764X')
+  assert.ok(!first(west.position, new T.Vector3(80, -7.12, 42.89)), 'SE terminal wall')
+  for (const [a, expected] of [
+    [76, 54.2],
+    [89, 54.1],
+    [175, 53.5],
+    [225, 53.2],
+  ]) {
+    const bank = (d) =>
+      new T.Vector3((a + 0.1 * d) / Math.sqrt(1.01), -6.57, 56 + (d - 0.1 * a) / Math.sqrt(1.01))
+    const p = first(bank(-10), bank(1))?.point
+    assert.ok(p && Math.abs(p.z + 0.1 * p.x - expected) < 0.65, 'SE edge near ' + a)
+  }
   // The east faces are studies. Check passage clearance in both directions,
   // stopping before the upper bank or the join between the two barrels.
   for (const name of ['Western passage', 'Northwest passage', 'Northeast study', 'Southeast study']) {

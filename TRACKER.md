@@ -253,3 +253,11 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [x] Save [the ten full-frame scores and next discrepancies](research/reviews/M19.md) separately from crop grades. No full-frame acceptance.
 - [ ] Improve the bright boat stair lattice, potted stair spacing and transition at plot 54. Check the width of the supports at the waterline as well as the photograph.
 - [ ] Test the [river ray hypothesis](research/bridge-survey/water/README.md), preserving the exposure of the near water. Instrument queue completion and isolate window work over the river.
+
+## M20 · foreground study
+
+- [x] Measure stair pitch and lattice in Rol, inspect planter pairs in June and recheck cabin trim in May. Test treads, both grille layers and all 36 pot contacts.
+- [x] Taper the southeast apron through the surveyed interval. Test the previous false wall and plot 54 waterline, rebuild the sky volume and repeat local checks.
+- [ ] Verify the dark aperture, low rail and permanent fittings separately from opening-week equipment. Improve the topiary silhouette and remove striped stair shadows before a visual pass.
+- [ ] Look behind the rear wall of plot 55 and under the eastern foundation at plot 54. Keep the water study distinct from both terrain checks.
+- [ ] Full integrated and live QA on the next publication. The current Pages milestone is M19.

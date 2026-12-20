@@ -268,35 +268,106 @@ function stripe() {
   g.computeVertexNormals()
   return g
 }
+const stairEdge = 7.115
+
 function bow() {
-  // A45420S resolves shallow steps with topiary on both margins.
-  // The last treads disappear behind the plate edge. The full count
-  // is inferred from tread spacing, deck height and the Rol view.
-  const start = 4.5,
-    steps = 14,
-    tread = 8.5 / steps
+  // Both Rol and A45420S resolve the stairs. The visible run in Rol
+  // has seven complete intervals of about .875 m and rises about .145 m
+  // per tread. The first riser and stairhead remain estimates.
+  const start = stairEdge - 3,
+    steps = 9,
+    end = 11.99,
+    tread = (end - start) / steps,
+    landing = 1.12
+  const level = (i: number) => 2.57 - ((i + 1) * (2.57 - landing)) / (steps + 1)
+  // The uninterrupted edge at Rol x2559–3810 is set slightly inboard
+  // of the standards. Nothing beyond the visible platform is assumed.
+  const front = 16.45
+  box((end + front) / 2, 0.575, 0, front - end, landing - 0.604, 4.4, 0x7589a2)
+  box((end + front) / 2, landing - 0.042, 0, front - end, 0.042, 4.42, 0xc6c1b3)
+  // Rol 751 x825–1620, y5530–5635. A diagonal rises about one metre
+  // per metre along the boat. Continue each strip across the step joints.
+  const pitch = 0.15
+  for (const slope of both) {
+    // The cut is measured from the bow floor. Each tread's upper lip
+    // masks the ends, so only intersecting diagonals become beams.
+    const floor = 0.595
+    const extra = Math.ceil((level(0) - floor) / pitch)
+    for (let j = -extra; j < (end - start) / pitch + extra; j++) {
+      const axis = start + (j + 0.5) * pitch
+      const height = (x: number) => floor + slope * (x - axis)
+      let left = 0,
+        right = 0
+      function strip() {
+        if (right - left < 0.014) return
+        // The rising diagonal dominates Rol's lit face. A45420S also
+        // shows the return lattice. Depth and paint remain estimates.
+        const raised = slope > 0
+        const depth = raised ? 0.027 : 0.011
+        for (const side of both) {
+          const z = side * (2.289 + depth / 2)
+          beam(
+            left,
+            height(left),
+            z,
+            right,
+            height(right),
+            z,
+            depth,
+            raised ? 0.018 : 0.01,
+            raised ? navy : 0x596e87,
+          )
+        }
+      }
+      for (let i = 0; i < steps; i++) {
+        const upper = axis + slope * (level(i) - 0.048 - floor)
+        const a = Math.max(start + i * tread, Math.min(axis, upper))
+        const b = Math.min(start + (i + 1) * tread, Math.max(axis, upper))
+        if (b <= a) continue
+        if (a > right + 1e-6) {
+          strip()
+          left = a
+        }
+        right = b
+      }
+      strip()
+    }
+  }
   for (let i = 0; i < steps; i++) {
     const x = start + (i + 0.5) * tread
-    const y = 2.57 - ((i + 1) * (2.57 - 0.76)) / steps
-    box(x, 0.565, 0, tread, y - 0.565, 4.58, navy)
+    const y = level(i)
+    box(x, 0.565, 0, tread, y - 0.565, 4.58, 0x7589a2)
     box(x, y - 0.048, 0, tread, 0.048, 4.7, 0xc6c1b3)
     for (const side of both) {
-      const z = side * 2.3
-      for (const k of [-1, 0, 1]) {
-        const dx = (k * tread) / 3
-        for (const dir of both) {
-          const a = x + dx + (dir * tread) / 6
-          const b = x + dx - (dir * tread) / 6
-          beam(a, 0.6, z, b, y, z, 0.019, 0.021, 0x8895aa)
+      // The two square pots on each side of the tread flank a short
+      // crossed panel. Both faces are visible in A45420S and 751.
+      const a = 2.21 * side
+      for (const edge of [0.014, 0.219]) box(x, y + edge, a, 0.39, 0.015, 0.016, navy)
+      for (const direction of both) {
+        const z = a + direction * 0.006
+        for (let k = -2; k <= 2; k++) {
+          const middle = k * 0.11
+          const lo = Math.max(-0.19, middle - 0.102)
+          const hi = Math.min(0.19, middle + 0.102)
+          beam(
+            x + lo,
+            y + 0.124 + direction * (lo - middle),
+            z,
+            x + hi,
+            y + 0.124 + direction * (hi - middle),
+            z,
+            0.013,
+            0.014,
+            navy,
+          )
         }
       }
       for (const row of both) {
-        const a = (2.11 + row * 0.175) * side,
-          b = x + row * 0.139
+        const b = x + row * 0.3
         box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
         relief(
           'boat-shrub',
-          () => new T.IcosahedronGeometry(0.168, 1),
+          () => new T.IcosahedronGeometry(0.148, 1),
           b,
           y + 0.37,
           a,
@@ -366,7 +437,7 @@ export function quayBoat(p: Place) {
   const offset = blue ? -2.35 : white ? -1.98 : -1.36
   group(blue ? -4.63 : white ? -4.81 : -6.97, waterLevel, offset, blue ? 2.88 : 0, () => {
     relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
-    const right = blue ? 7.5 : 15
+    const right = blue ? stairEdge : 15
     if (white) archedCabin(deck)
     else framedCabin(-15, blue ? right : 10.5, deck, blue)
     if (red) {
@@ -446,15 +517,16 @@ export function quayBoat(p: Place) {
     if (blue) {
       group(3, 0, 0, 0, bow)
       // Raised edging on the blue sidewall above the windows (A45420S).
+      const bay = (right + 15) / 12
       for (const z of [-2.53, 2.53])
         for (let i = 0; i < 12; i++) {
           relief(
             'boat-line0.15',
             () => line(0.15),
-            -14.0625 + i * 1.875,
+            -15 + (i + 0.5) * bay,
             deck - 0.2,
             z,
-            1.875,
+            bay,
             1,
             1,
             milk,

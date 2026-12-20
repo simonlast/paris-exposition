@@ -81,6 +81,10 @@ function city(x: number, z: number, w: number, d: number, h: number, side: numbe
     for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
   })
 }
+// Waterward distance from the bank line, in terrain coordinates.
+// Carry the quay edge past plots 54 and 53 without a transverse end wall.
+const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
+
 // The 1925 plan shows the open quay between the bridge and plot 54.
 // IGN cross sections constrain the footprint. The stair and the diagonal
 // behind the southeast plinth are represented by solid retaining faces.
@@ -94,8 +98,12 @@ function southeastLanding() {
   })
   // A low stone deck meets the existing low strip below the arch.
   box((end - 18) / 2, -9, back / 2, end + 18, 3.015, back, 0xa99880)
-  box((23 + end) / 2, -9, -0.74, end - 23, 3.01, 1.52, 0xb9a482)
-  box((23 + end) / 2, -6.25, -1.48, end - 23, 0.37, 0.34, trim)
+  const run = 237 - 23
+  // The extra width sits inside the bank so the upper walk remains intact.
+  group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(237), run) * 180) / Math.PI, () => {
+    box(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
+    box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+  })
   // Carry the upper parapet around the return rather than across the exit.
   function parapet(a: number, d: number, to: number, edge: number) {
     const width = Math.hypot(to - a, edge - d)
@@ -187,20 +195,27 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
           for (let i = -101; i < 65; i += 5) box(i, -5.95, 0.32, 0.57, 6, 0.68, stone)
           return
         }
-        // The long straight quay resumes behind the plot 54 foundation.
-        const skip = s > 0 && k > 0 ? 103.5 + eastApron.end - 133 * Math.sqrt(1.01) : 0
+        // Behind plot 54 only the high wall resumes. The low deck is continuous.
+        const upstream = s > 0 && k > 0
+        const along = 133 * Math.sqrt(1.01)
+        const skip = upstream ? 103.5 + eastApron.end - along : 0
         const landing = s > 0 && k < 0
         if (landing) box(99, -9, -0.38, 38, 2.89, 0.93, 0xcbbca3)
-        else box(skip / 2, -9, -s * 3.4, 207 - skip, 3.12, 6.9, 0xcbbca3)
+        else if (!upstream) box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
         // The landing narrows beside Poiret's three barges. Keep its back
         // edge on the embankment and overlap the short strip at x ≈ −53.
         const coping = landing ? poiretCoping : 6.8
         if (landing) box(-11.65, -9, -coping / 2, 183.7, 3.12, coping + 0.1, 0xcbbca3)
-        box(landing ? -12 : skip / 2, -6.25, -s * coping, landing ? 182 : 206 - skip, 0.52, 0.39, trim)
+        if (!upstream) box(landing ? -12 : 0, -6.25, -s * coping, landing ? 182 : 206, 0.52, 0.39, trim)
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103) continue
-          if (!(s > 0 && k < 0 && i > 41)) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
-          if (!landing || i < 41) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
+          if (upstream) {
+            box(i, -6, -0.32, 0.57, 6.05, 0.68, stone)
+            box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
+          } else {
+            if (!landing || i <= 41) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
+            if (!landing || i < 41) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
+          }
         }
         const cut = s > 0 && k < 0 ? 62 : 0
         for (let i = 1; i <= 7; i++)

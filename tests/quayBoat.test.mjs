@@ -217,3 +217,105 @@ test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', (
     assert.ok(Math.hypot(4235 * (1 + p.x) - u, 3083.5 * (1 - p.y) - v) < 14)
   }
 })
+
+test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () => {
+  const p = places.find((p) => p.kind === 'boat' && p.x > -70)
+  const meshes = []
+  group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush({ add: (item) => meshes.push(item) }, null)
+  // Derive a common stair frame from a rendered tread.
+  const boxes = []
+  for (const mesh of meshes.filter((m) => m.geometry instanceof T.BoxGeometry)) {
+    for (let i = 0; i < mesh.count; i++) {
+      const m = new T.Matrix4()
+      mesh.getMatrixAt(i, m)
+      const size = new T.Vector3().setFromMatrixScale(m)
+      boxes.push({ m, size })
+    }
+  }
+  const treads = boxes.filter(({ size }) => size.z > 4.6 && size.x > 0.5 && size.x < 1 && size.y < 0.06)
+  assert.ok(treads.length >= 8)
+  const frame = new T.Matrix4().extractRotation(treads[0].m)
+  frame.setPosition(new T.Vector3().setFromMatrixPosition(treads[0].m))
+  const local = frame.clone().invert()
+  const cube = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
+  const bounds = ({ m }) => cube.clone().applyMatrix4(local.clone().multiply(m))
+  const stairs = treads.map(bounds).sort((a, b) => a.min.x - b.min.x)
+  const targets = [
+    [440, 5470],
+    [774, 5466],
+    [1095, 5461],
+    [1404, 5455],
+    [1705, 5449],
+    [1997, 5446],
+    [2280, 5442],
+    [2555, 5437],
+  ]
+  const rol = cameraAt('751')
+  const errors = targets.map(([u, v], i) => {
+    const q = stairs
+      .at(i - targets.length)
+      .max.clone()
+      .applyMatrix4(frame)
+      .project(rol)
+    return Math.hypot(4235 * (1 + q.x) - u, 3083.5 * (1 - q.y) - v)
+  })
+  const rms = Math.sqrt(errors.reduce((sum, d) => sum + d * d, 0) / errors.length)
+  console.log('Rol bow nosings RMS', rms.toFixed(2), 'px')
+  assert.ok(rms < 16 && Math.max(...errors) < 22)
+  const pots = boxes
+    .filter(({ size }) => Math.abs(size.y - 0.25) < 0.001 && Math.abs(size.z - 0.235) < 0.001)
+    .map(bounds)
+  assert.equal(pots.length, 4 * stairs.length)
+  for (const tread of stairs) {
+    const supported = pots.filter(
+      ({ min, max }) =>
+        min.x >= tread.min.x &&
+        max.x <= tread.max.x &&
+        min.z >= tread.min.z &&
+        max.z <= tread.max.z &&
+        min.y < tread.max.y &&
+        max.y > tread.max.y,
+    )
+    assert.equal(supported.length, 4, 'pot overhang or gap')
+  }
+  const strips = new Map()
+  for (const { m, size } of boxes) {
+    const s = local.clone().multiply(m)
+    const [a, b] = [-0.5, 0.5]
+      .map((y) => new T.Vector3(0, y, 0).applyMatrix4(s))
+      .sort((a, b) => a.x - b.x)
+    if (
+      Math.abs(a.z) < 2.28 ||
+      Math.abs(a.z) > 2.33 ||
+      a.x < stairs[0].min.x - 0.001 ||
+      b.x > stairs.at(-1).max.x + 0.001 ||
+      b.x - a.x < 0.01 ||
+      Math.abs(a.y - b.y) < 0.01
+    )
+      continue
+    const slope = (b.y - a.y) / (b.x - a.x)
+    assert.ok(Math.abs(Math.abs(slope) - 1) < 0.002)
+    assert.ok(
+      Math.abs(a.z) - size.x / 2 < 2.29 && Math.abs(a.z) + size.x / 2 < 2.35,
+      'detached from backing or beyond lip',
+    )
+    for (const point of [a, b]) {
+      assert.ok(
+        stairs.some(
+          (t) => point.x >= t.min.x - 0.001 && point.x <= t.max.x + 0.001 && point.y < t.min.y + 0.001,
+        ),
+        'strip projects through stair',
+      )
+    }
+    const family = 2 * Math.sign(a.z) + Math.sign(slope)
+    if (!strips.has(family)) strips.set(family, [])
+    strips.get(family).push(a.x - a.y * Math.sign(slope))
+  }
+  assert.equal(strips.size, 4)
+  for (const intercepts of strips.values()) {
+    const axes = intercepts.sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 0.005)
+    assert.ok(axes.length > 42)
+    for (let i = 1; i < axes.length; i++) assert.ok(Math.abs(axes[i] - axes[i - 1] - 0.15) < 0.008)
+  }
+})

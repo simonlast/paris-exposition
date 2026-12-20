@@ -12,3 +12,15 @@ Use the [IGN source, filtering and coordinate conversion](axes/README.md) with L
 The model continues the low paving at about −6 m to plot 54, with coping near s 54.5. The stair is represented by a retaining face. The rail profile and three tree depths are estimates. The trees follow the sightlines in [A73764X](../../public/photos/full/A73764X.jpg) to supported ground at s 80. [The canopy test](../../tests/quayTrees.test.mjs) checks their projected tips and clearance.
 
 In the 1440 × 900 mouth view, pixel (639,590) formerly hit a terrain slab at x 27.43, just beyond the exit. It now reaches the provisional plot 54 footing at x 78.40. Pixel (638,610) reaches the lower quay at x 55.20. [The assembled geometry test](../../tests/abutmentSightlines.mjs) checks the opening, landing, upper walk and guard. The view through the bore is a geometric prediction. No 1925 photograph from that camera has been identified.
+
+## Continuation beyond plot 54
+
+The M19 surface at a = 79 m stepped abruptly from s = 54.49 to 49.12. It exposed a pale wall in Léon's view. Plumet's line between (660,1346) and (835,1325) and the water edge next to the landing both suggest a continuous bank. The plan is uncertain at the metre scale.
+
+The additional Lambert 93 query from (649706,6862755,24) to (649935,6862840,45) returned 229,257 points. Apply the same survey transform as above. Within 1.5 m of each station, select −6.5 < y < −5.5 m and compute the first percentile of s. Omit the middle reach with its modern floating structures.
+
+| a (m) | 75 | 80 | 175 | 200 | 225 | 235 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| s (m) | 54.10 | 54.15 | 53.56 | 53.39 | 53.19 | 53.07 |
+
+The proposed coping line in terrain coordinates is d = −1.5 − 0.0065(a − 23). The [assembly check](../../tests/abutmentSightlines.mjs) tests water sightlines and the supporting apron. On the 1896 × 724 paired image, the first intersection for (1443,420) moves from x = 78.10 at y = −7.07 to x = 105.13 at y = −7.85. The light patch from the provisional foundation of plot 54 persists at x1448–1456. The shape of the dark object at this position in the plate is unresolved.
