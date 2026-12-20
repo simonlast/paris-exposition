@@ -288,16 +288,19 @@ M13 preflight passed on the fifth entrance trial. On enlargement the arch grille
 - [ ] Profile construction and the scene and contact boundary, preserving the independent completed-frame tests.
 - [x] Seat transverse channels, test all twelve ends, recapture landing and centre post against the fixed rail. [Steel](research/bridge-survey/steel.md) and [carved post](research/bridge-survey/bollard.md).
 - [ ] Recover the lower edge at the post foot and the reflected light under the transverse lip. Both details remain under the review threshold.
-- [ ] Fit the individual letters and left reveal of A47154 against independent stroke and projection measurements.
+- [x] Fit the individual letters and left reveal of A47154 against independent stroke and projection measurements.
 - [x] Correct the slope, lip, footing and surface normals of the cast ornament. Verify contact on fourteen feet and check brightness in Rol and Léon.
 - [x] Measure 37 stroke positions, repair both side returns and recheck the L on foot. The corrected [sign crop](research/lina/README.md) rose from 28.6 to 60.8.
-- [ ] Reconstruct the swept rib relief from traced repeats. Check its phase and reversal on both sides of the crown.
+- [x] Reconstruct the swept rib relief from traced repeats. Check its phase and reversal on both sides of the crown.
 - [ ] Investigate the A47154 collar, void above the display, reflected building and distant roofline. The sign and full plate are both below visual acceptance.
 
 ## M24 · [M23 review](research/reviews/M23.md) and the next western studies
 
 - [x] Identify the synchronous WebGL calls at the first river turn, test a correction and count first-use driver checks during motion.
-- [ ] Restore distant deck shade on sheltered steel without a moving contrast boundary. Verify the bank separately.
-- [ ] Replace four repetitions with the traced scrolls. Measure spacing, depth and phase in two photographs and check the uphill shoe contact.
-- [ ] Check the modern cartouche photographs and laser survey before any sculptural claims.
+- [x] Restore distant deck shade on sheltered steel without a moving contrast boundary.
+- [x] Replace four repetitions with the traced scrolls. Measure spacing, depth and phase in two photographs and check the uphill shoe contact.
+- [x] Check the modern cartouche photographs and laser survey before any sculptural claims.
 - [ ] Retest all routes and component limits. Keep unresolved misses open even with smooth median delivery.
+- [ ] Resolve the low Rol agreement and angular gilded turns. Check the [two-camera measurements](research/bridge-survey/pitch.md) after each change.
+- [ ] Test the northeast quay setback against the plan, surveyed levels and view from the water before extending the bank shadow.
+- [ ] Reduce the omitted-view errors on the [western cartouche](research/bridge-survey/cartouche/README.md). No sculpture accepted.

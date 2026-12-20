@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
 import { bridgeCasting, ironPitch, underBridge } from '../src/bridgeIron.ts'
-import { ribTop } from '../src/bridgeProfile.ts'
+import { ribTop, ribDepth } from '../src/bridgeProfile.ts'
 import { bridgePoint, railOffset } from '../src/bridgeSurvey.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -109,4 +109,63 @@ test('The bright shoe flares towards the rib and returns below the shaft', () =>
       const [seat] = ray.intersectObject(web)
       assert.ok(seat && seat.point.y < ribTop(b) - 0.012)
     }
+})
+
+test('Rol and Léon · the rib carries three mirrored scrolls per post interval', () => {
+  const web = new T.Mesh(bridgeCasting(underBridge))
+  const { position } = web.geometry.attributes
+  const tips = []
+  // Separate the projecting eyes from both the plate and the lower gilt turn.
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      b = -position.getZ(i)
+    if (b < 39.5 || b > 51.5 || x < 19.99 || Math.abs(y - ribTop(b) + ribDepth(b) * 0.48) > 0.08)
+      continue
+    const p = bridgePoint((-x * railOffset) / 19.78, b)
+    tips.push({ b, point: new T.Vector3(p.x, y, p.z) })
+  }
+  tips.sort((a, b) => a.b - b.b)
+  const eyes = tips.filter(({ b }, i) => !i || b - tips[i - 1].b > 0.12)
+  assert.equal(eyes.length, 10)
+  assert.ok(Math.abs(eyes[9].b - eyes[0].b - 3 * ironPitch) < 0.03)
+  // The two lenses disagree in absolute placement. Bound both the raw
+  // registration and the distance between adjacent features.
+  for (const [id, w, marks, absolute, spacing] of [
+    ['751', 8470, [5216, 5330, 5456, 5589, 5725, 5872, 6020, 6180, 6354, 6531], 20, 4.5],
+    ['A73764X', 2560, [1343, 1371, 1401, 1429, 1458, 1485, 1513, 1541, 1570, 1599], 4.5, 1.25],
+  ]) {
+    const camera = lens(id)
+    const errors = eyes.map(({ point }, i) => ((point.clone().project(camera).x + 1) * w) / 2 - marks[i])
+    const rms = (values) => Math.sqrt(values.reduce((sum, x) => sum + x * x, 0) / values.length)
+    assert.ok(rms(errors) < absolute, id + ' boss registration')
+    assert.ok(rms(errors.slice(1).map((e, i) => e - errors[i])) < spacing, id + ' boss spacing')
+  }
+  // Intersect the crest and both turns through the full assembly, on
+  // opposite hands. The lower lip dips under the eye and rises beside it.
+  const ray = new T.Raycaster(),
+    pitch = ironPitch / 3
+  for (const side of [-1, 1]) {
+    function sample(u, v) {
+      const b = side * pitch * (38.14 + u)
+      ray.set(
+        new T.Vector3(20.3, ribTop(b) - 0.48 * ribDepth(b) + v * pitch, b),
+        new T.Vector3(-1, 0, 0),
+      )
+      const [hit] = ray.intersectObject(web)
+      assert.ok(hit && hit.distance < 0.47)
+      return hit.point.x
+    }
+    assert.ok(sample(0, 0) > sample(-0.08, 0.02) + 0.02)
+    assert.ok(sample(-0.08, 0.02) > sample(0.08, 0.02) + 0.03)
+    assert.ok(sample(0, -0.16) > sample(0.21, -0.16) + 0.05)
+    assert.ok(sample(0.35, -0.13) > sample(0.35, -0.2) + 0.04)
+    for (let j = 8.5; j <= 14.5; j++) {
+      // In the oblique study the uphill corner poked through the lip.
+      const z = side * (j * ironPitch - 0.27)
+      ray.set(new T.Vector3(20.4, ribTop(z) - 0.114, z), new T.Vector3(-1, 0, 0))
+      const [edge] = ray.intersectObject(web)
+      assert.ok(edge && edge.face.normal.y < -0.85, 'Shoe protrudes at ' + z)
+    }
+  }
 })

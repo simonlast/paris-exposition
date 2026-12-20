@@ -1,0 +1,124 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { bridge } from '../src/bridge.ts'
+import { flush } from '../src/kit.ts'
+import { streetShadows } from '../src/renderer/shadow.ts'
+import { airLight } from '../src/renderer/air.ts'
+import { parisLight } from '../src/parisLight.ts'
+import { matches } from '../src/matches.ts'
+const scene = new T.Scene()
+bridge(scene)
+flush(scene, new T.MeshStandardMaterial())
+scene.updateMatrixWorld()
+test('Every projected cross-section stays inside the generated 40 m deck slabs', () => {
+  for (const id of ['walk', ...matches.map((m) => m.id)]) {
+    const { sun } = parisLight(id)
+    assert.ok(sun.y > 0 && Math.abs(sun.z / sun.y) <= 2, id)
+  }
+  // At the chosen elevation |h| <= .64 and the solar ray has advanced
+  // by at most 1.28 m from its intercept at y=0. Bound both extremes of
+  // h for each interval, then check all eight corners in the actual box.
+  const height = (z) => Math.max(-0.64, 0.14 - 0.0003 * z * z)
+  const slabs = new Map()
+  const m = new T.Matrix4(),
+    sc = new T.Vector3(),
+    p = new T.Vector3()
+  for (const mesh of scene.children.filter((o) => o.isInstancedMesh))
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      sc.setFromMatrixScale(m)
+      if (Math.abs(sc.x - 40) < 1e-4 && Math.abs(sc.z - 2.03) < 1e-4)
+        slabs.set(m.elements[14], m.clone().invert())
+    }
+  assert.equal(slabs.size, 70)
+  let margin = 0.5
+  for (let j = -650; j < 650; j++) {
+    const z = (j + 0.5) / 10
+    const inv = slabs.get(2 * Math.floor(z / 2) + 1)
+    const hm = height(Math.abs(z) + 1.33),
+      hp = height(Math.max(0, Math.abs(z) - 1.33))
+    for (const v of [j / 10, (j + 1) / 10])
+      for (const x of [-19.96, 19.96])
+        for (const h of [hm, hp]) {
+          p.set(x - 0.0065 * v, h, v).applyMatrix4(inv)
+          const gap = Math.min(...p.toArray().map((q) => 0.5 - Math.abs(q)))
+          assert.ok(gap > 0, `${x}, ${h}, ${v}: ${p.toArray()}`)
+          margin = Math.min(margin, gap)
+        }
+  }
+  assert.ok(margin > 0.0008)
+})
+test('Only iron uses the deck. Near views and all archive cameras retain full PCF', () => {
+  airLight().bind(scene, new T.Data3DTexture())
+  const sun = new T.DirectionalLight()
+  scene.add(sun, sun.target)
+  const update = streetShadows(scene, sun)
+  const compile = (m) => {
+    const s = { ...T.ShaderLib.standard, uniforms: {} }
+    m.material.onBeforeCompile(s)
+    return s
+  }
+  const iron = compile(scene.children.find((o) => o.layers.isEnabled(10)))
+  assert.match(
+    iron.fragmentShader,
+    /mix\(getShadow\( directionalShadowMap\[ i \][^;]+deckLight\(cameraPosition \+ eyeOffset, solarDirection\), smoothstep\(\.29,/,
+  )
+  assert.ok(!compile(scene.children.find((o) => o.isInstancedMesh)).fragmentShader.includes('deckLight'))
+  assert.ok(iron.fragmentShader.includes('max(-.64,.14-.00030*station*station)'))
+  assert.ok(iron.fragmentShader.includes('abs(hit.x+.0065*hit.y)'))
+  assert.ok(iron.fragmentShader.includes('19.96,edge)'))
+  const focus = iron.uniforms.shadowFocus.value
+  for (const m of matches) {
+    sun.position.copy(sun.target.position).addScaledVector(parisLight(m.id).sun, 270)
+    update(m, m)
+    assert.equal(focus.z, 0)
+  }
+  const d = parisLight('walk').sun
+  sun.position.copy(sun.target.position).addScaledVector(d, 270)
+  update({ x: -29, z: 42, y: -3, pitch: 4, yaw: 48 })
+  scene.updateMatrixWorld()
+  sun.shadow.updateMatrices(sun)
+  function weight(x, y, z) {
+    const p = new T.Vector3(x, y, z).applyMatrix4(sun.shadow.matrix)
+    return T.MathUtils.smoothstep(Math.hypot(p.x - focus.x, p.y - focus.y) * focus.z, 0.29, 38 / 96)
+  }
+  assert.equal(weight(-20.215, -1.85, 38.418), 0)
+  assert.equal(weight(-8.764, -1.801, -27.209), 1)
+})
+test('An under-deck receiver retains continuous map weight at shadow tile crossings', () => {
+  const scene = new T.Scene()
+  const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())
+  mesh.receiveShadow = true
+  const sun = new T.DirectionalLight()
+  scene.add(mesh, sun, sun.target)
+  const update = streetShadows(scene, sun),
+    s = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
+  mesh.material.onBeforeCompile(s)
+  const focus = s.uniforms.shadowFocus.value
+  const p = new T.Vector3(-8.764, -1.801, -27.209)
+  const depth = parisLight('walk').sun
+  sun.position.copy(depth).multiplyScalar(270)
+  const weights = [],
+    right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), depth).normalize()
+  let tiles = 0
+  for (let i = 0; i <= 1200; i++) {
+    const eye = p.clone().addScaledVector(right, 21 + i * 0.02)
+    eye.y = 0
+    const view = { x: eye.x, z: eye.z, y: -3, pitch: 0, yaw: 0 }
+    if (update(view)) {
+      scene.updateMatrixWorld()
+      sun.shadow.updateMatrices(sun)
+      tiles++
+    }
+    const uv = p.clone().applyMatrix4(sun.shadow.matrix)
+    const dist = Math.hypot(uv.x - focus.x, uv.y - focus.y) * focus.z
+    assert.ok(Math.abs(dist - eye.sub(p).cross(depth).length() / 96) < 1e-8)
+    const w = T.MathUtils.smoothstep(dist, 0.29, 38 / 96)
+    if (i) assert.ok(w >= weights.at(-1) && w - weights.at(-1) < 0.003)
+    weights.push(w)
+  }
+  assert.equal(weights[0], 0)
+  assert.equal(weights.at(-1), 1)
+  assert.ok(tiles >= 2)
+})

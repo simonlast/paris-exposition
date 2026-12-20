@@ -9,14 +9,36 @@ const street = 48,
   aerial = 192
 const fadeEnd = 38 / (2 * street)
 
+// The projection onto y=0 estimates the station. Over all active solar
+// angles the resulting height is strictly inside the swept slabs. Taper
+// inwards at both margins, allowing for the 2 m drift steps in bridge.ts.
+const deckLight = `
+  float deckLight(vec3 p,vec3 sun){
+    vec2 slope=sun.xz/sun.y;
+    float station=p.z-p.y*slope.y;
+    float rise=max(-.64,.14-.00030*station*station)-p.y;
+    vec2 hit=p.xz+rise*slope;
+    float edge=abs(hit.x+.0065*hit.y);
+    return 1.-smoothstep(0.,.1,rise)*(1.-smoothstep(19.76,19.96,edge))
+        *(1.-smoothstep(62.,65.,abs(hit.y)));
+  }
+`
+
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
 function bindFade(scene: T.Scene, origin: T.Vector3) {
-  const chunk = T.ShaderChunk.lights_fragment_begin.replace(
+  const fade = `smoothstep(.29, ${fadeEnd}, shadowFocus.z * length(vDirectionalShadowCoord[ i ].xy - shadowFocus.xy))`
+  const lights = T.ShaderChunk.lights_fragment_begin
+  const chunk = lights.replace(
     'directionalLightShadow.shadowIntensity,',
-    `directionalLightShadow.shadowIntensity *
-      (1. - smoothstep(.29, ${fadeEnd}, shadowFocus.z * length(vDirectionalShadowCoord[ i ].xy - shadowFocus.xy))),`,
+    `directionalLightShadow.shadowIntensity * (1. - ${fade}),`,
+  )
+  // Keep the map untouched nearby. Beyond its reach, fade to the light
+  // admitted by the solid deck instead of unconditionally lighting the web.
+  const bridge = lights.replace(
+    /getShadow\( directionalShadowMap[^)]+\)/,
+    `mix($&, deckLight(cameraPosition + eyeOffset, solarDirection), ${fade})`,
   )
   const bound = new Set<T.Material>()
   scene.traverse((mesh) => {
@@ -41,13 +63,15 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
     bound.add(mat)
     const previous = mat.onBeforeCompile
     const key = mat.customProgramCacheKey()
-    mat.customProgramCacheKey = () => key + '-shadow-focus'
+    const span = mat.userData.deckShadow === true
+    mat.customProgramCacheKey = () => key + (span ? '-shadow-deck' : '-shadow-focus')
     mat.onBeforeCompile = (shader, renderer) => {
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\n' +
-        shader.fragmentShader.replace('#include <lights_fragment_begin>', chunk)
+        (span ? deckLight : '') +
+        shader.fragmentShader.replace('#include <lights_fragment_begin>', span ? bridge : chunk)
     }
   })
 }

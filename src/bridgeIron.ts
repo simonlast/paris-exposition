@@ -125,6 +125,141 @@ function casting(maxVertices: number, maxTriangles: number) {
         quad(j + i, j + i + n, j + k + n, j + k)
       }
   }
+  // Rol x5216–6531 and Léon x1307–1603. Three curls per surveyed
+  // station. The relief turns away from the centre on both halves.
+  function scrolls() {
+    const pitch = ironPitch / 3
+    // Abscissa from the large gilded eye, low edge, upper crest and
+    // engraved flute. All follow the varying slope of the girder.
+    const profiles = [
+      [-0.33, -0.135, 0.165, 0.052],
+      [-0.23, -0.167, 0.177, 0.047],
+      [-0.13, -0.187, 0.15, -0.025],
+      [-0.028, -0.187, 0.17, 0.008],
+      [0.071, -0.156, 0.204, 0.098],
+      [0.171, -0.111, 0.209, 0.123],
+      [0.265, -0.081, 0.2, 0.122],
+      [0.342, -0.079, 0.187, 0.101],
+      [0.406, -0.103, 0.17, 0.088],
+      [0.479, -0.085, 0.163, 0.072],
+      [0.541, -0.085, 0.181, 0.067],
+      [0.604, -0.109, 0.188, 0.061],
+      [0.67, -0.135, 0.165, 0.052],
+    ]
+    for (const side of [-1, 1]) {
+      const posAt = (t: number, h: number, relief: number): Point => {
+        const b = side * pitch * (t + 0.14)
+        return [19.87 + relief, archSoffit(b) + ribDepth(b) * 0.52 + h * pitch, b]
+      }
+      function row(start: number, n: number) {
+        const k = used / 3 - n
+        if (k === start) return
+        for (let i = k - n; i < k - 1; i++) {
+          if (side > 0) quad(i, i + 1, i + n + 1, i + n)
+          else quad(i, i + n, i + n + 1, i + 1)
+        }
+      }
+      const first = used / 3
+      for (let i = 1; i <= 43; i++) {
+        for (let j = i === 1 ? 0 : 1; j < profiles.length; j++) {
+          const [u, lo, hi, flute] = profiles[j]
+          const end = (i === 1 && j === 0) || (i === 43 && j === profiles.length - 1)
+          for (const [y, depth, shade] of [
+            [lo, -0.012, 0.42],
+            [lo + 0.017, 0.096, 0.86],
+            [lo + 0.064, 0.076, 1.09],
+            [flute, 0.03, 0.8],
+            [flute * 0.5 + hi * 0.5, 0.077, 1.02],
+            [hi, -0.012, 0.6],
+          ])
+            vertex(posAt(i + u, y, end ? -0.009 : depth), lip, shade)
+          row(first, 6)
+        }
+      }
+      for (let i = 1; i <= 43; i++) {
+        // The broad gold turn, the small gilt return below it, then the
+        // inward pale curl. Both edges of each turn go into the backing.
+        function turn(path: number[][], c: number) {
+          const start = used / 3
+          for (let j = 0; j < path.length; j++) {
+            const [u, v, r, d] = path[j]
+            const a = path[Math.max(0, j - 1)],
+              b = path[Math.min(path.length - 1, j + 1)]
+            const du = b[0] - a[0],
+              dv = b[1] - a[1]
+            const w = r / Math.hypot(du, dv)
+            const crest = j === 0 || j === path.length - 1 ? -0.005 : d
+            const offsets = [-1, 0, 1]
+            for (const f of offsets) {
+              vertex(posAt(i + u - dv * w * f, v + du * w * f, Math.abs(f) === 1 ? -0.012 : crest), c)
+            }
+            row(start, offsets.length)
+          }
+        }
+        // Lower edge of the gilded hook rotates into the central eye.
+        turn(
+          [
+            [0.045, 0.172, 0.009, 0.042],
+            [-0.016, 0.147, 0.027, 0.092],
+            [-0.067, 0.091, 0.036, 0.108],
+            [-0.083, 0.041, 0.035, 0.114],
+            [-0.082, -0.004, 0.038, 0.117],
+            [-0.062, -0.042, 0.038, 0.122],
+            [-0.028, -0.062, 0.032, 0.122],
+            [0.011, -0.065, 0.032, 0.116],
+            [0.04, -0.042, 0.027, 0.099],
+            [0.05, -0.011, 0.023, 0.091],
+            [0.028, 0.021, 0.009, 0.051],
+          ],
+          0xffdf99,
+        )
+        const base = used / 3
+        for (let j = 0; j < 10; j++) {
+          const theta = (Math.PI / 5) * j
+          const r = Math.cos(theta),
+            s = Math.sin(theta)
+          vertex(posAt(i + 0.007 + 0.063 * r, 0.071 * s, -0.008), 0xffdf99)
+          vertex(posAt(i + 0.008 + 0.048 * r, 0.045 * s, 0.125), 0xffdf99)
+        }
+        vertex(posAt(i + 0.016, 0.011, 0.149), 0xffdf99)
+        for (let j = 0; j < 10; j++) {
+          const a = base + j * 2,
+            b = base + ((j + 1) % 10) * 2
+          if (side > 0) quad(a, a + 1, b + 1, b)
+          else quad(a, b, b + 1, a + 1)
+          index[written++] = a + 1
+          index[written++] = side > 0 ? base + 20 : b + 1
+          index[written++] = side > 0 ? b + 1 : base + 20
+        }
+        turn(
+          [
+            [0.49, -0.052, 0.024, 0.035],
+            [0.418, -0.091, 0.018, 0.054],
+            [0.381, -0.116, 0.017, 0.078],
+            [0.35, -0.132, 0.021, 0.092],
+            [0.313, -0.116, 0.018, 0.092],
+            [0.308, -0.079, 0.014, 0.068],
+            [0.33, -0.047, 0.014, 0.06],
+          ],
+          0xffdf99,
+        )
+        turn(
+          [
+            [-0.15, -0.028, 0.021, 0.025],
+            [-0.214, 0.039, 0.048, 0.089],
+            [-0.248, 0.111, 0.05, 0.11],
+            [-0.225, 0.16, 0.042, 0.117],
+            [-0.17, 0.175, 0.036, 0.126],
+            [-0.124, 0.15, 0.026, 0.102],
+            [-0.117, 0.104, 0.03, 0.099],
+            [-0.155, 0.063, 0.034, 0.073],
+            [-0.221, 0.059, 0.019, 0.05],
+          ],
+          lip,
+        )
+      }
+    }
+  }
   function geometry() {
     if (used > pos.length || written > index.length)
       throw Error('Bridge casting exceeded geometry budget')
@@ -153,12 +288,17 @@ function casting(maxVertices: number, maxTriangles: number) {
         [0.259, 0.25, 0.245],
         [0.281, 0.29, 0.281],
         [0.345, 0.29, 0.281],
-      ].map(([t, r, w]) => [
-        [19.68 - r, base + t, z + w],
-        [19.68 + r, base + t, z + w],
-        [19.68 + r, base + t, z - w],
-        [19.68 - r, base + t, z - w],
-      ] as Point[]),
+      ].map(([t, r, w]) => {
+        // A horizontal bottom at this depth appeared through the underside
+        // of the rolled edge. Follow the slope at each end of the seat.
+        const y = (b: number) => (t < 0 ? ribTop(b) - 0.036 : base + t)
+        return [
+          [19.68 - r, y(z + w), z + w],
+          [19.68 + r, y(z + w), z + w],
+          [19.68 + r, y(z - w), z - w],
+          [19.68 - r, y(z - w), z - w],
+        ] as Point[]
+      }),
       lip,
       true,
       true,
@@ -1118,6 +1258,7 @@ function casting(maxVertices: number, maxTriangles: number) {
     strip(rows, lip, false)
   }
   return {
+    scrolls,
     sweep,
     strip,
     block,
@@ -1340,7 +1481,7 @@ function railing({ sweep, block, lathe, shell }: Casting, detail: boolean) {
   }
 }
 
-function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
+function ribs({ strip, sweep, block, scrolls }: Casting, detail: boolean) {
   function span(profile: Pair[], c: number, count = detail ? 62 : 31, seat = 0) {
     // Keep the thickness of the lower and upper flanges constant.
     strip(
@@ -1364,16 +1505,16 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
     detail
       ? [
           [19.34, 0],
-          [20.15, 0],
-          [20.18, 0.07],
-          [20.18, 0.139],
-          [20.09, 0.18],
-          [20.09, 1],
-          [20.18, 1.05],
-          [20.18, 1.14],
+          [19.997, 0],
+          [20.024, 0.07],
+          [20.024, 0.139],
+          [19.87, 0.18],
+          [19.87, 1],
+          [20.024, 1.05],
+          [20.024, 1.14],
           [19.34, 1.14],
         ]
-      : rect(edge, 0, 0.76, 1.14),
+      : rect(19.682, 0, 0.684, 1.14),
     lip,
     detail ? 62 : 31,
     0.34,
@@ -1454,7 +1595,7 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
       )
       if (!outside || sign < 0) continue
       const z = sign * (halfSpan - 0.622)
-      block(edge + 0.292, hinge - 0.546, z, 0.198, 1.21, 0.665, 0x42403a)
+      block(edge + 0.226, hinge - 0.546, z, 0.342, 1.21, 0.665, 0x42403a)
       // Axis across the span. Rings share the centre so the rim is
       // legible at the far bank without a separate material or draw.
       const rings: Pair[] = [
@@ -1614,47 +1755,7 @@ function ribs({ strip, sweep, block, lathe, leaf }: Casting, detail: boolean) {
     }
   }
   if (!detail) return
-  // Four bosses per bay. A raised sinusoidal ribbon links the castings.
-  for (let i = 0; i < 123; i++) {
-    const a = (i / 124 - 0.5) * 107,
-      b = ((i + 1) / 124 - 0.5) * 107,
-      z = (a + b) / 2
-    sweep(
-      [
-        [20.08, 0.0],
-        [20.143, 0.012],
-        [20.143, 0.061],
-        [20.08, 0.088],
-      ],
-      a,
-      b,
-      10,
-      (t) => archSoffit(t) + ribDepth(t) * 0.408 + 0.088 * Math.cos(((t - a) * 2 * Math.PI) / (b - a)),
-      lip,
-      false,
-    )
-    const h = archSoffit(z) + ribDepth(z) * 0.408 + 0.132
-    lathe(
-      20.096,
-      h,
-      z,
-      [
-        [-0.077, 0.004, 0.33],
-        [-0.036, 0.068, 0.55],
-        [0.011, 0.078],
-        [0.06, 0.049],
-        [0.078, 0.003],
-      ],
-      bronze,
-      7,
-      1.09,
-    )
-    for (const side of [-1, 1]) {
-      const p = z + side * 0.31
-      leaf(20.107, h, z, archSoffit(p) - archSoffit(z) + 0.136, side * 0.31, 0.071, lip)
-      leaf(20.113, h + 0.09, z, archSoffit(p) - archSoffit(z) + 0.186, side * 0.14, 0.044, iron)
-    }
-  }
+  scrolls()
 }
 
 function spandrels(
@@ -1982,6 +2083,7 @@ export function bridgeCasting(layer: number) {
 
 export function bridgeIron(scene: T.Scene) {
   const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.63, metalness: 0.046 })
+  metal.userData.deckShadow = true
   metal.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'attribute float access; varying float exposureCast; varying vec3 castingPosition;\n' +

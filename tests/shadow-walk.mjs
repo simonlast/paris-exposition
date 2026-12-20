@@ -34,9 +34,9 @@ page.on('response', (r) => {
 
 // Follow the same renderer and cached shadow map throughout. A page reload
 // would never test a cached map moving while walking through the passage.
-async function frame(label, x, z, yaw, pitch) {
-  assert.ok(walkable(x, z), label + ' must be reachable')
-  const hash = [1, x, z, 1.72, yaw, pitch, 0, -1, 'explore'].join(',')
+async function frame(label, x, z, yaw, pitch, flight = false) {
+  if (!flight) assert.ok(walkable(x, z), label + ' must be reachable')
+  const hash = [1, x, z, flight ? -3 : 1.72, yaw, pitch, Number(flight), -1, 'explore'].join(',')
   if (page.url() === 'about:blank') {
     await page.goto(site + '#' + hash)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -143,6 +143,16 @@ try {
     if (mean <= 0 || mean > (contact ? 0.88 : 0.45) || percent > (contact ? 1.1 : 0.7))
       failures.push(name)
   }
+  // Travel along the west side of the span. Start at the centre of the
+  // 48 m light-space tile so its 9 m threshold is crossed between captures.
+  const station = (distance) => (distance * Math.hypot(sun.x, sun.z) + 29 * sun.z) / -sun.x
+  await frame('span-start', -29, station(48), 48, 4, true)
+  const pair = []
+  for (const offset of [-0.0003, 0.0003])
+    pair.push(await frame('span-' + offset, -29, station(57) + offset, 48, 4, true))
+  const span = await difference(pair)
+  console.log('span', span)
+  if (span.mean <= 0 || span.mean > 0.45 || span.percent > 0.7) failures.push('span')
   await backAway()
   assert.deepEqual(errors, [])
   assert.deepEqual(failures, [], 'Inspect shadow transitions in ' + folder)
