@@ -14,6 +14,7 @@ import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { flush } from './kit'
 import { probe } from './renderer/profiling'
+import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
 import { quayHall } from './quayHall'
 import { quay } from './quay'
@@ -122,6 +123,10 @@ export function district(
     if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
+    if (obj.material.userData.finishes) {
+      facadeFinish(obj.material, finishes.facade)
+      return
+    }
     obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {
       s.uniforms.lime = { value: finishes.stucco.map }
       s.uniforms.slope = { value: finishes.stucco.normalMap }
