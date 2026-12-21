@@ -30,17 +30,26 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P09. Compare both upturns in both exposures by level, width and location. Keep the two weights within a single mask and sample.
 - [x] Check aperture and reflection at all 14 stair panes, include both towers in the fixed return test and preserve first differences for diagnosis.
 - [x] I03. Compare suspended guard spacing and sag, locate the hanging return and check the two sides independently.
-- [ ] Verify on the M5 and public site. Check the new net independently of the older Amours panel.
+- [x] [Verified M70 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50778496242) and tested both nets independently. Split GPU budgets remain open.
 - [x] Fit the hipped caps under both Pomone cases and the darker plinth behind them, preserving the riser endpoints, landing and corner contacts.
 
-### M71 · Next studies
+### M71 · Painted western corner, gallery and the Délices deck
 
-- [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Test the sparse seating against the two May views, and the port rim glints and curtain texture from the Seine.
-- [ ] P09. Separate the scalloped ornament around x733–783 y1105–1132 from the much stronger zigzag at its right. Check the two exposures independently and keep the four marks on the eastern bevel.
-- [ ] P03. Test the apparent light cheek below the east band against the outer stone bearing. The dark lip starts at the right height but the supporting face may be low.
+[Measurements, review and open risks](research/reviews/M71.md) · [Gallery source](public/photos/full/A47099.jpg)
 
-- [ ] Check the garden wall, which did not gain recall with the tower change.
-- [ ] Check the beaded corner of the gallery visible at far left in both October scans. Constrain it against the June tree, September view, published plan and the doors into the garden.
+- [x] P09. Separate the fan and rays from the stronger zigzag. Check both October exposures and retain the four eastern dots.
+- [x] P03. Carry the pale diagonal cheek below the eastern band through landing level and test the continuous edge.
+- [x] P06. Jointly place the long bays, short return and garden tree in June and October. Check September sightlines, beaded overlap, shaft collars, grille openings and physical support from the walking path.
+- [x] F01. Follow the relocated crown through the full retreat, lower the wind excursion and keep the local change limits.
+- [x] I03. Check Délices seating in both May views. Require the two upper groups of slats to remain visible past the net.
+- [x] [Test the integrated build](research/reviews/M71.md#browser-and-timing). Investigate the first reverse pacing miss and intermittent glass edge differences.
+- [ ] Verify gallery, paint, tree and deck links on Pages.
+
+### M72 · Next studies
+
+- [ ] P06. Resolve the material and petal detail on the gallery, roof setback, opening behind the first pier and visible contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
+- [ ] P03. Fit the upper stair taper together with the threshold and both returns. Retain regular rises and use the published entrance plan.
+- [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Compare the port rim glints and curtain texture from the Seine.
 - [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.
 

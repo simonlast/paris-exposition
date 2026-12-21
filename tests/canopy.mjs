@@ -43,13 +43,16 @@ try {
         throw Error('Invalid frame')
     }
     // Different amounts of sky, architecture and moving leaves in each pose.
+    const { pomoneTree: tree } = await import('/src/pomoneSeats.ts')
+    // Compare the same angular extent against the original 11.71 m tree.
+    const scale = tree.height / 11.71
     const results = []
     for (const [tag, x, z, yaw, pitch] of [
-      ['bark', 56, 106.3, -73, 59],
-      ['low', 59, 105, -126, 42],
-      ['rise', 52, 110, 37, 44],
-      ['under', 55.7, 98.5, 180, 29],
-      ['walk', 46, 116.2, 51, 22],
+      ['bark', tree.x + 0.22 * scale, tree.z - 1.51 * scale, -73, 59],
+      ['low', tree.x + 3.22 * scale, tree.z - 2.81 * scale, -126, 42],
+      ['rise', tree.x - 3.78 * scale, tree.z + 2.19 * scale, 37, 44],
+      ['under', tree.x - 0.08 * scale, tree.z - 9.31 * scale, 180, 29],
+      ['walk', tree.x - 9.78 * scale, tree.z - 8.39 * scale, 131, 22],
       ['pomonePots', 24.61, 105.55, 180, 48],
       ['britishPots', -26, -86.9, -90, 5],
       ['portico', -34, 93, -122, 20],
@@ -150,16 +153,17 @@ try {
   assert.ok(Math.min(...cross) > 20000 && Math.max(...cross) < 61000, 'Eave movement ' + cross)
   console.log('25 exact eave repeats. Changed pixels per step', Math.min(...cross), Math.max(...cross))
 
-  // Pull away from the lower Pomone crown at 10 cm intervals through
-  // both shoot fades. Keep roughly the same area framed in world space.
-  const retreat = await page.evaluate(() => {
+  // Pull away from the lower Pomone crown at 10 cm intervals. Keep
+  // the aim tied to the same part of the crown if the site changes.
+  const retreat = await page.evaluate(async () => {
+    const { pomoneTree: tree } = await import('/src/pomoneSeats.ts')
     const gl = document.querySelector('canvas').getContext('webgl2')
     const pixels = new Uint8Array(720 * 360 * 4)
     return Array.from({ length: 131 }, (_, i) => {
       const d = 4 + i / 10,
         s = Math.round(540 / (d - 1))
-      const pitch = (Math.atan2(4.2, d) * 180) / Math.PI
-      window.capture({ x: 55.78, z: 107.81 - d, y: 1.62, yaw: 180, pitch }, 832, 618)
+      const pitch = (Math.atan2(tree.height * 0.497 - 1.62, d) * 180) / Math.PI
+      window.capture({ x: tree.x, z: tree.z - d, y: 1.62, yaw: 180, pitch }, 832, 618)
       gl.readPixels(416 - 2 * s, 309 - s, 4 * s, 2 * s, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
       const green = [0, 0, 0, 0]
       for (let j = 0; j < 8 * s * s; j++) {

@@ -362,7 +362,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 1 west bevel and cut, 2 west return, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, -1 east bevel, -2 breast.
       vStairFace=0.;
       if(cladding.z== -4.) {
         vPanel.w=abs(normal.y)<.01?cladding.y:0.;
@@ -380,11 +380,22 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         if(cut) vPanel.z=cladding.w;
         if(useSidePhase) vPanel.z=-cladding.w;
         vPanel.w=abs(normal.y)<.01?cladding.y:0.;
-        if(west && (normal.x>.5 || cut)) {
-          vStairFace=cladding.w>0.?2.:1.;
+        if(west && normal.x>.5 && cladding.w<0.) {
+          // The full-height diagonal uses the first 270 columns of A.
+          // Cover y=1.4 to 6.4 m once, including the lower rake.
+          vStairFace=2.;
+          vPanel.z-=2.94*22.5/320.;
+          vPanel.y=(loc.y-6.4)*(2.94/5.);
+        } else if(west && normal.x>.5) {
+          // The return spans stations −10.53152 to −8.08152 m. Its
+          // non-repeating drawing occupies columns 548 to 757 of A.
+          float along=(u+cladding.x+10.53152)/2.45;
+          vPanel.xyz=vec3((548.+210.*along)/768.,(loc.y-1.66)/4.48,0.)*2.94;
+          vStairFace=2.;
+        } else if(cut) {
+          vStairFace=1.;
           vPanel.y-=.051;
-        }
-        if(!west && normal.z>.5) {
+        } else if(!west && normal.z>.5) {
           vStairFace=-1.;
           vPanel.xy=vPanel.xy*(2.94/cladding.w)+vec2(0.,.052);
         }
@@ -416,13 +427,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vec2 sheet=vec2(1.+station,min(vPanel.y-4.284,0.)-2.3)*.25;
       vec4 paint=texture2D(paintedTile,breast?sheet:vec2(station,vPanel.y)/2.94);
       // R ordinary panel, G west line or breast, B stair field. A stores
-      // 1 - half the east dot coverage. All four masks are linear.
+      // two west faces and east dots inverted at half range. All four masks are linear.
       float field=paint.r;
       if(breast) field=paint.g*.60;
+      else if(vStairFace>1.5) field=2.*(1.-paint.a);
       else if(vStairFace!=0.) {
-        // The long return enters the next horizontal tile after
-        // the line ends. Limit both accents to one physical repeat.
-        bool useAccent=vPanel.y>4.29 && vPanel.y<4.87 && (vStairFace<1.5 || station< -3.*2.94);
+        // Restrict the east dots and short cut to the upper tier.
+        bool useAccent=vPanel.y>4.29 && vPanel.y<4.87;
         float accent=vStairFace>0.?paint.g:2.*(1.-paint.a);
         field=max(paint.b,useAccent?accent:0.);
       }
@@ -1173,8 +1184,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         box(s * x, top - 0.12, z + 0.76, 2 * post + 0.04, 0.046, 0.045, frame)
       }
       box(s * 4.8, 0, 8.5, 3.37, 1.42, 3.01, base)
-      box(s * 4.8, 0, 10.34, 2.13, 1.42, 0.69, base)
-      for (const a of both) box(s * 4.8 + a, 0, 10, 0.965, 1.42, 0.965, base, 45)
+      // The lit outer bevel continues unbroken through landing height in
+      // both October plates. End the straight bearing at its front arris.
+      const inner = 3.735,
+        outer = 5.75
+      box((s * (inner + outer)) / 2, 0, 10.34, outer - inner, 1.42, 0.69, base)
+      box(s * 3.8, 0, 10, 0.965, 1.42, 0.965, base, 45)
+      box(s * outer, 0, 10, 0.965, 1.58, 0.965, base, 45)
       const centre = s * caseX
       const front = caseZ + 0.645
       box(centre, 0, (caseBack + front) / 2, 1.29, 1.3, front - caseBack, base)

@@ -4,7 +4,7 @@ import * as T from 'three'
 import { grove } from '../src/foliage.ts'
 import { pomoneTree } from '../src/pomoneSeats.ts'
 import { findMatch } from '../src/matches.ts'
-import { places, rad, pomoneArcade } from '../src/model.ts'
+import { places, rad } from '../src/model.ts'
 
 function lens(id) {
   const m = findMatch(id)
@@ -46,27 +46,30 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
     matrix = new T.Matrix4(),
     tri = new T.Triangle()
   const triangles = []
-  let margin = Infinity
+  let maxU = -Infinity
   for (const mesh of scene.children) {
     if (!mesh.count) continue
-    mesh.getMatrixAt(0, matrix)
-    const {
-      index,
-      attributes: { position },
-    } = mesh.geometry
-    for (let i = 0; i < index.count; i += 3) {
-      for (const [j, p] of [tri.a, tri.b, tri.c].entries()) {
-        p.fromBufferAttribute(position, index.getX(i + j)).applyMatrix4(matrix)
-      }
-      triangles.push(tri.clone())
-      if (!mesh.castShadow) continue
-      tri.getMidpoint(core)
-      for (const corner of [tri.a, tri.b, tri.c]) {
-        sample.lerpVectors(core, corner, 0.5).project(camera)
-        for (const [k, [u]] of profile.entries())
-          if (Math.abs(1280 * (1 + sample.x) - u) < 18) rows[k] = Math.min(rows[k], 950 * (1 - sample.y))
-        sample.copy(corner).project(check)
-        if (950 * (1 - sample.y) < 1050) margin = Math.min(margin, 1280 * (1 + sample.x))
+    for (let k = 0; k < mesh.count; k++) {
+      mesh.getMatrixAt(k, matrix)
+      const {
+        index,
+        attributes: { position },
+      } = mesh.geometry
+      for (let i = 0; i < index.count; i += 3) {
+        for (const [j, p] of [tri.a, tri.b, tri.c].entries()) {
+          p.fromBufferAttribute(position, index.getX(i + j)).applyMatrix4(matrix)
+        }
+        triangles.push(tri.clone())
+        tri.getMidpoint(core)
+        for (const corner of [tri.a, tri.b, tri.c]) {
+          sample.lerpVectors(core, corner, 0.5).project(camera)
+          if (mesh.castShadow)
+            for (const [k, [u]] of profile.entries())
+              if (Math.abs(1280 * (1 + sample.x) - u) < 18)
+                rows[k] = Math.min(rows[k], 950 * (1 - sample.y))
+          sample.copy(corner).project(check)
+          if (950 * (1 - sample.y) < 1050) maxU = Math.max(maxU, 1280 * (1 + sample.x))
+        }
       }
     }
   }
@@ -74,18 +77,18 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   console.log(
     'A45587S garden crown RMS',
     rms.toFixed(1),
-    'px, A47152S leftmost tip',
-    margin.toFixed(1),
+    'px, A47152S rightmost tip',
+    maxU.toFixed(1),
     'px',
   )
   // The upper part of the left opening in A47152S is clear of foliage.
-  // Keep the core on the pavilion side of x = 350 (including card margins).
-  assert.ok(margin >= 350)
+  // The tree must now project entirely to the left of the plate.
+  assert.ok(maxU <= -15)
   assert.ok(rms < 30)
   // Include the fine tips with 40 cm allowance for wind and masonry.
   const portico = new T.Box3(
-    new T.Vector3(pomoneArcade.x - 0.36, 0, pomoneArcade.first - 0.36),
-    new T.Vector3(pomoneArcade.x + 7.62, 6, pomoneArcade.first + 5 * pomoneArcade.pitch + 0.36),
+    new T.Vector3(56.25, 0, 101.94),
+    new T.Vector3(67, 7.6, 133.5),
   ).expandByScalar(0.4)
   assert.ok(!triangles.some((t) => portico.intersectsTriangle(t)), 'arcade')
   for (const ref of ['48', '50']) {

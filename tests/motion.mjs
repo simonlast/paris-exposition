@@ -45,6 +45,7 @@ try {
       ...(route === 'canopy'
         ? [
             ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
+            ['galleryTree', '0,61.25,80.5,1.62,180,43,0', 'w', 0],
             ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
             // Strafe along the aisle. Keep the fine wire, flower heads and
             // two clipped crowns in view through the middle of the pass.

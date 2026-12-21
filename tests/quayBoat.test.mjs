@@ -1160,6 +1160,52 @@ test('Délices · the fabric hangs in ten curved scallops with compatible normal
   assert.equal(h.filter((v, i) => v > h.at(i - 1) && v > h[(i + 1) % h.length]).length, 10)
 })
 
+test('A73765X · the two backs beyond the first parasol show their upper slats', () => {
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const eye = cameraAt(mayQuay)
+  const ray = new T.Raycaster()
+  const m = new T.Matrix4()
+  const axes = []
+  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Poiret slats')) {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const row = (j) => {
+        const bounds = new T.Box3()
+        for (let k = 0; k < 24; k++) {
+          bounds.expandByPoint(
+            new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.position, 24 * j + k),
+          )
+        }
+        return bounds.getCenter(new T.Vector3())
+      }
+      const u = 1280 * (1 + row(7).applyMatrix4(m).project(eye).x)
+      if (u < 390 || u > 575) continue
+      axes.push(u)
+      // Include the net and table as occluders. The lower rails can be hidden.
+      for (let j = 4; j < 8; j++) {
+        const centre = row(j)
+        let visible = 0
+        for (let k = -7; k <= 7; k++) {
+          const point = centre
+            .clone()
+            .setZ(k * 0.024)
+            .applyMatrix4(m)
+          ray.set(eye.position, point.sub(eye.position).normalize())
+          const hit = ray.intersectObjects(scene.children, false)[0]
+          if (hit?.object === mesh && hit.instanceId === i) visible++
+        }
+        assert.ok(visible >= 12, `Slat ${j} obscured at ${u}`)
+      }
+    }
+  }
+  assert.equal(axes.length, 2)
+  assert.ok(Math.abs(axes[0] - axes[1]) > 85, 'Backs appear as a single group')
+})
+
 test('A73765X study · five of the six yellow crowns project inside the frame', () => {
   const c = cameraAt(mayQuay)
   const scene = new T.Scene()

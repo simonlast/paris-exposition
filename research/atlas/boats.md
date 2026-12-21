@@ -75,3 +75,7 @@ The [recesses beneath the planted stair](../bridge-survey/poiret-pc26.md#under-t
 ## Pont des Invalides and distant berths
 
 The [station study](../bridge-survey/invalides.md) relates the PC26 staircase to the three intermediate piers of the Pont des Invalides. Two hulls appear farther downstream of the April landing. One occupied reach overlaps the distant May berth. The deck shapes and backgrounds differ. Keep the identifications open. Check the pier locations and eye height before using A73764X to extend the river. The simple bridge in the district has the wrong pier count and skew.
+
+### Chair backs on the outboard deck
+
+In [A73765X](../../public/photos/full/A73765X.jpg) two broad, dark backs stand just to the right of the pole at x355. Inspect x397–570. Rotating uniformly spaced chairs to face their tables gave one narrow edge. [M71](../reviews/M71.md#délices) reuses three seats between adjacent tables. The exact angles and positions are estimates. In [A73764X](../../public/photos/full/A73764X.jpg) the same area around x2453–2467 is too crowded to count them independently. The near photograph still has a large vertical offset relative to the deck. Establish the camera height and parapet jointly before changing hull or furniture scale.

@@ -7,13 +7,14 @@ plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 
 R is the original field. G holds the west stroke and window panels.
-B is the field without the short saw. A is one minus half the east
-dot coverage. The shader can filter all four with one sample.
+B is the field without the short saw. A stores both western faces and
+the east dots inverted at half range. The shader can filter all four with one sample.
 """
 
+import itertools
 import math
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 N = 8
 p = Image.new("L", (320 * N, 320 * N))
@@ -289,12 +290,26 @@ for x, y, r, coverage in [
     (173.45, 138.24, 2.3, 252),
     (189.41, 145.05, 2.0, 180),
 ]:
-    ImageDraw.Draw(east).ellipse([vertex(x - r, y - r), vertex(x + r, y + r)], fill=coverage)
-path = [
-    (93, 118), (110, 120), (108, 129), (116, 132), (115, 138),
-    (131, 144), (130, 157), (164, 156), (159, 168), (183, 169),
+    ImageDraw.Draw(east).ellipse(
+        [vertex(x - r, y - r), vertex(x + r, y + r)], fill=coverage
+    )
+corner = [
+    (93, 118),
+    (110, 120),
+    (108, 129),
+    (116, 132),
+    (115, 138),
+    (131, 144),
+    (130, 157),
+    (164, 156),
+    (159, 168),
+    (183, 169),
 ]
-ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * N), joint="curve")
+ImageDraw.Draw(turn).line(
+    [vertex(*q) for q in corner], fill=252, width=round(3 * N), joint="curve"
+)
+
+
 # Two window breasts. Centimetres across and down from the east sill.
 # The stepped line and oblique crossing recur on the west side.
 # Positions under the glazing bars and planting are uncertain. Keep the
@@ -302,8 +317,10 @@ ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * 
 def window_panel(layer, origin, west):
     def trace(points, width, coverage):
         ImageDraw.Draw(layer).line(
-            [vertex(80 + .8 * x, origin + .8 * y) for x, y in points],
-            fill=coverage, width=round(.8 * width * N), joint="curve",
+            [vertex(80 + 0.8 * x, origin + 0.8 * y) for x, y in points],
+            fill=coverage,
+            width=round(0.8 * width * N),
+            joint="curve",
         )
 
     for seam in [
@@ -320,16 +337,22 @@ def window_panel(layer, origin, west):
 
     # Two partial shells in the angle, with a much paler interior.
     def arc(x, y, r, a, b, width=1.35, coverage=165):
-        trace([(x + r * math.cos(t), y + r * math.sin(t))
-               for t in [a + (b - a) * j / 24 for j in range(25)]], width, coverage)
+        trace(
+            [
+                (x + r * math.cos(t), y + r * math.sin(t))
+                for t in [a + (b - a) * j / 24 for j in range(25)]
+            ],
+            width,
+            coverage,
+        )
 
-    arc(40, 65, 10, -.26, 2.84, 2, 230)
-    arc(40, 65, 19, -.17, 2.81)
-    arc(40, 65, 28, -.16, 2.67)
+    arc(40, 65, 10, -0.26, 2.84, 2, 230)
+    arc(40, 65, 19, -0.17, 2.81)
+    arc(40, 65, 28, -0.16, 2.67)
     for x, y in [(57, 104), (69, 110), (82, 117), (95, 122)]:
         arc(x, y, 4.5, 0, 2 * math.pi)
     for r in [11, 18, 26, 35]:
-        arc(148, 109, r, -.50, 2.15)
+        arc(148, 109, r, -0.50, 2.15)
     trace([(145, 103), (159, 132), (192, 99)], 1.15, 175)
     # Shared turns surveyed on the two sill faces. The right tail
     # fades under the case crest, so its lower termination is inferred.
@@ -365,13 +388,269 @@ for y0, y1 in [(0, 217), (436, 768)]:
 # Retain the existing shorter stair motif for all other tiles.
 for path in [
     [(92, 118), (109, 120)],
-    [(107, 119), (113, 119), (109, 128), (127, 129), (125, 136),
-     (145, 139), (144, 150), (166, 149), (163, 161), (183, 164)],
+    [
+        (107, 119),
+        (113, 119),
+        (109, 128),
+        (127, 129),
+        (125, 136),
+        (145, 139),
+        (144, 150),
+        (166, 149),
+        (163, 161),
+        (183, 164),
+    ],
 ]:
     d.line([vertex(*q) for q in path], fill=252, width=round(2.65 * N), joint="curve")
 regular = p.resize(size, Image.Resampling.LANCZOS)
 # Store inverted dot coverage at half range. Neither the opaque shader
 # nor the unpremultiplied texture upload uses A for transparency.
 dots = east.resize(size, Image.Resampling.LANCZOS).point(lambda v: 255 - round(v / 2))
+
+
+def west_diagonal(field, turn, dots):
+    # Survey of the exposed west diagonal. Positions are readings on
+    # A47152S after checking agreement with A47153S shifted +9, -5.
+    # The two worn diagonal lines meet a scallop and five short radial marks.
+    piece = Image.new("L", (320 * N, 3 * 320 * N))
+    for lane in [0, 1, 2]:
+        piece.paste(field, (0, lane * 320 * N))
+    # Keep the crossing of the long stroke above the fan.
+
+    ink = ImageDraw.Draw(piece)
+
+    # A local polynomial maps the traced native points to the bevel sheet.
+    # Fit to first hits at x720, 765, 800 down the A47152S registered view.
+    # y1088 maps to 121.41, 118.23, 115.71 chart units respectively.
+    def uv(x, y):
+        u = 95.51 + 0.991 * (x - 765) + 0.000205 * (x - 765) ** 2 - 0.0004 * (y - 1088)
+        v = 118.23 + 0.92375 * (y - 1088) + (0.00019 * (y - 1088) - 0.0715) * (x - 765)
+        return vertex(u, 320 + v)
+
+    def pen(path, w=1, level=185, curve=False):
+        if curve:
+            for _ in range(3):
+                mid = []
+                for a, b in itertools.pairwise(path):
+                    for t in (0.24, 0.76):
+                        mid.append(
+                            tuple(
+                                (1 - t) * u + t * v for u, v in zip(a, b, strict=True)
+                            )
+                        )
+                path = [path[0], *mid, path[-1]]
+        ink.line(
+            [uv(x, y) for x, y in path], fill=level, width=round(w * N), joint="curve"
+        )
+
+    # Retain the existing rising step where it enters the offset corner.
+    ink.polygon(
+        [
+            uv(x, y)
+            for x, y in [
+                (707, 1096),
+                (732, 1070),
+                (757, 1037),
+                (802, 1041),
+                (802, 1118),
+                (785, 1107),
+                (775, 1094),
+                (759, 1084),
+                (752, 1093),
+                (731, 1096),
+                (719, 1104),
+            ]
+        ],
+        fill=0,
+    )
+    ink.polygon(
+        [
+            uv(x, y)
+            for x, y in [
+                (700, 1101),
+                (741, 1081),
+                (770, 1101),
+                (782, 1115),
+                (810, 1132),
+                (810, 1302),
+                (700, 1302),
+            ]
+        ],
+        fill=0,
+    )
+    # The stepped band shares a dark crest with the lower scallop.
+    pen([(725, 1060), (732, 1075), (746, 1097), (756, 1095)], 2.2, 200)
+    pen([(770, 1088), (784, 1080), (799, 1060)], 1.55, 172, True)
+    pen(
+        [(737, 1119), (742, 1109), (748, 1104), (757, 1094), (764, 1090)],
+        2.05,
+        223,
+        True,
+    )
+    pen([(739, 1111), (740, 1117), (745, 1126)], 2.1, 228, True)
+    pen([(750, 1107), (749, 1114), (756, 1129), (763, 1133)], 2.2, 218, True)
+    pen(
+        [(757, 1110), (756, 1118), (764, 1126), (772, 1127), (779, 1122)],
+        2.15,
+        203,
+        True,
+    )
+    pen(
+        [(758, 1113), (762, 1111), (770, 1101), (777, 1109), (769, 1114)],
+        2.2,
+        175,
+        True,
+    )
+    pen([(756, 1115), (759, 1112)], 3.8, 235)
+    pen([(752, 1134), (759, 1140), (771, 1136), (779, 1141), (797, 1136)], 2, 193, True)
+    for a, b in [
+        ((723, 1132), (723, 1142)),
+        ((727, 1128), (734, 1131)),
+        ((731, 1122), (735, 1126)),
+        ((735, 1117), (747, 1125)),
+    ]:
+        pen([a, b], 2.85, 217)
+    pen([(724, 1141), (746, 1140), (752, 1136)], 1.95, 228, True)
+    pen([(729, 1139), (732, 1137)], 3.1, 224)
+    pen([(735, 1140), (738, 1136)], 2.6, 211)
+    pen([(743, 1139), (745, 1135)], 2.6, 202)
+    saw = Image.new("L", piece.size)
+    saw.paste(turn.crop((0, 114 * N, 320 * N, 174 * N)), (0, 434 * N))
+    piece = ImageChops.lighter(piece, saw)
+    ink = ImageDraw.Draw(piece)
+    # Crossing diagonals and terminal folds at the western window.
+    pen([(706, 1153), (715, 1159), (749, 1197)], 1.7, 192, True)
+    pen([(739, 1177), (742, 1162), (740, 1156), (746, 1141)], 1.1, 133)
+    pen([(754, 1186), (762, 1183), (769, 1180)], 3.6, 242, True)
+    pen([(756, 1188), (757, 1193), (767, 1184)], 1.3, 112, True)
+    pen([(776, 1180), (775, 1196), (780, 1200), (805, 1199)], 2.1, 199, True)
+    pen([(715, 1203), (721, 1201)], 3.2, 236)
+    pen([(765, 1208), (770, 1213)], 2.6, 220)
+    pen([(791, 1208), (795, 1216)], 2.1, 190)
+    pen([(711, 1211), (727, 1250), (738, 1248), (748, 1244)], 1.75, 184, True)
+    pen(
+        [(751, 1243), (765, 1237), (767, 1246), (774, 1249), (782, 1242), (796, 1243)],
+        2.45,
+        205,
+        True,
+    )
+    pen([(779, 1231), (799, 1226)], 2, 189)
+    pen(
+        [(734, 1251), (750, 1254), (753, 1258), (763, 1261), (768, 1258), (762, 1250)],
+        2.2,
+        195,
+        True,
+    )
+    pen([(785, 1254), (789, 1259), (797, 1258)], 1.7, 186, True)
+    pen([(743, 1264), (750, 1260), (756, 1261)], 1.8, 196)
+    pen([(770, 1265), (779, 1268), (785, 1265)], 2, 150, True)
+    pen(
+        [(713, 1269), (722, 1289), (746, 1283), (769, 1279), (774, 1276)],
+        1.5,
+        164,
+        True,
+    )
+    pen([(777, 1276), (797, 1273), (804, 1270)], 2.3, 206, True)
+    # Fine secondary lines between the broad turns.
+    pen([(758, 1107), (765, 1097), (771, 1094)], 1.2, 148)
+    pen(
+        [(741, 1258), (747, 1255), (753, 1258), (750, 1264), (747, 1266)],
+        1.65,
+        173,
+        True,
+    )
+    for u, v in [(732, 1257), (734, 1262), (737, 1267), (740, 1271)]:
+        pen([(u, v), (u - 5, v + 3)], 1.85, 172)
+    pen([(731, 1267), (742, 1275), (758, 1274), (768, 1264)], 1.2, 129, True)
+    # The lowest diagonal continues behind the dark base. Its outline
+    # differs from the rising stair above.
+    ink.polygon(
+        [uv(*a) for a in [(697, 1295), (806, 1295), (806, 1480), (697, 1480)]], fill=0
+    )
+    pen([(704, 1311), (726, 1319), (755, 1324), (762, 1310)], 2.7, 230)
+    pen(
+        [(711, 1363), (730, 1360), (756, 1351), (784, 1342), (806, 1334)],
+        1.9,
+        205,
+        True,
+    )
+    pen([(727, 1360), (732, 1372), (742, 1382), (768, 1422), (805, 1409)], 1.9, 195)
+    pen([(717, 1371), (746, 1387), (756, 1392), (720, 1419), (713, 1421)], 1.25, 166)
+    pen([(718, 1420), (729, 1435), (724, 1445)], 1.7, 157)
+    pen([(740, 1356), (747, 1366), (757, 1370)], 1.8, 167, True)
+    pen([(755, 1352), (763, 1357), (774, 1359), (782, 1355)], 2.2, 230, True)
+    pen([(769, 1387), (778, 1388), (786, 1378), (803, 1386)], 1.7, 159, True)
+    pen([(756, 1376), (769, 1380), (777, 1392)], 1.8, 168, True)
+    pen([(780, 1370), (784, 1371)], 3.4, 232)
+    pen([(789, 1349), (791, 1340)], 2.45, 202)
+
+    # 5 m down the bevel. Horizontal coordinate avoids the eastern dots.
+    top = (3 + (0.051 - 6.4) / 2.94) * 320 * N
+    bottom = top + 5 * 320 * N / 2.94
+    strip = piece.crop((22.5 * N, round(top), 135 * N, round(bottom)))
+    dots.paste(
+        strip.resize((270, 768), Image.Resampling.LANCZOS).point(
+            lambda v: 255 - round(v / 2)
+        ),
+        (0, 0),
+    )
+
+
+def west_return(size=(210, 768)):
+    """Coverage 0..255 on a single 2.45 by 4.48 m field. Top at y=6.14.
+    Sample in S=(station+10.53152)/2.45, T=(vPanel.y-1.609)/4.48,
+    where vPanel.y is the physical height less 51 mm. Image Y goes down.
+    """
+    # Measured local coordinates, in the original 320 units per 2.94 m.
+    # Unwrap at U=320 rather than repeating the dots behind the lower joints.
+    w, h = 2.45 * 320 / 2.94, 4.48 * 320 / 2.94
+    field = Image.new("L", (round(w * N), round(h * N)))
+    ink = ImageDraw.Draw(field)
+
+    def pt(x, y):
+        return round((x - 133.712) * N), round((y + 22.748) * N)
+
+    def stroke(path, width, level):
+        ink.line(
+            [pt(*p) for p in path], fill=level, width=round(width * N), joint="curve"
+        )
+
+    def marks(points, radius, level):
+        for x, y in points:
+            ink.ellipse(
+                (pt(x - radius, y - radius), pt(x + radius, y + radius)), fill=level
+            )
+
+    # Complete rosette repeats cannot be established here. Keep the short
+    # head and the groups of accents seen in both October plates.
+    stroke([(274, 42), (291, 40), (324, 38)], 2.9, 205)
+    marks([(332, 29), (359, 24), (368, 29), (381, 37)], 2.5, 177)
+    stroke([(218, 72), (221, 79), (218, 87), (235, 90)], 1.9, 142)
+    stroke([(254, 83), (263, 79), (286, 70)], 2.2, 150)
+    # Main upward diagonal x862–879. Endpoints are weaker than the middle.
+    marks([(303, 95), (312, 87)], 3.0, 199)
+    marks([(320.5, 81), (335, 67), (353, 56)], 3.6, 241)
+    # The falling sequence under the diagonal x853–868 and the two flanks.
+    marks([(277, 124), (291, 131), (309, 138), (320, 144)], 2.85, 187)
+    marks([(377, 109), (387, 114)], 2.4, 162)
+    stroke([(374, 135), (359, 144), (347, 154), (344, 164)], 2.1, 152)
+    stroke([(199, 150), (213, 157), (224, 159), (240, 162)], 2.15, 173)
+    # Keep the lower joint, lighter down to its elbow. The old dotted repeat
+    # beside the base intersects the returning rake and lacks a second reading.
+    stroke([(133, 292), (141, 295), (141, 303), (154, 308)], 2.3, 133)
+    stroke(
+        [(154, 308), (152, 315), (166, 320), (163, 329), (174, 335), (174, 347)],
+        2.3,
+        92,
+    )
+    # Wrap the original step continuously from the adjacent diagonal
+    # over the cut. Partial chords outside this face clip at its edge.
+    stroke(corner, 3, 252)
+    return field.resize(size, Image.Resampling.LANCZOS)
+
+
+west_diagonal(p, turn, dots)
+# The east panel stops at column 530. Leave a gutter for mip filtering.
+dots.paste(west_return().point(lambda v: 255 - round(v / 2)), (548, 0))
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/pomoneGold.png", optimize=True)

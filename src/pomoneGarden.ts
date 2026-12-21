@@ -153,70 +153,165 @@ function stair() {
   railing(133.51, 134.79, true)
 }
 
+// A47152S and A47153S show a low hipped top with three dark bars
+// rising above the northern corner. The setback behind the beaded
+// screen keeps the A45587S coping clear. Depth and finish are estimates.
+function arcadeRoof() {
+  const eave = 1.41,
+    crown = 0.655
+  group(61.95, 8.205, 104.1, 0, () => {
+    box(0, -0.86, 0, 2.68, 0.795, 2.68, 0x625b50)
+    box(0, -0.072, 0, 2.85, 0.075, 2.85, 0x413e39)
+    relief(
+      'gallery-hip',
+      () => {
+        const g = new BoxGeometry(2, 1, 2)
+        const p = g.attributes.position
+        for (let i = 0; i < p.count; ++i) {
+          const r = p.getY(i) > 0 ? crown : eave
+          p.setXYZ(i, p.getX(i) * r, p.getY(i) + 0.5, p.getZ(i) * r)
+        }
+        g.computeVertexNormals()
+        return g
+      },
+      0,
+      0,
+      0,
+      1,
+      0.45,
+      1,
+      0x918e7e,
+    )
+    for (const side of [-1, 1]) {
+      for (const z of [-0.63, 0, 0.63])
+        beam(side * eave, 0, z, side * crown, 0.45, z, 0.036, 0.04, 0x413e39)
+    }
+  })
+}
+
 // The paired pierced grilles have three narrow openings across, five
 // courses down and a broad, tapering ornament above (A45587S, x2470).
 function arcade() {
-  const { pitch, first, recess } = pomoneArcade,
+  const { x: axis, scale, datum, first } = pomoneArcade
+  const pitch = pomoneArcade.pitch / scale,
+    recess = pomoneArcade.recess / scale,
+    floor = (terrace - datum) / scale,
     bays = 5
-  group(pomoneArcade.x, 0, 0, 90, () => {
+  group(axis, datum, first, 90, () => {
+    // Fit the whole measured section, keeping the stair landing at its true level.
+    function slab(
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      ry = 0,
+      rx = 0,
+      rz = 0,
+    ) {
+      const base = y === terrace ? floor : y
+      box(
+        x * scale,
+        base * scale,
+        z * scale,
+        w * scale,
+        (y + h - base) * scale,
+        d * scale,
+        c,
+        ry,
+        rx,
+        rz,
+      )
+    }
     const length = pitch * bays,
-      center = first + length / 2,
+      extension = (first - pomoneArcade.start) / scale - 0.36,
+      center = (length - extension) / 2,
       frame = 0x302f32,
       band = 0x7e7468,
       brass = 0xb59968
 
-    box(center, 4.19, -3.675, length + 0.72, 0.22, 7.89, 0x29262a)
-    box(center, 4.326, 0.03, length + 0.72, 1.574, 0.612, band)
-    box(center, 5.86, -3.65, length + 0.82, 0.15, 8.03, frame)
-    box(center, 5.951, 0.363, length + 0.82, 0.044, 0.061, 0xab9476)
-    box(center, 4.249, 0.313, length + 0.72, 0.071, 0.056, 0x251f1d)
+    slab(center, 4.19, -3.675, length + extension + 0.7, 0.22, 7.89, 0x29262a)
+    slab(center, 4.326, 0.03, length + extension + 0.72, 1.574, 0.612, band)
+    slab(center, 5.86, -3.78, length + extension + 0.82, 0.15, 8.29, frame)
+    slab(center, 5.951, 0.363, length + extension + 0.8, 0.044, 0.061, 0xab9476)
+    slab(center, 4.249, 0.313, length + extension + 0.72, 0.071, 0.056, 0x251f1d)
+    // Close the depth between soffit and cap at the south end.
+    slab(length + 0.245, 4.39, -1.51, 0.17, 1.48, 2.7, frame)
+    function pier(x: number) {
+      slab(x, terrace, 0, 0.71, 3.64, 0.63, frame)
+      slab(x, terrace, 0.04, 0.84, 0.38, 0.72, 0x292629)
+      slab(x, 1.008, 0.048, 0.805, 0.036, 0.688, 0x3e3839)
+      // Three openings across, five down. A45587S and A47152S give
+      // 19 and 13 pixels per row, A47099 resolves the two end reliefs.
+      slab(x, 1.589, 0.319, 0.324, 1.438, 0.044, 0x2f2a25)
+      slab(x, 2.98, 0.317, 0.009, 1.29, 0.017, 0x5b4a39)
+      slab(x, 1.625, 0.341, 0.274, 0.43, 0.025, 0x96774a)
+      slab(x, 2.762, 0.341, 0.274, 0.227, 0.025, 0x96774a)
+      for (let j = 0; j < 4; j++) slab(x + 0.079 * (j - 1.5), 2.025, 0.353, 0.018, 0.768, 0.037, brass)
+      for (let j = 0; j <= 5; j++) slab(x, 2.032 + j * 0.147, 0.369, 0.27, 0.023, 0.022, brass)
+    }
+    // The northern end and returning opening are visible at left in A47152S.
+    // Return a bay at right angles. The masonry behind it is estimated.
+    const turn = (pomoneArcade.turn - axis) / scale
+    const depth = (first - pomoneArcade.start) / scale - 0.326
+    group(-depth * scale, 0, -(turn + pitch) * scale, 90, () => {
+      const mid = pitch / 2
+      slab(mid - 0.325, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
+      slab(mid - 0.329, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
+      slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
+      slab(mid, terrace, -0.38, pitch, 0.82, 0.256, frame)
+      // A45587S sees daylight beyond the first pier. Stop the backing
+      // at the last upright and return the soffit and apron to the jamb.
+      const edge = mid + 0.96
+      slab(edge / 2, terrace, -0.526, edge, 3.63, 0.08, 0x211e23)
+      for (const dz of [-0.96, 0, 0.96]) slab(mid + dz, terrace, -0.47, 0.063, 3.64, 0.093, frame)
+      slab(-1.623, terrace, -0.393, 0.9, 5.248, 0.355, frame)
+      slab(mid, 3.46, -0.38, pitch, 0.76, 0.256, frame)
+      slab(0.45, terrace, -0.26, 0.3, 3.64, 0.3, frame)
+      // Close the side of the open light against the full corner pier.
+      slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
+      slab(-0.88, terrace, 0, 2.45, 3.64, 0.62, frame)
+      pier(pitch)
+    })
+    slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
+    slab(-0.433, 4.751, 0.371, 0.866, 0.233, 0.07, 0x504d51)
     for (let i = 0; i <= bays; i++) {
-      const x = first + i * pitch
-      box(x, terrace, 0, 0.71, 3.64, 0.63, frame)
-      box(x, terrace, 0.04, 0.84, 0.38, 0.72, 0x292629)
-      box(x, 1.008, 0.048, 0.805, 0.036, 0.688, 0x3e3839)
-      box(x, 1.381, 0.319, 0.421, 1.646, 0.044, 0x2f2a25)
-      for (let j = -4; j <= 4; j++) box(x + 0.073 * j, 2.98, 0.317, 0.009, 1.29, 0.017, 0x5b4a39)
-      for (let j = 0; j < 17; j++) box(x, 3.05 + 0.073 * j, 0.323, 0.654, 0.008, 0.014, 0x5e4d3a)
-      box(x, 1.424, 0.341, 0.366, 0.242, 0.025, 0x96774a)
-      box(x, 2.727, 0.341, 0.366, 0.262, 0.025, 0x96774a)
-      for (let j = 0; j < 4; j++) box(x + 0.102 * (j - 1.5), 1.643, 0.353, 0.019, 1.105, 0.037, brass)
-      for (let j = 0; j <= 5; j++) box(x, 1.636 + j * 0.218, 0.369, 0.346, 0.021, 0.022, brass)
-      for (let k = 0; k < 5; k++) {
-        const u = x + (k - 2) * 0.073
-        box(u, 1.469, 0.37, 0.053, 0.106, 0.044, 0xb99b6b, 0, 0, (k - 2) * 0.39)
-      }
+      const x = i * pitch
+      pier(x)
       if (i === bays) break
       const mid = x + pitch / 2
-      box(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
+      slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
       // Deep head, dark returns and a set-back glazed plane. The left bay
       // in the June plate has daylight through a gap, represented by the
       // existing open end between the gallery and its western neighbour.
-      box(mid, terrace, -recess, pitch, 3.57, 0.157, 0x211e23)
-      box(mid, 3.776, -recess + 0.102, pitch - 0.32, 0.312, 0.049, 0x79583b)
-      box(mid, 3.71, -recess + 0.108, pitch - 0.32, 0.068, 0.046, 0x342927)
-      box(mid, terrace, -recess + 0.087, pitch - 0.34, 0.474, 0.077, 0x242024)
+      slab(mid, terrace, -recess, pitch, 3.57, 0.157, 0x211e23)
+      slab(mid, 3.776, -recess + 0.102, pitch - 0.32, 0.312, 0.049, 0x79583b)
+      slab(mid, 3.71, -recess + 0.108, pitch - 0.32, 0.068, 0.046, 0x342927)
+      slab(mid, terrace, -recess + 0.087, pitch - 0.34, 0.474, 0.077, 0x242024)
       for (const sign of [-1, 1]) {
         const u = mid + sign * (pitch / 2 - 0.439)
-        box(u, terrace, -recess + 0.098, 0.18, 3.55, 0.11, 0x272428)
-        box(u, 1.394, -recess + 0.163, 0.055, 2.022, 0.035, 0x62564a)
+        slab(u, terrace, -recess + 0.098, 0.18, 3.55, 0.11, 0x272428)
+        slab(u, 1.394, -recess + 0.163, 0.055, 2.022, 0.035, 0x62564a)
       }
       // Tall side panels frame a narrower, darker pair. In A45587S the
       // visible light outlines span about 60 then 78 pixels at the right.
       for (const dz of [-1.8, -0.6, 0, 0.6, 1.8])
-        box(mid + dz, 1.08, -recess + 0.135, 0.051, 2.634, 0.12, 0x241e20)
+        slab(mid + dz, 1.08, -recess + 0.135, 0.051, 2.634, 0.12, 0x241e20)
       for (const side of [-1, 1]) {
         // A47096S also resolves a lighter rectangle, inset below a dark head.
         const u = mid + side * 1.2
-        for (const s of [-1, 1]) box(u + s * 0.574, 1.389, -recess + 0.146, 0.022, 1.645, 0.05, 0xb39a71)
-        for (const y of [1.388, 3.02]) box(u, y, -recess + 0.146, 1.17, 0.021, 0.05, 0xb39a71)
+        for (const s of [-1, 1])
+          slab(u + s * 0.574, 1.389, -recess + 0.146, 0.022, 1.645, 0.05, 0xb39a71)
+        for (const y of [1.388, 3.02]) slab(u, y, -recess + 0.149, 1.17, 0.021, 0.05, 0xb39a71)
       }
       // Shaded returns. Retain the light coming through the end openings.
       if (i === 0 || i === bays - 1) {
-        const end = i === 0 ? first : first + length
-        box(end, terrace, -0.68, 0.704, 3.56, 0.81, frame)
-        box(end, terrace, -recess / 2, 0.614, 0.778, recess, 0x292629)
-        box(end, 3.43, -recess / 2, 0.61, 0.76, recess, frame)
+        const end = i === 0 ? 0 : length
+        slab(end, terrace, -0.68, 0.704, 3.56, 0.81, frame)
+        slab(end, terrace, -recess / 2, 0.614, 0.778, recess, 0x292629)
+        slab(end, 3.43, -recess / 2, 0.61, 0.76, recess, frame)
       }
     }
   })
@@ -315,6 +410,7 @@ export function pomoneGarden(
 ) {
   stair()
   arcade()
+  arcadeRoof()
   forecourtFurniture()
   const bed = pomoneReturn
   group(bed.x, 0, bed.z, 135, () => {

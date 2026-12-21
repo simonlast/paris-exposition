@@ -121,6 +121,21 @@ export const future: Target[] = [
     size: '2560 × 1900',
   },
   {
+    id: 'A47099',
+    title: 'Galerie des boutiques françaises · Gare des Invalides',
+    kind: 'Period photograph',
+    credit: 'Auguste Léon · 24 September 1925 · Albert-Kahn · CC0 1.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_boutiques_fran%C3%A7aises%2C_125_m_le_long_de_la_gare_des_Invalides_-_A47099.jpg',
+    locator: 'Photograph record',
+    question:
+      'Trace the band through the coils above the rounded columns. Which opening anchors the camera along the 125 m row?',
+    related: 'A45587S',
+    preview: './photos/A47099.jpg',
+    full: './photos/full/A47099.jpg',
+    size: '2560 × 1900',
+  },
+  {
     id: 'A73765X',
     title: 'Grand Palais · Port des Champs-Élysées',
     kind: 'Period photograph',

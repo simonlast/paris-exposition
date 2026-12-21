@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { lens } from '../tools/lens.mjs'
 import { checkBloomContacts } from './gardenContacts.mjs'
 import { matches } from '../src/matches.ts'
 import { groundHeight, pomoneSteps, rad } from '../src/model.ts'
@@ -36,7 +37,7 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
       mesh.getMatrixAt(i, matrix)
       const box = g.boundingBox.clone().applyMatrix4(matrix)
       const { min, max } = box
-      if (g instanceof T.BoxGeometry && Math.abs(max.y - min.y - 1.645) < 0.001 && min.x > 54)
+      if (g instanceof T.BoxGeometry && Math.abs(max.y - min.y - 1.645 * 1.3) < 0.001 && min.x > 54)
         panels.push(box)
       if (g instanceof T.LatheGeometry) {
         const centre = box.getCenter(new T.Vector3())
@@ -135,15 +136,15 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
   const arcade = scene.getObjectByName('Gallery')
   const [rings, windows] = arcade.children
-  assert.equal(rings.count, 5)
+  assert.equal(rings.count, 6)
   assert.equal(windows.count, 20)
   scene.updateMatrixWorld()
   const first = new T.Vector3(0, 4.94, 0.36).applyMatrix4(rings.matrixWorld)
-  assert.ok(Math.abs(first.x - 51.54) < 0.001 && Math.abs(first.z - 112.4) < 0.001)
+  assert.ok(Math.abs(first.x - 56.332) < 0.001 && Math.abs(first.z - 103.13) < 0.001)
   const m = new T.Matrix4()
   windows.getMatrixAt(2, m)
   const p = new T.Vector3().setFromMatrixPosition(m).applyMatrix4(windows.matrixWorld)
-  assert.ok(Math.abs(p.x - 54.55) < 0.003)
+  assert.ok(Math.abs(p.x - 60.245) < 0.003)
   const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
   assert.equal(plants.length, 3)
   const detail = scene.children.filter((mesh) => mesh.name === 'Pomone · tub flowers')
@@ -215,10 +216,10 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
   flush(scene, new T.MeshStandardMaterial())
   scene.updateMatrixWorld()
   const [rings, , fan] = scene.getObjectByName('Gallery').children
-  assert.equal(fan.count, 6)
+  assert.equal(fan.count, 7)
   const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(1, 0, 0), 0, 2)
   function probe(dz, y) {
-    ray.ray.origin.set(50, y, 121.48 + dz)
+    ray.ray.origin.set(55, y * 1.3 - 0.45, 114.934 + 1.3 * dz)
     return ray.intersectObjects(scene.children, true)[0]
   }
   // A45587S and A47096S. The left edge of the central wreath
@@ -275,5 +276,267 @@ test('A45587S · twin beaded scrolls turn into the adjacent lower field', () => 
       d = Math.min(d, Math.hypot((pos.getX(j) * 790) / 4.54 - x, ((5.9 - pos.getY(j)) * 287) / 1.65 - y))
     }
     assert.ok(d < 14, [x, y, d].join(', '))
+  }
+})
+
+test('Gallery · the same first three bays register on June and the October return', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const [, , caps] = scene.getObjectByName('Gallery').children
+  const mat = new T.Matrix4()
+  // Sept is an estimated lens, calibrated to the hall, urns and gallery.
+  // Use it as a check on the bay sequence, not as another registered match.
+  const sept = {
+    x: 12.831,
+    z: 155.577,
+    eye: 1.494,
+    yaw: 29.208,
+    pitch: 0.086,
+    fov: 41.163,
+    shift: 0.056,
+    aspect: 2560 / 1900,
+  }
+  for (const [id, refs] of [
+    [
+      'A45587S',
+      [
+        [1, 1882, 994, 1204],
+        [2, 2135, 924, 1164],
+        [3, 2480, 834, 1115],
+      ],
+    ],
+    [
+      'A47096S',
+      [
+        [1, 1899, 813, 942],
+        [2, 2089, 791, 927],
+        [3, 2303, 766, 913],
+      ],
+    ],
+    [
+      'A47152S',
+      [
+        [0, 288, 1062, 1257],
+        [6, 177, 1076, 1266],
+      ],
+    ],
+  ]) {
+    const m = id === 'A47096S' ? sept : matches.find((m) => m.id === id)
+    const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    camera.position.set(m.x, m.eye, m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    camera.projectionMatrix.elements[9] = m.shift * 2
+    camera.updateMatrixWorld()
+    const errors = []
+    for (const [i, u, roof, fan] of refs) {
+      caps.getMatrixAt(i, mat)
+      mat.premultiply(caps.matrixWorld)
+      for (const [y, z, v] of [
+        [6.01, 0.365, roof],
+        [3.737, 0.307, fan],
+      ]) {
+        const p = new T.Vector3(0, y, z).applyMatrix4(mat).project(camera)
+        errors.push(Math.hypot(1280 * (1 + p.x) - u, 950 * (1 - p.y) - v))
+      }
+      // Verify that the axis still carries a visible hanging tip at each pier.
+      const dir = new T.Vector3(0, 3.56, 0.5).applyMatrix4(mat).sub(camera.position).normalize()
+      const hit = new T.Raycaster(camera.position, dir).intersectObject(scene, true)[0]
+      assert.ok(hit?.object === caps && hit.instanceId === i, id + ' occluded capital ' + i)
+    }
+    const rms = Math.sqrt(errors.reduce((v, r) => v + r * r, 0) / errors.length)
+    console.log(id, 'pier axes RMS', rms.toFixed(1), 'worst', Math.max(...errors).toFixed(1))
+    assert.ok(rms < 20 && Math.max(...errors) < 26)
+  }
+})
+
+test('Gallery · the returned frontage bears on the terrace through to the end block', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  // Looking toward the entrance from the river. Sample each side
+  // of the former x60.47 seam and the outer masonry at the far end.
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 0, 1), 0, 2)
+  for (const x of [58.4, 60.45, 60.49, 61.35, 63.7, 64.4, 66.9])
+    for (const y of [0.02, 0.62]) {
+      ray.ray.origin.set(x, y, 101)
+      const hit = ray.intersectObject(scene, true)[0]
+      assert.ok(hit && hit.point.z < 102.08, 'open return undercut at ' + [x, y])
+    }
+  ray.ray.direction.z = -1
+  for (const x of [57.18, 58.4, 59.7, 60.45])
+    for (const y of [5.35, 6.17, 7.14]) {
+      ray.ray.origin.set(x, y, 134)
+      const hit = ray.intersectObject(scene, true)[0]
+      assert.ok(hit && hit.point.z > 132.9, 'open south header at ' + [x, y])
+    }
+})
+
+test('Gallery · both beaded hooks stay above the tie across the main run and short return', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const [, , capitals] = scene.getObjectByName('Gallery').children
+  const ray = new T.Raycaster()
+  const mat = new T.Matrix4()
+  for (let i = 0; i < capitals.count; i++) {
+    capitals.getMatrixAt(i, mat)
+    mat.premultiply(capitals.matrixWorld)
+    ray.ray.direction.set(0, 0, -1).transformDirection(mat)
+    // A47099 and A47152S resolve two bead tracks separated by visible ribbon.
+    for (const y of [4.76, 4.86, 4.98]) {
+      for (const x of [-0.39, -0.23, -0.08]) {
+        ray.ray.origin.set(x, y, 0.7).applyMatrix4(mat)
+        const hit = ray.intersectObject(scene, true)[0]
+        assert.ok(hit && (hit.object === capitals) === (x !== -0.23), 'hook at ' + [i, x, y])
+      }
+    }
+  }
+})
+test('Gallery · three by five light grille between clustered ends', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const [, , relief] = scene.getObjectByName('Gallery').children
+  const matrix = new T.Matrix4()
+  for (const [id, z, rowPitch, shaftPitch] of [
+    ['A45587S', 120.836, 19, 7.4],
+    ['A47152S', 103.13, 13, 7],
+  ]) {
+    const m = matches.find((match) => match.id === id)
+    const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    camera.position.set(m.x, m.eye, m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.updateMatrixWorld()
+    const rows = [],
+      shafts = []
+    scene.traverse((mesh) => {
+      if (!mesh.isInstancedMesh || mesh.geometry.type !== 'BoxGeometry') return
+      mesh.geometry.computeBoundingBox()
+      for (let i = 0; i < mesh.count; ++i) {
+        mesh.getMatrixAt(i, matrix)
+        const b = mesh.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(mesh.matrixWorld))
+        const p = b.getCenter(new T.Vector3())
+        if (Math.abs(p.z - z) > 0.22 || Math.abs(p.x - 56.34) > 0.08 || p.y < 1.62 || p.y > 3.35)
+          continue
+        const d = b.getSize(new T.Vector3())
+        if (d.y < 0.06 && d.z > 0.25) rows.push(b)
+        if (d.z < 0.05 && d.y > 0.75) shafts.push(b)
+      }
+    })
+    assert.equal(rows.length, 6)
+    assert.equal(shafts.length, 4)
+    for (const row of rows) for (const shaft of shafts) assert.ok(row.intersectsBox(shaft))
+    for (const [bars, k, scale, expected] of [
+      [rows, 'y', 950, rowPitch],
+      [shafts, 'x', 1280, shaftPitch],
+    ]) {
+      const u = bars
+        .map((b) => scale * b.getCenter(new T.Vector3()).project(camera)[k])
+        .sort((a, b) => a - b)
+      for (let j = 1; j < u.length; ++j)
+        assert.ok(
+          Math.abs(u[j] - u[j - 1] - expected) < 1.5,
+          id + ' ' + k + ' pitch ' + (u[j] - u[j - 1]),
+        )
+    }
+    // Physical first hit, beneath the fan and just above the plinth.
+    const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(1, 0, 0), 0, 2)
+    for (const y of [1.86, 3.32]) {
+      ray.ray.origin.set(55, y, z)
+      const hit = ray.intersectObject(scene, true)[0]
+      assert.equal(hit?.object === relief, true, 'missing clustered end ' + [z, y])
+    }
+  }
+})
+test('Gallery · ribbed rolled head and five projecting collars on each engaged side', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, new T.MeshStandardMaterial())
+  scene.updateMatrixWorld()
+  const [head, , sides] = scene.getObjectByName('Gallery').children
+  const ray = new T.Raycaster()
+  const matrix = new T.Matrix4()
+  function probe(mesh, i, from, direction) {
+    mesh.getMatrixAt(i, matrix)
+    matrix.premultiply(mesh.matrixWorld)
+    ray.ray.origin.set(...from).applyMatrix4(matrix)
+    ray.ray.direction.set(...direction).transformDirection(matrix)
+    const hit = ray.intersectObject(scene, true)[0]
+    assert.ok(hit?.object === mesh, 'missed profile ' + [i, from])
+    return hit.point.applyMatrix4(matrix.invert())
+  }
+  for (let i = 0; i < sides.count; ++i) {
+    for (const s of [-1, 1]) {
+      const flank = (y, z) => s * probe(sides, i, [s * 0.6, y, z], [-s, 0, 0]).x
+      // A47099 near pier x1920. The further one at x1212 has the same
+      // five narrow bands at a reduced pitch. Stay inside the plinth.
+      for (let j = 0; j < 5; j++) {
+        const y = 3.273 + j * 0.196
+        const band = flank(y, 0.09)
+        const inner = flank(y - 0.08, 0.09)
+        assert.ok(band < 0.421 && band > inner + 0.003)
+        assert.ok(inner > flank(y - 0.08, 0.169) + 0.015)
+      }
+    }
+  }
+  for (let i = 0; i < head.count; ++i) {
+    const soffit = (x, z) => probe(head, i, [x, 3.9, z], [0, 1, 0]).y
+    assert.ok(soffit(2.27, 0.157) + 0.05 < soffit(2.27, 0.29))
+    for (let j = 0; j < 14; ++j) {
+      const x = 0.355 + (3.83 * (j + 0.5)) / 14
+      assert.ok(soffit(x, 0.2) + 0.002 < soffit(x + 0.05, 0.2))
+    }
+  }
+})
+
+test('Gallery · June light through the return and October roof at the north end', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  function hit(camera, u, v) {
+    ray.setFromCamera(new T.Vector2(u / 1280 - 1, 1 - v / 950), camera)
+    return ray.intersectObject(scene, true)[0]
+  }
+  const june = lens('A45587S')
+  // Light in the side bay, with an opaque surround. Native photos include
+  // distant structures not present in this isolated garden.
+  for (const v of [1278, 1330, 1380]) {
+    for (const u of [1830, 1850]) assert.ok(!hit(june, u, v), 'closed return at ' + [u, v])
+    for (const u of [1790, 1890]) assert.ok(hit(june, u, v), 'missing jamb at ' + [u, v])
+  }
+  for (const v of [1220, 1415]) assert.ok(hit(june, 1845, v), 'missing head or sill')
+  // The October hip does not rise above the long coping in the June plate.
+  for (const [camera, edge] of [
+    [
+      june,
+      [
+        [1850, 1001],
+        [1910, 985],
+        [1950, 975],
+        [2010, 959],
+        [2050, 948],
+      ],
+    ],
+    [
+      lens('A47152S'),
+      [
+        [202, 1041],
+        [228, 1033],
+        [264, 1035],
+        [300, 1039],
+        [330, 1048],
+      ],
+    ],
+  ]) {
+    for (const [u, v] of edge)
+      assert.ok(!hit(camera, u, v - 6) && hit(camera, u, v + 6), 'roof edge at ' + [u, v])
   }
 })

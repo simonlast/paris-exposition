@@ -1126,12 +1126,20 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     if (useSidePhase) phase = -attr.getW(first.instanceId)
     const scale = east ? 2.94 / attr.getW(first.instanceId) : 1
     const ySheet = turn ? p.y - 0.051 : east ? p.y * scale + 0.052 : p.y
-    const u = ((p.x * n.z - p.z * n.x) * scale + phase) / pitch
-    const v =
-      (breast
-        ? 2.3 + Math.max(0, 4.284 - p.y - attr.getX(first.instanceId))
-        : (fitted ? attr.getW(first.instanceId) : 0) - ySheet) / pitch
-    const upper = ySheet > 4.29 && ySheet < 4.87 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
+    const diagonal = turn && !cut && attr.getW(first.instanceId) < 0
+    const side = turn && !cut && !diagonal
+    const station = (p.x * n.z - p.z * n.x) * scale + phase
+    const u = side
+      ? (548 + (210 * (station + 10.53152)) / 2.45) / width
+      : station / pitch - (diagonal ? 22.5 / 320 : 0)
+    const v = side
+      ? (6.14 - p.y) / 4.48
+      : diagonal
+        ? (6.4 - p.y) / 5
+        : (breast
+            ? 2.3 + Math.max(0, 4.284 - p.y - attr.getX(first.instanceId))
+            : (fitted ? attr.getW(first.instanceId) : 0) - ySheet) / pitch
+    const upper = ySheet > 4.29 && ySheet < 4.87
     const cx = (u - Math.floor(u)) * width
     const cy = (v - Math.floor(v)) * height
     if (expected === 'dot') {
@@ -1144,14 +1152,16 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     }
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
-    const r = Math.round((width * 0.035) / pitch)
-    for (let j = -r; j <= r; j++)
+    const r = Math.round((side ? 210 / 2.45 : width / pitch) * 0.035)
+    const ry = Math.round((height * 0.035) / (diagonal ? 5 : side ? 4.48 : pitch))
+    for (let j = -ry; j <= ry; j++)
       for (let i = -r; i <= r; i++) {
         const ix = (Math.round(cx) + width + i) % width
         const iy = (Math.round(cy) + height + j) % height
         const k = 4 * (iy * width + ix)
         const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
-        const stair = Math.max(data[k + 2], upper ? extra : 0)
+        const stair =
+          side || diagonal ? 2 * (255 - data[k + 3]) : Math.max(data[k + 2], upper ? extra : 0)
         peak = Math.max(peak, breast ? data[k + 1] : turn || east ? stair : data[k])
       }
     assert.equal(peak > 150, expected, 'accent near ' + x + ', ' + y)
@@ -1179,11 +1189,41 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1553, 1292)
   // West fan, its turn across the bevel, and the long lower
   // tooth beneath the two eastern fans.
+  // The western half-disc and the separate descending line below it.
+  for (const [x, y] of [
+    [745, 1108],
+    [764, 1126],
+    [726, 1140],
+    [742, 1140],
+    [714, 1202],
+    [775, 1196],
+    [747, 1245],
+    [769, 1247],
+    [737, 1271],
+    [740, 1380],
+    [768, 1422],
+    [791, 1414],
+  ])
+    mark(x, y)
   mark(765, 1090)
   mark(786, 1105)
   mark(800, 1118)
   mark(810, 1147)
   mark(819, 1151)
+  // The rising dotted line crosses the old repeat boundary. There is
+  // no second copy at the bottom adjacent to the long diagonal.
+  for (const [x, y] of [
+    [862, 1089],
+    [865, 1082],
+    [868, 1077],
+    [873, 1065],
+    [879, 1057],
+    [852, 1031],
+    [869, 1034],
+  ])
+    mark(x, y)
+  mark(814, 1396, false)
+  mark(810, 1404, false)
   // The final 18 cm of the return must not repeat the first dash.
   mark(887, 1128, false)
   // Four separate eastern marks above the door, absent in the lower course.
@@ -1870,4 +1910,45 @@ test('A47152S · paired stair openings on all three tiers at the fixed lens', ()
       const [a, b] = side < 0 ? left : right
       assert.ok(Math.abs(Math.min(...xs) - a) < 6 && Math.abs(Math.max(...xs) - b) < 6, 'stile ' + h)
     }
+})
+
+test('Pomone · the two outer stair bevels continue through landing height', () => {
+  const hall = build()
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const ray = new T.Raycaster(),
+    mat = new T.Matrix4()
+  const m = matches.find((m) => m.id === 'A47152S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  // Both October scans. The same exposed plane fills x1855–1948,
+  // from y1472 to the planting. The original landing was at y1494.
+  let face
+  for (const y of [1475, 1488, 1496, 1517]) {
+    for (const x of [1860, 1850, 1890, 1942, 1954]) {
+      ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+      const hit = ray.intersectObjects(hall.children)[0]
+      face ??= hit
+      const same =
+        hit.object === stone &&
+        hit.instanceId === face.instanceId &&
+        hit.face.normal.dot(face.face.normal) > 0.999
+      assert.equal(same, x >= 1860 && x <= 1942, 'cheek edge ' + [x, y])
+    }
+  }
+  assert.equal(face.object, stone)
+  // The dark upper course remains visible above the bevel.
+  ray.setFromCamera(new T.Vector2(1890 / 1280 - 1, 1 - 1468 / 950), camera)
+  assert.notEqual(ray.intersectObjects(hall.children)[0].instanceId, face.instanceId)
+  for (const s of [-1, 1]) {
+    ray.set(hall.localToWorld(new T.Vector3(5.76 * s, 1.75, 10.6)), new T.Vector3(0, -1, 0))
+    const top = ray.intersectObjects(hall.children)[0]
+    assert.equal(top.object, stone)
+    assert.ok(Math.abs(top.point.y - 1.58) < 0.02)
+    stone.getMatrixAt(top.instanceId, mat)
+    assert.ok(Math.abs(mat.elements[13] * 2 - top.point.y) < 0.001)
+  }
 })

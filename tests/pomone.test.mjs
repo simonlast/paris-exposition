@@ -26,7 +26,7 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
   for (let z = 122.1; z < 134.6; z += 0.1) {
     assert.ok(walkable(45, z))
     assert.equal(groundHeight(45, z), pomoneSteps.terrace)
-    assert.ok(!walkable(54.05, z))
+    assert.ok(!walkable(59.71, z))
   }
   for (const z of [122.56, 125, 126.73, 132.8, 134.3]) {
     assert.equal(walkable(41, z), z !== 122.56)
@@ -39,14 +39,14 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
 })
 
 test('Walk between the gallery piers without passing through them', () => {
-  for (const z of [121.48, 126.02, 130.56, 135.1]) assert.ok(!walkable(51.9, z))
-  for (const x of [52.55, 53.5, 54]) assert.ok(!walkable(x, 134.35))
-  for (const z of [123.75, 128.29, 132.83]) {
-    for (let x = 50; x < 54.03; x += 0.05) {
+  for (const z of [120.836, 126.738, 132.64]) assert.ok(!walkable(56.8, z))
+  for (const x of [56.8, 57.9, 59.5]) assert.ok(!walkable(x, 132.11))
+  for (const z of [123.787, 128.29, 129.689]) {
+    for (let x = 50; x < 59.7; x += 0.05) {
       assert.ok(walkable(x, z))
       assert.equal(groundHeight(x, z), pomoneSteps.terrace)
     }
-    assert.ok(!walkable(54.05, z))
+    assert.ok(!walkable(59.71, z))
   }
 })
 
@@ -60,7 +60,7 @@ test('Walk around the chairs, not through the bed or solitary seat', async () =>
   for (let z = 123.2; z < 128; z += 0.05) assert.equal(walkable(40.81, z), true)
   for (let x = 36; x < 41.15; x += 0.05) assert.equal(walkable(x, 122.56), false)
   assert.equal(walkable(pomoneTree.x, pomoneTree.z), false)
-  assert.equal(walkable(59.82, 101.92), true, 'retired tree position still blocked')
+  assert.equal(walkable(55.78, 107.81), true, 'retired tree position still blocked')
 })
 
 test('Pomone approach crosses the reflection boundary, clearing the clipped standards and beds', async () => {
@@ -84,4 +84,43 @@ test('Pomone approach crosses the reflection boundary, clearing the clipped stan
     const z = 110.92 - (9.97 - side * 6.55) / Math.SQRT2
     assert.ok(!walkable(x, z), 'can walk through planted bed')
   }
+})
+
+test('Gallery · the northern return blocks through-walks and the landing stays supported', () => {
+  for (let x = 56.3; x < 67; x += 0.05) {
+    assert.equal(walkable(x, 101.3), true)
+    assert.equal(walkable(x, 102.27), false)
+  }
+  for (let z = 101.98; z < 120; z += 0.05) {
+    assert.ok(!walkable(56.6, z))
+    assert.ok(walkable(55.68, z))
+  }
+  for (let z = 133.65; z < 136; z += 0.1) {
+    assert.equal(groundHeight(57.37, z), 0)
+  }
+  for (let z = 122.05; z < 132.2; z += 0.1) {
+    for (let x = 55.5; x < 60.4; x += 0.05) {
+      if (walkable(x, z)) assert.equal(groundHeight(x, z), 0.634)
+    }
+  }
+})
+
+test('Gallery · walk clear of the piers and the three remaining corner towers', () => {
+  // Eye-height contacts on both flanks and at the far end of plot 50.
+  for (const [x, z] of [
+    [58.41, 138.9],
+    [67.6, 134.5],
+    [68.1, 129.9], // within the walking buffer of an eastern pier
+    [62.8, 236.1],
+    [68.1, 113.8],
+    [57.91, 232.1],
+    [68.1, 233.6],
+  ])
+    assert.ok(!walkable(x, z), `inside the gallery at ${x}, ${z}`)
+
+  for (let z = 101; z <= 237; z += 0.1) {
+    assert.ok(walkable(68.7, z))
+    if (z > 133.6) assert.ok(walkable(57.37, z))
+  }
+  for (let x = 57.37; x < 68.7; x += 0.1) assert.ok(walkable(x, 236.7))
 })

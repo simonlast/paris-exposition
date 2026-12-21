@@ -96,7 +96,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
       float phase=dot(world.xz,vec2(.18,-.07))+.79*summerTime;
       float gust=.14+.86*smoothstep(.42,1.42,sin(phase)+.52*sin(phase*1.43+world.z*.08));
-      float sway=smoothstep(0.,.7,summerTime)*gust*(.043+.018*sin(phase*3.8+world.y)+.009*sin(7.3*summerTime+world.z*4.2));
+      float sway=smoothstep(0.,.7,summerTime)*gust*(.032+.013*sin(phase*3.8+world.y)+.005*sin(7.3*summerTime+world.z*4.2));
       vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
       mat3 m=mat3(instanceMatrix);
       #ifdef DETAILS

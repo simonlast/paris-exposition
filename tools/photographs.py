@@ -11,6 +11,8 @@ selected += 'A45534 A45536 A45525 A46150S A47136S A47096S'.split()
 masters = set('A73765X A45420S A47195 A47154 A45530 A47104S A73764X A47102S A47152S A47153S A45587S'.split() + selected[-6:])
 selected.append('A45588S')
 masters.add('A45588S')
+selected.append('A47099')
+masters.add('A47099')
 items=[]
 dest=Path('public/photos')
 (dest/'full').mkdir(exist_ok=True,parents=True)

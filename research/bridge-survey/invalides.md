@@ -18,3 +18,11 @@
 PC26 x795–993 and 1045–1310 y265–325 shows two more hull silhouettes. Inverting X with the measured piers and a trial berth 12 m from the retaining wall gives about −183…−146 and −138…−107. Varying stair half-spacing 1.21–1.297 m moves the latter right end between −110 and −104. The near berth overlaps May, but the deck profile and the background building differ. The stamp hides fittings. Neither observation confirms a particular vessel, a season-long occupation, or a replacement for the missing April load. Neither enters the frame of A73764X. Keep its pale rounded object by the blue stair separate and unresolved. See the [dated inventory](../atlas/boats.md).
 
 Run `python invalides.py` beside the bridge survey scripts with NumPy and SciPy. Add `--survey /tmp/invalides.npy` to read the 96,061-return subset, fetched if absent with laspy, lazrs and requests. The script uses native hand readings and the repository's PC26 and June camera procedures. No photographs are downloaded by the script.
+
+## Why the May lens and crossing remain provisional
+
+The M71 study put a trial three-pier crossing on X = −229.69 + .103 (Z − 27). A 65 × 41 sightline sample from A73764X struck the crossing 430 times. The closest obstruction was 4.49 m from the lens. Moving the near clip plane to 4 m cannot resolve it.
+
+A level deck and camera at X −224.14, Y 1.94 above datum, Z 38.525 cleared all 2,665 rays. Yaw 90.2544°, pitch −.0241°, roll .3092°, vertical field 22.3716°, shift −.01031. All 115 related CPU checks passed. But the lowest ray cleared by only 76 mm. Trialling a rise of 0.84 m at the crown, consistent in scale with the surveyed centre, put that ray 738 mm below the guard. A joint lens fit still failed twelve checks. At 0.45 m it missed seven, and even a 0.25 m rise lost a light aperture and the pylon top. These parabolic profiles test sensitivity. They do not establish historic road heights.
+
+Keep the shipped lens until a measured section ties the original paving, curb, guard and quay levels to common stonework. Then fit the lens on fixed monuments, reserving the boats, lights and planters for a separate check. Do not move the boat deck to solve this occlusion.

@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { pomoneArcade } from '../src/model.ts'
 
-function expose(T, renderer, scene, reflectedGround, reflectedCity) {
+function expose(T, renderer, scene, reflectedGround, reflectedCity, probe) {
   const w = 1680,
     h = 600,
     near = 0.15,
@@ -36,7 +36,7 @@ function expose(T, renderer, scene, reflectedGround, reflectedCity) {
   )
   const raw = new Uint8Array(4 * w * h)
   window.captureCourt = (z) => {
-    cam.position.set(51.41, 2.354, z)
+    cam.position.set(probe[0], probe[1], z)
     renderer.setRenderTarget(target)
     renderer.render(scene, cam)
     renderer.setRenderTarget(packed)
@@ -59,7 +59,7 @@ const server = await createServer({
       enforce: 'pre',
       transform(src, id) {
         if (!id.endsWith('/src/world.ts')) return
-        const hook = `  ;(${expose})(T,renderer,scene,reflectedGround,reflectedCity)\n`
+        const hook = `  ;(${expose})(T,renderer,scene,reflectedGround,reflectedCity,${JSON.stringify(pomoneArcade.probe)})\n`
         return src.replace('  return draw\n', hook + '  return draw\n')
       },
     },

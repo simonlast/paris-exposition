@@ -21,7 +21,7 @@ import {
   zinc,
 } from './kit'
 import { britain } from './britain'
-import { places, type Place } from './model'
+import { places, pomoneArcade, type Place } from './model'
 
 // A45712S and A46150S show closed gables with pale infill and dark
 // edge boards. Fit them to the existing provisional plot-62 roof planes.
@@ -294,10 +294,24 @@ function pavilion(p: Place) {
   }
   const low = ['hotel', 'maitrise', 'poland', 'ussr', 'tourism', 'chalet', 'japan'].includes(kind)
   const height = kind === 'petit' ? 15 : low ? Math.min(7, h * 0.68) : h
-  box(0, 0, 0, w, height, d, c)
-  box(0, 0, 0, w + 0.4, 0.55, d + 0.4, 0x9f9079)
-  box(0, height - 0.48, 0, w + 0.44, 0.47, d + 0.44, stone)
-  box(0, height, 0, w + 0.9, 0.26, d + 0.9, trim)
+  // The detailed Pomone arcade wraps the north end of plot 50.
+  // Leave the long eastern elevation and the southern section in place.
+  const arcade = ref === '50'
+  const split = pomoneArcade.end - p.z
+  if (arcade) {
+    const { first: start, end, rear } = pomoneArcade
+    const span = p.x + w / 2 - rear
+    box((w - span) / 2, 0, (start + end) / 2 - p.z, span, 7.21, end - start, c)
+  }
+  const body = (y: number, lip: number, h: number, tint: number) => {
+    const half = (d + lip) / 2
+    const from = arcade ? split : -half
+    box(0, y, (half + from) / 2, w + lip, h, half - from, tint)
+  }
+  body(0, 0, height, c)
+  body(0, 0.4, 0.55, 0x9f9079)
+  body(height - 0.48, 0.44, 0.47, stone)
+  body(height, 0.9, 0.26, trim)
   const pillars = ['court', 'colonnade', 'gallery', 'petit'].includes(kind)
   for (const a of [0, 90, 180, 270])
     group(0, 0, 0, a, () => {
@@ -307,6 +321,7 @@ function pavilion(p: Place) {
       const gap = len / n
       for (let j = 0; j < n; j++) {
         const x = (j + 0.5) * gap - len / 2
+        if (arcade && (a === 180 || (a === 90 && x - gap / 2 < split))) continue
         box(
           x,
           0.48,

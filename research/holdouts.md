@@ -1,6 +1,6 @@
-# Two camera fits to revisit
+# Camera fits to revisit
 
-Both views remain outside the [registered survey](survey.md). The positions below are starting estimates. Crop coordinates use the top left of each full scan.
+These views remain outside the [registered survey](survey.md). The positions below are starting estimates. Crop coordinates use the top left of each full scan.
 
 ## Pomone across the Ganterie garden
 
@@ -15,3 +15,10 @@ That exclusion matters. The right roof corner of Ganterie nº 46 projects near (
 [Rol 100313, 28 April 1925](../public/photos/full/753.jpg) (8461 × 6108) shows the shop above the crowd. Inspect x 3570–5370, y 1360–2390 for the scalloped capitals and concave cornice. The letters at x 4220–4380, y 2135–2200 read **DIM**. The panel above them is unresolved.
 
 The trial fit near x −7.2 m, z 98.4 m missed the front crown by about 5% of the image width and the pylon base by about 4%. It predates the [pylon revision](survey.md). Check which capitals belong to the end face and which to the side return, then refit with the lamp and pylon reserved as independent checks.
+
+
+## Gallery beside the station
+
+[Full A47099](../public/photos/full/A47099.jpg) · [Evidence and credits](atlas/pomone.md#gallery-near-the-garden). The September view has 14 clear fan centres and one partial. A provisional fit with a level axis gives x50.56 m and eye 2.03 m above datum, 8.36 m farther south than the nearest pier. Yaw 25.50°, vertical field 35.61°, shift +0.202. The fitted fan centres have 10.9 px RMS error and six withheld roof points have 6.3 px vertical RMS error. The nearest fan misses by 29 px. Requiring the current section heights within 1 cm raises the fan residual to 19.2 px.
+
+A shift by one bay, 5.902 m, preserves the projected repeats. Plausible stations 14 through 20 place the camera at z194.1–229.5 m. At the south end check clearance to plot 40 and its stair. A unique sign or a link to a known corner would distinguish positions. Keep this in the archive queue until localization is defensible.

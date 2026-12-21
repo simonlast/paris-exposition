@@ -124,24 +124,34 @@ export const pomoneSteps = {
   terrace: 0.634,
   north: 121.55,
   south: 135.12,
-  back: 51.63,
+  back: 56.4,
   pad: 0.45,
 }
+// Section units follow the original rectified bay. June and September
+// triangulate the pier spacing, October fixes the northernmost pier.
+const section = 1.3
 export const pomoneArcade = {
-  x: 51.9,
-  first: 112.4,
-  pitch: 4.54,
-  recess: 2.778,
+  x: 56.8,
+  first: 103.13,
+  pitch: 4.54 * section,
+  recess: 2.778 * section,
+  scale: section,
+  datum: -0.45,
+  start: 101.98,
+  turn: 58.4,
+  end: 133.11,
+  rear: 60.47,
+  probe: [56.16, 2.61],
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
-  if (x > 40 && x < 55 && z > 120 && z < 136) {
+  if (x > 40 && x < 61 && z > 120 && z < 136) {
     // Interpolate through the centres of the five treads. Fade inside
     // the perimeter collision buffer so an aerial camera also crosses smoothly.
     const { foot, tread, count, terrace, north, south, pad } = pomoneSteps
-    const wall = pomoneArcade.x + pomoneArcade.recess
+    const wall = z > pomoneArcade.end ? pomoneSteps.back : pomoneArcade.x + pomoneArcade.recess
     const progress = (x - foot + tread / 2) / (count * tread)
     return (
       terrace *
@@ -193,6 +203,21 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (Math.abs(d - 6.55) < 0.94 + pad && Math.abs(r - 8.7) < 2.475 + pad)
     )
   }
+  if (p.ref === '50') {
+    // Three square turrets project past the walls. The north-west corner
+    // opens onto the terrace instead, with its own passable bays below.
+    if (
+      (x > p.x || z > p.z) &&
+      Math.abs(dx - p.w * 0.48) < 1.3 + pad &&
+      Math.abs(dz - p.d * 0.48) < 1.3 + pad
+    )
+      return true
+    // Keep a continuous walking edge along the projecting gallery piers.
+    const reach = 0.31 + 0.79 / 2 + pad
+    if (dx >= p.w / 2 + reach || z >= p.z + p.d / 2 + reach) return false
+    if (z < pomoneArcade.end - pad) return x > pomoneArcade.rear - pad && z > pomoneArcade.start - pad
+    return true
+  }
   if (p.kind === 'gate')
     return Math.min(Math.hypot(dx - 9.24, dz - 3.83), Math.hypot(dx - 3.83, dz - 9.24)) < 1.8 + pad
   if (p.kind === 'honour')
@@ -215,19 +240,21 @@ export function walkable(x: number, z: number) {
   )
     return false
   // Pomone's terrace has one entrance, between the two planted banks.
-  if (x > 40 && x < 60 && z > 111 && z < 136) {
+  if (x > 40 && x < 68 && z > 101 && z < 136) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
-    const { x: arcade, first, pitch, recess } = pomoneArcade
-    if (x > arcade - 0.4 - pad) {
-      // The mullions stand 195 mm proud of the rear wall. The terminal
-      // return wraps back across the whole depth of the last bay.
-      if (x > arcade + recess - 0.195 - pad || z < north + pad || z > first + 5 * pitch - 0.352 - pad)
+    const { x: arcade, first, pitch, recess, scale, start, end } = pomoneArcade
+    if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
+      if (
+        x > arcade + recess - 0.195 * scale - pad ||
+        z < north + pad ||
+        z > first + 5 * pitch - 0.352 * scale - pad
+      )
         return false
-      // Walk into a recessed bay but stop short of the nearest pier and its base.
       const pier = first + Math.round((z - first) / pitch) * pitch
-      if (x < arcade + 0.32 + pad && Math.abs(z - pier) < 0.42 + pad) return false
+      if (x < arcade + 0.32 * scale + pad && Math.abs(z - pier) < 0.42 * scale + pad) return false
     }
-    if (x > foot - pad - 0.05 && z > north - pad && z < south + pad) {
+    if (x > foot - pad - 0.05 && x < pomoneSteps.back + pad && z > north - pad && z < south + pad) {
+      if (x > pomoneSteps.back - pad && z > first + 5 * pitch - 0.352 * scale - pad) return false
       if (z < north + pad || z > south - pad) return false
       // The raised curb runs 84 cm behind the steps and carries the vases and rails.
       if (x < foot + count * tread + 0.84 + pad && Math.abs(z - center) > width / 2 - pad) return false

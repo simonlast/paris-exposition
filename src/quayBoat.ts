@@ -726,12 +726,16 @@ function chairBack() {
   return panel(vertices, 'Poiret slats')
 }
 
-function cafe(x: number, y: number, z: number, paint: number, angles: number[]) {
+type CafeSeat = number | [number, number, number]
+
+function cafe(x: number, y: number, z: number, paint: number, seats: CafeSeat[]) {
   drum(x, y, z, 0.047, 0.7, paint, 6)
   drum(x, y + 0.7, z, 0.37, 0.036, 0xcdbaa1, 24)
-  for (const angle of angles) {
+  for (const seat of seats) {
+    const angle = typeof seat === 'number' ? seat : seat[2]
     const a = (angle * Math.PI) / 180
-    group(x + Math.cos(a) * 0.68, y, z + Math.sin(a) * 0.68, angle, () => {
+    const [dx, dz] = typeof seat === 'number' ? [Math.cos(a) * 0.68, Math.sin(a) * 0.68] : seat
+    group(x + dx, y, z + dz, angle, () => {
       box(0, 0.42, 0, 0.42, 0.037, 0.42, paint)
       for (const i of both) {
         beam(0.143, 0, 0.19 * i, 0.2326, 0.896, 0.19 * i, 0.027, 0.024, paint)
@@ -1218,18 +1222,27 @@ function terrace(y: number, white: boolean) {
   for (const [j, x] of row.entries()) {
     const setting = (white ? j : 5 - j) % 3
     const paint = white ? [0x92977e, iron, 0x9a7249][setting] : iron
-    const outboard = white
+    // A73765X x397–570. Two broad slatted backs sit to the right of
+    // the x355 pole. Reuse a chair from its off-frame neighbour.
+    const outboard: CafeSeat[][] = white
       ? [
           [12, 164, 266],
           [-25, 205],
           [-8, 147, 239],
         ]
       : [
-          [-16, 92, 189],
-          [18, 169],
           [-9, 84, 199],
+          [18, 169],
+          [-16, 92, 189],
+          [-9, 84, 199],
+          [
+            [0.91, 0.57, 89],
+            [0.26, 0.63, 83],
+            [-0.79, 0.06, 128],
+          ],
+          [-16, 189],
         ]
-    cafe(x, y, z, paint, outboard[setting])
+    cafe(x, y, z, paint, outboard[white ? setting : j])
     // The chairs above the near trough in A73765X are lighter than
     // the outboard row. Their warm grey paint is an estimate.
     const nearPaint = white ? (j % 3 ? iron : navy) : 0x908f83

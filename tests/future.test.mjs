@@ -46,9 +46,10 @@ test('Study cameras cover real archive scans without entering the graded grid', 
     assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, name)
   }
 })
-test('Rol 100133 and Léon A73765X preserve the full sources used for registration', () => {
+test('The quay and gallery studies preserve the full sources used for registration', () => {
   for (const [id, hash] of [
     ['750', '05c578b7847c813d634e0bab997b97d22b11a950bfbf3a23ce7f1f38f552341d'],
+    ['A47099', 'f50add40af1473d04824cb1460db1de9717c2fd7779829e3ea5a74fbcbd1b288'],
     ['A73765X', 'e6757d8744488a5174922413cb75853a6b4fd4602fa9b9a3741de94553c0c8bd'],
   ]) {
     const t = future.find((v) => v.id === id)

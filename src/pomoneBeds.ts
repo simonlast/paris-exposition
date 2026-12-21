@@ -4,7 +4,9 @@ import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { pomoneArcade, pomoneSteps } from './model.ts'
 
-const { pitch, first, x, recess } = pomoneArcade
+const { x, first, scale, datum, probe } = pomoneArcade
+const pitch = pomoneArcade.pitch / scale,
+  recess = pomoneArcade.recess / scale
 const { width, center, north, south } = pomoneSteps
 
 function ornament(pos: number[], colors: number[], idx: number[]) {
@@ -16,7 +18,75 @@ function ornament(pos: number[], colors: number[], idx: number[]) {
   return g
 }
 
-// A45587S, rectified between piers at z=116.94,121.48 and 126.02.
+// Paired turns, measured in the 790 × 287 projected bay chart.
+// Follow the flared upper arch down into the adjacent lower curl.
+// The route under the opaque tie must be interpolated.
+function scroll(
+  vertex: (x: number, y: number, z: number, tint: number, gain?: number) => number,
+  idx: number[],
+  guide: number[][],
+  length: number,
+  course: number,
+  level: number,
+  pier = false,
+) {
+  const line = new T.CatmullRomCurve3(
+    guide.map(([u, v]) => new T.Vector3((u * pitch) / 790, 5.9 - (v * 1.65) / 287, 0)),
+  )
+  const path = line.getSpacedPoints(length)
+  function at(t: number, offset: number, d: number, tint: number, gain = 1) {
+    const p = line.getPointAt(t)
+    const tangent = line.getTangentAt(t)
+    // The hook clears the tie on its outer and inner left strokes.
+    // The returning tip tucks behind both the tie and the neighbouring leaf.
+    const over =
+      pier && d > 0.335
+        ? (1 - T.MathUtils.smoothstep(p.x, 0.014, 0.235)) *
+          T.MathUtils.smoothstep(p.y, 4.634, 4.748) *
+          (1 - T.MathUtils.smoothstep(p.y, 4.985, 5.156))
+        : 0
+    return vertex(p.x - tangent.y * offset, p.y + tangent.x * offset, d + 0.074 * over, tint, gain)
+  }
+  // Bevel into the fascia. The centre arris separates two tracks.
+  for (let i = 0; i < path.length; i++) {
+    const t = i / length
+    const w = Math.min(1, 0.59 + Math.min(t, 1 - t) * 13)
+    const k = at(t, -0.086 * w, 0.335, 0x574949)
+    at(t, -0.052 * w, level, 0x342d2b)
+    at(t, 0, level + 0.012, 0x7d6b4e)
+    at(t, 0.052 * w, level, 0x342d2b)
+    at(t, 0.086 * w, 0.335, 0x574949)
+    if (i > 0) for (let j = k; j < k + 4; j++) idx.push(j - 5, j, j + 1, j - 5, j + 1, j - 4)
+  }
+  // Place beads by distance along each offset, so the inner return
+  // doesn't collapse at the tight end of the scroll.
+  for (const side of [-1, 1]) {
+    const samples = path.map((p, i) => {
+      const d = line.getTangentAt(i / length)
+      return p.clone().add(new T.Vector3(-d.y, d.x, 0).multiplyScalar(0.047 * side))
+    })
+    const dist = [0]
+    for (let i = 1; i <= length; i++) dist.push(dist[i - 1] + samples[i].distanceTo(samples[i - 1]))
+    const n = Math.round((course * dist[length]) / line.getLength())
+    function fraction(pixel: number) {
+      let j = 1
+      while (j < length && dist[j] < pixel) j++
+      return (j - 1 + (pixel - dist[j - 1]) / (dist[j] - dist[j - 1])) / length
+    }
+    for (let i = 0; i < n; i++) {
+      const t = (d: number) => fraction(((i + 0.5 + d) * dist[length]) / n)
+      const tint = (i * 19 + course) % 7 < 3 ? 0xb49e7e : 0xccba9d
+      const r = side * 0.045
+      const k = at(t(0), r, level + 0.03, tint)
+      for (let q = 0; q < 4; q++) {
+        const a = (q * Math.PI) / 2 + 0.57 + 0.04 * Math.sin(i * 2.14)
+        at(t(Math.cos(a) * 0.52), r + Math.sin(a) * 0.046, level - 0.01, tint, 0.82)
+      }
+      for (let q = 0; q < 4; q++) idx.push(k, k + 1 + q, k + 1 + ((q + 1) % 4))
+    }
+  }
+}
+// A45587S, rectified between piers at z=109.032,114.934 and 120.836.
 // A47096S confirms the two rows on the flanking turns and uninterrupted
 // dark tie except at the left stroke of the broad central wreath.
 // Individual bead counts, projection and colours are inferred.
@@ -43,80 +113,6 @@ function wreaths() {
   for (let j = 0; j < 62; j++) strip((j * pitch) / 62, 4.334, 0.339, 0.012, 1.53, 0x917c64)
   for (let j = 0; j < 21; j++) strip(0, 4.34 + j * 0.073, 0.34, pitch, 0.012, 0x9b866b)
 
-  // Paired turns, measured in the 790 × 287 projected bay chart.
-  // Follow the flared upper arch down into the adjacent lower curl.
-  // The route under the opaque tie must be interpolated.
-  function scroll(guide: number[][], length: number, course: number, level: number) {
-    const line = new T.CatmullRomCurve3(
-      guide.map(([u, v]) => new T.Vector3((u * pitch) / 790, 5.9 - (v * 1.65) / 287, 0)),
-    )
-    const path = line.getSpacedPoints(length)
-    function at(t: number, offset: number, d: number, tint: number, gain = 1) {
-      const p = line.getPointAt(t)
-      const tangent = line.getTangentAt(t)
-      return vertex(p.x - tangent.y * offset, p.y + tangent.x * offset, d, tint, gain)
-    }
-    // Bevel into the fascia. The centre arris separates two tracks.
-    for (let i = 0; i < path.length; i++) {
-      const t = i / length
-      const w = Math.min(1, 0.54 + Math.min(t, 1 - t) * 13)
-      const k = at(t, -0.086 * w, 0.335, 0x574949)
-      at(t, -0.071 * w, level, 0x695b54)
-      at(t, 0, level + 0.009, 0x837161)
-      at(t, 0.071 * w, level, 0x695b54)
-      at(t, 0.086 * w, 0.335, 0x574949)
-      if (i > 0) for (let j = k; j < k + 4; j++) idx.push(j - 5, j, j + 1, j - 5, j + 1, j - 4)
-    }
-    // Place beads by distance along each offset, so the inner return
-    // doesn't collapse at the tight end of the scroll.
-    for (const side of [-1, 1]) {
-      const samples = path.map((p, i) => {
-        const d = line.getTangentAt(i / length)
-        return p.clone().add(new T.Vector3(-d.y, d.x, 0).multiplyScalar(0.047 * side))
-      })
-      const dist = [0]
-      for (let i = 1; i <= length; i++) dist.push(dist[i - 1] + samples[i].distanceTo(samples[i - 1]))
-      const n = Math.round((course * dist[length]) / line.getLength())
-      let j = 1
-      for (let i = 0; i < n; i++) {
-        const s = ((i + 0.5) * dist[length]) / n
-        while (j < length && dist[j] < s) j++
-        const t = (j - 1 + (s - dist[j - 1]) / (dist[j] - dist[j - 1])) / length
-        const r = side * 0.046
-        const tint = (i * 19 + course) % 7 < 3 ? 0xb29e7f : 0xcebc9b
-        const k = at(t, r, level + 0.03, tint)
-        for (let q = 0; q < 4; q++) {
-          const a = (q * Math.PI) / 2 + i * 0.19
-          at(t + (Math.cos(a) * 0.43) / course, r + Math.sin(a) * 0.036, level - 0.003, tint, 0.76)
-        }
-        for (let q = 0; q < 4; q++) idx.push(k, k + 1 + q, k + 1 + ((q + 1) % 4))
-      }
-    }
-  }
-  // The short turn over the upright tucks behind both neighbours.
-  scroll(
-    [
-      [43, 141],
-      [13, 119],
-      [-29, 127],
-      [-52, 172],
-      [-38, 224],
-      [4, 251],
-      [49, 228],
-      [70, 177],
-      [55, 118],
-      [6, 88],
-      [-50, 105],
-      [-74, 155],
-      [-70, 217],
-      [-32, 258],
-      [24, 257],
-      [50, 232],
-    ],
-    32,
-    50,
-    0.351,
-  )
   const flanks = [
     [147, 142],
     [161, 127],
@@ -142,10 +138,12 @@ function wreaths() {
     [415, 132],
     [396, 152],
   ]
-  scroll(flanks, 45, 65, 0.367)
+  scroll(vertex, idx, flanks, 32, 65, 0.367)
   scroll(
+    vertex,
+    idx,
     flanks.map(([u, v]) => [760 - u, v + 2]),
-    45,
+    32,
     65,
     0.352,
   )
@@ -195,7 +193,41 @@ function wreaths() {
     add(a - 0.046, 0.277, 0.335, 0x75624b)
     for (let k = 0; k < 4; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 4))
   }
-  return ornament(pos, colors, idx)
+  // A47099, near opening. The span stays horizontal. The return
+  // rolls under the head, with narrow projecting ribs across the roll.
+  function roll(lo: number, hi: number, rib: boolean) {
+    for (let i = 0; i <= (rib ? 3 : 4); i++) {
+      const a = (Math.min(i, 3) * Math.PI) / 6
+      function edge(u: number, r: number) {
+        const y = i === 4 ? 4.21 : 4.267 - r * Math.sin(a)
+        const z = i === 4 ? -0.11 : 0.157 + r * Math.cos(a)
+        return vertex(u, y, z, rib ? 0x896a50 : 0x464043)
+      }
+      const k = edge(lo, rib ? 0.172 : 0.175)
+      edge(hi, rib ? 0.185 : 0.175)
+      if (i > 0) idx.push(k - 2, k, k - 1, k - 1, k, k + 1)
+    }
+  }
+  roll(0.35, pitch - 0.35, false)
+  for (let j = 0; j < 14; j++) {
+    const x = 0.355 + ((pitch - 0.71) * (j + 0.5)) / 14
+    roll(x - 0.016, x + 0.016, true)
+  }
+  // Remove only triangles wholly buried behind the solid tie, after normals.
+  const geometry = ornament(pos, colors, idx)
+  const visible: number[] = []
+  const buried = (i: number) =>
+    pos[3 * i] > 0 &&
+    pos[3 * i] < pitch &&
+    pos[3 * i + 1] > 4.751 &&
+    pos[3 * i + 1] < 4.984 &&
+    pos[3 * i + 2] < 0.406
+  for (let j = 0; j < idx.length; j += 3) {
+    if (!(buried(idx[j]) && buried(idx[j + 1]) && buried(idx[j + 2])))
+      visible.push(idx[j], idx[j + 1], idx[j + 2])
+  }
+  geometry.setIndex(visible)
+  return geometry
 }
 
 // Both plates resolve an overhanging cluster at the grid head. Drooping
@@ -206,94 +238,188 @@ function capitals() {
     colors: number[] = [],
     idx: number[] = []
   const color = new T.Color()
-  function point(u: number, y: number, d: number, tint: number, gain: number) {
+  function point(u: number, y: number, d: number, tint: number, gain = 1) {
     pos.push(u, y, d)
     color.setHex(tint).multiplyScalar(gain)
     colors.push(color.r, color.g, color.b)
     return pos.length / 3 - 1
   }
-  function blade(
-    x: number,
-    y: number,
-    dx: number,
-    h: number,
-    z: number,
-    r: number,
-    d: number,
-    tint: number,
-  ) {
-    const L = Math.hypot(dx, h)
-    const s = point(x, y, 0.307, tint, 0.49)
-    for (const [t, width] of [
-      [0.3, 0.61],
-      [0.61, 1],
-      [0.78, 0.59],
-    ]) {
-      for (let i = 0; i < 6; i++) {
-        const a = ((i + 0.5) * Math.PI) / 3
-        const w = r * width * Math.cos(a)
-        const depth =
-          0.307 + (z - 0.307) * Math.sin(t * 1.81) + d * width * Math.sin(a) * (i === 1 ? 1.28 : 0.79)
-        point(
-          x + dx * (1.46 * t - 0.46 * t * t) + (w * h) / L,
-          y - t * h + (w * dx) / L + 0.042 * width * Math.sin(a),
-          depth,
-          tint,
-          0.62 + (i === 1 ? 0.71 : 0.33) * Math.sin(a),
-        )
+  // Flat fillets over the dark head, keeping the central upright in relief.
+  function fillet(x: number, y: number, z: number, width: number, height: number, tint: number) {
+    // A shallow rise keeps the narrow uprights visible at glancing angles.
+    const foot = width > height ? 0.314 : 0.3149
+    const k = point(x, y, foot, tint, 1)
+    point(x + width, y, width > height ? 0.314 : z, tint, 1)
+    point(x + width, y + height, z, tint, 1)
+    point(x, y + height, width > height ? z : foot, tint, 1)
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  }
+  for (let j = -4; j <= 4; j++) if (j) fillet(0.073 * j - 0.0045, 2.98, 0.3169, 0.009, 1.29, 0x947f65)
+  for (let j = 0; j < 17; j++) fillet(-0.327, 3.05 + 0.073 * j, 0.33, 0.654, 0.008, 0x968367)
+  // A47099, x1850–2000 and x1160–1250. Continue the engaged
+  // shafts into the base and soffit. Five collars at 76–78 / 50–53 px.
+  // The visible arc ends just inside the masonry. Radius inferred.
+  function shaft(side: number, bottom: number, top: number, band: boolean) {
+    const tint = band ? 0x967656 : 0x454246
+    for (let j = -2; j <= 2; j++) {
+      const a = side * 0.5 * j
+      function edge(y: number, radius: number) {
+        return point(side * (0.26 + radius * Math.cos(a)), y, 0.09 - radius * Math.sin(a), tint)
       }
-    }
-    const end = point(x + dx, y - h, z + 0.028, tint, 0.79)
-    for (let j = 0; j < 6; j++) {
-      const p = s + 1 + j,
-        q = s + 1 + ((j + 1) % 6)
-      idx.push(s, q, p)
-      for (const i of [0, 6]) idx.push(p + i, q + i, p + i + 6, q + i, q + i + 6, p + i + 6)
-      idx.push(p + 12, q + 12, end)
+      const k = edge(bottom, band ? 0.146 : 0.148)
+      edge(top, band ? 0.16 : 0.148)
+      if (j > -2) idx.push(k - 2, k, k - 1, k - 1, k, k + 1)
     }
   }
   for (const side of [-1, 1]) {
-    for (let j = 0; j < 3; j++) {
-      const k = j / 2
-      blade(
-        side * (0.045 + 0.088 * k),
-        3.72 - 0.12 * k,
-        side * (0.063 + 0.147 * k),
-        0.51 + 0.061 * k,
-        0.449,
-        0.079,
-        0.088,
-        j === 1 ? 0xa8896a : 0xa08772,
-      )
+    shaft(side, 1.003, 4.215, false)
+    for (let i = 0; i < 5; i++) {
+      const y = 3.273 + i * 0.196
+      shaft(side, y - 0.021, y + 0.018, true)
     }
-    for (let j = 0; j < 2; j++) {
-      blade(
-        side * (0.019 + 0.053 * j),
-        3.695 - 0.034 * j,
-        side * (0.094 + 0.117 * j),
-        0.407 + 0.044 * j,
-        0.525,
-        0.103,
-        0.087,
-        j ? 0xb39972 : 0xac947a,
-      )
-    }
-    blade(side * 0.05, 3.014, side * 0.051, 0.232, 0.398, 0.069, 0.062, 0xb99f70)
   }
-  blade(0, 3.737, 0, 0.492, 0.556, 0.079, 0.065, 0xac9679)
-  blade(0, 3.022, 0, 0.197, 0.438, 0.064, 0.062, 0xc8a879)
+  // Shallow curved shelf visible in the shadow between the two sprays.
+  const base = point(0, 3.023, 0.308, 0x38302b)
+  const crown = point(0, 3.107, 0.308, 0x61534c)
+  for (let j = -2; j <= 2; j++) {
+    const a = (j * Math.PI) / 4
+    const u = 0.245 * Math.sin(a)
+    const z = 0.308 + 0.194 * Math.cos(a)
+    const k = point(u, 3.023, z, 0x493f3a)
+    point(u, 3.107, z, 0x695846)
+    if (j > -2) idx.push(k - 2, k, k - 1, k - 1, k, k + 1, base, k, k - 2, crown, k - 1, k + 1)
+  }
+  // A47099 x1720–1820 y835–1400. The lighter clusters sit against
+  // the dark pier, above and below the grille. Individual folds inferred.
+  function lobe(x: number, y: number, dx: number, dy: number, r: number, depth: number) {
+    const side = r / Math.hypot(dx, dy)
+    const apex = point(x + 0.52 * dx, y + 0.52 * dy, depth, 0xc6c1b3, 1)
+    for (const [t, w] of [
+      [0, 0],
+      [0.48, -1],
+      [0.81, -0.65],
+      [1, 0],
+      [0.78, 0.74],
+      [0.36, 0.9],
+    ])
+      point(
+        x + t * dx - w * dy * side,
+        y + t * dy + w * dx * side,
+        Math.max(0.349, depth - 0.103),
+        0xa9a294,
+        0.82,
+      )
+    for (let i = 0; i < 6; i++) idx.push(apex, apex + 1 + i, apex + 1 + ((i + 1) % 6))
+  }
+  for (const s of [-1, 1]) {
+    lobe(0, 1.776, s * 0.123, -0.113, 0.061, 0.425)
+    lobe(s * 0.014, 1.766, s * 0.115, 0.107, 0.058, 0.407)
+    lobe(0, 1.865, s * 0.095, 0.164, 0.064, 0.425)
+    lobe(s * 0.04, 1.975, s * 0.088, -0.079, 0.049, 0.419)
+    lobe(0, 2.913, s * 0.119, -0.115, 0.058, 0.402)
+    lobe(0, 2.823, s * 0.105, 0.164, 0.06, 0.426)
+    lobe(0, 2.977, s * 0.108, -0.066, 0.052, 0.432)
+    lobe(s * 0.028, 2.945, s * 0.073, 0.083, 0.05, 0.411)
+  }
+  lobe(0, 1.675, 0.014, 0.203, 0.082, 0.43)
+  lobe(0.018, 2.792, -0.045, 0.178, 0.058, 0.442)
+  // In A47099 three tiers overlap, then fall back into the
+  // shadow of the grille. The side pendants hang below the centre.
+  // Two rings form a rolled shoulder and a short tucked-in end.
+  function bud(x: number, y: number, dx: number, h: number, z: number, r: number, tint: number) {
+    const s = point(x, y, 0.307, tint, 0.405)
+    for (const [t, width] of [
+      [0.41, 1],
+      [0.799, 0.875],
+    ]) {
+      for (let i = 0; i < 5; i++) {
+        const a = Math.PI / 2 + (2 * i * Math.PI) / 5
+        const spread = width * Math.cos(a),
+          roll = width * Math.sin(a)
+        point(
+          x + dx * (1 - (1 - t) ** 2) + r * spread,
+          y - t ** 1.45 * h + r * (0.6 * roll + dx * spread),
+          0.307 + (z - 0.307) * Math.sin(t * 2.52) + 0.83 * r * roll,
+          tint,
+          0.77 + 0.29 * roll,
+        )
+      }
+    }
+    const end = point(x + dx, y - h, z - 0.019, tint, 0.74)
+    for (let i = 0; i < 5; i++) {
+      const p = s + 1 + i,
+        q = s + 1 + ((i + 1) % 5)
+      idx.push(s, q, p, p, q, p + 5, q, q + 5, p + 5, p + 5, q + 5, end)
+    }
+  }
+  for (const side of [-1, 1]) {
+    bud(side * 0.125, 3.442, side * 0.147, 0.441, 0.45, 0.121, 0xa3a19d)
+    bud(side * 0.136, 3.33, side * 0.107, 0.283, 0.524, 0.112, 0xb0aeaa)
+    bud(side * 0.056, 3.605, side * 0.135, 0.293, 0.493, 0.122, 0xa09e9a)
+    bud(side * 0.054, 3.568, side * 0.062, 0.339, 0.54, 0.111, 0xa5a39f)
+    bud(side * 0.018, 3.679, side * 0.064, 0.265, 0.487, 0.116, 0xa7a5a1)
+  }
+  bud(0, 3.738, 0, 0.299, 0.516, 0.128, 0xb0aeaa)
+  bud(0, 3.458, 0, 0.273, 0.573, 0.097, 0xa2a09c)
+  // Small folded returns sit over the lower faces of the hanging forms.
+  for (const s of [-1, 1]) {
+    lobe(s * 0.222, 3.219, s * 0.061, -0.16, 0.085, 0.599)
+    lobe(s * 0.217, 3.213, s * 0.103, 0.044, 0.061, 0.581)
+    lobe(s * 0.25, 3.248, -s * 0.085, -0.096, 0.053, 0.615)
+    lobe(s * 0.092, 3.317, s * 0.086, 0.109, 0.06, 0.646)
+  }
+  // A47099 and A47152S resolve two nested turns over the pier.
+  // They repeat with the hanging clusters, including the last return.
+  scroll(
+    point,
+    idx,
+    [
+      [50, 109],
+      [33, 89],
+      [10, 80],
+      [-15, 87],
+      [-55, 118],
+      [-72, 172],
+      [-55, 220],
+      [-7, 243],
+      [28, 232],
+      [44, 207],
+      [44, 180],
+    ],
+    16,
+    23,
+    0.353,
+    true,
+  )
+  scroll(
+    point,
+    idx,
+    [
+      [44, 133],
+      [24, 124],
+      [-4, 143],
+      [-16, 174],
+      [-8, 202],
+      [12, 212],
+    ],
+    8,
+    12,
+    0.354,
+    true,
+  )
   return ornament(pos, colors, idx)
 }
 
 function gallery(scene: T.Scene, court: T.Texture) {
   const frame = new T.Group()
-  frame.position.set(x, 0, first)
+  frame.position.set(x, datum, first)
+  frame.scale.setScalar(scale)
   frame.rotation.y = -Math.PI / 2
   frame.name = 'Gallery'
   const ring = new T.InstancedMesh(
     wreaths(),
     new T.MeshStandardMaterial({ roughness: 0.57, metalness: 0.28, vertexColors: true }),
-    5,
+    6,
   )
   // Preserve hot ridges on exposed metal, while the darker grooves
   // and underlying wire have a softer, broader highlight.
@@ -335,18 +461,18 @@ function gallery(scene: T.Scene, court: T.Texture) {
     float depth=port.x-${x};
     float span=depth/max(.008,-ray.x);
     vec3 at=port+span*ray;
-    float pitch=${pitch};
+    float pitch=${pomoneArcade.pitch};
     float lateral=abs(mod(at.z-${first}+.5*pitch,pitch)-.5*pitch);
     float footprint=clamp(.021*span+.5*fwidth(at.z),.022,.51);
-    float post=.355+abs(ray.z)*.315*span/depth;
+    float post=${scale}*(.355+abs(ray.z)*.315*span/depth);
     float view=smoothstep(post-footprint,post+footprint,lateral);
-    view*=smoothstep(-footprint,footprint,4.19-at.y);
+    view*=smoothstep(-footprint,footprint,${4.19 * scale + datum}-at.y);
     view*=smoothstep(-footprint,footprint,at.y-.634);
     // First locate the coarse depth at the reflected sight line. Use it
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
     float i=floor((port.z-${first})/pitch);
-    vec3 offset=port-vec3(51.41,2.354,${first}+pitch*(i+.5));
+    vec3 offset=port-vec3(${probe[0]},${probe[1]},${first}+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
     vec2 lo=vec2(.02,i+.045),hi=vec2(.98,i+.955);
@@ -363,7 +489,8 @@ function gallery(scene: T.Scene, court: T.Texture) {
     // shelter and indirect light, so add it after scene occlusion.
     float film=2.*F/(1.+F);
     float mask=smoothstep(.02,.05,diffuseColor.r);
-    float framed=mask*smoothstep(1.378,1.406,port.y)*(1.-smoothstep(3.008,3.031,port.y));
+    float v=(port.y-(${datum}))/${scale};
+    float framed=mask*smoothstep(1.378,1.406,v)*(1.-smoothstep(3.008,3.031,v));
     vec3 backing=mix(vec3(.014,.012,.011),vec3(.031,.029,.024),framed)*(1.-film);
     reflectedLight.directDiffuse*=.042+.054*framed;
     vec3 reflected=mix(vec3(.017,.015,.012),returned,view)*film;
@@ -388,14 +515,18 @@ function gallery(scene: T.Scene, court: T.Texture) {
       windows.setColorAt(4 * i + j, new T.Color().setScalar(j === 1 || j === 2 ? 0.148 : 0.91))
     }
   }
+  const corner = (pomoneArcade.start - first) / scale + 0.326
+  const turn = (x - pomoneArcade.turn) / scale
+  ring.setMatrixAt(5, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn - pitch))
   staticBatches()(ring)
   for (const mesh of [ring, windows]) {
     mesh.userData.customFinish = true
     mesh.receiveShadow = true
     frame.add(mesh)
   }
-  const flowers = new T.InstancedMesh(capitals(), ring.material, 6)
+  const flowers = new T.InstancedMesh(capitals(), ring.material, 7)
   for (let i = 0; i <= 5; i++) flowers.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
+  flowers.setMatrixAt(6, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn))
   flowers.userData.customFinish = true
   flowers.castShadow = flowers.receiveShadow = true
   frame.add(flowers)
@@ -864,11 +995,11 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
         `
    #include <aomap_fragment>
    float u=terracePoint.x-${back};
-   float clear=.5-.5*u*inversesqrt(u*u+12.65);
-   vec2 delta=vec2(terracePoint.x-51.9,mod(terracePoint.z-112.4+2.27,4.54)-2.27);
+   float clear=.5-.5*u*inversesqrt(u*u+${(4.19 * scale + datum - terrace) ** 2});
+   vec2 delta=vec2(terracePoint.x-${x},mod(terracePoint.z-${first}+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
    float pier=.44*.16/(dot(delta,delta)+.16);
-   float wall=${x + recess - 0.128}-terracePoint.x;
-   float gallery=.5+.5*wall*inversesqrt(wall*wall+12.65);
+   float wall=${x + (recess - 0.128) * scale}-terracePoint.x;
+   float gallery=.5+.5*wall*inversesqrt(wall*wall+${(4.19 * scale + datum - terrace) ** 2});
    float post=min(min(abs(terracePoint.z-122.56),abs(terracePoint.z-126.73)),abs(terracePoint.z-132.8));
    vec2 urn=vec2(terracePoint.x-43.445,post);
    float clay=.41*.26/(dot(urn,urn)+.26);
@@ -882,8 +1013,8 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
   `,
       )
   }
-  const mid = first + pitch * 2.5
-  const floor = new T.InstancedMesh(new T.BoxGeometry(), pavement, 3)
+  const { start, end } = pomoneArcade
+  const floor = new T.InstancedMesh(new T.BoxGeometry(), pavement, 4)
   function slab(i: number, a: number, b: number, z: number, span: number) {
     floor.setMatrixAt(
       i,
@@ -891,8 +1022,12 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     )
     floor.setColorAt(i, new T.Color(0xd3c7b3))
   }
-  slab(0, landing, back, (north + south) / 2, south - north)
-  slab(1, back, x + 7.62, mid, pitch * 5 + 0.72)
+  // Extend to the feet of the mouldings, including the returned bay.
+  const edge = x - 0.4 * scale
+  const toe = start + (0.326 - 0.4) * scale
+  slab(0, landing, edge, (north + south) / 2, south - north)
+  slab(1, edge, pomoneArcade.rear, (toe + end) / 2, end - toe)
+  slab(3, pomoneArcade.rear, 67.04, (toe + first) / 2, first - toe)
   // Pale apron between the grass and stairs. Its extent on the
   // camera side is estimated where the plate cuts it off.
   const apron = new T.Matrix4().set(

@@ -228,6 +228,8 @@ The clipped tree and the large tree share the wind clock, bark and leaf lighting
 
 Run `npm run test:canopy` for the eight walking positions, eight plate crops, retreat and mirror replay. Use `QA_DIR=.test/canopy-before` to keep an earlier result. Pass the two directories in order to [light.py](research/foliage/light.py), [skyline.py](research/foliage/skyline.py) and [standards.py](research/foliage/standards.py). Run `.venv/bin/python research/foliage/islands.py .test/canopy` to test disconnected tips and missing support against open sky. It needs Pillow, NumPy and SciPy. See [measurements and limits](research/reviews/M55-growth.md).
 
+When moving a tree, check the test camera as well as the site. The angular comparisons in [canopy.mjs](tests/canopy.mjs) use offsets scaled by the tree height. The retreat holds the distances in metres and aims at the same fraction of the crown. The orthographic check isolates changes from distance alone. Keep the previous path in the M5 sample for comparison. Use `node tests/motion.mjs --m5 canopy` for both the earlier approach and the current tree at the end of the gallery.
+
 An elongated casting or passage can opt into `registerRigid` only if all vertices are stationary. The renderer caches a padded world box on first submission, rechecks pose, geometry identity and children, and bypasses this test on shadow refresh. It cannot detect in-place vertex edits or shader displacement. Run `npm run test:visibility` against the full draw after moving or registering an object.
 
 ### Grounding small plants
