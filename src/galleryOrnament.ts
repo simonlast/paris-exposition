@@ -1,7 +1,9 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { carving } from './carving.ts'
-type Opening = typeof import('./portals.json').south
+// The eastern row stands farther back from its central passage. Reach
+// carries the outer moulding from the springing to the neighbouring shaft.
+type Opening = typeof import('./portals.json').south & { reach?: number }
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
 function capital() {
@@ -138,40 +140,13 @@ function foldedReturn() {
 }
 export const delzaReturn = foldedReturn()
 
-// Section of the shaft behind the end of the DELZA fold. Return
-// diagonally into the side wall instead of burying the last arris.
-function notchedPier() {
-  const a = new T.Shape()
-  a.moveTo(-0.203, -0.554)
-  a.lineTo(0.74, -0.554)
-  a.lineTo(0.74, 0.514)
-  a.lineTo(-0.74, 0.514)
-  a.lineTo(-0.74, 0.257)
-  a.lineTo(-0.203, 0.064)
-  a.closePath()
-  return new T.ExtrudeGeometry(a, { bevelEnabled: false, depth: 1 })
-    .rotateX(Math.PI / 2)
-    .translate(0, 0.5, 0)
-}
-export const pierFoot = notchedPier()
-const blade = new T.Shape()
-blade.moveTo(-0.683, 0.378)
-blade.lineTo(-0.854, 0.397)
-blade.lineTo(-0.852, 0.452)
-blade.lineTo(-0.746, 0.531)
-blade.lineTo(-0.694, 0.528)
-blade.closePath()
-export const edgeBlade = new T.ExtrudeGeometry(blade, { bevelEnabled: false, depth: 1 })
-  .rotateX(Math.PI / 2)
-  .translate(0, 0.5, 0)
-
 // The middle span has two curved sections on each shoulder. Keep the corner
 // between them sharp and use the same points for cornice, carving and lights.
 // Heights refer to the middle of the upper moulding. See research/central-crown.md.
-function centralProfile(edge: number, crown: number, d: number) {
+function centralProfile(edge: number, half: number, crown: number, d: number) {
   const point = (x: number, y: number) => new T.Vector2(x, y + d)
   const root = point(-edge, 6.635),
-    turn = point(-5.52, 8.325),
+    turn = point(1.23 - half, 8.325),
     tip = point(-crown, 10.305)
   // A quadratic's midpoint drops by half the drop of its control point.
   const profile = (a: T.Vector2, b: T.Vector2, dip: number) => {
@@ -190,43 +165,25 @@ function centralProfile(edge: number, crown: number, d: number) {
   ]
 }
 
-export function arcProfile({ center, half, high, crown }: Opening, d: number) {
-  const edge = half + (center > 0 ? 3.08 : 2.67)
-  if (center === 0) return centralProfile(edge, crown, d)
-  if (center > 0) {
-    // Rol 751 west face. Projected shoulder rises from the return, then
-    // bends sharply up towards the lip above the flat part of the soffit.
-    const tip = high + 1.57 + d
-    const left = new T.SplineCurve([
-      new T.Vector2(-edge, 5.04 + d),
-      new T.Vector2(-half - 1.3, 5.17 + d),
-      new T.Vector2(-half - 0.55, 5.41 + d),
-      new T.Vector2(-half, 5.63 + d),
-      new T.Vector2(-half + 0.8, 6.28 + d),
-      new T.Vector2(-crown, tip),
-    ]).getPoints(20)
-    const middle = Array.from({ length: 23 }, (_, i) => {
-      const u = (i - 11) / 12
-      return new T.Vector2(crown * u, tip - 0.55 * (1 - u * u))
-    })
-    return [...left, ...middle, ...left.reverse().map((p) => new T.Vector2(-p.x, p.y))]
-  }
-  const c = new T.SplineCurve([
-    new T.Vector2(-edge, 6.74 + d),
-    new T.Vector2(-half - 1.92, 6.773 + d),
-    new T.Vector2(-half - 1.29, 6.87 + d),
-    new T.Vector2(-half - 0.58, 7.095 + d),
-    new T.Vector2(-half, 7.435 + d),
-  ])
-  const left = c.getPoints(12)
-  return [
-    ...left,
-    ...Array.from({ length: 33 }, (_, i) => {
-      const u = i / 16 - 1
-      return new T.Vector2(crown * u, high + 1.555 + d + 0.255 * u * u)
-    }),
-    ...left.reverse().map((p) => new T.Vector2(-p.x, p.y)),
-  ]
+export function arcProfile({ center, half, high, crown, reach }: Opening, d: number) {
+  if (center === 0) return centralProfile(half + (reach ?? 2.67), half, crown, d)
+  const edge = half + 3.08
+  // Rol 751 west face. Projected shoulder rises from the return, then
+  // bends sharply up towards the lip above the flat part of the soffit.
+  const tip = high + 1.57 + d
+  const left = new T.SplineCurve([
+    new T.Vector2(-edge, 5.04 + d),
+    new T.Vector2(-half - 1.3, 5.17 + d),
+    new T.Vector2(-half - 0.55, 5.41 + d),
+    new T.Vector2(-half, 5.63 + d),
+    new T.Vector2(-half + 0.8, 6.28 + d),
+    new T.Vector2(-crown, tip),
+  ]).getPoints(20)
+  const middle = Array.from({ length: 23 }, (_, i) => {
+    const u = (i - 11) / 12
+    return new T.Vector2(crown * u, tip - 0.55 * (1 - u * u))
+  })
+  return [...left, ...middle, ...left.reverse().map((p) => new T.Vector2(-p.x, p.y))]
 }
 // Uniform pitch follows the developed length instead of depending on
 // tessellation. Lamps continue into the curved shoulder, up to the pier.
@@ -445,4 +402,33 @@ export function pierLamp(
   put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
   put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
   put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
+}
+
+// Rol 753 and A.P. 27. A low band of small scrolls lies between the lip and
+// the shop front on both southern landings. Its foot is level and its head
+// follows the curve. The plates give the outline, not each curl.
+export function headBand(half: number, foot: number, middle: number, rise: number) {
+  const g = new T.PlaneGeometry(1, 1, 168, 24)
+  const p = g.attributes.position
+  const N = pattern.parameters.widthSegments
+  const colour = new T.BufferAttribute(new Uint8Array(3 * p.count), 3, true)
+  g.setAttribute('color', colour)
+  const period = 0.46
+  for (let i = 0; i < p.count; i++) {
+    const x = 2 * p.getX(i) * half,
+      t = p.getY(i) + 0.5
+    const top = middle + rise * (x / half) ** 2
+    const y = foot + (top - foot) * t
+    // Mirror the cast about the centre, as on the taller panels.
+    const u = Math.round(((Math.abs(x) / period) % 1) * N),
+      v = Math.round(((((top - y) / period) % 1) + 1) * N) % N
+    const k = u + v * (N + 1)
+    const mask = Math.min(1, 24 * (top - y), 24 * (y - foot), 24 * (half - Math.abs(x)))
+    p.setXYZ(i, x, y, 0.004 + 0.62 * Math.max(0, mask) * pattern.attributes.position.getZ(k))
+    const shade = pattern.attributes.color.getX(k)
+    colour.setXYZ(i, shade, shade, shade)
+  }
+  setSmoothNormals(g)
+  g.name = 'Landing · scroll band'
+  return g
 }

@@ -13,7 +13,7 @@ export const displays: Record<string, string> = {
   ENRiver7: 'Raised metal bowls in two narrow lights',
   ENStreet1: 'Bound art books, folios and a mounted design',
   ENStreet2: 'Pen trays and boards of metal nib samples',
-  ENStreet3: 'The three projecting vitrines of L’Acropole',
+  ENStreet3: 'Ceramics around a stepped stand',
   ENStreet4: 'Two evening coats with contrasting collars and cuffs',
   ENStreet5: 'Perfume bottles behind the flower borders of Florina',
   ENStreet6: 'A fur display, an illustrated panel and a view through to the balustrade',
@@ -21,21 +21,21 @@ export const displays: Record<string, string> = {
   ESEnd1: 'Tétard Frères and its silverware',
   ESEnd2: 'Mounted designs above separate stands',
   ESEnd3: 'A writing desk with lamp and armchair',
-  ESEnd4: 'Upholstered chairs beside a small lamp',
+  ESEnd4: 'The D.I.M. room, with a round table between two tub chairs',
   ESRiver1: 'Three tiers of dentifrice cartons',
   ESRiver2: 'Hanging and folded fabric samples',
   ESRiver3: 'The far side of the Herbst furniture display',
   ESRiver4: 'The Paul Dumas fabrics seen through the rear window',
   ESRiver5: 'Two framed prints and ceramics',
   ESRiver6: 'Francis Jourdain’s ceramics on stepped iron shelves',
-  ESRiver7: 'Writing desk, chair and lamp',
-  ESStreet1: 'Ceramics around a stepped stand, pending L’Acropole’s move',
+  ESRiver7: 'The D.I.M. table and cabinet, with the avenue beyond',
+  ESStreet1: 'The three projecting vitrines of L’Acropole',
   ESStreet2: 'Pairs of gloves below the three ALEXANDRE signs',
   ESStreet3: 'René Herbst’s furniture and recessed entrance',
   ESStreet4: 'Printed furnishing fabrics behind folded glass',
   ESStreet5: 'Shoe silhouettes around a small recessed case',
   ESStreet6: 'Two lamps on a table and a side pedestal',
-  ESStreet7: 'Twin armchairs with a reading lamp',
+  ESStreet7: 'The D.I.M. tub chairs, with the river beyond',
   WNEnd1: 'A pair of long coats on raised stands',
   WNEnd2: 'A tapered central light between a dark coat and folded samples',
   WNEnd3: 'A lamp on a three-drawer desk and a chair with a panel back',
@@ -102,7 +102,7 @@ export const museumViews: Record<string, string> = {
 }
 export const localViews: Record<string, string> = {
   WSRiver7: 'A73764X',
-  ENStreet3: 'A47195',
+  ESStreet1: 'A47195',
   ENEnd1: 'A45530',
   WSEnd1: 'A47154',
 }
@@ -120,16 +120,15 @@ export const discrepancies: Record<string, string> = {
     'A73764X shows a low scallop and a glazed light between the two piers. The clothes are estimates.',
   WSEnd4:
     'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain.',
+  ESEnd4:
+    'The April procession shows the frame and the name. The postcard adds the door, the riser and the shade. The furniture and colours are estimates.',
   ENStreet3:
-    'The model still places L’Acropole here. Plan V assigns this address to Dupeyron and Société française des fers émaillés. The photographed shop belongs opposite Becker at 23.',
+    'Plan V assigns this address to Dupeyron and Société française des fers émaillés. No photograph identifies the avenue front. The ceramics are provisional.',
   WNStreet4:
     'Plan V lists Rustica. The sign in the June photograph appears to read GIMEL. The relationship between the two names remains unclear.',
-  ESStreet1:
-    'Plan V places L’Acropole here, beside Gants Alexandre. The simulated ceramics are provisional. The photographed façade is still at 13 while we check the two openings together.',
 }
 
 export const secondViews: Record<string, string> = {
-  ENStreet3: 'MAD-Acropole',
   ESStreet1: 'MAD-Acropole',
   ESStreet2: 'MAD-Acropole',
   ESStreet3: 'MAD-Herbst69b',

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { cut, head, jamb, returnSetback, section, sill } from '../src/jamb.ts'
 import { matches } from '../src/matches.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
+import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/model.ts'
 
 const m = matches.find((m) => m.id === 'A45530')
 const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+const wall = eastAxis - eastCentral.half
 // Work in the jamb's local frame for both visibility and registration.
-camera.position.set(m.x - 11.25, m.eye + groundHeight(m.x, m.z) - deck(0, -6.75), m.z + 6.75)
+camera.position.set(m.x - 11.25, m.eye + groundHeight(m.x, m.z) - deck(0, wall), m.z - wall)
 camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
 camera.projectionMatrix.elements[9] = 2 * m.shift
 camera.updateMatrixWorld()

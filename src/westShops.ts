@@ -22,7 +22,7 @@ export function pairedShop(
   const { bronze, stone, stucco } = m
   const south = side > 0
   const inner = index === 0 ? -1 : 1
-  const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.4 : 3.91
+  const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.3 : 3.91
   const offset = pairOffset(side, index)
   const dark = 0x2a2422,
     trim = 0x817361,

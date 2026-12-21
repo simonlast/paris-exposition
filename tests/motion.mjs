@@ -49,7 +49,7 @@ const bankRoutes = [
 const shopStations = new Map([
   ['redfernRiver', 59.825],
   ['redfernAvenue', 59.825],
-  ['enamel', -24.125],
+  ['enamel', -24.7],
   ['simultaneStreet', -14.96],
   ['simultaneRiver', -14.96],
 ])

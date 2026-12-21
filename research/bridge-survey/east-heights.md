@@ -1,5 +1,7 @@
 # East gallery skyline
 
+**Superseded levels.** The crests now use 10.37, 9.40, 8.65 and 7.70 m at new stations. See [one bay system](symmetry.md).
+
 The east wall of the bridge slopes down toward the Grand Palais in the [DELZA plate](../../public/photos/full/A45530.jpg). Follow the top of the paired cap on the river side, the lip directly beneath it and the lower visor. Only the first two provide fitting points. The last visor occupies very few pixels.
 
 The fixed A45530 lens, pavement and nominal east stations put the outer crest near Y 10.14, 9.60, 8.96 and 8.05 m. The nearer lip yields 9.91, 9.36, 8.74 and 7.74 m after accounting for its different section. The fall is present with either the previous or the current lens. A half-metre change in station and eight rows of annotation uncertainty can easily shift the inferred level by a few decimetres. The east face, folded corners and cap all need separate control before changing the cross-section.
