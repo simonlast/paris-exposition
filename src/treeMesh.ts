@@ -204,7 +204,7 @@ export function sprayGeometry(species: number) {
     const dir = new T.Vector3(Math.cos(a) * spread, Math.sin(a) * spread * 0.45, 0.55 + 0.5 * t).normalize()
     // Blades turn towards the light and hang a little at their tips.
     const normal = new T.Vector3(0.45 * Math.sin(a * 1.7), 1.35, 0)
-    card(out, leaf, seat, dir, normal, span * (0.86 + 0.24 * Math.sin(a * 3.1) ** 2), 0.55, 0.16, none, [0.8 + 0.2 * t, 0, 1, 0], 2)
+    card(out, leaf, seat, dir, normal, span * (0.86 + 0.24 * Math.sin(a * 3.1) ** 2), 0.55, 0.16, none, [0.8 + 0.2 * t, 0, 1, 0], 1)
   }
   return out.finish()
 }
@@ -234,7 +234,8 @@ export function shootTexture({ shoots }: Tree) {
 }
 
 // Continuous tubes, one per limb. A fork starts inside its parent.
-export function woodGeometry(tree: Tree, least: number, coarse = false) {
+// `skip` keeps one ring in so many along straight distant limbs.
+export function woodGeometry(tree: Tree, least: number, coarse = false, skip = coarse ? 3 : 1) {
   const { nodes } = tree
   const count = nodes.length / 6
   const at = (i: number) => new T.Vector3(nodes[6 * i], nodes[6 * i + 1], nodes[6 * i + 2])
@@ -259,8 +260,7 @@ export function woodGeometry(tree: Tree, least: number, coarse = false) {
     const sides = coarse
       ? thick > 0.12 ? 7 : 3
       : thick > 0.15 ? 18 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : 4
-    // Drop alternate rings on straight distant limbs.
-    const path = coarse ? chain.filter((_, j) => j % 3 === 0 || j === chain.length - 1) : chain
+    const path = chain.filter((_, j) => j % skip === 0 || j === chain.length - 1)
     const points = path.map(at)
     const tangent = new T.Vector3(),
       right = new T.Vector3(1, 0, 0),

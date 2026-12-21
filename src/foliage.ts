@@ -286,7 +286,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
 // at the walking field of view.
 const levels: { detail: LeafDetail | 'leaves'; wood: number; coarse: boolean; from: number; to: number }[] = [
   { detail: 'leaves', wood: 0.0125, coarse: false, from: -1, to: 15 },
-  { detail: 'twigs', wood: 0.024, coarse: false, from: 15, to: 58 },
+  { detail: 'twigs', wood: 0.026, coarse: false, from: 15, to: 58 },
   { detail: 'boughs', wood: 0.055, coarse: true, from: 58, to: Infinity },
 ]
 const overlap = 0.32
@@ -342,7 +342,7 @@ export function grove(
       // Leaves repeat one spray, so their matrix lasts for a whole crown.
       const shoots = detail === 'leaves' ? tree.shoots.length : 1
       const shape = detail === 'leaves' ? sprayGeometry(species) : detail === 'twigs' ? twigs : foliageGeometry(tree, species, detail)
-      const limbs = woodGeometry(tree, wood, coarse)
+      const limbs = woodGeometry(tree, wood, coarse, i + 1)
       const span = new T.InstancedBufferAttribute(new Float32Array(2 * sites.length), 2, false, shoots)
       span.setUsage(T.DynamicDrawUsage)
       shape.setAttribute('span', span)

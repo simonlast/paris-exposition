@@ -278,8 +278,13 @@ const plants: Record<Kind, { sprays: Spray[]; light: number; far: number; shade:
   },
 }
 
-function plantGeometry(kind: Kind) {
-  const { sprays, light } = plants[kind]
+// From across a lawn a geranium is a few leaves under spots of colour.
+const distant = plants.geranium.sprays.filter((s, i) => (i < 4 ? i % 2 : (i - 4) % 4 === 0 || (i - 4) % 8 === 3))
+const swap = 20
+
+function plantGeometry(kind: Kind, sprays = plants[kind].sprays) {
+  const { light } = plants[kind]
+  const thin = sprays === distant
   const position: number[] = [],
     normal: number[] = [],
     uv: number[] = [],
@@ -291,7 +296,7 @@ function plantGeometry(kind: Kind) {
     const facing = new T.Vector3(Math.sin(turn), 0, Math.cos(turn))
     const side = new T.Vector3(facing.z, 0, -facing.x)
     const axis = up.clone().multiplyScalar(Math.cos(lean)).addScaledVector(facing, Math.sin(lean))
-    const rows = kind === 'grass' || kind === 'box' || seat ? 1 : 2
+    const rows = kind === 'grass' || kind === 'box' || seat || thin ? 1 : 2
     const start = position.length / 3
     for (let j = 0; j <= rows; j++)
       for (const u of [-1, 1]) {
@@ -333,7 +338,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   const clipped = leafMaterial({ ...look, map: textures.trees, slope: textures.treeSlopes, extinction: 0, round: 0.55 })
   const blades = leafMaterial({ ...look, map: textures.garden, slope: textures.gardenSlopes, extinction: 0, round: 0.85, near: 15 })
   const shapes = new Map<Kind, T.BufferGeometry>()
-  const far: { mesh: T.InstancedMesh; reach: number }[] = []
+  const far: { mesh: T.InstancedMesh; reach: number; light?: T.InstancedMesh }[] = []
+  const spots = plantGeometry('geranium', distant)
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
@@ -364,7 +370,22 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     mesh.renderOrder = kind === 'grass' ? 2 : 1
     mesh.userData.customFinish = true
     scene.add(mesh)
-    far.push({ mesh, reach: limit + mesh.boundingSphere!.radius })
+    let light: T.InstancedMesh | undefined
+    if (kind === 'geranium') {
+      // The sun and the mirrors only ever need the light version.
+      light = new T.InstancedMesh(spots, material, sprouts.length)
+      light.instanceMatrix = mesh.instanceMatrix
+      light.instanceColor = mesh.instanceColor
+      light.boundingSphere = mesh.boundingSphere
+      light.name = mesh.name + ' · distant'
+      light.layers.mask = mesh.layers.mask
+      light.castShadow = light.receiveShadow = light.userData.customFinish = true
+      light.renderOrder = 1
+      mesh.layers.set(closeCity)
+      mesh.castShadow = false
+      scene.add(light)
+    }
+    far.push({ mesh, light, reach: limit + mesh.boundingSphere!.radius })
   }
   if (turfs.length) {
     const g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
@@ -381,7 +402,15 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   }
   beds.length = turfs.length = 0
   return (eye: T.Vector3) => {
-    for (const { mesh, reach } of far) mesh.visible = eye.distanceToSquared(mesh.boundingSphere!.center) < reach * reach
+    for (const { mesh, reach, light } of far) {
+      const { center, radius } = mesh.boundingSphere!
+      const distance = eye.distanceTo(center)
+      mesh.visible = distance < (light ? swap + radius : reach)
+      if (!light) continue
+      light.visible = distance < reach
+      if (mesh.visible) light.layers.disable(closeCity)
+      else light.layers.enable(closeCity)
+    }
   }
 }
 

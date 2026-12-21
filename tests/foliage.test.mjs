@@ -50,7 +50,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
         assert.ok(g.boundingBox.containsPoint(p.fromBufferAttribute(g.attributes.position, i)))
       }
     }
-  for (const species of [0, 1]) assert.equal(sprayGeometry(species).index.count / 3, 88)
+  for (const species of [0, 1]) assert.equal(sprayGeometry(species).index.count / 3, 44)
   for (const [least, coarse, limit] of [
     [0.0125, false, 30000],
     [0.024, false, 12000],

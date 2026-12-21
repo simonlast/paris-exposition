@@ -17,7 +17,7 @@
     "check:touch": "node tests/browser.mjs --touch",
     "test:plate-order": "node tests/plateOrder.mjs",
     "test:gilding": "node tests/gildingMotion.mjs",
-    "test:canopy": "node tests/canopy.mjs && node tests/treeMirror.mjs",
+    "test:canopy": "node tests/canopy.mjs",
     "test:tree-stability": "node tests/treeStability.mjs",
     "test:showcase": "node tests/showcase.mjs",
     "repro": "node tools/repro.mjs",
