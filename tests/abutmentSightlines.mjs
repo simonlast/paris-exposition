@@ -435,8 +435,8 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     assert.ok(!river || river.y <= -7.9, 'Bank too far out at ' + v)
     assert.ok(land && Math.abs(land.y + 5.73) < 0.002, 'Missing coping at ' + v)
   }
-  // The provisional plot 62 masses have closed gables on both faces.
-  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan')) {
+  // The provisional eastern mass of plot 62 has closed gables on both faces.
+  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan' && p.w < 35)) {
     const k = Math.hypot(1, 0.1)
     for (const side of [-1, 1]) {
       for (const offset of [0, 0.1, -0.1, 0.3, -0.3]) {

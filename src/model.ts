@@ -1,3 +1,4 @@
+import { coursHit, fittedCours } from './cours/plan.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
 import {
@@ -380,6 +381,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  if (fittedCours(p)) return coursHit(p, x, z, pad)
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z
@@ -478,8 +480,6 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     if (z < pomoneArcade.end - pad) return x > pomoneArcade.rear - pad && z > pomoneArcade.start - pad
     return true
   }
-  if (p.kind === 'gate')
-    return Math.min(Math.hypot(dx - 9.24, dz - 3.83), Math.hypot(dx - 3.83, dz - 9.24)) < 1.8 + pad
   if (p.kind === 'honour') {
     if (!inBounds) return false
     const { inner, pitch, run } = honourGate
@@ -808,22 +808,22 @@ export const stops = [
     'Cours la Reine',
     '66',
     'A45677',
-    'The faceted lantern rises above a compact entrance on the Cours la Reine. The tower’s lattice and height are provisional readings of the photographs.',
-    202,
-    -147,
-    2,
-    175,
-    20,
+    'Józef Czajkowski’s pavilion raises a lantern of cut glass and iron over a stepped white hall. It faces Sweden across a shared reflecting pool. The front, court and tower follow five of Auguste Léon’s photographs. The heights are measured from them, and the rooms inside are not modeled.',
+    160.2,
+    -119.2,
+    walkingEye,
+    86,
+    9,
   ),
   stop(
     'Porte de la Concorde',
     'Cours la Reine',
     'C',
     'A47212S',
-    'This eastern entrance gathered a ring of high piers around an open space. The exact pier positions here are inferred from a view taken in October.',
+    'Pierre Patout’s entrance rings an open space with ten tall piers around a statue of welcome. Their positions and heights are fitted to a view taken from the Place de la Concorde in October.',
     359,
     -158,
-    2,
+    walkingEye,
     -95,
     14,
   ),
