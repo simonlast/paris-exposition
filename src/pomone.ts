@@ -18,7 +18,9 @@ const wall = 0xd9cfbe,
   pane = 0x5d5e5c,
   frame = 0x826f55
 const both = [-1, 1]
-type Surfaces = Pick<Finishes, 'stucco' | 'bronze'> & { glass: Pick<Finishes['glass'], 'pomone'> }
+type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold'> & {
+  glass: Pick<Finishes['glass'], 'pomone'>
+}
 export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const site = places.find((p) => p.kind === 'pomone')!
   const hall = new T.Group()
@@ -57,7 +59,54 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const frond = new T.PlaneGeometry()
   const uv = frond.attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.013 + 0.471 * uv.getX(i), 0.514 + 0.469 * uv.getY(i))
-  const stone = finishes.stucco
+
+  // Use the same stone batch for the tiles and the plain reveals. The chart
+  // belongs to each box. Leave the drum, planting beds and inside faces bare.
+  const charts = new Map<T.Matrix4, number[]>()
+  const stone = finishes.stucco.clone()
+  const plaster = finishes.stucco.onBeforeCompile.bind(finishes.stucco)
+  stone.onBeforeCompile = (shader, renderer) => {
+    plaster(shader, renderer)
+    shader.uniforms.paintedTile = { value: finishes.pomoneGold }
+    shader.vertexShader =
+      'attribute vec4 cladding; varying vec4 vPanel;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec3 loc=(instanceMatrix*vec4(position,1.)).xyz;
+      vec3 outward=normalize(mat3(instanceMatrix)*normal);
+      float u=dot(loc.xz,vec2(outward.z,-outward.x));
+      bool face=abs(normal.y)<.01 && dot(normal.xz,cladding.zw)>=0.;
+      vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
+    `,
+      )
+    shader.fragmentShader =
+      'varying vec4 vPanel;uniform sampler2D paintedTile;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
+      #include <color_fragment>
+      float field=texture2D(paintedTile,(vPanel.xy+vec2(vPanel.z,0.))/2.94).r;
+      // Twin fine chevrons and the short pendant at each low point.
+      float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
+      float band=abs(vPanel.y-(9.158+.29*t));
+      float e=max(fwidth(vPanel.y)*.6,.001);
+      float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
+      float gild=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*vPanel.w;
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.79,.522,.192),gild);
+    `,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `
+      #include <metalnessmap_fragment>
+      metalnessFactor=mix(metalnessFactor,.53,gild);
+      roughnessFactor=mix(roughnessFactor,.39,gild);
+    `,
+        )
+  }
   const bins = new Map<T.Material, Map<T.BufferGeometry, { m: T.Matrix4[]; c: number[] }>>()
   const p = new T.Object3D()
   let local = new T.Matrix4()
@@ -110,8 +159,26 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       c === wall || c === lip || c === base ? stone : c === pane || c === 0x544f4c ? glass : lead
     place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
   }
+  // A47152S and A47153S. Phase is measured to the right on each face,
+  // in metres. Positive mask axes exclude the opposite interior lining.
+  function tile(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    phase: number,
+    strength: number,
+    ax = 0,
+    az = 0,
+    bearing = 0,
+  ) {
+    const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, wall, -bearing * rad)
+    charts.set(matrix, [phase, strength, ax, az])
+  }
   function drum(y: number, r: number, h: number, c: number) {
-    place(drumShape, stone, 0, y + h / 2, 0, r, h, r, c)
+    place(drumShape, finishes.stucco, 0, y + h / 2, 0, r, h, r, c)
   }
   function beam(
     x: number,
@@ -418,30 +485,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 4.3, 7.109, 0.018, 0.33, 0.019, steel)
     letters("ATELIER D'ART", 4.723, 1.97, 0.146, 7.116)
   }
-  // At full scan resolution a sloping line and a stepped line alternate
-  // beside the open gates. Both continue around the outer tower returns.
-  function herringbone() {
-    for (const s of both) {
-      for (const wing of both) {
-        const x = s * 4.8 + wing * 1.66
-        group(x, 0, 8.5, -90 * wing, () => {
-          for (let i = 0; i < 3; i++) {
-            const high = 2.776 + i * 1.406
-            const low = high - 1.266
-            beam(-1.322, low, 0.007, -0.054, high, 0.007, 0.013, 0.015, 0xb9a487)
-            for (let j = 0; j < 6; j++) {
-              const a = -0.054 + 0.216 * j,
-                y = high - 0.211 * j
-              beam(a, y, 0.007, a + 0.018, y - 0.212, 0.007, 0.016, 0.016, 0xac946f)
-              beam(a + 0.018, y - 0.212, 0.007, a + 0.216, y - 0.211, 0.007, 0.016, 0.016, 0xac946f)
-            }
-            beam(-1.312, high + 0.011, 0.006, -0.055, low, 0.006, 0.011, 0.013, 0xc1af91)
-            beam(-0.055, low, 0.006, 1.231, high + 0.011, 0.006, 0.011, 0.013, 0xc1af91)
-          }
-        })
-      }
-    }
-  }
   // Roux-Spitz figs. 26–27. The open left exit looks into the central
   // hall. Only the enclosing shell and stepped reveals are evidenced.
   // Furniture and illumination inside the hall are unknown.
@@ -450,13 +493,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       place(cube, stone, x, y + h / 2, z, w, h, d, c)
     }
     // Preserve the plan's central void with a pair of chamfered returns.
-    box(0, 1.42, -5.835, 14, 8.04, 2.33, wall)
-    box(0, 4.171, 6.886, 8.862, 5.289, 0.228, wall)
+    tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1)
+    tile(0, 4.171, 6.886, 8.862, 5.289, 0.228, 0.51, 0.65, 0, 1)
     inner(0, 1.42, -4.57, 8.868, 8.04, 0.202, 0x201e22)
     inner(0, 1.42, 1.145, 8.86, 0.028, 11.265, 0x443a2d)
     for (const sign of both) {
-      box(sign * 5.712, 1.42, 1.165, 2.576, 8.04, 11.67, wall)
-      box(sign * 3.542, 1.42, 6.886, 1.764, 2.8, 0.228, wall)
+      tile(sign * 5.712, 1.42, 1.165, 2.576, 8.04, 11.67, 0.51, 0.7, sign)
+      tile(sign * 3.542, 1.42, 6.886, 1.764, 2.8, 0.228, 0.51, 0.85, 0, 1)
       inner(sign * 4.375, 1.42, 1.048, 0.1, 8.04, 11.433, 0x292626)
       place(cube, stone, sign * 3.85, 5.44, -3.954, 0.104, 8.04, 1.574, 0x232122, (sign * Math.PI) / 4)
       inner(sign * 3.54, 1.42, 6.712, 1.777, 2.8, 0.123, 0x312e28)
@@ -582,8 +625,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       ]) {
         const x = 4.8,
           r = 1.66
-        box(s * x, y, (z + 7) / 2, r * 2, top - y, z - 7, wall)
-        box(s * x, y, z + 0.34, 2, top - y, 0.69, wall)
+        const lower = y === 1.42
+        tile(s * x, y, (z + 7) / 2, r * 2, top - y, z - 7, 0.51, lower ? 0.88 : 0.45)
+        tile(s * x, y, z + 0.34, 2, top - y, 0.69, -0.39, 0.49)
         box(s * x, top - 0.15, (z + 7) / 2, 3.48, 0.15, z - 6.86, casing)
         box(s * x, top - 0.15, z + 0.48, 2.08, 0.15, 0.59, casing)
         // The uppermost window of the right stair catches a pale group
@@ -639,72 +683,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         for (const side of both) {
           const a = side * s
           box(x * s + a, z === 9.99 ? 0 : y, z + 0.706, 0.15, top - (z === 9.99 ? 0 : y), 0.091, casing)
-          box(x * s + a, y, z, 0.96, top - y, 0.96, wall, 45)
+          const phase = s > 0 ? (side > 0 ? 0.68 : 0.51) : side < 0 ? 1.42 : 0.51
+          tile(x * s + a, y, z, 0.96, top - y, 0.96, phase, lower ? (s < 0 ? 0.76 : 1) : 0.45, 0, 0, 45)
           box(x * s + a, top - 0.15, z, 1.03, 0.14, 1.03, casing, 45)
         }
-        if (y === 1.42)
-          for (const side of both) {
-            group(s * x + side * 1.34, 0, z + 0.34, -45 * side, () => {
-              // Repeated angled seams inside the field beside the stair. A47152S
-              // resolves the stepped profile but not the material of the inlay.
-              for (let row = 0; row < 3; row++) {
-                const y0 = 1.827 + row * 1.327
-                for (let k = 0; k < 6; k++) {
-                  const x = -0.396 + k * 0.131,
-                    y = y0 + 0.119 * k
-                  beam(x * side, y, 0.005, (x + 0.029) * side, y + 0.157, 0.005, 0.014, 0.012, 0x917f69)
-                  beam(
-                    (x + 0.029) * side,
-                    y + 0.157,
-                    0.005,
-                    (x + 0.131) * side,
-                    y + 0.119,
-                    0.005,
-                    0.014,
-                    0.012,
-                    0x917f69,
-                  )
-                  beam(
-                    x * side,
-                    y0 + 1.408 - 0.117 * k,
-                    0.005,
-                    (x + 0.131) * side,
-                    y0 + 1.291 - 0.117 * k,
-                    0.005,
-                    0.012,
-                    0.012,
-                    0xab9a86,
-                  )
-                }
-                for (let k = 0; k < 5; k++) {
-                  const x = 0.066 + 0.051 * k,
-                    y = y0 + 0.505 + 0.08 * k
-                  beam(
-                    -side * x,
-                    y,
-                    0.004,
-                    -side * (x + 0.024),
-                    y + 0.161,
-                    0.004,
-                    0.032,
-                    0.012,
-                    0x958773,
-                  )
-                  beam(
-                    -side * (x + 0.024),
-                    y + 0.161,
-                    0.004,
-                    -side * (x + 0.166),
-                    y + 0.146,
-                    0.004,
-                    0.016,
-                    0.012,
-                    0xa5937e,
-                  )
-                }
-              }
-            })
-          }
         box(s * x, top - 0.12, z + 0.76, 2.04, 0.046, 0.045, frame)
       }
       box(s * 4.8, 0, 8.5, 3.37, 1.42, 3.01, base)
@@ -907,7 +889,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       [7.97, 8.24, 0.16, lip],
     ]) {
       const w = 8.4
-      box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
+      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 0.51, 0.69, 0, 1)
+      else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
     }
     hedge(6, 9.38, 7.64)
     for (const s of both) group(s * 3.69, 0, 8.72, 90, () => hedge(6, 0, 1.52))
@@ -927,7 +910,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()
-  herringbone()
+
   box(0, 9.454, 0, 14.27, 0.196, 14.27, lip)
   // Short planters flanking the steps and returning along the rear
   // corner. Keep the salon windows and the terrace approach clear.
@@ -945,10 +928,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   for (const side of [0, 90, 180, 270])
     group(0, 0, 0, side, () => {
       hedge(9.65, 6.48, 13.15)
-      for (let k = -5; k <= 5; k++)
-        for (const s of both)
-          for (const h of [9.117, 9.201])
-            beam(k * 1.24, h, 7.009, k * 1.24 + s * 0.62, h + 0.178, 7.009, 0.024, 0.026, 0xae9e88)
     })
   const radius = 5.95 / Math.cos(Math.PI / 8)
   drum(9.65, radius - 0.19, 2.35, wall)
@@ -976,7 +955,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const color = new T.Color()
   for (const [mat, list] of bins)
     for (const [g, b] of list) {
-      const mesh = new T.InstancedMesh(g, mat, b.m.length)
+      const mesh = new T.InstancedMesh(mat === stone ? g.clone() : g, mat, b.m.length)
+      if (mat === stone) {
+        const chart = new T.InstancedBufferAttribute(new Float32Array(4 * b.m.length), 4)
+        b.m.forEach((matrix, i) => {
+          const entry = charts.get(matrix)
+          if (entry) chart.set(entry, i * 4)
+        })
+        mesh.geometry.setAttribute('cladding', chart)
+      }
       mesh.userData.customFinish = true
       if (mat === door) mesh.layers.set(closeCity)
       for (let i = 0; i < b.m.length; i++) {

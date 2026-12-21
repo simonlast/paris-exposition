@@ -4,6 +4,73 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
+import * as T from 'three'
+import { ObjectBVH } from 'three-mesh-bvh'
+import { pomone } from '../src/pomone.ts'
+import { rad, walkable } from '../src/model.ts'
+
+// A nearby grille moves several pixels against its background. Compare
+// the same exposed patches of plaster on consecutive frames separately.
+const view = { x: 28.35, z: 102.95, yaw: 98, pitch: 12 }
+function wallPairs() {
+  const scene = new T.Scene()
+  pomone(
+    scene,
+    {
+      stucco: new T.MeshStandardMaterial(),
+      bronze: new T.MeshStandardMaterial(),
+      pomoneGold: new T.Texture(),
+      glass: { pomone: { material: new T.ShaderMaterial() } },
+    },
+    new T.Texture(),
+  )
+  scene.updateMatrixWorld()
+  const surfaces = new ObjectBVH(scene)
+  const ray = new T.Raycaster()
+  const cameras = Array.from({ length: 10 }, (_, i) => {
+    const c = new T.PerspectiveCamera(55, 1280 / 950, 0.12, 2500)
+    const z = view.z + 0.15 * i
+    assert.ok(walkable(view.x, z))
+    c.position.set(view.x, 1.72, z)
+    c.rotation.set(view.pitch * rad, -view.yaw * rad, 0, 'YXZ')
+    c.updateMatrixWorld()
+    return c
+  })
+  function hit(c, x, y) {
+    ray.setFromCamera(new T.Vector2(x / 640 - 1, 1 - y / 475), c)
+    const h = surfaces.raycast(ray).sort((a, b) => a.distance - b.distance)[0]
+    const a = h?.object.geometry.attributes.cladding
+    if (!a || !a.getY(h.instanceId)) return
+    const n = h.face.normal
+    if (Math.abs(n.y) > 0.1 || n.x * a.getZ(h.instanceId) + n.z * a.getW(h.instanceId) < 0) return
+    return h
+  }
+  return cameras.slice(1).map((next, i) => {
+    const row = []
+    for (let x = 14; x < 1270; x += 21)
+      for (let y = 16; y < 940; y += 21) {
+        const h = hit(cameras[i], x, y)
+        if (!h) continue
+        const v = h.point.clone().project(next)
+        const u = 640 * (1 + v.x),
+          w = 475 * (1 - v.y)
+        if (u < 8 || u > 1272 || w < 8 || w > 942) continue
+        const clear = (cam, s, t) =>
+          [
+            [-4, -4],
+            [4, -4],
+            [-4, 4],
+            [4, 4],
+          ].every(([dx, dy]) => {
+            const q = hit(cam, s + dx, t + dy)
+            return q?.instanceId === h.instanceId && q.face.normal.dot(h.face.normal) > 0.99
+          })
+        if (clear(cameras[i], x, y) && clear(next, u, w)) row.push([x, y, u, w])
+      }
+    assert.ok(row.length > 100)
+    return row
+  })
+}
 const server = await createServer({ server: { host: '127.0.0.1', hmr: false, watch: null } })
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
@@ -21,41 +88,79 @@ try {
     }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'garden.html')
-  const samples = await page.evaluate(async () => {
-    const canvas = document.querySelector('canvas')
-    const draw = await (await import('/src/world.ts')).world(canvas)
-    const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-    read.canvas.width = 1280
-    read.canvas.height = 950
-    const frame = (z) => {
-      draw({ x: 52.45, z, y: 1.72, yaw: 65, pitch: -4 }, 0)
-      read.drawImage(canvas, 0, 0)
-      return read.getImageData(0, 0, 1280, 950).data
-    }
-    return Array.from({ length: 10 }, (_, i) => {
-      const z = 128.65 + i * 0.15
-      const a = frame(z),
-        b = frame(z + 0.0006),
-        c = frame(z)
-      let delta = 0,
-        returned = 0,
-        minimum = 255,
-        maximum = 0
-      for (let j = 1; j < a.length; j += 4) {
-        delta += Number(Math.abs(a[j] - b[j]) > 22)
-        returned = Math.max(returned, Math.abs(a[j] - c[j]))
-        minimum = Math.min(minimum, a[j])
-        maximum = Math.max(maximum, a[j])
+  const samples = await page.evaluate(
+    async ({ view: wall, pairs }) => {
+      const canvas = document.querySelector('canvas')
+      const draw = await (await import('/src/world.ts')).world(canvas)
+      const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      read.canvas.width = 1280
+      read.canvas.height = 950
+      const frame = (view, z) => {
+        draw({ ...view, z, y: 1.72 }, 0)
+        read.drawImage(canvas, 0, 0)
+        return read.getImageData(0, 0, 1280, 950).data
       }
-      return { z, percent: (400 * delta) / a.length, returned, range: maximum - minimum }
-    })
-  })
+      function luma(a, u, v) {
+        const x = Math.floor(u - 0.5),
+          y = Math.floor(v - 0.5)
+        const t = u - 0.5 - x,
+          r = v - 0.5 - y
+        const get = (i, j) => a[(j * 1280 + i) * 4 + 1]
+        const line = (j) => get(x, j) * (1 - t) + get(x + 1, j) * t
+        return line(y) * (1 - r) + line(y + 1) * r
+      }
+      let prior
+      return [{ x: 52.45, z: 128.65, yaw: 65, pitch: -4 }, wall].flatMap((view) =>
+        Array.from({ length: 10 }, (_, i) => {
+          const z = view.z + i * 0.15
+          const a = frame(view, z),
+            b = frame(view, z + 0.0006),
+            c = frame(view, z)
+          let delta = 0,
+            returned = 0,
+            minimum = 255,
+            maximum = 0
+          for (let j = 1; j < a.length; j += 4) {
+            delta += Number(Math.abs(a[j] - b[j]) > 22)
+            returned = Math.max(returned, Math.abs(a[j] - c[j]))
+            minimum = Math.min(minimum, a[j])
+            maximum = Math.max(maximum, a[j])
+          }
+          let residual = 0
+          if (view === wall) {
+            if (i) {
+              const diff = pairs[i - 1]
+                .map(([x, y, u, w]) => Math.abs(luma(prior, x, y) - luma(a, u, w)))
+                .sort((a, b) => a - b)
+              residual = diff[Math.floor(diff.length * 0.99)]
+            }
+            prior = a
+          }
+          return {
+            z,
+            wall: view === wall,
+            residual,
+            percent: (400 * delta) / a.length,
+            returned,
+            range: maximum - minimum,
+          }
+        }),
+      )
+    },
+    { view, pairs: wallPairs() },
+  )
+  assert.equal(samples.length, 20)
   assert.deepEqual(errors, [])
   console.table(samples)
   for (const s of samples) {
     assert.ok(s.range > 100, 'blank or low-contrast image')
     assert.ok(s.returned === 0, 'hysteresis at ' + s.z)
-    assert.ok(s.percent < 0.3, 'unstable pixels at ' + s.z)
+    if (s.wall) {
+      // M63 exposed grille and stair edges peak at .680% on this close
+      // route. Hold that bound and check the cladding over a 15 cm step.
+      assert.ok(s.percent < 0.68, 'foreground change at ' + s.z)
+      assert.ok(s.residual < 12, 'wall texture slipped at ' + s.z)
+    } else assert.ok(s.percent < 0.3, 'unstable pixels at ' + s.z)
   }
 } finally {
   await browser.close()

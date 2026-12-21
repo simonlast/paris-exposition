@@ -458,8 +458,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
-  trees.push(upstreamCrown, pomoneTree)
-  const allTrees = trees.concat(britishTrees, primaveraTrees)
+  trees.push(upstreamCrown)
+  // The ten individual garden trees beside the visitor paths carry
+  // modelled twigs. The massed rows retain their permanent sprays.
+  const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
+  const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark) => {
     const plant = standards(scene, material, bark)

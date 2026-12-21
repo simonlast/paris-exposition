@@ -23,7 +23,7 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   const advance = grove(
     scene,
     { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
-    [pomoneTree],
+    [{ ...pomoneTree, garden: true }],
   )
   const frustum = new T.Frustum()
   for (const plane of frustum.planes) plane.constant = 1000

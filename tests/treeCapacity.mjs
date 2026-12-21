@@ -1,108 +1,67 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { britishTrees } from '../src/britainGarden.ts'
+import { pomoneTree } from '../src/pomoneSeats.ts'
+import { primaveraTrees } from '../src/primaveraSites.ts'
 
-// Query every joint once on the actual seeded district. Each 10 m square
-// is covered from its centre at y=6. Height and tilt can only reduce the
-// number of joints selected by a 10 m or 16 m horizontal disk.
-// Staggered terminal shoots can be in a different cell from a nearby
-// permanent spray. Visit all cells touching their woody support.
+// Find each independently planted tree by the location of its bole, then
+// recover actual shoot anchors from each mesh without using the joint list.
 export function checkShootCapacity(scene, advanceTrees) {
-  const core = scene.children.filter((m) => m.geometry?.hasAttribute('fromStem'))
-  const shoots = scene.children.filter((m) => m.material?.defines?.DETAILS)
-  const matrix = new T.Matrix4(),
-    p = new T.Vector3()
-  const cells = new Map()
-  const cell = (x) => Math.floor(x / 10) * 10 + 5
-  let reach = 0,
-    expected = 0
-  for (const mesh of core) {
-    const { position, fromStem, bend, uv } = mesh.geometry.attributes
-    const roots = []
-    for (let i = 0; i < position.count; i++) {
-      if (bend.getW(i) || uv.getX(i) % 0.5 > 0.2 || !p.fromBufferAttribute(fromStem, i).lengthSq())
-        continue
-      roots.push(new T.Vector3().fromBufferAttribute(position, i).sub(p))
-    }
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix)
-      const box = mesh.geometry.boundingBox.clone().applyMatrix4(matrix)
-      for (let x = cell(box.min.x); x <= cell(box.max.x); x += 10)
-        for (let z = cell(box.min.z); z <= cell(box.max.z); z += 10)
-          cells.set(x + ',' + z, new T.Vector3(x, 6, z))
-      for (const root of roots) {
-        p.copy(root).applyMatrix4(matrix)
-        assert.ok((p.y - 6) ** 2 + 2 * 5 ** 2 < 10 ** 2, 'Tree exceeds census height')
-        reach = Math.max(reach, Math.hypot(p.x - matrix.elements[12], p.z - matrix.elements[14]))
-        expected++
-      }
-    }
-  }
-  assert.ok(reach + 16 < 24, 'Tree root cull could hide a nearby shoot')
-  let expectedTips = 0
-  // One root per fine woody fork, using the same first ring mark as
-  // treeShoots.test. The full instancing capacity equals the site count.
-  for (const mesh of scene.children) {
-    const attrs = mesh.geometry?.attributes
-    if (!mesh.isInstancedMesh || !attrs?.bend || attrs.fromStem || mesh.material.defines?.DETAILS)
-      continue
-    const { bend, position, uv } = attrs
-    for (let i = 0; i < bend.count; i++) {
-      if (!bend.getX(i) && !bend.getY(i) && !bend.getZ(i)) continue
-      if (
-        uv.getX(i) > 0.5 &&
-        uv.getX(i) < 0.52 &&
-        uv.getY(i) < 0.02 &&
-        position.getY(i) - bend.getY(i) < 6.4
-      )
-        expectedTips += mesh.instanceMatrix.count
-    }
-  }
+  const sites = [pomoneTree, ...britishTrees, ...primaveraTrees]
+  const layer = scene.children.filter((m) => m.geometry?.hasAttribute('bend') && m.isInstancedMesh)
+  const shoots = layer.filter((m) => m.material.defines?.DETAILS)
   const all = new T.Frustum()
   for (const plane of all.planes) plane.constant = 1e4
-  const peaks = shoots.map(() => 0),
-    counts = shoots.map(() => new Map())
-  // Every eye is within sqrt(2) m of a 2 m grid point. Grow the query
-  // disk by that much to cover all eye positions between samples.
-  let total = 0,
-    terminals = 0
-  for (const eye of cells.values()) {
-    advanceTrees(0, eye, all)
-    shoots.forEach((mesh, k) => {
-      const terminal = mesh.material.defines.TERMINAL
-      const r = (terminal ? 10 : 16) + Math.SQRT2
-      const c = counts[k]
-      for (let i = 0; i < mesh.count; i++) {
+  advanceTrees(0, new T.Vector3(), all)
+  const key = (p, tip) => ({ tip, root: p.clone() })
+  const matrix = new T.Matrix4(),
+    p = new T.Vector3(),
+    offset = new T.Vector3()
+  const capture = () =>
+    shoots.flatMap((mesh) => {
+      assert.equal(mesh.count, mesh.instanceMatrix.count, 'Every reserved slot must be filled')
+      return Array.from({ length: mesh.count }, (_, i) => {
         mesh.getMatrixAt(i, matrix)
-        const { x, z } = p.setFromMatrixPosition(matrix)
-        if (cell(x) !== eye.x || cell(z) !== eye.z) continue
-        if (terminal) terminals++
-        else total++
-        for (let u = Math.ceil((x - r) / 2); u <= (x + r) / 2; u++) {
-          const dz = Math.sqrt(r * r - (x - 2 * u) ** 2)
-          for (let v = Math.ceil((z - dz) / 2); v <= (z + dz) / 2; v++) {
-            const key = u + ',' + v
-            const n = (c.get(key) ?? 0) + 1
-            c.set(key, n)
-            peaks[k] = Math.max(peaks[k], n)
-          }
-        }
-      }
+        return key(p.setFromMatrixPosition(matrix), mesh.name === 'Terminal leaves')
+      })
     })
+  const expected = []
+  for (const m of layer) {
+    if (shoots.includes(m)) continue
+    const { bend, uv, fromStem, position } = m.geometry.attributes
+    const tip = !fromStem
+    for (let i = 0; i < m.count; i++) {
+      m.getMatrixAt(i, matrix)
+      const { x, z } = p.setFromMatrixPosition(matrix)
+      if (!sites.some((t) => Math.abs(t.x - x) < 1e-4 && Math.abs(t.z - z) < 1e-4)) continue
+      for (let j = 0; j < position.count; j++) {
+        offset.fromBufferAttribute(fromStem ?? bend, j)
+        if (!offset.lengthSq()) continue
+        if (tip) {
+          if (!(uv.getX(j) > 0.5 && uv.getX(j) < 0.52 && uv.getY(j) < 0.02)) continue
+        } else if (bend.getW(j) || uv.getX(j) % 0.5 > 0.2 || uv.getY(j) % 0.5 > 0.05) continue
+        p.fromBufferAttribute(position, j).sub(offset)
+        if (tip && p.y >= 6.4) continue
+        expected.push(key(p.applyMatrix4(matrix), tip))
+      }
+    }
   }
-  assert.equal(terminals, expectedTips, 'Fine woody fork and terminal census disagree')
-  assert.ok(expected > 0 && terminals > 0 && shoots.length)
-  assert.equal(total, expected, 'Permanent spray and shoot census disagree')
-  shoots.forEach((m, i) =>
-    assert.ok(peaks[i] <= m.instanceMatrix.count, 'Potential shoot overflow ' + peaks[i]),
-  )
+  assert.equal(sites.length, 10)
+  assert.equal(expected.length, 602)
+  const first = capture()
+  for (const { root, tip } of first) {
+    const i = expected.findIndex((e) => e.tip === tip && e.root.distanceToSquared(root) < 1e-8)
+    assert.ok(i >= 0, 'Detached shoot at ' + root.toArray())
+    expected.splice(i, 1)
+  }
+  assert.equal(expected.length, 0)
+  for (const d of [12, 75, 880]) {
+    advanceTrees(0, new T.Vector3(d, 1.62, d), all)
+    assert.deepEqual(capture(), first)
+  }
   console.log(
     'Tree joints',
-    total,
-    'terminal',
-    terminals,
-    'peak bounds',
-    peaks,
-    'maximum reach',
-    reach.toFixed(3),
+    first.length,
+    shoots.map((m) => m.count),
   )
 }

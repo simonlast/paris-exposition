@@ -5,6 +5,7 @@ import { lens } from '../tools/lens.mjs'
 export { lens }
 
 export function checkGalleryRoof(scene) {
+  checkFirstWestPair(scene)
   const ray = new T.Raycaster()
   const hit = () => ray.intersectObjects(scene.children, false)[0]?.point
   const delza = lens('A45530')
@@ -290,5 +291,74 @@ export function checkGalleryRoof(scene) {
       peaks.every((x, j) => Math.abs(x - marks[j]) <= 10),
       'Check DELZA cuts at row ' + y,
     )
+  }
+}
+// A47154. Follow the visible lower lip just behind its arris, projecting
+// actual triangle hits. Check its spacing independently on the river side.
+function checkFirstWestPair(scene) {
+  const casts = scene.children.filter(
+    (o) => o.layers.isEnabled(2) && o.geometry?.type === 'ExtrudeGeometry',
+  )
+  const ray = new T.Raycaster()
+  ray.layers.set(2)
+  const up = new T.Vector3(0, 1, 0)
+  for (const side of [-1, 1]) {
+    const street = side > 0
+    const x = street ? -8.5 : -14
+    const points = Array.from({ length: 169 }, (_, i) => {
+      ray.set(new T.Vector3(x + side * 0.08695, 5.91, 17.43 + (i - 84) * 0.05), up)
+      const hit = ray.intersectObjects(casts, false)[0]
+      assert.ok(hit, 'Open west coping')
+      return hit.point
+    })
+    const lower = (a, b) => (a.y < b.y ? a : b)
+    const p = points.slice(0, 84).reduce(lower),
+      q = points.slice(85).reduce(lower)
+    assert.ok(Math.abs(q.z - p.z - 4.1) < 0.22 && Math.abs(q.y - p.y) < 0.03)
+    const camera = lens(street ? 'A47154' : '751')
+    const edge = points.map((v) => v.project(camera)).sort((a, b) => a.x - b.x)
+    if (!street) {
+      // Rol 751. The two low points lie near x4125 and x4335.
+      const lo = (a, b) => (a.y < b.y ? a : b)
+      const span = (edge.slice(85).reduce(lo).x - edge.slice(0, 84).reduce(lo).x) * 4235
+      assert.ok(Math.abs(span - 210) < 16)
+      continue
+    }
+    let sum = 0
+    const marks = [
+      [1026, 870],
+      [1044, 881],
+      [1065, 887],
+      [1080, 888],
+      [1095, 886],
+      [1110, 880],
+      [1125, 872],
+      [1140, 862],
+      [1155, 848],
+      [1170, 832],
+      [1185, 811],
+      [1200, 786],
+      [1253, 820],
+      [1268, 824],
+      [1283, 827],
+      [1298, 828],
+      [1313, 826],
+      [1328, 823],
+      [1343, 817],
+      [1358, 809],
+      [1373, 800],
+      [1388, 789],
+      [1403, 775],
+    ]
+    for (const [u, v] of marks) {
+      const a = u / 1280 - 1
+      const j = edge.findIndex((p) => p.x > a)
+      assert.ok(j > 0)
+      const l = edge[j - 1],
+        r = edge[j]
+      const y = l.y + ((r.y - l.y) * (a - l.x)) / (r.x - l.x)
+      sum += ((1 - y) * 950 - v) ** 2
+    }
+    assert.ok(Math.sqrt(sum / marks.length) < 9, 'A47154 west coping')
   }
 }

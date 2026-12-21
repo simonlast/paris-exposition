@@ -15,3 +15,5 @@ A low barrier and open entrance fit both views better than a frontal sheet of gl
 [Recess study](../bridge-survey/siegel/README.md) · [Mirror rays](../bridge-survey/siegel/optics.md) · [Model](../../src/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback H02 and H09](../../FEEDBACK.md)
 
 Inspect from inside the recess as well as the street. The suspended letters must reflect behind the viewer and stay connected under lateral motion. Do not use the oblique view to grade hidden right-hand stock.
+
+The [paired coping](../west-coping.md) now follows the shorter pitch seen across the two bays. Keep the exposure of the relief separate from the measured roof profile. The low points of the lip, socket centres and visible edge on the river side give independent checks.

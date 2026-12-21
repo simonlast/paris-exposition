@@ -47,9 +47,12 @@ try {
       matrix = new T.Matrix4()
     const rows = []
     const shift = { value: 0 }
-    for (const [form, angle] of [0.48, 2.56, 4.89].entries()) {
+    const samples = [true, false].flatMap((garden) =>
+      [0.48, 2.56, 4.89].map((angle, form) => ({ garden, angle, form })),
+    )
+    for (const { garden, angle, form } of samples) {
       const scene = new T.Scene()
-      const advance = grove(scene, maps, [{ x: 0, z: 0, width: 0.93, height: 12, angle }])
+      const advance = grove(scene, maps, [{ garden, x: 0, z: 0, width: 0.93, height: 12, angle }])
       // Write 1 to green for each surviving sample. Looking at alpha
       // directly would square a partial alpha-to-coverage transition.
       // Red counts visible fragments over 2 cm from their modelled position.
@@ -156,6 +159,7 @@ try {
           let last = first,
             travel = 0
           const row = {
+            garden,
             form,
             side,
             near,
@@ -211,17 +215,16 @@ try {
       ),
     ),
   )
-  assert.equal(rows.length, 24)
+  assert.equal(rows.length, 48)
   // Measure occupied-area exchange across 25 cm and the full travel range.
   for (const r of rows) {
-    const id = 'form ' + r.form + ' side ' + r.side + (r.near ? ' near' : ' far')
+    const id = [r.garden ? 'garden' : 'park', r.form, r.side, r.near ? 'near' : 'far'].join(' ')
     assert.equal(r.drift, 0, id + ' visible displacement')
     assert.ok(r.locked < 0.01, id + ' unstable locked projection')
     assert.ok(r.parallax > (r.near ? 5 : 0.1), id + ' missing perspective movement')
-    // Small steps can still accumulate into a disappearing crown. Bound the
-    // whole exchange and require invariant far coverage along the entire path.
-    assert.ok(r.total < (r.near ? 6 : 0.01), id + ' cumulative change ' + r.total)
-    assert.ok(r.step < (r.near ? 1.5 : 0.01), id + ' peak at ' + r.at)
+    // Small steps can still accumulate into a disappearing crown.
+    assert.ok(r.total < 0.01, id + ' cumulative change ' + r.total)
+    assert.ok(r.step < 0.01, id + ' peak at ' + r.at)
     assert.ok(r.high < 0.9 && r.local < 6, id + ' upper crown or square-metre coverage jump')
     assert.ok(r.reversal < (r.near ? 8 : 3), id + ' excessive repeated change')
     assert.ok(r.excess < (r.near ? 1.8 : 0.8), id + ' change beyond perspective')

@@ -199,9 +199,11 @@ test('Trunk ground sections agree with the indirect light footprint and fit the 
   }
 })
 
-test('All leaf stalks meet their supporting branch even halfway through the close detail fade', () => {
+test('All original leaf stalks meet their supporting branches at full and half stem offsets', () => {
   const { scene } = plot([0.11, 2.56, 5.23].map((angle) => ({ ...sample(0, 0), angle })))
-  for (const { geometry: g, castShadow } of scene.children.filter((m) => !m.material.defines.DETAILS)) {
+  for (const { geometry: g, castShadow } of scene.children.filter(
+    (m) => !m.material.defines.DETAILS && m.name !== 'Lower lateral sprays',
+  )) {
     const { position: p, uv, bend } = g.attributes
     const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
     for (const t of [0, 0.5]) {
@@ -271,5 +273,62 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
           p.toArray().join(','),
         )
     }
+  }
+})
+
+test('Each lower spray on the ordinary trees touches wood and shares only the ordinary transforms', () => {
+  const all = new T.Frustum()
+  for (const plane of all.planes) plane.constant = 1e4
+  for (const angle of [0.11, 2.56, 5.23]) {
+    const { scene, advance } = plot([
+      { ...sample(0, -10), angle, garden: true },
+      { ...sample(4, -16), angle },
+      { ...sample(-4, 23), angle },
+    ])
+    advance(0, new T.Vector3(), all)
+    const lower = scene.children.find((m) => m.name === 'Lower lateral sprays' && m.count)
+    const parent = scene.children.find((m) => m !== lower && m.instanceMatrix === lower.instanceMatrix)
+    assert.equal(lower.count, 2)
+    assert.equal(parent.count, 3)
+    assert.deepEqual(
+      [12, 28, 44].map((i) => parent.instanceMatrix.array[i]),
+      [4, -4, 0],
+    )
+    const read = (a, i) => new T.Vector3().fromBufferAttribute(a, i)
+    const wood = []
+    for (const m of scene.children.filter((m) => m.count && (m.castShadow || m === parent))) {
+      const { uv, position } = m.geometry.attributes
+      const isRing = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
+      let last
+      for (let i = 0; i < position.count;) {
+        if (!isRing(i)) {
+          i++
+          continue
+        }
+        let j = i + 1
+        while (j < position.count && isRing(j) && uv.getX(j) > uv.getX(j - 1)) j++
+        const center = new T.Vector3()
+        for (let k = i; k < j - 1; k++) center.add(read(position, k))
+        center.divideScalar(j - i - 1)
+        if (last && uv.getY(i) > uv.getY(i - 1) && last.end === i)
+          wood.push(new T.Line3(last.center, center))
+        last = { center, end: j }
+        i = j
+      }
+    }
+    const { position: p, bend } = lower.geometry.attributes
+    assert.ok(p.count >= 6 * 20)
+    for (let i = 0; i < p.count; i += 6) {
+      const root = read(p, i).lerp(read(p, i + 1), 0.5)
+      assert.equal(bend.getW(i) + bend.getW(i + 1), 0)
+      assert.ok(
+        wood.some(
+          (l) => l.closestPointToPoint(root, true, new T.Vector3()).distanceToSquared(root) < 1e-8,
+        ),
+        'Floating lateral ' + root.toArray(),
+      )
+    }
+    advance(0, new T.Vector3(100, 50, 0), all)
+    assert.equal(lower.count, 2)
   }
 })

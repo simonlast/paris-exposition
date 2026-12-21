@@ -110,7 +110,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  assert.ok(Math.abs(substrate - 18.6007) < 0.001)
+  // 120 outlines after tracing the step across the diagonal. Projected m².
+  assert.ok(Math.abs(substrate - 18.66305) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -653,6 +654,13 @@ test('A47152S and A47153S · exposed ridges and the narrow diagonal below the ri
     [498.5, 195.5, false],
     [428.7, 180, true],
     [477, 170, true],
+    // Right return starts above the lower bow. A continuous arch
+    // would cross the upright group at y210 and the slants at y239.
+    [327, 199, true],
+    [369, 186, true],
+    [392, 200, true],
+    [421, 223, true],
+    [444, 248, true],
   ]) {
     const target = new T.Vector3(x / 100 - 2.67, 8.55 - y / 100, metal ? 7.063 : 7.049)
     const ray = new T.Raycaster(eye, target.applyMatrix4(hall.matrixWorld).sub(eye).normalize())
@@ -689,6 +697,21 @@ test('A47152S · alternating folds above and beside the heart clear the leading'
     [345.5, 144.5, 346, 134],
     [352, 141, 352.5, 131],
     [301, 173.5, 305, 174],
+    // Seven upright cuts, then the separate stepped fields and return.
+    [353.5, 205.5, 353.5, 210],
+    [356.5, 205, 357, 213],
+    [360, 205.5, 360.5, 215],
+    [363.5, 207, 364, 216.5],
+    [367, 207.5, 367.5, 217],
+    [370.5, 207, 371, 216],
+    [374, 206, 374.5, 215],
+    [397, 238, 403, 247],
+    [403, 234, 409, 243],
+    [341.5, 249, 341.5, 256],
+    [349.5, 262, 355.5, 264],
+    [379, 261.5, 384, 262],
+    [438, 275.5, 437, 283],
+    [458.5, 207, 456.5, 213.5],
   ]) {
     for (const t of [0.2, 0.8]) {
       const u = x + t * (X - x)
@@ -923,4 +946,69 @@ test('Pomone · never feed the shared entrance cube into its own capture', () =>
     assert.equal(shader.uniforms.useGallery.value, visible && !active)
   }
   target.dispose()
+})
+
+test('A47152S · flat gold field on the exposed faces, plain interior and caps', async () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const attr = wall.geometry.getAttribute('cladding')
+  assert.equal(attr.count, wall.count)
+  const matrix = new T.Matrix4()
+  for (let i = 0; i < wall.count; i++) {
+    wall.getMatrixAt(i, matrix)
+    if (attr.getY(i) > 0) {
+      assert.ok(attr.getY(i) <= 1)
+      const [x, y, z] = new T.Vector3().setFromMatrixPosition(matrix).toArray()
+      const h = new T.Vector3().setFromMatrixScale(matrix).y
+      assert.ok(y - h / 2 >= 1.419 && y + h / 2 <= 9.461, 'pigment outside the tiled storeys')
+      if (Math.abs(x) < 0.1 && z > 6.5 && z < 7)
+        assert.equal(attr.getW(i), 1, 'exclude the inside face of the front wall')
+    }
+  }
+  const m = matches.find((m) => m.id === 'A47152S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  const { PNG } = await import('pngjs')
+  const { readFileSync } = await import('node:fs')
+  const { data, width, height } = PNG.sync.read(
+    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+  )
+  let accents = 0
+  for (let i = 0; i < data.length; i += 4) if (data[i] > 150) accents++
+  assert.ok(accents > 0.035 * width * height && accents < 0.085 * width * height, 'sparse gold accents')
+  function mark(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const first = ray.intersectObjects(hall.children)[0]
+    assert.ok(
+      first.object === wall && attr.getY(first.instanceId) > 0,
+      'missing flat tile at ' + x + ', ' + y,
+    )
+    wall.getMatrixAt(first.instanceId, matrix)
+    const n = first.face.normal.clone().transformDirection(matrix)
+    const p = hall.worldToLocal(first.point)
+    const u = (p.x * n.z - p.z * n.x + attr.getX(first.instanceId)) / 2.94
+    const v = -p.y / 2.94
+    let peak = 0
+    // Require a pigment stroke within 3.5 cm of the measured axis.
+    const r = Math.round((width * 0.035) / 2.94)
+    for (let j = -r; j <= r; j++)
+      for (let i = -r; i <= r; i++) {
+        const ix = (Math.round((u - Math.floor(u)) * width) + width + i) % width
+        const iy = (Math.round((v - Math.floor(v)) * height) + height + j) % height
+        peak = Math.max(peak, data[4 * (iy * width + ix)])
+      }
+    assert.ok(peak > 150, 'no strong accent near ' + x + ', ' + y)
+    return p.y
+  }
+  const pitch = mark(1886, 1020) - mark(1887, 1406)
+  assert.ok(Math.abs(pitch - 2.94) < 0.05)
+  mark(760, 1102)
+  mark(1655, 1213)
+  mark(1553, 1292)
+  mark(2110, 1094)
 })

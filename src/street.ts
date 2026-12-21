@@ -14,6 +14,7 @@ import {
   archRelief,
 } from './galleryOrnament.ts'
 import { pairedShop, pairOffset } from './westShops.ts'
+import { registerBacking } from './renderer/staticBatches'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
@@ -45,6 +46,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       mat: T.Material
       matrix: T.Matrix4[]
       colors: T.Color[]
+      support?: { frame: T.Matrix4; wall: T.Box3 }
       cut?: readonly [number, number]
     }
   >()
@@ -83,7 +85,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     row.colors.push(new T.Color(c))
   }
   function flush() {
-    for (const { shape, mat, matrix, colors, cut } of rows.values()) {
+    for (const { shape, mat, matrix, colors, cut, support } of rows.values()) {
       const lit = facade && !mat.transparent
       const mesh = new T.InstancedMesh(lit ? shape.clone() : shape, mat, matrix.length)
       if (lit) mesh.name = shopField.name
@@ -95,6 +97,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       mesh.receiveShadow = true
       mesh.castShadow = !mat.transparent && shape !== bead
       scene.add(mesh)
+      if (support) registerBacking(mesh, support.frame, support.wall)
       if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)
     }
   }
@@ -109,11 +112,19 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     z: number,
     scale?: T.Vector3,
     cut?: readonly [number, number],
+    wall?: T.Box3,
   ) {
     const matrix = new T.Matrix4().makeTranslation(x, y, z)
     if (scale) matrix.scale(scale)
     matrix.premultiply(base)
-    rows.set('piece:' + rows.size, { shape, mat, matrix: [matrix], colors: [new T.Color(c)], cut })
+    rows.set('piece:' + rows.size, {
+      shape,
+      mat,
+      matrix: [matrix],
+      colors: [new T.Color(c)],
+      cut,
+      support: wall ? { frame: base.clone(), wall } : undefined,
+    })
   }
   return { at, put, panelAt, flush }
 }
@@ -217,6 +228,32 @@ const fields = [0, 0.34, 0.81, 1.34].map((fall) => ({
 }))
 const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
 const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
+// Native rows through Siégel and Becker in A47154, and their paired
+// mouldings on the river face in 751. The two sags are ~4.1 m apart,
+// inside the piers. All three profiles share a cusp and rise separately.
+const firstWest = galleryAt(1, -1).piers
+const westMid = (firstWest[0] + firstWest[1]) / 2
+const westHalf = westMid - firstWest[0] - 0.65
+const westCentre = 2.05
+function pairedBand(low: number, curvature: number) {
+  return Array.from({ length: 65 }, (_, i) => {
+    const x = westHalf * (i / 32 - 1)
+    return new T.Vector2(x, low + curvature * (Math.abs(x) - westCentre) ** 2)
+  })
+}
+// The lintel still steps with each jamb. Seat the wall four millimetres
+// into the 3.758 m returns below. Both faces take their step at midspan
+// of this pair in the same world direction.
+const southEnd = deck(0, (westMid + firstWest[1]) / 2) + 3.754
+const northEnd = deck(0, (firstWest[0] + westMid) / 2) + 3.754
+const doubleWall = casting(pairedBand(6.74, 0.112), [
+  new T.Vector2(-westHalf, southEnd),
+  new T.Vector2(0, southEnd),
+  new T.Vector2(0, northEnd),
+  new T.Vector2(westHalf, northEnd),
+])
+const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
+const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 const wave = new T.TubeGeometry(
   new T.CatmullRomCurve3(
     Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
@@ -337,11 +374,30 @@ function block(
       at(x + (east ? eastFront : 0), deck(0, z) + offset, z, (dir * Math.PI) / 2, width / 5.75)
     // Maintain the same inner plane as the other bays behind the raised face.
     const depth = 0.74 + (east ? eastFront : 0)
-    place(-fall)
-    put(shape, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
-    put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
-    put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
-    lights(2.74, 5.916, 0.691, 13)
+    if (side < 0 && sign > 0 && pair === 0) {
+      if (index === 0) {
+        at(x, 0, westMid, Math.PI / 2)
+        put(doubleWall, stucco, wall, 0, 0, (-dir * depth) / 2, 1, 1, depth)
+        at(x, 0, westMid, (dir * Math.PI) / 2)
+        put(doubleCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
+        put(doubleLip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
+        // About 0.19–0.20 m between lights in both photographs.
+        for (let j = 0; j < 23; j++) {
+          const u = (j + 0.5) * 0.194
+          const h = 6.48 + 0.126 * (u - westCentre) ** 2
+          for (const k of both) {
+            put(socket, bronze, 0x706050, k * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
+            put(bead, stone, ivory, k * u, h, 0.13, 0.023, 0.032, 0.023)
+          }
+        }
+      }
+    } else {
+      place(-fall)
+      put(shape, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
+      put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
+      put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
+      lights(2.74, 5.916, 0.691, 13)
+    }
     place()
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
@@ -352,7 +408,12 @@ function block(
       const cut = side < 0 ? westCuts[pair] : undefined
       const y =
         5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
-      b.panelAt(panel, m.fold, ivory, dx, y, 0.003, castSize, cut)
+      // Inscribe a rectangle in the uncut field between the lower
+      // horizontal edge and the lowest point of the upper arc.
+      const backing = !cut
+        ? new T.Box3(new T.Vector3(-2.85, 3.79, -depth), new T.Vector3(2.85, 6.09, -0.003))
+        : undefined
+      b.panelAt(panel, m.fold, ivory, dx, y, 0.003, castSize, cut, backing)
       if (cut) {
         put(upperReturns[pair], stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)
         if (pair === 1) put(lowerReturn, stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)

@@ -45,7 +45,9 @@ try {
       foliageLoadMs: loaded - start,
       barkSubmitMs: submitted - loaded,
     }
-    const advance = grove(scene, maps, [{ x: 0, z: -6.8, width: 0.93, height: 12, angle: 2.56 }])
+    const advance = grove(scene, maps, [
+      { garden: true, x: 0, z: -6.8, width: 0.93, height: 12, angle: 2.56 },
+    ])
     const trees = scene.children.slice(),
       core = trees.find((m) => m.castShadow)
     const offsets = core.geometry.attributes.fromStem,
@@ -62,7 +64,7 @@ try {
     mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
     mirror.updateMatrixWorld()
     // Tight distant projection through the same side of the tree. A
-    // permanent upper spray must also keep its wind at retirement range.
+    // permanent upper spray must also keep its wind at long range.
     const far = mirror.clone()
     far.position.z = 46
     far.projectionMatrix.makePerspective(-0.135, 0.09, 0.19, 0.0775, 1, 75)

@@ -5,6 +5,7 @@ import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
+import goldURL from './pomoneGold.png?url'
 import courtURL from './court.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
 import { floorSky } from './renderer/floorSky.ts'
@@ -65,6 +66,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     landingSky,
     aisleSky,
     banner,
+    pomoneGold,
     court,
   ] = await Promise.all([
     createSoffitPaint(),
@@ -84,11 +86,14 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(landingSkyURL),
     loader.loadAsync(aisleSkyURL),
     loader.loadAsync(bannerURL),
+    loader.loadAsync(goldURL),
     loader.loadAsync(courtURL),
   ])
   banner.colorSpace = T.SRGBColorSpace
   banner.anisotropy = 8
   linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = landingSky.anisotropy = 8
+  pomoneGold.wrapS = pomoneGold.wrapT = T.RepeatWrapping
+  pomoneGold.anisotropy = 8
   painted.colorSpace = T.SRGBColorSpace
   painted.anisotropy = 8
   sky.wrapS = T.RepeatWrapping
@@ -313,6 +318,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     deckSky,
     landingSky,
     banner,
+    pomoneGold,
     court,
     satin,
     smudge,

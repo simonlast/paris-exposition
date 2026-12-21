@@ -1,7 +1,7 @@
 import sky from './treeSky.json' with { type: 'json' }
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
-import { packCanopy } from './treeGeometry.ts'
+import { branchGeometry, packCanopy } from './treeGeometry.ts'
 import { treeTemplate, type Joint, terminalID, pinHeight } from './treeTemplate.ts'
 import { shootGeometry, terminalGeometry } from './treeShoots.ts'
 import { closeCity } from './kit.ts'
@@ -41,12 +41,17 @@ export async function foliageTexture(renderer: T.WebGLRenderer) {
   return { atlas, blades, bark, slopes, surface }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
-export type Planting = { x: number; z: number; height: number; angle: number; width: number }
+export type Planting = {
+  x: number
+  z: number
+  height: number
+  angle: number
+  width: number
+  garden?: boolean
+}
 export const treeForm = (angle: number) =>
   T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
 export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
-const terminalReach = 10
-const terminalRange = '5.6,' + terminalReach.toFixed(1)
 export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slopes?: T.Texture) {
   const material = new T.MeshStandardMaterial({
     map: atlas,
@@ -84,21 +89,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
     treeCover = 1.;
     #ifdef LOWER
       if (showTwigs>0. && any(notEqual(fromStem,vec3(0.)))) treeCover=.64;
-    #elif defined(DETAILS)
-      vec3 root=instanceMatrix[3].xyz;
-      #ifdef TERMINAL
-        treeCover=1.-smoothstep(${terminalRange},distance(cameraPosition,root));
-      #else
-        treeCover=1.-smoothstep(9.4,16.,distance(cameraPosition,root));
-      #endif
-      // Each scanned blade retires as a unit. Order blades by stem and
-      // atlas cell. Their common support remains until the last blades go.
-      vec2 cell=floor(uv*6.);
-      float order=uv.x<.5 ? fract(dot(cell,vec2(.281,.597))+dot(root.xz,vec2(.391,.473))) : 0.;
-      const float span=0.6;
-      float start=order*(1.-span);
-      treeCover=smoothstep(start,start+span,treeCover);
-    #else
+    #elif !defined(DETAILS)
       if (any(notEqual(bend.xyz,vec3(0.))) && position.y-bend.y<${pinHeight}) treeCover=.77;
     #endif
     if(bend.w>0. && summerTime>0.) {
@@ -133,7 +124,6 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       .replace(
         '#include <map_fragment>',
         `
-      if (treeCover <= 0.) discard;
       #ifdef LOWER
         // Crossfade offset patches along the grain to break up repeated knots.
         bool wood=vMapUv.y < .5 && vMapUv.x>.5;
@@ -163,8 +153,6 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
     float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
     // Weight the edges of a spray below the stalk. Keep coverage fixed
     // in leaf coordinates so no dithering pattern follows the viewer.
-    float treeFactor=treeCover;
-    const float span=0.6;
     #ifdef DETAILS
       // A solitary blade can turn almost edge-on. Thinning it as early
       // as a whole cluster erases the final leaf from its twig.
@@ -174,10 +162,10 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       if(leaf) diffuseColor.a*=smoothstep(.115,.286,ratio);
       float edge = diffuseColor.a;
       diffuseColor.a=smoothstep(0.11,0.42,edge);
+      const float span=0.6;
       float order=.5*(1.-edge)+.5*fract(vMapUv.y*2.);
-      if(leaf) treeFactor=smoothstep(order*(1.-span),order*(1.-span)+span,treeCover);
+      if(leaf) diffuseColor.a*=smoothstep(order*(1.-span),order*(1.-span)+span,treeCover);
     #endif
-    diffuseColor.a *= treeFactor;
     if(diffuseColor.a==0.) discard;`,
       )
       .replace(
@@ -279,6 +267,55 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
+// Extra drooping sprays on the massed plantings. A short terminal
+// grows from the middle of the fine pin, the other sprays from the
+// established end of each branch. Different planes avoid holes when
+// looking along the face of the permanent leaf clusters.
+function undersides(joints: Joint[]) {
+  const { vertex, quad, count, finish, pin } = branchGeometry('fine')
+  const up = new T.Vector3(0, 1, 0)
+  for (const [i, { id, matrix }] of joints.entries()) {
+    const tip = id === terminalID
+    const root = new T.Vector3(0, 0, tip ? 0.57 : 0).applyMatrix4(matrix)
+    if (root.y > 5.4) continue
+    const forward = new T.Vector3(0, 0, 1).transformDirection(matrix)
+    const tangent = new T.Vector3(1, 0, 0).transformDirection(matrix)
+    const angle = 2.4 * i
+    tangent.applyAxisAngle(forward, angle)
+    const size = (tip ? 0.94 : 1.32) * 1.08 * (1 + 0.18 * Math.cos(angle))
+    const side = tangent.clone().applyAxisAngle(forward, 1.12)
+    const drift = Math.cos(2.7 * i)
+    const axis = forward.clone().addScaledVector(side, 0.32 * drift)
+    axis.y -= 0.25
+    axis.normalize()
+    const origin = i % 3 === 0 ? 0.5 : 0,
+      v0 = i % 3 === 2 ? 0 : 0.5
+    const start = count()
+    for (const t of [0, 0.49, 1]) {
+      const p = root.clone().addScaledVector(axis, t * size)
+      p.addScaledVector(up, size * t * (0.8 - t) * 0.38)
+      const spread = tangent.clone().applyAxisAngle(axis, 0.29 * t * drift)
+      for (const sign of [-1, 1]) {
+        const q = p.clone().addScaledVector(spread, sign * 0.39 * size)
+        const n = q.clone().addScaledVector(up, -5.67).normalize().addScaledVector(axis, 0.35)
+        n.addScaledVector(up, 0.26 + 0.4 * t).normalize()
+        // No relative offset from a replacement shoot on this layer.
+        pin.copy(q)
+        vertex(
+          q,
+          n,
+          origin + 0.2515 + 0.242 * sign,
+          v0 + 0.0165 + 0.477 * t,
+          0.43 + 0.24 * t + 0.08 * drift,
+          t * 0.68,
+        )
+      }
+    }
+    for (const k of [start, start + 2]) quad(k, k + 2, k + 1, k + 3)
+  }
+  return finish()
+}
+
 export function grove(
   scene: T.Scene,
   { atlas, blades: bladeAtlas, bark, slopes, surface }: FoliageTextures,
@@ -303,21 +340,14 @@ export function grove(
   const blades = foliageMaterial(bladeAtlas, clock)
   blades.normalMap = surface
   blades.defines = { ...blades.defines, DETAILS: 1 }
-  const terminal = foliageMaterial(bladeAtlas, clock)
-  terminal.normalMap = surface
-  terminal.defines = { ...terminal.defines, DETAILS: 1, TERMINAL: 1 }
-  // One extra draw for all terminal forks within 10 m. The three
-  // larger templates retain their existing 16 m radius and capacity.
-  const templates = [0, 1, 2, terminalID].map((f) => {
-    const tip = f === terminalID
-    const mesh = batch(tip ? terminalGeometry() : shootGeometry(f), tip ? 160 : 128)
-    mesh.layers.set(closeCity)
-    mesh.frustumCulled = false
-    mesh.material = tip ? terminal : blades
-    mesh.count = 0
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    return mesh
-  })
+  // These plantings carry individual leaves at every distance. Compose
+  // the fixed branch transforms once and size each batch from its census.
+  const size = new T.Vector3().setScalar(0.86)
+  const sources = [0, 1, 2, terminalID].map((id) => ({
+    shape: id === terminalID ? terminalGeometry() : shootGeometry(id),
+    entries: [] as { matrix: T.Matrix4; box: T.Box3 }[],
+    unders: undefined,
+  }))
   const exposure = atob(sky.exposure)
   let offset = 0
   function light(g: T.BufferGeometry) {
@@ -329,18 +359,31 @@ export function grove(
     const joints: Joint[] = []
     const skeleton = light(treeTemplate(form, joints)),
       shoots = light(treeTemplate(form, joints, true))
+    const unders = undersides(joints)
     const blocks = new Map<string, T.Matrix4[]>()
     const bounds = staticBatches()
-    const sites = rows.map(({ x, z, height, width, angle }) => {
+    const sites = rows.map(({ x, z, height, width, angle, garden }) => {
       const h = height / 12
       const m = new T.Matrix4()
         .makeRotationY(angle)
         .scale(new T.Vector3(h * width, h, h * treeDepth(angle)))
         .setPosition(x, 0, z)
+      if (garden) {
+        for (const { id, matrix: local } of joints) {
+          const source = sources[id]
+          const matrix = new T.Matrix4().multiplyMatrices(m, local).scale(size)
+          const box = source.shape.boundingBox!.clone().applyMatrix4(matrix).expandByScalar(0.1)
+          source.entries.push({ matrix, box })
+        }
+      }
       const key = Math.floor(x / 224) + ',' + Math.floor(z / 224)
       if (!blocks.has(key)) blocks.set(key, [])
       blocks.get(key)!.push(m)
-      return { m, box: shoots.boundingBox!.clone().applyMatrix4(m) }
+      return {
+        matrix: m,
+        box: shoots.boundingBox!.clone().union(unders.boundingBox!).applyMatrix4(m),
+        garden,
+      }
     })
     // Keep the core, including its cutout shadows, visible to every camera.
     for (const instances of blocks.values()) {
@@ -350,47 +393,52 @@ export function grove(
       mesh.castShadow = true
       bounds(mesh)
     }
-    const fine = batch(shoots, rows.length)
-    fine.layers.set(closeCity)
-    fine.frustumCulled = false
-    fine.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    return { fine, sites, joints }
+    // Keep ordinary sites first so the side shoots can share this matrix buffer.
+    return {
+      shape: shoots,
+      entries: sites.sort((a, b) => Number(!!a.garden) - Number(!!b.garden)),
+      unders,
+    }
   })
   if (offset !== exposure.length) throw Error('Rebake trees with node tools/crownSky.mjs')
-  // Fit extra close leaves inside the persistent sprays, keeping each stem origin.
-  const size = new T.Vector3().setScalar(0.86)
-  const joint = new T.Matrix4(),
-    loc = new T.Vector3(),
-    bound = new T.Box3()
-  const advance = (seconds: number, eye: T.Vector3, frustum: T.Frustum) => {
-    clock.value = seconds
-    for (const mesh of templates) mesh.count = 0
-    for (const { fine, sites, joints } of layers) {
-      fine.count = 0
-      for (const { m, box } of sites) {
-        const dx = m.elements[12] - eye.x,
-          dz = m.elements[14] - eye.z
-        if (frustum.intersectsBox(box)) fine.setMatrixAt(fine.count++, m)
-        // Test each stem independently of the fine-layer frustum.
-        // The shoot census bounds each horizontal offset below 8 m.
-        if (dx * dx + dz * dz > 24 * 24) continue
-        for (const entry of joints) {
-          joint.multiplyMatrices(m, entry.matrix).scale(size)
-          loc.setFromMatrixPosition(joint)
-          const range = entry.id === terminalID ? terminalReach : 16
-          if (loc.distanceToSquared(eye) >= range * range) continue
-          const mesh = templates[entry.id]
-          bound.copy(mesh.geometry.boundingBox!).applyMatrix4(joint).expandByScalar(0.1)
-          if (!frustum.intersectsBox(bound)) continue
-          if (mesh.count >= mesh.instanceMatrix.count)
-            throw Error('Shoot density exceeds tree batch capacity')
-          mesh.setMatrixAt(mesh.count++, joint)
-        }
-      }
-      fine.visible = fine.count > 0
-      if (fine.visible) fine.instanceMatrix.needsUpdate = true
+  // Only the eye sees extra foliage. Cull shoots by their complete
+  // wind-padded bounds, even when the parent branch is out of frame.
+  const batches = [...layers, ...sources].map((layer, i) => {
+    const { shape, entries } = layer
+    const mesh = batch(shape, entries.length)
+    if (i >= layers.length) mesh.material = blades
+    if (i - layers.length === terminalID) mesh.name = 'Terminal leaves'
+    mesh.layers.set(closeCity)
+    mesh.frustumCulled = false
+    // Three uses the sphere to sort opaque draws even with culling off.
+    // A lazily computed sphere would remember only the first visible subset
+    // and change which leaf wins a depth tie in later photographs.
+    const extent = new T.Box3()
+    for (const entry of entries) extent.union(entry.box)
+    mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    let extra: T.InstancedMesh | undefined
+    if (layer.unders) {
+      extra = batch(layer.unders, 0)
+      extra.layers.set(closeCity)
+      extra.name = 'Lower lateral sprays'
+      extra.frustumCulled = false
+      extra.instanceMatrix = mesh.instanceMatrix
+      extra.boundingSphere = mesh.boundingSphere
     }
-    for (const mesh of templates) {
+    return { mesh, entries, extra }
+  })
+  const advance = (seconds: number, _eye: T.Vector3, frustum: T.Frustum) => {
+    clock.value = seconds
+    for (const { mesh, entries, extra } of batches) {
+      mesh.count = 0
+      if (extra) extra.count = 0
+      for (const entry of entries) {
+        if (!frustum.intersectsBox(entry.box)) continue
+        mesh.setMatrixAt(mesh.count++, entry.matrix)
+        if (extra && !('garden' in entry && entry.garden)) extra.count++
+      }
+      if (extra) extra.visible = extra.count > 0
       mesh.visible = mesh.count > 0
       if (mesh.visible) mesh.instanceMatrix.needsUpdate = true
     }

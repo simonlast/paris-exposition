@@ -132,7 +132,58 @@ const rigid = new WeakSet<T.Mesh>()
 export function registerRigid(mesh: T.Mesh) {
   rigid.add(mesh)
 }
-type Batch = { mesh: T.Object3D; bounds: T.Box3; pose?: T.Matrix4; geometry?: T.BufferGeometry }
+// A relief is invisible from behind when every ray to its bounding box
+// enters a solid support. Work in the support frame (+Z out of the wall).
+// The box is inscribed in the opaque material, including at curved edges.
+type Backing = { inverse: T.Matrix4; wall: T.Box3; face: T.Box3; bounds: T.Box3 }
+const supports = new WeakMap<T.Object3D, Backing>()
+export function registerBacking(mesh: T.InstancedMesh, frame: T.Matrix4, wall: T.Box3) {
+  const inverse = frame.clone().invert()
+  const matrix = new T.Matrix4()
+  mesh.getMatrixAt(0, matrix)
+  const g = mesh.geometry
+  if (!g.boundingBox) g.computeBoundingBox()
+  const face = g.boundingBox!.clone().applyMatrix4(matrix.premultiply(inverse))
+  if (mesh.count !== 1 || face.min.z < wall.max.z || !containsXY(wall, face))
+    throw Error('Relief outside its support')
+  supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame) })
+}
+function containsXY(wall: T.Box3, face: T.Box3, eye = face.min, t = 0) {
+  const { lerp } = T.MathUtils
+  return (
+    lerp(face.min.x, eye.x, t) > wall.min.x &&
+    lerp(face.max.x, eye.x, t) < wall.max.x &&
+    lerp(face.min.y, eye.y, t) > wall.min.y &&
+    lerp(face.max.y, eye.y, t) < wall.max.y
+  )
+}
+const localEye = new T.Vector3()
+function covered({ inverse, wall, face, bounds }: Backing, camera: T.Camera, near: T.Plane) {
+  if (!(camera instanceof T.PerspectiveCamera)) return false
+  const eye = localEye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse)
+  if (eye.z >= wall.min.z) return false
+  // The footprint at the front of the wall is a convex combination
+  // of the face and the eye. Check its largest shift, at maximum depth.
+  const t = (face.max.z - wall.max.z) / (face.max.z - eye.z)
+  if (!containsXY(wall, face, eye, t)) return false
+  // A near clip cutting the backing could reveal the relief.
+  return (
+    near.distanceToPoint(
+      localEye.set(
+        near.normal.x > 0 ? bounds.min.x : bounds.max.x,
+        near.normal.y > 0 ? bounds.min.y : bounds.max.y,
+        near.normal.z > 0 ? bounds.min.z : bounds.max.z,
+      ),
+    ) > 0.02
+  )
+}
+type Batch = {
+  backing?: Backing
+  mesh: T.Object3D
+  bounds: T.Box3
+  pose?: T.Matrix4
+  geometry?: T.BufferGeometry
+}
 const scenes = new WeakMap<T.Scene, Batch[]>()
 
 // Only fixed top-level leaves. Recheck visibility, layers and the sampled
@@ -144,7 +195,7 @@ function candidates(scene: T.Scene) {
     for (const mesh of scene.children) {
       const bounds = fixed.get(mesh)
       if (bounds && !mesh.children.length && mesh.matrixWorld.equals(identity))
-        list.push({ mesh, bounds })
+        list.push({ mesh, bounds, backing: supports.get(mesh) })
       else if (mesh instanceof T.Mesh && rigid.has(mesh) && !mesh.children.length) {
         const geometry = mesh.geometry
         if (!geometry.boundingBox) geometry.computeBoundingBox()
@@ -173,7 +224,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // complete fixed batch. Mirrors do not share the eye's blockers.
       const walls = camera.layers.isEnabled(3) ? shopWalls.get(scene) : undefined
       walls?.prepare(camera, view)
-      for (const { mesh, bounds, pose, geometry } of candidates(scene)) {
+      for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
         if (pose) {
@@ -184,6 +235,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         }
         if (
           !view.intersectsBox(bounds) ||
+          (walls && backing && covered(backing, camera, view.planes[5])) ||
           (walls && walls.hidden(bounds)) ||
           (water && deckHidesBox(camera.position, bounds)) ||
           (visible && !visible(bounds))

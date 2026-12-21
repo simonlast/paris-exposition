@@ -1,0 +1,56 @@
+"""Compare the distribution of oblique marks on wall fields at A47152S scale.
+
+From the project root, pass A47152S-walls.png crops from compare.mjs --raw.
+Sample only the interiors of corresponding surfaces. The photographs are
+separate exposures. Each has a separate, fixed crop in native coordinates.
+Do not compare the absolute strengths of window or wall boundaries.
+"""
+import sys
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as smooth
+
+# x, y, right, bottom in the 1860 x 1000 chart at x380 y505.
+# Sample common chart areas well inside the corresponding panels.
+fields = {
+    "west breast": (151, 677, 277, 752),
+    "east breast": (1250, 651, 1404, 746),
+    "west bevel": (346, 492, 421, 935),
+    "east bevel": (1151, 452, 1191, 929),
+    "east outer": (1500, 444, 1542, 928),
+    "side return": (1634, 555, 1700, 912),
+    "upper west": (392, 241, 448, 305),
+    "upper east": (1168, 208, 1214, 248),
+}
+
+
+def report(path, offset=None):
+    image = Image.open(path).convert("L")
+    if offset:
+        x, y = offset
+        image = image.crop((x, y, x + 1860, y + 1000))
+    assert image.size == (1860, 1000)
+    a = np.asarray(image, float)
+    # Isolate local detail and suppress grain, stucco and broad illumination.
+    band = smooth(a, 1.35) - smooth(a, 5.2)
+    dy, dx = np.gradient(band)
+    # A structure tensor gives a strong response only to coherent oblique
+    # contours. Flat areas, random grain and straight mullions score low.
+    diag = 2 * smooth(dx * dy, 2.6)
+    energy = smooth(dx * dx + dy * dy, 2.6)
+    value = np.abs(diag) / np.sqrt(energy + 1e-8)
+    print(path, "      q75 q95   percent above .30,.55,.80   slope balance")
+    for label, (x, y, r, b) in fields.items():
+        w = np.s_[y:b, x:r]
+        values = value[w]
+        balance = np.sum(diag[w]) / max(1e-6, np.sum(np.abs(diag[w])))
+        quantiles = np.percentile(values, [75, 95])
+        shares = [100 * np.mean(values > t) for t in (0.30, 0.55, 0.80)]
+        print(f"{label:14}", *[f"{n:6.2f}" for n in (*quantiles, *shares, balance)])
+
+
+if __name__ == "__main__":
+    report("public/photos/full/A47152S.jpg", (380, 505))
+    report("public/photos/full/A47153S.jpg", (380, 505))
+    for p in sys.argv[1:]:
+        report(p)

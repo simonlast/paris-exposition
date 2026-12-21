@@ -9,7 +9,7 @@ function fixture(angle) {
     atlas = new T.Texture()
   const blades = new T.Texture()
   const advance = grove(scene, { atlas, blades, bark: new T.Texture() }, [
-    { x: 11.5, z: -21.3, width: 0.86, height: 12, angle },
+    { garden: true, x: 11.5, z: -21.3, width: 0.86, height: 12, angle },
   ])
   const core = scene.children.find((m) => m.castShadow)
   const shoots = scene.children.filter((m) => m.material.map === blades)
@@ -33,7 +33,7 @@ function fixture(angle) {
   return { core, shoots, select, eye, all, scene }
 }
 
-test('Individual leaf bases and twig joints remain on their own wood through detail transitions', () => {
+test('Individual leaf bases and twig joints meet their own wood', () => {
   for (const { geometry: g } of fixture(0.11).shoots) {
     const { position, uv, bend } = g.attributes
     const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
@@ -90,13 +90,13 @@ test('Individual leaf bases and twig joints remain on their own wood through det
   }
 })
 
-test('Each lower spray and replacement share a stationary pivot across the entire fade', () => {
+test('Each lower garden spray and its detailed shoot share a stationary pivot', () => {
   for (const angle of [0.11, 2.56, 5.23]) {
     const { core, select } = fixture(angle)
     const { position, fromStem, bend, uv } = core.geometry.attributes
     const m = new T.Matrix4()
     core.getMatrixAt(0, m)
-    const active = select().filter((a) => !a.mesh.material.defines.TERMINAL)
+    const active = select().filter((a) => a.mesh.name !== 'Terminal leaves')
     assert.ok(active.length)
     let pivot
     for (let i = 0; i < position.count; i++) {
@@ -129,10 +129,10 @@ test('Each lower spray and replacement share a stationary pivot across the entir
   }
 })
 
-test('Each low fork retires into the same point as its replacement shoot', () => {
+test('Each low fork shares the pin of its terminal shoot', () => {
   for (const angle of [0.11, 2.56, 5.23]) {
     const { select, scene } = fixture(angle)
-    const active = select().filter((a) => a.mesh.material.defines.TERMINAL)
+    const active = select().filter((a) => a.mesh.name === 'Terminal leaves')
     const fine = scene.children.find((m) => !m.castShadow && !m.material.defines.DETAILS && m.count)
     const { position, uv, bend } = fine.geometry.attributes
     const matrix = new T.Matrix4()
@@ -152,30 +152,29 @@ test('Each low fork retires into the same point as its replacement shoot', () =>
         active.splice(j, 1)
         forks++
       }
-      assert.ok(p.distanceTo(pin) < 1e-5, 'Split fade origin')
+      assert.ok(p.distanceTo(pin) < 1e-5, 'Split shoot origin')
     }
     assert.ok(forks >= 26)
     assert.equal(active.length, 0)
   }
 })
 
-test('The 10 m and 16 m limits act per shoot in 3D, including off-axis sprigs entering the frustum', () => {
+test('The same leaves survive a retreat in every direction while off-screen shoots are culled', () => {
   for (const angle of [0.11, 2.56, 5.23]) {
     const { select, all, eye } = fixture(angle),
       full = select()
+    assert.ok(full.length >= 56)
     const dir = new T.Vector3(0.81, -0.46, 0.34).normalize()
-    const range = (a) => (a.mesh.material.defines.TERMINAL ? 10 : 16)
-    for (const b of full)
-      for (const d of [range(b) - 0.01, range(b) + 0.01]) {
-        const origin = b.p.clone().addScaledVector(dir, d)
-        const selected = select(origin)
-        for (const a of full) {
-          const r = origin.distanceTo(a.p)
-          if (Math.abs(r - range(a)) < 0.0001) continue
-          const found = selected.some((b) => b.mesh === a.mesh && b.m.equals(a.m))
-          assert.equal(found, r < range(a))
-        }
-      }
+    for (const d of [-410, -48, -16, -10, 0, 10, 16, 48, 410]) {
+      const selected = select(eye.clone().addScaledVector(dir, d))
+      assert.deepEqual(
+        selected.map((s) => s.m.elements),
+        full.map((s) => s.m.elements),
+      )
+    }
+    const empty = all.clone()
+    empty.planes[0].setComponents(1, 0, 0, -50)
+    assert.equal(select(eye, empty).length, 0)
     // Slice just inside each extreme leaf. The tree origin and all
     // attachment points may lie outside the crop.
     for (const [axis, sign] of [
@@ -268,7 +267,7 @@ test('Low terminal forks start separately inside the woody support', () => {
   for (const angle of [0.11, 2.56, 5.23]) {
     const { core, select } = fixture(angle)
     const tips = select()
-      .filter((a) => a.mesh.material.defines.TERMINAL)
+      .filter((a) => a.mesh.name === 'Terminal leaves')
       .map((a) => a.p)
     const m = new T.Matrix4()
     core.getMatrixAt(0, m)

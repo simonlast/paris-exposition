@@ -18,18 +18,31 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [751](public/photos/full/751.jpg) · Western quay | Q01–07, H08, H12 | Check Q03 against native face and scroll crops and Q06 against the far bank | Open |
 | [A73764X](public/photos/full/A73764X.jpg) · Invalides | I01–03, F01, Q05 | Inventory hulls and suspended objects by waterline | Open |
 | [A47102S](public/photos/full/A47102S.jpg) · Primavera | P01–02, P07, F01 | Overlay dome edge and canopy at native scale | Open |
-| [A47152S](public/photos/full/A47152S.jpg) · Pomone front | P03–05, P07–08, F01 | Check the eye above E at three scales against two exposures | Open |
-| [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, F01 | Compare spiral crossings and light through the crown | Open |
+| [A47152S](public/photos/full/A47152S.jpg) · Pomone front | P03–05, P07–09, F01 | Check the eye above E at three scales against two exposures | Open |
+| [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, P09, F01 | Compare spiral crossings and light through the crown | Open |
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M64 · Next studies
+### M65 · Next studies
 
-- [ ] F01–02. Hold close twigs still through the whole walk. Recover lateral sky gaps at Pomone and density in the Primavera shoulder. Compare movement, shadows and GPU cost with M63.
-- [ ] P09, P04, P08, P06. Reconstruct the full extent of the angular surface decoration on Pomone. Test against both fronts and the garden. Separate the applied finish from the cut glass, then review the stepped return in the glass and the spiral band on the long wing.
-- [ ] G01, A01–07. Check western coping spacing and the top clearance over Siégel in three views. Revisit the dark right L across the street and lower display objects.
-- [ ] Q02, Q06, I01–03. Continue the far-bank inventory and compare the Poiret backing and step reveal against the side passages.
-- [ ] GPU. Improve the crossing tail and contact pass with measured controls. Keep all limits.
+- [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
+
+- [ ] P03. Verify the flare, parallel middle run, upper taper and landing joint on the entrance stairs. Test the two tones of inset on each riser in both front plates.
+- [ ] F01, F02. Reopen the side of the garden crown without altering nearby trees or losing the Primavera shoulder. Check the quay's low hanging branches, shadows and mirrors.
+- [ ] Q06, I01–03. Resolve the five openings at Délices and check the May hull evidence across the earlier and later exposures.
+- [ ] P09, P04–08. Check the high octagonal window surrounds and side cornices against A45588S, rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
+- [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
+
+### M64 · Pomone exterior, tree movement and Siégel
+
+[Compared views, failures, measurements and review](research/reviews/M64-pomone.md)
+
+- [x] Replace projecting trim with a surface drawing on the stair towers and wings. Check the surface at matching wall points on approach.
+- [x] Rebuild the stepped return above the last letters of POMONE. Compare both October plates.
+- [x] Remove the remaining distance fades and test each planting type from all four bearings. Verify independence of archive order.
+- [x] Skip east gallery reliefs when solid casting hides their full extent. Check shadow, oblique and near-plane views.
+
+- [x] Recover the upper carving clearance at Siégel and Becker. Compare both faces of the street.
 
 ### M63 · Crown stability, shop casts and Poiret openings
 
