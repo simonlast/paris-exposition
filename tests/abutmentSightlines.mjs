@@ -559,7 +559,54 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   const west = lens('A73764X')
   checkTrestle(meshes, west, ray)
   checkWestBank(meshes, ray)
-  assert.ok(!first(west.position, new T.Vector3(80, -7.12, 42.89)), 'SE terminal wall')
+  // The 750 pair sits in front of the old SE wall ray. Retain the whole
+  // segment for every other surface, including anything behind both forms.
+  const mooring = scene.getObjectByName('Southeast waterline study')
+  assert.ok(mooring && meshes.includes(mooring))
+  const obstructions = (start, end) => {
+    ray.set(start, end.clone().sub(start).normalize())
+    ray.far = start.distanceTo(end)
+    return ray.intersectObjects(meshes, false)
+  }
+  // Trace through each terminal of the two mooring ties and
+  // the electrical cable into the actual southeast masonry.
+  for (const x of [38.02, 73.51])
+    for (const k of [-1, 0, 1]) {
+      const q = x + 1.72 * k
+      const a = k
+        ? new T.Vector3(x + 3.4 * Math.sin(0.21 * k), -7.52, 42.12 + 3.4 * Math.cos(0.21 * k))
+        : new T.Vector3(x, -7.734, 45.32)
+      const b = new T.Vector3(q, k ? -6.2 : -7.734, 54.5 - 0.1 * q)
+      const h = obstructions(a, b.clone().lerp(a, -0.15))
+      const bank = h.find((v) => v.object !== mooring)
+      assert.ok(
+        bank && bank.point.z < b.z - 0.06 && bank.point.z > b.z - 0.5,
+        'Missing quay near ' + x + '/' + k,
+      )
+      // Cut the assembly perpendicular to each line where it enters the masonry.
+      const contact = a.clone().lerp(b, (bank.point.z - a.z) / (b.z - a.z))
+      const cross = obstructions(
+        contact.clone().add(new T.Vector3(-0.18, 0, 0)),
+        contact.clone().add(new T.Vector3(0.18, 0, 0)),
+      )
+      assert.ok(
+        cross.some((hit) => hit.object === mooring),
+        'Loose cable ' + x + '/' + k,
+      )
+    }
+  const seaLine = obstructions(west.position, new T.Vector3(80, -7.12, 42.89))
+  assert.ok(
+    seaLine.every((h) => h.object === mooring),
+    'SE terminal wall',
+  )
+  assert.ok(
+    seaLine.some((h) => h.point.x > 34 && h.point.x < 44),
+    'SE downstream float',
+  )
+  assert.ok(
+    seaLine.some((h) => h.point.x > 68 && h.point.x < 80),
+    'SE upstream float',
+  )
   for (const [a, expected] of [
     [76, 54.2],
     [89, 54.1],
@@ -568,7 +615,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   ]) {
     const bank = (d) =>
       new T.Vector3((a + 0.1 * d) / Math.sqrt(1.01), -6.57, 56 + (d - 0.1 * a) / Math.sqrt(1.01))
-    const p = first(bank(-10), bank(1))?.point
+    const p = obstructions(bank(-10), bank(1)).find((h) => h.object !== mooring)?.point
     assert.ok(p && Math.abs(p.z + 0.1 * p.x - expected) < 0.65, 'SE edge near ' + a)
   }
   checkNortheast(first, walkable, scene.getObjectByName('Northeast landing'))

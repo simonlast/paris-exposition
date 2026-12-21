@@ -15,7 +15,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Check ten lens transfers and run the [Pomone material and camera controls](research/reviews/M47-optics.md). Keep the walk sharp.
 - [x] Preserve the survey mesh during the [Blender foreleg edit](research/bridge-survey/southwest/knee.md), replay the fitted silhouette and check support and lighting.
 - [x] Repair two visible overlaps on the Poiret boats and run the moving stair test.
-- [ ] Check the two illuminated fountain pontoons against the sources, their moorings and the actual walk from the river bank.
+- [x] Check the two [fountain pontoons](research/bridge-survey/fountains/evidence.md) against the sources, their moorings and the actual walk from the river bank.
 - [ ] Bring the dressed Lina mannequins into the window and measure glazing, hems and reflections.
 - [ ] Try human-scale walking with a clean stop while preserving all original fast stress routes. Address the open river horizon and long views between shops.
 - [ ] Validate all changes under motion and on the public site. Full-scene review remains open on all ten views.

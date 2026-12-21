@@ -7,6 +7,9 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pegasusClose: '0,-31.2,71.3,21.25,92,2,1,-1,explore',
+  floatPair: '0,28,44,1.72,99,-32,1,-1,explore',
+  floatRail: '0,19,43,1.72,88,-21,0,-1,explore',
   quayKey: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,8,0.934,0.56',
   quayKeyWalk: '0,-27.65,63.6,-1.5,90,9,1,-1,explore',
   pomoneTwins: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.453,0.548',

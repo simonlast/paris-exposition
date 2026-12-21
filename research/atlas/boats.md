@@ -27,3 +27,5 @@ Use the blue boat nearest the bridge as the stair identifier. Names attached to 
 H7 interprets the ten pale marks as concave pieces on paired members, with four bent upper fittings and dark tips. The white hull moves 0.19 m toward the bank to clear the fittings. The dark waterline and squared-off terminal pieces still need review in a closer view. The April workboat and the object beyond the May arch remain separate open questions.
 
 [Four painted shafts](../reviews/M41-standards.md) identifies the alternating hand of the diagonals beneath the studded collars in Rol 751. Count around the hidden side and colour remain provisional.
+
+[Daytime Vedovelli moorings](../bridge-survey/fountains/evidence.md) · The two stepped forms east of the bridge are consistent with idle floating fountains. The 7 m bodies, 5 m pipe rings and 2.5 m cable float spacing come from contemporary engineering accounts. Read Rol 750 together with A73764X. Exact station, secondary pipe layout, openings and obscured words remain estimates. Keep the separate April workboat on the other reach as an open question.

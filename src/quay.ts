@@ -1,3 +1,4 @@
+import { eastFloats } from './eastFloats.ts'
 import { southwestCarving, northwestCarving } from './quayCarving.ts'
 import { landingPost } from './landingPost.ts'
 import postSky from './postSky.json' with { type: 'json' }
@@ -343,6 +344,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   const floor = pavement.finish(mouth.parent!, mat)
   floor.name = 'Western paving'
   northwest(scene, mouth, mat)
+  eastFloats(scene)
   northeast(scene, mat)
   returns(scene, mouth, mat)
   quayPipe(scene)
