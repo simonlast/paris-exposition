@@ -83,6 +83,14 @@ function southeastLanding() {
     // The diagonal uses ordinary masonry, whose base multiplier is 0.73.
     box(length / 2, -9, 2, length, 8.99, 4, 0xc9bda7)
   })
+  // Southeast plinth axis (23.11, 11.94) in the bank frame. IGN returns
+  // put the retaining faces near d=9.10 and a=25.81. Allow 9 cm on the
+  // end to carry the 5.5 m square plinth, then lap into the upper walk.
+  const far = 25.9,
+    near = 20.3,
+    face = 9.1,
+    rear = lip + 0.05
+  box((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
   box((end - 18) / 2, -9, back / 2, end + 18, 3.015, back, 0xa99880)
   const run = 237 - 23

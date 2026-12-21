@@ -51,9 +51,9 @@ const clipMatrix = new T.Matrix4(),
 export const crownHeight = 0.82
 function behindCrown(eye: T.PerspectiveCamera, includeRail: boolean) {
   const { x, y, z } = eye.position
-  // Stay outside both street mirrors. Below DELZA's transom sill its
-  // reflected rays all rise, so the glass cannot sample the river.
-  if (Math.abs(x) < 8.5 || y > 3.25 || Math.abs(z) >= 15) return false
+  // A window sees the sky on the second bounce (water.indirect in world).
+  // Only the main eye samples this river target, even between the shops.
+  if (y > 3.25 || Math.abs(z) >= 15) return false
   view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
   let lo = -Infinity,
     hi = Infinity

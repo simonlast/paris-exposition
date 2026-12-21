@@ -95,6 +95,9 @@ try {
           return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
         }))
       if (machine) assert.match(gpu, /Apple M5\b/)
+      // Arm the timer on actual movement. The river route is a flight.
+      const onFoot = pose.split(',')[6] === '0'
+      if (onFoot) await page.keyboard.down('Shift')
       await page.evaluate(measureInput)
       await page.evaluate(() => {
         window.locationChanges = []
@@ -138,6 +141,7 @@ try {
       await page.keyboard.up(key)
       await page.mouse.up()
       await page.waitForFunction(() => window.walkCompleted > 0)
+      if (onFoot) await page.keyboard.up('Shift')
       await page.waitForTimeout(280)
       const data = await page.evaluate(() => {
         const c = document.querySelector('#view')

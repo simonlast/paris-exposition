@@ -15,3 +15,5 @@ The garment silhouettes are evidence for static display forms. They do not estab
 [Shop](../../src/lina.ts) · [Physical lettering](../../src/lettering.ts) · [Tests](../../tests/lina.test.mjs) · [Feedback L01–L02, G05 and M02](../../FEEDBACK.md)
 
 Inspect a lateral walk for pull attachment, garment volume and the second side of the showcase. A successful lettering measurement says nothing about the dress forms.
+
+[Blender display study](../lina/display.md) · The October plate sets the three silhouettes. The Herbst shop plate independently supports articulated forms standing on plates. The train, sleeves, mountings and finishes are interpretations. Keep the bright band crossing the upper display in the reflection investigation.

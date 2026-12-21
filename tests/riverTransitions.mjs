@@ -50,6 +50,10 @@ try {
     const row = rows.find((r) => r.view === view)
     assert.ok(row?.control && !row.river && row.saved > 0, 'Missing opaque sill comparison at ' + view)
   }
+  for (const view of ['-5.5,-1.65,15.78,6', '5.34,-2.14,157.77,6', '5.56,1.34,193.77,6']) {
+    const row = rows.find((r) => r.view === view)
+    assert.ok(row?.control && !row.river && row.saved > 0, 'Missing orbit savings at ' + view)
+  }
   const exposed = rows.find((r) => r.view === '14.14,2.98,-189,5')
   assert.ok(
     exposed?.river && exposed.seen.includes('scene'),
@@ -128,6 +132,10 @@ async function walk() {
     [-11.25, 1, 180],
     [-11.25, -1, 180],
     [-11.25, 3.7, 180],
+    [-5.5, -1.65, 15.78, 6],
+    [-1.12, -5.68, 78.44, 6],
+    [5.34, -2.14, 157.77, 6],
+    [5.56, 1.34, 193.77, 6],
     [34.7, 100, 175],
     start,
     [15, 0, 80, -10],

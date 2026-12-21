@@ -1,3 +1,4 @@
+import { linaStock } from './linaStock.mjs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
@@ -23,6 +24,7 @@ function put(geometry, mat, color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
   else parts.push(shape)
 }
 workshop(put, {
+  linaStock,
   opal: stone,
   bronze: stone,
   ceramic: stone,

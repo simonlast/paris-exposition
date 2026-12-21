@@ -7,6 +7,8 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  linaStock: '0,-11.55,6.4,1.72,-173,-10,0,-1,explore',
+  linaDisplay: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,5,0.873,0.698',
   pegasusClose: '0,-31.2,71.3,21.25,92,2,1,-1,explore',
   floatPair: '0,28,44,1.72,99,-32,1,-1,explore',
   floatRail: '0,19,43,1.72,88,-21,0,-1,explore',

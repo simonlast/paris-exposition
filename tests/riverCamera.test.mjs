@@ -197,7 +197,7 @@ test('DELZA footway · only skip the Seine behind the solid crown', () => {
         [-0.12, -0.18, 1],
         [0.07, 0.09, -2],
       ])
-        for (const x of [11.25, -11.25, 12.5, -10])
+        for (const x of [11.25, -11.25, 12.5, -10, -5.5, 0, 5.5])
           for (const z of [-3.7, -2, 1, 4]) {
             if (!pose(x, z, yaw, pitch, dy, dx, roll)) continue
             for (let i = 0; i <= 24; i++)
@@ -230,6 +230,8 @@ test('DELZA · the rail extension intercepts the cone above the slab, including 
   for (const yaw of [-155, -2, 0, 5, 15, -26, 90, 180])
     for (const side of [-1, 1])
       for (const [u, z] of [
+        [5.5, -1.65],
+        [5.34, -2.14],
         [11.25, 0],
         [10.79, 3.94],
         [14.31, 1.02],
@@ -285,4 +287,19 @@ test('DELZA · the rail extension intercepts the cone above the slab, including 
             }
         }
   assert.ok(cases > 10 && intercepted > 20 && open > 20, [cases, intercepted, open].join())
+})
+
+test('Orbit frames still use the physical deck when a window can see the river', () => {
+  const c = new T.PerspectiveCamera(55, 1440 / 932, 0.12, 2500)
+  for (const [x, z, yaw, hidden] of [
+    [-5.5, -1.65, 15.78, true],
+    [-1.12, -5.68, 78.44, false],
+    [5.34, -2.14, 157.77, true],
+    [5.56, 1.34, 193.77, true],
+  ]) {
+    c.position.set(x, groundHeight(x, z) + 1.72, z)
+    c.rotation.set(6 * rad, -yaw * rad, 0, 'YXZ')
+    c.updateMatrixWorld()
+    assert.equal(riverBehindDeck(c, true), hidden)
+  }
 })

@@ -60,6 +60,7 @@ try {
   await page.waitForTimeout(800)
   // Time from the actual input events. Awaiting Playwright between a
   // timestamp and keydown can include an idle frame with cached mirrors.
+  await page.keyboard.down('Shift')
   await page.evaluate(measureInput)
   await page.keyboard.down('w')
   await page.waitForTimeout(oblique ? 800 : 2780)
@@ -85,6 +86,7 @@ try {
     { whole, isolate },
     { timeout: 4000 },
   )
+  await page.keyboard.up('Shift')
   const report = await page.evaluate(() => ({
     ...window.renderProbe.read(),
     start: window.walkStart,

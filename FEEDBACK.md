@@ -38,7 +38,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
-| L01 | The interior is too simple. The figures need convincing bodies and beautifully made, historically accurate clothes. | A47154. Identify the static mannequins, their poses, head shapes, garments, hems, material, drape, stands and occlusion. Keep them distinct from visitors. | Open |
+| L01 | The interior is too simple. The figures need convincing bodies and beautifully made, historically accurate clothes. | [M48 Blender study](research/lina/display.md). Three dresses on rigid forms. Verify uncertain heads, reflection at shoulder level, stance and the left sweep in the actual pane. | In progress |
 | L02 | There is no handle on the door. | Locate the pull, anchors, dimensions and finish in the original scan. Verify attachment and visibility through the glass. | Open |
 
 ## Quai · [Agence Rol 751](public/photos/full/751.jpg)
@@ -111,7 +111,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | H07 | Everything looked too perfect. Lighting, stone texture and air lacked photographic realism. Early colour technology may shift hues. | Check exposure, texture scale, sky movement, late summer afternoon light and atmosphere across views. Do not reproduce scan grain as material. |
 | H08 | Ground needs actual depth and grit. River water should look realistic. | Review visible wear, shadows, the curb in G05 and moving water from bridge and bank. |
 | H09 | Shadows jump while walking backward from DELZA. Reflections in the glass jitter. | Recheck the original backward route, pure turns, small lateral steps and camera departures. Retain motion probes. |
-| H10 | Walking has jitter and dropped frames. | [M45](research/reviews/M45-motion.md) missed the diagonal, avenue, crossing and river budgets even with other renders stopped. Keep the cold approach and frame completion times separate. |
+| H10 | Walking has jitter and dropped frames. | [M47](research/reviews/M48-walk.md) still missed the diagonal, avenue, crossing and river cadence gates. M48 reduces unnecessary reflection work. Keep the cold approach and frame completion times separate. |
 | H11 | Prioritize a stunning result and prove it runs smoothly on the actual M5. Broad compatibility, phones and old laptops are outside the performance target. | Test the real Metal adapter at fixed quality, include sustained turns and a visible browser check. Compare fine detail against native rendering. Distinguish display, frame starts, GPU work and completion. |
 | H15 | Foliage looks stiff and sparse. Paris in summer should feel lush, with occasional light breezes. | Recheck species, canopy volume, motion, contact and self-shadow. Keep simulated people out for now. |
 | H12 | The hand-built statue was an obvious facsimile. | Check separate native silhouettes, landmarks, unseen angles and material, including poor scores. |

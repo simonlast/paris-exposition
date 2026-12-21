@@ -536,6 +536,19 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   assert.ok(!first(mouth, new T.Vector3(74, -4.07, 55.43)), 'SE exit blocked')
   const landing = first(mouth, new T.Vector3(68, -6.32, 55.8))
   assert.ok(landing && landing.point.x > 49 && landing.point.y < -5.8, 'SE paving missing')
+  // Low view from the fountain pair. These rays used to pass under
+  // the southeast plinth and out to sky. Check the end and front faces
+  // just below the foot, independent of the shoreline behind them.
+  const river = new T.Vector3(48, -4, 33)
+  for (const [x, y, z] of [
+    [26.84, -0.1, 64.09],
+    [26.64, -0.21, 62.48],
+    [25.33, -0.27, 62.61],
+  ]) {
+    const face = new T.Vector3(x, y, z)
+    const hit = first(river, face.clone().lerp(river, -0.01))
+    assert.ok(hit && hit.point.distanceTo(face) < 0.2, 'Southeast plinth gap at ' + x)
+  }
   // Along-bank and inland coordinates of the return and the upper walk.
   for (const [a, d] of [
     [29, 14.65],

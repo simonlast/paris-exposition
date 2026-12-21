@@ -38,6 +38,7 @@ try {
       assert.deepEqual(await coordinates(), [11.25, 5.75])
       await page.waitForSelector('#toast', { state: 'hidden' })
     }
+    if (route !== 'Overview') await page.keyboard.down('Shift')
     await page.keyboard.down('w')
     console.log(
       route,
@@ -60,6 +61,7 @@ try {
       }),
     )
     await page.keyboard.up('w')
+    if (route !== 'Overview') await page.keyboard.up('Shift')
     if (route === 'DELZA approach') {
       const [x, z] = await coordinates()
       assert.ok(x === 11.25 && z < 0, 'approach must cross the passage')

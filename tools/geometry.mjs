@@ -1,3 +1,4 @@
+import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
@@ -19,7 +20,7 @@ T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
-  const m = await streetMaterials()
+  const m = await streetMaterials(Promise.resolve(linaStock))
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')

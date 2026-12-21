@@ -68,12 +68,16 @@ async function exercise(mobile) {
     const bounds = await page.locator('[data-key="w"]').boundingBox()
     const touchPoints = [{ x: bounds.x + 21, y: bounds.y + 21 }]
     await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+    // Two frames of acceleration can round to zero at high refresh rates.
+    await page.waitForTimeout(150)
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     )
     await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   } else {
     await page.keyboard.down('w')
+    // Two frames of acceleration can round to zero at high refresh rates.
+    await page.waitForTimeout(150)
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     )

@@ -72,6 +72,7 @@ async function backAway() {
   await page.waitForSelector('#load[hidden]', { state: 'attached' })
   await page.click('#fromHere')
   await page.keyboard.press('h')
+  await page.keyboard.down('Shift')
   await page.keyboard.down('s')
   try {
     for (let i = 0; i < 3; i++) {
@@ -80,6 +81,7 @@ async function backAway() {
     }
   } finally {
     await page.keyboard.up('s')
+    await page.keyboard.up('Shift')
   }
   await page.keyboard.press('h')
   await page.click('#share')

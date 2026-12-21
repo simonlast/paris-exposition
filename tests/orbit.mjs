@@ -1,7 +1,8 @@
-// A full turn at 4 m/s travels 36 metres. Hold W for eight turns.
+// A full turn at 4 m/s travels 36 metres. Hold Shift + W for eight turns.
 // Inspect actual movement from the optional probe. No camera teleports.
 import assert from 'node:assert/strict'
 import { walkStep } from '../src/model.ts'
+import { createStride } from '../src/stride.ts'
 import { summary } from './budgets.mjs'
 
 const laps = 8
@@ -13,11 +14,13 @@ export const orbitPose = '0,' + (-radius).toFixed(4) + ',0,1.72,0,6,0'
 export function preflight() {
   for (const hz of [30, 60, 120]) {
     const pose = { x: -radius, z: 0 }
+    const stride = createStride()
     const steps = (hz * period) / 1000
     for (let i = 0; i < steps; i++) {
       const yaw = (2 * Math.PI * i) / steps
       const { x, z } = pose
-      walkStep(pose, (4 * Math.sin(yaw)) / hz, (-4 * Math.cos(yaw)) / hz)
+      const distance = stride.step(1 / hz, 1, 0, true)
+      walkStep(pose, distance * Math.sin(yaw), -distance * Math.cos(yaw))
       assert.ok(Math.abs(Math.hypot(pose.x - x, pose.z - z) - 4 / hz) < 1e-6, 'Obstructed orbit')
     }
     assert.ok(Math.hypot(pose.x + radius, pose.z) < 1e-6, 'Open orbit')

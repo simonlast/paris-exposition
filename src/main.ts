@@ -8,6 +8,7 @@ import { bookmark, parseBookmark, revision } from './bookmark'
 import { findMatch, matches, walkingAxis, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
+import { createStride } from './stride'
 import { icon, button, el, escape } from './icons'
 import {
   flightFloor,
@@ -24,6 +25,7 @@ import {
 import { chart } from './chart'
 import { archive, credit, photoDialog, link, sources, type Photo, type Records } from './references'
 
+const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view'),
   plan = el<HTMLCanvasElement>('plan')
@@ -122,6 +124,7 @@ function change(name: string) {
   document.body.classList.remove('immersive')
   if (screen === 'comparisons' && name !== screen) gallery.close()
   screen = name
+  stride.stop()
   keys.clear()
   document.body.dataset.page = name
   for (const n of screens) {
@@ -259,6 +262,7 @@ function mode() {
     view.y = 36
     view.pitch = -24
   }
+  stride.stop()
   air = !air
   dirty = true
   describe()
@@ -284,15 +288,20 @@ function altitude(d: number) {
 }
 function update(dt: number) {
   const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
-  const speed = (keys.has('shift') ? 3 : 1) * (air ? Math.max(12, view.y * 0.64) : 4) * dt
+  const fast = keys.has('shift')
   const f = axis('w', 's'),
     r = axis('d', 'a'),
     up = axis('e', 'q')
+  const flight = air ? (fast ? 3 : 1) * Math.max(12, view.y * 0.64) * dt : 0
   if (up) altitude(up * dt * 28)
-  if (!f && !r) return
+  if (!f && !r) {
+    stride.stop()
+    return
+  }
+  const step = air ? flight / Math.hypot(f, r) : stride.step(dt, f, r, fast)
+  if (!step) return
   leavePair()
-  const a = rad * view.yaw,
-    step = speed / Math.hypot(f, r)
+  const a = rad * view.yaw
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
   if (air) {
@@ -302,13 +311,17 @@ function update(dt: number) {
   dirty = true
   nearest()
 }
-let lastTime = 0,
+let lastTime: number | undefined,
   renderTime = -1e4
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 function frame(time: number) {
-  const dt = Math.min(0.07, (time - lastTime) / 1000)
+  const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
+  const dt = Math.min(0.07, delta)
   lastTime = time
   if (screen === 'explore' && draw) {
+    // Restart gently after a long interruption. Even on a slow device
+    // advance by at most one bounded frame, never the entire pause.
+    if (delta > 0.25 && !air) stride.stop()
     update(dt)
     // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
@@ -327,6 +340,14 @@ function frame(time: number) {
   if (screen === 'comparisons' && draw) gallery.paint(draw)
   requestAnimationFrame(frame)
 }
+window.addEventListener('blur', stride.stop)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    keys.clear()
+    stride.stop()
+    lastTime = undefined
+  }
+})
 bindKeys(keys, {
   exploring: () => screen === 'explore',
   home: () => go(0),
@@ -375,6 +396,7 @@ el('fullscreen').onclick = async () => {
   }
 }
 el('guide').onclick = () => {
+  stride.stop()
   keys.clear()
   const report = new URL('https://github.com/simonlast/paris-exposition/issues/new')
   report.searchParams.set(

@@ -16,8 +16,10 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Preserve the survey mesh during the [Blender foreleg edit](research/bridge-survey/southwest/knee.md), replay the fitted silhouette and check support and lighting.
 - [x] Repair two visible overlaps on the Poiret boats and run the moving stair test.
 - [x] Check the two [fountain pontoons](research/bridge-survey/fountains/evidence.md) against the sources, their moorings and the actual walk from the river bank.
-- [ ] Bring the dressed Lina mannequins into the window and measure glazing, hems and reflections.
-- [ ] Try human-scale walking with a clean stop while preserving all original fast stress routes. Address the open river horizon and long views between shops.
+- [x] Fit the [three Blender studies](research/lina/display.md) to the glass and inspect hemlines. Recheck the dark reflected return, hidden heads and sweep.
+- [ ] Verify Lina pull and its attachments against both October and the open-door view.
+- [x] Integrate [human-scale walking](research/reviews/M48-walk.md) with a clean stop while preserving the 4 m/s stress routes. Test hidden river rejection.
+- [ ] Resolve the visible cutoff towards Concorde and improve long views between shops.
 - [ ] Validate all changes under motion and on the public site. Full-scene review remains open on all ten views.
 
 ### M45–M46 · Gallery, west bank and garden

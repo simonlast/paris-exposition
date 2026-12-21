@@ -1,3 +1,4 @@
+import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
@@ -16,7 +17,7 @@ import { reflectedRow } from './renderer/detail'
 import { deck, westAxis } from './model'
 import { delzaFrame } from './drapery'
 
-export async function streetMaterials() {
+export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', import.meta.url))) {
   const loader = new T.TextureLoader()
   async function image(name: string, color = true) {
     const map = await loader.loadAsync('./bridge/' + name + '.jpg')
@@ -52,6 +53,7 @@ export async function streetMaterials() {
     polish,
     smudge,
     satin,
+    linaStock,
     linaSky,
     fanSky,
     deckSky,
@@ -69,6 +71,7 @@ export async function streetMaterials() {
     image('Marble006-roughness', false),
     image('SurfaceImperfections001', false),
     image('Metal032', false),
+    stock,
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
@@ -288,6 +291,7 @@ export async function streetMaterials() {
   return {
     glass,
     jambStone,
+    linaStock,
     linaSky,
     fanSky,
     deckSky,

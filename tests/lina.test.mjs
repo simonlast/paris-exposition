@@ -1,3 +1,4 @@
+import { linaStock } from '../tools/linaStock.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -21,6 +22,7 @@ function put(shape, mat, color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
 }
 const stone = new T.MeshStandardMaterial()
 workshop(put, {
+  linaStock,
   opal: stone,
   ceramic: new T.MeshStandardMaterial({ name: 'ceramic' }),
   bronze: stone,
@@ -127,5 +129,46 @@ test('Lina Mouton · beveled ceramics have one visible surface per sightline', (
         const hits = ray.intersectObject(field, false)
         if (hits.length > 1) assert.ok(hits.at(-1).distance - hits[0].distance < 1e-6)
       }
+  }
+})
+
+test('Packed shop forms meet the shelf on three separate plates and clear the glass', () => {
+  const { geometry: g, material: m } = linaStock
+  const { position: p, normal: n, uv } = g.attributes
+  const size = m.map.image.width
+  assert.equal(size, 9)
+  assert.equal(m.side, T.FrontSide)
+  assert.equal(m.roughnessMap, m.metalnessMap)
+  assert.equal(g.groups.length, 0)
+  const used = new Set(),
+    feet = [0, 0, 0]
+  const normal = new T.Vector3()
+  let open = 0,
+    shaded = 0
+  for (let i = 0; i < p.count; i++) {
+    assert.ok(p.getZ(i) < -0.068 && p.getY(i) >= 0.291 - 1e-6)
+    assert.ok(Math.abs(normal.fromBufferAttribute(n, i).length() - 1) < 0.00005)
+    const u = uv.getX(i) * size,
+      slot = Math.floor(u)
+    assert.ok(Math.abs(u - slot - 0.5) < 0.02)
+    used.add(slot)
+    if (uv.getY(i) > 0.96) open++
+    if (uv.getY(i) < 0.45) shaded++
+    if (p.getY(i) < 0.29101) {
+      assert.ok(m.metalnessMap.image.data[slot * 4 + 2] > 130)
+      const x = p.getX(i)
+      const j = [-0.326, 0.717, 1.125].findIndex((c, j) => Math.abs(x - c) < [0.18, 0.14, 0.14][j])
+      assert.ok(j >= 0)
+      feet[j]++
+    }
+  }
+  assert.equal(used.size, size)
+  assert.ok(feet.every((n) => n >= 24))
+  assert.ok(open > 100 && shaded > 100)
+  // A triangle straddling two columns would interpolate through other finishes.
+  const a = g.index.array
+  for (let i = 0; i < a.length; i += 3) {
+    const u = uv.getX(a[i])
+    assert.ok(Number.isFinite(u) && u === uv.getX(a[i + 1]) && u === uv.getX(a[i + 2]))
   }
 })
