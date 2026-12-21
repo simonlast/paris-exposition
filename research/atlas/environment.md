@@ -14,7 +14,7 @@ For canopy structure compare [A73764X](../../public/photos/full/A73764X.jpg), [A
 
 ### Vegetation experiments
 
-[M52 measurements and reproduction](../reviews/M52-trees.md) · [ambientCG Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) · [Scan preparation](../../tools/leaves.py). The two finer sprays use nine real leaf scans with inferred orientation and spacing. The main silhouette and bark remain procedural. The plate evidence supports varied overlapping fans, without identifying an individual species.
+[M52 measurements and reproduction](../reviews/M52-trees.md) · [ambientCG Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) · [Scan preparation](../foliage/scans.md). The two finer sprays use nine real leaf scans with inferred orientation and spacing. The main silhouette and bark remain procedural. The plate evidence supports varied overlapping fans, without identifying an individual species.
 
 [M53 lower branches](../reviews/M53-shoots.md) use the same nine scans on individual blades. Short shoots beneath the crown are a visual inference from leaf habit. The photos do not identify species or exact twig locations. Judge the silhouette separately from the under-tree view.
 
@@ -42,7 +42,7 @@ On the Seine, Rol 751 constrains the pattern and brightness of broken reflection
 
 [Lower branches in summer](../reviews/M59-sciences.md) · The canopy outline and distribution of openings can be judged on the plates. At eye height the placement of each fork, leaf fold and vein is inferred. Separate the terminal shoots along their woody support. Preserve the physical junction when the detailed shoots retire. Test the foliage against sky, tile and a shaded wall before changing material response. The Leaf Set 024 colour experiment had little visible effect once the leaves were filtered at walking distance.
 
-The [CC0 Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) 2K PNG package provides colour, opacity, NormalGL and roughness. Run `.venv/bin/python tools/foliage.py path/to/LeafSet024_2K-PNG.zip` from the root. The importer checks the archive hash. The [surface review](../reviews/M59-sciences.md) distinguishes the measured source from response adjustments in the renderer.
+The [CC0 Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) 2K PNG package provides colour, opacity, NormalGL and roughness. See [the scans](../foliage/scans.md) for the present bake. The [surface review](../reviews/M59-sciences.md) distinguishes the measured source from response adjustments in the renderer.
 
 ### Reading the trees
 

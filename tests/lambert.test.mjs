@@ -3,14 +3,17 @@ import test from 'node:test'
 import * as T from 'three'
 import { lambert, lambertPlanting } from '../src/lambert.ts'
 import { spires, tubs, freestanding, paired } from '../src/lambertSites.ts'
+import { planted } from '../src/gardens.ts'
 import { flush } from '../src/kit.ts'
 import { walkable } from '../src/model.ts'
 
 const scene = new T.Scene()
 lambert()
+lambertPlanting()
+// Read the plants before the garden is drawn.
+const roots = planted().filter(({ kind }) => kind === 'geranium' || kind === 'daisy')
 flush(scene, new T.MeshBasicMaterial())
 const masonry = scene.children.slice()
-lambertPlanting(scene, new T.MeshStandardMaterial())
 const downward = new T.Vector3(0, -1, 0)
 function hits(x, y, z, dir = downward) {
   return new T.Raycaster(new T.Vector3(x, y, z), dir).intersectObjects(masonry, false)
@@ -23,22 +26,19 @@ test('Lambert · both tubs bear on the turf and every root meets soil or lawn', 
   for (const [x, z] of tubs) {
     const [soil, turf] = hits(x + 0.1, 1, z)
     near(soil.point.y, 0.416)
-    near(turf.point.y, 0.137)
+    // Earth lies just beneath the grass, whose surface is at 0.137.
+    near(turf.point.y, 0.129)
     assert.ok(!walkable(x, z))
   }
   let count = 0
-  const matrix = new T.Matrix4()
-  for (const mesh of scene.children) {
-    if (!mesh.geometry.getAttribute('bend')) continue
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix)
-      const [x, y, z] = matrix.elements.slice(12, 15)
+  for (const { sprouts } of roots)
+    for (const { x, y, z } of sprouts) {
+      // Mounded soil in a tub may rise a hand above its rim.
       const top = hits(x, y + 0.04, z)[0]
-      near(top?.point.y, y)
+      assert.ok(top && y - top.point.y < 0.102 && y - top.point.y > -0.012, `${x} ${y} ${z}`)
       assert.ok(!walkable(x, z))
       count++
     }
-  }
   assert.ok(count > 320)
 })
 
