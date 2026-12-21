@@ -136,6 +136,20 @@ export const future: Target[] = [
     size: '2560 × 1900',
   },
   {
+    id: 'PH2641',
+    title: 'Pont des Invalides · Earlier crossing',
+    kind: 'Period photograph',
+    credit: 'Augustin-Hippolyte Collard · 1851–1861 · Musée Carnavalet, Paris Musées · CC0 1.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Pont_des_Invalides,_Paris,_PH2641.jpg',
+    locator: 'Photograph record',
+    question:
+      'How high is the parapet above the springing of the arches? Compare the profile with the rebuilt crossing before using it to place the 1925 camera.',
+    related: 'A73764X',
+    preview: './photos/PH2641.jpg',
+    full: './photos/full/PH2641.jpg',
+    size: '6096 × 4558',
+  },
+  {
     id: 'A73765X',
     title: 'Grand Palais · Port des Champs-Élysées',
     kind: 'Period photograph',

@@ -276,6 +276,35 @@ test('All original leaf stalks meet their supporting branches at full and half s
   }
 })
 
+test('Wind and shorter draws reuse foliage slots until a different tree takes one', () => {
+  const { scene, advance } = plot([{ ...sample(40, 0), garden: true }, sample(-40, 0), sample(0, 0)])
+  const all = new T.Frustum()
+  for (const plane of all.planes) plane.constant = 1e4
+  const eye = new T.Vector3()
+  advance(0, eye, all)
+  const lower = scene.children.find((m) => m.name === 'Lower lateral sprays' && m.count)
+  const tips = scene.children.find((m) => m !== lower && m.instanceMatrix === lower.instanceMatrix)
+  const buffer = tips.instanceMatrix
+  const initial = buffer.version
+  function check(t, visible, uploads) {
+    advance(t, eye, all, (box) => !visible.some((x) => box.min.x <= x && box.max.x >= x))
+    assert.equal(tips.visible, visible.length > 0)
+    assert.equal(lower.count, visible.filter((x) => x !== 40).length)
+    assert.deepEqual(
+      Array.from({ length: tips.count }, (_, i) => buffer.array[16 * i + 12]),
+      visible,
+    )
+    assert.equal(buffer.version, initial + uploads)
+  }
+  check(1, [-40, 0, 40], 0)
+  check(2, [-40], 0)
+  check(3, [], 0)
+  check(4, [-40, 0, 40], 0)
+  check(5, [-40, 40], 1)
+  check(6, [0, 40], 2)
+  check(7, [-40, 0, 40], 3)
+})
+
 test('Each lower spray on the ordinary trees touches wood and shares only the ordinary transforms', () => {
   const all = new T.Frustum()
   for (const plane of all.planes) plane.constant = 1e4

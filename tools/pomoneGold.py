@@ -6,7 +6,7 @@ on the east bevels and 3.16 m on the salon returns. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 
-R is the original field. G holds the west stroke and window panels.
+R is the original field. G holds the west stroke, pale dots and signed window coverage.
 B is the field without the short saw. A stores both western faces and
 the east dots inverted at half range. The shader can filter all four with one sample.
 """
@@ -318,7 +318,7 @@ def window_panel(layer, origin, west):
     def trace(points, width, coverage):
         ImageDraw.Draw(layer).line(
             [vertex(80 + 0.8 * x, origin + 0.8 * y) for x, y in points],
-            fill=coverage,
+            fill=128 + round(127 * coverage / 255),
             width=round(0.8 * width * N),
             joint="curve",
         )
@@ -346,21 +346,74 @@ def window_panel(layer, origin, west):
             coverage,
         )
 
-    arc(40, 65, 10, -0.26, 2.84, 2, 230)
-    arc(40, 65, 19, -0.17, 2.81)
-    arc(40, 65, 28, -0.16, 2.67)
+    # The disc below the short rising edge and the inset scallop below
+    # the tail are not concentric. Both have a cleft along the outer rim.
+    arc(39, 68, 10, -0.22, 2.81, 2.2, 237)
+    trace([(20, 76), (25, 84), (36, 88), (43, 86), (47, 82)], 1.35, 165)
+    trace([(43, 78), (48, 84), (54, 86), (60, 85), (64, 79), (64, 67)], 1.9, 200)
+    trace([(19, 90), (33, 95), (42, 96), (50, 92)], 1.5, 172)
     for x, y in [(57, 104), (69, 110), (82, 117), (95, 122)]:
         arc(x, y, 4.5, 0, 2 * math.pi)
-    for r in [11, 18, 26, 35]:
-        arc(148, 109, r, -0.50, 2.15)
-    trace([(145, 103), (159, 132), (192, 99)], 1.15, 175)
+    # Both exposures show two arcs turning up about 1.51 m across the
+    # chart, with a darker rim below. The east frame hides the far end.
+    trace(
+        [
+            (140, 114),
+            (141, 122),
+            (146, 128),
+            (151, 131),
+            (157, 132),
+            (162, 128),
+            (165, 123),
+        ],
+        1.8,
+        202,
+    )
+    trace(
+        [
+            (133, 131),
+            (138, 136),
+            (144, 138),
+            (151, 135),
+            (157, 138),
+            (162, 138),
+            (168, 134),
+            (170, 128),
+        ],
+        1.6,
+        189,
+    )
+    trace(
+        [
+            (135, 142),
+            (142, 144),
+            (147, 144),
+            (152, 141),
+            (159, 144),
+            (165, 142),
+            (171, 137),
+            (170, 130),
+        ],
+        2.1,
+        227,
+    )
+    trace([(160, 114), (165, 113), (172, 120), (177, 122)], 1.25, 154)
+    trace([(142, 126), (149, 123), (158, 117)], 2.1, 204)
+    trace([(150, 130), (156, 125), (160, 119)], 1.55, 157)
+    # A47152S and A47153S. Short pale diagonals inside the dark rim
+    # below each upturn. The third is clearest on the western face.
+    trace([(145, 122), (153, 115)], 3.7, -234)
+    trace([(149, 128), (157, 122)], 3.6, -242)
+    trace([(155, 130), (161, 125)], 2.6, -165)
+    trace([(35, 73), (44, 69)], 4.4, -160)
+
     # Shared turns surveyed on the two sill faces. The right tail
     # fades under the case crest, so its lower termination is inferred.
     trace([(-9, 114), (67, 100), (77.5, 88.5), (60, 59)], 1.45, 191)
     trace([(109, 68), (130.5, 109)], 2 if west else 1.8, 228 if west else 216)
     # The two exposures agree on a broader, darker upturn on the west.
     trace([(130.5, 109), (150, 101.5)], 2.9 if west else 1.8, 248 if west else 214)
-    trace([(150, 101.5), (166, 138)], 1.4, 175)
+    trace([(150, 101.5), (155, 111)], 1.35, 154)
     trace([(41, 39), (104, 34)], 2.65, 248)
     trace([(104, 34), (107, 22.5)], 2, 235)
     trace([(107, 22.5), (135, 12.5)], 2.65, 248)
@@ -370,6 +423,10 @@ def window_panel(layer, origin, west):
 # Both breasts use the same tracing except for these two stroke weights.
 # Pack the west from columns 101–260 into 231–319 and 0–70. The 130-unit
 # shift equals 1.625 m on the 4 m sheet and 312 whole texels at export.
+# 128 means bare stone on the window rows. Leave the west stair stroke
+# (rows 116–171) unsigned with a clear gutter for the mip chain.
+for start, end in [(0, 90), (182, 320)]:
+    turn.paste(128, (0, start * N, 320 * N, end * N))
 other = turn.copy()
 for origin in [184, 184 - 320]:
     window_panel(turn, origin, False)
@@ -385,6 +442,40 @@ second = other.resize(size, Image.Resampling.LANCZOS)
 for y0, y1 in [(0, 217), (436, 768)]:
     step.paste(second.crop((243, y0, 456, y1)), (555, y0))
     step.paste(second.crop((456, y0, 627, y1)), (0, y0))
+
+
+# Upper west bevel, A47152S/53S. Centimetres from upper left on
+# the 96 x 112 cm panel. Both exposures show three distinct pale
+# centres and a weaker fourth. No fifth centre on the return.
+# Only the short, shared fragments of the scallops above survive.
+def upper_west():
+    panel = Image.new("L", (96 * N, 112 * N))
+    ink = ImageDraw.Draw(panel)
+    for x, y, r, level in [
+        (46.3, 50, 2.35, 244),
+        (61, 56.1, 2.25, 250),
+        (74.3, 61.2, 2.25, 255),
+        (87.1, 67.7, 1.9, 158),
+    ]:
+        ink.ellipse([vertex(x - r, y - r), vertex(x + r, y + r)], fill=level)
+    for path in [
+        [(15.8, 36.6), (22, 38.2), (27, 40), (34.2, 38.6), (37.5, 34.5)],
+        [(37, 29.5), (42, 24), (40.5, 22.8)],
+        [(19.6, 18.2), (21, 25), (24.5, 28.2)],
+        [(68.2, 29.4), (67.5, 26.8), (68.4, 23.8), (70, 22)],
+        [(72.2, 21.7), (78.2, 20.9), (83, 18.4)],
+    ]:
+        ink.line(
+            [vertex(x, y) for x, y in path],
+            fill=158,
+            width=round(1.8 * N),
+            joint="curve",
+        )
+    return panel.resize((144, 168), Image.Resampling.LANCZOS)
+
+
+# Unused columns left of the short cut in G. Zero stays bare stone.
+step.paste(upper_west(), (48, 244))
 # Retain the existing shorter stair motif for all other tiles.
 for path in [
     [(92, 118), (109, 120)],

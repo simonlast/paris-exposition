@@ -142,7 +142,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
         if(vMapUv.x<.5) diffuseColor*=texture2D(map,vMapUv*2.);
         else diffuseColor.rgb*=vec3(.095,.079,.054);
       #else
-        #include <map_fragment>
+        // Average the fine cutouts a fraction of a mip earlier in motion.
+        diffuseColor*=texture2D(map,vMapUv,.35);
       #endif`,
       )
       .replace(
@@ -426,7 +427,9 @@ export function grove(
       extra.instanceMatrix = mesh.instanceMatrix
       extra.boundingSphere = mesh.boundingSphere
     }
-    return { mesh, entries, extra }
+    // Wind moves vertices in the shader. Each planting transform is immutable,
+    // so a slot still holds the right matrix even after a shorter draw.
+    return { mesh, entries, extra, slots: new Array<T.Matrix4>(entries.length) }
   })
   const advance = (
     seconds: number,
@@ -435,17 +438,23 @@ export function grove(
     hidden?: (bounds: T.Box3) => boolean,
   ) => {
     clock.value = seconds
-    for (const { mesh, entries, extra } of batches) {
+    for (const { mesh, entries, extra, slots } of batches) {
+      let changed = false
       mesh.count = 0
       if (extra) extra.count = 0
       for (const entry of entries) {
         if (!frustum.intersectsBox(entry.box) || hidden?.(entry.box)) continue
-        mesh.setMatrixAt(mesh.count++, entry.matrix)
+        const slot = mesh.count++
+        if (slots[slot] !== entry.matrix) {
+          mesh.setMatrixAt(slot, entry.matrix)
+          slots[slot] = entry.matrix
+          changed = true
+        }
         if (extra && !('garden' in entry && entry.garden)) extra.count++
       }
       if (extra) extra.visible = extra.count > 0
       mesh.visible = mesh.count > 0
-      if (mesh.visible) mesh.instanceMatrix.needsUpdate = true
+      if (changed) mesh.instanceMatrix.needsUpdate = true
     }
   }
   return Object.assign(advance, { material })

@@ -5,6 +5,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { installProbe, measureInput } from './renderProbe.mjs'
+import { groundHeight, pomoneFront } from '../src/model.ts'
 import { summary } from './budgets.mjs'
 import { orbitPose, duration, period, preflight, measureLaps, checkLap } from './orbit.mjs'
 import { mainPanel, macState, showWindow, inspectWindow, checkDisplay } from './display.mjs'
@@ -24,6 +25,15 @@ const route = soak ? 'orbit' : process.argv[machine ? 3 : 2]
 // Opt in to the same sight line with the opposite physical traversal. Keep
 // the ordinary sweep unchanged. Save positions for tools/shadowPacing.mjs.
 const avenueReturn = process.argv[2] === '--m5' && route === 'avenueReturn'
+// A single named tree pass can be replayed with the same inputs as the suite.
+const treeRoutes = [
+  ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
+  ['galleryTree', '0,61.25,80.5,1.62,180,43,0', 'w', 0],
+  ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
+  // Strafe along the aisle. Keep the fine wire, flower heads and
+  // two clipped crowns in view through the middle of the pass.
+  ['pomoneAisle', '0,13,99.3,1.62,180,0,0', 'a', 0],
+]
 const emulated = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
 const server = process.env.SITE_URL
   ? null
@@ -42,20 +52,19 @@ const results = [],
 try {
   for (const pixels of sweep ? [1600000, 0, 2880 * 1864] : [0]) {
     for (const [name, pose, key, turn] of [
-      ...(route === 'canopy'
-        ? [
-            ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
-            ['galleryTree', '0,61.25,80.5,1.62,180,43,0', 'w', 0],
-            ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
-            // Strafe along the aisle. Keep the fine wire, flower heads and
-            // two clipped crowns in view through the middle of the pass.
-            ['pomoneAisle', '0,13,99.3,1.62,180,0,0', 'a', 0],
-          ]
+      ...(route === 'canopy' || treeRoutes.some(([name]) => name === route)
+        ? treeRoutes
         : [
             ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
             ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
             ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
             ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+            ...(route === 'pomoneClimb'
+              ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
+              : []),
+            ...(route === 'pomoneDescend'
+              ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
+              : []),
             ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
             ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
             ['river', '0,-103,10,7,92,-8,1', 'w', 190],
@@ -244,6 +253,13 @@ try {
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
         if (name === 'diagonal')
           assert.ok(distance >= 16.5 && distance < 17.3, 'Incomplete diagonal departure')
+        if (name === 'pomoneClimb' || name === 'pomoneDescend') {
+          assert.ok(distance >= 16.5 && distance < 17.3, name + ' incomplete stair crossing')
+          assert.equal(
+            groundHeight(finalPose[0], finalPose[1]),
+            name === 'pomoneClimb' ? pomoneFront.landing : 0,
+          )
+        }
         if (avenueReturn)
           assert.ok(
             Math.abs(finalPose[0]) < 0.01 && Math.abs(finalPose[1] - 21) < 0.3,

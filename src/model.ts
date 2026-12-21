@@ -127,6 +127,55 @@ export const pomoneSteps = {
   back: 56.4,
   pad: 0.45,
 }
+// Entrance section in the rotated hall frame. The last three nosings meet
+// a 45° splay between the landing and the octagonal display cases.
+const frontSite = places.find((p) => p.kind === 'pomone')!
+const foot = 12.2,
+  tread = 0.28,
+  throat = foot - 8 * tread
+const caseBack = 10.685,
+  inner = 3.735,
+  halfHead = inner - (caseBack - throat)
+export const pomoneFront = {
+  foot,
+  tread,
+  throat,
+  caseBack,
+  caseX: 4.66,
+  caseZ: 11.06,
+  hip: 0.66,
+  inner,
+  halfHead,
+  landing: 1.42,
+  widths: [
+    9.48,
+    8.76,
+    8.052,
+    8.052,
+    8.052,
+    8.052,
+    2 * halfHead + 4 * tread,
+    2 * halfHead + 2 * tread,
+    2 * halfHead,
+  ],
+  hinge: 2.61,
+  jamb: 7.1,
+  leaf: 2.2,
+}
+
+function onFrontStair(r: number, d: number, pad: number) {
+  const { jamb, hinge, leaf, widths, hip, caseX, caseZ } = pomoneFront
+  const reach = r - pad
+  // Keep the visitor in front of the closed entrance, between the swung
+  // leaves. The nearer edge of the walking body must fit the narrower tread.
+  if (reach < jamb + 0.06) return false
+  if (reach < jamb + leaf + 0.04) return d + pad < hinge - 0.04
+  const k = Math.max(0, Math.min(widths.length - 1, Math.floor((foot - reach) / tread)))
+  if (reach < caseZ + hip && d + pad >= caseX - hip) return false
+  // Offset the line perpendicular to the diagonal stone cheek.
+  if (d + pad >= halfHead + Math.max(0, r - throat - (Math.SQRT2 - 1) * pad)) return false
+  return d + pad < widths[k] / 2
+}
 // Section units follow the original rectified bay. June and September
 // triangulate the pier spacing, October fixes the northernmost pier.
 const section = 1.3
@@ -147,6 +196,18 @@ export const pomoneArcade = {
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  const u = frontSite.x - x,
+    v = frontSite.z - z
+  if (u > 0 && v > 0 && u < 14 && v < 14) {
+    const r = (u + v) / Math.SQRT2,
+      d = Math.abs(u - v) / Math.SQRT2
+    const { landing, widths, jamb } = pomoneFront
+    // The walking plane crosses the middle of each tread. The falloff
+    // lies behind the collision boundary, for cameras flying over the sides.
+    const progress = (foot + tread / 2 - r) / (widths.length * tread)
+    const half = Math.min(widths[0] / 2, halfHead + Math.max(0, r - throat))
+    return landing * Math.max(0, Math.min(1, progress, (half - d) / 0.4, (r - jamb) / 0.4))
+  }
   if (x > 40 && x < 61 && z > 120 && z < 136) {
     // Interpolate through the centres of the five treads. Fade inside
     // the perimeter collision buffer so an aerial camera also crosses smoothly.
@@ -194,11 +255,12 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         Math.hypot(dx, dz) < 11.56 + pad ||
         Math.hypot((r - stair.center) / (stair.depth + pad), d / (stair.width + pad)) < 1
       )
+    if (r > 0 && r <= foot + pad && onFrontStair(r, d, pad)) return false
     return (
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
       (d < 10 + pad && Math.abs(r) < 4.25 + pad) ||
       (d < 4.25 + pad && r > -10 - pad && r < 0) ||
-      (d < 5.5 + pad && r > 0 && r < 12.2 + pad) ||
+      (d < 5.5 + pad && r > 0 && r < foot + pad) ||
       // White beds flanking the tiled entrance stair.
       (Math.abs(d - 6.55) < 0.94 + pad && Math.abs(r - 8.7) < 2.475 + pad)
     )
@@ -320,11 +382,13 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
     const target = transverse(v.x + dx, v.z + dz)
     const correction = Math.max(-limit, Math.min(limit, target)) - target
     dx += correction * (1 + drift * skew)
-    if (walkable(v.x + dx, v.z + dz)) {
-      v.x += dx
-      v.z += dz
-      return
-    }
+  }
+  // Try the actual step before sliding. Testing X first can steer a legal
+  // diagonal stride away from a sloping boundary at low refresh rates.
+  if (walkable(v.x + dx, v.z + dz)) {
+    v.x += dx
+    v.z += dz
+    return
   }
   if (walkable(v.x + dx, v.z)) v.x += dx
   if (walkable(v.x, v.z + dz)) v.z += dz

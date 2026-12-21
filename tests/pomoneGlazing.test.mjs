@@ -8,7 +8,7 @@ import { closeCity, reflectedCity } from '../src/kit.ts'
 import { pomone } from '../src/pomone.ts'
 import { matches } from '../src/matches.ts'
 import { pomoneReceiver } from '../src/walkProbes.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { groundHeight, pomoneFront, rad, walkable } from '../src/model.ts'
 function build() {
   const scene = new T.Scene()
   pomone(
@@ -120,6 +120,11 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   )
 })
 
+// Each screen has 107 curved rib segments and two stiles at the end of
+// the shared metal mesh. Each octagon has eight flat sides and two caps.
+const prismSize = 8 * 4 + 2 * 8
+const screenStart = (p) => p.count - 2 * 109 * prismSize
+
 for (const side of [-1, 1])
   test('The open gate and all its ribs connect to jamb ' + side, () => {
     const hall = build()
@@ -152,28 +157,115 @@ for (const side of [-1, 1])
       }
     }
     assert.equal(jamb.length, 1)
-    assert.equal(gate.length, 67)
-    // Flood through oriented solids from the pivot. Coplanar but separated
-    // pieces can overlap in an axis-aligned box, particularly at this angle.
-    // Single-precision instance matrices leave tiny nonzero cross products
-    // between parallel axes. Allow 1e-6 in the SAT rotation coefficients.
-    // Independently verify both centreline endpoints of each rib piece.
-    const ribs = gate.filter((g) => g.halfSize.x < 0.02)
-    assert.equal(ribs.length, 62)
-    for (const rib of ribs) {
-      const axis = new T.Vector3().fromArray(rib.rotation.elements, 3)
-      for (const side of [-1, 1]) {
-        const point = rib.center.clone().addScaledVector(axis, side * (rib.halfSize.y - 0.00125))
-        assert.ok(
-          gate.some((g) => g !== rib && g.clampPoint(point, new T.Vector3()).distanceTo(point) < 0.0001),
-        )
+    assert.equal(gate.length, 4)
+    // Recover each actual member from opposite cap corners and edge midpoints.
+    const p = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering').geometry
+      .attributes.position
+    const bars = new Set()
+    for (let i = screenStart(p) + 32; i < p.count; i += prismSize) {
+      const midpoint = (a, b) =>
+        new T.Vector3()
+          .fromBufferAttribute(p, i + a)
+          .lerp(new T.Vector3().fromBufferAttribute(p, i + b), 0.5)
+      const foot = midpoint(0, 4),
+        head = midpoint(8, 12)
+      const centre = foot.clone().lerp(head, 0.5)
+      if (side * centre.x < 0) continue
+      const x = midpoint(2, 3).sub(midpoint(6, 7)),
+        y = head.sub(foot),
+        z = midpoint(0, 1).sub(midpoint(4, 5))
+      const half = new T.Vector3(x.length(), y.length(), z.length()).multiplyScalar(0.5)
+      // Remove the tiny skew left by Float32 positions on the short axes.
+      const u = new T.Vector3().crossVectors(y, z).normalize()
+      assert.ok(u.dot(x.normalize()) > 0.99999)
+      const basis = new T.Matrix4().makeBasis(u, y.normalize(), z.crossVectors(u, y))
+      assert.ok(Math.abs(basis.determinant() - 1) < 1e-5)
+      const stile = half.x > 0.02
+      assert.ok(Math.abs(half.x - (stile ? 0.0315 : 0.011)) < 1e-6)
+      assert.ok(Math.abs(half.z - (stile ? 0.035 : 0.0105)) < 1e-6)
+      const bar = new OBB(centre, half, new T.Matrix3().setFromMatrix4(basis))
+      for (let j = 0; j < 16; j++) {
+        const q = new T.Vector3()
+          .fromBufferAttribute(p, i + j)
+          .sub(centre)
+          .applyMatrix3(bar.rotation.clone().transpose())
+        assert.ok(Math.abs(Math.abs(q.x) / half.x + Math.abs(q.z) / half.z - 1.68) < 0.0003)
+        assert.ok(Math.abs(Math.abs(q.y) - half.y) < 0.000002)
       }
+      bars.add(bar)
+      gate.push(bar)
+    }
+    assert.equal(gate.length, 113)
+    // Require actual solid contact, half a millimetre inside the adjacent
+    // member, including the diagonal cut of its chamfer.
+    function seated(point, g) {
+      const { x, y, z } = point.clone().sub(g.center).applyMatrix3(g.rotation.clone().transpose())
+      const a = g.halfSize
+      return (
+        Math.abs(x) < a.x - 0.0005 &&
+        Math.abs(y) < a.y - 0.0005 &&
+        Math.abs(z) < a.z - 0.0005 &&
+        (!bars.has(g) ||
+          Math.abs(x) / a.x + Math.abs(z) / a.z < 1.68 - 0.0005 * Math.hypot(1 / a.x, 1 / a.z))
+      )
+    }
+    const ribs = [...bars].filter((g) => g.halfSize.x < 0.02)
+    assert.equal(ribs.length, 107)
+    const links = []
+    const ends = ribs.map((rib) => {
+      const axis = new T.Vector3().fromArray(rib.rotation.elements, 3)
+      return [-1, 1].map((sign) => {
+        const point = rib.center.clone().addScaledVector(axis, sign * (rib.halfSize.y - 0.00125))
+        const adjacent = gate.filter((g) => g !== rib && seated(point, g))
+        assert.ok(adjacent.length)
+        for (const g of adjacent) links.push([rib, g])
+        return point
+      })
+    })
+    // Reject collisions between ribs that do not share an elbow.
+    for (const [i, a] of ribs.entries())
+      for (let j = 0; j < i; j++)
+        if (a.intersectsOBB(ribs[j], 1e-6))
+          assert.ok(ends[i].some((u) => ends[j].some((v) => u.distanceTo(v) < 1e-5)))
+    // Verify both ends of the top and bottom rails and the kick against
+    // the real profile. Only the hinge-side stile touches the jamb.
+    const stiles = [...bars].filter((g) => g.halfSize.x > 0.02)
+    const frames = gate.filter((g) => !bars.has(g))
+    const edge = frames.find((g) => g.halfSize.y > 1)
+    assert.ok(edge && Math.abs(edge.halfSize.z - 0.012) < 1e-5)
+    const free = stiles.find((g) => g.center.z > 9)
+    for (const y of [-1.29, 0, 1.29]) {
+      const q = new T.Vector3(0, y, 0.0105).applyMatrix3(edge.rotation).add(edge.center)
+      assert.ok(seated(q, edge) && seated(q, free))
+    }
+    links.push([edge, free])
+    for (const frame of [...jamb, ...frames.filter((g) => g !== edge)]) {
+      let count = 0
+      for (const stile of stiles) {
+        const center = stile.center.clone().setY(frame.center.y)
+        const offsets = [-0.82, -0.46, 0, 0.46, 0.82]
+        if (
+          !offsets.some((x) =>
+            offsets.some((z) => {
+              const point = new T.Vector3(x * stile.halfSize.x, 0, z * stile.halfSize.z)
+                .applyMatrix3(stile.rotation)
+                .add(center)
+              return seated(point, stile) && seated(point, frame)
+            }),
+          )
+        )
+          continue
+        links.push([frame, stile])
+        count++
+      }
+      assert.equal(count, frame === jamb[0] ? 1 : 2)
     }
     const reached = new Set(jamb)
-    for (const piece of reached) {
-      for (const other of gate)
-        if (!reached.has(other) && piece.intersectsOBB(other, 1e-6)) reached.add(other)
-    }
+    for (const piece of reached)
+      for (const [a, b] of links) {
+        if (piece === a) reached.add(b)
+        if (piece === b) reached.add(a)
+      }
     assert.equal(reached.size, gate.length + 1)
   })
 
@@ -389,7 +481,7 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
   // Roux-Spitz, fig. 26. Two flared widths, four parallel nosings
   // between plinths, three diminishing widths at the head.
   const steps = [],
-    half = [4.74, 4.38, 4.026, 4.026, 4.026, 4.026, 3.626, 3.346, 3.115]
+    half = [4.74, 4.38, 4.026, 4.026, 4.026, 4.026, 3.57, 3.29, 3.01]
   let landing, landingWidth
   const piers = []
   for (const mesh of hall.children) {
@@ -399,7 +491,7 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
       const size = new T.Vector3().setFromMatrixScale(m)
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
       const level = Math.abs(y + size.y / 2 - 1.42) < 1e-5 && size.y > 1.4
-      if (level && Math.abs(x) > 1 && z < 9.65 && z + size.z / 2 > 9.96)
+      if (level && Math.abs(x) > 1 && z < 9.65 && Math.abs(z + size.z / 2 - 9.96) < 1e-5)
         piers.push(x - (Math.sign(x) * size.x) / 2)
       if (Math.abs(x) > 0.01 || size.x < 5 || z < 7) continue
       if (level) {
@@ -535,11 +627,12 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
     p = g.attributes.position
   // The rear came channels share the batch and end at 7.108 m.
   // The inscription ribbons start at 7.109 m.
+  const stop = screenStart(p)
   const edges = new Set()
   const adjacency = Array.from({ length: p.count }, () => new Set())
   for (let j = 0; j < g.index.count; j += 3) {
     const ids = [0, 1, 2].map((k) => g.index.getX(j + k))
-    if (p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
+    if (ids[0] >= stop || p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
     for (let k = 0; k < 3; k++) {
       const a = ids[k],
         b = ids[(k + 1) % 3]
@@ -552,7 +645,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
     for (const b of neighbors) assert.ok(edges.has(b * p.count + a))
   const parts = [],
     seen = new Set()
-  for (let i = 0; i < p.count; i++) {
+  for (let i = 0; i < stop; i++) {
     if (seen.has(i) || p.getZ(i) <= 7.1085 || p.getZ(i) > 10) continue
     const part = new Set([i])
     for (const a of part) {
@@ -564,7 +657,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
   }
   for (let i = 0; i < g.index.count; i += 3) {
     const ids = [0, 1, 2].map((k) => g.index.getX(i + k))
-    if (p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
+    if (ids[0] >= stop || p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
     const section = parts.find((part) => part.part.has(ids[0]))
     const t = new T.Triangle().setFromAttributeAndIndices(p, ...ids)
     assert.ok(t.getArea() > 1e-9)
@@ -1142,6 +1235,12 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     const upper = ySheet > 4.29 && ySheet < 4.87
     const cx = (u - Math.floor(u)) * width
     const cy = (v - Math.floor(v)) * height
+    if (expected === 'pale' || expected === 'rim') {
+      assert.ok(breast)
+      const tone = data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 1]
+      assert.ok(expected === 'pale' ? tone < 72 : tone > 180, 'wrong panel accent at ' + [x, y])
+      return
+    }
     if (expected === 'dot') {
       // Test the dot mask itself. A neighbouring line also falls inside
       // the ordinary search radius at the third centre.
@@ -1162,11 +1261,44 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
         const stair =
           side || diagonal ? 2 * (255 - data[k + 3]) : Math.max(data[k + 2], upper ? extra : 0)
-        peak = Math.max(peak, breast ? data[k + 1] : turn || east ? stair : data[k])
+        const pigment = ((data[k + 1] - 128) * 255) / 127
+        peak = Math.max(peak, breast ? pigment : turn || east ? stair : data[k])
       }
     assert.equal(peak > 150, expected, 'accent near ' + x + ', ' + y)
     return p.y
   }
+  // The upper west marks occupy a single bevel. Project into its
+  // local box, including the gaps where the generic dark fan used to be.
+  assert.equal(
+    Array.from({ length: wall.count }, (_, i) => attr.getZ(i)).filter((z) => z === -5).length,
+    1,
+  )
+  function upperWest(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit.object === wall && attr.getZ(hit.instanceId) === -5 && hit.face.normal.x > 0.5)
+    wall.getMatrixAt(hit.instanceId, matrix)
+    const local = hall.worldToLocal(hit.point).applyMatrix4(matrix.invert())
+    const u = Math.floor(48 + 144 * (0.5 - local.z))
+    const v = Math.floor(244 + 168 * (0.5 - local.y))
+    assert.ok(attr.getW(hit.instanceId) > 0.49 && attr.getW(hit.instanceId) <= 1)
+    return data[4 * (v * width + u) + 1]
+  }
+  for (const [x, y] of [
+    [814, 769],
+    [829, 778],
+    [842, 785],
+  ])
+    assert.ok(upperWest(x, y) > 190)
+  const last = upperWest(855, 794)
+  assert.ok(last > 70 && last < 180)
+  for (const [x, y] of [
+    [821, 773],
+    [839, 761],
+    [829, 763],
+    [830, 804],
+  ])
+    assert.ok(upperWest(x, y) < 5)
   const pitch = mark(1886, 1020) - mark(1887, 1406)
   assert.ok(Math.abs(pitch - 3.03) < 0.05)
   // Check the upper and lower diagonal independently. The two
@@ -1185,6 +1317,14 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1767, 1263)
   mark(609, 1281)
   mark(1773, 1261)
+  // A47152S and A47153S show pale accents separated by dark rims
+  // in both shells below the upturns. October coordinates on 52S.
+  mark(622, 1294, 'pale')
+  mark(627, 1301, 'pale')
+  mark(620, 1300, 'rim')
+  mark(1792, 1278, 'pale')
+  mark(1797, 1286, 'pale')
+  mark(1789, 1284, 'rim')
   mark(1645, 1141, false)
   mark(1553, 1292)
   // West fan, its turn across the bevel, and the long lower
@@ -1924,6 +2064,23 @@ test('Pomone · the two outer stair bevels continue through landing height', () 
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
+  // A47152S and A47153S. On either side of each painted breast the
+  // dark band retains its width down from the sill. Bracket both edges.
+  for (const [left, right] of [
+    [485, 517],
+    [674, 707],
+    [1584, 1616],
+    [1806, 1837],
+  ]) {
+    for (const y of [1175, 1280]) {
+      for (const x of [left - 7, left + 7, right - 7, right + 7]) {
+        ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+        const hit = ray.intersectObjects(hall.children)[0]
+        assert.ok(hit, 'missing return')
+        assert.equal(hit.object === stone, x < left || x > right, 'breast jamb ' + [x, y])
+      }
+    }
+  }
   // Both October scans. The same exposed plane fills x1855–1948,
   // from y1472 to the planting. The original landing was at y1494.
   let face
@@ -1951,4 +2108,167 @@ test('Pomone · the two outer stair bevels continue through landing height', () 
     stone.getMatrixAt(top.instanceId, mat)
     assert.ok(Math.abs(mat.elements[13] * 2 - top.point.y) < 0.001)
   }
+})
+
+test('Pomone · both diagonal returns seat the top flight against the straight piers', () => {
+  const hall = build(),
+    ray = new T.Raycaster(),
+    down = new T.Vector3(0, -1, 0)
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  function top(x, z) {
+    ray.set(hall.localToWorld(new T.Vector3(x, 1.55, z)), down)
+    const h = ray.intersectObjects(hall.children)[0]
+    assert.ok(h, 'missing stair surface')
+    return h.point.y - (h.object.geometry.name === 'Pomone stair inlay' ? 0.002 : 0)
+  }
+  for (const side of [-1, 1]) {
+    const across = new T.Vector3(side, 0, 0).transformDirection(hall.matrixWorld)
+    for (const k of [6, 7]) {
+      const y = ((k + 1) * 1.42) / 9
+      for (const depth of [0.025, 0.14, 0.24]) {
+        const z = 12.2 - 0.28 * k - depth,
+          x = 3.01 + z - 9.96
+        ray.set(hall.localToWorld(new T.Vector3(side * (x - 0.06), y + 0.055, z)), across)
+        const h = ray.intersectObjects(hall.children)[0]
+        assert.ok(h?.object === stone && Math.abs(h.distance - 0.06) < 0.001)
+        assert.ok(Math.abs(top(side * (x - 0.002), z) - y) < 0.001)
+        assert.ok(Math.abs(top(side * (x + 0.002), z) - 1.42) < 0.001)
+      }
+    }
+    // Sweep either side of the transverse join, including the space
+    // between the inner and outer bearings. The cap and pier stay level.
+    for (const z of [9.958, 9.962])
+      for (const x of [3.009, 3.013, 4.85])
+        assert.ok(Math.abs(top(side * x, z) - (z > 9.96 && x < 3.01 ? (1.42 * 8) / 9 : 1.42)) < 0.001)
+  }
+})
+
+function frontCamera() {
+  const m = matches.find((m) => m.id === 'A47152S')
+  const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  cam.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  cam.projectionMatrix.elements[9] = 2 * m.shift
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+  cam.updateMatrixWorld()
+  return cam
+}
+
+test('A47152S · visible free stiles and daylight between the five west ribs', () => {
+  const hall = build(),
+    cam = frontCamera(),
+    ray = new T.Raycaster()
+  function screen(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), cam)
+    const h = ray.intersectObjects(hall.children)[0]
+    return h?.object.geometry.name === 'Pomone transom lettering' && hall.worldToLocal(h.point).z > 7.15
+  }
+  assert.ok(screen(838, 1189) && screen(1490, 1175))
+  // Distinct supports at the shoulder and near the kick plate.
+  for (const [y, xs] of [
+    [1260, [859, 872, 884, 894, 903]],
+    [1375, [848, 853, 857.5, 862, 866]],
+    // The lower returns gather at the hinge. At 1425 only the
+    // outer loop remains, with two descending lines on the left.
+    [1390, [891, 898, 907, 912, 918, 923]],
+    [1425, [895, 902, 913, 920]],
+  ])
+    for (const [i, x] of xs.entries()) {
+      assert.ok(screen(x, y))
+      if (i) assert.ok(!screen((x + xs[i - 1]) / 2, y))
+    }
+})
+
+test('A47152S · the visible top nosing ends near both measured limits', () => {
+  const hall = build(),
+    cam = frontCamera()
+  const ray = new T.Raycaster(),
+    c = new T.Color()
+  // Native endpoints on the aligned plates are approximately 822,1500.
+  // Sample along the model's lip. The landing projects 5 px too high.
+  function cap(x) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - 1494 / 950), cam)
+    const h = ray.intersectObjects(hall.children)[0]
+    h.object.getColorAt(h.instanceId, c)
+    return c.getHex()
+  }
+  // Preserve a shared axis with the doors. That leaves a larger
+  // residual on the left, where the open gate projects farther inward.
+  for (const [x, side, tolerance] of [
+    [822, -1, 34],
+    [1500, 1, 12],
+  ]) {
+    assert.equal(cap(x + side * tolerance), 0x3c3533)
+    assert.equal(cap(x - side * tolerance), 0xb6aa96)
+  }
+})
+
+test('Pomone · stair and landing first hits across the full walking lane', () => {
+  const hall = build(),
+    ray = new T.Raycaster()
+  const { foot, tread, widths, landing, caseX, caseZ, hip } = pomoneFront
+  const at = (d, r, y = 0) => hall.localToWorld(new T.Vector3(d, y, r))
+  function limit(side, r) {
+    let lo = 0,
+      hi = 5
+    for (let i = 0; i < 15; i++) {
+      const mid = (lo + hi) / 2,
+        p = at(side * mid, r)
+      if (walkable(p.x, p.z)) lo = mid
+      else hi = mid
+    }
+    assert.ok(lo > 2)
+    return side * lo
+  }
+  // Walk plane through each tread centre. Allow 2 mm for inlays.
+  for (const r of [7.62, 8.68, 9.3, 9.8, ...widths.map((_, i) => foot - (i + 0.5) * tread)]) {
+    for (const d of [0, limit(-1, r), limit(1, r)]) {
+      const p = at(d, r),
+        h = groundHeight(p.x, p.z)
+      assert.ok(walkable(p.x, p.z))
+      ray.set(p.setY(h + 2.05), new T.Vector3(0, -1, 0))
+      const hit = ray.intersectObject(hall)[0]
+      assert.ok(hit && Math.abs(hit.point.y - h) < 0.003, 'headroom or tread at ' + [d, r])
+    }
+  }
+  // Aim at the raised door moulding, screen kick, 45-degree cheek and
+  // the overhanging lower edge of the folded case. Check both directions.
+  for (const side of [-1, 1]) {
+    for (const [r, y, angle] of [
+      [7.62, 1.93, 90],
+      [8.62, 1.53, 0],
+      [10.69, 1.26, 45],
+      [10.98, 1.26, 45],
+      [11.45, 1.3002, 0],
+      [12.1, 1.3002, null],
+    ]) {
+      const d = angle === 90 ? side * 1.067 : limit(side, r)
+      const direction =
+        angle === null
+          ? new T.Vector3(side * (caseX - hip + 0.002) - d, 0, caseZ + hip - 0.002 - r)
+          : new T.Vector3(side * Math.cos(angle * rad), 0, -Math.sin(angle * rad))
+      direction.transformDirection(hall.matrixWorld)
+      ray.set(at(d, r, y), direction)
+      const hit = ray.intersectObject(hall)[0]
+      assert.ok(
+        hit && hit.distance >= 0.449 && hit.distance < 0.85,
+        'clearance ' + [d, r, hit?.distance],
+      )
+    }
+  }
+  // Every corner of the four gate feet bears directly on the stone.
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const p = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering').geometry.attributes
+    .position
+  let feet = 0
+  for (let i = screenStart(p) + 32; i < p.count; i += prismSize) {
+    if (Math.abs(p.getY(i) - landing) > 0.001) continue
+    feet++
+    for (let k = i; k < i + 8; k++) {
+      ray.set(at(p.getX(k), p.getZ(k), landing + 0.01), new T.Vector3(0, -1, 0))
+      const h = ray.intersectObject(stone)[0]
+      assert.ok(h && Math.abs(h.point.y - p.getY(k)) < 0.0001)
+    }
+  }
+  assert.equal(feet, 4)
 })

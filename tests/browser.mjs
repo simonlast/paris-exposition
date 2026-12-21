@@ -157,6 +157,13 @@ async function exercise(mobile, part = 'all') {
     await click('#archiveBtn')
     await page.waitForFunction(() => document.querySelector('.photo img')?.naturalWidth > 0)
     await shot('archive')
+    await page.fill('#query', 'PH2641')
+    await click('.photo')
+    const collard = page.locator('#lightbox .credit')
+    assert.match(await collard.textContent(), /Collard.*1851–1861.*Musée Carnavalet/)
+    assert.equal(await collard.locator('a[href$="/full/PH2641.jpg"]').count(), 1)
+    assert.equal(await page.locator('#matchPhoto').count(), 0)
+    await click('#closePhoto')
     await page.fill('#query', 'Delza')
     await click('.photo')
     await click('#matchPhoto')
@@ -236,7 +243,7 @@ async function exercise(mobile, part = 'all') {
     await click('[data-target="PC26"] [data-related="751"]')
     assert.ok(await page.isVisible('#matchPhoto'))
     await click('#closePhoto')
-    for (const id of ['A73765X', 'A47099']) {
+    for (const id of ['A73765X', 'A47099', 'PH2641']) {
       await page.fill('#query', id)
       const scan = page.locator(`[data-target="${id}"] a[href$="/full/${id}.jpg"] img`)
       await scan.scrollIntoViewIfNeeded()

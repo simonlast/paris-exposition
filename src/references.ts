@@ -123,7 +123,9 @@ export function credit(p: Photo) {
   const bnf = p.collection === 'BnF · Gallica'
   const institution = bnf
     ? 'Bibliothèque nationale de France'
-    : 'Département des Hauts-de-Seine, musée Albert-Kahn'
+    : p.collection === 'Albert-Kahn'
+      ? 'Département des Hauts-de-Seine, musée Albert-Kahn'
+      : escape(p.collection)
   const terms =
     p.license === 'Public domain'
       ? 'Public domain'
@@ -226,7 +228,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
     el('scope').textContent =
       (query.value ? hits.length + ' matches · ' : '') +
       [
-        'Musée Albert-Kahn and BnF photographs. Open a plate for credits and available full scans.',
+        'Photographs from Musée Albert-Kahn, BnF and Musée Carnavalet. Open a plate for credits and available full scans.',
         'Selected Commons collections include related objects, later views and dismantling. Check each record before using it as evidence.',
         'Official report, volumes 1–13. The illustrations include comparative examples outside the fair. Opens at Cnum.',
         'Plans, research, film and documentation used to interpret the grounds.',

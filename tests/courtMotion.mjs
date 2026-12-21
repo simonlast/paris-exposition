@@ -53,7 +53,11 @@ function wallPairs(view, panel = false) {
     // For the panel below a window the last attribute is an offset in
     // metres. Treating it as the outward axis excludes the whole east face.
     if (panel) return a.getZ(h.instanceId) === -4 && n.z > 0.5 ? h : undefined
-    if (Math.abs(n.y) > 0.1 || n.x * a.getZ(h.instanceId) + n.z * a.getW(h.instanceId) < 0) return
+    if (Math.abs(n.y) > 0.1) return
+    // As in the paint shader, wrapped cuts use all vertical faces. The
+    // negative channel is a field selector, never a surface direction.
+    const z = a.getZ(h.instanceId)
+    if (z >= -1 && n.x * z + n.z * a.getW(h.instanceId) < 0) return
     return h
   }
   return cameras.slice(1).map((next, i) => {
@@ -67,16 +71,20 @@ function wallPairs(view, panel = false) {
         const u = 640 * (1 + v.x),
           w = 475 * (1 - v.y)
         if (u < 8 || u > 1272 || w < 8 || w > 942) continue
-        const clear = (cam, s, t) =>
-          [
-            [-4, -4],
-            [4, -4],
-            [-4, 4],
-            [4, 4],
-          ].every(([dx, dy]) => {
-            const q = hit(cam, s + dx, t + dy)
+        function clear(cam, s, t) {
+          const sameFace = (x, y) => {
+            const q = hit(cam, x, y)
             return q?.instanceId === h.instanceId && q.face.normal.dot(h.face.normal) > 0.99
-          })
+          }
+          // A thin grille can sit between the four outer corner rays.
+          // Check each texel contributing to the bilinear sample as well.
+          const left = Math.floor(s - 0.5) + 0.5,
+            top = Math.floor(t - 0.5) + 0.5
+          for (const i of [0, 1])
+            for (const j of [0, 1])
+              if (!sameFace(s + 8 * i - 4, t + 8 * j - 4) || !sameFace(left + i, top + j)) return false
+          return true
+        }
         if (clear(cameras[i], x, y) && clear(next, u, w)) row.push([x, y, u, w])
       }
     assert.ok(row.length > (panel ? 145 : 100), 'insufficient surface samples ' + row.length)

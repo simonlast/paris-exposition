@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { matches, walkingAxis } from '../src/matches.ts'
 import { createStride } from '../src/stride.ts'
-import { groundHeight, pomoneSteps, walkable, walkStep } from '../src/model.ts'
+import { groundHeight, places, pomoneFront, pomoneSteps, walkable, walkStep } from '../src/model.ts'
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} expected ${b}`)
 const clocks = [15, 30, 60, 90, 120, 144, 240]
@@ -138,4 +138,40 @@ test('Ordinary key or touch leaves all ten plates before the archive route check
       })
       assert.ok(Math.hypot(v.x - m.x, v.z - m.z) > 0.1, m.id)
     }
+})
+
+test('Pomone entrance climb and retreat follow the treads at every cadence, including the sides of the gate', () => {
+  const p = places.find((p) => p.kind === 'pomone')
+  const { landing, tread, widths, jamb } = pomoneFront
+  for (const clock of clocks)
+    for (const fast of [false, true])
+      for (const direction of [-1, 1])
+        for (const d of [-2.05, 0, 2.05]) {
+          const r = direction === 1 ? 12.8 : 8.8
+          const v = { x: p.x - (r + d) / Math.SQRT2, z: p.z - (r - d) / Math.SQRT2 }
+          const stride = createStride()
+          let y = groundHeight(v.x, v.z)
+          close(y, direction === 1 ? 0 : landing)
+          frames(clock, fast ? 1.05 : 4.2 / 1.45 + 0.12, (dt) => {
+            const distance = stride.step(dt, direction, 0, fast)
+            const ds = (direction * distance) / Math.SQRT2
+            walkStep(v, ds, ds)
+            assert.ok(walkable(v.x, v.z))
+            const next = groundHeight(v.x, v.z)
+            const change = (next - y) * direction
+            assert.ok(change >= -1e-9 && change <= (distance * landing) / (widths.length * tread) + 1e-9)
+            close((p.x - v.x - (p.z - v.z)) / Math.SQRT2, d)
+            y = next
+          })
+          close(y, direction === 1 ? landing : 0)
+          if (direction === 1) {
+            frames(clock, 1, (dt) => {
+              const ds = stride.step(dt, 1, 0, true) / Math.SQRT2
+              walkStep(v, ds, ds)
+              close(groundHeight(v.x, v.z), landing)
+            })
+            const stop = (p.x - v.x + p.z - v.z) / Math.SQRT2
+            assert.ok(stop >= jamb + 0.51 - 1e-9 && stop < jamb + 0.71)
+          }
+        }
 })

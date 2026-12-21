@@ -27,6 +27,14 @@ for ark in rol:
     selected.append(photo['id'])
     masters.add(photo['id'])
 
+# This earlier bridge study is outside the exhibition categories.
+# Append it after assigning the stable numerical Rol identifiers.
+selected.append('PH2641')
+masters.add('PH2641')
+items.append(dict(id='PH2641',title='Pont des Invalides, Paris, PH2641.jpg',
+                  collection='Musée Carnavalet, Paris Musées',
+                  url=host+'/wiki/File:Pont_des_Invalides,_Paris,_PH2641.jpg'))
+
 def fetch(path,url):
     if path.exists():return
     time.sleep(.65)
@@ -44,7 +52,12 @@ for key in selected:
         details=' '.join(i.text for i in s.select('.licensetpl'))
         lic='CC0 1.0' if 'CC0' in details else 'CC BY-SA 4.0' if 'Attribution-Share Alike 4.0' in details else None
         ark=next((a for a in rol if a in item['title']),None)
-        if ark:
+        if key == 'PH2641':
+            if lic != 'CC0 1.0' or 'Collard' not in s.get_text():
+                raise ValueError('Recheck Carnavalet attribution and licence')
+            item.update(license=lic,author='Augustin-Hippolyte Collard',date='1851–1861',
+                        museum='https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/pont-des-invalides-paris')
+        elif ark:
             if 'Public domain' not in details or 'Agence Rol' not in s.get_text():
                 raise ValueError('Recheck public domain and agency')
             item.update(license='Public domain',author='Agence Rol',date=rol[ark],

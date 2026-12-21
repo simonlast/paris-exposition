@@ -7,6 +7,18 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  upperWest: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.325,0.414',
+  innerPosts: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,4,0.678,0.647',
+  pomoneWestCurl: '0,34.2492,100.65,1.62,88.88,27.16,0,52,explore',
+  pomoneEastCurl: '0,26.3644,106.0599,1.62,116.57,25,0,52,explore',
+  westShell: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,9,0.241,0.675',
+  eastShell: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,9,0.69,0.67',
+  pomoneGateWalk: '0,34.1544,104.9944,1.62,48,-8,0,52,explore',
+  pomoneLanding: '0,34.1544,104.9944,1.62,135,52,0,52,explore',
+  pomoneClimb: '0,30.3926,101.2326,1.62,135,13,0,52,explore',
+  pomoneDescent: '0,34.1544,104.9944,1.62,-45,-44,0,52,explore',
+  westGate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,5,0.346,0.698',
+  stairTaper: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3,0.452,0.805',
   westFan: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,10,0.296,0.613',
   galleryEnd: '0,53,98,1.62,120,21,0,54,explore',
   galleryFace: '0,54.3,130.2,2.254,134,29,0,54,explore',

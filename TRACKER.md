@@ -43,12 +43,27 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] F01. Follow the relocated crown through the full retreat, lower the wind excursion and keep the local change limits.
 - [x] I03. Check Délices seating in both May views. Require the two upper groups of slats to remain visible past the net.
 - [x] [Test the integrated build](research/reviews/M71.md#browser-and-timing). Investigate the first reverse pacing miss and intermittent glass edge differences.
-- [ ] Verify gallery, paint, tree and deck links on Pages.
+- [x] [Verified Pages](https://github.com/simonlast/paris-exposition/actions/runs/50783756506) at 54574d49b891, including 39 share links and 20 archive departures.
 
-### M72 · Next studies
+### M72 · Pomone painted window panels, gates and stair
+
+[Component review](research/reviews/M72.md) · [Photo notes](research/atlas/pomone.md#pale-strokes-and-the-gate)
+
+- [x] P09. Trace the scalloped rims, lighter oblique marks and four upper dots. Recheck both exposures and follow the dark strips down from the glass to correct the width at all four posts.
+- [x] P03. Fit the upper stair taper together with the threshold and both returns. Validate every landing contact and walk up and down past the open leaves.
+- [x] Refit the gate shoulders and lower turns on the screen plane. Check all solid joins and sightlines through the metal.
+- [x] F02. Restore a walkable pot sweep, retain the motion limit and test mip filtering against the tree and mirror routes.
+- [x] Q06. [Check the April hull](research/bridge-survey/april-hull.md) against May. Keep the summer berth open. [Check the footway lens](research/bridge-survey/invalides.md#eastern-footway-and-the-may-lens) with a separate early photographic reference.
+- [x] Check the final build on all ten cameras and repeat the M5 timing gates. All 14 walks passed. See [recorded misses](research/reviews/M72.md#final-integrated-candidate).
+- [ ] Resolve the split benchmark. The last run missed the contact median at 5.65 ms. Maintain the startup and scene budgets.
+- [ ] Verify the gate, paint, walking and comparison links on Pages.
+
+### M73 · Next studies
+
+- [ ] Q04. Validate the landing curb section and mooring post in 751 in the full district. Check contact at the ends, the walk and the same section from across the water.
+- [ ] P03, P09. Check the remaining western shadow, the eastern post foot and diagonal bands seen from the landing. Verify the two visible door rails and remove the unsupported duplicate.
 
 - [ ] P06. Resolve the material and petal detail on the gallery, roof setback, opening behind the first pier and visible contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
-- [ ] P03. Fit the upper stair taper together with the threshold and both returns. Retain regular rises and use the published entrance plan.
 - [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Compare the port rim glints and curtain texture from the Seine.
 - [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.

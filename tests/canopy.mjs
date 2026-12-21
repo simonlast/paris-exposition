@@ -35,7 +35,11 @@ try {
     const canvas = document.querySelector('canvas')
     const draw = await (await import('/src/world.ts')).world(canvas)
     const gl = canvas.getContext('webgl2')
+    const { walkable } = await import('/src/model.ts')
     window.capture = (pose, width, height, ms = 0, crop) => {
+      // Check every eye, including lateral offsets and the full retreat.
+      // Only the historical plate crops use a surveyed camera off the path.
+      if (!crop && !walkable(pose.x, pose.z)) throw Error('Off the path at ' + [pose.x, pose.z])
       canvas.style.width = width + 'px'
       canvas.style.height = height + 'px'
       draw(pose, ms, crop ? pose : undefined, crop)
@@ -53,7 +57,9 @@ try {
       ['rise', tree.x - 3.78 * scale, tree.z + 2.19 * scale, 37, 44],
       ['under', tree.x - 0.08 * scale, tree.z - 9.31 * scale, 180, 29],
       ['walk', tree.x - 9.78 * scale, tree.z - 8.39 * scale, 131, 22],
-      ['pomonePots', 24.61, 105.55, 180, 48],
+      // Turn the whole pass 28° about the nearer standard, clear of the
+      // crossed chair. Keep the same radius, aim and lateral offsets.
+      ['pomonePots', 24.03, 105.67, 152, 48],
       ['britishPots', -26, -86.9, -90, 5],
       ['portico', -34, 93, -122, 20],
     ]) {
@@ -111,13 +117,11 @@ try {
   // The clock reverses too. A replay difference reveals state carried
   // between frames. It cannot measure frame pacing or isolate shimmer.
   const cross = await page.evaluate(async () => {
-    const { walkable } = await import('/src/model.ts')
     const gl = document.querySelector('canvas').getContext('webgl2')
     const frames = []
     const delta = []
     const capture = (i) => {
       const x = -55.35 + (i - 12) * 0.14
-      if (!walkable(x, 117)) throw Error('Off the path at ' + x)
       const yaw = 3.65 - (i - 12) * 0.6971
       window.capture({ x, y: 1.62, z: 117, yaw, pitch: 33 }, 1260, 810, 3000 + i * 85)
       const pixels = new Uint8Array(410 * 300 * 4)
