@@ -10,7 +10,7 @@ const soil = `
             float depth=(loose>.5?.013:.006)*close;
             vec2 q=p;
             if(close>0.){
-              for(int k=0;k<2;k++) q=p+lean*(1.-hexHeight(q,dx,dy,depthLayer))*depth;
+              q=p+lean*(1.-hexHeight(p,dx,dy,depthLayer))*depth;
             }
             if(loose<.02) g=hexGround(q,dx,dy,SAND);
             else if(loose>.98) g=hexGround(q,dx,dy,GRAVEL);

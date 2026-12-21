@@ -15,7 +15,7 @@ async function stack(name: string, colour: boolean) {
   map.magFilter = T.LinearFilter
   map.minFilter = T.LinearMipmapLinearFilter
   map.generateMipmaps = true
-  map.anisotropy = 8
+  map.anisotropy = colour ? 8 : 4
   map.needsUpdate = !!image
   return map
 }
