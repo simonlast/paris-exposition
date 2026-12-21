@@ -48,6 +48,8 @@ function checkGalleryJoints(scene) {
 
 export function checkGalleryRoof(scene) {
   checkGalleryJoints(scene)
+  checkSouthEast(scene)
+  checkEastFrames(scene)
   checkFirstWestPair(scene)
   checkCentralRoof(scene)
   const ray = new T.Raycaster()
@@ -208,7 +210,7 @@ export function checkGalleryRoof(scene) {
         const ridge = top(0)
         const crest = sign > 0 ? [10.22, 9.2, 8.31, 7.41, 7.32] : [10.25, 9.2, 8.31, 7.41, 7.32]
         const eastLevel = [null, 9.5, 8.9, 8.35][i]
-        const level = side < 0 ? crest[i] : sign < 0 ? eastLevel : null
+        const level = side < 0 ? crest[i] : sign < 0 ? eastLevel : [10.2, 9.2, 8.45, 7.5, 7.25, 6.94][i]
         const scale = level ? (level - y) / 9.04 : 1
         if (side > 0 && sign < 0 && i < 4) {
           // At the corner nearest the camera, sample the upper crest,
@@ -240,7 +242,7 @@ export function checkGalleryRoof(scene) {
               assert.ok(top(0, dx) > top(0.36, dx) && top(0.36, dx) > top(0.727, dx))
           }
         }
-        const intoBay = (i === 3 ? -1 : 1) * sign
+        const intoBay = (i === 3 || i === 5 ? -1 : 1) * sign
         const label = `Gallery at ${x},${z}`
         for (const dx of [-1.91, 1.91]) assert.ok(Math.abs(top(0, dx) - ridge) < 0.01, label)
         assert.ok(Math.abs(top(0.36 * intoBay) + 0.91 * (1 - scale) - 7.59 * scale) < 0.03, label)
@@ -510,5 +512,118 @@ function checkFirstWestPair(scene) {
       sum += ((1 - y) * 950 - v) ** 2
     }
     assert.ok(Math.sqrt(sum / marks.length) < 9, 'A47154 west coping')
+  }
+}
+// Two vertical returns at the southern passage and the short closing wall
+// after the single last shop. Include the band above the fluted course.
+function checkSouthEast(scene) {
+  const ray = new T.Raycaster()
+  ray.layers.set(1)
+  const masonry = scene.children.filter(
+    (o) => o.isInstancedMesh && o.layers.isEnabled(1) && !o.geometry.attributes.collapse,
+  )
+  for (const [x, dir] of [
+    [14, 1],
+    [8.5, -1],
+  ]) {
+    for (const [edge, end] of [
+      [41.6, 38.8],
+      [50, 53],
+      [61.5, 59],
+    ]) {
+      for (const t of [0.04, 0.35, 0.57, 0.76, 0.98]) {
+        const z = edge + (end - edge) * t
+        for (const h of [1.6, 3.7, 4.27, 4.56]) {
+          ray.set(new T.Vector3(x + dir * 2, deck(0, z) + h, z), new T.Vector3(-dir, 0, 0))
+          const hit = ray.intersectObjects(masonry, false)[0]
+          assert.ok(hit && hit.distance < 2.45, 'Open SE return at ' + [x, z, h])
+        }
+      }
+    }
+  }
+}
+
+// Check both the frame and the clear opening on every actual SE pane.
+// The added metal must run into the reveal without covering more glass.
+function checkEastFrames(scene) {
+  const ray = new T.Raycaster()
+  ray.layers.set(1)
+  const boxes = scene.children.filter(
+    (m) => m.isInstancedMesh && m.layers.isEnabled(1) && m.geometry.type === 'BoxGeometry',
+  )
+  const matrix = new T.Matrix4()
+  const lights = new Set()
+  let count = 0,
+    herbst = 0
+  for (const mesh of scene.children) {
+    if (!mesh.isInstancedMesh || !mesh.layers.isEnabled(3) || mesh.geometry.type !== 'PlaneGeometry')
+      continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      matrix.premultiply(mesh.matrixWorld)
+      const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix)
+      const span = Math.abs(matrix.elements[2])
+      if (x < 8 || z < 10 || z > 60 || span < 2) continue
+      const direction = new T.Vector3(x > 11 ? -1 : 1, 0, 0)
+      const contact = (offset, h) => {
+        const origin = new T.Vector3(x, y + h, z + offset)
+        ray.set(origin.addScaledVector(direction, -1), direction)
+        return ray.intersectObjects(boxes, false)[0]?.distance < 1.05
+      }
+      // Both faces of the recessed E3 window and the asymmetrical
+      // river light have their own physical head and reveal margins.
+      if (z > 20 && z < 21.2) {
+        const front = x < 11
+        const blocked = (u, h) => contact(21.06 + u - z, deck(0, 20.6) + h - y)
+        const head = front ? 2.785 : 3.037
+        for (const u of [-1.29, 0, 1.19]) assert.ok(blocked(u, head), 'E3 head ' + [x, u])
+        for (const u of front ? [-1.3, 1.3] : [-1.29, 1.15]) {
+          assert.ok(blocked(u, 1.5), 'E3 jamb ' + [x, u])
+          assert.ok(!blocked(u - Math.sign(u) * 0.05, head - 0.1), 'E3 aperture ' + [x, u])
+        }
+        lights.add(mesh)
+        herbst++
+        continue
+      }
+      const framed = (u, h) => contact((u * span) / 3.61, h)
+      // The upper slot used to expose the back wall 1.56 m behind the pane.
+      for (const u of [-1.831, 0, 1.831]) assert.ok(framed(u, 1.75), 'SE head at ' + [x, z, u])
+      for (const sign of [-1, 1]) {
+        assert.ok(framed(sign * 1.831, 0), 'SE reveal at ' + [x, z, sign])
+        assert.ok(!framed(sign * 1.78, 1.62), 'SE aperture at ' + [x, z, sign])
+      }
+      count++
+    }
+  }
+  assert.equal(count, 12)
+  assert.equal(herbst, 4)
+  // Transparent draws sort by projected sphere centre. Collinearity
+  // keeps the cloth between the two distinct panes on oblique views.
+  const veil = scene.children.find((o) => o.geometry?.name === 'Herbst veil')
+  assert.ok(veil?.material.transparent && !veil.material.depthWrite)
+  assert.equal(lights.size, 2)
+  const centre = (mesh) => {
+    mesh.computeBoundingSphere()
+    return mesh.boundingSphere.clone().applyMatrix4(mesh.matrixWorld).center
+  }
+  const [a, b] = [...lights].map(centre),
+    c = centre(veil)
+  const line = new T.Line3(a, b)
+  assert.ok(c.distanceTo(line.closestPointToPoint(c, true, new T.Vector3())) < 0.001)
+  assert.ok(Math.min(c.distanceTo(a), c.distanceTo(b)) > 0.25)
+  const g = veil.geometry,
+    p = new T.Vector3()
+  for (let i = 0; i < g.attributes.position.count; i++)
+    assert.ok(g.boundingSphere.containsPoint(p.fromBufferAttribute(g.attributes.position, i)))
+  // Between the pendant and display a view of the opposite side
+  // crosses two single-sided glass skins in either direction.
+  ray.layers.enable(3)
+  ray.far = 6.4
+  for (const d of [-1, 1]) {
+    ray.set(new T.Vector3(d > 0 ? 8 : 14.5, deck(0, 20.6) + 2.24, 21.304), new T.Vector3(d, 0, 0))
+    const hits = ray.intersectObjects(scene.children, false)
+    assert.equal(hits.length, 2, 'Herbst through-light')
+    for (const hit of hits) assert.ok(hit.object.material.transparent && hit.object.layers.isEnabled(3))
+    assert.ok(Math.abs(hits[1].distance - hits[0].distance - 4.75) < 0.01)
   }
 }

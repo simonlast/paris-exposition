@@ -66,6 +66,9 @@ try {
               ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
               ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
               ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+              // Sweep past the new shop on the avenue. Shift+A and the
+              // captured look drag trace 100° of a 9.63 m radius arc.
+              ...(route === 'herbst' ? [['herbst', '0,6.23,28.43,1.62,40,1,0', 'a', 0]] : []),
               // Cross three gallery bays with the carved canopies overhead.
               ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
               ...(route === 'pomoneClimb'
@@ -91,7 +94,7 @@ try {
       await page.addInitScript(installProbe, {
         mode: 'whole',
         walkPixels: pixels || undefined,
-        capturePose: soak || avenueReturn || (machine && route === 'avenue'),
+        capturePose: soak || name === 'herbst' || avenueReturn || (machine && route === 'avenue'),
       })
       await page.addInitScript(() => {
         const gl = WebGL2RenderingContext.prototype
@@ -169,7 +172,11 @@ try {
           window.samples = samples
           window.end = performance.now()
         },
-        { x: turn, lap: soak ? period : 0, ms: soak ? duration : 4200 },
+        {
+          x: turn,
+          lap: soak ? period : name === 'herbst' ? (4200 * 360) / 100 : 0,
+          ms: soak ? duration : 4200,
+        },
       )
       await page.keyboard.up(key)
       await page.mouse.up()
@@ -267,6 +274,20 @@ try {
           assert.equal(
             groundHeight(finalPose[0], finalPose[1]),
             name === 'pomoneClimb' ? pomoneFront.landing : 0,
+          )
+        }
+        if (name === 'herbst') {
+          assert.ok(
+            Math.hypot(finalPose[0] - 6.23, finalPose[1] - 13.69) < 0.4 && Math.abs(yawDelta - 100) < 2,
+            'Incomplete turn past Herbst',
+          )
+          // The optical axis passes the aperture near the plate 37 station.
+          assert.ok(
+            f.some(
+              ({ pose: [x, z, yaw] }) =>
+                Math.hypot(x - 2.795, z - 21.13) < 0.4 && Math.abs(yaw - 90) < 2,
+            ),
+            'Missed the view through the Herbst window',
           )
         }
         if (name === 'gallery')

@@ -4,7 +4,7 @@ import * as T from 'three'
 import { createServer } from 'vite'
 import { linaStock } from '../tools/linaStock.mjs'
 
-// Follow the submitted indices only. The western reliefs share unused rows
+// Follow the submitted indices only. The cropped reliefs share unused rows
 // with the full grid. Every point in the fold interpolates these endpoints.
 function drawn(g, matrix) {
   const { position, collapse, target } = g.attributes
@@ -94,5 +94,5 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
       assert.equal(covered(support, c, view.planes[5]), near === 0.12)
     }
   }
-  assert.equal(cut, 12)
+  assert.equal(cut, 20)
 })

@@ -242,11 +242,20 @@ export function workshop(put: Put, m: Finishes) {
   // Local coordinates of a row. The east shops open to the west, so
   // the deeper L’Acropole display requires a recess on the negative X
   // side. Retain the full backing on both adjoining stretches.
-  function core(p: Place, wall: number) {
+  function core(p: Place, wall: number, passage?: number) {
     const half = p.d / 2 - 2.26
     const z = acropoleZ - p.z
     function fill(a: number, b: number) {
       put(cube, stucco, wall, 0, 2.734, (a + b) / 2, 1.86, 6.052, b - a)
+    }
+    if (passage !== undefined) {
+      // The René Herbst room has a window at each end. Carry the
+      // backing over its ceiling and retain the solid adjoining rooms.
+      const centre = passage - p.z
+      fill(-half, centre - 1.32)
+      fill(centre + 1.32, half)
+      put(cube, stucco, wall, 0, 4.83, centre, 1.86, 1.86, 2.64)
+      return
     }
     if (p.x < 0 || Math.abs(z) > half) return fill(-half, half)
     const radius = 1.91

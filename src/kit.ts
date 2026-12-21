@@ -17,6 +17,14 @@ export function rnd() {
 export const pick = <A>(a: A[]) => a[Math.floor(rnd() * a.length)]
 export const both = [-1, 1]
 const paints = new Map<string, T.BufferGeometry>()
+// Register a prebuilt relief, or read the original after offline assembly.
+export function reliefTemplate(key: string, shape?: T.BufferGeometry) {
+  const id = 'relief:' + key
+  if (shape) paints.set(id, shape)
+  const form = paints.get(id)
+  if (!form) throw Error('Missing relief ' + key)
+  return form
+}
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
 base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })

@@ -20,7 +20,34 @@ export const mayQuay = {
   shift: -0.0492752,
   aspect: 2560 / 1899,
 }
+// Rol 100133. Lamp centres, rail and southern cornices only.
+// See research/bridge-survey/rol750.py. The east row is held out.
+const eastX = 219.559441,
+  eastZ = -101.599046
+export const eastQuay = {
+  id: '750',
+  // The upstream camera is below the approximate bank. This private
+  // survey isolates the bridge 200 m away, excluding foreground terrain.
+  near: 85,
+  shadowTarget: [11, 28],
+  x: eastX,
+  z: eastZ,
+  y: 1.62,
+  eye: -2.126958 - groundHeight(eastX, eastZ),
+  yaw: -116.097428,
+  pitch: -0.125041,
+  roll: -2.512801,
+  fov: 38.1950646,
+  shift: -0.055547884,
+  aspect: 8488 / 6138,
+}
+const eastCrops = [
+  ['750', 'South gallery', 8488, 6138, 2280, 2110, 2070, 710],
+  ['750', 'South passage', 8488, 6138, 2300, 2370, 690, 390],
+  ['750', 'Middle opening', 8488, 6138, 3770, 2050, 1030, 680],
+]
 export const studyCrops = [
+  ...eastCrops,
   ['A73765X', 'Full plate', 2560, 1899, 0, 0, 2560, 1899],
   ['A73765X', 'North landing', 2560, 1899, 1740, 710, 470, 300],
   ['A73765X', 'Palais', 2560, 1899, 85, 220, 740, 420],
@@ -44,6 +71,22 @@ export const pleyel = {
   shift: 0.092876,
   aspect: 2000 / 3050,
 }
+// Plate 37. Uprights, threshold and railing, with lettering held out.
+export const herbst = {
+  id: 'Herbst-37',
+  x: 2.79472,
+  z: 21.130869,
+  y: 1.62,
+  eye: 1.616968,
+  yaw: 89.511513,
+  pitch: -0.000377,
+  roll: 0.085367,
+  fov: 44.861431,
+  shift: 0.11581773,
+  aspect: 665 / 814,
+}
 export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1780, 1440, 1]]
-export const studies = [mayQuay]
-export const measurementLenses = [pleyel]
+export const studies = [mayQuay, eastQuay]
+for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
+studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
+export const measurementLenses = [pleyel, eastQuay, herbst]

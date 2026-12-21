@@ -179,3 +179,9 @@ The October views A47152S and A47153S put the stair shoulders beyond the window 
 Separate the wall drawings from the pale repeats under the coping. All three short diagonal bands are visible on the eastern side. Similar returns on the other corners support using the same construction. We have little evidence for the cross section or original hue. Under the two upper caps the outer posts change tone abruptly on both sides. The model uses one finish boundary 55 cm below each cap. The glass at the top of the east stair appears bright behind the zigzags. Check the path through the hall before attributing that light to a particular opening.
 
 In June, both A45587S and A45588S show a diagonal change in value on the garden wall beside the projecting room. A second narrow edge crosses a perpendicular return. Both can be explained by direct light near 09 UTC and the existing coping. The captured time and sky cover remain unknown. The reconstruction retains the common walking sun outside the registered view.
+
+### West stair and high glass
+
+At the inner west bevel compare the darker strokes just below the cap, from (721,987) to (759,977) on A47152S. The [four marks and the interrupted curl](../reviews/M81-paint.md) use pigment on the plaster. Inspect the spaces between them and the untouched lower fan. The final upturn is faint and its shape is uncertain. The very pale mark on the next tier near (790,878) needs a separate tracing.
+
+In the eastern high glass the folds cross a patch of light in [both plates](../reviews/M81-window.md). The light may come through the hall from a high window opposite. That hypothesis predicts a different bright region along the walk. The new optical model leaves the visible lead and the reflected street independent. The interior framing and the high soffit are estimates.

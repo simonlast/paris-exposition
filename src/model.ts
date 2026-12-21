@@ -52,9 +52,21 @@ const westSouth = {
   edges: [portals.central.half + westAxis, ...south.edges.slice(1)],
   piers: [12.25, 22.61, 32.81, 43.01, 56.56],
 }
+// Rol 750 constrains the southeast row independently of DELZA.
+// Keep the middle return until the eastern central passage is resected.
+export const eastSouthCenter = 45.8
+const eastSouth = {
+  edges: [
+    portals.central.half,
+    eastSouthCenter - portals.south.half,
+    eastSouthCenter + portals.south.half,
+    61.5,
+  ],
+  piers: [9.75, 18, 28.4, 38.8, 53, 59],
+}
 export function galleryAt(z: number, x: number) {
   if (x < 0) return z < 0 ? westNorth : westSouth
-  return z < 0 ? north : south
+  return z < 0 ? north : eastSouth
 }
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs

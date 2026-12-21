@@ -1413,6 +1413,12 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
       assert.ok(expected === 'pale' ? tone < 72 : tone > 180, 'wrong panel accent at ' + [x, y])
       return
     }
+    if (expected === 'dash' || expected === 'intervalWest') {
+      assert.ok(diagonal)
+      const tone = 2 * (255 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
+      assert.ok(expected === 'dash' ? tone > 150 : tone < 50, 'western dash at ' + [x, y, tone])
+      return
+    }
     if (expected === 'dot') {
       // Test the dot mask itself. A neighbouring line also falls inside
       // the ordinary search radius at the third centre.
@@ -1610,6 +1616,24 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1789, 1284, 'rim')
   mark(1645, 1141, false)
   mark(1553, 1292)
+  // Four separate strokes immediately below the lowest west cap.
+  for (const [x, y] of [
+    [721, 987],
+    [733, 984],
+    [746, 980],
+    [759, 977],
+  ])
+    mark(x, y, 'dash')
+  for (const [x, y] of [
+    [727, 986],
+    [739, 982],
+    [753, 979],
+    [769, 984],
+  ])
+    mark(x, y, 'intervalWest')
+  mark(750, 997)
+  mark(769, 992)
+  mark(770, 1009)
   // West fan, its turn across the bevel, and the long lower
   // tooth beneath the two eastern fans.
   // The western half-disc and the separate descending line below it.
@@ -2953,4 +2977,106 @@ test('A45587S · one four-light garden opening, short inscription and stepped up
   const surround = check(150, 766, stone)
   const back = check(175, 766, stone)
   assert.ok(face > surround + 0.04 && surround > back + 0.05)
+})
+test('Pomone · upper light crosses the corner and rear apertures continuously', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
+  const shader = { ...T.ShaderLib.standard, uniforms: {} }
+  glass.material.onBeforeCompile(shader)
+  const fs = shader.fragmentShader
+  assert.ok(fs.includes('drumOpening(min(sharedGap,mainGap))*(1.-blocked)'))
+  const blur = Number(fs.match(/passageBlur=([.\d]+)/)?.[1])
+  const through = Number(fs.match(/transmission=([.\d]+)\*front/)?.[1])
+  assert.ok(blur > 0 && through > 0 && through < 1)
+  // Recover the two exit intervals from their actual glazing and reveals.
+  const lights = []
+  for (let i = 0; i < glass.count; i++) {
+    const m = new T.Matrix4()
+    glass.getMatrixAt(i, m)
+    const p = new T.Vector3().setFromMatrixPosition(m)
+    const s = new T.Vector3().setFromMatrixScale(m)
+    const v = new T.Vector4().fromBufferAttribute(glass.geometry.getAttribute('reveal'), i)
+    const depth = Math.hypot(p.x, p.z)
+    lights.push({
+      p,
+      s,
+      m,
+      half: v.x,
+      near: depth - 0.012,
+      far: depth + s.z / 2 + v.z,
+      head: p.y + s.y / 2 - v.y,
+      sill: p.y - s.y / 2,
+    })
+  }
+  const pane = lights.find(({ p }) => p.x > 4 && p.z > 8.5 && p.y > 7.28)
+  const corner = lights.find(({ p }) => p.x > 3.5 && p.z < 0 && p.y > 10)
+  const rear = lights.find(({ p }) => p.z < -4.9 && p.y > 10)
+  assert.ok(pane && corner && rear)
+  // Independent slope calculation, excluding the screen-space derivative
+  // term and foreground lead. Heights of the two stair stops are estimates.
+  const open = (gap) => T.MathUtils.smoothstep(gap, -blur, blur)
+  const sheet = (cosine) => {
+    const f = 0.04 + 0.96 * (1 - cosine) ** 5
+    return (1 - f) / (1 + f)
+  }
+  const D = Math.SQRT2
+  function ray({ x, y, z }, eye) {
+    const dx = (x - eye.x) / (eye.z - z),
+      dy = (y - eye.y) / (eye.z - z)
+    const L = Math.hypot(dx, dy, 1)
+    const t = (x + z - D * corner.near) / (1 - dx)
+    const cap = z - 6.93,
+      throat = x + cap * dx
+    const side = Math.min(
+      (1.612 - Math.abs((x - z + t * (1 + dx)) / D)) / t,
+      (throat - 3.115) / cap,
+      (6.345 - throat) / cap,
+    )
+    const roof = Math.min((9.12 - y) / t, (8.25 - y) / cap) - dy
+    function aperture(light, nx, nz) {
+      let a = side,
+        b = roof
+      for (const plane of [light.near, light.far]) {
+        const run = (plane - nx * x - nz * z) / (nx * dx - nz)
+        const u = (x + dx * run) * nz - (z - run) * nx,
+          h = y + dy * run
+        a = Math.min(a, (light.half - Math.abs(u)) / run)
+        b = Math.min(b, (light.head - h) / run, (h - light.sill) / run)
+      }
+      return open(a / L) * open(b / L)
+    }
+    const bar = z + rear.near + 0.054
+    const u = Math.abs(x + bar * dx) - 0.725
+    const r = 0.0225 + 0.0345 * Math.abs(dx)
+    const blocked = open((u + r) / (bar * L)) - open((u - r) / (bar * L))
+    const cut = aperture(corner, 1 / D, -1 / D),
+      wide = aperture(rear, 0, -1) * (1 - blocked)
+    return through * sheet(1 / L) * (cut * sheet((dx + 1) / (L * D)) + wide * sheet(1 / L))
+  }
+  const samples = Array.from({ length: 24 * 16 }, (_, i) =>
+    new T.Vector3(((i % 24) + 0.5) / 24 - 0.5, (Math.floor(i / 24) + 0.5) / 16 - 0.5, 0.5).applyMatrix4(
+      pane.m,
+    ),
+  )
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = hall.worldToLocal(new T.Vector3(m.x, m.eye + groundHeight(m.x, m.z), m.z))
+  const mean = (x, z) => samples.reduce((s, p) => s + ray(p, { x, y: eye.y, z }), 0) / samples.length
+  assert.ok(mean(eye.x, eye.z) > 0.04 && mean(eye.x, eye.z) < 0.1)
+  assert.equal(mean(-eye.x, eye.z), 0)
+  assert.equal(mean(eye.x, 18), 0)
+  assert.ok(mean(11.5, 33) > 0.14)
+  const prior = new Float64Array(samples.length)
+  for (let j = 584; j <= 1800; j++) {
+    const station = { x: 0.01 * j, y: 1.62, z: 33 }
+    let change = 0
+    for (let i = 0; i < samples.length; i++) {
+      const next = ray(samples[i], station),
+        delta = Math.abs(next - prior[i])
+      assert.ok(next >= 0 && next <= through)
+      if (j > 584) assert.ok(delta < 0.06)
+      prior[i] = next
+      change += delta
+    }
+    if (j > 584) assert.ok(change / samples.length < 0.005)
+  }
 })

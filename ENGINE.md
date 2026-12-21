@@ -25,6 +25,9 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 
 | Command | What to inspect |
 | --- | --- |
+| `node tools/architectureForms.mjs` | Regenerate the seven expensive fixed forms. Use `--check` for exact comparison with procedural construction. |
+| `node tools/herbstSky.mjs` | Rebuild the local indirect floor visibility after changing the room, curtains or display. Use `--check` to verify the occluder signature. |
+| `node tests/motion.mjs --m5 herbst` | Make a measured 100° turn past the two shop panes. Confirm the photo station occurs during the approach. |
 | `npm run daylight` | After changing DELZA geometry, its surroundings or the integration algorithm, regenerate and commit the visibility field. Requires WebGL 2 and floating point render targets. |
 | `npm run check` | Build, unit tests, geometry fingerprint, then the desktop and emulated touch walk. This runs before Pages deploys. |
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
@@ -71,6 +74,14 @@ Use [local displacement checks](research/offsets.md) to locate residuals after a
 [bridgeLights.ts](src/bridgeLights.ts) stores one instance buffer for each density. The eye draws only its visible prefix. One immutable buffer holds all 28 sites for the sun and river. The sun uses a stable medium mesh on layer 11. The river uses its coarse mesh. Tying the shadow mesh to eye distance made a shop shadow depend on where the cache last refreshed. See the [Lina return](research/reviews/M67.md#lina-mouton). [bridgeIron.ts](src/bridgeIron.ts) hides the exterior web on layer 10 only when the footway geometrically occludes it. [normals.ts](src/geometry/normals.ts) computes area-weighted normals directly on typed triangle buffers shared by these casting builders.
 
 ## What gets drawn
+
+### Precomputed shapes and local light
+
+Build static forms from the same authoring functions as the offline surveys. [The generator](tools/architectureForms.mjs) preserves draw groups, seams, normals, custom attributes and indices. Check decoded arrays instead of comparing compressed streams across zlib versions. [The loader](src/architectureForms.ts) decompresses during the existing asset phase and registers immutable templates before building the district. Missing or invalid assets reject startup. Only add a form after checking cold load and total time alongside constructor latency. The [first trial](research/reviews/M81.md#local-evidence) reduced the architecture step. End-to-end launch still needs measurement.
+
+The floor visibility map uses world X and negative Z in metres, relative to a chart on the horizontal receiver. Populate the bake with actual transformed instances. Omit the receiver, transparent glass and thin fabric. Opaque drapes and furnishings cast. Keep the indirect modulation in [floorSky](src/renderer/floorSky.ts), independent of the district surface shader. The material and survey chart belong to the building.
+
+### Scene and passes
 
 [world.ts](src/world.ts) owns the eye, light state and order of passes. [street.ts](src/street.ts) places instances in metres. Keep new shop descriptions there or in their own model files. The reusable parts in [src/renderer](src/renderer/) have no photo IDs, DOM controls or shop coordinates.
 

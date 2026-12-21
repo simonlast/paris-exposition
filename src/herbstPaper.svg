@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 668 334">
+  <!-- Pair of unequal curved leaves. Maciet 309-20-71c, row two
+       immediately above the chair. Hues are unknown. -->
+  <path fill="#928773" d="M0 0H668V334H0Z"/>
+  <path fill="#655b4f" d="M334 0H668V334H334Z"/>
+  <path fill="#756956" d="M0 168Q42 121 107 109Q119 63 170 0L0 334Z"/>
+  <path fill="#bdb093" d="M0 334L170 0Q211 48 231 106Q277 111 334 168Z"/>
+  <path fill="#796b58" d="M222 223L272 198L334 334Z"/>
+  <path fill="#93846c" d="M334 334L397 199L447 224Z"/>
+  <path fill="#ac9d81" d="M334 334L502 164L559 225Z"/>
+  <path fill="#ab9a7c" d="M503 164L566 110Q627 132 668 174L604 205Z"/>
+  <path fill="#857760" d="M334 168Q388 118 443 109Q453 63 502 0Q546 48 566 110L668 334Z"/>
+  <path fill="#bfb296" d="M334 168Q388 118 443 109L668 334L502 255Z"/>
+</svg>

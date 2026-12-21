@@ -53,8 +53,14 @@ test('The widened passage clears the old shadows on the pavement', () => {
   const { position, color } = surface.attributes
   const { widthSegments, heightSegments, height } = surface.parameters
   for (const [z, expected] of [
+    // The SE opening is now 41.6–50.0 m. Probe centre ±2.625 m on the
+    // nearest grid rows. Retain the prior station tests on both sides.
+    [43.25, 1],
+    [48.5, 1],
+    [41.5, 0.25],
+    [50, 0.25],
     [47.25, 1],
-    [52.5, 1],
+    [52.5, 0.25],
     [-47.25, 0.25],
     [-52.5, 0.25],
   ]) {

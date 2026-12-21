@@ -209,6 +209,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const reach = 5.3,
     half = 2.95
   const drumShape = octagonalPrism(half / reach)
+  const plane = reach - 0.12
+  const corner = (reach + half) / Math.SQRT2 - 0.12
+  const core = plane - 0.2
+  const head = 11.53,
+    sill = 10.15,
+    eave = 12.2
+  const cutInside = (core * (reach + half)) / (Math.SQRT2 * reach)
+  const cutHalf = 0.76
+  const broadHalf = 2.21
+  const muntin = 0.725
+  // Projecting the two bright runs onto the near chamfer in A47152S
+  // and A47153S gives 9.11 to 9.14 m. Its depth is an assumption.
+  const soffit = 9.12
+  const topLanding = 7.28
   function octagonalPrism(a: number) {
     const prism = new T.BufferGeometry()
     const corners = [
@@ -304,6 +318,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vec3 eye=isOrthographic ? vec3(0.,0.,1.) : -mvPosition.xyz;
       vec3 localEye=eye*mat3(normalize(m[0]),normalize(m[1]),normalize(m[2]));
       vRevealRay=vec4(-localEye.xy,localEye.z,reveal.z);
+      // Stair lights have no head repeat. Carry the pane point in hall
+      // metres for the line of sight across the upper hall.
+      if(reveal.w<0.){
+        vec3 pane=(instanceMatrix*vec4(position,1.)).xyz;
+        vHead=pane.xy;
+        vRevealRay.w=pane.z;
+      }
       float dx=length(m[0])*position.x;
       // In a stair light the signed head depth distinguishes one
       // aperture spanning multiple panes. Z is the pane-centre offset.
@@ -317,7 +338,24 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       skyRadiance +
       outwardGLSL +
       'uniform sampler2D diningEnvironment;\n' +
-      'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
+      `
+    uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;
+    // Signed angular clearance at both ends of an upper hall light.
+    vec2 drumMargin(vec2 t,vec2 offset,float halfWidth,float y,float slope){
+      vec2 rise=y+t*slope;
+      vec2 sides=(halfWidth-abs(offset))/t;
+      vec2 ends=min(rise-${sill},${head - 0.02}-rise)/t;
+      return min(vec2(sides.x,ends.x),vec2(sides.y,ends.y));
+    }
+    // An angular half-width of about a third of a degree through
+    // two sheets is an estimate. Filter the jambs and head separately.
+    const float passageBlur=.006;
+    float drumOpening(vec2 gap){
+      vec2 blur=vec2(passageBlur)+.6*fwidth(gap);
+      vec2 light=smoothstep(-blur,blur,gap);
+      return light.x*light.y;
+    }
+    ` +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -426,6 +464,48 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       float second = .55*(1.-f)/(1.+f);
       reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular,
         local*f*(1.+second)*aperture,fade);
+    }
+    if(stair && vHead.y>=${topLanding}){
+      // A47152S/53S. Approximate the two-ended passage behind the
+      // stair skin. Reflect X for the opposite stair. Front divisions
+      // stay opaque and the exterior reflection is independent.
+      vec3 p=vec3(abs(vHead.x),vHead.y,vRevealRay.w);
+      vec3 d=vec3(sign(vHead.x)*r.x,r.y,-r.z);
+      const float k=.70710678;
+      vec2 origin=vec2(p.x+p.z,p.x-p.z)*k;
+      vec2 travel=vec2(-d.x-d.z,d.x-d.z)*k;
+      // From the underside of the stair roof to the near chamfer.
+      // The latter's soffit is inferred from the fall to the right.
+      float roof=(p.z-6.93)/max(.02,-d.z);
+      float inner=(origin.x-${cutInside})/max(.02,travel.x);
+      float ceiling=min((8.25-p.y)/roof-d.y,(${soffit}-p.y)/inner-d.y);
+      float throat=p.x+roof*d.x;
+      float sides=min(throat-3.115,6.345-throat)/roof;
+      sides=min(sides,(${Math.SQRT2 * plane - corner}-abs(origin.y+travel.y*inner))/inner);
+      vec2 sharedGap=vec2(sides,ceiling);
+      vec2 cornerT=(vec2(${cutInside},${corner + 0.057})-origin.y)/max(.02,travel.y);
+      vec2 cutGap=drumMargin(cornerT,origin.x-cornerT*travel.x,${cutHalf - 0.001},p.y,d.y);
+      // Along the promenade, rays leave through the broad rear light.
+      // Filter both edges of the finite bar, even when narrower than
+      // the scattering lobe. The bars span the full height of the light.
+      vec2 rearT=(vec2(${core},${plane + 0.057})+p.z)/max(.02,-d.z);
+      vec2 mainGap=drumMargin(rearT,p.x+rearT*d.x,${broadHalf - 0.001},p.y,d.y);
+      float barT=(${core + 0.054}+p.z)/max(.02,-d.z);
+      float radius=(.0225+.0345*abs(d.x)/max(.02,-d.z))/barT;
+      float bar=(abs(p.x+barT*d.x)-${muntin})/barT;
+      float blur=passageBlur+.6*fwidth(bar);
+      float blocked=smoothstep(-blur,blur,bar+radius)-smoothstep(-blur,blur,bar-radius);
+      float cutLight=drumOpening(min(sharedGap,cutGap));
+      float wideLight=drumOpening(min(sharedGap,mainGap))*(1.-blocked);
+      float passage=min(1.,cutLight+wideLight);
+      // Absorption and light scattered out of the lobe are estimated at
+      // about 32 percent per sheet. Retain both surface reflections.
+      float front=1.-sheetReflectance(-d.z);
+      float transmission=.46*front*(cutLight*(1.-sheetReflectance(travel.y))+wideLight*front);
+      vec3 outward=transformDirectionByInverseViewMatrix(-geometryViewDir,viewMatrix);
+      vec3 daylight=skyRadiance(outward,2.5);
+      reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*(1.-passage)+daylight*transmission;
+      reflectedLight.directDiffuse*=1.-passage;
     }
     `,
     )
@@ -1419,8 +1499,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // setbacks are visible in the section as well as the exterior view.
       for (const [z, foot, top] of [
         [9.45, 1.42, 6.14],
-        [8.65, 6.14, 7.28],
-        [7.88, 7.28, 8.4],
+        [8.65, 6.14, topLanding],
+        [7.88, topLanding, 8.4],
       ]) {
         const x = 4.66,
           post = 0.885,
@@ -1524,9 +1604,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
               [1, 0.8, 0.5],
               [1, 0.83, 0.24],
               [0.91, 0.7, 0.5],
-              [0.74, 0.47, 0.5],
-              [0.64, 0.27, 0.5],
-              [0.59, 0, 0.35],
+              // A47152S and 53S, upper east opening. The three folds
+              // land at different levels. The innermost pair is heavier
+              // and continues under the sill, its hidden tips inferred.
+              [0.77, 0.445, 0.5],
+              [0.67, 0.25, 0.5],
+              [0.595, 0, 0.41],
             ]
         for (let j = -2; j <= 2; j++) {
           const cx = centre + j * pitch
@@ -1540,7 +1623,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
                 cx,
                 sill + peak * high,
                 glassFace,
-                lower ? 0.016 : 0.014,
+                lower ? 0.016 : valley === 0 ? 0.02 : 0.014,
                 0.026,
                 lower ? 0x706b63 : 0x736d65,
               )
@@ -1621,7 +1704,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             tile(pivot, y, z, w, top - y, d, -0.07 + adjust, 0.79, 3.114, -0.173, angle)
           } else if (lower && s < 0 && side > 0) {
             tile(pivot, y, z, w, top - y, d, 0.51 + adjust, 0.59, westOuter, 0.82, angle)
-          } else if (foot === 7.28 && s < 0 && side < 0) {
+          } else if (foot === topLanding && s < 0 && side < 0) {
             // A47152S/53S. The pale diagonal belongs to this face alone.
             tile(x * s + a, y, z, 0.96, top - y, 0.96, 1.27216, 0.45, westDots, 0.94, 45)
           } else {
@@ -1987,12 +2070,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     })
   // The coping projects 120 mm over each face. The glass sits back from
   // its surround, just in front of the continuous inner octagon.
-  const plane = reach - 0.12
-  const corner = (reach + half) / Math.SQRT2 - 0.12
-  const core = plane - 0.2
-  const head = 11.53,
-    sill = 10.15,
-    eave = 12.2
   drum(9.65, core, eave - 9.65, wall)
   drum(eave, reach, 0.105, casing)
   drum(eave + 0.105, reach - 0.014, 0.046, lip)
@@ -2002,8 +2079,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const cut = j % 2 === 1
       const face = cut ? corner : plane
       const w = cut ? Math.SQRT2 * plane - corner : Math.SQRT2 * corner - plane
-      const glassEdge = cut ? 0.76 : 2.21
-      const inside = cut ? (core * (reach + half)) / (Math.SQRT2 * reach) : core
+      const glassEdge = cut ? cutHalf : broadHalf
+      const inside = cut ? cutInside : core
       const d = face - inside + 0.008
       // Oct. front x1080,1321, June side x318,522. The other facets
       // repeat these two estimated settings of the same painted drawing.
@@ -2042,7 +2119,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       for (const s of both) {
         panel((s * (w + glassEdge)) / 2, sill, w - glassEdge, open)
         box(s * (glassEdge + 0.035), sill, face + 0.016, 0.072, open, 0.082, lip)
-        if (!cut) box(s * 0.725, sill, inside + 0.054, 0.045, open, 0.069, steel)
+        if (!cut) box(s * muntin, sill, inside + 0.054, 0.045, open, 0.069, steel)
         // Seat the corner reeds in the projecting limestone strip.
         box(s * (w - 0.136), 9.65, face + 0.026, 0.183, eave - 9.65, 0.142, lip)
         for (const delta of [-0.068, 0, 0.068])

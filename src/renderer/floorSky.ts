@@ -20,10 +20,11 @@ export function floorSky(material: T.MeshStandardMaterial, map: T.Texture, chart
         '#include <aomap_fragment>',
         `
         #include <aomap_fragment>
-        vec2 floorUV=(surfacePoint.xz-floorBounds.xy)/floorBounds.zw;
+        vec3 floorPoint=cameraPosition+eyeOffset;
+        vec2 floorUV=(floorPoint.xz-floorBounds.xy)/floorBounds.zw;
         vec2 floorDx=dFdx(floorUV),floorDy=dFdy(floorUV);
         vec2 insideFloor=min(floorUV,1.-floorUV);
-        if(abs(surfacePoint.y-floorLevel)<.015 && min(insideFloor.x,insideFloor.y)>0.) {
+        if(abs(floorPoint.y-floorLevel)<.015 && min(insideFloor.x,insideFloor.y)>0.) {
           float sky=textureGrad(floorSky,floorUV,floorDx,floorDy).r;
           vec2 margin=insideFloor*abs(floorBounds.zw);
           sky=mix(1.,sky,smoothstep(0.,.35,min(margin.x,margin.y)));

@@ -145,13 +145,22 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P09. Measure the rows on the clipped caps and [four breaks on the posts](research/reviews/M80-posts.md). Check the near and far edge of the return and the width of the pale trim.
 - [x] P09. [Test the June sun](research/reviews/M80-shadow.md) against both receivers. Estimate one diffuse return with the shelter field and verify against rays. Carry the planting along the empty ledge.
 - [x] Q04. Locate the [reflected lettering](research/reviews/M80-herbst.md) using the [east crest and Esther survey](research/bridge-survey/herbst/README.md). Keep the adjacent tenant unidentified.
-- [ ] Verify deployed [M80](research/reviews/M80.md) links and track the M5 component failures. The ten acceptance gates remain open.
+- [x] [M80 deployment](https://github.com/simonlast/paris-exposition/actions/runs/50837128975) verified. All 24 snapshots, 20 departures, desktop and touch passed. City construction and contact budgets missed. See [review](research/reviews/M80.md).
 
 ### M81 · Interior sightlines and the southeast passage
 
-- [ ] P09. Verify the bright area behind the eastern chevrons against both sides of the drum and west negative controls. Check the cap ends, the hedge and coping height, eastern radial groups, western gate contact and all four post breaks. Avoid painting in light.
-- [ ] Q04. Check the southeast terminal shop, bay centres, crown heights and the 2 m disagreement at the middle passage with Rol 750. Verify both directions of the street, the Pleyel card, grille, reflections and DELZA approach before promoting any geometry.
-- [ ] Profile the shared contact pass using identical depth and colour buffers. Verify whole-frame cost and compare pixels on the street, garden and quay.
+- [x] P09. Compare [west paint](research/reviews/M81-paint.md) against both October scans. Check the marks and the quiet gaps. Keep the lower fan unchanged.
+- [x] P09. Model the [upper sightline](research/reviews/M81-window.md) with the opposing apertures and screen bars. Inspect a 21-position sweep and check the western control.
+- [x] Q04. Refit the southeast crossing, terminal opening and east gallery backing. Test access, grading, shadows and all new frames. Keep the disagreement at the central opening visible.
+- [x] Q04. Reconstruct [René Herbst](research/atlas/herbst.md) using the double reflection, frontage and measured rail. Check furniture contact, both signs, both windows, the patterned wall and transparent sort from both sides.
+- [x] H10. Measure the contact pass using identical buffers at three stations. Retain current shader. Pack seven immutable forms with byte parity. Add a turning walk through the new sightline.
+- [ ] Verify [M81](research/reviews/M81.md) deployment and performance results. Keep the two whole-scene approvals open for every view.
+
+### M82 · Western quay, lettering and the next riser
+
+- [ ] P09. Trace the missing pale mark a tier above the west curl and test independent brightness control at the curled opening. Recheck upper lead spacing, eastern radial groups, western gate contact, hedge and coping height.
+- [ ] Q04. Reconcile the river-facing opening beside Pleyel with both 751 and A73764X. Check casing depth against the collision limit. Inspect the southeast terminal brightness, paired central passage and upper margin over Herbst.
+- [ ] H10. Recover space in both geometry budgets and remeasure the full constructor before adding more unique meshes. Keep the same street and 17 route budgets.
 - [ ] Q01–07. Check the largest visible differences in 751 against a second exposure. Maintain an independent record of the appearance of the bridge during installation.
 - [ ] A01–07. Check sightlines and lettering at the centre of A47195 and reflected luminance of the two cabinets.
 - [ ] D01–08. Check the arch underside and the angled glazing at both the June camera and standing height. Locate the largest residuals across the complete view.

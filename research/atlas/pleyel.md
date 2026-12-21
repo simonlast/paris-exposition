@@ -19,3 +19,5 @@ The card below the near corner of the [museum photograph](https://dr.madparis.fr
 ### Opposite the main glass
 
 [René Herbst in two reflections](../bridge-survey/herbst/README.md) identifies a likely shop axis near Z +21.2 m on the avenue face opposite Pleyel. The existing masonry occupies that space. Keep the reversed characters as ray controls for the southeast row. Use the direct photograph to identify the real sign and display. Colour, polarity, exact aperture width, and the adjoining shop remain uncertain.
+
+Across the street, [Herbst](herbst.md) provides a check on the window plane. The strokes reflected in the print constrain relative position. Their apparent spacing depends on the assumed aperture width and recess on both sides. See the [sensitivity check](../bridge-survey/herbst/plate37.md#sensitivity-and-limits).

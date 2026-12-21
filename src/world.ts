@@ -2,6 +2,7 @@ import { eyeDetail } from './renderer/detail.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
+import { loadForms } from './architectureForms'
 import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
@@ -47,6 +48,7 @@ export async function world(
     loadShelter(shelterURL),
     loadGilding(),
     reverse ? null : loadLighting(),
+    loadForms(),
   ])
   probe?.end()
   probe?.begin('setup')

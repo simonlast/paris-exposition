@@ -1,4 +1,7 @@
 import { cabinetFinishes } from './pleyelDisplay.ts'
+import { herbstFloor } from './herbstShell.ts'
+import paperURL from './herbstPaper.svg?url'
+import herbstURL from './herbst-sky.png?url'
 import stageURL from './pleyel-sky.png?url'
 import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
@@ -109,6 +112,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     diningField,
     veneer,
     stageSky,
+    herbstSky,
+    paper,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.24),
@@ -133,6 +138,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
     loader.loadAsync(stageURL),
+    loader.loadAsync(herbstURL),
+    loader.loadAsync(paperURL),
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -267,6 +274,14 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     emissiveIntensity: 0.19,
     roughness: 0.48,
   })
+  const herbstVeil = new T.MeshStandardMaterial({
+    transparent: true,
+    opacity: 0.33,
+    roughness: 0.93,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+    depthWrite: false,
+  })
   const secondaryGlass = new T.MeshStandardMaterial({
     transparent: true,
     opacity: 0.105,
@@ -342,6 +357,14 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
   aisleSky.anisotropy = 4
   floorSky(bank, aisleSky, aisleChart)
+  paper.colorSpace = T.SRGBColorSpace
+  paper.wrapS = paper.wrapT = T.RepeatWrapping
+  paper.anisotropy = 8
+  // Maciet 71c. A single leaf is slightly under half a stool wide.
+  paper.repeat.set(4.675 / 0.544, 2.87 / 0.272)
+  const displayFloor = stone.clone()
+  displayFloor.roughness = 0.46
+  floorSky(displayFloor, herbstSky, herbstFloor)
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
@@ -378,6 +401,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     enamel,
     inlay,
     soffitPaint,
+    herbstFloor: displayFloor,
+    herbstPaper: new T.MeshStandardMaterial({ map: paper, roughness: 0.83 }),
     pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
     centralSoffit: {
       overhead: pavementReturn(stucco),
@@ -397,6 +422,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     relief,
     fold,
     secondaryGlass,
+    herbstVeil,
     stone,
     gold,
     pleats: passementerie(),

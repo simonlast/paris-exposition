@@ -177,7 +177,7 @@ try {
       : study
         ? studyCrops
         : crops) {
-      if (!include(id)) continue
+      if (!study && !include(id)) continue
       const m = (study ? studies : matches).find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }
       const clip = await page.evaluate(
@@ -194,7 +194,7 @@ try {
           document.querySelector('span').textContent =
             (study ? 'Study · ' : '') +
             label +
-            (m.id === '751' ? ' · Agence Rol · ' : ' · 1925 · ') +
+            (m.id === '751' || m.id === '750' ? ' · Agence Rol · ' : ' · 1925 · ') +
             m.id
           const { width, height, x, y, w, h } = crop
           const sx = img.naturalWidth / width,

@@ -36,6 +36,12 @@ try {
     gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength),
   )
   globalThis.window = {}
+  const { decodeForms } = await mod('architectureForms')
+  const { reliefTemplate } = await mod('kit')
+  const data = await readFile(new URL('../src/architecture.bin', import.meta.url))
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
+  for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
+    reliefTemplate(key, shape)
   const { district: build } = await mod('district')
   const full = new T.Scene()
   const { updateLamps, advanceTrees } = build(

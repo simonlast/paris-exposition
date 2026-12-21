@@ -76,18 +76,19 @@ test('Bridge passages connect the shopping street to both river terraces', () =>
     const dz = side < 0 ? 2.27 : 0
     const north = side < 0 ? [-48.28, -44.92, -41.56] : [-49.875]
     const jambs = side < 0 ? [-49.12, -40.72] : [-52.5, -47.25]
-    for (const z of [...north, 0, 46.5, 47.25, 49.875, 52.5, 53.25]) {
+    const south = side < 0 ? 49.875 : 45.8
+    for (const z of [...north, 0, south - 3.375, south - 2.625, south, south + 2.625, south + 3.375]) {
       for (let x = 0; x <= 18; x += 0.25)
         assert.ok(walkable(side * x, z), `blocked at ${side * x}, ${z}`)
     }
-    for (const z of [-61.5, ...jambs, -6.75 + dz, 6.75 + dz, 45.675, 54.075, 61.5]) {
+    for (const z of [-61.5, ...jambs, -6.75 + dz, 6.75 + dz, south - 4.2, south + 4.2, 61.5]) {
       assert.ok(!walkable(side * 7.95, z))
       assert.ok(!walkable(side * 14.65, z))
     }
     // Pier trim extends beyond the end-wall collision buffer.
     for (const z of side < 0
       ? [-52.12, -37.72, -27.65, -17.5, -7.34, 32.81, 43.01, 56.56]
-      : [31.9625, 42.675, 57.7875]) {
+      : [9.75, 18, 28.4, 38.8, 53, 59]) {
       assert.ok(!walkable(side * 7.5, z + 1))
       assert.ok(!walkable(side * 15, z - 1))
       assert.ok(walkable(side * 15, z + 1.2))

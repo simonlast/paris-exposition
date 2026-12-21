@@ -11,6 +11,7 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 | [Lina Mouton](lina-mouton.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Locate the pull and the dress forms within the two returns. |
 | [Becker fils](becker.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Only ECKER FILS is clear on the vertical sign. |
 | [SIEGEL](siegel.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | A frontal plate reveals two cabinets and an open mouth. |
+| [René Herbst](herbst.md) | [Plate 37 · fig. 8](https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=15) | Match the two lights, paired lettering and rail visible through the room. |
 | [Pleyel](pleyel.md) | [12 May · A73764X](../../public/photos/full/A73764X.jpg) | Compare the fanned letters above the river and the cabinet facing the avenue. |
 | [L’Acropole](acropole.md) | [12 October · A47195](../../public/photos/full/A47195.jpg) | Two recessed leaves alternate with three projecting cases. |
 

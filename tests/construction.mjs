@@ -92,6 +92,7 @@ try {
             { loadGilding },
             { foliageTexture },
             { beginIron },
+            { loadForms },
           ] = await Promise.all([
             import('/node_modules/three/build/three.module.js'),
             import('/src/district.ts'),
@@ -99,6 +100,7 @@ try {
             import('/src/gilding.ts'),
             import('/src/foliage.ts'),
             import('/src/ironTask.ts'),
+            import('/src/architectureForms.ts'),
           ])
           const renderer = new WebGLRenderer()
           const startBuild = performance.now()
@@ -107,6 +109,7 @@ try {
             streetMaterials(),
             loadGilding(),
             foliageTexture(renderer),
+            loadForms(),
           ])
           const scene = new Scene()
           district(scene, m, t, g, iron.layers, iron.lamps)

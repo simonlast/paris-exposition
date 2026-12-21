@@ -18,6 +18,9 @@ function exposure(id: string) {
   switch (id) {
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
+    // Both Rol views were made on 21 April. Use the same estimated
+    // sky for the held-out east elevation pending a separate light fit.
+    case '750':
     case '751':
       return { sun: paris(111, 15.15), haze: 0.24, strength: 4.08, sky: 0.62, environment: 0.46 }
     case 'A73764X':

@@ -1,6 +1,6 @@
 # Where René Herbst’s shop stood
 
-**Best current hypothesis.** East row, avenue face, third opening south of the middle passage. From the avenue looking east it is the **left** opening of the second pair. Start a layout study near X +8.5 m, Z +21.2 m, clear frontage ≈3.2–3.5 m. Allow at least ±0.6 m along the street. Z increases south. The existing east pier centred at +21.25 m occupies the required space. A reflected inscription added to a pane would circumvent the geometry.
+**Best current hypothesis.** East row, avenue face, third opening south of the middle passage. From the avenue looking east it is the **left** opening of the second pair. Start a layout study near X +8.5 m, Z +21.2 m, clear frontage ≈3.2–3.5 m. Allow at least ±0.6 m along the street. Z increases south. In M80 the east pier centred at +21.25 m occupied the required space. [M81](../../reviews/M81.md) refits the southeast openings and places the shop at +21.06 m. See [plate 37](plate37.md) for an independent lens check and [the atlas](../../atlas/herbst.md) for materials and unknowns.
 
 ## Independent observations
 

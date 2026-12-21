@@ -1014,6 +1014,42 @@ def west_diagonal(field, turn, dots):
             [uv(x, y) for x, y in path], fill=level, width=round(w * N), joint="curve"
         )
 
+    # Under the first cap four short strokes climb toward the clipped
+    # shell. A47152S x716–798 y968–1012, also in 53S at (x−9,y+5).
+    # Leave the pale inside of the curl open. Its far end is weak.
+    ink.polygon(
+        [
+            uv(*p)
+            for p in [(714, 967), (800, 961), (800, 1010), (746, 1014), (724, 1009)]
+        ],
+        fill=0,
+    )
+    for a, b, width, level in [
+        ((717, 988.5), (725, 985.5), 3.6, 249),
+        ((729, 985.5), (737, 982.5), 3.3, 244),
+        ((742, 981.6), (750, 979.0), 3.0, 232),
+        ((755, 978.4), (762, 976.2), 2.8, 209),
+    ]:
+        pen([a, b], width, level)
+    pen([(723, 993), (747, 985), (758, 982)], 1.2, 150)
+    pen(
+        [
+            (738, 985),
+            (742, 987),
+            (745, 996),
+            (755, 998),
+            (761, 1008),
+            (771, 1010),
+            (780, 1005),
+        ],
+        2.55,
+        210,
+        True,
+    )
+    pen([(750, 988), (757, 990), (761, 995), (765, 1003)], 2.3, 178, True)
+    pen([(761, 987), (767, 992), (775, 992), (781, 985)], 2.3, 202, True)
+    pen([(777, 1001), (785, 1004), (793, 999)], 2.05, 185, True)
+
     # Retain the existing rising step where it enters the offset corner.
     ink.polygon(
         [
