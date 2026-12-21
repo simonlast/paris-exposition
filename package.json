@@ -57,6 +57,7 @@
     "test:door-read": "node tests/doorRead.mjs",
     "test:treads": "node tests/treadMotion.mjs",
     "perf:m5": "npm run build && node tests/motion.mjs --m5",
+    "perf:check": "node tools/perfCheck.mjs",
     "perf:display": "M5_HEADED=1 node tests/motion.mjs --m5",
     "perf:soak": "M5_HEADED=1 node tests/motion.mjs --soak",
     "test:motion": "node tests/motion.mjs",
