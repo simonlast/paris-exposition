@@ -190,7 +190,7 @@ export async function streetMaterials(
      float grain=texture2D(map,vMapUv*3.87).g;
      diffuseColor.rgb*=clamp(.59+.35*lime+.27*grain,.56,.94);
      // Coats of limewash dry unevenly over metres of wall.
-     float coat=texture2D(wear,vMapUv*.095).g+texture2D(wear,vMapUv.yx*.137+.3).g-1.;
+     float coat=2.*texture2D(wear,vMapUv*.095).g-1.;
      diffuseColor.rgb*=1.+coat*vec3(.75,.84,.96);
     `,
       )

@@ -28,7 +28,7 @@ function exposure(id: string) {
     case 'A47102S':
       return { sun: paris(267, 9.4), haze: 0.64, strength: 2.66 }
     case 'A45587S':
-      return { sun: paris(173, 8.88), haze: 0.55, strength: 2.05, sky: 1.12, environment: .92 }
+      return { sun: paris(173, 8.88), haze: 0.55, strength: 2.05, sky: 1.12, environment: 0.92 }
     case 'A45534':
     case 'A45536':
       return { sun: paris(june18, 7.2), haze: 0.57, strength: 3.6 }
@@ -45,6 +45,30 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // Cours-la-Reine. Thin cloud veils most of these plates, so the direction
+    // comes from the faint shadows and the hours are estimates.
+    case 'A45677':
+      return { sun: paris(189, 15), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
+    case 'A45411S':
+    case 'A45678S':
+    case 'A45526':
+    case 'A45691':
+      return {
+        sun: paris(id === 'A45411S' ? 157 : id === 'A45526' ? 165 : 189, 8.6),
+        haze: 0.8,
+        strength: 1.7,
+        sky: 0.95,
+        environment: 0.8,
+      }
+    case 'A45403':
+      return { sun: paris(157, 12), haze: 0.6, strength: 2.2, sky: 0.95, environment: 0.8 }
+    case 'A46150S':
+      return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
+    case 'A45712S':
+      return { sun: paris(198, 10), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
+    // The shadow of each pier climbs its neighbour from the left.
+    case 'A47212S':
+      return { sun: paris(288, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.

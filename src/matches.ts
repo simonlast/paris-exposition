@@ -21,6 +21,10 @@ export type Match = View & {
   ev?: number
   // Centre the sun map on the subject when it lies beyond the foreground.
   shadowTarget?: [x: number, z: number]
+  // A photograph cropped from a printed sheet. The value names its holder.
+  plate?: string
+  // Only the reduced preview is held here, with no full scan.
+  preview?: boolean
 }
 export const matches: Match[] = [
   {
@@ -192,6 +196,8 @@ export const comparisonViews: Match[] = [
     ),
   ...survey,
 ]
+export const photoPath = (m: Match, full = false) =>
+  './photos/' + (m.plate ? 'plates/' : full && !m.preview ? 'full/' : '') + m.id + '.jpg'
 export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)
 
 // Free-flight clearance can differ from the original lens height at

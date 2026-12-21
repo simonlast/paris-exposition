@@ -8,7 +8,14 @@ import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
 import { bookmark, parseBookmark, revision } from './bookmark'
-import { findMatch, comparisonViews, departureHeight, walkingAxis, type Match } from './matches'
+import {
+  findMatch,
+  comparisonViews,
+  departureHeight,
+  photoPath,
+  walkingAxis,
+  type Match,
+} from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { createStride } from './stride'
@@ -27,7 +34,16 @@ import {
   type Place,
 } from './model'
 import { chart } from './chart'
-import { archive, credit, photoDialog, link, sources, type Photo, type Records } from './references'
+import {
+  archive,
+  credit,
+  photoDialog,
+  plateSource,
+  link,
+  sources,
+  type Photo,
+  type Records,
+} from './references'
 
 const stride = createStride()
 el('app').innerHTML = shell
@@ -100,7 +116,10 @@ function align(m: Match) {
   change('explore')
   matched = m
   index = m.stop
-  site = m.ref ? places.find((p) => p.ref === m.ref) : undefined
+  // Some plots have two buildings. Name the one nearer to the camera.
+  site = places
+    .filter((p) => p.ref === m.ref)
+    .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   air = !!m.flight
   el('fromHere').innerHTML = air
     ? 'Fly from here ' + icon('Bird')
@@ -112,9 +131,9 @@ function align(m: Match) {
   el('notes').hidden = true
   el('pair').hidden = false
   const img = el<HTMLImageElement>('original')
-  img.src = './photos/' + m.id + '.jpg'
+  img.src = photoPath(m)
   img.alt = getPhoto(m.id)?.title || m.name
-  el('historical').textContent = m.name + ' · 1925 · ' + m.id
+  el('historical').innerHTML = escape(m.name) + ' · 1925 · ' + plateSource(m, m.id)
   el('score').hidden = m.id !== '751'
   document.body.classList.add('paired')
   describe()
@@ -565,7 +584,7 @@ restore()
 Promise.all(['images', 'plates'].map((name) => fetch('./data/' + name + '.json').then((r) => r.json())))
   .then(([images, plates]) => {
     data = { images, plates }
-    catalogue = archive(data, preview)
+    catalogue = archive(data, preview, align)
     if (location.hash) restore()
     else if (!el('notes').hidden) showNotes()
   })
