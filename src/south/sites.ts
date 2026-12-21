@@ -6,8 +6,9 @@ import * as court from './courtSites.ts'
 import * as mulhouse from './mulhouseSites.ts'
 import * as sevres from './sevresSites.ts'
 import * as hotels from './hotelSites.ts'
+import * as louvre from './louvreSites.ts'
 
-const all = [towers, court, mulhouse, sevres, hotels]
+const all = [towers, court, mulhouse, sevres, hotels, louvre]
 const solids = new Map<string, Solid[]>(all.flatMap((m) => Object.entries(m.solids)))
 const moves = new Map<string, Move>(all.flatMap((m) => Object.entries(m.moves)))
 

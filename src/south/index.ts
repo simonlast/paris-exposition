@@ -6,6 +6,7 @@ import { court } from './court.ts'
 import { mulhouse } from './mulhouse.ts'
 import { sevres } from './sevres.ts'
 import { hotels } from './hotels.ts'
+import { louvre } from './louvre.ts'
 
 const builders: Record<string, (p: Place) => boolean> = {
   '6': towers,
@@ -33,7 +34,7 @@ const builders: Record<string, (p: Place) => boolean> = {
   '12': hotels,
   '13': hotels,
   '19': hotels,
-  '39': hotels,
+  '39': louvre,
 }
 export const south = (p: Place) =>
   p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders && builders[p.ref](p)

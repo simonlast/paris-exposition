@@ -476,7 +476,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         drum(x, h + 0.033, z, r * 1.38, 0.064, dark, 12, 0.7)
       }
     } else bed(-15, 156, 9, 16)
-    for (const z of [197, 226]) bed(15 * s, z, 9, 16)
+    // A45551 shows open pavement and the avenue east of the Studium Louvre.
+    for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16)
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
       if (Math.abs(x) === 42 && s < 0) {
