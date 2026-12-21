@@ -116,7 +116,10 @@ function align(m: Match) {
   change('explore')
   matched = m
   index = m.stop
-  site = m.ref ? places.find((p) => p.ref === m.ref) : undefined
+  // Some plots have two buildings. Name the one nearer to the camera.
+  site = places
+    .filter((p) => p.ref === m.ref)
+    .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   air = !!m.flight
   el('fromHere').innerHTML = air
     ? 'Fly from here ' + icon('Bird')

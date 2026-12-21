@@ -1,4 +1,4 @@
-import { coursHit, fittedCours } from './cours/plan.ts'
+import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
 import {
@@ -144,6 +144,9 @@ export const places = plan.map((p) => {
     const bow = bows[p.z < 170 ? 0 : 1]
     return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
   }
+  // A45411S was taken 17 m behind the Polish gate, in the west end of the
+  // Dutch plot. Leave that end open for its garden.
+  if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
   if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
@@ -337,6 +340,8 @@ export function groundHeight(x: number, z: number) {
   }
   if (z > 508) return courtHeight(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  const portico = coursHeight(x, z)
+  if (portico > 0) return portico
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
@@ -545,7 +550,7 @@ export function walkable(x: number, z: number) {
     return false
   if (
     x < -834 ||
-    x > 366 ||
+    x > (z < -130 && z > -190 ? 392 : 366) ||
     z > 625 ||
     z < -412 ||
     (z - banks(x) > 146 && Math.abs(x) > 145) ||
