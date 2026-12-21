@@ -34,6 +34,11 @@ const treeRoutes = [
   // two clipped crowns in view through the middle of the pass.
   ['pomoneAisle', '0,13,99.3,1.62,180,0,0', 'a', 0],
 ]
+// Cross both faceted windows from opposite sides of the street.
+const caseRoutes = [
+  ['acropole', '1,5.68,-32.5,1.62,90,-6,0', 'd', 0],
+  ['becker', '1,-5.35,24.6,1.62,-90,-6,0', 'd', 0],
+]
 const emulated = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
 const server = process.env.SITE_URL
   ? null
@@ -54,26 +59,28 @@ try {
     for (const [name, pose, key, turn] of [
       ...(route === 'canopy' || treeRoutes.some(([name]) => name === route)
         ? treeRoutes
-        : [
-            ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
-            ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
-            ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
-            ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
-            // Cross three gallery bays with the carved canopies overhead.
-            ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
-            ...(route === 'pomoneClimb'
-              ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
-              : []),
-            ...(route === 'pomoneDescend'
-              ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
-              : []),
-            ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
-            ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
-            ['river', '0,-103,10,7,92,-8,1', 'w', 190],
-            ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
-          ]),
+        : route === 'cases' || caseRoutes.some(([name]) => name === route)
+          ? caseRoutes
+          : [
+              ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
+              ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
+              ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
+              ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+              // Cross three gallery bays with the carved canopies overhead.
+              ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
+              ...(route === 'pomoneClimb'
+                ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
+                : []),
+              ...(route === 'pomoneDescend'
+                ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
+                : []),
+              ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
+              ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
+              ['river', '0,-103,10,7,92,-8,1', 'w', 190],
+              ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
+            ]),
     ]) {
-      if (route && route !== 'canopy' && name !== route) continue
+      if (route && route !== 'canopy' && route !== 'cases' && name !== route) continue
       const page = await browser.newPage(
         headed ? { viewport: null } : { viewport: emulated, deviceScaleFactor: 2 },
       )
@@ -267,6 +274,13 @@ try {
             Math.abs(finalPose[1] - 119.6) < 0.3 && Math.abs(finalPose[0] - 53.55) < 0.01,
             'Incomplete traverse under the gallery capitals',
           )
+        if (name === 'acropole' || name === 'becker') {
+          const endZ = name === 'acropole' ? -15.7 : 7.8
+          assert.ok(
+            Math.abs(finalPose[1] - endZ) < 0.3 && Math.abs(finalPose[0] - originX) < 0.01,
+            'Incomplete window traverse',
+          )
+        }
         if (avenueReturn)
           assert.ok(
             Math.abs(finalPose[0]) < 0.01 && Math.abs(finalPose[1] - 21) < 0.3,

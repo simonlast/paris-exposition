@@ -1,3 +1,5 @@
+import { pleyelDisplay } from './pleyelDisplay.ts'
+import { quayWindow, insetShop } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
@@ -248,8 +250,8 @@ function returnEdge(y: number, top: boolean) {
 }
 const upperReturns = westCuts.map(([a]) => returnEdge(a, true))
 const lowerReturn = returnEdge(westCuts[1][1], false)
-const ceilingArt = [paintedBoard(-1), paintedBoard(1), paintedBoard(1)]
-const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt[1], paintedBoard(1, 6 / 7)]
+const ceilingArt = paintedBoard(1)
+const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt, paintedBoard(1, 6 / 7)]
 const crown = (y: number) => arc(2.875, y, 0.708)
 // Full-size scallops step down the gallery. Keep the lower cut horizontal
 // and preserve the physical radius where each field meets its coping.
@@ -321,6 +323,7 @@ function portalGrids() {
     return variants.get(key)!
   }
 }
+
 function block(
   side: number,
   m: Finishes,
@@ -392,12 +395,12 @@ function block(
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
     const featured = side === 1 && !outer && z === acropoleZ
-    const lina = side === -1 && !outer && sign === 1
-    const delza = side === 1 && outer && sign === -1
+    const westAvenue = side === -1 && !outer && sign === 1
+    const eastQuay = side === 1 && outer && sign === -1
     const shop = sign > 0 ? index : index - 2
     const paired = side === -1 && !outer && (shop === 0 || shop === 1)
-    const east = delza && index < 2
-    const shift = lina ? shopShift(index) : 0
+    const east = eastQuay && index < 2
+    const shift = westAvenue ? shopShift(index) : 0
     const x = side * 11.25 + dir * 2.75
     const pair = Math.floor(index / 2)
     const { fall, shape } = fields[side < 0 ? pair + 1 : 0]
@@ -477,9 +480,13 @@ function block(
     if (shift) at(x, deck(0, z), z + shift, Math.PI / 2, width / 5.75)
     for (const i of both) {
       const extra = (i * shift * 5.75) / width
-      const jamb = i * (2.414 + extra / 2)
-      put(cube, stucco, wall, jamb, 1.877, -0.38, 0.911 + extra, 3.788, 0.762)
-      put(cube, stucco, 0xd6ccb9, jamb, 0.237, -0.367, 0.914 + extra, 0.222, 0.833)
+      // In each pair the two inner returns meet half a station from
+      // centre. Keep the aperture edges and the outer pier rebates fixed.
+      const shared = i * dir * sign === (index % 2 ? 1 : -1)
+      const jamb = extra + (shared ? 0.0055 : 0)
+      const foot = extra + (shared ? 0.004 : 0)
+      put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
+      put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       put(cube, bronze, iron, i * 1.806, 1.929, -0.037, 0.043, 3.42, 0.115)
     }
@@ -489,14 +496,20 @@ function block(
       return
     }
     room(3.72, 3.72, 0x443d36)
-    put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
+    const river = outer && side === -1 && sign === 1
+    if (river && (index === 2 || index === 5)) quayWindow(put, m, cube, plane, index)
+    else if (westAvenue && index === 2) {
+      quayWindow(put, m, cube, plane, index, glass)
+      pleyelDisplay(put, m.pleyel, cube)
+    } else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
+    else put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
     // A47154 looks past Lina Mouton. In A45530 the two eastern shades
     // sit on the far halves of their pairs. A third faces the avenue.
-    if (lina && (index === 2 || index === 5))
+    if (westAvenue && (index === 2 || index === 5))
       shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
-    if (delza && (index === 3 || index === 5))
+    if (eastQuay && (index === 3 || index === 5))
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
     if (side === -1 && !outer && sign === -1 && index === 4) shade(put, m, cube, socket, 'opposite')
   }
@@ -702,6 +715,7 @@ function block(
     end(s * a, -s, long && a < 10)
     end(s * e, s, false)
   }
+  const { overhead, plain, floral } = m.centralSoffit
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
   for (const station of Object.values(portals)) {
@@ -793,17 +807,23 @@ function block(
         depth: number,
         trim = false,
       ) => {
+        const central = opening === portals.central
         const paint = (col + row) % 2 === 0
-        const face = (trim ? trimmedArt : ceilingArt)[j]
+        const fieldFinish = central ? plain : stone
+        const artFinish = central ? floral : m.soffitPaint
+        const face = trim ? trimmedArt[j] : ceilingArt
+        // The first slope faces the other springing. Reverse both local axes
+        // for a proper half-turn about board Y without a second set of meshes.
+        const turn = paint && !trim && j === 0 ? -1 : 1
         board(
           t,
           0.008,
           col * pitch,
-          width,
+          turn * width,
           0.034,
-          depth,
-          paint ? 0xffffff : soffitRed,
-          paint ? m.soffitPaint : stone,
+          turn * depth,
+          paint ? 0xffffff : central ? 0x827167 : soffitRed,
+          paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
       }
@@ -828,7 +848,7 @@ function block(
             1,
             1,
             0xb7aea0,
-            stucco,
+            overhead,
             ceilingMargin,
           )
         for (let k = -1.5; k <= 1.5; k++) {
@@ -840,7 +860,7 @@ function block(
             1,
             1,
             0xaea89e,
-            stucco,
+            overhead,
             ceilingRail,
           )
           for (let i = 0; i < joints.length - (slope ? 1 : 0); i++) {
@@ -859,7 +879,7 @@ function block(
               1,
               pitch - 0.4,
               0xbab7ac,
-              stucco,
+              overhead,
               ceilingTie,
             )
             if (i === joints.length - 1) break

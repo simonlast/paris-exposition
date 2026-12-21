@@ -28,6 +28,78 @@ const lampTitles: Record<string, string> = {
 
 export const future: Target[] = [
   {
+    id: 'MAD-Pleyel',
+    title: 'Pleyel · Pont Alexandre III',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Collection Maciet · Photographer unconfirmed',
+    source: 'https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg',
+    locator: 'Les boutiques du Pont Alexandre III · 28 · Maciet 309-20-39',
+    size: '2000 × 3050',
+    question:
+      'Check the arc of PLEYEL and the circular grooves. Match the right-hand grille and circular pull to the avenue view in EALP 1-67.',
+    related: 'A73764X',
+  },
+  {
+    id: 'MAD-Avenue',
+    title: 'Pont Alexandre III · West shops from the south',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Photographer unconfirmed',
+    source: 'https://dr.madparis.fr/IMG/jpg/ealp_1_67.jpg',
+    locator: 'Les boutiques du Pont Alexandre III · Vue générale · EALP 1-67',
+    size: '2000 × 1599',
+    question:
+      'Compare the uncovered Pleyel sign with Maciet 309-20-39. What can be resolved on the dark plaque above the divided light just to its left?',
+    related: 'A47154',
+  },
+  {
+    id: 'MAD-Approach',
+    title: 'Pont Alexandre III · Northern approach',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Collection Maciet · Photographer unconfirmed',
+    source: 'https://dr.madparis.fr/IMG/jpg/maciet-309-19-15-expo-1925-boutiques2.jpg',
+    locator: 'Les boutiques du Pont Alexandre III · Vue générale · Maciet 309-19-15',
+    size: '2000 × 1135',
+    question:
+      'Register the two glazed end faces, then check how the pale shop beyond Lina Mouton sits between the distant awning and the dark opening.',
+    related: 'A45530',
+  },
+  {
+    id: 'MAD-Bank',
+    title: 'Pont Alexandre III · River elevation',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Photographer unconfirmed',
+    source: 'https://dr.madparis.fr/IMG/jpg/ealp_0_13.jpg',
+    locator: 'Les boutiques du Pont Alexandre III · Vue générale · EALP 0-13',
+    size: '2000 × 1509',
+    question:
+      'Locate the pylon and WEIL before registering the storefronts. Which quay details recur on the other side of the bridge?',
+    related: '751',
+  },
+  {
+    id: 'Esther-Pleyel',
+    title: 'Pleyel · Avenue reflection',
+    kind: 'Period photograph',
+    credit: 'René Herbst · Devantures, vitrines, installations de magasins · Collection Carl Esther',
+    source: 'https://www.pianosesther.be/Pleyel-Histoire/Devanture-Boutique-Pleyel-Paris-1925.jpg',
+    locator: 'Pianos Esther · Pleyel · Paris 1925 · Herbst plate',
+    size: '487 × 600',
+    question:
+      'Read the reversed RENÉ-HERBST above the piano. Does the reflected shopfront align with the opposite row, and which display details agree with Maciet 309-20-39?',
+    related: 'A47154',
+  },
+  {
+    id: 'Esther-Bridge',
+    title: 'Pont Alexandre III · West row from the water',
+    kind: 'Period photograph',
+    credit: 'A.P. postcard · 1925 · Collection Carl Esther',
+    source: 'https://www.pianosesther.be/Pleyel-Histoire/Pleyel-Expo-1925.jpg',
+    locator: 'Pianos Esther · Pleyel · Paris 1925 · Vue panoramique du pont Alexandre III',
+    size: '750 × 456',
+    question:
+      'Compare the plaque beyond Pleyel with EALP 1-67. How much of the lower shopfront can be recovered above the river parapet?',
+    related: 'A73764X',
+  },
+  {
     id: 'Maumejean-54',
     title: 'Vitraux Mauméjean · Quai d’Orsay',
     kind: 'Period photograph',

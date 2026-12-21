@@ -10,7 +10,7 @@ import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
-import { streetShadows } from './renderer/shadow'
+import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { riverSurface } from './renderer/river'
@@ -127,7 +127,10 @@ export async function world(
   renderer.setRenderTarget(mirror)
   const restoreLight = install?.(renderer, finishes.glass)
   restoreLight?.()
-  const ready = renderer.compileAsync(scene, camera)
+  const ready = Promise.all([
+    renderer.compileAsync(scene, camera),
+    prepareCasterPrograms(renderer, scene, camera),
+  ])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])

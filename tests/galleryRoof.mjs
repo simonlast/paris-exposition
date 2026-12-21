@@ -4,7 +4,50 @@ import { deck, galleryAt, portals, westAxis } from '../src/model.ts'
 import { lens } from '../tools/lens.mjs'
 export { lens }
 
+// The two standard returns butt on the mid-plane of each pair. Check the
+// assembled edges after station scaling and displacement of the Lina shop.
+function checkGalleryJoints(scene) {
+  const boxes = [],
+    t = new T.Matrix4()
+  for (const mesh of scene.children) {
+    if (!mesh.isInstancedMesh || mesh.geometry.type !== 'BoxGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, t)
+      const e = t.elements
+      if (Math.abs(e[5] - 3.788) < 1e-5 || Math.abs(e[5] - 0.222) < 1e-5)
+        boxes.push({ x: e[12], z: e[14], half: Math.abs(e[2]) / 2, depth: Math.abs(e[8]) })
+    }
+  }
+  let count = 0
+  for (const x of [-14, -8.5, 8.5, 14])
+    for (const sign of [-1, 1]) {
+      const p = galleryAt(sign, x).piers
+      for (let j = 0; j < 3; j++) {
+        // Bespoke shopfronts replace three standard pairs.
+        if ((x === -8.5 && j === (sign > 0 ? 0 : 1)) || (x === 14 && sign < 0 && j === 0)) continue
+        const mid = (sign * (p[j] + p[j + 1])) / 2
+        for (const depth of [0.762, 0.833]) {
+          const pair = boxes.filter(
+            (b) =>
+              Math.abs(b.x - x) < 0.5 && Math.abs(b.z - mid) < 1.5 && Math.abs(b.depth - depth) < 1e-5,
+          )
+          const where = 'Gallery joint ' + [x, mid, depth]
+          assert.equal(pair.length, 2, where)
+          const [left, right] = pair.sort((a, b) => a.z - b.z)
+          assert.ok(
+            Math.abs(left.z + left.half - mid) < 0.00001 &&
+              Math.abs(right.z - right.half - mid) < 0.00001,
+            where,
+          )
+          count++
+        }
+      }
+    }
+  assert.equal(count, 42)
+}
+
 export function checkGalleryRoof(scene) {
+  checkGalleryJoints(scene)
   checkFirstWestPair(scene)
   checkCentralRoof(scene)
   const ray = new T.Raycaster()
@@ -23,17 +66,35 @@ export function checkGalleryRoof(scene) {
     const cs = Math.cos(slope),
       sn = Math.sin(slope)
     const inward = new T.Vector3(0, cs, -side * sn)
-    const surface = (s, w) => {
+    const surface = (s, w, facing = side) => {
+      const normal = facing === side ? inward : new T.Vector3(0, cs, -facing * sn)
       const p = new T.Vector3(
-        x + side * w,
+        x + facing * w,
         deck(0, center) + spring + sn * s,
-        center + side * (cs * s - half),
+        center + facing * (cs * s - half),
       )
-      ray.set(p.addScaledVector(inward, -0.22), inward)
+      ray.set(p.addScaledVector(normal, -0.22), normal)
       const contact = ray.intersectObjects(scene.children, false)[0]
       assert.ok(contact, `Missing underside at ${side}, ${s}, ${w}`)
       return [0.22 - contact.distance, contact.point, contact]
     }
+    // Both slopes use the same full board. From either spring the motif
+    // must grow uphill, with opposite transverse directions in world space.
+    const boards = [-1, 1].map((facing) => {
+      const hit = (s, w) => surface(s, w, facing)[2]
+      const lo = hit(2.21, -1.31),
+        hi = hit(2.81, -1.31)
+      const left = hit(2.51, -1.46),
+        right = hit(2.51, -1.16)
+      for (const sample of [lo, hi, left, right]) {
+        assert.equal(sample.object.geometry.name, 'Painted soffit')
+        assert.equal(sample.instanceId, lo.instanceId)
+      }
+      assert.ok(hi.uv.y - lo.uv.y > 0.42, 'Paint climbs from springing')
+      assert.ok(right.uv.x - left.uv.x > 0.31, 'Two slopes turned in plan')
+      return lo.object
+    })
+    assert.ok(boards[0] === boards[1], 'Full painted panels share one draw')
     for (const [s, w, d] of [
       [1.12, 0.2, 0.025],
       [1.12, 0, side < 0 ? 0.03 : 0.0325],

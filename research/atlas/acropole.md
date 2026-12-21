@@ -41,3 +41,5 @@ Use `acropoleBoth` for the two door names, `acropoleHead` for the cut letters, `
 The [casting study](../acropole-relief.md) identifies four triangular caps plus two inner groups of folds in A47195 and checks the repeat in A47154. The relief depth and the darker recesses remain estimates. Use `acropoleCastPlate`, `acropoleCast`, `acropoleCastSide` and `oppositeCasts`. The [paired wire test](../acropole.md#how-much-of-each-wire-survives-the-room-behind-it) separates lost contrast against the case from missing strokes. Compare `acropoleBoth` with `acropoleApproach` where the rear inset is visible behind the R.
 
 The [recurring panels](../acropole-relief.md) share one casting across the rows, cropped at the lower bays. Compare the [October cases](../acropole.md#lacropole--the-projecting-centre-case) with the Moreau print before inferring any subject for the pale folded form.
+
+[Two seats behind the wire](../reviews/M79-room.md) · [Reflected ground](../reviews/M79-glass.md). October constrains the backs more tightly than the legs. The second print does not resolve their common depth.

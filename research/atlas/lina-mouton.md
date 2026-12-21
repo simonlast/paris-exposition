@@ -23,3 +23,5 @@ Inspect a lateral walk for pull attachment, garment volume and the second side o
 ### Street return and hood
 
 In A47154 the four bright rolls on the return are about 52 cm apart. A flat lead-in remains against the corner. [M76](../reviews/M76.md#street) records the fit and projection limits. Four bright pairs establish their centres more firmly than the widths and depths of individual cuts. The new October lighting is a trial reconstruction. The glass still lacks the broad reflected band crossing the display.
+
+[Soffit comparison](../reviews/M79-soffit.md) · [Pleyel and the next shop](pleyel.md). The October awning partly hides the Pleyel face seen more directly by the museum photographer.

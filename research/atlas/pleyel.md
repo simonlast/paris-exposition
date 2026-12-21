@@ -1,0 +1,17 @@
+# Pleyel and the neighbouring inset
+
+[Register](register.md) · [River side](../reviews/M79-quay.md) · [Avenue measurements](../reviews/M79-inset.md) · [Lina Mouton](lina-mouton.md)
+
+[Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg), caption 28 in the [Musée des Arts décoratifs catalogue](https://dr.madparis.fr/les-boutiques-du-pont-alexandre-iii), shows the fanned PLEYEL letters, a piano and a narrow door at right. [EALP 1-67](https://dr.madparis.fr/IMG/jpg/ealp_1_67.jpg) places that door on the avenue. Look north along the west row, from the pale shop with the divided opening towards the central portal. Pleyel is in the third opening south of that portal, S3.
+
+The [second view reproduced by Carl Esther](https://www.pianosesther.be/Pleyel-Histoire/Devanture-Boutique-Pleyel-Paris-1925.jpg) independently confirms the orientation. Mirror the glass above the piano. RENÉ HERBST reads across the avenue, corresponding to [caption 27](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst.jpg). The grille, ring and piano stay in the same order. Different reflections or stock in the window are insufficient to date a change of installation. The [Herbst archive, HERB 12](https://collections.madparis.fr/fr/document/collections/6630f3440764b651e7408893) identifies Pleyel among his five boutiques on the bridge.
+
+[Auguste Léon, 5 October, A47154](../../public/photos/full/A47154.jpg) sees S3 from the other direction with its awning down, hiding the letters. Look underneath from X −6.35, Z 25.929, standing eye 1.62 m, yaw −90°, pitch 29°. The shop faces the Seine as well. Its narrow subdivision appears at left in the river views. A [1925 postcard in the Esther collection](https://www.pianosesther.be/Pleyel-Histoire/Pleyel-Expo-1925.jpg) also shows a dark plaque above a pale-framed opening next to Pleyel. It supports a related treatment on the opposite side of S4, but the rail obscures the lower window and the door arrangement is unresolved.
+
+S4’s avenue face has the broad crossbar, narrow right-hand door and a dark plaque seen in EALP 1-67. Its light strokes are a low-resolution interpretation. The plaque is too small to identify the tenant, type, relief depth, merchandise or exact colour scheme. Neither this general view nor [Maciet 309-19-15](https://dr.madparis.fr/IMG/jpg/maciet-309-19-15-expo-1925-boutiques2.jpg) fixes the October awning state. The model keeps Léon’s arrangement.
+
+## The cabinet behind the avenue glass
+
+The card below the near corner of the [museum photograph](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg) reads *Piano PLEYEL / modèle / RUHLMANN*. A [period description by G. Rémon reproduced here](https://www.lieveverbeeck.eu/Pleyel_Expositions_1887-1930.htm) describes a small grand in waxed rosewood. Several instruments were associated with the shop. The differently oriented keyboard in the Esther view is insufficient evidence for adding a diamond pattern to this case. The stage, two small papers, hinge, angled sides, feet and central pedal support are distinct in the Maciet view. The unseen waist, precise wood figure, finish, hidden structure, rear room and exact paper positions are estimates. Leave the papers unlettered.
+
+[Registration and light](../reviews/M79.md#the-avenue-window) · [Grille survey](../reviews/M79-inset.md#s3-grille-and-circular-fitting)

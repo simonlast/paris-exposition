@@ -53,3 +53,5 @@ Use [the two sitters](../bridge-survey/cartouche/nymphs.md) for the downstream g
 [Two-view study](../bridge-survey/cartouche/apron.md) · The bright oars and the darker bronze lip are distinct volumes. Two raised strands cross the prow. The modern photographs support that separation more strongly than the historic views. Keep the missing ridges at the oar roots, the pale triangle under the stern, the top scrolls and the flaring leaves on the review list.
 
 The [raised collars and aft return](../bridge-survey/cartouche/apron.md#raised-oar-collars-and-the-aft-turn) use four paired centres. The additional three continue their section over the measured blades. The ridges, undersides of the curls and triangular recess still require review at lower angles. Colour and finish in the modern views may reflect later cleaning.
+
+[Pleyel](pleyel.md) links the completed May elevation to the avenue. [Quay measurements](../reviews/M79-quay.md) distinguish the unfinished April view, including the sixth transom whose tenant remains unknown.

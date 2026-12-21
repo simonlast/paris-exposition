@@ -587,7 +587,126 @@ export function workshop(put: Put, m: Finishes) {
     put(g, bronze, 0x302923, 0, 0, 0, 1, 1, 1)
   }
 
+  // Two rounded backs below the door wires (October x605, x975).
+  // Their shoulders flatten into arms. Plate XXVI supports a small table
+  // between them, but does not establish identical positions or finishes.
+  function seating() {
+    // Half of the crest through the return, in millimetres. The depth
+    // and the rolled section are estimates. Sweep one continuous shell.
+    const half = [
+      [0, 1092, -302],
+      [48, 1087, -299],
+      [90, 1074, -291],
+      [125, 1055, -278],
+      [156, 1024, -260],
+      [182, 957, -238],
+      [203, 925, -215],
+      [228, 899, -188],
+      [263, 889, -132],
+      [291, 882, -66],
+      [310, 878, 24],
+      [314, 877, 170],
+      [308, 858, 254],
+    ]
+    const line = [
+      ...half
+        .slice(1)
+        .reverse()
+        .map(([x, y, z]) => [-x, y, z]),
+      ...half,
+    ]
+    const pos: number[] = [],
+      idx: number[] = []
+    for (const [i, [x, y, z]] of line.entries()) {
+      const prev = line[Math.max(0, i - 1)],
+        next = line[Math.min(i + 1, line.length - 1)]
+      const n = new T.Vector2(next[2] - prev[2], prev[0] - next[0]).normalize()
+      const section = [
+        [-48, 562],
+        [23, 562],
+        [38, y - 44],
+        [22, y - 10],
+        [0, y],
+        [-35, y - 8],
+        [-60, y - 36],
+        [-60, 656],
+      ]
+      const k = section.length,
+        offset = i * k
+      for (const [j, [r, h]] of section.entries()) {
+        pos.push((x + r * n.x) / 1000, h / 1000, (z + r * n.y) / 1000)
+        const a = offset + j,
+          b = offset + ((j + 1) % k)
+        if (i) idx.push(a - k, b - k, a, b - k, b, a)
+        if (j > 0 && j < k - 1) {
+          if (i === 0) idx.push(offset, b, a)
+          if (i === line.length - 1) idx.push(offset, a, b)
+        }
+      }
+    }
+    // A tapered seat nested inside the arms, on the same timber frame.
+    const side = [
+      [0, -234],
+      [111, -214],
+      [171, -164],
+      [216, -86],
+      [243, 34],
+      [245, 205],
+      [232, 262],
+      [205, 281],
+    ]
+    const rim = [
+      ...side
+        .slice(1)
+        .reverse()
+        .map(([x, z]) => [-x, z]),
+      ...side,
+    ]
+    const k = rim.length,
+      base = pos.length / 3
+    const rings = [
+      [0.91, 570],
+      [0.98, 600],
+      [0.98, 662],
+      [0.9, 688],
+    ]
+    for (const [i, [scale, y]] of rings.entries()) {
+      const offset = base + i * k
+      for (const [j, [x, z]] of rim.entries()) {
+        pos.push((scale * x) / 1000, y / 1000, (scale * z) / 1000)
+        const a = offset + j,
+          b = offset + ((j + 1) % k)
+        if (i) idx.push(a - k, a, b - k, b - k, a, b)
+        if (j > 0 && j < k - 1) {
+          if (i === 0) idx.push(offset, a, b)
+          if (i === rings.length - 1) idx.push(offset, b, a)
+        }
+      }
+    }
+    const arms = new T.BufferGeometry()
+    arms.name = 'Acropole chair'
+    arms.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    arms.setIndex(idx)
+    arms.computeVertexNormals()
+    const wood = 0x47372d
+    function feet(x: number, z: number, dx: number, dz: number, top: number, width: number) {
+      for (const i of both)
+        for (const j of both)
+          put(cube, bronze, wood, x + i * dx, (top + 0.227) / 2, z + j * dz, width, top - 0.227, width)
+    }
+    for (const x of [-0.7, 0.923]) {
+      const z = -1.497
+      put(arms, stone, 0x836b60, x, 0, z, 1, 1, 1)
+      put(cube, bronze, wood, x, 0.55, z, 0.584, 0.04, 0.558)
+      feet(x, z, 0.251, 0.231, 0.53, 0.041)
+    }
+    put(cube, bronze, wood, 0.148, 0.965, -1.773, 0.76, 0.036, 0.342)
+    put(cube, bronze, wood, 0.148, 0.925, -1.773, 0.71, 0.044, 0.292)
+    feet(0.148, -1.773, 0.327, 0.119, 0.903, 0.046)
+  }
+
   function display() {
+    seating()
     // Dark shelf edges at y=1250 and 1318 in the scan. The hangers pass
     // through the shelf corners and meet the underside of the transom.
     for (const i of both) {
@@ -636,16 +755,16 @@ export function workshop(put: Put, m: Finishes) {
     // immediately below the dark bronze rail.
     put(rod, bronze, 0xbda889, 1.546, 1.364, -0.528, 0.049, 0.008, 0.049)
     put(rod, bronze, 0x746552, 1.546, 0.845, -0.528, 0.055, 0.008, 0.055)
-    // Native plate y1279. A continuous top and a shallow recessed front
-    // under the wirework. The floor and backing continue beneath it.
-    put(cube, stone, 0xd7d0c5, 0, 1.255, -1.595, 2.86, 0.462, 0.225)
+    // Native plate y1279. Retain the lip and set the apron under the rear ledge
+    // behind the chairs. The lower edge is uncertain in both views.
+    put(cube, stone, 0xeee9dc, 0, 1.112, -2.09, 2.86, 0.554, 0.225)
     put(cube, stone, 0xfff8e6, 0, 1.472, -1.591, 2.887, 0.029, 0.248)
     put(cube, stone, 0xd6d0be, 0, 1.493, -1.571, 2.894, 0.013, 0.321)
     // The dark panel at x692–873 and rear returns descend to the lower
     // shelf (1.491 m). The front frame rests on the lip at 1.4995 m.
     // The image constrains the opening. The depth and finish are estimates.
     for (const i of both) {
-      put(cube, stone, 0xad9d86, i * 1.213, 0.626, -1.62, 0.117, 0.798, 0.172)
+      put(cube, stone, 0xad9d86, i * 1.213, 0.523, -2.09, 0.117, 0.592, 0.172)
       put(cube, stone, 0xd9d1be, 0.067 + i * 0.485, 1.971, -1.627, 0.17, 0.943, 0.184)
       put(cube, bronze, 0x50473b, 0.067 + i * 0.405, 1.971, -1.753, 0.024, 0.943, 0.147)
       put(cube, stone, 0xbeb4a3, 0.067 + i * 0.406, 1.966, -2.017, 0.025, 0.953, 0.383)
@@ -668,7 +787,7 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, bronze, 0x685745, 0.067, 2.424, -1.747, 0.791, 0.035, 0.151)
     put(cube, stone, 0xe6dfd1, 0, 2.489, -1.677, 2.849, 0.096, 0.325)
     put(cube, stone, 0xd8d0bf, 0, 1.44, -1.959, 2.849, 0.102, 0.512)
-    put(cube, bronze, 0x584d43, 0, 1.016, -1.585, 2.86, 0.021, 0.217)
+    put(cube, bronze, 0x584d43, 0, 0.827, -2.09, 2.86, 0.016, 0.217)
     put(cube, bronze, 0x4b413a, 0, 0.288, -2.907, 3.75, 0.123, 0.064)
     // Dark narrow fold where the side cases turn back behind the doors.
     for (const x of [-1.229, -0.509, 0.538, 1.269]) {

@@ -10,6 +10,38 @@ const street = 48,
   aerial = 192
 const fadeEnd = 38 / (2 * street)
 
+// compileAsync on the colour scene omits Three's shadow materials. An
+// instanced relief can first enter the sun's frustum mid-stride. Prepare
+// one representative per depth shader with the real geometry and lights.
+// The temporary meshes share attributes, never enter the scene or draw.
+export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+  const variants = new Set<string>()
+  const group = new T.Group()
+  scene.traverse((mesh) => {
+    if (!(mesh instanceof T.InstancedMesh) || !mesh.castShadow) return
+    const m = mesh.material
+    if (!(m instanceof T.MeshStandardMaterial)) return
+    const side =
+      m.shadowSide ??
+      (m.side === T.DoubleSide ? T.DoubleSide : m.side === T.BackSide ? T.FrontSide : T.BackSide)
+    const alphaTest = m.alphaToCoverage ? 0.5 : m.alphaTest
+    const key = [
+      side,
+      !!mesh.instanceColor,
+      !!m.map,
+      !!alphaTest,
+      mesh.geometry.hasAttribute('normal'),
+    ].join('/')
+    if (variants.has(key)) return
+    variants.add(key)
+    const depth = new T.MeshDepthMaterial({ side, map: m.map, alphaTest })
+    const representative = new T.InstancedMesh(mesh.geometry, depth, 0)
+    representative.instanceColor = mesh.instanceColor
+    group.add(representative)
+  })
+  return renderer.compileAsync(group, camera, scene)
+}
+
 // The projection onto y=0 estimates the station. Over all active solar
 // angles the resulting height is strictly inside the swept slabs. Taper
 // inwards at both margins, allowing for the 2 m drift steps in bridge.ts.

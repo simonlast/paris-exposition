@@ -128,9 +128,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Q03. Refit the hull, blade shoulders, lower strakes and gaps from two modern angles. Test stern and collar depth and rebuild both sets of metal.
 - [x] Measure the close walk past the gallery and a grazing arc past the dining wing. Test the shared-budget change under real M5 input.
 - [x] Test alternative instance buffers in 12 fresh construction pairs. Keep the current kit. A shorter transfer showed no clear end-to-end win.
-- [ ] Verify the 25 public links against the deployed commit. [Startup and contact costs](research/reviews/M78.md#local-verification) remain open.
+- [x] [M78 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50823876936) verified b01614f2e3eb, 25 positions, both inputs, both grid widths and 20 departures. [Startup and contact costs](research/reviews/M78.md#local-verification) remain open.
 
-### M79 · Whole-view checks and surviving details
+### M79 · Pomone cladding, gallery openings and shop reflections
+
+- [x] P09. Verify the substrate in June 1925. Inspect both October exposures across the full eastern wing and its projecting neighbour. Compare signed garden detail above and below the salon roof. Remove the separate polished response from the paint.
+- [x] Q04. Correlate the transoms in Rol 751 and A73764X with the closer avenue photograph. Model the Pleyel display, door grille, pulls, signs and adjacent shop. Preserve uncertain attribution and the difference between April and May.
+- [x] D01, D08. Check the two arch soffits, upper returns, seams, artwork and bounced light. Retain the October brightness discrepancy.
+- [x] A05–07, G07. Model the furniture, test wire legibility, compare the reflected street with actual ray hits and isolate two additional keyboard routes.
+- [x] [M79 local checks](research/reviews/M79.md#local-verification) on the ten fixed views and 30 saved positions. No scene has passed the full gate.
+- [ ] Check the M5 routes and per-component budgets on the combined build. Verify the deployed links.
+
+### M80 · Whole-view checks and surviving details
+
+- [ ] P09. Resolve the ~15 px east corner discrepancy before adjusting the lower fan and dotted trail. Reconcile the coping height, eastern radial groups, western gate contact and missing diagonal garden shadow. Verify continuity on the 26.6 mm cut at walking height.
+- [ ] Q04. Use the [reflected lettering](research/reviews/M80-herbst.md) to check the eastern stations. Check the card, grille and reflection independently on the approach. Keep the adjacent tenant unidentified.
 
 - [ ] Q01–07. Check the largest visible differences in 751 against a second exposure. Maintain an independent record of the appearance of the bridge during installation.
 - [ ] A01–07. Check sightlines and lettering at the centre of A47195 and reflected luminance of the two cabinets.

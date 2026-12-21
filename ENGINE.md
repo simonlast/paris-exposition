@@ -297,3 +297,26 @@ The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separa
 Use `node tests/construction.mjs` for nine uninstrumented browser builds. The browser version, section times per build and summary are saved in `.test/construction.json`. Set `QA_DIR` to retain separate trials. Use measured total elapsed times when comparing builds. Summing separate section medians can give a different result. Compare the median through assets and both builders as well as each section. For attribution run `QA_DIR=.test/profile node tests/construction.mjs --profile`. Open the resulting `construction.cpuprofile` in Chrome DevTools Performance. The terminal shows samples inside the district builder attributed to the closest project source, including time spent in libraries called by it. Locations refer to Vite's transformed modules. Sampling changes the timing. Keep the two runs separate.
 
 In [M74](research/reviews/M74.md#construction-experiments) the largest gain came from reusing column work and the existing indexed normal routine. Apply `setSmoothNormals` only to fresh indexed triangles with tightly packed Float32 positions. Preserve vertex order, diagonal choice, duplicated edges, UVs and the existing sliced normals at the transition into the plaster. Compare attribute and index bytes before accepting a faster builder.
+
+### M79 · Inspection routes for glass and indirect light
+
+For an oblique glass fault, separate the visible layer before changing reflection resolution. Run the following serially in the same checkout. The last invocation uses the same geometric test with the stock removed from the colour pass.
+
+```sh
+node research/folded-paving.mjs
+node tests/glassMotion.mjs
+node tests/glassOcclusion.mjs
+node tests/glassMotion.mjs --reflection-only
+node tests/glassOcclusion.mjs .test/engine/glass-reflected
+node tests/doorRead.mjs
+npm run build
+node tests/motion.mjs --m5 cases
+```
+
+[The angle test](research/reviews/M79-glass.md) compares the analytic paving estimate to hits on the actual pavement. The second test maps a fixed camera sweep across the folded panes. The third partitions the same wide rectangles at occluding boundaries obtained from ray tests. Keep the broad and isolated results. A small clear-pixel error rate can coexist with visible flicker on the wire itself.
+
+Three’s colour compile misses shadow-only depth variants outside the initial light volume. A measured mid-walk compile triggered the new startup step. Prepare a zero-count instanced representative per distinct variant of standard caster. Include effective side, map, instance colour, normal and depth alpha-test features, including the 0.5 threshold Three uses for alpha-to-coverage. Share the attributes. Keep program references for the lifetime of the single renderer. Revisit the feature list on changes to Three, caster materials or the shadow mode. The two extra 16.8 m production walks check link queries, compilation and final position while the camera crosses the cases.
+
+[Street-facing display](research/reviews/M79.md#the-avenue-window). The opening approximation in src/renderer/windowLight.ts currently assumes a +X normal, a clear rectangular aperture and the first directional light. The cabinet material and position live with the exhibit. The stage uses the same near-field exposure bake as the aisle. Regenerate with `node tools/pleyelSky.mjs` after a change to the display. The ordinary check verifies the baked visibility against the actual transformed triangles. The diffuse term is an estimated street return. It has no full-scene occluder test or colour bleeding from the other room walls.
+
+[Pomone](research/reviews/M79.md#pomone). Keep all paint on the plaster shading path. Differentiate a continuous coordinate field before switching between atlas regions. Pad a signed region with its neutral byte, 128. Test the small view and a grazing walk as well as the two full exposures. The first atlas arrangement preserved registered detail at 1024 px but left only 22 texels per metre on a wall visible up close.

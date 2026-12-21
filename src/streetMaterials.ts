@@ -1,3 +1,6 @@
+import { cabinetFinishes } from './pleyelDisplay.ts'
+import stageURL from './pleyel-sky.png?url'
+import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { skyChart } from './renderer/sky.ts'
 import diningURL from './dining-field.webp?url'
@@ -23,9 +26,39 @@ import { mineral } from './renderer/mineral'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
-import { deck, westAxis } from './model'
+import { deck, deckSlope, groundHeight, westAxis } from './model'
 import { delzaFrame } from './drapery'
 import { pomoneReceiver } from './walkProbes.ts'
+
+// Direct sun returned from paving through the sides of the central portal.
+// The existing shelter field supplies diffuse sky and ambient fill. Its
+// scalar visibility cannot see sun on the paving below a downward face.
+function pavementReturn(source: T.MeshStandardMaterial) {
+  const material = source.clone()
+  const configure = source.onBeforeCompile
+  const key = source.customProgramCacheKey()
+  material.customProgramCacheKey = () => key + '-pavement'
+  material.onBeforeCompile = (shader, renderer) => {
+    configure.call(material, shader, renderer)
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `
+      #include <aomap_fragment>
+      #if NUM_DIR_LIGHTS > 0
+        vec3 incoming = directionalLights[0].direction * mat3(viewMatrix);
+        float floorCosine = max(0., -(geometryNormal * mat3(viewMatrix)).y);
+        // About .19 cosine-weighted paving at the 42 degree springing,
+        // or .25 on the horizontal. Grazing rays lose part of the sun patch.
+        float opening = saturate(1. - .31 * abs(incoming.z) / max(.01, abs(incoming.x)));
+        vec3 paving = vec3(.584,.527,.423) * RECIPROCAL_PI * max(0., incoming.y);
+        reflectedLight.indirectDiffuse += material.diffuseColor * directionalLights[0].color
+          * paving * (.25 * floorCosine * opening);
+      #endif
+    `,
+    )
+  }
+  return material
+}
 
 export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', import.meta.url))) {
   const loader = new T.TextureLoader()
@@ -74,6 +107,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     pomoneGold,
     court,
     diningField,
+    veneer,
+    stageSky,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.24),
@@ -96,6 +131,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(goldURL),
     loader.loadAsync(courtURL),
     loader.loadAsync(diningURL),
+    loader.loadAsync(veneerURL),
+    loader.loadAsync(stageURL),
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -306,6 +343,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   aisleSky.anisotropy = 4
   floorSky(bank, aisleSky, aisleChart)
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
+  veneer.wrapS = veneer.wrapT = T.RepeatWrapping
+  veneer.anisotropy = 4
   const glass = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
@@ -339,6 +378,12 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     enamel,
     inlay,
     soffitPaint,
+    pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
+    centralSoffit: {
+      overhead: pavementReturn(stucco),
+      plain: pavementReturn(stone),
+      floral: pavementReturn(soffitPaint),
+    },
     stucco,
     paving,
     street,
@@ -401,12 +446,14 @@ export function shopGlass(
    vec4 q=project*vec4(pos,1.);
    vec2 uv=q.xy/q.w*.5+.5;
    vec3 v=normalize(cameraPosition-pos);
-   float f=pow(1.-abs(v.x),3.);
+
    uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
    vec3 r=texture2D(reflection,uv).rgb;
-   float l=dot(r,vec3(.299,.587,.114));
-   gl_FragColor=vec4(r*vec3(.75,.89,.95)+vec3(.02,.026,.028),min(.81,.103+.57*f+l*.14));
-   gl_FragColor.a*=attenuation;
+   // Two uncoated glass-air interfaces with internal reflections.
+   float face=.042+.958*pow(1.-abs(v.x),5.);
+   float sheet=2.*face/(1.+face);
+   float opacity=sheet+.055*(1.-sheet);
+   gl_FragColor=vec4(r*vec3(.94,.98,1.)*(sheet/opacity)+vec3(.004,.005,.006),opacity*attenuation);
    #include <colorspace_fragment>
   }`,
   })
@@ -524,7 +571,14 @@ export function showcase(
       ripple.yz+=.0028*(veil-.28);
       vec3 r=reflect(eye,normalize(n+ripple));
       float street=${westPane ? '(8.5-p.x)/max(.001,r.x)' : '(p.x+8.5)/max(.001,-r.x)'};
-      float pavement=(p.y-1.26)/max(.001,-r.y);
+      // Intersect the tangent plane at the shop. Blend across the kerb,
+      // allowing for the road crown and the width of the reflected texels.
+      float rise=${(-deckSlope(z)).toFixed(6)};
+      float invDrop=1./max(.001,rise*r.z-r.y);
+      float pavement=(p.y-${groundHeight(x, z).toFixed(6)}-(p.z-centre.z)*rise)*invDrop;
+      float crossX=abs(p.x+r.x*clamp(min(street,pavement),.1,27.));
+      float road=1.-smoothstep(${(front - 0.5).toFixed(3)},${(front + 0.25).toFixed(3)},crossX);
+      pavement+=.114*road*invDrop;
       float d=clamp(min(street,pavement),.1,27.);
     `
         : `

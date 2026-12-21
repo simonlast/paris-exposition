@@ -6,6 +6,10 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { rad, walkable } from '../src/model.ts'
 
+// Inspect the reflected radiance in isolation, with exactly the same
+// lookup and lens. Suppress transmission to remove real chair and fabric
+// edges. Stiles and the wire in front of the glass still occlude it.
+const reflectionOnly = process.argv.includes('--reflection-only')
 const baseline = process.env.GLASS_BASE === '1'
 const source = readFileSync(baseline ? '.test/engine/glass.ts' : 'src/streetMaterials.ts', 'utf8')
 // The saved pre-Pomone control predates the door. Register its probe
@@ -14,7 +18,9 @@ const materials =
   baseline && !source.includes('pomone:')
     ? source.replace('const glass = {', 'const glass = { pomone: showcase(34.812, 105.652),')
     : source
-const directory = '.test/engine/glass-' + (baseline ? 'base' : 'current')
+const output = 'gl_FragColor=vec4(col*(f/a)*vec3(.94,.98,1.)+veil*.073,a);'
+if (reflectionOnly) assert.equal(materials.split(output).length, 2, 'Folded surface output changed')
+const directory = '.test/engine/glass-' + (reflectionOnly ? 'reflected' : baseline ? 'base' : 'current')
 mkdirSync(directory, { recursive: true })
 const server = await createServer({
   server: { host: '127.0.0.1', port: 4273, hmr: false, watch: null },
@@ -23,7 +29,8 @@ const server = await createServer({
       name: 'glass-snapshot',
       enforce: 'pre',
       load(id) {
-        if (id.endsWith('/src/streetMaterials.ts')) return materials
+        if (id.endsWith('/src/streetMaterials.ts'))
+          return reflectionOnly ? materials.replace(output, 'gl_FragColor=vec4(col,1.);') : materials
       },
     },
   ],
@@ -145,6 +152,34 @@ try {
   const angle = 0.01,
     step = 0.0005
   for (const [name, x, z, yaw, patches] of [
+    // Below the wire on both leaves. Include the path of the reflected
+    // kerb, which used to sit above the chair crests on approach.
+    [
+      'acropole',
+      5.68,
+      -24.125,
+      90,
+      [
+        ['left door', 460, 519, 64, 95],
+        ['right door', 899, 518, 71, 52],
+        ['left kerb', 456, 623, 32, 180],
+        ['right kerb', 901, 710, 92, 103],
+        // Extend behind the furniture only for the isolated reflection.
+        ...(reflectionOnly
+          ? [
+              ['left chair', 453, 519, 83, 279],
+              ['right chair', 901, 519, 92, 279],
+            ]
+          : []),
+      ],
+    ],
+    [
+      'becker',
+      -5.35,
+      16.2,
+      -90,
+      [['fold', 747, 511, 135, 225], ...(reflectionOnly ? [['mantle', 656, 511, 185, 146]] : [])],
+    ],
     ['east', 18.6, -17.32, -90, [['outer', 555, 360, 118, 180]]],
     [
       'street',
@@ -183,6 +218,7 @@ try {
       ],
     ],
   ]) {
+    if (reflectionOnly && !['acropole', 'becker'].includes(name)) continue
     const initial = await shot(name, x, z, yaw)
     await shot(name + '-left', x, z, yaw - angle)
     const back = await shot(name + '-back', x, z, yaw)
@@ -197,7 +233,7 @@ try {
   // Walk 2 cm towards the door through its 32 m incident-light boundary.
   // Measure the clear area above the door handle, away from high-contrast
   // trim. A hard switch to the backing causes a visible jump here.
-  if (!baseline) {
+  if (!baseline && !reflectionOnly) {
     const radius = Math.sqrt(32 ** 2 - (3.22 - 1.72) ** 2)
     for (const offset of [0.01, -0.01]) {
       const dx = (radius + offset) / Math.SQRT2
@@ -228,7 +264,10 @@ try {
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
     if (['bow', 'transom', 'rear'].includes(row.name)) assert.ok(row.p999 < 5, row.name + ' shimmer')
   }
-  for (const name of ['flat', 'outer', 'rear', 'bow', 'transom', 'entrance', 'sidelight'])
+  const regions = reflectionOnly
+    ? ['left chair', 'right chair', 'mantle']
+    : ['flat', 'outer', 'rear', 'bow', 'transom', 'entrance', 'sidelight']
+  for (const name of [...regions, 'left door', 'right door', 'left kerb', 'right kerb', 'fold'])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),
       name + ' did not move',

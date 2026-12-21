@@ -1,4 +1,4 @@
-import { studies, studyCrops } from './studies.mjs'
+import { measurementLenses, studies, studyCrops, studyMeasurements } from './studies.mjs'
 import { selection, selectedPlates } from './selection.mjs'
 import { crops, cropName, measurements } from './crops.mjs'
 import { chromium } from 'playwright'
@@ -100,8 +100,8 @@ const west = process.argv.includes('--west')
 const raw = process.argv.includes('--raw')
 if (fixed && (raw || west || study || process.argv.includes('--details')))
   throw Error('Use --fixed separately from crop modes')
-if (raw && (study || west)) throw Error('Use --raw separately from --study and --west')
-const windows = measurements.filter(([id]) => include(id))
+if (raw && west) throw Error('Use --raw separately from --west')
+const windows = study ? studyMeasurements : measurements.filter(([id]) => include(id))
 if (raw && !windows.length) throw Error('No measurement crops for the selected plates')
 const details = fixed || raw || study || west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
@@ -242,7 +242,11 @@ try {
               throw Error('Unexpected measurement resolution ' + m.id)
             return canvas.toDataURL().split(',')[1]
           },
-          { m: matches.find((m) => m.id === id), crop: { width, height, x, y, w, h }, scale },
+          {
+            m: (study ? measurementLenses : matches).find((m) => m.id === id),
+            crop: { width, height, x, y, w, h },
+            scale,
+          },
         )
         const path = dir + '/' + cropName(id, label) + '.png'
         writeFileSync(path, Buffer.from(png, 'base64'))

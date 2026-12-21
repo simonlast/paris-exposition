@@ -1299,11 +1299,37 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     wall.getMatrixAt(first.instanceId, matrix)
     const n = first.face.normal.clone().transformDirection(matrix)
     const p = hall.worldToLocal(first.point)
+    if (expected === 'cheek' || expected === 'high' || expected === 'gap') {
+      const cheek = expected === 'cheek'
+      assert.ok(first.face.normal.z > 0.99 && n.z > 0.99)
+      assert.equal(attr.getZ(first.instanceId), cheek ? 1 : 0)
+      const u = cheek ? 204 + (66 * (p.x - 5.85)) / 1.15 : 768 * (0.5 + p.x / 14)
+      const v = cheek ? 12 + (744 * (9.46 - p.y)) / 8.04 : 193 + 21 * (9.46 - p.y)
+      const value = data[4 * (Math.floor(v) * width + Math.floor(u)) + (cheek ? 2 : 1)]
+      assert.ok(
+        cheek ? value > 110 : expected === 'gap' ? Math.abs(value - 128) < 9 : value < 88,
+        'paint at ' + [x, y] + ' value ' + value,
+      )
+      return p.y
+    }
     const wrap = attr.getZ(first.instanceId) === -2
     const east = attr.getZ(first.instanceId) === -3 && first.face.normal.z > 0.5
     const cut = wrap && first.face.normal.z < -0.5 && attr.getW(first.instanceId) < 0
     const turn = wrap && (first.face.normal.x > 0.5 || cut)
     const fitted = attr.getZ(first.instanceId) > 1
+    if (fitted && first.face.normal.x < -0.5 && n.z > 0.99 && attr.getW(first.instanceId) < 0) {
+      const hit = p.clone().applyMatrix4(matrix.clone().invert())
+      const u = 290 + 236 * (0.5 - hit.y),
+        v = 428 + 146 * (0.5 + hit.z)
+      let peak = 0
+      for (let j = -1; j <= 1; j++)
+        for (let i = -2; i <= 2; i++) {
+          const k = 4 * ((Math.floor(v) + j) * width + Math.floor(u) + i)
+          peak = Math.max(peak, 2 * (255 - data[k + 3]))
+        }
+      assert.equal(peak > 150, expected, 'east salon accent at ' + [x, y] + ' ' + peak)
+      return p.y
+    }
     const breast = attr.getZ(first.instanceId) === -4 && first.face.normal.z > 0.5
     const pitch = breast ? 4 : fitted ? attr.getZ(first.instanceId) : 2.94
     const useSidePhase = wrap && !turn && attr.getW(first.instanceId) > 0
@@ -1504,6 +1530,20 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [869, 1034],
   ])
     mark(x, y)
+  // October 52S and 53S. A short falling line crosses from the
+  // bevel onto the return. The lower group has separate folded tips.
+  mark(807, 1199)
+  mark(802, 1231)
+  mark(807, 1240)
+  mark(811, 1248)
+  mark(812, 1217, false)
+  mark(808, 1259, false)
+  mark(796, 1351)
+  mark(804, 1346)
+  mark(790, 1396)
+  mark(795, 1400)
+  mark(807, 1386)
+  mark(813, 1380, false)
   mark(814, 1396, false)
   mark(810, 1404, false)
   // The final 18 cm of the return must not repeat the first dash.
@@ -1541,6 +1581,19 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1575, 1415)
   mark(1544, 1416, false)
   mark(1560, 1416, false)
+  // Same rising step and bars on both courses, with the quiet
+  // interval by the top foot. Use each real painted face at first hit.
+  mark(1973, 1091, 'cheek')
+  mark(1976, 1385, 'cheek')
+  mark(1991, 1395, 'cheek')
+  mark(1021, 642, 'high')
+  mark(1041, 665, 'high')
+  mark(988, 673, 'gap')
+  mark(2059, 1124)
+  mark(2095, 1140)
+  mark(2052, 1054)
+  mark(2054, 1384)
+  mark(2080, 1115, false)
   mark(2110, 1094)
   const wing = mark(2088, 1106) - mark(2089, 1436)
   assert.ok(Math.abs(wing - 3.16) < 0.05)
@@ -2564,7 +2617,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
       [157, false],
     ],
   )
-  function sample(x, y, dark = false) {
+  function sample(x, y, dark = false, faded = false) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const hit = ray.intersectObjects(hall.children)[0]
     if (hit?.object !== wall) return
@@ -2586,7 +2639,10 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
       width,
     )
     const row = Math.floor(T.MathUtils.euclideanModulo(-v / 6.34, 1) * height)
-    return data[4 * (row * width + col) + 2]
+    const value = data[4 * (row * width + col) + 2]
+    if (faded && dark && back && value < 128)
+      return 128 + (value - 128) * (1 - 0.85 * T.MathUtils.smoothstep(p.y, 6.3, 7.2))
+    return value
   }
   // Fixed native picks, including both halves of the rear return.
   for (const [x, y] of [
@@ -2655,7 +2711,19 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [1057, 901],
     [1065, 910],
   ])
-    assert.ok(sample(x, y, true) < 65, 'missing dark turn at ' + [x, y])
+    assert.ok(sample(x, y, true, true) < 65, 'missing dark turn at ' + [x, y])
+  // The same four dots on the high course have weak centres on both
+  // exposures. Preserve their positions, only reduce coverage.
+  for (const [x, y] of [
+    [971, 672],
+    [980, 683],
+    [988, 695],
+    [996, 706],
+  ]) {
+    assert.ok(sample(x, y, true) < 65)
+    const v = sample(x, y, true, true)
+    assert.ok(v >= 108 && v < 120, 'unexpected upper accent at ' + [x, y])
+  }
   for (const [x, y] of [
     [419, 1234],
     [512, 1059],

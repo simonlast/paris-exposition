@@ -33,3 +33,5 @@ The [D06 lettering study](../reviews/M44-delza.md) fits five broad insets throug
 ### Light fitting on the first pier
 
 Check the depth of the outer hood in A45530 against A47154. [M76](../reviews/M76.md#street) uses a shorter reach with the original rise. The lower return is supported by both photographs but the concealed connection is inferred. Do not shift the fitting to hide the residual offset of the whole shaft.
+
+[Light returned from the paving](../reviews/M79-soffit.md) changes the read of the ceiling boards. The near and far panels share their artwork and respond to opposite light directions.

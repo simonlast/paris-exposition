@@ -32,16 +32,17 @@ test('Bridge lamp controls preserve full originals, source links and attribution
 })
 
 test('Study cameras cover real archive scans without entering the graded grid', async () => {
-  const { studies, studyCrops } = await import('../tools/studies.mjs')
-  for (const lens of studies) {
+  const { studies, studyCrops, measurementLenses, studyMeasurements } =
+    await import('../tools/studies.mjs')
+  for (const lens of [...studies, ...measurementLenses]) {
     const t = future.find((t) => t.id === lens.id)
-    assert.ok(t?.full)
+    assert.ok(studies.includes(lens) ? t?.full : t?.source.startsWith('https://'))
     for (const k of ['x', 'y', 'z', 'eye', 'pitch', 'yaw', 'shift', 'fov', 'aspect'])
       assert.ok(Number.isFinite(lens[k]), lens.id + ' ' + k)
-    assert.ok(studyCrops.some(([id]) => id === lens.id))
+    assert.ok((studies.includes(lens) ? studyCrops : studyMeasurements).some(([id]) => id === lens.id))
   }
-  for (const [id, name, width, height, x, y, w, h] of studyCrops) {
-    const pose = studies.find((p) => p.id === id)
+  for (const [id, name, width, height, x, y, w, h] of [...studyCrops, ...studyMeasurements]) {
+    const pose = [...studies, ...measurementLenses].find((p) => p.id === id)
     assert.equal(pose?.aspect, width / height, id)
     assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, name)
   }

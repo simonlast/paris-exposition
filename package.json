@@ -10,7 +10,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/browser.mjs",
     "check": "npm run build && npm run check:core && npm run test:e2e",
-    "check:core": "npm test && npm run test:geometry && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/aisleSky.mjs --check && node tools/crownSky.mjs --check && node tools/postSky.mjs --check && node tools/balusterSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && npm run shelter -- --check && npm run test:iron-worker",
+    "check:core": "npm test && npm run test:geometry && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/aisleSky.mjs --check && node tools/pleyelSky.mjs --check && node tools/crownSky.mjs --check && node tools/postSky.mjs --check && node tools/balusterSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && npm run shelter -- --check && npm run test:iron-worker",
     "check:tour": "node tests/browser.mjs --tour",
     "check:archive": "node tests/browser.mjs --archive",
     "check:desktop": "node tests/browser.mjs --desktop",

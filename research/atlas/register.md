@@ -14,7 +14,7 @@ The numbers below are **caption numbers**. They do not establish a metre positio
 | 25 | Alexandre | [Record](https://dr.madparis.fr/IMG/jpg/ealp_0_222.jpg) | Verify full name and compare the adjacent opening. |
 | 26 | [Siegel](siegel.md) | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39_expo-1925-siegel.jpg) | Compare to Herbst plate 32. |
 | 27 | Herbst | [69a](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst.jpg), [69b](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst2.jpg), [71a](https://dr.madparis.fr/IMG/jpg/maciet-309-20-71_expo-1925-herbst.jpg), [71b](https://dr.madparis.fr/IMG/jpg/maciet-309-20-71_expo-1925-herbst2.jpg), [71c](https://dr.madparis.fr/IMG/jpg/maciet-309-20-71_expo-1925-herbst3.jpg), [74](https://dr.madparis.fr/IMG/jpg/maciet-309-20-74_expo-1925-herbst.jpg) | Separate views, duplicates and installation stages. |
-| 28 | Pleyel | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg) | Identify window, lettering and stock. |
+| 28 | [Pleyel](pleyel.md) | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg) | Third west opening south of centre. Separate the two fronts. |
 | 29 | Dumas | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-34-expo-1925-dumas.jpg) | Compare the framing and gate with adjoining bays. |
 | 36 | Batik | [Record](https://dr.madparis.fr/IMG/jpg/ealp_0_223.jpg) | Establish the finished design and visible merchandise. |
 
