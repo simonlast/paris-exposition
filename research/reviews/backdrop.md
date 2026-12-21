@@ -15,7 +15,7 @@ Stream G of [REALISM.md](../../REALISM.md). Before views are M95 (8cb536c).
 ## River
 
 - [riverWaves.ts](../../src/renderer/riverWaves.ts) synthesises one tile of slopes from a directional wind-sea spectrum. The shader moves copies at different scales and angles at deep-water phase speeds.
-- Unresolved facets are integrated along the line of sight, seven per pixel, each with its own Fresnel term and landing point in the mirror. This produces the upright streaks in A73765X. It replaces the analytic bridge-soffit correction.
+- Unresolved facets are integrated along the line of sight, five per pixel, each with its own Fresnel term and landing point in the mirror. This produces the upright streaks in A73765X. It replaces the analytic bridge-soffit correction.
 - Average the mirror depth over those facets. A single depth switched between the bridge and the sky, leaving blocks in A73764X.
 - The body colour follows the grey-olive water in A73764X. That is a visual fit to one autochrome, not a measured reflectance.
 
@@ -31,7 +31,8 @@ The street plan, individual houses, tree positions and hill profile are interpre
 
 ## Open
 
-- Frame time on the M5 has not been measured. The backdrop adds an estimated 40 to 70 draws and 0.5 to 0.9 million triangles to the eye pass, by frustum test before occlusion. The river shader takes 7 mirror and 6 depth samples per pixel.
+- Frame time on the M5 has not been measured. Against main at 8af708a, in software rendering at 1280 × 720, median frame time was within about 1% on the bridge walk, 17 to 24% higher looking down the river and 2 to 41% higher low over the water, where repeat runs varied widely. The bridge walk goes from 2.69 to 3.15 million triangles and 426 to 460 draws. The heaviest view tested, high over the bridge, goes from 6.68 to 7.32 million.
+- M94 logged GPU p95 of 9.95 to 14.77 ms per walking route on the M5. Those increases would stay inside 33 ms if they carry over, which software timing cannot prove. To cut further, reduce the five facets in `river.ts` first, then the 110 m near-house radius in `city.ts`.
 - The geometry storage limit rises from 64 to 70 MB for the city and monuments.
 - The mirror is still limited to 640 × 384 in `world.ts`.
 - Statues on the Grand Palais and Invalides are plain silhouettes. They do not hold up in close flight.

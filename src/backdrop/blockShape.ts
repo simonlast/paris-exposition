@@ -135,26 +135,17 @@ export function houseTemplate(near: boolean) {
     index.length -= 3
   }
   // Boxes in metres about a seat on the unit plan.
-  function block(
-    part: Part,
-    x: number,
-    z: number,
-    lo: V,
-    hi: V,
-    anchor: number,
-    slot = -1,
-    bottom = false,
-  ) {
+  function block(part: Part, x: number, z: number, lo: V, hi: V, anchor: number, slot = -1) {
     const c = (i: number): V => [x, i & 2 ? hi[1] : lo[1], z]
     const d = (i: number): [number, number] => [i & 1 ? hi[0] : lo[0], i & 4 ? hi[2] : lo[2]]
     const face = (ids: number[]) =>
       quad(part, ids.map(c), [anchor, anchor, anchor, anchor], ids.map(d), slot)
     face([4, 5, 7, 6])
-    face([1, 0, 2, 3])
+    // The back of a dormer is buried in the roof.
+    if (slot < 0) face([1, 0, 2, 3])
     face([5, 1, 3, 7])
     face([0, 4, 6, 2])
     face([6, 7, 3, 2])
-    if (bottom) face([0, 1, 5, 4])
   }
   // The party walls carry the flues well above the ridge.
   block(Part.stack, -h, 0.17, [-0.3, 1.2, -1.9], [0.3, 6.1, 1.9], 1)
@@ -202,11 +193,11 @@ export function houseTemplate(near: boolean) {
     span(-0.16, 0.2, 0.5, 6)
     for (let k = 0; k < 8; k++) block(Part.dormer, 0, h, [-0.62, 0.35, -1.6], [0.62, 2.5, -0.18], 1, k)
     for (const [z, count, top] of [
-      [0.17, 6, 6.1],
-      [-0.22, 5, 5.7],
+      [0.17, 5, 6.1],
+      [-0.22, 4, 5.7],
     ])
       for (let j = 0; j < count; j++) {
-        const at = (j - (count - 1) / 2) * 0.58
+        const at = (j - (count - 1) / 2) * 0.68
         block(
           Part.pot,
           -h,

@@ -115,7 +115,7 @@ export function greenery(scene: T.Scene) {
         )
         .replace('#include <opaque_fragment>', distantAir())
   }
-  const shapes = [crown(3, 3), crown(5, 1)]
+  const shapes = [crown(3, 2), crown(5, 1)]
   const groups = new Map<string, typeof sites>()
   for (const t of sites) {
     const far = Math.max(-840 - t[0], t[0] - 374, -424 - t[1], t[1] - 631) > 200

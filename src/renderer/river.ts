@@ -59,13 +59,13 @@ Mirror mirrorAt(float sigma) {
   float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float reach=clamp(2.*sigma*mirrorFocal,1.,22.);
   float sum=0.;
-  for(int i=0;i<6;i++) {
-    float t=(float(i)+grain)/3.-1.;
+  for(int i=0;i < 4;i++) {
+    float t=(float(i)+grain)/2.-1.;
     vec2 at=m.uv+texel*vec2(1.5*sin(float(i)*2.4+grain*6.283),t*reach);
     float z=2.*textureLod(reflectedDepth,clamp(at,0.,1.),0.).r-1.;
     sum+=clamp((m.q.z-z*m.q.w)/eye.z,0.,1.);
   }
-  m.fraction=sum/6.;
+  m.fraction=sum/4.;
   vec2 edge=min(m.uv,1.-m.uv);
   m.inset=smoothstep(.0,.062,min(edge.x,edge.y));
   return m;
@@ -157,16 +157,16 @@ void main(){
     m=mirrorAt(sigma);
     // Across the line of sight the same tilt only turns the ray by its sine.
     float px=float(textureSize(mirror,0).y);
-    vec3 up=reflect(-v,normalize(n+vec3(heading.x,0.,heading.y)*sigma*.7));
+    vec3 up=reflect(-v,normalize(n+vec3(heading.x,0.,heading.y)*sigma*.95));
     vec3 level=reflect(-v,n);
     float spacing=length((landing(m,up,v,dist)-landing(m,level,v,dist))*vec2(textureSize(mirror,0)));
     float side=2.*sigma*max(v.y,.03)*m.fraction*mirrorFocal;
     blur=log2(max(1.,max(side,min(spacing*.55,side*3.+2.))));
   }
   #pragma unroll_loop_start
-  for ( int i = 0; i < 7; i ++ ) {
+  for ( int i = 0; i < 5; i ++ ) {
   {
-    float t=(float(UNROLLED_LOOP_INDEX)-3.)*.7;
+    float t=(float(UNROLLED_LOOP_INDEX)-2.)*.95;
     vec3 facet=normalize(n+vec3(heading.x,0.,heading.y)*sigma*t);
     float c=dot(facet,v);
     // Facets turned away are hidden by the next crest.

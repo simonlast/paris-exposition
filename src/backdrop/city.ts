@@ -40,7 +40,7 @@ export function city(scene: T.Scene) {
     // Distance to the box a visitor can reach.
     const dx = Math.max(-840 - h.x, 0, h.x - 374),
       dz = Math.max(-424 - h.z, 0, h.z - 631)
-    const far = Math.hypot(dx, dz) > 170 ? 1 : 0
+    const far = Math.hypot(dx, dz) > 110 ? 1 : 0
     const cell = far ? 760 : 300
     // Only the fronts along the quays can appear in the river.
     const mirrored = Math.abs(h.z - banks(h.x)) < 260 ? 1 : 0
