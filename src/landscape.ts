@@ -3,6 +3,7 @@ import type { FoliageTextures } from './foliage.ts'
 import { southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { concorde, bend } from './concorde.ts'
+import { cone, flowerBed } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { standards } from './clippedCrown.ts'
@@ -24,7 +25,6 @@ import {
   drum,
   beam,
   both,
-  clump,
   cream,
   stone,
   dark,
@@ -36,25 +36,10 @@ import { edgeKnots, westEdge } from './quayBoat.ts'
 import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
-function bed(x: number, z: number, w: number, d: number) {
-  box(x, 0.015, z, w, 0.18, d, 0xa59f74)
-  box(x, 0.19, z, w - 0.29, 0.2, d - 0.29, 0x71803d)
-  for (const i of both) {
-    box(x + i * (w / 2 - 0.43), 0.23, z, 0.58, 0.53, d - 0.39, 0x445427)
-    box(x, 0.23, z + i * (d / 2 - 0.46), w - 0.39, 0.49, 0.57, 0x56632b)
-  }
-  for (let j = 0; j < Math.min(d, 28); j++) {
-    for (const i of both)
-      clump(
-        x + i * (w / 2 - 1.28),
-        0.31,
-        z + (j / d - 0.5) * (d - 3),
-        0.68,
-        0.64,
-        0.84,
-        pick([0xe4aa63, 0xdd5443, 0xffecd6, 0xc35c3a]),
-      )
-  }
+function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
+  flowerBed(x, z, w, d, { flowers })
+  // The former beds drew two samples a metre. Later trees depend on them.
+  for (let j = 0; j < Math.min(d, 28); j++) for (let i = 0; i < 2; i++) rnd()
 }
 // The houses now live in backdrop/city.ts. Draw the same numbers from the
 // shared sequence so every planted tree keeps its place.
@@ -432,7 +417,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const z = 84 + j * 13
       for (const x of [88, 103, 118, 134]) {
         const along = s * x + rnd() * 7
-        const inland = s < 0 && j === 0 ? 82.5 + banks(along) : z
+        // The first eastern row stands behind the quay road, whose far kerb
+        // follows z + 0.1x = 97.
+        const inland = j > 0 ? z : s < 0 ? 82.5 + banks(along) : Math.max(z, 99.5 - 0.1 * along)
         tree(along, inland, 10 + rnd() * 7)
       }
     }
@@ -455,6 +442,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // Keep the grove sequence after retiring sixteen pairs of clumps.
       for (let i = 0; i < 16 * 2 * 4; i++) rnd()
       lambert()
+      lambertPlanting()
       for (const { x, z, height: h } of lambertPosts) {
         const r = h * 0.016
         drum(x, 0, z, r * 2.6, 0.127, dark)
@@ -466,6 +454,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       }
     } else bed(-15, 156, 9, 16)
     for (const z of [197, 226]) bed(15 * s, z, 9, 16)
+    for (const z of [323, 354, 382, 411, 447]) {
+      // Between the kerb, 10 m from the axis on Plumet's plan, and the
+      // gallery fronts. A47957S.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet')
+      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
+    }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
       if (Math.abs(x) === 42 && s < 0) {
@@ -501,14 +495,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark) => {
-    const plant = standards(scene, material, bark)
+    const plant = standards(scene, bark)
     britishPlanting(plant)
     quayShrubs(scene, material)
-    lambertPlanting(scene, material)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
-      new T.Color(0.41, 0.422, 0.364),
     )
     primaveraDetails(scene, material)
   })

@@ -44,6 +44,8 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
     road = kind === 'road',
     instanced = bank || edge
   const mat = new T.MeshStandardMaterial({ roughness: 1 })
+  // The shader sets the colour. The light bake reads this mean instead.
+  mat.userData.albedo = edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
   mat.vertexColors = road || kind === 'walk'
   mat.customProgramCacheKey = () => 'ground-' + kind
   mat.onBeforeCompile = (s) => {

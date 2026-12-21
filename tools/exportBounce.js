@@ -33,6 +33,16 @@ function mean(map) {
   return out
 }
 
+// Mean linear albedo of materials that colour themselves in the shader.
+const painted = {
+  'paris-houses': [0.34, 0.31, 0.26],
+  'paris-streets': [0.27, 0.26, 0.23],
+  'paris-trees': [0.05, 0.065, 0.025],
+  'paris-hills': [0.1, 0.11, 0.07],
+  monument: [0.38, 0.35, 0.29],
+  horizon: [0.3, 0.28, 0.24],
+}
+
 // Flatten the assembled district to world triangles with one linear albedo
 // each. Cutout cards are thinned to their average coverage, so crowns pass
 // light in proportion. Glass is omitted.
@@ -58,6 +68,7 @@ export async function exportScene() {
   const positions = new Float32Array(total * 9)
   const colours = new Uint8Array(total * 3)
   let k = 0
+  let white = 0
   let seed = 1
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const local = new T.Matrix4(),
@@ -69,6 +80,7 @@ export async function exportScene() {
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
+    const albedo = mat.userData.albedo ?? painted[mat.customProgramCacheKey()]
     const paper = mean(mat.map)
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
@@ -90,16 +102,18 @@ export async function exportScene() {
           const a = 3 * (index ? index.getX(i + j) : i + j)
           positions.set(verts.subarray(a, a + 3), k * 9 + j * 3)
         }
-        const base = [mat.color.r * tint.r, mat.color.g * tint.g, mat.color.b * tint.b]
+        const base = albedo ?? [mat.color.r * tint.r, mat.color.g * tint.g, mat.color.b * tint.b]
         for (let j = 0; j < 3; j++) {
-          const value = base[j] * paper[j] * (vc ? vc.getComponent(v, j) : 1)
+          const value = base[j] * (albedo ? 1 : paper[j] * (vc ? vc.getComponent(v, j) : 1))
           colours[k * 3 + j] = Math.round(255 * Math.min(0.92, Math.max(0, value)))
         }
+        // White means a material whose colour the bake could not read.
+        if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) white++
         k++
       }
     }
   }
   window.bounceScene = { positions: positions.subarray(0, k * 9), colours: colours.subarray(0, k * 3) }
   const { sun } = parisLight('walk')
-  return { triangles: k, sun: sun.toArray() }
+  return { triangles: k, white, sun: sun.toArray() }
 }
