@@ -7,6 +7,9 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  quayKey: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,8,0.934,0.56',
+  quayKeyWalk: '0,-27.65,63.6,-1.5,90,9,1,-1,explore',
+  pomoneTwins: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.453,0.548',
   delzaCut: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,6,0.519,0.682',
   pomoneUpper: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.487,0.412',
   bronzeFan: '0,-21.92,1.34,2.5,123,8,1,-1,explore',

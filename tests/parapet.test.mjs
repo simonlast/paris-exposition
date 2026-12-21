@@ -160,3 +160,51 @@ test('Baluster returns lose more sky than open fronts and wide shoulders', () =>
     )
   }
 })
+
+test('751 · projecting key meets both radial beds and closes the lining', () => {
+  // Work on the turned surfaces in the local frame. On the first trial
+  // the right fan lost a whole course, open on the face and underneath.
+  const stone = parts
+    .filter(
+      ({ boundingBox: { min, max } }) => min.x < 0.85 && max.x > -0.85 && min.y < -0.4 && max.y > -2.1,
+    )
+    .map((g) => new T.Mesh(g))
+  const ray = new T.Raycaster()
+  const hit = (x, y, z, up = false) => {
+    ray.ray.origin.set(x, y, z)
+    ray.ray.direction.set(0, up ? 1 : 0, up ? 0 : -1)
+    const first = ray.intersectObjects(stone, false)[0]
+    assert.ok(first && (up ? first.point.y < -1.58 : first.point.z > 0.02), 'open joint at ' + [x, y, z])
+    return first.point
+  }
+  // Cross both seams over the taper and before and after the rolled return.
+  for (let i = -85; i <= 85; i++) {
+    const x = 0.008 * i
+    for (let j = 0; j < 12; j++) hit(x, -0.43 - 0.1 * j, 0.75)
+    for (const z of [0.012, -0.37, -1.34, -1.44, -1.532, -1.7, -1.84, -2.5, -9, -15.995])
+      hit(x, -2.25, z, true)
+  }
+  // Four mortar valleys across the head. The nearly frontal 2017 view
+  // resolves about 37 / 57 / 38 px. Allow for the shadows on both edges.
+  const scan = Array.from({ length: 321 }, (_, i) => hit((i - 160) * 0.005, -0.7, 0.75))
+  const beds = scan
+    .filter(({ z }, i) => z < 0.05 && z < scan[i - 1]?.z && z < scan[i + 1]?.z)
+    .map((p) => p.x)
+  assert.equal(beds.length, 4)
+  const [a, b, c, d] = beds
+  const ratio = (2 * (c - b)) / (b - a + d - c)
+  assert.ok(
+    ratio > 1.25 && ratio < 1.75 && Math.abs((b - a) / (d - c) - 1) < 0.2,
+    'unbalanced crown ' + beds,
+  )
+  const mid = (b + c) / 2
+  const front = hit(mid, -1, 0.75).z
+  for (const x of [-0.37, 0.37]) assert.ok(front - hit(x, -1, 0.75).z > 0.075, 'flush key')
+  const toe = hit(mid, -2.25, front - 0.001, true)
+  assert.ok(toe.y < -1.71 && toe.y > -1.75)
+  toe.applyMatrix4(mesh.matrixWorld).project(lens('751'))
+  assert.ok(
+    Math.abs((1 + toe.x) * 4235 - 7912) < 15 && Math.abs((1 - toe.y) * 3083.5 - 3675) < 12,
+    'key tip misses Rol',
+  )
+})

@@ -23,3 +23,7 @@ Run the two close arch views and A73764X together. Keep the right-hand passage a
 The [shell study](../bridge-survey/cartouche/fan.md) projects the ribs onto two modern photographs. Use their trend toward the crown to study the casting. Keep the wider 1925 views for placement. The two flanking figures, rolled rims and fine transverse texture remain unresolved.
 
 [The double lip](../bridge-survey/cartouche/rim.md) uses nine seam stations on the west shell. Modern oblique and frontal views inform the rolled profile. The 1925 views establish placement of the group. Fine cross-cuts are still unresolved and the underlying figures remain a major gap.
+
+### Passage crown
+
+The [projecting key](../bridge-survey/portal/key.md) reconciles the pale right edge in Rol 751 with a wider centre block and rounded low toe in two modern controls. Use the nearly frontal view to check relative widths. The degree of projection, small lateral offset and extension of this section to the other mouths are inferred.

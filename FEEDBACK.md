@@ -32,7 +32,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | --- | --- | --- | --- |
 | M01 | Stone reads as synthetic and digital, including close views. | Check the scale of granular detail, joints, wear, variation, grazing highlights, indirect light and shadow contact in both light and shade. | Open |
 | M02 | Awnings do not read as cloth. | Check drape, thickness, hem, seam, tension, weave, translucency, reflection and shadow against the paired photos. | Open |
-| M03 | The scene as a whole is immediately identifiable as a simulation. A viewer should have to look twice to tell it from a photograph. | Judge full-size, unlabelled walking stills as well as paired crops. Record the first obvious visual tells separately from the geometric score. Verify in motion and judge material and lighting together. | Open |
+| M03 | The scene as a whole is immediately identifiable as a simulation. A viewer should have to look twice to tell it from a photograph. | The M46 feedback raises a shared camera, lighting and texture issue even when the geometry is close. Isolate surface colour from reflected light and the camera response. Judge full-size, unlabelled walking stills as well as paired crops. Record the first obvious visual tells separately from the geometric score. Verify in motion and judge material and lighting together. | Open |
 
 ## Lina Mouton
 
@@ -45,7 +45,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
-| Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | The first local projecting block left a gap. Test continuity through the bore and compare the width of the two neighbouring stones with the key in a frontal view. The oblique view alone hid an oversized left neighbour. | In progress |
+| Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | [K5](research/bridge-survey/portal/key.md) closes the initial gap. Test continuity through the bore and compare the width of the two neighbouring stones with the key in a frontal view. The oblique view alone hid an oversized left neighbour. | In progress |
 | Q02 | Boat steps flicker strongly during movement. Eliminate flicker everywhere. | Check the nine tread caps and landing from 751, sideways, backing up and approaching. Search the other vessels for coincident surfaces. | In progress |
 | Q03 | The sculpture at the apex of the bridge is wrong. | [M45 double lip](research/bridge-survey/cartouche/rim.md). The surrounding figures and smaller scrolls still need reconstruction against both banks. | In progress |
 | Q04 | Street level looks artificial. | Check height, paving breakup, seams, wear, curb and shadow contact from the photographed view and ground level. | Open |
@@ -70,7 +70,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | P02 | Primavera stone and other surfaces look too perfect and fake. | Review M01 and F01 here. Inspect surface scale and light falloff in the original and from walking height. | Open |
 | P03 | Pomone front stairs have the wrong pattern. | Rectify each stair edge and inset, count courses and identify the paving repeat separately from shadows. | In progress |
 | P04 | The broad divisions of the Pomone front are plausible but the semicircles inside are completely wrong. The glass mosaic needs a fresh start. | Trace the actual interior repeats, intersections, borders and terminations from rectified close crops. Check against independent bays. | In progress |
-| P08 | The missing hierarchy of shapes inside the glazing is the main realism issue after M40. | [M45 upper folds](research/reviews/M45-folds.md). Check the empty areas between ridges and the broad right crescent. Check relative scale and the fine outlines inside the two word bands at the lens and in motion. | In progress |
+| P08 | The missing hierarchy of shapes inside the glazing is the main realism issue after M40. | [M46 scallops](research/reviews/M46-nested.md). [M45 upper folds](research/reviews/M45-folds.md). Check the empty areas between ridges and the broad right crescent. Check relative scale and the fine outlines inside the two word bands at the lens and in motion. | In progress |
 | P05 | The original glass catches light beautifully. The user reviewed M40 and found the glass improved but still far from realistic. | Compare underfilled areas, fluting, local reflection, frame shadow, transmitted light and letter contrast separately. Check highlights through a slow oblique walk and at the distant lens. | In progress |
 | P06 | On the long building in the garden, the pattern should interlock in spirals. The model has circles. | Zoom in, unwarp the band separately, check connectivity, handedness, spacing and endpoints. Do not assume the front and side repeat identically. | In progress |
 | P07 | Foliage looks wrong at Primavera, at the Pomone entrance and in the garden. | Each view needs its own F01 check. Improving the close tree at one angle alone cannot close this. | In progress |

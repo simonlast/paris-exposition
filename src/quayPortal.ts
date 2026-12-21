@@ -10,24 +10,42 @@ const radius = 2.875
 const shoulder = 3.337
 const rollDepth = 0.069 // Trial against the Rol reveal, between 54 and 81 mm.
 const step = 0.224
+const keyShift = 0.06
+const keyLean = 1.23
+const halfKey = 3.96 // Degrees from the crown to either bed.
+const keyHead = 0.28 // Half-width at the cornice in metres.
 const deg = Math.PI / 180
+const lining = [1.34, 1.427, 1.475, 1.51, 1.532, 1.72, 2, 3.4, 7, 12, 16]
 // Horizontal bed to outer corner, change of direction, groove at the reveal.
 // Heights in metres from the four-cap frame. Angles measured from the left foot.
 const turns = [3.24, 3.24, 3.23, 3.178, 3.128, 3.041, 2.894, 2.724, 2.504, 2.261, 2.017, 1.701]
 const angles = [
-  -5, 1.9, 9.3, 16.2, 23, 30.2, 37.1, 43.8, 49.5, 55, 60.57, 65.76, 72.1, 78.17, 83.64, 90.1, 91.54,
+  -5,
+  1.9,
+  9.3,
+  16.2,
+  23,
+  30.2,
+  37.1,
+  43.8,
+  49.5,
+  55,
+  60.57,
+  65.76,
+  72.1,
+  78.87,
+  90 - halfKey - keyLean,
 ]
-const arcTop = [1.701, 1.226, 0.82, 0.435, -0.044, -0.106]
-const rightAngles = [64.38, 69.72, 76.23, 82.02, 86.03, 88.46]
-const rightHeads = [1.84, 1.49, 1.02, 0.598, 0.155, 0.106]
+const arcTop = [1.701, 1.226, 0.758, keyHead + keyShift]
+const rightAngles = [64.38, 69.72, 76.23, 81.7, 90 - halfKey + keyLean]
+const rightHeads = [1.84, 1.49, 1.02, 0.6, keyHead - keyShift]
 const relief = (v: number) => Math.pow(Math.max(0, Math.sin(v * Math.PI)), 0.64)
 const blend = T.MathUtils.lerp
 function course(k: number, t: number, side: number) {
   const a = base + pitch * (k + t) - Math.max(0, k + t - 10) * 0.073
   const angle = (i: number) => (i >= 11 && side > 0 ? rightAngles[i - 11] : angles[i])
   const theta = blend(angle(k), angle(k + 1), t) * deg
-  const crest = k === 15
-  const roll = crest ? 0.15 * Math.sin(t * Math.PI * 0.5) : relief(t)
+  const roll = relief(t)
   const r = radius - rollDepth * roll
   const mouth = r * Math.cos(Math.max(0, theta))
   const end =
@@ -37,7 +55,7 @@ function course(k: number, t: number, side: number) {
         r * Math.sin(theta) +
         (side < 0 ? 0.033 : -0.012) *
           T.MathUtils.smoothstep(theta, 0.98, 1.34) *
-          (1 - T.MathUtils.smoothstep(theta, 1.4, 1.53))
+          (1 - T.MathUtils.smoothstep(theta, 1.4, (90 - halfKey + side * keyLean) * deg))
   const head = side > 0 ? rightHeads : arcTop
   const corner = (i: number) => (i >= 11 ? head[i - 11] : turns[i])
   const top = blend(corner(k), corner(k + 1), t)
@@ -104,13 +122,75 @@ function projectingCourse(g: Masonry, side: number, k: number, tone: (t: number)
     side > 0,
   )
 }
+// Rol 751 x7832–7983. The narrow vertical strip on the right is read as the
+// exposed return of the key. Its opposite edge is hidden from Rol.
+// W14 and W30 show the wider head, the upper bevel and the lowered toe.
+function keystone(g: Masonry) {
+  const n = 30
+  const cut = 0.084 * 0.39
+  // Use a single rolled section from joint to joint.
+  // The last short interval on either side carries the vertical return.
+  function section(v: number) {
+    const u = 2 * v - 1
+    const t = Math.abs(u)
+    const r = Math.sqrt(Math.max(0, 1 - u * u))
+    // The narrow pale return in Rol and W14 runs between two darker
+    // boundaries. A short splayed land separates the front and side.
+    const lip = T.MathUtils.smoothstep(t, 0.73, 0.8)
+    const turn = T.MathUtils.smoothstep(t, 0.94, 1)
+    const a = (u * halfKey - keyLean) * deg
+    return {
+      top: u * keyHead - keyShift,
+      x: radius * Math.sin(a),
+      y: spring + radius * Math.cos(a),
+      drop: 0.099 * r,
+      bevel: 0.047 * (1 - turn),
+      face: cut + (0.072 - 0.032 * lip) * (1 - turn) + 0.064 * r,
+      tone: 0.78 + 0.18 * r,
+    }
+  }
+  function atY(p: ReturnType<typeof section>, y: number) {
+    return blend(p.top, p.x, (y + 0.428) / (p.y - p.drop + 0.428))
+  }
+  // The head seats under the cornice. Close the return at the first
+  // and last joint, then turn the shallow chamfer down onto the face.
+  g.patch(1, n, (u, v) => {
+    const p = section(v)
+    return [p.top, -0.428, blend(0.004, p.face - p.bevel, u), p.tone]
+  })
+  g.patch(1, n, (u, v) => {
+    const p = section(v)
+    const y = -0.428 - 0.052 * u
+    return [atY(p, y), y, p.face - p.bevel * (1 - u), p.tone]
+  })
+  g.patch(1, n, (u, v) => {
+    const p = section(v)
+    const y = blend(-0.48, p.y - p.drop, u)
+    return [atY(p, y), y, p.face, p.tone]
+  })
+  const runs = [0, 0.15, 0.38, 0.7, 1, ...lining]
+  g.patch(runs.length - 1, n, (u, v) => {
+    const p = section(v)
+    const run = runs[Math.round(u * (runs.length - 1))]
+    const turn = T.MathUtils.clamp((run - 1.427) / 0.105, 0, 1)
+    return [
+      p.x,
+      p.y - p.drop * Math.sqrt(1 - turn * turn),
+      p.face * (1 - T.MathUtils.smoothstep(run, 1.65, 2)) - run,
+      blend(p.tone, 0.4, T.MathUtils.smoothstep(run, 1.46, 1.72)),
+    ]
+  })
+}
 function opening(g: Masonry) {
+  keystone(g)
   for (const side of [-1, 1]) {
     const forward = side > 0
-    for (let k = 0; k < angles.length - 1; k++) {
+    // The measured left and right approach the key in unequal counts.
+    const count = forward ? 10 + rightAngles.length : angles.length - 1
+    for (let k = 0; k < count; k++) {
       const tone = (v: number) =>
         (0.92 + 0.03 * Math.sin(k * 3.74)) *
-        (k === 15 ? 0.75 : k > 9 ? 0.82 + 0.18 * relief(v) ** 0.29 : 0.19 + 0.81 * relief(v) ** 0.35)
+        (k > 9 ? 0.82 + 0.18 * relief(v) ** 0.29 : 0.19 + 0.81 * relief(v) ** 0.35)
       if (k < 11) {
         // Turn the moulding into the exposed bearing beside the last iron post.
         g.patch(
@@ -155,7 +235,7 @@ function opening(g: Masonry) {
       // The profile continues down the intrados. The first ~1.5 m are visible in Rol.
       const seam = side < 0 ? (revealJoints[k] ?? 0) : 0
       const lip = seam ? [seam - 0.031, seam - 0.019, seam + 0.019, seam + 0.031] : [0.15, 0.38, 0.7, 1]
-      const runs = [0, ...lip, 1.34, 1.427, 1.475, 1.51, 1.532, 1.72, 2, 3.4, 7, 12, 16]
+      const runs = [0, ...lip, ...lining]
       g.patch(
         runs.length - 1,
         14,

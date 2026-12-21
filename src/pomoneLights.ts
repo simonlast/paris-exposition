@@ -196,9 +196,6 @@ export function transom(beam: Line, strip?: Path) {
     [33.3, 346.8, 74, 329, 49.8, 287.6],
     [60.2, 374.7, 91, 358, 120, 357],
     [83.7, 266.6, 124, 273, 158.1, 221.7],
-    [200.9, 256.9, 222, 285, 224.7, 330.9],
-    [173.5, 290.5, 183, 291, 221, 301, 242, 309, 255.7, 324.1],
-    [190, 255.2, 194, 271, 214, 282, 221, 301],
     [313.9, 282.4, 359, 266, 387.4, 247.6],
     [357.3, 325.1, 374, 314, 391.6, 304.3],
     [386.3, 379, 398, 370, 415, 344.8],
@@ -288,16 +285,7 @@ const fans = [
   [605, 236, 540, 46, 126, 208, 10],
   [615, 173, 538, 49, -9, 64, 9],
   [624, 125, 625, 52, 37, 129, 12, 125, 624],
-  [636, 405, 580, 47, 36, 147, 13, 408, 566],
-  [649, 436, 561, 50, -49, 8, 7, 442, 555],
-  [656, 451, 574, 42, 23, 93, 9, 447, 575],
-  [665, 424, 571, 49, -156, -137, 6, 0, 0],
-  [671, 405, 630, 49, 196, 206, 4, 406, 639],
-  [675, 435, 649, 49, 287, 314, 5, 0, 0],
-  [680, 498, 640, 47, -83, -5, 9, 500, 627],
-  [689, 497, 578, 41, 47, 130, 7, 497, 577],
-  [696, 422, 677, 47, 195, 281, 11, 0],
-  [721, 503, 652, 48, 231, 324, 10],
+  [696, 422, 677, 47, 195, 216, 4, 0],
   [753, 183, 700, 46, -75, 67, 15],
   [768, 179, 752, 54, -157, -25, 17, 176, 752],
   [785, 223, 741, 47, -23, 86, 12, 220, 741],
@@ -341,7 +329,6 @@ const sprays = [
   [130, 604, 185, 538, 5],
 
   [537, 475, 613, 433, 5],
-  [689, 424, 736, 497, 5],
   [746, 439, 764, 509, 4],
   [788, 535, 835, 568, 4],
   [847, 478, 903, 531, 6],
@@ -385,6 +372,29 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       for (const i of [0, 1, 5, 1, 2, 5, 2, 3, 5, 3, 4, 5, 4, 0, 5]) index.push(k + i)
     }
   }
+  function floret(x: number, y: number, edge: number[][]) {
+    const k = pos.length / 3
+    pos.push(x / 100 - 2.67, 8.55 - y / 100, 7.049)
+    normal.push(0, 0, 1)
+    colors.push(0.96, 0.9, 0.8)
+    for (const [X, Y] of edge) {
+      const u = (X - x) / 100,
+        v = (y - Y) / 100
+      const length = Math.hypot(u, v)
+      for (const raised of [true, false]) {
+        const d = raised ? 1 : 1 + 0.012 / length
+        const m = raised ? 0.18 : 0.72
+        pos.push(x / 100 - 2.67 + d * u, 8.55 - y / 100 + d * v, raised ? 7.042 : 7.029)
+        normal.push((m * u) / length, (m * v) / length, Math.sqrt(1 - m * m))
+        colors.push(0.65, 0.61, 0.58)
+      }
+    }
+    for (let i = 0; i < edge.length; i++) {
+      const a = k + 1 + i * 2,
+        b = k + 1 + ((i + 1) % edge.length) * 2
+      index.push(k, b, a, a, b, b + 1, a, b + 1, a + 1)
+    }
+  }
   function bead(x: number, y: number, start: number, end: number) {
     const k = pos.length / 3
     pos.push(x / 200 - 2.67, 8.55 - y / 200, 7.049)
@@ -411,6 +421,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     side: 1 | -1 = 1,
     lipFrom = rows.length,
     profile: 'crease' | 'shoulder' | 'cup' | 'wave' = 'crease',
+    crown?: number[][],
   ) {
     const first = pos.length / 3
     // One pressed return beneath each comb. The continuous dark
@@ -457,7 +468,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         mark(
           (u + U) / 2 - (cup ? Math.sin(a) * pad : 0),
           (v + V) / 2 + (cup ? Math.cos(a) * pad : pad),
-          (inner || j > lipFrom) && j > 0 && j <= m ? 7.039 : 7.029,
+          crown || ((inner || j > lipFrom) && j > 0 && j <= m) ? 7.039 : 7.029,
           0.127,
           raised && inner ? t * 0.02 : t * 0.24,
           raised && inner ? 0 : 0.12,
@@ -518,6 +529,54 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         index.push(head, a, mid, head, mid, b, mid, a, b)
       } else if (side > 0) index.push(head, k, k + jump)
       else index.push(head, k + jump, k)
+    }
+    if (crown) {
+      // Close the inner field all the way back to the upper contour.
+      // Continue the return from the fluted lip through the crown and
+      // drop its skirt 1 mm into the backing.
+      const rim = Array.from({ length: rows.length + 1 }, (_, j) => first + j * jump)
+      let prev = first + rows.length * jump + 1
+      rim.push(prev)
+      for (const [x, y] of crown) {
+        const k = pos.length / 3
+        pos.push(x / 100 - 2.67, 8.55 - y / 100, 7.039)
+        normal.push(0, 0, 1)
+        colors.push(0.127, 0.127 * 0.976, 0.127 * 0.95)
+        index.push(head, prev, k)
+        rim.push(k)
+        prev = k
+      }
+      index.push(head, prev, first + 1)
+      rim.push(first + 1)
+      const edge = pos.length / 3
+      // A shallow dish from the measured surround to the low hub.
+      // Approximate each radial section by a parabola ending at the rim.
+      // Its outer slope is twice the height difference over that span.
+      const turn = (k: number) => {
+        const x = pos[3 * k] - pos[3 * head],
+          y = pos[3 * k + 1] - pos[3 * head + 1]
+        const slope = (2 * (pos[3 * head + 2] - pos[3 * k + 2])) / (x * x + y * y)
+        const inv = 1 / Math.hypot(x * slope, y * slope, 1)
+        normal[3 * k] = x * slope * inv
+        normal[3 * k + 1] = y * slope * inv
+        normal[3 * k + 2] = inv
+      }
+      for (let j = 0; j <= rows.length; j++) turn(first + j * jump + 1)
+      for (let k = head + 1; k < edge; k++) turn(k)
+      for (let i = 0; i < rim.length; i++) {
+        const k = rim[i],
+          j = (i + 1) % rim.length
+        const x = pos[k * 3],
+          y = pos[k * 3 + 1]
+        const dx = x - pos[head * 3],
+          dy = y - pos[head * 3 + 1],
+          radius = Math.hypot(dx, dy)
+        pos.push(x + (0.014 * dx) / radius, y + (0.014 * dy) / radius, 7.029)
+        normal.push((0.24 * dx) / radius, (0.24 * dy) / radius, Math.sqrt(1 - 0.24 * 0.24))
+        colors.push(0.031, 0.031 * 0.976, 0.031 * 0.95)
+        index.push(k, edge + i, rim[j], rim[j], edge + i, edge + j)
+      }
+      return
     }
     if (raised) {
       const bottom = pos.length / 3
@@ -847,6 +906,182 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     4,
     'wave',
   )
+  // Two enclosed shells above POMONE. The lower teeth stay nearly
+  // parallel. Their centres and the short diagonal pocket are separate.
+  comb(
+    [
+      [188.5, 302, 189, 294],
+      [191.5, 305.5, 192, 298.5],
+      [195, 308.5, 195, 301],
+      [198.5, 309.5, 198.5, 302],
+      [202, 310, 202, 303.5],
+      [205.5, 310.5, 205.5, 303],
+      [209, 310, 209, 302.5],
+      [212.5, 308.5, 212.5, 301],
+      [216, 306, 216, 299.5],
+      [219, 302, 219.5, 294],
+    ],
+    [204, 282],
+    1,
+    10,
+    'wave',
+    [
+      [220, 285],
+      [216, 280],
+      [210, 276.5],
+      [203, 275.5],
+      [196, 276],
+      [190, 279],
+      [186, 285],
+    ],
+  )
+  // Short asymmetrical arms turn into a longer tapered foot.
+  floret(204, 280.5, [
+    [200.5, 278.5],
+    [204, 279.5],
+    [207.5, 279.5],
+    [205, 282],
+    [203, 287],
+    [202.5, 282],
+  ])
+  comb(
+    [
+      [225.5, 307.5, 223.5, 300],
+      [229, 307, 226.5, 300],
+      [232.5, 306, 230.5, 300],
+      [236, 304.5, 234, 298],
+      [239, 303, 237, 297],
+      [241.5, 300.5, 240, 294],
+      [244, 298, 242.5, 291],
+    ],
+    [228, 291.5],
+    1,
+    7,
+    'wave',
+    [
+      [242, 287.5],
+      [239, 288],
+      [235, 289],
+      [230, 290],
+      [225, 290.5],
+      [223, 291],
+    ],
+  )
+  comb(
+    [
+      [240, 278, 237.5, 280],
+      [241.5, 273.5, 236, 277],
+      [239.5, 270, 234, 273.5],
+      [236.5, 267, 231.5, 271],
+      [234.5, 265, 231, 268],
+      [229, 265, 226, 268],
+    ],
+    [222, 278],
+    1,
+    6,
+    'wave',
+    [
+      [219, 263],
+      [212, 263],
+      [207, 267],
+      [206, 273],
+      [212, 275.5],
+      [217, 278.5],
+      [222, 284],
+      [229, 286],
+      [235, 284.5],
+      [239, 281.5],
+    ],
+  )
+  floret(221, 278, [
+    [217.5, 275.5],
+    [220.5, 276.5],
+    [223.5, 275.5],
+    [222.5, 278],
+    [222, 283.5],
+    [220, 279],
+  ])
+  comb(
+    [
+      [190.5, 261, 192.5, 259.5],
+      [189.5, 266.5, 195, 261],
+      [189.5, 270.5, 197, 264],
+      [192.5, 273, 199.5, 266.5],
+      [197, 273.5, 202, 269],
+      [201.5, 273.5, 203, 271.5],
+    ],
+    [187.5, 274],
+    -1,
+    6,
+    'wave',
+  )
+  // The lower band ends just above the narrow name rail.
+  comb(
+    [
+      [183, 302, 185, 303.5],
+      [179.5, 305, 184.5, 307],
+      [179, 308.5, 184, 310.5],
+      [180, 312, 184, 314],
+      [182, 316, 183.5, 317.5],
+    ],
+    [189, 317],
+    1,
+    5,
+    'wave',
+  )
+  bead(406, 639, 118, 302)
+  comb(
+    [
+      [216.5, 313.5, 219.5, 310.5],
+      [221, 313, 222.5, 310.5],
+      [224.5, 313, 225, 311.5],
+      [228, 315.5, 230, 311],
+      [230.5, 318, 233.5, 311],
+      [233.5, 319.5, 237, 312],
+    ],
+    [219, 322],
+    -1,
+    6,
+    'wave',
+  )
+  comb(
+    [
+      [245.5, 307.5, 246, 304],
+      [249.5, 306.5, 249.5, 303],
+      [252.5, 305.5, 253, 301],
+      [256.5, 304, 257, 297.5],
+      [260.5, 304.5, 260, 299],
+      [263.5, 306, 263, 301],
+    ],
+    [251, 291],
+    1,
+    6,
+    'cup',
+  )
+  bead(501, 579, -4, 184)
+  comb(
+    [
+      [258, 310, 263, 310.5],
+      [261, 313.5, 267, 314],
+      [264, 316, 268, 317],
+      [265, 320, 270, 320],
+    ],
+    [250, 320],
+    -1,
+    4,
+    'cup',
+  )
+  comb(
+    [
+      [240, 306.5, 243.5, 309],
+      [237.5, 309, 242, 311.5],
+    ],
+    [244, 314],
+    1,
+    2,
+    'cup',
+  )
+  bead(503, 652, 231, 324)
   // The triangular centres at the ends of the traced runs.
   bead(307, 291, -30, 52)
   bead(422, 301, 145, 251)

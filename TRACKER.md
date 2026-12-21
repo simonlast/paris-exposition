@@ -19,9 +19,10 @@ Zero of ten scenes accepted. The [register](FEEDBACK.md) has 24 open, 27 in prog
 - [x] Recheck the [incised stone](research/delza-cuts.md), [upper folds](research/reviews/M45-folds.md) and [rolled bronze](research/bridge-survey/cartouche/rim.md). Retain the physical checks as well as the case views.
 - [x] Verify M45 on GitHub Pages. Ten direct links, desktop and touch journeys, both grid sizes and all twenty paired camera departures passed.
 - [x] Verify three probes and both browser journeys locally on the changed build. Record [limitations of the pane fit](research/reviews/M45-pane-review.md).
-- [ ] Q01. Check the projecting key against the portal joints and return from both banks.
+- [x] Q01. Fit the [projecting stone](research/bridge-survey/portal/key.md) and verify both widths and closure. Right bevel and adjoining grooves still need review.
 - [ ] Q06 and I01. Resolve stationary landing roofs and separate craft in Rol and Léon before adding hulls.
-- [ ] P08. Rebuild the inner scallops above the name. Test the width and dark centres independently of illumination.
+- [x] P08. Rebuild the [scallops above the name](research/reviews/M46-nested.md) and test the visibility and height of the ridges.
+- [ ] Separate the effect of prescribed vertex colours, environment reflection and the final tone curve. Test against a physically based reference.
 - [ ] F01. Compare the *distribution* of interior sky gaps against four registered views. Address disconnected clusters and long exposed stems.
 - [ ] Verify frame delivery on the avenue and the cold first lap, then repeat technical and visual reviews. No scene accepted.
 

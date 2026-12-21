@@ -760,3 +760,70 @@ test('Pomone · no cut crosses the fine seam at the tip of the upper fan', () =>
   })
   assert.ok(checked)
 })
+
+test('A47152S · three adjoining cups above the name expose their fields and teeth', () => {
+  const hall = build()
+  const rail = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const cuts = hall.children.find((m) => m.material.vertexColors && m !== rail)
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = new T.Vector3(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  const inverse = hall.matrixWorld.clone().invert()
+  function depth(x, y, z) {
+    const target = new T.Vector3(x / 100 - 2.67, 8.55 - y / 100, z)
+    const ray = new T.Raycaster(eye, target.applyMatrix4(hall.matrixWorld).sub(eye).normalize())
+    const hit = ray.intersectObjects([rail, cuts])[0]
+    assert.ok(hit?.object === cuts, 'hidden relief at ' + [x, y])
+    return hit.point.applyMatrix4(inverse).z
+  }
+  // The two long lower tips lean in opposite directions. Check the raised rim
+  // near each end, and the hollow immediately to either side.
+  for (const [x, y, adjacent] of [
+    [203, 286.5, 205],
+    [222, 283, 219],
+  ]) {
+    assert.ok(depth(x, y, 7.042) > 7.041, 'missing taper at ' + [x, y])
+    assert.ok(depth(adjacent, y, 7.037) < 7.04, 'filled taper at ' + [adjacent, y])
+  }
+  // Sample the interiors on each side of the hubs. A flat backing or a crossing ridge fails.
+  for (const [x, y] of [
+    [196, 287],
+    [204, 294],
+    [213, 289],
+    [218, 271],
+    [227, 272],
+    [231, 280],
+    [230, 294],
+    [236, 293],
+  ]) {
+    const z = depth(x, y, 7.037)
+    assert.ok(z > 7.0355 && z < 7.04, 'missing hollow at ' + [x, y, z])
+  }
+  for (const [x, y, X, Y] of [
+    [190.5, 261, 192.5, 259.5],
+    [189.5, 270.5, 197, 264],
+    [201.5, 273.5, 203, 271.5],
+    [179, 308.5, 184, 310.5],
+    [182, 316, 183.5, 317.5],
+    [230.5, 318, 233.5, 311],
+    [188.5, 302, 189, 294],
+    [205.5, 310.5, 205.5, 303],
+    [219, 302, 219.5, 294],
+    [225.5, 307.5, 223.5, 300],
+    [236, 304.5, 234, 298],
+    [244, 298, 242.5, 291],
+    [240, 278, 237.5, 280],
+    [239.5, 270, 234, 273.5],
+    [229, 265, 226, 268],
+    [216.5, 313.5, 219.5, 310.5],
+    [234, 318, 237, 312],
+    [245.5, 307.5, 246, 304],
+    [263.5, 306, 263, 301],
+    [265, 320, 270, 320],
+  ]) {
+    for (const t of [0.2, 0.8])
+      assert.ok(
+        depth(x + t * (X - x), y + t * (Y - y), 7.048 + t * 0.001) > 7.046,
+        'hidden tooth at ' + [x, y],
+      )
+  }
+})
