@@ -27,6 +27,7 @@ type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold'> & {
 // faces nearest the viewer; completing the two rings is an interpretation.
 const caseX = 4.66,
   caseZ = 11.06,
+  caseBack = 10.685,
   flat = 0.506
 function caseCrests(names: T.BufferGeometry) {
   const vertices: number[] = [],
@@ -40,6 +41,35 @@ function caseCrests(names: T.BufferGeometry) {
   }
   for (const side of both) {
     const x = side * caseX
+    // The pale sloping foot in October narrows to the octagon on top.
+    // Its concealed rear face butts against the existing stair foundation.
+    const half = 0.55
+    const cut = half * Math.tan(Math.PI / 8)
+    const rear = half + cut - (caseZ - caseBack)
+    const skirt = [
+      [x - 0.66, 1.3, caseZ + 0.66],
+      [x + 0.66, 1.3, caseZ + 0.66],
+      [x + 0.66, 1.3, caseBack],
+      [x - 0.66, 1.3, caseBack],
+    ]
+    const seat = [
+      [x - cut, 1.42, caseZ + half],
+      [x + cut, 1.42, caseZ + half],
+      [x + half, 1.42, caseZ + cut],
+      [x + half, 1.42, caseZ - cut],
+      [x + rear, 1.42, caseBack],
+      [x - rear, 1.42, caseBack],
+      [x - half, 1.42, caseZ - cut],
+      [x - half, 1.42, caseZ + cut],
+    ]
+    for (let j = 0; j < 4; j++) {
+      const k = (j + 1) % 4
+      face(skirt[j], skirt[k], seat[2 * j], casing)
+      face(seat[2 * j], skirt[k], seat[2 * j + 1], casing)
+      face(skirt[k], seat[2 * k], seat[2 * j + 1], casing)
+    }
+    for (let j = 1; j < 3; j++) face(skirt[0], skirt[j + 1], skirt[j], casing)
+    for (let j = 1; j < 7; j++) face(seat[0], seat[j], seat[j + 1], casing)
     const ring = (y: number) =>
       Array.from({ length: 8 }, (_, j) => {
         const t = ((j - 0.5) * Math.PI) / 4
@@ -157,12 +187,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     drumShape.setIndex(faces)
     drumShape.computeVertexNormals()
   }
+  const door = finishes.glass.pomone.material
+  // Share the door's street capture with the glazed relief and the
+  // two stair towers, excluding the capture itself from its receivers.
+  const probe = { value: null as T.CubeTexture | null }
+  const enable = { value: false }
+  function bindGallery(renderer: T.WebGLRenderer) {
+    enable.value = door.visible && renderer.getRenderTarget() !== finishes.glass.pomone.target
+    probe.value = enable.value ? door.uniforms.env.value : null
+  }
+  function galleryUniforms(shader: { uniforms: Record<string, T.IUniform> }) {
+    shader.uniforms.localGallery = probe
+    shader.uniforms.useGallery = enable
+    shader.uniforms.localCentre = door.uniforms.centre
+  }
   const glass = new T.MeshStandardMaterial({ roughness: 0.147, metalness: 0.06 })
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
   const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
   const apertures = 'varying vec4 vRevealRay; varying vec4 vEdges; varying vec2 vHead;\n'
+  glass.onBeforeRender = bindGallery
   glass.onBeforeCompile = (s) => {
+    galleryUniforms(s)
     s.vertexShader =
       'attribute float repeats; attribute vec4 reveal;\n' +
       apertures +
@@ -188,12 +234,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vec3 localEye=eye*mat3(normalize(m[0]),normalize(m[1]),normalize(m[2]));
       vRevealRay=vec4(-localEye.xy,localEye.z,reveal.z);
       float dx=length(m[0])*position.x;
+      // In a stair light the signed head depth distinguishes one
+      // aperture spanning multiple panes. Z is the pane-centre offset.
+      if(reveal.w<0.) dx+=reveal.z;
       vEdges=vec4(reveal.x+dx,reveal.x-dx,(.5-position.y)*length(m[1])-reveal.y,reveal.w);
     }
     `,
     )
     s.fragmentShader =
       apertures +
+      'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -224,7 +274,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     float sky=vEdges.w>0. ? smoothstep(0.,.395,ray.y) : smoothstep(.128,.523,ray.y);
     // Signed angular clearance of the left, right and upper edges. The
     // lobe and pixel footprint soften the returned image of the reveal.
-    vec3 lipDepth=vec3(vRevealRay.ww,vEdges.w);
+    bool stair=vEdges.w<0.;
+    // The stiles project 23.5 mm ahead of the nominal glass face.
+    vec3 lipDepth=stair ? vec3(.0235,.0235,-vEdges.w) : vec3(vRevealRay.ww,vEdges.w);
     vec3 r=normalize(vRevealRay.xyz);
     vec3 gap=vEdges.xyz;
     vec3 clearance=(gap*r.z+lipDepth*vec3(r.x,-r.x,-r.y))*inversesqrt(gap*gap+lipDepth*lipDepth);
@@ -246,14 +298,33 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       reflectedLight.indirectDiffuse+=(.5*coupling*sky)*(irradiance+iblIrradiance);
       sky*=.70*visible;
     }
+    if(stair) sky*=openSky.x*openSky.y*openSky.z;
     const float scatter = .044;
     reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
     reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
     `,
     )
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `
+    #include <aomap_fragment>
+    if(stair && useGallery){
+      vec3 offset = cameraPosition-localCentre-transformDirectionByInverseViewMatrix(geometryViewDir,viewMatrix)*length(vViewPosition);
+      float d = min(14.,(offset.y+1.74)/max(.0001,-ray.y));
+      vec3 local = textureLod(localGallery,offset+d*ray,2.5).rgb;
+      float f=.04+.96*pow(1.-saturate(dot(normal,geometryViewDir)),5.);
+      float fade = 1.-smoothstep(26.,31.,distance(cameraPosition,localCentre));
+      float aperture = openSky.x*openSky.y*openSky.z;
+      // Front reflection and the rear return of a parallel sheet.
+      // Estimated two-way transmission through uneven glazing.
+      float second = .55*(1.-f)/(1.+f);
+      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular,
+        local*f*(1.+second)*aperture,fade);
+    }
+    `,
+    )
   }
-  const door = finishes.glass.pomone.material
   // Reuse one finish for the framing metal and the cast lead strips.
   // The archive resolves relative tints more clearly than polish.
   const lead = new T.MeshStandardMaterial({ roughness: 0.519, metalness: 0.467 })
@@ -664,18 +735,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const lightsMaterial = new T.MeshStandardMaterial({ roughness: 0.073 })
     lightsMaterial.defines = { POMONE_MOSAIC: 1 }
     lightsMaterial.vertexColors = true
-    const probe = { value: null as T.CubeTexture | null }
-    const enable = { value: false }
-    lightsMaterial.onBeforeRender = (renderer) => {
-      // The entrance probe holds local daylight. During a cube update
-      // leave the real glass visible, but never sample its own attachment.
-      enable.value = door.visible && renderer.getRenderTarget() !== finishes.glass.pomone.target
-      probe.value = enable.value ? door.uniforms.env.value : null
-    }
+    lightsMaterial.onBeforeRender = bindGallery
     lightsMaterial.onBeforeCompile = (s) => {
-      s.uniforms.localGallery = probe
-      s.uniforms.useGallery = enable
-      s.uniforms.localCentre = door.uniforms.centre
+      galleryUniforms(s)
       const varying = 'centroid varying vec4 section;centroid varying float paleChip;\n'
       s.vertexShader =
         'attribute float cutKind;\n' +
@@ -921,9 +983,18 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(s * 1.54, 3.918, 7.063, 1.047, 0.021, 0.063, steel)
       box(s * 1.54, 3.6, 7.06, 1.04, 0.063, 0.08, steel)
       for (const x of [1.02, 2.06, 2.65]) box(x * s, 1.42, 7.064, 0.05, 2.78, 0.07, steel)
+
+      // Both October plates show the dark base continuing above the landing
+      // to the gate jamb and around the returns to the salon corners.
+      const band = 0.24
+      // The facing projects 12 mm. Its two butt joints and depth are inferred.
+      box(s * 4.876, 1.42, 7, 4.272, band, 0.024, base)
+      box(s * 7, 1.42, 5.6, 0.024, band, 2.776, base)
+      box(s * 8.454, 1.42, 4.2, 2.932, band, 0.024, base)
+
       // Clipped corners of the two staircase enclosures. Their successive
       // setbacks are visible in the section as well as the exterior view.
-      for (const [z, y, top] of [
+      for (const [z, foot, top] of [
         [9.45, 1.42, 6.14],
         [8.65, 6.14, 7.28],
         [7.88, 7.28, 8.4],
@@ -931,7 +1002,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const x = 4.66,
           post = 0.885,
           r = 1.545
-        const lower = y === 1.42
+        const lower = foot === 1.42
+        const y = lower ? foot + band : foot
+        if (lower) {
+          box(s * x, foot, (z + 7) / 2, r * 2, band, z - 7, base)
+          box(s * x, foot, z + 0.34, 2 * post, band, 0.69, base)
+        }
         // Keep arc length continuous across the three west faces. The
         // bevel tip projects 18.82 mm beyond the return, leaving 26.62 mm
         // of the back of the diamond exposed. Phases wrap modulo 2.94 m.
@@ -950,7 +1026,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         )
         // Fitting the same head and angle to both sill faces gives
         // a 3.23 m pitch and about 13 mm of vertical registration error.
-        const offset = (s < 0 ? 3 * 3.232 : 0) - 3.77
+        // The west drawing is packed 312 texels further across the same
+        // 4 m sheet. Its upturn is heavier in both October exposures.
+        const offset = (s < 0 ? 3 * 3.232 + 1.625 : 0) - 3.77
         const datum = s < 0 ? 0.013 : 0
         tile(
           s * x,
@@ -978,8 +1056,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // A single flat backing joins the five short pitches without
         // exposing slivers of white wall at neighbouring pane edges.
         const lastPane = lower ? 2 : 0
-        for (let j = -lastPane; j <= lastPane; j++)
-          place(
+        for (let j = -lastPane; j <= lastPane; j++) {
+          const glazing = place(
             cube,
             glass,
             centre + j * pitch,
@@ -989,10 +1067,14 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             high + 0.01,
             0.016,
             lower ? 0x5d5b56 : 0x5a5955,
-            lower ? 0.018 * Math.sin(j * 1.093 + s * 2.7 + y * 2.4) : 0,
-            lower ? 0.002 * Math.cos(j + 2 * y) : 0,
+            lower ? 0.018 * Math.sin(j * 1.093 + s * 2.7 + foot * 2.4) : 0,
+            lower ? 0.002 * Math.cos(j + 2 * foot) : 0,
           )
 
+          // The common frame overlaps both ends by 5.5 mm. The
+          // soffit covers the top 20 mm and projects 69 mm forward.
+          openings.set(glazing, { repeats: 0, reveal: [half - 0.0055, 0.02, j * pitch, -0.069] })
+        }
         // The lower metal reads darker than the glass on both exposures.
         // The central returns at the sill are visible but their height is uncertain.
         // Heights in fractions of the opening, widths in fractions of a pitch.
@@ -1017,7 +1099,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             ]
         for (let j = -2; j <= 2; j++) {
           const cx = centre + j * pitch
-          if (lower) beam(cx, sill, glassFace, cx, sill + high * 0.31, glassFace, 0.017, 0.026, 0x565149)
+          if (lower) beam(cx, sill, glassFace, cx, sill + high * 0.31, glassFace, 0.017, 0.026, 0x706b63)
           for (const sign of both)
             for (const [peak, valley, width] of folds)
               beam(
@@ -1029,7 +1111,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
                 glassFace,
                 lower ? 0.016 : 0.014,
                 0.026,
-                lower ? 0x565149 : 0x605951,
+                lower ? 0x706b63 : 0x736d65,
               )
         }
         for (const side of both) {
@@ -1058,6 +1140,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         )
         for (const side of both) {
           const a = side * s * post
+          if (lower) {
+            box(x * s + a, foot, z, 0.96, band, 0.96, base, 45)
+            box(x * s + a, foot, z + 0.706, 0.15, band, 0.091, base)
+          }
           box(x * s + a, y, z + 0.706, 0.15, top - y, 0.091, casing)
           // The two east outer strokes in A47152S drift out of phase
           // on the stair's default 2.94 m repeat. Keep the original
@@ -1089,12 +1175,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(s * 4.8, 0, 8.5, 3.37, 1.42, 3.01, base)
       box(s * 4.8, 0, 10.34, 2.13, 1.42, 0.69, base)
       for (const a of both) box(s * 4.8 + a, 0, 10, 0.965, 1.42, 0.965, base, 45)
-      // The pale foot is level with the entrance landing in both October views.
-      const centre = s * caseX,
-        back = 10.685
-      const front = caseZ + 0.66
-      box(centre, 0, (back + front - 0.015) / 2, 1.29, 1.3, front - 0.015 - back, base)
-      box(centre, 1.3, (back + front) / 2, 1.32, 0.12, front - back, casing)
+      const centre = s * caseX
+      const front = caseZ + 0.645
+      box(centre, 0, (caseBack + front) / 2, 1.29, 1.3, front - caseBack, base)
       const edge = flat / Math.cos(Math.PI / 8)
       for (let j = 0; j < 8; j++) {
         group(centre, 0, caseZ, -45 * j - 22.5, () => {

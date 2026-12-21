@@ -9,6 +9,13 @@ import { residuals, integrated, fidelity } from './railMetrics.mjs'
 
 const views = [
   {
+    // The 4 m inboard span of Délices, clear of posts and the two
+    // thicker cords. Compare against bare strands at eight times scale.
+    name: 'delices',
+    pose: { x: -124.86, z: 67.7, y: -3.5, yaw: -5.71, pitch: -18 },
+    patches: [['net', 688, 503, 220, 56]],
+  },
+  {
     name: 'amours',
     pose: { x: -92, z: 50, y: -5.95, yaw: 180, pitch: 4 },
     patches: [
@@ -235,7 +242,7 @@ try {
     if (row.patch === 'foot')
       assert.ok(row.tileOver4Pct < 2, 'Rail foot instability ' + JSON.stringify(row))
     if (row.patch === 'net') {
-      const limits = { amours: [14, 14], promenade: [6, 2], treillage: [22, 20] }
+      const limits = { amours: [14, 14], promenade: [6, 2], delices: [6, 2], treillage: [22, 20] }
       const [single, coherent] = limits[row.name]
       assert.ok(row.over12Pct < single && row.tileOver4Pct < coherent, 'Shimmer ' + JSON.stringify(row))
     }

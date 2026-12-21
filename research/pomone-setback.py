@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
@@ -78,7 +78,38 @@ def report(label, matrix, plan):
     )
 
 
-def tail(path, raw=False, second=False):
+def stair_lights(image, raw, second):
+    """Measure the base edge and glass without resampling either plate."""
+
+    def patch(x, y, w, h):
+        if raw:
+            x, y = x - 380, y - 505
+        elif second:
+            x, y = (x - 9, y + (5 if y >= 1440 else 6)) if x < 1000 else (x - 7, y + 4)
+        return np.asarray(image.crop((x, y, x + w, y + h)), dtype=float)
+
+    # Stay clear of the jambs. The upper eastern patch includes the glint.
+    for x, y, w, h in [
+        (528, 960, 95, 190),
+        (1627, 910, 112, 210),
+        (617, 734, 80, 74),
+        (1683, 683, 80, 74),
+    ]:
+        a = patch(x, y, w, h)
+        contrast = (gaussian_filter(a, 0.85) - gaussian_filter(a, 4)).std()
+        print(
+            f" pane x{x} y{y} mean {a.mean():.1f} p95 {np.percentile(a, 95):.1f} contrast {contrast:.1f}"
+        )
+    edges = []
+    for x in (400, 648, 695, 1524, 1550, 1600, 1790, 1850, 1948, 1980, 2040, 2130):
+        g = np.diff(gaussian_filter1d(patch(x, 1440, 16, 58).mean(axis=1), 0.9))
+        k = np.argmin(g[5:-2]) + 5
+        edges.append(k + 1440.5 if g[k] < -2 else np.nan)
+    print(" plinth y", np.asarray(edges))
+    return np.asarray(edges)
+
+
+def survey(path, raw=False, second=False):
     # Each bend has two directed legs, ordered as in pomone-motifs.py.
     # Find the minimum on an averaged normal section across the middle
     # 75% of the leg. Width uses the same 1.1 and 6 px Gaussian filters.
@@ -111,6 +142,7 @@ def tail(path, raw=False, second=False):
                 f" {side} {leg}   offset {offset[peak]:+.2f}px"
                 f"   luma dip {profile[peak]:.2f}   width {(x2 - x1) * 0.05:.2f}px"
             )
+    return stair_lights(image, raw, second)
 
 
 def main():
@@ -133,10 +165,17 @@ def main():
     print("alternative pan (deg), focal factor", trial.x.round(4))
     report("lens alone", projection(lens, pose, *trial.x), OLD)
     report("revised, unchanged lens", registered, NEW)
-    for plate in ["A47152S", "A47153S"]:
-        tail(root / f"public/photos/full/{plate}.jpg", second=plate == "A47153S")
+    references = [
+        survey(root / f"public/photos/full/{plate}.jpg", second=plate == "A47153S")
+        for plate in ["A47152S", "A47153S"]
+    ]
     for crop in args.crops:
-        tail(crop, raw=True)
+        edges = survey(crop, raw=True)
+        for ref in references:
+            delta = np.abs(edges - ref)
+            print(
+                f" plinth median {np.nanmedian(delta):.1f}px, {np.isfinite(delta).sum()}/{len(ref)} stations"
+            )
 
 
 if __name__ == "__main__":

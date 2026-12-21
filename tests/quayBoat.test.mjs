@@ -705,7 +705,8 @@ function supportedNets(scene, boxes) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       panes++
-      for (let j = 0; j < pos.count; j += 12)
+      assert.equal(pos.count, 45 * 6)
+      for (let j = 0; j < pos.count; j += 6)
         for (const end of [j, j + 2]) {
           p.fromBufferAttribute(pos, end).applyMatrix4(matrix)
           const q = new T.Vector3()
@@ -1434,4 +1435,142 @@ test('A73764X · pale dividers continue straight below the shoulder of the red h
     const [x, y] = observed[i]
     assert.ok(Math.abs(p.y - y) < 6 && Math.abs(p.x - x) < 14)
   }
+})
+
+test('A73765X · inboard slack net meets both cords and the hanging return seats in the trough', () => {
+  const scene = new T.Scene()
+  quayBoat(places.find((p) => p.kind === 'boat' && p.x < -100))
+  flush(scene, null)
+  const skin = scene.children.find((o) => o.geometry.name === 'Délices paint')
+  const net = scene.children.find((o) => o.geometry.name === 'Délices net')
+  const cords = scene.children.find((o) => o.geometry.name === 'Délices cords')
+  const local = new T.Matrix4()
+  skin.getMatrixAt(0, local)
+  const inv = local.clone().invert()
+  const inward = new T.Vector3(0, 0, -1).transformDirection(local)
+  const ray = new T.Raycaster(new T.Vector3(), inward, 0, 0.06)
+  const p = new T.Vector3(),
+    m = new T.Matrix4()
+  const posts = []
+  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      m.premultiply(inv)
+      const e = m.elements
+      if (Math.abs(e[14] - 2.34) < 0.001 && e[5] > 0.95 && Math.abs(e[0] - 0.053) < 0.001)
+        posts.push(e[12])
+    }
+  }
+  posts.sort((a, b) => a - b)
+  assert.equal(posts.length, 8)
+  assert.equal(cords.count, 2)
+  assert.equal(net.count, 1)
+  net.getMatrixAt(0, m)
+  assert.ok(Math.abs(m.clone().premultiply(inv).elements[14] - 2.34) < 0.001)
+  const pos = net.geometry.attributes.position
+  let j = 0
+  for (let i = 1; i < posts.length; i++) {
+    const a = posts[i - 1],
+      b = posts[i],
+      pitch = b - a
+    const cells = Math.round(pitch / 0.057)
+    if (i === 5 || i === 6) {
+      // Native x606,1173 then x1200,1875 relative to the 2 m frieze.
+      assert.ok(Math.abs(a - (i === 5 ? 1 : 5)) < 0.1 && Math.abs(pitch - (i === 5 ? 4 : 6)) < 0.1)
+    }
+    for (let k = 1; k < cells; k++, j += 6) {
+      assert.ok(Math.abs(pos.getX(j) + 0.0025 - (a + (k * pitch) / cells)) < 0.001)
+      if (Math.abs(k - cells / 2) <= 0.5) assert.ok(Math.abs(pos.getY(j) + 0.04 * pitch) < 0.005)
+      // Probe both ends of each upright against the physical cord.
+      for (const end of [j, j + 2]) {
+        p.fromBufferAttribute(pos, end).applyMatrix4(m)
+        ray.ray.origin.copy(p).addScaledVector(inward, -0.03)
+        const hit = ray.intersectObject(cords, false)[0]
+        assert.ok(hit && hit.distance < 0.03, 'Unseated guard strand')
+      }
+    }
+    // All six horizontal wires run from post to post via the same joins.
+    for (let k = 0; k < 6 * 6; k++, j += 6) {
+      if (k < 6) assert.ok(Math.abs(pos.getX(j) - a) < 0.001)
+      if (k >= 30) assert.ok(Math.abs(pos.getX(j + 1) - b) < 0.001)
+      else
+        assert.ok(
+          p
+            .fromBufferAttribute(pos, j + 1)
+            .distanceTo(new T.Vector3().fromBufferAttribute(pos, j + 36)) < 1e-5,
+        )
+    }
+  }
+  assert.equal(j, pos.count)
+  // Local controls from the first ring and the measured 239 px port pitch,
+  // allowing for the ~0.21 m projection of the hanging fitting in front.
+  function dark(x, y, z = 3) {
+    ray.ray.origin.set(x, y, z).applyMatrix4(local)
+    ray.far = 0.47
+    const hit = ray.intersectObject(skin, false)[0]
+    return hit && skin.geometry.attributes.finish.getX(hit.face.a) === 2
+  }
+  assert.ok(dark(5.075, 2.68) && dark(5.085, 1.57))
+  assert.ok(dark(5.235, 1.32) && dark(5.39, 1.466))
+  assert.ok(!dark(5.235, 1.46) && !dark(5.235, 1.24))
+  // Probe inside the box wall, ruling out a floating hook over the paint.
+  ray.ray.direction.negate()
+  assert.ok(dark(5.075, 2.76, 2.56))
+})
+
+test('Délices · inboard lines clear the 2.27 m coping and seat in the bead', () => {
+  const boat = places.find((p) => p.kind === 'boat' && berth(p).red)
+  const scene = new T.Scene()
+  quayBoat(boat)
+  flush(scene, null)
+  const m = new T.Matrix4(),
+    inv = new T.Matrix4()
+  scene.children.find((o) => o.geometry.name === 'Délices paint').getMatrixAt(0, inv)
+  inv.invert()
+  const z = (56 - boat.z - 0.1 * boat.x) / Math.hypot(1, 0.1) - berth(boat).z - poiretCoping
+  const bollards = [],
+    lines = [],
+    strands = []
+  for (const mesh of scene.children) {
+    const type = mesh.geometry.type
+    if (type !== 'BoxGeometry' && type !== 'CylinderGeometry') continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      m.premultiply(inv)
+      const center = new T.Vector3().setFromMatrixPosition(m)
+      const scale = new T.Vector3().setFromMatrixScale(m)
+      if (
+        type === 'CylinderGeometry' &&
+        Math.abs(center.z - z) < 0.001 &&
+        Math.abs(scale.x - 0.09) < 0.001
+      ) {
+        const bottom = center.y - scale.y / 2
+        assert.ok(bottom <= 2.27 && bottom >= 2.24 && bottom + scale.y > 2.42)
+        bollards.push(center)
+      }
+      if (type !== 'BoxGeometry' || center.x < 5.7 || center.z < 2.54 || center.z > z) continue
+      const a = new T.Vector3(0, -0.5, 0).applyMatrix4(m)
+      const b = new T.Vector3(0, 0.5, 0).applyMatrix4(m)
+      if (Math.abs(scale.x - 0.032) < 0.001 && Math.abs(scale.z - 0.032) < 0.001) lines.push([a, b])
+      if (Math.abs(center.x - 5.92) < 0.06 && scale.x < 0.023) strands.push([a, b])
+    }
+  }
+  const insideBead = (p) => Math.hypot(p.y - 2.495, p.z - 2.55) < 0.064
+  assert.equal(bollards.length, 2)
+  assert.equal(lines.length, 12)
+  for (const [a, b] of lines) {
+    assert.ok(Math.min(a.y, b.y) > 2.29, 'rope enters stone')
+    assert.ok(insideBead(a) || lines.some(([, p]) => p.distanceTo(a) < 0.001))
+    assert.ok(
+      bollards.some((p) => p.distanceTo(b) < 0.06) || lines.some(([p]) => p.distanceTo(b) < 0.001),
+    )
+  }
+  assert.equal(strands.length, 5)
+  for (const [a] of strands) assert.ok(insideBead(a) || strands.some(([, p]) => p.distanceTo(a) < 0.008))
+  const ends = strands
+    .map(([, b]) => b.y)
+    .filter((y) => y < 2.25)
+    .sort()
+  assert.equal(ends.length, 2)
+  assert.ok(ends[0] > 1.8 && ends[0] < 1.95 && ends[1] > 2.03 && ends[1] < 2.16)
 })

@@ -40,6 +40,12 @@ Three dark waves divide the planter faces into four pale strips. Spectral peaks 
 
 Run `python research/bridge-survey/delices.py` with NumPy, Pillow and SciPy to [measure the two plates](../bridge-survey/delices.py). Run `node --test tests/quayBoat.test.mjs` for the four feet, both parasol projections, discs, rim depths, twenty stepped heads and both gangway nets. The test also checks the seating of all twelve uprights and traces their faces at 0° and ±77°. `npm run test:geometry` checks the planted tops on both sides. [Snapshot views](../../tests/snapshots.mjs) include `delicesPlate`, `delices`, `delicesFlowers` and `delicesPromenade`.
 
+### Quay-facing guard and hanging return
+
+At [A73765X](../../public/photos/full/A73765X.jpg) x606–1875 y1153–1315, closely spaced strands hang between pale cords of unequal length. Relative to the planter stops they span about two bays and then three. The dark member x1265–1308 y1360–1590 runs beside the first divider and turns up near the first round light. Two finer strands appear at x1354–1365. The photograph does not establish what they were for or what is behind the quay. [The opposite view](../../public/photos/full/A73764X.jpg) resolves pale lines. A second hanging mesh or matching hook on that side would be conjectural.
+
+[The fit](../reviews/M70.md#délices) uses an estimated 80 mm diameter for the dark return, a 57 × 61 mm mesh and a rounded bead below the planters. The span nearest the landing and all dimensions beyond the visible portions are inferred. Check `delicesHook`, `delicesNet` and `delicesRails` in the [snapshot list](../../tests/snapshots.mjs).
+
 ## In the simulation
 
 [Atlas](README.md) · [Stair sections](../bridge-survey/poiret-pc26.md) · [Arch spacing and nets](../bridge-survey/amours.md) · [Motion test](../../tests/treadMotion.mjs) · [Feedback Q02, Q06 and I01–I03](../../FEEDBACK.md)

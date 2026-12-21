@@ -3,6 +3,9 @@
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PNG } from 'pngjs'
 import { walkProbes } from '../src/walkProbes.ts'
 import { installProbe } from './renderProbe.mjs'
 
@@ -48,7 +51,8 @@ const routes = [
     archive: 'A47152S',
     entry: { x: 4.25, y: 1.72, z: 97.8, yaw: 116, pitch: 6 },
     outside: { x: 3.6 },
-    plateCrop: [464, 300, 280, 348],
+    // Include the two stair towers that now share the entrance reflection.
+    plateCrop: [215, 280, 667, 385],
     walkCrop: [327, 35, 786, 850],
   },
 ]
@@ -162,6 +166,38 @@ async function rgb(control, first, second) {
   )
 }
 
+// Keep both original images on the first failure. A later attempt can
+// be clean even when an individual window changed on the first walk.
+function sameWindow(id, frames, first, second) {
+  if (frames[first].image === frames[second].image) return
+  const dir = join(process.env.QA_DIR || '.test', 'showcase', id)
+  mkdirSync(dir, { recursive: true })
+  const [a, b] = [first, second].map((name) => {
+    const bytes = Buffer.from(frames[name].image.split(',')[1], 'base64')
+    writeFileSync(join(dir, name + '.png'), bytes)
+    return PNG.sync.read(bytes)
+  })
+  assert.equal(a.width, b.width)
+  assert.equal(a.height, b.height)
+  let changed = 0,
+    peak = 0,
+    x = 0,
+    y = 0
+  for (let i = 0; i < a.data.length; i += 4) {
+    let d = 0
+    for (let j = i; j < i + 4; j++) d = Math.max(d, Math.abs(a.data[j] - b.data[j]))
+    if (d) changed++
+    if (d > peak) {
+      peak = d
+      x = (i / 4) % a.width
+      y = Math.floor(i / 4 / a.width)
+    }
+  }
+  assert.fail(
+    `${id} ${first} vs ${second}, ${changed} changed pixels, peak ${peak} at (${x}, ${y}) in ${dir}`,
+  )
+}
+
 // A live capture freezes the sky, foliage, light focus and water at first
 // visibility. The main parity gate below compares the calibrated eye. Log
 // these changes separately so a path-dependent live control is observable.
@@ -206,8 +242,8 @@ try {
   for (const route of routes) {
     const fixed = await sample(false, route),
       live = await sample(true, route)
-    assert.ok(fixed.direct.image === fixed.approach.image, 'Arrival order changed the window')
-    assert.ok(fixed.direct.image === fixed.returning.image, 'Archive exit changed the window')
+    sameWindow(route.id, fixed, 'direct', 'approach')
+    sameWindow(route.id, fixed, 'direct', 'returning')
     assert.ok(
       fixed.original.image === fixed.again.image && fixed.original.image === live.original.image,
       'Archive lighting changed',

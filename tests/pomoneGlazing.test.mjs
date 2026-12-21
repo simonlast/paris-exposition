@@ -7,6 +7,7 @@ import { OBB } from 'three/addons/math/OBB.js'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { pomone } from '../src/pomone.ts'
 import { matches } from '../src/matches.ts'
+import { pomoneReceiver } from '../src/walkProbes.ts'
 import { groundHeight, rad } from '../src/model.ts'
 function build() {
   const scene = new T.Scene()
@@ -1446,13 +1447,28 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
   const hall = build()
   const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
   const frames = glass.geometry.getAttribute('reveal')
+  const receiver = new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius)
+  let stairs = 0
   const m = new T.Matrix4()
   let count = 0
   for (let i = 0; i < glass.count; i++) {
     glass.getMatrixAt(i, m)
     const reveal = new T.Vector4().fromBufferAttribute(frames, i)
     if (m.elements[13] < 10) {
-      assert.deepEqual(reveal.toArray(), [0, 0, 0, 0])
+      if (m.elements[14] > 8.5 && Math.abs(m.elements[12]) > 3.8) {
+        stairs++
+        const bounds = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
+          .applyMatrix4(m)
+          .applyMatrix4(glass.matrixWorld)
+        assert.ok(Math.abs(reveal.x - 0.6895) < 1e-5 && Math.abs(reveal.y - 0.02) < 1e-5)
+        assert.ok(Math.abs(reveal.w + 0.069) < 1e-5)
+        const axis = Math.sign(m.elements[12]) * 4.645
+        assert.ok(Math.abs(m.elements[12] - axis - reveal.z) < 1e-5)
+        for (const x of [bounds.min.x, bounds.max.x])
+          for (const z of [bounds.min.z, bounds.max.z])
+            for (const y of [bounds.min.y, bounds.max.y])
+              assert.ok(receiver.containsPoint(new T.Vector3(x, y, z)), 'stair outside probe receiver')
+      } else assert.deepEqual(reveal.toArray(), [0, 0, 0, 0])
       continue
     }
     count++
@@ -1476,6 +1492,7 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
     }
   }
   assert.equal(count, 8)
+  assert.equal(stairs, 14)
 })
 
 test('Pomone · the upper pane reflects its head above the open patches on the two plates', () => {
@@ -1648,7 +1665,9 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
         w = f[(j + 1) % 3]
       const a = v.toArray().join(),
         b = w.toArray().join()
-      assert.ok(Math.abs(v.x) > 4 && Math.abs(v.x) < 5.4 && v.z > 10.5 && v.z < 11.62)
+      if (f.some((q) => q.y < 1.4))
+        assert.ok(Math.abs(v.x) >= 4 && Math.abs(v.x) < 5.33 && v.z > 10.68 && v.z < 11.73)
+      else assert.ok(Math.abs(v.x) > 4 && Math.abs(v.x) < 5.4 && v.z > 10.5 && v.z < 11.62)
       const edge = a + '>' + b
       assert.ok(!edges.has(edge))
       edges.add(edge)
@@ -1658,7 +1677,8 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
   }
   for (const e of edges) assert.ok(edges.has(e.split('>').reverse().join('>')))
   const folds = [],
-    cases = []
+    cases = [],
+    skirts = []
   function component(key, vs) {
     const point = points.get(key)
     if (!point) return
@@ -1670,7 +1690,11 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
     const vs = []
     component(points.keys().next().value, vs)
     const bounds = new T.Box3().setFromPoints(vs)
-    if (bounds.min.y < 2) {
+    if (bounds.min.y < 1.4) {
+      assert.equal(vs.length, 12)
+      assert.ok(Math.abs(bounds.max.y - 1.42) < 0.001 && Math.abs(bounds.min.y - 1.3) < 0.001)
+      skirts.push(bounds)
+    } else if (bounds.min.y < 2) {
       assert.equal(vs.length, 16)
       assert.ok(Math.abs(bounds.max.y - 2.388) < 0.001 && Math.abs(bounds.min.y - 1.42) < 0.001)
       cases.push(bounds)
@@ -1679,6 +1703,7 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
       folds.push({ tip, toes: vs.filter((v) => v.y === bounds.min.y) })
     }
   }
+  assert.equal(skirts.length, 2)
   assert.equal(cases.length, 2)
   assert.equal(folds.length, 32)
   const ray = new T.Raycaster(),
@@ -1694,7 +1719,14 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
       assert.ok(
         hits.some((h) => h.object === mesh && Math.abs(h.point.y - 2.388) < 0.001 && h.point.y > v.y),
       )
-      assert.ok(hits.some((h) => h.object !== mesh && Math.abs(h.point.y - 1.42) < 0.001))
+      assert.ok(
+        hits.some(
+          (h) =>
+            (h.object === mesh || h.object.geometry.hasAttribute('cladding')) &&
+            h.face.normal.y > 0.99 &&
+            Math.abs(h.point.y - 1.42) < 0.001,
+        ),
+      )
     }
     if (tip.z < 11.3) continue
     const aim = tip.clone().add(new T.Vector3(0, -0.075, -0.02))
@@ -1711,6 +1743,60 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
   }
   assert.equal(grazing, 24)
 })
+test('A47152S · case hips, stepped nosings and tower skirts meet at the landing', () => {
+  const hall = build()
+  const hip = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const ray = new T.Raycaster()
+  const down = new T.Vector3(0, -1, 0)
+  function hit(x, y, z, d = down) {
+    ray.set(hall.localToWorld(new T.Vector3(x, y, z)), d)
+    return ray.intersectObjects(hall.children)[0]
+  }
+  for (const side of [-1, 1]) {
+    // A vertical through each sloping face hits above the 1.30 m base.
+    for (const [x, z] of [
+      [4.06, 11.1],
+      [5.26, 11.1],
+      [4.66, 11.66],
+    ]) {
+      const h = hit(side * x, 1.57, z)
+      assert.ok(h.object === hip && h.point.y > 1.34 && h.point.y < 1.38)
+      assert.ok(h.face.normal.y > 0.6 && h.face.normal.y < 0.8)
+      const b = hit(side * x, 1.309, z)
+      assert.ok(b.object === stone && Math.abs(b.point.y - 1.3) < 0.001)
+    }
+    // The inner edge of the straight pier buries the four nosings.
+    for (let k = 2; k <= 5; k++) {
+      const z = 12.12 - 0.28 * k
+      const cap = hit(side * 4.01, 1.25, z)
+      const inlay = cap.object.geometry.name === 'Pomone stair inlay' ? 0.002 : 0
+      assert.ok(Math.abs(cap.point.y - inlay - ((k + 1) * 1.42) / 9) < 0.001)
+      const across = new T.Vector3(side, 0, 0).transformDirection(hall.matrixWorld)
+      const sideHit = hit(side * 4, 1.05, z, across)
+      assert.ok(sideHit.object === stone && Math.abs(sideHit.distance - 0.015) < 0.001)
+    }
+    // Look back through the strip between case and wall. The darker
+    // course ends 24 cm above the landing, clear of the case.
+    const back = new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld)
+    for (const [x, z] of [
+      [2.93, 7.04],
+      [3.61, 10.4],
+      [4.66, 10.4],
+      [5.7, 10.4],
+      [6.67, 7.25],
+      [8.3, 4.45],
+    ]) {
+      for (const y of [1.64, 1.68]) {
+        const h = hit(side * x, y, z, back)
+        assert.equal(h.object, stone)
+        assert.equal(stone.geometry.attributes.cladding.getY(h.instanceId) > 0, y > 1.66)
+      }
+    }
+    assert.ok(Math.abs(hit(side * 4.66, 1.49, 10.38).point.y - 1.42) < 0.001)
+  }
+})
+
 test('A47152S · exposed shoulders of the two octagonal case crowns', () => {
   const hall = build(),
     m = matches.find((m) => m.id === 'A47152S')

@@ -4,11 +4,11 @@ import * as T from 'three'
 // physical coordinates. A sloping gangway is a shear of the same mesh.
 export function wireEdges(shape: T.BufferGeometry) {
   const p = shape.attributes.position
-  if (shape.index || p.count % 12 !== 0) throw Error('Expected non-indexed paired wire faces')
+  if (shape.index || p.count % 6 !== 0) throw Error('Expected non-indexed wire strips')
   const out = new Float32Array(p.count * 4)
-  // Each two-sided strip consists of four triangles sharing the diagonal.
-  const corners = [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]
-  for (let j = 0; j < p.count; j += 12) {
+  // Each strip consists of two triangles sharing the diagonal.
+  const corners = [0, 1, 2, 0, 2, 3]
+  for (let j = 0; j < p.count; j += 6) {
     const a = new T.Vector2(p.getX(j), p.getY(j))
     const b = new T.Vector2(p.getX(j + 1), p.getY(j + 1))
     const c = new T.Vector2(p.getX(j + 2), p.getY(j + 2))
@@ -30,6 +30,10 @@ export function wireEdges(shape: T.BufferGeometry) {
 // projected strip. Resolved wires retain an opaque centre.
 export function wireMaterial() {
   const mat = new T.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 0.8 })
+  // A physical strand has one optical depth from either face. Let the
+  // rasterizer handle both windings without duplicating geometry or passes.
+  mat.side = T.DoubleSide
+  mat.forceSinglePass = true
   mat.color.setScalar(0.73)
   const viewport = new T.Vector4()
   mat.onBeforeRender = (renderer) => {

@@ -299,9 +299,9 @@ ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * 
 # The stepped line and oblique crossing recur on the west side.
 # Positions under the glazing bars and planting are uncertain. Keep the
 # lighter seams subordinate to the outline. Leave quiet areas below.
-def window_panel(origin):
+def window_panel(layer, origin, west):
     def trace(points, width, coverage):
-        ImageDraw.Draw(turn).line(
+        ImageDraw.Draw(layer).line(
             [vertex(80 + .8 * x, origin + .8 * y) for x, y in points],
             fill=coverage, width=round(.8 * width * N), joint="curve",
         )
@@ -334,8 +334,9 @@ def window_panel(origin):
     # Shared turns surveyed on the two sill faces. The right tail
     # fades under the case crest, so its lower termination is inferred.
     trace([(-9, 114), (67, 100), (77.5, 88.5), (60, 59)], 1.45, 191)
-    trace([(109, 68), (130.5, 109)], 2, 228)
-    trace([(130.5, 109), (150, 101.5)], 2.45, 240)
+    trace([(109, 68), (130.5, 109)], 2 if west else 1.8, 228 if west else 216)
+    # The two exposures agree on a broader, darker upturn on the west.
+    trace([(130.5, 109), (150, 101.5)], 2.9 if west else 1.8, 248 if west else 214)
     trace([(150, 101.5), (166, 138)], 1.4, 175)
     trace([(41, 39), (104, 34)], 2.65, 248)
     trace([(104, 34), (107, 22.5)], 2, 235)
@@ -343,12 +344,24 @@ def window_panel(origin):
     trace([(-9, 84), (60, 59), (77.5, 88.5), (136, 51.5), (154, 69)], 2.55, 245)
 
 
+# Both breasts use the same tracing except for these two stroke weights.
+# Pack the west from columns 101–260 into 231–319 and 0–70. The 130-unit
+# shift equals 1.625 m on the 4 m sheet and 312 whole texels at export.
+other = turn.copy()
 for origin in [184, 184 - 320]:
-    window_panel(origin)
+    window_panel(turn, origin, False)
+    window_panel(other, origin, True)
+
 
 size = (768, 768)
 base = p.resize(size, Image.Resampling.LANCZOS)
 step = turn.resize(size, Image.Resampling.LANCZOS)
+# Copy after filtering so the internal seam on column zero stays continuous.
+# Keep the existing stair stroke at rows 116–171 in the 320-unit chart.
+second = other.resize(size, Image.Resampling.LANCZOS)
+for y0, y1 in [(0, 217), (436, 768)]:
+    step.paste(second.crop((243, y0, 456, y1)), (555, y0))
+    step.paste(second.crop((456, y0, 627, y1)), (0, y0))
 # Retain the existing shorter stair motif for all other tiles.
 for path in [
     [(92, 118), (109, 120)],

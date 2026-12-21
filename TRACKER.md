@@ -23,9 +23,23 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M70 · Next studies
+### M70 · Painted sills, stair glass, stone bases and Délices
 
-- [ ] Fit the hipped caps under both Pomone cases and the darker plinth behind them, preserving the riser endpoints, landing and corner contacts. Check the garden wall, which did not gain recall with the tower change.
+[Evidence and review](research/reviews/M70.md) · [Pomone](research/atlas/pomone.md#front-stair-towers) · [Boats](research/atlas/boats.md#windows-and-planter-fronts)
+
+- [x] P09. Compare both upturns in both exposures by level, width and location. Keep the two weights within a single mask and sample.
+- [x] Check aperture and reflection at all 14 stair panes, include both towers in the fixed return test and preserve first differences for diagnosis.
+- [x] I03. Compare suspended guard spacing and sag, locate the hanging return and check the two sides independently.
+- [ ] Verify on the M5 and public site. Check the new net independently of the older Amours panel.
+- [x] Fit the hipped caps under both Pomone cases and the darker plinth behind them, preserving the riser endpoints, landing and corner contacts.
+
+### M71 · Next studies
+
+- [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Test the sparse seating against the two May views, and the port rim glints and curtain texture from the Seine.
+- [ ] P09. Separate the scalloped ornament around x733–783 y1105–1132 from the much stronger zigzag at its right. Check the two exposures independently and keep the four marks on the eastern bevel.
+- [ ] P03. Test the apparent light cheek below the east band against the outer stone bearing. The dark lip starts at the right height but the supporting face may be low.
+
+- [ ] Check the garden wall, which did not gain recall with the tower change.
 - [ ] Check the beaded corner of the gallery visible at far left in both October scans. Constrain it against the June tree, September view, published plan and the doors into the garden.
 - [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.
@@ -46,7 +60,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P04 and P08. Seat the metal strips on the upper panes, check the repeated folds from three directions and identify the unexplained eastern glint. Compare two October exposures and a section through the staircase.
 - [x] Recover front precision and recall. Test the pedestal geometry against published plans and oblique views. Challenge the height of the rear plinth separately.
 - [x] Recheck the new lighting volumes, painted surfaces and 30 frozen returns. Check all ten frames and measure the stroke position as well as strength.
-- [ ] Publish and retest all M69 links, gallery, desktop and touch departures. Maintain the performance gates.
+- [x] [Published M69](https://github.com/simonlast/paris-exposition/actions/runs/50773502490). All 21 public shares and 20 desktop and touch departures passed. Split GPU performance remains open.
 
 ### M68 · Painted panels, windows and fittings at Pomone
 

@@ -22,6 +22,7 @@ import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/p
 import { reflectedRow } from './renderer/detail'
 import { deck, westAxis } from './model'
 import { delzaFrame } from './drapery'
+import { pomoneReceiver } from './walkProbes.ts'
 
 export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', import.meta.url))) {
   const loader = new T.TextureLoader()
@@ -294,13 +295,11 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   floorSky(bank, aisleSky, aisleChart)
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
-    pomone: showcase(34.812, 105.652, {
+    pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
       blur: 0.89,
       fade: true,
-      // The entrance and the transom share one cube. Include the top
-      // corners at ±2.67 m, y=8.55 even if a crop excludes the door.
-      receiver: new T.Sphere(new T.Vector3(34.812, 5, 105.652), 4.9),
+      receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),

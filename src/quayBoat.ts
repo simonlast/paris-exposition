@@ -100,17 +100,45 @@ function canopy() {
   return g
 }
 
-// Four short chords per span retain the sag of the upper line. Make the
-// wirework a single cached part so every cable needn't be a separate box.
-function line(sag: number) {
-  const curve = new T.QuadraticBezierCurve3(
-    new T.Vector3(-0.5, 0, 0),
+// Use six chords on the long inboard spans. Retain four on the
+// shorter spans on the opposite side.
+const netChords = 6
+function cord(sag: number, pitch = 1) {
+  return new T.QuadraticBezierCurve3(
+    new T.Vector3(-pitch / 2, 0, 0),
     new T.Vector3(0, -sag * 2, 0),
-    new T.Vector3(0.5, 0, 0),
+    new T.Vector3(pitch / 2, 0, 0),
   )
-  return new T.TubeGeometry(curve, sag ? 4 : 1, 0.013, 4, false)
+}
+function line(sag: number) {
+  return new T.TubeGeometry(cord(sag), 4, 0.013, 4, false)
 }
 function rails(left: number, right: number, z: number, y: number, rope: boolean) {
+  if (rope && z > 0) {
+    // A73765X. Two port pitches from x606 to 1173, then three from
+    // x1200 to 1875. Continue the first spacing beyond the left crop.
+    // The short closing span preserves the existing gangway station.
+    const posts = [left, -11, -7, -3, 1, 5, 11, right]
+    for (const x of posts) box(x, y, z, 0.053, 0.99, 0.053, milk)
+    const spans = posts.slice(1).map((end, i) => {
+      const pitch = end - posts[i]
+      const curve = cord(pitch * 0.04, pitch)
+      return { curve, center: posts[i] + pitch / 2 }
+    })
+    // True 13 mm radius on unequal spans. Both lines share the same part.
+    const cords = () => {
+      const g = mergeGeometries(
+        spans.map(({ curve, center }) =>
+          new T.TubeGeometry(curve, netChords, 0.013, 4, false).translate(center, 0, 0),
+        ),
+      )
+      g.name = 'Délices cords'
+      return g
+    }
+    for (const h of [0.48, 0.91]) relief('delices-cords', cords, 0, y + h, z, 1, 1, 1, milk)
+    relief('delices-net', () => meshGuard(0, spans), 0, y + 0.48, z, 1, 1, 1, 0xe4dcc8)
+    return
+  }
   const n = Math.round((right - left) / 2.7),
     pitch = (right - left) / n
   for (let j = 0; j <= n; j++) {
@@ -118,8 +146,13 @@ function rails(left: number, right: number, z: number, y: number, rope: boolean)
     box(x, y, z, 0.053, 0.99, 0.053, milk)
     if (j < n) {
       for (const h of [0.48, 0.91]) {
-        const sag = rope ? 0.15 : 0
-        relief('boat-line' + sag, () => line(sag), x + pitch / 2, y + h, z, pitch, 1, 1, milk)
+        if (rope) relief('boat-line0.15', () => line(0.15), x + pitch / 2, y + h, z, pitch, 1, 1, milk)
+        else {
+          // Straight four-sided rails share the box batch. Turn the square
+          // section a quarter of a right angle to preserve the 13 mm radius.
+          const d = 0.013 * Math.SQRT2
+          box(x + pitch / 2, y + h - d / 2, z, pitch, d, d, milk, 0, Math.PI / 4)
+        }
       }
     }
   }
@@ -255,16 +288,39 @@ function trellis() {
   return panel(v, 'amours-trellis')
 }
 
-// Guard net stretched between the two rails, with the narrow opening
-// above it. A47104S x1246–1462, y739–977. Two faces share one plane.
-function meshGuard(rise = 0) {
+// A47104S x1246–1462 y739–977. A rigid guard for Amours and the
+// inclined access paths. A73765X x610–1165 y1210–1315 shows a hanging
+// mesh instead on the quay side of Délices. Use the exact chords
+// of the rope and interpolate between them to anchor every strand.
+function meshGuard(rise = 0, spans?: { curve: T.QuadraticBezierCurve3; center: number }[]) {
   const v: number[] = []
-  function wire(x: number, y: number, w: number, h: number, z: number) {
+  function wire(x: number, y: number, w: number, h: number, z: number, drop = 0) {
     const a = [x, y, z],
-      b = [x + w, y, z],
-      c = [x + w, y + h, z],
+      b = [x + w, y + drop, z],
+      c = [x + w, y + drop + h, z],
       d = [x, y + h, z]
-    v.push(...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c)
+    v.push(...a, ...b, ...c, ...a, ...c, ...d)
+  }
+  if (spans) {
+    for (const { curve, center } of spans) {
+      const path = curve.getSpacedPoints(netChords)
+      const cells = Math.round((curve.v2.x - curve.v0.x) / 0.057)
+      for (let i = 1; i < cells; i++) {
+        const x = T.MathUtils.lerp(curve.v0.x, curve.v2.x, i / cells)
+        const k = path.findIndex((p) => p.x >= x)
+        const a = path[k - 1],
+          b = path[k]
+        const y = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)
+        wire(center + x - 0.0025, y, 0.005, 0.43, 0)
+      }
+      for (let j = 1; j < path.length; j++) {
+        const a = path[j - 1],
+          b = path[j]
+        for (let k = 1; k < 7; k++)
+          wire(center + a.x, a.y + (k * 0.43) / 7 - 0.0025, b.x - a.x, 0.005, 0.002, b.y - a.y)
+      }
+    }
+    return wireEdges(panel(v, 'Délices net'))
   }
   for (let i = 1; i < 34; i++) wire(i / 34 - 0.001, 0, 0.002, 0.611, 0)
   for (let i = 1; i < 13; i++) wire(0, (i * 0.611) / 13, 1, 0.005, 0.002)
@@ -567,7 +623,35 @@ function delicesSkin(deck: number) {
     }
     const edge = side > 0 ? 13.71 : 15
     part(new T.BoxGeometry(edge + 14.95, 0.296, 0.32), 0, (edge - 14.95) / 2, deck + 0.102, 2.51, side)
+    // Round off the exposed edge below the frieze. Leave a clear
+    // walkway where the shore side terminates at the sloping bridge.
+    const stop = side > 0 ? 13.65 : 14.99
+    const bead = new T.CylinderGeometry(0.068, 0.068, stop + 14.95, 10).rotateZ(Math.PI / 2)
+    part(bead, 1, (stop - 14.95) / 2, deck - 0.075, 2.55, side)
   }
+  // A73765X x1265–1308 y1360–1590. A dark hanging return crosses
+  // the first divider on the quay side only. Its purpose is unresolved.
+  const hook = new T.CatmullRomCurve3([
+    new T.Vector3(5.075, 2.76, 2.6),
+    new T.Vector3(5.075, 2.76, 2.68),
+    new T.Vector3(5.075, 2.7, 2.745),
+    new T.Vector3(5.075, 2.49, 2.745),
+    new T.Vector3(5.085, 1.5, 2.7),
+    new T.Vector3(5.125, 1.36, 2.7),
+    new T.Vector3(5.235, 1.32, 2.7),
+    new T.Vector3(5.365, 1.375, 2.7),
+    new T.Vector3(5.39, 1.49, 2.7),
+  ])
+  const section = new T.Shape()
+  section.absarc(0, 0, 0.04, 0, 2 * Math.PI, false)
+  const pendant = new T.ExtrudeGeometry(section, {
+    extrudePath: hook,
+    steps: 27,
+    curveSegments: 4,
+    bevelEnabled: false,
+  })
+  pendant.deleteAttribute('uv')
+  part(mergeVertices(pendant), 2, 0, 0, 0, 1)
   const g = new T.BufferGeometry()
   g.name = 'Délices paint'
   g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
@@ -1146,12 +1230,15 @@ function terrace(y: number, white: boolean) {
           [-9, 84, 199],
         ]
     cafe(x, y, z, paint, outboard[setting])
+    // The chairs above the near trough in A73765X are lighter than
+    // the outboard row. Their warm grey paint is an estimate.
+    const nearPaint = white ? (j % 3 ? iron : navy) : 0x908f83
     const inside = white ? x - 0.46 : 12.29 - j * 5.08
     cafe(
       inside,
       y,
       1.03,
-      j % 3 ? iron : navy,
+      nearPaint,
       [
         [15, 107, 185],
         [37, 159],
@@ -1323,13 +1410,24 @@ export function quayBoat(p: Place) {
       }
     }
     if (red) {
-      // Paired pale moorings on the quay-facing side in A73765X.
-      // Attachments below the coping are lost behind it in the photograph.
+      // A73765X, x1354–1365. Two fine strands right of the bent return
+      // drop to different heights above the first circular light.
+      beam(5.888, 2.495, 2.598, 5.932, 2.425, 2.651, 0.021, 0.021, 0xb49a69)
+      for (const [x, h] of [
+        [5.916, 2.1],
+        [5.956, 1.87],
+      ]) {
+        const bend = x - 0.007
+        beam(5.932, 2.431, 2.651, bend, 2.385, 2.656, 0.017, 0.017, 0xb49a69)
+        beam(bend, 2.392, 2.656, x, h, 2.65, 0.017, 0.017, 0xb49a69)
+      }
+      // Other lines disappear behind the quay. Keep the assumed stations
+      // but seat the bollards on the 2.27 m coping and pass over its lip.
       for (const x of [8.7, 10.7]) {
         const point = (t: number) =>
-          [x + 2.6 * t, deck - 0.15 - 0.27 * t - 0.5 * t * (1 - t), 2.54 + (end - 2.54) * t] as const
+          [x + 2.6 * t, deck - 0.1 - 0.105 * t - 0.26 * t * (1 - t), 2.59 + (end - 2.59) * t] as const
         for (let k = 0; k < 6; k++) beam(...point(k / 6), ...point((k + 1) / 6), 0.032, 0.032, 0xd0b997)
-        drum(x + 2.6, 2.06, end, 0.09, 0.21, iron, 12)
+        drum(x + 2.6, 2.26, end, 0.09, 0.21, iron, 12)
       }
     }
     if (blue) {
