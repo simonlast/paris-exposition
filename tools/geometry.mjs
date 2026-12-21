@@ -196,17 +196,17 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 64_000_000,
-    'District storage exceeds 64 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 150_000_000,
+    'District storage exceeds 150 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 63_000_000, 'District attribute uploads exceed 63 MB')
+  assert.ok(assembled.upload <= 150_000_000, 'District attribute uploads exceed 150 MB')
   assert.ok(
-    intermediates > 0 && intermediates <= 19_000_000,
-    'Check geometry construction against the 19 MB intermediate budget',
+    intermediates > 0 && intermediates <= 50_000_000,
+    'Check geometry construction against the 50 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
-    district.bytes > 0 && district.bytes <= 40000000,
+    district.bytes > 0 && district.bytes <= 125_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')

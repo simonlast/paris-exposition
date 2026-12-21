@@ -204,7 +204,7 @@ Run `npm run test:rail` to rotate the camera in 0.4 pixel steps at a fixed time.
 
 `npm run amours` and `npm run fascia` rebuild local sky visibility for the boat and Lina Mouton from their own geometry. The shared planar sampler integrates projected solid angle. The receiver, occluder positions and sampling parameters are embedded in the PNG signature. Recheck the landing window boundary on both sides when changing the boat. Its two strips share a 100 texel per metre scale and their 3136 texel offset is divisible by 64.
 
-The full district memory check measures retained backing stores, possible uploads by attribute identity and intermediate geometry allocations. The last number is cumulative, independent of garbage collection. It excludes unattached scratch arrays, texture storage, driver allocations and framebuffer memory. Use it to catch construction regressions, not to estimate a device's memory ceiling.
+The full district memory check measures retained backing stores, possible uploads by attribute identity and intermediate geometry allocations. The last number is cumulative, independent of garbage collection. It excludes unattached scratch arrays, texture storage, driver allocations and framebuffer memory. Use it to catch construction regressions, not to estimate a device's memory ceiling. The realism push raised the assembled ceilings from 63 and 64 MB to 150 MB, the district share from 40 to 125 MB and intermediates from 19 to 50 MB. The old values sat just above the M95 scene and were not device limits.
 
 ### Fixed-light shop reflections
 
