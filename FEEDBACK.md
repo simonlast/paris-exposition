@@ -80,6 +80,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
 | B01 | Street lamp looks extremely simple. | Inspect the foot, shaft section, arms, attachments, caps, glazing and pendants at full resolution. | In progress |
+| B07 | The two lights beside Britain hang at unnaturally different heights. Fitting their projected positions may have distorted the object. | Reconstruct identical opposed fittings on one level with depth from perspective. Inspect broadside and measure both globes, shade rims and suspension pins in A45534. | In progress |
 | B02 | The entrance is broadly credible but lacks the fine detail of the original arch. | Check reveals, edges, joints, grilles, borders and hardware from both sides. | Open |
 | B03 | The blue and brown circular details read as arbitrary shapes. | Identify what each roundel depicted from archival close views or makers’ records. Check individual designs at walking distance. | Open |
 | B04 | The open doorway looks empty. | Reconstruct what was visible beyond the threshold from the entrance sight line. Verify furnishings against interior photos or a plan. | Open |
@@ -97,6 +98,20 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | A05 | Stylized wire lettering appears inside the shop. The user reads the shop name on or immediately behind the door glass. | Rectify both door leaves. Test mounting on the front and back surfaces against reflections and occlusion. Retain the uncertainty about depth. | Open |
 | A06 | The shop interior needs fully realized objects. | Build an inventory of visible contents, supports and scale, separate from the cases. | Open |
 | A07 | The window cabinets and their contents need close-up detail and beauty. | Resolve silhouettes, materials, bases, spacing, contact and visibility of objects through the three cases. | Open |
+
+## Walk experiments and fresh finishes
+
+The [current plan](PLAN.md) incorporates the user’s experiments on 5d6569a. Test each against M49. Keep experimental observations distinct from measurements reproduced in this repository.
+
+| ID | Feedback | Check | State |
+| --- | --- | --- | --- |
+| W01 | Avoid teal, mirror-like water. Explore a more turbid olive-brown Seine with broken highlights. | Separate sediment tint from short waves, test intermediate and doubled slope and inspect under-bridge darkness, moving glints and distant aliasing. | In progress |
+| W02 | Make scale and walking pace convincing. | Retain 1.45 m/s, test acceleration and braking, optional restrained head motion, reduced motion, fast speed and eye height independently. Preserve archive poses. | In progress |
+| W03 | The exhibition buildings should look fairly new. Keep weathering light. | Start with subtle fresh finish variation and crisp edges at Britain. Reject conspicuous ageing, blanket grime or manufactured-looking drip patterns. Verify the shops separately. | Open |
+| W04 | Evaluate photographic response across all ten pairs. | Compare Neutral at matched midtones, measure contrast and clipping, then test a separate very faint glare treatment. Keep the walk sharp. | Open |
+| W05 | Lush foliage and credible moving cloth remain priorities. | Carry F01, G06 and H15 together through the summer wind and lighting checks. | In progress |
+
+Sound is out of scope for this pass. No visitors or focus blur. A future optical study would need to distinguish the glazing, the transmitted display and the reflected scene.
 
 ## Earlier feedback still relevant
 

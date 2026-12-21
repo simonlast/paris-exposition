@@ -6,9 +6,42 @@
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
 
+### Ten-scene queue · 0 of 10 accepted
+
+[Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.
+
+| Photograph | Issues | Next check | Gate |
+| --- | --- | --- | --- |
+| [A47195](public/photos/full/A47195.jpg) · L’Acropole | A01–07, G01–05, H02 | Check the door wire attachment against the glass and trace panel edges | Open |
+| [A45530](public/photos/full/A45530.jpg) · DELZA | D01–08, G01–06, H01–06, H09 | Compare D08 across both plates and inspect the angled door seam | Open |
+| [A47154](public/photos/full/A47154.jpg) · Lina Mouton | L01–02, G01–07, D08, H02 | Inspect H4b from the side and check figure silhouettes | Open |
+| [751](public/photos/full/751.jpg) · Western quay | Q01–07, H08, H12 | Check Q03 against native face and scroll crops and Q06 against the far bank | Open |
+| [A73764X](public/photos/full/A73764X.jpg) · Invalides | I01–03, F01, Q05 | Inventory hulls and suspended objects by waterline | Open |
+| [A47102S](public/photos/full/A47102S.jpg) · Primavera | P01–02, P07, F01 | Overlay dome edge and canopy at native scale | Open |
+| [A47152S](public/photos/full/A47152S.jpg) · Pomone front | P03–05, P07–08, F01 | Check the eye above E at three scales against two exposures | Open |
+| [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, F01 | Compare spiral crossings and light through the crown | Open |
+| [A45534](public/photos/full/A45534.jpg) · Britain front | B01–07, F01 | Test equal lamp heads in depth from the plate and broadside | Open |
+| [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
+
+### M50 · Britain lamp and pavilion trees
+
+- [ ] Solve a shared lamp height and identical fittings in depth. Check the sky silhouette and a perpendicular inspection. Add a physical regression test independent of the registered camera.
+- [ ] Test redistributed shoots on the Pomone garden and Primavera. Check the river, bare gaps, approach motion and geometry costs.
+- [ ] Continue Pomone inner floral shapes, western quay evidence and the Rue des Boutiques detail queue independently. Hold any experiment that loses convincing detail in another view.
+
 ### Machine target
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
+
+### [Supporting experiments alongside scene work](PLAN.md#supporting-experiments-alongside-scene-work)
+
+The pavilions should look freshly finished. Keep newly finished surfaces crisp. Use a warm summer afternoon for the walk and the original optics for registered cameras. Keep sound, visitors and focus effects deferred.
+
+- [ ] **W01** · Separate the Seine’s body colour from wave slope and compare the combined effect with Rol 751, Invalides and a moving camera. Investigate the avenue and sustained mirror cost at the shipping pixel density.
+- [ ] **W02** · Compare stop distance, fast pace, optional footfall movement and eye height in independent trials. Preserve controls, accessible motion settings and camera registration.
+- [ ] **W03** · Judge the British pavilion first. Try subtle new plaster and stone finishes in sun and shade. Add very slight exposure variation only where justified. Verify the same material controls reach baked shop surfaces.
+- [ ] **W04** · Compare Neutral with the current response across all ten views, then test glare independently. Check colour, edge fidelity and cost.
+- [ ] **W05** · Check canopy silhouette, sky holes, leaf detail and motion across the four districts. Coordinate banner motion and keep archive renders repeatable.
 
 ### M49 · Resolve what belongs on the glass and the riverbank
 

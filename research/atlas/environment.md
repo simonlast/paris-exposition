@@ -19,3 +19,9 @@ For canopy structure compare [A73764X](../../public/photos/full/A73764X.jpg), [A
 Test separately how the crown branches, how light transmits through individual leaves, and whether distant filtering preserves the projected amount of canopy as the camera moves. Avoid scaling up identical quads to cover holes. Keep stable attachments from wood to stem to leaf. Check overlapping transparent fragments, shadow coverage and actual GPU time before trading geometry for cutouts. Record failed trials even when one view improves.
 
 Use the same sky and crown regions for each trial. Compare bright gaps relative to local sky and canopy after equal blur, then examine the silhouette, clump spacing and near-leaf shape at full resolution. A bright fraction can match despite a repeated triangular gap. Inspect in motion for disappearing edges, synchronized wind and distant shimmer.
+
+### Material condition
+
+For the [fresh finishes study](../../PLAN.md), compare Britain's front with its return before changing the district. The temporary pavilions should read as recently completed. Resolve the material, thickness, grain, joints and edge light first. Do not infer dirt from a dark recess alone. A high-frequency mark repeated at exactly the same scale on every surface is unlikely to be wear. Keep the masonry of the permanent bridge independent. Conditions inferred from a single early colour process have lower confidence than shapes repeated across exposures.
+
+On the Seine, Rol 751 constrains the pattern and brightness of broken reflections. A73764X is a second control for the apparent colour under different light. An olive sediment tint is an artistic interpretation pending those checks.
