@@ -43,32 +43,22 @@ export function registration(sun: T.Vector3) {
   return { rotation, slope }
 }
 
-export function skyDome(scene: T.Scene, panorama: T.Texture, air: ReturnType<typeof airLight>) {
-  const uniforms = {
+// Direct sky and reflected sky must share the same sun alignment and cloud
+// phase. Keep this per scene so a second renderer cannot move the first.
+export function skyChart(panorama: T.Texture) {
+  return {
     panorama: { value: panorama },
-    ...air.uniforms,
     phase: { value: new T.Vector2() },
     registration: { value: new T.Vector2() },
   }
-  const dome = new T.Mesh(
-    new T.SphereGeometry(1, 32, 16),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      uniforms,
-      vertexShader: `varying vec3 dir;
-     void main(){
-       dir=position;
-       vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
-       gl_Position=clip.xyww;
-     }`,
-      fragmentShader: `varying vec3 dir;
-   uniform sampler2D panorama;
-   ${air.horizonGLSL}
-   uniform vec2 phase,registration;
+}
 
-   void main(){
-     vec3 d=normalize(dir);
+// airLight supplies the horizon, solar direction and cloud cover. The dome
+// uses screen derivatives. Glossy receivers supply their angular filter.
+export const skyRadiance = `
+   uniform sampler2D panorama;
+   uniform vec2 phase,registration;
+   vec3 skyRadiance(vec3 d,float level){
      float cosine=clamp(dot(d,solarDirection),0.,1.);
      // At cloud height an equal horizontal displacement subtends a
      // smaller angle towards the horizon. Leave the solar core stationary.
@@ -82,7 +72,7 @@ export function skyDome(scene: T.Scene, panorama: T.Texture, air: ReturnType<typ
      // Shortest derivatives across the longitude seam.
      vec2 dx=dFdx(uv),dy=dFdy(uv);
      dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5);
-     vec3 plate=textureGrad(panorama,uv,dx,dy).rgb;
+     vec3 plate=level<0. ? textureGrad(panorama,uv,dx,dy).rgb : textureLod(panorama,uv,level).rgb;
      float l=dot(plate,vec3(.2126,.7152,.0722));
      vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.14,1.205,1.277);
      float glare=.11*pow(cosine,12.)+.38*pow(cosine,350.);
@@ -92,6 +82,34 @@ export function skyDome(scene: T.Scene, panorama: T.Texture, air: ReturnType<typ
      sky=mix(horizon,sky,smoothstep(.0,.234,d.y));
      vec3 veil=mix(vec3(.75,.798,.851),vec3(.93,.867,.772),smoothstep(.75,.98,solarDirection.x));
      sky=mix(sky,veil,cloudCover);
+     return sky;
+   }
+`
+
+export function skyDome(
+  scene: T.Scene,
+  chart: ReturnType<typeof skyChart>,
+  air: ReturnType<typeof airLight>,
+) {
+  const uniforms = { ...chart, ...air.uniforms }
+  const panorama = chart.panorama.value
+  const dome = new T.Mesh(
+    new T.SphereGeometry(1, 32, 16),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `varying vec3 dir;
+     void main(){
+       dir=position;
+       vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+       gl_Position=clip.xyww;
+     }`,
+      fragmentShader: `varying vec3 dir;
+   ${air.horizonGLSL}
+   ${skyRadiance}
+   void main(){
+     vec3 sky=skyRadiance(normalize(dir),-1.);
      gl_FragColor=vec4(sky,1.);
      #include <colorspace_fragment>
    }`,

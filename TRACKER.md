@@ -117,15 +117,30 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Dining room](research/reviews/M77-dining.md) · [Painted returns](research/reviews/M77-turns.md) · [Bridge lip](research/bridge-survey/cartouche/apron.md)
 - [x] Record A45572S in Future comparisons. Check the archive search, credit, source, full scan and checksum.
-- [ ] Record final costs, check the deployment and verify each shared camera on Pages.
+- [x] [M77 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50817658789). 23 named links, both grid widths, 20 departures and the full A45572S checksum verified. [Timing exceptions](research/reviews/M77.md#local-verification) remain.
 
-### M78 · Next checks
+### M78 · Gallery relief, reflected sky and western shield
+
+[Measurements and critique](research/reviews/M78.md)
+
+- [x] P09. Separate sky drift from the surrounding masonry and test the frame against the reflected ray. Keep the distant view and oblique error open.
+- [x] P06. Check one pier independently in June, September and October. Build its five red courses, curved soffit, flower sprays and paired eyes. Test one shared mesh across seven placements.
+- [x] Q03. Refit the hull, blade shoulders, lower strakes and gaps from two modern angles. Test stern and collar depth and rebuild both sets of metal.
+- [x] Measure the close walk past the gallery and a grazing arc past the dining wing. Test the shared-budget change under real M5 input.
+- [x] Test alternative instance buffers in 12 fresh construction pairs. Keep the current kit. A shorter transfer showed no clear end-to-end win.
+- [ ] Verify the 25 public links against the deployed commit. [Startup and contact costs](research/reviews/M78.md#local-verification) remain open.
+
+### M79 · Whole-view checks and surviving details
+
+- [ ] Q01–07. Check the largest visible differences in 751 against a second exposure. Maintain an independent record of the appearance of the bridge during installation.
+- [ ] A01–07. Check sightlines and lettering at the centre of A47195 and reflected luminance of the two cabinets.
+- [ ] D01–08. Check the arch underside and the angled glazing at both the June camera and standing height. Locate the largest residuals across the complete view.
 
 - [ ] P09. Look at the dining glazing from both ends. Verify the actual sky and building reflection in the plane of the pane. Check the upper dots and the lettering against both exposures.
 - [ ] P06. Reconcile [2.20 m clear passage](research/atlas/pomone.md#cadé-and-the-garden-gallery) with both obliques, bench, pier flank and window. Check the five grooves and rounded soffit.
 - [ ] P06. Measure the segmented fitting against the hard jamb and soffit edge. Investigate the separate bright stripes at the first case. Check October visibility before changing the header.
 - [ ] Q03. Refine the open curls against the fan, knot under the oars and ridges near their roots. Resolve the pale triangular gap.
-- [ ] Test alternatives to per-instance transform allocation in the city. Keep cold and repeated construction measurements separate.
+- [ ] Keep the full avenue, city startup and separate GPU costs open. The z=13 replay alone did not reproduce the prior slowdown.
 
 ### Continuing studies
 

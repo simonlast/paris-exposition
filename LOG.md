@@ -1598,3 +1598,17 @@ M77 · [Downstream shield](research/bridge-survey/cartouche/apron.md). Fitting t
 M77 · [Independent critique and timings](research/reviews/M77.md). The two-loop quay pack saved 6.7 ms in cold Chrome. Twelve of fourteen walks passed initially. Two of six avenue repeats still missed. Keep the misses and look for a shared cause across directions before touching shadow policy. The final ten fixed captures matched exactly after adding the second archive source.
 
 M77 · [Cadé, September 1925](research/atlas/pomone.md#cadé-and-the-garden-gallery) gives a passage width that disagrees with the model by about 84 cm. Thickening just the pier hides the stripe in the next window. Fit both boundaries to the obliques and account for the bench. The painted pavilion and the lacquered gallery need separate material decisions.
+
+M78 · [M77 deployment](https://github.com/simonlast/paris-exposition/actions/runs/50817658789). Verified commit 61e645299af6 at all 23 shared positions, 20 archive departures and desktop and touch grids. The public A45572S bytes matched the original.
+
+M78 · [Window trials](research/reviews/M78-window.md). A plausible average masked the fact that the lower panes were much too dark. Compare upper, lower and rail separately. The cube at the opposite entrance looked through solid masonry. Bake just the outward field, separate the active sky and reproject from the Ganterie corner. Comparing each bar with actual rays caught a lower-edge versus centre error. Transparent WebP pixels retained arbitrary RGB. Zero them, save with exact preservation and check decoded bytes.
+
+M78 · The field packer ran locally but stalled in the redirected batch. macOS sampling showed Python waiting in readall on the input pipe. A temporary raw file removed that dependency. Three fresh redirected checks produced exactly the same 23,250 bytes. Keep a failing batch log when replacing the failing step.
+
+M78 · [Gallery](research/reviews/M78-gallery.md). Broadening the pier exposed how little the original bosses resembled the photograph. Three close viewpoints separated the shelf, drops and spirals. A dense shared capital and conservative visibility trimming earned a measured budget of their own. The rear benchmark of 2.20 m remains unresolved. A longer model support hides the background that the September image actually shows.
+
+M78 · [Ship](research/bridge-survey/cartouche/apron.md#raised-oar-collars-and-the-aft-turn). Raising the shoulders first appeared to require more geometry. A six-sided cap with no centre vertex and simpler sections on the thinnest bands paid for the new ridges. Retain the interior checks because the historical outline barely changes.
+
+M78 · Three shifted avenue runs began at z=13. The 99 intervals in the previously slow band were all under 16.67 ms, despite similar draw counts. Look for queue and submission history before attributing the anomaly to one shadow refresh. Changing the kit for typed matrix writes shortened transfer by 2.86 ms but cold architecture improved by 0.04 ms and won only six of twelve pairs. Keep the existing implementation.
+
+M78 · [Verification](research/reviews/M78.md#local-verification). Serial showcase passed after a local module fetch failed during concurrent checks. Keep one browser job at a time for timing and isolation. All 14 motion routes passed with zero late callbacks. The complete passage passed three times, but cold city missed 100 ms in three component runs and contact exceeded 5 ms twice. Keep these open and preserve the separate measurements.

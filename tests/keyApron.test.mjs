@@ -89,3 +89,49 @@ test('The two raised strands across the prow remain separate in both projections
     assert.ok(Math.abs(bands[1].end - v) < 12)
   }
 })
+
+test('The four visible collars and the afterbody stand clear of the recessed shield field', () => {
+  // Small details are resolved in b2 and c10 only. Sample the two
+  // native rays independently rather than adjusting either camera.
+  for (const [shot, collars, stern] of [
+    [
+      front,
+      [
+        [240, 302],
+        [321, 300],
+        [364, 302],
+        [477, 291],
+      ],
+      [
+        [526, 278],
+        [534, 283],
+        [562, 269],
+        [553, 272],
+      ],
+    ],
+    [
+      oblique,
+      [
+        [472, 333],
+        [566, 344],
+        [605, 345],
+        [727, 340],
+      ],
+      [
+        [770, 331],
+        [776, 333],
+        [786, 341],
+        [808, 334],
+      ],
+    ],
+  ]) {
+    for (const [u, v] of collars) {
+      const hit = shot(u, v)
+      assert.ok(hit.gilt && hit.depth > 0.91, 'Oar collar at ' + [u, v])
+    }
+    for (const [u, v] of stern) {
+      const hit = shot(u, v)
+      assert.ok(hit.gilt && hit.depth > 0.79, 'Exposed backing at ' + [u, v])
+    }
+  }
+})

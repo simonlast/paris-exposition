@@ -27,6 +27,7 @@ function casting() {
   }
   function loft(rows: Site[][], c: number, convexEnds = false) {
     const sides = rows[0].length
+    if (convexEnds && sides !== 6) throw Error('Compact caps require six-sided sections')
     let start = vertices.length / 3
     for (const row of rows) {
       const next = vertices.length / 3
@@ -41,7 +42,7 @@ function casting() {
     for (const end of [0, rows.length - 1]) {
       const first = start - (rows.length - 1 - end) * sides
       if (convexEnds) {
-        // The six-sided leaves have planar, convex ends. Alternating
+        // The six-sided leaves and short sweeps have convex ends. Alternating
         // diagonals close them without introducing a centre vertex.
         for (const [a, b, d] of [
           [0, 1, 5],
@@ -63,7 +64,7 @@ function casting() {
       }
     }
   }
-  function sweep(path: Knot[], c: number, n = 8) {
+  function sweep(path: Knot[], c: number, n = 8, compact = false) {
     loft(
       path.map(([u, y, w, r, d = r], i) => {
         const a = path[Math.max(0, i - 1)],
@@ -75,6 +76,7 @@ function casting() {
         })
       }),
       c,
+      compact,
     )
   }
   // The two frontal traces run clockwise. Rows extend from the
@@ -194,6 +196,7 @@ function mount({ sweep, panel, loft }: Studio) {
         ]),
       edge,
       6,
+      true,
     )
     sweep(
       [
@@ -285,10 +288,10 @@ function mount({ sweep, panel, loft }: Studio) {
   // the oars, then a curling edge under the stern, appear in b2 and c10.
   // Station, upper edge, lower edge, depth at the lip, roll advance.
   const lip = [
-    [1.618, 1.124, 0.984, 0.722, 0.027],
-    [1.678, 1.097, 0.987, 0.764, 0.036],
-    [1.735, 1.07, 0.921, 0.811, 0.035],
-    [1.818, 1.038, 0.89, 0.817, 0.062],
+    [1.618, 1.177, 0.985, 0.783, 0.046],
+    [1.678, 1.111, 0.987, 0.786, 0.059],
+    [1.735, 1.102, 0.921, 0.811, 0.047],
+    [1.818, 1.066, 0.89, 0.817, 0.062],
     [1.911, 1.024, 0.856, 0.818, 0.042],
     [2.06, 1.014, 0.841, 0.84, 0.039],
     [2.11, 0.966, 0.887, 0.81, 0.024],
@@ -299,10 +302,10 @@ function mount({ sweep, panel, loft }: Studio) {
     [2.472, 1.014, 0.849, 0.807, 0.047],
     [2.578, 1.04, 0.824, 0.792, 0.038],
     [2.678, 1.104, 0.921, 0.766, 0.05],
-    [2.753, 1.126, 0.957, 0.79, 0.081],
-    [2.803, 1.156, 0.998, 0.813, 0.097],
-    [2.888, 1.127, 1.013, 0.726, 0.057],
-    [2.943, 1.082, 1.036, 0.663, 0.036],
+    [2.753, 1.151, 0.957, 0.846, 0.049],
+    [2.803, 1.169, 0.988, 0.852, 0.068],
+    [2.888, 1.149, 1.013, 0.819, 0.065],
+    [2.955, 1.126, 1.019, 0.801, 0.04],
   ]
   loft(
     lip.map(([z, top, bottom, d, r]): Site[] => {
@@ -322,20 +325,20 @@ function mount({ sweep, panel, loft }: Studio) {
   // Broken edges roll over small recessed mouths. The hidden
   // backs sink into the swept lip rather than end on the surface.
   for (const [z, y, w, s] of [
-    [1.842, 0.921, 0.828, 0.81],
-    [2.046, 0.863, 0.822, 1.11],
-    [2.31, 0.841, 0.841, 1.01],
-    [2.592, 0.901, 0.763, 0.91],
+    [1.84, 0.936, 0.828, 0.94],
+    [2.046, 0.863, 0.822, 1.15],
+    [2.306, 0.855, 0.841, 1.11],
+    [2.536, 0.884, 0.792, 0.81],
   ]) {
     sweep(
       [
         [z - 0.132 * s, y + 0.059 * s, w - 0.037, 0.025],
         [z - 0.063 * s, y + 0.038 * s, w + 0.012, 0.041 * s],
-        [z + 0.003 * s, y + 0.04 * s, w + 0.026, 0.046 * s],
-        [z + 0.05 * s, y + 0.018 * s, w + 0.05, 0.042 * s],
-        [z + 0.062 * s, y - 0.026 * s, w + 0.063, 0.029 * s],
-        [z + 0.025 * s, y - 0.05 * s, w + 0.052, 0.023 * s],
-        [z - 0.008 * s, y - 0.03 * s, w + 0.05, 0.014],
+        [z - 0.009 * s, y + 0.032 * s, w + 0.038, 0.047 * s],
+        [z + 0.048 * s, y + 0.02 * s, w + 0.057, 0.039 * s],
+        [z + 0.064 * s, y - 0.022 * s, w + 0.073, 0.032 * s],
+        [z + 0.036 * s, y - 0.057 * s, w + 0.076, 0.027 * s],
+        [z - 0.001 * s, y - 0.046 * s, w + 0.089, 0.017],
       ],
       edge,
       5,
@@ -548,6 +551,7 @@ function shell({ loft, sweep }: Studio) {
     ],
     bronze,
     6,
+    true,
   )
 
   // Raised keel between two sloping planes, followed by a shallow reverse.
@@ -594,6 +598,7 @@ function shell({ loft, sweep }: Studio) {
       ],
       bronze,
       6,
+      true,
     )
     for (const sign of [-1, 1]) {
       const dx = sign * (side === sign ? 0.196 + 0.66 * Math.abs(s) : 0.142 + 0.3 * Math.abs(s))
@@ -793,6 +798,7 @@ function ship({ sweep, panel, loft }: Studio) {
     ],
     shade,
     6,
+    true,
   )
   for (let j = 0; j < 4; j++) {
     const h = 1.768 + 0.052 * j
@@ -808,7 +814,7 @@ function ship({ sweep, panel, loft }: Studio) {
         [3.072 - 0.056 * j, h - 0.063, d - 0.075, 0.007],
       ],
       shade,
-      6,
+      5,
     )
   }
   // The curving gunwale projects above a heavier hull. Keep the seven
@@ -818,10 +824,10 @@ function ship({ sweep, panel, loft }: Studio) {
       [1.439, 1.408, 0.725, 0.028, 0.048],
       [1.548, 1.294, 0.761, 0.104, 0.1],
       [1.793, 1.224, 0.79, 0.121, 0.122],
-      [2.117, 1.183, 0.812, 0.107, 0.143],
-      [2.462, 1.212, 0.807, 0.121, 0.117],
-      [2.759, 1.277, 0.77, 0.087, 0.102],
-      [2.937, 1.39, 0.735, 0.081, 0.091],
+      [2.117, 1.17, 0.812, 0.137, 0.143],
+      [2.462, 1.203, 0.807, 0.145, 0.117],
+      [2.759, 1.249, 0.783, 0.114, 0.111],
+      [2.906, 1.333, 0.745, 0.09, 0.091],
       [2.983, 1.479, 0.71, 0.034, 0.046],
     ],
     shade,
@@ -839,6 +845,24 @@ function ship({ sweep, panel, loft }: Studio) {
     ],
     bright,
   )
+  // The b2 profile shows two narrow strakes behind the seven
+  // oars. They dip towards midships and turn up below the poop.
+  for (const offset of [0, 0.049]) {
+    sweep(
+      [
+        [1.61, 1.229 + offset, 0.843, 0.01],
+        [1.79, 1.184 + offset, 0.899, 0.012],
+        [2.117, 1.151 + offset, 0.947, 0.011],
+        [2.462, 1.167 + offset, 0.918, 0.01],
+        [2.74, 1.212 + offset, 0.884, 0.012],
+        [2.86, 1.264 + offset, 0.849, 0.009],
+      ],
+      gold,
+      5,
+    )
+  }
+  // Bosses stand about .18–.20 m above the measured blade ends.
+  // The dipped collar and tapered shank are clearest in b2.
   const blades: Site[] = [
     [1.968, 0.917, 0.983],
     [2.094, 0.919, 1.013],
@@ -853,16 +877,18 @@ function ship({ sweep, panel, loft }: Studio) {
     const head = 1.228 + 0.235 * (z - 2.2) ** 2
     sweep(
       [
-        [z - 0.137, head + 0.029, w + lift * 0.52 - 0.075, 0.023, 0.045],
-        [z - 0.117, head - 0.008, w + lift - 0.062, 0.019, 0.029],
-        [z - 0.097, head - 0.074, w + lift - 0.046, 0.015],
-        [z - 0.079, y + 0.139, w - 0.034, 0.025],
-        [z - 0.058, y + 0.117, w + lift * 0.69 - 0.03, 0.054, 0.021],
-        [z, y + 0.021, w - 0.014, 0.052, 0.022],
+        [z - 0.145, head + 0.029, w + lift * 0.52 - 0.075, 0.024, 0.045],
+        [z - 0.131, head - 0.006, w + lift - 0.062, 0.018, 0.031],
+        [z - 0.102, y + 0.214, w + lift * 0.8 - 0.052, 0.014, 0.018],
+        [z - 0.092, y + 0.186, w + lift * 0.7 - 0.043, 0.036, 0.036],
+        [z - 0.085, y + 0.167, w + lift * 0.6 - 0.043, 0.031, 0.023],
+        [z - 0.075, y + 0.147, w + lift * 0.43 - 0.033, 0.052, 0.025],
+        [z - 0.056, y + 0.107, w + lift * 0.32 - 0.027, 0.047, 0.026],
+        [z, y + 0.023, w - 0.014, 0.052, 0.022],
         [z + 0.007, y, w - 0.02, 0.033, 0.016],
       ],
       bright,
-      6,
+      5,
     )
   }
   // Chased lilies on the striated ground and the prow finial.
@@ -872,6 +898,7 @@ function ship({ sweep, panel, loft }: Studio) {
         path.map(([u, h, d, r]) => [z + u * size, y + h * size, w + (d - 0.15 * h) * size, r * size]),
         bright,
         6,
+        true,
       )
     }
     branch([
@@ -933,7 +960,7 @@ function ship({ sweep, panel, loft }: Studio) {
         [1.264, 1.405 + shift, 0.709, 0.013],
       ],
       bright,
-      6,
+      5,
     )
     sweep(
       [
@@ -986,6 +1013,7 @@ function ship({ sweep, panel, loft }: Studio) {
     ],
     bright,
     6,
+    true,
   )
   sweep(
     [
@@ -1006,6 +1034,7 @@ function ship({ sweep, panel, loft }: Studio) {
       ],
       bright,
       6,
+      true,
     )
   // Recesses framed by the two rails across the poop.
   for (let i = 0; i < 6; i++) {
@@ -1019,6 +1048,7 @@ function ship({ sweep, panel, loft }: Studio) {
       ],
       bright,
       6,
+      true,
     )
   }
   // Horizontal sections follow the sail trace in c10. The front
@@ -1118,6 +1148,7 @@ function ship({ sweep, panel, loft }: Studio) {
     ],
     bright,
     6,
+    true,
   )
   sweep(
     [
@@ -1128,6 +1159,7 @@ function ship({ sweep, panel, loft }: Studio) {
     ],
     gold,
     6,
+    true,
   )
   for (let i = 0; i < 4; i++) {
     const z = 2.219 + 0.042 * i
@@ -1157,13 +1189,16 @@ function ship({ sweep, panel, loft }: Studio) {
   }
   sweep(
     [
-      [2.949, 1.148, 0.795, 0.02],
-      [2.92, 1.176, 0.773, 0.029],
-      [2.889, 1.266, 0.755, 0.039],
+      [2.931, 1.159, 0.804, 0.015],
+      [2.953, 1.169, 0.801, 0.018],
+      [2.938, 1.202, 0.794, 0.023],
+      [2.876, 1.182, 0.794, 0.033],
+      [2.844, 1.254, 0.773, 0.049],
       [2.918, 1.378, 0.755, 0.039],
     ],
     gold,
     6,
+    true,
   )
   // Coronet, mast and curled pennant.
   // Follow the stepped courses in b2 as one turned section. A second

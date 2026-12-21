@@ -26,3 +26,20 @@ Run `node --test tests/bridgeKey.test.mjs tests/key*.test.mjs`, `node tools/keyV
 * Clearances at the seven surveyed oar tips and six intervening valleys remain at least 93 and 107 mm. The 23 existing relief landmarks retain 9.60 and 5.80 px RMS reprojection error in c10 and b2. The more oblique c17 has 78.92 px RMS on 16 points and is useful as a shape check only.
 
 At close range the rolled lobes still look more regular than the photograph, and the oars lack the small raised diagonal ridges near their roots. A small pale gap remains between the aft hull and the rising bronze lip. Differences in exposure and cleaning history limit comparisons of surface colour and gloss.
+
+## Raised oar collars and the aft turn
+
+Four collars are clear enough to pair in the [c10 and b2 photographs](README.md). Using the same crop origins, poses and two-view fit gives the following estimates.
+
+| Collar from prow | c10 | b2 | Fitted Z, Y, depth in m |
+| --- | --- | --- | --- |
+| 1 | 240,302 | 472,333 | 1.893, 1.122, .914 |
+| 3 | 321,300 | 566,344 | 2.140, 1.116, .921 |
+| 4 | 364,302 | 605,345 | 2.265, 1.119, .901 |
+| 7 | 477,291 | 727,340 | 2.606, 1.149, .899 |
+
+The fitted marks stand approximately 16–21 cm above the respective tips. Their largest residual in either image coordinate is 2.7 px. The seven modeled blades take a common shoulder height of 18.6 cm and taper into the shaft. The short ridges behind them follow the two lines dipping along the lower hull in b2. The pale triangular recess below the stern previously exposed the deeper shield surface. The fuller hull and rising bronze lip reduce this exposure while keeping a small undercut beneath the curl. The exact turn is less certain. Matching c10 (578,263) with b2 (826,335) leaves a 9 px vertical error at the tip.
+
+The additional rays in `tests/keyApron.test.mjs` check for raised gilt first hits at these collars and just below the stern. All eight collar rays now exceed .91 m of relief, previously five. All eight stern samples exceed .79 m, previously one. These rays check the fitted surface. Neither 1925 view resolves the relief at this scale. The existing 23 measured landmarks give 9.60 and 5.79 px RMS error in c10 and b2. The c17 oblique gives 78.71 px on 16 landmarks.
+
+Minimum clearances along the tip and valley rays are now 88 and 99 mm. Using five-sided sections on the oars and some narrow bands and triangulating convex ends without a centre keeps the single casting to 15,978 triangles and 8,313 vertices. The collars remain smoother than the raised diagonal ridges in b2. The four apron rolls are more evenly spaced and the small aft curl more angular than in the photographs. Individual highlights depend on the lighting and condition of the gilding.

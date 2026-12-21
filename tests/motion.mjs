@@ -59,6 +59,8 @@ try {
             ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
             ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
             ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+            // Cross three gallery bays with the carved canopies overhead.
+            ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
             ...(route === 'pomoneClimb'
               ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
               : []),
@@ -260,6 +262,11 @@ try {
             name === 'pomoneClimb' ? pomoneFront.landing : 0,
           )
         }
+        if (name === 'gallery')
+          assert.ok(
+            Math.abs(finalPose[1] - 119.6) < 0.3 && Math.abs(finalPose[0] - 53.55) < 0.01,
+            'Incomplete traverse under the gallery capitals',
+          )
         if (avenueReturn)
           assert.ok(
             Math.abs(finalPose[0]) < 0.01 && Math.abs(finalPose[1] - 21) < 0.3,

@@ -1,3 +1,6 @@
+import { diningField } from './diningField.ts'
+import { skyRadiance } from './renderer/sky.ts'
+import { outwardGLSL } from './renderer/outward.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
@@ -20,7 +23,7 @@ const wall = 0xd9cfbe,
   pane = 0x5d5e5c,
   frame = 0x826f55
 const both = [-1, 1]
-type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold'> & {
+type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold' | 'sky' | 'diningField'> & {
   glass: Pick<Finishes['glass'], 'pomone'>
 }
 // Roux-Spitz figs. 26–27, A47152S and A47153S. The plan resolves
@@ -260,10 +263,22 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
   const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
+  // The Ganterie coping projects 45 cm past the footprint (architecture.ts).
+  // Off its corner the reflected skyline is dominated by Primavera.
+  const nearHall = places.find((p) => p.ref === '46')!
+  const farHall = places.find((p) => p.kind === 'primavera')!
+  const edgeX = nearHall.x + nearHall.w / 2 + 0.45
+  const edgeZ = nearHall.z - nearHall.d / 2 - 0.45
+  const dx = diningField.centre[0] - edgeX,
+    dz = edgeZ - diningField.centre[2]
+  const nearRate = 1 / Math.hypot(dx, dz)
+  const farRate = 1 / Math.hypot(farHall.x - diningField.centre[0], farHall.z - diningField.centre[2])
   const apertures = 'varying vec4 vRevealRay; varying vec4 vEdges; varying vec2 vHead;\n'
   glass.onBeforeRender = bindGallery
   glass.onBeforeCompile = (s) => {
     galleryUniforms(s)
+    Object.assign(s.uniforms, finishes.sky)
+    s.uniforms.diningEnvironment = { value: finishes.diningField }
     s.vertexShader =
       'attribute float repeats; attribute vec4 reveal;\n' +
       apertures +
@@ -298,6 +313,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     )
     s.fragmentShader =
       apertures +
+      skyRadiance +
+      outwardGLSL +
+      'uniform sampler2D diningEnvironment;\n' +
       'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
@@ -330,8 +348,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // Signed angular clearance of the left, right and upper edges. The
     // lobe and pixel footprint soften the returned image of the reveal.
     bool stair=vEdges.w<0.;
+    bool dining=vEdges.w==0. && vRevealRay.w>0.;
     // The stiles project 23.5 mm ahead of the nominal glass face.
     vec3 lipDepth=stair ? vec3(.0235,.0235,-vEdges.w) : vec3(vRevealRay.ww,vEdges.w);
+    if(dining) lipDepth=vec3(.073,.073,vRevealRay.w);
     vec3 r=normalize(vRevealRay.xyz);
     vec3 gap=vEdges.xyz;
     vec3 clearance=(gap*r.z+lipDepth*vec3(r.x,-r.x,-r.y))*inversesqrt(gap*gap+lipDepth*lipDepth);
@@ -354,9 +374,38 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       sky*=.70*visible;
     }
     if(stair) sky*=openSky.x*openSky.y*openSky.z;
-    const float scatter = .044;
-    reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
-    reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
+    if(dining){
+      // A reflected ray can meet the reverse of a glazing bar. Measure
+      // the gap to the nearest edge in the direction of travel.
+      vec3 p=cameraPosition-vViewPosition*mat3(viewMatrix);
+      float x=mod(.5*(gap.x-gap.y),.775);
+      float stile=(r.x<0.?x:.775-x)-.017;
+      float rail=r.y>=0.
+        ? (p.y<2.138?2.09:p.y<3.012?2.99:p.y<3.523?3.485:4.24)-p.y
+        : p.y-(p.y>3.485?3.523:p.y>2.99?3.012:p.y>2.09?2.138:1.735);
+      vec2 edge=vec2(stile,rail);
+      vec2 depth=vec2(.054,.030);
+      vec2 clearanceBars=(r.z*edge-depth*abs(r.xy))*inversesqrt(edge*edge+depth*depth);
+      vec2 bars=smoothstep(vec2(-.10),vec2(.10),clearanceBars);
+      float aperture=bars.x*bars.y*openSky.x*openSky.y*openSky.z;
+      // Blend reciprocal depths around the coping. Adjacent rays on either
+      // side of the silhouette must not jump to a different reprojection.
+      float rate=min(-ray.x/${dx},ray.z/${dz});
+      float blend=smoothstep(${farRate},${nearRate},rate);
+      float range=1./mix(${farRate},${nearRate},blend);
+      // Recover some of the daylight range lost in the LDR cloud plate.
+      vec3 skyReturn=(1.+1.8*pow(1.-cloudCover,4.))*skyRadiance(ray,2.5);
+      vec3 outside=outwardLight(diningEnvironment,vec3(${diningField.centre}),
+        vec3(${diningField.normal}),${diningField.scale},p,ray,range,skyReturn);
+      float reflection=sheetReflectance(dot(normal,geometryViewDir));
+      reflectedLight.directDiffuse*=1.-reflection;
+      reflectedLight.indirectDiffuse*=1.-reflection;
+      reflectedLight.indirectSpecular=reflection*mix(vec3(.14,.108,.072),outside,aperture);
+    } else {
+      const float scatter = .044;
+      reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
+      reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
+    }
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
     `,
     )
@@ -1728,15 +1777,18 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 1.42, 9.86, 3.14, 0.315, 0.09, base)
     // The last light is much closer in value to the plaster than its
     // muntins in both June exposures. Assume pale backing behind glass.
-    place(cube, glass, 0, 1.735 + 2.505 / 2, 9.832, 3.12, 2.505, 0.026, 0xa29f98)
-    for (const s of both) box(s * 1.55, 1.735, 9.868, 0.044, 2.505, 0.1, frame)
-    for (const x of [-0.775, 0, 0.775]) box(x, 1.735, 9.868, 0.034, 2.505, 0.062, frame)
+    const railFinish = 0x8a775d
+    const glazing = place(cube, glass, 0, 1.735 + 2.505 / 2, 9.832, 3.12, 2.505, 0.026, 0xa3a19a)
+    // The glass reaches the lintel here. The reveal is 75 mm deep.
+    openings.set(glazing, { repeats: 0, reveal: [1.528, 0, 0.075, 0] })
+    for (const s of both) box(s * 1.55, 1.735, 9.868, 0.044, 2.505, 0.1, railFinish)
+    for (const x of [-0.775, 0, 0.775]) box(x, 1.735, 9.868, 0.034, 2.505, 0.062, railFinish)
     for (const [y, h] of [
       [2.09, 0.048],
       [2.99, 0.022],
       [3.485, 0.038],
     ])
-      box(0, y, 9.857, 3.08, h, 0.036, frame)
+      box(0, y, 9.857, 3.08, h, 0.036, railFinish)
     letters('AU BON MARCHE', 4.31, 3.26, 0.2, 9.928, 0.02, 0xb2ab9e)
   }
   function wing(side: number) {

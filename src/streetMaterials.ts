@@ -1,4 +1,6 @@
 import { renderStatic } from './renderer/staticBatches.ts'
+import { skyChart } from './renderer/sky.ts'
+import diningURL from './dining-field.webp?url'
 import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
@@ -71,6 +73,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     banner,
     pomoneGold,
     court,
+    diningField,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.24),
@@ -92,7 +95,11 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(bannerURL),
     loader.loadAsync(goldURL),
     loader.loadAsync(courtURL),
+    loader.loadAsync(diningURL),
   ])
+  diningField.colorSpace = T.SRGBColorSpace
+  diningField.generateMipmaps = false
+  diningField.minFilter = T.LinearFilter
   silk.colorSpace = T.SRGBColorSpace
   silk.anisotropy = 8
   banner.colorSpace = T.SRGBColorSpace
@@ -340,7 +347,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     paintedGlass,
     ceramic,
     opal,
-    sky,
+    sky: skyChart(sky),
+    diningField,
     relief,
     fold,
     secondaryGlass,

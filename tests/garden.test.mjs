@@ -206,8 +206,21 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
   // Six boxes, 90 three-sided stalks, 285 leaves, 75 cupped blooms.
   assert.ok(border > 0 && border <= 6 * 12 + 90 * 6 + 285 * 2 + 75 * 35, 'border triangles ' + border)
-  const previous = triangles - profile - border - wires
-  assert.ok(previous < 52000, 'garden triangles ' + previous)
+  // M77 included 7 × 1,048 triangles for the capitals in 52k. Give
+  // their replacement its own cap while retaining the rest of the limit.
+  const carving = arcade.getObjectByName('Gallery · carved capitals')
+  assert.equal(arcade.children.length, 3)
+  assert.ok(carving.isInstancedMesh && carving.geometry.index)
+  assert.equal(carving.count, 7)
+  const perPier = carving.geometry.index.count / 3
+  const storage = [carving.geometry.index, ...Object.values(carving.geometry.attributes)].reduce(
+    (n, a) => n + a.array.byteLength,
+    0,
+  )
+  assert.ok(perPier <= 2400 && storage <= 96 * 1024, 'capital cost ' + [perPier, storage])
+  const previous = triangles - profile - border - wires - carving.count * perPier
+  assert.ok(previous < 52000 - 7 * 1048, 'other garden triangles ' + previous)
+  console.log('Garden without capitals, triangles per capital, shared bytes', previous, perPier, storage)
 })
 
 test('Pomone · the dark tie weaves through the scrolls and the fan clears its pendant', () => {
@@ -554,15 +567,15 @@ test('Gallery · ribbed rolled head and five projecting collars on each engaged 
   }
   for (let i = 0; i < sides.count; ++i) {
     for (const s of [-1, 1]) {
-      const flank = (y, z) => s * probe(sides, i, [s * 0.6, y, z], [-s, 0, 0]).x
+      const flank = (y, z) => s * probe(sides, i, [s * 0.73, y, z], [-s, 0, 0]).x
       // A47099 near pier x1920. The further one at x1212 has the same
       // five narrow bands at a reduced pitch. Stay inside the plinth.
       for (let j = 0; j < 5; j++) {
         const y = 3.273 + j * 0.196
-        const band = flank(y, 0.09)
-        const inner = flank(y - 0.08, 0.09)
-        assert.ok(band < 0.421 && band > inner + 0.003)
-        assert.ok(inner > flank(y - 0.08, 0.169) + 0.015)
+        const band = flank(y, 0.111)
+        const inner = flank(y - 0.08, 0.111)
+        assert.ok(band < 0.65 && inner > 0.62 && band > inner + 0.003)
+        assert.ok(inner > flank(y - 0.08, 0.219) + 0.015)
       }
     }
   }
@@ -570,7 +583,7 @@ test('Gallery · ribbed rolled head and five projecting collars on each engaged 
     const soffit = (x, z) => probe(head, i, [x, 3.9, z], [0, 1, 0]).y
     assert.ok(soffit(2.27, 0.157) + 0.05 < soffit(2.27, 0.29))
     for (let j = 0; j < 14; ++j) {
-      const x = 0.355 + (3.83 * (j + 0.5)) / 14
+      const x = 0.64 + (3.26 * (j + 0.5)) / 14
       assert.ok(soffit(x, 0.2) + 0.002 < soffit(x + 0.05, 0.2))
     }
   }
@@ -619,5 +632,32 @@ test('Gallery · June light through the return and October roof at the north end
   ]) {
     for (const [u, v] of edge)
       assert.ok(!hit(camera, u, v - 6) && hit(camera, u, v + 6), 'roof edge at ' + [u, v])
+  }
+})
+
+test('Sauvage · the ceiling rolls down to the shops and carries recessed red courses', () => {
+  const scene = new T.Scene()
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  flush(scene, null)
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 1, 0), 0, 3)
+  for (const z of [106.08, 111.98, 117.88, 123.78, 129.69]) {
+    function ceiling(x) {
+      ray.ray.origin.set(x, 2.5, z)
+      const hit = ray.intersectObject(scene, true)[0]
+      assert.ok(hit && hit.point.y > 4.3, 'open or blocked soffit at ' + [x, z])
+      return hit.point.y
+    }
+    for (const x of [57.645, 58.815]) {
+      const y = ceiling(x)
+      assert.ok(y > ceiling(x - 0.12) + 0.01 && y > ceiling(x + 0.12) + 0.01)
+    }
+    let y = ceiling(59.5)
+    for (let x = 59.51; x <= 60.23; x += 0.01) {
+      const next = ceiling(x)
+      assert.ok(next < y + 0.008 && next > y - 0.07, 'gap in rear cove at ' + [x, z])
+      y = next
+    }
+    assert.ok(y < 4.62)
   }
 })

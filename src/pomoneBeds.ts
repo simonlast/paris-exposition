@@ -229,9 +229,10 @@ function wreaths() {
       if (i > 0) idx.push(k - 2, k, k - 1, k - 1, k, k + 1)
     }
   }
-  roll(0.35, pitch - 0.35, false)
+  // Narrow the roll to the opening between the two rounded jambs.
+  roll(0.53, pitch - 0.53, false)
   for (let j = 0; j < 14; j++) {
-    const x = 0.355 + ((pitch - 0.71) * (j + 0.5)) / 14
+    const x = 0.64 + ((pitch - 1.28) * (j + 0.5)) / 14
     roll(x - 0.016, x + 0.016, true)
   }
   // Remove only triangles wholly buried behind the solid tie, after normals.
@@ -265,7 +266,7 @@ function capitals() {
     colors.push(color.r, color.g, color.b)
     return pos.length / 3 - 1
   }
-  // Flat fillets over the dark head, keeping the central upright in relief.
+  // Flat fillets across the dark head.
   function fillet(x: number, y: number, z: number, width: number, height: number, tint: number) {
     // A shallow rise keeps the narrow uprights visible at glancing angles.
     const foot = width > height ? 0.314 : 0.3149
@@ -275,20 +276,21 @@ function capitals() {
     point(x, y + height, width > height ? z : foot, tint, 1)
     idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
-  for (let j = -4; j <= 4; j++) if (j) fillet(0.073 * j - 0.0045, 2.98, 0.3169, 0.009, 1.29, 0x947f65)
+  for (let j = -4; j <= 4; j++) fillet(0.073 * j - 0.0045, 2.98, 0.3169, 0.009, 1.29, 0x947f65)
   for (let j = 0; j < 17; j++) fillet(-0.327, 3.05 + 0.073 * j, 0.33, 0.654, 0.008, 0x968367)
   // A47099, x1850–2000 and x1160–1250. Continue the engaged
   // shafts into the base and soffit. Five collars at 76–78 / 50–53 px.
-  // The visible arc ends just inside the masonry. Radius inferred.
+  // Cadé, 6 September 1925, p.577. Central pier about 148px on
+  // a 496px pitch. Allow for the rising arc and depth in A47099.
   function shaft(side: number, bottom: number, top: number, band: boolean) {
-    const tint = band ? 0x967656 : 0x454246
+    const tint = band ? 0x73392c : 0x342f33
     for (let j = -2; j <= 2; j++) {
-      const a = side * 0.5 * j
+      const a = side * 0.53 * j
       function edge(y: number, radius: number) {
-        return point(side * (0.26 + radius * Math.cos(a)), y, 0.09 - radius * Math.sin(a), tint)
+        return point(side * (0.407 + radius * Math.cos(a)), y, 0.111 - radius * Math.sin(a), tint)
       }
-      const k = edge(bottom, band ? 0.146 : 0.148)
-      edge(top, band ? 0.16 : 0.148)
+      const k = edge(bottom, band ? 0.214 : 0.216)
+      edge(top, band ? 0.228 : 0.216)
       if (j > -2) idx.push(k - 2, k, k - 1, k - 1, k, k + 1)
     }
   }
@@ -334,18 +336,30 @@ function capitals() {
       if (delta < 0) idx.push(c, foot, a, c, a, b, c, b, d, d, b, tip)
       else idx.push(c, a, foot, c, b, a, c, d, b, d, tip, b)
     }
-    // Two dark-eyed roundels in the head of the case. The count of
-    // folds and the depth of the centres are estimates.
-    const hub = point(side * 0.108, 2.868, 0.363, 0x514133, 0.67)
-    for (let j = 0; j < 6; j++) {
-      const angle = (Math.PI * j) / 3
-      const x = Math.cos(angle),
-        y = Math.sin(angle)
-      point(side * 0.108 + x * 0.063, 2.868 + y * 0.065, j % 2 ? 0.431 : 0.41, 0xbaaa8d, 0.54)
-      point(side * 0.108 + x * 0.121, 2.868 + y * 0.121, 0.345, 0x806750, 0.7)
-      const p = hub + 1 + 2 * j,
-        q = hub + 1 + 2 * ((j + 1) % 6)
-      idx.push(hub, p, q, p, p + 1, q, q, p + 1, q + 1)
+    // Cadé p.577 resolves two unequal spiral whorls. Roll the lips back
+    // inside each previous tier. The trough of each flute is in shadow.
+    const u = side * 0.108,
+      y = 2.869 - side * 0.015
+    const phase = side === 1 ? 0.325 : -0.25
+    const hub = point(u, y, 0.362, 0x534432)
+    for (let j = 0; j < 15; j++) {
+      const a = (j * Math.PI * 2) / 15 + phase
+      const l = j % 3
+      const swell = [0, 0.42, 1][l]
+      function rim(turn: number, r: number, d: number, tint: number, light: number) {
+        point(u + Math.cos(a + turn) * r, y + Math.sin(a + turn) * r, d, tint, light)
+      }
+      // A deep central eye, inner scroll lip, undercut throat and outer folds.
+      rim(-0.42, 0.036 + 0.009 * swell, 0.38 + 0.02 * swell, 0xcead79, 0.4 + swell * 0.28)
+      rim(-0.108, 0.051 + 0.006 * swell, 0.404, 0x95815c, 0.44)
+      rim(0.08, 0.063 + 0.013 * swell, 0.441 + 0.025 * swell, 0xead9b3, 0.48 + swell * 0.24)
+      rim(0.29, 0.089, 0.403, 0x967852, 0.42)
+      rim(0.49, 0.102 + 0.022 * swell, 0.405 + 0.029 * swell, 0xd5be96, 0.44 + swell * 0.21)
+      rim(0.71, 0.12 + 0.024 * swell, 0.346, 0x95825f, 0.51)
+      const p = hub + 1 + 6 * j,
+        q = hub + 1 + 6 * ((j + 1) % 15)
+      idx.push(hub, p, q)
+      for (let k = 0; k < 5; k++) idx.push(p + k, p + k + 1, q + k, q + k, p + k + 1, q + k + 1)
     }
     lobe(0, 1.776, side * 0.202, -0.133, 0.088, 0.434)
     lobe(side * 0.014, 1.766, side * 0.175, 0.107, 0.083, 0.407)
@@ -368,53 +382,259 @@ function capitals() {
     point(u, y, 0.349, 0x998f7c, 0.43)
   for (let j = 0; j < 6; j++) idx.push(fold, fold + 1 + j, fold + 1 + ((j + 1) % 6))
   lobe(0.014, 2.829, -0.043, 0.152, 0.043, 0.419)
-  // A47099 x1643–1844 and both October views. The outer sprays
-  // fall below a shorter inner pair, leaving the dark box visible.
-  // Relief depth and individual folds are estimates.
-  function floret(
-    x: number,
-    y: number,
-    d: number,
-    w: number,
-    h: number,
-    lean: number,
-    r: number,
-    root: number,
-  ) {
-    const s = x < 0 ? -1 : 1
-    const back = point(x * 0.84, y + 0.25 * h, root, 0x695e52, 0.58)
-    const tip = point(x, y + 0.12 * h, d, 0xc1b69e, 0.64)
-    for (const [a, b, c] of [
-      [-0.59, 0.82, 0.51],
-      [0.42, 0.98, 0.78],
-      [1, 0.22, 0.58],
-      [0.55, -0.63, 1],
-      [-0.23, -1, 0.65],
-      [-0.99, -0.14, 0.99],
+  // Centred under the triangular spray. Cadé and A47099 give the tiers,
+  // dark valleys and grouped hanging ends. Individual folds reconstructed.
+  type Tip = [number, number, number]
+  function petal(a: Tip, b: Tip, c: Tip, r: number, lift: number, twist = 0) {
+    const from = point(...a, 0x837054, 0.58)
+    for (const [t, flare] of [
+      [0.31, 0.72],
+      [0.63, 1],
+      [0.866, 0.66],
     ]) {
-      point(x + s * (w * a - lean * b), y + h * b + lean * a * 0.6, d - r * c, 0x887960, b * 0.12 + 0.53)
+      const [u, y, d] = a.map((v, k) => v * (1 - t) ** 2 + 2 * b[k] * t * (1 - t) + c[k] * t * t)
+      const du = (b[0] - a[0]) * (1 - t) + (c[0] - b[0]) * t
+      const dy = (b[1] - a[1]) * (1 - t) + (c[1] - b[1]) * t
+      const len = Math.hypot(du, dy)
+      const l = twist * (t - 0.36)
+      function edge(offset: number, h: number, tint: number, power: number) {
+        const span = -r * flare * offset
+        point(
+          u - (dy / len) * span,
+          y + (du / len) * span,
+          d + flare * lift * (h + offset * l),
+          tint,
+          power,
+        )
+      }
+      edge(-1, 0, 0x9a7d51, 0.52)
+      edge(0.1, 1, 0xffebce, 0.85)
+      edge(1, 0.11, 0xc59f70, 0.58)
     }
-    for (let i = 0; i < 6; i++) {
-      const p = tip + i + 1,
-        q = tip + ((i + 1) % 6) + 1
-      if (s > 0) idx.push(back, p, q, tip, q, p)
-      else idx.push(back, q, p, tip, p, q)
+    const tip = point(...c, 0xe4d5b4, 0.71)
+    for (let k = 0; k < 3; k++) {
+      const p = from + 1 + k,
+        q = from + 1 + ((k + 1) % 3)
+      idx.push(
+        from,
+        q,
+        p,
+        p,
+        q,
+        p + 3,
+        p + 3,
+        q,
+        q + 3,
+        p + 3,
+        q + 3,
+        p + 6,
+        p + 6,
+        q + 3,
+        q + 6,
+        p + 6,
+        q + 6,
+        tip,
+      )
     }
   }
-  floret(0, 3.582, 0.525, 0.11, 0.134, -0.011, 0.126, 0.294)
-  floret(0.018, 3.425, 0.724, 0.094, 0.112, 0.012, 0.111, 0.478)
-  floret(-0.04, 3.34, 0.757, 0.101, 0.106, 0.027, 0.112, 0.511)
+  // Small angular pendants. The account of 6 September specifies
+  // cubes at the ends of the hanging clusters, without individual counts.
+  function bead(u: number, y: number, d: number, r: number, spin: number) {
+    const base = point(u, y, d - r, 0xb69564),
+      tip = point(u, y, d + r, 0xffefcd, 0.82)
+    for (let j = 0; j < 4; j++) {
+      const t = (j * Math.PI) / 2 + spin
+      point(u + r * 1.3 * Math.cos(t), y + r * 1.3 * Math.sin(t), d, 0xe4c690, 0.69)
+      const p = tip + 1 + j,
+        q = tip + 1 + ((j + 1) % 4)
+      idx.push(base, q, p, tip, p, q)
+    }
+  }
+  petal([0.006, 3.74, 0.293], [-0.01, 3.51, 0.49], [0, 3.305, 0.705], 0.204, 0.129)
+  petal([0, 3.71, 0.31], [-0.02, 3.61, 0.518], [0.014, 3.423, 0.707], 0.097, 0.125)
+  // Turn the single central drop out between the smaller side stems.
+  petal([-0.045, 3.503, 0.522], [-0.065, 3.356, 0.795], [0.064, 3.225, 0.744], 0.047, 0.069, 0.67)
+  petal([0.044, 3.47, 0.575], [0.114, 3.338, 0.8], [-0.018, 3.257, 0.743], 0.054, 0.068, -0.48)
+  petal([0.012, 3.364, 0.711], [-0.044, 3.312, 0.828], [0.019, 3.226, 0.79], 0.039, 0.039, 0.8)
+  bead(0.024, 3.259, 0.812, 0.029, 0.82)
+  bead(0.031, 3.216, 0.792, 0.029, 0.31)
+  bead(0.046, 3.174, 0.776, 0.026, 0.95)
+  bead(0.04, 3.14, 0.769, 0.024, 0.48)
+  bead(-0.034, 3.247, 0.79, 0.027, -0.65)
   for (const s of [-1, 1]) {
-    floret(s * 0.099, 3.51, 0.573, 0.108, 0.105, 0.061, 0.13, 0.295)
-    floret(s * 0.113, 3.457, 0.699, 0.092, 0.074, -0.012, 0.083, 0.432)
-    floret(s * 0.188, 3.407, 0.545, 0.085, 0.081, 0.003, 0.087, 0.29)
-    floret(s * 0.172, 3.35, 0.643, 0.111, 0.104, 0.016, 0.1, 0.301)
-    floret(s * 0.136, 3.302, 0.738, 0.085, 0.072, 0.027, 0.083, 0.505)
-    floret(s * 0.094, 3.205, 0.735, 0.063, 0.066, -0.009, 0.071, 0.582)
-    floret(s * 0.26, 3.266, 0.59, 0.096, 0.071, 0.038, 0.079, 0.298)
-    floret(s * 0.309, 3.199, 0.584, 0.069, 0.099, 0.022, 0.095, 0.303)
-    floret(s * 0.235, 3.24, 0.663, 0.068, 0.056, -0.015, 0.064, 0.452)
-    floret(s * 0.308, 3.155, 0.627, 0.046, 0.081, -0.013, 0.066, 0.505)
+    const tip = s < 0 ? 0.299 : 0.308
+    const low = s < 0 ? 3.049 : 3.032
+    // Broad valley and slender ribs under the crest.
+    petal([s * 0.058, 3.62, 0.297], [s * 0.219, 3.46, 0.417], [s * 0.28, 3.286, 0.45], 0.114, 0.068)
+    petal([s * 0.033, 3.645, 0.322], [s * 0.182, 3.61, 0.478], [s * 0.284, 3.365, 0.456], 0.068, 0.102)
+    petal([s * 0.012, 3.554, 0.487], [s * 0.201, 3.57, 0.564], [s * 0.282, 3.329, 0.533], 0.051, 0.061)
+    petal([s * 0.057, 3.44, 0.46], [s * 0.25, 3.373, 0.674], [s * 0.36, 3.167, 0.506], 0.057, 0.071)
+    petal([s * 0.147, 3.32, 0.49], [s * 0.333, 3.261, 0.679], [s * tip, low, 0.56], 0.057, 0.088)
+    petal([s * 0.034, 3.532, 0.52], [s * 0.063, 3.389, 0.76], [s * 0.162, 3.269, 0.612], 0.066, 0.057)
+    petal([s * 0.056, 3.344, 0.576], [s * 0.139, 3.265, 0.76], [s * 0.088, 3.159, 0.706], 0.061, 0.069)
+    for (let j = 0; j < 4; j++) {
+      const v = j / 3
+      petal(
+        [-0.026 * s, 3.714 - 0.247 * v, 0.336 + 0.206 * v],
+        [s * (0.086 + 0.126 * v), 3.612 - 0.201 * v, 0.596 + 0.146 * v],
+        [s * (0.146 + 0.143 * v), 3.47 - 0.197 * v, 0.52 + 0.099 * v],
+        0.026 + 0.009 * v,
+        0.043,
+        s * 0.47,
+      )
+    }
+    // Tuck the inner folds into the hollow of the two flanks.
+    petal([s * 0.05, 3.565, 0.486], [s * 0.219, 3.401, 0.741], [s * 0.155, 3.262, 0.704], 0.04, 0.045, s)
+    petal(
+      [s * 0.04, 3.421, 0.63],
+      [s * 0.128, 3.335, 0.847],
+      [s * 0.208, 3.254, 0.624],
+      0.039,
+      0.069,
+      -s * 0.81,
+    )
+    petal(
+      [s * 0.074, 3.39, 0.623],
+      [s * 0.064, 3.287, 0.83],
+      [s * 0.127, 3.184, 0.698],
+      0.032,
+      0.051,
+      s * 0.7,
+    )
+    petal(
+      [s * 0.142, 3.43, 0.461],
+      [s * 0.264, 3.365, 0.678],
+      [s * 0.215, 3.237, 0.667],
+      0.042,
+      0.057,
+      s * 0.3,
+    )
+    // Swept outer clusters curl back toward the shelf.
+    petal([s * 0.202, 3.39, 0.533], [s * 0.313, 3.31, 0.631], [s * 0.34, 3.135, 0.508], 0.048, 0.066)
+    petal(
+      [s * 0.272, 3.303, 0.491],
+      [s * 0.397, 3.237, 0.508],
+      [s * 0.33, low + 0.071, 0.462],
+      0.039,
+      0.049,
+      -s * 0.56,
+    )
+    petal(
+      [s * 0.209, 3.366, 0.572],
+      [s * 0.335, 3.245, 0.744],
+      [s * 0.26, low + 0.062, 0.608],
+      0.035,
+      0.066,
+      s * 0.7,
+    )
+    petal(
+      [s * 0.237, 3.311, 0.573],
+      [s * 0.354, 3.186, 0.722],
+      [s * tip, low + 0.042, 0.594],
+      0.031,
+      0.058,
+      -s * 0.84,
+    )
+    for (let j = 0; j < 3; j++) {
+      bead(
+        s * (tip + (0.006 + 0.003 * s) * j),
+        low + 0.116 - (0.054 + 0.002 * s) * j,
+        0.675 - 0.047 * j,
+        0.034 - 0.003 * j - 0.002 * s,
+        s * (0.53 + 0.38 * j) + 0.21,
+      )
+      bead(
+        s * (0.26 + 0.003 * j),
+        low + 0.154 - 0.046 * j + 0.006 * s,
+        0.689 - 0.026 * j,
+        0.027,
+        s * (0.99 - 0.41 * j) - 0.19,
+      )
+    }
+
+    bead(s * 0.104, 3.235 + 0.006 * s, 0.786, 0.028, -s * 0.51)
+    bead(s * 0.101, 3.189 + 0.007 * s, 0.745, 0.026, s * 0.75)
+  }
+  // A47099 and the frontal Cadé print. Above the grille the field
+  // rises unevenly to the right edge of the underside. Shorter petals
+  // curl in around the dark eyes, longer ones overlap the rail ends.
+  petal([-0.046, 2.852, 0.367], [0.04, 2.897, 0.518], [-0.038, 2.946, 0.442], 0.032, 0.026, -0.84)
+  petal([-0.11, 2.948, 0.382], [-0.022, 2.958, 0.489], [0.082, 2.917, 0.405], 0.026, 0.041, 0.55)
+  petal([-0.01, 2.947, 0.389], [0.054, 3.021, 0.514], [0.164, 2.977, 0.456], 0.041, 0.032, 0.92)
+  for (const s of [-1, 1]) {
+    const y = 2.869 - s * 0.015
+    petal(
+      [s * 0.155, y + 0.087, 0.364],
+      [s * 0.254, y + 0.053, 0.438],
+      [s * 0.188, y - 0.053, 0.397],
+      0.027,
+      0.034,
+      0.72 * s,
+    )
+    petal(
+      [s * 0.217, y - 0.008, 0.342],
+      [s * 0.267, y - 0.06, 0.46],
+      [s * 0.222, y - 0.127, 0.398],
+      0.029,
+      0.036,
+      -s * 0.52,
+    )
+    petal(
+      [s * 0.187, y - 0.032, 0.365],
+      [s * 0.194, y - 0.106, 0.472],
+      [s * 0.128, y - 0.126, 0.395],
+      0.023,
+      0.039,
+      0.52,
+    )
+    petal(
+      [s * 0.196, y - 0.083, 0.356],
+      [s * 0.21, y - 0.152, 0.435],
+      [s * 0.175, y - 0.194, 0.39],
+      0.026,
+      0.037,
+      -0.33,
+    )
+    petal(
+      [s * 0.031, y - 0.031, 0.369],
+      [s * 0.051, y - 0.13, 0.464],
+      [s * 0.147, y - 0.093, 0.425],
+      0.022,
+      0.038,
+      0.43 * s,
+    )
+    petal(
+      [s * 0.173, y + 0.052, 0.382],
+      [s * 0.183, y + 0.128, 0.451],
+      [s * 0.234, 3.015, 0.409],
+      0.032,
+      0.041,
+      -0.69 * s,
+    )
+    petal(
+      [s * 0.033, y + 0.046, 0.371],
+      [s * 0.097, y + 0.138, 0.491],
+      [s * 0.167, y + 0.047, 0.414],
+      0.022,
+      0.036,
+      0.63,
+    )
+    petal(
+      [s * 0.016, y - 0.045, 0.355],
+      [s * 0.064, y - 0.062, 0.432],
+      [s * 0.081, y - 0.022, 0.421],
+      0.017,
+      0.025,
+      -0.71,
+    )
+    petal(
+      [s * 0.091, y + 0.055, 0.364],
+      [s * 0.159, y + 0.057, 0.454],
+      [s * 0.15, y + 0.01, 0.427],
+      0.017,
+      0.027,
+      -0.75,
+    )
   }
   // A47099 and A47152S resolve two nested turns over the pier.
   // They repeat with the hanging clusters, including the last return.
@@ -575,6 +795,8 @@ function gallery(scene: T.Scene, court: T.Texture) {
   const flowers = new T.InstancedMesh(capitals(), ring.material, 7)
   for (let i = 0; i <= 5; i++) flowers.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
   flowers.setMatrixAt(6, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn))
+  flowers.name = 'Gallery · carved capitals'
+  staticBatches()(flowers)
   flowers.userData.customFinish = true
   flowers.castShadow = flowers.receiveShadow = true
   frame.add(flowers)

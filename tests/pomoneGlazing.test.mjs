@@ -1790,7 +1790,8 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
   const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
   const frames = glass.geometry.getAttribute('reveal')
   const receiver = new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius)
-  let stairs = 0
+  let stairs = 0,
+    dining = 0
   const m = new T.Matrix4()
   let count = 0
   for (let i = 0; i < glass.count; i++) {
@@ -1810,6 +1811,29 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
           for (const z of [bounds.min.z, bounds.max.z])
             for (const y of [bounds.min.y, bounds.max.y])
               assert.ok(receiver.containsPoint(new T.Vector3(x, y, z)), 'stair outside probe receiver')
+      } else if (Math.abs(m.elements[12] - 9.832) < 0.001 && Math.abs(m.elements[14]) < 0.001) {
+        dining++
+        assert.ok(Math.abs(reveal.x - 1.528) < 1e-5 && Math.abs(reveal.z - 0.075) < 1e-5)
+        assert.equal(reveal.w, 0)
+        const matrix = m.clone().premultiply(glass.matrixWorld)
+        const axes = new T.Matrix4().extractRotation(matrix)
+        // Reflected side. ±4 mm at the head, outer and inner stiles and bottom rail.
+        const blocked = (x, y, dx, dy) => {
+          const p = new T.Vector3(x / 3.12, (y - 2.9875) / 2.505, 0.5).applyMatrix4(matrix)
+          const dir = new T.Vector3(dx, dy, 1).transformDirection(axes)
+          return new T.Raycaster(p, dir, 0.0001, 0.32).intersectObjects(hall.children).length > 0
+        }
+        for (const u of [-0.004, 0.004]) {
+          assert.equal(blocked(0.4, 4.18, 0, (0.06 + u) / reveal.z), u > 0)
+          for (const sign of [-1, 1]) {
+            assert.equal(blocked(sign * (reveal.x - 0.06), 3.22, (sign * (0.06 + u)) / 0.073, 0), u > 0)
+            assert.equal(
+              blocked(sign * (0.775 - 0.017 - 0.06), 3.22, (sign * (0.06 + u)) / 0.054, 0),
+              u > 0,
+            )
+          }
+          assert.equal(blocked(0.4, 2.03, 0, (0.06 + u) / 0.03), u > 0)
+        }
       } else assert.deepEqual(reveal.toArray(), [0, 0, 0, 0])
       continue
     }
@@ -1835,6 +1859,7 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
   }
   assert.equal(count, 8)
   assert.equal(stairs, 14)
+  assert.equal(dining, 1)
 })
 
 test('Pomone · the upper pane reflects its head above the open patches on the two plates', () => {

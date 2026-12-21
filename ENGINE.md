@@ -33,7 +33,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
 | `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
-| `npm run test:court-motion` | Replay three ten-position strafes at Pomone. Ray-test the exposed paint across 15 cm steps as well as checking 0.6 mm shifts and exact returns. The isolated Node test builds indirect BVHs for detailed geometry, using nearest hits to preserve occlusion. The narrow panel uses a 14 px sampling grid. See [M69](research/reviews/M69.md). |
+| `npm run test:court-motion` | Replay four ten-position strafes at Pomone and measure reflected light over a 41-position grazing arc. Ray-test the exposed paint across 15 cm steps as well as checking 0.6 mm shifts and exact returns. The isolated Node test builds indirect BVHs for detailed geometry, using nearest hits to preserve occlusion. The narrow panel uses a 14 px sampling grid. See [M69](research/reviews/M69.md). |
 | `node tests/performance.mjs --isolate=river` | After building, measure the submitted river mirror passes on the DELZA route. The deck can hide the river. Only explicit skips omit samples. Every moving frame counts toward pace. Repeat with `scene`, `contact`, `windows` or `none` for observer controls. |
 | `npm run test:glass-motion` | Test a 0.01° turn, a 0.5 mm strafe and an exact return at the windows. |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
@@ -48,6 +48,14 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run bench` | Check four routes on the published site without the GPU probe. Set SITE_URL to benchmark a local server. |
 
 To repeat the instrumented walk against a release, use `SITE_URL="https://simonlast.org/paris-exposition/?v=$(git rev-parse --short=12 HEAD)" node tests/performance.mjs`. The test checks the shared camera link for movement and the requested revision. Close other GPU workloads and run several times on the same machine. Inspect outliers as well as medians. A contact pass or a reflection can regress even while the browser remains at its refresh limit.
+
+### Gallery runs and window fields
+
+Use `node tests/motion.mjs --m5 gallery` after a build for the 16.8 m traverse at plot 50. Check forward movement, arrival and GPU timing. Compare a change to instance trimming with `npm run test:visibility` and the return under `galleryFan`. The 7 heads share one indexed geometry. Their additional triangles are charged per instance, their attribute storage once. The separate allocation and its cost are in [M78](research/reviews/M78.md).
+
+The scene owns its [sky chart](src/renderer/sky.ts). Registration, drift, veil and solar alignment change together for the direct view and the [outward reflection](src/renderer/outward.ts). The local field carries premultiplied scene radiance and coverage. Never add an entire sky to it without masking the covered fraction. Render receivers in their own world coordinates and estimate the depth from actual geometry. A new location needs an independent assessment of reprojection error and whether a single hemisphere suffices.
+
+Rebuild the dining field after changes to the surrounding district or its light. Run `PYTHON=.venv/bin/python node tools/diningField.mjs` then repeat with `--check` in a fresh Chromium process. The source camera and packing convention are in [diningField.ts](src/diningField.ts). Verify sky drift, a frozen return, camera movement and the two June exposures using the [window study](research/reviews/M78-window.md). These checks complement the shop cube rebuild. The static 2D chart does not enter the live cube list.
 
 ## Reusable scene measurements
 

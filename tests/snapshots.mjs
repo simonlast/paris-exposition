@@ -7,6 +7,9 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  galleryFlower: '0,54,126.74,1.62,90,37,0,54,explore',
+  galleryFan: '0,54.5,127.7,1.62,62,42,0,54,explore',
+  diningSky: '0,31.651,119.349,1.62,45,18,0,52,explore',
   gardenWindow: '0,28.2,122.8,1.62,45,14,0,52,explore',
   gardenGlass: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,5,0.1,0.595',
   gardenAngle: '0,33,131,1.62,10,17,0,52,explore',

@@ -227,30 +227,69 @@ function arcade() {
     }
     const length = pitch * bays,
       extension = (first - pomoneArcade.start) / scale - 0.36,
-      center = (length - extension) / 2,
+      overhang = 0.31,
+      center = (length - extension + overhang) / 2,
+      roofLength = length + extension + overhang,
       frame = 0x302f32,
       band = 0x7e7468,
       brass = 0xa58d67
 
-    slab(center, 4.19, -3.675, length + extension + 0.7, 0.22, 7.89, 0x29262a)
-    slab(center, 4.326, 0.03, length + extension + 0.72, 1.574, 0.612, band)
-    slab(center, 5.86, -3.78, length + extension + 0.82, 0.15, 8.29, frame)
-    slab(center, 5.951, 0.363, length + extension + 0.8, 0.044, 0.061, 0xab9476)
-    slab(center, 4.249, 0.313, length + extension + 0.72, 0.071, 0.056, 0x251f1d)
+    slab(center, 4.19, -3.675, roofLength + 0.7, 0.22, 7.89, 0x29262a)
+    slab(center, 4.326, 0.03, roofLength + 0.72, 1.574, 0.612, band)
+    slab(center, 5.86, -3.78, roofLength + 0.82, 0.15, 8.29, frame)
+    slab(center, 5.951, 0.363, roofLength + 0.8, 0.044, 0.061, 0xab9476)
+    slab(center, 4.249, 0.313, roofLength + 0.72, 0.071, 0.056, 0x251f1d)
     // Close the depth between soffit and cap at the south end.
-    slab(length + 0.245, 4.39, -1.51, 0.17, 1.48, 2.7, frame)
-    function pier(x: number) {
-      slab(x, terrace, 0, 0.71, 3.64, 0.63, frame)
-      slab(x, terrace, 0.04, 0.84, 0.38, 0.72, 0x292629)
-      slab(x, 1.008, 0.048, 0.805, 0.036, 0.688, 0x3e3839)
+    slab(length + 0.545, 4.39, -1.51, 0.19, 1.48, 2.7, frame)
+    // La Construction Moderne, 6 Sept 1925 p.578. The soffit turns
+    // down into the shopfront. Its radius and red courses are estimates.
+    const span = length - 0.56
+    slab(length / 2, 3.71, -recess + 0.108, span, 0.068, 0.046, 0x342927)
+    for (let i = 0; i < 5; ++i) {
+      const t = ((i + 0.5) * Math.PI) / 10
+      const r = 0.454
+      slab(
+        length / 2,
+        3.754 + r * Math.sin(t) - 0.023,
+        -recess + 0.572 - r * Math.cos(t),
+        span,
+        0.046,
+        0.16,
+        0x372f32,
+        0,
+        t - Math.PI / 2,
+      )
+    }
+    // Three black soffit boards over a recessed oxblood lining.
+    slab(length / 2, 4.174, -1.05, span, 0.032, 2.14, 0x793c30)
+    for (const d of [0.2, 1.1, 2]) slab(length / 2, 4.156, -d, span, 0.041, 0.8, 0x29262a)
+
+    function pier(x: number, returned = false) {
+      // Keep the surveyed facing and inset the estimated rear. The
+      // southern plinth crosses the terrace edge, so seat it on grade.
+      const terminal = x === length
+      const foot = terminal ? -datum / scale : terrace
+      const heel = (terminal || returned ? pomoneArcade.endHeel : pomoneArcade.pierHeel) / scale
+      function course(
+        y: number,
+        top: number,
+        width: number,
+        front: number,
+        rear: number,
+        color: number,
+      ) {
+        slab(x, y, (front - rear) / 2, width, top - y, front + rear, color)
+      }
+      course(terrace, 4.274, 1.08, 0.315, heel - 0.005, frame)
+      course(foot, 1.014, (2 * pomoneArcade.halfPier) / scale, terminal ? 0.397 : 0.4, heel, 0x292629)
+      course(1.008, 1.044, 1.28, 0.392, heel - 0.009, 0x3e3839)
       // A47099. Broad, dark projecting cheek and underside below the spray.
-      slab(x, 3.015, 0.465, 0.356, 0.307, 0.324, 0x403832)
+      relief('galleryChest', flowerChest, x * scale, 0, 0, scale, scale, scale, 0x322c2c)
       // Four openings across, five down. A45587S and A47152S give
       // 19 and 13 pixels per row, A47099 resolves the two end reliefs.
       // One deep plate seats both end clusters and the two folded
       // returns. Keep the field below the bars dark, as in the scans.
       slab(x, 1.589, 0.327, 0.466, 1.438, 0.054, 0x3b332d)
-      slab(x, 2.98, 0.317, 0.009, 1.29, 0.017, 0x5b4a39)
       for (let j = 0; j < 5; j++) slab(x + 0.079 * (j - 2), 2.025, 0.353, 0.018, 0.768, 0.037, brass)
       for (let j = 0; j <= 5; j++) slab(x, 2.032 + j * 0.147, 0.369, 0.338, 0.023, 0.022, brass)
     }
@@ -275,7 +314,7 @@ function arcade() {
       // Close the side of the open light against the full corner pier.
       slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
       slab(-1.05, terrace, 0, 2.79, 3.64, 0.62, frame)
-      pier(pitch)
+      pier(pitch, true)
     })
     slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
     slab(-0.433, 4.751, 0.371, 0.866, 0.233, 0.07, 0x504d51)
@@ -289,8 +328,6 @@ function arcade() {
       // in the June plate has daylight through a gap, represented by the
       // existing open end between the gallery and its western neighbour.
       slab(mid, terrace, -recess, pitch, 3.57, 0.157, 0x211e23)
-      slab(mid, 3.776, -recess + 0.102, pitch - 0.32, 0.312, 0.049, 0x79583b)
-      slab(mid, 3.71, -recess + 0.108, pitch - 0.32, 0.068, 0.046, 0x342927)
       slab(mid, terrace, -recess + 0.087, pitch - 0.34, 0.474, 0.077, 0x242024)
       for (const sign of [-1, 1]) {
         const u = mid + sign * (pitch / 2 - 0.439)
@@ -403,6 +440,40 @@ export function forecourtFurniture() {
     }
     box(0, y, 0, b.length - 0.08, 0.011, b.width - 0.08, earth)
   })
+}
+
+// La Construction Moderne, 6 Sept 1925 pp.577–578. The dark half-octagonal
+// chest under the spray narrows towards its base. Taper and depth inferred.
+// The rear edge seats inside the pier at d=.315.
+function flowerChest() {
+  const base = [
+    [0.196, 0.302],
+    [0.196, 0.512],
+    [0.111, 0.607],
+  ]
+  const rim = [
+    [0.237, 0.302],
+    [0.237, 0.524],
+    [0.121, 0.638],
+  ]
+  const p: number[] = []
+  const lower: number[][] = [],
+    upper: number[][] = []
+  for (const s of [-1, 1]) {
+    for (const i of s < 0 ? [0, 1, 2] : [2, 1, 0]) {
+      lower.push([s * base[i][0], 3.015, base[i][1]])
+      upper.push([s * rim[i][0], 3.322, rim[i][1]])
+    }
+  }
+  for (let i = 1; i < lower.length; i++) {
+    p.push(...lower[i - 1], ...lower[i], ...upper[i - 1], ...upper[i - 1], ...lower[i], ...upper[i])
+    if (i > 1)
+      p.push(...lower[0], ...lower[i], ...lower[i - 1], ...upper[0], ...upper[i - 1], ...upper[i])
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(p, 3))
+  g.computeVertexNormals()
+  return g
 }
 
 export function pomoneGarden(

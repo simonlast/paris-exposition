@@ -186,6 +186,9 @@ export const pomoneArcade = {
   x: 56.8,
   first: 103.13,
   pitch: 4.54 * section,
+  halfPier: 0.65 * section,
+  endHeel: 0.095 * section,
+  pierHeel: 0.205 * section,
   recess: 2.778 * section,
   scale: section,
   datum: -0.45,
@@ -307,7 +310,7 @@ export function walkable(x: number, z: number) {
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 40 && x < 68 && z > 101 && z < 136) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
-    const { x: arcade, first, pitch, recess, scale, start, end } = pomoneArcade
+    const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
     if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
       if (
         x > arcade + recess - 0.195 * scale - pad ||
@@ -315,8 +318,15 @@ export function walkable(x: number, z: number) {
         z > first + 5 * pitch - 0.352 * scale - pad
       )
         return false
-      const pier = first + Math.round((z - first) / pitch) * pitch
-      if (x < arcade + 0.32 * scale + pad && Math.abs(z - pier) < 0.42 * scale + pad) return false
+    }
+    const bay = Math.round((z - first) / pitch)
+    if (bay >= 0 && bay <= 5) {
+      // Round the clearance around the plinth so the outer path
+      // clears the back of the end support as it leaves the terrace.
+      const heel = bay === 5 ? pomoneArcade.endHeel : pomoneArcade.pierHeel
+      const dx = Math.max(0, arcade - 0.4 * scale - x, x - arcade - heel)
+      const dz = Math.max(0, Math.abs(z - first - bay * pitch) - halfPier)
+      if (dx * dx + dz * dz < pad * pad) return false
     }
     if (x > foot - pad - 0.05 && x < pomoneSteps.back + pad && z > north - pad && z < south + pad) {
       if (x > pomoneSteps.back - pad && z > first + 5 * pitch - 0.352 * scale - pad) return false
