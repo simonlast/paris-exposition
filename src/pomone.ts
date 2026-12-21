@@ -188,7 +188,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     plaster(shader, renderer)
     shader.uniforms.paintedTile = { value: finishes.pomoneGold }
     shader.vertexShader =
-      'attribute vec4 cladding; varying vec4 vPanel; varying float vUpper;\n' +
+      'attribute vec4 cladding; varying vec4 vPanel; varying float vUpper, vStairFace;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -203,7 +203,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      if(cladding.y<0.) {
+      // 0 ordinary panel, 1 west bevel and cut, 2 west return, -1 east bevel.
+      vStairFace=0.;
+      if(cladding.z< -1.) {
+        // One west stroke wraps from local +X across the narrow exposed
+        // cut (-Z), then continues on the +X face of the return.
+        bool west=cladding.z== -2.;
+        bool cut=normal.z<-.5 && cladding.w<0.;
+        bool useSidePhase=normal.x<.5 && cladding.w>0.;
+        if(cut) vPanel.z=cladding.w;
+        if(useSidePhase) vPanel.z=-cladding.w;
+        vPanel.w=abs(normal.y)<.01?cladding.y:0.;
+        if(west && (normal.x>.5 || cut)) vStairFace=cladding.w>0.?2.:1.;
+        if(!west && normal.z>.5) vStairFace=-1.;
+      } else if(cladding.y<0.) {
         // A negative count is a row of round studs on the outward fascia.
         float along=dot(position.xz,vec2(normal.z,-normal.x));
         vPanel=vec4((along+.5)*-cladding.y,loc.y-instanceMatrix[3].y,
@@ -218,13 +231,24 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     `,
       )
     shader.fragmentShader =
-      'varying vec4 vPanel; varying float vUpper;uniform sampler2D paintedTile;\n' +
+      'varying vec4 vPanel; varying float vUpper, vStairFace;uniform sampler2D paintedTile;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
-      float field=texture2D(paintedTile,(vPanel.xy+vec2(vPanel.z,0.))/2.94).r;
+      float station=vPanel.x+vPanel.z;
+      vec4 paint=texture2D(paintedTile,vec2(station,vPanel.y)/2.94);
+      // R ordinary panel, G west line, B stair field. A stores
+      // 1 - half the east dot coverage. All four masks are linear.
+      float field=paint.r;
+      if(vStairFace!=0.) {
+        // The long return enters the next horizontal tile after
+        // the line ends. Limit both accents to one physical repeat.
+        bool useAccent=vPanel.y>=2.94 && (vStairFace<1.5 || station< -3.*2.94);
+        float accent=vStairFace>0.?paint.g:2.*(1.-paint.a);
+        field=max(paint.b,useAccent?accent:0.);
+      }
       // Twin fine chevrons and the short pendant at each low point.
       float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
       float band=abs(vPanel.y-(9.158+.29*t));
@@ -320,6 +344,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   // A47152S and A47153S. Phase is measured to the right on each face,
   // in metres. Positive mask axes exclude the opposite interior lining.
+  // Negative Z outside the normal range selects a stair mask. On the
+  // west W holds the negative cut phase or the magnitude of the side phase.
+  const westTurn = -2,
+    eastTurn = -3
   function tile(
     x: number,
     y: number,
@@ -793,10 +821,22 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const x = 4.8,
           r = 1.66
         const lower = y === 1.42
-        // The first stair's stepped stroke turns the corner just above
-        // the west fan. Align its two ends on the adjacent chart edges.
-        const phase = lower && s < 0 ? -0.868 : 0.51
-        tile(s * x, y, (z + 7) / 2, r * 2, top - y, z - 7, phase, lower ? 0.88 : 0.45)
+        // Keep arc length continuous across the three west faces. The
+        // bevel tip projects 18.82 mm beyond the return, leaving 26.62 mm
+        // of the back of the diamond exposed. Phases wrap modulo 2.94 m.
+        const west = lower && s < 0
+        tile(
+          s * x,
+          y,
+          (z + 7) / 2,
+          r * 2,
+          top - y,
+          z - 7,
+          west ? -0.7932 : 0.51,
+          lower ? 0.88 : 0.45,
+          west ? westTurn : 0,
+          west ? 0.868 : 0,
+        )
         tile(s * x, y, z + 0.34, 2, top - y, 0.69, -0.39, 0.49)
         box(s * x, top - 0.15, (z + 7) / 2, 3.48, 0.15, z - 6.86, casing)
         box(s * x, top - 0.15, z + 0.48, 2.08, 0.15, 0.59, casing)
@@ -859,6 +899,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           if (lower && s > 0 && side > 0) {
             tile(x * s + a, y, z, 0.96, top - y, 0.96, 0.589, 0.79, 3.01, -0.114, 45)
           } else {
+            const turn = west && side < 0
             const inner = lower && s > 0 ? 0.58 : 0.51
             const phase = side < 0 ? (s > 0 ? inner : 1.42) : s > 0 ? 0.68 : 0.51
             tile(
@@ -870,8 +911,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
               0.96,
               phase,
               lower ? (s < 0 ? 0.59 : 1) : 0.45,
-              0,
-              0,
+              turn ? westTurn : lower && side < 0 ? eastTurn : 0,
+              turn ? -0.054 : 0,
               45,
             )
           }
@@ -1060,12 +1101,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   // Both plates resolve an uneven border, mainly in silhouette.
   // Use the denser tile of the shared foliage atlas on crossing sprays.
-  function hedge(y: number, z: number, w: number) {
+  function hedge(y: number, z: number, w: number, roof = false) {
     const count = Math.ceil(w / 0.215)
     for (let i = 0; i < count; i++) {
       const t = i * 2.399 + y + z
       const x = ((i + 0.5) / count - 0.5) * w,
-        h = 0.46 + 0.069 * Math.cos(t * 2) + 0.071 * Math.sin(t * 0.26) + 0.081 * Math.cos(x * 2.335)
+        wave = Math.cos(x * 2.335),
+        // A45587S/88S and A47152S/53S show a high, closely trimmed roof
+        // border. Keep the wider variation of the lower beds and salons.
+        h = roof
+          ? 0.64 + 0.0207 * Math.cos(t * 2) + 0.0213 * Math.sin(t * 0.26) - 0.0117 * wave
+          : 0.46 + 0.069 * Math.cos(t * 2) + 0.071 * Math.sin(t * 0.26) + 0.081 * wave
       for (const side of both) {
         const tone = 0.46 + 0.08 * Math.sin(t * 5)
         const color = new T.Color().setRGB(tone, tone + 0.047, tone - 0.023).getHex()
@@ -1144,7 +1190,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   for (const side of [90, 180, 270]) group(0, 0, 0, side, () => wing(side !== 90))
   for (const side of [0, 90, 180, 270])
     group(0, 0, 0, side, () => {
-      hedge(9.65, 6.48, 13.15)
+      hedge(9.65, 6.48, 13.15, true)
     })
   // The coping projects 120 mm over each face. The glass sits back from
   // its surround, just in front of the continuous inner octagon.

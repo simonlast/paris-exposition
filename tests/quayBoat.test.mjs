@@ -951,7 +951,7 @@ test('A73764X · six Délices parasols, spacing, heights and apparent width', ()
     'Délices parasol RMS (x,y,width) px',
     rms.map((x) => x.toFixed(1)),
   )
-  assert.ok(rms[0] < 32 && rms[1] < 15 && rms[2] < 8)
+  assert.ok(rms[0] < 22 && rms[1] < 15 && rms[2] < 8)
 })
 test('Amours and Délices · each sloping handrail terminates in a single post at deck level', () => {
   for (const boat of places.filter((p) => p.kind === 'boat' && p.x < -70)) {
@@ -1179,8 +1179,8 @@ test('A73765X study · five of the six yellow crowns project inside the frame', 
   }
   assert.equal(caps.length, 5)
   caps.sort((a, b) => a[0] - b[0])
-  // Fit used crowns 1 and 4 only. The remaining three have substantial
-  // residuals. Preserve the original side-view checks above independently.
+  // The original camera fit used crowns 1 and 4. The later adjustment
+  // to the deck row used both photographs, including the other three.
   const marks = [
     [355, 1003],
     [827, 983],
@@ -1193,6 +1193,9 @@ test('A73765X study · five of the six yellow crowns project inside the frame', 
     'A73765X residuals in native pixels',
     errors.map((pair) => pair.map(Math.round)),
   )
+  const rms = Math.hypot(...errors.map(([x]) => x)) / Math.sqrt(errors.length)
+  console.log('A73765X Délices parasols horizontal RMS (px)', rms.toFixed(1))
+  assert.ok(rms < 50)
   for (const i of [0, 3]) assert.ok(Math.abs(errors[i][0]) < 10 && Math.abs(errors[i][1]) < 32)
   assert.ok(errors.every(([x, y]) => Math.abs(x) < 95 && Math.abs(y) < 45))
 })
@@ -1354,4 +1357,81 @@ test('A73764X · five Délices port lights between the end and rectangular windo
   const rms = Math.hypot(...errors.map((d) => d - mean)) / Math.sqrt(5)
   console.log('Délices ports mean x error / centred RMS (px)', mean.toFixed(1), rms.toFixed(1))
   assert.ok(Math.abs(mean) < 13 && rms < 1.5)
+})
+
+test('A73764X · pale dividers continue straight below the shoulder of the red hull', () => {
+  const scene = new T.Scene()
+  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush(scene, null)
+  const frame = new T.Matrix4()
+  scene.children.find((o) => o.geometry.name === 'Délices paint').getMatrixAt(0, frame)
+  const inverse = frame.clone().invert()
+  const bars = []
+  const backing = new T.Box3()
+  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
+    for (let i = 0; i < mesh.count; i++) {
+      const matrix = new T.Matrix4()
+      mesh.getMatrixAt(i, matrix)
+      const size = new T.Vector3().setFromMatrixScale(matrix)
+      if (Math.abs(size.z - 4.96) < 1e-4 && size.x > 8) {
+        mesh.geometry.computeBoundingBox()
+        backing.copy(mesh.geometry.boundingBox).applyMatrix4(matrix.clone().premultiply(inverse))
+      }
+      if (Math.abs(size.z - 0.055) > 1e-4 || size.y < 1.5) continue
+      bars.push({ mesh, i, matrix: matrix.premultiply(inverse), size })
+    }
+  }
+  assert.equal(bars.length, 12)
+  const observed = [
+    [2159, 1361.5],
+    [2184, 1370.5],
+    [2210, 1379.5],
+    [2237, 1388.5],
+  ]
+  const projected = []
+  for (const { mesh, i, matrix, size } of bars) {
+    const p = new T.Vector3(0, -0.5, 0).applyMatrix4(matrix)
+    const side = Math.sign(p.z)
+    const bearing = p.clone().setZ(p.z - side * size.z * 0.4)
+    // The transition upright straddles the opening wall. The inboard
+    // half of its foot, like the others, must enter the backing.
+    bearing.x += p.x < 7 ? size.x * 0.4 : -size.x * 0.4
+    assert.ok(backing.containsPoint(bearing), 'unseated divider foot')
+    p.z += (side * size.z) / 2
+    const foot = project(p.clone().applyMatrix4(frame))
+    if (side < 0 && size.x > 0.3 && p.x > 6) {
+      const above = project(p.clone().setY(1.53).applyMatrix4(frame))
+      assert.ok(Math.abs(foot.x - above.x) < 1.5, 'divider curves inward with the flare')
+      projected.push(foot)
+    }
+    assert.ok(p.y > 0.06 && p.y < 0.18)
+    assert.ok(p.x + size.x / 2 < 14.998, 'end face coincides with backing')
+    for (const h of [0.015, 0.285, 0.49, 1.6]) {
+      for (const angle of [-77, 0, 77]) {
+        const target = p
+          .clone()
+          .setY(p.y + h)
+          .applyMatrix4(frame)
+        const a = (angle * Math.PI) / 180
+        const dir = new T.Vector3(Math.sin(a), 0, -side * Math.cos(a)).transformDirection(frame)
+        const origin = target.clone().addScaledVector(dir, -0.8)
+        const [hit] = new T.Raycaster(origin, dir, 0, 0.81).intersectObjects(scene.children, false)
+        assert.ok(
+          hit && hit.object === mesh && hit.instanceId === i && hit.point.distanceTo(target) < 0.0002,
+          'obscured divider at ' + [p.x, p.z, h, angle],
+        )
+      }
+    }
+  }
+  projected.sort((a, b) => a.x - b.x)
+  assert.equal(projected.length, observed.length)
+  console.log(
+    'Délices divider feet vertical errors (px)',
+    projected.map((p, i) => +(p.y - observed[i][1]).toFixed(1)),
+  )
+  for (const [i, p] of projected.entries()) {
+    const [x, y] = observed[i]
+    assert.ok(Math.abs(p.y - y) < 6 && Math.abs(p.x - x) < 14)
+  }
 })

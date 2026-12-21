@@ -1125,10 +1125,10 @@ function bow() {
 // In A73765X three nearest yellow crowns are spaced about 1.8 diameters,
 // the next two near three diameters. Deck bearings remain estimates.
 function terrace(y: number, white: boolean) {
-  const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.62, 8.56, 3.5, 0.12, -3.26, -6.64]
+  const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.9, 8.6, 3.3, 0.04, -3.22, -6.48]
   const rim = y + (white ? 1.68 : 1.99)
   const radius = white ? 0.88 : 0.79
-  const z = white ? -1.17 : -1.49
+  const z = white ? -1.17 : -1.61
   // Keep an aisle free along the landing side. The turned groups and mixed
   // paints on Amours are based on A45420S, with individual seats unlocated.
   for (const [j, x] of row.entries()) {
@@ -1222,17 +1222,21 @@ export function quayBoat(p: Place) {
       const step = 30 / 15
       const start = 15 - 5 * step
       framedCabin(-15, start, deck, false)
-      box((start + 15) / 2, 0.56, 0, 15 - start, deck - 0.56 - deckThickness, 4.96, wine)
+      // A73764X. Four clear bands continue straight nearly to water.
+      // The flare narrows behind the bottom of this facing. Keep the
+      // foot of each strip seated in the red backing on both sides.
+      const foot = 0.11
+      box((start + 15) / 2, foot - 0.01, 0, 15 - start, deck - deckThickness - foot + 0.01, 4.96, wine)
       for (const side of both) {
         for (let j = 0; j <= 5; j++) {
           const post = start + j * step
           const last = j === 5
           box(
             last ? post - 0.101 : post,
-            0.57,
+            foot,
             side * 2.49,
             last ? 0.19 : 0.38,
-            deck - 0.72,
+            deck - deckThickness - foot,
             0.055,
             milk,
           )

@@ -46,6 +46,18 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     return matrix.elements.join(',')
   }
   const [mirror] = pair(mirrors)
+  const [caster] = pair(sun)
+  // One persistent, complete shadow model per site. Never select the sun
+  // geometry from the position that happened to refresh the shadow cache.
+  assert.equal(sun.length, 2)
+  for (const mesh of sun) {
+    assert.equal(mesh.instanceMatrix, mirror.instanceMatrix)
+    assert.equal(mesh.instanceMatrix.version, 0)
+    assert.equal(
+      mesh.geometry,
+      eye.filter((m) => m.material.transparent === mesh.material.transparent)[1].geometry,
+    )
+  }
   const sites = Array.from({ length: mirror.count }, (_, i) => {
     const id = key(mirror, i)
     const centre = new T.Vector3().setFromMatrixPosition(matrix)
@@ -69,12 +81,12 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     )
     update(camera.position, frustum)
     const expected = [new Map(), new Map(), new Map()]
-    const shadows = [new Set(), new Set(), new Set()]
+    const shadows = new Set()
     assert.equal(mirror.count, sites.length)
     for (const [i, { id, centre, box }] of sites.entries()) {
       assert.equal(key(mirror, i), id)
       const d = camera.position.distanceTo(centre)
-      shadows[d < 12.5 ? 2 : d < 33.5 ? 1 : 0].add(id)
+      shadows.add(id)
       if (!frustum.intersectsBox(box)) continue
       const near = d < 20 ? 2 : 1
       const cut = near === 2 ? (13.25 - d) / 1.5 : (35 - d) / 3
@@ -97,11 +109,11 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
         assert.ok(expected[level].delete(id))
       }
     }
-    for (const [level, mesh] of pair(sun).entries()) {
-      assert.equal(mesh.count, shadows[level].size)
-      if (mesh.count) verifyUpload(mesh.instanceMatrix, mesh.count)
-      for (let i = 0; i < mesh.count; i++) assert.ok(shadows[level].delete(key(mesh, i)))
-    }
+    assert.equal(pair(sun)[0], caster)
+    assert.equal(caster.count, shadows.size)
+    assert.equal(caster.instanceMatrix.version, 0)
+    verifyUpload(caster.instanceMatrix, caster.count)
+    for (let i = 0; i < caster.count; i++) assert.ok(shadows.delete(key(caster, i)))
   }
   for (let step = 0; step <= 360; step++) {
     const z = 5.75 - Math.min(step, 360 - step) / 16
@@ -117,4 +129,15 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     check()
   }
   assert.equal(halves.size, 4, 'both sides of both transitions')
+  // The avenue and Lina approach stay inside one shadow tile. The
+  // western lamp crosses both detail levels and shades the shop floor.
+  for (const [x, z, yaw] of [
+    [0, 16.3, 0],
+    [0, 18.1, 0],
+    [-11.25, 5, 180],
+  ]) {
+    camera.position.set(x, 1.72, z)
+    camera.rotation.set(0, -yaw * rad, 0)
+    check()
+  }
 })

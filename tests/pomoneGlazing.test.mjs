@@ -1045,9 +1045,11 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const attr = wall.geometry.getAttribute('cladding')
   assert.equal(attr.count, wall.count)
+  const turns = []
   const matrix = new T.Matrix4()
   for (let i = 0; i < wall.count; i++) {
     wall.getMatrixAt(i, matrix)
+    if (attr.getZ(i) === -2) turns.push({ mat: matrix.clone(), phase: attr.getX(i), cut: attr.getW(i) })
     if (attr.getY(i) > 0) {
       assert.ok(attr.getY(i) <= 1)
       const [x, y, z] = new T.Vector3().setFromMatrixPosition(matrix).toArray()
@@ -1061,6 +1063,24 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         assert.equal(attr.getW(i), 1, 'exclude the inside face of the front wall')
     }
   }
+  // Measure the actual exposed back of the bevel. Both seams must
+  // preserve arc length within 0.1 mm, including the hidden second turn.
+  assert.equal(turns.length, 2)
+  const bevel = turns.find((t) => t.cut < 0),
+    ret = turns.find((t) => t.cut > 0)
+  const tip = new T.Vector3(0.5, 0, -0.5).applyMatrix4(bevel.mat)
+  const along = new T.Vector3(-1, 0, 0).transformDirection(bevel.mat)
+  const plane = new T.Vector3(0.5, 0, 0).applyMatrix4(ret.mat)
+  const join = tip.clone().addScaledVector(along, (plane.x - tip.x) / along.x)
+  assert.ok(tip.distanceTo(join) > 0.026 && tip.distanceTo(join) < 0.027)
+  function station(p, mat, x, z, offset) {
+    const n = new T.Vector3(x, 0, z).transformDirection(mat)
+    return p.x * n.z - p.z * n.x + offset
+  }
+  const onCut = (p) => station(p, bevel.mat, 0, -1, bevel.cut)
+  const aligned = (d) => assert.ok(Math.abs(d - 2.94 * Math.round(d / 2.94)) < 0.0001)
+  aligned(station(tip, bevel.mat, 1, 0, bevel.phase) - onCut(tip))
+  aligned(station(join, ret.mat, 1, 0, ret.phase) - onCut(join))
   const m = matches.find((m) => m.id === 'A47152S')
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
   camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
@@ -1077,7 +1097,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   let accents = 0
   for (let i = 0; i < data.length; i += 4) if (data[i] > 150) accents++
   assert.ok(accents > 0.035 * width * height && accents < 0.085 * width * height, 'sparse gold accents')
-  function mark(x, y) {
+  function mark(x, y, expected = true) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const first = ray.intersectObjects(hall.children)[0]
     assert.ok(
@@ -1087,20 +1107,42 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     wall.getMatrixAt(first.instanceId, matrix)
     const n = first.face.normal.clone().transformDirection(matrix)
     const p = hall.worldToLocal(first.point)
+    const wrap = attr.getZ(first.instanceId) === -2
+    const east = attr.getZ(first.instanceId) === -3 && first.face.normal.z > 0.5
+    const cut = wrap && first.face.normal.z < -0.5 && attr.getW(first.instanceId) < 0
+    const turn = wrap && (first.face.normal.x > 0.5 || cut)
     const fitted = attr.getZ(first.instanceId) > 1
     const pitch = fitted ? attr.getZ(first.instanceId) : 2.94
-    const u = (p.x * n.z - p.z * n.x + attr.getX(first.instanceId)) / pitch
+    const useSidePhase = wrap && !turn && attr.getW(first.instanceId) > 0
+    let phase = attr.getX(first.instanceId)
+    if (cut) phase = attr.getW(first.instanceId)
+    if (useSidePhase) phase = -attr.getW(first.instanceId)
+    const u = (p.x * n.z - p.z * n.x + phase) / pitch
     const v = ((fitted ? attr.getW(first.instanceId) : 0) - p.y) / pitch
+    const upper = p.y >= 2.94 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
+    const cx = (u - Math.floor(u)) * width
+    const cy = (v - Math.floor(v)) * height
+    if (expected === 'dot') {
+      // Test the dot mask itself. A neighbouring line also falls inside
+      // the ordinary search radius at the third centre.
+      assert.ok(east && upper)
+      const coverage = 2 * (255 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
+      assert.ok(coverage > 150, 'missing dot at ' + x + ', ' + y)
+      return coverage
+    }
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
     const r = Math.round((width * 0.035) / 2.94)
     for (let j = -r; j <= r; j++)
       for (let i = -r; i <= r; i++) {
-        const ix = (Math.round((u - Math.floor(u)) * width) + width + i) % width
-        const iy = (Math.round((v - Math.floor(v)) * height) + height + j) % height
-        peak = Math.max(peak, data[4 * (iy * width + ix)])
+        const ix = (Math.round(cx) + width + i) % width
+        const iy = (Math.round(cy) + height + j) % height
+        const k = 4 * (iy * width + ix)
+        const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
+        const stair = Math.max(data[k + 2], upper ? extra : 0)
+        peak = Math.max(peak, turn || east ? stair : data[k])
       }
-    assert.ok(peak > 150, 'no strong accent near ' + x + ', ' + y)
+    assert.equal(peak > 150, expected, 'accent near ' + x + ', ' + y)
     return p.y
   }
   const pitch = mark(1886, 1020) - mark(1887, 1406)
@@ -1117,6 +1159,20 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   // tooth beneath the two eastern fans.
   mark(765, 1090)
   mark(786, 1105)
+  mark(800, 1118)
+  mark(810, 1147)
+  mark(819, 1151)
+  // The final 18 cm of the return must not repeat the first dash.
+  mark(887, 1128, false)
+  // Four separate eastern marks above the door, absent in the lower course.
+  const dots = [mark(1542, 1071, 'dot'), mark(1553, 1077, 'dot'), mark(1564, 1084, 'dot')]
+  assert.ok(mark(1576, 1090, 'dot') < Math.min(...dots), 'lighter end dot')
+  mark(1542, 1445, false)
+  // Quiet interval above the eastern dot chain. No echo of the west stroke.
+  mark(1529, 1082, false)
+  mark(1542, 1092, false)
+  mark(1550, 1098, false)
+  mark(1568, 1113)
   mark(1528, 1145)
   mark(1525, 1257)
   mark(1558, 1299)

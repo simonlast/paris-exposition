@@ -36,6 +36,14 @@ const routes = [
     walkCrop: [210, 10, 1020, 860],
   },
   {
+    id: 'lina',
+    archive: 'A47154',
+    entry: { x: 0, y: 1.72, z: 18.1, yaw: 0, pitch: 4 },
+    outside: { z: 16.3 },
+    plateCrop: [895, 406, 275, 360],
+    walkCrop: [180, 150, 1080, 660],
+  },
+  {
     id: 'pomone',
     archive: 'A47152S',
     entry: { x: 4.25, y: 1.72, z: 97.8, yaw: 116, pitch: 6 },

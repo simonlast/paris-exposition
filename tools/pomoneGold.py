@@ -5,6 +5,10 @@ A47152S and A47153S, principal staircase. Approximate tracing in a
 The salon returns use a separate 3.16 m estimate. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
+
+R is the original field. G is the separate west staircase stroke.
+B is the field without the short saw. A is one minus half the east
+dot coverage. The shader can filter all four with one sample.
 """
 
 import math
@@ -216,8 +220,7 @@ for dy in [-320, 0, 320]:
                 1.95,
                 252,
             )
-        # A47152S and A47153S. The west stroke rounds a corner. The
-        # next two descend beside the east stair, then one on the wing.
+        # A47152S and A47153S. Two strokes descend beside the east stair, then one on the wing.
         # Coordinates outside the square wrap into its neighbour.
         for path in [
             [
@@ -231,19 +234,6 @@ for dy in [-320, 0, 320]:
                 (76, 66),
                 (86, 68),
                 (90, 63),
-            ],
-            [(92, 118), (109, 120)],
-            [
-                (107, 119),
-                (113, 119),
-                (109, 128),
-                (127, 129),
-                (125, 136),
-                (145, 139),
-                (144, 150),
-                (166, 149),
-                (163, 161),
-                (183, 164),
             ],
             [
                 (121, 282),
@@ -284,4 +274,40 @@ for dy in [-320, 0, 320]:
         # Three short folds under the east stroke, not a complete disk.
         for j in [0, 5, 10]:
             line([(122 - j, 300), (130 - j, 309), (121 - j, 315)], 2, 220)
-p.resize((768, 768), Image.Resampling.LANCZOS).save("src/pomoneGold.png")
+
+# The long step at (763, 1088) wraps from one bevel over the small
+# exposed cut and onto the stair return. A separate mask keeps it off
+# the east jamb and the other tiled faces. All masks are linear.
+turn = Image.new("L", p.size)
+east = Image.new("L", p.size)
+# Four separate marks above the dot chain at A47152S x1542–1576,
+# also visible in A47153S. The last has less area and roughly half
+# the contrast in both scans. Radius and coverage are estimates.
+for x, y, r, coverage in [
+    (143.75, 123.86, 2.3, 252),
+    (158.68, 130.66, 2.3, 252),
+    (173.45, 138.24, 2.3, 252),
+    (189.41, 145.05, 2.0, 180),
+]:
+    ImageDraw.Draw(east).ellipse([vertex(x - r, y - r), vertex(x + r, y + r)], fill=coverage)
+path = [
+    (92, 118), (117, 119), (116, 128), (135, 129), (134, 137),
+    (167, 139), (166, 151), (195, 150), (194, 161), (219, 163),
+]
+ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * N), joint="curve")
+size = (768, 768)
+base = p.resize(size, Image.Resampling.LANCZOS)
+step = turn.resize(size, Image.Resampling.LANCZOS)
+# Retain the existing shorter stair motif for all other tiles.
+for path in [
+    [(92, 118), (109, 120)],
+    [(107, 119), (113, 119), (109, 128), (127, 129), (125, 136),
+     (145, 139), (144, 150), (166, 149), (163, 161), (183, 164)],
+]:
+    d.line([vertex(*q) for q in path], fill=252, width=round(2.65 * N), joint="curve")
+regular = p.resize(size, Image.Resampling.LANCZOS)
+# Store inverted dot coverage at half range. Neither the opaque shader
+# nor the unpremultiplied texture upload uses A for transparency.
+dots = east.resize(size, Image.Resampling.LANCZOS).point(lambda v: 255 - round(v / 2))
+tile = Image.merge("RGBA", (regular, step, base, dots))
+tile.save("src/pomoneGold.png", optimize=True)

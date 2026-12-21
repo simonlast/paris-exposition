@@ -100,7 +100,6 @@ export function bridgeLights(
   const buffer = () => new T.InstancedBufferAttribute(new Float32Array(16 * lamps.length), 16)
   const rows = templates.map((template) => {
     const matrices = buffer().setUsage(T.DynamicDrawUsage)
-    const shadow = buffer().setUsage(T.DynamicDrawUsage)
     const blend = new T.InstancedBufferAttribute(new Float32Array(lamps.length), 1).setUsage(
       T.DynamicDrawUsage,
     )
@@ -108,19 +107,19 @@ export function bridgeLights(
     for (const part of eye) part.geometry.setAttribute('levelMix', blend)
     return {
       eye,
-      sun: batch(template, lampShadow, shadow),
       matrices,
-      shadow,
       blend,
       count: 0,
-      casters: 0,
     }
   })
-  // Reflected viewpoints see a different subset. Keep an independent static copy.
-  const mirror = buffer()
-  lamps.forEach(({ matrix }, i) => matrix.toArray(mirror.array, i * 16))
+  // Reflections and sunlight see all sites. Keep the shadow silhouette
+  // fixed while the eye crosses a detail boundary. Otherwise the next
+  // cache refresh can leave a different shadow at the same street point.
+  const sites = buffer()
+  lamps.forEach(({ matrix }, i) => matrix.toArray(sites.array, i * 16))
   const bounds = staticBatches()
-  for (const mesh of batch(templates[0], reflectedCity, mirror)) bounds(mesh)
+  for (const mesh of batch(templates[0], reflectedCity, sites)) bounds(mesh)
+  for (const mesh of batch(templates[1], lampShadow, sites)) bounds(mesh)
 
   let dirty = true
   return (eye: T.Vector3, frustum: T.Frustum) => {
@@ -139,11 +138,10 @@ export function bridgeLights(
     }
     if (!dirty) return
     dirty = false
-    for (const row of rows) row.count = row.casters = 0
+    for (const row of rows) row.count = 0
     for (const { matrix, visible, level, blend } of lamps) {
-      const row = rows[level]
-      matrix.toArray(row.shadow.array, 16 * row.casters++)
       if (!visible) continue
+      const row = rows[level]
       matrix.toArray(row.matrices.array, 16 * row.count)
       row.blend.setX(row.count++, blend)
       if (blend) {
@@ -157,12 +155,7 @@ export function bridgeLights(
         mesh.count = row.count
         mesh.visible = row.count > 0
       }
-      for (const mesh of row.sun) {
-        mesh.count = row.casters
-        mesh.visible = row.casters > 0
-      }
       if (row.count) row.blend.needsUpdate = row.matrices.needsUpdate = true
-      if (row.casters) row.shadow.needsUpdate = true
     }
   }
 }

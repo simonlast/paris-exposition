@@ -23,15 +23,25 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M67 · Next studies
+### M68 · Next studies
 
 - [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
 
 - [ ] P03, P09. Resolve the upper left plinth and lower left stair ends. Check the left eave, pane tone and the vertical shadow at the garden return in three directions.
 - [ ] F01, F02. Restore the missing right shoulder of the garden crown while keeping its lower sky gaps. Check the quay's low hanging branches, shadows and mirrors.
-- [ ] Q06, I01–03. Resolve the lower paint at the flared waterline of Délices, the differing deck heights in the two May photographs, the parasols, moorings and the separate far vessel.
+- [ ] Q06, I01–03. Check the seam across the lower red flank, the differing deck heights in the two May photographs, parasol tips, moorings and the separate far vessel.
 - [ ] P09, P04–08. Compare rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
 - [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
+
+### M67 · Pomone corner, Délices waterline and Lina return
+
+[Evidence and limitations](research/reviews/M67.md)
+
+- [x] Recover the small cut at the west corner, prevent an extra dash at the far end and separate the eastern accents. Retain quiet controls.
+- [x] Compare roof planting height and irregularity in two exposures from each of June and October. Keep all lower plantings in place.
+- [x] Check the pale uprights against the waterline and the parasol positions against both 12 May views. Test the new base from grazing angles.
+- [x] Separate the display capture from the moving shadow refresh. Resolve history-dependent casting from the standard lamps and extend the fixed reflection test to Lina.
+- [ ] Verify the live camera links. Local walks passed. Split profiling still exceeds the scene, contact and sum budgets. Keep those open in M68.
 
 ### M66 · Pomone surface and light, Délices, avenue movement
 
