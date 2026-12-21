@@ -46,6 +46,9 @@ export const skyExposure = `
       // shadows, specular response and the material AO untouched.
       diffuseSky+=(1.-exposureSky)*DIFFUSE_RETURN*(1.-probeN.y*probeN.y);
     #endif
+    #ifdef LOCAL_SKY
+      if(localSky>=0.) diffuseSky=localSky;
+    #endif
     reflectedLight.indirectDiffuse*=diffuseSky*vec3(.975,1.02,1.11);
     reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
    `

@@ -206,3 +206,13 @@ The bright edge visible behind several lead lines maps close to the rear window 
 - **October, front.** [52](../../public/photos/full/A47152S.jpg) and [53](../../public/photos/full/A47153S.jpg) contain [two interrupted bands](../reviews/M84-drum.md) above the broad high light. The five dashes are distinct from the cornice beads. The [construction account](../reviews/M79-plaster.md) supports decorated plaster. Flat paint and the warm, subdued palette are interpretations. The photographs give stronger evidence for spacing than gloss. The corner strips and projecting coping need a separate section check.
 - **Entrance.** The western grille is seen against a [shaded inward return](../reviews/M84-gate.md). Neither exposure settles the presence of glass in the gate. Keep a clear distinction between the opening, the bright metal stile and the dark wall behind it.
 - **Galerie des boutiques.** [The crossed grid and paired bead rows](../reviews/M84-trellis.md) belong to the neighbouring arcade. The June pair gives spacing. [A47099](../../public/photos/full/A47099.jpg) shows a related wreath, but leaves the precise bay and depth uncertain. The thin spine, alternating lobes and open centre are reconstructed in section.
+
+### Upper corner section and entrance wall
+
+The [October and June corner checks](../reviews/M85-drum.md) suggest pairs of narrow pale members between three shaded grooves. A plain turn joins them. The model uses a matte plaster finish continuous with the surround, a 46 mm projection above the recessed strip and a small corner piece. Treat the return width, projection and colour as estimates. The trim remains separate from the much broader painted field. The June corner position is still uncertain.
+
+The [stair plan and the line through the grille](../reviews/M85-gate.md) put plain wall structure behind the western gate. The openwork is seen partly against the side and partly against the rear of the return. The wall has a surface drawing on that rear panel. The sharp decrease in brightness at the rail could have more than one cause. No extra passage or dark door-sized insert has been added.
+
+### Five garden steps
+
+[June and September evidence](../reviews/M85-risers.md) constrains the count more tightly than the stair orientation. Keep the present common top landing pending a multi-view solution. The risers face west. Their principal light in the June view is indirect. A light estimate taken above the treads makes the bottom edge of the flight too pale.

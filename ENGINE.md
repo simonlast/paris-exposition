@@ -354,3 +354,20 @@ The first three commands cover 21 frames per pass. Use separate output directori
 **Material scope.** The existing pomoneGold.png file stores coverage. Its runtime binding is pomonePaint. Sample the atlas once with gradients taken before wrapping, confine signed paint to diffuse colour and compute the projecting bead normals separately. The upper window drawing wraps through 16 extra columns on either side. Keep the margins vertical to the strip neutral.
 
 **Cost checks.** Count the actual mesh after hidden-face removal. The former pier limit included 70 four-face bosses. Account separately for the two extra faces per boss by inspecting connected components. The new bay includes the grille and has its own limit of 3,072 triangles. Preserve the former 2,039 triangles per bay in the general garden budget. The seating check intersects each independent detail with its underlying ribbon, backing or tie. Contact with a second loose bead alone is insufficient.
+
+## Subcell diffuse exposure · M85
+
+The district grid is too coarse to represent the light on two sides of a step. Where that produces a measurable error, a kit batch can supply two optional float attributes. The indexed template owns skyDiffuse per vertex. Use a negative value to retain the district computation, and split vertices at the boundaries of treated faces. The instance table owns skyScale, in placement order. Use a separate material variant before applying the air and shadow hooks. The shader interpolates their product, replacing only the incoming diffuse exposure on selected faces. Test both bind orders with a plain object using the same base material. Reordering, merging or compacting the instances requires keeping the scale table in lockstep.
+
+The [garden flight](research/reviews/M85-risers.md) uses 24 vertex floats and nine instance floats. Its single extra batch contains the existing boxes. The [authoring study](research/pomone-risers.mjs) uses a diffuse integral relative to open horizontal irradiance. Applying this to an environment already weighted by direction is approximate. The actual rendered risers and tread boundaries are the second check. Direct sun, surface normals, specular light and collision are independent of the coefficients.
+
+A sharp ground-height cutoff in the mineral finish can run through low vertical surfaces. Inspect both sides of a corner from just above grade. The coverage rule now takes upright orientation into account. This changes other low facing stones and posts in the same kit. Check Britain and Primavera as well as the terrace.
+
+```sh
+node research/pomone-risers.mjs
+node research/pomone-gate.mjs --rear
+node --test tests/garden.test.mjs tests/pomoneGlazing.test.mjs
+PYTHON=.venv/bin/python node tools/gardenProbe.mjs
+```
+
+The last command regenerates the five-view court reflection after the district shelter bake. Rebuild the shop probes and dining field afterwards.

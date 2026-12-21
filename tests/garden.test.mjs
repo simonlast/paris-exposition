@@ -8,6 +8,7 @@ import { matches } from '../src/matches.ts'
 import { walkable, groundHeight, pomoneSteps, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { pomoneHedge, pomoneBorder, pomoneSeats } from '../src/pomoneSeats.ts'
+import { airLight } from '../src/renderer/air.ts'
 import { flush } from '../src/kit.ts'
 
 test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1900 plate', () => {
@@ -91,6 +92,48 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   // Bright bands averaged over x = 1645…1655, bottom to top. Compare the
   // upper front edge whether a step is solid or has a separate cap.
   const rows = [1686.5, 1655, 1625.5, 1599.5, 1568]
+  const opt = meshes.filter((mesh) => mesh.geometry.hasAttribute('skyDiffuse'))
+  assert.equal(opt.length, 1)
+  const [flight] = opt
+  const plain = meshes.find((mesh) => mesh !== flight && mesh.geometry instanceof T.BoxGeometry)
+  assert.notEqual(plain.material, flight.material)
+  const { skyScale, skyDiffuse, normal } = flight.geometry.attributes
+  assert.ok(skyScale.isInstancedBufferAttribute)
+  assert.equal(skyScale.count, rows.length + 4)
+  for (let i = 0; i < normal.count; i++)
+    assert.equal(skyDiffuse.getX(i), normal.getX(i) < -0.99 ? 1 : -1)
+  // Exercise the real shader hook in both orders without mutating shared materials.
+  for (const order of [
+    [plain, flight],
+    [flight, plain],
+  ]) {
+    const scene = new T.Scene()
+    for (const mesh of order) scene.add(new T.Mesh(mesh.geometry, mesh.material.clone()))
+    airLight().bind(scene, new T.Data3DTexture())
+    const keys = new Set()
+    for (const mesh of scene.children) {
+      const source = { ...T.ShaderLib.standard, uniforms: {} }
+      mesh.material.onBeforeCompile(source)
+      keys.add(mesh.material.customProgramCacheKey())
+      const selected = mesh.geometry === flight.geometry
+      assert.equal(source.vertexShader.includes('skyDiffuse*skyScale'), selected)
+      assert.equal(source.fragmentShader.includes('#define LOCAL_SKY'), selected)
+      assert.ok(source.fragmentShader.includes('if(localSky>=0.) diffuseSky=localSky;'))
+    }
+    assert.equal(keys.size, 2)
+  }
+  const ray = new T.Raycaster()
+  assert.equal(flight.count, skyScale.count)
+  for (const [x, z, light] of [
+    [foot + 0.053, center - width / 2 - 0.086, 0.57],
+    [41.79, 124, 0.41],
+    [foot + 0.053, center + width / 2 + 0.086, 0.58],
+    [41.79, 134, 0.49],
+  ]) {
+    ray.set(new T.Vector3(x - 0.3, 0.11, z), new T.Vector3(1, 0, 0))
+    const face = ray.intersectObject(flight)[0]
+    assert.ok(face.face.normal.x < -0.999 && Math.abs(skyScale.getX(face.instanceId) - light) < 1e-6)
+  }
   const edges = rows.map((row, i) => {
     const x = foot + (i + 0.5) * tread
     const stack = slabs
@@ -101,6 +144,18 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
     assert.ok(Math.abs(stack[0].min.y) < 0.001, 'missing riser ' + (i + 1))
     const { min, max } = step
     assert.ok(Math.abs(max.x - min.x - tread) < 0.04)
+    // The diffuse estimate is valid only for the exposed west fronts.
+    // Rays past the previous tread and onto the top must hit different normals.
+    const h = pomoneSteps.terrace / pomoneSteps.count
+    for (const z of [center - 2, center, center + 2]) {
+      ray.set(new T.Vector3(min.x - 0.2, max.y - h / 2, z), new T.Vector3(1, 0, 0))
+      const face = ray.intersectObject(flight)[0]
+      assert.ok(face.face.normal.x < -0.999 && Math.abs(face.point.x - min.x) < 0.001)
+      assert.ok(Math.abs(skyScale.getX(face.instanceId) - (i ? 0.63 : 0.58)) < 1e-6)
+      ray.set(new T.Vector3(x, max.y + 0.1, z), new T.Vector3(0, -1, 0))
+      const top = ray.intersectObject(flight)[0]
+      assert.ok(top.face.normal.y > 0.999 && top.instanceId === face.instanceId)
+    }
     const a = project(new T.Vector3(min.x, max.y, min.z))
     const b = project(new T.Vector3(min.x, max.y, max.z))
     assert.ok(a.x < 1650 && b.x > 1650)

@@ -219,6 +219,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
   for (const bin of bins.values()) {
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
+    // A local diffuse field needs its own program even when the finish is shared.
+    if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()
     if (bin.finish === glazing) mesh.userData.customFinish = true
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)

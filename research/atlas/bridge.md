@@ -71,3 +71,7 @@ The [southern crest survey](../bridge-survey/herbst/README.md) compares eight po
 ### West key · outer scrolls
 
 The two [survey views and native picks](../reviews/M84-scrolls.md) distinguish a split ridge, a pendant and an upturned tip. The southern roll is better constrained. [Rol 751](../../public/photos/full/751.jpg) does not resolve the little openings well enough to establish the period section or finish. The north depth and symmetry are inferred. Treat the wider modern angle as a check on the casting, independent of the 1925 framing.
+
+### West key · lower returns
+
+On both sides of the ship the [smaller rolled ends](../reviews/M85-rolls.md) have metal behind the button in the registered modern views. The apron rolls under the figure. The exact channel section, depth and the relation of the shoulder to the urn are estimates. Keep both the centre positions and the upper daylight openings under test when adjusting these details.

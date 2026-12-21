@@ -114,20 +114,27 @@ function measure(p, n) {
   return [shader(p, n), sum, ...flux.map((q) => q / samples / ambient)]
 }
 const print = (a) => a.map((v) => v.toFixed(3)).join(' ')
-const fit = []
+const fit = [],
+  rear = [],
+  hold = []
+const rearCheck = process.argv.includes('--rear')
 for (const sign of [-1, 1])
-  for (const y of [2.1, 3, 3.9, 4.6, 5.3, 5.94]) {
+  for (const y of rearCheck ? [2.1, 3, 3.9, 1.8, 2.55, 3.4, 4.12] : [2.1, 3, 3.9, 4.6, 5.3, 5.94]) {
     console.log('wing', sign, 'height', y)
-    const runs = [
-      [3.139, 9.5, -Math.SQRT1_2, Math.SQRT1_2],
-      ...[9.41, 9.3, 9.12, 8.89, 8.68, 8.54, 8.32, 8.05, 7.8, 7.55, 7.3, 7.05].map((z) => [
-        3.115,
-        z,
-        -1,
-        0,
-      ]),
-      ...[3.08, 2.97, 2.85, 2.78, 2.71].map((x) => [x, 7, 0, 1]),
-    ]
+    const reserved = ![2.1, 3, 3.9].includes(y)
+    // Additional positions and heights check the fit. Avoid the metal stop at x=2.71.
+    const runs = rearCheck
+      ? (reserved ? [2.79, 2.88, 3, 3.07] : [2.78, 2.85, 2.97, 3.08]).map((x) => [x, 7, 0, 1])
+      : [
+          [3.139, 9.5, -Math.SQRT1_2, Math.SQRT1_2],
+          ...[9.41, 9.3, 9.12, 8.89, 8.68, 8.54, 8.32, 8.05, 7.8, 7.55, 7.3, 7.05].map((z) => [
+            3.115,
+            z,
+            -1,
+            0,
+          ]),
+          ...[3.08, 2.97, 2.85, 2.78, 2.71].map((x) => [x, 7, 0, 1]),
+        ]
     for (let [x, z, u, v] of runs) {
       const p = new T.Vector3(sign * x, y, z),
         n = new T.Vector3(sign * u, 0, v)
@@ -139,28 +146,42 @@ for (const sign of [-1, 1])
       if (!hit || hit.distance > 0.05) throw Error('probe missed the wall ' + p.toArray())
       const transfer = measure(hit.point, n)
       console.log(print(hit.point.toArray()), owner[hit.face.a], print(transfer))
-      if (Math.abs(u) === 1) fit.push({ y, t: (y - 1.66) / 4.48, ratio: transfer[1] / transfer[0] })
+      if (rearCheck) {
+        if (Math.abs(hit.point.z - 7) > 1e-5) throw Error('missed rear return')
+        const row = { t: (y - 1.42) / (4.171 - 1.42), ratio: transfer[1] / transfer[0] }
+        if (reserved) hold.push(row)
+        else rear.push(row)
+      } else if (Math.abs(u) === 1)
+        fit.push({ y, t: (y - 1.66) / 4.48, ratio: transfer[1] / transfer[0] })
     }
   }
 // Ignore the adjoining external bevel and rear turn. The main check
 // reserves both high rows for independent comparisons with the fit.
 const rows = fit.filter((r) => r.y < 5)
 const mean = (rs, fn) => rs.reduce((s, r) => s + fn(r), 0) / rs.length
-const tm = mean(rows, (r) => r.t),
-  rm = mean(rows, (r) => r.ratio)
-const slope = mean(rows, (r) => (r.t - tm) * (r.ratio - rm)) / mean(rows, (r) => (r.t - tm) ** 2)
-console.log('Rows, lower and upper coefficients', rows.length, rm - tm * slope, rm + (1 - tm) * slope)
-for (const y of new Set(fit.map((r) => r.y))) {
-  const sample = fit.filter((r) => r.y === y)
+if (rearCheck) {
+  // The head must meet the continuous upper facing at unit strength.
+  const foot = 1 - mean(rear, (r) => (1 - r.t) * (1 - r.ratio)) / mean(rear, (r) => (1 - r.t) ** 2)
+  const rms = (lo) => Math.sqrt(mean(hold, (r) => (r.ratio - lo - (1 - lo) * r.t) ** 2))
+  console.log('Rear samples, fitted foot, fixed head', rear.length, foot, 1)
+  console.log('Held-out samples, RMS before and after', hold.length, rms(1), rms(0.57))
+} else {
+  const tm = mean(rows, (r) => r.t),
+    rm = mean(rows, (r) => r.ratio)
+  const slope = mean(rows, (r) => (r.t - tm) * (r.ratio - rm)) / mean(rows, (r) => (r.t - tm) ** 2)
+  console.log('Rows, lower and upper coefficients', rows.length, rm - tm * slope, rm + (1 - tm) * slope)
+  for (const y of new Set(fit.map((r) => r.y))) {
+    const sample = fit.filter((r) => r.y === y)
+    console.log(
+      'height, measured, applied',
+      y,
+      mean(sample, (r) => r.ratio),
+      mean(sample, (r) => 0.61 + 0.39 * r.t),
+    )
+  }
   console.log(
-    'height, measured, applied',
-    y,
-    mean(sample, (r) => r.ratio),
-    mean(sample, (r) => 0.61 + 0.39 * r.t),
+    'RMS before and after',
+    Math.sqrt(mean(rows, (r) => (r.ratio - 1) ** 2)),
+    Math.sqrt(mean(rows, (r) => (r.ratio - 0.61 - 0.39 * r.t) ** 2)),
   )
 }
-console.log(
-  'RMS before and after',
-  Math.sqrt(mean(rows, (r) => (r.ratio - 1) ** 2)),
-  Math.sqrt(mean(rows, (r) => (r.ratio - 0.61 - 0.39 * r.t) ** 2)),
-)

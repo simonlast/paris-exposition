@@ -180,13 +180,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P06. Restore the [crossed trellis and paired arches](research/reviews/M84-trellis.md). Open the wreath centre. Test physical support and count the geometry actually drawn.
 - [x] Q03. Refit the [two upper rolls](research/reviews/M84-scrolls.md), preserve the period lens and verify both modern images, casting access and packed geometry.
 - [x] H10. Compare two changes to contact shading under matched load. Record the change in image values across all ten pairs. Preserve every tap and the current budgets.
-- [ ] Record the [M84](research/reviews/M84.md) release and timing results. All ten views still require independent acceptance.
+- [x] [M84 released](https://github.com/simonlast/paris-exposition/actions/runs/50859865013). 37 cameras and 20 departures verified. Avenue p95 17.29 ms then 14.98 ms. All other M5 routes passed first time. [Inspection](research/reviews/M84-inspection.md) and [second review](research/reviews/M84-views.md) still below acceptance.
 
-### M85 · Follow-up and remaining scene work
+### M85 · Upper plaster, stair light and lower bridge rolls
 
-- [ ] P09. Check upper corner reeds and projecting cap in June and October. Separate the actual raised parts from any painted strokes. Revisit weak upper-left return and narrow shadow under the gate coping.
-- [ ] P06, P07. Recover the lower loop spacing and common lateral shift from a second angle. Check the bright garden risers, low wall behind hedge and topiary against both June scans.
-- [ ] Q03. Locate the lower button and return of each scroll on three angles. Inspect the physical closure behind the eye.
+- [x] P09. Compare [eight corner joints and the projecting cap](research/reviews/M85-drum.md) with the June and October pairs. Check pale plaster and the unchanged high strokes from four obliques.
+- [x] P09. Resolve coincident faces and [estimate light behind the open grille](research/reviews/M85-gate.md). Preserve hinge positions and the real stair enclosure.
+- [x] P06, H10. Measure the [five risers](research/reviews/M85-risers.md) and two border walls. Keep the September width and collision path. Remove the false low horizontal cut on vertical masonry and inspect other views.
+- [x] Q03. Locate the [lower button and return](research/reviews/M85-rolls.md) against the modern views. Verify closure and the visibility of the neighbouring figures.
+- [ ] Record [M85](research/reviews/M85.md) hardware timings and public deployment. Keep all ten scene gates open.
+
+### M86 · Unresolved appearance and first motion
+
+- [ ] H10. Reproduce the initial avenue spike on the real input path with and without per-frame queries. Compare key-to-first-moved-frame latency with the same route at speed.
+- [ ] P09. Resolve the remaining under-rail contrast, weak upper-left repeat, dark short panes, west foot, and shared June shift. Keep corner depth and glazing explicitly provisional.
+- [ ] P06, P07. Recover the lower loop spacing and shared lateral shift from another angle. Check the low wall behind the hedge, southern planting edge, stair top, and clipped crowns.
 - [ ] P04–05. Resolve the washed-out eye and secondary fork at the upper right, the sparse strokes beside the name and the dark foot of the upper east course. Check the hedge stop, copings and plinth.
 - [ ] Q04. Inspect southeast terminal brightness, paired central passage and upper margin over Herbst. Narrow down the April and May disagreement beside S5.
 - [ ] H10. Compare full frames and reflected passage cost on the same hardware. Preserve 17 walks and the street budget.

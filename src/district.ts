@@ -158,7 +158,14 @@ export function district(
     float stain=texture2D(weather,vec2(vWorld.x-vWorld.z*.69,vWorld.y+pt.x*.22)*vec2(.32,.137)).r;
     float splash=1.-smoothstep(.0,.64+stain,vWorld.y);
     float shade=mix(1.,.72-.23*stain,splash);
-    if(vWorld.y>.07)diffuseColor.rgb*=shade;
+    // Preserve bright horizontal paving, but let splash reach grade
+    // on upright masonry. Blend back out below the walking surface.
+    float damp=vWorld.y>.07 ? 1. : 0.;
+    #ifndef FLAT_SHADED
+    float vertical=1.-smoothstep(.65,.8,abs(dot(vNormal,viewMatrix[1].xyz)));
+    damp=max(damp,vertical*smoothstep(-.07,0.,vWorld.y));
+    #endif
+    diffuseColor.rgb*=mix(1.,shade,damp);
     float variation=clamp(1.06*pigment+.66*cloud+(.158-stain)*.205,-.37,.26);
     diffuseColor.rgb*=1.+variation*vec3(.90,1.,1.13);
     #ifndef USE_AOMAP

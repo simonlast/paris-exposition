@@ -112,12 +112,23 @@ export function airLight() {
       processed.add(mat)
       const previous = mat.onBeforeCompile
       const key = mat.customProgramCacheKey()
-      mat.customProgramCacheKey = () => key + '-air'
+      const local = obj.geometry.hasAttribute('skyDiffuse')
+      mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air')
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
         Object.assign(s.uniforms, uniforms)
         // DELZA has its own finer per-vertex daylight integration.
         if (mat instanceof T.MeshStandardMaterial && !key.includes('-daylight')) {
+          if (local) {
+            // A negative face weight preserves the full scene estimate.
+            s.vertexShader =
+              'attribute float skyDiffuse, skyScale; varying float localSky;\n' +
+              s.vertexShader.replace(
+                '#include <begin_vertex>',
+                '#include <begin_vertex>\n localSky=skyDiffuse*skyScale;',
+              )
+            s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
+          }
           s.uniforms.skyVolume = { value: shelter }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +

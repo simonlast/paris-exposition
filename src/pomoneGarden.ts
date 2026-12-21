@@ -12,6 +12,7 @@ import {
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  InstancedBufferAttribute,
   LatheGeometry,
   CylinderGeometry,
   BoxGeometry,
@@ -105,12 +106,30 @@ function railing(start: number, end: number, southRun = false) {
     box(x, curb + low + 0.08, start + (i * (end - start)) / n, 0.063, high - low - 0.078, 0.072, rail)
 }
 
+// The 126.8 mm risers are below the resolution of the district sky
+// grid. See research/pomone-risers.mjs for the local diffuse integral.
+function riserBlock() {
+  const g = new BoxGeometry(),
+    n = g.attributes.normal
+  const faces = new Float32Array(n.count)
+  for (let i = 0; i < n.count; i++) faces[i] = n.getX(i) < -0.99 ? 1 : -1
+  g.setAttribute('skyDiffuse', new Float32BufferAttribute(faces, 1))
+  // From the foot upwards. The first riser sees paving instead of a tread.
+  const rows = new Float32Array(count + 4).fill(0.63)
+  rows[0] = 0.58
+  // Each low stop followed by its flanking retaining edge.
+  rows.set([0.57, 0.41, 0.58, 0.49], count)
+  g.setAttribute('skyScale', new InstancedBufferAttribute(rows, 1))
+  return g
+}
+
 function stair() {
   // A45587S resolves five bright treads but no measurable overhang.
   // One solid step lets the light separate the tread from the riser.
   for (let i = 0; i < count; i++) {
     const x = foot + (i + 0.5) * tread
-    box(x, 0, center, tread, ((i + 1) * terrace) / count, width, pale)
+    const h = ((i + 1) * terrace) / count
+    relief('pomone-garden-rise', riserBlock, x, h / 2, center, tread, h, width, pale)
   }
   for (const s of [-1, 1]) {
     const z = center + s * (width / 2 + 0.086)
@@ -136,7 +155,7 @@ function stair() {
       pale,
     )
     beam(foot, 0.211, z, landing, curb - 0.016, z, 0.189, 0.038, rim)
-    box(foot + 0.053, 0, z, 0.186, 0.256, 0.194, pale)
+    relief('pomone-garden-rise', riserBlock, foot + 0.053, 0.128, z, 0.186, 0.256, 0.194, pale)
     box(foot + 0.053, 0.256, z, 0.193, 0.024, 0.199, rim)
     // Narrow grass borders and retaining edges on either side of the stair.
     const end = s < 0 ? north : south,
@@ -146,7 +165,7 @@ function stair() {
     box(42.49, 0.117, mid, 1.492, 0.312, span, 0x4c5b32, 0, 0, 0.396)
     box(42.27, 0, mid, 0.5, 0.243, span, 0x53633c)
     box(42.82, 0, mid, 0.6, 0.422, span, 0x53633c)
-    box(41.79, 0, mid, 0.135, 0.171, span, pale)
+    relief('pomone-garden-rise', riserBlock, 41.79, 0.0855, mid, 0.135, 0.171, span, pale)
     box(41.77, 0.17, mid, 0.155, 0.03, span, rim)
     box(42.47, 0.14, end, 1.58, 0.33, 0.092, pale, 0, 0, 0.396)
     box(42.27, 0, end, 0.5, 0.259, 0.086, pale)

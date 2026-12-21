@@ -2007,6 +2007,48 @@ test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
   )
 })
 
+test('Pomone · the clerestory corner pairs seat in three exposed stone reveals below the coping', () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const matrix = new T.Matrix4()
+  let count = 0
+  for (let i = 0; i < wall.count; i++) {
+    wall.getMatrixAt(i, matrix)
+    const size = new T.Vector3().setFromMatrixScale(matrix)
+    if (Math.abs(size.x - 0.256) > 1e-5 || Math.abs(size.y - 2.55) > 1e-5) continue
+    const base = new T.Vector3(0, 0, 0.5).applyMatrix4(matrix)
+    const normal = new T.Vector3(0, 0, 1).transformDirection(matrix)
+    const along = new T.Vector3(1, 0, 0).transformDirection(matrix)
+    assert.ok(Math.abs(base.y + size.y / 2 - 12.2) < 1e-5)
+    const ribs = new Set()
+    for (const step of [-2, -1, 0, 1, 2]) {
+      const origin = base
+        .clone()
+        .addScaledVector(along, step * 0.0535)
+        .addScaledVector(normal, 0.15)
+      const ray = new T.Raycaster(
+        hall.localToWorld(origin),
+        normal.clone().negate().transformDirection(hall.matrixWorld),
+      )
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.equal(hit.object, wall)
+      if (step % 2 === 0) {
+        assert.equal(hit.instanceId, i)
+        continue
+      }
+      ribs.add(hit.instanceId)
+      const relief = 0.15 - hit.distance
+      wall.getMatrixAt(hit.instanceId, matrix)
+      const rib = new T.Vector3().setFromMatrixScale(matrix)
+      assert.ok(Math.abs(rib.y - size.y) < 1e-5 && Math.abs(matrix.elements[13] - base.y) < 1e-5)
+      assert.ok(relief > 0.035 && relief < rib.z && relief + 0.052 < 0.12)
+    }
+    assert.equal(ribs.size, 2)
+    count++
+  }
+  assert.equal(count, 16)
+})
+
 test('Pomone · eight joined facets and the two visible tripartite lights', () => {
   const hall = build()
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
@@ -2029,6 +2071,26 @@ test('Pomone · eight joined facets and the two visible tripartite lights', () =
   const vertex = (j, x, y) => new T.Vector3(x, y, 0.5).applyMatrix4(heads[j])
   for (let j = 0; j < 8; j++) {
     assert.ok(vertex(j, -0.5, 0.5).distanceTo(vertex((j + 1) % 8, 0.5, 0.5)) < 1e-4)
+    // The painted return ends at a continuous, plain vertical corner.
+    const turn = vertex(j, 0.5, 0)
+    const bisect = new T.Vector3(0, 0, 1)
+      .transformDirection(heads[j])
+      .add(new T.Vector3(0, 0, 1).transformDirection(heads[(j + 7) % 8]))
+      .normalize()
+    const edge = new T.Vector3(bisect.z, 0, -bisect.x)
+    const seen = new Set()
+    for (const t of [-0.056, 0, 0.056]) {
+      const start = turn.clone().addScaledVector(bisect, 0.2).addScaledVector(edge, t)
+      const ray = new T.Raycaster(
+        hall.localToWorld(start),
+        bisect.clone().negate().transformDirection(hall.matrixWorld),
+      )
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.ok(hit.object === wall && attr.getY(hit.instanceId) === 0)
+      assert.ok(Math.abs(hit.distance - 0.11) < 1e-4)
+      seen.add(hit.instanceId)
+    }
+    assert.equal(seen.size, 1)
     const origin = vertex(j, 0, 0).setY(10.85)
     const normal = new T.Vector3(0, 0, 1).transformDirection(heads[j])
     const right = new T.Vector3(1, 0, 0).transformDirection(heads[j])
@@ -3494,16 +3556,31 @@ test('October · the left arch ends at the fork and exposes nested flutes above 
   }
 })
 
-test('Gate transfer is confined to the two opposing stair faces', () => {
+test('Gate transfer is confined to the two stair faces and two rear returns', () => {
   const hall = build()
   const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const chart = stone.geometry.attributes.gardenChart
-  const touched = []
+  const touched = [],
+    returns = []
   for (let i = 0; i < chart.count; i++) {
     if (chart.getZ(i) >= 0) continue
     const sign = chart.getW(i)
     const m = new T.Matrix4()
     stone.getMatrixAt(i, m)
+    if (!sign) {
+      const side = Math.sign(m.elements[12])
+      for (const x of [-0.5, 0.5])
+        for (const y of [-0.5, 0.5]) {
+          const p = new T.Vector3(x, y, 0.5).applyMatrix4(m)
+          assert.ok(Math.abs(p.x - side * 3.542 - x * 1.764) < 1e-5)
+          assert.ok(Math.abs(p.y - (y < 0 ? 1.42 : 4.171)) < 1e-6)
+          assert.ok(Math.abs(p.z - 7) < 1e-6)
+        }
+      assert.ok(Math.abs(chart.getX(i) - 0.57) < 1e-5)
+      assert.equal(chart.getY(i), 1)
+      returns.push(side)
+      continue
+    }
     assert.equal(Math.abs(sign), 1)
     for (const y of [-0.5, 0.5]) {
       for (const z of [-0.5, 0.5]) {
@@ -3517,5 +3594,27 @@ test('Gate transfer is confined to the two opposing stair faces', () => {
     assert.equal(chart.getY(i), 1)
     touched.push(sign)
   }
+  assert.deepEqual(returns.sort(), [-1, 1])
   assert.deepEqual(touched.sort(), [-1, 1])
+})
+
+test('Painted gate returns have a single continuous face through the joint under the transom', () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const ray = new T.Raycaster()
+  ray.layers.enableAll()
+  ray.far = 0.05
+  for (const sign of [-1, 1])
+    for (const x of [2.78, 2.93, 3.09]) {
+      for (const y of [4.17, 4.172, 4.19, 4.219, 4.221]) {
+        ray.set(
+          new T.Vector3(sign * x, y, 7.04).applyMatrix4(hall.matrixWorld),
+          new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld),
+        )
+        const hits = ray.intersectObject(wall)
+        assert.equal(hits.length, 1, `return at ${sign * x}, ${y}`)
+        assert.ok(Math.abs(hits[0].distance - 0.04) < 1e-6)
+        assert.equal(wall.geometry.attributes.gardenChart.getZ(hits[0].instanceId) < 0, y < 4.171)
+      }
+    }
 })

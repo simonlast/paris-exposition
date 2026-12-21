@@ -202,3 +202,33 @@ test('Downstream allegories share a stable pose, surface and vertices in the eye
     assert.ok(bvh.intersectsGeometry(key.geometry, relative))
   }
 })
+
+test('The lower eyes turn in above a solid seat with two channels toward the apron', () => {
+  const body = bridgeKey(new T.Scene(), false)
+  // c10 and b2 see a dark well around a rounded centre. Keep the
+  // ornamental surface itself in the ray, independent of the fascia behind.
+  for (const [z, y, inward] of [
+    [1.254, 0.781, 1],
+    [3.178, 0.818, -1],
+  ]) {
+    function front(u, h = 0) {
+      const hit = fromRiver(y + h, z + inward * u).intersectObject(body)[0]
+      assert.ok(hit && hit.point.x < -20.78, 'open lower eye at ' + [z, u, h])
+      return -hit.point.x
+    }
+    for (let i = -5; i <= 5; i++)
+      for (let j = -5; j <= 5; j++) if (i * i + j * j <= 25) front(i * 0.02, j * 0.02)
+    const well = front(0.08)
+    assert.ok(front(0) > well + 0.02 && front(0.16) > well + 0.05)
+    // Two valleys interrupt the projecting return on the way to the apron.
+    // Allow their precise positions to shift within the adjoining crests.
+    for (const [a, b] of [
+      [0.18, 0.26],
+      [0.26, 0.36],
+    ]) {
+      const land = Math.min(front(a), front(b))
+      const trough = Math.min(...[0.2, 0.4, 0.6, 0.8].map((f) => front(a + f * (b - a))))
+      assert.ok(land > trough + 0.008, 'flat return at ' + [z, a])
+    }
+  }
+})

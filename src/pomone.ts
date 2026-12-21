@@ -662,9 +662,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,.86);
         }
       }
-      // Negative chart scale marks the two inward stair faces.
-      // Interpolate the fitted diffuse transfer from foot to head.
-      vReturn=gardenChart.z<0. && normal.x*gardenChart.w>.5 ?
+      // Negative chart scale tags the gate recess. W selects the
+      // inward stair face (±X) or the short rear return (0 for +Z).
+      float gateFacing=gardenChart.w==0. ? normal.z : normal.x*gardenChart.w;
+      vReturn=gardenChart.z<0. && gateFacing>.5 ?
         mix(gardenChart.x,gardenChart.y,.5+position.y) : 1.;
       vGarden=vec2(0.);
       if(normal.z>.99 && outward.z>.99 && cladding.y>0. &&
@@ -1302,7 +1303,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // chevron remains on its original unscaled chart at 9.158 m.
     const garden = [-4.2, -9.46, 1, 1]
     tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1, 0, garden)
-    tile(0, 4.171, 6.886, 8.862, 5.289, 0.228, 0.51, 0.65, 0, 1)
+    const returnHead = 4.171
+    tile(0, returnHead, 6.886, 8.862, 9.46 - returnHead, 0.228, 0.51, 0.65, 0, 1)
     inner(0, 1.42, -4.57, 8.868, 8.04, 0.202, 0x201e22)
     inner(0, 1.42, 1.145, 8.86, 0.028, 11.265, 0x443a2d)
     for (const sign of both) {
@@ -1320,7 +1322,22 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         0,
         sign > 0 ? garden : undefined,
       )
-      tile(sign * 3.542, 1.42, 6.886, 1.764, 2.8, 0.228, 0.51, 0.85, 0, 1)
+      // Meet the upper tile without overlapping its painted face.
+      // The measured diffuse correction reaches unity at that joint.
+      tile(
+        sign * 3.542,
+        1.42,
+        6.886,
+        1.764,
+        returnHead - 1.42,
+        0.228,
+        0.51,
+        0.85,
+        0,
+        1,
+        0,
+        [0.57, 1, -1, 0],
+      )
       inner(sign * 4.375, 1.42, 1.048, 0.1, 8.04, 11.433, 0x292626)
       place(cube, stone, sign * 3.85, 5.44, -3.954, 0.104, 8.04, 1.574, 0x232122, (sign * Math.PI) / 4)
       inner(sign * 3.54, 1.42, 6.712, 1.777, 2.8, 0.123, 0x312e28)
@@ -2217,7 +2234,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // The coping projects 120 mm over each face. The glass sits back from
   // its surround, just in front of the continuous inner octagon.
   drum(9.65, core, eave - 9.65, wall)
-  drum(eave, reach, 0.105, casing)
+  // The projecting edge reads close to the cap in both October views.
+  // Shade the soffit through its orientation rather than a dark fascia.
+  drum(eave, reach, 0.105, facing)
   drum(eave + 0.105, reach - 0.014, 0.046, lip)
   drum(eave + 0.151, reach - 0.24, 12.84 - eave - 0.151, wall)
   for (let j = 0; j < 8; j++)
@@ -2261,15 +2280,30 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       })
       box(0, 9.65, face - d / 2, 2 * w, sill - 9.65, d, wall)
       panel(0, head, 2 * w, eave - head)
+      // One pale arris between neighbouring pairs. The exposed width
+      // follows the light interval in A45588S. Bury its back in both faces.
+      box(w, 9.65, face, 0.132, eave - 9.65, 0.18, lip, -22.5)
       box(0, head - 0.02, face - 0.032, 2 * glassEdge + 0.018, 0.024, 0.098, casing)
       for (const s of both) {
         panel((s * (w + glassEdge)) / 2, sill, w - glassEdge, open)
         box(s * (glassEdge + 0.035), sill, face + 0.016, 0.072, open, 0.082, lip)
         if (!cut) box(s * muntin, sill, inside + 0.054, muntinWidth, open, muntinDepth, steel)
-        // Seat the corner reeds in the projecting limestone strip.
-        box(s * (w - 0.136), 9.65, face + 0.026, 0.183, eave - 9.65, 0.142, lip)
-        for (const delta of [-0.068, 0, 0.068])
-          box(s * (w - 0.136 + delta), 9.65, face + 0.102, 0.033, eave - 9.65, 0.051, frame)
+        // A47152S/53S and A45587S/88S show two pale ribs with three
+        // darker intervals. Approximate the unmeasured return in plaster.
+        const centre = w - 0.17
+        place(
+          cube,
+          stone,
+          s * centre,
+          (9.65 + eave) / 2,
+          face + 0.02,
+          0.256,
+          eave - 9.65,
+          0.064,
+          0xaaa092,
+        )
+        for (const offset of [-0.0535, 0.0535])
+          box(s * (centre + offset), 9.65, face + 0.068, 0.065, eave - 9.65, 0.06, lip)
       }
     })
   entrance()
