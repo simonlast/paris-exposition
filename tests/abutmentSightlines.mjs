@@ -5,6 +5,7 @@ import { lens } from './galleryRoof.mjs'
 import { approach, places, walkable, walkStep } from '../src/model.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
+import { survey as amours } from '../src/amoursSurvey.ts'
 import { inRail, railPoint } from './railAxis.mjs'
 
 // Compare each trestle with its first exposed surface in the assembled
@@ -314,11 +315,40 @@ function checkWestBank(meshes, ray) {
     }
   }
 
+  // A supported shoe sits about 32 mm above the section, including
+  // at the rear toe just short of the d=0.50 m change of grade.
+  for (const a of [-126.2, -114.8, -112.8, -83.02, -84.6744]) {
+    for (const d of [0.135, 0.46]) {
+      const [x, z] = at(a, d)
+      const level = -5.88 - 0.32 * d
+      ray.set(p.set(x, level + 0.07, z), down)
+      ray.far = 0.08
+      const h = ray.intersectObjects(meshes, false)[0]?.point.y
+      assert.ok(Math.abs(h - level - 0.032) < 0.003, 'Detached rail shoe at ' + [a, d, h])
+    }
+  }
+  // Both ends of the outer rail posts on the white gangway sit in the
+  // cap. Even the outside corners clear the slant by at least 70 mm.
+  for (const side of [-0.6, 0.6]) {
+    for (const reach of [-0.07, 0.07]) {
+      const [x, z] = at(-75.47 + side, -1.376 + reach)
+      ray.set(p.set(x, -5.6, z), down)
+      ray.far = 0.15
+      assert.ok(
+        ray.intersectObjects(meshes, false).some((h) => Math.abs(h.point.y + 5.73) < 0.001),
+        'Missing white coping ' + [side, reach],
+      )
+    }
+  }
   // A45420S. The double rail stops at the three gangways. Check
   // endpoints across the usable width and the solid rails either side.
-  for (const a of [-62.325, -75.47, -113.81]) {
+  for (const [a, edge] of [
+    [-62.325, -3.1],
+    [-75.47, -1.376],
+    [-113.81, -0.315],
+  ]) {
     for (const offset of [-1.3, -0.67, 0, 0.67, 1.3]) {
-      const [x, z] = at(a + offset, -1.9)
+      const [x, z] = at(a + offset, edge + 1.2)
       for (const y of [-5.32, -4.92]) {
         ray.set(p.set(x, y, z), new T.Vector3(-0.1, 0, -1).normalize())
         ray.far = 0.86
@@ -327,7 +357,7 @@ function checkWestBank(meshes, ray) {
       }
     }
     for (const side of [-0.35, 0.35]) {
-      const [x, z] = at(a + side, -3.15 - (a > -70 ? 0.332 * side : 0))
+      const [x, z] = at(a + side, edge - 0.05 - (a > -70 ? 0.332 * side : 0))
       ray.set(p.set(x, -5.39, z), down)
       ray.far = 0.46
       const hits = ray.intersectObjects(meshes, false)
@@ -368,6 +398,42 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     ray.set(start, end.clone().sub(start).normalize())
     ray.far = start.distanceTo(end)
     return ray.intersectObjects(meshes, false)[0]
+  }
+  // September plate A47104S. At all eight crown readings the white
+  // boat must be in front of any quay obstruction. Sample just below
+  // each top and farther down the reveal (survey pixels, 2560 x 1900).
+  const photo = lens(amours.find((m) => m.id === 'A47104S'))
+  function sept(x, y) {
+    const to = new T.Vector3(x / 1280 - 1, 1 - y / 950, 0.998).unproject(photo)
+    return first(photo.position, to)?.point
+  }
+  for (const [u, v] of [
+    [810, 1657],
+    [1215, 1456],
+    [1490, 1321],
+    [1675, 1220],
+    [1818, 1160],
+    [1920, 1110],
+    [2005, 1068],
+    [2069, 1038],
+  ]) {
+    for (const dy of [0, 55]) {
+      const h = sept(u, v + dy)
+      assert.ok(h && h.y < -6.2 && h.y > -7.1, 'A47104S obstruction at ' + [u, v + dy])
+      const d = (h.z + 0.1 * h.x - 56) / Math.sqrt(1.01)
+      assert.ok(d > -4.6 && d < -4, 'A47104S reveal depth at ' + [u, v + dy])
+    }
+  }
+  // Both sides of the pale lower-right edge. The river is a separate pass.
+  for (const [u, v] of [
+    [2450, 1300],
+    [2350, 1500],
+    [2240, 1720],
+  ]) {
+    const river = sept(u - 30, v),
+      land = sept(u + 30, v)
+    assert.ok(!river || river.y <= -7.9, 'Bank too far out at ' + v)
+    assert.ok(land && Math.abs(land.y + 5.73) < 0.002, 'Missing coping at ' + v)
   }
   // The provisional plot 62 masses have closed gables on both faces.
   for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan')) {

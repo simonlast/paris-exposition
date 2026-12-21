@@ -22,6 +22,12 @@ const views = {
   belgianTower: '0,28,-115,1.62,35,22,0,85,explore',
   belgianCorner: '0,0,-102.1,1.62,37,11,0,85,explore',
   belgianSteps: '0,14,-132.5,1.62,85,27,0,85,explore',
+  lambertLamp: '0,18,145.3,1.62,29,9,0,-1,explore',
+  lambertWest: '0,8.75,156.8,1.62,39,-14,0,-1,explore',
+  honourAxis: '0,1.44,-139,1.62,0,11,0,112,explore',
+  honourWest: '0,-2,-190,1.62,-143,14,0,112,explore',
+  honourScreen: '0,-5,-170,1.62,-90,19,0,112,explore',
+  honourRelief: '0,-9.38,-171,1.62,179,22,0,112,explore',
   northAxis: '0,0,-91,1.62,0,7,0,-1,explore',
   westAisle: '1,-4.25,-7,1.62,-26,6,0,-1,explore',
   eastAisle: '1,4.3,35,1.62,22,4,0,-1,explore',
@@ -38,7 +44,7 @@ const views = {
   corneBank: '0,-125,-54,1.62,123,13,0,88,explore',
   tourismDoor: '0,-26,-152,1.62,-39,12,0,108,explore',
   tourismClock: '0,-12,-136,1.62,-40,26,0,108,explore',
-  tourismReturn: '0,-21,-191,1.62,-157,25,0,108,explore',
+  tourismReturn: '0,-40.8,-191,1.62,165,24,0,108,explore',
   italyPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,7,0.105,0.385',
   italyRoof: '0,-47,-102,20,42,-7,1,94,explore',
   italyDoor: '0,-19.55,-122.72,1.62,-95.71,15,0,94,explore',
@@ -514,13 +520,35 @@ try {
     if (m.type() === 'error') errors.push(m.text())
   })
   page.on('response', (r) => {
-    if (r.status() >= 400) errors.push(r.url())
+    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+  })
+  const loading = new Set()
+  page.on('request', (r) => loading.add(r))
+  page.on('requestfinished', (r) => loading.delete(r))
+  page.on('requestfailed', (r) => {
+    loading.delete(r)
+    if (r.failure()?.errorText !== 'net::ERR_ABORTED')
+      errors.push(r.failure()?.errorText + ' ' + r.url())
   })
   for (const name of chosen) {
     await page.goto('about:blank')
     const url = base + '#' + views[name]
-    await page.goto(url)
-    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    try {
+      await page.goto(url)
+      await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    } catch (error) {
+      const status = await page
+        .evaluate(() => document.querySelector('#load')?.textContent)
+        .catch(() => null)
+      console.error({
+        name,
+        url,
+        status,
+        errors,
+        pending: Array.from(loading, (request) => request.url()),
+      })
+      throw error
+    }
     await page.evaluate(() => document.fonts.ready)
     if (name === 'grid') {
       await page.waitForFunction(

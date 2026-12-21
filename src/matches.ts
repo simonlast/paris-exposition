@@ -1,5 +1,5 @@
 import { survey } from './survey.ts'
-import type { View } from './model'
+import { flightFloor, walkingEye, type View } from './model.ts'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
 // A tripod may be lower than walking height. Keep both on the same ground point.
@@ -193,6 +193,12 @@ export const comparisonViews: Match[] = [
   ...survey,
 ]
 export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)
+
+// Free-flight clearance can differ from the original lens height at
+// the low quay. The orb and the accessible departure share a station.
+export function departureHeight(m: Match) {
+  return m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : walkingEye
+}
 
 // Centre ray of the shifted plate in the unrolled walking camera.
 export function walkingAxis(m: Match) {

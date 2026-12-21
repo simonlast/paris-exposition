@@ -269,6 +269,15 @@ async function exercise(mobile, part = 'all') {
       await scan.scrollIntoViewIfNeeded()
       await scan.evaluate((img) => img.decode())
     }
+    // A study also listed for research opens its own plate, with the
+    // related benchmark remaining available as a separate control.
+    await page.fill('#query', 'A73765X')
+    const study = page.locator('[data-target="A73765X"]')
+    assert.equal(await study.locator('[data-related]').count(), 2)
+    await click('[data-target="A73765X"] [data-related="A73765X"]')
+    assert.match(await page.innerText('#matchPhoto'), /Camera study/)
+    assert.equal(await page.getAttribute('#lightbox img', 'src'), './photos/A73765X.jpg')
+    await click('#closePhoto')
     await page.fill('#query', '750')
     const east = page.locator('[data-target="750"]')
     await east.locator('img').scrollIntoViewIfNeeded()

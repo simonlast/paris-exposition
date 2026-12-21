@@ -1,3 +1,4 @@
+import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { southTurn } from './bridgeSurvey.ts'
 import { concorde, bend } from './concorde.ts'
@@ -29,8 +30,8 @@ import {
   pick,
   zinc,
 } from './kit'
-import { poiretCoping } from './quayBoat.ts'
-import { banks, eastApron, northApron, westApron, walkable } from './model'
+import { edgeKnots, westEdge } from './quayBoat.ts'
+import { banks, clockGrove, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
 function bed(x: number, z: number, w: number, d: number) {
@@ -132,24 +133,59 @@ function southeastLanding() {
 // open promenade in A45420S put the high edge well behind the moorings.
 // The western closure is provisional. See research/bridge-survey/plot55.md.
 function southwestLanding() {
-  // A45420S. Two rails braced towards the river on individual foot
-  // straps. Gaps stay open at the gangways. More distant posts are
-  // harder to separate. Stop at the last group beside the red boat.
-  function barrier(a: number, b: number, n: number) {
-    const z = -poiretCoping + 0.86
-    const length = b - a
-    for (const y of [-5.35, -4.95]) box(a + length / 2, y, z, length, 0.062, 0.068, 0x9d8f77)
-    for (let i = 0; i <= n; i++) {
+  // Cast the same profile for masonry and coping so there is no
+  // overlap at a direction change. The upper lip stands 150 mm proud.
+  function strip(cap: boolean) {
+    const start = -133 * Math.sqrt(1.01) - (cap ? 103 : 103.5)
+    const end = cap ? -43.35 : -43.32
+    const points = [start, ...edgeKnots, end]
+    const shape = new T.Shape([
+      ...points.map((a) => new T.Vector2(a, -westEdge(a) + (cap ? 0.195 : 0.05))),
+      ...points.reverse().map((a) => new T.Vector2(a, cap ? -westEdge(a) - 0.195 : -0.05)),
+    ])
+    return new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2)
+  }
+  relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
+  relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
+  // A45420S. Preserve the two braced members and three breaks. The
+  // foot straps follow the crossfall where the narrower quay meets it.
+  function barrier(a: number, b: number, n: number, join = false) {
+    const length = b - a,
+      tilt = westEdge(b) - westEdge(a)
+    const mid = (a + b) / 2
+    for (const y of [-5.35, -4.95])
+      box(
+        mid,
+        y,
+        westEdge(mid) + 0.86,
+        Math.hypot(length, tilt),
+        0.062,
+        0.068,
+        0x9d8f77,
+        (Math.atan2(tilt, length) * 180) / Math.PI,
+      )
+    for (let i = join ? 1 : 0; i <= n; i++) {
       const x = a + (length * i) / n
-      box(x, -5.89, z, 0.105, 0.98, 0.105, 0x897e6b)
-      beam(x, -5.853, z - 0.52, x, -5.011, z, 0.067, 0.06, 0x978568)
-      box(x, -5.887, z - 0.31, 0.1, 0.039, 0.785, 0x5b5147)
-      box(x, -5.852, z - 0.64, 0.028, 0.068, 0.029, 0x4e493e)
+      const z = westEdge(x) + 0.86
+      const h = (d: number) => -5.88 - 0.32 * T.MathUtils.clamp(d, 0, 0.5)
+      const rear = h(z)
+      box(x, rear - 0.01, z, 0.105, -4.9 - rear, 0.105, 0x897e6b)
+      beam(x, h(z - 0.52) + 0.027, z - 0.52, x, -5.011, z, 0.067, 0.06, 0x978568)
+      const foot = (lo: number, hi: number) =>
+        beam(x, h(lo) + 0.012, lo, x, h(hi) + 0.012, hi, 0.1, 0.039, 0x5b5147)
+      const front = z - 0.65,
+        back = Math.min(0.5, z + 0.055)
+      if (front < 0 && back > 0) {
+        foot(front, 0)
+        foot(0, back)
+      } else foot(front, back)
+      box(x, h(z - 0.63) + 0.028, z - 0.63, 0.028, 0.068, 0.029, 0x4e493e)
     }
   }
   barrier(-74.58, -63.2, 7)
   barrier(-61.45, -43.47, 11)
-  barrier(-112.8, -76.4, 22)
+  barrier(-112.8, edgeKnots[2], 18)
+  barrier(edgeKnots[2], -76.4, 4, true)
   barrier(-126.2, -114.8, 7)
 
   const { start, end, back } = westApron
@@ -364,16 +400,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
               box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
-        } else if (!landing && !upstream) box(0, -9, -s * 3.4, 207, 3.12, 6.9, 0xcbbca3)
-        // The landing narrows beside Poiret's three barges. Keep its back
-        // edge on the embankment and overlap the masonry return in quay.ts.
-        const coping = landing ? poiretCoping : 6.8
-        if (landing) {
-          // June braced rail. Stop short of the April coping at a=-43.28.
-          const end = along - 43.32
-          box((end - 103.5) / 2, -9, -coping / 2, end + 103.5, 3.12, coping + 0.1, 0xcbbca3)
-          box((end - 103.03) / 2, -6.25, -coping, end + 102.97, 0.52, 0.39, trim)
-        } else if (!upstream && !northeast) box(0, -6.25, -s * coping, 206, 0.52, 0.39, trim)
+        }
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103) continue
           if (northeast) {
@@ -384,7 +411,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
           } else {
             if (!landing || i - along < westApron.start) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
-            if (!landing || i - along < -127) box(i, -5.92, -s * (coping - 0.8), 0.37, 0.54, 0.4, dark)
+            if (!landing || i - along < -127)
+              box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
         const cut = landing ? 103 - along - westApron.start : 0
@@ -427,7 +455,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const x = s * (z < 244 ? 7.7 : 11.3)
       lamp(x, z, 6.3, 0, true)
     }
-    for (const z of [156, 197, 226]) bed(15 * s, z, 9, 16)
+    if (s === 1) {
+      // Keep the grove sequence after retiring sixteen pairs of clumps.
+      for (let i = 0; i < 16 * 2 * 4; i++) rnd()
+      lambert()
+    } else bed(-15, 156, 9, 16)
+    for (const z of [197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
       bed(8.3 * s, z, 4, 19)
       for (const t of [-5, 5]) drum(8.3 * s, 0.4, z + t, 1.12, 3.7, 0x435226, 9, 0.08)
@@ -482,7 +515,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     drum(0, 269, 0, 9, 11, 0x66584d)
     drum(0, 280, 0, 3, 25, dark)
   })
-  trees.push(upstreamCrown)
+  trees.push(upstreamCrown, ...clockGrove)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
@@ -492,6 +525,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const plant = standards(scene, material, bark)
     britishPlanting(plant)
     quayShrubs(scene, material)
+    lambertPlanting(scene, material)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),

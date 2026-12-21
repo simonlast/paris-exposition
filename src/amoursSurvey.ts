@@ -9,7 +9,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A47104S',
     name: 'Amours',
-    scope: 'Bridge lamps · quay hides the September hull',
+    scope: 'Bridge lamps and hull arches · quay transitions estimated',
     stop: 0,
     flight: true,
     x,

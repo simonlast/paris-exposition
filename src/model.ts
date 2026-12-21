@@ -1,3 +1,4 @@
+import { inLambert } from './lambertSites.ts'
 import {
   station,
   transverse,
@@ -69,9 +70,19 @@ export function galleryAt(z: number, x: number) {
   return z < 0 ? north : eastSouth
 }
 
+// 696 and A46137S constrain the extent of the crowns against the clock.
+// Trunk centres and species are inferred, not individually surveyed.
+export const clockGrove = [
+  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91 },
+  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92 },
+  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83 },
+]
+export const honourGate = { inner: 7.45, pitch: 6.74, run: 11.4 }
+
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
+  if (p.kind === 'honour') return { ...p, x: 1.44, z: -181.1, w: 70.2, d: 35.6, h: 12.2 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
   // Four views of the Pavillon du Gant. Retain the original plan separately.
@@ -390,15 +401,31 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   }
   if (p.kind === 'gate')
     return Math.min(Math.hypot(dx - 9.24, dz - 3.83), Math.hypot(dx - 3.83, dz - 9.24)) < 1.8 + pad
-  if (p.kind === 'honour')
-    return (Math.abs(dx - 11) < 1.3 + pad || Math.abs(dx - 15) < 1.3 + pad) && dz < 1.3 + pad
+  if (p.kind === 'honour') {
+    if (!inBounds) return false
+    const { inner, pitch, run } = honourGate
+    for (let k = 0; k < 4; k++) {
+      const side = dx - inner - k * pitch
+      const front = z - p.z - (1.5 - k) * run
+      if (
+        Math.abs(front) < 0.68 + pad &&
+        (Math.abs(side - 0.48) < 1.14 + pad || Math.abs(side - pitch + 0.48) < 1.14 + pad)
+      )
+        return true
+      if (k < 3 && Math.abs(side - pitch) < 0.49 + pad && front < pad && front > -run - pad) return true
+    }
+    return false
+  }
   if (p.kind === 'hotel' && Math.hypot(x - p.x - p.w * 0.37, z - p.z) < 4.85 + pad) return true
   if (['octagon', 'pool', 'fountain', 'louvre'].includes(p.kind))
     return Math.hypot(dx, dz) < p.w * 0.48 + pad
   return inBounds
 }
 export function walkable(x: number, z: number) {
-  if (hitsBritishForecourt(x, z) || hitsPomoneGarden(x, z) || hitsPrimavera(x, z)) return false
+  if (x < -22 && x > -26 && z < -163 && z > -184)
+    for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
+  if (inLambert(x, z) || hitsBritishForecourt(x, z) || hitsPomoneGarden(x, z) || hitsPrimavera(x, z))
+    return false
   if (
     x < -834 ||
     x > 366 ||

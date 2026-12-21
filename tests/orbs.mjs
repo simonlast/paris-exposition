@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { matches } from '../src/matches.ts'
-import { walkable } from '../src/model.ts'
+import { comparisonViews } from '../src/matches.ts'
+import { walkable, flightFloor } from '../src/model.ts'
 import { preview } from 'vite'
 const server = process.env.SITE_URL
   ? null
@@ -30,23 +30,28 @@ try {
     await page.goto(process.env.SITE_URL || server.resolvedUrls.local[0])
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
     await page.waitForSelector('.photo-orbs', { state: 'attached' })
-    const station = async (x, z, yaw, flight = false) => {
+    const station = async (x, z, yaw, flight = false, height = 1.72) => {
       await page.evaluate(
-        ({ x, z, yaw, flight }) =>
-          (location.hash = '#0,' + [x, z, 1.72, yaw, 0, Number(flight), -1, 'explore'].join(',')),
-        { x, z, yaw, flight },
+        ({ x, z, yaw, flight, height }) =>
+          (location.hash = '#0,' + [x, z, height, yaw, 0, Number(flight), -1, 'explore'].join(',')),
+        { x, z, yaw, flight, height },
       )
       await page.waitForTimeout(140)
     }
-    for (const m of matches) {
-      const yaw = [0, 180, 90, -90].find((y) =>
-        walkable(m.x - Math.sin((y * Math.PI) / 180) * 2.5, m.z + Math.cos((y * Math.PI) / 180) * 2.5),
-      )
+    for (const m of comparisonViews) {
+      const height = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.72
+      const yaw = [0, 180, 90, -90].find((y) => {
+        const x = m.x - Math.sin((y * Math.PI) / 180) * 2.5,
+          z = m.z + Math.cos((y * Math.PI) / 180) * 2.5
+        return m.flight ? height >= flightFloor(x, z) : walkable(x, z)
+      })
       assert.notEqual(yaw, undefined)
       await station(
         m.x - Math.sin((yaw * Math.PI) / 180) * 2.5,
         m.z + Math.cos((yaw * Math.PI) / 180) * 2.5,
         yaw,
+        !!m.flight,
+        height,
       )
       const target = page.locator('.photo-orb[data-photo="' + m.id + '"]')
       await target.waitFor({ state: 'visible' })
@@ -93,9 +98,24 @@ try {
       [30, -65, false, true],
     ]) {
       assert.equal(walkable(x, z), !flight)
-      const front = matches.find((m) => m.id === 'A45534')
+      const front = comparisonViews.find((m) => m.id === 'A45534')
       await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI, flight)
       assert.equal(await page.locator('.photo-orb[data-photo="A45534"]').isVisible(), expected)
+    }
+    const gate = comparisonViews.find((m) => m.id === 'A46137S')
+    for (const [x, clear] of [
+      [-5, true],
+      [9, false],
+      [12, true],
+    ]) {
+      const z = -154
+      assert.ok(walkable(x, z))
+      await station(x, z, (Math.atan2(gate.x - x, z - gate.z) * 180) / Math.PI)
+      assert.equal(
+        await page.locator('.photo-orb[data-photo="A46137S"]').isVisible(),
+        clear,
+        'Porte sightline x=' + x,
+      )
     }
     assert.deepEqual(errors, [])
     await page.close()

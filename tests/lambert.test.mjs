@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import * as T from 'three'
+import { lambert, lambertPlanting } from '../src/lambert.ts'
+import { spires, tubs, freestanding, paired } from '../src/lambertSites.ts'
+import { flush } from '../src/kit.ts'
+import { walkable } from '../src/model.ts'
+
+const scene = new T.Scene()
+lambert()
+flush(scene, new T.MeshBasicMaterial())
+const masonry = scene.children.slice()
+lambertPlanting(scene, new T.MeshStandardMaterial())
+const downward = new T.Vector3(0, -1, 0)
+function hits(x, y, z, dir = downward) {
+  return new T.Raycaster(new T.Vector3(x, y, z), dir).intersectObjects(masonry, false)
+}
+function near(v, target, tolerance = 0.002) {
+  assert.ok(Math.abs(v - target) < tolerance, `${v} vs ${target}`)
+}
+
+test('Lambert · both tubs bear on the turf and every root meets soil or lawn', () => {
+  for (const [x, z] of tubs) {
+    const [soil, turf] = hits(x + 0.1, 1, z)
+    near(soil.point.y, 0.416)
+    near(turf.point.y, 0.137)
+    assert.ok(!walkable(x, z))
+  }
+  let count = 0
+  const matrix = new T.Matrix4()
+  for (const mesh of scene.children) {
+    if (!mesh.geometry.getAttribute('bend')) continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix)
+      const [x, y, z] = matrix.elements.slice(12, 15)
+      const top = hits(x, y + 0.04, z)[0]
+      near(top?.point.y, y)
+      assert.ok(!walkable(x, z))
+      count++
+    }
+  }
+  assert.ok(count > 320)
+})
+
+test('Lambert · seven pots sit above the plinth on a continuous corner shelf', () => {
+  const [base] = hits(freestanding - 0.37, 0.49, spires[0] - 0.33)
+  near(base.point.y, 0.445)
+  const feet = [
+    ...[-0.262, 0, 0.262, 0.524].map((z) => [-0.502, z]),
+    ...[-0.24, 0.022, 0.284].map((x) => [x, 0.524]),
+  ]
+  for (const [x, z] of feet) {
+    const [cup, ledge] = hits(freestanding + x + 0.002, 0.75, spires[0] + z)
+    near(cup.point.y - ledge.point.y, 0.224)
+    assert.ok(cup.point.y - 0.226 > base.point.y)
+  }
+})
+
+test('Lambert · seven openwork panels and the paired lamps stay clear of September', () => {
+  const n = new T.Vector3(0, 0, -1)
+  for (let i = 0; i < 7; i++) {
+    const x = 21.57 + i * 0.96
+    const [rose, rail] = hits(x, 1.09, 143, n)
+    assert.ok(rose.point.z - rail.point.z > 0.18)
+    assert.ok(rose.face.normal.z > 0.9)
+    // The low square beside each rosette has no filled backing.
+    assert.equal(hits(x - 0.36, 0.55, 143, n).filter((h) => h.distance < 5).length, 0)
+  }
+  // Native A45593S and A47096S controls reduced to 950 px wide.
+  function project(p, [cx, cy, cz, yaw, pitch, fov, shift]) {
+    const a = (yaw * Math.PI) / 180,
+      b = (pitch * Math.PI) / 180
+    const x = p.x - cx,
+      z = p.z - cz,
+      y = p.y - cy
+    const w = x * Math.sin(a) - z * Math.cos(a)
+    const h = (950 * 1900) / 2560
+    const f = (0.5 * h) / Math.tan((fov * Math.PI) / 360) / (w * Math.cos(b) + y * Math.sin(b))
+    return [
+      475 + (x * Math.cos(a) + z * Math.sin(a)) * f,
+      h * (0.5 + shift) + (w * Math.sin(b) - y * Math.cos(b)) * f,
+    ]
+  }
+  const june = [16.1859, 1.6247, 174.5504, 1.5363, 0.0199, 38.5547, 0.1979]
+  const september = [7.9227, 1.4752, 159.4317, 31.8732, -0.0638, 36.6443, 0.0633]
+  const tips = [
+    [575, 330],
+    [639, 253],
+    [662, 217],
+    [756, 94],
+    [792, 49],
+  ]
+  assert.equal(spires.length, tips.length)
+  for (const [i, z] of spires.entries()) {
+    const x = i === 0 ? freestanding : paired
+    const [tip] = hits(x + 0.002, 8, z)
+    const [u, v] = project(tip.point, june)
+    near(u, tips[i][0], 8)
+    near(v, tips[i][1], 8)
+    const [s, t] = project(tip.point, september)
+    if (i === 0) {
+      near(s, 452, 9)
+      near(t, 139, 8)
+    } else {
+      // The nearest base corner, not just the tip, must clear this frame.
+      const [corner] = hits(x - 0.45, 1, z - 0.45)
+      near(corner.point.y, 0.445)
+      assert.ok(s > 950 && project(corner.point, september)[0] > 950)
+    }
+  }
+})
+test('Lambert · preserve the lateral route, both photo stations and avenue', () => {
+  for (const z of [136.87, 142.13, 144.41, 147.93, 168.15])
+    for (let x = 0; x < 30; x += 0.2) assert.ok(walkable(x, z), `blocked at ${x} ${z}`)
+  for (const x of [0, 9.85, 30.46]) for (let z = 137; z < 169; z += 0.2) assert.ok(walkable(x, z))
+  assert.ok(walkable(7.9227, 159.4317))
+  assert.ok(walkable(16.1859, 174.5504))
+})

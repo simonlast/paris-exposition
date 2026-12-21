@@ -18,7 +18,7 @@ Start with the two entire shop rows, the ends under the arches and all visible r
 
 Work from the bridge out towards both banks. Check the [camera studies](research/reviews/M88.md) before assigning a building. Prefer a new frontage, a change of elevation, a view back at a shared landmark or a documented change of season. Save close duplicates in the source register where they can answer detail questions without adding near-identical pairs to the grid. A lens fitted to the roof alone is useful if flagged and reviewed separately from the ten full scenes.
 
-Next, use 696 and A46137S to recover the gate screens by the Grand Palais. Use A47096S and A45593S to replace the block planting in the Lambert garden. Extend the arcades at the station only after checking the pitch against a known end. Keep the June walk coherent where a later image shows a different boat, awning position or garden.
+Use [the gate, garden and quay checks](research/reviews/M89.md) to verify both ends of the bridge. Next, measure the two ends of [Place Clichy](research/atlas/clichy.md) and its connecting gallery against Pomone and Gant. Check [Dumas](research/atlas/dumas.md) against the bridge shop register before fixing an address. Extend the arcades at the station only after checking the pitch against a known end. Keep the June walk coherent where a later image shows a different boat, awning position or garden.
 
 ## Ten photographs under active review
 

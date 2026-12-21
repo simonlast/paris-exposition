@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
 import { bookmark, parseBookmark, revision } from './bookmark'
-import { findMatch, comparisonViews, walkingAxis, type Match } from './matches'
+import { findMatch, comparisonViews, departureHeight, walkingAxis, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { createStride } from './stride'
@@ -85,7 +85,7 @@ function leavePair() {
   if (!matched) return
   if (view.x === matched.x && view.z === matched.z)
     Object.assign(view, walkingAxis(matched), {
-      y: air ? Math.max(matched.eye, flightFloor(matched.x, matched.z)) : walkingEye,
+      y: departureHeight(matched),
     })
   matched = undefined
   document.body.classList.remove('paired')

@@ -178,6 +178,7 @@ function targetRow(t: Target) {
     <p>${escape(t.question)}</p>
     <p>${escape(t.credit)}</p>
     <div class="targetLinks">${link(t.source, t.locator)} ${dimensions} ${licence}
+    ${findMatch(t.id)?.scope ? `<button data-related="${escape(t.id)}">Camera study · ${escape(t.id)}</button>` : ''}
     <button data-related="${escape(t.related)}">Related view · ${escape(t.related)}</button></div></div></article>`
 }
 
@@ -188,7 +189,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
       (a, b) =>
         Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)) || Number(!!b.scan) - Number(!!a.scan),
     )
-  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources', 'Future comparisons']
+  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources', 'Research targets']
   const counts = [gallery.length, data.images.length, data.plates.length, sources.length, future.length]
   let tab = 0,
     page = 0
@@ -232,7 +233,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
         'Selected Commons collections include related objects, later views and dismantling. Check each record before using it as evidence.',
         'Official report, volumes 1–13. The illustrations include comparative examples outside the fair. Opens at Cnum.',
         'Plans, research, film and documentation used to interpret the grounds.',
-        'Research targets include provisional angles and close-ups. Later photographs help check surviving details. Related views open the nearest registered photograph.',
+        'Research targets include provisional angles and close-ups. Later photographs help check surviving details. Camera studies open this photograph. Related views open a different photograph of the same area.',
       ][tab]
     el('results').className = tab === 0 ? 'gallery' : 'rows'
     el('results').innerHTML =

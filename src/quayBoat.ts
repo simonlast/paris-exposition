@@ -17,7 +17,20 @@ const milk = 0xf1e9d8,
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
 // the registered waterlines and quay landings. The eastern strip differs.
-export const poiretCoping = 3.1
+// The blue boat retains the June crossing. Beyond the next break
+// A47104S places the stone edge about half a metre off the origin.
+export const blueCoping = 3.1
+export const poiretCoping = 0.315
+
+// One continuous taper between the blue landing and the fourth
+// post past the white gangway. The June rail and September landing
+// constrain the ends but the intermediate profile is inferred.
+export const edgeKnots = [-140, -127, -83.02, -63.2] as const
+export function westEdge(a: number) {
+  const [west, red, white, blue] = edgeKnots
+  const t = Math.min((a - west) / (red - west), (blue - a) / (blue - white))
+  return -T.MathUtils.lerp(blueCoping, poiretCoping, T.MathUtils.clamp(t, 0, 1))
+}
 
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
@@ -1509,7 +1522,8 @@ export function quayBoat(p: Place) {
     // A45420S shows an open landing at the head of the blue stair.
     for (const x of blue ? [-14.95] : [-14.95, right])
       group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck, false))
-    const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset - poiretCoping
+    const centre = (p.x - 0.1 * (p.z - 56)) / Math.hypot(1, 0.1) + x
+    const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset + westEdge(centre + 14.28)
     if (!blue) {
       terrace(deck, white)
       // The light gangways in A47104S and A73765X touch the quay coping.

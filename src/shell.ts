@@ -42,7 +42,7 @@ export const shell = `
  <dl><dt>Look around</dt><dd>Drag the scene</dd><dt>Move</dt><dd>W A S D or arrows</dd><dt>Move faster</dt><dd>Hold Shift</dd><dt>Rise or descend</dt><dd>Scroll or E / Q in flight</dd><dt>Walk or fly</dt><dd>Space</dd><dt>Hide or show controls</dt><dd>H</dd><dt>Map</dt><dd>M</dd><dt>Return to bridge</dt><dd>Home</dd></dl>
  <p>On touchscreens, drag to look and use the arrows to move. Choose a location on the map to jump there. The share button copies your camera position.</p>
  <h3>What’s reconstructed?</h3>
- <p>Plumet’s plan guides the layout. Buildings are simplified exterior studies. Most heights, colors, street details and figures are estimates. Look for Match photo in the archive to open an estimated camera position. The shop models follow the visible fittings. Depths, materials and placement are inferred. The archive includes views from multiple dates.</p>
+ <p>Plumet’s plan guides the layout. Buildings are simplified exterior studies. Most heights, colors, street details and figures are estimates. In the archive, Match photo opens a benchmark view. Camera study opens a provisional view fitted to specific landmarks. The shop models follow the visible fittings. Depths, materials and placement are inferred. The archive includes views from multiple dates.</p>
  <div class="about">${link(sources[15][2], 'Research notes and credits')} <a id="feedback" target="_blank" rel="noopener noreferrer">Report an issue ↗</a></div>
 </dialog>
 

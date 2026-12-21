@@ -20,11 +20,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Check both ends of the bridge with a wide, independently fitted photo set. Keep ten scored views and ten provisional angles separate. Add zoom, visit, keyboard or touch departure and direct links to each.
 - [x] Reconstruct Ganterie 46, Tourisme 106 and Tétard opposite DELZA. Record the optical checks and the unresolved foregrounds. All remain open for detailed review.
 - [x] Record additional shop, boat and night sources in the [photo register](research/atlas/bridge-photos.md). Separate exhibits, duplicate exposures and installations of different dates.
-- [ ] Next northern pass. Replace the isolated gate posts with measured screens and portals. Recheck Tourisme, Italy, road clearance and both gate angles.
-- [ ] Next southern pass. Replace the synthetic flower blocks with beds, containers and light standards. Check the camera paths at the south entrance of Gant.
+- [x] Replace the isolated gate posts with measured screens and portals. Recheck Tourisme, Italy, road clearance and both gate angles.
+- [x] Replace the synthetic flower blocks with beds, containers and standards. Check the camera paths at the south entrance of Gant.
 - [ ] Continue the station gallery. Resolve the absolute bay in A47099 using independent endpoints. Keep out of the grid until the intended façade is visible.
-- [ ] Resolve the quay line obscuring the Amours hull and the raised free-flight height when leaving A73765X. Check the vessel date before altering the bank.
+- [x] Resolve the quay line obscuring the Amours hull. Hold the boat and lens fixed.
+- [ ] Revisit the raised free-flight height when leaving A73765X. The marker now shares the safe departure height, which still differs from the photographic lens.
 - [ ] Track the east case shimmer, stair and Herbst stalls, and both river passes on the M5. Record broad slowdowns as well as isolated passes.
+
+### M89 · [Cross-check both banks](research/reviews/M89.md)
+
+- [x] Keep 20 separate comparisons and 20 discoverable camera markers. Verify the open sightlines at the gateway and a hidden point behind the pier.
+- [x] Test the new beds and shelf from both sides, fit the setback to the September quay edge and reject a short taper that reverses the June railing.
+- [ ] Resolve the far western gate tip, the panel sculptures and missing perimeter planting. Measure screen contrast against A46137S. Check [Lambert’s](research/atlas/lambert.md) high flower stand, doorway pots, actual rosette relief and garden sculpture.
+- [ ] Correct the [June guard](research/atlas/quay-edge.md) pitch and height without hiding the Amours arches. Check the gangway mesh scale and seasonal deck screens.
+- [ ] Next distinct coverage. Fit [Place Clichy](research/atlas/clichy.md) from A45590 and the reverse A45571X. Check the station building behind it and reserve a September view for validation. Use a single representative of each near-duplicate sequence.
+- [ ] Cross-check the [Dumas](research/atlas/dumas.md) location with its neighbours. Test the 26° display cheeks without recutting the masonry. Keep the shop number separate from the provisional bay.
 
 ### Ten-scene queue · 0 of 10 accepted
 
@@ -630,7 +640,7 @@ For the current build, check the [deployment record](https://github.com/simonlas
 
 - [ ] **DELZA** · Recheck the right outer roll, cap and plinth registration, cut-edge brightness and the remaining vertical drift. Find evidence for the display and the opposing shops visible in the glass.
 - [ ] **South approach** · Resolve the end shop, flanking piers and sculptural lamp on Rol 100313. Keep the procession out of the matched set until the foreground and distant features agree.
-- [ ] **River** · Locate the Amours deck for A47104S. Find an east elevation and a clear view along the shop street. Refine the bridge underside, boats, reflected ironwork and bank geometry.
+- [ ] **River** · Verify the Amours terminal guard and gangway in A47104S. Find an east elevation and a clear view along the shop street. Refine the bridge underside, boats, reflected ironwork and bank geometry.
 - [ ] **Bridge** · Resolve residual drift of the southern portal from Pont des Invalides. Verify the northern opening separately. Model the sculptural groups from detail views.
 - [ ] **Pavilions** · Check the Pomone lantern, planting, fretwork and glazing, British crest, Primavera outdoor seating and the Ganterie foreground. Keep uncertain colours and finishes labeled.
 

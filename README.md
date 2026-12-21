@@ -6,11 +6,9 @@ An explorable exterior study of the Paris decorative arts exhibition. The first 
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
-The [future comparison queue](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) separates unregistered photographs from scored cameras. Use `npm run compare -- --study` to inspect [partial camera fits](research/bridge-survey/may-depth.md) locally.
+[Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) has 20 pairs. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) each test a particular sightline. A note above the reconstruction identifies the limits of the fit. Both sets use the current 3D scene.
 
-Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) for the ten photo pairs. Select either image, click a detail to zoom, then drag to pan both sides. Use the arrow keys or the chevrons to change pairs. Press 0 to fit the whole image or Escape to return. **Go to view** opens the corresponding camera in the world.
-
-Hover over a glowing point to preview the photograph taken there. Click or tap to compare the scene. The [ten paired views](research/survey.md) include both banks, the bridge, Britain, Pomone, Primavera and three shops. **Match photo** opens an estimated camera beside the uncropped preview. **Walk from here** leaves the comparison at that position. Other **Visit location** links take you to the general area. Run `npm run compare` to record all ten pairs in `.test/comparisons/`. Add `-- --details` for 33 close comparisons covering all ten photographs. Run `node tools/outlines.mjs --details` to check where the contours and shading agree. Run `npm run survey` afterwards to see all ten pairs together.
+Select a pair to enlarge it. Click a detail to zoom, then drag to pan the two sides together. Arrow keys change pairs and 0 resets the zoom. Use **Go to view** to walk from a camera station. Above the ground or over water, **Fly to view** keeps the camera in flight. In the world, hover over a glowing point to preview the original. Click it or press Enter to compare the scene. H hides the points with the rest of the interface.
 
 To work on one feature, capture only its relevant views. Use a separate directory so a subset never replaces the full report.
 
@@ -35,7 +33,7 @@ Choose **Scorecard** on the quay comparison to inspect the eleven projected land
 
 Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
 
-Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** in the archive for estimated camera registrations. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
+Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** for a benchmark or **Camera study** for a provisional view matched to selected landmarks. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
 
 Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 89 local photographs are a subset of the 825 linked image records. Open **Full scan** on any of the 19 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
 
@@ -94,12 +92,9 @@ The simulation has no visitors or shop mannequins. Sculptural figures remain par
 
 ## Camera stations
 
-The [future comparison queue](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) separates unregistered photographs from scored cameras. Use `npm run compare -- --study` to inspect [partial camera fits](research/bridge-survey/may-depth.md) locally.
+The [research targets](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) include related exposures, details and photographs held by museums. Keep uncertain positions out of [the fixed benchmark](research/survey.md). Each public camera needs a reusable full-resolution scan, its own lens, an evidence note and a tested exit path.
 
-Open [Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) for the ten photo pairs. Select either image, click a detail to zoom, then drag to pan both sides. Use the arrow keys or the chevrons to change pairs. Press 0 to fit the whole image or Escape to return. **Go to view** opens the corresponding camera in the world.
-
-Hover over a glowing point to preview an archival photograph. Click, tap or use Enter to compare its view, then choose **Walk from here**. H hides the markers with the rest of the interface. The [survey](research/survey.md) records the checked views, remaining discrepancies and how to repeat the checks.
-
+Run `node tools/compare.mjs --survey` to generate only the provisional pairs. Follow with `node tools/outlines.mjs --survey` for diagnostic measurements. Both use `.test/survey` and respect `COMPARE_DIR`. Point `BASELINE_DIR` at an earlier set to check for regressions. `npm run compare -- --study` includes additional partial camera fits and narrow windows of evidence. See the [coverage review](research/reviews/M88.md) for the distinction.
 
 Run `npm run snapshots -- lantern quay` after building to open two fixed walking or flight views, check the restored camera and save the image and copied link to `.test/snapshots/local/`. Omit the names to check every fixed view. Use `npm run snapshots -- --live` to require the deployed revision, with results saved under its commit ID. The list in [tests/snapshots.mjs](tests/snapshots.mjs) complements the ten matched cameras in `npm run test:cameras`.
 
@@ -111,6 +106,6 @@ For the full desktop and touch checks, hardware profiling and comparison sheets,
 
 ### Checking the links sent for review
 
-After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then leaves the photograph on foot on desktop and touch. It writes screenshots and the ten desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
+After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then walks or flies from that position on desktop and touch. It writes screenshots and the 20 desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
 
 Wait until deployment completes before requesting a new version URL. A CDN can cache the previous entry page even under a new query. Use the exact URL written by the check, including the explicit `index.html` path. The build key identifies the capture, it does not pin a deployment.

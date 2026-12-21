@@ -7,7 +7,7 @@ import { lens as cameraAt } from './galleryRoof.mjs'
 import { mayQuay } from '../tools/studies.mjs'
 import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
-import { quayBoat, poiretCoping } from '../src/quayBoat.ts'
+import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
 
 const invalides = cameraAt('A73764X')
@@ -53,8 +53,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
     const lengths = points.map((p) => -(p.x - p.z * 0.1) / Math.hypot(1, 0.1))
     assert.ok(Math.min(...lengths) > previous + 0.5)
     previous = Math.max(...lengths)
-    // Keep 30 cm clear of the nearest coping face, including its half-depth.
-    const quay = 56 - (poiretCoping + 0.195) * Math.hypot(1, 0.1)
+    // Keep 30 cm clear of the widest coping face even through the taper.
+    const quay = 56 - (blueCoping + 0.195) * Math.hypot(1, 0.1)
     assert.ok(coast.every((b) => b < quay - 0.3))
     assert.ok(points.some((p) => p.y < waterLevel) && points.some((p) => p.y > waterLevel))
     // Clip the non-indexed triangular shell to the actual plane of the Seine.

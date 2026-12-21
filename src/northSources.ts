@@ -10,7 +10,7 @@ export const northSources: Target[] = [
       'https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-Porte_d%27Honneur_%26_Pont_Alexandre_III.jpg',
     locator: 'Paris & ses Merveilles · Postcard dated 3 July 1925 · View south',
     question:
-      'Compare the four bridge capitals, then check Italy and the clock to the right. How much of the foreground is occupied by the missing gates?',
+      'Compare the four bridge capitals, then check Italy and the clock to the right. How do the stepped openings frame the central avenue?',
     related: '751',
     preview: 'photos/696.jpg',
     full: 'photos/full/696.jpg',

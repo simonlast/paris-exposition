@@ -1,18 +1,42 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
-import { comparisonViews, type Match } from './matches'
-import { groundHeight, places, pylons, rad } from './model'
+import { comparisonViews, departureHeight, type Match } from './matches'
+import { groundHeight, honourGate, places, pylons, rad } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
 // The ray runs from the camera station towards the visitor, stopping at the eye.
 function buildings() {
-  const walls = [...places, ...pylons].map(({ x, z, w, d, h, rot }) => ({
-    local: new Matrix4()
-      .makeRotationY(-rot * rad)
-      .setPosition(x, groundHeight(x, z), z)
-      .invert(),
-    bounds: new Box3(new Vector3(-w / 2, -8, -d / 2), new Vector3(w / 2, h, d / 2)),
-  }))
+  function wall(x: number, z: number, w: number, d: number, h: number, rot: number, base = -8) {
+    return {
+      local: new Matrix4()
+        .makeRotationY(-rot * rad)
+        .setPosition(x, groundHeight(x, z), z)
+        .invert(),
+      bounds: new Box3(new Vector3(-w / 2, base, -d / 2), new Vector3(w / 2, h, d / 2)),
+    }
+  }
+  const walls = pylons.map(({ x, z, w, d, h, rot }) => wall(x, z, w, d, h, rot))
+  for (const { kind, x, z, w, d, h, rot } of places) {
+    if (kind !== 'honour') {
+      walls.push(wall(x, z, w, d, h, rot))
+      continue
+    }
+    // The 70 m gate envelope spans the central avenue and eight openings.
+    // Preserve sightlines through each one, including below its lintel.
+    const { inner, pitch, run } = honourGate
+    for (const j of [-1, 1])
+      for (let k = 0; k < 4; k++) {
+        const front = z + (1.5 - k) * run
+        const a = x + j * (inner + k * pitch),
+          b = a + j * pitch
+        walls.push(
+          wall(a + j * 0.48, front, 2.28, 1.36, h, 0),
+          wall(b - j * 0.48, front, 2.28, 1.36, h, 0),
+          wall((a + b) / 2, front, pitch, 0.9, 7.39, 0, 4.575),
+        )
+        if (k < 3) walls.push(wall(b, front - run / 2, 0.98, run, 7.39, 0))
+      }
+  }
   const ray = new Ray(),
     local = new Ray(),
     hit = new Vector3()
@@ -55,7 +79,7 @@ function marker(m: Match, open: (m: Match) => void) {
   }
   button.onfocus = load
   button.onclick = () => open(m)
-  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? m.eye : 1.55), m.z)
+  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z)
   return { button, point, checked: new Vector3(Infinity, 0, 0), blocked: false, distance: 0, x: 0, y: 0 }
 }
 

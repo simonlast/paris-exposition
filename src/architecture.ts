@@ -1,3 +1,4 @@
+import { honour } from './honour.ts'
 import { gant } from './gant.ts'
 import { tourism } from './tourism.ts'
 import { corne, tamise } from './restaurants.ts'
@@ -253,11 +254,11 @@ function pavilion(p: Place) {
   if (kind === 'tower') return tower(w, h)
   if (kind === 'octagon' || kind === 'louvre') return roundHouse(w, h, c, kind === 'louvre')
   if (kind === 'boat') return quayBoat(p)
-  if (kind === 'gate' || kind === 'honour') {
-    const n = kind === 'gate' ? 8 : 4
-    for (let j = 0; j < n; j++) {
-      const x = n === 8 ? 10 * Math.sin(((j + 0.5) * Math.PI) / 4) : [-15, -11, 11, 15][j]
-      const z = n === 8 ? 10 * Math.cos(((j + 0.5) * Math.PI) / 4) : 0
+  if (kind === 'honour') return honour()
+  if (kind === 'gate') {
+    for (let j = 0; j < 8; j++) {
+      const x = 10 * Math.sin(((j + 0.5) * Math.PI) / 4)
+      const z = 10 * Math.cos(((j + 0.5) * Math.PI) / 4)
       box(x, 0, z, 2.6, h, 2.6, cream)
       box(x, h - 1, z, 3.4, 0.4, 3.4, stone)
       box(x, h - 0.63, z, 3.1, 0.64, 3.1, gold)
