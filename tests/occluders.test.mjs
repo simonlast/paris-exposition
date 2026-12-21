@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { shopOccluders } from '../src/renderer/occluders.ts'
-import { staticBatches } from '../src/renderer/staticBatches.ts'
+import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
 import { deck, groundHeight } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { workshop } from '../src/boutiques.ts'
@@ -156,3 +156,36 @@ for (const scale of [1, 0.82])
       }
     },
   )
+
+test('The shop can hide a fixed city batch only in the eye that sees the opaque lining', () => {
+  const { wall, walls, camera } = shop()
+  const scene = new T.Scene()
+  scene.add(wall)
+  staticBatches(walls, scene)(wall)
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(0.25, 0.25, 0.25), wall.material, 1)
+  mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(11.25, 3, -27))
+  staticBatches()(mesh)
+  scene.add(mesh)
+  const check = (visible, shadow = false) => {
+    renderStatic(
+      {
+        shadowMap: { needsUpdate: shadow, autoUpdate: false },
+        render() {
+          assert.equal(mesh.visible, visible)
+        },
+      },
+      scene,
+      camera,
+    )
+    assert.ok(mesh.visible)
+  }
+  check(false)
+  check(true, true)
+  wall.visible = false
+  check(true)
+  wall.visible = true
+  camera.layers.disable(3)
+  check(true)
+  camera.layers.enable(3)
+  check(false)
+})

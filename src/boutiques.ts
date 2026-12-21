@@ -318,79 +318,106 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, bronze, rim, 1.754, 0.81, 0.112, 0.022, 0.022, 0.098)
     put(new T.TorusGeometry(0.022, 0.003, 6, 24), bronze, 0xbcb6ac, 1.754, 1.617, 0.158, 1, 2.22, 1)
     display()
-    ledge()
+    doorScrolls()
   }
 
-  // A47195. Rising wire runs above the pale ledge, at x450–603 and
-  // x934–1090. The ledge crosses pane folds at a continuous height.
-  // Treat it as interior joinery. Return depths and hidden ends are unknown.
-  function ledge() {
+  // A47195. Thin returning strokes between two straight rails at each door.
+  // Trace the inflections, leaving the reading and hidden crossings open.
+  // The glass is at -319 mm. Both rails let into the sides of the rebate.
+  function doorScrolls() {
     const wires: T.BufferGeometry[] = []
-    function wire(path: number[][], radius: number, segments: number) {
-      const p = path.map(([x, y]) => new T.Vector3(x, y, -1.431))
-      wires.push(new T.TubeGeometry(new T.CatmullRomCurve3(p), segments, radius, 6, false))
+    function wire(p: T.Vector3[], radius: number) {
+      const n = p.length === 2 ? 1 : (p.length > 5 ? 3 : 2) * (p.length - 1)
+      const curve = new T.CatmullRomCurve3(p)
+      // Sample each traced interval. Equal arc lengths skip short returns
+      // where a long rising stroke turns back on itself.
+      curve.getUtoTmapping = (u) => u
+      const g = new T.TubeGeometry(curve, n, radius, 6, false)
+      const index = Array.from(g.index!.array)
+      // Close the cut ends.
+      for (let j = 1; j < 5; j++) {
+        const k = n * 7
+        index.push(0, j, j + 1, k, k + j + 1, k + j)
+      }
+      g.setIndex(index)
+      wires.push(g)
     }
-    for (const [a, b, base] of [
-      [-1.34, -0.633, [-1.339, -1.247, -1.165, -1.11, -0.997, -0.941, -0.861, -0.792, -0.708]],
-      [0.695, 1.397, [0.698, 0.758, 0.834, 0.883, 0.948, 1.018, 1.094, 1.141, 1.218, 1.265, 1.31]],
-    ] as const) {
-      const y = (x: number) => 1.59 + 0.266 * (Math.abs(x) - 0.61)
-      wire(
-        [
-          [a, y(a)],
-          [b, y(b)],
-        ],
-        0.006,
-        2,
-      )
-      for (const x of base) {
-        const dx = Math.min(0.088, (y(x) - 1.56) * 0.5)
-        const top = y(x + dx)
-        wire(
-          [
-            [x, 1.555],
-            [x + dx * 0.16, 1.55 + (top - 1.55) * 0.53],
-            [x + dx, top],
-          ],
-          0.0045,
-          6,
-        )
+    function leaf(
+      x: number,
+      width: number,
+      y: number,
+      u: number,
+      v: number,
+      span: number,
+      paths: number[][],
+    ) {
+      // Native X between the stiles, Y relative to the baseline at 270 px/m.
+      for (const path of paths) {
+        const p = []
+        for (let i = 0; i < path.length; i += 2)
+          p.push(new T.Vector3(x + ((path[i] - u) * width) / span, y + (v - path[i + 1]) / 270, -0.31))
+        wire(p, 0.003)
       }
     }
-    wire(
+    leaf(-1.152, 0.566, 1.548, 451, 1275, 155, [
+      [450, 1275, 607, 1275],
+      [450, 1219, 607, 1256],
       [
-        [-1.183, 1.56],
-        [-1.16, 1.72],
-        [-1.078, 1.814],
-        [-1.035, 1.807],
-        [-1.04, 1.764],
-        [-1.079, 1.763],
+        451, 1259, 459, 1257, 464, 1248, 469, 1234, 474, 1223, 479, 1211, 488, 1204, 497, 1201, 501,
+        1202, 503, 1205, 503, 1212, 497, 1217, 492, 1216, 489, 1214,
       ],
-      0.0057,
-      17,
-    )
-    wire(
+      [497, 1217, 494, 1229],
       [
-        [0.715, 1.56],
-        [0.743, 1.675],
-        [0.818, 1.732],
-        [0.836, 1.69],
-        [0.812, 1.673],
+        450, 1235, 461, 1229, 477, 1234, 483, 1244, 481, 1263, 476, 1274, 466, 1275, 462, 1272, 458,
+        1260, 456, 1258,
       ],
-      0.0046,
-      14,
-    )
-    // Only the ascending line of the centre panel is clear.
-    wire(
+      [483, 1233, 481, 1247, 480, 1275, 482, 1281],
       [
-        [0.016, 1.557],
-        [0.342, 1.87],
+        502, 1231, 492, 1239, 486, 1251, 483, 1267, 485, 1274, 493, 1275, 500, 1262, 503, 1246, 509,
+        1233,
       ],
-      0.005,
-      2,
-    )
-    put(mergeGeometries(wires), bronze, 0x413934, 0, 0, 0, 1, 1, 1)
+      [512, 1234, 505, 1254, 500, 1275],
+      [524, 1236, 519, 1238, 515, 1242, 510, 1256, 507, 1271, 504, 1275],
+      [509, 1261, 506, 1273, 505, 1278],
+      [533, 1239, 526, 1256, 522, 1270, 517, 1275],
+      [541, 1241, 534, 1252, 531, 1262, 528, 1275],
+      [543, 1241, 550, 1253, 545, 1265, 537, 1275],
+      [561, 1245, 555, 1259, 548, 1263, 544, 1275],
+      [575, 1249, 565, 1256, 564, 1267, 561, 1275],
+      [566, 1256, 579, 1251, 591, 1250, 596, 1247, 601, 1237],
+      [584, 1251, 580, 1264, 575, 1275],
+      [606, 1257, 596, 1263, 587, 1267, 582, 1275, 594, 1274, 601, 1270],
+    ])
+    leaf(0.615, 0.577, 1.556, 931, 1272, 161, [
+      [930, 1272, 1093, 1272],
+      [930, 1257, 1093, 1213],
+      [
+        938, 1272, 947, 1251, 957, 1231, 968, 1223, 973, 1224, 976, 1228, 976, 1232, 972, 1235, 970,
+        1234,
+      ],
+      [957, 1249, 950, 1266, 953, 1269, 962, 1268, 965, 1272],
+      [976, 1244, 969, 1253, 967, 1266, 971, 1272, 976, 1271, 983, 1255, 985, 1247, 980, 1243],
+      [993, 1240, 986, 1256, 984, 1272],
+      [994, 1240, 1000, 1247, 996, 1260, 991, 1272],
+      [1018, 1233, 1011, 1244, 1002, 1265, 999, 1272],
+      [1018, 1233, 1024, 1236, 1026, 1239, 1024, 1245, 1018, 1259, 1015, 1272],
+      [1040, 1227, 1033, 1236, 1027, 1258, 1022, 1272],
+      [1046, 1225, 1039, 1239, 1036, 1253, 1031, 1263, 1027, 1265],
+      [
+        1058, 1222, 1047, 1239, 1044, 1252, 1044, 1266, 1047, 1272, 1054, 1268, 1061, 1251, 1064, 1232,
+        1062, 1226, 1056, 1223,
+      ],
+      [1086, 1194, 1079, 1204, 1071, 1217, 1066, 1227, 1059, 1254, 1057, 1272],
+      [1089, 1214, 1079, 1224, 1073, 1235, 1069, 1258, 1065, 1272],
+      [1093, 1221, 1082, 1238, 1073, 1248, 1071, 1263, 1074, 1270, 1080, 1272, 1086, 1269, 1088, 1266],
+    ])
+    // Existing diagonal behind the middle case. Its identity is uncertain.
+    wire([new T.Vector3(-0.034, 1.496, -1.431), new T.Vector3(0.342, 1.87, -1.431)], 0.005)
+    const g = mergeGeometries(wires)
+    g.name = 'Acropole scrolls'
+    put(g, bronze, 0x413934, 0, 0, 0, 1, 1, 1)
   }
+
   function display() {
     // Dark shelf edges at y=1250 and 1318 in the scan. The hangers pass
     // through the shelf corners and meet the underside of the transom.
@@ -432,26 +459,27 @@ export function workshop(put: Put, m: Finishes) {
     put(rod, bronze, 0x746552, 1.546, 0.845, -0.528, 0.055, 0.008, 0.055)
     // Native plate y1279. A continuous top and a shallow recessed front
     // under the wirework. The floor and backing continue beneath it.
-    put(cube, stone, 0xd7d0c5, 0, 1.286, -1.595, 2.86, 0.524, 0.225)
-    put(cube, stone, 0xfff8e6, 0, 1.534, -1.591, 2.887, 0.029, 0.248)
-    put(cube, bronze, 0x443b35, 0, 1.555, -1.571, 2.894, 0.013, 0.321)
-    // The dark inner panel at x692–873 is set back from the light frame.
+    put(cube, stone, 0xd7d0c5, 0, 1.255, -1.595, 2.86, 0.462, 0.225)
+    put(cube, stone, 0xfff8e6, 0, 1.472, -1.591, 2.887, 0.029, 0.248)
+    put(cube, stone, 0xd6d0be, 0, 1.493, -1.571, 2.894, 0.013, 0.321)
+    // The dark panel at x692–873 and rear returns descend to the lower
+    // shelf (1.491 m). The front frame rests on the lip at 1.4995 m.
     // The image constrains the opening. The depth and finish are estimates.
     for (const i of both) {
       put(cube, stone, 0xad9d86, i * 1.213, 0.626, -1.62, 0.117, 0.798, 0.172)
-      put(cube, stone, 0xd9d1be, 0.067 + i * 0.485, 2.002, -1.627, 0.17, 0.881, 0.184)
-      put(cube, bronze, 0x50473b, 0.067 + i * 0.405, 2.002, -1.753, 0.024, 0.881, 0.147)
-      put(cube, stone, 0xbeb4a3, 0.067 + i * 0.406, 2.002, -2.017, 0.025, 0.881, 0.383)
+      put(cube, stone, 0xd9d1be, 0.067 + i * 0.485, 1.971, -1.627, 0.17, 0.943, 0.184)
+      put(cube, bronze, 0x50473b, 0.067 + i * 0.405, 1.971, -1.753, 0.024, 0.943, 0.147)
+      put(cube, stone, 0xbeb4a3, 0.067 + i * 0.406, 1.966, -2.017, 0.025, 0.953, 0.383)
       // Straight returns at x548 and 1042. Separate from the front glass.
       const x = i < 0 ? -1.006 : 1.247
       put(cube, stone, 0x716554, x, 1.983, -2.093, 0.071, 1.088, 0.097)
       put(cube, stone, 0xeee9dc, x - i * 0.031, 1.983, -2.031, 0.026, 1.088, 0.039)
       put(cube, bronze, 0x6e5e4a, x + i * 0.043, 1.983, -2.038, 0.014, 1.088, 0.032)
     }
-    put(cube, stone, 0x7c7167, 0.067, 2.002, -2.225, 0.828, 0.885, 0.053)
+    put(cube, stone, 0x7c7167, 0.067, 1.966, -2.225, 0.828, 0.953, 0.053)
     put(cube, bronze, 0x685745, 0.067, 2.424, -1.747, 0.791, 0.035, 0.151)
     put(cube, stone, 0xe6dfd1, 0, 2.489, -1.677, 2.849, 0.096, 0.325)
-    put(cube, stone, 0xd8d0bf, 0, 1.498, -1.959, 2.849, 0.102, 0.512)
+    put(cube, stone, 0xd8d0bf, 0, 1.44, -1.959, 2.849, 0.102, 0.512)
     put(cube, bronze, 0x584d43, 0, 1.016, -1.585, 2.86, 0.021, 0.217)
     put(cube, bronze, 0x4b413a, 0, 0.288, -2.907, 3.75, 0.123, 0.064)
     // Dark narrow fold where the side cases turn back behind the doors.
@@ -463,13 +491,7 @@ export function workshop(put: Put, m: Finishes) {
   }
   function endShop(delza: boolean) {
     const width = delza ? delzaFrame.width : 2.96
-    room(
-      width,
-      4.25,
-      delza ? 0x1d1b21 : 0x211511,
-      delza ? 0x231f24 : undefined,
-      delza ? -0.54 : -0.078,
-    )
+    room(width, 4.25, delza ? 0x1d1b21 : 0x211511, delza ? 0x231f24 : undefined, delza ? -0.54 : -0.078)
     if (delza) {
       // A45530. The dark upper pane continues behind the roundel. The
       // two upper hangers and lower clips wrap over the front of the rim.
@@ -543,7 +565,8 @@ export function workshop(put: Put, m: Finishes) {
       mount(mark.rim, m.gold, gold, 0, 3.13, 0.205, 1, 1, 1)
       mount(mark.bars, m.inlay, 0x7b7371, 0, 3.13, 0.205, 1, 1, 1)
       for (const curve of mark.wires) mount(curve, m.gold, 0xffe6ae, 0, 3.13, 0.205, 1, 1, 1)
-      for (const [x, y] of mark.ends) mount(ball, m.gold, gold, x, 3.13 + y, 0.2025, 0.014, 0.014, 0.0055)
+      for (const [x, y] of mark.ends)
+        mount(ball, m.gold, gold, x, 3.13 + y, 0.2025, 0.014, 0.014, 0.0055)
       delzaWindow(put, m)
     } else {
       linaWindow(put, m, plane)

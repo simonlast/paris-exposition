@@ -28,12 +28,13 @@ export function district(
   leaves: FoliageTextures,
   gilding: T.BufferGeometry[],
   iron: T.BufferGeometry[],
+  lamps?: T.BufferGeometry[],
 ) {
   probe?.begin('city')
   assembleBridge(scene, iron)
   probe?.mark?.('bridge')
   const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes)
+  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
   architecture()
   probe?.mark?.('architecture')

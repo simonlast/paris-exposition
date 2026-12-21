@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { Shape, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
@@ -97,7 +98,7 @@ function vault(half: number) {
       const g = new BufferGeometry()
       g.setAttribute('position', new Float32BufferAttribute(points.flat(), 3))
       g.setIndex(faces)
-      g.computeVertexNormals()
+      setSmoothNormals(g)
       return g
     },
     0,

@@ -40,7 +40,7 @@ try {
             },
           }
           const [
-            { Scene },
+            { Scene, WebGLRenderer },
             { district },
             { streetMaterials },
             { loadGilding },
@@ -54,11 +54,16 @@ try {
             import('/src/foliage.ts'),
             import('/src/ironTask.ts'),
           ])
+          const renderer = new WebGLRenderer()
           const startBuild = performance.now()
           const iron = beginIron()
-          const [m, g, t] = await Promise.all([streetMaterials(), loadGilding(), foliageTexture()])
+          const [m, g, t] = await Promise.all([
+            streetMaterials(),
+            loadGilding(),
+            foliageTexture(renderer),
+          ])
           const scene = new Scene()
-          district(scene, m, t, g, iron.layers)
+          district(scene, m, t, g, iron.layers, iron.lamps)
           const built = performance.now()
           await iron.finish()
           row['iron wait'] = performance.now() - built

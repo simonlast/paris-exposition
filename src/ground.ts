@@ -1,3 +1,4 @@
+import { staticBatches } from './renderer/staticBatches.ts'
 import { drift, station } from './bridgeSurvey.ts'
 import { clipGroundRows } from './renderer/groundRows.ts'
 import * as T from 'three'
@@ -112,6 +113,7 @@ function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
     }
   }
   stones.receiveShadow = stones.castShadow = true
+  staticBatches()(stones)
   scene.add(stones)
 }
 

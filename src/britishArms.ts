@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { relief } from './kit.ts'
 
@@ -67,7 +68,7 @@ function surface() {
     const g = new BufferGeometry()
     g.setAttribute('position', new Float32BufferAttribute(xyz, 3))
     g.setIndex(index)
-    g.computeVertexNormals()
+    setSmoothNormals(g)
     return g
   }
   // Loft a relief from measured transverse sections. Radii are in plate

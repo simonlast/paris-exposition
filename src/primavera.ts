@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { beam, both, box, drum, group, relief } from './kit.ts'
@@ -56,6 +57,7 @@ function glass() {
     normal: number[] = [],
     indices: number[] = []
   const length = Math.hypot(6.18, 6.6)
+  const radial = new T.Vector3(), point = new T.Vector3()
   let seed = 42
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   for (let j = 0; j < 4; j++) {
@@ -89,8 +91,7 @@ function glass() {
       const base = xyz.length / 3,
         sides = r > 0.11 ? 7 : 5
       xyz.push(
-        ...center
-          .clone()
+        ...point.copy(center)
           .addScaledVector(n, r * 0.42)
           .toArray(),
       )
@@ -101,12 +102,11 @@ function glass() {
       const ratio = 0.71 + 0.28 * random()
       for (let i = 0; i < sides; i++) {
         const b = (tau * i) / sides
-        const radial = tangent
-          .clone()
+        radial.copy(tangent)
           .multiplyScalar(Math.cos(b))
           .addScaledVector(up, ratio * Math.sin(b))
-        xyz.push(...center.clone().addScaledVector(radial, r).addScaledVector(n, -0.013).toArray())
-        normal.push(...n.clone().addScaledVector(radial, 1.57).normalize().toArray())
+        point.copy(center).addScaledVector(radial,r).addScaledVector(n,-0.013).toArray(xyz,xyz.length)
+        point.copy(n).addScaledVector(radial,1.57).normalize().toArray(normal,normal.length)
         lenses.push(1, r * 0.42, tint)
         indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
       }
@@ -281,7 +281,7 @@ function enamel() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 function facade() {
@@ -518,7 +518,7 @@ function chair(folded: boolean) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 
@@ -628,7 +628,7 @@ function florets() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 

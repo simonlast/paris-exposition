@@ -379,3 +379,26 @@ test('Rol 751 · main globe lies between the eave, the belt and the basket lip',
     }
   }
 })
+
+// A direct build and the scene assembled before a worker reply must use
+// identical slots. Do not silently regenerate a second copy of the glass.
+test('Every corner and its reflection retain the reserved density slots', () => {
+  const slots = Array.from({ length: 9 }, () => new T.BufferGeometry())
+  const scene = new T.Scene()
+  bridgeCandelabra(scene, [], slots)
+  assert.equal(scene.children.length, 8)
+  assert.equal(scene.children.filter((o) => o.isLOD).length, 4)
+  for (const lamp of scene.children) {
+    const sw = lamp.position.x < 0 && lamp.position.z > 0
+    const groups = lamp.isLOD ? lamp.levels.map((l) => l.object) : [lamp]
+    assert.equal(groups.length, lamp.isLOD ? 3 : 1)
+    for (const [i, group] of groups.entries()) {
+      const level = lamp.isLOD ? 2 - i : 0
+      const [, metal, glass] = group.children
+      assert.ok(metal.geometry === slots[3 * level + Number(sw)])
+      assert.ok(glass.geometry === slots[3 * level + 2])
+      assert.equal(glass.material.transparent, true)
+      assert.equal(metal.castShadow, lamp.isLOD === true)
+    }
+  }
+})

@@ -84,6 +84,23 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
         // At a distance the fine slopes collapse into the wider lobe.
         vec3 micro=vec3(mottle,grain,stain)*.1+vec3(grain,stain,mottle)*.065;
         normal=normalize(normal+mat3(viewMatrix)*micro*(1.+gilt*.55));
+        // The pendant's shallow beading follows the physical dome. Fade
+        // both angular and radial relief as the marks become subpixel.
+        vec2 boss=castingSite.zy-vec2(2.18,.043);
+        float radius=length(boss),depth=-castingSite.x-20.468;
+        vec3 screen=fwidth(castingSite);
+        if(radius>.038&&radius<.18&&depth>0.&&depth<.157){
+          float arc=atan(radius,depth);
+          float pixel=max(length(screen),.00001);
+          float cut=(1.-smoothstep(.18,.58,pixel*max(3.82/radius,27.)));
+          vec2 a=boss/radius;
+          vec2 wave=vec2(24.*atan(boss.y,boss.x),31.*arc);
+          vec2 slope=sin(wave)*(.54+.46*cos(wave.yx));
+          vec3 across=vec3(0.,a.x,-a.y);
+          vec3 down=vec3(sin(arc),a.yx*cos(arc));
+          float edge=smoothstep(.038,.055,radius)*smoothstep(.0,.018,depth);
+          normal=normalize(normal+mat3(viewMatrix)*(across*slope.x+down*slope.y)*cut*edge*.34*(1.-smoothstep(.146,.159,radius)));
+        }
       `,
         )
         .replace(

@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 
 // West only. In the survey frame, tuples read south, elevation, and
@@ -81,7 +82,7 @@ function casting() {
     g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
     g.setIndex(indices)
-    g.computeVertexNormals()
+    setSmoothNormals(g)
     return g
   }
   return { sweep, panel, loft, build }
@@ -108,7 +109,7 @@ const field: Pair[] = [
   [1.268, 1.322],
   [1.172, 1.494],
 ]
-function mount({ sweep, panel }: Studio) {
+function mount({ sweep, panel, loft }: Studio) {
   panel(
     field,
     2.18,
@@ -259,9 +260,9 @@ function mount({ sweep, panel }: Studio) {
   // Bronze throat between the lower apron and the six-pointed rosette.
   sweep(
     [
-      [2.177, 0.226, 0.475, 0.094, 0.104],
-      [2.184, 0.344, 0.499, 0.122, 0.099],
-      [2.183, 0.417, 0.518, 0.134, 0.13],
+      [2.177, 0.226, 0.446, 0.067, 0.075],
+      [2.184, 0.344, 0.428, 0.081, 0.062],
+      [2.183, 0.417, 0.45, 0.112, 0.092],
       [2.18, 0.525, 0.539, 0.184, 0.163],
       [2.18, 0.615, 0.557, 0.185, 0.165],
     ],
@@ -298,81 +299,112 @@ function mount({ sweep, panel }: Studio) {
       )
     }
   }
-  // Six alternating points and valleys traced above the lower rib edge.
-  const seed: Pair[] = [
-    [2.165, 0.378],
-    [2.288, 0.242],
-    [2.596, 0.329],
-    [2.445, 0.06],
-    [2.545, -0.222],
-    [2.284, -0.186],
-    [2.179, -0.422],
-    [2.045, -0.207],
-    [1.807, -0.227],
-    [1.889, 0.043],
-    [1.755, 0.292],
-    [2.027, 0.233],
+  // Six points seen head-on in c10. The small turned-back ends are
+  // distinct from the six cupped bracts that alternate with them.
+  const z = 2.18,
+    y = 0.043
+  const tips: Pair[] = [
+    [2.166, 0.42],
+    [2.632, 0.281],
+    [2.557, -0.209],
+    [2.159, -0.422],
+    [1.791, -0.226],
+    [1.755, 0.254],
   ]
+  const seat: Pair[] = []
+  for (let i = 0; i < 6; i++) {
+    const angle = (PI / 3) * (1 - i)
+    const [u, h] = tips[i]
+    seat.push([z + 0.72 * (u - z), y + 0.72 * (h - y)], [z + 0.248 * cos(angle), y + 0.248 * sin(angle)])
+  }
   panel(
-    seed,
-    2.19,
-    0.035,
+    seat,
+    z,
+    y,
     0,
     [
-      [0.82, 0.29],
-      [1, 0.439],
-      [0.93, 0.493],
-      [0.66, 0.501],
-      [0.46, 0.522],
+      [0.84, 0.295],
+      [1, 0.397],
+      [0.96, 0.43],
+      [0.46, 0.456],
     ],
-    shade,
+    bronze,
   )
-  for (let i = 0; i < 12; i += 2) {
-    const [u, h] = seed[i]
-    const [u1, v1] = seed[i + 1]
-    const mid = (u1 + u) / 2,
-      hmid = (v1 + h) / 2
-    sweep(
+
+  for (let i = 0; i < 6; i++) {
+    const [u, h] = tips[i]
+    const a = Math.atan2(h - y, u - z)
+    const leaf = (t: number, sway: number, r: number, w: number, d: number) => {
+      const section: Pair[] = [
+        [1, 0],
+        [0.6, 0.9],
+        [0, t < 0.4 || t > 0.96 ? 0.9 : -0.08],
+        [-0.6, 0.9],
+        [-1, 0],
+        [0, -1],
+      ]
+      return section.map(([x, k]): Site => [
+        z + (u - z) * t - sin(a) * (x * r + sway),
+        y + (h - y) * t + cos(a) * (x * r + sway),
+        w + k * d,
+      ])
+    }
+    loft(
       [
-        [2.2 + (u - 2.2) * 0.79, 0.04 + (h - 0.04) * 0.79, 0.525, 0.019],
-        [mid, hmid, 0.523, 0.034],
-        [u1, v1, 0.537, 0.045, 0.036],
-        [2.2 + (u1 - 2.2) * 0.66, 0.04 + (v1 - 0.04) * 0.66, 0.535, 0.018],
+        leaf(0.37, 0, 0.065, 0.473, 0.076),
+        leaf(0.65, 0, 0.099, 0.487, 0.074),
+        leaf(0.81, -0.018, 0.069, 0.493, 0.059),
+        leaf(0.93, -0.021, 0.039, 0.512, 0.045),
+        leaf(1, 0.014, 0.016, 0.476, 0.024),
       ],
       gold,
-      6,
     )
-    sweep(
+
+    // The six lips turn inward midway along each arc and roll back at
+    // the two corners. The cheek-on views c17 and b3 bound the depth.
+    const b = (PI / 3) * (1 - i)
+    const curl = (t: number, r: number, w: number, half: number, depth: number) =>
+      Array.from({ length: 6 }, (_, k): Site => {
+        const bend = (k * PI) / 3
+        const radius = r - half * cos(bend)
+        return [
+          z + radius * cos(b) - t * sin(b),
+          y + radius * sin(b) + t * cos(b),
+          w + depth * sin(bend) + 0.024 * cos(bend),
+        ]
+      })
+    loft(
       [
-        [2.19, 0.035, 0.5, 0.056],
-        [(u + 2.19) / 2, (h + 0.035) / 2, 0.516, 0.079, 0.058],
-        [2.19 * 0.19 + u * 0.81, 0.035 * 0.19 + h * 0.81, 0.509, 0.049, 0.048],
-        [u, h, 0.459, 0.011],
+        curl(-0.125, 0.26, 0.493, 0.019, 0.03),
+        curl(-0.063, 0.225, 0.539, 0.039, 0.061),
+        curl(0, 0.213, 0.544, 0.036, 0.071),
+        curl(0.063, 0.225, 0.539, 0.039, 0.061),
+        curl(0.125, 0.26, 0.493, 0.019, 0.03),
       ],
       gold,
-      6,
     )
   }
-  const petals: Pair[] = Array.from({ length: 48 }, (_, i) => {
-    const a = (PI * i) / 24,
-      r = i % 2 ? 0.136 : 0.173
-    return [2.203 + r * sin(a), 0.048 + r * cos(a)]
-  })
-  panel(
-    petals,
-    2.203,
-    0.048,
-    0,
+  // The dome is bounded by the transverse rims and a raised eye.
+  const disc = (r: number, w: number, flute = 0) =>
+    Array.from({ length: 30 }, (_, i): Site => {
+      const a = (PI * i) / 15
+      const f = i % 3 ? 0 : flute
+      return [z + (r + f) * cos(a), y + (r + f) * sin(a), w + f]
+    })
+  loft(
     [
-      [0.85, 0.482],
-      [1, 0.538],
-      [0.94, 0.556],
-      [0.74, 0.586],
-      [0.63, 0.576],
-      [0.29, 0.595],
-      [0.18, 0.603],
+      disc(0.124, 0.431),
+      disc(0.17, 0.458, 0.003),
+      disc(0.174, 0.492, 0.006),
+      disc(0.164, 0.537, 0.006),
+      disc(0.132, 0.57, 0.006),
+      disc(0.093, 0.594, 0.004),
+      disc(0.065, 0.6, 0.002),
+      disc(0.049, 0.595),
+      disc(0.04, 0.623),
+      disc(0.025, 0.626),
     ],
-    shade,
+    gold,
   )
 }
 

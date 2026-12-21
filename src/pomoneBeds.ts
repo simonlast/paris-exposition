@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { pomonePots } from './pomoneSeats.ts'
 import { clippedCrown } from './clippedCrown.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -12,7 +13,7 @@ function ornament(pos: number[], colors: number[], idx: number[]) {
   g.setIndex(idx)
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 
@@ -426,7 +427,7 @@ function corolla() {
   bud.setAttribute('position', new T.Float32BufferAttribute(points, 3))
   bud.setAttribute('color', new T.Float32BufferAttribute(tones, 3))
   bud.setIndex(faces)
-  bud.computeVertexNormals()
+  setSmoothNormals(bud)
   return bud
 }
 

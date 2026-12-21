@@ -101,6 +101,53 @@ try {
   }
   writeFileSync(resolve(dir, 'motion.json'), JSON.stringify(rows, null, 2))
 
+  // Pull away from the lower Pomone crown at 10 cm intervals through
+  // both shoot fades. Keep roughly the same area framed in world space.
+  const retreat = await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2')
+    const pixels = new Uint8Array(720 * 360 * 4)
+    return Array.from({ length: 131 }, (_, i) => {
+      const d = 4 + i / 10,
+        s = Math.round(540 / (d - 1))
+      const pitch = (Math.atan2(4.2, d) * 180) / Math.PI
+      window.capture({ x: 55.78, z: 107.81 - d, y: 1.62, yaw: 180, pitch }, 832, 618)
+      gl.readPixels(416 - 2 * s, 309 - s, 4 * s, 2 * s, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+      const green = [0, 0, 0, 0]
+      for (let j = 0; j < 8 * s * s; j++) {
+        const k = 4 * j
+        if (pixels[k + 1] > pixels[k] && pixels[k + 1] > pixels[k + 2] && pixels[k + 2] < 150)
+          green[Number(j >= 4 * s * s) * 2 + Number(j % (4 * s) >= 2 * s)]++
+      }
+      return {
+        d,
+        cover: (green.reduce((a, b) => a + b) * 100) / (8 * s * s),
+        quarters: green.map((n) => (100 * n) / (2 * s * s)),
+      }
+    })
+  })
+  writeFileSync(resolve(dir, 'retreat.json'), JSON.stringify(retreat))
+
+  // This is a colour proxy. Quarter checks keep a local loss from
+  // cancelling a gain across the trunk. At 10 cm M54 peaks at 0.57 and
+  // 1.58 percentage points, and spans 55.8% to 80.4% overall.
+  assert.equal(retreat.length, 131)
+  let global = 0,
+    local = 0
+  for (const [i, { d, cover, quarters }] of retreat.entries()) {
+    assert.ok(cover > 52 && cover < 91, `Missing or filled crown at ${d} m (${cover}%)`)
+    if (!i) continue
+    const last = retreat[i - 1]
+    global = Math.max(global, Math.abs(last.cover - cover))
+    local = Math.max(local, ...quarters.map((q, j) => Math.abs(q - last.quarters[j])))
+    assert.ok(global < 1.2 && local < 2.7, `Crown jump at ${d} m (${global}, ${local} pp)`)
+  }
+  assert.ok(retreat.at(-1).cover - retreat[0].cover > 12, 'Retreat did not reveal the upper crown')
+  console.log(
+    'Maximum crown change per 10 cm (pp), whole and quarter',
+    global.toFixed(3),
+    local.toFixed(3),
+  )
+
   // Keep the study crop and paired JPEG layout used by tools/compare.mjs.
   for (const key of ['A45587S-garden', 'A47102S-entrance', 'A47102S-dome', 'A73764X-seine']) {
     const data = await page.evaluate(async (key) => {

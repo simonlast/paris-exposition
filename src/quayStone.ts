@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 
 export const pi = Math.PI
@@ -75,7 +76,7 @@ export class Masonry {
     g.setAttribute('color', new T.Float32BufferAttribute(tone, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     g.setIndex(indices)
-    g.computeVertexNormals()
+    setSmoothNormals(g)
     this.parts.push(g)
     return g
   }

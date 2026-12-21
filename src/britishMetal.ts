@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Mold } from './geometry/mold.ts'
+import { type Mold, setSmoothNormals } from './geometry/mold.ts'
 import { places, rad } from './model.ts'
 export const britishSite = places.find((p) => p.ref === '76' && p.w > 40)!
 
@@ -40,16 +40,30 @@ export function britishMetal(
 }
 
 export function tintedCasting(m: Map<number, Mold>) {
-  const hardware = new Mold(),
-    tints: number[] = []
-  for (const [tone, part] of m) {
-    const first = hardware.p.length / 3
-    const color = new T.Color(tone)
-    for (let i = 0; i < part.p.length; i += 3) tints.push(color.r, color.g, color.b)
-    for (const x of part.p) hardware.p.push(x)
-    for (const j of part.indices) hardware.indices.push(first + j)
+  // Allocate the final attributes once. Keep the mould order and each
+  // part's local indices, so surfaces of different colours stay separate.
+  let count = 0,
+    faces = 0
+  for (const part of m.values()) {
+    count += part.p.length
+    faces += part.indices.length
   }
-  const body = hardware.geometry()
-  body.setAttribute('color', new T.Float32BufferAttribute(tints, 3))
+  const xyz = new Float32Array(count)
+  const colors = new Float32Array(count)
+  const indices = count / 3 > 65535 ? new Uint32Array(faces) : new Uint16Array(faces)
+  let at = 0,
+    next = 0
+  for (const [tone, part] of m) {
+    const color = new T.Color(tone)
+    xyz.set(part.p, at)
+    for (const j of part.indices) indices[next++] = at / 3 + j
+    const end = at + part.p.length
+    for (; at < end; at += 3) color.toArray(colors, at)
+  }
+  const body = new T.BufferGeometry()
+  body.setAttribute('position', new T.BufferAttribute(xyz, 3))
+  body.setIndex(new T.BufferAttribute(indices, 1))
+  setSmoothNormals(body)
+  body.setAttribute('color', new T.BufferAttribute(colors, 3))
   return body
 }

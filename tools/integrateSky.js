@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { streetMaterials } from '../src/streetMaterials'
-import { foliageTexture } from '../src/foliage'
 import { castIron } from '../src/bridgeIron'
 import { district } from '../src/district'
 import { loadGilding } from '../src/gilding'
@@ -37,7 +36,9 @@ async function fingerprint(scene) {
 // flattened grid. Omit wind-driven cards and transparent shop windows.
 export async function bake(check) {
   const scene = new T.Scene()
-  district(scene, await streetMaterials(), await foliageTexture(), await loadGilding(), castIron())
+  // The sky integrator removes all cutouts before drawing or hashing.
+  const foliage = { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() }
+  district(scene, await streetMaterials(), foliage, await loadGilding(), castIron())
   scene.traverse((m) => {
     if (m.isMesh && (!m.castShadow || m.material.transparent || m.material.alphaTest > 0))
       m.visible = false

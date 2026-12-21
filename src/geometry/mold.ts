@@ -1,6 +1,14 @@
 import * as T from 'three'
 import { smooth } from './normals.ts'
 
+// Fresh indexed geometry with tightly packed, unnormalized Float32 positions.
+// Reuse the same area-weighted normal builder as the bridge foundry.
+export function setSmoothNormals(g: T.BufferGeometry) {
+  const p = g.attributes.position.array as Float32Array
+  const index = g.index!.array as Uint16Array | Uint32Array
+  g.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
+}
+
 type XYZ = [number, number, number]
 const tau = Math.PI * 2
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -23,21 +31,24 @@ export class Mold {
   }
   cord(points: T.Vector3[], r: number, sides = 6) {
     const closed = points[0].distanceToSquared(points[points.length - 1]) < 1e-12
-    let u = V(0, 0, 1)
+    const u = V(0, 0, 1),
+      v = new T.Vector3(),
+      d = new T.Vector3(),
+      q = new T.Vector3()
     for (let i = 0; i < points.length; i++) {
       const p = points[i],
         t = points[i + 1] ?? (closed ? points[1] : p),
         b = points[i - 1] ?? (closed ? points.at(-2)! : p)
-      const d = t.clone().sub(b).normalize()
-      if (Math.abs(d.dot(u)) > 0.99) u = V(1, 0, 0)
-      const v = d.clone().cross(u).normalize()
-      u = v.clone().cross(d)
+      d.subVectors(t, b).normalize()
+      if (Math.abs(d.dot(u)) > 0.99) u.set(1, 0, 0)
+      v.crossVectors(d, u).normalize()
+      u.crossVectors(v, d)
       const j = this.p.length / 3
       for (let k = 0; k < sides; k++) {
         const a = (tau * k) / sides
         this.vertex(
-          p
-            .clone()
+          q
+            .copy(p)
             .addScaledVector(u, r * Math.cos(a))
             .addScaledVector(v, r * Math.sin(a)),
         )
@@ -58,11 +69,7 @@ export class Mold {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
     g.setIndex(this.indices)
-    const normal = smooth(
-      g.attributes.position.array as Float32Array,
-      g.index!.array as Uint16Array | Uint32Array,
-    )
-    g.setAttribute('normal', new T.BufferAttribute(normal, 3))
+    setSmoothNormals(g)
     return g
   }
 }

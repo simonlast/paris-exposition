@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 
 // Surveyed lantern axis and scale of the original Girault profile.
@@ -85,7 +86,7 @@ function surface() {
     const shape = new T.BufferGeometry()
     shape.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
     shape.setIndex(indices)
-    shape.computeVertexNormals()
+    setSmoothNormals(shape)
     return shape
   }
   return { band, rib, scallop, finish }

@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { transom } from './pomoneLights.ts'
 import * as T from 'three'
 
@@ -224,7 +225,7 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
   g.setAttribute('color', new T.Uint8BufferAttribute(color, 3, true))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   g.attributes.normal.array.set(normals, firstRail * 3)
   g.name = 'Pomone transom lettering'
   return g

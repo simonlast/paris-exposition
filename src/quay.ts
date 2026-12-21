@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { eastFloats } from './eastFloats.ts'
 import { southwestCarving, northwestCarving } from './quayCarving.ts'
 import { landingPost } from './landingPost.ts'
@@ -86,7 +87,7 @@ function paving(s: Masonry) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   s.parts.push(g)
   // Exposed returns at the two long sides and on the last riser.
   const run = pitch * rows

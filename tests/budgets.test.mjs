@@ -5,7 +5,7 @@ import { evaluate, evaluateWhole, summary } from './budgets.mjs'
 const trace = () => ({
   start: 0,
   end: 3000,
-  startup: { setup: 12, city: 12, 'iron wait': 1, street: 165, 'light data': 1 },
+  startup: { renderer: 12, setup: 12, city: 12, 'iron wait': 1, street: 165, 'light data': 1 },
   frames: Array.from({ length: 180 }, (_, i) => ({
     time: (i * 1000) / 60,
     submit: 1.4,
@@ -118,4 +118,14 @@ test('Parallel casting must include its wait in the city budget', () => {
   assert.deepEqual(evaluate(data).failures, ['city + iron wait missing or above 100 ms'])
   delete data.startup['iron wait']
   assert.deepEqual(evaluate(data).failures, ['city + iron wait missing or above 100 ms'])
+})
+
+test('Early renderer setup is still charged against the setup budget', () => {
+  const data = trace()
+  data.startup.renderer = 188
+  assert.deepEqual(evaluate(data).failures, [])
+  data.startup.renderer++
+  assert.deepEqual(evaluate(data).failures, ['setup missing or above 200 ms'])
+  delete data.startup.renderer
+  assert.deepEqual(evaluate(data).failures, ['setup missing or above 200 ms'])
 })

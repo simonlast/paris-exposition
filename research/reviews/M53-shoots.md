@@ -53,4 +53,4 @@ Final sweep, Chrome 159 on the M5 with a 1925 × 1246 drawing buffer. Each row i
 | River | 57.73 | 7 | 18.18 | 889 |
 | Garden | 59.59 | 1 | 13.38 | 246 |
 
-The avenue and river missed the two-late-callback gate. The river also missed the 16.67 ms GPU target. City construction took 100.7 ms and 101.3 ms with iron wait in the separate startup test. Both exceed 100 ms. Keep W06 and the performance review open.
+The avenue and river missed the two-late-callback gate. The river also missed the 16.67 ms GPU target. City construction took 100.7 ms and 101.3 ms with iron wait in the separate startup test. Both exceed 100 ms. Keep the performance review open.

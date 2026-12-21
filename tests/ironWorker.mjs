@@ -24,17 +24,23 @@ async function checkTransfer(site) {
   const count = await page.evaluate(async () => {
     const { beginIron } = await import('./src/ironTask.ts')
     const { castIron } = await import('./src/bridgeIron.ts')
+    const { castPedestals } = await import('./src/bridgeCandelabrum.ts')
     const job = beginIron()
-    const expected = castIron()
-    const slots = [...job.layers]
+    const expected = [...castIron(), ...castPedestals()]
+    const slots = [...job.layers, ...job.lamps]
     await job.finish()
+    const installed = [...job.layers, ...job.lamps]
     if (expected.length !== slots.length) throw Error('Changed iron layer count')
     const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength)
     const fields = (g) => ({ ...g.attributes, index: g.index })
     let total = 0
     for (const [i, geometry] of expected.entries()) {
-      if (job.layers[i] !== slots[i]) throw Error('Worker replaced an attached geometry')
+      if (installed[i] !== slots[i]) throw Error('Worker replaced an attached geometry')
       const output = fields(slots[i])
+      if (JSON.stringify(geometry.userData.marks) !== JSON.stringify(slots[i].userData.marks))
+        throw Error('Changed survey cross-sections ' + i)
+      if (Object.keys(output).length !== Object.keys(fields(geometry)).length)
+        throw Error('Changed casting attribute count ' + i)
       for (const [name, a] of Object.entries(fields(geometry))) {
         const b = output[name]
         if (
@@ -55,7 +61,7 @@ async function checkTransfer(site) {
     return total
   })
   assert.ok(count > 0)
-  console.log('Identical live iron bytes', count)
+  console.log('Identical live iron and lamp bytes', count)
 }
 
 async function checkBuild(site) {
@@ -70,8 +76,12 @@ async function checkBuild(site) {
   page.on('response', (r) => {
     if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
   })
-  const workers = []
-  page.on('worker', (w) => workers.push(w.url()))
+  const workers = [],
+    transcoders = []
+  page.on('worker', (w) => {
+    if (w.url().startsWith('blob:')) transcoders.push(w)
+    else workers.push(w.url())
+  })
   async function start() {
     const started = Date.now()
     await page.goto(site)
@@ -91,6 +101,7 @@ async function checkBuild(site) {
   await page.goto('about:blank')
   const warm = await start()
   assert.deepEqual(errors, [])
+  assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
   assert.equal(workers.length, 2)
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])

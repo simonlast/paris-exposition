@@ -230,7 +230,7 @@ export class Foundry {
     }
     this.sweep(path, col, count)
   }
-  finish(mat: T.Material) {
+  geometry() {
     const geom = new T.BufferGeometry()
     const p = this.p.subarray(0, this.used),
       index = this.index.subarray(0, this.written)
@@ -242,7 +242,10 @@ export class Foundry {
     geom.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
     geom.setIndex(new T.BufferAttribute(index, 1))
     geom.userData.marks = this.marks
-    const mesh = new T.Mesh(geom, mat)
+    return geom
+  }
+  finish(mat: T.Material) {
+    const mesh = new T.Mesh(this.geometry(), mat)
     mesh.castShadow = mesh.receiveShadow = true
     return mesh
   }
@@ -1623,25 +1626,15 @@ function plinth(sw: boolean) {
 
 // The two bronze pedestals differ below the lantern. Copy the common
 // metal suffix into the same draw, and reuse the pressed glass outright.
-type Head = { metal: Foundry; start: number; offset: number; glass: T.Mesh }
+type Head = { metal: Foundry; start: number; offset: number; glass: T.BufferGeometry }
 
-export function standard(
-  pedestal: boolean,
-  level: Detail,
-  sw = false,
-  table?: T.Mesh,
-  heads?: Map<Detail, Head>,
-) {
-  const group = new T.Group()
+function castStandard(pedestal: boolean, level: Detail, sw: boolean, heads?: Map<Detail, Head>) {
   // Conservative vertex capacities avoid growing and copying JS arrays during
   // city construction. BufferAttribute exposes only the filled prefix.
   const b = new Foundry(
     level,
     (sw ? [3840, 18200, 43500] : pedestal ? [1600, 9400, 34000] : [1024, 4096, 10240])[level],
   )
-  if (pedestal) {
-    group.add(table?.clone() ?? plinth(sw))
-  }
   stem(b, pedestal, sw)
   const head = heads?.get(level)
   if (head) {
@@ -1651,8 +1644,7 @@ export function standard(
     b.c.set(metal.c.subarray(start, metal.used), b.used)
     b.used += metal.used - start
     for (let i = offset; i < metal.written; i++) b.index[b.written++] = metal.index[i] + shift
-    group.add(b.finish(cast), glass.clone())
-    return group
+    return [b.geometry(), glass] as const
   }
   const start = b.used,
     offset = b.written
@@ -1667,19 +1659,52 @@ export function standard(
   branch(b, g, pedestal)
   b.repeat(firstB, indexB, pedestal ? 4 : 2)
   g.repeat(firstG, indexG, pedestal ? 4 : 2)
-  const bronze = b.finish(cast)
-  const glass = g.finish(pressed)
+  const bronze = b.geometry()
+  const glass = g.geometry()
   heads?.set(level, { metal: b, start, offset, glass })
-  group.add(bronze, glass)
-  return group
+  return [bronze, glass] as const
 }
 
-export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = []) {
-  // The table is static. Only the bronze and glass change density.
+function assemble(metal: T.BufferGeometry, lenses: T.BufferGeometry, table?: T.Mesh) {
+  const group = new T.Group()
+  if (table) group.add(table)
+  const bronze = new T.Mesh(metal, cast)
+  const glass = new T.Mesh(lenses, pressed)
+  for (const part of [bronze, glass]) part.castShadow = part.receiveShadow = true
+  return group.add(bronze, glass)
+}
+
+export function standard(
+  pedestal: boolean,
+  level: Detail,
+  sw = false,
+  table?: T.Mesh,
+  heads?: Map<Detail, Head>,
+) {
+  const [metal, lenses] = castStandard(pedestal, level, sw, heads)
+  return assemble(metal, lenses, pedestal ? (table?.clone() ?? plinth(sw)) : undefined)
+}
+
+// Principal lamps share their glass, but the southwest bronze carries
+// a different casting. Keep one triplet per density in ascending order.
+// The worker transfers only these buffers, never Three objects.
+export const pedestalLayerCount = 9
+export function castPedestals() {
   const heads = new Map<Detail, Head>()
+  return ([0, 1, 2] as const).flatMap((level) => {
+    const [regular, lenses] = castStandard(true, level, false, heads)
+    const [southwest] = castStandard(true, level, true, heads)
+    return [regular, southwest, lenses]
+  })
+}
+
+export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = [], lamps = castPedestals()) {
+  // The table is static. Only the bronze and glass change density.
   function levels(sw: boolean) {
     const table = plinth(sw)
-    return ([2, 1, 0] as const).map((k) => standard(true, k, sw, table, heads))
+    return ([2, 1, 0] as const).map((k) =>
+      assemble(lamps[3 * k + (sw ? 1 : 0)], lamps[3 * k + 2], table.clone()),
+    )
   }
   const templates = levels(false)
   for (const { x, z } of candelabraSeats) {

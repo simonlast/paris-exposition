@@ -1,3 +1,4 @@
+import { castPedestals } from './bridgeCandelabrum.ts'
 import { castIron } from './bridgeIron.ts'
 
 // Transfer the original typed views. Some have extra capacity in the backing
@@ -9,5 +10,19 @@ const layers = castIron().map(({ attributes: a, index }) => ({
   access: a.access.array as Uint8Array,
   index: index!.array as Uint16Array | Uint32Array,
 }))
-export type IronData = typeof layers
-self.postMessage(layers, { transfer: layers.flatMap((g) => Object.values(g).map((a) => a.buffer)) })
+const lamps = castPedestals().map(({ attributes: a, index, userData }) => ({
+  position: a.position.array as Float32Array,
+  lens: !!a.lens,
+  color: (a.color ?? a.lens).array as Float32Array,
+  normal: a.normal.array as Float32Array,
+  index: index!.array as Uint16Array,
+  marks: userData.marks,
+}))
+const data = { layers, lamps }
+export type IronData = typeof data
+self.postMessage(data, {
+  transfer: [
+    ...layers.flatMap((g) => Object.values(g).map((a) => a.buffer)),
+    ...lamps.flatMap((g) => [g.position.buffer, g.color.buffer, g.normal.buffer, g.index.buffer]),
+  ],
+})

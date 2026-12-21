@@ -33,13 +33,16 @@ export async function world(
   markers?: (camera: T.PerspectiveCamera) => void,
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
 ) {
-  probe?.begin('assets')
+  probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
+  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  probe?.end()
+  probe?.begin('assets')
   const iron = beginIron()
   const [finishes, visibility, leaves, shelter, gilding, install] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
-    foliageTexture(),
+    foliageTexture(renderer),
     loadShelter(shelterURL),
     loadGilding(),
     reverse ? null : loadLighting(),
@@ -47,7 +50,6 @@ export async function world(
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
-  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   if (probe) renderer.info.autoReset = false
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
@@ -96,6 +98,7 @@ export async function world(
     leaves,
     gilding,
     iron.layers,
+    iron.lamps,
   )
   probe?.begin('iron wait')
   await iron.finish()
@@ -125,7 +128,7 @@ export async function world(
   const ready = renderer.compileAsync(scene, camera)
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
-  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin])
+  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
   await ready
   // compileAsync waits for linking. The first uniform lookup also checks

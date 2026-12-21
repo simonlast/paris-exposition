@@ -59,6 +59,9 @@ function profile(report, route = 'DELZA approach') {
   }
   const startup = {
     ...report.startup,
+    // Compressed materials need the WebGL context while decoding assets.
+    // Keep its construction inside the same budget as scene setup.
+    setup: report.startup.renderer + report.startup.setup,
     // Charge the exposed worker wait against the same construction limit.
     'city + iron wait': report.startup.city + report.startup['iron wait'],
     'first submit': frames[0].submit,

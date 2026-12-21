@@ -29,3 +29,7 @@ Use the same sky and crown regions for each trial. Compare bright gaps relative 
 For the [fresh finishes study](../../PLAN.md), compare Britain's front with its return before changing the district. The temporary pavilions should read as recently completed. Resolve the material, thickness, grain, joints and edge light first. Do not infer dirt from a dark recess alone. A high-frequency mark repeated at exactly the same scale on every surface is unlikely to be wear. Keep the masonry of the permanent bridge independent. Conditions inferred from a single early colour process have lower confidence than shapes repeated across exposures.
 
 On the Seine, Rol 751 constrains the pattern and brightness of broken reflections. A73764X is a second control for the apparent colour under different light. An olive sediment tint is an artistic interpretation pending those checks.
+
+### Lower crown and Seine skyline
+
+[Upstream trees](../foliage/upstream.md) records the two peaks and local openings visible in [A73764X](../../public/photos/full/A73764X.jpg). Ten existing trees give a plausible alignment. Heights and orientation are fitted estimates. The [M54 near study](../reviews/M54-canopy.md) uses [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) by Rob Tuytel, CC0, for a surface model. The photograph does not resolve species or bark. Check leaf bases, forks in silhouette, backlit colour and the shadow beneath each crown independently of the skyline score.

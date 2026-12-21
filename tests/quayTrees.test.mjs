@@ -30,7 +30,11 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
     )
   assert.equal(walls.length, 2)
   const scene = new T.Scene()
-  const advance = grove(scene, { atlas: new T.Texture(), blades: new T.Texture() }, trees)
+  const advance = grove(
+    scene,
+    { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() },
+    trees,
+  )
   // Admit all near tips in small clusters. Test entire physical triangles,
   // including overhang beyond a branch centre and clearance for wind.
   const frustum = new T.Frustum()

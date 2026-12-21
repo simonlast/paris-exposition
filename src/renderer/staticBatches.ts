@@ -28,7 +28,8 @@ function includeInstance(target: T.Box3, shape: T.Box3, m: T.TypedArray, row: nu
 // A sphere enclosing a long row is a poor fit for narrow shop mirrors.
 // Keep conservative boxes for runs of adjacent, immutable instances.
 // Test in mesh space so crop, shifted and reflected projections work unchanged.
-export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
+export function staticBatches(walls?: ReturnType<typeof shopOccluders>, scene?: T.Scene) {
+  if (walls && scene) shopWalls.set(scene, walls)
   let last: T.Camera | undefined
   let useWalls = false
   const frustum = new T.Frustum()
@@ -58,11 +59,25 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
       fixed.set(mesh, box.expandByScalar(0.005))
       return
     }
-    const boxes: T.Box3[] = []
+    // A repeated part can cross the avenue or switch banks between two
+    // consecutive instances. Split at jumps wider than four shop bays.
+    // Retain the original block boundaries and all original instance IDs.
+    const boxes: T.Box3[] = [],
+      starts: number[] = [],
+      m = mesh.instanceMatrix.array
     for (let i = 0; i < count; i++) {
-      if (i % stride === 0) boxes.push(new T.Box3())
-      includeInstance(boxes[boxes.length - 1], shape, mesh.instanceMatrix.array, i * 16)
+      const k = i * 16
+      if (
+        i % stride === 0 ||
+        Math.abs(m[k + 12] - m[k - 4]) > 24 ||
+        Math.abs(m[k + 14] - m[k - 2]) > 24
+      ) {
+        boxes.push(new T.Box3())
+        starts.push(i)
+      }
+      includeInstance(boxes[boxes.length - 1], shape, m, k)
     }
+    starts.push(count)
     const all = new T.Box3()
     for (const bounds of boxes) all.union(bounds.expandByScalar(0.001))
     if (fixedShape) fixed.set(mesh, all)
@@ -94,7 +109,7 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
           (visible && !visible(boxes[end - 1])))
       )
         end--
-      mesh.count = Math.min(count, end * stride)
+      mesh.count = starts[end]
     }
     mesh.onBeforeRender = (_renderer, _scene, camera) => trim(camera, false)
     mesh.onBeforeShadow = (_renderer, _scene, _eye, camera) => trim(camera, true)
@@ -107,6 +122,7 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
 // The usual instance test runs in onBeforeRender. By that point, Three
 // has already added the draw and sorted it. Test whole boxes first, so
 // even batches below the threshold can leave the render list entirely.
+const shopWalls = new WeakMap<T.Scene, ReturnType<typeof shopOccluders>>()
 const fixed = new WeakMap<T.Object3D, T.Box3>()
 const identity = new T.Matrix4()
 const restore: T.Object3D[] = []
@@ -140,11 +156,16 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       view.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth)
       const visible = paneMasks.get(camera)
       const water = riverMirrors.has(camera)
+      // The same opaque linings that trim shop interiors can hide a
+      // complete fixed batch. Mirrors do not share the eye's blockers.
+      const walls = camera.layers.isEnabled(3) ? shopWalls.get(scene) : undefined
+      walls?.prepare(camera, view)
       for (const { mesh, bounds } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(identity)) continue
         if (
           !view.intersectsBox(bounds) ||
+          (walls && walls.hidden(bounds)) ||
           (water && deckHidesBox(camera.position, bounds)) ||
           (visible && !visible(bounds))
         ) {

@@ -23,11 +23,19 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M54 · Canopy, Seine and door details
+
+- [x] [Lower shoot, bent branch, bark and retreat](research/reviews/M54-canopy.md). Recheck wind, mirrors, lighting, the four crown regions, tree memory and two M5 routes.
+- [x] [Refit the Seine tree line](research/foliage/upstream.md), model the [door wires](research/acropole.md#acropole-door-scrolls) and recast the western key pendant. Test highlights in motion.
+- [ ] F01. Break up the mid-distance sheets, carry bark through branch junctions, extend blade stems and inspect their joins. Open the right shoulder above the Seine. Check the Primavera bodies against both views.
+- [ ] A05. Diagnose the dark upper door light against the lower ledge. Q03. Continue the key figures and scrolls. Repeat the archive and pedestrian critiques separately.
+- [ ] Resolve DELZA diagonal and avenue callback spikes and GPU contact cost. Keep the full route including its start. Retest after each candidate.
+
 ### M53 · Lower branches and frame pacing
 
 - [x] Replace the lowest broad fans with individually attached, scanned leaves. [Review and measurements](research/reviews/M53-shoots.md).
 - [x] Exercise two close walks, all 15,788 attachment points, wind, oblique crops, mirror returns and independent camera visibility.
-- [ ] Soften exposed elbows and the stiff pendant branch. Split the remaining edge-on fine fans and address bark grain. Check from both sides at 1.62 m.
+- [x] First pass on exposed elbows, low fans and bark grain at 1.62 m. Remaining intersections and distant sprays carry forward to M54.
 - [ ] Continue whole-route and cold-start profiling without relaxing the motion or construction limits.
 
 ### M52 · Summer trees, F01 and W05

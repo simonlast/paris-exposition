@@ -36,21 +36,45 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
     index.push(a, b, c, c, b, d)
   }
   // Tapered, continuous rings. Flare the butt and carry the grain up the bole.
-  function wood(points: T.Vector3[], radii: number[], sides: number) {
+  function wood(points: T.Vector3[], radii: number[], sides: number, eased = false) {
     const axis = points.at(-1)!.clone().sub(points[0]).normalize()
     const right = new T.Vector3(1, 0, 0).cross(axis).normalize()
     const across = new T.Vector3().crossVectors(axis, right)
+    // One full wrap puts identical texels on both sides of the seam.
+    // Fix the origin before transporting the frame through the elbow.
+    const vOrigin = 0.45 * (1 + axis.z)
+    const vScale = Math.min(1.9, Math.max(1, 0.2 / radii[0]))
+    let distance = 0
     points.forEach((p, j) => {
+      if (layer === 'core' && j) distance += points[j - 1].distanceTo(p)
+      if (eased) {
+        // Transport the ring about the local path tangent to keep the
+        // bark continuous through the bend.
+        const before = points[j - 1],
+          after = points[j + 1]
+        const tangent = new T.Vector3()
+        if (before) tangent.add(p.clone().sub(before).normalize())
+        if (after) tangent.add(after.clone().sub(p).normalize())
+        tangent.normalize()
+        const q = new T.Quaternion().setFromUnitVectors(axis, tangent)
+        right.applyQuaternion(q)
+        across.applyQuaternion(q)
+        axis.copy(tangent)
+      }
       for (let i = 0; i <= sides; i++) {
         const a = (i * 2 * Math.PI) / sides,
           n = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
         const k = xyz.length / 3
-        const r = radii[j] * (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * 3 + j * 0.42))
+        // A threefold flare on four sides would shift the ring centre.
+        const r =
+          radii[j] * (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * (sides === 4 ? 2 : 3) + j * 0.42))
         vertex(
           p.clone().addScaledVector(n, r),
           n,
           0.515 + (0.47 * i) / sides,
-          0.015 + (0.47 * j) / (points.length - 1),
+          layer === 'core'
+            ? 0.015 + (0.47 * (vOrigin + distance * vScale)) / 10.5
+            : 0.015 + (0.47 * j) / (points.length - 1),
           sides > 5 && j < 2 ? 0.28 + j * 0.18 : 0.57 + 0.21 * (j / (points.length - 1)),
         )
         if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)

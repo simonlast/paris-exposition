@@ -11,7 +11,11 @@ function sample(x, z) {
 }
 function plot(trees) {
   const scene = new T.Scene()
-  const advance = grove(scene, { atlas: new T.Texture(), blades: new T.Texture() }, trees)
+  const advance = grove(
+    scene,
+    { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() },
+    trees,
+  )
   const core = scene.children.filter((m) => m.layers.isEnabled(0))
   const tips = scene.children.find((m) => m.layers.isEnabled(closeCity) && !m.material.defines.DETAILS)
   return { scene, advance, core, tips }
@@ -189,6 +193,13 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
           // UV increases around each wood ring. Skip the seam's duplicate vertex.
           let j = i + 1
           while (j < p.count && wood(j) && uv.getX(j) > uv.getX(j - 1)) j++
+          if (castShadow && t === 0) {
+            const n = (k) => new T.Vector3().fromBufferAttribute(g.attributes.normal, k)
+            assert.ok(point(i).distanceTo(point(j - 1)) < 1e-6)
+            assert.ok(n(i).distanceTo(n(j - 1)) < 1e-6)
+            assert.ok(Math.abs(uv.getX(j - 1) - uv.getX(i) - 0.47) < 1e-6)
+            assert.equal(uv.getY(j - 1), uv.getY(i))
+          }
           const center = new T.Vector3()
           for (let k = i; k < j - 1; k++) center.add(point(k))
           center.divideScalar(j - i - 1)

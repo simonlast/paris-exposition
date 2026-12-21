@@ -1,19 +1,40 @@
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
 import { branchGeometry } from './treeGeometry.ts'
-import { shootGeometry } from './treeShoots.ts'
+import { shootGeometry, terminalGeometry } from './treeShoots.ts'
 import { closeCity } from './kit.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 
-export async function foliageTexture() {
-  // Leave the default trilinear filter in place. Stronger anisotropic
-  // filtering increases edge activity as fine leaves turn across the view.
+// The scan stores tangent XY, relative colour and roughness in one UASTC
+// texture. Start the decoder alongside its data and release its worker
+// even when a different asset fails to load.
+async function loadBark(renderer: T.WebGLRenderer) {
+  const loader = new KTX2Loader().detectSupport(renderer)
+  try {
+    const [init, scan] = await Promise.allSettled([
+      loader.init(),
+      loader.loadAsync('./bridge/bark.ktx2'),
+    ])
+    if (init.status === 'rejected') throw init.reason
+    if (scan.status === 'rejected') throw scan.reason
+    const bark = scan.value
+    bark.wrapS = bark.wrapT = T.RepeatWrapping
+    return bark
+  } finally {
+    loader.dispose()
+  }
+}
 
+export async function foliageTexture(renderer: T.WebGLRenderer) {
   const loader = new T.TextureLoader()
-  const [atlas, blades] = await Promise.all(
-    ['foliage.png?v=2', 'blades.png'].map((path) => loader.loadAsync('./bridge/' + path)),
-  )
+  // Trilinear filtering keeps narrow leaves stable at grazing angles.
+  const [atlas, blades, bark] = await Promise.all([
+    loader.loadAsync('./bridge/foliage.png?v=2'),
+    loader.loadAsync('./bridge/blades.png'),
+    loadBark(renderer),
+  ])
   atlas.colorSpace = blades.colorSpace = T.SRGBColorSpace
-  return { atlas, blades }
+  return { atlas, blades, bark }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = { x: number; z: number; height: number; angle: number; width: number }
@@ -21,6 +42,10 @@ export const treeForm = (angle: number) =>
   T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
 export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
 const reach = 48
+const terminalID = 3,
+  pinHeight = 6.4,
+  terminalReach = 10
+const terminalRange = '5.6,' + terminalReach.toFixed(1)
 const up = new T.Vector3(0, 1, 0)
 const radial = (a: number, r: number, dy: number) => new T.Vector3(r * Math.sin(a), dy, r * Math.cos(a))
 
@@ -28,8 +53,7 @@ type Joint = { matrix: T.Matrix4; id: number }
 // A45420S and A45534 show irregular tiers above about a quarter clear trunk.
 // The shape is an estimate of mature summer growth, not a species identification.
 // The fine layer adds short forks whose bases stay attached during the fade.
-function crown(form: number, joints?: Joint[]) {
-  const fine = !joints
+function crown(form: number, joints: Joint[], fine = false) {
   const { vertex, wood, quad, pin, count, finish } = branchGeometry(fine ? 'fine' : 'core')
   const trunk = (y: number) =>
     form === 2
@@ -51,7 +75,7 @@ function crown(form: number, joints?: Joint[]) {
     const forward = radial(a, Math.cos(tilt), Math.sin(tilt))
     const across = radial(a + Math.PI / 2, 1, 0).applyAxisAngle(forward, roll)
     const k = count()
-    const near = joints && p.y < 6.4 && size > 1.39
+    const near = !fine && p.y < pinHeight && size > 1.39
     if (near) {
       const matrix = new T.Matrix4()
         .makeBasis(across, new T.Vector3().crossVectors(forward, across), forward)
@@ -129,12 +153,22 @@ function crown(form: number, joints?: Joint[]) {
       ),
     )
     const tip = trunk(y + 1.84).add(radial(a, span, 0.31 * Math.cos(i * 4.3)))
-    if (!fine) {
-      const crook = root
+    const forkLoc = (j: number) => 0.35 * (1 + Math.cos(i * 1.73 + j * 4.62 + form * 1.77))
+    // Keep the two laterals on the original straight part of the arm.
+    const room = Math.min(forkLoc(0), forkLoc(2))
+    const round = i < 2 && room > 0.1
+    const crook = () =>
+      root
         .clone()
-        .lerp(elbow, 0.32)
-        .add(radial(a + 0.96 * Math.cos(form + 2.73 * i), 0.186, 0.082 * Math.sin(2.53 * i)))
-      if (i < 3) wood([root, crook, elbow, tip], [0.164, 0.128, 0.083, 0.036], 5)
+        .lerp(elbow, 0.39)
+        .add(radial(a + 0.96 * Math.cos(form + 2.73 * i), 0.135, 0.082 * Math.sin(2.53 * i)))
+    if (!fine && !round) {
+      if (i < 3)
+        wood(
+          [root, crook(), elbow, tip],
+          [0.164 - 0.016 * i, 0.128 - 0.009 * i, 0.083, 0.036],
+          i === 2 ? 4 : 5,
+        )
       else wood([root, elbow, tip], [0.147 - 0.006 * i, 0.081, 0.034], 3)
     }
     // Three permanent forks carry uneven groups of foliage. Each finer twig
@@ -145,10 +179,21 @@ function crown(form: number, joints?: Joint[]) {
       const tilt = 0.168 + 0.028 * i + 0.55 * Math.sin(t)
       const roll = 1.29 * Math.cos(j * 4.2 + i * 0.4 + form * 2.3)
       const len = 0.77 + 0.19 * Math.sin(t * 2.26)
-      const start = tip.clone().lerp(elbow, j === 1 ? 0 : 0.35 * (1 + Math.cos(t)))
+      const start = tip.clone().lerp(elbow, j === 1 ? 0 : forkLoc(j))
       pin.copy(start).add(radial(angle, Math.cos(tilt) * len, Math.sin(tilt) * len))
       if (!fine) {
-        wood([start, pin], [0.044, 0.012], 3)
+        if (j === 1 && round) {
+          // Reserve a short chamfer under the final fork. The lateral on
+          // this shoot starts no earlier than .48 along its old tangent.
+          const eased = tip.clone().lerp(elbow, Math.min(room * 0.78, 0.18))
+          const after = tip.clone().lerp(pin, 0.34)
+          wood(
+            [root, crook(), elbow, eased, after, pin],
+            [0.164, 0.128, 0.083, 0.052, 0.034, 0.012],
+            4,
+            true,
+          )
+        } else wood([start, pin], [0.044, 0.012], 3)
         spray(pin, angle, tilt, 2.96 - len + 0.23 * Math.sin(t * 0.79), 0, roll, j !== 0)
         // Grow the lateral partway down its own supporting twig.
         const lateral = j === 2 || i < 8 ? 1 : 0
@@ -177,6 +222,17 @@ function crown(form: number, joints?: Joint[]) {
           const fork = pin
             .clone()
             .add(radial(az, Math.cos(slope) * forkScale, Math.sin(slope) * forkScale))
+          // Match the exact direction and length of the first twig. Both
+          // this shoot and its retiring fork contract about the same pin.
+          if (pin.y < pinHeight) {
+            const stem = fork.clone().sub(pin).normalize()
+            const x = radial(az + Math.PI / 2, 1, 0).applyAxisAngle(stem, branchRoll)
+            const matrix = new T.Matrix4()
+              .makeBasis(x, new T.Vector3().crossVectors(stem, x), stem)
+              .scale(new T.Vector3(1, 1, forkScale / 0.8))
+              .setPosition(pin)
+            joints.push({ matrix, id: terminalID })
+          }
           const end = fork
             .clone()
             .add(radial(az + 0.35 * side, Math.cos(slope) * 0.35, Math.sin(slope - 0.19) * 0.35))
@@ -231,6 +287,12 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         '#include <begin_vertex>',
         `
     #include <begin_vertex>
+    #ifdef LOWER
+      // A full turn around the bole. V follows the length of the limb.
+      vNormalMapUv = (uv - vec2(.515,.015)) * vec2(1.,8.2)/.47;
+      vNormalMapUv += fract(instanceMatrix[3].xz*vec2(.349,.618));
+      vNormalMapUv.x+=.065*sin(1.14*vNormalMapUv.y);
+    #endif
     vec3 root=instanceMatrix[3].xyz;
     float fold=smoothstep(23.,${reach.toFixed(1)},distance(cameraPosition,root));
     transformed -= bend.xyz*fold;
@@ -242,8 +304,22 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
       transformed -= fromStem*(1.-scale);
       if(dot(fromStem,fromStem)>.00001) flutter=scale;
     #endif
+    // Fine wood and its four cards yield area to one rooted shoot.
+    // Shared static potted sprays have zero offset from their anchor.
+    #if !defined(LOWER) && !defined(DETAILS)
+      vec3 pin=position-bend.xyz;
+      if (pin.y<${pinHeight} && any(notEqual(bend.xyz, vec3(0.)))) {
+        float d=distance(cameraPosition,(instanceMatrix*vec4(pin,1.)).xyz);
+        flutter=sqrt(smoothstep(${terminalRange},d));
+        transformed -= bend.xyz * (1.-flutter);
+      }
+    #endif
     #ifdef DETAILS
-      flutter=sqrt(1.-smoothstep(9.4,16.,distance(cameraPosition,root)));
+      #ifdef TERMINAL
+        flutter=sqrt(1.-smoothstep(${terminalRange},distance(cameraPosition,root)));
+      #else
+        flutter=sqrt(1.-smoothstep(9.4,16.,distance(cameraPosition,root)));
+      #endif
       transformed *= flutter;
     #endif
     if(bend.w>0. && summerTime>0.) {
@@ -267,7 +343,19 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
       .replace(
         '#include <map_fragment>',
         `
-      #ifdef DETAILS
+      #ifdef LOWER
+        // Crossfade offset patches along the grain to break up repeated knots.
+        bool wood=vMapUv.y < .5 && vMapUv.x>.5;
+        vec4 relief;
+        if (wood) {
+          float band=smoothstep(-.65,.65,sin(vNormalMapUv.y*2.89));
+          relief=mix(texture2D(normalMap,vNormalMapUv),texture2D(normalMap,vNormalMapUv+vec2(.48,.23)),band);
+          float tint=clamp(1.+(relief.b-.51)*2.1,.18,2.0);
+          diffuseColor.rgb*=vec3(.111,.094,.069)*tint;
+        } else {
+          #include <map_fragment>
+        }
+      #elif defined(DETAILS)
         // The leaf-only atlas fills the texture. The lower right UV
         // quadrant still marks the fine woody stems of this layer.
         if(vMapUv.x<.5) diffuseColor*=texture2D(map,vMapUv*2.);
@@ -295,6 +383,18 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         `
     #include <normal_fragment_begin>
     if(leaf) normal*=faceDirection;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
+        #ifdef LOWER
+          if(wood){
+            normal=normalize(tbn*vec3((relief.rg-.5)*1.55,1.));
+            roughnessFactor=clamp(.19+.78*relief.a,.62,.96);
+          }
+        #else
+          #include <normal_fragment_maps>
+        #endif`,
       )
       .replace(
         '#include <lights_fragment_end>',
@@ -326,7 +426,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
 
 export function grove(
   scene: T.Scene,
-  { atlas, blades: bladeAtlas }: FoliageTextures,
+  { atlas, blades: bladeAtlas, bark }: FoliageTextures,
   trees: Planting[],
   decorate?: (scene: T.Scene, material: T.MeshStandardMaterial) => void,
 ) {
@@ -342,16 +442,22 @@ export function grove(
     return mesh
   }
   const trunk = foliageMaterial(atlas, clock)
+  trunk.normalMap = bark
   trunk.defines = { ...trunk.defines, LOWER: 1 }
   const blades = foliageMaterial(bladeAtlas, clock)
   blades.alphaToCoverage = true
   blades.defines = { ...blades.defines, DETAILS: 1 }
-  // Capacity covers the densest 16 m neighbourhood of the registered plantings.
-  const templates = [0, 1, 2].map((f) => {
-    const mesh = batch(shootGeometry(f), 128)
+  const terminal = foliageMaterial(bladeAtlas, clock)
+  terminal.alphaToCoverage = true
+  terminal.defines = { ...terminal.defines, DETAILS: 1, TERMINAL: 1 }
+  // One extra draw for all terminal forks within 10 m. The three
+  // larger templates retain their existing 16 m radius and capacity.
+  const templates = [0, 1, 2, terminalID].map((f) => {
+    const tip = f === terminalID
+    const mesh = batch(tip ? terminalGeometry() : shootGeometry(f), tip ? 160 : 128)
     mesh.layers.set(closeCity)
     mesh.frustumCulled = false
-    mesh.material = blades
+    mesh.material = tip ? terminal : blades
     mesh.count = 0
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     return mesh
@@ -360,7 +466,7 @@ export function grove(
     const rows = trees.filter((t) => treeForm(t.angle) === form)
     const joints: Joint[] = []
     const skeleton = crown(form, joints),
-      shoots = crown(form)
+      shoots = crown(form, joints, true)
     const blocks = new Map<string, T.Matrix4[]>()
     const bounds = staticBatches()
     const sites = rows.map(({ x, z, height, width, angle }) => {
@@ -402,12 +508,13 @@ export function grove(
         if (dx * dx + dz * dz + eye.y * eye.y < reach * reach) {
           if (frustum.intersectsBox(box)) fine.setMatrixAt(fine.count++, m)
           // Test each stem independently of the fine-layer frustum.
-          // The largest planted crown places them within 6 m of its trunk.
+          // The shoot census bounds each horizontal offset below 8 m.
           if (dx * dx + dz * dz > 24 * 24) continue
           for (const entry of joints) {
             joint.multiplyMatrices(m, entry.matrix)
             loc.setFromMatrixPosition(joint)
-            if (loc.distanceToSquared(eye) >= 16 * 16) continue
+            const range = entry.id === terminalID ? terminalReach : 16
+            if (loc.distanceToSquared(eye) >= range * range) continue
             const mesh = templates[entry.id]
             bound.copy(mesh.geometry.boundingBox!).applyMatrix4(joint).expandByScalar(0.1)
             if (!frustum.intersectsBox(bound)) continue

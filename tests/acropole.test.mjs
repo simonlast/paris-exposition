@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
+import { MeshBVH } from 'three-mesh-bvh'
 import { workshop, acropoleZ } from '../src/boutiques.ts'
 import { matches } from '../src/matches.ts'
 import { deck, groundHeight, rad, places } from '../src/model.ts'
@@ -171,5 +172,130 @@ test('A47195 · upper shelf envelopes clear the hangers and follow the two light
     assert.ok(new T.Box3().setFromObject(object).expandByScalar(1e-5).containsBox(support))
     for (const m of rest.filter((m) => m.geometry.type === 'CylinderGeometry'))
       assert.ok(!bounds.intersectsBox(new T.Box3().setFromObject(m)))
+  }
+})
+
+test('A47195 · both wire scrolls span the door beads and keep the two opposed pitches', () => {
+  const screen = meshes.find((m) => m.geometry.name === 'Acropole scrolls')
+  assert.ok(screen)
+  const c = camera()
+  const vertices = screen.geometry.attributes.position
+  const points = Array.from({ length: vertices.count }, (_, i) =>
+    screen.localToWorld(new T.Vector3().fromBufferAttribute(vertices, i)),
+  )
+  const rails = meshes.filter(
+    (m) => m.geometry.type === 'BoxGeometry' && Math.abs(m.scale.x - 0.026) < 1e-6 && m.scale.y > 1.8,
+  )
+  const ray = new T.Raycaster()
+  // The photograph gives the two slopes, curls, crossed ends and base lines.
+  // Exterior seating is inferred. Check against the physical frame separately.
+  for (const [j, probes] of [
+    [
+      [465, 1222],
+      [531, 1238],
+      [553, 1243],
+      [488, 1205],
+      [501, 1210],
+      [481, 1251],
+      [596, 1245],
+      [520, 1275],
+    ],
+    [
+      [951, 1251],
+      [996, 1240],
+      [1068, 1220],
+      [959, 1227],
+      [973, 1230],
+      [1080, 1203],
+      [1055, 1258],
+      [979, 1272],
+    ],
+  ].entries()) {
+    const door = meshes.filter((m) => m.material === pane)[j ? 4 : 1]
+    const sides = rails
+      .map((m) => new T.Box3().setFromObject(m))
+      .filter((box) => box.min.z > acropoleZ === Boolean(j))
+    assert.equal(sides.length, 2)
+    const wire = points.filter((p) => p.x < 9 && p.z > acropoleZ === Boolean(j))
+    for (const p of wire) assert.ok(door.position.x - p.x > 0.004 && door.position.x - p.x < 0.015)
+    for (const side of sides) {
+      const contacts = wire.filter((p) => side.containsPoint(p))
+      assert.ok(new T.Box3().setFromPoints(contacts).getSize(new T.Vector3()).y > 0.055)
+    }
+    // Nearest visible stroke within the uncertainty in the local stile positions.
+    const offsets = probes.map(([u, v]) => {
+      for (let r = 0; r <= 7; r++)
+        for (let y = -r; y <= r; y++)
+          for (let x = -r; x <= r; x++) {
+            if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue
+            ray.setFromCamera(new T.Vector2((u + x) / 760 - 1, 1 - (v + y) / 1024), c)
+            if (ray.intersectObjects(meshes)[0]?.object === screen) return r
+          }
+      return Infinity
+    })
+    const rms = Math.sqrt(offsets.reduce((a, r) => a + r * r, 0) / offsets.length)
+    assert.ok(rms <= 2.5, 'Visible stroke residuals ' + offsets)
+  }
+})
+
+test('Acropole scrolls meet their rails and the rear frame rests on the stepped ledge', () => {
+  const screen = meshes.find((m) => m.geometry.name === 'Acropole scrolls')
+  const { index, attributes } = screen.geometry
+  // Each merged tube has its own consecutive vertices. Work on copies so
+  // building the BVH cannot change the index order in the shop.
+  const parts = []
+  let begin = 0,
+    lo = 0,
+    hi = -1
+  for (let i = 0; i < index.count; i += 3) {
+    hi = Math.max(hi, index.getX(i), index.getX(i + 1), index.getX(i + 2))
+    if (i + 3 < index.count && index.getX(i + 3) <= hi) continue
+    const g = new T.BufferGeometry()
+    g.setAttribute(
+      'position',
+      new T.BufferAttribute(attributes.position.array.slice(3 * lo, 3 * (hi + 1)), 3),
+    )
+    g.setIndex(Array.from(index.array.slice(begin, i + 3), (n) => n - lo))
+    g.applyMatrix4(screen.matrixWorld)
+    g.computeBoundingBox()
+    parts.push(g)
+    begin = i + 3
+    lo = hi + 1
+  }
+  const identity = new T.Matrix4()
+  const front = parts.filter((g) => g.boundingBox.max.x < 9)
+  for (const right of [false, true]) {
+    const leaf = front.filter((g) => g.boundingBox.min.z > acropoleZ === right)
+    assert.ok(leaf.length > 1)
+    // Added members extend the traversal. A detached mark cannot pass
+    // on the strength of a nearby silhouette or overlapping box.
+    const seen = new Set([leaf[0]])
+    for (const piece of seen) {
+      const bvh = new MeshBVH(piece)
+      for (const other of leaf)
+        if (
+          !seen.has(other) &&
+          piece.boundingBox.intersectsBox(other.boundingBox) &&
+          bvh.intersectsGeometry(other, identity)
+        )
+          seen.add(other)
+    }
+    assert.equal(seen.size, leaf.length)
+  }
+  const boxes = meshes.filter((m) => m.geometry.type === 'BoxGeometry')
+  const top = new T.Box3().setFromObject(boxes.find((m) => m.scale.x === 2.894))
+  const rear = new T.Box3().setFromObject(boxes.find((m) => m.scale.x === 2.849 && m.scale.y === 0.102))
+  const middle = parts.filter((g) => g.boundingBox.min.x > 9)
+  assert.equal(middle.length, 1)
+  assert.ok(new MeshBVH(middle[0]).intersectsBox(top, identity))
+  const posts = boxes.filter(
+    (m) => m.scale.y > 0.93 && m.scale.y < 0.96 && m.position.x > 9.9 && m.position.x < 10.8,
+  )
+  assert.equal(posts.length, 7)
+  for (const post of posts) {
+    const foot = new T.Box3().setFromObject(post)
+    const seat = foot.min.x > top.max.x ? rear : top
+    assert.ok(Math.abs(seat.max.y - foot.min.y) < 0.002)
+    assert.ok(seat.intersectsBox(foot.expandByScalar(1e-7)))
   }
 })

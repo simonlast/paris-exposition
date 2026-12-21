@@ -94,3 +94,25 @@ test('Whole and suffix frusta use the same depth convention for both clip planes
       )
     }
 })
+
+test('A split within an eight-instance run preserves the exact visible prefix and shadow count', () => {
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1, 2, 2, 2), new T.MeshBasicMaterial(), 23)
+  const front = new T.PerspectiveCamera(60, 1, 0.1, 100)
+  const reverse = front.clone()
+  reverse.rotation.y = Math.PI
+  reverse.updateMatrixWorld()
+  for (let i = 0; i < mesh.count; i++) {
+    const z = i < 11 ? -20 : 20
+    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(i < 20 ? 0 : 80, 0, z))
+  }
+  const original = mesh.instanceMatrix.array.slice()
+  staticBatches()(mesh)
+  mesh.onBeforeRender(null, null, front)
+  assert.equal(mesh.count, 11)
+  mesh.onAfterRender()
+  mesh.onBeforeShadow(null, null, front, reverse)
+  assert.equal(mesh.count, 20)
+  mesh.onAfterShadow()
+  assert.equal(mesh.count, 23)
+  assert.deepEqual(mesh.instanceMatrix.array, original)
+})

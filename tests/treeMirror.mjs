@@ -22,7 +22,7 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'trees.html')
-  const rows = await page.evaluate(async () => {
+  const { rows, bark } = await page.evaluate(async () => {
     const T = await import('/node_modules/three/build/three.module.js')
     const { grove, foliageTexture } = await import('/src/foliage.ts')
     const { closeCity, reflectedCity } = await import('/src/kit.ts')
@@ -31,8 +31,20 @@ try {
       h = 256,
       target = new T.WebGLRenderTarget(w, h, { samples: 4 })
     renderer.setClearColor(0, 0)
-    const scene = new T.Scene(),
-      maps = await foliageTexture()
+    const scene = new T.Scene()
+    const start = performance.now()
+    const maps = await foliageTexture(renderer)
+    const loaded = performance.now()
+    renderer.initTexture(maps.bark)
+    const submitted = performance.now()
+    const bark = {
+      format: maps.bark.format,
+      sizes: maps.bark.mipmaps.map((m) => [m.width, m.height]),
+      bytes: maps.bark.mipmaps.reduce((n, m) => n + m.data.byteLength, 0),
+      repeat: maps.bark.wrapS === T.RepeatWrapping && maps.bark.wrapT === T.RepeatWrapping,
+      foliageLoadMs: loaded - start,
+      barkSubmitMs: submitted - loaded,
+    }
     const advance = grove(scene, maps, [{ x: 0, z: -6.8, width: 0.93, height: 12, angle: 2.56 }])
     const trees = scene.children.slice(),
       core = trees.find((m) => m.castShadow)
@@ -61,7 +73,7 @@ try {
       return bytes.filter((_, i) => i % 4 === 3)
     }
     const difference = (a, b) => a.reduce((n, v, i) => n + Number(v !== b[i]), 0)
-    return [0, 3.5].map((time) => {
+    const rows = [0, 3.5].map((time) => {
       advance(time, eye.position, clip)
       const shoots = trees.filter((m) => m.material.map === maps.blades && m.visible)
       const before = frame(mirror)
@@ -88,7 +100,11 @@ try {
         detail: difference(detail, withoutShoots),
       }
     })
+    return { rows, bark }
   })
+  console.log('Tree textures', bark)
+  assert.deepEqual(bark.sizes, Array.from({ length: 11 }, (_, i) => [1024 >> i, 1024 >> i]))
+  assert.ok(bark.repeat && bark.bytes > 0 && bark.bytes <= 1400000)
   console.table(rows)
   assert.deepEqual(errors, [])
   for (const r of rows) {

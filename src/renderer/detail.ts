@@ -107,7 +107,7 @@ type Level = {
 export function detailSet(scene: T.Scene) {
   const levels: Level[] = []
   const walls = shopOccluders()
-  const bounds = staticBatches(walls)
+  const bounds = staticBatches(walls, scene)
   function register(mesh: T.InstancedMesh, row: number, tiny: boolean) {
     walls.register(mesh)
     const layer = reflectedRow(row)

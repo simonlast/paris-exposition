@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { southwestGroup } from './gilding.ts'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -83,7 +84,7 @@ class Pier {
     g.setAttribute('uv', new T.Float32BufferAttribute(this.texels, 2))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
     g.setIndex(this.triangles)
-    g.computeVertexNormals()
+    setSmoothNormals(g)
     return g
   }
 }
