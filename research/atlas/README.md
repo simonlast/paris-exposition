@@ -35,6 +35,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Mauméjean](maumejean.md) | [Along the bank · A73764X](../../public/photos/full/A73764X.jpg) | Check the glazing and the depth of the supports against the plot 54 illustration. |
 | [Primavera](primavera.md) | [24 September · A47102S](../../public/photos/full/A47102S.jpg) | [Site plan and controls](../README.md) |
 | [Pomone](pomone.md) | [5 October · A47152S](../../public/photos/full/A47152S.jpg) and [22 June · A45587S](../../public/photos/full/A45587S.jpg) | [Garden from the Pavillon du Gant](../../public/photos/full/A47096S.jpg) |
+| [Cours-la-Reine](cours-la-reine.md) | Poland, Sweden, Monaco, Japan and the Porte de la Concorde | [Before and after](../reviews/cours/README.md) |
 | [Great Britain](britain.md) | [18 June · A45534](../../public/photos/full/A45534.jpg) and [A45536](../../public/photos/full/A45536.jpg) | [Distant banners](../../public/photos/full/A45525.jpg) |
 
 [Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/places.json) · [Cameras](../../src/matches.ts) · [Candidate views](../../src/future.ts)
