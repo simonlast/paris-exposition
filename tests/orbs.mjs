@@ -57,6 +57,10 @@ try {
           return img.naturalWidth + ' × ' + img.naturalHeight
         })
         assert.equal(size, t.size)
+        const credits = await page
+          .locator('#lightbox .credit a')
+          .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+        assert.deepEqual(credits, [t.full, t.source, t.licenseUrl], t.id)
         if (t.detail) {
           const bounds = await page.locator('.shop-detail img').evaluate((img) => {
             const a = img.getBoundingClientRect(),
@@ -64,7 +68,8 @@ try {
             const s = img.naturalWidth / a.width
             return [b.left - a.left, b.top - a.top, b.width, b.height].map((x) => Math.round(x * s))
           })
-          assert.deepEqual(bounds, t.detail)
+          assert.deepEqual(bounds, t.detail.slice(0, 4))
+          assert.equal(t.detail[4], parseInt(size, 10))
         }
         assert.ok((await page.locator('#lightbox .credit').textContent()).includes(t.credit))
         await click('#closePhoto')

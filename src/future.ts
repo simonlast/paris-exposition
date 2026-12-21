@@ -16,7 +16,7 @@ export type Target = {
   locator: string
   question: string
   related: string
-  detail?: [x: number, y: number, width: number, height: number]
+  detail?: [x: number, y: number, width: number, height: number, sourceWidth: number]
   preview?: string
   full?: string
   size?: string
@@ -98,7 +98,7 @@ export const future: Target[] = [
     locator: 'Les boutiques du Pont Alexandre III · Vue générale · EALP 1-67',
     size: '2000 × 1599',
     question:
-      'Compare the uncovered Pleyel sign with Maciet 309-20-39. What can be resolved on the dark plaque above the divided light just to its left?',
+      'Look at the first two bays right of the arch at left. Where does the IMANS sign end and the darker Studio Manuel doorway begin?',
     related: 'A47154',
   },
   {
@@ -178,8 +178,8 @@ export const future: Target[] = [
     title: 'Becker Fils · Window reflection',
     kind: 'Period photograph',
     credit: 'Jean Collas, Studio Rep, 1925 · Musée des Arts décoratifs, Paris',
-    source: 'https://journals.openedition.org/lha/pdf/4135#page=8',
-    locator: 'Illustration 5 · p. 7',
+    source: 'https://journals.openedition.org/lha/docannexe/image/4135/img-5.jpg',
+    locator: 'Illustration 5 · Jean Collas, Studio Rep',
     size: '567 × 766',
     question:
       'Trace the reflected arch around the mannequin and the vertical FILS. Check the reverse lettering in the right pane separately.',
@@ -227,7 +227,7 @@ export const future: Target[] = [
   },
   {
     id: '753',
-    title: 'Pont Alexandre III · South approach',
+    title: 'D.I.M. · South approach',
     kind: 'Period photograph',
     credit: 'Agence Rol · 28 April 1925 · BnF · Gallica · Public domain',
     source:
@@ -239,7 +239,7 @@ export const future: Target[] = [
     preview: './photos/753.jpg',
     full: './photos/full/753.jpg',
     size: '8461 × 6108',
-    detail: [3860, 1820, 1080, 510],
+    detail: [3860, 1820, 1080, 510, 8461],
     license: 'Public domain',
     licenseUrl: 'https://gallica.bnf.fr/ark:/12148/btv1b53145516f',
   },
@@ -257,7 +257,7 @@ export const future: Target[] = [
     preview: './photos/A73232XS.jpg',
     full: './photos/full/A73232XS.jpg',
     size: '2560 × 1899',
-    detail: [355, 1190, 355, 210],
+    detail: [355, 1190, 355, 210, 2560],
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },

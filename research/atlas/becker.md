@@ -1,6 +1,6 @@
 # Becker fils · ECKER FILS in the view
 
-[Atlas](README.md) · [A47154, 5 October](../../public/photos/full/A47154.jpg) · [Collas, illustration 5](https://journals.openedition.org/lha/pdf/4135#page=8) · [Attribution and reproduction limits](../reviews/shop-sources.md)
+[Atlas](README.md) · [A47154, 5 October](../../public/photos/full/A47154.jpg) · [Collas, illustration 5](https://journals.openedition.org/lha/docannexe/image/4135/img-5.jpg) · [Article and caption](https://journals.openedition.org/lha/4135) · [Attribution and reproduction limits](../reviews/shop-sources.md)
 
 ## Evidence
 

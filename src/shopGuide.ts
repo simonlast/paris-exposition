@@ -41,7 +41,7 @@ for (const p of places) {
     shopFaces.push({
       id,
       ...tenant(id, false),
-      side: 'Cross passage',
+      side: i === 3 ? (sz > 0 ? 'South landing' : 'North landing') : 'Cross passage',
       x: p.x,
       z: sz * edges[i],
       nx: 0,

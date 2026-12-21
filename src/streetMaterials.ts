@@ -290,6 +290,12 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     metalness: 0.84,
     depthWrite: false,
   })
+  // Direct sun at the exposed quay can saturate the metallic approximation.
+  // Match its diffuse return with a dielectric, spreading the solar highlight.
+  const sunlitGlass = secondaryGlass.clone()
+  sunlitGlass.color.setHex(0x6f6f6f)
+  sunlitGlass.metalness = 0
+  sunlitGlass.roughness = 0.245
   for (const tex of [veins, polish, smudge, satin]) tex.wrapS = tex.wrapT = T.RepeatWrapping
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
@@ -450,6 +456,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     relief,
     fold,
     secondaryGlass,
+    sunlitGlass,
     herbstVeil,
     stone,
     gold,

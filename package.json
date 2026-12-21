@@ -24,6 +24,7 @@
     "trace": "playwright show-trace .test/repro/trace.zip",
     "bench:construction": "node tests/construction.mjs",
     "bench": "node tests/benchmark.mjs",
+    "test:shops": "node tests/shopWalk.mjs && node tests/orbs.mjs",
     "test:orbs": "node tests/orbs.mjs",
     "test:west": "node tests/westSweep.mjs",
     "test:shadow": "node tests/shadow-walk.mjs",

@@ -6,7 +6,7 @@
 | ENRiver1 | Two stacks of volumes beside the arched door |
 | ENStreet2 | Pen trays and boards of metal nib samples |
 | ENRiver2 | Four wrought-iron panels with linked diamonds |
-| ENRiver3 | Enamelware on two stepped stands beside a lozenge panel |
+| ENRiver3 | [Panelled front, pleated curtain and tiered enamelware](enamel.md) |
 | ENStreet4 | Two evening coats with contrasting collars and cuffs |
 | ENRiver4 | Three fur wraps on brass stands |
 | ENRiver5 | Hanging cloth samples and folded lengths |

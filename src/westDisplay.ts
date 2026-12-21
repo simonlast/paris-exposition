@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
-import { stripes, wrap, gown, mannequin, hanging } from './westStock.ts'
+import { wrap, gown, mannequin, hanging } from './westStock.ts'
 import { pangon, pendant, scrolls } from './westPangon.ts'
 import { maxDisplay } from './westMax.ts'
 import { turned } from './turned.ts'
@@ -272,6 +272,7 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
     stack,
     bolt,
   } = furniture(put, m, cube)
+  if (bay === -2) return
   if (bay === -6) return maxDisplay(put, m, cube, river)
   if (!river) {
     switch (bay) {
@@ -280,17 +281,6 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
         stage(0.533, 2.27, 0.606, 0xa18668)
         triplet(0.51, 0.606, 1, jade)
         for (const x of [-0.407, 1.441]) board(x, 0.606, -1.538, 0.037, 2.321, 0.05, brass, true)
-        break
-      case -2:
-        front(1, 0.692, 2.771, blue)
-        stage(-0.539, 2.29, 0.465, 0xb9a994)
-        // Plan V, 16. The card shows striped clothes. Design and colours estimated.
-        model(stripes, -0.83, 0.465, -0.727, 0xffffff, 1.18)
-        model(wrap, 0.008, 0.465, -0.843, 0xffe9da, 0.99)
-        stack(-0.131, 0.465, -0.37, 0.711, blue)
-        for (const [i, c] of [wine, iron, tobacco, blue].entries()) {
-          board(-1.517 + 0.104 * i, 0.465, -1.544, 0.103, 2.289, 0.034, c)
-        }
         break
       case -5:
         // A45530 under the shade. Narrow pale divider, a low dark
@@ -382,12 +372,6 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
       const height = bay <= -5 ? 0.764 : bay <= -3 ? 0.596 : 0.561
       stage(-side * 0.516, 2.296, height, 0x9e8369)
       switch (bay) {
-        case -2:
-          for (const [i, c] of [wine, blue, tobacco].entries())
-            bolt(-1.244 + 0.411 * i, height, -1.063, 0.384, 1.672 - 0.187 * i, c)
-          model(stripes, 0.116, height, -0.653, 0x94b5d5, 0.98)
-          stack(-0.942, height, -0.542, 0.851, 0xaf6541)
-          break
         case 1:
           triplet(0.54, height, side, blue)
           break

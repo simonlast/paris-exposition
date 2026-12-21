@@ -28,6 +28,17 @@ export const bridgeSources: Target[] = [
     related: 'A45530',
   },
   {
+    id: 'CH-Simultane',
+    title: 'Boutique Simultané · Quay façade and striped awning',
+    kind: 'Period photograph',
+    credit: 'René Herbst, plate 18 · Cooper Hewitt, Smithsonian Design Museum',
+    source: 'https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg',
+    locator: 'Plot 16 · Plate 18 · River side',
+    size: '500 × 688',
+    question: 'Compare the awning, four bags and propped display card with the other river exposure.',
+    related: 'A45530',
+  },
+  {
     id: 'UB-Simultane',
     title: 'Boutique Simultané · River window',
     kind: 'Period photograph',
@@ -108,6 +119,19 @@ export const bridgeSources: Target[] = [
     locator: 'Plot 13 · Model uses the river side, orientation unconfirmed',
     size: '1272 × 937',
     question: 'Compare the tall lozenge on the door with the enamel display and its two upper bands.',
+    related: 'A45530',
+  }),
+  report('0045.P.9.1318.946.gif', {
+    id: 'CNAM-III-9',
+    title: 'Jungmann et Cie · North passage',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. III, pl. IX · Photographer uncredited',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.3/0045',
+    locator: 'Plan V · 6 · West row',
+    size: '1318 × 946',
+    detail: [480, 479, 210, 277, 1318],
+    question:
+      'How does the tapered centre light meet the side cases? Check the full sheet for the panelling above and its relation to the arch.',
     related: 'A45530',
   }),
   report('0085.P.10.1272.937.gif', {

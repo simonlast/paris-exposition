@@ -1,3 +1,6 @@
+import { redfern } from './redfern.ts'
+import { simultane } from './simultane.ts'
+import { enamel } from './enamel.ts'
 import { cecil } from './cecil.ts'
 import { alexandre } from './alexandre.ts'
 import { weil } from './weil.ts'
@@ -561,6 +564,8 @@ function block(
       put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
     }
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
+    if (eastQuay && index === 2) return enamel(put, m, cube, plane)
+    if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane, glass)
       if (index === 1) alexandre(put, m, cube)
@@ -678,6 +683,7 @@ function block(
       if (side > 0) eastEnd(put, m, cube, z)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
       if (side < 0) westEnd(put, m, cube, z, dir)
+      if (side < 0 && z === galleryAt(1, -1).edges[3]) redfern(put, m, cube, socket)
     }
   }
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {

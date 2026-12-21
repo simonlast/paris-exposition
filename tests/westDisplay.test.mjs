@@ -63,7 +63,6 @@ function seats(items, shallow = false) {
 test('West · occupied bays preserve the end doors and four river transoms', () => {
   const doors = new Map([
     [-1, -1.27],
-    [-2, 1.26],
     [-5, -1.28],
     [-6, 0],
     [4, 1.32],
@@ -71,7 +70,7 @@ test('West · occupied bays preserve the end doors and four river transoms', () 
     [6, 1.23],
   ])
   for (const river of [false, true]) {
-    for (const n of river ? [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6] : doors.keys()) {
+    for (const n of river ? [-6, -5, -4, -3, -1, 1, 2, 3, 4, 5, 6] : doors.keys()) {
       const items = collect(westBay, n, river)
       seats(items)
       for (const { b } of items) {
@@ -155,11 +154,11 @@ test('West · Pangon script in front of backing and flower at central light', ()
 })
 test('West · separate fitted interiors and sound new meshes', () => {
   for (const n of [-3, -4, 1, 2, 3]) assert.deepEqual(collect(westBay, n, false), [])
+  for (const outer of [false, true]) assert.deepEqual(collect(westBay, -2, outer), [])
   const figures = new Set()
   for (const { mesh } of [
     ...collect(westBay, -6, false),
     ...collect(westBay, 6, false),
-    ...collect(westBay, -2, false),
     ...collect(westEnd, 45.675, 1),
   ]) {
     const g = mesh.geometry

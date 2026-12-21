@@ -6,7 +6,7 @@ export const displays: Record<string, string> = {
   ENEnd4: 'A pale vessel and a raised bowl on separate plinths',
   ENRiver1: 'Two stacks of volumes beside the arched door',
   ENRiver2: 'Four wrought-iron panels with linked diamonds',
-  ENRiver3: 'Enamelware on two stepped stands beside a lozenge panel',
+  ENRiver3: 'A white iron front with a black diamond, pleated curtain and tiered enamelware',
   ENRiver4: 'Three fur wraps on brass stands',
   ENRiver5: 'Hanging cloth samples and folded lengths',
   ENRiver6: 'The view across the fur salon to its avenue sign',
@@ -41,14 +41,14 @@ export const displays: Record<string, string> = {
   WNEnd3: 'A lamp on a three-drawer desk and a chair with a panel back',
   WNEnd4: 'A pale vessel above two blue-green footed bowls',
   WNRiver1: 'A reading table with a lamp and books',
-  WNRiver2: 'Upright fabrics beside a second striped form',
+  WNRiver2: 'A vertical leather goods sign beside recessed bag shelves and printed cloth',
   WNRiver3: 'A row of bound periodicals below framed covers',
   WNRiver4: 'A lamp and a narrow red panel',
   WNRiver5: 'Two mounted prints behind small bound volumes',
   WNRiver6: 'A long dark coat beside the view through to the avenue',
   WNRiver7: 'A low cabinet of vessels and bound volumes',
   WNStreet1: 'A green jar with a shallow bowl and a smaller vessel',
-  WNStreet2: 'A striped dress and a wrap with a wide collar',
+  WNStreet2: 'Stacked names beside geometric textiles, pleated skirts and leather goods',
   WNStreet3: 'A white lattice against a dark display',
   WNStreet4: 'The photographed GIMEL lettering and jewellery stands',
   WNStreet5: 'Three pale coupes below the projecting shade',
@@ -57,7 +57,7 @@ export const displays: Record<string, string> = {
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
   WSEnd2: 'Mme Pangon’s batik lettering above diamond ironwork',
   WSEnd3: 'Two long coats and a folded stack',
-  WSEnd4: 'A pale gown and a mannequin head with fabric samples',
+  WSEnd4: 'The Redfern canvas shade above a gown, hat stand and fabric samples',
   WSRiver1: 'A dark blue vessel on a tall pedestal',
   WSRiver2: 'A cabinet with books and a green lamp',
   WSRiver3: 'Open music and bound volumes on one table',
@@ -74,8 +74,9 @@ export const displays: Record<string, string> = {
 
 // Link a photograph only when it bears directly on this view.
 export const museumViews: Record<string, string> = {
+  WNEnd2: 'CNAM-III-9',
   WNStreet2: 'MAD-Simultane',
-  WNRiver2: 'UB-Simultane',
+  WNRiver2: 'CH-Simultane',
   ENEnd2: 'CNAM-XI-10',
   ENRiver3: 'CNAM-XI-17',
   ESStreet5: 'CNAM-XI-21',
@@ -104,12 +105,14 @@ export const localViews: Record<string, string> = {
 }
 
 export const discrepancies: Record<string, string> = {
-  WNStreet2:
-    'The newly located photograph shows a narrow panel on the left and a broad textile display on the right. The lettering and arrangement still need to be fitted.',
-  WNRiver2:
-    'The river window had its own projecting sign and recessed bag shelves. The current display predates this photograph’s identification.',
+  WSEnd3:
+    'Look for the reversed coat-shop sign reflected in the upper glass of the opposite Pangon window. The display here is an interpretation.',
+  WNEnd2:
+    'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The simulated display still predates this identification.',
   ENRiver3:
-    'Plan V lists the partnership at 13. The river side remains uncertain. The photographed door has a full-height diamond on the left. The current display still needs refitting.',
+    'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
+  WSEnd4:
+    'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain.',
   ENStreet3:
     'The model still places L’Acropole here. Plan V assigns this address to Dupeyron and Société française des fers émaillés. The photographed shop belongs opposite Becker at 23.',
   WNStreet4:
@@ -124,4 +127,6 @@ export const secondViews: Record<string, string> = {
   ESStreet2: 'MAD-Acropole',
   ESStreet3: 'MAD-Herbst69b',
   WSEnd2: 'MAD-Batik',
+  WNRiver2: 'UB-Simultane',
+  WSEnd3: 'CNAM-XI-15',
 }

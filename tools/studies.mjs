@@ -119,6 +119,23 @@ export const florina = {
   shift: 0.276918,
   aspect: 2000 / 1275,
 }
+// Manuel frères, plate XVII. Frame the entire sheet so that the
+// registration is reproducible directly against the Cnum original.
+// Plan V leaves the side of this joint concession open.
+export const enamel = {
+  id: 'CNAM-XI-17',
+  x: 19.45,
+  z: -26.90061,
+  y: 1.67341,
+  eye: 1.67341,
+  yaw: 244.25271,
+  pitch: 0.45231,
+  roll: 0.04378,
+  fov: 43.43582,
+  shift: -0.00151366,
+  aspect: 1272 / 937,
+}
+
 export const cecil = {
   id: 'CNAM-XI-21',
   x: 3.60871,
@@ -157,6 +174,7 @@ studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
 studyMeasurements.push([florina.id, 'shop', 2000, 1275, 0, 0, 2000, 1275, 1])
+studyMeasurements.push([enamel.id, 'shop', 1272, 937, 0, 0, 1272, 937, 1])
 studyMeasurements.push([cecil.id, 'shop', 878, 1273, 0, 0, 878, 1273, 1])
 studyMeasurements.push([dumas.id, 'shop', 2000, 1734, 0, 0, 2000, 1734, 1])
 studyMeasurements.push([clichySouth.id, 'gallery', 2560, 1900, 0, 0, 2560, 1900, 1])
@@ -171,6 +189,7 @@ export const measurementLenses = [
   tetard,
   dumas,
   cecil,
+  enamel,
   florina,
   clichySouth,
 ]

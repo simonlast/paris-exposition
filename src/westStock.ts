@@ -51,7 +51,7 @@ function modelling(name: string) {
 const pearl = 0xf7e9d0,
   ebony = 0x362936,
   rim = 0xca9755
-function dress(kind: 'bands' | 'coat' | 'satin') {
+function dress(kind: 'coat' | 'satin') {
   const { loft, finish } = modelling('West · ' + kind)
   // Ebony round foot and small brass neck. No anatomical figure underneath.
   loft(
@@ -91,31 +91,7 @@ function dress(kind: 'bands' | 'coat' | 'satin') {
     [1.48, 0.088, 0.084],
     [1.484, 0.057, 0.054],
   ]
-  if (kind === 'bands') {
-    const colours = [
-      ebony,
-      rim,
-      pearl,
-      0xce4833,
-      0x333c60,
-      pearl,
-      ebony,
-      0xad442c,
-      pearl,
-      0x30395a,
-      rim,
-      ebony,
-      pearl,
-    ]
-    // Duplicate boundary rings for sharp dyed stripes without coplanar faces.
-    const parts: Cut[] = [],
-      shades: number[] = []
-    for (let j = 0; j < colours.length; j++) {
-      parts.push(cut[j], cut[j + 1])
-      shades.push(colours[j], colours[j])
-    }
-    loft(parts, pearl, 20, 0.066, shades)
-  } else if (coat) loft(cut, 0xefd2b1, 20, 0.055)
+  if (coat) loft(cut, 0xefd2b1, 20, 0.055)
   else {
     // Two bands along the lower hem, like the brightest cloth at Pangon.
     const skirt: Cut[] = [
@@ -130,21 +106,19 @@ function dress(kind: 'bands' | 'coat' | 'satin') {
     loft(skirt, pearl, 20, 0.127, [rim, rim, 0x713c46, 0xd19d65, 0x874f44])
   }
   for (const s of [-1, 1]) {
-    if (kind !== 'bands') {
-      loft(
-        [
-          [0.767, 0.088, 0.085, s * 0.254, 0.082],
-          [0.809, 0.094, 0.089, s * 0.261, 0.074],
-          [1.019, 0.079, 0.082, s * 0.249, 0.044],
-          [1.278, 0.079, 0.085, s * 0.23],
-          [1.392, 0.064, 0.082, s * 0.202],
-          [1.434, 0.027, 0.046, s * 0.17],
-        ],
-        coat ? 0xdcb99a : pearl,
-        12,
-        0.053,
-      )
-    }
+    loft(
+      [
+        [0.767, 0.088, 0.085, s * 0.254, 0.082],
+        [0.809, 0.094, 0.089, s * 0.261, 0.074],
+        [1.019, 0.079, 0.082, s * 0.249, 0.044],
+        [1.278, 0.079, 0.085, s * 0.23],
+        [1.392, 0.064, 0.082, s * 0.202],
+        [1.434, 0.027, 0.046, s * 0.17],
+      ],
+      coat ? 0xdcb99a : pearl,
+      12,
+      0.053,
+    )
     if (coat) {
       loft(
         [
@@ -175,7 +149,7 @@ function dress(kind: 'bands' | 'coat' | 'satin') {
         [0.863, 0.201, 0.149, 0.009],
         [0.897, 0.204, 0.153, 0.013],
       ],
-      kind === 'bands' ? 0x873729 : rim,
+      rim,
     )
   return finish()
 }
@@ -247,8 +221,7 @@ function head(build: ReturnType<typeof modelling>['loft'], lift: number) {
     0xb7654f,
   )
 }
-export const stripes = dress('bands'),
-  wrap = dress('coat'),
+export const wrap = dress('coat'),
   gown = dress('satin'),
   mannequin = bust()
 

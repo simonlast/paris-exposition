@@ -46,7 +46,15 @@ const bankRoutes = [
   ['clockWalk', '0,-22.15,-184,1.62,180,13,0', 'w', 0],
   ['lambert', '0,8.75,165,1.62,0,-4,0', 'w', 0],
 ]
+const shopStations = new Map([
+  ['enamel', -24.125],
+  ['simultaneStreet', -14.96],
+  ['simultaneRiver', -14.96],
+])
 const districtRoutes = [
+  ['enamel', '1,17.38,-32.5,1.62,-90,6,0', 'a', 0],
+  ['simultaneStreet', '1,-4.52,-23.35,1.62,-90,5,0', 'a', 0],
+  ['simultaneRiver', '1,-17.38,-23.35,1.62,90,4,0', 'd', 0],
   ['northFurs', '1,5.58,-29.25,1.62,90,6,0', 'a', 0],
   ['westFurs', '1,-5.56,-42,1.62,-90,5,0', 'a', 0],
   ['ceramics', '1,17.2,26.04,1.62,-90,6,0', 'a', 0],
@@ -112,7 +120,12 @@ try {
       await page.addInitScript(installProbe, {
         mode: 'whole',
         walkPixels: pixels || undefined,
-        capturePose: soak || name === 'herbst' || avenueReturn || (machine && route === 'avenue'),
+        capturePose:
+          shopStations.has(name) ||
+          soak ||
+          name === 'herbst' ||
+          avenueReturn ||
+          (machine && route === 'avenue'),
       })
       await page.addInitScript(() => {
         const gl = WebGL2RenderingContext.prototype
@@ -287,6 +300,12 @@ try {
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
         if (districtRoutes.some(([id]) => id === name)) {
           assert.ok(distance >= 16.5 && distance < 17.3, name + ' incomplete route')
+          const station = shopStations.get(name)
+          if (station !== undefined)
+            assert.ok(
+              f.some(({ pose: [x, z] }) => Math.abs(z - station) < 0.08 && Math.abs(x - originX) < 0.01),
+              name + ' missed glazing',
+            )
           if (name === 'southSteps' || name === 'southArcade')
             assert.equal(groundHeight(finalPose[0], finalPose[1]), 0.8)
         }

@@ -37,9 +37,7 @@ for (const sign of [-1, 1])
     for (const outer of [false, true]) {
       const list = stock(eastBay, sign, i, outer)
       if (
-        sign < 0
-          ? (!outer && (i === 2 || i === 4)) || i === 5
-          : i === 2 || i === 3 || (!outer && i === 4)
+        sign < 0 ? i === 2 || (!outer && i === 4) || i === 5 : i === 2 || i === 3 || (!outer && i === 4)
       )
         assert.equal(list.length, 0, 'Keep all fitted shops intact')
       else displays.push({ key: (sign > 0 ? 'S' : 'N') + (i + 1) + (outer ? ' quay' : ' avenue'), list })
@@ -210,7 +208,7 @@ test('East inferred displays reuse stock without duplicating materials or large 
       [...shapes].reduce((m, g) => m + g.attributes.position.count * 24 + g.index.count * 2, 0)
     return { shapes: shapes.size, faces, bytes }
   }
-  assert.equal(displays.length, 24)
+  assert.equal(displays.length, 23)
   const ceramics = cost(displays.find((s) => s.key === 'S6 quay').list)
 
   assert.ok(ceramics.shapes <= 8 && ceramics.bytes < 75000 && ceramics.faces < 11500)

@@ -14,6 +14,11 @@ const views = {
       .filter((m) => m.scope)
       .map((m) => ['study' + m.id, '0,70,94,29,-37,-11,1,-1,comparisons&detail=' + m.id + ',1,0.5,0.5']),
   ),
+  enamelCase: '1,18.36,-26.48,1.62,245,5,0,-1,explore',
+  simultaneFront: '1,-3.52,-14.96,1.62,-90,5,0,-1,explore',
+  simDoor: '1,-5.85,-15.3,1.62,-85,10,0,-1,explore',
+  simRiver: '1,-18.05,-14.96,1.62,90,4,0,-1,explore',
+  redfernSide: '1,-13.65,66.8,1.62,25,9,0,-1,explore',
   reinePair: '1,2.22,-38.5,1.62,90,7,0,-1,explore',
   reineGlass: '1,6.48,-39.4,1.62,65,8,0,-1,explore',
   florinaGlass: '1,6.75,-37.2,1.62,111,8,0,-1,explore',

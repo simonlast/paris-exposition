@@ -63,8 +63,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Map the 50 register entries onto 70 physical faces. Record divisions, inferred stock and conflicting locations in field notes.
 - [x] Fit the shared pier at 7 and 9. Detail Weil, MAX, Reine, Florina, Alexandre, Cécil, Jourdain and Pangon. Review in motion and record remaining errors individually.
 - [x] Place 20 source markers for 21 openings. Verify eight full sheets, two details and ten outbound targets with pointer and touch. Retain the 22 comparison cameras.
-- [ ] Check Fers émaillés at 13, both faces of Simultané at 16 and Redfern at 40 against the prints. Include the distant view of the terminal mass and resolve its position before adjusting the awning.
+- [x] Check Fers émaillés at 13, both faces of Simultané at 16 and Redfern at 40 against the prints. Include the distant view of the terminal mass. Its position remains provisional.
 - [ ] Check the division at 37 and 39 and the northern side lights. Find more evidence for signed windows, especially those now represented only by inferred merchandise. Promote a view to the grid only with a tested lens and reusable image.
+
+### M94 · [Four fitted windows](research/reviews/M94.md)
+
+- [x] Rebuild both sides of Simultané independently, verify the backs of the letters and clear a support intersecting a skirt.
+- [x] Measure the diamond, panels, shelf depths and pleated lining of Fers émaillés against plate XVII. Check from both the plate angle and the public footway.
+- [x] Keep Redfern’s shade on its supports and make the lingering garden discrepancy reproducible.
+- [ ] Recover the reflected rail and lamp on the quay. Check the dark-to-light ordering of the enamel curtain. Refit the southern terminal and lamp against both garden views before moving any supports.
 
 ### Ten-scene queue · 0 of 10 accepted
 

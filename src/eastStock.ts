@@ -62,7 +62,6 @@ type Show =
   | 'cloth'
   | 'prints'
   | 'pens'
-  | 'enamel'
   | 'mantles'
   | 'gloves'
   | 'tubes'
@@ -82,7 +81,7 @@ const north: (Suite | null)[] = [
 const northQuay: (Suite | null)[] = [
   null,
   null,
-  ['enamel', 0xc3ad8d, 0x174a4b, 0x6a2930],
+  null,
   ['mantles', 0xbb936d, 0x4a3027, 0x978164],
   ['velvet', 0x724234, 0x759aa3, 0xeacb99],
   null,
@@ -425,27 +424,6 @@ function showcase(
       for (let j = 0; j < 8; j++)
         block(x + (j - 3.5) * 0.136, y + 0.061, -0.743, 0.045, 0.038, 0.386, j % 2 ? second : ivory)
     }
-  } else if (show === 'enamel') {
-    // Magne's tiered enamel display with a dark lozenge in the side leaf.
-    block(-1.266, floor, -0.276, 0.844, 1.99, 0.074, ivory)
-    put(cube, m.stone, accent, u(-1.266), floor + 0.957, -0.223, 0.482, 0.482, 0.044, 0, Math.PI / 4)
-    for (const x of [-0.406, 1.212]) {
-      for (const side of pair) block(x + side * 0.357, floor, -0.971, 0.031, 1.417, 0.048, wood)
-      for (const [i, y] of [floor, floor + 0.459, floor + 0.931].entries()) {
-        block(x, y, -0.838, 0.788, 0.038, 0.472, wood)
-        pot(
-          i === 0 ? dish : vase,
-          x,
-          y + 0.038,
-          -0.837,
-          0.156,
-          i === 1 ? 0.283 : 0.181,
-          i === 1 ? silk : accent,
-        )
-      }
-    }
-    const y = dais(0.4, -0.437, 0.744, 0.466, 0.442)
-    pot(dish, 0.4, y, -0.437, 0.21, 0.176, ivory)
   } else if (show === 'tubes') {
     // Tooth powder and dentifrice cartons. No package inscription is resolved.
     for (let j = 0; j < 3; j++) {
