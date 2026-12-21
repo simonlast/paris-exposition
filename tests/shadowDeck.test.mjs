@@ -53,7 +53,7 @@ test('Only iron uses the deck. Near views and all archive cameras retain full PC
   airLight().bind(scene, new T.Data3DTexture())
   const sun = new T.DirectionalLight()
   scene.add(sun, sun.target)
-  const update = streetShadows(scene, sun)
+  const { update } = streetShadows(scene, sun)
   const compile = (m) => {
     const s = { ...T.ShaderLib.standard, uniforms: {} }
     m.material.onBeforeCompile(s)
@@ -62,7 +62,7 @@ test('Only iron uses the deck. Near views and all archive cameras retain full PC
   const iron = compile(scene.children.find((o) => o.layers.isEnabled(10)))
   assert.match(
     iron.fragmentShader,
-    /mix\(getShadow\( directionalShadowMap\[ i \][^;]+deckLight\(cameraPosition \+ eyeOffset, solarDirection\), smoothstep\(\.29,/,
+    /mix\(getShadow\( directionalShadowMap\[ i \][^;]+min\(deckLight\(cameraPosition \+ eyeOffset, solarDirection\), siteLight\([^;]+farWeight\(/,
   )
   assert.ok(!compile(scene.children.find((o) => o.isInstancedMesh)).fragmentShader.includes('deckLight'))
   assert.ok(iron.fragmentShader.includes('max(-.64,.14-.00030*station*station)'))
@@ -92,7 +92,7 @@ test('An under-deck receiver retains continuous map weight at shadow tile crossi
   mesh.receiveShadow = true
   const sun = new T.DirectionalLight()
   scene.add(mesh, sun, sun.target)
-  const update = streetShadows(scene, sun),
+  const { update } = streetShadows(scene, sun),
     s = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
   mesh.material.onBeforeCompile(s)
   const focus = s.uniforms.shadowFocus.value

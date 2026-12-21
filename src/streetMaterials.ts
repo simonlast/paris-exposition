@@ -27,6 +27,7 @@ import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
+import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
@@ -106,8 +107,7 @@ export async function streetMaterials(
   const [
     soffitPaint,
     stucco,
-    sidewalk,
-    asphalt,
+    groundMaps,
     sky,
     painted,
     veins,
@@ -133,8 +133,7 @@ export async function streetMaterials(
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
-    scan('concrete_floor_worn_001', 1),
-    scan('asphalt_04', 1),
+    groundTextures(),
     image('sunflowers'),
     loader.loadAsync(acropoleURL),
     image('Marble006'),
@@ -381,9 +380,9 @@ export async function streetMaterials(
   `,
     )
   }
-  const kerb = mineral(sidewalk.clone(), asphalt.map!, smudge, front, 'edge')
-  const paving = mineral(sidewalk, asphalt.map!, smudge, front, 'walk')
-  const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
+  const kerb = mineral(groundMaps, front, 'edge')
+  const paving = mineral(groundMaps, front, 'walk')
+  const bank = mineral(groundMaps, front, 'bank')
   aisleSky.anisotropy = 4
   floorSky(bank, aisleSky, aisleChart)
   paper.colorSpace = T.SRGBColorSpace
@@ -394,7 +393,8 @@ export async function streetMaterials(
   const displayFloor = stone.clone()
   displayFloor.roughness = 0.46
   floorSky(displayFloor, herbstSky, herbstFloor)
-  const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
+  const street = mineral(groundMaps, front, 'road')
+  const border = mineral(groundMaps, front, 'border')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
@@ -487,6 +487,8 @@ export async function streetMaterials(
     street,
     kerb,
     bank,
+    border,
+    groundMaps,
     paintedGlass,
     ceramic,
     opal,

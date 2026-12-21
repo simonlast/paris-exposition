@@ -1,0 +1,120 @@
+import layers from './layers.json' with { type: 'json' }
+import { chart } from './layout.ts'
+
+// Mean albedo of each surface in linear light. The scans supply grain and
+// stone-to-stone variation. The plates supply the overall tone.
+const albedo = {
+  asphalt: [0.328, 0.314, 0.286],
+  gravel: [0.44, 0.396, 0.326],
+  sand: [0.44, 0.389, 0.308],
+  setts: [0.29, 0.268, 0.236],
+  granite: [0.45, 0.436, 0.402],
+}
+type Layer = keyof typeof albedo
+const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
+const names = Object.keys(layers) as Layer[]
+export const layer = (name: Layer) => names.indexOf(name)
+
+export const groundPars = `
+uniform highp sampler2DArray groundColour, groundRelief;
+uniform sampler2D wearMap, zoneMap;
+const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
+const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+
+// Signed road distance, signed sett distance and distance to a footprint.
+vec3 zoneAt(vec2 p){
+  vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
+  vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
+  return vec3(z.xy*2.-${chart.range.toFixed(1)},z.z);
+}
+`
+
+// Hex tiling after Heitz and Neyret 2018 and Mikkelsen 2022. Three rotated
+// copies of a scan meet in each triangle. Higher grains win the blend, so
+// stones stay whole and the scan never repeats. A rotated sample carries its
+// slope back into world axes.
+export const hexTiling = `
+struct Ground{vec3 colour;float height;vec2 tilt;};
+struct Hex{vec3 w;vec2 a,b,c;};
+vec2 hexHash(vec2 p){
+  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.xx+q.yz)*q.zy);
+}
+Hex hexAt(vec2 uv){
+  vec2 st=mat2(1.,0.,-.57735027,1.15470054)*(uv*2.7);
+  vec2 cell=floor(st),f=fract(st);
+  float z=1.-f.x-f.y;
+  Hex h;
+  if(z>0.){h.w=vec3(z,f.y,f.x);h.a=cell;h.b=cell+vec2(0.,1.);h.c=cell+vec2(1.,0.);}
+  else{h.w=vec3(-z,1.-f.y,1.-f.x);h.a=cell+1.;h.b=cell+vec2(1.,0.);h.c=cell+vec2(0.,1.);}
+  // Most of a cell belongs to one copy. Drop the faint ones before sampling.
+  vec3 w=h.w*h.w; w*=w*h.w;
+  w/=w.x+w.y+w.z;
+  h.w=w*step(vec3(.03),w);
+  return h;
+}
+mat2 hexTurn(vec2 cell){
+  float a=6.2831853*hexHash(cell+17.).x;
+  return mat2(cos(a),sin(a),-sin(a),cos(a));
+}
+void hexTap(vec2 uv,vec2 dx,vec2 dy,float index,vec2 cell,out vec3 c,out vec3 r){
+  mat2 m=hexTurn(cell);
+  vec3 at=vec3(m*uv+hexHash(cell),index);
+  c=textureGrad(groundColour,at,m*dx,m*dy).rgb;
+  r=textureGrad(groundRelief,at,m*dx,m*dy).rgb;
+  vec2 n=(r.xy*2.-1.)*vec2(1.,-1.);
+  r.xy=(n/max(.25,sqrt(max(0.,1.-dot(n,n)))))*m;
+}
+// Courses of setts must stay aligned. Tile them plainly.
+Ground plainGround(vec2 p,vec2 dx,vec2 dy,int index){
+  float scale=1./tileMetres[index];
+  vec3 at=vec3(p*scale,float(index));
+  vec3 r=textureGrad(groundRelief,at,dx*scale,dy*scale).rgb;
+  vec2 n=(r.xy*2.-1.)*vec2(1.,-1.);
+  Ground g;
+  g.colour=textureGrad(groundColour,at,dx*scale,dy*scale).rgb*tileTint[index];
+  g.tilt=n/max(.25,sqrt(max(0.,1.-dot(n,n))));
+  g.height=r.z;
+  return g;
+}
+Ground hexGround(vec2 p,vec2 dx,vec2 dy,int index){
+  float scale=1./tileMetres[index];
+  // Beyond about 30 m a pixel averages the whole pattern.
+  if(max(dot(dx,dx),dot(dy,dy))*scale*scale>.012) return plainGround(p,dx,dy,index);
+  vec2 uv=p*scale; dx*=scale; dy*=scale;
+  Hex h=hexAt(uv);
+  vec3 c1=vec3(0.),c2=c1,c3=c1,r1=c1,r2=c1,r3=c1;
+  float i=float(index);
+  if(h.w.x>0.) hexTap(uv,dx,dy,i,h.a,c1,r1);
+  if(h.w.y>0.) hexTap(uv,dx,dy,i,h.b,c2,r2);
+  if(h.w.z>0.) hexTap(uv,dx,dy,i,h.c,c3,r3);
+  vec3 w=h.w*(.12+vec3(r1.z,r2.z,r3.z));
+  w/=w.x+w.y+w.z;
+  Ground g;
+  g.colour=(c1*w.x+c2*w.y+c3*w.z)*tileTint[index];
+  vec3 r=r1*w.x+r2*w.y+r3*w.z;
+  g.tilt=r.xy; g.height=r.z;
+  return g;
+}
+float heightTap(vec2 uv,vec2 dx,vec2 dy,float index,vec2 cell){
+  mat2 m=hexTurn(cell);
+  return textureGrad(groundRelief,vec3(m*uv+hexHash(cell),index),m*dx,m*dy).z;
+}
+float hexHeight(vec2 p,vec2 dx,vec2 dy,int index){
+  float scale=1./tileMetres[index];
+  vec2 uv=p*scale; dx*=scale; dy*=scale;
+  Hex h=hexAt(uv);
+  float i=float(index);
+  vec3 z=vec3(0.);
+  if(h.w.x>0.) z.x=heightTap(uv,dx,dy,i,h.a);
+  if(h.w.y>0.) z.y=heightTap(uv,dx,dy,i,h.b);
+  if(h.w.z>0.) z.z=heightTap(uv,dx,dy,i,h.c);
+  vec3 w=h.w*(.12+z);
+  return dot(z,w)/(w.x+w.y+w.z);
+}
+float plainHeight(vec2 p,vec2 dx,vec2 dy,int index){
+  float scale=1./tileMetres[index];
+  return textureGrad(groundRelief,vec3(p*scale,float(index)),dx*scale,dy*scale).z;
+}
+`
