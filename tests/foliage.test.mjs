@@ -185,6 +185,11 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
         new T.Vector3()
           .fromBufferAttribute(p, i)
           .addScaledVector(new T.Vector3().fromBufferAttribute(bend, i), -t)
+      // Only join rings that really share faces. UV phase can also
+      // increase across the gap between two independent branches.
+      const edges = new Set()
+      for (let k = 0; k < g.index.count; k += 3)
+        edges.add(g.index.getX(k) * p.count + g.index.getX(k + 2))
       const segments = [],
         roots = []
       let last
@@ -203,8 +208,9 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
           const center = new T.Vector3()
           for (let k = i; k < j - 1; k++) center.add(point(k))
           center.divideScalar(j - i - 1)
-          if (last && uv.getY(i) > uv.getY(i - 1)) segments.push(new T.Line3(last, center))
-          last = center
+          if (last && edges.has(last.start * p.count + i))
+            segments.push(new T.Line3(last.center, center))
+          last = { start: i, center }
           i = j - 1
         } else if (uv.getY(i) % 0.5 < 0.05 && uv.getX(i) % 0.5 < 0.2) {
           assert.equal(bend.getW(i) + bend.getW(i + 1), 0)

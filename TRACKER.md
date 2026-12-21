@@ -23,6 +23,14 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M58 · Branching and light within the trees
+
+- [x] [Split the outward fan, model the low forks and bake light through scanned leaves](research/reviews/M58-crowns.md). Check returns with wind, the eave path, the physical collars and both opposing views of Britain.
+- [x] Check the crossing grille against physical occlusion. Defer the candidate. The draw savings did not consistently improve GPU time.
+- [ ] F01, B06. Revisit the darkest Pomone foliage and distant British mass. Inspect from the west promenade. Assess a wider tree bake with an on-foot control before extending the treatment.
+- [ ] Q05. Check the northwest horse and companion against the surveyed multi-view model. Keep feather overlap, leg volume, folds and the lifted floral spray visible from the street and quay.
+- [ ] Isolate frame costs at the river opening and on the diagonal, with shader, depth and colour resolve controls. Retain the full movement and component gates.
+
 ### M57 · The Pomone aisle and forked crowns
 
 - [x] [Resolve the chairs, low border, flowers and local ground shade](research/reviews/M57-aisle.md). Verify both fixture groups with physical checks and an aisle motion route.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { clippedCrown } from '../src/clippedCrown.ts'
+import { clippedCrown, standards } from '../src/clippedCrown.ts'
 
 test('Clipped standards · a connected woody core carries fixed spray bases at multiple levels', () => {
   const { attributes, index } = clippedCrown()
@@ -81,6 +81,25 @@ test('Clipped standards · a connected woody core carries fixed spray bases at m
   // already connected wood, regardless of emission order.
   const shaft = branches.find(([p]) => radial(p) < 0.002 && p.y < 0.1)
   assert.ok(shaft && shaft.at(-1).y > 0.6)
+  // The bottom tier branches before reaching the cut, with shorter sprays
+  // under the inner forks. Seven similar spokes left the collar exposed.
+  const low = branches.filter(([p]) => p.y > 0.1 && p.y < 0.22 && radial(p) < 0.005)
+  assert.ok(low.length >= 3 && low.length <= 5)
+  assert.ok(bases.filter((p) => p.y < 0.23 && radial(p) < 0.118).length >= 8)
+  const angles = []
+  for (const line of branches) {
+    for (let i = 1; i < line.length - 1; i++) {
+      const p = line[i]
+      if (p.y < 0.245 && radial(p) < 0.18)
+        angles.push(
+          p
+            .clone()
+            .sub(line[i - 1])
+            .angleTo(line[i + 1].clone().sub(p)),
+        )
+    }
+  }
+  assert.ok(angles.length >= 6 && Math.max(...angles) < Math.PI / 4, 'Sharp lower elbow')
   const segments = [],
     hit = new T.Vector3()
   const seated = (p) => segments.some((s) => s.closestPointToPoint(p, true, hit).distanceTo(p) < 0.0015)
@@ -115,4 +134,32 @@ test('Clipped standards · a connected woody core carries fixed spray bases at m
     bytes,
     'bytes',
   )
+})
+
+test('Clipped standards share an occlusion bake without losing albedo or adding geometry', () => {
+  const scene = new T.Scene()
+  const make = standards(scene, new T.MeshStandardMaterial(), new T.MeshStandardMaterial())
+  const site = { x: 1, z: 1, top: 3, width: 1.5, height: 1.5, angle: 1, soil: 0.48 }
+  make('north', [site])
+  make('south', [{ ...site, z: -1, angle: 2 }], new T.Color(0.4, 0.4, 0.3))
+  const north = scene.getObjectByName('north · clipped standards').geometry
+  const south = scene.getObjectByName('south · clipped standards').geometry
+  assert.equal(north, south)
+  const { position, uv, color } = north.attributes
+  const source = clippedCrown().attributes.color
+  assert.ok(color.itemSize === 4 && color.normalized && color.array.byteLength === 4 * position.count)
+  const inner = [],
+    outer = []
+  for (let i = 0; i < color.count; i++) {
+    assert.ok(Math.abs(source.getX(i) - color.getX(i)) < 0.002)
+    assert.equal(color.getX(i), color.getY(i))
+    assert.equal(color.getX(i), color.getZ(i))
+    if (uv.getY(i) < 0.5) continue
+    const r = Math.hypot(position.getX(i), position.getZ(i), 0.8 * (position.getY(i) - 0.365))
+    if (r < 0.29) inner.push(color.getW(i))
+    if (r > 0.5) outer.push(color.getW(i))
+  }
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length
+  assert.ok(inner.length > 100 && outer.length > 100)
+  assert.ok(mean(outer) - mean(inner) > 0.3, 'Missing attenuation under the outer leaves')
 })

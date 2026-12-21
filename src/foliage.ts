@@ -73,8 +73,9 @@ function crown(form: number, joints: Joint[], fine = false) {
     size: number,
     tile: number,
     roll: number,
-    folded = false,
+    shape: 'flat' | 'folded' | 'splayed' = 'flat',
   ) {
+    const folded = shape === 'folded'
     const forward = radial(a, Math.cos(tilt), Math.sin(tilt))
     const across = radial(a + Math.PI / 2, 1, 0).applyAxisAngle(forward, roll)
     const k = count()
@@ -99,9 +100,9 @@ function crown(form: number, joints: Joint[], fine = false) {
     // gradually about it. The tip hangs below the growing tangent.
     const curl = Math.sin(a * 1.71 - roll + form)
     const bow = 0.088 + 0.032 * curl
-    // Steep upper sprays twist as a whole. Keep both triangles close
+    // Tall and splayed sprays twist as a whole. Keep both triangles close
     // in slope so their leaves thin together at grazing incidence.
-    const crest = !fine && p.y >= 8.9
+    const crest = !fine && (p.y >= 8.9 || shape === 'splayed')
     const drift = Math.sin(roll * 2.41 + a)
     const twist = (crest ? 0.055 : fan ? 0.25 : 0.34) * drift
     if (crest) across.applyAxisAngle(forward, 0.1 * drift)
@@ -218,15 +219,22 @@ function crown(form: number, joints: Joint[], fine = false) {
             true,
           )
         } else wood([start, pin], [0.044, 0.012], 3)
-        spray(
-          pin,
-          angle,
-          tilt,
-          2.96 - len + 0.23 * Math.sin(t * 0.79),
-          0,
-          roll,
-          (!forkedLeader || i < 8) && j !== 0,
-        )
+        const extent = 2.96 - len + 0.23 * Math.sin(t * 0.79)
+        const paired = (!forkedLeader || i < 8) && j !== 0
+        if (paired && pin.y > 6.65 && tilt < 0) {
+          // Outward growing branches carry an opening lateral instead of
+          // a broad bent fan. Both stems remain on the same woody segment.
+          spray(pin, angle + 0.13, tilt + 0.14, extent * 0.84, 0, roll + 0.26, 'splayed')
+          spray(
+            pin.clone().lerp(start, 0.37),
+            angle - 0.25,
+            tilt + 0.39,
+            extent * 0.8,
+            1,
+            roll - 1.23,
+            'splayed',
+          )
+        } else spray(pin, angle, tilt, extent, 0, roll, paired ? 'folded' : 'flat')
         // Grow the lateral partway down its own supporting twig.
         const lateral = j === 2 || i < 8 ? 1 : 0
         const collar = pin.clone().lerp(start, lateral * 0.52 * (0.52 + 0.48 * Math.sin(t * 2.17)))
@@ -269,7 +277,7 @@ function crown(form: number, joints: Joint[], fine = false) {
             .clone()
             .add(radial(az + 0.35 * side, Math.cos(slope) * 0.35, Math.sin(slope - 0.19) * 0.35))
           wood([pin, fork, end], [0.015, 0.01, 0.004], 3)
-          spray(fork, az, slope + 0.13, 1.25, 1, -branchRoll, true)
+          spray(fork, az, slope + 0.13, 1.25, 1, -branchRoll, 'folded')
           spray(fork, az + side * 0.72, slope - 0.47, 1.02, 1, branchRoll + 0.74)
           spray(end, az + side * 0.24, slope + 0.27, 0.851, 2, branchRoll - 0.53)
           spray(end, az - side * 0.41, slope - 0.19, 0.753, 2, branchRoll + 1.06)
@@ -377,6 +385,16 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     // fuse the leaves into a streak. Thin that coverage before the cutout.
     shader.fragmentShader = shader.fragmentShader
       .replace(
+        '#include <color_fragment>',
+        `
+      // Vertex alpha holds visibility. Only the scanned atlas controls coverage.
+      #ifdef USE_COLOR_ALPHA
+        diffuseColor.rgb *= vColor.rgb;
+      #else
+        #include <color_fragment>
+      #endif`,
+      )
+      .replace(
         '#include <map_fragment>',
         `
       #ifdef LOWER
@@ -464,6 +482,13 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         incoming += .31 * iblIrradiance;
         reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, incoming*RECIPROCAL_PI, coat);
       }
+    #endif
+    #ifdef USE_COLOR_ALPHA
+      // Keep a diffuse floor for interreflection and scattered light.
+      // The exposed rim previously shared the same shade as the interior.
+      float access = .44 + .94*vColor.a;
+      reflectedLight.indirectDiffuse *= access;
+      reflectedLight.indirectSpecular *= access;
     #endif`,
       )
   }

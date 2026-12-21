@@ -40,6 +40,8 @@ The [paired folds study](../reviews/M44-pomone.md) uses the pale ends of five ob
 
 In A47152S the two dark heads overlap. The right edge is cut off, so compare visible width and bottom separately from total crown diameter. A formed trunk with a spreading leader is a construction hypothesis. The photograph constrains the mass, relative height and two exposed shafts much better than the species or the concealed forks. The second head is smaller and lower in the reconstruction. [Measurements and remaining errors](../reviews/M55-growth.md)
 
+M58 places a divided, layered fork under the clipped crown, with shorter shoots shielding part of the joint. The photograph does not resolve that structure. The overlapping right and left masses, visible stem lengths and the irregular lower edge are the checks to preserve. Inspect at ground level from the aisle and directly beneath both trees as well.
+
 ### Planting and seats in the forecourt
 
 The full [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) exposures from 5 October resolve two square vessels, a slim upper lip, crossing diagonal bands on the near face and sporadic warm flower clusters. Look at the native rectangle from (1820,1300) to (2560,1805). The two views have almost the same sightline. They confirm that several small warm areas persist across exposures, with little leverage on depth. The visible soil, flower counts, thickness of each band and inferred hidden faces are estimates. The unresolved ground under the pots could account for some of the apparent difference in rim height. The model keeps both stems at their established locations and estimates rim elevations at 0.97 and 0.865 m.

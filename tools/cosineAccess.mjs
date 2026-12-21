@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
-import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { visibilityAsset } from './visibilityAsset.mjs'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 
@@ -48,19 +48,8 @@ export function localVisibility(recipe, name, range, surface, blockers = surface
     hash.update(g.attributes.position.array)
   }
   const fingerprint = hash.update(surface.attributes.normal.array).digest('hex')
-  const file = new URL('../src/' + name + '.json', import.meta.url)
-  const check = process.argv.includes('--check')
-  const saved = check ? readFileSync(file, 'utf8') : null
   // BVH construction can reorder the index. Leave the model intact.
-  const bytes = check
-    ? Buffer.from(JSON.parse(saved).exposure, 'base64')
-    : cosineAccess(surface, blockers.clone(), range)
-  assert.equal(bytes.length, surface.attributes.position.count)
-  const digest = createHash('sha256').update(bytes).digest('hex')
-  const payload =
-    JSON.stringify({ fingerprint, digest, exposure: bytes.toString('base64') }, null, 2) + '\n'
-  if (check)
-    assert.ok(payload === saved, 'Stale visibility. Rebuild ' + name + ' with node ' + process.argv[1])
-  else writeFileSync(file, payload)
-  console.log(name, check ? 'verified' : 'written', bytes.length, 'vertices')
+  visibilityAsset(name, fingerprint, surface.attributes.position.count, () =>
+    cosineAccess(surface, blockers.clone(), range),
+  )
 }

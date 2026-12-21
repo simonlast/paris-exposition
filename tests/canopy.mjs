@@ -104,6 +104,52 @@ try {
   }
   writeFileSync(resolve(dir, 'motion.json'), JSON.stringify(rows, null, 2))
 
+  // Cross the eave from the promenade and retrace the same poses.
+  // The clock reverses too. A replay difference reveals state carried
+  // between frames. It cannot measure frame pacing or isolate shimmer.
+  const cross = await page.evaluate(async () => {
+    const { walkable } = await import('/src/model.ts')
+    const gl = document.querySelector('canvas').getContext('webgl2')
+    const frames = []
+    const delta = []
+    const capture = (i) => {
+      const x = -55.35 + (i - 12) * 0.14
+      if (!walkable(x, 117)) throw Error('Off the path at ' + x)
+      const yaw = 3.65 - (i - 12) * 0.6971
+      window.capture({ x, y: 1.62, z: 117, yaw, pitch: 33 }, 1260, 810, 3000 + i * 85)
+      const pixels = new Uint8Array(410 * 300 * 4)
+      gl.readPixels(330, 510, 410, 300, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+      return pixels
+    }
+    for (let i = 0; i <= 24; i++) {
+      const current = capture(i)
+      if (i) {
+        const prev = frames[i - 1]
+        let changed = 0
+        for (let j = 0; j < current.length; j += 4) {
+          if (
+            Math.abs(current[j] - prev[j]) > 10 ||
+            Math.abs(current[j + 1] - prev[j + 1]) > 10 ||
+            Math.abs(current[j + 2] - prev[j + 2]) > 10
+          )
+            changed++
+        }
+        delta.push(changed)
+      }
+      frames.push(current)
+    }
+    for (let i = 24; i >= 0; i--) {
+      const replay = capture(i)
+      if (!frames[i].every((v, j) => v === replay[j])) throw Error('Inconsistent eave at step ' + i)
+    }
+    return delta
+  })
+  writeFileSync(resolve(dir, 'eave.json'), JSON.stringify(cross))
+  // A guard against empty captures and sudden large flips. Includes
+  // parallax, light and wind. Reference range ~40-46k of 123k pixels.
+  assert.ok(Math.min(...cross) > 20000 && Math.max(...cross) < 61000, 'Eave movement ' + cross)
+  console.log('25 exact eave repeats. Changed pixels per step', Math.min(...cross), Math.max(...cross))
+
   // Pull away from the lower Pomone crown at 10 cm intervals through
   // both shoot fades. Keep roughly the same area framed in world space.
   const retreat = await page.evaluate(() => {
