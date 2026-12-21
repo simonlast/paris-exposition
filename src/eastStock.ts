@@ -140,7 +140,8 @@ function showcase(
   }
   function pot(g: BufferGeometry, x: number, y: number, z: number, r: number, h: number, c: number) {
     const radius = k * r
-    put(g, m.stone, c, u(x), y, z, radius, h, radius)
+    // The bay compresses the width of its fittings. Keep the ware round.
+    put(g, m.stone, c, u(x), y, z, radius, h, high ? radius : radius * 0.904)
   }
   const sole = 0.23,
     low = 0.46 + (version % 3) * 0.062,
@@ -634,7 +635,7 @@ export function eastEnd(put: Put, m: Finishes, cube: BufferGeometry, z: number) 
 // shelves to the backplate. Its front is 323 mm behind the wall face.
 export function eastPair(put: Put, m: Finishes, cube: BufferGeometry, outer: boolean) {
   for (const a of pair) {
-    const x = a * 1.19
+    const x = a * 1.5
     put(cube, m.stone, outer ? 0x849d9b : 0xc6a975, x, 1.877, -0.319, 0.74, 3.147, 0.029)
     for (let i = 0; i < 2; i++) {
       const y = 0.716 + i * 1.02

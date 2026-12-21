@@ -322,7 +322,7 @@ const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 // Maciet 309-19-15. Both sags are inside the front piers. The lip
 // hides most of the same carving as the taller panels nearer midspan.
-const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 4.0), true)
+const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 3.996), true)
 const salonCap = casting(pairedBand(5.185, 0.097, 5.02, 2.13), pairedBand(4.73, 0.115, 5.02, 2.09))
 const salonLip = casting(pairedBand(4.66, 0.128, 5.02, 2.09), pairedBand(4.38, 0.152, 5.02, 2.04))
 const salonPiers = galleryAt(-1, 1).piers.slice(2, 4)
@@ -374,13 +374,10 @@ function block(
   const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
   function towerScale(z: number, i: number, inner = false) {
-    // Rol 750 resolves the four northern crests at 10.09, 9.11, 8.38 and
-    // 7.49 m, stepping down like the other three runs.
-    if (side > 0) {
-      if (z > 0) return ([10.2, 9.2, 8.45, 7.5, 7.25][i] - deck(0, z)) / 9.04
-      if (i === 0) return 1
-      return ([9.11, 8.38, 7.49, 7.25][i - 1] - deck(0, z)) / 9.04
-    }
+    // Rol 750 shows the northern crests repeating the southern ones within
+    // 11 cm. A45530, much closer, puts the four of them 21 to 33 cm higher
+    // than Rol. One set for both halves stays inside the error of each.
+    if (side > 0) return ([10.37, 9.4, 8.65, 7.7, 7.45][i] - deck(0, z)) / 9.04
     if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
     // Rol and Léon both put the river-side crest at 10.22–10.24 m.
     // The cross-roof follows this crest. Keep Lina's street-side return lower.
@@ -521,10 +518,11 @@ function block(
         5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
       // The lower edge of the support stays level. Its arc falls
       // with the row. The double western bay has a different support.
+      const reach = (twin ? width / 2 : 2.875) - 0.025
       const backing =
         side < 0 && sign > 0 && pair === 0
           ? undefined
-          : new T.Box3(new T.Vector3(-2.85, 3.79, -depth), new T.Vector3(2.85, 6.09 - fall, -0.003))
+          : new T.Box3(new T.Vector3(-reach, 3.79, -depth), new T.Vector3(reach, 6.09 - fall, -0.003))
       b.panelAt(
         panel,
         m.fold,

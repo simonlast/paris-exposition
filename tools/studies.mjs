@@ -79,12 +79,12 @@ export const herbst = {
 export const tetard = {
   id: 'MAD-Tetard',
   x: 11.257,
-  z: tetardWall - 4.90287,
+  z: tetardWall - 4.23844,
   y: 1.62,
-  eye: 2.2684 + deck(0, tetardWall) - groundHeight(11.257, tetardWall - 4.90287),
+  eye: 2.2684 + deck(0, tetardWall) - groundHeight(11.257, tetardWall - 4.23844),
   yaw: 180,
   pitch: 0,
-  fov: 29.246068,
+  fov: 33.588783,
   shift: 0.31724345,
   aspect: 2000 / 1491,
 }

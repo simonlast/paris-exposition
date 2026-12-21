@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { eastShop, eastPane } from '../src/eastShops.ts'
-import { deck, walkable } from '../src/model.ts'
+import { deck, galleryAt, walkable } from '../src/model.ts'
 import { lens } from './galleryRoof.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -11,8 +11,10 @@ const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry(),
   column = new T.CylinderGeometry(1, 1, 1, 12)
 const scene = new T.Scene()
+const { piers } = galleryAt(-1, 14)
+const half = (piers[1] - piers[0]) / 4
 for (const i of [0, 1]) {
-  const mid = 12.625 + i * 5.75
+  const mid = piers[0] + half * (1 + 2 * i)
   const matrix = new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(14, deck(0, -mid), -mid)
   function put(g, mat, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
     const mesh = new T.Mesh(g, mat)
@@ -55,7 +57,7 @@ test('One vertical reflection plane, solid spandrel and a clear recessed arch', 
   assert.equal(hits(0.43).length, 0)
   assert.equal(hits(0.51).length, 1)
   assert.ok(new T.Box3().setFromObject(arch).getSize(new T.Vector3()).x > 0.35)
-  for (let z = -10; z >= -21; z += -0.25) {
+  for (let z = -piers[0] - 0.25; z >= -piers[1] + 0.25; z += -0.25) {
     assert.ok(!walkable(14.96, z))
     assert.ok(walkable(15.15, z))
   }

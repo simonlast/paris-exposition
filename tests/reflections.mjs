@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import * as T from 'three'
 import assert from 'node:assert/strict'
-import { deck } from '../src/model.ts'
+import { deck, eastAxis, eastCentral } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
@@ -39,7 +39,7 @@ async function sample(label) {
   cam.rotation.set((pitch * Math.PI) / 180, (-yaw * Math.PI) / 180, 0, 'YXZ')
   cam.updateMatrixWorld()
   const xy = (u, y, d) => {
-    const p = new T.Vector3(11.25 + u, deck(0, -6.75) + y, delzaFrame.z + d).project(cam)
+    const p = new T.Vector3(11.25 + u, deck(0, eastAxis - eastCentral.half) + y, delzaFrame.z + d).project(cam)
     return [Math.round((p.x + 1) * 720), Math.round((1 - p.y) * 450)]
   }
   const grid = (xl, xr, lo, hi, d) => {

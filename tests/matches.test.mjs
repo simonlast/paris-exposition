@@ -4,12 +4,23 @@ import * as T from 'three'
 import { readFileSync } from 'node:fs'
 import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/bridgeSurvey.ts'
 import { walkingAxis, matches } from '../src/matches.ts'
-import { walkable, deck, groundHeight, rad, portals, pylons, inside } from '../src/model.ts'
+import {
+  walkable,
+  deck,
+  eastAxis,
+  eastCentral,
+  galleryAt,
+  groundHeight,
+  rad,
+  portals,
+  pylons,
+  inside,
+} from '../src/model.ts'
 import { inscription, delzaMark } from '../src/lettering.ts'
 import { carving } from '../src/carving.ts'
 import { delzaWindow } from '../src/delza.ts'
 import { refine } from '../src/renderer/surfaces.ts'
-import { workshop } from '../src/boutiques.ts'
+import { acropoleZ, workshop } from '../src/boutiques.ts'
 import { drapery, delzaFrame } from '../src/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
@@ -36,6 +47,8 @@ function riverSurvey(dir, width, height) {
   }
   return [width, height, marks]
 }
+const delzaWall = eastAxis - eastCentral.half
+const { piers } = galleryAt(-1, 14)
 const river = { 751: riverSurvey('rol', 8470, 6167), A73764X: riverSurvey('leon', 2560, 1899) }
 const landmarks = {
   ...river,
@@ -44,26 +57,27 @@ const landmarks = {
     1135,
     1530,
     [
-      [8.415, -25.925, 0.23, 194, 1238],
-      [8.415, -22.325, 0.23, 952, 1238],
-      [8.415, -24.125, 0.87, 568, 1106],
-      [8.415, -24.125, 2.32, 565, 778],
-      [8.442, -24.125, 3.49, 568, 542],
-      [8.497, -25.502, 4.071, 280, 428],
-      [8.497, -22.748, 4.071, 854, 419],
+      [8.415, acropoleZ - 1.8, 0.23, 194, 1238],
+      [8.415, acropoleZ + 1.8, 0.23, 952, 1238],
+      [8.415, acropoleZ, 0.87, 568, 1106],
+      [8.415, acropoleZ, 2.32, 565, 778],
+      [8.442, acropoleZ, 3.49, 568, 542],
+      [8.497, acropoleZ - 1.377, 4.071, 280, 428],
+      [8.497, acropoleZ + 1.377, 4.071, 854, 419],
     ],
   ],
   A45530: [
     1180,
     876,
     [
-      [8.5, -6.75, 0.174, 320, 789],
-      [14, -6.75, 0.174, 701, 806],
-      [8.5, -6.75, 5.112, 324, 422],
-      [14, -6.75, 5.112, 701, 400],
-      [11.25, -6.961, 2.978, 506, 579],
-      [14.5, -9.75, 9.045, 768, 150],
-      [14.5, -21.25, 9.045, 896, 368],
+      [8.5, delzaWall, 0.174, 320, 789],
+      [14, delzaWall, 0.174, 701, 806],
+      [8.5, delzaWall, 5.112, 324, 422],
+      [14, delzaWall, 5.112, 701, 400],
+      [11.25, delzaWall - 0.211, 2.978, 506, 579],
+      // Centres of the two scalloped crowns, on the axis of each shaft.
+      [14.04, -piers[0], 10.37 - deck(0, -piers[0]), 768, 150],
+      [14.04, -piers[1], 9.4 - deck(0, -piers[1]), 896, 368],
     ],
   ],
   A47154: [
@@ -129,7 +143,7 @@ test('A45530 · both hanging loops and the flared tips register with the origina
   const camera = plateCamera(matches.find((m) => m.id === 'A45530'))
   const mesh = drapery()
   const positions = mesh.getAttribute('position')
-  const origin = new T.Vector3(11.25, deck(0, -6.75) + delzaFrame.mount, delzaFrame.z)
+  const origin = new T.Vector3(11.25, deck(0, delzaWall) + delzaFrame.mount, delzaFrame.z)
   const points = Array.from({ length: positions.count }, (_, i) => {
     const p = new T.Vector3().fromBufferAttribute(positions, i).add(origin).project(camera)
     return [(p.x + 1) * 1280, (1 - p.y) * 950]
@@ -168,7 +182,7 @@ test('A45530 · both hanging loops and the flared tips register with the origina
 
 test('A45530 · door, seams and bow project onto the lower window of the full scan', () => {
   const camera = plateCamera(matches.find((m) => m.id === 'A45530'))
-  const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+  const origin = new T.Vector3(11.25, deck(0, delzaWall), delzaFrame.z)
   const parts = {}
   delzaWindow(
     (geo, mat, tint, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
@@ -422,7 +436,7 @@ test('A45530 · keyed DELZA strokes share the enamel plane and close the five sl
   // shifted optical axis and the real common mounting transform.
   const camera = plateCamera(matches.find((m) => m.id === 'A45530'))
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-  const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+  const origin = new T.Vector3(11.25, deck(0, delzaWall), delzaFrame.z)
   for (const [y, row] of [
     [1261, [1007, 1059, 1091, 1124, 1171]],
     [1287, [1007, 1058, 1090, 1116, 1181]],
