@@ -33,9 +33,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build && npm run ${{ matrix.suite }}
+  # A pull request tests the merged result. When main has the identical files,
+  # those journeys already passed, so publish without waiting for a Mac.
+  tested:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.find.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: find
+        run: echo "passed=$(bash tools/browser-passed.sh)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
   # The journeys spent up to nine minutes drawing in software on Linux. Standard
   # Mac runners are free for a public repository and have a GPU.
   browser:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -51,6 +67,16 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run check:touch
         if: ${{ !cancelled() }}
+      - run: |
+          mkdir -p .test
+          git rev-parse 'HEAD^{tree}' | tee .test/tree
+          echo "tree=$(cat .test/tree)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-passed-${{ env.tree }}
+          include-hidden-files: true
+          path: .test/tree
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -77,8 +103,11 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: [core, browser, package]
-    if: github.ref == 'refs/heads/main'
+    needs: [core, tested, browser, package]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+      && needs.core.result == 'success' && needs.package.result == 'success'
+      && (needs.browser.result == 'success' || needs.tested.outputs.passed == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
