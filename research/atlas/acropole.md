@@ -29,3 +29,9 @@ A47195 separates the bright upper door light from the fine dark scrolls. The lat
 Both outward-facing wire panels read **L’ACROPOLE** in the reconstruction. The [detail study](../acropole.md#door-lettering-w11) separates the reliable slopes and curls from the inferred smaller strokes, hanging marks, wire thickness and finish. The shop name also appears high above the glass. That separate lettering has different spacing. The second O on the right door crosses a dark upright in the reconstruction. The original has a lighter strip at that location, so check the case and backing before changing the lettering again.
 
 Use the snapshot names `acropoleDoors`, `acropoleLeftWire` and `acropoleRightWire` for the street view and the two individual leaves.
+
+### Street checks
+
+[Reading the shop](../acropole.md#reading-the-shop-from-the-pavement) distinguishes the overhead cut metal from the two pitched wire inscriptions. The raised feet at the lower left end are a readability judgment. The [six paintings](../acropole-panels.md) use the October plate. Colour and glare remain uncertain, especially near the left return. The [right display study](../acropole.md#lacropole--returns-and-the-right-rear-display) compares the rear cheek with the separate oblique view. The dark shoulder behind the second door suggests a vessel. Its body below the rail and its finish are reconstructed.
+
+Use `acropoleBoth` for the two door names, `acropoleHead` for the cut letters, `acropolePanels` for the right bird, and `acropoleVessel` for the archive comparison.

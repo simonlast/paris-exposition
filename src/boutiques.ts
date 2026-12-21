@@ -11,6 +11,25 @@ import { both } from './kit.ts'
 
 export const acropoleZ = -24.125
 
+function bentWire(p: T.Vector3[], radius: number) {
+  const n = p.length === 2 ? 1 : (p.length > 5 ? 3 : 2) * (p.length - 1)
+  const closed = p[0].equals(p[p.length - 1])
+  const curve = new T.CatmullRomCurve3(closed ? p.slice(0, -1) : p, closed)
+  // Sample each traced interval. Equal arc lengths skip short returns
+  // where a long rising stroke turns back on itself.
+  curve.getUtoTmapping = (u) => u
+  const g = new T.TubeGeometry(curve, n, radius, 6, closed)
+  const index = Array.from(g.index!.array)
+  // Close the cut ends.
+  if (!closed)
+    for (let j = 1; j < 5; j++) {
+      const k = n * 7
+      index.push(0, j, j + 1, k, k + j + 1, k + j)
+    }
+  g.setIndex(index)
+  return g
+}
+
 const gold = 0xdab77d,
   black = 0x211e1c,
   ivory = 0xf9f2df
@@ -134,23 +153,45 @@ const urn = lathe(
   ],
   12,
 )
-// The only photographic colour on these fronts is the painted transom.
-// Corners in the full 1520 × 2048 A47195 plate, between the dark stiles.
-// Crop away the rebates. Let the physical muntins cast their own shadows.
-function transom(l: number, r: number, tl: number, tr: number, bl: number, br: number) {
+// A47195, x974–1014 y1175–1276. The shoulder and short neck show above
+// the diagonal wire. The foot, inner lip, depth and finish are estimates.
+const rearVessel = lathe(
+  [
+    [0, 0],
+    [0.057, 0],
+    [0.059, 0.009],
+    [0.058, 0.019],
+    [0.067, 0.063],
+    [0.082, 0.157],
+    [0.089, 0.233],
+    [0.091, 0.289],
+    [0.089, 0.327],
+    [0.084, 0.35],
+    [0.074, 0.376],
+    [0.06, 0.406],
+    [0.054, 0.426],
+    [0.053, 0.455],
+    [0.056, 0.465],
+    [0.056, 0.47],
+    [0.05, 0.47],
+    [0.047, 0.45],
+    [0.049, 0.426],
+    [0.08, 0.34],
+    [0, 0.34],
+  ],
+  20,
+)
+rearVessel.name = 'Acropole rear vessel'
+// Six folded panes rectified from the A47195 Autochrome with tools/acropole.py.
+// Each tile has an 8 px gutter. The outermost colour continues under the stiles.
+const stained = Array.from({ length: 6 }, (_, i) => {
   const g = new T.PlaneGeometry()
   const uv = g.attributes.uv
-  for (const [i, v] of [tl, tr, bl, br].entries()) uv.setXY(i, (i % 2 ? r : l) / 1520, 1 - v / 2048)
+  for (let j = 0; j < uv.count; ++j) {
+    uv.setXY(j, (320 * i + 8 + 304 * uv.getX(j)) / 1920, (8 + 432 * uv.getY(j)) / 448)
+  }
   return g
-}
-const stained = [
-  transom(278, 411, 800, 829, 1041, 1047),
-  transom(452, 604, 825, 821, 1041, 1037),
-  transom(644, 740, 824, 792, 1042, 1033),
-  transom(769, 887, 786, 806, 1033, 1038),
-  transom(932, 1086, 815, 812, 1042, 1033),
-  transom(1126, 1248, 802, 780, 1034, 1027),
-]
+})
 export function workshop(put: Put, m: Finishes) {
   const { stone, bronze, ceramic, stucco, opal } = m
   function text(name: string, x: number, y: number, z: number, w: number, h: number, color = ivory) {
@@ -298,21 +339,40 @@ export function workshop(put: Put, m: Finishes) {
     // The thin guide returns around the projecting underside of the head.
     const glassBand = opal.clone()
     glassBand.emissive.set(0xeeeef4)
-    glassBand.emissiveIntensity = 0.24
-    put(cube, glassBand, 0xf1f6ff, 0, 3.484, 0.078, 3.55, 0.237, 0.069)
+    glassBand.emissiveIntensity = 0.17
+    put(cube, glassBand, 0xdce1ea, 0, 3.442, 0.078, 3.55, 0.153, 0.069)
+    put(cube, stone, 0xa49c92, 0, 3.5605, 0.078, 3.55, 0.084, 0.069)
     put(cube, bronze, black, 0, 3.338, -0.145, 3.584, 0.062, 0.588)
     put(cube, bronze, rim, 0, 3.36, 0.139, 3.582, 0.016, 0.024)
-    text('L ACROPOLE', 0, 3.481, 0.125, 3.063, 0.196, 0x211f21)
+    text('L ACROPOLE', 0.014, 3.476, 0.1254, 3.04, 0.202, 0x5b5755)
     put(rod, stone, pale, 0, 3.609, 0.146, 0.029, 3.568, 0.029, 0, Math.PI / 2)
     for (const i of both) {
-      const x = i * 1.653
+      const x = i < 0 ? -1.645 : 1.603
       put(rod, bronze, rim, i * 1.765, 3.609, 0.146, 0.034, 0.04, 0.034, 0, Math.PI / 2)
       put(cube, bronze, black, i * 1.754, 3.487, 0.094, 0.054, 0.241, 0.097)
-      put(rod, bronze, 0xaba18b, x, 3.49, 0.166, 0.005, 0.244, 0.005, 0.075)
-      put(ball, bronze, rim, x, 3.603, 0.174, 0.012, 0.012, 0.012)
-      put(rod, bronze, 0xc8c1b3, i * 1.703, 3.361, 0.158, 0.004, 0.109, 0.004, 0, i * 1.285)
+      // Trace the turn under either end of the tube. Both leads bend
+      // outward over the lip. The right descends farther, to the plinth.
+      put(ball, bronze, 0xaaa18e, x, 3.603, 0.174, 0.012, 0.012, 0.012)
       const low = i > 0 ? 0.795 : 2.284
-      put(rod, bronze, 0xbcb6ac, i * 1.754, (3.347 + low) / 2, 0.158, 0.004, 3.347 - low, 0.004)
+      const outer = i * 1.754
+      const inside = x - 0.014 * i
+      const guide = bentWire(
+        [
+          new T.Vector3(x, 3.603, 0.174),
+          new T.Vector3(inside, 3.49, 0.16),
+          new T.Vector3(inside, 3.395, 0.158),
+          new T.Vector3(inside + i * 0.008, 3.38, 0.158),
+          new T.Vector3(inside + i * 0.03, 3.373, 0.158),
+          new T.Vector3(outer - i * 0.027, 3.36, 0.158),
+          new T.Vector3(outer - i * 0.006, 3.351, 0.158),
+          new T.Vector3(outer, 3.332, 0.158),
+          new T.Vector3(outer, 3.27, 0.158),
+          new T.Vector3(outer, low, 0.158),
+        ],
+        0.004,
+      )
+      guide.name = 'Acropole head lead'
+      put(guide, bronze, 0xe3dcca, 0, 0, 0, 1, 1, 1)
       put(cube, bronze, 0x9c958f, i * 1.754, 2.288, 0.13, 0.041, 0.026, 0.069)
     }
     put(cube, bronze, rim, 1.754, 0.81, 0.112, 0.022, 0.022, 0.098)
@@ -327,22 +387,7 @@ export function workshop(put: Put, m: Finishes) {
   function doorScrolls() {
     const wires: T.BufferGeometry[] = []
     function wire(p: T.Vector3[], radius: number) {
-      const n = p.length === 2 ? 1 : (p.length > 5 ? 3 : 2) * (p.length - 1)
-      const closed = p[0].equals(p[p.length - 1])
-      const curve = new T.CatmullRomCurve3(closed ? p.slice(0, -1) : p, closed)
-      // Sample each traced interval. Equal arc lengths skip short returns
-      // where a long rising stroke turns back on itself.
-      curve.getUtoTmapping = (u) => u
-      const g = new T.TubeGeometry(curve, n, radius, 6, closed)
-      const index = Array.from(g.index!.array)
-      // Close the cut ends.
-      if (!closed)
-        for (let j = 1; j < 5; j++) {
-          const k = n * 7
-          index.push(0, j, j + 1, k, k + j + 1, k + j)
-        }
-      g.setIndex(index)
-      wires.push(g)
+      wires.push(bentWire(p, radius))
     }
     // The two frames rise in opposite directions. Both read left to right
     // from the street. Their curled initials and returned final ascenders
@@ -498,12 +543,15 @@ export function workshop(put: Put, m: Finishes) {
         ],
         radius,
       )
-      stroke(130, 0.132, 136, 0.132, 137.7, 0.154)
+      // Separate the last two feet from the rail on the shallow end of
+      // the left door. The exact few millimetres are not resolved in A47195.
+      const toe = right ? 0.132 : 0.183
+      stroke(130, toe, 136, toe, 137.7, toe + 0.022)
       stroke(141, 0, 141, 0.892)
       stroke(141, 0.89, 150.9, 0.89)
       stroke(141, 0.497, 148.5, 0.497)
       // Let the foot run back out under the slanted top of the E.
-      wire([glyph(141, 0.132), point(right ? 155 : 152, right ? 6.8 : 2.55)], radius)
+      wire([glyph(141, toe), point(right ? 155 : 152, right ? 6.8 : 3.65)], radius)
     }
     // Existing diagonal behind the middle case. Its identity is uncertain.
     wire([new T.Vector3(-0.034, 1.496, -1.431), new T.Vector3(0.342, 1.87, -1.431)], 0.005)
@@ -564,12 +612,21 @@ export function workshop(put: Put, m: Finishes) {
       put(cube, stone, 0xd9d1be, 0.067 + i * 0.485, 1.971, -1.627, 0.17, 0.943, 0.184)
       put(cube, bronze, 0x50473b, 0.067 + i * 0.405, 1.971, -1.753, 0.024, 0.943, 0.147)
       put(cube, stone, 0xbeb4a3, 0.067 + i * 0.406, 1.966, -2.017, 0.025, 0.953, 0.383)
-      // Straight returns at x548 and 1042. Separate from the front glass.
-      const x = i < 0 ? -1.006 : 1.247
-      put(cube, stone, 0x716554, x, 1.983, -2.093, 0.071, 1.088, 0.097)
-      put(cube, stone, 0xeee9dc, x - i * 0.031, 1.983, -2.031, 0.026, 1.088, 0.039)
-      put(cube, bronze, 0x6e5e4a, x + i * 0.043, 1.983, -2.038, 0.014, 1.088, 0.032)
     }
+    // The broad light face at A47195 x506–548 also fits plate XXVI x166–196.
+    // Seat it across the front of the left case rather than on its side.
+    put(cube, stone, 0xeee9dc, -0.824, 1.9005, -2.186, 0.704, 0.819, 0.046)
+    put(cube, stone, 0xfff8e6, -1.078, 1.9005, -2.019, 0.18, 0.819, 0.288)
+    put(cube, stone, 0xd9d1be, -0.824, 2.3755, -1.977, 0.704, 0.131, 0.464)
+    put(cube, stone, 0xd9d1be, -0.487, 1.9005, -1.941, 0.032, 0.819, 0.444)
+    // Right bay. The pale cheek is narrow in A47195 but opens out in
+    // plate XXVI. Set it ahead of the dark inner rebate on the shelf.
+    put(cube, stone, 0xeee9dc, 0.913, 1.9005, -2.186, 0.758, 0.819, 0.046)
+    put(cube, stone, 0xc8baa6, 1.2195, 1.9005, -2.123, 0.089, 0.819, 0.08)
+    put(cube, stone, 0xfff8e6, 1.274, 1.9005, -1.954, 0.02, 0.819, 0.418)
+    put(cube, stone, 0xd9d1be, 0.913, 2.3755, -1.977, 0.758, 0.131, 0.464)
+    put(cube, stone, 0xd9d1be, 0.621, 1.9005, -1.941, 0.032, 0.819, 0.444)
+    put(rearVessel, ceramic, 0x8c817a, 1.02, 1.491, -2, 1, 1, 1)
     put(cube, stone, 0x7c7167, 0.067, 1.966, -2.225, 0.828, 0.953, 0.053)
     put(cube, bronze, 0x685745, 0.067, 2.424, -1.747, 0.791, 0.035, 0.151)
     put(cube, stone, 0xe6dfd1, 0, 2.489, -1.677, 2.849, 0.096, 0.325)

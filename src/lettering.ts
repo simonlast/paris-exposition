@@ -7,9 +7,9 @@ const line = (a: number[]) =>
 const path = (a: number[]) => new T.Shape(line(a))
 const box = (x: number, y: number, w: number, h: number) =>
   path([x, y, x + w, y, x + w, y + h, x, y + h])
-function letter(c: string, t: number, wide: boolean, thin: boolean) {
-  const v = wide ? 0.208 : t,
-    h = wide ? 0.12 : thin ? 0.073 : t * 0.62
+function letter(c: string, t: number, thin: boolean) {
+  const v = t,
+    h = thin ? 0.073 : t * 0.62
   function oval(inset: number) {
     const shape = new T.Shape()
     const r = 0.5 - inset,
@@ -47,11 +47,6 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
         a.holes.push(new T.Path(line([0.326, 0.353, 0.681, 0.353, 0.508, 0.776])))
         return [a]
       }
-      if (wide) {
-        const a = path([0, 0, 0, 1, 0.66, 1, 1, 0, 0.88, 0, 0.8, 0.19, v, 0.19, v, 0])
-        a.holes.push(new T.Path(line([v, 0.32, 0.76, 0.32, 0.56, 0.9, v, 0.9])))
-        return [a]
-      }
       return [
         path([0, 0, 0.43, 1, 0.59, 1, 1, 0, 1 - v, 0, 0.46, 0.9, 0.08, 0]),
         box(0.24, 0.28, 0.49, h),
@@ -66,17 +61,9 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
         box(1 - v, 0.15, v, 0.34),
       ]
     case 'O': {
-      if (!wide) {
-        const outer = oval(0)
-        outer.holes.push(oval(v))
-        return [outer]
-      }
-      const shape = new T.Shape()
-      shape.absellipse(0.5, 0.5, 0.5, 0.5, 0, 2 * Math.PI, false)
-      const hole = new T.Path()
-      hole.absellipse(0.5, 0.5, 0.5 - v, 0.5 - h, 0, Math.PI * 2, true)
-      shape.holes.push(hole)
-      return [shape]
+      const outer = oval(0)
+      outer.holes.push(oval(v))
+      return [outer]
     }
     case 'R':
     case 'P': {
@@ -160,8 +147,8 @@ function letter(c: string, t: number, wide: boolean, thin: boolean) {
   }
 }
 export function inscription(text: string, thin = false) {
-  const wide = text === 'L ACROPOLE',
-    t = thin ? 0.174 : 0.15
+  if (text === 'L ACROPOLE') return acropoleName()
+  const t = thin ? 0.174 : 0.15
   // A47154, native 2560 × 1900. Back-project the two side bearings
   // of each glyph onto the letter plane before normalizing the word.
   const measured =
@@ -184,13 +171,13 @@ export function inscription(text: string, thin = false) {
   let offset = 0
   for (const c of text) {
     if (c === ' ') {
-      offset += wide ? 0.08 : thin ? 0.473 : 0.46
+      offset += thin ? 0.473 : 0.46
       continue
     }
     // A47154. The L has a short foot, and the M takes more space than
     // the adjoining condensed capitals.
     const width = thin ? (c === 'L' ? 0.75 : c === 'M' ? 1.27 : 1) : 1
-    const shapes = letter(c, thin && c === 'M' ? 0.144 : t, wide, thin)
+    const shapes = letter(c, thin && c === 'M' ? 0.144 : t, thin)
     const interval = measured?.[glyph++]
     for (const shape of shapes) {
       const move = (a: T.Vector2[]) =>
@@ -207,7 +194,7 @@ export function inscription(text: string, thin = false) {
       translated.holes = shape.holes.map((p) => new T.Path(move(p.getPoints(10))))
       outlines.push(translated)
     }
-    offset += (c === 'I' ? t : width) + (wide ? 0.39 : thin ? 0.228 : 0.26)
+    offset += (c === 'I' ? t : width) + (thin ? 0.228 : 0.26)
   }
   const g = new T.ExtrudeGeometry(outlines, {
     depth: 1,
@@ -401,4 +388,94 @@ function disc(slots: T.Vector2[][]) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.computeVertexNormals()
   return g
+}
+
+// A47195 shop head. Work in the local frame of the light box. +Y is up.
+// One unit is approximately 3.5 mm. The cap disappears under the narrow
+// top rail, so only its exposed part can be matched to the photograph.
+function acropoleName() {
+  const shapes: T.Shape[] = []
+  const add = (s: T.Shape) => {
+    shapes.push(s)
+    return s
+  }
+  const foot = (x: number, w: number) =>
+    add(path([x, 0, x, 56, x + 15.5, 56, x + 15.5, 5.5, x + w, 5.5, x + w, 0]))
+  foot(111, 68)
+  const a = add(path([222, 0, 222, 56, 265, 56, 291, 0, 283, 0, 279.6, 7, 237.5, 7, 237.5, 0]))
+  a.holes.push(new T.Path(line([237.5, 14, 276.3, 14, 260, 51, 237.5, 51])))
+  const c = add(new T.Shape())
+  c.moveTo(381, 40)
+  c.bezierCurveTo(377, 52, 365, 56, 347, 56)
+  c.bezierCurveTo(323, 56, 311, 45, 311, 28)
+  c.bezierCurveTo(311, 10, 324, 0, 347, 0)
+  c.bezierCurveTo(365, 0, 377, 9, 381, 19)
+  c.lineTo(373, 19)
+  c.bezierCurveTo(369, 12, 361, 5, 347, 5)
+  c.bezierCurveTo(335, 5, 327, 10, 327, 16)
+  c.lineTo(327, 38)
+  c.bezierCurveTo(328, 46, 335, 51, 347, 51)
+  c.bezierCurveTo(361, 51, 370, 47, 373, 40)
+  c.closePath()
+  function bowl(x: number, leg: boolean) {
+    const b = add(new T.Shape())
+    b.moveTo(x, 0)
+    b.lineTo(x, 56)
+    b.lineTo(x + 58, 56)
+    b.bezierCurveTo(x + 67, 56, x + 71, 49, x + 71, 38)
+    b.bezierCurveTo(x + 71, 26, x + 64, 19, x + 57, 17)
+    if (leg) {
+      b.lineTo(x + 69, 0)
+      b.lineTo(x + 61, 0)
+      b.lineTo(x + 48, 16)
+    } else b.lineTo(x + 53, 16)
+    b.lineTo(x + 16, 16)
+    b.lineTo(x + 16, 0)
+    b.closePath()
+    const hole = new T.Path()
+    hole.moveTo(x + 16, 24)
+    hole.lineTo(x + 46, 24)
+    hole.quadraticCurveTo(x + 54, 24, x + 54, 34)
+    hole.lineTo(x + 54, 45)
+    hole.quadraticCurveTo(x + 54, 51, x + 47, 51)
+    hole.lineTo(x + 16, 51)
+    hole.closePath()
+    b.holes.push(hole)
+  }
+  function round(x: number) {
+    const o = add(new T.Shape())
+    o.moveTo(x, 28)
+    o.bezierCurveTo(x, 48, x + 12, 56, x + 35, 56)
+    o.bezierCurveTo(x + 58, 56, x + 70, 48, x + 70, 28)
+    o.bezierCurveTo(x + 70, 10, x + 56, 0, x + 35, 0)
+    o.bezierCurveTo(x + 14, 0, x, 10, x, 28)
+    const inner = new T.Path()
+    inner.moveTo(x + 17, 14)
+    inner.bezierCurveTo(x + 17, 2, x + 53, 2, x + 53, 14)
+    inner.lineTo(x + 53, 39)
+    inner.bezierCurveTo(x + 53, 54, x + 17, 54, x + 17, 39)
+    inner.closePath()
+    o.holes.push(inner)
+  }
+  bowl(410, true)
+  round(510)
+  bowl(612, false)
+  round(708)
+  foot(810, 71)
+  add(
+    path([
+      914, 0, 914, 56, 984, 56, 984, 50, 930, 50, 930, 43, 984, 43, 984, 36, 930, 36, 930, 5.5, 984, 5.5,
+      984, 0,
+    ]),
+  )
+  const g = new T.ExtrudeGeometry(shapes, {
+    depth: 6.6,
+    bevelSize: 0.4,
+    bevelThickness: 0.4,
+    bevelSegments: 1,
+    curveSegments: 8,
+  })
+  g.center()
+  const size = g.boundingBox!.getSize(new T.Vector3())
+  return g.scale(1 / size.x, 1 / size.y, 1 / size.z)
 }

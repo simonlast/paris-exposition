@@ -79,7 +79,10 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
     if (folded && crest) arch.clampLength(0, 0.03)
     // The stem meets the bottom row of each atlas cell at (258, 17).
 
-    const stations = folded ? [0, 0.52, 1] : [0, 1]
+    // Keep both end rows on steep, rising inner fans. On this crown the
+    // shorter woody lateral takes the four interior rows saved here.
+    const direct = forkedLeader && !fine && p.y > 6.3 && tilt > 0.6
+    const stations = folded && !direct ? [0, 0.52, 1] : [0, 1]
     for (let j = 0; j < stations.length; j++) {
       const t = stations[j]
       const center = p.clone().addScaledVector(growth, t * size * 0.952)
@@ -320,13 +323,28 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
       const tilt = 0.235 + 0.12 * q + 0.125 * (1 - q / 8) + 0.25 * Math.sin(2.73 * q + form)
       const scale = 1.96 + 0.27 * Math.sin(q * 2.04) + 0.1 * (1 - q / 8)
       const roll = q * 1.35 + 0.53
-      // The long ascending leader carries a second splayed lateral.
-      // Spend four paired upper faces on a tapered shoot and its leaves.
+      if (forkedLeader && q === 2) {
+        // A shorter outward lateral breaks the shoulder below the tall leader.
+        // The second cluster sprouts partway up the same tapered twig.
+        p.lerp(top, 0.32)
+        const rise = tilt + 0.12
+        const shoot = p.clone().add(radial(a + 0.47, 1.3 * Math.cos(rise), 1.3 * Math.sin(rise)))
+        wood([p, shoot], [0.022, 0.006], 3)
+        spray(shoot, a + 0.54, tilt - 0.32, 0.77, 1, roll)
+        spray(p.lerp(shoot, 0.34), a + 0.39, tilt - 0.33, 0.76, 0, roll + 0.3)
+        continue
+      }
+      // The bent leader carries two staggered laterals. Both root on
+      // the tapered wood, with the longest plume at its terminal.
+      if (forkedLeader && q === 5) continue
       if (forkedLeader && q === 7) {
-        const shoot = p.clone().addScaledVector(radial(a, Math.cos(tilt), Math.sin(tilt)), 0.14 * scale)
+        p.copy(top).lerp(bole.at(-2)!, 0.108)
+        const pitch = tilt - 0.16
+        const shoot = p.clone().addScaledVector(radial(a + 0.03, Math.cos(pitch), Math.sin(pitch)), 0.37 * scale)
         wood([p, shoot], [0.019, 0.007], 3)
-        spray(shoot, a, tilt, scale * 0.85, 0, roll)
-        spray(p.lerp(shoot, 0.52), a - 1.01, tilt - 0.32, scale * 0.82, 0, roll + 1.55)
+        spray(shoot, a, tilt, scale * 0.781, 0, roll - 0.58)
+        spray(p.clone().lerp(shoot, 0.23), a + 1.57, tilt - 0.39, scale * 0.82, 0, roll + 0.63)
+        spray(p.lerp(shoot, 0.68), a - 1.01, tilt - 0.32, scale * 0.84, 0, roll + 1.55)
       } else spray(p, a, tilt, scale, 0, roll)
     }
   }

@@ -1,6 +1,7 @@
 import { renderStatic } from './renderer/staticBatches.ts'
 import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
+import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
@@ -71,7 +72,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     scan('concrete_floor_worn_001', 1),
     scan('asphalt_04', 1),
     image('sunflowers'),
-    loader.loadAsync('./photos/A47195.jpg'),
+    loader.loadAsync(acropoleURL),
     image('Marble006'),
     image('Marble006-roughness', false),
     image('SurfaceImperfections001', false),

@@ -10,6 +10,7 @@ import { deck, groundHeight, rad, places } from '../src/model.ts'
 const plate = matches.find((m) => m.id === 'A47195')
 const frame = new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(8.5, deck(0, acropoleZ), acropoleZ)
 const pane = new T.MeshStandardMaterial({ transparent: true })
+const paintedGlass = new T.MeshStandardMaterial()
 const meshes = []
 function put(shape, material, _color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
   const mesh = new T.Mesh(shape, material)
@@ -22,6 +23,7 @@ function put(shape, material, _color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) 
 }
 const shop = workshop(put, {
   opal: new T.MeshStandardMaterial(),
+  paintedGlass,
   glass: { acropole: { material: pane } },
 })
 shop.acropole()
@@ -330,10 +332,10 @@ test('L’ACROPOLE reads in the same direction from the street on both door leav
       [111.7, 0.341],
       [124.1, 0.634],
       [130, 0.46],
-      [136, 0.132],
+      [136, right ? 0.132 : 0.183],
       [145, 0.89],
       [146, 0.497],
-      [right ? 158 : 149, right ? 0.12 : 0.13],
+      [right ? 158 : 149, right ? 0.12 : 0.185],
     ]) {
       assert.ok(ink(u, v), 'missing wire at ' + [right, u, v])
     }
@@ -347,6 +349,9 @@ test('L’ACROPOLE reads in the same direction from the street on both door leav
       [101, 0.63],
       [118, 0.5],
       [146, 0.33],
+      // Daylight between the final feet and the lower rail.
+      [136, right ? 0.065 : 0.09],
+      [149, right ? 0.065 : 0.09],
     ]) {
       assert.ok(!ink(u, v), 'filled opening at ' + [right, u, v])
     }
@@ -364,7 +369,7 @@ test('The second O and all three E tips on each door are visible from the street
       [-694, 1609],
       [-599, 1613],
       [-613, 1586],
-      [-601, 1558],
+      [-601, 1562],
     ],
     [
       [1011, 1613],
@@ -390,5 +395,282 @@ test('The second O and all three E tips on each door are visible from the street
         )
       }
     }
+  }
+})
+
+test('A47195 · the rear vessel follows the October shoulder and rests on the ledge', () => {
+  const vessel = meshes.find((m) => m.geometry.name === 'Acropole rear vessel')
+  assert.ok(vessel)
+  const c = camera()
+  const ray = new T.Raycaster()
+  const opaque = meshes.filter((m) => m.material !== pane)
+  const delta = []
+  // Fixed scan, 8-bit luma <126 after 1.45 px Gaussian blur.
+  // Stay above the script. The foot shape and material are estimates.
+  for (const [v, a, b] of [
+    [1178, 981, 1005],
+    [1186, 981, 1005],
+    [1194, 978, 1009],
+    [1202, 974, 1011],
+    [1210, 974, 1013],
+    [1218, 974, 1014],
+  ]) {
+    const xs = []
+    for (let u = 965; u < 1025; u++) {
+      ray.setFromCamera(new T.Vector2((u + 0.5) / 760 - 1, 1 - (v + 0.5) / 1024), c)
+      if (ray.intersectObjects(opaque)[0]?.object === vessel) xs.push(u)
+    }
+    assert.ok(xs.length)
+    delta.push(xs[0] - a, xs.at(-1) - b)
+  }
+  const rms = Math.sqrt(delta.reduce((sum, d) => sum + d * d, 0) / delta.length)
+  assert.ok(rms < 4, 'Rear silhouette RMS ' + rms)
+  const bounds = new T.Box3().setFromObject(vessel)
+  const other = opaque.filter((m) => m !== vessel)
+  const p = bounds.getCenter(new T.Vector3())
+  p.y = bounds.min.y + 0.005
+  ray.set(p, new T.Vector3(0, -1, 0))
+  const { object, distance } = ray.intersectObjects(other)[0]
+  assert.ok(Math.abs(distance - 0.005) < 0.0001)
+  const top = new T.Box3().setFromObject(object)
+  assert.ok(Math.abs(top.max.y - deck(0, acropoleZ) - 1.491) < 0.0001)
+  bounds.max.y = bounds.min.y
+  assert.ok(top.expandByScalar(0.0001).containsBox(bounds))
+})
+
+test('A47195 · the pale right cheek turns forward from the inner post', () => {
+  const ray = new T.Raycaster()
+  const c = camera()
+  const opaque = meshes.filter((m) => m.material !== pane)
+  function depth(x, y) {
+    ray.setFromCamera(new T.Vector2((x + 0.5) / 760 - 1, 1 - (y + 0.5) / 1024), c)
+    return ray.intersectObjects(opaque)[0].point.x - 8.5
+  }
+  // Upper case only. Below the wire, the pale streak may include glare.
+  for (const y of [1115, 1155, 1170]) {
+    const post = depth(1034, y)
+    const inside = depth(1047, y)
+    const nose = depth(1056, y)
+    assert.ok(post > inside && inside - nose > 0.14)
+    assert.ok(nose > 1.6 && post < 2.3)
+  }
+})
+
+test('A47195 · the broad pale strip at left is a flat face of the rear case', () => {
+  const c = camera()
+  const ray = new T.Raycaster()
+  const opaque = meshes.filter((m) => m.material !== pane)
+  function hit(x) {
+    ray.setFromCamera(new T.Vector2((x + 0.5) / 760 - 1, 1 - 1155.5 / 1024), c)
+    return ray.intersectObjects(opaque)[0].point.x - 8.5
+  }
+  const centre = hit(527)
+  assert.ok(centre > 1.72 && centre < 2.03)
+  for (const x of [514, 542]) assert.ok(Math.abs(hit(x) - centre) < 0.01)
+  for (const x of [498, 564]) assert.ok(hit(x) - centre > 0.12)
+})
+
+test('Both rear display returns stand on the ledge and carry their heads', () => {
+  const c = camera()
+  const ray = new T.Raycaster()
+  const opaque = meshes.filter((m) => m.material !== pane)
+  for (const u of [527, 1049]) {
+    ray.setFromCamera(new T.Vector2((u + 0.5) / 760 - 1, 1 - 1155.5 / 1024), c)
+    const face = ray.intersectObjects(opaque)[0].object
+    const box = new T.Box3().setFromObject(face)
+    assert.ok(Math.abs(box.min.y - deck(0, acropoleZ) - 1.491) < 0.0001)
+    const others = opaque.filter((m) => m !== face)
+    for (const sign of [-1, 1]) {
+      const y = sign < 0 ? box.min.y : box.max.y
+      const p = box.getCenter(new T.Vector3())
+      p.y = y - sign * 0.005
+      ray.set(p, new T.Vector3(0, sign, 0))
+      const { object, distance } = ray.intersectObjects(others)[0]
+      assert.ok(Math.abs(distance - 0.005) < 0.0001)
+      const joint = box.clone()
+      joint.min.y = joint.max.y = y
+      assert.ok(new T.Box3().setFromObject(object).expandByScalar(0.0001).containsBox(joint))
+    }
+  }
+})
+
+test('A47195 · six folded painted lights keep the source orientation and rebate allowance', () => {
+  // Projected joints used in tools/acropole.py, not the smaller visible openings.
+  const top = [
+    [261, 777],
+    [432, 801],
+    [625, 800],
+    [761, 775],
+    [908, 799],
+    [1106, 798],
+    [1266, 773],
+  ]
+  const bottom = [
+    [261, 1050],
+    [432, 1059],
+    [625, 1059],
+    [761, 1049],
+    [908, 1059],
+    [1106, 1058],
+    [1266, 1048],
+  ]
+  const c = camera()
+  const lights = meshes.filter((m) => m.material === paintedGlass)
+  assert.equal(lights.length, 6)
+  for (const [i, mesh] of lights.entries()) {
+    const { position, uv } = mesh.geometry.attributes
+    for (let j = 0; j < 4; ++j) {
+      const p = mesh.localToWorld(new T.Vector3().fromBufferAttribute(position, j)).project(c)
+      const [x, y] = (j < 2 ? top : bottom)[i + (j % 2)]
+      assert.ok(
+        Math.hypot(760 * (1 + p.x) - x, 1024 * (1 - p.y) - y) < 1,
+        'Reproject painted glass after geometry or lens changes',
+      )
+      assert.ok(Math.abs(1920 * uv.getX(j) - 320 * i - (j % 2 ? 312 : 8)) < 0.001)
+      assert.ok(Math.abs(448 * uv.getY(j) - (j < 2 ? 440 : 8)) < 0.001)
+    }
+  }
+})
+
+test('A47195 head · metal strokes, counters and open terminals of L ACROPOLE', () => {
+  const letters = meshes.find((m) => m.geometry.name === 'L ACROPOLE')
+  const ray = new T.Raycaster()
+  const direction = new T.Vector3(0, 0, -1).transformDirection(letters.matrixWorld)
+  // Fixed stations across the 1090 px plate band, measured up from the
+  // sill. Check the solid mesh, including any accidental filled counters.
+  for (const [name, strokes, clear] of [
+    [
+      'L',
+      [
+        [118, 26],
+        [168, 3],
+      ],
+      [[145, 30]],
+    ],
+    [
+      'A',
+      [
+        [229, 23],
+        [263, 10],
+        [249, 54],
+      ],
+      [
+        [249, 21],
+        [250, 3],
+      ],
+    ],
+    [
+      'C',
+      [
+        [317, 24],
+        [375, 42],
+      ],
+      [
+        [345, 26],
+        [378, 28],
+      ],
+    ],
+    [
+      'R',
+      [
+        [418, 26],
+        [473, 6],
+      ],
+      [
+        [440, 36],
+        [440, 9],
+      ],
+    ],
+    [
+      'O',
+      [
+        [518, 28],
+        [570, 28],
+      ],
+      [[545, 20]],
+    ],
+    [
+      'P',
+      [
+        [619, 30],
+        [642, 20],
+      ],
+      [
+        [645, 38],
+        [674, 7],
+      ],
+    ],
+    [
+      'O',
+      [
+        [716, 28],
+        [770, 28],
+      ],
+      [[744, 30]],
+    ],
+    [
+      'L',
+      [
+        [817, 20],
+        [867, 3],
+      ],
+      [[861, 29]],
+    ],
+    [
+      'E',
+      [
+        [922, 26],
+        [971, 39],
+        [971, 53],
+        [971, 3],
+      ],
+      [
+        [971, 28],
+        [971, 46],
+      ],
+    ],
+  ])
+    for (const [expected, samples] of [
+      [true, strokes],
+      [false, clear],
+    ]) {
+      for (const [x, y] of samples) {
+        const pt = letters.localToWorld(new T.Vector3((x - 547.5) / 873.8, (y - 28) / 56.8, 1))
+        ray.set(pt, direction)
+        assert.equal(ray.intersectObject(letters).length > 0, expected, name + ' at ' + [x, y])
+      }
+    }
+})
+
+test('Both head leads turn clear of the lip and connect to the shop fittings', () => {
+  const leads = meshes.filter((m) => m.geometry.name === 'Acropole head lead')
+  assert.equal(leads.length, 2)
+  for (const lead of leads) {
+    const bvh = new MeshBVH(lead.geometry)
+    const inv = lead.matrixWorld.clone().invert()
+    const local = (m) => inv.clone().multiply(m.matrixWorld)
+    const hits = (m) => bvh.intersectsGeometry(m.geometry, local(m))
+    const contacts = meshes.filter(
+      (m) => m !== lead && m.position.y > deck(0, acropoleZ) + 0.7 && hits(m),
+    )
+    assert.ok(
+      contacts.some((m) => m.scale.y === 3.568),
+      'floating above tube',
+    )
+    assert.ok(
+      contacts.some((m) => m.scale.x === 0.012),
+      'missing ball',
+    )
+    assert.ok(
+      contacts.some((m) => m.scale.x === 0.041),
+      'missed retainer',
+    )
+    const lip = meshes.find((m) => m.scale.x === 3.582)
+    assert.ok(bvh.closestPointToGeometry(lip.geometry, local(lip)).distance > 0.002)
+    if (lead.geometry.boundingBox.min.y < 1)
+      assert.ok(
+        contacts.some((m) => m.scale.z === 0.098),
+        'missed lower retainer',
+      )
   }
 })
