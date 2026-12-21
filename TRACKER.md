@@ -36,6 +36,12 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [ ] Next distinct coverage. Fit [Place Clichy](research/atlas/clichy.md) from A45590 and the reverse A45571X. Check the station building behind it and reserve a September view for validation. Use a single representative of each near-duplicate sequence.
 - [ ] Cross-check the [Dumas](research/atlas/dumas.md) location with its neighbours. Test the 26° display cheeks without recutting the masonry. Keep the shop number separate from the provisional bay.
 
+### M90 · Moving through the expanded district
+
+- [x] Reproduce M89 on both approaches. Track all three routes under the unmodified M5 thresholds and independently compare the output against the uncropped scene. Recheck after each building addition.
+- [x] Avoid river captures hidden by the upper banks. Keep the first visible surface and every shop reflection. Warm plain shadow casters before the walk.
+- [ ] Finish investigating the main avenue, city startup and reverse DELZA timing. The improvement on the three approach routes does not settle these earlier failures.
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.

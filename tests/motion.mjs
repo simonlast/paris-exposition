@@ -39,6 +39,17 @@ const caseRoutes = [
   ['acropole', '1,5.68,-32.5,1.62,90,-6,0', 'd', 0],
   ['becker', '1,-5.35,24.6,1.62,-90,-6,0', 'd', 0],
 ]
+// Include the full bank crossing proof, grazing SIEGEL and a new
+// non-instanced shadow caster entering the garden during motion.
+const bankRoutes = [
+  ['porteWest', '0,-9.38,-174,1.62,180,15,0', 'w', 0],
+  ['clockWalk', '0,-22.15,-184,1.62,180,13,0', 'w', 0],
+  ['lambert', '0,8.75,165,1.62,0,-4,0', 'w', 0],
+]
+const suites = { canopy: treeRoutes, cases: caseRoutes, banks: bankRoutes }
+const selected = Object.entries(suites).find(
+  ([suite, rows]) => route === suite || rows.some(([name]) => name === route),
+)
 const emulated = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
 const server = process.env.SITE_URL
   ? null
@@ -57,33 +68,31 @@ const results = [],
 try {
   for (const pixels of sweep ? [1600000, 0, 2880 * 1864] : [0]) {
     for (const [name, pose, key, turn] of [
-      ...(route === 'canopy' || treeRoutes.some(([name]) => name === route)
-        ? treeRoutes
-        : route === 'cases' || caseRoutes.some(([name]) => name === route)
-          ? caseRoutes
-          : [
-              ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
-              ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
-              ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
-              ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
-              // Sweep past the new shop on the avenue. Shift+A and the
-              // captured look drag trace 100° of a 9.63 m radius arc.
-              ...(route === 'herbst' ? [['herbst', '0,6.23,28.43,1.62,40,1,0', 'a', 0]] : []),
-              // Cross three gallery bays with the carved canopies overhead.
-              ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
-              ...(route === 'pomoneClimb'
-                ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
-                : []),
-              ...(route === 'pomoneDescend'
-                ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
-                : []),
-              ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
-              ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
-              ['river', '0,-103,10,7,92,-8,1', 'w', 190],
-              ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
-            ]),
+      ...(selected
+        ? selected[1]
+        : [
+            ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
+            ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
+            ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
+            ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+            // Sweep past the new shop on the avenue. Shift+A and the
+            // captured look drag trace 100° of a 9.63 m radius arc.
+            ...(route === 'herbst' ? [['herbst', '0,6.23,28.43,1.62,40,1,0', 'a', 0]] : []),
+            // Cross three gallery bays with the carved canopies overhead.
+            ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
+            ...(route === 'pomoneClimb'
+              ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
+              : []),
+            ...(route === 'pomoneDescend'
+              ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
+              : []),
+            ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
+            ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
+            ['river', '0,-103,10,7,92,-8,1', 'w', 190],
+            ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
+          ]),
     ]) {
-      if (route && route !== 'canopy' && route !== 'cases' && name !== route) continue
+      if (route && selected?.[0] !== route && name !== route) continue
       const page = await browser.newPage(
         headed ? { viewport: null } : { viewport: emulated, deviceScaleFactor: 2 },
       )

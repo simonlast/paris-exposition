@@ -379,7 +379,7 @@ test('SIEGEL · both opaque linings block every rejected corner past the near pl
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
   let skipped = 0
   for (let i = 0; i < 512; i++) {
-    eye.position.copy(centre).add(new T.Vector3(1.39 + 25 * rnd() ** 2, 8 * rnd() - 4, 72 * rnd() - 36))
+    eye.position.copy(centre).add(new T.Vector3(0.025 + 25 * rnd() ** 2, 8 * rnd() - 4, 72 * rnd() - 36))
     eye.near = 0.02 + 0.39 * rnd()
     eye.lookAt(centre)
     eye.rotateY(rnd() - 0.5)
@@ -397,6 +397,11 @@ test('SIEGEL · both opaque linings block every rejected corner past the near pl
       }
   }
   assert.ok(skipped > 50)
+  eye.near = 0.12
+  eye.position.set(-9.38, 1.62, -174)
+  eye.lookAt(centre)
+  eye.updateMatrixWorld()
+  assert.ok(behindJamb(eye, pane), 'Grazing sightline through the western gate')
   eye.position.set(15.9, 2.5, 0)
   eye.lookAt(centre)
   eye.updateMatrixWorld()

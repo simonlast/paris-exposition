@@ -15,7 +15,7 @@ import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { riverSurface } from './renderer/river'
-import { reflectCamera, riverBehindDeck } from './renderer/riverCamera'
+import { reflectCamera, riverBehindBank, riverBehindDeck } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
@@ -244,6 +244,7 @@ export async function world(
     if (
       (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
       frustum.intersectsBox(river) &&
+      !riverBehindBank(camera) &&
       !riverBehindDeck(camera, true) &&
       reflectCamera(camera, reflection)
     ) {

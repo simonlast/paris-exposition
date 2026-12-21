@@ -1,4 +1,4 @@
-import { skew, drift, railOffset } from '../bridgeSurvey'
+import { skew, drift, railOffset, waterPlane } from '../bridgeSurvey'
 import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
@@ -245,7 +245,7 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   mirror.depthTexture = new T.DepthTexture(640, 384)
   const reflection = new T.PerspectiveCamera()
   const water = new T.Mesh(
-    new T.PlaneGeometry(3200, 440),
+    new T.PlaneGeometry(2 * waterPlane.halfLength, 2 * waterPlane.halfWidth),
     new T.ShaderMaterial({
       uniforms: {
         ...air.uniforms,
@@ -269,7 +269,7 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   water.renderOrder = 1
   water.rotation.order = 'YXZ'
   water.rotation.x = -Math.PI / 2
-  water.rotation.y = Math.atan(0.1)
+  water.rotation.y = Math.atan(waterPlane.gradient)
   water.position.y = waterLevel
   scene.add(water)
   return { water, mirror, reflection }

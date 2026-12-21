@@ -29,8 +29,8 @@ const server = await createServer({
         if (id.endsWith('/src/streetMaterials.ts'))
           return source
             .replace(
-              '!behindDelzaReturn(eye, bounds)',
-              'window.transomVisible = (!window.maskEnabled || !behindDelzaReturn(eye, bounds))',
+              'hidden: behindDelzaReturn,',
+              'hidden: (eye,bounds) => !(window.transomVisible = !window.maskEnabled || !behindDelzaReturn(eye,bounds)),',
             )
             .replace(
               'if (rect === null) {',
@@ -50,6 +50,7 @@ const server = await createServer({
             .replace('clipped = true', 'clipped = true;window.castSkips++')
         if (id.endsWith('/src/world.ts'))
           return source
+            .replace('!riverBehindBank(camera)', '(!window.maskEnabled || !riverBehindBank(camera))')
             .replace(
               '!riverBehindDeck(camera, true)',
               '(!window.maskEnabled || !riverBehindDeck(camera, true))',
@@ -85,6 +86,11 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<canvas style="width:1440px;height:900px"></canvas>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'visibility.html')
+  const inland = [
+    { x: -9.38, y: 1.62, z: -174, yaw: 180, pitch: 15 },
+    { x: -22.15, y: 1.62, z: -170, yaw: 180, pitch: 13 },
+    { x: 8.75, y: 1.62, z: 149, yaw: 0, pitch: -4 },
+  ]
   const cams = [
     { x: 17.1, y: 1.72, z: -10.5, yaw: -44, pitch: 3 },
     { x: 18.1, y: 1.72, z: -23, yaw: -154, pitch: 7 },
@@ -93,6 +99,7 @@ try {
     ...[21, 14, 4, 0, -4, -14, -21].map((z) => ({ x: 0, y: 1.72, z, yaw: 0, pitch: 4 })),
     ...[3, -3, 5, -5].map((x) => ({ x, y: 1.72, z: 4, yaw: 180, pitch: -6 })),
     ...[-7.9, 4.7].map((x) => ({ x, y: 1.72, z: 0, yaw: 60, pitch: -3 })),
+    ...inland,
     // Oblique reveals, through the glass and either side of the inner
     // and outer mirror plane cutoffs. Keep all existing full-frame views.
     { x: -7.4, y: 1.72, z: 24, yaw: -75, pitch: 4 },
@@ -251,6 +258,11 @@ try {
     'occluded',
   )
   const rear = (camera) => results.find((r) => r.camera === camera && r.pass === 'views')?.rear
+  for (const { x, z, yaw } of inland) {
+    const key = [x, z, yaw].join(',')
+    assert.ok(results.find((r) => r.camera === key && r.pass === 'views')?.riverSaved, key)
+  }
+  assert.equal(rear('-9.38,-174,180'), 'occluded')
   assert.equal(rear('-7.4,24,-75'), 'occluded')
   assert.equal(rear('-4.6,8,-155'), 'occluded')
   assert.equal(rear('-7.5,19.5,-117'), 'visible')

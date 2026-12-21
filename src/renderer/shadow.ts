@@ -10,31 +10,44 @@ const street = 48,
   aerial = 192
 const fadeEnd = 38 / (2 * street)
 
-// compileAsync on the colour scene omits Three's shadow materials. An
-// instanced relief can first enter the sun's frustum mid-stride. Prepare
-// one representative per depth shader with the real geometry and lights.
+// Three copies the colour map onto the depth draw. Opaque solid casters
+// don't sample it. Match this hook when preparing the programs below.
+const omitOpaqueMap: T.Mesh['onBeforeShadow'] = (_renderer, _scene, _eye, _sun, _geometry, depth) => {
+  if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash) depth.map = null
+}
+
+// compileAsync on the colour scene omits Three's shadow materials. Both
+// ordinary and instanced casters can first enter the sun's frustum during
+// a walk. Prepare one representative per depth shader with the real lights.
 // The temporary meshes share attributes, never enter the scene or draw.
 export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
   const variants = new Set<string>()
   const group = new T.Group()
   scene.traverse((mesh) => {
-    if (!(mesh instanceof T.InstancedMesh) || !mesh.castShadow) return
+    if (!(mesh instanceof T.Mesh) || !mesh.castShadow) return
     const m = mesh.material
     if (!(m instanceof T.MeshStandardMaterial)) return
+    const instanced = mesh instanceof T.InstancedMesh
     const side =
       m.shadowSide ??
       (m.side === T.DoubleSide ? T.DoubleSide : m.side === T.BackSide ? T.FrontSide : T.BackSide)
     const alphaTest = m.alphaToCoverage ? 0.5 : m.alphaTest
+    const map = mesh.onBeforeShadow === omitOpaqueMap && !alphaTest ? null : m.map
     const key = [
       side,
-      !!mesh.instanceColor,
-      !!m.map,
+      instanced,
+      instanced && !!mesh.instanceColor,
+      !!map,
       !!alphaTest,
       mesh.geometry.hasAttribute('normal'),
     ].join('/')
     if (variants.has(key)) return
     variants.add(key)
-    const depth = new T.MeshDepthMaterial({ side, map: m.map, alphaTest })
+    const depth = new T.MeshDepthMaterial({ side, map, alphaTest })
+    if (!instanced) {
+      group.add(new T.Mesh(mesh.geometry, depth))
+      return
+    }
     const representative = new T.InstancedMesh(mesh.geometry, depth, 0)
     representative.instanceColor = mesh.instanceColor
     group.add(representative)
@@ -103,19 +116,13 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
   const bound = new Set<T.Material>()
   scene.traverse((mesh) => {
     if (!(mesh instanceof T.Mesh)) return
-    // Three copies a colour map onto each depth draw. For opaque, solid
-    // casters it has no effect and otherwise creates a mapped depth shader
-    // the first time these faces enter the moving shadow frustum.
     if (
       mesh.castShadow &&
       !(mesh instanceof T.InstancedMesh) &&
       !mesh.customDepthMaterial &&
       mesh.onBeforeShadow === T.Object3D.prototype.onBeforeShadow
     ) {
-      mesh.onBeforeShadow = (_renderer, _scene, _eye, _sun, _geometry, depth) => {
-        if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash)
-          depth.map = null
-      }
+      mesh.onBeforeShadow = omitOpaqueMap
     }
     if (!mesh.receiveShadow) return
     const mat = mesh.material

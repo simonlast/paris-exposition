@@ -9,8 +9,12 @@ import { reflectedGround } from '../ground.ts'
 export function behindJamb(eye: T.PerspectiveCamera, pane: T.Box3) {
   const { min: a, max: b } = pane,
     p = eye.position
-  const t = 1.4 / (p.x - a.x)
-  if (t >= 1 || t <= 0) return false
+  // At very shallow angles even an eye inside the depth of the reveal
+  // can be behind its side. Test up to 1.4 m
+  // from the glass. The lining extends 231.5 mm behind the pane.
+  const depth = p.x - a.x
+  if (depth <= 0) return false
+  const t = Math.min(0.9, 1.4 / depth)
   // 31 mm local offset of the pane from the shop axis. The stone
   // faces are 0.981 and 1.011 pane widths away. Round outward.
   const centre = (a.z + b.z) * 0.5,

@@ -3,6 +3,8 @@
 // The ordinary station pitch is independent of clear span and masonry.
 // Reference surface in the reconstruction. Actual levels varied.
 export const waterLevel = -8
+// Full rectangle, including the parts buried below the bank masonry.
+export const waterPlane = { halfLength: 1600, halfWidth: 220, gradient: 0.1 }
 // Origin and signed normalized coordinate scale of the two western figures.
 export const seineFrame = { x: -21, y: 0, z: 2.2, scale: 5.25 }
 // Southern bank coordinate along the straight wall. Start of the

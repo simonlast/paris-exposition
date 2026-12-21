@@ -7,6 +7,7 @@ import {
   deckHidesBox,
   deckOcclusionHeight,
   crownHeight,
+  riverBehindBank,
   riverBehindDeck,
   reflectCamera,
   waterLevel,
@@ -322,4 +323,30 @@ test('Seine · retain the mirror for a partial view of the Concorde bend', () =>
     assert.ok(Math.max(Math.abs(uv.x), Math.abs(uv.y), Math.abs(uv.z)) < 1)
     assert.equal(riverBehindDeck(eye, true), false)
   }
+})
+
+test('Seine · bank culling respects the bend, near plane, flight and upper quay limits', () => {
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  for (const [x, y, z, hidden] of [
+    [-9.38, 1.62, -174, true],
+    [-22.15, 1.62, -170, true],
+    [8.75, 1.62, 149, true],
+    [0, 1.62, 95, false],
+    [0, 9, -164, false],
+    [0, -0.5, -180, false],
+    [250, 1.62, 164, false],
+    [10, 1.62, 1500, false],
+    [1700, 1.62, -378, false],
+    [-88, 7, 11, false],
+  ]) {
+    eye.position.set(x, y, z)
+    eye.updateMatrixWorld()
+    assert.equal(riverBehindBank(eye), hidden, [x, y, z].join(','))
+  }
+  eye.position.set(0, 1.62, 169)
+  eye.rotation.x = -Math.PI / 4
+  eye.updateMatrixWorld()
+  eye.near = 1.5
+  eye.updateProjectionMatrix()
+  assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
 })

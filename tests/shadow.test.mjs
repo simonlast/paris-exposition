@@ -1,9 +1,51 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { streetShadows } from '../src/renderer/shadow.ts'
+import { prepareCasterPrograms, streetShadows } from '../src/renderer/shadow.ts'
 import { sunAt } from '../src/renderer/sky.ts'
 import { matches } from '../src/matches.ts'
+
+test('Lambert · prepare ordinary and instanced depth variants once, including off-camera casters', async () => {
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera()
+  const shape = new T.BoxGeometry()
+  const solid = new T.MeshStandardMaterial()
+  const map = new T.Texture()
+  const mapped = new T.MeshStandardMaterial({ map })
+  const cutout = new T.MeshStandardMaterial({ map, alphaToCoverage: true })
+  const distant = new T.Mesh(shape, mapped)
+  distant.position.z = 100
+  scene.add(
+    new T.InstancedMesh(shape, solid, 1),
+    distant,
+    new T.Mesh(shape, solid),
+    new T.Mesh(shape, cutout),
+  )
+  for (const mesh of scene.children) mesh.castShadow = true
+  scene.add(new T.Mesh(shape, new T.MeshStandardMaterial({ side: T.DoubleSide })))
+  streetShadows(scene, new T.DirectionalLight())
+  const original = scene.children.slice()
+  const renderer = {
+    async compileAsync(group, eye, lights) {
+      assert.equal(eye, camera)
+      assert.equal(lights, scene)
+      return group.children
+    },
+  }
+  const variants = await prepareCasterPrograms(renderer, scene, camera)
+  assert.equal(variants.length, 3)
+  for (const mesh of variants) {
+    assert.equal(mesh.geometry, shape)
+    assert.ok(mesh.material instanceof T.MeshDepthMaterial)
+    assert.equal(mesh.material.side, T.BackSide)
+  }
+  const plain = variants.filter((mesh) => !mesh.isInstancedMesh)
+  assert.equal(plain.length, 2)
+  assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0).material.map, null)
+  assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0.5).material.map, map)
+  assert.equal(mapped.map, map)
+  assert.deepEqual(scene.children, original)
+})
 
 function fixture(size) {
   const scene = new T.Scene()

@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { station, transverse, waterLevel } from '../bridgeSurvey.ts'
+import { eastApron, northApron } from '../model.ts'
+import { southTurn, station, transverse, waterLevel, waterPlane } from '../bridgeSurvey.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
@@ -39,6 +40,38 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   m[10] = clip.z + 1
   m[14] = clip.w
   inv.copy(proj).invert()
+  return true
+}
+
+// Project the entire flat water mesh onto the top of the nearer bank.
+// Every ray from the eye crosses y=0 at the same fraction t. Its footprint
+// there is a scaled rectangle in bank coordinates, even for a cropped lens.
+// Reject only if that whole rectangle lies on a single solid upper slab.
+// See landscape.ts. Clearance covers the rounded survey bearing and seams.
+const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
+export function riverBehindBank(eye: T.PerspectiveCamera) {
+  const { x, y, z } = eye.position
+  if (y <= eye.near || y > 30) return false
+  const { halfLength, halfWidth, gradient } = waterPlane
+  const bank = (z + gradient * x) * bankScale
+  const side = Math.sign(bank)
+  const t = y / (y - waterLevel)
+  const end = (x - gradient * z) * bankScale * (1 - t) + side * 56 * gradient * bankScale
+  const inland = Math.abs(bank) * (1 - t) - 56 * bankScale
+  const reach = halfLength * t
+  const edge = side < 0 ? northApron.back : eastApron.back
+  if (
+    inland - halfWidth * t <= edge + 0.05 ||
+    inland + halfWidth * t >= 1201 ||
+    Math.abs(end) + reach >= 1599 ||
+    (side > 0 && end + reach >= southTurn - 0.05)
+  )
+    return false
+  // A near plane cutting into the pavement can see through the top face.
+  for (let i = 0; i < 4; i++) {
+    const near = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).unproject(eye)
+    if (!(near.y > 0.05)) return false
+  }
   return true
 }
 

@@ -1,4 +1,5 @@
-import { southTurn } from '../src/bridgeSurvey.ts'
+import { riverBehindBank, waterLevel } from '../src/renderer/riverCamera.ts'
+import { southTurn, waterPlane } from '../src/bridgeSurvey.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
@@ -8,6 +9,7 @@ export function checkBankShadows(scene, openings) {
     [-68, 52.8],
     [-140, 85.77],
   ])
+  checkBankCoverage(scene)
   const slabs = []
   const m = new T.Matrix4(),
     size = new T.Vector3()
@@ -74,4 +76,54 @@ export function checkBankShadows(scene, openings) {
       )
     }
   }
+}
+
+// Verify the analytic rejection against the assembled opaque slabs. Four
+// water corners contained in one transformed box cover the entire footprint.
+function checkBankCoverage(scene) {
+  const solids = []
+  const m = new T.Matrix4()
+  for (const mesh of scene.children) {
+    if (
+      !mesh.isInstancedMesh ||
+      mesh.geometry.type !== 'BoxGeometry' ||
+      mesh.material.transparent ||
+      !mesh.material.depthWrite
+    )
+      continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      if (new T.Vector3().setFromMatrixScale(m).z > 1000) solids.push(m.clone().invert())
+    }
+  }
+  const { halfLength, halfWidth, gradient } = waterPlane
+  const corners = []
+  for (const u of [-halfLength, halfLength])
+    for (const v of [-halfWidth, halfWidth])
+      corners.push(
+        new T.Vector3(u, waterLevel, v).applyAxisAngle(new T.Vector3(0, 1, 0), Math.atan(gradient)),
+      )
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  let rejected = 0
+  for (const x of [-750, -20, 8, 104, 260])
+    for (const z of [-500, -177, -142, -103, 103, 141, 169, 200, 500])
+      for (const y of [0.9, 1.62, 2, 9]) {
+        eye.position.set(x, y, z)
+        eye.updateMatrixWorld()
+        if (!riverBehindBank(eye)) continue
+        rejected++
+        assert.ok(
+          solids.some((inv) =>
+            corners.every((corner) => {
+              const p = eye.position
+                .clone()
+                .lerp(corner, y / (y - waterLevel))
+                .applyMatrix4(inv)
+              return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 1e-5
+            }),
+          ),
+          'Missing solid bank ' + [x, y, z],
+        )
+      }
+  assert.ok(rejected > 30)
 }
