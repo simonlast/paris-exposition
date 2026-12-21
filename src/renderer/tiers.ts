@@ -96,6 +96,8 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       d = vertex(index[i + 2])
     if (a !== b && b !== d && a !== d) tris.push(a, b, d)
   }
+  // Skip a tier that saves little.
+  if (!tris.length || tris.length >= index.length * 0.75) return
   const out = new T.BufferGeometry()
   out.setAttribute('position', new T.Float32BufferAttribute(P, 3))
   out.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 4, true))
@@ -146,13 +148,8 @@ export class Tiers extends T.LOD {
     const full = shape.index!.count
     const shapes = [shape]
     for (const cell of cells.slice(1)) {
-      const next = simplify(shapes[shapes.length - 1], cell, size)
-      // Skip a tier that saves little.
-      shapes.push(
-        next.index!.count < shapes[shapes.length - 1].index!.count * 0.75 && next.index!.count > 0
-          ? next
-          : shapes[shapes.length - 1],
-      )
+      const last = shapes[shapes.length - 1]
+      shapes.push(simplify(last, cell, size) ?? last)
     }
     if (!shape.boundingSphere) shape.computeBoundingSphere()
     const n = matrix.length
