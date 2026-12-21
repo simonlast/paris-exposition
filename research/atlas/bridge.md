@@ -55,3 +55,7 @@ Use [the two sitters](../bridge-survey/cartouche/nymphs.md) for the downstream g
 The [raised collars and aft return](../bridge-survey/cartouche/apron.md#raised-oar-collars-and-the-aft-turn) use four paired centres. The additional three continue their section over the measured blades. The ridges, undersides of the curls and triangular recess still require review at lower angles. Colour and finish in the modern views may reflect later cleaning.
 
 [Pleyel](pleyel.md) links the completed May elevation to the avenue. [Quay measurements](../reviews/M79-quay.md) distinguish the unfinished April view, including the sixth transom whose tenant remains unknown.
+
+### Southeast passage and the opposing shop
+
+The [southern crest survey](../bridge-survey/herbst/README.md) compares eight points in Rol 750 with the northern half and the aperture reflected by Pleyel. The working centre of the passage moves about 2 m north relative to the initial model. Other offsets grow towards the south. Cross-check both end conditions and preserve the measured shop fronts when resecting this run. The measured stations do not establish the merchandise in each opening.

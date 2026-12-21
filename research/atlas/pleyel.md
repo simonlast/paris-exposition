@@ -15,3 +15,7 @@ S4’s avenue face has the broad crossbar, narrow right-hand door and a dark pla
 The card below the near corner of the [museum photograph](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg) reads *Piano PLEYEL / modèle / RUHLMANN*. A [period description by G. Rémon reproduced here](https://www.lieveverbeeck.eu/Pleyel_Expositions_1887-1930.htm) describes a small grand in waxed rosewood. Several instruments were associated with the shop. The differently oriented keyboard in the Esther view is insufficient evidence for adding a diamond pattern to this case. The stage, two small papers, hinge, angled sides, feet and central pedal support are distinct in the Maciet view. The unseen waist, precise wood figure, finish, hidden structure, rear room and exact paper positions are estimates. Leave the papers unlettered.
 
 [Registration and light](../reviews/M79.md#the-avenue-window) · [Grille survey](../reviews/M79-inset.md#s3-grille-and-circular-fitting)
+
+### Opposite the main glass
+
+[René Herbst in two reflections](../bridge-survey/herbst/README.md) identifies a likely shop axis near Z +21.2 m on the avenue face opposite Pleyel. The existing masonry occupies that space. Keep the reversed characters as ray controls for the southeast row. Use the direct photograph to identify the real sign and display. Colour, polarity, exact aperture width, and the adjoining shop remain uncertain.

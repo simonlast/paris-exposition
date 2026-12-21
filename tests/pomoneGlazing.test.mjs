@@ -1283,12 +1283,43 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   const { data, width, height } = PNG.sync.read(
     readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
   )
+  // From the landing the cast rays must hit the cut itself. The
+  // October station instead sees the bevel overlap the return.
+  const eye = hall.localToWorld(new T.Vector3(1.5, 3.04, 8.6))
+  assert.ok(walkable(eye.x, eye.z) && Math.abs(eye.y - groundHeight(eye.x, eye.z) - 1.62) < 1e-4)
+  for (const f of [0.1, 0.5, 0.9]) {
+    const point = tip.clone().lerp(join, f)
+    const x = Math.floor(548 + ((onCut(point) - 2 * 2.94 + 10.53152) * 210) / 2.45)
+    assert.ok(x >= 547 && x <= 549)
+    for (const h of [2.31, 2.62, 2.75, 3.64, 3.92, 4.49, 3.52]) {
+      point.y = h
+      ray.set(eye, hall.localToWorld(point.clone()).sub(eye).normalize())
+      const first = ray.intersectObjects(hall.children)[0]
+      assert.ok(first.object === wall && first.face.normal.z < -0.5)
+      assert.equal(attr.getW(first.instanceId), bevel.cut)
+      const y = Math.floor(((6.14 - h) * height) / 4.48)
+      let peak = 0
+      for (let j = y - 2; j <= y + 2; j++)
+        peak = Math.max(peak, 2 * (255 - data[4 * (j * width + x) + 3]))
+      assert.equal(peak > 120, h !== 3.52, 'paint on the cut ' + [x, h, peak])
+    }
+  }
   let accents = 0
   for (let i = 0; i < data.length; i += 4) if (data[i] > 150) accents++
   assert.ok(
     accents > 0.035 * width * height && accents < 0.085 * width * height,
     'sparse painted accents',
   )
+  // The fitted lower end with both positive outward axes is unique.
+  // Its separate painting stops at the dark landing band.
+  const easternFaces = []
+  for (let i = 0; i < wall.count; i++) {
+    if (attr.getZ(i) <= 1 || attr.getW(i) > 0) continue
+    wall.getMatrixAt(i, matrix)
+    const normal = new T.Vector3(1, 0, 0).transformDirection(matrix)
+    if (normal.x > 0.5 && normal.z > 0.5) easternFaces.push(i)
+  }
+  assert.equal(easternFaces.length, 1)
   function mark(x, y, expected = true) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const first = ray.intersectObjects(hall.children)[0]
@@ -1317,6 +1348,24 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     const cut = wrap && first.face.normal.z < -0.5 && attr.getW(first.instanceId) < 0
     const turn = wrap && (first.face.normal.x > 0.5 || cut)
     const fitted = attr.getZ(first.instanceId) > 1
+    if (first.instanceId === easternFaces[0]) {
+      assert.ok(first.face.normal.x > 0.5)
+      // The 35 mm station tolerance becomes two pixels along the
+      // long dimension and six across the short dimension.
+      const hit = p.clone().applyMatrix4(matrix.clone().invert())
+      const u = Math.floor(318 + 258 * (0.5 - hit.y))
+      const v = Math.floor(240 + 178 * (0.5 - hit.z))
+      if (expected === 'trail' || expected === 'interval') {
+        const value = data[4 * (v * width + u) + 1]
+        assert.equal(value > 150, expected === 'trail', 'east trail at ' + [x, y, value])
+        return p.y
+      }
+      let peak = 0
+      for (let i = -2; i <= 2; i++)
+        for (let j = -6; j <= 6; j++) peak = Math.max(peak, data[4 * ((v + j) * width + u + i) + 1])
+      assert.equal(peak > 150, expected, 'east stair bevel at ' + [x, y] + ' ' + peak)
+      return p.y
+    }
     if (fitted && first.face.normal.x < -0.5 && n.z > 0.99 && attr.getW(first.instanceId) < 0) {
       const hit = p.clone().applyMatrix4(matrix.clone().invert())
       const u = 290 + 236 * (0.5 - hit.y),
@@ -1336,12 +1385,12 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     let phase = attr.getX(first.instanceId)
     if (breast) phase = 1 + attr.getW(first.instanceId)
     else if (attr.getZ(first.instanceId) === -4) phase = -0.39
-    if (cut) phase = attr.getW(first.instanceId)
+    if (cut) phase = attr.getW(first.instanceId) - 2 * pitch
     if (useSidePhase) phase = -attr.getW(first.instanceId)
     const scale = east ? 2.94 / attr.getW(first.instanceId) : 1
     const ySheet = turn ? p.y - 0.051 : east ? p.y * scale + 0.052 : p.y
     const diagonal = turn && !cut && attr.getW(first.instanceId) < 0
-    const side = turn && !cut && !diagonal
+    const side = turn && !diagonal
     const station = (p.x * n.z - p.z * n.x) * scale + phase
     const u = side
       ? (548 + (210 * (station + 10.53152)) / 2.45) / width
@@ -1417,8 +1466,6 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [437, 1129],
     [401, 1198],
     [446, 1199],
-    [462, 1195],
-    [464, 1211],
     [443, 1259],
     [405, 1293],
     [418, 1354],
@@ -1431,10 +1478,59 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [406, 1172],
     [437, 1219],
     [448, 1220],
-    [459, 1224],
     [441, 1316],
   ])
     assert.ok(westSalon(x, y) < 30, 'spurious west salon mark at ' + [x, y])
+  // The gallery-side run is interrupted by the west tower near x450.
+  // The last two dots and the gap land on its outer bevel.
+  function outerWest(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit.object === wall && attr.getZ(hit.instanceId) === -6 && hit.face.normal.z > 0.5)
+    wall.getMatrixAt(hit.instanceId, matrix)
+    const local = hall.worldToLocal(hit.point).applyMatrix4(matrix.invert())
+    const u = Math.floor(208 + 94 * (0.5 + local.x))
+    const v = Math.floor(236 + 186 * (0.5 - local.y))
+    return data[4 * (v * width + u) + 1]
+  }
+  for (const [x, y] of [
+    [462, 1195],
+    [464, 1211],
+    [469, 1234],
+    [460, 1063],
+    [465, 1405],
+  ])
+    assert.ok(outerWest(x, y) > 120, 'missing west bevel mark at ' + [x, y])
+  for (const [x, y] of [
+    [459, 1224],
+    [477, 1207],
+    [451, 1390],
+  ])
+    assert.ok(outerWest(x, y) < 30, 'spurious west bevel mark at ' + [x, y] + ' ' + outerWest(x, y))
+  // Strips away from the cornices in the two October photographs.
+  // The nearest surface changes from a diagonal to sky or a more
+  // distant face at both ends of every tier. Allow 4 native pixels.
+  for (const [x, y] of [
+    [449, 1155],
+    [492, 866],
+    [532, 782],
+    [1936, 1155],
+    [1931, 866],
+    [1930, 720],
+  ]) {
+    const s = Math.sign(x - 1280)
+    for (const offset of [-4, 4]) {
+      ray.setFromCamera(new T.Vector2((x + s * offset) / 1280 - 1, 1 - y / 950), camera)
+      const hit = ray.intersectObjects(hall.children)[0]
+      let outer = false
+      if (hit?.object === wall) {
+        wall.getMatrixAt(hit.instanceId, matrix)
+        const n = hit.face.normal.clone().transformDirection(matrix)
+        outer = s * n.x > 0.4 && n.z > 0.4
+      }
+      assert.equal(outer, offset < 0, 'tower outline at ' + [x, y, offset])
+    }
+  }
   // The upper west marks occupy a single bevel. Project into its
   // local box, including the gaps where the generic dark fan used to be.
   assert.equal(
@@ -1467,13 +1563,32 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [830, 804],
   ])
     assert.ok(upperWest(x, y) < 5)
-  const pitch = mark(1886, 1020) - mark(1887, 1406)
+  // The old lower control at y1406 is pale in both exposures.
+  // At x1887 both instead have a dark peak at y1419–1420.
+  // Keep the physical baseline and check the two dark ridges separately.
+  const pair = mark(1887, 1019) - mark(1887, 1419)
+  assert.ok(Math.abs(pair - 3.13) < 0.03)
+  const pitch = mark(1886, 1020) - mark(1887, 1406, false)
   assert.ok(Math.abs(pitch - 3.03) < 0.05)
   // Check the upper and lower diagonal independently. The two
   // historical controls above also constrain the physical bay height.
   mark(1899, 999)
   mark(1886, 1420)
   mark(1901, 1396)
+  // The upper and lower fans are clipped by the outer edge.
+  // Keep the isolated dashes and the opening left of the column.
+  mark(1912, 1097)
+  // Read the actual centres and intervals along the almost straight
+  // trail. The gaps must stay open across all fourteen dashes.
+  for (let i = 0; i <= 26; i++)
+    mark(1882 + (32 * i) / 26, 1108 + (117 * i) / 26, i % 2 === 0 ? 'trail' : 'interval')
+  mark(1916, 1249)
+  mark(1858, 1288)
+  mark(1877, 1325)
+  mark(1860, 1100, false)
+  mark(1873, 1125, false)
+  mark(1874, 1209, false)
+  mark(1881, 1259, false)
   mark(760, 1102)
   mark(1655, 1213)
   // The upper step and lower angle on both window breasts.
@@ -1614,6 +1729,7 @@ test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
   const rows = []
   const profile = new T.Box3().setFromBufferAttribute(wall.geometry.attributes.position)
   const lips = []
+  const stairLips = []
   let heads = 0,
     jambs = 0
   for (let i = 0; i < wall.count; i++) {
@@ -1624,13 +1740,23 @@ test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
     if (mode === 0) continue
     if (mode < 0) {
       assert.equal(attr.getZ(i), 0)
-      assert.equal(attr.getW(i), Math.fround(p.y > 9 ? 0.68 : 0.93))
       const n = -mode
       assert.ok(Number.isInteger(n) && Math.abs(attr.getX(i) * n - size.x) < 1e-5)
       assert.ok(Math.abs(attr.getX(i) - 0.099) < 0.003)
       assert.ok(size.y >= 0.052 && size.y < 0.075)
-      rows.push(n)
-      lips.push({ n, box: profile.clone().applyMatrix4(m) })
+      // Diagonal stair rows end at posts, never at an axis-aligned strip.
+      if (Math.abs(m.elements[2]) > 0.1 && Math.abs(m.elements[0]) > 0.1) {
+        assert.equal(attr.getW(i), Math.fround(0.56))
+        const height = [6.14, 7.28, 8.4].find((t) => Math.abs(p.y - t) < 0.12)
+        assert.ok(height && p.z > 8 && Math.abs(p.x) > 3)
+        assert.ok(Math.abs(p.y + size.y / 2 - (height - (height === 6.14 ? 0.082 : 0.068))) < 1e-5)
+        assert.equal(n, Math.abs(p.x) > 5 ? 11 : 10)
+        stairLips.push([Math.sign(p.x), height, n].join('/'))
+      } else {
+        assert.equal(attr.getW(i), Math.fround(p.y > 9 ? 0.68 : 0.93))
+        rows.push(n)
+        lips.push({ n, box: profile.clone().applyMatrix4(m) })
+      }
     } else if (p.y > 9.65) {
       assert.ok(mode <= 1)
       assert.ok(attr.getZ(i) > 2.4 && attr.getZ(i) < 2.7)
@@ -1653,7 +1779,9 @@ test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
     const first = ray.intersectObjects(hall.children)[0]
     assert.ok(first?.object === wall && first.instanceId === i, 'hidden row or header at ' + p.toArray())
   }
-  // The strips follow the local hall axes. Corners meet across a face,
+  assert.equal(stairLips.length, 12)
+  assert.equal(new Set(stairLips).size, 12)
+  // The remaining strips follow the local hall axes. Corners meet across a face,
   // with no gap or coplanar overlap on the exposed underside.
   for (const { n, box } of lips) {
     let joins = 0
@@ -2558,6 +2686,19 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
     first.object.getColorAt(first.instanceId, c)
     return c.g
   }
+  // The outer trim (first 12 pixels of the pale field) and the
+  // projecting post share a finish on both upper levels.
+  const camera = frontCamera()
+  for (const y of [680, 792]) {
+    const strip = [1814, 1829].map((x) => {
+      probe.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+      const h = probe.intersectObjects(hall.children)[0]
+      h.object.getColorAt(h.instanceId, c)
+      return [h.instanceId, c.g]
+    })
+    assert.notEqual(strip[0][0], strip[1][0])
+    assert.equal(strip[0][1], strip[1][1])
+  }
   for (const wing of [-1, 1])
     for (const x of [wing * 3.775, wing * 5.545]) {
       const low = hit(x, 5, 10.45)
@@ -2565,6 +2706,10 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
         [8.65, 6.72, 7.28],
         [7.88, 7.85, 8.4],
       ]) {
+        const upper = hit(x, top - 0.38, z + 1)
+        const lower = hit(x, top - 0.73, z + 1)
+        if (Math.abs(x) > 5) assert(upper > 1.8 * lower)
+        else assert.equal(upper, lower)
         assert(hit(x, y, z + 1) > 2 * low)
         assert.equal(hit(x, top - 0.05, z + 1), low)
         // The middle of the post alone misses a pale sliver at the cap end.

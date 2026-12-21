@@ -13,6 +13,26 @@ from scipy.ndimage import gaussian_filter
 # Name, offset into 53, enclosing patch on 52 and detail fields.
 REGIONS = [
     (
+        (-9, 6),
+        (397, 688, 590, 1468),
+        {
+            "west bevel": (451, 984, 480, 1380),
+            "west step": (451, 1030, 480, 1100),
+            "west dots": (451, 1110, 480, 1250),
+            "west foot": (451, 1384, 474, 1444),
+            "west salon": (400, 1080, 440, 1438),
+        },
+    ),
+    (
+        (-7, 4),
+        (1800, 650, 2008, 1465),
+        {
+            "east high": (1843, 693, 1940, 764),
+            "east mid": (1848, 810, 1939, 855),
+            "east bevel": (1844, 965, 1914, 1440),
+        },
+    ),
+    (
         (-7, 4),
         (1910, 800, 2010, 1470),
         {

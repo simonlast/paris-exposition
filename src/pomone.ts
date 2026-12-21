@@ -18,6 +18,7 @@ const wall = 0xd9cfbe,
   lip = 0xebe0cf,
   base = 0x3c3533,
   casing = 0x72614f,
+  coping = 0x988a77,
   steel = 0xe4dacf,
   facing = 0xc0b7a8,
   pane = 0x5d5e5c,
@@ -447,6 +448,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const charts = new Map<T.Matrix4, number[]>()
   const gardenCharts = new Map<T.Matrix4, number[]>()
   const stone = finishes.stucco.clone()
+  // A pale plaster enclosure. Roughly half of an opposite wall sees
+  // open light at a square return, with nominal linear reflectance .63.
+  stone.defines = { ...stone.defines, DIFFUSE_RETURN: 0.315 }
   const plaster = finishes.stucco.onBeforeCompile.bind(finishes.stucco)
   stone.onBeforeCompile = (shader, renderer) => {
     plaster(shader, renderer)
@@ -467,9 +471,18 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, 3 upper west, 4 west salon, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, -1 east bevel, -2 breast.
       vStairFace=0.;
-      if(cladding.z== -5.) {
+      if(cladding.z== -6.) {
+        // Outer west stair cheek. The return and hidden faces keep the
+        // neighbouring phase. Its visible fold occupies a strip of G.
+        vPanel.w=abs(normal.y)<.01?cladding.y:0.;
+        if(normal.z>.5) {
+          vStairFace=4.;
+          vec2 texel=vec2(208.,236.)+vec2(94.,186.)*vec2(.5+position.x,.5-position.y);
+          vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,cladding.w);
+        }
+      } else if(cladding.z== -5.) {
         // Only the exposed +X side of the top west bevel. The other
         // faces keep their ordinary phase, strength and cap exclusion.
         vPanel.w=abs(normal.y)<.01?cladding.y:0.;
@@ -489,9 +502,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // One west stroke wraps from local +X across the narrow exposed
         // cut (-Z), then continues on the +X face of the return.
         bool west=cladding.z== -2.;
-        bool cut=normal.z<-.5 && cladding.w<0.;
+        bool cut=west && normal.z<-.5 && cladding.w<0.;
         bool useSidePhase=west && normal.x<.5 && cladding.w>0.;
-        if(cut) vPanel.z=cladding.w;
+        // Unwrap the exposed 26.6 mm to the return's station.
+        if(cut) vPanel.z=cladding.w-2.*2.94;
         if(useSidePhase) vPanel.z=-cladding.w;
         vPanel.w=abs(normal.y)<.01?cladding.y:0.;
         if(west && normal.x>.5 && cladding.w<0.) {
@@ -500,15 +514,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           vStairFace=2.;
           vPanel.z-=2.94*22.5/320.;
           vPanel.y=(loc.y-6.4)*(2.94/5.);
-        } else if(west && normal.x>.5) {
-          // The return spans stations −10.53152 to −8.08152 m. Its
-          // non-repeating drawing occupies columns 548 to 757 of A.
-          float along=(u+cladding.x+10.53152)/2.45;
+        } else if(west && (normal.x>.5 || cut)) {
+          // The first cut sample falls 0.67 texel left of the
+          // return at column 548. Both faces use the same heights.
+          float along=(u+vPanel.z+10.53152)/2.45;
           vPanel.xyz=vec3((548.+210.*along)/768.,(loc.y-1.66)/4.48,0.)*2.94;
           vStairFace=2.;
-        } else if(cut) {
-          vStairFace=1.;
-          vPanel.y-=.051;
         } else if(!west && normal.z>.5) {
           vStairFace=-1.;
           vPanel.xy=vPanel.xy*(2.94/cladding.w)+vec2(0.,.052);
@@ -524,15 +535,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         bool painted=normal.z>.5 || (!upper && abs(normal.x)>.5);
         vPanel=vec4(vec2(u+cladding.x,loc.y-cladding.w)*(2.94/cladding.z),
                     0.,painted?cladding.y:0.);
-        // The outward-facing end of the west salon has two strings of
-        // dark marks. Keep the other faces on the broad salon repeat.
-        if(!upper && normal.x<-.5 && outward.z>.99) {
+        if(!upper && normal.x>.5 && outward.x>.5 && outward.z>.5) {
+          // Only the eastern stair has a fitted diagonal facing +X,+Z.
+          // Map its exposed side once, down the long axis of the strip.
+          vStairFace=4.;
+          vec2 texel=vec2(318.,240.)+vec2(258.,178.)*(.5-position.yz);
+          vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,cladding.y);
+        } else if(!upper && normal.x<-.5 && outward.z>.99) {
           // Stair-facing end of the east salon. A second transverse
           // drawing in A uses the same finish as the lower entrance.
           vStairFace=2.;
           vec2 texel=vec2(290.,428.)+vec2(236.,146.)*vec2(.5-position.y,.5+position.z);
           vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,.84);
         } else if(!upper && normal.x>.5 && outward.z>.99) {
+          // Two strings on the exposed end of the western salon.
           vStairFace=4.;
           vec2 texel=vec2(590.,234.)+vec2(160.,184.)*(.5-position.zy);
           // The two dotted trails are darker than the neighbouring repeat.
@@ -573,8 +589,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           `
       #include <color_fragment>
       float station=vPanel.x+vPanel.z;
-      // The window breast wraps through row 0 in G, leaving a blank
-      // margin on either side of the west stair stroke (rows 116–171).
+      // The window breast wraps through row 0 in G. The individual
+      // stair and salon designs occupy the middle rows.
       bool breast=vStairFace< -1.5;
       vec2 sheet=vec2(1.+station,min(vPanel.y-4.284,0.)-2.3)*.25;
       // The eastern foot shares A with the high dots. Compress only
@@ -601,7 +617,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
       if(garden) uv.x=(fract(vGarden.x)-.5)/3.;
       vec4 paint=textureGrad(paintedTile,uv,dx,dy);
-      // R ordinary panel, G west line or breast, B stair field. A stores
+      // R ordinary panel, G upper marks, salon, stair or breast, B stair field. A stores
       // two west faces and the east entrance inverted at half range.
       float field=paint.r;
       // The sill panels reserve G=128 for bare stone. The short
@@ -623,12 +639,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       else if(vStairFace>2.5) field=-paint.g;
       else if(vStairFace>1.5) field=2.*(1.-paint.a);
       else if(vStairFace!=0.) {
-        // Restrict the east dots and short cut to the upper tier.
+        // Restrict the east dots to the upper tier.
         bool useAccent=vPanel.y>4.29 && vPanel.y<4.87;
-        float accent=vStairFace>0.?paint.g:2.*(1.-paint.a);
+        float accent=2.*(1.-paint.a);
         // The lower eastern course has its own hatch under the stepped
         // line, with no repeat of the four dots above.
-        bool lowerEast=vStairFace<0. && vPanel.y<3.5;
+        bool lowerEast=vPanel.y<3.5;
         field=lowerEast?accent:max(paint.b,useAccent?accent:0.);
       }
       // In both October exposures the strokes on the stair towers
@@ -740,7 +756,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const westTurn = -2,
     eastTurn = -3,
     breast = -4,
-    westDots = -5
+    westDots = -5,
+    westOuter = -6
   function tile(
     x: number,
     y: number,
@@ -761,11 +778,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   // A45587S and A45588S show about thirty repeats on the 2.94 m returns.
   // End each course with a half pitch so a stud never wraps around a corner.
-  function beadCourse(x: number, y: number, z: number, w: number, h: number, d: number, bearing = 0) {
+  function beadCourse(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    bearing = 0,
+    tint = lip,
+    contrast = y > 9 ? 0.68 : 0.93,
+  ) {
     const n = Math.round(w / 0.099)
-    const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, lip, -bearing * rad)
-    // The upper row is visibly softer in both June exposures.
-    charts.set(matrix, [w / n, -n, 0, y > 9 ? 0.68 : 0.93])
+    const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, tint, -bearing * rad)
+    charts.set(matrix, [w / n, -n, 0, contrast])
   }
   function drum(y: number, r: number, h: number, c: number) {
     place(drumShape, finishes.stucco, 0, y + h / 2, 0, r, h, r, c)
@@ -1398,22 +1424,25 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       ]) {
         const x = 4.66,
           post = 0.885,
-          r = 1.545
+          r = 1.545,
+          wider = 0.14,
+          middle = s * (x + wider / 2),
+          span = 2 * r + wider
         const lower = foot === 1.42
         const y = lower ? foot + band : foot
         if (lower) {
-          box(s * x, foot, (z + 7) / 2, r * 2, band, z - 7, base)
+          box(middle, foot, (z + 7) / 2, span, band, z - 7, base)
           box(s * x, foot, z + 0.34, 2 * post, band, 0.69, base)
         }
-        // Keep arc length continuous across the three west faces. The
+        // Keep arc length continuous across the three inner west faces. The
         // bevel tip projects 18.82 mm beyond the return, leaving 26.62 mm
         // of the back of the diamond exposed. Phases wrap modulo 2.94 m.
         const west = lower && s < 0
         tile(
-          s * x,
+          middle,
           y,
           (z + 7) / 2,
-          r * 2,
+          span,
           top - y,
           z - 7,
           west ? -1.08152 : 0.51,
@@ -1439,7 +1468,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           lower ? breast : 0,
           lower ? offset : 0,
         )
-        box(s * x, top - 0.15, (z + 7) / 2, 2 * r + 0.16, 0.15, z - 6.86, casing)
+        // The straight return continues the top of the clipped cap.
+        // Keep the inner 80 mm overhang and the narrower 55 mm outer lip.
+        box(middle - s * 0.0125, top - 0.15, (z + 7) / 2, span + 0.135, 0.15, z - 6.86, coping)
         // The dark head crosses the entire pale face on both upper tiers.
         // Match its outer edge to the post so the last 35 mm are covered.
         const capWidth = 2 * post + (lower ? 0.08 : 0.15)
@@ -1514,22 +1545,32 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
                 lower ? 0x706b63 : 0x736d65,
               )
         }
+        // In both exposures the outer face changes value partway up
+        // each short tier. The four readings put the break about 55 cm
+        // below the head. The inner faces stay pale. Finish inferred.
+        function jamb(
+          at: number,
+          face: number,
+          width: number,
+          depth: number,
+          end: number,
+          outer: boolean,
+        ) {
+          const split = top - 0.55
+          if (outer && !lower) {
+            box(at, y, face, width, split - y, depth, coping)
+            box(at, split, face, width, end - split, depth, facing)
+          } else {
+            box(at, y, face, width, end - y, depth, lower ? casing : facing)
+          }
+        }
         for (const side of both) {
           box(centre + side * (half + 0.0145), sill, glassFace - 0.008, 0.04, high, 0.051, frame)
           // The narrow jamb meets the projecting post on both sides.
           const edge = centre + side * (half + 0.0315)
           const trim = (x * s + side * (post - 0.073) - edge) * side
-          // Both October views show the dark jambs below the sill.
-          // Continue to the base even where the case hides the foot.
-          box(
-            edge + side * trim * 0.5,
-            y,
-            glassFace - 0.016,
-            trim,
-            sill + high - y,
-            0.038,
-            !lower && side * s < 0 ? facing : casing,
-          )
+          // Continue the trim to the base even where the case hides the foot.
+          jamb(edge + side * trim * 0.5, glassFace - 0.016, trim, 0.038, sill + high, side === s)
         }
         box(
           centre,
@@ -1542,8 +1583,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         )
         for (const side of both) {
           const a = side * s * post
+          // A47152S/53S. Keep the inner square, the width of the opening,
+          // and the depth of each step. On the other edge rotate a rectangle
+          // about the same front arris so its outer corner meets the wider
+          // return. The two diagonals cut off on either side are similar.
+          const tip = 0.96 / Math.SQRT2,
+            run = side > 0 ? tip + wider : tip,
+            inset = (tip * tip) / run,
+            pivot = s * x + a + (s * (run - inset)) / 2,
+            tilt = Math.atan2(run, tip) / rad,
+            angle = s > 0 ? tilt : 90 - tilt,
+            length = Math.hypot(run, tip),
+            stub = (length * tip) / run,
+            w = s > 0 ? stub : length,
+            d = s > 0 ? length : stub,
+            // Preserve pigment station at the junction with the jamb.
+            edge = x + post,
+            adjust =
+              side < 0
+                ? 0
+                : s * ((edge - z - tip) / Math.SQRT2 - (edge * run - (z + tip) * tip) / length)
           if (lower) {
-            box(x * s + a, foot, z, 0.96, band, 0.96, base, 45)
+            box(pivot, foot, z, w, band, d, base, angle)
             box(x * s + a, foot, z + 0.706, 0.15, band, 0.091, base)
           }
           // A47152S/53S show a pale vertical above both landings and a
@@ -1552,13 +1613,14 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             box(x * s + a, y, z + 0.706, 0.15, top - y, 0.091, casing)
           } else {
             box(x * s + a, y, z + 0.699, 0.15, top - 0.15 - y, 0.077, casing)
-            box(x * s + a, y, z + 0.7445, 0.15, top - 0.15 - y, 0.014, facing)
+            jamb(x * s + a, z + 0.7445, 0.15, 0.014, top - 0.15, side > 0)
           }
-          // The two east outer strokes in A47152S drift out of phase
-          // on the stair's default 2.94 m repeat. Keep the original
-          // pitch above the first landing where only a fragment survives.
+          // Preserve the fitted tile pitch on the returns. The two
+          // exposed outer diagonals have individual paintings.
           if (lower && s > 0 && side > 0) {
-            tile(x * s + a, y, z, 0.96, top - y, 0.96, -0.07, 0.79, 3.114, -0.173, 45)
+            tile(pivot, y, z, w, top - y, d, -0.07 + adjust, 0.79, 3.114, -0.173, angle)
+          } else if (lower && s < 0 && side > 0) {
+            tile(pivot, y, z, w, top - y, d, 0.51 + adjust, 0.59, westOuter, 0.82, angle)
           } else if (foot === 7.28 && s < 0 && side < 0) {
             // A47152S/53S. The pale diagonal belongs to this face alone.
             tile(x * s + a, y, z, 0.96, top - y, 0.96, 1.27216, 0.45, westDots, 0.94, 45)
@@ -1567,20 +1629,36 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             const inner = lower && s > 0 ? 1.2699 : 0.51
             const phase = side < 0 ? (s > 0 ? inner : 1.27216) : s > 0 ? 0.68 : 0.51
             tile(
-              x * s + a,
+              pivot,
               y,
               z,
-              0.96,
+              w,
               top - y,
-              0.96,
-              phase,
+              d,
+              phase + adjust,
               lower ? (s < 0 ? 0.59 : 1) : 0.45,
               turn ? westTurn : lower && side < 0 ? eastTurn : 0,
               turn ? -0.16648 : lower && side < 0 ? 3.018 : 0,
-              45,
+              angle,
             )
           }
-          box(x * s + a, top - 0.15, z, 1.03, 0.14, 1.03, casing, 45)
+          // A47152S/53S show a dark reveal and close pale repeats on the
+          // clipped faces, below a lighter coping. Centre the row on the
+          // actual diagonal so that its pitch survives the unequal runs.
+          const cap = lower ? 0.082 : 0.068
+          box(pivot, top - cap, z, w + 0.07, cap - 0.01, d + 0.07, coping, angle)
+          const depth = 0.03
+          beadCourse(
+            s * x + a + side * s * (run / 2 + (depth * tip) / (2 * length)),
+            top - cap - 0.071,
+            z + tip / 2 + (depth * run) / (2 * length),
+            length,
+            0.071,
+            depth,
+            -s * side * (90 - tilt),
+            0xa59888,
+            0.56,
+          )
         }
         box(s * x, top - 0.12, z + 0.76, 2 * post + 0.04, 0.046, 0.045, frame)
       }
@@ -1862,6 +1940,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 8.24, 7.59, 5.74, 0.16, 1.22, lip)
     hedge(6, 9.38, 7.64)
     for (const s of both) group(s * 3.69, 0, 8.72, 90, () => hedge(6, 0, 1.52))
+    // A47152S/53S. Continue the planting to the inner corner on the
+    // front-facing return of the dining salon, above the existing coping.
+    if (side === 270) group(-3.65, 0, 7.64, 90, () => hedge(6, 0, 0.82))
     if (side !== 270)
       for (const x of [-2.16, 0, 2.16]) {
         box(x, 1.42, 9.927, 1.11, 3.05, 0.027, pane)

@@ -137,13 +137,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] D01, D08. Check the two arch soffits, upper returns, seams, artwork and bounced light. Retain the October brightness discrepancy.
 - [x] A05–07, G07. Model the furniture, test wire legibility, compare the reflected street with actual ray hits and isolate two additional keyboard routes.
 - [x] [M79 local checks](research/reviews/M79.md#local-verification) on the ten fixed views and 30 saved positions. No scene has passed the full gate.
-- [ ] Check the M5 routes and per-component budgets on the combined build. Verify the deployed links.
+- [x] Check the M5 routes and per-component budgets on the combined build. [Published M79](https://github.com/simonlast/paris-exposition/actions/runs/50832143139) passed 30 links and 20 departures. Component misses remain open.
 
-### M80 · Whole-view checks and surviving details
+### M80 · Painted corners, stair caps and garden light
 
-- [ ] P09. Resolve the ~15 px east corner discrepancy before adjusting the lower fan and dotted trail. Reconcile the coping height, eastern radial groups, western gate contact and missing diagonal garden shadow. Verify continuity on the 26.6 mm cut at walking height.
-- [ ] Q04. Use the [reflected lettering](research/reviews/M80-herbst.md) to check the eastern stations. Check the card, grille and reflection independently on the approach. Keep the adjacent tenant unidentified.
+- [x] P09. [Refit both stair shoulders](research/reviews/M80-fit.md) before correcting the [lower fans and dots](research/reviews/M80-trail.md). Inspect the western return including the 26.6 mm cut from the pavement.
+- [x] P09. Measure the rows on the clipped caps and [four breaks on the posts](research/reviews/M80-posts.md). Check the near and far edge of the return and the width of the pale trim.
+- [x] P09. [Test the June sun](research/reviews/M80-shadow.md) against both receivers. Estimate one diffuse return with the shelter field and verify against rays. Carry the planting along the empty ledge.
+- [x] Q04. Locate the [reflected lettering](research/reviews/M80-herbst.md) using the [east crest and Esther survey](research/bridge-survey/herbst/README.md). Keep the adjacent tenant unidentified.
+- [ ] Verify deployed [M80](research/reviews/M80.md) links and track the M5 component failures. The ten acceptance gates remain open.
 
+### M81 · Interior sightlines and the southeast passage
+
+- [ ] P09. Verify the bright area behind the eastern chevrons against both sides of the drum and west negative controls. Check the cap ends, the hedge and coping height, eastern radial groups, western gate contact and all four post breaks. Avoid painting in light.
+- [ ] Q04. Check the southeast terminal shop, bay centres, crown heights and the 2 m disagreement at the middle passage with Rol 750. Verify both directions of the street, the Pleyel card, grille, reflections and DELZA approach before promoting any geometry.
+- [ ] Profile the shared contact pass using identical depth and colour buffers. Verify whole-frame cost and compare pixels on the street, garden and quay.
 - [ ] Q01–07. Check the largest visible differences in 751 against a second exposure. Maintain an independent record of the appearance of the bridge during installation.
 - [ ] A01–07. Check sightlines and lettering at the centre of A47195 and reflected luminance of the two cabinets.
 - [ ] D01–08. Check the arch underside and the angled glazing at both the June camera and standing height. Locate the largest residuals across the complete view.

@@ -39,6 +39,13 @@ export const skyExposure = `
       basin*=1.-smoothstep(56.,57.,abs(skyPoint.z+.1*skyPoint.x));
     }
     float exposureSky=mix(1.,min(1.,.235-.17*basin+openness*1.24),skyMix);
-    reflectedLight.indirectDiffuse*=exposureSky*vec3(.975,1.02,1.11);
+    float diffuseSky=exposureSky;
+    #ifdef DIFFUSE_RETURN
+      // Estimate one diffuse bounce from adjacent walls. Use only
+      // the blocked share, strongest at vertical faces. Leave direct
+      // shadows, specular response and the material AO untouched.
+      diffuseSky+=(1.-exposureSky)*DIFFUSE_RETURN*(1.-probeN.y*probeN.y);
+    #endif
+    reflectedLight.indirectDiffuse*=diffuseSky*vec3(.975,1.02,1.11);
     reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
    `

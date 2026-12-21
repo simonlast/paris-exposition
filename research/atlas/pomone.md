@@ -169,3 +169,13 @@ The present geometry gives 1.30 × (2.778 − .128 − .315) ≈ 3.04 m between 
 [Registration, provenance and field measurements](../reviews/M78-gallery.md). In A47099, the nearer support spans approximately 410 px. A wider shallow pier gives 406 px and preserves the view between piers. Five red grooves correspond to the description on p. 578. A half-octagonal projection, pale hanging forms and two offset eyes sit above the grid. The flower species, rear profile, cross section of each drop and number of beads are unresolved. The clear width to the glazing still disagrees with the account. Current rear geometry yields 3.18 m. A bench or a different shop plane could consume some of this difference.
 
 [Dining light](../reviews/M78-window.md). On the left of A45587S the narrow visible strip is paler than its metal surround. Neither June view resolves what furnished the room. Treat the pale backing as a lighting assumption. The sky and roof reflections are generated from the simulated site.
+
+### Stair corners and June shadows
+
+[M80 corner survey](../reviews/M80-fit.md) · [East painting](../reviews/M80-trail.md) · [Post widths and two-tone breaks](../reviews/M80-posts.md) · [June light](../reviews/M80-shadow.md)
+
+The October views A47152S and A47153S put the stair shoulders beyond the window jambs. A wider outer clip preserves the openings. The lower eastern face carries a crooked run of fourteen short marks, two interrupted fans and unequal steps. A second tooth near y1419 is distinct from the pale space at y1406. The six western marks wrap over a very narrow facet. The walls use flat colour on plaster. Their pigment, wear, continuation out of sight and the 26.6 mm size of the western cut are inferences.
+
+Separate the wall drawings from the pale repeats under the coping. All three short diagonal bands are visible on the eastern side. Similar returns on the other corners support using the same construction. We have little evidence for the cross section or original hue. Under the two upper caps the outer posts change tone abruptly on both sides. The model uses one finish boundary 55 cm below each cap. The glass at the top of the east stair appears bright behind the zigzags. Check the path through the hall before attributing that light to a particular opening.
+
+In June, both A45587S and A45588S show a diagonal change in value on the garden wall beside the projecting room. A second narrow edge crosses a perpendicular return. Both can be explained by direct light near 09 UTC and the existing coping. The captured time and sky cover remain unknown. The reconstruction retains the common walking sun outside the registered view.

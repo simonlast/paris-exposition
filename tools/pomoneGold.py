@@ -6,7 +6,7 @@ on the east bevels and 3.16 m on the salon returns. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 
-R is the original field. G holds the west stroke, pale dots and signed window coverage.
+R is the original field. G holds the stair and salon paintings, pale dots and signed window coverage.
 B is the field without the short saw. A stores both western faces and
 the east entrance inverted at half range. The shader can filter all four with one sample.
 """
@@ -663,6 +663,322 @@ def west_salon():
 step.paste(west_salon(), (590, 234))
 
 
+def west_outer():
+    """A47152S outer stair cheek, confirmed in A47153S at x−9, y+6.
+    The exposed face spans about 74 cm of the 106 cm before the jamb.
+    The stepped strokes are similar but their ends differ on the stone.
+    """
+    field = Image.new("L", (106 * N, 448 * N))
+    paint = ImageDraw.Draw(field)
+
+    def pos(x, y):
+        # Approximate inverse of the planar projection in cm. The corners
+        # of this face are 449.6,953 .. 500.3,936 and 449.9 .. 500.7,1463.
+        t = (x - 449.6 - 0.33 * (y - 953) / 510) / 50.74
+        f = 1.034 * t / (1 + 0.034 * t)
+        return (106 * f, 448 * (y - 952.83 + 17.23 * t) / (510.42 + 17.14 * t))
+
+    def line(points, thickness=1.5, tone=145):
+        paint.line(
+            [vertex(*pos(*q)) for q in points],
+            fill=tone,
+            width=round(N * thickness),
+            joint="curve",
+        )
+
+    def dots(points, width=4, tone=222):
+        for q in points:
+            u, v = pos(*q)
+            r = width / 2
+            paint.ellipse([vertex(u - r, v - r), vertex(u + r, v + r)], fill=tone)
+
+    # The two dark strokes at the foot and the same rise above the dots.
+    line(
+        [(451, 1086), (455, 1072), (458, 1073), (464, 1050), (468, 1052), (474, 1034)],
+        4,
+        223,
+    )
+    line([(451, 1086), (464, 1065), (478, 1035)], 2, 154)
+    line(
+        [
+            (454, 1440),
+            (456, 1427),
+            (461, 1427),
+            (465, 1405),
+            (469, 1407),
+            (472, 1393),
+            (477, 1395),
+        ],
+        4.6,
+        248,
+    )
+    line([(454, 1440), (467, 1419), (475, 1393)], 2.4, 184)
+
+    # The approaching dark strings turn beside shallow folded seams.
+    line([(450, 1010), (463, 1010), (468, 997), (481, 987)])
+    line([(450, 1019), (465, 1011), (477, 1037)], 1.4, 132)
+    line([(456, 1105), (466, 1115), (478, 1096), (487, 1090)], 1.5, 118)
+    line([(450, 1112), (459, 1124), (465, 1120)], 2.3, 165)
+    line([(460, 1105), (469, 1119), (484, 1090)], 1.25, 125)
+    line([(460, 1160), (475, 1146), (486, 1143)], 1.8, 171)
+    dots([(451, 1115), (457, 1121), (462, 1126), (465, 1131)])
+    dots([(476, 1126), (473, 1133), (469, 1140), (468, 1147)], 5.7, 231)
+    dots(
+        [
+            (456, 1149),
+            (459, 1156),
+            (460, 1163),
+            (460, 1171),
+            (461, 1179),
+            (463, 1187),
+            (462, 1195),
+            (463, 1203),
+            (464, 1211),
+            (466, 1218),
+            (468, 1226),
+            (469, 1234),
+            (470, 1241),
+            (471, 1249),
+        ],
+        5.25,
+    )
+    line([(450, 1207), (460, 1203), (466, 1199)], 2.5, 179)
+    line([(449, 1216), (457, 1210), (463, 1202)], 1.6, 144)
+    line([(470, 1255), (487, 1233)], 2.4, 190)
+    line([(471, 1255), (478, 1262), (471, 1277), (464, 1286)], 3.1, 213)
+    line([(474, 1251), (484, 1262), (481, 1268)], 1.6, 153)
+    line([(450, 1278), (457, 1263), (462, 1280), (457, 1293), (485, 1278)], 2.1, 173)
+    line([(458, 1294), (458, 1314), (479, 1322)], 2.5, 174)
+    line([(449, 1320), (455, 1330), (450, 1349)], 3, 202)
+    line([(452, 1344), (464, 1323), (477, 1325)], 1.5, 117)
+    line([(449, 1379), (461, 1377), (464, 1362)], 3.2, 194)
+    dots([(450, 1380), (456, 1378), (461, 1376)], 4.5, 214)
+    line([(462, 1344), (468, 1364), (481, 1347)], 2, 170)
+    return field.resize((94, 186), Image.Resampling.LANCZOS)
+
+
+step.paste(west_outer(), (208, 236))
+
+
+def east_outer():
+    """Outer stair, A47152S. The two rises have different tooth lengths.
+    The intervening bar, chain and cropped shells recur in A47153S.
+    """
+    panel = Image.new("L", (106 * N, 448 * N))
+    p = ImageDraw.Draw(panel)
+
+    def uv(x, y):
+        # Invert the clipped face from the post to the side return.
+        # Projected corners on the 2560 px plate at y=6.14 and 1.66.
+        t = (x - 1829.345 + 0.25 * (y - 884) / 579) / 106.53
+        return 106 * t / (1.0225 - 0.0225 * t), 448 * (y - 883.55 - 12.75 * t) / (
+            579.33 - 12.69 * t
+        )
+
+    def line(q, w=1.25, c=132):
+        p.line([vertex(*uv(*a)) for a in q], fill=c, width=round(w * N), joint="curve")
+
+    def bars(q, dx=4, dy=-1.4, w=3.6, c=246, capsule=False):
+        for x, y in q:
+            if capsule:
+                # The long trail has short rounded ends on both exposures.
+                u, v = uv(x, y)
+                for i in range(-4, 5):
+                    a, b = u + dx * i / 16, v + dy * i / 16
+                    k = w * 0.45
+                    p.ellipse([vertex(a - k, b - k), vertex(a + k, b + k)], fill=c)
+            else:
+                line([(x - dx / 2, y - dy / 2), (x + dx / 2, y + dy / 2)], w, c)
+
+    # Two broken runs beneath the cap. The finer joint lines are faint.
+    line([(1852, 949), (1868, 942), (1878, 940), (1892, 937)], 1)
+    line([(1840, 968), (1888, 970), (1895, 969), (1896, 957)])
+    bars(
+        [(1845, 967), (1855, 967), (1867, 967), (1879, 968), (1891, 969)],
+        4,
+        0.3,
+        2.2,
+        205,
+    )
+    line([(1859, 948), (1870, 946), (1877, 963), (1871, 977), (1859, 1004)], 1, 118)
+    line([(1914, 946), (1920, 952), (1925, 960), (1936, 964)], 2)
+    line([(1908, 960), (1921, 983), (1936, 1008)], 1.5)
+    line([(1844, 1006), (1854, 999), (1862, 1009), (1856, 1027), (1844, 1035)], 1.8)
+    line([(1841, 1020), (1850, 1019), (1853, 1012)], 2.2)
+    line([(1854, 1000), (1865, 1007), (1870, 1036), (1899, 1015), (1905, 1012)])
+    # Double rise, x1870..1928. Preserve the unequal intervals.
+    line(
+        [
+            (1870, 1036),
+            (1874, 1020),
+            (1881, 1023),
+            (1885, 1016),
+            (1891, 1019),
+            (1898, 1001),
+            (1907, 1005),
+            (1913, 990),
+            (1920, 994),
+            (1924, 986),
+        ],
+        4,
+        225,
+    )
+    line(
+        [
+            (1899, 1012),
+            (1927, 1067),
+            (1909, 1092),
+            (1893, 1088),
+            (1880, 1095),
+            (1845, 1065),
+        ],
+        1.1,
+    )
+    bars([(1903, 1015), (1911, 1031), (1916, 1043), (1922, 1057)], 3, 5, 2.5, 170)
+    bars([(1849, 1058), (1864, 1069), (1878, 1077), (1891, 1087)], 2.5, 3.6, 4.7)
+    line([(1841, 1055), (1864, 1050), (1889, 1066), (1900, 1054)])
+    # A short shell cut off by the return. Its intervals of bare stone
+    # and the gap below the four dots are distinct on both exposures.
+    line([(1938, 1055), (1927, 1067), (1919, 1085), (1922, 1094), (1936, 1108)], 1.8)
+    line([(1939, 1059), (1930, 1070), (1927, 1085), (1937, 1095)], 1.6)
+    line([(1925, 1095), (1922, 1110), (1916, 1117), (1905, 1115)], 1.7, 183)
+    line([(1937, 1117), (1930, 1112), (1925, 1105), (1927, 1096)], 2.1, 167)
+    line([(1904, 1110), (1905, 1101), (1918, 1090), (1923, 1087)], 1.6, 166)
+    for a, b in [
+        ((1930, 1112), (1925, 1104)),
+        ((1922, 1100), (1918, 1115)),
+        ((1913, 1116), (1915, 1107)),
+        ((1905, 1109), (1911, 1111)),
+        ((1907, 1102), (1915, 1106)),
+        ((1911, 1096), (1919, 1101)),
+        ((1918, 1092), (1924, 1097)),
+    ]:
+        line([a, b], 3.6, 242)
+
+    # Fourteen slanted dashes and the two interrupted lines that meet them.
+    line([(1879, 1098), (1915, 1231)], 1.1, 113)
+    bars(
+        [
+            (1882, 1108),
+            (1884, 1118),
+            (1887, 1127),
+            (1889, 1136),
+            (1892, 1145),
+            (1894, 1154),
+            (1898, 1163),
+            (1900, 1172),
+            (1902, 1181),
+            (1905, 1190),
+            (1907, 1199),
+            (1910, 1208),
+            (1912, 1216),
+            (1914, 1225),
+        ],
+        5.9,
+        -2.4,
+        4.25,
+        capsule=True,
+    )
+    line([(1842, 1120), (1859, 1115), (1883, 1108)])
+    bars([(1847, 1119), (1859, 1115)], 6, -2.3, 2.5)
+    line(
+        [
+            (1844, 1134),
+            (1859, 1124),
+            (1860, 1132),
+            (1857, 1136),
+            (1853, 1148),
+            (1851, 1152),
+            (1843, 1156),
+        ],
+        2,
+        202,
+    )
+    line([(1860, 1126), (1862, 1163), (1865, 1177), (1897, 1175), (1905, 1194)], 1.6)
+    bars([(1851, 1162), (1853, 1170), (1854, 1178)], 5.6, 1.1, 2.9)
+    bars([(1869, 1172), (1880, 1171), (1891, 1170)], 5, -0.6, 2.75, 220)
+    line([(1893, 1127), (1913, 1154), (1926, 1171), (1930, 1196), (1937, 1209)], 1.4)
+    line([(1878, 1198), (1889, 1235), (1897, 1264)], 1.3, 138)
+    line([(1842, 1209), (1868, 1205), (1880, 1198)])
+    line([(1846, 1225), (1857, 1260), (1889, 1235), (1915, 1231), (1936, 1222)], 1.4)
+    bars([(1846, 1225), (1850, 1240), (1854, 1254)], 2, 6, 3.1)
+    bars([(1859, 1258), (1870, 1249), (1879, 1242), (1889, 1235)], 5, -3.7, 3.3)
+    line([(1892, 1239), (1901, 1265), (1913, 1273), (1938, 1263)])
+    bars([(1892, 1242), (1890, 1258), (1888, 1272), (1886, 1287)], -1.5, 7, 3.1, 211)
+
+    # Lower shell and the distinct falling step under the knotted V.
+    line([(1926, 1226), (1930, 1238), (1938, 1246)], 3)
+    line(
+        [(1922, 1230), (1912, 1259), (1921, 1262), (1933, 1253), (1936, 1244)], 1.5, 177
+    )
+    line([(1925, 1236), (1926, 1246), (1933, 1251)], 1.8, 203)
+    bars([(1918, 1236), (1918, 1243), (1916, 1249), (1914, 1257)], 6, 1.7, 3.2)
+    bars([(1917, 1262), (1922, 1259), (1927, 1256), (1932, 1251)], 1, -7, 3)
+    line(
+        [
+            (1846, 1279),
+            (1859, 1283),
+            (1858, 1297),
+            (1870, 1301),
+            (1869, 1315),
+            (1877, 1318),
+            (1877, 1327),
+        ],
+        4.4,
+        252,
+    )
+    line([(1844, 1289), (1862, 1313), (1877, 1331), (1887, 1366)])
+    line([(1885, 1295), (1937, 1310)], 1.7)
+    line([(1886, 1299), (1930, 1312)], 1.2)
+    bars(
+        [(1889, 1295), (1899, 1298), (1910, 1301), (1920, 1304), (1930, 1307)],
+        6,
+        1.8,
+        2.9,
+    )
+    line([(1905, 1308), (1899, 1364), (1862, 1372), (1846, 1368)])
+    bars([(1904, 1313), (1902, 1329), (1901, 1343), (1899, 1356)], -0.9, 7.2, 3.2)
+    bars(
+        [(1849, 1368), (1859, 1368), (1871, 1367), (1882, 1366), (1894, 1364)],
+        5,
+        -1,
+        2.7,
+        209,
+    )
+    line([(1901, 1352), (1923, 1344), (1927, 1353), (1937, 1359)], 2)
+    bars([(1909, 1346), (1920, 1341), (1930, 1337)], 6, -2.6, 3.2)
+    line([(1912, 1351), (1927, 1382), (1941, 1403)])
+    line([(1842, 1404), (1856, 1397), (1864, 1411), (1858, 1430), (1846, 1436)], 1.8)
+    line([(1846, 1421), (1853, 1419), (1855, 1411), (1844, 1405)], 1.8)
+    line(
+        [
+            (1862, 1410),
+            (1874, 1435),
+            (1878, 1420),
+            (1886, 1424),
+            (1890, 1414),
+            (1896, 1417),
+            (1901, 1398),
+            (1911, 1402),
+            (1918, 1385),
+            (1924, 1389),
+            (1928, 1381),
+        ],
+        4.3,
+        252,
+    )
+    line([(1874, 1436), (1909, 1411), (1927, 1455)])
+    bars([(1912, 1419), (1918, 1432), (1923, 1445)], 3.3, 6.2, 2.9)
+    return panel.transpose(Image.Transpose.TRANSPOSE).resize(
+        (258, 178), Image.Resampling.LANCZOS
+    )
+
+
+# The western cut uses the return in A. Its old chart in G is available.
+step.paste(0, (302, 236, 318, 422))
+step.paste(east_outer(), (318, 240))
+
+
 def west_diagonal(field, turn, dots):
     # Survey of the exposed west diagonal. Positions are readings on
     # A47152S after checking agreement with A47153S shifted +9, -5.
@@ -902,11 +1218,11 @@ def west_return(size=(210, 768)):
     # Short continuations of the horizontal, falling diagonal and
     # scallop rim on the recessed cheek. On 52S the diagonal starts
     # at (799,1225) and runs to (812,1253), across two physical faces.
-    stroke([(134, 219), (155, 217)], 2.05, 187)
-    stroke([(134, 246), (143, 252), (161, 262), (164, 267)], 2.7, 204)
-    stroke([(134, 346), (145, 344)], 1.95, 180)
-    stroke([(134, 360), (141, 359), (144, 355)], 2.2, 166)
-    stroke([(134, 393), (152, 392)], 1.85, 163)
+    stroke([(133, 219), (155, 217)], 2.05, 187)
+    stroke([(133, 249), (143, 252), (161, 262), (164, 267)], 2.7, 204)
+    stroke([(133, 346), (145, 344)], 1.95, 180)
+    stroke([(133, 360), (141, 359), (144, 355)], 2.2, 166)
+    stroke([(133, 394), (152, 392)], 1.85, 163)
     # Keep the lower joint, lighter down to its elbow. The old dotted repeat
     # beside the base intersects the returning rake and lacks a second reading.
     stroke([(133, 292), (141, 295), (141, 303), (154, 308)], 2.3, 133)
@@ -1085,7 +1401,11 @@ def east_entrance(field, dots):
 east_entrance(p, dots)
 west_diagonal(p, turn, dots)
 # The east panel stops at column 530. Leave a gutter for mip filtering.
-dots.paste(west_return().point(lambda v: 255 - round(v / 2)), (548, 0))
+cheek = west_return().point(lambda v: 255 - round(v / 2))
+dots.paste(cheek, (548, 0))
+# Continue the first column through the 0.67 texel at the bevel tip.
+# The other 1.61 texels on the cut already lie within the return.
+dots.paste(cheek.crop((0, 0, 1, 768)).resize((3, 768)), (545, 0))
 
 
 # Salon end beyond the eastern stair tower in A47152S and A47153S.
