@@ -208,6 +208,11 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
         assert.ok(counts.size >= 0.75 * roots.length, 'Too few distinct permanent stalks')
         assert.ok(Math.max(...counts.values()) <= 3, 'Repeated spray cluster on one support')
       }
+      // The reverse matters too. No exposed branch tip should stop short
+      // of its next section or of the stalks on its own detail layer.
+      const joins = roots.concat(segments.map((s) => s.start))
+      for (const { end } of segments)
+        assert.ok(joins.some((p) => p.distanceToSquared(end) < 1e-8), 'Bare tip ' + end.toArray())
       for (const p of roots)
         assert.ok(
           segments.some((line) => line.closestPointToPoint(p, true, hit).distanceTo(p) < 0.0001),

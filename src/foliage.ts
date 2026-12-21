@@ -3,9 +3,10 @@ import { closeCity } from './kit.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 
 export async function foliageTexture() {
-  const atlas = await new T.TextureLoader().loadAsync('./bridge/foliage.png')
+  // Leave the default trilinear filter in place. Stronger anisotropic
+  // filtering increases edge activity as fine leaves turn across the view.
+  const atlas = await new T.TextureLoader().loadAsync('./bridge/foliage.png?v=2')
   atlas.colorSpace = T.SRGBColorSpace
-  atlas.anisotropy = 2
   return atlas
 }
 
@@ -173,28 +174,38 @@ function crown(fine: boolean, form: number) {
         // Grow the lateral partway down its own supporting twig.
         const lateral = j === 2 || i < 8 ? 1 : 0
         const collar = pin.clone().lerp(start, lateral * 0.52 * (0.52 + 0.48 * Math.sin(t * 2.17)))
+        // Strong forks carry an ascending fan. Shoots on the underside
+        // turn wider and sag a little toward the neighbouring branch.
+        const lift = Math.sin(t * 2.73 + form)
         spray(
           collar,
-          angle + 1.39,
-          tilt + 0.236 - (0.116 + lateral * 0.114) * Math.cos(t * 1.53),
-          1.951 + 0.29 * Math.cos(t * 1.824),
+          angle + 1.31 - 0.2 * lift,
+          tilt + 0.236 + 0.17 * lift - (0.116 + lateral * 0.114) * Math.cos(t * 1.53),
+          2.04 + 0.24 * Math.cos(t * 1.824),
           0,
           roll + 1.55,
         )
         if (j === 1 && i % 3 === 0) spray(pin, angle - 1.16, tilt - 0.34, 2.01, 1, roll - 0.87)
       } else {
         for (const side of [-1, 1]) {
-          const az = angle + side * (0.69 + 0.22 * Math.sin(t))
-          const slope = tilt + side * 0.34 * Math.cos(t * 2.02)
-          const fork = pin.clone().add(radial(az, Math.cos(slope) * 0.87, Math.sin(slope) * 0.87))
+          // Short, irregular terminal forks keep the tips close to the
+          // supporting branch and break up long parallel strips.
+          const phase = t * 2.79 + side * 1.83
+          const az = angle + side * (0.78 + 0.29 * Math.sin(phase))
+          const forkScale = 0.78 + 0.18 * Math.cos(phase * 1.26)
+          const branchRoll = roll + 0.8 * Math.cos(phase * 2.37) + 0.6 * Math.sin(phase)
+          const slope = tilt * (1 - 0.53 * Math.sin(t * 1.71)) + 0.28 * side * Math.cos(t * 2.02) - 0.11
+          const fork = pin
+            .clone()
+            .add(radial(az, Math.cos(slope) * forkScale, Math.sin(slope) * forkScale))
           const end = fork
             .clone()
-            .add(radial(az + 0.35 * side, Math.cos(slope) * 0.68, Math.sin(slope + 0.18) * 0.68))
+            .add(radial(az + 0.35 * side, Math.cos(slope) * 0.35, Math.sin(slope - 0.19) * 0.35))
           wood([pin, fork, end], [0.015, 0.01, 0.004], 3)
-          spray(fork, az, slope + 0.13, 1.25, 1, -roll, true)
-          spray(fork, az + side * 0.72, slope - 0.47, 1.02, 1, roll + 0.74)
-          spray(end, az + side * 0.24, slope + 0.27, 0.851, 2, roll - 0.53)
-          spray(end, az - side * 0.41, slope - 0.19, 0.753, 2, roll + 1.06)
+          spray(fork, az, slope + 0.13, 1.25, 1, -branchRoll, true)
+          spray(fork, az + side * 0.72, slope - 0.47, 1.02, 1, branchRoll + 0.74)
+          spray(end, az + side * 0.24, slope + 0.27, 0.851, 2, branchRoll - 0.53)
+          spray(end, az - side * 0.41, slope - 0.19, 0.753, 2, branchRoll + 1.06)
         }
       }
     }
@@ -208,8 +219,8 @@ function crown(fine: boolean, form: number) {
       spray(
         p,
         q * 2.4 + form,
-        0.235 + 0.12 * q + 0.25 * Math.sin(2.73 * q + form),
-        1.96 + 0.27 * Math.sin(q * 2.04),
+        0.235 + 0.12 * q + 0.125 * (1 - q / 8) + 0.25 * Math.sin(2.73 * q + form),
+        1.96 + 0.27 * Math.sin(q * 2.04) + 0.1 * (1 - q / 8),
         0,
         q * 1.35 + 0.53,
       )
@@ -296,6 +307,11 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         // Diffuse exchange within a small cluster, strongest under
         // upward-facing shoots. Keep the bole and twigs unchanged.
         reflectedLight.indirectDiffuse *= vec3(1.19,1.14,1.06);
+        // A broad sky reflection from the cuticle. Keep some variation
+        // with exposure inside the crown. The shelter field applies below.
+        float grazing = 1. - abs(dot(normal, geometryViewDir));
+        float coat = (.041 + .035*grazing*grazing)*mix(.57,1.,vColor.g);
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,irradiance*RECIPROCAL_PI,coat);
       }
     #endif`,
       )

@@ -60,7 +60,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | I01 | Some boats are missing. | M47 adds two likely [fountain pontoons](research/bridge-survey/fountains/evidence.md) from 750 and A73764X. Check the separate workboat in 751 and remaining moorings. | In progress |
 | I02 | Boat sizes look unrealistic. | Match waterlines, beam, deck heights and relative lengths to bridge dimensions and bank features. | In progress |
 | I03 | Fine details including something hanging off a boat are missing. | Inspect suspended shapes and supports separately at scan resolution before assigning a purpose. | In progress |
-| F01 | Trees look conspicuously artificial. Foliage is a major realism blocker across Invalides, Primavera and both Pomone views. | Research current real-time techniques. Compare crown silhouette, sky gaps, branching, leaf groups, light through leaves, material and wind against all four plates. Inspect in motion for shimmer and measure GPU cost. | In progress |
+| F01 | Trees look conspicuously artificial. Foliage is a major realism blocker across Invalides, Primavera and both Pomone views. Push the whole tree further, including close branches and the skyline. [M52 results](research/reviews/M52-trees.md). | Research current real-time techniques. Compare crown silhouette, sky gaps, branching, leaf groups, light through leaves, material and wind against all four plates. Inspect in motion for shimmer and measure GPU cost. | In progress |
 
 ## [Primavera](public/photos/full/A47102S.jpg), Pomone [front](public/photos/full/A47152S.jpg) and [garden](public/photos/full/A45587S.jpg)
 

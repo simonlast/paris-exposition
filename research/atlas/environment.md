@@ -14,6 +14,8 @@ For canopy structure compare [A73764X](../../public/photos/full/A73764X.jpg), [A
 
 ### Vegetation experiments
 
+[M52 measurements and reproduction](../reviews/M52-trees.md) · [ambientCG Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) · [Scan preparation](../../tools/leaves.py). The two finer sprays use nine real leaf scans with inferred orientation and spacing. The main silhouette and bark remain procedural. The plate evidence supports varied overlapping fans, without identifying an individual species.
+
 [Epic’s Nanite Foliage overview](https://dev.epicgames.com/documentation/unreal-engine/nanite-foliage) describes instanced geometry, distant voxel representations and hierarchical wind. [SpeedTree’s runtime LOD guide](https://docs.unity.com/en-us/speedtree-runtime-sdk/10/level-of-detail) describes distance transitions. These are engineering references. Neither system runs in this WebGL project.
 
 Test separately how the crown branches, how light transmits through individual leaves, and whether distant filtering preserves the projected amount of canopy as the camera moves. Avoid scaling up identical quads to cover holes. Keep stable attachments from wood to stem to leaf. Check overlapping transparent fragments, shadow coverage and actual GPU time before trading geometry for cutouts. Record failed trials even when one view improves.

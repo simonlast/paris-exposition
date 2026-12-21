@@ -23,6 +23,14 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M52 · Summer trees, F01 and W05
+
+- [x] Build two sizes of scanned leaves, vary the core forks and compare the reflected sky against four source regions. [Before and after, review and limits](research/reviews/M52-trees.md).
+- [x] Test physical joins in both directions, frozen and windy returns, lateral movement and garden frame time. Refresh affected shop reflections.
+- [ ] Break up the long flat lower branches with actual secondary twigs. Check the exposed right leader from below. Reduce the blue sky gaps in the river trees without closing the whole crown. Recheck both Primavera body crops.
+- [ ] Resolve distant clumps, excessive yellow backlight, internal occlusion, twig sway and distant representation. Check the clipped standards and roof gardens separately.
+- [ ] Retest sustained frame pacing. DELZA backwards exceeded the limit by one late callback in the six-route sweep.
+
 ### M51 · Britain entrance stability
 
 - [x] Cut a single landing into the stair and hall, preserve both colours and the 1 m threshold, close the gaps at the jambs and seat the fountain sill. [B08 geometry and motion checks](research/reviews/M51-entrance.md#b08--floor-flicker) cover 36 frames.

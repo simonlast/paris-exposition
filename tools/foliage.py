@@ -1,14 +1,18 @@
-"""Rebuild the tree atlas from the repository root with python tools/foliage.py.
+"""Rebuild the tree atlas from the repository root with python tools/foliage.py LeafSet024_2K-PNG.zip.
+Get the CC0 archive from https://ambientcg.com/view?id=LeafSet024.
 
 Branch fans and warm, speckled upper surfaces use A45534 and A45420S as
 visual guides. No samples from the photographs are included in the texture.
 """
-from math import sin, cos, pi
-from pathlib import Path
 import random
+import sys
+from math import cos, pi, sin
+from pathlib import Path
+
 import numpy as np
+from leaves import branch, cutout, samples
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import gaussian_filter
 
 rng = random.Random(1925)
 uniform = rng.uniform
@@ -32,12 +36,12 @@ def spray(rows, radius):
             az = angle + k * (1.65 / n) + uniform(-.11, .11)
             r = side * size * (1 - .4 * abs(k / n)) * uniform(.84, 1.1)
             dx, dy = sin(az) * r, cos(az) * r
-            def xy(s, t):
+            tint = uniform(.61, 1.33)
+            def xy(s, t, dx=dx, dy=dy):
                 return p[0]+dx*s-dy*t, p[1]+(.79*dy*s+dx*t)
-            def green(f):
+            def green(f, tint=tint):
                 v = tone * tint * f
                 return tuple(int(min(255, c*v)) for c in [99, 125, 78])
-            tint = uniform(.61, 1.33)
             edge = [(0, 0), (.25, .097), (.6, .17), (.79, .127), (1, 0)]
             pen.polygon([xy(t, w) for t, w in edge], green(1.06))
             pen.polygon([xy(t, -w) for t, w in edge], green(.82))
@@ -62,6 +66,13 @@ def spray(rows, radius):
                 u = (j+uniform(.26, .9))/(count+1)
                 x = fork[0] + sign*reach*u*uniform(.8, 1.08)
                 y = fork[1] - .114*u + uniform(-.078, .075)
+                # Crowns have successive fans and breaks at the side
+                # shoots. Keep a broad middle and taper the leader.
+                phase = t + .057*sign
+                vigor = sin(16.1*phase + .4)
+                lateral = x - fork[0]
+                x = fork[0] + lateral * (1.03 + 0.34 * vigor - 1.65 * max(0,t-.67))
+                y += u * (0.088 * cos(16.1*phase + .4) + .028*sign) + .05 * u * t**2
                 inset = .025+1.18*radius
                 x = max(inset, min(x, 1-inset))
                 y = max(.03+radius, min(y, 1-inset))
@@ -73,13 +84,7 @@ def spray(rows, radius):
             p = origin
     for args in out:
         cluster(*args)
-    a = np.array(tile.resize((N, N), Image.Resampling.LANCZOS))
-    # Protect thin leaf margins from dark mip fringes at distance.
-    index = distance_transform_edt(a[:, :, 3] < 110, return_distances=False, return_indices=True)
-    holes = a[:, :, 3] < 50
-    a[holes, :3] = a[tuple(index[:, holes])][:, :3]
-    a[:, :, 3] = np.maximum(2, a[:, :, 3])
-    return Image.fromarray(a)
+    return cutout(tile, N)
 
 
 def bark():
@@ -98,7 +103,10 @@ def bark():
 
 
 if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    leaves = samples(sys.argv[1])
     atlas = Image.new('RGBA', (N*2, N*2))
-    for i, tile in enumerate([spray(16, .054), spray(8, .095), spray(5, .119), bark()]):
+    for i, tile in enumerate([spray(16, .054), branch(leaves, 8, .088, 31), branch(leaves, 4, .125, 8), bark()]):
         atlas.paste(tile, ((i%2)*N, (i//2)*N))
     atlas.quantize(256).save(Path('public/bridge/foliage.png'), optimize=True)
