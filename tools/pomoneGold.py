@@ -8,7 +8,7 @@ control mask coverage in linear space. No photographic pixels enter it.
 
 R is the original field. G holds the stair and salon paintings, pale dots and signed window coverage.
 B is the field without the short saw. A stores both western faces and
-the east entrance inverted at half range. The shader can filter all four with one sample.
+the east entrance as signed pigment. The shader can filter all four with one sample.
 """
 
 import itertools
@@ -418,9 +418,26 @@ def window_panel(layer, origin, west):
     trace([(104, 34), (107, 22.5)], 2, 235)
     trace([(107, 22.5), (135, 12.5)], 2.65, 248)
     trace([(-9, 84), (60, 59), (77.5, 88.5), (136, 51.5), (154, 69)], 2.55, 245)
+    # A47152S/53S. Above the west upturn, the ribs lean away from
+    # the terminal fan. Three bright tips and a weaker fourth stop
+    # before the jamb. Its opposite number is hidden by the east post.
+    if west:
+        trace([(143, 14), (150, 18), (157, 18), (166, 14)], 2.0, 182)
+        trace([(162, 26), (166, 26.5), (173, 25.4), (177, 20)], 2.4, 229)
+        trace([(139, 23), (146, 34), (153, 34), (161, 31)], 1.7, 179)
+        trace([(158, 34), (162, 42), (167, 48), (177, 53), (182, 51)], 2.0, 221)
+        trace([(170, 27), (166, 36), (169, 45), (177, 52)], 1.85, 190)
+        trace([(170, 32), (176, 30), (179, 30)], 3.85, -248)
+        trace([(172, 37), (178, 36.5), (181, 37)], 3.8, -245)
+        trace([(173, 42), (179, 44), (181, 44)], 3.35, -216)
+        trace([(174, 47), (178, 49)], 2.6, -154)
+        trace([(158.5, 41), (162, 36.5)], 3.1, -184)
+        trace([(164, 46), (167, 42)], 3.2, -207)
+        trace([(159, 55), (166, 50)], 1.8, 165)
+        trace([(151, 70), (163, 68), (178, 63), (182, 56)], 2.1, 220)
 
 
-# Both breasts use the same tracing except for these two stroke weights.
+# Both breasts share the main drawing except for the west fan and upturn.
 # Pack the west from columns 101–260 into 231–319 and 0–70. The 130-unit
 # shift equals 1.625 m on the 4 m sheet and 312 whole texels at export.
 # 128 means bare stone on the window rows. Leave the west stair stroke
@@ -494,9 +511,15 @@ for path in [
 ]:
     d.line([vertex(*q) for q in path], fill=252, width=round(2.65 * N), joint="curve")
 regular = p.resize(size, Image.Resampling.LANCZOS)
-# Store inverted dot coverage at half range. Neither the opaque shader
-# nor the unpremultiplied texture upload uses A for transparency.
-dots = east.resize(size, Image.Resampling.LANCZOS).point(lambda v: 255 - round(v / 2))
+# Every field in A shares the same neutral value so their empty borders
+# stay neutral in the mip chain. Neither the opaque shader nor the
+# unpremultiplied texture upload uses A for transparency.
+def dark_ink(v):
+    return 191 - round(v / 4)
+
+
+
+dots = east.resize(size, Image.Resampling.LANCZOS).point(dark_ink)
 
 
 def west_salon():
@@ -1187,8 +1210,7 @@ def west_diagonal(field, turn, dots):
     pen([(740, 1356), (747, 1366), (757, 1370)], 1.8, 167, True)
     pen([(755, 1352), (763, 1357), (774, 1359), (782, 1355)], 2.2, 230, True)
     # A47152S x756–803 y1340–1400. The light forks below the rim
-    # also appear on 53S at (x−9, y+5). Trace the dark separators,
-    # leaving the narrow light intervals in the ground.
+    # also appear on 53S at (x−9, y+5). Trace the dark separators first.
     pen([(781, 1355), (784, 1342)], 1.65, 134)
     pen([(788, 1341), (788, 1347), (797, 1353), (804, 1350)], 1.8, 153, True)
     pen([(757, 1375), (770, 1378), (769, 1385)], 2.3, 214)
@@ -1200,16 +1222,29 @@ def west_diagonal(field, turn, dots):
     pen([(790, 1399), (793, 1392), (801, 1393)], 1.55, 166)
     pen([(794, 1400), (799, 1400)], 1.75, 160)
 
-    # 5 m down the bevel. Horizontal coordinate avoids the eastern dots.
+    # Pale infill on the lower fan and the scallop above. Both October
+    # scans show the light strokes rising above the plaster value. The
+    # short rays diverge from the dark steps. Keep their ends separate.
+    pale = Image.new("L", piece.size)
+    ink = ImageDraw.Draw(pale)
+    pen([(770, 1240), (774, 1239), (779, 1237), (781, 1235)], 3.8, 184, True)
+    pen([(765, 1352), (770, 1351), (775, 1347), (780, 1346)], 3.8, 184, True)
+    pen([(774, 1375), (772, 1379)], 2.4, 173)
+    pen([(778, 1378), (775, 1384)], 2.95, 236)
+    pen([(784, 1385), (781, 1392)], 2.9, 225)
+    pen([(790, 1390), (787, 1396)], 2.8, 189)
+    pen([(790, 1373), (797, 1374)], 2.8, 194)
+    pen([(792, 1380), (799, 1382)], 3.2, 217)
+    pen([(793, 1388), (799, 1389)], 2.8, 202)
+
+    # 5 m down the bevel. Store both signs around A=191. Keeping
+    # alpha above 126 preserves the other fields on browser decode.
     top = (3 + (0.051 - 6.4) / 2.94) * 320 * N
     bottom = top + 5 * 320 * N / 2.94
-    strip = piece.crop((22.5 * N, round(top), 135 * N, round(bottom)))
-    dots.paste(
-        strip.resize((270, 768), Image.Resampling.LANCZOS).point(
-            lambda v: 255 - round(v / 2)
-        ),
-        (0, 0),
-    )
+    def strip(image):
+        part = image.crop((22.5 * N, round(top), 135 * N, round(bottom)))
+        return part.resize((270, 768), Image.Resampling.LANCZOS)
+    dots.paste(ImageChops.subtract(strip(pale), strip(piece), 4, 191), (0, 0))
 
 
 def west_return(size=(210, 768)):
@@ -1419,7 +1454,7 @@ def east_entrance(field, dots):
     line([(1573, 1420), (1575, 1415), (1579, 1416)], 2.75, 231)
     line([(1566, 1437), (1574, 1429)], 1.9, 182)
 
-    # A is inverted half coverage, like the dots above it. The neighbouring
+    # Use the same coverage as the dots above it. The neighbouring
     # western paintings stop at texel 270 and start again at 548.
     # Past chart row 320 compress the remaining height by 0.7, leaving
     # the four upper dots and filter gutter untouched on the next repeat.
@@ -1431,13 +1466,13 @@ def east_entrance(field, dots):
         (original.crop((280, 588, 536, 768)), 588),
         (lower.crop((280, 0, 536, 252)), 0),
     ]:
-        dots.paste(part.point(lambda v: 255 - round(v / 2)), (280, top))
+        dots.paste(part.point(dark_ink), (280, top))
 
 
 east_entrance(p, dots)
 west_diagonal(p, turn, dots)
 # The east panel stops at column 530. Leave a gutter for mip filtering.
-cheek = west_return().point(lambda v: 255 - round(v / 2))
+cheek = west_return().point(dark_ink)
 dots.paste(cheek, (548, 0))
 # Continue the first column through the 0.67 texel at the bevel tip.
 # The other 1.61 texels on the cut already lie within the return.
@@ -1662,7 +1697,7 @@ def east_salon():
     )
 
 
-dots.paste(east_salon().point(lambda v: 255 - round(v / 2)), (290, 428))
+dots.paste(east_salon().point(dark_ink), (290, 428))
 
 
 # Full-height return just behind the eastern stair. Blank portions low

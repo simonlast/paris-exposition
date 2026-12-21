@@ -189,3 +189,13 @@ In the eastern high glass the folds cross a patch of light in [both plates](../r
 ### Three short stair faces
 
 The [paired October measurements](../reviews/M82.md#pomone) distinguish the pale west zigzag, a darker scalloped group opposite and a broken hook on the tier above it. These marks sit on the plaster. Nothing in either view requires a metal strip or a separate casting. See the [west](../../public/photos/full/A47152S.jpg) at (772,891), east near (1876,831) and upper turn at (1865,718). Check the same regions in [A47153S](../../public/photos/full/A47153S.jpg). The photographs constrain contrast more securely than pigment. Retain the step and separate trim at each change of plane. The dark band near the foot of the top panel still needs explanation.
+
+### Painted fan and bevel below the west stair
+
+Read [A47152S](../../public/photos/full/A47152S.jpg) beside [A47153S](../../public/photos/full/A47153S.jpg). The pale dashes above the left case sit inside a curling border under the window, near the jamb at x652–655 y1189–1210 in the first exposure. They are separate from the larger curl at the foot. On the bevel nearer the gate, pale strokes radiate between the dark teeth and continue along two ridges. The [measured drawing](../reviews/M83-fans.md) extends the painted field here. The simulation treats the pale and dark marks as changes to the plaster colour. Their exact pigments, sheen and faint connecting strokes remain uncertain. No separate extrusion is justified by these photographs. The metal gate, raised cap and glazed relief have independent outlines and shadows.
+
+At the far left of the same view the dark band is a [clipped hedge and low border](../reviews/M83-hedge.md). The top and near rim constrain its height. The width of the bed, the hidden end, planting density and species are estimates.
+
+### Light through the upper entrance
+
+The bright edge visible behind several lead lines maps close to the rear window sill after allowing for the unequal sides of the drum. In the [optical study](../reviews/M83-glass.md) the small opening on the corner and the broad light are independent. The [eastern slivers](../reviews/M83-ribs.md) vary in inclination and strength. The current interpretation uses pressed glass for four shallow creases. The two scans constrain their spacing more strongly than their cross sections. The upper right eye and the interior of the left cup still differ from both exposures.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { shopOccluders } from '../src/renderer/occluders.ts'
+import { shopOccluders, registerSolid } from '../src/renderer/occluders.ts'
 import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
 import { deck, groundHeight } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
@@ -188,4 +188,60 @@ test('The shop can hide a fixed city batch only in the eye that sees the opaque 
   check(true)
   camera.layers.enable(3)
   check(false)
+})
+
+test('A solid band keeps clipped, grazing and unbacked casts visible', () => {
+  const shape = new T.Shape()
+  shape.moveTo(-4, -1)
+  shape.lineTo(4, -1)
+  shape.lineTo(4, 1)
+  shape.lineTo(-4, 1)
+  shape.closePath()
+  const g = new T.ExtrudeGeometry(shape, { depth: 0.7, bevelEnabled: false })
+  g.computeBoundingBox()
+  registerSolid(g, g.boundingBox.clone())
+  const wall = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 1)
+  wall.setMatrixAt(0, new T.Matrix4().makeRotationY(Math.PI / 2))
+  wall.layers.set(2)
+  const walls = shopOccluders()
+  walls.register(wall)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.layers.enable(2)
+  eye.layers.enable(3)
+  eye.position.set(-10, 0, 0)
+  eye.lookAt(0, 0, 0)
+  eye.updateMatrixWorld()
+  function hides(target) {
+    eye.updateProjectionMatrix()
+    walls.prepare(
+      eye,
+      new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+      ),
+    )
+    return walls.hiddenCast(target)
+  }
+  const behind = box(10, 0, 0)
+  assert.ok(hides(behind))
+  assert.equal(walls.hidden(behind), false, 'Keep unrelated batches unchanged')
+  assert.equal(hides(box(10, 1.98, 0)), false)
+  assert.equal(hides(box(10, 0, 7.98)), false)
+  assert.equal(hides(box(-1, 0, 0)), false)
+  eye.near = 10.1
+  assert.equal(hides(behind), false)
+  eye.near = 0.12
+  wall.count = 0
+  assert.equal(hides(behind), false)
+  wall.count = 1
+  wall.material.transparent = true
+  assert.equal(hides(behind), false)
+  wall.material.transparent = false
+  wall.visible = false
+  assert.equal(hides(behind), false)
+  wall.visible = true
+  eye.layers.disable(2)
+  assert.equal(hides(behind), false)
+  eye.layers.enable(2)
+  eye.layers.disable(3)
+  assert.equal(hides(behind), false)
 })

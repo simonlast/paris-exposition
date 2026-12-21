@@ -1,5 +1,5 @@
 import { setSmoothNormals } from './geometry/mold.ts'
-import { pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
+import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { pomoneArcade, pomoneSteps } from './model.ts'
@@ -928,11 +928,11 @@ export function gardenFinish(
       q.position.sub(offset.copy(foot).multiply(q.scale).applyQuaternion(q.quaternion))
     add(spray, color.setRGB(shade * 1.25, shade, shade * 0.87).getHex())
   }
-  function stem(from: T.Vector3, to: T.Vector3, r: number) {
+  function stem(from: T.Vector3, to: T.Vector3, r: number, tint = 0x5b6334) {
     q.position.lerpVectors(from, to, 0.5)
     q.scale.set(r, from.distanceTo(to), r)
     q.quaternion.setFromUnitVectors(up, new T.Vector3().subVectors(to, from).normalize())
-    add(stalk, 0x5b6334)
+    add(stalk, tint)
   }
   function flower(p: T.Vector3, w: number, a: number, tint: number) {
     q.position.copy(p)
@@ -1038,6 +1038,35 @@ export function gardenFinish(
     stem(new T.Vector3(x, 0.344, z), top, 0.007)
     for (let j = 0; j < 4; j++)
       leaves(x, 0.355 + ((top.y - 0.355) * j) / 3, z, 0.59, 2.399 * i + j * 1.4, j * 0.23, 0.317, 'stem')
+  }
+  // Left in A47152S. Two offset rows of shoots share the clipped
+  // silhouette. Anchor the opaque stem texel to the actual stalk.
+  for (let i = 0; i < 32; i++) {
+    const a = 2.399 * i
+    const u = ((i - 15.5) / 32) * (pomoneHedge.length - 0.3) + 0.051 * Math.sin(2.4 * a)
+    const v = (i % 2 ? -1 : 1) * (0.166 + 0.069 * Math.cos(1.51 * a))
+    const root = new T.Vector3(
+      pomoneHedge.x - (u + v) / Math.SQRT2,
+      pomoneHedge.rim - soilDepth - 0.003,
+      pomoneHedge.z + (u - v) / Math.SQRT2,
+    )
+    const tip = new T.Vector3(
+      root.x + 0.076 * Math.sin(a),
+      1.147 + 0.023 * Math.sin(a * 3.1),
+      root.z + 0.06 * Math.cos(a),
+    )
+    stem(root, tip, 0.011, 0x51452f)
+    // Low, spreading boughs and a turned tip conceal the bare stem.
+    for (const [j, height] of [0.425, 0.025, 0.115, 0.32, 0.665, 0.91, 1].entries()) {
+      const p = root.clone().lerp(tip, height)
+      const t =
+        j === 0
+          ? ((v > 0 ? -3 : 1) * Math.PI) / 4 + 0.16 * Math.sin(a)
+          : a + j * 2.107 + 0.37 * Math.cos(a * 2)
+      const size = j < 2 || j === 6 ? 0.65 : 0.746 + 0.045 * Math.cos(t * 1.78)
+      const lean = j === 0 ? 2.17 : j < 3 ? 0.92 + 0.15 * Math.sin(t) : j % 2 ? 0.62 : 0.21
+      leaves(p.x, p.y, p.z, size, t, lean, 0.31 + 0.105 * Math.sin(t * 2.57) + 0.015 * j, 'stem')
+    }
   }
   // The bed nearest the low chairs has a tall uneven back row
   // and a much lower strip of pale and dark flower heads at the front.

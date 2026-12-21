@@ -63,3 +63,7 @@ The [southern crest survey](../bridge-survey/herbst/README.md) compares eight po
 ### Southeast gallery
 
 [Rol 100133](../../public/photos/full/750.jpg) places the south passage near Z +45.8 m. A separate low opening follows it between the last two shafts. The station adjustment makes space for [René Herbst](herbst.md) across the avenue from the west shops. See the [camera and control points](../bridge-survey/herbst/README.md) and [limitations](../reviews/M81.md). The first southern shaft and the north side of the central opening still need a joint fit. Do not transfer an April installation finish to the completed summer shops without further evidence.
+
+### Western river fronts beyond Pleyel
+
+[The last pair](../reviews/M83-quay.md) share an intervening pier. Judge room placement against the fixed parapet, arch piers and the division between them in April and May. The final opening has a different canopy state in September. The April boards may be forward of the eventual glass. Preserve the [separate readings](pleyel.md#last-two-openings-on-the-western-river-face) until another oblique establishes their depth.

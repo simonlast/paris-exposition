@@ -47,7 +47,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   const load = (file) => server.ssrLoadModule('/src/' + file + '.ts')
   const { streetMaterials } = await load('streetMaterials')
   const { street } = await load('street')
-  const { supports, covered } = await load('renderer/staticBatches')
+  const { supports, covered, renderStatic } = await load('renderer/staticBatches')
   const scene = new T.Scene()
   street(scene, await streetMaterials(Promise.resolve(linaStock)))
   scene.updateMatrixWorld()
@@ -100,4 +100,67 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
     }
   }
   assert.equal(cut, 20)
+  checkOpposite(scene, panels, supports, walls, covered, renderStatic)
 })
+
+function checkOpposite(scene, panels, supports, walls, covered, renderStatic) {
+  // Require the same submitted opaque wall instance between the camera
+  // and every projected corner, including the short casts and arch cuts.
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  for (const layer of [1, 2, 3]) eye.layers.enable(layer)
+  const ray = new T.Raycaster()
+  ray.layers.mask = eye.layers.mask
+  const clip = new T.Matrix4()
+  const view = new T.Frustum()
+  let checked = 0
+  for (const [x, z, yaw] of [
+    [-125, 10, 92],
+    [-106, 10.66, 92],
+    [-88, 11.29, 92],
+    [108, 18, -95],
+  ]) {
+    eye.position.set(x, 7, z)
+    eye.rotation.set((-8 * Math.PI) / 180, (-yaw * Math.PI) / 180, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    view.setFromProjectionMatrix(clip.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
+    const renderer = {
+      shadowMap: { needsUpdate: false, autoUpdate: false },
+      render() {
+        const drawn = walls.filter(
+          (o) => o.visible && o.layers.test(eye.layers) && view.intersectsObject(o),
+        )
+        for (const o of drawn) o.onBeforeRender(renderer, scene, eye)
+        for (const mesh of panels) {
+          const backing = supports.get(mesh)
+          const { min, max } = backing.footprint
+          // Only near-row walls hiding far-row reliefs are new.
+          if (
+            mesh.visible ||
+            min.x * x >= 0 ||
+            covered(backing, eye, view.planes[5]) ||
+            !view.intersectsBox(backing.footprint)
+          )
+            continue
+          let common
+          for (const u of [min.x, max.x])
+            for (const v of [min.y, max.y])
+              for (const w of [min.z, max.z]) {
+                const d = new T.Vector3(u, v, w).sub(eye.position)
+                ray.far = d.length() - 0.05
+                ray.set(eye.position, d.normalize())
+                const hits = ray
+                  .intersectObjects(drawn, false)
+                  .map((h) => h.object.id + '/' + h.instanceId)
+                common = common ? common.filter((id) => hits.includes(id)) : hits
+              }
+          assert.ok(common.length, 'Uncovered opposite cast ' + [x, min.z])
+          checked++
+        }
+        for (const o of drawn) o.onAfterRender()
+      },
+    }
+    renderStatic(renderer, scene, eye)
+    assert.ok(panels.every((mesh) => mesh.visible))
+  }
+  assert.ok(checked >= 6, 'No opposite spandrels tested')
+}

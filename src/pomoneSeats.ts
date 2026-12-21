@@ -1,3 +1,5 @@
+import plan from './places.json' with { type: 'json' }
+
 // Estimates from floor rays in A45587S and A47152S.
 // The upper row recedes along z.
 export const pomoneSeats = [
@@ -34,13 +36,27 @@ export const pomonePots = [
   { x: 24.55, z: 106.78, width: 1.61, height: 1.46, top: 3.76, radius: 0.51, rim: 0.97 },
   { x: 22.17, z: 104.7, width: 1.97, height: 1.87, top: 4.075, radius: 0.51, rim: 0.865 },
 ]
+// The stair beds share a darker stone than the plaster above them.
+// Finish and hue estimated from the relative value of the two rims.
+export const bedStone = 0x908679
+const site = plan.find((p) => p.kind === 'pomone')!
+function hallPoint(u: number, r: number) {
+  return { x: site.x - (u + r) / Math.SQRT2, z: site.z + (u - r) / Math.SQRT2 }
+}
 // Rear hedge in A47152S and A47153S. Return the stair bed into
 // the recess against the right salon. Depth is an estimate.
 export const pomoneReturn = {
-  x: 40.08 - (8.56 + 6.91) / Math.SQRT2,
-  z: 110.92 + (8.56 - 6.91) / Math.SQRT2,
+  ...hallPoint(8.56, 6.91),
   length: 2.14,
   width: 0.96,
+}
+// A47152S and A47153S. The clipped row runs from the left margin
+// to the stair bed. The depth and the unseen end are estimates.
+export const pomoneHedge = {
+  ...hallPoint(-9.735, 6.02),
+  length: 4.5,
+  width: 0.96,
+  rim: 0.42,
 }
 // Round foreground seats, from October A47152S floor rays at y=.44 m.
 export const wireSeats = [
@@ -57,7 +73,7 @@ export const pomoneBorder = {
   width: 0.49,
   rim: 0.164,
 }
-const borders = [pomoneReturn, pomoneBorder]
+const borders = [pomoneHedge, pomoneReturn, pomoneBorder]
 export function hitsPomoneGarden(x: number, z: number) {
   if (x < 18 || x > 65 || z < 94 || z > 138) return false
   if (z < 102 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true

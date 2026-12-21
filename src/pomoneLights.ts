@@ -20,7 +20,8 @@ type Path = (points: number[], width: number, z: number, depth: number, color: n
 // frames remain rectangular stock. The leading follows continuous bends.
 export function transom(beam: Line, strip?: Path) {
   const edge = 0xede8df,
-    pewter = 0xe8e0d6
+    bow = 0xd9d4cb,
+    pewter = 0xc7c0b6
   // Heights and centres of the three layers of metal. Leaded panes sit
   // under the frame which in turn supports the applied shop name.
   function path(points: number[], width = 1.9, d = 4, c = pewter) {
@@ -56,7 +57,7 @@ export function transom(beam: Line, strip?: Path) {
       }
       samples.push(at(0), at(1))
     }
-    path(samples, 7, 7, edge)
+    path(samples, 7, 7, bow)
   }
   for (const a of [
     // The low sweep stops at the diagonal (347, 206). Both photographs
@@ -64,7 +65,9 @@ export function transom(beam: Line, strip?: Path) {
     [19, 435, 10.7, 111.4, 495.9, 103.1, 494.5, 435, 40, 25.3],
     [358, 180.5, 455, 228, 495.9, 307, 494.5, 435, 16],
     [142.5, 214.5, 81.3, -41.8, 550.2, -49.5, 415, 243.5, 42, 30.9],
-    [71, 269, 16.5, 166.7, 84.7, 46.3, 198.5, 54, 23],
+    // October 52 and 53. Stop at the crossing, then a narrow
+    // rising lead separates the two fans on the right of the fork.
+    [71, 269, 32, 195.8, 55.8, 113.4, 114.2, 75.2, 23],
     [21, 159.5, 4.8, 102.3, 17.1, 34.1, 70, 0, 16],
     [0, 165.5, 18.9, 159.7, 36.8, 150, 57, 149, 7],
     [0, 313, 18.4, 302.6, 37.3, 293.2, 57, 285.5, 7],
@@ -73,8 +76,8 @@ export function transom(beam: Line, strip?: Path) {
   ])
     arc(a, a[8], a[9])
   for (const p of [
-    [27, 0, 67, 35, 151, 105],
-    [68, 34, 100, 9, 119, 0],
+    [27, 0, 70, 33, 151, 106],
+    [70, 33, 100, 9, 119, 0],
     [264, 0, 302, 24],
     [310, 0, 363, 21, 408, 69, 445, 71.5],
     [409, 69, 243, 435],
@@ -86,7 +89,7 @@ export function transom(beam: Line, strip?: Path) {
     [0, 342, 29, 345],
     [272, 191.8, 369, 156.8],
   ])
-    path(p, 6.6, 7, edge)
+    path(p, 6.6, 7, bow)
   // Long, fine lines framing the foliage sprays.
   const veins = [
     [2, 62, 21, 85, 28, 135, 39, 154],
@@ -96,7 +99,7 @@ export function transom(beam: Line, strip?: Path) {
     [39.5, 79, 97, 57.3],
     [67, 35, 65, 0],
     [103, 63, 142, 6, 155, 0],
-    [103, 63, 129, 75, 178, 62, 177, 38, 218, 30, 202, 0],
+    [115, 78, 145, 70.5, 177, 63, 177, 38, 218, 30, 202, 0],
     [145, 0, 169, 7, 191, 4, 218, 30, 245, 0],
     [171.1, 6.7, 219, 10, 242, 21, 285, 0],
     [307.3, 23.1, 344, 7, 363.8, 21.9],
@@ -194,7 +197,6 @@ export function transom(beam: Line, strip?: Path) {
     [30, 45, 67, 35],
     [29.5, 46.2, 55, 65, 94.3, 59.9],
     [51.1, 115.2, 75, 113, 67.9, 63.3],
-    [151.1, 105.8, 122, 56, 145, 4.6],
     [54.6, 163, 102, 136, 96.3, 109.9],
     [112.4, 156.4, 141, 128, 147.6, 103],
     [212.7, 65.2, 225, 52, 254, 56, 249, 84.6],
@@ -255,11 +257,11 @@ export function transom(beam: Line, strip?: Path) {
 const fans = [
   [15, 1017, 238, 43, 98, 160, 8, 0, 0],
   [33, 119, 105, 40, -14, 10, 4, 0, 0],
-  [37, 329, 148, 43, 151, 250, 10],
+  [37, 337, 147, 40, 156, 174, 4, 0, 0],
   [72, 119, 105, 40, 97, 154, 9],
   [81, 145, 153, 39, -19, 74, 8, 145, 154],
   [89, 69, 246, 34, -83, -20, 9],
-  [98, 257, 118, 46, -92, 25, 15],
+  [98, 257, 118, 46, -92, 10, 15, 257, 118],
   [113, 319, 12, 60, 1, 103, 14],
   [127, 390, 22, 49, -17, 85, 12],
   [139, 439, 10, 51, 0, 68, 10, 0, 0],
@@ -276,7 +278,7 @@ const fans = [
   [259, 604, 121, 48, 50, 96, 6],
   [278, 830, 149, 53, -115, -43, 9],
   [287, 72, 242, 51, 9, 65, 8, 0, 0],
-  [295, 257, 118, 44, 168, 189, 4, 0, 0],
+  [295, 247, 118, 24, 170, 187, 4, 0, 0],
   [299, 232, 222, 41, -27, -6, 4, 0, 0],
   [303, 233, 223, 38, 126, 186, 9, 232, 222],
   [312, 153, 308, 52, 12, 129, 13, 155, 309],
@@ -1461,7 +1463,7 @@ export function mosaic(
   }
   // Through the O and N openings, the dark margins run past several
   // cuts. Terminate where they disappear behind the narrow metal frames.
-  function margin(radius: number, path: number[]) {
+  function margin(radius: number, path: number[], pressed = false) {
     for (let j = 0; j < path.length; j += 2) {
       const p = Math.max(0, j - 2),
         q = Math.min(path.length - 2, j + 2)
@@ -1475,8 +1477,11 @@ export function mosaic(
         const z = i ? 7.029 : raised ? 7.043 : 7.029
         pos.push((path[j] - s * offset) / 100 - 2.67, 8.55 - (path[j + 1] + c * offset) / 100, z)
         normal.push(-s * i * 0.6, -c * i * 0.6, i ? 0.8 : 1)
-        kind?.push(0)
-        colors.push(0.04, 0.038, 0.036)
+        if (pressed) flute()
+        else {
+          kind?.push(0)
+          colors.push(0.04, 0.038, 0.036)
+        }
       }
       if (j) for (const i of [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]) index.push(k - 3 + i)
     }
@@ -1504,6 +1509,13 @@ export function mosaic(
     [319, 124, 321, 132, 325, 139, 331, 143, 338, 146, 346, 146.5, 352, 144.5, 357, 139, 360, 132],
   )
   margin(1, [293, 169, 300, 165.5, 305.5, 161, 309, 155, 309.5, 148, 307, 142])
+  // A47152S, A47153S. Four broken margins in the wide light
+  // between the V and the horizontal lead. Keep the quiet intervals
+  // between them and the isolated pale chips against each edge.
+  margin(1.3, [322.5, 64.5, 323.5, 68.5, 324.4, 75, 325.2, 80, 325.3, 83.4], true)
+  margin(1.0, [348.5, 70, 349.5, 73, 351, 78, 352, 81.8, 352.6, 84], true)
+  margin(1.25, [366.5, 67.5, 367.2, 70.6, 368.1, 75, 369, 80, 370.4, 84.5], true)
+  margin(1.1, [386, 64, 385.6, 68, 384.4, 74, 383, 80.5, 381.8, 84.6], true)
   // The two short folds and slivers trapped in the narrow triangular gap.
   for (const [x, y, a, length] of [
     [182.8, 143, 1.25, 8],
@@ -1674,17 +1686,17 @@ export function mosaic(
   // A47152S and A47153S. Short slanted glints below the shoulder
   // and two finer cuts emerging beyond the upper rim, in chart cm.
   for (const [x, y, a, length] of [
-    [322, 72.5, 1.3, 12],
-    [326.5, 74, 1.34, 13],
-    [330, 74.5, 1.24, 13],
+    [320.2, 73, 1.38, 14],
+    [328.5, 74, 1.34, 14],
+    [332.5, 75.5, 1.24, 13],
     [340, 75.5, 1.55, 13],
-    [355.5, 77, 1.77, 11],
-    [365, 75.5, 1.54, 12],
-    [370.5, 74, 1.75, 13],
-    [374, 75.5, 1.57, 13],
-    [379, 75.5, 1.75, 12],
-    [388, 74.5, 1.46, 14],
-    [393, 73.5, 1.35, 14],
+    [355.9, 77, 1.77, 11],
+    [364.5, 75.5, 1.54, 12],
+    [372.8, 75, 1.46, 14],
+    [376, 75.5, 1.47, 13],
+    [379.3, 75.5, 1.48, 12],
+    [388, 74.5, 1.65, 14],
+    [393.7, 73.5, 1.35, 14],
     [391, 38, 1.43, 8],
     [394.5, 38.5, 1.49, 8],
   ])

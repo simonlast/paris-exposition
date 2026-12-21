@@ -110,8 +110,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  // 120 outlines with the offset returns by the east jamb. Projected m².
-  assert.ok(Math.abs(substrate - 18.6396) < 0.001)
+  // 119 outlines with the offset returns by the east jamb. Projected m².
+  assert.ok(Math.abs(substrate - 18.71685) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -1102,6 +1102,27 @@ test('A47152S · the upper fans and cups above the name expose their fields and 
     const z = depth(x, y, 7.037)
     assert.ok(z > 7.0355 && z < 7.04, 'missing hollow at ' + [x, y, z])
   }
+  // Four short returns cross the quiet pane above E. Check both
+  // the exposed folds and the open intervals, including the turn back.
+  for (const [x, y] of [
+    [323.5, 68.5],
+    [324.4, 75],
+    [325.2, 80],
+    [349.5, 73],
+    [351, 78],
+    [352, 81.8],
+    [367.2, 70.6],
+    [368.1, 75],
+    [369, 80],
+    [385.6, 68],
+    [384.4, 74],
+    [383, 80.5],
+  ]) {
+    assert.ok(depth(x, y, 7.043) > 7.042, 'missing short return at ' + [x, y])
+  }
+  for (const x of [335, 359, 378]) {
+    assert.ok(depth(x, 76, 7.034) < 7.036, 'filled interval at ' + x)
+  }
   // The low fork above E sits in a broad hollow. On the left,
   // the raised field connects the seven slants to the upper chip.
   for (const [x, y] of [
@@ -1283,6 +1304,16 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   const { data, width, height } = PNG.sync.read(
     readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
   )
+  // Mipmaps average across adjacent paintings. A change of bare value
+  // here would create a light stripe on a blank face as the eye recedes.
+  for (const [left, right] of [
+    [270, 280],
+    [538, 545],
+    [760, 768],
+  ])
+    for (let y = 0; y < height; y++)
+      for (let x = left; x < right; x++)
+        assert.equal(data[4 * (y * width + x) + 3], 191, 'unpainted gutter at ' + [x, y])
   // From the landing the cast rays must hit the cut itself. The
   // October station instead sees the bevel overlap the return.
   const eye = hall.localToWorld(new T.Vector3(1.5, 3.04, 8.6))
@@ -1300,7 +1331,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
       const y = Math.floor(((6.14 - h) * height) / 4.48)
       let peak = 0
       for (let j = y - 2; j <= y + 2; j++)
-        peak = Math.max(peak, 2 * (255 - data[4 * (j * width + x) + 3]))
+        peak = Math.max(peak, 4 * (191 - data[4 * (j * width + x) + 3]))
       assert.equal(peak > 120, h !== 3.52, 'paint on the cut ' + [x, h, peak])
     }
   }
@@ -1374,7 +1405,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
       for (let j = -1; j <= 1; j++)
         for (let i = -2; i <= 2; i++) {
           const k = 4 * ((Math.floor(v) + j) * width + Math.floor(u) + i)
-          peak = Math.max(peak, 2 * (255 - data[k + 3]))
+          peak = Math.max(peak, 4 * (191 - data[k + 3]))
         }
       assert.equal(peak > 150, expected, 'east salon accent at ' + [x, y] + ' ' + peak)
       return p.y
@@ -1407,23 +1438,29 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     const cx = (u - Math.floor(u)) * width
     const row = east ? v - (0.3 * Math.max(0, pitch - ySheet)) / pitch : v
     const cy = (row - Math.floor(row)) * height
-    if (expected === 'pale' || expected === 'rim') {
+    if (expected === 'pale' || expected === 'rim' || expected === 'fanGap') {
       assert.ok(breast)
       const tone = data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 1]
-      assert.ok(expected === 'pale' ? tone < 72 : tone > 180, 'wrong panel accent at ' + [x, y])
+      assert.ok(
+        expected === 'pale' ? tone < 72 : expected === 'fanGap' ? Math.abs(tone - 128) < 24 : tone > 180,
+        'wrong panel accent at ' + [x, y, tone],
+      )
       return
     }
-    if (expected === 'dash' || expected === 'intervalWest') {
+    if (expected === 'dash' || expected === 'intervalWest' || expected === 'fanLight') {
       assert.ok(diagonal)
-      const tone = 2 * (255 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
-      assert.ok(expected === 'dash' ? tone > 150 : tone < 50, 'western dash at ' + [x, y, tone])
+      const tone = 4 * (191 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
+      assert.ok(
+        expected === 'dash' ? tone > 150 : expected === 'fanLight' ? tone < -125 : Math.abs(tone) < 50,
+        'western dash at ' + [x, y, tone],
+      )
       return
     }
     if (expected === 'dot') {
       // Test the dot mask itself. A neighbouring line also falls inside
       // the ordinary search radius at the third centre.
       assert.ok(east && upper)
-      const coverage = 2 * (255 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
+      const coverage = 4 * (191 - data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 3])
       assert.ok(coverage > 150, 'missing dot at ' + x + ', ' + y)
       return coverage
     }
@@ -1437,10 +1474,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         const ix = (Math.round(cx) + width + i) % width
         const iy = (Math.round(cy) + height + j) % height
         const k = 4 * (iy * width + ix)
-        const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
+        const extra = turn ? data[k + 1] : 4 * (191 - data[k + 3])
         const stair =
           side || diagonal || lowerEast
-            ? 2 * (255 - data[k + 3])
+            ? 4 * (191 - data[k + 3])
             : Math.max(data[k + (east && (ySheet > 5 || ySheet < 4.1) ? 0 : 2)], upper ? extra : 0)
         const pigment = ((data[k + 1] - 128) * 255) / 127
         peak = Math.max(peak, breast ? pigment : turn || east ? stair : data[k])
@@ -1689,6 +1726,18 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1792, 1278, 'pale')
   mark(1797, 1286, 'pale')
   mark(1789, 1284, 'rim')
+  // Upper fan only on the western breast. Keep the two strokes
+  // between these tips open and the visible east innermost ray bare.
+  mark(652, 1189, 'pale')
+  mark(654, 1196, 'pale')
+  mark(655, 1204, 'pale')
+  mark(635, 1199, 'pale')
+  mark(641, 1205, 'pale')
+  mark(641, 1184, 'rim')
+  mark(654, 1215, 'rim')
+  mark(653, 1193, 'fanGap')
+  mark(655, 1200, 'fanGap')
+  mark(1806, 1174, 'fanGap')
   mark(1645, 1141, false)
   mark(1553, 1292)
   // Four separate strokes immediately below the lowest west cap.
@@ -1727,6 +1776,17 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [791, 1414],
   ])
     mark(x, y)
+  // The pale rays and the dark separators are both on the wall.
+  for (const [x, y] of [
+    [778, 1238],
+    [769, 1351],
+    [776, 1381],
+    [782, 1389],
+    [794, 1374],
+    [795, 1381],
+    [795, 1388],
+  ])
+    mark(x, y, 'fanLight')
   mark(765, 1090)
   mark(786, 1105)
   mark(800, 1118)
@@ -1767,7 +1827,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   const edge = Math.floor(height * (2 - 4.87 / 2.94))
   for (let y = edge - 7; y <= edge; y++)
     for (let x = 285; x < 530; x++)
-      assert.equal(data[4 * (y * width + x) + 3], 255, 'lower stroke in upper field')
+      assert.equal(data[4 * (y * width + x) + 3], 191, 'lower stroke in upper field')
   // Four separate eastern marks above the door, absent in the lower course.
   const dots = [mark(1542, 1071, 'dot'), mark(1553, 1077, 'dot'), mark(1564, 1084, 'dot')]
   assert.ok(mark(1576, 1090, 'dot') < Math.min(...dots), 'lighter end dot')
@@ -2798,9 +2858,13 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
     assert.notEqual(strip[0][0], strip[1][0])
     assert.equal(strip[0][1], strip[1][1])
   }
+  // Match the centre fascia of the lowest opening. The two narrow
+  // caps remain intermediate between the dark reveal and the light post.
+  const fascia = hit(4.66, 6.14 - 0.05, 10.45)
   for (const wing of [-1, 1])
     for (const x of [wing * 3.775, wing * 5.545]) {
       const low = hit(x, 5, 10.45)
+      assert(low < fascia && fascia < 2 * low)
       for (const [z, y, top] of [
         [8.65, 6.72, 7.28],
         [7.88, 7.85, 8.4],
@@ -2810,11 +2874,11 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
         if (Math.abs(x) > 5) assert(upper > 1.8 * lower)
         else assert.equal(upper, lower)
         assert(hit(x, y, z + 1) > 2 * low)
-        assert.equal(hit(x, top - 0.05, z + 1), low)
+        assert.equal(hit(x, top - 0.05, z + 1), fascia)
         // The middle of the post alone misses a pale sliver at the cap end.
         for (const offset of [-0.067, 0.067]) {
           assert(hit(x + offset, top - 0.16, z + 1) > 2 * low)
-          assert.equal(hit(x + offset, top - 0.14, z + 1), low)
+          assert.equal(hit(x + offset, top - 0.14, z + 1), fascia)
         }
         assert.equal(hit(x + 0.105, y, z + 0.725, -1), low)
       }
@@ -3153,5 +3217,192 @@ test('Pomone · upper light crosses the corner and rear apertures continuously',
       change += delta
     }
     if (j > 584) assert.ok(change / samples.length < 0.005)
+  }
+})
+test('A47152S · light behind the cut glass reaches two openings above the dark heart', () => {
+  const hall = build()
+  const front = hall.children.find((m) => m.geometry.hasAttribute('cutKind'))
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
+  const shader = { ...T.ShaderLib.standard, uniforms: {} }
+  front.material.onBeforeCompile(shader)
+  const source = shader.fragmentShader
+  const base = Number(source.match(/wide\.x=min\(wide\.x,d.y\+\(p.y-([.\d]+)\)/)?.[1])
+  assert.ok(base > 10.24 && base < 10.28)
+  assert.match(source, /wide=rearMargin\(p,d,blocked\)/)
+  assert.match(source, /gap=drumMargin\(t,u,/)
+  assert.match(source, /reliefOpening\(gap\)/)
+  assert.match(source, /refract\(internal,section.xyz,1.5\)/)
+  assert.match(source, /smoothstep\(0.,.002,section.w\)/)
+  assert.ok(
+    !source.includes('refract(-geometryViewDir,normal,'),
+    'derivative-based specular normal in transmission',
+  )
+  // Nominal intersection planes derived independently from the assembled
+  // window boxes. Inside the light, check above the lower frame and
+  // clear of the two muntins. This test excludes optical blur.
+  const lights = []
+  for (let i = 0; i < glass.count; i++) {
+    const matrix = new T.Matrix4()
+    glass.getMatrixAt(i, matrix)
+    const p = new T.Vector3().setFromMatrixPosition(matrix)
+    if (p.y < 10 || p.z >= -3) continue
+    const size = new T.Vector3().setFromMatrixScale(matrix)
+    const trim = new T.Vector4().fromBufferAttribute(glass.geometry.attributes.reveal, i)
+    const n = new T.Vector3(0, 0, 1).transformDirection(matrix)
+    const depth = p.dot(n)
+    lights.push({
+      n,
+      near: depth - 0.012,
+      far: depth + size.z * 0.5 + trim.z,
+      half: trim.x,
+      head: p.y + size.y * 0.5 - trim.y,
+      sill: p.y - size.y * 0.5,
+    })
+  }
+  assert.equal(lights.length, 3)
+  function visible(p, eye) {
+    const d = p.clone().sub(eye)
+    return lights.findIndex(({ n, near, far, half, head, sill }) => {
+      if (d.dot(n) <= 0) return false
+      const at = (t) => p.clone().addScaledVector(d, (t - p.dot(n)) / d.dot(n))
+      if (
+        half > 2 &&
+        Math.abs(Math.abs(at(near + 0.054).x) - 0.725) < 0.0225 + 0.0345 * Math.abs(d.x / d.z)
+      )
+        return false
+      return [near, far].every((t) => {
+        const q = at(t)
+        return (
+          q.y >= (half > 2 && t === near ? base : sill) &&
+          q.y < head &&
+          Math.abs(n.z * q.x - n.x * q.z) < half
+        )
+      })
+    })
+  }
+  const m = matches.find((m) => m.id === 'A47152S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  const eye = hall.worldToLocal(camera.position.clone())
+  for (const [x, y, exit] of [
+    [1100, 799, 'corner'],
+    [1185, 809, null],
+    [1300, 809, 'broad'],
+    [1300, 826, null],
+    [1365, 809, null],
+    [1435, 799, 'broad'],
+    [1425, 831, null],
+  ]) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit?.object === front, 'exposed glass at ' + [x, y])
+    const p = hall.worldToLocal(hit.point)
+    const i = visible(p, eye)
+    assert.equal(i < 0 ? null : lights[i].half > 2 ? 'broad' : 'corner', exit, 'aperture at ' + [x, y])
+    assert.equal(visible(p, new T.Vector3(eye.x, eye.y, 18)), -1, 'near approach')
+  }
+})
+test('Pomone · a single finish across the face and relief of each stair cap', () => {
+  const hall = build()
+  // Test the visible planes, not the exact estimated pigment.
+  for (const side of [-1, 1])
+    for (const [top, z] of [
+      [6.14, 9.45],
+      [7.28, 8.65],
+      [8.4, 7.88],
+    ]) {
+      const probe = (x, drop) => {
+        const start = new T.Vector3(x * side, top - drop, z + 1).applyMatrix4(hall.matrixWorld)
+        const ray = new T.Raycaster(start, new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld))
+        const hit = ray.intersectObjects(hall.children)[0]
+        const tint = new T.Color()
+        hit.object.getColorAt(hit.instanceId, tint)
+        return { z: hall.worldToLocal(hit.point).z, tint }
+      }
+      const upper = probe(4.66, 0.04),
+        strip = probe(4.66, 0.096),
+        lower = probe(4.66, 0.133)
+      for (const panel of [upper, lower]) {
+        assert.ok(Math.abs(panel.z - z - 0.775) < 1e-5)
+        assert.ok(Math.abs(strip.z - panel.z - 0.0075) < 1e-5)
+        assert.ok(strip.tint.equals(panel.tint))
+      }
+      const edge = probe(5.545, 0.17)
+      assert.ok(!edge.tint.equals(strip.tint), 'jamb remains a separate finish')
+    }
+})
+test('October · the left arch ends at the fork and exposes nested flutes above the thin lead', () => {
+  const hall = build()
+  const rail = hall.children.find((o) => o.geometry.name === 'Pomone transom lettering')
+  const glass = hall.children.find((o) => o.material.defines?.POMONE_MOSAIC)
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = new T.Vector3(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  const inverse = hall.matrixWorld.clone().invert()
+  // Chart cm along both arms, across the thin lead and inside each
+  // surviving cut. A continuous heavy return would obscure the upper cup.
+  for (const [expected, kind, points] of [
+    [
+      rail,
+      'broad',
+      [
+        [86, 47],
+        [100, 60],
+        [137, 93],
+        [91, 94],
+        [103, 82],
+        [114, 75],
+      ],
+    ],
+    [
+      rail,
+      'fine',
+      [
+        [130, 74],
+        [144, 71],
+        [158, 67.5],
+      ],
+    ],
+    [
+      glass,
+      0,
+      [
+        [120, 64],
+        [125, 69],
+        [137, 65],
+        [140, 78],
+      ],
+    ],
+    [
+      glass,
+      1,
+      [
+        [115, 57],
+        [138, 41],
+        [137, 54],
+        [147, 53],
+        [149, 58],
+        [153, 77],
+      ],
+    ],
+    [glass, 2, [[129, 59]]],
+  ]) {
+    for (const [x, y] of points) {
+      const p = new T.Vector3(x / 100 - 2.67, 8.55 - y / 100, 7.048).applyMatrix4(hall.matrixWorld)
+      const ray = new T.Raycaster(eye, p.sub(eye).normalize())
+      const hit = ray.intersectObjects(hall.children, false)[0]
+      assert.ok(hit && hit.object === expected, 'unexpected first surface at ' + [x, y])
+      const z = hit.point.applyMatrix4(inverse).z
+      if (expected === rail) {
+        assert.ok(Math.abs(z - (kind === 'broad' ? 7.108 : 7.063)) < 1e-4)
+      } else {
+        assert.equal(glass.geometry.attributes.cutKind.getX(hit.face.a), kind)
+        assert.ok(z > (kind ? 7.037 : 7.031))
+      }
+    }
   }
 })

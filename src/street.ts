@@ -2,7 +2,7 @@ import { herbstDisplay } from './herbstDisplay.ts'
 import { herbstShell, herbstZ } from './herbstShell.ts'
 import { herbstName } from './herbstName.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
-import { quayWindow, insetShop, quayInset, quayInsetShift } from './quayWindow.ts'
+import { quayWindow, insetShop, quayInset, quayShift } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
@@ -19,6 +19,7 @@ import {
   archRelief,
 } from './galleryOrnament.ts'
 import { pairedShop, pairOffset } from './westShops.ts'
+import { registerSolid } from './renderer/occluders.ts'
 import { registerBacking } from './renderer/staticBatches'
 import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnSetback } from './jamb'
@@ -154,10 +155,21 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
 }
 
 // A section through a curved cornice or lintel, with the same profile on both sides.
-function casting(top: T.Vector2[], bottom: T.Vector2[]) {
+function casting(top: T.Vector2[], bottom: T.Vector2[], solid = false) {
   const shape = new T.Shape([...top, ...bottom.slice().reverse()])
   const geo = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false })
   geo.translate(0, 0, -0.5)
+  if (solid) {
+    // The scallop and the stepped underside run left to right over the
+    // same span. Keep only the continuous material between their extrema.
+    registerSolid(
+      geo,
+      new T.Box3(
+        new T.Vector3(top[0].x, Math.max(...bottom.map((v) => v.y)), -0.5),
+        new T.Vector3(top[top.length - 1].x, Math.min(...top.map((v) => v.y)), 0.5),
+      ),
+    )
+  }
   return geo
 }
 // A45530 and A47154. A narrow channel for the lamps runs between two
@@ -260,7 +272,7 @@ const crown = (y: number) => arc(2.875, y, 0.708)
 // and preserve the physical radius where each field meets its coping.
 const fields = [0, 0.34, 0.81, 1.34, 0.9].map((fall) => ({
   fall,
-  shape: casting(crown(6.11), line(2.875, 3.766 + fall)),
+  shape: casting(crown(6.11), line(2.875, 3.766 + fall), true),
 }))
 const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
 const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
@@ -282,12 +294,16 @@ function pairedBand(low: number, curvature: number) {
 // of this pair in the same world direction.
 const southEnd = deck(0, (westMid + firstWest[1]) / 2) + 3.754
 const northEnd = deck(0, (firstWest[0] + westMid) / 2) + 3.754
-const doubleWall = casting(pairedBand(6.74, 0.112), [
-  new T.Vector2(-westHalf, southEnd),
-  new T.Vector2(0, southEnd),
-  new T.Vector2(0, northEnd),
-  new T.Vector2(westHalf, northEnd),
-])
+const doubleWall = casting(
+  pairedBand(6.74, 0.112),
+  [
+    new T.Vector2(-westHalf, southEnd),
+    new T.Vector2(0, southEnd),
+    new T.Vector2(0, northEnd),
+    new T.Vector2(westHalf, northEnd),
+  ],
+  true,
+)
 const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 const wave = new T.TubeGeometry(
@@ -411,7 +427,7 @@ function block(
     // put the next opening about half a metre south of its nominal centre.
     const southEast = side > 0 && sign > 0
     let shift = westAvenue ? shopShift(index) : 0
-    if (westInset) shift = quayInsetShift
+    if (river) shift = quayShift(index)
     if (southEast && index < 2) shift = index === 0 ? 0.16 : -0.16
     if (southEast && !outer && index === 2) shift = herbstZ - z
     const offset = (dir * shift * 5.75) / width
@@ -519,7 +535,7 @@ function block(
     }
     const herbst = southEast && index === 2
     if (!herbst) room(3.72, 3.72, 0x443d36)
-    if (river && (index === 2 || index === 5))
+    if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 2) {

@@ -107,26 +107,52 @@ function pleyel() {
 
 const lettering = pleyel()
 
-// S3 and S6 use the same bay width and reveal as the neighbouring
+// A73764X x1013–1092, 1156–1234 and 1251–1329. The last pair
+// shares a narrow divider, also seen between the boarded opening
+// and the surviving transom in Rol 751. Move the room with the glass.
+export function quayShift(index: number) {
+  return index === 3 ? -0.74 : index === 4 ? 0.34 : index === 5 ? -0.62 : 0
+}
+
+// S3, S5 and S6 use the same bay width and reveal as the neighbouring
 // western shops. The left subdivision is visible from the Seine.
 export function quayWindow(
   put: Put,
   m: Finishes,
   cube: T.BufferGeometry,
   plane: T.BufferGeometry,
-  index: 2 | 5,
+  index: 2 | 4 | 5,
   glazing: T.Material,
   facing: 'avenue' | 'river',
 ) {
   const dark = 0x443b30,
     pale = 0xd9cfbb
   const sign = index === 2
-  const bottom = sign ? 2.44 : 2.694
-  const top = sign ? 3.41 : 3.47
+  const bottom = sign ? 2.44 : index === 4 ? 2.43 : 2.694
+  const top = sign ? 3.41 : index === 4 ? 3.05 : 3.47
   const glass = (a: number, b: number) =>
     put(plane, glazing, 0xffffff, 0, (a + b) / 2, 0.01, 3.61, b - a, 1)
   glass(0.241, bottom)
   put(cube, m.bronze, dark, 0, bottom, -0.017, 3.614, 0.041, 0.102)
+  if (index === 4) {
+    // The light band above the board in 751 ends around 3.35 m.
+    // A73764X locates the dark head at y882–891, about 3.42–3.05 m.
+    // Carry the pale lintel across the shared head. Finishes estimated.
+    const lintel = 3.42
+    put(cube, m.stone, 0x998f80, 0, (3.756 + lintel) / 2, 0.019, 3.692, 3.756 - lintel, 0.062)
+    put(cube, m.stone, 0x443932, 0, (lintel + top) / 2, -0.036, 3.604, lintel - top, 0.122)
+    // The A.P. view shows paired rows divided at eighths and wider
+    // uprights at the quarters. Léon's September view confirms the
+    // lower uprights. Keep the opening above the rail clear of stock.
+    glass(bottom, top)
+    put(cube, m.stone, 0x776d61, 0, (bottom + top) / 2, -0.097, 3.604, top - bottom, 0.046)
+    put(cube, m.bronze, dark, 0, 2.77, -0.012, 3.612, 0.026, 0.081)
+    for (const i of [-3, -1, 0, 1, 3])
+      put(cube, m.bronze, dark, 0.45 * i, (bottom + top) / 2, -0.006, 0.027, top - bottom, 0.061)
+    for (const x of [-0.9, 0.9])
+      put(cube, m.bronze, dark, x, (top + 0.393) / 2, -0.017, 0.081, top - 0.393, 0.114)
+    return
+  }
   put(cube, m.bronze, dark, 0, (3.58 + top) / 2, -0.036, 3.604, 3.58 - top, 0.122)
   // The two river photographs locate the subdivision to the viewer's
   // left. EALP 1-67 confirms the Maciet door on the right inside the avenue.
@@ -327,7 +353,6 @@ export function insetShop(
 // S4 seen from the river. A73764X x1012–1093 places the axis at Z29.52 m.
 // The A.P. postcard confirms a pale head and a dark square, no readable name.
 // Keep the avenue door and the river lights independent.
-export const quayInsetShift = -0.74
 export function quayInset(
   put: Put,
   m: Finishes,

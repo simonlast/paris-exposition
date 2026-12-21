@@ -162,13 +162,23 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Q04. [Set out the fourth bay](research/reviews/M82.md#western-quay) from two views and compare the occupied finish against the postcard. Test the glass clearance and investigate the [Dumas reflection](research/bridge-survey/dumas/README.md).
 - [x] A05. Re-form the right initial from [A47195](research/reviews/M82.md#lacropole) and inspect the wire straight on and obliquely.
 - [x] H10. Pack 20 templates, compact scalar occlusion on the casts and test the actual reflected backing. Keep the trial west mirror separate.
-- [ ] Verify deployment, browser routes, 29 named views and component timings for [M82](research/reviews/M82.md).
+- [x] [M82 published](https://github.com/simonlast/paris-exposition/actions/runs/50848179486). All 29 named views, 20 departures, 495 automated tests and 17 walks passed. The separate river measurement still exceeds the component budget.
 
-### M83 · Through-light, adjoining western openings and motion
+### M83 · West wall painting, light through the hall and river windows
 
-- [ ] P09. Measure the rear hall light through the upper glass and the dark foot of the east course. Test independent brightness control at the curled opening. Recheck upper lead spacing, eastern radial groups, western gate contact, hedge and coping height.
-- [ ] Q04. Check the next two openings and the width of the intervening pier in April and May. Separate the lowered September shade from the spring transom. Check casing depth against the collision limit. Inspect the southeast terminal brightness, paired central passage and upper margin over Herbst.
-- [ ] H10. Reduce primary and reflected submissions without clipping trees or structural shadows. Compare shader timings with full frame completion. Keep the same street and 17 route budgets.
+- [x] P09. Compare the [west fan and lower rays](research/reviews/M83-fans.md) at native size against both October exposures. Resolve pale and dark pigment in one sample, including at distance. Retain the plaster normal.
+- [x] P04–05. Check the [rear windows and upper crossing](research/reviews/M83-glass.md), [four short cuts](research/reviews/M83-ribs.md) and the six cap faces. Reject the brighter eye with the triangular gap.
+- [x] P07. [Fit the clipped hedge and its border](research/reviews/M83-hedge.md). Check room to walk behind it and contact between stems and soil.
+- [x] Q04. [Register the last pair of river windows](research/reviews/M83-quay.md). Keep the fall shade separate and test clearance of the head and glass.
+- [x] H10. Bound opaque portions of the front walls. Test the opposite cast against the actual solid from the primary eye. Preserve shadow and mirrored passes.
+- [ ] Record deployment, live comparisons and M5 timing results for [M83](research/reviews/M83.md). Keep the ten scene gates open.
+
+### M84 · Remaining wall marks and bridge relief
+
+- [ ] P09. Resolve broken dots on the June garden turn. Check the two June scans and the October negative control. Recheck gate projection, the dark strip outside the grille and illumination of the real plaster backing.
+- [ ] P04–05. Resolve the washed-out eye and secondary fork at the upper right, the sparse strokes beside the name and the dark foot of the upper east course. Check the hedge stop, copings and plinth.
+- [ ] Q04. Inspect southeast terminal brightness, paired central passage and upper margin over Herbst. Narrow down the April and May disagreement beside S5.
+- [ ] H10. Compare full frames and reflected passage cost on the same hardware. Preserve 17 walks and the street budget.
 - [ ] Q01–07. Check the largest visible differences in 751 against a second exposure. Maintain an independent record of the appearance of the bridge during installation.
 - [ ] A01–07. Check sightlines and lettering at the centre of A47195 and reflected luminance of the two cabinets.
 - [ ] D01–08. Check the arch underside and the angled glazing at both the June camera and standing height. Locate the largest residuals across the complete view.

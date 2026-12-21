@@ -4,7 +4,7 @@ import * as T from 'three'
 import { lens } from '../tools/lens.mjs'
 import { deck, galleryAt } from '../src/model.ts'
 import { shopShift } from '../src/awning.ts'
-import { insetShop, quayWindow, quayInset, quayInsetShift } from '../src/quayWindow.ts'
+import { insetShop, quayWindow, quayInset, quayShift } from '../src/quayWindow.ts'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
@@ -22,11 +22,7 @@ function windowAt(index, avenue = false) {
     z = piers[pair] + w * (0.5 + (index % 2))
   const frame = new T.Matrix4()
     .makeRotationY(avenue ? Math.PI / 2 : -Math.PI / 2)
-    .setPosition(
-      avenue ? -8.5 : -14,
-      deck(0, z),
-      z + (avenue ? shopShift(index) : index === 3 ? quayInsetShift : 0),
-    )
+    .setPosition(avenue ? -8.5 : -14, deck(0, z), z + (avenue ? shopShift(index) : quayShift(index)))
     .scale(new T.Vector3(w / 5.75, 1, 1))
   const put = (shape, material, _, x, y, d, a, b, c) => {
     const obj = new T.Mesh(shape, material)
@@ -246,4 +242,55 @@ test('S4 quay · framed plaque and four lights registered on the May elevation',
     )
   }
   pick(surface(-0.24, 1.54).point, 1048, 923)
+})
+
+test('S5 and S6 · divided transom and shared return on the west quay', () => {
+  const { surface, frame } = windowAt(4)
+  for (const y of [2.55, 2.96]) {
+    for (let i = -3; i <= 3; i++) assert.equal(surface(i * 0.45, y).object.material, m.bronze)
+    for (let i = -4; i < 4; i++)
+      assert.equal(surface((i + 0.5) * 0.45, y).object.material, m.secondaryGlass)
+  }
+  for (const x of [-0.9, 0.9]) assert.equal(surface(x, 1.9).object, surface(x, 2.95).object)
+  for (const x of [-1.35, 0, 1.35]) {
+    assert.equal(surface(x, 1.9).object.material, m.secondaryGlass)
+    assert.equal(surface(x + 0.12, 2.77).object.material, m.bronze)
+  }
+
+  const next = windowAt(5)
+  const point = (f, p, id = 'A73764X') => {
+    const q = p.applyMatrix4(f).project(lens(id))
+    return id === '751'
+      ? new T.Vector2(4235 * (1 + q.x), 3083.5 * (1 - q.y))
+      : new T.Vector2(1280 * (1 + q.x), 949.5 * (1 - q.y))
+  }
+  // On either side of the dark head, the light band and the eight
+  // windows retain their own front planes and projected top edges.
+  for (const x of [-1.7, 0.18, 1.7]) {
+    const band = surface(x, 3.43)
+    const head = surface(x, 3.41)
+    const opening = surface(x, 3.04)
+    assert.equal(band.object.material, m.stone)
+    assert.equal(head.object.material, m.stone)
+    assert.ok(Math.abs(head.point.z - 0.025) < 1e-6)
+    assert.equal(opening.object.material, m.secondaryGlass)
+    assert.ok(Math.abs(band.point.z - 0.05) < 1e-6)
+    assert.ok(Math.abs(point(frame, band.point).y - 882.5) < 1.65)
+    assert.ok(Math.abs(point(frame, opening.point).y - 891) < 1.65)
+  }
+  // A73764X · both dark uprights, the transom foot and the near
+  // subdivision in the adjacent window. Keep the common camera.
+  for (const [x, u] of [
+    [-0.9, 1175],
+    [0.9, 1214],
+  ]) {
+    const q = point(frame, surface(x, 2.43).point)
+    assert.ok(Math.abs(q.x - u) < 3 && Math.abs(q.y - 905) < 2, q.toArray())
+  }
+  assert.ok(Math.abs(point(next.frame, next.surface(-0.252, 1.93).point).x - 1284) < 3)
+  // Rol x5618–5709 y2420. Compare separation, since the two
+  // jambs share an offset of roughly 35 px from the April camera.
+  const a = point(frame, surface(1.784, 3.2).point, '751')
+  const b = point(next.frame, next.surface(-1.784, 3).point, '751')
+  assert.ok(Math.abs(b.x - a.x - 91) < 12, [a.x, b.x])
 })

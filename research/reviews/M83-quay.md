@@ -1,0 +1,19 @@
+# Last pair on the western river front
+
+The openings south of Pleyel and the dark plaque are S5 and S6. From the Seine, positive local X runs south along the gallery. These are the fronts at world X −14 m. The corresponding avenue fronts remain in place.
+
+## Station check
+
+[Agence Rol 100132, BnF, 21 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145086f) shows S5 still boarded. At y2420 on the 8470 × 6167 plate the board edge is x5618. S6 begins at 5709, with three uprights around 5778, 5865 and 5945. Its jamb is near 6011. The lower upright near (5837,2610) has a pale return beside it. The partition between the openings spans about 91 pixels. The earlier model gave 174.
+
+[Auguste Léon, 12 May, Musée départemental Albert-Kahn, A73764X](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-boutiques-sur-le-pont/617a7a42cf8b8968b337dafa) shows both fronts above the parapet. At 2560 × 1899, near y896, S5 spans x1156–1234 with stronger uprights at about 1175 and 1214. The transom ends at y905. S6 spans x1251–1329, with its lower division near (1284,918). This is a 17 px partition, previously 43 px.
+
+Moving the rooms +0.34 and −0.62 m along Z puts their centres at +35.70 and +39.84 m. The arch piers stay in place and the jambs absorb the change. The clear width of each light remains about 3.2 m. On the X −14 m reference plane the partition now projects to 85 and 21 px respectively. Over the seven April horizontal controls the mean absolute residual drops from 83.9 to 35.5 px, and across the seven May controls from 10.4 to 1.7 px. The two proposed S5 upright positions on the earlier undivided glazing are hypothetical controls. These are fit residuals. The April S5 right jamb alone gets worse, from 6.5 to 37 px. Both neighbouring edges now err to the right by about 0.35 m. Oblique parallax, the temporary screen and calibration all affect these estimates. No camera, crest or pier was moved.
+
+## Light divisions and shades
+
+* [A.P. postcard, Carl Esther collection, 1925](https://www.pianosesther.be/Pleyel-Histoire/Pleyel-Expo-1925.jpg), 750 × 456. S5 is immediately left of the large canopy. The dark verticals centre near x447, 455 and 471, with lighter intervening strips around 451, 459, 463 and 467. A transverse bar runs across y146 between the head at 142 and sill at 150. The proposed two rows of eight continue that approximately four-pixel rhythm behind the S6 shade. The eighth divisions, backing and joinery thicknesses are interpretations. Neither the dark strip above nor the pale objects lower down resolve into readable lettering or stock.
+* [Léon, 24 September, A47104S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-peniche-amours-et-rue-des-boutiques-sur-le-pont-alexandre-iii/617a7a42cf8b8968b337a51f), 2560 × 1900. The strong dark divisions at x1925 and 1976, y467–489, corroborate the lower uprights. The dark head beneath the lintel could include a shade. Its depth or folded state in May remains unclear. S6 has a pale rounded canopy with a dark double margin, x2011–2147, y411–486. The postcard corroborates the deployed shade. Neither April nor May shows it covering the four lights, so keep it as a September comparison. At S3 the fanned letters remain exposed in September and May. The postcard's pale field below them is insufficient to identify a blind.
+* The reflected name in the Dumas print is insufficient to choose either shop or establish river-side signage. No name, goods, lettering, or additional canvas is assigned here.
+
+Run `node --test tests/quayWindow.test.mjs` for transom positions, through openings and the April partition. The gallery joint checks in `npm run test:geometry` cover both adjusted rooms. Inspect the shared return from X −17.55, Z 37.72, standing eye 1.62 m, yaw 90°, pitch 11°.

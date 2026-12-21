@@ -19,6 +19,10 @@ const server = await createServer({
               'if (window.maskEnabled && !renderer.shadowMap.needsUpdate',
             )
             .replace(
+              'walls.hiddenCast(backing.footprint)',
+              'walls.hiddenCast(backing.footprint) && ++window.hiddenCastCount',
+            )
+            .replace(
               'covered(backing, camera, view.planes[5])',
               'covered(backing, camera, view.planes[5]) && (backing.bounds.max.x >= 0 || ++window.westCasts)',
             )
@@ -114,6 +118,7 @@ try {
     ),
     { x: -81, y: 7, z: 0.75, yaw: 74, pitch: -8 },
     ...[-125, -103, 108].map((x) => ({ x, y: 7, z: 10, yaw: x < 0 ? 92 : -95, pitch: -8 })),
+    { x: -36.4, y: 4.62, z: 30.94, yaw: 86, pitch: 1 },
     { x: -88, y: 7, z: 11, yaw: 92, pitch: -8 },
     { x: -160, y: 5, z: -44, yaw: 111, pitch: -7 },
     { x: 135, y: 9, z: -28, yaw: -116, pitch: -3 },
@@ -144,6 +149,10 @@ try {
     }
     const canvas = document.querySelector('canvas')
     const { world } = await import('/src/world.ts')
+    function resetCounters() {
+      window.hiddenCastCount = window.emptyRows = window.castSkips = window.westCasts = 0
+    }
+    resetCounters()
     const draw = await world(canvas)
     const leaves = window.testScene.getObjectByName('Terminal leaves')
     const gl = canvas.getContext('webgl2')
@@ -162,7 +171,7 @@ try {
       draw({ ...cam, x: cam.x + 0.001 }, 0, lens)
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
-      window.emptyRows = window.castSkips = window.westCasts = 0
+      resetCounters()
       window.transomVisible = false
       window.rearCapture = false
       window.hasRiver = false
@@ -175,6 +184,7 @@ try {
         ...count,
         pixels,
         west: window.westCasts,
+        across: window.hiddenCastCount,
         leaves: leaves.count,
         casts: window.castSkips,
         transom: window.transomVisible,
@@ -201,6 +211,7 @@ try {
         mismatch,
         emptyRows: b.emptyRows,
         west: b.west - a.west,
+        across: b.across - a.across,
         leaves: a.leaves - b.leaves,
         casts: b.casts - a.casts,
         transom: !a.transom ? 'off' : b.transom ? 'visible' : 'occluded',
@@ -217,6 +228,10 @@ try {
   console.table(results)
   assert.deepEqual(errors, [])
   const avenue = results.find((r) => r.pass === 'views' && r.camera === '0,12,0')
+  assert.ok(
+    results.some((r) => r.pass === 'views' && r.camera === '-125,10,92' && r.across >= 2),
+    'No far reliefs hidden by the opposite gallery',
+  )
   assert.ok(avenue.leaves > 0, 'No leaves behind shop walls')
   assert.ok(avenue.west > 0, 'No western casts hidden by their own wall')
   assert.ok(

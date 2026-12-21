@@ -142,7 +142,7 @@ export function registerRigid(mesh: T.Mesh) {
 // A relief is invisible from behind when every ray to its bounding box
 // enters a solid support. Work in the support frame (+Z out of the wall).
 // The box is inscribed in the opaque material, including at curved edges.
-type Backing = { inverse: T.Matrix4; wall: T.Box3; face: T.Box3; bounds: T.Box3 }
+type Backing = { inverse: T.Matrix4; wall: T.Box3; face: T.Box3; bounds: T.Box3; footprint: T.Box3 }
 const supports = new WeakMap<T.Object3D, Backing>()
 export function registerBacking(
   mesh: T.InstancedMesh,
@@ -158,7 +158,9 @@ export function registerBacking(
   const face = (localBounds ?? g.boundingBox!).clone().applyMatrix4(matrix.premultiply(inverse))
   if (mesh.count !== 1 || face.min.z < wall.max.z || !containsXY(wall, face))
     throw Error('Relief outside its support')
-  supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame) })
+  // A trimmed panel can occupy much less than its shared vertex array.
+  const footprint = face.clone().applyMatrix4(frame)
+  supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame), footprint })
 }
 // The reduced grid reuses the same folded vertices and the same row cuts.
 // Both cuts are enclosed by the full relief's support-space bounds.
@@ -263,6 +265,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         if (
           !view.intersectsBox(bounds) ||
           (backings && backing && covered(backing, camera, view.planes[5])) ||
+          (walls && backing && walls.hiddenCast(backing.footprint)) ||
           (walls && walls.hidden(bounds)) ||
           (water && deckHidesBox(camera.position, bounds)) ||
           (visible && !visible(bounds))

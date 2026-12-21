@@ -1,3 +1,4 @@
+import { bedStone } from './pomoneSeats.ts'
 import { diningField } from './diningField.ts'
 import { skyRadiance } from './renderer/sky.ts'
 import { outwardGLSL } from './renderer/outward.ts'
@@ -218,7 +219,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const cutInside = (core * (reach + half)) / (Math.SQRT2 * reach)
   const cutHalf = 0.76
   const broadHalf = 2.21
-  const muntin = 0.725
+  const muntin = 0.725,
+    muntinWidth = 0.045,
+    muntinDepth = 0.069
   // Projecting the two bright runs onto the near chamfer in A47152S
   // and A47153S gives 9.11 to 9.14 m. Its depth is an assumption.
   const soffit = 9.12
@@ -289,6 +292,35 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const nearRate = 1 / Math.hypot(dx, dz)
   const farRate = 1 / Math.hypot(farHall.x - diningField.centre[0], farHall.z - diningField.centre[2])
   const apertures = 'varying vec4 vRevealRay; varying vec4 vEdges; varying vec2 vHead;\n'
+  const drumLight = `
+    // Signed angular clearance at both ends of an upper hall light.
+    vec2 drumMargin(vec2 t,vec2 offset,float halfWidth,float y,float slope){
+      vec2 rise=y+t*slope;
+      vec2 sides=(halfWidth-abs(offset))/t;
+      vec2 ends=min(rise-${sill},${head - 0.02}-rise)/t;
+      return min(vec2(sides.x,ends.x),vec2(sides.y,ends.y));
+    }
+    // An angular half-width of about a third of a degree through
+    // two sheets is an estimate. Filter the jambs and head separately.
+    const float passageBlur=.006;
+    float filteredOpening(vec2 gap,float extent){
+      vec2 blur=vec2(extent)+.6*fwidth(gap);
+      vec2 light=smoothstep(-blur,blur,gap);
+      return light.x*light.y;
+    }
+    float drumOpening(vec2 gap){return filteredOpening(gap,passageBlur);}
+    float reliefOpening(vec2 gap){return filteredOpening(gap,.0023);}
+    vec2 rearMargin(vec3 p,vec3 d,out float blocked){
+      vec2 rearT=(vec2(${core},${plane + 0.057})+p.z)/max(.02,-d.z);
+      vec2 mainGap=drumMargin(rearT,p.x+rearT*d.x,${broadHalf - 0.001},p.y,d.y);
+      float barT=(${core + 0.054}+p.z)/max(.02,-d.z);
+      float radius=(${muntinWidth / 2}+${muntinDepth / 2}*abs(d.x)/max(.02,-d.z))/barT;
+      float bar=(abs(p.x+barT*d.x)-${muntin})/barT;
+      float blur=passageBlur+.6*fwidth(bar);
+      blocked=smoothstep(-blur,blur,bar+radius)-smoothstep(-blur,blur,bar-radius);
+      return mainGap;
+    }
+    `
   glass.onBeforeRender = bindGallery
   glass.onBeforeCompile = (s) => {
     galleryUniforms(s)
@@ -337,24 +369,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       apertures +
       skyRadiance +
       outwardGLSL +
+      drumLight +
       'uniform sampler2D diningEnvironment;\n' +
       `
     uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;
-    // Signed angular clearance at both ends of an upper hall light.
-    vec2 drumMargin(vec2 t,vec2 offset,float halfWidth,float y,float slope){
-      vec2 rise=y+t*slope;
-      vec2 sides=(halfWidth-abs(offset))/t;
-      vec2 ends=min(rise-${sill},${head - 0.02}-rise)/t;
-      return min(vec2(sides.x,ends.x),vec2(sides.y,ends.y));
-    }
-    // An angular half-width of about a third of a degree through
-    // two sheets is an estimate. Filter the jambs and head separately.
-    const float passageBlur=.006;
-    float drumOpening(vec2 gap){
-      vec2 blur=vec2(passageBlur)+.6*fwidth(gap);
-      vec2 light=smoothstep(-blur,blur,gap);
-      return light.x*light.y;
-    }
     ` +
       s.fragmentShader.replace(
         '#include <color_fragment>',
@@ -488,13 +506,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // Along the promenade, rays leave through the broad rear light.
       // Filter both edges of the finite bar, even when narrower than
       // the scattering lobe. The bars span the full height of the light.
-      vec2 rearT=(vec2(${core},${plane + 0.057})+p.z)/max(.02,-d.z);
-      vec2 mainGap=drumMargin(rearT,p.x+rearT*d.x,${broadHalf - 0.001},p.y,d.y);
-      float barT=(${core + 0.054}+p.z)/max(.02,-d.z);
-      float radius=(.0225+.0345*abs(d.x)/max(.02,-d.z))/barT;
-      float bar=(abs(p.x+barT*d.x)-${muntin})/barT;
-      float blur=passageBlur+.6*fwidth(bar);
-      float blocked=smoothstep(-blur,blur,bar+radius)-smoothstep(-blur,blur,bar-radius);
+      float blocked;
+      vec2 mainGap=rearMargin(p,d,blocked);
       float cutLight=drumOpening(min(sharedGap,cutGap));
       float wideLight=drumOpening(min(sharedGap,mainGap))*(1.-blocked);
       float passage=min(1.,cutLight+wideLight);
@@ -706,7 +719,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       if(garden) uv.x=(fract(vGarden.x)-.5)/3.;
       vec4 paint=textureGrad(paintedTile,uv,dx,dy);
       // R ordinary panel, G upper marks, salon, stair or breast, B stair field. A stores
-      // two west faces and the east entrance inverted at half range.
+      // the signed west diagonal, its return and the east entrance.
+      float pigment=(191.-paint.a*255.)/64.;
       float field=paint.r;
       // The sill panels reserve G=128 for bare stone. The short
       // pale returns below it use the same finish as the dark strokes.
@@ -726,11 +740,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       else if(vStairFace>7.5) field=high?0.:(cheek?.74*paint.b:paint.r);
       else if(vStairFace>3.5) field=paint.g;
       else if(vStairFace>2.5) field=-paint.g;
-      else if(vStairFace>1.5) field=2.*(1.-paint.a);
+      else if(vStairFace>1.5) field=pigment;
       else if(vStairFace!=0.) {
         // Restrict the east dots to the upper tier.
         bool useAccent=vPanel.y>4.29 && vPanel.y<4.87;
-        float accent=2.*(1.-paint.a);
         // The lower eastern course has its own hatch under the stepped
         // line, with no repeat of the four dots above.
         bool lowerEast=vPanel.y<3.5;
@@ -738,12 +751,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // matching R elsewhere, clear of rows 60–207 and 516–663.
         bool sawBand=vPanel.y>=4.1 && vPanel.y<=5.;
         float repeatField=sawBand?paint.b:paint.r;
-        field=lowerEast?accent:max(repeatField,useAccent?accent:0.);
+        field=lowerEast?pigment:max(repeatField,useAccent?pigment:0.);
       }
       // In both October exposures the strokes on the stair towers
       // vary less than the first ink drawing. Retain the faint diagonals
       // and compress the contrast of the darkest edges on the bevels.
-      if(vStairFace==-1. || vStairFace==2.) field*=1.23-.43*field;
+      if(abs(vStairFace+1.)<.5 || abs(vStairFace-2.)<.5) field*=1.23-.43*abs(field);
       // Twin fine chevrons and the short pendant at each low point.
       float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
       float band=abs(vPanel.y-(9.158+.29*t));
@@ -1072,7 +1085,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     lightsMaterial.onBeforeRender = bindGallery
     lightsMaterial.onBeforeCompile = (s) => {
       galleryUniforms(s)
-      const varying = 'centroid varying vec4 section;centroid varying float paleChip;\n'
+      Object.assign(s.uniforms, finishes.sky)
+      const varying = `
+        centroid varying vec4 section;
+        centroid varying float paleChip;
+        centroid varying vec3 panelPoint, panelAxis;
+      `
       s.vertexShader =
         'attribute float cutKind;\n' +
         varying +
@@ -1086,10 +1104,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // their own depth. Neither contributes to the relief.
         float height = cutKind > 0. ? position.z - 7.034 : 0.;
         paleChip = step(2.,cutKind);
+        // Right and outward axes of the unit-scale panel, in view space.
+        panelPoint=position;
+        panelAxis=normalize(normalMatrix*instanceMatrix[0].xyz);
         section = vec4(normalize(normalMatrix*instanceMatrix[2].xyz), height);
         `,
         )
       s.fragmentShader =
+        skyRadiance +
+        outwardGLSL +
+        drumLight +
         varying +
         'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
         s.fragmentShader
@@ -1162,6 +1186,58 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             vec3 incident = textureLod(localGallery,offset+d2*outward,3.0).rgb;
             reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,
               diffuseColor.rgb*incident*(1.-f)*backing, fade*valid*0.84);
+          }
+          // A47152S/53S. The bright lower edge on the broad return
+          // projects 11 cm above the structural sill at the inner face.
+          // Model the estimated bottom frame only on the interior path.
+          // Trace the two interfaces of the pressed sheet. Aperture filters
+          // differentiate this ray, so use the interpolated normal here,
+          // never the derivative-based highlight normal.
+          mat3 localAxes=mat3(panelAxis,cross(section.xyz,panelAxis),section.xyz);
+          // Rolled flat portions have parallel surfaces. Only the actual
+          // height of a pressed ornament drives differential refraction.
+          vec3 frontPlane=normalize(mix(section.xyz,nonPerturbedNormal,smoothstep(0.,.002,section.w)));
+          vec3 internal=refract(-geometryViewDir,frontPlane,1./1.5);
+          vec3 escaped=refract(internal,section.xyz,1.5);
+          float passes=smoothstep(.0,.15,-dot(escaped,section.xyz));
+          // Finite inputs to the angular filter even under total internal
+          // reflection. A trapped ray contributes no transmitted energy.
+          vec3 viewRay=mix(-geometryViewDir,escaped,passes)*localAxes;
+          vec3 p=vec3(panelPoint.x*(viewRay.x<0.?-1.:1.),panelPoint.yz);
+          vec3 d=vec3(abs(viewRay.x),viewRay.yz);
+          float blocked;
+          vec2 wide=rearMargin(p,d,blocked);
+          float rearT=(${core}+p.z)/max(.02,-d.z);
+          wide.x=min(wide.x,d.y+(p.y-${sill + 0.11})/rearT);
+          // Direct and scattered lobes through the pressed surface.
+          // Keep the broader lobe bounded by both sides of each light.
+          // About 2 degrees RMS scatter is an estimate, as is the tint.
+          const float spread=.072;
+          vec2 haze=smoothstep(vec2(-spread),vec2(spread),wide);
+          // For diffuse light average the projected width of both bars.
+          float projected=${muntinWidth}+${muntinDepth}*abs(d.x)/max(.02,-d.z);
+          float clear=max(0.,1.-projected/${broadHalf});
+          float broad=mix(reliefOpening(wide)*(1.-blocked),clear*haze.x*haze.y,.33);
+          // On either side only the chamfer toward which the ray
+          // travels can be reached from within the entrance frame.
+          const float k=.70710678;
+          float toward=(d.x-d.z)*k;
+          vec2 t=(vec2(${cutInside},${corner + 0.057})-(p.x-p.z)*k)/max(.02,toward);
+          vec2 u=(p.x+p.z+t*(d.x+d.z))*k;
+          vec2 gap=drumMargin(t,u,${cutHalf - 0.001},p.y,d.y);
+          haze=smoothstep(vec2(-spread),vec2(spread),gap);
+          float corner=mix(reliefOpening(gap),haze.x*haze.y,.33);
+          float light=min(1.,broad+corner)*passes;
+          if(light>0.){
+            // Use the estimated whole-pane tints as a proxy. Assume
+            // more heavily tinted and deeper cuts transmit less daylight.
+            float flux=substrate*clamp(vColor.g/.18,0.,1.);
+            float front=1.-sheetReflectance(-d.z);
+            float through=front*(broad*front+corner*(1.-sheetReflectance(toward)));
+            vec3 daylight=skyRadiance(transformDirectionByInverseViewMatrix(escaped,viewMatrix),2.5);
+            reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*(1.-flux*light)
+              +.51*flux*passes*through*daylight;
+            reflectedLight.directDiffuse*=1.-flux*light;
           }
           `,
           )
@@ -1569,7 +1645,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // The dark head crosses the entire pale face on both upper tiers.
         // Match its outer edge to the post so the last 35 mm are covered.
         const capWidth = 2 * post + (lower ? 0.08 : 0.15)
-        box(s * x, top - 0.15, z + 0.48, capWidth, 0.15, 0.59, casing)
+        // Both October exposures show a single intermediate value
+        // over the dark underside. Hue and surface finish are estimates.
+        const fascia = 0x908478
+        box(s * x, top - 0.15, z + 0.48, capWidth, 0.15, 0.59, fascia)
         // A47152S and A47153S resolve two lower sills and five pitches.
         // The lower lights move towards the door within the existing posts.
         // The two short tiers share the pitch and have a continuous seat.
@@ -1776,7 +1855,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             0.56,
           )
         }
-        box(s * x, top - 0.12, z + 0.76, 2 * post + 0.04, 0.046, 0.045, frame)
+        box(s * x, top - 0.12, z + 0.76, 2 * post + 0.04, 0.046, 0.045, fascia)
       }
       box(
         (s * (6.485 + halfHead)) / 2,
@@ -2087,7 +2166,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Short planters flanking the steps and returning along the rear
   // corner. Keep the salon windows and the terrace approach clear.
   for (const s of both) {
-    box(s * 6.55, 0, 8.7, 1.88, 0.34, 4.95, wall)
+    box(s * 6.55, 0, 8.7, 1.88, 0.34, 4.95, bedStone)
     group(s * 6.55, 0, 0, 0, () => {
       for (let j = 0; j < 4; j++) hedge(0.34, 9 + j * 0.59, 1.6)
     })
@@ -2152,7 +2231,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       for (const s of both) {
         panel((s * (w + glassEdge)) / 2, sill, w - glassEdge, open)
         box(s * (glassEdge + 0.035), sill, face + 0.016, 0.072, open, 0.082, lip)
-        if (!cut) box(s * muntin, sill, inside + 0.054, 0.045, open, 0.069, steel)
+        if (!cut) box(s * muntin, sill, inside + 0.054, muntinWidth, open, muntinDepth, steel)
         // Seat the corner reeds in the projecting limestone strip.
         box(s * (w - 0.136), 9.65, face + 0.026, 0.183, eave - 9.65, 0.142, lip)
         for (const delta of [-0.068, 0, 0.068])

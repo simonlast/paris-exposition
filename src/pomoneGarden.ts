@@ -1,6 +1,14 @@
 import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
-import { pomoneBorder, pomonePots, pomoneSeats, pomoneReturn, soilDepth } from './pomoneSeats.ts'
+import {
+  bedStone,
+  pomoneHedge,
+  pomoneBorder,
+  pomonePots,
+  pomoneSeats,
+  pomoneReturn,
+  soilDepth,
+} from './pomoneSeats.ts'
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -488,9 +496,20 @@ export function pomoneGarden(
   forecourtFurniture()
   const bed = pomoneReturn
   group(bed.x, 0, bed.z, 135, () => {
-    box(0, 0, 0, bed.length, 0.34, bed.width, pale)
+    box(0, 0, 0, bed.length, 0.34, bed.width, bedStone)
     box(-1.278, 0.336, 1.062, 0.416, 0.014, 1.281, earth)
     box(-0.22, 0.337, 0, bed.length + 0.326, 0.012, bed.width - 0.11, earth)
+  })
+  const row = pomoneHedge
+  group(row.x, 0, row.z, 135, () => {
+    // The end stones fit under both long edges. Recess their top a
+    // few millimetres so the corner joints never share a top face.
+    const { length, width, rim } = row
+    for (const s of [-1, 1]) {
+      box(0, 0, s * (width / 2 - 0.035), length, rim, 0.07, bedStone)
+      box(s * (length / 2 - 0.04), 0, 0, 0.072, rim - 0.004, width - 0.12, bedStone)
+    }
+    box(0, 0, 0, length - 0.14, rim - soilDepth, width - 0.13, earth)
   })
   for (const p of pomonePots) {
     group(p.x, 0, p.z, -135, () => {

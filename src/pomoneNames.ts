@@ -186,12 +186,15 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
         normals.push(nx, ny, nz)
         color.push(...rgb)
       }
-      // Separate the face normals at the arrises so the wide bows stay flat.
+      // A shallow rolled face across the exposed runs. Its inferred
+      // transverse camber leaves the square arrises and mitres in place.
+      const slope = loop ? 0 : width > 0.05 ? 0.24 : 0.15
+      const forward = Math.sqrt(1 - slope * slope)
       const start = position.length / 3
       vertex(-1, back, -axis.x, axis.y, 0)
       vertex(-1, front, -axis.x, axis.y, 0)
-      vertex(-1, front, 0, 0, 1)
-      vertex(1, front, 0, 0, 1)
+      vertex(-1, front, -slope * axis.x, slope * axis.y, forward)
+      vertex(1, front, slope * axis.x, -slope * axis.y, forward)
       vertex(1, front, axis.x, -axis.y, 0)
       vertex(1, back, axis.x, -axis.y, 0)
       if (loop) {

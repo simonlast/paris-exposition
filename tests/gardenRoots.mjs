@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/pomoneSeats.ts'
+import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/pomoneSeats.ts'
 
 // Trace each bloom and fork back to the substrate using actual world matrices.
 // Mesh batches and ordering differ from the original placement calls.
@@ -64,6 +64,12 @@ export function checkGardenRoots(scene) {
         Math.abs(y - 0.34) < 0.01
       ) {
         beds.push({ inv: m.clone().invert() })
+      } else if (
+        box &&
+        Math.hypot(x - pomoneHedge.x, z - pomoneHedge.z) < 0.01 &&
+        Math.abs(m.elements[5] - (pomoneHedge.rim - soilDepth)) < 0.001
+      ) {
+        beds.push({ inv: m.clone().invert() })
       } else if (x > 35 && x < 44 && z > 120 && z < 138 && y < 2) {
         // Three circular vessel fills, the low bed attached to the
         // pavilion, and both inclined banks flanking the stair.
@@ -83,8 +89,8 @@ export function checkGardenRoots(scene) {
       }
     }
   })
-  // The two return beds, three urns, two banks and one low row.
-  assert.ok(beds.length >= 8, 'Missing bed, bank or urn soil')
+  // Three return beds, three urns, two banks and one low row.
+  assert.ok(beds.length >= 9, 'Missing bed, bank or urn soil')
   for (const pot of pots) {
     const soil = pot.soil
     assert.ok(soil, 'Missing planter soil at ' + pot.x)

@@ -25,3 +25,7 @@ Across the street, [Herbst](herbst.md) provides a check on the window plane. The
 ### River opening immediately south of Pleyel
 
 The [May elevation, April installation and A.P. postcard](../reviews/M82.md#western-quay) place a pale surround and a small dark panel beside Pleyel. April constrains the frame before completion. The summer reconstruction follows the occupied May state. The lower sections are partly hidden behind the rail. The [reflection in the Dumas glass](../bridge-survey/dumas/README.md) suggests a photographer’s name farther south. Its exact location depends on the angle of the glass. Keep the plaque unnamed.
+
+### Last two openings on the western river face
+
+Read the [April and May registration](../reviews/M83-quay.md) together. Counting south from the centre, the fifth and sixth rooms have different centre offsets within their masonry bays. The observed rhythm over the fifth opening is consistent with a two-tier transom. Eight divisions in each row are an estimate. Compare the unobscured spring head with the lowered sixth canopy in the later [September view](../../public/photos/full/A47104S.jpg). No tenant, shop stock or text is assigned from the reflection alone.
