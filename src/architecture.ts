@@ -31,6 +31,7 @@ import {
 } from './kit'
 import { maumejean } from './maumejean'
 import { britain } from './britain'
+import { south } from './south/index.ts'
 import { places, pomoneArcade, maitriseArcade, type Place } from './model'
 
 // A45712S and A46150S show closed gables with pale infill and dark
@@ -243,6 +244,7 @@ function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   if (['53', '131'].includes(ref) && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
+  if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
   if (p.d > 20 && ref === '76') return tamise()
   if (kind === 'tourism') return tourism()

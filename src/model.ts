@@ -22,6 +22,7 @@ import {
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
+import { relocate, southHit } from './south/sites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
@@ -117,7 +118,7 @@ export const places = plan.map((p) => {
     return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
   }
   if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
-  if (p.kind !== 'shops') return p
+  if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -380,6 +381,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  const hit = southHit(p, x, z, pad)
+  if (hit !== undefined) return hit
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z

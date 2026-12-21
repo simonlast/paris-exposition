@@ -31,6 +31,11 @@ const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 // Distant, backed glazing. Reflections from the sky and district environment
 // are enough here. No second camera, transparency pass or depth sorting.
 const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
+// Templates with their own vertex paint. A name beginning 'glazed' puts the
+// painted curtain or room behind a polished surface.
+const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
+paint.userData.bankShadow = true
+const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 const bins = new Map<
   string,
   {
@@ -222,6 +227,12 @@ export function flush(scene: T.Scene, ground: T.Material) {
     // A local diffuse field needs its own program even when the finish is shared.
     if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()
     if (bin.finish === glazing) mesh.userData.customFinish = true
+    // Forms with a chart or a name of their own are finished in district.ts.
+    if (bin.finish === base && bin.shape.hasAttribute('color') && !bin.shape.hasAttribute('uv')) {
+      const glazed = bin.shape.name.startsWith('glazed')
+      mesh.material = glazed ? paintedGlass : paint
+      mesh.userData.customFinish = glazed
+    }
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       mesh.setColorAt(i, bin.colors[i])
