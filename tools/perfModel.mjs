@@ -34,7 +34,9 @@ export const limits = {
   // Load time against main. Short loads vary by a fifth between runs.
   load: 1.3,
 }
-export const softwareWeight = 1
+// Provisional. Ground and facade shading raised software time by half to
+// double, yet a real Apple GPU's whole frame by no more than a tenth.
+export const softwareWeight = 0.3
 
 export function estimate(view, now, was, software) {
   // On a GPU, weigh the two kinds of work evenly. On the M5 the pixel share
@@ -100,7 +102,7 @@ export function report({ rows, failures, warnings }, { renderer, software, base,
   const lines = [
     `## ${failures.length ? 'FAIL' : warnings.length ? 'PASS with warnings' : 'PASS'} · 30 fps budget`,
     '',
-    `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against ${base} (${main.sha.slice(0, 12)}).`,
+    `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against main at ${main.sha.slice(0, 12)}.`,
     '',
     '| View | M5 estimate, main | this | change | cost here | draw calls | triangles |',
     '|---|---:|---:|---:|---:|---:|---:|',
@@ -118,7 +120,7 @@ export function report({ rows, failures, warnings }, { renderer, software, base,
     ...failures.map((f) => '- **Fail** ' + f),
     ...warnings.map((w) => '- **Warning** ' + w),
     '',
-    `Drawn on ${renderer}. ${software ? 'Software rendering: treat changes under about 15% as noise.' : 'Real Apple GPU, but a virtual M1, not the M5.'} Estimates scale logged M5 timings and are not frame rates. Limit ${limits.frame} ms.`,
+    `Drawn on ${renderer}. ${software ? 'Software rendering: treat changes under 1 ms as noise.' : 'Real Apple GPU, but a virtual M1, not the M5.'} Estimates scale logged M5 timings and are not frame rates. Limit ${limits.frame} ms.`,
     '',
   ]
   return lines.join('\n')
