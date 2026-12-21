@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, desktop, touch]
+        suite: [core, tour, archive, touch]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -37,12 +37,12 @@ jobs:
           include-hidden-files: true
           path: .test/*.jpg
       - name: Retain assets referenced by cached HTML
-        if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
+        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         run: bash tools/retain-assets.sh
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4
-        if: matrix.suite == 'desktop' && github.ref == 'refs/heads/main'
+        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:

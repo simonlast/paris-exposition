@@ -1,3 +1,4 @@
+import { branchGeometry } from './treeGeometry.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
@@ -474,10 +475,19 @@ const deckThickness = 0.15
 function framedCabin(left: number, right: number, y: number, blue: boolean) {
   const paint = blue ? navy : wine
   const n = blue ? 7 : 10
-  const pitch = (right - left) / n
   const width = blue ? 1.47 : 1.24
-  box((left + right) / 2, 0.58, 0, right - left, y - 0.58 - deckThickness, 4.52, 0x3a4144)
-  for (const x of [left, right]) box(x, 0.5, 0, 0.09, y - 0.61, 4.96, paint)
+  // At the stairhead both A45420S and PC26 show a full-height dark
+  // recess under the edge of the landing. Keep the far end closed, since
+  // neither view resolves the interior or establishes a through route.
+  const gap = blue ? 0.76 : 0
+  const span = right - gap - left
+  const pitch = span / n
+  box(left + span / 2, 0.58, 0, span, y - 0.58 - deckThickness, 4.52, 0x3a4144)
+  if (blue) {
+    box(right - gap / 2, 0.58, 0, gap, y - 0.58 - deckThickness, 3.56, 0x262b30)
+    box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.955, navy)
+  }
+  for (const x of [left, right]) box(x, 0.5, 0, 0.09, y - 0.61, blue && x === right ? 2.56 : 4.96, paint)
   for (const s of both) {
     const z = s * 2.37
     for (let j = 0; j < n; j++) {
@@ -591,27 +601,226 @@ function stripes() {
   g.setIndex(index)
   return g
 }
-const stairEdge = 7.115
+// Rol x3450–3725. The two pale members end in dark open circles.
+// The same annulus supplies both sizes and their shaded inner bore.
+function bowTube() {
+  const pos: number[] = [],
+    normals: number[] = [],
+    index: number[] = []
+  const cross = [
+    [-0.5, 1],
+    [0.5, 1],
+    [0.5, 0.75],
+    [-0.5, 0.75],
+  ]
+  const n = 8
+  for (const [j, [u, a]] of cross.entries()) {
+    const [v, b] = cross[(j + 1) % 4]
+    const axial = Math.sign(a - b),
+      radial = Math.sign(v - u)
+    const start = pos.length / 3
+    for (let i = 0; i < n; i++) {
+      const c = Math.cos((i * 2 * Math.PI) / n),
+        s = Math.sin((i * 2 * Math.PI) / n)
+      for (const [at, radius] of [
+        [u, a],
+        [v, b],
+      ]) {
+        pos.push(at, s * radius, c * radius)
+        normals.push(axial, radial * s, radial * c)
+      }
+      const p = start + 2 * i,
+        q = start + 2 * ((i + 1) % n)
+      index.push(p, p + 1, q, q, p + 1, q + 1)
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.name = 'Poiret landing tube'
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  return g.setIndex(index)
+}
+
+function bowFittings(landing: number) {
+  function tube(x: number, z: number, X: number, Z: number, radius: number) {
+    const angle = (Math.atan2(Z - z, X - x) * 180) / Math.PI
+    const length = Math.hypot(X - x, Z - z)
+    for (const inner of [false, true]) {
+      // Sink the bore 3 mm from both rims and overlap the outer wall.
+      const r = inner ? radius * 0.76 : radius
+      relief(
+        'boat-bow-tube',
+        bowTube,
+        (x + X) / 2,
+        landing + 0.1,
+        (z + Z) / 2,
+        inner ? length - 0.006 : length,
+        r,
+        r,
+        inner ? 0x282724 : milk,
+        angle,
+      )
+    }
+  }
+  tube(16.56, -0.79, 16.68, 0.83, 0.046)
+  tube(15.74, 0.68, 16.627, 0.53, 0.028)
+  // Back-projected centre lines from Rol x3380–3660. Resolve only
+  // the loose returns on the deck. No inferred link to the end posts.
+  function bight(points: number[][]) {
+    for (let i = 1; i < points.length; i++) {
+      const [x, z] = points[i - 1],
+        [a, b] = points[i]
+      const h = landing + 0.006 + (i % 2) * 0.001
+      beam(x, h, z, a, h, b, 0.012, 0.016, 0x81705d)
+    }
+  }
+  bight([
+    [16.5, 0.29],
+    [16.44, 0.5],
+    [16.31, 0.75],
+    [16.09, 0.98],
+    [15.86, 1.11],
+    [15.67, 1.15],
+    [15.5, 1.12],
+    [15.42, 1.03],
+    [15.43, 0.96],
+    [15.55, 0.9],
+    [15.76, 0.87],
+    [15.94, 0.79],
+    [16.08, 0.63],
+    [16.16, 0.49],
+  ])
+  bight([
+    [16.39, 0.36],
+    [16.34, 0.55],
+    [16.24, 0.73],
+    [16.06, 0.93],
+    [15.86, 1.045],
+    [15.69, 1.09],
+    [15.58, 1.08],
+    [15.56, 1.04],
+    [15.67, 1],
+    [15.88, 0.93],
+    [16.04, 0.8],
+    [16.17, 0.6],
+    [16.24, 0.43],
+  ])
+  bight([
+    [16.54, -0.84],
+    [16.37, -0.88],
+    [16.24, -0.8],
+    [16.2, -0.66],
+    [16.23, -0.51],
+    [16.35, -0.4],
+    [16.55, -0.32],
+  ])
+  // Small dark feet visible at each end and under the branch.
+  for (const [x, z, h] of [
+    [16.565, -0.72, 0.064],
+    [16.675, 0.76, 0.064],
+    [16.055, 0.627, 0.077],
+  ])
+    box(x, landing - 0.006, z, 0.12, h + 0.006, 0.08, 0x403b36)
+}
+
+// Clipped crowns inferred from the pairs in Rol 751 and PC26.
+// A short rooted leader carries a shell of sprays, reaching the same
+// cut surface from successively higher origins. The species and tint are uncertain.
+function bowTopiary() {
+  const { wood, vertex, quad, count, finish } = branchGeometry('shoot')
+  const up = new T.Vector3(0, 1, 0)
+  const axis = (y: number) => new T.Vector3(0, y, 0)
+  wood([axis(-0.159), axis(0.075)], [0.012, 0.005], 4)
+  for (let i = 0; i < 36; i++) {
+    const a = 2.4 * i,
+      y = (i + 0.5) / 20 - 0.8,
+      r = Math.sqrt(1 - y * y)
+    const outward = new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r)
+    const tip = outward.clone().multiplyScalar(0.176 + 0.006 * Math.cos(11.1 * i))
+    const root = axis(-0.074 + 0.011 * y)
+    const dir = tip.clone().sub(root).normalize()
+    const tangent = up
+      .clone()
+      .cross(dir)
+      .normalize()
+      .applyAxisAngle(dir, i * 4.13)
+    const k = count()
+    for (const j of [0, 1]) {
+      // Keep each root centred on the wood, even on a steeply rolled spray.
+      const width = j ? 0.094 : Math.min(0.06, (root.y + 0.119) / Math.abs(tangent.y))
+      for (const side of both) {
+        const p = (j ? tip : root).clone().addScaledVector(tangent, side * width)
+        p.y = Math.max(-0.119, p.y)
+        const n = outward
+          .clone()
+          .addScaledVector(tangent, 0.45 * side)
+          .normalize()
+        const light = (0.17 + 0.81 * j) * (1 + 0.12 * y + 0.14 * Math.cos(4.26 * i))
+        vertex(
+          p,
+          n,
+          (i % 3 === 0 ? 0.7515 : 0.2515) + side * 0.242,
+          0.5165 + 0.477 * j,
+          light,
+          j * 0.026,
+        )
+      }
+    }
+    quad(k, k + 2, k + 1, k + 3)
+  }
+  const g = finish()
+  // Keep the cut edge inside the instance bounds through the gust cycle.
+  g.boundingBox!.expandByScalar(0.0023)
+  g.boundingSphere!.radius += 0.0023
+  g.name = 'Poiret topiary'
+  return g
+}
+
+const stairEdge = 5.293
 
 function bow() {
-  // Both Rol and A45420S resolve the stairs. The visible run in Rol
-  // has seven complete intervals of about .875 m and rises about .145 m
-  // per tread. The first riser and stairhead remain estimates.
+  // Eleven planted treads between twelve risers on postcard PC26.
+  // Rol x440–2555 resolves the lower eight nosings. At 2.70 m across
+  // those give 0.907 m runs and leave a walk on each side (A45420S).
   const start = stairEdge - 3,
-    steps = 9,
-    end = 11.99,
+    steps = 11,
+    end = 12.27,
     tread = (end - start) / steps,
-    landing = 1.12,
+    landing = 0.86,
     lip = 0.048
   const level = (i: number) => 2.57 - ((i + 1) * (2.57 - landing)) / (steps + 1)
   // The uninterrupted edge at Rol x2559–3810 is set slightly inboard
   // of the standards. Nothing beyond the visible platform is assumed.
-  const front = 16.45,
+  const front = 16.82,
     cap = 0.042
-  box((end + front) / 2, 0.575, 0, front - end, landing - 0.575 - cap, 4.4, 0x7589a2)
-  box((end + front) / 2, landing - cap, 0, front - end, cap, 4.42, 0xc6c1b3)
-  // Rol 751 x825–1620, y5530–5635. A diagonal rises about one metre
-  // per metre along the boat. Continue each strip across the step joints.
+  box((end + front) / 2, 0.575, 0, front - end, landing - 0.575 - cap, 2.66, 0x7589a2)
+  box((end + front) / 2, landing - cap, 0, front - end, cap, 2.7, 0xc6c1b3)
+  bowFittings(landing)
+  // The near rail ends at x2335 on Rol, by the bottom step on PC26.
+  // Only the height, last posts and upper line resolve in the Rol view.
+  for (const side of both) {
+    const z = 2.417 * side
+    const length = 11.26 - start
+    for (let j = 0; j <= 9; j++) box(start + (j * length) / 9, 0.58, z, 0.041, 0.54, 0.041, iron)
+    box(start + length / 2, 1.107, z, length + 0.044, 0.035, 0.052, iron)
+    box(start + length / 2, 0.655, z, length + 0.044, 0.03, 0.053, iron)
+  }
+  // A45420S and PC26 resolve paired openings and a lower
+  // single in the stair flanks. Confine each aperture to the first steps.
+  const panels = [
+    [start + 0.12, start + 1.67, 1.49, 2.08],
+    [5.18, 5.82, 0.82, 1.69],
+  ] as const
+  for (const [index, [a, b, bottom, top]] of panels.entries()) {
+    const mid = (a + b) / 2
+    for (const side of both) {
+      box(mid, bottom, side * 1.289, b - a, top - bottom, 0.017, 0x252a30)
+      for (const h of [bottom, top]) box(mid, h - 0.023, side * 1.315, b - a + 0.048, 0.046, 0.073, milk)
+      for (const x of index === 0 ? [a, mid, b] : [a, b])
+        box(x, bottom + 0.019, side * 1.314, 0.048, top - bottom - 0.038, 0.068, milk)
+    }
+  }
+  // Rol x825–1620. The leading strip rises one metre per metre.
   const pitch = 0.15
   for (const slope of both) {
     // The cut is measured from the bow floor. Each tread's upper lip
@@ -623,14 +832,14 @@ function bow() {
       const height = (x: number) => floor + slope * (x - axis)
       let left = 0,
         right = 0
-      function strip() {
+      function segment(left: number, right: number) {
         if (right - left < 0.014) return
         // The rising diagonal dominates Rol's lit face. A45420S also
         // shows the return lattice. Depth and paint remain estimates.
         const raised = slope > 0
         const depth = raised ? 0.027 : 0.011
         for (const side of both) {
-          const z = side * (2.289 + depth / 2)
+          const z = side * (1.289 + depth / 2)
           beam(
             left,
             height(left),
@@ -640,9 +849,24 @@ function bow() {
             z,
             depth,
             raised ? 0.018 : 0.01,
-            raised ? navy : 0x596e87,
+            raised ? 0x657999 : 0x9aa6af,
           )
         }
+      }
+      function strip() {
+        // Clip the two lattice families to solid wood. Bury the ends
+        // slightly inside the raised jambs and rails.
+        let x = left
+        for (const [a, b, bottom, top] of panels) {
+          const y0 = axis + slope * (bottom - floor)
+          const y1 = axis + slope * (top - floor)
+          const lo = Math.max(a, Math.min(y0, y1))
+          const hi = Math.min(b, Math.max(y0, y1))
+          if (hi <= x || hi <= lo || lo >= right) continue
+          segment(x, lo)
+          x = hi
+        }
+        segment(x, right)
       }
       for (let i = 0; i < steps; i++) {
         const upper = axis + slope * (level(i) - lip - floor)
@@ -663,13 +887,14 @@ function bow() {
     const y = level(i)
     // The dark backing stops at the underside. Coplanar top faces flash
     // between blue and pale stone under even a small change in viewpoint.
-    box(x, 0.565, 0, tread, y - lip - 0.565, 4.58, 0x7589a2)
-    box(x, y - lip, 0, tread, lip, 4.7, 0xc6c1b3)
+    box(x, 0.565, 0, tread, y - lip - 0.565, 2.58, 0xbbbfc2)
+    box(x, y - lip, 0, tread, lip, 2.7, 0xc6c1b3)
     for (const side of both) {
       // The two square pots on each side of the tread flank a short
       // crossed panel. Both faces are visible in A45420S and 751.
-      const a = 2.21 * side
-      for (const edge of [0.014, 0.219]) box(x, y + edge, a, 0.39, 0.015, 0.016, navy)
+      const a = 1.21 * side
+      const screenTone = 0xb4bbc1
+      for (const edge of [0.014, 0.219]) box(x, y + edge, a, 0.39, 0.015, 0.016, screenTone)
       for (const direction of both) {
         const z = a + direction * 0.006
         for (let k = -2; k <= 2; k++) {
@@ -685,7 +910,7 @@ function bow() {
             z,
             0.013,
             0.014,
-            navy,
+            screenTone,
           )
         }
       }
@@ -694,14 +919,15 @@ function bow() {
         box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
         relief(
           'boat-shrub',
-          () => new T.IcosahedronGeometry(0.148, 1),
+          bowTopiary,
           b,
-          y + 0.37,
+          y + 0.352 + 0.006 * Math.cos(i * 2.35 + side + row),
           a,
           1,
-          1.12 + 0.1 * Math.sin(i * 3.6),
+          1.018 + 0.065 * Math.sin(i * 3.6 + side * 2 + row),
           1,
-          i % 3 ? 0x3d502c : 0x52643d,
+          [0xcad3b9, 0xb7cbb5, 0xd7dec7, 0xb1c2ad, 0xd1d5bc][(i * 3 + side + 2 * row + 5) % 5],
+          i * 138 + side * 31 + row * 77,
         )
       }
     }

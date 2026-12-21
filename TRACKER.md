@@ -12,7 +12,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 | Photograph | Issues | Next check | Gate |
 | --- | --- | --- | --- |
-| [A47195](public/photos/full/A47195.jpg) · L’Acropole | A01–07, G01–05, H02 | Review left initial in deep shade, case contents and the cut stone above the sign | Open |
+| [A47195](public/photos/full/A47195.jpg) · L’Acropole | A01–07, G01–05, H02 | Review right initial across the street, case contents and the cut stone above the sign | Open |
 | [A45530](public/photos/full/A45530.jpg) · DELZA | D01–08, G01–06, H01–06, H09 | Compare D08 across both plates and inspect the angled door seam | Open |
 | [A47154](public/photos/full/A47154.jpg) · Lina Mouton | L01–02, G01–07, D08, H02 | Inspect H4b from the side and check figure silhouettes | Open |
 | [751](public/photos/full/751.jpg) · Western quay | Q01–07, H08, H12 | Check Q03 against native face and scroll crops and Q06 against the far bank | Open |
@@ -23,12 +23,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M62 · Next studies
+### M63 · Next studies
 
-- [ ] Q02, Q06, I01–03. Resolve the boat staircase in both Rol and postcard PC26. Test the count of tread pairs, independent rail widths and the lattice openings. Keep all landings connected. Do not assign the extra hull an identity from a single partial view.
-- [ ] F01. Break the flat band at Pomone into supported sprays. Retain the smaller garden gaps and the opening in the river skyline. Recover the thin second shoulder at Primavera.
-- [ ] A01–07. Review the carved stone at the shop head, improve the dark backdrop of the first L from across the street, and inventory individual cases. Keep uncertain vessels distinct from measured profiles.
-- [ ] GPU. Retain the nine routes and the original component ceilings. Separate timing overhead from excessive work in the contact and scene passes.
+- [ ] Q02, Q06, I01–03. Check the depth of each dark opening in PC26 and Rol. Test a recessed construction from the side passages and keep the April and June evidence separate. Continue the far-bank hull inventory.
+- [ ] A01–07. Separate the lower coils from the cast, check the rising edge and jamb recess against both street views. Revisit the right L across the street and inventory the cases before adding objects.
+- [ ] F01–02. Resolve the straight trunk and broad clumps at Pomone. Keep the breaks in the sky, avoid deepening distant Seine shadows and recover the thin shoulder at Primavera.
+- [ ] GPU. Test the scene cost on the measured route in both orders. Retain contact and the current component limits.
+
+### M62 · Poiret, L’Acropole and canopy light
+
+[Camera comparisons, critiques and measurements](research/reviews/M62-stairs-and-sky.md)
+
+- [x] Recover the paired planted stair from three views. Verify the new pitch and walk each direction. The apron and dark panels need further work.
+- [x] Compare two doors at seven positions with and without their physical lettering. Recut the four caps and central folds in the shared stone panel.
+- [x] Stagger two garden shoots and test underside light against 0.6 mm and 1 cm steps. Discard the first version for motion instability.
+- [x] Test two ways to skip contact samples and reject both after paired GPU trials. Divide the browser suite into parallel tour, archive and touch jobs while retaining the single connected walk locally and after publication.
 
 ### M61 · L’Acropole and the garden fork
 

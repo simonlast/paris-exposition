@@ -73,7 +73,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
     assert.ok(err < 32, 'bow drift exceeds 1.25% of scan width')
   }
   console.log('Poiret', triangles, 'triangles', meshes.length, 'batches')
-  assert.ok(triangles <= 65000 && meshes.length <= 34, 'Poiret geometry budget')
+  // PC26 resolves two additional planted treads, the side rails and three apertures per flank.
+  assert.ok(triangles <= 68600 && meshes.length <= 35, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -248,7 +249,7 @@ test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', (
   }
 })
 
-test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () => {
+test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed stair screens', () => {
   const p = places.find((p) => p.kind === 'boat' && p.x > -70)
   const meshes = []
   group(p.x, 0, p.z, p.rot, () => quayBoat(p))
@@ -263,8 +264,10 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
       boxes.push({ m, size })
     }
   }
-  const treads = boxes.filter(({ size }) => size.z > 4.6 && size.x > 0.5 && size.x < 1 && size.y < 0.06)
-  assert.ok(treads.length >= 8)
+  const treads = boxes.filter(
+    ({ size }) => size.z > 2.65 && size.z < 2.75 && size.x > 0.5 && size.x < 1 && size.y < 0.06,
+  )
+  assert.equal(treads.length, 11)
   const frame = new T.Matrix4().extractRotation(treads[0].m)
   frame.setPosition(new T.Vector3().setFromMatrixPosition(treads[0].m))
   const local = frame.clone().invert()
@@ -297,7 +300,47 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
     .filter(({ size }) => Math.abs(size.y - 0.25) < 0.001 && Math.abs(size.z - 0.235) < 0.001)
     .map(bounds)
   assert.equal(pots.length, 4 * stairs.length)
-  const supports = boxes.filter(({ size }) => size.z > 4.5 && size.z < 4.6 && size.y > 0.5).map(bounds)
+  // Each clipped topiary must reach its tub despite the variation in
+  // profile, phase and height. Use vertices rather than enclosing spheres.
+  const crowns = meshes.find((o) => o.geometry.name === 'Poiret topiary' && o.count === pots.length)
+  const crown = crowns.geometry.attributes.position
+  // First two rings are the square leader. Every cut spray should meet
+  // that wood at the centre of its lower edge and flex only at the tip.
+  const { bend, uv } = crowns.geometry.attributes
+  assert.equal(crowns.geometry.index.count, 80 * 3)
+  assert.equal(crown.count, 10 + 36 * 4)
+  const point = (i) => new T.Vector3().fromBufferAttribute(crown, i)
+  for (let i = 10; i < crown.count; i += 4) {
+    const root = point(i).lerp(point(i + 1), 0.5)
+    assert.ok(Math.hypot(root.x, root.z) < 0.001 && root.y > point(0).y && root.y < point(5).y)
+    const tip = point(i + 2).lerp(point(i + 3), 0.5)
+    // Centre the atlas stem at its actual join and avoid stretched strips.
+    assert.ok(Math.abs((((uv.getX(i) + uv.getX(i + 1)) * 0.5) % 0.5) - 0.2515) < 0.00002)
+    assert.ok(
+      root.distanceTo(tip) <= point(i).distanceTo(point(i + 1)) + point(i + 2).distanceTo(point(i + 3)),
+    )
+    for (const j of [i, i + 1]) {
+      assert.equal(bend.getW(j), 0)
+      assert.ok(bend.getW(j + 2) > 0 && bend.getW(j + 2) < 0.03)
+      assert.ok(uv.getY(j) > 0.5 && uv.getY(j + 2) > 0.98)
+    }
+  }
+  const planted = new Set()
+  for (let i = 0; i < crowns.count; i++) {
+    const m = new T.Matrix4()
+    crowns.getMatrixAt(i, m)
+    m.premultiply(local)
+    const p = new T.Vector3()
+    let soil
+    for (let j = 0; j < 4; j++) {
+      p.fromBufferAttribute(crown, j).applyMatrix4(m)
+      soil ??= pots.find((b) => b.containsPoint(p))
+      assert.ok(soil?.containsPoint(p), 'stem base outside tub')
+    }
+    assert.ok(soil && !planted.has(soil), 'detached or doubled clipped shrub')
+    planted.add(soil)
+  }
+  const supports = boxes.filter(({ size }) => size.z > 2.55 && size.z < 2.6 && size.y > 0.31).map(bounds)
   for (const tread of stairs) {
     const under = supports.filter(
       (b) => Math.abs(tread.min.x - b.min.x) < 0.001 && Math.abs(tread.max.x - b.max.x) < 0.001,
@@ -325,8 +368,8 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
       .map((y) => new T.Vector3(0, y, 0).applyMatrix4(s))
       .sort((a, b) => a.x - b.x)
     if (
-      Math.abs(a.z) < 2.28 ||
-      Math.abs(a.z) > 2.33 ||
+      Math.abs(a.z) < 1.28 ||
+      Math.abs(a.z) > 1.33 ||
       a.x < stairs[0].min.x - 0.001 ||
       b.x > stairs.at(-1).max.x + 0.001 ||
       b.x - a.x < 0.01 ||
@@ -336,7 +379,7 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
     const slope = (b.y - a.y) / (b.x - a.x)
     assert.ok(Math.abs(Math.abs(slope) - 1) < 0.002)
     assert.ok(
-      Math.abs(a.z) - size.x / 2 < 2.29 && Math.abs(a.z) + size.x / 2 < 2.35,
+      Math.abs(a.z) - size.x / 2 < 1.29 && Math.abs(a.z) + size.x / 2 < 1.35,
       'detached from backing or beyond lip',
     )
     for (const point of [a, b]) {
@@ -356,6 +399,117 @@ test('Rol 751 · eight bow nosings, mounted pots and crossed stair screens', () 
     const axes = intercepts.sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 0.005)
     assert.ok(axes.length > 42)
     for (let i = 1; i < axes.length; i++) assert.ok(Math.abs(axes[i] - axes[i - 1] - 0.15) < 0.008)
+  }
+})
+
+test('PC26 and Rol · stair lights, low guards and narrowed landing', () => {
+  const p = places.find((p) => p.kind === 'boat' && berth(p).blue)
+  const b = berth(p)
+  const scene = new T.Scene()
+  group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, new T.MeshBasicMaterial())
+  scene.updateMatrixWorld()
+  const bow = new T.Matrix4().makeRotationY(-T.MathUtils.degToRad(p.rot)).setPosition(p.x, 0, p.z)
+  bow.multiply(
+    new T.Matrix4().makeRotationY(-T.MathUtils.degToRad(b.angle)).setPosition(b.x, waterLevel, b.z),
+  )
+  bow.multiply(new T.Matrix4().makeTranslation(3, 0, 0))
+  const local = bow.clone().invert()
+  const ray = new T.Raycaster()
+  const rol = cameraAt('751')
+  const hit = (x, y, z, dy, dz) => {
+    ray.set(new T.Vector3(x, y, z).applyMatrix4(bow), new T.Vector3(0, dy, dz).transformDirection(bow))
+    const first = ray.intersectObjects(scene.children, false)[0]
+    assert.ok(first, 'open surface at ' + [x, y, z])
+    return first.point.applyMatrix4(local)
+  }
+  const near = (actual, expected) =>
+    assert.ok(Math.abs(actual - expected) < 0.002, actual + ' vs ' + expected)
+  const check = (point, u, v, limit) => {
+    const q = point.applyMatrix4(bow).project(rol)
+    const error = Math.hypot(4235 * (1 + q.x) - u, 3083.5 * (1 - q.y) - v)
+    assert.ok(error < limit, 'Rol bow error at ' + [u, v] + ' = ' + error.toFixed(1))
+  }
+  for (const side of [-1, 1]) {
+    const depth = (x, y) => side * hit(x, y, side * 2.1, 0, -side).z
+    near(depth(1.9, 1.5), 1.78) // dark recess beyond the cabin end
+    for (const [x, bottom, top] of [
+      [2.8, 1.49, 2.08],
+      [3.6, 1.49, 2.08],
+      [5.5, 0.82, 1.69],
+    ]) {
+      near(depth(x, bottom), 1.3515)
+      near(depth(x, top), 1.3515)
+      for (let j = 1; j < 10; j++) near(depth(x, bottom + ((top - bottom) * j) / 10), 1.2975)
+    }
+    near(depth(3.188, 1.8), 1.348)
+    // Full walkway between the stair and the rail. Test the actual deck top.
+    for (const x of [3, 6, 8.8, 10, 11.9]) near(hit(x, 4, side * 1.86, -1, 0).y, 0.6)
+    near(hit(14, 4, side * 1.25, -1, 0).y, 0.86)
+    near(hit(14, 4, side * 1.55, -1, 0).y, 0.6)
+  }
+  for (const [x, u, v] of [
+    [5.18, 170, 5631],
+    [5.82, 400, 5598],
+  ]) {
+    const jamb = hit(x, 1.45, 2.1, 0, -1)
+    near(jamb.z, 1.348)
+    const corner = hit(x, 1.69, 2.1, 0, -1)
+    near(corner.z, 1.3515)
+    check(corner, u, v, 16)
+  }
+  for (const [x, u, v] of [
+    [8.271, 1350, 5715],
+    [9.267, 1700, 5655],
+    [10.264, 2025, 5593],
+    [11.26, 2335, 5540],
+  ]) {
+    const post = hit(x, 0.9, 3, 0, -1)
+    near(post.z, 2.4375)
+    check(hit(x, 2, post.z, -1, 0), u, v, 21)
+  }
+  // Inspect the fitted tube ends, their real bores and supports. Cast
+  // from just outside each open end, along the actual transformed axis.
+  const tubes = scene.children.find((o) => o.geometry.name === 'Poiret landing tube')
+  assert.equal(tubes.count, 4)
+  const ends = []
+  for (let i = 0; i < tubes.count; i++) {
+    const m = new T.Matrix4()
+    tubes.getMatrixAt(i, m)
+    const left = new T.Vector3(-0.5, 0, 0).applyMatrix4(m)
+    const right = new T.Vector3(0.5, 0, 0).applyMatrix4(m)
+    const axis = right.clone().sub(left)
+    const length = axis.length()
+    axis.normalize()
+    ray.set(left.clone().addScaledVector(axis, -0.002), axis)
+    ray.far = length - 0.025
+    assert.equal(ray.intersectObjects(scene.children, false).length, 0, 'capped or obstructed tube')
+    ray.far = Infinity
+    if (i % 2 === 0) ends.push(left.applyMatrix4(local), right.applyMatrix4(local))
+  }
+  const tubeMarks = [
+    [3507, 5098],
+    [3714, 5190],
+    [3455, 5224],
+    [3665, 5174],
+  ]
+  for (const [i, p] of ends.entries()) check(p, ...tubeMarks[i], 10)
+  for (const [x, z] of [
+    [16.565, -0.72],
+    [16.675, 0.76],
+    [16.055, 0.627],
+  ]) {
+    ray.set(new T.Vector3(x, 1.2, z).applyMatrix4(bow), new T.Vector3(0, -1, 0))
+    const parts = ray.intersectObjects(scene.children, false)
+    const foot = parts.find((h) => h.object.geometry instanceof T.BoxGeometry)
+    const outer = parts.find((h) => h.object === tubes)
+    const transform = new T.Matrix4()
+    foot.object.getMatrixAt(foot.instanceId, transform)
+    const bottom = new T.Vector3(0, -0.5, 0).applyMatrix4(transform).applyMatrix4(local)
+    assert.ok(bottom.y < 0.86 && bottom.y > 0.82, 'foot misses cap')
+    tubes.getMatrixAt(outer.instanceId, transform)
+    const radius = new T.Vector3().setFromMatrixScale(transform).y
+    assert.ok(foot.point.y > outer.point.y - 2 * radius, 'tube above foot')
   }
 })
 
@@ -1052,7 +1206,7 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
         const matrix = new T.Matrix4()
         m.getMatrixAt(i, matrix)
         const { x, y, z } = new T.Vector3().setFromMatrixScale(matrix)
-        if (z > 4 && x > 4)
+        if (z > 2.65 && x > 4)
           slabs.push({ x, z, top: matrix.elements[13] + y / 2, bottom: matrix.elements[13] - y / 2 })
       }
     }
@@ -1060,7 +1214,7 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
     const check = (body, cap) =>
       assert.ok(Math.abs(at(body).top - at(cap).bottom) < 0.0001, 'open or flashing end on boat ' + p.x)
     check(4.52, 5.12)
-    if (berth(p).blue) check(4.4, 4.42)
+    if (berth(p).blue) check(2.66, 2.7)
     else check(4.96, 5.12)
   }
 })

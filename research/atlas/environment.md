@@ -36,6 +36,8 @@ On the Seine, Rol 751 constrains the pattern and brightness of broken reflection
 
 ### Foliage at different distances
 
+[Garden branch survey](../foliage/upperSprays.md) and [underside lighting](../foliage/sky-response.md) compare the same form over Pomone, at the Primavera dome and in the distant Seine view. The garden gives the clearest separation of darker interior and lit fringe. The river is a control for excessive darkening.
+
 [Close growth and clipped courtyard trees](../reviews/M55-growth.md) compares the garden, the two Primavera regions, the upstream skyline and three views of potted trees. Compare crown openness separately from the colour contrast to sky. The historical emulsions and processing make exact RGB values unreliable. Branch arrangements, leaf curvature and cuticle response are inferred. No plate establishes the distribution of individual leaves.
 
 [Lower branches in summer](../reviews/M59-sciences.md) · The canopy outline and distribution of openings can be judged on the plates. At eye height the placement of each fork, leaf fold and vein is inferred. Separate the terminal shoots along their woody support. Preserve the physical junction when the detailed shoots retire. Test the foliage against sky, tile and a shaded wall before changing material response. The Leaf Set 024 colour experiment had little visible effect once the leaves were filtered at walking distance.

@@ -269,6 +269,16 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
         #endif
         // Reuse the blurred sky environment, with no new lookup.
         incoming += .31 * iblIrradiance;
+        #if NUM_HEMI_LIGHTS == 1
+          // Spray normals point out of the crown on both sides. The
+          // inner face sees the shaded underside of the canopy.
+          // Blend over the estimated range of blade tilts while
+          // keeping the finer cuticle response.
+          float facing = dot(nonPerturbedNormal,geometryViewDir)*faceDirection;
+          float open = smoothstep(-.40,.12,facing);
+          reflectedLight.indirectSpecular *= mix(.32,1.,open);
+          reflectedLight.indirectDiffuse *= mix(.50,1.,open);
+        #endif
         reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, incoming*RECIPROCAL_PI, coat);
       }
     #endif

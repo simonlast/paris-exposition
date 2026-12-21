@@ -114,3 +114,20 @@ Trace all nine silhouettes in the native [A47195](../public/photos/full/A47195.j
 Run `COMPARE_IDS=A47195 COMPARE_DIR=.test/word node tools/compare.mjs --raw` after building. Then use `.venv/bin/python research/acropole-sign.py .test/word/A47195-fascia.png` and `.venv/bin/python research/acropole-panels.py .test/word/A47195-paint.png`. See the [painting study](acropole-panels.md) for the six separate projections and the failed edge treatment.
 
 The [sign check](acropole-sign.py) aligns the whole band between its two edges, then measures dark-pixel intersection over union per letter, keeping every horizontal position fixed. It omits the top nine rows affected by cast shadow and the last row touching the sill. At thresholds 105, 115 and 125 mean overlap rose from 46.1, 49.1 and 47.3% to 76.9, 81.6 and 76.8%. At 115 the scores from left to right are 78.9, 84.1, 82.3, 81.0, 87.3, 80.6, 82.9, 78.9 and 78.1%. This is a fit on the tracing source. It cannot validate the light, camera, three-dimensional depth or independent door inscriptions.
+
+### How much of each wire survives the room behind it?
+
+The [door test](../tests/doorRead.mjs) compares two renders per viewpoint. One keeps the full shop and one omits only the letter and punctuation wires. The diagonal in the middle case and the inclined and horizontal rails stay in both renders. A test-only Vite transform records the source paths before merging. The test verifies identical input geometry, an unchanged patch away from the doors and ten groups per visible door. It projects the centres of the tube rings into the 55° walking camera and samples signed darkening along each centreline. A close-up median under 12 grey levels on any letter fails. Running twice with the lettering present deliberately fails at the first L.
+
+Run `npm run test:door-read`. See `.test/door-read` for the seven pairs and per-letter medians. Compare **weak samples** where the wire reduces luma by less than 24/255. The number can increase where rails cross the letters. It cannot judge the spacing, tell a C from an O or validate an interpretation of the photograph. Keep the [geometry checks](../tests/acropole.test.mjs) and read both doors at street scale.
+
+| View | M61 weak | M62 weak |
+| --- | ---: | ---: |
+| Both at X 6.68 | 12.1% | 4.7% |
+| Street at X 5.68 | 11.0% | 5.8% |
+| Across at X 4.60 | 6.9% | 6.9% |
+| Left, then right close | 8.2% each | 8.1% each |
+| Left approach | 15.4% | 10.3% |
+| Right approach | 15.9% | 13.0% |
+
+The weak initial faces a shaded side wall when both doors are in view. The left R on the oblique approach crosses the central inset. Adopt the pale finish already used on the rear returns for both side walls and a lighter warm grey in that recess. A47195 x720–786 y1115–1185, after a 1 px Gaussian on luma, has median 110. The model moved from 89 to 103. The left R median darkening rose from 16.4 to 37.6 on approach and the initial L from 29.6 to 46.2 at street height. Darker bronze increased disagreement with the rail contrast in the photograph. The original wire material, physically modeled letters and glass remain. The historical paint colours are unknown. From across the street the right L is still faint at 22.3.

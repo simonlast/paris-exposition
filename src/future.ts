@@ -136,6 +136,18 @@ export const future: Target[] = [
     size: '2560 × 1899',
   },
   {
+    id: 'PC26',
+    title: 'Paul Poiret · Planted boat stair',
+    kind: 'Period photograph',
+    credit: 'A.P. postcard 26 · 1925 exposition · Reproduced by Ariana Martin · Rights unconfirmed',
+    source: 'https://www.arianamartin.com/blog/paris-expo-1925',
+    locator: 'Postcard on collector’s page',
+    size: '1500 × 1012',
+    question:
+      'Check the eleven pairs of tubs on each side, the low rails and the framed openings. Is the pale edge beyond the stairs a separate vessel?',
+    related: '751',
+  },
+  {
     id: 'Jarvis-486B',
     title: 'Pont Alexandre III · Northwest stone return',
     kind: 'Later detail',

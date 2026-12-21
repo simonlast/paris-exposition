@@ -2,6 +2,8 @@
 
 The [April photograph by Agence Rol](../../public/photos/full/751.jpg) shows the near side of the planted staircase at the bow. Look below the bridge at x 180–4200, y 4650–5650 on the 8470 × 6167 scan. [Auguste Léon, 10 June](../../public/photos/full/A45420S.jpg) resolves the other face at x 470–1160, y 1280–1815. Both show two clipped shrubs in square tubs along each margin of a tread and a short crossed screen between the tubs. On Rol’s side the dominant dark lines rise to the right. Secondary lines cross them, particularly near x 2200–2540 and on the short screens. The [May view from Invalides](../../public/photos/full/A73764X.jpg) constrains the hull and trim but hides this part of the boat.
 
+**Revision.** [PC26 and the opposite row in Rol](poiret-pc26.md) supersede the width and tread count below. Keep this first estimate to reproduce the one-sided fit.
+
 ## Measure the run
 
 Use the [registered Rol camera](../../src/matches.ts) with native dimensions, shift and roll. Measure local X towards the bridge, Y up from the water and Z towards the quay. To convert bow coordinates to world, add 3 m to X, rotate about Y by −2.88°, translate by (−4.63, −8, −2.35), rotate about Y by +5.71° and add (−49, 0, 56). The [hull, four standards and waterlines](iron.md) supply this frame. Use the current hull pose for all trials.

@@ -49,6 +49,9 @@ To repeat the instrumented walk against a release, use `SITE_URL="https://simonl
 
 ## Reusable scene measurements
 
+For fine physical lettering, run `npm run test:door-read`. Compare the same glass, room, rails and light with and without the wire in a test-only build. Inspect each letter's distribution alongside the physical visibility tests. A weak sample can also be a crossing with another stroke. Keep a distant view even when the close views pass. [Seven-view study](research/acropole.md#how-much-of-each-wire-survives-the-room-behind-it).
+
+
 Use [local displacement checks](research/offsets.md) to locate residuals after a pose fit. They report panel coordinates and signed offsets without changing the registrations. See [the 38 M22 measurements](research/reviews/M22-measurements.md) for an example.
 
 `npm run compare -- --west` records both river comparisons, five detail pairs and nine fixed explorer cameras. Set `COMPARE_DIR` to preserve the evidence for a review. After building, run `npm run test:scorecard` to exercise the study at desktop and phone sizes. The scorecard and critique data are loaded separately from the walk.

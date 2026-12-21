@@ -271,7 +271,7 @@ export function workshop(put: Put, m: Finishes) {
     // Keep the floor clear through both doors. The pale band in A47195
     // returns behind the wirework, leaving the rear surround in shadow.
     put(cube, stone, 0xe2daca, 0, 1.865, -2.95, 3.76, 3.73, 0.04)
-    for (const i of both) put(cube, stone, 0xc2b49d, i * 1.88, 1.865, -1.47, 0.05, 3.73, 2.94)
+    for (const i of both) put(cube, stone, 0xeee9dc, i * 1.88, 1.865, -1.47, 0.05, 3.73, 2.94)
     put(cube, bronze, 0x6e5948, 0, 0.196, -1.45, 3.76, 0.062, 2.98)
     put(cube, stone, 0x513629, 0, 3.73, -1.47, 3.76, 0.07, 2.94)
     const xs = [-1.76, -1.229, -0.509, 0, 0.538, 1.269, 1.766],
@@ -627,7 +627,7 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, stone, 0xd9d1be, 0.913, 2.3755, -1.977, 0.758, 0.131, 0.464)
     put(cube, stone, 0xd9d1be, 0.621, 1.9005, -1.941, 0.032, 0.819, 0.444)
     put(rearVessel, ceramic, 0x8c817a, 1.02, 1.491, -2, 1, 1, 1)
-    put(cube, stone, 0x7c7167, 0.067, 1.966, -2.225, 0.828, 0.953, 0.053)
+    put(cube, stone, 0xaba093, 0.067, 1.966, -2.225, 0.828, 0.953, 0.053)
     put(cube, bronze, 0x685745, 0.067, 2.424, -1.747, 0.791, 0.035, 0.151)
     put(cube, stone, 0xe6dfd1, 0, 2.489, -1.677, 2.849, 0.096, 0.325)
     put(cube, stone, 0xd8d0bf, 0, 1.44, -1.959, 2.849, 0.102, 0.512)

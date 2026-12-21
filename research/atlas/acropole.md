@@ -35,3 +35,7 @@ Use the snapshot names `acropoleDoors`, `acropoleLeftWire` and `acropoleRightWir
 [Reading the shop](../acropole.md#reading-the-shop-from-the-pavement) distinguishes the overhead cut metal from the two pitched wire inscriptions. The raised feet at the lower left end are a readability judgment. The [six paintings](../acropole-panels.md) use the October plate. Colour and glare remain uncertain, especially near the left return. The [right display study](../acropole.md#lacropole--returns-and-the-right-rear-display) compares the rear cheek with the separate oblique view. The dark shoulder behind the second door suggests a vessel. Its body below the rail and its finish are reconstructed.
 
 Use `acropoleBoth` for the two door names, `acropoleHead` for the cut letters, `acropolePanels` for the right bird, and `acropoleVessel` for the archive comparison.
+
+### Carved head and angled views
+
+The [casting study](../acropole-relief.md) identifies four triangular caps plus two inner groups of folds in A47195 and checks the repeat in A47154. The relief depth and the darker recesses remain estimates. Use `acropoleCastPlate`, `acropoleCast`, `acropoleCastSide` and `oppositeCasts`. The [paired wire test](../acropole.md#how-much-of-each-wire-survives-the-room-behind-it) separates lost contrast against the case from missing strokes. Compare `acropoleBoth` with `acropoleApproach` where the rear inset is visible behind the R.

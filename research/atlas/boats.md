@@ -20,7 +20,7 @@ The ten pale ovals are compatible with shallow round dishes or fittings on the m
 
 ## In the simulation
 
-[Atlas](README.md) · [Stair sections](../bridge-survey/poiret.md) · [Arch spacing and nets](../bridge-survey/amours.md) · [Motion test](../../tests/treadMotion.mjs) · [Feedback Q02, Q06 and I01–I03](../../FEEDBACK.md)
+[Atlas](README.md) · [Stair sections](../bridge-survey/poiret-pc26.md) · [Arch spacing and nets](../bridge-survey/amours.md) · [Motion test](../../tests/treadMotion.mjs) · [Feedback Q02, Q06 and I01–I03](../../FEEDBACK.md)
 
 Use the blue boat nearest the bridge as the stair identifier. Names attached to the coloured hulls conflict across sources. Check the [April landing](../../public/photos/full/751.jpg), [May view](../../public/photos/full/A73764X.jpg), [June reverse](../../public/photos/full/A45420S.jpg) and [September quay](../../public/photos/full/A47104S.jpg) separately.
 
@@ -35,3 +35,9 @@ H7 interprets the ten pale marks as concave pieces on paired members, with four 
 Rol 751 x75–1675 y3360–3730 on 21 April 1925 shows one side of a long open craft, a pale line close to the water, a dark rising end towards the bridge, a long smooth rounded item, several layers of stacked material and a slanting board. No closed cabin, readable registration or complete length can be resolved. These shapes cannot establish the trade, type of cargo, power source or owner. Léon A73765X on 12 May shows the same gate, stair foot and sign, the stone edge and a bare right corner. Although the parasol obscures part of the water neither a long hull nor its stack survives at the expected position. The two east-side illuminated pontoons and three Poiret vessels are not candidates.
 
 Assuming a trial near side z = −41.1 + 0.032x within a metre, the visible part spans at least 20 m. The long rounded object projects to about 8 m if inset by 0.8 m and the stack to 1.2 m width and 2.2–2.4 m above the water assuming 2.5 m inset. Rol 750 projects the waterline behind a roof at x6190–6440 y2808–2833. Neither the beam nor the hidden stern is established. Keep Q06 open as a dated April discrepancy pending more evidence for summer. Do not switch geometry at a camera boundary.
+
+## PC26 · reverse view of the planted stair
+
+The [A.P. postcard on Ariana Martin’s page](https://www.arianamartin.com/blog/paris-expo-1925) resolves eleven planted treads and two tubs per side per tread. The [two-camera study](../bridge-survey/poiret-pc26.md) supersedes the earlier nine-tread estimate. Allow passages at either side of the 2.70 m stair. The six dark openings have raised frames. Their interior use, the fittings on the landing and the hull identity behind the mooring are uncertain. The light screens have much less contrast with the water than the darker side strips. Exact paint and plant species are unknown.
+
+The [June promenade](../bridge-survey/june.md) obscures part of the April camera's view of the aperture. Keep its rail in the shared June world and test both sides with `poiretSteps`, `poiretPassage` and `poiretTerrace`. `poiretReverse` approximates the postcard direction at permitted flight height. It is outside the set of registered cameras. Use `poiretWalk` to approach on foot and `poiretTubes` for the deck. The archive stores the collector page link only.

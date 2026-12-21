@@ -185,6 +185,20 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
           )
         } else wood([start, pin], [0.044, 0.012], 3)
         const paired = (!forkedLeader || i < 8) && j !== 0
+        // The tips of long descending limbs carry several unequal
+        // shoots, staggered along the final taper. Preserve the full
+        // extension on a fork with no intermediate spray.
+        if (forkedLeader && pin.y > 6.65 && tilt < 0 && extent > 2) {
+          const branch = (t: number) => pin.clone().lerp(start, t)
+          if (paired) {
+            spray(pin, angle + 0.25, tilt + 0.56, extent * 0.54, 1, roll + 0.59, 'splayed')
+            spray(branch(0.31), angle - 0.39, tilt + 0.24, extent * 0.5, 2, roll - 0.97, 'splayed')
+          } else spray(pin, angle, tilt, extent, 0, roll)
+          spray(branch(0.58), angle + 1.33, tilt + 0.56, extent * 0.67, 1, roll + 0.88, 'splayed')
+          if (j === 1 && i % 3 === 0)
+            spray(branch(0.17), angle - 1.16, tilt - 0.34, 1.61, 1, roll - 0.87)
+          continue
+        }
         if (paired && pin.y > 6.65 && tilt < 0) {
           // Outward growing branches carry an opening lateral instead of
           // a broad bent fan. Both stems remain on the same woody segment.
@@ -340,7 +354,9 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
       if (forkedLeader && q === 7) {
         p.copy(top).lerp(bole.at(-2)!, 0.108)
         const pitch = tilt - 0.16
-        const shoot = p.clone().addScaledVector(radial(a + 0.03, Math.cos(pitch), Math.sin(pitch)), 0.37 * scale)
+        const shoot = p
+          .clone()
+          .addScaledVector(radial(a + 0.03, Math.cos(pitch), Math.sin(pitch)), 0.37 * scale)
         wood([p, shoot], [0.019, 0.007], 3)
         spray(shoot, a, tilt, scale * 0.781, 0, roll - 0.58)
         spray(p.clone().lerp(shoot, 0.23), a + 1.57, tilt - 0.39, scale * 0.82, 0, roll + 0.63)
