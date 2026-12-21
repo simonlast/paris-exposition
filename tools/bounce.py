@@ -1,0 +1,179 @@
+"""Path trace the district's indirect light into a volume of directional probes.
+
+Run node tools/bounce.mjs first, then python tools/bounce.py. Needs numpy and
+embreex. Writes src/bounce.bin, read by src/renderer/bounce.ts.
+
+Each probe stores two linear spherical harmonic fields as irradiance:
+  sky    fraction of an open, uniform sky that reaches the point (scalar)
+  bounce light returned by surrounding surfaces (colour, one shared direction)
+Later iterations light the hit surfaces with the previous field, so light
+reflects several times. All values are for the fixed walking sun.
+"""
+import gzip, json, multiprocessing as mp, sys, time
+import numpy as np
+from embreex import rtcore_scene as rtcs
+from embreex.mesh_construction import TriangleMesh
+
+grid = json.load(open('src/bounceGrid.json'))
+lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
+counts = np.array(grid['counts'])
+scale = grid['bounceScale']
+RAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 128
+PASSES = 2
+info = json.load(open('.test/bounce/scene.json'))
+sun_dir = np.array(info['sun'], 'f4')
+# Scene units of world.ts for the walk: directional strength times colour,
+# and the open sky's irradiance on level ground.
+SUN = np.array(grid['sun'], 'f4')
+SKY = np.array(grid['sky'], 'f4')
+tris = np.fromfile('.test/bounce/positions.bin', 'f4').reshape(-1, 3, 3)
+albedo = np.fromfile('.test/bounce/colours.bin', 'u1').reshape(-1, 3).astype('f4') / 255
+edge = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+size = np.linalg.norm(edge, axis=1)
+good = size > 1e-9
+tris, albedo, normal = tris[good], albedo[good], edge[good] / size[good, None]
+del edge, size
+scene = rtcs.EmbreeScene()
+mesh = TriangleMesh(scene, tris)
+scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
+
+i = np.arange(RAYS) + 0.5
+y = 1 - 2 * i / RAYS
+t = i * 2.39996323
+base = np.stack([np.sqrt(1 - y * y) * np.cos(t), y, np.sqrt(1 - y * y) * np.sin(t)], 1).astype('f4')
+nx, ny, nz = counts
+total = nx * ny * nz
+
+
+def centres(ids):
+    k = np.stack([ids % nx, ids // nx % ny, ids // (nx * ny)], 1)
+    return ((k + 0.5) * extent / counts + lower).astype('f4')
+
+
+def evaluate(field, p, n):
+    """Trilinear irradiance of the previous pass at points p facing n."""
+    q = (p + 0.6 * n - lower) / extent * counts - 0.5
+    q = np.clip(q, 0, counts - 1.001)
+    f = q.astype('i4')
+    w = q - f
+    out = 0
+    for c in range(8):
+        d = np.array([c & 1, c >> 1 & 1, c >> 2])
+        k = f + d
+        share = np.prod(np.where(d, w, 1 - w), axis=1)[:, None]
+        out = out + share * field[k[:, 0] + nx * (k[:, 1] + ny * k[:, 2])]
+    e = out[:, 0:3] + (out[:, 3:6] * n).sum(1)[:, None] * out[:, 0:3]
+    s = out[:, 6] + (out[:, 7:10] * n).sum(1)
+    return np.maximum(e, 0), np.maximum(s, 0)
+
+
+def work(job):
+    ids, seed, previous = job
+    rng = np.random.default_rng(seed)
+    field = None if previous is None else np.load(previous, mmap_mode='r')
+    p = centres(ids)
+    m = len(ids)
+    a = rng.random(m) * 2 * np.pi
+    c, s = np.cos(a)[:, None], np.sin(a)[:, None]
+    d = np.empty((m, RAYS, 3), 'f4')
+    d[..., 0] = base[:, 0] * c - base[:, 2] * s
+    d[..., 1] = base[:, 1]
+    d[..., 2] = base[:, 0] * s + base[:, 2] * c
+    dirs = d.reshape(-1, 3)
+    org = np.repeat(p, RAYS, 0)
+    hit = scene.run(org, dirs, output=1)
+    prim = hit['primID']
+    ok = prim >= 0
+    sky = (~ok & (dirs[:, 1] > 0)).astype('f4')
+    rad = np.zeros((m * RAYS, 3), 'f4')
+    h = np.flatnonzero(ok)
+    n = normal[prim[h]].copy()
+    back = (n * dirs[h]).sum(1) > 0
+    inside = np.zeros(m * RAYS, 'f4')
+    inside[h] = back & (hit['tfar'][h] < 6)
+    n[back] *= -1
+    point = org[h] + dirs[h] * hit['tfar'][h, None] + n * 0.02
+    lit = n @ sun_dir
+    face = np.flatnonzero(lit > 0)
+    shade = np.zeros(len(h), 'f4')
+    if len(face):
+        blocked = scene.run(point[face], np.broadcast_to(sun_dir, (len(face), 3)).astype('f4').copy(), query='OCCLUDED')
+        shade[face] = np.where(blocked >= 0, 0, lit[face])
+    e = shade[:, None] * SUN
+    if field is not None:
+        b, v = evaluate(field, point, n)
+        e = e + b + v[:, None] * SKY
+    else:
+        e = e + (0.5 + 0.5 * n[:, 1:2]) * 0.6 * SKY
+    rad[h] = albedo[prim[h]] / np.pi * e
+    # Distant ground below the horizon that the model doesn't contain.
+    under = ~ok & (dirs[:, 1] <= 0)
+    rad[under] = 0.35 / np.pi * (SUN * sun_dir[1] + SKY)
+    rad = rad.reshape(m, RAYS, 3)
+    sky = sky.reshape(m, RAYS)
+    # Irradiance from radiance: pi*L0 + 2/3*pi... for linear SH, normalised
+    # so a uniform full sphere of radiance L returns pi*L.
+    out = np.empty((m, 11), 'f4')
+    out[:, 0:3] = np.pi * rad.mean(1)
+    grey = rad @ np.array([0.2126, 0.7152, 0.0722], 'f4')
+    flat = np.pi * grey.mean(1)
+    out[:, 3:6] = 2 * np.pi * (grey[..., None] * d).mean(1) / np.maximum(flat, 1e-5)[:, None]
+    out[:, 6] = sky.mean(1)
+    out[:, 7:10] = 2 * (sky[..., None] * d).mean(1)
+    out[:, 10] = inside.reshape(m, RAYS).mean(1)
+    return ids[0], out
+
+
+def fill(field):
+    """Give probes buried in solids the mean of their open neighbours."""
+    v = field.reshape(nz, ny, nx, 11).copy()
+    valid = v[..., 10] < 0.25
+    for _ in range(4):
+        acc = np.zeros_like(v)
+        n = np.zeros(valid.shape, 'f4')
+        for axis in range(3):
+            for step in (-1, 1):
+                a = [slice(None)] * 3
+                b = [slice(None)] * 3
+                a[axis] = slice(1, None) if step < 0 else slice(None, -1)
+                b[axis] = slice(None, -1) if step < 0 else slice(1, None)
+                w = valid[tuple(b)].astype('f4')
+                acc[tuple(a)] += v[tuple(b)] * w[..., None]
+                n[tuple(a)] += w
+        new = ~valid & (n > 0)
+        v[new] = acc[new] / n[new][:, None]
+        valid |= new
+    v[~valid, :10] = 0
+    return v.reshape(-1, 11)
+
+
+if __name__ == '__main__':
+    start = time.time()
+    previous = None
+    for k in range(PASSES):
+        field = np.empty((total, 11), 'f4')
+        step = 2048
+        jobs = ((np.arange(a, min(total, a + step)), a + k, previous) for a in range(0, total, step))
+        with mp.get_context('fork').Pool() as pool:
+            for done, (a, out) in enumerate(pool.imap_unordered(work, jobs)):
+                field[a : a + len(out)] = out
+                if done % 100 == 0:
+                    print('pass', k, done * step / total, round(time.time() - start), 's', flush=True)
+        buried = (field[:, 10] >= 0.25).mean()
+        field = fill(field)
+        previous = '.test/bounce/pass%d.npy' % k
+        np.save(previous, field)
+        print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
+    q = np.empty((3, total, 4), 'u1')
+    byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
+    q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))
+    q[0, :, 3] = byte(field[:, 6])
+    q[1, :, 0:3] = byte(field[:, 3:6] / 4 + 0.5)
+    q[1, :, 3] = 255
+    q[2, :, 0:3] = byte(field[:, 7:10] / 2 + 0.5)
+    q[2, :, 3] = 255
+    # Planar bytes compress much better than interleaved texels.
+    data = np.concatenate([q[0].T.ravel(), q[1, :, :3].T.ravel(), q[2, :, :3].T.ravel()]).tobytes()
+    packed = gzip.compress(data, 9, mtime=0)
+    open('src/bounce.bin', 'wb').write(packed)
+    print(len(data), len(packed), round(time.time() - start), 's')
