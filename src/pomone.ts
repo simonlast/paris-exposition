@@ -1,3 +1,4 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
@@ -20,6 +21,60 @@ const wall = 0xd9cfbe,
 const both = [-1, 1]
 type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold'> & {
   glass: Pick<Finishes['glass'], 'pomone'>
+}
+// A47152S and A47153S. The right case resolves overlapping pointed folds.
+// Depth and the rear centre are less certain than the two outer shoulders.
+function caseCrests(names: T.BufferGeometry) {
+  const vertices: number[] = [],
+    colors: number[] = []
+  function plate(x: number, z: number, h: number, w: number, lean: number, paint: number) {
+    const col = new T.Color(paint)
+    // A narrow fold returns at each sloping edge. Both folds widen towards the shoulder.
+    const front: number[][] = []
+    for (const top of [false, true]) {
+      for (const u of [-1, -0.83, 0, 0.83, 1]) {
+        const a = Math.abs(u)
+        const y = top ? (a === 0 ? 1 : a === 1 ? 0.761 : 0.718) : 0
+        const ridge = a === 0 ? (top ? 0.047 : 0.021) : a === 1 ? 0.019 : 0
+        front.push([x + lean * y + u * w * (top ? 0.5 : 0.31), 2.369 + y * h, z + ridge])
+      }
+    }
+    const back = front.map(([a, b, c]) => [a, b, c - 0.018])
+    function face(a: number[], b: number[], c: number[]) {
+      vertices.push(...a, ...b, ...c)
+      for (let i = 0; i < 3; i++)
+        colors.push(Math.round(col.r * 255), Math.round(col.g * 255), Math.round(col.b * 255))
+    }
+    function skin(a: number, b: number, c: number) {
+      face(front[a], front[b], front[c])
+      face(back[c], back[b], back[a])
+    }
+    for (let j = 0; j < 4; j++) {
+      skin(j, j + 1, j + 5)
+      skin(j + 5, j + 1, j + 6)
+    }
+    const edge = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5]
+    for (let j = 0; j < edge.length; j++) {
+      const a = edge[j],
+        b = edge[(j + 1) % edge.length]
+      face(front[a], back[a], back[b])
+      face(front[a], back[b], front[b])
+    }
+  }
+  for (const side of both)
+    for (const i of [-1, 0, 1]) {
+      const x = side * 4.66
+      plate(x + i * 0.335, 11.342, 0.44 - (i ? 0.018 : 0), 0.343, 0.035 * i, 0x9e9687)
+      plate(x + i * 0.24, 11.096, 0.665 - (i ? 0.012 : 0), 0.262, 0.03 * i, 0xb3ab9d)
+    }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  g.setAttribute('color', new T.Uint8BufferAttribute(colors, 3, true))
+  g.setIndex(Array.from({ length: vertices.length / 3 }, (_, i) => i))
+  g.computeVertexNormals()
+  const batch = mergeGeometries([names, g])
+  batch.name = names.name
+  return batch
 }
 export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const site = places.find((p) => p.kind === 'pomone')!
@@ -203,9 +258,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 1 west bevel and cut, 2 west return, -1 east bevel.
+      // 0 ordinary panel, 1 west bevel and cut, 2 west return, -1 east bevel, -2 breast.
       vStairFace=0.;
-      if(cladding.z< -1.) {
+      if(cladding.z== -4.) {
+        vPanel.w=abs(normal.y)<.01?cladding.y:0.;
+        if(normal.z>.5) {
+          vStairFace=-2.;
+          vPanel.z=cladding.w;
+        }
+      } else if(cladding.z< -1.) {
         // One west stroke wraps from local +X across the narrow exposed
         // cut (-Z), then continues on the +X face of the return.
         bool west=cladding.z== -2.;
@@ -238,14 +299,19 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           `
       #include <color_fragment>
       float station=vPanel.x+vPanel.z;
-      vec4 paint=texture2D(paintedTile,vec2(station,vPanel.y)/2.94);
-      // R ordinary panel, G west line, B stair field. A stores
+      // The window breast wraps through row 0 in G, leaving a blank
+      // margin on either side of the west stair stroke (rows 116–165).
+      bool breast=vStairFace< -1.5;
+      vec2 sheet=vec2(1.+station,min(vPanel.y-4.234,0.)-2.3)*.25;
+      vec4 paint=texture2D(paintedTile,breast?sheet:vec2(station,vPanel.y)/2.94);
+      // R ordinary panel, G west line or breast, B stair field. A stores
       // 1 - half the east dot coverage. All four masks are linear.
       float field=paint.r;
-      if(vStairFace!=0.) {
+      if(breast) field=paint.g*.60;
+      else if(vStairFace!=0.) {
         // The long return enters the next horizontal tile after
         // the line ends. Limit both accents to one physical repeat.
-        bool useAccent=vPanel.y>=2.94 && (vStairFace<1.5 || station< -3.*2.94);
+        bool useAccent=vPanel.y>4.29 && vPanel.y<4.87 && (vStairFace<1.5 || station< -3.*2.94);
         float accent=vStairFace>0.?paint.g:2.*(1.-paint.a);
         field=max(paint.b,useAccent?accent:0.);
       }
@@ -254,11 +320,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       float band=abs(vPanel.y-(9.158+.29*t));
       float e=max(fwidth(vPanel.y)*.6,.001);
       float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
-      float gild=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
+      float coverage=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
       // The marks above the upper panes read pale against the surround in both seasons.
       // Thin warm surface marks below, with uncertain pigment and lustre.
-      vec3 enamel=mix(vec3(.52,.445,.302),vec3(1.44,1.41,1.14),vUpper);
-      diffuseColor.rgb*=mix(vec3(1.),enamel,gild);
+      vec3 enamel=mix(vec3(.425,.353,.244),vec3(1.44,1.41,1.14),vUpper);
+      diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       vec2 beadSlope=vec2(0.);
       float footprint=max(fwidth(vPanel.x)*vPanel.z,e/.6);
       if(vPanel.w<0.) {
@@ -285,8 +351,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           '#include <metalnessmap_fragment>',
           `
       #include <metalnessmap_fragment>
-      metalnessFactor=mix(metalnessFactor,mix(.23,.05,vUpper),gild);
-      roughnessFactor=mix(roughnessFactor,mix(.57,.39,vUpper),gild);
+      metalnessFactor=mix(metalnessFactor,.05*vUpper,coverage);
+      roughnessFactor=mix(roughnessFactor,mix(.76,.39,vUpper),coverage);
     `,
         )
   }
@@ -347,7 +413,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Negative Z outside the normal range selects a stair mask. On the
   // west W holds the negative cut phase or the magnitude of the side phase.
   const westTurn = -2,
-    eastTurn = -3
+    eastTurn = -3,
+    breast = -4
   function tile(
     x: number,
     y: number,
@@ -657,7 +724,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     place(g, lightsMaterial, 0, 0, 0, 1, 1, 1, 0xffffff)
     const metal = lead.clone()
     metal.vertexColors = true
-    place(pomoneNames(beam), metal, 0, 0, 0, 1, 1, 1, 0xffffff)
+    // Share the opaque folded metal batch with the lettering, outside the glass chart.
+    place(caseCrests(pomoneNames(beam)), metal, 0, 0, 0, 1, 1, 1, 0xffffff)
     // Internal divisions at 5–6 cm pitch on the clearest uprights.
     for (const x of [135, 216, 285, 372, 485])
       for (let i = 0; i < 5; i++)
@@ -837,59 +905,116 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           west ? westTurn : 0,
           west ? 0.868 : 0,
         )
-        tile(s * x, y, z + 0.34, 2, top - y, 0.69, -0.39, 0.49)
+        // Matched turns under the two sills differ by 13.5 cm across
+        // 9.60 m. Three repeats give a pitch close to the salon's.
+        const offset = (s < 0 ? 3 * 3.155 : 0) - (x - 1)
+        tile(s * x, y, z + 0.34, 2, top - y, 0.69, -0.39, 0.49, lower ? breast : 0, lower ? offset : 0)
         box(s * x, top - 0.15, (z + 7) / 2, 3.48, 0.15, z - 6.86, casing)
         box(s * x, top - 0.15, z + 0.48, 2.08, 0.15, 0.59, casing)
-        // The uppermost window of the right stair catches a pale group
-        // of lozenges. Assume individual uneven panes under the chevrons.
-        const sill = Math.max(y, 4.26)
+        // A47152S and A47153S resolve two lower sills and five pitches.
+        // The lower lights move towards the door within the existing posts.
+        // The upper tiers keep their original centres and uneven glazing.
+        const sill = lower ? 4.18 : y
+        const centre = s * (x - (lower ? 0.127 : 0))
+        const pitch = lower ? 0.278 : 0.305
+        const half = 2.5 * pitch
+        const glassFace = z + (lower ? 0.712 : 0.72)
+        const high = top - sill - 0.14
         for (let j = -2; j <= 2; j++) {
-          const a = 0.043 * Math.sin(j * 1.093 + s * 2.7 + y * 2.4)
+          const a = (lower ? 0.018 : 0.043) * Math.sin(j * 1.093 + s * 2.7 + y * 2.4)
           place(
             cube,
             glass,
-            s * x + j * 0.305,
+            centre + j * pitch,
             sill + (top - sill - 0.13) / 2,
-            z + 0.695,
-            0.305,
+            z + (lower ? 0.698 : 0.695),
+            pitch,
             top - sill - 0.13,
             0.016,
-            0x494843,
+            lower ? 0x5d5b56 : 0x494843,
             a,
-            0.006 * Math.cos(j + 2 * y),
+            (lower ? 0.002 : 0.006) * Math.cos(j + 2 * y),
           )
         }
 
-        // Double folded chevrons. Three complete V’s are clear on the
-        // left-hand first tier. The second and third landings catch the sky.
-        const bottom = Math.max(y, 4.26),
-          high = top - bottom - 0.14,
-          glassFace = z + 0.72
-        for (let row = 0; row < 2; row++)
-          for (let j = -2; j <= 2; j++)
-            for (const direction of both) {
-              const cx = x * s + j * 0.296
-              for (const inset of [0, 0.043, 0.083]) {
-                const low = bottom + (row ? 0.63 : 0) * high
-                const apex = bottom + (0.79 + 0.21 * row) * high
+        // The lower metal reads darker than the glass on both exposures.
+        // The central returns at the sill are visible but their height is uncertain.
+        if (lower) {
+          // Three clear peaks at x535,567,600 with valleys near y1067.
+          // The two ends are mirrored estimates. Heights are fractions of
+          // the opening, half-widths are fractions of one pitch.
+          for (let j = -2; j <= 2; j++) {
+            const cx = centre + j * pitch
+            beam(cx, sill, glassFace, cx, sill + high * 0.31, glassFace, 0.017, 0.026, 0x565149)
+            for (const sign of both) {
+              for (const [peak, valley, width] of [
+                [1, 0.82, 0.5],
+                [0.89, 0.72, 0.5],
+                [0.81, 0.63, 0.5],
+                [0.72, 0.42, 0.5],
+                [0.57, 0.21, 0.5],
+                [0.51, 0, 0.41],
+              ]) {
                 beam(
-                  cx + direction * (0.143 - inset),
-                  low,
+                  cx + sign * pitch * width,
+                  sill + valley * high,
                   glassFace,
                   cx,
-                  apex - inset * high,
+                  sill + peak * high,
                   glassFace,
-                  0.017,
-                  0.019,
-                  0x746d63,
+                  0.016,
+                  0.026,
+                  0x565149,
                 )
               }
             }
-        for (const side of both) {
-          box(x * s + side * 0.777, bottom, glassFace - 0.008, 0.04, high, 0.051, frame)
-          box(x * s + side * 0.819, bottom, glassFace - 0.016, 0.05, high, 0.038, casing)
+          }
+        } else {
+          for (let row = 0; row < 2; row++)
+            for (let j = -2; j <= 2; j++)
+              for (const direction of both) {
+                const cx = centre + j * 0.296
+                for (const inset of [0, 0.043, 0.083]) {
+                  const low = sill + (row ? 0.63 : 0) * high
+                  const apex = sill + (0.79 + 0.21 * row) * high
+                  beam(
+                    cx + direction * (0.143 - inset),
+                    low,
+                    glassFace,
+                    cx,
+                    apex - inset * high,
+                    glassFace,
+                    0.017,
+                    0.019,
+                    0x665e56,
+                  )
+                }
+              }
         }
-        box(s * x, bottom - 0.026, glassFace - 0.013, 1.627, 0.039, 0.075, frame)
+        for (const side of both) {
+          box(centre + side * (half + 0.0145), sill, glassFace - 0.008, 0.04, high, 0.051, frame)
+          // The dark outer jamb meets the projecting post on both sides.
+          const edge = centre + side * (half + 0.0315)
+          const trim = (x * s + side * 0.927 - edge) * side
+          box(
+            edge + side * trim * 0.5,
+            sill - (lower ? 0.044 : 0),
+            glassFace - 0.016,
+            trim,
+            high + (lower ? 0.044 : 0),
+            0.038,
+            casing,
+          )
+        }
+        box(
+          centre,
+          sill - (lower ? 0.046 : 0.026),
+          glassFace - 0.013,
+          half * 2 + 0.102,
+          lower ? 0.056 : 0.039,
+          0.075,
+          frame,
+        )
         for (const side of both) {
           const a = side * s
           box(x * s + a, z === 9.99 ? 0 : y, z + 0.706, 0.15, top - (z === 9.99 ? 0 : y), 0.091, casing)
@@ -923,44 +1048,32 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(s * 4.8, 0, 8.5, 3.37, 1.42, 3.01, base)
       box(s * 4.8, 0, 10.34, 2.13, 1.42, 0.69, base)
       for (const a of both) box(s * 4.8 + a, 0, 10, 0.965, 1.42, 0.965, base, 45)
-      box(s * 4.72, 0, 10.52, 1.39, 1.42, 2.08, base)
-      box(s * 4.72, 1.42, 11.02, 1.4, 0.12, 1.2, casing)
-      for (let j = -1; j <= 1; j++) {
-        const x = s * 4.72 + j * 0.392
-        box(x, 1.54, 11.05, 0.349, 1.016, 0.75, frame)
-        box(x, 1.54, 11.432, 0.314, 0.999, 0.061, 0x726a59)
-        place(cube, lead, x, 2.036, 11.463, 0.276, 0.946, 0.024, 0x7a7469)
-        box(x, 1.53, 11.463, 0.313, 0.022, 0.042, casing)
-        for (const side of both) {
-          box(x + 0.163 * side, 1.54, 11.45, 0.021, 1.034, 0.071, 0xb39869)
-          box(x + 0.138 * side, 1.554, 11.466, 0.012, 0.974, 0.026, steel)
-          for (let i = 0; i < 4; i++) {
-            const d = 11.267 + 0.042 * i
-            // Slightly taller central crest, visible above the rectangular supports.
-            beam(
-              x + 0.029 * side,
-              2.527,
-              d,
-              x + side * (0.047 + 0.043 * i),
-              2.884 - 0.077 * Math.abs(j) - 0.039 * i,
-              d,
-              0.059,
-              0.041,
-              0xa69d8a,
-            )
-            beam(
-              x + 0.012 * side,
-              2.525,
-              d - 0.232,
-              x + side * (0.055 + 0.041 * i),
-              2.82 - 0.092 * Math.abs(j) - 0.047 * i,
-              d - 0.232,
-              0.058,
-              0.042,
-              0x928679,
-            )
-          }
-        }
+      // The pale foot is level with the entrance landing in both October views.
+      const centre = s * 4.66
+      box(centre, 0, 11.126, 1.39, 1.3, 0.91, base)
+      box(centre, 1.3, 11.145, 1.4, 0.12, 0.95, casing)
+      box(centre, 1.42, 11.06, 1.047, 0.968, 0.732, 0x968b79)
+      // Three panels, narrow bright returns and paired strokes at the foot.
+      const seams = [-0.522, -0.2, 0.2, 0.522]
+      for (const u of seams) {
+        box(centre + u, 1.42, 11.438, 0.049, 0.977, 0.04, casing)
+        for (const side of both)
+          box(centre + u + side * 0.026, 1.427, 11.455, 0.012, 0.957, 0.02, 0xc0b7a8)
+      }
+      for (let i = 0; i < 3; i++) {
+        const mid = centre + (seams[i] + seams[i + 1]) / 2
+        for (const side of both)
+          beam(
+            mid,
+            1.454,
+            11.43,
+            mid + side * ((seams[i + 1] - seams[i]) / 2 - 0.05),
+            1.582,
+            11.43,
+            0.018,
+            0.014,
+            0x796e5e,
+          )
       }
     }
     // The platform butts against the ninth cap. Their former 132 mm

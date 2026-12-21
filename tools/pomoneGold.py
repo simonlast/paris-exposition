@@ -6,7 +6,7 @@ The salon returns use a separate 3.16 m estimate. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 
-R is the original field. G is the separate west staircase stroke.
+R is the original field. G holds the west stroke and window panels.
 B is the field without the short saw. A is one minus half the east
 dot coverage. The shader can filter all four with one sample.
 """
@@ -295,6 +295,51 @@ path = [
     (167, 139), (166, 151), (195, 150), (194, 161), (219, 163),
 ]
 ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * N), joint="curve")
+# Two window breasts. Centimetres across and down from the east sill.
+# The stepped line and oblique crossing recur on the west side.
+# Positions under the glazing bars and planting are uncertain. Keep the
+# lighter seams subordinate to the outline. Leave quiet areas below.
+def window_panel(origin):
+    def trace(points, width, coverage):
+        ImageDraw.Draw(turn).line(
+            [vertex(80 + .8 * x, origin + .8 * y) for x, y in points],
+            fill=coverage, width=round(.8 * width * N), joint="curve",
+        )
+
+    for seam in [
+        [(-12, 57), (35, 10), (45, 38), (67, 55), (112, 63)],
+        [(41, 29), (78, 16), (101, 49), (172, 23), (192, 64)],
+        [(115, 21), (135, 52), (148, 67), (189, 61)],
+        [(97, 78), (88, 112), (57, 128), (29, 155), (7, 180)],
+        [(35, 102), (6, 147), (28, 177), (74, 202)],
+        [(10, 180), (111, 151), (177, 147), (199, 120)],
+        [(131, 108), (147, 144), (175, 199), (137, 215)],
+        [(87, 113), (104, 157), (141, 194), (195, 169)],
+    ]:
+        trace(seam, 1, 118)
+
+    # Two partial shells in the angle, with a much paler interior.
+    def arc(x, y, r, a, b, width=1.35, coverage=165):
+        trace([(x + r * math.cos(t), y + r * math.sin(t))
+               for t in [a + (b - a) * j / 24 for j in range(25)]], width, coverage)
+
+    arc(40, 65, 10, -.26, 2.84, 2, 230)
+    arc(40, 65, 19, -.17, 2.81)
+    arc(40, 65, 28, -.16, 2.67)
+    for x, y in [(57, 104), (69, 110), (82, 117), (95, 122)]:
+        arc(x, y, 4.5, 0, 2 * math.pi)
+    for r in [11, 18, 26, 35]:
+        arc(148, 109, r, -.50, 2.15)
+    trace([(145, 103), (159, 132), (192, 99)], 1.15, 175)
+    trace([(-9, 114), (67, 100), (78, 88), (61, 59)], 1.45, 191)
+    trace([(108, 69), (130, 108), (154, 96), (171, 138)], 1.8, 208)
+    trace([(44, 39), (104, 35), (107, 23), (141, 12)], 2.15, 248)
+    trace([(-9, 81), (61, 59), (78, 88), (134, 52), (154, 69)], 2.35, 245)
+
+
+for origin in [184, 184 - 320]:
+    window_panel(origin)
+
 size = (768, 768)
 base = p.resize(size, Image.Resampling.LANCZOS)
 step = turn.resize(size, Image.Resampling.LANCZOS)

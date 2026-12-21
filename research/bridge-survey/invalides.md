@@ -1,0 +1,20 @@
+# Pont des Invalides and the two occupied reaches
+
+## Photographic and survey controls
+
+[Postcard PC26](https://www.arianamartin.com/blog/paris-expo-1925), A.P. no. 26, 1925 exhibition, exposure date unknown, rights unconfirmed. Use the [1500 × 1012 reference](https://images.squarespace-cdn.com/content/v1/5eba6070466679466960f810/7b089677-e9a6-4496-a7ab-358d8d9f3a18/Paul%2BPoiret%2BPeniches.jpeg?format=1500w) identified in [the stair study](poiret-pc26.md). Do not redistribute the image. Facing downstream, read the central figured cutwater at (347,291), the northern shield at (588,284) and a final opening to the bank. In [Auguste Léon A45420S, 10 June 1925](../../public/photos/full/A45420S.jpg) the southern shield is near (2255,960), flanked by two segmental openings. The central pier is out of shot. This complementary reading supports **three intermediate piers and four shallow masonry arches**. Neither crop alone counts the entire crossing.
+
+[Plumet, plate 1](https://cdm17210.contentdm.oclc.org/iiif/2/steedman:145/full/full/0/default.jpg) shows the direction independently. At native 3129 × 2521, south up, read the two edges from rows 1195–1450. Correct the 0.009 scanner slope as in tools/plan.py. Both give dX/dZ ≈ +0.107, drawn width ~16.6 m. The modern [IGN LiDAR HD tile](https://open-lidar-data.s3.eu-central-1.amazonaws.com/data/FR/IGN/Lidar_2021/copc/LHD_FXX_0649_6863_PTS_O_LAMB93_IGN69.copc.laz) in the [existing survey frame](axes/README.md) gives +0.103 and +0.102, edge fit RMS 0.31 and 0.30 m across 50 two-metre bins. Modern elevation, edge and finish may differ from 1925.
+
+## Implications
+
+- Current scenery has a flat slab, five blocks at 26 m pitch and dX/dZ ≈ −0.040. A better initial axis is X = −229.69 + 0.103 (Z − 27), with eastern pier noses near (X,Z) = (−214.5,62.9), (−217.8,26.8), (−221.9,−9.1) m. Each cluster has 91–110 measured samples between Y −7 and −5. The eastern returns are rounded below stepped crowns. About 36 m between centres is secure. Hold the bank seats and exact arch rise for section measurements.
+- Refit the Invalides eye before moving the bridge. At A73764X (−225,1.72,38.44) modern paving is at Y ≈ 0.69 and the east edge at X ≈ −218.96. This leaves only 1.03 m to the lens vertically, with a potential parapet 6 m ahead, beyond the photograph's 4 m near plane. The existing June study projects the south nose to (2185,913), 70 px left and 47 px high. The card's stair-only fit at 1.256 m half-spacing projects both pier tips 31–32 px left. Including the two tips reduces the horizontal errors to 9 and 16 px but raises stair RMS from 1.94 to 2.54 px. These are coarse stations, not a new registered camera.
+
+## Q06 and I01
+
+[Rol 751, 21 April](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), x75–1675 y3360–3730, shows at least 20 m of open laden craft near X −48…−28. [Léon A73765X, 12 May](../../public/photos/full/A73765X.jpg) shows this landing clear and a **different berth** at x85–714 y959–1026, its right end near X −104, visible length ≥20 m. The two Léon images belong to the Musée départemental Albert-Kahn, Département des Hauts-de-Seine, CC0.
+
+PC26 x795–993 and 1045–1310 y265–325 shows two more hull silhouettes. Inverting X with the measured piers and a trial berth 12 m from the retaining wall gives about −183…−146 and −138…−107. Varying stair half-spacing 1.21–1.297 m moves the latter right end between −110 and −104. The near berth overlaps May, but the deck profile and the background building differ. The stamp hides fittings. Neither observation confirms a particular vessel, a season-long occupation, or a replacement for the missing April load. Neither enters the frame of A73764X. Keep its pale rounded object by the blue stair separate and unresolved. See the [dated inventory](../atlas/boats.md).
+
+Run `python invalides.py` beside the bridge survey scripts with NumPy and SciPy. Add `--survey /tmp/invalides.npy` to read the 96,061-return subset, fetched if absent with laspy, lazrs and requests. The script uses native hand readings and the repository's PC26 and June camera procedures. No photographs are downloaded by the script.

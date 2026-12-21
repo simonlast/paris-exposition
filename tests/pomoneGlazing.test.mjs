@@ -110,8 +110,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.ok(Math.abs(n.fromBufferAttribute(normal, j).length() - 1) < 0.0001)
   }
   assert.ok(orientations.size >= 25)
-  // 120 outlines after tracing the step across the diagonal. Projected m².
-  assert.ok(Math.abs(substrate - 18.66305) < 0.001)
+  // 120 outlines with the offset returns by the east jamb. Projected m².
+  assert.ok(Math.abs(substrate - 18.6396) < 0.001)
   assert.ok(relief > 4.5 && relief < (5.34 * 4.35) / 4)
   assert.ok(
     min.x >= -2.7 && max.x <= 2.7 && min.y >= 4.17 && max.y <= 8.58,
@@ -538,7 +538,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
   const adjacency = Array.from({ length: p.count }, () => new Set())
   for (let j = 0; j < g.index.count; j += 3) {
     const ids = [0, 1, 2].map((k) => g.index.getX(j + k))
-    if (p.getZ(ids[0]) <= 7.1085) continue
+    if (p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
     for (let k = 0; k < 3; k++) {
       const a = ids[k],
         b = ids[(k + 1) % 3]
@@ -552,7 +552,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
   const parts = [],
     seen = new Set()
   for (let i = 0; i < p.count; i++) {
-    if (seen.has(i) || p.getZ(i) <= 7.1085) continue
+    if (seen.has(i) || p.getZ(i) <= 7.1085 || p.getZ(i) > 10) continue
     const part = new Set([i])
     for (const a of part) {
       seen.add(a)
@@ -563,7 +563,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
   }
   for (let i = 0; i < g.index.count; i += 3) {
     const ids = [0, 1, 2].map((k) => g.index.getX(i + k))
-    if (p.getZ(ids[0]) <= 7.1085) continue
+    if (p.getZ(ids[0]) <= 7.1085 || p.getZ(ids[0]) > 10) continue
     const section = parts.find((part) => part.part.has(ids[0]))
     const t = new T.Triangle().setFromAttributeAndIndices(p, ...ids)
     assert.ok(t.getArea() > 1e-9)
@@ -1112,14 +1112,18 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     const cut = wrap && first.face.normal.z < -0.5 && attr.getW(first.instanceId) < 0
     const turn = wrap && (first.face.normal.x > 0.5 || cut)
     const fitted = attr.getZ(first.instanceId) > 1
-    const pitch = fitted ? attr.getZ(first.instanceId) : 2.94
+    const breast = attr.getZ(first.instanceId) === -4 && first.face.normal.z > 0.5
+    const pitch = breast ? 4 : fitted ? attr.getZ(first.instanceId) : 2.94
     const useSidePhase = wrap && !turn && attr.getW(first.instanceId) > 0
     let phase = attr.getX(first.instanceId)
+    if (breast) phase = 1 + attr.getW(first.instanceId)
     if (cut) phase = attr.getW(first.instanceId)
     if (useSidePhase) phase = -attr.getW(first.instanceId)
     const u = (p.x * n.z - p.z * n.x + phase) / pitch
-    const v = ((fitted ? attr.getW(first.instanceId) : 0) - p.y) / pitch
-    const upper = p.y >= 2.94 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
+    const v =
+      (breast ? 2.3 + Math.max(0, 4.234 - p.y) : (fitted ? attr.getW(first.instanceId) : 0) - p.y) /
+      pitch
+    const upper = p.y > 4.29 && p.y < 4.87 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
     const cx = (u - Math.floor(u)) * width
     const cy = (v - Math.floor(v)) * height
     if (expected === 'dot') {
@@ -1132,7 +1136,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     }
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
-    const r = Math.round((width * 0.035) / 2.94)
+    const r = Math.round((width * 0.035) / pitch)
     for (let j = -r; j <= r; j++)
       for (let i = -r; i <= r; i++) {
         const ix = (Math.round(cx) + width + i) % width
@@ -1140,7 +1144,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         const k = 4 * (iy * width + ix)
         const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
         const stair = Math.max(data[k + 2], upper ? extra : 0)
-        peak = Math.max(peak, turn || east ? stair : data[k])
+        peak = Math.max(peak, breast ? data[k + 1] : turn || east ? stair : data[k])
       }
     assert.equal(peak > 150, expected, 'accent near ' + x + ', ' + y)
     return p.y
@@ -1154,6 +1158,12 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1901, 1396)
   mark(760, 1102)
   mark(1655, 1213)
+  // The upper step and lower angle on both window breasts.
+  mark(572, 1196)
+  mark(1734, 1168)
+  mark(543, 1260)
+  mark(1699, 1239)
+  mark(1645, 1141, false)
   mark(1553, 1292)
   // West fan, its turn across the bevel, and the long lower
   // tooth beneath the two eastern fans.
@@ -1483,6 +1493,165 @@ test('Pomone · the upper pane reflects its head above the open patches on the t
       const normal = new T.Vector3(0, 0, 1).transformDirection(transform.premultiply(glass.matrixWorld))
       const local = new T.Raycaster(hit.point, ray.ray.direction.clone().reflect(normal), 0.0001, 0.7)
       assert.equal(local.intersectObjects(hall.children).length > 0, y === shaded, `${id} ${x},${y}`)
+    }
+  }
+})
+
+test('A47152S and A47153S · east fork and clipped fans beside the E reach the jamb', () => {
+  const hall = build()
+  const rail = hall.children.find((o) => o.geometry.name === 'Pomone transom lettering')
+  const glass = hall.children.find((o) => o.material.defines?.POMONE_MOSAIC)
+  const m = matches.find((m) => m.id === 'A47152S')
+  const eye = new T.Vector3(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  const inverse = hall.matrixWorld.clone().invert()
+  // Sightlines from the archive eye to the mounted geometry, in chart cm.
+  function first(x, y) {
+    const p = new T.Vector3(x / 100 - 2.67, 8.55 - y / 100, 7.048).applyMatrix4(hall.matrixWorld)
+    const ray = new T.Raycaster(eye, p.sub(eye).normalize())
+    const hit = ray.intersectObjects(hall.children, false)[0]
+    assert.ok(hit, 'no surface at ' + [x, y])
+    return [hit.object, hit.point.applyMatrix4(inverse).z]
+  }
+  for (const [x, y] of [
+    [493, 280],
+    [524, 299],
+    [501, 314],
+    [514, 330],
+    [522, 359],
+    [521, 389],
+  ]) {
+    const [object, z] = first(x, y)
+    assert.ok(object === rail && z > 7.06, 'missing lead at ' + [x, y])
+  }
+  for (const [x, y] of [
+    [488, 239],
+    [503.5, 233.5],
+    [494, 321],
+    [506.5, 331.5],
+    [529, 316],
+    [527, 335.5],
+    [512.5, 353.5],
+    [516, 372.5],
+    [500.5, 382],
+    [505, 409],
+  ]) {
+    const [object, z] = first(x, y)
+    assert.ok(object === glass && z > 7.046, 'occluded glass cut at ' + [x, y])
+  }
+  const [gap, z] = first(501, 321)
+  assert.ok(gap === glass && z < 7.037, 'keep the opening below the top teeth')
+})
+
+test('A47152S · the lower stair folds touch five panes and screen the wall at oblique angles', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const matrix = new T.Matrix4()
+  for (const side of [-1, 1]) {
+    const panes = [],
+      folds = []
+    for (const m of hall.children) {
+      if (!(m.geometry instanceof T.BoxGeometry)) continue
+      for (let i = 0; i < m.count; i++) {
+        m.getMatrixAt(i, matrix)
+        const p = new T.Vector3().setFromMatrixPosition(matrix)
+        if (p.x * side < 3.8 || p.x * side > 5.8 || p.y < 4.1 || p.y > 5.9 || p.z < 10.67 || p.z > 10.72)
+          continue
+        if (m === glass) panes.push(matrix.clone())
+        else if (new T.Vector3().setFromMatrixScale(matrix).x < 0.025) folds.push(matrix.clone())
+      }
+    }
+    assert.equal(panes.length, 5)
+    assert.equal(folds.length, 65)
+    const size = new T.Vector3().setFromMatrixScale(panes[0])
+    const centre = panes.reduce((x, m) => x + m.elements[12], 0) / 5
+    // Inverse rays through the folded lights give ~28 cm per pitch.
+    assert.ok(size.x > 0.27 && size.x < 0.29)
+    assert.ok(Math.abs(centre * side - 4.67) < 0.03)
+    assert.ok(Math.abs(panes[0].elements[13] - size.y / 2 - 4.18) < 0.02)
+    // Every lower fold is in front of its support but embedded in it.
+    const backing = panes.map((m) => m.clone().invert())
+    const cube = new T.Box3().setFromCenterAndSize(new T.Vector3(), new T.Vector3(1, 1, 1))
+    for (const m of folds)
+      for (const t of [-0.42, 0, 0.42]) {
+        const p = new T.Vector3(0, t, -0.5).applyMatrix4(m)
+        assert.ok(
+          backing.some((inv) => cube.containsPoint(p.clone().applyMatrix4(inv))),
+          'fold clear of pane',
+        )
+      }
+    function covered(x, y, z, d) {
+      const target = new T.Vector3(x, y, z).applyMatrix4(hall.matrixWorld)
+      const ray = new T.Raycaster(target.clone().addScaledVector(d, -0.19), d, 0, 0.22)
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.ok(hit && hit.object !== wall, 'bare cladding at window join')
+    }
+    // Check visible coverage across four seams and both outer jambs.
+    for (const angle of [-55, 0, 55]) {
+      const d = new T.Vector3(Math.tan(angle * rad), 0, -1).transformDirection(hall.matrixWorld)
+      for (const y of [4.15, 4.23, 4.93, 5.82])
+        for (let j = 0; j <= 5; j++) {
+          covered(centre + (j - 2.5) * size.x, y, 10.695, d)
+        }
+      // The previously exposed white strips beneath each head.
+      for (const [y, z] of [
+        [4.9, 9.99],
+        [6.5, 9.22],
+        [7.55, 8.43],
+      ])
+        for (const x of [-0.88, 0.88]) covered(side * 4.8 + x, y, z + 0.703, d)
+    }
+  }
+})
+
+test('Pomone · folded case crests are closed, seated and visible at a grazing angle', () => {
+  const hall = build()
+  hall.updateMatrixWorld()
+  const mesh = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const g = mesh.geometry,
+    p = g.attributes.position
+  const tips = new Map(),
+    edges = new Set()
+  const point = (i) => new T.Vector3().fromBufferAttribute(p, g.index.getX(i))
+  for (let i = 0; i < g.index.count; i += 3) {
+    if (point(i).z < 10) continue
+    const f = [point(i), point(i + 1), point(i + 2)]
+    const tri = new T.Triangle(...f)
+    assert.ok(tri.getArea() > 1e-6)
+    for (let j = 0; j < 3; j++) {
+      const v = f[j],
+        w = f[(j + 1) % 3]
+      assert.ok(Math.abs(v.x) > 4 && Math.abs(v.x) < 5.4 && v.z > 11 && v.z < 11.43)
+      const edge = v.toArray() + '>' + w.toArray()
+      assert.ok(!edges.has(edge))
+      edges.add(edge)
+      if (v.y > 2.75 && (v.z > 11.38 || (v.z > 11.132 && v.z < 11.16))) tips.set(v.toArray().join(), v)
+    }
+  }
+  for (const e of edges) assert.ok(edges.has(e.split('>').reverse().join('>')))
+  assert.equal(tips.size, 12)
+  const ray = new T.Raycaster()
+  for (const tip of tips.values()) {
+    // Vertical through the folded toe. The support reaches the landing cap.
+    const q = new T.Vector3(tip.x, 2.52, tip.z - 0.04)
+    const hit = (origin, target) => ray.set(origin, target.clone().sub(origin).normalize())
+    const down = new T.Vector3(0, -1, 0)
+    ray.set(q.clone().applyMatrix4(hall.matrixWorld), down)
+    const seat = ray.intersectObjects(hall.children).find((h) => h.object !== mesh)
+    assert.ok(seat && Math.abs(seat.point.y - 2.388) < 0.001)
+    const box = new T.Matrix4()
+    seat.object.getMatrixAt(seat.instanceId, box)
+    assert.ok(Math.abs(box.elements[13] - box.elements[5] / 2 - 1.42) < 0.001)
+    const aim = tip.clone().add(new T.Vector3(0, -0.075, -0.02))
+    for (const side of [-1, 1]) {
+      hit(
+        aim
+          .clone()
+          .add(new T.Vector3(2.8 * side, -0.6, 1.2))
+          .applyMatrix4(hall.matrixWorld),
+        aim.clone().applyMatrix4(hall.matrixWorld),
+      )
+      assert.equal(ray.intersectObjects(hall.children)[0]?.object === mesh, true)
     }
   }
 })

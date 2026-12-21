@@ -1,4 +1,4 @@
-import { evaluate, evaluateWhole, summary } from './budgets.mjs'
+import { evaluate, evaluateWhole, isolatedSamples, summary } from './budgets.mjs'
 import { preview } from 'vite'
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -161,8 +161,6 @@ function diagnose({ frames, startup, start, end, completed, disjoint }, stage) {
   const walk = frames.filter((f) => f.time >= start && f.time < end)
   if (oblique) assert.ok(end - start >= 700 && walk.length >= 20, 'Incomplete oblique walk')
   else assert.ok(end - start >= 2500 && walk.length >= 100, 'Incomplete traversal')
-  const expected = stage === 'none' ? [] : [stage]
-  for (const frame of walk) assert.deepEqual(Object.keys(frame.gpu), expected)
   const timing = {
     'frame interval': summary(walk.slice(1).map((f, i) => f.time - walk[i].time)),
     'CPU submit': summary(walk.map((f) => f.submit)),
@@ -170,14 +168,6 @@ function diagnose({ frames, startup, start, end, completed, disjoint }, stage) {
     triangles: summary(walk.map((f) => f.triangles)),
   }
   if (oblique) timing['CPU street mirrors'] = summary(walk.map((f) => f.cpu['street mirrors']))
-  if (stage !== 'none') {
-    timing['CPU ' + stage] = summary(walk.map((f) => f.cpu[stage]))
-    const samples = walk.map((f) => f.gpu[stage])
-    assert.ok(
-      samples.every((ms) => ms > 0),
-      'Invalid isolated GPU query',
-    )
-    timing['GPU ' + stage] = summary(samples)
-  }
+  Object.assign(timing, isolatedSamples(walk, stage))
   return { startup, timing, fps: (walk.length * 1000) / (completed - start) }
 }

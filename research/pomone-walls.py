@@ -26,6 +26,43 @@ fields = {
 }
 
 
+def panels(paths):
+    # Keep the fixed interiors clear of the adjacent sill, jamb and crest.
+    # The second exposure shifts by different amounts across the building.
+    for side, x, y, w, h, u, v in [
+        ("west", 531, 1182, 118, 75, -9, 6),
+        ("east", 1630, 1156, 154, 95, -7, 4),
+    ]:
+
+        def sample(path, dx, dy, box=(x, y, w, h)):
+            left, top, width, height = box
+            a, b = left + dx, top + dy
+            with Image.open(path) as image:
+                crop = image.convert("L").crop(
+                    (a - 8, b - 8, a + width + 8, b + height + 8)
+                )
+            values = np.asarray(crop, float)
+            band = smooth(values, 1.35) - smooth(values, 5.2)
+            dy, dx = np.gradient(band)
+            core = np.s_[8:-8, 8:-8]
+            diag = 2 * smooth(dx * dy, 2.6)
+            q95 = np.percentile(
+                (abs(diag) / np.sqrt(smooth(dx * dx + dy * dy, 2.6) + 1e-8))[core], 95
+            )
+            return band[core].ravel(), q95
+
+        a, q = sample("public/photos/full/A47152S.jpg", 0, 0)
+        b, r = sample("public/photos/full/A47153S.jpg", u, v)
+        print(
+            f"{side} reference q95 {q:.2f} / {r:.2f}, correlation {np.corrcoef(a, b)[0, 1]:.3f}"
+        )
+        for path in paths:
+            p, t = sample(path, -380, -505)
+            print(
+                f"{side} {path} q95 {t:.2f} 52/53 correlation {np.corrcoef(a, p)[0, 1]:.3f} / {np.corrcoef(b, p)[0, 1]:.3f}"
+            )
+
+
 def report(path, offset=None):
     image = Image.open(path).convert("RGB")
     if offset:
@@ -67,3 +104,4 @@ if __name__ == "__main__":
     report("public/photos/full/A47153S.jpg", (380, 505))
     for p in sys.argv[1:]:
         report(p)
+    panels(sys.argv[1:])

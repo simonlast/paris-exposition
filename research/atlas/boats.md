@@ -65,3 +65,7 @@ The [A.P. postcard on Ariana Martin’s page](https://www.arianamartin.com/blog/
 The [June promenade](../bridge-survey/june.md) obscures part of the April camera's view of the aperture. Keep its rail in the shared June world and test both sides with `poiretSteps`, `poiretPassage` and `poiretTerrace`. `poiretReverse` approximates the postcard direction at permitted flight height. It is outside the set of registered cameras. Use `poiretWalk` to approach on foot and `poiretTubes` for the deck. The archive stores the collector page link only.
 
 The [recesses beneath the planted stair](../bridge-survey/poiret-pc26.md#under-the-planted-steps) have pale reveals and a much darker layer behind. Their depth and backing are inferred. Check the landing and narrow side passage as well as Rol.
+
+## Pont des Invalides and distant berths
+
+The [station study](../bridge-survey/invalides.md) relates the PC26 staircase to the three intermediate piers of the Pont des Invalides. Two hulls appear farther downstream of the April landing. One occupied reach overlaps the distant May berth. The deck shapes and backgrounds differ. Keep the identifications open. Check the pier locations and eye height before using A73764X to extend the river. The simple bridge in the district has the wrong pier count and skew.

@@ -43,6 +43,22 @@ function submissions(walk, stage) {
   })
 }
 
+// An isolated capture has at most one queried stage per frame. Keep
+// the whole walk for pacing, counting only real submissions in its cost.
+export function isolatedSamples(walk, stage) {
+  const drawn = submissions(walk, stage)
+  const queries = walk.flatMap((frame) => Object.keys(frame.gpu))
+  const expected = stage === 'none' ? 0 : drawn.length
+  if (queries.length !== expected || queries.some((name) => name !== stage))
+    throw Error('Unexpected isolated GPU queries')
+  if (stage === 'none') return {}
+  const samples = drawn.map((frame) => frame.gpu[stage])
+  if (!samples.length || !samples.every((ms) => ms > 0)) throw Error('Invalid isolated GPU query')
+  return {
+    ['CPU ' + stage]: summary(drawn.map((frame) => frame.cpu[stage])),
+    ['GPU ' + stage]: summary(samples),
+  }
+}
 function profile(report, route = 'DELZA approach') {
   const { frames, start, end, disjoint } = report
   if (disjoint) throw Error('GPU timer reset during measurement')

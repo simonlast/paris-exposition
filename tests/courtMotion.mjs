@@ -12,7 +12,8 @@ import { rad, walkable } from '../src/model.ts'
 // A nearby grille moves several pixels against its background. Compare
 // the same exposed patches of plaster on consecutive frames separately.
 const view = { x: 28.35, z: 102.95, yaw: 98, pitch: 12 }
-function wallPairs() {
+const cases = { x: 25.04, z: 103.25, yaw: 134, pitch: 20 }
+function wallPairs(view, panel = false) {
   const scene = new T.Scene()
   pomone(
     scene,
@@ -42,6 +43,9 @@ function wallPairs() {
     const a = h?.object.geometry.attributes.cladding
     if (!a || !a.getY(h.instanceId)) return
     const n = h.face.normal
+    // For the panel below a window the last attribute is an offset in
+    // metres. Treating it as the outward axis excludes the whole east face.
+    if (panel) return a.getZ(h.instanceId) === -4 && n.z > 0.5 ? h : undefined
     if (Math.abs(n.y) > 0.1 || n.x * a.getZ(h.instanceId) + n.z * a.getW(h.instanceId) < 0) return
     return h
   }
@@ -67,7 +71,7 @@ function wallPairs() {
           })
         if (clear(cameras[i], x, y) && clear(next, u, w)) row.push([x, y, u, w])
       }
-    assert.ok(row.length > 100)
+    assert.ok(row.length > (panel ? 145 : 100), 'insufficient surface samples ' + row.length)
     return row
   })
 }
@@ -89,7 +93,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'garden.html')
   const samples = await page.evaluate(
-    async ({ view: wall, pairs }) => {
+    async ({ views }) => {
       const canvas = document.querySelector('canvas')
       const draw = await (await import('/src/world.ts')).world(canvas)
       const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
@@ -110,7 +114,7 @@ try {
         return line(y) * (1 - r) + line(y + 1) * r
       }
       let prior
-      return [{ x: 52.45, z: 128.65, yaw: 65, pitch: -4 }, wall].flatMap((view) =>
+      return views.flatMap(({ view, pairs, name }) =>
         Array.from({ length: 10 }, (_, i) => {
           const z = view.z + i * 0.15
           const a = frame(view, z),
@@ -127,7 +131,7 @@ try {
             maximum = Math.max(maximum, a[j])
           }
           let residual = 0
-          if (view === wall) {
+          if (pairs) {
             if (i) {
               const diff = pairs[i - 1]
                 .map(([x, y, u, w]) => Math.abs(luma(prior, x, y) - luma(a, u, w)))
@@ -138,7 +142,8 @@ try {
           }
           return {
             z,
-            wall: view === wall,
+            name,
+            points: pairs && i ? pairs[i - 1].length : 0,
             residual,
             percent: (400 * delta) / a.length,
             returned,
@@ -147,19 +152,30 @@ try {
         }),
       )
     },
-    { view, pairs: wallPairs() },
+    {
+      views: [
+        { name: 'garden', view: { x: 52.45, z: 128.65, yaw: 65, pitch: -4 } },
+        { name: 'entrance', view, pairs: wallPairs(view) },
+        { name: 'cases', view: cases, pairs: wallPairs(cases, true) },
+      ],
+    },
   )
-  assert.equal(samples.length, 20)
+  assert.equal(samples.length, 30)
   assert.deepEqual(errors, [])
   console.table(samples)
   for (const s of samples) {
     assert.ok(s.range > 100, 'blank or low-contrast image')
     assert.ok(s.returned === 0, 'hysteresis at ' + s.z)
-    if (s.wall) {
+    if (s.name === 'entrance') {
       // M63 exposed grille and stair edges peak at .680% on this close
       // route. Hold that bound and check the cladding over a 15 cm step.
       assert.ok(s.percent < 0.68, 'foreground change at ' + s.z)
       assert.ok(s.residual < 12, 'wall texture slipped at ' + s.z)
+    } else if (s.name === 'cases') {
+      // M67 from this new eye peaked at 0.360% on the full frame,
+      // which includes the grille. The reprojected panel peaked at 5.09.
+      assert.ok(s.percent < 0.38, 'case approach changed at ' + s.z)
+      assert.ok(s.residual < 6, 'panel texture slipped at ' + s.z)
     } else assert.ok(s.percent < 0.3, 'unstable pixels at ' + s.z)
   }
 } finally {

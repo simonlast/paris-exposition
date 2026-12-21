@@ -78,8 +78,11 @@ export function transom(beam: Line, strip?: Path) {
     [264, 0, 302, 24],
     [310, 0, 363, 21, 408, 69, 445, 71.5],
     [409, 69, 243, 435],
-    [463, 241, 534, 274],
-    [464, 281.2, 534, 248],
+    // The upper return stops on the rising rail. A second, shorter
+    // diagonal forks below it and runs to the jamb above the flutes.
+    [463, 241, 515, 265.2],
+    [471, 294, 534, 255],
+    [493, 280.4, 534, 306],
     [0, 342, 29, 345],
     [272, 191.8, 369, 156.8],
   ])
@@ -135,7 +138,7 @@ export function transom(beam: Line, strip?: Path) {
     [475, 142.9, 495.2, 137],
     [479.5, 168.2, 500, 149],
     [515, 119, 520.7, 138.1, 534, 135],
-    [522.2, 160.7, 506, 258],
+    [522.2, 160.7, 506, 257],
     [0, 376, 33, 355, 104, 332, 121, 295, 57.5, 312],
     [96, 251, 149, 256, 160, 215, 222, 225, 268, 188],
     [72.7, 307.6, 89, 252, 149, 256],
@@ -156,10 +159,16 @@ export function transom(beam: Line, strip?: Path) {
     [374.9, 392.5, 422, 347, 480.1, 383.3],
     [414, 299, 415, 345, 366, 403, 339, 434],
     [486.4, 333.6, 470, 326, 450, 364, 489, 389],
-    [464, 252, 469, 303, 534, 279],
-    [470, 303, 483, 335, 524, 318, 534, 278],
-    [470, 327, 490, 396, 515, 382, 534, 352],
-    [475, 346, 491, 357, 534, 339],
+    // A47152S and A47153S. The short return beside E steps down
+    // between three small fans, then leans back to the lower rail.
+    [464, 252, 469, 303],
+    [480, 318, 534, 307.5],
+    [510.5, 312, 520, 359, 534, 358.5],
+    [486, 342, 515.5, 338],
+    [527, 358.5, 512, 435],
+    [470, 303, 483, 335],
+    [470, 326.9, 490, 395.5],
+    [475, 346, 491, 357],
     [0, 364, 44, 347, 61, 331, 54.3, 294.9],
     [52, 340, 74, 316, 64, 373, 20.8, 394.4],
     [73.1, 317, 106, 334, 152, 435],
@@ -209,7 +218,6 @@ export function transom(beam: Line, strip?: Path) {
     [357.3, 325.1, 374, 314, 391.6, 307.7],
     [386.3, 379, 398, 370, 415, 344.8],
     [471.2, 332.7, 442, 365, 454, 435],
-    [496.7, 329.3, 518, 305, 534, 310],
     [148, 298.5, 128, 307, 163, 339, 178.8, 319.9],
     [140.6, 409.2, 180, 372, 142.6, 318.4],
     [262, 291.4, 267, 305, 294.6, 321.2],
@@ -218,13 +226,15 @@ export function transom(beam: Line, strip?: Path) {
     [309, 289, 342, 302, 354, 281.3],
   ])
     path(p, 1.1, 2.43, 0x75675b)
+  // A short pale inset descends across the glass under the fork.
+  path([489.5, 282.5, 495.5, 315], 1.9, 4.12)
   // Two wedges are cut with paired insets, beneath the right
   // shoulder of the upper arch and beside the smaller right sweep.
   for (const p of [
     [289, 183, 334, 198, 351, 161],
     [299, 179, 331, 189, 341, 165],
-    [465, 254, 476, 276, 515, 257],
-    [473, 245, 482, 268, 505, 262],
+    [465, 254, 476, 281, 515, 266],
+    [473, 245, 482, 272, 505, 261],
   ])
     path(p, 1.9, 4.12, 0x514a41)
   // The frame and lower inscription sit in front of the diagonal.
@@ -246,8 +256,6 @@ const fans = [
   [15, 1017, 238, 43, 98, 160, 8, 0, 0],
   [33, 119, 105, 40, -14, 10, 4, 0, 0],
   [37, 329, 148, 43, 151, 250, 10],
-  [56, 1023, 501, 42, -5, 86, 9],
-  [65, 988, 719, 41, -12, 51, 7],
   [72, 119, 105, 40, 97, 154, 9],
   [81, 145, 153, 39, -19, 74, 8, 145, 154],
   [89, 69, 246, 34, -83, -20, 9],
@@ -292,15 +300,12 @@ const fans = [
   [797, 81, 737, 43, -90, -19, 7, 0, 0],
   [804, 33, 748, 53, -74, 65, 14, 35, 748],
   [818, 98, 780, 44, -61, 30, 10],
-  [881, 1009, 600, 51, 18, 128, 13],
-  [894, 1017, 665, 46, 198, 318, 13],
   [907, 790, 701, 57, -81, 35, 15],
   [922, 779, 716, 54, 49, 162, 16],
   [938, 719, 708, 51, -25, 89, 12],
   [950, 673, 746, 45, 94, 183.3, 11],
   [964, 943, 708, 45, 16, 125, 13],
   [977, 902, 791, 47, 174, 276, 12],
-  [989, 1019, 790, 45, -100, -11, 10],
 ]
 // Separate runs of slant-cut leaves. Direction and opening of the two
 // edges alternate, with no continuous spine in the photograph.
@@ -404,7 +409,7 @@ export function mosaic(
       index.push(k, b, a, a, b, b + 1, a, b + 1, a + 1)
     }
   }
-  function bead(x: number, y: number, start: number, end: number) {
+  function bead(x: number, y: number, start: number, end: number, scale = 1) {
     const k = pos.length / 3
     pos.push(x / 200 - 2.67, 8.55 - y / 200, 7.049)
     normal.push(0, 0, 1)
@@ -413,7 +418,7 @@ export function mosaic(
       const a = ((start + end) * Math.PI) / 360 + (j * Math.PI) / 3
       const c = Math.cos(a),
         s = Math.sin(a),
-        d = j % 2 ? 5 : 13
+        d = (j % 2 ? 5 : 13) * scale
       pos.push((x + c * d) / 200 - 2.67, 8.55 - (y + s * d) / 200, 7.029)
       normal.push(c * 0.6, -s * 0.6, 0.8)
       chip()
@@ -1337,10 +1342,76 @@ export function mosaic(
     if (tipX === 0) continue
     bead(tipX ?? x, tipY ?? y, start, end)
   }
-  // A47152S and A47153S. Only the ends visible through the name are
-  // known. These are straight cuts in chart cm, not complete fans.
-  // Their bevels seat in the pane and stop short of the name frame.
-  for (const [x, y, X, Y] of [
+  // Small triangular glints against the east jamb. The two below
+  // the fork cover roughly 23 and 25 cm² at half contrast in both
+  // October scans. Scale the estimated 42 cm² bead footprints here.
+  bead(976, 478, -110, 50, 0.79)
+  bead(1013, 663, -180, -60, 0.74)
+  bead(1054, 671, -140, -90, 0.77)
+  bead(1025, 707, -193, -92, 0.77)
+  bead(1001, 764, -87, -5, 0.8)
+  // Straight bevels in chart cm, with a narrower gauge on the fine
+  // return. The measured ends determine the inclination of each cut.
+  for (const [x, y, X, Y, gauge = 1] of [
+    [484, 218, 486.5, 214.5],
+    [486, 222, 489, 220],
+    [490.5, 223, 493, 222],
+    [480.5, 224.5, 481.5, 229, 0.8],
+    [483.5, 224, 485, 228.5],
+    [487, 224.5, 488.5, 229],
+    [491, 226, 492.5, 230],
+    [495, 228.5, 496, 232],
+    [497.5, 228.5, 503, 224.5],
+    [498.5, 232.5, 506.5, 227],
+    [500, 236, 507, 231],
+    [500.5, 239.5, 507, 235],
+    [500.5, 243.5, 506, 239.5],
+    [501, 247.5, 505.5, 244],
+    // Near the eastern frame the ends of the ridges sit in staggered
+    // rows. Retain the short upright group between the last two lights.
+    [480, 301, 484, 305],
+    [482, 299, 486, 303],
+    [485, 297.5, 488.5, 301.5],
+    [488, 296, 491, 299.5],
+    [491.5, 306, 489, 310],
+    [494.5, 290, 496, 294.5],
+    [496, 301, 500, 305],
+    [496.5, 307, 500.5, 309.5],
+    [503, 293, 513.5, 300],
+    [508, 304, 514.5, 305],
+    [492, 330, 493, 332],
+    [490, 326, 493, 328.5],
+    [490, 322, 493.5, 324.5],
+    [491.5, 319, 495.5, 322.5],
+    [495, 317.5, 498.5, 320],
+    [499, 316.8, 503, 319.5],
+    [504, 316, 509, 320],
+    [517, 324, 518.5, 327.5],
+    [519.5, 319.5, 521, 325],
+    [522.5, 316, 524, 323],
+    [525.5, 314.5, 527, 321],
+    [528.5, 313, 530, 320],
+    [523.5, 346, 528, 353],
+    [523.5, 352.5, 525, 355.5],
+    [493, 345, 498, 350.5],
+    [496.5, 343.5, 500.5, 348.5],
+    [500.5, 343, 504, 347.5],
+    [504.5, 342, 508, 346],
+    [508.5, 341.5, 512, 345],
+    [512.5, 341, 515, 344],
+    [497.5, 360.5, 496, 364, 0.82],
+    [500, 363.5, 498, 367.5, 0.82],
+    [504.5, 364.5, 501.5, 368.5, 0.82],
+    [508.5, 364.5, 504.5, 369, 0.82],
+    [512.5, 365, 507.5, 370.5, 0.82],
+    [516, 366.5, 510, 373.5, 0.82],
+    [519.5, 368.5, 512.5, 376.5, 0.82],
+    [521.5, 371.5, 515, 379, 0.82],
+    [521, 377, 517, 381, 0.82],
+    [501, 408, 503, 413, 0.82],
+    [504, 406, 506, 411.5, 0.82],
+    [507, 405, 509, 410, 0.82],
+    // Behind the name, only the ends that show through the frame are known.
     [213.7, 337.6, 222.3, 333.5],
     [213.5, 341.9, 222.5, 337.6],
     [214.8, 345.3, 222.9, 341.3],
@@ -1367,7 +1438,7 @@ export function mosaic(
     // Four receding margins, then the narrow reflected face.
     for (const inset of [false, true]) {
       for (const side of [-1, 1]) {
-        const w = side * (inset ? 0.63 : 1.11)
+        const w = side * (inset ? 0.63 : 1.11) * gauge
         for (const end of [-1, 1]) {
           const u = (length * (end + 1)) / 2 - (inset ? end * 0.55 : 0)
           pos.push(

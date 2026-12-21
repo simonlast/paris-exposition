@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluate, evaluateWhole, summary } from './budgets.mjs'
+import { evaluate, evaluateWhole, isolatedSamples, summary } from './budgets.mjs'
 
 const trace = () => ({
   start: 0,
@@ -128,4 +128,20 @@ test('Early renderer setup is still charged against the setup budget', () => {
   assert.deepEqual(evaluate(data).failures, ['setup missing or above 200 ms'])
   delete data.startup.renderer
   assert.deepEqual(evaluate(data).failures, ['setup missing or above 200 ms'])
+})
+
+test('Isolated queries respect culled river frames and still reject incomplete captures', () => {
+  const drawn = { riverSubmitted: true, cpu: { river: 1 }, gpu: { river: 2 } }
+  const hidden = { riverSubmitted: false, cpu: {}, gpu: {} }
+  const sample = (...frames) => isolatedSamples(frames, 'river')
+  const timing = sample(hidden, drawn, hidden)
+  assert.equal(timing['CPU river'].count, 1)
+  assert.equal(timing['GPU river'].p50, 2)
+  assert.throws(() => sample(hidden), /Invalid isolated/)
+  assert.throws(() => sample(drawn, { ...hidden, gpu: { river: 1 } }), /Unexpected river/)
+  assert.throws(() => sample(drawn, { ...hidden, gpu: { scene: 1 } }), /Unexpected isolated/)
+  assert.throws(() => sample(drawn, { ...drawn, gpu: {} }), /Unexpected isolated/)
+  assert.throws(() => sample(drawn, { ...drawn, gpu: { river: 0 } }), /Invalid isolated/)
+  assert.deepEqual(isolatedSamples([hidden], 'none'), {})
+  assert.throws(() => isolatedSamples([drawn], 'none'), /Unexpected isolated/)
 })

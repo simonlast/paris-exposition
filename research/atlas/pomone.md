@@ -82,3 +82,11 @@ A further [garden exposure A45588S](https://commons.wikimedia.org/wiki/File:L%27
 The June garden and October front exposures show a nearly continuous hedge across the lower glass. The reconstruction uses a 0.64 m nominal height for the roof shrubs and keeps the more uneven lower beds. The [hedge check](../pomone-hedge.py) follows the underside of each lintel independently in the scan and render. Across 13 overlapping strips per pane, it measures the first 10% fall in median brightness below the local glass level, starting 35 pixels beneath the lintel. Shadows or a gradient in the glass can also trigger that drop.
 
 Run `python research/pomone-hedge.py .test/comparisons` after `node tools/compare.mjs --raw`. The mean absolute difference across the 39 strips fell from 14.18 to 8.10 pixels against A45587S and from 16.10 to 6.44 against A45588S. At the front it fell from 14.23 to 2.82 against A47152S and from 15.38 to 2.79 against A47153S. On the garden side the right pane still shows only 49 pixels of glass below the lintel at the median, compared with 60 and 57 in the photographs. The brighter upper glass and the slope of the lintel remain separate questions.
+
+### Front stair towers
+
+The two October exposures show a similar stepped line below each sill, crossing an angular branch over partial arcs. [M68](../reviews/M68.md) uses a 3.155 m repeat for those two faces and a matte pigment. The colour, lustre and obscured endpoints remain uncertain. Preserve the distance around the clipped corner when moving a face.
+
+The [lower glass](../reviews/M68-frames.md) has five pitches. Its western edge still projects too far left. Compare the setback against [the plan and section](../pomone.md). The [pointed ornaments](../reviews/M68-cases.md) rise above three visible front panels on each side. Their hidden plan shape and function are unresolved. Compare the polygonal outlines in figure 26 before assigning separate objects to each peak.
+
+At the [east edge of the transom](../reviews/M68-glass.md) the near-horizontal links, stepped division and small triangular shapes belong to the glass composition. The shape behind the final letter and the uppermost hook are less certain. Compare the two October frames separately using [the fixed glass chart](../pomone-glass.py).

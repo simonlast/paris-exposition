@@ -23,7 +23,11 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M68 · Next studies
+### M69 · Next studies
+
+- [ ] Test a shallower pair of Pomone stair towers against the published ground plan and six windows, keeping the transom fixed. Check the upper glass glints and the polygonal footprints of the two pedestals. Recheck surface distances across all four bevels, stair joints and shadows after any geometry change.
+- [ ] Resolve loss of outline recall at the east stair and garden while preserving the gains in contour precision. Keep checking the west panel where the lower curl is faint.
+- [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.
 
 - [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
 
@@ -33,6 +37,17 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [ ] P09, P04–08. Compare rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
 - [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
 
+### M68 · Painted panels, windows and fittings at Pomone
+
+[Integrated checks](research/reviews/M68.md) · [Glass](research/reviews/M68-glass.md) · [Frames](research/reviews/M68-frames.md) · [Pedestals](research/reviews/M68-cases.md)
+
+- [x] P09. Fit the under-window drawing to both October scans with one physical repeat. Remove residual metal response from the painted walls. Recheck earlier bevel marks.
+- [x] P04 and P08. Fit the cut glass at the eastern jamb, re-cut the substrate, compare the scale of the triangular inserts and keep the neighbouring composition.
+- [x] Compare sill elevations, lead pitch and chevron contrast. Check the fitted pedestals and folded tops from two sides.
+- [x] Q06, I01. Measure two additional hulls against the published plan and survey controls, retain dates and uncertainty.
+- [x] Check wall motion, registered frames, 16 local links, both river profiles and timed walks. Scene median still exceeds 8 ms.
+- [ ] Verify M68 Pages links, grid and departures.
+
 ### M67 · Pomone corner, Délices waterline and Lina return
 
 [Evidence and limitations](research/reviews/M67.md)
@@ -41,7 +56,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Compare roof planting height and irregularity in two exposures from each of June and October. Keep all lower plantings in place.
 - [x] Check the pale uprights against the waterline and the parasol positions against both 12 May views. Test the new base from grazing angles.
 - [x] Separate the display capture from the moving shadow refresh. Resolve history-dependent casting from the standard lamps and extend the fixed reflection test to Lina.
-- [ ] Verify the live camera links. Local walks passed. Split profiling still exceeds the scene, contact and sum budgets. Keep those open in M68.
+- [x] [M67 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50765715356) passed 16 snapshots, desktop and touch, comparisons and 20 camera departures. Split profiling still exceeds the scene, contact and sum budgets.
 
 ### M66 · Pomone surface and light, Délices, avenue movement
 
