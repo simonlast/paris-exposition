@@ -60,13 +60,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      # Hosted Macs sometimes lose their network for a minute.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - id: build
+        run: npm run build
       - run: npm run check:tour
       - run: npm run check:archive
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: npm run check:touch
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: |
           mkdir -p .test
           git rev-parse 'HEAD^{tree}' | tee .test/tree
