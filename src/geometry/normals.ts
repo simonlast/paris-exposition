@@ -1,8 +1,10 @@
 // Indexed, area-weighted normals. Work directly in the same typed buffers
 // uploaded by Three, without per-triangle attribute access or intermediate
 // vector objects. Write each normal once more to unit length after summing.
-export function smooth(p: Float32Array, index: Uint16Array | Uint32Array) {
-  const out = new Float32Array(p.length)
+export function smooth(p: Float32Array, index: Uint16Array | Uint32Array, destination?: Float32Array) {
+  if (destination && (destination.length !== p.length || destination.buffer === p.buffer))
+    throw Error('Normal storage must match and be separate from positions')
+  const out = destination ? destination.fill(0) : new Float32Array(p.length)
   for (let k = 0; k < index.length; k += 3) {
     const a = index[k] * 3,
       b = index[k + 1] * 3,

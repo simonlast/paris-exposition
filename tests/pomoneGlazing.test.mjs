@@ -1328,9 +1328,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
             ? 2.3 + Math.max(0, 4.284 - p.y - attr.getX(first.instanceId))
             : (fitted ? attr.getW(first.instanceId) : 0) - ySheet) / pitch
     const upper = ySheet > 4.29 && ySheet < 4.87
-    const lowerEast = east && ySheet > 2 && ySheet < 3.5
+    const lowerEast = east && ySheet < 3.5
     const cx = (u - Math.floor(u)) * width
-    const cy = (v - Math.floor(v)) * height
+    const row = east ? v - (0.3 * Math.max(0, pitch - ySheet)) / pitch : v
+    const cy = (row - Math.floor(row)) * height
     if (expected === 'pale' || expected === 'rim') {
       assert.ok(breast)
       const tone = data[4 * (Math.floor(cy) * width + Math.floor(cx)) + 1]
@@ -1348,7 +1349,8 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
     const r = Math.round((side ? 210 / 2.45 : width / pitch) * 0.035)
-    const ry = Math.round((height * 0.035) / (diagonal ? 5 : side ? 4.48 : pitch))
+    const scaleY = east && ySheet < pitch ? 0.7 : 1
+    const ry = Math.round((height * scaleY * 0.035) / (diagonal ? 5 : side ? 4.48 : pitch))
     for (let j = -ry; j <= ry; j++)
       for (let i = -r; i <= r; i++) {
         const ix = (Math.round(cx) + width + i) % width
@@ -1388,6 +1390,9 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [424, 1091],
     [437, 1129],
     [401, 1198],
+    [446, 1199],
+    [462, 1195],
+    [464, 1211],
     [443, 1259],
     [405, 1293],
     [418, 1354],
@@ -1399,6 +1404,8 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [401, 1111],
     [406, 1172],
     [437, 1219],
+    [448, 1220],
+    [459, 1224],
     [441, 1316],
   ])
     assert.ok(westSalon(x, y) < 30, 'spurious west salon mark at ' + [x, y])
@@ -1526,7 +1533,14 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1536, 1311)
   mark(1541, 1371)
   mark(1558, 1394, false)
+  // The terminal lip and right return are distinct on both exposures.
+  // Keep the wells of the two arcs pale, even under the upper dots.
   mark(1534, 1412)
+  mark(1545, 1435)
+  mark(1566, 1421)
+  mark(1575, 1415)
+  mark(1544, 1416, false)
+  mark(1560, 1416, false)
   mark(2110, 1094)
   const wing = mark(2088, 1106) - mark(2089, 1436)
   assert.ok(Math.abs(wing - 3.16) < 0.05)

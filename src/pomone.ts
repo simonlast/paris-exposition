@@ -479,7 +479,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         if(!upper && normal.x>.5 && outward.z>.99) {
           vStairFace=4.;
           vec2 texel=vec2(590.,234.)+vec2(160.,184.)*(.5-position.zy);
-          vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,cladding.y);
+          // The two dotted trails are darker than the neighbouring repeat.
+          vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,.86);
         }
       }
     `,
@@ -496,7 +497,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // margin on either side of the west stair stroke (rows 116–171).
       bool breast=vStairFace< -1.5;
       vec2 sheet=vec2(1.+station,min(vPanel.y-4.284,0.)-2.3)*.25;
-      vec4 paint=texture2D(paintedTile,breast?sheet:vec2(station,vPanel.y)/2.94);
+      // The eastern foot shares A with the high dots. Compress only
+      // the final course below the wrap, continuously to the base.
+      float row=vPanel.y;
+      if(vStairFace<-.5 && !breast) row+=.30*max(0.,2.94-row);
+      vec4 paint=texture2D(paintedTile,breast?sheet:vec2(station,row)/2.94);
       // R ordinary panel, G west line or breast, B stair field. A stores
       // two west faces and the east entrance inverted at half range.
       float field=paint.r;
@@ -512,7 +517,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         float accent=vStairFace>0.?paint.g:2.*(1.-paint.a);
         // The lower eastern course has its own hatch under the stepped
         // line, with no repeat of the four dots above.
-        bool lowerEast=vStairFace<0. && vPanel.y>2. && vPanel.y<3.5;
+        bool lowerEast=vStairFace<0. && vPanel.y<3.5;
         field=lowerEast?accent:max(paint.b,useAccent?accent:0.);
       }
       // Twin fine chevrons and the short pendant at each low point.

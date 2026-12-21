@@ -5,6 +5,51 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { summary } from './budgets.mjs'
+import { mkdir, writeFile } from 'node:fs/promises'
+
+// Timed runs must never pay for browser sampling. With --profile, record
+// one fresh build for Chrome's Performance panel instead of reporting budgets.
+const profile = process.argv.includes('--profile')
+
+async function trace(page) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Profiler.enable')
+  await cdp.send('Profiler.setSamplingInterval', { interval: 100 })
+  await cdp.send('Profiler.start')
+  return async () => {
+    const { profile } = await cdp.send('Profiler.stop')
+    const dir = process.env.QA_DIR || '.test'
+    const path = dir + '/construction.cpuprofile'
+    await mkdir(dir, { recursive: true })
+    await writeFile(path, JSON.stringify(profile))
+    console.log('CPU samples saved to', path)
+    const parent = new Map()
+    const nodes = new Map(profile.nodes.map((n) => [n.id, n]))
+    for (const n of profile.nodes) for (const id of n.children ?? []) parent.set(id, n.id)
+    const builders = new Map()
+    for (const id of profile.samples) {
+      // Attribute library calls to the closest builder in the scene source.
+      let site
+      for (let i = id; i; i = parent.get(i)) {
+        const { functionName, url, lineNumber } = nodes.get(i).callFrame
+        const file = url.split('/src/')[1]?.split('?')[0]
+        if (!file) continue
+        site ??= file + ':' + (lineNumber + 1) + ' ' + functionName
+        if (file === 'district.ts' && functionName === 'district') {
+          builders.set(site, (builders.get(site) ?? 0) + 1)
+          break
+        }
+      }
+    }
+    assert.ok(builders.size, 'Missing district samples')
+    console.table(
+      [...builders]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 16)
+        .map(([builder, samples]) => ({ builder, samples })),
+    )
+  }
+}
 
 const server = await createServer({
   server: { host: '127.0.0.1', watch: null, hmr: false },
@@ -14,13 +59,14 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   await server.listen()
   const samples = []
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < (profile ? 1 : 9); i++) {
     const page = await browser.newPage()
     try {
       await page.route('**/build.html', (r) =>
         r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }),
       )
       await page.goto(server.resolvedUrls.local[0] + 'build.html')
+      const finish = profile && (await trace(page))
       samples.push(
         await page.evaluate(async () => {
           const row = {}
@@ -76,6 +122,7 @@ try {
           return row
         }),
       )
+      if (finish) await finish()
     } finally {
       await page.close()
     }
@@ -86,7 +133,7 @@ try {
     rows[key] = { median: +p50.toFixed(2), max: +max.toFixed(2) }
   }
   assert.ok(rows.city && rows.street && rows['city / bridge'] && rows['street / quay'])
-  console.table(rows)
+  if (!profile) console.table(rows)
 } finally {
   await browser.close()
   await server.close()

@@ -746,16 +746,95 @@ function cafe(x: number, y: number, z: number, paint: number, seats: CafeSeat[])
   }
 }
 
-// Rol 751. The shaft and paint sit just inside the existing 110 mm collar.
+// Rol 751. The shaft and paint sit just inside the 130 mm collar.
 // The first and third posts wind in the opposite direction to the
-// two against the quay. Angles at the collar are estimates in radians.
+// two against the quay. The third number is the stripe phase in
+// radians. The fourth rotates the staggered spots in degrees.
 const masts = [
-  [13.58, -2.37, 2.1],
-  [13.58, 2.37, 2.64],
-  [17.68, -2.08, 2.03],
-  [17.68, 2.08, 1.3],
+  [13.58, -2.37, 2.1, -10],
+  [13.58, 2.37, 2.64, 31],
+  [17.68, -2.08, 2.03, -21],
+  [17.68, 2.08, 1.3, 16],
 ]
-const shaftRadius = 0.108
+// 751. The striped shaft is almost flush with the sleeve above.
+// Set both core and stripe 10 mm into the hull top. A deeper post
+// breaks through the flared hull below the deck.
+const shaftRadius = 0.124
+const shaftFoot = 0.59
+const shaftHeight = 1.75 - shaftFoot
+
+// Rol 751 resolves four staggered ranks of pale spots. PC26 shows the
+// slight overhang and slim neck under each oval terminal. In metres above
+// the striped shaft, one turned piece and its sixteen pale marks share a draw.
+const cuffRadius = 0.13
+const cuffHeight = 0.51
+function standardHead() {
+  const pos: number[] = [],
+    normals: number[] = [],
+    indices: number[] = []
+  // Keep the underside in the cuff by 3 mm. Duplicate the rim at changes
+  // of section so the eave catches light separately from the shoulder.
+  const circle = (r: number, y: number, slope: number) => {
+    const start = pos.length / 3
+    for (let i = 0; i < (r ? 12 : 1); i++) {
+      const a = (i * Math.PI) / 6
+      pos.push(r * Math.sin(a), y + cuffHeight, r * Math.cos(a))
+      normals.push(Math.sin(a) * Math.cos(slope), Math.sin(slope), Math.cos(a) * Math.cos(slope))
+    }
+    return start
+  }
+  const connect = (lo: number, hi: number, bottom = false, top = false) => {
+    for (let i = 0; i < 12; i++) {
+      const j = (i + 1) % 12
+      if (!bottom) indices.push(lo + i, lo + j, top ? hi : hi + i)
+      if (!top) indices.push(bottom ? lo : lo + j, hi + j, hi + i)
+    }
+  }
+  connect(circle(0, -0.003, -Math.PI / 2), circle(0.16, -0.003, -Math.PI / 2), true)
+  connect(circle(0.16, -0.003, -0.2), circle(0.164, 0.017, -0.2))
+  let ring = circle(0.164, 0.017, 1.3)
+  for (const [r, y, slope] of [
+    [0.06, 0.053, 1.05],
+    [0.031, 0.078, 0.45],
+    [0.015, 0.154, 0.07],
+    [0.019, 0.177, -0.34],
+    [0.033, 0.202, -0.32],
+    [0.036, 0.247, 0.05],
+    [0.025, 0.291, 0.48],
+  ]) {
+    const next = circle(r, y, slope)
+    connect(ring, next)
+    ring = next
+  }
+  connect(ring, circle(0, 0.31, Math.PI / 2), false, true)
+
+  // Each spot straddles exactly two of the sixteen facets, split along
+  // their shared edge. Follow the drum with a small separation as on the shaft.
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4,
+      s = Math.sin(a),
+      c = Math.cos(a)
+    for (let k = 0; k < 2; k++) {
+      const centre = pos.length / 3
+      const y = 0.098 + (2 * k + (i % 2)) * 0.102
+      for (let j = -1; j < 12; j++) {
+        const b = (j * Math.PI) / 6
+        const x = j < 0 ? 0 : 0.047 * Math.sin(b)
+        const z = cuffRadius + 0.00175 - Math.abs(x) * Math.tan(Math.PI / 16)
+        pos.push(c * x + s * z, y + (j < 0 ? 0 : 0.051 * Math.cos(b)), c * z - s * x)
+        const n = a + Math.atan2(x, z)
+        normals.push(Math.sin(n), 0, Math.cos(n))
+        if (j >= 0) indices.push(centre, centre + 1 + ((j + 1) % 12), centre + 1 + j)
+      }
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.name = 'Poiret standard head'
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setIndex(indices)
+  return g
+}
 
 function stripes() {
   const pos: number[] = [],
@@ -770,7 +849,7 @@ function stripes() {
     // is provisional. Both hands share measured slope and band width.
     const count = z < 0 ? 4 : 3,
       pitch = (2 * Math.PI) / count
-    const span = -Math.sign(z) * 2.25 * 1.2
+    const span = -Math.sign(z) * 2.25 * shaftHeight
     for (let band = 0; band < count; band++) {
       const top = phase + pitch * band
       const bottom = top + span
@@ -787,7 +866,7 @@ function stripes() {
         const m = pos.length / 3
         for (const w of both) {
           const h = T.MathUtils.clamp((t - top) / span + (w * half) / Math.abs(span), 0, 1)
-          pos.push(x + angle(Math.cos), 1.75 - h * 1.2, z + angle(Math.sin))
+          pos.push(x + angle(Math.cos), 1.75 - h * shaftHeight, z + angle(Math.sin))
           normals.push(Math.cos(t), 0, Math.sin(t))
         }
         if (i > 1) index.push(m - 2, m, m - 1)
@@ -1246,26 +1325,14 @@ function bow() {
     }
   }
   relief('boat-twist', stripes, 0, 0, 0, 1, 1, 1, 0xbec0be)
-  for (const [x, z] of masts) {
-    drum(x, -0.33, z, shaftRadius, 2.08, navy, 12)
-    drum(x, 1.75, z, 0.11, 0.45, 0x985644, 12)
-    drum(x, 2.2, z, 0.155, 0.05, milk, 12)
-    drum(x, 2.25, z, 0.041, 0.12, navy, 6)
-    for (let j = 0; j < 8; j++) {
-      const a = (j * Math.PI) / 4
-      for (let k = 0; k < 2; k++)
-        relief(
-          'boat-leaf',
-          () => new T.IcosahedronGeometry(1),
-          x + 0.104 * Math.sin(a),
-          1.86 + 0.2 * k + 0.05 * (j % 2),
-          z + 0.104 * Math.cos(a),
-          0.038,
-          0.05,
-          0.038,
-          milk,
-        )
-    }
+  // A73764X, x1565–1579. The spotted cuffs are cool above warmer stems.
+  for (const [x, z, , bearing] of masts) {
+    drum(x, shaftFoot, z, shaftRadius, shaftHeight, 0x78523f, 12)
+    // drum() adds half a facet. Put its edge beneath the spot centres.
+    group(x, 1.75, z, 180 / 16 - bearing, () => {
+      drum(0, 0, 0, cuffRadius, cuffHeight, 0x8593ae, 16)
+      relief('boat-head', standardHead, 0, 0, 0, 1, 1, 1, milk, -180 / 16)
+    })
   }
 }
 // A73764X shows overlapping red canopies followed by a looser yellow group.

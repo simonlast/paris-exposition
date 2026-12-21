@@ -63,8 +63,8 @@ float daylight(vec2 p) {
   float soffit=clearance-rise*span*span;
   float crown=clamp((p.y+ray.y*9.)/70.,-1.,1.);
   float deck=9.38-1.38*crown*crown;
-  float lo=min(-20.-ray.x*soffit,-20.-ray.x*deck);
-  float hi=max( 20.-ray.x*soffit, 20.-ray.x*deck);
+  float lo=min(-${railOffset}-ray.x*soffit,-${railOffset}-ray.x*deck);
+  float hi=max( ${railOffset}-ray.x*soffit, ${railOffset}-ray.x*deck);
   lo=min(lo,-14.-ray.x*16.);
   hi=max(hi, 14.-ray.x*16.);
   float width=.42+fwidth(p.x)*.7;
@@ -204,17 +204,23 @@ void main(){
     reflection=radiance(r,v,dist,unresolved);
     reflection=spanReturn(reflection,v,r.y,sqrt(sigma2));
   }
-  // Allow a 6% secondary return from the underside.
-  // Irradiance reaching the water from either side of the span.
-  // Cosine-weighted sky beyond an infinite strip at the local soffit.
+  // Cosine-weighted sky outside the bridge section. Under the deck
+  // the soffit limits both sides. Outside, the nearer edge can be
+  // eclipsed by the deck or gallery, as in daylight(). The residual
+  // 4% estimates secondary return after the bank and haunch losses.
   float b=(p.y+${skew}*p.x)/${1 + skew * drift};
   float h=clearance-rise*min(1.,b*b/(halfSpan*halfSpan));
-  vec2 edge=${railOffset}+vec2(1.,-1.)*(p.x-(${drift})*b);
-  float openSky=1.-.47*dot(edge,inversesqrt(edge*edge+h*h));
+  float x=abs(p.x-(${drift})*b);
+  vec2 edge=${railOffset}+vec2(1.,-1.)*x;
+  float deck=9.38-1.38*min(1.,b*b/(70.*70.));
+  edge.y=max(edge.y,h*max(edge.y/deck,(14.-x)/16.));
+  float openSky=1.-.48*dot(edge,inversesqrt(edge*edge+h*h));
   // Backscatter from suspended sediment receives cool diffuse sky light
   // and warmer direct light. Ripple slopes modulate the incident flux.
   float incident=max(dot(n,solarDirection),.0);
-  float sunFlux=lit*incident*(1.-.76*cloudCover);
+  // Reserve part of the effective suspended-light term for diffuse
+  // illumination. Full sky and sun retain the same flux and ripple motion.
+  float sunFlux=mix(lit,openSky,.4)*incident*(1.-.76*cloudCover);
   vec3 body=vec3(.033,.081,.093)*openSky+vec3(.115,.181,.155)*sunFlux;
   body*=1.+.081*current.x;
   body*=.68+.32*bank;

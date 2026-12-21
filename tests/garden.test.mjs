@@ -396,7 +396,7 @@ test('Gallery · both beaded hooks stay above the tie across the main run and sh
     }
   }
 })
-test('Gallery · three by five light grille between clustered ends', () => {
+test('Gallery · four by five light grille between clustered ends', () => {
   const scene = new T.Scene()
   pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
   flush(scene, null)
@@ -430,7 +430,7 @@ test('Gallery · three by five light grille between clustered ends', () => {
       }
     })
     assert.equal(rows.length, 6)
-    assert.equal(shafts.length, 4)
+    assert.equal(shafts.length, 5)
     for (const row of rows) for (const shaft of shafts) assert.ok(row.intersectsBox(shaft))
     for (const [bars, k, scale, expected] of [
       [rows, 'y', 950, rowPitch],
@@ -451,6 +451,50 @@ test('Gallery · three by five light grille between clustered ends', () => {
       ray.ray.origin.set(55, y, z)
       const hit = ray.intersectObject(scene, true)[0]
       assert.equal(hit?.object === relief, true, 'missing clustered end ' + [z, y])
+    }
+  }
+  // The oblique A47099 crops the fourth channel. Check the full opening
+  // sequence seen in A47096S (x2298, 2302, 2306, 2310) and both October plates.
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(), 0, 1)
+  const inv = new T.Matrix4()
+  const probe = (u, y) => {
+    ray.ray.origin.set(u, y, 0.85).applyMatrix4(matrix)
+    const hit = ray.intersectObject(scene, true)[0]
+    assert.ok(hit, 'open back in gallery light')
+    return hit.point.applyMatrix4(inv).z
+  }
+  assert.equal(relief.count, 7)
+  for (let i = 0; i < relief.count; i++) {
+    relief.getMatrixAt(i, matrix)
+    inv.copy(matrix.premultiply(relief.matrixWorld)).invert()
+    ray.ray.direction.set(0, 0, -1).transformDirection(matrix)
+    for (let row = 0; row < 5; row++) {
+      const y = 2.117 + 0.147 * row
+      for (let col = 0; col < 4; col++) {
+        const x = 0.079 * (col - 1.5)
+        const z = probe(x, y)
+        assert.ok(z > 0.35 && z < 0.357, 'occluded or unbacked light')
+        for (const s of [-1, 1]) {
+          assert.ok(probe(x + s * 0.0395, y) > z + 0.014, 'missing upright')
+          assert.ok(probe(x, y + s * 0.0735) > z + 0.02, 'missing crossbar')
+        }
+      }
+    }
+    // A47099 and the October pair. A deep box remains visible between
+    // the inner drops, which end higher than the two outer tips.
+    const box = probe(0, 3.19)
+    assert.ok(box > 0.59 && box < 0.65, 'upper casing absent or buried')
+    for (const s of [-1, 1]) {
+      assert.ok(probe(s * 0.105, 3.19) > box + 0.05, 'missing inner drop')
+      assert.ok(Math.abs(probe(s * 0.105, 3.105) - box) < 0.01, 'inner drop too long')
+      assert.ok(probe(s * 0.22, 3.15) < 0.35 && probe(s * 0.29, 3.105) > 0.55, 'outer tip lost')
+      assert.ok(probe(s * 0.19, 2.4) > 0.38, 'missing folded margin')
+      for (const y of [1.89, 1.94, 1.99]) {
+        assert.ok(probe(s * 0.02, y) > 0.364, 'empty centre below the grille')
+      }
+      assert.ok(probe(s * 0.036, 2.043) > 0.378, 'bottom rail hidden')
+      const hub = probe(s * 0.108, 2.868)
+      assert.ok(hub > 0.355 && probe(s * 0.17, 2.868) > hub + 0.04, 'missing hollow centre')
     }
   }
 })

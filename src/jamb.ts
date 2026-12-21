@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 
 // A45530. Local +z faces the passer-by. Each half-round has a meandering
@@ -98,6 +99,6 @@ export function jamb(side: number, rolls = 2, fine = false) {
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setAttribute('honed', new T.Float32BufferAttribute(honed, 1))
   g.setIndex(index)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }

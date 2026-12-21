@@ -278,22 +278,11 @@ function capitals() {
       shaft(side, y - 0.021, y + 0.018, true)
     }
   }
-  // Shallow curved shelf visible in the shadow between the two sprays.
-  const base = point(0, 3.023, 0.308, 0x38302b)
-  const crown = point(0, 3.107, 0.308, 0x61534c)
-  for (let j = -2; j <= 2; j++) {
-    const a = (j * Math.PI) / 4
-    const u = 0.245 * Math.sin(a)
-    const z = 0.308 + 0.194 * Math.cos(a)
-    const k = point(u, 3.023, z, 0x493f3a)
-    point(u, 3.107, z, 0x695846)
-    if (j > -2) idx.push(k - 2, k, k - 1, k - 1, k, k + 1, base, k, k - 2, crown, k - 1, k + 1)
-  }
   // A47099 x1720–1820 y835–1400. The lighter clusters sit against
   // the dark pier, above and below the grille. Individual folds inferred.
   function lobe(x: number, y: number, dx: number, dy: number, r: number, depth: number) {
     const side = r / Math.hypot(dx, dy)
-    const apex = point(x + 0.52 * dx, y + 0.52 * dy, depth, 0xc6c1b3, 1)
+    const apex = point(x + 0.52 * dx, y + 0.52 * dy, depth, 0xc6c1b3, 0.46)
     for (const [t, w] of [
       [0, 0],
       [0.48, -1],
@@ -307,66 +296,104 @@ function capitals() {
         y + t * dy + w * dx * side,
         Math.max(0.349, depth - 0.103),
         0xa9a294,
-        0.82,
+        0.39,
       )
     for (let i = 0; i < 6; i++) idx.push(apex, apex + 1 + i, apex + 1 + ((i + 1) % 6))
   }
-  for (const s of [-1, 1]) {
-    lobe(0, 1.776, s * 0.123, -0.113, 0.061, 0.425)
-    lobe(s * 0.014, 1.766, s * 0.115, 0.107, 0.058, 0.407)
-    lobe(0, 1.865, s * 0.095, 0.164, 0.064, 0.425)
-    lobe(s * 0.04, 1.975, s * 0.088, -0.079, 0.049, 0.419)
-    lobe(0, 2.913, s * 0.119, -0.115, 0.058, 0.402)
-    lobe(0, 2.823, s * 0.105, 0.164, 0.06, 0.426)
-    lobe(0, 2.977, s * 0.108, -0.066, 0.052, 0.432)
-    lobe(s * 0.028, 2.945, s * 0.073, 0.083, 0.05, 0.411)
+  // A47152S and A47153S. Two folded margins flank four dark openings.
+  // Each end dies into a solid plaque, with the rear edges inside the backing.
+  for (const side of [-1, 1]) {
+    const foot = point(0.19 * side, 1.968, 0.344, 0x947858, 0.7)
+    const tip = point(0.19 * side, 2.843, 0.344, 0x947858, 0.7)
+    const a = point(side * 0.19, 2.043, 0.391, 0xb9a487, 0.58)
+    const b = point(side * 0.19, 2.768, 0.391, 0xb9a487, 0.58)
+    for (const delta of [-1, 1]) {
+      const c = point(side * 0.19 + 0.036 * delta, 2.017, 0.346, 0x806b53, 0.73)
+      const d = point(side * 0.19 + 0.036 * delta, 2.796, 0.346, 0x806b53, 0.73)
+      if (delta < 0) idx.push(c, foot, a, c, a, b, c, b, d, d, b, tip)
+      else idx.push(c, a, foot, c, b, a, c, d, b, d, tip, b)
+    }
+    // Two dark-eyed roundels in the head of the case. The count of
+    // folds and the depth of the centres are estimates.
+    const hub = point(side * 0.108, 2.868, 0.363, 0x514133, 0.67)
+    for (let j = 0; j < 6; j++) {
+      const angle = (Math.PI * j) / 3
+      const x = Math.cos(angle),
+        y = Math.sin(angle)
+      point(side * 0.108 + x * 0.063, 2.868 + y * 0.065, j % 2 ? 0.431 : 0.41, 0xbaaa8d, 0.54)
+      point(side * 0.108 + x * 0.121, 2.868 + y * 0.121, 0.345, 0x806750, 0.7)
+      const p = hub + 1 + 2 * j,
+        q = hub + 1 + 2 * ((j + 1) % 6)
+      idx.push(hub, p, q, p, p + 1, q, q, p + 1, q + 1)
+    }
+    lobe(0, 1.776, side * 0.202, -0.133, 0.088, 0.434)
+    lobe(side * 0.014, 1.766, side * 0.175, 0.107, 0.083, 0.407)
+    lobe(0, 1.865, side * 0.19, 0.17, 0.08, 0.427)
+    lobe(side * 0.04, 1.975, side * 0.163, -0.079, 0.079, 0.413)
   }
   lobe(0, 1.675, 0.014, 0.203, 0.082, 0.43)
-  lobe(0.018, 2.792, -0.045, 0.178, 0.058, 0.442)
-  // In A47099 three tiers overlap, then fall back into the
-  // shadow of the grille. The side pendants hang below the centre.
-  // Two rings form a rolled shoulder and a short tucked-in end.
-  function bud(x: number, y: number, dx: number, h: number, z: number, r: number, tint: number) {
-    const s = point(x, y, 0.307, tint, 0.405)
-    for (const [t, width] of [
-      [0.41, 1],
-      [0.799, 0.875],
+  // The middle stays filled just below the last bar on both October
+  // plates (A47152S x284–289 y1409–1418). Estimate a single shallow
+  // fold, seated in the plate and tucked beneath the bottom rail.
+  const fold = point(-0.009, 1.943, 0.411, 0xbcb39f, 0.51)
+  for (const [u, y] of [
+    [-0.073, 2.036],
+    [-0.085, 1.971],
+    [-0.065, 1.911],
+    [0.01, 1.813],
+    [0.084, 1.958],
+    [0.067, 2.036],
+  ])
+    point(u, y, 0.349, 0x998f7c, 0.43)
+  for (let j = 0; j < 6; j++) idx.push(fold, fold + 1 + j, fold + 1 + ((j + 1) % 6))
+  lobe(0.014, 2.829, -0.043, 0.152, 0.043, 0.419)
+  // A47099 x1643–1844 and both October views. The outer sprays
+  // fall below a shorter inner pair, leaving the dark box visible.
+  // Relief depth and individual folds are estimates.
+  function floret(
+    x: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    lean: number,
+    r: number,
+    root: number,
+  ) {
+    const s = x < 0 ? -1 : 1
+    const back = point(x * 0.84, y + 0.25 * h, root, 0x695e52, 0.58)
+    const tip = point(x, y + 0.12 * h, d, 0xc1b69e, 0.64)
+    for (const [a, b, c] of [
+      [-0.59, 0.82, 0.51],
+      [0.42, 0.98, 0.78],
+      [1, 0.22, 0.58],
+      [0.55, -0.63, 1],
+      [-0.23, -1, 0.65],
+      [-0.99, -0.14, 0.99],
     ]) {
-      for (let i = 0; i < 5; i++) {
-        const a = Math.PI / 2 + (2 * i * Math.PI) / 5
-        const spread = width * Math.cos(a),
-          roll = width * Math.sin(a)
-        point(
-          x + dx * (1 - (1 - t) ** 2) + r * spread,
-          y - t ** 1.45 * h + r * (0.6 * roll + dx * spread),
-          0.307 + (z - 0.307) * Math.sin(t * 2.52) + 0.83 * r * roll,
-          tint,
-          0.77 + 0.29 * roll,
-        )
-      }
+      point(x + s * (w * a - lean * b), y + h * b + lean * a * 0.6, d - r * c, 0x887960, b * 0.12 + 0.53)
     }
-    const end = point(x + dx, y - h, z - 0.019, tint, 0.74)
-    for (let i = 0; i < 5; i++) {
-      const p = s + 1 + i,
-        q = s + 1 + ((i + 1) % 5)
-      idx.push(s, q, p, p, q, p + 5, q, q + 5, p + 5, p + 5, q + 5, end)
+    for (let i = 0; i < 6; i++) {
+      const p = tip + i + 1,
+        q = tip + ((i + 1) % 6) + 1
+      if (s > 0) idx.push(back, p, q, tip, q, p)
+      else idx.push(back, q, p, tip, p, q)
     }
   }
-  for (const side of [-1, 1]) {
-    bud(side * 0.125, 3.442, side * 0.147, 0.441, 0.45, 0.121, 0xa3a19d)
-    bud(side * 0.136, 3.33, side * 0.107, 0.283, 0.524, 0.112, 0xb0aeaa)
-    bud(side * 0.056, 3.605, side * 0.135, 0.293, 0.493, 0.122, 0xa09e9a)
-    bud(side * 0.054, 3.568, side * 0.062, 0.339, 0.54, 0.111, 0xa5a39f)
-    bud(side * 0.018, 3.679, side * 0.064, 0.265, 0.487, 0.116, 0xa7a5a1)
-  }
-  bud(0, 3.738, 0, 0.299, 0.516, 0.128, 0xb0aeaa)
-  bud(0, 3.458, 0, 0.273, 0.573, 0.097, 0xa2a09c)
-  // Small folded returns sit over the lower faces of the hanging forms.
+  floret(0, 3.582, 0.525, 0.11, 0.134, -0.011, 0.126, 0.294)
+  floret(0.018, 3.425, 0.724, 0.094, 0.112, 0.012, 0.111, 0.478)
+  floret(-0.04, 3.34, 0.757, 0.101, 0.106, 0.027, 0.112, 0.511)
   for (const s of [-1, 1]) {
-    lobe(s * 0.222, 3.219, s * 0.061, -0.16, 0.085, 0.599)
-    lobe(s * 0.217, 3.213, s * 0.103, 0.044, 0.061, 0.581)
-    lobe(s * 0.25, 3.248, -s * 0.085, -0.096, 0.053, 0.615)
-    lobe(s * 0.092, 3.317, s * 0.086, 0.109, 0.06, 0.646)
+    floret(s * 0.099, 3.51, 0.573, 0.108, 0.105, 0.061, 0.13, 0.295)
+    floret(s * 0.113, 3.457, 0.699, 0.092, 0.074, -0.012, 0.083, 0.432)
+    floret(s * 0.188, 3.407, 0.545, 0.085, 0.081, 0.003, 0.087, 0.29)
+    floret(s * 0.172, 3.35, 0.643, 0.111, 0.104, 0.016, 0.1, 0.301)
+    floret(s * 0.136, 3.302, 0.738, 0.085, 0.072, 0.027, 0.083, 0.505)
+    floret(s * 0.094, 3.205, 0.735, 0.063, 0.066, -0.009, 0.071, 0.582)
+    floret(s * 0.26, 3.266, 0.59, 0.096, 0.071, 0.038, 0.079, 0.298)
+    floret(s * 0.309, 3.199, 0.584, 0.069, 0.099, 0.022, 0.095, 0.303)
+    floret(s * 0.235, 3.24, 0.663, 0.068, 0.056, -0.015, 0.064, 0.452)
+    floret(s * 0.308, 3.155, 0.627, 0.046, 0.081, -0.013, 0.066, 0.505)
   }
   // A47099 and A47152S resolve two nested turns over the pier.
   // They repeat with the hanging clusters, including the last return.

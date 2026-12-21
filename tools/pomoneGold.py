@@ -593,6 +593,13 @@ def west_salon():
         ]
     )
     broken([(86, 53), (86, 65), (92, 76), (93, 85), (95, 99), (96, 116), (99, 124)])
+    # The thin inner seam descends beside the heavier row near the
+    # tower. Its outer continuation disappears behind the return.
+    pen([(79, 132), (86, 138), (92, 136)], 1.2, 126)
+    for x, y in [(79, 132), (86, 138), (85, 144), (88, 163), (79, 177), (80, 182)]:
+        pen([(x - 1.2, y + 1), (x + 1.2, y - 1)], 2.6, 197)
+    pen([(86, 138), (88, 157), (87, 164), (78, 177)], 1, 106)
+    dots([(91, 137), (97, 119), (98, 126), (99, 134), (100, 143), (101, 151)], 2.3, 230)
     broken([(66, 217), (73, 229), (80, 241), (79, 261), (86, 276), (89, 284)])
     broken([(25, 342), (41, 340), (58, 339)])
     broken([(33, 349), (38, 359), (45, 372), (51, 383)])
@@ -900,7 +907,7 @@ def west_return(size=(210, 768)):
 def east_entrance(field, dots):
     # The east return shares B with the western cut. Unwrap only the course
     # under the hinge dots into the unused A interval, across chart row zero.
-    # Sampling vPanel.y=2.00–3.5 m covers rows 259–422. The extra margin
+    # The lower course covers rows 259–458. The extra margin
     # copies B for filtering. Dot centres occupy rows 124–145.
     strip = Image.new("L", (320 * N, 640 * N))
     for i in (0, 1):
@@ -925,7 +932,7 @@ def east_entrance(field, dots):
         )
 
     # Remove the three short generic folds and the unsupported rising saw.
-    # Retain the descending saw, and the fan on the lowest course.
+    # Retain the descending saw. The lower fan is retraced below.
     for j in (0, 5, 10):
         ink.line(
             [vertex(122 - j, 300), vertex(130 - j, 309), vertex(121 - j, 315)],
@@ -946,8 +953,8 @@ def east_entrance(field, dots):
         [(1519, 1288), (1521, 1295), (1526, 1299), (1530, 1297), (1536, 1291)], 2.3, 178
     )
     line([(1522, 1285), (1529, 1273)], 3.1, 198)
-    line([(1523, 1294), (1533, 1278)], 3.6, 243)
-    line([(1528, 1299), (1535, 1285)], 3.85, 231)
+    line([(1523, 1294), (1533, 1278)], 3.6, 215)
+    line([(1528, 1299), (1535, 1285)], 3.85, 204)
     line([(1527, 1299), (1532, 1297), (1537, 1291)], 2.2, 231)
     line(
         [
@@ -1001,13 +1008,61 @@ def east_entrance(field, dots):
     line([(1533, 1350), (1533, 1355)], 2.9, 219)
     line([(1535, 1361), (1536, 1366)], 3, 214)
 
+    # The lowest fan has a sloping broken lip, with narrow offset arcs
+    # beneath. Only the exposed strokes agree across the two plates.
+    ink.rectangle([uv(1514, 1399), uv(1555, 1444)], fill=0)
+    line([(1519, 1420), (1528, 1415), (1538, 1410), (1550, 1401)], 1.9, 186)
+    line([(1532, 1414), (1538, 1410)], 2.7, 231)
+    line(
+        [
+            (1522, 1428),
+            (1527, 1425),
+            (1532, 1427),
+            (1538, 1425),
+            (1537, 1417),
+            (1535, 1414),
+        ],
+        1.5,
+        117,
+    )
+    line([(1523, 1441), (1532, 1434), (1537, 1430), (1538, 1425)], 1.8, 134)
+    line([(1544, 1407), (1547, 1414), (1546, 1424)], 1.5, 112)
+    line([(1543, 1428), (1541, 1432), (1538, 1434)], 2.2, 169)
+    line(
+        [(1549, 1403), (1553, 1415), (1552, 1426), (1549, 1433), (1544, 1436)], 1.8, 138
+    )
+    line([(1550, 1431), (1548, 1434), (1544, 1436)], 2.4, 191)
+    line([(1531, 1446), (1535, 1448), (1540, 1444)], 1.7, 122)
+    # The broken rise beyond the scallop and its narrow right-hand return.
+    line(
+        [
+            (1558, 1440),
+            (1563, 1431),
+            (1566, 1421),
+            (1571, 1424),
+            (1575, 1415),
+            (1579, 1416),
+        ],
+        1.85,
+        142,
+    )
+    line([(1565, 1421), (1571, 1424)], 2.7, 211)
+    line([(1573, 1420), (1575, 1415), (1579, 1416)], 2.75, 231)
+    line([(1566, 1437), (1574, 1429)], 1.9, 182)
+
     # A is inverted half coverage, like the dots above it. The neighbouring
     # western paintings stop at texel 270 and start again at 548.
-    strip = strip.resize((768, 1536), Image.Resampling.LANCZOS).point(
-        lambda v: 255 - round(v / 2)
+    # Past chart row 320 compress the remaining height by 0.7, leaving
+    # the four upper dots and filter gutter untouched on the next repeat.
+    original = strip.resize((768, 1536), Image.Resampling.LANCZOS)
+    lower = strip.resize(
+        (768, 252), Image.Resampling.LANCZOS, box=(0, 320 * N, 320 * N, 470 * N)
     )
-    for top, bottom in ((588, 768), (768, 1024)):
-        dots.paste(strip.crop((280, top, 536, bottom)), (280, top % 768))
+    for part, top in [
+        (original.crop((280, 588, 536, 768)), 588),
+        (lower.crop((280, 0, 536, 252)), 0),
+    ]:
+        dots.paste(part.point(lambda v: 255 - round(v / 2)), (280, top))
 
 
 east_entrance(p, dots)

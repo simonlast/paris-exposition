@@ -2,7 +2,7 @@
 
 Run at repository root on one or more native A47152S-walls.png crops
 from tools/compare.mjs --raw. Both scans informed the drawing. The
-negative control keeps the unresolved lower fan in view. Scores describe
+low fan, a poor match in M73, is now part of the fit. Scores describe
 alignment and contrast at this camera. They cannot establish the pigment.
 """
 
@@ -41,7 +41,7 @@ REGIONS = [
             "striped oval": (1524, 1270, 1543, 1316),
             "lower angle": (1534, 1345, 1578, 1378),
             "old stair": (1545, 1373, 1584, 1400),
-            "low fan (control)": (1524, 1400, 1558, 1437),
+            "low fan": (1524, 1400, 1558, 1437),
         },
     ),
 ]

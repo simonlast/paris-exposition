@@ -126,9 +126,9 @@ export function bowSeat() {
       const x = sx * 0.303,
         z = sz * 0.311
       for (const [low, high, r, R, c] of [
-        [0, 0.026, 0.011, 0.014, foot],
-        [0.026, 0.26, 0.013, 0.023, wood],
-        [0.235, sz > 0 ? 0.742 : 0.704, 0.018, 0.013, wood],
+        [0, 0.026, 0.011, 0.012, foot],
+        [0.026, 0.26, 0.01, 0.0175, wood],
+        [0.235, sz > 0 ? 0.742 : 0.704, 0.016, 0.013, wood],
       ] as const) {
         const k = xyz.length / 3
         for (const [y, w] of [
@@ -172,4 +172,47 @@ export function bowSeat() {
   g.setIndex(index)
   g.computeVertexNormals()
   return g
+}
+
+// Index zero uses the darker ground. Keep the frame and ferrules on the
+// shared white origin. Both prints have the same developed cloth scale.
+export function bowFinish(map: T.Texture) {
+  const silk = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.79 })
+  silk.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      `
+      #include <uv_vertex>
+      #ifdef USE_MAP
+        if (uv.x > 0.) vMapUv.x = .5 * (vMapUv.x + float(gl_InstanceID));
+      #endif
+    `,
+    )
+    // Coarse groups of yarns, about 4–5 mm, expressed in the same cloth UVs
+    // as the print. Withdraw the dye modulation before the sampling limit.
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      #ifdef USE_MAP
+        vec2 yarn = vMapUv * vec2(1024.,312.);
+        vec2 footprint = fwidth(yarn);
+        float clear = 1. - smoothstep(.16,.46,max(footprint.x,footprint.y));
+        vec2 weave = sin(6.283185*yarn);
+        diffuseColor.rgb *= 1. + clear * dot(weave, vec2(.089,.064));
+      #endif
+    `,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `
+      #include <roughnessmap_fragment>
+      #ifdef USE_MAP
+        if (vMapUv.x > 0.) roughnessFactor = .94;
+      #endif
+    `,
+      )
+  }
+  return silk
 }

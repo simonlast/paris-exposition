@@ -67,16 +67,28 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P03. Keep the stair lip visible frontally while correcting the buried shadow cast. Test the support of the strips at both ends.
 - [x] P09. Preserve separate paint fields across the western salon and eastern entrance. Measure the miss at the low fan. Check both door rails and remove the unsupported eastern duplicate.
 - [x] Run the integrated browser and performance checks. Keep the timing misses open.
-- [ ] Verify the M73 Pages walkthrough.
+- [x] [Verified M73 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50797027177). All 43 cameras, ten pairs and 20 departures passed.
 
-### M74 · Next studies
+### M74 · Painted fan, grille and river
 
-- [ ] P09. Recheck the lower eastern fan, western trail and paler interior strokes. Inspect the shadow behind the western gate and the case crests.
-- [ ] Q02, I03. Check the four spotted shafts and finials against April and May, including inverted colour evidence. Preserve the camera corridor.
-- [ ] Q04. Compare the water shade in 751 and A73764X, the edge contact on the pin and the remaining glints on the cap.
+[Measurements, experiments and review](research/reviews/M74.md)
+
+- [x] P09. Fit the broken eastern fan and second turn, check the west trail and adjust strength across both October scans.
+- [x] P06. Recount the grille against September and October. Check the lower recess, projecting case and pendant lengths at all seven piers.
+- [x] Q02, I03. Refit the shafts, check the paint and finials from both banks, remove hull penetrations and distinguish the two seats.
+- [x] Q04. Separate the direct shadow from reflected structure and water scattering. Add reference checks for the deep slit and calmer patch.
+- [x] Profile street construction. Verify geometry parity on the arch, bridge bed, drapery and jambs.
+- [x] Review M74 in the walk and run the local checks. Retain the startup, split GPU timing and garden score misses.
+- [ ] Verify M74 Pages cameras, ten comparisons and archive departures.
+
+### M75 · Next studies
+
+- [ ] P09. Recover the paler interior strokes and check the seams beside the eastern fan. Inspect the shadow behind the western gate and the case crests.
+- [ ] Q02, I03. Check shadows at the rear chair feet, the inside arm and the lip of the cap. Preserve the camera corridor.
+- [ ] Q04. Check the dark slit and ripple contrast under the span in 751 and A73764X, the edge contact on the pin and the remaining glints on the cap.
 - [ ] Q05. Verify the gallery roof and the distant pylon height jointly. Do not raise the sculpture to fit a single view.
 
-- [ ] P06. Resolve the material and petal detail on the gallery, roof setback, opening behind the first pier and visible contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
+- [ ] P06. Follow the narrow return up over the tie, identify the lower scalloped fringe, and check the roof setback, space behind the first pier and contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
 - [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Compare the port rim glints and curtain texture from the Seine.
 - [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.

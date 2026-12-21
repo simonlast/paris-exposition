@@ -6,7 +6,12 @@ import { smooth } from './normals.ts'
 export function setSmoothNormals(g: T.BufferGeometry) {
   const p = g.attributes.position.array as Float32Array
   const index = g.index!.array as Uint16Array | Uint32Array
-  g.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
+  // Three's plane constructor already allocated one normal per vertex.
+  // Reuse that storage while deforming a fresh grid, before the first upload.
+  const n = g.attributes.normal
+  if (n instanceof T.BufferAttribute && n.array instanceof Float32Array && n.itemSize === 3)
+    smooth(p, index, n.array)
+  else g.setAttribute('normal', new T.BufferAttribute(smooth(p, index), 3))
 }
 
 type XYZ = [number, number, number]

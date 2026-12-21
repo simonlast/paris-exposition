@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 
 // A45530. Coordinates in metres in the local frame of the DELZA mounting rail.
@@ -151,6 +152,6 @@ export function drapery() {
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geo.computeVertexNormals()
+  setSmoothNormals(geo)
   return geo
 }

@@ -2,6 +2,7 @@ import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
 import { delicesFinish } from './delices.ts'
+import { bowFinish } from './bowSeat.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
@@ -96,11 +97,7 @@ export function district(
     }
     const name = obj.geometry.name
     if (name === 'Poiret upholstered seat') {
-      obj.material = new T.MeshStandardMaterial({
-        map: finishes.silk,
-        vertexColors: true,
-        roughness: 0.79,
-      })
+      obj.material = bowFinish(finishes.silk)
       return
     }
     if (name === 'Délices paint') {

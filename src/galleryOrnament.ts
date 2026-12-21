@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { carving } from './carving.ts'
 type Opening = typeof import('./portals.json').south
@@ -55,7 +56,7 @@ function capital() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   g.setIndex(indices)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 // A45530 and A47154. Eight flat uprights interrupt a round neck.
@@ -109,7 +110,7 @@ function turret() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
   g.setIndex(ids)
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   return g
 }
 export const cap = capital(),
@@ -267,6 +268,8 @@ function slopes(grid: T.PlaneGeometry) {
 }
 const castSlopes = slopes(pattern)
 
+// Every row uses the same abscissas. Intersect the curved moulding once
+// per column and keep the vertex order of the original indexed grid.
 export function archRelief(
   { half, flat, high, spring: low, impost }: Opening,
   rim: T.Vector2[],
@@ -287,8 +290,9 @@ export function archRelief(
   const N = pattern.parameters.widthSegments
   const tint = new T.BufferAttribute(new Uint8Array(p.count * 3), 3, true)
   g.setAttribute('color', tint)
-  for (let i = 0; i < p.count; i++) {
-    const u0 = p.getX(i) + 0.5
+  const stride = g.parameters.widthSegments + 1
+  for (let col = 0; col < stride; col++) {
+    const u0 = p.getX(col) + 0.5
     const x = cheek
       ? (j === 0 ? -1 : 1) * (half + (j === 0 ? 1 - u0 : u0) * (edge - 0.33 - half))
       : ((2 * (j - 1 + u0)) / 5 - 1) * half
@@ -299,57 +303,60 @@ export function archRelief(
     const bottom = cheek
       ? impost + 0.1
       : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
-    // A47154. One rigid pattern across the entire span, trimmed by
-    // both mouldings. Phase is shared across independently culled grids.
-    // Keep the lower repeats on a constant pitch. Only the final rows
-    // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
-    const t = p.getY(i) + 0.5
-    const row = t * g.parameters.heightSegments
-    let y = centralCheek
-      ? bottom +
-        Math.min(row, 68) * (periodY / 36) +
-        (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
-          (g.parameters.heightSegments - 68)
-      : bottom + (top - bottom) * t
-    if (centralCheek) {
-      // Both grids use 60 rows above the spring at the joint. The lower
-      // 36 end on a common coarse row, so the shared edge survives the fold.
-      const join = low + 0.115
-      const seam =
-        row <= 36
-          ? y + (join - bottom - periodY) * T.MathUtils.smoothstep(row, 0, 36)
-          : join + ((top - join) * (row - 36)) / 60
-      y = T.MathUtils.lerp(seam, y, T.MathUtils.smoothstep(Math.abs(x) - half, 0, 0.1))
-    }
-    g.attributes.uv.setXY(i, x, y)
-    const u = (((x + edge - 0.25) / periodX + 1) % 1) * N,
-      v = (((4.27 - y) / periodY + 9) % 1) * N
+    const u = (((x + edge - 0.25) / periodX + 1) % 1) * N
     const ix = Math.floor(u),
-      iy = Math.floor(v),
-      k = ix + iy * (N + 1),
-      h = u - ix,
-      w = v - iy
-    const sample = (field: T.BufferAttribute | T.InterleavedBufferAttribute, channel = 2) =>
-      (field.getComponent(k, channel) * (1 - h) + field.getComponent(k + 1, channel) * h) * (1 - w) +
-      (field.getComponent(k + N + 1, channel) * (1 - h) + field.getComponent(k + N + 2, channel) * h) * w
-    const mask = Math.min(
-      1,
-      16 * (top - y),
-      16 * (y - bottom),
-      16 * Math.max(0, edge - 0.33 - Math.abs(x)),
-      cheek ? 16 * Math.max(Math.abs(x) - half, y - low - 0.115) : 1,
-    )
-    p.setXYZ(i, x, y, 0.002 + sample(pattern.attributes.position) * mask * depthScale)
-    // Where the rim truncates a leaf, keep true normals from the cut mesh.
-    if (slopes && mask === 1) {
-      slopes[2 * i] = sample(castSlopes, 0)
-      slopes[2 * i + 1] = sample(castSlopes, 1)
-    }
-    // The upright in A47154 has deeper shadow between the leaves.
-    // Vary horizon occlusion in wall coordinates across the grid join.
+      h = u - ix
     const upright = T.MathUtils.smoothstep(Math.abs(x) - half, -0.2, 0.38)
-    const ao = sample(pattern.attributes.color) ** (1 + 0.355 * upright)
-    tint.setXYZ(i, ao, ao, ao)
+    for (let i = col; i < p.count; i += stride) {
+      // A47154. One rigid pattern across the entire span, trimmed by
+      // both mouldings. Phase is shared across independently culled grids.
+      // Keep the lower repeats on a constant pitch. Only the final rows
+      // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
+      const t = p.getY(i) + 0.5
+      const row = t * g.parameters.heightSegments
+      let y = centralCheek
+        ? bottom +
+          Math.min(row, 68) * (periodY / 36) +
+          (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
+            (g.parameters.heightSegments - 68)
+        : bottom + (top - bottom) * t
+      if (centralCheek) {
+        // Both grids use 60 rows above the spring at the joint. The lower
+        // 36 end on a common coarse row, so the shared edge survives the fold.
+        const join = low + 0.115
+        const seam =
+          row <= 36
+            ? y + (join - bottom - periodY) * T.MathUtils.smoothstep(row, 0, 36)
+            : join + ((top - join) * (row - 36)) / 60
+        y = T.MathUtils.lerp(seam, y, T.MathUtils.smoothstep(Math.abs(x) - half, 0, 0.1))
+      }
+      g.attributes.uv.setXY(i, x, y)
+      const v = (((4.27 - y) / periodY + 9) % 1) * N
+      const iy = Math.floor(v),
+        k = ix + iy * (N + 1),
+        w = v - iy
+      const sample = (field: T.BufferAttribute | T.InterleavedBufferAttribute, channel = 2) =>
+        (field.getComponent(k, channel) * (1 - h) + field.getComponent(k + 1, channel) * h) * (1 - w) +
+        (field.getComponent(k + N + 1, channel) * (1 - h) + field.getComponent(k + N + 2, channel) * h) *
+          w
+      const mask = Math.min(
+        1,
+        16 * (top - y),
+        16 * (y - bottom),
+        16 * Math.max(0, edge - 0.33 - Math.abs(x)),
+        cheek ? 16 * Math.max(Math.abs(x) - half, y - low - 0.115) : 1,
+      )
+      p.setXYZ(i, x, y, 0.002 + sample(pattern.attributes.position) * mask * depthScale)
+      // Where the rim truncates a leaf, keep true normals from the cut mesh.
+      if (slopes && mask === 1) {
+        slopes[2 * i] = sample(castSlopes, 0)
+        slopes[2 * i + 1] = sample(castSlopes, 1)
+      }
+      // The upright in A47154 has deeper shadow between the leaves.
+      // Vary horizon occlusion in wall coordinates across the grid join.
+      const ao = sample(pattern.attributes.color) ** (1 + 0.355 * upright)
+      tint.setXYZ(i, ao, ao, ao)
+    }
   }
   if (shoulder && j === 1) {
     // Here both mouldings climb. Keep each diagonal on the short path
@@ -360,7 +367,7 @@ export function archRelief(
       index[k + 3] = index[k]
     }
   }
-  g.computeVertexNormals()
+  setSmoothNormals(g)
   if (slopes) {
     const n = new T.Vector3(),
       face = new T.Vector3()

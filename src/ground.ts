@@ -1,3 +1,4 @@
+import { setSmoothNormals } from './geometry/mold.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { drift, station } from './bridgeSurvey.ts'
 import { clipGroundRows } from './renderer/groundRows.ts'
@@ -66,7 +67,7 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     colour.setXYZ(i, ao, ao, ao)
   }
   geo.setAttribute('color', colour)
-  geo.computeVertexNormals()
+  setSmoothNormals(geo)
   return geo
 }
 

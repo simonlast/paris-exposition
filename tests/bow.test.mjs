@@ -74,6 +74,36 @@ test('Rol 751 · eight upholstered chair feet contact the deck around an open ov
       'Missing projected foot ' + [x, y],
     )
   }
+  // The two arm faces must sample the correct halves of the shared atlas.
+  for (const [x, y, instance] of [
+    [2938, 5233, 0],
+    [2718, 5160, 1],
+  ]) {
+    ray.setFromCamera(new T.Vector2(x / 4235 - 1, 1 - y / 3083.5), rol)
+    const h = ray.intersectObject(seats)[0]
+    assert.equal(h.instanceId, instance)
+    assert.ok(h.uv.x > 0)
+  }
+  // Native widths 16, 34 and 51 px above the four clear feet on 751.
+  // Test the projected shaft at each model foot, independently of lateral error.
+  let error = 0
+  for (const [x, y, ...target] of [
+    [2691, 5303, 7, 9, 10],
+    [2746, 5341, 8, 9, 10],
+    [2791, 5347, 8, 10, 9],
+    [2861, 5391, 9, 11, 12],
+  ]) {
+    const q = feet.find((v) => v.distanceTo(new T.Vector2(x, y)) < 12)
+    for (const [k, rise] of [16, 34, 51].entries()) {
+      let width = 0
+      for (let dx = -12; dx < 12; dx += 0.5) {
+        ray.setFromCamera(new T.Vector2((q.x + dx) / 4235 - 1, 1 - (q.y - rise) / 3083.5), rol)
+        if (ray.intersectObject(seats)[0]?.uv.x === 0) width += 0.5
+      }
+      error += Math.abs(width - target[k])
+    }
+  }
+  assert.ok(error / 12 <= 1.2, 'Mean leg width error ' + error / 12)
   deck.getMatrixAt(0, m)
   // Bracket the dark oval at five native columns on 751. Allow 6 px
   // for the defocused boundary, inner shadow and lighting ambiguity.

@@ -81,12 +81,14 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // bow in 751. Unknown water-level changes limit the vertical fit.
   const camera = cameraAt('751')
   const tips = []
-  for (const mesh of meshes.filter((m) => m.geometry instanceof T.CylinderGeometry)) {
+  for (const mesh of meshes.filter((m) => m.geometry.name === 'Poiret standard head')) {
+    const v = mesh.geometry.attributes.position
+    const apex = new T.Vector3()
+    for (let i = 0; i < v.count; i++) if (v.getY(i) > apex.y) apex.fromBufferAttribute(v, i)
     for (let i = 0; i < mesh.count; i++) {
       const matrix = new T.Matrix4()
       mesh.getMatrixAt(i, matrix)
-      if (Math.abs(matrix.elements[5] - 0.12) > 0.001) continue
-      const tip = new T.Vector3(0, 0.5, 0).applyMatrix4(matrix)
+      const tip = apex.clone().applyMatrix4(matrix)
       const down = new T.Raycaster(tip, new T.Vector3(0, -1, 0), 0, 2)
       assert.ok(
         down.intersectObjects(
@@ -110,6 +112,7 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   const errors = [0, 1].map((k) => Math.max(...tips.map((t, i) => Math.abs(t[k] - targets[i][k]))))
   console.log('751 bow finials max error x and y', errors.map(Math.round), 'px')
   assert.ok(errors[0] < 85, 'bow drift exceeds 1% of Rol scan width')
+  assert.ok(errors[1] < 65, 'four finial elevations')
 })
 
 test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', () => {

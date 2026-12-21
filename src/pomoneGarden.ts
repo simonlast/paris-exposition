@@ -189,7 +189,7 @@ function arcadeRoof() {
   })
 }
 
-// The paired pierced grilles have three narrow openings across, five
+// The paired pierced grilles have four narrow openings across, five
 // courses down and a broad, tapering ornament above (A45587S, x2470).
 function arcade() {
   const { x: axis, scale, datum, first } = pomoneArcade
@@ -230,7 +230,7 @@ function arcade() {
       center = (length - extension) / 2,
       frame = 0x302f32,
       band = 0x7e7468,
-      brass = 0xb59968
+      brass = 0xa58d67
 
     slab(center, 4.19, -3.675, length + extension + 0.7, 0.22, 7.89, 0x29262a)
     slab(center, 4.326, 0.03, length + extension + 0.72, 1.574, 0.612, band)
@@ -243,14 +243,16 @@ function arcade() {
       slab(x, terrace, 0, 0.71, 3.64, 0.63, frame)
       slab(x, terrace, 0.04, 0.84, 0.38, 0.72, 0x292629)
       slab(x, 1.008, 0.048, 0.805, 0.036, 0.688, 0x3e3839)
-      // Three openings across, five down. A45587S and A47152S give
+      // A47099. Broad, dark projecting cheek and underside below the spray.
+      slab(x, 3.015, 0.465, 0.356, 0.307, 0.324, 0x403832)
+      // Four openings across, five down. A45587S and A47152S give
       // 19 and 13 pixels per row, A47099 resolves the two end reliefs.
-      slab(x, 1.589, 0.319, 0.324, 1.438, 0.044, 0x2f2a25)
+      // One deep plate seats both end clusters and the two folded
+      // returns. Keep the field below the bars dark, as in the scans.
+      slab(x, 1.589, 0.327, 0.466, 1.438, 0.054, 0x3b332d)
       slab(x, 2.98, 0.317, 0.009, 1.29, 0.017, 0x5b4a39)
-      slab(x, 1.625, 0.341, 0.274, 0.43, 0.025, 0x96774a)
-      slab(x, 2.762, 0.341, 0.274, 0.227, 0.025, 0x96774a)
-      for (let j = 0; j < 4; j++) slab(x + 0.079 * (j - 1.5), 2.025, 0.353, 0.018, 0.768, 0.037, brass)
-      for (let j = 0; j <= 5; j++) slab(x, 2.032 + j * 0.147, 0.369, 0.27, 0.023, 0.022, brass)
+      for (let j = 0; j < 5; j++) slab(x + 0.079 * (j - 2), 2.025, 0.353, 0.018, 0.768, 0.037, brass)
+      for (let j = 0; j <= 5; j++) slab(x, 2.032 + j * 0.147, 0.369, 0.338, 0.023, 0.022, brass)
     }
     // The northern end and returning opening are visible at left in A47152S.
     // Return a bay at right angles. The masonry behind it is estimated.
