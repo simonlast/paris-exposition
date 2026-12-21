@@ -36,7 +36,6 @@ Each stream works on its own branch. Shared files have one owner; others ask tha
 | E. South esplanade | Replace boxes: Collectionneur, Studium Louvre, Lalique fountain, Cour des Metiers, the four wine towers, Sevres urns, Mulhouse, galleries. | One new file per building; its call site in `architecture.ts` |
 | F. Cours-la-Reine | Poland, Japan, Sweden, Monaco and the Concorde gate. | One new file per building; its call site in `architecture.ts` |
 | G. River and backdrop | Seine colour and ripples, quay stone, Grand Palais, skyline, Dome. | `renderer/river*.ts`, `quay*.ts`, city backdrop |
-| H. Chunked loading | Load and drop detailed geometry near the walker, so detail no longer has to fit one global budget. Quality is never cut to save memory. | New `renderer/` or loader module; hooks in `world.ts` agreed with stream A |
 
 A lands its lighting interface first, because every other stream is judged under it. B to G can begin on geometry and assets meanwhile.
 

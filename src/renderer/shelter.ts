@@ -55,8 +55,8 @@ export const skyExposure = `
       float covered;
       vec4 traced=indirectLight(skyPoint,probeN,covered);
       // The half-metre field sharpens the coarser traced visibility.
-      float fine=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);
-      float openShare=probeN.y>.3 ? traced.a*fine : traced.a*mix(1.,fine,.5);
+      float tracedDetail=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);
+      float openShare=probeN.y>.3 ? traced.a*tracedDetail : traced.a*mix(1.,tracedDetail,.5);
       #ifdef LOCAL_SKY
         if(localSky>=0.) openShare=localSky;
       #endif
