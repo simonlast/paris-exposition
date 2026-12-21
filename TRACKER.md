@@ -2,6 +2,8 @@
 
 [Scene atlas](research/atlas/README.md) · [User feedback and reproduction notes](FEEDBACK.md) · [Work log](LOG.md)
 
+**Current priorities and workstreams are in [REALISM.md](REALISM.md).**
+
 ## Active goal
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.

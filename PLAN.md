@@ -2,6 +2,8 @@
 
 [Project tracker](TRACKER.md) · [Reported issues](FEEDBACK.md) · [Scene atlas](research/atlas/README.md) · [Work log](LOG.md)
 
+**Active priorities are in [REALISM.md](REALISM.md).** This page keeps the earlier plan, evidence rules and acceptance detail.
+
 ## Current goal
 
 Walk through a freshly built 1925 exhibition on a warm summer afternoon. From a distance the forms and light should be convincing. Up close, visitors should see how a mason cut the stone, where the cloth hangs and which surface reflects the light. Preserve the ten calibrated photographic cameras and the ability to leave any of them on foot.
