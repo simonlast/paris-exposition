@@ -330,6 +330,7 @@ test('A47152S · dark stair strips separate progressively towards the foot', () 
     c = new T.Color(),
     p = new T.Vector3()
   const spacings = Array.from({ length: 9 }, () => [])
+  const pale = Array.from({ length: 9 }, () => [])
   for (const mesh of hall.children) {
     if (!(mesh.geometry instanceof T.BoxGeometry)) continue
     for (let i = 0; i < mesh.count; i++) {
@@ -337,12 +338,45 @@ test('A47152S · dark stair strips separate progressively towards the foot', () 
       p.setFromMatrixPosition(m)
       if (Math.abs(p.x) > 0.4 || p.z < 9.9 || p.z > 12.2 || p.y > 1.42) continue
       mesh.getColorAt(i, c)
-      if (c.r > 0.08) continue
-      spacings[Math.floor((p.y * 9) / 1.42)].push(p.x)
+      const k = Math.floor((p.y * 9) / 1.42)
+      if (c.r <= 0.08) spacings[k].push(p.x)
+      else if (mesh.geometry.name === 'Pomone stair inlay' && c.r > 0.35) pale[k].push(p.x)
     }
   }
   const counts = spacings.map((list) => list.length)
-  assert.deepEqual(counts, [2, 2, 2, 2, 3, 4, 6, 6, 4])
+  // Medians of seven repeats on each of the two October plates. Distinguish
+  // intermediate substrate between pale stripes from a third dark strip.
+  assert.deepEqual(counts, [2, 2, 2, 2, 2, 3, 4, 3, 2])
+  assert.deepEqual(
+    pale.map((list) => list.length),
+    [0, 0, 3, 2, 2, 2, 2, 4, 3],
+  )
+  for (const [lanes, expected] of [
+    [
+      spacings.slice(4),
+      [
+        [-25, 31],
+        [-25, 7, 38],
+        [-36, -27, 1, 14],
+        [-30, -6, 24],
+        [-12, 33],
+      ],
+    ],
+    [
+      pale.slice(2),
+      [
+        [-6, 0, 7],
+        [-3, 7],
+        [-8, 14],
+        [-12, 23],
+        [-17, 32],
+        [-38, -23, 5, 15],
+        [-28, -2, 24],
+      ],
+    ],
+  ]) {
+    lanes.forEach((row, k) => row.forEach((x, j) => assert.ok(Math.abs(100 * x - expected[k][j]) < 1.6)))
+  }
   // Adjacent groups repeat at ~0.80m. Across bottom four risers
   // the paired dark strokes diverge by ~7 cm per step.
   const gaps = spacings.slice(0, 4).map(([x, X]) => X - x)
@@ -351,19 +385,78 @@ test('A47152S · dark stair strips separate progressively towards the foot', () 
 test('A47152S · dressed treads are seated and platform chevrons meet at both edges', () => {
   const hall = build(),
     m = new T.Matrix4()
+  // Roux-Spitz, fig. 26. Two flared widths, four parallel nosings
+  // between plinths, three diminishing widths at the head.
+  const steps = [],
+    half = [4.74, 4.38, 4.026, 4.026, 4.026, 4.026, 3.626, 3.346, 3.115]
+  let landing, landingWidth
+  const piers = []
+  for (const mesh of hall.children) {
+    if (!(mesh.geometry instanceof T.BoxGeometry) || mesh.geometry.index.count !== 36) continue
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const size = new T.Vector3().setFromMatrixScale(m)
+      const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
+      const level = Math.abs(y + size.y / 2 - 1.42) < 1e-5 && size.y > 1.4
+      if (level && Math.abs(x) > 1 && z < 9.65 && z + size.z / 2 > 9.96)
+        piers.push(x - (Math.sign(x) * size.x) / 2)
+      if (Math.abs(x) > 0.01 || size.x < 5 || z < 7) continue
+      if (level) {
+        landing = z + size.z / 2
+        landingWidth = size.x
+      }
+      if (z > 9.65 && size.y < 0.04)
+        steps.push({ z: z + size.z / 2, back: z - size.z / 2, w: size.x, y: y + size.y / 2 })
+    }
+  }
+  steps.sort((a, b) => b.z - a.z)
+  assert.equal(steps.length, 9)
+  steps.forEach((step, k) => {
+    assert.ok(Math.abs(step.w - 2 * half[k] - (k === 8 ? 0 : 0.025)) < 0.002)
+    assert.ok(Math.abs(step.y - ((k + 1) * 1.42) / 9) < 0.00001)
+    assert.ok(Math.abs(step.z - (12.2 - 0.28 * k)) < 0.00001)
+  })
+  assert.ok(Math.abs(landing - steps.at(-1).back) < 0.00001, 'landing must abut the top cap')
+  assert.equal(piers.length, 2)
+  assert.ok(piers[0] * piers[1] < 0)
+  for (const x of piers)
+    for (const w of [landingWidth, steps.at(-1).w])
+      assert.ok(
+        Math.abs(Math.abs(x) - w / 2) < 1e-5,
+        'both deck and top nosing must meet each level pier',
+      )
   const ends = []
   const lanes = Array.from({ length: 9 }, () => [])
   for (const mesh of hall.children) {
-    if (!(mesh.geometry instanceof T.BoxGeometry) || mesh.geometry.index.count !== 24) continue
+    if (mesh.geometry.name !== 'Pomone stair inlay') continue
+    // The cap has four vertical returns. Each upper seam must coincide
+    // with the tread and its foot must reach below the supporting plane.
+    const g = mesh.geometry,
+      pos = g.attributes.position
+    const ids = new Set(g.index.array)
+    const returns = [
+      [4, 6],
+      [1, 3],
+      [5, 7],
+      [0, 2],
+    ]
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
       const p = mesh.geometry.attributes.position
       const tread = [8, 9, 10, 11].map((j) => new T.Vector3().fromBufferAttribute(p, j).applyMatrix4(m))
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
+      const surface = z < 9.65 ? 1.42 : steps[Math.floor((y * 9) / 1.42)].y
+      returns.forEach(([top, foot], i) => {
+        const point = (id) => new T.Vector3().fromBufferAttribute(pos, id).applyMatrix4(m)
+        assert.ok(ids.has(foot) && ids.has(top))
+        assert.ok(point(top).distanceTo(tread[i]) < 1e-5)
+        const base = point(foot)
+        assert.ok(Math.hypot(base.x - tread[i].x, base.z - tread[i].z) < 1e-5 && base.y < surface)
+      })
       if (z < 9.65) {
         assert.ok(
           tread.every(
-            (t) => Math.abs(t.x) < 3.125 && t.z >= 6.85 && t.z <= 9.79 && t.y > 1.42 && t.y < 1.423,
+            (t) => Math.abs(t.x) < 3.125 && t.z >= 6.85 && t.z <= landing && t.y > 1.42 && t.y < 1.423,
           ),
         )
         ends.push(...tread)
@@ -372,11 +465,10 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
         assert.ok(
           tread.every(
             (t) =>
-              Math.abs(t.y - ((k + 1) * 1.42) / 9 - 0.002) < 0.00001 &&
-              Math.abs(t.x) < 4.68 - 0.195 * k + 0.001,
+              Math.abs(t.y - ((k + 1) * 1.42) / 9 - 0.002) < 0.00001 && Math.abs(t.x) < half[k] + 0.001,
           ),
         )
-        assert.ok(Math.abs(x) < 4.68 - 0.195 * k)
+        assert.ok(Math.abs(x) < half[k])
         lanes[k].push(tread)
       }
     }
@@ -960,6 +1052,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
       assert.ok(attr.getY(i) <= 1)
       const [x, y, z] = new T.Vector3().setFromMatrixPosition(matrix).toArray()
       const h = new T.Vector3().setFromMatrixScale(matrix).y
+      if (y > 9.65) {
+        assert.ok(y - h / 2 >= 10.149 && y + h / 2 <= 12.201, 'pigment outside clerestory surrounds')
+        continue
+      }
       assert.ok(y - h / 2 >= 1.419 && y + h / 2 <= 9.461, 'pigment outside the tiled storeys')
       if (Math.abs(x) < 0.1 && z > 6.5 && z < 7)
         assert.equal(attr.getW(i), 1, 'exclude the inside face of the front wall')
@@ -991,8 +1087,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     wall.getMatrixAt(first.instanceId, matrix)
     const n = first.face.normal.clone().transformDirection(matrix)
     const p = hall.worldToLocal(first.point)
-    const u = (p.x * n.z - p.z * n.x + attr.getX(first.instanceId)) / 2.94
-    const v = -p.y / 2.94
+    const high = p.y > 9.65
+    const pitch = high ? attr.getZ(first.instanceId) : 2.94
+    const u = (p.x * n.z - p.z * n.x + attr.getX(first.instanceId)) / pitch
+    const v = ((high ? attr.getW(first.instanceId) : 0) - p.y) / pitch
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
     const r = Math.round((width * 0.035) / 2.94)
@@ -1011,4 +1109,241 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1655, 1213)
   mark(1553, 1292)
   mark(2110, 1094)
+  for (const [x, y] of [
+    [1080, 425],
+    [1321, 407],
+  ])
+    assert.ok(Math.abs(mark(x, y) - 11.945) < 0.03)
+})
+
+test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const attr = wall.geometry.getAttribute('cladding')
+  const m = new T.Matrix4()
+  const rows = []
+  const profile = new T.Box3().setFromBufferAttribute(wall.geometry.attributes.position)
+  const lips = []
+  let heads = 0,
+    jambs = 0
+  for (let i = 0; i < wall.count; i++) {
+    wall.getMatrixAt(i, m)
+    const p = new T.Vector3().setFromMatrixPosition(m)
+    const size = new T.Vector3().setFromMatrixScale(m)
+    const mode = attr.getY(i)
+    if (mode === 0) continue
+    if (mode < 0) {
+      assert.equal(attr.getZ(i), 0)
+      assert.equal(attr.getW(i), Math.fround(p.y > 9 ? 0.68 : 0.93))
+      const n = -mode
+      assert.ok(Number.isInteger(n) && Math.abs(attr.getX(i) * n - size.x) < 1e-5)
+      assert.ok(Math.abs(attr.getX(i) - 0.099) < 0.003)
+      assert.ok(size.y >= 0.052 && size.y < 0.075)
+      rows.push(n)
+      lips.push({ n, box: profile.clone().applyMatrix4(m) })
+    } else if (p.y > 9.65) {
+      assert.ok(mode <= 1)
+      assert.ok(attr.getZ(i) > 2.4 && attr.getZ(i) < 2.7)
+      if (p.y > 11.53) {
+        assert.ok(
+          Math.abs(p.y - size.y / 2 - 11.53) < 0.001 && Math.abs(p.y + size.y / 2 - 12.2) < 0.001,
+        )
+        heads++
+      } else {
+        assert.ok(
+          Math.abs(p.y - size.y / 2 - 10.15) < 0.001 && Math.abs(p.y + size.y / 2 - 11.53) < 0.001,
+        )
+        jambs++
+      }
+    } else continue
+    // Look straight back at the exposed chart from just beyond its moulding.
+    const front = new T.Vector3(0, 0, 0.5).applyMatrix4(m).applyMatrix4(hall.matrixWorld)
+    const outward = new T.Vector3(0, 0, 1).transformDirection(m).transformDirection(hall.matrixWorld)
+    const ray = new T.Raycaster(front.clone().addScaledVector(outward, 0.05), outward.negate())
+    const first = ray.intersectObjects(hall.children)[0]
+    assert.ok(first?.object === wall && first.instanceId === i, 'hidden row or header at ' + p.toArray())
+  }
+  // The strips follow the local hall axes. Corners meet across a face,
+  // with no gap or coplanar overlap on the exposed underside.
+  for (const { n, box } of lips) {
+    let joins = 0
+    for (const { box: other } of lips) {
+      if (box === other) continue
+      const span = box.max.clone().min(other.max).sub(box.min.clone().max(other.min))
+      const [gap, width] = span.toArray().sort((a, b) => a - b)
+      if (gap < -1e-5) continue
+      assert.ok(gap < 1e-5 && width > 0.03, 'overlapping or grazing bead strips')
+      joins++
+    }
+    // The twelve-stud returns stop at plain ledges.
+    assert.equal(joins, n === 12 ? 0 : n === 30 ? 1 : 2)
+  }
+  assert.deepEqual([heads, jambs], [8, 16])
+  assert.deepEqual(
+    rows.sort((a, b) => a - b),
+    [12, 12, 12, 12, 12, 12, 30, 30, 30, 30, 30, 30, 85, 85, 85, 141, 141, 142, 142],
+  )
+})
+
+test('Pomone · eight joined facets and the two visible tripartite lights', () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const attr = wall.geometry.getAttribute('cladding')
+  const glazing = hall.children.find((m) => m.material.roughness === 0.147)
+  const m = new T.Matrix4()
+  const heads = [],
+    openings = Array.from({ length: 8 }, () => [])
+  for (let i = 0; i < wall.count; i++) {
+    wall.getMatrixAt(i, m)
+    if (attr.getY(i) <= 0 || m.elements[13] < 9.65) continue
+    const j = (8 + Math.round((-Math.atan2(m.elements[8], m.elements[10]) * 4) / Math.PI)) % 8
+    if (m.elements[13] > 11.53) heads[j] = m.clone()
+    else
+      openings[j].push(
+        new T.Vector3(-0.5, 0.5, 0.5).applyMatrix4(m),
+        new T.Vector3(0.5, 0.5, 0.5).applyMatrix4(m),
+      )
+  }
+  const vertex = (j, x, y) => new T.Vector3(x, y, 0.5).applyMatrix4(heads[j])
+  for (let j = 0; j < 8; j++) {
+    assert.ok(vertex(j, -0.5, 0.5).distanceTo(vertex((j + 1) % 8, 0.5, 0.5)) < 1e-4)
+    const origin = vertex(j, 0, 0).setY(10.85)
+    const normal = new T.Vector3(0, 0, 1).transformDirection(heads[j])
+    const right = new T.Vector3(1, 0, 0).transformDirection(heads[j])
+    for (const x of j % 2 ? [0] : [-1.45, 0, 1.45]) {
+      const near = origin.clone().addScaledVector(normal, 0.08).addScaledVector(right, x)
+      const ray = new T.Raycaster(
+        hall.localToWorld(near),
+        normal.clone().negate().transformDirection(hall.matrixWorld),
+      )
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.ok(hit?.object === glazing && hit.distance > 0.22 && hit.distance < 0.32)
+    }
+  }
+
+  // Native inner corners of the painted jambs. The June left edge is
+  // foreshortened and remains the least certain of the four controls.
+  for (const [id, j, target] of [
+    [
+      'A47152S',
+      0,
+      [
+        [1043, 474],
+        [1476, 438],
+      ],
+    ],
+    [
+      'A45587S',
+      6,
+      [
+        [231, 427],
+        [592, 364],
+      ],
+    ],
+  ]) {
+    const m = matches.find((a) => a.id === id)
+    const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    cam.position.set(m.x, m.eye, m.z)
+    cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+    cam.projectionMatrix.elements[9] = 2 * m.shift
+    cam.updateMatrixWorld()
+    const corners = openings[j].map((p) => hall.localToWorld(p).project(cam)).sort((a, b) => a.x - b.x)
+    assert.equal(corners.length, 4)
+    for (const [k, [x, y]] of target.entries()) {
+      const p = corners[k + 1]
+      const error = Math.hypot(1280 * (p.x + 1) - x, 950 * (1 - p.y) - y)
+      assert.ok(error < (id === 'A45587S' && k === 0 ? 36 : 14), id + ' window error ' + error)
+    }
+  }
+})
+
+test('A45587S · upper salon copings step back on both sides', () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const m = matches.find((m) => m.id === 'A45587S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.updateMatrixWorld()
+  // Native lower edges. The outer shelf, wall return and projecting lip
+  // are distinct in both exposures (also A45588S, offset ~12,−8).
+  const errors = []
+  for (const [side, degrees, observed] of [
+    [
+      1,
+      270,
+      [
+        [643, 630],
+        [520, 648],
+        [425, 615],
+      ],
+    ],
+    [
+      -1,
+      180,
+      [
+        [1080, 675],
+        [1150, 701],
+        [1268, 694],
+        [1495, 809],
+      ],
+    ],
+    [0, 90, []],
+  ]) {
+    const toHall = new T.Matrix4().makeRotationY(-degrees * rad)
+    const local = toHall.clone().invert()
+    const pieces = []
+    for (let i = 0; i < wall.count; i++) {
+      const transform = new T.Matrix4()
+      wall.getMatrixAt(i, transform)
+      const b = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5)).applyMatrix4(
+        transform.premultiply(local),
+      )
+      if (b.max.z > 7.01 && b.min.y >= 5.99 && b.min.y < 8.3) pieces.push(b)
+    }
+    const top = pieces.find((b) => b.min.x < 0 && b.max.x > 0 && b.min.y > 8)
+    const room = pieces.find((b) => b.min.x < 0 && b.max.x > 0 && b.min.y < 6.1)
+    assert.ok(top && room && Math.abs(top.min.y - room.max.y) < 1e-4)
+    const ends = pieces.filter((b) => b.max.y > 8.3 && Math.abs(b.min.x + b.max.x) > 1)
+    assert.equal(ends.length, 2)
+    for (const end of ends) assert.ok(end.intersectsBox(top) && end.min.z < 7)
+    if (!side) continue
+    const end = ends.find((b) => b.max.x * side > 0)
+    const corners = [
+      side > 0 ? end.max.x : end.min.x,
+      side * top.max.x,
+      side * top.max.x,
+      -side * top.max.x,
+    ]
+    for (const [k, [u, v]] of observed.entries()) {
+      const p = new T.Vector3(corners[k], top.min.y, k < 2 ? end.max.z : top.max.z)
+      hall.localToWorld(p.applyMatrix4(toHall)).project(camera)
+      errors.push(Math.hypot(1280 * (1 + p.x) - u, 950 * (1 - p.y) - v))
+    }
+  }
+  const rms = Math.sqrt(errors.reduce((s, v) => s + v * v, 0) / errors.length)
+  console.log('Salon return RMS', rms.toFixed(2), 'px')
+  assert.ok(rms < 9 && Math.max(...errors) < 15)
+})
+
+test('A47152S · only the long upper windows carry sixteen chevron pairs', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
+  const n = glass.geometry.getAttribute('repeats')
+  const m = new T.Matrix4()
+  let long = 0
+  for (let j = 0; j < glass.count; j++) {
+    glass.getMatrixAt(j, m)
+    const broad = m.elements[13] > 10 && new T.Vector3().setFromMatrixScale(m).x > 4
+    assert.equal(n.getX(j), broad ? 16 : 0)
+    if (broad) long++
+  }
+  assert.equal(long, 4)
+  const shader = { ...T.ShaderLib.standard }
+  glass.material.onBeforeCompile(shader)
+  assert.ok(
+    shader.fragmentShader.includes('fwidth(vHead)') &&
+      shader.fragmentShader.includes('reflectedLight.indirectSpecular'),
+  )
 })

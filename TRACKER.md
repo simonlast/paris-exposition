@@ -23,15 +23,25 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M65 · Next studies
+### M66 · Next studies
 
 - [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
 
-- [ ] P03. Verify the flare, parallel middle run, upper taper and landing joint on the entrance stairs. Test the two tones of inset on each riser in both front plates.
-- [ ] F01, F02. Reopen the side of the garden crown without altering nearby trees or losing the Primavera shoulder. Check the quay's low hanging branches, shadows and mirrors.
+- [ ] P03, P09. Resolve the upper left plinth and lower left stair ends. Check the left eave, pane tone and the vertical shadow at the garden return in three directions.
+- [ ] F01, F02. Restore the missing right shoulder of the garden crown while keeping its lower sky gaps. Check the quay's low hanging branches, shadows and mirrors.
 - [ ] Q06, I01–03. Resolve the five openings at Délices and check the May hull evidence across the earlier and later exposures.
-- [ ] P09, P04–08. Check the high octagonal window surrounds and side cornices against A45588S, rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
+- [ ] P09, P04–08. Compare rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
 - [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
+
+### M65 · Pomone upper storey and stair
+
+[Measurements, candidate failures and open questions](research/reviews/M65-pomone.md)
+
+- [x] Add the alternate June scan to the archive. Align it with the garden exposure and retain one graded camera.
+- [x] Fit the unequal octagonal roof and setbacks in both sight lines. Measure light and dark parts of the decoration independently.
+- [x] Trace the paired marks at the heads of the broad windows and the 19 courses of round ornament. Test contacts and grazing angles.
+- [x] Rebuild the nine entrance risers, inlays and landing. Verify the two ends separately from the central seven repeats.
+- [x] Check the garden crown against four variants and retain the approach stability test.
 
 ### M64 · Pomone exterior, tree movement and Siégel
 
