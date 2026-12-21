@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Three scales of wood and leaf geometry share the same UV and flex conventions.
-// The fine layer folds into a pin. Only permanent sprays can yield to shoots.
+// Offsets recover the common anchor for a transition without moving its vertices.
 export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
   const fine = layer === 'fine',
     compact = layer === 'shoot'
@@ -21,6 +21,7 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
     tone: number,
     flex = 0,
     anchor?: T.Vector3,
+    fan?: T.Vector3,
   ) {
     xyz.push(p.x, p.y, p.z)
     if (layer === 'core') {
@@ -30,7 +31,10 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
     normals.push(n.x, n.y, n.z)
     colors.push(tone, tone, tone)
     uv.push(u, v)
-    bend.push(fine ? p.x - pin.x : 0, fine ? p.y - pin.y : 0, fine ? p.z - pin.z : 0, flex)
+    // Record fine anchors and the shared origin of each split fan.
+    const pivot = fine ? pin : fan
+    if (pivot) bend.push(p.x - pivot.x, p.y - pivot.y, p.z - pivot.z, flex)
+    else bend.push(0, 0, 0, flex)
   }
   function quad(a: number, b: number, c: number, d: number) {
     index.push(a, b, c, c, b, d)
@@ -127,7 +131,8 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
           components,
           true,
         )
-      else if (compact && name === 'uv')
+      // Fine woody and leaf tints are within [0,1], like the shoot UVs.
+      else if ((compact && name === 'uv') || (fine && name === 'color'))
         attr = new T.Uint16BufferAttribute(
           arr.map((x) => Math.round(65535 * x)),
           components,
@@ -159,4 +164,17 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
     return g
   }
   return { vertex, wood, quad, pin, count: () => xyz.length / 3, finish }
+}
+
+// One visibility byte per receiver, in template order. The geometry starts
+// with grey tones. Pack them with exposure before applying any instance tint.
+export function packCanopy(g: T.BufferGeometry, access: string, offset = 0) {
+  const color = g.getAttribute('color')
+  const packed = new Uint8ClampedArray(color.count * 4)
+  for (let i = 0; i < color.count; i++) {
+    packed.fill(255 * color.getX(i), 4 * i, 4 * i + 3)
+    packed[4 * i + 3] = access.charCodeAt(offset++)
+  }
+  g.setAttribute('color', new T.Uint8BufferAttribute(packed.buffer, 4, true))
+  return offset
 }

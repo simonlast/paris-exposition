@@ -563,7 +563,17 @@ export function showcase(
     const visible =
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
     material.visible = visible
-    if (!visible || captured === lighting) return
+    // The shop metal can still be seen through a distant opening after
+    // the glass retires. A previous photograph's cube has a different sun.
+    if (!visible && lighting !== 'walk') {
+      for (const mat of metals) mat.envMap = scene.environment
+      return
+    }
+    if (captured === lighting) {
+      for (const mat of metals) mat.envMap = material.uniforms.env.value
+      return
+    }
+    if (!visible) return
     material.uniforms.cubeX.value = 1
     material.uniforms.env.value = target.texture
     // Capture only the incident street light. Never feed the result back

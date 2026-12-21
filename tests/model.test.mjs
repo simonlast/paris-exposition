@@ -86,7 +86,7 @@ test('Bridge passages connect the shopping street to both river terraces', () =>
     }
     // Pier trim extends beyond the end-wall collision buffer.
     for (const z of side < 0
-      ? [-52.12, -37.72, -27.65, -17.5, -7.34, 32.81, 43.01, 57.7875]
+      ? [-52.12, -37.72, -27.65, -17.5, -7.34, 32.81, 43.01, 56.56]
       : [31.9625, 42.675, 57.7875]) {
       assert.ok(!walkable(side * 7.5, z + 1))
       assert.ok(!walkable(side * 15, z - 1))

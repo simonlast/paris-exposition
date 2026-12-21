@@ -50,6 +50,8 @@ try {
       core = trees.find((m) => m.castShadow)
     const offsets = core.geometry.attributes.fromStem,
       live = offsets.array.slice()
+    const upper = core.geometry.attributes.bend,
+      original = upper.array.slice()
     scene.add(new T.AmbientLight(0xffffff, 2))
     // Look obliquely through a window at z=-1. The reflected eye and
     // close eye share a projection so only layer selection can affect it.
@@ -59,6 +61,13 @@ try {
     mirror.projectionMatrix.makePerspective(-1.04, 0.68, 0.89, 0.03, 1, 75)
     mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
     mirror.updateMatrixWorld()
+    // Tight distant projection through the same side of the tree. A
+    // permanent upper spray must also keep its wind at retirement range.
+    const far = mirror.clone()
+    far.position.z = 46
+    far.projectionMatrix.makePerspective(-0.135, 0.09, 0.19, 0.0775, 1, 75)
+    far.projectionMatrixInverse.copy(far.projectionMatrix).invert()
+    far.updateMatrixWorld()
     const eye = mirror.clone()
     eye.layers.enable(closeCity)
     const clip = new T.Frustum().setFromProjectionMatrix(
@@ -78,6 +87,7 @@ try {
       advance(time, eye.position, clip)
       const shoots = trees.filter((m) => m.material.map === maps.blades && m.visible)
       const before = frame(mirror)
+      const distant = frame(far)
       const detail = frame(eye)
       const after = frame(mirror)
       for (const m of shoots) m.visible = false
@@ -86,9 +96,32 @@ try {
       // change has to be visible to make this a meaningful negative control.
       for (const m of trees) if (m !== core) m.visible = false
       const contracted = frame(eye)
+      // Lock only the upper blades first. Preserve W, the flex weight.
+      for (let i = 0; i < upper.count; i++) upper.setXYZ(i, 0, 0, 0)
+      upper.needsUpdate = true
+      const shoulder = frame(eye)
       offsets.array.fill(0)
       offsets.needsUpdate = true
       const full = frame(mirror)
+      const farFull = frame(far)
+      // Positive control. Collapse only the tagged upper sprays in the
+      // mesh itself, verifying they contribute to this projection.
+      const position = core.geometry.attributes.position
+      const saved = position.array.slice()
+      for (let i = 0; i < position.count; i++) {
+        position.setXYZ(
+          i,
+          position.getX(i) - original[i * 4],
+          position.getY(i) - original[i * 4 + 1],
+          position.getZ(i) - original[i * 4 + 2],
+        )
+      }
+      position.needsUpdate = true
+      const clipped = frame(far)
+      position.array.set(saved)
+      position.needsUpdate = true
+      upper.array.set(original)
+      upper.needsUpdate = true
       offsets.array.set(live)
       offsets.needsUpdate = true
       return {
@@ -96,6 +129,10 @@ try {
         instances: shoots.reduce((s, m) => s + m.count, 0),
         opaque: full.reduce((n, v) => n + Number(v > 0), 0),
         before: difference(before, full),
+        far: difference(distant, farFull),
+        farPixels: farFull.reduce((n, v) => n + Number(v > 0), 0),
+        upper: difference(contracted, shoulder),
+        clipped: difference(clipped, farFull),
         after: difference(after, full),
         sensitive: difference(contracted, full),
         detail: difference(detail, withoutShoots),
@@ -140,6 +177,10 @@ try {
     assert.ok(r.instances > 0 && r.opaque > 1000 && r.sensitive > 100 && r.detail > 100)
     assert.equal(r.before, 0)
     assert.equal(r.after, 0)
+    assert.ok(r.farPixels > 1000)
+    assert.equal(r.far, 0)
+    assert.equal(r.upper, 0, 'Upper coverage must be independent of LOD pivots')
+    assert.ok(r.clipped > 0, 'Upper fan was absent from the control view')
   }
 } finally {
   await browser.close()

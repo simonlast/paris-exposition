@@ -1,5 +1,5 @@
 import { studies, studyCrops } from './studies.mjs'
-import { selection } from './selection.mjs'
+import { selection, selectedPlates } from './selection.mjs'
 import { crops, cropName, measurements } from './crops.mjs'
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -56,16 +56,54 @@ async function checkJamb(page, jpeg, left) {
   }
 }
 
+// Capture the two framebuffers before display scaling, browser compositing
+// and JPEG compression. The separate web UI tests cover what a visitor sees.
+async function fixedPair(m) {
+  const photo = new Image()
+  photo.src = './photos/full/' + m.id + '.jpg'
+  await photo.decode()
+  const aspect = photo.naturalWidth / photo.naturalHeight
+  if (Math.abs(aspect - m.aspect) > 0.004) throw Error('Wrong scan aspect ' + m.id)
+  const w = 1024,
+    h = Math.round(w / m.aspect)
+  const target = document.querySelector('#model')
+  target.style.width = w + 'px'
+  target.style.height = h + 'px'
+  const canvas = document.createElement('canvas')
+  canvas.width = 2 * w + 12
+  canvas.height = h + 25
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.fillStyle = '#162f31'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#fff'
+  ctx.font = '14px sans-serif'
+  ctx.fillText(m.id + ' · photograph', 6, 18)
+  ctx.fillText(m.id + ' · reconstruction', w + 18, 18)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(photo, 0, 25, w, h)
+  window.drawDetail(m, 0, m)
+  if (target.width !== w || target.height !== h) throw Error('Resized draw buffer ' + m.id)
+  ctx.drawImage(target, w + 12, 25)
+  for (const offset of [0, w + 12]) {
+    const px = ctx.getImageData(offset, 25, w, h).data
+    if (!px.some((v, i) => i % 4 === 1 && v > 30)) throw Error('Empty panel ' + m.id)
+  }
+  return canvas.toDataURL('image/png').split(',')[1]
+}
+
+const fixed = process.argv.includes('--fixed')
 const study = process.argv.includes('--study')
 if (study && (process.env.COMPARE_IDS !== undefined || process.argv.includes('--west')))
   throw Error('Use --study separately from registered views')
-const include = selection()
+const include = fixed ? () => false : selection()
 const west = process.argv.includes('--west')
 const raw = process.argv.includes('--raw')
+if (fixed && (raw || west || study || process.argv.includes('--details')))
+  throw Error('Use --fixed separately from crop modes')
 if (raw && (study || west)) throw Error('Use --raw separately from --study and --west')
 const windows = measurements.filter(([id]) => include(id))
 if (raw && !windows.length) throw Error('No measurement crops for the selected plates')
-const details = raw || study || west || process.argv.includes('--details')
+const details = fixed || raw || study || west || process.argv.includes('--details')
 if (details && process.env.SITE_URL)
   throw Error('Detail renders require a local checkout. Unset SITE_URL.')
 const server = process.env.SITE_URL
@@ -83,7 +121,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
-  for (const m of study || raw ? [] : matches) {
+  for (const m of study || raw || fixed ? [] : matches) {
     if (!include(m.id)) continue
     await page.goto(url + '#1,0,0,1.72,0,0,0,-1,explore&match=' + m.id)
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -126,7 +164,19 @@ try {
       const { world } = await import('/src/world.ts')
       window.drawDetail = await world(document.querySelector('#model'))
     })
-    for (const [id, label, width, height, x, y, w, h] of raw ? [] : study ? studyCrops : crops) {
+    if (fixed) {
+      for (const m of selectedPlates()) {
+        const data = await page.evaluate(fixedPair, m)
+        const path = dir + '/' + m.id + '.png'
+        writeFileSync(path, Buffer.from(data, 'base64'))
+        console.log(path)
+      }
+    }
+    for (const [id, label, width, height, x, y, w, h] of raw || fixed
+      ? []
+      : study
+        ? studyCrops
+        : crops) {
       if (!include(id)) continue
       const m = (study ? studies : matches).find((m) => m.id === id)
       const crop = { width, height, x, y, w, h }

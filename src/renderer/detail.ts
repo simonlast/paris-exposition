@@ -6,6 +6,32 @@ import { shopOccluders } from './occluders.ts'
 // Reflection cameras see the same rows on 4 and 5.
 export const reflectedRow = (row: number) => row + 3
 
+// A mirror may trigger a pending sun shadow before the first eye pass.
+// Select eye-only LODs first so the shadow and colour use the same geometry.
+// Photo visits must neither inherit nor advance a live walk's hysteresis.
+export function eyeDetail(scene: T.Scene, layer: number) {
+  const items: { lod: T.LOD; walk: number }[] = []
+  scene.traverse((object) => {
+    const lod = object as T.LOD
+    if (!lod.isLOD || !lod.autoUpdate || !lod.layers.isEnabled(layer)) return
+    lod.autoUpdate = false
+    items.push({ lod, walk: 0 })
+  })
+  let reset = true
+  return (camera: T.PerspectiveCamera, fixed: boolean) => {
+    for (const item of items) {
+      const { lod } = item
+      if (fixed || reset) {
+        const initial = fixed ? 0 : item.walk
+        for (let i = 0; i < lod.levels.length; i++) lod.levels[i].object.visible = i === initial
+      }
+      lod.update(camera)
+      if (!fixed) item.walk = lod.getCurrentLevel()
+    }
+    reset = fixed
+  }
+}
+
 // The carved panels already share full-grid indices. Their reduced
 // topology is identical too, but their individual errors can differ.
 const grids = new WeakMap<
@@ -157,7 +183,7 @@ export function detailSet(scene: T.Scene) {
   }
   // A crop changes the effective focal length, even at constant eye distance.
   // Hysteresis avoids alternating indices at the boundary on small movements.
-  function select(eye: T.PerspectiveCamera, height: number) {
+  function select(eye: T.PerspectiveCamera, height: number, fixed = false) {
     const focal = eye.projectionMatrix.elements[5] * height * 0.5
     const forward = eye.getWorldDirection(new T.Vector3())
     const origin = eye.position.dot(forward)
@@ -175,8 +201,11 @@ export function detailSet(scene: T.Scene) {
           entry.transfer.needsUpdate = true
         }
       }
-      entry.low = px < (entry.low ? restore : 0.8)
-      entry.mesh.geometry = entry.low ? entry.coarse : entry.full
+      // Reproduce a fresh view on a registered plate, without changing
+      // which way a live walk entered the transition band.
+      const low = px < (!fixed && entry.low ? restore : 0.8)
+      if (!fixed) entry.low = low
+      entry.mesh.geometry = low ? entry.coarse : entry.full
     }
   }
   return { register, select }

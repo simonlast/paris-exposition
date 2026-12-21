@@ -41,3 +41,7 @@ On the Seine, Rol 751 constrains the pattern and brightness of broken reflection
 [Lower branches in summer](../reviews/M59-sciences.md) · The canopy outline and distribution of openings can be judged on the plates. At eye height the placement of each fork, leaf fold and vein is inferred. Separate the terminal shoots along their woody support. Preserve the physical junction when the detailed shoots retire. Test the foliage against sky, tile and a shaded wall before changing material response. The Leaf Set 024 colour experiment had little visible effect once the leaves were filtered at walking distance.
 
 The [CC0 Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) 2K PNG package provides colour, opacity, NormalGL and roughness. Run `.venv/bin/python tools/foliage.py path/to/LeafSet024_2K-PNG.zip` from the root. The importer checks the archive hash. The [surface review](../reviews/M59-sciences.md) distinguishes the measured source from response adjustments in the renderer.
+
+### Reading the trees
+
+The original views constrain crown boundaries, gaps and clear trunk height more reliably than species, individual leaves or their green hue. The [M60 walking study](../reviews/M60-doors-and-trees.md) separates changing visibility from true motion. The broadleaf scans provide material detail only. They do not identify the actual 1925 plantings. In A45587S the model leaves one large opening where smaller breaks in overlapping growth are visible. Keep that discrepancy separate from the matched general height and the shadow colour.

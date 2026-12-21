@@ -22,7 +22,9 @@ def samples(path, *, surface=False):
     archive = ZipFile(BytesIO(data))
 
     def layer(name):
-        return np.asarray(Image.open(BytesIO(archive.read("LeafSet024_2K-PNG_" + name + ".png"))))
+        return np.asarray(
+            Image.open(BytesIO(archive.read("LeafSet024_2K-PNG_" + name + ".png")))
+        )
 
     with archive:
         mask = layer("Opacity")
@@ -45,7 +47,7 @@ def samples(path, *, surface=False):
     return leaves
 
 
-def branch(leaves, rows, radius, seed):
+def branch(leaves, rows, radius, seed, *, surface=False):
     rng = Random(seed)
     u = rng.uniform
     n = 1536
@@ -55,7 +57,9 @@ def branch(leaves, rows, radius, seed):
 
     def stick(a, b, thickness):
         draw.line(
-            (*np.multiply(a, n), *np.multiply(b, n)), (80, 69, 39), width=round(n * thickness)
+            (*np.multiply(a, n), *np.multiply(b, n)),
+            (128, 128, 223) if surface else (80, 69, 39),
+            width=round(n * thickness),
         )
 
     def shoot(p, angle, r, tone):
@@ -70,9 +74,33 @@ def branch(leaves, rows, radius, seed):
         y, x = np.ogrid[:h, :w]
         side = np.tanh((x / w - 0.5) * 18)
         shade = (1.0 + side * 0.19 * sin(angle * 2.2 + seed)) * (1.12 - 0.25 * y / h)
-        px[:, :, :3] = np.clip(
-            px[:, :, :3] * [0.91 * tone, 0.865 * tone, 1.06 * tone] * shade[:, :, None], 0, 255
-        )
+        if surface:
+            # A blade rolls around its midrib and bends forward. Rotate the
+            # scanned tangent into the same frame as the coloured blade.
+            across = (
+                (px[:, :, 0] / 255 - 0.5) * 1.4
+                + side * 0.24
+                + sin(4.13 * angle + 14 * p[0]) * (1.0 - tilt)
+            )
+            along = (
+                (px[:, :, 1] / 255 - 0.5) * 1.4
+                + 0.53 * (y / h - 0.64)
+                + 0.45 * cos(3 * angle + 12 * p[1])
+            )
+            px[:, :, 0] = np.clip(
+                127.5 + 109 * (across * cos(angle) + along * sin(angle)), 0, 255
+            )
+            px[:, :, 1] = np.clip(
+                127.5 + 109 * (along * cos(angle) - across * sin(angle)), 0, 255
+            )
+        else:
+            px[:, :, :3] = np.clip(
+                px[:, :, :3]
+                * [0.89 * tone, 0.863 * tone, 1.13 * tone]
+                * shade[:, :, None],
+                0,
+                255,
+            )
         # Pillow rotates about the centre. Offset the centre so the stem
         # lands on the twig even for asymmetric blades.
         blade = Image.fromarray(px).rotate(
@@ -81,7 +109,9 @@ def branch(leaves, rows, radius, seed):
         dx, dy = (0.5 - pivot) * w, -0.5 * h + 2
         cx = n * p[0] + dx * cos(angle) - dy * sin(angle)
         cy = n * p[1] + dx * sin(angle) + dy * cos(angle)
-        tile.alpha_composite(blade, (round(cx - blade.width / 2), round(cy - blade.height / 2)))
+        tile.alpha_composite(
+            blade, (round(cx - blade.width / 2), round(cy - blade.height / 2))
+        )
 
     root = (0.503, 0.969)
     for i in range(rows):
@@ -91,20 +121,32 @@ def branch(leaves, rows, radius, seed):
         root = fork
         for sign in (-1, 1):
             a = 1.4 - 0.67 * t + u(-0.25, 0.25)
-            reach = (0.44 - radius) * sin(pi * (t * 0.88 + 0.08)) ** 0.48 * u(0.77, 1.22)
-            count = max(1, round(reach / radius * 1.82))
+            reach = (
+                (0.44 - radius) * sin(pi * (t * 0.88 + 0.08)) ** 0.48 * u(0.77, 1.22)
+            )
+            # Distinct tiers with air between them and a taper at both ends.
+            phase = t * 17.6 + seed + sign * 1.07
+            reach *= (1 + 0.40 * sin(phase)) * (1 - 0.75 * t**4)
+            reach = min(reach, 0.455 - radius - sign * (fork[0] - 0.5))
+            count = max(1, round(reach / radius * 1.87))
             pos = fork
             for j in range(count):
                 f = (j + 1) / count
+                arc = 0.11 * f * (1.0 - f) + 0.085 * f * cos(phase)
                 tip = (
-                    fork[0] + sign * min(0.425 - radius, reach * f),
-                    max(radius + 0.046, fork[1] - reach * f * cos(a) + u(-0.04, 0.04)),
+                    fork[0] + sign * reach * f,
+                    max(
+                        radius + 0.04,
+                        fork[1] - reach * f * cos(a) + arc + u(-0.027, 0.027),
+                    ),
                 )
                 stick(pos, tip, 0.0022 + 0.003 * (1 - f))
                 az = sign * a + u(-0.32, 0.32)
                 for side in (-1, 1):
                     leaf = u(0.56, 1.10) * radius
-                    q = tuple(v + (0.46 + side * 0.2) * (w - v) for v, w in zip(pos, tip))
+                    q = tuple(
+                        v + (0.46 + side * 0.2) * (w - v) for v, w in zip(pos, tip)
+                    )
                     tips.append(
                         (
                             q,

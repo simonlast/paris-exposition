@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { both } from './kit.ts'
-import { branchGeometry } from './treeGeometry.ts'
+import { branchGeometry, packCanopy } from './treeGeometry.ts'
 import sky from './crownSky.json' with { type: 'json' }
 
 // Coordinates in units of the clipped width and height. The plate
@@ -211,19 +211,9 @@ export function standards(
   bark: T.MeshStandardMaterial,
 ) {
   const crown = clippedCrown()
-  // RGB is grey before the per-instance tint. Replace three half floats
-  // with four normalized bytes including local light access. All of the
-  // standards share this buffer, even across different pots and scales.
-  const color = crown.getAttribute('color')
   const access = atob(sky.exposure)
-  if (color.count !== access.length) throw Error('Rebake the clipped crown with node tools/crownSky.mjs')
-  const packed = new Uint8Array(color.count * 4)
-  for (let i = 0; i < color.count; i++) {
-    const tone = Math.round(255 * color.getX(i))
-    packed.fill(tone, 4 * i, 4 * i + 3)
-    packed[4 * i + 3] = access.charCodeAt(i)
-  }
-  crown.setAttribute('color', new T.Uint8BufferAttribute(packed, 4, true))
+  if (packCanopy(crown, access) !== access.length)
+    throw Error('Rebake the clipped crown with node tools/crownSky.mjs')
   const stem = stock()
   return (name: string, plants: Standard[], tint?: T.Color) => {
     const heads = new T.InstancedMesh(crown, foliage, plants.length)

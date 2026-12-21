@@ -12,7 +12,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 | Photograph | Issues | Next check | Gate |
 | --- | --- | --- | --- |
-| [A47195](public/photos/full/A47195.jpg) · L’Acropole | A01–07, G01–05, H02 | Check the door wire attachment against the glass and trace panel edges | Open |
+| [A47195](public/photos/full/A47195.jpg) · L’Acropole | A01–07, G01–05, H02 | Inspect the lighter return behind the right O and trace panel edges | Open |
 | [A45530](public/photos/full/A45530.jpg) · DELZA | D01–08, G01–06, H01–06, H09 | Compare D08 across both plates and inspect the angled door seam | Open |
 | [A47154](public/photos/full/A47154.jpg) · Lina Mouton | L01–02, G01–07, D08, H02 | Inspect H4b from the side and check figure silhouettes | Open |
 | [751](public/photos/full/751.jpg) · Western quay | Q01–07, H08, H12 | Check Q03 against native face and scroll crops and Q06 against the far bank | Open |
@@ -23,13 +23,31 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M61 · Next studies
+
+- [ ] A05–A07. Test the lighter outer return at L’Acropole with both views. Protect the second O on each door, inspect fittings and identify objects before adding them.
+- [ ] F01. Split the compressed fans around the Pomone garden opening and the upper fork on approach. Preserve the walk, measured heights and the 700-triangle core limit. Recheck the loss of outline at Primavera.
+- [ ] F02. Retain the new displacement and coverage tests. Inspect the outer tips against bright sky in motion.
+- [ ] GPU. Explain the split timer overruns with paired measurements while holding the nine real walks steady. Keep the original budgets.
+
+### M60 · Door lettering, stable trees and the southern gallery
+
+[Measurements and remaining gaps](research/reviews/M60-doors-and-trees.md)
+
+- [x] A05. Make both physical wire signs read L’ACROPOLE. Inspect from the street, each door and across the glass against A47195. Preserve both different pitches.
+- [x] F02. Eliminate eye-driven branch deformation. Test all growth forms through the near and far changes with fixed framing, actual walking, normal wind and reflections.
+- [x] F01. Evaluate new scan-based branch arrangements, leaf light and canopy self-shading in all four tree crops. Assess species and silhouette separately from motion.
+- [x] Q05. Fit the terminal roof and shaft against Rol and Léon. Keep the ornament and sculpture open.
+- [x] Compare all ten images in forward, reverse and subset order with the same render settings.
+- [x] Repeat integration and performance checks. Whole frames passed, split timers remain open. Verify public navigation after deployment.
+
 ### M59 · Northwest sculpture and low foliage
 
 - [x] Q05. [Build and test the installed Sciences group](research/reviews/M59-sciences.md) with 751, IGN and reverse photographs. Keep one continuous silhouette on approach. Add registered detail and walking links.
 - [x] F01. Separate the joints below the surrounding tree crowns, shape the blades, check the retiring branches and compare the full-colour scan against the compact atlas.
 - [ ] F01. Test scanned surface slopes and roughness, then address the stiff branch transitions and folded sheets near Primavera, and the distant mass in Britain and Invalides. Keep plate, near, crosswind and reverse checks.
 - [ ] Q05. Refine the curled hoof, feather roots and underside, fit a reverse image independently, revisit the eastern groups. Check the northern lion and base.
-- [ ] 751. Reconcile the high southern terminal and return roof with both the Rol and Léon photographs before changing the station.
+- [x] 751. Reconcile the high southern terminal and return roof with both the Rol and Léon photographs before changing the station.
 - [ ] Keep measuring cold and sustained panning with all controls visible. A lower triangle count alone did not improve the river turn.
 
 ### M58 · Branching and light within the trees

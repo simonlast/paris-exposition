@@ -299,3 +299,96 @@ test('Acropole scrolls meet their rails and the rear frame rests on the stepped 
     assert.ok(seat.intersectsBox(foot.expandByScalar(1e-7)))
   }
 })
+
+test('L’ACROPOLE reads in the same direction from the street on both door leaves', () => {
+  const screen = meshes.find((m) => m.geometry.name === 'Acropole scrolls')
+  const ray = new T.Raycaster()
+  for (const right of [false, true]) {
+    // Sample the assembled wire in a common inclined lettering frame.
+    // Opposite pitches and tracking are specific to these two leaves.
+    function ink(u, v) {
+      const rise = (n) => (right ? 15 + (44 * n) / 161 : 56 - (37 * n) / 155)
+      const a = right ? 1 + 0.95 * u : 0.985 * u
+      const s = a + (right ? 0.222 : 0.181) * rise(a) * v
+      const z = acropoleZ + (right ? 0.615 + (0.577 * s) / 161 : -1.152 + (0.566 * s) / 155)
+      const y = deck(0, acropoleZ) + (right ? 1.556 : 1.548) + (rise(s) * v) / 270
+      ray.set(new T.Vector3(8, y, z), new T.Vector3(1, 0, 0))
+      return ray.intersectObject(screen).some((hit) => hit.point.x < 9)
+    }
+    // L, punctuation, A bar, C, R stem and kick, oval, P, oval, L, E.
+    for (const [u, v] of [
+      [right ? 7 : 9.5, 0.5],
+      [21.8, 0.898],
+      [32, 0.357],
+      [42.2, 0.504],
+      [59, 0.7],
+      [68.5, 0.226],
+      [76.7, 0.341],
+      [89.1, 0.634],
+      [95, 0.27],
+      [107, 0.659],
+      [111.7, 0.341],
+      [124.1, 0.634],
+      [130, 0.46],
+      [136, 0.132],
+      [145, 0.89],
+      [146, 0.497],
+      [right ? 158 : 149, right ? 0.12 : 0.13],
+    ]) {
+      assert.ok(ink(u, v), 'missing wire at ' + [right, u, v])
+    }
+    // Keep the counters open, distinguish C from O and P from R.
+    for (const [u, v] of [
+      [32, 0.57],
+      [53, 0.48],
+      [65, 0.68],
+      [83, 0.56],
+      [102, 0.23],
+      [101, 0.63],
+      [118, 0.5],
+      [146, 0.33],
+    ]) {
+      assert.ok(!ink(u, v), 'filled opening at ' + [right, u, v])
+    }
+  }
+})
+
+test('The second O and all three E tips on each door are visible from the street', () => {
+  const screen = meshes.find((m) => m.geometry.name === 'Acropole scrolls')
+  const ray = new T.Raycaster()
+  // Construction controls in mm from the bay centre and deck. These
+  // are fixed points on the reconstructed rods, not photographic picks.
+  for (const [leaf, marks] of [
+    [
+      [-744, 1585],
+      [-694, 1609],
+      [-599, 1613],
+      [-613, 1586],
+      [-601, 1558],
+    ],
+    [
+      [1011, 1613],
+      [1065, 1672],
+      [1169, 1745],
+      [1144, 1658],
+      [1167, 1581],
+    ],
+  ].entries()) {
+    for (const [x, z] of [
+      [5.68, acropoleZ],
+      [7.78, leaf ? -23.221 : -24.994],
+      [5.58, leaf ? -21.4 : -26.84],
+    ]) {
+      const eye = new T.Vector3(x, groundHeight(x, z) + 1.62, z)
+      for (const [u, v] of marks) {
+        const target = new T.Vector3(8.81, deck(0, acropoleZ) + v / 1000, acropoleZ + u / 1000)
+        ray.set(eye, target.clone().sub(eye).normalize())
+        const hit = ray.intersectObjects(meshes)[0]
+        assert.ok(
+          hit?.object === screen && hit.point.distanceTo(target) < 0.007,
+          'Obscured door stroke at ' + [u, v] + ' from ' + [x, z],
+        )
+      }
+    }
+  }
+})

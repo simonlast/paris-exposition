@@ -322,100 +322,194 @@ export function workshop(put: Put, m: Finishes) {
   }
 
   // A47195. Thin returning strokes between two straight rails at each door.
-  // Trace the inflections, leaving the reading and hidden crossings open.
+  // Read as L’ACROPOLE. Some strokes are interpretive.
   // The glass is at -319 mm. Both rails let into the sides of the rebate.
   function doorScrolls() {
     const wires: T.BufferGeometry[] = []
     function wire(p: T.Vector3[], radius: number) {
       const n = p.length === 2 ? 1 : (p.length > 5 ? 3 : 2) * (p.length - 1)
-      const curve = new T.CatmullRomCurve3(p)
+      const closed = p[0].equals(p[p.length - 1])
+      const curve = new T.CatmullRomCurve3(closed ? p.slice(0, -1) : p, closed)
       // Sample each traced interval. Equal arc lengths skip short returns
       // where a long rising stroke turns back on itself.
       curve.getUtoTmapping = (u) => u
-      const g = new T.TubeGeometry(curve, n, radius, 6, false)
+      const g = new T.TubeGeometry(curve, n, radius, 6, closed)
       const index = Array.from(g.index!.array)
       // Close the cut ends.
-      for (let j = 1; j < 5; j++) {
-        const k = n * 7
-        index.push(0, j, j + 1, k, k + j + 1, k + j)
-      }
+      if (!closed)
+        for (let j = 1; j < 5; j++) {
+          const k = n * 7
+          index.push(0, j, j + 1, k, k + j + 1, k + j)
+        }
       g.setIndex(index)
       wires.push(g)
     }
-    function leaf(
-      x: number,
-      width: number,
-      y: number,
-      u: number,
-      v: number,
-      span: number,
-      paths: number[][],
-    ) {
-      // Native X between the stiles, Y relative to the baseline at 270 px/m.
-      for (const path of paths) {
-        const p = []
-        for (let i = 0; i < path.length; i += 2)
-          p.push(new T.Vector3(x + ((path[i] - u) * width) / span, y + (v - path[i + 1]) / 270, -0.31))
-        wire(p, 0.003)
+    // The two frames rise in opposite directions. Both read left to right
+    // from the street. Their curled initials and returned final ascenders
+    // use separate plate traces. The smaller counters are reconstructed.
+    const radius = 0.0039
+    for (const right of [false, true]) {
+      const x = right ? 0.615 : -1.152
+      const width = right ? 0.577 : 0.566
+      const y = right ? 1.556 : 1.548
+      const span = right ? 161 : 155
+      const bar = (s: number) => (right ? 15 + (44 * s) / span : 56 - (37 * s) / span)
+      const point = (s: number, h: number) => new T.Vector3(x + (s * width) / span, y + h / 270, -0.31)
+      const rail = (h: (s: number) => number) =>
+        wire([point(-1, h(-1)), point(span + 1, h(span + 1))], 0.003)
+      rail(() => 0)
+      rail(bar)
+
+      // Hand-formed strokes in the sloping frame. Each pair gives a
+      // horizontal station and the fraction of local clear height.
+      function glyph(axis: number, h: number) {
+        const u = right ? 1 + axis * 0.95 : axis * 0.985
+        const s = u + (right ? 0.222 : 0.181) * bar(u) * h
+        return point(s, h * bar(s))
       }
+      function stroke(...pairs: number[]) {
+        const p = []
+        for (let i = 0; i < pairs.length; i += 2) {
+          p.push(glyph(pairs[i], pairs[i + 1]))
+        }
+        wire(p, radius)
+      }
+      // L and hanging apostrophe
+      const crest = right
+        ? [
+            [6, 0],
+            [11, 14],
+            [17, 25],
+            [25, 39],
+            [34, 47],
+            [39, 49],
+            [43, 47],
+            [45, 43],
+            [44, 39],
+            [41, 37],
+            [38, 38],
+          ]
+        : [
+            [6, 0],
+            [12, 19],
+            [19, 42],
+            [28, 64],
+            [38, 71],
+            [46, 74],
+            [50, 73],
+            [52, 69],
+            [51, 63],
+            [47, 59],
+            [42, 58],
+            [38, 60],
+          ]
+      wire(
+        crest.map(([s, h]) => point(s, h)),
+        radius,
+      )
+      wire(
+        [
+          point(7, 2.5),
+          glyph(13, right ? 0.18 : 0.083),
+          glyph(17.2, right ? 0.205 : 0.099),
+          glyph(20.4, right ? 0.26 : 0.164),
+        ],
+        radius,
+      )
+      stroke(22, 1, 21.8, 0.898, 20.6, 0.808, 18.2, 0.74)
+      // A, flat crown
+      stroke(24.4, 0, 29.7, 0.865)
+      stroke(29.45, 0.864, 33.9, 0.864)
+      stroke(33.6, 0.864, 38.7, 0)
+      stroke(26.5, 0.357, 36.7, 0.357)
+      // C
+      stroke(
+        54,
+        0.708,
+        52.8,
+        0.82,
+        49,
+        0.889,
+        45,
+        0.785,
+        42.2,
+        0.504,
+        42.8,
+        0.229,
+        44.7,
+        0.078,
+        48,
+        0,
+        51.8,
+        0.09,
+        54,
+        0.23,
+      )
+      // R
+      stroke(59, 0, 59, 1)
+      stroke(59, 0.887, 65, 0.884, 69.3, 0.83, 71.3, 0.68, 70, 0.55, 66.1, 0.46, 59, 0.439)
+      stroke(65, 0.452, 72, 0)
+      function ovalAt(c: number) {
+        stroke(
+          c,
+          0,
+          c - 2.12,
+          0.018,
+          c - 4.42,
+          0.089,
+          c - 6.3,
+          0.341,
+          c - 5.9,
+          0.64,
+          c - 3.7,
+          0.831,
+          c,
+          0.889,
+          c + 4.1,
+          0.816,
+          c + 6.1,
+          0.634,
+          c + 6.2,
+          0.323,
+          c + 4.32,
+          0.083,
+          c + 2.12,
+          0.018,
+          c,
+          0,
+        )
+      }
+      ovalAt(83)
+      // P
+      stroke(95, 0, 95, 1)
+      stroke(95, 0.89, 101, 0.884, 105.1, 0.807, 107, 0.659, 105.8, 0.514, 102.8, 0.43, 95, 0.413)
+      ovalAt(118)
+      // L and E. The L passes through the rail into a long upswept flourish.
+      const end = right ? point(155, 78) : point(150, 38)
+      wire(
+        [
+          glyph(130, 0),
+          glyph(130, 0.46),
+          glyph(130, 0.78),
+          ...(right
+            ? [glyph(130, 1), point(144.5, 63)]
+            : [point(133.5, 21.6), point(140.3, 24.5), point(145.8, 29)]),
+          end,
+        ],
+        radius,
+      )
+      stroke(130, 0.132, 136, 0.132, 137.7, 0.154)
+      stroke(141, 0, 141, 0.892)
+      stroke(141, 0.89, 150.9, 0.89)
+      stroke(141, 0.497, 148.5, 0.497)
+      // Let the foot run back out under the slanted top of the E.
+      wire([glyph(141, 0.132), point(right ? 155 : 152, right ? 6.8 : 2.55)], radius)
     }
-    leaf(-1.152, 0.566, 1.548, 451, 1275, 155, [
-      [450, 1275, 607, 1275],
-      [450, 1219, 607, 1256],
-      [
-        451, 1259, 459, 1257, 464, 1248, 469, 1234, 474, 1223, 479, 1211, 488, 1204, 497, 1201, 501,
-        1202, 503, 1205, 503, 1212, 497, 1217, 492, 1216, 489, 1214,
-      ],
-      [497, 1217, 494, 1229],
-      [
-        450, 1235, 461, 1229, 477, 1234, 483, 1244, 481, 1263, 476, 1274, 466, 1275, 462, 1272, 458,
-        1260, 456, 1258,
-      ],
-      [483, 1233, 481, 1247, 480, 1275, 482, 1281],
-      [
-        502, 1231, 492, 1239, 486, 1251, 483, 1267, 485, 1274, 493, 1275, 500, 1262, 503, 1246, 509,
-        1233,
-      ],
-      [512, 1234, 505, 1254, 500, 1275],
-      [524, 1236, 519, 1238, 515, 1242, 510, 1256, 507, 1271, 504, 1275],
-      [509, 1261, 506, 1273, 505, 1278],
-      [533, 1239, 526, 1256, 522, 1270, 517, 1275],
-      [541, 1241, 534, 1252, 531, 1262, 528, 1275],
-      [543, 1241, 550, 1253, 545, 1265, 537, 1275],
-      [561, 1245, 555, 1259, 548, 1263, 544, 1275],
-      [575, 1249, 565, 1256, 564, 1267, 561, 1275],
-      [566, 1256, 579, 1251, 591, 1250, 596, 1247, 601, 1237],
-      [584, 1251, 580, 1264, 575, 1275],
-      [606, 1257, 596, 1263, 587, 1267, 582, 1275, 594, 1274, 601, 1270],
-    ])
-    leaf(0.615, 0.577, 1.556, 931, 1272, 161, [
-      [930, 1272, 1093, 1272],
-      [930, 1257, 1093, 1213],
-      [
-        938, 1272, 947, 1251, 957, 1231, 968, 1223, 973, 1224, 976, 1228, 976, 1232, 972, 1235, 970,
-        1234,
-      ],
-      [957, 1249, 950, 1266, 953, 1269, 962, 1268, 965, 1272],
-      [976, 1244, 969, 1253, 967, 1266, 971, 1272, 976, 1271, 983, 1255, 985, 1247, 980, 1243],
-      [993, 1240, 986, 1256, 984, 1272],
-      [994, 1240, 1000, 1247, 996, 1260, 991, 1272],
-      [1018, 1233, 1011, 1244, 1002, 1265, 999, 1272],
-      [1018, 1233, 1024, 1236, 1026, 1239, 1024, 1245, 1018, 1259, 1015, 1272],
-      [1040, 1227, 1033, 1236, 1027, 1258, 1022, 1272],
-      [1046, 1225, 1039, 1239, 1036, 1253, 1031, 1263, 1027, 1265],
-      [
-        1058, 1222, 1047, 1239, 1044, 1252, 1044, 1266, 1047, 1272, 1054, 1268, 1061, 1251, 1064, 1232,
-        1062, 1226, 1056, 1223,
-      ],
-      [1086, 1194, 1079, 1204, 1071, 1217, 1066, 1227, 1059, 1254, 1057, 1272],
-      [1089, 1214, 1079, 1224, 1073, 1235, 1069, 1258, 1065, 1272],
-      [1093, 1221, 1082, 1238, 1073, 1248, 1071, 1263, 1074, 1270, 1080, 1272, 1086, 1269, 1088, 1266],
-    ])
     // Existing diagonal behind the middle case. Its identity is uncertain.
     wire([new T.Vector3(-0.034, 1.496, -1.431), new T.Vector3(0.342, 1.87, -1.431)], 0.005)
     const g = mergeGeometries(wires)
     g.name = 'Acropole scrolls'
-    put(g, bronze, 0x51463b, 0, 0, 0, 1, 1, 1)
+    put(g, bronze, 0x302923, 0, 0, 0, 1, 1, 1)
   }
 
   function display() {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { detailSet, reflectedRow } from '../src/renderer/detail.ts'
+import { detailSet, eyeDetail, folding, reflectedRow } from '../src/renderer/detail.ts'
 import { paneMasks } from '../src/renderer/paneMask.ts'
 
 function draw(scene, camera, mesh) {
@@ -168,4 +168,77 @@ test('Repeated carvings share the reduced grid but keep independent projected-er
   assert.equal(mirrorA.geometry.attributes.position, g.attributes.position)
   assert.notEqual(near.instanceMatrix, far.instanceMatrix)
   assert.notEqual(mirrorA.instanceMatrix, mirrorB.instanceMatrix)
+})
+
+test('Archive views choose fresh detail independently and preserve the walk transition', () => {
+  for (const folded of [true, false]) {
+    const scene = new T.Scene()
+    const detail = detailSet(scene)
+    const g = new T.PlaneGeometry(1, 1, 64, 60)
+    g.attributes.position.setZ(66, 0.12)
+    if (folded) {
+      g.setAttribute(
+        'color',
+        new T.BufferAttribute(new Uint8Array(3 * g.attributes.position.count), 3, true),
+      )
+      folding(g)
+    }
+    const mesh = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 1)
+    scene.add(mesh)
+    detail.register(mesh, 2, false)
+    const coarse = scene.children[1].geometry
+    const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+    function show(z, fixed) {
+      eye.position.z = z
+      detail.select(eye, 900, fixed)
+      return mesh.geometry === coarse
+    }
+    // At 125 m the projected error lies between 0.8 and 0.86 px.
+    for (const [z, low] of [
+      [200, true],
+      [60, false],
+    ]) {
+      assert.equal(show(z), low)
+      assert.equal(show(125), low)
+      assert.equal(show(125, true), false)
+      assert.equal(show(low ? 60 : 200, true), !low)
+      assert.equal(show(125, true), false)
+      assert.equal(show(125), low)
+    }
+  }
+})
+
+test('Eye detail is ready for the first shadow pass and isolated from plate visits', () => {
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera()
+  const lod = new T.LOD()
+  lod.layers.set(3)
+  lod.addLevel(new T.Object3D(), 0).addLevel(new T.Object3D(), 10, 0.1)
+  const mirror = lod.clone()
+  mirror.layers.set(4)
+  scene.add(lod, mirror)
+  scene.updateMatrixWorld()
+  const select = eyeDetail(scene, 3)
+  assert.equal(lod.autoUpdate, false)
+  assert.equal(mirror.autoUpdate, true)
+  function check(z, fixed, expected) {
+    eye.position.z = z
+    eye.updateMatrixWorld()
+    select(eye, fixed)
+    assert.equal(lod.getCurrentLevel(), expected)
+    assert.deepEqual(
+      lod.levels.map((l) => l.object.visible),
+      [!expected, !!expected],
+    )
+  }
+  check(9.5, false, 0)
+  check(11, false, 1)
+  check(9.5, false, 1)
+  check(9.5, true, 0)
+  check(11, true, 1)
+  check(9.5, true, 0)
+  check(9.5, false, 1)
+  check(8, false, 0)
+  check(11, true, 1)
+  check(9.5, false, 0)
 })

@@ -251,8 +251,7 @@ function block(
       return ([9.5, 8.9, 8.35][i - 1] - deck(0, z)) / 9.04
     }
     if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
-    if (i >= 4) return 1
-    return ([9.95, 9.2, 8.31, 7.41][i] - deck(0, z)) / 9.04
+    return ([9.95, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
   }
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
@@ -262,7 +261,7 @@ function block(
       put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
-  function pier(byDelza = false) {
+  function pier(byDelza = false, drop = 0) {
     // The first southern capital shows a longer neck above the two
     // courses in A47154. The full-width cap must remain below the crest.
     const neck = side < 0 ? 0.314 : 0
@@ -275,7 +274,17 @@ function block(
     } else put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
     put(cube, stucco, wall, 0, 4.02 - neck / 2, 0.56, 1.13, 8.08 - neck, 0.21)
     for (let k = -2; k <= 2; k++) {
-      put(column, stucco, ivory, k * 0.216, 7.167 - neck / 2, 0.641, 0.114, 1.892 - neck, 0.047)
+      put(
+        column,
+        stucco,
+        ivory,
+        k * 0.216,
+        7.167 - (neck + drop) / 2,
+        0.641,
+        0.114,
+        1.892 - neck + drop,
+        0.047,
+      )
     }
     put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
     put(crest, stucco, 0xc7b89d, 0, 8.953, 0.04, 1, 1, 1)
@@ -283,9 +292,9 @@ function block(
       if (byDelza && i < 0) put(edgeBlade, stucco, wall, 0, 3.665, 0, 1, 7.4, 1)
       else put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
       pierLamp(put, m, cube, socket, bead, i, neck)
-      put(cube, stucco, wall, i * 0.514, 3.158, 0.684, 0.062, 6.343, 0.087)
+      put(cube, stucco, wall, i * 0.514, 3.158 - drop / 2, 0.684, 0.062, 6.343 - drop, 0.087)
     }
-    put(scroll, m.relief, wall, 0, 4.953, 0.663, 0.96, 2.804, 0.87)
+    put(scroll, m.relief, wall, 0, 4.953 - drop, 0.663, 0.96, 2.804, 0.87)
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
@@ -434,12 +443,16 @@ function block(
       e = edges[long ? 1 : 3]
     // At the short southern block the fluted returns reach the pier.
     // Keep the glass on the north block out of the grooves in the stone.
-    const terminal = side < 0 && s < 0 && !long
+    const terminal = side < 0 && !long
+    const lastSouth = terminal && s > 0
+    // Seat the projecting coping inside the final shaft. Shift only the
+    // river side, extending the cross-roof to keep the same bearing.
+    const shoulder = lastSouth ? 0.16 : 0
     const returnLength = !long && (s > 0 || terminal) ? 3 : 2.862
     const y = deck(0, p.z)
-    at(p.x, y, p.z, 0, 1, side < 0 && (long || terminal) ? 0.82 : 1)
+    at(p.x, y, p.z, 0, 1, side < 0 ? 0.82 : 1)
     core(p, wall)
-    put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - 3.75)
+    put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - (lastSouth ? 0.72 : 3.75))
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
     for (const [i, station] of piers.entries()) {
       if (long !== i < 4) continue
@@ -447,10 +460,10 @@ function block(
       const scale = towerScale(z, i)
       // The roof ridge stays about 91 cm below the top of the pier.
       // Compressing this interval with the shaft lifts the last pitch.
-      at(p.x, deck(0, z) - 0.91 * (1 - scale), z, Math.PI / 2, 1, scale)
-      put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46)
-      put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46)
-      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46)
+      at(p.x - shoulder / 2, deck(0, z) - 0.91 * (1 - scale), z, Math.PI / 2, 1, scale)
+      put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46 + shoulder)
+      put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46 + shoulder)
+      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46 + shoulder)
     }
     for (const dir of both) {
       const x = p.x + dir * 2.75
@@ -474,10 +487,12 @@ function block(
           put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, -0.024, opening, 3.628, 1)
         }
         if (terminal) {
-          const z = -piers[4]
-          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, 4))
+          const z = s * piers[4]
+          at(dir < 0 ? x - shoulder : x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, 4))
         }
-        pier()
+        // Both river photographs put the outer S5 relief below the
+        // standard register. Retain the cast's size and extend the flutes.
+        pier(false, lastSouth && dir < 0 ? 0.88 : 0)
       }
       for (const k of both) {
         const z = s * (k < 0 ? a : e),
@@ -487,6 +502,9 @@ function block(
         at(x - lip, Y, z, (dir * Math.PI) / 2, 1, height)
         const step = k * s * dir
         const delzaReturn = side === 1 && long && s < 0 && k < 0
+        // At the southwest end the pier divides two solid unequal cheeks.
+        // Terminate the infill inside the 1.48 m shaft, leaving both ends fixed.
+        const run = lastSouth ? Math.abs(z - piers[4]) - 0.69 : returnLength
         // Stop the side wall behind the rearmost surface of the carving.
         const linaEnd = side === -1 && long && s > 0 && k < 0
         const linaReturn = linaEnd && dir === 1
@@ -500,10 +518,10 @@ function block(
           cube,
           stucco,
           wall,
-          step * ((returnLength + setback) / 2),
+          step * ((run + setback) / 2),
           2.036,
           -depth / 2 - inset,
-          returnLength - setback,
+          run - setback,
           4.104,
           depth,
         )
@@ -514,7 +532,7 @@ function block(
         } else if (delzaReturn && dir === 1) {
           put(foldedCheek, stucco, wall, 0, 2.293, 0, 1, 3.652, 1)
         } else
-          for (let j = 0; j < 8; j++)
+          for (let j = 0; j < 8 && j * 0.33 < run; j++)
             put(
               column,
               stucco,
@@ -526,9 +544,10 @@ function block(
               3.81,
               0.116,
             )
-        put(cube, stucco, 0xe5ddc8, step * 1.348, 0.32, -0.078, 2.714, 0.398, 0.398)
+        const base = lastSouth ? run + 0.02 : 2.714
+        put(cube, stucco, 0xe5ddc8, step * (base / 2 - 0.009), 0.32, -0.078, base, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
-        const moulding = !long && (s > 0 || terminal) && k < 0 ? 3.12 : 2.802
+        const moulding = lastSouth ? run + 0.04 : !long && (s > 0 || terminal) && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
@@ -561,9 +580,26 @@ function block(
       new T.Vector2(edge, impost),
     ]
     at(side * 11.25 - projection / 2, y, center, Math.PI / 2)
-    put(casting(face, soffit), stucco, wall, 0, 0, 0, 1, 1, 5.5 + projection)
-    put(casting(profile(0.15), profile(-0.144)), stucco, ivory, 0, 0, 0, 1, 1, 5.776 + projection)
-    put(casting(profile(-0.228), profile(-0.426)), stucco, ivory, 0, 0, 0, 1, 1, 5.621 + projection)
+    // Rol 751 shows sky immediately behind the south peak. Carry the
+    // crest on both faces above a lower solid roof, preserving the soffit.
+    const depth = 5.5 + projection
+    const recessed = side < 0 && station === portals.south
+    const stop = recessed ? galleryAt(center, side).piers[4] - 0.8 : Infinity
+    const roof = recessed ? face.map((p) => new T.Vector2(p.x, Math.min(6.28, p.y - 0.08))) : face
+    put(casting(roof, soffit), stucco, wall, 0, 0, 0, 1, 1, depth)
+    const coping = (top: T.Vector2[], bottom: T.Vector2[], extent: number, mat: number) => {
+      const shape = casting(top, bottom)
+      if (!recessed) return put(shape, stucco, mat, 0, 0, 0, 1, 1, depth + 2 * extent)
+      // Seat the two cast rims inside the backing. A small overhang
+      // at their ends also avoids coincident caps on the short returns.
+      const inset = extent ? 0.105 : 0.14
+      const span = extent ? 1 + 0.008 / edge : 1
+      for (const k of both)
+        put(shape, stucco, mat, 0, 0, (k * (depth + extent - inset)) / 2, span, 1, extent + inset)
+    }
+    if (recessed) coping(face, roof, 0, wall)
+    coping(profile(0.15), profile(-0.144), 0.138, ivory)
+    coping(profile(-0.228), profile(-0.426), 0.0605, ivory)
     const points = soffit.slice(2, -2)
     for (let j = 0; j < 3; j++) {
       const a = points[j],
@@ -700,6 +736,7 @@ function block(
       at(side * 11.25 + k * 2.75 - (k < 0 ? projection : 0), y, center, (k * Math.PI) / 2)
       const rim = profile(-0.215)
       for (const { x, y } of lampStations(rim)) {
+        if (center - k * x > stop) continue
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
         put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
@@ -728,8 +765,8 @@ export function street(scene: T.Scene, m: Finishes) {
     b.flush()
     return glass
   })
-  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum) => {
-    detail.select(camera, renderer.domElement.height)
+  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum, fixed = false) => {
+    detail.select(camera, renderer.domElement.height, fixed)
     const visible =
       Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
     outer.material.visible = camera.position.x > 14 + eastPane && frustum.intersectsBox(outer.panes)

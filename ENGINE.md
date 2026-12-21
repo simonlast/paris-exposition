@@ -139,6 +139,12 @@ Exploration uses a steady 2.4 million pixel ceiling with four coverage samples. 
 
 See [the outline diagnostic](research/registration.md) to compare saved views at two scales with mismatched controls. Run `node tools/outlines.mjs` after `npm run compare`.
 
+### Order-independent plate capture
+
+Run `COMPARE_DIR=.test/fixed node tools/compare.mjs --fixed` then `COMPARE_DIR=.test/fixed BASELINE_DIR=.test/previous-fixed node tools/outlines.mjs --fixed` against an earlier fixed capture. Omit BASELINE_DIR for the initial run. Use `COMPARE_IDS=751,A45530,A45534` to keep that exact subset and order. This mode saves the registered lens, full source scan and time-zero drawing buffer as a lossless pair, each panel 1024 pixels wide. It avoids the browser compositor and JPEG for reproducibility. Keep the normal site comparisons for visual QA.
+
+`npm run test:plate-order` starts fresh browsers, checks the captured order and requires byte-identical frames across forward, reversed and partial visits to the archive. This catches retained detail thresholds, out-of-date shadow geometry and stale shop reflections. The walk retains its own thresholds. Rerun the test and rebuild affected probes when changing sky lighting, tree coverage, reflection selection or shop geometry.
+
 ### Separating light from outline
 
 After capturing pairs, run `node tools/outlines.mjs` for full frames or add `--details` for crops. For each scale the tool compares the mean brightness of a central square to its surroundings, omitting the emulsion border. Broad uses a window one eighth of the image width, fine uses one thirty-second. For panoramic crops the window is capped at one quarter of the image height. Both average away individual grains. Ratio is the RMS contrast of the render divided by that of the photograph, expressed as a percentage. Match is signed agreement of the contrast maps, from −100 for inverted lighting to 100 for coincident shading. A ratio near 100 with little agreement suggests checking location and direction before changing exposure. These are diagnostics. Misplaced geometry, historical processing, differently lit glass and missing objects can all affect the readings.
@@ -235,7 +241,13 @@ Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and p
 
 Check the geometry signature with `node tools/aisleSky.mjs --check`. [The physical test](tests/pomoneForecourt.test.mjs) reads the samples beneath all seven chairs and across both edges of the planter, checks unshaded pavement and walks the aisle in 10 cm increments. `QA_DIR=.test/aisle node tests/motion.mjs --m5 canopy` now includes a 16.8 m sideways pass along that route with the original timing limits.
 
-### Light through a clipped canopy
+### Light through leaf cover
+
+After a recipe change use `.venv/bin/python tools/foliage.py path/to/LeafSet024_2K-PNG.zip` with the [CC0 source](https://ambientcg.com/view?id=LeafSet024). The unpacker verifies the archive digest. The two maps use identical placements and foliage only covers three quadrants. The fourth remains available for bark. The linear slope texture retains the scan orientation through the rotations and encodes roughness in blue. Suppress unresolved rolls according to texture footprint. Wind varies with world position and time. The eye controls the coverage of optional shoots, never their position.
+
+Run `node tools/crownSky.mjs` after changing the atlas or either template. The grove baker merges the main structure and finer branches per template and integrates 64 directions in each hemisphere out to 15 m. Covered pixels transmit an estimated 32% of sky light. An 8,458-byte table in template order shares the clipped crown’s normalized vertex format. It accounts for occlusion within each tree. It omits neighbouring crowns and the small optional close shoots.
+
+Run `npm run test:tree-stability` to sweep the distance input under fixed framing on three forms at four bearings. The second control freezes just the distance input for an otherwise identical perspective image. Compare motion, reversal and visible drift in `.test/treeStability/sweep.json` alongside `npm run test:canopy`. See [the study](research/reviews/M60-doors-and-trees.md) for thresholds and blind spots.
 
 The instanced crown uses a local bake in normalized crown coordinates. Run `node tools/crownSky.mjs` after changing the mesh or atlas. It traces 96 directions per hemisphere from each vertex of the shared template. Each ray checks the scanned alpha mask, the lower right wood cell and any additional layers it meets. Shadowed leaves transmit an estimated 19% per covered crossing. The lower hemisphere approximates reflected light from pale paving at one third of sky strength. These are artistic estimates in a fixed summer illumination model. They omit nearby walls, directional sky gradients, changes in aspect ratio and changing occlusion in wind.
 

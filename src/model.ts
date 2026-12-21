@@ -50,7 +50,7 @@ const westNorth = {
 }
 const westSouth = {
   edges: [portals.central.half + westAxis, ...south.edges.slice(1)],
-  piers: [12.25, 22.61, 32.81, 43.01, south.piers[4]],
+  piers: [12.25, 22.61, 32.81, 43.01, 56.56],
 }
 export function galleryAt(z: number, x: number) {
   if (x < 0) return z < 0 ? westNorth : westSouth

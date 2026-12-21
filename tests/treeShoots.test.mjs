@@ -33,7 +33,7 @@ function fixture(angle) {
   return { core, shoots, select, eye, all, scene }
 }
 
-test('Individual leaf bases and twig joints remain on their own wood during contraction', () => {
+test('Individual leaf bases and twig joints remain on their own wood through detail transitions', () => {
   for (const { geometry: g } of fixture(0.11).shoots) {
     const { position, uv, bend } = g.attributes
     const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
@@ -80,8 +80,8 @@ test('Individual leaf bases and twig joints remain on their own wood during cont
       last = center
       i = j
     }
-    // One scalar about the instance origin preserves these joins for every
-    // nonzero detail scale. No bend offset is allowed to move a rooted vertex.
+    // All parts of a shoot share the same placement. No branch anchor
+    // offset may move the vertices away from those joins.
     for (let i = 0; i < bend.count; i++) assert.equal(read(bend, i).lengthSq(), 0)
     assert.ok(roots.length > segments.length && segments.length > 0)
     for (const p of roots) assert.ok(connected(p), 'Disconnected leaf')
@@ -120,7 +120,7 @@ test('Each lower spray and replacement share a stationary pivot across the entir
         else
           assert.ok(
             read(position, k).sub(offset).applyMatrix4(m).distanceTo(pivot) < 1e-4,
-            'Unshared contraction origin',
+            'Unshared branch anchor',
           )
       }
       i++
@@ -289,5 +289,45 @@ test('Low terminal forks start separately inside the woody support', () => {
       }
     }
     wood.material.dispose()
+  }
+})
+
+test('Every upper fan with a detail transition shares its pivot with a projecting woody tip', () => {
+  for (const angle of [0.11, 2.56, 5.23]) {
+    const { core, scene } = fixture(angle)
+    const { position, bend, fromStem, uv } = core.geometry.attributes
+    const fine = scene.children.find((m) => m.count && !m.castShadow && !m.material.defines.DETAILS)
+    const detail = fine.geometry.attributes
+    assert.ok(
+      detail.color.normalized && detail.color.array instanceof Uint8Array && detail.color.itemSize === 4,
+    )
+    const tips = []
+    for (let i = 0; i < detail.position.count; i++) {
+      const offset = read(detail.bend, i)
+      // The two original side forks are shorter than the new continuation.
+      if (detail.uv.getX(i) > 0.5 && detail.uv.getY(i) < 0.5 && offset.length() > 1.4)
+        tips.push(read(detail.position, i).sub(offset))
+    }
+    let pivot
+    let fans = 0
+    for (let i = 0; i < position.count; i++) {
+      if (uv.getY(i) < 0.5) continue
+      if (uv.getY(i) < 0.54) {
+        pivot = null
+        if (read(bend, i).lengthSq() > 0) {
+          pivot = read(position, i).lerp(read(position, i + 1), 0.5)
+          assert.ok(tips.some((tip) => tip.distanceTo(pivot) < 1e-5))
+          fans++
+        }
+      }
+      for (const j of [i, i + 1]) {
+        if (pivot) {
+          assert.equal(read(fromStem, j).lengthSq(), 0)
+          assert.ok(read(position, j).sub(read(bend, j)).distanceTo(pivot) < 1e-5)
+        } else assert.equal(read(bend, j).lengthSq(), 0)
+      }
+      i++
+    }
+    assert.ok(fans > 0)
   }
 })

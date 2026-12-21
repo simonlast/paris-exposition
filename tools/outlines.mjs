@@ -13,6 +13,8 @@ const baseline = process.env.BASELINE_DIR
 const changes = {}
 const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const include = selection()
+const fixed = process.argv.includes('--fixed')
+if (fixed && process.argv.includes('--details')) throw Error('Use --fixed separately from --details')
 const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] })
 const details = process.argv.includes('--details')
 const subjects = details
@@ -31,11 +33,12 @@ try {
   const page = await browser.newPage()
   for (const { id, aspect, w: cropWidth, h: cropHeight, rect } of subjects) {
     const load = async (dir) => {
-      const jpeg = readFileSync(join(dir, id + '.jpg'), 'base64')
+      const bytes = readFileSync(join(dir, id + (fixed ? '.png' : '.jpg')), 'base64')
+      const source = 'data:image/' + (fixed ? 'png' : 'jpeg') + ';base64,' + bytes
       return page.evaluate(
-        async ({ jpeg, aspect, cropWidth, cropHeight }) => {
+        async ({ source, aspect, cropWidth, cropHeight }) => {
           const img = new Image()
-          img.src = 'data:image/jpeg;base64,' + jpeg
+          img.src = source
           await img.decode()
           const w = cropWidth ?? (img.width - 12) / 2,
             h = cropHeight ?? img.height - 25,
@@ -64,7 +67,7 @@ try {
             return { width, height, images, panel: [0, 0, w, h] }
           })
         },
-        { jpeg, aspect, cropWidth, cropHeight },
+        { source, aspect, cropWidth, cropHeight },
       )
     }
     const planes = await load(dir)

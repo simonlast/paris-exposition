@@ -1,3 +1,4 @@
+import { eyeDetail } from './renderer/detail.ts'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
@@ -117,6 +118,7 @@ export async function world(
   // A moving scene node must update its own branch before the first pass.
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
+  const selectEyeDetail = eyeDetail(scene, closeCity)
   const updateShadow = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -182,6 +184,8 @@ export async function world(
     camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
+    camera.updateMatrixWorld()
+    selectEyeDetail(camera, !!lens)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
@@ -212,7 +216,6 @@ export async function world(
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
-    camera.updateMatrixWorld()
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
@@ -222,7 +225,7 @@ export async function world(
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       water.material.uniforms.indirect.value = true
-      reflectStreet(renderer, camera, frustum)
+      reflectStreet(renderer, camera, frustum, !!lens)
       probe?.end()
       probe?.begin('windows', gl)
       for (const pane of Object.values(finishes.glass))

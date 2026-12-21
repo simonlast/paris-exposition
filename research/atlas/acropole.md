@@ -23,3 +23,9 @@ Compare counters, terminals and spacing across the entire word. Check the head a
 ### Light behind the wire
 
 A47195 separates the bright upper door light from the fine dark scrolls. The latest lighter plaster and bronze retain the wire through a wider range of reflection angles. The left upper pane still reads too dark relative to the ledge. Do not infer an exact alloy or wall colour from the plate. [A05 experiment](../reviews/M55-growth.md)
+
+### Reading the door panels
+
+Both outward-facing wire panels read **L’ACROPOLE** in the reconstruction. The [detail study](../acropole.md#door-lettering-w11) separates the reliable slopes and curls from the inferred smaller strokes, hanging marks, wire thickness and finish. The shop name also appears high above the glass. That separate lettering has different spacing. The second O on the right door crosses a dark upright in the reconstruction. The original has a lighter strip at that location, so check the case and backing before changing the lettering again.
+
+Use the snapshot names `acropoleDoors`, `acropoleLeftWire` and `acropoleRightWire` for the street view and the two individual leaves.

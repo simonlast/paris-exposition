@@ -143,7 +143,7 @@ export function checkGalleryRoof(scene) {
           return hit()?.y - y
         }
         const ridge = top(0)
-        const crest = sign > 0 ? [9.95, 9.2, 8.31, 7.41] : [10.25, 9.2, 8.31, 7.41, 7.32]
+        const crest = sign > 0 ? [9.95, 9.2, 8.31, 7.41, 7.32] : [10.25, 9.2, 8.31, 7.41, 7.32]
         const eastLevel = [null, 9.5, 8.9, 8.35][i]
         const level = side < 0 ? crest[i] : sign < 0 ? eastLevel : null
         const scale = level ? (level - y) / 9.04 : 1
@@ -190,6 +190,68 @@ export function checkGalleryRoof(scene) {
           assert.ok(Math.abs(projected - measured) < 12, `Rol 751 pier ${i} roof offset ${projected} px`)
         }
       }
+    }
+  }
+  // The far-side crown behind the southern portal is clipped by the
+  // black edge of Rol. Measure the surviving outline in both photographs.
+  ray.layers.set(2)
+  for (const [camera, halfWidth, halfHeight, controls] of [
+    [
+      rol,
+      4235,
+      3083.5,
+      [
+        [7520, 1545, 36],
+        [7630, 1554, 38],
+        [7710, 1549, 38],
+        [7800, 1557, 38],
+        [8000, 1275, 25],
+        [8110, 1257, 25],
+        [8200, 1249, 25],
+        [8270, 1266, 30],
+      ],
+    ],
+    [
+      lens('A73764X'),
+      1280,
+      949.5,
+      [
+        [1663, 806, 7],
+        [1677, 804, 7],
+        [1685, 805, 7],
+      ],
+    ],
+  ]) {
+    for (const [x, y, tolerance] of controls) {
+      for (const dy of [-tolerance, tolerance]) {
+        ray.setFromCamera(new T.Vector2(x / halfWidth - 1, 1 - (y + dy) / halfHeight), camera)
+        const p = hit()
+        assert.equal(Boolean(p && p.z > 45 && p.z < 59), dy > 0, `SW profile at ${x},${y + dy}`)
+      }
+    }
+  }
+  // The outward S5 shaft has a longer fluted neck than the inner pier.
+  // Probe the actual front surface rather than the instancing parameters.
+  for (const [height, fluted] of [
+    [4.85, true],
+    [4.55, true],
+    [4.18, false],
+    [3.94, false],
+  ]) {
+    ray.set(new T.Vector3(-17, height, 56.56), new T.Vector3(1, 0, 0))
+    const first = ray.intersectObjects(scene.children, false)[0]
+    assert.ok(first && first.point.x < -14.81)
+    assert.equal(
+      first.object.geometry.type,
+      fluted ? 'CylinderGeometry' : 'PlaneGeometry',
+      'S5 at ' + height,
+    )
+  }
+  // The eave must close against both end walls and the transverse roof.
+  for (const x of [-13.55, -12.2, -11.25, -9.2]) {
+    for (const z of [54.55, 55.74, 56.56, 57.32, 59.63, 60.34, 61.02]) {
+      ray.set(new T.Vector3(x, 12, z), new T.Vector3(0, -1, 0))
+      assert.ok(hit()?.y > 4.48, `Open SW roof at ${x},${z}`)
     }
   }
   // At Lina, the ridge should be visible between the pier and the curved coping.
