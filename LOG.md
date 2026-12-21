@@ -1801,4 +1801,8 @@ M95 · The [May account](https://cnum.cnam.fr/pgi/fpage.php?SCVIE.095/13/100/102
 
 M95 · The [release checks](research/reviews/M95.md#release-checks) passed for navigation, archive, window probes and 602 tests. One repeated Pomone visit differed by a few levels in a very small area during concurrent checks. A separate full probe run passed unchanged. A new 16.8 m cross-front walk reveals late frames as the whole avenue appears. Replayed the same test on M94 and reproduced the slowdown. Both builds miss the motion budget. Keep this route separate from the two side-case traversals and preserve the original thresholds. The remaining three ends need independent fitting. The D.I.M. evidence and camera constraints are recorded, with no change to that end in this release.
 
+## River and backdrop
+
+The new Seine, city, monuments and quay masonry are described in [the review](research/reviews/backdrop.md). The clearest gain came from colour and reflection shape in A73764X, not finer ripples. Seeds for procedural facades must use `flat` varyings, or interpolation error turns into speckle. M5 frame time is still to be measured.
+
 Ground · [Before and after](research/reviews/ground/README.md). Rotating a scanned normal map exposes any lean in the scan. Under a low sun whole tiles went dark, which looked like a colour fault. Centre the slopes on level ground before packing. Skip the faint hex samples and tile plainly once a pixel covers the pattern. Kerbs stand on the bank at y = 0 with a verge easing back, so no camera or collision moved. Frame rate on the M5 is still to be measured.
