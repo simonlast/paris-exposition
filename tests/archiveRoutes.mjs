@@ -48,7 +48,8 @@ try {
     }
     const point = (url) => new URL(url).hash.slice(1).split(',').slice(1, 3).map(Number)
     await open(base)
-    for (const m of comparisonViews) {
+    // Printed plates are opened from their orbs and the research targets.
+    for (const m of comparisonViews.filter((m) => !m.plate)) {
       await click('#archiveBtn')
       await page.fill('#query', mobile ? m.name : m.id)
       await click('.photo')
