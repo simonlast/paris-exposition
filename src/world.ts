@@ -148,7 +148,15 @@ export async function world(
   let previousHeight = 0
   let previousLight = ''
 
-  type Crop = { width: number; height: number; x: number; y: number; w: number; h: number }
+  type Crop = {
+    width: number
+    height: number
+    x: number
+    y: number
+    w: number
+    h: number
+    nativePixels?: boolean
+  }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
     if (probe) {
       probe.frame(v)
@@ -159,11 +167,16 @@ export async function world(
     // Fix the walking sample budget for the entire route. No resize while
     // moving. Allow extra pixel density for frozen comparisons and crops.
     const sweep = lens ? undefined : probe?.walkPixels
-    const ratio = Math.min(
-      devicePixelRatio,
-      sweep ? 2 : 1.5,
-      Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
-    )
+    // The offline measurement pass requests exactly one output sample
+    // per CSS pixel. Rescaling a scan invalidates its landmark coordinates.
+    const ratio =
+      lens && crop?.nativePixels
+        ? 1
+        : Math.min(
+            devicePixelRatio,
+            sweep ? 2 : 1.5,
+            Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
+          )
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h

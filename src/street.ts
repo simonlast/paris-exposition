@@ -1,3 +1,4 @@
+import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
 import { westBay, westEnd, westShallow } from './westDisplay.ts'
@@ -528,6 +529,14 @@ function block(
       acropole()
       return
     }
+    if (southEast && index === 3) {
+      put(cube, bronze, iron, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
+      if (!outer) {
+        at(x, deck(0, z), z, -Math.PI / 2)
+        dumas(put, m, cube, plane, column)
+      }
+      return
+    }
     const herbst = southEast && index === 2
     if (!herbst) room(3.72, 3.72, 0x443d36)
     if (side > 0 && !herbst) eastBay(put, m, cube, sign, index, outer)
@@ -646,7 +655,16 @@ function block(
     const returnLength = !long && (s > 0 || terminal) ? 3 : 2.862
     const y = deck(0, p.z)
     at(p.x, y, p.z, 0, 1, side < 0 || s > 0 ? 0.82 : 1)
-    core(p, wall, side > 0 && s > 0 && long ? herbstZ : undefined)
+    core(
+      p,
+      wall,
+      side > 0 && s > 0 && long
+        ? [
+            [herbstZ, 1.32],
+            [dumasZ, 1.6],
+          ]
+        : undefined,
+    )
     put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - (lastSouth ? 0.72 : 3.75))
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
     for (const [i, station] of piers.entries()) {

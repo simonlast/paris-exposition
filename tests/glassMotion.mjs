@@ -180,6 +180,19 @@ try {
       -90,
       [['fold', 747, 511, 135, 225], ...(reflectionOnly ? [['mantle', 656, 511, 185, 146]] : [])],
     ],
+    [
+      'dumas',
+      5.68,
+      25.8,
+      90,
+      [
+        ['left fabric', 388, 448, 90, 119],
+        // Separate the wire hanger and silhouette of the overlapping
+        // front bolt from the print on the tall right shoulder.
+        ['right fabric', 982, 462, 90, 119],
+        ['hanger', 958, 448, 24, 119],
+      ],
+    ],
     ['east', 18.6, -17.32, -90, [['outer', 555, 360, 118, 180]]],
     ['west', -17.42, 29.52, 90, [['quay', 541, 381, 146, 96]]],
     [
@@ -219,7 +232,7 @@ try {
       ],
     ],
   ]) {
-    if (reflectionOnly && !['acropole', 'becker'].includes(name)) continue
+    if (reflectionOnly && !['acropole', 'becker', 'dumas'].includes(name)) continue
     const initial = await shot(name, x, z, yaw)
     await shot(name + '-left', x, z, yaw - angle)
     const back = await shot(name + '-back', x, z, yaw)
@@ -259,7 +272,7 @@ try {
   assert.deepEqual(errors, [])
   for (const row of rows) {
     // The narrow, highly reflective metal control includes two bright edge pixels.
-    const limit = row.name === 'stone' ? 3 : 0.2
+    const limit = row.name === 'stone' ? 3 : row.name === 'hanger' && !reflectionOnly ? 2 : 0.2
     assert.ok(row.pctAbove10 < limit, row.name + ' discontinuity on ' + row.step)
     if (row.name === 'mullion') assert.ok(row.p999 < 14, 'Thin metal highlight shimmer')
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
@@ -268,7 +281,17 @@ try {
   const regions = reflectionOnly
     ? ['left chair', 'right chair', 'mantle']
     : ['flat', 'outer', 'quay', 'rear', 'bow', 'transom', 'entrance', 'sidelight']
-  for (const name of [...regions, 'left door', 'right door', 'left kerb', 'right kerb', 'fold'])
+  for (const name of [
+    ...regions,
+    'left door',
+    'right door',
+    'left kerb',
+    'right kerb',
+    'fold',
+    'left fabric',
+    'right fabric',
+    'hanger',
+  ])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),
       name + ' did not move',

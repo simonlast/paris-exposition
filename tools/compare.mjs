@@ -243,7 +243,10 @@ try {
               h = crop.h * scale
             canvas.style.width = w + 'px'
             canvas.style.height = h + 'px'
-            window.drawDetail(m, 0, m, crop)
+            // Horizontal lens shift moves the projection while leaving the
+            // measurement rectangle in the original plate coordinates.
+            if (m.shiftX) crop.x += m.shiftX * crop.width
+            window.drawDetail(m, 0, m, { ...crop, nativePixels: true })
             if (canvas.width !== w || canvas.height !== h)
               throw Error('Unexpected measurement resolution ' + m.id)
             return canvas.toDataURL().split(',')[1]

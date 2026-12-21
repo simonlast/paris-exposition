@@ -377,6 +377,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
+    dumas: showcase(8.18, 25.8, { exposure: 1.1, folded: smudge, fade: true }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: crossGlass(smudge, {
       x: 11.25,

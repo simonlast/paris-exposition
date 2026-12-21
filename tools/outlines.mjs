@@ -4,7 +4,7 @@ import { survey } from '../src/survey.ts'
 import { selection } from './selection.mjs'
 import { crops, cropName } from './crops.mjs'
 import { chromium } from 'playwright'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { matches } from '../src/matches.ts'
 import { lightPattern } from '../src/scoring/light.ts'
@@ -81,7 +81,10 @@ try {
       )
     }
     const planes = await load(dir)
-    if (baseline) {
+    if (baseline && surveyOnly && !existsSync(join(baseline, id + '.png'))) {
+      changes[id] = { skipped: 'No baseline for this survey camera' }
+      console.warn('No survey baseline for ' + id)
+    } else if (baseline) {
       const old = (await load(baseline))[1]
       const { width, height, images } = planes[1]
       if (old.width !== width || old.height !== height || old.images[0] !== images[0]) {

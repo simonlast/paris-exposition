@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
+import { dumas } from '../tools/studies.mjs'
 import { walkProbes } from '../src/walkProbes.ts'
 import { installProbe } from './renderProbe.mjs'
 
@@ -37,6 +38,14 @@ const routes = [
     outside: { yaw: 0 },
     plateCrop: [299, 457, 442, 377],
     walkCrop: [210, 10, 1020, 860],
+  },
+  {
+    id: 'dumas',
+    archive: dumas,
+    entry: { x: 1.57, y: 1.62, z: -5.25, yaw: 168, pitch: 0 },
+    outside: { z: -5.9 },
+    plateCrop: [285, 350, 640, 400],
+    walkCrop: [485, 290, 470, 330],
   },
   {
     id: 'lina',
@@ -83,7 +92,7 @@ async function sample(live, route, firstMs = null) {
       const c = document.createElement('canvas'),
         ctx = c.getContext('2d', { willReadFrequently: true })
       const front = walkProbes.find((s) => s.id === id).eye
-      const plate = matches.find((m) => m.id === archive)
+      const plate = typeof archive === 'object' ? archive : matches.find((m) => m.id === archive)
       function frame(p, ms = 0) {
         if (p === plate) {
           canvas.style.width = '1213px'

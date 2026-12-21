@@ -1,5 +1,6 @@
 import { honour } from './honour.ts'
 import { gant } from './gant.ts'
+import { clichy } from './clichy.ts'
 import { tourism } from './tourism.ts'
 import { corne, tamise } from './restaurants.ts'
 import { belgium } from './belgium.ts'
@@ -244,6 +245,10 @@ function pavilion(p: Place) {
   if (p.d > 20 && ref === '76') return tamise()
   if (kind === 'tourism') return tourism()
   if (ref === '46') return gant(p)
+  if (ref === '44') {
+    if (p.z < 170) group(-p.x, 0, -p.z, 0, clichy)
+    return
+  }
   if (ref === '54') return maumejean(w, d)
   if (ref === '55') return
   if (ref === '75') return belgium()

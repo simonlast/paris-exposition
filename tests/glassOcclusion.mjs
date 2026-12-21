@@ -14,7 +14,7 @@ import { deck, galleryAt, groundHeight, rad } from '../src/model.ts'
 const clear = new T.MeshStandardMaterial({ transparent: true })
 const materials = {
   opal: new T.MeshStandardMaterial(),
-  glass: { acropole: { material: clear }, becker: { material: clear } },
+  glass: { dumas: { material: clear }, acropole: { material: clear }, becker: { material: clear } },
 }
 function indexed(o) {
   o.geometry.boundsTree ??= new MeshBVH(o.geometry, { indirect: true })

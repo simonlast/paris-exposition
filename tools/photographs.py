@@ -15,7 +15,7 @@ selected.append('A47099')
 masters.add('A47099')
 masters.add('A45572S')
 selected += ['A46137S', '696']
-masters.update(['A46137S','696','A45593S','A47967S'])
+masters.update(['A46137S','696','A45593S','A47967S','A45590','A45499S'])
 items=[]
 dest=Path('public/photos')
 (dest/'full').mkdir(exist_ok=True,parents=True)

@@ -1,0 +1,133 @@
+import * as T from 'three'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { clichy } from '../src/clichy.ts'
+import { bows, gallery as g, turn, level } from '../src/clichySites.ts'
+import { flush, reliefTemplate } from '../src/kit.ts'
+import { walkable, walkStep, groundHeight, places } from '../src/model.ts'
+
+const assembly = new T.Scene()
+clichy()
+flush(assembly, new T.MeshBasicMaterial())
+assembly.updateMatrixWorld()
+const ray = new T.Raycaster()
+function first(x, y, z, dx, dy, dz) {
+  ray.ray.origin.set(x, y, z)
+  ray.ray.direction.set(dx, dy, dz).normalize()
+  return ray.intersectObjects(assembly.children, false)[0]
+}
+const near = (v, target, tol = 0.002) => assert.ok(Math.abs(v - target) < tol, `${v} vs ${target}`)
+
+test('Place Clichy keeps both bows and their angled case recesses', () => {
+  const sites = places.filter((p) => p.ref === '44')
+  assert.equal(sites.length, 2)
+  for (const { x, z } of bows) {
+    const u = x + turn / 2,
+      v = z + turn / 2
+    const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
+    near(arrival(0.69), Math.SQRT2)
+    near(arrival(3.303), Math.SQRT2)
+    near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.328)
+    assert.ok(!walkable(u, v))
+    assert.ok(walkable(u - 0.89, v + 0.89))
+    assert.ok(
+      sites.some(
+        (p) => Math.abs(p.x - p.w / 2 - x) < 0.001 && Math.abs(p.z + p.d / 2 - v - turn / 2) < 0.001,
+      ),
+    )
+  }
+})
+
+test('Every inscription stands clear of the upper cornice on its own face', () => {
+  const target = ['west', 'east', 'corner', 'front']
+  for (const face of target) {
+    const shape = reliefTemplate('clichy-' + face)
+    let count = 0
+    // Probe the projected ink throughout the full height, not just the ends.
+    for (const mesh of assembly.children.filter((m) => m.geometry === shape)) {
+      for (let i = 0; i < mesh.count; i++) {
+        const matrix = new T.Matrix4()
+        mesh.getMatrixAt(i, matrix)
+        const normal = new T.Vector3(0, 0, 1).transformDirection(matrix)
+        const samples = shape.getAttribute('position')
+        let marks = 0
+        for (let j = 0; j < samples.count; j += 4) {
+          assert.ok(Number.isFinite(samples.getX(j)))
+          if (j % 20) continue
+          const a = new T.Vector3().fromBufferAttribute(samples, j)
+          const b = new T.Vector3().fromBufferAttribute(samples, j + 1)
+          const start = a.lerp(b, 0.5).applyMatrix4(matrix).addScaledVector(normal, 0.17)
+          const hit = first(...start.toArray(), ...normal.clone().negate().toArray())
+          // Square-ended strokes can be missed exactly at the boundary.
+          if (hit?.object === mesh) marks++
+          else assert.ok(hit && hit.distance > 0.165, `${face} obstructed at ${start.toArray()}`)
+        }
+        assert.ok(marks > 4)
+        count++
+      }
+    }
+    assert.equal(count, face === 'front' || face === 'corner' ? 2 : 1)
+  }
+})
+test('Six risers at both sides, grade follows the visible treads and excludes sloped turf', () => {
+  assert.equal(g.count, 6)
+  for (const west of [true, false]) {
+    const dir = west ? 1 : -1,
+      edge = west ? g.edge : g.back,
+      z = west ? g.entry : g.exit
+    for (let j = 0; j < g.count; j++) {
+      const x = edge - dir * (g.count - j - 0.5) * g.tread
+      for (const side of [-1, 1]) {
+        const v = z + side * 0.306
+        assert.ok(walkable(x, v))
+        assert.ok(!walkable(x, z + side * (g.half + 0.352)))
+        near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
+        near(groundHeight(x, v), (j + 1) * 0.125)
+      }
+    }
+  }
+})
+test('Continuous foot route between the two streets and along the full gallery', () => {
+  const axis = 44.64
+  const v = { x: 39.31, z: g.entry }
+  for (const [X, Z] of [
+    [axis, g.entry],
+    [axis, g.north + 0.57],
+    [axis, g.south - 0.55],
+    [axis, g.exit],
+    [49.54, g.exit],
+  ]) {
+    const n = Math.ceil(Math.hypot(X - v.x, Z - v.z) / 0.061)
+    const dx = (X - v.x) / n,
+      dz = (Z - v.z) / n
+    for (let i = 0; i < n; i++) {
+      const prev = groundHeight(v.x, v.z)
+      walkStep(v, dx, dz)
+      const { x, z } = v,
+        h = groundHeight(x, z)
+      assert.ok(walkable(x, z))
+      assert.ok(Math.abs(h - prev) < 0.025)
+      if (i % 4) continue
+      const floor = first(x, h + 1.62, z, 0, -1, 0)
+      near(floor?.point.y ?? 0, h, 0.07)
+      const ceiling = first(x, h + 0.06, z, 0, 1, 0)
+      if (x > 43 && x < 45) assert.ok(ceiling && ceiling.point.y - level > 2.27)
+      if (ceiling) assert.ok(ceiling.point.y - h > 2.18)
+    }
+    near(v.x, X)
+    near(v.z, Z)
+  }
+  for (const x of [g.west, g.east]) {
+    for (const z of g.piers) {
+      assert.ok(!walkable(x, z))
+      near(first(x, 2.8, z + 0.8, 0, 0, -1).point.z - z, 0.173)
+    }
+  }
+  for (const [x, z] of [
+    [33.376, 170.287],
+    [34.098, 191.451],
+  ]) {
+    assert.ok(walkable(x, z))
+    near(groundHeight(x, z), 0)
+  }
+})

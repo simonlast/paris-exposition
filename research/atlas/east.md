@@ -16,7 +16,8 @@ The east quay in A45530 gives an arched door at N1 and divided glazing and raise
 | N7 | Two shallow windows on each side of the block, divided by the existing central pier |
 | S1, S2 | Bound volumes, then ceramic shapes |
 | S3 | Preserve both views through the Herbst room |
-| S4, S5, S6, S7 | Lighting, folded and hanging samples, luggage, mounted designs |
+| S4 | [Dumas](dumas.md) trial through both faces. Shop number documented, bay provisional |
+| S5, S6, S7 | Folded and hanging samples, luggage, mounted designs |
 | Seven returns | N from centre outwards after DELZA, table, mounted designs, luggage. S from centre outwards, Tétard, vessels, volumes, lamps |
 
 The [initial displays](../../src/eastStock.ts) occupied 32 faces, counting each pair of shallow lights as one. The first trial repeated flat, empty mounts. The second added stepped, palm and lozenge inlays, ten off-centre glazed doors and mounted pulls. The final adjustments seat the lock plates visibly, extend the rear facing down to the floor, clear coincident strap edges and use smaller round ceramics in the unusually narrow S2 avenue display. Its main vessel had been squeezed twice, across the whole bay and again by the door. Its height divided by its installed width falls from 3.56 to 2.29.

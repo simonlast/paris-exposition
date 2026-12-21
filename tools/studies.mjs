@@ -85,6 +85,39 @@ export const tetard = {
   shift: 0.31724345,
   aspect: 2000 / 1491,
 }
+// Maciet 309-20-34. Private validation, without redistributing the source.
+// The verticals fit the door. Use a horizontal crop offset of 0.035079
+// frame widths in the original scan when comparing the outer stone edges.
+export const dumas = {
+  id: 'MAD-Dumas',
+  shiftX: 0.035079,
+  x: 1.57,
+  z: 26.94859,
+  y: 1.62,
+  eye: 1.66654,
+  yaw: 79.775919,
+  pitch: 0,
+  roll: 0,
+  fov: 29.82597,
+  shift: 0.0478968,
+  aspect: 2000 / 1734,
+}
+
+// Independent southern view along both bows. The terrace camera alone
+// cannot resolve the relative spacing of the windows.
+export const clichySouth = {
+  id: 'A45499S',
+  x: 34.098,
+  z: 191.451,
+  y: 1.62,
+  eye: 1.514,
+  yaw: 9.583,
+  pitch: -0.024,
+  roll: 0,
+  fov: 40.807,
+  shift: 0.1486,
+  aspect: 2560 / 1900,
+}
 export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1780, 1440, 1]]
 // A47136S. Rear tower and main entrance constrained by the same lens.
 // Conservatively keep this as a study until the surrounding avenue is fitted.
@@ -93,4 +126,6 @@ for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
 studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
-export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst, tetard]
+studyMeasurements.push([dumas.id, 'shop', 2000, 1734, 0, 0, 2000, 1734, 1])
+studyMeasurements.push([clichySouth.id, 'gallery', 2560, 1900, 0, 0, 2560, 1900, 1])
+export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst, tetard, dumas, clichySouth]

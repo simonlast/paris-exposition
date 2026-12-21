@@ -2,6 +2,39 @@ import type { Target } from './future'
 
 export const southSources: Target[] = [
   {
+    id: 'A45590',
+    title: 'Place Clichy · Windows and west terrace',
+    kind: 'Period photograph',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45590.jpg',
+    credit: 'Roger Dumas, 22 June 1925 · Musée départemental Albert-Kahn',
+    locator: 'A45590 · Northern pavilion and covered walk',
+    question:
+      'Follow the faceted display to the foot of the stairs. How far behind it is the roof of Pomone?',
+    related: 'A47152S',
+    preview: 'photos/A45590.jpg',
+    full: 'photos/full/A45590.jpg',
+    size: '2560 × 1900',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    id: 'A45499S',
+    title: 'Place Clichy · Both storefronts from the south',
+    kind: 'Period photograph',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillons_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45499S.jpg',
+    credit: 'Roger Dumas, 18 June 1925 · Musée départemental Albert-Kahn',
+    locator: 'A45499S · South window and gallery',
+    question: 'Do the urn, return and second display agree with the spacing seen from the terrace?',
+    related: 'A47152S',
+    preview: 'photos/A45499S.jpg',
+    full: 'photos/full/A45499S.jpg',
+    size: '2560 × 1900',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
     id: 'A47967S',
     title: 'Pavillon du Gant · Avenue windows',
     kind: 'Period photograph',

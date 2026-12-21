@@ -1,3 +1,11 @@
+import {
+  bows,
+  width as bowWidth,
+  depth as bowDepth,
+  turn as chamfer,
+  inClichy,
+  clichyHeight,
+} from './clichySites.ts'
 import { inLambert } from './lambertSites.ts'
 import {
   station,
@@ -85,7 +93,11 @@ export const places = plan.map((p) => {
   if (p.kind === 'honour') return { ...p, x: 1.44, z: -181.1, w: 70.2, d: 35.6, h: 12.2 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
-  // Four views of the Pavillon du Gant. Retain the original plan separately.
+  // Keep the original plan separately from the measured display positions.
+  if (p.ref === '44') {
+    const bow = bows[p.z < 170 ? 0 : 1]
+    return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
+  }
   if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return p
   const { edges } = galleryAt(p.z, p.x)
@@ -251,6 +263,8 @@ export const pomoneArcade = {
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  const terrace = clichyHeight(x, z)
+  if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
@@ -424,7 +438,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 export function walkable(x: number, z: number) {
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (inLambert(x, z) || hitsBritishForecourt(x, z) || hitsPomoneGarden(x, z) || hitsPrimavera(x, z))
+  if (
+    inClichy(x, z) ||
+    inLambert(x, z) ||
+    hitsBritishForecourt(x, z) ||
+    hitsPomoneGarden(x, z) ||
+    hitsPrimavera(x, z)
+  )
     return false
   if (
     x < -834 ||
@@ -513,7 +533,9 @@ export function walkable(x: number, z: number) {
   const dx = Math.abs(ax - 11.25)
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
-  return !places.some((p) => inside(p, x, z))
+  // The two clickable map footprints on plot 44 have a shared, traversable
+  // gallery. Its collision was already tested at the start of the walk.
+  return !places.some((p) => p.ref !== '44' && inside(p, x, z))
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.

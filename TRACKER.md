@@ -42,6 +42,13 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Avoid river captures hidden by the upper banks. Keep the first visible surface and every shop reflection. Warm plain shadow casters before the walk.
 - [ ] Finish investigating the main avenue, city startup and reverse DELZA timing. The improvement on the three approach routes does not settle these earlier failures.
 
+### M91 · [Place Clichy and Dumas](research/reviews/M91.md)
+
+- [x] Open the first terrace and covered walk on plot 44, fit A45590 and retain A45499S as an independent check on the second bow. Keep nearly identical images in the atlas.
+- [x] Replace one generic bridge display with Dumas, including the angled glazing, physical letters, stands, draped textiles and grille. Retain a separate measurement camera and two test patches for reflection stability.
+- [ ] Resolve the lamp offset and tenant location with independent evidence. Review the textiles and small lettering at arm’s length.
+- [ ] Refine the terrace displays, garden sculpture and background beyond the gallery, then check the reverse angle A45571X.
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.
