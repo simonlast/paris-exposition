@@ -59,13 +59,28 @@ async function checkTransfer(site) {
 }
 
 async function checkBuild(site) {
-  const page = await browser.newPage()
+  // Keep the first real WebGL frame, but avoid continuously rendering water
+  // in software while the CI browser is checking cache and transfer bytes.
+  const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
+  const page = await browser.newPage(options)
   page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
+  page.on('response', (r) => {
+    if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
+  })
   const workers = []
   page.on('worker', (w) => workers.push(w.url()))
   async function start() {
+    const started = Date.now()
     await page.goto(site)
-    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    await page.waitForFunction(() => {
+      const load = document.querySelector('#load')
+      return load?.hidden || load?.textContent.includes('Unable to start 3D')
+    })
+    assert.equal(await page.locator('#load').getAttribute('hidden'), '', 'Exhibition failed to start')
+    console.log('Exhibition ready in', Date.now() - started, 'ms')
     return page.evaluate(
       () =>
         performance.getEntriesByType('resource').find((r) => r.name.includes('cast.worker-'))
@@ -75,13 +90,15 @@ async function checkBuild(site) {
   const cold = await start()
   await page.goto('about:blank')
   const warm = await start()
+  assert.deepEqual(errors, [])
   assert.equal(workers.length, 2)
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
   assert.ok(cold > 0)
   assert.equal(warm, 0)
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
-  const failure = await browser.newPage()
+  await page.close()
+  const failure = await browser.newPage(options)
   let intercepted = false
   await failure.route('**/cast.worker-*.js', (r) => {
     intercepted = true
