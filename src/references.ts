@@ -140,6 +140,11 @@ export function credit(p: Photo) {
     : ''
   return `<small class="credit">${escape(p.author || '')} · ${escape(p.date || '')} · ${p.id}<br>${institution}<br>${p.museum ? link(p.museum, bnf ? 'Gallica record' : 'Museum record') + ' · ' : ''}${link(p.url, 'Wikimedia Commons')} · ${terms}${scan}</small>`
 }
+// A printed sheet stays credited beside its crop.
+export function plateSource(m: Match, label: string) {
+  const t = m.plate && future.find((v) => v.id === m.id)
+  return t ? link(t.source, label).replace('<a', `<a title="${escape(t.credit)}"`) : escape(label)
+}
 export function photoDialog(
   p: Photo,
   go: (i: number) => void,
@@ -182,7 +187,7 @@ function targetRow(t: Target) {
     <button data-related="${escape(t.related)}">Related view · ${escape(t.related)}</button></div></div></article>`
 }
 
-export function archive(data: Records, open: (p: Photo) => void) {
+export function archive(data: Records, open: (p: Photo) => void, align: (m: Match) => void) {
   const gallery = data.images
     .filter((p) => p.license)
     .sort(
@@ -255,7 +260,9 @@ export function archive(data: Records, open: (p: Photo) => void) {
       .querySelectorAll<HTMLButtonElement>('[data-related]')
       .forEach((b) => {
         const photo = gallery.find((p) => p.id === b.dataset.related)
+        const plate = findMatch(b.dataset.related!)
         if (photo) b.onclick = () => open(photo)
+        else if (plate) b.onclick = () => align(plate)
       })
     el('pages').innerHTML =
       hits.length > 24
@@ -304,32 +311,4 @@ export function archive(data: Records, open: (p: Photo) => void) {
       display()
     },
   }
-}
-
-// A source sheet can document a shop before we have a measured camera.
-export function showSheet(t: Target) {
-  const box = el<HTMLDialogElement>('lightbox')
-  // Set the crop before loading. A cached image can decode before its
-  // load event runs, exposing the top left of the sheet for a frame.
-  const image = document.createElement('img')
-  image.alt = t.title
-  if (t.detail) {
-    const [x, y, w, h, width] = t.detail
-    const frame = document.createElement('div')
-    frame.className = 'shop-detail'
-    frame.style.aspectRatio = w + '/' + h
-    frame.style.width = `min(92vw,${Math.min(870, w * 1.8)}px,${(60 * w) / h}dvh)`
-    image.style.width = (width * 100) / w + '%'
-    image.style.left = (-x * 100) / w + '%'
-    image.style.top = (-y * 100) / h + '%'
-    frame.append(image)
-    box.replaceChildren(frame)
-  } else box.replaceChildren(image)
-  image.src = t.full!
-  box.insertAdjacentHTML(
-    'beforeend',
-    `${button('closePhoto', 'Close photograph', 'X')}<section><h3>${escape(t.title)}${t.detail ? ' · Detail' : ''}</h3><div class="credit">${escape(t.credit)}<br>${link(t.full!, t.size!)} · ${link(t.source, 'Archive')} · ${link(t.licenseUrl!, t.license!)}</div></section>`,
-  )
-  el('closePhoto').onclick = () => box.close()
-  box.showModal()
 }

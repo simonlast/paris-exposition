@@ -1,7 +1,8 @@
 import './comparisons.css'
 import { survey } from './survey.ts'
+import { plateSource } from './references'
 import { button, icon, el } from './icons'
-import { matches, comparisonViews as order, type Match } from './matches'
+import { matches, comparisonViews as order, photoPath, type Match } from './matches'
 import type { world } from './world'
 
 type Draw = Awaited<ReturnType<typeof world>>
@@ -28,7 +29,7 @@ export function comparisons(
  <dialog id="inspection" aria-labelledby="inspectTitle">
  <div class="inspectBar"><span id="inspectIndex"></span><h2 id="inspectTitle"></h2><div>${button('inspectShare', 'Copy comparison link', 'Share2')}${button('inspectClose', 'Close viewer', 'X')}</div></div>
  <span id="inspectNotice" role="status" hidden></span>
- <div id="twin"><div><span>Photograph</span><div class="frame"><img id="scanDetail" alt=""></div></div><div><span id="detailScope">Reconstruction</span><div class="frame"><canvas id="simDetail"></canvas></div></div></div>
+ <div id="twin"><div><span id="scanSource"></span><div class="frame"><img id="scanDetail" alt=""></div></div><div><span id="detailScope">Reconstruction</span><div class="frame"><canvas id="simDetail"></canvas></div></div></div>
  <div class="inspectBar controls">
  <div>${button('inspectPrev', 'Previous pair', 'ChevronLeft')}${button('inspectNext', 'Next pair', 'ChevronRight')}</div>
  <div>${button('smaller', 'Zoom out', 'Minus')}<button id="fitPair" title="Reset zoom"></button>${button('larger', 'Zoom in', 'Plus')}</div>
@@ -60,7 +61,7 @@ export function comparisons(
     }
     const item = document.createElement('article')
     item.innerHTML = `<div class="cardTitle"><small>${number(i)}</small><h3>${label(m)}</h3><small>${m.id}</small></div>
-  <button class="pairThumb" aria-label="Enlarge ${label(m)}" style="--ratio:${m.aspect}"><img loading="lazy" alt="${label(m)} in 1925" src="./photos/${m.id}.jpg"><span><em>Rendering…</em><canvas hidden></canvas></span></button>
+  <button class="pairThumb" aria-label="Enlarge ${label(m)}" style="--ratio:${m.aspect}"><img loading="lazy" alt="${label(m)} in 1925" src="${photoPath(m)}"><span><em>Rendering…</em><canvas hidden></canvas></span></button>
   <div class="cardActions">${m.scope ? '<small>' + m.scope + '</small>' : score(m)}<button>${m.flight ? 'Fly to view' : 'Go to view'} ${icon('ArrowUpRight', 17)}</button></div>`
     item.querySelector('button')!.onclick = () => show(i)
     item.querySelector<HTMLButtonElement>('.cardActions button')!.onclick = () => enter(m)
@@ -101,7 +102,8 @@ export function comparisons(
     el('inspectIndex').textContent = number(index) + ' / ' + order.length
     el('detailScope').textContent = m.scope || 'Reconstruction'
     scan.alt = label(m) + ' in 1925'
-    scan.src = './photos/full/' + m.id + '.jpg'
+    scan.src = photoPath(m, true)
+    el('scanSource').innerHTML = m.plate ? 'Photograph · ' + plateSource(m, m.plate) : 'Photograph'
     if (!dialog.open) dialog.showModal()
     update(1)
     size()
