@@ -104,15 +104,28 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Add [plot 54](research/atlas/maumejean.md) to the future sources. Reconstruct the main envelope, lights and open quay beneath.
 - [x] Review all ten fixed pairs, local crops and walking images. [Measurements and independent critiques](research/reviews/M76.md).
 - [x] Record final M5 costs. The instrumented scene, contact, pass sum and city startup missed budget.
-- [ ] Confirm public links and live departures.
+- [x] [Verified f971eea75537](https://github.com/simonlast/paris-exposition/actions/runs/50814039731) · 43 live links, both comparison layouts and 20 archive departures.
 
 ### M77 · Pomone garden returns, bridge and startup
 
-- [ ] P09. Check both walls where the shell centres turn dark. Measure the repeat independently before sharing a chart. Sweep the corner in sun and shade.
-- [ ] P09. Fit the left aperture, lettering and setback jointly against the June pair and September.
-- [ ] P06. Localize the regression around the opening. Separate the line of sight through the gallery from the far building.
-- [ ] Q03. Refit the broad bronze edge below the ship against b2 and c10. Preserve oar registration and contacts.
-- [ ] Separate city startup cost from street assembly. Measure allocations and time through first usable frame. Check every optimization against all ten fixed renders.
+- [x] P09. Check both walls where the shell centres turn dark. Measure the repeat independently before sharing a chart. Sweep the corner in sun and shade.
+- [x] P09. Fit the left aperture, lettering and setback jointly against the June pair and September.
+- [x] P06. Localize the regression around the opening. Separate the line of sight through the gallery from the far building.
+- [x] Q03. Refit the broad bronze edge below the ship against b2 and c10. Preserve oar registration and contacts.
+- [x] Measure street assembly separately from city startup in fresh browsers and check the ten fixed renders. [Timing and critique](research/reviews/M77.md).
+- [ ] Keep first usable frame, city allocations and intermittent avenue stalls open. Two of six repeat traversals missed the budget.
+
+[Dining room](research/reviews/M77-dining.md) · [Painted returns](research/reviews/M77-turns.md) · [Bridge lip](research/bridge-survey/cartouche/apron.md)
+- [x] Record A45572S in Future comparisons. Check the archive search, credit, source, full scan and checksum.
+- [ ] Record final costs, check the deployment and verify each shared camera on Pages.
+
+### M78 · Next checks
+
+- [ ] P09. Look at the dining glazing from both ends. Verify the actual sky and building reflection in the plane of the pane. Check the upper dots and the lettering against both exposures.
+- [ ] P06. Reconcile [2.20 m clear passage](research/atlas/pomone.md#cadé-and-the-garden-gallery) with both obliques, bench, pier flank and window. Check the five grooves and rounded soffit.
+- [ ] P06. Measure the segmented fitting against the hard jamb and soffit edge. Investigate the separate bright stripes at the first case. Check October visibility before changing the header.
+- [ ] Q03. Refine the open curls against the fan, knot under the oars and ridges near their roots. Resolve the pale triangular gap.
+- [ ] Test alternatives to per-instance transform allocation in the city. Keep cold and repeated construction measurements separate.
 
 ### Continuing studies
 

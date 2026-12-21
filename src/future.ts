@@ -133,6 +133,35 @@ export const future: Target[] = [
     size: '2560 × 1900',
   },
   {
+    id: 'Cade-577',
+    title: 'Galerie des Boutiques · two bays',
+    kind: 'Period photograph',
+    credit: 'Paul Cadé · La Construction moderne · 6 September 1925',
+    source:
+      'https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_049192536pavillongalerieslafayette_compressed.pdf#page=1',
+    locator: 'pp. 577–578 · Cité de l’architecture et du patrimoine',
+    question:
+      'Check the 2.20 m clear aisle, round returns, floral screens, planters and deep red grooves against the June garden view.',
+    related: 'A45587S',
+  },
+  {
+    id: 'A45572S',
+    title: 'La Maîtrise · Galerie des Boutiques Françaises',
+    kind: 'Period photograph',
+    credit: 'Roger Dumas · Musée départemental Albert-Kahn · 22 June 1925',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Galeries_Lafayette%2C_dit_Pavillon_La_Ma%C3%AEtrise_et_galerie_des_Boutiques_Fran%C3%A7aises_-_A45572S.jpg',
+    locator: 'A45572S · x866–911, y1142–1278',
+    question:
+      'Compare the rows of pale units on red beyond the end pier with the two June views from Pomone. Are these repeated fittings?',
+    related: 'A45587S',
+    preview: './photos/A45572S.jpg',
+    full: './photos/full/A45572S.jpg',
+    size: '2560 × 1900',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
     id: 'A47099',
     title: 'Galerie des boutiques françaises · Gare des Invalides',
     kind: 'Period photograph',

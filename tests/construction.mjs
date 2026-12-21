@@ -10,6 +10,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 // Timed runs must never pay for browser sampling. With --profile, record
 // one fresh build for Chrome's Performance panel instead of reporting budgets.
 const profile = process.argv.includes('--profile')
+const dir = process.env.QA_DIR || '.test'
 
 async function trace(page) {
   const cdp = await page.context().newCDPSession(page)
@@ -18,7 +19,6 @@ async function trace(page) {
   await cdp.send('Profiler.start')
   return async () => {
     const { profile } = await cdp.send('Profiler.stop')
-    const dir = process.env.QA_DIR || '.test'
     const path = dir + '/construction.cpuprofile'
     await mkdir(dir, { recursive: true })
     await writeFile(path, JSON.stringify(profile))
@@ -133,7 +133,16 @@ try {
     rows[key] = { median: +p50.toFixed(2), max: +max.toFixed(2) }
   }
   assert.ok(rows.city && rows.street && rows['city / bridge'] && rows['street / quay'])
-  if (!profile) console.table(rows)
+  if (!profile) {
+    console.table(rows)
+    // Preserve the individual runs. The sum of component medians can
+    // hide a slow cold load or imply a speedup that no load achieved.
+    await mkdir(dir, { recursive: true })
+    await writeFile(
+      dir + '/construction.json',
+      JSON.stringify({ browser: browser.version(), unit: 'ms', rows, samples }, null, 2),
+    )
+  }
 } finally {
   await browser.close()
   await server.close()

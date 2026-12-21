@@ -7,6 +7,10 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  gardenWindow: '0,28.2,122.8,1.62,45,14,0,52,explore',
+  gardenGlass: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,5,0.1,0.595',
+  gardenAngle: '0,33,131,1.62,10,17,0,52,explore',
+  gardenOpening: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,6,0.727,0.69',
   linaCheek: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,4,0.697,0.632',
   linaFlutes: '0,-4.3,8.5,1.62,-109,7,0,-1,explore',
   salonPaint: '0,39.1,125.8,1.62,-9,26,0,52,explore',

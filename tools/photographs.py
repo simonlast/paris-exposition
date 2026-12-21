@@ -13,6 +13,7 @@ selected.append('A45588S')
 masters.add('A45588S')
 selected.append('A47099')
 masters.add('A47099')
+masters.add('A45572S')
 items=[]
 dest=Path('public/photos')
 (dest/'full').mkdir(exist_ok=True,parents=True)

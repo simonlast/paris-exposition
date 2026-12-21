@@ -29,6 +29,17 @@ export function bevel(w: number, h: number, d: number, edge: number) {
   return box
 }
 
+// Keep the long component and index loops independent of attribute
+// lookups. Each sees only the source and destination typed arrays.
+function packNormals(src: Float32Array, dst: T.TypedArray, offset: number) {
+  // Unit vectors stay in [-1,1]. Quantize once after all transforms.
+  for (let i = 0; i < src.length; i++) dst[offset + i] = Math.round(src[i] * 32767)
+}
+
+function appendIndices(src: T.TypedArray, dst: T.TypedArray, offset: number, vertex: number) {
+  for (let i = 0; i < src.length; i++) dst[offset + i] = src[i] + vertex
+}
+
 export class Masonry {
   parts: T.BufferGeometry[] = []
   add(g: T.BufferGeometry, shade = 1) {
@@ -123,14 +134,12 @@ export class Masonry {
         )
           throw Error('Unexpected stone attribute ' + name)
         const offset = vertex * src.itemSize
-        if (name === 'normal') {
-          // Unit vectors stay in [-1,1]. Quantize once after all transforms.
-          for (let i = 0; i < src.array.length; i++)
-            dst.array[offset + i] = Math.round(src.array[i] * 32767)
-        } else dst.array.set(src.array, offset)
+        if (name === 'normal') packNormals(src.array, dst.array, offset)
+        else dst.array.set(src.array, offset)
       }
       const indices = g.index!.array
-      for (let i = 0; i < indices.length; i++) index.array[cursor++] = indices[i] + vertex
+      appendIndices(indices, index.array, cursor, vertex)
+      cursor += indices.length
       vertex += g.attributes.position.count
     }
     for (const name of Object.keys(this.parts[0].attributes)) geometry.setAttribute(name, buffers[name])

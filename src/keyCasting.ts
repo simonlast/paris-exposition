@@ -25,7 +25,7 @@ function casting() {
     colors.push(tone.r, tone.g, tone.b)
     return i
   }
-  function loft(rows: Site[][], c: number) {
+  function loft(rows: Site[][], c: number, convexEnds = false) {
     const sides = rows[0].length
     let start = vertices.length / 3
     for (const row of rows) {
@@ -39,14 +39,26 @@ function casting() {
       start = next
     }
     for (const end of [0, rows.length - 1]) {
+      const first = start - (rows.length - 1 - end) * sides
+      if (convexEnds) {
+        // The six-sided leaves have planar, convex ends. Alternating
+        // diagonals close them without introducing a centre vertex.
+        for (const [a, b, d] of [
+          [0, 1, 5],
+          [1, 4, 5],
+          [1, 2, 4],
+          [2, 3, 4],
+        ])
+          indices.push(first + a, first + (end ? b : d), first + (end ? d : b))
+        continue
+      }
       const pts = rows[end],
         center: Site = [0, 0, 0]
       for (const p of pts) for (let i = 0; i < 3; i++) center[i] += p[i] / sides
-      const a = vertex(center, c),
-        base = start - (rows.length - 1 - end) * sides
+      const a = vertex(center, c)
       for (let i = 0; i < sides; i++) {
-        const p = base + i,
-          q = base + ((i + 1) % sides)
+        const p = first + i,
+          q = first + ((i + 1) % sides)
         indices.push(a, end ? p : q, end ? q : p)
       }
     }
@@ -154,7 +166,7 @@ function mount({ sweep, panel, loft }: Studio) {
       [z - s * 0.014, 1.495, 0.5, 0.085, 0.108],
       [z + s * 0.026, 1.326, 0.55, 0.113, 0.191],
       [z - s * 0.04, 1.183, 0.601, 0.139, 0.21],
-      [z - s * 0.157, 1.057, 0.662, 0.115, 0.194],
+      [z - s * 0.174, 1.057, 0.662, 0.122, 0.194],
     ]
     for (let i = 0; i <= 20; i++) {
       const a = 2.71 + (i * PI) / 10,
@@ -163,8 +175,8 @@ function mount({ sweep, panel, loft }: Studio) {
         z + s * r * cos(a),
         y + r * sin(a),
         w - 0.141 - 0.051 * (1 - i / 20),
-        0.077 - 0.00196 * i,
-        0.191 - 0.003 * i,
+        0.077 - 0.00196 * i + 0.024 * sin(PI * Math.min(1, i / 14)),
+        0.204 - 0.00365 * i,
       ])
     }
     sweep(roll, bronze, 10)
@@ -175,9 +187,9 @@ function mount({ sweep, panel, loft }: Studio) {
         .slice(0, 16)
         .map(([u, h, d, r], i): Knot => [
           u - s * 0.029,
-          h + 0.012,
-          d + (i === 0 || i === 15 ? 0.105 : 0.148),
-          r * (i === 0 || i === 15 ? 0.26 : 0.61),
+          h + 0.01,
+          d + (i === 0 || i === 15 ? 0.118 : 0.189),
+          r * (i === 0 || i === 15 ? 0.34 : 0.495),
           0.048,
         ]),
       edge,
@@ -188,8 +200,8 @@ function mount({ sweep, panel, loft }: Studio) {
         [z - s * 0.073, 1.427, 0.593, 0.138, 0.134],
         [z - s * 0.087, 1.249, 0.603, 0.163, 0.125],
         [z - s * 0.227, 1.106, 0.639, 0.158, 0.152],
-        [z - s * 0.287, 0.97, 0.648, 0.121, 0.145],
-        [z - s * 0.223, 0.838, 0.647, 0.068, 0.092],
+        [z - s * 0.287, 0.97, 0.648, 0.163, 0.157],
+        [z - s * 0.226, 0.807, 0.647, 0.089, 0.098],
       ],
       bronze,
       7,
@@ -269,35 +281,65 @@ function mount({ sweep, panel, loft }: Studio) {
     bronze,
     10,
   )
-  // Folded bronze lip under the seven blades. Oblique b2 shows
-  // separate uneven folds turning towards the centre of the apron.
-  for (const s of [-1, 1]) {
-    const turn = (u: number) => 2.226 + s * u
+  // The bronze apron turns up towards both ends. Unequal notches under
+  // the oars, then a curling edge under the stern, appear in b2 and c10.
+  // Station, upper edge, lower edge, depth at the lip, roll advance.
+  const lip = [
+    [1.618, 1.124, 0.984, 0.722, 0.027],
+    [1.678, 1.097, 0.987, 0.764, 0.036],
+    [1.735, 1.07, 0.921, 0.811, 0.035],
+    [1.818, 1.038, 0.89, 0.817, 0.062],
+    [1.911, 1.024, 0.856, 0.818, 0.042],
+    [2.06, 1.014, 0.841, 0.84, 0.039],
+    [2.11, 0.966, 0.887, 0.81, 0.024],
+    [2.202, 1.001, 0.838, 0.835, 0.051],
+    [2.286, 0.991, 0.76, 0.818, 0.068],
+    [2.318, 0.986, 0.837, 0.814, 0.039],
+    [2.385, 1.024, 0.815, 0.833, 0.066],
+    [2.472, 1.014, 0.849, 0.807, 0.047],
+    [2.578, 1.04, 0.824, 0.792, 0.038],
+    [2.678, 1.104, 0.921, 0.766, 0.05],
+    [2.753, 1.126, 0.957, 0.79, 0.081],
+    [2.803, 1.156, 0.998, 0.813, 0.097],
+    [2.888, 1.127, 1.013, 0.726, 0.057],
+    [2.943, 1.082, 1.036, 0.663, 0.036],
+  ]
+  loft(
+    lip.map(([z, top, bottom, d, r]): Site[] => {
+      const h = top - bottom
+      return [
+        [z, top, 0.603],
+        [z, top - 0.012, d - 0.008],
+        [z, bottom + 0.61 * h, d],
+        [z, bottom + 0.37 * h, d + r],
+        [z, bottom + 0.09 * h, d + 0.52 * r],
+        [z, bottom, d - 0.053],
+        [z, bottom + 0.26 * h, 0.593],
+      ]
+    }),
+    bronze,
+  )
+  // Broken edges roll over small recessed mouths. The hidden
+  // backs sink into the swept lip rather than end on the surface.
+  for (const [z, y, w, s] of [
+    [1.842, 0.921, 0.828, 0.81],
+    [2.046, 0.863, 0.822, 1.11],
+    [2.31, 0.841, 0.841, 1.01],
+    [2.592, 0.901, 0.763, 0.91],
+  ]) {
     sweep(
       [
-        [turn(0.423), 0.93, 0.706, 0.042],
-        [turn(0.359), 0.894, 0.758, 0.067],
-        [turn(0.211), 0.836, 0.792, 0.079],
-        [turn(0.111), 0.805, 0.808, 0.082],
-        [turn(0.036), 0.757, 0.802, 0.073],
-        [turn(0.048), 0.687, 0.766, 0.032],
+        [z - 0.132 * s, y + 0.059 * s, w - 0.037, 0.025],
+        [z - 0.063 * s, y + 0.038 * s, w + 0.012, 0.041 * s],
+        [z + 0.003 * s, y + 0.04 * s, w + 0.026, 0.046 * s],
+        [z + 0.05 * s, y + 0.018 * s, w + 0.05, 0.042 * s],
+        [z + 0.062 * s, y - 0.026 * s, w + 0.063, 0.029 * s],
+        [z + 0.025 * s, y - 0.05 * s, w + 0.052, 0.023 * s],
+        [z - 0.008 * s, y - 0.03 * s, w + 0.05, 0.014],
       ],
-      bronze,
-      7,
+      edge,
+      5,
     )
-    for (const t of [0.153, 0.296]) {
-      sweep(
-        [
-          [turn(t - 0.098), 0.773, 0.788, 0.022],
-          [turn(t - 0.021), 0.864, 0.822, 0.049],
-          [turn(t + 0.02), 0.887, 0.848, 0.038],
-          [turn(t + 0.058), 0.869, 0.879, 0.027],
-          [turn(t + 0.066), 0.836, 0.891, 0.012],
-        ],
-        edge,
-        6,
-      )
-    }
   }
   // Six points seen head-on in c10. The small turned-back ends are
   // distinct from the six cupped bracts that alternate with them.
@@ -525,6 +567,7 @@ function shell({ loft, sweep }: Studio) {
         ].map(([s, t]): Site => [u - r * s * sin(theta), h + r * s * cos(theta), w + d * t])
       }),
       bronze,
+      true,
     )
   }
   // Heights of the dark seed heads are constrained by the 1925
@@ -810,14 +853,13 @@ function ship({ sweep, panel, loft }: Studio) {
     const head = 1.228 + 0.235 * (z - 2.2) ** 2
     sweep(
       [
-        [z - 0.135, head + 0.008, w + lift * 0.52 - 0.062, 0.031, 0.063],
-        [z - 0.126, head - 0.026, w + lift - 0.046, 0.036, 0.039],
-        [z - 0.118, head - 0.043, w + lift - 0.045, 0.031, 0.029],
-        [z - 0.1, head - 0.07, w + lift - 0.046, 0.015],
-        [z - 0.079, y + 0.139, w - 0.034, 0.022],
-        [z - 0.055, y + 0.111, w + lift * 0.69 - 0.03, 0.05, 0.021],
-        [z, y + 0.021, w - 0.014, 0.048, 0.022],
-        [z + 0.007, y, w - 0.02, 0.029, 0.016],
+        [z - 0.137, head + 0.029, w + lift * 0.52 - 0.075, 0.023, 0.045],
+        [z - 0.117, head - 0.008, w + lift - 0.062, 0.019, 0.029],
+        [z - 0.097, head - 0.074, w + lift - 0.046, 0.015],
+        [z - 0.079, y + 0.139, w - 0.034, 0.025],
+        [z - 0.058, y + 0.117, w + lift * 0.69 - 0.03, 0.054, 0.021],
+        [z, y + 0.021, w - 0.014, 0.052, 0.022],
+        [z + 0.007, y, w - 0.02, 0.033, 0.016],
       ],
       bright,
       6,
@@ -904,16 +946,46 @@ function ship({ sweep, panel, loft }: Studio) {
       5,
     )
   }
+  // The two loops descend from a small raised ornament. Their lower
+  // edges stand proud of the bow, one is visible through the other in b2.
   sweep(
     [
-      [1.535, 1.346, 0.866, 0.021],
-      [1.609, 1.187, 0.84, 0.013],
-      [1.677, 1.146, 0.82, 0.012],
-      [1.709, 1.159, 0.823, 0.011],
-      [1.749, 1.31, 0.875, 0.014],
+      [1.554, 1.416, 0.868, 0.036],
+      [1.578, 1.328, 0.914, 0.016],
+      [1.616, 1.204, 0.929, 0.011],
+      [1.636, 1.168, 0.935, 0.009],
+      [1.673, 1.142, 0.94, 0.009],
+      [1.706, 1.152, 0.935, 0.009],
+      [1.731, 1.197, 0.922, 0.009],
+      [1.751, 1.314, 0.908, 0.013],
+    ],
+    bright,
+    5,
+  )
+  sweep(
+    [
+      [1.558, 1.33, 0.844, 0.012],
+      [1.601, 1.228, 0.871, 0.009],
+      [1.626, 1.204, 0.88, 0.008],
+      [1.668, 1.2, 0.898, 0.008],
+      [1.738, 1.234, 0.911, 0.01],
+      [1.751, 1.312, 0.891, 0.012],
     ],
     shade,
     5,
+  )
+  sweep(
+    [
+      [1.414, 1.36, 0.817, 0.018],
+      [1.444, 1.408, 0.845, 0.038],
+      [1.51, 1.467, 0.859, 0.044],
+      [1.576, 1.457, 0.876, 0.043],
+      [1.612, 1.417, 0.899, 0.037],
+      [1.596, 1.376, 0.896, 0.021],
+      [1.568, 1.375, 0.884, 0.009],
+    ],
+    bright,
+    6,
   )
   sweep(
     [
@@ -972,8 +1044,8 @@ function ship({ sweep, panel, loft }: Studio) {
         : 0
       row.push([left - 0.009, h, depth - 0.013 - 0.102 * undercut])
       row.push([left - 0.004, h, depth - 0.032 - 0.186 * undercut])
-      for (let i = 1; i < 7; i++) {
-        const t = i / 7
+      for (let i = 1; i < 5; i++) {
+        const t = i / 5
         row.push([
           left + (right - left) * t,
           h,

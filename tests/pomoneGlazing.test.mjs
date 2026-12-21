@@ -2519,17 +2519,43 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
   const ray = new T.Raycaster()
-  function sample(x, y) {
+  // The two sides of the new window and the outer end of the
+  // projecting salon have the same orientation and pitch. Only
+  // the full-height outer face receives the dark shell repeat.
+  const turnAt = (i, z) => cladding.getZ(i) > 1 && z < -4
+  const faces = []
+  for (let i = 0; i < wall.count; i++) {
+    if (chart.getZ(i) <= 0 || cladding.getZ(i) <= 1) continue
+    wall.getMatrixAt(i, matrix)
+    if (new T.Vector3(1, 0, 0).transformDirection(matrix).z > -0.99) continue
+    const { z } = new T.Vector3(0.5, 0, 0).applyMatrix4(matrix)
+    faces.push([Math.round(100 * z), turnAt(i, z)])
+  }
+  assert.deepEqual(
+    faces.sort((a, b) => a[0] - b[0]),
+    [
+      [-420, true],
+      [-157, false],
+      [157, false],
+    ],
+  )
+  function sample(x, y, dark = false) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const hit = ray.intersectObjects(hall.children)[0]
     if (hit?.object !== wall) return
     const i = hit.instanceId
     wall.getMatrixAt(i, matrix)
     const n = hit.face.normal.clone().transformDirection(matrix)
-    if (chart.getZ(i) <= 0 || n.x <= 0.99 || cladding.getY(i) <= 0) return
+    if (chart.getZ(i) <= 0 || cladding.getY(i) <= 0) return
     const p = hall.worldToLocal(hit.point)
-    const u = (p.x * n.z - p.z * n.x) * chart.getZ(i) + chart.getX(i)
-    const v = p.y * chart.getW(i) + chart.getY(i)
+    const turn = hit.face.normal.x > 0.99 && turnAt(i, p.z)
+    const back = hit.face.normal.z < -0.99 && cladding.getW(i) < -0.99
+    if (dark ? n.z >= -0.99 || !(turn || back) : n.x <= 0.99) return
+    const station = p.x * n.z - p.z * n.x
+    const u = dark
+      ? (station + (turn ? 9.92 : 7)) * 1.073 + (turn ? 0.62 : 0.29)
+      : station * chart.getZ(i) + chart.getX(i)
+    const v = dark ? p.y - (turn ? 7.88 : 9.445) : p.y * chart.getW(i) + chart.getY(i)
     const col = T.MathUtils.euclideanModulo(
       Math.floor(256 * (T.MathUtils.euclideanModulo(u / 2.49, 1) - 0.5)),
       width,
@@ -2580,10 +2606,113 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [290, 703],
   ])
     assert.ok(Math.abs(sample(x, y) - 128) < 31, 'unexpected mark at ' + [x, y])
+  // A45587S. These are the same dots and half-shells on the two
+  // perpendicular faces. The low channel now represents a dark accent.
+  for (const [x, y] of [
+    [538, 986],
+    [535, 1102],
+    [551, 1031],
+    [561, 1041],
+    [572, 1052],
+    [583, 1061],
+    [451, 1213],
+    [463, 1223],
+    [475, 1233],
+    [487, 1241],
+    [961, 1000],
+    [959, 1113],
+    [971, 1043],
+    [980, 1053],
+    [988, 1063],
+    [996, 1072],
+    [1042, 881],
+    [1049, 891],
+    [1057, 901],
+    [1065, 910],
+  ])
+    assert.ok(sample(x, y, true) < 65, 'missing dark turn at ' + [x, y])
+  for (const [x, y] of [
+    [419, 1234],
+    [512, 1059],
+    [508, 1089],
+    [606, 1260],
+    [941, 1070],
+    [938, 1100],
+    [1012, 1050],
+  ])
+    assert.ok(Math.abs(sample(x, y, true) - 128) < 31, 'unexpected turn mark at ' + [x, y])
+  assert.equal(sample(741, 628, true), undefined)
   for (const [x, y] of [
     [562, 1086],
     [467, 1184],
     [1033, 919],
   ])
     assert.equal(sample(x, y), undefined)
+})
+
+test('A45587S · one four-light garden opening, short inscription and stepped upper reveal', () => {
+  const hall = build()
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
+  const metal = hall.children.find(
+    (m) => m.geometry instanceof T.BoxGeometry && m !== stone && m !== glass,
+  )
+  const ray = new T.Raycaster()
+  // Fig. 26, salle à manger. Four lights behind three narrow uprights.
+  // Check the actual joints on both halves, including the one off plate.
+  // A45587S and A45588S agree on darker bars against a pale last light.
+  const tints = new Map()
+  for (const s of [-1, 1]) {
+    for (const [u, surface] of [
+      [0, metal],
+      [0.38, glass],
+      [0.775, metal],
+      [1.16, glass],
+      [1.55, metal],
+      [1.63, stone],
+    ]) {
+      ray.set(
+        hall.localToWorld(new T.Vector3(11, 3.25, -s * u)),
+        new T.Vector3(-1, 0, 0).transformDirection(hall.matrixWorld),
+      )
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.equal(hit?.object === surface, true, 'garden surface at ' + s * u)
+      const depth = hall.worldToLocal(hit.point).x
+      if (surface === glass) assert.ok(depth > 9.79 && depth < 9.89)
+      tints.set(surface, surface.instanceColor.getY(hit.instanceId))
+    }
+    assert.ok(tints.get(metal) < tints.get(glass) && tints.get(glass) < tints.get(stone))
+  }
+  const m = matches.find((m) => m.id === 'A45587S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  function check(x, y, surface) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.equal(hit?.object === surface, true, 'first hit at ' + [x, y])
+    return hall.worldToLocal(hit.point).x
+  }
+  // The jamb ends near x154. No second light or letter over the scallops.
+  check(89, 1091, metal)
+  check(148, 1089, glass)
+  check(160, 1090, stone)
+  check(220, 1105, stone)
+  check(206, 980, stone)
+  check(105, 1164, metal)
+  check(144, 1333, metal)
+  // Open C, stem and bar of the H, E with a clear gap below its middle arm.
+  check(97, 1055, metal)
+  check(109, 1055, stone)
+  check(119, 1058, metal)
+  check(129, 1053, metal)
+  check(141, 1059, metal)
+  check(150, 1058, stone)
+  const face = check(125, 766, stone)
+  const surround = check(150, 766, stone)
+  const back = check(175, 766, stone)
+  assert.ok(face > surround + 0.04 && surround > back + 0.05)
 })

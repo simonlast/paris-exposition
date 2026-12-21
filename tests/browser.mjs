@@ -243,7 +243,7 @@ async function exercise(mobile, part = 'all') {
     await click('[data-target="PC26"] [data-related="751"]')
     assert.ok(await page.isVisible('#matchPhoto'))
     await click('#closePhoto')
-    for (const id of ['A73765X', 'A47099', 'PH2641']) {
+    for (const id of ['A73765X', 'A47099', 'A45572S', 'PH2641']) {
       await page.fill('#query', id)
       const scan = page.locator(`[data-target="${id}"] a[href$="/full/${id}.jpg"] img`)
       await scan.scrollIntoViewIfNeeded()

@@ -418,7 +418,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, 3 upper west, 4 west salon, 5 garden, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, 3 upper west, 4 west salon, 5 garden, 6 garden return, 7 dining room, -1 east bevel, -2 breast.
       vStairFace=0.;
       if(cladding.z== -5.) {
         // Only the exposed +X side of the top west bevel. The other
@@ -486,8 +486,21 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
       vGarden=vec2(0.);
       if(gardenChart.z>0. && outward.x>.99) {
-        vStairFace=5.;
+        // The dining room projects to 9.92 m. Preserve the unfolded
+        // wall coordinates for the interruption over its opening.
+        vStairFace=loc.x>9.9?7.:5.;
+        if(vStairFace>6.5) vPanel.xy=vec2(u,loc.y);
         vGarden=(vec2(u,loc.y)*gardenChart.zw+gardenChart.xy)/vec2(2.49,6.34);
+      } else if(gardenChart.z>0. && outward.z<-.99) {
+        // In both June scans the paired shells at the corner and
+        // projecting salon turn dark. The joints stay dark too.
+        bool turn=normal.x>.99 && cladding.z>1. && loc.z< -4.;
+        if(turn || (normal.z<-.99 && cladding.w<-.99)) {
+          vec2 edge=turn?vec2(-9.92,5.82):vec2(-7.,9.46);
+          vec2 phase=turn?vec2(.62,-2.06):vec2(.29,.015);
+          vStairFace=6.;
+          vGarden=((vec2(u,loc.y)-edge)*vec2(1.073,1.)+phase)/vec2(2.49,6.34);
+        }
       }
     `,
       )
@@ -520,7 +533,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // The sill panels reserve G=128 for bare stone. The short
       // pale returns below it use the same finish as the dark strokes.
       if(breast) field=(paint.g*255.-128.)*(.60/127.);
-      else if(garden) field=(paint.b*255.-128.)/128.;
+      else if(garden) {
+        field=(paint.b*255.-128.)/128.;
+        // Keep joints through the lettering, stop only the pale accents.
+        if(vStairFace>6.5 && abs(vPanel.x)<1.70 && abs(vPanel.y-4.42)<.20)
+          field=max(0.,field);
+      }
       else if(vStairFace>3.5) field=paint.g;
       else if(vStairFace>2.5) field=-paint.g;
       else if(vStairFace>1.5) field=2.*(1.-paint.a);
@@ -547,6 +565,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       float polished=garden?max(0.,-coverage):0.;
       if(garden) {
         enamel=coverage<0.?vec3(1.48,1.43,1.27):vec3(.59,.565,.54);
+        if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
         coverage=abs(coverage);
       }
       diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
@@ -725,7 +744,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     U: '080220406268',
     "'": '3836',
   }
-  function letters(text: string, y: number, width: number, height: number, depth: number) {
+  function letters(
+    text: string,
+    y: number,
+    width: number,
+    height: number,
+    depth: number,
+    thickness = 0.017,
+    finish = steel,
+  ) {
     const advance = width / text.length
     for (let i = 0; i < text.length; i++) {
       if (text[i] === ' ') continue
@@ -733,17 +760,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const x = (k: number) => -width / 2 + advance * (i + 0.12 + Number(path[k]) * 0.127)
         const h = (k: number) => y + (Number(path[k]) * height) / 8
         for (let j = 2; j < path.length; j += 2)
-          beam(
-            x(j - 2),
-            h(j - 1),
-            depth,
-            x(j),
-            h(j + 1),
-            depth,
-            height * 0.09,
-            depth > 9 ? 0.069 : 0.017,
-            steel,
-          )
+          beam(x(j - 2), h(j - 1), depth, x(j), h(j + 1), depth, height * 0.09, thickness, finish)
       }
     }
   }
@@ -1702,6 +1719,26 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     }
   }
+  // A45587S/88S show the right jamb at x154 and an upright at x89.
+  // A47096S confirms the shorter title and common head above them.
+  // Roux-Spitz fig. 26 gives one four-part opening in the dining room.
+  function gardenOpening() {
+    box(0, 1.42, 8.4, 3.14, 2.82, 2.84, wall)
+    // Dark sill at y1379. Its depth and the hidden end are estimates.
+    box(0, 1.42, 9.86, 3.14, 0.315, 0.09, base)
+    // The last light is much closer in value to the plaster than its
+    // muntins in both June exposures. Assume pale backing behind glass.
+    place(cube, glass, 0, 1.735 + 2.505 / 2, 9.832, 3.12, 2.505, 0.026, 0xa29f98)
+    for (const s of both) box(s * 1.55, 1.735, 9.868, 0.044, 2.505, 0.1, frame)
+    for (const x of [-0.775, 0, 0.775]) box(x, 1.735, 9.868, 0.034, 2.505, 0.062, frame)
+    for (const [y, h] of [
+      [2.09, 0.048],
+      [2.99, 0.022],
+      [3.485, 0.038],
+    ])
+      box(0, y, 9.857, 3.08, h, 0.036, frame)
+    letters('AU BON MARCHE', 4.31, 3.26, 0.2, 9.928, 0.02, 0xb2ab9e)
+  }
   function wing(side: number) {
     // The rear salon return and the two recessed garden fronts
     // show the same scallops, staggered dots and small stepped edge.
@@ -1712,7 +1749,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           ? [0.29, -5.82 - 0.49, 0.966, 1]
           : undefined
     const inset = side === 270 ? [2.8 * 0.953 + 0.73, -8.24 * 0.953 - 2.9, 0.953, 0.953] : undefined
-    // Side salons and the back room have three tall glazed openings.
+    // Preserve the full-height outer corners and the paint phase across cuts.
     for (const [r, y, h, c] of [
       [10, 0, 1.42, base],
       [9.92, 1.42, 4.4, wall],
@@ -1721,22 +1758,38 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const w = 8.4
       // A47152S, rising steps at (2088,1106) and (2089,1436).
       // Fit one square repeat on the east salon and assume it on the others.
-      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 1.0245, 0.69, 3.1605, -0.193, 0, garden)
+      if (c === wall && side === 270) {
+        for (const s of both)
+          tile(s * 2.885, y, 8.45, 2.63, h, 2.94, 1.0245, 0.69, 3.1605, -0.193, 0, garden)
+        tile(0, 4.24, 8.45, 3.14, 1.58, 2.94, 1.0245, 0.69, 3.1605, -0.193, 0, garden)
+        gardenOpening()
+      } else if (c === wall)
+        tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 1.0245, 0.69, 3.1605, -0.193, 0, garden)
       else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
     }
     // A45587S and A45588S. The upper room steps in on both sides.
     // Return the coping to the width below along the pavilion wall.
-    tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1, 0, inset)
+    if (inset) {
+      // Two nested edges above the hedge. Model a stepped blind recess.
+      // The glazing, if any, and the lower edge are not resolved.
+      tile(-1.745, 6, 7.55, 2.11, 2.24, 1.14, 0.51, 0.69, 0, 1, 0, inset)
+      tile(1.535, 6, 7.55, 2.53, 2.24, 1.14, 0.51, 0.69, 0, 1, 0, inset)
+      tile(-0.21, 7.55, 8.02, 0.96, 0.69, 0.2, 0.51, 0.69, 0, 1, 0, inset)
+      box(-0.21, 6, 7.45, 0.96, 2.24, 0.94, wall)
+      for (const s of both) box(-0.21 + s * 0.415, 6, 7.975, 0.13, 1.55, 0.11, wall)
+      box(-0.21, 7.39, 7.975, 0.7, 0.16, 0.11, wall)
+    } else tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1)
     box(0, 8.24, 7.59, 5.74, 0.16, 1.22, lip)
     hedge(6, 9.38, 7.64)
     for (const s of both) group(s * 3.69, 0, 8.72, 90, () => hedge(6, 0, 1.52))
-    for (const x of [-2.16, 0, 2.16]) {
-      box(x, 1.42, 9.927, 1.11, 3.05, 0.027, pane)
-      box(x, 4.45, 9.963, 1.209, 0.055, 0.096, lip)
-      box(x, 1.42, 9.946, 0.038, 3.05, 0.028, steel)
-      for (const y of [2.18, 2.94, 3.7]) box(x, y, 9.946, 1.11, 0.039, 0.028, steel)
-      for (const a of both) box(x + 0.56 * a, 1.42, 9.95, 0.062, 3.05, 0.079, frame)
-    }
+    if (side !== 270)
+      for (const x of [-2.16, 0, 2.16]) {
+        box(x, 1.42, 9.927, 1.11, 3.05, 0.027, pane)
+        box(x, 4.45, 9.963, 1.209, 0.055, 0.096, lip)
+        box(x, 1.42, 9.946, 0.038, 3.05, 0.028, steel)
+        for (const y of [2.18, 2.94, 3.7]) box(x, y, 9.946, 1.11, 0.039, 0.028, steel)
+        for (const a of both) box(x + 0.56 * a, 1.42, 9.95, 0.062, 3.05, 0.079, frame)
+      }
     // Butt the front strip against the inner edges of the side returns.
     beadCourse(0, 5.752, 9.946, 2 * (4.223 - 0.052 / 2), 0.073, 0.07)
     for (const side of both) {
@@ -1744,7 +1797,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
-    if (side !== 90) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95)
+    if (side === 180) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95, 0.069)
   }
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()

@@ -47,3 +47,7 @@ The [roof section](../bridge-survey/central-roof.md) shows why the horse was par
 ### Seated nymphs and capital profiles
 
 Use [the two sitters](../bridge-survey/cartouche/nymphs.md) for the downstream group, with measured sections of the free arms and an exposed south wrist. The water, staff, drapery and extremities need close review independently of the ship. [Capital profile](../bridge-survey/east/capstone.md) records the undercut and the twin drops at all four towers. Masks below the capitals remain unresolved.
+
+### Bronze beneath the ship
+
+[Two-view study](../bridge-survey/cartouche/apron.md) · The bright oars and the darker bronze lip are distinct volumes. Two raised strands cross the prow. The modern photographs support that separation more strongly than the historic views. Keep the missing ridges at the oar roots, the pale triangle under the stern, the top scrolls and the flaring leaves on the review list.

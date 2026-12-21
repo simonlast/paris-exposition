@@ -141,3 +141,23 @@ A47099 and the two June plates A45587S and A45588S show a narrow return over the
 ### Painted garden salons
 
 The [June pair and the reconstructed repeat](../reviews/M76-salons.md) resolve staggered shells, alternating short rays and falling dots. The revised face is flat and nonmetallic. Exact colour and sheen remain unknown. Treat the opposite contrast on the sunlit return separately. A discrepancy of about 106 px at the left opening survives both exposures. Check that window and the lettering against September before shifting the pattern. See also the [hall behind the garden](maumejean.md).
+
+### Dining room opening and returns
+
+The [published plan and three photographic checks](../reviews/M77-dining.md) distinguish the single four-part opening of the dining room from the three separate windows on the other side. Keep the stepped recess above the hedge provisional. The shorter AU BON MARCHE follows the visible end of the name. Its depth, the glass and the finish of the bars remain estimates. The September view constrains the projected alignment of this wing. The provisional mass of the Pavillon du Gant obstructs a full virtual camera at that location.
+
+The [two perpendicular faces](../reviews/M77-turns.md) have dark seams and darker shells on a staggered repeat. Their marks become much weaker high up. The drawing continues beyond the observed area only on the same faces. A uniform metal response is unsupported.
+
+### Beyond the first gallery pier
+
+[Original view from the direction of La Maîtrise](../../public/photos/full/A45572S.jpg) · [Musée départemental Albert-Kahn](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-des-galeries-lafayette-dit-pavillon-la-maitrise-et-galerie-des-boutiques-francaises/617a7a42cf8b8968b337a3a9) · Roger Dumas, 22 June 1925, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [catalogue](../../public/data/images.json) links the unaltered 2560 × 1900 JPEG to its source on Commons.
+
+At x866–911 y1142–1278, several rows of pale units on red stand at about 7.6 px intervals. Compare x1798 and 1813 in [A45587S](../../public/photos/full/A45587S.jpg) and the adjacent end of the dark pier in [A45588S](../../public/photos/full/A45588S.jpg). Two rows have pitches around 7.7 and 7.9 px. The cap, little ball and rim are possible clues to the fitting. It could be a repeated design. This does not locate a common object by triangulation.
+
+The faint streak across the solid post near x1904–1949 y1329–1339 appears only in A45587S. Omit the connection. A crescent of bright units at the left and separate horizontal lines at the right do appear in both exposures. Test light passing through the left opening independently from reflection in the glass on the right. The present model still exposes too much [plot 54](maumejean.md) behind the tree.
+
+### Cadé and the garden gallery
+
+[La Construction moderne, 6 September 1925, pp. 577–578](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_049192536pavillongalerieslafayette_compressed.pdf) gives a dimensional check and a close view of the gallery beside the pavilion. These details belong to the **shop arcade**, separate from the painted repeats on Pomone. The 2.20 m passage, hollow piers with cement benches, black lacquer, gold and red interlocking scrolls, illuminated cubes, cream carved foliage, five flat red grooves, grille and rounded junction above the shop can be checked independently. Review the faceted planters and both sides of the grille in the oblique photographs.
+
+The present geometry gives 1.30 × (2.778 − .128 − .315) ≈ 3.04 m between the pier and glazing. Neither the clear width nor the plan alone determines which edge to move. Test the depth of the visible return, obscuration of the next window and position of the bench before changing the walking envelope. Keep these dimensions separate from the bridge boutiques.

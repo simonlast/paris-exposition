@@ -50,6 +50,7 @@ test('The quay and gallery studies preserve the full sources used for registrati
   for (const [id, hash] of [
     ['750', '05c578b7847c813d634e0bab997b97d22b11a950bfbf3a23ce7f1f38f552341d'],
     ['A47099', 'f50add40af1473d04824cb1460db1de9717c2fd7779829e3ea5a74fbcbd1b288'],
+    ['A45572S', 'a8a05b48a619711810feb422e229e768d95d99c71ca8dbf0da2ecd1c505befa4'],
     ['PH2641', '2c210d651cfcf32b09e82bf0a573af17be711ae89762c49875290ae5b5bad6d6'],
     ['A73765X', 'e6757d8744488a5174922413cb75853a6b4fd4602fa9b9a3741de94553c0c8bd'],
   ]) {
