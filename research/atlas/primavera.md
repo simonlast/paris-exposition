@@ -27,3 +27,7 @@ A quadratic over those contacts puts the summit near x1178 y446. Replacing a hal
 Run `node --test tests/primavera.test.mjs` to check a 12-point subset projected from assembled triangles, coincidence of the two seating rings and existing site tests. The new 96-sector cap and 20 six-segment seams add 1,492 triangles and no new material batches. Finish, exact optical axis, and the rear arrangement remain approximate.
 
 [Hanging shoots and crown](../reviews/M41-primavera.md) records the archive crops, four reach tests and the low pedestrian view of the base. The two sides have different silhouettes. Flower type, number and colour are provisional.
+
+### Skyline above the right roof vents
+
+In [A47102S](../../public/photos/full/A47102S.jpg) a narrow high fan rises immediately beyond the final visible vent. A taller group follows and a lower shoulder continues toward the wall. The three occupy visibly different heights. Nineteen upper edge samples at ten-pixel spacing distinguish the misplaced first rise from excess height farther along the same tree. [M56 controls](../reviews/M56-forecourt.md) keep the trunk position and height, adjusting orientation and spread. The uppermost spray, the final dormer and the depth between the two groups still need review.

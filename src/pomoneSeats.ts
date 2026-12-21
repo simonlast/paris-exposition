@@ -24,15 +24,34 @@ export const pomoneSeats = [
 export const pomoneTree = { x: 55.78, z: 107.81, height: 11.71, width: 0.873, angle: 3.916 }
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
+// Two visible rims in the October exposures. Foot levels are obscured.
+// The soil sits below the chamfer, with the root stock inside the fill.
+export const soilDepth = 0.019
 export const pomonePots = [
-  { x: 24.55, z: 106.78, width: 1.61, height: 1.46, top: 3.76, radius: 0.567 },
-  { x: 22.17, z: 104.7, width: 1.97, height: 1.87, top: 4.075, radius: 0.567 },
+  { x: 24.55, z: 106.78, width: 1.61, height: 1.46, top: 3.76, radius: 0.51, rim: 0.97 },
+  { x: 22.17, z: 104.7, width: 1.97, height: 1.87, top: 4.075, radius: 0.51, rim: 0.865 },
 ]
+// Rear hedge in A47152S and A47153S. Return the stair bed into
+// the recess against the right salon. Depth is an estimate.
+export const pomoneReturn = {
+  x: 40.08 - (8.56 + 6.91) / Math.SQRT2,
+  z: 110.92 + (8.56 - 6.91) / Math.SQRT2,
+  length: 2.14,
+  width: 0.96,
+}
 export function hitsPomoneGarden(x: number, z: number) {
   if (x < 20 || x > 61 || z < 101 || z > 138) return false
   if ((x - pomoneTree.x) ** 2 + (z - pomoneTree.z) ** 2 < 0.81 ** 2) return true
   if (x > 34.32 && x < 44.55 && z > 119.72 && z < 123.2) return true
   if (x > 33.61 && x < 36.04 && z > 122.65 && z < 133.24) return true
+  const bed = pomoneReturn,
+    dx = x - bed.x,
+    dz = z - bed.z
+  if (
+    Math.abs(dz - dx) < (bed.length / 2 + 0.39) * Math.SQRT2 &&
+    Math.abs(dz + dx) < (bed.width / 2 + 0.39) * Math.SQRT2
+  )
+    return true
   if (pomonePots.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 0.977 ** 2)) return true
   return pomoneSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.55 ** 2)
 }

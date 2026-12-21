@@ -39,3 +39,11 @@ The [paired folds study](../reviews/M44-pomone.md) uses the pale ends of five ob
 ### Trees at the entrance
 
 In A47152S the two dark heads overlap. The right edge is cut off, so compare visible width and bottom separately from total crown diameter. A formed trunk with a spreading leader is a construction hypothesis. The photograph constrains the mass, relative height and two exposed shafts much better than the species or the concealed forks. The second head is smaller and lower in the reconstruction. [Measurements and remaining errors](../reviews/M55-growth.md)
+
+### Planting and seats in the forecourt
+
+The full [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) exposures from 5 October resolve two square vessels, a slim upper lip, crossing diagonal bands on the near face and sporadic warm flower clusters. Look at the native rectangle from (1820,1300) to (2560,1805). The two views have almost the same sightline. They confirm that several small warm areas persist across exposures, with little leverage on depth. The visible soil, flower counts, thickness of each band and inferred hidden faces are estimates. The unresolved ground under the pots could account for some of the apparent difference in rim height. The model keeps both stems at their established locations and estimates rim elevations at 0.97 and 0.865 m.
+
+The dark rectangle beside the approach is the salon base. The [22 June reverse](../../public/photos/full/A45587S.jpg) puts its opposite exposed corner near (400,1414), compared with (392,1418) in the projection. The October views show a screen of leaves against this base. The modeled return continues the stair bed into the recess, with buried stems and a walkable route around the outside. The exact plan and where it ends behind the screen remain uncertain.
+
+Four distinct layers remain important in the lower crop. The rear hedge stands behind two slatted chair backs. The tubs obscure parts of those seats. Additional low flowers and side views of folding chairs overlap the vessels. Curved metal seats obscure their bases. Confirm the identity of individual intersecting curves before assigning them to the stonework. [M56 study](../reviews/M56-forecourt.md)

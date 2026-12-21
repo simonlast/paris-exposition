@@ -1,6 +1,8 @@
 import { gardenFinish } from './pomoneBeds.ts'
-import { pomonePots, pomoneSeats } from './pomoneSeats.ts'
+import { pomonePots, pomoneSeats, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import {
+  BufferGeometry,
+  Float32BufferAttribute,
   LatheGeometry,
   CylinderGeometry,
   BoxGeometry,
@@ -240,6 +242,53 @@ function foldingChairs() {
     })
 }
 
+// The two diagonal courses narrow where they meet. A47153S resolves the
+// light lip and the lower arris. Hidden faces repeat the visible pattern.
+// Each station on the side gives corner height, centre height and radius.
+function forecourtTub() {
+  const profile = [
+    [0, 0, 0.504],
+    [0.559, 0.777, 0.504],
+    [0.572, 0.79, 0.511],
+    [0.617, 0.817, 0.511],
+    [0.63, 0.83, 0.503],
+    [0.947, 0.831, 0.503],
+    [0.96, 0.844, 0.51],
+    [0.994, 0.994, 0.51],
+    [1, 1, 0.504],
+    [1, 1, 0.455],
+    [0.994, 0.994, 0.45],
+    [0.94, 0.94, 0.45],
+  ]
+  const positions: number[] = []
+  // Independent normals along the cut edges, mitred at the corners.
+  for (const [x, z] of [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ]) {
+    const point = (row: number, side: number) => {
+      const [end, mid, r] = profile[row]
+      positions.push((side * x + z) * r, side === 0 ? mid : end, (x - side * z) * r)
+    }
+    for (let j = 1; j < profile.length; j++)
+      for (const k of [-1, 0]) {
+        point(j - 1, k)
+        point(j - 1, k + 1)
+        point(j, k + 1)
+        point(j - 1, k)
+        point(j, k + 1)
+        point(j, k)
+      }
+  }
+  const shell = new BufferGeometry()
+  shell.name = 'Pomone · folded vessel'
+  shell.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  shell.computeVertexNormals()
+  return shell
+}
+
 export function pomoneGarden(
   scene: Scene,
   leaves: Texture,
@@ -249,18 +298,16 @@ export function pomoneGarden(
   stair()
   arcade()
   foldingChairs()
-  // Square vessels with the double pointed rib visible on the front.
+  const bed = pomoneReturn
+  group(bed.x, 0, bed.z, 135, () => {
+    box(0, 0, 0, bed.length, 0.34, bed.width, pale)
+    box(-1.278, 0.336, 1.062, 0.416, 0.014, 1.281, earth)
+    box(-0.22, 0.337, 0, bed.length + 0.326, 0.012, bed.width - 0.11, earth)
+  })
   for (const p of pomonePots) {
     group(p.x, 0, p.z, -135, () => {
-      box(0, 0, 0, 1.095, 0.66, 1.095, 0x9f896c)
-      box(0, 0.66, 0, 1.123, 0.066, 1.123, 0xae9879)
-      box(0, 0.726, 0, 0.998, 0.015, 0.998, earth)
-      for (const direction of [0, 90, 180, 270])
-        group(0, 0, 0, direction, () => {
-          for (const y of [0.473, 0.561])
-            for (const s of [-1, 1])
-              beam(0, y, 0.556, s * 0.531, y - 0.149, 0.556, 0.021, 0.024, 0x816948)
-        })
+      relief('pomone-tub', forecourtTub, 0, 0, 0, 1, p.rim, 1, 0xa69379)
+      box(0, p.rim - soilDepth - 0.015, 0, 0.904, 0.015, 0.904, earth)
     })
   }
   // Raised return at the far left of A45587S.

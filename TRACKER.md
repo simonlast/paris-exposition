@@ -23,6 +23,14 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M56 · Pomone forecourt, Primavera and the Seine
+
+- [x] [Fit the overlapping right crowns, limit abrupt bends and test the first rise behind the dome](research/reviews/M56-forecourt.md). Retest the three clipped tree regions, both mirrors, motion and clearance.
+- [x] Use both October frames to rebuild the exposed vessel rims and diagonal courses. Add rooted flowering groups and a planted return at the wall. Check folds, projection, collisions and the original garden budget.
+- [ ] Recover the slatted and wire chairs, the obscured low planting and individual flower shapes visible at close range. Keep the dark salon base and the gaps between seats. Inspect the leaves along the high left edge of the near tub.
+- [ ] F01. Separate the upper tiers above Primavera, retain the lower shoulder and fix the last remaining taper at the eave. Check the contrast of the return at Britain.
+- [ ] Diagnose the first 700 ms on the avenue and reduce contact cost. Retain the full run and compare identical paths. All prior unresolved shop, bridge and pavilion findings remain open.
+
 ### M55 · Growth from the trunk to the skyline
 
 - [x] [Rebuild the lower branches and clipped crowns](research/reviews/M55-growth.md). Check wood, earth, stone and leaf contact, bent sprays, light through leaves, canopy support and detached silhouettes. Compare all seven crown regions and eight walks.

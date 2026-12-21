@@ -9,8 +9,8 @@ export const upstreamRow: Record<number, Planting> = {
   // Set the three upper trunks inland of the SE cut, retaining the
   // observed positions of the crown tips in Léon’s camera.
   42: { x: 116.665, z: 68.334, height: 14.235, angle: 6.07976, width: 0.94984 },
-  52: { x: 129.461, z: 67.054, height: 17.502, angle: 3.42197, width: 0.88011 },
-  67: { x: 148.656, z: 65.134, height: 18.405, angle: 1.21091, width: 1.07777 },
+  52: { x: 129.461, z: 67.054, height: 17.062, angle: 5.27697, width: 0.88011 },
+  67: { x: 148.656, z: 65.134, height: 18.165, angle: 1.21891, width: 1.07777 },
   // Move the 150 m station east to clear the end of the Vitrail roof.
   150: { x: 155.6, z: 46.44, height: 18.65, angle: 3.37218, width: 0.99414 },
   165: { x: 165, z: 45.5, height: 19.15, angle: 2.39, width: 1.13 },

@@ -27,13 +27,13 @@ export function clippedCrown() {
       .applyAxisAngle(dir, id * 2.4)
     const width = 0.059 + 0.018 * Math.cos(4.81 * id)
     const u = id % 3 === 1 ? 0.2515 : 0.7515
-    const value = 0.59 + 0.24 * Math.sin(1.62 * id)
+    const value = 0.6 + 0.17 * Math.sin(1.62 * id)
     const offset = count()
     // Each cutout starts at the stem, which is slightly off the tile centre.
     const baseWidth = Math.min(width, (root.y - 0.04) / Math.max(0.001, Math.abs(along.y)))
     for (const t of [0, 1]) {
       const p = root.clone().addScaledVector(dir, t * length)
-      const normal = p.clone().sub(axis(skirt)).normalize().addScaledVector(dir, 0.26).normalize()
+      const normal = p.clone().sub(axis(skirt)).normalize().addScaledVector(dir, 0.15).normalize()
       for (const side of both) {
         const tip = p.clone().addScaledVector(along, side * (t ? width : baseWidth))
         if (t) {
@@ -47,7 +47,7 @@ export function clippedCrown() {
           }
           tip.y = Math.max(0.045 + 0.018 * Math.cos(1.78 * id), tip.y)
         }
-        const tone = value * (0.5 + 0.48 * t + 0.39 * p.y)
+        const tone = value * (0.61 + 0.37 * t + 0.39 * p.y)
         vertex(tip, normal, u + side * 0.242, 0.5165 + 0.477 * t, tone, 0.106 * t)
       }
     }
@@ -84,9 +84,10 @@ export function clippedCrown() {
           spray(anchor, goal, 1237 + i * 5 + k)
         }
       for (let j = 0; j < 4; j++) {
-        const a = theta + (((j % 2) * 2 - 1) * 1.53) / arms + 0.071 * Math.sin(2.64 * index)
-        const height = y + (j < 2 ? -0.049 : 0.057)
-        const fork = site(a, height, 0.127 + 0.018 * Math.cos(index * 1.72))
+        const a = theta + ((j - 1.5) * Math.PI) / (2 * arms) + 0.071 * Math.sin(2.64 * index)
+        const height = y + (j % 2 ? -0.049 : 0.057)
+        // Keep the hard fork at 35% of crown width. Only flexible tips reach the cut.
+        const fork = site(a, height, 0.15)
         const root = leader.clone().lerp(elbow, 0.08 + 0.36 * (j % 2))
         wood([root, fork], [0.0055, 0.0025], 3)
         // Short side shoots fill the shaded layer inside the clipped edge.
@@ -98,8 +99,8 @@ export function clippedCrown() {
         for (let k = 0; k < 7; k++) {
           const angle = index++ * 2.39996
           const point = site(
-            a + (1.87 / arms) * Math.cos(angle),
-            Math.max(0.06, height + 0.108 * Math.sin(angle)),
+            a + (2.8 / arms) * Math.cos(angle),
+            Math.max(0.06, height + 0.145 * Math.sin(angle)),
             0.019 * Math.cos(3.51 * index),
           )
           spray(fork, point, index)

@@ -1,5 +1,5 @@
 import { setSmoothNormals } from './geometry/mold.ts'
-import { pomonePots } from './pomoneSeats.ts'
+import { pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { pomoneArcade, pomoneSteps } from './model.ts'
@@ -451,7 +451,10 @@ export function gardenFinish(
     side: T.DoubleSide,
   })
   const material = new T.MeshStandardMaterial({ roughness: 0.74 })
-  const stalk = new T.CylinderGeometry(0.7, 1, 1, 4, 1, true)
+  // Preserve the mean projected width (perimeter / pi) of the old
+  // four-sided stalk with one fewer side on every garden stem.
+  const radius = (4 * Math.SQRT2) / (3 * Math.sqrt(3))
+  const stalk = new T.CylinderGeometry(0.7 * radius, radius, 1, 3, 1, true)
   const bud = corolla()
   const petals = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, side: T.DoubleSide })
   const batches = new Map<T.BufferGeometry, { m: T.Matrix4[]; c: number[] }>()
@@ -465,10 +468,25 @@ export function gardenFinish(
     b.m.push(q.matrix.clone())
     b.c.push(c)
   }
-  function leaves(x: number, y: number, z: number, r: number, a: number, slope: number, shade: number) {
+  // Centre of the five opaque texels at the foot of the scanned stem.
+  // Use the actual card transform so lean and roll cannot unseat the plant.
+  const foot = new T.Vector3((257.5 / 1024 - 0.006) / 0.485 - 0.5, (17 / 1024 - 0.009) / 0.481 - 0.5, 0)
+  const offset = new T.Vector3()
+  function leaves(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    a: number,
+    slope: number,
+    shade: number,
+    anchor: 'stem' | 'centre' = 'centre',
+  ) {
     q.position.set(x, y, z)
     q.rotation.set(slope, a, 0.28 * Math.sin(a * 7), 'YXZ')
     q.scale.set(r, r * 0.92, 1)
+    if (anchor === 'stem')
+      q.position.sub(offset.copy(foot).multiply(q.scale).applyQuaternion(q.quaternion))
     add(spray, color.setRGB(shade * 1.25, shade, shade * 0.87).getHex())
   }
   function stem(from: T.Vector3, to: T.Vector3, r: number) {
@@ -547,6 +565,41 @@ export function gardenFinish(
       }
     }
   }
+  // Behind both folding chairs in the October front views. The
+  // clipped row rises to the upper edge of the dark salon plinth.
+  for (let i = 0; i < 17; i++) {
+    const a = i * 2.399,
+      u = -1.312 + i * 0.137,
+      v = 0.201 * Math.cos(a),
+      x = pomoneReturn.x - (u + v) / Math.SQRT2,
+      z = pomoneReturn.z + (u - v) / Math.SQRT2,
+      height = 1.21 + 0.076 * Math.sin(a) + 0.047 * Math.cos(2.53 * a)
+    const root = new T.Vector3(x, 0.343, z)
+    const tip = new T.Vector3(x + 0.082 * Math.sin(a), height, z + 0.079 * Math.cos(a))
+    stem(root, tip, 0.009)
+    for (let j = 0; j <= 6; j++) {
+      const p = root.clone().lerp(tip, 0.025 + 0.975 * (j / 6) ** 1.24)
+      leaves(
+        p.x,
+        p.y,
+        p.z,
+        0.613 + 0.095 * Math.cos(a + j),
+        a + j * 2.399,
+        j % 2 ? 0.73 : 0.21,
+        0.345 + 0.108 * Math.sin(a + j),
+        'stem',
+      )
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const d = 0.534 + i * 0.194
+    const x = pomoneReturn.x + (1.278 - d) / Math.SQRT2
+    const z = pomoneReturn.z - (1.278 + d) / Math.SQRT2
+    const top = new T.Vector3(x, 0.7 - i * 0.052, z)
+    stem(new T.Vector3(x, 0.344, z), top, 0.007)
+    for (let j = 0; j < 4; j++)
+      leaves(x, 0.355 + ((top.y - 0.355) * j) / 3, z, 0.59, 2.399 * i + j * 1.4, j * 0.23, 0.317, 'stem')
+  }
   // The bed nearest the low chairs has a tall uneven back row
   // and a much lower strip of pale and dark flower heads at the front.
   for (let i = 0; i < 53; i++) {
@@ -608,20 +661,64 @@ export function gardenFinish(
       0.54 + 0.58 * scatter(),
     )
   }
-  for (const p of pomonePots)
-    for (let i = 0; i < 38; i++) {
-      const a = i * 2.399,
-        r = 0.062 + 0.41 * Math.sqrt(i / 38)
+  // Front tubs. A47152S and A47153S agree on a sparse far cluster
+  // and a broader near spray in three parts. Depth, species and head
+  // counts are estimates. Work across each front edge and out toward it.
+  for (const [pot, p] of pomonePots.entries()) {
+    const soil = p.rim - soilDepth
+    // Vary the inclination independently of the radial spread, or
+    // an entire sector of foliage disappears edge-on as you pass.
+    for (let i = 0; i < 72; i++) {
+      const a = i * 2.399 + pot,
+        r = 0.068 + 0.329 * Math.sqrt(i / 72),
+        direction = a * 1.72,
+        slope = 0.63 + 0.36 * Math.sin(a * 1.73),
+        size = 0.343 + 0.065 * Math.sin(3 * a)
       leaves(
         p.x + r * Math.cos(a),
-        0.837 + 0.089 * Math.cos(a * 3.41),
+        soil - 0.008,
         p.z + r * Math.sin(a),
-        0.367,
-        a,
-        0.726,
-        0.371,
+        size,
+        direction,
+        slope,
+        0.41 + 0.08 * Math.cos(2 * a),
+        'stem',
       )
     }
+    const point = (s: number, d: number, h: number) =>
+      new T.Vector3(p.x - (s + d) * Math.SQRT1_2, soil + h, p.z + (s - d) * Math.SQRT1_2)
+    function cluster(s: number, d: number, h: number, n: number, phase: number) {
+      const fork = point(s * 0.87, d - 0.046, h - 0.132)
+      stem(point(s * 0.78, d - 0.062, -0.008), fork, 0.0048)
+      leaves(fork.x, fork.y, fork.z, 0.165, phase, 0.98, 0.41, 'stem')
+      for (let j = 0; j < n; j++) {
+        const a = phase + j * 2.4
+        const r = Math.sqrt(j + 0.3)
+        const tip = point(
+          s + 0.049 * r * Math.cos(a),
+          d + 0.044 * r * Math.sin(a),
+          h + 0.032 * r * Math.cos(a + 0.84),
+        )
+        stem(fork, tip, 0.0029)
+        const leaf = fork.clone().lerp(tip, 0.35)
+        leaves(leaf.x, leaf.y, leaf.z, 0.121, a, 1.13, 0.56, 'stem')
+        flower(
+          tip,
+          (n > 3 ? 0.03 : 0.026) + 0.004 * Math.cos(a * 3),
+          -2.35 + 0.79 * Math.sin(a),
+          [0xc4715c, 0xd09677, 0xa85847][j % 3],
+        )
+      }
+    }
+    if (pot === 0) {
+      cluster(-0.11, 0.15, 0.43, 3, 1.3)
+      cluster(0.1, 0.19, 0.415, 1, 3.7)
+    } else {
+      cluster(-0.235, 0.23, 0.47, 6, 0.6)
+      cluster(0.114, 0.28, 0.455, 3, 2.8)
+      cluster(0.255, 0.14, 0.51, 3, 4.4)
+    }
+  }
   const cull = staticBatches()
   for (const [g, list] of batches) {
     const mesh = new T.InstancedMesh(g, g === spray ? mat : g === bud ? petals : material, list.m.length)

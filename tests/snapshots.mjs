@@ -7,6 +7,11 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneBlooms: '0,22,102.8,1.62,175,-17,0,52,explore',
+  pomoneTerrace: '0,20.6,104,1.62,116,-8,0,52,explore',
+  pomoneForecourt: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3.6,0.854,0.815',
+  primaveraFan: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47102S,6,0.598,0.322',
+  primaveraEave: '0,-55,117,1.62,2,33,0,-1,explore',
   pomoneCrown: '0,55.7,98.5,1.72,180,29,0,55,explore',
   pomonePots: '0,23,102,1.62,180,17,0,52,explore',
   pomoneSkirt: '0,24.61,105.55,1.62,180,48,0,52,explore',

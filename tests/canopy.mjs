@@ -160,6 +160,7 @@ try {
     'A45534-standards',
     'A45536-standards',
     'A47152S-standards',
+    'A47152S-forecourt',
   ]) {
     const data = await page.evaluate(async (key) => {
       const { matches } = await import('/src/matches.ts')

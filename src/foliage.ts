@@ -106,6 +106,10 @@ function crown(form: number, joints: Joint[], fine = false) {
       growth.y += 0.084
       if (!folded) growth.addScaledVector(turn, -0.105 * sweep)
     }
+    // Bound the combined bend. When vertical lift reinforces camber, the
+    // two halves of the same fan can meet at a crease of over 50 degrees.
+    const arch = turn.multiplyScalar(camber).addScaledVector(up, bow)
+    if (folded && fan) arch.clampLength(0, 0.1)
     // The stem meets the bottom row of each atlas cell at (258, 17).
 
     const stations = folded ? [0, 0.52, 1] : [0, 1]
@@ -114,14 +118,9 @@ function crown(form: number, joints: Joint[], fine = false) {
       const center = p.clone().addScaledVector(growth, t * size * 0.952)
       const side = across.clone().applyAxisAngle(forward, twist * t)
       const arc = t * (0.914 - t)
-      if (folded) {
-        center.addScaledVector(up, 4 * bow * arc * size).addScaledVector(turn, 4 * camber * arc * size)
-      }
+      if (folded) center.addScaledVector(arch, 4 * arc * size)
       const tangent = growth.clone()
-      if (folded)
-        tangent
-          .addScaledVector(up, 4 * bow * (0.914 - 2 * t))
-          .addScaledVector(turn, 4 * camber * (0.914 - 2 * t))
+      if (folded) tangent.addScaledVector(arch, 4 * (0.914 - 2 * t))
       if (folded || fan) tangent.normalize()
       for (const sign of [-1, 1]) {
         const q = center.clone().addScaledVector(side, sign * size * 0.417)

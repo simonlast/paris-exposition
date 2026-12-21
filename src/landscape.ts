@@ -8,7 +8,7 @@ import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
 import { britishPots } from './britainGarden.ts'
-import { pomonePots, pomoneTree } from './pomoneSeats.ts'
+import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
@@ -467,7 +467,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     quayShrubs(scene, material)
     plant(
       'Pomone',
-      pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: 0.727 })),
+      pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
       new T.Color(0.41, 0.422, 0.364),
     )
     primaveraDetails(scene, material)

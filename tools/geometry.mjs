@@ -4,6 +4,7 @@ import { linaStock } from './linaStock.mjs'
 import * as T from 'three'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
+import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkShootCapacity } from '../tests/treeCapacity.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
@@ -58,6 +59,7 @@ try {
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)
+  checkGardenRoots(full)
   checkShootCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
