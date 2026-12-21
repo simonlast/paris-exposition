@@ -23,10 +23,11 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M69 · Next studies
+### M70 · Next studies
 
-- [ ] Test a shallower pair of Pomone stair towers against the published ground plan and six windows, keeping the transom fixed. Check the upper glass glints and the polygonal footprints of the two pedestals. Recheck surface distances across all four bevels, stair joints and shadows after any geometry change.
-- [ ] Resolve loss of outline recall at the east stair and garden while preserving the gains in contour precision. Keep checking the west panel where the lower curl is faint.
+- [ ] Fit the hipped caps under both Pomone cases and the darker plinth behind them, preserving the riser endpoints, landing and corner contacts. Check the garden wall, which did not gain recall with the tower change.
+- [ ] Check the beaded corner of the gallery visible at far left in both October scans. Constrain it against the June tree, September view, published plan and the doors into the garden.
+- [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.
 
 - [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
@@ -37,6 +38,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [ ] P09, P04–08. Compare rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
 - [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
 
+### M69 · Pomone tower setback and octagonal cases
+
+[Fixed camera fit and assembly](research/reviews/M69.md) · [Octagonal cases](research/reviews/M69-cases.md)
+
+- [x] P09. Test the tower profile against the published plan and all six lights. Rebuild the corners and reproject both painted walls with the transom and camera fixed.
+- [x] P04 and P08. Seat the metal strips on the upper panes, check the repeated folds from three directions and identify the unexplained eastern glint. Compare two October exposures and a section through the staircase.
+- [x] Recover front precision and recall. Test the pedestal geometry against published plans and oblique views. Challenge the height of the rear plinth separately.
+- [x] Recheck the new lighting volumes, painted surfaces and 30 frozen returns. Check all ten frames and measure the stroke position as well as strength.
+- [ ] Publish and retest all M69 links, gallery, desktop and touch departures. Maintain the performance gates.
+
 ### M68 · Painted panels, windows and fittings at Pomone
 
 [Integrated checks](research/reviews/M68.md) · [Glass](research/reviews/M68-glass.md) · [Frames](research/reviews/M68-frames.md) · [Pedestals](research/reviews/M68-cases.md)
@@ -46,7 +57,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Compare sill elevations, lead pitch and chevron contrast. Check the fitted pedestals and folded tops from two sides.
 - [x] Q06, I01. Measure two additional hulls against the published plan and survey controls, retain dates and uncertainty.
 - [x] Check wall motion, registered frames, 16 local links, both river profiles and timed walks. Scene median still exceeds 8 ms.
-- [ ] Verify M68 Pages links, grid and departures.
+- [x] [M68 on Pages](https://github.com/simonlast/paris-exposition/actions/runs/50770413306) passed 16 links, desktop and touch walks, the comparison grid and all 20 departures with zero browser errors.
 
 ### M67 · Pomone corner, Délices waterline and Lina return
 

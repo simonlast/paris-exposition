@@ -1,8 +1,8 @@
 """Generate the repeating Pomone tile field. Run from the repository root.
 
 A47152S and A47153S, principal staircase. Approximate tracing in a
-320-unit repeat, scaled to 2.94 m by the repeated mark on the bevel.
-The salon returns use a separate 3.16 m estimate. The connecting
+320-unit repeat. The default 2.94 m pitch is adjusted to 3.02–3.11 m
+on the east bevels and 3.16 m on the salon returns. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 
@@ -291,8 +291,8 @@ for x, y, r, coverage in [
 ]:
     ImageDraw.Draw(east).ellipse([vertex(x - r, y - r), vertex(x + r, y + r)], fill=coverage)
 path = [
-    (92, 118), (117, 119), (116, 128), (135, 129), (134, 137),
-    (167, 139), (166, 151), (195, 150), (194, 161), (219, 163),
+    (93, 118), (110, 120), (108, 129), (116, 132), (115, 138),
+    (131, 144), (130, 157), (164, 156), (159, 168), (183, 169),
 ]
 ImageDraw.Draw(turn).line([vertex(*q) for q in path], fill=252, width=round(3 * N), joint="curve")
 # Two window breasts. Centimetres across and down from the east sill.
@@ -331,10 +331,16 @@ def window_panel(origin):
     for r in [11, 18, 26, 35]:
         arc(148, 109, r, -.50, 2.15)
     trace([(145, 103), (159, 132), (192, 99)], 1.15, 175)
-    trace([(-9, 114), (67, 100), (78, 88), (61, 59)], 1.45, 191)
-    trace([(108, 69), (130, 108), (154, 96), (171, 138)], 1.8, 208)
-    trace([(44, 39), (104, 35), (107, 23), (141, 12)], 2.15, 248)
-    trace([(-9, 81), (61, 59), (78, 88), (134, 52), (154, 69)], 2.35, 245)
+    # Shared turns surveyed on the two sill faces. The right tail
+    # fades under the case crest, so its lower termination is inferred.
+    trace([(-9, 114), (67, 100), (77.5, 88.5), (60, 59)], 1.45, 191)
+    trace([(109, 68), (130.5, 109)], 2, 228)
+    trace([(130.5, 109), (150, 101.5)], 2.45, 240)
+    trace([(150, 101.5), (166, 138)], 1.4, 175)
+    trace([(41, 39), (104, 34)], 2.65, 248)
+    trace([(104, 34), (107, 22.5)], 2, 235)
+    trace([(107, 22.5), (135, 12.5)], 2.65, 248)
+    trace([(-9, 84), (60, 59), (77.5, 88.5), (136, 51.5), (154, 69)], 2.55, 245)
 
 
 for origin in [184, 184 - 320]:

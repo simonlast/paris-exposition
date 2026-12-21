@@ -1096,7 +1096,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   )
   let accents = 0
   for (let i = 0; i < data.length; i += 4) if (data[i] > 150) accents++
-  assert.ok(accents > 0.035 * width * height && accents < 0.085 * width * height, 'sparse gold accents')
+  assert.ok(
+    accents > 0.035 * width * height && accents < 0.085 * width * height,
+    'sparse painted accents',
+  )
   function mark(x, y, expected = true) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const first = ray.intersectObjects(hall.children)[0]
@@ -1117,13 +1120,17 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     const useSidePhase = wrap && !turn && attr.getW(first.instanceId) > 0
     let phase = attr.getX(first.instanceId)
     if (breast) phase = 1 + attr.getW(first.instanceId)
+    else if (attr.getZ(first.instanceId) === -4) phase = -0.39
     if (cut) phase = attr.getW(first.instanceId)
     if (useSidePhase) phase = -attr.getW(first.instanceId)
-    const u = (p.x * n.z - p.z * n.x + phase) / pitch
+    const scale = east ? 2.94 / attr.getW(first.instanceId) : 1
+    const ySheet = turn ? p.y - 0.051 : east ? p.y * scale + 0.052 : p.y
+    const u = ((p.x * n.z - p.z * n.x) * scale + phase) / pitch
     const v =
-      (breast ? 2.3 + Math.max(0, 4.234 - p.y) : (fitted ? attr.getW(first.instanceId) : 0) - p.y) /
-      pitch
-    const upper = p.y > 4.29 && p.y < 4.87 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
+      (breast
+        ? 2.3 + Math.max(0, 4.284 - p.y - attr.getX(first.instanceId))
+        : (fitted ? attr.getW(first.instanceId) : 0) - ySheet) / pitch
+    const upper = ySheet > 4.29 && ySheet < 4.87 && !(turn && attr.getW(first.instanceId) > 0 && u >= -3)
     const cx = (u - Math.floor(u)) * width
     const cy = (v - Math.floor(v)) * height
     if (expected === 'dot') {
@@ -1150,7 +1157,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     return p.y
   }
   const pitch = mark(1886, 1020) - mark(1887, 1406)
-  assert.ok(Math.abs(pitch - 2.94) < 0.05)
+  assert.ok(Math.abs(pitch - 3.03) < 0.05)
   // Check the upper and lower diagonal independently. The two
   // historical controls above also constrain the physical bay height.
   mark(1899, 999)
@@ -1163,6 +1170,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1734, 1168)
   mark(543, 1260)
   mark(1699, 1239)
+  mark(603, 1283)
+  mark(1767, 1263)
+  mark(609, 1281)
+  mark(1773, 1261)
   mark(1645, 1141, false)
   mark(1553, 1292)
   // West fan, its turn across the bevel, and the long lower
@@ -1542,116 +1553,235 @@ test('A47152S and A47153S · east fork and clipped fans beside the E reach the j
   assert.ok(gap === glass && z < 7.037, 'keep the opening below the top teeth')
 })
 
-test('A47152S · the lower stair folds touch five panes and screen the wall at oblique angles', () => {
+test('A47152S · five stair pitches seat their folds and screen the wall at oblique angles', () => {
   const hall = build()
   const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const matrix = new T.Matrix4()
-  for (const side of [-1, 1]) {
-    const panes = [],
-      folds = []
-    for (const m of hall.children) {
-      if (!(m.geometry instanceof T.BoxGeometry)) continue
-      for (let i = 0; i < m.count; i++) {
-        m.getMatrixAt(i, matrix)
-        const p = new T.Vector3().setFromMatrixPosition(matrix)
-        if (p.x * side < 3.8 || p.x * side > 5.8 || p.y < 4.1 || p.y > 5.9 || p.z < 10.67 || p.z > 10.72)
-          continue
-        if (m === glass) panes.push(matrix.clone())
-        else if (new T.Vector3().setFromMatrixScale(matrix).x < 0.025) folds.push(matrix.clone())
-      }
-    }
-    assert.equal(panes.length, 5)
-    assert.equal(folds.length, 65)
-    const size = new T.Vector3().setFromMatrixScale(panes[0])
-    const centre = panes.reduce((x, m) => x + m.elements[12], 0) / 5
-    // Inverse rays through the folded lights give ~28 cm per pitch.
-    assert.ok(size.x > 0.27 && size.x < 0.29)
-    assert.ok(Math.abs(centre * side - 4.67) < 0.03)
-    assert.ok(Math.abs(panes[0].elements[13] - size.y / 2 - 4.18) < 0.02)
-    // Every lower fold is in front of its support but embedded in it.
-    const backing = panes.map((m) => m.clone().invert())
-    const cube = new T.Box3().setFromCenterAndSize(new T.Vector3(), new T.Vector3(1, 1, 1))
-    for (const m of folds)
-      for (const t of [-0.42, 0, 0.42]) {
-        const p = new T.Vector3(0, t, -0.5).applyMatrix4(m)
-        assert.ok(
-          backing.some((inv) => cube.containsPoint(p.clone().applyMatrix4(inv))),
-          'fold clear of pane',
-        )
-      }
-    function covered(x, y, z, d) {
-      const target = new T.Vector3(x, y, z).applyMatrix4(hall.matrixWorld)
-      const ray = new T.Raycaster(target.clone().addScaledVector(d, -0.19), d, 0, 0.22)
-      const hit = ray.intersectObjects(hall.children)[0]
-      assert.ok(hit && hit.object !== wall, 'bare cladding at window join')
-    }
-    // Check visible coverage across four seams and both outer jambs.
-    for (const angle of [-55, 0, 55]) {
-      const d = new T.Vector3(Math.tan(angle * rad), 0, -1).transformDirection(hall.matrixWorld)
-      for (const y of [4.15, 4.23, 4.93, 5.82])
-        for (let j = 0; j <= 5; j++) {
-          covered(centre + (j - 2.5) * size.x, y, 10.695, d)
+  const tiers = [
+    // foot, glass face, probe heights above and below the joints
+    [4.24, 10.155, [4.21, 4.29, 4.93, 5.88]],
+    [6.14, 9.356, [6.158, 6.63, 7.05]],
+    [7.28, 8.586, [7.298, 7.77, 8.19]],
+  ]
+  for (const side of [-1, 1])
+    for (const [sill, face, probes] of tiers) {
+      const lower = sill < 6
+      const panes = [],
+        folds = []
+      for (const m of hall.children) {
+        if (!(m.geometry instanceof T.BoxGeometry)) continue
+        for (let i = 0; i < m.count; i++) {
+          m.getMatrixAt(i, matrix)
+          const p = new T.Vector3().setFromMatrixPosition(matrix)
+          if (
+            p.x * side < 3.8 ||
+            p.x * side > 5.8 ||
+            Math.abs(p.z - face) > 0.025 ||
+            p.y < sill - 0.14 ||
+            p.y > probes.at(-1) + 0.05
+          )
+            continue
+          if (m === glass) panes.push(matrix.clone())
+          else if (new T.Vector3().setFromMatrixScale(matrix).x < 0.025) folds.push(matrix.clone())
         }
-      // The previously exposed white strips beneath each head.
-      for (const [y, z] of [
-        [4.9, 9.99],
-        [6.5, 9.22],
-        [7.55, 8.43],
-      ])
-        for (const x of [-0.88, 0.88]) covered(side * 4.8 + x, y, z + 0.703, d)
+      }
+      assert.equal(panes.length, lower ? 5 : 1)
+      assert.equal(folds.length, lower ? 65 : 60)
+      const size = new T.Vector3().setFromMatrixScale(panes[0])
+      const centre = panes.reduce((x, m) => x + m.elements[12], 0) / panes.length
+      // Inverse rays through the folded lights give ~28 cm per pitch.
+      const pitch = (size.x * panes.length) / 5
+      assert.ok(pitch > 0.27 && pitch < 0.29)
+      assert.ok(Math.abs(centre * side - 4.645) < 0.03)
+      assert.ok(Math.abs(panes[0].elements[13] - size.y / 2 - sill) < 0.02)
+      // Every fold is in front of its support but embedded in it.
+      const backing = panes.map((m) => m.clone().invert())
+      const cube = new T.Box3().setFromCenterAndSize(new T.Vector3(), new T.Vector3(1, 1, 1))
+      for (const m of folds)
+        for (const t of [-0.42, 0, 0.42]) {
+          const p = new T.Vector3(0, t, -0.5).applyMatrix4(m)
+          assert.ok(
+            backing.filter((inv) => cube.containsPoint(p.clone().applyMatrix4(inv))).length === 1,
+            'fold back must sit on precisely one pane',
+          )
+          const front = new T.Vector3(0, t, 0.5).applyMatrix4(m)
+          assert.ok(
+            backing.every((inv) => !cube.containsPoint(front.clone().applyMatrix4(inv))),
+            'fold buried',
+          )
+        }
+      function covered(x, y, z, d) {
+        const target = new T.Vector3(x, y, z).applyMatrix4(hall.matrixWorld)
+        const ray = new T.Raycaster(target.clone().addScaledVector(d, -0.19), d, 0, 0.22)
+        const hit = ray.intersectObjects(hall.children)[0]
+        assert.ok(hit && hit.object !== wall, 'bare cladding at window join')
+      }
+      // Check visible coverage across four seams and both outer jambs.
+      for (const angle of [-55, 0, 55]) {
+        const d = new T.Vector3(Math.tan(angle * rad), 0, -1).transformDirection(hall.matrixWorld)
+        for (const y of probes)
+          for (let j = 0; j <= 5; j++) {
+            covered(centre + (j - 2.5) * pitch, y, face, d)
+          }
+        // Cover the outer posts as well as the strips immediately beside the jambs.
+        for (const x of [-0.88, -0.78, 0.78, 0.88])
+          covered(4.66 * side + x, lower ? 4.9 : sill < 7 ? 6.5 : 7.55, face - 0.003, d)
+      }
     }
-  }
 })
 
-test('Pomone · folded case crests are closed, seated and visible at a grazing angle', () => {
+test('Pomone · folded octagons seat on the two cases and read at grazing incidence', () => {
   const hall = build()
   hall.updateMatrixWorld()
   const mesh = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
   const g = mesh.geometry,
     p = g.attributes.position
-  const tips = new Map(),
+  const points = new Map(),
     edges = new Set()
-  const point = (i) => new T.Vector3().fromBufferAttribute(p, g.index.getX(i))
   for (let i = 0; i < g.index.count; i += 3) {
-    if (point(i).z < 10) continue
-    const f = [point(i), point(i + 1), point(i + 2)]
-    const tri = new T.Triangle(...f)
-    assert.ok(tri.getArea() > 1e-6)
+    const f = [0, 1, 2].map((j) => new T.Vector3().fromBufferAttribute(p, g.index.getX(i + j)))
+    if (f[0].z < 10) continue
+    assert.ok(new T.Triangle(...f).getArea() > 1e-6)
     for (let j = 0; j < 3; j++) {
       const v = f[j],
         w = f[(j + 1) % 3]
-      assert.ok(Math.abs(v.x) > 4 && Math.abs(v.x) < 5.4 && v.z > 11 && v.z < 11.43)
-      const edge = v.toArray() + '>' + w.toArray()
+      const a = v.toArray().join(),
+        b = w.toArray().join()
+      assert.ok(Math.abs(v.x) > 4 && Math.abs(v.x) < 5.4 && v.z > 10.5 && v.z < 11.62)
+      const edge = a + '>' + b
       assert.ok(!edges.has(edge))
       edges.add(edge)
-      if (v.y > 2.75 && (v.z > 11.38 || (v.z > 11.132 && v.z < 11.16))) tips.set(v.toArray().join(), v)
+      if (!points.has(a)) points.set(a, { v, neighbours: [] })
+      points.get(a).neighbours.push(b)
     }
   }
   for (const e of edges) assert.ok(edges.has(e.split('>').reverse().join('>')))
-  assert.equal(tips.size, 12)
-  const ray = new T.Raycaster()
-  for (const tip of tips.values()) {
-    // Vertical through the folded toe. The support reaches the landing cap.
-    const q = new T.Vector3(tip.x, 2.52, tip.z - 0.04)
-    const hit = (origin, target) => ray.set(origin, target.clone().sub(origin).normalize())
-    const down = new T.Vector3(0, -1, 0)
-    ray.set(q.clone().applyMatrix4(hall.matrixWorld), down)
-    const seat = ray.intersectObjects(hall.children).find((h) => h.object !== mesh)
-    assert.ok(seat && Math.abs(seat.point.y - 2.388) < 0.001)
-    const box = new T.Matrix4()
-    seat.object.getMatrixAt(seat.instanceId, box)
-    assert.ok(Math.abs(box.elements[13] - box.elements[5] / 2 - 1.42) < 0.001)
-    const aim = tip.clone().add(new T.Vector3(0, -0.075, -0.02))
-    for (const side of [-1, 1]) {
-      hit(
-        aim
-          .clone()
-          .add(new T.Vector3(2.8 * side, -0.6, 1.2))
-          .applyMatrix4(hall.matrixWorld),
-        aim.clone().applyMatrix4(hall.matrixWorld),
-      )
-      assert.equal(ray.intersectObjects(hall.children)[0]?.object === mesh, true)
+  const folds = [],
+    cases = []
+  function component(key, vs) {
+    const point = points.get(key)
+    if (!point) return
+    points.delete(key)
+    vs.push(point.v)
+    for (const b of point.neighbours) component(b, vs)
+  }
+  while (points.size) {
+    const vs = []
+    component(points.keys().next().value, vs)
+    const bounds = new T.Box3().setFromPoints(vs)
+    if (bounds.min.y < 2) {
+      assert.equal(vs.length, 16)
+      assert.ok(Math.abs(bounds.max.y - 2.388) < 0.001 && Math.abs(bounds.min.y - 1.42) < 0.001)
+      cases.push(bounds)
+    } else {
+      const tip = vs.reduce((a, b) => (a.y > b.y || (a.y === b.y && a.z > b.z) ? a : b))
+      folds.push({ tip, toes: vs.filter((v) => v.y === bounds.min.y) })
     }
   }
+  assert.equal(cases.length, 2)
+  assert.equal(folds.length, 32)
+  const ray = new T.Raycaster(),
+    down = new T.Vector3(0, -1, 0)
+  let grazing = 0
+  for (const { tip, toes } of folds) {
+    assert.ok(tip.y > 2.77 && tip.y < 3.05)
+    assert.equal(toes.length, 10)
+    // Each toe penetrates the lid, which in turn stands on the plinth or the landing.
+    for (const v of toes) {
+      ray.set(v.clone().setY(2.45).applyMatrix4(hall.matrixWorld), down)
+      const hits = ray.intersectObjects(hall.children)
+      assert.ok(
+        hits.some((h) => h.object === mesh && Math.abs(h.point.y - 2.388) < 0.001 && h.point.y > v.y),
+      )
+      assert.ok(hits.some((h) => h.object !== mesh && Math.abs(h.point.y - 1.42) < 0.001))
+    }
+    if (tip.z < 11.3) continue
+    const aim = tip.clone().add(new T.Vector3(0, -0.075, -0.02))
+    for (const side of [-1, 1]) {
+      const eye = aim
+        .clone()
+        .add(new T.Vector3(2.8 * side, -0.6, 1.2))
+        .applyMatrix4(hall.matrixWorld)
+      ray.set(eye, aim.clone().applyMatrix4(hall.matrixWorld).sub(eye).normalize())
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.ok(hit?.object === mesh && hit.point.y > 2.39)
+      grazing++
+    }
+  }
+  assert.equal(grazing, 24)
+})
+test('A47152S · exposed shoulders of the two octagonal case crowns', () => {
+  const hall = build(),
+    m = matches.find((m) => m.id === 'A47152S')
+  const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  cam.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  cam.projectionMatrix.elements[9] = 2 * m.shift
+  cam.updateMatrixWorld()
+  const mesh = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
+  const p = mesh.geometry.attributes.position
+  const tips = [],
+    seen = new Set()
+  // Include the side tips visible in the more oblique western sightline.
+  for (let i = 0; i < p.count; i++) {
+    const v = new T.Vector3().fromBufferAttribute(p, i)
+    if (v.z < 11 || v.y < 2.77 || (v.y > 2.85 && v.y < 2.99)) continue
+    const key = v.toArray().join()
+    if (seen.has(key)) continue
+    seen.add(key)
+    v.applyMatrix4(hall.matrixWorld)
+    const ray = new T.Raycaster(cam.position, v.clone().sub(cam.position).normalize())
+    const hit = ray.intersectObjects(hall.children)[0]
+    if (!hit || hit.distance < cam.position.distanceTo(v) - 0.025) continue
+    v.project(cam)
+    tips.push([1280 * (1 + v.x), 950 * (1 - v.y)])
+  }
+  // The centre line is indistinct, particularly on the west case.
+  for (const [x, y] of [
+    [490, 1326],
+    [609, 1325],
+    [506, 1296],
+    [598, 1300],
+    [1655, 1308],
+    [1754, 1308],
+    [1667, 1277],
+    [1738, 1278],
+  ]) {
+    const d = Math.min(...tips.map(([u, v]) => Math.hypot(x - u, y - v)))
+    assert.ok(d < (x < 700 ? 12 : 7), 'case peak at ' + [x, y] + ' missed by ' + d)
+  }
+})
+
+test('A47152S · paired stair openings on all three tiers at the fixed lens', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
+  const m = matches.find((m) => m.id === 'A47152S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.updateMatrixWorld()
+  const matrix = new T.Matrix4()
+  // Entire lit openings measured between the two stiles. The October
+  // exposures agree on both sides after a local 7–9 px plate offset.
+  for (const [h, left, right] of [
+    [5.1, [523, 674], [1619, 1800]],
+    [6.6, [564, 713], [1628, 1805]],
+    [7.8, [602, 746], [1636, 1808]],
+  ])
+    for (const side of [-1, 1]) {
+      const xs = []
+      for (let i = 0; i < glass.count; i++) {
+        glass.getMatrixAt(i, matrix)
+        const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix)
+        if (x * side < 3.7 || x * side > 5.6 || z < 8 || Math.abs(y - h) > 0.3) continue
+        for (const edge of [-0.5, 0.5]) {
+          const p = new T.Vector3(edge, 0, 0.5).applyMatrix4(matrix)
+          xs.push(1280 * (1 + hall.localToWorld(p).project(camera).x))
+        }
+      }
+      const [a, b] = side < 0 ? left : right
+      assert.ok(Math.abs(Math.min(...xs) - a) < 6 && Math.abs(Math.max(...xs) - b) < 6, 'stile ' + h)
+    }
 })

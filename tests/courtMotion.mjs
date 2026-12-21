@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
 import * as T from 'three'
-import { ObjectBVH } from 'three-mesh-bvh'
+import { ObjectBVH, MeshBVH, acceleratedRaycast } from 'three-mesh-bvh'
 import { pomone } from '../src/pomone.ts'
 import { rad, walkable } from '../src/model.ts'
 
@@ -13,6 +13,8 @@ import { rad, walkable } from '../src/model.ts'
 // the same exposed patches of plaster on consecutive frames separately.
 const view = { x: 28.35, z: 102.95, yaw: 98, pitch: 12 }
 const cases = { x: 25.04, z: 103.25, yaw: 134, pitch: 20 }
+// Test process only. ObjectBVH uses a temporary Mesh to test each instance.
+T.Mesh.prototype.raycast = acceleratedRaycast
 function wallPairs(view, panel = false) {
   const scene = new T.Scene()
   pomone(
@@ -26,8 +28,13 @@ function wallPairs(view, panel = false) {
     new T.Texture(),
   )
   scene.updateMatrixWorld()
+  scene.traverse(({ geometry: g }) => {
+    if (g && !g.boundsTree && g.attributes.position.count > 128)
+      g.boundsTree = new MeshBVH(g, { indirect: true })
+  })
   const surfaces = new ObjectBVH(scene)
   const ray = new T.Raycaster()
+  ray.firstHitOnly = true
   const cameras = Array.from({ length: 10 }, (_, i) => {
     const c = new T.PerspectiveCamera(55, 1280 / 950, 0.12, 2500)
     const z = view.z + 0.15 * i
@@ -51,8 +58,9 @@ function wallPairs(view, panel = false) {
   }
   return cameras.slice(1).map((next, i) => {
     const row = []
-    for (let x = 14; x < 1270; x += 21)
-      for (let y = 16; y < 940; y += 21) {
+    const step = panel ? 14 : 21
+    for (let x = 14; x < 1270; x += step)
+      for (let y = 16; y < 940; y += step) {
         const h = hit(cameras[i], x, y)
         if (!h) continue
         const v = h.point.clone().project(next)

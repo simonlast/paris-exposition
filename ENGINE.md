@@ -33,7 +33,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
 | `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
-| `npm run test:court-motion` | Replay three ten-position strafes at Pomone. Ray-test the exposed paint across 15 cm steps as well as checking 0.6 mm shifts and exact returns. |
+| `npm run test:court-motion` | Replay three ten-position strafes at Pomone. Ray-test the exposed paint across 15 cm steps as well as checking 0.6 mm shifts and exact returns. The isolated Node test builds indirect BVHs for detailed geometry, using nearest hits to preserve occlusion. The narrow panel uses a 14 px sampling grid. See [M69](research/reviews/M69.md). |
 | `node tests/performance.mjs --isolate=river` | After building, measure the submitted river mirror passes on the DELZA route. The deck can hide the river. Only explicit skips omit samples. Every moving frame counts toward pace. Repeat with `scene`, `contact`, `windows` or `none` for observer controls. |
 | `npm run test:glass-motion` | Test a 0.01° turn, a 0.5 mm strafe and an exact return at the windows. |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
