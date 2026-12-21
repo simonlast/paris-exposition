@@ -1,0 +1,239 @@
+import * as T from 'three'
+import { groundPars } from './tiling.ts'
+import type { GroundTextures } from './textures.ts'
+import { kerbWidth, verge } from './layout.ts'
+
+// Loose stones and fallen leaves as real geometry. Each instance owns a fixed
+// place in a square tile of ground that repeats across both banks. The vertex
+// shader slides the tile with the visitor in whole steps, so nothing moves
+// underfoot and one small buffer covers the entire site.
+function random(seed: number) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+}
+
+function scatter(shape: T.BufferGeometry, count: number, seed: number) {
+  const g = new T.InstancedBufferGeometry()
+  g.setIndex(shape.index)
+  for (const name of ['position', 'normal']) g.setAttribute(name, shape.getAttribute(name))
+  const next = random(seed)
+  const seat = new Uint16Array(count * 4)
+  for (let i = 0; i < seat.length; i++) seat[i] = next() * 65535
+  g.setAttribute('seat', new T.InstancedBufferAttribute(seat, 4, true))
+  g.instanceCount = count
+  return g
+}
+
+const common = `
+attribute vec4 seat; varying vec3 looseColour;
+${groundPars}
+float hash1(float n){return fract(sin(n)*43758.5453);}
+float vergeY(float d){
+  if(d<=0.)return 0.;
+  if(d<${kerbWidth.toFixed(2)})return .116;
+  float t=clamp((d-${kerbWidth.toFixed(2)})/${(verge - kerbWidth).toFixed(2)},0.,1.);
+  return .112*(1.-t*t*(3.-2.*t));
+}
+// The deck and the river lie between the two banks.
+bool onBank(vec2 p){return abs(p.y+.1*p.x)>(abs(p.x)<24.?71.:79.);}
+`
+
+function finish(
+  maps: GroundTextures,
+  side: T.Side,
+  key: string,
+  tile: number,
+  place: string,
+  extra: Record<string, T.IUniform> = {},
+) {
+  const mat = new T.MeshStandardMaterial({ roughness: 0.9, side })
+  mat.customProgramCacheKey = () => 'loose-' + key
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, extra, {
+      wearMap: { value: maps.wearMap },
+      zoneMap: { value: maps.zoneMap },
+      groundColour: { value: maps.groundColour },
+      groundRelief: { value: maps.groundRelief },
+    })
+    s.vertexShader =
+      common +
+      Object.keys(extra)
+        .map((name) => `uniform sampler2D ${name};\n`)
+        .join('') +
+      s.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `
+        vec2 home=seat.xy*${tile.toFixed(1)};
+        vec2 at=cameraPosition.xz+mod(home-cameraPosition.xz+${(tile / 2).toFixed(1)},${tile.toFixed(1)})-${(tile / 2).toFixed(1)};
+        // Vary the choice between repeats of the tile.
+        vec2 repeat=floor((at-home)/${tile.toFixed(1)}+.5);
+        float pick=fract(seat.z+hash1(dot(repeat,vec2(12.99,78.23))));
+        float away=distance(at,cameraPosition.xz)/${(tile / 2).toFixed(1)};
+        vec3 zone=zoneAt(at);
+        float turn=6.2831853*fract(seat.w*7.+pick*3.);
+        mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
+        vec3 size=vec3(0.);
+        looseColour=vec3(0.);
+        ${place}
+        size*=1.-smoothstep(.72,.98,away);
+        if(!onBank(at)||zone.z<.12) size=vec3(0.);
+        vec3 objectNormal=normal/max(size,vec3(.0005));
+        objectNormal.xz=spin*objectNormal.xz;
+        objectNormal=normalize(objectNormal);`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `
+        vec3 transformed=position*size;
+        transformed.xz=spin*transformed.xz+at;
+        transformed.y+=vergeY(zone.x)+size.y*.35;`,
+        )
+    s.fragmentShader =
+      'varying vec3 looseColour;\n' +
+      s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb=looseColour;')
+  }
+  return mat
+}
+
+function add(
+  scene: T.Scene,
+  name: string,
+  g: T.InstancedBufferGeometry,
+  mat: T.Material,
+  layer: number,
+) {
+  const mesh = new T.Mesh(g, mat)
+  mesh.name = name
+  mesh.frustumCulled = false
+  mesh.receiveShadow = true
+  mesh.layers.set(layer)
+  const count = g.instanceCount
+  // Nothing to place on the deck or in high flight.
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    const { x, y, z } = camera.position
+    g.instanceCount = y > 9 || (Math.abs(x) < 24 && Math.abs(z) < 58) ? 0 : count
+  }
+  scene.add(mesh)
+}
+
+function pebble() {
+  const g = new T.IcosahedronGeometry(1, 0)
+  // Share the twelve corners for a smooth, water-worn stone.
+  const p = g.getAttribute('position')
+  const seen = new Map<string, number>()
+  const points: number[] = [],
+    index: number[] = []
+  for (let i = 0; i < p.count; i++) {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)].map((n) => n.toFixed(3)).join()
+    if (!seen.has(key)) {
+      const k = seen.size
+      const r = 0.84 + 0.3 * Math.abs(Math.sin(k * 5.3))
+      seen.set(key, k)
+      points.push(p.getX(i) * r, p.getY(i) * r, p.getZ(i) * r)
+    }
+    index.push(seen.get(key)!)
+  }
+  const out = new T.BufferGeometry()
+  out.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  out.setIndex(index)
+  out.computeVertexNormals()
+  return out
+}
+
+// A blade folded along the midrib, with a curled tip and a short stalk.
+function leaf() {
+  const points: number[] = [],
+    index: number[] = []
+  const rows = [
+    [-0.72, 0.02],
+    [-0.5, 0.05],
+    [-0.3, 0.36],
+    [0.02, 0.43],
+    [0.33, 0.25],
+    [0.6, 0.01],
+  ]
+  for (const [z, w] of rows) {
+    const lift = 0.5 * (z + 0.1) ** 2
+    points.push(-w, lift + w * 0.52, z, 0, lift, z, w, lift + w * 0.38, z)
+  }
+  for (let i = 0; i + 1 < rows.length; i++)
+    for (const k of [0, 1]) {
+      const a = 3 * i + k
+      index.push(a, a + 3, a + 1, a + 1, a + 3, a + 4)
+    }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+type Tree = { x: number; z: number; height: number }
+// One texel per two metres. Leaves drift a little beyond the crown.
+function litterMap(trees: Tree[]) {
+  const size = 512
+  const data = new Uint8Array(size * size)
+  for (const { x, z, height } of trees) {
+    const r = height * 0.42
+    for (let j = Math.floor((z - r + 512) / 2); j <= (z + r + 512) / 2; j++)
+      for (let i = Math.floor((x - r + 512) / 2); i <= (x + r + 512) / 2; i++) {
+        if (i < 0 || j < 0 || i >= size || j >= size) continue
+        const d = Math.hypot(i * 2 + 1 - 512 - x, j * 2 + 1 - 512 - z) / r
+        const k = j * size + i
+        data[k] = Math.min(255, data[k] + 170 * Math.max(0, 1 - d * d))
+      }
+  }
+  const map = new T.DataTexture(data, size, size, T.RedFormat)
+  map.minFilter = map.magFilter = T.LinearFilter
+  map.needsUpdate = true
+  return map
+}
+
+export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
+  add(
+    scene,
+    'Loose gravel',
+    scatter(pebble(), 7000, 19250428),
+    finish(
+      maps,
+      T.FrontSide,
+      'gravel',
+      13,
+      `
+      float grade=fract(seat.w*31.);
+      float metres=mix(.0026,.0085,grade*grade*grade);
+      // Swept clear by wheels. A few stones carry onto the road edge.
+      float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
+        zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
+      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
+      float tone=.2+.42*fract(seat.w*57.);
+      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`,
+    ),
+    layer,
+  )
+  if (!trees.length) return
+  add(
+    scene,
+    'Leaf litter',
+    scatter(leaf(), 3600, 19250704),
+    finish(
+      maps,
+      T.DoubleSide,
+      'leaves',
+      30,
+      `
+      float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
+      // Leaves lodge in the gutter and against walls.
+      float lodged=max(1.-smoothstep(.02,.35,abs(zone.x+.16)),1.-smoothstep(.2,.9,zone.z));
+      float keep=cover*(.34+.66*lodged);
+      keep*=.35+.65*smoothstep(.35,.7,textureLod(wearMap,at*.09,0.).b);
+      float metres=mix(.02,.044,fract(seat.w*31.));
+      if(pick<keep && (zone.x<0.||zone.x>.05)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
+      if(dry>.8) looseColour=vec3(.105,.14,.045);`,
+      { litterMap: { value: litterMap(trees) } },
+    ),
+    layer,
+  )
+}

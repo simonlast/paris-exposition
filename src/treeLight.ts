@@ -5,6 +5,7 @@ import { treeForm, treeDepth, type Planting } from './foliage.ts'
 // planters affecting each 8 m tile. One lookup on open paving, no pass or draw.
 type Pot = { x: number; z: number; radius: number }
 export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots: Pot[]) {
+  bank.userData.trees = trees
   const width = 160,
     cell = 8
   const header = width * width
