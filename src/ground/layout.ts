@@ -1,0 +1,153 @@
+// Carriageways, kerbs and paving on the two banks, in survey metres.
+// Distances are negative on the roadway. The centre avenue continues the
+// kerb line of the bridge.
+export const kerbLine = 6.307
+const slope = Math.hypot(1, 0.1)
+
+function box(x: number, z: number, x0: number, x1: number, z0: number, z1: number, r = 0) {
+  const dx = Math.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2 + r,
+    dz = Math.abs(z - (z0 + z1) / 2) - (z1 - z0) / 2 + r
+  return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - r
+}
+// Join two carriageways with a swept corner of the given radius.
+function sweep(a: number, b: number, r: number) {
+  return Math.max(r, Math.min(a, b)) - Math.hypot(Math.max(r - a, 0), Math.max(r - b, 0))
+}
+
+// Distance to a road of the given half width along a centre line.
+function lane(x: number, z: number, line: [number, number][], half: number) {
+  let d = Infinity
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1],
+      [bx, bz] = line[i]
+    const ux = bx - ax,
+      uz = bz - az
+    const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)))
+    d = Math.min(d, Math.hypot(x - ax - t * ux, z - az - t * uz))
+  }
+  return d - half
+}
+
+// Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
+// one metre of error away from the plots.
+export function roadway(x: number, z: number) {
+  if (z < 0) {
+    const neck = box(x, z, -kerbLine, kerbLine, -230, 60)
+    // Open square between Britain and Belgium, then the Cours-la-Reine drive.
+    const square = box(x, z, -21.5, 18, -152, -88, 5)
+    const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
+    return sweep(sweep(neck, square, 5), drive, 4)
+  }
+  const avenue = box(x, z, -kerbLine, kerbLine, -60, 262)
+  const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
+  // The carriageway opens round the Sèvres garden and the small basin.
+  const oval = box(x, z, -43.5, 42, 244.5, 289, 21)
+  const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
+  const south = box(x, z, -10, 10.3, 296, 478)
+  const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)
+  const basin = Math.hypot(x + 0.6, z - 292) - 7.6
+  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden, -basin)
+  // It forks in front of the Cour des Métiers. The island keeps its point.
+  const east = lane(
+    x,
+    z,
+    [
+      [3.2, 475.2],
+      [37.5, 504],
+      [57, 519],
+      [60, 560],
+    ],
+    4.7,
+  )
+  const west = lane(
+    x,
+    z,
+    [
+      [-3, 475.2],
+      [-37.5, 506],
+      [-57, 520],
+      [-60, 560],
+    ],
+    4.7,
+  )
+  return Math.min(
+    z < 200 ? sweep(avenue, quay, 6) : 1e3,
+    middle,
+    sweep(middle, east, 4),
+    sweep(middle, west, 4),
+  )
+}
+// Stone setts on the apron of the Cour des Métiers (A45561S), and in a
+// band at each bridgehead where the deck meets the bank.
+export function setts(x: number, z: number) {
+  const a = Math.abs(z)
+  return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
+}
+
+// Height of the kerb and the verge behind it, measured out from the road edge.
+export const kerbWidth = 0.29,
+  verge = 1.6
+export function vergeHeight(d: number) {
+  const t = Math.min(1, Math.max(0, (d - kerbWidth) / (verge - kerbWidth)))
+  return 0.112 * (1 - t * t * (3 - 2 * t))
+}
+
+export const chart = { x: -128, z: -192, width: 512, height: 1472, cell: 0.5, range: 8 }
+
+// Trace the zero contour with marching squares, then join the segments.
+export function kerbPaths(step = 0.5) {
+  const nodes = new Map<string, { p: [number, number]; to: string[] }>()
+  const { x: x0, z: z0 } = chart
+  const nx = (chart.width * chart.cell) / step,
+    nz = (chart.height * chart.cell) / step
+  let row = Array.from({ length: nx + 1 }, (_, i) => roadway(x0 + i * step, z0))
+  function crossing(i: number, j: number, across: boolean, a: number, b: number) {
+    const t = a / (a - b)
+    const key = i + ',' + j + (across ? 'x' : 'z')
+    if (!nodes.has(key))
+      nodes.set(key, {
+        p: [x0 + (i + (across ? t : 0)) * step, z0 + (j + (across ? 0 : t)) * step],
+        to: [],
+      })
+    return key
+  }
+  for (let j = 0; j < nz; j++) {
+    const next = Array.from({ length: nx + 1 }, (_, i) => roadway(x0 + i * step, z0 + (j + 1) * step))
+    for (let i = 0; i < nx; i++) {
+      const [a, b, c, d] = [row[i], row[i + 1], next[i + 1], next[i]]
+      const hits: string[] = []
+      if (a < 0 !== b < 0) hits.push(crossing(i, j, true, a, b))
+      if (b < 0 !== c < 0) hits.push(crossing(i + 1, j, false, b, c))
+      if (d < 0 !== c < 0) hits.push(crossing(i, j + 1, true, d, c))
+      if (a < 0 !== d < 0) hits.push(crossing(i, j, false, a, d))
+      for (let k = 0; k + 1 < hits.length; k += 2) {
+        nodes.get(hits[k])!.to.push(hits[k + 1])
+        nodes.get(hits[k + 1])!.to.push(hits[k])
+      }
+    }
+    row = next
+  }
+  // The deck has its own kerbs up to the abutment.
+  for (const [key, n] of nodes) if (Math.abs(n.p[1]) < 70) nodes.delete(key)
+  for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
+  const used = new Set<string>()
+  const paths: { points: [number, number][]; closed: boolean }[] = []
+  function follow(start: string) {
+    const points: [number, number][] = []
+    let key: string | undefined = start
+    while (key) {
+      used.add(key)
+      const node: { p: [number, number]; to: string[] } = nodes.get(key)!
+      points.push(node.p)
+      key = node.to.find((k) => !used.has(k))
+    }
+    return points
+  }
+  for (const pass of [1, 2])
+    for (const [key, n] of nodes) {
+      if (used.has(key) || n.to.length !== pass) continue
+      const points = follow(key)
+      if (points.length > 4) paths.push({ points, closed: pass === 2 })
+    }
+  return paths
+}

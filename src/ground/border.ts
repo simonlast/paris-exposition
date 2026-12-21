@@ -1,0 +1,89 @@
+import * as T from 'three'
+import kerbs from './kerbs.json' with { type: 'json' }
+import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
+
+// Gutter, kerb and verge in one section, metres out from the road edge.
+// The nose is worn round. A pair of points at a hard edge splits its normal.
+const section: [out: number, y: number, tilt: number][] = [
+  [-0.46, 0.003, 0],
+  [-0.005, 0.005, 0],
+  [0.004, 0.005, -1.4],
+  [0.012, 0.092, -1.35],
+  [0.019, 0.107, -0.8],
+  [0.034, 0.114, -0.12],
+  [kerbWidth, 0.116, 0],
+  ...[0.31, 0.6, 0.9, 1.25, verge].map((d): [number, number, number] => {
+    const rise = (vergeHeight(d + 0.01) - vergeHeight(d - 0.01)) / 0.02
+    return [d, vergeHeight(d) + (d < verge ? 0.002 : 0), Math.atan(-rise)]
+  }),
+]
+
+// Sweep the section along every kerb. It rests on the level bank, which
+// keeps the walking surface and the archive cameras where they were.
+export function borderGeometry() {
+  const count = kerbs.reduce((n, k) => n + k.line.length / 3, 0)
+  const position = new Float32Array(count * section.length * 3)
+  // Stones along, millimetres out and the direction of the run.
+  const strip = new Int16Array(count * section.length * 4)
+  const normal = new Int8Array(count * section.length * 4)
+  const index: number[] = []
+  let v = 0
+  for (const { line, closed } of kerbs) {
+    const n = line.length / 3
+    const at = (i: number) => {
+      const k = closed ? (i + n - 1) % (n - 1) : Math.max(0, Math.min(n - 1, i))
+      return [line[3 * k], line[3 * k + 1]]
+    }
+    // The road lies on one side of the whole run.
+    const [ax, az] = at(1),
+      [bx, bz] = at(2)
+    const step = 0.4 / Math.hypot(bx - ax, bz - az)
+    const side = roadway((ax + bx) / 2 - (bz - az) * step, (az + bz) / 2 + (bx - ax) * step) > 0 ? 1 : -1
+    for (let i = 0; i < n; i++) {
+      const [x, z] = at(i),
+        [px, pz] = at(i - 1),
+        [qx, qz] = at(i + 1)
+      // Average the two directions, whatever their lengths.
+      const before = Math.hypot(x - px, z - pz) || 1,
+        after = Math.hypot(qx - x, qz - z) || 1
+      const sx = (x - px) / before + (qx - x) / after,
+        sz = (z - pz) / before + (qz - z) / after
+      const length = Math.hypot(sx, sz)
+      const tx = sx / length,
+        tz = sz / length
+      const ox = -tz * side,
+        oz = tx * side
+      for (const [k, [out, y, tilt]] of section.entries()) {
+        position.set([x + ox * out, y, z + oz * out], v * 3)
+        strip.set([line[3 * i + 2], Math.round(out * 1000), tx * 16384, tz * 16384], v * 4)
+        const across = Math.sin(tilt) * 127
+        normal.set([ox * across, Math.cos(tilt) * 127, oz * across, 0], v * 4)
+        if (i > 0 && k > 0) {
+          const a = v - section.length - 1,
+            b = v - section.length,
+            c = v - 1
+          if (side > 0) index.push(a, b, c, b, v, c)
+          else index.push(a, c, b, b, c, v)
+        }
+        v++
+      }
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.BufferAttribute(position, 3))
+  g.setAttribute('strip', new T.BufferAttribute(strip, 4))
+  g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
+  g.setIndex(index)
+  return g
+}
+
+export function border(scene: T.Scene, material: T.MeshStandardMaterial) {
+  // The feather edges lie almost on the bank. Settle them in depth.
+  material.polygonOffset = true
+  material.polygonOffsetFactor = -1
+  material.polygonOffsetUnits = -6
+  const mesh = new T.Mesh(borderGeometry(), material)
+  mesh.name = 'Road borders'
+  mesh.receiveShadow = true
+  scene.add(mesh)
+}

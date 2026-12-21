@@ -40,7 +40,14 @@ function exposure(id: string) {
       return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
+    // Both façades face the morning. The plates show them evenly lit, so the
+    // hour and the thin cloud are estimates.
+    case 'A45525':
+    case 'A46137S':
+      return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     default:
-      return { sun: paris(june18, 17.5), haze: 0, strength: 4.03 }
+      // A clear evening. Direct sun carries about twice the light of the sky
+      // on level ground. Match bounceGrid.json after changing any of these.
+      return { sun: paris(june18, 17.5), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
   }
 }
