@@ -37,3 +37,9 @@ The [projecting key](../bridge-survey/portal/key.md) reconciles the pale right e
 ### Southwest road edge
 
 [Rol 751](../../public/photos/full/751.jpg) shows a second break behind the coping, with a small dark projection on its water side. See the [curb survey and limitations](../reviews/M73.md#southwest-quay). A 15 cm riser, a shallow crossfall and a low iron pin fit the photograph. The partly covered returns, profile on the rear of the pin, surface wear, metal composition and permanent road finish remain estimates. Do not infer a grid of large stone joints from the lengths of the loose materials on the April bank. The strip near the sign and the June view appear smoother.
+
+### Eastern groups and the central gallery roof
+
+The [Arts and Combat reference set](../bridge-survey/east/README.md) identifies the two eastern subjects, 15 study photographs, the 1925 controls and 502 modern survey returns. Look for the trumpet and the high wing above the gallery on [751](../../public/photos/full/751.jpg) and the raised sword and open return of the tail on [A73764X](../../public/photos/full/A73764X.jpg). The horse groups are separate sculptures. Neither the smoothness of the gilding nor the form of every finger can be read from these plates.
+
+The [roof section](../bridge-survey/central-roof.md) shows why the horse was partly hidden. The west central gallery retains both tall fascia profiles with a lower intervening roof. Its precise interior slope remains unknown. The high points and the intervening notch have controls in both photographs. Keep the eastern opening independent. The far sculpture still projects slightly high and left in 751.

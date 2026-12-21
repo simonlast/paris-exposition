@@ -48,6 +48,7 @@ export type Planting = {
   angle: number
   width: number
   garden?: boolean
+  lean?: number
 }
 export const treeForm = (angle: number) =>
   T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
@@ -96,7 +97,11 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
       float phase=dot(world.xz,vec2(.18,-.07))+.79*summerTime;
       float gust=.14+.86*smoothstep(.42,1.42,sin(phase)+.52*sin(phase*1.43+world.z*.08));
-      float sway=smoothstep(0.,.7,summerTime)*gust*(.032+.013*sin(phase*3.8+world.y)+.005*sin(7.3*summerTime+world.z*4.2));
+      // Keep the slow bend. Limit the rapid excursion at exposed tips
+      // where a few millimetres can carry a whole leaf across the sky.
+      float bendWave=.026+.009*sin(phase*3.8+world.y);
+      float flutter=.003*sin(7.3*summerTime+world.z*4.2);
+      float sway=smoothstep(0.,.7,summerTime)*gust*(bendWave+flutter);
       vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
       mat3 m=mat3(instanceMatrix);
       #ifdef DETAILS
@@ -363,12 +368,13 @@ export function grove(
     const unders = undersides(joints)
     const blocks = new Map<string, T.Matrix4[]>()
     const bounds = staticBatches()
-    const sites = rows.map(({ x, z, height, width, angle, garden }) => {
+    const sites = rows.map(({ x, z, height, width, angle, garden, lean }) => {
       const h = height / 12
       const m = new T.Matrix4()
         .makeRotationY(angle)
         .scale(new T.Vector3(h * width, h, h * treeDepth(angle)))
-        .setPosition(x, 0, z)
+      if (lean) m.premultiply(new T.Matrix4().makeRotationZ(lean))
+      m.setPosition(x, 0, z)
       if (garden) {
         for (const { id, matrix: local } of joints) {
           const source = sources[id]

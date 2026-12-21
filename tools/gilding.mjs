@@ -1,5 +1,6 @@
 // Offline only. Keep the source mesh and its survey fit independently reproducible.
 // Run "node tools/gilding.mjs" to rebuild after changes to the original study.
+import { gildingWithAccess } from './giltAccess.mjs'
 import { editedCasting } from './blender/casting.mjs'
 import { writeFile, readFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -62,10 +63,26 @@ try {
   )
   execFileSync(process.execPath, [join(source, 'simplify.mjs')], opt)
   const nw = await readFile(join(work, 'sciences.bin'))
-  const packed = Buffer.concat([bytes, nw])
+  // Run the two independent fits in the same private workspace. Read each
+  // result before the other overwrites the intermediate master mesh.
+  const east = resolve(source, '../east')
+  async function fit(script, name, main, mirror) {
+    execFileSync(python.includes('/') ? resolve(python) : python, ['-B', join(east, script)], opt)
+    execFileSync(process.execPath, [join(east, 'east.mjs'), name, main, mirror], opt)
+    return readFile(join(work, name + '.bin'))
+  }
+  const ne = await fit('arts.py', 'ne', '40700', '7600')
+  const se = await fit('combat.py', 'se', '40000', '7400')
+  const packed = gildingWithAccess([
+    [bytes, 5 * 1.1012],
+    [nw, 5.25],
+    [ne, 5.25],
+    [se, 5.5],
+  ])
   if (process.argv.includes('--check')) {
     const stored = await readFile(new URL('../src/gilding.bin', import.meta.url))
-    if (!stored.equals(packed)) throw Error('Rebuild and recheck both groups before updating the binary')
+    if (!stored.equals(packed))
+      throw Error('Rebuild and recheck the four groups before updating the binary')
   } else await writeFile(new URL('../src/gilding.bin', import.meta.url), packed)
 } finally {
   await rm(work, { recursive: true, force: true })

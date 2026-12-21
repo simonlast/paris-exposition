@@ -187,7 +187,7 @@ export const pomoneArcade = {
   scale: section,
   datum: -0.45,
   start: 101.98,
-  turn: 58.4,
+  turn: 57.96,
   end: 133.11,
   rear: 60.47,
   probe: [56.16, 2.61],

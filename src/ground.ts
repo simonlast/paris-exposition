@@ -31,19 +31,54 @@ export function groundLevel(x: number, z: number, footway: boolean) {
   return 0.044 + 0.025 * (1 - (a / front) ** 2) - 0.011 * channel + relief
 }
 
+// The carriageway and both footways share a regular topology, including
+// the diagonal used by sampleBed. Only their heights, tone and footprint
+// differ. Keep draw ranges on the individual geometries for row culling.
+function grid(cols: number, rows: number) {
+  const uv = new T.Float32BufferAttribute((cols + 1) * (rows + 1) * 2, 2)
+  const Index = uv.count > 65535 ? T.Uint32BufferAttribute : T.Uint16BufferAttribute
+  const index = new Index(cols * rows * 6, 1)
+  let k = 0
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= cols; x++) {
+      const a = y * (cols + 1) + x
+      uv.setXY(a, x / cols, 1 - y / rows)
+      if (x === cols || y === rows) continue
+      const b = a + cols + 1
+      index.array[k++] = a
+      index.array[k++] = b
+      index.array[k++] = a + 1
+      index.array[k++] = b
+      index.array[k++] = b + 1
+      index.array[k++] = a + 1
+    }
+  }
+  return { cols, rows, index, uv }
+}
+
+const layouts = new Map<boolean, ReturnType<typeof grid>>()
 export function bed(x: number, w: number, deck: Deck, reflected = false) {
   const footway = x !== 0
-  const cols = reflected ? 24 : 64
-  const geo = new T.PlaneGeometry(w, 140, cols, reflected ? 105 : 560)
-  geo.rotateX(-Math.PI / 2)
-  const { position } = geo.attributes
+  if (!layouts.has(reflected)) layouts.set(reflected, reflected ? grid(24, 105) : grid(64, 560))
+  const { cols, rows, index, uv } = layouts.get(reflected)!
+  const geo = Object.assign(new T.BufferGeometry(), {
+    parameters: { width: w, height: 140, widthSegments: cols, heightSegments: rows },
+  })
+  const position = new T.Float32BufferAttribute(uv.count * 3, 3)
+  geo.setIndex(index).setAttribute('position', position)
+  const dx = w / cols,
+    dz = 140 / rows
   const colour = new T.BufferAttribute(new Float32Array(position.count * 3), 3)
   for (let i = 0; i < position.count; i++) {
     // Place a longitudinal row exactly under the leading edge of each stone.
     const col = i % (cols + 1)
     const u =
-        !footway && col === 1 ? -front : !footway && col === cols - 1 ? front : x + position.getX(i),
-      z = position.getZ(i)
+        !footway && col === 1
+          ? -front
+          : !footway && col === cols - 1
+            ? front
+            : x + Math.fround(col * dx - w / 2),
+      z = Math.fround(Math.floor(i / (cols + 1)) * dz - 70)
     const blend = Math.max(0, Math.min(1, (Math.abs(u) - 15) / 4.87))
     const b = station(u, z)
     const apron = T.MathUtils.smoothstep(Math.abs(b), 55.6, 57.9)
@@ -66,8 +101,8 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     const ao = footway ? 0.25 + 0.75 * Math.min(Math.sqrt(edge * 1.27), 1) : 1
     colour.setXYZ(i, ao, ao, ao)
   }
-  geo.setAttribute('color', colour)
   setSmoothNormals(geo)
+  geo.setAttribute('uv', uv).setAttribute('color', colour)
   return geo
 }
 

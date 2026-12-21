@@ -101,6 +101,9 @@ export function bowSeat() {
   // vertices would sample a line of the print across the entire arm.
   function endCut(start: number, count: number, reverse: boolean, axis: number) {
     const base = xyz.length / 3
+    // Each arm end has its own strip in the unused side margin.
+    // Shift by 352 design units, an integral number of warp repeats.
+    const inset = axis === 0 ? Math.sign(xyz[3 * start]) * (352 / 1024) : 0
     for (let j = 0; j < count; j++) {
       const i = 3 * (start + j)
       point(
@@ -108,7 +111,7 @@ export function bowSeat() {
         xyz[i + 1],
         xyz[i + 2],
         new T.Color().fromArray(tone, i),
-        0.5 + xyz[i + axis] * 0.47,
+        0.5 + inset + xyz[i + axis] * 0.47,
         0.035 + xyz[i + 1] * 0.69,
       )
       if (j < 2) continue

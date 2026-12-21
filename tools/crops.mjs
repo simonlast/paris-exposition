@@ -1,5 +1,8 @@
 // Scan size and crop rectangle in the registration tests' pixel coordinates.
 export const crops = [
+  ['751', 'Arts', 8470, 6167, 3450, 1540, 1060, 689],
+  ['A73764X', 'Arche centrale', 2560, 1899, 255, 642, 360, 235],
+  ['A73764X', 'Combat', 2560, 1899, 1652, 436, 498, 320],
   ['A45530', 'First window', 2560, 1900, 1630, 1080, 485, 665],
   ['A45534', 'Crown', 2560, 1900, 720, 210, 860, 515],
   ['A45536', 'Crown', 2560, 1900, 1360, 74, 920, 516],
@@ -60,6 +63,11 @@ export function cropName(id, label) {
 // Frozen lossless test inputs. Scan rectangle in native pixels followed
 // by output scale. Keep numerical checks independent of the comparison UI.
 export const measurements = [
+  ['A45587S', 'opening', 2560, 1900, 1700, 1120, 340, 370, 2],
+  ['751', 'arts', 8470, 6167, 3450, 1540, 1060, 689, 1],
+  ['A73764X', 'arche-centrale', 2560, 1899, 255, 642, 360, 235, 1],
+  ['A73764X', 'combat', 2560, 1899, 1652, 436, 498, 320, 1],
+  ['A45587S', 'scrolls', 2560, 1900, 1790, 842, 733, 338, 2],
   ['A47195', 'cases', 1520, 2048, 235, 1100, 1080, 430, 1],
   ['A47195', 'cast', 1520, 2048, 295, 16, 930, 600, 1],
   ['A47154', 'casts', 2560, 1900, 865, 677, 615, 413, 2],

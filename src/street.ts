@@ -698,12 +698,16 @@ function block(
       new T.Vector2(edge, impost),
     ]
     at(side * 11.25 - projection / 2, y, center, Math.PI / 2)
-    // Rol 751 shows sky immediately behind the south peak. Carry the
-    // crest on both faces above a lower solid roof, preserving the soffit.
+    // In 751 the far wing clears the middle roof, and sky shows behind
+    // the southern peak. Preserve the raised coping on each face. The
+    // central roof meets the height of the dip in the top moulding.
     const depth = 5.5 + projection
-    const recessed = side < 0 && station === portals.south
-    const stop = recessed ? galleryAt(center, side).piers[4] - 0.8 : Infinity
-    const roof = recessed ? face.map((p) => new T.Vector2(p.x, Math.min(6.28, p.y - 0.08))) : face
+    const terminal = side < 0 && station === portals.south
+    const recessed = terminal || (side < 0 && station === portals.central)
+    const stop = terminal ? galleryAt(center, side).piers[4] - 0.8 : Infinity
+    const roof = recessed
+      ? face.map((p) => new T.Vector2(p.x, Math.min(terminal ? 6.28 : 9.815, p.y - 0.08)))
+      : face
     put(casting(roof, soffit), stucco, wall, 0, 0, 0, 1, 1, depth)
     const coping = (top: T.Vector2[], bottom: T.Vector2[], extent: number, mat: number) => {
       const shape = casting(top, bottom)

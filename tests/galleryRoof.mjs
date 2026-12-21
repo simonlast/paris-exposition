@@ -6,6 +6,7 @@ export { lens }
 
 export function checkGalleryRoof(scene) {
   checkFirstWestPair(scene)
+  checkCentralRoof(scene)
   const ray = new T.Raycaster()
   const hit = () => ray.intersectObjects(scene.children, false)[0]?.point
   const delza = lens('A45530')
@@ -293,6 +294,57 @@ export function checkGalleryRoof(scene) {
     )
   }
 }
+// The A73764X section fixes the two peaks. Rol 751 sees through the
+// intervening saddle to the first pier and the north-east sculpture.
+function checkCentralRoof(scene) {
+  const ray = new T.Raycaster()
+  ray.layers.set(2)
+  const west = scene.children.filter((o) => o.isMesh && o.layers.isEnabled(2))
+  for (const [camera, w, h, tol, marks] of [
+    [
+      lens('751'),
+      4235,
+      3083.5,
+      16,
+      [
+        [3810, 1884],
+        [3900, 1874],
+        [3950, 1874],
+        [4160, 1888],
+      ],
+    ],
+    [
+      lens('A73764X'),
+      1280,
+      949.5,
+      7,
+      [
+        [375, 704],
+        [430, 725],
+        [483, 706],
+      ],
+    ],
+  ]) {
+    for (const [x, y] of marks)
+      for (const sign of [-1, 1]) {
+        ray.setFromCamera(new T.Vector2(x / w - 1, 1 - (y + sign * tol) / h), camera)
+        const p = ray.intersectObjects(west, false)[0]?.point
+        assert.equal(Boolean(p && Math.abs(p.z - westAxis) < 5), sign > 0, 'Central crest at ' + x)
+      }
+  }
+  const masonry = west.filter((o) => o.geometry.type === 'ExtrudeGeometry')
+  const down = new T.Vector3(0, -1, 0)
+  const level = deck(0, westAxis)
+  for (const sign of [-1, 1]) {
+    const z = westAxis + sign * portals.central.crown
+    for (const dx of [-2.8, -2.69, -2.55, 0, 2.55, 2.69, 2.8]) {
+      ray.set(new T.Vector3(-11.25 + dx, level + 11, z), down)
+      const top = ray.intersectObjects(masonry, false)[0]?.point.y
+      assert.ok(Math.abs(top - level - (Math.abs(dx) > 2.6 ? 10.455 : 9.815)) < 0.01)
+    }
+  }
+}
+
 // A47154. Follow the visible lower lip just behind its arris, projecting
 // actual triangle hits. Check its spacing independently on the river side.
 function checkFirstWestPair(scene) {

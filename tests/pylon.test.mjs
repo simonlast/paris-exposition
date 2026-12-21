@@ -122,7 +122,7 @@ test('A45534 · walking and flight approaches agree with the two sides of the no
   }
 })
 
-test('Two packed castings, one transfer and shared attributes for both levels and mirror', async (t) => {
+test('Four packed castings, one transfer and shared attributes for both levels and mirror', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
     assert.equal(url.href, file.href)
     return new Response(binary)
@@ -131,12 +131,36 @@ test('Two packed castings, one transfer and shared attributes for both levels an
   assert.equal(fetch.mock.callCount(), 1)
   assert.equal(a, b)
   assert.throws(() => decodeGilding(new ArrayBuffer(16)), /Invalid southwest/)
-  const [sw, nw] = [gilding.southwest, gilding.northwest].map(
+  const [sw, nw, ne, se] = [
+    gilding.southwest,
+    gilding.northwest,
+    gilding.northeast,
+    gilding.southeast,
+  ].map(
     ({ main, reduced }) =>
-      16 + 9 * main.attributes.position.count + 2 * (main.index.count + reduced.index.count),
+      16 + 10 * main.attributes.position.count + 2 * (main.index.count + reduced.index.count),
   )
-  assert.ok(sw < 430000)
-  assert.ok(nw < 605000 && binary.length === sw + nw)
+  assert.ok(sw - gilding.southwest.main.attributes.position.count < 430000)
+  assert.ok(nw - gilding.northwest.main.attributes.position.count < 605000)
+  assert.ok(ne - gilding.northeast.main.attributes.position.count < 500000)
+  assert.ok(se - gilding.southeast.main.attributes.position.count < 500000)
+  for (const { main, reduced } of Object.values(gilding)) {
+    const a = main.attributes.exposure
+    assert.equal(a, reduced.attributes.exposure)
+    assert.ok(a.normalized && a.count === main.attributes.position.count)
+    assert.ok(
+      a.array.every((v) => v >= 30) && a.array.some((v) => v < 70) && a.array.some((v) => v > 240),
+    )
+  }
+  assert.equal(binary.length, sw + nw + ne + se)
+  assert.throws(
+    () => decodeGilding(binary.buffer.slice(binary.byteOffset, binary.byteOffset + sw + nw)),
+    /Invalid northeast/,
+  )
+  assert.throws(
+    () => decodeGilding(binary.buffer.slice(binary.byteOffset, binary.byteOffset + sw + nw + ne)),
+    /Invalid southeast/,
+  )
   assert.throws(
     () => decodeGilding(binary.buffer.slice(binary.byteOffset, binary.byteOffset + sw)),
     /Invalid northwest/,
@@ -375,3 +399,96 @@ test('NW · eye and reflection agree with the overhead returns', () => {
     )
   }
 })
+
+for (const [id, field, scan, w, h] of [
+  ['ne', 'northeast', '751', 8470, 6167],
+  ['se', 'southeast', 'A73764X', 2560, 1899],
+]) {
+  test(field + ' · historical projection, seat, and survey in both render passes', () => {
+    const c = Math.cos(4.62 * rad),
+      s = Math.sin(4.62 * rad)
+    const points = readFileSync(
+      new URL('../research/bridge-survey/east/' + id + '-high.csv', import.meta.url),
+      'utf8',
+    )
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((row) => {
+        const [e, n, height] = row.split(',').map(Number)
+        const x = e - 649639.58,
+          z = n - 6862845.079
+        return new T.Vector3(c * x - s * z, height - 35.02, -s * x - c * z)
+      })
+    const north = id === 'ne'
+    assert.equal(points.length, north ? 243 : 259)
+    const camera = plate(scan)
+    const tower = towers[pylons.findIndex((p) => p.x > 0 && p.z < 0 === north)]
+    const { main, reduced } = gilding[field]
+    for (const [level, g] of [main, reduced].entries()) {
+      assert.equal(g.attributes.position, main.attributes.position)
+      assert.equal(g.attributes.normal, main.attributes.normal)
+      assert.ok(g.index.count / 3 <= (level ? 8200 : 43000))
+      const objects = scene.children.filter((o) => o.geometry === g)
+      assert.equal(objects.length, 1)
+      const [obj] = objects
+      assert.equal(obj.layers.isEnabled(closeCity), !level)
+      assert.equal(obj.layers.isEnabled(reflectedCity), Boolean(level))
+      assert.equal(obj.castShadow, !level)
+      assert.ok(obj.receiveShadow)
+      const mesh = tower.levels[level].object
+      const cast = new T.Raycaster()
+      cast.layers.set(closeCity)
+      const positions = Array.from(new Set(g.index.array), (i) =>
+        new T.Vector3().fromBufferAttribute(g.attributes.position, i).applyMatrix4(obj.matrixWorld),
+      )
+      const feet = positions.filter((p) => p.y === obj.position.y)
+      assert.ok(positions.every((p) => Number.isFinite(p.x + p.y + p.z) && p.y >= obj.position.y))
+      assert.ok(feet.length >= 4, 'Missing foot of ' + field)
+      for (const p of feet) {
+        cast.set(p.clone().setY(p.y + 0.005), new T.Vector3(0, -1, 0))
+        const hit = cast.intersectObject(mesh)[0]
+        assert.ok(hit && p.distanceTo(hit.point) < 0.00015, 'Unseated ' + field + ' at ' + p.toArray())
+      }
+      const errors = points
+        .map((sample) => {
+          let best = Infinity
+          for (const p of positions) best = Math.min(best, sample.distanceToSquared(p))
+          return Math.sqrt(best)
+        })
+        .sort((a, b) => a - b)
+      const pixels = positions.map((p) => {
+        const q = p.clone().project(camera)
+        return [((1 + q.x) * w) / 2, ((1 - q.y) * h) / 2]
+      })
+      // A sparse overhead sample can miss the openwork entirely. Evaluate
+      // it in metres in addition to checking the two photographic silhouettes.
+      const median = errors[Math.floor(errors.length * 0.5)]
+      const upper = errors[Math.floor(errors.length * 0.9)]
+      const [m, u] = north ? (level ? [0.12, 0.24] : [0.09, 0.19]) : level ? [0.14, 0.26] : [0.1, 0.22]
+      assert.ok(median < m && upper < u, field + ' survey ' + level + ' median/p90 ' + [median, upper])
+      // Original native pixels. Include Rol's partial obstruction only in
+      // the full scene comparison, leaving the two wing tips and ears here.
+      const marks = north
+        ? [
+            [4017, 1719, 41],
+            [4289, 1817, 38],
+            [4163, 1729, 34],
+          ]
+        : [
+            [1726, 518, 7],
+            [1760, 497, 8],
+            [1804, 518, 9],
+            [1820, 553, 11],
+          ]
+      for (const [x, y, tolerance] of marks) {
+        let closest = Infinity
+        for (const [u, v] of pixels) closest = Math.min(closest, Math.hypot(u - x, v - y))
+        assert.ok(
+          closest < tolerance,
+          scan + ' level ' + level + ' at ' + [x, y] + ' misses by ' + closest,
+        )
+      }
+    }
+  })
+}

@@ -2,7 +2,7 @@ import type { Scene, BufferGeometry } from 'three'
 import { bridgeKey } from './bridgeKey.ts'
 import { attachIron, castIron } from './bridgeIron.ts'
 import { drift } from './bridgeSurvey.ts'
-import { deck, deckSlope, pylons } from './model.ts'
+import { deck, deckSlope } from './model.ts'
 import { groundBox, box, group, drum, oval, beam, both, dark, gold } from './kit.ts'
 
 export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
@@ -19,35 +19,6 @@ export function lamp(x: number, z: number, h = 5, base = 0, fancy = false) {
     }
   })
 }
-function fame() {
-  // Small gilded silhouette study of the winged horse groups.
-  oval(0, 0.78, 0, 2.45, 1.14, 1, gold, 0.35)
-  oval(0.83, 1.31, 0, 0.84, 1.7, 0.8, gold, 0.28)
-  oval(1.27, 2.5, 0, 1.34, 0.64, 0.65, gold, -0.28)
-  for (const i of both) {
-    beam(-0.83, 1, 0, -1.3, 0.56, i * 0.25, 0.33, 0.32, gold)
-    beam(-1.3, 0.56, i * 0.25, -0.96, 0, i * 0.4, 0.22, 0.21, gold)
-    beam(0.58, 1.45, 0, 1.54, 1.48, i * 0.27, 0.25, 0.23, gold)
-    beam(1.54, 1.48, i * 0.27, 1.89, 0.99, i * 0.32, 0.18, 0.21, gold)
-    for (let j = 0; j < 7; j++)
-      oval(
-        -0.5 - j * 0.18,
-        1.43,
-        i * (0.4 + j * 0.087),
-        0.54,
-        2.48 - j * 0.29,
-        0.25,
-        gold,
-        0.61 + j * 0.09,
-        i * 0.31,
-      )
-    beam(1.05, 2.8, i * 0.18, 1, 3.38, i * 0.2, 0.12, 0.1, gold)
-  }
-  oval(-1.42, 0.12, 0, 0.59, 1.32, 0.59, gold, -0.56)
-  oval(-0.22, 0, 0.7, 0.83, 1.91, 0.73, gold, -0.13)
-  oval(-0.09, 1.86, 0.7, 0.48, 0.57, 0.48, gold)
-  beam(0, 1.53, 0.7, 1, 2.5, 0.4, 0.16, 0.18, gold)
-}
 export function bridge(scene: Scene) {
   assembleBridge(scene, castIron())
 }
@@ -61,10 +32,6 @@ export function assembleBridge(scene: Scene, iron: BufferGeometry[]) {
   attachIron(scene, iron)
   bridgeKey(scene)
 
-  for (const { x, z, rot } of pylons)
-    group(x, 0, z, rot, () => {
-      if (x > 0) group(0, 18.99, 0, 37, fame)
-    })
   for (const s of both) {
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
   }

@@ -6,7 +6,7 @@ import { MeshBVH } from 'three-mesh-bvh'
 
 // Visibility of a cosine-weighted hemisphere in local metres. The
 // constant floor represents indirect bounce in the deepest folds.
-function cosineAccess(receivers, clipped, range) {
+export function cosineAccess(receivers, clipped, range) {
   const { position, normal } = receivers.attributes
   const bvh = new MeshBVH(clipped)
   const taps = Array.from({ length: 128 }, (_, i) => {
@@ -21,10 +21,13 @@ function cosineAccess(receivers, clipped, range) {
   for (let i = 0; i < position.count; i++) {
     n.fromBufferAttribute(normal, i).normalize()
     ray.origin.fromBufferAttribute(position, i).addScaledVector(n, 0.001)
+    // Opposite faces of a double-sided leaf can have a cancelling normal.
+    // Integrate both sides equally there instead of dividing by zero.
+    const twoSided = n.lengthSq() === 0
     let open = 0,
       total = 0
     for (const dir of taps) {
-      const weight = n.dot(dir)
+      const weight = twoSided ? 1 : n.dot(dir)
       if (weight <= 0) continue
       ray.direction.copy(dir)
       const h = bvh.raycastFirst(ray, T.DoubleSide, 0.0005, range)

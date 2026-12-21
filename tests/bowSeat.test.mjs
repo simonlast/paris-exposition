@@ -64,3 +64,19 @@ test('Rol 751 · upholstery turns without folding and meets the cushion and upri
   for (const i of [0, end - 8]) assert.ok(Math.abs(p.getY(i + 3) - 0.705) < 0.02)
   assert.ok(Math.abs(p.getY(end + 16) - 0.399) < 0.003)
 })
+
+test('Arm ends fit the two cut strips and leave the developed textile alone', () => {
+  const { position, uv } = bowSeat().attributes
+  const start = 13 * 8 + 5 * 6
+  for (let i = 0; i < start; i++)
+    assert.ok(uv.getX(i) > 0.075 && uv.getX(i) < 0.935, 'wrap or pad in facing')
+  for (let i = start; i < start + 16; i++) {
+    const x = position.getX(i)
+    const u = uv.getX(i) * 1024
+    const v = (1 - uv.getY(i)) * 640
+    const cut = x < 0 ? u : 1024 - u
+    assert.ok(cut > 9 && cut < 62 && v > 288 && v < 528)
+    const delta = u - 1024 * (0.5 + 0.47 * x)
+    assert.ok(Math.abs(delta - 352 * Math.sign(x)) < 0.0001, 'shift altered yarn phase')
+  }
+})

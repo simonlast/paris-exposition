@@ -28,7 +28,7 @@ function scroll(
   length: number,
   course: number,
   level: number,
-  pier = false,
+  part: 'rising' | 'falling' | 'pier' | 'hook',
 ) {
   const line = new T.CatmullRomCurve3(
     guide.map(([u, v]) => new T.Vector3((u * pitch) / 790, 5.9 - (v * 1.65) / 287, 0)),
@@ -37,11 +37,12 @@ function scroll(
   function at(t: number, offset: number, d: number, tint: number, gain = 1) {
     const p = line.getPointAt(t)
     const tangent = line.getTangentAt(t)
-    // The hook clears the tie on its outer and inner left strokes.
-    // The returning tip tucks behind both the tie and the neighbouring leaf.
+    // A47099 and both June exposures. The narrow stroke over the
+    // right of the tie belongs to the returning bead. The wreath passes behind.
+    const crossing = part === 'rising' ? p.x < 0.59 || p.x > 2.55 : part !== 'falling' && p.x < 0.235
     const over =
-      pier && d > 0.335
-        ? (1 - T.MathUtils.smoothstep(p.x, 0.014, 0.235)) *
+      crossing && d > 0.335
+        ? (part === 'rising' ? 1 : 1 - T.MathUtils.smoothstep(p.x, 0.014, 0.235)) *
           T.MathUtils.smoothstep(p.y, 4.634, 4.748) *
           (1 - T.MathUtils.smoothstep(p.y, 4.985, 5.156))
         : 0
@@ -52,9 +53,9 @@ function scroll(
     const t = i / length
     const w = Math.min(1, 0.59 + Math.min(t, 1 - t) * 13)
     const k = at(t, -0.086 * w, 0.335, 0x574949)
-    at(t, -0.052 * w, level, 0x342d2b)
-    at(t, 0, level + 0.012, 0x7d6b4e)
-    at(t, 0.052 * w, level, 0x342d2b)
+    at(t, -0.02 * w, level + 0.006, 0x473935)
+    at(t, 0, level + 0.026, 0x907e61)
+    at(t, 0.02 * w, level + 0.006, 0x473935)
     at(t, 0.086 * w, 0.335, 0x574949)
     if (i > 0) for (let j = k; j < k + 4; j++) idx.push(j - 5, j, j + 1, j - 5, j + 1, j - 4)
   }
@@ -76,19 +77,38 @@ function scroll(
     for (let i = 0; i < n; i++) {
       const t = (d: number) => fraction(((i + 0.5 + d) * dist[length]) / n)
       const tint = (i * 19 + course) % 7 < 3 ? 0xb49e7e : 0xccba9d
-      const r = side * 0.045
-      const k = at(t(0), r, level + 0.03, tint)
-      for (let q = 0; q < 4; q++) {
-        const a = (q * Math.PI) / 2 + 0.57 + 0.04 * Math.sin(i * 2.14)
-        at(t(Math.cos(a) * 0.52), r + Math.sin(a) * 0.046, level - 0.01, tint, 0.82)
+      const r = side * 0.047
+      const span = part === 'hook' ? 0.029 : 0.038
+      const k = at(t(0.45), r, level + 0.022, tint, 0.91)
+      at(t(0.225), r + span, level - 0.012, tint, 0.65)
+      at(t(-0.225), r + span, level - 0.012, tint, 0.65)
+      at(t(-0.45), r, level + 0.022, tint, 0.91)
+      at(t(-0.225), r - span, level - 0.012, tint, 0.65)
+      at(t(0.225), r - span, level - 0.012, tint, 0.65)
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 3, k + 4, k, k + 4, k + 5)
+
+      // A47099 shows small reticulated leaves below the lowest turns.
+      // Approximate the scalloped silhouette with folds rooted in the fascia.
+      const p = line.getPointAt(t(0))
+      const lower =
+        part === 'pier' ||
+        (part === 'rising' && p.x < 1.31) ||
+        (part === 'falling' && p.x > pitch - 1.42)
+      if (lower && p.y < 4.68 && side === (part === 'rising' ? 1 : -1)) {
+        const j = at(t(0), 0.064 * side, 0.335, tint, 0.54)
+        at(t(-0.51 * side), 0.098 * side, 0.343, tint, 0.83)
+        at(t(-0.38 * side), 0.139 * side, 0.358, tint, 0.79)
+        at(t(0), 0.163 * side, 0.347, tint, 0.6)
+        at(t(0.38 * side), 0.139 * side, 0.358, tint, 0.94)
+        at(t(0.51 * side), 0.098 * side, 0.343, tint, 0.72)
+        for (let q = 1; q <= 4; q++) idx.push(j, j + q + 1, j + q)
       }
-      for (let q = 0; q < 4; q++) idx.push(k, k + 1 + q, k + 1 + ((q + 1) % 4))
     }
   }
 }
-// A45587S, rectified between piers at z=109.032,114.934 and 120.836.
-// A47096S confirms the two rows on the flanking turns and uninterrupted
-// dark tie except at the left stroke of the broad central wreath.
+// A45587S, rectified between piers at z=109.032, 114.934 and 120.836.
+// A47099 resolves the exposed lengths of the tie on either side of the
+// large wreath, interrupted by the narrow return and two pier hooks.
 // Individual bead counts, projection and colours are inferred.
 function wreaths() {
   const pos: number[] = [],
@@ -101,17 +121,17 @@ function wreaths() {
     colors.push(color.r, color.g, color.b)
     return pos.length / 3 - 1
   }
-  function strip(u: number, y: number, z: number, w: number, h: number, c: number) {
-    const v = vertex(u, y, 0.335, c)
-    vertex(u + w, y, w < h ? z : 0.335, c)
-    vertex(u + w, y + h, z, c)
-    vertex(u, y + h, w < h ? 0.335 : z, c)
+  // A47099 resolves narrow horizontal wires in the field. Continuous
+  // verticals between the interlocks are much less evident than on the pier.
+  for (let j = 1; j < 21; j++) {
+    const y = 4.34 + j * 0.073
+    if (y > 4.751 && y + 0.01 < 4.984) continue
+    const v = vertex(0, y, 0.335, 0x806f5c)
+    vertex(pitch, y, 0.335, 0x806f5c)
+    vertex(pitch, y + 0.01, 0.34, 0x99866c)
+    vertex(0, y + 0.01, 0.34, 0x99866c)
     idx.push(v, v + 1, v + 2, v, v + 2, v + 3)
   }
-  // Front face of the fascia is at 336 mm. Continue the pier lattice
-  // across its field with fine crossing fillets beneath the dark tie.
-  for (let j = 0; j < 62; j++) strip((j * pitch) / 62, 4.334, 0.339, 0.012, 1.53, 0x917c64)
-  for (let j = 0; j < 21; j++) strip(0, 4.34 + j * 0.073, 0.34, pitch, 0.012, 0x9b866b)
 
   const flanks = [
     [147, 142],
@@ -138,7 +158,7 @@ function wreaths() {
     [415, 132],
     [396, 152],
   ]
-  scroll(vertex, idx, flanks, 32, 65, 0.367)
+  scroll(vertex, idx, flanks, 32, 65, 0.367, 'rising')
   scroll(
     vertex,
     idx,
@@ -146,6 +166,7 @@ function wreaths() {
     32,
     65,
     0.352,
+    'falling',
   )
   const cx = pitch * 0.5 - 0.09
   // The left edge of the middle wreath crosses in front of the darker
@@ -416,7 +437,7 @@ function capitals() {
     16,
     23,
     0.353,
-    true,
+    'pier',
   )
   scroll(
     point,
@@ -432,7 +453,7 @@ function capitals() {
     8,
     12,
     0.354,
-    true,
+    'hook',
   )
   return ornament(pos, colors, idx)
 }

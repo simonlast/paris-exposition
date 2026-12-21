@@ -260,8 +260,8 @@ function arcade() {
     const depth = (first - pomoneArcade.start) / scale - 0.326
     group(-depth * scale, 0, -(turn + pitch) * scale, 90, () => {
       const mid = pitch / 2
-      slab(mid - 0.325, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
-      slab(mid - 0.329, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
+      slab(mid - 0.664, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
+      slab(mid - 0.668, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
       slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
       slab(mid, terrace, -0.38, pitch, 0.82, 0.256, frame)
       // A45587S sees daylight beyond the first pier. Stop the backing
@@ -269,12 +269,12 @@ function arcade() {
       const edge = mid + 0.96
       slab(edge / 2, terrace, -0.526, edge, 3.63, 0.08, 0x211e23)
       for (const dz of [-0.96, 0, 0.96]) slab(mid + dz, terrace, -0.47, 0.063, 3.64, 0.093, frame)
-      slab(-1.623, terrace, -0.393, 0.9, 5.248, 0.355, frame)
+      slab(-1.793, terrace, -0.393, 1.24, 5.248, 0.355, frame)
       slab(mid, 3.46, -0.38, pitch, 0.76, 0.256, frame)
       slab(0.45, terrace, -0.26, 0.3, 3.64, 0.3, frame)
       // Close the side of the open light against the full corner pier.
       slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
-      slab(-0.88, terrace, 0, 2.45, 3.64, 0.62, frame)
+      slab(-1.05, terrace, 0, 2.79, 3.64, 0.62, frame)
       pier(pitch)
     })
     slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
@@ -311,7 +311,8 @@ function arcade() {
       // Shaded returns. Retain the light coming through the end openings.
       if (i === 0 || i === bays - 1) {
         const end = i === 0 ? 0 : length
-        slab(end, terrace, -0.68, 0.704, 3.56, 0.81, frame)
+        const cheek = i === 0 ? 0.67 : 0.81
+        slab(end, terrace, -0.275 - cheek / 2, 0.704, 3.56, cheek, frame)
         slab(end, terrace, -recess / 2, 0.614, 0.778, recess, 0x292629)
         slab(end, 3.43, -recess / 2, 0.61, 0.76, recess, frame)
       }

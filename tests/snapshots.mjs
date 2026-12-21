@@ -7,6 +7,18 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  endGarden: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,6,0.72,0.68',
+  treeSouth: '0,63,88,1.62,173,22,0,-1,explore',
+  treeWest: '0,70,95.5,1.62,-90,25,0,-1,explore',
+  artsPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,8,0.485,0.284',
+  combatPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,10,0.695,0.29',
+  roofPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,7,0.17,0.399',
+  artsWalk: '0,17,-51,1.62,20,43,0,-1,explore',
+  combatWalk: '0,17,48,1.62,158,45,0,-1,explore',
+  artsFace: '0,18,-81,21,149,3,1,-1,explore',
+  combatFace: '0,32,73,21,-47,3,1,-1,explore',
+  artsWing: '0,15,-63,21,50,4,1,-1,explore',
+  combatWing: '0,11,63,21,101,3,1,-1,explore',
   westSalon: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,5,0.165,0.663',
   eastHatch: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.606,0.703',
   upperWest: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.325,0.414',

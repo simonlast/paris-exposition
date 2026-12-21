@@ -76,8 +76,22 @@
   <use href="#spray" transform="translate(56 262) rotate(-30)"/>
   <use href="#spray" transform="translate(193 264) rotate(21) scale(.77)"/>
  </pattern>
+ <!-- Restore the cloth on the arm-end strips. The dark facing on
+      the paler chair stops between the roll and pad. Its cut is inferred. -->
+ <path id="facing" d="M10 335 Q11 309 26 308 Q44 308 53 332 Q56 351 57 383 L58 431 Q49 450 32 445 Q18 443 14 428Z"
+       fill="#523f3b" fill-opacity=".94" stroke="#85604d" stroke-width="2"/>
 </defs>
 <rect width="1024" height="640" fill="url(#weave)"/>
 <rect x="1024" width="1024" height="640" fill="url(#vine)"/>
+<g transform="translate(-352 0)">
+ <rect x="352" y="288" width="70" height="240" fill="url(#weave)"/>
+ <rect x="1376" y="288" width="70" height="240" fill="url(#vine)"/>
+</g>
+<g transform="translate(352 0)">
+ <rect x="602" y="288" width="70" height="240" fill="url(#weave)"/>
+ <rect x="1626" y="288" width="70" height="240" fill="url(#vine)"/>
+</g>
+<use href="#facing" transform="translate(1024 0)"/>
+<use href="#facing" transform="translate(2048 0) scale(-1 1)"/>
 <rect y="616" width="32" height="24" fill="white"/>
 </svg>

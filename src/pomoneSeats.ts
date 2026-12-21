@@ -24,7 +24,7 @@ export const pomoneSeats = [
 // A45587S shows a crown above the cornice and foliage in the first
 // visible opening. A47152S excludes a crown above the end fascia.
 // The two sight lines bound the depth without locating the trunk exactly.
-export const pomoneTree = { x: 62.85, z: 95.39, height: 15.27, width: 0.8, angle: 3.95 }
+export const pomoneTree = { x: 63.79, z: 95.39, lean: 0.063, height: 15.27, width: 0.8, angle: 3.95 }
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
 // Two visible rims in the October exposures. Foot levels are obscured.
@@ -59,7 +59,7 @@ export const pomoneBorder = {
 }
 const borders = [pomoneReturn, pomoneBorder]
 export function hitsPomoneGarden(x: number, z: number) {
-  if (x < 18 || x > 64 || z < 94 || z > 138) return false
+  if (x < 18 || x > 65 || z < 94 || z > 138) return false
   if (z < 102 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true
   if ((x - pomoneTree.x) ** 2 + (z - pomoneTree.z) ** 2 < 1.02 ** 2) return true
   if (x > 34.32 && x < 44.55 && z > 119.72 && z < 123.2) return true

@@ -79,16 +79,30 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Q04. Separate the direct shadow from reflected structure and water scattering. Add reference checks for the deep slit and calmer patch.
 - [x] Profile street construction. Verify geometry parity on the arch, bridge bed, drapery and jambs.
 - [x] Review M74 in the walk and run the local checks. Retain the startup, split GPU timing and garden score misses.
-- [ ] Verify M74 Pages cameras, ten comparisons and archive departures.
+- [x] Verify M74 Pages cameras, ten comparisons and archive departures.
 
-### M75 · Next studies
+### M75 · Four eastern and western groups, roof and garden
+
+[Fit measurements and review](research/reviews/M75.md) · [Reference set](research/bridge-survey/east/README.md)
+
+- [x] Q05. Verify both roof crests and the lower saddle. Keep the surveyed bronze seats. Replace the two identical sketches, check each casting against aerial points, modern photographs and both gallery views.
+- [x] Q05. Bake visibility on the packed vertices. Check all four groups in motion and test independent river indices.
+- [x] P06. Restore the beaded return over the dark tie, lower folds and centre rib. Check all three angles. Recheck the sightline through the first opening after relocating the gallery return and tree.
+- [x] I03. Measure the two exposed arm cuts, retain the lighter rolled end at seat height and compare the separate facing from the plate and both chairs.
+- [x] Verify unchanged road geometry, independently culled strips and identical pixels for the grid optimization.
+- [x] Run the M5 series and browser checks. Retain the first crossing hitch, city startup and GPU misses in the report.
+- [ ] Publish and verify the registered cameras on Pages.
+
+### M76 · Open studies
+
+- [ ] Q05. Reconcile the first western pier top south of the portal against 751, A73764X and the inner A47154 face. Resolve the missing stone projection, capitals and frieze below the gilded groups. Improve folds, feathers and faces on the reverse.
+- [ ] P06. Identify what is visible through the first gallery opening. Verify the distant Mauméjean elevation and the narrow light strip. Inspect the lower tier and interiors.
 
 - [ ] P09. Recover the paler interior strokes and check the seams beside the eastern fan. Inspect the shadow behind the western gate and the case crests.
 - [ ] Q02, I03. Check shadows at the rear chair feet, the inside arm and the lip of the cap. Preserve the camera corridor.
 - [ ] Q04. Check the dark slit and ripple contrast under the span in 751 and A73764X, the edge contact on the pin and the remaining glints on the cap.
-- [ ] Q05. Verify the gallery roof and the distant pylon height jointly. Do not raise the sculpture to fit a single view.
 
-- [ ] P06. Follow the narrow return up over the tie, identify the lower scalloped fringe, and check the roof setback, space behind the first pier and contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
+- [ ] P06. Recheck the gap at the narrow return, the shape at the short end, and the roof setback, space behind the first pier and contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
 - [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Compare the port rim glints and curtain texture from the Seine.
 - [ ] Compare illumination through the western exit and upper glazing, the two lower glass to plaster ratios, the return of the painted curl, and the fans across the western corner.
 - [ ] Refit the Invalides eye against the three pier stations in [the bridge study](research/bridge-survey/invalides.md) before revising the geometry. Keep dated boat sightings separate.

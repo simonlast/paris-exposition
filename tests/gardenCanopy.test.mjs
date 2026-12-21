@@ -4,7 +4,7 @@ import * as T from 'three'
 import { grove } from '../src/foliage.ts'
 import { pomoneTree } from '../src/pomoneSeats.ts'
 import { findMatch } from '../src/matches.ts'
-import { places, rad } from '../src/model.ts'
+import { groundHeight, places, rad, walkable } from '../src/model.ts'
 
 function lens(id) {
   const m = findMatch(id)
@@ -28,6 +28,35 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   const frustum = new T.Frustum()
   for (const plane of frustum.planes) plane.constant = 1000
   advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), frustum)
+
+  // In both June exposures a broad dark strip follows a bright slit.
+  // One plausible fit is the lower trunk of this tree, whose precise
+  // foot position is inferred. Test it separately from the masonry.
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  const ray = new T.Raycaster()
+  const wood = scene.children.find((mesh) => mesh.count && mesh.castShadow)
+  for (const v of [1345, 1380]) {
+    const seen = (u) => {
+      ray.setFromCamera(new T.Vector2(u / 1280 - 1, 1 - v / 950), camera)
+      return ray.intersectObject(wood).length > 0
+    }
+    assert.ok(!seen(1805) && seen(1840), 'June opening at row ' + v)
+  }
+  // The transformed bole must intersect the paving on all sides.
+  const { x, z } = pomoneTree
+  const y = groundHeight(x, z)
+  for (const [dx, dz] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]) {
+    for (const h of [y - 0.02, y + 0.02]) {
+      ray.set(new T.Vector3(x + dx, h, z + dz), new T.Vector3(-dx, 0, -dz))
+      assert.ok(ray.intersectObject(wood)[0]?.distance < 1, 'root not seated')
+    }
+    assert.ok(!walkable(x + dx, z + dz), 'lost garden walk boundary')
+  }
 
   // Six patches across the shoulders and top of the visible crown.
   // Shrink each core triangle halfway toward its centre to avoid

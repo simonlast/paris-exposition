@@ -485,7 +485,7 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
   const close = casting(true, pylons[0].h),
     far = casting(false, pylons[0].h)
   for (const { x, z, rot, h } of pylons) {
-    if (x < 0) gildedGroup(scene, x, h, z, gilding)
+    gildedGroup(scene, x, h, z, gilding)
     // Independent bounds. A window reflection can see a different tower
     // from the eye, and must never change the eye's active silhouette.
     const lod = new T.LOD()

@@ -63,3 +63,23 @@ test('The widened passage clears the old shadows on the pavement', () => {
     assert.equal(color.getX(i), expected)
   }
 })
+
+test('Road strips share immutable topology, with separate grade, normals and culling per view', () => {
+  for (const reduced of [false, true]) {
+    const road = bed(0, 12.8, deck, reduced)
+    const { widthSegments: w, heightSegments: h } = road.parameters
+    const reference = new T.PlaneGeometry(12.8, 140, w, h)
+    assert.deepEqual(road.index.array, reference.index.array)
+    assert.deepEqual(road.attributes.uv.array, reference.attributes.uv.array)
+    for (const side of [-1, 1]) {
+      const walk = bed(side * 13.13, 13.48, deck, reduced)
+      assert.equal(walk.index, road.index)
+      assert.equal(walk.attributes.uv, road.attributes.uv)
+      for (const key of ['position', 'normal', 'color'])
+        assert.notEqual(walk.attributes[key].array.buffer, road.attributes[key].array.buffer)
+      walk.setDrawRange(6, 12)
+      assert.equal(road.drawRange.start, 0)
+      assert.equal(road.drawRange.count, Infinity)
+    }
+  }
+})

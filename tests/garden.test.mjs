@@ -222,22 +222,59 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
     ray.ray.origin.set(55, y * 1.3 - 0.45, 114.934 + 1.3 * dz)
     return ray.intersectObjects(scene.children, true)[0]
   }
-  // A45587S and A47096S. The left edge of the central wreath
-  // alone interrupts the continuous dark tie.
-  const over = probe(1.65, 4.88)
-  const tie = probe(2.71, 4.88)
-  assert.equal(over.object === rings, true)
-  assert.ok(tie && tie.object !== rings && over.point.x < tie.point.x - 0.005)
-  // Keep the overlapping leaf visible down the entire height of the tie.
+  // A47099, A45587S and A45588S. The right edge of the wreath
+  // ducks behind the ribbon. A narrow beaded return emerges just in
+  // front of it. Sample both the intervening spaces and the strokes.
+  const tie = probe(2.48, 4.88)
+  assert.ok(tie && tie.object !== rings)
   for (let y = 4.76; y <= 4.98; y += 0.01) {
     const left = 2.18 - Math.sqrt(0.57 ** 2 - (y - 5.074) ** 2)
-    const right = 4.36 - left
-    assert.equal(probe(left, y)?.object === rings, true, 'severed crossing at ' + y)
-    assert.ok(Math.abs(probe(right, y).point.x - tie.point.x) < 0.002, 'broken return at ' + y)
+    for (const u of [0.407, left, 2.76]) {
+      const hit = probe(u, y)
+      assert.ok(
+        hit?.object === rings && hit.point.x < tie.point.x - 0.005,
+        'severed crossing at ' + [u, y],
+      )
+    }
+    // Follow the inner edge of the hidden right leaf. Its outer edge
+    // shares the projection of the forward beaded stroke at mid-height.
+    const inner = 2.18 + Math.sqrt(0.494 ** 2 - (y - 5.074) ** 2)
+    for (const u of [0.2, 0.615, 1.05, 2.15, 2.48, inner, 2.945, 3.5]) {
+      const hit = probe(u, y)
+      assert.ok(hit && Math.abs(hit.point.x - tie.point.x) < 0.002, 'blocked tie at ' + [u, y])
+    }
   }
-  for (const z of [0.48, 1.05, 2.15, 3.5]) {
-    const hit = probe(z, 4.88)
-    assert.ok(hit && Math.abs(hit.point.x - tie.point.x) < 0.002)
+  // The scallops hang below the last row of beads but above the
+  // arch roll. Check the three lower ends and bare field between them.
+  const fringe = (u, v) => probe((u * 4.54) / 790, 5.9 - (v * 1.65) / 287)
+  // The fine rib between the June bead tracks continues through the
+  // gaps in both rows. Test the actual first-hit relief along the arch.
+  for (const [u, v] of [
+    [125, 56],
+    [143, 48],
+    [161, 44],
+    [179, 43],
+    [197, 44],
+    [215, 47],
+    [227, 51],
+  ]) {
+    const centre = fringe(u, v)
+    assert.ok(centre?.object === rings)
+    for (const dv of [-3, 3]) {
+      const side = fringe(u, v + dv)
+      assert.ok(side?.object === rings)
+      const relief = side.point.x - centre.point.x
+      assert.ok(relief > 0.011 && relief < 0.032, 'bead rib at ' + [u, v, relief])
+    }
+  }
+  for (const u of [0, 135, 167, 583, 611]) {
+    const surface = u === 0 ? fan : rings
+    assert.ok(fringe(u, 265)?.object === surface, 'short fringe at ' + u)
+    assert.ok(fringe(u, 275)?.object !== surface, 'fringe below fascia at ' + u)
+  }
+  for (const u of [90, 234, 514]) {
+    const hit = fringe(u, 265)
+    assert.ok(hit && hit.object !== rings && hit.object !== fan, 'closed gap at ' + u)
   }
   for (const [u, y] of [
     [-0.27, 3.22],
@@ -553,7 +590,7 @@ test('Gallery · June light through the return and October roof at the north end
   // Light in the side bay, with an opaque surround. Native photos include
   // distant structures not present in this isolated garden.
   for (const v of [1278, 1330, 1380]) {
-    for (const u of [1830, 1850]) assert.ok(!hit(june, u, v), 'closed return at ' + [u, v])
+    for (const u of [1805, 1830, 1850]) assert.ok(!hit(june, u, v), 'closed return at ' + [u, v])
     for (const u of [1790, 1890]) assert.ok(hit(june, u, v), 'missing jamb at ' + [u, v])
   }
   for (const v of [1220, 1415]) assert.ok(hit(june, 1845, v), 'missing head or sill')
