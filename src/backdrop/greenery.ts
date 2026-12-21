@@ -1,11 +1,13 @@
 import * as T from 'three'
+import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
 import { banks } from '../model.ts'
 import { clear } from './plan.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
-// Tree masses beyond the paths. At their nearest these stand some 60 m past
-// the edge of the walk, so one lumpy crown with a shaded core is enough.
+// Trees beyond the paths. Those within about 200 m of the grounds take the
+// distant version of the site's own chestnuts and elms. Farther out a lumpy
+// crown with a shaded core stands in for a whole tree.
 function crown(seed: number, detail: number) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
@@ -49,7 +51,21 @@ function crown(seed: number, detail: number) {
   return out
 }
 
-export function greenery(scene: T.Scene) {
+// The quay road east of the site can be reached on foot or in low flight,
+// so this row joins the fully modelled trees.
+export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
+  const x = 196 + i * 9,
+    r = (i * 0.618) % 1
+  return {
+    x: x + r * 2 - 1,
+    z: banks(x) + 137 + ((i * 0.37) % 1) * 2,
+    height: 12 + 4 * r,
+    angle: i * 2.4,
+    width: 0.9 + 0.2 * r,
+  }
+})
+
+export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const random = lcg(7919)
   const sites: [number, number, number, number][] = []
   const plant = (x: number, z: number, h: number) =>
@@ -71,7 +87,6 @@ export function greenery(scene: T.Scene) {
       for (const d of [off, off + 13])
         if (random() < 0.9 && !(x > 330 && x < 470)) plant(x, banks(x) + s * d, 13)
     }
-  for (let x = 196; x < 366; x += 9) plant(x, banks(x) + 137, 14)
   // The Champ de Mars, the avenue south of the church and odd courts.
   for (let i = 0; i < 150; i++) plant(-1160 + random() * 130 - i * 1.1, 560 + i * 3.4, 14)
   for (let z = 1040; z < 1440; z += 10) for (const x of [-24, -14, 14, 24]) plant(x, z, 13)
@@ -115,12 +130,19 @@ export function greenery(scene: T.Scene) {
         )
         .replace('#include <opaque_fragment>', distantAir())
   }
-  const shapes = [crown(3, 3), crown(5, 1)]
+  const stand = crown(5, 1)
+  // The sky and geometry tools plant no grown trees.
+  const grown = foliage.trees.length ? [0, 1, 2].map((form) => distantTree(foliage, form)) : []
+  // The rows read darker than the pavilions in postcard 696.
+  for (const { material } of grown) material.color.setScalar(0.62)
+  const bole = new T.CylinderGeometry(0.02, 0.034, 0.5, 6, 1, true).translate(0, 0.25, 0)
+  const bark = new T.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.95 })
   const groups = new Map<string, typeof sites>()
   for (const t of sites) {
     const far = Math.max(-840 - t[0], t[0] - 374, -424 - t[1], t[1] - 631) > 200
     const mirrored = Math.abs(t[1] - banks(t[0])) < 180 ? 1 : 0
-    const key = [far ? 1 : 0, mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()
+    const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
+    const key = [form, mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()
     const list = groups.get(key)
     if (list) list.push(t)
     else groups.set(key, [t])
@@ -129,18 +151,33 @@ export function greenery(scene: T.Scene) {
     q = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
   for (const [key, list] of groups) {
-    const mesh = new T.InstancedMesh(shapes[Number(key[0])], material, list.length)
-    list.forEach(([x, z, h, r], i) => {
-      const w = h * (0.62 + 0.25 * r)
-      m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
-      mesh.setMatrixAt(i, m)
-    })
-    mesh.computeBoundingSphere()
-    mesh.name = 'Paris trees'
-    mesh.userData.customFinish = true
-    mesh.receiveShadow = true
-    if (key[2] === '0') mesh.layers.set(closeCity)
-    scene.add(mesh)
+    const add = (
+      geometry: T.BufferGeometry,
+      finish: T.Material,
+      size: (h: number, r: number) => [number, number],
+      name = 'Paris trees',
+    ) => {
+      const mesh = new T.InstancedMesh(geometry, finish, list.length)
+      list.forEach(([x, z, h, r], i) => {
+        const [w, tall] = size(h, r)
+        m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, tall, w))
+        mesh.setMatrixAt(i, m)
+      })
+      mesh.computeBoundingSphere()
+      mesh.name = name
+      mesh.userData.customFinish = true
+      mesh.receiveShadow = true
+      if (key[2] === '0') mesh.layers.set(closeCity)
+      scene.add(mesh)
+    }
+    const tree = grown[Number(key[0])]
+    if (!tree) add(stand, material, (h, r) => [h * (0.62 + 0.25 * r), h])
+    else {
+      // Postcard 696 shows the crowns of a row meeting.
+      const width = (h: number, r: number) => treeScale(h) * (1.15 + 0.3 * r)
+      add(tree.geometry, tree.material, (h, r) => [width(h, r), treeScale(h)])
+      add(bole, bark, (h) => [h, h], 'Paris tree trunks')
+    }
   }
 }
 
