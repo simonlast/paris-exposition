@@ -1,10 +1,12 @@
 import * as T from 'three'
-import { treeForm, treeDepth, type Planting } from './foliage.ts'
+import { treeDepth, type Planting } from './foliage.ts'
 
 // World-space sky visibility at a ground receiver. Store only the trees and
 // planters affecting each 8 m tile. One lookup on open paving, no pass or draw.
 type Pot = { x: number; z: number; radius: number }
 export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots: Pot[]) {
+  // The ground scatters leaf litter below the crowns.
+  bank.userData.trees = trees
   const width = 160,
     cell = 8
   const header = width * width
@@ -25,19 +27,9 @@ export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots:
         groups.get(key)!.push(index)
       }
   }
-  // Measure the ground intersection of the lower two rings. The base flares
-  // to 0.518 m at unit scale. The first trunk bends just off the planting axis.
-  for (const { x, z, width, height, angle } of trees) {
-    const scale = height / 12
-    const d = treeDepth(angle)
-    const offset = treeForm(angle) === 0 ? 0.093 * d * scale : 0
-    add(
-      x + Math.sin(angle) * offset,
-      z + Math.cos(angle) * offset,
-      0.518 * scale * Math.sqrt(width * d),
-      height,
-    )
-  }
+  // The flared foot of the bole at ground level.
+  for (const { x, z, width, height, angle } of trees)
+    add(x, z, 0.46 * (height / 12) * width * Math.sqrt(treeDepth(angle)), height)
   for (const { x, z, radius } of pots) add(x, z, radius, 0)
   // One texel per canopy, four references per list entry.
   const lists: number[] = []
