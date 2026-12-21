@@ -1,3 +1,5 @@
+import { jungmann } from './jungmann.ts'
+import { redfernWindow } from './redfernWindow.ts'
 import { redfern } from './redfern.ts'
 import { simultane } from './simultane.ts'
 import { enamel } from './enamel.ts'
@@ -8,7 +10,7 @@ import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
-import { westBay, westEnd, westShallow } from './westDisplay.ts'
+import { westBay, westEnd, westShallow, redfernSide } from './westDisplay.ts'
 import { herbstDisplay } from './herbstDisplay.ts'
 import { herbstShell, herbstZ } from './herbstShell.ts'
 import { herbstName } from './herbstName.ts'
@@ -42,7 +44,16 @@ import { carving } from './carving'
 import { delzaFrame } from './drapery'
 import { workshop, acropoleZ } from './boutiques'
 import * as T from 'three'
-import { deck, places, galleryAt, portals, westAxis, westNorthCenter, eastSouthCenter } from './model'
+import {
+  deck,
+  places,
+  redfernSite,
+  galleryAt,
+  portals,
+  westAxis,
+  westNorthCenter,
+  eastSouthCenter,
+} from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
@@ -622,6 +633,38 @@ function block(
     const height = adjacent ? (p.impost + deck(0, center) - deck(0, z)) / 4.17 : 1
     return { projection, height }
   }
+  // The bank end of plot 40 has three scallops. Reuse the last low
+  // section of the row, with the lip lowered to the shop's own header.
+  function lowField(width: number, sill: number) {
+    const scale = width / 5.75,
+      lift = sill - (3.766 + fields[3].fall) * 0.925
+    put(fields[3].shape, stucco, wall, 0, lift, -0.48, scale, 0.925, 0.96)
+    put(cornice, stucco, ivory, 0, lift, -0.413, scale, 0.925, 1.084)
+    put(lip, stucco, 0xe5dcca, 0, lift, -0.064, scale, 0.925, 0.294)
+  }
+  function landing() {
+    const { x, z, half, opening, sideEnd } = redfernSite
+    const d = z - sideEnd
+    at(x, deck(0, z), z, 0)
+    lowField(opening + 0.02, 3.39)
+    // Deep reveals continue past the narrower room. Both piers carry
+    // a shallow dipped capital on four faces, as on the adjacent shaft.
+    const width = half - opening / 2
+    for (const sign of both) {
+      const mid = sign * (half - width / 2)
+      put(cube, stucco, wall, mid, 2.83, -d / 2, width, 5.68, d)
+      put(cube, stucco, 0xd3c6b4, mid, 0.229, -d / 2, width + 0.048, 0.458, d + 0.054)
+      put(cube, stucco, ivory, mid, 0.472, -d / 2, width + 0.066, 0.061, d + 0.074)
+      put(cap, stucco, ivory, mid, 5.93, -d / 2, width / 2 + 0.108, 0.87, d / 2 + 0.102)
+      put(crest, stucco, 0xcebfaa, mid, 6.382, -d / 2, 1.03, 1, 1.03)
+      for (const s of both)
+        put(cube, stucco, ivory, mid + s * (width / 2 - 0.08), 2.991, 0.008, 0.121, 4.99, 0.09)
+      put(scroll, m.relief, wall, mid, 3.766, 0.046, 1.155, 3.04, 1)
+    }
+    put(cube, stucco, wall, 0, 3.88, -1.52, opening + 0.01, 0.94, 1.19)
+    redfernWindow(put, m, cube, plane)
+    redfern(put, m, cube, socket)
+  }
   function end(z: number, dir: number, detail: boolean) {
     const y = deck(0, z),
       delza = detail && side === 1 && dir === 1,
@@ -678,12 +721,12 @@ function block(
       else endShop(false)
     } else {
       if (side > 0 && z === -galleryAt(-1, 1).edges[1]) return weil(put, m, cube, plane)
+      if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
       if (side > 0 && detail) return tetard(put, m, cube, plane)
       if (side > 0) eastEnd(put, m, cube, z)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
       if (side < 0) westEnd(put, m, cube, z, dir)
-      if (side < 0 && z === galleryAt(1, -1).edges[3]) redfern(put, m, cube, socket)
     }
   }
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
@@ -697,6 +740,7 @@ function block(
     const terminal = (side < 0 || s > 0) && !long
     const lastSouth = terminal && s > 0
     const lastShop = lastSouth && side > 0
+    const plot40 = lastSouth && side < 0
     // Seat the projecting coping inside the final shaft. Shift only the
     // river side, extending the cross-roof to keep the same bearing.
     const shoulder = lastSouth && side < 0 ? 0.16 : 0
@@ -727,7 +771,8 @@ function block(
       put(cube, stucco, 0xc1b7a5, -1.694, 4.488, (stepAt - halfRoof) / 2, 1.528, 0.42, halfRoof + stepAt)
       put(cube, stucco, 0xc1b7a5, 0.764, 5.558, (stepAt - halfRoof) / 2, 3.388, 0.42, halfRoof + stepAt)
     }
-    put(cube, stucco, 0xc1b7a5, 0, 5.558, (start + halfRoof) / 2, 4.916, 0.42, halfRoof - start)
+    const roofEnd = plot40 ? redfernSite.sideEnd - p.z + 0.12 : halfRoof
+    put(cube, stucco, 0xc1b7a5, 0, 5.558, (start + roofEnd) / 2, 4.916, 0.42, roofEnd - start)
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
     for (const [i, station] of piers.entries()) {
       if (long !== i < 4) continue
@@ -766,14 +811,40 @@ function block(
         }
       } else {
         at(x, y, p.z, (dir * Math.PI) / 2)
-        const lintel = terminal ? 1.34 : 2.46
-        put(cube, stucco, wall, 0, 3.771 + lintel / 2, -0.44, p.d, lintel, 0.84)
-        const opening = p.d - 2 * returnLength
-        if (opening > 1.48) {
-          put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
-          if (side > 0) eastPair(put, m, cube, dir === side)
-          put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, -0.024, opening, 3.628, 1)
-          if (side < 0) westShallow(put, m, cube, dir)
+        if (plot40) {
+          const { sideStart, sideEnd } = redfernSite
+          const width = sideEnd - sideStart
+          at(x, deck(0, sideStart), (sideStart + sideEnd) / 2, (dir * Math.PI) / 2)
+          lowField(width + 0.04, 3.31)
+          room(width, 3.31, dir === 1 ? 0xb6a08a : 0x776756)
+          put(cube, stucco, 0xc4b9a7, 0, 0.072, -0.76, width, 0.271, 1.618)
+          redfernSide(put, m, cube, dir)
+          put(plane, dir === 1 ? glass : m.secondaryGlass, 0xffffff, 0, 1.747, -0.024, width, 3.101, 1)
+          // Close the heel of the taller east cheek behind the display.
+          if (dir === 1) {
+            at(p.x, 0, sideEnd, 0)
+            put(cube, stucco, wall, 0, 2.237, 0.189, 5.5, 4.524, 0.385)
+          }
+        } else {
+          const lintel = terminal ? 1.34 : 2.46
+          put(cube, stucco, wall, 0, 3.771 + lintel / 2, -0.44, p.d, lintel, 0.84)
+          const opening = p.d - 2 * returnLength
+          if (opening > 1.48) {
+            put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
+            if (side > 0) eastPair(put, m, cube, dir === side)
+            put(
+              plane,
+              dir === side ? m.secondaryGlass : glass,
+              0xffffff,
+              0,
+              2,
+              -0.024,
+              opening,
+              3.628,
+              1,
+            )
+            if (side < 0) westShallow(put, m, cube, dir)
+          }
         }
         if (terminal) {
           const z = s * piers[4]
@@ -784,6 +855,7 @@ function block(
         pier(false, lastSouth && side < 0 && dir < 0 ? 0.88 : 0)
       }
       for (const k of both) {
+        if (plot40 && k > 0) continue
         const z = s * (k < 0 ? a : e),
           Y = deck(0, z)
         const { projection, height } = broadReturn(z)
@@ -854,7 +926,8 @@ function block(
       }
     }
     end(s * a, -s, long && a < 10)
-    end(s * e, s, false)
+    if (plot40) landing()
+    else end(s * e, s, false)
   }
   const { overhead, plain, floral } = m.centralSoffit
   // The portal springs from the fluted return. Its outer moulding

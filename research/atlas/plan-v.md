@@ -56,10 +56,12 @@ The S column is the report’s bridge series. E/W identify the row, N/S the half
 | 37 | ESEnd3 | +50.00 | D. I. M., shared with 39 | — |
 | 38 | WSEnd3 | +54.075 | Manteaux Salf | — |
 | 39 | ESEnd4 | +61.50 | D. I. M., shared with 37 | — |
-| 40 | WSEnd4 | +61.50 | Redfern | — |
+| 40 | WSEnd4 | +64.55 | [Redfern](redfern.md) | — |
 | 41–44 | — | — | No bridge plots with these numbers on either sheet | — |
 
-The [visitor guide cited by Camille Napolitano, p.70](https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=9) counts 44 boutiques. The two plans yield 40 numbered compartments, 11 explicit street/river splits and one concession spanning 37 and 39. Counting partnerships once gives 50 allocation entries by this convention. The difference from 44 remains unresolved. The [70 visible openings](../reviews/M87.md) count geometry, including the shallow seventh side windows EN7, WN7 and ES7. Those windows do not supply extra numbers. The report does not divide their glazing between terminal rooms. ES7 belongs to the shared D. I. M. block. The side of each northern short block remains less certain.
+The [visitor guide cited by Camille Napolitano, p.70](https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=9) counts 44 boutiques. The two plans yield 40 numbered compartments, 11 explicit street/river splits and one concession spanning 37 and 39. Counting partnerships once gives 50 allocation entries by this convention. The difference from 44 remains unresolved.
+
+The walk has **72 visible openings**, 28 avenue fronts, 28 river fronts and 16 ends. The [earlier census](../reviews/M87.md) counted 70 before the [southwest landing survey](../bridge-survey/redfern.md) added WSRiver7 and WSStreet7 at Z+59.825. The two windows are assigned provisionally to Redfern on 40. The river window is visible in A73764X, the avenue one inferred. These side openings add no new plot numbers. ES7 belongs to the shared D. I. M. block. The division of EN7 and WN7 between the northern end rooms remains uncertain.
 
 ## Where to trust the assignment and where to retest
 

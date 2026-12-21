@@ -1,4 +1,4 @@
-import { galleryAt, places, rad, type View } from './model.ts'
+import { galleryAt, redfernSite, places, rad, type View } from './model.ts'
 import { register } from './shopRegister.ts'
 
 export type ShopFace = {
@@ -15,7 +15,7 @@ export type ShopFace = {
 
 const entries = new Map(register.map((row) => [row[0], row]))
 function tenant(key: string, river: boolean) {
-  const row = entries.get(key)
+  const row = entries.get(key === 'WS7' ? 'WSEnd4' : key)
   if (row) return { number: String(row[1]), name: river && row[3] ? row[3] : row[2] }
   // The short side cases sit between two named end rooms. Their division
   // is unknown in the north. Both south-east returns belong to D.I.M.
@@ -42,18 +42,30 @@ for (const p of places) {
       id,
       ...tenant(id, false),
       side: i === 3 ? (sz > 0 ? 'South landing' : 'North landing') : 'Cross passage',
-      x: p.x,
+      x: id === 'WSEnd4' ? redfernSite.x : p.x,
       z: sz * edges[i],
       nx: 0,
       nz: direction * sz,
       half: 2.65,
     })
   }
-  if (!long && block === 'WS') continue
+  const sw = !long && block === 'WS'
   for (let i = long ? 0 : 6; i < (long ? 6 : 7); i++) {
     const j = long ? Math.floor(i / 2) : 4
-    const span = long ? (piers[j + 1] - piers[j]) / 2 : sz < 0 ? p.d - 5.72 : piers[5] - piers[4]
-    const z = long ? sz * (piers[j] + span * ((i % 2) + 0.5)) : sz < 0 ? p.z : (piers[4] + piers[5]) / 2
+    const span = sw
+      ? redfernSite.sideEnd - redfernSite.sideStart
+      : long
+        ? (piers[j + 1] - piers[j]) / 2
+        : sz < 0
+          ? p.d - 5.72
+          : piers[5] - piers[4]
+    const z = sw
+      ? redfernSite.sideStart + span / 2
+      : long
+        ? sz * (piers[j] + span * ((i % 2) + 0.5))
+        : sz < 0
+          ? p.z
+          : (piers[4] + piers[5]) / 2
     for (const river of [false, true]) {
       const nx = river ? sx : -sx
       const id = block + (river ? 'River' : 'Street') + (i + 1)
@@ -74,7 +86,7 @@ for (const p of places) {
 // Only the nearest opening on the sightline can be read. Use the same
 // ground-relative coordinates as walking. Never search scene triangles.
 export function shopInView(v: View) {
-  if (Math.abs(v.x) > 21 || Math.abs(v.z) > 71 || v.y > 3) return
+  if (Math.abs(v.x) > 21 || v.z < -72 || v.z > redfernSite.z + 10 || v.y > 3) return
   const dx = Math.sin(v.yaw * rad),
     dz = -Math.cos(v.yaw * rad),
     slope = Math.tan(v.pitch * rad)

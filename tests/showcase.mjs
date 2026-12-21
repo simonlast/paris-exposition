@@ -56,6 +56,42 @@ const routes = [
     walkCrop: [180, 150, 1080, 660],
   },
   {
+    id: 'jungmann',
+    archive: {
+      id: 'Jungmann-control',
+      x: -10.44,
+      y: 1.65,
+      z: -44.6,
+      yaw: 191,
+      pitch: 0,
+      fov: 52,
+      shift: 0.035,
+      aspect: 1213 / 900,
+    },
+    entry: { x: -3.2, y: 1.62, z: -71.2, yaw: 194, pitch: 0 },
+    outside: { z: -72.48 },
+    plateCrop: [300, 280, 555, 340],
+    walkCrop: [440, 310, 550, 350],
+  },
+  {
+    id: 'redfern',
+    archive: {
+      id: 'Redfern-control',
+      x: -13.62,
+      y: 1.62,
+      z: 71.3,
+      yaw: 14,
+      pitch: 4,
+      fov: 52,
+      shift: 0.04,
+      aspect: 1213 / 900,
+    },
+    entry: { x: -5.4, y: 1.62, z: 95.4, yaw: -11, pitch: 0 },
+    outside: { z: 96.35 },
+    plateCrop: [240, 320, 730, 340],
+    walkCrop: [349, 398, 742, 338],
+  },
+  {
     id: 'weil',
     // A second, oblique lighting control, not a registered photograph.
     archive: {
@@ -267,7 +303,10 @@ async function coldWalk(control, route, original) {
 }
 try {
   assert.deepEqual(routes.map((r) => r.id).sort(), walkProbes.map((s) => s.id).sort())
-  for (const route of routes) {
+  const ids = process.argv.slice(2)
+  const selected = ids.length ? routes.filter((route) => ids.includes(route.id)) : routes
+  if (ids.length) assert.equal(selected.length, ids.length, 'Unknown or repeated showcase id')
+  for (const route of selected) {
     const fixed = await sample(false, route),
       live = await sample(true, route)
     sameWindow(route.id, fixed, 'direct', 'approach')

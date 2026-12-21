@@ -47,11 +47,16 @@ const bankRoutes = [
   ['lambert', '0,8.75,165,1.62,0,-4,0', 'w', 0],
 ]
 const shopStations = new Map([
+  ['redfernRiver', 59.825],
+  ['redfernAvenue', 59.825],
   ['enamel', -24.125],
   ['simultaneStreet', -14.96],
   ['simultaneRiver', -14.96],
 ])
 const districtRoutes = [
+  ['redfernRiver', '1,-17.38,51.45,1.62,90,5,0', 'd', 0],
+  ['redfernAvenue', '1,-4.52,51.45,1.62,-90,6,0', 'a', 0],
+  ['redfernFront', '1,-19.68,70.94,1.62,0,10,0', 'd', 0],
   ['enamel', '1,17.38,-32.5,1.62,-90,6,0', 'a', 0],
   ['simultaneStreet', '1,-4.52,-23.35,1.62,-90,5,0', 'a', 0],
   ['simultaneRiver', '1,-17.38,-23.35,1.62,90,4,0', 'd', 0],
@@ -122,6 +127,7 @@ try {
         walkPixels: pixels || undefined,
         capturePose:
           shopStations.has(name) ||
+          name === 'redfernFront' ||
           soak ||
           name === 'herbst' ||
           avenueReturn ||
@@ -300,6 +306,11 @@ try {
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
         if (districtRoutes.some(([id]) => id === name)) {
           assert.ok(distance >= 16.5 && distance < 17.3, name + ' incomplete route')
+          if (name === 'redfernFront')
+            assert.ok(
+              f.some(({ pose: [x, z] }) => Math.abs(x + 11.9) < 0.08 && Math.abs(z - originZ) < 0.01),
+              'missed bank window',
+            )
           const station = shopStations.get(name)
           if (station !== undefined)
             assert.ok(

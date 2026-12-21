@@ -30,7 +30,7 @@ import { mineral } from './renderer/mineral'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
-import { deck, deckSlope, groundHeight, westAxis, galleryAt } from './model'
+import { deck, deckSlope, groundHeight, westAxis, galleryAt, redfernSite } from './model'
 import { delzaFrame } from './drapery'
 import { pomoneReceiver } from './walkProbes.ts'
 
@@ -376,6 +376,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
+  const west = galleryAt(-1, -1).edges
   const glass = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
@@ -384,6 +385,19 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
+    jungmann: showcase(-11.25, -west[1] - 0.095, {
+      exposure: 0.84,
+      folded: smudge,
+      fade: true,
+      passage: { height: 1.32, opposite: -west[2] },
+    }),
+    redfern: showcase(redfernSite.x, redfernSite.z + 0.12, {
+      exposure: 0.61,
+      folded: smudge,
+      fade: true,
+      passage: { height: 1.54 },
+      receiver: new T.Sphere(new T.Vector3(redfernSite.x, 1.72, redfernSite.z), 3.32),
+    }),
     // Weil looks north to the opposite end of the cross-passage.
     weil: showcase(11.25, -edges[1], {
       exposure: 0.96,
@@ -578,14 +592,14 @@ export function showcase(
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
-    passage?: { height: number; opposite: number }
+    passage?: { height: number; opposite?: number }
     exposure: number
     blur?: number
     imperfections?: T.Texture
   },
 ) {
   const curved = !!imperfections
-  const westPane = folded && x < 0
+  const westPane = folded && x < 0 && !passage
   const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
@@ -594,7 +608,9 @@ export function showcase(
   // Curved cross-passage panes see a different wall from the longitudinal
   // folded fronts. Keep the mesh normal and project onto the actual return.
   const opposite = passage
-    ? `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
+    ? passage.opposite === undefined
+      ? '27.'
+      : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
       : '(p.x+8.5)/max(.001,-r.x)'

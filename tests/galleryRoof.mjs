@@ -343,6 +343,26 @@ export function checkGalleryRoof(scene) {
       assert.ok(hit()?.y > 4.48, `Open SW roof at ${x},${z}`)
     }
   }
+  // South approach from Lambert. Probe the built piers, not the nominal
+  // plan. Both shoulders stay clear of the awning and the three windows
+  // sit on a continuous base across the previously hollow recess.
+  for (const s of [-1, 1]) {
+    ray.set(new T.Vector3(-11.9 + s * 3.67, 2.46, 70), new T.Vector3(0, 0, -1))
+    assert.ok(Math.abs(hit()?.z - 64.55) < 0.17)
+    for (const z of [57.54, 59.7, 61.48, 62.16]) {
+      ray.set(new T.Vector3(-11.25 + s * 6, 0.042, z), new T.Vector3(-s, 0, 0))
+      assert.ok(Math.abs(hit()?.x - (-11.25 + s * 2.75)) < 0.08, 'Redfern base ' + [s, z])
+    }
+  }
+  ray.layers.set(3)
+  for (const dx of [-2.52, -1.7, 0, 1.7, 2.52]) {
+    ray.set(new T.Vector3(-11.9 + dx, 1.64, 69), new T.Vector3(0, 0, -1))
+    assert.ok(Math.abs(hit()?.z - 64.5) < 0.02, 'Redfern glazing ' + dx)
+  }
+  for (const s of [-1, 1]) {
+    ray.set(new T.Vector3(-11.25 + s * 6, 1.64, 59.825), new T.Vector3(-s, 0, 0))
+    assert.ok(Math.abs(hit()?.x - (-11.25 + s * 2.726)) < 0.01, 'Redfern lateral glazing')
+  }
   // At Lina, the ridge should be visible between the pier and the curved coping.
   const lina = lens('A47154')
   ray.layers.set(2)

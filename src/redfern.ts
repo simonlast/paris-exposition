@@ -12,9 +12,9 @@ const letters: Record<string, string> = {
   F: '00 90 91 21 24 74 75 25 29 09',
   N: '00 20 75 70 90 99 79 24 29 09',
 }
-const width = 4.58,
+const width = 4.72,
   reach = 1.32,
-  drop = 1.336
+  drop = 1.244
 
 // Cut the ink into the sail. Each internal edge joins two triangles with
 // matching positions and normals, even between two different colours.
@@ -101,17 +101,17 @@ function canopy() {
 const [canvas, ink] = canopy()
 
 export function redfern(put: Put, m: Finishes, cube: T.BufferGeometry, rod: T.BufferGeometry) {
-  const top = 3.792,
+  const top = 3.45,
     back = 0.134,
     bottom = top - drop,
-    pivot = 2.319,
+    pivot = 2.24,
     metal = 0x514534
   put(canvas, m.awning, 0xfff5df, 0, top, back, 1, 1, 1)
   put(ink, m.awning, 0x66504a, 0, top, back, 1, 1, 1)
   const span = Math.hypot(reach, bottom - pivot)
   for (const side of [-1, 1]) {
-    const x = side * 2.222
-    // Return mouldings top out at 90 mm. Seat both ends behind their arrises.
+    const x = side * 2.29
+    // The upper brackets enter the headed wall and the lower ones the stiles.
     for (const y of [top, pivot]) put(cube, m.bronze, metal, x, y, 0.061, 0.075, 0.113, 0.184)
     put(
       rod,

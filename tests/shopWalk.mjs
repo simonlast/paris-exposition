@@ -47,6 +47,9 @@ try {
           'ENStreet6',
           'ENRiver3',
           'WSEnd2',
+          'WSEnd4',
+          'WSRiver7',
+          'WSStreet7',
           'WNStreet7',
           'WNEnd2',
           'ESRiver6',
@@ -68,7 +71,7 @@ try {
         await page.locator('#zone').evaluate((e) => e.getBoundingClientRect().right <= innerWidth),
         id,
       )
-      if (['ENStreet5', 'ENRiver3', 'WSEnd2'].includes(id))
+      if (['ENStreet5', 'ENRiver3', 'WSEnd2', 'WSEnd4'].includes(id))
         await page.screenshot({ path: dir + '/' + tag + id + '.jpg' })
       const click = async (sel) => (touch ? page.tap(sel) : page.click(sel))
       await click('#details')

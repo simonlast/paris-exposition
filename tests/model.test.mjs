@@ -89,7 +89,15 @@ test('Bridge passages connect the shopping street to both river terraces', () =>
       for (let x = 0; x <= 18; x += 0.25)
         assert.ok(walkable(side * x, z), `blocked at ${side * x}, ${z}`)
     }
-    for (const z of [-61.5, ...jambs, -6.75 + dz, 6.75 + dz, south - 4.2, south + 4.2, 61.5]) {
+    for (const z of [
+      -61.5,
+      ...jambs,
+      -6.75 + dz,
+      6.75 + dz,
+      south - 4.2,
+      south + 4.2,
+      side < 0 ? 64.55 : 61.5,
+    ]) {
       assert.ok(!walkable(side * 7.95, z))
       assert.ok(!walkable(side * 14.65, z))
     }
@@ -102,8 +110,10 @@ test('Bridge passages connect the shopping street to both river terraces', () =>
       assert.ok(walkable(side * 15, z + 1.2))
     }
     for (let z = -69; z <= 69; z += 0.25) {
-      assert.ok(walkable(side * 7, z))
-      assert.ok(walkable(side * 16, z))
+      // The broad corner piers at plot 40 narrow both through lanes.
+      const flare = side < 0 && z >= 62 && z <= 65
+      assert.ok(walkable(side * (flare ? 6.6 : 7), z))
+      assert.ok(walkable(side * (flare ? 17.1 : 16), z))
     }
   }
 })

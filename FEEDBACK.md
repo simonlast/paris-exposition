@@ -4,6 +4,13 @@
 
 Record one issue per independently checkable detail. Keep the observation separate from any proposed explanation. **Open** needs investigation. **In progress** has an owner testing a correction. **Recheck** means work exists and still needs visual review. Record the revision, native crop, walking route, measured result and reviewer objections with each change. A published build alone closes nothing. The three rounds and independent scores in the [acceptance criteria](TRACKER.md) still apply.
 
+## Redfern scale · 21 December 2026
+
+| ID | Observation | Evidence and check | State |
+| --- | --- | --- | --- |
+| RF01 | The entire shop and its windows look wider in the photograph. | [Plan V, two garden exposures and A73764X](research/bridge-survey/redfern.md) support projecting corner piers, a full central opening and a low window towards the river. Check the same registered framing at `redfernPair`, then `WSEnd4` and `WSRiver7`. | Revised in M95, visual review open |
+| RF02 | Could the dimensions be wrong across the bridge? | Survey the longitudinal rows separately from the four landing façades. Check the other three bank ends against Plans V and VII, Rol 750, 751 and 753. The landing footprints need individual calibration. | In progress |
+
 ## Review of [974c8d788049](https://github.com/simonlast/paris-exposition/commit/974c8d788049) · 20 December 2026
 
 The user is reviewing the public M37 build. Reproduce the original framing with the [DELZA scan](public/photos/full/A45530.jpg), [Lina and adjacent shops](public/photos/full/A47154.jpg), [L’Acropole](public/photos/full/A47195.jpg) and [Rol’s bridge view](public/photos/full/751.jpg). Coordinates are native pixels from the top left. The site updates in place, so use the commit for the original geometry.

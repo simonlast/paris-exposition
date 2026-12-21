@@ -156,6 +156,21 @@ try {
       await station(x, z, (Math.atan2(front.x - x, z - front.z) * 180) / Math.PI, flight)
       assert.equal(await page.locator('.photo-orb[data-photo="A45534"]').isVisible(), expected)
     }
+    // The gangway is hidden through Redfern, visible outside its pier.
+    for (const [x, clear] of [
+      [-11.9, false],
+      [-17.7, true],
+    ]) {
+      const z = 73.45
+      assert.ok(walkable(x, z))
+      const gangway = comparisonViews.find((m) => m.id === 'A45420S')
+      await station(x, z, (Math.atan2(gangway.x - x, z - gangway.z) * 180) / Math.PI)
+      assert.equal(
+        await page.locator('.photo-orb[data-photo="A45420S"]').isVisible(),
+        clear,
+        'Plot 40 occlusion x=' + x,
+      )
+    }
     const gate = comparisonViews.find((m) => m.id === 'A46137S')
     for (const [x, clear] of [
       [-5, true],

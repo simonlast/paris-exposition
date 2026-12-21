@@ -73,6 +73,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Keep Redfern’s shade on its supports and make the lingering garden discrepancy reproducible.
 - [ ] Recover the reflected rail and lamp on the quay. Check the dark-to-light ordering of the enamel curtain. Refit the southern terminal and lamp against both garden views before moving any supports.
 
+### M95 · [The width of Redfern](research/reviews/M95.md)
+
+- [x] Separate the terminal footprint from the long rows. Check the photograph of the front, the independent river elevation and the occluding posts. Retain the garden lens. Update the physical approach, markers and census to 72.
+- [x] Give Jungmann its photographed framing and a local reflection. Recheck DELZA’s lower rail, hooks, hanger and sign.
+- [ ] Calibrate the remaining three bank ends independently. Start with D.I.M. in 753. Check both north ends against Plan VII. Do not propagate the Redfern width to intermediate jambs.
+- [ ] Revisit the detailed relief sections, darkness behind the Redfern shade, silver highlights on the DELZA rail and the pale field at Jungmann. Check the western lamp through the garden. Record stronger sources for the fitted side displays.
+
+- [ ] Resolve pacing on the south landing. Reproduce with `node tests/motion.mjs --m5 redfernFront` and then the full `--m5 district` sweep. Preserve glass, river and the unaltered frame budgets. See [M95 measurements](research/reviews/M95.md#release-checks).
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.

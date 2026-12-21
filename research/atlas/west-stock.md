@@ -6,7 +6,7 @@ The numbers locate concessions on [Plan V](plan-v.md). Stock and colour are inte
 |---|---|
 | WNEnd4 | A pale vessel above two blue-green footed bowls |
 | WNEnd3 | A lamp on a three-drawer desk and a chair with a panel back |
-| WNEnd2 | A long coat beside a bust and folded samples |
+| WNEnd2 | A tapered central light between a dark coat and folded samples |
 | WNStreet7 | Shallow vitrines with four framed geometric studies |
 | WNRiver7 | A low cabinet of vessels and bound volumes |
 | WNStreet6 | A pale cape and a dark coat flanking a pierced MAX sign |
@@ -35,13 +35,15 @@ The numbers locate concessions on [Plan V](plan-v.md). Stock and colour are inte
 | WSRiver5 | Paired prints below a divided transom |
 | WSStreet6 | Three mannequin heads at different heights |
 | WSRiver6 | A full dress form and a head on a plinth |
+| WSStreet7 | Wrap and blue dress with bolts of cloth, opening inferred |
+| WSRiver7 | Two dresses below the shallow scallop, stock inferred |
 | WSEnd2 | Mme Pangon’s batik lettering above diamond ironwork |
 | WSEnd3 | Two long coats and a folded stack |
 | WSEnd4 | The Redfern canvas shade above a gown, hat stand and fabric samples |
 
-## Jungmann et Cie · 6
+## [Jungmann et Cie · 6](jungmann.md)
 
-[Report III, plate IX](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.3/0045) shows the name at x496–590 y501–517 in the [original sheet](../../public/photos/cnum/0045.P.9.1318.946.gif). The caption credits Maurice Dufrêne with the composition and J. Boucher and Delorme with the stucco. The Eiffel Tower beyond the lamp puts the sightline towards the west. Plan V assigns 6 to Jungmann and T. Corby. The second name is unresolved in this print. The marker frames (480, 479) to (690, 756). Inspect the original for the arch soffit, lamp and railing. The existing model lacks the tapered centre and the tall cases. Keep that mismatch open.
+[Report III, plate IX](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.3/0045) shows the name at x496–590 y501–517 in the [original sheet](../../public/photos/cnum/0045.P.9.1318.946.gif). The caption credits Maurice Dufrêne with the composition and J. Boucher and Delorme with the stucco. The Eiffel Tower beyond the lamp puts the sightline towards the west. Plan V assigns 6 to Jungmann and T. Corby. The second name is unresolved in this print. The marker frames (480, 479) to (690, 756). Inspect the original for the arch soffit, lamp and railing. The reconstruction follows the tapered centre and tall cases. The right legend remains blank. The fabrics and the depth of the lining are estimates.
 
 ## Evidence and choices
 

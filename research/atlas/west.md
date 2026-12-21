@@ -1,13 +1,13 @@
 ## West row display census
 
-Count both faces of the long galleries, four short ends on each half of the bridge, and the two shallow windows on the northwest return. That gives **34 visible openings**. These are viewpoints into galleries. They do not establish 34 different tenants. The southwest return has two solid cheeks against a pier, with no comparable side aperture.
+Count both faces of the long galleries, four ends on each half of the bridge and two side lights on each landing. That gives **36 visible openings**. A concession may have several windows. The western side of [Redfern](redfern.md) is visible in A73764X. The eastern counterpart is an inference.
 
 Read north and south outwards from the crossing. Approximate glass centres along the bridge are in metres. The avenue faces east at X −8.50 and the river side faces west at X −14.00. *Study* indicates a conjectural arrangement. Identifying a shop does not identify its inventory.
 
 | Station | Avenue Z | Avenue evidence or study | Quay Z | Quay display |
 |---|---:|---|---:|---|
 | N1 | −9.88 | Stepped ceramics, study | −9.88 | Reading table, study |
-| N2 | −14.96 | Lamp and bindings, study | −14.96 | Vases, study |
+| N2 | −14.96 | [Simultané, avenue lettering](delaunay.md) | −14.96 | [Leather goods](delaunay.md) |
 | N3 | −20.43 | Pale grid alongside GIMEL, contents uncertain | −20.04 | Lamp and mount, study |
 | N4 | −24.68 | [GIMEL](gimel.md), dark opening, mounts inferred | −25.11 | Tall panel and lamp, study |
 | N5 | −30.17 | Shade and division, tiered bowls inferred | −30.17 | Books and mounts, study |
@@ -19,8 +19,9 @@ Read north and south outwards from the crossing. Approximate glass centres along
 | S4 | 30.26 | Divided inset, unidentified plaque | 29.52 | Pale square-head opening, ceramics inferred |
 | S5 | 35.36 | Dark square in light head, table inferred | 35.70 | Divided transom, two mounts inferred |
 | S6 | 40.46 | Distant shade, two panels inferred | 39.84 | Divided transom, lamp inferred |
+| S7 | 59.825 | Redfern, avenue opening inferred | 59.825 | Low curved head, dresses inferred |
 
-On the transverse faces the northern stations are −4.48, −40.72, −49.12 and −61.50. The southern stations are +9.02, +45.675, +54.075 and +61.50. [Lina Mouton](lina-mouton.md) supplies the first southern opening. The opposite pair of lamps and the six shops at the outer crossings are studies. The proposed stocks, colours, plaque patterns, metal mounts, hardware and exact partitions in unresolved windows are modern interpretations.
+On the transverse faces the northern stations are −4.48, −40.72, −49.12 and −61.50. The southern stations are +9.02, +45.675, +54.075 and +64.55. [Lina Mouton](lina-mouton.md) supplies the first southern opening. See [Jungmann](jungmann.md) under the northwest arch and [the measured southwest return](../bridge-survey/redfern.md) at the far end. The proposed stocks, colours, plaque patterns, metal mounts, hardware and exact partitions in unresolved windows are modern interpretations.
 
 ### What the plates fix
 

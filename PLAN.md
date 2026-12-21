@@ -14,6 +14,10 @@ Start with the two entire shop rows, the ends under the arches and all visible r
 
 [Coverage and tests](research/reviews/M87.md) track openings separately from tenants. Review every addition in a street sweep, on foot and from the river where visible. Keep the ten matched views as regression checks, and reserve photographic acceptance for all three rounds of independent review. Continue the [existing issues](FEEDBACK.md), lighting, materials, tree stability and frame-time work as the district grows.
 
+### Check the envelope before detailing a shop
+
+[Plot 40](research/bridge-survey/redfern.md) exposed a failure in the original end-wall template. Fit the building footprint against plan controls and permanent landmarks, then verify the visible envelope against a second line of sight. Measure the distance between piers, the clear opening, sill, head and sign independently. Keep the camera fixed when testing a revised building. Include the foreground objects that cross a window. Check the bent approach, collisions and wall returns from both directions. Apply this to D.I.M., Hébrard and Lalique separately before repeating any bank-facing detail.
+
 ### Photograph each extension
 
 Work from the bridge out towards both banks. Check the [camera studies](research/reviews/M88.md) before assigning a building. Prefer a new frontage, a change of elevation, a view back at a shared landmark or a documented change of season. Save close duplicates in the source register where they can answer detail questions without adding near-identical pairs to the grid. A lens fitted to the roof alone is useful if flagged and reviewed separately from the ten full scenes.

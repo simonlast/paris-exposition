@@ -51,6 +51,27 @@ function strip(cols: number, rows: number, point: (u: number, t: number) => T.Ve
   return g
 }
 
+// A45530, y1349–1368. A shallow roll fixed to the lintel leaves the
+// back of the disc clear at z=.132. The elevation is much better
+// constrained than this section. The broad pale fields alternate with
+// narrow warm bands, 19 px apart at the left and 21 px at the right.
+export function delzaRail(put: Put, m: Finishes, width: number) {
+  const section = (x: number, t: number, relief: number) => {
+    const a = Math.PI * t
+    return v(x, (0.06 + relief) * Math.cos(a), (0.036 + relief) * Math.sin(a))
+  }
+  const body = strip(80, 12, (u, t) => section(width * (u - 0.5), t, 0))
+  body.name = 'DELZA roll'
+  put(body, m.enamel, 0xfffffc, 0, 2.344, 0.09, 1, 1, 1)
+  // Turn the two lips of each band into the roll. Reuse one profile.
+  const band = strip(4, 12, (u, t) => {
+    const x = [-0.017, -0.014, 0, 0.014, 0.017][u * 4]
+    return section(x, t, Math.abs(x) > 0.014 ? -0.001 : 0.003)
+  })
+  band.name = 'DELZA band'
+  for (let i = -11; i <= 11; i++) put(band, m.bronze, 0xa08774, i * 0.137 - 0.048, 2.344, 0.09, 1, 1, 1)
+}
+
 // A45530. The low rail rises slightly towards the display and the upper
 // one falls. Use a recessed leaf meeting the bow at a common corner post.
 // The angle is estimated. All hardware lies in the leaf frame, +z out.
@@ -210,7 +231,7 @@ export function delzaWindow(put: Put, m: Finishes) {
   put(shelf, m.bronze, 0x221f24, 0, 0, 0, 1, 1, 1)
   // The pale card is visible, its text is unresolved.
   put(box, m.stone, 0xfff5ef, 0.333, 0.999, 0.189, 0.125, 0.096, 0.004, -0.31)
-  put(box, m.bronze, dark, 0, 2.334, -0.195, 3.18, 0.138, 0.648)
+  put(box, m.bronze, dark, 0, 2.337, -0.213, 3.18, 0.144, 0.612)
   put(box, m.bronze, 0x726563, 0, 2.264, 0.194, 3.18, 0.026, 0.22)
   put(box, m.bronze, 0x9e8d74, 0, 2.274, 0.302, 3.18, 0.009, 0.012)
   put(box, m.bronze, dark, 1.543, 1.613, 0.191, 0.088, 1.318, 0.046)

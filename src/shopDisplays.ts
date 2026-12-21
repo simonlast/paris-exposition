@@ -37,7 +37,7 @@ export const displays: Record<string, string> = {
   ESStreet6: 'Two lamps on a table and a side pedestal',
   ESStreet7: 'Twin armchairs with a reading lamp',
   WNEnd1: 'A pair of long coats on raised stands',
-  WNEnd2: 'A long coat beside a bust and folded samples',
+  WNEnd2: 'A tapered central light between a dark coat and folded samples',
   WNEnd3: 'A lamp on a three-drawer desk and a chair with a panel back',
   WNEnd4: 'A pale vessel above two blue-green footed bowls',
   WNRiver1: 'A reading table with a lamp and books',
@@ -64,6 +64,8 @@ export const displays: Record<string, string> = {
   WSRiver4: 'Four colour samples above two stacks of cloth',
   WSRiver5: 'Paired prints below a divided transom',
   WSRiver6: 'A full dress form and a head on a plinth',
+  WSRiver7: 'Two pale dresses beneath the low curved coping',
+  WSStreet7: 'Draped wraps against contrasting bolts of cloth',
   WSStreet1: 'Becker’s projecting vertical sign and the figure below',
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
@@ -99,6 +101,7 @@ export const museumViews: Record<string, string> = {
   WSEnd2: 'CNAM-XI-15',
 }
 export const localViews: Record<string, string> = {
+  WSRiver7: 'A73764X',
   ENStreet3: 'A47195',
   ENEnd1: 'A45530',
   WSEnd1: 'A47154',
@@ -108,9 +111,13 @@ export const discrepancies: Record<string, string> = {
   WSEnd3:
     'Look for the reversed coat-shop sign reflected in the upper glass of the opposite Pangon window. The display here is an interpretation.',
   WNEnd2:
-    'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The simulated display still predates this identification.',
+    'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The coat, fittings and folds are estimates.',
   ENRiver3:
     'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
+  WSStreet7:
+    'The avenue opening is inferred from the opposite return and Plan V. Its display is conjectural.',
+  WSRiver7:
+    'A73764X shows a low scallop and a glazed light between the two piers. The clothes are estimates.',
   WSEnd4:
     'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain.',
   ENStreet3:

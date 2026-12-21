@@ -1,5 +1,5 @@
 import { redfern } from '../src/redfern.ts'
-import { returnFlutes } from '../src/jamb.ts'
+import { lens } from '../tools/lens.mjs'
 import * as T from 'three'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -27,7 +27,7 @@ test('Redfern · one continuous inked shade, no relief, reflected size', () => {
     bytes = all.length * 76,
     faces = 0
   for (const { g, mesh, b } of all) {
-    assert.ok(b.max.x < 2.75 && b.min.x > -2.75 && b.max.z < 1.5 && b.min.y > 2.2 && b.max.y < 4.095)
+    assert.ok(b.max.x < 2.75 && b.min.x > -2.75 && b.max.z < 1.5 && b.min.y > 2.17 && b.max.y < 4.095)
     faces += g.index.count / 3
     if (mesh.material !== awning) continue
     bytes +=
@@ -74,7 +74,7 @@ test('Redfern · one continuous inked shade, no relief, reflected size', () => {
   assert.ok(bytes < 24000 && faces < 600)
   console.log({ area, bytes, faces, fraction, height })
 })
-test('Redfern · anchors in both flutes, tension rods at the upper/lower rollers', () => {
+test('Redfern · anchors in the header and both frame stiles, tension rods at the upper/lower rollers', () => {
   const brackets = all.filter((e) => e.g === cube && e.b.min.z < 0)
   const rails = all.filter((e) => e.g === rod && e.mesh.scale.y > 3)
   const struts = all.filter((e) => e.g === rod && e.mesh.scale.y < 3)
@@ -82,18 +82,10 @@ test('Redfern · anchors in both flutes, tension rods at the upper/lower rollers
   assert.equal(rails.length, 2)
   assert.equal(struts.length, 2)
   for (const { mesh, b } of brackets) {
-    const hand = Math.sign(mesh.position.x)
-    const pitch = (2.75 - 1.472) / 2
-    const flute = new T.Mesh(returnFlutes(hand), awning)
-    flute.position.set(hand * (1.472 + pitch), 0.51, 0)
-    flute.scale.set(pitch / 0.72, 3.62, 1)
-    flute.updateMatrixWorld()
-    const ray = new T.Raycaster(
-      new T.Vector3(mesh.position.x, mesh.position.y, 1),
-      new T.Vector3(0, 0, -1),
-    )
-    const hit = ray.intersectObject(flute)[0]
-    assert.ok(hit && b.containsPoint(hit.point))
+    // The stiles themselves are ray-tested in redfernWindow.test.
+    assert.equal(Math.abs(mesh.position.x), 2.29)
+    const y = mesh.position.y > 3 ? 3.46 : 2.24
+    assert.ok(b.containsPoint(new T.Vector3(mesh.position.x, y, -0.012)))
   }
   for (const { mesh } of struts)
     for (const end of [-0.5, 0.5]) {
@@ -111,7 +103,15 @@ test('Redfern · anchors in both flutes, tension rods at the upper/lower rollers
 
 import { shopViews } from '../tools/shopViews.mjs'
 import { comparisonViews } from '../src/matches.ts'
-import { groundHeight, deck, galleryAt } from '../src/model.ts'
+import {
+  groundHeight,
+  deck,
+  galleryAt,
+  redfernSite,
+  lambertPosts,
+  walkable,
+  walkStep,
+} from '../src/model.ts'
 
 test('Redfern · fixed ground camera, projected size and verified word in walk', () => {
   const m = comparisonViews.find((m) => m.id === 'A45593S')
@@ -127,7 +127,7 @@ test('Redfern · fixed ground camera, projected size and verified word in walk',
       const p = Array.from({ length: g.attributes.position.count }, (_, i) => {
         const pt = mesh
           .localToWorld(new T.Vector3().fromBufferAttribute(g.attributes.position, i))
-          .add(new T.Vector3(-11.25, deck(0, z0), z0))
+          .add(new T.Vector3(redfernSite.x, deck(0, z0), z0))
           .project(camera)
         return new T.Vector2((th * view.aspect * (1 + pt.x)) / 2, (th * (1 - pt.y + 2 * view.shift)) / 2)
       })
@@ -135,16 +135,48 @@ test('Redfern · fixed ground camera, projected size and verified word in walk',
         size = bb.getSize(new T.Vector2())
       const marked = g.name.endsWith('print')
       if (view === m) {
-        // Controls on size only. Existing transverse wall sits +38 px right of the observation.
-        const width = marked ? 79 : 125,
-          height = marked ? 7 : 31
-        assert.ok(Math.abs(size.x - width) < 9 && Math.abs(size.y - height) < 3)
-        console.log(g.name, bb.min, bb.max)
+        // Both position and extent, not just letter height. The original
+        // end at -11.25,61.5 displaced both ink and shade by ~38px.
+        const xyxy = marked ? [459, 1293, 539, 1300] : [437, 1282, 563, 1313]
+        const projected = [bb.min.x, bb.min.y, bb.max.x, bb.max.y]
+        console.log(g.name, projected)
+        for (const [i, v] of projected.entries()) assert.ok(Math.abs(v - xyxy[i]) < [6, 3, 6, 3][i])
       } else if (marked) {
         assert.ok(
-          bb.min.x > 0 && bb.max.x < th * view.aspect && bb.min.y > 0 && bb.max.y < th && size.y > 30,
+          bb.min.x > 0 && bb.max.x < th * view.aspect && bb.min.y > 0 && bb.max.y < th && size.y > 20,
         )
       }
     }
+  }
+})
+
+test('Plot 40 · wings, opening, roller and lamp register on one unchanged garden camera', () => {
+  const camera = lens(comparisonViews.find((m) => m.id === 'A45593S'))
+  function image(x, y, z) {
+    const q = new T.Vector3(x, y, z).project(camera)
+    return [(1 + q.x) * 1280, (1 - q.y) * 950]
+  }
+  const { x, z, half, opening } = redfernSite
+  for (const [i, dx] of [-half, -opening / 2, opening / 2, half].entries()) {
+    const [u] = image(x + dx, 2, z)
+    assert.ok(Math.abs(u - [390, 435, 568, 628][i]) < 11)
+  }
+  for (const [i, p] of lambertPosts.entries()) {
+    const [u, v] = image(p.x, 0, p.z)
+    assert.ok(Math.abs(u - [499, 734][i]) < 5 && Math.abs(v - [1371, 1398][i]) < 4)
+    assert.ok(!walkable(p.x, p.z))
+  }
+})
+
+test('Plot 40 · keep both narrowed passages continuous, stop before the new pilasters', () => {
+  for (const x of [-17.2, -6.67]) {
+    const p = { x, z: 57.9 }
+    for (let i = 0; i < 400; i++) walkStep(p, 0, 0.025)
+    assert.ok(p.z > 67.89)
+  }
+  for (const x of [-16.3, -15.7, -11.9, -8, -7.5]) {
+    const p = { x, z: 67 }
+    for (let i = 0; i < 150; i++) walkStep(p, 0, -0.04)
+    assert.ok(p.z > redfernSite.z + 0.5 && p.z < redfernSite.z + 0.86)
   }
 })

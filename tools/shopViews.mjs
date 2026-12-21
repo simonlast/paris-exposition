@@ -1,14 +1,14 @@
 // Camera census of visible shop faces, not an assignment of occupants.
 // Axes are those of model.ts. Count the two faces of through galleries
 // separately so a missing back window cannot pass on the front alone.
-import { galleryAt, places, walkingEye, walkable } from '../src/model.ts'
+import { galleryAt, redfernSite, places, walkingEye, walkable } from '../src/model.ts'
 
 export function shopViews() {
   const views = {}
-  function add(name, x, z, yaw) {
+  function add(name, x, z, yaw, pitch = 6) {
     z = +z.toFixed(4)
     if (views[name] || !walkable(x, z)) throw Error('Bad shop viewpoint ' + [name, x, z])
-    views[name] = [1, x, z, walkingEye, yaw, 6, 0, -1, 'explore'].join(',')
+    views[name] = [1, x, z, walkingEye, yaw, pitch, 0, -1, 'explore'].join(',')
   }
   for (const p of places.filter((p) => p.kind === 'shops')) {
     const x = Math.sign(p.x),
@@ -22,7 +22,9 @@ export function shopViews() {
       const z = s * edges[i],
         direction = s * side
       const distance = i === 1 || i === 2 ? Math.min(3.97, (edges[2] - edges[1]) * 0.65) : 3.97
-      add(id + 'End' + (i + 1), p.x, z + direction * distance, direction === 1 ? 0 : 180)
+      if (id === 'WS' && i === 3) {
+        add('WSEnd4', redfernSite.x, z + 6.39, 0, 11)
+      } else add(id + 'End' + (i + 1), p.x, z + direction * distance, direction === 1 ? 0 : 180)
     }
     for (const avenue of [true, false]) {
       const face = id + (avenue ? 'Street' : 'River'),
@@ -34,7 +36,9 @@ export function shopViews() {
             t = i % 2 ? 0.75 : 0.25
           add(face + (i + 1), eye, s * (piers[j] * (1 - t) + piers[j + 1] * t), yaw)
         }
-      } else if (s < 0 || x > 0) {
+      } else if (id === 'WS') {
+        add(face + '7', eye, (redfernSite.sideStart + redfernSite.sideEnd) / 2, yaw)
+      } else {
         add(face + 7, eye, s < 0 ? p.z : (piers[4] + piers[5]) / 2, yaw)
       }
     }

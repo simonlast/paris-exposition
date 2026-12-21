@@ -7,7 +7,7 @@ import type { Place } from './model'
 import type { Put } from './street'
 import { inscription, delzaMark } from './lettering.ts'
 import { drapery, delzaFrame } from './drapery.ts'
-import { delzaWindow } from './delza.ts'
+import { delzaRail, delzaWindow } from './delza.ts'
 import { both } from './kit.ts'
 
 export const acropoleZ = -24.125
@@ -832,10 +832,11 @@ export function workshop(put: Put, m: Finishes) {
         put(geo, mat, tint, x, y + delzaFrame.mount, z, w, h, d, ...rotation)
       for (const side of both)
         put(cube, bronze, 0x4d3c32, side * (width / 2 - 0.027), 3.18, 0.069, 0.054, 1.59, 0.047)
-      mount(rod, m.gold, gold, 0, 3.882, 0.175, 0.018, width + 0.02, 0.018, 0, Math.PI / 2)
-      mount(rod, m.enamel, 0xcec7c2, 0, 2.496, 0.132, 0.061, width, 0.061, 0, Math.PI / 2)
-      for (let i = -13; i <= 13; i++)
-        mount(rod, m.gold, gold, i * 0.117, 2.496, 0.132, 0.064, 0.032, 0.064, 0, Math.PI / 2)
+      // Seat the rings on the rod at their upper return. The ends run
+      // into the jambs just below the transom head.
+      const metal = 0xd4bba1
+      mount(rod, m.bronze, metal, 0, 3.89, 0.175, 0.018, width + 0.02, 0.018, 0, Math.PI / 2)
+      delzaRail(put, m, width)
       mount(drapery(), m.pleats, 0xffffff, 0, 0, 0, 1, 1, 1)
       function clip(points: number[][]) {
         const path = new T.CatmullRomCurve3(points.map(([y, z]) => new T.Vector3(0, y, z)))
@@ -844,23 +845,29 @@ export function workshop(put: Put, m: Finishes) {
       const hanger = clip([
         [3.733, 0.148],
         [3.902, 0.122],
-        [3.94, 0.173],
-        [3.923, 0.221],
+        [3.927, 0.174],
+        [3.91, 0.221],
         [3.7, 0.23],
         [3.659, 0.181],
       ])
+      // The back end stops above the disc. Close its exposed cut face
+      // using the existing ring, omitting the duplicated seam vertex.
+      const cap = Array.from(hanger.index!.array)
+      for (let i = 1; i < hanger.parameters.radialSegments - 1; i++) cap.push(0, i, i + 1)
+      hanger.setIndex(cap)
       const ring = new T.TorusGeometry(0.037, 0.018, 12, 36).rotateY(Math.PI / 2)
       const hook = clip([
-        [2.414, 0.116],
+        [2.414, 0.086],
         [2.449, 0.191],
         [2.485, 0.221],
         [2.55, 0.22],
         [2.588, 0.181],
       ])
       for (const i of both) {
-        for (const x of [0.369, 0.469, 1.304]) mount(ring, m.gold, gold, i * x, 3.875, 0.175, 1, 1.65, 1)
-        mount(hanger, m.gold, gold, i * 0.419, 0, 0, 1, 1, 1)
-        mount(hook, m.gold, gold, i * 0.349, 0.044, 0, 1, 1, 1)
+        for (const x of [0.369, 0.469, 1.304])
+          mount(ring, m.gold, metal, i * x, 3.875, 0.175, 1, 1.65, 1)
+        mount(hanger, m.gold, metal, i * 0.419, 0, 0, 1, 1, 1)
+        mount(hook, m.gold, metal, i * 0.349, 0.044, 0, 1, 1, 1)
       }
       // The rolled edge catches the sky at grazing angles.
       const rim = lathe(
@@ -880,11 +887,11 @@ export function workshop(put: Put, m: Finishes) {
       mount(rim, m.gold, 0xbca583, 0, 3.13, 0.17, 1, 1, 1, Math.PI / 2)
       const mark = delzaMark()
       mount(mark.front, m.enamel, 0xd8dce5, 0, 3.13, 0.205, 1, 1, 1)
-      mount(mark.rim, m.gold, gold, 0, 3.13, 0.205, 1, 1, 1)
-      mount(mark.bars, m.inlay, 0x7b7371, 0, 3.13, 0.205, 1, 1, 1)
-      for (const curve of mark.wires) mount(curve, m.gold, 0xffe6ae, 0, 3.13, 0.205, 1, 1, 1)
+      mount(mark.rim, m.gold, metal, 0, 3.13, 0.205, 1, 1, 1)
+      mount(mark.bars, m.inlay, 0x8c8381, 0, 3.13, 0.205, 1, 1, 1)
+      for (const curve of mark.wires) mount(curve, m.gold, 0xe8cfaa, 0, 3.13, 0.205, 1, 1, 1)
       for (const [x, y] of mark.ends)
-        mount(ball, m.gold, gold, x, 3.13 + y, 0.2025, 0.014, 0.014, 0.0055)
+        mount(ball, m.gold, metal, x, 3.13 + y, 0.2025, 0.014, 0.014, 0.0055)
       delzaWindow(put, m)
     } else {
       linaWindow(put, m, plane)

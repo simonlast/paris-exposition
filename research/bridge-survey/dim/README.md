@@ -1,0 +1,30 @@
+# Plot 39 · D.I.M. on the southern approach
+
+The photographs support a **wide case on the left and a narrower entrance on the right**, divided about 73% of the way across. The light word DIM sits over the wide case. There is evidence for a view through the room to the river. The signed end needs to be studied with the adjoining river window before changing the opaque backing. The M95 opening, 2.944 m wide with a head at Y4.17, projects too high and too narrow.
+
+## Photographs and plan
+
+- **South front.** [Agence Rol 100313, 28 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145516f), BnF, Gallica, public domain. In [753](../../../public/photos/full/753.jpg), 8461 × 6108, the pale frame runs from (3981,2080) to (4841,2124). A vertical bar drops at (4616,2112). DIM fills approximately x4224–4378 y2136–2201. The D is round, the I has a bright top and the M a shallow notch. The image gives no clear baseline stops. After rectification, the word centre is 49% across the left light and the bar is 72.8% across the full span. Dark lines cross a bright area behind the bar. The crowd obscures the sill and merchandise. The decoration follows the concave cornice above the straight frame.
+- **Direct check.** [A.P. 27, Pont Alexandre III, Rue des Boutiques](https://doportoenaoso.blogspot.com/2025/05/a-exposition-internationale-des-arts_6.html), 800 × 517 reproduction, date of exposure uncertain. Look north up the avenue near x400. Redfern is on the left, D.I.M. on the right. At x628–736 the stile near x707 gives 79/108 or 73.1%, independently of the Rol lens. A pale sill reaches about y294 under the wide case. The narrow light at right extends lower, consistent with an entrance. A pale shade projects from y233 to y251. At an assumed 4.90 m frontage, 74 px from head to pavement suggests about 3.36 m. Allow several pixels for perspective and uncertainty in the lower edge. The lowered shade hides the sign area seen in 753. Its lettering and colour remain uncertain. Link only, no reuse rights assumed.
+- **East side.** [Agence Rol 100133, 21 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145055r), BnF, Gallica, public domain. In [750](../../../public/photos/full/750.jpg), 8488 × 6138, inspect x2250–2610 y2430–2690 for one low scallop and a bright window below. With the [lamp and parapet camera](../rol750.md), endpoints (2405,2599) and (2500,2591) imply Y3.34–3.42 and Z54.32–57.69 at X14. The reverse-sloping bright head in 753, (4497,2168) to (4706,2148), reaches Y3.31–3.34 and Z53.49–56.11 at X14. The heights agree within about four pixels in 750. This supports a high sightline through glazing. Reflections and the state of construction a week before the procession could also affect the light.
+- **Extent.** [Plan V](https://cnum.cnam.fr/GIFS/GDFOLXAE11/0022.P.5.4640.2723.gif) and [key](https://cnum.cnam.fr/GIFS/GDFOLXAE11/0021.T.0.2185.2725.gif), Cnum – Conservatoire numérique des Arts et Métiers. South is up. The [same transform as for plot 40](../redfern.md) places the shoulders near X6.8–8.7 and X14.1–16.0, Z59.8–60.0. The partition between 37 and 39 runs from (1512,1131) to (1584,1141), or Z54.33–54.15. This is close to the northern edge of the proposed river light. [Galerie Marcilhac](https://marcilhacgalerie.com/fr/artists/161-d.i.m/biography/) associates both booths with furniture and mentions Daum, Desagnat and Tisseyre. The evidence leaves the allocation of goods and the inscription at 37 open.
+
+## Reproduce the study
+
+Run from the repository root with NumPy, SciPy and Pillow 10.1 or later.
+
+```sh
+python3 -B research/bridge-survey/dim/comparison.py
+```
+
+The script prints native-pixel residuals and writes only `.test/dim/registration.jpg`. Red traces the proposed front, amber bounds the lettering, green marks an inner reveal fit to 753 alone. Lines show projected positions through all surfaces. They stop arbitrarily at Y1.65 where the crowd intervenes. The final calculation separately tests lateral clearance through an adjusted reveal. It omits furnishings and metalwork.
+
+[Fit](fit.py) uses the southeast pylon shelf, large lamp and two side lanterns, opposite northeast sculpture base and four avenue crest tops from the [750 study](../herbst/README.md). The shop marks are held out. In the [survey convention](../optics.py) the estimated 753 camera has XYZ −5.830, 1.652, 93.784, yaw 24.277°, pitch −2.840°, roll 0.803°, vertical FOV 43.634° and shift −0.037. Pylon shelf corner errors reach 56 px and crest errors 23 px. Treat the camera as provisional. Changing the weight on the four crests from 0.01× to 2× gives X10.94–11.30 centre, 4.86–4.96 m span and Y3.35–3.44 head at Z58.35. These ranges measure sensitivity only.
+
+## Candidate and counterexamples
+
+1. At Z58.35 take X8.75–13.65, head Y3.42, bar X12.32, DIM X10.10–10.96 Y2.91–3.235. Corner errors are (+4,+9) and (+5,−5) px in 753. The M95 opening at Z61.50 gives (+466,−170) and (+155,−188). At the trial station the upper sweep reaches Y5.30 on both shoulders and Y4.83 at centre.
+2. Depth remains coupled to centre. Intersecting the same frame rays at Z60 gives X8.05–12.71, Y3.35. The trial setback of 1.65 m behind square plan piers would hide the left jamb. The ray passes X8.05 at Z60, whereas a pier ending at X8.70 would cut off about 125 px. Check the geometry of the near return and camera before deciding on a splay or narrower cheek.
+3. Allow an outer river opening at X14, Z54.25–57.70, and inner clearance at X13.63, Z54.17–57.65. At row 2210 of 753 these give x4555–4777, still about 60 px right of the bright patch. The green inner reveal ending at Z56.93 fits that patch better but obstructs the reverse view. In 750 the bright strip x2415–2455 at y2615 reaches Z57.64 at X13.63 and crosses the south plane at X10.85–12.71 around Y2.89. Keep this upper path clear when testing the backing, header and stock.
+
+Verify the assembled room from both directions, including occlusion by the projecting piers. The evidence supports the asymmetric division, low curved head, shaded alternative and broad sightline. Precise setbacks, material finishes and merchandise remain interpretations.

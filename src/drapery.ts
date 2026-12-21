@@ -67,8 +67,8 @@ export function drapery() {
     indices: number[] = [],
     colors: number[] = [],
     uv: number[] = []
-  const gold = new T.Color(0xffe6b8),
-    shadow = new T.Color(0xb97945)
+  const gold = new T.Color(0xead2b5),
+    shadow = new T.Color(0xb88e73)
   function section(path: T.CatmullRomCurve3, t: number) {
     const p = path.getPointAt(t)
     const tangent = path.getTangentAt(t)
@@ -115,13 +115,17 @@ export function drapery() {
                 1.3 * Math.sin(2 * a + 0.65 * Math.sin(31 * t)) +
                 0.32 * Math.sin(7 * a),
             )
-        const puff = 0.5 + 0.5 * Math.cos(7 * a + 0.7 * Math.sin(tau * pinch))
+        // Unevenly gathered centres and hems. Keep the long strands
+        // running into the wraps rather than repeating round beads.
+        const puff =
+          0.5 +
+          0.5 * Math.cos(7 * (a + twist) + 0.82 * Math.sin(2 * a + tau * pinch) + 0.4 * Math.sin(39 * t))
         const hem = drop ? Math.abs(t - 0.906) : Math.abs(Math.abs(t - centre) - 0.093)
         const piping = 1 - step(hem, 0.001, 0.009)
         const fullnessAtAngle =
           T.MathUtils.lerp(
             0.77 + 0.22 * ridge ** 0.5 + 0.018 * Math.sin(19 * a + 6 * t),
-            0.713 + 0.25 * wrap + 0.24 * puff,
+            0.772 + 0.21 * wrap + 0.17 * puff,
             bound,
           ) +
           piping * 0.093

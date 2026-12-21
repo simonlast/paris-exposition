@@ -409,26 +409,22 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
 
 // The short ends have a 2.94 m aperture. Lina has its own assembly.
 export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number, dir: number) {
-  const { board, stage, stand, form, lamp, table, model, stack, bolt } = furniture(put, m, cube)
+  const { board, stage, stand, form, lamp, table, model, stack } = furniture(put, m, cube)
   const north = z < 0,
     crossing = Math.abs(z) < 10,
     outer = Math.abs(z) > 48
-  // Seven distinct cross-passage lights, counted from the central arch.
+  // Five distinct cross-passage lights, counted from the central arch.
   const batik = !north && !outer
   const top = batik ? 3.228 : 2.991
   const trim = north
     ? crossing
       ? 0x6e4040
-      : outer
-        ? dir < 0
-          ? 0x476260
-          : 0x653e2a
-        : 0x665749
+      : dir < 0
+        ? 0x476260
+        : 0x653e2a
     : batik
       ? 0x3f3935
-      : dir > 0
-        ? 0x463844
-        : 0x51372f
+      : 0x51372f
   board(0, top + 0.049, batik ? -0.092 : -0.074, 2.9, 4.051 - top, 0.103, trim)
   board(0, top, -0.044, 2.9, 0.049, 0.089, brass, true)
   for (const side of both) {
@@ -496,11 +492,6 @@ export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number
     model(wrap, -0.251, base, -0.97, 0xd0acaa, 0.905)
     model(gown, -1.007, base, -0.715, 0xd4b88f, 1.223)
     model(hanging, 0.933, base, -0.767, 0xffffff, 1.191)
-  } else if (!north && dir > 0) {
-    model(gown, -0.453, base, -0.712, 0xf7d4c6, 1.233)
-    model(mannequin, 0.594, stand(0.594, base, -0.568, 0.592, 0.585, trim), -0.568, 0xc4adc4, 1.137)
-    for (const i of [-1, 0, 1])
-      bolt(0.715 + i * 0.277, base, -1.14, 0.262, 1.759 - i * 0.204, [jade, wine, blue][i + 1])
   } else if (!north) {
     board(0, 0.23, -1.537, 2.77, 2.699, 0.05, 0xdec8a8)
     for (const side of both) board(side * 1.222, 0.23, -1.503, 0.077, 2.699, 0.024, trim)
@@ -536,12 +527,6 @@ export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number
     board(0.982, h, -0.603, 0.54, 0.114, 0.509, 0x87533d)
     board(0.982, h, -0.866, 0.506, 0.683, 0.074, 0x74412a)
     board(0.982, h + 0.18, -0.82, 0.406, 0.425, 0.048, 0xa86845)
-  } else {
-    // Jungmann and Corby. Raised outer bay and a lighter counter.
-    model(wrap, -0.671, base, -0.686, 0xf2deb1, 1.335)
-    const h = stand(0.611, base, -0.807, 0.917, 0.518, 0x553d32)
-    model(mannequin, 0.518, h, -0.921, 0xeccea6, 1.24)
-    stack(0.593, h, -0.551, 0.704, 0x795b42)
   }
 }
 
@@ -570,5 +555,35 @@ export function westShallow(put: Put, m: Finishes, cube: T.BufferGeometry, dir: 
       form(jar, u + 0.231, shelf, -0.18, 0.187, 0.455, i % 2 ? vellum : jade)
       form(i % 2 ? dish : jar, u, upper, -0.18, 0.215, i % 2 ? 0.231 : 0.465, vellum)
     }
+  }
+}
+
+// A73764X locates a low side light on the river flank of plot 40.
+// The opposite display and the two arrangements of stock are estimates.
+export function redfernSide(put: Put, m: Finishes, cube: T.BufferGeometry, dir: number) {
+  const { board, stage, stand, model, stack, bolt } = furniture(put, m, cube)
+  const floor = 0.56
+  board(0, 0.23, -0.066, 5.05, 0.32, 0.094, iron, true)
+  stage(0, 4.18, floor, 0x765c4e)
+  for (const sign of both) {
+    board(2.318 * sign, 0.16, -0.146, 0.437, 3.16, 0.357, 0x493836)
+    board(2.088 * sign, 0.21, -0.039, 0.061, 3.11, 0.138, iron, true)
+    board(2.088 * sign, 0.23, 0.034, 0.026, 3.07, 0.012, brass, true)
+    board(0.859 * sign, 0.53, -0.031, 0.032, 2.58, 0.103, brass, true)
+  }
+  board(0, 3.066, -0.067, 4.206, 0.25, 0.194, iron, true)
+  board(0, 3.051, 0.021, 4.202, 0.027, 0.034, brass, true)
+  if (dir < 0) {
+    for (const s of both) {
+      const h = stand(1.421 * s, floor, -0.684, 0.788, s < 0 ? 0.198 : 0.101, 0x735044)
+      model(s < 0 ? gown : hanging, 1.421 * s, h, -0.684, s < 0 ? 0xffdfbd : 0xfff1db, 1.25)
+    }
+    stack(0.06, floor, -0.491, 0.911, 0x94664f)
+  } else {
+    model(wrap, -0.291, floor, -0.905, 0xb55c39, 1.334)
+    model(gown, 1.396, stand(1.396, floor, -0.749, 0.774, 0.22, 0x622d26), -0.749, 0x596f73, 1.098)
+    for (const i of [-1, 0, 1])
+      bolt(-1.424 + i * 0.335, floor, -1.082, 0.31, 1.929 - 0.18 * i, [jade, wine, blue][i + 1])
+    stack(-1.362, floor, -0.46, 0.657, 0xe7bb89)
   }
 }

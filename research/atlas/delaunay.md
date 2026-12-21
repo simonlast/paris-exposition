@@ -33,7 +33,7 @@ The markers link to the published documents. Photographer, original negative, ex
 | ID | Title and credit | Locator | What to compare | Related |
 |---|---|---|---|---|
 | MAD-Simultane | Boutique Simultané · avenue window · Musée des Arts décoratifs, Paris | [Abécédaire, p.11, item 4](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf#page=11) · WNStreet2 · 712 × 890 embedded | Which side carries N° 16 and how high are the zigzag fabrics under the reflected scallop? | A45530 |
-| UB-Simultane | Boutique Simultané · river window · reproduced by Marc Martínez Aguilar, Universitat de Barcelona | [Fig.22, p.62](https://diposit.ub.edu/server/api/core/bitstreams/284afdeb-5761-47d8-a6f8-c4d30ac8b12e/content#page=63) · WNRiver2 · 386 × 603 embedded | Follow the vertical lettering down to the recessed shelves. Is the lamp on this side of the glass? | 751 |
+| CH-Simultane | Boutique Simultané · river window · Cooper Hewitt library | [Herbst, plate 18](https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg) · WNRiver2 · 500 × 688 | Follow the vertical lettering down to the recessed shelves. Is the lamp on this side of the glass? | 751 |
 
 ## Additional river exposure
 

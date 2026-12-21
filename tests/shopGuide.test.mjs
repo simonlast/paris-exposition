@@ -26,8 +26,8 @@ test('Plan V register agrees with the atlas, including the split concessions', (
 })
 test('Every street, river and return camera sees its intended opening. No label above or beyond the row.', () => {
   const views = shopViews()
-  assert.equal(Object.keys(views).length, 70)
-  assert.equal(shopFaces.length, 70)
+  assert.equal(Object.keys(views).length, 72)
+  assert.equal(shopFaces.length, 72)
   for (const [id, hash] of Object.entries(views)) {
     const [, x, z, y, yaw, pitch] = hash.split(',').map(Number)
     const v = { x, y, z, yaw, pitch }
@@ -42,7 +42,7 @@ import { displays, localViews, museumViews, secondViews, discrepancies } from '.
 import { future } from '../src/future.ts'
 test('All displays have individual descriptions and every museum link resolves to a source', () => {
   assert.deepEqual(Object.keys(displays).sort(), shopFaces.map((f) => f.id).sort())
-  assert.equal(new Set(Object.values(displays)).size, 70)
+  assert.equal(new Set(Object.values(displays)).size, 72)
   for (const [id, source] of [...Object.entries(museumViews), ...Object.entries(secondViews)]) {
     assert.ok(displays[id])
     assert.ok(future.find((s) => s.id === source)?.source.startsWith('https://'))

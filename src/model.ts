@@ -59,8 +59,24 @@ const westNorth = {
   ],
   piers: [7.34, 17.5, 27.65, 37.72, 52.12],
 }
+// A45593S. The near standard and the slender post through the name
+// are separate objects. Foot positions estimated from the pavement.
+export const lambertPosts = [
+  { x: -10.04, z: 73.04, height: 4.53 },
+  { x: 5.36, z: 112.1, height: 6.85 },
+]
+// Plan V, plot 40. The two outboard corner piers belong to the bank
+// frontage. The ordinary north jamb of this block still meets the portal.
+export const redfernSite = {
+  x: -11.9,
+  z: 64.55,
+  half: 4.57,
+  opening: 5.5,
+  sideStart: 57.3,
+  sideEnd: 62.35,
+}
 const westSouth = {
-  edges: [portals.central.half + westAxis, ...south.edges.slice(1)],
+  edges: [portals.central.half + westAxis, ...south.edges.slice(1, 3), redfernSite.z],
   piers: [12.25, 22.61, 32.81, 43.01, 56.56],
 }
 // Rol 750 constrains the southeast row independently of DELZA.
@@ -591,6 +607,13 @@ export function walkable(x: number, z: number) {
   // The two glazed fronts north of DELZA are flush with the pier
   // returns. Keep the same body clearance as at the ends of this run.
   if (x > 14 && x < 15.1 && z < -piers[0] && z > -piers[1]) return false
+  if (z > 72 && z < 113 && lambertPosts.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.21)) return false
+  if (
+    z > redfernSite.sideEnd - 0.5 &&
+    z < redfernSite.z + 0.58 &&
+    Math.abs(x - redfernSite.x) < redfernSite.half + 0.52
+  )
+    return false
   const dx = Math.abs(ax - 11.25)
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false

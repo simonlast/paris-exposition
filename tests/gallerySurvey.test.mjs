@@ -4,12 +4,12 @@ import { shopViews } from '../tools/shopViews.mjs'
 import { walkable, walkingEye } from '../src/model.ts'
 import { returnFlutes } from '../src/jamb.ts'
 
-test('Shop survey · all 70 openings have a separate walking view outside the glass', () => {
+test('Shop survey · all 72 openings have a separate walking view outside the glass', () => {
   const views = shopViews()
-  assert.equal(new Set(Object.values(views)).size, 70)
+  assert.equal(new Set(Object.values(views)).size, 72)
   for (const quadrant of ['WN', 'WS', 'EN', 'ES']) {
     for (const face of ['Street', 'River', 'End']) {
-      const n = face === 'End' ? 4 : quadrant === 'WS' ? 6 : 7
+      const n = face === 'End' ? 4 : 7
       for (let i = 1; i <= n; i++) {
         const key = quadrant + face + i
         const [, x, z, y, yaw] = views[key].split(',').map(Number)

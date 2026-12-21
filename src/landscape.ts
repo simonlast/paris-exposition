@@ -15,6 +15,7 @@ import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  oval,
   relief,
   box,
   group,
@@ -31,7 +32,7 @@ import {
   zinc,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
-import { banks, clockGrove, eastApron, northApron, westApron, walkable } from './model'
+import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
 function bed(x: number, z: number, w: number, d: number) {
@@ -452,6 +453,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         for (const x of [76, 93, 111]) tree(s * x + rnd() * 3, z, 12 + rnd() * 7)
     }
     for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
+      // The two June exposures show neither a triple lamp across the
+      // garden at (7.7,142) nor one beside the fluted west end at x395.
+      if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       const x = s * (z < 244 ? 7.7 : 11.3)
       lamp(x, z, 6.3, 0, true)
     }
@@ -459,6 +463,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // Keep the grove sequence after retiring sixteen pairs of clumps.
       for (let i = 0; i < 16 * 2 * 4; i++) rnd()
       lambert()
+      for (const { x, z, height: h } of lambertPosts) {
+        const r = h * 0.016
+        drum(x, 0, z, r * 2.6, 0.127, dark)
+        drum(x, 0.125, z, r * 1.79, h * 0.135, dark, 12, 0.7)
+        drum(x, 0.21, z, r, h - 0.21, dark, 12, 0.7)
+        for (const y of [h * 0.135 + 0.113, h - 0.12, h - 0.052]) drum(x, y, z, r * 1.39, 0.042, dark)
+        oval(x, h - 0.02, z, r * 3.6, r * 4.1, r * 3.6, 0xf0ebe1)
+        drum(x, h + 0.033, z, r * 1.38, 0.064, dark, 12, 0.7)
+      }
     } else bed(-15, 156, 9, 16)
     for (const z of [197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {

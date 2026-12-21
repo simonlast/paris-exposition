@@ -88,11 +88,11 @@ test('West · occupied bays preserve the end doors and four river transoms', () 
     }
   }
 })
-test('West · seven short ends and both faces of the NW return', () => {
+test('West · five short ends and both faces of the NW return', () => {
   for (const s of [-1, 1]) {
     const { edges } = galleryAt(s, -11.25)
     for (const [i, z] of edges.entries()) {
-      if (s > 0 && i === 0) continue // Lina
+      if ((s > 0 && (i === 0 || i === 3)) || (s < 0 && i === 1)) continue // Lina, Redfern, Jungmann
       const items = collect(westEnd, s * z, i % 2 ? s : -s)
       seats(items)
       for (const { b } of items) assert.ok(b.min.x >= -1.47 && b.max.x <= 1.47)

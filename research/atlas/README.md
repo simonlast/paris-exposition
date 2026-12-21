@@ -12,6 +12,8 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
+| [Redfern](redfern.md) | [22 June · A45593S](../../public/photos/full/A45593S.jpg) | Check the full width between the projecting corner posts, then the roller, hem and lettering separately. |
+| [Jungmann et Cie](jungmann.md) | [Report III, plate IX](../../public/photos/cnum/0045.P.9.1318.946.gif) | Compare the radiating top light, angled pull and tapered lower light. |
 | [DELZA](delza.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | The recessed leaf meets bowed glass beneath the round sign. |
 | [Tétard Frères](tetard.md) | [EALP 0 221 · MAD](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg) | Check the reversed DELZA disc in the recessed door. |
 | [GIMEL](gimel.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | Read the small inscription across the street independently of DELZA. |
