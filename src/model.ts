@@ -142,6 +142,28 @@ export const pomoneSteps = {
   back: 56.4,
   pad: 0.45,
 }
+const belgianSite = places.find((p) => p.ref === '75')!
+export const belgianSteps = {
+  front: belgianSite.w / 2,
+  count: 5,
+  tread: 0.34,
+  rise: 0.14,
+  foot: 2.15,
+  stepWidth: 13.4,
+}
+const italy = places.find((p) => p.ref === '83')!
+const italyCos = Math.cos(italy.rot * rad),
+  italySin = Math.sin(italy.rot * rad)
+export const italySteps = {
+  front: 22.12,
+  axis: 4.74,
+  foot: 25.308,
+  tread: 0.292,
+  rise: 0.135,
+  count: 6,
+  half: 2.44,
+}
+
 // Entrance section in the rotated hall frame. The last three nosings meet
 // a 45° splay between the landing and the octagonal display cases.
 const frontSite = places.find((p) => p.kind === 'pomone')!
@@ -214,6 +236,35 @@ export const pomoneArcade = {
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (x > 18 && x < 25 && z > -142 && z < -125) {
+    const { front, foot, tread, rise, count, stepWidth } = belgianSteps
+    const a = belgianSite.rot * rad,
+      c = Math.cos(a),
+      s = Math.sin(a)
+    const u = -(x - belgianSite.x) * c - (z - belgianSite.z) * s - front
+    const side = Math.abs((z - belgianSite.z) * c - (x - belgianSite.x) * s)
+    if (u > 0 && side < stepWidth / 2)
+      return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
+  }
+  if (x > -28 && x < -20 && z > -126 && z < -118) {
+    const { front, axis, foot, tread, rise, count, half } = italySteps
+    const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
+    const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin - axis)
+    // Ramp through the centres of the six steps. The edge falloffs
+    // are inside the masonry and outside the walking corridor.
+    return (
+      rise *
+      Math.max(
+        0,
+        Math.min(
+          count,
+          (foot + tread / 2 - u) / tread,
+          (count * (half - side)) / 0.45,
+          (count * (u - front)) / 0.45,
+        ),
+      )
+    )
+  }
   const u = frontSite.x - x,
     v = frontSite.z - z
   if (u > 0 && v > 0 && u < 14 && v < 14) {
@@ -256,6 +307,31 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  if (p.ref === '75') {
+    const { front, stepWidth, foot } = belgianSteps
+    const depth = (x - p.x) * c + (z - p.z) * s + front
+    const cheek = Math.abs(dz - stepWidth / 2 - 0.195) < 0.22 + pad
+    if (cheek && depth > -foot - 0.12 - pad && depth < 1.5 + pad) return true
+    const half = depth < 17.1 + pad ? 7.7 : depth > 33.4 - pad ? 7.26 : 5.29
+    return depth > -0.16 - pad && depth < p.w + 0.25 + pad && dz < half + pad
+  }
+  // La Tamise's projecting west return is just outside the plan line.
+  if (p.ref === '76' && p.d > 20 && dz < 8.54 + pad) {
+    const u = (x - p.x) * c + (z - p.z) * s
+    if (u < -10.8 && u > -11.19 - pad) return true
+  }
+  if (p.ref === '83') {
+    const u = (x - p.x) * c + (z - p.z) * s
+    const v = (z - p.z) * c - (x - p.x) * s
+    const { axis, front, half, foot } = italySteps
+    const side = Math.abs(v - axis)
+    return (
+      (u > -p.w / 2 - 0.71 - pad && u < 10.65 + pad && dz < p.d / 2 + 0.71 + pad) ||
+      (side < 8.27 + pad && u > 9.73 - pad && u < front + 0.56 + pad) ||
+      (side > 1.66 - pad && side < 3.28 + pad && u > front && u < 23.32 + pad) ||
+      (Math.abs(side - half) < pad && u > front && u < foot + pad)
+    )
+  }
   if (
     p.ref === '76' &&
     p.w > 40 &&
@@ -525,7 +601,7 @@ export const stops = [
     'Pont Alexandre III',
     '61',
     'A47195',
-    'L’Acropole’s three projecting display cases alternate with two recessed doors. The glass panels use motifs from Auguste Léon’s October photograph. The relief and lettering are modeled in depth. Case contents, proportions, colours and location are approximate.',
+    'L’Acropole’s three projecting display cases alternate with two recessed doors. The glass panels use motifs from Auguste Léon’s October photograph. The relief and lettering are modeled in depth. Case contents and colours are estimates. Unsigned displays around the bridge use period examples where the tenant or merchandise is unknown.',
     3,
     -25.4,
     walkingEye,
@@ -631,7 +707,15 @@ export const stops = [
 ]
 export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =>
   Math.hypot(a.x - b.x, a.z - b.z)
+// The plan centroid can be behind the visitor or inside an adjoining
+// wing. Give measured entrances a readable first view from a clear path.
+const entrances = new Map<Place, View>([
+  [belgianSite, { x: 0, z: -102.1, y: walkingEye, yaw: 37, pitch: 11 }],
+  [italy, { x: 0, z: -124.67, y: walkingEye, yaw: -95.71, pitch: 17 }],
+])
 export function approach(p: Place): View {
+  const arrival = entrances.get(p)
+  if (arrival) return { ...arrival }
   if (p.kind === 'boat') {
     const x = p.x + 3
     return { x, z: 78.3 + banks(x), y: walkingEye, yaw: -13, pitch: -16 }

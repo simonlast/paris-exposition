@@ -262,8 +262,45 @@ export function pairedShop(
     metal(-0.944, 0.413, -0.161, 2.512, 0.204, 0.32, 0x5a4939)
     bar(stone, 0x887659, -0.944, 0.533, -0.52, 2.512, 0.04, 1.017)
     bar(stone, 0x887659, x, 2.532, -0.202, 1.081, 0.043, 0.416)
+    // A45530. Low tiers and a few glints in the dark display.
+    // Keep the passage behind the right-hand curtain unobstructed.
+    for (const [i, u] of [-1.781, -1.144, -0.507].entries()) {
+      const h = [0.414, 0.753, 0.546][i]
+      bar(stone, 0x73594a, u, 0.553 + h / 2, -0.645, 0.496, h, 0.523)
+      bar(stone, 0xb99a70, u, 0.574 + h, -0.645, 0.512, 0.042, 0.536)
+      // Jeweller's mounts. A pendant and two short lengths of chain
+      // indicate scale. The plate does not resolve individual designs.
+      bar(stone, i === 1 ? 0x724e42 : 0x373c40, u, 0.777 + h, -0.645, 0.362, 0.364, 0.206)
+      for (const s of [-1, 1])
+        put(
+          cube,
+          bronze,
+          0xf5d390,
+          offset + u + 0.068 * s,
+          0.835 + h,
+          -0.536,
+          0.019,
+          0.241,
+          0.015,
+          0,
+          -s * 0.501,
+        )
+      put(
+        cube,
+        m.ceramic,
+        i === 1 ? 0xd8d9c9 : 0xe7b060,
+        offset + u,
+        0.708 + h,
+        -0.531,
+        0.063,
+        0.063,
+        0.024,
+        0,
+        Math.PI * 0.25,
+      )
+    }
     // Paired hanging folds behind the door. Preserve the opening.
-    const drape = new T.PlaneGeometry(0.96, 1.394, 32, 4)
+    const drape = new T.PlaneGeometry(0.96, 1.394, 32, 2)
     const points = drape.attributes.position
     for (let j = 0; j < points.count; j++) {
       const u = points.getX(j) / 0.96 + 0.5,
@@ -274,6 +311,22 @@ export function pairedShop(
     drape.computeVertexNormals()
     put(drape, m.valance, 0xad9a83, x + offset, 2.431, -0.168, 1, 1, 1)
   } else {
+    // N3. A pale rectangle and dark recess are discernible through
+    // the grid beside GIMEL. Display height and finishes are estimates.
+    bar(stone, 0xb89c7a, 0.864, 0.673, -0.568, 1.575, 0.78, 0.803)
+    for (const x of [0.536, 1.205]) {
+      const h = x < 1 ? 0.418 : 0.568
+      metal(x, 1.083, -0.534, 0.392, 0.04, 0.374, 0xb2976a)
+      metal(x, 1.103 + h / 2, -0.534, 0.138, h, 0.138, 0x71503c)
+      bar(stone, 0xefe3d0, x, 1.103 + h + 0.169, -0.534, 0.472, 0.338, 0.362)
+    }
+    bar(stone, 0x80614c, -0.887, 0.462, -0.553, 1.294, 0.358, 0.79)
+    for (const x of [-1.207, -0.561]) {
+      const h = x < -1 ? 0.931 : 0.733
+      bar(stone, 0xd7c6b3, x, 0.641 + h / 2, -0.562, 0.521, h, 0.283)
+      bar(stone, x < -1 ? 0x6c3938 : 0x456063, x, 0.641 + h / 2, -0.404, 0.427, h - 0.109, 0.035)
+      metal(x, 0.641 + h * 0.67, -0.381, 0.382, 0.042, 0.013, 0xe8c683)
+    }
     // Pale glazed return at x90–195. Match only the visible grid.
     for (let i = 0; i < 6; i++) bar(stone, pale, 0.06 + i * 0.303, 1.947, -0.041, 0.048, 3.354, 0.069)
     for (let i = 0; i < 5; i++) bar(stone, pale, 0.868, 3.453 - i * 0.353, -0.032, 1.736, 0.043, 0.07)

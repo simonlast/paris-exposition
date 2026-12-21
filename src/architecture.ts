@@ -1,3 +1,6 @@
+import { corne, tamise } from './restaurants.ts'
+import { belgium } from './belgium.ts'
+import { italy } from './italy.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import { Shape, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
@@ -232,11 +235,13 @@ function roundHouse(w: number, h: number, c: number, louvre: boolean) {
 }
 function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
-  if (['53', '76', '78', '131'].includes(ref) && Math.abs(p.z) < 80)
-    box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
+  if (['53', '131'].includes(ref) && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
+  if (p.d > 20 && ref === '78') return corne()
+  if (p.d > 20 && ref === '76') return tamise()
   if (ref === '54') return maumejean(w, d)
   if (ref === '55') return
+  if (ref === '75') return belgium()
   // Pomone has its own glass, stone and planting batches in world.ts.
   if (kind === 'pomone') return
   if (ref === '76' && w > 40) return britain(p)
@@ -437,7 +442,16 @@ function pavilion(p: Place) {
   }
 }
 export function architecture() {
-  for (const p of places) if (p.kind !== 'shops') group(p.x, 0, p.z, p.rot, () => pavilion(p))
+  for (const p of places)
+    if (p.kind !== 'shops')
+      group(p.x, 0, p.z, p.rot, () => {
+        if (p.ref !== '83') return pavilion(p)
+        // The hipped end meets the provisional western wing. Keep one
+        // pavilion call so the rest of the district retains its colour seed.
+        const span = p.w / 2 + 9.94
+        group((span - p.w) / 2, 0, 0, 0, () => pavilion({ ...p, w: span }))
+        italy()
+      })
   // Les Invalides, skyline only
   group(0, 0, 695, 0, () => {
     box(0, 0, 0, 228, 17, 58, stone)

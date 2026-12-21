@@ -28,6 +28,39 @@ const lampTitles: Record<string, string> = {
 
 export const future: Target[] = [
   {
+    id: 'A47136S',
+    title: 'Belgium · Avenue entrance',
+    kind: 'Period photograph',
+    source:
+      'https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-belgique/617a7a42cf8b8968b337a5c0',
+    credit: 'Auguste Léon, 29 September 1925 · Musée départemental Albert-Kahn',
+    locator: 'A47136S · Front, southern flank and tower',
+    question:
+      'Do the three portals, side windows and upper tower agree in the same view across the avenue?',
+    related: 'A45536',
+    preview: 'photos/A47136S.jpg',
+    full: 'photos/full/A47136S.jpg',
+    size: '2560 × 1900',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    id: 'A45525',
+    title: 'Italy · Across the avenue',
+    kind: 'Period photograph',
+    source:
+      'https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b3379ef4',
+    credit: 'Auguste Léon, 14 June 1925 · Musée départemental Albert-Kahn',
+    locator: 'A45525 · Italian entrance beyond Great Britain',
+    question:
+      'Does the eastern portico line up with the British garden and the two river views of the roof?',
+    related: '751',
+    preview: 'photos/A45525.jpg',
+    full: 'photos/full/A45525.jpg',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
     id: 'MAD-Pleyel',
     title: 'Pleyel · Pont Alexandre III',
     kind: 'Period photograph',

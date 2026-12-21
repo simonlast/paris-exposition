@@ -118,3 +118,31 @@ export function jamb(side: number, rolls = 2, fine = false, lead = 0) {
   setSmoothNormals(g)
   return g
 }
+
+// Unidentified returns. Reuse the measured section at a lower sampling
+// density, including the ridge between the two cuts. One shared mesh per
+// hand replaces five round posts and three projecting wavy wires.
+export function returnFlutes(hand: number) {
+  const positions: number[] = [],
+    indices: number[] = []
+  const steps = 72
+  for (let j = 0; j <= steps; j++) {
+    const row = section(j / steps, true)
+    // The two end walls sink into the plaster backing at z = -22 mm.
+    const cross = [[-0.07, -0.04], ...row, [0.29, 0.09], [0.65, 0.026], [0.65, -0.04]]
+    for (let k = 0; k < cross.length - 1; k++) {
+      const i = positions.length / 3,
+        b = i + 2 * (cross.length - 1)
+      for (const [x, z] of [cross[k], cross[k + 1]]) positions.push(hand * (x + 0.07), j / steps, z)
+      if (j === steps) continue
+      if (hand > 0) indices.push(i, i + 1, b, b, i + 1, b + 1)
+      else indices.push(i, b, i + 1, b, b + 1, i + 1)
+    }
+  }
+  const shape = new T.BufferGeometry()
+  shape.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  shape.setIndex(indices)
+  shape.computeVertexNormals()
+  shape.name = 'Boutiques · return flute'
+  return shape
+}

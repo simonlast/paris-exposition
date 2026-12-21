@@ -4,6 +4,8 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 
 ## Rue des Boutiques
 
+The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards Italy and Belgium. The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
+
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
 | [DELZA](delza.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | The recessed leaf meets bowed glass beneath the round sign. |

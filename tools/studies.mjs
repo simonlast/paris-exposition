@@ -48,6 +48,9 @@ const eastCrops = [
 ]
 export const studyCrops = [
   ...eastCrops,
+  ['A47136S', 'Belgian pavilion', 2560, 1900, 0, 0, 2560, 1900],
+  ['A73765X', 'La Corne', 2560, 1899, 180, 218, 690, 800],
+  ['A73765X', 'La Tamise', 2560, 1899, 1035, 635, 730, 392],
   ['A73765X', 'Full plate', 2560, 1899, 0, 0, 2560, 1899],
   ['A73765X', 'North landing', 2560, 1899, 1740, 710, 470, 300],
   ['A73765X', 'Palais', 2560, 1899, 85, 220, 740, 420],
@@ -86,7 +89,22 @@ export const herbst = {
   aspect: 665 / 814,
 }
 export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1780, 1440, 1]]
-export const studies = [mayQuay, eastQuay]
+// A47136S. Rear tower and main entrance constrained by the same lens.
+// Conservatively keep this as a study until the surrounding avenue is fitted.
+export const belgianAvenue = {
+  id: 'A47136S',
+  x: -5.554795,
+  z: -97.068084,
+  y: 1.62,
+  eye: 2.179401 - groundHeight(-5.554795, -97.068084),
+  yaw: 48.058572,
+  pitch: 0,
+  fov: 34.083517,
+  shift: 0.215385,
+  aspect: 2560 / 1900,
+}
+export const studies = [mayQuay, eastQuay, belgianAvenue]
 for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
-export const measurementLenses = [pleyel, eastQuay, herbst]
+studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
+export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst]

@@ -1,3 +1,5 @@
+import { eastBay, eastEnd, eastPair } from './eastStock.ts'
+import { westBay, westEnd, westShallow } from './westDisplay.ts'
 import { herbstDisplay } from './herbstDisplay.ts'
 import { herbstShell, herbstZ } from './herbstShell.ts'
 import { herbstName } from './herbstName.ts'
@@ -22,7 +24,7 @@ import { pairedShop, pairOffset } from './westShops.ts'
 import { registerSolid } from './renderer/occluders.ts'
 import { registerBacking } from './renderer/staticBatches'
 import { mirrorFrame } from './renderer/paneMask.ts'
-import { jamb as carvedJamb, returnSetback } from './jamb'
+import { jamb as carvedJamb, returnFlutes, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
 import { detailSet, folding } from './renderer/detail'
 import { refine } from './renderer/surfaces'
@@ -306,14 +308,7 @@ const doubleWall = casting(
 )
 const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
-const wave = new T.TubeGeometry(
-  new T.CatmullRomCurve3(
-    Array.from({ length: 55 }, (_, i) => new T.Vector3(0.042 * Math.sin((i * Math.PI) / 6), i / 54, 0)),
-  ),
-  82,
-  0.009,
-  6,
-)
+const returns = both.map(returnFlutes)
 // A steep roof crosses the shop at each pair of tall piers, leaving the
 // scallops against the sky between them. Rol 100132 and A47104S.
 const crossRoof = casting(
@@ -503,6 +498,7 @@ function block(
     if (east) {
       at(x, deck(0, z), z, Math.PI / 2)
       eastShop(put, m, cube, plane, column, index, outerGlass)
+      eastBay(put, m, cube, sign, index, outer)
       return
     }
     if (paired) {
@@ -522,11 +518,9 @@ function block(
       put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
       put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
-      // On the SE row extend the bronze into the lining and head.
+      // Return into the lining at 1.834 and meet the ceiling at 3.685.
       // Keep the clear edge at 1.7845 and the bottom at 0.219.
-      if (southEast || (river && index >= 2 && index <= 5))
-        put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
-      else put(cube, bronze, iron, i * 1.806, 1.929, -0.037, 0.043, 3.42, 0.115)
+      put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
     }
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (featured) {
@@ -535,6 +529,7 @@ function block(
     }
     const herbst = southEast && index === 2
     if (!herbst) room(3.72, 3.72, 0x443d36)
+    if (side > 0 && !herbst) eastBay(put, m, cube, sign, index, outer)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
@@ -545,10 +540,7 @@ function block(
     else if (!herbst)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
-    // Same lower edge at 3.5485. Cover the slot to the ceiling at 3.685.
-    if (southEast || (river && index >= 2 && index <= 5))
-      put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
-    else put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
+    put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), herbstZ, -Math.PI / 2)
       herbstShell(put, m, cube, plane)
@@ -559,6 +551,7 @@ function block(
     // sit on the far halves of their pairs. A third faces the avenue.
     if (westAvenue && (index === 2 || index === 5))
       shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
+    if (side < 0) westBay(put, m, cube, sign * (index + 1), outer)
     if (eastQuay && (index === 3 || index === 5))
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
     if (side === -1 && !outer && sign === -1 && index === 4) shade(put, m, cube, socket, 'opposite')
@@ -615,12 +608,10 @@ function block(
       if (delza || lina) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
       } else {
-        const pitch = jamb / 5
-        for (let j = 0; j < 5; j++) {
-          const x = i * (half + pitch * (j + 0.5))
-          put(column, stucco, plaster, x, 2.291, -0.039, pitch * 0.536, 3.643, 0.088)
-          if (j % 2 === 0) put(wave, stone, 0xc2ac83, x, 0.46, 0.055, 1, 3.64, 1)
-        }
+        const pitch = jamb / 2
+        const shape = returns[i < 0 ? 0 : 1]
+        for (const j of [0, 1])
+          put(shape, stucco, plaster, i * (half + j * pitch), 0.51, 0, pitch / 0.72, 3.62, 1)
       }
     }
     if (delza || lina) {
@@ -631,7 +622,9 @@ function block(
       else endShop(false)
     } else {
       room(2.95, 4.18, 0x372d22)
+      if (side > 0) eastEnd(put, m, cube, z)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
+      if (side < 0) westEnd(put, m, cube, z, dir)
     }
   }
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
@@ -696,7 +689,9 @@ function block(
         const opening = p.d - 2 * returnLength
         if (opening > 1.48) {
           put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
+          if (side > 0) eastPair(put, m, cube, dir === side)
           put(plane, dir === side ? m.secondaryGlass : glass, 0xffffff, 0, 2, -0.024, opening, 3.628, 1)
+          if (side < 0) westShallow(put, m, cube, dir)
         }
         if (terminal) {
           const z = s * piers[4]
@@ -725,7 +720,9 @@ function block(
         // The cheek must end at the stone opening. Any excess buries the
         // reveal, and seen from A47154 it clips the foot of the L.
         const depth =
-          delzaReturn || linaEnd ? 2.75 - delzaFrame.width / 2 - (linaEnd ? inset : 0.02) : 1.226 + lip
+          delzaReturn || linaEnd
+            ? 2.75 - delzaFrame.width / 2 - (linaEnd ? inset : 0.02)
+            : 1.226 + lip / 2
         put(
           cube,
           stucco,

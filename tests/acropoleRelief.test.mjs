@@ -49,3 +49,17 @@ test('A47195 · rounded lower turns, incised shelf and narrow rising lip', () =>
     assert.ok(depth(x, y) - depth(x, y - 13) > 7, 'Step rolls back into casting')
   }
 })
+test('A47195 · nested upper folds and three stepped eaves meet over the pointed leaf', () => {
+  for (const mirror of [false, true]) {
+    const z = (x, y) => depth(mirror ? 570 - x : x, y)
+    assert.ok(z(94, 110) - z(94, 114) > 15, 'Outer cap must end above the fold')
+    assert.ok(Math.min(z(97, 133), z(97, 141)) - z(97, 137) > 4, 'Open inner crease')
+    assert.ok(z(90, 148) - z(90, 144) > 7, 'Second lip below the crease')
+    for (const x of [193, 224]) {
+      for (const y of x === 193 ? [112, 122, 130] : [112, 122])
+        assert.ok(z(x, y) - z(x, y + 4) > 5, 'Three distinct steps under the middle scallop')
+    }
+    assert.ok(z(222, 138) - z(222, 150) > 8, 'Short pendent flute')
+    assert.ok(z(180, 179) - z(180, 185) > 8, 'Rolled lower return')
+  }
+})

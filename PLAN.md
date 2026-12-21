@@ -8,6 +8,12 @@ Walk through a freshly built 1925 exhibition on a warm summer afternoon. From a 
 
 **The exhibition is new.** Keep bright plaster, crisp edges and clean craftsmanship. Let differences in grain, sheen, joinery, application and exposure break up perfect surfaces. Keep the older bridge and quay on separate material settings. The walk stays sharp. Sound, simulated visitors and focus effects are deferred.
 
+## First priority · fill the walk
+
+Start with the two entire shop rows, the ends under the arches and all visible river windows. Cross the bridge and keep going into the surrounding buildings. Extend connected areas with the largest visible gaps first. Record which parts of each façade a source actually supports. In unsigned openings use replaceable 3D displays based on period examples. Never infer a name or spell out a partial sign without evidence.
+
+[Coverage and tests](research/reviews/M87.md) track openings separately from tenants. Review every addition in a street sweep, on foot and from the river where visible. Keep the ten matched views as regression checks, and reserve photographic acceptance for all three rounds of independent review. Continue the [existing issues](FEEDBACK.md), lighting, materials, tree stability and frame-time work as the district grows.
+
 ## Ten photographs under active review
 
 **All ten scenes remain open.** Resolve the [feedback register](FEEDBACK.md) and reach photographic quality from the matched camera and on foot in every scene. A strong crop cannot stand in for a whole scene. Track shared stone, cloth and photographic response (M01–03), light, ground, stability, performance, review, sources and foliage (H07–15) across the set.

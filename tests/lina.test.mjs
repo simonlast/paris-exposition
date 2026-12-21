@@ -289,3 +289,43 @@ test('Lina · the leaf clears the threshold, room floor and display shelf', () =
   assert.ok(floor.intersectsBox(threshold) && floor.intersectsBox(shelf))
   assert.ok(Math.abs(shelf.max.y - 0.291) < 0.001)
 })
+
+test('A47154 · the right display has small shoulders and opens to a bell hem', () => {
+  const mesh = meshes.find((m) => m.geometry === linaStock.geometry)
+  const { index, attributes } = mesh.geometry
+  // Native scan, origin (2030,1120). At the waist the left arm merges
+  // with the dark return, so use only the much clearer outer edge.
+  const points = Array.from({ length: attributes.position.count }, (_, i) => {
+    const p = new T.Vector3().fromBufferAttribute(attributes.position, i)
+    mesh.localToWorld(p).project(camera)
+    return [1280 * (1 + p.x) - 2030, 950 * (1 - p.y) - 1120]
+  })
+  for (const [row, left, right] of [
+    [198, 294, 332],
+    [203, 288, 337],
+    [208, 286, 340],
+    [213, 285, 338],
+    [218, 286, 339],
+    [228, null, 341],
+    [238, null, 343],
+    [253, null, 338],
+    [278, 276, 349],
+    [288, 273, 353],
+    [308, 268, 354],
+  ]) {
+    let lo = Infinity,
+      hi = -Infinity
+    for (let i = 0; i < index.count; i++) {
+      const [x, y] = points[index.getX(i)]
+      const [u, v] = points[index.getX(i % 3 === 2 ? i - 2 : i + 1)]
+      if ((y <= row) === (v <= row)) continue
+      const edge = x + ((row - y) * (u - x)) / (v - y)
+      if (edge < 260 || edge > 371) continue
+      lo = Math.min(lo, edge)
+      hi = Math.max(hi, edge)
+    }
+    const span = [row, lo, hi].join()
+    if (left !== null) assert.ok(Math.abs(lo - left) < 6, span)
+    assert.ok(Math.abs(hi - right) < 6, span)
+  }
+})

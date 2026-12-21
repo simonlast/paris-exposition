@@ -60,10 +60,29 @@ function letter(c: string, t: number, thin: boolean) {
         box(0.56, 0.415, 0.44, h),
         box(1 - v, 0.15, v, 0.34),
       ]
+    case 'B': {
+      const b = new T.Shape()
+      b.moveTo(0, 0)
+      b.lineTo(0, 1)
+      b.lineTo(0.62, 1)
+      b.bezierCurveTo(1.04, 1, 1.11, 0.64, 0.78, 0.52)
+      b.bezierCurveTo(1.13, 0.45, 1.06, 0, 0.63, 0)
+      for (const y of [h, 0.52 + h / 2]) {
+        const p = new T.Path()
+        const height = 0.5 - 1.5 * h + (y === h ? 0.02 : -0.02)
+        p.moveTo(v, y)
+        p.lineTo(0.57, y)
+        p.bezierCurveTo(0.93, y, 0.93, y + height, 0.57, y + height)
+        p.lineTo(v, y + height)
+        b.holes.push(p)
+      }
+      return [b]
+    }
+    case 'Q':
     case 'O': {
       const outer = oval(0)
       outer.holes.push(oval(v))
-      return [outer]
+      return c === 'Q' ? [outer, path([0.55, 0.26, 0.72, 0.26, 1.08, -0.06, 0.9, -0.06])] : [outer]
     }
     case 'R':
     case 'P': {

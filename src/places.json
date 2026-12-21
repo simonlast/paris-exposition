@@ -1114,7 +1114,7 @@
   "h": 12,
   "kind": "hall",
   "rot": -5.71,
-  "photo": "",
+  "photo": "A47136S",
   "evidence": "plan"
  },
  {
@@ -1132,7 +1132,7 @@
  },
  {
   "ref": "76",
-  "name": "Grande-Bretagne",
+  "name": "La Tamise",
   "x": -62.51,
   "z": -59.22,
   "w": 21.62,
@@ -1140,12 +1140,12 @@
   "h": 5.5,
   "kind": "hall",
   "rot": -5.71,
-  "photo": "",
+  "photo": "A73765X",
   "evidence": "plan"
  },
  {
   "ref": "78",
-  "name": "Turquie",
+  "name": "La Corne d’Or",
   "x": -108.57,
   "z": -54.99,
   "w": 20.21,
@@ -1153,7 +1153,7 @@
   "h": 10,
   "kind": "hall",
   "rot": -5.71,
-  "photo": "",
+  "photo": "A45418",
   "evidence": "plan"
  },
  {
@@ -1231,7 +1231,7 @@
   "h": 13,
   "kind": "colonnade",
   "rot": -5.71,
-  "photo": "",
+  "photo": "A45525",
   "evidence": "plan"
  },
  {

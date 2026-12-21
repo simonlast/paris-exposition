@@ -44,8 +44,9 @@ export function directoryUI(
     const term = plain(el<HTMLInputElement>('find').value.trim())
     const refs = new Set<string>()
     const results = places.filter((p) => {
-      if (refs.has(p.ref) || !plain(p.ref + ' ' + p.name).includes(term)) return false
-      refs.add(p.ref)
+      const key = p.ref + '/' + p.name
+      if (refs.has(key) || !plain(p.ref + ' ' + p.name).includes(term)) return false
+      refs.add(key)
       return true
     })
     el('list').innerHTML =

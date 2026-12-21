@@ -150,6 +150,26 @@ async function exercise(mobile, part = 'all') {
     await click('#jump')
     assert.equal(await title(), 'Pologne')
     await shot('poland')
+    // The waterfront restaurants share plan numbers with inland
+    // buildings. Search for each by name and verify the actual arrival.
+    for (const [term, label, image] of [
+      ['Tamise', 'La Tamise', 'A73765X'],
+      ['Corne', 'La Corne d’Or', 'A45418'],
+      ['Belgique', 'Belgique', 'A47136S'],
+      ['Italie', 'Italie', 'A45525'],
+    ]) {
+      await click('#mini')
+      await click('#find')
+      await page.fill('#find', term)
+      const row = page.locator('#list button').filter({ hasText: label })
+      assert.equal(await row.count(), 1)
+      if (mobile) await row.tap()
+      else await row.click()
+      assert.ok((await page.getAttribute('#openPhoto img', 'src')).endsWith('/' + image + '.jpg'))
+      await click('#jump')
+      assert.equal(await title(), label)
+      await shot('visit-' + image)
+    }
     console.log(name, 'photo and map passed')
   }
 

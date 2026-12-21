@@ -6,6 +6,15 @@
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
 
+### First priority · a continuous bridge district
+
+- [x] M87. Inventory the eight blocks as 27 street faces, 27 river faces and 16 ends. [East](research/atlas/east.md) and [west](research/atlas/west.md) distinguish shop evidence from provisional stock.
+- [x] Give each opening a repeatable pedestrian view and space for a step in either direction. Recheck the short northeastern crossing after any shift to the portals.
+- [x] Replace generic silhouettes for Italy, Belgium, La Corne d’Or and La Tamise. Tie the approaches into collision, lighting and the source archive.
+- [ ] Review [M87](research/reviews/M87.md) in the full walk. Resolve repeated cases, dark window interiors and gaps in the new waterfront.
+- [ ] Continue from both bridgeheads. Prioritise visible gaps in the central Invalides walk, Ganterie, the international pavilions and the tourism skyline. Check every new building from both approach directions and an independent river or rooftop view.
+- [ ] Work back from direct sources for unknown shopfronts. Revisit the lighter field and darker rings of DELZA’s lower rail, spaced roughly 19 pixels apart in A45530. More radial segments alone did not correct the reversed tone.
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.

@@ -302,6 +302,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The square northeast lamp bed crosses the skewed edge of the
         // provisional apron. Carry its footing out to the retaining wall.
         box(24.85, -9, 0.91, 4.3, 3.015, 1.8, 0xb9a482)
+        // Close the opening between the surveyed low stair paving and
+        // the wide shelf. A73765X shows the landing continuing behind
+        // both flights. The width of the return remains approximate.
+        box(-67.16, -9, 1.2, 3.18, 3.041, 2.44, 0xb9a482)
+        box(-58.31, -8.75, 2.175, 14.62, 2.788, 0.26, 0xb9a482)
         box(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
       }
       if (s > 0)
@@ -310,17 +315,22 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           [eastApron.underHall, turn],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
-      const start = s > 0 ? westApron.start : -68.5,
+      const start = s > 0 ? westApron.start : -72.58,
         end = s > 0 ? eastApron.underHall : northApron.end
-      box((start - 1131.5) / 2, 0, 0, 1131.5 + start, 1, 0.53, stone)
+      // Stop the high curb at the west end of La Tamise and return it
+      // against the two side piers of La Corne d’Or, clear of the glazing.
+      if (s > 0) box((start - 1131.5) / 2, 0, 0, 1131.5 + start, 1, 0.53, stone)
+      else
+        for (const [a, b] of [
+          [-1131.5, -117.15],
+          [-101.24, start],
+        ])
+          box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
+      if (s < 0) box(start - 0.19, 0, -0.63, 0.46, 0.98, 1.234, stone)
       box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
-        if (i > 0 && i < end) continue
-        if (
-          !(i > (s > 0 ? westApron.start : -68) && i < -25) &&
-          Math.abs(i) > 30 &&
-          Math.abs(i + 231) > 13
-        )
+        if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
+        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
