@@ -21,48 +21,52 @@ async function strip(name: string) {
 export async function loadFacade() {
   const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
   const canvas = document.createElement('canvas')
-  canvas.width = 2 * size
+  canvas.width = 3 * size
   canvas.height = size
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  const rgba = new Uint8Array(size * size * 4 * layers)
-  const slopes = new Uint8Array(size * size * 2 * layers)
+  // One read per pixel returns the tone and both slopes. The scans are almost
+  // neutral once divided by their mean, so a single tone is enough.
+  const linear = Uint8Array.from(
+    { length: 256 },
+    (_, i) => 255 * new T.Color().setRGB(i / 255, 0, 0, T.SRGBColorSpace).r + 0.5,
+  )
+  const grain = new Uint8Array(size * size * 4 * layers)
+  let k = 0
   for (let i = 0; i < layers; i++) {
-    ctx.drawImage(colour, 0, -i * size)
-    rgba.set(ctx.getImageData(0, 0, size, size).data, i * size * size * 4)
-    ctx.drawImage(relief, 0, -i * size)
-    const { data } = ctx.getImageData(0, 0, 2 * size, size)
-    let k = i * size * size * 2
+    ctx.drawImage(colour, 0, i * size, size, size, 0, 0, size, size)
+    ctx.drawImage(relief, 0, i * size, 2 * size, size, size, 0, 2 * size, size)
+    const { data } = ctx.getImageData(0, 0, 3 * size, size)
     for (let y = 0; y < size; y++)
       for (let x = 0; x < size; x++) {
-        const p = (y * 2 * size + x) * 4
-        slopes[k++] = data[p]
-        slopes[k++] = data[p + 4 * size]
+        const p = (y * 3 * size + x) * 4
+        grain[k++] = linear[data[p + 1]]
+        grain[k++] = data[p + 4 * size]
+        grain[k++] = data[p + 8 * size]
+        grain[k++] = 255
       }
   }
-  // Broad marks are metres wide. A small copy of the brushed coat, without
-  // anisotropic filtering, costs far less than the full array.
+  // Broad marks are metres wide. Overlay a small copy of the brushed coat and
+  // its quarter turn, so one cheap read has no obvious direction.
   canvas.width = canvas.height = 256
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(colour, 0, (layers - 1) * size, size, size, 0, 0, 256, 256)
+  const coat = () => ctx.drawImage(colour, 0, (layers - 1) * size, size, size, 0, 0, 256, 256)
+  coat()
+  ctx.globalAlpha = 0.5
+  ctx.setTransform(0, 1, 1, 0, 0, 0)
+  coat()
   const wear = new T.CanvasTexture(canvas)
   wear.wrapS = wear.wrapT = T.RepeatWrapping
   wear.colorSpace = T.SRGBColorSpace
   colour.close()
   relief.close()
-  const array = (data: Uint8Array<ArrayBuffer>, format: T.PixelFormat) => {
-    const t = new T.DataArrayTexture(data, size, size, layers)
-    t.format = format
-    t.wrapS = t.wrapT = T.RepeatWrapping
-    t.magFilter = T.LinearFilter
-    t.minFilter = T.LinearMipmapLinearFilter
-    t.generateMipmaps = true
-    t.anisotropy = 8
-    t.needsUpdate = true
-    return t
-  }
-  const tones = array(rgba, T.RGBAFormat)
-  tones.colorSpace = T.SRGBColorSpace
-  return { tones, wear, slopes: array(slopes, T.RGFormat) }
+  const scans = new T.DataArrayTexture(grain, size, size, layers)
+  scans.wrapS = scans.wrapT = T.RepeatWrapping
+  scans.magFilter = T.LinearFilter
+  scans.minFilter = T.LinearMipmapLinearFilter
+  scans.generateMipmaps = true
+  scans.anisotropy = 4
+  scans.needsUpdate = true
+  return { scans, wear }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 
@@ -101,7 +105,7 @@ const vertexBody = `
 const fragmentHead = `
 ${constants}
 ${rooms ? '#define ROOMS' : ''}
-uniform mediump sampler2DArray facadeTones, facadeSlopes;
+uniform mediump sampler2DArray facadeScans;
 uniform sampler2D wear;
 flat varying vec4 vPart;
 flat varying vec2 vKind;
@@ -295,8 +299,10 @@ if(kind!=PLAIN){
     clearGlass=pane.clear;
     finishRough=mix(.55,.05,clearGlass);
     // Drawn sheet glass is never quite flat.
-    vec2 wave=textureGrad(facadeSlopes,vec3(uv*.21+vPart.w,4.),dx*.21,dy*.21).rg-.5;
-    bump=(along*wave.x+across*wave.y)*.03*clearGlass;
+    if(clearGlass>0.&&px<.03){
+      vec2 wave=textureGrad(facadeScans,vec3(uv*.21+vPart.w,4.),dx*.21,dy*.21).gb-.5;
+      bump=(along*wave.x+across*wave.y)*.03*clearGlass;
+    }
   }else{
     if(kind==WINDOW) diffuseColor.rgb=vec3(.50,.47,.39);
     if(kind==SHOPFRONT) diffuseColor.rgb=vec3(.085,.062,.045);
@@ -390,19 +396,23 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
-    vec3 grain=textureGrad(facadeTones,vec3(grainUV*scale+shift,layer),dx*scale,dy*scale).rgb*2.;
-    vec2 slope=textureGrad(facadeSlopes,vec3(grainUV*scale+shift,layer),dx*scale,dy*scale).rg-.5;
-    if(grainUV.x!=uv.x) slope=slope.yx;
-    bump+=(along*slope.x+across*slope.y)*2.*relief;
-    diffuseColor.rgb*=mix(vec3(1.),grain,tint);
-    finishRough=clamp(finishRough+(grain.g-1.)*.5*tint,.08,1.);
+    // Past a few centimetres per pixel every scan averages to its mean.
+    float close=1.-smoothstep(.024,.036,px);
+    if(close>0.){
+      vec3 grain=textureGrad(facadeScans,vec3(grainUV*scale+shift,layer),dx*scale,dy*scale).rgb;
+      vec2 slope=(grain.gb-.5)*2.*relief*close;
+      if(grainUV.x!=uv.x) slope=slope.yx;
+      bump+=along*slope.x+across*slope.y;
+      float fleck=(grain.r*2.-1.)*tint*close;
+      diffuseColor.rgb*=1.+fleck;
+      finishRough=clamp(finishRough+.5*fleck,.08,1.);
+    }
     diffuseColor.rgb*=1.+tone;
     diffuseColor.rgb*=1.-.55*min(1.,joint);
 
     // Uneven coats and handling, over metres.
     vec2 wideUV=uv*.13+vPart.w*.37;
-    float cloud=textureGrad(wear,wideUV,dx*.13,dy*.13).g
-      +textureGrad(wear,uv.yx*.19-vPart.w,dx.yx*.19,dy.yx*.19).g-1.;
+    float cloud=2.*textureGrad(wear,wideUV,dx*.13,dy*.13).g-1.;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
@@ -416,12 +426,12 @@ if(kind!=PLAIN){
     }
     // The fair opened in April. Allow one season of rain: faint runs under a
     // ledge, grit thrown up at the foot and dust on top.
-    if(axis!=1&&box&&(skin==PLASTER||skin==STONE)){
+    if(axis!=1&&box&&(skin==PLASTER||skin==STONE)&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
       vec2 run=vec2(1.15,.05);
       float streak=textureGrad(wear,uv*run+vPart.w,dx*run,dy*run).g*2.;
       streak=smoothstep(.98,1.12,streak);
-      float wet=exp(-drop*1.1)*step(.35,2.*reach.y);
+      float wet=exp(-drop*1.1)*(1.-drop/3.5)*step(.35,2.*reach.y);
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
     float foot=max(0.,world.y)+.5*step(world.y,-.4);
@@ -433,17 +443,15 @@ if(kind!=PLAIN){
   }
 }else{
   // Planting keeps a soft mottle and none of the building detail.
-  vec3 fine=textureGrad(facadeTones,vec3(uv*.9,2.),dx*.9,dy*.9).rgb*2.;
-  float wide=textureGrad(wear,uv*.17,dx*.17,dy*.17).g*2.-1.;
-  diffuseColor.rgb*=mix(vec3(1.),fine,.5)*(1.+1.2*wide);
+  float wide=2.*textureGrad(wear,uv*.17,dx*.17,dy*.17).g-1.;
+  diffuseColor.rgb*=1.+1.6*wide;
 }
 `
 
-export function facadeFinish(material: T.MeshStandardMaterial, { tones, slopes, wear }: Facade) {
+export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear }: Facade) {
   material.customProgramCacheKey = () => 'facade'
   material.onBeforeCompile = (s) => {
-    s.uniforms.facadeTones = { value: tones }
-    s.uniforms.facadeSlopes = { value: slopes }
+    s.uniforms.facadeScans = { value: scans }
     s.uniforms.wear = { value: wear }
     s.vertexShader = vertexHead + s.vertexShader.replace('#include <project_vertex>', vertexBody)
     s.fragmentShader =
