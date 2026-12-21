@@ -165,7 +165,7 @@ test('Trunk ground sections agree with the indirect light footprint and fit the 
 
 test('All leaf stalks meet their supporting branch even halfway through the close detail fade', () => {
   const { scene } = plot([0.11, 2.56, 5.23].map((angle) => ({ ...sample(0, 0), angle })))
-  for (const { geometry: g } of scene.children) {
+  for (const { geometry: g, castShadow } of scene.children) {
     const { position: p, uv, bend } = g.attributes
     const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
     for (const t of [0, 0.5]) {
@@ -194,6 +194,20 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
       }
       const hit = new T.Vector3()
       assert.ok(roots.length >= 70)
+      if (castShadow && t === 0) {
+        // Reusing one branch tip for an entire cluster left a bare pole
+        // between round clumps. Check physical attachment sites to 1 mm.
+        const sites = roots.map((p) =>
+          p
+            .toArray()
+            .map((v) => Math.round(1000 * v))
+            .join(','),
+        )
+        const counts = new Map()
+        for (const site of sites) counts.set(site, (counts.get(site) ?? 0) + 1)
+        assert.ok(counts.size >= 0.75 * roots.length, 'Too few distinct permanent stalks')
+        assert.ok(Math.max(...counts.values()) <= 3, 'Repeated spray cluster on one support')
+      }
       for (const p of roots)
         assert.ok(
           segments.some((line) => line.closestPointToPoint(p, true, hit).distanceTo(p) < 0.0001),

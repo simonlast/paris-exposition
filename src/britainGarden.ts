@@ -51,7 +51,7 @@ export const chairs = [
   [-8.845, -1.19, 104, 0],
   [-8.84, -0.534, 88, 0],
 ]
-export const lampSite = { x: -5.181, z: 12.9 }
+export const lampSite = { x: -5.181, z: 12.9, shaft: 0.022 }
 export const mastSite = { x: 7.57, z: 10.4 }
 
 const hall = plan.find((p) => p.ref === '76' && p.w > 40)!
@@ -71,7 +71,7 @@ export const britishPots = sites.map(([x, z, , , vessel]) =>
 )
 
 const obstacles = [
-  obstacle(lampSite.x, lampSite.z, 0.31),
+  obstacle(lampSite.x + lampSite.shaft, lampSite.z, 0.31),
   obstacle(mastSite.x, mastSite.z, 0.23),
   ...chairs.map(([x, z]) => obstacle(x, z, 0.31)),
   ...britishPots,

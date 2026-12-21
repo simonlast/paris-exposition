@@ -80,7 +80,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
 | B01 | Street lamp looks extremely simple. | Inspect the foot, shaft section, arms, attachments, caps, glazing and pendants at full resolution. | In progress |
-| B07 | The two lights beside Britain hang at unnaturally different heights. Fitting their projected positions may have distorted the object. | Reconstruct identical opposed fittings on one level with depth from perspective. Inspect broadside and measure both globes, shade rims and suspension pins in A45534. | In progress |
+| B07 | The two lights beside Britain hang at unnaturally different heights. Fitting their projected positions may have distorted the object. | [M50](research/atlas/britain.md#street-lamp--m50) uses identical level fittings in depth. Checked broadside, on foot and against A45534. Verify the shaft shadow and lips next. | In progress |
 | B02 | The entrance is broadly credible but lacks the fine detail of the original arch. | Check reveals, edges, joints, grilles, borders and hardware from both sides. | Open |
 | B03 | The blue and brown circular details read as arbitrary shapes. | Identify what each roundel depicted from archival close views or makers’ records. Check individual designs at walking distance. | Open |
 | B04 | The open doorway looks empty. | Reconstruct what was visible beyond the threshold from the entrance sight line. Verify furnishings against interior photos or a plan. | Open |
@@ -109,6 +109,8 @@ The [current plan](PLAN.md) incorporates the user’s experiments on 5d6569a. Te
 | W02 | Make scale and walking pace convincing. | Retain 1.45 m/s, test acceleration and braking, optional restrained head motion, reduced motion, fast speed and eye height independently. Preserve archive poses. | In progress |
 | W03 | The exhibition buildings should look fairly new. Keep weathering light. | Start with subtle fresh finish variation and crisp edges at Britain. Reject conspicuous ageing, blanket grime or manufactured-looking drip patterns. Verify the shops separately. | Open |
 | W04 | Evaluate photographic response across all ten pairs. | Compare Neutral at matched midtones, measure contrast and clipping, then test a separate very faint glare treatment. Keep the walk sharp. | Open |
+| W06 | Directional indirect light needs a Britain pilot. | Compare coloured Cycles bounce with the current field on soffits, reveal and drum recesses. Report bake and runtime costs. | Open |
+| W07 | Scanned finishes need to hold up from centimetres to street width. | Use CC0 PBR sets and mipmapped KTX2. Inspect Britain, the balustrade and gravel at 30 cm, 5 m and 10 m. | Open |
 | W05 | Lush foliage and credible moving cloth remain priorities. | Carry F01, G06 and H15 together through the summer wind and lighting checks. | In progress |
 
 Sound is out of scope for this pass. No visitors or focus blur. A future optical study would need to distinguish the glazing, the transmitted display and the reflected scene.

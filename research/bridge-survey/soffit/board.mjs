@@ -6,6 +6,7 @@ import * as T from 'three'
 import { createServer } from 'vite'
 
 const { lens } = await import(pathToFileURL('tests/galleryRoof.mjs'))
+const { linaStock } = await import(pathToFileURL('tools/linaStock.mjs'))
 const vite = await createServer({
   server: { middlewareMode: true, watch: null, hmr: false },
   optimizeDeps: { noDiscovery: true },
@@ -16,7 +17,7 @@ T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 try {
   const { streetMaterials } = await vite.ssrLoadModule('/src/streetMaterials.ts')
   const { street } = await vite.ssrLoadModule('/src/street.ts')
-  street(scene, await streetMaterials())
+  street(scene, await streetMaterials(Promise.resolve(linaStock)))
   scene.updateMatrixWorld()
 } finally {
   await vite.close()

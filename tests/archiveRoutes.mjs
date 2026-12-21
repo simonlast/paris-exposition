@@ -86,6 +86,7 @@ try {
       assert.ok(await page.isHidden('#pair'))
       const departure = await share()
       assert.ok(!departure.includes('match='))
+      assert.equal(+new URL(departure).hash.split(',')[3], 1.62, 'return to walking height')
       assert.deepEqual(
         point(departure),
         [m.x, m.z].map((n) => +n.toFixed(4)),

@@ -94,14 +94,43 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
       const g = lamp.geometry
       const { position, color, normal } = g.attributes
       const boxes = [new T.Box2(), new T.Box2()]
+      const globes = [new T.Box3(), new T.Box3()]
       assert.ok(g.index.count / 3 < 7500)
+      // A tight turn can fold the inside of the swept tube back through
+      // itself. Compare the actual winding to the local shading normals.
+      const face = new T.Triangle()
+      const n = new T.Vector3(),
+        v = new T.Vector3()
+      for (let i = 0; i < g.index.count; i += 3) {
+        const a = g.index.getX(i),
+          b = g.index.getX(i + 1),
+          c = g.index.getX(i + 2)
+        face.setFromAttributeAndIndices(position, a, b, c)
+        n.fromBufferAttribute(normal, a)
+          .add(v.fromBufferAttribute(normal, b))
+          .add(v.fromBufferAttribute(normal, c))
+        assert.ok(face.getNormal(v).dot(n) > 0, 'Folded or collapsed lamp triangle ' + i / 3)
+      }
       for (let i = 0; i < position.count; i++) {
         const v = new T.Vector3().fromBufferAttribute(position, i)
         assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal, i).length() - 1) < 1e-5)
         // Recover the two actual opal domes independently of vertex order.
-        if (color.getZ(i) > 0.43)
-          boxes[Number(v.x > 0)].expandByPoint(project(v.applyMatrix4(lamp.matrixWorld)))
+        if (color.getZ(i) > 0.43) {
+          const side = Number(v.x > 0)
+          globes[side].expandByPoint(v.applyMatrix4(lamp.matrixWorld))
+          boxes[side].expandByPoint(project(v))
+        }
       }
+      // Check the actual casting in metres before comparing its projection.
+      // A pair of unequal pendants in the image plane also passed the old test.
+      const [a, b] = globes.map((box) => box.getCenter(new T.Vector3()))
+      const [sizeA, sizeB] = globes.map((box) => box.getSize(new T.Vector3()))
+      assert.ok(Math.abs(a.y - b.y) < 0.001, 'glass centres must be level')
+      assert.ok(sizeA.distanceTo(sizeB) < 0.001, 'matching glass profiles')
+      assert.ok(Math.abs(a.x - b.x) > 2.3 && Math.abs(a.z - b.z) < 0.02, 'span across verge')
+      assert.ok(Math.abs((a.x + b.x) / 2 - lamp.position.x) < 0.001, 'balanced on shaft')
+      // The nearer (+X) pendant appears on the left of the plate.
+      boxes.sort((a, b) => a.min.x - b.min.x)
       for (const [i, x, y, w, h] of [
         [0, 254, 465, 55, 53],
         [1, 392, 567, 50, 47],
@@ -118,7 +147,14 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
             if (front && color.getZ(front.face.a) > 0.43) bounds.expandByPoint(new T.Vector2(a, b))
           }
         }
-        assert.ok(bounds.getCenter(new T.Vector2()).distanceTo(new T.Vector2(x, y)) < 12)
+        const centre = bounds.getCenter(new T.Vector2())
+        console.log(
+          'A45534 visible glass',
+          i,
+          centre.toArray(),
+          bounds.getSize(new T.Vector2()).toArray(),
+        )
+        assert.ok(centre.distanceTo(new T.Vector2(x, y)) < 5)
         const size = bounds.getSize(new T.Vector2())
         assert.ok(Math.abs(size.x - w) < 9 && Math.abs(size.y - h) < 9, JSON.stringify(size))
       }

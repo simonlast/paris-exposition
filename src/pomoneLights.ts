@@ -256,13 +256,9 @@ const fans = [
   [209, 988, 35, 40, 54, 133, 8],
   [217, 977, 196, 39, -105, -17, 9],
   [226, 1014, 179, 48, 1, 100, 13],
-  [239, 357, 203, 42, 57, 136, 9],
   // End the buried rim just clear of the fine seam at (250,76).
   [248, 470, 111, 49, 62, 130, 10, 469, 111],
   [259, 604, 121, 48, 50, 96, 6],
-  // One centre behind the top arc. The descending shoulder crops
-  // the right end of this sweep in both A47152S and A47153S.
-  [265, 699, 122, 50, 183, 329, 17, 697, 111],
   [278, 830, 149, 53, -115, -43, 9],
   [287, 72, 242, 51, 9, 65, 8, 0, 0],
   [295, 257, 118, 44, 168, 189, 4, 0, 0],
@@ -317,8 +313,8 @@ const sprays = [
   [138, 349, 169, 399, 4],
   [239, 328, 138, 418, 7],
   [47, 315, 27, 373, 4],
-  [335, 199, 418, 121, 5],
-  [397, 241, 429, 179, 4],
+  // Preserve the later cuts’ facet sequence after tracing the four tips.
+  [397, 241, 429, 179, 4, 10],
   // Keep the roll of later sprays after replacing 28 cuts.
   [686, 15, 748, 59, 4, 28],
   [825, 61, 943, 20, 7],
@@ -1098,6 +1094,61 @@ export function mosaic(
     'cup',
   )
   bead(503, 652, 231, 324)
+  // A47152S and A47153S. Nine nearly upright cuts below the bow
+  // turn into a short oblique and two transverse cuts at the left.
+  comb(
+    [
+      [372, 51.5, 370.5, 58.5],
+      [366, 49, 364.5, 56],
+      [361, 46, 360.5, 52],
+      [357, 44.5, 357, 50],
+      [353, 42, 353.5, 48],
+      [349.5, 42.5, 350, 47],
+      [345.5, 40, 346.5, 47],
+      [342, 40.5, 343, 47],
+      [338, 40, 338.5, 48],
+      [330.5, 44, 335, 47.5],
+      [324, 51, 333, 52.5],
+      [323, 57, 332.5, 58.5],
+    ],
+    [348.5, 58.5],
+    1,
+    12,
+    'cup',
+  )
+  bead(697, 114, 0, 0)
+  // The lower curl on the opposite side of the heart.
+  comb(
+    [
+      [162.5, 114.5, 166.5, 109.5],
+      [165.5, 117.5, 169.5, 112.5],
+      [168.5, 119, 171.5, 114.5],
+      [172, 121, 175.5, 116],
+      [175.5, 122, 178.5, 117.5],
+      [179, 122, 182.5, 117],
+      [184, 120.5, 187, 116],
+    ],
+    [178.5, 98],
+    1,
+    7,
+    'cup',
+    [
+      [190, 109],
+      [190.5, 102],
+      [187, 96],
+      [179.5, 93],
+      [169, 95],
+      [165, 102],
+    ],
+  )
+  floret(178.5, 98, [
+    [175, 96],
+    [178.5, 96.5],
+    [182.5, 95],
+    [180, 98],
+    [179.5, 103],
+    [177.5, 99],
+  ])
   // The triangular centres at the ends of the traced runs.
   bead(307, 291, -30, 52)
   bead(422, 301, 145, 251)
@@ -1437,6 +1488,14 @@ export function mosaic(
     [394.5, 38.5, 1.49, 8],
   ])
     stone(x * 2, y * 2, a, length * 2, length > 10 ? 8 : 6, length > 10 ? -1 : 1)
+  // The spray above the left fork ends before the fine leading.
+  for (const [x, y, a, length] of [
+    [191, 73, -0.48, 9],
+    [198, 67, -0.55, 10],
+    [199.5, 78.5, -0.69, 7],
+    [204, 64, -0.95, 7],
+  ])
+    stone(x * 2, y * 2, a, length * 2, 6)
   // Slender, clipped flanks immediately below the high rail.
   n = 1660
   for (const [x, y, a, length] of [

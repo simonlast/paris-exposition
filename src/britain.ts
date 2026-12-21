@@ -70,8 +70,7 @@ function seats() {
   for (const [x, z, b, f] of chairs) chair(x, z, b, Boolean(f))
 }
 
-// Frontal A45534 and oblique A45536. The two opposed pendants are at
-// different heights. Estimate pavement positions from the verge endpoints.
+// Estimate pavement positions from the verge endpoints in A45534 and A45536.
 function verge() {
   group(lampSite.x, 0, lampSite.z, 0, () => {
     box(-0.74, 0, 0, 2.91, 0.121, 1.51, base)
@@ -90,7 +89,7 @@ function verge() {
         post.computeVertexNormals()
         return post
       },
-      0.022,
+      lampSite.shaft,
       0,
       0,
       1,

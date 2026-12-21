@@ -170,10 +170,13 @@ function crown(fine: boolean, form: number) {
       if (!fine) {
         wood([start, pin], [0.044, 0.012], 3)
         spray(pin, angle, tilt, 2.96 - len + 0.23 * Math.sin(t * 0.79), 0, roll, j !== 0)
+        // Grow the lateral partway down its own supporting twig.
+        const lateral = j === 2 || i < 8 ? 1 : 0
+        const collar = pin.clone().lerp(start, lateral * 0.52 * (0.52 + 0.48 * Math.sin(t * 2.17)))
         spray(
-          pin,
+          collar,
           angle + 1.39,
-          tilt + 0.236 - 0.116 * Math.cos(t * 1.53),
+          tilt + 0.236 - (0.116 + lateral * 0.114) * Math.cos(t * 1.53),
           1.951 + 0.29 * Math.cos(t * 1.824),
           0,
           roll + 1.55,
@@ -197,10 +200,19 @@ function crown(fine: boolean, form: number) {
     }
   }
   if (!fine) {
+    // Spread the formerly coincident terminal sprays down the live leader.
+    // Only the final shoot follows the tip; shorter laterals fill the shoulder.
     const top = bole.at(-1)!
     for (let q = 0; q < 9; q++) {
-      const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.58 - 0.154 * q : 0)
-      spray(p, q * 2.4 + form, 0.235 + 0.106 * q, 1.96 + 0.27 * Math.sin(q * 2.04), 0, q * 1.35 + 0.53)
+      const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.58 - 0.154 * q : 0.004 * (8 - q) ** 3)
+      spray(
+        p,
+        q * 2.4 + form,
+        0.235 + 0.12 * q + 0.25 * Math.sin(2.73 * q + form),
+        1.96 + 0.27 * Math.sin(q * 2.04),
+        0,
+        q * 1.35 + 0.53,
+      )
     }
   }
   const g = new T.BufferGeometry()

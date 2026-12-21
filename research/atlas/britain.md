@@ -4,7 +4,7 @@
 
 ## Evidence
 
-In A45534, x185–471 y215–823, the freestanding lamp has curved unequal arms with turned ends, two hanging fittings, a ball, a collar with attachments and a shaft changing section below. Compare the lower shaft separately at x230–410 y1330–1700. Keep this street lamp distinct from the standards flanking the door.
+In A45534, x185–471 y215–823, the freestanding lamp has opposed curved arms with turned ends, two hanging fittings, a ball, a collar with attachments and a shaft changing section below. Compare the lower shaft separately at x230–410 y1330–1700. Keep this street lamp distinct from the standards flanking the door.
 
 Each straight reveal has four roundels. Three more lie around the head. The oblique right jamb gives larger, clearer markings than the left in the frontal view. See the [portal study](../pavilion-details.md) and [crest](../british-crest.md).
 ## British pavilion · emblems on hanging standards
@@ -19,8 +19,16 @@ The [25 May parliamentary reply](https://hansard.parliament.uk/commons/1925-05-2
 
 ## In the simulation
 
-[Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B06](../../FEEDBACK.md)
+[Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B07](../../FEEDBACK.md)
 
 Inspect the pole and pendants against the sky, walk around the standards and check the near face of each roundel. Require a credible view through the open leaf.
 
 The [lamp](../../src/britishLamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The [textile drawing](../banners/banners.svg) reconstructs only those standards supported by the views above. The heraldic reading and unseen folds are estimates. Rebuild the map from the repository root with `python research/banners/banners.py` using PyMuPDF and Pillow. The attachment points remain fixed during gusts. The sun shadow retains the resting fold.
+
+## Street lamp · M50
+
+The unequal drops recorded in M40 were an error of interpretation. The old model put both lights in the façade plane at 8.262 and 7.592 m and scaled the second fitting to 90%. In A45534, distances from the horizon at y1446.8 give near to far ratios of 1.114 for the opals, 1.116 for the cap rims and 1.116 for the pins. The widths also scale by about 1.12. With opposed 1.21 m arms along world X at the surveyed shaft, the two eye depths are 20.76 and 23.17 m. Their ratio is 1.116. A single level explains both the vertical separation and relative sizes. The span and exact metal profiles remain inferred.
+
+A45535 is a near-repeat. Shift the shaft and ball about seven pixels left and 31 up and the two lamps follow to within a pixel. The second exposure contributes little independent depth information. A45536 projects the street lamp over 710 pixels past the right border. Do not use the entrance standards to set the height of this freestanding lamp.
+
+With the existing camera the [ray test](../../tests/britain.test.mjs) gives visible opal centres (252,464) and (393,567), versus (254,465) and (392,567) picked on A45534. Diameters are 54 and 48 pixels. The test also checks the unprojected casting, including level matched globes and the winding of all 7,480 triangles. The first sweep had a sky gap at the curl. A continuous sweep fixed it, then widening the inner curve cleared eight inverted triangles. The shaft shadow, metal response and shade lips need further review. Reproduce with `npm run snapshots -- vergeLamp vergeSide vergeBelow` after a build.

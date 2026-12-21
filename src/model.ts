@@ -15,6 +15,9 @@ import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
 
+// Eye above the local walking surface. Bookmarks and photographic lenses own their heights.
+export const walkingEye = 1.62
+
 // Longitudinal distances from midspan. Keep the first pair of bays fixed
 // by the shop plates. Share any length correction across the other two pairs.
 function gallery({ center, half }: typeof portals.south) {
@@ -389,7 +392,7 @@ export const stops = [
     'L’Acropole’s three projecting display cases alternate with two recessed doors. The glass panels use motifs from Auguste Léon’s October photograph. The relief and lettering are modeled in depth. Case contents, proportions, colours and location are approximate.',
     3,
     -25.4,
-    1.72,
+    walkingEye,
     104,
     13,
   ),
@@ -495,7 +498,7 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 export function approach(p: Place): View {
   if (p.kind === 'boat') {
     const x = p.x + 3
-    return { x, z: 78.3 + banks(x), y: 1.72, yaw: -13, pitch: -16 }
+    return { x, z: 78.3 + banks(x), y: walkingEye, yaw: -13, pitch: -16 }
   }
   const angle = Math.atan2(-p.x, Math.abs(p.x) < 65 ? -p.z : 100 - p.z)
   for (const offset of [12, 6, 2])
@@ -508,7 +511,7 @@ export function approach(p: Place): View {
         ) + offset
       const x = p.x + r * Math.sin(a),
         z = p.z + r * Math.cos(a)
-      if (walkable(x, z)) return { x, z, y: 1.72, yaw: -a / rad, pitch: Math.min(20, p.h * 0.65) }
+      if (walkable(x, z)) return { x, z, y: walkingEye, yaw: -a / rad, pitch: Math.min(20, p.h * 0.65) }
     }
   throw new Error('Unreachable location: ' + p.name)
 }

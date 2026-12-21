@@ -1,4 +1,4 @@
-import { flightFloor, places, stops, walkable, type Place, type View } from './model'
+import { flightFloor, places, stops, walkable, walkingEye, type Place, type View } from './model'
 
 export const revision = import.meta.env.VITE_BUILD?.slice(0, 12) || 'local'
 type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
@@ -32,7 +32,7 @@ export function parseBookmark(hash: string) {
     x > 374 ||
     z < -424 ||
     z > 631 ||
-    y < (f ? flightFloor(x, z) : 1.7) ||
+    y < (f ? flightFloor(x, z) : walkingEye) ||
     y > 165 ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||

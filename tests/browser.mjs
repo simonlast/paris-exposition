@@ -94,6 +94,7 @@ async function exercise(mobile) {
     assert.equal(new URL(bookmark).searchParams.get('v'), build)
     assert.ok(bookmark.includes('build=' + build))
   }
+  assert.equal(+values[3], 1.62, 'walking height survives sharing and reload')
   assert.ok(+values[2] < 55, 'movement on the bridge')
   if (!mobile) assert.ok(Math.abs(+values[4]) > 5, 'drag rotation')
   await shot('walking')

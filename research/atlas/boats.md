@@ -29,3 +29,9 @@ H7 interprets the ten pale marks as concave pieces on paired members, with four 
 [Four painted shafts](../reviews/M41-standards.md) identifies the alternating hand of the diagonals beneath the studded collars in Rol 751. Count around the hidden side and colour remain provisional.
 
 [Daytime Vedovelli moorings](../bridge-survey/fountains/evidence.md) · The two stepped forms east of the bridge are consistent with idle floating fountains. The 7 m bodies, 5 m pipe rings and 2.5 m cable float spacing come from contemporary engineering accounts. Read Rol 750 together with A73764X. Exact station, secondary pipe layout, openings and obscured words remain estimates. Keep the separate April workboat on the other reach as an open question.
+
+## Rol 751 · April work on the north bank
+
+Rol 751 x75–1675 y3360–3730 on 21 April 1925 shows one side of a long open craft, a pale line close to the water, a dark rising end towards the bridge, a long smooth rounded item, several layers of stacked material and a slanting board. No closed cabin, readable registration or complete length can be resolved. These shapes cannot establish the trade, type of cargo, power source or owner. Léon A73765X on 12 May shows the same gate, stair foot and sign, the stone edge and a bare right corner. Although the parasol obscures part of the water neither a long hull nor its stack survives at the expected position. The two east-side illuminated pontoons and three Poiret vessels are not candidates.
+
+Assuming a trial near side z = −41.1 + 0.032x within a metre, the visible part spans at least 20 m. The long rounded object projects to about 8 m if inset by 0.8 m and the stack to 1.2 m width and 2.2–2.4 m above the water assuming 2.5 m inset. Rol 750 projects the waterline behind a roof at x6190–6440 y2808–2833. Neither the beam nor the hidden stern is established. Keep Q06 open as a dated April discrepancy pending more evidence for summer. Do not switch geometry at a camera boundary.

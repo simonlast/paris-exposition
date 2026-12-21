@@ -3,9 +3,9 @@ import { layer, Mold } from './geometry/mold.ts'
 import { britishFrame, tintedCasting } from './britishMetal.ts'
 import { lampSite } from './britainGarden.ts'
 
-// Léon A45534. Reprojection at the present verge position gives glass
-// centres 8.26 and 7.59 m high. The arm at right is shorter in the image.
-// Depth, opposite-side fasteners, alloy and globe transmission are estimates.
+// In A45534 the nearer glass is both higher in the frame and larger.
+// The opposed arms run across the verge, almost along the optical axis.
+// See research/atlas/britain.md for the common-height construction.
 export function britishLamp(scene: T.Scene) {
   const parts = new Map<number, Mold>()
   const metal = layer(parts, 0x6e6b67),
@@ -14,14 +14,14 @@ export function britishLamp(scene: T.Scene) {
   const glass = layer(parts, 0xcecdc5)
   // Revolve an ordered meridian. Duplicate hard rims by starting a new
   // profile. At the poles use a single vertex instead of a collapsed ring.
-  function turn(m: Mold, x: number, y: number, profile: number[][], n = 20, s = 1) {
+  function turn(m: Mold, x: number, y: number, profile: number[][], n = 20) {
     let last = -1
     let pole = false
     for (const [h, r] of profile) {
       const k = m.p.length / 3
       for (let i = 0; i < (r === 0 ? 1 : n); i++) {
         const a = (i * Math.PI * 2) / n
-        m.vertex(new T.Vector3(x + s * r * Math.sin(a), y + s * h, s * r * Math.cos(a)))
+        m.vertex(new T.Vector3(x + r * Math.sin(a), y + h, r * Math.cos(a)))
       }
       if (last >= 0) {
         for (let i = 0; i < n; i++) {
@@ -34,8 +34,7 @@ export function britishLamp(scene: T.Scene) {
       pole = r === 0
     }
   }
-  const post = 0.022
-  turn(metal, post, 0, [
+  turn(metal, 0, 0, [
     [8.734, 0],
     [8.734, 0.118],
     [8.757, 0.119],
@@ -52,7 +51,7 @@ export function britishLamp(scene: T.Scene) {
     [9.345, 0.042],
     [9.347, 0],
   ])
-  turn(rim, post, 0, [
+  turn(rim, 0, 0, [
     [8.729, 0.096],
     [8.735, 0.125],
     [8.757, 0.126],
@@ -60,7 +59,7 @@ export function britishLamp(scene: T.Scene) {
   ])
   turn(
     pale,
-    post,
+    0,
     9.424,
     Array.from({ length: 13 }, (_, i) => [
       -0.098 * Math.cos((i * Math.PI) / 12),
@@ -70,7 +69,7 @@ export function britishLamp(scene: T.Scene) {
   for (const sign of [-1, 1]) {
     // Two visible pairs of ears clamp the metal socket.
     for (const y of [8.817, 9.13]) {
-      const u = post + sign * 0.117
+      const u = sign * 0.117
       metal.line(
         [
           [u, y - 0.045, 0],
@@ -102,29 +101,26 @@ export function britishLamp(scene: T.Scene) {
           5,
         )
     }
-    const left = sign < 0,
-      x = left ? -0.456 : 0.468,
-      y = left ? 8.262 : 7.592,
-      s = left ? 1 : 0.9
-    const base = left ? 0.024 : 0.036
-    const curve = new T.CubicBezierCurve3(
-      new T.Vector3(post + sign * 0.045, left ? 9.13 : 8.92, 0),
-      new T.Vector3(post + sign * 0.205, left ? 9.75 : 9.305, 0),
-      new T.Vector3(x + sign * 0.105, left ? 10.02 : 9.105, 0),
-      new T.Vector3(x + sign * 0.02, left ? 9.5 : 8.68, 0),
-    )
-    metal.cord(curve.getPoints(28), 0.032, 10)
-    const pin = left ? 9.419 : 8.622
-    // The flattened curls turn back on themselves at each suspension pin.
-    const spiral = Array.from({ length: 27 }, (_, i) => {
-      const a = (i * Math.PI * 2.16) / 26,
-        r = 0.081 - (0.056 * i) / 26
-      return new T.Vector3(x - sign * r * 0.65 * Math.sin(a) + sign * 0.018, pin + r * Math.cos(a), 0)
+    const x = sign * 1.21
+    const y = 7.89
+    const pin = 9.01
+    // Sweep through the curl as one tube. Separate uncapped sweeps left
+    // a wedge of sky at the joint in the broadside view.
+    const curl = Array.from({ length: 27 }, (_, i) => {
+      const a = (i * Math.PI * 2.1) / 26
+      const r = 0.091 - (0.066 * i) / 26
+      return new T.Vector3(x + sign * r * 0.82 * Math.cos(a), pin - r * Math.sin(a), 0)
     })
-    rim.cord(spiral, 0.024, 8)
+    const arm = new T.CubicBezierCurve3(
+      new T.Vector3(sign * 0.08, 9.13, 0),
+      new T.Vector3(sign * 0.5, 9.55, 0),
+      new T.Vector3(sign * 1.32, 9.58, 0),
+      curl[0],
+    )
+    metal.cord([...arm.getPoints(28).slice(0, -1), ...curl], 0.028, 9)
     metal.line(
       [
-        [x, y + 0.718 * s, 0],
+        [x, y + 0.718, 0],
         [x, pin + 0.023, 0],
       ],
       0.014,
@@ -147,9 +143,9 @@ export function britishLamp(scene: T.Scene) {
       x,
       y,
       [
-        [0.183, 0.168],
-        [0.195, 0.26],
-        [0.221, 0.26],
+        [0.183, 0.16],
+        [0.195, 0.249],
+        [0.221, 0.249],
         [0.24, 0.237],
         [0.264, 0.221],
         [0.321, 0.187],
@@ -161,20 +157,18 @@ export function britishLamp(scene: T.Scene) {
         [0.641, 0],
       ],
       24,
-      s,
     )
     turn(
       rim,
       x,
       y,
       [
-        [0.179, 0.178],
-        [0.188, 0.27],
-        [0.209, 0.269],
-        [0.221, 0.255],
+        [0.179, 0.164],
+        [0.188, 0.259],
+        [0.209, 0.258],
+        [0.221, 0.246],
       ],
       24,
-      s,
     )
     turn(
       rim,
@@ -188,7 +182,6 @@ export function britishLamp(scene: T.Scene) {
         [0.64, 0.148],
       ],
       24,
-      s,
     )
     turn(
       metal,
@@ -205,7 +198,6 @@ export function britishLamp(scene: T.Scene) {
         [0.75, 0],
       ],
       24,
-      s,
     )
     turn(
       pale,
@@ -217,7 +209,6 @@ export function britishLamp(scene: T.Scene) {
         [0.677, 0.105],
       ],
       24,
-      s,
     )
     // Opaline globe, broad at the neck, small dark terminal below the glass.
     turn(
@@ -225,23 +216,22 @@ export function britishLamp(scene: T.Scene) {
       x,
       y,
       [
-        [-0.172 + base, 0],
-        [-0.172 + base, 0.042],
-        [-0.149 + base, 0.089],
-        [-0.105 + 0.9 * base, 0.145],
-        [-0.035 + 0.5 * base, 0.18],
-        [0.04, 0.195],
-        [0.114, 0.195],
-        [0.187, 0.178],
+        [-0.139, 0],
+        [-0.139, 0.042],
+        [-0.111, 0.085],
+        [-0.065, 0.134],
+        [-0.012, 0.167],
+        [0.05, 0.18],
+        [0.114, 0.18],
+        [0.187, 0.166],
         [0.189, 0],
       ],
       24,
-      s,
     )
     turn(
       rim,
       x,
-      y + base * s,
+      y + 0.033,
       [
         [-0.206, 0],
         [-0.199, 0.029],
@@ -250,7 +240,6 @@ export function britishLamp(scene: T.Scene) {
         [-0.153, 0.048],
       ],
       16,
-      s,
     )
   }
   const geometry = tintedCasting(parts)
@@ -269,7 +258,8 @@ export function britishLamp(scene: T.Scene) {
     )
   }
   const lamp = new T.Mesh(geometry, material)
-  lamp.applyMatrix4(britishFrame().multiply(new T.Matrix4().makeTranslation(lampSite.x, 0, lampSite.z)))
+  // Centre the casting on the square shaft. The street runs along world Z.
+  lamp.position.set(lampSite.x + lampSite.shaft, 0, lampSite.z).applyMatrix4(britishFrame())
   lamp.name = 'Britain · verge lamp'
   lamp.castShadow = lamp.receiveShadow = true
   scene.add(lamp)

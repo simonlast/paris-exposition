@@ -18,6 +18,7 @@ import {
   approach,
   walkable,
   walkStep,
+  walkingEye,
   dist,
   type View,
   type Place,
@@ -82,7 +83,8 @@ function resizePair() {
 }
 function leavePair() {
   if (!matched) return
-  if (view.x === matched.x && view.z === matched.z) Object.assign(view, walkingAxis(matched))
+  if (view.x === matched.x && view.z === matched.z)
+    Object.assign(view, walkingAxis(matched), { y: walkingEye })
   matched = undefined
   document.body.classList.remove('paired')
   el('pair').hidden = true
@@ -203,7 +205,7 @@ function go(i: number) {
   leavePair()
   view = { ...stops[index] }
   air = view.y > 3
-  if (!air) view.y = 1.72
+  if (!air) view.y = walkingEye
   change('explore')
   describe()
 }
@@ -254,9 +256,9 @@ function mode() {
     }
     // Lead from the overlook to the central avenue on the bridge.
     if (dist(view, stops[0]) < 3) {
-      view = { x: 0, z: 55, y: 1.72, yaw: 0, pitch: 3 }
+      view = { x: 0, z: 55, y: walkingEye, yaw: 0, pitch: 3 }
     }
-    view.y = 1.72
+    view.y = walkingEye
     view.pitch = Math.max(-10, view.pitch)
   } else {
     view.y = 36

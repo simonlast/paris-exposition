@@ -23,11 +23,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–07, F01 | Test equal lamp heads in depth from the plate and broadside | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M50 · Britain lamp and pavilion trees
+### M50 · Britain lamp, pavilion trees, shop decoration and walking height
 
-- [ ] Solve a shared lamp height and identical fittings in depth. Check the sky silhouette and a perpendicular inspection. Add a physical regression test independent of the registered camera.
-- [ ] Test redistributed shoots on the Pomone garden and Primavera. Check the river, bare gaps, approach motion and geometry costs.
-- [ ] Continue Pomone inner floral shapes, western quay evidence and the Rue des Boutiques detail queue independently. Hold any experiment that loses convincing detail in another view.
+- [x] [Britain](research/atlas/britain.md#street-lamp--m50) · Solve a shared lamp height and identical fittings in depth. Check the sky silhouette and a perpendicular inspection. Add a physical regression test independent of the registered camera.
+- [x] [Canopy](research/reviews/M50-crowns.md) · Test redistributed shoots on the Pomone garden and Primavera. Check the river, bare gaps, approach motion and geometry costs.
+- [x] [Pomone glass](research/reviews/M50-fans.md) · Trace 19 ridges across two groups. The high group still has excess contrast.
+- [x] [DELZA](research/bridge-survey/soffit/M50.md) · Recheck two painted contours across five boards. Correct the wider placement errors separately.
+- [x] Test 1.62 m normal walking height, preserve old links and distinct plate optics.
+- [x] [Water trials](research/reviews/M50-water.md) · Isolate the requested body and slope values. Exposed water remains too dark. [Q06](research/atlas/boats.md) remains date-dependent.
+- [ ] Recheck shaft shadow, canopy structure, upper glass contrast, soffit placement and M5 sustained pacing.
 
 ### Machine target
 
@@ -35,13 +39,17 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 ### [Supporting experiments alongside scene work](PLAN.md#supporting-experiments-alongside-scene-work)
 
-The pavilions should look freshly finished. Keep newly finished surfaces crisp. Use a warm summer afternoon for the walk and the original optics for registered cameras. Keep sound, visitors and focus effects deferred.
+The pavilions should look freshly finished. Use a warm summer afternoon for the walk and the original optics for registered cameras. Keep sound, visitors and focus effects deferred.
 
-- [ ] **W01** · Separate the Seine’s body colour from wave slope and compare the combined effect with Rol 751, Invalides and a moving camera. Investigate the avenue and sustained mirror cost at the shipping pixel density.
-- [ ] **W02** · Compare stop distance, fast pace, optional footfall movement and eye height in independent trials. Preserve controls, accessible motion settings and camera registration.
-- [ ] **W03** · Judge the British pavilion first. Try subtle new plaster and stone finishes in sun and shade. Add very slight exposure variation only where justified. Verify the same material controls reach baked shop surfaces.
-- [ ] **W04** · Compare Neutral with the current response across all ten views, then test glare independently. Check colour, edge fidelity and cost.
-- [ ] **W05** · Check canopy silhouette, sky holes, leaf detail and motion across the four districts. Coordinate banner motion and keep archive renders repeatable.
+Each task links to its controls and acceptance criteria. Sequence the shared work as follows, keeping W05 and the ten-scene queue moving throughout.
+
+- [ ] [W01 · Seine](PLAN.md#w01--seine-and-frame-pacing) · Test exact olive-brown colours and ×1.9 sigma, then linked slopes. Check 751 under the span, A73764X, stills, reduced motion and `npm run test:river`. Profile sustained mirror submission separately.
+- [ ] [W02 · Walk](PLAN.md#w02--weight-and-scale-on-foot) · 1.62 m eye, 1.45 / 3.6 m/s, 0.25 s easing, 1.4 cm optional bob and yaw, visible off switch, reduced motion, braking redraw, touch and `npm run check`.
+- [ ] [W06 · Cycles](PLAN.md#w06--britain-directional-bounce-pilot) · Export the Britain block. Bake directional indirect light with the June sky, verify recesses, retain real-time direct light and report time, bytes and runtime cost.
+- [ ] [W07 · CC0 scans](PLAN.md#w07--scanned-finishes-at-walking-scale) · Stone, plaster, gravel and paving. Test KTX2 mips, 5 m detail fade, 30 cm grain, 10 m repetition, upload and memory at all three sites.
+- [ ] [W03 · Fresh surfaces](PLAN.md#w03--fresh-finishes-starting-at-britain) · Bake rain visibility and drip origins, test subtle runoff, dust, splash, edge and path variation. Check Britain, A47195, DELZA, excluded surfaces and motion.
+- [ ] [W05 · Foliage](PLAN.md#w05--summer-foliage-and-fabric) · Cluster scans, self-shadow and transmission, two wind speeds and distant impostors. Check all four plates, Britain and motion, then G06 cloth.
+- [ ] [W04 · Neutral and glare](PLAN.md#w04--photographic-response) · ×1.08 and 3.5% controls, preserve ev, cost HDR mips, compare both scores across all ten, obtain Simon’s Britain approval.
 
 ### M49 · Resolve what belongs on the glass and the riverbank
 
@@ -51,7 +59,7 @@ The pavilions should look freshly finished. Keep newly finished surfaces crisp. 
 - [x] Bound the [five bays at Concorde](research/bridge-survey/concorde.md) from period plans and pier spacing. Check the landing and horizon from both banks and the bridge.
 - [x] Run the [seven lighting controls](research/reviews/M49-optics.md) on Pomone’s raised glazing.
 - [ ] Recover the weaker central heart and broad lettering contrast and check the little fans, upper reflection and shimmer.
-- [ ] Repeat camera, motion and deployment checks. Keep the scorecard open on all ten scenes.
+- [x] Repeated camera, motion and deployment checks. All 20 archive departures passed. Sustained cadence and all ten scorecards remain open.
 
 ### M47–M48 · Walking realism and Blender
 

@@ -27,36 +27,68 @@ Walk through a freshly built 1925 exhibition on a warm summer afternoon. From a 
 
 Keep at least one scene correction moving through evidence, modelling, independent critique and publication while investigating shared rendering changes. Review the ten matched frames on every release. Include before and after measurements, uncertainty and an off-axis inspection link with each significant change. Preserve the same physical object across all cameras.
 
+## Release sequence and responsibilities
+
+1. Publish the level Britain lamp, pavilion tree silhouettes and normal walking height. Follow with reviewed DELZA painted details and Pomone glass profiles. Keep historical objects in this queue throughout the programme.
+2. Tune the river against 751 and Invalides, diagnose sustained frame drops, then test gait and accessibility. Resolve the quay objects against dated evidence alongside this work.
+3. Establish a clean Britain control. Pilot directional indirect light there, then separate scanned material detail from very light exposure effects. Measure each independently before combining.
+4. Extend successful treatments to the boutiques, bridge and other pavilions. Carry the foliage study in parallel from the first release. Compare photographic response across all ten and obtain Simon’s visual approval at Britain.
+5. Put each complete scene through the three review rounds as soon as it is ready. Reopen affected checks when a shared change moves an accepted result.
+
+The integrator owns the shared build, ten-pair regression, timing, git history and live links. One maker works on a photographed object, another works on shared rendering. The third agent challenges evidence, geometry and aesthetic results. Rotate roles for independent checks. Use separate scratch outputs, a control and a candidate per change. Preserve a reproducible pose and log the problem, failed attempts, measured tradeoffs and next check. Run performance tests without competing render jobs. Keep the next candidates moving during Pages deployment.
+
 ## Supporting experiments alongside scene work
 
 The supplied experiment notes describe local trials on `5d6569a`. Use them as hypotheses. The new baseline is [M49](https://github.com/simonlast/paris-exposition/commit/c7f8a675dd8f). The gait, street models, glass and river visibility have changed since those trials. Keep experimental URL switches in local studies. Publish a single reviewed result per change.
 
-### Seine and frame pacing
+### W01 · Seine and frame pacing
+
+Reproduce the supplied [river shader](src/renderer/river.ts) trial using linear open sky `vec3(.040,.046,.034)`, direct sun `vec3(.105,.098,.062)` and ripple sigma ×1.9. Distinguish changing only unresolved variance from changing actual slopes. Reject a black patch under the span. Require dark, opaque and broken water on 751, a credible second view on A73764X, stationary plates and reduced motion, and passing `npm run test:river`.
 
 1. Keep the walk sun, air, camera, wind phase and exposure fixed. Compare stock, sediment colour alone, short waves alone and both together. Test a muted olive-brown body colour under separately controlled skylight and direct sun. Keep the sky reflected at grazing angles.
 2. Try an intermediate wave strength and the proposed doubling of short-wave slope. Carry the change into the filtered wave variance. Keep the longer swell, shelter under the bridge, distance filtering and current continuous.
 3. Use Rol 751 for the broken dark reflection and A73764X for colour and apparent scale. Check the walking rail, arch shadow and a low moving camera. Tint is uncertain. Reject muddy highlights, sparkling pixels, broken reflections or a visible transition to the horizon.
 4. Measure first movement, the avenue, the crossing and the river separately. Compare the first three laps with the last five at identical poses. Investigate the increase in CPU time for street mirrors during a sustained walk. Keep the normal resolution and every timing threshold.
 
-### Weight and scale on foot
+### W02 · Weight and scale on foot
+
+Use [input](src/controls.ts), [stride integration](src/stride.ts) and the [frame loop](src/main.ts). Keep redrawing while braking, even with sky and water motion disabled. Provide a visible head-motion toggle, disable it under `prefers-reduced-motion` and include a slight yaw sway in the trial. Verify the last moving frame, stationary view, touch release and keyboard interruption. Run `npm run check` including touch and reload a shared walk.
 
 - M48 already reaches 1.45 m/s in 240 ms. Compare the current immediate stop with a short, cancellable deceleration. Compare 3.6 and 4 m/s for fast travel while retaining separate, fixed 4 m/s test routes. Never coast through a collision or resume after a hidden tab.
 - Test motion driven by distance actually travelled. Compare no movement, a smaller amplitude and the proposed 1.4 cm vertical movement with slight lateral sway. Hold the horizon level. Stop cleanly at rest and against obstacles. Provide an off setting and honour reduced motion. Check stairs and narrow shop thresholds.
-- Compare 1.58 m with the existing 1.72 m eye at identical floor positions. Treat both as test viewpoints. Leave flight, calibrated plate lenses, saved camera coordinates and reference crops unchanged.
+- Use 1.62 m for normal walking. Retain 1.58 m and the previous 1.72 m as study viewpoints. This choice is an ergonomic estimate. Leave flight, calibrated plate lenses, saved camera coordinates and reference crops unchanged.
 
-### Fresh finishes, starting at Britain
+### W03 · Fresh finishes, starting at Britain
+
+Build a repeatable offline rain and drip bake alongside `npm run shelter`. Sample an upward cone for rain visibility. Locate sheltered horizontal ledges above exposed walls. Store sources and exposure on the existing grid or local finer grids if a sill is unresolved. Validate cornices, sills and copings on held-out façades. In [air](src/renderer/air.ts), test subtle source-anchored runs fading over 1–3 m, a 30–50 cm splash band where warranted, contact dust and slight edge wear. These are maximum extents for fresh work. Include materials keyed `-daylight`. Exclude metals, glass, gilding and sky.
+
+Derive light compaction from the paths and approaches in [model](src/model.ts). Mask damp patches at planters and scuffs at real thresholds. Require restrained, location-driven variation in registered Britain front and A47195 pairs, a clean control for excluded surfaces and no shimmer when moving.
 
 1. Lock A45534, the doorway at eye height and an oblique pass in raking light. Use the return in A45536 as an independent check. Compare a clean control with subtle material variation alone, then evaluate exposure effects separately.
 2. Start with fine mineral grain at real scale, gentle roughness variation, slight changes between adjacent panels, crisp bevels and real joints. At walking distance the wall should still read as freshly finished. If dirt is the first thing visible, reject the treatment.
 3. Use the baked sky field as a broad exposure mask. Keep permanent colour separate from ambient shadow. Permit faint runoff only under supported ledges and a restrained near-ground splash trace only where visible in the source. No general soot layer, streak noise across entire façades, chipped corners or dramatic ageing. Use roughness and highlights for edge variation.
 4. Apply the same finish controls to eligible masonry in both the district and the locally baked shops. Check DELZA and L’Acropole, and keep glass, gilding, enamel, paint and textiles out of the stone treatment. Study subtle traffic on pavement separately. Preserve detailed castings and inscriptions.
 
-### Photographic response
+### W04 · Photographic response
 
-- Compare the current curve and Khronos PBR Neutral at matched middle grey across all ten pairs. Keep AgX as a control. Use the same linear input, exposure and crop. Review highlight clipping, shadow separation, banner colours, cream stone, glass and lettering alongside the measurements from `tools/outlines.mjs`.
+Test Three’s `NeutralToneMapping` in [contact](src/renderer/contact.ts) at ×1.08 exposure alongside a matched-grey control. Preserve each plate’s `ev`. Reject AgX. Measure mip generation time and memory on the R11G11B10 HDR target. Test the small above-highlight halo separately from the wide mip contribution. Publish only after most pairs maintain or improve **both** ratio and match in `node tools/outlines.mjs`, review every regression and obtain Simon’s visual sign-off on Britain front.
+
+- Compare the current curve and Khronos PBR Neutral at matched middle grey across all ten pairs. Use the same linear input, exposure and crop. Review highlight clipping, shadow separation, banner colours, cream stone, glass and lettering alongside the measurements from `tools/outlines.mjs`.
 - Trial faint veiling glare separately with zero as the control and 3.5% as an upper trial. Measure HDR filtering, memory and GPU cost. Look for halos, bleeding over lettering and flicker against the sky. Keep the walk sharp. Only combine changes that pass independently.
 
-### Summer foliage and fabric
+### W06 · Britain directional bounce pilot
+
+Export the front block and nearby reflectors and occluders from the same district builder through Three’s GLTFExporter. Verify instancing, transforms, metres, normals and material colours in Blender. Set Cycles sun and sky from [parisLight](src/parisLight.ts) for the fixed 18 June 1925 walk. Bake coloured, directional indirect light only. Choose between xatlas UVs with directional maps and a finer RGB directional probe grid after measuring coverage, seams, leakage and cost. Replace the block’s grayscale sky contribution without double lighting. Keep direct sun and shadowing real-time.
+
+Compare matched exposures of the plate, current renderer and candidate for warmth and occlusion at soffits, arch reveals and drum recesses. Check both sides of the blend boundary and oblique walking views. Record hardware, sampling settings, bake time, file size, upload, resident memory and runtime frame cost.
+
+### W07 · Scanned finishes at walking scale
+
+Source CC0 scanned stone, plaster, gravel and paving, for example from Poly Haven. Record provenance, licence and real-world tile scale. Preserve the large tones from W03. Fade tiled detail normals and roughness in within about 5 m. Encode mipmapped KTX2 with appropriate colour spaces. Follow [ENGINE.md](ENGINE.md) for upload timing, texture memory and frame cost. Verify grain and tooling at 30 cm, a smooth transition through 5 m and no visible repeat at 10 m at Britain stone, bridge balustrade and gravel.
+
+### W05 · Summer foliage and fabric
+
+Build clustered cards from real licensed leaf scans and use distant impostors. Require dense, internally shaded crowns with irregular sky holes and transmitted light at backlit edges. Check branch sway and leaf flutter separately. Inspect transitions for shimmer and popping in motion on A73764X, A47102S, A47152S and A45587S. Check both Britain views as additional controls.
 
 Treat canopy shape, light and motion as separate problems. Measure sky openings against both river and pavilion views before changing density. Check leaf coverage as textures shrink, build credible twig and branch structure, and test licensed leaf scans, crown self-shadow and backlighting. Give broad branches and finer leaves different responses to the same intermittent breeze. Recheck Britain, Primavera, both Pomone views and Invalides. Revisit banner cloth, verified patterns, attachment points and free hems in the same wind, including reduced motion and a frozen reference frame.
 

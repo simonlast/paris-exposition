@@ -761,7 +761,7 @@ test('Pomone · no cut crosses the fine seam at the tip of the upper fan', () =>
   assert.ok(checked)
 })
 
-test('A47152S · three adjoining cups above the name expose their fields and teeth', () => {
+test('A47152S · the upper fans and cups above the name expose their fields and teeth', () => {
   const hall = build()
   const rail = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
   const cuts = hall.children.find((m) => m.material.vertexColors && m !== rail)
@@ -798,7 +798,46 @@ test('A47152S · three adjoining cups above the name expose their fields and tee
     const z = depth(x, y, 7.037)
     assert.ok(z > 7.0355 && z < 7.04, 'missing hollow at ' + [x, y, z])
   }
+  // The low fork above E sits in a broad hollow. On the left,
+  // the raised field connects the seven slants to the upper chip.
+  for (const [x, y] of [
+    [339, 54],
+    [343, 55],
+    [355, 55],
+    [361, 56],
+  ]) {
+    const z = depth(x, y, 7.037)
+    assert.ok(z > 7.0355 && z < 7.04, 'missing field above E at ' + [x, y, z])
+  }
+  assert.ok(depth(351, 57, 7.043) > 7.041, 'fork above E')
+  for (const [x, y] of [
+    [169, 103],
+    [179, 107],
+    [186, 104],
+  ]) {
+    const z = depth(x, y, 7.037)
+    assert.ok(z > 7.0355 && z < 7.04, 'missing left field at ' + [x, y, z])
+  }
   for (const [x, y, X, Y] of [
+    [372, 51.5, 370.5, 58.5],
+    [366, 49, 364.5, 56],
+    [361, 46, 360.5, 52],
+    [357, 44.5, 357, 50],
+    [353, 42, 353.5, 48],
+    [349.5, 42.5, 350, 47],
+    [345.5, 40, 346.5, 47],
+    [342, 40.5, 343, 47],
+    [338, 40, 338.5, 48],
+    [330.5, 44, 335, 47.5],
+    [324, 51, 333, 52.5],
+    [323, 57, 332.5, 58.5],
+    [162.5, 114.5, 166.5, 109.5],
+    [165.5, 117.5, 169.5, 112.5],
+    [168.5, 119, 171.5, 114.5],
+    [172, 121, 175.5, 116],
+    [175.5, 122, 178.5, 117.5],
+    [179, 122, 182.5, 117],
+    [184, 120.5, 187, 116],
     [190.5, 261, 192.5, 259.5],
     [189.5, 270.5, 197, 264],
     [201.5, 273.5, 203, 271.5],
