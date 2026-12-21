@@ -75,6 +75,9 @@ export const skyRadiance = `
      vec3 plate=level<0. ? textureGrad(panorama,uv,dx,dy).rgb : textureLod(panorama,uv,level).rgb;
      float l=dot(plate,vec3(.2126,.7152,.0722));
      vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.14,1.205,1.277);
+     // The plate is a display image. Restore range in the lit clouds.
+     // The map clips toward the sun. Restore its cloud highlights there.
+     sky*=1.+(1.5+2.2*pow(cosine,5.))*l*l*l;
      float glare=.11*pow(cosine,12.)+.38*pow(cosine,350.);
      float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
      sky+=vec3(1.,.75,.44)*(glare+disk*4.);
