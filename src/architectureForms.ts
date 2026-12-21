@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { reliefTemplate } from './kit.ts'
 
-// Fixed catalogue of expensive, immutable kit shapes. All seven retain
+// Fixed catalogue of expensive, immutable kit shapes. All retain
 // their original draw groups, vertex order, precision and per-face seams.
 export const forms = [
   ['primavera-plaque', '', 'uv'],
@@ -11,6 +11,19 @@ export const forms = [
   ['amours-trough1', 'amours-trough', 'uv'],
   ['delices-skin', 'Délices paint', 'finish'],
   ['delices-net', 'Délices net', 'wire'],
+  ['primavera-vent', '', 'uv'],
+  ['primavera-void', '', 'uv'],
+  ['boat-hull', '', 'uv'],
+  ['maumejean-head', '', 'uv'],
+  ['maumejean-sash', '', 'uv'],
+  ['nave-ridge', '', 'uv'],
+  ['western-pitch', '', 'uv'],
+  ['japan-gable', '', 'uv'],
+  ['amours-net', 'amours-net', 'wire'],
+  ['boat-bow', 'Poiret bow', 'deck'],
+  ['delices-cords', 'Délices cords', 'tube'],
+  ['poiret-arm', 'Poiret arm', 'tube'],
+  ['boat-line0.15', '', 'tube'],
 ] as const
 
 export function decodeForms(data: ArrayBuffer) {
@@ -22,7 +35,8 @@ export function decodeForms(data: ArrayBuffer) {
     const n = words[i++],
       indices = words[i++],
       groups = words[i++]
-    if (!n || groups > n || indices % 3 || (chart === 'finish') !== !!indices)
+    const indexed = chart === 'finish' || chart === 'tube'
+    if (!n || groups > n || indices % 3 || indexed !== !!indices)
       throw Error('Invalid architecture form ' + key)
     const g = new T.BufferGeometry()
     g.name = name
@@ -34,10 +48,18 @@ export function decodeForms(data: ArrayBuffer) {
     floats('position', 3)
     if (chart === 'uv') floats('uv', 2)
     floats('normal', 3)
+    if (chart === 'tube') floats('uv', 2)
+    if (chart === 'deck') {
+      floats('uv', 2)
+      g.setAttribute('color', new T.BufferAttribute(new Uint8Array(data, i * 4, n * 3), 3, true))
+      i += Math.ceil((n * 3) / 4)
+    }
     if (chart === 'wire') floats('wire', 4)
     if (chart === 'finish') {
       g.setAttribute('finish', new T.BufferAttribute(new Uint8Array(data, i * 4, n), 1))
       i += Math.ceil(n / 4)
+    }
+    if (indices) {
       g.setIndex(new T.BufferAttribute(new Uint16Array(data, i * 4, indices), 1))
       i += Math.ceil(indices / 2)
     }

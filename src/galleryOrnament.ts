@@ -288,7 +288,8 @@ export function archRelief(
   const shoulder = half > 5 && (j === 1 || j === 5)
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
   const N = pattern.parameters.widthSegments
-  const tint = new T.BufferAttribute(new Uint8Array(p.count * 3), 3, true)
+  // As on the gallery panels, the fold shader and its target read color.x.
+  const tint = new T.BufferAttribute(new Uint8Array(p.count), 1, true)
   g.setAttribute('color', tint)
   const stride = g.parameters.widthSegments + 1
   for (let col = 0; col < stride; col++) {
@@ -355,7 +356,7 @@ export function archRelief(
       // The upright in A47154 has deeper shadow between the leaves.
       // Vary horizon occlusion in wall coordinates across the grid join.
       const ao = sample(pattern.attributes.color) ** (1 + 0.355 * upright)
-      tint.setXYZ(i, ao, ao, ao)
+      tint.setX(i, ao)
     }
   }
   if (shoulder && j === 1) {

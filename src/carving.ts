@@ -704,8 +704,11 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
       cut(114, 12, 7, 0, [x, y], [x + 9, y + dy], [x + 7, y + dy + 6], [x - 2, y + 6])
   }
   const geo = new T.PlaneGeometry(1, 1, nx, ny)
-  const pos = geo.attributes.position,
-    colors = []
+  const pos = geo.attributes.position
+  // Folded panels read only color.x, including through both transitions.
+  // Standalone scrolls and the repeating arch source still use RGB.
+  const channels = floral ? 3 : 1
+  const colors = new T.BufferAttribute(new Float32Array(pos.count * channels), channels)
   if (symmetric)
     for (let j = 0; j <= ny; j++)
       for (let i = 0; i < nx / 2; i++) depth[j * (nx + 1) + nx - i] = depth[j * (nx + 1) + i]
@@ -814,9 +817,10 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
     }
     const recess = repeat ? 0.246 : pointed ? 0.21 : floral ? 0.145 : 0.096
     const ao = (1 - recess * shade) * (repeat || pointed ? 1 : 0.76 + 0.24 * Math.min(1, edge * 0.33))
-    colors.push(ao, ao, ao)
+    if (floral) colors.setXYZ(i, ao, ao, ao)
+    else colors.setX(i, ao)
   }
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('color', colors)
   geo.computeVertexNormals()
   return geo
 }

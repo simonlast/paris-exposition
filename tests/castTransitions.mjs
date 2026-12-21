@@ -8,12 +8,24 @@ export function checkCastTransitions(scene) {
   const panels = []
   const cuts = new Map()
   const finish = new T.Color()
+  const checked = new Set()
   const matrix = new T.Matrix4(),
     scale = new T.Vector3()
   for (const mesh of scene.children) {
     const g = mesh.geometry
     if (!g?.attributes.collapse || !(mesh.layers.isEnabled(1) || mesh.layers.isEnabled(2))) continue
     const { position, collapse, target, normal, color } = g.attributes
+    assert.equal(color.itemSize, 1)
+    assert.equal(color.count, position.count)
+    if (!checked.has(mesh.material)) {
+      // Both fold inputs are scalar. Reverting to Three's RGB multiply
+      // would leave only the red component of the instance colour.
+      const shader = { ...T.ShaderLib.standard }
+      mesh.material.onBeforeCompile(shader)
+      assert.match(shader.vertexShader, /mix\(color\.x,target\.w,weight\)/)
+      assert.doesNotMatch(shader.vertexShader, /#include <color_vertex>/)
+      checked.add(mesh.material)
+    }
     if (position.count === 361 * 227) {
       const mirror = scene.children.find((m) => m !== mesh && m.instanceMatrix === mesh.instanceMatrix)
       const rows = (data, step) => {

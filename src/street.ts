@@ -2,7 +2,7 @@ import { herbstDisplay } from './herbstDisplay.ts'
 import { herbstShell, herbstZ } from './herbstShell.ts'
 import { herbstName } from './herbstName.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
-import { quayWindow, insetShop } from './quayWindow.ts'
+import { quayWindow, insetShop, quayInset, quayInsetShift } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
@@ -399,6 +399,8 @@ function block(
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
     const featured = side === 1 && !outer && z === acropoleZ
+    const river = outer && side === -1 && sign === 1
+    const westInset = river && index === 3
     const westAvenue = side === -1 && !outer && sign === 1
     const eastQuay = side === 1 && outer && sign === -1
     const shop = sign > 0 ? index : index - 2
@@ -409,6 +411,7 @@ function block(
     // put the next opening about half a metre south of its nominal centre.
     const southEast = side > 0 && sign > 0
     let shift = westAvenue ? shopShift(index) : 0
+    if (westInset) shift = quayInsetShift
     if (southEast && index < 2) shift = index === 0 ? 0.16 : -0.16
     if (southEast && !outer && index === 2) shift = herbstZ - z
     const offset = (dir * shift * 5.75) / width
@@ -450,7 +453,7 @@ function block(
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
     if (section < 3) {
-      const dx = paired ? pairOffset(sign, shop) : southEast ? -offset : 0
+      const dx = paired ? pairOffset(sign, shop) : southEast || westInset ? -offset : 0
       // In the short fields above GIMEL and on the quay the upper caps
       // and sweep remain full size. Only the tops of the paired loops survive.
       const cut = westCuts[section - 1]
@@ -505,7 +508,8 @@ function block(
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       // On the SE row extend the bronze into the lining and head.
       // Keep the clear edge at 1.7845 and the bottom at 0.219.
-      if (southEast) put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
+      if (southEast || (river && index >= 2 && index <= 5))
+        put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
       else put(cube, bronze, iron, i * 1.806, 1.929, -0.037, 0.043, 3.42, 0.115)
     }
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
@@ -515,16 +519,19 @@ function block(
     }
     const herbst = southEast && index === 2
     if (!herbst) room(3.72, 3.72, 0x443d36)
-    const river = outer && side === -1 && sign === 1
-    if (river && (index === 2 || index === 5)) quayWindow(put, m, cube, plane, index)
+    if (river && (index === 2 || index === 5))
+      quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
+    else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 2) {
-      quayWindow(put, m, cube, plane, index, glass)
+      quayWindow(put, m, cube, plane, index, glass, 'avenue')
       pleyelDisplay(put, m.pleyel, cube)
     } else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
-    else if (!herbst) put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
+    else if (!herbst)
+      put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     // Same lower edge at 3.5485. Cover the slot to the ceiling at 3.685.
-    if (southEast) put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
+    if (southEast || (river && index >= 2 && index <= 5))
+      put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     else put(cube, bronze, 0x2e2621, 0, 3.599, -0.038, 3.64, 0.101, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), herbstZ, -Math.PI / 2)

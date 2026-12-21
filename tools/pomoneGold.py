@@ -1490,7 +1490,7 @@ def east_salon():
     for low in (False, True):
         ox, oy = (2, 330) if low else (0, 0)
 
-        def line(path, w=1.5, p=164):
+        def line(path, w=1.5, p=164, ox=ox, oy=oy):
             pen([(x + ox, y + oy) for x, y in path], w, p)
 
         line([(1994, 1109), (2070, 1077), (2088, 1106)], 1.45, 165)
@@ -2054,6 +2054,126 @@ garden = garden_repeat()
 base.paste(garden.crop((32, 0, 192, 768)), (608, 0))
 base.paste(garden.crop((192, 0, 384, 768)), (0, 0))
 
+
+# Middle stair panels in 100 × 116 local units, horizontal then down.
+# Middle east is wider than the west. The warm and pale colours are estimates.
+def middle_east():
+    panel = Image.new("L", (100 * N, 116 * N), 128)
+    ink = ImageDraw.Draw(panel)
+
+    def pen(path, w=1.4, k=182):
+        ink.line(
+            [(round(x * N), round(y * N)) for x, y in path],
+            fill=k,
+            width=round(w * N),
+            joint="curve",
+        )
+
+    # Oblique above the smaller eye at (1876,830). The bright triangular
+    # margin on the right in one exposure is not a painted accent.
+    pen([(20, 58), (28, 57), (38, 54), (43, 52), (49, 51), (57, 46)], 1.5, 201)
+    pen([(32, 61), (36, 64.5), (39, 65.6), (43, 65), (50.8, 60.8)], 2.1, 219)
+    pen([(42.2, 51.9), (46.5, 51.3), (49.6, 50.6)], 2.7, 223)
+    # Two unequal scallops turn at (1872,867) and (1884,858).
+    pen([(29, 67), (30.3, 69), (33.4, 73)], 2.3, 212)
+    pen([(20, 74), (24, 76.3), (27, 76.6), (31, 75.5)], 2.1, 203)
+    pen([(32, 79), (35, 81), (40, 83), (44, 83), (47.6, 81.6), (50, 78)], 2.5, 237)
+    pen([(48, 71), (50, 73.2), (53, 73.7), (57, 72), (60.5, 70)], 2.25, 219)
+    # Broken descent. Five stronger lengths with varying intervals in the
+    # plates, then a thin returning line under a shorter parallel stitch.
+    pen([(50, 30), (71.4, 75), (78, 72.8), (87, 67)], 1.5, 183)
+    for x, y, half, strength in [
+        (53.6, 37, 2.6, 211),
+        (57.4, 45.8, 2, 235),
+        (62.4, 55.4, 2.5, 231),
+        (66.2, 64, 1.8, 214),
+        (70.4, 72.4, 2.7, 241),
+    ]:
+        pen([(x - half * 0.48, y - half), (x + half * 0.48, y + half)], 3.25, strength)
+    pen([(76.5, 63.2), (80.3, 66.5)], 2.6, 218)
+    return panel.resize((100, 116), Image.Resampling.LANCZOS)
+
+
+def middle_west():
+    # October 52/53. Opposite to the lower row of dark dashes, the
+    # elbows near (772,891) turn pale against a dark diagonal.
+    panel = Image.new("L", (100 * N, 116 * N), 128)
+    ink = ImageDraw.Draw(panel)
+
+    def pen(path, w, k):
+        ink.line(
+            [vertex(x, y) for x, y in path], fill=k, width=round(w * N), joint="curve"
+        )
+
+    pen(
+        [(23.3, 71), (26.1, 77), (30.2, 76), (41.9, 68.5), (51.2, 63.7), (60.5, 57.3)],
+        2.1,
+        225,
+    )
+    pen([(24, 73), (26, 77), (29, 77)], 2.4, 247)
+    pen(
+        [(60.5, 57.3), (62, 60), (64.3, 65.5), (71.2, 75.4), (76.2, 85.6), (81, 97)],
+        2.5,
+        193,
+    )
+    pen([(64, 57.2), (70, 53.8), (78, 49.5), (87, 43.8), (91.5, 41)], 2.0, 186)
+    pen([(43, 61.5), (51, 54), (55, 52)], 1.6, 174)
+    pen([(26.1, 68.4), (28, 73), (31.2, 71)], 2.3, 54)
+    pen([(33, 66.3), (37.6, 65.8), (41.9, 59.2), (47.7, 59.9), (50.5, 59.6)], 3.3, 28)
+    pen([(51.3, 58.2), (53.5, 49.4), (56, 47.1), (61, 47.8)], 3.4, 35)
+    pen(
+        [
+            (64.2, 45.5),
+            (67.6, 47.1),
+            (70.2, 42.8),
+            (73.1, 36),
+            (75.6, 35.6),
+            (80.6, 38.3),
+            (84, 36.8),
+            (83.6, 32.3),
+        ],
+        4.15,
+        8,
+    )
+    pen([(63.3, 55.4), (65, 60.7)], 2.85, 20)
+    pen([(70, 67.3), (73, 72)], 2.4, 75)
+    pen([(76.8, 76), (79.5, 81.3)], 2.7, 52)
+    pen([(81.5, 86), (84.4, 90.6)], 2.3, 36)
+    pen([(85.5, 93), (88, 95.3)], 2.2, 72)
+    return panel.resize((100, 116), Image.Resampling.LANCZOS)
+
+
+def upper_east():
+    # A47152S and A47153S. Descending stroke near (1857,695), short
+    # lower return and two strokes to the right. The rest is unresolved.
+    panel = Image.new("L", (100 * N, 116 * N), 128)
+    ink = ImageDraw.Draw(panel)
+
+    def pen(path, width, value):
+        ink.line(
+            [vertex(x, y) for x, y in path],
+            fill=value,
+            width=round(N * width),
+            joint="curve",
+        )
+
+    pen([(22.6, 34), (25, 38), (28, 43), (30, 49.5), (33, 56.4)], 2.55, 204)
+    pen([(28, 43), (29, 46.8)], 2.8, 220)
+    pen([(33, 56.4), (35.5, 58.5), (40, 57.3), (42, 56.7)], 2.25, 208)
+    pen([(37.5, 51.5), (43.5, 50.5), (46, 46), (49, 38.4)], 2.05, 189)
+    pen([(67.8, 40), (72, 40.8), (78.8, 39.6)], 1.9, 194)
+    pen([(57.5, 54), (62, 53), (70, 51), (78, 47.4), (87, 45.5)], 1.95, 195)
+    return panel.resize((100, 116), Image.Resampling.LANCZOS)
+
+
+# Reserve a 16 texel neutral border around the signed stair paintings.
+for u, v, panel in [
+    (316, 76, middle_west()),
+    (460, 76, middle_east()),
+    (316, 532, upper_east()),
+]:
+    base.paste(128, (u - 16, v - 16, u + 116, v + 132))
+    base.paste(panel, (u, v))
 
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/pomoneGold.png", optimize=True)

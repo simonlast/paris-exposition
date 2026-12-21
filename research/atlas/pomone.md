@@ -185,3 +185,7 @@ In June, both A45587S and A45588S show a diagonal change in value on the garden 
 At the inner west bevel compare the darker strokes just below the cap, from (721,987) to (759,977) on A47152S. The [four marks and the interrupted curl](../reviews/M81-paint.md) use pigment on the plaster. Inspect the spaces between them and the untouched lower fan. The final upturn is faint and its shape is uncertain. The very pale mark on the next tier near (790,878) needs a separate tracing.
 
 In the eastern high glass the folds cross a patch of light in [both plates](../reviews/M81-window.md). The light may come through the hall from a high window opposite. That hypothesis predicts a different bright region along the walk. The new optical model leaves the visible lead and the reflected street independent. The interior framing and the high soffit are estimates.
+
+### Three short stair faces
+
+The [paired October measurements](../reviews/M82.md#pomone) distinguish the pale west zigzag, a darker scalloped group opposite and a broken hook on the tier above it. These marks sit on the plaster. Nothing in either view requires a metal strip or a separate casting. See the [west](../../public/photos/full/A47152S.jpg) at (772,891), east near (1876,831) and upper turn at (1865,718). Check the same regions in [A47153S](../../public/photos/full/A47153S.jpg). The photographs constrain contrast more securely than pigment. Retain the step and separate trim at each change of plane. The dark band near the foot of the top panel still needs explanation.

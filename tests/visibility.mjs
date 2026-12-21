@@ -115,6 +115,8 @@ try {
     { x: -81, y: 7, z: 0.75, yaw: 74, pitch: -8 },
     ...[-125, -103, 108].map((x) => ({ x, y: 7, z: 10, yaw: x < 0 ? 92 : -95, pitch: -8 })),
     { x: -88, y: 7, z: 11, yaw: 92, pitch: -8 },
+    { x: -160, y: 5, z: -44, yaw: 111, pitch: -7 },
+    { x: 135, y: 9, z: -28, yaw: -116, pitch: -3 },
     { x: 11.25, y: 1.72, z: -3.7, yaw: 24, pitch: 17 },
     { x: 6.76, y: 1.72, z: 6.42, yaw: 24, pitch: 17 },
     // First, middle and last high-relief instances and the return.

@@ -115,7 +115,8 @@ export function quayWindow(
   cube: T.BufferGeometry,
   plane: T.BufferGeometry,
   index: 2 | 5,
-  avenueGlass?: T.Material,
+  glazing: T.Material,
+  facing: 'avenue' | 'river',
 ) {
   const dark = 0x443b30,
     pale = 0xd9cfbb
@@ -123,19 +124,19 @@ export function quayWindow(
   const bottom = sign ? 2.44 : 2.694
   const top = sign ? 3.41 : 3.47
   const glass = (a: number, b: number) =>
-    put(plane, avenueGlass ?? m.secondaryGlass, 0xffffff, 0, (a + b) / 2, 0.01, 3.61, b - a, 1)
+    put(plane, glazing, 0xffffff, 0, (a + b) / 2, 0.01, 3.61, b - a, 1)
   glass(0.241, bottom)
   put(cube, m.bronze, dark, 0, bottom, -0.017, 3.614, 0.041, 0.102)
   put(cube, m.bronze, dark, 0, (3.58 + top) / 2, -0.036, 3.604, 3.58 - top, 0.122)
   // The two river photographs locate the subdivision to the viewer's
   // left. EALP 1-67 confirms the Maciet door on the right inside the avenue.
-  const post = avenueGlass ? 0.915 : sign ? -1.005 : -0.252
+  const post = facing === 'avenue' ? 0.915 : sign ? -1.005 : -0.252
   put(cube, m.stone, pale, post, (bottom + 0.393) / 2, -0.004, 0.066, bottom - 0.393, 0.064)
   if (sign) {
     put(
       cube,
       m.stone,
-      avenueGlass ? 0xa69982 : pale,
+      facing === 'avenue' ? 0xa69982 : pale,
       0,
       (bottom + top) / 2,
       -0.024,
@@ -146,7 +147,7 @@ export function quayWindow(
     put(
       lettering,
       m.stone,
-      avenueGlass ? 0xfffaec : 0x66584a,
+      facing === 'avenue' ? 0xfffaec : 0x66584a,
       0,
       top,
       0.023,
@@ -154,7 +155,7 @@ export function quayWindow(
       (top - bottom) / 302,
       0.0032,
     )
-    if (avenueGlass) pleyelDoor(put, m, cube)
+    if (facing === 'avenue') pleyelDoor(put, m, cube)
   } else {
     // Rol x5705–6000, three thin verticals across four lights. The May
     // exposure has a pale strip at the same level. No name is resolved.
@@ -321,4 +322,25 @@ export function insetShop(
   board(-0.659, 0.444, 2.421, 3.391, 0xcbc1ae, 0.029, 0.032)
   board(-0.608, 0.393, 2.459, 3.353, 0x756458, 0.043, 0.018)
   board(-0.389, 0.201, 2.48, 2.51, 0x948372, 0.055, 0.012)
+}
+
+// S4 seen from the river. A73764X x1012–1093 places the axis at Z29.52 m.
+// The A.P. postcard confirms a pale head and a dark square, no readable name.
+// Keep the avenue door and the river lights independent.
+export const quayInsetShift = -0.74
+export function quayInset(
+  put: Put,
+  m: Finishes,
+  cube: T.BufferGeometry,
+  plane: T.BufferGeometry,
+  riverGlass: T.Material,
+) {
+  const pale = 0xd9cfbb
+  put(cube, m.stone, pale, 0, 2.856, -0.03, 3.604, 1.416, 0.088)
+  put(cube, m.stone, 0xbcae99, 0, 2.97, 0.017, 1.128, 1.04, 0.03)
+  put(cube, m.stone, 0x685a4a, 0, 2.97, 0.037, 1.036, 0.964, 0.018)
+  for (const side of [-1, 1]) put(cube, m.stone, pale, side * 1.691, 1.276, -0.03, 0.222, 1.744, 0.088)
+  put(plane, riverGlass, 0xffffff, 0, 1.276, 0.01, 3.172, 1.752, 1)
+  for (const x of [-0.94, 0, 0.94]) put(cube, m.stone, pale, x, 1.276, -0.004, 0.072, 1.752, 0.056)
+  put(cube, m.stone, pale, 0, 1.54, 0.009, 3.18, 0.041, 0.05)
 }

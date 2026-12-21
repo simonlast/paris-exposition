@@ -21,3 +21,7 @@ The card below the near corner of the [museum photograph](https://dr.madparis.fr
 [René Herbst in two reflections](../bridge-survey/herbst/README.md) identifies a likely shop axis near Z +21.2 m on the avenue face opposite Pleyel. The existing masonry occupies that space. Keep the reversed characters as ray controls for the southeast row. Use the direct photograph to identify the real sign and display. Colour, polarity, exact aperture width, and the adjoining shop remain uncertain.
 
 Across the street, [Herbst](herbst.md) provides a check on the window plane. The strokes reflected in the print constrain relative position. Their apparent spacing depends on the assumed aperture width and recess on both sides. See the [sensitivity check](../bridge-survey/herbst/plate37.md#sensitivity-and-limits).
+
+### River opening immediately south of Pleyel
+
+The [May elevation, April installation and A.P. postcard](../reviews/M82.md#western-quay) place a pale surround and a small dark panel beside Pleyel. April constrains the frame before completion. The summer reconstruction follows the occupied May state. The lower sections are partly hidden behind the rail. The [reflection in the Dumas glass](../bridge-survey/dumas/README.md) suggests a photographer’s name farther south. Its exact location depends on the angle of the glass. Keep the plaque unnamed.

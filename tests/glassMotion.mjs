@@ -181,6 +181,7 @@ try {
       [['fold', 747, 511, 135, 225], ...(reflectionOnly ? [['mantle', 656, 511, 185, 146]] : [])],
     ],
     ['east', 18.6, -17.32, -90, [['outer', 555, 360, 118, 180]]],
+    ['west', -17.42, 29.52, 90, [['quay', 541, 381, 146, 96]]],
     [
       'street',
       4,
@@ -266,7 +267,7 @@ try {
   }
   const regions = reflectionOnly
     ? ['left chair', 'right chair', 'mantle']
-    : ['flat', 'outer', 'rear', 'bow', 'transom', 'entrance', 'sidelight']
+    : ['flat', 'outer', 'quay', 'rear', 'bow', 'transom', 'entrance', 'sidelight']
   for (const name of [...regions, 'left door', 'right door', 'left kerb', 'right kerb', 'fold'])
     assert.ok(
       rows.some((r) => r.name === name && r.step === 'strafe' && r.mean > 0),

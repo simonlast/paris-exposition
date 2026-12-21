@@ -551,9 +551,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, 10 signed stair bevel, -1 east bevel, -2 breast.
       vStairFace=0.;
-      if(cladding.z== -6.) {
+      if(cladding.z== -7. || cladding.z== -8.) {
+        // All three short bevels face local +X. Only that plane changes.
+        vPanel.w=abs(normal.y)<.01?.45:0.;
+        if(normal.x>.5) {
+          vStairFace=10.;
+          vec2 texel=vec2(cladding.w,cladding.z== -8.?532.:76.)+vec2(100.,116.)*(.5-position.zy);
+          vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,cladding.y);
+        }
+      } else if(cladding.z== -6.) {
         // Outer west stair cheek. The return and hidden faces keep the
         // neighbouring phase. Its visible fold occupies a strip of G.
         vPanel.w=abs(normal.y)<.01?cladding.y:0.;
@@ -714,6 +722,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         if(vStairFace>6.5 && abs(vPanel.x)<1.70 && abs(vPanel.y-4.42)<.20)
           field=max(0.,field);
       }
+      else if(vStairFace>9.5) field=(paint.b*255.-128.)/127.;
       else if(vStairFace>7.5) field=high?0.:(cheek?.74*paint.b:paint.r);
       else if(vStairFace>3.5) field=paint.g;
       else if(vStairFace>2.5) field=-paint.g;
@@ -725,7 +734,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // The lower eastern course has its own hatch under the stepped
         // line, with no repeat of the four dots above.
         bool lowerEast=vPanel.y<3.5;
-        field=lowerEast?accent:max(paint.b,useAccent?accent:0.);
+        // Retain the saw omission (rows 280–398) in B and read the
+        // matching R elsewhere, clear of rows 60–207 and 516–663.
+        bool sawBand=vPanel.y>=4.1 && vPanel.y<=5.;
+        float repeatField=sawBand?paint.b:paint.r;
+        field=lowerEast?accent:max(repeatField,useAccent?accent:0.);
       }
       // In both October exposures the strokes on the stair towers
       // vary less than the first ink drawing. Retain the faint diagonals
@@ -837,7 +850,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     eastTurn = -3,
     breast = -4,
     westDots = -5,
-    westOuter = -6
+    westOuter = -6,
+    middleBevel = -7,
+    upperEast = -8
   function tile(
     x: number,
     y: number,
@@ -1704,6 +1719,24 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             tile(pivot, y, z, w, top - y, d, -0.07 + adjust, 0.79, 3.114, -0.173, angle)
           } else if (lower && s < 0 && side > 0) {
             tile(pivot, y, z, w, top - y, d, 0.51 + adjust, 0.59, westOuter, 0.82, angle)
+          } else if (top === topLanding && side === s) {
+            // Inner west and outer east, keeping their different bevel lengths.
+            const phase = s < 0 ? 1.27216 : 0.68 + adjust
+            tile(
+              pivot,
+              y,
+              z,
+              w,
+              top - y,
+              d,
+              phase,
+              s < 0 ? 0.54 : 0.5,
+              middleBevel,
+              s < 0 ? 316 : 460,
+              angle,
+            )
+          } else if (foot === topLanding && s > 0 && side > 0) {
+            tile(pivot, y, z, w, top - y, d, 0.68 + adjust, 0.45, upperEast, 316, angle)
           } else if (foot === topLanding && s < 0 && side < 0) {
             // A47152S/53S. The pale diagonal belongs to this face alone.
             tile(x * s + a, y, z, 0.96, top - y, 0.96, 1.27216, 0.45, westDots, 0.94, 45)

@@ -1441,7 +1441,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         const stair =
           side || diagonal || lowerEast
             ? 2 * (255 - data[k + 3])
-            : Math.max(data[k + 2], upper ? extra : 0)
+            : Math.max(data[k + (east && (ySheet > 5 || ySheet < 4.1) ? 0 : 2)], upper ? extra : 0)
         const pigment = ((data[k + 1] - 128) * 255) / 127
         peak = Math.max(peak, breast ? pigment : turn || east ? stair : data[k])
       }
@@ -1537,6 +1537,81 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
       assert.equal(outer, offset < 0, 'tower outline at ' + [x, y, offset])
     }
   }
+  // Check the chart directions on the three real
+  // first-hit faces, including a light elbow and a dark stitch.
+  function stairPanel(x, y, left, row = 76) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit.object === wall && hit.face.normal.x > 0.99)
+    assert.equal(attr.getZ(hit.instanceId), row === 76 ? -7 : -8)
+    assert.equal(attr.getW(hit.instanceId), left)
+    wall.getMatrixAt(hit.instanceId, matrix)
+    const p = hall.worldToLocal(hit.point).applyMatrix4(matrix.invert())
+    const u = Math.floor(100 * (0.5 - p.z)),
+      v = Math.floor(116 * (0.5 - p.y))
+    return [u, v, data[4 * ((v + row) * width + left + u) + 2]]
+  }
+  for (const [x, y, left, row, u, v] of [
+    [772, 891, 316, 76, 37, 64],
+    [1885, 840, 460, 76, 52, 58],
+    [1860, 702, 316, 532, 27, 43],
+  ]) {
+    assert.deepEqual(stairPanel(x, y, left, row).slice(0, 2), [u, v])
+    assert.ok(stairPanel(x + 6, y, left, row)[0] > u + 4 && stairPanel(x, y + 6, left, row)[1] > v + 3)
+    for (let i = -16; i < 116; i++)
+      for (let j = -16; j < 132; j++)
+        if (i < 0 || i >= 100 || j < 0 || j >= 116)
+          assert.equal(data[4 * ((j + row) * width + left + i) + 2], 128, 'stair bevel gutter')
+  }
+  assert.ok(stairPanel(772, 891, 316)[2] < 80)
+  assert.ok(stairPanel(772, 897, 316)[2] > 170)
+  for (const [x, y] of [
+    [1876, 831],
+    [1870, 846],
+    [1873, 868],
+    [1885, 857],
+    [1890, 825],
+    [1895, 837],
+    [1903, 858],
+  ]) {
+    const peak = Math.max(...[-1, 0, 1].map((d) => stairPanel(x, y + d, 460)[2]))
+    assert.ok(peak > 180, 'missing stroke at ' + [x, y])
+  }
+  for (const [x, y] of [
+    [1875, 840],
+    [1888, 848],
+    [1879, 824],
+    [1906, 846],
+  ])
+    assert.ok(Math.abs(stairPanel(x, y, 460)[2] - 128) < 8, 'expected bare field at ' + [x, y])
+  for (const [x, y] of [
+    [1857, 695],
+    [1861, 706],
+    [1865, 718],
+    [1872, 720],
+    [1876, 713],
+    [1904, 706],
+    [1894, 719],
+  ]) {
+    const peak = Math.max(...[-1, 0, 1].map((d) => stairPanel(x, y + d, 316, 532)[2]))
+    assert.ok(peak > 165, 'upper east stroke at ' + [x, y])
+  }
+  for (const [x, y] of [
+    [1854, 731],
+    [1885, 695],
+    [1868, 697],
+    [1900, 738],
+    [1880, 732],
+  ])
+    assert.ok(Math.abs(stairPanel(x, y, 316, 532)[2] - 128) < 8, 'upper east gap at ' + [x, y])
+  // The lower east stair switches R/B at rows 230 and 465. Both
+  // filtered transitions stay clear of the saw and new panels.
+  for (const edge of [230, 465])
+    for (let j = edge - 16; j <= edge + 16; j++)
+      for (let i = 285; i < 530; i++) {
+        const k = 4 * (j * width + i)
+        assert.equal(data[k], data[k + 2])
+      }
   // The upper west marks occupy a single bevel. Project into its
   // local box, including the gaps where the generic dark fan used to be.
   assert.equal(

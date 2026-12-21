@@ -1,4 +1,4 @@
-import { staticBatches } from './staticBatches.ts'
+import { shareBacking, staticBatches } from './staticBatches.ts'
 import * as T from 'three'
 import { shopOccluders } from './occluders.ts'
 
@@ -195,6 +195,7 @@ export function detailSet(scene: T.Scene) {
     other.receiveShadow = true
     other.layers.set(layer)
     bounds(other)
+    shareBacking(mesh, other)
     scene.add(other)
     const scale = new T.Vector3(),
       matrix = new T.Matrix4()

@@ -51,7 +51,9 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   const scene = new T.Scene()
   street(scene, await streetMaterials(Promise.resolve(linaStock)))
   scene.updateMatrixWorld()
-  const panels = scene.children.filter((mesh) => supports.has(mesh))
+  const backed = scene.children.filter((mesh) => supports.has(mesh))
+  const panels = backed.filter((mesh) => mesh.castShadow)
+  assert.equal(backed.length, 2 * panels.length)
   const walls = scene.children.filter(
     (o) => o.geometry?.type === 'ExtrudeGeometry' && o.material.depthWrite && !o.material.transparent,
   )
@@ -63,6 +65,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
     const frame = inverse.clone().invert()
     const coarse = scene.children.find((o) => o !== mesh && o.instanceMatrix === mesh.instanceMatrix)
     assert.ok(coarse)
+    assert.equal(supports.get(coarse), support)
     if (Number.isFinite(mesh.geometry.drawRange.count)) cut++
     const matrix = new T.Matrix4()
     mesh.getMatrixAt(0, matrix)
@@ -76,8 +79,10 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
           const p = new T.Vector3(x, y, side === 1 ? 0 : wall.min.z).applyMatrix4(frame)
           const dir = new T.Vector3(0, 0, -side).transformDirection(frame)
           const ray = new T.Raycaster(p.addScaledVector(dir, -0.25), dir, 0.2499, 0.2501)
-          ray.layers.mask = mesh.layers.mask
-          assert.ok(ray.intersectObjects(walls, false).length)
+          for (const panel of [mesh, coarse]) {
+            ray.layers.mask = panel.layers.mask
+            assert.ok(ray.intersectObjects(walls, false).length)
+          }
         }
       }
     const c = new T.PerspectiveCamera(55, 1.3, 0.12, 100)

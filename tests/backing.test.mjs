@@ -1,7 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { registerBacking, renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
+import {
+  registerBacking,
+  renderStatic,
+  shareBacking,
+  staticBatches,
+} from '../src/renderer/staticBatches.ts'
+import { reflectCamera, waterLevel } from '../src/renderer/riverCamera.ts'
 import { shopOccluders } from '../src/renderer/occluders.ts'
 
 function fixture(angle = 0) {
@@ -46,5 +52,53 @@ test('only a complete projection inside the backing can hide a fixed relief', ()
     }
     assert.equal(visible(0, 0, -7, { mirror: true }), true)
     assert.equal(visible(0, 0, -7, { shadow: true }), true)
+  }
+})
+
+test('river relief rejection needs a complete backing above the reflected near plane', () => {
+  for (const height of [5, waterLevel + 1]) {
+    const frame = new T.Matrix4().makeTranslation(80, height, 0)
+    const wall = new T.Box3(new T.Vector3(-2.85, -1.14, -0.74), new T.Vector3(2.85, 1.14, -0.003))
+    const source = new T.InstancedMesh(new T.PlaneGeometry(2, 1.6), new T.MeshBasicMaterial(), 1)
+    source.setMatrixAt(0, frame.clone().multiply(new T.Matrix4().makeTranslation(0, 0, 0.06)))
+    registerBacking(source, frame, wall)
+    const coarse = new T.InstancedMesh(source.geometry, source.material, 1)
+    assert.throws(() => shareBacking(source, coarse), /Incompatible/)
+    coarse.instanceMatrix = source.instanceMatrix
+    shareBacking(source, coarse)
+    coarse.layers.set(4)
+    const scene = new T.Scene()
+    scene.add(coarse)
+    scene.updateMatrixWorld()
+    staticBatches()(coarse)
+    function visible(z, { shadow = false, both = true } = {}) {
+      const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+      const mirror = new T.PerspectiveCamera()
+      eye.rotation.order = 'YXZ'
+      eye.position.set(80, 7, z)
+      eye.lookAt(80, 2 * waterLevel - height, 0.06)
+      eye.updateMatrixWorld()
+      assert.ok(reflectCamera(eye, mirror))
+      mirror.layers.enable(4)
+      if (both) mirror.layers.enable(5)
+      let drawn
+      renderStatic(
+        {
+          shadowMap: { needsUpdate: shadow, autoUpdate: false },
+          render() {
+            drawn = coarse.visible
+          },
+        },
+        scene,
+        mirror,
+      )
+      assert.equal(coarse.visible, true)
+      return drawn
+    }
+    assert.equal(visible(-100), height === waterLevel + 1)
+    assert.equal(visible(100), true, 'front')
+    assert.equal(visible(-1), true, 'visible under the edge')
+    assert.equal(visible(-100, { shadow: true }), true)
+    assert.equal(visible(-100, { both: false }), true)
   }
 })

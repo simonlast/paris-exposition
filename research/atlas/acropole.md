@@ -43,3 +43,7 @@ The [casting study](../acropole-relief.md) identifies four triangular caps plus 
 The [recurring panels](../acropole-relief.md) share one casting across the rows, cropped at the lower bays. Compare the [October cases](../acropole.md#lacropole--the-projecting-centre-case) with the Moreau print before inferring any subject for the pale folded form.
 
 [Two seats behind the wire](../reviews/M79-room.md) · [Reflected ground](../reviews/M79-glass.md). October constrains the backs more tightly than the legs. The second print does not resolve their common depth.
+
+### Right initial
+
+The two doors have different curves. The [right crest study](../reviews/M82.md#lacropole) uses the upper bend and the downward hook at native x970 on [A47195](../../public/photos/full/A47195.jpg). The stem overlaps a dark interior object from the centre of the street. Keep a frontal and a slightly offset inspection of the same wire.

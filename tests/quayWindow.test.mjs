@@ -4,7 +4,7 @@ import * as T from 'three'
 import { lens } from '../tools/lens.mjs'
 import { deck, galleryAt } from '../src/model.ts'
 import { shopShift } from '../src/awning.ts'
-import { insetShop, quayWindow } from '../src/quayWindow.ts'
+import { insetShop, quayWindow, quayInset, quayInsetShift } from '../src/quayWindow.ts'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
@@ -22,7 +22,11 @@ function windowAt(index, avenue = false) {
     z = piers[pair] + w * (0.5 + (index % 2))
   const frame = new T.Matrix4()
     .makeRotationY(avenue ? Math.PI / 2 : -Math.PI / 2)
-    .setPosition(avenue ? -8.5 : -14, deck(0, z), avenue ? z + shopShift(index) : z)
+    .setPosition(
+      avenue ? -8.5 : -14,
+      deck(0, z),
+      z + (avenue ? shopShift(index) : index === 3 ? quayInsetShift : 0),
+    )
     .scale(new T.Vector3(w / 5.75, 1, 1))
   const put = (shape, material, _, x, y, d, a, b, c) => {
     const obj = new T.Mesh(shape, material)
@@ -31,8 +35,9 @@ function windowAt(index, avenue = false) {
     obj.updateMatrixWorld()
     parts.push(obj)
   }
-  if (index === 3) insetShop(put, m, cube, plane, m.secondaryGlass)
-  else quayWindow(put, m, cube, plane, index, avenue ? m.secondaryGlass : undefined)
+  if (index === 3 && !avenue) quayInset(put, m, cube, plane, m.secondaryGlass)
+  else if (index === 3) insetShop(put, m, cube, plane, m.secondaryGlass)
+  else quayWindow(put, m, cube, plane, index, m.secondaryGlass, avenue ? 'avenue' : 'river')
   const ray = new T.Raycaster()
   const surface = (x, y) => {
     ray.set(new T.Vector3(x, y, 1), new T.Vector3(0, 0, -1))
@@ -202,4 +207,43 @@ test('EALP 1-67 · S4 divided glazing, rounded doorway and cut position in Léon
       dy = 950 * (1 - q.y) - v
     assert.ok(Math.abs(dx) < 9 && Math.abs(dy) < 4, [u, v, dx, dy])
   }
+})
+
+test('S4 quay · framed plaque and four lights registered on the May elevation', () => {
+  const { surface, frame } = windowAt(3)
+  const panel = surface(0, 2.97).object
+  assert.equal(panel.material, m.stone)
+  const pane = surface(0.45, 1.75).point.z
+  for (const [x, y] of [
+    [1.6, 1.75],
+    [-1.6, 1.75],
+    [0.45, 2.17],
+  ]) {
+    assert.ok(surface(x, y).point.z - pane > 0.003, 'glass must sit behind the stone rebate')
+  }
+  for (const x of [-1.67, -0.54, 0.54, 1.67]) assert.equal(surface(x, 2.97).object.material, m.stone)
+  for (const x of [-1.25, -0.45, 0.45, 1.25]) {
+    for (const y of [1.28, 1.75]) assert.equal(surface(x, y).object.material, m.secondaryGlass)
+    assert.equal(surface(x, 1.54).object.material, m.stone)
+  }
+  for (const x of [-1.65, -0.94, 0, 0.94, 1.65]) assert.equal(surface(x, 1.76).object.material, m.stone)
+  const camera = lens('A73764X')
+  const pick = (p, u, v) => {
+    p.applyMatrix4(frame).project(camera)
+    assert.ok(Math.hypot(1280 * (1 + p.x) - u, 949.5 * (1 - p.y) - v) < 2.5, [u, v])
+  }
+  for (const side of [-1, 1]) {
+    pick(
+      new T.Vector3(side * 0.5, side * 0.5, 0.5).applyMatrix4(panel.matrixWorld),
+      side < 0 ? 1042 : 1063,
+      side < 0 ? 901 : 879,
+    )
+    const opening = surface(side * 1.25, 1.75).object
+    pick(
+      new T.Vector3(side * 0.5, 0.5, 0).applyMatrix4(opening.matrixWorld),
+      side < 0 ? 1020 : 1085,
+      909,
+    )
+  }
+  pick(surface(-0.24, 1.54).point, 1048, 923)
 })

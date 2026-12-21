@@ -7,6 +7,16 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  middleWest: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,10,0.308,0.464',
+  highEastPaint: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,10,0.735,0.383',
+  middleEast: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,10,0.735,0.442',
+  tierWalk: '0,25.94,99.61,1.62,106,24,0,52,explore',
+  tierAcross: '0,17.45,106.68,1.62,110,19,0,52,explore',
+  s4May: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,10,0.411,0.475',
+  s4Quay: '0,-17.42,29.52,1.62,90,16,0,-1,explore',
+  s4North: '0,-16.72,27.3,1.62,132,15,0,-1,explore',
+  s4South: '0,-16.72,31.8,1.62,48,15,0,-1,explore',
+  s4Seine: '0,-36.4,30.94,4.62,86,1,1,-1,explore',
   herbstFront: '0,2.7947,21.1309,1.62,89.51,5,0,-1,explore',
   herbstLeft: '0,3.28,18.05,1.62,116,7,0,-1,explore',
   herbstInside: '0,7.52,21.06,1.62,90,-13,0,-1,explore',

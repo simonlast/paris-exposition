@@ -160,6 +160,19 @@ export function registerBacking(
     throw Error('Relief outside its support')
   supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame) })
 }
+// The reduced grid reuses the same folded vertices and the same row cuts.
+// Both cuts are enclosed by the full relief's support-space bounds.
+export function shareBacking(source: T.InstancedMesh, mirror: T.InstancedMesh) {
+  const backing = supports.get(source)
+  if (!backing) return
+  if (
+    mirror.count !== 1 ||
+    source.instanceMatrix !== mirror.instanceMatrix ||
+    source.geometry.attributes.position !== mirror.geometry.attributes.position
+  )
+    throw Error('Incompatible reflected relief')
+  supports.set(mirror, backing)
+}
 function containsXY(wall: T.Box3, face: T.Box3, eye = face.min, t = 0) {
   const { lerp } = T.MathUtils
   return (
@@ -235,6 +248,9 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // The same opaque linings that trim shop interiors can hide a
       // complete fixed batch. Mirrors do not share the eye's blockers.
       const walls = eyeOccluders(scene, camera, view)
+      // Both rows render their opaque supports in the river. Use the
+      // reflected near plane on the water, never the eye's clipping plane.
+      const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
       for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
@@ -246,7 +262,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         }
         if (
           !view.intersectsBox(bounds) ||
-          (walls && backing && covered(backing, camera, view.planes[5])) ||
+          (backings && backing && covered(backing, camera, view.planes[5])) ||
           (walls && walls.hidden(bounds)) ||
           (water && deckHidesBox(camera.position, bounds)) ||
           (visible && !visible(bounds))
