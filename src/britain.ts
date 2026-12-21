@@ -1,5 +1,5 @@
-import { bays } from './britishSide.ts'
-import { portal } from './britishPortal.ts'
+import { bays, fountainSill } from './britishSide.ts'
+import { lobby, portal } from './britishPortal.ts'
 import { clippedCrown } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
 import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
@@ -227,8 +227,8 @@ export function britishPlanting(scene: T.Scene, material: T.MeshStandardMaterial
 
 function entrance() {
   britishArms()
-  // Five steps run back into the reveal up to the door sill.
-  for (let i = 0; i < 5; i++)
+  // The fifth tread meets the inset floor in hallBase.
+  for (let i = 0; i < 4; i++)
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)
   for (const s of both) {
     box(3.155 * s, 0, -0.9, 1.69, 12.47, 1.8, plaster)
@@ -254,6 +254,37 @@ function entrance() {
   portal()
 }
 
+// One exposed surface at the 1 m datum. The former hall slabs and top
+// step extended through the dark finish, causing flicker at the doorway.
+function hallBase(radius: number) {
+  const { front, rear, half, finish } = lobby
+  const back = -10.5 - radius
+  const stepBack = -1.8
+  const jamb = 3.155 - 1.7 / 2
+  const slab = (left: number, right: number, a: number, b: number, h = 1) =>
+    box((left + right) / 2, 0, (a + b) / 2, right - left, h, b - a, base)
+
+  slab(-2.35, 2.35, 0.02, 0.35)
+  slab(-jamb, jamb, front, 0.02)
+  slab(-half, half, back, rear)
+  slab(-half, half, rear, front, 1 - finish)
+  box(0, 1 - finish, (rear + front) / 2, 2 * half, finish, front - rear, 0x564537)
+  slab(-jamb, -half, stepBack, front)
+  slab(half, jamb, stepBack, front)
+  slab(-6.2, -half, back, stepBack)
+  slab(half, 6.2, back, stepBack)
+
+  // The south return carries a flush ceramic sill under the fountain.
+  const { centre, half: span, plane, inset } = fountainSill
+  const outer = 6.2 + radius
+  const inner = plane - inset
+  slab(6.2, outer, -10.5, -3.1)
+  slab(-outer, -6.2, -10.5, centre - span)
+  slab(-outer, -6.2, centre + span, -3.1)
+  slab(-outer, -inner, centre - span, centre + span, 0.97)
+  slab(-inner, -6.2, centre - span, centre + span)
+}
+
 function hall() {
   // Rounded shoulders of the 15 by 10 metre entrance hall.
   for (const [y, h, r, c] of [
@@ -262,7 +293,8 @@ function hall() {
     [11.49, 0.13, 1.39, trim],
   ]) {
     // Open the hall behind the door down to the measured sill.
-    if (y === 1) {
+    if (y === 0) hallBase(r)
+    else if (y === 1) {
       for (const [w, d] of [
         [12.4, 7.4 + 2 * r],
         [12.4 + 2 * r, 7.4],

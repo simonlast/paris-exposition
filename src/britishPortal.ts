@@ -159,6 +159,20 @@ function grille(m: Map<number, Mold>) {
       b ? 0.013 : 0.024,
     )
   }
+  // The bottom tooth on each side continues the zigzag behind the cap.
+  for (const s of both) {
+    const tip = (i: number) => V(s * [1.523, 1.232, 1.49][i], 6.18 - 0.156 * i, -1.182)
+    lit.span(2, (i) => [tip(i), V(1.12 * s, 6.18 - 0.156 * i, -1.18)], s > 0)
+    edge.cord(path(2, tip), 0.014)
+    pale.line(
+      [
+        [s * 1.08, 6.18, -1.19],
+        [s * 1.08, 5.98, -1.19],
+      ],
+      0.043,
+      8,
+    )
+  }
   // Narrow six-lobed lattice. Clip each curved segment where it enters
   // the rim. The nodes are connected by slender raised collars.
   pale.cord(
@@ -240,9 +254,17 @@ function grille(m: Map<number, Mold>) {
       }
     }
 }
+const setbackCorrection = 0.156
+// The sill and the back of the display floor in the entrance hall frame.
+export const lobby = {
+  front: setbackCorrection - 1.165,
+  rear: setbackCorrection - 6.315,
+  half: 1.8,
+  finish: 0.03,
+}
+
 export function portal() {
   const m = new Map<number, Mold>()
-  const setbackCorrection = 0.156
   group(0, 0, setbackCorrection, 0, () => {
     grille(m)
     threshold(m)
@@ -278,14 +300,14 @@ function threshold(m: Map<number, Mold>) {
     black = layer(m, dark)
   for (const s of both) {
     box(1.417 * s, 1, -1.295, 0.735, 5.25, 0.12, cream)
-    box(1.065 * s, 1, -1.24, 0.078, 5.1, 0.115, umber)
-    box(1.058 * s, 1, -1.51, 0.08, 5.1, 0.64, 0x62716e)
-    box(1.018 * s, 1, -1.19, 0.042, 5.1, 0.08, butter)
+    box(1.065 * s, 1, -1.24, 0.078, 5.18, 0.115, umber)
+    box(1.058 * s, 1, -1.51, 0.08, 5.18, 0.64, 0x62716e)
+    box(1.018 * s, 1, -1.19, 0.042, 5.18, 0.08, butter)
     const zig = (i: number, dx: number) =>
       V((1.594 + dx + 0.058 * (i % 2 ? 1 : -1)) * s, 1 + 0.25 * i, -1.207)
     for (const d of [0, 0.074])
       band.cord(
-        path(20, (i) => zig(i, d)),
+        [...path(20, (i) => zig(i, d)), V((1.68 + (d ? 0.056 : 0)) * s, 6.18, -1.2)],
         d ? 0.014 : 0.029,
       )
     for (let i = 0; i < 9; i++) {
@@ -313,7 +335,7 @@ function threshold(m: Map<number, Mold>) {
     pale.line(
       [
         [1.344 * s, 1, -1.088],
-        [1.344 * s, 5.99, -1.088],
+        [1.344 * s, 5.79, -1.088],
       ],
       0.054,
       10,
@@ -321,7 +343,7 @@ function threshold(m: Map<number, Mold>) {
     edge.line(
       [
         [1.344 * s, 5.75, -1.088],
-        [1.344 * s, 6.055, -1.088],
+        [1.344 * s, 5.799, -1.088],
       ],
       0.073,
       10,
@@ -329,7 +351,7 @@ function threshold(m: Map<number, Mold>) {
   }
   // The two jambs and end of the recess enclose the dark interior.
   casework(m)
-  box(0, 5.78, -1.47, 2.13, 0.46, 0.58, 0x302526)
+  box(0, 5.78, -1.47, 2.13, 0.4, 0.58, 0x302526)
   box(0, 5.78, -1.161, 2.08, 0.075, 0.054, umber)
   // Opening leaf turns into the entrance, revealing its panelled face.
   for (const side of both) {
@@ -378,51 +400,81 @@ function threshold(m: Map<number, Mold>) {
     ])
       black.span(16, (i) => [button(i, r, z), button(i, rr, zz)], side > 0)
   }
-  // Crown of the projecting canopy, rising toward the centre.
-  const cap = (i: number, d: number, dy: number) => {
-    const x = i / 40 - 1
-    return V(x * 1.74, 5.994 + 0.202 * (1 - x * x) ** 2 + dy, d)
+  // A45534 and A45536. The arch rises about one tenth of its span.
+  // The oblique view places the tips just over the posts. The extra
+  // projection of the middle is an estimate from the two upper edges.
+  const arch = (x: number) => (1 - (x / 1.74) ** 2) ** 2
+  const front = (x: number) => -1.052 + 0.314 * arch(x)
+  const xAt = (i: number) => 1.74 * (i / 40 - 1)
+  const high = (x: number) => 5.916 + 0.323 * arch(x)
+  const roof = (x: number, dy: number, rear = false) => V(x, high(x) + dy, rear ? -1.246 : front(x))
+  const edgeAt = (x: number, rear = false) => V(x, 5.782, rear ? -1.246 : front(x))
+  black.span(80, (i) => [edgeAt(xAt(i)), roof(xAt(i), 0.018)])
+  black.span(80, (i) => [edgeAt(xAt(i), true), edgeAt(xAt(i))])
+  edge.span(80, (i) => [roof(xAt(i), 0.018), roof(xAt(i), 0.018, true)])
+  black.span(80, (i) => [roof(xAt(i), 0.018, true), edgeAt(xAt(i), true)])
+  for (const x of [-1.74, 1.74])
+    edge.span(1, (i) => [edgeAt(x, i === 1), roof(x, 0.018, i === 1)], x < 0)
+  // The thin dark slots below the lip occur on both exposures. Keep
+  // them as changes of depth in the metal rather than open holes.
+  const field = layer(m, 0x62716e)
+  const rim = layer(m, steel)
+  const wave = (i: number, t: number, depth: number) => {
+    const x = xAt(i)
+    const u = Math.abs(x) / 1.74
+    const valley =
+      Math.max(0, 1 - Math.abs(u - 0.18) / 0.17) + Math.max(0, 1 - Math.abs(u - 0.43) / 0.115)
+    const h = high(x) - 0.052 - 0.067 * valley
+    const base = 5.83 + 0.105 * arch(x)
+    return V(x, base + (h - base) * t, front(x) + depth * (1 - u * u) + 0.005)
   }
-  const front = -0.646
-  black.span(80, (i) => [cap(i, front, -0.08), cap(i, front, 0.018)])
-  const low = (i: number, z: number) => V((i / 40 - 1) * 1.74, 5.825 + 0.072 * (i / 40 - 1) ** 4, z)
-  edge.span(80, (i) => [low(i, front + 0.012), cap(i, front + 0.012, -0.073)])
-  black.span(80, (i) => [low(i, -1.24), low(i, front + 0.012)])
+  // Three nested folded crests. The short shoulders converge at the ends.
+  for (let j = 0; j < 3; j++) {
+    field.span(80, (i) => [wave(i, j / 3, 0), wave(i, (j + 0.6) / 3, 0.028)])
+    rim.span(80, (i) => [wave(i, (j + 0.6) / 3, 0.028), wave(i, (j + 1) / 3, 0)])
+  }
+  for (const t of [0, 1])
+    field.span(80, (i) => [wave(i, t, 0), wave(i, t, 0).setZ(front(xAt(i)) - 0.003)], t === 0)
   for (const i of [0, 80])
-    edge.span(
-      1,
-      (j) => [low(i, j ? front + 0.012 : -1.24), cap(i, j ? front + 0.012 : -1.24, 0.018)],
-      i === 80,
-    )
-  for (const y of [0.118, 0.081, 0.044]) litTrim(pale, y)
-  function litTrim(b: Mold, y: number) {
-    b.cord(
-      path(40, (i) => V(i / 20 - 1, 5.937 + y * (1 - (i / 20 - 1) ** 2), front + 0.019)),
-      0.009,
-      5,
-    )
-  }
-  edge.span(80, (i) => [cap(i, front, 0.018), cap(i, -1.24, 0.018)])
-
-  for (const y of [0.02, -0.046, -0.09])
+    field.span(1, (j) => [wave(i, j, 0), wave(i, j, 0).setZ(front(xAt(i)) - 0.003)], i === 80)
+  for (const y of [0.018, -0.025])
     pale.cord(
-      path(80, (i) => cap(i, front + 0.015, y)),
+      path(80, (i) => {
+        const x = xAt(i)
+        return V(x, high(x) + y, front(x) + 0.009)
+      }),
       0.018,
       5,
     )
-  for (let i = -4; i <= 4; i++)
-    pale.cord(
-      path(10, (j) =>
-        V(
-          i * 0.224 + 0.112 * Math.cos((j * Math.PI) / 10),
-          5.87 + 0.066 * Math.sin((j * Math.PI) / 10),
-          front + 0.019,
-        ),
-      ),
-      0.015,
-      5,
-    )
-  box(0, 5.823, -0.928, 2.08, 0.033, 0.604, 0x62716e)
+  // A45534 and the second exposure A45535 suggest five smaller
+  // scallops on either side of the middle notch. The widths increase
+  // towards the columns. Their thickness and glaze remain estimates.
+  const joins = [0, 0.21, 0.43, 0.666, 0.92, 1.196]
+  const spring = (x: number) => 5.8 + 0.023 * arch(x)
+  for (const s of both)
+    for (let k = 0; k < joins.length - 1; k++) {
+      const lobe = (i: number, top: boolean) => {
+        const t = i / 10
+        const x = s * (joins[k] + (joins[k + 1] - joins[k]) * t)
+        const rise = (0.026 + 0.044 * arch(x)) * Math.sin(Math.PI * t) ** 0.53
+        return V(x, spring(x) + (top ? rise : -0.012), front(x) + 0.007)
+      }
+      rim.span(10, (i) => [lobe(i, false), lobe(i, true)], s < 0)
+      field.span(10, (i) => [lobe(i, true), lobe(i, true).add(V(0, 0, -0.011))], s < 0)
+      pale.cord(
+        path(10, (i) => lobe(i, true)),
+        0.01,
+        5,
+      )
+    }
+  const base = (x: number, aft: boolean, top: boolean) =>
+    V(x, spring(x) - (top ? 0.006 : 0.044), aft ? -1.225 : front(x) + 0.02)
+  const u = (i: number) => 1.2 * (i / 24 - 1)
+  pale.span(48, (i) => [base(u(i), false, false), base(u(i), false, true)])
+  field.span(48, (i) => [base(u(i), true, false), base(u(i), false, false)])
+  field.span(48, (i) => [base(u(i), true, true), base(u(i), true, false)])
+  field.span(48, (i) => [base(u(i), false, true), V(u(i), spring(u(i)) - 0.006, front(u(i)) - 0.01)])
+  for (const x of [-1.2, 1.2]) field.span(1, (i) => [base(x, !!i, false), base(x, !!i, true)], x < 0)
 }
 
 // Table, plinth and upright case in A45534 and A45535. No assertion
@@ -430,7 +482,6 @@ function threshold(m: Map<number, Mold>) {
 function casework(m: Map<number, Mold>) {
   const caseTrim = layer(m, butter),
     metal = layer(m, steel)
-  box(0, 0.97, -3.74, 3.6, 0.03, 5.15, 0x564537)
   box(0, 1, -5.81, 3.71, 4.97, 0.2, 0x251e1e)
   for (const s of both) box(s * 1.54, 1, -3.75, 0.12, 4.94, 3.97, 0x3d3432)
   box(0, 5.75, -3.76, 3.15, 0.1, 4.18, dark)

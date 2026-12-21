@@ -20,8 +20,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A47102S](public/photos/full/A47102S.jpg) · Primavera | P01–02, P07, F01 | Overlay dome edge and canopy at native scale | Open |
 | [A47152S](public/photos/full/A47152S.jpg) · Pomone front | P03–05, P07–08, F01 | Check the eye above E at three scales against two exposures | Open |
 | [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, F01 | Compare spiral crossings and light through the crown | Open |
-| [A45534](public/photos/full/A45534.jpg) · Britain front | B01–07, F01 | Test equal lamp heads in depth from the plate and broadside | Open |
+| [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
+
+### M51 · Britain entrance stability
+
+- [x] Cut a single landing into the stair and hall, preserve both colours and the 1 m threshold, close the gaps at the jambs and seat the fountain sill. [B08 geometry and motion checks](research/reviews/M51-entrance.md#b08--floor-flicker) cover 36 frames.
+- [x] Refit the [canopy and scalloped edge](research/reviews/M51-entrance.md) using both angles. Keep the deep shadow and material finish open for B02.
+- [ ] Resolve sustained motion performance. [M50 control and candidate](research/reviews/M50-motion.md) both missed the budget on the avenue. Work on F01 tree structure and W06 Britain indirect light in parallel.
+- [ ] Recheck the visible interior with accurate light, furnishings and materials. Keep ordinary walking outside the unfinished hall.
 
 ### M50 · Britain lamp, pavilion trees, shop decoration and walking height
 

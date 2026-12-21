@@ -81,6 +81,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | --- | --- | --- | --- |
 | B01 | Street lamp looks extremely simple. | Inspect the foot, shaft section, arms, attachments, caps, glazing and pendants at full resolution. | In progress |
 | B07 | The two lights beside Britain hang at unnaturally different heights. Fitting their projected positions may have distorted the object. | [M50](research/atlas/britain.md#street-lamp--m50) uses identical level fittings in depth. Checked broadside, on foot and against A45534. Verify the shaft shadow and lips next. | In progress |
+| B08 | The floor inside Britain flickers heavily as the camera moves. | [M51 cuts and measurements](research/reviews/M51-entrance.md#b08--floor-flicker). The dark finish, fifth tread and foundations shared the same depth. Check the street, doorway, interior, reverse and oblique motion with `npm run test:britain-floor`. | Fixed in model, local test passed |
 | B02 | The entrance is broadly credible but lacks the fine detail of the original arch. | Check reveals, edges, joints, grilles, borders and hardware from both sides. | Open |
 | B03 | The blue and brown circular details read as arbitrary shapes. | Identify what each roundel depicted from archival close views or makers’ records. Check individual designs at walking distance. | Open |
 | B04 | The open doorway looks empty. | Reconstruct what was visible beyond the threshold from the entrance sight line. Verify furnishings against interior photos or a plan. | Open |

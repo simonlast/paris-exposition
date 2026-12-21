@@ -182,8 +182,10 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
 
 // The crown over the empty fountain has two distinct recesses. A45536
 // fixes the outline, the August pair separates the blue scallops and slots.
+export const fountainSill = { centre: -6.8, plane: 7.5, half: 1.343, inset: 0.358 }
+
 function niche(m: Colours) {
-  const at = frame(-6.8, 7.5)
+  const at = frame(fountainSill.centre, fountainSill.plane)
   const wall = layer(m, plaster),
     rim = layer(m, pale),
     bronze = layer(m, brass),
@@ -374,10 +376,10 @@ function niche(m: Colours) {
     [0.857, 0.023],
     [0.896, 0.084],
     [1, 0.084],
-    [1, -0.358],
+    [1, -fountainSill.inset],
   ]
   for (let i = 0; i < foot.length - 1; i++) {
-    const p = (k: number, j: number) => at((2 * k - 1) * 1.343, foot[j][0], foot[j][1])
+    const p = (k: number, j: number) => at((2 * k - 1) * fountainSill.half, foot[j][0], foot[j][1])
     rim.span(1, (k) => [p(k, i), p(k, i + 1)])
   }
 }

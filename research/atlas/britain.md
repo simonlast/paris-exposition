@@ -19,7 +19,7 @@ The [25 May parliamentary reply](https://hansard.parliament.uk/commons/1925-05-2
 
 ## In the simulation
 
-[Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B07](../../FEEDBACK.md)
+[Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B08](../../FEEDBACK.md)
 
 Inspect the pole and pendants against the sky, walk around the standards and check the near face of each roundel. Require a credible view through the open leaf.
 
@@ -32,3 +32,7 @@ The unequal drops recorded in M40 were an error of interpretation. The old model
 A45535 is a near-repeat. Shift the shaft and ball about seven pixels left and 31 up and the two lamps follow to within a pixel. The second exposure contributes little independent depth information. A45536 projects the street lamp over 710 pixels past the right border. Do not use the entrance standards to set the height of this freestanding lamp.
 
 With the existing camera the [ray test](../../tests/britain.test.mjs) gives visible opal centres (252,464) and (393,567), versus (254,465) and (392,567) picked on A45534. Diameters are 54 and 48 pixels. The test also checks the unprojected casting, including level matched globes and the winding of all 7,480 triangles. The first sweep had a sky gap at the curl. A continuous sweep fixed it, then widening the inner curve cleared eight inverted triangles. The shaft shadow, metal response and shade lips need further review. Reproduce with `npm run snapshots -- vergeLamp vergeSide vergeBelow` after a build.
+
+## Doorway and landing
+
+See the [M51 entrance study](../reviews/M51-entrance.md) for the calibrated profile and moving-camera checks. A dark surface continues behind the pale top tread at the same elevation. Finish thickness and the exact seam are estimates. Use `britainApproach` for the pedestrian view and `britainFloor`, `britainInside` and `britainReverse` for inspection in flight mode. The interior remains a partial reconstruction.
