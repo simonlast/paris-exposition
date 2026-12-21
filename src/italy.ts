@@ -1,5 +1,5 @@
 import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, Path, Shape } from 'three'
-import { box, oval, drum, group, beam, both, relief } from './kit.ts'
+import { box, oval, drum, group, beam, both, relief, finish } from './kit.ts'
 
 import { italySteps } from './model.ts'
 
@@ -55,7 +55,10 @@ function niche() {
 
 // The tall eastern end of plot 83. Dimensions from Rol 751 and
 // A73765X. The long western wing remains a provisional mass.
-export function italy() {
+// A45525 and A47136S show coursed travertine and pale brick, not render.
+export const italy = () => finish('stone', facade)
+
+function facade() {
   const plaster = 0xe9dfcf,
     block = 0xcfc1ad,
     roofTone = 0x938677,

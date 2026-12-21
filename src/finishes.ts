@@ -1,0 +1,62 @@
+// What a part is made of, separate from its paint. The kit places thousands
+// of parts by colour alone, so read the usual material from that colour and
+// let a builder override it with finish() in kit.ts.
+export const finishes = {
+  // Hedges, water and anything else without a building finish.
+  plain: 0,
+  plaster: 1,
+  stone: 2,
+  timber: 3,
+  zinc: 4,
+  slate: 5,
+  window: 6,
+  paint: 7,
+  gilt: 8,
+  shopfront: 9,
+} as const
+export type Finish = keyof typeof finishes
+
+const named = new Map<number, Finish>([
+  [0xe3cba8, 'stone'],
+  [0x9f9079, 'stone'],
+  [0xd69938, 'gilt'],
+  [0x385259, 'window'],
+  [0x4e5048, 'shopfront'],
+  [0x526570, 'zinc'],
+  [0x505865, 'slate'],
+])
+
+export function classify(color: number): Finish {
+  const known = named.get(color)
+  if (known) return known
+  const r = (color >> 16) / 255,
+    g = ((color >> 8) & 255) / 255,
+    b = (color & 255) / 255
+  const hi = Math.max(r, g, b),
+    lo = Math.min(r, g, b)
+  const light = (hi + lo) / 2
+  const chroma = hi - lo
+  // Leaves, turf and hedges belong to the planting.
+  if (g === hi && g > b * 1.12 && g > r * 1.04) return 'plain'
+  if (light > 0.6) return chroma < 0.3 ? 'plaster' : 'paint'
+  if (r > b * 1.25 && r >= g) {
+    if (light < 0.4) return 'timber'
+    return chroma < 0.24 ? 'stone' : 'paint'
+  }
+  if (b >= r && chroma < 0.16 && light > 0.25) return 'zinc'
+  if (chroma < 0.08 && light > 0.4) return 'stone'
+  return 'paint'
+}
+
+// The finish travels in the fraction below 1/4096 of the instance's red. It
+// needs no attribute of its own, so batches still share one geometry, and any
+// other material that reads the colour sees no visible change.
+export const steps = 4096
+export function tag(red: number, finish: Finish, box: boolean) {
+  const code = finishes[finish] + (box ? 16 : 0)
+  return (Math.floor(red * steps) + (code + 0.5) / 32) / steps
+}
+export function readTag(red: number) {
+  const code = Math.floor(((red * steps) % 1) * 32)
+  return { finish: code % 16, box: code >= 16 }
+}
