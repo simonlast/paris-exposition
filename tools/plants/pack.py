@@ -40,6 +40,7 @@ garden2 = {'ivy': (1024, 0, 512), 'yew': (1024, 512, 512)}
 # The scans were lit from behind. Bring them to the reflectance of summer
 # foliage (roughly 5, 9 and 3 per cent) and keep their local variation.
 grade = {
+    'laurel': (.25, (1., .76, 1.1)),
     'chestnut': (.30, (.60, .50, .72)), 'elm': (.30, (.80, .60, .84)), 'box': (.30, (.80, .66, .9)),
     'shrub': (.25, (.78, .62, .9)), 'ivy': (.25, (1., .72, .9)), 'yew': (.25, (1.5, .85, 1.1)),
     'grass': (.22, (1.5, 1.25, 1.2)), 'geranium': (.25, (1.35, .92, 1.2)),
@@ -128,6 +129,36 @@ def bark():
     Image.fromarray(slope).save(out / 'bark-slope.webp', quality=80, method=6)
 
 
+def turf():
+    # The mown lawns in A47096S and A45514 are drier than spring grass.
+    a = np.asarray(Image.open(next((root / 'Grass004').glob('*_Color.jpg'))).convert('RGB').resize((768, 768), Image.LANCZOS))
+    c = (a.astype(np.float32) / 255) ** 2.2
+    y = c @ np.array([.25, .67, .08], np.float32)
+    c = (c * .8 + y[..., None] * .2) * np.array([.82, .82, .74], np.float32)
+    Image.fromarray(np.round(np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save('public/plants/turf.webp', quality=78, method=6)
+
+
+def legacy():
+    # Potted standards, planters and climbers share this older layout: a
+    # full spray, an open spray and a sprig, each rooted at (258, 17), and
+    # an opaque patch of fibre whose colours their vertex tints rely on.
+    old = Image.open('public/bridge/foliage.png').convert('RGBA')
+    fibre = np.asarray(old.crop((512, 512, 1024, 1024))).copy()
+    sheet = np.zeros((1024, 1024, 4), np.uint8)
+    slope = np.full((1024, 1024, 3), 128, np.uint8)
+    for name, x, y in (('laurelFull', 0, 0), ('laurelOpen', 512, 0), ('laurelSprig', 0, 512)):
+        t = tile(name, 512)
+        rgb = np.clip(t[..., :3], 0, 1) ** (1 / 2.2)
+        sheet[y:y + 512, x:x + 512] = np.round(np.clip(np.concatenate([rgb, t[..., 6:]], -1), 0, 1) * 255)
+        slope[y:y + 512, x:x + 512, :2] = np.round(np.clip(t[..., 3:5], 0, 1) * 255)
+        slope[y:y + 512, x:x + 512, 2] = 88
+    sheet[512:, 512:] = fibre
+    Image.fromarray(sheet).quantize(256, method=Image.Quantize.FASTOCTREE).save('public/bridge/foliage.png', optimize=True)
+    Image.fromarray(slope).quantize(256).save('src/sprays.png', optimize=True)
+
+
 bark()
+turf()
+legacy()
 atlas('trees', trees, 2048, 2048)
 atlas('garden', {**garden, **garden2}, 1536, 1024)

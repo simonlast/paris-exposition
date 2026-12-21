@@ -42,11 +42,13 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
   group(site.x, 0, site.z, site.rot, () => britain(site))
   const meshes = []
   flush({ add: (...items) => meshes.push(...items) }, null)
-  britishPlanting(standards(scene, new T.MeshStandardMaterial(), new T.MeshStandardMaterial()))
+  britishPlanting(standards(scene, new T.MeshStandardMaterial()))
+  // Drop the clipped cores, which belong to the garden rather than the arch.
+  flush({ add() {} }, null)
   const stems = scene.getObjectByName('Britain · standard stems')
   assert.equal(stems.count, 11)
-  const mesh = scene.getObjectByName('Britain · clipped standards')
-  assert.equal(mesh.count, 11)
+  const { heads } = stems.userData
+  assert.equal(heads.length, 11)
   for (const [id, targets] of Object.entries(marks)) {
     const m = matches.find((m) => m.id === id)
     const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
@@ -60,12 +62,25 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
       return new T.Vector2(1280 * (1 + p.x), 950 * (1 - p.y))
     }
     const errors = targets.map(([u, v], i) => {
-      const matrix = new T.Matrix4()
-      mesh.getMatrixAt(i, matrix)
-      const box = new T.Box2(),
-        pos = mesh.geometry.attributes.position
-      for (let j = 0; j < pos.count; j++)
-        box.expandByPoint(project(new T.Vector3().fromBufferAttribute(pos, j).applyMatrix4(matrix)))
+      // A short upright skirt below a dome, as clipped.
+      const head = heads[i]
+      const box = new T.Box2()
+      for (let j = 0; j <= 20; j++)
+        for (let a = 0; a < 24; a++) {
+          const level = j / 20,
+            dome = Math.max(0, (level - 0.365) / 0.635)
+          const r = 0.5 * head.width * Math.sqrt(1 - dome * dome),
+            t = (a * Math.PI) / 12
+          box.expandByPoint(
+            project(
+              new T.Vector3(
+                head.x + r * Math.cos(t),
+                head.top - head.height * (1 - level),
+                head.z + r * Math.sin(t),
+              ),
+            ),
+          )
+        }
       const { x, z } = britishPots[i]
       const stem = new T.Matrix4()
       stems.getMatrixAt(i, stem)
@@ -90,7 +105,7 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
         }),
         'stem foot must meet soil in an actual box or tub',
       )
-      assert.ok(new T.Vector3(0, 0.072, 0).applyMatrix4(matrix).y < tip.y, 'stem must enter crown')
+      assert.ok(head.top - head.height * 0.93 < tip.y, 'stem must enter crown')
       return Math.hypot((box.min.x + box.max.x) / 2 - u, box.min.y - v)
     })
     const rms = Math.sqrt(errors.reduce((v, e) => v + e ** 2, 0) / errors.length)

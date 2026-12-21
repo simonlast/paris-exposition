@@ -6,7 +6,7 @@ import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { foliageGeometry, loadTrees, woodGeometry, type LeafDetail } from './treeMesh.ts'
 import { barkMaterial, leafMaterial } from './treeMaterial.ts'
-import treesURL from './trees.bin?url'
+import { plantGardens } from './gardens.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -31,17 +31,15 @@ async function loadBark(renderer: T.WebGLRenderer) {
 export async function foliageTexture(renderer: T.WebGLRenderer) {
   const loader = new T.TextureLoader()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, blades, bark, slopes, surface, plants, trees] = await Promise.all([
-    loader.loadAsync('./bridge/foliage.png?v=3'),
-    loader.loadAsync('./bridge/blades.png'),
+  const [atlas, bark, slopes, plants, trees] = await Promise.all([
+    loader.loadAsync('./bridge/foliage.png?v=4'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
-    loader.loadAsync(new URL('./leafSurface.png', import.meta.url).href),
     plantTextures(),
-    loadTrees(treesURL),
+    loadTrees(new URL('./trees.bin', import.meta.url).href),
   ])
-  atlas.colorSpace = blades.colorSpace = T.SRGBColorSpace
-  return { atlas, blades, bark, slopes, surface, plants, trees }
+  atlas.colorSpace = T.SRGBColorSpace
+  return { atlas, bark, slopes, plants, trees }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
@@ -59,6 +57,10 @@ export const treeForm = ({ x, z, angle }: Pick<Planting, 'x' | 'z' | 'angle'>) =
   z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
     ? 2
     : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+// The surveyed heights were read against crowns whose leaves reach 0.89 of
+// the nominal height. The grown forms stand 12.9 m, so this keeps every
+// registered skyline.
+export const treeScale = (height: number) => height / 14.5
 export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
 export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slopes?: T.Texture) {
   const material = new T.MeshStandardMaterial({
@@ -308,6 +310,7 @@ export function grove(
   trunk.defines = { ...trunk.defines, LOWER: 1 }
   decorate?.(scene, material, trunk, clock)
 
+  const showGardens = plantGardens(scene, plants, clock)
   const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
   type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3 }
   type Batch = {
@@ -324,7 +327,7 @@ export function grove(
     const crown = new T.Vector4(0.5 * (12 + tree.base), tree.radius, 0.5 * (12 - tree.base), 0)
     const look = { map: plants.trees, slope: plants.treeSlopes, clock, crown }
     const sites = rows.map(({ x, z, height, width, angle, lean }) => {
-      const h = height / 12
+      const h = treeScale(height)
       const matrix = new T.Matrix4()
         .makeRotationY(angle)
         .scale(new T.Vector3(h * width, h, h * width * treeDepth(angle)))
@@ -407,6 +410,7 @@ export function grove(
     hidden?: (bounds: T.Box3) => boolean,
   ) => {
     clock.value = seconds
+    showGardens(eye)
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)

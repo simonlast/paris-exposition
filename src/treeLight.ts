@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { treeDepth, type Planting } from './foliage.ts'
+import { treeDepth, treeScale, type Planting } from './foliage.ts'
 
 // World-space sky visibility at a ground receiver. Store only the trees and
 // planters affecting each 8 m tile. One lookup on open paving, no pass or draw.
@@ -29,7 +29,7 @@ export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots:
   }
   // The flared foot of the bole at ground level.
   for (const { x, z, width, height, angle } of trees)
-    add(x, z, 0.46 * (height / 12) * width * Math.sqrt(treeDepth(angle)), height)
+    add(x, z, 0.46 * treeScale(height) * width * Math.sqrt(treeDepth(angle)), height)
   for (const { x, z, radius } of pots) add(x, z, radius, 0)
   // One texel per canopy, four references per list entry.
   const lists: number[] = []

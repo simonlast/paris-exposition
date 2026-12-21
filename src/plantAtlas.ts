@@ -48,14 +48,15 @@ export async function plantTextures() {
     map.anisotropy = tile ? 8 : 4
     return map
   }
-  const [trees, treeSlopes, garden, gardenSlopes, bark, barkSlopes] = await Promise.all([
+  const [trees, treeSlopes, garden, gardenSlopes, bark, barkSlopes, turf] = await Promise.all([
     load('trees', true),
     load('trees-slope', false),
     load('garden', true),
     load('garden-slope', false),
     load('bark', true, true),
     load('bark-slope', false, true),
+    load('turf', true, true),
   ])
-  return { trees, treeSlopes, garden, gardenSlopes, bark, barkSlopes }
+  return { trees, treeSlopes, garden, gardenSlopes, bark, barkSlopes, turf }
 }
 export type PlantTextures = Awaited<ReturnType<typeof plantTextures>>

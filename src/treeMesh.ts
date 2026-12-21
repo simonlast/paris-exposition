@@ -285,7 +285,7 @@ export function woodGeometry(tree: Tree, least: number, coarse = false) {
         out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), thick > 0.05 ? 1 : 0.4)
         if (j && k) {
           const q = row + j * (sides + 1) + k
-          out.index.push(q - sides - 2, q - 1, q - sides - 1, q - sides - 1, q - 1, q)
+          out.index.push(q - sides - 2, q - sides - 1, q - 1, q - sides - 1, q, q - 1)
         }
       }
     }

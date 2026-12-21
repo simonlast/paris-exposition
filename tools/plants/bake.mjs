@@ -11,7 +11,7 @@ mkdirSync(raw, { recursive: true })
 execFileSync('python3', ['tools/plants/pack.py', 'petals'], { stdio: 'inherit' })
 const jobs = [
   ['chestnutBough', 3, 4096], ['elmBough', 5, 4096],
-  ...['chestnutLeaf', 'chestnutTwig0', 'chestnutTwig1', 'elmLeaf', 'elmTwig0', 'elmTwig1', 'box', 'shrub', 'ivy', 'yew', 'grass', 'geranium', 'umbels', 'daisies'].map((n, i) => [n, 17 + i * 7, 2048]),
+  ...['chestnutLeaf', 'chestnutTwig0', 'chestnutTwig1', 'elmLeaf', 'elmTwig0', 'elmTwig1', 'box', 'shrub', 'ivy', 'yew', 'grass', 'geranium', 'umbels', 'daisies', 'laurelFull', 'laurelOpen', 'laurelSprig'].map((n, i) => [n, 17 + i * 7, 2048]),
 ]
 const only = process.argv[2]?.split(',')
 const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } })

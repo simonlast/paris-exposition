@@ -4,7 +4,7 @@ set -e
 out="${1:-.test/plants}"
 mkdir -p "$out"
 cd "$out"
-for a in LeafSet014 LeafSet024 LeafSet029 LeafSet002 LeafSet022 LeafSet019 LeafSet025 FlowerSet001 Foliage001; do
+for a in LeafSet014 LeafSet024 LeafSet029 LeafSet002 LeafSet022 LeafSet019 LeafSet025 FlowerSet001 Foliage001 Grass004; do
   [ -d "$a" ] && continue
   curl -sfL -o "$a.zip" "https://ambientcg.com/get?file=${a}_2K-JPG.zip"
   mkdir "$a"

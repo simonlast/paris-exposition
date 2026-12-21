@@ -34,6 +34,10 @@ const plantBegin = `
       float present=smoothstep(span.x-.09,span.x,leaf.y)*(1.-smoothstep(span.y,span.y+.09,leaf.y));
       transformed=pivot+(transformed-pivot)*present;
     #endif
+    #ifdef NEAR
+      // Blades sink into the turf before they become too small to see.
+      transformed*=1.-smoothstep(.55*NEAR,NEAR,distance(cameraPosition,instanceMatrix[3].xyz)*(.8+.4*fract(instanceMatrix[3].x*7.1)));
+    #endif
     vec3 fromCentre=transformed-vec3(0.,crown.x-.3*crown.y,0.);
     vCrown=normalize(normalMatrix*(place*(fromCentre/stretch)));
     // Leaf area between here and the sun, for an ellipsoidal crown.
@@ -67,7 +71,13 @@ const plantMap = `
   float footprint=max(dot(dFdx(texel),dFdx(texel)),dot(dFdy(texel),dFdy(texel)));
   float level=max(0.,.5*log2(max(1e-8,footprint)));
   float cover=sprig.a*(1.+.19*level);
-  diffuseColor.rgb*=sprig.rgb;
+  #ifdef BLOOM
+    // Petals are photographed white. Tint them and leave the foliage.
+    float petal=smoothstep(.12,.3,min(sprig.r,min(sprig.g,sprig.b)));
+    diffuseColor.rgb*=sprig.rgb*mix(vec3(1.),vColor.rgb,petal);
+  #else
+    diffuseColor.rgb*=sprig.rgb;
+  #endif
   // Shoots differ in age and trees in vigour.
   float age=vLeaf.w-.5+.6*(vTree-.5);
   diffuseColor.rgb*=vec3(1.+.3*age,1.+.2*age,1.-.05*age)*(1.+.14*sin(vTree*41.));
@@ -126,8 +136,12 @@ type Options = {
   // Share of the crown's normal in the shading of each blade.
   round?: number
   extinction?: number
+  // Instance colours tint only the petals.
+  bloom?: boolean
+  // Distance in metres at which the plant has shrunk away.
+  near?: number
 }
-export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0.5, extinction = 0.3 }: Options) {
+export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0.5, extinction = 0.3, bloom = false, near = 0 }: Options) {
   const material = new T.MeshStandardMaterial({
     map,
     normalMap: slope,
@@ -142,6 +156,8 @@ export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0
     CROWN: round.toFixed(3),
     EXTINCTION: extinction.toFixed(3),
     ...(fade && { FADE: '' }),
+    ...(bloom && { BLOOM: '' }),
+    ...(near && { NEAR: near.toFixed(1) }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -152,10 +168,11 @@ export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0
       shader.fragmentShader
         .replace('#include <map_fragment>', plantMap)
         .replace('#include <alphatest_fragment>', '')
+        .replace('#include <color_fragment>', bloom ? '' : '#include <color_fragment>')
         .replace('#include <normal_fragment_maps>', plantNormal)
         .replace('#include <lights_fragment_end>', plantLight)
   }
-  material.customProgramCacheKey = () => 'plant-leaf' + (fade ? '-fade' : '')
+  material.customProgramCacheKey = () => 'plant-leaf' + (fade ? '-fade' : '') + (bloom ? '-bloom' : '')
   return material
 }
 

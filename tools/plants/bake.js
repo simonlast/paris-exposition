@@ -225,6 +225,25 @@ tiles.shrub = { size: 0.62, draw(p) {
     }
   }
 } }
+// Bay and laurel sprays for the clipped standards and planters.
+for (const [name, shoots, leaves] of [['laurelFull', 25, 17], ['laurelOpen', 15, 14], ['laurelSprig', 4, 8]])
+  tiles[name] = { size: 0.6, draw(p) {
+    p.stem([V(0, 0.004, 0), V(0.01, 0.2, 0), V(-0.01, 0.44, 0)], 0.005, 0.002, [0.13, 0.12, 0.06])
+    for (let k = 0; k < shoots; k++) {
+      const t = k / Math.max(1, shoots - 1)
+      const from = V(0, 0.03 + 0.36 * t, p.jit(0.03))
+      const a = (k % 2 ? 1 : -1) * (1.35 - 0.95 * t + p.jit(0.12)) * (k === shoots - 1 ? 0.1 : 1)
+      const l = (0.2 + 0.1 * Math.sin(Math.PI * Math.min(1, t + 0.25))) * (0.88 + 0.2 * p.rnd())
+      const dir = V(Math.sin(a), Math.cos(a), p.jit(0.25)).normalize()
+      const side = new T.Vector3().crossVectors(dir, V(0, 0, 1)).normalize()
+      p.stem([from, from.clone().addScaledVector(dir, l * 0.5), from.clone().addScaledVector(dir, l * 0.9)], 0.0026, 0.0012, [0.15, 0.16, 0.06])
+      for (let i = 1; i <= leaves; i++) {
+        const q = i / leaves, s = i === leaves ? 0 : i % 2 ? 1 : -1
+        const d = dir.clone().multiplyScalar(0.65 + 0.4 * q).addScaledVector(side, s * 0.85).add(V(p.jit(0.2), p.jit(0.2), p.jit(0.6))).normalize()
+        p.blade(sets.laurel, from.clone().addScaledVector(dir, l * q * 0.92), d, V(p.jit(0.55), 0.2, 1).normalize(), 0.068 - 0.018 * q, 0.03, mix([0.22, 0.34, 0.2], [0.42, 0.55, 0.24], q * p.rnd()), [1, 0.1, 0.12], 0.5 + 0.5 * q, [1, 2, 4, 5][Math.floor(p.rnd() * 4)])
+      }
+    }
+  } }
 tiles.ivy = { size: 0.6, draw(p) {
   for (let i = 0; i < 95; i++) {
     const t = i / 95
@@ -260,20 +279,20 @@ function geraniumLeaves(p, n, spread, height) {
   }
 }
 tiles.geranium = { size: 0.42, draw(p) { geraniumLeaves(p, 38, 0.17, 0.27) } }
-function umbel(p, at, size, tint) {
-  for (let i = 0; i < 30; i++) {
-    const y = 1 - (i + 0.5) / 22, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4
-    const d = V(Math.cos(a) * r, y * 0.8, Math.sin(a) * r)
+function umbel(p, at, size, tint, above) {
+  for (let i = 0; i < 34; i++) {
+    const y = 1 - (i + 0.5) / 25, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4
+    const d = above ? V(Math.cos(a) * r, Math.sin(a) * r, y) : V(Math.cos(a) * r, y * 0.8, Math.sin(a) * r)
     if (d.z < -0.45) continue
     const c = at.clone().addScaledVector(d, size * 0.55)
-    p.blade(sets.petals, c.clone().add(V(-0, -size * 0.23, 0)), V(p.jit(0.3), 1, 0), d.clone().add(V(0, 0.1, 0.45)).normalize(), size * 0.46, size * 0.46, shade(p, tint, 0.75, 1.1), [1, 0.06, 0], 0.55 + 0.45 * Math.max(0, d.y + 0.3))
+    p.blade(sets.petals, c.clone().add(V(-0, -size * 0.2, 0)), V(p.jit(0.3), 1, 0), d.clone().add(V(0, 0.1, 0.45)).normalize(), size * 0.4, size * 0.4, shade(p, tint, 0.75, 1.1), [1, 0.06, 0], 0.5 + 0.5 * Math.min(1, Math.max(0, (above ? d.z : d.y) + 0.35)))
   }
 }
+// Four flower heads, two from the side and two from above.
 tiles.umbels = { size: 0.42, draw(p) {
-  geraniumLeaves(p, 16, 0.15, 0.17)
-  for (const [x, y] of [[-0.11, 0.3], [0.02, 0.355], [0.125, 0.29], [-0.03, 0.245]]) {
-    p.stem([V(x * 0.3, 0.04, 0), V(x * 0.8, y * 0.6, 0.02), V(x, y, 0.04)], 0.0022, 0.0017, [0.18, 0.25, 0.08])
-    umbel(p, V(x, y, 0.05), 0.092 + 0.016 * p.rnd(), [1, 1, 1])
+  for (const [i, [x, y]] of [[-0.105, 0.105], [0.105, 0.105], [-0.105, 0.315], [0.105, 0.315]].entries()) {
+    if (i < 2) p.stem([V(x, y - 0.1, -0.02), V(x + 0.004, y - 0.05, 0), V(x, y, 0)], 0.004, 0.003, [0.18, 0.25, 0.08])
+    umbel(p, V(x, y - (i < 2 ? 0.01 : 0), 0.03), 0.125 + 0.01 * p.rnd(), [1, 1, 1], i > 1)
   }
 } }
 tiles.daisies = { size: 0.46, draw(p) {
