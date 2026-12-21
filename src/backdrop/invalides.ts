@@ -4,8 +4,10 @@ import { Finish, Mass } from './mass.ts'
 const stone = 0xcfbfa2,
   pale = 0xdccdb2,
   slate = 0x5a626d,
-  gilt = 0xe0a23c,
-  lead = 0x9b8a5e
+  // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
+  // every part, so the leaf is dull and the lead has weathered.
+  gilt = 0x97763f,
+  lead = 0x6a675b
 
 // Hôtel des Invalides from the esplanade. The north front, court ranges and
 // church follow the published overall dimensions: a 196 m front, and a dome

@@ -25,6 +25,18 @@ Stream G of [REALISM.md](../../REALISM.md). Before views are M95 (8cb536c).
 - Pass per-house seeds as `flat` varyings. Interpolation error in the seed speckled every hash drawn from it.
 - Monuments outside the 2.5 km far plane stand closer at a proportionate size.
 
+## Checked against the plates
+
+| Plate | What it settles |
+| --- | --- |
+| [751](../../public/photos/full/751.jpg), 21 April 1925 | Registered view. Dark reflection under the arch, short broken ripples and the far bank agree. |
+| [A73764X](../../public/photos/full/A73764X.jpg) | Registered view. Sets the water colour. |
+| [A73765X](../../public/photos/full/A73765X.jpg), 12 May 1925 | Upright streaks in the far water, dark Grand Palais roof. No registered camera. |
+| [696](../../public/photos/full/696.jpg), postcard | Left-bank roofs and walls print well below the pavilions, and the Invalides dome is darker than the sky. House fronts and zinc were darkened and the gilding dulled to follow it. The print has no tonal reference, so the amount is a judgement. |
+| [750](../../public/photos/full/750.jpg), 21 April 1925 | Hazy day. The Eiffel Tower is a faint outline, much fainter than here in clear weather. |
+
+Postcard 696 also shows a denser belt of trees south of the bridge than the scene has.
+
 ## What is and is not evidence
 
 The street plan, individual houses, tree positions and hill profile are interpretive. Monuments are placed from modern coordinates entered by hand. Their dimensions and small ornament are approximate and need checking against surveys. The Grand Palais keeps the roof section already checked against the IGN samples in [palais.mjs](../../tests/palais.mjs).

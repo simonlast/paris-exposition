@@ -42,8 +42,9 @@ const colour = `
   float du=max(length(vec2(dFdx(u),dFdy(u))),.0005), dy=max(length(vec2(dFdx(y),dFdy(y))),.0005);
   float gloss=0.;
   // Limestone darkened by sixty years of coal smoke, cleaner on some fronts.
+  // Postcard 696 prints the whole left bank well below the pavilions in tone.
   float soot=hash1(seed*91.7);
-  vec3 lime=mix(vec3(.43,.375,.29),vec3(.60,.53,.415),soot)*mix(vec3(.96,1.,1.05),vec3(1.05,1.,.92),hash1(seed*37.));
+  vec3 lime=mix(vec3(.27,.24,.195),vec3(.46,.405,.32),soot)*mix(vec3(.96,1.,1.05),vec3(1.05,1.,.92),hash1(seed*37.));
   float grime=noise2(vec2(u*.35+seed*77.,y*.13))*.6+noise2(vec2(u*1.9,y*.7)+seed*31.)*.4;
   lime*=.80+.36*grime;
   vec3 tint=lime;
@@ -132,7 +133,7 @@ const colour = `
     gloss=.22;
   } else if(kind==float(${Part.zinc})) {
     float seam=train(u/.66,0.,.07,du/.66);
-    tint=mix(vec3(.215,.235,.255),vec3(.33,.345,.36),hash1(seed*19.))*(.75+.45*grime)*(1.-.28*seam);
+    tint=mix(vec3(.16,.175,.19),vec3(.27,.285,.30),hash1(seed*19.))*(.75+.45*grime)*(1.-.28*seam);
     tint*=.93+.14*hash1(floor(u/.66)+seed*50.);
     gloss=.28;
   } else if(kind==float(${Part.stack})) {
