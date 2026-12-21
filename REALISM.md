@@ -58,6 +58,8 @@ Fit each camera before detailing its building. Keep a second exposure back as a 
 
 ## Accepting a change
 
+- Cross-reference with period photographs wherever one exists, in every stream. Before building, find the photographs that show the thing and work from them. In the review, put the photograph beside the same view and name what still differs. Where no photograph exists, say so and mark the detail as inferred.
+- Rank remaining work by how far each view is from its photograph, not by eye alone.
 - Judge fixed walking views at full size, before and after, as well as the photo pairs. Ask first what gives it away as a render, and work on that.
 - Outline scores guard against regressions. They do not measure realism.
 - Walking routes must hold a steady 30 completed fps on the M5, with whole-frame GPU p95 within 28 ms to leave margin. `npm run perf:m5` still asserts the old 57 fps limits. Stream A updates those budgets; until then read its reported numbers against this target.

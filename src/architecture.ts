@@ -1,3 +1,4 @@
+import { fittedCours } from './cours/plan.ts'
 import { maitrise } from './maitrise.ts'
 import { maitriseTrim } from './maitriseTrim.ts'
 import { honour } from './honour.ts'
@@ -30,6 +31,7 @@ import {
 } from './kit'
 import { maumejean } from './maumejean'
 import { britain } from './britain'
+import { south } from './south/index.ts'
 import { places, pomoneArcade, maitriseArcade, type Place } from './model'
 
 // A45712S and A46150S show closed gables with pale infill and dark
@@ -83,8 +85,11 @@ function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   if (['53', '131'].includes(ref) && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
+  if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
   if (p.d > 20 && ref === '76') return tamise()
+  // These have models of their own in cours/.
+  if (fittedCours(p)) return
   if (kind === 'tourism') return tourism()
   if (ref === '46') return gant(p)
   if (ref === '40') {
@@ -108,16 +113,6 @@ function pavilion(p: Place) {
   if (kind === 'octagon' || kind === 'louvre') return roundHouse(w, h, c, kind === 'louvre')
   if (kind === 'boat') return quayBoat(p)
   if (kind === 'honour') return honour()
-  if (kind === 'gate') {
-    for (let j = 0; j < 8; j++) {
-      const x = 10 * Math.sin(((j + 0.5) * Math.PI) / 4)
-      const z = 10 * Math.cos(((j + 0.5) * Math.PI) / 4)
-      box(x, 0, z, 2.6, h, 2.6, cream)
-      box(x, h - 1, z, 3.4, 0.4, 3.4, stone)
-      box(x, h - 0.63, z, 3.1, 0.64, 3.1, gold)
-    }
-    return
-  }
   if (kind === 'fountain' || kind === 'pool') {
     drum(0, 0.02, 0, w * 0.51, 0.46, stone, 32)
     drum(0, 0.48, 0, w * 0.48, 0.15, 0x589594, 32)
@@ -157,7 +152,7 @@ function pavilion(p: Place) {
     }
     return
   }
-  const low = ['hotel', 'maitrise', 'poland', 'ussr', 'chalet', 'japan'].includes(kind)
+  const low = ['hotel', 'maitrise', 'ussr', 'chalet', 'japan'].includes(kind)
   const height = kind === 'petit' ? 15 : low ? Math.min(7, h * 0.68) : h
   // The detailed Pomone arcade wraps the north end of plot 50.
   // Retain the middle section between the two studied stretches.
@@ -215,18 +210,7 @@ function pavilion(p: Place) {
         }
       }
     })
-  if (kind === 'poland') {
-    for (let i = 0; i < 3; i++) {
-      const r = 4.9 - 1.11 * i,
-        y = 7.2 + 5 * i
-      drum(0, y, 0, r, 5, 0x9fb7b3, 8, 0.7)
-      for (let k = 0; k < 8; k++)
-        group(0, 0, 0, k * 45, () => {
-          for (const s of both) beam(s * r * 0.38, y, r * 0.93, 0, y + 5.75, r * 0.65, 0.16, 0.14, dark)
-        })
-    }
-    drum(0, 22, 0, 1.8, 3, gold, 8, 0)
-  } else if (kind === 'ussr') {
+  if (kind === 'ussr') {
     box(-w * 0.27, 7, 0, w * 0.37, 4, d, 0xa1372c)
     for (let i = 0; i < 9; i++) box(i * 2.4 - 9, 7.2, 0, 2.73, 0.2, d, 0xb43928, 0, 0, 0.54)
     box(w * 0.4, 0, 0, 0.46, 19, 0.45, 0xb73924)
