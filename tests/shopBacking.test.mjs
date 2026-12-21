@@ -99,7 +99,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
       assert.equal(covered(support, c, view.planes[5]), near === 0.12)
     }
   }
-  assert.equal(cut, 20)
+  assert.equal(cut, 22)
   checkOpposite(scene, panels, supports, walls, covered, renderStatic)
 })
 

@@ -514,6 +514,16 @@ dt {
   max-height: 63dvh;
   margin: auto;
 }
+#lightbox .shop-detail {
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+}
+#lightbox .shop-detail img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
 #lightbox section {
   padding: 20px 28px;
   max-width: 870px;
@@ -1215,4 +1225,16 @@ body.immersive #pad[hidden] {
   #pair footer:has(#score:not([hidden])) svg {
     display: none;
   }
+}
+
+#zone.shop {
+  font-size: clamp(12px, 1.08vw, 17px);
+  text-transform: none;
+  letter-spacing: 0.045em;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: #ffdea5;
+  text-shadow:
+    0 1px 4px #182220,
+    0 0 13px #182220;
 }

@@ -104,6 +104,35 @@ export const dumas = {
   aspect: 2000 / 1734,
 }
 
+// Maciet 309-19-15 and Rapport général XI, pl. XXI. These are
+// independent inspection lenses. The museum image stays external.
+export const florina = {
+  id: 'MAD-Florina',
+  x: 4.02639,
+  z: -37.78522,
+  y: 1.62,
+  eye: 1.93559 - groundHeight(4.02639, -37.78522),
+  yaw: 85.4542,
+  pitch: -1.08065,
+  roll: -0.32422,
+  fov: 65.6218,
+  shift: 0.276918,
+  aspect: 2000 / 1275,
+}
+export const cecil = {
+  id: 'CNAM-XI-21',
+  x: 3.60871,
+  z: 29.85329,
+  y: 1.62,
+  eye: 2.00467 + deck(0, 31) - groundHeight(3.60871, 29.85329),
+  yaw: 101.41944,
+  pitch: 0.2195,
+  roll: 0.49053,
+  fov: 59.10866,
+  shift: -0.02580268,
+  aspect: 878 / 1273,
+}
+
 // Independent southern view along both bows. The terrace camera alone
 // cannot resolve the relative spacing of the windows.
 export const clichySouth = {
@@ -127,6 +156,8 @@ for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
 studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
+studyMeasurements.push([florina.id, 'shop', 2000, 1275, 0, 0, 2000, 1275, 1])
+studyMeasurements.push([cecil.id, 'shop', 878, 1273, 0, 0, 878, 1273, 1])
 studyMeasurements.push([dumas.id, 'shop', 2000, 1734, 0, 0, 2000, 1734, 1])
 studyMeasurements.push([clichySouth.id, 'gallery', 2560, 1900, 0, 0, 2560, 1900, 1])
 for (const lens of maitrise)
@@ -139,5 +170,7 @@ export const measurementLenses = [
   herbst,
   tetard,
   dumas,
+  cecil,
+  florina,
   clichySouth,
 ]

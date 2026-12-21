@@ -55,8 +55,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Reuse the northern gallery's full carved profiles. Bake six new reflections and test the eleven openings and new furniture in motion.
 - [x] Record the 40 numbered locations on [the official plans](research/atlas/plan-v.md). Dumas is confirmed at ES4. Its lamp offset remains open.
 - [ ] Resolve the 44–64 px offset of the southern piers on A47095. Refine the pergolas, planted island, statue and displays. Check the lighting reversal at both urns.
-- [ ] Resolve L’Acropole at ES1 and register its river-side neighbour. Compare the paired 7 and 9 opening to the Maciet plate before fitting the pier. Check WN4 against the Rustica attribution.
+- [ ] Resolve L’Acropole at ES1 and register its river-side neighbour. Check WN4 against the Rustica attribution.
 - [ ] Extend into the [Studium and Sweden](research/atlas/queue.md) or [Japan](research/atlas/japan.md) with distinct views across both banks.
+
+### M93 · [Shopfronts and photographic sources](research/reviews/M93.md)
+
+- [x] Map the 50 register entries onto 70 physical faces. Record divisions, inferred stock and conflicting locations in field notes.
+- [x] Fit the shared pier at 7 and 9. Detail Weil, MAX, Reine, Florina, Alexandre, Cécil, Jourdain and Pangon. Review in motion and record remaining errors individually.
+- [x] Place 20 source markers for 21 openings. Verify eight full sheets, two details and ten outbound targets with pointer and touch. Retain the 22 comparison cameras.
+- [ ] Check Fers émaillés at 13, both faces of Simultané at 16 and Redfern at 40 against the prints. Include the distant view of the terminal mass and resolve its position before adjusting the awning.
+- [ ] Check the division at 37 and 39 and the northern side lights. Find more evidence for signed windows, especially those now represented only by inferred merchandise. Promote a view to the grid only with a tested lens and reusable image.
 
 ### Ten-scene queue · 0 of 10 accepted
 

@@ -2,6 +2,12 @@
 
 This is an interpretation of a printed plan, with an approximate summer 1925 appearance. Some images predate opening or show dismantling. Compare the item date and the state of the building before using a view. The broader index also contains objects, later exhibitions and related studies. Official report plates include historical and comparative examples outside Paris.
 
+## Shop windows on the bridge
+
+[The shop register and photographs](atlas/plan-v.md) distinguish what was assigned to each plot from what appeared in a given view. The [complete sheets](../public/photos/cnum) are from the official report, volume XI, plates X, XII, XV, XVII, XXI, XXIII, XXVI, XXX and XXXI.
+
+Cnum - Conservatoire numérique des Arts et Métiers - [https://cnum.cnam.fr](https://cnum.cnam.fr) · [Conditions of non-commercial reuse](https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php). The sheets retain their margins, imprint and numbering. Each record links to its original. The [Musée des Arts décoratifs](https://dr.madparis.fr/Mentions-legales-1709) photographs are linked at the source.
+
 ## Registration
 
 [Charles Plumet, Plan d’ensemble, Bâtiments et jardins, pl. 1](https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145) is the control document. Use the [3129 × 2521 scan](https://cdm17210.contentdm.oclc.org/iiif/2/steedman:145/full/full/0/default.jpg) from the Steedman Architectural Library. South is up. The inset of the Grand Palais at lower right is at a different scale. The printed keys are selective. Compare the [Cité de l’architecture dossier, p. 16](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-10/dossier_pedagogique_paris_1925_lart_deco_et_ses_architectes.pdf#page=16).

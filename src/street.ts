@@ -1,3 +1,7 @@
+import { cecil } from './cecil.ts'
+import { alexandre } from './alexandre.ts'
+import { weil } from './weil.ts'
+import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
@@ -239,6 +243,7 @@ const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
   [18, 164],
+  [104, 226],
 ] as const
 // Both index levels stop at the same horizontal edge rows. A cut cast
 // can be wholly supported even when the unused grid extends below the wall.
@@ -287,10 +292,10 @@ const firstWest = galleryAt(1, -1).piers
 const westMid = (firstWest[0] + firstWest[1]) / 2
 const westHalf = westMid - firstWest[0] - 0.65
 const westCentre = 2.05
-function pairedBand(low: number, curvature: number) {
+function pairedBand(low: number, curvature: number, half = westHalf, centre = westCentre) {
   return Array.from({ length: 65 }, (_, i) => {
-    const x = westHalf * (i / 32 - 1)
-    return new T.Vector2(x, low + curvature * (Math.abs(x) - westCentre) ** 2)
+    const x = half * (i / 32 - 1)
+    return new T.Vector2(x, low + curvature * (Math.abs(x) - centre) ** 2)
   })
 }
 // The lintel still steps with each jamb. Seat the wall four millimetres
@@ -310,6 +315,12 @@ const doubleWall = casting(
 )
 const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
+// Maciet 309-19-15. Both sags are inside the front piers. The lip
+// hides most of the same carving as the taller panels nearer midspan.
+const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 4.0), true)
+const salonCap = casting(pairedBand(5.185, 0.097, 5.02, 2.13), pairedBand(4.73, 0.115, 5.02, 2.09))
+const salonLip = casting(pairedBand(4.66, 0.128, 5.02, 2.09), pairedBand(4.38, 0.152, 5.02, 2.04))
+const salonMid = -(galleryAt(-1, 1).piers[2] + galleryAt(-1, 1).piers[3]) / 2
 const returns = both.map(returnFlutes)
 // A steep roof crosses the shop at each pair of tall piers, leaving the
 // scallops against the sky between them. Rol 100132 and A47104S.
@@ -418,6 +429,8 @@ function block(
     const eastQuay = side === 1 && outer && sign === -1
     const shop = sign > 0 ? index : index - 2
     const paired = side === -1 && !outer && (shop === 0 || shop === 1)
+    const salons = side > 0 && sign < 0 && (index === 4 || index === 5)
+    const furrierBack = salons && outer && index === 5
     const east = eastQuay && index < 2
     // Rebate the first pair clear of the two shafts while the verified
     // DELZA portal stays fixed. Two independent opposite glass views
@@ -438,6 +451,29 @@ function block(
       at(x + (east ? eastFront : 0), deck(0, z) + offset, z, (dir * Math.PI) / 2, width / 5.75)
     // Maintain the same inner plane as the other bays behind the raised face.
     const depth = 0.74 + (east ? eastFront : 0)
+    if (salons && !outer) {
+      if (index !== 5) return
+      at(x, deck(0, salonMid), salonMid, -Math.PI / 2)
+      put(salonWall, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
+      put(salonCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
+      put(salonLip, stucco, 0xe5dcca, 0, 0, -0.068, 1, 1, 0.354)
+      put(cube, stucco, wall, 0, 3.862, -0.33, 10.04, 0.324, 0.842)
+      for (const i of both) {
+        const cut = westCuts[2]
+        const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
+        const dx = i * 2.24
+        b.panelAt(panel, m.fold, ivory, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
+        put(upperReturns[2], stucco, ivory, dx, 4.88, 0.003, castSize.x, castSize.y, castSize.z)
+        for (let j = 0; j <= 20; j++) {
+          const u = 0.07 + 0.201 * j,
+            h = 4.61 + 0.128 * (u - 2.09) ** 2
+          put(socket, bronze, 0x706050, i * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
+          put(bead, stone, ivory, i * u, h, 0.13, 0.023, 0.032, 0.023)
+        }
+      }
+      reinePair(put, m, cube, plane, glass)
+      return
+    }
     if (side < 0 && sign > 0 && pair === 0) {
       if (index === 0) {
         at(x, 0, westMid, Math.PI / 2)
@@ -525,6 +561,10 @@ function block(
       put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
     }
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
+    if (southEast && !outer) {
+      if (index === 4) return cecil(put, m, cube, plane, glass)
+      if (index === 1) alexandre(put, m, cube)
+    }
     if (featured) {
       acropole()
       return
@@ -538,8 +578,9 @@ function block(
       return
     }
     const herbst = southEast && index === 2
-    if (!herbst) room(3.72, 3.72, 0x443d36)
-    if (side > 0 && !herbst) eastBay(put, m, cube, sign, index, outer)
+    const maxSalon = side < 0 && sign < 0 && index === 5
+    if (!herbst && !furrierBack && !maxSalon) room(3.72, 3.72, 0x443d36)
+    if (side > 0 && !herbst && !furrierBack) eastBay(put, m, cube, sign, index, outer)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
@@ -631,6 +672,7 @@ function block(
       if (delza) workshop(put, m).endShop(true)
       else endShop(false)
     } else {
+      if (side > 0 && z === -galleryAt(-1, 1).edges[1]) return weil(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
       if (side > 0 && detail) return tetard(put, m, cube, plane)
       if (side > 0) eastEnd(put, m, cube, z)
@@ -655,17 +697,31 @@ function block(
     const returnLength = !long && (s > 0 || terminal) ? 3 : 2.862
     const y = deck(0, p.z)
     at(p.x, y, p.z, 0, 1, side < 0 || s > 0 ? 0.82 : 1)
+    // The Maciet skyline is clear between the piers. Step the flat
+    // roof down on the avenue side, retaining the river eave.
+    const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     core(
       p,
       wall,
-      side > 0 && s > 0 && long
-        ? [
-            [herbstZ, 1.32],
-            [dumasZ, 1.6],
-          ]
-        : undefined,
+      side > 0 && long
+        ? s < 0
+          ? [[-41.01, 2.15]]
+          : [
+              [herbstZ, 1.32],
+              [dumasZ, 1.6],
+            ]
+        : side < 0 && long && s < 0
+          ? [[-(piers[2] + 3 * piers[3]) / 4, 1.68]]
+          : undefined,
     )
-    put(cube, stucco, 0xc1b7a5, 0, 5.558, 0, 4.916, 0.42, p.d - (lastSouth ? 0.72 : 3.75))
+    const halfRoof = (p.d - (lastSouth ? 0.72 : 3.75)) / 2
+    const start = stepAt ?? -halfRoof
+    if (stepAt !== undefined) {
+      // Return into the core, 93 cm from the gallery axis.
+      put(cube, stucco, 0xc1b7a5, -1.694, 4.488, (stepAt - halfRoof) / 2, 1.528, 0.42, halfRoof + stepAt)
+      put(cube, stucco, 0xc1b7a5, 0.764, 5.558, (stepAt - halfRoof) / 2, 3.388, 0.42, halfRoof + stepAt)
+    }
+    put(cube, stucco, 0xc1b7a5, 0, 5.558, (start + halfRoof) / 2, 4.916, 0.42, halfRoof - start)
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
     for (const [i, station] of piers.entries()) {
       if (long !== i < 4) continue

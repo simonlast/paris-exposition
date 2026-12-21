@@ -1,6 +1,9 @@
 import type * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
+import { stripes, wrap, gown, mannequin, hanging } from './westStock.ts'
+import { pangon, pendant, scrolls } from './westPangon.ts'
+import { maxDisplay } from './westMax.ts'
 import { turned } from './turned.ts'
 
 // A47195 supplies the vocabulary of stepped stands, hollow ceramics and
@@ -194,6 +197,24 @@ function furniture(put: Put, m: Finishes, box: T.BufferGeometry) {
       board(t, y + h - 0.064, z + 0.091, 0.067, 0.012, 0.004, brass, true)
     }
   }
+  function model(g: T.BufferGeometry, x: number, y: number, z: number, tone: number, h = 1) {
+    put(g, m.relief, tone, x, y, z, h, h, h)
+  }
+  function bolt(x: number, y: number, z: number, w: number, h: number, c: number) {
+    const t = board(x, y, z, w, h, 0.112, c)
+    for (const a of [-1, 1]) {
+      board(x + a * (w * 0.5 - 0.023), y + 0.006, z + 0.058, 0.022, h - 0.013, 0.008, vellum)
+      board(x, y + h * 0.696 + a * 0.036, z + 0.063, w - 0.028, 0.03, 0.009, iron)
+    }
+    return t
+  }
+  function stack(x: number, y: number, z: number, w: number, c: number) {
+    for (const [i, tone] of [c, 0xe7ceac, iron, c, 0xf6e7ca].entries()) {
+      board(x + (i % 2) * 0.023, y, z, w - i * 0.011, 0.067, 0.337, tone)
+      board(x - w * 0.244, y, z + 0.17, 0.042, 0.065, 0.006, brass)
+      y += 0.067
+    }
+  }
   function salon(x: number, y: number, side: number, c: number) {
     table(x, y, -0.78, 0x8a6246, 1.56, 0.69)
     lamp(x + side * 0.45, y + 0.69, -0.81, 0.824, c)
@@ -214,17 +235,44 @@ function furniture(put: Put, m: Finishes, box: T.BufferGeometry) {
     )
     form(jar, x - side * 0.576, y, -0.55, 0.294, 0.434, vellum)
   }
-  return { board, front, stage, stand, salon, triplet, form, lamp, frame, books, table }
+  return {
+    board,
+    front,
+    stage,
+    stand,
+    salon,
+    triplet,
+    form,
+    lamp,
+    frame,
+    books,
+    table,
+    model,
+    bolt,
+    stack,
+  }
 }
 
 // Signed bay number, counting outwards from the central passage.
 // Paired fronts with specialised linings return earlier in street.ts.
 export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: number, river: boolean) {
-  const { board, front, stage, stand, salon, triplet, form, lamp, frame, books, table } = furniture(
-    put,
-    m,
-    cube,
-  )
+  const {
+    board,
+    front,
+    stage,
+    stand,
+    salon,
+    triplet,
+    form,
+    lamp,
+    frame,
+    books,
+    table,
+    model,
+    stack,
+    bolt,
+  } = furniture(put, m, cube)
+  if (bay === -6) return maxDisplay(put, m, cube, river)
   if (!river) {
     switch (bay) {
       case -1:
@@ -236,7 +284,13 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
       case -2:
         front(1, 0.692, 2.771, blue)
         stage(-0.539, 2.29, 0.465, 0xb9a994)
-        salon(-0.575, 0.465, -1, wine)
+        // Plan V, 16. The card shows striped clothes. Design and colours estimated.
+        model(stripes, -0.83, 0.465, -0.727, 0xffffff, 1.18)
+        model(wrap, 0.008, 0.465, -0.843, 0xffe9da, 0.99)
+        stack(-0.131, 0.465, -0.37, 0.711, blue)
+        for (const [i, c] of [wine, iron, tobacco, blue].entries()) {
+          board(-1.517 + 0.104 * i, 0.465, -1.544, 0.103, 2.289, 0.034, c)
+        }
         break
       case -5:
         // A45530 under the shade. Narrow pale divider, a low dark
@@ -246,24 +300,18 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
         board(-0.794, 0.414, 0.025, 0.058, 2.316, 0.047, vellum)
         for (const x of [-0.293, 0.202, 0.697]) {
           const y = stand(x, 0.733, -0.652, 0.371, 0.37 + 0.42 * (x + 0.293), 0x715b4e)
-          form(dish, x, y, -0.652, 0.348, 0.162, vellum)
+          form(dish, x, y, -0.652, 0.347 - 0.079 * (x + 0.293), 0.154 + 0.062 * (x + 0.293), vellum)
         }
         frame(1.231, 0.733, -1.01, 0.525, 0.698, blue)
-        break
-      case -6:
-        front(1, 0.647, 2.562, 0x765340)
-        stage(-0.56, 2.293, 0.509, 0xe8dccc)
-        for (const x of [-1.23, -0.247]) {
-          table(x, 0.509, -0.766, 0x745031, 0.652, 0.423)
-          lamp(x, 0.932, -0.766, x < -1 ? 0.953 : 1.235, x < -1 ? blue : tobacco)
-        }
         break
       case 4:
         // S4 divided opening at left, door at right. The shelf sits
         // behind the existing 1.223 m apron. Retain its empty plaque.
         board(-0.115, 0.23, -0.697, 1.756, 1.002, 0.759, 0x947959)
-        form(jar, -0.536, 1.232, -0.668, 0.281, 0.452, vellum)
-        form(dish, 0.227, 1.232, -0.623, 0.358, 0.198, 0xc6a781)
+        // Plan V, 30. Keep the divided aperture and raised apron.
+        for (const [i, c] of [wine, blue, 0xab9672, jade].entries())
+          bolt(-0.763 + 0.295 * i, 1.232, -0.893, 0.276, 0.822 - 0.057 * i, c)
+        stack(0.393, 1.232, -0.578, 0.549, blue)
         break
       case 5:
         // A47154. A dark square in a light head and a tall dark light
@@ -271,14 +319,31 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
         front(-1, 0.814, 2.344, 0xd7c8af)
         board(0.248, 2.586, 0.024, 0.817, 0.756, 0.052, 0x534437)
         stage(0.476, 2.46, 0.534, 0x85634d)
-        salon(0.389, 0.534, 1, jade)
+        // Manuel. Flat mounts at different depths above a studio camera.
+        frame(1.188, 1.071, -1.534, 0.673, 0.996, 0x947159)
+        frame(-0.136, 1.395, -1.534, 0.649, 0.81, tobacco)
+        const mount = stand(0.475, 0.534, -0.774, 0.517, 0.696, 0x73482f)
+        board(0.475, mount, -0.774, 0.61, 0.433, 0.451, iron)
+        for (const x of [0.209, 0.74]) board(x, mount, -0.538, 0.041, 0.433, 0.025, brass, true)
+        board(0.475, mount + 0.033, -0.514, 0.404, 0.362, 0.07, 0x936341)
+        board(0.475, mount + 0.068, -0.466, 0.31, 0.29, 0.061, iron)
+        board(0.475, mount + 0.105, -0.397, 0.21, 0.212, 0.079, brass, true)
+        board(0.475, mount + 0.128, -0.348, 0.158, 0.164, 0.019, 0x181720)
         break
       case 6:
         front(1, 0.642, 2.912, 0xd3be9e)
         stage(-0.592, 2.282, 0.607, 0x671f23)
-        for (const x of [-1.092, -0.155]) {
-          frame(x, 0.607, -0.821, 0.774, 1.167, x < -1 ? jade : tobacco)
-          form(jar, x, 0.607, -0.458, 0.207, 0.34, x < -1 ? vellum : blue)
+        // Imans. Free-standing heads and shoulders on graduated supports.
+        for (const [i, x] of [-1.247, -0.577, 0.094].entries()) {
+          const base = stand(
+            x,
+            0.607,
+            -0.655,
+            0.585,
+            i === 1 ? 0.731 : i ? 0.302 : 0.437,
+            i === 1 ? 0x382d2d : 0xe8d9bb,
+          )
+          model(mannequin, x, base, -0.655, [0xeaccb7, 0xffffff, 0x9ab3c5][i], 1.14)
         }
         break
     }
@@ -296,8 +361,10 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
       break
     case 4:
       stage(0, 2.949, 0.695, 0xc8baa4)
-      form(dish, -0.496, stand(-0.496, 0.695, -0.587, 0.549, 0.347, iron), -0.587, 0.478, 0.276, tobacco)
-      form(jar, 0.482, 0.695, -0.686, 0.327, 0.625, jade)
+      for (const [i, c] of [jade, wine, 0xb99365, blue].entries())
+        bolt(-1.077 + i * 0.679, 0.695, -0.938, 0.498, [1.04, 1.358, 1.11, 0.898][i], c)
+      stack(-0.42, 0.695, -0.525, 0.717, wine)
+      stack(0.429, 0.695, -0.525, 0.719, jade)
       break
     case 5:
       stage(0, 1.628, 0.698, 0x846446)
@@ -305,8 +372,8 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
       break
     case 6:
       stage(0.735, 1.692, 0.56, 0x8d765e)
-      lamp(0.416, 0.56, -0.651, 1.243, blue)
-      form(dish, 1.168, 0.56, -0.647, 0.449, 0.249, vellum)
+      model(gown, 0.366, 0.56, -0.791, 0xe1cbb9, 0.952)
+      model(mannequin, 1.136, stand(1.136, 0.56, -0.585, 0.453, 0.329, iron), -0.585, 0xffffff, 1.098)
       break
     default: {
       const side = bay % 2 ? -1 : 1
@@ -315,16 +382,14 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
       const height = bay <= -5 ? 0.764 : bay <= -3 ? 0.596 : 0.561
       stage(-side * 0.516, 2.296, height, 0x9e8369)
       switch (bay) {
-        case -6:
-          for (const i of both) {
-            const x = -0.516 + 0.508 * i
-            const y = stand(x, height, -0.721, 0.551, i < 0 ? 0.675 : 0.308, vellum)
-            form(jar, x, y, -0.721, 0.433, i < 0 ? 0.633 : 0.801, i < 0 ? jade : blue)
-          }
-          break
         case -2:
+          for (const [i, c] of [wine, blue, tobacco].entries())
+            bolt(-1.244 + 0.411 * i, height, -1.063, 0.384, 1.672 - 0.187 * i, c)
+          model(stripes, 0.116, height, -0.653, 0x94b5d5, 0.98)
+          stack(-0.942, height, -0.542, 0.851, 0xaf6541)
+          break
         case 1:
-          triplet(-side * 0.54, height, side, bay === 1 ? blue : wine)
+          triplet(0.54, height, side, blue)
           break
         case -5:
           frame(0.053, height, -1.01, 0.848, 1.403, blue)
@@ -332,20 +397,27 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
           for (const i of both) books(0.515 + i * 0.365, height, -0.414, i < 0 ? wine : jade)
           break
         case -1:
-        case 2:
-          salon(-side * 0.54, height, side, bay === 2 ? jade : tobacco)
+          salon(-side * 0.54, height, side, tobacco)
           break
+        case 2: {
+          const shelf = board(-0.543, height, -0.78, 1.711, 0.751, 0.552, iron)
+          const cap = board(-0.543, shelf, -0.78, 1.774, 0.048, 0.604, 0x826347)
+          for (const i of both) {
+            board(-0.543 + i * 0.407, height + 0.04, -0.493, 0.786, 0.675, 0.035, 0x865238)
+            board(-0.543 + i * 0.092, height + 0.493, -0.465, 0.039, 0.176, 0.026, brass, true)
+          }
+          lamp(-0.817, cap, -0.755, 1.177, jade)
+          books(-0.024, cap, -0.741, blue)
+          break
+        }
         case -3:
+          table(0.538, height, -0.732, 0x7d553a, 1.78, 0.701)
+          for (const x of [-0.024, 0.516, 1.086]) books(x, height + 0.701, -0.732, x > 0.9 ? jade : wine)
+          for (const x of [0.012, 1.018]) frame(x, 1.745, -1.534, 0.665, 0.649, blue)
+          break
         case -4:
-          lamp(-side * 1.114, height, -0.842, 1.402, bay === -3 ? wine : jade)
-          frame(
-            -side * 0.191,
-            height,
-            -0.629,
-            0.758,
-            bay === -3 ? 0.979 : 1.427,
-            bay === -3 ? jade : wine,
-          )
+          lamp(-side * 1.114, height, -0.842, 1.402, jade)
+          frame(-side * 0.191, height, -0.629, 0.758, 1.427, wine)
       }
     }
   }
@@ -353,54 +425,146 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
 
 // The short ends have a 2.94 m aperture. Lina has its own assembly.
 export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number, dir: number) {
-  const { board, stage, triplet, salon, form, lamp, frame, stand, books } = furniture(put, m, cube)
-  const north = z < 0
-  const atArch = Math.abs(z) < 10
-  const outlying = Math.abs(z) > 48
-  const trim = north ? 0x7a665a : 0xc9b99d
-  board(0, 3.04, -0.069, 2.9, 1.06, 0.103, trim)
-  board(0, 2.991, -0.044, 2.9, 0.049, 0.089, brass, true)
+  const { board, stage, stand, form, lamp, table, model, stack, bolt } = furniture(put, m, cube)
+  const north = z < 0,
+    crossing = Math.abs(z) < 10,
+    outer = Math.abs(z) > 48
+  // Seven distinct cross-passage lights, counted from the central arch.
+  const batik = !north && !outer
+  const top = batik ? 3.228 : 2.991
+  const trim = north
+    ? crossing
+      ? 0x6e4040
+      : outer
+        ? dir < 0
+          ? 0x476260
+          : 0x653e2a
+        : 0x665749
+    : batik
+      ? 0x3f3935
+      : dir > 0
+        ? 0x463844
+        : 0x51372f
+  board(0, top + 0.049, batik ? -0.092 : -0.074, 2.9, 4.051 - top, 0.103, trim)
+  board(0, top, -0.044, 2.9, 0.049, 0.089, brass, true)
   for (const side of both) {
-    board(side * 1.421, 0.23, -0.043, 0.096, 2.761, 0.121, iron, true)
-    board(side * 1.421, 0.237, 0.025, 0.027, 2.751, 0.019, brass, true)
+    board(side * 1.421, 0.23, -0.043, 0.096, top - 0.23, 0.121, iron, true)
+    board(side * 1.421, 0.237, 0.025, 0.027, top - 0.244, 0.019, brass, true)
   }
-  const base = atArch ? 0.635 : outlying ? 0.778 : 0.677
+  const base = crossing ? 0.635 : batik ? 0.542 : outer ? 0.678 : 0.602
   stage(0, 2.71, base, north ? 0xc5ad90 : 0x765c4e)
-  if (atArch) {
-    // The central north face opposes Lina. The broad display remains
-    // visible from both pavement corners of the passage.
-    for (const x of [-0.834, 0.834]) {
-      const top = stand(x, base, -0.821, 0.51, 0.406, 0x866347)
-      lamp(x, top, -0.821, 0.961, jade)
+  if (crossing) {
+    // Vergne. Keep the dark wraps widely spaced opposite Lina.
+    for (const sign of both) {
+      const x = 0.617 * sign
+      const floor = stand(x, base, -0.737, 0.772, sign > 0 ? 0.318 : 0.148, trim)
+      model(wrap, x, floor, -0.737, sign > 0 ? 0xf0ce9c : 0xf6e7fa, sign > 0 ? 1.184 : 1.255)
     }
-    frame(0, 1.178, -1.534, 1.001, 1.361, wine)
-    form(dish, 0, base, -0.519, 0.54, 0.307, vellum)
-  } else if (!north && !outlying) {
-    // A fitted run of books, with two mounts on the lining above.
-    for (const i of both) {
-      frame(i * 0.522, 1.437, -1.534, 0.846, i < 0 ? 1.116 : 0.967, i < 0 ? wine : tobacco)
-      books(i * 0.436, base, -0.548, i < 0 ? jade : wine)
+    stack(0.0, base, -0.402, 0.383, tobacco)
+  } else if (batik) {
+    // EALP 0 223. Outer diamond profiles on deep sills, a wider middle
+    // light and two pale hanging forms. Approximate the visible ironwork.
+    board(0, 0.23, -0.067, 2.759, 0.304, 0.074, trim)
+    board(0, 0.507, -0.006, 2.758, 0.052, 0.06, brass, true)
+    board(0, 2.771, -0.028, 0.174, 0.017, 0.03, brass, true)
+    put(pendant, m.stone, 0xe2cc95, 0, 2.788, -0.029, 1, 1, 1)
+    board(0, 3.326, -0.046, 2.736, 0.036, 0.044, brass, true)
+    put(pangon, m.stone, vellum, 0, 3.362, -0.038, 1, 1.215, 1)
+    board(0, 3.668, -0.046, 2.736, 0.034, 0.044, brass, true)
+    for (const side of both) {
+      board(0.534 * side, 0.23, -0.025, 0.068, 3.836, 0.086, trim, true)
+      board(0.544 * side, 0.23, 0.021, 0.016, 3.837, 0.011, brass, true)
+      for (const i of [-1, 1]) {
+        const x = 0.951 * side
+        const bar = (a: number, b: number, y: number, t: number) => {
+          put(
+            cube,
+            m.bronze,
+            0x96785a,
+            (a + b) / 2,
+            (y + t) / 2,
+            0.001,
+            0.026,
+            Math.hypot(a - b, y - t),
+            0.036,
+            0,
+            Math.atan2(a - b, t - y),
+          )
+        }
+        bar(x, x + i * 0.304, 3.233, 1.424)
+        bar(x + i * 0.304, x + i * 0.205, 1.115, 0.53)
+        board(x + i * 0.304, 1.102, 0.001, 0.089, 0.335, 0.04, trim, true)
+        const plaque = (u: number) => {
+          put(scrolls, m.stone, 0xc4ab80, u, 1.11, 0.021, 1, 1, 1)
+          for (const y of [1.159, 1.261, 1.363])
+            put(cube, m.bronze, brass, u, y, 0.036, 0.029, 0.029, 0.011, 0, Math.PI * 0.25)
+        }
+        plaque(x + i * 0.304)
+        if (i < 0) {
+          bar(0.107 * side, 0.426 * side, 3.23, 1.413)
+          plaque(0.426 * side)
+          board(0.426 * side, 1.1, 0.001, 0.103, 0.327, 0.038, trim, true)
+          bar(0.426 * side, 0.278 * side, 1.107, 0.526)
+        }
+      }
     }
-    form(dish, 0, base, -0.924, 0.357, 0.214, vellum)
+    model(gown, 0.131, base, -0.588, 0xffffff, 0.842)
+    model(wrap, -0.251, base, -0.97, 0xd0acaa, 0.905)
+    model(gown, -1.007, base, -0.715, 0xd4b88f, 1.223)
+    model(hanging, 0.933, base, -0.767, 0xffffff, 1.191)
   } else if (!north && dir > 0) {
-    const y = stand(-0.519, base, -0.766, 0.647, 0.526, 0x8a6246)
-    lamp(-0.519, y, -0.766, 1.196, blue)
-    frame(0.477, base, -0.842, 1.082, 1.327, jade)
-    form(jar, 0.641, base, -0.422, 0.275, 0.582, vellum)
-  } else if (outlying && dir < 0) {
-    frame(0, 1.468, -1.534, 0.794, 0.974, north ? blue : tobacco)
-    for (const x of [-0.757, 0, 0.757]) {
-      const y = stand(x, base, -0.731, 0.581, x === 0 ? 0.231 : 0.647, trim)
-      form(x === 0 ? dish : jar, x, y, -0.731, 0.427, x === 0 ? 0.246 : 0.571, north ? jade : wine)
+    model(gown, -0.453, base, -0.712, 0xf7d4c6, 1.233)
+    model(mannequin, 0.594, stand(0.594, base, -0.568, 0.592, 0.585, trim), -0.568, 0xc4adc4, 1.137)
+    for (const i of [-1, 0, 1])
+      bolt(0.715 + i * 0.277, base, -1.14, 0.262, 1.759 - i * 0.204, [jade, wine, blue][i + 1])
+  } else if (!north) {
+    board(0, 0.23, -1.537, 2.77, 2.699, 0.05, 0xdec8a8)
+    for (const side of both) board(side * 1.222, 0.23, -1.503, 0.077, 2.699, 0.024, trim)
+    model(wrap, -0.488, base, -0.745, 0xf6ddbc, 1.263)
+    model(wrap, 0.624, base, -0.855, 0xa9addb, 1.075)
+    stack(0.621, base, -0.376, 0.771, wine)
+  } else if (outer && dir < 0) {
+    // Lalique. Opalescent palette and separate pedestals are estimates.
+    for (const i of [-1, 0, 1]) {
+      const x = i * 0.808
+      const h = stand(x, base, -0.749, 0.719, i === 0 ? 0.822 : 0.378, 0x315359)
+      form(
+        i === 0 ? jar : dish,
+        x,
+        h,
+        -0.749,
+        i === 0 ? 0.594 : 0.634,
+        i === 0 ? 0.859 : 0.43,
+        i === 0 ? 0xd2dfd8 : 0x8eb6b0,
+      )
+      for (const s of both) board(x + s * 0.334, base, -1.12, 0.016, 2.31, 0.023, brass, true)
     }
-  } else if (dir > 0) salon(0, base, dir, jade)
-  else triplet(0, base, dir, tobacco)
+    for (const i of both) form(jar, 0.389 * i, base, -0.332, 0.234, 0.337, vellum)
+  } else if (outer) {
+    // Bernel. A writing table with three pulls and a backed seat.
+    table(-0.308, base, -0.853, 0x74412a, 1.854, 0.801)
+    for (const i of [-1, 0, 1]) {
+      board(-0.308 + i * 0.539, base + 0.596, -0.69, 0.525, 0.135, 0.088, 0x966445)
+      board(-0.308 + i * 0.539, base + 0.645, -0.632, 0.106, 0.028, 0.034, brass, true)
+    }
+    lamp(-0.862, base + 0.801, -0.857, 0.788, 0x955546)
+    const h = stand(0.982, base, -0.611, 0.542, 0.485, 0x6f4227)
+    board(0.982, h, -0.603, 0.54, 0.114, 0.509, 0x87533d)
+    board(0.982, h, -0.866, 0.506, 0.683, 0.074, 0x74412a)
+    board(0.982, h + 0.18, -0.82, 0.406, 0.425, 0.048, 0xa86845)
+  } else {
+    // Jungmann and Corby. Raised outer bay and a lighter counter.
+    model(wrap, -0.671, base, -0.686, 0xf2deb1, 1.335)
+    const h = stand(0.611, base, -0.807, 0.917, 0.518, 0x553d32)
+    model(mannequin, 0.518, h, -0.921, 0xeccea6, 1.24)
+    stack(0.593, h, -0.551, 0.704, 0x795b42)
+  }
 }
 
 // Shallow windows by the NW terminal. The existing solid backing
 // starts 323 mm behind the face and the glass sits at 24 mm.
 export function westShallow(put: Put, m: Finishes, cube: T.BufferGeometry, dir: number) {
-  const { board, frame, form } = furniture(put, m, cube)
+  const { board, frame, form, books } = furniture(put, m, cube)
   // The 1.48 m northern pier consumes .74 m of the 6.38 m opening.
   // Centre the case on the clear portion, mirrored on the river side.
   const center = dir * 0.37
@@ -411,7 +575,16 @@ export function westShallow(put: Put, m: Finishes, cube: T.BufferGeometry, dir: 
     board(x, 0.764, -0.21, 0.048, 2.212, 0.238, brass, true)
     if (i === 2) continue
     const u = x + 0.636
-    frame(u, 1.513, -0.295, 0.69, 1.142, [wine, jade, blue, 0xbba585][(i + dir + 5) % 4])
-    form(jar, u, 0.764, -0.176, 0.185, i % 2 ? 0.372 : 0.441, i % 2 ? vellum : jade)
+    if (dir > 0) {
+      frame(u, 1.513, -0.295, 0.69, 1.142, [wine, jade, blue, 0xbba585][(i + dir + 5) % 4])
+      form(jar, u, 0.764, -0.176, 0.185, i % 2 ? 0.372 : 0.441, i % 2 ? vellum : jade)
+    } else {
+      const shelf = board(u, 1.386, -0.183, 1.229, 0.041, 0.251, iron)
+      const upper = board(u, 2.071, -0.183, 1.229, 0.041, 0.251, iron)
+      books(u + 0.226, 0.764, -0.174, i % 2 ? wine : jade)
+      books(u - 0.177, shelf, -0.174, i % 2 ? blue : tobacco)
+      form(jar, u + 0.231, shelf, -0.18, 0.187, 0.455, i % 2 ? vellum : jade)
+      form(i % 2 ? dish : jar, u, upper, -0.18, 0.215, i % 2 ? 0.231 : 0.465, vellum)
+    }
   }
 }

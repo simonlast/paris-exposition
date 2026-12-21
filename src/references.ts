@@ -305,3 +305,29 @@ export function archive(data: Records, open: (p: Photo) => void) {
     },
   }
 }
+
+// A source sheet can document a shop before we have a measured camera.
+export function showSheet(t: Target) {
+  const box = el<HTMLDialogElement>('lightbox')
+  const img = `<img src="${escape(t.full!)}" alt="${escape(t.title)}">`
+  let photo = img
+  if (t.detail) {
+    // Keep the unmodified source. Frame the shop in a wide district view
+    // using the archivist's pixel coordinates, also on a narrow screen.
+    const [x, y, w, h] = t.detail
+    photo = `<div class="shop-detail" style="aspect-ratio:${w}/${h};width:min(92vw,${Math.min(870, w * 1.8)}px,${(60 * w) / h}dvh)">${img}</div>`
+    box.innerHTML = photo
+    const image = box.querySelector('img')!
+    image.onload = () => {
+      image.style.width = (image.naturalWidth * 100) / w + '%'
+      image.style.left = (-x * 100) / w + '%'
+      image.style.top = (-y * 100) / h + '%'
+    }
+  } else box.innerHTML = photo
+  box.insertAdjacentHTML(
+    'beforeend',
+    `${button('closePhoto', 'Close photograph', 'X')}<section><h3>${escape(t.title)}${t.detail ? ' · Detail' : ''}</h3><div class="credit">${escape(t.credit)}<br>${link(t.full!, t.size!)} · ${link(t.source, 'Archive')} · ${link(t.licenseUrl!, t.license!)}</div></section>`,
+  )
+  el('closePhoto').onclick = () => box.close()
+  box.showModal()
+}

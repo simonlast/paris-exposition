@@ -47,6 +47,7 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
     projection: T.Matrix4,
     width: number,
     height: number,
+    paneProjection = projection,
   ) => {
     // Mirrors serve immutable instances, including the recessed short bays.
     if (!panes.length) {
@@ -90,7 +91,7 @@ export function paneMask(camera: T.PerspectiveCamera, glass: T.Material) {
             (i & 4 ? box.min : box.max).z,
             1,
           )
-          .applyMatrix4(projection)
+          .applyMatrix4(paneProjection)
         // Projected extrema are at the corners only for positive w.
         // Never narrow a mirror when a pane crosses its camera.
         if (point.w < 0.06) return

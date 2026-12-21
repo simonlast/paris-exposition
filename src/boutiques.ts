@@ -242,27 +242,26 @@ export function workshop(put: Put, m: Finishes) {
   // Local coordinates of a row. The east shops open to the west, so
   // the deeper L’Acropole display requires a recess on the negative X
   // side. Retain the full backing on both adjoining stretches.
-  function core(p: Place, wall: number, passages?: [number, number][]) {
+  function core(p: Place, wall: number, passages: [number, number][] = []) {
     const half = p.d / 2 - 2.26
     const z = acropoleZ - p.z
-    function fill(a: number, b: number) {
-      put(cube, stucco, wall, 0, 2.734, (a + b) / 2, 1.86, 6.052, b - a)
+    function fill(a: number, b: number, bottom = -0.292) {
+      const top = 5.76
+      if (b <= a) throw new Error('Overlapping gallery cuts')
+      put(cube, stucco, wall, 0, (top + bottom) / 2, (a + b) / 2, 1.86, top - bottom, b - a)
     }
-    if (passages) {
-      // Through rooms have a window at each end. Carry the backing
-      // over their ceilings and keep the adjoining rooms solid.
-      let start = -half
-      for (const [axis, radius] of passages) {
-        const centre = axis - p.z
-        fill(start, centre - radius)
-        put(cube, stucco, wall, 0, 4.83, centre, 1.86, 1.86, radius * 2)
-        start = centre + radius
-      }
-      return fill(start, half)
+    let start = -half
+    // Through rooms have a window at each end. Carry the backing
+    // over their ceilings and keep the adjoining rooms solid.
+    for (const [axis, radius] of passages) {
+      const centre = axis - p.z
+      fill(start, centre - radius)
+      fill(centre - radius, centre + radius, 3.9)
+      start = centre + radius
     }
-    if (p.x < 0 || Math.abs(z) > half) return fill(-half, half)
+    if (p.x < 0 || Math.abs(z) > half) return fill(start, half)
     const radius = 1.91
-    fill(-half, z - radius)
+    fill(start, z - radius)
     fill(z + radius, half)
     // A 3.04 m pocket leaves 64 cm before the opposite display.
     put(cube, stucco, wall, 0.61, 2.734, z, 0.64, 6.052, 2 * radius)

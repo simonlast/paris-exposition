@@ -1,3 +1,5 @@
+import { shopPhotos } from './shopPhotos'
+import { showSheet } from './references'
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { comparisonViews, departureHeight, type Match } from './matches'
 import { groundHeight, honourGate, places, pylons, rad } from './model'
@@ -53,34 +55,53 @@ function buildings() {
   }
 }
 
-function marker(m: Match, open: (m: Match) => void) {
+function marker(
+  id: string,
+  name: string,
+  point: Vector3,
+  action: string,
+  previewUrl: string | undefined,
+  open: () => void,
+  normal?: { nx: number; nz: number },
+) {
   const button = document.createElement('button')
   button.className = 'photo-orb'
-  button.dataset.photo = m.id
+  button.dataset.photo = id
   button.hidden = true
-  button.setAttribute('aria-label', `Compare historical photograph · ${m.name} · ${m.id}`)
+  button.setAttribute('aria-label', `${action} · ${name} · ${id}`)
   const preview = document.createElement('span')
   preview.className = 'orb-preview'
   preview.setAttribute('aria-hidden', 'true')
-  const image = new Image()
-  image.alt = ''
-  image.decoding = 'async'
+  if (previewUrl) {
+    const image = new Image()
+    image.alt = ''
+    image.decoding = 'async'
+    preview.append(image)
+    const load = () => {
+      if (!image.src) image.src = previewUrl
+    }
+    button.onpointerenter = (e) => {
+      if (e.pointerType !== 'touch') load()
+    }
+    button.onfocus = load
+  }
   const title = document.createElement('strong')
-  title.textContent = m.name
+  title.textContent = name
   const label = document.createElement('small')
-  label.textContent = '1925 · Compare photograph'
-  preview.append(image, title, label)
+  label.textContent = '1925 · ' + action
+  preview.append(title, label)
   button.append(preview)
-  const load = () => {
-    if (!image.src) image.src = './photos/' + m.id + '.jpg'
+  button.onclick = open
+  return {
+    button,
+    point,
+    normal,
+    checked: new Vector3(Infinity, 0, 0),
+    blocked: false,
+    distance: 0,
+    x: 0,
+    y: 0,
   }
-  button.onpointerenter = (e) => {
-    if (e.pointerType !== 'touch') load()
-  }
-  button.onfocus = load
-  button.onclick = () => open(m)
-  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z)
-  return { button, point, checked: new Vector3(Infinity, 0, 0), blocked: false, distance: 0, x: 0, y: 0 }
 }
 
 export function photoOrbs(open: (m: Match) => void) {
@@ -88,7 +109,38 @@ export function photoOrbs(open: (m: Match) => void) {
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
   layer.setAttribute('aria-label', 'Historical camera positions')
-  const orbs = comparisonViews.map((m) => marker(m, open))
+  const orbs = comparisonViews.map((m) =>
+    marker(
+      m.id,
+      m.name,
+      new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+      'Compare photograph',
+      './photos/' + m.id + '.jpg',
+      () => open(m),
+    ),
+  )
+  for (const { target: t, x, z, normal } of shopPhotos) {
+    const action = t.full
+      ? 'View photograph'
+      : t.source.includes('#page=')
+        ? 'Photograph · PDF ↗'
+        : 'Museum photograph ↗'
+    const visit = () => {
+      if (t.full) showSheet(t)
+      else window.open(t.source, '_blank', 'noopener,noreferrer')
+    }
+    orbs.push(
+      marker(
+        t.id,
+        t.title,
+        new Vector3(x, groundHeight(x, z) + 1.62, z),
+        action,
+        t.preview,
+        visit,
+        normal,
+      ),
+    )
+  }
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()
@@ -120,7 +172,15 @@ export function photoOrbs(open: (m: Match) => void) {
     visible.length = 0
     for (const orb of orbs) {
       const { button, point, distance } = orb
-      if (distance < 0.7 || distance > reach) {
+      const n = orb.normal
+      const radius = n ? 12 : reach
+      // Local sources disappear at grazing angles and through the back
+      // of their shop. Keep the longer reach for measured cameras.
+      if (
+        distance < 0.7 ||
+        distance > radius ||
+        (n && (eye.x - point.x) * n.nx + (eye.z - point.z) * n.nz < 0.24 * distance)
+      ) {
         if (!button.hidden) button.hidden = true
         continue
       }
@@ -155,7 +215,7 @@ export function photoOrbs(open: (m: Match) => void) {
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
       button.style.setProperty(
         '--light',
-        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
+        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / radius)),
       )
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))

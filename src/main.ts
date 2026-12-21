@@ -1,3 +1,6 @@
+import { shopInView, type ShopFace } from './shopGuide'
+import { discrepancies, displays, localViews, museumViews, secondViews } from './shopDisplays'
+import { future } from './future'
 import { comparisons } from './comparisons'
 import { photoOrbs } from './photoOrbs'
 import '@fontsource-variable/cormorant-garamond/index.css'
@@ -177,6 +180,28 @@ const captions = stops.map((s, i) =>
 )
 const placeCaption = caption('', '', '')
 let active: ReturnType<typeof caption> | undefined
+let inspected: ShopFace | undefined
+function facingShop() {
+  return air || matched || (site && site.kind !== 'shops') ? undefined : shopInView(view)
+}
+function labelShop(shop: ShopFace | undefined) {
+  inspected = shop
+  const zone = el('zone')
+  zone.classList.toggle('shop', !!shop)
+  if (!shop) {
+    zone.textContent = site ? 'Plan nº ' + site.ref : stops[index].zone
+    return
+  }
+  const title =
+    shop.id === 'ENStreet3'
+      ? 'L’Acropole · location under review'
+      : shop.id === 'WNStreet4'
+        ? 'Rustica · sign under review'
+        : shop.id === 'ESStreet1'
+          ? 'L’Acropole · planned location'
+          : shop.name
+  zone.textContent = '№ ' + shop.number + ' · ' + title
+}
 function describe() {
   const next = site ? placeCaption : captions[index]
   if (site) {
@@ -197,6 +222,7 @@ function describe() {
     next.label.style.visibility = next.counter.style.visibility = 'visible'
     active = next
   }
+  labelShop(facingShop())
   // Changing streets does not change navigation mode. Keep the live
   // icon and hint in place while the position caption changes.
   if (air !== displayedAir) {
@@ -225,17 +251,56 @@ function visit(p: Place) {
   change('explore')
   describe()
 }
+function shopEvidence(shop: ShopFace) {
+  const { id, number, side } = shop
+  const evidence = [museumViews[id], secondViews[id], 'CNAM-V-21', 'CNAM-V-22']
+    .map((key) => future.find((s) => s.id === key))
+    .map((s) =>
+      s
+        ? link(
+            s.source,
+            s.kind === 'Period photograph'
+              ? (s.source.includes('#page=') ? 'Photo in PDF · ' : 'Photograph · ') + s.title
+              : s.title.split(' · ').at(-1)!,
+          )
+        : '',
+    )
+    .join('')
+  const note =
+    discrepancies[id] ??
+    (id.endsWith('7') && id[1] === 'N'
+      ? 'This side window sits between two recorded shops. The plans leave its tenant uncertain.'
+      : museumViews[id] || localViews[id]
+        ? 'A period photograph guides this reconstruction. Colours and parts of the display are estimates.'
+        : 'The plan identifies the concession. The arrangement and colours shown here are an interpretation.')
+  return (
+    '<div class="eyebrow">Plan V · ' +
+    number +
+    ' · ' +
+    side +
+    '</div><p>' +
+    escape(note) +
+    '</p><div class="links">' +
+    evidence +
+    '</div>'
+  )
+}
 function showNotes() {
+  const shop = facingShop()
   const s = stops[index],
-    photo = getPhoto(site?.photo || s.photo)
+    photo = getPhoto(shop ? localViews[shop.id] : site?.photo || s.photo)
   const ref = site?.ref || s.ref
   const more = ref === '61' ? [3, 4, 5] : ref === '9' ? [7] : ref === '6' ? [6] : [2]
   el('notes').innerHTML =
-    `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${ref}</div><h2>${site?.name || s.name}</h2>
+    `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${shop ? 'Boutique ' + shop.number : ref}</div><h2>${shop ? escape(shop.id === 'ENStreet3' ? 'L’Acropole' : shop.name) : site?.name || s.name}</h2>
  ${photo ? `<button id="enlarge" aria-label="Enlarge photograph"><img src="./photos/${photo.id}.jpg" alt="${escape(photo.title)}">${icon('Maximize2')}</button>${credit(photo)}<button id="compare">${icon('Frame')} Compare with scene</button>` : ''}
- <p>${site ? 'The plan footprint is represented by an approximate ' + Math.round(site.w) + ' × ' + Math.round(site.d) + ' m envelope. ' + (photo ? 'The linked photograph provides a comparison for this location.' : 'The exterior is a provisional study based on the plot.') : s.note}</p>
+ ${
+   shop
+     ? '<p>' + escape(displays[shop.id]) + '.</p>' + shopEvidence(shop)
+     : `<p>${site ? 'The plan footprint is represented by an approximate ' + Math.round(site.w) + ' × ' + Math.round(site.d) + ' m envelope. ' + (photo ? 'The linked photograph provides a comparison for this location.' : 'The exterior is a provisional study based on the plot.') : s.note}</p>
  <div class="eyebrow">Evidence</div><p>Plan-based position · Simplified exterior</p>
  <div class="links">${[0, ...more].map((i) => link(sources[i][2], sources[i][0])).join('')}</div>`
+ }`
   if (photo) {
     el('enlarge').onclick = () => preview(photo)
     el('compare').onclick = () => {
@@ -343,7 +408,14 @@ function frame(time: number) {
     const idleMs = water && (air || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
       draw(view, motion ? time : 0, matched)
-      if (dirty) minimap.draw(view)
+      if (dirty) {
+        minimap.draw(view)
+        const shop = facingShop()
+        if (shop !== inspected) {
+          labelShop(shop)
+          if (!el('notes').hidden) showNotes()
+        }
+      }
       dirty = false
       renderTime = time
     }

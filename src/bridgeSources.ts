@@ -1,6 +1,163 @@
 import type { Target } from './future.ts'
 
+// Native report sheets are small enough to serve the same file in both
+// views. Keep the full imprint and plate number on every preview.
+function report(file: string, entry: Target): Target {
+  const path = 'photos/cnum/' + file
+  return {
+    ...entry,
+    preview: path,
+    full: path,
+    credit:
+      entry.credit + ' · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  }
+}
 export const bridgeSources: Target[] = [
+  {
+    id: 'MAD-Simultane',
+    title: 'Boutique Simultané · Avenue window',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Abécédaire',
+    source: 'https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf#page=11',
+    locator: 'Plot 16 · PDF page 11, image 4',
+    size: '712 × 890',
+    question:
+      'Where does the narrow signed panel sit relative to the zigzag textiles and the reflected scallop?',
+    related: 'A45530',
+  },
+  {
+    id: 'UB-Simultane',
+    title: 'Boutique Simultané · River window',
+    kind: 'Period photograph',
+    credit: 'Reproduced by Marc Martínez Aguilar, Universitat de Barcelona',
+    source:
+      'https://diposit.ub.edu/server/api/core/bitstreams/284afdeb-5761-47d8-a6f8-c4d30ac8b12e/content#page=63',
+    locator: 'Plot 16 · PDF page 63, figure 22',
+    size: '386 × 603',
+    question:
+      'Trace the vertical lettering down to the recessed handbag shelves. Where is the reflected lamp?',
+    related: '751',
+  },
+  report('0095.P.15.923.1273.gif', {
+    id: 'CNAM-XI-15',
+    title: 'Le Batik Français · Haubold and Subes for Mme Pangon',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XV',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095',
+    locator: 'Plan V · 36 · South passage, viewed obliquely',
+    size: '923 × 1273',
+    question:
+      'Do the outer diamonds and lower clasps match the frontal view in EALP 0 223? Which folds moved between exposures?',
+    related: 'A47154',
+  }),
+  report('0117.P.26.937.1273.gif', {
+    id: 'CNAM-XI-26',
+    title: 'L’Acropole · Temporal and Viacroze',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XXVI',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0117',
+    locator: 'Plan V · 23 · Southeast avenue',
+    size: '937 × 1273',
+    question:
+      'Compare the width of the doors and the treatment of the central lettering with Léon’s view.',
+    related: 'A47195',
+  }),
+  report('0125.P.30.937.1273.gif', {
+    id: 'CNAM-XI-30',
+    title: 'René Herbst · Shop display',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XXX',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125',
+    locator: 'Plan V · 27 · Southeast avenue',
+    size: '937 × 1273',
+    question: 'Where does Sonia Delaunay’s dress sit relative to the angular pendant and the left door?',
+    related: 'A47154',
+  }),
+  report('0089.P.12.1272.937.gif', {
+    id: 'CNAM-XI-12',
+    title: 'Pont Alexandre III · Dufrêne’s lighting',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XII',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0089',
+    locator: 'Plan V · Rue des Boutiques · Lighting by Dufrêne, cascades by Vedovelli',
+    size: '1272 × 937',
+    question: 'Compare the strings of light above the shops to the illuminated cascade below the deck.',
+    related: 'A45530',
+  }),
+
+  report('0107.P.21.878.1273.gif', {
+    id: 'CNAM-XI-21',
+    title: 'Chaussures Cécil',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XXI',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0107',
+    locator: 'Plan V · 31 · Avenue side',
+    size: '878 × 1273',
+    question:
+      'Which of the raised shoe silhouettes, two high signs and small centre window survive at a walking distance?',
+    related: 'A45530',
+  }),
+  report('0099.P.17.1272.937.gif', {
+    id: 'CNAM-XI-17',
+    title: 'Société française des fers émaillés',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XVII',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0099',
+    locator: 'Plot 13 · Model uses the river side, orientation unconfirmed',
+    size: '1272 × 937',
+    question: 'Compare the tall lozenge on the door with the enamel display and its two upper bands.',
+    related: 'A45530',
+  }),
+  report('0085.P.10.1272.937.gif', {
+    id: 'CNAM-XI-10',
+    title: 'Fourrures Weil',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. X',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0085',
+    locator: 'Plan V · 5 · North passage',
+    size: '1272 × 937',
+    question: 'Where do the curved cases reach the jambs and how far back is the door?',
+    related: 'A45530',
+  }),
+  report('0111.P.23.937.1273.gif', {
+    id: 'CNAM-XI-23',
+    title: 'Fourrures MAX · Ruhlmann for Mme A. Leroy',
+    kind: 'Period photograph',
+    credit: 'Rapport général, vol. XI, pl. XXIII · Cnam',
+    source: 'https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/289#ill-24',
+    locator: 'Plan V · 8, WN6 · Avenue, view towards the balustrade',
+    size: '937 × 1273',
+    question:
+      'Compare the three angular lights, central pierced MAX mark and contrasting Siégel & Stockmann mannequins. What crosses the sightline to the river?',
+    related: 'A45530',
+  }),
+  {
+    id: 'CNAM-IX-20',
+    title: 'Mme Andrée Leroy · Spanish fur shawl',
+    kind: 'Period photograph',
+    credit: 'Laure Albin-Guillot, Rapport général, vol. IX, pl. XX · Cnam',
+    source: 'https://cnum.cnam.fr/pgi/fpage.php?4XAE94.9/77/100/312/39/291#ill-21',
+    locator: 'Fourrures Max · Compare the attribution on XI, plate XXIII',
+    size: '937 × 1273',
+    question:
+      'Which trade and name connect the shop to the Plan V listing? This product study does not establish the garments in the window.',
+    related: 'A45530',
+  },
+
+  report('0127.P.31.918.1273.gif', {
+    id: 'CNAM-Jourdain',
+    title: 'Francis Jourdain · Ceramics',
+    kind: 'Period photograph',
+    credit: 'Rapport général, Rue et jardin, XI, pl. XXXI · Cnam',
+    source: 'https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/127/100/314/67/289#ill-32',
+    locator: 'Plot 33 · Looking into the river window · Moreau print, digital view 127',
+    size: '918 × 1273',
+    question:
+      'Compare the narrow iron lettering and stepped shelves. Where does the frame end over the tall vessel at the left?',
+    related: 'A45530',
+  }),
   {
     id: 'CNAM-V-21',
     title: 'Rue des Boutiques · Exhibitor key',

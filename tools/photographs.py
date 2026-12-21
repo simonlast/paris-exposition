@@ -38,6 +38,10 @@ items.append(dict(id='PH2641',title='Pont des Invalides, Paris, PH2641.jpg',
                   collection='Musée Carnavalet, Paris Musées',
                   url=host+'/wiki/File:Pont_des_Invalides,_Paris,_PH2641.jpg'))
 
+# The awning at the southern end of the western row.
+selected.append('A73232XS')
+masters.add('A73232XS')
+
 def fetch(path,url):
     if path.exists():return
     time.sleep(.65)

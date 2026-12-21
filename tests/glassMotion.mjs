@@ -20,6 +20,9 @@ const materials =
     : source
 const output = 'gl_FragColor=vec4(col*(f/a)*vec3(.94,.98,1.)+veil*.073,a);'
 if (reflectionOnly) assert.equal(materials.split(output).length, 2, 'Folded surface output changed')
+const planar =
+  'gl_FragColor=vec4(r*vec3(.94,.98,1.)*(sheet/opacity)+vec3(.004,.005,.006),opacity*attenuation);'
+if (reflectionOnly) assert.equal(materials.split(planar).length, 2, 'Planar surface output changed')
 const directory = '.test/engine/glass-' + (reflectionOnly ? 'reflected' : baseline ? 'base' : 'current')
 mkdirSync(directory, { recursive: true })
 const server = await createServer({
@@ -30,7 +33,11 @@ const server = await createServer({
       enforce: 'pre',
       load(id) {
         if (id.endsWith('/src/streetMaterials.ts'))
-          return reflectionOnly ? materials.replace(output, 'gl_FragColor=vec4(col,1.);') : materials
+          return reflectionOnly
+            ? materials
+                .replace(output, 'gl_FragColor=vec4(col,1.);')
+                .replace(planar, 'gl_FragColor=vec4(r*vec3(.94,.98,1.)*sheet*attenuation,1.);')
+            : materials
       },
     },
   ],
@@ -201,7 +208,11 @@ try {
       -18.375,
       90,
       [
-        ['flat', 430, 190, 580, 510],
+        // Check the full original pane with the new pen boards behind it.
+        // Separate the clear reflected street above the display and the
+        // transmitted highlights of the forty narrow metallic samples.
+        ...(reflectionOnly ? [['flat', 587, 224, 409, 475]] : [['stock', 430, 190, 580, 510]]),
+        ...(!reflectionOnly ? [['flat', 587, 224, 409, 115]] : []),
         ['stone', 1080, 190, 65, 510],
       ],
     ],
@@ -232,7 +243,7 @@ try {
       ],
     ],
   ]) {
-    if (reflectionOnly && !['acropole', 'becker', 'dumas'].includes(name)) continue
+    if (reflectionOnly && !['acropole', 'becker', 'dumas', 'street'].includes(name)) continue
     const initial = await shot(name, x, z, yaw)
     await shot(name + '-left', x, z, yaw - angle)
     const back = await shot(name + '-back', x, z, yaw)
@@ -271,15 +282,18 @@ try {
   writeFileSync(directory + '/metrics.json', JSON.stringify({ angle, step, rows }, null, 2))
   assert.deepEqual(errors, [])
   for (const row of rows) {
-    // The narrow, highly reflective metal control includes two bright edge pixels.
-    const limit = row.name === 'stone' ? 3 : row.name === 'hanger' && !reflectionOnly ? 2 : 0.2
+    // Both metallic controls include subpixel highlights. The stock area
+    // also includes a projecting handle in front of the clear glass.
+    const limit =
+      row.name === 'stone' ? 3 : ['hanger', 'stock'].includes(row.name) && !reflectionOnly ? 2 : 0.2
     assert.ok(row.pctAbove10 < limit, row.name + ' discontinuity on ' + row.step)
+    if (row.name === 'stock') assert.ok(row.p999 < 30 && row.mean < 0.6, 'Pen display shimmer')
     if (row.name === 'mullion') assert.ok(row.p999 < 14, 'Thin metal highlight shimmer')
     if (!baseline && row.name === 'flat') assert.ok(row.p999 < 8, 'Flat reflection shimmer')
     if (['bow', 'transom', 'rear'].includes(row.name)) assert.ok(row.p999 < 5, row.name + ' shimmer')
   }
   const regions = reflectionOnly
-    ? ['left chair', 'right chair', 'mantle']
+    ? ['flat', 'left chair', 'right chair', 'mantle']
     : ['flat', 'outer', 'quay', 'rear', 'bow', 'transom', 'entrance', 'sidelight']
   for (const name of [
     ...regions,

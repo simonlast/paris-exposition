@@ -1,0 +1,17 @@
+# 13 · Fers émaillés
+
+[Rapport général XI, pl. XVII, 1272 × 937](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0099) credits Manuel frères for the photograph, H.-M. Magne for the shop, C. Matrat & fils for the metalwork and the Société française des fers émaillés for the enamelled sheet. [Plan V](https://cnum.cnam.fr/pgi/sresrech.php?GDFOLXAE11/0022) places 13 on the third north-east bay. The [key](https://cnum.cnam.fr/pgi/sresrech.php?GDFOLXAE11/0021) groups the firm with Dupeyron there without a côté Seine or côté chaussée split. Keep the use of the river face provisional. The model still has L’Acropole at the opposite face of 13 pending its move to 23.
+
+## What to build first
+
+The current ENRiver3 reverses the composition. In eastStock.ts version 7 makes hand negative. Viewed from outside, install the pale leaf on the **left** and the vessels behind the wider light on the right. The shelf should meet the real case walls. A flat full-width sheet in front of both would block the handle.
+
+Rectify pixel corners (340,337), (956,298), (957,728), (340,675) to (0,0), (6,0), (6,1), (0,1). U counts transverse modules, V descends from the header to the sill. The header seams at x423,516,612,715,826 yield U 0.99,2.02,3.01,3.99,4.96. At the model's 3.569 m clearance, one module is about 595 mm. A provisional V span of 1.97 m fits a sill at 0.59 m, rail at 2.56 m, base at 0.23 m and upper edge about 3.66 m. The top is cropped. Scale and depth remain uncertain.
+
+- The leaf occupies U 0–2. The dark inset has clipped tips and short vertical sides. Top U .96–1.10 at V .11, wide U .40–1.72 at V .49–.55, bottom U .96–1.16 at V .92. Short horizontal handle near U 1.85 V .63. A square turned 45° misses the height by about a metre.
+- Replace the anonymous coloured fascia with a light mitred surround, dark thin rules and **FERS ÉMAILLÉS** across U .61–5.37, V −.37 to −.20. The exact accents are faint. Keep six panel bays, corner fasteners and the two lines of sheet joins across the base. The plate confirms enamel cladding without establishing the colour or translucence.
+- One long shelf V .81 carries five separated profiles. Two end shelves per side at V .56 and .68 centre near U 3.12 and 5.44. Put low dishes, lidded pots and the small striped form along the case floor. Thin uprights, folded curtain and alternating pale and dark profiles behind the glass matter more than exact patterns. Compare the thin stepped shelving in [XI, pl. XXXI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0127) for construction, keeping its ceramics separate. Shelf depths and obscured rear stock are estimates.
+
+## Other source checks
+
+All four local sheets match the saved original GIFs byte for byte. [XII](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0089) separates Dufrêne’s street lighting from Vedovelli’s cascades. [XV](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095) confirms Haubold, Mme Pangon and Subes, transverse 36. [XXVI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0117) confirms Temporal and Viacroze, avenue 23. Use the iron and stucco, three cases and two doors, not a reading of the fine wire inscription. The caption credits Gerda Wegener’s stained glass executed by Leune. [XXX](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125) confirms Herbst at 27, left entrance and inverted pendant. It explicitly credits the dress to Sonia Delaunay. Test a displayed garment at this exposure while retaining uncertainty about its depth and persistence.

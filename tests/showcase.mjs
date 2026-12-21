@@ -56,6 +56,25 @@ const routes = [
     walkCrop: [180, 150, 1080, 660],
   },
   {
+    id: 'weil',
+    // A second, oblique lighting control, not a registered photograph.
+    archive: {
+      id: 'Weil-control',
+      x: 10.44,
+      y: 1.65,
+      z: -51.32,
+      yaw: 168,
+      pitch: 0,
+      fov: 52,
+      shift: 0.035,
+      aspect: 1213 / 900,
+    },
+    entry: { x: 0, y: 1.72, z: -17.46, yaw: 20.7, pitch: 0 },
+    outside: { z: -17 },
+    plateCrop: [270, 290, 680, 370],
+    walkCrop: [425, 332, 590, 350],
+  },
+  {
     id: 'pomone',
     archive: 'A47152S',
     entry: { x: 4.25, y: 1.72, z: 97.8, yaw: 116, pitch: 6 },

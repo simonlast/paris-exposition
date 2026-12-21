@@ -1,3 +1,4 @@
+import { shopPhotos } from '../src/shopPhotos.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { comparisonViews } from '../src/matches.ts'
@@ -37,6 +38,54 @@ try {
         { x, z, yaw, flight, height },
       )
       await page.waitForTimeout(140)
+    }
+    for (const { target: t, normal: n, x, z } of shopPhotos) {
+      const yaw = (Math.atan2(-n.nx, n.nz) * 180) / Math.PI
+      await station(x + n.nx * 2.2, z + n.nz * 2.2, yaw)
+      const selector = '.photo-orb[data-photo="' + t.id + '"]'
+      const orb = page.locator(selector)
+      assert.ok(await orb.isVisible(), 'hidden ' + t.id)
+      if (!mobile) {
+        await orb.hover()
+        await orb.locator('.orb-preview').waitFor({ state: 'visible' })
+      }
+      if (t.full) {
+        await click(selector)
+        await page.waitForSelector('#lightbox[open]')
+        const size = await page.locator('#lightbox img').evaluate(async (img) => {
+          await img.decode()
+          return img.naturalWidth + ' × ' + img.naturalHeight
+        })
+        assert.equal(size, t.size)
+        if (t.detail) {
+          const bounds = await page.locator('.shop-detail img').evaluate((img) => {
+            const a = img.getBoundingClientRect(),
+              b = img.parentElement.getBoundingClientRect()
+            const s = img.naturalWidth / a.width
+            return [b.left - a.left, b.top - a.top, b.width, b.height].map((x) => Math.round(x * s))
+          })
+          assert.deepEqual(bounds, t.detail)
+        }
+        assert.ok((await page.locator('#lightbox .credit').textContent()).includes(t.credit))
+        await click('#closePhoto')
+      } else {
+        // Exercise the external link, without requesting the museum file.
+        const opened = page.waitForEvent('popup')
+        await page
+          .context()
+          .route(
+            t.source.split('#')[0],
+            (route) => route.fulfill({ contentType: 'text/html', body: '<title>Source</title>' }),
+            { times: 1 },
+          )
+        await click(selector)
+        const tab = await opened
+        await tab.waitForLoadState()
+        assert.equal(tab.url(), t.source)
+        assert.equal(await tab.evaluate(() => window.opener), null)
+        await tab.close()
+      }
+      console.log(mobile ? 'touch' : 'mouse', t.id)
     }
     for (const m of comparisonViews) {
       const height = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.72

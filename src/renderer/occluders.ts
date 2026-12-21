@@ -147,19 +147,28 @@ export function shopOccluders() {
   // Four linear inequalities bound the cone through the inset face. The
   // extremum of each over the instance box is attained at one of its corners.
   function inside(box: T.Box3, list: Wall[]) {
-    const a = box.min,
-      b = box.max
+    // Transform the box to eye-relative coordinates once per query.
+    // The inner loop runs for every batch and every candidate wall.
+    const x0 = box.min.x - eye.x,
+      x1 = box.max.x - eye.x
+    const y0 = box.min.y - eye.y,
+      y1 = box.max.y - eye.y
+    const z0 = box.min.z - eye.z,
+      z1 = box.max.z - eye.z
     for (const w of list) {
-      const { axis: i, transverse: j, sign, lo, hi, bottom, top } = w
-      const from = ((sign > 0 ? a : b)[i] - eye[i]) * sign
+      const { sign, lo, hi, bottom, top } = w
+      const xWall = w.axis === 'x'
+      const min = xWall ? x0 : z0,
+        max = xWall ? x1 : z1
+      const from = sign > 0 ? min : -max
       if (from <= w.distance + 0.12) continue
-      const to = ((sign > 0 ? b : a)[i] - eye[i]) * sign
+      const to = sign > 0 ? max : -min
       if (
         to <= 180 &&
-        a[j] - eye[j] > lo * (lo > 0 ? to : from) &&
-        b[j] - eye[j] < hi * (hi > 0 ? from : to) &&
-        a.y - eye.y > bottom * (bottom > 0 ? to : from) &&
-        b.y - eye.y < top * (top > 0 ? from : to)
+        (xWall ? z0 : x0) > lo * (lo > 0 ? to : from) &&
+        (xWall ? z1 : x1) < hi * (hi > 0 ? from : to) &&
+        y0 > bottom * (bottom > 0 ? to : from) &&
+        y1 < top * (top > 0 ? from : to)
       )
         return true
     }

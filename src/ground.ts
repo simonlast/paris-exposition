@@ -1,3 +1,4 @@
+import { packNormals } from './geometry/packing.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { drift, station } from './bridgeSurvey.ts'
@@ -68,7 +69,9 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
   geo.setIndex(index).setAttribute('position', position)
   const dx = w / cols,
     dz = 140 / rows
-  const colour = new T.BufferAttribute(new Float32Array(position.count * 3), 3)
+  // Bounded ambient visibility in [0,1]. Store it at 16-bit precision,
+  // including on the wider grids used for direct street views.
+  const colour = new T.Uint16BufferAttribute(position.count * 3, 3, true)
   for (let i = 0; i < position.count; i++) {
     // Place a longitudinal row exactly under the leading edge of each stone.
     const col = i % (cols + 1)
@@ -104,6 +107,7 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     colour.setXYZ(i, ao, ao, ao)
   }
   setSmoothNormals(geo)
+  packNormals(geo)
   geo.setAttribute('uv', uv).setAttribute('color', colour)
   return geo
 }

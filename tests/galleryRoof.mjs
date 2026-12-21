@@ -14,7 +14,7 @@ function checkGalleryJoints(scene) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, t)
       const e = t.elements
-      if (Math.abs(e[5] - 3.788) < 1e-5 || Math.abs(e[5] - 0.222) < 1e-5)
+      if (Math.abs(e[5] - 3.82) < 1e-5 || Math.abs(e[5] - 3.788) < 1e-5 || Math.abs(e[5] - 0.222) < 1e-5)
         boxes.push({ x: e[12], z: e[14], half: Math.abs(e[2]) / 2, depth: Math.abs(e[8]) })
     }
   }
@@ -23,8 +23,15 @@ function checkGalleryJoints(scene) {
     for (const sign of [-1, 1]) {
       const p = galleryAt(sign, x).piers
       for (let j = 0; j < 3; j++) {
-        // Bespoke shopfronts replace three standard pairs.
+        // Bespoke shopfronts replace four standard pairs.
         if ((x === -8.5 && j === (sign > 0 ? 0 : 1)) || (x === 14 && sign < 0 && j === 0)) continue
+        if (x === 8.5 && sign < 0 && j === 2) {
+          const centre = -(p[2] + p[3]) / 2
+          const pier = boxes.filter((b) => Math.abs(b.z - centre) < 1e-5 && Math.abs(b.x - 8.874) < 1e-5)
+          assert.equal(pier.length, 1)
+          assert.ok(Math.abs(pier[0].half - 0.22) < 1e-5)
+          continue
+        }
         const mid = (sign * (p[j] + p[j + 1])) / 2
         for (const depth of [0.762, 0.833]) {
           const pair = boxes.filter(
@@ -43,7 +50,7 @@ function checkGalleryJoints(scene) {
         }
       }
     }
-  assert.equal(count, 42)
+  assert.equal(count, 40)
 }
 
 export function checkGalleryRoof(scene) {
@@ -554,6 +561,7 @@ function checkEastFrames(scene) {
   const matrix = new T.Matrix4()
   const lights = new Set()
   let count = 0,
+    cecil = 0,
     herbst = 0
   for (const mesh of scene.children) {
     if (!mesh.isInstancedMesh || !mesh.layers.isEnabled(3) || mesh.geometry.type !== 'PlaneGeometry')
@@ -563,6 +571,14 @@ function checkEastFrames(scene) {
       matrix.premultiply(mesh.matrixWorld)
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix)
       const span = Math.abs(matrix.elements[2])
+      // Cécil has a single, small glazed case between two opaque folded
+      // wings. The other eleven openings have full-width glazing.
+      if (x > 8 && x < 9 && Math.abs(z - 31) < 0.2 && span < 2) {
+        assert.ok(
+          Math.abs(span - (0.863 * 5.2) / 5.75) < 1e-5 && Math.abs(matrix.elements[5] - 1.05) < 1e-5,
+        )
+        cecil++
+      }
       if (x < 8 || z < 10 || z > 60 || span < 2) continue
       const direction = new T.Vector3(x > 11 ? -1 : 1, 0, 0)
       const contact = (offset, h) => {
@@ -590,12 +606,17 @@ function checkEastFrames(scene) {
       for (const u of [-1.831, 0, 1.831]) assert.ok(framed(u, 1.75), 'SE head at ' + [x, z, u])
       for (const sign of [-1, 1]) {
         assert.ok(framed(sign * 1.831, 0), 'SE reveal at ' + [x, z, sign])
-        assert.ok(!framed(sign * 1.78, 1.62), 'SE aperture at ' + [x, z, sign])
+        // Jourdain's illuminated lettering occupies the upper 85 cm
+        // behind the glass. Test the opening just under the sign.
+        const ceramics = x > 14 && Math.abs(z - 36.2) < 0.01
+        if (ceramics) assert.ok(framed(sign * 1.78, 1.62), 'missing Jourdain fascia')
+        assert.ok(!framed(sign * 1.78, ceramics ? 0.4 : 1.62), 'SE aperture at ' + [x, z, sign])
       }
       count++
     }
   }
-  assert.equal(count, 12)
+  assert.equal(count, 11)
+  assert.equal(cecil, 1)
   assert.equal(herbst, 4)
   // Transparent draws sort by projected sphere centre. Collinearity
   // keeps the cloth between the two distinct panes on oblique views.

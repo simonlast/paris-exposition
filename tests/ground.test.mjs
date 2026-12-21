@@ -66,7 +66,7 @@ test('The widened passage clears the old shadows on the pavement', () => {
   ]) {
     const i = Math.round((z / height + 0.5) * heightSegments) * (widthSegments + 1) + widthSegments / 2
     assert.equal(position.getZ(i), z)
-    assert.equal(color.getX(i), expected)
+    assert.equal(color.getX(i), Math.round(expected * 65535) / 65535)
   }
 })
 

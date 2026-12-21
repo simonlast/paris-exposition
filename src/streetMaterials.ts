@@ -30,7 +30,7 @@ import { mineral } from './renderer/mineral'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
-import { deck, deckSlope, groundHeight, westAxis } from './model'
+import { deck, deckSlope, groundHeight, westAxis, galleryAt } from './model'
 import { delzaFrame } from './drapery'
 import { pomoneReceiver } from './walkProbes.ts'
 
@@ -369,6 +369,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
+  const { edges } = galleryAt(-1, 1)
   const glass = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
@@ -377,6 +378,13 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
+    // Weil looks north to the opposite end of the cross-passage.
+    weil: showcase(11.25, -edges[1], {
+      exposure: 0.96,
+      folded: smudge,
+      fade: true,
+      passage: { height: 1.3, opposite: -edges[2] },
+    }),
     dumas: showcase(8.18, 25.8, { exposure: 1.1, folded: smudge, fade: true }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: crossGlass(smudge, {
@@ -503,6 +511,11 @@ export function shopGlass(
    #include <colorspace_fragment>
   }`,
   })
+  // One virtual eye serves parallel recessed panes too. Reflect the
+  // sampling point about the shared plane so that its ray stays parallel
+  // to the true reflected ray. Keep object culling in the mirror camera.
+  const fold = new T.Matrix4().makeScale(-1, 1, 1).setPosition(2 * x, 0, 0)
+  const viewProjection = new T.Matrix4()
   const prepareMask = paneMask(camera, material)
   function render(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
     const { width, height } = renderer.domElement
@@ -524,8 +537,9 @@ export function shopGlass(
     camera.layers.enable(reflectedGround)
     camera.layers.enable(reflectedCity)
     camera.updateMatrixWorld()
-    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    const rect = prepareMask(scene, eye, projection, w, h)
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    projection.multiplyMatrices(viewProjection, fold)
+    const rect = prepareMask(scene, eye, viewProjection, w, h, projection)
     if (rect === null) {
       // street() rechecks the coarse row bounds before every render.
       material.visible = false
@@ -552,10 +566,12 @@ export function showcase(
     folded,
     fade = false,
     receiver,
+    passage,
   }: {
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
+    passage?: { height: number; opposite: number }
     exposure: number
     blur?: number
     imperfections?: T.Texture
@@ -568,8 +584,15 @@ export function showcase(
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
   })
+  // Curved cross-passage panes see a different wall from the longitudinal
+  // folded fronts. Keep the mesh normal and project onto the actual return.
+  const opposite = passage
+    ? `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
+    : westPane
+      ? '(8.5-p.x)/max(.001,r.x)'
+      : '(p.x+8.5)/max(.001,-r.x)'
   const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
-  camera.position.set(x, curved ? deck(x, z) + 1.64 : 3.22, z)
+  camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedCity)
   camera.layers.enable(reflectedRow(1))
@@ -612,11 +635,11 @@ export function showcase(
         ? `
       // Project the shared street probe onto the pavement and opposite
       // row from the actual pane. A side facet looks along the street.
-      vec2 st=vec2(p.z+.37*p.x,p.y);
+      vec2 st=vec2(${passage ? 'p.x+.37*p.z' : 'p.z+.37*p.x'},p.y);
       float veil=texture2D(surface,st*.63).r;
-      ripple.yz+=.0028*(veil-.28);
+      ripple.${passage ? 'xy' : 'yz'}+=.0028*(veil-.28);
       vec3 r=reflect(eye,normalize(n+ripple));
-      float street=${westPane ? '(8.5-p.x)/max(.001,r.x)' : '(p.x+8.5)/max(.001,-r.x)'};
+      float street=${opposite};
       // Intersect the tangent plane at the shop. Blend across the kerb,
       // allowing for the road crown and the width of the reflected texels.
       float rise=${(-deckSlope(z)).toFixed(6)};

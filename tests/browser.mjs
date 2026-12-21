@@ -246,7 +246,10 @@ async function exercise(mobile, part = 'all') {
     assert.ok((await page.locator('#results a').count()) >= 15)
     await click('[data-tab="4"]')
     await page.fill('#query', 'Siégel')
-    assert.equal(await page.locator('[data-target]').count(), 2)
+    // The MAX plate now indexes Siégel mannequins as well as the two
+    // direct storefront records. Check identities as the archive grows.
+    for (const id of ['MAD-Siegel', 'CNAM-XI-23', 'Herbst-32'])
+      assert.equal(await page.locator('[data-target="' + id + '"]').count(), 1)
     assert.match(await page.getAttribute('[data-target="Herbst-32"] a', 'href'), /pdf#page=15$/)
     if (!mobile) await reloadView()
     assert.equal(await page.inputValue('#query'), 'Siégel')

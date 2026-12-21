@@ -1062,6 +1062,20 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_bureau_du_Pavillon_Ruhlmann%2C_statue_de_Joseph_Bernard_-_A47062S.jpg"
  },
  {
+  "id": "A73232XS",
+  "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare, vue vers le pont Alexandre III - A73232XS.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare%2C_vue_vers_le_pont_Alexandre_III_-_A73232XS.jpg",
+  "scan": [
+   2560,
+   1899
+  ],
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "22 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-lambert-sur-la-terrasse-de-la-gare-vue-vers-le-pont-alexandre-iii/617a7a42cf8b8968b337daac"
+ },
+ {
   "id": "A47061S",
   "title": "L'Exposition des arts décoratifs, bureau du Pavillon Rulhmann, statue de Joseph Bernard - A47061S.jpg",
   "collection": "Albert-Kahn",
@@ -1810,12 +1824,6 @@
   "title": "L'exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare des Invalides - A46337S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_des_Invalides_-_A46337S.jpg"
- },
- {
-  "id": "A73232XS",
-  "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare, vue vers le pont Alexandre III - A73232XS.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare%2C_vue_vers_le_pont_Alexandre_III_-_A73232XS.jpg"
  },
  {
   "id": "A47066",

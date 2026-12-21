@@ -16,6 +16,7 @@ export type Target = {
   locator: string
   question: string
   related: string
+  detail?: [x: number, y: number, width: number, height: number]
   preview?: string
   full?: string
   size?: string
@@ -238,6 +239,27 @@ export const future: Target[] = [
     preview: './photos/753.jpg',
     full: './photos/full/753.jpg',
     size: '8461 × 6108',
+    detail: [3860, 1820, 1080, 510],
+    license: 'Public domain',
+    licenseUrl: 'https://gallica.bnf.fr/ark:/12148/btv1b53145516f',
+  },
+  {
+    id: 'A73232XS',
+    title: 'Redfern · South awning from the Lambert garden',
+    kind: 'Period photograph',
+    credit: 'Roger Dumas · 22 June 1925 · Musée départemental Albert-Kahn · A73232XS',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare%2C_vue_vers_le_pont_Alexandre_III_-_A73232XS.jpg',
+    locator: 'Plot 40 · South end of the western row',
+    question:
+      'Where does the post cross the letters on the falling canvas? Check both ends of the roller against the towers.',
+    related: 'A47154',
+    preview: './photos/A73232XS.jpg',
+    full: './photos/full/A73232XS.jpg',
+    size: '2560 × 1899',
+    detail: [355, 1190, 355, 210],
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   ...southSources,
   {

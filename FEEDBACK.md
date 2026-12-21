@@ -143,3 +143,9 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 - A frontal match alone cannot reveal an intersection behind a frame. Pair a close oblique with a plan section for glazing and door repairs.
 - A contour can belong to a paint boundary, an inlay or a cast edge. Check repeated motifs, parallax and cast shadows before adding depth.
 - Keep the original reported symptom even when the proposed cause changes. A plausible render and a passing geometric test answer different questions.
+
+## Bridge shop expansion · December 2026
+
+- **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
+- **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
+- **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.
