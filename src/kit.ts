@@ -47,6 +47,15 @@ const bins = new Map<
 >()
 let root = new T.Matrix4()
 let chosen: Finish | undefined
+// Where a constructor currently stands, for parts drawn outside the batches.
+export const placement = () => root.clone()
+// Adopt a frame from a constructor that keeps its own matrices.
+export function within(frame: T.Matrix4, fn: () => void) {
+  const prev = root
+  root = frame
+  fn()
+  root = prev
+}
 // Name the material of everything placed inside, where its colour alone
 // would suggest another. For example a cream timber screen.
 export function finish(kind: Finish, fn: () => void) {
