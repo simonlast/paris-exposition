@@ -23,6 +23,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M59 · Northwest sculpture and low foliage
+
+- [x] Q05. [Build and test the installed Sciences group](research/reviews/M59-sciences.md) with 751, IGN and reverse photographs. Keep one continuous silhouette on approach. Add registered detail and walking links.
+- [x] F01. Separate the joints below the surrounding tree crowns, shape the blades, check the retiring branches and compare the full-colour scan against the compact atlas.
+- [ ] F01. Test scanned surface slopes and roughness, then address the stiff branch transitions and folded sheets near Primavera, and the distant mass in Britain and Invalides. Keep plate, near, crosswind and reverse checks.
+- [ ] Q05. Refine the curled hoof, feather roots and underside, fit a reverse image independently, revisit the eastern groups. Check the northern lion and base.
+- [ ] 751. Reconcile the high southern terminal and return roof with both the Rol and Léon photographs before changing the station.
+- [ ] Keep measuring cold and sustained panning with all controls visible. A lower triangle count alone did not improve the river turn.
+
 ### M58 · Branching and light within the trees
 
 - [x] [Split the outward fan, model the low forks and bake light through scanned leaves](research/reviews/M58-crowns.md). Check returns with wind, the eave path, the physical collars and both opposing views of Britain.
@@ -36,7 +45,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] [Resolve the chairs, low border, flowers and local ground shade](research/reviews/M57-aisle.md). Verify both fixture groups with physical checks and an aisle motion route.
 - [x] Replace the upper triangular spray with an attached fork where the tree branches. Restore the other forms’ volume at the entrance. Measure the core as well as the outline and compare all affected plates.
 - [ ] F01. Replace the residual wedge visible from the eave, soften the clipped lower perimeter and revisit distant British luma. Recheck the Seine and the edge of the Pomone pots after each change.
-- [ ] Q05. Separate the northwest sculptural group from the other pylons. Check the installed torch or spray, elevated wing, undercut, arm and bent neck against 751, modern views and survey heights.
+- [x] Q05. Separate the northwest sculptural group from the other pylons. Check the installed torch or spray, elevated wing, undercut, arm and bent neck against 751, modern views and survey heights.
 - [ ] Measure the opening stall on the river and avenue and the transom reflection footprint. Preserve the near-resolution reflection and test converging and reversing motion for jitter. The ten-scene queue remains open.
 
 ### M56 · Pomone forecourt, Primavera and the Seine

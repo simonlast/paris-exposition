@@ -122,7 +122,7 @@ test('A45534 · walking and flight approaches agree with the two sides of the no
   }
 })
 
-test('One packed casting, one transfer and shared attributes for both levels and mirror', async (t) => {
+test('Two packed castings, one transfer and shared attributes for both levels and mirror', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
     assert.equal(url.href, file.href)
     return new Response(binary)
@@ -131,8 +131,17 @@ test('One packed casting, one transfer and shared attributes for both levels and
   assert.equal(fetch.mock.callCount(), 1)
   assert.equal(a, b)
   assert.throws(() => decodeGilding(new ArrayBuffer(16)), /Invalid southwest/)
-  assert.ok(binary.length < 430000)
-  const [near, far] = gilding
+  const [sw, nw] = [gilding.southwest, gilding.northwest].map(
+    ({ main, reduced }) =>
+      16 + 9 * main.attributes.position.count + 2 * (main.index.count + reduced.index.count),
+  )
+  assert.ok(sw < 430000)
+  assert.ok(nw < 605000 && binary.length === sw + nw)
+  assert.throws(
+    () => decodeGilding(binary.buffer.slice(binary.byteOffset, binary.byteOffset + sw)),
+    /Invalid northwest/,
+  )
+  const { main: near, reduced: far } = gilding.southwest
   assert.equal(near.index.count, 36000 * 3)
   assert.ok(far.index.count <= 5800 * 3)
   assert.equal(near.attributes.position, far.attributes.position)
@@ -146,7 +155,7 @@ test('One packed casting, one transfer and shared attributes for both levels and
   assert.deepEqual(reflected[0].matrixWorld, casting.matrixWorld)
   assert.ok(reflected[0].layers.isEnabled(reflectedCity) && !reflected[0].layers.isEnabled(closeCity))
   for (const [i, { object }] of casting.levels.entries()) {
-    assert.equal(object.geometry, gilding[i])
+    assert.equal(object.geometry, i ? far : near)
     assert.ok(object.castShadow && object.receiveShadow && object.layers.isEnabled(closeCity))
     assert.ok(object.geometry.index.array.every((k) => k < near.attributes.position.count))
   }
@@ -190,7 +199,7 @@ test('SW · all twenty rim points touch the raised seat in both levels and regis
 
 test('SW · the installed mesh retains the measured one-way IGN return residuals', () => {
   const casting = scene.children.find((o) => o.isLOD && o.position.y > 0)
-  const vertices = gilding[0].attributes.position
+  const vertices = gilding.southwest.main.attributes.position
   const world = Array.from({ length: vertices.count }, (_, i) =>
     new T.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(casting.matrixWorld),
   )
@@ -249,7 +258,7 @@ test('SW · the packed close level represents the edited source study within its
     '',
   )
   const { attributes, index } = source.scene.children[0].geometry
-  const close = gilding[0]
+  const close = gilding.southwest.main
   assert.deepEqual(close.index.array, index.array)
   for (const [name, scale, tolerance] of [
     ['position', 5, 0.000077],
@@ -265,5 +274,104 @@ test('SW · the packed close level represents the edited source study within its
         )
       }
     assert.ok(max < tolerance, name + ' error ' + max)
+  }
+})
+
+const sciences = [gilding.northwest.main, gilding.northwest.reduced].map((g) => {
+  const objects = scene.children.filter((o) => o.geometry === g)
+  assert.equal(objects.length, 1)
+  return objects[0]
+})
+
+test('NW · fixed eye and river silhouettes at the surveyed seat', () => {
+  const [casting, mirror] = sciences
+  const tower = towers[pylons.findIndex((p) => p.x < 0 && p.z < 0)]
+  assert.equal(casting.name, 'La Renommée des Sciences')
+  assert.equal(casting.material, mirror.material)
+  assert.deepEqual(mirror.matrixWorld, casting.matrixWorld)
+  assert.ok(
+    casting.castShadow &&
+      casting.receiveShadow &&
+      casting.layers.isEnabled(closeCity) &&
+      !casting.layers.isEnabled(reflectedCity),
+  )
+  assert.ok(
+    !mirror.castShadow &&
+      mirror.receiveShadow &&
+      mirror.layers.isEnabled(reflectedCity) &&
+      !mirror.layers.isEnabled(closeCity),
+  )
+  assert.ok(gilding.northwest.main.attributes.position.count <= 30000)
+  const camera = plate('751')
+  for (const [i, object] of sciences.entries()) {
+    const g = object.geometry
+    assert.ok(g.index.count / 3 <= (i ? 10000 : 53000))
+    assert.equal(g.attributes.position, gilding.northwest.main.attributes.position)
+    assert.equal(g.attributes.normal, gilding.northwest.main.attributes.normal)
+    const ray = new T.Raycaster()
+    ray.layers.set(closeCity)
+    const pixels = []
+    let feet = 0
+    for (const j of new Set(g.index.array)) {
+      const p = new T.Vector3().fromBufferAttribute(g.attributes.position, j)
+      assert.ok(j < g.attributes.position.count && p.y >= 0)
+      const contact = p.y === 0
+      p.applyMatrix4(object.matrixWorld)
+      if (contact) {
+        feet++
+        ray.set(p.clone().setY(p.y + 0.005), new T.Vector3(0, -1, 0))
+        const h = ray.intersectObject(tower.levels[i].object)[0]
+        assert.ok(h && p.distanceTo(h.point) < 0.00015, 'unseated ' + p.toArray())
+      }
+      p.project(camera)
+      pixels.push([(1 + p.x) * 4235, (1 - p.y) * 3083.5])
+    }
+    assert.equal(feet, 5)
+    // Held in native pixels, without a per-view translation.
+    for (const [x, y, d] of [
+      [1721, 1591, 8],
+      [1458, 1790, 9],
+      [1740, 1635, 14],
+      [1746, 1692, 12],
+      [1544, 1788, 12],
+    ]) {
+      const distance = Math.min(...pixels.map(([u, v]) => Math.hypot(u - x, v - y)))
+      assert.ok(distance < d, 'level ' + i + ' at ' + [x, y] + ', error ' + distance)
+    }
+  }
+})
+
+test('NW · eye and reflection agree with the overhead returns', () => {
+  const survey = readFileSync(
+    new URL('../research/bridge-survey/northwest/nw.csv', import.meta.url),
+    'utf8',
+  )
+    .trim()
+    .split('\n')
+    .slice(1)
+  assert.equal(survey.length, 184)
+  const c = Math.cos(4.62 * rad),
+    s = Math.sin(4.62 * rad)
+  for (const [i, placement] of sciences.entries()) {
+    const g = placement.geometry
+    // Only vertices used by this level. The reduced wing has its own sections.
+    const p = Array.from(new Set(g.index.array), (j) =>
+      new T.Vector3().fromBufferAttribute(g.attributes.position, j).applyMatrix4(placement.matrixWorld),
+    )
+    const errors = survey
+      .map((line) => {
+        const [east, north, height] = line.split(',').map(Number)
+        const e = east - 649639.58,
+          n = north - 6862845.079
+        const target = new T.Vector3(c * e - s * n, height - 35.02, -s * e - c * n)
+        let best = Infinity
+        for (const v of p) best = Math.min(best, v.distanceToSquared(target))
+        return Math.sqrt(best)
+      })
+      .sort((a, b) => a - b)
+    assert.ok(
+      errors[92] < (i ? 0.137 : 0.097) && errors[165] < (i ? 0.295 : 0.236),
+      'level ' + i + ' NW survey',
+    )
   }
 })

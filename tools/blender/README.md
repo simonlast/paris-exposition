@@ -28,3 +28,5 @@ On 5.2.5 this changes 19,212 vertices to 19,241 at export, drops one face in eac
 ## Lighting
 
 See [the glass experiments](../../research/reviews/M47-optics.md). Run `"$py" tools/blender/pomone.py` for two Cycles images and an editable study in `.test/blender`. Use `node tests/lightStudy.mjs` separately for the browser controls. Keep the authored shapes, camera, pose and light fixed when isolating one change.
+
+The packer also rebuilds the [northwest survey](../../research/bridge-survey/northwest/README.md). Set `PYTHON=.venv/bin/python` using the scientific packages listed there. Run `PYTHON=.venv/bin/python node tools/gilding.mjs --check` to verify the combined file without overwriting it.

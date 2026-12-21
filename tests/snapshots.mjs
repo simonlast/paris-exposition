@@ -7,6 +7,11 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  sciencesPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,12,0.19,0.281',
+  sciencesQuay: '0,-19,-48,1.62,-16.48,46.83,0,-1,explore',
+  sciencesStreet: '0,-16,-81,1.62,-152.04,48.66,0,-1,explore',
+  sciencesBack: '0,-4,-76,1.62,-117.33,41.16,0,-1,explore',
+  sciencesBridge: '0,-3,-53,1.62,-59.34,38.69,0,-1,explore',
   pomoneAisle: '0,19.9,99.1,1.62,164,-19,0,52,explore',
   pomoneBorder: '0,20.15,101.17,1.62,162,-44,0,52,explore',
   pomoneSlats: '0,22.51,100.21,1.62,-136,-22,0,52,explore',
@@ -69,6 +74,9 @@ const views = {
   pomoneEye: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.511,0.408',
   pomoneFan: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.44,0.448',
   delzaFlower: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,7,0.47,0.221',
+  pomoneLeaves: '0,55.94,106.56,1.62,-73,69,0,52,explore',
+  pomoneForks: '0,56,106.3,1.62,-73,59,0,52,explore',
+  primaveraLeaves: '0,-57,108,1.62,36,54,0,-1,explore',
   lowBranches: '2,59,105,1.62,-126,42,0,52,explore',
   treeGrain: '2,54.9,107,1.62,122,10,0,52,explore',
   trunkBend: '2,55.78,106.5,1.62,180,10,0,52,explore',

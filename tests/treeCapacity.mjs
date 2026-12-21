@@ -4,7 +4,8 @@ import * as T from 'three'
 // Query every joint once on the actual seeded district. Each 10 m square
 // is covered from its centre at y=6. Height and tilt can only reduce the
 // number of joints selected by a 10 m or 16 m horizontal disk.
-// A lower pin always coincides with the root of a permanent spray.
+// Staggered terminal shoots can be in a different cell from a nearby
+// permanent spray. Visit all cells touching their woody support.
 export function checkShootCapacity(scene, advanceTrees) {
   const core = scene.children.filter((m) => m.geometry?.hasAttribute('fromStem'))
   const shoots = scene.children.filter((m) => m.material?.defines?.DETAILS)
@@ -24,18 +25,38 @@ export function checkShootCapacity(scene, advanceTrees) {
     }
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
+      const box = mesh.geometry.boundingBox.clone().applyMatrix4(matrix)
+      for (let x = cell(box.min.x); x <= cell(box.max.x); x += 10)
+        for (let z = cell(box.min.z); z <= cell(box.max.z); z += 10)
+          cells.set(x + ',' + z, new T.Vector3(x, 6, z))
       for (const root of roots) {
         p.copy(root).applyMatrix4(matrix)
-        const x = cell(p.x),
-          z = cell(p.z)
         assert.ok((p.y - 6) ** 2 + 2 * 5 ** 2 < 10 ** 2, 'Tree exceeds census height')
-        cells.set(x + ',' + z, new T.Vector3(x, 6, z))
         reach = Math.max(reach, Math.hypot(p.x - matrix.elements[12], p.z - matrix.elements[14]))
         expected++
       }
     }
   }
   assert.ok(reach + 16 < 24, 'Tree root cull could hide a nearby shoot')
+  let expectedTips = 0
+  // One root per fine woody fork, using the same first ring mark as
+  // treeShoots.test. The full instancing capacity equals the site count.
+  for (const mesh of scene.children) {
+    const attrs = mesh.geometry?.attributes
+    if (!mesh.isInstancedMesh || !attrs?.bend || attrs.fromStem || mesh.material.defines?.DETAILS)
+      continue
+    const { bend, position, uv } = attrs
+    for (let i = 0; i < bend.count; i++) {
+      if (!bend.getX(i) && !bend.getY(i) && !bend.getZ(i)) continue
+      if (
+        uv.getX(i) > 0.5 &&
+        uv.getX(i) < 0.52 &&
+        uv.getY(i) < 0.02 &&
+        position.getY(i) - bend.getY(i) < 6.4
+      )
+        expectedTips += mesh.instanceMatrix.count
+    }
+  }
   const all = new T.Frustum()
   for (const plane of all.planes) plane.constant = 1e4
   const peaks = shoots.map(() => 0),
@@ -68,6 +89,7 @@ export function checkShootCapacity(scene, advanceTrees) {
       }
     })
   }
+  assert.equal(terminals, expectedTips, 'Fine woody fork and terminal census disagree')
   assert.ok(expected > 0 && terminals > 0 && shoots.length)
   assert.equal(total, expected, 'Permanent spray and shoot census disagree')
   shoots.forEach((m, i) =>

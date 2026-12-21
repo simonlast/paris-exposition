@@ -28,13 +28,14 @@ async function loadBark(renderer: T.WebGLRenderer) {
 export async function foliageTexture(renderer: T.WebGLRenderer) {
   const loader = new T.TextureLoader()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, blades, bark] = await Promise.all([
+  const [atlas, blades, bark, surface] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png?v=2'),
     loader.loadAsync('./bridge/blades.png'),
     loadBark(renderer),
+    loader.loadAsync(new URL('./leafSurface.png', import.meta.url).href),
   ])
   atlas.colorSpace = blades.colorSpace = T.SRGBColorSpace
-  return { atlas, blades, bark }
+  return { atlas, blades, bark, surface }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = { x: number; z: number; height: number; angle: number; width: number }
@@ -251,11 +252,21 @@ function crown(form: number, joints: Joint[], fine = false) {
         )
         if (j === 1 && i % 3 === 0) spray(pin, angle - 1.16, tilt - 0.34, 2.01, 1, roll - 0.87)
       } else {
+        // Stagger the two low forks along the parent instead of sending
+        // four shoots out of one point. The final straight part of the
+        // chamfered limb extends 66% of the way back to start.
+        const origin = pin.clone()
         for (const side of [-1, 1]) {
           // Short, irregular terminal forks keep the tips close to the
           // supporting branch and break up long parallel strips.
           const phase = t * 2.79 + side * 1.83
-          const az = angle + side * (0.78 + 0.29 * Math.sin(phase))
+          if (origin.y < pinHeight) {
+            const setback = (side < 0 ? 0.5 : 0.2) * (0.89 + 0.11 * Math.cos(phase))
+            // Keep both joints in the original height class for retirement.
+            const limit = start.y < pinHeight ? 1 : (pinHeight - origin.y) / (start.y - origin.y)
+            pin.copy(origin).lerp(start, setback * limit)
+          }
+          const az = angle + side * (0.78 + 0.29 * Math.sin(phase) + (pin.y < pinHeight ? 0.04 : 0))
           const forkScale = 0.78 + 0.18 * Math.cos(phase * 1.26)
           const branchRoll = roll + 0.8 * Math.cos(phase * 2.37) + 0.6 * Math.sin(phase)
           const slope = tilt * (1 - 0.53 * Math.sin(t * 1.71)) + 0.28 * side * Math.cos(t * 2.02) - 0.11
@@ -449,6 +460,16 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
             normal=normalize(tbn*vec3((relief.rg-.5)*1.55,1.));
             roughnessFactor=clamp(.19+.78*relief.a,.62,.96);
           }
+        #elif defined(DETAILS) && defined(USE_NORMALMAP)
+          const float leafRoughening = 0.34;
+          if(leaf){
+            // The leaf keeps one oriented normal on both faces. Three's
+            // two-sided tangent axes must follow the same convention.
+            vec3 scan = texture2D(normalMap,vMapUv*2.).rgb;
+            vec2 slope = 1.8*(scan.xy-.5);
+            normal = normalize(normal + faceDirection*(tbn[0]*slope.x + tbn[1]*slope.y));
+            roughnessFactor = clamp(scan.b+leafRoughening,.35,.95);
+          }
         #else
           #include <normal_fragment_maps>
         #endif`,
@@ -478,6 +499,9 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         #endif
         float grazing = 1. - abs(dot(normal, geometryViewDir));
         float coat = (.047 + .114*grazing*grazing)*mix(.40,1.,vColor.g);
+        #if defined(DETAILS) && defined(USE_NORMALMAP)
+          coat *= 0.90*clamp(1. + 1.9*(.37 + leafRoughening - roughnessFactor),.65,1.35);
+        #endif
         // Reuse the blurred sky environment, with no new lookup.
         incoming += .31 * iblIrradiance;
         reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, incoming*RECIPROCAL_PI, coat);
@@ -497,7 +521,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
 
 export function grove(
   scene: T.Scene,
-  { atlas, blades: bladeAtlas, bark }: FoliageTextures,
+  { atlas, blades: bladeAtlas, bark, surface }: FoliageTextures,
   trees: Planting[],
   decorate?: (scene: T.Scene, material: T.MeshStandardMaterial, trunk: T.MeshStandardMaterial) => void,
 ) {
@@ -517,9 +541,11 @@ export function grove(
   decorate?.(scene, material, trunk)
   const blades = foliageMaterial(bladeAtlas, clock)
   blades.alphaToCoverage = true
+  blades.normalMap = surface
   blades.defines = { ...blades.defines, DETAILS: 1 }
   const terminal = foliageMaterial(bladeAtlas, clock)
   terminal.alphaToCoverage = true
+  terminal.normalMap = surface
   terminal.defines = { ...terminal.defines, DETAILS: 1, TERMINAL: 1 }
   // One extra draw for all terminal forks within 10 m. The three
   // larger templates retain their existing 16 m radius and capacity.

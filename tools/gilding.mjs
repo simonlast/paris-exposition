@@ -1,7 +1,11 @@
 // Offline only. Keep the source mesh and its survey fit independently reproducible.
 // Run "node tools/gilding.mjs" to rebuild after changes to the original study.
 import { editedCasting } from './blender/casting.mjs'
-import { writeFile } from 'node:fs/promises'
+import { writeFile, readFile, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
 
@@ -44,5 +48,26 @@ const bytes = Buffer.concat([
   new Uint8Array(index.array.buffer, index.array.byteOffset, index.array.byteLength),
   new Uint8Array(far.buffer, far.byteOffset, far.byteLength),
 ])
-await writeFile(new URL('../src/gilding.bin', import.meta.url), bytes)
+// Rebuild from the installed NW study, in a private directory. Python
+// dependencies are confined to authoring, see research/bridge-survey/northwest.
+const source = fileURLToPath(new URL('../research/bridge-survey/northwest/', import.meta.url))
+const work = await mkdtemp(join(tmpdir(), 'renommee-'))
+try {
+  const opt = { cwd: work, stdio: 'inherit' }
+  const python = process.env.PYTHON || 'python3'
+  execFileSync(
+    python.includes('/') ? resolve(python) : python,
+    ['-B', join(source, 'build.py'), work],
+    opt,
+  )
+  execFileSync(process.execPath, [join(source, 'simplify.mjs')], opt)
+  const nw = await readFile(join(work, 'sciences.bin'))
+  const packed = Buffer.concat([bytes, nw])
+  if (process.argv.includes('--check')) {
+    const stored = await readFile(new URL('../src/gilding.bin', import.meta.url))
+    if (!stored.equals(packed)) throw Error('Rebuild and recheck both groups before updating the binary')
+  } else await writeFile(new URL('../src/gilding.bin', import.meta.url), packed)
+} finally {
+  await rm(work, { recursive: true, force: true })
+}
 console.log('Southwest gilt group', index.count / 3, far.length / 3, 'triangles,', bytes.length, 'bytes')

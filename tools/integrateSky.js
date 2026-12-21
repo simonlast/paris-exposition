@@ -37,7 +37,12 @@ async function fingerprint(scene) {
 export async function bake(check) {
   const scene = new T.Scene()
   // The sky integrator removes all cutouts before drawing or hashing.
-  const foliage = { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() }
+  const foliage = {
+    atlas: new T.Texture(),
+    blades: new T.Texture(),
+    surface: new T.Texture(),
+    bark: new T.Texture(),
+  }
   district(scene, await streetMaterials(), foliage, await loadGilding(), castIron())
   scene.traverse((m) => {
     if (m.isMesh && (!m.castShadow || m.material.transparent || m.material.alphaTest > 0))

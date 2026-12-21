@@ -82,10 +82,15 @@ export function terminalGeometry() {
   const phase = 2.13
   const tip = new T.Vector3(0, 0, 0.8)
   const end = new T.Vector3(0.113, -0.063, 1.13)
-  wood([new T.Vector3(), tip, end], [0.015, 0.009, 0.003], 3)
+  const knuckle = new T.Vector3(-0.042, 0.058, 0.31)
+  wood([new T.Vector3(), knuckle, tip, end], [0.0137, 0.0101, 0.0065, 0.0028], 3)
   const { rand, blade } = leaves(geometry, phase, 0.135, 1.27)
   for (let j = 0; j < 6; j++) {
-    const start = tip.clone().lerp(end, j === 0 ? 1 : rand(17 * j))
+    // Stagger the attachments along both sides of the crook.
+    const start =
+      j === 1 || j === 4
+        ? knuckle.clone().lerp(tip, j === 1 ? 0.12 : 0.635)
+        : tip.clone().lerp(end, j === 0 ? 1 : rand(17 * j))
     const angle = j * 2.4 + 0.6 * rand(j * 71)
     const radial = new T.Vector3(Math.sin(angle), Math.cos(angle), 0)
     const side = radial.clone().cross(forward)
@@ -93,8 +98,20 @@ export function terminalGeometry() {
       .clone()
       .addScaledVector(forward, 0.28 + 0.39 * rand(21 * j))
       .addScaledVector(radial, 0.17 + 0.3 * rand(j * 3 + 11))
-    const elbow = start.clone().lerp(next, 0.46).addScaledVector(up, 0.044)
-    wood([start, elbow, next], [0.0052, 0.0033, 0.0022], 3)
+    const elbow = start.clone()
+    // Keep the shortest lateral straight and spend its middle
+    // ring on the much more visible bend of the main axis.
+    if (j === 3) {
+      elbow.lerpVectors(start, next, 0.45)
+      wood([start, next], [0.0052, 0.0022], 3)
+    } else {
+      elbow
+        .lerp(next, 0.41 + 0.16 * rand(4 + 14 * j))
+        .addScaledVector(up, 0.025)
+        .addScaledVector(radial, -0.058 * rand(17 * j + 38))
+        .addScaledVector(side, 0.091 * (rand(24 * j) - 0.5))
+      wood([start, elbow, next], [0.0052, 0.0033, 0.0022], 3)
+    }
     const axis = next.clone().sub(start).normalize()
     for (let k = 0; k < 4; k++) {
       const root = k === 0 ? next : elbow.clone().lerp(k <= 1 ? start : next, 0.83 * rand(k + 51 * j))
@@ -154,9 +171,13 @@ function leaves(
     n.z -= centre
     n.addScaledVector(direction, centre ? 0.35 : 0.48).normalize()
     if (cross.dot(n) < 0) cross.negate()
-    n.addScaledVector(cross, 0.66).normalize()
+    n.addScaledVector(cross, 0.97).normalize()
     const u0 = (shape % 3) / 6,
       v0 = (2 - Math.floor(shape / 3)) / 6
+    // Close to the midrib the blade is flatter. Across its width, the
+    // edges turn away from the vein. Keep the actual strips untwisted.
+    const cup = 0.8 * (0.37 + 0.63 * rand(seed + 3.4))
+    const edge = side.clone().addScaledVector(n, -side.dot(n)).normalize()
     const start = count()
     const tone = (0.48 + openness * 0.53) * (0.6 + 0.49 * rand(seed + 3))
     // Adjacent pairs of rows stay parallel. A twisted quad kinks
@@ -176,7 +197,10 @@ function leaves(
       for (const sign of [-1, 1]) {
         vertex(
           pos.clone().addScaledVector(side, width * sign),
-          norm,
+          norm
+            .clone()
+            .addScaledVector(edge, cup * sign * (0.46 + 2 * t * (1 - t)))
+            .normalize(),
           u0 + (0.5 + 0.45 * sign) / 6,
           // In all nine cells the petiole reaches v ≈ .075.
           v0 + (0.087 + 0.867 * t) / 6,

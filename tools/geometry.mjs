@@ -41,7 +41,7 @@ try {
   const { updateLamps, advanceTrees } = build(
     full,
     m,
-    { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() },
+    { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
     forms,
     (await mod('bridgeIron')).castIron(),
   )

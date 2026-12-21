@@ -37,3 +37,7 @@ On the Seine, Rol 751 constrains the pattern and brightness of broken reflection
 ### Foliage at different distances
 
 [Close growth and clipped courtyard trees](../reviews/M55-growth.md) compares the garden, the two Primavera regions, the upstream skyline and three views of potted trees. Compare crown openness separately from the colour contrast to sky. The historical emulsions and processing make exact RGB values unreliable. Branch arrangements, leaf curvature and cuticle response are inferred. No plate establishes the distribution of individual leaves.
+
+[Lower branches in summer](../reviews/M59-sciences.md) · The canopy outline and distribution of openings can be judged on the plates. At eye height the placement of each fork, leaf fold and vein is inferred. Separate the terminal shoots along their woody support. Preserve the physical junction when the detailed shoots retire. Test the foliage against sky, tile and a shaded wall before changing material response. The Leaf Set 024 colour experiment had little visible effect once the leaves were filtered at walking distance.
+
+The [CC0 Leaf Set 024](https://ambientcg.com/view?id=LeafSet024) 2K PNG package provides colour, opacity, NormalGL and roughness. Run `.venv/bin/python tools/foliage.py path/to/LeafSet024_2K-PNG.zip` from the root. The importer checks the archive hash. The [surface review](../reviews/M59-sciences.md) distinguishes the measured source from response adjustments in the renderer.

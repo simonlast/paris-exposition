@@ -126,8 +126,8 @@ nav,
 nav,
 .circle {
   border: 1px solid #fff7de45;
-  background: #12252691;
-  backdrop-filter: blur(14px);
+  /* Keep the controls legible without blurring every moving frame behind them. */
+  background: #172c30ae;
   border-radius: 40px;
 }
 nav {
@@ -142,9 +142,11 @@ nav button {
   font-size: 14px;
   border-radius: 28px;
 }
-nav button:hover,
-.circle:hover {
+nav button:hover {
   background: #ffffff28;
+}
+.circle:hover {
+  background: #395157d6;
 }
 nav button[aria-pressed='true'] {
   background: var(--sand);
@@ -277,10 +279,10 @@ h1 {
 .actions .circle {
   width: 39px;
   height: 39px;
-  background: #14202136;
+  background: #14202163;
 }
 .actions .circle:hover {
-  background: #ffffff30;
+  background: #395157bb;
 }
 .actions b {
   width: 1px;

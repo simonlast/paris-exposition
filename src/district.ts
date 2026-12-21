@@ -1,3 +1,4 @@
+import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
 import { canopyFinish } from './renderer/canopy.ts'
@@ -26,7 +27,7 @@ export function district(
   scene: T.Scene,
   finishes: Finishes,
   leaves: FoliageTextures,
-  gilding: T.BufferGeometry[],
+  gilding: Gilding,
   iron: T.BufferGeometry[],
   lamps?: T.BufferGeometry[],
 ) {

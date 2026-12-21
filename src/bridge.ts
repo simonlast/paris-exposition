@@ -63,7 +63,7 @@ export function assembleBridge(scene: Scene, iron: BufferGeometry[]) {
 
   for (const { x, z, rot } of pylons)
     group(x, 0, z, rot, () => {
-      if (x > 0 || z < 0) group(0, 18.99, 0, 37, fame)
+      if (x > 0) group(0, 18.99, 0, 37, fame)
     })
   for (const s of both) {
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)

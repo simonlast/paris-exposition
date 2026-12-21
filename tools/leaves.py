@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, find_objects, label
 
 
-def samples(path):
+def samples(path, *, surface=False):
     data = Path(path).read_bytes()
     if (
         sha256(data).hexdigest()
@@ -25,7 +25,12 @@ def samples(path):
         return np.asarray(Image.open(BytesIO(archive.read("LeafSet024_2K-PNG_" + name + ".png"))))
 
     with archive:
-        rgb, mask = layer("Color"), layer("Opacity")
+        mask = layer("Opacity")
+        # Identical crop order and pivot for colour and tangent-space relief.
+        if surface:
+            rgb = np.dstack((layer("NormalGL")[:, :, :2], layer("Roughness")))
+        else:
+            rgb = layer("Color")
     leaves = []
     for box in find_objects(label(mask > 125)[0]):
         alpha = mask[box]

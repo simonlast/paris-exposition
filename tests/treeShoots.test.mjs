@@ -129,7 +129,7 @@ test('Each lower spray and replacement share a stationary pivot across the entir
   }
 })
 
-test('Both forks on a low pin retire into the same point as their replacement shoots', () => {
+test('Each low fork retires into the same point as its replacement shoot', () => {
   for (const angle of [0.11, 2.56, 5.23]) {
     const { select, scene } = fixture(angle)
     const active = select().filter((a) => a.mesh.material.defines.TERMINAL)
@@ -261,5 +261,33 @@ test('Lower limb collars close inside the bole and branch frames wrap without a 
       }
     }
     assert.equal(arms, 3)
+  }
+})
+
+test('Low terminal forks start separately inside the woody support', () => {
+  for (const angle of [0.11, 2.56, 5.23]) {
+    const { core, select } = fixture(angle)
+    const tips = select()
+      .filter((a) => a.mesh.material.defines.TERMINAL)
+      .map((a) => a.p)
+    const m = new T.Matrix4()
+    core.getMatrixAt(0, m)
+    m.invert()
+    const wood = new T.Mesh(core.geometry, new T.MeshBasicMaterial({ side: T.DoubleSide }))
+    const ray = new T.Raycaster()
+    ray.far = 0.075
+    const dir = new T.Vector3(0.2, 1, 0.3).normalize()
+    assert.ok(tips.length)
+    for (const p of tips) {
+      assert.ok(!tips.some((q) => p !== q && q.distanceTo(p) < 0.005), 'Stacked terminal forks')
+      for (const sign of [-1, 1]) {
+        ray.set(p.clone().applyMatrix4(m), dir.clone().multiplyScalar(sign))
+        assert.ok(
+          ray.intersectObject(wood).some(({ uv }) => uv.x > 0.5 && uv.y < 0.5),
+          'Fork exposed outside bark',
+        )
+      }
+    }
+    wood.material.dispose()
   }
 })

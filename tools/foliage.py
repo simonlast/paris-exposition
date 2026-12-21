@@ -87,14 +87,15 @@ def spray(rows, radius):
     return cutout(tile, N)
 
 
-def blades(leaves):
+def blades(leaves, *, surface=False):
     # Align the nine petioles with the centreline of the shoot mesh.
     tile = Image.new('RGBA', (3*N, 3*N))
     for i, (leaf, stalk) in enumerate(leaves):
         h = 446
         w = round(leaf.width*h/leaf.height)
         a = np.asarray(leaf.resize((w, h), Image.Resampling.LANCZOS)).copy()
-        a[:, :, :3] = np.clip(a[:, :, :3]*[.87, .85, .98], 0, 255)
+        if not surface:
+            a[:, :, :3] = np.clip(a[:, :, :3]*[.87, .85, .98], 0, 255)
         tile.paste(Image.fromarray(a), ((i%3)*N+N//2-round(w*stalk), (i//3)*N+28))
     return cutout(tile, N)
 
@@ -123,3 +124,7 @@ if __name__ == '__main__':
         atlas.paste(tile, ((i%2)*N, (i//2)*N))
     atlas.quantize(256).save(Path('public/bridge/foliage.png'), optimize=True)
     blades(leaves).quantize(256).save(Path('public/bridge/blades.png'), optimize=True)
+    # Use the same coverage for resampling and edge dilation. Only the colour
+    # atlas owns the cutout. Store linear XY and roughness in one indexed PNG.
+    relief = blades(samples(sys.argv[1], surface=True), surface=True)
+    relief.convert('RGB').quantize(256).save(Path('src/leafSurface.png'), optimize=True)

@@ -22,7 +22,7 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'trees.html')
-  const { rows, bark } = await page.evaluate(async () => {
+  const { rows, bark, surface } = await page.evaluate(async () => {
     const T = await import('/node_modules/three/build/three.module.js')
     const { grove, foliageTexture } = await import('/src/foliage.ts')
     const { closeCity, reflectedCity } = await import('/src/kit.ts')
@@ -64,14 +64,15 @@ try {
     const clip = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
-    const frame = (camera) => {
+    const pixels = (camera) => {
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)
       renderer.setRenderTarget(null)
       const bytes = new Uint8Array(4 * w * h)
       renderer.readRenderTargetPixels(target, 0, 0, w, h, bytes)
-      return bytes.filter((_, i) => i % 4 === 3)
+      return bytes
     }
+    const frame = (camera) => pixels(camera).filter((_, i) => i % 4 === 3)
     const difference = (a, b) => a.reduce((n, v, i) => n + Number(v !== b[i]), 0)
     const rows = [0, 3.5].map((time) => {
       advance(time, eye.position, clip)
@@ -100,11 +101,39 @@ try {
         detail: difference(detail, withoutShoots),
       }
     })
-    return { rows, bark }
+    // Check the real shader with a single sun. Flatten just the cuticle,
+    // holding coverage, stems, weather, geometry and camera fixed.
+    const sun = new T.DirectionalLight(0xffffff, 3)
+    sun.position.set(4, 6, 1)
+    scene.add(sun)
+    advance(0, eye.position, clip)
+    const lit = pixels(eye)
+    const flat = new T.DataTexture(new Uint8Array([128, 128, 95, 255]), 1, 1)
+    flat.needsUpdate = true
+    for (const m of trees) if (m.material.map === maps.blades) m.material.normalMap = flat
+    const smooth = pixels(eye)
+    const surface = {
+      size: [maps.surface.image.width, maps.surface.image.height],
+      linear: maps.surface.colorSpace === T.NoColorSpace,
+      shading: 0,
+      alpha: 0,
+    }
+    for (let i = 0; i < lit.length; i += 4) {
+      if (Math.abs(lit[i + 1] - smooth[i + 1]) > 1) surface.shading++
+      if (lit[i + 3] !== smooth[i + 3]) surface.alpha++
+    }
+    return { rows, bark, surface }
   })
   console.log('Tree textures', bark)
-  assert.deepEqual(bark.sizes, Array.from({ length: 11 }, (_, i) => [1024 >> i, 1024 >> i]))
+  assert.deepEqual(
+    bark.sizes,
+    Array.from({ length: 11 }, (_, i) => [1024 >> i, 1024 >> i]),
+  )
   assert.ok(bark.repeat && bark.bytes > 0 && bark.bytes <= 1400000)
+  console.log('Leaf surface', surface)
+  assert.deepEqual(surface.size, [512, 512])
+  assert.ok(surface.linear && surface.shading > 100)
+  assert.equal(surface.alpha, 0)
   console.table(rows)
   assert.deepEqual(errors, [])
   for (const r of rows) {

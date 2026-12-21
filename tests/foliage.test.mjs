@@ -13,7 +13,7 @@ function plot(trees) {
   const scene = new T.Scene()
   const advance = grove(
     scene,
-    { atlas: new T.Texture(), blades: new T.Texture(), bark: new T.Texture() },
+    { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
     trees,
   )
   const core = scene.children.filter((m) => m.layers.isEnabled(0))

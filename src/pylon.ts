@@ -1,6 +1,6 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
-import { southwestGroup } from './gilding.ts'
+import { gildedGroup, type Gilding } from './gilding.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { pylons, rad } from './model.ts'
 
@@ -441,7 +441,7 @@ function casting(near: boolean, seat: number) {
   return s.geometry()
 }
 
-export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding: T.BufferGeometry[]) {
+export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding: Gilding) {
   const material = limestone.clone()
   material.vertexColors = true
   material.color.setRGB(0.895, 0.862, 0.806)
@@ -485,7 +485,7 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
   const close = casting(true, pylons[0].h),
     far = casting(false, pylons[0].h)
   for (const { x, z, rot, h } of pylons) {
-    if (x < 0 && z > 0) southwestGroup(scene, x, h, z, gilding)
+    if (x < 0) gildedGroup(scene, x, h, z, gilding)
     // Independent bounds. A window reflection can see a different tower
     // from the eye, and must never change the eye's active silhouette.
     const lod = new T.LOD()
