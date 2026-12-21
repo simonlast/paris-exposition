@@ -393,20 +393,26 @@ export function archRelief(
 
 // The hood in A45530 has a curved return, a square lower lip and a
 // recessed bulb. Its inner cheek is visible when walking past the pier.
-// Sweep a constant thickness around the bend, then close the mounting side.
+// Close the mounting side of the curved shell.
 function fixture() {
   const lower = 7.275,
-    start = 0.345,
-    radius = 0.383,
+    start = 0.478,
+    reach = 0.25,
+    rise = 0.383,
     y = lower + 0.117
-  function arc(r: number) {
+  // Keep the measured lip and crown. Both A45530 and A47154
+  // show a tall, shallow return, with the bulb just below it.
+  function arc(inset: number) {
     return Array.from({ length: 13 }, (_, i) => {
       const angle = ((1 - i / 12) * Math.PI) / 2
-      return new T.Vector2(start + r * Math.cos(angle), y + r * Math.sin(angle))
+      return new T.Vector2(
+        start + (reach - inset) * Math.cos(angle),
+        y + (rise - inset) * Math.sin(angle),
+      )
     })
   }
-  const outer = [...arc(radius), new T.Vector2(start + radius, lower)]
-  const inner = [...arc(radius - 0.028), new T.Vector2(start + radius - 0.028, lower)]
+  const outer = [...arc(0), new T.Vector2(start + reach, lower)]
+  const inner = [...arc(0.028), new T.Vector2(start + reach - 0.028, lower)]
   const shell = new T.ExtrudeGeometry(new T.Shape([...outer, ...inner.slice().reverse()]), {
     depth: 0.222,
     bevelEnabled: false,
@@ -433,9 +439,9 @@ export function pierLamp(
 ) {
   const lowered = neck * 0.52
   // A short return under the visor catches light in both plates.
-  put(returnBlock, stucco, 0xe1d9c9, i * 0.793, 7.283 - lowered, 0.435, 0.133, 0.16, 0.202, 0.58)
+  put(returnBlock, stucco, 0xe1d9c9, i * 0.788, 7.229 - lowered, 0.49, 0.14, 0.208, 0.084)
   put(hood, stucco, 0xf1e7d3, i * 0.754, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
   put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
-  put(socket, bronze, 0x282626, i * 0.804, 7.4935 - lowered, 0.613, 0.009, 0.3, 0.009)
-  put(bead, stone, 0xbab09f, i * 0.804, 7.316 - lowered, 0.613, 0.04, 0.04, 0.04)
+  put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
+  put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
 }

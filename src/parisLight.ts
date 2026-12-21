@@ -30,8 +30,11 @@ function exposure(id: string) {
     case 'A45536':
       return { sun: paris(june18, 7.2), haze: 0.57, strength: 3.6 }
     case 'A47152S':
-    case 'A47154':
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
+    // The east-facing carving catches a brighter sky than the sheltered
+    // opening. A morning exposure is inferred, the precise hour is unknown.
+    case 'A47154':
+      return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     default:

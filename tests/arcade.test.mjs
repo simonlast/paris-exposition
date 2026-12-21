@@ -198,6 +198,42 @@ test('A45530 and A47154 · pier lamp stems are inside their hoods and meet the g
       assert.ok(new T.Box3().setFromObject(base).intersectsBox(new T.Box3().setFromObject(cheek)))
       const opening = new T.Box3().setFromObject(cheek)
       assert.ok(opening.distanceToPoint(bulb.position) > bulb.scale.x)
+      // Clearance to the tilted bracket in its own axes, and to the
+      // 127 × 149 mm vertical blade that runs up the ordinary piers.
+      const point = base.worldToLocal(bulb.position.clone())
+      const offset = point.clone().clampScalar(-0.5, 0.5).sub(point).multiply(base.scale)
+      const blade = Math.hypot(
+        Math.max(0, side * bulb.position.x - 0.7685),
+        Math.max(0, bulb.position.z - 0.6425),
+      )
+      assert.ok(Math.min(offset.length(), blade) > bulb.scale.x + 0.001)
+      // From the two archival stations the centre of the recessed bead
+      // should remain visible below the cheek, even with a closed end.
+      const east = side < 0
+      if (east === (neck === 0)) {
+        const x = east ? 14 : -8.5
+        const z = side * galleryAt(side, x).piers[0]
+        const y = deck(0, z)
+        const camera = lens(east ? 'A45530' : 'A47154')
+        const eye = camera.position
+        const scale = east ? 1 : (9.95 - y) / 9.04
+        const start = new T.Vector3(z - eye.z, (eye.y - y) / scale, eye.x - x)
+        ray.set(start, bulb.position.clone().sub(start).normalize())
+        assert.equal(ray.intersectObjects(parts)[0].object, bulb)
+
+        // Across the tall, dark cheek and the bright lip. Measure
+        // width independently of the absolute aiming residual.
+        const span = new T.Box2()
+        const vertices = shell.geometry.attributes.position
+        for (let i = 0; i < vertices.count; i++) {
+          const p = shell.localToWorld(new T.Vector3().fromBufferAttribute(vertices, i))
+          p.set(x + p.z, y + scale * p.y, z - p.x).project(camera)
+          span.expandByPoint(new T.Vector2(1280 * p.x, 950 * p.y))
+        }
+        const size = span.getSize(new T.Vector2())
+        assert.ok(Math.abs(size.x - (east ? 44 : 55)) < 6)
+        assert.ok(Math.abs(size.y - 77) < 12)
+      }
       ray.ray.origin.copy(bulb.position)
       ray.ray.direction.set(0, -1, 0)
       assert.equal(ray.intersectObjects([shell, cheek, base]).length, 0)

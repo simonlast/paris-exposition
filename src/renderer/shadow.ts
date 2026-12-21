@@ -30,7 +30,7 @@ const deckLight = `
 // inside the nominal bank line. Retain both interrupted apron openings.
 export const bankOpenings = [
   [-68, northApron.end],
-  [westApron.start, eastApron.end],
+  [westApron.start, eastApron.underHall],
 ] as const
 const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
 const bankLight = `

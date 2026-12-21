@@ -110,3 +110,25 @@ test('DELZA · shallow roll and cut retain both straight facets', () => {
     assert.ok(changed > 0, 'storefront still uses the deeper turret section')
   }
 })
+
+test('Jamb templates share polished edges and winding without coupling shop cuts', () => {
+  const left = jamb(-1)
+  const right = jamb(1)
+  const shallow = jamb(-1, 2, true)
+  const long = jamb(-1, 4)
+  assert.equal(left.index, shallow.index)
+  assert.equal(left.attributes.honed, right.attributes.honed)
+  assert.equal(left.attributes.honed, shallow.attributes.honed)
+  assert.notEqual(left.attributes.position, shallow.attributes.position)
+  assert.notEqual(left.attributes.normal, shallow.attributes.normal)
+  assert.notEqual(left.attributes.honed, long.attributes.honed)
+  assert.notEqual(left.index, long.index)
+  const a = left.index.array,
+    b = right.index.array
+  assert.equal(a.length, b.length)
+  for (let i = 0; i < a.length; i += 3) {
+    assert.equal(a[i], b[i])
+    assert.equal(a[i + 1], b[i + 2])
+    assert.equal(a[i + 2], b[i + 1])
+  }
+})

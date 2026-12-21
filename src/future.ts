@@ -28,6 +28,18 @@ const lampTitles: Record<string, string> = {
 
 export const future: Target[] = [
   {
+    id: 'Maumejean-54',
+    title: 'Vitraux Mauméjean · Quai d’Orsay',
+    kind: 'Period photograph',
+    credit: 'Photographer unknown · Reproduced in Pays Basque d’antan',
+    source: 'https://paysbasqueavant.blogspot.com/2024/05/la-maison-maumejean-freres-hendaye-en.html',
+    locator: 'Pavillon Mauméjean · Architecte Mulhaupt',
+    size: '278 × 182',
+    question:
+      'Check the square and round lights, glazing bars and open promenade below. Seek a larger print before identifying the inscription.',
+    related: 'A73764X',
+  },
+  {
     id: 'Herbst-32',
     title: 'SIEGEL · Pont Alexandre III',
     kind: 'Period photograph',

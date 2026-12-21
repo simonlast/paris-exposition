@@ -6,7 +6,7 @@ import * as T from 'three'
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     [-68, 52.8],
-    [-140, 79],
+    [-140, 85.77],
   ])
   const slabs = []
   const m = new T.Matrix4(),

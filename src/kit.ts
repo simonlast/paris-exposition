@@ -20,9 +20,18 @@ const paints = new Map<string, T.BufferGeometry>()
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
 base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
+// Distant, backed glazing. Reflections from the sky and district environment
+// are enough here. No second camera, transparency pass or depth sorting.
+const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
 const bins = new Map<
   string,
-  { shape: T.BufferGeometry; ground: boolean; metal: boolean; matrix: T.Matrix4[]; colors: T.Color[] }
+  {
+    shape: T.BufferGeometry
+    ground: boolean
+    finish: T.Material
+    matrix: T.Matrix4[]
+    colors: T.Color[]
+  }
 >()
 let root = new T.Matrix4()
 const obj = new T.Object3D()
@@ -66,7 +75,7 @@ function place(
     bins.set(id, {
       shape: paints.get(key)!,
       ground: key === 'ground',
-      metal: shiny,
+      finish: key === 'pane' ? glazing : shiny ? metal : base,
       matrix: [],
       colors: [],
     })
@@ -110,6 +119,17 @@ export function box(
   rz = 0,
 ) {
   place('b', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, rx, -ry * rad, rz)
+}
+export function backedPane(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+) {
+  place('pane', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, color)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
@@ -190,11 +210,8 @@ const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
   for (const bin of bins.values()) {
-    const mesh = new T.InstancedMesh(
-      bin.shape,
-      bin.ground ? ground : bin.metal ? metal : base,
-      bin.matrix.length,
-    )
+    const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
+    if (bin.finish === glazing) mesh.userData.customFinish = true
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       mesh.setColorAt(i, bin.colors[i])

@@ -77,6 +77,9 @@ export const eastApron = {
   turn: 31.75,
   step: 46,
   end: 79,
+  // The parapet stops on the west side of plot 54. The lower
+  // deck continues below its columns to the far side.
+  underHall: 85.77,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,

@@ -56,6 +56,8 @@ for n,u,v,d in [(49,463,880,230),(50,192,897,264)]:
 axis(49,'Galerie des boutiques',527,990,112,17,6,'gallery')
 axis(53,'Pavillon du Vitrail',72,1160,112,20,8)
 axis(54,'Vitraux Mauméjean',153,1148,16,48,7)
+# The long axis is perpendicular to the Quai d'Orsay.
+places[-1]['rot']=round(-degrees(atan(.1)),3)
 axis(55,'Éditions Albert Lévy',451,1107,25,36,7,photo='A45420S')
 for i in range(3):
     add(56,'Péniches de Paul Poiret',-49-i*36,56+i*3.6,33,6,3,'boat',-5.71,'A45420S')

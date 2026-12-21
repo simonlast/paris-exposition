@@ -29,6 +29,9 @@ import { deck, places, galleryAt, portals, westAxis, westNorthCenter } from './m
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
+// A47154 resolves four 0.52 m intervals after the plain corner return.
+// Keep the deepest part of the last cut 5 mm clear of the end wall.
+const linaCheek = { scale: 0.52 / 0.58, first: 0.425, lift: 0.011 }
 const ivory = 0xfff7ec,
   iron = 0x282626
 const cube = new T.BoxGeometry()
@@ -37,6 +40,21 @@ const bead = new T.SphereGeometry(1, 8, 6)
 const socket = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
+// A receiver needs its own attribute table for the baked light offset.
+// Keep immutable geometry shared. Primitive subclasses carry dimensions
+// used for culling and grid reduction, so preserve their existing copies.
+function receiver(shape: T.BufferGeometry) {
+  if (shape.constructor !== T.BufferGeometry) return shape.clone()
+  const view = new T.BufferGeometry()
+  view.name = shape.name
+  view.index = shape.index
+  view.attributes = { ...shape.attributes }
+  view.groups = shape.groups.slice()
+  view.drawRange = { ...shape.drawRange }
+  view.boundingBox = shape.boundingBox
+  view.boundingSphere = shape.boundingSphere
+  return view
+}
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
 function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSet>, facade = false) {
   const rows = new Map<
@@ -87,7 +105,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
   function flush() {
     for (const { shape, mat, matrix, colors, cut, support } of rows.values()) {
       const lit = facade && !mat.transparent
-      const mesh = new T.InstancedMesh(lit ? shape.clone() : shape, mat, matrix.length)
+      const mesh = new T.InstancedMesh(lit ? receiver(shape) : shape, mat, matrix.length)
       if (lit) mesh.name = shopField.name
       matrix.forEach((m, i) => {
         mesh.setMatrixAt(i, m)
@@ -316,9 +334,7 @@ function block(
   const { stucco, stone, bronze } = m
   const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
-  // The two bankside plates locate each crest at the same level
-  // across the building. The steep fall belongs to the superstructure.
-  function towerScale(z: number, i: number) {
+  function towerScale(z: number, i: number, inner = false) {
     // A45530 supports a descending eastern skyline. Preserve the DELZA
     // return and keep the last transverse eave above the existing roof.
     if (side > 0) {
@@ -326,7 +342,9 @@ function block(
       return ([9.5, 8.9, 8.35][i - 1] - deck(0, z)) / 9.04
     }
     if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
-    return ([9.95, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
+    // Rol and Léon both put the river-side crest at 10.22–10.24 m.
+    // The cross-roof follows this crest. Keep Lina's street-side return lower.
+    return ([inner ? 9.95 : 10.22, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
   }
   function lights(width: number, y: number, rise: number, n: number) {
     for (let j = -n; j <= n; j++) {
@@ -581,7 +599,10 @@ function block(
       at(p.x - shoulder / 2, deck(0, z) - 0.91 * (1 - scale), z, Math.PI / 2, 1, scale)
       put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46 + shoulder)
       put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46 + shoulder)
-      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46 + shoulder)
+      // Allow two extra centimetres at each end of the taller ridge to
+      // meet the back of the fluted drum above the street-side cornice.
+      const depth = side < 0 && s > 0 && i === 0 ? 4.5 : 4.46 + shoulder
+      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, depth)
     }
     for (const dir of both) {
       const x = p.x + dir * 2.75
@@ -592,7 +613,7 @@ function block(
         }
         for (let j = 0; j <= 3; j++) {
           const z = s * piers[j]
-          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j))
+          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j, dir !== side))
           pier(side === 1 && dir === 1 && s < 0 && j === 0)
         }
       } else {
@@ -644,9 +665,18 @@ function block(
           depth,
         )
         if (linaReturn) {
-          // A47154 shows the wave cuts continuing around the street corner.
-          const scale = (returnLength - 0.12) / (4 * 0.58)
-          put(carvedJamb(step, 4), m.jambStone, wall, step * (0.12 - 1.59 * scale), 0, 0, scale, 1, 1)
+          const { scale, first, lift } = linaCheek
+          put(
+            carvedJamb(step, 4, false, (first - 0.12) / scale),
+            m.jambStone,
+            wall,
+            step * (first - 1.59 * scale),
+            0,
+            lift,
+            scale,
+            1,
+            1,
+          )
         } else if (delzaReturn && dir === 1) {
           put(foldedCheek, stucco, wall, 0, 2.293, 0, 1, 3.652, 1)
         } else

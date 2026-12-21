@@ -145,7 +145,7 @@ export function checkGalleryRoof(scene) {
           return hit()?.y - y
         }
         const ridge = top(0)
-        const crest = sign > 0 ? [9.95, 9.2, 8.31, 7.41, 7.32] : [10.25, 9.2, 8.31, 7.41, 7.32]
+        const crest = sign > 0 ? [10.22, 9.2, 8.31, 7.41, 7.32] : [10.25, 9.2, 8.31, 7.41, 7.32]
         const eastLevel = [null, 9.5, 8.9, 8.35][i]
         const level = side < 0 ? crest[i] : sign < 0 ? eastLevel : null
         const scale = level ? (level - y) / 9.04 : 1
@@ -187,6 +187,23 @@ export function checkGalleryRoof(scene) {
         // Preserve the sky between piers in A73764X and A47104S.
         assert.ok(top(1.55 * intoBay) < 6.3, label)
         if (side < 0 && sign > 0 && i < 3) {
+          if (i === 0) {
+            // Heights at the crown and ridge, co-registered in 751 and A73764X.
+            const outer = new T.Vector3(x - 3.25, y + top(0, -3.25), z)
+            assert.ok(Math.abs((1 - outer.clone().project(rol).y) * 3083.5 - 1854) < 8)
+            assert.ok(Math.abs((1 - outer.clone().project(lens('A73764X')).y) * 949.5 - 736) < 3)
+            assert.ok(Math.abs(row(x, y + ridge, z) - 1953) < 8)
+            const inner = new T.Vector3(x + 3.25, y + top(0, 3.25), z)
+            assert.ok(Math.abs((1 - inner.project(lens('A47154')).y) * 950 - 152) < 32)
+            // Both shoulders of the gable must overlap the rear scallop.
+            for (const dz of [-0.178, 0.178]) {
+              ray.set(new T.Vector3(x, 9.034, z + dz), new T.Vector3(1, 0, 0))
+              const back = hit().x
+              ray.set(new T.Vector3(-8.91, 9.034, z + dz), new T.Vector3(-1, 0, 0))
+              const end = hit().x
+              assert.ok(end - back > 0.004 && end - back < 0.018, 'Open S1 roof joint')
+            }
+          }
           const projected = row(x, y + ridge, z) - row(-14.5, y + top(0, -3.25), z)
           const measured = [1953 - 1854, 1945 - 1825, 1905 - 1766][i]
           assert.ok(Math.abs(projected - measured) < 12, `Rol 751 pier ${i} roof offset ${projected} px`)
@@ -268,6 +285,26 @@ export function checkGalleryRoof(scene) {
       ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - (y + dy) / 950), lina)
       const p = hit()
       assert.equal(Boolean(p && Math.abs(p.z - 22.61) < 0.5), dy > 0, `Lina roof at ${x},${y + dy}`)
+    }
+  }
+  // A47154. Four pairs of lips on the street return. Find both
+  // shoulders of each groove by depth, including the cut over the core.
+  for (const [y, marks] of [
+    [990, [1695, 1746, 1801, 1859]],
+    [1230, [1696, 1748, 1803, 1862]],
+    [1410, [1696, 1747, 1802, 1859]],
+  ]) {
+    for (const centre of marks) {
+      const channel = []
+      for (let x = centre - 14; x <= centre + 14; x += 2) {
+        ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), lina)
+        const p = hit()
+        assert.ok(p && p.x > -8.5 && p.x < -8.39, 'Lina return contact at ' + x + ',' + y)
+        if (p.x < -8.464) channel.push(x)
+      }
+      assert.ok(channel.length >= 3 && channel.length <= 10, 'Lina cut at ' + centre + ',' + y)
+      const mid = (channel[0] + channel.at(-1)) / 2
+      assert.ok(Math.abs(mid - centre) <= 6, 'Lina cut registration at ' + centre + ',' + y)
     }
   }
   // A45530. Follow the actual visible surface through the return, not

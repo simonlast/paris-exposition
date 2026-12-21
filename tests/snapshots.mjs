@@ -7,6 +7,30 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  linaCheek: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,4,0.697,0.632',
+  linaFlutes: '0,-4.3,8.5,1.62,-109,7,0,-1,explore',
+  salonPaint: '0,39.1,125.8,1.62,-9,26,0,52,explore',
+  gardenPaint: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,3,0.31,0.524',
+  gardenWall: '0,36.2,134.5,1.62,4,13,0,52,explore',
+  gardenBevel: '0,40.9,134,1.62,-20,11,0,52,explore',
+  gardenTurn: '0,38.9,126,1.62,-23,22,0,52,explore',
+  keyFront: '0,-30,2.2,1,90,0,1,-1,explore',
+  keyNorth: '0,-25,-1.6,1,112,0,1,-1,explore',
+  keySouth: '0,-25,6,1,68,0,1,-1,explore',
+  keyRiver: '0,-36,8,-3,68,12,1,-1,explore',
+  keyWest: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,12,0.354,0.46',
+  keyMay: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,10,0.157,0.485',
+  maumeBank: '0,20.7,60,1.62,86,0,0,-1,explore',
+  maumeFront: '0,72,79,1.62,42,2,0,-1,explore',
+  maumeBack: '0,85,74,1.62,-15,0,0,-1,explore',
+  maumePlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A73764X,5,0.583,0.49',
+  delzaHood: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,6,0.671,0.299',
+  linaPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,1,0.5,0.5',
+  artsPier: '0,14,-76,15.4,117,2,1,-1,explore',
+  combatPier: '0,30,75,14.8,-32,6,1,-1,explore',
+  pierNorth: '0,17,-47,1.62,17,30,0,-1,explore',
+  pierSouth: '0,17,42,1.62,163,30,0,-1,explore',
+  pierTerrace: '0,-23,28,11,34,0,1,-1,explore',
   endGarden: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,6,0.72,0.68',
   treeSouth: '0,63,88,1.62,173,22,0,-1,explore',
   treeWest: '0,70,95.5,1.62,-90,25,0,-1,explore',
@@ -370,7 +394,7 @@ try {
       await page.evaluate(() => document.querySelector('#scanDetail').decode())
       const [id, zoom] = detail.split(',')
       assert.ok((await page.innerText('#inspectTitle')).endsWith(id))
-      assert.equal(await page.innerText('#fitPair'), zoom + '×')
+      assert.equal(await page.innerText('#fitPair'), zoom === '1' ? 'Fit' : zoom + '×')
     }
     await page.screenshot({ path: dir + '/' + name + '.jpg', quality: 95 })
     if (detail) {

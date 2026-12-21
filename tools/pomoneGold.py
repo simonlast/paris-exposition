@@ -1069,5 +1069,189 @@ east_entrance(p, dots)
 west_diagonal(p, turn, dots)
 # The east panel stops at column 530. Leave a gutter for mip filtering.
 dots.paste(west_return().point(lambda v: 255 - round(v / 2)), (548, 0))
+
+
+def garden_repeat():
+    """A45587S/A45588S. Centimetres right and down, origin on
+    the central arris plane at u=4.2, y=9.46. The same composition
+    reappears 124.5 cm right and 158.5 cm lower. Exclude diagonal
+    scratches at x770 y785 in A45587S, absent from the second scan.
+    """
+    chart = Image.new("L", (round(373.5 * N), 634 * N), 128)
+    brush = ImageDraw.Draw(chart)
+
+    def draw(j, k, faces):
+        def xy(x, y):
+            return vertex(62.25 + x + 124.5 * j, y + 317 * k + 158.5 * j)
+
+        def pen(path, width, colour):
+            brush.line(
+                [xy(*p) for p in path],
+                fill=colour,
+                width=round(width * N),
+                joint="curve",
+            )
+
+        # Subtle changes of value between adjacent stones repeat
+        # independently of the dark outline.
+        if faces:
+            for shell in [
+                [
+                    (62, 145),
+                    (130, 119),
+                    (143, 150),
+                    (179, 130),
+                    (198, 166),
+                    (166, 194),
+                    (110, 170),
+                    (56, 177),
+                ],
+                [
+                    (171, 214),
+                    (211, 174),
+                    (233, 164),
+                    (253, 190),
+                    (244, 241),
+                    (210, 256),
+                ],
+                [(58, 239), (133, 215), (134, 259), (85, 262)],
+            ]:
+                brush.polygon([xy(*p) for p in shell], fill=145)
+            return
+        # Overlapping polygon edges and the short ascending step.
+        for seam in [
+            [(26, 123), (43, 149), (56, 177), (132, 159)],
+            [
+                (44, 101),
+                (62, 145),
+                (130, 119),
+                (143, 150),
+                (207, 112),
+                (225, 132),
+                (269, 118),
+            ],
+            [(31, 196), (89, 208), (111, 168), (166, 195), (180, 187)],
+            [(178, 130), (200, 170), (248, 153)],
+            [(218, 164), (244, 198), (259, 218)],
+            [(170, 216), (209, 255), (227, 239), (232, 257), (262, 255)],
+            [(88, 89), (103, 82), (108, 99), (174, 94), (175, 82), (203, 78)],
+            [(0, 256), (49, 252), (53, 237), (133, 215), (134, 260), (168, 256)],
+        ]:
+            pen(seam, 2.2, 201)
+        pen(
+            [
+                (144, 145),
+                (148, 137),
+                (157, 139),
+                (161, 134),
+                (168, 134),
+                (176, 119),
+                (184, 121),
+                (190, 109),
+                (199, 111),
+                (204, 106),
+            ],
+            3.1,
+            26,
+        )
+        # Paired half-shells and a smaller split shell.
+        for x, y in [(106, 129), (103, 225)]:
+            pen([(x - 43, y + 15), (x + 26, y - 9)], 3, 244)
+            arc = [
+                (
+                    x + 10 * math.cos(i * math.pi / 20),
+                    y
+                    + 8 * math.sin(i * math.pi / 20)
+                    - 3.5 * math.cos(i * math.pi / 20),
+                )
+                for i in range(21)
+            ]
+            pen(arc, 5.6, 231)
+            brush.polygon([xy(*p) for p in arc], fill=3)
+        for path in [
+            [
+                (80, 141),
+                (85, 148),
+                (92, 151),
+                (97, 150),
+                (101, 155),
+                (107, 157),
+                (114, 154),
+                (119, 149),
+                (124, 149),
+                (129, 144),
+                (131, 134),
+            ],
+            [(90, 138), (99, 146), (109, 145), (121, 138), (124, 130)],
+            [
+                (76, 235),
+                (81, 240),
+                (88, 242),
+                (96, 249),
+                (103, 250),
+                (111, 246),
+                (115, 242),
+                (122, 242),
+                (127, 237),
+                (130, 229),
+            ],
+            [(84, 233), (95, 240), (105, 241), (118, 237), (120, 231)],
+            [
+                (179, 208),
+                (204, 194),
+                (209, 203),
+                (216, 205),
+                (226, 203),
+                (232, 207),
+                (242, 203),
+            ],
+            [(206, 194), (215, 199), (226, 200), (233, 199), (240, 195)],
+        ]:
+            pen(path, 5.2, 175)
+            pen(path, 2.35, 37)
+        # Separated rays flank opposite sides of the two shells.
+        for path in [
+            [(71, 147), (79, 149)],
+            [(68, 153), (75, 154)],
+            [(66, 159), (71, 159)],
+            [(65, 164), (69, 166)],
+            [(74, 166), (78, 160)],
+            [(84, 161), (85, 152)],
+            [(118, 248), (127, 250)],
+            [(120, 255), (129, 257)],
+            [(122, 262), (128, 263)],
+            [(123, 268), (127, 268)],
+            [(109, 260), (112, 254)],
+            [(113, 265), (116, 259)],
+            [(184, 199), (190, 202)],
+            [(187, 195), (193, 197)],
+            [(191, 190), (202, 193)],
+            [(197, 184), (201, 192)],
+            [(191, 208), (196, 202)],
+            [(202, 207), (205, 201)],
+            [(214, 187), (224, 179)],
+            [(218, 192), (229, 183)],
+            [(226, 193), (233, 186)],
+        ]:
+            pen(path, 3, 17)
+        for x, y in [(123, 167), (137, 174), (152, 181), (166, 187)]:
+            brush.ellipse([xy(x - 5.1, y - 5.1), xy(x + 5.1, y + 5.8)], fill=215)
+            brush.ellipse([xy(x - 3.5, y - 3.5), xy(x + 3.5, y + 3.5)], fill=5)
+        for i in range(11):
+            x, y = 159 + 2.75 * i, 214 + 7.7 * i
+            pen([(x - 3, y + 1), (x + 3, y - 1)], 2.65, 53)
+
+    for faces, j, k in itertools.product([True, False], range(-3, 5), range(-2, 6)):
+        draw(j, k, faces)
+    return chart.resize((384, 768), Image.Resampling.LANCZOS)
+
+
+# Only columns 285–570 of B are sampled by the eastern bevel and
+# western cut. Reserve 32 pixels around the garden repeat for filtering.
+garden = garden_repeat()
+base.paste(garden.crop((32, 0, 192, 768)), (608, 0))
+base.paste(garden.crop((192, 0, 384, 768)), (0, 0))
+
+
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/pomoneGold.png", optimize=True)

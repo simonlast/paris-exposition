@@ -19,3 +19,7 @@ Inspect a lateral walk for pull attachment, garment volume and the second side o
 [Blender display study](../lina/display.md) · The October plate sets the three silhouettes. The Herbst shop plate independently supports articulated forms standing on plates. The train, sleeves, mountings and finishes are interpretations. Keep the bright band crossing the upper display in the reflection investigation.
 
 [Narrow door and sill](../lina/door.md) · Read the lever through the shadow on the left of the narrow fixed stile. The dark shaft is visible. The turned end is less certain and the metal finish is provisional. The Bourdier view establishes which side opens. Inspect the gap to the threshold from below and the shaft from both sides.
+
+### Street return and hood
+
+In A47154 the four bright rolls on the return are about 52 cm apart. A flat lead-in remains against the corner. [M76](../reviews/M76.md#street) records the fit and projection limits. Four bright pairs establish their centres more firmly than the widths and depths of individual cuts. The new October lighting is a trial reconstruction. The glass still lacks the broad reflected band crossing the display.

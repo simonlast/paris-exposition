@@ -3,6 +3,8 @@
 // The ordinary station pitch is independent of clear span and masonry.
 // Reference surface in the reconstruction. Actual levels varied.
 export const waterLevel = -8
+// Origin and signed normalized coordinate scale of the two western figures.
+export const seineFrame = { x: -21, y: 0, z: 2.2, scale: 5.25 }
 // Southern bank coordinate along the straight wall. Start of the
 // modeled transition beyond the walk, not a surveyed historical point.
 export const southTurn = 370

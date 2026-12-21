@@ -396,13 +396,14 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Use the same stone batch for the tiles and the plain reveals. The chart
   // belongs to each box. Leave the roof cap, planting beds and inside faces bare.
   const charts = new Map<T.Matrix4, number[]>()
+  const gardenCharts = new Map<T.Matrix4, number[]>()
   const stone = finishes.stucco.clone()
   const plaster = finishes.stucco.onBeforeCompile.bind(finishes.stucco)
   stone.onBeforeCompile = (shader, renderer) => {
     plaster(shader, renderer)
     shader.uniforms.paintedTile = { value: finishes.pomoneGold }
     shader.vertexShader =
-      'attribute vec4 cladding; varying vec4 vPanel; varying float vUpper, vStairFace;\n' +
+      'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -417,7 +418,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, 3 upper west, 4 west salon, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 1 west cut, 2 west diagonal or return, 3 upper west, 4 west salon, 5 garden, -1 east bevel, -2 breast.
       vStairFace=0.;
       if(cladding.z== -5.) {
         // Only the exposed +X side of the top west bevel. The other
@@ -483,10 +484,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,.86);
         }
       }
+      vGarden=vec2(0.);
+      if(gardenChart.z>0. && outward.x>.99) {
+        vStairFace=5.;
+        vGarden=(vec2(u,loc.y)*gardenChart.zw+gardenChart.xy)/vec2(2.49,6.34);
+      }
     `,
       )
     shader.fragmentShader =
-      'varying vec4 vPanel; varying float vUpper, vStairFace;uniform sampler2D paintedTile;\n' +
+      'varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden;uniform sampler2D paintedTile;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -501,13 +507,20 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // the final course below the wrap, continuously to the base.
       float row=vPanel.y;
       if(vStairFace<-.5 && !breast) row+=.30*max(0.,2.94-row);
-      vec4 paint=texture2D(paintedTile,breast?sheet:vec2(station,row)/2.94);
+      // The garden repeat straddles B's horizontal wrap. Use the
+      // uninterrupted chart to select mip levels across its seam.
+      bool garden=vStairFace>4.5;
+      vec2 uv=garden?vGarden*vec2(1./3.,1.):(breast?sheet:vec2(station,row)/2.94);
+      vec2 dx=dFdx(uv),dy=dFdy(uv);
+      if(garden) uv.x=(fract(vGarden.x)-.5)/3.;
+      vec4 paint=textureGrad(paintedTile,uv,dx,dy);
       // R ordinary panel, G west line or breast, B stair field. A stores
       // two west faces and the east entrance inverted at half range.
       float field=paint.r;
       // The sill panels reserve G=128 for bare stone. The short
       // pale returns below it use the same finish as the dark strokes.
       if(breast) field=(paint.g*255.-128.)*(.60/127.);
+      else if(garden) field=(paint.b*255.-128.)/128.;
       else if(vStairFace>3.5) field=paint.g;
       else if(vStairFace>2.5) field=-paint.g;
       else if(vStairFace>1.5) field=2.*(1.-paint.a);
@@ -529,6 +542,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // The marks above the upper panes read pale against the surround in both seasons.
       // Thin warm surface marks below, with uncertain pigment and lustre.
       vec3 enamel=mix(vec3(.425,.353,.244),vec3(1.44,1.41,1.14),vUpper);
+      // Dark joints and warm polished accents share the same daylight.
+      // The brightness of the finish depends on the reflected scene.
+      float polished=garden?max(0.,-coverage):0.;
+      if(garden) {
+        enamel=coverage<0.?vec3(1.48,1.43,1.27):vec3(.59,.565,.54);
+        coverage=abs(coverage);
+      }
       diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       coverage=abs(coverage);
       vec2 beadSlope=vec2(0.);
@@ -559,6 +579,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       #include <metalnessmap_fragment>
       metalnessFactor=mix(metalnessFactor,.05*vUpper,coverage);
       roughnessFactor=mix(roughnessFactor,mix(.76,.39,vUpper),coverage);
+      roughnessFactor=mix(roughnessFactor,.44,polished);
     `,
         )
   }
@@ -636,9 +657,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     ax = 0,
     az = 0,
     bearing = 0,
+    garden?: number[],
   ) {
     const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, wall, -bearing * rad)
     charts.set(matrix, [phase, strength, ax, az])
+    if (garden) gardenCharts.set(matrix, garden)
   }
   // A45587S and A45588S show about thirty repeats on the 2.94 m returns.
   // End each course with a half pitch so a stud never wraps around a corner.
@@ -959,12 +982,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       place(cube, stone, x, y + h / 2, z, w, h, d, c)
     }
     // Preserve the plan's central void with a pair of chamfered returns.
-    tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1)
+    // A45587S & 88S. One plane crosses the box join. The upper
+    // chevron remains on its original unscaled chart at 9.158 m.
+    const garden = [-4.2, -9.46, 1, 1]
+    tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1, 0, garden)
     tile(0, 4.171, 6.886, 8.862, 5.289, 0.228, 0.51, 0.65, 0, 1)
     inner(0, 1.42, -4.57, 8.868, 8.04, 0.202, 0x201e22)
     inner(0, 1.42, 1.145, 8.86, 0.028, 11.265, 0x443a2d)
     for (const sign of both) {
-      tile(sign * 5.712, 1.42, 1.165, 2.576, 8.04, 11.67, 0.51, 0.7, sign)
+      tile(
+        sign * 5.712,
+        1.42,
+        1.165,
+        2.576,
+        8.04,
+        11.67,
+        0.51,
+        0.7,
+        sign,
+        0,
+        0,
+        sign > 0 ? garden : undefined,
+      )
       tile(sign * 3.542, 1.42, 6.886, 1.764, 2.8, 0.228, 0.51, 0.85, 0, 1)
       inner(sign * 4.375, 1.42, 1.048, 0.1, 8.04, 11.433, 0x292626)
       place(cube, stone, sign * 3.85, 5.44, -3.954, 0.104, 8.04, 1.574, 0x232122, (sign * Math.PI) / 4)
@@ -1663,7 +1702,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     }
   }
-  function wing(backLettering: boolean) {
+  function wing(side: number) {
+    // The rear salon return and the two recessed garden fronts
+    // show the same scallops, staggered dots and small stepped edge.
+    const garden =
+      side === 180
+        ? [0.795 - 6.98, -5.82 - 0.445, 1, 1]
+        : side === 270
+          ? [0.29, -5.82 - 0.49, 0.966, 1]
+          : undefined
+    const inset = side === 270 ? [2.8 * 0.953 + 0.73, -8.24 * 0.953 - 2.9, 0.953, 0.953] : undefined
     // Side salons and the back room have three tall glazed openings.
     for (const [r, y, h, c] of [
       [10, 0, 1.42, base],
@@ -1673,12 +1721,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const w = 8.4
       // A47152S, rising steps at (2088,1106) and (2089,1436).
       // Fit one square repeat on the east salon and assume it on the others.
-      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 1.0245, 0.69, 3.1605, -0.193)
+      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 1.0245, 0.69, 3.1605, -0.193, 0, garden)
       else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
     }
     // A45587S and A45588S. The upper room steps in on both sides.
     // Return the coping to the width below along the pavilion wall.
-    tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1)
+    tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1, 0, inset)
     box(0, 8.24, 7.59, 5.74, 0.16, 1.22, lip)
     hedge(6, 9.38, 7.64)
     for (const s of both) group(s * 3.69, 0, 8.72, 90, () => hedge(6, 0, 1.52))
@@ -1696,7 +1744,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
-    if (backLettering) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95)
+    if (side !== 90) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95)
   }
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()
@@ -1718,7 +1766,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 0, 0, 8.34, 0.29, 2.81, wall)
     for (let j = -1; j <= 1; j++) hedge(0.29, j * 0.66, 8.02)
   })
-  for (const side of [90, 180, 270]) group(0, 0, 0, side, () => wing(side !== 90))
+  for (const side of [90, 180, 270]) group(0, 0, 0, side, () => wing(side))
   for (const side of [0, 90, 180, 270])
     group(0, 0, 0, side, () => {
       hedge(9.65, 6.48, 13.15, true)
@@ -1813,6 +1861,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           if (entry) chart.set(entry, i * 4)
         })
         mesh.geometry.setAttribute('cladding', chart)
+        const garden = new T.InstancedBufferAttribute(new Float32Array(4 * b.m.length), 4)
+        b.m.forEach((matrix, i) => {
+          const entry = gardenCharts.get(matrix)
+          if (entry) garden.set(entry, 4 * i)
+        })
+        mesh.geometry.setAttribute('gardenChart', garden)
       }
       mesh.userData.customFinish = true
       if (mat === door) mesh.layers.set(closeCity)

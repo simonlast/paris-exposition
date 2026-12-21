@@ -95,7 +95,16 @@ function southeastLanding() {
     rear = lip + 0.05
   box((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
-  box((end - 18) / 2, -9, back / 2, end + 18, 3.015, back, 0xa99880)
+  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xa99880)
+  groundBox(
+    (end + eastApron.underHall) / 2,
+    -9,
+    (back + 18.6) / 2,
+    eastApron.underHall - end,
+    9,
+    back - 18.6,
+    bankTones,
+  )
   const run = 237 - 23
   // The extra width sits inside the bank so the upper walk remains intact.
   group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(237), run) * 180) / Math.PI, () => {
@@ -267,7 +276,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         southeastLanding()
         for (const [a, b] of [
           [-1600, westApron.start],
-          [eastApron.end, turn],
+          [eastApron.underHall, turn],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
@@ -298,15 +307,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if (s > 0)
         for (const [a, b] of [
           [-1200, westApron.start],
-          [eastApron.end, turn],
+          [eastApron.underHall, turn],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : -68.5,
-        end = s > 0 ? eastApron.end : northApron.end
+        end = s > 0 ? eastApron.underHall : northApron.end
       box((start - 1131.5) / 2, 0, 0, 1131.5 + start, 1, 0.53, stone)
       box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
-        if (i > 0 && i < (s > 0 ? eastApron.end : northApron.end)) continue
+        if (i > 0 && i < end) continue
         if (
           !(i > (s > 0 ? westApron.start : -68) && i < -25) &&
           Math.abs(i) > 30 &&
@@ -327,7 +336,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         const upstream = s > 0 && k > 0
         const along = 133 * Math.sqrt(1.01)
         const northeast = s < 0 && k > 0
-        const skip = k > 0 ? 103.5 + (upstream ? eastApron.end : northApron.end) - along : 0
+        const skip = k > 0 ? 103.5 + (upstream ? eastApron.underHall : northApron.end) - along : 0
         const landing = s > 0 && k < 0
         // Meet the lamp at u27 and carry the coping to the far quay
         // without exposing an end face across the lower landing.

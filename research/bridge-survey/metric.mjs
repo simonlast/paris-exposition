@@ -1,7 +1,18 @@
 import { BufferAttribute, BufferGeometry, Matrix4 } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { writeFileSync } from 'node:fs'
-export function pack(v, normal, primary, secondary, tag, path, debugParts, scale = 5.25) {
+export function pack(
+  v,
+  normal,
+  primary,
+  secondary,
+  tag,
+  path,
+  debugParts,
+  scale = 5.25,
+  anchor = (i) => v[i * 3 + 1] === 0,
+  order,
+) {
   if (
     v.some((x) => !Number.isFinite(x) || Math.abs(x) > scale) ||
     normal.some((x) => !Number.isFinite(x))
@@ -40,7 +51,7 @@ export function pack(v, normal, primary, secondary, tag, path, debugParts, scale
       const bb = g.boundingBox
       parts.push({ id, tree, g, bb, list })
     }
-    const live = new Set(parts.filter((p) => p.list.some((i) => v[i * 3 + 1] === 0)))
+    const live = new Set(parts.filter((p) => p.list.some(anchor)))
     let changed = true
     while (changed) {
       changed = false
@@ -105,6 +116,7 @@ export function pack(v, normal, primary, secondary, tag, path, debugParts, scale
     [close, wide].map((x) => x.length / 3),
   )
   const list = [...new Set([...close, ...wide])]
+  if (order) list.sort(order)
   if (list.length > 30000) throw Error('near mesh budget')
   while ((list.length * 9 + 2 * (close.length + wide.length)) % 4) list.push(list.at(-1))
   const pos = new Float32Array(list.length * 3),

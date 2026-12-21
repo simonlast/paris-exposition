@@ -39,7 +39,18 @@ export function section(t: number, fine = false): [number, number][] {
     [0.07, 0.026],
   ]
 }
-export function jamb(side: number, rolls = 2, fine = false) {
+// The cut changes depth between shops, but its topology and the locations
+// of polished edges depend on the roll count and presence of a lead-in. The reflected
+// side needs the opposite winding. Treat shared attributes as immutable.
+type Layout = { left?: T.BufferAttribute; right?: T.BufferAttribute; honed?: T.BufferAttribute }
+const layouts = new Map<string, Layout>()
+export function jamb(side: number, rolls = 2, fine = false, lead = 0) {
+  const hand = side > 0 ? 'right' : 'left'
+  const key = rolls + ':' + (lead > 0)
+  const layout = layouts.get(key) ?? {}
+  layouts.set(key, layout)
+  const cached = layout[hand]
+  const polished = layout.honed
   const xyz: number[] = [],
     index: number[] = [],
     honed: number[] = []
@@ -57,19 +68,19 @@ export function jamb(side: number, rolls = 2, fine = false) {
         const [x, z] = profile(k / n, t)
         const a = xyz.length / 3,
           b = a + n + 1
-        honed.push(edge)
+        if (!polished) honed.push(edge)
         xyz.push(side * x, sill + (head - sill) * t, z)
-        if (j < steps && k < n) {
+        if (!cached && j < steps && k < n) {
           if (side > 0) index.push(a, a + 1, b, b, a + 1, b + 1)
           else index.push(a, b, a + 1, b, b + 1, a + 1)
         }
       }
     }
   }
+  const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows, fine))
   for (let i = 0; i < rolls; i++) {
     const centre = 1.66 + 0.58 * i
     // Keep a round tangent on each flank and a hard normal on the lips.
-    const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows, fine))
     for (let k = 0; k < 8; k++) {
       const arc = k === 0 || k === 7
       strip(
@@ -92,13 +103,18 @@ export function jamb(side: number, rolls = 2, fine = false) {
     strip(1, 60, (u) => [centre + 0.286 + 0.008 * u, 0.09], 0.38)
     strip(1, 60, (u) => [centre + 0.294 + 0.216 * u, 0.09 - 0.064 * u])
   }
-  for (const x of [1.59, 1.59 + rolls * 0.58])
-    strip(1, 60, (u) => [x, 0.026 - 0.21 * (x < 2 ? 1 - u : u)])
+  // The street corner has a straight lead-in before the first channel.
+  // Split the end strip so the arris retains its sharp normal.
+  strip(1, lead ? 30 : 60, (u) => [1.59 - lead, 0.026 - 0.21 * (1 - u)])
+  if (lead) strip(1, 30, (u) => [1.59 - lead * (1 - u), 0.026])
+  strip(1, 60, (u) => [1.59 + rolls * 0.58, 0.026 - 0.21 * u])
   const g = new T.BufferGeometry()
   g.name = 'Boutiques · carved jamb'
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  g.setAttribute('honed', new T.Float32BufferAttribute(honed, 1))
-  g.setIndex(index)
+  layout.honed ??= new T.Float32BufferAttribute(honed, 1)
+  g.setAttribute('honed', layout.honed)
+  g.setIndex(cached ?? index)
+  if (!cached) layout[hand] = g.index!
   setSmoothNormals(g)
   return g
 }

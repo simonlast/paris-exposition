@@ -12,6 +12,7 @@ import { rad, walkable } from '../src/model.ts'
 // A nearby grille moves several pixels against its background. Compare
 // the same exposed patches of plaster on consecutive frames separately.
 const view = { x: 28.35, z: 102.95, yaw: 98, pitch: 12 }
+const salons = { x: 38.9, z: 126, yaw: -9, pitch: 26 }
 const cases = { x: 25.04, z: 103.25, yaw: 134, pitch: 20 }
 // Test process only. ObjectBVH uses a temporary Mesh to test each instance.
 T.Mesh.prototype.raycast = acceleratedRaycast
@@ -50,6 +51,13 @@ function wallPairs(view, panel = false) {
     const a = h?.object.geometry.attributes.cladding
     if (!a || !a.getY(h.instanceId)) return
     const n = h.face.normal
+    if (view === salons) {
+      const { gardenChart } = h.object.geometry.attributes
+      if (!gardenChart?.getZ(h.instanceId)) return
+      const matrix = new T.Matrix4()
+      h.object.getMatrixAt(h.instanceId, matrix)
+      return n.clone().transformDirection(matrix).x > 0.99 ? h : undefined
+    }
     // For the panel below a window the last attribute is an offset in
     // metres. Treating it as the outward axis excludes the whole east face.
     if (panel) return a.getZ(h.instanceId) === -4 && n.z > 0.5 ? h : undefined
@@ -172,11 +180,12 @@ try {
       views: [
         { name: 'garden', view: { x: 52.45, z: 128.65, yaw: 65, pitch: -4 } },
         { name: 'entrance', view, pairs: wallPairs(view) },
+        { name: 'salons', view: salons, pairs: wallPairs(salons) },
         { name: 'cases', view: cases, pairs: wallPairs(cases, true) },
       ],
     },
   )
-  assert.equal(samples.length, 30)
+  assert.equal(samples.length, 40)
   assert.deepEqual(errors, [])
   console.table(samples)
   for (const s of samples) {
@@ -187,6 +196,9 @@ try {
       // route. Hold that bound and check the cladding over a 15 cm step.
       assert.ok(s.percent < 0.68, 'foreground change at ' + s.z)
       assert.ok(s.residual < 12, 'wall texture slipped at ' + s.z)
+    } else if (s.name === 'salons') {
+      assert.ok(s.percent < 0.3, 'garden wall shimmer at ' + s.z)
+      assert.ok(s.residual < 6, 'garden pigment slipped at ' + s.z)
     } else if (s.name === 'cases') {
       // M67 from this new eye peaked at 0.360% on the full frame,
       // which includes the grille. The reprojected panel peaked at 5.09.

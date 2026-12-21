@@ -30,9 +30,10 @@ export function assembleBridge(scene: Scene, iron: BufferGeometry[]) {
     box(0, y + 0.005, z + 1, 15, 0.016, 2.04, 0xb6a48d, 0, deckSlope(z + 1))
   }
   attachIron(scene, iron)
-  bridgeKey(scene)
+  const key = bridgeKey(scene)
 
   for (const s of both) {
     groundBox(0, -0.22, s * 74, 40, 0.25, 9, 0xc4afa0)
   }
+  return key
 }

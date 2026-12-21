@@ -2498,3 +2498,92 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
       }
     }
 })
+
+test('A45587S · signed scallops and four dots recur on the three garden walls', async () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const { cladding, gardenChart: chart } = wall.geometry.attributes
+  const { PNG } = await import('pngjs')
+  const { readFileSync } = await import('node:fs')
+  const { data, width, height } = PNG.sync.read(
+    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+  )
+  assert.equal(width, 768)
+  assert.equal(height, 768)
+  const matrix = new T.Matrix4()
+  const m = matches.find((m) => m.id === 'A45587S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  function sample(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    if (hit?.object !== wall) return
+    const i = hit.instanceId
+    wall.getMatrixAt(i, matrix)
+    const n = hit.face.normal.clone().transformDirection(matrix)
+    if (chart.getZ(i) <= 0 || n.x <= 0.99 || cladding.getY(i) <= 0) return
+    const p = hall.worldToLocal(hit.point)
+    const u = (p.x * n.z - p.z * n.x) * chart.getZ(i) + chart.getX(i)
+    const v = p.y * chart.getW(i) + chart.getY(i)
+    const col = T.MathUtils.euclideanModulo(
+      Math.floor(256 * (T.MathUtils.euclideanModulo(u / 2.49, 1) - 0.5)),
+      width,
+    )
+    const row = Math.floor(T.MathUtils.euclideanModulo(-v / 6.34, 1) * height)
+    return data[4 * (row * width + col) + 2]
+  }
+  // Fixed native picks, including both halves of the rear return.
+  for (const [x, y] of [
+    [741, 628],
+    [740, 742],
+    [759, 667],
+    [772, 673],
+    [787, 679],
+    [800, 685],
+    [742, 1000],
+    [740, 1114],
+    [759, 1040],
+    [772, 1047],
+    [787, 1055],
+    [800, 1061],
+    [1229, 1199],
+    [1227, 1307],
+    [1247, 1237],
+    [1261, 1245],
+    [1276, 1252],
+    [1290, 1259],
+    [319, 965],
+    [317, 1088],
+    [337, 1008],
+    [350, 1015],
+    [365, 1023],
+    [379, 1030],
+    [327, 678],
+    [340, 685],
+    [354, 691],
+    [366, 696],
+  ])
+    assert.ok(sample(x, y) < 65, 'missing bright mark at ' + [x, y])
+  for (const [x, y] of [
+    [719, 691],
+    [769, 710],
+    [700, 734],
+    [719, 1062],
+    [1205, 1256],
+    [1258, 1280],
+    [296, 1031],
+    [290, 703],
+  ])
+    assert.ok(Math.abs(sample(x, y) - 128) < 31, 'unexpected mark at ' + [x, y])
+  for (const [x, y] of [
+    [562, 1086],
+    [467, 1184],
+    [1033, 919],
+  ])
+    assert.equal(sample(x, y), undefined)
+})

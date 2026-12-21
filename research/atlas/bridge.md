@@ -43,3 +43,7 @@ The [projecting key](../bridge-survey/portal/key.md) reconciles the pale right e
 The [Arts and Combat reference set](../bridge-survey/east/README.md) identifies the two eastern subjects, 15 study photographs, the 1925 controls and 502 modern survey returns. Look for the trumpet and the high wing above the gallery on [751](../../public/photos/full/751.jpg) and the raised sword and open return of the tail on [A73764X](../../public/photos/full/A73764X.jpg). The horse groups are separate sculptures. Neither the smoothness of the gilding nor the form of every finger can be read from these plates.
 
 The [roof section](../bridge-survey/central-roof.md) shows why the horse was partly hidden. The west central gallery retains both tall fascia profiles with a lower intervening roof. Its precise interior slope remains unknown. The high points and the intervening notch have controls in both photographs. Keep the eastern opening independent. The far sculpture still projects slightly high and left in 751.
+
+### Seated nymphs and capital profiles
+
+Use [the two sitters](../bridge-survey/cartouche/nymphs.md) for the downstream group, with measured sections of the free arms and an exposed south wrist. The water, staff, drapery and extremities need close review independently of the ship. [Capital profile](../bridge-survey/east/capstone.md) records the undercut and the twin drops at all four towers. Masks below the capitals remain unresolved.

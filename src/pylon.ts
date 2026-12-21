@@ -60,23 +60,220 @@ class Pier {
           ([y], i) =>
             i === 0 || i === profile.length - 1 || (y < 5.7 || y > 14.6 ? i % 4 === 1 : i % 18 === 1),
         )
-    this.patch(steps, rings.length - 1, (i, j) => {
+    // The back quarter is inside the square shaft all the way from
+    // the plinth to the capital, including both circumferential seams.
+    const buried = this.near ? 3 : 1
+    this.patch(steps - 2 * buried, rings.length - 1, (i, j) => {
       const [y, r, v = 1] = rings[j],
-        a = ((2 * i) / steps + 0.75) * PI
+        a = ((2 * (i + buried)) / steps + 0.75) * PI
       return [axis + cos(a) * r, y, axis - sin(a) * r, v]
     })
   }
   // A bead following a plane curve, sunk slightly into its backing stone.
-  bead(path: Section[], z: number, r: number) {
-    this.patch(6, path.length - 1, (i, j) => {
+  bead(path: Section[], z: number, r: number, sides = 6) {
+    this.patch(sides, path.length - 1, (i, j) => {
       const [x, y, k = 1] = path[j]
       const a = path[j - 1] ?? path[j],
         b = path[j + 1] ?? path[j]
       const theta = Math.atan2(b[1] - a[1], b[0] - a[0]),
-        t = (i * PI) / 6
+        t = (i * PI) / sides
       const w = r * k * cos(t)
       return [x - sin(theta) * w, y + cos(theta) * w, z + r * k * sin(t), 0.77 + 0.24 * sin(t)]
     })
+  }
+  // End disks close each terminal ring. The seam is duplicated by patch().
+  solid(n: number, m: number, at: (i: number, j: number) => Point) {
+    const start = this.positions.length / 3
+    const end = start + (n + 1) * m
+    this.patch(n, m, at)
+    for (let j = 1; j < n - 1; j++)
+      this.triangles.push(start, start + j + 1, start + j, end, end + j, end + j + 1)
+  }
+  // A round volute has an annular lip with a returning fillet. A short
+  // drum closes its underside, which can be seen from the deck.
+  capital(side: number) {
+    const n = this.near ? 14 : 7
+    for (const edge of [-1, 1]) {
+      const x = side * axis + edge * 0.482
+      const drum: Section[] = this.near
+        ? [
+            [0.237, 1.695, 0.91],
+            [0.239, 2.035],
+            [0.22, 2.068],
+            [0.175, 2.064],
+            [0.168, 2.048, 0.885],
+          ]
+        : [
+            [0.237, 1.694, 0.78],
+            [0.239, 2.043],
+          ]
+      this.solid(n, drum.length - 1, (i, j) => {
+        const a = PI / 2 + (i * PI * 2) / n
+        const [r, z, v = 1] = drum[j]
+        // The returns abut on the corner diagonal, with a small buried overlap.
+        const u = x + r * cos(a)
+        return [u, 14.972 + r * sin(a), Math.max(z, Math.abs(u) - 0.023 + 0.036 * (z - 1.6)), v]
+      })
+      if (this.near) {
+        const curl: Section[] = []
+        for (let j = 0; j <= 16; j++) {
+          const t = j / 16,
+            a = t * PI * 2.88,
+            r = 0.184 - 0.159 * t
+          curl.push([x - edge * r * sin(a), 14.972 + r * cos(a), j === 16 ? 0.185 : 0.86 + 0.24 * t])
+        }
+        this.bead(curl, 2.039, 0.035, 4)
+      }
+      // Pendants follow the necking and project onto the shaft.
+      const u = axis * side + edge * 0.238
+      const tuft: Section[] = this.near
+        ? [
+            [14.236, 0.036, 0.68],
+            [14.279, 0.096, 0.88],
+            [14.382, 0.09],
+            [14.417, 0.044, 0.73],
+            [14.461, 0.099],
+            [14.567, 0.085],
+            [14.596, 0.049, 0.77],
+            [14.644, 0.121],
+            [14.738, 0.092],
+            [14.769, 0.057, 0.79],
+            [14.812, 0.101],
+            [14.873, 0.055],
+          ]
+        : [
+            [14.236, 0.042, 0.73],
+            [14.388, 0.108],
+            [14.876, 0.099],
+          ]
+      const count = this.near ? 7 : 4
+      this.solid(count, tuft.length - 1, (i, j) => {
+        const [y, r, v = 1] = tuft[j]
+        const a = ((i * 2) / count + 1) * PI
+        // In se2 and ne2 the skirts have broken edges that fall over
+        // the pinched neck beneath. Keep each local return on the shaft.
+        const fold = this.near ? cos(3 * a - 2.3 + 1.29 * Math.floor(j / 3)) : 0
+        const lobe = 1 + (j % 3 === 1 ? 0.34 : 0.17) * fold
+        const fall = j % 3 === 1 ? 0.038 * fold : j % 3 === 2 ? 0.009 * fold : 0
+        return [u + cos(a) * r * lobe, y - fall, 1.831 - sin(a) * r * lobe + 0.053 * (y - 14.3), v]
+      })
+    }
+    // Continuous shallow block beneath the fan and over the two drops.
+    this.square(
+      [
+        [14.849, 0.019, 0.65],
+        [14.856, 0.315, 0.8],
+        [15.127, 0.336],
+        [15.221, 0.293],
+      ],
+      side * axis,
+      1.679,
+    )
+    if (this.near) {
+      // Palmette between the two scrolls
+      for (let i = -1; i <= 1; i++)
+        this.bead(
+          [
+            [side * axis + 0.135 * i, 15.188, 0.23],
+            [side * axis + 0.103 * i, 15.126],
+            [side * axis + 0.054 * i, 15.018, 0.72],
+            [side * axis + 0.029 * i, 14.862, 0.19],
+          ],
+          1.963,
+          0.112,
+          4,
+        )
+    }
+  }
+  entablature() {
+    // 25 dentils between the returns. Only the three exposed sides
+    // and the underside are modelled, extending into the stone course.
+    for (let j = -12; j <= 12; j++) {
+      const x = j * 0.194
+      const corners = [
+        [0.064, 2.352],
+        [0.064, 2.489],
+        [-0.064, 2.489],
+        [-0.064, 2.352],
+      ]
+      this.patch(3, 1, (i, k) => [
+        x + corners[3 - i][0],
+        k ? 16.846 : 16.637,
+        corners[3 - i][1],
+        k ? 1 : 0.97,
+      ])
+      this.patch(1, 1, (i, k) => [x + (i ? 1 : -1) * 0.064, 16.637, k ? 2.489 : 2.352, 0.78])
+    }
+    if (this.near) {
+      for (const side of [-1, 1]) {
+        this.bead(
+          [
+            [2.044 * side, 15.975, 0.057],
+            [1.998 * side, 16.102],
+            [2.004 * side, 16.329],
+            [2.051 * side, 16.442, 0.044],
+          ],
+          2.18,
+          0.091,
+          4,
+        )
+        this.bead(
+          [
+            [1.856 * side, 16.018, 0.038],
+            [1.915 * side, 16.075, 0.87],
+            [1.917 * side, 16.204],
+            [1.89 * side, 16.369, 0.66],
+            [1.962 * side, 16.449, 0.057],
+          ],
+          2.178,
+          0.07,
+          4,
+        )
+        const stem: Section[] = []
+        for (let i = 0; i <= 11; i++)
+          stem.push([side * (0.021 + i * 0.174), 16.198 + 0.053 * sin(i * 1.21), 0.9])
+        this.bead(stem, 2.174, 0.055, 4)
+        this.bead(
+          [
+            [-0.051 + 0.086 * side, 15.99, 0.05],
+            [-0.008 + 0.086 * side, 16.132],
+            [0.033 + 0.086 * side, 16.269],
+            [0.083 + 0.086 * side, 16.401, 0.04],
+          ],
+          2.181,
+          0.082,
+          4,
+        )
+      }
+    }
+    // Keep the veins facing outwards on the distant casting. Both edges
+    // and both ends of each leaf sink into the backing frieze.
+    for (const side of [-1, 1]) {
+      const leaves = this.near ? 7 : 5
+      for (let j = 0; j < leaves; j++)
+        for (const up of [-1, 1]) {
+          const start = 0.048 + j * (this.near ? 0.252 : 0.359) + 0.064 * up * cos(1.72 * j)
+          const k = 1 + 0.137 * cos(j * 2.4 + up)
+          const d = 0.267 + 0.109 * sin(j * 1.69 + up)
+          const n = this.near ? 3 : 2,
+            m = this.near ? 6 : 2
+          this.patch(n, m, (a, b) => {
+            const u = up * ((a * 2) / n - 1),
+              t = b / m
+            const r = u * (this.near ? [0.034, 0.114, 0.08, 0.139, 0.107, 0.116, 0.026][b] : 0.139)
+            const H = 1 - u * u
+            const z = this.near
+              ? 2.163 + 0.131 * H * (0.19 + 0.81 * sin(t * PI))
+              : 2.173 + H * (0.085 + 0.018 * cos(1.8 * j)) * sin(t * PI)
+            return [
+              side * (start + d * t) + 0.646 * r,
+              16.194 + up * 0.196 * k * t - 0.692 * up * side * r + 0.017 * sin(j + 1),
+              z,
+              0.82 + 0.18 * H,
+            ]
+          })
+        }
+    }
   }
   geometry() {
     const g = new T.BufferGeometry()
@@ -161,13 +358,36 @@ function pedestal(s: Pier, seat: number) {
     [16.6, 2.31],
     [16.64, 2.38, 0.65],
     [16.84, 2.38, 0.8],
-    [16.86, 2.54, 0.65],
-    [16.92, 2.58],
-    [16.97, 2.66],
-    [17.03, 2.71],
-    [17.12, 2.81, 0.76],
-    [17.24, 2.89],
-    [17.34, 2.98],
+    [16.84, 2.498, 0.76],
+    [16.88, 2.54],
+    [16.91, 2.54],
+  ])
+  // The oblique se9 and the soffit of se2 show an overhanging
+  // fascia above the dentils and a thinner drip above the roll.
+  // Split their arrises to retain the independent soffit normals.
+  s.square([
+    [16.91, 2.54, 0.73],
+    [16.925, 2.742, 0.81],
+  ])
+  s.square([
+    [16.925, 2.742],
+    [17.059, 2.742],
+  ])
+  s.square([
+    [17.059, 2.742, 0.84],
+    [17.082, 2.795],
+    [17.117, 2.795],
+    [17.129, 2.775, 0.76],
+    [17.161, 2.816],
+    [17.273, 2.877],
+    [17.32, 2.894],
+    [17.38, 2.954],
+  ])
+  s.square([
+    [17.38, 2.954, 0.77],
+    [17.38, 3.02, 0.83],
+  ])
+  s.square([
     [17.38, 3.02],
     [17.48, 3.02],
     // The water-shedding surface falls outwards from the raised stone.
@@ -247,25 +467,19 @@ function corner(s: Pier) {
       [15.165, 0.47, 0.7],
       [15.23, 0.67],
       [15.31, 0.694],
-      [15.34, 0.697],
+      [15.34, 0.653],
     ],
     axis,
     axis,
   )
 }
 function face(s: Pier) {
+  s.entablature()
+  s.capital(-1)
+  s.capital(1)
   if (!s.near) {
     // Keep the raised capitals and hanging relief visible across the river.
     for (const side of [-1, 1]) {
-      s.square(
-        [
-          [14.78, 0.06, 0.72],
-          [14.93, 0.23],
-          [15.232, 0.253],
-        ],
-        side * axis,
-        1.721,
-      )
       s.bead(
         [
           [0.22 * side, 14.2, 0.62],
@@ -275,6 +489,7 @@ function face(s: Pier) {
         ],
         1.342,
         0.188,
+        5,
       )
       s.bead(
         [
@@ -284,57 +499,12 @@ function face(s: Pier) {
         ],
         1.341,
         0.185,
+        5,
       )
     }
     return
   }
-  // Dentils under the projecting bed of the upper cornice.
-  for (let j = -12; j <= 12; j++)
-    s.square(
-      [
-        [16.64, 0.001, 0.55],
-        [16.645, 0.044, 0.7],
-        [16.68, 0.068],
-        [16.838, 0.06],
-      ],
-      j * 0.194,
-      2.402,
-    )
   for (const side of [-1, 1]) {
-    for (const edge of [-1, 1]) {
-      const x = side * axis + edge * 0.476
-      const spiral: Section[] = []
-      for (let i = 0; i <= 22; i++) {
-        const t = i / 22,
-          a = t * PI * 3.28,
-          r = 0.224 - 0.211 * t
-        spiral.push([x + edge * r * sin(a), 15.021 + r * cos(a), 1 - 0.61 * t])
-      }
-      s.square(
-        [
-          [14.802, 0.001, 0.55],
-          [14.805, 0.03, 0.78],
-          [14.82, 0.139, 0.92],
-          [14.918, 0.163],
-          [15.216, 0.171],
-          [15.245, 0.14],
-          [15.246, 0.001],
-        ],
-        x,
-        1.808,
-      )
-      s.bead(spiral, 1.955, 0.061)
-      s.bead(
-        [
-          [x, 14.883],
-          [x - 0.046 * edge, 14.72, 0.92],
-          [x - 0.047 * edge, 14.61, 0.36],
-          [x - 0.059 * edge, 14.533, 0.05],
-        ],
-        1.83,
-        0.093,
-      )
-    }
     // Paired curls and tapering leaves are visible beside the high relief;
     // the individual subjects differ and remain unmodelled.
     const mirror = (a: Section[]) => a.map(([x, y, k]) => [x * side, y, k] as Section)
@@ -488,21 +658,16 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
     gildedGroup(scene, x, h, z, gilding)
     // Independent bounds. A window reflection can see a different tower
     // from the eye, and must never change the eye's active silhouette.
-    const lod = new T.LOD()
-    lod.position.set(x, 0, z)
-    lod.rotation.y = -rot * rad
-    lod.layers.set(closeCity)
-    for (const g of [close, far]) {
-      const mesh = new T.Mesh(g, material)
-      mesh.layers.set(closeCity)
-      mesh.receiveShadow = mesh.castShadow = true
-      lod.addLevel(mesh, g === close ? 0 : 47, 0.06)
-    }
+    const eye = new T.Mesh(close, material)
+    eye.position.set(x, 0, z)
+    eye.rotation.y = -rot * rad
+    eye.layers.set(closeCity)
+    eye.receiveShadow = eye.castShadow = true
     const mirror = new T.Mesh(far, material)
-    mirror.position.copy(lod.position)
-    mirror.rotation.copy(lod.rotation)
+    mirror.position.copy(eye.position)
+    mirror.rotation.copy(eye.rotation)
     mirror.layers.set(reflectedCity)
     mirror.receiveShadow = true
-    scene.add(lod, mirror)
+    scene.add(eye, mirror)
   }
 }

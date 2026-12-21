@@ -18,6 +18,7 @@ import { pylon } from './pylon'
 import { quayHall } from './quayHall'
 import { quay } from './quay'
 import { street } from './street'
+import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
 import { pomone } from './pomone'
@@ -34,7 +35,8 @@ export function district(
   lamps?: T.BufferGeometry[],
 ) {
   probe?.begin('city')
-  assembleBridge(scene, iron)
+  const key = assembleBridge(scene, iron)
+  attachAllegories(scene, key.material, gilding.nymphs)
   probe?.mark?.('bridge')
   const capitalMeshes: T.Mesh[] = []
   const updateLamps = bridgeLights(scene, capitalMeshes, lamps)

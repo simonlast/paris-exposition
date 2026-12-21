@@ -91,11 +91,32 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] I03. Measure the two exposed arm cuts, retain the lighter rolled end at seat height and compare the separate facing from the plate and both chairs.
 - [x] Verify unchanged road geometry, independently culled strips and identical pixels for the grid optimization.
 - [x] Run the M5 series and browser checks. Retain the first crossing hitch, city startup and GPU misses in the report.
-- [ ] Publish and verify the registered cameras on Pages.
+- [x] [Published 1fd5b3afd545](https://github.com/simonlast/paris-exposition/actions/runs/50807476258). Verified 57 links, all ten pairs in two layouts and 20 archive departures.
 
-### M76 · Open studies
+### M76 · Bridge allegories, stone, street lighting and Pomone
 
-- [ ] Q05. Reconcile the first western pier top south of the portal against 751, A73764X and the inner A47154 face. Resolve the missing stone projection, capitals and frieze below the gilded groups. Improve folds, feathers and faces on the reverse.
+- [x] Identify the 47 m stone switch in both directions and recover one stable eye silhouette for every approach. Keep the river geometry separate.
+- [x] Check immutable storefront attribute sharing against ten fixed frames and all carved-jamb variants.
+- [x] Q03. Fit both seated figures, verify the contacts at full and reflected detail and compare surface response and drapery against the three modern views and two 1925 plates.
+- [x] G01–02. Compare the lamps and lighting using the two arch views and preserve physical backing and bulb clearance.
+- [x] P09. Check the pale marks and dark seams under the garden windows in both June exposures.
+- [x] Check the first western crest against Rol, May and Lina. Resolve the open gable and check capital profile transitions.
+- [x] Add [plot 54](research/atlas/maumejean.md) to the future sources. Reconstruct the main envelope, lights and open quay beneath.
+- [x] Review all ten fixed pairs, local crops and walking images. [Measurements and independent critiques](research/reviews/M76.md).
+- [x] Record final M5 costs. The instrumented scene, contact, pass sum and city startup missed budget.
+- [ ] Confirm public links and live departures.
+
+### M77 · Pomone garden returns, bridge and startup
+
+- [ ] P09. Check both walls where the shell centres turn dark. Measure the repeat independently before sharing a chart. Sweep the corner in sun and shade.
+- [ ] P09. Fit the left aperture, lettering and setback jointly against the June pair and September.
+- [ ] P06. Localize the regression around the opening. Separate the line of sight through the gallery from the far building.
+- [ ] Q03. Refit the broad bronze edge below the ship against b2 and c10. Preserve oar registration and contacts.
+- [ ] Separate city startup cost from street assembly. Measure allocations and time through first usable frame. Check every optimization against all ten fixed renders.
+
+### Continuing studies
+
+- [ ] Q05. Check the width of the upper bed and the missing face masks beneath the revised capitals. Improve folds, feathers and faces on the reverse.
 - [ ] P06. Identify what is visible through the first gallery opening. Verify the distant Mauméjean elevation and the narrow light strip. Inspect the lower tier and interiors.
 
 - [ ] P09. Recover the paler interior strokes and check the seams beside the eastern fan. Inspect the shadow behind the western gate and the case crests.

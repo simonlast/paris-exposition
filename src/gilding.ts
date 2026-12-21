@@ -3,7 +3,7 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { rad } from './model.ts'
 
 // The eye and river share each group's position and normal buffers.
-// The offline packer puts the four groups in one request.
+// The offline packer puts the bridge groups in one request.
 export function decodeGilding(data: ArrayBuffer) {
   let offset = 0
   function decode(tag: number, label: string, vertices: number, faces: number) {
@@ -41,8 +41,9 @@ export function decodeGilding(data: ArrayBuffer) {
   const northwest = decode(0x3147574e, 'northwest', 26596, 47924)
   const northeast = decode(0x3147454e, 'northeast', 21116, 40696)
   const southeast = decode(0x31474553, 'southeast', 20752, 39998)
+  const nymphs = decode(0x314d594e, 'nymphs', 18508, 36000)
   if (offset !== data.byteLength) throw Error('Trailing bytes in gilded sculpture')
-  return { southwest, northwest, northeast, southeast }
+  return { southwest, northwest, northeast, southeast, nymphs }
 }
 
 export type Gilding = ReturnType<typeof decodeGilding>

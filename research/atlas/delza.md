@@ -29,3 +29,7 @@ D08 tests the [mixed finish](../bridge-survey/soffit/README.md) with an 8 mm rou
 The [D06 lettering study](../reviews/M44-delza.md) fits five broad insets through openings in the disc. The dark centres are nearly flush and a separate fine wire rises above them. This addresses the lack of strong offset shadows on A45530. Construction and dimensions of the backs remain inferred.
 
 [The J6 section](../delza-cuts.md) keeps both pale edges and the broad facets, with a 19 mm central roll and an inferred shallower incision. The right pair remains dimmer and narrower than in A45530. The sculpture on the turrets and the LINA MOUTON side are independent controls.
+
+### Light fitting on the first pier
+
+Check the depth of the outer hood in A45530 against A47154. [M76](../reviews/M76.md#street) uses a shorter reach with the original rise. The lower return is supported by both photographs but the concealed connection is inferred. Do not shift the fitting to hide the residual offset of the whole shaft.

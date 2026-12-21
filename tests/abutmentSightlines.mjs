@@ -594,6 +594,23 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const hit = first(river, face.clone().lerp(river, -0.01))
     assert.ok(hit && hit.point.distanceTo(face) < 0.2, 'Southeast plinth gap at ' + x)
   }
+  // Mulhaupt's pavilion over the lower quay. Probe the paving from
+  // inside each column, and keep the photographed gaps through to
+  // the retaining wall. All fifteen feet must actually have support.
+  const hall = places.find((p) => p.ref === '54')
+  const frame54 = new T.Matrix4()
+    .makeRotationY((-hall.rot * Math.PI) / 180)
+    .setPosition(hall.x, 0, hall.z)
+  const at54 = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(frame54)
+  for (const z of [-8.72, -3.96, 0.8, 5.56, 10.32]) {
+    for (const x of [-3.32, 0, 3.32]) {
+      const foot = first(at54(x, -5.82, z), at54(x, -6.1, z))
+      assert.ok(foot && Math.abs(foot.point.y + 5.99) < 0.012, 'Quay under pier ' + [x, z])
+      const shaft = first(at54(x - 0.5, -4, z), at54(x, -4, z))
+      assert.ok(shaft && Math.abs(shaft.distance - 0.295) < 0.002, 'Missing pier ' + [x, z])
+    }
+    assert.ok(!first(at54(-4.5, -3, z - 0.8), at54(3.64, -3, z - 0.8)), 'Filled undercroft at ' + z)
+  }
   // Along-bank and inland coordinates of the return and the upper walk.
   for (const [a, d] of [
     [29, 14.65],

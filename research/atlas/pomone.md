@@ -137,3 +137,7 @@ The lower end at [A47152S](../../public/photos/full/A47152S.jpg) x1519–1554 y1
 ### Interlock on the garden gallery
 
 A47099 and the two June plates A45587S and A45588S show a narrow return over the right of the dark tie. The right edge of the large wreath itself passes behind the tie. The distinction matters from the walk, where the interval opens and closes with parallax. There is a fine rib between the rows of studs. Scalloped edges hang below the two lower turns, stopping near the lip. Horizontal threads are better supported on the field than an extension of the full pier grille. [M75](../reviews/M75.md) tests those crossings and openings. The folds, projection, number of studs and metal finish are estimated. Do not transfer this construction to the painted salon walls.
+
+### Painted garden salons
+
+The [June pair and the reconstructed repeat](../reviews/M76-salons.md) resolve staggered shells, alternating short rays and falling dots. The revised face is flat and nonmetallic. Exact colour and sheen remain unknown. Treat the opposite contrast on the sunlit return separately. A discrepancy of about 106 px at the left opening survives both exposures. Check that window and the lettering against September before shifting the pattern. See also the [hall behind the garden](maumejean.md).

@@ -5,7 +5,7 @@ import { cosineAccess } from './cosineAccess.mjs'
 
 export function gildingWithAccess(records) {
   const parts = []
-  for (const [record, scale] of records) {
+  for (const [record, scale, context] of records) {
     const { buffer, byteOffset } = record
     const [, count, near, far] = new Uint32Array(buffer, byteOffset, 4)
     if (16 + 9 * count + 2 * (near + far) !== record.byteLength || count % 4)
@@ -18,7 +18,10 @@ export function gildingWithAccess(records) {
     surface.setAttribute('position', new T.BufferAttribute(metres, 3))
     surface.setAttribute('normal', new T.BufferAttribute(normals, 3, true))
     surface.setIndex(new T.BufferAttribute(new Uint16Array(buffer, data + 9 * count, near), 1))
-    const access = cosineAccess(surface, surface.clone(), 0.72)
+    const range = 0.72
+    if (context) surface.translate(context.frame.x, context.frame.y, context.frame.z)
+    const blockers = context ? context.blockers(surface, range) : surface.clone()
+    const access = cosineAccess(surface, blockers, range)
     parts.push(record, access)
   }
   return Buffer.concat(parts)

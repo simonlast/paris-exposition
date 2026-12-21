@@ -21,6 +21,7 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 |---|---|---|
 | [Western quay and bridge](bridge.md) | [21 April · Rol 751](../../public/photos/full/751.jpg) | [Eastern elevation, same day](../../public/photos/full/750.jpg) |
 | [Moorings and river](boats.md) | [12 May · A73764X](../../public/photos/full/A73764X.jpg) | [Reverse view](../../public/photos/full/A45420S.jpg) and [north quay](../../public/photos/full/A73765X.jpg) |
+| [Mauméjean](maumejean.md) | [Along the bank · A73764X](../../public/photos/full/A73764X.jpg) | Check the glazing and the depth of the supports against the plot 54 illustration. |
 | [Primavera](primavera.md) | [24 September · A47102S](../../public/photos/full/A47102S.jpg) | [Site plan and controls](../README.md) |
 | [Pomone](pomone.md) | [5 October · A47152S](../../public/photos/full/A47152S.jpg) and [22 June · A45587S](../../public/photos/full/A45587S.jpg) | [Garden from the Pavillon du Gant](../../public/photos/full/A47096S.jpg) |
 | [Great Britain](britain.md) | [18 June · A45534](../../public/photos/full/A45534.jpg) and [A45536](../../public/photos/full/A45536.jpg) | [Distant banners](../../public/photos/full/A45525.jpg) |

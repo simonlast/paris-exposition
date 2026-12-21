@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { closeCity, reflectedCity } from './kit.ts'
+import type { Gilding } from './gilding.ts'
+import { seineFrame } from './bridgeSurvey.ts'
 import { keyCasting } from './keyCasting.ts'
 import access from './keyAccess.json' with { type: 'json' }
 
@@ -19,7 +22,7 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
       'attribute float exposure;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ncastingSite=position;keySky=exposure;',
+        '#include <begin_vertex>\ncastingSite=(modelMatrix*vec4(position,1.)).xyz;keySky=exposure;',
       )
     shader.fragmentShader =
       common +
@@ -59,22 +62,27 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
         // oxidised edges, especially at the raised edges.
         diffuseColor.rgb=mix(diffuseColor.rgb,
           min(vec3(.966,.724,.33),diffuseColor.rgb*mix(vec3(1.01,.91,.86),vec3(1.34,1.35,1.49),wear)),gilt);
-        // Thin oxide in the recesses, bright ridges on exposed metal.
-        diffuseColor.rgb*=mix(vec3(.65,.67,.74),vec3(1.),gilt)*(1.-hollow*vec3(.31,.37,.39));
+        // Approximate thin oxide in the recesses and bright raised metal.
+        // The bronze holds broad polished patches on exposed planes.
+        float exposed=smoothstep(.36,.96,keySky+stain*.48+mottle*.32);
+        vec3 patina=vec3(.063,.073,.068);
+        vec3 metal=mix(patina,vec3(.318,.249,.19),exposed);
+        diffuseColor.rgb=mix(mix(diffuseColor.rgb*vec3(.81,.79,.78),metal,.55)*
+          (1.+surface*1.7),diffuseColor.rgb,gilt)*(1.-hollow*vec3(.31,.37,.39));
       `,
         )
         .replace(
           '#include <roughnessmap_fragment>',
           `
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(mix(.366,.175,gilt)+.34*surface+.22*(1.-wear),.113,.8);
+        roughnessFactor=clamp(mix(.45,.175,gilt)+.44*surface+.22*(1.-wear),.113,.8);
       `,
         )
         .replace(
           '#include <metalnessmap_fragment>',
           `
         #include <metalnessmap_fragment>
-        metalnessFactor=mix(.705+.195*wear,.957,gilt);
+        metalnessFactor=mix(.48+.41*exposed,.957,gilt);
       `,
         )
         .replace(
@@ -118,4 +126,31 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)
   return mesh
+}
+
+// The central shield uses world metres. Its flanking allegories share the
+// finish, but use normalized coordinates in the downstream survey frame.
+export function attachAllegories(scene: T.Scene, material: T.Material, figures: Gilding['nymphs']) {
+  const { main, reduced } = figures
+  // The packer places the torches and fillets first and checks this boundary.
+  // Keep the same pigment values used for the galley and the surround.
+  const count = main.attributes.position.count
+  const colors = new T.Uint8BufferAttribute(new Uint8Array(count * 3), 3, true)
+  const bronze = new T.Color(0x453e3d),
+    gold = new T.Color(0xddaf56)
+  for (let i = 0; i < count; i++) {
+    const tone = i < 1351 ? gold : bronze
+    colors.setXYZ(i, tone.r, tone.g, tone.b)
+  }
+  for (const g of [main, reduced]) {
+    g.setAttribute('color', colors)
+    const mesh = new T.Mesh(g, material)
+    mesh.name = 'Paris · Nymphes de la Seine'
+    mesh.position.copy(seineFrame)
+    mesh.scale.setScalar(seineFrame.scale)
+    mesh.layers.set(g === main ? closeCity : reflectedCity)
+    mesh.castShadow = g === main
+    mesh.receiveShadow = true
+    scene.add(mesh)
+  }
 }

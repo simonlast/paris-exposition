@@ -1,4 +1,4 @@
-// Check both sides of the former NW detail switch on a walkable line.
+// Check the former sculpture and stone detail switches on a walkable line.
 // Enter each band from outside its full hysteresis range first. Starting
 // within the band can conceal the outbound transition.
 import { createServer } from 'vite'
@@ -38,52 +38,63 @@ try {
       const towardsCentre = -Math.sign(seat.z)
       const x = Math.sign(seat.x) * 17,
         y = 1.62
-      const frame = (r) => {
-        let z = towardsCentre * r + seat.z
-        for (let j = 0; j < 6; j++)
-          z =
-            seat.z +
-            towardsCentre *
-              Math.sqrt(r * r - ((x - seat.x) ** 2 + (seat.h - groundHeight(x, z) - y) ** 2))
-        if (!walkable(x, z)) throw Error('Off path at ' + z)
-        const yaw = Math.atan2(seat.x - x, z - seat.z) / rad
-        const pitch =
-          Math.atan2(seat.h + 2.5 - groundHeight(x, z) - y, Math.hypot(x - seat.x, z - seat.z)) / rad
-        draw({ x, z, y, yaw, pitch }, 0)
-        const pixels = new Uint8Array(180 * 160 * 4)
-        gl.readPixels(
-          (canvas.width - 180) / 2,
-          (canvas.height - 160) / 2,
-          180,
-          160,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          pixels,
-        )
-        if (gl.isContextLost() || gl.getError()) throw Error('Invalid sculpture capture')
-        return pixels
-      }
-      for (const [distance, sign] of [
-        [tag === 'SW' ? 84 : 86, 1],
-        [tag === 'SW' ? 84 * 0.92 : 79.12, -1],
-      ]) {
-        frame(distance - 10 * sign)
-        let a = frame(distance - 0.03 * sign)
-        for (const delta of [-0.001, 0.001, 0.03]) {
-          const b = frame(distance + delta * sign)
-          let visible = 0,
-            changed = 0
-          for (let i = 0; i < a.length; i += 4) {
-            if (a[i] - a[i + 2] <= 25 && b[i] - b[i + 2] <= 25) continue
-            visible++
-            if (
-              Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) >
-              66
-            )
-              changed++
+      for (const stone of [false, true]) {
+        const width = stone ? 240 : 180,
+          height = stone ? 166 : 160
+        const origin = stone ? 0 : seat.h
+        const target = stone ? 15.8 : seat.h + 2.5
+        const threshold = stone ? 47 : tag === 'SW' ? 84 : 86
+        const frame = (r) => {
+          let z = towardsCentre * r + seat.z
+          for (let j = 0; j < 6; j++)
+            z =
+              seat.z +
+              towardsCentre *
+                Math.sqrt(r * r - ((x - seat.x) ** 2 + (origin - groundHeight(x, z) - y) ** 2))
+          if (!walkable(x, z)) throw Error('Off path at ' + z)
+          const yaw = Math.atan2(seat.x - x, z - seat.z) / rad
+          const pitch =
+            Math.atan2(target - groundHeight(x, z) - y, Math.hypot(x - seat.x, z - seat.z)) / rad
+          draw({ x, z, y, yaw, pitch }, 0)
+          const pixels = new Uint8Array(width * height * 4)
+          gl.readPixels(
+            (canvas.width - width) / 2,
+            (canvas.height - height) / 2,
+            width,
+            height,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            pixels,
+          )
+          if (gl.isContextLost() || gl.getError()) throw Error('Invalid sculpture capture')
+          return pixels
+        }
+        for (const [distance, sign] of [
+          [threshold, 1],
+          [threshold * (stone ? 0.94 : 0.92), -1],
+        ]) {
+          frame(distance - 10 * sign)
+          let a = frame(distance - 0.03 * sign)
+          for (const delta of [-0.001, 0.001, 0.03]) {
+            const b = frame(distance + delta * sign)
+            let visible = 0,
+              changed = 0
+            for (let i = 0; i < a.length; i += 4) {
+              // The gold mask excludes sky. Include lightly tinted stone
+              // and its cast shadows when centred on the shaft.
+              const u = a[i] - a[i + 2],
+                v = b[i] - b[i + 2]
+              if (stone ? Math.max(Math.abs(u), Math.abs(v)) < 5 : Math.max(u, v) <= 25) continue
+              visible++
+              if (
+                Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) >
+                66
+              )
+                changed++
+            }
+            rows.push({ stone, tag, distance, delta, visible, changed })
+            a = b
           }
-          rows.push({ tag, distance, delta, visible, changed })
-          a = b
         }
       }
     }
@@ -91,8 +102,18 @@ try {
   })
   console.table(rows)
   assert.deepEqual(errors, [])
-  assert.equal(rows.length, 24)
-  for (const { tag, distance, delta, visible, changed } of rows) {
+  assert.equal(rows.length, 48)
+  for (const { stone, tag, distance, delta, visible, changed } of rows) {
+    if (stone) {
+      assert.ok(visible > 25000, tag + ' insufficient shaft samples')
+      // The old level change altered 2.8–5.9% of this region over
+      // 2 mm, against less than .25% from 29 mm of ordinary parallax.
+      assert.ok(
+        changed / visible < (delta === 0.001 ? 0.002 : 0.006),
+        tag + ' stone flash at ' + distance + ' + ' + delta,
+      )
+      continue
+    }
     assert.ok(visible > 3000, tag + ' missing gold at ' + distance)
     // Normal parallax changes ~0.3–1% of the gold over 29 mm. The
     // abrupt switch affected 20% of the same pixels over only 2 mm.
