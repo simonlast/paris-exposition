@@ -83,31 +83,46 @@ function crown(form: number, joints: Joint[], fine = false) {
         .setPosition(p)
       joints.push({ matrix, id: joints.length % 3 })
     }
+    // Broad lateral fans in the body of the crown turn into different
+    // planes instead of hanging in tiers. The shoot above already has
+    // the original, unturned branch basis. Both still start at p.
+    // Preserve the tall leaders and upright shoots of the upper silhouette.
+    const fan = tile === 0 && (p.y < 6.7 || (p.y < 7.8 && tilt < 0.25))
+    const sweep = fan ? Math.cos(roll * 2.65 + form + 0.17 * a) : 0
+    if (fan) across.applyAxisAngle(forward, 0.77 * sweep)
     const origin = tile === 1 ? 0.5 : 0,
       base = tile === 2 ? 0 : 0.5
     // Curve larger sprays along the stalk, and rotate their leaves
     // gradually about it. The tip hangs below the growing tangent.
     const curl = Math.sin(a * 1.71 - roll + form)
     const bow = 0.088 + 0.032 * curl
-    const twist = 0.34 * Math.sin(roll * 2.41 + a)
+    const twist = (fan ? 0.25 : 0.34) * Math.sin(roll * 2.41 + a)
     const turn = new T.Vector3().crossVectors(forward, across)
+    // Arch the long sprays outwards, choosing the upper side except on
+    // nearly vertical fans. Shorter laterals reach out from the crook.
+    const camber = fan ? 0.115 * (turn.y < -0.22 ? -1 : 1) : 0.045 * curl
+    const growth = forward.clone()
+    if (fan) {
+      growth.y += 0.084
+      if (!folded) growth.addScaledVector(turn, -0.105 * sweep)
+    }
     // The stem meets the bottom row of each atlas cell at (258, 17).
 
     const stations = folded ? [0, 0.52, 1] : [0, 1]
     for (let j = 0; j < stations.length; j++) {
       const t = stations[j]
-      const center = p.clone().addScaledVector(forward, t * size * 0.952)
+      const center = p.clone().addScaledVector(growth, t * size * 0.952)
       const side = across.clone().applyAxisAngle(forward, twist * t)
       const arc = t * (0.914 - t)
       if (folded) {
-        center.addScaledVector(up, 4 * bow * arc * size).addScaledVector(turn, 0.18 * curl * arc * size)
+        center.addScaledVector(up, 4 * bow * arc * size).addScaledVector(turn, 4 * camber * arc * size)
       }
-      const tangent = forward.clone()
+      const tangent = growth.clone()
       if (folded)
         tangent
           .addScaledVector(up, 4 * bow * (0.914 - 2 * t))
-          .addScaledVector(turn, 0.18 * curl * (0.914 - 2 * t))
-          .normalize()
+          .addScaledVector(turn, 4 * camber * (0.914 - 2 * t))
+      if (folded || fan) tangent.normalize()
       for (const sign of [-1, 1]) {
         const q = center.clone().addScaledVector(side, sign * size * 0.417)
         if (t > 0 && q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
@@ -160,15 +175,16 @@ function crown(form: number, joints: Joint[], fine = false) {
     const crook = () =>
       root
         .clone()
-        .lerp(elbow, 0.39)
-        .add(radial(a + 0.96 * Math.cos(form + 2.73 * i), 0.135, 0.082 * Math.sin(2.53 * i)))
+        .lerp(elbow, 0.33)
+        .add(radial(a + 0.96 * Math.cos(form + 2.73 * i), 0.087, 0.062 * Math.sin(2.53 * i)))
     if (!fine && !round) {
-      if (i < 3)
-        wood(
-          [root, crook(), elbow, tip],
-          [0.164 - 0.016 * i, 0.128 - 0.009 * i, 0.083, 0.036],
-          i === 2 ? 4 : 5,
-        )
+      if (i < 2) {
+        // Chamfer before the first attached twig, preserving all lateral axes.
+        const bend = crook()
+        const below = elbow.clone().lerp(bend, 0.32)
+        const above = elbow.clone().lerp(tip, 0.14)
+        wood([root, bend, below, above, tip], [0.145, 0.166, 0.106, 0.079, 0.036], 4, true)
+      } else if (i === 2) wood([root, crook(), elbow, tip], [0.117, 0.142, 0.084, 0.036], 4, true)
       else wood([root, elbow, tip], [0.147 - 0.006 * i, 0.081, 0.034], 3)
     }
     // Three permanent forks carry uneven groups of foliage. Each finer twig
@@ -189,7 +205,7 @@ function crown(form: number, joints: Joint[], fine = false) {
           const after = tip.clone().lerp(pin, 0.34)
           wood(
             [root, crook(), elbow, eased, after, pin],
-            [0.164, 0.128, 0.083, 0.052, 0.034, 0.012],
+            [0.145, 0.164, 0.084, 0.052, 0.034, 0.012],
             4,
             true,
           )
@@ -370,11 +386,14 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     bool leaf = vMapUv.y>.5 || vMapUv.x<.5;
     vec2 du=dFdx(vMapUv),dv=dFdy(vMapUv);
     float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
-    if(leaf) diffuseColor.a*=smoothstep(.115,.286,ratio);
     #ifdef DETAILS
+      // A solitary blade can turn almost edge-on. Thinning it as early
+      // as a whole cluster erases the final leaf from its twig.
+      if(leaf) diffuseColor.a*=smoothstep(.018,.065,ratio);
       diffuseColor.a = smoothstep(.06,.66,diffuseColor.a);
       if(diffuseColor.a==0.) discard;
     #else
+      if(leaf) diffuseColor.a*=smoothstep(.115,.286,ratio);
       #include <alphatest_fragment>
     #endif`,
       )
@@ -409,14 +428,21 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
         float view = max(0., -dot(geometryViewDir, directLight.direction));
         float lobe = back*(.045+.086*view*view);
         reflectedLight.directDiffuse += diffuseColor.rgb*vec3(1.17,1.,.55)*directLight.color*lobe;
-        // Diffuse exchange within a small cluster, strongest under
-        // upward-facing shoots. Keep the bole and twigs unchanged.
-        reflectedLight.indirectDiffuse *= vec3(1.19,1.14,1.06);
-        // A broad sky reflection from the cuticle. Keep some variation
-        // with exposure inside the crown. The shelter field applies below.
+        // Light through the blade from its far hemisphere, scaled by
+        // leaf albedo. The sky volume attenuates both terms below.
+        vec3 incoming = irradiance;
+        #if NUM_HEMI_LIGHTS == 1
+          vec3 through = getHemisphereLightIrradiance(hemisphereLights[0], -geometryNormal);
+          reflectedLight.indirectDiffuse += through * diffuseColor.rgb * vec3(.59,.63,.42) * RECIPROCAL_PI;
+          // Broaden the reflected direction towards the normal for a rough cuticle.
+          vec3 ray = reflect(-geometryViewDir, geometryNormal);
+          incoming = mix(irradiance, getHemisphereLightIrradiance(hemisphereLights[0], ray), .52);
+        #endif
         float grazing = 1. - abs(dot(normal, geometryViewDir));
-        float coat = (.041 + .035*grazing*grazing)*mix(.57,1.,vColor.g);
-        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,irradiance*RECIPROCAL_PI,coat);
+        float coat = (.047 + .114*grazing*grazing)*mix(.40,1.,vColor.g);
+        // Reuse the blurred sky environment, with no new lookup.
+        incoming += .31 * iblIrradiance;
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, incoming*RECIPROCAL_PI, coat);
       }
     #endif`,
       )
@@ -428,11 +454,10 @@ export function grove(
   scene: T.Scene,
   { atlas, blades: bladeAtlas, bark }: FoliageTextures,
   trees: Planting[],
-  decorate?: (scene: T.Scene, material: T.MeshStandardMaterial) => void,
+  decorate?: (scene: T.Scene, material: T.MeshStandardMaterial, trunk: T.MeshStandardMaterial) => void,
 ) {
   const clock = { value: 0 }
   const material = foliageMaterial(atlas, clock)
-  decorate?.(scene, material)
   function batch(shape: T.BufferGeometry, count: number) {
     const mesh = new T.InstancedMesh(shape, material, count)
     mesh.userData.customFinish = true
@@ -444,6 +469,7 @@ export function grove(
   const trunk = foliageMaterial(atlas, clock)
   trunk.normalMap = bark
   trunk.defines = { ...trunk.defines, LOWER: 1 }
+  decorate?.(scene, material, trunk)
   const blades = foliageMaterial(bladeAtlas, clock)
   blades.alphaToCoverage = true
   blades.defines = { ...blades.defines, DETAILS: 1 }

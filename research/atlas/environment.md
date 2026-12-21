@@ -33,3 +33,7 @@ On the Seine, Rol 751 constrains the pattern and brightness of broken reflection
 ### Lower crown and Seine skyline
 
 [Upstream trees](../foliage/upstream.md) records the two peaks and local openings visible in [A73764X](../../public/photos/full/A73764X.jpg). Ten existing trees give a plausible alignment. Heights and orientation are fitted estimates. The [M54 near study](../reviews/M54-canopy.md) uses [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) by Rob Tuytel, CC0, for a surface model. The photograph does not resolve species or bark. Check leaf bases, forks in silhouette, backlit colour and the shadow beneath each crown independently of the skyline score.
+
+### Foliage at different distances
+
+[Close growth and clipped courtyard trees](../reviews/M55-growth.md) compares the garden, the two Primavera regions, the upstream skyline and three views of potted trees. Compare crown openness separately from the colour contrast to sky. The historical emulsions and processing make exact RGB values unreliable. Branch arrangements, leaf curvature and cuticle response are inferred. No plate establishes the distribution of individual leaves.

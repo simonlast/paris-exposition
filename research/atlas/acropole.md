@@ -19,3 +19,7 @@ Compare counters, terminals and spacing across the entire word. Check the head a
 [Upper shelves and the second lens](../acropole.md#conditional-depth-test) compare the October view with plate XXVI. The two pale forms are modeled only to the visible contour. The second view supports a folded front and interior returns around two metres back. It cannot confirm matching stock or a fixed back wall.
 
 [Door scrolls and supports](../acropole.md#acropole-door-scrolls) records native measurements for both leaves. The curled rails follow the sloped openings and end in the frames. The outside mounting remains a working hypothesis. In the comparison the upper light above the left rail remains too dark relative to the area below, even though the diagonal contrast is close.
+
+### Light behind the wire
+
+A47195 separates the bright upper door light from the fine dark scrolls. The latest lighter plaster and bronze retain the wire through a wider range of reflection angles. The left upper pane still reads too dark relative to the ledge. Do not infer an exact alloy or wall colour from the plate. [A05 experiment](../reviews/M55-growth.md)

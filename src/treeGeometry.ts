@@ -37,6 +37,7 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
   }
   // Tapered, continuous rings. Flare the butt and carry the grain up the bole.
   function wood(points: T.Vector3[], radii: number[], sides: number, eased = false) {
+    const start = xyz.length
     const axis = points.at(-1)!.clone().sub(points[0]).normalize()
     const right = new T.Vector3(1, 0, 0).cross(axis).normalize()
     const across = new T.Vector3().crossVectors(axis, right)
@@ -65,9 +66,15 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
         const a = (i * 2 * Math.PI) / sides,
           n = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
         const k = xyz.length / 3
+        // On the low primary arms only, thicken below the union and
+        // shelter the inside crease. Leave the root and distal pins fixed.
+        const collar = eased && j === 1 ? 1 - 0.22 * n.y : 1
+        const tone = sides > 5 && j < 2 ? 0.28 + j * 0.18 : 0.57 + 0.21 * (j / (points.length - 1))
         // A threefold flare on four sides would shift the ring centre.
         const r =
-          radii[j] * (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * (sides === 4 ? 2 : 3) + j * 0.42))
+          radii[j] *
+          collar *
+          (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * (sides === 4 ? 2 : 3) + j * 0.42))
         vertex(
           p.clone().addScaledVector(n, r),
           n,
@@ -75,11 +82,32 @@ export function branchGeometry(layer: 'core' | 'fine' | 'shoot') {
           layer === 'core'
             ? 0.015 + (0.47 * (vOrigin + distance * vScale)) / 10.5
             : 0.015 + (0.47 * j) / (points.length - 1),
-          sides > 5 && j < 2 ? 0.28 + j * 0.18 : 0.57 + 0.21 * (j / (points.length - 1)),
+          eased && j < 2 ? 0.49 + j * 0.11 - 0.16 * n.y : tone,
         )
         if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)
       }
     })
+    if (layer !== 'core' || sides < 4) return
+    // Follow flare, taper and elbow with the smooth bark frame. Differentiate
+    // around the physical ring, skipping its duplicated UV seam vertex.
+    const stride = 3 * (sides + 1)
+    const around = new T.Vector3(),
+      along = new T.Vector3(),
+      tmp = new T.Vector3()
+    for (let j = 0; j < points.length; j++) {
+      const row = start + stride * j
+      for (let i = 0; i < sides; i++) {
+        const k = row + 3 * i
+        around
+          .fromArray(xyz, row + 3 * ((i + 1) % sides))
+          .sub(tmp.fromArray(xyz, row + 3 * ((i + sides - 1) % sides)))
+        along
+          .fromArray(xyz, j === points.length - 1 ? k : k + stride)
+          .sub(tmp.fromArray(xyz, j === 0 ? k : k - stride))
+        around.cross(along).normalize().toArray(normals, k)
+        if (i === 0) around.toArray(normals, row + 3 * sides)
+      }
+    }
   }
 
   function finish() {

@@ -23,6 +23,13 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M55 · Growth from the trunk to the skyline
+
+- [x] [Rebuild the lower branches and clipped crowns](research/reviews/M55-growth.md). Check wood, earth, stone and leaf contact, bent sprays, light through leaves, canopy support and detached silhouettes. Compare all seven crown regions and eight walks.
+- [x] Check the Pomone glass on approach, return and plate re-entry. Take the six-face capture off the walking path. Test rigid bridge culling against the full render.
+- [ ] F01. Fill the missing rising fan behind Primavera’s dome. Check the shoulder, entrance, garden and walking silhouette together. Break up radial seams in the clipped heads and reduce aligned branch tips. Keep the right Seine opening and Britain terrace unresolved.
+- [ ] Keep M54’s shop and bridge issues open. Diagnose the intermittent river delays and contact pass cost on complete solo M5 routes. Keep the initial failures alongside repeat measurements.
+
 ### M54 · Canopy, Seine and door details
 
 - [x] [Lower shoot, bent branch, bark and retreat](research/reviews/M54-canopy.md). Recheck wind, mirrors, lighting, the four crown regions, tree memory and two M5 routes.

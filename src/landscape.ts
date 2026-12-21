@@ -3,7 +3,7 @@ import { southTurn } from './bridgeSurvey.ts'
 import { concorde, bend } from './concorde.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
-import { pomoneStandards } from './pomoneBeds.ts'
+import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
@@ -461,10 +461,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.push(upstreamCrown, pomoneTree)
   const allTrees = trees.concat(britishTrees, primaveraTrees)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
-  return grove(scene, leaves, allTrees, (scene, material) => {
-    britishPlanting(scene, material)
+  return grove(scene, leaves, allTrees, (scene, material, bark) => {
+    const plant = standards(scene, material, bark)
+    britishPlanting(plant)
     quayShrubs(scene, material)
-    pomoneStandards(scene, material)
+    plant(
+      'Pomone',
+      pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: 0.727 })),
+      new T.Color(0.41, 0.422, 0.364),
+    )
     primaveraDetails(scene, material)
   })
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { paneMasks } from '../src/renderer/paneMask.ts'
-import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
+import { registerRigid, renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
 
 test('Independent eyes restore fixed batches after skipped, failed or shadow submissions', () => {
   const scene = new T.Scene(),
@@ -115,4 +115,36 @@ test('A split within an eight-instance run preserves the exact visible prefix an
   mesh.onAfterShadow()
   assert.equal(mesh.count, 23)
   assert.deepEqual(mesh.instanceMatrix.array, original)
+})
+
+test('Rigid return trims the long sphere only for an unchanged eye pass', () => {
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100)
+  const mesh = new T.Mesh(new T.BoxGeometry(40, 1, 1), new T.MeshStandardMaterial())
+  mesh.position.set(0, 5, -3)
+  mesh.scale.x = -1
+  scene.add(mesh)
+  registerRigid(mesh)
+  function check(visible, needsUpdate = false) {
+    scene.updateMatrixWorld()
+    const renderer = {
+      shadowMap: { needsUpdate, autoUpdate: false },
+      render() {
+        assert.equal(mesh.visible, visible)
+      },
+    }
+    renderStatic(renderer, scene, camera)
+    assert.ok(mesh.visible)
+  }
+  check(false)
+  check(true, true)
+  camera.lookAt(mesh.position)
+  check(true)
+  camera.lookAt(0, 0, -1)
+  check(false)
+  mesh.position.y = 0
+  check(true)
+  mesh.position.y = 5
+  mesh.geometry = new T.BoxGeometry(40, 12, 1)
+  check(true)
 })

@@ -1,3 +1,4 @@
+import { registerRigid } from './renderer/staticBatches.ts'
 import { selectFaces, type Selection } from './geometry/casting.ts'
 import access from './ironAccess.json' with { type: 'json' }
 import { archSoffit, halfSpan, ribDepth, ribTop } from './bridgeProfile.ts'
@@ -2583,6 +2584,7 @@ export function attachIron(scene: T.Scene, layers: T.BufferGeometry[]) {
       mesh.castShadow = detail
       mesh.layers.set(layer)
       scene.add(mesh)
+      registerRigid(mesh)
     }
   }
 }

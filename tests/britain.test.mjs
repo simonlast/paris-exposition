@@ -1,3 +1,4 @@
+import { standards } from '../src/clippedCrown.ts'
 import { britishLamp } from '../src/britishLamp.ts'
 import { britishArms } from '../src/britishArms.ts'
 import { test } from 'node:test'
@@ -41,20 +42,9 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
   group(site.x, 0, site.z, site.rot, () => britain(site))
   const meshes = []
   flush({ add: (...items) => meshes.push(...items) }, null)
-  const built = []
-  for (const mesh of meshes) {
-    const mat = new T.Matrix4()
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, mat)
-      built.push({
-        stem:
-          mesh.geometry instanceof T.CylinderGeometry && mesh.geometry.parameters.radialSegments === 7,
-        pos: new T.Vector3().setFromMatrixPosition(mat),
-        scale: new T.Vector3().setFromMatrixScale(mat),
-      })
-    }
-  }
-  britishPlanting(scene, new T.MeshStandardMaterial())
+  britishPlanting(standards(scene, new T.MeshStandardMaterial(), new T.MeshStandardMaterial()))
+  const stems = scene.getObjectByName('Britain · standard stems')
+  assert.equal(stems.count, 11)
   const mesh = scene.getObjectByName('Britain · clipped standards')
   assert.equal(mesh.count, 11)
   for (const [id, targets] of Object.entries(marks)) {
@@ -77,10 +67,30 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
       for (let j = 0; j < pos.count; j++)
         box.expandByPoint(project(new T.Vector3().fromBufferAttribute(pos, j).applyMatrix4(matrix)))
       const { x, z } = britishPots[i]
+      const stem = new T.Matrix4()
+      stems.getMatrixAt(i, stem)
+      const foot = new T.Vector3().applyMatrix4(stem)
+      const tip = new T.Vector3(0, 1, 0).applyMatrix4(stem)
       assert.ok(
-        built.some((p) => p.stem && Math.hypot(p.pos.x - x, p.pos.z - z) < 0.002 && p.scale.y > 0.5),
+        Math.hypot(foot.x - x, foot.z - z) < 0.002 && tip.y - foot.y > 0.5,
         'missing physical stem',
       )
+      assert.ok(
+        meshes.some((m) => {
+          const mat = new T.Matrix4()
+          for (let k = 0; k < m.count; k++) {
+            m.getMatrixAt(k, mat)
+            if (
+              Math.hypot(mat.elements[12] - x, mat.elements[14] - z) < 0.002 &&
+              Math.abs(mat.elements[13] - foot.y) < 0.018
+            )
+              return true
+          }
+          return false
+        }),
+        'stem foot must meet soil in an actual box or tub',
+      )
+      assert.ok(new T.Vector3(0, 0.072, 0).applyMatrix4(matrix).y < tip.y, 'stem must enter crown')
       return Math.hypot((box.min.x + box.max.x) / 2 - u, box.min.y - v)
     })
     const rms = Math.sqrt(errors.reduce((v, e) => v + e ** 2, 0) / errors.length)

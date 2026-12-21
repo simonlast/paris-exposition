@@ -261,7 +261,6 @@ export function pomoneGarden(
             for (const s of [-1, 1])
               beam(0, y, 0.556, s * 0.531, y - 0.149, 0.556, 0.021, 0.024, 0x816948)
         })
-      drum(0, 0.727, 0, 0.047, p.top - p.height - 0.499, 0x564432, 8, 0.84)
     })
   }
   // Raised return at the far left of A45587S.

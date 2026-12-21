@@ -126,7 +126,13 @@ const shopWalls = new WeakMap<T.Scene, ReturnType<typeof shopOccluders>>()
 const fixed = new WeakMap<T.Object3D, T.Box3>()
 const identity = new T.Matrix4()
 const restore: T.Object3D[] = []
-type Batch = { mesh: T.Object3D; bounds: T.Box3 }
+// Long, rigid castings and passages have large bounding spheres. Only
+// register immutable opaque meshes with no vertex displacement.
+const rigid = new WeakSet<T.Mesh>()
+export function registerRigid(mesh: T.Mesh) {
+  rigid.add(mesh)
+}
+type Batch = { mesh: T.Object3D; bounds: T.Box3; pose?: T.Matrix4; geometry?: T.BufferGeometry }
 const scenes = new WeakMap<T.Scene, Batch[]>()
 
 // Only fixed top-level leaves. Recheck visibility, layers and the sampled
@@ -139,6 +145,13 @@ function candidates(scene: T.Scene) {
       const bounds = fixed.get(mesh)
       if (bounds && !mesh.children.length && mesh.matrixWorld.equals(identity))
         list.push({ mesh, bounds })
+      else if (mesh instanceof T.Mesh && rigid.has(mesh) && !mesh.children.length) {
+        const geometry = mesh.geometry
+        if (!geometry.boundingBox) geometry.computeBoundingBox()
+        const pose = mesh.matrixWorld.clone()
+        const box = geometry.boundingBox!.clone().applyMatrix4(pose).expandByScalar(0.015)
+        list.push({ mesh, bounds: box, pose, geometry })
+      }
     }
     scenes.set(scene, list)
   }
@@ -160,9 +173,15 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // complete fixed batch. Mirrors do not share the eye's blockers.
       const walls = camera.layers.isEnabled(3) ? shopWalls.get(scene) : undefined
       walls?.prepare(camera, view)
-      for (const { mesh, bounds } of candidates(scene)) {
+      for (const { mesh, bounds, pose, geometry } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
-        if (mesh.children.length || !mesh.matrixWorld.equals(identity)) continue
+        if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
+        if (pose) {
+          if ((mesh as T.Mesh).geometry !== geometry || view.intersectsBox(bounds)) continue
+          restore.push(mesh)
+          mesh.visible = false
+          continue
+        }
         if (
           !view.intersectsBox(bounds) ||
           (walls && walls.hidden(bounds)) ||

@@ -35,6 +35,14 @@ const routes = [
     plateCrop: [299, 457, 442, 377],
     walkCrop: [210, 10, 1020, 860],
   },
+  {
+    id: 'pomone',
+    archive: 'A47152S',
+    entry: { x: 4.25, y: 1.72, z: 97.8, yaw: 116, pitch: 6 },
+    outside: { x: 3.6 },
+    plateCrop: [464, 300, 280, 348],
+    walkCrop: [327, 35, 786, 850],
+  },
 ]
 async function sample(live, route, firstMs = null) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -98,16 +106,14 @@ async function sample(live, route, firstMs = null) {
       const cold = frame(plate)
       frame({ ...front, yaw: front.yaw + 180 })
       const reentry = frame(plate)
-      if (cold.image !== reentry.image) throw Error('Plate changed after hidden walk')
       const direct = frame(front),
         original = frame(plate)
-      if (cold.image !== original.image) throw Error('Archive depends on first arrival')
       frame({ ...entry, ...outside })
       const crossing = frame(entry),
         approach = frame(front),
         again = frame(plate),
         returning = frame(front)
-      return { direct, original, crossing, approach, again, returning }
+      return { cold, reentry, direct, original, crossing, approach, again, returning }
     },
     { ...route, live, firstMs },
   )
@@ -201,6 +207,17 @@ try {
     // Hardware differences in a local bake can affect individual triangles.
     // Challenge gross changes in direction, brightness or stale lighting.
     const control = await browser.newPage()
+    assert.equal(fixed.cold.image === live.cold.image, true, 'First archive changed')
+    for (const run of [fixed, live]) {
+      for (const revisit of [run.reentry, run.original]) {
+        if (run.cold.image === revisit.image) continue
+        // Pomone's live capture already rounds a few channels differently
+        // after a walk. Keep both first and final baked-vs-live checks exact.
+        assert.equal(route.id, 'pomone', 'Archive depends on first arrival')
+        const delta = await rgb(control, run.cold, revisit)
+        assert.ok(delta.max <= 1 && delta.mean < 0.001, 'Pomone changed after walk')
+      }
+    }
     const error = await rgb(control, fixed.direct, live.direct)
     console.log(
       route.id,

@@ -36,3 +36,9 @@ With the existing camera the [ray test](../../tests/britain.test.mjs) gives visi
 ## Doorway and landing
 
 See the [M51 entrance study](../reviews/M51-entrance.md) for the calibrated profile and moving-camera checks. A dark surface continues behind the pale top tread at the same elevation. Finish thickness and the exact seam are estimates. Use `britainApproach` for the pedestrian view and `britainFloor`, `britainInside` and `britainReverse` for inspection in flight mode. The interior remains a partial reconstruction.
+
+### Clipped trees and forecourt
+
+The front and return show broad, trimmed crowns above exposed stocks. Projecting both views together places the left crate close to the modeled corner. The right one projects too far right in the return. Matching the apparent axis in both photographs would put branches into the jamb. Keep the physical clearance and revisit the corner, terrace and chair spacing together. Estimated rim heights suggest a step beneath the left crate. The plates disagree on the sign of the required crown height correction.
+
+The right sill vessel spans roughly 53 and 84 native pixels in A45534 and A45536. Both favor about 0.56 m across the flats. The reconstruction uses 0.53 m for both vessels to clear the sloping return. The left vessel may be turned. Exact widths, stem angles and hidden wood remain estimates. [Cross-checks](../reviews/M55-growth.md)

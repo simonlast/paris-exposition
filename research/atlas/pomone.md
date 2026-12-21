@@ -35,3 +35,7 @@ The [paired folds study](../reviews/M44-pomone.md) uses the pale ends of five ob
 [Interlocking shells](../reviews/M46-twins.md) and [the two flared centres](../reviews/M46-nested.md) above the first O. Both exposures support a short diagonal at the upper left and stepped tips reaching the narrow name band. The direction of each tip differs. The dark centres, relative brightness and assumed 3 mm curvature are interpretations. Vertex colours and the reflection model both affect the present contrast.
 
 [Glazing optics](../reviews/M49-optics.md) · The crests above the first O need to keep their highlights when the local colour is removed. Compare all 52 ridges across the two sources, front and oblique walks, and a uniform-base control. Treat the scattering length and backing as fitted material assumptions. The still-blank eye over the E, inner fans and pale reflection on the upper right remain unresolved.
+
+### Trees at the entrance
+
+In A47152S the two dark heads overlap. The right edge is cut off, so compare visible width and bottom separately from total crown diameter. A formed trunk with a spreading leader is a construction hypothesis. The photograph constrains the mass, relative height and two exposed shafts much better than the species or the concealed forks. The second head is smaller and lower in the reconstruction. [Measurements and remaining errors](../reviews/M55-growth.md)

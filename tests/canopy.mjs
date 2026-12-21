@@ -1,5 +1,6 @@
-// Run from the checkout root. Compare the four generated pairs with
+// Run from the checkout root. Check the generated pairs and walking views with
 // python3 research/foliage/light.py .test/canopy
+// python3 research/foliage/islands.py .test/canopy
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -49,6 +50,8 @@ try {
       ['rise', 52, 110, 37, 44],
       ['under', 55.7, 98.5, 180, 29],
       ['walk', 46, 116.2, 51, 22],
+      ['pomonePots', 24.61, 105.55, 180, 48],
+      ['britishPots', -26, -86.9, -90, 5],
       ['portico', -34, 93, -122, 20],
     ]) {
       const w = (yaw * Math.PI) / 180
@@ -149,7 +152,15 @@ try {
   )
 
   // Keep the study crop and paired JPEG layout used by tools/compare.mjs.
-  for (const key of ['A45587S-garden', 'A47102S-entrance', 'A47102S-dome', 'A73764X-seine']) {
+  for (const key of [
+    'A45587S-garden',
+    'A47102S-entrance',
+    'A47102S-dome',
+    'A73764X-seine',
+    'A45534-standards',
+    'A45536-standards',
+    'A47152S-standards',
+  ]) {
     const data = await page.evaluate(async (key) => {
       const { matches } = await import('/src/matches.ts')
       const { crops, cropName } = await import('/tools/crops.mjs')
@@ -202,6 +213,8 @@ try {
     rise: [0.62, 12.5, 0.042],
     under: [0.4, 7, 0.045],
     walk: [0.085, 2.8, 0.008],
+    pomonePots: [1.6, 14, 0.04],
+    britishPots: [0.2, 4, 0.03],
     portico: [0.15, 2.4, 0.012],
   }
   console.table(

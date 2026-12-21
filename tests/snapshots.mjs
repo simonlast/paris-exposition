@@ -7,6 +7,12 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneCrown: '0,55.7,98.5,1.72,180,29,0,55,explore',
+  pomonePots: '0,23,102,1.62,180,17,0,52,explore',
+  pomoneSkirt: '0,24.61,105.55,1.62,180,48,0,52,explore',
+  britainPots: '0,-26,-86.9,1.62,-90,5,0,86,explore',
+  britainPotsPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,5,0.236,0.76',
+  pomonePotsPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3.7,0.864,0.641',
   pomoneNear: '0,31.8,102.65,1.72,135,30,1,-1,explore',
   pomoneAngle: '0,29,104,1.72,115,24,0,-1,explore',
   concorde: '0,110,-10,36,92,-11,1,-1,explore',

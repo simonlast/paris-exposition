@@ -25,8 +25,8 @@ export const pomoneTree = { x: 55.78, z: 107.81, height: 11.71, width: 0.873, an
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
 export const pomonePots = [
-  { x: 24.61, z: 106.78, width: 1.93, height: 1.89, top: 4.26, radius: 0.567 },
-  { x: 22.21, z: 104.7, width: 1.97, height: 1.878, top: 4.028, radius: 0.567 },
+  { x: 24.55, z: 106.78, width: 1.61, height: 1.46, top: 3.76, radius: 0.567 },
+  { x: 22.17, z: 104.7, width: 1.97, height: 1.87, top: 4.075, radius: 0.567 },
 ]
 export function hitsPomoneGarden(x: number, z: number) {
   if (x < 20 || x > 61 || z < 101 || z > 138) return false

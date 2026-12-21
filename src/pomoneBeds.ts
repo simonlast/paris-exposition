@@ -1,6 +1,5 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import { pomonePots } from './pomoneSeats.ts'
-import { clippedCrown } from './clippedCrown.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { pomoneArcade, pomoneSteps } from './model.ts'
@@ -722,23 +721,4 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
   // shadow map too produced self-shadow bands on the upper surface.
   floor.receiveShadow = true
   scene.add(floor)
-}
-
-export function pomoneStandards(scene: T.Scene, material: T.MeshStandardMaterial) {
-  const mesh = new T.InstancedMesh(clippedCrown(), material, pomonePots.length)
-  pomonePots.forEach(({ x, z, width, height, top }, i) => {
-    mesh.setMatrixAt(
-      i,
-      new T.Matrix4()
-        .makeRotationY(i * 2.96 + 0.273)
-        .scale(new T.Vector3(width, height, width))
-        .setPosition(x, top - height, z),
-    )
-    mesh.setColorAt(i, new T.Color(0.54, 0.547, 0.483))
-  })
-  mesh.castShadow = mesh.receiveShadow = true
-  mesh.renderOrder = 1
-  mesh.userData.customFinish = true
-  mesh.name = 'Pomone · clipped standards'
-  scene.add(mesh)
 }

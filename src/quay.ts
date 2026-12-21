@@ -1,3 +1,4 @@
+import { registerRigid } from './renderer/staticBatches.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import { eastFloats } from './eastFloats.ts'
 import { southwestCarving, northwestCarving } from './quayCarving.ts'
@@ -245,6 +246,7 @@ function returns(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
       east.rotation.y = pi / 2
       east.scale.x = -bank
       scene.add(east)
+      registerRigid(east)
       const west = bank > 0 ? mouth.parent! : scene.getObjectByName('Northwest passage')!
       bore(stone, west.position, east.position)
       stone.block(20.28, -0.78, 65.8 * bank, 2.82, 0.84, 18, 0, 0.77)

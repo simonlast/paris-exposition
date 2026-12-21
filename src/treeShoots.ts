@@ -63,6 +63,7 @@ export function shootGeometry(form: number) {
           .multiplyScalar(0.64 * param + 0.2)
           .addScaledVector(perp, 1.35 * Math.cos(theta))
           .addScaledVector(vec, 1.08 * Math.sin(theta))
+        if (l === cnt - 1) v.normalize().lerp(dir, 0.32)
         blade(pos, v, 177 * j + 31 * k + 5 * l, t)
       }
     }
@@ -113,6 +114,7 @@ export function terminalGeometry() {
           .multiplyScalar(0.27 + 0.36 * t)
           .addScaledVector(axis, Math.sin(a))
           .addScaledVector(radial, Math.cos(a))
+        if (l === 5) d.normalize().lerp(v, 0.32)
         blade(
           root.clone().lerp(q, t),
           d,
@@ -157,19 +159,27 @@ function leaves(
       v0 = (2 - Math.floor(shape / 3)) / 6
     const start = count()
     const tone = (0.48 + openness * 0.53) * (0.6 + 0.49 * rand(seed + 3))
+    // Adjacent pairs of rows stay parallel. A twisted quad kinks
+    // the screen footprint across its internal diagonal.
+    const width = height * (0.51 + 0.15 * (rand(seed + 6.2) - 0.5))
+    const roll = 0.12 * (rand(seed + 4.2) - 0.5)
+    const turn = 0.15 * (rand(seed + 5.2) - 0.5)
     for (const t of [0, 0.48, 1]) {
       const pos = base.clone().addScaledVector(direction, t * height)
+      pos.addScaledVector(side, height * turn * t * t)
+      pos.addScaledVector(cross, height * roll * t * t)
       pos.y += 0.25 * height * t * (0.76 - t)
       const norm = n
         .clone()
-        .addScaledVector(direction, 0.42 * (t - 0.5))
+        .addScaledVector(direction, 0.42 * (t - 0.5) - 2 * roll * t)
         .normalize()
       for (const sign of [-1, 1]) {
         vertex(
-          pos.clone().addScaledVector(side, 0.51 * sign * height),
+          pos.clone().addScaledVector(side, width * sign),
           norm,
           u0 + (0.5 + 0.45 * sign) / 6,
-          v0 + (0.15 + 0.804 * t) / 6,
+          // In all nine cells the petiole reaches v ≈ .075.
+          v0 + (0.087 + 0.867 * t) / 6,
           tone * (0.84 + 0.18 * t),
           0.24 * t,
         )

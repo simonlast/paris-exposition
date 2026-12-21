@@ -229,7 +229,7 @@ export function workshop(put: Put, m: Finishes) {
   function acropole() {
     // Keep the floor clear through both doors. The pale band in A47195
     // returns behind the wirework, leaving the rear surround in shadow.
-    put(cube, stone, 0xa69b86, 0, 1.865, -2.95, 3.76, 3.73, 0.04)
+    put(cube, stone, 0xe2daca, 0, 1.865, -2.95, 3.76, 3.73, 0.04)
     for (const i of both) put(cube, stone, 0xc2b49d, i * 1.88, 1.865, -1.47, 0.05, 3.73, 2.94)
     put(cube, bronze, 0x6e5948, 0, 0.196, -1.45, 3.76, 0.062, 2.98)
     put(cube, stone, 0x513629, 0, 3.73, -1.47, 3.76, 0.07, 2.94)
@@ -415,7 +415,7 @@ export function workshop(put: Put, m: Finishes) {
     wire([new T.Vector3(-0.034, 1.496, -1.431), new T.Vector3(0.342, 1.87, -1.431)], 0.005)
     const g = mergeGeometries(wires)
     g.name = 'Acropole scrolls'
-    put(g, bronze, 0x413934, 0, 0, 0, 1, 1, 1)
+    put(g, bronze, 0x51463b, 0, 0, 0, 1, 1, 1)
   }
 
   function display() {

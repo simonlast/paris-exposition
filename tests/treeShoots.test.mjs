@@ -47,6 +47,17 @@ test('Individual leaf bases and twig joints remain on their own wood during cont
       if (!wood(i)) {
         // The first row of each blade is in the first quarter of its UV cell.
         if ((6 * uv.getY(i)) % 1 < 0.25) {
+          // Stay on the narrow stem of each scanned mask. A wider crop
+          // cuts a straight edge across the base or starts below it.
+          const v = (6 * uv.getY(i)) % 1
+          assert.ok(v >= 0.08 && v <= 0.09)
+          const spans = [i, i + 2, i + 4].map((j) =>
+            read(position, j + 1)
+              .sub(read(position, j))
+              .normalize(),
+          )
+          // A twist within either quad splits a leaf at grazing incidence.
+          for (const span of spans) assert.ok(span.dot(spans[0]) > 0.99999)
           assert.equal(bend.getW(i) + bend.getW(i + 1), 0)
           roots.push(read(position, i).lerp(read(position, i + 1), 0.5))
           i++
@@ -189,5 +200,66 @@ test('The 10 m and 16 m limits act per shoot in 3D, including off-axis sprigs en
       assert.ok(!f.containsPoint(witness.p))
       assert.ok(select(eye, f).some((b) => b.mesh === witness.mesh && b.m.equals(witness.m)))
     }
+  }
+})
+
+test('Lower limb collars close inside the bole and branch frames wrap without a shading seam', () => {
+  for (const angle of [0.11, 2.56, 5.23]) {
+    const g = fixture(angle).core.geometry
+    const { position, normal, uv, bend } = g.attributes
+    const triangles = g.index.array
+    // Isolate each connected strip of wood from the intervening leaf pairs.
+    const strips = []
+    for (let k = 0; k < triangles.length; k += 3) {
+      const ids = Array.from(triangles.slice(k, k + 3))
+      if (uv.getX(ids[0]) < 0.5 || uv.getY(ids[0]) > 0.5) continue
+      const start = Math.min(...ids)
+      if (!strips.length || start > strips.at(-1).end) strips.push({ start, end: start, faces: [] })
+      const row = strips.at(-1)
+      row.end = Math.max(row.end, ...ids)
+      row.faces.push(ids)
+    }
+    const triangle = (ids) => new T.Triangle(...ids.map((i) => read(position, i)))
+    const bole = strips[0].faces.map(triangle)
+    const ray = new T.Ray(undefined, new T.Vector3(0.963, 0.0123, 0.215).normalize())
+    const tmp = new T.Vector3()
+    let arms = 0
+    for (const { start, end, faces } of strips) {
+      let stride = 1
+      while (uv.getX(start + stride) > uv.getX(start + stride - 1)) stride++
+      if (stride <= 4) continue // fine triangular sticks
+      assert.equal((end + 1 - start) % stride, 0)
+      for (let first = start; first <= end; first += stride) {
+        const last = first + stride - 1
+        for (const attr of [position, normal])
+          assert.ok(read(attr, first).distanceTo(read(attr, last)) < 1e-6)
+        assert.equal(uv.getY(first), uv.getY(last))
+      }
+      for (const ids of faces) {
+        const t = triangle(ids)
+        const n = new T.Vector3()
+        for (const i of ids) {
+          n.add(read(normal, i))
+          assert.equal(bend.getW(i), 0)
+        }
+        assert.ok(t.getArea() > 1e-7)
+        assert.ok(t.getNormal(tmp).dot(n.normalize()) > 0.7)
+      }
+      if (start === 0) continue
+      arms++
+      // A transverse ray from a buried root exits the bole exactly once.
+      for (let k = start; k < start + stride - 1; k++) {
+        for (let step = 0; step < 8; step++) {
+          ray.origin.copy(read(position, k)).lerp(read(position, k + 1), step / 8)
+          let exits = 0
+          for (const t of bole) {
+            if (ray.intersectTriangle(t.a, t.b, t.c, false, tmp)) exits++
+            assert.ok(t.closestPointToPoint(ray.origin, tmp).distanceTo(ray.origin) > 0.02)
+          }
+          assert.equal(exits, 1)
+        }
+      }
+    }
+    assert.equal(arms, 3)
   }
 })

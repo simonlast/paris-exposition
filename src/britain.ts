@@ -1,6 +1,6 @@
 import { bays, fountainSill } from './britishSide.ts'
 import { lobby, portal } from './britishPortal.ts'
-import { clippedCrown } from './clippedCrown.ts'
+import type { StandardPlanting } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
 import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
 import type { Place } from './model.ts'
@@ -156,10 +156,8 @@ function upperTrim() {
 }
 
 function standards() {
-  for (const [x, z, top, w, vessel] of sites) {
-    const h = height(w, vessel)
+  for (const [x, z, , , vessel] of sites) {
     const floor = vessel === 'sill' ? 1 : 0
-    const depth = vessel === 'blue' ? 0.858 : vessel === 'sill' ? 0.436 : 0.5
     group(x, floor, z, vessel === 'crate' ? 35 : 0, () => {
       if (vessel === 'blue') {
         box(0, 0, 0, 0.54, 0.37, 0.54, base)
@@ -176,18 +174,18 @@ function standards() {
         }
         drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
       } else if (vessel === 'sill') {
-        group(0, 0, 0, 0, () => {
-          drum(0, 0, 0, 0.368, 0.35, 0x665952, 4, 1.286)
-          drum(0, 0.35, 0, 0.483, 0.043, 0x999082, 4)
-          drum(0, 0.393, 0, 0.53, 0.043, 0xe3d9bd, 4)
-          drum(0, 0.432, 0, 0.454, 0.008, 0x382d24, 4)
-          drum(0, 0.025, 0, 0.389, 0.026, 0xa79580, 4)
-        })
+        // A45534 and A45536 constrain the rim to about 0.55 m across
+        // the flats. The back corners must also clear the splayed reveal.
+        drum(0, 0, 0, 0.26, 0.35, 0x665952, 4, 1.286)
+        drum(0, 0.35, 0, 0.342, 0.043, 0x999082, 4)
+        drum(0, 0.393, 0, 0.375, 0.043, 0xe3d9bd, 4)
+        drum(0, 0.432, 0, 0.321, 0.008, 0x382d24, 4)
+        drum(0, 0.025, 0, 0.275, 0.026, 0xa79580, 4)
         for (const side of [0, 90, 180, 270])
           group(0, 0, 0, side, () => {
-            box(0, 0.205, 0.318, 0.105, 0.108, 0.022, base, 0, 0.195, Math.PI / 4)
-            box(0, 0.227, 0.334, 0.06, 0.06, 0.02, bronze, 0, 0.195, Math.PI / 4)
-            box(0, 0.115, 0.304, 0.025, 0.099, 0.02, base, 0, 0.195)
+            box(0, 0.205, 0.224, 0.093, 0.093, 0.018, base, 0, 0.14, Math.PI / 4)
+            box(0, 0.227, 0.238, 0.052, 0.052, 0.017, bronze, 0, 0.14, Math.PI / 4)
+            box(0, 0.115, 0.208, 0.021, 0.099, 0.018, base, 0, 0.14)
           })
       } else {
         box(0, 0.046, 0, 0.495, 0.426, 0.495, 0xba9d69)
@@ -202,27 +200,19 @@ function standards() {
           })
         }
       }
-      drum(0, depth, 0, 0.032 * w, top - floor - h * 0.46 - depth, 0x4e3823, 7, 0.76)
     })
   }
 }
 
-export function britishPlanting(scene: T.Scene, material: T.MeshStandardMaterial) {
-  const mesh = new T.InstancedMesh(clippedCrown(), material, sites.length)
-  sites.forEach(([, , top, w, vessel], i) => {
-    const { x, z } = britishPots[i]
-    const h = height(w, vessel)
-    const matrix = new T.Matrix4()
-      .makeRotationY(2.72 * i + 1.67045)
-      .scale(new T.Vector3(w, h, w))
-      .setPosition(x, top - h, z)
-    mesh.setMatrixAt(i, matrix)
-  })
-  mesh.castShadow = mesh.receiveShadow = true
-  mesh.renderOrder = 1
-  mesh.userData.customFinish = true
-  mesh.name = 'Britain · clipped standards'
-  scene.add(mesh)
+export function britishPlanting(plant: StandardPlanting) {
+  plant(
+    'Britain',
+    sites.map(([, , top, width, vessel], i) => {
+      const { x, z } = britishPots[i]
+      const soil = vessel === 'blue' ? 0.835 : vessel === 'sill' ? 1.432 : 0.476
+      return { x, z, top, width, height: height(width, vessel), angle: 2.72 * i + 1.67045, soil }
+    }),
+  )
 }
 
 function entrance() {
