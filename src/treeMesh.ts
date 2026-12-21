@@ -147,9 +147,9 @@ const names = [
 // Spread crossfade order so neighbouring shoots do not turn over together.
 const order = (i: number) => 0.1 + 0.8 * ((i * 0.61803398875) % 1)
 
-export type LeafDetail = 'leaves' | 'twigs' | 'boughs' | 'shade'
+export type LeafDetail = 'twigs' | 'boughs' | 'shade'
 export function foliageGeometry(tree: Tree, species: number, detail: LeafDetail) {
-  const { leaf, twigs, bough } = names[species]
+  const { twigs, bough } = names[species]
   const out = builder()
   const root = new T.Vector3(),
     dir = new T.Vector3(),
@@ -177,41 +177,60 @@ export function foliageGeometry(tree: Tree, species: number, detail: LeafDetail)
     const data: [number, number, number, number] = [s.light, order(i), 1, s.tone]
     root.copy(s.p).addScaledVector(s.axis, -0.36)
     side.crossVectors(s.axis, s.up).normalize()
-    if (detail !== 'leaves') {
-      const size = 0.94 * s.size
-      card(out, twigs[i % 2], root, s.axis, s.up, size, 0.4, 0, s.p, data, detail === 'shade' ? 1 : 2)
-      if (detail === 'shade') continue
-      normal.copy(s.up).applyAxisAngle(s.axis, 1.35)
-      dir.copy(s.axis).addScaledVector(s.up, 0.25).normalize()
-      card(out, twigs[1 - (i % 2)], root, dir, normal, size * 0.92, 0.3, 0, s.p, data, 1)
-      continue
-    }
-    // Separate leaves around the same shoot.
-    const n = 11
-    const span = cells[leaf].size * (species ? 0.95 : 1) * s.size
-    for (let j = 0; j < n; j++) {
-      const t = (j + 0.5) / n
-      const a = j * 2.4 + i
-      const spread = 1.15 - 0.75 * t
-      const seat = new T.Vector3().copy(root).addScaledVector(s.axis, (0.08 + 0.62 * t) * 0.72 * s.size)
-      dir
-        .copy(s.axis)
-        .multiplyScalar(0.55 + 0.5 * t)
-        .addScaledVector(side, Math.cos(a) * spread)
-        .addScaledVector(s.up, Math.sin(a) * spread * 0.45)
-        .normalize()
-      // Blades turn towards the light and hang a little at their tips.
-      normal.copy(s.up).addScaledVector(side, 0.45 * Math.sin(a * 1.7))
-      normal.y += 0.35
-      card(out, leaf, seat, dir, normal, span * (0.86 + 0.24 * Math.sin(a * 3.1) ** 2), 0.55, 0.16, s.p, [
-        s.light * (0.8 + 0.2 * t),
-        data[1],
-        1,
-        s.tone,
-      ], 2)
-    }
+    const size = 0.94 * s.size
+    card(out, twigs[i % 2], root, s.axis, s.up, size, 0.4, 0, s.p, data, detail === 'shade' ? 1 : 2)
+    if (detail === 'shade') continue
+    normal.copy(s.up).applyAxisAngle(s.axis, 1.35)
+    dir.copy(s.axis).addScaledVector(s.up, 0.25).normalize()
+    card(out, twigs[1 - (i % 2)], root, dir, normal, size * 0.92, 0.3, 0, s.p, data, 1)
   }
   return out.finish()
+}
+
+// Within arm's reach every leaf is modelled. All shoots of a species share
+// one spray of leaves along z, with the light from +y. A texture holds the
+// place of each shoot, so a form costs kilobytes and not megabytes.
+export function sprayGeometry(species: number) {
+  const { leaf } = names[species]
+  const out = builder()
+  const none = new T.Vector3()
+  const n = 11
+  const span = cells[leaf].size * (species ? 0.95 : 1)
+  for (let j = 0; j < n; j++) {
+    const t = (j + 0.5) / n
+    const a = j * 2.4
+    const spread = 1.15 - 0.75 * t
+    const seat = new T.Vector3(0, 0, -0.36 + (0.08 + 0.62 * t) * 0.72)
+    const dir = new T.Vector3(Math.cos(a) * spread, Math.sin(a) * spread * 0.45, 0.55 + 0.5 * t).normalize()
+    // Blades turn towards the light and hang a little at their tips.
+    const normal = new T.Vector3(0.45 * Math.sin(a * 1.7), 1.35, 0)
+    card(out, leaf, seat, dir, normal, span * (0.86 + 0.24 * Math.sin(a * 3.1) ** 2), 0.55, 0.16, none, [0.8 + 0.2 * t, 0, 1, 0], 2)
+  }
+  return out.finish()
+}
+
+// Frame of the spray around one shoot. A small roll varies the repeats.
+export function shootFrame({ p, axis, up, size }: Shoot, i: number) {
+  const side = new T.Vector3().crossVectors(up, axis).normalize()
+  const top = new T.Vector3().crossVectors(axis, side)
+  const roll = 0.4 * Math.sin(i * 2.4)
+  side.applyAxisAngle(axis, roll)
+  top.applyAxisAngle(axis, roll)
+  return new T.Matrix4().makeBasis(side, top, axis).scale(new T.Vector3(size, size, size)).setPosition(p)
+}
+
+// Four texels to a shoot. Three rows of its frame, then sky access, place in
+// the crossfade and tone.
+export function shootTexture({ shoots }: Tree) {
+  const data = new Float32Array(16 * shoots.length)
+  for (const [i, s] of shoots.entries()) {
+    const e = shootFrame(s, i).elements
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) data[16 * i + 4 * r + c] = e[4 * c + r]
+    data.set([s.light, order(i), s.tone], 16 * i + 12)
+  }
+  const map = new T.DataTexture(data, 4, shoots.length, T.RGBAFormat, T.FloatType)
+  map.needsUpdate = true
+  return map
 }
 
 // Continuous tubes, one per limb. A fork starts inside its parent.

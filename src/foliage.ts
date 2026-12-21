@@ -4,7 +4,7 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import { foliageGeometry, loadTrees, woodGeometry, type LeafDetail } from './treeMesh.ts'
+import { foliageGeometry, loadTrees, shootTexture, sprayGeometry, woodGeometry, type LeafDetail } from './treeMesh.ts'
 import { barkMaterial, leafMaterial } from './treeMaterial.ts'
 import { plantGardens } from './gardens.ts'
 
@@ -284,7 +284,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
 
 // Eye distances where separate leaves give way to twigs and twigs to boughs,
 // at the walking field of view.
-const levels: { detail: LeafDetail; wood: number; coarse: boolean; from: number; to: number }[] = [
+const levels: { detail: LeafDetail | 'leaves'; wood: number; coarse: boolean; from: number; to: number }[] = [
   { detail: 'leaves', wood: 0.0125, coarse: false, from: -1, to: 15 },
   { detail: 'twigs', wood: 0.024, coarse: false, from: 15, to: 58 },
   { detail: 'boughs', wood: 0.055, coarse: true, from: 58, to: Infinity },
@@ -335,24 +335,34 @@ export function grove(
       matrix.setPosition(x, 0, z)
       return { matrix, centre: new T.Vector3(x, height * 0.55, z), box: new T.Box3() }
     })
+    const twigs = foliageGeometry(tree, species, 'twigs')
+    const reach = twigs.boundingBox!.clone().expandByScalar(0.15)
+    for (const site of sites) site.box.copy(reach).applyMatrix4(site.matrix)
     const batches = levels.map(({ detail, wood, coarse }, i) => {
-      const shape = foliageGeometry(tree, species, detail)
+      // Leaves repeat one spray, so their matrix lasts for a whole crown.
+      const shoots = detail === 'leaves' ? tree.shoots.length : 1
+      const shape = detail === 'leaves' ? sprayGeometry(species) : detail === 'twigs' ? twigs : foliageGeometry(tree, species, detail)
       const limbs = woodGeometry(tree, wood, coarse)
-      if (!i) for (const site of sites) site.box.copy(shape.boundingBox!).union(limbs.boundingBox!).applyMatrix4(site.matrix)
-      const span = new T.InstancedBufferAttribute(new Float32Array(2 * sites.length), 2)
+      const span = new T.InstancedBufferAttribute(new Float32Array(2 * sites.length), 2, false, shoots)
       span.setUsage(T.DynamicDrawUsage)
       shape.setAttribute('span', span)
       const extent = new T.Box3()
       for (const site of sites) extent.union(site.box)
       const leaves = new T.InstancedMesh(
         shape,
-        leafMaterial({ ...look, fade: true, round: [0.38, 0.5, 0.62][i] }),
+        leafMaterial({
+          ...look,
+          fade: true,
+          round: [0.38, 0.5, 0.62][i],
+          ...(detail === 'leaves' && { shoots: shootTexture(tree) }),
+        }),
         sites.length,
       )
       const stems = new T.InstancedMesh(limbs, bole, sites.length)
-      stems.instanceMatrix = leaves.instanceMatrix
-      leaves.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      leaves.instanceMatrix.meshPerAttribute = shoots
+      stems.instanceMatrix.array = leaves.instanceMatrix.array
       for (const mesh of [stems, leaves]) {
+        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.layers.set(closeCity)
         mesh.userData.customFinish = true
         mesh.receiveShadow = true
@@ -447,9 +457,10 @@ export function grove(
         }
       }
       for (const [i, { leaves, wood }] of batches.entries()) {
-        leaves.count = wood.count = counts[i]
+        wood.count = counts[i]
+        leaves.count = counts[i] * leaves.instanceMatrix.meshPerAttribute
         leaves.visible = wood.visible = counts[i] > 0
-        if (moved[i]) leaves.instanceMatrix.needsUpdate = true
+        if (moved[i]) leaves.instanceMatrix.needsUpdate = wood.instanceMatrix.needsUpdate = true
       }
     }
   }

@@ -4,7 +4,7 @@ import * as T from 'three'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
-import { foliageGeometry, woodGeometry } from '../src/treeMesh.ts'
+import { foliageGeometry, sprayGeometry, woodGeometry } from '../src/treeMesh.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -38,7 +38,6 @@ test('Grown trees · connected wood tapers towards shoots that all have a branch
 test('Tree meshes stay inside their budgets, with unit normals and bounds that include wind', () => {
   for (const [form, tree] of grown.entries())
     for (const [detail, limit] of [
-      ['leaves', 156000],
       ['twigs', 11000],
       ['shade', 2600],
       ['boughs', 1600],
@@ -51,6 +50,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
         assert.ok(g.boundingBox.containsPoint(p.fromBufferAttribute(g.attributes.position, i)))
       }
     }
+  for (const species of [0, 1]) assert.equal(sprayGeometry(species).index.count / 3, 88)
   for (const [least, coarse, limit] of [
     [0.0125, false, 30000],
     [0.024, false, 12000],
@@ -109,7 +109,7 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
   advance(2, eye, everything)
   assert.equal(leaves.instanceMatrix.version, version)
   advance(3, eye, everything, (box) => box.min.x < -20)
-  assert.equal(leaves.count, 2)
+  assert.equal(leaves.count / leaves.instanceMatrix.meshPerAttribute, 2)
   advance(4, eye, everything, () => true)
   assert.ok(near(scene).every((m) => !m.visible))
 })

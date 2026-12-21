@@ -7,7 +7,7 @@ import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
-import { checkShootCapacity } from '../tests/treeCapacity.mjs'
+import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -76,7 +76,7 @@ try {
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full)
-  checkShootCapacity(full, advanceTrees)
+  checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)

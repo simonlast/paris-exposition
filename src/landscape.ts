@@ -428,7 +428,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const z = 84 + j * 13
       for (const x of [88, 103, 118, 134]) {
         const along = s * x + rnd() * 7
-        const inland = s < 0 && j === 0 ? 82.5 + banks(along) : z
+        // The first eastern row stands behind the quay road, whose far kerb
+        // follows z + 0.1x = 97.
+        const inland = j > 0 ? z : s < 0 ? 82.5 + banks(along) : Math.max(z, 99.5 - 0.1 * along)
         tree(along, inland, 10 + rnd() * 7)
       }
     }
@@ -461,9 +463,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     } else bed(-15, 156, 9, 16)
     for (const z of [197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
-      // Behind the curb and gravel verge of the carriageway. A47957S.
-      bed(9.05 * s, z, 3.5, 19, 'scarlet')
-      for (const t of [-5, 5]) cone(9.05 * s, z + t, 0.62, 2.5, 0.08)
+      // Between the kerb, 10 m from the axis on Plumet's plan, and the
+      // gallery fronts. A47957S.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet')
+      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
 import { grove } from '../src/foliage.ts'
-import { readTrees } from '../src/treeMesh.ts'
+import { readTrees, shootFrame } from '../src/treeMesh.ts'
 
 const raw = gunzipSync(readFileSync(new URL('../src/trees.bin', import.meta.url)))
 export const grown = readTrees(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength))
@@ -26,8 +26,12 @@ export function* drawn(scene, filter = () => true) {
   for (const mesh of scene.children) {
     if (!mesh.count || !mesh.visible || !filter(mesh)) continue
     const { index, attributes } = mesh.geometry
+    // Sprays repeat for every shoot of each tree.
+    const each = mesh.instanceMatrix.meshPerAttribute
+    const form = grown[Number(/^Trees (\d)/.exec(mesh.name)?.[1] ?? 0)]
     for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix)
+      mesh.getMatrixAt(Math.floor(i / each), matrix)
+      if (each > 1) matrix.multiply(shootFrame(form.shoots[i % each], i % each))
       const points = Array.from({ length: attributes.position.count }, (_, k) =>
         new T.Vector3().fromBufferAttribute(attributes.position, k).applyMatrix4(matrix),
       )
