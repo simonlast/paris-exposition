@@ -5,6 +5,7 @@ import { survey as maitrise } from './maitriseSurvey.ts'
 import { survey as clichy } from './clichySurvey.ts'
 import { survey as south } from './southSurvey.ts'
 import { survey as esplanade } from './esplanadeSurvey.ts'
+import { survey as esplanade2 } from './esplanadeSurvey2.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -66,6 +67,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   ...south,
   ...esplanade,
+  ...esplanade2,
   ...clichy,
   ...maitrise,
   ...amours,
