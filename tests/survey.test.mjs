@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs'
 import { matches, comparisonViews, findMatch } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
 import { flightFloor, walkable, places, stops } from '../src/model.ts'
+import { future } from '../src/future.ts'
+import crops from '../src/plateCrops.json' with { type: 'json' }
 import images from '../public/data/images.json' with { type: 'json' }
 
 test('Each camera study opens a credited original, separate from the fixed benchmark', () => {
@@ -11,6 +13,15 @@ test('Each camera study opens a credited original, separate from the fixed bench
   for (const m of survey) {
     assert.equal(findMatch(m.id), m)
     assert.ok(m.scope && !matches.includes(m))
+    if (m.plate) {
+      const t = future.find((v) => v.id === m.id)
+      assert.ok(t?.source && t.credit && t.licenseUrl, m.id)
+      const [sheet, [left, top, right, bottom]] = crops[m.id]
+      assert.equal(t.full, 'photos/' + sheet)
+      assert.equal(m.aspect, (right - left) / (bottom - top), m.id)
+      assert.ok(existsSync('public/photos/plates/' + m.id + '.jpg'), m.id)
+      continue
+    }
     const source = images.find((p) => p.id === m.id)
     assert.ok(source?.url && source.license && source.date && source.author, m.id)
     const [w, h] = source.scan
