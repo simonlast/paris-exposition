@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -42,12 +43,20 @@ try {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
     reliefTemplate(key, shape)
+  const { readTrees } = await mod('treeMesh')
+  const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')
   const full = new T.Scene()
   const { updateLamps, advanceTrees } = build(
     full,
     m,
-    { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
+    {
+      atlas: new T.Texture(),
+      bark: new T.Texture(),
+      slopes: new T.Texture(),
+      plants: new Proxy({}, { get: () => new T.Texture() }),
+      trees: readTrees(wood.buffer.slice(wood.byteOffset, wood.byteOffset + wood.byteLength)),
+    },
     forms,
     (await mod('bridgeIron')).castIron(),
   )
