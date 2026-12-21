@@ -2,7 +2,7 @@
 
 This is the active plan from 21 December 2026. It replaces the priority order in [PLAN.md](PLAN.md). The evidence rules, camera registrations and findings in [FEEDBACK.md](FEEDBACK.md) still apply.
 
-Simon's brief: the walk should look extremely realistic, and it still reads as a fake 3D simulation. The shapes and textures lack detail. The ground, sky, trees and foliage don't look good. New and experimental techniques are welcome. Hold 60 fps on the M5 Mac; slower devices matter less.
+Simon's brief: the walk should look extremely realistic, and it still reads as a fake 3D simulation. The shapes and textures lack detail. The ground, sky, trees and foliage don't look good. New and experimental techniques are welcome. A steady 30 fps on the M5 Mac is the floor (Simon, 21 December 2026, replacing the earlier 60 fps goal); slower devices matter less. Spend the extra frame time on realism.
 
 ## What the review found at 8cb536c (M95)
 
@@ -16,8 +16,8 @@ Simon's brief: the walk should look extremely realistic, and it still reads as a
 ## Performance baseline
 
 - Measured on the M5 in the Claude desktop browser pane, walking on the bridge: about 4.3 ms median and 5.5 ms p95 of JavaScript per frame. At another bridge position, 530 to 720 draw calls and 2.3 to 3.3 million triangles per frame.
-- That pane caps WebGL near 30 fps even for an empty canvas, so it cannot verify 60 fps. Use Chrome and `npm run perf:m5`.
-- The M94 log recorded GPU p95 of 9.95 to 14.77 ms per route in headless Chrome. That was not remeasured. If it holds, there is little spare GPU time, so workstream A has to recover some before adding cost.
+- That pane caps WebGL near 30 fps even for an empty canvas, so it cannot show headroom. Use Chrome and `npm run perf:m5`.
+- The M94 log recorded GPU p95 of 9.95 to 14.77 ms per route in headless Chrome. That was not remeasured. If it holds, a 33.3 ms frame leaves room to roughly double GPU cost. That budget is shared by all streams.
 
 ## Engine decision
 
@@ -60,7 +60,8 @@ Fit each camera before detailing its building. Keep a second exposure back as a 
 
 - Judge fixed walking views at full size, before and after, as well as the photo pairs. Ask first what gives it away as a render, and work on that.
 - Outline scores guard against regressions. They do not measure realism.
-- `npm run perf:m5` must hold 57 or more completed fps with whole-frame GPU p95 within 16.67 ms on the walking routes.
+- Walking routes must hold a steady 30 completed fps on the M5, with whole-frame GPU p95 within 28 ms to leave margin. `npm run perf:m5` still asserts the old 57 fps limits. Stream A updates those budgets; until then read its reported numbers against this target.
+- Measure and report the cost of each stream's change on its own, since the budget is shared.
 - Every milestone ships with direct links to the changed views.
 
 ## Assets that need internet access
