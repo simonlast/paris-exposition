@@ -1,69 +1,234 @@
 import * as T from 'three'
+import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
+import type { GroundTextures } from '../ground/textures.ts'
 
-// World metres keep the grains and polish consistent along bends, between
-// neighbouring stones and across independently batched sections of the site.
-export function mineral(
-  mat: T.MeshStandardMaterial,
-  grain: T.Texture,
-  wearMap: T.Texture,
-  gutterX: number,
-  kind: 'road' | 'walk' | 'edge' | 'bank',
-) {
-  const road = kind === 'road',
-    bank = kind === 'bank',
-    edge = kind === 'edge'
-  const cast = bank || edge
-  mat.color.set(road ? 0x9d9285 : edge ? 0xc1b6a5 : bank ? 0xdad2c0 : 0xc9c0ae)
-  mat.vertexColors = !cast
-  mat.roughness = road ? 0.67 : bank ? 0.87 : edge ? 1.2 : 0.96
-  mat.normalScale.setScalar(road ? 1.26 : edge ? 1.61 : bank ? 0.63 : 1.45)
-  mat.aoMapIntensity = 0.72
-  mat.customProgramCacheKey = () => kind
+// Open ground beside the roads, shared by the bank and the kerb verge.
+const soil = `
+            // Stabilised sand where people walk, loose gravel at the margins.
+            float loose=smoothstep(.3,.85,drift+.34*(1.-smoothstep(.2,2.2,min(zone.z,zone.x)))-.1);
+            int depthLayer=loose>.5?GRAVEL:SAND;
+            float depth=(loose>.5?.013:.006)*close;
+            vec2 q=p;
+            if(close>0.){
+              q=p+lean*(1.-hexHeight(p,dx,dy,depthLayer))*depth;
+            }
+            if(loose<.02) g=hexGround(q,dx,dy,SAND);
+            else if(loose>.98) g=hexGround(q,dx,dy,GRAVEL);
+            else{
+              Ground a=hexGround(q,dx,dy,SAND),b=hexGround(q,dx,dy,GRAVEL);
+              // Stones stand out of the sand before they cover it.
+              float t=smoothstep(-.3,.3,b.height-(1.-loose)*1.1+.05);
+              g.colour=mix(a.colour,b.colour,t);
+              g.tilt=mix(a.tilt,b.tilt,t);
+              g.height=mix(a.height,b.height,t);
+            }
+            if(close>0.)
+              groundSun=1.-.8*close*smoothstep(.1,.45,hexHeight(q+sunLean*.004,dx,dy,depthLayer)-g.height-.1);
+            // Feet and rakes darken and level the sand unevenly.
+            g.colour*=.86+.28*drift;
+            g.colour*=mix(.8,1.,smoothstep(0.,.9,zone.z+.3*midWear.g));
+            groundRough=.97;`
+
+type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
+
+// Every mineral surface reads the same scans in world metres, so the deck,
+// the banks and the kerbs agree where they meet. The main variants:
+// road and walk   bridge deck, with ambient visibility in the vertex colour
+// edge            separate bridge kerbstones
+// bank            open ground on both banks, zoned by the baked road plan
+// border          kerb, sett gutter and gravel verge swept along the roads
+export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
+  const bank = kind === 'bank',
+    border = kind === 'border',
+    edge = kind === 'edge',
+    road = kind === 'road',
+    instanced = bank || edge
+  const mat = new T.MeshStandardMaterial({ roughness: 1 })
+  mat.vertexColors = road || kind === 'walk'
+  mat.customProgramCacheKey = () => 'ground-' + kind
   mat.onBeforeCompile = (s) => {
-    s.uniforms.aggregate = { value: grain }
-    s.uniforms.wearMap = { value: wearMap }
+    for (const [name, value] of Object.entries(maps)) s.uniforms[name] = { value }
     s.vertexShader =
-      'varying vec3 surfacePoint;\n' +
+      `varying vec3 surfacePoint;
+      ${border ? 'attribute vec4 strip; varying vec4 course;' : ''}\n` +
       s.vertexShader.replace(
-        '#include <uv_vertex>',
+        '#include <begin_vertex>',
         `
-     #include <uv_vertex>
-     surfacePoint=(modelMatrix*${cast ? 'instanceMatrix*' : ''}vec4(position,1.)).xyz;
-     vec2 metres=surfacePoint.xz*vec2(1.,-1.)${cast ? '+surfacePoint.y*vec2(.73,.47)' : ''};
-     ${edge ? 'surfacePoint.y=position.y;' : ''}
-     vMapUv=metres/${road || bank ? '4.04' : edge ? '1.42' : '3.'};
-     vNormalMapUv=vMapUv; vRoughnessMapUv=vMapUv; vAoMapUv=vMapUv;
-   `,
+        #include <begin_vertex>
+        surfacePoint=(modelMatrix*${instanced ? 'instanceMatrix*' : ''}vec4(position,1.)).xyz;
+        ${edge ? 'surfacePoint.y=position.y;' : ''}
+        ${border ? 'course=strip*vec4(1.,.001,1./16384.,1./16384.);' : ''}`,
       )
     s.fragmentShader =
-      'uniform sampler2D aggregate,wearMap; varying vec3 surfacePoint;\n' +
+      `varying vec3 surfacePoint;
+      ${border ? 'varying vec4 course;' : ''}
+      ${groundPars}${hexTiling}
+      // Filled before the material stages below read it.
+      vec3 groundTilt; float groundRough, groundSun, groundCavity;
+      const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
+      ` +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
           `
-     float base=texture2D(map,vMapUv).g;
-     vec2 pt=${cast ? 'vMapUv*2.14' : 'surfacePoint.xz'};
-     float scuff=texture2D(wearMap,pt*.273).r;
-     float soil=texture2D(wearMap,pt*1.09+vec2(.119,.81)).r;
-     float wear=texture2D(aggregate,mat2(.079,.041,-.041,.079)*pt).g;
-     float chips=texture2D(aggregate,vMapUv*1.87).g;
-     float broad=texture2D(aggregate,pt*vec2(.195,.072)+.31).g;
-     float patina=clamp((wear-.216)*2.1+(broad-.216)*1.6+(.213-scuff)*.55+(.213-soil)*.44,-.34,.31);
-     float lime=${road || bank ? '(base-.216)*2.15' : '(base-.094)*8.2'};
-     float grain=(chips-.216)*${road ? '1.69' : '1.15'};
-     float gutter=${road ? `1.-smoothstep(.0,.18+abs(patina),abs(abs(pt.x)-${gutterX.toFixed(4)}))` : '0.'};
-     float tone=clamp(1.+lime+grain+patina,.28,1.86);
-     ${edge ? `tone*=mix(.45,1.06,smoothstep(.027,.15+patina*.04,surfacePoint.y));` : ''}
-     diffuseColor.rgb*=tone*(1.-(.52+.16*scuff)*gutter);
-     diffuseColor.rgb+=vec3(.049,.027,.003)*patina;
-   `,
+        vec3 toEye=(vec4(vViewPosition,0.)*viewMatrix).xyz;
+        float range=length(toEye);
+        vec3 facing=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
+        vec2 p=surfacePoint.xz;
+        // Kerbs unfold their profile, so the face and the top share a grain.
+        ${edge ? 'p=vec2(surfacePoint.z,surfacePoint.x+surfacePoint.y);' : ''}
+        bool upright=${bank ? 'facing.y<.5' : 'false'};
+        if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
+        vec2 dx=dFdx(p),dy=dFdy(p);
+        vec3 zone=zoneAt(surfacePoint.xz);
+        groundSun=1.; groundCavity=1.;
+        float close=1.-smoothstep(5.,9.,range);
+        // Eye ray across a one-metre drop, limited at grazing angles.
+        vec2 lean=-toEye.xz/max(toEye.y,.24*range);
+        vec2 sunLean=vec2(0.);
+        #if NUM_DIR_LIGHTS > 0
+          vec3 toSun=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz;
+          sunLean=toSun.xz/max(toSun.y,.2);
+        #endif
+
+        vec4 slowWear=texture2D(wearMap,surfacePoint.xz*.0171+.37);
+        vec4 midWear=texture2D(wearMap,surfacePoint.zx*.083);
+        float drift=slowWear.b*.6+midWear.b*.4;
+        // Traffic runs along the avenue, and along the river on the quay road.
+        bool quayside=${bank ? 'abs(surfacePoint.x)>14.' : 'false'};
+        vec2 lane=quayside
+          ? vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x)
+          : surfacePoint.xz;
+        vec4 traffic=texture2D(wearMap,lane*vec2(.0625,.0218));
+        Ground g;
+        float wetness=0.,paved=0.;
+
+        ${
+          edge
+            ? `
+          g=hexGround(p,dx,dy,GRANITE);
+          float foot=smoothstep(.0,.13,surfacePoint.y);
+          g.colour*=mix(vec3(.46,.43,.39),vec3(1.),foot)*(.9+.2*midWear.b);
+          groundRough=.8;`
+            : border
+              ? `
+          // course: metres along, metres out from the road edge, direction.
+          float out_=course.y;
+          if(out_<.004){
+            // Three courses of setts laid along the gutter.
+            vec2 q=vec2(course.x,out_*1.06+.03);
+            vec2 ex=dFdx(q),ey=dFdy(q);
+            g=plainGround(q,ex,ey,SETTS);
+            g.tilt=mat2(course.zw,vec2(-course.w,course.z))*g.tilt;
+            wetness=.4;
+            groundRough=.82;
+          } else if(out_<.30){
+            vec2 q=vec2(course.x,out_+surfacePoint.y);
+            g=hexGround(q,dFdx(q),dFdy(q),GRANITE);
+            // One stone per metre. Joints are dark, open by about 8 mm.
+            float stone=floor(course.x),part=fract(course.x);
+            float gap=min(part,1.-part),fw=fwidth(course.x);
+            float joint=(1.-smoothstep(.004,.009+fw,gap))*min(1.,.012/max(fw,.012));
+            float tone=.86+.24*fract(sin(stone*78.233)*437.58);
+            float foot=smoothstep(.01,.075,surfacePoint.y);
+            // Dressed stone is far smoother than the walk behind it. Sand
+            // packs into the back joint.
+            g.colour=mix(vec3(.45,.436,.402),g.colour,.42);
+            g.tilt*=.5;
+            float back=smoothstep(.262,.292,out_+.012*(midWear.g-.5));
+            g.colour*=tone*mix(.5,1.,foot)*(1.-.68*joint)*(1.-.42*back);
+            g.tilt=course.zw*g.tilt.x*.6;
+            groundRough=.8;
+          } else {
+${soil}
+          }`
+              : `
+          ${
+            bank
+              ? `
+          float sett=smoothstep(.05,-.05,zone.y+(midWear.b-.5)*.12);
+          paved=smoothstep(.06,-.06,zone.x);
+          if(upright){
+            g=hexGround(p,dx,dy,GRANITE);
+            groundRough=.92; paved=0.; wetness=0.;
+          } else if(sett>.5){`
+              : `paved=1.;
+          if(false){`
+          }
+            // Courses run across the traffic.
+            float base=plainHeight(p,dx,dy,SETTS);
+            vec2 q=p+lean*(1.-base)*.016*close;
+            base=plainHeight(q,dx,dy,SETTS);
+            q=p+lean*(1.-base)*.016*close;
+            g=plainGround(q,dx,dy,SETTS);
+            if(close>0.)groundSun=1.-close*smoothstep(.12,.4,plainHeight(q+sunLean*.006,dx,dy,SETTS)-g.height-.12);
+            wetness=.12; groundRough=.78; paved=1.;
+          } else if(paved>.5){
+            g=hexGround(p,dx,dy,ASPHALT);
+            ${kind === 'walk' ? 'g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;' : road ? 'g.colour*=vec3(.74,.74,.75);' : ''}
+            float track=traffic.r-.5;
+            ${kind === 'walk' ? 'track=0.;' : ''}
+            // Tyres lift the dust and leave a darker, smoother band. Iron
+            // tyres scratch it pale. Dust gathers between the wheel lines.
+            g.colour*=1.+.62*track;
+            g.colour=mix(g.colour,vec3(.36,.327,.276),.34*smoothstep(.45,.95,drift));
+            groundRough=.86-.22*abs(track);
+            wetness=${kind === 'walk' ? '0.' : '.05'};
+          } else {
+${soil}
+          }`
+        }
+        ${
+          bank || road || kind === 'walk'
+            ? `
+          float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
+          float channel=paved*smoothstep(${kind === 'walk' ? '9.,8.' : '-.75,-.1'},kerbside);
+          ${kind === 'walk' ? 'channel=0.;' : ''}
+          wetness+=.34*channel;
+          g.colour*=1.-.3*channel;`
+            : ''
+        }
+        // Water carts passed in the morning. Damp remains in low patches,
+        // with a dark halo and a film only where the water still stands.
+        {
+          float low=mix(slowWear.g,traffic.g,.55)*.72+.28*midWear.g+.13*g.height;
+          float limit=wetness*.72+.1;
+          float damp=1.-smoothstep(limit-.012,limit+.05,low);
+          float film=(1.-smoothstep(limit-.075,limit-.045,low));
+          damp*=step(.001,wetness); film*=step(.001,wetness);
+          g.colour*=mix(1.,.5,damp);
+          groundRough=mix(mix(groundRough,.58,damp),.16,film);
+          g.tilt*=1.-.92*film;
+          groundSun=mix(groundSun,1.,film);
+        }
+        // Fine relief fades with the filtered normal. Retain its mean shade.
+        groundCavity=mix(1.,.62+.38*smoothstep(0.,.5,g.height),${edge || border ? '.4' : 'close'});
+        // Tyre-width variation is lost far away. Broad tone holds the ground together.
+        g.colour*=.9+.2*slowWear.b;
+        groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
+        if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
+        diffuseColor.rgb=g.colour;
+        ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
+      `,
+        )
+        .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(groundRough,.05,1.);')
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+        {
+          vec3 up=normalize((vec4(normal,0.)*viewMatrix).xyz);
+          normal=normalize((viewMatrix*vec4(up+groundTilt*${edge ? '.7' : '.95'},0.)).xyz);
+        }`,
         )
         .replace(
-          '#include <roughnessmap_fragment>',
+          '#include <lights_fragment_end>',
           `
-     #include <roughnessmap_fragment>
-     roughnessFactor=clamp(roughnessFactor+.41*patina+.2*grain-.09*gutter,.35,1.);
-   `,
+        #include <lights_fragment_end>
+        reflectedLight.directDiffuse*=groundSun;
+        reflectedLight.directSpecular*=groundSun;
+        reflectedLight.indirectDiffuse*=groundCavity;
+        reflectedLight.indirectSpecular*=groundCavity;`,
         )
   }
   return mat
