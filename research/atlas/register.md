@@ -1,5 +1,7 @@
 # Additional shop records
 
+[Plans V and VII](plan-v.md) give the official addresses, including separate occupants on the street and river. This register tracks the photographic evidence for them.
+
 [Atlas](README.md) · [Musée des Arts Décoratifs · Les boutiques du Pont Alexandre III](https://dr.madparis.fr/les-boutiques-du-pont-alexandre-iii)
 
 The museum credits Maurice Dufrêne for the composition. It identifies Boucher et Delorme for the staff, ornamental plasterwork. Verify the material and construction of a specific carving before assuming every pale band is stone.

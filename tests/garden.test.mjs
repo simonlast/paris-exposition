@@ -57,7 +57,8 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   // The two light side frames least obscured by the first two piers.
   // Check the built edge positions against native June pixels.
   panels.sort((a, b) => a.min.z - b.min.z)
-  assert.equal(panels.length, 20)
+  assert.equal(panels.filter((b) => b.min.z < 150).length, 20)
+  assert.equal(panels.filter((b) => b.min.z > 190).length, 24)
   const corners = [
     [2026, 1281],
     [2026, 1418],
@@ -233,6 +234,10 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     },
     null,
   )
+  let southern = 0
+  const second = scene.getObjectByName('Gallery · south')
+  assert.equal(second.children[0].geometry, rings.geometry)
+  assert.equal(second.children[2].geometry, arcade.children[2].geometry)
   let triangles = 0,
     wires = 0,
     border = 0,
@@ -245,7 +250,13 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     // Account for each addition independently from the established garden.
     if (!m.geometry) return
     const cost = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
-    triangles += m.count * cost
+    // The kit batches both ends of plot 50 into the same buffers.
+    // Measure each end separately and retain the original Pomone limit.
+    for (let i = 0; i < m.count; i++) {
+      m.getMatrixAt(i, mWorld)
+      if (m.parent === second || mWorld.elements[14] > 190) southern += cost
+      else triangles += cost
+    }
     if (['Pomone · wire frame', 'Pomone · round seat'].includes(m.geometry.name)) wires += m.count * cost
     const box = m.geometry.type === 'BoxGeometry'
     if (box || plants.includes(m) || m === flowers) {
@@ -309,6 +320,7 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   assert.ok(perBay <= 3072 && perBay - 6 * studs <= 1320, 'gallery bay ' + perBay)
   const previous =
     triangles - rows - profile - border - wires - carving.count * perPier - (perBay - 2039) * rings.count
+  assert.ok(southern > 0 && southern <= 43500, 'South arcade triangles ' + southern)
   assert.ok(previous < 52000 - 7 * 1048, 'other garden triangles ' + previous)
   console.log('Garden without capitals, triangles per capital, shared bytes', previous, perPier, storage)
 })

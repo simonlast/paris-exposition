@@ -1,12 +1,12 @@
-// Rebuild the Pomone court radiance and depth after changing the opposite
+// Rebuild the two courts’ radiance and depth after changing the opposite
 // facade, planting or lighting. Keep this capture out of the runtime bundle.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import { pomoneArcade } from '../src/model.ts'
+import { maitriseArcade, pomoneArcade } from '../src/model.ts'
 
-function expose(T, renderer, scene, reflectedGround, reflectedCity, probe) {
+function expose(T, renderer, scene, reflectedGround, reflectedCity) {
   const w = 1680,
     h = 600,
     near = 0.15,
@@ -35,8 +35,8 @@ function expose(T, renderer, scene, reflectedGround, reflectedCity, probe) {
     }),
   )
   const raw = new Uint8Array(4 * w * h)
-  window.captureCourt = (z) => {
-    cam.position.set(probe[0], probe[1], z)
+  window.captureCourt = ([x, y, z]) => {
+    cam.position.set(x, y, z)
     renderer.setRenderTarget(target)
     renderer.render(scene, cam)
     renderer.setRenderTarget(packed)
@@ -59,7 +59,7 @@ const server = await createServer({
       enforce: 'pre',
       transform(src, id) {
         if (!id.endsWith('/src/world.ts')) return
-        const hook = `  ;(${expose})(T,renderer,scene,reflectedGround,reflectedCity,${JSON.stringify(pomoneArcade.probe)})\n`
+        const hook = `  ;(${expose})(T,renderer,scene,reflectedGround,reflectedCity)\n`
         return src.replace('  return draw\n', hook + '  return draw\n')
       },
     },
@@ -83,14 +83,24 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'probe.html')
   await page.evaluate(async () => {
-    const draw = await (await import('/src/world.ts')).world(document.querySelector('canvas'))
-    draw({ x: 47, z: 128, y: 1.72, yaw: -90, pitch: 0 }, 0)
+    window.drawCourt = await (await import('/src/world.ts')).world(document.querySelector('canvas'))
   })
   const tiles = []
-  const { first, pitch } = pomoneArcade
-  for (let i = 0; i < 5; i++) {
-    const raw = await page.evaluate((z) => window.captureCourt(z), first + (i + 0.5) * pitch)
-    tiles.push(Buffer.from(raw, 'base64'))
+  // One walking shadow map per court. Keep the original Pomone
+  // station. Its 96 m map cannot cover the opposite end of the garden.
+  for (const arcade of [pomoneArcade, maitriseArcade]) {
+    const { first, pitch, bays, probe } = arcade
+    const station = arcade === pomoneArcade ? 128 : first + 0.5 * bays * pitch
+    await page.evaluate((z) => window.drawCourt({ x: 47, z, y: 1.72, yaw: -90, pitch: 0 }, 0), station)
+    for (let i = 0; i < bays; i++) {
+      const raw = await page.evaluate(
+        (p) => window.captureCourt(p),
+        [...probe, first + (i + 0.5) * pitch],
+      )
+      const tile = Buffer.from(raw, 'base64')
+      if (tile.length !== 1680 * 600 * 4) throw new Error('Incomplete garden probe')
+      tiles.push(tile)
+    }
   }
   if (errors.length) throw new Error(errors.join('\n'))
   const packed = spawnSync(process.env.PYTHON || 'python3', ['tools/gardenProbe.py'], {
@@ -98,7 +108,7 @@ try {
   })
   if (packed.status !== 0) throw packed.error || new Error(packed.stderr.toString())
   writeFileSync(process.argv[2] || 'src/court.webp', packed.stdout)
-  console.log('5 × 420 × 150 court atlas', packed.stdout.length, 'bytes')
+  console.log(`${tiles.length} × 420 × 150 court atlas`, packed.stdout.length, 'bytes')
 } finally {
   await browser?.close()
   await server.close()

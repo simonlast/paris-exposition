@@ -105,7 +105,7 @@ test('Gallery · the northern return blocks through-walks and the landing stays 
   }
 })
 
-test('Gallery · walk clear of the piers and the three remaining corner towers', () => {
+test('Gallery · both arcade ends open between the piers and the eastern edge stays clear', () => {
   // Eye-height contacts on both flanks and at the far end of plot 50.
   for (const [x, z] of [
     [58.41, 138.9],
@@ -113,14 +113,17 @@ test('Gallery · walk clear of the piers and the three remaining corner towers',
     [68.1, 129.9], // within the walking buffer of an eastern pier
     [62.8, 236.1],
     [68.1, 113.8],
-    [57.91, 232.1],
+    [56.8, 229.25],
     [68.1, 233.6],
   ])
     assert.ok(!walkable(x, z), `inside the gallery at ${x}, ${z}`)
 
+  // Formerly blocked by the generic southwest tower. The reconstructed
+  // southern opening leads through to the continuous arcade aisle.
+  assert.ok(walkable(57.91, 232.1))
   for (let z = 101; z <= 237; z += 0.1) {
     assert.ok(walkable(68.7, z))
-    if (z > 133.6) assert.ok(walkable(57.37, z))
+    if (z > 133.6 && z < 196.1) assert.ok(walkable(57.37, z))
   }
   for (let x = 57.37; x < 68.7; x += 0.1) assert.ok(walkable(x, 236.7))
 })

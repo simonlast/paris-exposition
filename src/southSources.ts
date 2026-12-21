@@ -2,6 +2,40 @@ import type { Target } from './future'
 
 export const southSources: Target[] = [
   {
+    id: 'A47095',
+    title: 'La Maîtrise · South return',
+    kind: 'Period photograph',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_Lafayette_-_Pavillon_La_Ma%C3%AEtrise_-_A47095.jpg',
+    credit: 'Auguste Léon, 24 September 1925 · Musée départemental Albert-Kahn',
+    locator: 'A47095 · September view from the south',
+    question:
+      'Check the return stair and the end of the shopping gallery. How far apart are the last two piers?',
+    related: 'A45587S',
+    preview: 'photos/A47095.jpg',
+    full: 'photos/full/A47095.jpg',
+    size: '2560 × 1900',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    id: 'A45532S',
+    title: 'La Maîtrise · Pergola from the gallery',
+    kind: 'Period photograph',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Galeries_Lafayette%2C_dit_pavillon_de_la_Ma%C3%AEtrise_-_A45532S.jpg',
+    credit: 'Auguste Léon, 18 June 1925 · Musée départemental Albert-Kahn',
+    locator: 'A45532S · Northern windows from the landing',
+    question:
+      'Compare the planted balcony and urns from across the steps. Which of the four upper lights clear the parapet?',
+    related: 'A45587S',
+    preview: 'photos/A45532S.jpg',
+    full: 'photos/full/A45532S.jpg',
+    size: '2560 × 1900',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
     id: 'A45590',
     title: 'Place Clichy · Windows and west terrace',
     kind: 'Period photograph',

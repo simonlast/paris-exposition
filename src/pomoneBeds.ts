@@ -2,9 +2,10 @@ import { setSmoothNormals } from './geometry/mold.ts'
 import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
-import { pomoneArcade, pomoneSteps } from './model.ts'
+import { packNormals } from './geometry/packing.ts'
+import { pomoneArcade, maitriseArcade, pomoneSteps } from './model.ts'
 
-const { x, first, scale, datum, probe } = pomoneArcade
+const { x, first, scale, datum } = pomoneArcade
 const pitch = pomoneArcade.pitch / scale,
   recess = pomoneArcade.recess / scale
 const { width, center, north, south } = pomoneSteps
@@ -15,6 +16,7 @@ function ornament(pos: number[], colors: number[], idx: number[]) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   setSmoothNormals(g)
+  packNormals(g)
   return g
 }
 
@@ -694,51 +696,61 @@ function capitals() {
 }
 
 function gallery(scene: T.Scene, court: T.Texture) {
-  const frame = new T.Group()
-  frame.position.set(x, datum, first)
-  frame.scale.setScalar(scale)
-  frame.rotation.y = -Math.PI / 2
-  frame.name = 'Gallery'
-  const ring = new T.InstancedMesh(
-    wreaths(),
-    new T.MeshStandardMaterial({ roughness: 0.57, metalness: 0.28, vertexColors: true }),
-    6,
-  )
-  // Preserve hot ridges on exposed metal, while the darker grooves
-  // and underlying wire have a softer, broader highlight.
-  ring.material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <metalnessmap_fragment>',
-      `
+  // Cadé's arcade appears at both ends of the garden. Keep the
+  // openings and lighting independent. Share the costly carved profiles.
+  const swags = wreaths(),
+    sprays = capitals()
+  const total = pomoneArcade.bays + maitriseArcade.bays
+  for (const site of [pomoneArcade, maitriseArcade]) {
+    const { first, bays, probe, x, datum, scale } = site
+    const returned = site === pomoneArcade
+    const offset = returned ? 0 : pomoneArcade.bays
+    const frame = new T.Group()
+    frame.position.set(x, datum, first)
+    frame.scale.setScalar(scale)
+    frame.rotation.y = -Math.PI / 2
+    frame.name = returned ? 'Gallery' : 'Gallery · south'
+    const ring = new T.InstancedMesh(
+      swags,
+      new T.MeshStandardMaterial({ roughness: 0.57, metalness: 0.28, vertexColors: true }),
+      bays + Number(returned),
+    )
+    // Preserve hot ridges on exposed metal, while the darker grooves
+    // and underlying wire have a softer, broader highlight.
+    ring.material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <metalnessmap_fragment>',
+        `
       #include <metalnessmap_fragment>
       float burnish=smoothstep(.23,.6,diffuseColor.r);
       metalnessFactor=.18+.23*burnish;
       roughnessFactor=.635-.147*burnish;
     `,
-    )
-  }
-  const glass = new T.MeshStandardMaterial({ roughness: 0.224, metalness: 0.093, color: 0x4e4b46 })
-  glass.onBeforeCompile = (s) => {
-    s.uniforms.court = { value: court }
-    s.vertexShader =
-      'varying vec3 port;\n' +
-      s.vertexShader.replace(
-        '#include <project_vertex>',
-        `
+      )
+    }
+    const glass = new T.MeshStandardMaterial({ roughness: 0.224, metalness: 0.093, color: 0x4e4b46 })
+    glass.customProgramCacheKey = () => 'garden-gallery-' + offset
+    glass.onBeforeCompile = (s) => {
+      s.uniforms.court = { value: court }
+      s.vertexShader =
+        'varying vec3 port;\n' +
+        s.vertexShader.replace(
+          '#include <project_vertex>',
+          `
       port=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
       #include <project_vertex>
     `,
-      )
-    s.fragmentShader =
-      `varying vec3 port;
+        )
+      s.fragmentShader =
+        `varying vec3 port;
     uniform sampler2D court;
     vec2 fromCourt(vec3 v){
       return vec2(-v.z/2.8,v.y)*(.5/max(.01,-v.x))+.5;
     }
     ` + s.fragmentShader
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
     // Back-project the reflection through the actual piers and canopy lip.
     float depth=port.x-${x};
@@ -750,7 +762,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
     float post=${scale}*(.355+abs(ray.z)*.315*span/depth);
     float view=smoothstep(post-footprint,post+footprint,lateral);
     view*=smoothstep(-footprint,footprint,${4.19 * scale + datum}-at.y);
-    view*=smoothstep(-footprint,footprint,at.y-.634);
+    view*=smoothstep(-footprint,footprint,at.y-${returned ? 0.634 : 0.8});
     // First locate the coarse depth at the reflected sight line. Use it
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
@@ -758,12 +770,13 @@ function gallery(scene: T.Scene, court: T.Texture) {
     vec3 offset=port-vec3(${probe[0]},${probe[1]},${first}+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
+    i+=${offset}.;
     vec2 lo=vec2(.02,i+.045),hi=vec2(.98,i+.955);
-    float field=textureLod(court,clamp(coarse+vec2(0.,i),lo,hi)/vec2(1.,5.),3.).a;
+    float field=textureLod(court,clamp(coarse+vec2(0.,i),lo,hi)/vec2(1.,${total}.),3.).a;
     float range=clamp(10.*field/max(.01,1.-field),14.,30.);
     vec2 st=fromCourt(offset+slope*(offset.x+range));
     view*=1.-smoothstep(.424,.494,max(abs(st.x-.5),abs(st.y-.5)));
-    vec2 uv=clamp(st+vec2(0.,i),lo,hi)/vec2(1.,5.);
+    vec2 uv=clamp(st+vec2(0.,i),lo,hi)/vec2(1.,${total}.);
     vec3 returned=textureLod(court,uv,clamp(log2(max(.1,length(fwidth(st)*vec2(420.,150.)))),0.,2.)).rgb;
     // Invert the square-root encoding and allow 0.18 EV of exposure.
     returned=2.27*returned*returned;
@@ -781,41 +794,44 @@ function gallery(scene: T.Scene, court: T.Texture) {
     outgoingLight=backing+reflectedLight.directDiffuse+reflectedLight.directSpecular+reflected;
     #include <opaque_fragment>
    `,
-    )
-  }
-  const windows = new T.InstancedMesh(new T.PlaneGeometry(1, 2.618), glass, 20)
-  const m = new T.Matrix4()
-  for (let i = 0; i < 5; i++) {
-    ring.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
-    for (let j = 0; j < 4; j++) {
-      windows.setMatrixAt(
-        4 * i + j,
-        m
-          .makeRotationY(0.007 * Math.cos(i * 4 + j * 1.714))
-          .scale(new T.Vector3(j === 0 || j === 3 ? 1.16 : 0.56, 1, 1))
-          .setPosition((i + 0.5) * pitch + [-1.2, -0.3, 0.3, 1.2][j], 2.404, -recess + 0.128),
       )
-      windows.setColorAt(4 * i + j, new T.Color().setScalar(j === 1 || j === 2 ? 0.148 : 0.91))
     }
+    const windows = new T.InstancedMesh(new T.PlaneGeometry(1, 2.618), glass, 4 * bays)
+    const m = new T.Matrix4()
+    for (let i = 0; i < bays; i++) {
+      ring.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
+      for (let j = 0; j < 4; j++) {
+        windows.setMatrixAt(
+          4 * i + j,
+          m
+            .makeRotationY(0.007 * Math.cos(i * 4 + j * 1.714))
+            .scale(new T.Vector3(j === 0 || j === 3 ? 1.16 : 0.56, 1, 1))
+            .setPosition((i + 0.5) * pitch + [-1.2, -0.3, 0.3, 1.2][j], 2.404, -recess + 0.128),
+        )
+        windows.setColorAt(4 * i + j, new T.Color().setScalar(j === 1 || j === 2 ? 0.148 : 0.91))
+      }
+    }
+    const corner = (pomoneArcade.start - first) / scale + 0.326
+    const turn = (x - pomoneArcade.turn) / scale
+    if (returned)
+      ring.setMatrixAt(bays, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn - pitch))
+    staticBatches()(ring)
+    for (const mesh of [ring, windows]) {
+      mesh.userData.customFinish = true
+      mesh.receiveShadow = true
+      frame.add(mesh)
+    }
+    const flowers = new T.InstancedMesh(sprays, ring.material, bays + 1 + Number(returned))
+    for (let i = 0; i <= bays; i++) flowers.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
+    if (returned)
+      flowers.setMatrixAt(bays + 1, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn))
+    flowers.name = frame.name + ' · carved capitals'
+    staticBatches()(flowers)
+    flowers.userData.customFinish = true
+    flowers.castShadow = flowers.receiveShadow = true
+    frame.add(flowers)
+    scene.add(frame)
   }
-  const corner = (pomoneArcade.start - first) / scale + 0.326
-  const turn = (x - pomoneArcade.turn) / scale
-  ring.setMatrixAt(5, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn - pitch))
-  staticBatches()(ring)
-  for (const mesh of [ring, windows]) {
-    mesh.userData.customFinish = true
-    mesh.receiveShadow = true
-    frame.add(mesh)
-  }
-  const flowers = new T.InstancedMesh(capitals(), ring.material, 7)
-  for (let i = 0; i <= 5; i++) flowers.setMatrixAt(i, m.makeTranslation(i * pitch, 0, 0))
-  flowers.setMatrixAt(6, m.makeRotationY(-Math.PI / 2).setPosition(corner, 0, turn))
-  flowers.name = 'Gallery · carved capitals'
-  staticBatches()(flowers)
-  flowers.userData.customFinish = true
-  flowers.castShadow = flowers.receiveShadow = true
-  frame.add(flowers)
-  scene.add(frame)
 }
 
 // A45587S resolves the colour and size of the flower heads.

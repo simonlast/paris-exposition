@@ -1,6 +1,7 @@
 import { survey as amours } from './amoursSurvey.ts'
 import { survey as north } from './northSurvey.ts'
 import { groundHeight } from './model.ts'
+import { survey as maitrise } from './maitriseSurvey.ts'
 import { survey as clichy } from './clichySurvey.ts'
 import { survey as south } from './southSurvey.ts'
 import type { Match } from './matches.ts'
@@ -64,6 +65,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   ...south,
   ...clichy,
+  ...maitrise,
   ...amours,
   {
     ...mayQuay,

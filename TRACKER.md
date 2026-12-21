@@ -49,6 +49,15 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [ ] Resolve the lamp offset and tenant location with independent evidence. Review the textiles and small lettering at arm’s length.
 - [ ] Refine the terrace displays, garden sculpture and background beyond the gallery, then check the reverse angle A45571X.
 
+### M92 · [La Maîtrise and the south gallery](research/reviews/M92.md)
+
+- [x] Add an independently positioned garden view and hold two different angles for validation. Fit the hall to the floor plans, reach all three entrances on foot and connect six more shop bays.
+- [x] Reuse the northern gallery's full carved profiles. Bake six new reflections and test the eleven openings and new furniture in motion.
+- [x] Record the 40 numbered locations on [the official plans](research/atlas/plan-v.md). Dumas is confirmed at ES4. Its lamp offset remains open.
+- [ ] Resolve the 44–64 px offset of the southern piers on A47095. Refine the pergolas, planted island, statue and displays. Check the lighting reversal at both urns.
+- [ ] Resolve L’Acropole at ES1 and register its river-side neighbour. Compare the paired 7 and 9 opening to the Maciet plate before fitting the pier. Check WN4 against the Rustica attribution.
+- [ ] Extend into the [Studium and Sweden](research/atlas/queue.md) or [Japan](research/atlas/japan.md) with distinct views across both banks.
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.

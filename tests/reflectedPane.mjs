@@ -64,17 +64,25 @@ export async function checkPane(page) {
         const view = { ...p.view, x: p.view.x + 0.0006 }
         return delta(along[5 * i], sample({ ...p, view }))
       })
-    const returned = delta(first, sample(near))
+    // The first arc moves the cached sun from cell 10 to cell 9.
+    // Measure that handoff too, then demand an identical round trip
+    // while the arc and the near pose share the same shadow texels.
+    const settled = sample(near)
+    const handoff = delta(first, settled)
+    for (const p of arc) sample(p)
+    const returned = delta(settled, sample(near))
     return {
       points: changes.length,
       step95: changes[Math.floor(0.95 * changes.length)],
       peak: Math.max(...changes),
       micro: Math.max(...micro),
       wind: drift.reduce((a, b) => a + b) / drift.length,
+      handoff: Math.max(...handoff),
       returned: Math.max(...returned),
     }
   }, paneRoute())
   console.log('Dining reflection', stats)
+  assert.ok(stats.handoff < 1, 'Visible jump across cached shadow regions')
   assert.equal(stats.returned, 0)
   assert.ok(stats.wind > 0.3, 'Sky did not move in glass')
   assert.ok(stats.micro < 4, 'Unstable submillimetre reflection')

@@ -10,7 +10,7 @@ const chartes =
 export type Target = {
   id: string
   title: string
-  kind: 'Period photograph' | 'Later detail'
+  kind: 'Period photograph' | 'Later detail' | 'Exhibition plan'
   credit: string
   source: string
   locator: string
@@ -259,9 +259,9 @@ export const future: Target[] = [
     credit: 'Roger Dumas · Musée départemental Albert-Kahn · 22 June 1925',
     source:
       'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Galeries_Lafayette%2C_dit_Pavillon_La_Ma%C3%AEtrise_et_galerie_des_Boutiques_Fran%C3%A7aises_-_A45572S.jpg',
-    locator: 'A45572S · x866–911, y1142–1278',
+    locator: 'A45572S · North windows, shaded terrace and southern end of gallery 50',
     question:
-      'Compare the rows of pale units on red beyond the end pier with the two June views from Pomone. Are these repeated fittings?',
+      'Compare the divided lights and pergola with the gallery stair. Do the red and pale fittings at x866–911 match those near Pomone?',
     related: 'A45587S',
     preview: './photos/A45572S.jpg',
     full: './photos/full/A45572S.jpg',

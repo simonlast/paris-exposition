@@ -46,7 +46,13 @@ const bankRoutes = [
   ['clockWalk', '0,-22.15,-184,1.62,180,13,0', 'w', 0],
   ['lambert', '0,8.75,165,1.62,0,-4,0', 'w', 0],
 ]
-const suites = { canopy: treeRoutes, cases: caseRoutes, banks: bankRoutes }
+const districtRoutes = [
+  ['dumas', '1,5.68,17.4,1.62,90,-4,0', 'd', 0],
+  ['clichy', '0,35.8,169,1.62,0,3,0', 'w', 0],
+  ['southSteps', '0,39,208.1,1.62,90,5,0', 'w', 0],
+  ['southArcade', '0,58.45,201,1.62,180,0,0', 'w', 0],
+]
+const suites = { canopy: treeRoutes, cases: caseRoutes, banks: bankRoutes, district: districtRoutes }
 const selected = Object.entries(suites).find(
   ([suite, rows]) => route === suite || rows.some(([name]) => name === route),
 )
@@ -276,6 +282,11 @@ try {
         else assert.ok(distance > 1, name + ' stalled along route')
         const yawDelta = finalPose[3] - Number(pose.split(',')[4])
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
+        if (districtRoutes.some(([id]) => id === name)) {
+          assert.ok(distance >= 16.5 && distance < 17.3, name + ' incomplete route')
+          if (name === 'southSteps' || name === 'southArcade')
+            assert.equal(groundHeight(finalPose[0], finalPose[1]), 0.8)
+        }
         if (name === 'diagonal')
           assert.ok(distance >= 16.5 && distance < 17.3, 'Incomplete diagonal departure')
         if (name === 'pomoneClimb' || name === 'pomoneDescend') {

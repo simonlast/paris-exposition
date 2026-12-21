@@ -6,7 +6,7 @@ An explorable exterior study of the Paris decorative arts exhibition. The first 
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
-[Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) has 21 pairs. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) including [Place Clichy](research/reviews/M91.md) each test a particular sightline. A note above the reconstruction identifies the limits of the fit. Both sets use the current 3D scene.
+[Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) has 22 pairs. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) including [Place Clichy](research/reviews/M91.md) and [La Maîtrise](research/reviews/M92.md) each test a particular sightline. A note above the reconstruction identifies the limits of the fit. Both sets use the current 3D scene.
 
 Select a pair to enlarge it. Click a detail to zoom, then drag to pan the two sides together. Arrow keys change pairs and 0 resets the zoom. Use **Go to view** to walk from a camera station. Above the ground or over water, **Fly to view** keeps the camera in flight. In the world, hover over a glowing point to preview the original. Click it or press Enter to compare the scene. H hides the points with the rest of the interface.
 
@@ -106,6 +106,6 @@ For the full desktop and touch checks, hardware profiling and comparison sheets,
 
 ### Checking the links sent for review
 
-After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then walks or flies from that position on desktop and touch. It writes screenshots and the 21 desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
+After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then walks or flies from that position on desktop and touch. It writes screenshots and the 22 desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
 
 Wait until deployment completes before requesting a new version URL. A CDN can cache the previous entry page even under a new query. Use the exact URL written by the check, including the explicit `index.html` path. The build key identifies the capture, it does not pin a deployment.

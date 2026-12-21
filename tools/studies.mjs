@@ -1,3 +1,4 @@
+import { validation as maitrise } from '../src/maitriseSurvey.ts'
 import { mayQuay, belgianAvenue } from '../src/survey.ts'
 export { mayQuay, belgianAvenue }
 // Detail studies can share a provisional survey camera without adding a graded view.
@@ -128,4 +129,15 @@ studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
 studyMeasurements.push([dumas.id, 'shop', 2000, 1734, 0, 0, 2000, 1734, 1])
 studyMeasurements.push([clichySouth.id, 'gallery', 2560, 1900, 0, 0, 2560, 1900, 1])
-export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst, tetard, dumas, clichySouth]
+for (const lens of maitrise)
+  studyMeasurements.push([lens.id, 'pavilion', 2560, 1900, 0, 0, 2560, 1900, 1])
+export const measurementLenses = [
+  ...maitrise,
+  mayQuay,
+  pleyel,
+  eastQuay,
+  herbst,
+  tetard,
+  dumas,
+  clichySouth,
+]

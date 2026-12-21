@@ -8,6 +8,9 @@ const alphabet: Record<string, string> = {
   C: '97 79 39 18 06 03 11 30 70 92',
   D: '00 09 59 88 96 93 81 50 00',
   E: '99 09 00 90/05 75',
+  F: '00 09 99/05 75',
+  G: '98 69 39 18 06 03 11 30 60 91 94 54',
+  X: '09 90/00 99',
   H: '00 09/05 95/90 99',
   I: '50 59',
   L: '09 00 90',
@@ -24,7 +27,7 @@ const alphabet: Record<string, string> = {
   '.': '59 58/51 50',
 }
 type Point = [number, number]
-export function inscription(face: 'corner' | 'front' | 'east' | 'west') {
+export function script() {
   const vertices: number[] = [],
     indices: number[] = []
   function strip(points: Point[], thick: number, lift: number) {
@@ -98,6 +101,17 @@ export function inscription(face: 'corner' | 'front' | 'east' | 'west') {
       x += cell * spacing(ch)
     }
   }
+  function geometry() {
+    const g = new BufferGeometry()
+    g.setAttribute('position', new Float32BufferAttribute(vertices, 3))
+    g.setIndex(indices)
+    g.computeVertexNormals()
+    return g
+  }
+  return { strip, text, geometry }
+}
+export function inscription(face: 'corner' | 'front' | 'east' | 'west') {
+  const { strip, text, geometry } = script()
   if (face === 'west') {
     function arc(r: number, s: number, t: number, cx = 0, cy = 0) {
       strip(
@@ -130,9 +144,5 @@ export function inscription(face: 'corner' | 'front' | 'east' | 'west') {
         : ["I.I TAPIS D'ORIENT I.I", 'I.I.I AMEUBLEMENT I.I.I', 'LA MAISON DES TAPIS']
     words.forEach((line, i) => text(line, 1.036 - i * 0.463, 2.922, 0.393, 0.019))
   }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(vertices, 3))
-  g.setIndex(indices)
-  g.computeVertexNormals()
-  return g
+  return geometry()
 }

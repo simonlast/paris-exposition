@@ -2,6 +2,27 @@ import type { Target } from './future.ts'
 
 export const bridgeSources: Target[] = [
   {
+    id: 'CNAM-V-21',
+    title: 'Rue des Boutiques · Exhibitor key',
+    kind: 'Exhibition plan',
+    credit: 'Paul Léon, Rapport général, Plans, 1931 · Cnam',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?GDFOLXAE11/0021',
+    locator: 'Plan V · 23 L’Acropole, 25 Gants Alexandre, 27 Herbst, 29 Paul Dumas',
+    question:
+      'Which shops had separate tenants facing the Seine and the roadway? Compare the key to the numbered plan.',
+    related: 'A47195',
+  },
+  {
+    id: 'CNAM-V-22',
+    title: 'Pont Alexandre III · Numbered storefronts',
+    kind: 'Exhibition plan',
+    credit: 'Paul Léon, Rapport général, Plans, 1931 · Cnam',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?GDFOLXAE11/0022',
+    locator: 'Plan V · South at the top, odd numbers on the east side',
+    question: 'Find 23 opposite Becker. The current view still places L’Acropole north of the crossing.',
+    related: 'A47195',
+  },
+  {
     id: 'MAD-Acropole',
     title: 'L’Acropole and Gants Alexandre',
     kind: 'Period photograph',

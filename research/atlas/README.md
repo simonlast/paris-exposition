@@ -1,5 +1,7 @@
 # Paris in 1925 · scene atlas
 
+[Official street and river concessions](plan-v.md) · [Next cameras at Studium Louvre and Sweden](queue.md) · [Japan](japan.md)
+
 Start with a place. Follow a photograph to the full scan or a study to the measurements. The [catalogue](../../public/data/images.json) records author, date, rights and collection links by accession. Read [image credits and plan registration](../README.md) before reusing an image. Dates below are in 1925. Pixel measurements start in the upper left of the native scan unless a different image is named.
 
 ## Rue des Boutiques

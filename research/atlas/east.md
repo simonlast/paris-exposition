@@ -11,12 +11,12 @@ The east quay in A45530 gives an arched door at N1 and divided glazing and raise
 | From the crossing | Inferred street and quay displays |
 |---|---|
 | N1, N2 | Lamps and tableware, then textile samples |
-| N3 | Existing L’Acropole on the avenue, vessels in the opposite light |
+| N3 | Existing L’Acropole on the avenue pending relocation to S1, vessels in the opposite light |
 | N4, N5, N6 | Luggage, mounted designs, then table and lamps |
 | N7 | Two shallow windows on each side of the block, divided by the existing central pier |
 | S1, S2 | Bound volumes, then ceramic shapes |
 | S3 | Preserve both views through the Herbst room |
-| S4 | [Dumas](dumas.md) trial through both faces. Shop number documented, bay provisional |
+| S4 | [Dumas](dumas.md) trial through both faces. Number and bay confirmed in [Plan V](plan-v.md), station approximate |
 | S5, S6, S7 | Folded and hanging samples, luggage, mounted designs |
 | Seven returns | N from centre outwards after DELZA, table, mounted designs, luggage. S from centre outwards, Tétard, vessels, volumes, lamps |
 

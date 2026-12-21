@@ -22,7 +22,8 @@ import {
   Vector2,
 } from 'three'
 import { beam, box, group, relief, drum } from './kit.ts'
-import { pomoneSteps, pomoneArcade } from './model.ts'
+import { terrace as southernTerrace } from './maitriseGarden.ts'
+import { pomoneSteps, pomoneArcade, maitriseArcade, southSeats, endFixtures } from './model.ts'
 
 // A45587S and A47096S. The approach rises eastward. The stair, vessels
 // and gallery are registered in plan coordinates, independent of the
@@ -218,12 +219,11 @@ function arcadeRoof() {
 
 // The paired pierced grilles have four narrow openings across, five
 // courses down and a broad, tapering ornament above (A45587S, x2470).
-function arcade() {
-  const { x: axis, scale, datum, first } = pomoneArcade
-  const pitch = pomoneArcade.pitch / scale,
-    recess = pomoneArcade.recess / scale,
-    floor = (terrace - datum) / scale,
-    bays = 5
+function arcade(site: typeof pomoneArcade, terrace: number, hasReturn: boolean) {
+  const { x: axis, scale, datum, first, bays } = site
+  const pitch = site.pitch / scale,
+    recess = site.recess / scale,
+    floor = (terrace - datum) / scale
   group(axis, datum, first, 90, () => {
     // Fit the whole measured section, keeping the stair landing at its true level.
     function slab(
@@ -253,7 +253,7 @@ function arcade() {
       )
     }
     const length = pitch * bays,
-      extension = (first - pomoneArcade.start) / scale - 0.36,
+      extension = (first - site.start) / scale - 0.36,
       overhang = 0.31,
       center = (length - extension + overhang) / 2,
       roofLength = length + extension + overhang,
@@ -295,8 +295,8 @@ function arcade() {
       // Keep the surveyed facing and inset the estimated rear. The
       // southern plinth crosses the terrace edge, so seat it on grade.
       const terminal = x === length
-      const foot = terminal ? -datum / scale : terrace
-      const heel = (terminal || returned ? pomoneArcade.endHeel : pomoneArcade.pierHeel) / scale
+      const foot = terminal && hasReturn ? -datum / scale : terrace
+      const heel = (terminal || returned ? site.endHeel : site.pierHeel) / scale
       function course(
         y: number,
         top: number,
@@ -308,7 +308,7 @@ function arcade() {
         slab(x, y, (front - rear) / 2, width, top - y, front + rear, color)
       }
       course(terrace, 4.274, 1.08, 0.315, heel - 0.005, frame)
-      course(foot, 1.014, (2 * pomoneArcade.halfPier) / scale, terminal ? 0.397 : 0.4, heel, 0x292629)
+      course(foot, 1.014, (2 * site.halfPier) / scale, terminal ? 0.397 : 0.4, heel, 0x292629)
       course(1.008, 1.044, 1.28, 0.392, heel - 0.009, 0x3e3839)
       // A47099. Broad, dark projecting cheek and underside below the spray.
       relief('galleryChest', flowerChest, x * scale, 0, 0, scale, scale, scale, 0x322c2c)
@@ -322,29 +322,35 @@ function arcade() {
     }
     // The northern end and returning opening are visible at left in A47152S.
     // Return a bay at right angles. The masonry behind it is estimated.
-    const turn = (pomoneArcade.turn - axis) / scale
-    const depth = (first - pomoneArcade.start) / scale - 0.326
-    group(-depth * scale, 0, -(turn + pitch) * scale, 90, () => {
-      const mid = pitch / 2
-      slab(mid - 0.664, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
-      slab(mid - 0.668, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
-      slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
-      slab(mid, terrace, -0.38, pitch, 0.82, 0.256, frame)
-      // A45587S sees daylight beyond the first pier. Stop the backing
-      // at the last upright and return the soffit and apron to the jamb.
-      const edge = mid + 0.96
-      slab(edge / 2, terrace, -0.526, edge, 3.63, 0.08, 0x211e23)
-      for (const dz of [-0.96, 0, 0.96]) slab(mid + dz, terrace, -0.47, 0.063, 3.64, 0.093, frame)
-      slab(-1.793, terrace, -0.393, 1.24, 5.248, 0.355, frame)
-      slab(mid, 3.46, -0.38, pitch, 0.76, 0.256, frame)
-      slab(0.45, terrace, -0.26, 0.3, 3.64, 0.3, frame)
-      // Close the side of the open light against the full corner pier.
-      slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
-      slab(-1.05, terrace, 0, 2.79, 3.64, 0.62, frame)
-      pier(pitch, true)
-    })
-    slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
-    slab(-0.433, 4.751, 0.371, 0.866, 0.233, 0.07, 0x504d51)
+    if (hasReturn) {
+      const turn = (site.turn - axis) / scale
+      const depth = (first - site.start) / scale - 0.326
+      group(-depth * scale, 0, -(turn + pitch) * scale, 90, () => {
+        const mid = pitch / 2
+        slab(mid - 0.664, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
+        slab(mid - 0.668, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
+        slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
+        slab(mid, terrace, -0.38, pitch, 0.82, 0.256, frame)
+        // A45587S sees daylight beyond the first pier. Stop the backing
+        // at the last upright and return the soffit and apron to the jamb.
+        const edge = mid + 0.96
+        slab(edge / 2, terrace, -0.526, edge, 3.63, 0.08, 0x211e23)
+        for (const dz of [-0.96, 0, 0.96]) slab(mid + dz, terrace, -0.47, 0.063, 3.64, 0.093, frame)
+        slab(-1.793, terrace, -0.393, 1.24, 5.248, 0.355, frame)
+        slab(mid, 3.46, -0.38, pitch, 0.76, 0.256, frame)
+        slab(0.45, terrace, -0.26, 0.3, 3.64, 0.3, frame)
+        // Close the side of the open light against the full corner pier.
+        slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
+        slab(-1.05, terrace, 0, 2.79, 3.64, 0.62, frame)
+        pier(pitch, true)
+      })
+      slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
+      slab(-0.433, 4.751, 0.371, 0.866, 0.233, 0.07, 0x504d51)
+    } else {
+      // The wall at the northern boundary continues into the unsurveyed middle.
+      slab(-extension, terrace, -3.6, 0.38, 5.23, 7.3, frame)
+      slab(length + 0.36, terrace, -3.6, 0.38, 5.23, 7.3, frame)
+    }
     for (let i = 0; i <= bays; i++) {
       const x = i * pitch
       pier(x)
@@ -384,25 +390,69 @@ function arcade() {
   })
 }
 
+// A45572S shows two pale rectangular displays standing proud of the
+// glazing. Retain the dark sides, square foot and brass edge. The pale
+// fields and diagonal of the board are visible but the copy is not.
+function southernDisplay() {
+  const { first, pitch, x, recess } = maitriseArcade
+  const stone = 0xbab1a1,
+    iron = 0x322b28
+  const y = southernTerrace.height
+  for (const i of endFixtures.cases) {
+    const z = first + pitch * i
+    box(x, y, z, 1.06, 0.26, 1.71, stone)
+    group(x + recess - 0.22, y, z - 0.5 * pitch + endFixtures.offset, 90, () => {
+      box(0, 0.58, 0.25, endFixtures.halfWidth * 2, 2.09, 0.48, iron)
+      box(0, 0.64, 0.493, 1.19, 1.965, 0.03, 0x716e68)
+      for (const a of [-1, 1]) {
+        box(a * 0.4, 0.8, -0.075, 0.05, 1.64, 0.22, iron)
+        box(a * 0.615, 0.58, 0.513, 0.036, 2.086, 0.047, 0x998151)
+        box(0, a < 0 ? 0.582 : 2.635, 0.511, 1.245, 0.033, 0.048, 0xad925e)
+      }
+    })
+  }
+  group(endFixtures.board.x, y, endFixtures.board.z, 90, () => {
+    for (const s of [-1, 1]) {
+      beam(0.322 * s, 0, 0.07, 0.29 * s, 1.76, -0.056, 0.047, 0.056, iron)
+      beam(0.322 * s, 0, -0.23, 0.29 * s, 1.3, 0.028, 0.041, 0.044, iron)
+    }
+    box(0, 1.12, 0, 0.866, 1.43, 0.068, 0x998b72)
+    beam(-0.38, 1.19, 0.04, 0.37, 2.45, 0.04, 0.024, 0.015, 0x52463c)
+  })
+  // The red vertical and pale repeated units are distinct from the
+  // pier grilles. Keep the object anonymous.
+  group(endFixtures.post.x, y, endFixtures.post.z, 0, () => {
+    drum(0, 0, 0, 0.108, 1.68, iron)
+    drum(0, 1.678, 0, 0.213, 1.277, 0x532f27)
+    for (let i = 0; i < 10; i++) drum(0, 1.716 + 0.123 * i, 0, 0.222, 0.062, 0xc5b69a)
+    drum(0, 2.944, 0, 0.233, 0.058, iron)
+    drum(0, 3.0, 0, 0.094, 0.104, stone)
+  })
+}
+
 // The profile of the outlying chair resolves the crossed legs and
 // swept back. Slat spacing and pivot hardware remain estimates.
 function foldingChairs() {
   for (const [x, z, bearing] of pomoneSeats)
-    group(x, x > 43 ? terrace : x > 35 && x < 41 ? 0.008 : 0, z, bearing, () => {
-      const iron = 0x4e493d,
-        ash = 0xac8861
-      for (const sign of [-1, 1]) {
-        const a = sign * 0.187
-        beam(a, 0, 0.203, a, 0.442, -0.185, 0.019, 0.022, iron)
-        beam(a, 0.439, -0.184, a, 0.813, -0.251, 0.019, 0.021, iron)
-        beam(a + sign * 0.018, 0, -0.209, a + sign * 0.018, 0.438, 0.191, 0.016, 0.022, iron)
-        box(a, 0.419, 0, 0.025, 0.019, 0.409, iron)
-        box(sign * 0.196, 0.217, 0.01, 0.044, 0.032, 0.032, iron)
-      }
-      for (let i = 0; i < 6; i++) box(0, 0.437, i * 0.069 - 0.173, 0.42, 0.016, 0.059, ash)
-      for (let i = 0; i < 2; i++)
-        box(0, 0.701 + i * 0.064, -0.222 - i * 0.012, 0.416, 0.05, 0.016, ash, 0, -0.178)
-    })
+    foldingChair(x, z, bearing, x > 43 ? terrace : x > 35 && x < 41 ? 0.008 : 0)
+  for (const [x, z, bearing] of southSeats) foldingChair(x, z, bearing, southernTerrace.height)
+}
+function foldingChair(x: number, z: number, bearing: number, y: number) {
+  group(x, y, z, bearing, () => {
+    const iron = 0x4e493d,
+      ash = 0xac8861
+    for (const sign of [-1, 1]) {
+      const a = sign * 0.187
+      beam(a, 0, 0.203, a, 0.442, -0.185, 0.019, 0.022, iron)
+      beam(a, 0.439, -0.184, a, 0.813, -0.251, 0.019, 0.021, iron)
+      beam(a + sign * 0.018, 0, -0.209, a + sign * 0.018, 0.438, 0.191, 0.016, 0.022, iron)
+      box(a, 0.419, 0, 0.025, 0.019, 0.409, iron)
+      box(sign * 0.196, 0.217, 0.01, 0.044, 0.032, 0.032, iron)
+    }
+    for (let i = 0; i < 6; i++) box(0, 0.437, i * 0.069 - 0.173, 0.42, 0.016, 0.059, ash)
+    for (let i = 0; i < 2; i++)
+      box(0, 0.701 + i * 0.064, -0.222 - i * 0.012, 0.416, 0.05, 0.016, ash, 0, -0.178)
+  })
 }
 
 // The two diagonal courses narrow where they meet. A47153S resolves the
@@ -510,8 +560,10 @@ export function pomoneGarden(
   court: Texture,
 ) {
   stair()
-  arcade()
+  arcade(pomoneArcade, terrace, true)
+  arcade(maitriseArcade, southernTerrace.height, false)
   arcadeRoof()
+  southernDisplay()
   forecourtFurniture()
   const bed = pomoneReturn
   group(bed.x, 0, bed.z, 135, () => {
