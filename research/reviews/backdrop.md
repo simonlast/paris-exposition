@@ -31,11 +31,15 @@ Stream G of [REALISM.md](../../REALISM.md). Before views are M95 (8cb536c).
 | --- | --- |
 | [751](../../public/photos/full/751.jpg), 21 April 1925 | Registered view. Dark reflection under the arch, short broken ripples and the far bank agree. |
 | [A73764X](../../public/photos/full/A73764X.jpg) | Registered view. Sets the water colour. |
-| [A73765X](../../public/photos/full/A73765X.jpg), 12 May 1925 | Upright streaks in the far water, dark Grand Palais roof. No registered camera. |
+| [A73765X](../../public/photos/full/A73765X.jpg), 12 May 1925 | Upright streaks in the far water. On the Grand Palais: dark brown-grey glass in lapped courses, pale ribs in pairs, the outline of the lantern, and a bronze chariot group on the corner nearest the bridge. No registered camera. |
 | [696](../../public/photos/full/696.jpg), postcard | Left-bank roofs and walls print well below the pavilions, and the Invalides dome is darker than the sky. House fronts and zinc were darkened and the gilding dulled to follow it. The print has no tonal reference, so the amount is a judgement. |
 | [750](../../public/photos/full/750.jpg), 21 April 1925 | Hazy day. The Eiffel Tower is a faint outline, much fainter than here in clear weather. |
 
-Postcard 696 also shows a denser belt of trees south of the bridge than the scene has.
+![A73765X beside the rebuilt roof](backdrop/palais-A73765X.jpg)
+
+The scene had four chariot groups. There are two, both by Georges Récipon on the avenue front ([Grand Palais](https://en.wikipedia.org/wiki/Grand_Palais)). Their size and the poses of the horses and figures are judged by eye from the plate.
+
+The backdrop rows now use the site's distant chestnuts and elms, darkened to the tone of postcard 696.
 
 ## What is and is not evidence
 
@@ -43,8 +47,7 @@ The street plan, individual houses, tree positions and hill profile are interpre
 
 ## Open
 
-- Frame time on the M5 has not been measured. Against main at 8af708a, in software rendering at 1280 × 720, median frame time was within about 1% on the bridge walk, 17 to 24% higher looking down the river and 2 to 41% higher low over the water, where repeat runs varied widely. The bridge walk goes from 2.69 to 3.15 million triangles and 426 to 460 draws. The heaviest view tested, high over the bridge, goes from 6.68 to 7.32 million.
-- M94 logged GPU p95 of 9.95 to 14.77 ms per walking route on the M5. Those increases would stay inside 33 ms if they carry over, which software timing cannot prove. To cut further, reduce the five facets in `river.ts` first, then the 110 m near-house radius in `city.ts`.
-- The geometry storage limit rises from 64 to 70 MB for the city and monuments.
+- Frame time on the M5 has not been measured. `npm run perf:check -- --all` passes with the Grand Palais and tree changes against a0c8602. The largest estimated increase is 1.1 ms, at the Redfern shop, and the highest estimate is 22.9 ms.
+- To cut cost further, reduce the five facets in `river.ts` first, then the 110 m near-house radius in `city.ts`.
 - The mirror is still limited to 640 × 384 in `world.ts`.
-- Statues on the Grand Palais and Invalides are plain silhouettes. They do not hold up in close flight.
+- Rooftop statues share two poses. Individual sculptures are not modelled.
