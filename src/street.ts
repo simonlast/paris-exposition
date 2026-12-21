@@ -46,7 +46,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       mat: T.Material
       matrix: T.Matrix4[]
       colors: T.Color[]
-      support?: { frame: T.Matrix4; wall: T.Box3 }
+      support?: { frame: T.Matrix4; wall: T.Box3; bounds?: T.Box3 }
       cut?: readonly [number, number]
     }
   >()
@@ -97,7 +97,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       mesh.receiveShadow = true
       mesh.castShadow = !mat.transparent && shape !== bead
       scene.add(mesh)
-      if (support) registerBacking(mesh, support.frame, support.wall)
+      if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
       if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)
     }
   }
@@ -113,6 +113,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     scale?: T.Vector3,
     cut?: readonly [number, number],
     wall?: T.Box3,
+    bounds?: T.Box3,
   ) {
     const matrix = new T.Matrix4().makeTranslation(x, y, z)
     if (scale) matrix.scale(scale)
@@ -123,7 +124,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       matrix: [matrix],
       colors: [new T.Color(c)],
       cut,
-      support: wall ? { frame: base.clone(), wall } : undefined,
+      support: wall ? { frame: base.clone(), wall, bounds } : undefined,
     })
   }
   return { at, put, panelAt, flush }
@@ -200,6 +201,18 @@ const westCuts = [
   [34, 226],
   [18, 164],
 ] as const
+// Both index levels stop at the same horizontal edge rows. A cut cast
+// can be wholly supported even when the unused grid extends below the wall.
+panel.computeBoundingBox()
+// Allow for the normalized Int16 depth offset at the coarse endpoint.
+const fullBounds = panel.boundingBox!.clone().expandByScalar(0.0001)
+const westBounds = westCuts.map(([top, bottom]) => {
+  const box = panel.boundingBox!.clone()
+  const stride = panel.parameters.widthSegments + 1
+  box.min.y = panel.attributes.position.getY(bottom * stride)
+  box.max.y = panel.attributes.position.getY(top * stride)
+  return box.expandByScalar(0.0001)
+})
 // Close the trimmed edges against the wall. Use the actual section
 // along the cut, including the low troughs under the double arc.
 function returnEdge(y: number, top: boolean) {
@@ -408,12 +421,24 @@ function block(
       const cut = side < 0 ? westCuts[pair] : undefined
       const y =
         5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
-      // Inscribe a rectangle in the uncut field between the lower
-      // horizontal edge and the lowest point of the upper arc.
-      const backing = !cut
-        ? new T.Box3(new T.Vector3(-2.85, 3.79, -depth), new T.Vector3(2.85, 6.09, -0.003))
-        : undefined
-      b.panelAt(panel, m.fold, ivory, dx, y, 0.003, castSize, cut, backing)
+      // The lower edge of the support stays level. Its arc falls
+      // with the row. The double western bay has a different support.
+      const backing =
+        side < 0 && sign > 0 && pair === 0
+          ? undefined
+          : new T.Box3(new T.Vector3(-2.85, 3.79, -depth), new T.Vector3(2.85, 6.09 - fall, -0.003))
+      b.panelAt(
+        panel,
+        m.fold,
+        ivory,
+        dx,
+        y,
+        0.003,
+        castSize,
+        cut,
+        backing,
+        cut ? westBounds[pair] : fullBounds,
+      )
       if (cut) {
         put(upperReturns[pair], stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)
         if (pair === 1) put(lowerReturn, stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)

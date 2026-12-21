@@ -21,6 +21,9 @@ const rounded = (row) =>
   )
 const machine = soak || sweep || process.argv[2] === '--m5'
 const route = soak ? 'orbit' : process.argv[machine ? 3 : 2]
+// Opt in to the same sight line with the opposite physical traversal. Keep
+// the ordinary sweep unchanged. Save positions for tools/shadowPacing.mjs.
+const avenueReturn = process.argv[2] === '--m5' && route === 'avenueReturn'
 const emulated = machine ? { width: 1440, height: 932 } : { width: 1512, height: 982 }
 const server = process.env.SITE_URL
   ? null
@@ -52,6 +55,7 @@ try {
             ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
             ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
             ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+            ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
             ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
             ['river', '0,-103,10,7,92,-8,1', 'w', 190],
             ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
@@ -68,7 +72,7 @@ try {
       await page.addInitScript(installProbe, {
         mode: 'whole',
         walkPixels: pixels || undefined,
-        capturePose: soak,
+        capturePose: soak || avenueReturn || (machine && route === 'avenue'),
       })
       await page.addInitScript(() => {
         const gl = WebGL2RenderingContext.prototype
@@ -239,6 +243,11 @@ try {
         if (turn) assert.ok(Math.abs(((yawDelta + 540) % 360) - 180) > 5, name + ' did not turn')
         if (name === 'diagonal')
           assert.ok(distance >= 16.5 && distance < 17.3, 'Incomplete diagonal departure')
+        if (avenueReturn)
+          assert.ok(
+            Math.abs(finalPose[0]) < 0.01 && Math.abs(finalPose[1] - 21) < 0.3,
+            'Did not back up the avenue to the original starting point',
+          )
       }
       const gaps = f.slice(1).map((p, i) => p.time - f[i].time)
       const timing = summary(gaps)

@@ -2,7 +2,7 @@ import { branchGeometry } from './treeGeometry.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, relief, both } from './kit.ts'
 import { berth, type Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
@@ -471,11 +471,116 @@ function archedCabin(y: number) {
   }
 }
 
+// A73765X x1009–1184. Raised moulding and the inset stepped opening
+// below it share a shoulder. Only the backs buried in the cabin are omitted.
+function delicesSkin(deck: number) {
+  // Flat surface selector for the painted field, moulding, metal and glass.
+  const points: number[] = [],
+    normals: number[] = [],
+    surface: number[] = [],
+    indices: number[] = []
+  function part(g: T.BufferGeometry, kind: number, x: number, y: number, z: number, side: number) {
+    const offset = points.length / 3
+    const { position: p, normal: n } = g.attributes
+    for (let i = 0; i < p.count; i++) {
+      points.push(x + side * p.getX(i), y + p.getY(i), side * (z + p.getZ(i)))
+      normals.push(side * n.getX(i), n.getY(i), side * n.getZ(i))
+      surface.push(kind)
+    }
+    for (let i = 0; i < (g.index?.count ?? p.count); i++) indices.push(offset + (g.index?.getX(i) ?? i))
+  }
+  // Extrude a continuous section from left to right, then across the head.
+  function cut(outline: number[][], depth: number) {
+    const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
+    const solid = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
+    const { position, normal } = solid.attributes
+    const index: number[] = []
+    for (let i = 0; i < position.count; i += 3) {
+      if (
+        normal.getZ(i) < -0.99 ||
+        (Math.abs(normal.getY(i)) > 0.99 && (position.getY(i) < 0.6 || position.getY(i) > 2.4))
+      )
+        continue
+      if (Math.abs(normal.getX(i)) > 0.99 && Math.abs(position.getX(i)) > 0.999) continue
+      index.push(i, i + 1, i + 2)
+    }
+    solid.deleteAttribute('uv')
+    return mergeVertices(solid.setIndex(index))
+  }
+  const back = cut(
+    [
+      [-1, 0.58],
+      [-1, deck - deckThickness],
+      [1, deck - deckThickness],
+      [1, 0.58],
+      [0.56, 0.58],
+      [0.56, 1.8],
+      [0.45, 1.8],
+      [0.45, 1.905],
+      [-0.45, 1.905],
+      [-0.45, 1.8],
+      [-0.56, 1.8],
+      [-0.56, 0.58],
+    ],
+    0.22,
+  )
+  const rim = cut(
+    [
+      [-0.65, 0.56],
+      [-0.65, 1.88],
+      [-0.54, 1.88],
+      [-0.54, 1.985],
+      [0.54, 1.985],
+      [0.54, 1.88],
+      [0.65, 1.88],
+      [0.65, 0.56],
+      [0.56, 0.56],
+      [0.56, 1.8],
+      [0.45, 1.8],
+      [0.45, 1.905],
+      [-0.45, 1.905],
+      [-0.45, 1.8],
+      [-0.56, 1.8],
+      [-0.56, 0.56],
+    ],
+    0.073,
+  )
+  // Both edges enter the red skin. The dark glass meets the inside return.
+  const ring = new T.LatheGeometry(
+    [
+      new T.Vector2(0.197, -0.006),
+      new T.Vector2(0.193, 0.025),
+      new T.Vector2(0.158, 0.034),
+      new T.Vector2(0.151, -0.006),
+    ],
+    14,
+  ).rotateX(Math.PI / 2)
+  const port = new T.CircleGeometry(0.164, 14)
+  for (const side of both) {
+    for (let x = -14; x < 5; x += 2) {
+      part(back, 0, x, 0, 2.26, side)
+      part(rim, 1, x, 0, 2.48, side)
+    }
+    for (let x = 6; x < 15; x += 2) {
+      part(ring, 2, x, 1.53, 2.48, side)
+      part(port, 3, x, 1.53, 2.493, side)
+    }
+    const edge = side > 0 ? 13.71 : 15
+    part(new T.BoxGeometry(edge + 14.95, 0.296, 0.32), 0, (edge - 14.95) / 2, deck + 0.102, 2.51, side)
+  }
+  const g = new T.BufferGeometry()
+  g.name = 'Délices paint'
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setAttribute('finish', new T.Uint8BufferAttribute(surface, 1))
+  return g.setIndex(indices)
+}
+
 const deckThickness = 0.15
 function framedCabin(left: number, right: number, y: number, blue: boolean) {
   const paint = blue ? navy : wine
   const n = blue ? 7 : 10
-  const width = blue ? 1.47 : 1.24
+  const width = blue ? 1.47 : 1.12
   // At the stairhead both A45420S and PC26 show a full-height dark
   // recess under the edge of the landing. Keep the far end closed, since
   // neither view resolves the interior or establishes a through route.
@@ -486,26 +591,34 @@ function framedCabin(left: number, right: number, y: number, blue: boolean) {
   if (blue) {
     box(right - gap / 2, 0.58, 0, gap, y - 0.58 - deckThickness, 3.56, 0x262b30)
     box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.955, navy)
-  }
-  for (const x of [left, right]) box(x, 0.5, 0, 0.09, y - 0.61, blue && x === right ? 2.56 : 4.96, paint)
+    box(left, 0.5, 0, 0.09, y - 0.61, 4.96, paint)
+    box(right, 0.5, 0, 0.09, y - 0.61, 2.56, paint)
+  } else box(left - 0.045, 0.5, 0, 0.09, y - 0.65, 4.96, paint)
   for (const s of both) {
     const z = s * 2.37
+    const top = blue ? y - 0.54 : 1.905
+    if (blue) {
+      // One lintel and continuous webs between openings, half at each end.
+      box(left + span / 2, top, z, span, 0.43, 0.22, paint)
+      const web = pitch - width
+      for (let j = 0; j <= n; j++) {
+        const end = j === 0 || j === n
+        const x = left + j * pitch + (j === 0 ? web / 4 : j === n ? -web / 4 : 0)
+        box(x, 0.58, z, end ? web / 2 : web, top - 0.58, 0.22, paint)
+      }
+    }
     for (let j = 0; j < n; j++) {
       const x = left + (j + 0.5) * pitch
-      const top = y - 0.54
-      box(x, top, z, pitch, 0.43, 0.22, paint)
-      for (const i of both) {
-        box(x + (i * (pitch + width)) / 4, 0.58, z, (pitch - width) / 2, top - 0.58, 0.22, paint)
-        box(x + (i * width) / 2, 0.55, s * 2.493, 0.087, top - 0.47, 0.093, milk)
-      }
-      for (const h of [0.52, top]) box(x, h, s * 2.493, width + 0.18, 0.085, 0.13, milk)
-      if (j % 3 !== 1) {
+      if (blue)
+        for (const i of both) {
+          box(x + (i * width) / 2, 0.55, s * 2.493, 0.087, top - 0.47, 0.093, milk)
+        }
+      for (const h of blue ? [0.52, top] : [0.52]) box(x, h, s * 2.493, width + 0.18, 0.085, 0.13, milk)
+      if (!blue && j % 3 !== 0) {
+        box(x, 0.6, s * 2.285, width, top - 0.6, 0.035, 0xbcb5ab)
+      } else if (!blue || j % 3 !== 1) {
         for (const side of both)
           box(x + side * width * 0.367, 0.6, s * 2.285, 0.265 * width, top - 0.6, 0.035, 0xbcb5ab)
-      }
-      if (!blue) {
-        // Pale mullions and round ports on the plain end panels of A73765X.
-        box(x + pitch / 2, 0.58, s * 2.483, 0.105, y - 0.62, 0.05, milk)
       }
     }
   }
@@ -1102,37 +1215,31 @@ export function quayBoat(p: Place) {
     if (white) {
       archedCabin(deck)
       riverFrame()
-    } else framedCabin(-15, blue ? right : 10.5, deck, blue)
-    if (red) {
-      box(12.75, 0.56, 0, 4.5, deck - 0.56 - deckThickness, 4.96, wine)
-      for (const side of both)
-        for (let j = 0; j < 3; j++) {
-          box(10.5 + 1.5 * j, 0.57, side * 2.49, 0.13, deck - 0.68, 0.055, milk)
-          relief(
-            'boat-port-lip',
-            () => new T.TorusGeometry(0.17, 0.021, 5, 12),
-            11.25 + 1.5 * j,
-            1.53,
-            side * 2.494,
-            1,
-            1,
-            1,
-            iron,
-          )
-          relief(
-            'boat-port',
-            () => new T.CircleGeometry(0.17, 12),
-            11.25 + 1.5 * j,
-            1.53,
+    } else if (red) {
+      // A73765X x1359–2210 and A73764X x2148–2250 resolve five
+      // round lights between broad pale uprights. Continue the measured
+      // pitch for the rectangular windows, whose far count is uncertain.
+      const step = 30 / 15
+      const start = 15 - 5 * step
+      framedCabin(-15, start, deck, false)
+      box((start + 15) / 2, 0.56, 0, 15 - start, deck - 0.56 - deckThickness, 4.96, wine)
+      for (const side of both) {
+        for (let j = 0; j <= 5; j++) {
+          const post = start + j * step
+          const last = j === 5
+          box(
+            last ? post - 0.101 : post,
+            0.57,
             side * 2.49,
-            1,
-            1,
-            1,
-            0x30302a,
-            side < 0 ? 180 : 0,
+            last ? 0.19 : 0.38,
+            deck - 0.72,
+            0.055,
+            milk,
           )
         }
-    }
+      }
+      relief('delices-skin', () => delicesSkin(deck), 0, 0, 0, 1, 1, 1, 0xffffff)
+    } else framedCabin(-15, right, deck, true)
     const row = blue ? -8 : white ? 0 : 8
     relief(
       'poiret-deck' + row,
@@ -1164,7 +1271,9 @@ export function quayBoat(p: Place) {
         flowerBoxes(-14.95, edge, 2.107, side * 2.583, { trough: false })
       } else {
         rails(-14.95, edge, z, deck, red)
-        flowerBoxes(-14.95, edge, deck, side * 2.51)
+        if (red) {
+          flowerBoxes(-14.95, edge, deck, side * 2.51, { trough: false })
+        } else flowerBoxes(-14.95, edge, deck, side * 2.51)
       }
     }
     // A45420S shows an open landing at the head of the blue stair.
@@ -1192,20 +1301,18 @@ export function quayBoat(p: Place) {
         // The last side post at x13.71 carries one end. The other
         // at x14.85 falls 15 cm short of the transverse guard.
         if (s > 0) box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
-        if (white) {
-          relief(
-            'amours-access',
-            () => meshGuard(rise),
-            side,
-            deck + 0.25,
-            2.34,
-            end - 2.34,
-            1,
-            1,
-            0xe4dcc8,
-            90,
-          )
-        }
+        relief(
+          white ? 'amours-access' : 'delices-access',
+          () => meshGuard(rise),
+          side,
+          deck + 0.25,
+          2.34,
+          end - 2.34,
+          1,
+          1,
+          0xe4dcc8,
+          90,
+        )
         for (const h of [0.25, 0.55, 0.91])
           beam(side, deck + h, 2.34, side, 2.27 + h, end, 0.033, 0.034, milk)
         box(side, 2.25, end, 0.058, 1, 0.058, milk)

@@ -1,5 +1,5 @@
 import { eyeDetail } from './renderer/detail.ts'
-import { renderStatic } from './renderer/staticBatches.ts'
+import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { district } from './district'
@@ -219,7 +219,7 @@ export async function world(
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
-    advanceTrees(seconds, camera.position, frustum)
+    advanceTrees(seconds, camera.position, frustum, eyeOccluders(scene, camera, frustum)?.hidden)
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)

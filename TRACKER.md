@@ -23,15 +23,25 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M66 · Next studies
+### M67 · Next studies
 
 - [ ] Maintain the new triangle margin. Reproduce the DELZA, crossing and avenue tails, city startup and river split cost in [the M5 series](research/reviews/M64-pomone.md#m5-motion).
 
 - [ ] P03, P09. Resolve the upper left plinth and lower left stair ends. Check the left eave, pane tone and the vertical shadow at the garden return in three directions.
 - [ ] F01, F02. Restore the missing right shoulder of the garden crown while keeping its lower sky gaps. Check the quay's low hanging branches, shadows and mirrors.
-- [ ] Q06, I01–03. Resolve the five openings at Délices and check the May hull evidence across the earlier and later exposures.
+- [ ] Q06, I01–03. Resolve the lower paint at the flared waterline of Délices, the differing deck heights in the two May photographs, the parasols, moorings and the separate far vessel.
 - [ ] P09, P04–08. Compare rear decoration density, the left fan and east bevel, small upright glass cuts and garden spiral intersections.
 - [ ] G01, A01–07. Inspect the west rear jamb seam, lamp stems, right L and lower display objects. Keep the GPU contact and crossing limits.
+
+### M66 · Pomone surface and light, Délices, avenue movement
+
+[Measurements, controls and unresolved discrepancies](research/reviews/M66.md)
+
+- [x] Trace the fans, dashes and turns on the Pomone entrance and the wider salon repeat. Check seven paths in both October exposures, and compare the colour of the marks to local stone.
+- [x] Compare 16 high-window trials. Account for the wall above and beside the glass in the reflected sky. Check both exposed seasons independently.
+- [x] Recover five ports, stepped windows, planter frieze and visible flowers on [Délices](research/atlas/boats.md#délices-the-red-boat-in-the-two-may-views). Test the two gangway nets and spray roots on both sides.
+- [x] Reject hidden fine leaves and western cast panels against solid supports. Exercise both optimizations in the rendering test and verify bounds after quantization.
+- [ ] Reach the avenue and crossing frame-time targets. Do not infer speed from triangle savings. Repeat the paired approach and return with real camera positions.
 
 ### M65 · Pomone upper storey and stair
 

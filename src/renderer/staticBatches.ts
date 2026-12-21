@@ -123,6 +123,13 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>, scene?: 
 // has already added the draw and sorted it. Test whole boxes first, so
 // even batches below the threshold can leave the render list entirely.
 const shopWalls = new WeakMap<T.Scene, ReturnType<typeof shopOccluders>>()
+// Active only for one synchronous pass. The eye can reject a dynamic
+// instance before packing it, using the same solid faces as fixed batches.
+export function eyeOccluders(scene: T.Scene, camera: T.Camera, frustum: T.Frustum) {
+  const walls = camera.layers.isEnabled(3) ? shopWalls.get(scene) : undefined
+  walls?.prepare(camera, frustum)
+  return walls
+}
 const fixed = new WeakMap<T.Object3D, T.Box3>()
 const identity = new T.Matrix4()
 const restore: T.Object3D[] = []
@@ -137,13 +144,18 @@ export function registerRigid(mesh: T.Mesh) {
 // The box is inscribed in the opaque material, including at curved edges.
 type Backing = { inverse: T.Matrix4; wall: T.Box3; face: T.Box3; bounds: T.Box3 }
 const supports = new WeakMap<T.Object3D, Backing>()
-export function registerBacking(mesh: T.InstancedMesh, frame: T.Matrix4, wall: T.Box3) {
+export function registerBacking(
+  mesh: T.InstancedMesh,
+  frame: T.Matrix4,
+  wall: T.Box3,
+  localBounds?: T.Box3,
+) {
   const inverse = frame.clone().invert()
   const matrix = new T.Matrix4()
   mesh.getMatrixAt(0, matrix)
   const g = mesh.geometry
   if (!g.boundingBox) g.computeBoundingBox()
-  const face = g.boundingBox!.clone().applyMatrix4(matrix.premultiply(inverse))
+  const face = (localBounds ?? g.boundingBox!).clone().applyMatrix4(matrix.premultiply(inverse))
   if (mesh.count !== 1 || face.min.z < wall.max.z || !containsXY(wall, face))
     throw Error('Relief outside its support')
   supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame) })
@@ -222,8 +234,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       const water = riverMirrors.has(camera)
       // The same opaque linings that trim shop interiors can hide a
       // complete fixed batch. Mirrors do not share the eye's blockers.
-      const walls = camera.layers.isEnabled(3) ? shopWalls.get(scene) : undefined
-      walls?.prepare(camera, view)
+      const walls = eyeOccluders(scene, camera, view)
       for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue

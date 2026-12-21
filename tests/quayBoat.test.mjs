@@ -667,8 +667,7 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
   scene.updateMatrixWorld()
   const boxes = [],
     skin = []
-  const matrix = new T.Matrix4(),
-    p = new T.Vector3()
+  const matrix = new T.Matrix4()
   for (const mesh of scene.children) {
     const g = mesh.geometry
     if (g.type === 'BoxGeometry' || g.type === 'ExtrudeGeometry' || g.name === 'Amours arch')
@@ -692,7 +691,13 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
       assert.ok(at(x, 0.76) > 2.48, 'Missing sill ' + [side, j])
     }
   }
+  assert.equal(supportedNets(scene, boxes), 24)
+})
+
+function supportedNets(scene, boxes) {
   let panes = 0
+  const matrix = new T.Matrix4(),
+    p = new T.Vector3()
   for (const mesh of scene.children) {
     if (mesh.geometry.name !== 'amours-net') continue
     const pos = mesh.geometry.attributes.position
@@ -714,8 +719,8 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
         }
     }
   }
-  assert.equal(panes, 24)
-})
+  return panes
+}
 
 test('A47104S · level planting bed, ten raised scallops clear of the fans on each side', () => {
   const scene = new T.Scene()
@@ -953,18 +958,21 @@ test('Amours and Délices · each sloping handrail terminates in a single post a
     const scene = new T.Scene()
     group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
     flush(scene, null)
-    const posts = [],
+    const boxes = [],
+      posts = [],
       ends = []
     for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
       for (let i = 0; i < mesh.count; i++) {
         const m = new T.Matrix4()
         mesh.getMatrixAt(i, m)
+        boxes.push(m.clone().invert())
         const s = new T.Vector3().setFromMatrixScale(m)
         if (s.x < 0.06 && s.z < 0.06 && m.elements[5] > 0.9) posts.push(m.clone().invert())
         if (Math.abs(s.x - 0.033) < 1e-5 && Math.abs(s.z - 0.034) < 1e-5 && m.elements[5] < -0.2)
           ends.push(new T.Vector3(0, -0.5, 0).applyMatrix4(m))
       }
     }
+    if (berth(boat).red) assert.equal(supportedNets(scene, boxes), 2)
     assert.equal(ends.length, 6)
     for (const point of ends) {
       const inPost = posts.filter((inv) => {
@@ -1270,4 +1278,80 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
     if (berth(p).blue) check(2.66, 2.7)
     else check(4.96, 5.12)
   }
+})
+
+test('A73764X · five Délices port lights between the end and rectangular windows', () => {
+  const scene = new T.Scene()
+  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, null)
+  const skin = scene.children.find((o) => o.geometry.name === 'Délices paint')
+  assert.equal(skin.count, 1)
+  const matrix = new T.Matrix4()
+  skin.getMatrixAt(0, matrix)
+  const { position, finish } = skin.geometry.attributes
+  const sides = [[], []]
+  // Extract disc centres using the circle fan. Edge samples have
+  // the full radius. Do not seed the measured X spacing into the fit.
+  const centreCount = new Map()
+  for (const i of skin.geometry.index.array)
+    if (finish.getX(i) === 3) centreCount.set(i, (centreCount.get(i) ?? 0) + 1)
+  function probe(x, y, side) {
+    const p = new T.Vector3(x, y, 3 * side).applyMatrix4(matrix)
+    const direction = new T.Vector3(0, 0, -side).transformDirection(matrix)
+    const first = new T.Raycaster(p, direction, 0, 0.81).intersectObjects(scene.children, false)[0]
+    assert.ok(first, 'missing skin or backing')
+    return { code: first.object === skin ? finish.getX(first.face.a) : -1, depth: 3 - first.distance }
+  }
+  for (const [i, count] of centreCount) {
+    if (count <= 2) continue
+    const p = new T.Vector3().fromBufferAttribute(position, i)
+    const side = Math.sign(p.z)
+    const centre = p.clone().applyMatrix4(matrix)
+    sides[Number(side > 0)].push(centre)
+    const middle = probe(p.x, p.y, side),
+      rim = probe(p.x + 0.173, p.y, side),
+      body = probe(p.x + 0.21, p.y, side)
+    assert.equal(middle.code, 3)
+    assert.equal(rim.code, 2)
+    assert.equal(body.code, -1)
+    assert.ok(rim.depth > middle.depth + 0.01 && middle.depth > body.depth + 0.01)
+    if (side < 0) {
+      const first = new T.Raycaster(
+        invalides.position,
+        centre.clone().sub(invalides.position).normalize(),
+      ).intersectObjects(scene.children, false)[0]
+      assert.equal(first.object, skin)
+      assert.equal(finish.getX(first.face.a), 3)
+      assert.ok(first.point.distanceTo(centre) < 0.001)
+    }
+  }
+  for (const side of [-1, 1]) {
+    // The end upright meets the cabin at this narrow overlap. Verify
+    // both front-facing skins from beyond the end, not along the side.
+    const end = new T.Vector3(16, 1.47, side * 2.472).applyMatrix4(matrix)
+    const inward = new T.Vector3(-1, 0, 0).transformDirection(matrix)
+    const hits = new T.Raycaster(end, inward, 0.98, 1.05).intersectObjects(scene.children, false)
+    assert.equal(hits.length, 2)
+    assert.ok(hits[1].distance - hits[0].distance > 0.004, 'coplanar end of Délices')
+    for (let x = -14; x <= 4; x += 2) {
+      // Light narrows at both upper corners. The stepped trim remains
+      // proud of the painted lintel and the curtains stay recessed.
+      for (const sign of [-1, 1]) {
+        assert.ok(probe(x + sign * 0.5, 1.76, side).depth < 2.32)
+        assert.equal(probe(x + sign * 0.5, 1.84, side).code, 1)
+      }
+      assert.ok(probe(x, 1.86, side).depth < 2.32)
+      assert.equal(probe(x, 1.94, side).code, 1)
+      assert.equal(probe(x, 2.04, side).code, 0)
+    }
+  }
+  for (const row of sides) assert.equal(row.length, 5)
+  // Centres of the dark panels bounded by pale posts at x2159, 2184, 2210, 2237, 2264.
+  const observed = [2147, 2171.5, 2197, 2223.5, 2250.5]
+  const predicted = sides[0].map((p) => project(p).x).sort((a, b) => a - b)
+  const errors = predicted.map((x, i) => x - observed[i])
+  const mean = errors.reduce((a, b) => a + b) / 5
+  const rms = Math.hypot(...errors.map((d) => d - mean)) / Math.sqrt(5)
+  console.log('Délices ports mean x error / centred RMS (px)', mean.toFixed(1), rms.toFixed(1))
+  assert.ok(Math.abs(mean) < 13 && rms < 1.5)
 })

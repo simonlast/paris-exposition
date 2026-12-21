@@ -2,13 +2,14 @@
 
 A47152S and A47153S, principal staircase. Approximate tracing in a
 320-unit repeat, scaled to 2.94 m by the repeated mark on the bevel.
-The return preserves counts and alignments locally. The connecting
+The salon returns use a separate 3.16 m estimate. The connecting
 plate seams and concealed portions are a reconstruction. Values
 control mask coverage in linear space. No photographic pixels enter it.
 """
 
-from PIL import Image, ImageDraw
 import math
+
+from PIL import Image, ImageDraw
 
 N = 8
 p = Image.new("L", (320 * N, 320 * N))
@@ -22,7 +23,7 @@ def vertex(x, y):
 for dy in [-320, 0, 320]:
     for dx in [-320, 0, 320]:
 
-        def v(x, y):
+        def v(x, y, dx=dx, dy=dy):
             return vertex(dx + x, dy + y)
 
         def line(points, width=1, col=140):
@@ -46,8 +47,8 @@ for dy in [-320, 0, 320]:
                 )
 
         def fan(x, y, r, theta):
-            def polar(a, R):
-                t = a + theta
+            def polar(angle, R):
+                t = angle + theta
                 return (x + R * math.cos(t), y + R * math.sin(t))
 
             line([polar(0, r), polar(math.pi, r)], 1, 162)
@@ -181,21 +182,21 @@ for dy in [-320, 0, 320]:
             line(points, 0.73, 136)
         for x, y, r, a in [
             (6, 160, 25, -0.42),
-            (89, 136, 18, -0.61),
+            (90, 132, 24, -0.61),
             (98, 254, 24, -0.42),
             (128, 92, 19, -0.42),
-            (204, 278, 23, 0.72),
             (293, 25, 18, 0.67),
-            (267, 206, 26, 0.85),
-            (220, 123, 16, -0.75),
-            (125, 186, 21, -0.5),
+            (125, 186, 23, -0.5),
+            (225, 188, 17, -0.42),
+            (225, 87, 19, -0.42),
+            (224, 304, 19, -0.42),
             (313, 31, 11, 0.75),
         ]:
             fan(x, y, r, a)
         for a, b, w, n in [
-            ((46, 160), (80, 253), 3.2, 13),
+            ((41, 167), (83, 270), 3.2, 13),
             ((22, 113), (72, 141), 3, 4),
-            ((153, 139), (177, 213), 3.4, 10),
+            ((179, 163), (195, 208), 3.4, 6),
             ((69, 262), (112, 277), 3, 6),
             ((201, 124), (251, 144), 3, 4),
             ((278, 152), (300, 221), 2.8, 8),
@@ -203,13 +204,9 @@ for dy in [-320, 0, 320]:
         ]:
             tick(a, b, w, n)
         for x, y, xp, yp in [
-            (31, 105, 1, -1),
             (151, 98, 1, -1),
-            (224, 241, 1, 1),
             (264, 106, 1, -1),
-            (163, 85, 1, -1),
             (-16, 250, 1, 1),
-            (116, 285, 1, 1),
         ]:
             line(
                 [
@@ -219,5 +216,72 @@ for dy in [-320, 0, 320]:
                 1.95,
                 252,
             )
-        line([(95 + i * 4, 118 + i * 4 + 5 * (i % 2)) for i in range(6)], 1.9, 252)
+        # A47152S and A47153S. The west stroke rounds a corner. The
+        # next two descend beside the east stair, then one on the wing.
+        # Coordinates outside the square wrap into its neighbour.
+        for path in [
+            [
+                (29, 108),
+                (32, 96),
+                (41, 98),
+                (45, 90),
+                (50, 91),
+                (61, 75),
+                (69, 79),
+                (76, 66),
+                (86, 68),
+                (90, 63),
+            ],
+            [(92, 118), (109, 120)],
+            [
+                (107, 119),
+                (113, 119),
+                (109, 128),
+                (127, 129),
+                (125, 136),
+                (145, 139),
+                (144, 150),
+                (166, 149),
+                (163, 161),
+                (183, 164),
+            ],
+            [
+                (121, 282),
+                (135, 284),
+                (133, 292),
+                (141, 295),
+                (141, 303),
+                (154, 308),
+                (152, 315),
+                (166, 320),
+                (163, 329),
+                (174, 335),
+                (174, 347),
+            ],
+            [
+                (330, 299),
+                (344, 303),
+                (343, 313),
+                (358, 316),
+                (357, 325),
+                (366, 328),
+                (366, 339),
+            ],
+            [
+                (225, 282),
+                (233, 282),
+                (231, 291),
+                (238, 295),
+                (237, 302),
+                (250, 307),
+                (249, 317),
+                (262, 320),
+                (260, 328),
+                (269, 331),
+            ],
+        ]:
+            line(path, 2.65, 252)
+        # Three short folds under the east stroke, not a complete disk.
+        for j in [0, 5, 10]:
+            line([(122 - j, 300), (130 - j, 309), (121 - j, 315)], 2, 220)
 p.resize((768, 768), Image.Resampling.LANCZOS).save("src/pomoneGold.png")

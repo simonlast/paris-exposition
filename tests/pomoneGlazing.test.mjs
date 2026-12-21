@@ -1087,10 +1087,10 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     wall.getMatrixAt(first.instanceId, matrix)
     const n = first.face.normal.clone().transformDirection(matrix)
     const p = hall.worldToLocal(first.point)
-    const high = p.y > 9.65
-    const pitch = high ? attr.getZ(first.instanceId) : 2.94
+    const fitted = attr.getZ(first.instanceId) > 1
+    const pitch = fitted ? attr.getZ(first.instanceId) : 2.94
     const u = (p.x * n.z - p.z * n.x + attr.getX(first.instanceId)) / pitch
-    const v = ((high ? attr.getW(first.instanceId) : 0) - p.y) / pitch
+    const v = ((fitted ? attr.getW(first.instanceId) : 0) - p.y) / pitch
     let peak = 0
     // Require a pigment stroke within 3.5 cm of the measured axis.
     const r = Math.round((width * 0.035) / 2.94)
@@ -1105,10 +1105,27 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   }
   const pitch = mark(1886, 1020) - mark(1887, 1406)
   assert.ok(Math.abs(pitch - 2.94) < 0.05)
+  // Check the upper and lower diagonal independently. The two
+  // historical controls above also constrain the physical bay height.
+  mark(1899, 999)
+  mark(1886, 1420)
+  mark(1901, 1396)
   mark(760, 1102)
   mark(1655, 1213)
   mark(1553, 1292)
+  // West fan, its turn across the bevel, and the long lower
+  // tooth beneath the two eastern fans.
+  mark(765, 1090)
+  mark(786, 1105)
+  mark(1528, 1145)
+  mark(1525, 1257)
+  mark(1558, 1299)
+  mark(1564, 1330)
   mark(2110, 1094)
+  const wing = mark(2088, 1106) - mark(2089, 1436)
+  assert.ok(Math.abs(wing - 3.16) < 0.05)
+  mark(2047, 1288)
+  mark(2093, 1338)
   for (const [x, y] of [
     [1080, 425],
     [1321, 407],
@@ -1346,4 +1363,70 @@ test('A47152S · only the long upper windows carry sixteen chevron pairs', () =>
     shader.fragmentShader.includes('fwidth(vHead)') &&
       shader.fragmentShader.includes('reflectedLight.indirectSpecular'),
   )
+})
+
+test('Pomone · reflected sightlines clear the assembled clerestory heads and jambs', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
+  const frames = glass.geometry.getAttribute('reveal')
+  const m = new T.Matrix4()
+  let count = 0
+  for (let i = 0; i < glass.count; i++) {
+    glass.getMatrixAt(i, m)
+    const reveal = new T.Vector4().fromBufferAttribute(frames, i)
+    if (m.elements[13] < 10) {
+      assert.deepEqual(reveal.toArray(), [0, 0, 0, 0])
+      continue
+    }
+    count++
+    const size = new T.Vector3().setFromMatrixScale(m)
+    assert.ok(Math.abs(size.x / 2 - reveal.x - 0.009) < 1e-5)
+    const toWorld = m.clone().premultiply(glass.matrixWorld)
+    const axes = new T.Matrix4().extractRotation(toWorld)
+    // Pass specifically 4 mm to either side of each projected trim edge.
+    function ray(x, drop, dx, dy) {
+      const p = new T.Vector3(x / size.x, 0.5 - drop / size.y, 0.5).applyMatrix4(toWorld)
+      const direction = new T.Vector3(dx, dy, 1).transformDirection(axes)
+      return new T.Raycaster(p, direction, 0.0001, 0.42).intersectObjects(hall.children).length > 0
+    }
+    for (const offset of [-0.004, 0.004]) {
+      assert.equal(ray(0, reveal.y + 0.12, 0, (0.12 + offset) / reveal.w), offset > 0)
+      for (const sign of [-1, 1])
+        assert.equal(
+          ray(sign * (reveal.x - 0.13), 0.42, (sign * (0.13 + offset)) / reveal.z, 0.23),
+          offset > 0,
+        )
+    }
+  }
+  assert.equal(count, 8)
+})
+
+test('Pomone · the upper pane reflects its head above the open patches on the two plates', () => {
+  const hall = build()
+  const glass = hall.children.find((m) => m.geometry.hasAttribute('reveal'))
+  const ray = new T.Raycaster()
+  const transform = new T.Matrix4()
+  for (const [id, x, shaded, clear] of [
+    ['A47152S', 1265, 463, 493],
+    ['A47152S', 922, 525, 539],
+    ['A47152S', 1667, 479, 491],
+    ['A45587S', 415, 416, 423],
+  ]) {
+    const m = matches.find((m) => m.id === id)
+    const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+    camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
+    camera.projectionMatrix.elements[9] = 2 * m.shift
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    camera.updateMatrixWorld()
+    for (const y of [shaded, clear]) {
+      ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+      const hit = ray.intersectObjects(hall.children)[0]
+      assert.equal(hit?.object, glass)
+      glass.getMatrixAt(hit.instanceId, transform)
+      const normal = new T.Vector3(0, 0, 1).transformDirection(transform.premultiply(glass.matrixWorld))
+      const local = new T.Raycaster(hit.point, ray.ray.direction.clone().reflect(normal), 0.0001, 0.7)
+      assert.equal(local.intersectObjects(hall.children).length > 0, y === shaded, `${id} ${x},${y}`)
+    }
+  }
 })

@@ -72,10 +72,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const glass = new T.MeshStandardMaterial({ roughness: 0.147, metalness: 0.06 })
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
-  const patterned = new Set<T.Matrix4>()
+  const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
+  const apertures = 'varying vec4 vRevealRay; varying vec4 vEdges; varying vec2 vHead;\n'
   glass.onBeforeCompile = (s) => {
     s.vertexShader =
-      'attribute float repeats; varying vec2 vHead;\n' +
+      'attribute float repeats; attribute vec4 reveal;\n' +
+      apertures +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -84,8 +86,26 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       normal.z>.5 && repeats>0. ? (.5-position.y)*length(instanceMatrix[1].xyz) : 1.);
     `,
       )
+    s.vertexShader = s.vertexShader.replace(
+      '#include <project_vertex>',
+      `
+    #include <project_vertex>
+    // Reflect in local +z. Interpolate the unnormalized direction so
+    // perspective remains exact, including when an eye passes a jamb.
+    vRevealRay=vec4(0.,0.,1.,0.);
+    vEdges=vec4(1.,1.,1.,0.);
+    if(reveal.x>0. && normal.z>.5){
+      mat3 m=mat3(modelViewMatrix)*mat3(instanceMatrix);
+      vec3 eye=isOrthographic ? vec3(0.,0.,1.) : -mvPosition.xyz;
+      vec3 localEye=eye*mat3(normalize(m[0]),normalize(m[1]),normalize(m[2]));
+      vRevealRay=vec4(-localEye.xy,localEye.z,reveal.z);
+      float dx=length(m[0])*position.x;
+      vEdges=vec4(reveal.x+dx,reveal.x-dx,(.5-position.y)*length(m[1])-reveal.y,reveal.w);
+    }
+    `,
+    )
     s.fragmentShader =
-      'varying vec2 vHead;\n' +
+      apertures +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -111,7 +131,33 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // Estimated double surface reflection and the open portion of the sky seen
     // over the opposite gallery, which the distant daylight probe lacks.
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
-    float sky=smoothstep(.128,.523,ray.y);
+    // Assume the high lights clear the opposite arcade. Preserve the lower
+    // windows' calibrated response and use the same transition width.
+    float sky=vEdges.w>0. ? smoothstep(0.,.395,ray.y) : smoothstep(.128,.523,ray.y);
+    // Signed angular clearance of the left, right and upper edges. The
+    // lobe and pixel footprint soften the returned image of the reveal.
+    vec3 lipDepth=vec3(vRevealRay.ww,vEdges.w);
+    vec3 r=normalize(vRevealRay.xyz);
+    vec3 gap=vEdges.xyz;
+    vec3 clearance=(gap*r.z+lipDepth*vec3(r.x,-r.x,-r.y))*inversesqrt(gap*gap+lipDepth*lipDepth);
+    vec3 skyBlur=vec3(.15)+.5*fwidth(clearance);
+    vec3 openSky=smoothstep(-skyBlur,skyBlur,clearance);
+    if(vEdges.w>0.){
+      // Looking in from below, estimate the patch on the hall ceiling
+      // and its diffuse coupling to this aperture. Ceiling at 12.20 m,
+      // .69 above the trim and 1.36 above mid-window. Use the midpoint
+      // and lateral second moment of the opening (width squared / 12).
+      // .597 is 1.38 * 1.36 / pi. The glazing and bounce gains are estimates.
+      float w=gap.x+gap.y;
+      float rise=max(.69+gap.z,0.);
+      vec2 hit=r.xz*(rise/max(.01,r.y));
+      hit.x+=.5*(gap.x-gap.y);
+      float d2=dot(hit,hit)+1.36*1.36+w*w/12.;
+      float coupling=.597*w*hit.y/(d2*d2);
+      float visible=openSky.x*openSky.y*openSky.z;
+      reflectedLight.indirectDiffuse+=(.5*coupling*sky)*(irradiance+iblIrradiance);
+      sky*=.70*visible;
+    }
     const float scatter = .044;
     reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
     reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
@@ -151,7 +197,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vec3 outward=normalize(mat3(instanceMatrix)*normal);
       float u=dot(loc.xz,vec2(outward.z,-outward.x));
       float axis=dot(normal.xz,cladding.zw);
-      vUpper=step(1.01,cladding.z);
+      // A pitch over one metre replaces the mask axes with pitch and
+      // datum. Only the upper surrounds have a positive datum.
+      bool upper=cladding.z>1. && cladding.w>0.;
+      vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
       if(cladding.y<0.) {
@@ -160,9 +209,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         vPanel=vec4((along+.5)*-cladding.y,loc.y-instanceMatrix[3].y,
                     cladding.x,normal.z>.5?-cladding.w:0.);
       } else if(cladding.z>1.) {
-        // Above the clerestory, zw store the repeat and vertical datum.
+        // The lower salons also turn onto the side returns. Leave
+        // the inner wall and horizontal cuts unpainted.
+        bool painted=normal.z>.5 || (!upper && abs(normal.x)>.5);
         vPanel=vec4(vec2(u+cladding.x,loc.y-cladding.w)*(2.94/cladding.z),
-                    0.,normal.z>.5?cladding.y:0.);
+                    0.,painted?cladding.y:0.);
       }
     `,
       )
@@ -181,7 +232,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
       float gild=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
       // The marks above the upper panes read pale against the surround in both seasons.
-      vec3 enamel=mix(vec3(.79,.522,.192),vec3(1.44,1.41,1.14),vUpper);
+      // Thin warm surface marks below, with uncertain pigment and lustre.
+      vec3 enamel=mix(vec3(.52,.445,.302),vec3(1.44,1.41,1.14),vUpper);
       diffuseColor.rgb*=mix(vec3(1.),enamel,gild);
       vec2 beadSlope=vec2(0.);
       float footprint=max(fwidth(vPanel.x)*vPanel.z,e/.6);
@@ -209,8 +261,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           '#include <metalnessmap_fragment>',
           `
       #include <metalnessmap_fragment>
-      metalnessFactor=mix(metalnessFactor,mix(.53,.05,vUpper),gild);
-      roughnessFactor=mix(roughnessFactor,.39,gild);
+      metalnessFactor=mix(metalnessFactor,mix(.23,.05,vUpper),gild);
+      roughnessFactor=mix(roughnessFactor,mix(.57,.39,vUpper),gild);
     `,
         )
   }
@@ -741,7 +793,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const x = 4.8,
           r = 1.66
         const lower = y === 1.42
-        tile(s * x, y, (z + 7) / 2, r * 2, top - y, z - 7, 0.51, lower ? 0.88 : 0.45)
+        // The first stair's stepped stroke turns the corner just above
+        // the west fan. Align its two ends on the adjacent chart edges.
+        const phase = lower && s < 0 ? -0.868 : 0.51
+        tile(s * x, y, (z + 7) / 2, r * 2, top - y, z - 7, phase, lower ? 0.88 : 0.45)
         tile(s * x, y, z + 0.34, 2, top - y, 0.69, -0.39, 0.49)
         box(s * x, top - 0.15, (z + 7) / 2, 3.48, 0.15, z - 6.86, casing)
         box(s * x, top - 0.15, z + 0.48, 2.08, 0.15, 0.59, casing)
@@ -798,8 +853,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         for (const side of both) {
           const a = side * s
           box(x * s + a, z === 9.99 ? 0 : y, z + 0.706, 0.15, top - (z === 9.99 ? 0 : y), 0.091, casing)
-          const phase = s > 0 ? (side > 0 ? 0.68 : 0.51) : side < 0 ? 1.42 : 0.51
-          tile(x * s + a, y, z, 0.96, top - y, 0.96, phase, lower ? (s < 0 ? 0.76 : 1) : 0.45, 0, 0, 45)
+          // The two east outer strokes in A47152S drift out of phase
+          // on the stair's default 2.94 m repeat. Keep the original
+          // pitch above the first landing where only a fragment survives.
+          if (lower && s > 0 && side > 0) {
+            tile(x * s + a, y, z, 0.96, top - y, 0.96, 0.589, 0.79, 3.01, -0.114, 45)
+          } else {
+            const inner = lower && s > 0 ? 0.58 : 0.51
+            const phase = side < 0 ? (s > 0 ? inner : 1.42) : s > 0 ? 0.68 : 0.51
+            tile(
+              x * s + a,
+              y,
+              z,
+              0.96,
+              top - y,
+              0.96,
+              phase,
+              lower ? (s < 0 ? 0.59 : 1) : 0.45,
+              0,
+              0,
+              45,
+            )
+          }
           box(x * s + a, top - 0.15, z, 1.03, 0.14, 1.03, casing, 45)
         }
         box(s * x, top - 0.12, z + 0.76, 2.04, 0.046, 0.045, frame)
@@ -1019,7 +1094,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       [10, 5.82, 0.18, lip],
     ]) {
       const w = 8.4
-      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 0.51, 0.69, 0, 1)
+      // A47152S, rising steps at (2088,1106) and (2089,1436).
+      // Fit one square repeat on the east salon and assume it on the others.
+      if (c === wall) tile(0, y, (r + 6.98) / 2, w, h, r - 6.98, 1.0245, 0.69, 3.1605, -0.193)
       else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
     }
     // A45587S and A45588S. The upper room steps in on both sides.
@@ -1113,7 +1190,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         0.031,
         pane,
       )
-      if (!cut) patterned.add(glazing)
+      // Half-clear width, head drop, then distances from glass to the
+      // outer edges of the jamb and head. The latter differ by 40 mm.
+      const recess = face - (inside + 0.012 + 0.031 / 2)
+      openings.set(glazing, {
+        repeats: cut ? 0 : 16,
+        reveal: [glassEdge - 0.001, 0.02, recess + 0.057, recess + 0.017],
+      })
       box(0, 9.65, face - d / 2, 2 * w, sill - 9.65, d, wall)
       panel(0, head, 2 * w, eave - head)
       box(0, head - 0.02, face - 0.032, 2 * glassEdge + 0.018, 0.024, 0.098, casing)
@@ -1134,8 +1217,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     for (const [g, b] of list) {
       const mesh = new T.InstancedMesh(mat === stone || mat === glass ? g.clone() : g, mat, b.m.length)
       if (mat === glass) {
-        const counts = Float32Array.from(b.m, (matrix) => (patterned.has(matrix) ? 16 : 0))
-        mesh.geometry.setAttribute('repeats', new T.InstancedBufferAttribute(counts, 1))
+        const counts = new T.InstancedBufferAttribute(new Float32Array(b.m.length), 1)
+        const reveal = new T.InstancedBufferAttribute(new Float32Array(b.m.length * 4), 4)
+        b.m.forEach((matrix, i) => {
+          const row = openings.get(matrix)
+          if (row) {
+            counts.setX(i, row.repeats)
+            reveal.set(row.reveal, 4 * i)
+          }
+        })
+        mesh.geometry.setAttribute('repeats', counts)
+        mesh.geometry.setAttribute('reveal', reveal)
       }
       if (mat === stone) {
         const chart = new T.InstancedBufferAttribute(new Float32Array(4 * b.m.length), 4)

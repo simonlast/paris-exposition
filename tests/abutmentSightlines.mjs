@@ -110,7 +110,7 @@ function checkWestBank(meshes, ray) {
           size.x > 1 &&
           Math.abs(size.y - 0.25) < 0.001 &&
           Math.abs(size.z - 0.32) < 0.001
-        if (straight || o.geometry.name === 'amours-trough') {
+        if (straight || o.geometry.name === 'amours-trough' || o.geometry.name === 'Délices paint') {
           const tray = new T.Mesh(o.geometry, o.material)
           tray.matrixWorld.copy(matrix)
           troughs.push(tray)
@@ -194,7 +194,8 @@ function checkWestBank(meshes, ray) {
   }
   // The shifted high walk also carries the two seeded rows of trees.
   let treeCount = 0
-  const planted = new Set()
+  const planted = new Set(),
+    delicesSides = new Set()
   for (const o of meshes)
     if (
       o.isInstancedMesh &&
@@ -215,6 +216,14 @@ function checkWestBank(meshes, ray) {
             hit && root < hit.point.y && Math.abs(hit.point.y - y) < 0.003,
             'Unseated boat spray at ' + [x, y, z],
           )
+          // Délices merges both troughs and the lower cabin. Require a
+          // hit on the up-facing top of each bed, never a window head.
+          if (hit.object.geometry.name === 'Délices paint') {
+            const local = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert())
+            assert.ok(hit.face.normal.y > 0.99 && Math.abs(Math.abs(local.z) - 2.51) < 0.16)
+            assert.ok(Math.abs(local.y - 2.82) < 0.001)
+            delicesSides.add(Math.sign(local.z))
+          }
           planted.add(hit.object)
           continue
         }
@@ -224,6 +233,7 @@ function checkWestBank(meshes, ray) {
         }
       }
     }
+  assert.equal(delicesSides.size, 2, 'Unplanted Délices trough')
   assert.ok(troughs.length && planted.size === troughs.length, 'Unplanted boat trough')
   assert.ok(treeCount >= 7, 'Missing SW tree rows')
   // Modern IGN cells are a control for the inferred grade. Use true

@@ -13,10 +13,15 @@ const server = await createServer({
       enforce: 'pre',
       transform(source, id) {
         if (id.endsWith('/src/renderer/staticBatches.ts'))
-          source = source.replace(
-            'if (!renderer.shadowMap.needsUpdate',
-            'if (window.maskEnabled && !renderer.shadowMap.needsUpdate',
-          )
+          source = source
+            .replace(
+              'if (!renderer.shadowMap.needsUpdate',
+              'if (window.maskEnabled && !renderer.shadowMap.needsUpdate',
+            )
+            .replace(
+              'covered(backing, camera, view.planes[5])',
+              'covered(backing, camera, view.planes[5]) && (backing.bounds.max.x >= 0 || ++window.westCasts)',
+            )
         if (id.endsWith('/src/streetMaterials.ts'))
           return source
             .replace(
@@ -44,6 +49,10 @@ const server = await createServer({
             .replace(
               '!riverBehindDeck(camera, true)',
               '(!window.maskEnabled || !riverBehindDeck(camera, true))',
+            )
+            .replace(
+              'eyeOccluders(scene, camera, frustum)?.hidden',
+              'window.maskEnabled ? eyeOccluders(scene, camera, frustum)?.hidden : undefined',
             )
             .replace(
               'scene.matrixWorldAutoUpdate = false',
@@ -87,6 +96,8 @@ try {
     { x: 15.9, y: 1.72, z: 0, yaw: -90, pitch: 5 },
     { x: -7.5, y: 1.72, z: 19.5, yaw: -117, pitch: 4 },
     { x: 7.5, y: 1.72, z: -17, yaw: 80, pitch: 0 },
+    // The near shop walls cover distant fine foliage at these bearings.
+    ...[4.2, 12, 15.1].flatMap((z) => [-18, 0, 18].map((yaw) => ({ x: 0, y: 1.72, z, yaw, pitch: 4 }))),
     ...[8.48, 8.5].map((x) => ({ x, y: 1.72, z: -12, yaw: 8, pitch: 5 })),
     ...[14.5, 14.52].map((x) => ({ x, y: 1.72, z: -12, yaw: -18, pitch: 3 })),
     { x: 8.48, y: 1.72, z: 0, yaw: 170, pitch: 23 },
@@ -126,6 +137,7 @@ try {
     const canvas = document.querySelector('canvas')
     const { world } = await import('/src/world.ts')
     const draw = await world(canvas)
+    const leaves = window.testScene.getObjectByName('Terminal leaves')
     const gl = canvas.getContext('webgl2')
     const hooks = window.batches.map((m) => m.onBeforeRender)
     const shadowHooks = window.batches.map((m) => m.onBeforeShadow)
@@ -142,7 +154,7 @@ try {
       draw({ ...cam, x: cam.x + 0.001 }, 0, lens)
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
-      window.emptyRows = window.castSkips = 0
+      window.emptyRows = window.castSkips = window.westCasts = 0
       window.transomVisible = false
       window.rearCapture = false
       window.hasRiver = false
@@ -154,6 +166,8 @@ try {
       return {
         ...count,
         pixels,
+        west: window.westCasts,
+        leaves: leaves.count,
         casts: window.castSkips,
         transom: window.transomVisible,
         rear: window.rearCapture,
@@ -178,6 +192,8 @@ try {
         pass: depth ? 'sun' : 'views',
         mismatch,
         emptyRows: b.emptyRows,
+        west: b.west - a.west,
+        leaves: a.leaves - b.leaves,
         casts: b.casts - a.casts,
         transom: !a.transom ? 'off' : b.transom ? 'visible' : 'occluded',
         rear: !a.rear ? 'off' : b.rear ? 'visible' : 'occluded',
@@ -192,6 +208,9 @@ try {
   }, cams)
   console.table(results)
   assert.deepEqual(errors, [])
+  const avenue = results.find((r) => r.pass === 'views' && r.camera === '0,12,0')
+  assert.ok(avenue.leaves > 0, 'No leaves behind shop walls')
+  assert.ok(avenue.west > 0, 'No western casts hidden by their own wall')
   assert.ok(
     results.some((r) => r.pass === 'views' && r.emptyRows > 0),
     'No empty mirrors tested',

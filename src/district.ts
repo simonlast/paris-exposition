@@ -1,6 +1,7 @@
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
+import { delicesFinish } from './delices.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
 import { britishBanners } from './britishBanners.ts'
@@ -49,9 +50,14 @@ export function district(
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
-  function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum) {
+  function advanceTrees(
+    seconds: number,
+    eye: T.Vector3,
+    frustum: T.Frustum,
+    hidden?: (bounds: T.Box3) => boolean,
+  ) {
     breeze(seconds)
-    advanceGrove(seconds, eye, frustum)
+    advanceGrove(seconds, eye, frustum, hidden)
   }
   probe?.mark?.('landscape')
   quayHall(scene)
@@ -89,6 +95,10 @@ export function district(
       return
     }
     const name = obj.geometry.name
+    if (name === 'Délices paint') {
+      obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
+      return
+    }
     if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth
     if (name === 'Amours arch' || name === 'Poiret deck' || name === 'Poiret stair lights') {
       const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky

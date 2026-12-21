@@ -428,13 +428,18 @@ export function grove(
     }
     return { mesh, entries, extra }
   })
-  const advance = (seconds: number, _eye: T.Vector3, frustum: T.Frustum) => {
+  const advance = (
+    seconds: number,
+    _eye: T.Vector3,
+    frustum: T.Frustum,
+    hidden?: (bounds: T.Box3) => boolean,
+  ) => {
     clock.value = seconds
     for (const { mesh, entries, extra } of batches) {
       mesh.count = 0
       if (extra) extra.count = 0
       for (const entry of entries) {
-        if (!frustum.intersectsBox(entry.box)) continue
+        if (!frustum.intersectsBox(entry.box) || hidden?.(entry.box)) continue
         mesh.setMatrixAt(mesh.count++, entry.matrix)
         if (extra && !('garden' in entry && entry.garden)) extra.count++
       }

@@ -5,7 +5,9 @@ Sample only the interiors of corresponding surfaces. The photographs are
 separate exposures. Each has a separate, fixed crop in native coordinates.
 Do not compare the absolute strengths of window or wall boundaries.
 """
+
 import sys
+
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as smooth
@@ -25,12 +27,19 @@ fields = {
 
 
 def report(path, offset=None):
-    image = Image.open(path).convert("L")
+    image = Image.open(path).convert("RGB")
     if offset:
         x, y = offset
         image = image.crop((x, y, x + 1860, y + 1000))
     assert image.size == (1860, 1000)
-    a = np.asarray(image, float)
+    rgb = np.asarray(image, float)
+    a = np.asarray(image.convert("L"), float)
+    # Separate local colour from density. Compare red minus blue to
+    # nearby stone in the darkest 8% of band-pass detail. High readings
+    # signal overly vivid warm pigment. Grain can bias weak fields and
+    # historic colour response is unknown, so this is only a diagnostic.
+    warmth = rgb[:, :, 0] - rgb[:, :, 2]
+    warmth = smooth(warmth, 1.35) - smooth(warmth, 5.2)
     # Isolate local detail and suppress grain, stucco and broad illumination.
     band = smooth(a, 1.35) - smooth(a, 5.2)
     dy, dx = np.gradient(band)
@@ -39,14 +48,18 @@ def report(path, offset=None):
     diag = 2 * smooth(dx * dy, 2.6)
     energy = smooth(dx * dx + dy * dy, 2.6)
     value = np.abs(diag) / np.sqrt(energy + 1e-8)
-    print(path, "      q75 q95   percent above .30,.55,.80   slope balance")
+    print(path, "      q75 q95   percent above .30,.55,.80   slope   R-B")
     for label, (x, y, r, b) in fields.items():
         w = np.s_[y:b, x:r]
         values = value[w]
         balance = np.sum(diag[w]) / max(1e-6, np.sum(np.abs(diag[w])))
         quantiles = np.percentile(values, [75, 95])
         shares = [100 * np.mean(values > t) for t in (0.30, 0.55, 0.80)]
-        print(f"{label:14}", *[f"{n:6.2f}" for n in (*quantiles, *shares, balance)])
+        marks = band[w] <= np.percentile(band[w], 8)
+        local = np.median(warmth[w][marks])
+        print(
+            f"{label:14}", *[f"{n:6.2f}" for n in (*quantiles, *shares, balance, local)]
+        )
 
 
 if __name__ == "__main__":
