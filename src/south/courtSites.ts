@@ -40,7 +40,6 @@ const a = front.axis
 export const solids: Record<string, Solid[]> = {
   '1': [
     ...both.flatMap((s) => [
-      at(a + s * 21.95, 541, 9.3, 62),
       ...[front.inner, front.outer].map((t) => disc(a + s * t, front.turretZ, 1.75)),
       ...[front.inner, front.outer].map((t) => at(a + s * (t + 0.33), 508.1, 2.8, 3.3)),
       ...front.pairs.map((x) => at(a + s * x, front.columnZ, 0.5, 0.5)),
@@ -54,9 +53,9 @@ export const solids: Record<string, Solid[]> = {
     at(a, 565.5, 53, 13),
     disc(a, yard.centre, 3.4),
   ],
-  // The wings and cross wing are solids of the court above.
-  '4E': [],
-  '4W': [],
+  // The cross wing is a solid of the court above.
+  '4E': [{ x: 0, z: 0, w: 9.3, d: 62 }],
+  '4W': [{ x: 0, z: 0, w: 9.3, d: 62 }],
   '9': [1, -1].map((s) => ({ x: 0, z: 0, w: 10.3, d: 1.2, turn: (s * Math.PI) / 4 }) as Solid),
 }
 export const moves: Record<string, Move> = {
