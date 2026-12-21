@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
-import { matches } from '../src/matches.ts'
+import { comparisonViews } from '../src/matches.ts'
 const server = process.env.SITE_URL
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4245 } })
@@ -43,7 +43,7 @@ try {
     await p.waitForSelector('#load[hidden]', { state: 'attached' })
     await click('#comparisonsBtn')
     const thumbs = p.locator('.pairThumb')
-    assert.equal(await thumbs.count(), matches.length)
+    assert.equal(await thumbs.count(), comparisonViews.length)
     await p.waitForFunction(() => !document.querySelector('.pairThumb canvas[hidden]'))
     await p.waitForFunction(() =>
       [...document.querySelectorAll('.pairThumb img')].every((im) => im.complete && im.naturalWidth > 0),
@@ -89,10 +89,13 @@ try {
     await p.evaluate(() => document.getElementById('scanDetail').decode())
     await click('#fitPair')
     await click('#inspectPrev')
-    assert.match(await p.innerText('#inspectIndex'), /^10/)
+    assert.equal(
+      await p.innerText('#inspectIndex'),
+      comparisonViews.length + ' / ' + comparisonViews.length,
+    )
     await click('#inspectNext')
     const ids = []
-    for (let i = 0; i < matches.length; i++) {
+    for (let i = 0; i < comparisonViews.length; i++) {
       await p.evaluate(() => document.getElementById('scanDetail').decode())
       ids.push((await p.innerText('#inspectTitle')).split(' · ').at(-1))
       assert.ok(
@@ -106,7 +109,7 @@ try {
       if (mobile) await click('#inspectNext')
       else await p.keyboard.press('ArrowRight')
     }
-    assert.deepEqual(ids.sort(), matches.map((m) => m.id).sort())
+    assert.deepEqual(ids.sort(), comparisonViews.map((m) => m.id).sort())
     await click('#inspectEnter')
     await p.waitForSelector('#fromHere')
     assert.match(await p.innerText('#historical'), /A45530/)

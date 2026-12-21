@@ -1,0 +1,27 @@
+# Pavillon du Gant, plot 46
+
+The [site plan, plate 1](https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145) puts the Grenoble glove pavilion east of the central avenue. Its two display windows face the avenue. The rounded principal entrance looks toward Pont Alexandre III. The smaller clipped doorway opens onto the garden to the south.
+
+## Which photograph checks which face?
+
+All three survey views are Musée départemental Albert-Kahn autochromes, reproduced at 2560 × 1900 with reduced previews. The registration errors below are radial RMS at native scale on hand-marked controls used in the fit. They measure camera and architectural agreement together.
+
+| Survey view | Where to look | Registration |
+|---|---|---|
+| [A47967S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Gant_%28Grenoble%29%2C_esplanade_des_Invalides_-_A47967S.jpg) · Roger Dumas, catalogue date 30 November 1925 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Two west windows at x328–556 and 816–1126, y1232–1368. Compare the crown steps and the different animal outlines above the lettering. | 19 marks, 13.64 px. Both top steps project 21–26 px too far right. |
+| [A47096S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Gant_%28Grenoble%29%2C_sur_l%27esplanade_des_Invalides_-_A47096S.jpg) · Auguste Léon, 24 September 1925 · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | South portal shoulders at x313 and 648 near y834, doorway at x397–494, and Pomone emerging beyond the right wall. | 24 marks, 25.62 px. Excluding the disputed crest gives 7.80 px on 23 marks, including 13 on Pomone. |
+| [A45593S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert_%2C_sur_la_terrasse_de_la_gare_et_pavillon_du_Gant%2C_vue_vers_le_pont_Alexandre_III_-_A45593S.jpg) · Roger Dumas, 22 June 1925 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | South wall between the two pylons across Jacques Lambert’s garden. This view constrains the whole gable more clearly than the September plate. | 12 marks, 14.71 px. Foreground planting, sculpture and lanterns remain incomplete. |
+
+[La Construction moderne, 4 October 1925, pp. 5–6](https://gargantuart.com/en/books/la-construction-moderne-1925-1926) describes the different entrances, stepped display fronts, applied lettering, painted chamois and fluted fields. The [additional oblique reproduced here](https://doportoenaoso.blogspot.com/2025/07/) helps distinguish the rounded northern hood and separate parapet blocks. [A73791X](https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_d%C3%A9molition_du_pavillon_des_gantiers_de_Grenoble_sur_l%27esplanade_des_Invalides%2C_%C3%A0_l%27entr%C3%A9e_du_pont_Alexandre_III_-_A73791X.jpg), also from Albert-Kahn, exposes the truss during dismantling. Its ten marks give 14.64 px RMS. Use this photograph for span and pitch only. A finished pavilion overlaid on the exposed skeleton would give a misleading public comparison.
+
+The selection favours distinct sightlines. A45588S and A47103S are close companions to existing views of Pomone and Primavera. A47977S adds an eastern sightline through the Place Clichy gallery, but the foreground piers and camera position still need independent calibration.
+
+## Reconstructing the common footprint
+
+Run `python research/gant.py` with NumPy and SciPy. The four cameras share one rectangular shell, a pitched roof and the major openings. The script reuses the [Pomone survey](../pomone-opening.py), weights less certain picks more loosely and uses a robust fit. The first two control sets were read at 950 px wide and rescaled. X runs east and Z south. Camera output lists X, eye height, Z, yaw, pitch, vertical field of view and principal point offset as a fraction of the image height.
+
+The fitted width and length are 8.159 × 13.897 m. The [built shell](../../src/gant.ts) rounds to 8.16 × 13.90 m at X 15.10, Z 126.87 with a 6.51 m eave and 0.53 m rise. The plan proxy was 12.22 × 15.51 m at X 17.29, Z 136.30. From the September station that old rectangular envelope would intercept all 13 rays toward the Pomone controls. All 13 clear the revised envelope. This check depends on the same scale transfer as the fit.
+
+The September crest pick at (325, 449) lies about 120 px left of the projected rear ridge end. Its correspondence is doubtful. Dropping it and refitting moves the south wall 8 cm and increases roof rise by 8 cm. Absolute placement, roof detailing, case curvature, finishes and colour remain estimates. The opposite long elevation repeats the documented arrangement. Neither its individual motifs nor the shop contents are independently resolved. The garden cord follows September evidence.
+
+Run `node --test tests/gant.test.mjs` for physical first hits across both window pairs, the portal, the three flights, the curved soffit and the roof seams. The collision check covers the low mesh and preserves routes past both sides. The doors remain closed.

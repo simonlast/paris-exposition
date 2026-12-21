@@ -1,7 +1,10 @@
+import { bridgeSources } from './bridgeSources.ts'
+import { northSources } from './northSources.ts'
+import { southSources } from './southSources.ts'
 import lamps from './lampSources.json' with { type: 'json' }
 
 // A reference can constrain a single detail before we know its camera.
-// Only matches.ts supplies poses to the grid, scoring, or scene markers.
+// Only the fixed set in matches.ts contributes to scores. Other poses may be provisional.
 const chartes =
   'https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf'
 export type Target = {
@@ -27,6 +30,7 @@ const lampTitles: Record<string, string> = {
 }
 
 export const future: Target[] = [
+  ...northSources,
   {
     id: 'A47136S',
     title: 'Belgium · Avenue entrance',
@@ -59,6 +63,18 @@ export const future: Target[] = [
     full: 'photos/full/A45525.jpg',
     license: 'CC0 1.0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    id: 'MAD-Tetard',
+    title: 'Tétard Frères · Pont Alexandre III',
+    kind: 'Period photograph',
+    credit: 'Musée des Arts décoratifs, Paris · Photographer unconfirmed',
+    source: 'https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg',
+    locator: 'Les boutiques du Pont Alexandre III · 21 · EALP 0 221',
+    size: '2000 × 1491',
+    question:
+      'Compare the reversed DELZA disc and hangers in the recessed door with the direct view in A45530. Where do the oblique bars meet the case?',
+    related: 'A45530',
   },
   {
     id: 'MAD-Pleyel',
@@ -223,20 +239,7 @@ export const future: Target[] = [
     full: './photos/full/753.jpg',
     size: '8461 × 6108',
   },
-  {
-    id: 'A47096S',
-    title: 'Pomone · Across the Ganterie garden',
-    kind: 'Period photograph',
-    credit: 'Auguste Léon · 24 September 1925 · Albert-Kahn · CC0 1.0',
-    source:
-      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Gant_%28Grenoble%29%2C_sur_l%27esplanade_des_Invalides_-_A47096S.jpg',
-    locator: 'Photograph record',
-    question: 'Resolve the foreground pavilion before testing the steps, urns and garden spacing.',
-    related: 'A45587S',
-    preview: './photos/A47096S.jpg',
-    full: './photos/full/A47096S.jpg',
-    size: '2560 × 1900',
-  },
+  ...southSources,
   {
     id: 'Cade-577',
     title: 'Galerie des Boutiques · two bays',
@@ -335,6 +338,7 @@ export const future: Target[] = [
     related: '751',
     size: '6000 × 4000',
   },
+  ...bridgeSources,
   ...lamps.map((p): Target => ({
     id: p.id,
     title: 'Pont Alexandre III · ' + lampTitles[p.id],

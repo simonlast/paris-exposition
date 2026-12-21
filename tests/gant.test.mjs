@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import * as T from 'three'
+import { gant } from '../src/gant.ts'
+import { flush, group } from '../src/kit.ts'
+import { approach, inside, places, walkable } from '../src/model.ts'
+
+const p = places.find((site) => site.ref === '46')
+const half = p.w / 2,
+  end = p.d / 2
+const scene = new T.Scene()
+group(p.x, 0, p.z, 0, () => gant(p))
+flush(scene, new T.MeshBasicMaterial())
+const origin = new T.Vector3(p.x, 0, p.z)
+function hit(x, y, z, dx, dy, dz) {
+  const eye = new T.Vector3(x, y, z).add(origin)
+  const ray = new T.Raycaster(eye, new T.Vector3(dx, dy, dz))
+  const [a] = ray.intersectObjects(scene.children, false)
+  assert.ok(a, `Open Ganterie face from ${eye.toArray()}`)
+  return a.point.sub(origin)
+}
+const near = (v, target, tol = 0.002) => assert.ok(Math.abs(v - target) < tol, `${v} vs ${target}`)
+
+test('Ganterie case recesses, gallery cord, clipped shoulders and three flights', () => {
+  for (const s of [-1, 1]) {
+    for (const z of [-2.943, 2.943]) {
+      const limit = (y) => s * hit(s * 6, y, z, -s, 0, 0).x - half
+      near(limit(1.3), 0.133)
+      assert.ok(limit(0.835) - limit(1.3) > 0.39)
+      assert.ok(limit(2.07) - limit(1.3) > 0.4)
+    }
+    const rear = (x, y) => hit(s * x, y, 10, 0, 0, -1).z - end
+    near(rear(0.19, 1.3), 0.055)
+    near(rear(0.19, 1.609), 0.23, 0.014)
+    assert.ok(rear(1.25, 3.73) > 0.98 && rear(1.25, 3.32) < 0.1)
+    assert.ok(rear(1.66, 0.02) > 0.98)
+    for (let i = 0; i < 4; i++) {
+      const rise = 0.17 * (i + 1)
+      near(hit(0.62 * s, 1.5, end + 1.97 - i * 0.318, 0, -1, 0).y, rise)
+      near(hit(2.3 * s, 1.5, -end - 1.76 + i * 0.279, 0, -1, 0).y, rise)
+    }
+    near(hit(1.707 * s, 1.5, end + 1.892, 0, -1, 0).y, 0.848)
+  }
+})
+
+test('Ganterie covered front and seated pitched roof leave no slot against sky', () => {
+  const front = (y) => -hit(0, y, -10, 0, 0, 1).z - end
+  near(front(0.02), 1.315)
+  near(front(1.3), 1.062)
+  for (let x = -3.78; x < 3.82; x += 0.13) {
+    near(hit(x, 3, -end - 0.37, 0, 1, 0).y, 3.635)
+    const z = -hit(x, 3.85, -10, 0, 0, 1).z - end
+    near(z, Math.sqrt(36 - x * x) - 4.08, 0.01)
+  }
+  for (const sign of [-1, 1]) {
+    near(hit(0.27, 6.72, 10 * sign, 0, 0, -sign).z * sign, end - 0.024)
+    for (const u of [0.09, 2, 3.96]) {
+      const roof = (z) => hit(u * sign, 8, z, 0, -1, 0).y
+      const field = roof(0.14)
+      near(field, p.h + 0.565 - (0.53 * u) / half, 0.006)
+      // The seam is visible above and embedded in the sheet.
+      const rise = roof(0) - field
+      assert.ok(rise > 0.006 && rise < 0.029)
+    }
+  }
+})
+
+test('Ganterie collision covers built toes and both outer walks remain clear', () => {
+  const m = new T.Matrix4(),
+    v = new T.Vector3()
+  for (const mesh of scene.children) {
+    const pos = mesh.geometry.getAttribute('position')
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      for (let j = 0; j < pos.count; j++) {
+        v.fromBufferAttribute(pos, j).applyMatrix4(m)
+        if (v.y < 2) assert.ok(inside(p, v.x, v.z, 0), `outside ${v.toArray()}`)
+      }
+    }
+  }
+  for (let z = p.z - 10; z <= p.z + 10; z += 0.25) {
+    for (const x of [0, p.x - 5.5, p.x + 5.5]) assert.ok(walkable(x, z), `blocked ${x}, ${z}`)
+  }
+  const a = approach(p)
+  assert.ok(walkable(a.x, a.z))
+})

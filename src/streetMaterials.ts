@@ -1,3 +1,4 @@
+import { tetardDoor } from './tetard.ts'
 import { cabinetFinishes } from './pleyelDisplay.ts'
 import { herbstFloor } from './herbstShell.ts'
 import paperURL from './herbstPaper.svg?url'
@@ -377,7 +378,25 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
-    transom: upperGlass(smudge),
+    transom: crossGlass(smudge, {
+      x: 11.25,
+      y: deck(11.25, -6.75) + delzaFrame.centre,
+      z: delzaFrame.z + delzaFrame.pane,
+      width: delzaFrame.width,
+      height: delzaFrame.height,
+      facing: 1,
+      pixels: [512, 256],
+      hidden: behindDelzaReturn,
+    }),
+    tetard: crossGlass(smudge, {
+      x: 11.25,
+      y: deck(11.25, 6.75) + (tetardDoor.h + tetardDoor.sill) / 2,
+      z: 6.75 - tetardDoor.rear,
+      width: tetardDoor.half * 2,
+      height: tetardDoor.h - tetardDoor.sill,
+      facing: -1,
+      pixels: [160, 480],
+    }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
@@ -691,40 +710,50 @@ export function showcase(
   return { material, prepare, metals, walking, target }
 }
 
-// The ornament hangs just in front of a flat pane. A probe at the centre of
-// the window cannot reproduce the parallax of its reflection. Use the pane
-// itself as an off-axis near plane. Only objects in front of it are visible.
-function upperGlass(smudge: T.Texture) {
-  const { width, height, centre, pane } = delzaFrame
-  const z = delzaFrame.z + pane,
-    x = 11.25,
-    y = deck(x, -6.75) + centre
+// Planar reflections in windows across an aisle. Use the actual pane
+// as an off-axis near plane, so nearby ornament and distant signs both
+// show the correct parallax. Facing is the sign of the pane normal's z.
+type CrossPane = {
+  x: number
+  y: number
+  z: number
+  width: number
+  height: number
+  facing: 1 | -1
+  pixels: [number, number]
+  hidden?: (eye: T.PerspectiveCamera, pane: T.Box3) => boolean
+}
+function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels, hidden }: CrossPane) {
   const bounds = new T.Box3(
     new T.Vector3(x - width / 2, y - height / 2, z),
     new T.Vector3(x + width / 2, y + height / 2, z),
   )
   const mirror = new T.PerspectiveCamera()
-  mirror.rotation.y = Math.PI
+  mirror.rotation.y = facing > 0 ? Math.PI : 0
   mirror.layers.enable(reflectedGround)
   mirror.layers.enable(reflectedCity)
   mirror.layers.enable(reflectedRow(1))
   mirror.layers.enable(reflectedRow(2))
   // Keep both targets resident. Implicit mip selection follows the target
   // dimensions, preserving the same roughness bias in pane coordinates.
-  const capture = (size: number) =>
-    new T.WebGLRenderTarget(size, size / 2, {
+  const capture = (scale: number) =>
+    new T.WebGLRenderTarget(pixels[0] / scale, pixels[1] / scale, {
       ...glassSamples,
       generateMipmaps: true,
       minFilter: T.LinearMipMapLinearFilter,
       colorSpace: T.SRGBColorSpace,
     })
-  const full = capture(512),
-    small = capture(64)
+  const full = capture(1),
+    small = capture(8)
   let target = full
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { reflection: { value: target.texture }, surface: { value: smudge } },
+    uniforms: {
+      reflection: { value: target.texture },
+      surface: { value: smudge },
+      extent: { value: new T.Vector2(width, height) },
+    },
     vertexShader: `varying vec2 st;
     void main(){
       st=vec2(1.-uv.x,uv.y);
@@ -733,8 +762,9 @@ function upperGlass(smudge: T.Texture) {
     fragmentShader: `varying vec2 st;
     uniform sampler2D reflection;
     uniform sampler2D surface;
+    uniform vec2 extent;
     void main(){
-      vec2 pt=st*vec2(3.18,1.6);
+      vec2 pt=st*extent;
       float marks=texture2D(surface,pt*1.2).r;
       float drawn=texture2D(surface,pt*.55,3.).r;
       vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
@@ -754,7 +784,7 @@ function upperGlass(smudge: T.Texture) {
     lighting: string,
   ) {
     const p = eye.position,
-      d = p.z - z
+      d = facing * (p.z - z)
     material.visible = d > 0.02 && d < 32 && frustum.intersectsBox(bounds)
     if (!material.visible) return
     const { width, height } = renderer.domElement
@@ -762,7 +792,7 @@ function upperGlass(smudge: T.Texture) {
     // Keep the same hysteresis across hidden frames. Only a rendered
     // target can satisfy the position/lighting cache on re-entry.
     target = span < (target === small ? 24 : 20) ? small : full
-    material.visible = !behindDelzaReturn(eye, bounds)
+    material.visible = !hidden?.(eye, bounds)
     if (!material.visible) return
     if (
       previous.equals(p) &&
@@ -771,18 +801,18 @@ function upperGlass(smudge: T.Texture) {
     )
       return
     material.uniforms.reflection.value = target.texture
-    // West of the entire transom, every reflected ray travels east from
+    // West of the entire pane, every reflected ray travels east from
     // its near plane. It cannot touch the opposite (negative x) row.
     if (p.x < bounds.min.x - 0.01) mirror.layers.disable(reflectedRow(2))
     else mirror.layers.enable(reflectedRow(2))
     light = lighting
     previous.copy(p)
-    mirror.position.set(p.x, p.y, z - d)
+    mirror.position.set(p.x, p.y, z - facing * d)
     mirror.near = d
     mirror.far = 2500
     mirror.projectionMatrix.makePerspective(
-      p.x - bounds.max.x,
-      p.x - bounds.min.x,
+      facing > 0 ? p.x - bounds.max.x : bounds.min.x - p.x,
+      facing > 0 ? p.x - bounds.min.x : bounds.max.x - p.x,
       bounds.max.y - p.y,
       bounds.min.y - p.y,
       d,

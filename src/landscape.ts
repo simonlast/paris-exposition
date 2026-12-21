@@ -447,8 +447,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     }
     for (let x = -640; x < 332; x += 14) {
       if (Math.abs(x) < 31) continue
-      const z = banks(x) - 168 + s * 6
-      if (walkable(x, z)) tree(x, z, 10 + rnd() * 7)
+      // Give both crowns beside plot 106 room above the hall and tower.
+      const station = x === -38 ? -42.5 : x
+      const z = banks(station) - 168 + s * 6
+      if (walkable(station, z)) tree(station, z, 10 + rnd() * 7)
     }
   }
   for (let i = -19; i <= 19; i++) city(i * 27, -470 + rnd() * 12, 26, 23, 14 + rnd() * 9, 0)

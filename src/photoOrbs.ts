@@ -1,5 +1,5 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
-import { matches, type Match } from './matches'
+import { comparisonViews, type Match } from './matches'
 import { groundHeight, places, pylons, rad } from './model'
 import './photoOrbs.css'
 
@@ -55,7 +55,7 @@ function marker(m: Match, open: (m: Match) => void) {
   }
   button.onfocus = load
   button.onclick = () => open(m)
-  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.y > 3 ? m.y : 1.55), m.z)
+  const point = new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? m.eye : 1.55), m.z)
   return { button, point, checked: new Vector3(Infinity, 0, 0), blocked: false, distance: 0, x: 0, y: 0 }
 }
 
@@ -64,7 +64,7 @@ export function photoOrbs(open: (m: Match) => void) {
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
   layer.setAttribute('aria-label', 'Historical camera positions')
-  const orbs = matches.map((m) => marker(m, open))
+  const orbs = comparisonViews.map((m) => marker(m, open))
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()

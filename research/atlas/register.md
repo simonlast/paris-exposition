@@ -9,7 +9,7 @@ The numbers below are **caption numbers**. They do not establish a metre positio
 | Number | Caption | Museum photograph | Research task |
 |---|---|---|---|
 | 7 and 9 | À la reine d’Angleterre and Florina | [Shared plate](https://dr.madparis.fr/IMG/jpg/maciet-309-19-15-expo-1925-boutiques.jpg) | Identify the dividing pier and shop order. |
-| 21 | Tetard | [Elevation](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg) | Check whether a drawing or finished installation is shown. |
+| 21 | [Tétard](tetard.md) | [Photograph](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg) | Check the DELZA reflection against A45530. |
 | 23 | [Acropole](acropole.md) | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg) | Compare to the October transoms and fascia. |
 | 25 | Alexandre | [Record](https://dr.madparis.fr/IMG/jpg/ealp_0_222.jpg) | Verify full name and compare the adjacent opening. |
 | 26 | [Siegel](siegel.md) | [Record](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39_expo-1925-siegel.jpg) | Compare to Herbst plate 32. |

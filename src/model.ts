@@ -72,6 +72,10 @@ export function galleryAt(z: number, x: number) {
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
+  // The 22 x 9 m hall stands behind a separate entrance and clock tower.
+  if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
+  // Four views of the Pavillon du Gant. Retain the original plan separately.
+  if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return p
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -307,6 +311,16 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  if (p.ref === '46') {
+    const v = z - p.z
+    return (
+      (dx < p.w / 2 + 0.64 + pad && dz < p.d / 2 + 0.035 + pad) ||
+      (dx < p.w / 2 + pad && v < 0 && dz < p.d / 2 + 0.47 + pad) ||
+      (dx < 3.92 + pad && v < 0 && dz < p.d / 2 + 1.99 + pad) ||
+      (dx < 2.81 + pad && v > 0 && dz < p.d / 2 + 0.52 + pad) ||
+      (dx < 2.06 + pad && v > 0 && dz < p.d / 2 + 2.2 + pad)
+    )
+  }
   if (p.ref === '75') {
     const { front, stepWidth, foot } = belgianSteps
     const depth = (x - p.x) * c + (z - p.z) * s + front

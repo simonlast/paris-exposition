@@ -14,6 +14,12 @@ Start with the two entire shop rows, the ends under the arches and all visible r
 
 [Coverage and tests](research/reviews/M87.md) track openings separately from tenants. Review every addition in a street sweep, on foot and from the river where visible. Keep the ten matched views as regression checks, and reserve photographic acceptance for all three rounds of independent review. Continue the [existing issues](FEEDBACK.md), lighting, materials, tree stability and frame-time work as the district grows.
 
+### Photograph each extension
+
+Work from the bridge out towards both banks. Check the [camera studies](research/reviews/M88.md) before assigning a building. Prefer a new frontage, a change of elevation, a view back at a shared landmark or a documented change of season. Save close duplicates in the source register where they can answer detail questions without adding near-identical pairs to the grid. A lens fitted to the roof alone is useful if flagged and reviewed separately from the ten full scenes.
+
+Next, use 696 and A46137S to recover the gate screens by the Grand Palais. Use A47096S and A45593S to replace the block planting in the Lambert garden. Extend the arcades at the station only after checking the pitch against a known end. Keep the June walk coherent where a later image shows a different boat, awning position or garden.
+
 ## Ten photographs under active review
 
 **All ten scenes remain open.** Resolve the [feedback register](FEEDBACK.md) and reach photographic quality from the matched camera and on foot in every scene. A strong crop cannot stand in for a whole scene. Track shared stone, cloth and photographic response (M01–03), light, ground, stability, performance, review, sources and foliage (H07–15) across the set.

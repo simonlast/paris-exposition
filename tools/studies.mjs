@@ -1,25 +1,8 @@
-// Partial cameras for the private study renderer only. The bounds of
-// the supported area matter more than the fit on neighbouring landmarks.
-// Keep each lens out of matches.ts until the full field can be tested.
-import { groundHeight } from '../src/model.ts'
+import { mayQuay, belgianAvenue } from '../src/survey.ts'
+export { mayQuay, belgianAvenue }
+// Detail studies can share a provisional survey camera without adding a graded view.
+import { deck, groundHeight } from '../src/model.ts'
 
-// research/bridge-survey/may-depth.py combines the quay, roof and two parasols.
-// Absolute eye coordinates refer to the bridge survey datum.
-const x = -134.421926,
-  z = 80.779505
-export const mayQuay = {
-  id: 'A73765X',
-  x,
-  z,
-  y: 1.72,
-  eye: -2.361486 - groundHeight(x, z),
-  yaw: 24.8221758,
-  pitch: 0.5198351,
-  roll: 0.4749385,
-  fov: 33.010564,
-  shift: -0.0492752,
-  aspect: 2560 / 1899,
-}
 // Rol 100133. Lamp centres, rail and southern cornices only.
 // See research/bridge-survey/rol750.py. The east row is held out.
 const eastX = 219.559441,
@@ -88,23 +71,26 @@ export const herbst = {
   shift: 0.11581773,
   aspect: 665 / 814,
 }
+// EALP 0 221. Face-on fit from the casing, reveal and reflected DELZA.
+// The plate crops the lower shelves. See research/atlas/tetard.md.
+export const tetard = {
+  id: 'MAD-Tetard',
+  x: 11.257,
+  z: 1.84713,
+  y: 1.62,
+  eye: 2.2684 + deck(0, 6.75) - groundHeight(11.257, 1.84713),
+  yaw: 180,
+  pitch: 0,
+  fov: 29.246068,
+  shift: 0.31724345,
+  aspect: 2000 / 1491,
+}
 export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1780, 1440, 1]]
 // A47136S. Rear tower and main entrance constrained by the same lens.
 // Conservatively keep this as a study until the surrounding avenue is fitted.
-export const belgianAvenue = {
-  id: 'A47136S',
-  x: -5.554795,
-  z: -97.068084,
-  y: 1.62,
-  eye: 2.179401 - groundHeight(-5.554795, -97.068084),
-  yaw: 48.058572,
-  pitch: 0,
-  fov: 34.083517,
-  shift: 0.215385,
-  aspect: 2560 / 1900,
-}
 export const studies = [mayQuay, eastQuay, belgianAvenue]
 for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
+studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
-export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst]
+export const measurementLenses = [mayQuay, pleyel, eastQuay, herbst, tetard]

@@ -103,3 +103,19 @@ The rear chair presents more pale areas around a darker floral motif. The nearer
 ### Light chair at the foot of the stair
 
 In [751](../../public/photos/full/751.jpg), the right arm end at x2737–2769 is darker than the figured cloth and turns pale at seat height. The dark run persists across a predicted shadow edge and a 12 px shift of the mask either way. A separate textile facing with a rounded end is an interpretation. There is insufficient evidence to specify leather, hardware or a change to the arm profile. The opposite end is barely visible and borrows the same cut. See the [M75 measurements](../reviews/M75.md).
+
+### September camera, A47104S
+
+Run `python research/bridge-survey/amours-close.py` from the root. Use the [full Autochrome](../../public/photos/full/A47104S.jpg), 2560 × 1900, and the [ironwork survey](../bridge-survey/iron.md). This provisional angle improves the earlier exploratory view by fitting two distances together. It leaves the berth, mesh and permanent lamp positions unchanged.
+
+The left margin hides one of fourteen ordinary west-rail lamps. Ten main globes and six of eight visible white-hull openings set the camera, with loose priors on pitch, roll and vertical shift. On a foreshortened arch the highest point in the image is to the right of its physical apex. The fit projects the arc and estimates that highest point from three neighbouring samples. Test all three possible runs of eight from a row of ten.
+
+| First arch counted from the west | All 13 lamps | All eight curves | Three unused lamps | Two unused curves |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 3.31 | 9.38 | 4.79 | 8.26 |
+| 2 | 1.78 | 6.95 | 1.66 | 6.34 |
+| 3 | 2.04 | 5.77 | 2.78 | 5.48 |
+
+Values are native pixel RMS per coordinate. The third run leaves no extra arch between the last visible opening and the hose and predicts the end port near (2162,1039), about 45 px left of the plate. The alternatives would put one or two openings in the plain end. Their camera positions differ by roughly 2 m per bay. The lamp row alone does not determine the station. The five landmarks withheld from the solve help select the run and should not be treated as a new exposure.
+
+Use [the survey pose](../../src/amoursSurvey.ts) to examine the lamps, opening crowns and silhouette under the bridge. The terminal guard and boarding post, the lower sills and the arrangement above deck remain conspicuous sources of error. The closest post by the gangway projects to (2146,752), well right of the apparent end of the near guard near x2020. The second September exposure A47105S helps to read edges but is nearly the same viewpoint. The fit does not establish historical water level, prove unchanged mooring since May, or fix the lost edges of the scene.

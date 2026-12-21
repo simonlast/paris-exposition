@@ -281,12 +281,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
   const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
-  // The Ganterie coping projects 45 cm past the footprint (architecture.ts).
+  // Use the corner of the long wall, set back from the rounded porch.
   // Off its corner the reflected skyline is dominated by Primavera.
   const nearHall = places.find((p) => p.ref === '46')!
   const farHall = places.find((p) => p.kind === 'primavera')!
-  const edgeX = nearHall.x + nearHall.w / 2 + 0.45
-  const edgeZ = nearHall.z - nearHall.d / 2 - 0.45
+  const edgeX = nearHall.x + nearHall.w / 2
+  const edgeZ = nearHall.z - nearHall.d / 2
   const dx = diningField.centre[0] - edgeX,
     dz = edgeZ - diningField.centre[2]
   const nearRate = 1 / Math.hypot(dx, dz)

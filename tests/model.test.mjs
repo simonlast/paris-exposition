@@ -52,7 +52,15 @@ test('Local image files, rights metadata and scene references agree', () => {
     while (![0xffc0, 0xffc1, 0xffc2].includes(bytes.readUInt16BE(i))) i += 2 + bytes.readUInt16BE(i + 2)
     assert.deepEqual([bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)], p.scan)
     assert.ok(Math.max(...p.scan) >= 2048)
-    if (p.license === 'Public domain') assert.ok(p.museum.startsWith('https://gallica.bnf.fr/ark:/'))
+    if (p.license === 'Public domain') {
+      if (p.collection === 'Paris & ses Merveilles') {
+        assert.equal(p.author, 'Éditions artistiques LIP · J. Cormault, Paris')
+        assert.match(
+          p.url,
+          /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Paris-FR-75-Expo_1925_.*Porte_d%27Honneur/,
+        )
+      } else assert.ok(p.museum.startsWith('https://gallica.bnf.fr/ark:/'))
+    }
   }
   for (const p of photos) {
     assert.ok(['CC0 1.0', 'CC BY-SA 4.0', 'Public domain'].includes(p.license))

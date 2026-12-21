@@ -1,6 +1,7 @@
 import './comparisons.css'
+import { survey } from './survey.ts'
 import { button, icon, el } from './icons'
-import { matches, type Match } from './matches'
+import { matches, comparisonViews as order, type Match } from './matches'
 import type { world } from './world'
 
 type Draw = Awaited<ReturnType<typeof world>>
@@ -16,25 +17,18 @@ export function comparisons(
   const study = new URL(location.href)
   study.hash = ''
   study.searchParams.set('study', 'ronde')
-  const order = matches
-    .slice()
-    .sort(
-      (a, b) =>
-        Number(a.aspect < 1) - Number(b.aspect < 1) ||
-        Number(b.id === 'A45530') - Number(a.id === 'A45530'),
-    )
   const label = (m: Match) => (m.id === 'A45530' ? 'DELZA' : m.name)
   const number = (i: number) => String(i + 1).padStart(2, '0')
   const score = (m: Match) =>
     m.id === '751' ? '<a href="' + study.href + '">Bronze scorecard ↗</a>' : ''
   root.innerHTML = `<div class="compareWrap">
  <div class="eyebrow">Photo studies &nbsp; / &nbsp; Paris 1925</div>
- <div class="compareIntro"><h2>Comparisons</h2><p>Historical photographs on the left, the current reconstruction on the right.<br>Choose a pair to zoom and pan both views together.</p></div>
+ <div class="compareIntro"><h2>Comparisons</h2><p>Historical photographs on the left, the current reconstruction on the right.<br>Zoom and pan both views together. <a href="#surveyStart" id="seeStudies">See ${survey.length} new camera studies ↓</a></p></div>
  <div id="contactSheet"></div></div>
  <dialog id="inspection" aria-labelledby="inspectTitle">
  <div class="inspectBar"><span id="inspectIndex"></span><h2 id="inspectTitle"></h2><div>${button('inspectShare', 'Copy comparison link', 'Share2')}${button('inspectClose', 'Close viewer', 'X')}</div></div>
  <span id="inspectNotice" role="status" hidden></span>
- <div id="twin"><div><span>Photograph</span><div class="frame"><img id="scanDetail" alt=""></div></div><div><span>Reconstruction</span><div class="frame"><canvas id="simDetail"></canvas></div></div></div>
+ <div id="twin"><div><span>Photograph</span><div class="frame"><img id="scanDetail" alt=""></div></div><div><span id="detailScope">Reconstruction</span><div class="frame"><canvas id="simDetail"></canvas></div></div></div>
  <div class="inspectBar controls">
  <div>${button('inspectPrev', 'Previous pair', 'ChevronLeft')}${button('inspectNext', 'Next pair', 'ChevronRight')}</div>
  <div>${button('smaller', 'Zoom out', 'Minus')}<button id="fitPair" title="Reset zoom"></button>${button('larger', 'Zoom in', 'Plus')}</div>
@@ -51,10 +45,23 @@ export function comparisons(
     dirty = false
   const sheet = el('contactSheet')
   const previews = order.map((m, i) => {
+    if (i === matches.length) {
+      const heading = document.createElement('section')
+      heading.id = 'surveyStart'
+      heading.tabIndex = -1
+      heading.innerHTML =
+        '<h3>Camera studies</h3><p>These positions are provisional. Each photograph tests a different part of the site.</p>'
+      sheet.append(heading)
+      el('seeStudies').onclick = (event) => {
+        event.preventDefault()
+        heading.focus({ preventScroll: true })
+        heading.scrollIntoView({ block: 'start' })
+      }
+    }
     const item = document.createElement('article')
     item.innerHTML = `<div class="cardTitle"><small>${number(i)}</small><h3>${label(m)}</h3><small>${m.id}</small></div>
   <button class="pairThumb" aria-label="Enlarge ${label(m)}" style="--ratio:${m.aspect}"><img loading="lazy" alt="${label(m)} in 1925" src="./photos/${m.id}.jpg"><span><em>Rendering…</em><canvas hidden></canvas></span></button>
-  <div class="cardActions">${score(m)}<button>Go to view ${icon('ArrowUpRight', 17)}</button></div>`
+  <div class="cardActions">${m.scope ? '<small>' + m.scope + '</small>' : score(m)}<button>${m.flight ? 'Fly to view' : 'Go to view'} ${icon('ArrowUpRight', 17)}</button></div>`
     item.querySelector('button')!.onclick = () => show(i)
     item.querySelector<HTMLButtonElement>('.cardActions button')!.onclick = () => enter(m)
     sheet.append(item)
@@ -89,8 +96,10 @@ export function comparisons(
   function show(i: number) {
     index = (i + order.length) % order.length
     const m = order[index]
-    el('inspectTitle').textContent = label(m) + ' · ' + m.id
+    el('inspectEnter').innerHTML = (m.flight ? 'Fly to view ' : 'Go to view ') + icon('ArrowUpRight')
+    el('inspectTitle').textContent = (m.scope ? 'Study · ' : '') + label(m) + ' · ' + m.id
     el('inspectIndex').textContent = number(index) + ' / ' + order.length
+    el('detailScope').textContent = m.scope || 'Reconstruction'
     scan.alt = label(m) + ' in 1925'
     scan.src = './photos/full/' + m.id + '.jpg'
     if (!dialog.open) dialog.showModal()
@@ -206,10 +215,21 @@ export function comparisons(
       if (!moved && e.isPrimary) update(zoom === 1 ? 2.5 : 1, ...anchor(e))
     }
   }
+  function nextPreview() {
+    let first = -1
+    for (const [i, canvas] of previews.entries()) {
+      if (!canvas.hidden) continue
+      if (first < 0) first = i
+      const rect = canvas.parentElement!.getBoundingClientRect()
+      if (rect.bottom > 0 && rect.top < innerHeight) return i
+    }
+    return first
+  }
   function paint(draw: Draw) {
     const detail = dialog.open
     if (previews[0].hidden) for (const img of sheet.querySelectorAll('img')) img.loading = 'eager'
-    const i = detail ? index : previews.findIndex((c) => c.hidden)
+    // Start where the reader is looking, then fill the rest of the page.
+    const i = detail ? index : nextPreview()
     if (i < 0 || (detail && !dirty)) return
     const m = order[i],
       dest = detail ? sim : previews[i]

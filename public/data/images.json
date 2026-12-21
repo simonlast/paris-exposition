@@ -121,6 +121,10 @@
  },
  {
   "id": "A45593S",
+  "scan": [
+   2560,
+   1900
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert , sur la terrasse de la gare et pavillon du Gant, vue vers le pont Alexandre III - A45593S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert_%2C_sur_la_terrasse_de_la_gare_et_pavillon_du_Gant%2C_vue_vers_le_pont_Alexandre_III_-_A45593S.jpg",
@@ -305,6 +309,10 @@
  },
  {
   "id": "A47967S",
+  "scan": [
+   2560,
+   1900
+  ],
   "title": "L'Exposition des arts décoratifs, Pavillon du Gant (Grenoble), esplanade des Invalides - A47967S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Gant_%28Grenoble%29%2C_esplanade_des_Invalides_-_A47967S.jpg",
@@ -4251,7 +4259,15 @@
   "id": "A46137S",
   "title": "L'Exposition des arts décoratifs, Porte d'honneur, entre Grand et Petit Palais - A46137S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_d%27honneur%2C_entre_Grand_et_Petit_Palais_-_A46137S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_d%27honneur%2C_entre_Grand_et_Petit_Palais_-_A46137S.jpg",
+  "license": "CC0 1.0",
+  "date": "26 August 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-d-honneur-entre-grand-et-petit-palais/617a7a42cf8b8968b337a58b",
+  "scan": [
+   2560,
+   1900
+  ]
  },
  {
   "id": "A46138S",
@@ -4670,8 +4686,15 @@
  {
   "id": "696",
   "title": "Paris-FR-75-Expo 1925 Arts décoratifs-Porte d'Honneur & Pont Alexandre III.jpg",
-  "collection": "Les quatre tours des vins français",
-  "url": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-Porte_d%27Honneur_%26_Pont_Alexandre_III.jpg"
+  "collection": "Paris & ses Merveilles",
+  "url": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-Porte_d%27Honneur_%26_Pont_Alexandre_III.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Éditions artistiques LIP · J. Cormault, Paris",
+  "scan": [
+   3458,
+   2265
+  ]
  },
  {
   "id": "697",

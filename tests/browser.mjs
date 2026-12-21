@@ -1,4 +1,4 @@
-import { matches } from '../src/matches.ts'
+import { comparisonViews } from '../src/matches.ts'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
@@ -199,8 +199,8 @@ async function exercise(mobile, part = 'all') {
     if (!mobile) assert.match(await reloadView(), /match=A45530/)
     // Both the top edge of a portrait scan and its caption can be hidden by
     // the immersive header while the two image rectangles still match.
-    const start = matches.findIndex((m) => m.id === 'A45530')
-    for (const { id } of [...matches.slice(start), ...matches.slice(0, start)]) {
+    const start = comparisonViews.findIndex((m) => m.id === 'A45530')
+    for (const { id } of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
       if (id !== 'A45530') await click('#otherPlate')
       await page.locator('#original').evaluate((img) => img.decode())
       const [header, caption, photo, label, render, button] = await Promise.all(
@@ -246,11 +246,11 @@ async function exercise(mobile, part = 'all') {
     assert.ok((await page.locator('#results a').count()) >= 15)
     await click('[data-tab="4"]')
     await page.fill('#query', 'Siégel')
-    assert.equal(await page.locator('[data-target]').count(), 1)
+    assert.equal(await page.locator('[data-target]').count(), 2)
     assert.match(await page.getAttribute('[data-target="Herbst-32"] a', 'href'), /pdf#page=15$/)
     if (!mobile) await reloadView()
     assert.equal(await page.inputValue('#query'), 'Siégel')
-    await click('[data-related="A47154"]')
+    await click('[data-target="Herbst-32"] [data-related="A47154"]')
     assert.ok(await page.isVisible('#matchPhoto'))
     await click('#closePhoto')
     // A link-only period source must remain discoverable and lead back

@@ -1,0 +1,90 @@
+import { survey as amours } from './amoursSurvey.ts'
+import { survey as north } from './northSurvey.ts'
+import { groundHeight } from './model.ts'
+import { survey as south } from './southSurvey.ts'
+import type { Match } from './matches.ts'
+
+// A provisional survey camera tests a specific sightline. Keep these
+// distinct from the fixed benchmark until the complete field is supported.
+// research/bridge-survey/may-depth.py uses quay, roof and parasols.
+const x = -134.421926,
+  z = 80.779505
+export const mayQuay = {
+  id: 'A73765X',
+  x,
+  z,
+  y: 1.72,
+  eye: -2.361486 - groundHeight(x, z),
+  yaw: 24.8221758,
+  pitch: 0.5198351,
+  roll: 0.4749385,
+  fov: 33.010564,
+  shift: -0.0492752,
+  aspect: 2560 / 1899,
+}
+export const belgianAvenue = {
+  id: 'A47136S',
+  x: -5.554795,
+  z: -97.068084,
+  y: 1.62,
+  eye: 2.179401 - groundHeight(-5.554795, -97.068084),
+  yaw: 48.058572,
+  pitch: 0,
+  fov: 34.083517,
+  shift: 0.215385,
+  aspect: 2560 / 1900,
+}
+
+export const survey: (Match & { scope: string })[] = [
+  ...north,
+  {
+    ...belgianAvenue,
+    name: 'Belgium',
+    ref: '75',
+    stop: 0,
+    scope: 'Portal and tower · the avenue remains approximate',
+  },
+  {
+    id: 'A45525',
+    name: 'Italy',
+    ref: '83',
+    stop: 0,
+    x: 11.2582,
+    z: -139,
+    y: 1.62,
+    eye: 1.6525,
+    yaw: -118.988,
+    pitch: -0.27463,
+    roll: 0.27474,
+    fov: 38.01064,
+    shift: 0.28757,
+    aspect: 2560 / 1900,
+    scope: 'Portico corners · estimated from one façade',
+  },
+  ...south,
+  ...amours,
+  {
+    ...mayQuay,
+    stop: 0,
+    flight: true,
+    name: 'Champs-Élysées riverbank',
+    scope: 'Restaurant roofs · temporary boats differ in May',
+  },
+  {
+    id: 'A45420S',
+    name: 'Poiret · gangway',
+    stop: 0,
+    flight: true,
+    x: -21.88198,
+    z: 38.13373,
+    y: 1.62,
+    eye: 1.59832 - groundHeight(-21.88198, 38.13373),
+    yaw: -113.64837,
+    pitch: -3.19545,
+    roll: -1.15616,
+    fov: 34.10853,
+    shift: -0.00283,
+    aspect: 2560 / 1900,
+    scope: 'Balcony, mast and skyline · gangway position uncertain',
+  },
+]

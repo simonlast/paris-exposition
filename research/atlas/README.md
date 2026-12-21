@@ -9,6 +9,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
 | [DELZA](delza.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | The recessed leaf meets bowed glass beneath the round sign. |
+| [Tétard Frères](tetard.md) | [EALP 0 221 · MAD](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg) | Check the reversed DELZA disc in the recessed door. |
 | [GIMEL](gimel.md) | [18 June · A45530](../../public/photos/full/A45530.jpg) | Read the small inscription across the street independently of DELZA. |
 | [Lina Mouton](lina-mouton.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Locate the pull and the dress forms within the two returns. |
 | [Becker fils](becker.md) | [5 October · A47154](../../public/photos/full/A47154.jpg) | Only ECKER FILS is clear on the vertical sign. |
@@ -41,3 +42,18 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 5. Link the model, a reproducible check and the [feedback IDs](../../FEEDBACK.md). Record experiments and failed approaches in the [log](../../LOG.md). Keep [milestones and review status](../../TRACKER.md) out of historical claims.
 
 Use [the entry template](template.md) as a starting point. Add one line to this index and run `node --test tests/atlas.test.mjs`. These pages are working notes. A link or a passing test does not mean a reconstruction has passed visual review.
+
+## Camera studies
+
+Each study compares one distinct sightline. An open structure, a boat or a skyline can be independently constrained even while nearby objects remain missing. Keep these out of the ten-view score until the entire frame is validated.
+
+| Area | Full scans | What they test |
+|---|---|---|
+| [Tourism and gate](tourism.md) | [696](../../public/photos/full/696.jpg) and [A46137S](../../public/photos/full/A46137S.jpg) | High view down the bridge axis, then the west clock at street level |
+| [Belgium](belgium.md) | [A47136S](../../public/photos/full/A47136S.jpg) | Southern flank and tower |
+| [Italy](italy.md) | [A45525](../../public/photos/full/A45525.jpg) | Four portico corners |
+| [Gant](gant.md) | [A47967S](../../public/photos/full/A47967S.jpg), [A47096S](../../public/photos/full/A47096S.jpg) and [A45593S](../../public/photos/full/A45593S.jpg) | West display cases, clipped door against Pomone, rear elevation from the garden |
+| [Boats](boats.md) | [A47104S](../../public/photos/full/A47104S.jpg) and [A45420S](../../public/photos/full/A45420S.jpg) | Arches behind Amours and June landing in reverse |
+| [Riverbank](north-restaurants.md) | [A73765X](../../public/photos/full/A73765X.jpg) | Both restaurants against Italy and the Grand Palais |
+
+See the [bridge photograph register](bridge-photos.md) for related angles, interior details and restrictions. [A47099](../../public/photos/full/A47099.jpg) remains a holdout. The trial frame lands on the unbuilt section of the station gallery.

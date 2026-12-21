@@ -14,6 +14,8 @@ masters.add('A45588S')
 selected.append('A47099')
 masters.add('A47099')
 masters.add('A45572S')
+selected += ['A46137S', '696']
+masters.update(['A46137S','696','A45593S','A47967S'])
 items=[]
 dest=Path('public/photos')
 (dest/'full').mkdir(exist_ok=True,parents=True)
@@ -58,6 +60,11 @@ for key in selected:
                 raise ValueError('Recheck Carnavalet attribution and licence')
             item.update(license=lic,author='Augustin-Hippolyte Collard',date='1851–1861',
                         museum='https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/pont-des-invalides-paris')
+        elif key == '696':
+            if 'Public domain' not in details or 'Cormault' not in s.get_text() or 'Porte d' not in item['title']:
+                raise ValueError('Recheck gate postcard, publisher and public domain mark')
+            item.update(license='Public domain',date='1925',author='Éditions artistiques LIP · J. Cormault, Paris',
+                        collection='Paris & ses Merveilles')
         elif ark:
             if 'Public domain' not in details or 'Agence Rol' not in s.get_text():
                 raise ValueError('Recheck public domain and agency')

@@ -1,3 +1,4 @@
+import { packNormals } from '../geometry/packing.ts'
 import { shareBacking, staticBatches } from './staticBatches.ts'
 import * as T from 'three'
 import { shopOccluders } from './occluders.ts'
@@ -241,6 +242,7 @@ export function detailSet(scene: T.Scene) {
 // Y and Z, ambient and normals toward the triangles replacing them.
 // The reduced and full topologies retain the same vertex buffers.
 export function folding(grid: T.PlaneGeometry, chart: 'uv' | 'xy' = 'uv') {
+  packNormals(grid)
   const count = grid.attributes.position.count
   // Arch UVs are exactly position.xy, in metres. Share one immutable
   // vertex stream and reuse the freed Float32 pairs for the fold data.

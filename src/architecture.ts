@@ -1,3 +1,5 @@
+import { gant } from './gant.ts'
+import { tourism } from './tourism.ts'
 import { corne, tamise } from './restaurants.ts'
 import { belgium } from './belgium.ts'
 import { italy } from './italy.ts'
@@ -239,6 +241,8 @@ function pavilion(p: Place) {
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (p.d > 20 && ref === '78') return corne()
   if (p.d > 20 && ref === '76') return tamise()
+  if (kind === 'tourism') return tourism()
+  if (ref === '46') return gant(p)
   if (ref === '54') return maumejean(w, d)
   if (ref === '55') return
   if (ref === '75') return belgium()
@@ -299,7 +303,7 @@ function pavilion(p: Place) {
     }
     return
   }
-  const low = ['hotel', 'maitrise', 'poland', 'ussr', 'tourism', 'chalet', 'japan'].includes(kind)
+  const low = ['hotel', 'maitrise', 'poland', 'ussr', 'chalet', 'japan'].includes(kind)
   const height = kind === 'petit' ? 15 : low ? Math.min(7, h * 0.68) : h
   // The detailed Pomone arcade wraps the north end of plot 50.
   // Leave the long eastern elevation and the southern section in place.
@@ -427,9 +431,6 @@ function pavilion(p: Place) {
           )
       }
     } else box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
-  } else if (kind === 'tourism') {
-    box(0, 0, 0, 5, 22, 5, 0xb3654b)
-    box(0, 21, 0, 7.7, 2.4, 7.7, cream)
   }
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)

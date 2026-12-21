@@ -1,3 +1,4 @@
+import { survey } from '../src/survey.ts'
 import { measurementLenses, studies, studyCrops, studyMeasurements } from './studies.mjs'
 import { selection, selectedPlates } from './selection.mjs'
 import { crops, cropName, measurements } from './crops.mjs'
@@ -91,7 +92,10 @@ async function fixedPair(m) {
   return canvas.toDataURL('image/png').split(',')[1]
 }
 
-const fixed = process.argv.includes('--fixed')
+const surveyOnly = process.argv.includes('--survey')
+if (surveyOnly && (process.env.COMPARE_IDS !== undefined || process.argv.includes('--fixed')))
+  throw Error('Use --survey by itself to keep provisional cameras separate from graded frames')
+const fixed = surveyOnly || process.argv.includes('--fixed')
 const study = process.argv.includes('--study')
 if (study && (process.env.COMPARE_IDS !== undefined || process.argv.includes('--west')))
   throw Error('Use --study separately from registered views')
@@ -112,7 +116,9 @@ const server = process.env.SITE_URL
 await server?.listen()
 const url = process.env.SITE_URL || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome' })
-const dir = process.env.COMPARE_DIR || (study ? '.test/studies' : '.test/comparisons')
+const dir =
+  process.env.COMPARE_DIR ||
+  (surveyOnly ? '.test/survey' : study ? '.test/studies' : '.test/comparisons')
 mkdirSync(dir, { recursive: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1120 } })
@@ -165,7 +171,7 @@ try {
       window.drawDetail = await world(document.querySelector('#model'))
     })
     if (fixed) {
-      for (const m of selectedPlates()) {
+      for (const m of surveyOnly ? survey : selectedPlates()) {
         const data = await page.evaluate(fixedPair, m)
         const path = dir + '/' + m.id + '.png'
         writeFileSync(path, Buffer.from(data, 'base64'))

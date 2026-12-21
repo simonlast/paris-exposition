@@ -150,7 +150,7 @@ export function photoDialog(
   const dialog = el<HTMLDialogElement>('lightbox')
   const stop = stops.findIndex((s) => s.photo === p.id),
     site = places.findIndex((s) => s.photo === p.id)
-  dialog.innerHTML = `${button('closePhoto', 'Close photograph', 'X')}<img src="./photos/${p.id}.jpg" alt="${escape(p.title)}"><section><h3>${escape(clean(p.title))}</h3>${credit(p)}${m ? '<button class="solid" id="matchPhoto">Match photo · ' + m.name + ' ' + icon('Frame') + '</button>' : stop >= 0 || site >= 0 ? '<button class="solid" id="goPhoto">Visit location ' + icon('ArrowUpRight') + '</button>' : ''}</section>`
+  dialog.innerHTML = `${button('closePhoto', 'Close photograph', 'X')}<img src="./photos/${p.id}.jpg" alt="${escape(p.title)}"><section><h3>${escape(clean(p.title))}</h3>${credit(p)}${m ? '<button class="solid" id="matchPhoto">' + (m.scope ? 'Camera study' : 'Match photo') + ' · ' + m.name + ' ' + icon('Frame') + '</button>' : stop >= 0 || site >= 0 ? '<button class="solid" id="goPhoto">Visit location ' + icon('ArrowUpRight') + '</button>' : ''}</section>`
   el('closePhoto').onclick = () => dialog.close()
   if (m)
     el('matchPhoto').onclick = () => {
@@ -232,7 +232,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
         'Selected Commons collections include related objects, later views and dismantling. Check each record before using it as evidence.',
         'Official report, volumes 1–13. The illustrations include comparative examples outside the fair. Opens at Cnum.',
         'Plans, research, film and documentation used to interpret the grounds.',
-        'Awaiting camera alignment. Later photographs help check surviving details. Related views open the nearest registered photograph.',
+        'Research targets include provisional angles and close-ups. Later photographs help check surviving details. Related views open the nearest registered photograph.',
       ][tab]
     el('results').className = tab === 0 ? 'gallery' : 'rows'
     el('results').innerHTML =
@@ -241,7 +241,7 @@ export function archive(data: Records, open: (p: Photo) => void) {
           if (!Array.isArray(r)) {
             if ('kind' in r) return targetRow(r)
             if (!tab)
-              return `<button class="photo" data-photo="${i}"><img loading="lazy" src="./photos/${r.id}.jpg" alt=""><span>${findMatch(r.id) ? '<strong>Match photo · ' + findMatch(r.id)?.name + '</strong>' : escape(clean(r.title))}</span><small>${r.id} · ${escape(r.date || '')}</small></button>`
+              return `<button class="photo" data-photo="${i}"><img loading="lazy" src="./photos/${r.id}.jpg" alt=""><span>${findMatch(r.id) ? '<strong>' + (findMatch(r.id)?.scope ? 'Camera study · ' : 'Match photo · ') + findMatch(r.id)?.name + '</strong>' : escape(clean(r.title))}</span><small>${r.id} · ${escape(r.date || '')}</small></button>`
             return `<article><small>${escape(r.collection)}</small>${link(r.url, clean(r.title))}</article>`
           }
           return `<article><small>${tab === 2 ? 'Vol. ' + r[0] : escape(String(r[1]))}</small>${link(String(r[2]), String(tab === 2 ? r[1] : r[0]))}${r[3] ? '<p>' + escape(String(r[3])) + '</p>' : ''}</article>`

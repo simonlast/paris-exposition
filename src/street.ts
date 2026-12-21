@@ -1,3 +1,4 @@
+import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
 import { westBay, westEnd, westShallow } from './westDisplay.ts'
 import { herbstDisplay } from './herbstDisplay.ts'
@@ -622,6 +623,7 @@ function block(
       else endShop(false)
     } else {
       room(2.95, 4.18, 0x372d22)
+      if (side > 0 && detail) return tetard(put, m, cube, plane)
       if (side > 0) eastEnd(put, m, cube, z)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
       if (side < 0) westEnd(put, m, cube, z, dir)

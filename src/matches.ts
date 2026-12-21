@@ -1,9 +1,12 @@
+import { survey } from './survey.ts'
 import type { View } from './model'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
 // A tripod may be lower than walking height. Keep both on the same ground point.
 export type Match = View & {
   stop: number
+  scope?: string
+  flight?: boolean
   ref?: string
   id: string
   name: string
@@ -178,7 +181,18 @@ export const matches: Match[] = [
     ref: '76',
   },
 ]
-export const findMatch = (id: string | null) => matches.find((m) => m.id === id)
+// One navigation order for the contact sheet, comparison dialog and next photo.
+export const comparisonViews: Match[] = [
+  ...matches
+    .slice()
+    .sort(
+      (a, b) =>
+        Number(a.aspect < 1) - Number(b.aspect < 1) ||
+        Number(b.id === 'A45530') - Number(a.id === 'A45530'),
+    ),
+  ...survey,
+]
+export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)
 
 // Centre ray of the shifted plate in the unrolled walking camera.
 export function walkingAxis(m: Match) {

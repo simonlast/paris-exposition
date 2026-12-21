@@ -41,7 +41,7 @@ for (const sign of [-1, 1])
 const south = galleryAt(21, 11.25)
 const north = galleryAt(-15, 11.25)
 const shortSpan = (south.piers[1] - south.piers[0]) / 11.5
-for (const z of [...north.edges.slice(1).map((z) => -z), ...south.edges])
+for (const z of [...north.edges.slice(1).map((z) => -z), ...south.edges.slice(1)])
   displays.push({ key: 'end ' + z, list: stock(eastEnd, z) })
 for (const outer of [false, true])
   displays.push({ key: 'N7 ' + (outer ? 'quay' : 'avenue'), list: stock(eastPair, outer) })
@@ -173,6 +173,6 @@ test('East inferred displays reuse stock without duplicating materials or large 
   const bytes =
     pieces.length * 76 +
     [...shapes].reduce((m, g) => m + g.attributes.position.count * 24 + g.index.count * 2, 0)
-  assert.equal(displays.length, 32)
+  assert.equal(displays.length, 31)
   assert.ok(shapes.size <= 4 && bytes < 98000 && faces <= 21800)
 })

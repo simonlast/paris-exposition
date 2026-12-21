@@ -281,3 +281,37 @@
     object-fit: contain;
   }
 }
+
+#surveyStart {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 28px;
+  padding-top: 28px;
+}
+#surveyStart h3 {
+  font: 600 36px/1 var(--serif);
+  margin: 0;
+}
+#surveyStart p {
+  font-size: 15px;
+  margin: 12px 0 0;
+}
+#seeStudies {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.cardActions small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #555844;
+  margin-right: auto;
+}
+.cardActions button {
+  flex: none;
+}
+
+#detailScope {
+  max-width: var(--paneW);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

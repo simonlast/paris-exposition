@@ -15,6 +15,17 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [ ] Continue from both bridgeheads. Prioritise visible gaps in the central Invalides walk, Ganterie, the international pavilions and the tourism skyline. Check every new building from both approach directions and an independent river or rooftop view.
 - [ ] Work back from direct sources for unknown shopfronts. Revisit the lighter field and darker rings of DELZA’s lower rail, spaced roughly 19 pixels apart in A45530. More radial segments alone did not correct the reversed tone.
 
+### M88 · [Broader photographic coverage](research/reviews/M88.md)
+
+- [x] Check both ends of the bridge with a wide, independently fitted photo set. Keep ten scored views and ten provisional angles separate. Add zoom, visit, keyboard or touch departure and direct links to each.
+- [x] Reconstruct Ganterie 46, Tourisme 106 and Tétard opposite DELZA. Record the optical checks and the unresolved foregrounds. All remain open for detailed review.
+- [x] Record additional shop, boat and night sources in the [photo register](research/atlas/bridge-photos.md). Separate exhibits, duplicate exposures and installations of different dates.
+- [ ] Next northern pass. Replace the isolated gate posts with measured screens and portals. Recheck Tourisme, Italy, road clearance and both gate angles.
+- [ ] Next southern pass. Replace the synthetic flower blocks with beds, containers and light standards. Check the camera paths at the south entrance of Gant.
+- [ ] Continue the station gallery. Resolve the absolute bay in A47099 using independent endpoints. Keep out of the grid until the intended façade is visible.
+- [ ] Resolve the quay line obscuring the Amours hull and the raised free-flight height when leaving A73765X. Check the vessel date before altering the bank.
+- [ ] Track the east case shimmer, stair and Herbst stalls, and both river passes on the M5. Record broad slowdowns as well as isolated passes.
+
 ### Ten-scene queue · 0 of 10 accepted
 
 [Full scope by plate](PLAN.md#ten-photographs-under-active-review) · [Individual findings](FEEDBACK.md). The next check in each row is a starting point. Retain every unresolved finding. Acceptance needs three whole-scene adversarial rounds, both final reviews and the performance and browser gates. Record the builds and evidence for each round.

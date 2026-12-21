@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
 import { bookmark, parseBookmark, revision } from './bookmark'
-import { findMatch, matches, walkingAxis, type Match } from './matches'
+import { findMatch, comparisonViews, walkingAxis, type Match } from './matches'
 import { shell } from './shell'
 import { drag, bindKeys } from './controls'
 import { createStride } from './stride'
@@ -84,7 +84,9 @@ function resizePair() {
 function leavePair() {
   if (!matched) return
   if (view.x === matched.x && view.z === matched.z)
-    Object.assign(view, walkingAxis(matched), { y: walkingEye })
+    Object.assign(view, walkingAxis(matched), {
+      y: air ? Math.max(matched.eye, flightFloor(matched.x, matched.z)) : walkingEye,
+    })
   matched = undefined
   document.body.classList.remove('paired')
   el('pair').hidden = true
@@ -96,7 +98,13 @@ function align(m: Match) {
   matched = m
   index = m.stop
   site = m.ref ? places.find((p) => p.ref === m.ref) : undefined
-  air = false
+  air = !!m.flight
+  el('fromHere').innerHTML = air
+    ? 'Fly from here ' + icon('Bird')
+    : 'Walk from here ' + icon('Footprints')
+  el('rendered').textContent = m.scope
+    ? 'Provisional · ' + m.scope.split(' · ').at(-1)
+    : 'Reconstruction · estimated camera'
   view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
   el('notes').hidden = true
   el('pair').hidden = false
@@ -109,7 +117,8 @@ function align(m: Match) {
   describe()
   resizePair()
 }
-el('otherPlate').onclick = () => align(matches[(matches.indexOf(matched!) + 1) % matches.length])
+el('otherPlate').onclick = () =>
+  align(comparisonViews[(comparisonViews.indexOf(matched!) + 1) % comparisonViews.length])
 el('fromHere').onclick = leavePair
 el('score').onclick = () => {
   const url = new URL(location.href)

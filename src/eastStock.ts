@@ -53,14 +53,14 @@ const pair = [-1, 1]
 const ivory = 0xead7af,
   brass = 0xe3b76b,
   wood = 0x644133
-type Show = 'urns' | 'lighting' | 'trunks' | 'albums' | 'cloth' | 'prints' | 'table'
+type Show = 'urns' | 'lighting' | 'trunks' | 'albums' | 'velvet' | 'cloth' | 'prints' | 'table'
 type Suite = [Show, number, number, number]
 // Same palette and merchandise across each pair of windows. Reading
 // outwards from the main arch, N3 is the back of L'Acropole and S3 is
 // the through room at Herbst. Only the river room of N3 is filled here.
 const north: Suite[] = [
   ['lighting', 0x3e4b53, 0xd79867, 0x91b3ac],
-  ['cloth', 0x754336, 0x759aa3, 0xeacb99],
+  ['velvet', 0x754336, 0x759aa3, 0xeacb99],
   ['urns', 0x4e3941, 0x79b2af, 0xd09a55],
   ['trunks', 0x87725c, 0x993d2b, 0x49675b],
   ['prints', 0x394c54, 0xab6155, 0xa4c1bc],
@@ -84,7 +84,14 @@ function showcase(
   high: boolean,
   door = 0,
 ) {
-  const [show, wall, accent, second] = suite
+  const [show, wall, hue, silk] = suite
+  // The north cloth display uses a walnut case, bronzed pull, and
+  // deep coloured velvets. Its quay face carries flat bolt ends.
+  const velvet = show === 'velvet'
+  const accent = velvet ? 0x27404f : hue
+  const second = velvet ? 0x763332 : silk
+  const mount = velvet ? 0x5e412e : ivory
+  const pull = velvet ? 0x836442 : brass
   // The floor stops exactly at 230 mm and the lining at 1.56 m back.
   // Keep everything behind the existing glass. Mirror the asymmetry
   // between faces, without mirroring the winding of turned solids.
@@ -125,7 +132,7 @@ function showcase(
     low = 0.46 + (version % 3) * 0.062,
     lintel = high ? 3.17 : 2.66 + (version % 4) * 0.111
   block(0, sole, -0.825, 3.56, low - sole, 1.422, wall)
-  block(0, low, -0.819, 3.56, 0.043, 1.441, ivory)
+  block(0, low, -0.819, 3.56, 0.043, 1.441, mount)
   const floor = low + 0.043
   const rearTop = high ? 4.155 : 3.694
   put(cube, m.stone, wall, 0, (rearTop + sole) / 2, -1.545, width + 0.008, rearTop - sole, 0.032)
@@ -149,13 +156,13 @@ function showcase(
     const edge = 1.78 - door
     const stile = edge + 0.051
     trim(stile, 0.414, -0.052, 0.102, lintel - 0.414, 0.102, wood)
-    trim(stile - 0.041, 0.421, -0.005, 0.011, lintel - 0.425, 0.017, brass, true)
+    trim(stile - 0.041, 0.421, -0.005, 0.011, lintel - 0.425, 0.017, velvet ? 0x32221b : brass, !velvet)
     trim(1.752, 0.414, -0.049, 0.065, lintel - 0.414, 0.104, wood)
     trim(edge + door / 2 + 0.02, 0.414, -0.046, door - 0.15, 0.298, 0.072, wall)
     trim(edge + door / 2 + 0.02, 0.699, -0.013, door - 0.175, 0.024, 0.031, brass, true)
-    trim(stile, 1.008, -0.004, 0.067, 0.391, 0.017, brass, true)
+    trim(stile, 1.008, -0.004, 0.067, 0.391, 0.017, pull, true)
     for (const y of [1.046, 1.328]) trim(stile, y, 0.038, 0.034, 0.036, 0.086, wood)
-    trim(stile, 1.022, 0.087, 0.026, 0.365, 0.031, brass, true)
+    trim(stile, 1.022, 0.087, 0.026, 0.365, 0.031, pull, true)
   } else if (version % 3 !== 1) {
     const pos = (version % 3 === 0 ? 1.07 : -0.89) * k
     trim(pos, high ? 0.23 : 0.414, -0.038, 0.046, lintel - (high ? 0.23 : 0.414), 0.079, wood)
@@ -180,7 +187,7 @@ function showcase(
   }
   function dais(x: number, z: number, w: number, d: number, h: number, base = wall) {
     block(x, floor, z, w, h - 0.033, d, base)
-    block(x, floor + h - 0.033, z, w + 0.046, 0.033, d + 0.032, ivory)
+    block(x, floor + h - 0.033, z, w + 0.046, 0.033, d + 0.032, mount)
     return floor + h
   }
   // Shallow geometric insets, held off the coloured ground by millimetres.
@@ -287,7 +294,7 @@ function showcase(
     trunk(-0.49, -0.973, b, 0.973, 0.305, accent)
     trunk(0.889, -0.643, floor, 0.94, 0.461, second)
     panel(0.842, floor + 0.693, 0.868, 1.095, accent)
-  } else if (show === 'cloth') {
+  } else if (show === 'cloth' || velvet) {
     // Drape samples turn over a continuous horizontal head rail.
     const rail = lintel - 0.198
     block(0, rail, -1.215, 3.034, 0.057, 0.099, wood)
@@ -295,10 +302,42 @@ function showcase(
     for (let i = -2; i <= 2; i++) {
       const x = i * 0.548,
         h = 1.29 + 0.144 * ((i + version + 3) % 4),
-        c = [ivory, accent, second, ivory, accent][i + 2]
-      block(x, rail - h, -1.148, 0.486, h + 0.066, 0.057, c)
+        c = [mount, accent, second, mount, accent][i + 2]
+      if (velvet) {
+        // Draped over a rail with turned selvages and a folded hem.
+        const field = [0x904726, accent, second, 0x83442f, accent][i + 2]
+        const edge = [0x643f27, 0x233943, 0x572534, 0x593825, 0x223b42][i + 2]
+        block(x, rail - h, -1.148, 0.364, h + 0.066, 0.026, field)
+        for (const a of pair) {
+          const inset = hand * a
+          put(
+            cube,
+            m.stone,
+            edge,
+            u(x + a * 0.21),
+            rail + 0.033 - h / 2,
+            -1.157,
+            0.067 * k,
+            h + 0.066,
+            0.018,
+            0,
+            0,
+            inset * 0.44,
+          )
+        }
+        block(x, rail - h, -1.132, 0.368, 0.071, 0.012, edge)
+      } else block(x, rail - h, -1.148, 0.486, h + 0.066, 0.057, c)
       block(x, rail + 0.057, -1.215, 0.481, 0.019, 0.155, c)
-      block(x, rail - h + 0.078, -1.117, 0.491, 0.031, 0.011, brass, true)
+      block(
+        x,
+        rail - h + 0.078,
+        velvet ? -1.133 : -1.117,
+        velvet ? 0.357 : 0.491,
+        0.031,
+        0.011,
+        pull,
+        true,
+      )
     }
     const table = dais(0.086, -0.537, 1.94, 0.578, 0.314, wood)
     for (let j = 0; j < 5; j++)
@@ -309,7 +348,7 @@ function showcase(
         0.899 - 0.068 * j,
         0.085,
         0.48,
-        j % 2 ? second : ivory,
+        j % 2 ? second : mount,
       )
     block(0.679, table, -0.544, 0.49, 0.105, 0.423, accent)
   } else if (show === 'prints') {
@@ -391,7 +430,7 @@ export function eastBay(
         put(
           cube,
           m.stone,
-          [suite[3], suite[2], suite[1], ivory][i],
+          [0xbc986e, suite[2], suite[1], 0xd4be93][i],
           x,
           1.823,
           -1.492,

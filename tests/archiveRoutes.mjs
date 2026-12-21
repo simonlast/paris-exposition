@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { matches } from '../src/matches.ts'
+import { flightFloor } from '../src/model.ts'
+import { comparisonViews } from '../src/matches.ts'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { preview } from 'vite'
 import { publishedSite, revision } from '../tools/site.mjs'
@@ -47,7 +48,7 @@ try {
     }
     const point = (url) => new URL(url).hash.slice(1).split(',').slice(1, 3).map(Number)
     await open(base)
-    for (const m of matches) {
+    for (const m of comparisonViews) {
       await click('#archiveBtn')
       await page.fill('#query', mobile ? m.name : m.id)
       await click('.photo')
@@ -86,7 +87,10 @@ try {
       assert.ok(await page.isHidden('#pair'))
       const departure = await share()
       assert.ok(!departure.includes('match='))
-      assert.equal(+new URL(departure).hash.split(',')[3], 1.62, 'return to walking height')
+      const fields = new URL(departure).hash.split(',')
+      assert.equal(+fields[6], Number(!!m.flight), m.id + ' departure mode')
+      const height = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
+      assert.ok(Math.abs(+fields[3] - height) < 0.001, m.id + ' departure height')
       assert.deepEqual(
         point(departure),
         [m.x, m.z].map((n) => +n.toFixed(4)),
