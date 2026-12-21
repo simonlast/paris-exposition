@@ -5,7 +5,7 @@ import { estimate, judge, limits, softwareWeight, views } from '../tools/perfMod
 const view = views[0]
 const build = (ms, extra = {}) => ({
   views: {
-    [view.name]: { ms, fixed: ms / 2, pixels: ms / 2, calls: 300, triangles: 2e6, ...extra.view },
+    [view.name]: { ms, calls: 300, triangles: 2e6, ...extra.view },
   },
   memory: { textures: 300, buffers: 60, download: 20, ...extra.memory },
   info: { load: 1000, ...extra.info },
@@ -34,4 +34,9 @@ test('large steps, draw calls, triangles, geometry and load are reported', () =>
   assert.equal(run(build(10, { memory: { buffers: limits.buffers + 1 } })).failures.length, 1)
   assert.equal(run(build(10, { memory: { textures: limits.textures + 1 } })).failures.length, 1)
   assert.equal(run(build(10, { info: { load: 1000 * limits.load + 1 } })).warnings.length, 1)
+})
+test('the Mac runner judges the total against M95 without a separate main', () => {
+  const over = (10 * limits.frame * 1.2) / view.mac
+  assert.equal(judge([build(10), build(over)], [view]).failures.length, 1)
+  assert.deepEqual(judge([build(10), build(13)], [view]).warnings, [])
 })

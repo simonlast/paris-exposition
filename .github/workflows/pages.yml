@@ -10,15 +10,33 @@ permissions:
   actions: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces a pull request's run. A publish always finishes, and
+  # only the newest merge waits behind it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  VITE_BUILD: ${{ github.sha }}
 
+# The build takes two seconds, so each job makes its own copy.
 jobs:
-  check:
+  core:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, tour, archive, touch]
+        suite: ['check:unit', 'check:assets', 'test:iron-worker']
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run ${{ matrix.suite }}
+  # The journeys spent up to nine minutes drawing in software on Linux. Standard
+  # Mac runners are free for a public repository and have a GPU.
+  browser:
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -27,26 +45,39 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build && npm run check:${{ matrix.suite }}
-        env:
-          VITE_BUILD: ${{ github.sha }}
+      - run: npm run build
+      - run: npm run check:tour
+      - run: npm run check:archive
+        if: ${{ !cancelled() }}
+      - run: npm run check:touch
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-screenshots-${{ matrix.suite }}
+          name: browser-screenshots
           include-hidden-files: true
           path: .test/*.jpg
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - name: Retain assets referenced by cached HTML
-        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         run: bash tools/retain-assets.sh
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4
-        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:
-    needs: check
+    needs: [core, browser, package]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
