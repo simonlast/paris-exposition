@@ -4,7 +4,7 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import { foliageGeometry, loadTrees, shootTexture, sprayGeometry, woodGeometry, type LeafDetail } from './treeMesh.ts'
+import { foliageGeometry, loadTrees, shootTexture, sprayGeometry, woodGeometry, type LeafDetail, type Tree } from './treeMesh.ts'
 import { barkMaterial, leafMaterial } from './treeMaterial.ts'
 import { plantGardens } from './gardens.ts'
 
@@ -32,7 +32,7 @@ export async function foliageTexture(renderer: T.WebGLRenderer) {
   const loader = new T.TextureLoader()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
   const [atlas, bark, slopes, plants, trees] = await Promise.all([
-    loader.loadAsync('./bridge/foliage.png?v=4'),
+    loader.loadAsync('./bridge/foliage.png?v=3'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
@@ -282,6 +282,24 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
+// For belts of trees nobody walks up to. Under 300 triangles a tree, crown
+// only. Scale an instance by treeScale(height). Instance matrices must be in
+// world space, because the wind and the sun's path read them directly.
+export function distantTree({ plants, trees }: FoliageTextures, form = 0) {
+  const tree = trees[form]
+  return {
+    geometry: foliageGeometry(tree, form === 2 ? 1 : 0, 'belt'),
+    material: leafMaterial({
+      map: plants.trees,
+      slope: plants.treeSlopes,
+      clock: { value: 0 },
+      crown: crownOf(tree),
+      round: 0.62,
+    }),
+  }
+}
+const crownOf = (tree: Tree) => new T.Vector4(0.5 * (12 + tree.base), tree.radius, 0.5 * (12 - tree.base), 0)
+
 // Eye distances where separate leaves give way to twigs and twigs to boughs,
 // at the walking field of view.
 const levels: { detail: LeafDetail | 'leaves'; wood: number; coarse: boolean; from: number; to: number }[] = [
@@ -324,7 +342,7 @@ export function grove(
     const species = form === 2 ? 1 : 0
     const rows = trees.filter((t) => treeForm(t) === form)
     if (!rows.length) continue
-    const crown = new T.Vector4(0.5 * (12 + tree.base), tree.radius, 0.5 * (12 - tree.base), 0)
+    const crown = crownOf(tree)
     const look = { map: plants.trees, slope: plants.treeSlopes, clock, crown }
     const sites = rows.map(({ x, z, height, width, angle, lean }) => {
       const h = treeScale(height)

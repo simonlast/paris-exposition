@@ -147,7 +147,7 @@ const names = [
 // Spread crossfade order so neighbouring shoots do not turn over together.
 const order = (i: number) => 0.1 + 0.8 * ((i * 0.61803398875) % 1)
 
-export type LeafDetail = 'twigs' | 'boughs' | 'shade'
+export type LeafDetail = 'twigs' | 'boughs' | 'shade' | 'belt'
 export function foliageGeometry(tree: Tree, species: number, detail: LeafDetail) {
   const { twigs, bough } = names[species]
   const out = builder()
@@ -155,9 +155,12 @@ export function foliageGeometry(tree: Tree, species: number, detail: LeafDetail)
     dir = new T.Vector3(),
     side = new T.Vector3(),
     normal = new T.Vector3()
-  if (detail === 'boughs') {
+  if (detail === 'boughs' || detail === 'belt') {
+    // A belt of trees across the river gets fewer, larger sheets.
+    const every = detail === 'belt' ? 5 : 1
     for (const [i, s] of tree.boughs.entries()) {
-      const size = 1.62 * s.size
+      if (i % every) continue
+      const size = (every > 1 ? 3 : 1.62) * s.size
       const data: [number, number, number, number] = [s.light, order(i), 0.7, s.tone]
       // Two crossing sheets, both rooted inside the crown.
       side.crossVectors(s.axis, s.up).normalize()

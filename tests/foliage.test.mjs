@@ -41,6 +41,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       ['twigs', 11000],
       ['shade', 2600],
       ['boughs', 1600],
+      ['belt', 300],
     ]) {
       const g = foliageGeometry(tree, form === 2 ? 1 : 0, detail)
       assert.ok(g.index.count / 3 <= limit, detail + ' ' + g.index.count / 3)
