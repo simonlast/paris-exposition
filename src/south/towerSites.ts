@@ -1,3 +1,89 @@
 import type { Move, Solid } from './solid.ts'
-export const solids: Record<string, Solid[]> = {}
+
+// A joint fit of A45489, A45415, A46215S, A45594S and A45557S places the four
+// towers, the two post lines and the bay pitch. See tools/plate_fit.py.
+export const pitch = 6.36
+// The long hall is this much shorter than its porch at each end.
+export const inset = 2.2
+export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
+// Post line, and the first post of the northern tower's gallery on each side.
+export const line = {
+  west: { post: -39.96, start: 306.5, wall: -44.86, body: -61.8 },
+  east: { post: 39.14, start: 307.5, wall: 44.04, body: 60.98 },
+}
+// Bays from north to south: short gallery, court, long gallery, court, short gallery.
+export const runs = [
+  { kind: 'hall', from: 0, to: 3 },
+  { kind: 'court', from: 3, to: 6 },
+  { kind: 'hall', from: 6, to: 21 },
+  { kind: 'court', from: 21, to: 24 },
+  { kind: 'hall', from: 24, to: 27 },
+] as const
+
 export const moves: Record<string, Move> = {}
+for (const [end, z] of [
+  ['N', tower.north],
+  ['S', tower.south],
+] as const)
+  for (const [side, x] of [
+    ['W', tower.west],
+    ['E', tower.east],
+  ] as const)
+    moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
+
+const shaft = 5.9
+export const solids: Record<string, Solid[]> = {
+  '6W': [
+    { x: 0, z: 0, w: 17.1, d: 17.1 },
+    ...[-1, 1].map((s) => ({ x: 12.84, z: s * shaft, w: 0.95, d: 0.95 })),
+  ],
+  '6E': [
+    { x: 0, z: 0, w: 17.1, d: 17.1 },
+    ...[-1, 1].map((s) => ({ x: -13.05, z: s * shaft, w: 0.95, d: 0.95 })),
+  ],
+}
+// The plan's southern plots keep their map rectangles. The northern one
+// carries the obstacles for the whole continuous porch on its side.
+for (const [key, side, x] of [
+  ['8NW', line.west, -52.01],
+  ['7NE', line.east, 53.27],
+] as const) {
+  const z = 315.84,
+    list: Solid[] = []
+  for (let i = 1; i < 27; i++) list.push({ x: side.post - x, z: side.start + i * pitch - z, r: 0.25 })
+  for (const r of runs) {
+    const mid = side.start + ((r.from + r.to) / 2) * pitch - z
+    const deep = Math.abs(side.body - side.wall),
+      centre = (side.body + side.wall) / 2 - x
+    const length = (r.to - r.from) * pitch - (r.from === 6 ? 2 * inset : 0)
+    if (r.from === 0) list.push({ x: centre, z: mid, w: deep, d: length })
+    // The other halls keep their plan rectangles. These strips fill the margin
+    // between the plan and the fitted walls, front and back.
+    else if (r.kind === 'hall')
+      for (const wall of [side.wall, side.body])
+        list.push({
+          x: wall + (wall === side.wall ? 0.8 : -0.8) * Math.sign(side.body) - x,
+          z: mid,
+          w: 1.6,
+          d: length,
+        })
+    if (r.kind === 'hall') continue
+    for (let i = r.from; i <= r.to; i++)
+      list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
+    if (key === '8NW' && r.from === 3) {
+      // Enclosure, planter and the two totems of the sculpture court.
+      list.push({ x: -54.8 - x, z: 338.3 - z, w: 13.6, d: 8.2 })
+      for (const t of [341.5, 332]) list.push({ x: -61.8 - x, z: t - z, r: 0.3 })
+    }
+    // Hedge and rail closing the back of each court.
+    else {
+      list.push({
+        x: side.body - Math.sign(side.body) * 0.55 - x,
+        z: mid,
+        w: 1.3,
+        d: length - 0.8,
+      })
+    }
+  }
+  solids[key] = list
+}
