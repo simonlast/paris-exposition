@@ -1,5 +1,6 @@
+import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
-import { pomonePots, pomoneSeats, pomoneReturn, soilDepth } from './pomoneSeats.ts'
+import { pomoneBorder, pomonePots, pomoneSeats, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -289,6 +290,23 @@ function forecourtTub() {
   return shell
 }
 
+// Shared with the short-range ground visibility bake. Keep foliage
+// and the tubs out of this pass. Their shade is handled by the grove.
+export function forecourtFurniture() {
+  foldingChairs()
+  wireChairs()
+  const b = pomoneBorder
+  group(b.x, 0, b.z, 135, () => {
+    box(0, 0, 0, b.length, b.rim - 0.019, b.width, 0xb2a899)
+    const y = b.rim - 0.019
+    for (const side of [-1, 1]) {
+      box(0, y, (side * (b.width - 0.034)) / 2, b.length + 0.012, 0.019, 0.046, 0xcfc3b1)
+      box((side * (b.length - 0.034)) / 2, y, 0, 0.046, 0.019, b.width - 0.08, 0xcfc3b1)
+    }
+    box(0, y, 0, b.length - 0.08, 0.011, b.width - 0.08, earth)
+  })
+}
+
 export function pomoneGarden(
   scene: Scene,
   leaves: Texture,
@@ -297,7 +315,7 @@ export function pomoneGarden(
 ) {
   stair()
   arcade()
-  foldingChairs()
+  forecourtFurniture()
   const bed = pomoneReturn
   group(bed.x, 0, bed.z, 135, () => {
     box(0, 0, 0, bed.length, 0.34, bed.width, pale)

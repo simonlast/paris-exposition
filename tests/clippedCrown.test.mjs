@@ -49,7 +49,13 @@ test('Clipped standards · a connected woody core carries fixed spray bases at m
         assert.ok(uv.getY(j + 2) > 0.95 && bend.getW(j + 2) > 0)
         assert.equal(bend.getW(j), 0)
       }
-      bases.push(point(i).lerp(point(i + 1), 0.5))
+      // A nearly square atlas tile stretched along a long, narrow
+      // shoot draws ribbons against the sky on the Pomone approach.
+      const base = point(i).lerp(point(i + 1), 0.5)
+      const tip = point(i + 2).lerp(point(i + 3), 0.5)
+      const span = point(i).distanceTo(point(i + 1)) + point(i + 2).distanceTo(point(i + 3))
+      assert.ok(base.distanceTo(tip) <= span, 'Spray stretched over twice its mean width')
+      bases.push(base)
       i += 4
       continue
     }

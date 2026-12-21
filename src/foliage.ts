@@ -55,6 +55,9 @@ type Joint = { matrix: T.Matrix4; id: number }
 // The fine layer adds short forks whose bases stay attached during the fade.
 function crown(form: number, joints: Joint[], fine = false) {
   const { vertex, wood, quad, pin, count, finish } = branchGeometry(fine ? 'fine' : 'core')
+  // The laterally bent form branches at its upper leader. Other forms
+  // retain the folded laterals that give the high tips volume in profile.
+  const forkedLeader = form === 1
   const trunk = (y: number) =>
     form === 2
       ? new T.Vector3(0.062 * Math.sin(y * 2.35), y, 0.077 * y - 0.065 * Math.sin(y * 1.45))
@@ -96,7 +99,12 @@ function crown(form: number, joints: Joint[], fine = false) {
     // gradually about it. The tip hangs below the growing tangent.
     const curl = Math.sin(a * 1.71 - roll + form)
     const bow = 0.088 + 0.032 * curl
-    const twist = (fan ? 0.25 : 0.34) * Math.sin(roll * 2.41 + a)
+    // Steep upper sprays twist as a whole. Keep both triangles close
+    // in slope so their leaves thin together at grazing incidence.
+    const crest = !fine && p.y >= 8.9
+    const drift = Math.sin(roll * 2.41 + a)
+    const twist = (crest ? 0.055 : fan ? 0.25 : 0.34) * drift
+    if (crest) across.applyAxisAngle(forward, 0.1 * drift)
     const turn = new T.Vector3().crossVectors(forward, across)
     // Arch the long sprays outwards, choosing the upper side except on
     // nearly vertical fans. Shorter laterals reach out from the crook.
@@ -110,6 +118,7 @@ function crown(form: number, joints: Joint[], fine = false) {
     // two halves of the same fan can meet at a crease of over 50 degrees.
     const arch = turn.multiplyScalar(camber).addScaledVector(up, bow)
     if (folded && fan) arch.clampLength(0, 0.1)
+    if (folded && crest) arch.clampLength(0, 0.03)
     // The stem meets the bottom row of each atlas cell at (258, 17).
 
     const stations = folded ? [0, 0.52, 1] : [0, 1]
@@ -209,7 +218,15 @@ function crown(form: number, joints: Joint[], fine = false) {
             true,
           )
         } else wood([start, pin], [0.044, 0.012], 3)
-        spray(pin, angle, tilt, 2.96 - len + 0.23 * Math.sin(t * 0.79), 0, roll, j !== 0)
+        spray(
+          pin,
+          angle,
+          tilt,
+          2.96 - len + 0.23 * Math.sin(t * 0.79),
+          0,
+          roll,
+          (!forkedLeader || i < 8) && j !== 0,
+        )
         // Grow the lateral partway down its own supporting twig.
         const lateral = j === 2 || i < 8 ? 1 : 0
         const collar = pin.clone().lerp(start, lateral * 0.52 * (0.52 + 0.48 * Math.sin(t * 2.17)))
@@ -266,14 +283,18 @@ function crown(form: number, joints: Joint[], fine = false) {
     const top = bole.at(-1)!
     for (let q = 0; q < 9; q++) {
       const p = top.clone().lerp(bole.at(-2)!, q < 4 ? 0.58 - 0.154 * q : 0.004 * (8 - q) ** 3)
-      spray(
-        p,
-        q * 2.4 + form,
-        0.235 + 0.12 * q + 0.125 * (1 - q / 8) + 0.25 * Math.sin(2.73 * q + form),
-        1.96 + 0.27 * Math.sin(q * 2.04) + 0.1 * (1 - q / 8),
-        0,
-        q * 1.35 + 0.53,
-      )
+      const a = q * 2.4 + form
+      const tilt = 0.235 + 0.12 * q + 0.125 * (1 - q / 8) + 0.25 * Math.sin(2.73 * q + form)
+      const scale = 1.96 + 0.27 * Math.sin(q * 2.04) + 0.1 * (1 - q / 8)
+      const roll = q * 1.35 + 0.53
+      // The long ascending leader carries a second splayed lateral.
+      // Spend four paired upper faces on a tapered shoot and its leaves.
+      if (forkedLeader && q === 7) {
+        const shoot = p.clone().addScaledVector(radial(a, Math.cos(tilt), Math.sin(tilt)), 0.14 * scale)
+        wood([p, shoot], [0.019, 0.007], 3)
+        spray(shoot, a, tilt, scale * 0.85, 0, roll)
+        spray(p.lerp(shoot, 0.52), a - 1.01, tilt - 0.32, scale * 0.82, 0, roll + 1.55)
+      } else spray(p, a, tilt, scale, 0, roll)
     }
   }
 

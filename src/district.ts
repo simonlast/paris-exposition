@@ -58,6 +58,12 @@ export function district(
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
+  // Both canvas and dished sheet seats are thinner than a shadow texel.
+  const sheetDepth = new T.MeshDepthMaterial({
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  })
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<T.Texture, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -77,11 +83,12 @@ export function district(
     }
     if (obj.geometry.name === 'Poiret canopy') {
       canopy ??= canopyFinish(obj.material as T.MeshStandardMaterial)
-      obj.material = canopy.canvas
-      obj.customDepthMaterial = canopy.depth
+      obj.material = canopy
+      obj.customDepthMaterial = sheetDepth
       return
     }
     const name = obj.geometry.name
+    if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth
     if (name === 'Amours arch' || name === 'Poiret deck') {
       const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky
       let material = mapped.get(sky)

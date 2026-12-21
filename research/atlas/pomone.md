@@ -47,3 +47,16 @@ The full [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../pub
 The dark rectangle beside the approach is the salon base. The [22 June reverse](../../public/photos/full/A45587S.jpg) puts its opposite exposed corner near (400,1414), compared with (392,1418) in the projection. The October views show a screen of leaves against this base. The modeled return continues the stair bed into the recess, with buried stems and a walkable route around the outside. The exact plan and where it ends behind the screen remain uncertain.
 
 Four distinct layers remain important in the lower crop. The rear hedge stands behind two slatted chair backs. The tubs obscure parts of those seats. Additional low flowers and side views of folding chairs overlap the vessels. Curved metal seats obscure their bases. Confirm the identity of individual intersecting curves before assigning them to the stonework. [M56 study](../reviews/M56-forecourt.md)
+
+### Chairs seen through the planting
+
+Use the full exposures of [5 October, A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg). Inspect 554 × 325 pixels starting at (1963,1564) and (1958,1569) respectively. The second image supports the outline of the right bow and the fork underneath the rim. A horizontal just below seat height continues across gaps between chairs. The model assigns it to a low planter. The two cameras are too close together for reliable depth recovery by triangulation.
+
+| Observed feature | Image controls on A47152S | Working reconstruction |
+|---|---|---|
+| Three pale seat pans | (2105,1783), (2234,1788), (2418,1801) | Three separate bent frames and dished seats. Approximate seat height 44 cm. A 3 cm change would shift inferred depth by roughly 28 cm. |
+| Rear pair of double back slats | (2031,1572), (2095,1572) | The shared chair profile projects 16–18 pixels low. Moving the feet to resolve the backs alone puts them into the stair planting. Height, width and bed depth remain open. |
+| Crossed legs and slats seen in profile | Seat centres (1998,1659), (2037,1734) | The current projection misses by 1 and 5 pixels. Nearby curved frames obscure the feet. |
+| Light horizontal rim behind the round chairs | Front edge near y1814–1821 | The modelled lip is 16.4 cm above the paving. The depth of 49 cm, the right return and the soil level are estimates. |
+
+The higher left group of flowers and the lower second crest follow the masses visible in both exposures. Species, head count, colour, frame finish, wire gauge and concealed bends are reconstruction choices. The left wire back merges with a slatted chair. Avoid adding a further chair from the ambiguous shape behind the flowers. [Physical checks and remaining discrepancies](../reviews/M57-aisle.md).

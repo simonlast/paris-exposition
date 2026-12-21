@@ -11,13 +11,17 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 
-def measure(image, threshold):
+def silhouette(image, threshold):
     blue = np.asarray(image.getchannel("B").filter(ImageFilter.GaussianBlur(1.45)))
     sky = np.median(blue[10:59, 42:232])
     dark = np.percentile(blue[137:208, 172:223], 15)
     if sky - dark < 17:
         raise ValueError("Insufficient contrast between the canopy and sky")
-    mask = blue < dark + threshold * (sky - dark)
+    return blue < dark + threshold * (sky - dark)
+
+
+def measure(image, threshold):
+    mask = silhouette(image, threshold)
     top = mask[:285]
     first = np.where(top.any(axis=0), top.argmax(axis=0), 285)
     # Native centres x1471..1651. Median rows damp isolated tips.
@@ -34,7 +38,15 @@ def report(label, image, plate):
         scores.append(np.sqrt(np.mean((profile - target) ** 2)))
         if threshold == 0.64:
             areas = fractions
-    print(label, *(f"{v:.2f}" for v in (*scores, *areas)))
+    # A good outer contour can still hide a hole between the two tiers.
+    # Restrict the overlap test to the rising crown above the diagonal.
+    y, x = np.indices((plate.height, plate.width))
+    region = (x >= 102) & (x < 292) & (y <= x + 20) & (y < 235)
+    a = silhouette(image, 0.64)
+    b = silhouette(plate, 0.64)
+    overlap = 100 * (a & b & region).sum() / ((a | b) & region).sum()
+    openings = 100 * (~a[137:208, 172:223]).mean()
+    print(label, *(f"{v:.2f}" for v in (*scores, *areas, overlap, openings)))
 
 
 if __name__ == "__main__":
@@ -43,7 +55,7 @@ if __name__ == "__main__":
     if source.size != (2560, 1900):
         raise ValueError("Expected the native A47102S scan")
     plate = source.crop((1364, 440, 1696, 808))
-    print("RMS .58/.64/.77 (px), rising fan, crest and shoulder coverage (%)")
+    print("RMS .58/.64/.77 (px), fan, crest, shoulder, mask IoU, core sky (%)")
     report("A47102S", plate, plate)
     for folder in sys.argv[1:]:
         pair = Image.open(Path(folder) / "A47102S-dome.jpg")

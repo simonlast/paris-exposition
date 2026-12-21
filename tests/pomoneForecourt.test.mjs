@@ -3,7 +3,15 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { groundHeight, rad, walkable } from '../src/model.ts'
 import { matches } from '../src/matches.ts'
-import { pomoneReturn as bed } from '../src/pomoneSeats.ts'
+import { readFileSync } from 'node:fs'
+import { visibility } from './sampleSky.mjs'
+import {
+  aisleChart,
+  pomoneBorder,
+  pomoneReturn as bed,
+  pomoneSeats,
+  wireSeats,
+} from '../src/pomoneSeats.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { flush } from '../src/kit.ts'
 
@@ -106,4 +114,28 @@ test('A47152S · visible tub corners, fold continuity and recessed planting surf
         assert.ok(hit && hit.distance > 0.005, 'Missing recessed soil ' + i)
       }
   }
+})
+
+test('Pomone · aisle chart aligns the sky loss under both seat types and across the low border', () => {
+  const pixels = visibility(readFileSync(new URL('../src/aisle-sky.png', import.meta.url)))
+  const c = aisleChart
+  const sky = (x, z) => pixels({ x: (x - c.x) / c.width, y: (c.z - z) / c.height })
+  const near = pomoneSeats.filter(([x]) => x < c.x + c.width)
+  assert.equal(near.length, 4)
+  for (const [x, z] of [...wireSeats, ...near]) {
+    const v = sky(x, z)
+    assert.ok(v > 0.65 && v < 0.9, 'Chair should block part of the local sky')
+    assert.ok(!walkable(x, z))
+  }
+  const b = pomoneBorder
+  for (const side of [-1, 1]) {
+    const at = (gap) => {
+      const offset = side * (b.width / 2 + gap) * Math.SQRT1_2
+      return sky(b.x + offset, b.z + offset)
+    }
+    assert.ok(at(0.02) < 0.6 && at(0.12) > 0.71 && at(0.12) < 0.86 && at(0.45) > 0.95)
+  }
+  assert.ok(!walkable(b.x, b.z))
+  assert.equal(sky(23, 99.5), 1)
+  for (let i = 0; i < 175; i++) assert.ok(walkable(13 + i / 10, 99.3))
 })

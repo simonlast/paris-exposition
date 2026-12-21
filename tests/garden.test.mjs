@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { checkBloomContacts } from './gardenContacts.mjs'
 import { matches } from '../src/matches.ts'
 import { groundHeight, pomoneSteps, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
+import { pomoneBorder, pomoneSeats } from '../src/pomoneSeats.ts'
 import { flush } from '../src/kit.ts'
 
 test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1900 plate', () => {
@@ -144,7 +146,15 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   assert.ok(Math.abs(p.x - 54.55) < 0.003)
   const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
   assert.equal(plants.length, 3)
-  for (const mesh of plants) {
+  const detail = scene.children.filter((mesh) => mesh.name === 'Pomone · tub flowers')
+  assert.equal(detail.length, 1)
+  const [flowers] = detail
+  assert.ok(flowers.count > 0 && flowers.count <= 16 + 75)
+  checkBloomContacts(
+    plants.find((m) => m.geometry instanceof T.CylinderGeometry),
+    flowers,
+  )
+  for (const mesh of [...plants, flowers]) {
     assert.ok(mesh.receiveShadow && mesh.userData.customFinish)
     assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
   }
@@ -166,12 +176,37 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     },
     null,
   )
-  let triangles = 0
+  let triangles = 0,
+    wires = 0,
+    border = 0,
+    profile = 0
+  const mWorld = new T.Matrix4()
+  const seats = pomoneSeats.filter(([x]) => x < 26)
+  assert.equal(seats.length, 2)
   scene.traverse((m) => {
-    if (m.geometry)
-      triangles += (m.count * (m.geometry.index?.count ?? m.geometry.attributes.position.count)) / 3
+    // Account for each addition independently from the established garden.
+    if (!m.geometry) return
+    const cost = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
+    triangles += m.count * cost
+    if (['Pomone · wire frame', 'Pomone · round seat'].includes(m.geometry.name)) wires += m.count * cost
+    const box = m.geometry.type === 'BoxGeometry'
+    if (box || plants.includes(m) || m === flowers) {
+      for (let i = 0; i < m.count; i++) {
+        m.getMatrixAt(i, mWorld)
+        p.setFromMatrixPosition(mWorld)
+        const d = Math.hypot(p.x - pomoneBorder.x, p.z - pomoneBorder.z)
+        // Include the six low masonry and fill pieces, excluding chair legs.
+        if (d < (box ? pomoneBorder.length / 2 : 1.2) && (!box || p.y < pomoneBorder.rim)) border += cost
+        else if (box && seats.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 0.35)) profile += cost
+      }
+    }
   })
-  assert.ok(triangles < 52000, 'garden triangles ' + triangles)
+  assert.equal(profile, 2 * 18 * 12)
+  assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
+  // Six boxes, 90 three-sided stalks, 285 leaves, 75 cupped blooms.
+  assert.ok(border > 0 && border <= 6 * 12 + 90 * 6 + 285 * 2 + 75 * 35, 'border triangles ' + border)
+  const previous = triangles - profile - border - wires
+  assert.ok(previous < 52000, 'garden triangles ' + previous)
 })
 
 test('Pomone · the dark tie weaves through the scrolls and the fan clears its pendant', () => {

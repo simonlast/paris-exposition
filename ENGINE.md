@@ -226,3 +226,11 @@ For a rooted leaf spray, place the scanned petiole at the attachment. The bottom
 ### Comparing motion traces
 
 Run `node tools/motionWindows.mjs run1/avenue-shipping.json run2/avenue-shipping.json` on saved whole-frame motion traces. Compare the same elapsed 700 ms windows, including the first one. Callback counts use browser timestamps. GPU and submit times are medians over submissions beginning in the window. Delayed callbacks cannot be attributed to a single GPU submission from these timestamps. Use the original full-route test for acceptance.
+
+### Ground contact for small fixed objects
+
+[Floor visibility](tools/floorSky.mjs) extracts triangles in the local ground frame from the same instanced geometry used for walking. The north landing and Pomone aisle share this step. The world origin of a chart is the corner with minimum x and maximum z. Columns increase with x and chart v increases toward decreasing z. The plane height is in metres. Reserve clear space around the chart so mip filtering and the edge fade stay outside the subject.
+
+Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and probes. A 704 × 704 single-channel PNG stores near-field sky visibility on 11 × 11 m of paving. The bake used 96 cosine-weighted rays per point with a reach of 1.1 m. The model supplies the chairs and rim. Existing tree visibility handles the large tubs. [The receiver](src/renderer/floorSky.ts) multiplies indirect light only on the paving plane. It samples a mipmapped texture with explicit derivatives inside the chart. The sun and moving shadow system stay separate. File size is 36,454 bytes for this geometry. The PNG encoding does not imply single-channel GPU allocation.
+
+Check the geometry signature with `node tools/aisleSky.mjs --check`. [The physical test](tests/pomoneForecourt.test.mjs) reads the samples beneath all seven chairs and across both edges of the planter, checks unshaded pavement and walks the aisle in 10 cm increments. `QA_DIR=.test/aisle node tests/motion.mjs --m5 canopy` now includes a 16.8 m sideways pass along that route with the original timing limits.

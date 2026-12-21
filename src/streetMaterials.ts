@@ -5,6 +5,9 @@ import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
 import courtURL from './court.webp?url'
+import { aisleChart } from './pomoneSeats.ts'
+import { floorSky } from './renderer/floorSky.ts'
+import aisleSkyURL from './aisle-sky.png?url'
 import landingSkyURL from './landing-sky.png?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
@@ -59,6 +62,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     fanSky,
     deckSky,
     landingSky,
+    aisleSky,
     banner,
     court,
   ] = await Promise.all([
@@ -77,6 +81,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
     loader.loadAsync(landingSkyURL),
+    loader.loadAsync(aisleSkyURL),
     loader.loadAsync(bannerURL),
     loader.loadAsync(courtURL),
   ])
@@ -279,6 +284,8 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   const kerb = mineral(sidewalk.clone(), asphalt.map!, smudge, front, 'edge')
   const paving = mineral(sidewalk, asphalt.map!, smudge, front, 'walk')
   const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
+  aisleSky.anisotropy = 4
+  floorSky(bank, aisleSky, aisleChart)
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
     pomone: showcase(34.812, 105.652, {

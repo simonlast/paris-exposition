@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { pomonePots, pomoneReturn, soilDepth } from '../src/pomoneSeats.ts'
+import { pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/pomoneSeats.ts'
 
 // Trace each bloom and fork back to the substrate using actual world matrices.
 // Mesh batches and ordering differ from the original placement calls.
@@ -9,14 +9,15 @@ export function checkGardenRoots(scene) {
   const stalks = [],
     blooms = [],
     beds = [],
-    pots = pomonePots.map((p) => ({ ...p, heads: 0, leaves: [], roots: 0 }))
+    pots = [...pomonePots, pomoneBorder].map((p) => ({ ...p, heads: 0, leaves: [], roots: 0 }))
+  const border = pots.at(-1)
   const m = new T.Matrix4(),
     p = new T.Vector3(),
     v = new T.Vector3()
   scene.traverse((o) => {
     if (!o.isInstancedMesh) return
     const g = o.geometry
-    const garden = o.name === 'Garden',
+    const garden = o.name === 'Garden' || o.name === 'Pomone · tub flowers',
       box = g instanceof T.BoxGeometry,
       cylinder = g instanceof T.CylinderGeometry
     if (!garden && !box && !cylinder) return
@@ -24,7 +25,7 @@ export function checkGardenRoots(scene) {
       o.getMatrixAt(i, m)
       m.premultiply(o.matrixWorld)
       const { x, y, z } = p.setFromMatrixPosition(m)
-      const pot = pots.find((a) => Math.hypot(x - a.x, z - a.z) < 0.75)
+      const pot = pots.find((a) => Math.hypot(x - a.x, z - a.z) < (a === border ? 1.2 : 0.75))
       if (garden) {
         // The tapered open cylinder runs from −.5 to +.5. The corolla
         // centre is the shared vertex at the base of all its petals.
@@ -47,7 +48,10 @@ export function checkGardenRoots(scene) {
               .addScaledVector(v.fromBufferAttribute(position, 1).sub(base), x)
               .addScaledVector(v.fromBufferAttribute(position, 2).sub(base), y)
               .applyMatrix4(m)
-            pot.leaves.push({ foot, lower: Math.hypot(...m.elements.slice(0, 3)) > 0.25 })
+            pot.leaves.push({
+              foot,
+              lower: pot === border ? foot.y < pot.rim : Math.hypot(...m.elements.slice(0, 3)) > 0.25,
+            })
           }
         } else blooms.push(new T.Vector3().fromBufferAttribute(g.attributes.position, 0).applyMatrix4(m))
       } else if (pot && box && Math.hypot(x - pot.x, z - pot.z) < 0.002) {
@@ -85,7 +89,9 @@ export function checkGardenRoots(scene) {
     const soil = pot.soil
     assert.ok(soil, 'Missing planter soil at ' + pot.x)
     const e = soil.elements
-    assert.ok(Math.abs(e[13] + e[5] / 2 - (pot.rim - soilDepth)) < 0.0001)
+    const top = e[13] + e[5] / 2
+    if (pot === border) assert.ok(top < pot.rim && top > pot.rim - 0.02)
+    else assert.ok(Math.abs(top - (pot.rim - soilDepth)) < 0.0001)
     beds.push({ inv: soil.clone().invert(), pot })
   }
   const hit = (a, b) => a.distanceToSquared(b) < 1e-8
@@ -135,6 +141,7 @@ export function checkGardenRoots(scene) {
   for (const pot of pots) {
     assert.ok(pot.roots >= 2 && pot.heads >= 3)
     const soil = pot.soil.clone().invert()
+    const attached = new Set()
     let count = 0
     for (const { foot, lower } of pot.leaves) {
       if (lower) {
@@ -145,14 +152,28 @@ export function checkGardenRoots(scene) {
         )
         count++
       } else {
-        assert.ok(
-          rooted.some(
-            (s) =>
-              s.pot === pot && hit(new T.Line3(s.foot, s.tip).closestPointToPoint(foot, true, v), foot),
-          ),
-          'Frond off stem ' + foot.toArray(),
+        const stem = rooted.find(
+          (s) =>
+            s.pot === pot && hit(new T.Line3(s.foot, s.tip).closestPointToPoint(foot, true, v), foot),
         )
+        assert.ok(stem, 'Frond off stem ' + foot.toArray())
+        attached.add(stem)
       }
+    }
+    if (pot === border) {
+      assert.equal(pot.roots, 15)
+      assert.equal(count, 14 * pot.roots)
+      assert.equal(pot.leaves.length - count, pot.heads)
+      for (const root of rooted.filter((s) => s.pot === border && !heads.has(s))) {
+        const shoots = rooted.filter((s) => heads.has(s) && hit(s.foot, root.tip))
+        assert.ok(
+          shoots.every((s) => attached.has(s)),
+          'bare upper shoot',
+        )
+        assert.equal(shoots.length, 5, 'border fork at ' + root.tip.toArray())
+      }
+      assert.equal(pot.heads, 5 * pot.roots)
+      continue
     }
     assert.ok(count >= 60, 'Missing lower frond coverage at ' + pot.x)
     assert.ok(pot.leaves.length - count >= pot.roots + pot.heads, 'Missing flower spray leaves')

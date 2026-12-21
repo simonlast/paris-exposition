@@ -43,6 +43,9 @@ try {
         ? [
             ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
             ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
+            // Strafe along the aisle. Keep the fine wire, flower heads and
+            // two clipped crowns in view through the middle of the pass.
+            ['pomoneAisle', '0,13,99.3,1.62,180,0,0', 'a', 0],
           ]
         : [
             ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),

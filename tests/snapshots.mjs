@@ -7,6 +7,10 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneAisle: '0,19.9,99.1,1.62,164,-19,0,52,explore',
+  pomoneBorder: '0,20.15,101.17,1.62,162,-44,0,52,explore',
+  pomoneSlats: '0,22.51,100.21,1.62,-136,-22,0,52,explore',
+  pomoneSeats: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,4.5,0.874,0.887',
   pomoneBlooms: '0,22,102.8,1.62,175,-17,0,52,explore',
   pomoneTerrace: '0,20.6,104,1.62,116,-8,0,52,explore',
   pomoneForecourt: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3.6,0.854,0.815',
@@ -14,7 +18,7 @@ const views = {
   primaveraEave: '0,-55,117,1.62,2,33,0,-1,explore',
   pomoneCrown: '0,55.7,98.5,1.72,180,29,0,55,explore',
   pomonePots: '0,23,102,1.62,180,17,0,52,explore',
-  pomoneSkirt: '0,24.61,105.55,1.62,180,48,0,52,explore',
+  pomoneSkirt: '0,24.41,105.55,1.62,180,48,0,52,explore',
   britainPots: '0,-26,-86.9,1.62,-90,5,0,86,explore',
   britainPotsPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45534,5,0.236,0.76',
   pomonePotsPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,3.7,0.864,0.641',

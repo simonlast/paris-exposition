@@ -7,7 +7,7 @@ export const entranceBearing = -135
 // The side view resolves two separate masses beyond the dome and the portico.
 // These plausible heights and depths are correlated, not survey positions.
 export const primaveraTrees = [
-  { x: -55.15, z: 105.49, height: 16.36, width: 1, angle: 3.64 },
+  { x: -55.15, z: 105.86, height: 16.48, width: 0.97, angle: 3.7 },
   { x: -47.15, z: 98.65, height: 9.07, width: 1.01, angle: 1.7 },
 ]
 type Seat = { x: number; z: number; angle: number; folded: boolean; crossed?: boolean }
@@ -41,7 +41,7 @@ row(1, -1.5, 0.58, 5, 11.89, false)
 row(1, 2.27, 0.606, 4, 11.99, false)
 
 export function hitsPrimavera(x: number, z: number) {
-  if (x < -56 || x > -14 || z < 96 || z > 128) return false
+  if (x < -56.1 || x > -14 || z < 96 || z > 128) return false
   return (
     primaveraTrees.some((t) => (x - t.x) ** 2 + (z - t.z) ** 2 < (0.28 + 0.035 * t.height) ** 2) ||
     primaveraSeats.some((t) => (x - t.x) ** 2 + (z - t.z) ** 2 < 0.536 ** 2)

@@ -1,5 +1,5 @@
 import { setSmoothNormals } from './geometry/mold.ts'
-import { pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
+import { pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { pomoneArcade, pomoneSteps } from './model.ts'
@@ -430,6 +430,43 @@ function corolla() {
   return bud
 }
 
+// A47152S and A47153S support broken salmon clusters. The petal count
+// and shape are inferred. The central cup meets the end of each stalk.
+// Neighbouring lobes overlap in plan, with one edge curled higher.
+function tubBlossom() {
+  const points = [0, 0, 0],
+    tones = [0.65, 0.41, 0.088],
+    index: number[] = []
+  const step = (2 * Math.PI) / 5
+  function add(a: number, r: number, lift: number, tone: number) {
+    points.push(r * Math.sin(a), lift, r * Math.cos(a))
+    tones.push(tone, tone, tone)
+    return points.length / 3 - 1
+  }
+  for (let i = 0; i < 5; i++) add(step * (i - 0.5), 0.225, -0.055, 0.61)
+  // A low pollen disk models a centre without inventing individual stamens.
+  const crown = add(0, 0, 0.149, 0.91)
+  tones.splice(-3, 3, 1.18, 1.09, 0.35)
+  for (let i = 0; i < 5; i++) {
+    const a = i * step,
+      reach = 1.138 + 0.066 * Math.sin(1.96 * i),
+      curl = 0.185 * Math.cos(1.87 * i)
+    const edge = [
+      i + 1,
+      add(a - 0.685, 0.809, 0.344, 0.87),
+      add(a - 0.38, reach * 0.994, 0.465 + curl, 0.98),
+      add(a - 0.05, reach * 1.079, 0.27 + curl, 0.96),
+      add(a + 0.341, reach * 0.985, 0.421 + curl, 1.09),
+      add(a + 0.693, 0.816, 0.571, 1),
+      ((i + 1) % 5) + 1,
+    ]
+    index.push(crown, edge[0], edge.at(-1)!, 0, edge.at(-1)!, edge[0])
+    const [root, l, a1, centre, a2, r, foot] = edge
+    index.push(root, l, a1, root, a1, centre, root, centre, foot, foot, centre, a2, foot, a2, r)
+  }
+  return ornament(points, tones, index)
+}
+
 // A45587S is a close June view. The three urns carry loose sprays of
 // dark leaves and small pale flower heads. Slight trails over the rims
 // are most legible against the largest vessel.
@@ -456,6 +493,7 @@ export function gardenFinish(
   const radius = (4 * Math.SQRT2) / (3 * Math.sqrt(3))
   const stalk = new T.CylinderGeometry(0.7 * radius, radius, 1, 3, 1, true)
   const bud = corolla()
+  const bloom = tubBlossom()
   const petals = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, side: T.DoubleSide })
   const batches = new Map<T.BufferGeometry, { m: T.Matrix4[]; c: number[] }>()
   const q = new T.Object3D()
@@ -661,6 +699,29 @@ export function gardenFinish(
       0.54 + 0.58 * scatter(),
     )
   }
+  // Orient each cup along the stem and partly toward the clear side.
+  // Roll and cup height vary independently of the diameter.
+  const tubLight = new T.Vector3(-0.67, 0.53, -0.52)
+  const borderLight = new T.Vector3(-0.55, 0.63, -0.55)
+  const tubTints = [0xc4715c, 0xd09677, 0xa85847]
+  const borderTints = [0xc99178, 0xb66046, 0xe5c396, 0xac5c52, 0xb58f69]
+  const axis = new T.Vector3()
+  function openCup(
+    fork: T.Vector3,
+    tip: T.Vector3,
+    light: T.Vector3,
+    lean: number,
+    a: number,
+    size: number,
+    tint: number,
+  ) {
+    axis.subVectors(tip, fork).normalize().lerp(light, lean).normalize()
+    q.position.copy(tip)
+    q.quaternion.setFromUnitVectors(up, axis)
+    q.rotateY(a * 2.57)
+    q.scale.set(size, size * (0.97 + 0.33 * Math.sin(a * 3.8)), size * (1 + 0.077 * Math.cos(a)))
+    add(bloom, tint)
+  }
   // Front tubs. A47152S and A47153S agree on a sparse far cluster
   // and a broader near spray in three parts. Depth, species and head
   // counts are estimates. Work across each front edge and out toward it.
@@ -702,12 +763,8 @@ export function gardenFinish(
         stem(fork, tip, 0.0029)
         const leaf = fork.clone().lerp(tip, 0.35)
         leaves(leaf.x, leaf.y, leaf.z, 0.121, a, 1.13, 0.56, 'stem')
-        flower(
-          tip,
-          (n > 3 ? 0.03 : 0.026) + 0.004 * Math.cos(a * 3),
-          -2.35 + 0.79 * Math.sin(a),
-          [0xc4715c, 0xd09677, 0xa85847][j % 3],
-        )
+        const size = (n > 3 ? 0.03 : 0.026) + 0.004 * Math.cos(a * 3)
+        openCup(fork, tip, tubLight, 0.45 + 0.18 * Math.sin(a), a, size, tubTints[j % 3])
       }
     }
     if (pot === 0) {
@@ -719,18 +776,63 @@ export function gardenFinish(
       cluster(0.255, 0.14, 0.51, 3, 4.4)
     }
   }
+  // A47152S and A47153S. A higher tuft rises to the left behind
+  // the chair backs. Infer the smaller shoots between the two crests.
+  const b = pomoneBorder
+  const point = (s: number, v: number, h: number) =>
+    new T.Vector3(b.x - (s + v) * Math.SQRT1_2, b.rim + h, b.z + (s - v) * Math.SQRT1_2)
+  for (let i = 0; i < 15; i++) {
+    const a = i * 2.39
+    const u = 0.102 * (i - 7),
+      v = 0.111 * Math.sin(a + 0.47)
+    const h =
+      0.34 +
+      0.298 * Math.exp(-((i - 2) ** 2) / 11) +
+      0.117 * Math.exp(-((i - 9) ** 2) / 6) +
+      0.069 * Math.cos(a)
+    const base = point(u, v, -0.013)
+    const fork = point(u + 0.012 * Math.cos(a), v * 1.13, h - 0.118)
+    stem(base, fork, 0.006)
+    for (let j = 0; j < 14; j++) {
+      const az = j * 2.4 + a,
+        p = point(u + 0.054 * Math.sin(az), v + 0.059 * Math.cos(az), -0.013)
+      leaves(
+        p.x,
+        p.y,
+        p.z,
+        h * (0.71 + scatter() * 0.27),
+        az,
+        0.3 + 0.68 * scatter(),
+        0.4 + 0.27 * scatter(),
+        'stem',
+      )
+    }
+    for (let j = 0; j < 5; j++) {
+      const az = j * 2.4 + a + 5,
+        r = 0.036 * Math.sqrt(0.34 + j),
+        tip = point(u + r * Math.cos(az), v * 1.21 + r * Math.sin(az), h + 0.035 * Math.cos(az * 3))
+      stem(fork, tip, 0.0027)
+      const p = fork.clone().lerp(tip, 0.21)
+      leaves(p.x, p.y, p.z, 0.116, az, 0.84 + 0.5 * scatter(), 0.54, 'stem')
+      openCup(fork, tip, borderLight, 0.25, az, 0.021 + 0.007 * scatter(), borderTints[(i + j) % 5])
+    }
+  }
   const cull = staticBatches()
   for (const [g, list] of batches) {
-    const mesh = new T.InstancedMesh(g, g === spray ? mat : g === bud ? petals : material, list.m.length)
+    const mesh = new T.InstancedMesh(
+      g,
+      g === spray ? mat : g === bud || g === bloom ? petals : material,
+      list.m.length,
+    )
     for (let i = 0; i < list.m.length; i++) {
       mesh.setMatrixAt(i, list.m[i])
       mesh.setColorAt(i, color.setHex(list.c[i]))
     }
     cull(mesh)
-    mesh.name = 'Garden'
+    mesh.name = g === bloom ? 'Pomone · tub flowers' : 'Garden'
     mesh.userData.customFinish = true
     mesh.receiveShadow = true
-    mesh.castShadow = g !== bud
+    mesh.castShadow = g !== bud && g !== bloom
     scene.add(mesh)
   }
 }

@@ -65,11 +65,5 @@ export function canopyFinish(base: T.MeshStandardMaterial) {
     `,
       )
   }
-  // Separate the caster by a slope-scaled shadow texel to avoid self-shadow bands.
-  const depth = new T.MeshDepthMaterial({
-    polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
-  })
-  return { canvas, depth }
+  return canvas
 }

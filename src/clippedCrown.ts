@@ -24,9 +24,11 @@ export function clippedCrown() {
     const along = new T.Vector3()
       .crossVectors(up, dir)
       .normalize()
-      .applyAxisAngle(dir, id * 2.4)
-    const width = 0.059 + 0.018 * Math.cos(4.81 * id)
-    const u = id % 3 === 1 ? 0.2515 : 0.7515
+      .applyAxisAngle(dir, id * 2.4 + 0.48 * Math.sin(6.09 * id))
+    // Both sprays use nearly square tiles. Widen longer shoots and give
+    // them the finer leaf cluster so the perimeter stays leafy in profile.
+    const width = Math.min(0.102, 0.035 + 0.224 * length + 0.009 * Math.cos(4.81 * id))
+    const u = length > 0.203 ? 0.2515 : 0.7515
     const value = 0.6 + 0.17 * Math.sin(1.62 * id)
     const offset = count()
     // Each cutout starts at the stem, which is slightly off the tile centre.
@@ -92,14 +94,14 @@ export function clippedCrown() {
         wood([root, fork], [0.0055, 0.0025], 3)
         // Short side shoots fill the shaded layer inside the clipped edge.
         for (let q = 0; q < 3; q++) {
-          const dir = a + (q === 0 ? -1 : 1) * (0.46 + 0.21 * Math.sin(3.4 * index))
+          const dir = a + (q === 0 ? -1 : 1) * (0.37 + 0.17 * Math.sin(3.4 * index))
           const end = site(dir, Math.max(0.108, height + 0.15 * Math.sin(index * 2.74)), 0.127)
           spray(root.clone().lerp(fork, 0.22 + 0.17 * q), end, index++)
         }
         for (let k = 0; k < 7; k++) {
           const angle = index++ * 2.39996
           const point = site(
-            a + (2.8 / arms) * Math.cos(angle),
+            a + Math.min(0.58, 2.48 / arms) * Math.cos(angle),
             Math.max(0.06, height + 0.145 * Math.sin(angle)),
             0.019 * Math.cos(3.51 * index),
           )

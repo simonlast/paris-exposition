@@ -23,11 +23,19 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
+### M57 · The Pomone aisle and forked crowns
+
+- [x] [Resolve the chairs, low border, flowers and local ground shade](research/reviews/M57-aisle.md). Verify both fixture groups with physical checks and an aisle motion route.
+- [x] Replace the upper triangular spray with an attached fork where the tree branches. Restore the other forms’ volume at the entrance. Measure the core as well as the outline and compare all affected plates.
+- [ ] F01. Replace the residual wedge visible from the eave, soften the clipped lower perimeter and revisit distant British luma. Recheck the Seine and the edge of the Pomone pots after each change.
+- [ ] Q05. Separate the northwest sculptural group from the other pylons. Check the installed torch or spray, elevated wing, undercut, arm and bent neck against 751, modern views and survey heights.
+- [ ] Measure the opening stall on the river and avenue and the transom reflection footprint. Preserve the near-resolution reflection and test converging and reversing motion for jitter. The ten-scene queue remains open.
+
 ### M56 · Pomone forecourt, Primavera and the Seine
 
 - [x] [Fit the overlapping right crowns, limit abrupt bends and test the first rise behind the dome](research/reviews/M56-forecourt.md). Retest the three clipped tree regions, both mirrors, motion and clearance.
 - [x] Use both October frames to rebuild the exposed vessel rims and diagonal courses. Add rooted flowering groups and a planted return at the wall. Check folds, projection, collisions and the original garden budget.
-- [ ] Recover the slatted and wire chairs, the obscured low planting and individual flower shapes visible at close range. Keep the dark salon base and the gaps between seats. Inspect the leaves along the high left edge of the near tub.
+- [x] Recover the slatted and wire chairs, the obscured low planting and individual flower shapes visible at close range. Keep the dark salon base and the gaps between seats. Inspect the leaves along the high left edge of the near tub.
 - [ ] F01. Separate the upper tiers above Primavera, retain the lower shoulder and fix the last remaining taper at the eave. Check the contrast of the return at Britain.
 - [ ] Diagnose the first 700 ms on the avenue and reduce contact cost. Retain the full run and compare identical paths. All prior unresolved shop, bridge and pavilion findings remain open.
 
