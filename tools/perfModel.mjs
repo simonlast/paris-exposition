@@ -1,0 +1,119 @@
+// Turn relative cost into an estimate for the M5, and judge it.
+export const reference = '8cb536c'
+
+// Poses are x, z, eye height, yaw, pitch on the routes of tests/motion.mjs.
+// `mac` is whole-frame GPU p95 in ms at 1925 × 1246 on the M5. Sources:
+// research/reviews/M39-M5.md (integrated scene) per route, consistent with
+// the 9.95 to 14.77 ms per route logged for M94. The Redfern front ran at
+// 51 to 54 fps on M94 and M95, so its frame took about 19 ms.
+export const views = [
+  { name: 'delza', pose: [11.25, 2, 1.72, 0, 17], mac: 14.3, quick: true },
+  { name: 'avenue', pose: [0, 14, 1.72, 0, 4], mac: 15.7, quick: true },
+  { name: 'crossing', pose: [13, 0, 1.72, -90, 5], mac: 14.3 },
+  { name: 'river', pose: [-103, 10, 7, 92, -8], mac: 16, quick: true },
+  { name: 'garden', pose: [0, 94, 1.72, 176, 6], mac: 13.3, quick: true },
+  { name: 'redfern', pose: [-11.9, 70.94, 1.62, 0, 10], mac: 19 },
+  // No route was logged at these three. 15 ms is the top of the M94 range.
+  { name: 'esplanade', pose: [0, 150, 1.62, 180, 3], mac: 15, quick: true },
+  { name: 'gallery', pose: [53.55, 110, 1.62, 90, 34], mac: 15 },
+  { name: 'cours', pose: [-22.15, -184, 1.62, 180, 13], mac: 15, quick: true },
+]
+
+// 30 fps is 33.3 ms. Keep the rest for the walk's peaks and the estimate's error.
+export const limits = {
+  frame: 28,
+  // One change should not take more than its share of what is left.
+  added: 2.5,
+  calls: 1800,
+  triangles: 9e6,
+  textures: 1200,
+  // The same ceiling as tools/geometry.mjs, in MB on the GPU.
+  buffers: 150,
+  // Load time against main. Short loads vary by a fifth between runs.
+  load: 1.3,
+}
+export const softwareWeight = 1
+
+export function estimate(view, now, was, software) {
+  const ratio = now.ms / was.ms
+  // A processor pays far more for texture filtering than a GPU does, so the
+  // software ratio exaggerates a change. See the calibration in PERF.md.
+  return view.mac * (software ? 1 + softwareWeight * (ratio - 1) : ratio)
+}
+
+export function judge([m95, main, mine], chosen = views, software = false) {
+  const rows = [],
+    failures = [],
+    warnings = []
+  for (const view of chosen) {
+    const was = m95.views[view.name],
+      before = main.views[view.name],
+      now = mine.views[view.name]
+    const row = {
+      view: view.name,
+      m95: view.mac,
+      main: estimate(view, before, was, software),
+      now: estimate(view, now, was, software),
+      ratio: now.ms / before.ms,
+      calls: now.calls,
+      callsAdded: now.calls - before.calls,
+      triangles: now.triangles,
+      trianglesAdded: now.triangles - before.triangles,
+    }
+    row.added = row.now - row.main
+    rows.push(row)
+    if (row.now > limits.frame && row.added > 0.5)
+      failures.push(`${view.name}: about ${row.now.toFixed(1)} ms on the M5, over ${limits.frame}`)
+    else if (row.now > limits.frame)
+      warnings.push(`${view.name}: main is already over ${limits.frame} ms and this does not add to it`)
+    else if (row.added > limits.added)
+      warnings.push(
+        `${view.name}: adds about ${row.added.toFixed(1)} ms, over a ${limits.added} ms share`,
+      )
+    if (now.calls > limits.calls && row.callsAdded > 0)
+      failures.push(`${view.name}: ${now.calls} draw calls, over ${limits.calls}`)
+    if (now.triangles > limits.triangles && row.trianglesAdded > 0)
+      failures.push(
+        `${view.name}: ${(now.triangles / 1e6).toFixed(1)} M triangles, over ${limits.triangles / 1e6}`,
+      )
+  }
+  const { textures, buffers } = mine.memory
+  if (buffers > limits.buffers && buffers > main.memory.buffers + 1)
+    failures.push(`${buffers.toFixed(0)} MB of geometry, over ${limits.buffers}`)
+  const slower = mine.info.load / main.info.load
+  if (slower > limits.load)
+    warnings.push(`The scene takes ×${slower.toFixed(2)} as long to load as main`)
+  if (textures > limits.textures && textures > main.memory.textures + 1)
+    failures.push(`${textures.toFixed(0)} MB of textures, over ${limits.textures}`)
+  return { rows, failures, warnings }
+}
+
+const signed = (n, digits = 0) => (n >= 0 ? '+' : '') + n.toFixed(digits)
+export function report({ rows, failures, warnings }, { renderer, software, base, dirty, builds }) {
+  const [m95, main, mine] = builds
+  const lines = [
+    `## ${failures.length ? 'FAIL' : warnings.length ? 'PASS with warnings' : 'PASS'} · 30 fps budget`,
+    '',
+    `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against ${base} (${main.sha.slice(0, 12)}).`,
+    '',
+    '| View | M5 estimate, main | this | change | cost here | draw calls | triangles |',
+    '|---|---:|---:|---:|---:|---:|---:|',
+    ...rows.map(
+      (r) =>
+        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)} | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
+    ),
+    '',
+    `- Scene load: ${(mine.info.load / 1000).toFixed(1)} s on this machine (main ${(main.info.load / 1000).toFixed(1)}, M95 ${(m95.info.load / 1000).toFixed(1)})`,
+    ...Object.entries({ textures: 'Textures', buffers: 'Geometry', download: 'Download' }).map(
+      ([key, label]) =>
+        `- ${label}: ${mine.memory[key].toFixed(1)} MB (main ${main.memory[key].toFixed(1)}, M95 ${m95.memory[key].toFixed(1)})`,
+    ),
+    '',
+    ...failures.map((f) => '- **Fail** ' + f),
+    ...warnings.map((w) => '- **Warning** ' + w),
+    '',
+    `Drawn on ${renderer}. ${software ? 'Software rendering: treat changes under about 15% as noise.' : 'Real Apple GPU, but a virtual M1, not the M5.'} Estimates scale logged M5 timings and are not frame rates. Limit ${limits.frame} ms.`,
+    '',
+  ]
+  return lines.join('\n')
+}
