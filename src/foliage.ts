@@ -1,15 +1,21 @@
 import * as T from 'three'
+import { branchGeometry } from './treeGeometry.ts'
+import { shootGeometry } from './treeShoots.ts'
 import { closeCity } from './kit.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 
 export async function foliageTexture() {
   // Leave the default trilinear filter in place. Stronger anisotropic
   // filtering increases edge activity as fine leaves turn across the view.
-  const atlas = await new T.TextureLoader().loadAsync('./bridge/foliage.png?v=2')
-  atlas.colorSpace = T.SRGBColorSpace
-  return atlas
-}
 
+  const loader = new T.TextureLoader()
+  const [atlas, blades] = await Promise.all(
+    ['foliage.png?v=2', 'blades.png'].map((path) => loader.loadAsync('./bridge/' + path)),
+  )
+  atlas.colorSpace = blades.colorSpace = T.SRGBColorSpace
+  return { atlas, blades }
+}
+export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = { x: number; z: number; height: number; angle: number; width: number }
 export const treeForm = (angle: number) =>
   T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
@@ -18,55 +24,19 @@ const reach = 48
 const up = new T.Vector3(0, 1, 0)
 const radial = (a: number, r: number, dy: number) => new T.Vector3(r * Math.sin(a), dy, r * Math.cos(a))
 
+type Joint = { matrix: T.Matrix4; id: number }
 // A45420S and A45534 show irregular tiers above about a quarter clear trunk.
 // The shape is an estimate of mature summer growth, not a species identification.
 // The fine layer adds short forks whose bases stay attached during the fade.
-function crown(fine: boolean, form: number) {
+function crown(form: number, joints?: Joint[]) {
+  const fine = !joints
+  const { vertex, wood, quad, pin, count, finish } = branchGeometry(fine ? 'fine' : 'core')
   const trunk = (y: number) =>
     form === 2
       ? new T.Vector3(0.062 * Math.sin(y * 2.35), y, 0.077 * y - 0.065 * Math.sin(y * 1.45))
       : form
         ? new T.Vector3(-0.062 * y + 0.115 * Math.sin(1.6 * y), y, 0.06 * Math.sin(y * 1.33))
         : new T.Vector3(0.057 * y + 0.083 * Math.sin(y * 1.18), y, 0.093 * Math.cos(y * 1.22))
-  const xyz: number[] = [],
-    normals: number[] = [],
-    colors: number[] = [],
-    uv: number[] = [],
-    bend: number[] = [],
-    index: number[] = []
-  const pin = new T.Vector3()
-  function vertex(p: T.Vector3, n: T.Vector3, u: number, v: number, tone: number, flex = 0) {
-    xyz.push(p.x, p.y, p.z)
-    normals.push(n.x, n.y, n.z)
-    colors.push(tone, tone, tone)
-    uv.push(u, v)
-    bend.push(fine ? p.x - pin.x : 0, fine ? p.y - pin.y : 0, fine ? p.z - pin.z : 0, flex)
-  }
-  function quad(a: number, b: number, c: number, d: number) {
-    index.push(a, b, c, c, b, d)
-  }
-  // Tapered, continuous rings. Flare the butt and carry the grain up the bole.
-  function wood(points: T.Vector3[], radii: number[], sides: number) {
-    const axis = points.at(-1)!.clone().sub(points[0]).normalize()
-    const right = new T.Vector3(1, 0, 0).cross(axis).normalize()
-    const across = new T.Vector3().crossVectors(axis, right)
-    points.forEach((p, j) => {
-      for (let i = 0; i <= sides; i++) {
-        const a = (i * 2 * Math.PI) / sides,
-          n = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
-        const k = xyz.length / 3
-        const r = radii[j] * (1 + (j === 0 ? 0.19 : 0.086) * Math.cos(a * 3 + j * 0.42))
-        vertex(
-          p.clone().addScaledVector(n, r),
-          n,
-          0.515 + (0.47 * i) / sides,
-          0.015 + (0.47 * j) / (points.length - 1),
-          sides > 5 && j < 2 ? 0.28 + j * 0.18 : 0.57 + 0.21 * (j / (points.length - 1)),
-        )
-        if (j && i) quad(k - sides - 2, k - sides - 1, k - 1, k)
-      }
-    })
-  }
   // Each spray is fixed in space, from attached stalk to drooping tips.
   // The normals follow the volume of the crown rather than the individual strips.
   function spray(
@@ -80,7 +50,15 @@ function crown(fine: boolean, form: number) {
   ) {
     const forward = radial(a, Math.cos(tilt), Math.sin(tilt))
     const across = radial(a + Math.PI / 2, 1, 0).applyAxisAngle(forward, roll)
-    const k = xyz.length / 3
+    const k = count()
+    const near = joints && p.y < 6.4 && size > 1.39
+    if (near) {
+      const matrix = new T.Matrix4()
+        .makeBasis(across, new T.Vector3().crossVectors(forward, across), forward)
+        .scale(new T.Vector3(size, size, size))
+        .setPosition(p)
+      joints.push({ matrix, id: joints.length % 3 })
+    }
     const origin = tile === 1 ? 0.5 : 0,
       base = tile === 2 ? 0 : 0.5
     // Curve larger sprays along the stalk, and rotate their leaves
@@ -124,6 +102,7 @@ function crown(fine: boolean, form: number) {
           base + 0.0165 + 0.477 * t,
           0.12 + 0.46 * open + 0.27 * t + 0.13 * tangent.y,
           t * (tile === 2 ? 1 : 0.81),
+          near ? p : undefined,
         )
       }
       const i = k + 2 * j
@@ -226,24 +205,9 @@ function crown(fine: boolean, form: number) {
       )
     }
   }
-  const g = new T.BufferGeometry()
-  for (const [name, arr, components] of [
-    ['position', xyz, 3],
-    ['normal', normals, 3],
-    ['color', colors, 3],
-    ['uv', uv, 2],
-    ['bend', bend, 4],
-  ] as const)
-    g.setAttribute(name, new T.Float32BufferAttribute(arr, components))
-  g.setIndex(index)
-  g.computeBoundingBox()
-  g.computeBoundingSphere()
-  // Tip motion is at most 9 cm in world space, including the smallest instance.
-  g.boundingBox!.expandByScalar(0.16)
-  g.boundingSphere!.radius += 0.16
-  return g
-}
 
+  return finish()
+}
 export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
   const material = new T.MeshStandardMaterial({
     map: atlas,
@@ -252,10 +216,17 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     side: T.DoubleSide,
     alphaTest: 0.34,
   })
+  // Only a camera that receives the new twig layer can release its
+  // matching full crown. Preserve all mirror and baked probe branches.
+  const showTwigs = { value: 0 }
+  material.onBeforeRender = (_renderer, _scene, camera) => {
+    showTwigs.value = Number(camera.layers.isEnabled(closeCity))
+  }
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.showTwigs = showTwigs
     shader.uniforms.summerTime = clock
     shader.vertexShader =
-      'attribute vec4 bend; uniform float summerTime;\n' +
+      '#ifdef LOWER\nattribute vec3 fromStem; uniform float showTwigs;\n#endif\nattribute vec4 bend; uniform float summerTime;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -263,19 +234,48 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     vec3 root=instanceMatrix[3].xyz;
     float fold=smoothstep(23.,${reach.toFixed(1)},distance(cameraPosition,root));
     transformed -= bend.xyz*fold;
+    float flutter=1.;
+    #ifdef LOWER
+      vec3 point = (instanceMatrix * vec4(position-fromStem,1.)).xyz;
+      float k = showTwigs*(1.-smoothstep(7.8,15.,distance(cameraPosition,point)));
+      float scale = sqrt(1.-k*(1.-.15*.15));
+      transformed -= fromStem*(1.-scale);
+      if(dot(fromStem,fromStem)>.00001) flutter=scale;
+    #endif
+    #ifdef DETAILS
+      flutter=sqrt(1.-smoothstep(9.4,16.,distance(cameraPosition,root)));
+      transformed *= flutter;
+    #endif
     if(bend.w>0. && summerTime>0.) {
       vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
       float phase=dot(world.xz,vec2(.18,-.07))+.79*summerTime;
       float gust=.14+.86*smoothstep(.42,1.42,sin(phase)+.52*sin(phase*1.43+world.z*.08));
       float sway=mix(1.,1.-fold,step(.001,length(bend.xyz)))*smoothstep(0.,.7,summerTime)*gust*(.043+.018*sin(phase*3.8+world.y)+.009*sin(7.3*summerTime+world.z*4.2));
-      vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
+      vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w*flutter;
       mat3 m=mat3(instanceMatrix);
+      #ifdef DETAILS
+        // Rotating a shoot inside a non-uniformly scaled tree shears its basis.
+        transformed += inverse(m)*drift;
+      #else
       transformed += (drift*m)/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+      #endif
     }`,
       )
     // At grazing angles, the texel footprint gets long enough to
     // fuse the leaves into a streak. Thin that coverage before the cutout.
     shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
+      #ifdef DETAILS
+        // The leaf-only atlas fills the texture. The lower right UV
+        // quadrant still marks the fine woody stems of this layer.
+        if(vMapUv.x<.5) diffuseColor*=texture2D(map,vMapUv*2.);
+        else diffuseColor.rgb*=vec3(.095,.079,.054);
+      #else
+        #include <map_fragment>
+      #endif`,
+      )
       .replace(
         '#include <alphatest_fragment>',
         `
@@ -283,7 +283,12 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
     vec2 du=dFdx(vMapUv),dv=dFdy(vMapUv);
     float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
     if(leaf) diffuseColor.a*=smoothstep(.115,.286,ratio);
-    #include <alphatest_fragment>`,
+    #ifdef DETAILS
+      diffuseColor.a = smoothstep(.06,.66,diffuseColor.a);
+      if(diffuseColor.a==0.) discard;
+    #else
+      #include <alphatest_fragment>
+    #endif`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -321,7 +326,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }) {
 
 export function grove(
   scene: T.Scene,
-  atlas: T.Texture,
+  { atlas, blades: bladeAtlas }: FoliageTextures,
   trees: Planting[],
   decorate?: (scene: T.Scene, material: T.MeshStandardMaterial) => void,
 ) {
@@ -336,10 +341,26 @@ export function grove(
     scene.add(mesh)
     return mesh
   }
+  const trunk = foliageMaterial(atlas, clock)
+  trunk.defines = { ...trunk.defines, LOWER: 1 }
+  const blades = foliageMaterial(bladeAtlas, clock)
+  blades.alphaToCoverage = true
+  blades.defines = { ...blades.defines, DETAILS: 1 }
+  // Capacity covers the densest 16 m neighbourhood of the registered plantings.
+  const templates = [0, 1, 2].map((f) => {
+    const mesh = batch(shootGeometry(f), 128)
+    mesh.layers.set(closeCity)
+    mesh.frustumCulled = false
+    mesh.material = blades
+    mesh.count = 0
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    return mesh
+  })
   const layers = [0, 1, 2].map((form) => {
     const rows = trees.filter((t) => treeForm(t.angle) === form)
-    const skeleton = crown(false, form),
-      shoots = crown(true, form)
+    const joints: Joint[] = []
+    const skeleton = crown(form, joints),
+      shoots = crown(form)
     const blocks = new Map<string, T.Matrix4[]>()
     const bounds = staticBatches()
     const sites = rows.map(({ x, z, height, width, angle }) => {
@@ -357,6 +378,7 @@ export function grove(
     for (const instances of blocks.values()) {
       const mesh = batch(skeleton, instances.length)
       instances.forEach((m, i) => mesh.setMatrixAt(i, m))
+      mesh.material = trunk
       mesh.castShadow = true
       bounds(mesh)
     }
@@ -364,20 +386,43 @@ export function grove(
     fine.layers.set(closeCity)
     fine.frustumCulled = false
     fine.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    return { fine, sites }
+    return { fine, sites, joints }
   })
+  const joint = new T.Matrix4(),
+    loc = new T.Vector3(),
+    bound = new T.Box3()
   const advance = (seconds: number, eye: T.Vector3, frustum: T.Frustum) => {
     clock.value = seconds
-    for (const { fine, sites } of layers) {
+    for (const mesh of templates) mesh.count = 0
+    for (const { fine, sites, joints } of layers) {
       fine.count = 0
       for (const { m, box } of sites) {
         const dx = m.elements[12] - eye.x,
           dz = m.elements[14] - eye.z
-        if (dx * dx + dz * dz + eye.y * eye.y < reach * reach && frustum.intersectsBox(box))
-          fine.setMatrixAt(fine.count++, m)
+        if (dx * dx + dz * dz + eye.y * eye.y < reach * reach) {
+          if (frustum.intersectsBox(box)) fine.setMatrixAt(fine.count++, m)
+          // Test each stem independently of the fine-layer frustum.
+          // The largest planted crown places them within 6 m of its trunk.
+          if (dx * dx + dz * dz > 24 * 24) continue
+          for (const entry of joints) {
+            joint.multiplyMatrices(m, entry.matrix)
+            loc.setFromMatrixPosition(joint)
+            if (loc.distanceToSquared(eye) >= 16 * 16) continue
+            const mesh = templates[entry.id]
+            bound.copy(mesh.geometry.boundingBox!).applyMatrix4(joint).expandByScalar(0.1)
+            if (!frustum.intersectsBox(bound)) continue
+            if (mesh.count >= mesh.instanceMatrix.count)
+              throw Error('Shoot density exceeds tree batch capacity')
+            mesh.setMatrixAt(mesh.count++, joint)
+          }
+        }
       }
       fine.visible = fine.count > 0
       if (fine.visible) fine.instanceMatrix.needsUpdate = true
+    }
+    for (const mesh of templates) {
+      mesh.visible = mesh.count > 0
+      if (mesh.visible) mesh.instanceMatrix.needsUpdate = true
     }
   }
   return Object.assign(advance, { material })

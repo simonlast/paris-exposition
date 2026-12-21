@@ -1,3 +1,4 @@
+import { renderStatic } from './renderer/staticBatches.ts'
 import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import bannerURL from './banner.webp?url'
@@ -413,7 +414,7 @@ export function shopGlass(
     target.setSize(w, h)
     frame(camera, rect)
     renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
+    renderStatic(renderer, scene, camera)
     renderer.setRenderTarget(null)
   }
   return { panes, material, render, target }
@@ -672,7 +673,7 @@ function upperGlass(smudge: T.Texture) {
     )
     mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
     renderer.setRenderTarget(target)
-    renderer.render(scene, mirror)
+    renderStatic(renderer, scene, mirror)
     renderer.setRenderTarget(null)
   }
   return { material, prepare }

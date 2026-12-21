@@ -12,6 +12,11 @@ const server = await createServer({
       name: 'measure-visibility',
       enforce: 'pre',
       transform(source, id) {
+        if (id.endsWith('/src/renderer/staticBatches.ts'))
+          source = source.replace(
+            'if (!renderer.shadowMap.needsUpdate',
+            'if (window.maskEnabled && !renderer.shadowMap.needsUpdate',
+          )
         if (id.endsWith('/src/streetMaterials.ts'))
           return source
             .replace(

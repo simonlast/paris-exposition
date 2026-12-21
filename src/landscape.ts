@@ -1,3 +1,4 @@
+import type { FoliageTextures } from './foliage.ts'
 import { southTurn } from './bridgeSurvey.ts'
 import { concorde, bend } from './concorde.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -218,7 +219,7 @@ function southwestLanding() {
   for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
 }
 
-export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandardMaterial) {
+export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     const angle = rnd() * Math.PI * 2,

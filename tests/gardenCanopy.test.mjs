@@ -20,7 +20,7 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   const camera = lens('A45587S'),
     check = lens('A47152S')
   const scene = new T.Scene()
-  const advance = grove(scene, new T.Texture(), [pomoneTree])
+  const advance = grove(scene, { atlas: new T.Texture(), blades: new T.Texture() }, [pomoneTree])
   const frustum = new T.Frustum()
   for (const plane of frustum.planes) plane.constant = 1000
   advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), frustum)

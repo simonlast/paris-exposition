@@ -29,7 +29,6 @@ function includeInstance(target: T.Box3, shape: T.Box3, m: T.TypedArray, row: nu
 // Keep conservative boxes for runs of adjacent, immutable instances.
 // Test in mesh space so crop, shifted and reflected projections work unchanged.
 export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
-  const identity = new T.Matrix4()
   let last: T.Camera | undefined
   let useWalls = false
   const frustum = new T.Frustum()
@@ -39,7 +38,11 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
     // Fixed instance transforms, one material, no pre-existing draw hooks.
     const g = mesh.geometry
     const vertices = g.index?.count ?? g.attributes.position.count
-    if (vertices * mesh.count < 3000) return
+    const count = mesh.count
+    const small = vertices * count < 3000
+    const fixedShape = !g.hasAttribute('bend') && !g.hasAttribute('wire')
+    if (!count || (small && (!fixedShape || variant))) return
+    // Small batches get one whole box, without a per-draw suffix hook.
     const stride = vertices >= 720 ? 1 : 8
     if (!g.boundingBox) g.computeBoundingBox()
     const shape = g.boundingBox!.clone()
@@ -49,13 +52,20 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
       shape.union(variant.boundingBox!)
     }
     if (shape.isEmpty()) return
+    if (small) {
+      const box = new T.Box3()
+      for (let i = 0; i < count; i++) includeInstance(box, shape, mesh.instanceMatrix.array, i * 16)
+      fixed.set(mesh, box.expandByScalar(0.005))
+      return
+    }
     const boxes: T.Box3[] = []
-    const count = mesh.count
     for (let i = 0; i < count; i++) {
       if (i % stride === 0) boxes.push(new T.Box3())
       includeInstance(boxes[boxes.length - 1], shape, mesh.instanceMatrix.array, i * 16)
     }
-    for (const bounds of boxes) bounds.expandByScalar(0.001)
+    const all = new T.Box3()
+    for (const bounds of boxes) all.union(bounds.expandByScalar(0.001))
+    if (fixedShape) fixed.set(mesh, all)
 
     // Test a single submission. A caster behind the eye or a shop wall
     // can still light the scene, so only the light frustum trims its depth draw.
@@ -91,5 +101,61 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>) {
     mesh.onAfterRender = mesh.onAfterShadow = () => {
       mesh.count = count
     }
+  }
+}
+
+// The usual instance test runs in onBeforeRender. By that point, Three
+// has already added the draw and sorted it. Test whole boxes first, so
+// even batches below the threshold can leave the render list entirely.
+const fixed = new WeakMap<T.Object3D, T.Box3>()
+const identity = new T.Matrix4()
+const restore: T.Object3D[] = []
+type Batch = { mesh: T.Object3D; bounds: T.Box3 }
+const scenes = new WeakMap<T.Scene, Batch[]>()
+
+// Only fixed top-level leaves. Recheck visibility, layers and the sampled
+// pane regions for each pass. The assembled scene graph remains immutable.
+function candidates(scene: T.Scene) {
+  let list = scenes.get(scene)
+  if (!list) {
+    list = []
+    for (const mesh of scene.children) {
+      const bounds = fixed.get(mesh)
+      if (bounds && !mesh.children.length && mesh.matrixWorld.equals(identity))
+        list.push({ mesh, bounds })
+    }
+    scenes.set(scene, list)
+  }
+  return list
+}
+
+const view = new T.Frustum()
+const projection = new T.Matrix4()
+export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+  // Scene renders are sequential. A shadow update needs off-camera casters.
+  try {
+    if (!renderer.shadowMap.needsUpdate && !renderer.shadowMap.autoUpdate) {
+      if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld()
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      view.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth)
+      const visible = paneMasks.get(camera)
+      const water = riverMirrors.has(camera)
+      for (const { mesh, bounds } of candidates(scene)) {
+        if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
+        if (mesh.children.length || !mesh.matrixWorld.equals(identity)) continue
+        if (
+          !view.intersectsBox(bounds) ||
+          (water && deckHidesBox(camera.position, bounds)) ||
+          (visible && !visible(bounds))
+        ) {
+          restore.push(mesh)
+          mesh.visible = false
+        }
+      }
+    }
+    renderer.render(scene, camera)
+  } finally {
+    for (const mesh of restore) mesh.visible = true
+    restore.length = 0
   }
 }

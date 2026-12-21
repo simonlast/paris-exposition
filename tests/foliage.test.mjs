@@ -11,13 +11,13 @@ function sample(x, z) {
 }
 function plot(trees) {
   const scene = new T.Scene()
-  const advance = grove(scene, new T.Texture(), trees)
+  const advance = grove(scene, { atlas: new T.Texture(), blades: new T.Texture() }, trees)
   const core = scene.children.filter((m) => m.layers.isEnabled(0))
-  const tips = scene.children.find((m) => m.layers.isEnabled(closeCity))
+  const tips = scene.children.find((m) => m.layers.isEnabled(closeCity) && !m.material.defines.DETAILS)
   return { scene, advance, core, tips }
 }
 
-test('One atlas, shared geometry and cutout casters survive independent reflection and eye selection', () => {
+test('Shared atlas, geometry and cutout casters survive independent reflection and eye selection', () => {
   const atlas = readFileSync(new URL('../public/bridge/foliage.png', import.meta.url))
   assert.equal(atlas.subarray(1, 4).toString(), 'PNG')
   assert.equal(atlas.readUInt32BE(16), 1024)
@@ -29,7 +29,15 @@ test('One atlas, shared geometry and cutout casters survive independent reflecti
     4,
   )
   assert.equal(new Set(core.map((m) => m.geometry)).size, 1)
-  assert.ok(core.every((m) => m.castShadow && m.receiveShadow && m.material === tips.material))
+  assert.ok(
+    core.every(
+      (m) =>
+        m.castShadow &&
+        m.receiveShadow &&
+        m.material.defines.LOWER &&
+        m.material.map === tips.material.map,
+    ),
+  )
   assert.ok(tips.material.depthWrite && !tips.material.transparent && tips.material.alphaTest > 0)
   const camera = new T.PerspectiveCamera(50, 1, 0.12, 600)
   const frustum = new T.Frustum()
@@ -67,7 +75,7 @@ test('One atlas, shared geometry and cutout casters survive independent reflecti
 
 test('Crown density stays bounded, leaves articulate above the ground and bounds include gusts', () => {
   const { scene } = plot([sample(0, 0), { ...sample(0, 0), angle: 4 }, { ...sample(0, 0), angle: 4.9 }])
-  for (const { geometry: g, castShadow } of scene.children) {
+  for (const { geometry: g, castShadow } of scene.children.filter((m) => !m.material.defines.DETAILS)) {
     assert.ok(g.index.count / 3 <= (castShadow ? 700 : 1800))
     const { position, normal, uv, bend } = g.attributes
     const p = new T.Vector3()
@@ -165,7 +173,7 @@ test('Trunk ground sections agree with the indirect light footprint and fit the 
 
 test('All leaf stalks meet their supporting branch even halfway through the close detail fade', () => {
   const { scene } = plot([0.11, 2.56, 5.23].map((angle) => ({ ...sample(0, 0), angle })))
-  for (const { geometry: g, castShadow } of scene.children) {
+  for (const { geometry: g, castShadow } of scene.children.filter((m) => !m.material.defines.DETAILS)) {
     const { position: p, uv, bend } = g.attributes
     const wood = (i) => uv.getX(i) > 0.5 && uv.getY(i) < 0.5
     for (const t of [0, 0.5]) {
@@ -212,7 +220,10 @@ test('All leaf stalks meet their supporting branch even halfway through the clos
       // of its next section or of the stalks on its own detail layer.
       const joins = roots.concat(segments.map((s) => s.start))
       for (const { end } of segments)
-        assert.ok(joins.some((p) => p.distanceToSquared(end) < 1e-8), 'Bare tip ' + end.toArray())
+        assert.ok(
+          joins.some((p) => p.distanceToSquared(end) < 1e-8),
+          'Bare tip ' + end.toArray(),
+        )
       for (const p of roots)
         assert.ok(
           segments.some((line) => line.closestPointToPoint(p, true, hit).distanceTo(p) < 0.0001),

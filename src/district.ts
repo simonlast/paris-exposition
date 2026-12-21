@@ -1,3 +1,4 @@
+import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
@@ -24,7 +25,7 @@ import { landscape } from './landscape'
 export function district(
   scene: T.Scene,
   finishes: Finishes,
-  leaves: T.Texture,
+  leaves: FoliageTextures,
   gilding: T.BufferGeometry[],
   iron: T.BufferGeometry[],
 ) {
@@ -42,8 +43,8 @@ export function district(
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
-  pomoneGarden(scene, leaves, finishes.stucco, finishes.court)
-  pomone(scene, finishes, leaves)
+  pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.court)
+  pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum) {

@@ -44,6 +44,9 @@ try {
     // Different amounts of sky, architecture and moving leaves in each pose.
     const results = []
     for (const [tag, x, z, yaw, pitch] of [
+      ['bark', 56, 106.3, -73, 59],
+      ['low', 59, 105, -126, 42],
+      ['rise', 52, 110, 37, 44],
       ['under', 55.7, 98.5, 180, 29],
       ['walk', 46, 116.2, 51, 22],
       ['portico', -34, 93, -122, 20],
@@ -146,7 +149,14 @@ try {
   // under .283/5.155/.0263, walk .0603/2.079/.0042, portico .103/1.767/.006.
   // Allow ~35–45% on camera deltas and more for the sparse wind sample.
   // These are whole-region change guards, not an isolated measure of shimmer.
-  const limits = { under: [0.4, 7, 0.045], walk: [0.085, 2.8, 0.008], portico: [0.15, 2.4, 0.012] }
+  const limits = {
+    bark: [1.2, 16, 0.05],
+    low: [1.15, 16, 0.065],
+    rise: [0.62, 12.5, 0.042],
+    under: [0.4, 7, 0.045],
+    walk: [0.085, 2.8, 0.008],
+    portico: [0.15, 2.4, 0.012],
+  }
   console.table(
     Object.keys(limits).map((tag) => {
       const r = rows.filter((q) => q.tag === tag)

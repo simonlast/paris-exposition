@@ -1,0 +1,96 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { paneMasks } from '../src/renderer/paneMask.ts'
+import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
+
+test('Independent eyes restore fixed batches after skipped, failed or shadow submissions', () => {
+  const scene = new T.Scene(),
+    register = staticBatches()
+  const eye = new T.PerspectiveCamera(60, 1, 0.1, 100),
+    back = eye.clone()
+  back.rotation.y = Math.PI
+  const meshes = [-3, 4, 6].map((z) => {
+    const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 1)
+    mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, z))
+    register(mesh)
+    scene.add(mesh)
+    return mesh
+  })
+  meshes[2].visible = false
+  const states = () => meshes.map((m) => m.visible)
+  let result
+  const renderer = {
+    shadowMap: { needsUpdate: false, autoUpdate: false },
+    render() {
+      result = states()
+    },
+  }
+  function check(camera, expected) {
+    renderStatic(renderer, scene, camera)
+    assert.deepEqual(result, expected)
+    assert.deepEqual(states(), [true, true, false])
+  }
+  check(eye, [true, false, false])
+  check(back, [false, true, false])
+  paneMasks.set(back, () => false)
+  check(back, [false, false, false])
+  check(eye, [true, false, false])
+  renderer.shadowMap.needsUpdate = true
+  check(back, [true, true, false])
+  renderer.shadowMap.needsUpdate = false
+  paneMasks.set(back, () => {
+    throw Error('mask')
+  })
+  assert.throws(() => renderStatic(renderer, scene, back), /mask/)
+  assert.deepEqual(states(), [true, true, false])
+  paneMasks.delete(back)
+  renderer.render = () => {
+    throw Error('draw')
+  }
+  assert.throws(() => renderStatic(renderer, scene, eye), /draw/)
+  assert.deepEqual(states(), [true, true, false])
+})
+
+test('Whole and suffix frusta use the same depth convention for both clip planes', () => {
+  for (const coordinateSystem of [T.WebGLCoordinateSystem, T.WebGPUCoordinateSystem])
+    for (const reversedDepth of [false, true]) {
+      const scene = new T.Scene()
+      const eye = new T.PerspectiveCamera(60, 1, 1, 10)
+      eye.coordinateSystem = coordinateSystem
+      Object.defineProperty(eye, 'reversedDepth', { value: reversedDepth })
+      eye.updateProjectionMatrix()
+      const register = staticBatches()
+      for (const count of [1, 100])
+        for (const distance of [0.8, 1, 5, 10, 11]) {
+          const mesh = new T.InstancedMesh(
+            new T.BoxGeometry(0.1, 0.1, 0.1),
+            new T.MeshStandardMaterial(),
+            count,
+          )
+          const pose = new T.Matrix4().makeTranslation(0, 0, -distance)
+          for (let i = 0; i < count; i++) mesh.setMatrixAt(i, pose)
+          register(mesh)
+          scene.add(mesh)
+        }
+      const expected = [false, true, true, true, false]
+      renderStatic(
+        {
+          shadowMap: { needsUpdate: false, autoUpdate: false },
+          render() {
+            assert.deepEqual(
+              scene.children.map((m) => m.visible),
+              [...expected, ...expected],
+            )
+            for (const [i, mesh] of scene.children.slice(5).entries()) {
+              mesh.onBeforeRender(this, scene, eye)
+              assert.equal(mesh.count, expected[i] ? 100 : 0)
+              mesh.onAfterRender()
+            }
+          },
+        },
+        scene,
+        eye,
+      )
+    }
+})

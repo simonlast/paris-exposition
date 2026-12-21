@@ -1,3 +1,4 @@
+import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { probe } from './profiling'
 
@@ -103,7 +104,7 @@ export function contactPass() {
     uniforms.pixels.value.set(1 / width, 1 / height)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
+    renderStatic(renderer, scene, camera)
     probe?.end()
     probe?.begin('contact', gl)
     renderer.setRenderTarget(null)

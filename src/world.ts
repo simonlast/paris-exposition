@@ -1,3 +1,4 @@
+import { renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { district } from './district'
@@ -254,7 +255,7 @@ export async function world(
       )
       water.visible = false
       renderer.setRenderTarget(mirror)
-      renderer.render(scene, reflection)
+      renderStatic(renderer, scene, reflection)
       renderer.setRenderTarget(null)
       water.visible = true
       probe?.end()

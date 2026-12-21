@@ -15,7 +15,8 @@ function instrument(src) {
   const end = src.indexOf(String.fromCharCode(96), main)
   assert.ok(main > 0 && end > main && src.slice(main, end).includes('printLight'))
   assert.ok(src.includes('target.resolveDepthBuffer = strength > 0'))
-  assert.ok(src.includes('renderer.render(scene, camera)'))
+  const render = 'renderStatic(renderer, scene, camera)'
+  assert.ok(src.includes(render))
   const code =
     src.slice(0, main) +
     `void main(){
@@ -28,7 +29,7 @@ function instrument(src) {
     .replace('uniform sampler2D frame,zBuffer', 'uniform highp sampler2D frame,zBuffer')
     .replace('target.resolveDepthBuffer = strength > 0', 'target.resolveDepthBuffer = true')
     .replace(
-      'renderer.render(scene, camera)',
+      render,
       `
     const changed=new Set()
     if(window.depthGlass)scene.traverseVisible(obj=>{
@@ -40,7 +41,7 @@ function instrument(src) {
         }
       }
     })
-    try {renderer.render(scene,camera)}
+    try {${render}}
     finally {for(const m of changed)m.depthWrite=false}
     gl.disable(gl.DITHER)
  `,

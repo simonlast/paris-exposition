@@ -87,6 +87,18 @@ def spray(rows, radius):
     return cutout(tile, N)
 
 
+def blades(leaves):
+    # Align the nine petioles with the centreline of the shoot mesh.
+    tile = Image.new('RGBA', (3*N, 3*N))
+    for i, (leaf, stalk) in enumerate(leaves):
+        h = 446
+        w = round(leaf.width*h/leaf.height)
+        a = np.asarray(leaf.resize((w, h), Image.Resampling.LANCZOS)).copy()
+        a[:, :, :3] = np.clip(a[:, :, :3]*[.87, .85, .98], 0, 255)
+        tile.paste(Image.fromarray(a), ((i%3)*N+N//2-round(w*stalk), (i//3)*N+28))
+    return cutout(tile, N)
+
+
 def bark():
     # Elongated plates separated by shallow, broken furrows.
     r = np.random.default_rng(1925)
@@ -110,3 +122,4 @@ if __name__ == '__main__':
     for i, tile in enumerate([spray(16, .054), branch(leaves, 8, .088, 31), branch(leaves, 4, .125, 8), bark()]):
         atlas.paste(tile, ((i%2)*N, (i//2)*N))
     atlas.quantize(256).save(Path('public/bridge/foliage.png'), optimize=True)
+    blades(leaves).quantize(256).save(Path('public/bridge/blades.png'), optimize=True)

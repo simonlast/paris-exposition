@@ -4,6 +4,7 @@ import { linaStock } from './linaStock.mjs'
 import * as T from 'three'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
+import { checkShootCapacity } from '../tests/treeCapacity.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -35,7 +36,13 @@ try {
   globalThis.window = {}
   const { district: build } = await mod('district')
   const full = new T.Scene()
-  const { updateLamps } = build(full, m, new T.Texture(), forms, (await mod('bridgeIron')).castIron())
+  const { updateLamps, advanceTrees } = build(
+    full,
+    m,
+    { atlas: new T.Texture(), blades: new T.Texture() },
+    forms,
+    (await mod('bridgeIron')).castIron(),
+  )
   const { shopLighting } = await mod('shopLighting')
   const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
   shopLighting(
@@ -49,6 +56,7 @@ try {
   checkAbutmentSightlines(full, updateLamps)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
+  checkShootCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
@@ -65,6 +73,7 @@ try {
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   let active
   const renderer = {
+    shadowMap: { needsUpdate: false, autoUpdate: false },
     domElement: { width: 1440, height: 900 },
     setRenderTarget(target) {
       if (target) active = target

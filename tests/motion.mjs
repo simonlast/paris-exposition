@@ -39,15 +39,22 @@ const results = [],
 try {
   for (const pixels of sweep ? [1600000, 0, 2880 * 1864] : [0]) {
     for (const [name, pose, key, turn] of [
-      ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
-      ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
-      ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
-      ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
-      ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
-      ['river', '0,-103,10,7,92,-8,1', 'w', 190],
-      ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
+      ...(route === 'canopy'
+        ? [
+            ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
+            ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
+          ]
+        : [
+            ...(soak ? [['orbit', orbitPose, 'w', 0]] : []),
+            ['backwards', '1,11.25,-3.7,1.72,0,17,0', 's', 0],
+            ['diagonal', '1,11.25,-3.7,1.72,24,17,0', 's', 0],
+            ['avenue', '0,0,21,1.72,0,4,0', 'w', 0],
+            ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
+            ['river', '0,-103,10,7,92,-8,1', 'w', 190],
+            ['garden', '0,0,94,1.72,176,6,0', 'w', 340],
+          ]),
     ]) {
-      if (route && name !== route) continue
+      if (route && route !== 'canopy' && name !== route) continue
       const page = await browser.newPage(
         headed ? { viewport: null } : { viewport: emulated, deviceScaleFactor: 2 },
       )
