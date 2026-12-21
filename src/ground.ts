@@ -4,6 +4,8 @@ import { staticBatches } from './renderer/staticBatches.ts'
 import { drift, station } from './bridgeSurvey.ts'
 import { clipGroundRows } from './renderer/groundRows.ts'
 import * as T from 'three'
+import { border } from './ground/border.ts'
+import { looseGround } from './ground/loose.ts'
 import { westAxis, westNorthCenter, eastSouthCenter } from './model.ts'
 import portals from './portals.json' with { type: 'json' }
 import type { Finishes } from './streetMaterials'
@@ -190,6 +192,7 @@ function aggregate(scene: T.Scene, geo: T.PlaneGeometry) {
   for (const side of [-1, 1]) {
     for (let start = -70; start < 70; start += 14) {
       const mesh = new T.InstancedMesh(chip, mat, 600)
+      mesh.instanceColor = new T.InstancedBufferAttribute(new Uint8Array(mesh.count * 3), 3, true)
       for (let j = 0; j < mesh.count; j++) {
         const x = side * (front - 0.013 - 0.53 * random() ** 3.6),
           z = start + 14 * random()
@@ -221,4 +224,6 @@ export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
     }
   }
   kerbs(scene, deck, m.kerb)
+  border(scene, m.border)
+  looseGround(scene, m.groundMaps, m.bank.userData.trees ?? [], closeGround)
 }
