@@ -190,3 +190,7 @@ DELZA uses a 512² walk cube for both the glass and the sign's metal. Capture wi
 ### Measuring attachment cost
 
 The [M40 WebGPU experiment](research/reviews/M40-webgpu.md) replays a real DELZA colour and depth capture. It isolates the cost of a transient multisample source. Native render passes must still handle depth continuity and the actual shop shaders before comparison with the WebGL walk. See also the [stone return test](research/reviews/M40-motion.md#delza-grazing-mirror) for reducing submissions before either API sees them.
+
+### Measured assets and material studies
+
+[Blender authoring](tools/blender/README.md) shares the registered lenses with the geometry tests. Rebuild editable sculpture and cloth off the frame path. Use the original plate, a second angle and clearance tests to validate geometry before attributing a mismatch to a surface shader. [Pomone controls](research/reviews/M47-optics.md) compare changes to the colour attributes, reflection, display transform and normals separately. The focus study is offline only.

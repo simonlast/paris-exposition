@@ -1,0 +1,2 @@
+# Isolated CPython 3.13, separate from the photo measurement environment.
+bpy==5.2.5

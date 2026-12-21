@@ -1,18 +1,8 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { deck, galleryAt, groundHeight, portals, rad, westAxis } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
-
-export function lens(id) {
-  const m = typeof id === 'string' ? matches.find((v) => v.id === id) : id
-  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
-  camera.projectionMatrix.elements[9] = 2 * m.shift
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-  camera.updateMatrixWorld()
-  return camera
-}
+import { deck, galleryAt, portals, westAxis } from '../src/model.ts'
+import { lens } from '../tools/lens.mjs'
+export { lens }
 
 export function checkGalleryRoof(scene) {
   const ray = new T.Raycaster()

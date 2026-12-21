@@ -32,7 +32,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | --- | --- | --- | --- |
 | M01 | Stone reads as synthetic and digital, including close views. | Check the scale of granular detail, joints, wear, variation, grazing highlights, indirect light and shadow contact in both light and shade. | Open |
 | M02 | Awnings do not read as cloth. | Check drape, thickness, hem, seam, tension, weave, translucency, reflection and shadow against the paired photos. | Open |
-| M03 | The scene as a whole is immediately identifiable as a simulation. A viewer should have to look twice to tell it from a photograph. | The M46 feedback raises a shared camera, lighting and texture issue even when the geometry is close. Isolate surface colour from reflected light and the camera response. Judge full-size, unlabelled walking stills as well as paired crops. Record the first obvious visual tells separately from the geometric score. Verify in motion and judge material and lighting together. | Open |
+| M03 | The scene as a whole is immediately identifiable as a simulation. A viewer should have to look twice to tell it from a photograph. | [Optics and control renders](research/reviews/M47-optics.md). The M46 feedback raises a shared camera, lighting and texture issue even when the geometry is close. Isolate surface colour from reflected light and the camera response. Judge full-size, unlabelled walking stills as well as paired crops. Record the first obvious visual tells separately from the geometric score. Verify in motion and judge material and lighting together. | Open |
 
 ## Lina Mouton
 
@@ -46,10 +46,10 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
 | Q01 | The centre stone of the grooved concrete arch on the right has disappeared. It should project. | [K5](research/bridge-survey/portal/key.md) closes the initial gap. Test continuity through the bore and compare the width of the two neighbouring stones with the key in a frontal view. The oblique view alone hid an oversized left neighbour. | In progress |
-| Q02 | Boat steps flicker strongly during movement. Eliminate flicker everywhere. | Check the nine tread caps and landing from 751, sideways, backing up and approaching. Search the other vessels for coincident surfaces. | In progress |
+| Q02 | Boat steps flicker strongly during movement. Eliminate flicker everywhere. | M47 removed coplanar strips at the blue landing and red end. Check the nine tread caps and landing from 751, sideways, backing up and approaching. Search the other vessels for coincident surfaces. | In progress |
 | Q03 | The sculpture at the apex of the bridge is wrong. | [M45 double lip](research/bridge-survey/cartouche/rim.md). The surrounding figures and smaller scrolls still need reconstruction against both banks. | In progress |
 | Q04 | Street level looks artificial. | Check height, paving breakup, seams, wear, curb and shadow contact from the photographed view and ground level. | Open |
-| Q05 | The distant horse on a high pylon looks obviously fake. | Check the actual group, attitude, proportions and silhouette at native resolution and against detail records. | Open |
+| Q05 | The distant horse on a high pylon looks obviously fake. | [Southwest foreleg edit](research/bridge-survey/southwest/knee.md). Check the actual group, attitude, proportions and silhouette at native resolution and against detail records. | Open |
 | Q06 | A whole vessel is missing across the river. | Identify it and its date before matching visible hull length, superstructure, mooring and occlusion. | In progress |
 | Q07 | The lined signboard needs writing. What did it say? | Inspect around x8040 y4100–4800 and alternate exposures. Distinguish a verified inscription from an inferred function. | Open |
 

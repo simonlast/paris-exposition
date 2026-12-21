@@ -10,6 +10,16 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M47–M48 · Walking realism and Blender
+
+- [x] Check ten lens transfers and run the [Pomone material and camera controls](research/reviews/M47-optics.md). Keep the walk sharp.
+- [x] Preserve the survey mesh during the [Blender foreleg edit](research/bridge-survey/southwest/knee.md), replay the fitted silhouette and check support and lighting.
+- [x] Repair two visible overlaps on the Poiret boats and run the moving stair test.
+- [ ] Check the two illuminated fountain pontoons against the sources, their moorings and the actual walk from the river bank.
+- [ ] Bring the dressed Lina mannequins into the window and measure glazing, hems and reflections.
+- [ ] Try human-scale walking with a clean stop while preserving all original fast stress routes. Address the open river horizon and long views between shops.
+- [ ] Validate all changes under motion and on the public site. Full-scene review remains open on all ten views.
+
 ### M45–M46 · Gallery, west bank and garden
 
 [Live comparisons](https://simonlast.org/paris-exposition/index.html?v=6dedeb639f00#0,70,94,29,-37,-11,1,-1,comparisons&build=6dedeb639f00&vp=1260x810x1x0) · [Pomone upper folds](https://simonlast.org/paris-exposition/index.html?v=6dedeb639f00#0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S%2C8%2C0.487%2C0.412&build=6dedeb639f00&vp=1260x810x1x0) · [Frame timing](research/reviews/M45-motion.md)

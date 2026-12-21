@@ -1040,3 +1040,27 @@ test('A45420S · ten outboard rims on a connected frame and seated tips', () => 
     assert.ok(tip < 0.12 && tip > 0.08)
   }
 })
+
+test('Poiret · the landing and both coloured cabin ends meet their caps without coplanar faces', () => {
+  for (const p of places.filter((q) => q.kind === 'boat' && !berth(q).white)) {
+    const scene = new T.Scene()
+    quayBoat(p)
+    flush(scene, null)
+    const slabs = []
+    for (const m of scene.children.filter((m) => m.geometry instanceof T.BoxGeometry)) {
+      for (let i = 0; i < m.count; i++) {
+        const matrix = new T.Matrix4()
+        m.getMatrixAt(i, matrix)
+        const { x, y, z } = new T.Vector3().setFromMatrixScale(matrix)
+        if (z > 4 && x > 4)
+          slabs.push({ x, z, top: matrix.elements[13] + y / 2, bottom: matrix.elements[13] - y / 2 })
+      }
+    }
+    const at = (w) => slabs.find((s) => Math.abs(s.z - w) < 0.001)
+    const check = (body, cap) =>
+      assert.ok(Math.abs(at(body).top - at(cap).bottom) < 0.0001, 'open or flashing end on boat ' + p.x)
+    check(4.52, 5.12)
+    if (berth(p).blue) check(4.4, 4.42)
+    else check(4.96, 5.12)
+  }
+})

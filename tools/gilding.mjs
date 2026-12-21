@@ -1,11 +1,11 @@
 // Offline only. Keep the source mesh and its survey fit independently reproducible.
 // Run "node tools/gilding.mjs" to rebuild after changes to the original study.
-import { readFile, writeFile } from 'node:fs/promises'
+import { editedCasting } from './blender/casting.mjs'
+import { writeFile } from 'node:fs/promises'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
 
-const source = new URL('../research/bridge-survey/southwest/pegasus36000.glb', import.meta.url)
-const data = await readFile(source)
+const data = editedCasting()
 const gltf = await new GLTFLoader().parseAsync(
   data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
   '',

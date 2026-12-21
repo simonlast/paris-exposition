@@ -1,3 +1,4 @@
+import { editedCasting } from '../tools/blender/casting.mjs'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { decodeGilding, loadGilding } from '../src/gilding.ts'
@@ -217,10 +218,32 @@ test('SW · the installed mesh retains the measured one-way IGN return residuals
   assert.ok(errors[129] < 0.081 && errors[232] < 0.201)
 })
 
-test('SW · the packed close level represents the source study within its quantization step', async () => {
-  const glb = readFileSync(
+test('SW · the packed close level represents the edited source study within its quantization step', async () => {
+  const glb = editedCasting()
+  const original = readFileSync(
     new URL('../research/bridge-survey/southwest/pegasus36000.glb', import.meta.url),
   )
+  const offset = 28 + original.readUInt32LE(12)
+  // Raw header and the complete source index buffer must be byte-identical.
+  assert.deepEqual(glb.subarray(0, offset), original.subarray(0, offset))
+  assert.deepEqual(glb.subarray(offset + 19212 * 24), original.subarray(offset + 19212 * 24))
+  const changed = [0, 1].map((k) => {
+    const rows = []
+    for (let i = 0; i < 19212; i++) {
+      const start = offset + 12 * (19212 * k + i)
+      if (!glb.subarray(start, start + 12).equals(original.subarray(start, start + 12))) rows.push(i)
+    }
+    return rows
+  })
+  assert.equal(changed[0].length, 72)
+  assert.deepEqual(changed[0], changed[1])
+  for (const i of changed[0]) {
+    const start = offset + 12 * i
+    const x = original.readFloatLE(start),
+      y = original.readFloatLE(start + 4),
+      z = original.readFloatLE(start + 8)
+    assert.ok(x < -0.82 && x > -1.45 && y > 2.14 && y < 3 && z > 0.58 && z < 1.58, 'edit outside carpus')
+  }
   const source = await new GLTFLoader().parseAsync(
     glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength),
     '',

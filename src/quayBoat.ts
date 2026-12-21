@@ -470,12 +470,13 @@ function archedCabin(y: number) {
   }
 }
 
+const deckThickness = 0.15
 function framedCabin(left: number, right: number, y: number, blue: boolean) {
   const paint = blue ? navy : wine
   const n = blue ? 7 : 10
   const pitch = (right - left) / n
   const width = blue ? 1.47 : 1.24
-  box((left + right) / 2, 0.58, 0, right - left, y - 0.68, 4.52, 0x3a4144)
+  box((left + right) / 2, 0.58, 0, right - left, y - 0.58 - deckThickness, 4.52, 0x3a4144)
   for (const x of [left, right]) box(x, 0.5, 0, 0.09, y - 0.61, 4.96, paint)
   for (const s of both) {
     const z = s * 2.37
@@ -605,9 +606,10 @@ function bow() {
   const level = (i: number) => 2.57 - ((i + 1) * (2.57 - landing)) / (steps + 1)
   // The uninterrupted edge at Rol x2559–3810 is set slightly inboard
   // of the standards. Nothing beyond the visible platform is assumed.
-  const front = 16.45
-  box((end + front) / 2, 0.575, 0, front - end, landing - 0.604, 4.4, 0x7589a2)
-  box((end + front) / 2, landing - 0.042, 0, front - end, 0.042, 4.42, 0xc6c1b3)
+  const front = 16.45,
+    cap = 0.042
+  box((end + front) / 2, 0.575, 0, front - end, landing - 0.575 - cap, 4.4, 0x7589a2)
+  box((end + front) / 2, landing - cap, 0, front - end, cap, 4.42, 0xc6c1b3)
   // Rol 751 x825–1620, y5530–5635. A diagonal rises about one metre
   // per metre along the boat. Continue each strip across the step joints.
   const pitch = 0.15
@@ -823,7 +825,7 @@ export function quayBoat(p: Place) {
       riverFrame()
     } else framedCabin(-15, blue ? right : 10.5, deck, blue)
     if (red) {
-      box(12.75, 0.56, 0, 4.5, deck - 0.65, 4.96, wine)
+      box(12.75, 0.56, 0, 4.5, deck - 0.56 - deckThickness, 4.96, wine)
       for (const side of both)
         for (let j = 0; j < 3; j++) {
           box(10.5 + 1.5 * j, 0.57, side * 2.49, 0.13, deck - 0.68, 0.055, milk)
@@ -857,10 +859,10 @@ export function quayBoat(p: Place) {
       'poiret-deck' + row,
       () => deckSlab(right + 15, row),
       (right - 15) / 2,
-      deck - 0.075,
+      deck - deckThickness / 2,
       0,
       right + 15,
-      0.15,
+      deckThickness,
       deckMap.beam,
       milk,
     )
