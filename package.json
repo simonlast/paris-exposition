@@ -23,6 +23,7 @@
     "test:shadow": "node tests/shadow-walk.mjs",
     "survey": "node tools/survey.mjs",
     "test:live": "node tests/browser.mjs --live",
+    "verify:pages": "bash tools/verify-pages.sh",
     "compare": "node tools/compare.mjs",
     "test:rail": "node tests/railMotion.mjs",
     "amours": "node tools/amours.mjs",

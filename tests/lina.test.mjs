@@ -172,3 +172,120 @@ test('Packed shop forms meet the shelf on three separate plates and clear the gl
     assert.ok(Number.isFinite(u) && u === uv.getX(a[i + 1]) && u === uv.getX(a[i + 2]))
   }
 })
+test('Lina · the lock plate bears on the door stile and the pull clears the clothes and glass', () => {
+  const pull = meshes.find((o) => o.geometry.name === 'Lina lever')
+  const door = meshes.find((o) => o.material === windowMaterial)
+  const glass = pull.worldToLocal(door.getWorldPosition(new T.Vector3())).z
+  const p = pull.geometry.attributes.position
+  let rear = Infinity,
+    gap = Infinity,
+    tip = Infinity
+  for (let i = 0; i < p.count; i++) {
+    rear = Math.min(rear, p.getZ(i))
+    tip = Math.min(tip, p.getX(i))
+    if (p.getX(i) < -0.81) gap = Math.min(gap, p.getZ(i) - glass)
+  }
+  assert.ok(gap > 0.061 && gap < 0.12)
+  assert.ok(tip > -1.09 && tip < -1)
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 0, 1))
+  const mid = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(frame)
+  for (const x of [-0.718, -0.707])
+    for (const y of [1.2, 1.242, 1.285]) {
+      ray.ray.origin.copy(mid(x, y, 0.2))
+      const first = ray.intersectObjects(meshes, false)
+      assert.ok(first[0]?.object === pull)
+      const backing = first.find((o) => o.object !== pull)
+      assert.ok(backing && backing.object.material === stone)
+      assert.ok(pull.worldToLocal(backing.point.clone()).z - rear > 0.001)
+    }
+  for (const y of [0.205, 0.278, 0.325]) {
+    ray.ray.origin.copy(mid(-0.713, y, 0.2))
+    const backed = ray.intersectObjects(meshes, false)[0]
+    assert.ok(backed && backed.object.material === stone)
+    assert.ok(Math.abs(backed.point.z - 9.105) < 1e-5)
+  }
+})
+
+test('A47154 · the horizontal lever sits in front of the door, even in oblique approaches', () => {
+  const lever = meshes.find((o) => o.geometry.name === 'Lina lever')
+  const ray = new T.Raycaster()
+  const p = new T.Vector3()
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  for (const [x, y] of [
+    [2143, 1346],
+    [2149, 1344],
+    [2155, 1343],
+  ]) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    assert.ok(ray.intersectObjects(meshes, false)[0]?.object === lever, [x, y].join())
+  }
+  // Sparse checks on the projection. The free end is less distinct.
+  for (const [x, y] of [
+    [2134, 1358],
+    [2140, 1348],
+  ]) {
+    const best = []
+    const a = lever.geometry.attributes.position
+    for (let i = 0; i < a.count; i++) {
+      p.fromBufferAttribute(a, i).applyMatrix4(lever.matrixWorld).project(camera)
+      best.push(Math.hypot(1280 * (1 + p.x) - x, 950 * (1 - p.y) - y))
+    }
+    assert.ok(Math.min(...best) < 4)
+  }
+  for (const x of [-9.26, -10.4, -11.6]) {
+    const eye = new T.Vector3(x, groundHeight(x, 8.19) + 1.72, 8.19)
+    p.set(-0.957, 1.25, 0.061).applyMatrix4(frame)
+    ray.set(eye, p.sub(eye).normalize())
+    assert.ok(ray.intersectObjects(meshes, false)[0]?.object === lever)
+  }
+})
+
+test('Lina · the open sweep ends are buried in the spindle and terminal', () => {
+  const g = meshes.find((o) => o.geometry.name === 'Lina lever').geometry
+  const p = g.attributes.position
+  const pts = Array.from({ length: p.count }, (_, i) => new T.Vector3().fromBufferAttribute(p, i))
+  const key = pts.map((v) =>
+    v
+      .toArray()
+      .map((x) => Math.round(1e6 * x))
+      .join(','),
+  )
+  const edges = new Map()
+  for (let i = 0; i < g.index.count; i++) {
+    const a = g.index.getX(i),
+      b = g.index.getX(i % 3 === 2 ? i - 2 : i + 1)
+    const x = key[a],
+      y = key[b]
+    if (!edges.delete(y + '|' + x)) edges.set(x + '|' + y, pts[a])
+  }
+  const end = new T.Vector3(-1.031, 1.181, 0.061)
+  const size = new T.Vector3(0.024, 0.045, 0.024)
+  const axis = new T.Vector3(0, 0, 1)
+  for (const q of edges.values()) {
+    const inSpindle = Math.hypot(q.x + 0.7105, q.y - 1.266) < 0.012 && q.z > 0.003 && q.z < 0.076
+    const inGrip = q.clone().sub(end).applyAxisAngle(axis, 0.58).divide(size).length() < 0.9
+    assert.ok(inSpindle || inGrip, 'exposed sweep edge at ' + q.toArray())
+  }
+  // No side contact with the reveal or its projecting border.
+  for (const q of pts) if (q.z < 0.002) assert.ok(q.x > -0.7231 && q.x < -0.696)
+})
+
+test('Lina · the leaf clears the threshold, room floor and display shelf', () => {
+  const toLocal = frame.clone().invert()
+  const boxes = meshes
+    .filter((o) => o.geometry.type === 'BoxGeometry')
+    .map((o) => new T.Box3().setFromObject(o).applyMatrix4(toLocal))
+  const at = (x, y, z) => boxes.find((b) => b.containsPoint(new T.Vector3(x, y, z)))
+  const foot = at(-1, 0.21, -0.03),
+    stile = at(-0.713, 0.66, -0.04)
+  const threshold = at(-1, 0.17, -0.03),
+    floor = at(-1, 0.19, -0.6),
+    shelf = at(-1, 0.26, -0.6)
+  for (const piece of [foot, stile]) {
+    const gap = piece.min.y - threshold.max.y
+    assert.ok(gap > 0.002 && gap < 0.007)
+    assert.ok(piece.min.z > Math.max(floor.max.z, shelf.max.z) + 0.006)
+  }
+  assert.ok(floor.intersectsBox(threshold) && floor.intersectsBox(shelf))
+  assert.ok(Math.abs(shelf.max.y - 0.291) < 0.001)
+})

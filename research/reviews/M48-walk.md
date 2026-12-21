@@ -18,3 +18,18 @@ Replay an earlier 55° orbit using `node tools/riverReplay.mjs .test/m47/soak/or
 * The movement basis, ground, camera elevation and collision solver are untouched. A Pomone ascent or descent follows the existing continuous ramp across all five treads. The camera moves by up to about 11 mm vertically per 60 Hz frame at ordinary full pace.
 
 The existing movement checks use Shift to preserve their 4 m/s route lengths. Both touch and keyboard browser checks still exercise the ordinary start. Test each separately with `node --test tests/stride.test.mjs`, `npm run test:e2e` and the six-route `npm run perf:m5` followed by `node tests/motion.mjs --soak`. Run performance captures one at a time.
+
+## M48 on the M5
+
+Tested the production build d0de5d258e6c on the same six fast paths. Original sample density and gates. Waited for other local GPU trials to stop. The time to drain queued work is included in completed fps. Desktop Chrome over Metal, automated viewport.
+
+| Route | M47 completed fps | M48 completed fps | M47 late callbacks | M48 late callbacks | M48 GPU p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Back from DELZA | 59.27 | 57.92 | 2 | 8 | 16.42 |
+| Diagonal | 56.59 | 52.80 | 10 | 25 | 15.11 |
+| Avenue | 59.12 | 51.68 | 3 | 32 | 16.71 |
+| Crossing | 57.90 | 59.75 | 5 | 0 | 15.46 |
+| River | 59.12 | 59.42 | 3 | 1 | 14.84 |
+| Garden | 59.46 | 59.48 | 0 | 0 | 13.69 |
+
+The eight laps submitted river images on 3,004/4,241 frames, down from 4,234/4,304. Completion fell from 59.75 to 58.89 fps. Late callbacks went from 17 to 79. Counts by lap were 37, 7, 12, 0, 0, 7, 13 and 3. The 14.67 ms GPU p95 is insufficient to infer a pass. This is a work reduction with no consistent speedup demonstrated. Multiple code changes and variable pacing between fresh launches limit attribution. The untimed comparison is stronger evidence of correctness. Review the two directions through DELZA separately from the avenue, which already rejects the river.

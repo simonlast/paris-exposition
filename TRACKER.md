@@ -10,7 +10,18 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 
 [Apple M5 quality and pacing study](research/reviews/M39-M5.md) · [Engine decisions](ENGINE.md). Prioritize this Mac, Chrome over Metal, stable 60 Hz and detailed native-size comparison crops. Mobile and older laptops are outside the performance target. Measure the worst render interval, animation cadence and completion independently. Keep the initial 1.6 MP timings as a control for the sharper walk.
 
+### M49 · Resolve what belongs on the glass and the riverbank
+
+- [x] Render a [calibrated planar reflection](research/lina/display.md) separately from stock and glass. Add a registered display crop.
+- [x] Check the M48 release on both browser layouts and measure [M5 pacing](research/reviews/M48-walk.md). The timing gate is still open.
+- [x] Locate and attach the [Lina pull](research/lina/door.md), clear the door and preserve the narrow fixed pane.
+- [x] Bound the [five bays at Concorde](research/bridge-survey/concorde.md) from period plans and pier spacing. Check the landing and horizon from both banks and the bridge.
+- [ ] Recheck Pomone’s raised leaves against reflected light while preserving the inscription and faint low-relief details.
+- [ ] Repeat camera, motion and deployment checks. Keep the scorecard open on all ten scenes.
+
 ### M47–M48 · Walking realism and Blender
+
+[Live comparison grid](https://simonlast.org/paris-exposition/index.html?v=d0de5d258e6c#0,70,94,29,-37,-11,1,-1,comparisons&build=d0de5d258e6c&vp=1260x810x1x0) · [Lina window](https://simonlast.org/paris-exposition/index.html?v=d0de5d258e6c#0,-11.55,6.4,1.72,-173,-10,0,-1,explore&build=d0de5d258e6c&vp=1260x810x1x0)
 
 - [x] Check ten lens transfers and run the [Pomone material and camera controls](research/reviews/M47-optics.md). Keep the walk sharp.
 - [x] Preserve the survey mesh during the [Blender foreleg edit](research/bridge-survey/southwest/knee.md), replay the fitted silhouette and check support and lighting.

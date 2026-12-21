@@ -17,3 +17,5 @@ The garment silhouettes are evidence for static display forms. They do not estab
 Inspect a lateral walk for pull attachment, garment volume and the second side of the showcase. A successful lettering measurement says nothing about the dress forms.
 
 [Blender display study](../lina/display.md) · The October plate sets the three silhouettes. The Herbst shop plate independently supports articulated forms standing on plates. The train, sleeves, mountings and finishes are interpretations. Keep the bright band crossing the upper display in the reflection investigation.
+
+[Narrow door and sill](../lina/door.md) · Read the lever through the shadow on the left of the narrow fixed stile. The dark shaft is visible. The turned end is less certain and the metal finish is provisional. The Bourdier view establishes which side opens. Inspect the gap to the threshold from below and the shaft from both sides.

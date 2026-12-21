@@ -1,3 +1,4 @@
+import { concorde, bend } from './concorde.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { pomoneStandards } from './pomoneBeds.ts'
@@ -236,14 +237,19 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
       const depth = s > 0 ? eastApron.back : northApron.back
-      groundBox(0, -10, s * (601 + depth / 2), 3200, 10, 1202 - depth, bankTones)
+      const turn = s > 0 ? 370 : 406
+      if (s > 0) {
+        groundBox((370 - 1600) / 2, -10, 601 + depth / 2, 1600 + 370, 10, 1202 - depth, bankTones)
+        groundBox((370 + 1600) / 2, -10, (112 + 1202) / 2, 1600 - 370, 10, 1202 - 112, bankTones)
+      } else groundBox(0, -10, -(601 + depth / 2), 3200, 10, 1202 - depth, bankTones)
+      bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
       if (s > 0) {
         southeastLanding()
         for (const [a, b] of [
           [-1600, westApron.start],
-          [eastApron.end, 1600],
+          [eastApron.end, turn],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
@@ -271,19 +277,14 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       if (s > 0)
         for (const [a, b] of [
           [-1200, westApron.start],
-          [eastApron.end, 1200],
+          [eastApron.end, turn],
         ])
           box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
-      for (const x of [-580, 581]) {
-        const cut =
-          x < 0
-            ? s > 0
-              ? -westApron.start - 28.5
-              : 40
-            : (s > 0 ? eastApron.end : northApron.end) - 29.5
-        box(x + (Math.sign(x) * cut) / 2, 0, 0, 1103 - cut, 1, 0.53, stone)
-      }
-      for (let i = -870; i < 455; i += 8) {
+      const start = s > 0 ? westApron.start : -68.5,
+        end = s > 0 ? eastApron.end : northApron.end
+      box((start - 1131.5) / 2, 0, 0, 1131.5 + start, 1, 0.53, stone)
+      box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
+      for (let i = -870; i < turn; i += 8) {
         if (i > 0 && i < (s > 0 ? eastApron.end : northApron.end)) continue
         if (
           !(i > (s > 0 ? westApron.start : -68) && i < -25) &&
@@ -411,6 +412,7 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
     }
   }
   for (let i = -19; i <= 19; i++) city(i * 27, -470 + rnd() * 12, 26, 23, 14 + rnd() * 9, 0)
+  concorde()
   group(-231, 0, 23, 2.29, () => {
     box(0, -1, 0, 18, 1, 138, stone)
     for (let i = -2; i <= 2; i++) box(0, -9, 26 * i, 19, 8, 4, stone)

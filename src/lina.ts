@@ -17,15 +17,53 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, c = dark) {
     put(box, m.bronze, c, x, y, z, w, h, d)
   }
-  bar(0, 0.152, -0.065, 2.956, 0.308, 0.11)
-  for (const x of [-1.445, -0.697, 1.445]) {
-    bar(x, 1.348, -0.014, 0.048, 2.107, 0.104)
-    for (const i of [-1, 1]) bar(x + 0.022 * i, 1.348, 0.043, 0.008, 2.102, 0.011, gunmetal)
+  // The narrow door at left meets the fixed showcase at a joint
+  // continuing through the lower rail. A47154, x2160–2168.
+  for (const x of [-1.445, 1.445]) {
+    bar(x, 1.241, -0.014, 0.048, 2.322, 0.104)
+    for (const i of [-1, 1]) bar(x + 0.022 * i, 1.241, 0.043, 0.008, 2.315, 0.011, gunmetal)
   }
-  for (const y of [0.292, 2.413]) {
-    bar(0, y, -0.008, 2.94, 0.035, 0.091)
-    bar(0, y, 0.044, 2.94, 0.012, 0.014, gunmetal)
+  bar(-0.713, 1.291, -0.039, 0.034, 2.202, 0.058)
+  bar(-0.682, 1.241, -0.052, 0.022, 2.322, 0.084)
+  bar(-0.6945, 1.241, -0.083, 0.026, 2.322, 0.02)
+  for (const x of [-0.727, -0.674]) bar(x, 1.291, -0.006, 0.006, 2.202, 0.012, gunmetal)
+  // Keep both rails in front of the floor and raised display shelf.
+  // A 4 mm gap clears the threshold where the street rises to .18 m.
+  bar(0, 0.13, -0.053, 2.942, 0.112, 0.085)
+  for (const [left, right, sill] of [
+    [-1.426, -0.728, 0.322],
+    [-0.673, 1.426, 0.296],
+  ]) {
+    const x = (left + right) / 2,
+      w = right - left
+    bar(x, (sill + 0.19) / 2, -0.038, w, sill - 0.19, 0.048)
+    bar(x, sill, -0.033, w, 0.028, 0.056)
+    bar(x, sill, -0.001, w, 0.012, 0.012, gunmetal)
   }
+  bar(0, 2.413, -0.008, 2.94, 0.035, 0.091)
+  bar(0, 2.413, 0.044, 2.94, 0.012, 0.014, gunmetal)
+  // A47154, x2141..2155 y1343..1347. A thin dark lever rises toward
+  // the lock stile. The downward turn and metal finish are estimates.
+  const plate = new T.BoxGeometry(0.024, 0.111, 0.014).translate(-0.7105, 1.244, -0.006)
+  const spindle = new T.CylinderGeometry(0.0125, 0.0125, 0.081, 16)
+    .rotateX(Math.PI / 2)
+    .translate(-0.7105, 1.266, 0.037)
+  const axis = new T.CatmullRomCurve3([
+    new T.Vector3(-0.7105, 1.266, 0.061),
+    new T.Vector3(-0.768, 1.27, 0.061),
+    new T.Vector3(-0.855, 1.269, 0.061),
+    new T.Vector3(-0.957, 1.25, 0.061),
+    new T.Vector3(-0.992, 1.234, 0.061),
+    new T.Vector3(-1.023, 1.196, 0.061),
+  ])
+  const lever = new T.TubeGeometry(axis, 20, 0.0105, 12)
+  const grip = new T.SphereGeometry(1, 16, 10)
+    .scale(0.024, 0.045, 0.024)
+    .rotateZ(-0.58)
+    .translate(-1.031, 1.181, 0.061)
+  const pull = mergeGeometries([plate, spindle, lever, grip])
+  pull.name = 'Lina lever'
+  put(pull, m.bronze, 0x665d50, 0, 0, 0, 1, 1, 1)
   for (const [x, w] of [
     [-1.077, 0.726],
     [0.38, 2.12],
@@ -53,9 +91,9 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   put(geometry, material, 0xffffff, 0, 0, 0, 1, 1, 1)
   // Reduce the optical depth of the reveal without exposing the unfinished
   // shop shell at the base, even from the side.
-  bar(0, 0.26, -0.845, 2.936, 0.061, 1.575, 0x302725)
+  bar(0, 0.26, -0.858, 2.936, 0.061, 1.55, 0x302725)
   // Soft ambient loss depends on the clearance and span of each skirt.
-  const shelf = new T.PlaneGeometry(2.936, 1.575, 44, 20).rotateX(-Math.PI / 2)
+  const shelf = new T.PlaneGeometry(2.936, 1.55, 44, 20).rotateX(-Math.PI / 2)
   const top = shelf.attributes.position
   const levels = []
   for (let i = 0; i < top.count; i++) {
@@ -74,7 +112,7 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   }
   shelf.setAttribute('color', new T.Float32BufferAttribute(levels, 3))
   const lining = new T.MeshStandardMaterial({ roughness: 0.91, vertexColors: true })
-  put(shelf, lining, 0x62574b, 0, 0.291, -0.845, 1, 1, 1)
+  put(shelf, lining, 0x62574b, 0, 0.291, -0.858, 1, 1, 1)
   const panel = m.ceramic.clone()
   // ExtrudeGeometry gives each front face its local, metre-scale UVs.
   panel.roughness = 0.68

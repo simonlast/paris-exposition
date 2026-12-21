@@ -43,7 +43,8 @@ const bankLight = `
     float u=(p.x+sun.x*t)*1.00498756+.02985112*side;
     float y=p.y+sun.y*t;
     vec2 gap=side<0.?${northGap}:${southGap};
-    float run=min(1199.-abs(u),max(gap.x-u,u-gap.y));
+    // The straight southern wall ends before the turn to Concorde.
+    float run=min(min(1199.+u,(side<0.?1199.:369.)-u),max(gap.x-u,u-gap.y));
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `

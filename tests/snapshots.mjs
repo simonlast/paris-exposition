@@ -7,6 +7,11 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  concorde: '0,110,-10,36,92,-11,1,-1,explore',
+  concordeQuay: '0,365,-100,1.72,144,-8,0,-1,explore',
+  concordeRail: '0,19,1,1.72,90,-5,0,-1,explore',
+  linaPull: '0,-10.4,8.2,1.72,180,-31,0,-1,explore',
+  linaJoint: '0,-9.26,8.19,1.72,-125,-23,0,-1,explore',
   linaStock: '0,-11.55,6.4,1.72,-173,-10,0,-1,explore',
   linaDisplay: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,5,0.873,0.698',
   pegasusClose: '0,-31.2,71.3,21.25,92,2,1,-1,explore',

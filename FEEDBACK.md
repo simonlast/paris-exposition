@@ -39,7 +39,7 @@ The user is reviewing the public M37 build. Reproduce the original framing with 
 | ID | What the user saw | Evidence or check needed | State |
 | --- | --- | --- | --- |
 | L01 | The interior is too simple. The figures need convincing bodies and beautifully made, historically accurate clothes. | [M48 Blender study](research/lina/display.md). Three dresses on rigid forms. Verify uncertain heads, reflection at shoulder level, stance and the left sweep in the actual pane. | In progress |
-| L02 | There is no handle on the door. | Locate the pull, anchors, dimensions and finish in the original scan. Verify attachment and visibility through the glass. | Open |
+| L02 | There is no handle on the door. | [H4b](research/lina/door.md) follows the dark shaft in A47154. Check the tapered end and closed leaf from both approaches. | Recheck |
 
 ## Quai · [Agence Rol 751](public/photos/full/751.jpg)
 

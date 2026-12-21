@@ -27,3 +27,5 @@ The [shell study](../bridge-survey/cartouche/fan.md) projects the ribs onto two 
 ### Passage crown
 
 The [projecting key](../bridge-survey/portal/key.md) reconciles the pale right edge in Rol 751 with a wider centre block and rounded low toe in two modern controls. Use the nearly frontal view to check relative widths. The degree of projection, small lateral offset and extension of this section to the other mouths are inferred.
+
+[Upriver to Pont de la Concorde](../bridge-survey/concorde.md) · The April view faces back towards Alexandre III. Looking the other way from the east railing needs the narrower pre-widening deck at Concorde. The present-day survey provides an independent pier-spacing check. The blank far shore, inland building silhouettes, stone colours and adapted bend beyond the walk remain open.

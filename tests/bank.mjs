@@ -15,7 +15,11 @@ export function checkBankShadows(scene, openings) {
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m)
       size.setFromMatrixScale(m)
-      if (size.x > 1000 && Math.abs(size.y - 9) < 0.001 && Math.abs(size.z - 1.46) < 0.001)
+      if (
+        (size.x > 1000 || Math.abs(size.x - 291) < 0.001) &&
+        Math.abs(size.y - 9) < 0.001 &&
+        Math.abs(size.z - 1.46) < 0.001
+      )
         slabs.push(m.clone().invert())
     }
   }
@@ -24,7 +28,7 @@ export function checkBankShadows(scene, openings) {
     const [west, east] = openings[side < 0 ? 0 : 1]
     for (const [a, b] of [
       [-1199, west - 0.01],
-      [east + 0.01, 1199],
+      [east + 0.01, side > 0 ? 369 : 1199],
     ]) {
       // A convex box containing all four corners contains the rectangle.
       const corners = []
@@ -44,6 +48,28 @@ export function checkBankShadows(scene, openings) {
           ),
         ),
         'Bank shadow exceeds wall ' + [side, a, b],
+      )
+    }
+  }
+  // Concorde. The pre-widening crossing has five clear masonry spans.
+  // Sight through each at y=-5, then check both faces of every pier.
+  const near = (b, u) =>
+    new T.Vector3(
+      444.8 + (0.398 * b + u) / Math.hypot(1, 0.398),
+      -5,
+      (0.398 * u - b) / Math.hypot(1, 0.398),
+    )
+  const ray = new T.Raycaster()
+  ray.far = 24
+  for (const b of [-62, -48, -32, -17, 0, 17, 32, 48, 62]) {
+    const pier = Math.abs(b) === 48 || Math.abs(b) === 17
+    for (const side of [-1, 1]) {
+      const start = near(b, 12 * side)
+      ray.set(start, near(b, 0).sub(start).normalize())
+      const hit = ray.intersectObjects(scene.children, false)[0]
+      assert.ok(
+        pier ? hit && hit.distance > 3 && hit.distance < 5 : !hit,
+        'Concorde station ' + [b, side],
       )
     }
   }

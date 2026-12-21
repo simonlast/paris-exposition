@@ -46,6 +46,9 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
 // limits on the horizontal strip of water by intersecting each side
 // plane n·p+c >= 0 with y=-8 and |w|<=57, w=z+0.1x. The least
 // restrictive bound for x on a given plane is at one of the two banks.
+// Outside this box the original 57 m half-width remains conservative.
+// Inside it the southern bank turns back toward Pont de la Concorde.
+const southeast = new T.Box3(new T.Vector3(368, waterLevel, -107), new T.Vector3(1616, waterLevel, 103))
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82
@@ -55,6 +58,7 @@ function behindCrown(eye: T.PerspectiveCamera, includeRail: boolean) {
   // Only the main eye samples this river target, even between the shops.
   if (y > 3.25 || Math.abs(z) >= 15) return false
   view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
+  if (view.intersectsBox(southeast)) return false
   let lo = -Infinity,
     hi = Infinity
   for (let i = 0; i < 4; i++) {
@@ -113,7 +117,8 @@ export function riverBehindDeck(eye: T.PerspectiveCamera, includeRail = false) {
       slope = 2
     } else slope = Math.max(slope, Math.abs(ray.x / ray.z))
   }
-  // Both banks cover all water beyond |z + 0.1 x| = 57 m. The maximum
+  // A slope below 1 cannot reach the far bend (|dx| >= 349,
+  // |dz| <= 150), so the 57 m bound applies to that cone. The maximum
   // z travel to that strip's far edge is attained along a corner ray.
   const run = (57 + Math.abs(z + 0.1 * x)) / (1 - 0.1 * slope)
   const reach = (run * (y - deckOcclusionHeight)) / (y - waterLevel)

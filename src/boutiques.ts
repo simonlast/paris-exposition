@@ -468,7 +468,7 @@ export function workshop(put: Put, m: Finishes) {
       4.25,
       delza ? 0x1d1b21 : 0x211511,
       delza ? 0x231f24 : undefined,
-      delza ? -0.54 : undefined,
+      delza ? -0.54 : -0.078,
     )
     if (delza) {
       // A45530. The dark upper pane continues behind the roundel. The
