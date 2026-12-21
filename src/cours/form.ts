@@ -16,7 +16,27 @@ export type Finish =
   | 'leaf'
   | 'mural'
   | 'lawn'
-type Part = { p: number[]; n: number[]; uv: number[]; c: number[] }
+type Part = {
+  count: number
+  room: number
+  p: Float32Array
+  n: Float32Array
+  uv: Float32Array
+  c: Float32Array
+}
+const store = (room: number): Part => ({
+  count: 0,
+  room,
+  p: new Float32Array(room * 3),
+  n: new Float32Array(room * 3),
+  uv: new Float32Array(room * 2),
+  c: new Float32Array(room * 3),
+})
+function grow(part: Part) {
+  const next = store(part.room * 2)
+  for (const k of ['p', 'n', 'uv', 'c'] as const) next[k].set(part[k])
+  Object.assign(part, next, { count: part.count })
+}
 
 export const uvSpan = 64
 const common = (a: number, b: number): number => (b ? common(b, a % b) : a)
@@ -70,19 +90,25 @@ export class Form {
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p
-    part.p.push(
-      e[0] * x + e[4] * y + e[8] * z + e[12],
-      e[1] * x + e[5] * y + e[9] * z + e[13],
-      e[2] * x + e[6] * y + e[10] * z + e[14],
-    )
+    if (part.count === part.room) grow(part)
+    const i = part.count++ * 3,
+      k = (i / 3) * 2
+    part.p[i] = e[0] * x + e[4] * y + e[8] * z + e[12]
+    part.p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
+    part.p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
     q.copy(n).applyMatrix3(this.turn)
-    part.n.push(q.x, q.y, q.z)
-    part.uv.push(u, v)
-    part.c.push(this.tint.r, this.tint.g, this.tint.b)
+    part.n[i] = q.x
+    part.n[i + 1] = q.y
+    part.n[i + 2] = q.z
+    part.uv[k] = u
+    part.uv[k + 1] = v
+    part.c[i] = this.tint.r
+    part.c[i + 1] = this.tint.g
+    part.c[i + 2] = this.tint.b
   }
   private target() {
     let part = this.parts.get(this.finish)
-    if (!part) this.parts.set(this.finish, (part = { p: [], n: [], uv: [], c: [] }))
+    if (!part) this.parts.set(this.finish, (part = store(1024)))
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
@@ -383,10 +409,10 @@ export class Form {
   geometry(finish: Finish) {
     const part = this.parts.get(finish)!
     const g = new T.BufferGeometry(),
-      count = part.p.length / 3
+      count = part.count
     const lo = [Infinity, Infinity, Infinity],
       hi = [-Infinity, -Infinity, -Infinity]
-    for (let i = 0; i < part.p.length; i++) {
+    for (let i = 0; i < count * 3; i++) {
       lo[i % 3] = Math.min(lo[i % 3], part.p[i])
       hi[i % 3] = Math.max(hi[i % 3], part.p[i])
     }

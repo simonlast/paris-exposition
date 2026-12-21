@@ -1,6 +1,6 @@
 # L’Acropole
 
-**Position correction pending.** [Plan V](plan-v.md) places this street display at 23, opposite Becker. The simulator still uses EN3, the physical site of 13. Before committing the move to ES1 check A47195, the opening and ceiling depths, garden-side aperture, sight line past the pier, reflections, orbs and shadows. The river end belongs to Dentifrices Bi-Oxyne.
+**Position.** [Plan V](plan-v.md) places this street display at 23, opposite Becker. It stands there since the east row took [one bay system](../bridge-survey/symmetry.md). The river end belongs to Dentifrices Bi-Oxyne.
 
 [Atlas](README.md) · [12 October · Auguste Léon · A47195](../../public/photos/full/A47195.jpg) · [Museum record and detail study](../acropole.md) · [Shop 23](register.md)
 

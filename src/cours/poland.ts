@@ -565,6 +565,8 @@ function gate(f: Form) {
     letters(f, 'POLONAISE', c, 4.16, 0.156, 3.4, 0.27, 0.036, 0.014)
     f.use('stone', 0xe0d9cb)
     for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.62 - i * 0.32, 5.6, base / 3, 1.7, 0.012)
+    // Two lower steps down to the gravel of the court.
+    for (let i = 0; i < 2; i++) f.box(c, 0, -1.03 - i * 0.32, 3.2, ((2 - i) * base) / 3, 0.32, 0.012)
     // Stone boxes of red geraniums at both ends of the steps.
     for (const s of [-1, 1]) {
       const x = c + s * 3.15
