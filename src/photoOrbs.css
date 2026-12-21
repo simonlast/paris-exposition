@@ -32,6 +32,9 @@ body:has(dialog[open]) .photo-orbs {
   content: '';
   position: absolute;
   border-radius: 50%;
+  /* Preserve the stacking context at full opacity. Dropping it can
+     trigger layout and a synchronous hit test during a walking frame. */
+  isolation: isolate;
   opacity: var(--light);
 }
 .photo-orb::before {

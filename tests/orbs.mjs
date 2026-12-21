@@ -54,6 +54,16 @@ try {
       else {
         await target.hover()
         await target.locator('.orb-preview').waitFor({ state: 'visible' })
+        const glow = await target.evaluate((button) =>
+          ['::before', '::after'].map((part) => {
+            const style = getComputedStyle(button, part)
+            return [style.isolation, style.opacity]
+          }),
+        )
+        assert.deepEqual(glow, [
+          ['isolate', '1'],
+          ['isolate', '1'],
+        ])
         await target.focus()
         await target.locator('img').evaluate((img) => img.decode())
         if (m.id === 'A45530') await target.click()
