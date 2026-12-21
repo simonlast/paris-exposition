@@ -31,7 +31,7 @@ export function shadowPacing({ frames, samples, walkStart, walkEnd, url, finalPo
   if (!measured && reverse) throw Error('Return requires recorded poses')
   const sun = new T.DirectionalLight()
   sun.position.copy(parisLight('walk').sun).multiplyScalar(270)
-  const update = streetShadows(new T.Scene(), sun)
+  const { update } = streetShadows(new T.Scene(), sun)
   update({ x, y, z: start })
   let last = start
   const shifts = []

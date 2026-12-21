@@ -95,22 +95,126 @@ const bankLight = `
   }
 `
 
+// One map of every building, tree and lamp on the site. The walking sun is
+// fixed, so it is drawn once while loading and costs one filtered lookup.
+// Low sun foreshortens the plan: 816 m of avenue lies along the long side.
+const siteBounds = new T.Box3(new T.Vector3(-190, -9, -240), new T.Vector3(190, 34, 640))
+function siteSun(light: T.DirectionalLight) {
+  const { shadow } = new T.DirectionalLight()
+  const position = new T.Vector3(),
+    centre = new T.Vector3()
+  // Three only draws a shadow map from inside a scene render. Borrow the
+  // sun for one, seen by a camera with nothing in front of it.
+  const blind = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
+  blind.position.set(0, 3000, 0)
+  blind.updateMatrixWorld()
+  const speck = new T.WebGLRenderTarget(1, 1)
+  const uniforms = {
+    siteMap: { value: null as T.Texture | null },
+    siteMatrix: { value: shadow.matrix },
+    siteTexel: { value: new T.Vector3() },
+  }
+  shadow.mapSize.set(8192, 4096)
+  const corner = new T.Vector3()
+  function render(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    direction: T.Vector3,
+    layers: T.Layers,
+  ) {
+    const { camera } = shadow
+    const near = light.shadow
+    position.copy(light.position)
+    centre.copy(light.target.position)
+    siteBounds.getCenter(light.target.position)
+    light.position.copy(light.target.position).addScaledVector(direction, 700)
+    light.updateMatrixWorld()
+    light.target.updateMatrixWorld()
+    camera.position.copy(light.position)
+    camera.lookAt(light.target.position)
+    camera.updateMatrixWorld()
+    const box = new T.Box3()
+    for (let i = 0; i < 8; i++) {
+      corner.set(
+        i & 1 ? siteBounds.max.x : siteBounds.min.x,
+        i & 2 ? siteBounds.max.y : siteBounds.min.y,
+        i & 4 ? siteBounds.max.z : siteBounds.min.z,
+      )
+      box.expandByPoint(corner.applyMatrix4(camera.matrixWorldInverse))
+    }
+    Object.assign(camera, {
+      left: box.min.x,
+      right: box.max.x,
+      bottom: box.min.y,
+      top: box.max.y,
+      near: -box.max.z - 5,
+      far: -box.min.z + 5,
+    })
+    camera.updateProjectionMatrix()
+    camera.layers.mask = layers.mask
+    uniforms.siteTexel.value.set(
+      1 / (box.max.x - box.min.x),
+      1 / (box.max.y - box.min.y),
+      1 / (camera.far - camera.near),
+    )
+    renderer.shadowMap.needsUpdate = true
+    light.shadow = shadow
+    const target = renderer.getRenderTarget()
+    renderer.setRenderTarget(speck)
+    renderer.render(scene, blind)
+    renderer.setRenderTarget(target)
+    light.shadow = near
+    light.position.copy(position)
+    light.target.position.copy(centre)
+    light.updateMatrixWorld()
+    light.target.updateMatrixWorld()
+    uniforms.siteMap.value = shadow.map!.depthTexture
+  }
+  return { uniforms, render }
+}
+// Filter over 0.1 to 0.2 m, close to the penumbra of a lamp or cornice at
+// this distance. siteTexel converts metres to map units.
+const siteLight = `
+  uniform highp sampler2DShadow siteMap;
+  uniform mat4 siteMatrix;
+  uniform vec3 siteTexel;
+  float farWeight(vec2 uv){
+    vec2 e=abs(uv-.5);
+    float inside=smoothstep(.29,${fadeEnd},shadowFocus.z*length(uv-shadowFocus.xy));
+    return max(inside,smoothstep(.46,.495,max(e.x,e.y)));
+  }
+  float siteLight(vec3 p,vec3 n,vec3 sun){
+    vec4 q=siteMatrix*vec4(p+n*.09+sun*.05,1.);
+    vec3 s=q.xyz/q.w;
+    if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
+    s.z-=.06*siteTexel.z;
+    vec2 r=siteTexel.xy*.15;
+    float a=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
+    vec2 k=vec2(cos(a),sin(a));
+    return .2*(texture(siteMap,s)
+      +texture(siteMap,vec3(s.xy+r*k,s.z))+texture(siteMap,vec3(s.xy-r*k,s.z))
+      +texture(siteMap,vec3(s.xy+r*vec2(-k.y,k.x),s.z))+texture(siteMap,vec3(s.xy+r*vec2(k.y,-k.x),s.z)));
+  }
+`
+
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
-function bindFade(scene: T.Scene, origin: T.Vector3) {
-  const fade = `smoothstep(.29, ${fadeEnd}, shadowFocus.z * length(vDirectionalShadowCoord[ i ].xy - shadowFocus.xy))`
+function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof siteSun>) {
+  // A photograph has no fade radius. It hands over at the edge of its map.
+  const fade = `farWeight(vDirectionalShadowCoord[ i ].xy)`
   const lights = T.ShaderChunk.lights_fragment_begin
-  const chunk = lights.replace(
-    'directionalLightShadow.shadowIntensity,',
-    `directionalLightShadow.shadowIntensity * (1. - ${fade}),`,
-  )
-  // Only the far part of the fade uses the conservative solid sections.
-  const distant = (fn: string) =>
-    lights.replace(
+  // Beyond the crisp map, use the fixed map of the whole site together with
+  // the conservative solid sections of the bridge and banks.
+  const distant = (fn?: string) => {
+    const point = 'cameraPosition + eyeOffset'
+    const far = `siteLight(${point}, geometryNormal * mat3(viewMatrix), solarDirection)`
+    return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
-      `mix($&, ${fn}(cameraPosition + eyeOffset, solarDirection), ${fade})`,
+      `mix($&, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade})`,
     )
+  }
+  const chunk = distant()
   const bridge = distant('deckLight')
   const quay = distant('bankLight')
   const bound = new Set<T.Material>()
@@ -137,8 +241,10 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
     mat.onBeforeCompile = (shader, renderer) => {
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
+      Object.assign(shader.uniforms, site.uniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\n' +
+        siteLight +
         (span ? deckLight : bank ? bankLight : '') +
         shader.fragmentShader.replace(
           '#include <lights_fragment_begin>',
@@ -150,7 +256,8 @@ function bindFade(scene: T.Scene, origin: T.Vector3) {
 
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const focus = new T.Vector3()
-  bindFade(scene, focus)
+  const site = siteSun(sun)
+  bindFade(scene, focus, site)
   const right = new T.Vector3(),
     up = new T.Vector3(),
     direction = new T.Vector3()
@@ -162,7 +269,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     cy = 0,
     cz = 0
   let wasPhoto = false
-  return (v: View, lens?: Match) => {
+  const update = (v: View, lens?: Match) => {
     const photo = !!lens
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = photo !== wasPhoto || incoming.distanceToSquared(direction) > 1e-16
@@ -226,4 +333,13 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     sun.position.copy(target.position).addScaledVector(direction, 270)
     return true
   }
+  // Redraw the site map after the light direction changes.
+  const drawSite = (renderer: T.WebGLRenderer) =>
+    site.render(
+      renderer,
+      scene,
+      new T.Vector3().subVectors(sun.position, target.position).normalize(),
+      camera.layers,
+    )
+  return { update, drawSite }
 }

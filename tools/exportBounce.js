@@ -1,0 +1,105 @@
+import * as T from 'three'
+import { streetMaterials } from '../src/streetMaterials'
+import { castIron } from '../src/bridgeIron'
+import { district } from '../src/district'
+import { loadGilding } from '../src/gilding'
+import { loadForms } from '../src/architectureForms'
+import { foliageTexture } from '../src/foliage'
+import { parisLight } from '../src/parisLight'
+
+// Average linear colour of a map, weighted by coverage. Cached per image.
+const means = new Map()
+function mean(map) {
+  if (!map?.image?.width || map.isCompressedTexture || map.isDataTexture) return [1, 1, 1, 1]
+  if (means.has(map)) return means.get(map)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 32
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(map.image, 0, 0, 32, 32)
+  const { data } = ctx.getImageData(0, 0, 32, 32)
+  const sum = [0, 0, 0, 0]
+  const c = new T.Color()
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3] / 255
+    c.setRGB(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255)
+    if (map.colorSpace === T.SRGBColorSpace) c.convertSRGBToLinear()
+    sum[0] += c.r * a
+    sum[1] += c.g * a
+    sum[2] += c.b * a
+    sum[3] += a
+  }
+  const out = [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3], sum[3] / 1024]
+  means.set(map, out)
+  return out
+}
+
+// Flatten the assembled district to world triangles with one linear albedo
+// each. Cutout cards are thinned to their average coverage, so crowns pass
+// light in proportion. Glass is omitted.
+export async function exportScene() {
+  await loadForms()
+  const renderer = new T.WebGLRenderer()
+  const scene = new T.Scene()
+  district(scene, await streetMaterials(), await foliageTexture(renderer), await loadGilding(), castIron())
+  scene.updateMatrixWorld(true)
+  const meshes = []
+  scene.traverse((m) => {
+    if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material
+    if (!mat?.color || mat.transparent) return
+    if (!m.castShadow && !m.receiveShadow) return
+    meshes.push([m, mat])
+  })
+  let total = 0
+  for (const [m] of meshes) {
+    const g = m.geometry
+    total += ((g.index ?? g.attributes.position).count / 3) * (m.isInstancedMesh ? m.count : 1)
+  }
+  const positions = new Float32Array(total * 9)
+  const colours = new Uint8Array(total * 3)
+  let k = 0
+  let seed = 1
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const local = new T.Matrix4(),
+    world = new T.Matrix4(),
+    p = new T.Vector3(),
+    tint = new T.Color()
+  for (const [m, mat] of meshes) {
+    const g = m.geometry
+    const pos = g.attributes.position,
+      index = g.index,
+      vc = mat.vertexColors ? g.attributes.color : null
+    const paper = mean(mat.map)
+    const keep = mat.alphaTest > 0 ? paper[3] : 1
+    const n = (index ?? pos).count
+    const verts = new Float32Array(pos.count * 3)
+    for (let c = 0; c < (m.isInstancedMesh ? m.count : 1); c++) {
+      world.copy(m.matrixWorld)
+      if (m.isInstancedMesh) {
+        m.getMatrixAt(c, local)
+        world.multiply(local)
+      }
+      for (let i = 0; i < pos.count; i++)
+        p.fromBufferAttribute(pos, i).applyMatrix4(world).toArray(verts, i * 3)
+      tint.setRGB(1, 1, 1)
+      if (m.instanceColor) m.getColorAt(c, tint)
+      for (let i = 0; i < n; i += 3) {
+        if (keep < 1 && random() > keep) continue
+        const v = index ? index.getX(i) : i
+        for (let j = 0; j < 3; j++) {
+          const a = 3 * (index ? index.getX(i + j) : i + j)
+          positions.set(verts.subarray(a, a + 3), k * 9 + j * 3)
+        }
+        const base = [mat.color.r * tint.r, mat.color.g * tint.g, mat.color.b * tint.b]
+        for (let j = 0; j < 3; j++) {
+          const value = base[j] * paper[j] * (vc ? vc.getComponent(v, j) : 1)
+          colours[k * 3 + j] = Math.round(255 * Math.min(0.92, Math.max(0, value)))
+        }
+        k++
+      }
+    }
+  }
+  window.bounceScene = { positions: positions.subarray(0, k * 9), colours: colours.subarray(0, k * 3) }
+  const { sun } = parisLight('walk')
+  return { triangles: k, sun: sun.toArray() }
+}

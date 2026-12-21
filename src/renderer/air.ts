@@ -2,6 +2,7 @@ import * as T from 'three'
 import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
 import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
+import { bounceLight, bounceUniforms } from './bounce.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -99,7 +100,10 @@ export function airLight() {
   const solarDirection = { value: new T.Vector3() },
     cloudCover = { value: 0 }
   const uniforms = { solarDirection, cloudCover }
-  function bind(scene: T.Scene, shelter: T.Data3DTexture) {
+  // Open sky and bounce strength relative to the baked walk, a spare
+  // channel, then the share of the traced field.
+  const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
+  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture[]) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
@@ -113,7 +117,10 @@ export function airLight() {
       const previous = mat.onBeforeCompile
       const key = mat.customProgramCacheKey()
       const local = obj.geometry.hasAttribute('skyDiffuse')
-      mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air')
+      // Leaf cards integrate light through the blade themselves.
+      const traced = !!bounce && !(mat.alphaTest > 0)
+      mat.customProgramCacheKey = () =>
+        key + (local ? '-air-local' : '-air') + (traced ? '-bounce' : '')
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
         Object.assign(s.uniforms, uniforms)
@@ -130,8 +137,15 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
+          if (traced) {
+            s.uniforms.bounceColour = { value: bounce[0] }
+            s.uniforms.bounceAxis = { value: bounce[1] }
+            s.uniforms.skyAxis = { value: bounce[2] }
+            s.uniforms.indirectScale = indirectScale
+          }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
+            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =
@@ -156,5 +170,5 @@ export function airLight() {
       }
     })
   }
-  return { uniforms, bind, horizonGLSL }
+  return { uniforms, indirectScale, bind, horizonGLSL }
 }

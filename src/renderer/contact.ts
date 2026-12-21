@@ -13,6 +13,9 @@ export function contactPass() {
     // Linear HDR. No alpha is read after the resolve. Pack RGB into 32 bits.
     format: T.RGBFormat,
     type: T.UnsignedInt101111Type,
+    // The small levels carry light scattered inside the lens.
+    generateMipmaps: true,
+    minFilter: T.LinearMipmapLinearFilter,
   })
   const uniforms = {
     frame: { value: target.texture },
@@ -23,6 +26,7 @@ export function contactPass() {
     focal: { value: 1 },
     strength: { value: 1 },
     gain: { value: 1 },
+    walk: { value: 1 },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -32,19 +36,19 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain;
+   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
    float contact(vec3 p,float seed){
-    if(p.z< -34.)return 1.;
+    if(p.z< -160.)return 1.;
     vec2 ex=vec2(pixels.x,0.),ey=vec2(0.,pixels.y);
     vec3 x=closer(point(st+ex)-p,p-point(st-ex));
     vec3 y=closer(point(st+ey)-p,p-point(st-ey));
     vec3 n=normalize(cross(x,y));
-    float radius=clamp(-p.z*.033,.072,.47),sum=0.;
+    float radius=clamp(-p.z*.033,.072,.47),wide=1.7,sum=0.,room=0.;
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
     float span=radius*focal/-p.z;
@@ -63,18 +67,66 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
-    return 1.-min(.66,sum*.1827)*(1.-smoothstep(18.,34.,-p.z));
+    // Eaves, corners, steps and furniture. Too small for the light probes.
+    span=min(wide*focal/-p.z,.22/pixels.y);
+    #pragma unroll_loop_start
+    for ( int i = 0; i < 14; i ++ ) {
+    {
+     const float turn=2.39996323 * float(UNROLLED_LOOP_INDEX) + .7;
+     float r=(float(UNROLLED_LOOP_INDEX)+fract(seed*7.31)+.2)/14.;
+     vec2 u=st+pixels*round(basis*vec2(cos(turn),sin(turn))*max(2.,r*span));
+     vec3 delta=point(u)-p;
+     float d=length(delta);
+     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
+    }
+    }
+    #pragma unroll_loop_end
+    float near=1.-min(.66,sum*.1827)*(1.-smoothstep(18.,34.,-p.z));
+    return near*(1.-min(.6,room*.15)*(1.-smoothstep(90.,160.,-p.z)));
+   }
+   // About four percent of the light spreads widely around bright sky and
+   // sunlit stone. Four rotated taps hide the blocks of each small level.
+   vec3 veil(float seed){
+    vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
+    vec3 sum=vec3(0.);
+    for(int k=0;k<4;k++){
+     float level=float(k)*1.3+3.6;
+     vec2 r=pixels*exp2(level)*.72;
+     vec2 a=spin*r,b=vec2(-spin.y,spin.x)*r;
+     sum+=(textureLod(frame,st+a,level).rgb+textureLod(frame,st-a,level).rgb
+      +textureLod(frame,st+b,level).rgb+textureLod(frame,st-b,level).rgb)*.0625;
+    }
+    return sum;
+   }
+   // Negative and print response of Hejl and Burgess-Dawson: a soft toe,
+   // steady midtones and highlights that lose colour as they saturate.
+   vec3 filmPrint(vec3 c){
+    vec3 x=max(vec3(0.),c-.004);
+    return pow((x*(6.2*x+.5))/(x*(6.2*x+1.7)+.06),vec3(2.2));
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec3 source=texture2D(frame,st).rgb;
     vec3 rgb=source;
-    if(strength>0.)rgb*=contact(point(st),seed);
+    if(strength>0.){
+     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
+     float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
+     rgb*=mix(contact(point(st),seed),1.,lit*.7);
+    }
     // A common photographic response keeps the same middle grey as contact
     // shading fades. Compress highlights and keep dark shop details legible.
     vec3 c=gain*mix(source,rgb,strength);
     vec3 printLight=c*(c+.072)/(c*(c+.09)+.182);
-    gl_FragColor=vec4(mix(min(c,1.),printLight,.54),1.);
+    vec3 plate=mix(min(c,1.),printLight,.54);
+    if(walk>0.){
+     c=mix(c,gain*min(veil(seed),vec3(2.5)),.045)*1.12;
+     vec2 q=st-.5;
+     c*=1.-.32*dot(q,q);
+     plate=mix(printLight,filmPrint(c),.72);
+     // Under one display level. Prevents bands across the sky.
+     plate+=(seed-.5)*.0028*sqrt(plate);
+    }
+    gl_FragColor=vec4(plate,1.);
     #include <colorspace_fragment>
    }`,
     }),
@@ -87,7 +139,9 @@ export function contactPass() {
     camera: T.PerspectiveCamera,
     strength: number,
     ev = 0,
+    walk = true,
   ) => {
+    uniforms.walk.value = Number(walk)
     uniforms.gain.value = 2 ** ev
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
