@@ -7,6 +7,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { matches } from '../src/matches.ts'
 import assert from 'node:assert/strict'
 
+// M49. noGain now bypasses the whole material treatment. plain
+// also disables tint. Use M47 sources to reproduce M47-optics.
 const baseline = new Map()
 const directory = process.env.QA_DIR || '.test/light'
 const trials = ['stock', 'flat', 'noGain', 'plain', 'untoned', 'agx', 'neutral']
@@ -26,8 +28,8 @@ function variant(trial, src, id) {
     if (trial === 'noGain' || trial === 'plain')
       src = change(
         src,
-        'lightsMaterial.onBeforeCompile = glass.onBeforeCompile',
-        'lightsMaterial.onBeforeCompile = () => {}',
+        'place(g, lightsMaterial,',
+        'lightsMaterial.onBeforeCompile = () => {}; place(g, lightsMaterial,',
       )
     return src
   }

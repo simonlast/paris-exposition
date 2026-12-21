@@ -1,3 +1,4 @@
+import { southTurn } from './bridgeSurvey.ts'
 import { concorde, bend } from './concorde.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -237,10 +238,26 @@ export function landscape(scene: T.Scene, leaves: T.Texture, bank: T.MeshStandar
       // Rol 100132 looks over the lower quay behind the south abutment.
       // Retain a continuous upper walk along the lip of the cutting.
       const depth = s > 0 ? eastApron.back : northApron.back
-      const turn = s > 0 ? 370 : 406
+      const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        groundBox((370 - 1600) / 2, -10, 601 + depth / 2, 1600 + 370, 10, 1202 - depth, bankTones)
-        groundBox((370 + 1600) / 2, -10, (112 + 1202) / 2, 1600 - 370, 10, 1202 - 112, bankTones)
+        groundBox(
+          (southTurn - 1600) / 2,
+          -10,
+          601 + depth / 2,
+          1600 + southTurn,
+          10,
+          1202 - depth,
+          bankTones,
+        )
+        groundBox(
+          (southTurn + 1600) / 2,
+          -10,
+          (112 + 1202) / 2,
+          1600 - southTurn,
+          10,
+          1202 - 112,
+          bankTones,
+        )
       } else groundBox(0, -10, -(601 + depth / 2), 3200, 10, 1202 - depth, bankTones)
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.

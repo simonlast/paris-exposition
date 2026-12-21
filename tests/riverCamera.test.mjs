@@ -303,3 +303,23 @@ test('Orbit frames still use the physical deck when a window can see the river',
     assert.equal(riverBehindDeck(c, true), hidden)
   }
 })
+
+test('Seine · retain the mirror for a partial view of the Concorde bend', () => {
+  // The former 57 m proof rejected all these walkable views. The
+  // downstream wall can still obscure the water on the final render.
+  const eye = new T.PerspectiveCamera(55, 1, 0.12, 2500)
+  eye.position.set(-13, groundHeight(-13, 0) + 1.72, 0)
+  for (const [fov, aspect, yaw, pitch] of [
+    [70, 0.49, 119, 17],
+    [55, 2.12, 147, 17],
+  ]) {
+    eye.fov = fov
+    eye.aspect = aspect
+    eye.rotation.set(pitch * rad, -yaw * rad, 0, 'YXZ')
+    eye.updateProjectionMatrix()
+    eye.updateMatrixWorld()
+    const uv = new T.Vector3(490, waterLevel, 97.5).project(eye)
+    assert.ok(Math.max(Math.abs(uv.x), Math.abs(uv.y), Math.abs(uv.z)) < 1)
+    assert.equal(riverBehindDeck(eye, true), false)
+  }
+})

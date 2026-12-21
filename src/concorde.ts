@@ -1,3 +1,4 @@
+import { southTurn } from './bridgeSurvey.ts'
 import * as T from 'three'
 import { both, box, group, relief, stone, trim, drum } from './kit'
 
@@ -118,7 +119,7 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
   const south = side > 0
   const line = south
     ? [
-        [370, -0.33],
+        [southTurn, -0.33],
         [389, 44],
         [405, 50],
         [407.36, 51.22],
@@ -171,7 +172,7 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
       'concorde-apron',
       () => {
         const apron = new T.Shape([
-          new T.Vector2(370, 0.33),
+          new T.Vector2(southTurn, 0.33),
           new T.Vector2(389, -30.6),
           new T.Vector2(404, -38.1),
           new T.Vector2(404, -50),

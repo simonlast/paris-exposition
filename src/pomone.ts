@@ -36,14 +36,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // Estimated double surface reflection and the open portion of the sky seen
     // over the opposite gallery, which the distant daylight probe lacks.
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
-    #ifdef POMONE_MOSAIC
-    float sky=smoothstep(.144,.289,ray.y);
-    const float scatter = .075;
-    reflectedLight.indirectSpecular *= 1.13;
-    #else
     float sky=smoothstep(.128,.523,ray.y);
     const float scatter = .044;
-    #endif
     reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
     reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
@@ -274,9 +268,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         index.push(a, b, b + len, b + len, a + len, a)
       }
     }
-    mosaic(pos, normal, colors, index)
+    const kind = Array<number>(pos.length / 3).fill(0)
+    mosaic(pos, normal, colors, index, kind)
     const g = new T.BufferGeometry()
     g.setIndex(index)
+    g.setAttribute('cutKind', new T.Uint8BufferAttribute(kind, 1))
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     g.setAttribute(
       'normal',
@@ -294,11 +290,108 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         true,
       ),
     )
-    const lightsMaterial = glass.clone()
-    lightsMaterial.roughness = 0.073
-    lightsMaterial.defines = { ...lightsMaterial.defines, POMONE_MOSAIC: 1 }
+    const lightsMaterial = new T.MeshStandardMaterial({ roughness: 0.073 })
+    lightsMaterial.defines = { POMONE_MOSAIC: 1 }
     lightsMaterial.vertexColors = true
-    lightsMaterial.onBeforeCompile = glass.onBeforeCompile
+    const probe = { value: null as T.CubeTexture | null }
+    const enable = { value: false }
+    lightsMaterial.onBeforeRender = (renderer) => {
+      // The entrance probe holds local daylight. During a cube update
+      // leave the real glass visible, but never sample its own attachment.
+      enable.value = door.visible && renderer.getRenderTarget() !== finishes.glass.pomone.target
+      probe.value = enable.value ? door.uniforms.env.value : null
+    }
+    lightsMaterial.onBeforeCompile = (s) => {
+      s.uniforms.localGallery = probe
+      s.uniforms.useGallery = enable
+      s.uniforms.localCentre = door.uniforms.centre
+      const varying = 'centroid varying vec4 section;centroid varying float paleChip;\n'
+      s.vertexShader =
+        'attribute float cutKind;\n' +
+        varying +
+        s.vertexShader.replace(
+          '#include <project_vertex>',
+          `
+        #include <project_vertex>
+        // In metres from the nominal plane of the rolled sheet. Retain
+        // negative heights at buried rims until fragment interpolation.
+        // The uncut sheet tilts a little, and the dark cames have
+        // their own depth. Neither contributes to the relief.
+        float height = cutKind > 0. ? position.z - 7.034 : 0.;
+        paleChip = step(2.,cutKind);
+        section = vec4(normalize(normalMatrix*instanceMatrix[2].xyz), height);
+        `,
+        )
+      s.fragmentShader =
+        varying +
+        'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
+        s.fragmentShader
+          .replace(
+            '#include <normal_fragment_maps>',
+            `
+          #include <normal_fragment_maps>
+          float thickness = max(0., section.w);
+          vec3 faceNormal = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+          normal = normalize(mix(normal,faceNormal,0.37*smoothstep(0.,.003,thickness)));
+          vec3 glassRay = refract(-normalize(vViewPosition),normal,1./1.5);
+          // Approximate the path through the milky relief to the dark sheet.
+          // Limit the slant path near grazes where a ray exits an adjacent
+          // facet. The common scattering length is uncertain.
+          float path = thickness/max(.45,-dot(glassRay,section.xyz));
+          float unscattered = exp(-60.0*path);
+          vec3 outgoing = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
+          // Retain the estimated opening above the opposite gallery.
+          // Shade the dark backing through this aperture. Pale chips
+          // use a separate body colour and scatter over their full area.
+          float opening = smoothstep(.144,.289,outgoing.y);
+          float substrate = unscattered*(1.-paleChip);
+          float backing = mix(1.,mix(0.44,1.,opening*unscattered),substrate);
+          diffuseColor.rgb = mix(vec3(.80,.785,.751),diffuseColor.rgb,unscattered);
+          `,
+          )
+          .replace(
+            '#include <lights_fragment_end>',
+            `
+          #include <lights_fragment_end>
+          reflectedLight.directDiffuse *= 0.59;
+          reflectedLight.indirectDiffuse *= backing;
+          float f = .04+.96*pow(1.-saturate(dot(normal,geometryViewDir)),5.);
+          // Fresnel return of the rear face relative to the front
+          // for a parallel sheet. The cut scatters on both passes.
+          float second = opening*((1.-f)/(1.+f))*unscattered*unscattered;
+          reflectedLight.indirectSpecular *= 1. + second;
+          `,
+          )
+          .replace(
+            '#include <aomap_fragment>',
+            `
+          #include <aomap_fragment>
+          // The local cube already contains shadows. Avoid a second
+          // reduction from coarse hemispherical shelter.
+          if(useGallery){
+            vec3 offset = cameraPosition-localCentre-transformDirectionByInverseViewMatrix(geometryViewDir,viewMatrix)*length(vViewPosition);
+            // Same pavement height and 14 m return as the door below.
+            // Fade to the distant environment before the 32 m cull.
+            float d = min(14.,(offset.y+1.74)/max(.0001,-outgoing.y));
+            vec3 local = textureCube(localGallery,offset+d*outgoing,1.).rgb;
+            float fade = 1.-smoothstep(26.,31.,distance(cameraPosition,localCentre));
+            reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular,
+                local*f*(1.+second), fade);
+            // Project through a sloping cut to the nominal rear plane,
+            // then out again. Refract returns zero under total internal
+            // reflection. In that case retain the diffuse return above.
+            vec3 rear = reflect(glassRay,section.xyz);
+            vec3 exitRay = refract(rear,-normal,1.5);
+            float valid = smoothstep(.0,.25,dot(exitRay,normal));
+            vec3 outward = transformDirectionByInverseViewMatrix(mix(section.xyz,exitRay,step(.5,dot(exitRay,exitRay))),viewMatrix);
+            float d2 = min(14.,(offset.y+1.74)/max(.0001,-outward.y));
+            vec3 incident = textureLod(localGallery,offset+d2*outward,3.0).rgb;
+            reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,
+              diffuseColor.rgb*incident*(1.-f)*backing, fade*valid*0.84);
+          }
+          `,
+          )
+    }
     place(g, lightsMaterial, 0, 0, 0, 1, 1, 1, 0xffffff)
     const metal = lead.clone()
     metal.vertexColors = true

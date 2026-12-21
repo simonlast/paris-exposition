@@ -319,7 +319,7 @@ const sprays = [
   [47, 315, 27, 373, 4],
   [335, 199, 418, 121, 5],
   [397, 241, 429, 179, 4],
-  // Keep the roll and tint of later sprays after replacing 28 cuts.
+  // Keep the roll of later sprays after replacing 28 cuts.
   [686, 15, 748, 59, 4, 28],
   [825, 61, 943, 20, 7],
   [950, 164, 1021, 56, 7],
@@ -334,7 +334,25 @@ const sprays = [
   [847, 478, 903, 531, 6],
 ]
 
-export function mosaic(pos: number[], normal: number[], colors: number[], index: number[]) {
+export function mosaic(
+  pos: number[],
+  normal: number[],
+  colors: number[],
+  index: number[],
+  kind?: number[],
+) {
+  // Uniform base colours for pale chips and darker fluted glass.
+  // Reflection and scattering across the cut come from its profile.
+  // Attribute for the optical shader. 0 plain or opaque, 1 fluted
+  // glass including the buried skirt, 2 pale applied ornament.
+  function chip() {
+    kind?.push(2)
+    colors.push(0.492, 0.48, 0.4674)
+  }
+  function flute() {
+    kind?.push(1)
+    colors.push(0.127, 0.124, 0.12)
+  }
   let n = 0
   // The leading face of each cut is a shallow prism with a real ridge.
   // Its margins turn below the adjacent sheet. Vary the tangent of the
@@ -344,7 +362,6 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       s = Math.sin(a),
       k = pos.length / 3
     const roll = 0.23 * Math.cos(++n * 5.42)
-    const value = (0.95 + 0.05 * Math.cos(n * 2.6)) * 0.7
     function point(U: number, V: number, z: number, tx: number, ty: number) {
       const u = w * U,
         v = h * V * hand
@@ -352,7 +369,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       const length = 1 / Math.hypot(tx, ty, 1)
       pos.push((x + u * c - v * s) / 200 - 2.67, 8.55 - (y + u * s + v * c) / 200, z)
       normal.push((tx * c - ty * s) * length, -(tx * s + ty * c) * length, length)
-      colors.push(value, value * 0.962, value * 0.911)
+      chip()
     }
     const base = 7.029,
       cut = 7.048 + 0.001 * Math.sin(n)
@@ -376,7 +393,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     const k = pos.length / 3
     pos.push(x / 100 - 2.67, 8.55 - y / 100, 7.049)
     normal.push(0, 0, 1)
-    colors.push(0.96, 0.9, 0.8)
+    chip()
     for (const [X, Y] of edge) {
       const u = (X - x) / 100,
         v = (y - Y) / 100
@@ -386,7 +403,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         const m = raised ? 0.18 : 0.72
         pos.push(x / 100 - 2.67 + d * u, 8.55 - y / 100 + d * v, raised ? 7.042 : 7.029)
         normal.push((m * u) / length, (m * v) / length, Math.sqrt(1 - m * m))
-        colors.push(0.65, 0.61, 0.58)
+        chip()
       }
     }
     for (let i = 0; i < edge.length; i++) {
@@ -399,7 +416,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     const k = pos.length / 3
     pos.push(x / 200 - 2.67, 8.55 - y / 200, 7.049)
     normal.push(0, 0, 1)
-    colors.push(0.96, 0.9, 0.8)
+    chip()
     for (let j = 0; j < 6; j++) {
       const a = ((start + end) * Math.PI) / 360 + (j * Math.PI) / 3
       const c = Math.cos(a),
@@ -407,7 +424,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         d = j % 2 ? 5 : 13
       pos.push((x + c * d) / 200 - 2.67, 8.55 - (y + s * d) / 200, 7.029)
       normal.push(c * 0.6, -s * 0.6, 0.8)
-      colors.push(0.65, 0.61, 0.58)
+      chip()
       index.push(k, k + 1 + ((j + 1) % 6), k + 1 + j)
     }
   }
@@ -450,7 +467,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         q = Math.max(0, j - 1)
       const [x, y, X, Y] = rows[p]
       const a = Math.atan2(Y - y, X - x)
-      function mark(u: number, v: number, z: number, tint: number, tx: number, ty: number) {
+      function mark(u: number, v: number, z: number, tx: number, ty: number) {
         pos.push(u / 100 - 2.67, 8.55 - v / 100, z)
         const inv = 1 / Math.hypot(tx, ty, 1)
         normal.push(
@@ -458,7 +475,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
           -(Math.sin(a) * tx + Math.cos(a) * ty) * inv,
           inv,
         )
-        colors.push(tint, tint * 0.976, tint * 0.95)
+        flute()
       }
       for (const t of [-1, 1]) {
         const [u, v] = edge(p, t)
@@ -469,16 +486,14 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
           (u + U) / 2 - (cup ? Math.sin(a) * pad : 0),
           (v + V) / 2 + (cup ? Math.cos(a) * pad : pad),
           crown || ((inner || j > lipFrom) && j > 0 && j <= m) ? 7.039 : 7.029,
-          0.127,
           raised && inner ? t * 0.02 : t * 0.24,
           raised && inner ? 0 : 0.12,
         )
       }
       if (j === rows.length) break
       const turn = 0.18 * Math.sin((j + x) * 4.37)
-      const val = 0.53 + 0.08 * Math.cos(j * 0.7 + x)
-      mark(x, y, 7.048, val * 0.65, -0.12, turn)
-      mark(X, Y, 7.049, val, 0.12, turn)
+      mark(x, y, 7.048, -0.12, turn)
+      mark(X, Y, 7.049, 0.12, turn)
       if (jump === 6) {
         // The photographed upper cheeks carry a broad reflected face,
         // with the main crests at the measured pitch. Extend the shoulder
@@ -490,7 +505,6 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
             (u ? X : x) * (1 - t) + (pos[i] * 100 + 267) * t,
             (u ? Y : y) * (1 - t) + (855 - pos[i + 1] * 100) * t,
             u ? 7.047 : 7.046,
-            u ? val : val * 0.65,
             u ? 0.12 : -0.12,
             -0.23,
           )
@@ -508,7 +522,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     pos.push(cx / 100 - 2.67, 8.55 - cy / 100, cup ? 7.036 : raised ? 7.037 : 7.029)
     if (raised) normal.push(0, 0, 1)
     else normal.push(0, -0.11, 0.9939316)
-    colors.push(0.138, 0.132, 0.117)
+    flute()
     for (let j = 0; j <= m; j++) {
       const k = first + foot + j * jump
       if (cup && rows.length === 5) {
@@ -523,7 +537,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
           7.038,
         )
         normal.push(0, 0, 1)
-        colors.push(0.16, 0.156, 0.152)
+        flute()
         const a = side > 0 ? k : k + jump
         const b = side > 0 ? k + jump : k
         index.push(head, a, mid, head, mid, b, mid, a, b)
@@ -541,7 +555,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         const k = pos.length / 3
         pos.push(x / 100 - 2.67, 8.55 - y / 100, 7.039)
         normal.push(0, 0, 1)
-        colors.push(0.127, 0.127 * 0.976, 0.127 * 0.95)
+        flute()
         index.push(head, prev, k)
         rim.push(k)
         prev = k
@@ -573,6 +587,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
           radius = Math.hypot(dx, dy)
         pos.push(x + (0.014 * dx) / radius, y + (0.014 * dy) / radius, 7.029)
         normal.push((0.24 * dx) / radius, (0.24 * dy) / radius, Math.sqrt(1 - 0.24 * 0.24))
+        kind?.push(1)
         colors.push(0.031, 0.031 * 0.976, 0.031 * 0.95)
         index.push(k, edge + i, rim[j], rim[j], edge + i, edge + j)
       }
@@ -582,7 +597,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       const bottom = pos.length / 3
       pos.push(cx / 100 - 2.67, 8.55 - cy / 100, 7.029)
       normal.push(side, 0, 0)
-      colors.push(0.138, 0.132, 0.117)
+      flute()
       const a = first + foot
       const b = a + rows.length * jump
       index.push(head, bottom, side > 0 ? a : b, head, side > 0 ? b : a, bottom)
@@ -595,6 +610,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         const v = pos.length / 3
         pos.push(pos[3 * u] - 0.014 * side, pos[3 * u + 1], 7.029)
         normal.push(-side * 0.24, 0, Math.sqrt(1 - 0.24 * 0.24))
+        kind?.push(1)
         colors.push(0.031, 0.031 * 0.976, 0.031 * 0.95)
         if (j === lipFrom) continue
         if (side > 0) index.push(v - 1, v, u - jump, u - jump, v, u)
@@ -1095,7 +1111,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     if (tipY !== undefined) {
       pos.push((tipX || x) / 200 - 2.67, 8.55 - (tipY || y) / 200, 7.036)
       normal.push(0, -0.11, 0.9939316)
-      colors.push(0.138, 0.132, 0.117)
+      flute()
     }
     // One continuous scalloped strip per sweep. The dark came between
     // successive cuts turns along the outer lip, framing the pale ridges.
@@ -1108,28 +1124,20 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
     for (let j = 0; j <= count; j++) {
       const a = ((start - 8 + ((end - start + 16) * j) / count) * Math.PI) / 180
       const k = pos.length / 3
-      function mark(
-        off: number,
-        R: number,
-        shear: number,
-        z: number,
-        val: number,
-        tx: number,
-        ty: number,
-      ) {
+      function mark(off: number, R: number, shear: number, z: number, tx: number, ty: number) {
         const q = a + off * unit + shear
         const c = Math.cos(q),
           s = Math.sin(q),
           inv = 1 / Math.hypot(tx, ty, 1)
         pos.push((x + c * r * R) / 200 - 2.67, 8.55 - (y + s * r * R) / 200, z)
         normal.push((c * tx - s * ty) * inv, -(s * tx + c * ty) * inv, inv)
-        colors.push(val, val * 0.976, val * 0.95)
+        flute()
       }
-      mark(0, 0.682, 0.097, tipY !== undefined ? 7.039 : 7.029, 0.127, -0.14, 0.08)
-      mark(0, 0.91, 0, 7.044, 0.171, 0.14, 0.09)
+      mark(0, 0.682, 0.097, tipY !== undefined ? 7.039 : 7.029, -0.14, 0.08)
+      mark(0, 0.91, 0, 7.044, 0.14, 0.09)
       if (!pair || j % 2 === 0 || j === count) {
         const rim = k + 2
-        mark(0, 1.03, 0, 7.029, 0.031, 0.24, 0.12)
+        mark(0, 1.03, 0, 7.029, 0.24, 0.12)
         if (j > 0) {
           if (pair && j % 2 === 0) {
             const mid = k - 3
@@ -1139,10 +1147,9 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         lip = rim
       }
       if (j === count) break
-      const v = (tipY !== undefined ? 0.53 : 0.768) + 0.08 * Math.cos(j * 0.7 + x)
       const turn = (tipY !== undefined ? 0.18 : 0.38) * Math.sin((phase + j + 1) * 4.37)
-      mark(0.5, 0.682, 0.09, 7.048, tipY !== undefined ? v * 0.65 : v, -0.12, turn)
-      mark(0.5, 0.91, 0, 7.049, v, 0.12, turn)
+      mark(0.5, 0.682, 0.09, 7.048, -0.12, turn)
+      mark(0.5, 0.91, 0, 7.049, 0.12, turn)
       const next = pos.length / 3
       const inner = next - 2,
         outer = next - 1
@@ -1181,7 +1188,6 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
       s = (Y - y) / length
     // Four receding margins, then the narrow reflected face.
     for (const inset of [false, true]) {
-      const v = inset ? 0.74 : 0.125
       for (const side of [-1, 1]) {
         const w = side * (inset ? 0.63 : 1.11)
         for (const end of [-1, 1]) {
@@ -1195,7 +1201,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
             h = side * (inset ? 0.14 : 0.66)
           const inv = 1 / Math.hypot(t, h, 1)
           normal.push((t * c - h * s) * inv, -(t * s + h * c) * inv, inv)
-          colors.push(v, v * 0.976, v * 0.95)
+          chip()
         }
       }
     }
@@ -1220,6 +1226,7 @@ export function mosaic(pos: number[], normal: number[], colors: number[], index:
         const z = i ? 7.029 : raised ? 7.043 : 7.029
         pos.push((path[j] - s * offset) / 100 - 2.67, 8.55 - (path[j + 1] + c * offset) / 100, z)
         normal.push(-s * i * 0.6, -c * i * 0.6, i ? 0.8 : 1)
+        kind?.push(0)
         colors.push(0.04, 0.038, 0.036)
       }
       if (j) for (const i of [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]) index.push(k - 3 + i)

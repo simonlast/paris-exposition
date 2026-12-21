@@ -7,6 +7,8 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  pomoneNear: '0,31.8,102.65,1.72,135,30,1,-1,explore',
+  pomoneAngle: '0,29,104,1.72,115,24,0,-1,explore',
   concorde: '0,110,-10,36,92,-11,1,-1,explore',
   concordeQuay: '0,365,-100,1.72,144,-8,0,-1,explore',
   concordeRail: '0,19,1,1.72,90,-5,0,-1,explore',

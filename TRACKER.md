@@ -16,7 +16,8 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Check the M48 release on both browser layouts and measure [M5 pacing](research/reviews/M48-walk.md). The timing gate is still open.
 - [x] Locate and attach the [Lina pull](research/lina/door.md), clear the door and preserve the narrow fixed pane.
 - [x] Bound the [five bays at Concorde](research/bridge-survey/concorde.md) from period plans and pier spacing. Check the landing and horizon from both banks and the bridge.
-- [ ] Recheck Pomone’s raised leaves against reflected light while preserving the inscription and faint low-relief details.
+- [x] Run the [seven lighting controls](research/reviews/M49-optics.md) on Pomone’s raised glazing.
+- [ ] Recover the weaker central heart and broad lettering contrast and check the little fans, upper reflection and shimmer.
 - [ ] Repeat camera, motion and deployment checks. Keep the scorecard open on all ten scenes.
 
 ### M47–M48 · Walking realism and Blender

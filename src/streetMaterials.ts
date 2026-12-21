@@ -280,7 +280,14 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   const bank = mineral(asphalt.clone(), asphalt.map!, smudge, front, 'bank')
   const street = mineral(asphalt, asphalt.map!, smudge, front, 'road')
   const glass = {
-    pomone: showcase(34.812, 105.652, { exposure: 0.68, blur: 0.89, fade: true }),
+    pomone: showcase(34.812, 105.652, {
+      exposure: 0.68,
+      blur: 0.89,
+      fade: true,
+      // The entrance and the transom share one cube. Include the top
+      // corners at ±2.67 m, y=8.55 even if a crop excludes the door.
+      receiver: new T.Sphere(new T.Vector3(34.812, 5, 105.652), 4.9),
+    }),
     acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
     delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
     transom: upperGlass(smudge),
@@ -423,7 +430,15 @@ export function showcase(
     imperfections,
     folded,
     fade = false,
-  }: { folded?: T.Texture; fade?: boolean; exposure: number; blur?: number; imperfections?: T.Texture },
+    receiver,
+  }: {
+    folded?: T.Texture
+    fade?: boolean
+    receiver?: T.Sphere
+    exposure: number
+    blur?: number
+    imperfections?: T.Texture
+  },
 ) {
   const curved = !!imperfections
   const westPane = folded && x < 0
@@ -554,7 +569,7 @@ export function showcase(
     for (const mat of metals) mat.envMap = target.texture
     captured = lighting
   }
-  const bounds = new T.Sphere(camera.position, 3.1)
+  const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
   return { material, prepare, metals, walking, target }
 }
 

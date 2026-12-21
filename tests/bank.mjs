@@ -1,3 +1,4 @@
+import { southTurn } from '../src/bridgeSurvey.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
@@ -16,7 +17,7 @@ export function checkBankShadows(scene, openings) {
       o.getMatrixAt(i, m)
       size.setFromMatrixScale(m)
       if (
-        (size.x > 1000 || Math.abs(size.x - 291) < 0.001) &&
+        (size.x > 1000 || Math.abs(size.x - (southTurn - openings[1][1])) < 0.001) &&
         Math.abs(size.y - 9) < 0.001 &&
         Math.abs(size.z - 1.46) < 0.001
       )
@@ -28,7 +29,7 @@ export function checkBankShadows(scene, openings) {
     const [west, east] = openings[side < 0 ? 0 : 1]
     for (const [a, b] of [
       [-1199, west - 0.01],
-      [east + 0.01, side > 0 ? 369 : 1199],
+      [east + 0.01, side > 0 ? southTurn - 1 : 1199],
     ]) {
       // A convex box containing all four corners contains the rectangle.
       const corners = []

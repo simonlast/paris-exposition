@@ -3,6 +3,9 @@
 // The ordinary station pitch is independent of clear span and masonry.
 // Reference surface in the reconstruction. Actual levels varied.
 export const waterLevel = -8
+// Southern bank coordinate along the straight wall. Start of the
+// modeled transition beyond the walk, not a surveyed historical point.
+export const southTurn = 370
 export const northBollard = { x: -30.6, z: -52.87 }
 export const surveyPitch = 3.627
 export const skew = 0.106

@@ -827,3 +827,61 @@ test('A47152S · three adjoining cups above the name expose their fields and tee
       )
   }
 })
+
+test('Pomone · fluted cuts and pale chips carry no painted crest gradient', () => {
+  const sheet = build().children.find((m) => m.material.defines?.POMONE_MOSAIC)
+  const { position, color, cutKind } = sheet.geometry.attributes
+  assert.equal(cutKind.count, position.count)
+  assert.equal(cutKind.array.BYTES_PER_ELEMENT, 1)
+  const tones = new Map([
+    [1, new Set()],
+    [2, new Set()],
+  ])
+  const levels = [new Set(), new Set(), new Set()]
+  for (let i = 0; i < cutKind.count; i++) {
+    const kind = cutKind.getX(i)
+    assert.ok(kind < 3)
+    const mm = Math.round((position.getZ(i) - 7) * 1000)
+    levels[kind].add(mm)
+    // Exclude skirts buried in the backing. The exposed fluted
+    // valleys and raised crests must share their base colour.
+    if (mm >= 34 && kind) tones.get(kind).add([color.getX(i), color.getY(i), color.getZ(i)].join())
+  }
+  for (const [kind, values] of tones) {
+    assert.equal(values.size, 1)
+    assert.ok(levels[kind].has(29) && levels[kind].has(48) && levels[kind].has(49))
+  }
+  assert.notDeepEqual(tones.get(1), tones.get(2))
+})
+
+test('Pomone · never feed the shared entrance cube into its own capture', () => {
+  const scene = new T.Scene()
+  const target = new T.WebGLCubeRenderTarget(16)
+  const material = new T.ShaderMaterial({
+    uniforms: { env: { value: target.texture }, centre: { value: new T.Vector3() } },
+  })
+  pomone(
+    scene,
+    {
+      stucco: new T.MeshStandardMaterial(),
+      bronze: new T.MeshStandardMaterial(),
+      glass: { pomone: { material, target } },
+    },
+    new T.Texture(),
+  )
+  const cuts = scene.children[0].children.find((m) => m.material.defines?.POMONE_MOSAIC).material
+  const shader = { ...T.ShaderLib.standard, uniforms: {} }
+  cuts.onBeforeCompile(shader)
+  for (const [visible, active] of [
+    [true, null],
+    [true, target],
+    [false, null],
+    [true, null],
+  ]) {
+    material.visible = visible
+    cuts.onBeforeRender({ getRenderTarget: () => active })
+    assert.equal(shader.uniforms.localGallery.value, visible && !active ? target.texture : null)
+    assert.equal(shader.uniforms.useGallery.value, visible && !active)
+  }
+  target.dispose()
+})

@@ -29,3 +29,9 @@ Plan rays from the QA view to the near face give the following clear horizontal 
 | Model turn | 0 | 0.5 | 31 | 28 | 25 |
 
 All five bores stay open in three dimensions. At x 365, z −100, yaw 144°, pitch −8°, the shaded wedge on the right is the southern retaining wall and low landing. The [integrated rays](../../tests/bank.mjs) check both approaches to each bore and pier. The old straight-wall shadow must stop before the southern turn. The water visibility test preserves the mirror whenever its wide view may reach the newly exposed strip.
+
+## Coverage when moving
+
+The earlier occlusion proof assumed the water stayed within 57 m of the straight centreline. The new southern strip beyond that bound fits inside X 368.83 to 1601.10 and Z −102.22 to 98.24 m. The extra test in [riverCamera](../../src/renderer/riverCamera.ts) conservatively keeps the mirror if the camera could see this strip. The test cone with a lateral slope less than one cannot reach the extension from the bridge. The small camera regression projects a point at (490,−8,97.5) into both tall and wide views. The regression fails if the new frustum check is removed.
+
+An audit clipped this strip to 61,880 walking poses, 50,000 shifted or rolled lens poses and the ten photo poses. Zero additional views skipped the mirror. Of the 300 poses that reopened it, 66 actually admitted the new strip ignoring occlusion. A nearer wall can still hide it. The shadow calculation and solid wall test share the same southTurn coordinate. The shadow approximation ends one metre short of the turn. The far bank needs its own shadow treatment, especially at low sun.
