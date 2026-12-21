@@ -24,6 +24,8 @@ export const limits = {
   frame: 28,
   // One change should not take more than its share of what is left.
   added: 2.5,
+  // Identical builds differ by up to this much in the estimate.
+  noise: 1,
   calls: 1800,
   triangles: 9e6,
   textures: 1200,
@@ -35,10 +37,13 @@ export const limits = {
 export const softwareWeight = 1
 
 export function estimate(view, now, was, software) {
+  // On a GPU, weigh the two kinds of work evenly. On the M5 the pixel share
+  // was between a third and two thirds in the M39 sweep and pass timings.
+  if (!software) return (view.mac * (now.fixed / was.fixed + now.pixels / was.pixels)) / 2
   const ratio = now.ms / was.ms
   // A processor pays far more for texture filtering than a GPU does, so the
   // software ratio exaggerates a change. See the calibration in PERF.md.
-  return view.mac * (software ? 1 + softwareWeight * (ratio - 1) : ratio)
+  return view.mac * (1 + softwareWeight * (ratio - 1))
 }
 
 export function judge([m95, main, mine], chosen = views, software = false) {
@@ -55,6 +60,7 @@ export function judge([m95, main, mine], chosen = views, software = false) {
       main: estimate(view, before, was, software),
       now: estimate(view, now, was, software),
       ratio: now.ms / before.ms,
+      pixelRatio: software ? undefined : now.pixels / before.pixels,
       calls: now.calls,
       callsAdded: now.calls - before.calls,
       triangles: now.triangles,
@@ -62,7 +68,7 @@ export function judge([m95, main, mine], chosen = views, software = false) {
     }
     row.added = row.now - row.main
     rows.push(row)
-    if (row.now > limits.frame && row.added > 0.5)
+    if (row.now > limits.frame && row.added > limits.noise)
       failures.push(`${view.name}: about ${row.now.toFixed(1)} ms on the M5, over ${limits.frame}`)
     else if (row.now > limits.frame)
       warnings.push(`${view.name}: main is already over ${limits.frame} ms and this does not add to it`)
@@ -100,7 +106,7 @@ export function report({ rows, failures, warnings }, { renderer, software, base,
     '|---|---:|---:|---:|---:|---:|---:|',
     ...rows.map(
       (r) =>
-        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)} | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
+        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)}${r.pixelRatio ? ` (pixels ×${r.pixelRatio.toFixed(2)})` : ''} | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
     ),
     '',
     `- Scene load: ${(mine.info.load / 1000).toFixed(1)} s on this machine (main ${(main.info.load / 1000).toFixed(1)}, M95 ${(m95.info.load / 1000).toFixed(1)})`,

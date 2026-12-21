@@ -141,15 +141,17 @@ try {
       .reduce((n, p) => n + p.cpuTime * 1000, 0)
   const rounds = Number(option('rounds') ?? (software ? 2 : 8))
   const frames = software ? 1 : 10
-  const pixels = software ? 500000 : 2400000
-  const time = async (build, view, count) => {
+  // The virtual Mac spends long enough submitting draw calls to hide a costly
+  // shader. A small and a full-size buffer separate the two kinds of work.
+  const sizes = software ? [500000] : [1000000, 5368320]
+  const time = async (build, view, pixels, count) => {
     const before = await processor(build)
     const sample = await build.page.evaluate(drawView, { pose: view.pose, pixels, frames: count })
     return { ...sample, ms: software ? (await processor(build)) - before : sample.wall }
   }
   // M95 never changes. Keep its timings for later runs in this checkout and
   // redraw one view of it, to correct for a different or busier machine.
-  const key = [reference, renderer, pixels].join(' ')
+  const key = [reference, renderer, ...sizes].join(' ')
   const cacheFile = join(out, 'm95.json')
   let saved = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {}
   if (!software || saved.key !== key || process.argv.includes('--fresh')) saved = { key, views: {} }
@@ -160,15 +162,25 @@ try {
     const drawn = reuse ? builds.slice(1) : builds
     const samples = new Map(drawn.map((b) => [b, []]))
     // The first frame at a view refreshes the sun map and uploads textures.
-    await Promise.all(drawn.map((build) => time(build, view, 1)))
+    await Promise.all(drawn.map((build) => time(build, view, sizes[0], 1)))
     lap('warm ' + view.name)
     // Alternate the builds, so a slow spell reaches all of them.
     for (let round = 0; round < rounds; round++)
-      for (const build of round % 2 ? [...drawn].reverse() : drawn)
-        samples.get(build).push(await time(build, view, frames))
+      for (const build of round % 2 ? [...drawn].reverse() : drawn) {
+        const row = []
+        for (const pixels of sizes) row.push(await time(build, view, pixels, frames))
+        samples.get(build).push(row)
+      }
     for (const [build, rows] of samples) {
-      const { calls, triangles } = rows.at(-1)
-      build.views[view.name] = { ms: Math.min(...rows.map((r) => r.ms)), calls, triangles }
+      const { calls, triangles } = rows.at(-1)[0]
+      const [ms, full] = sizes.map((_, n) => Math.min(...rows.map((row) => row[n].ms)))
+      const slope = full === undefined ? 0 : ((full - ms) * 1e6) / (sizes[1] - sizes[0])
+      build.views[view.name] = {
+        ms,
+        ...(full && { ms: ms + slope * 1.4, fixed: ms - slope, pixels: slope * 2.4 }),
+        calls,
+        triangles,
+      }
     }
     if (reuse) {
       const old = saved.views[view.name]
