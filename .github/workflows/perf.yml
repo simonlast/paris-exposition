@@ -1,0 +1,35 @@
+name: Performance on a Mac GPU
+# Standard macOS runners cost nothing for a public repository and expose the
+# host's Apple GPU through Metal. Advisory: it never blocks a merge.
+on:
+  pull_request:
+    paths: ['src/**', 'public/**', 'package-lock.json', 'tools/perf*', '.github/workflows/perf.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gpu:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm run perf:check -- --gpu
+      - run: cat .test/perf/report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: performance
+          include-hidden-files: true
+          path: .test/perf/report.*

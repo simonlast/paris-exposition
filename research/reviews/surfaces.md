@@ -18,7 +18,18 @@ Photograph, before and after for A45525, A47136S and A45590:
 
 ## Limits
 
-- Frame rate on the M5 is not measured. In a software renderer at 800 × 600 whole frames took 1.2 to 1.8 times as long, worst with a window wall filling the view. Run `npm run perf:m5`.
+- Frame rate on a GPU is not measured. In a software renderer at 800 × 600, `node tools/frameCost.mjs` gave these times relative to 8cb536c. Draw calls and triangles did not change.
+
+  | View | First version | After trimming texture reads |
+  | --- | --- | --- |
+  | Pavilion 42 | 1.82 | 1.05 |
+  | Shop gallery | 1.62 | 1.13 to 1.33 |
+  | Avenue | 1.57 | 1.11 |
+  | South avenue | 1.60 | 0.89 |
+  | Cours-la-Reine | 1.55 | 1.13 |
+  | Bridge | 1.41 | 1.12 |
+
+  Reading the scans was the main cost. Tone and slope now share one texture read, and walls skip it where a pixel covers more than about 3.6 cm.
 - Rooms, curtains and goods are plausible inventions. Reflections in these windows show the sky above an invented skyline, not the actual neighbours.
 - The bridge shops keep their own materials, with stronger plaster relief and uneven limewash added.
-- The two new textures add 2.7 MB to the download and about 43 MB of texture memory.
+- The two new textures add 2.7 MB to the download and about 28 MB of texture memory.
