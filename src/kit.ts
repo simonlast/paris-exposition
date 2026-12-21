@@ -1,4 +1,5 @@
 import { staticBatches } from './renderer/staticBatches.ts'
+import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { rad } from './model.ts'
 import { quayStone } from './backdrop/quayStone.ts'
@@ -36,17 +37,22 @@ base.userData.finishes = metal.userData.finishes = true
 // are enough here. No second camera, transparency pass or depth sorting.
 const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
 const quay = quayStone()
-const bins = new Map<
-  string,
-  {
-    shape: T.BufferGeometry
-    ground: boolean
-    finish: T.Material
-    matrix: T.Matrix4[]
-    colors: T.Color[]
-    finishes: Finish[]
-  }
->()
+// Templates with their own vertex paint. A name beginning 'glazed' puts the
+// painted curtain or room behind a polished surface.
+const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
+paint.userData.bankShadow = true
+const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// The sun's stand-in layer, shared with the bridge lamps.
+const lampShadow = 11
+type Bin = {
+  shape: T.BufferGeometry
+  ground: boolean
+  finish: T.Material
+  matrix: T.Matrix4[]
+  colors: T.Color[]
+  finishes: Finish[]
+}
+const bins = new Map<string, Bin>()
 let root = new T.Matrix4()
 let chosen: Finish | undefined
 // Name the material of everything placed inside, where its colour alone
@@ -247,6 +253,27 @@ export const closeCity = 8,
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
+  // Painted forms are pooled over the whole ground and drawn by distance.
+  // Forms with a chart or a name of their own are finished in district.ts.
+  const pools = new Map<T.BufferGeometry, Bin>()
+  for (const [id, bin] of bins) {
+    const g = bin.shape
+    if (bin.finish !== base || !g.hasAttribute('color') || g.hasAttribute('uv') || !g.index) continue
+    const pool = pools.get(g)
+    if (pool) {
+      pool.matrix.push(...bin.matrix)
+      pool.colors.push(...bin.colors)
+    } else pools.set(g, bin)
+    bins.delete(id)
+  }
+  if (pools.size) {
+    const tiers = new Tiers(closeCity)
+    for (const { shape, matrix, colors } of pools.values()) {
+      const material = shape.name.startsWith('glazed') ? paintedGlass : paint
+      tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
+    }
+    scene.add(tiers)
+  }
   for (const bin of bins.values()) {
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
     // A local diffuse field needs its own program even when the finish is shared.

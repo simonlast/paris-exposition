@@ -445,7 +445,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
-      const x = s * (z < 244 ? 7.7 : 11.3)
+      // South of the Sèvres court the kerbs stand about 9.5 m from the axis.
+      // The oval round the court itself has no lamps against the urns.
+      if (z === 253 || z === 282 || z === 481) continue
+      const x = s * (z < 244 ? 7.7 : 10.6)
       lamp(x, z, 6.3, 0, true)
     }
     if (s === 1) {
@@ -463,10 +466,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       }
     } else bed(-15, 156, 9, 16)
     for (const z of [197, 226]) bed(15 * s, z, 9, 16)
-    for (const z of [323, 354, 382, 411, 447]) {
-      bed(8.3 * s, z, 4, 19)
-      for (const t of [-5, 5]) drum(8.3 * s, 0.4, z + t, 1.12, 3.7, 0x435226, 9, 0.08)
-    }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
       if (Math.abs(x) === 42 && s < 0) {

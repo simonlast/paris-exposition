@@ -23,6 +23,9 @@ import {
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
+import { relocate, southHit } from './south/sites.ts'
+import { courtHeight } from './south/courtSites.ts'
+import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
@@ -118,7 +121,7 @@ export const places = plan.map((p) => {
     return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
   }
   if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
-  if (p.kind !== 'shops') return p
+  if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -308,6 +311,8 @@ export function groundHeight(x: number, z: number) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - 40.9, z - 228.89))
     if (platform > 0) return platform
   }
+  if (z > 508) return courtHeight(x, z)
+  if (z > 250 && z < 280) return terraceHeight(x, z)
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
@@ -382,6 +387,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
   if (fittedCours(p)) return coursHit(p, x, z, pad)
+  const hit = southHit(p, x, z, pad)
+  if (hit !== undefined) return hit
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z

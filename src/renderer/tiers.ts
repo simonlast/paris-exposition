@@ -1,0 +1,246 @@
+// Distance tiers for the dense painted forms on the south esplanade.
+// Each template is drawn once per tier for the eye, however many buildings use
+// it. A reduced copy of every instance stands in for the sun and for mirrors.
+import * as T from 'three'
+import { staticBatches } from './staticBatches.ts'
+
+// Largest feature dropped by each tier, in metres.
+const cells = [0, 0.04, 0.1, 0.22, 0.5]
+// A pixel of a full-height view, in the units of the projection's focal term.
+const height = 1300
+
+// Loose leaves, petals and tiles below the cell are thinned at random and the
+// survivors enlarged to keep the covered area. Moulded surfaces are clustered
+// on a grid. Single flat faces wider than the cell stay whole.
+export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
+  const p = g.attributes.position.array as Float32Array,
+    n = g.attributes.normal.array as Int8Array,
+    c = g.attributes.color.array as Uint8Array,
+    index = g.index!.array
+  const count = p.length / 3
+  const parent = new Uint32Array(count).map((_, i) => i)
+  const find = (i: number) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]]
+    return i
+  }
+  for (let i = 0; i < index.length; i += 3) {
+    const a = find(index[i])
+    parent[find(index[i + 1])] = a
+    parent[find(index[i + 2])] = a
+  }
+  const s = [scale.x, scale.y, scale.z]
+  // Bounds and triangle count of each island.
+  const island = new Int32Array(count).fill(-1)
+  const lo: number[] = [],
+    hi: number[] = [],
+    size: number[] = []
+  let islands = 0
+  for (let i = 0; i < count; i++) {
+    const r = find(i)
+    if (island[r] < 0) {
+      island[r] = islands++
+      lo.push(Infinity, Infinity, Infinity)
+      hi.push(-Infinity, -Infinity, -Infinity)
+      size.push(0)
+    }
+    const k = (island[i] = island[r]) * 3
+    for (let a = 0; a < 3; a++) {
+      const v = p[i * 3 + a] * s[a]
+      lo[k + a] = Math.min(lo[k + a], v)
+      hi[k + a] = Math.max(hi[k + a], v)
+    }
+  }
+  for (let i = 0; i < index.length; i += 3) size[island[index[i]]]++
+  const grow = new Float32Array(islands),
+    step = new Float32Array(islands)
+  for (let k = 0; k < islands; k++) {
+    const e = [0, 1, 2].map((a) => hi[k * 3 + a] - lo[k * 3 + a]).sort((a, b) => b - a)
+    if (e[0] < cell * 2.4 && size[k] <= 12) {
+      const keep = Math.max(0.045, Math.min(1, (e[0] / (cell * 2.4)) ** 1.5))
+      const roll = ((k * 2654435761) >>> 0) / 4294967296
+      grow[k] = roll < keep ? Math.min(3.6, Math.sqrt(1 / keep)) : 0
+    } else {
+      grow[k] = 1
+      if (size[k] > 12) step[k] = Math.min(cell, Math.max(e[1], e[0] * 0.2) / 3)
+    }
+  }
+  const to = new Int32Array(count).fill(-1)
+  const seen = new Map<string, number>()
+  const P: number[] = [],
+    N: number[] = [],
+    C: number[] = []
+  const vertex = (i: number) => {
+    if (to[i] >= 0) return to[i]
+    const k = island[i],
+      h = step[k]
+    let key = ''
+    if (h) {
+      key = k + ',' + [0, 1, 2].map((a) => Math.floor((p[i * 3 + a] * s[a] - lo[k * 3 + a]) / h)).join()
+      const old = seen.get(key)
+      if (old !== undefined) return (to[i] = old)
+      seen.set(key, P.length / 3)
+    }
+    for (let a = 0; a < 3; a++) {
+      const mid = (lo[k * 3 + a] + hi[k * 3 + a]) / 2 / (s[a] || 1)
+      P.push(mid + (p[i * 3 + a] - mid) * grow[k])
+    }
+    N.push(n[i * 4], n[i * 4 + 1], n[i * 4 + 2], 0)
+    C.push(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], 255)
+    return (to[i] = P.length / 3 - 1)
+  }
+  const tris: number[] = []
+  for (let i = 0; i < index.length; i += 3) {
+    if (!grow[island[index[i]]]) continue
+    const a = vertex(index[i]),
+      b = vertex(index[i + 1]),
+      d = vertex(index[i + 2])
+    if (a !== b && b !== d && a !== d) tris.push(a, b, d)
+  }
+  const out = new T.BufferGeometry()
+  out.setAttribute('position', new T.Float32BufferAttribute(P, 3))
+  out.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 4, true))
+  out.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 4, true))
+  out.setIndex(tris)
+  out.name = g.name
+  return out
+}
+
+type Form = {
+  meshes: T.InstancedMesh[]
+  matrix: Float32Array
+  color: Float32Array
+  sphere: Float32Array
+  unique: Set<T.InstancedMesh>
+}
+const sphere = new T.Sphere(),
+  centre = new T.Vector3(),
+  clip = new T.Matrix4()
+
+// Presented as a LOD so the eye's own selection updates it once a frame,
+// before any shadow, mirror or colour pass.
+export class Tiers extends T.LOD {
+  forms: Form[] = []
+  last = new T.Matrix4().multiplyScalar(0)
+  view = new T.Frustum()
+  bounds = staticBatches()
+  eyeLayer: number
+  constructor(eyeLayer: number) {
+    super()
+    this.eyeLayer = eyeLayer
+    this.layers.enable(eyeLayer)
+  }
+  pool(
+    scene: T.Object3D,
+    shape: T.BufferGeometry,
+    material: T.Material,
+    matrix: T.Matrix4[],
+    colors: T.Color[],
+    sunLayer: number,
+    mirrorLayer: number,
+  ) {
+    // Neighbours stay together, so the sun can drop the far end of a run.
+    const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
+    const size = new T.Vector3(),
+      one = new T.Vector3()
+    for (const m of matrix) size.max(one.setFromMatrixScale(m))
+    const full = shape.index!.count
+    const shapes = [shape]
+    for (const cell of cells.slice(1)) {
+      const next = simplify(shapes[shapes.length - 1], cell, size)
+      // Skip a tier that saves little.
+      shapes.push(
+        next.index!.count < shapes[shapes.length - 1].index!.count * 0.75 && next.index!.count > 0
+          ? next
+          : shapes[shapes.length - 1],
+      )
+    }
+    if (!shape.boundingSphere) shape.computeBoundingSphere()
+    const n = matrix.length
+    const form: Form = {
+      meshes: [],
+      matrix: new Float32Array(n * 16),
+      color: new Float32Array(n * 3),
+      sphere: new Float32Array(n * 4),
+      unique: new Set(),
+    }
+    order.forEach((i, k) => {
+      form.matrix.set(matrix[i].elements, k * 16)
+      form.color.set([colors[i].r, colors[i].g, colors[i].b], k * 3)
+      sphere.copy(shape.boundingSphere!).applyMatrix4(matrix[i])
+      form.sphere.set([sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius], k * 4)
+    })
+    const make = (g: T.BufferGeometry, all: boolean) => {
+      const mesh = new T.InstancedMesh(g, material, n)
+      mesh.instanceMatrix.array.set(form.matrix)
+      mesh.instanceColor = new T.InstancedBufferAttribute(form.color.slice(), 3)
+      mesh.receiveShadow = true
+      mesh.userData.customFinish = shape.name.startsWith('glazed')
+      if (all) return mesh
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      mesh.instanceColor.setUsage(T.DynamicDrawUsage)
+      mesh.frustumCulled = false
+      mesh.layers.set(this.eyeLayer)
+      mesh.count = 0
+      return mesh
+    }
+    let previous: T.InstancedMesh | undefined
+    for (const g of shapes) {
+      if (previous?.geometry !== g) this.add((previous = make(g, false)))
+      form.meshes.push(previous!)
+      form.unique.add(previous!)
+    }
+    const stand = (g: T.BufferGeometry, layer: number, cast: boolean) => {
+      const mesh = make(g, true)
+      mesh.castShadow = cast
+      mesh.layers.set(layer)
+      this.bounds(mesh)
+      scene.add(mesh)
+    }
+    stand(full > 400 ? shapes[2] : shape, sunLayer, true)
+    // River and window mirrors only need the masses.
+    if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
+      stand(shapes[4], mirrorLayer, false)
+    this.forms.push(form)
+  }
+  update(camera: T.Camera) {
+    clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    if (clip.equals(this.last)) return
+    this.last.copy(clip)
+    this.view.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+    const focal = (camera.projectionMatrix.elements[5] * height) / 2
+    const eye = camera.matrixWorld.elements
+    // A dropped feature may span nine tenths of a pixel.
+    const reach = cells.map((c) => (c * 0.5 * focal) / 0.9)
+    for (const f of this.forms) {
+      for (const m of f.meshes) m.count = 0
+      const s = f.sphere
+      for (let i = 0, k = 0; k < s.length; i++, k += 4) {
+        sphere.set(centre.set(s[k], s[k + 1], s[k + 2]), s[k + 3])
+        if (!this.view.intersectsSphere(sphere)) continue
+        const d = Math.hypot(s[k] - eye[12], s[k + 1] - eye[13], s[k + 2] - eye[14]) - s[k + 3]
+        // A whole pot or bulb under a pixel and a half across has nothing left to show.
+        if (s[k + 3] * focal < 0.75 * d) continue
+        let t = 4
+        while (t && d <= reach[t]) t--
+        const m = f.meshes[t]
+        const j = m.count++
+        const a = m.instanceMatrix.array,
+          b = m.instanceColor!.array
+        for (let q = 0; q < 16; q++) a[j * 16 + q] = f.matrix[i * 16 + q]
+        for (let q = 0; q < 3; q++) b[j * 3 + q] = f.color[i * 3 + q]
+      }
+      for (const m of f.unique) {
+        m.visible = m.count > 0
+        if (!m.count) continue
+        for (const [attr, w] of [
+          [m.instanceMatrix, 16],
+          [m.instanceColor!, 3],
+        ] as const) {
+          attr.clearUpdateRanges()
+          attr.addUpdateRange(0, m.count * w)
+          attr.needsUpdate = true
+        }
+      }
+    }
+  }
+}
