@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 // Vertical envelope in metres, independently sampled on IGN 0649_6864.
 // The upper face includes narrow roof ribs and the separate roof light.
 export function checkPalais(scene) {
-  const roof = scene.children.filter((o) => o.isInstancedMesh && o.material.userData.bankShadow)
+  const roof = scene.children.filter((o) => o.name === 'Grand Palais')
   const ray = new T.Raycaster()
   ray.layers.enableAll()
   for (const [x, z, expected] of [
