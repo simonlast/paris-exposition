@@ -6,6 +6,7 @@ import * as T from 'three'
 import { OBB } from 'three/addons/math/OBB.js'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { pomone } from '../src/pomone.ts'
+import { parisLight } from '../src/parisLight.ts'
 import { matches } from '../src/matches.ts'
 import { pomoneReceiver } from '../src/walkProbes.ts'
 import { groundHeight, pomoneFront, rad, walkable } from '../src/model.ts'
@@ -1371,9 +1372,9 @@ test('A47152S · flat paint on the exposed faces, plain interior and caps', asyn
       // Front clerestory, two repeats over one broad light. Check the
       // visible signed chart at the first hit, not the older R drawing.
       const local = p.clone().applyMatrix4(matrix.clone().invert())
-      const phase = (p.x - 0.125) / attr.getZ(first.instanceId)
+      const phase = (p.x + attr.getX(first.instanceId)) / attr.getZ(first.instanceId)
       const u = 448 + Math.floor(128 * (phase - Math.floor(phase)))
-      const v = 532 + Math.floor(68 * (0.5 - local.y))
+      const v = attr.getW(first.instanceId) + Math.floor(68 * (0.5 - local.y))
       const tone = data[4 * (v * width + u) + 2]
       assert.ok(expected ? tone > 185 : Math.abs(tone - 128) < 8, 'drum mark ' + [x, y, tone])
       return p.y
@@ -2990,6 +2991,152 @@ test('A47152S · the pale upper faces stop at each dark return and first landing
         assert.equal(hit(x + 0.105, y, z + 0.725, -1), low)
       }
     }
+})
+
+test('Pomone · upper plaster sun mask agrees with the projecting octagon on every face', () => {
+  const hall = build()
+  const faces = []
+  let cap
+  const m = new T.Matrix4()
+  for (const mesh of hall.children) {
+    const a = mesh.geometry.attributes.cladding
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      if (Math.abs(m.elements[13] - 12.2525) < 1e-4 && mesh.geometry.attributes.position.count === 48) {
+        cap = new T.Mesh(mesh.geometry, new T.MeshBasicMaterial())
+        cap.matrixWorld.multiplyMatrices(hall.matrixWorld, m)
+      }
+      if (a && a.getZ(i) > 1 && a.getW(i) > 0)
+        faces.push(new T.Matrix4().multiplyMatrices(hall.matrixWorld, m))
+    }
+  }
+  assert.ok(cap)
+  assert.equal(faces.length, 24)
+  const shader = { ...T.ShaderLib.standard, uniforms: {} }
+  hall.children.find((mesh) => mesh.geometry.hasAttribute('cladding')).material.onBeforeCompile(shader)
+  assert.ok(shader.fragmentShader.includes('reflectedLight.directDiffuse*=light'))
+  assert.ok(shader.fragmentShader.includes('reflectedLight.directSpecular*=light'))
+  assert.ok(!shader.fragmentShader.includes('reflectedLight.indirectDiffuse*=light'))
+  const ray = new T.Raycaster()
+  const p = new T.Vector3()
+  const { sun } = parisLight('walk')
+  const reverse = new T.Vector3(-sun.x, sun.y, -sun.z)
+  for (const light of [sun, reverse, ...matches.map((m) => parisLight(m.id).sun)]) {
+    let lit = 0,
+      blocked = 0
+    for (const face of faces)
+      for (const x of [-0.498, -0.38, 0, 0.38, 0.498])
+        for (const y of [0.495, 0.44, 0.4, 0.35, 0.25, 0, -0.49]) {
+          p.set(x, y, 0.5).applyMatrix4(face)
+          const travel = (12.2 - p.y) / light.y
+          const u = Math.abs(p.x - hall.position.x + travel * light.x)
+          const v = Math.abs(p.z - hall.position.z + travel * light.z)
+          const inside = u + v < 5.3 * Math.SQRT2 && Math.max(u, v) < 8.25 / Math.SQRT2
+          ray.set(p, light)
+          const hit = ray.intersectObject(cap, false)[0]
+          assert.equal(!!hit, inside)
+          if (hit) {
+            assert.ok(hit.face.normal.y < -0.999 && Math.abs(hit.distance - travel) < 2e-5)
+            blocked++
+          } else lit++
+        }
+    assert.ok(lit && blocked)
+  }
+})
+
+test('A45587S · separate interrupted and stepped heads above the garden openings', async () => {
+  const hall = build()
+  const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const { cladding } = wall.geometry.attributes
+  const { PNG } = await import('pngjs')
+  const { readFileSync } = await import('node:fs')
+  const { data, width, height } = PNG.sync.read(
+    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+  )
+  assert.equal(width, 768)
+  assert.equal(height, 768)
+  const matrix = new T.Matrix4()
+  const m = matches.find((m) => m.id === 'A45587S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  const ray = new T.Raycaster()
+
+  const rows = []
+  for (let i = 0; i < wall.count; i++) {
+    if (cladding.getZ(i) > 1 && cladding.getW(i) >= 512) rows.push(cladding.getW(i))
+  }
+  assert.deepEqual(rows.sort(), [532, 533, 644])
+  function tone(x, y, row) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit.object === wall && hit.face.normal.z > 0.99)
+    const i = hit.instanceId
+    assert.equal(cladding.getW(i), row)
+    wall.getMatrixAt(i, matrix)
+    const p = hall.worldToLocal(hit.point)
+    const n = hit.face.normal.clone().transformDirection(matrix)
+    const u = (p.x * n.z - p.z * n.x + cladding.getX(i)) / cladding.getZ(i)
+    const v = 0.5 - p.applyMatrix4(matrix.clone().invert()).y
+    const a = 448 + Math.floor(128 * (u - Math.floor(u)))
+    const b = row + Math.floor(68 * v)
+    return data[4 * (b * width + a) + 2]
+  }
+  for (const [x, y] of [
+    [733.76, 317.19],
+    [779.43, 321.9],
+    [830.82, 320.11],
+    [842.16, 331.88],
+    [861.66, 323.52],
+    [885.36, 330.84],
+  ])
+    assert.ok(tone(x, y, 533) > 185, 'curl at ' + [x, y])
+  for (const [x, y] of [
+    [760.6, 334.12],
+    [856.03, 336.71],
+    [874.45, 343.14],
+  ])
+    assert.ok(Math.abs(tone(x, y, 533) - 128) < 8, 'gap at ' + [x, y])
+  // Two repeats, anchored to the level head. The photographed left
+  // and right edges retain the common June camera error.
+  for (const [x, y] of [
+    [288.52, 387.83],
+    [318.28, 377.37],
+    [350.29, 375.27],
+    [379.72, 363.84],
+    [488.77, 343.89],
+    [521.17, 332.68],
+    [556.03, 330.17],
+    [588.12, 317.93],
+  ])
+    assert.ok(tone(x, y, 644) > 185, 'step at ' + [x, y])
+  for (const [x, y] of [
+    [372.98, 358.36],
+    [580.77, 312.28],
+    [305.89, 375.2],
+    [336.63, 388.13],
+    [321.95, 399.19],
+    [507.68, 330.54],
+    [541.15, 343.73],
+    [525.16, 355.41],
+  ])
+    assert.ok(Math.abs(tone(x, y, 644) - 128) < 8, 'gap at ' + [x, y])
+  for (const [x, y] of [
+    [385.74, 377.47],
+    [594.68, 332.1],
+  ])
+    assert.ok(tone(x, y, 644) > 200, 'descending bend at ' + [x, y])
+  // Repeat the neutral guard and the horizontal wrap for the broad saw.
+  for (let y = 628; y < 728; y++) {
+    const ink = (x) => data[4 * (y * width + x) + 2]
+    for (let x = 432; x < 592; x++) {
+      if (y < 644 || y >= 712) assert.equal(ink(x), 128)
+      if (x < 464) assert.equal(ink(x), ink(x + 128))
+    }
+  }
 })
 
 test('A45587S · signed scallops and four dots recur on the three garden walls', async () => {

@@ -216,3 +216,9 @@ The [stair plan and the line through the grille](../reviews/M85-gate.md) put pla
 ### Five garden steps
 
 [June and September evidence](../reviews/M85-risers.md) constrains the count more tightly than the stair orientation. Keep the present common top landing pending a multi-view solution. The risers face west. Their principal light in the June view is indirect. A light estimate taken above the treads makes the bottom edge of the flight too pale.
+
+### Painted bands over the garden windows
+
+In [Dumas, 22 June](../../public/photos/full/A45587S.jpg) read the high band with [the second exposure](../../public/photos/full/A45588S.jpg). At x713–940 the close group of short marks turns into a fluted curl, then a stepped descent and a line of dashes. [The October band](../../public/photos/full/A47152S.jpg) shows the same sequence. At x245–621 in June the wide face has two rising saws with a small break before each fall. The [paired measurements](../reviews/M86-wall.md) favour pitches of roughly 2.43 and 2.66 m in the model. The dimmer left strokes and the exact length of the second lip are estimates. No image fixes a pigment recipe.
+
+The repeated groups follow the heads of the windows. The left roof edge misses the June camera and the interval slopes in the current projection. The [camera and bearing checks](../reviews/M86-bearing.md) show why a slanted drawing on this wall would contradict the building. Resolve the architecture and lens together. [The underside study](../reviews/M86.md#shadow-under-the-projecting-lip) separates the projected shadow of the real ledge from the painted field.

@@ -564,7 +564,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, 10 signed stair bevel, 11 front drum head, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, 10 signed stair bevel, 11 painted drum head, -1 east bevel, -2 breast.
       vStairFace=0.;
       if(cladding.z== -7. || cladding.z== -8.) {
         // All three short bevels face local +X. Only that plane changes.
@@ -636,11 +636,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         bool painted=normal.z>.5 || (!upper && abs(normal.x)>.5);
         vPanel=vec4(vec2(u+cladding.x,loc.y-cladding.w)*(2.94/cladding.z),
                     0.,painted?cladding.y:0.);
-        if(upper && normal.z>.99 && outward.z>.99 && instanceMatrix[3].y>11.53) {
-          // Only the October lintel. Keep the unwrapped coordinate
-          // through differentiation so mip selection is continuous.
+        if(cladding.w>=512. && normal.z>.99) {
+          // An upper lintel may supply an atlas row instead of a height.
+          // Differentiate the continuous chart before wrapping at 128.
           vStairFace=11.;
-          vec2 texel=vec2(128.*(u-.125)/cladding.z,68.*(position.y-.5)-532.);
+          vec2 texel=vec2(128.*(u+cladding.x)/cladding.z,68.*(position.y-.5)-cladding.w);
           vPanel=vec4(texel*(2.94/768.),0.,cladding.y);
         } else if(!upper && normal.x>.5 && outward.x>.5 && outward.z>.5) {
           // Only the eastern stair has a fitted diagonal facing +X,+Z.
@@ -815,6 +815,26 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // and stair walls. Local diffuse transfer from the assembled
       // entrance, preserving sun, specular and all other faces.
       reflectedLight.indirectDiffuse*=vReturn;
+      #if NUM_DIR_LIGHTS == 1 && NUM_POINT_LIGHTS == 0 && NUM_SPOT_LIGHTS == 0 && NUM_RECT_AREA_LIGHTS == 0
+        // The projecting coping is only a texel high in the sun's image.
+        // Test the sun ray at its underside against both sets of faces.
+        // Keep the scene shadow for ribs and all other blockers.
+        if(vUpper>.5) {
+          vec3 sunRay=directionalLights[0].direction*mat3(viewMatrix);
+          vec3 offset=cameraPosition-vViewPosition*mat3(viewMatrix)
+            -vec3(${site.x},${eave},${site.z});
+          float travel=-offset.y/max(.001,sunRay.y);
+          // The fixed -135 degree hall bearing exchanges diagonal
+          // and axial planes in world space. Test both plane pairs.
+          vec2 q=abs(offset.xz+sunRay.xz*travel);
+          float edge=max((q.x+q.y)*.70710678-${reach},
+            max(q.x,q.y)-${(reach + half) / Math.SQRT2});
+          float spread=max(.0001,.5*fwidth(edge)+.00465*travel/max(.001,sunRay.y));
+          float light=smoothstep(-spread,spread,edge);
+          reflectedLight.directDiffuse*=light;
+          reflectedLight.directSpecular*=light;
+        }
+      #endif
     `,
         )
         .replace(
@@ -2247,8 +2267,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       const glassEdge = cut ? cutHalf : broadHalf
       const inside = cut ? cutInside : core
       const d = face - inside + 0.008
-      // Oct. front x1080,1321, June side x318,522. The other facets
-      // repeat these two estimated settings of the same painted drawing.
+      // The regular field continues on the jambs and unseen heads.
       const chart =
         j === 6
           ? [-0.172, 0.76, 2.661, 12.75]
@@ -2257,7 +2276,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             : [0.128, 0.76, 2.425, 11.446]
       function panel(x: number, y: number, width: number, height: number) {
         const m = place(cube, stone, x, y + height / 2, face - d / 2, width, height, d, wall)
-        charts.set(m, chart)
+        // Three heads can be read in the paired plates. From the garden
+        // the diagonal repeats the front curl. The long face has a saw.
+        if (y === head && j === 0) charts.set(m, [-0.125, 0.76, 2.425, 532])
+        else if (y === head && j === 5) charts.set(m, [0.965, 0.76, 2.425, 533])
+        else if (y === head && j === 6) charts.set(m, [-0.172, 0.76, 2.661, 644])
+        else charts.set(m, chart)
       }
       const open = head - sill
       const glazing = place(

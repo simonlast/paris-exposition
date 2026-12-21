@@ -371,3 +371,22 @@ PYTHON=.venv/bin/python node tools/gardenProbe.mjs
 ```
 
 The last command regenerates the five-view court reflection after the district shelter bake. Rebuild the shop probes and dining field afterwards.
+
+## Small shadows and input latency · M86
+
+One shadow texel covers nearly 47 mm in a 96 m map. Under a thin overhang the samples can generate strongly periodic false light. First measure the period using the projected axes of the light and independently verify the real section. On Pomone, the sun ray crosses one plane at the lip. Testing the octagon at that point supplies missing near-field occlusion for the receiving plaster. The correction is local to the material, with a single directional light. It multiplies direct diffuse and direct specular while retaining the existing occlusion from other objects. Do not assume an octagon, that light configuration, or a fixed azimuth in the general shadow renderer. Validate both penumbra width and light outside the shadow. See [measurements](research/reviews/M86.md).
+
+### First movement
+
+Run from the checkout root with the built site. The diagnostic opens a new document per arm with the same Chrome channel, view, held mouse, Shift+W and idle interval as the M5 avenue walk. The first arm in each pair alternates. To diagnose a hosted site, set SITE_URL to its full index URL. The normal simulation pays no cost.
+
+```sh
+npm run build
+mkdir -p .test
+node tests/startMotion.mjs 3 > .test/first-motion.ndjson
+node tests/motion.mjs --m5
+```
+
+Each line records the listener, pose before the event, first changed pose, CPU submission, animation callbacks, draw intervals and browser Event Timing when available. No per-pass GPU queries are issued. The paired arm submits one fence at the first changed frame and polls it asynchronously. Its first successful observation includes any waiting in the queue and polling delay. Comparing the two arms can reveal disturbance by the fence. Neither a callback nor a fence establishes when the display lit up. Keep the official route and separate component budgets.
+
+The prior [M85](research/reviews/M85.md) had 17 passing M5 routes at 59.73–59.87 completed fps, four missed frames, no late callbacks, links or program growth. Whole GPU frame p95 was 15.09 ms on the street and 14.20 ms on the river. The separate street GPU scene and contact medians were 8.04/5.04 then 8.37/5.09 ms against limits of 8/5. A paired M84, M85, M85, M84 repeat gave 8.10/5.51, 7.78/4.97, 9.35/6.85 and 7.56/4.93 ms. Both releases missed once and passed once in that comparison. The M85 river scene median of 10.24 ms fell to 8.01 ms on repeat. Preserve the misses when interpreting these measurements.

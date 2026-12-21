@@ -2283,13 +2283,53 @@ def drum_head():
     return sheet.resize((128, 68), Image.Resampling.LANCZOS)
 
 
-# The last 128 columns within the upper stair margin have no R/B
-# transition. Repeat the two horizontal margins for mip filtering.
-drum = drum_head()
-base.paste(128, (432, 516, 592, 616))
-base.paste(drum, (448, 532))
-base.paste(drum.crop((112, 0, 128, 68)), (432, 532))
-base.paste(drum.crop((0, 0, 16, 68)), (576, 532))
+def garden_head():
+    """Pale marks above the broad garden light in the June Dumas exposures.
+
+    Centimetres right and down on the plaster. The two high-contrast
+    steps sit about 2.66 m apart. The weak lines between them are
+    interrupted in both exposures. Keep the surround transparent to
+    the normal finish (128 in the signed channel).
+    """
+    sheet = Image.new("L", (round(266.1 * N), 67 * N), 128)
+    brush = ImageDraw.Draw(sheet)
+
+    def stroke(path, width, tint):
+        brush.line([vertex(*p) for p in path], fill=tint, width=round(width * N), joint="curve")
+
+    # A shallow rising return and three short strokes over a hooked edge.
+    stroke([(3, 50), (15, 45), (23, 40), (35, 35)], 2.5, 193)
+    stroke([(4, 50), (10, 47)], 3.8, 212)
+    for x, y, value in [(56, 12, 194), (61, 18.5, 223), (64, 26, 240)]:
+        stroke([(x - 4, y + 1.5), (x + 4, y - 1.5)], 3.3, value)
+    stroke([(62, 47), (69, 42), (68, 37), (74, 35)], 2.2, 178)
+    stroke([(74, 29), (80, 33), (83, 40)], 2.6, 182)
+    stroke([(70, 55), (77, 52), (83, 46)], 3.3, 219)
+
+    # A bright centre, with a weaker broken arc below.
+    stroke([(94, 33), (101, 35), (108, 32), (113, 33), (118, 31)], 2.25, 179)
+    stroke([(99, 21), (104, 22), (111, 20)], 4.7, 242)
+    stroke([(117, 25), (123, 22)], 2.1, 172)
+
+    # Stepped rising edge, then the steep descent to a low lip.
+    stroke([(145, 33), (148, 27), (156, 26), (158, 23), (164, 22),
+            (165, 19), (171, 18), (174, 10)], 4.1, 241)
+    # The dark interruption before the fall remains open on both repeats.
+    stroke([(182, 17), (187, 21), (192, 30), (196, 35), (202, 45), (204, 52)], 3.95, 229)
+    stroke([(185.3, 23.2), (190.8, 20.8)], 5.0, 239)
+    stroke([(204, 54), (214, 52), (221, 49), (236, 43)], 3.5, 221)
+    stroke([(208, 54), (214, 52)], 3.8, 236)
+    stroke([(230, 55), (236, 52)], 4.0, 220)
+    return sheet.resize((128, 68), Image.Resampling.LANCZOS)
+
+
+# Signed paint on the three observed lintels. Keep the repeat in the
+# gutters for mip filtering. These rows are outside the eastern saw band.
+for y, panel in [(532, drum_head()), (644, garden_head())]:
+    base.paste(128, (432, y - 16, 592, y + 84))
+    base.paste(panel, (448, y))
+    base.paste(panel.crop((112, 0, 128, 68)), (432, y))
+    base.paste(panel.crop((0, 0, 16, 68)), (576, y))
 
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/pomoneGold.png", optimize=True)

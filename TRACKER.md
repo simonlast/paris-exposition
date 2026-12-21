@@ -188,9 +188,23 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P09. Resolve coincident faces and [estimate light behind the open grille](research/reviews/M85-gate.md). Preserve hinge positions and the real stair enclosure.
 - [x] P06, H10. Measure the [five risers](research/reviews/M85-risers.md) and two border walls. Keep the September width and collision path. Remove the false low horizontal cut on vertical masonry and inspect other views.
 - [x] Q03. Locate the [lower button and return](research/reviews/M85-rolls.md) against the modern views. Verify closure and the visibility of the neighbouring figures.
-- [ ] Record [M85](research/reviews/M85.md) hardware timings and public deployment. Keep all ten scene gates open.
+- [x] [M85 released](https://github.com/simonlast/paris-exposition/actions/runs/50863002219). 31 cameras and all 20 departures. 17 walks passed, while instrumented component timings varied on both M84 and M85. [Retain the misses](ENGINE.md#first-movement).
 
-### M86 · Unresolved appearance and first motion
+### M86 · June painting, coping shadow and first motion
+
+- [x] P09. Fit [two different garden paintings](research/reviews/M86-wall.md), check the break before the turn, and verify the narrow curl against the unused dashes. Keep the five other heads provisional.
+- [x] P09. Reject the [rotation and camera-only fit](research/reviews/M86-bearing.md) against the lower walls, arcade and September geometry. Preserve the level repeat.
+- [x] P09. Verify the [projected sun shadow](research/reviews/M86.md#shadow-under-the-projecting-lip) on three approaches and against ray hits on all 24 panels. Keep the existing district shadows.
+- [x] H10. Add the [first movement diagnostic](tests/startMotion.mjs) with an alternating fence control. Retain the independent route and component gates.
+
+### M87 · Western quay and Rue des Boutiques
+
+- [ ] Q04, Q06. Cross-check the missing roof behind the far gate in Rol 751 against A73765X, the plan and the right-hand edge of Britain. Keep April installation materials separate from the June walk.
+- [ ] A01–07. Measure the height of the three central lips and the two outer folds of the street cast. Check the reused relief in A47154 and both sides at walking distance.
+- [ ] L01. Refit the smaller garment from shoulder to hem, test its edge in the reflective glazing, compare the drape in oblique light and verify the Blender asset rebuild.
+- [ ] D03–07. Inspect the visible door seam and card, base, reflection and pulls in a registered native window crop.
+
+### Continuing visual and engine checks
 
 - [ ] H10. Reproduce the initial avenue spike on the real input path with and without per-frame queries. Compare key-to-first-moved-frame latency with the same route at speed.
 - [ ] P09. Resolve the remaining under-rail contrast, weak upper-left repeat, dark short panes, west foot, and shared June shift. Keep corner depth and glazing explicitly provisional.

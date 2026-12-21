@@ -130,6 +130,8 @@ const views = {
   drumPostEast: '0,38.1001,100.4548,11.7,177.08,-1.18,1,52,explore',
   drumFacing: '0,30.9583,101.7983,10.8,135,4.82,1,52,explore',
   drumGarden: '0,42.5549,121.8802,11.7,-7.9,-1.06,1,52,explore',
+  juneSaw: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,5.6,0.155,0.187',
+  juneCurl: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,8,0.317,0.17',
   frontDashes: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,6.5,0.498,0.214',
   juneTurn: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,6.8,0.209,0.604',
   juneLong: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45587S,9,0.399,0.557',

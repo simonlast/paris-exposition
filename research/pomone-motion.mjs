@@ -1,4 +1,4 @@
-// Deterministic sideways pass across either the upper glass or the arcade. Run from the
+// Deterministic sideways pass across the glass, coping or arcade. Run from the
 // checkout root, then repeat the same metric on any saved capture folder.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -11,25 +11,34 @@ import { places, groundHeight, rad } from '../src/model.ts'
 
 const [folder, ...flags] = process.argv.slice(2)
 assert(
-  folder && flags.every((f) => ['--measure', '--arcade'].includes(f)),
-  'node research/pomone-motion.mjs output-directory [--measure] [--arcade]',
+  folder &&
+    flags.every((f) => ['--measure', '--arcade', '--coping'].includes(f)) &&
+    !(flags.includes('--arcade') && flags.includes('--coping')),
+  'node research/pomone-motion.mjs output-directory [--measure] [--arcade | --coping]',
 )
 const arcade = flags.includes('--arcade')
-const anchors = arcade
+const coping = flags.includes('--coping')
+const anchors = coping
   ? [
-      [49.3, 117.485, 90, 32.6],
-      [49.3, 117.885, 90, 32.6],
-      [49.3, 118.285, 90, 32.6],
+      [30.43, 102.33, 131.69, 4.82],
+      [30.9583, 101.7983, 135, 4.82],
+      [31.49, 101.27, 138.31, 4.82],
     ]
-  : [
-      [8.614, 95.717, 119.32, 13.64],
-      [10.735, 93.596, 126.03, 13.98],
-      [12.613, 91.718, 132.19, 14.13],
-    ]
+  : arcade
+    ? [
+        [49.3, 117.485, 90, 32.6],
+        [49.3, 117.885, 90, 32.6],
+        [49.3, 118.285, 90, 32.6],
+      ]
+    : [
+        [8.614, 95.717, 119.32, 13.64],
+        [10.735, 93.596, 126.03, 13.98],
+        [12.613, 91.718, 132.19, 14.13],
+      ]
 const views = Array.from({ length: 21 }, (_, i) => {
   const j = Math.min(1, Math.floor(i / 10))
   const [x, z, yaw, pitch] = anchors[j].map((a, n) => a + (anchors[j + 1][n] - a) * (i / 10 - j))
-  return { x, z, yaw, pitch, y: 1.62 }
+  return { x, z, yaw, pitch, y: coping ? 10.8 : 1.62 }
 })
 const viewport = { width: 1600, height: 1024 }
 const crop = { x: 470, y: 330, width: 660, height: 350 }
@@ -109,7 +118,21 @@ function measure(folder) {
   const camera = new T.PerspectiveCamera(55, viewport.width / viewport.height, 0.12, 1000)
   const point = new T.Vector3()
   const plane = []
-  if (arcade) {
+  if (coping) {
+    // Follow the inner part of the 57 mm shadow under the flat lip.
+    // Stay clear of both penumbrae and avoid switching ribs while moving.
+    for (let row = 0; row < 6; row++)
+      for (let col = 0; col < 400; col++) {
+        const u = col * 0.01 - 2
+        plane.push(
+          new T.Vector3(
+            site.x - (u + 5.18) * Math.SQRT1_2,
+            12.2 - 0.016 - row * 0.005,
+            site.z + (u - 5.18) * Math.SQRT1_2,
+          ),
+        )
+      }
+  } else if (arcade) {
     // Reproject the trellis backing. Raised scrolls break this plane so
     // some residual parallax is expected at the tie and bead silhouettes.
     for (let row = 0; row < 96; row++)
