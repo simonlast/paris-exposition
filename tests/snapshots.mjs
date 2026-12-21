@@ -7,8 +7,21 @@ import { preview } from 'vite'
 import { matches } from '../src/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 const views = {
+  westSalon: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,5,0.165,0.663',
+  eastHatch: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.606,0.703',
   upperWest: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,8,0.325,0.414',
   innerPosts: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,4,0.678,0.647',
+  seatSide: '0,-38.26,53.58,-6,94,-33,1,-1,explore',
+  seatFront: '0,-35.68,52.93,-6.05,-115,-22,1,-1,explore',
+  seatBack: '0,-37.94,54.96,-5.97,30,-28,1,-1,explore',
+  bowPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,8,0.343,0.847',
+  curbWalk: '0,-44.88,82.7,1.62,18.84,-18.11,0,-1,explore',
+  curbPin: '0,-40.16,61.32,-3.68,59.37,-47.59,1,-1,explore',
+  curbAlong: '0,-41.5,61.78,-3.68,69.27,-28.9,1,-1,explore',
+  curbBack: '0,-36.15,61.22,-3.68,-68.05,-40.58,1,-1,explore',
+  curbRiver: '0,-44,44,3.1,158.18,-26.97,1,-1,explore',
+  curbPlate: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5,0.389,0.899',
+  sideBars: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,6,0.49,0.73',
   pomoneWestCurl: '0,34.2492,100.65,1.62,88.88,27.16,0,52,explore',
   pomoneEastCurl: '0,26.3644,106.0599,1.62,116.57,25,0,52,explore',
   westShell: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47152S,9,0.241,0.675',

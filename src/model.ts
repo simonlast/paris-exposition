@@ -409,7 +409,7 @@ export function berth(p: Place) {
     deck: white ? 2.7 : 2.57,
   }
 }
-const aisles = places
+const moorings = places
   .filter((p) => p.kind === 'boat')
   .map((p) => {
     const local = berth(p)
@@ -418,12 +418,32 @@ const aisles = places
     const floor = +(waterLevel + local.deck + 1.7).toFixed(4)
     return { p, local, floor, c: Math.cos(p.rot * rad), s: Math.sin(p.rot * rad) }
   })
-  .filter((a) => !a.local.blue)
+const aisles = moorings.filter((a) => !a.local.blue)
+const bow = moorings.find((a) => a.local.blue)!
+const bowCos = Math.cos(bow.local.angle * rad),
+  bowSin = Math.sin(bow.local.angle * rad)
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  // Clear flight across the blue landing. Approach from open water
+  // between the striped standards and stop short of the planted stair.
+  if (x < -33 && x > -40 && z > 45 && z < 56) {
+    const dx = x - bow.p.x,
+      dz = z - bow.p.z
+    const u = dx * bow.c + dz * bow.s - bow.local.x
+    const v = dz * bow.c - dx * bow.s - bow.local.z
+    const along = u * bowCos + v * bowSin - 3
+    const across = v * bowCos - u * bowSin
+    if (
+      along > 12.48 &&
+      along < 16.9 &&
+      across < 1.84 &&
+      (across > -1.84 || Math.abs(along - 13.58) > 0.39)
+    )
+      return -6.1
+  }
   if (x < -70 && x > -145 && z > 50 && z < 68)
     for (const { p, local, floor, c, s } of aisles) {
       const across = (z - p.z) * c - (x - p.x) * s - local.z

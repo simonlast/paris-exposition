@@ -72,7 +72,7 @@ export function district(
     polygonOffsetUnits: 1,
   })
   let canopy: ReturnType<typeof canopyFinish> | undefined
-  const mapped = new Map<T.Texture, T.MeshStandardMaterial>()
+  const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
     if (!(obj instanceof T.InstancedMesh) || obj.userData.customFinish) return
@@ -95,19 +95,28 @@ export function district(
       return
     }
     const name = obj.geometry.name
+    if (name === 'Poiret upholstered seat') {
+      obj.material = new T.MeshStandardMaterial({
+        map: finishes.silk,
+        vertexColors: true,
+        roughness: 0.79,
+      })
+      return
+    }
     if (name === 'Délices paint') {
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
       return
     }
     if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth
-    if (name === 'Amours arch' || name === 'Poiret deck' || name === 'Poiret stair lights') {
+    if (name === 'Amours arch' || name === 'Poiret deck' || name === 'Poiret bow') {
       const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky
-      let material = mapped.get(sky)
+      let material = mapped.get(name)
       if (!material) {
         material = (obj.material as T.MeshStandardMaterial).clone()
         material.aoMap = sky
         material.aoMapIntensity = 0.9
-        mapped.set(sky, material)
+        material.vertexColors = obj.geometry.hasAttribute('color')
+        mapped.set(name, material)
       }
       obj.material = material
     }

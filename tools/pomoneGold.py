@@ -8,7 +8,7 @@ control mask coverage in linear space. No photographic pixels enter it.
 
 R is the original field. G holds the west stroke, pale dots and signed window coverage.
 B is the field without the short saw. A stores both western faces and
-the east dots inverted at half range. The shader can filter all four with one sample.
+the east entrance inverted at half range. The shader can filter all four with one sample.
 """
 
 import itertools
@@ -499,6 +499,163 @@ regular = p.resize(size, Image.Resampling.LANCZOS)
 dots = east.resize(size, Image.Resampling.LANCZOS).point(lambda v: 255 - round(v / 2))
 
 
+def west_salon():
+    """A47152S and A47153S. Centimetres inward and down on the west
+    salon return. The visible strip ends near 102 cm. Keep the original
+    estimated salon repeat in the concealed portion.
+    """
+
+    def pt(x, y):
+        return (round(x * N), round(y * N))
+
+    # Sample the same repeat originally used here. The old phase is
+    # retained beyond the observed area.
+    repeats = Image.new("L", (640 * N, 640 * N))
+    for x in (0, 320):
+        for y in (0, 320):
+            repeats.paste(p, pt(x, y))
+    u = ((1.0245 - 9.92) / 3.1605) % 1
+    v = (-(5.82 + 0.193) / 3.1605) % 1
+    width, height = pt(294, 440)
+    field = repeats.crop(
+        (
+            *pt(320 * u, 320 * v),
+            *pt(320 * (u + 2.94 / 3.1605), 320 * (v + 4.4 / 3.1605)),
+        )
+    ).resize((width, height), Image.Resampling.LANCZOS)
+    d = ImageDraw.Draw(field)
+    d.rectangle(((0, 0), pt(105, 440)), fill=0)
+
+    def pen(path, width, gain):
+        d.line([pt(*a) for a in path], width=round(width * N), fill=gain, joint="curve")
+
+    def dots(points, r, gain):
+        for x, y in points:
+            d.ellipse([pt(x - r, y - r), pt(x + r, y + r)], fill=gain)
+
+    def broken(path):
+        for (x, y), (a, b) in itertools.pairwise(path):
+            pen([(x, y), (0.44 * x + 0.56 * a, 0.44 * y + 0.56 * b)], 2.8, 213)
+
+    # Two rising joints and the thinner crossing above the stair.
+    pen([(16, 236), (18, 216), (42, 205), (71, 197)], 1.25, 150)
+    pen([(22, 248), (31, 233), (64, 216)], 1.4, 165)
+    pen([(26, 403), (52, 389), (66, 393), (82, 403)], 1.4, 154)
+    pen([(50, 379), (55, 390), (59, 397), (53, 403)], 1.6, 169)
+    pen([(35, 162), (46, 144), (64, 131), (80, 132)], 1.55, 164)
+    pen(
+        [
+            (31, 233),
+            (35, 225),
+            (42, 226),
+            (45, 219),
+            (52, 220),
+            (60, 205),
+            (68, 209),
+            (75, 196),
+            (81, 197),
+        ],
+        3.5,
+        249,
+    )
+    pen(
+        [(9, 114), (17, 115), (16, 128), (26, 130), (25, 141), (36, 143), (35, 151)],
+        3.4,
+        250,
+    )
+
+    # Dotted seams underneath and between the long drooping strings.
+    broken([(27, 29), (36, 29), (46, 28), (58, 28)])
+    broken([(18, 98), (29, 92), (41, 85), (50, 79)])
+    broken(
+        [
+            (52, 83),
+            (50, 96),
+            (48, 106),
+            (44, 119),
+            (43, 125),
+            (57, 128),
+            (68, 131),
+            (80, 133),
+        ]
+    )
+    broken(
+        [
+            (65, 131),
+            (64, 140),
+            (63, 153),
+            (59, 165),
+            (58, 181),
+            (47, 182),
+            (38, 183),
+            (29, 182),
+            (18, 183),
+        ]
+    )
+    broken([(86, 53), (86, 65), (92, 76), (93, 85), (95, 99), (96, 116), (99, 124)])
+    broken([(66, 217), (73, 229), (80, 241), (79, 261), (86, 276), (89, 284)])
+    broken([(25, 342), (41, 340), (58, 339)])
+    broken([(33, 349), (38, 359), (45, 372), (51, 383)])
+    # The short returns branch from the dotted lines. Their unseen
+    # continuation past the lower ornament is not established.
+    pen([(76, 69), (81, 75), (80, 84), (77, 92), (77, 98)], 1.4, 138)
+    for x, y in [(79, 74), (80, 80), (79, 85), (77, 91), (77, 97)]:
+        pen([(x - 2, y + 0.8), (x + 2, y - 0.8)], 3.2, 216)
+    broken([(98, 191), (94, 197), (89, 205), (85, 214), (83, 221)])
+    broken([(88, 321), (94, 320), (100, 319), (101, 308)])
+    for x, y in [(69, 285), (73, 280), (79, 276)]:
+        pen([(x - 2, y - 1), (x + 2, y + 1)], 2.4, 231)
+    pen([(67, 294), (73, 296), (80, 297), (81, 294)], 1.9, 219)
+    pen([(86, 393), (98, 372), (103, 369)], 2, 158)
+    dots([(25, 261), (38, 267), (52, 273)], 3.2, 241)
+    for x, y in [
+        (51, 8),
+        (53, 15),
+        (57, 22),
+        (59, 28),
+        (63, 35),
+        (65, 42),
+        (66, 50),
+        (69, 56),
+        (73, 62),
+        (76, 69),
+        (42, 291),
+        (46, 298),
+        (47, 305),
+        (49, 313),
+        (53, 319),
+        (54, 326),
+        (58, 332),
+        (60, 340),
+        (63, 347),
+        (65, 354),
+        (68, 360),
+        (69, 368),
+        (72, 374),
+        (74, 381),
+    ]:
+        pen([(x - 2.6, y + 1), (x + 2.6, y - 1)], 3.35, 234)
+    # Narrow rising return just before the tower hides it.
+    pen(
+        [
+            (91, 382),
+            (91, 377),
+            (96, 377),
+            (96, 370),
+            (101, 370),
+            (101, 362),
+            (105, 360),
+        ],
+        3.6,
+        239,
+    )
+    return field.resize((160, 184), Image.Resampling.LANCZOS)
+
+
+# Keep clear of the gate cut, the western bevel and both window breasts.
+step.paste(west_salon(), (590, 234))
+
+
 def west_diagonal(field, turn, dots):
     # Survey of the exposed west diagonal. Positions are readings on
     # A47152S after checking agreement with A47153S shifted +9, -5.
@@ -740,6 +897,120 @@ def west_return(size=(210, 768)):
     return field.resize(size, Image.Resampling.LANCZOS)
 
 
+def east_entrance(field, dots):
+    # The east return shares B with the western cut. Unwrap only the course
+    # under the hinge dots into the unused A interval, across chart row zero.
+    # Sampling vPanel.y=2.00–3.5 m covers rows 259–422. The extra margin
+    # copies B for filtering. Dot centres occupy rows 124–145.
+    strip = Image.new("L", (320 * N, 640 * N))
+    for i in (0, 1):
+        strip.paste(field, (0, i * 320 * N))
+    ink = ImageDraw.Draw(strip)
+
+    # Approximate inverse projection to the pitched bevel, checked at the
+    # first wall hits of A47152S. A47153S has the same hatch displaced (-7,+4).
+    def uv(x, y):
+        a, b = x - 1540, y - 1300
+        return vertex(
+            141.08 + a * (1.36465 - 0.000611 * a) + 0.000274 * b,
+            318.81 + 0.0649 * a + b * (0.85581 - 0.000386 * a),
+        )
+
+    def line(path, width, level):
+        ink.line(
+            [uv(x, y) for x, y in path],
+            width=round(width * N),
+            fill=level,
+            joint="curve",
+        )
+
+    # Remove the three short generic folds and the unsupported rising saw.
+    # Retain the descending saw, and the fan on the lowest course.
+    for j in (0, 5, 10):
+        ink.line(
+            [vertex(122 - j, 300), vertex(130 - j, 309), vertex(121 - j, 315)],
+            width=4 * N,
+            fill=0,
+            joint="curve",
+        )
+    ink.line(
+        [vertex(151 + i * 5.5, 418 - i * 3.8 - 5.4 * (i % 2)) for i in range(11)],
+        width=4 * N,
+        fill=0,
+        joint="curve",
+    )
+
+    # Three diagonal marks inside the oval. The left edge disappears behind
+    # the nearer entrance reveal. The outer two lobes share a shallow notch.
+    line(
+        [(1519, 1288), (1521, 1295), (1526, 1299), (1530, 1297), (1536, 1291)], 2.3, 178
+    )
+    line([(1522, 1285), (1529, 1273)], 3.1, 198)
+    line([(1523, 1294), (1533, 1278)], 3.6, 243)
+    line([(1528, 1299), (1535, 1285)], 3.85, 231)
+    line([(1527, 1299), (1532, 1297), (1537, 1291)], 2.2, 231)
+    line(
+        [
+            (1517, 1302),
+            (1523, 1307),
+            (1529, 1304),
+            (1533, 1307),
+            (1537, 1305),
+            (1540, 1297),
+        ],
+        2.2,
+        186,
+    )
+    line(
+        [
+            (1518, 1310),
+            (1522, 1313),
+            (1527, 1310),
+            (1530, 1307),
+            (1535, 1313),
+            (1540, 1310),
+            (1543, 1303),
+        ],
+        2.55,
+        222,
+    )
+    # The higher dots, elbow below the tooth and angle above the lower fan.
+    line([(1524, 1258), (1543, 1244), (1548, 1263), (1569, 1242)], 1.05, 121)
+    for x, y in [
+        (1524, 1257),
+        (1532, 1251),
+        (1541, 1245),
+        (1547, 1261),
+        (1559, 1252),
+        (1568, 1244),
+    ]:
+        line([(x - 1.5, y + 1.2), (x + 1.5, y - 1.2)], 3.35, 220)
+    line([(1578, 1251), (1573, 1282), (1571, 1296), (1578, 1297)], 1.35, 137)
+    for a, b in [
+        ((1575, 1263), (1574, 1267)),
+        ((1573, 1278), (1572, 1284)),
+        ((1571, 1292), (1571, 1296)),
+        ((1575, 1296), (1578, 1297)),
+    ]:
+        line([a, b], 3.05, 211)
+    line([(1518, 1375), (1548, 1331)], 1.4, 151)
+    line([(1532, 1349), (1537, 1372), (1577, 1367)], 1.3, 136)
+    for x in [1537, 1546, 1557, 1567]:
+        y = 1372 - (x - 1537) / 8
+        line([(x, y), (x + 4, y - 1)], 2.9, 201)
+    line([(1533, 1350), (1533, 1355)], 2.9, 219)
+    line([(1535, 1361), (1536, 1366)], 3, 214)
+
+    # A is inverted half coverage, like the dots above it. The neighbouring
+    # western paintings stop at texel 270 and start again at 548.
+    strip = strip.resize((768, 1536), Image.Resampling.LANCZOS).point(
+        lambda v: 255 - round(v / 2)
+    )
+    for top, bottom in ((588, 768), (768, 1024)):
+        dots.paste(strip.crop((280, top, 536, bottom)), (280, top % 768))
+
+
+east_entrance(p, dots)
 west_diagonal(p, turn, dots)
 # The east panel stops at column 530. Leave a gutter for mip filtering.
 dots.paste(west_return().point(lambda v: 255 - round(v / 2)), (548, 0))

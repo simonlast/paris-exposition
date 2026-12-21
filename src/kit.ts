@@ -46,6 +46,7 @@ function place(
   rx = 0,
   ry = 0,
   rz = 0,
+  rise = 0,
 ) {
   if (rx === 0 && ry === 0 && rz === 0) obj.matrix.makeScale(w, h, d).setPosition(x, y, z)
   else {
@@ -54,6 +55,8 @@ function place(
     obj.rotation.set(rx, ry, rz, 'YXZ')
     obj.updateMatrix()
   }
+  // A local incline keeps the cross members upright on a sloping span.
+  if (rise) obj.matrix.elements[1] += rise
   const m = new T.Matrix4().multiplyMatrices(root, obj.matrix)
   const region = Math.floor((m.elements[12] + 50) / 100) + ',' + Math.floor((m.elements[14] + 50) / 100)
   const shiny = color === gold
@@ -89,8 +92,9 @@ export function relief(
   d: number,
   c: number,
   bearing = 0,
+  rise = 0,
 ) {
-  place('relief:' + key, make, x, y, z, w, h, d, c, 0, -bearing * rad)
+  place('relief:' + key, make, x, y, z, w, h, d, c, 0, -bearing * rad, 0, rise)
 }
 // All helpers below take elevation of base, not centre.
 export function box(

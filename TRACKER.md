@@ -56,12 +56,25 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] Q06. [Check the April hull](research/bridge-survey/april-hull.md) against May. Keep the summer berth open. [Check the footway lens](research/bridge-survey/invalides.md#eastern-footway-and-the-may-lens) with a separate early photographic reference.
 - [x] Check the final build on all ten cameras and repeat the M5 timing gates. All 14 walks passed. See [recorded misses](research/reviews/M72.md#final-integrated-candidate).
 - [ ] Resolve the split benchmark. The last run missed the contact median at 5.65 ms. Maintain the startup and scene budgets.
-- [ ] Verify the gate, paint, walking and comparison links on Pages.
+- [x] Verified all 30 M72 links and both sets of ten archive departures on Pages.
 
-### M73 · Next studies
+### M73 · Western and eastern paint, landing and boat
 
-- [ ] Q04. Validate the landing curb section and mooring post in 751 in the full district. Check contact at the ends, the walk and the same section from across the water.
-- [ ] P03, P09. Check the remaining western shadow, the eastern post foot and diagonal bands seen from the landing. Verify the two visible door rails and remove the unsupported duplicate.
+[Measurements and review](research/reviews/M73.md) · [Bow and furniture](research/atlas/boats.md#chairs-at-the-foot-of-the-planted-stair)
+
+- [x] Q04. Validate the 150 mm landing edge, mooring pin and road seam treatment at the installed camera. Test subpixel glints during movement as well as on return.
+- [x] Q02. Fit the two upholstered seats and recessed landing to the April image. Measure seat contact, test surface intersections and open a route over the landing between the standards.
+- [x] P03. Keep the stair lip visible frontally while correcting the buried shadow cast. Test the support of the strips at both ends.
+- [x] P09. Preserve separate paint fields across the western salon and eastern entrance. Measure the miss at the low fan. Check both door rails and remove the unsupported eastern duplicate.
+- [x] Run the integrated browser and performance checks. Keep the timing misses open.
+- [ ] Verify the M73 Pages walkthrough.
+
+### M74 · Next studies
+
+- [ ] P09. Recheck the lower eastern fan, western trail and paler interior strokes. Inspect the shadow behind the western gate and the case crests.
+- [ ] Q02, I03. Check the four spotted shafts and finials against April and May, including inverted colour evidence. Preserve the camera corridor.
+- [ ] Q04. Compare the water shade in 751 and A73764X, the edge contact on the pin and the remaining glints on the cap.
+- [ ] Q05. Verify the gallery roof and the distant pylon height jointly. Do not raise the sculpture to fit a single view.
 
 - [ ] P06. Resolve the material and petal detail on the gallery, roof setback, opening behind the first pier and visible contents of the cases. Check A47099 as an independent viewpoint once a unique bay can be identified.
 - [ ] I03. Reconcile the hanging lines with the coping height in A73765X. Compare the port rim glints and curtain texture from the Seine.

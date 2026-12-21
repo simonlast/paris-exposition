@@ -74,9 +74,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   assert.ok(hall.children.length - inscriptions.length <= 8)
   let triangles = 0
   for (const mesh of hall.children) {
-    assert.ok(
-      mesh.isInstancedMesh && mesh.castShadow && mesh.receiveShadow && mesh.userData.customFinish,
-    )
+    assert.ok(mesh.isInstancedMesh && mesh.receiveShadow && mesh.userData.customFinish)
+    assert.equal(mesh.castShadow, mesh.geometry.name !== 'Pomone stair inlay')
     triangles += (mesh.geometry.index.count / 3) * mesh.count
   }
   assert.ok(triangles <= 50000, 'triangles ' + triangles)
@@ -124,6 +123,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
 // the shared metal mesh. Each octagon has eight flat sides and two caps.
 const prismSize = 8 * 4 + 2 * 8
 const screenStart = (p) => p.count - 2 * 109 * prismSize
+// Nine caps of five quads and two pentagons. Eight also have two visible underside returns.
+const nosingStart = (p) => screenStart(p) - 9 * 30 - 8 * 8
 
 for (const side of [-1, 1])
   test('The open gate and all its ribs connect to jamb ' + side, () => {
@@ -314,6 +315,69 @@ test('Pomone glazing overlays cover five backed panes, leaving the exit open and
   )
 })
 
+test('A47152S · the two diagonals cross the correct door lights and terminate in the stops', () => {
+  const hall = build()
+  const m = matches.find((m) => m.id === 'A47152S')
+  const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
+  camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
+  camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
+  camera.projectionMatrix.elements[9] = 2 * m.shift
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  camera.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  ray.layers.enable(closeCity)
+  function visible(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    return ray.intersectObjects(hall.children)[0]
+  }
+  const matrix = new T.Matrix4()
+  function bar(points) {
+    const hits = points.map(([x, y]) => visible(x, y))
+    const { object, instanceId } = hits[0]
+    assert.ok(!object.material.transparent && object.geometry instanceof T.BoxGeometry)
+    assert.ok(hits.every((h) => h.object === object && h.instanceId === instanceId))
+    object.getMatrixAt(instanceId, matrix)
+    // Test both ends against the actual metal in the jambs.
+    for (const end of [-0.5, 0.5]) {
+      const point = new T.Vector3(0, end, 0).applyMatrix4(matrix)
+      let seated = false
+      const inv = new T.Matrix4()
+      for (let i = 0; i < object.count; i++) {
+        if (i === instanceId) continue
+        object.getMatrixAt(i, inv)
+        const p = point.clone().applyMatrix4(inv.invert())
+        if (Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) <= 0.5) {
+          seated = true
+          break
+        }
+      }
+      assert.ok(seated, 'unsupported end at ' + point.toArray())
+    }
+    return instanceId
+  }
+  const left = bar([
+    [1133, 1437],
+    [1144, 1425],
+    [1157, 1411],
+  ])
+  const right = bar([
+    [1347, 1355],
+    [1380, 1388],
+    [1419, 1427],
+  ])
+  assert.notEqual(left, right)
+  // Old descending west bar, duplicate east bar and low entrance bar.
+  for (const [x, y] of [
+    [1133, 1404],
+    [1156, 1427],
+    [1285, 1418],
+    [1305, 1399],
+    [1358, 1382],
+    [1404, 1427],
+  ])
+    assert.ok(visible(x, y).object.material.transparent, 'expected clear reflection at ' + [x, y])
+})
+
 test('A47152S · both ends of every came intersect another fitted member', () => {
   const pieces = []
   const centre = new T.Vector3(),
@@ -498,9 +562,35 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
         landing = z + size.z / 2
         landingWidth = size.x
       }
-      if (z > 9.65 && size.y < 0.04)
-        steps.push({ z: z + size.z / 2, back: z - size.z / 2, w: size.x, y: y + size.y / 2 })
     }
+  }
+  const caps = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering').geometry
+  const pos = caps.attributes.position
+  let cursor = nosingStart(pos)
+  for (const [k, w] of half.entries()) {
+    const step = new T.Box3()
+    const end = cursor + (k === 8 ? 30 : 38)
+    const front = 12.2 - 0.28 * k
+    const tri = new T.Triangle()
+    let soffit = 0
+    for (let i = 0; i < caps.index.count; i += 3) {
+      const a = caps.index.getX(i)
+      if (a < cursor || a >= end) continue
+      tri.setFromAttributeAndIndices(pos, a, caps.index.getX(i + 1), caps.index.getX(i + 2))
+      for (const v of [tri.a, tri.b, tri.c]) step.expandByPoint(v)
+      if (tri.getNormal(new T.Vector3()).y < -0.9) {
+        const p = tri.getMidpoint(new T.Vector3())
+        assert.ok(p.z >= front - 0.01801 || Math.abs(p.x) >= w - 0.00001, 'buried underside')
+        soffit += tri.getArea()
+      }
+    }
+    cursor = end
+    // Front lip plus two 12.5 mm returns where the cap exceeds its base.
+    assert.ok(
+      Math.abs(soffit - 2 * w * 0.018 - (k === 8 ? 0 : 0.025 * 0.302)) < 0.00002,
+      'open soffit ' + k,
+    )
+    steps.push({ z: step.max.z, back: step.min.z, w: step.max.x - step.min.x, y: step.max.y })
   }
   steps.sort((a, b) => b.z - a.z)
   assert.equal(steps.length, 9)
@@ -562,6 +652,11 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
           ),
         )
         assert.ok(Math.abs(x) < half[k])
+        const front = steps[k].z
+        const leading = Math.max(...tread.map((t) => t.z))
+        assert.ok(front - leading > 0.013 && front - leading < 0.014, 'strip over bevel')
+        const rear = Math.min(...tread.map((t) => t.z))
+        assert.ok(rear > steps[k].back && rear < steps[k].back + 0.001, 'unsupported rear strip')
         lanes[k].push(tread)
       }
     }
@@ -627,7 +722,7 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
     p = g.attributes.position
   // The rear came channels share the batch and end at 7.108 m.
   // The inscription ribbons start at 7.109 m.
-  const stop = screenStart(p)
+  const stop = nosingStart(p)
   const edges = new Set()
   const adjacency = Array.from({ length: p.count }, () => new Set())
   for (let j = 0; j < g.index.count; j += 3) {
@@ -1233,6 +1328,7 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
             ? 2.3 + Math.max(0, 4.284 - p.y - attr.getX(first.instanceId))
             : (fitted ? attr.getW(first.instanceId) : 0) - ySheet) / pitch
     const upper = ySheet > 4.29 && ySheet < 4.87
+    const lowerEast = east && ySheet > 2 && ySheet < 3.5
     const cx = (u - Math.floor(u)) * width
     const cy = (v - Math.floor(v)) * height
     if (expected === 'pale' || expected === 'rim') {
@@ -1260,13 +1356,52 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
         const k = 4 * (iy * width + ix)
         const extra = turn ? data[k + 1] : 2 * (255 - data[k + 3])
         const stair =
-          side || diagonal ? 2 * (255 - data[k + 3]) : Math.max(data[k + 2], upper ? extra : 0)
+          side || diagonal || lowerEast
+            ? 2 * (255 - data[k + 3])
+            : Math.max(data[k + 2], upper ? extra : 0)
         const pigment = ((data[k + 1] - 128) * 255) / 127
         peak = Math.max(peak, breast ? pigment : turn || east ? stair : data[k])
       }
     assert.equal(peak > 150, expected, 'accent near ' + x + ', ' + y)
     return p.y
   }
+  // Only the front-facing return of the lower west salon carries
+  // both strings of dark marks. Check first hits and the intervening
+  // bare stone where the ordinary repeat used to leave a dark fan.
+  function salon(i) {
+    wall.getMatrixAt(i, matrix)
+    return (
+      attr.getZ(i) > 1 && attr.getW(i) < 0 && new T.Vector3(1, 0, 0).transformDirection(matrix).z > 0.99
+    )
+  }
+  assert.equal(Array.from({ length: wall.count }, (_, i) => i).filter(salon).length, 1)
+  function westSalon(x, y) {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(hall.children)[0]
+    assert.ok(hit.object === wall && salon(hit.instanceId) && hit.face.normal.x > 0.5)
+    const local = hall.worldToLocal(hit.point).applyMatrix4(matrix.invert())
+    const u = Math.floor(590 + 160 * (0.5 - local.z))
+    const v = Math.floor(234 + 184 * (0.5 - local.y))
+    return data[4 * (v * width + u) + 1]
+  }
+  for (const [x, y] of [
+    [424, 1091],
+    [437, 1129],
+    [401, 1198],
+    [443, 1259],
+    [405, 1293],
+    [418, 1354],
+    [437, 1412],
+    [442, 1431],
+  ])
+    assert.ok(westSalon(x, y) > 120, 'missing west salon mark at ' + [x, y])
+  for (const [x, y] of [
+    [401, 1111],
+    [406, 1172],
+    [437, 1219],
+    [441, 1316],
+  ])
+    assert.ok(westSalon(x, y) < 30, 'spurious west salon mark at ' + [x, y])
   // The upper west marks occupy a single bevel. Project into its
   // local box, including the gaps where the generic dark fan used to be.
   assert.equal(
@@ -1366,6 +1501,12 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(810, 1404, false)
   // The final 18 cm of the return must not repeat the first dash.
   mark(887, 1128, false)
+  // Keep one eight-texel filter margin clear between the wrapped lower
+  // drawing and the upper dot band on the east bevel.
+  const edge = Math.floor(height * (2 - 4.87 / 2.94))
+  for (let y = edge - 7; y <= edge; y++)
+    for (let x = 285; x < 530; x++)
+      assert.equal(data[4 * (y * width + x) + 3], 255, 'lower stroke in upper field')
   // Four separate eastern marks above the door, absent in the lower course.
   const dots = [mark(1542, 1071, 'dot'), mark(1553, 1077, 'dot'), mark(1564, 1084, 'dot')]
   assert.ok(mark(1576, 1090, 'dot') < Math.min(...dots), 'lighter end dot')
@@ -1379,6 +1520,13 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
   mark(1525, 1257)
   mark(1558, 1299)
   mark(1564, 1330)
+  // Hatched centre and fork under the stepped line. The quieter lower
+  // course carries a single angle, without the repeated ascending saw.
+  mark(1531, 1286)
+  mark(1536, 1311)
+  mark(1541, 1371)
+  mark(1558, 1394, false)
+  mark(1534, 1412)
   mark(2110, 1094)
   const wing = mark(2088, 1106) - mark(2089, 1436)
   assert.ok(Math.abs(wing - 3.16) < 0.05)
@@ -1838,7 +1986,7 @@ test('Pomone · folded octagons seat on the two cases and read at grazing incide
     edges = new Set()
   for (let i = 0; i < g.index.count; i += 3) {
     const f = [0, 1, 2].map((j) => new T.Vector3().fromBufferAttribute(p, g.index.getX(i + j)))
-    if (f[0].z < 10) continue
+    if (f[0].z < 10 || g.index.getX(i) >= nosingStart(p)) continue
     assert.ok(new T.Triangle(...f).getArea() > 1e-6)
     for (let j = 0; j < 3; j++) {
       const v = f[j],
@@ -2136,10 +2284,40 @@ test('Pomone · both diagonal returns seat the top flight against the straight p
       }
     }
     // Sweep either side of the transverse join, including the space
-    // between the inner and outer bearings. The cap and pier stay level.
-    for (const z of [9.958, 9.962])
-      for (const x of [3.009, 3.013, 4.85])
-        assert.ok(Math.abs(top(side * x, z) - (z > 9.96 && x < 3.01 ? (1.42 * 8) / 9 : 1.42)) < 0.001)
+    // between the inner and outer bearings. Only the last 12 mm slope.
+    for (const z of [9.944, 9.958, 9.962])
+      for (const x of [3.009, 3.013, 4.85]) {
+        const level = z > 9.96 && x < 3.01 ? (1.42 * 8) / 9 : 1.42
+        const cut = z === 9.958 && x < 3.01 ? 0.0025 : 0
+        assert.ok(Math.abs(top(side * x, z) - (level - cut)) < 0.001)
+      }
+  }
+})
+
+test('Pomone · the stair front is eased above the riser without overhanging strips', () => {
+  const hall = build()
+  const { foot, tread, landing, widths } = pomoneFront
+  const ray = new T.Raycaster()
+  const inward = new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld)
+  const down = new T.Vector3(0, -1, 0)
+  for (const k of widths.keys()) {
+    const front = foot - k * tread
+    const y = ((k + 1) * landing) / widths.length
+    for (const x of [-1.33, 0, 1.33]) {
+      // A square lip, proud inlay or a missing front all fail this pair.
+      ray.set(hall.localToWorld(new T.Vector3(x, y - 0.0015, front + 0.01)), inward)
+      const h = ray.intersectObjects(hall.children)[0]
+      assert.ok(h && Math.abs(h.distance - 0.016) < 0.00001)
+      assert.ok(Math.abs(h.face.normal.z - 1 / Math.sqrt(17)) < 0.0001)
+      ray.set(hall.localToWorld(new T.Vector3(x, y - 0.004, front + 0.01)), inward)
+      assert.ok(Math.abs(ray.intersectObjects(hall.children)[0].distance - 0.01) < 0.00001)
+      // No lid or original square corner can cover the bevel.
+      ray.set(hall.localToWorld(new T.Vector3(x, y + 0.01, front - 0.002)), down)
+      ray.far = 0.012
+      assert.equal(ray.intersectObjects(hall.children).length, 0)
+      ray.far = Infinity
+      assert.ok(Math.abs(ray.intersectObjects(hall.children)[0].distance - 0.0125) < 0.00001)
+    }
   }
 })
 
@@ -2190,6 +2368,9 @@ test('A47152S · the visible top nosing ends near both measured limits', () => {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - 1494 / 950), cam)
     const h = ray.intersectObjects(hall.children)[0]
     h.object.getColorAt(h.instanceId, c)
+    const tones = h.object.geometry.attributes.color
+    if (tones && h.object.material.vertexColors)
+      c.multiply(new T.Color().fromBufferAttribute(tones, h.face.a))
     return c.getHex()
   }
   // Preserve a shared axis with the doors. That leaves a larger
@@ -2271,4 +2452,35 @@ test('Pomone · stair and landing first hits across the full walking lane', () =
     }
   }
   assert.equal(feet, 4)
+})
+test('A47152S · the pale upper faces stop at each dark return and first landing', () => {
+  const hall = build()
+  const probe = new T.Raycaster(),
+    c = new T.Color()
+  function hit(x, y, z, dx = 0) {
+    probe.set(
+      new T.Vector3(x, y, z).applyMatrix4(hall.matrixWorld),
+      new T.Vector3(dx, 0, dx ? 0 : -1).transformDirection(hall.matrixWorld),
+    )
+    const first = probe.intersectObjects(hall.children, false)[0]
+    first.object.getColorAt(first.instanceId, c)
+    return c.g
+  }
+  for (const wing of [-1, 1])
+    for (const x of [wing * 3.775, wing * 5.545]) {
+      const low = hit(x, 5, 10.45)
+      for (const [z, y, top] of [
+        [8.65, 6.72, 7.28],
+        [7.88, 7.85, 8.4],
+      ]) {
+        assert(hit(x, y, z + 1) > 2 * low)
+        assert.equal(hit(x, top - 0.05, z + 1), low)
+        // The middle of the post alone misses a pale sliver at the cap end.
+        for (const offset of [-0.067, 0.067]) {
+          assert(hit(x + offset, top - 0.16, z + 1) > 2 * low)
+          assert.equal(hit(x + offset, top - 0.14, z + 1), low)
+        }
+        assert.equal(hit(x + 0.105, y, z + 0.725, -1), low)
+      }
+    }
 })

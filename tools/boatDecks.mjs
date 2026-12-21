@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
 import { places } from '../src/model.ts'
 import { flush } from '../src/kit.ts'
-import { deckMap, lightMap, quayBoat } from '../src/quayBoat.ts'
+import { deckMap, lightMap, bowMap, quayBoat } from '../src/quayBoat.ts'
 
 const { width, height } = deckMap
 const reach = 1.05
@@ -36,10 +36,17 @@ for (const boat of places.filter((p) => p.kind === 'boat')) {
     new T.Vector3(extent.x, row + extent.y, extent.z),
   )
   collect(scene, slab, toMap, region, parts)
-  const lights = scene.children.find((o) => o.geometry.name === 'Poiret stair lights')
+  const lights = scene.children.find((o) => o.geometry.name === 'Poiret bow')
   if (lights) {
     lights.getMatrixAt(0, m)
     m.invert()
+    // Independent region between y = -5.44 and -2.56. Avoid
+    // borrowing occlusion from the adjacent promenade rails.
+    const strip = new T.Box2(new T.Vector2(2.2, -5.41), new T.Vector2(6.9, -2.59))
+    const section = new T.Box3(new T.Vector3(1, -6.5, 0.00015), new T.Vector3(8, -1.5, reach))
+    const deck = []
+    collect(scene, lights, bowMap().multiply(m), section, deck)
+    patches.push({ bounds: strip, occluders: mergeGeometries(deck) })
     for (const side of [-1, 1]) {
       const x = 13.5 * side
       const bounds = new T.Box2(new T.Vector2(x - 1.5, -10.75), new T.Vector2(x + 1.5, -5.5))

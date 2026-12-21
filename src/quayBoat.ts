@@ -1,3 +1,4 @@
+import { bowSeat } from './bowSeat.ts'
 import { branchGeometry } from './treeGeometry.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
@@ -136,7 +137,7 @@ function rails(left: number, right: number, z: number, y: number, rope: boolean)
       return g
     }
     for (const h of [0.48, 0.91]) relief('delices-cords', cords, 0, y + h, z, 1, 1, 1, milk)
-    relief('delices-net', () => meshGuard(0, spans), 0, y + 0.48, z, 1, 1, 1, 0xe4dcc8)
+    relief('delices-net', () => meshGuard(spans), 0, y + 0.48, z, 1, 1, 1, 0xe4dcc8)
     return
   }
   const n = Math.round((right - left) / 2.7),
@@ -292,7 +293,7 @@ function trellis() {
 // inclined access paths. A73765X x610–1165 y1210–1315 shows a hanging
 // mesh instead on the quay side of Délices. Use the exact chords
 // of the rope and interpolate between them to anchor every strand.
-function meshGuard(rise = 0, spans?: { curve: T.QuadraticBezierCurve3; center: number }[]) {
+function meshGuard(spans?: { curve: T.QuadraticBezierCurve3; center: number }[]) {
   const v: number[] = []
   function wire(x: number, y: number, w: number, h: number, z: number, drop = 0) {
     const a = [x, y, z],
@@ -324,7 +325,6 @@ function meshGuard(rise = 0, spans?: { curve: T.QuadraticBezierCurve3; center: n
   }
   for (let i = 1; i < 34; i++) wire(i / 34 - 0.001, 0, 0.002, 0.611, 0)
   for (let i = 1; i < 13; i++) wire(0, (i * 0.611) / 13, 1, 0.005, 0.002)
-  if (rise) for (let i = 0; i < v.length; i += 3) v[i + 1] = v[i + 1] * (0.66 / 0.611) - rise * v[i]
   return wireEdges(panel(v, 'amours-net'))
 }
 
@@ -986,7 +986,52 @@ export function lightMap(side: number) {
   return new T.Matrix4().set(0, side, 0, side * 12.4, -1, 0, 0, -4.1, 0, 0, side, -lightFace, 0, 0, 0, 1)
 }
 
-function stairLights(panels: readonly (readonly number[])[]) {
+// Fit the landing into the gap between deck rows. Its top and the
+// vertical stair lights use the same metric atlas and one opaque batch.
+const landing = 0.86
+export function bowMap() {
+  return new T.Matrix4().set(1, 0, 0, -10, 0, 0, -1, -4, 0, 1, 0, -landing, 0, 0, 0, 1)
+}
+
+// The shadow in 751 near (3200,5270) fits a turned oval when projected
+// onto the deck. Its depth and purpose are unknown. Close it at the hull.
+function bowLanding(start: number, end: number, cap: boolean) {
+  const halfWidth = cap ? 1.35 : 1.33
+  const bottom = cap ? landing - 0.042 : 0.597
+  const thickness = cap ? 0.042 : landing - 0.042 - bottom
+  const edge = new T.Shape()
+  edge.moveTo(start, -halfWidth)
+  edge.lineTo(end, -halfWidth)
+  edge.lineTo(end, halfWidth)
+  edge.lineTo(start, halfWidth)
+  edge.closePath()
+  const opening = new T.Path()
+  opening.absellipse(14.9, -0.37, 0.385, 0.21, 0, 2 * Math.PI, true, (-27 * Math.PI) / 180)
+  edge.holes.push(opening)
+  const g = new T.ExtrudeGeometry(edge, { depth: thickness, bevelEnabled: false, curveSegments: 16 })
+  g.rotateX(-Math.PI / 2).translate(0, bottom, 0)
+  const { position, normal, uv } = g.attributes
+  const color = new T.Uint8BufferAttribute(position.count * 3, 3, true)
+  const point = new T.Vector3(),
+    shade = new T.Color()
+  const chart = bowMap()
+  uv.array.fill(0)
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i)
+    if (cap && normal.getY(i) > 0.99) {
+      point.applyMatrix4(chart)
+      uv.setXY(i, 0.5 + point.x / deckMap.width, 0.5 + point.y / deckMap.height)
+      shade.setHex(0xc6c1b3)
+    } else if (Math.abs(point.x - 14.9) < 0.5 && Math.abs(point.z - 0.37) < 0.5) {
+      shade.setHex(0x65594f).multiplyScalar(0.06 + (0.94 * (point.y - 0.597)) / (landing - 0.597))
+    } else shade.setHex(cap ? 0xc6c1b3 : 0x7589a2)
+    color.setXYZ(i, shade.r, shade.g, shade.b)
+  }
+  g.setAttribute('color', color)
+  return g
+}
+
+function bowSurfaces(panels: readonly (readonly number[])[], start: number, end: number) {
   const g = mergeGeometries(
     panels.map(([a, b, bottom, top]) =>
       new T.BoxGeometry(b - a - 0.048, top - bottom - 0.042, 2 * lightFace).translate(
@@ -996,7 +1041,6 @@ function stairLights(panels: readonly (readonly number[])[]) {
       ),
     ),
   )
-  g.name = 'Poiret stair lights'
   const { position, normal, uv } = g.attributes
   uv.array.fill(0) // buried ends
   const point = new T.Vector3()
@@ -1008,6 +1052,40 @@ function stairLights(panels: readonly (readonly number[])[]) {
       uv.setXY(j, 0.5 + point.x / deckMap.width, 0.5 + point.y / deckMap.height)
     }
   }
+  const color = new T.Uint8BufferAttribute(position.count * 3, 3, true)
+  const dark = new T.Color(0x252a30)
+  for (let i = 0; i < color.count; i++) color.setXYZ(i, dark.r, dark.g, dark.b)
+  g.setAttribute('color', color)
+  const surfaces = mergeGeometries([
+    g.toNonIndexed(),
+    bowLanding(start, end, false),
+    bowLanding(start, end, true),
+  ])
+  surfaces.name = 'Poiret bow'
+  return surfaces
+}
+
+// One panel for all 22 pairs of tubs. Every bar terminates inside
+// a tub or rail. Keep the four exposed faces and omit the buried ends.
+function stairGrille() {
+  const parts: T.BufferGeometry[] = []
+  function slat(x: number, y: number, z: number, run: number, slope: number, h: number, d: number) {
+    const g = new T.BoxGeometry(run * Math.hypot(1, slope), h, d)
+    g.setIndex(Array.from(g.index!.array.slice(12)))
+    parts.push(g.rotateZ(Math.atan(slope)).translate(x, y, z))
+  }
+  for (const y of [0.0215, 0.2265]) slat(0, y, 0, 0.39, 0, 0.015, 0.016)
+  for (const s of both) {
+    for (let k = -2; k <= 2; k++) {
+      const mid = k * 0.11
+      const lo = Math.max(-0.19, mid - 0.102)
+      const hi = Math.min(0.19, mid + 0.102)
+      const x = (hi + lo) / 2
+      slat(x, 0.124 + s * (x - mid), s * 0.006, hi - lo, s, 0.014, 0.013)
+    }
+  }
+  const g = mergeGeometries(parts)
+  g.name = 'Poiret stair grille'
   return g
 }
 
@@ -1019,16 +1097,17 @@ function bow() {
     steps = 11,
     end = 12.27,
     tread = (end - start) / steps,
-    landing = 0.86,
     lip = 0.048
   const level = (i: number) => 2.57 - ((i + 1) * (2.57 - landing)) / (steps + 1)
   // The uninterrupted edge at Rol x2559–3810 is set slightly inboard
   // of the standards. Nothing beyond the visible platform is assumed.
-  const front = 16.82,
-    cap = 0.042
-  box((end + front) / 2, 0.575, 0, front - end, landing - 0.575 - cap, 2.66, 0x7589a2)
-  box((end + front) / 2, landing - cap, 0, front - end, cap, 2.7, 0xc6c1b3)
+  const front = 16.82
+  box(14.9, 0.599, 0.37, 0.94, 0.005, 0.84, 0x201d1b)
   bowFittings(landing)
+  // Rol 751. Back-project the four visible feet to the raised platform.
+  // The near opening toward the stair reveals the lip under the arm.
+  relief('bow-seat', bowSeat, 13.687, landing, 0.735, 1, 1, 1, 0xffffff, -93.5)
+  relief('bow-seat', bowSeat, 13.566, landing, -0.06, 1, 1, 1, 0xffffff, 179)
   // The near rail ends at x2335 on Rol, by the bottom step on PC26.
   // Only the height, last posts and upper line resolve in the Rol view.
   for (const side of both) {
@@ -1044,7 +1123,7 @@ function bow() {
     [start + 0.12, start + 1.67, 1.49, 2.08],
     [5.18, 5.82, 0.82, 1.69],
   ] as const
-  relief('boat-lights', () => stairLights(panels), 0, 0, 0, 1, 1, 1, 0x252a30)
+  relief('boat-bow', () => bowSurfaces(panels, end, front), 0, 0, 0, 1, 1, 1, 0xffffff)
   // Cut the openings through the stair supports. Opposite reveals
   // share a solid centre. Neither photo resolves the space behind them.
   const wall = (left: number, right: number, low: number, high: number) =>
@@ -1147,27 +1226,7 @@ function bow() {
       // The two square pots on each side of the tread flank a short
       // crossed panel. Both faces are visible in A45420S and 751.
       const a = 1.21 * side
-      const screenTone = 0xb4bbc1
-      for (const edge of [0.014, 0.219]) box(x, y + edge, a, 0.39, 0.015, 0.016, screenTone)
-      for (const direction of both) {
-        const z = a + direction * 0.006
-        for (let k = -2; k <= 2; k++) {
-          const middle = k * 0.11
-          const lo = Math.max(-0.19, middle - 0.102)
-          const hi = Math.min(0.19, middle + 0.102)
-          beam(
-            x + lo,
-            y + 0.124 + direction * (lo - middle),
-            z,
-            x + hi,
-            y + 0.124 + direction * (hi - middle),
-            z,
-            0.013,
-            0.014,
-            screenTone,
-          )
-        }
-      }
+      relief('boat-grille', stairGrille, x, y, a, 1, 1, 1, 0xb4bbc1)
       for (const row of both) {
         const b = x + row * 0.3
         box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
@@ -1406,16 +1465,17 @@ export function quayBoat(p: Place) {
         // at x14.85 falls 15 cm short of the transverse guard.
         if (s > 0) box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
         relief(
-          white ? 'amours-access' : 'delices-access',
-          () => meshGuard(rise),
+          'amours-net',
+          meshGuard,
           side,
           deck + 0.25,
           2.34,
           end - 2.34,
-          1,
+          0.66 / 0.611,
           1,
           0xe4dcc8,
           90,
+          -rise,
         )
         for (const h of [0.25, 0.55, 0.91])
           beam(side, deck + h, 2.34, side, 2.27 + h, end, 0.033, 0.034, milk)

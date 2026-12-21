@@ -39,25 +39,54 @@ function paving(s: Masonry) {
     index: number[] = []
   const { rows, back, north, south, slope } = quayPlan
   const pitch = depth / back
+  // Rol 751 x2550–4325. The second break behind the coping stands
+  // 150 mm above the rough strip. Ease it into the two hidden returns.
+  const first = 8,
+    last = 18
+  const curb = (z: number) => -3.98 - 0.027 * z
+  const depthAt = (row: number) => Math.max(0, Math.min(1, (row - first) / 2, (last - row) / 2))
+  // Lap 8 mm into the lower course to close both ends.
+  s.patch(
+    last - first,
+    1,
+    (u, v) => {
+      const row = first + u * (last - first),
+        z = row * pitch
+      const height = v ? 0.022 * depthAt(row) : -0.128 * depthAt(row) - 0.008
+      return [curb(z) + slope * z, -5.958 + height, z, 0.63, 0.76]
+    },
+    true,
+  )
   for (let j = -back; j < rows; j++) {
     const count = j < 0 ? 5 : 13
     const left = j < 0 ? -2.88 : north
     const right = j < 0 ? 2.88 : south
+    const raised = j >= first && j < last
+    const offset = (j % 2) * 0.31
+    const boundary = (k: number, z: number) => {
+      if (raised && k === 1) return curb(z)
+      if (raised && k === 2) return -2.25
+      return left + ((right - left) * (k === 0 || k === count ? k : k + offset)) / count
+    }
     for (let i = 0; i < count; i++) {
-      const offset = (j % 2) * 0.31
-      const start = left + ((right - left) * (i === 0 ? 0 : i + offset)) / count
-      const end = left + ((right - left) * (i === count - 1 ? count : i + 1 + offset)) / count
       const variation = Math.cos(i * 4.7 + j * 38.9)
       const a = positions.length / 3
+      // Rol 751 x6590–7650 y5210–5655. The roadway shows short,
+      // irregular light patches, without the long joints at the water.
+      // Keep the surveyed grade, curb and vault. Soften the apron alone.
+      const road = j >= 0 && i > 0
+      const crown = road ? 0.0012 + 0.0005 * variation : 0.006 + 0.0015 * variation
       const heavy = 0.89 + 0.053 * variation
       const xz = [0, 0.008, 0.992, 1]
       for (const [v, t] of xz.entries())
         for (const [u, l] of xz.entries()) {
           const z = (j + t) * pitch
-          const x = T.MathUtils.lerp(start, end, l) + slope * Math.max(0, z)
+          const x = T.MathUtils.lerp(boundary(i, z), boundary(i + 1, z), l) + slope * Math.max(0, z)
           const edge = u === 0 || v === 0 || u === 3 || v === 3
           const grade = j >= 0 && i === 0 && u < 2 ? waterEdge(z) : 0
-          const y = -5.958 + apronLevel(z) + grade + (edge ? 0 : 0.006 + 0.0015 * variation)
+          // Crossfall back to the surveyed level before the bore approach.
+          const fall = raised && i < 2 ? depthAt(j + t) * (i === 0 ? 0.022 * l : -0.128 * (1 - l)) : 0
+          const y = -5.958 + apronLevel(z) + grade + fall + (edge ? 0 : crown)
           const wall =
             1 -
             0.66 *
@@ -72,10 +101,15 @@ function paving(s: Masonry) {
           const h = spring - y + (pi / 4) * vault
           const sky = floorExposure(-z, x, radius, h, 46.893)
           positions.push(x, y, z)
-          // Separate cuts from the same quarry, with no grain continuing
-          // across a joint. Use one metric scale for both directions.
-          uv.push(x * 0.56 + variation, z * 0.56 + Math.sin(i + j * 6.31))
-          colors.push(edge ? 0.48 : heavy, -1, base * wall * sky)
+          if (road) {
+            // Continuous mineral grain across the unresolved breaks.
+            uv.push(x * 0.87 + z * 0.29, z * 0.87 - x * 0.29)
+            const wear = 0.047 * Math.sin(2.19 * x + 1.51 * z) + 0.035 * Math.cos(1.34 * x - 2.07 * z)
+            colors.push((edge ? 0.82 : 0.88) + wear, -1, base * wall * sky)
+          } else {
+            uv.push(x * 0.56 + variation, z * 0.56 + Math.sin(i + j * 6.31))
+            colors.push(edge ? 0.48 : heavy, -1, base * wall * sky)
+          }
           if (u && v) {
             const n = a + 4 * v + u
             index.push(n - 5, n - 1, n - 4, n - 4, n - 1, n)
@@ -296,6 +330,15 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   mat.normalScale.setScalar(0.46)
   mat.color.setRGB(0.96, 0.95, 0.925)
   mat.onBeforeCompile = (shader) => {
+    // Subpixel cuts can cover an MSAA sample while the pixel centre
+    // extrapolates the bevel tip far beyond either adjoining tone.
+    const covered = (chunk: string) => chunk.replace('varying ', 'centroid varying ')
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <color_pars_vertex>', covered(T.ShaderChunk.color_pars_vertex))
+      .replace('#include <normal_pars_vertex>', covered(T.ShaderChunk.normal_pars_vertex))
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <color_pars_fragment>', covered(T.ShaderChunk.color_pars_fragment))
+      .replace('#include <normal_pars_fragment>', covered(T.ShaderChunk.normal_pars_fragment))
     shader.uniforms.landingSky = { value: landingSky }
     shader.uniforms.landingChart = {
       value: new T.Vector4(chart.x, chart.z, chart.width, -chart.height),
@@ -583,6 +626,25 @@ function landing(scene: T.Scene, stone: T.MeshStandardMaterial) {
   for (let i = 0; i < color.count; i++) color.setZ(i, color.getX(i))
   fenceMesh.scale.y = 0.87
   fenceMesh.name = 'Landing fence'
+
+  // Rol 751 x2798–2865. One squat iron mooring pin on the straight cap.
+  // Estimate the round return from the visible overhang.
+  const mooring = new Masonry()
+  mooring.turned(0, 0, 0, [
+    [0.008, 0.061, 0.1],
+    [0.024, 0.057, 0.1],
+    [0.133, 0.056, 0.12],
+    [0.14, 0.087, 0.105],
+    [0.154, 0.089, 0.13],
+    [0.165, 0.079, 0.13],
+  ])
+  mooring.add(new T.CircleGeometry(0.079, 16).rotateX(-pi / 2).translate(0, 0.165, 0), 0.13)
+  const pin = mooring.finish(root, iron)
+  pin.position.set(-8.24, 0, 0.17)
+  pin.name = 'West mooring pin'
+  const tone = pin.geometry.attributes.color
+  for (let i = 0; i < tone.count; i++) tone.setZ(i, tone.getX(i))
+
   const post = s.finish(root, stone)
   post.position.x = offset
   post.name = 'Landing bollard'

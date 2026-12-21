@@ -434,6 +434,20 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const error = Math.hypot((p.x + 1) * 4235 - x, (1 - p.y) * 3083.5 - y)
     assert.ok(error < tolerance, name + ' at ' + [x, y] + ' is ' + error.toFixed(1) + ' px away')
   }
+  contact('West mooring pin', 'Landing bollard', (p) => p.y < 0.01, 17)
+  // Rol 751. The head overhangs a dark 43 px shank on both sides.
+  for (const [y, radius] of [
+    [5512, 33],
+    [5538, 21],
+  ])
+    for (const side of [-1, 1]) {
+      for (const margin of [-6, 6]) {
+        const x = 2833 + side * (radius + margin)
+        const p = new T.Vector3(x / 4235 - 1, 1 - y / 3083.5, 0.999).unproject(camera)
+        const hit = first(camera.position, p)
+        assert.equal(hit?.object.name === 'West mooring pin', margin < 0, 'Mooring outline at ' + [x, y])
+      }
+    }
   visible('Landing bollard', [0, 2.199, 0], 5296, 4362, 40)
   // The outermost bend of each scroll returns clear of its upright.
   for (const [x, u, v] of [
@@ -479,6 +493,27 @@ export function checkAbutmentSightlines(scene, updateLamps) {
       [c, d] = lip[i]
     const dy = b + ((x - a) * (d - b)) / (c - a) - y
     assert.ok(Math.abs(dy) < 12, '751 apron at ' + x + ' misses by ' + dy.toFixed(1) + ' px')
+  }
+  // The road-side drop in 751 must remain exposed in the whole district.
+  // Probe both sides of the upper and lower edges, including the earth fill.
+  for (const [x, top, foot] of [
+    [2720, 5695, 5750],
+    [3160, 5603, 5657],
+    [3710, 5488, 5547],
+    [4150, 5395, 5447],
+    [4260, 5370, 5424],
+  ]) {
+    for (const [y, face] of [
+      [top - 13, false],
+      [top + 13, true],
+      [foot - 13, true],
+      [foot + 13, false],
+    ]) {
+      const p = new T.Vector3(x / 4235 - 1, 1 - y / 3083.5, 0.999).unproject(camera)
+      const hit = first(camera.position, p)
+      assert.equal(hit?.object.name, 'Western paving', '751 curb at ' + [x, y])
+      assert.equal(hit.face.normal.x > 0.95, face, '751 curb edge at ' + [x, y])
+    }
   }
   // The high coping used to cut off the bottom of the plinth.
   // Bracket the dark foot line on the same unshifted negative.

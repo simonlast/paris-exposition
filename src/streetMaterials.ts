@@ -11,6 +11,7 @@ import { aisleChart } from './pomoneSeats.ts'
 import { floorSky } from './renderer/floorSky.ts'
 import aisleSkyURL from './aisle-sky.png?url'
 import landingSkyURL from './landing-sky.png?url'
+import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
 import linaSkyURL from './lina-sky.png?url'
@@ -64,6 +65,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     linaSky,
     fanSky,
     deckSky,
+    silk,
     landingSky,
     aisleSky,
     banner,
@@ -84,12 +86,15 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
+    loader.loadAsync(silkURL),
     loader.loadAsync(landingSkyURL),
     loader.loadAsync(aisleSkyURL),
     loader.loadAsync(bannerURL),
     loader.loadAsync(goldURL),
     loader.loadAsync(courtURL),
   ])
+  silk.colorSpace = T.SRGBColorSpace
+  silk.anisotropy = 8
   banner.colorSpace = T.SRGBColorSpace
   banner.anisotropy = 8
   linaSky.anisotropy = fanSky.anisotropy = deckSky.anisotropy = landingSky.anisotropy = 8
@@ -315,6 +320,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     linaSky,
     fanSky,
     deckSky,
+    silk,
     landingSky,
     banner,
     pomoneGold,

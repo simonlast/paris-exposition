@@ -272,8 +272,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         quayBeds()
-        // Lower only the strip beneath the graded approach.
-        box(-47.25, -9, depth / 2, 35.5, 3.015, depth, 0xa99880)
+        // The road side of the southwest curb falls below the backing
+        // slab between 0.72 and 2.98 m from the bank. Recess this strip.
+        box(-47.25, -9, 0.25, 35.5, 3.015, 0.5, 0xa99880)
+        box(-47.25, -9, 1.9, 35.5, 2.87, 2.8, 0xa99880)
+        box(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
         box(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
         box(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
       } else {

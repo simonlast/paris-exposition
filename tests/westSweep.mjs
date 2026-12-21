@@ -7,6 +7,20 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { flightFloor } from '../src/model.ts'
 const routes = {
+  // At grazing angles, subpixel joints used to create bright specks
+  // which move with the eye but reproduce perfectly on the way back.
+  apron: [
+    [-45.18, 82.7, 1.72, 18.84, -18.11],
+    [-44.88, 82.7, 1.72, 18.84, -18.11],
+    [-44.58, 82.7, 1.72, 18.84, -18.11],
+  ],
+  bow: [
+    [-36, 46, -5.95, -10, -14],
+    [-36, 52.55, -5.95, -54, -22],
+    [-36.35, 53.65, -5.97, -90, -42],
+    [-37.94, 54.96, -5.97, 30, -28],
+    [-38.26, 53.58, -6, 94, -33],
+  ],
   west: [
     [-25.5, 42.4, -3, 90, 0],
     [-28.6, 42, -2, 121, 3],
@@ -103,7 +117,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'path.html')
   const result = await page.evaluate(
-    async ({ path, samples }) => {
+    async ({ path, samples, route }) => {
       const { world } = await import('/src/world.ts')
       const canvas = document.querySelector('canvas')
       const draw = await world(canvas)
@@ -125,6 +139,22 @@ try {
       const highlight = ink.createImageData(960, 600)
       const worst = Array(1 + (path.length - 1) / samples).fill(-1)
       const pixels = new Uint8Array(960 * 600 * 4)
+      // Shaded pavement only, clear of the foreground trees and the
+      // sunlit edge. Count isolated highlights above a 3×3 median.
+      const specks = []
+      const block = new Uint8Array(9)
+      function scanApron() {
+        let n = 0
+        for (let y = 318; y < 365; y++)
+          for (let x = 394; x < 696; x++) {
+            const p = ((599 - y) * 960 + x) * 4 + 1
+            let j = 0
+            for (const dy of [-3840, 0, 3840])
+              for (const dx of [-4, 0, 4]) block[j++] = pixels[p + dx + dy]
+            if (pixels[p] - block.sort()[4] >= 32) n++
+          }
+        specks.push(n)
+      }
       for (const backwards of [false, true]) {
         for (let j = 0; j < path.length; j++) {
           const i = backwards ? path.length - 1 - j : j
@@ -134,6 +164,7 @@ try {
           gl.readPixels(0, 0, 960, 600, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
           if (gl.getError() !== 0 || !pixels.some((c, i) => i % 4 === 1 && c > 70))
             throw Error('Missing image at ' + i)
+          if (route === 'apron') scanApron()
           if (!backwards) {
             if (i % samples === 0)
               context.drawImage(
@@ -184,19 +215,27 @@ try {
       }
       return {
         stats,
+        specks,
         errors: diff.toDataURL('image/png').split(',')[1],
         preview: spread.toDataURL('image/jpeg', 0.95).split(',')[1],
       }
     },
-    { path, samples },
+    { path, samples, route },
   )
   const out = '.test/' + route + '-roundtrip'
   mkdirSync(out, { recursive: true })
   writeFileSync(out + '/differences.png', Buffer.from(result.errors, 'base64'))
   writeFileSync(out + '/views.jpg', Buffer.from(result.preview, 'base64'))
-  writeFileSync(out + '/results.json', JSON.stringify({ path, samples, stats: result.stats }, null, 2))
+  writeFileSync(
+    out + '/results.json',
+    JSON.stringify({ path, samples, stats: result.stats, specks: result.specks }, null, 2),
+  )
   console.log('Forward and back', path.length * 2, 'frames,', result.stats.length, 'matched positions')
   console.table(result.stats.sort((a, b) => b.mean - a.mean).slice(0, 7))
+  if (route === 'apron') {
+    console.log('Isolated bright pixels', result.specks.join(' '))
+    assert.ok(result.specks.length === result.stats.length * 2 && Math.max(...result.specks) <= 3)
+  }
   assert.deepEqual(errors, [])
   // A 0.2% change at the readback size is 1,152 pixels. Track the more
   // diffuse component separately. Include isolated edge pixels in the mean.

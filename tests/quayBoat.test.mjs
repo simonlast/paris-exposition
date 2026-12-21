@@ -479,12 +479,12 @@ test('PC26 and Rol · stair lights, low guards and narrowed landing', () => {
     // The faces must land in opposite unused margins of the blue
     // deck row. A mirrored UV or a floor mapping would sample the
     // wrong side of the boat, or even the neighbouring deck.
-    const lights = scene.children.find((o) => o.geometry.name === 'Poiret stair lights')
+    const lights = scene.children.find((o) => o.geometry.name === 'Poiret bow')
     assert.equal(lights?.count, 1)
     const { position, normal, uv } = lights.geometry.attributes
     let corners = 0
     for (let i = 0; i < position.count; i++) {
-      if (normal.getZ(i) !== side) continue
+      if (position.getX(i) > 12 || normal.getZ(i) !== side) continue
       const u = side * 32 * (uv.getX(i) - 0.5)
       const v = 24 * (uv.getY(i) - 0.5)
       assert.ok(u > 12.5 && u < 14.5 && v > -10.25 && v < -6)
@@ -492,7 +492,7 @@ test('PC26 and Rol · stair lights, low guards and narrowed landing', () => {
       near(v, -4.1 - position.getX(i))
       corners++
     }
-    assert.equal(corners, 8)
+    assert.equal(corners, 12) // two triangles per pane after merging
     near(depth(3.188, 1.8), 1.348)
     // Full walkway between the stair and the rail. Test the actual deck top.
     for (const x of [3, 6, 8.8, 10, 11.9]) near(hit(x, 4, side * 1.86, -1, 0).y, 0.6)
@@ -1325,8 +1325,32 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
     const check = (body, cap) =>
       assert.ok(Math.abs(at(body).top - at(cap).bottom) < 0.0001, 'open or flashing end on boat ' + p.x)
     check(4.52, 5.12)
-    if (berth(p).blue) check(2.66, 2.7)
-    else check(4.96, 5.12)
+    if (!berth(p).blue) check(4.96, 5.12)
+    else {
+      // Inspect the actual surfaces after cutting the oval. Check both
+      // sides of the overhang along its length and project through the hole.
+      const g = scene.children.find((o) => o.geometry.name === 'Poiret bow').geometry
+      const mesh = new T.Mesh(g)
+      const ray = new T.Raycaster()
+      function first(x, y, z, dy, dz) {
+        ray.set(new T.Vector3(x, y, z), new T.Vector3(0, dy, dz))
+        return ray.intersectObject(mesh)[0]?.point
+      }
+      for (const s of [-1, 1])
+        for (let x = 12.3; x < 16.8; x += 0.23) {
+          const underside = first(x, 0.7, 1.34 * s, 1, 0)
+          assert.ok(Math.abs(underside.y - 0.818) < 1e-5)
+          for (const [dy, z] of [
+            [-0.00001, 1.33],
+            [0.00001, 1.35],
+          ]) {
+            const side = first(x, underside.y + dy, 2 * s, 0, -s)
+            assert.ok(Math.abs(side.z - z * s) < 1e-5, 'gap or overrun at edge of cap')
+          }
+          assert.ok(Math.abs(first(x, 1.2, 1.34 * s, -1, 0).y - 0.86) < 1e-5)
+        }
+      assert.equal(first(14.9, 1.2, 0.37, -1, 0), undefined, 'closed opening')
+    }
   }
 })
 
@@ -1619,4 +1643,74 @@ test('Délices · inboard lines clear the 2.27 m coping and seat in the bead', (
     .sort()
   assert.equal(ends.length, 2)
   assert.ok(ends[0] > 1.8 && ends[0] < 1.95 && ends[1] > 2.03 && ends[1] < 2.16)
+})
+
+test('Rol 751 · the low flight crosses the blue bow and clears its standards', () => {
+  const scene = new T.Scene()
+  const boats = places.filter((p) => p.kind === 'boat')
+  for (const p of boats) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  flush(scene, new T.MeshBasicMaterial())
+  scene.updateMatrixWorld()
+  const p = boats.find((p) => berth(p).blue),
+    b = berth(p)
+  const turn = (a, x, y, z) =>
+    new T.Matrix4().makeRotationY(-T.MathUtils.degToRad(a)).setPosition(x, y, z)
+  const bow = turn(p.rot, p.x, 0, p.z)
+    .multiply(turn(b.angle, b.x, waterLevel, b.z))
+    .multiply(new T.Matrix4().makeTranslation(3, 0, 0))
+  const local = bow.clone().invert()
+  const floor = (along, across) => {
+    const v = new T.Vector3(along, 0, across).applyMatrix4(bow)
+    return flightFloor(v.x, v.z)
+  }
+  const low = -6.1
+  // Enter from the river, then cross the landing. Keep the stairs
+  // and the planted margins outside the flight corridor.
+  for (let j = -90; j <= 18; j++) assert.equal(floor(15, j * 0.1), low)
+  for (let i = 125; i <= 168; i++) for (const j of [-1.8, 0, 1.8]) assert.equal(floor(i * 0.1, j), low)
+  for (const [u, v] of [
+    [12.4, 0],
+    [17, 0],
+    [13.58, -2.37],
+    [13.58, 1.9],
+    [13.25, -2.34],
+    [13.93, -2.34],
+  ])
+    assert.ok(floor(u, v) > low)
+  // Conservative prism at and above the lowest eye. Check complete
+  // faces, including the thin stripes whose shared box spans the deck.
+  const lane = (l, r, z0, z1) =>
+    new T.Box3(new T.Vector3(l, low - waterLevel, z0), new T.Vector3(r, 20, z1)).expandByScalar(0.18)
+  const zones = [
+    lane(12.48, 16.9, -1.84, 1.84),
+    lane(12.48, 13.19, -9, -1.84),
+    lane(13.97, 16.9, -9, -1.84),
+  ]
+  const touches = (b) => zones.some((z) => z.intersectsBox(b))
+  const m = new T.Matrix4(),
+    box = new T.Box3(),
+    tri = new T.Triangle()
+  let seats = 0
+  for (const o of scene.children) {
+    const g = o.geometry
+    g.computeBoundingBox()
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m)
+      m.premultiply(local)
+      box.copy(g.boundingBox).applyMatrix4(m)
+      if (g.name === 'Poiret upholstered seat') {
+        seats++
+        assert.ok(box.max.y < low - waterLevel - 0.18)
+      }
+      if (!touches(box)) continue
+      const at = (j) => g.index?.getX(j) ?? j
+      for (let j = 0; j < (g.index?.count ?? g.attributes.position.count); j += 3) {
+        tri.setFromAttributeAndIndices(g.attributes.position, at(j), at(j + 1), at(j + 2))
+        box.makeEmpty()
+        for (const q of [tri.a, tri.b, tri.c]) box.expandByPoint(q.applyMatrix4(m))
+        assert.ok(!touches(box), 'Low bow flight intersects ' + g.name)
+      }
+    }
+  }
+  assert.equal(seats, 2)
 })

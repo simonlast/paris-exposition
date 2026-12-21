@@ -82,3 +82,29 @@ test('Southwest landing · 144 vertical, 90 river-side and 28 plinth probes', ()
   scene.updateMatrixWorld()
   checkLandingJoints(scene)
 })
+
+test('The western curb leaves the coping proud and a 150 mm exposed road face', () => {
+  const scene = new T.Scene()
+  quay(scene, new T.MeshStandardMaterial(), new T.Texture())
+  scene.updateMatrixWorld()
+  const coping = scene.getObjectByName('Landing bollard')
+  const road = scene.getObjectByName('Western paving')
+  const ray = new T.Raycaster()
+  ray.layers.enableAll()
+  const down = new T.Vector3(0, -1, 0)
+  for (const x of [-9.05, -8.21, -6.32, -5.08, -4.14]) {
+    const top = (d) => {
+      ray.set(coping.parent.localToWorld(new T.Vector3(x, 0.23, d)), down)
+      const hits = ray.intersectObjects([coping, road])
+      assert.ok(hits.length > 0, 'Missing surface ' + [x, d])
+      return hits[0]
+    }
+    assert.equal(top(0.32).object.name, coping.name, x)
+    const lip = top(0.82),
+      toe = top(1.165)
+    assert.equal(lip.object.name, road.name, x)
+    assert.equal(toe.object.name, road.name, x)
+    const rise = lip.point.y - toe.point.y
+    assert.ok(rise > 0.124 && rise < 0.171, 'Exposed curb height ' + [x, rise])
+  }
+})
