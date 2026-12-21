@@ -1,4 +1,5 @@
 import { jungmann } from './jungmann.ts'
+import { dimRoom, dimSide, dimShade, dimWindow } from './dim'
 import { redfernWindow } from './redfernWindow.ts'
 import { redfern } from './redfern.ts'
 import { simultane } from './simultane.ts'
@@ -21,8 +22,7 @@ import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
 import { eastShop, eastFront, eastPane } from './eastShops.ts'
 import {
-  edgeBlade,
-  pierFoot,
+  headBand,
   delzaReturn as foldedCheek,
   pierLamp,
   cap,
@@ -42,18 +42,9 @@ import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving } from './carving'
 import { delzaFrame } from './drapery'
-import { workshop, acropoleZ } from './boutiques'
+import { workshop, acropoleZ, twinShift } from './boutiques'
 import * as T from 'three'
-import {
-  deck,
-  places,
-  redfernSite,
-  galleryAt,
-  portals,
-  westAxis,
-  westNorthCenter,
-  eastSouthCenter,
-} from './model'
+import { deck, places, landingAt, galleryAt, portals, centralAt, sideCenterAt } from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
@@ -334,7 +325,10 @@ const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 4.0), true)
 const salonCap = casting(pairedBand(5.185, 0.097, 5.02, 2.13), pairedBand(4.73, 0.115, 5.02, 2.09))
 const salonLip = casting(pairedBand(4.66, 0.128, 5.02, 2.09), pairedBand(4.38, 0.152, 5.02, 2.04))
-const salonMid = -(galleryAt(-1, 1).piers[2] + galleryAt(-1, 1).piers[3]) / 2
+const salonPiers = galleryAt(-1, 1).piers.slice(2, 4)
+const salonMid = -(salonPiers[0] + salonPiers[1]) / 2
+// The pair was drawn across 11.5 m. Fit it between the surveyed shafts.
+const salonScale = (salonPiers[1] - salonPiers[0] - 1.46) / 10.04
 const returns = both.map(returnFlutes)
 // A steep roof crosses the shop at each pair of tall piers, leaving the
 // scallops against the sky between them. Rol 100132 and A47104S.
@@ -365,6 +359,7 @@ function portalGrids() {
   }
 }
 
+const scrollBand = headBand(2.05, 3.5, 3.79, 0.36)
 function block(
   side: number,
   m: Finishes,
@@ -379,12 +374,12 @@ function block(
   const { room, text, acropole, endShop, core } = workshop(put, m)
   const wall = 0xf1e7d3
   function towerScale(z: number, i: number, inner = false) {
-    // A45530 supports a descending eastern skyline. Preserve the DELZA
-    // return and keep the last transverse eave above the existing roof.
+    // Rol 750 resolves the four northern crests at 10.09, 9.11, 8.38 and
+    // 7.49 m, stepping down like the other three runs.
     if (side > 0) {
-      if (z > 0) return ([10.2, 9.2, 8.45, 7.5, 7.25, 6.94][i] - deck(0, z)) / 9.04
-      if (i === 0 || i >= 4) return 1
-      return ([9.5, 8.9, 8.35][i - 1] - deck(0, z)) / 9.04
+      if (z > 0) return ([10.2, 9.2, 8.45, 7.5, 7.25][i] - deck(0, z)) / 9.04
+      if (i === 0) return 1
+      return ([9.11, 8.38, 7.49, 7.25][i - 1] - deck(0, z)) / 9.04
     }
     if (z < 0) return ([10.25, 9.2, 8.31, 7.41, 7.32][i] - deck(0, z)) / 9.04
     // Rol and Léon both put the river-side crest at 10.22–10.24 m.
@@ -399,17 +394,12 @@ function block(
       put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
-  function pier(byDelza = false, drop = 0) {
+  function pier(drop = 0) {
     // The first southern capital shows a longer neck above the two
     // courses in A47154. The full-width cap must remain below the crest.
     const neck = side < 0 ? 0.314 : 0
     // Wide pier between double bays. The scalloped capital wraps onto both returns.
-    if (byDelza) {
-      // The sheltered end of the lower shaft returns behind the fourth
-      // fold. Keep the upper two courses centred on their original axis.
-      put(cube, stucco, wall, 0, 6.215, -0.02, 1.48, 4.194, 1.068)
-      put(pierFoot, stucco, wall, 0, 2.04, 0, 1, 4.16, 1)
-    } else put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
+    put(cube, stucco, wall, 0, 4.136 - neck / 2, -0.02, 1.48, 8.352 - neck, 1.068)
     put(cube, stucco, wall, 0, 4.02 - neck / 2, 0.56, 1.13, 8.08 - neck, 0.21)
     for (let k = -2; k <= 2; k++) {
       put(
@@ -427,8 +417,7 @@ function block(
     put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
     put(crest, stucco, 0xc7b89d, 0, 8.953, 0.04, 1, 1, 1)
     for (const i of both) {
-      if (byDelza && i < 0) put(edgeBlade, stucco, wall, 0, 3.665, 0, 1, 7.4, 1)
-      else put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
+      put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
       pierLamp(put, m, cube, socket, bead, i, neck)
       put(cube, stucco, wall, i * 0.514, 3.158 - drop / 2, 0.684, 0.062, 6.343 - drop, 0.087)
     }
@@ -436,30 +425,37 @@ function block(
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
-    const featured = side === 1 && !outer && z === acropoleZ
+    const pair = Math.floor(index / 2)
     const river = outer && side === -1 && sign === 1
     const westInset = river && index === 3
     const westAvenue = side === -1 && !outer && sign === 1
     const eastQuay = side === 1 && outer && sign === -1
     const shop = sign > 0 ? index : index - 2
     const paired = side === -1 && !outer && (shop === 0 || shop === 1)
-    const salons = side > 0 && sign < 0 && (index === 4 || index === 5)
+    const salons = side > 0 && sign < 0 && pair === 2
     const furrierBack = salons && outer && index === 5
     const east = eastQuay && index < 2
-    // Rebate the first pair clear of the two shafts while the verified
-    // DELZA portal stays fixed. Two independent opposite glass views
-    // put the next opening about half a metre south of its nominal centre.
     const southEast = side > 0 && sign > 0
+    // Maciet 309-20-39 shows L'Acropole and Alexandre side by side between
+    // two shafts, with equal openings and equal casts. Each stands closer
+    // to its shaft than to its neighbour.
+    const twin = southEast && !outer && index < 2
+    const featured = twin && index === 0
     let shift = westAvenue ? shopShift(index) : 0
     if (river) shift = quayShift(index)
-    if (southEast && index < 2) shift = index === 0 ? 0.16 : -0.16
+    if (twin) shift = index === 0 ? acropoleZ - z : -twinShift
+    // Two independent opposite glass views put the Herbst opening about
+    // half a metre south of its nominal centre.
     if (southEast && !outer && index === 2) shift = herbstZ - z
-    const offset = (dir * shift * 5.75) / width
+    // Both fronts were measured in metres. Keep them full size and take
+    // up the bay in the jambs.
+    const fit = twin ? 1 : width / 5.75
+    const offset = (dir * shift) / fit
+    const reveal = width / 2 / fit - 2.875
     const x = side * 11.25 + dir * 2.75
-    const pair = Math.floor(index / 2)
     // Match the existing two cast cuts. Drop the third SE field
     // 9 cm farther to clear the gable without lowering its bottom.
-    const section = side < 0 ? pair + 1 : sign > 0 ? pair : 0
+    const section = side < 0 ? pair + 1 : sign > 0 || pair === 2 ? pair : 0
     const { fall, shape } = fields[side > 0 && section === 2 ? 4 : section]
     const place = (offset = 0) =>
       at(x + (east ? eastFront : 0), deck(0, z) + offset, z, (dir * Math.PI) / 2, width / 5.75)
@@ -467,7 +463,7 @@ function block(
     const depth = 0.74 + (east ? eastFront : 0)
     if (salons && !outer) {
       if (index !== 5) return
-      at(x, deck(0, salonMid), salonMid, -Math.PI / 2)
+      at(x, deck(0, salonMid), salonMid, -Math.PI / 2, salonScale)
       put(salonWall, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
       put(salonCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(salonLip, stucco, 0xe5dcca, 0, 0, -0.068, 1, 1, 0.354)
@@ -512,7 +508,8 @@ function block(
       put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
       lights(2.74, 5.916, 0.691, 13)
     }
-    place()
+    if (twin) at(x, deck(0, z), z, (dir * Math.PI) / 2)
+    else place()
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
     if (section < 3) {
@@ -559,9 +556,9 @@ function block(
     }
     // In A47154 the near awning sits off centre in its bay.
     // Carry the complete shop opening and take up the change in the jambs.
-    if (shift) at(x, deck(0, z), z + shift, (dir * Math.PI) / 2, width / 5.75)
+    if (shift) at(x, deck(0, featured ? acropoleZ : z), z + shift, (dir * Math.PI) / 2, fit)
     for (const i of both) {
-      const extra = i * offset
+      const extra = i * offset + reveal
       // In each pair the two inner returns meet half a station from
       // centre. Keep the aperture edges and the outer pier rebates fixed.
       const shared = i * dir * sign === (index % 2 ? 1 : -1)
@@ -623,18 +620,18 @@ function block(
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
     if (side === -1 && !outer && sign === -1 && index === 4) shade(put, m, cube, socket, 'opposite')
   }
-  // The southern portal begins just above its impost. Tie the two short
+  // The side portals begin just above their impost. Tie the two short
   // returns to the same absolute level despite the changing footway height.
   function broadReturn(z: number) {
     const p = portals.south
-    const center = side < 0 && z < 0 ? westNorthCenter : side > 0 && z > 0 ? eastSouthCenter : p.center
+    const center = sideCenterAt(z, side)
     const adjacent = Math.abs(Math.abs(z - center) - p.half) < 0.001
     const projection = adjacent && side < 0 ? p.westProjection : 0
     const height = adjacent ? (p.impost + deck(0, center) - deck(0, z)) / 4.17 : 1
     return { projection, height }
   }
-  // The bank end of plot 40 has three scallops. Reuse the last low
-  // section of the row, with the lip lowered to the shop's own header.
+  // The bank ends of plots 39 and 40 have three scallops. Reuse the last
+  // low section of the row, with the lip lowered to the shop's own header.
   function lowField(width: number, sill: number) {
     const scale = width / 5.75,
       lift = sill - (3.766 + fields[3].fall) * 0.925
@@ -643,7 +640,7 @@ function block(
     put(lip, stucco, 0xe5dcca, 0, lift, -0.064, scale, 0.925, 0.294)
   }
   function landing() {
-    const { x, z, half, opening, sideEnd } = redfernSite
+    const { x, z, half, opening, sideEnd } = landingAt(side)
     const d = z - sideEnd
     at(x, deck(0, z), z, 0)
     lowField(opening + 0.02, 3.39)
@@ -662,6 +659,12 @@ function block(
       put(scroll, m.relief, wall, mid, 3.766, 0.046, 1.155, 3.04, 1)
     }
     put(cube, stucco, wall, 0, 3.88, -1.52, opening + 0.01, 0.94, 1.19)
+    put(scrollBand, m.relief, wall, 0, 0, 0.002, 1, 1, 1)
+    if (side > 0) {
+      dimWindow(put, m, cube, plane)
+      dimShade(put, m, cube, socket)
+      return
+    }
     redfernWindow(put, m, cube, plane)
     redfern(put, m, cube, socket)
   }
@@ -735,43 +738,44 @@ function block(
     const { edges, piers } = galleryAt(p.z, p.x)
     const a = edges[long ? 0 : 2],
       e = edges[long ? 1 : 3]
-    // At the short southern block the fluted returns reach the pier.
-    // Keep the glass on the north block out of the grooves in the stone.
-    const terminal = (side < 0 || s > 0) && !long
+    // On the four short blocks the fluted returns reach the pier.
+    const terminal = !long
     const lastSouth = terminal && s > 0
-    const lastShop = lastSouth && side > 0
-    const plot40 = lastSouth && side < 0
+    const site = landingAt(side)
     // Seat the projecting coping inside the final shaft. Shift only the
     // river side, extending the cross-roof to keep the same bearing.
     const shoulder = lastSouth && side < 0 ? 0.16 : 0
-    const returnLength = !long && (s > 0 || terminal) ? 3 : 2.862
+    // The eastern row stands 3.83 m back from its central passage.
+    const eastCentre = side > 0 && long
+    const returnLength = terminal ? 3 : 2.862
     const y = deck(0, p.z)
-    at(p.x, y, p.z, 0, 1, side < 0 || s > 0 ? 0.82 : 1)
-    // The Maciet skyline is clear between the piers. Step the flat
-    // roof down on the avenue side, retaining the river eave.
+    at(p.x, y, p.z, 0, 1, side < 0 || s > 0 || terminal ? 0.82 : 1)
+    // The Maciet skyline is clear between the piers, and Rol 750 carries
+    // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     core(
       p,
       wall,
       side > 0 && long
         ? s < 0
-          ? [[-41.01, 2.15]]
+          ? [[-(piers[2] + 3 * piers[3]) / 4, 1.94]]
           : [
               [herbstZ, 1.32],
               [dumasZ, 1.6],
             ]
         : side < 0 && long && s < 0
           ? [[-(piers[2] + 3 * piers[3]) / 4, 1.68]]
-          : undefined,
+          : side > 0 && lastSouth
+            ? [[dimRoom.z, dimRoom.half]]
+            : undefined,
+      stepAt,
     )
     const halfRoof = (p.d - (lastSouth ? 0.72 : 3.75)) / 2
     const start = stepAt ?? -halfRoof
     if (stepAt !== undefined) {
-      // Return into the core, 93 cm from the gallery axis.
-      put(cube, stucco, 0xc1b7a5, -1.694, 4.488, (stepAt - halfRoof) / 2, 1.528, 0.42, halfRoof + stepAt)
-      put(cube, stucco, 0xc1b7a5, 0.764, 5.558, (stepAt - halfRoof) / 2, 3.388, 0.42, halfRoof + stepAt)
+      put(cube, stucco, 0xc1b7a5, 0, 4.488, (stepAt - halfRoof) / 2, 4.916, 0.42, halfRoof + stepAt)
     }
-    const roofEnd = plot40 ? redfernSite.sideEnd - p.z + 0.12 : halfRoof
+    const roofEnd = lastSouth ? site.sideEnd - p.z + 0.12 : halfRoof
     put(cube, stucco, 0xc1b7a5, 0, 5.558, (start + roofEnd) / 2, 4.916, 0.42, roofEnd - start)
     // The eave spans 4.46 m into the two pier returns. Keep it behind the stone face.
     for (const [i, station] of piers.entries()) {
@@ -798,36 +802,35 @@ function block(
         for (let j = 0; j <= 3; j++) {
           const z = s * piers[j]
           at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j, dir !== side))
-          pier(side === 1 && dir === 1 && s < 0 && j === 0)
-        }
-      } else if (lastShop) {
-        // Rol 750, x2340–2580. A single low scallop over a glazed
-        // opening lies between two shafts after the southern passage.
-        bay((piers[4] + piers[5]) / 2, dir, 6, s, piers[5] - piers[4])
-        for (const j of [4, 5]) {
-          const z = piers[j]
-          at(x, deck(0, z), z, (dir * Math.PI) / 2, 1, towerScale(z, j))
           pier()
         }
       } else {
         at(x, y, p.z, (dir * Math.PI) / 2)
-        if (plot40) {
-          const { sideStart, sideEnd } = redfernSite
+        if (lastSouth) {
+          // Rol 750, x2340–2580, and A73764X. A single low scallop over a
+          // glazed opening on each side, after the southern passage.
+          const { sideStart, sideEnd } = site
           const width = sideEnd - sideStart
           at(x, deck(0, sideStart), (sideStart + sideEnd) / 2, (dir * Math.PI) / 2)
           lowField(width + 0.04, 3.31)
-          room(width, 3.31, dir === 1 ? 0xb6a08a : 0x776756)
-          put(cube, stucco, 0xc4b9a7, 0, 0.072, -0.76, width, 0.271, 1.618)
-          redfernSide(put, m, cube, dir)
-          put(plane, dir === 1 ? glass : m.secondaryGlass, 0xffffff, 0, 1.747, -0.024, width, 3.101, 1)
-          // Close the heel of the taller east cheek behind the display.
-          if (dir === 1) {
+          if (side > 0) {
+            dimSide(put, m, cube, plane, dir, width)
+            // Close the wall over the glazed cheek of the front room.
             at(p.x, 0, sideEnd, 0)
-            put(cube, stucco, wall, 0, 2.237, 0.189, 5.5, 4.524, 0.385)
+            put(cube, stucco, wall, 0, 4.2, 0.189, 5.5, 0.9, 0.385)
+          } else {
+            room(width, 3.31, dir === 1 ? 0xb6a08a : 0x776756)
+            put(cube, stucco, 0xc4b9a7, 0, 0.072, -0.76, width, 0.271, 1.618)
+            redfernSide(put, m, cube, dir)
+            put(plane, dir === 1 ? glass : m.secondaryGlass, 0xffffff, 0, 1.747, -0.024, width, 3.101, 1)
+            // Close the heel of the taller east cheek behind the display.
+            if (dir === 1) {
+              at(p.x, 0, sideEnd, 0)
+              put(cube, stucco, wall, 0, 2.237, 0.189, 5.5, 4.524, 0.385)
+            }
           }
         } else {
-          const lintel = terminal ? 1.34 : 2.46
-          put(cube, stucco, wall, 0, 3.771 + lintel / 2, -0.44, p.d, lintel, 0.84)
+          put(cube, stucco, wall, 0, 4.441, -0.44, p.d, 1.34, 0.84)
           const opening = p.d - 2 * returnLength
           if (opening > 1.48) {
             put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
@@ -852,20 +855,25 @@ function block(
         }
         // Both river photographs put the outer S5 relief below the
         // standard register. Retain the cast's size and extend the flutes.
-        pier(false, lastSouth && side < 0 && dir < 0 ? 0.88 : 0)
+        pier(lastSouth && side < 0 && dir < 0 ? 0.88 : 0)
       }
       for (const k of both) {
-        if (plot40 && k > 0) continue
+        if (lastSouth && k > 0) continue
         const z = s * (k < 0 ? a : e),
           Y = deck(0, z)
         const { projection, height } = broadReturn(z)
         const lip = dir < 0 ? projection : 0
         at(x - lip, Y, z, (dir * Math.PI) / 2, 1, height)
         const step = k * s * dir
-        const delzaReturn = side === 1 && long && s < 0 && k < 0
+        const delzaReturn = eastCentre && s < 0 && k < 0
         // At the southwest end the pier divides two solid unequal cheeks.
         // Terminate the infill inside the 1.48 m shaft, leaving both ends fixed.
-        const run = lastSouth ? Math.abs(z - piers[lastShop && k > 0 ? 5 : 4]) - 0.69 : returnLength
+        const central = long && k < 0
+        const run = lastSouth
+          ? Math.abs(z - piers[4]) - 0.69
+          : eastCentre && central
+            ? piers[0] - edges[0] - 0.69
+            : returnLength
         // Stop the side wall behind the rearmost surface of the carving.
         const linaEnd = side === -1 && long && s > 0 && k < 0
         const linaReturn = linaEnd && dir === 1
@@ -903,8 +911,10 @@ function block(
           )
         } else if (delzaReturn && dir === 1) {
           put(foldedCheek, stucco, wall, 0, 2.293, 0, 1, 3.652, 1)
+          // A plain round closes the return against the first shaft.
+          put(column, stucco, wall, run - 0.17, 2.21, -0.049, 0.169, 3.81, 0.116)
         } else
-          for (let j = 0; j < 8 && j * 0.33 < run; j++)
+          for (let j = 0; j < 10 && j * 0.33 + 0.1 < run; j++)
             put(
               column,
               stucco,
@@ -916,33 +926,28 @@ function block(
               3.81,
               0.116,
             )
-        // The outer short return has no portal vault above its moulding.
-        if (lastShop && k > 0) put(cube, stucco, wall, (step * run) / 2, 4.441, -0.44, run, 1.34, 0.84)
-        const base = lastSouth ? run + 0.02 : 2.714
+        const reaches = lastSouth || (eastCentre && central)
+        const base = reaches ? run + 0.02 : 2.714
         put(cube, stucco, 0xe5ddc8, step * (base / 2 - 0.009), 0.32, -0.078, base, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
-        const moulding = lastSouth ? run + 0.04 : !long && (s > 0 || terminal) && k < 0 ? 3.12 : 2.802
+        const moulding = reaches ? run + 0.04 : terminal && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
     end(s * a, -s, long && a < 10)
-    if (plot40) landing()
+    if (lastSouth) landing()
     else end(s * e, s, false)
   }
   const { overhead, plain, floral } = m.centralSoffit
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
-  for (const station of Object.values(portals)) {
-    const nw = side < 0 && station === portals.north
-    const opening = nw ? portals.south : station
+  const { opening: middle, axis } = centralAt(side)
+  for (const [opening, center] of [
+    [middle, axis],
+    [portals.south, sideCenterAt(-1, side)],
+    [portals.south, sideCenterAt(1, side)],
+  ] as const) {
     const { half, flat, high, spring: low, impost } = opening
-    const center = nw
-      ? westNorthCenter
-      : opening === portals.central && side < 0
-        ? westAxis
-        : station === portals.south && side > 0
-          ? eastSouthCenter
-          : opening.center
     const projection = side < 0 ? opening.westProjection : 0
     const profile = (d: number) => arcProfile(opening, d)
     const y = deck(0, center),
@@ -962,8 +967,8 @@ function block(
     // the southern peak. Preserve the raised coping on each face. The
     // central roof meets the height of the dip in the top moulding.
     const depth = 5.5 + projection
-    const terminal = side < 0 && station === portals.south
-    const recessed = terminal || (side < 0 && station === portals.central)
+    const terminal = side < 0 && center > 40
+    const recessed = terminal || (side < 0 && opening === middle)
     const stop = terminal ? galleryAt(center, side).piers[4] - 0.8 : Infinity
     const roof = recessed
       ? face.map((p) => new T.Vector2(p.x, Math.min(terminal ? 6.28 : 9.815, p.y - 0.08)))
@@ -1023,7 +1028,7 @@ function block(
         depth: number,
         trim = false,
       ) => {
-        const central = opening === portals.central
+        const central = opening === middle
         const paint = (col + row) % 2 === 0
         const fieldFinish = central ? plain : stone
         const artFinish = central ? floral : m.soffitPaint
@@ -1043,7 +1048,7 @@ function block(
           paint ? face : cube,
         )
       }
-      if (opening === portals.central) {
+      if (opening === middle) {
         const pitch = 1.31
         const slope = j !== 1
         const u = (s: number) => (j === 2 ? 1 - s / length : s / length)
@@ -1129,9 +1134,7 @@ function block(
         put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + opening.center + ':' + j, () =>
-          folding(archRelief(opening, rim, j), 'xy'),
-        )
+        const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
         b.panelAt(face, m.fold, wall, 0, 0, 0)
       }
     }

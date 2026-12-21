@@ -31,8 +31,18 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
-import { deck, deckSlope, groundHeight, westAxis, galleryAt, redfernSite } from './model'
+import {
+  deck,
+  deckSlope,
+  groundHeight,
+  westAxis,
+  galleryAt,
+  eastAxis,
+  eastCentral,
+  redfernSite,
+} from './model'
 import { delzaFrame } from './drapery'
+import { acropoleZ } from './boutiques'
 import { pomoneReceiver } from './walkProbes.ts'
 
 // Direct sun returned from paving through the sides of the central portal.
@@ -389,6 +399,8 @@ export async function streetMaterials(
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
   const west = galleryAt(-1, -1).edges
+  const delzaWall = eastAxis - eastCentral.half,
+    tetardWall = eastAxis + eastCentral.half
   const glass = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
@@ -396,7 +408,7 @@ export async function streetMaterials(
       fade: true,
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
-    acropole: showcase(8.18, -24.125, { exposure: 1.38, folded: smudge }),
+    acropole: showcase(8.18, acropoleZ, { exposure: 1.38, folded: smudge }),
     jungmann: showcase(-11.25, -west[1] - 0.095, {
       exposure: 0.84,
       folded: smudge,
@@ -418,10 +430,10 @@ export async function streetMaterials(
       passage: { height: 1.3, opposite: -edges[2] },
     }),
     dumas: showcase(8.18, 25.8, { exposure: 1.1, folded: smudge, fade: true }),
-    delza: showcase(11.25, -6.69, { exposure: 0.43, imperfections: smudge }),
+    delza: showcase(11.25, delzaWall + 0.06, { exposure: 0.43, imperfections: smudge }),
     transom: crossGlass(smudge, {
       x: 11.25,
-      y: deck(11.25, -6.75) + delzaFrame.centre,
+      y: deck(11.25, delzaWall) + delzaFrame.centre,
       z: delzaFrame.z + delzaFrame.pane,
       width: delzaFrame.width,
       height: delzaFrame.height,
@@ -431,8 +443,8 @@ export async function streetMaterials(
     }),
     tetard: crossGlass(smudge, {
       x: 11.25,
-      y: deck(11.25, 6.75) + (tetardDoor.h + tetardDoor.sill) / 2,
-      z: 6.75 - tetardDoor.rear,
+      y: deck(11.25, tetardWall) + (tetardDoor.h + tetardDoor.sill) / 2,
+      z: tetardWall - tetardDoor.rear,
       width: tetardDoor.half * 2,
       height: tetardDoor.h - tetardDoor.sill,
       facing: -1,

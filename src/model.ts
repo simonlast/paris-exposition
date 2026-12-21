@@ -29,26 +29,32 @@ export { portals }
 // Eye above the local walking surface. Bookmarks and photographic lenses own their heights.
 export const walkingEye = 1.62
 
-// Longitudinal distances from midspan. Keep the first pair of bays fixed
-// by the shop plates. Share any length correction across the other two pairs.
-function gallery({ center, half }: typeof portals.south) {
-  const near = Math.abs(center) - half,
-    far = Math.abs(center) + half
-  const edges = [portals.central.half, near, far, 61.5]
-  const first = edges[0] + 3,
-    second = first + 11.5,
-    last = near - 3
-  const piers = [first, second, (second + last) / 2, last, (far + edges[3]) / 2]
-  return { edges, piers }
+// The eastern row is a mirror image of itself about eastAxis, 2.05 m north of
+// midspan. The April views of Rol 750 put both halves on one interval of
+// 10.4 m between tall shafts. See research/bridge-survey/symmetry.md.
+// All distances below are measured from midspan and stay positive.
+export const eastAxis = -2.05
+const eastPitch = 10.4
+// A45530 and Plan V agree on a narrower central passage in this row.
+export const eastCentral = { ...portals.central, half: 5.82, flat: 2.431, crown: 2.03, reach: 3.12 }
+const eastFirst = 9.65
+const eastRow = (sign: number) => [0, 1, 2, 3].map((i) => sign * eastAxis + eastFirst + i * eastPitch)
+// Mirror of eastSouthCenter. The passage repeats the other three openings.
+export const eastNorthCenter = -49.9
+const eastNorth = {
+  edges: [
+    eastCentral.half - eastAxis,
+    -eastNorthCenter - portals.south.half,
+    -eastNorthCenter + portals.south.half,
+    64.1,
+  ],
+  piers: [...eastRow(-1), 56.6],
 }
-const north = gallery(portals.north),
-  south = gallery(portals.south)
 
 // Rol 751 × A73764X locate the west opening independently of the
 // DELZA end on the other row. Distances remain positive away from midspan.
 export const westAxis = 2.27
 // The northwestern lip and soffit in Rol 751 repeat the broad southern section.
-// The eastern opening keeps the earlier hypothesis until independently measured.
 export const westNorthCenter = -44.92
 const westNorth = {
   edges: [
@@ -76,25 +82,43 @@ export const redfernSite = {
   sideEnd: 62.35,
 }
 const westSouth = {
-  edges: [portals.central.half + westAxis, ...south.edges.slice(1, 3), redfernSite.z],
+  edges: [
+    portals.central.half + westAxis,
+    portals.south.center - portals.south.half,
+    portals.south.center + portals.south.half,
+    redfernSite.z,
+  ],
   piers: [12.25, 22.61, 32.81, 43.01, 56.56],
 }
-// Rol 750 constrains the southeast row independently of DELZA.
-// Keep the middle return until the eastern central passage is resected.
+// Plan V, plot 39. The counterpart of Redfern has the same two corner
+// piers and 5.5 m opening. A.P. 27 shows both fronts together.
+export const dimSite: typeof redfernSite = {
+  x: 11.4,
+  z: 60,
+  half: 4.57,
+  opening: 5.5,
+  sideStart: 53.24,
+  sideEnd: 57.8,
+}
+export const landingAt = (x: number) => (x < 0 ? redfernSite : dimSite)
 export const eastSouthCenter = 45.8
 const eastSouth = {
   edges: [
-    portals.central.half,
+    eastCentral.half + eastAxis,
     eastSouthCenter - portals.south.half,
     eastSouthCenter + portals.south.half,
-    61.5,
+    dimSite.z,
   ],
-  piers: [9.75, 18, 28.4, 38.8, 53, 59],
+  piers: [...eastRow(1), 52.5],
 }
 export function galleryAt(z: number, x: number) {
   if (x < 0) return z < 0 ? westNorth : westSouth
-  return z < 0 ? north : eastSouth
+  return z < 0 ? eastNorth : eastSouth
 }
+export const centralAt = (x: number) =>
+  x < 0 ? { opening: portals.central, axis: westAxis } : { opening: eastCentral, axis: eastAxis }
+export const sideCenterAt = (z: number, x: number) =>
+  x < 0 ? (z < 0 ? westNorthCenter : portals.south.center) : z < 0 ? eastNorthCenter : eastSouthCenter
 
 // 696 and A46137S constrain the extent of the crowns against the clock.
 // Trunk centres and species are inferred, not individually surveyed.
@@ -608,11 +632,8 @@ export function walkable(x: number, z: number) {
   // returns. Keep the same body clearance as at the ends of this run.
   if (x > 14 && x < 15.1 && z < -piers[0] && z > -piers[1]) return false
   if (z > 72 && z < 113 && lambertPosts.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.21)) return false
-  if (
-    z > redfernSite.sideEnd - 0.5 &&
-    z < redfernSite.z + 0.58 &&
-    Math.abs(x - redfernSite.x) < redfernSite.half + 0.52
-  )
+  const corner = landingAt(x)
+  if (z > corner.sideEnd - 0.5 && z < corner.z + 0.58 && Math.abs(x - corner.x) < corner.half + 0.52)
     return false
   const dx = Math.abs(ax - 11.25)
   if (dx < 3.63 && edges.some((edge) => Math.abs(az - edge) < 0.8)) return false
@@ -750,7 +771,7 @@ export const stops = [
     'A47195',
     'L’Acropole’s three projecting display cases alternate with two recessed doors. The glass panels use motifs from Auguste Léon’s October photograph. The relief and lettering are modeled in depth. Case contents and colours are estimates. Unsigned displays around the bridge use period examples where the tenant or merchandise is unknown.',
     3,
-    -25.4,
+    9.075,
     walkingEye,
     104,
     13,

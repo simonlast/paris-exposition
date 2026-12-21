@@ -1,11 +1,13 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
+import { galleryAt } from './model.ts'
 
 // A45530. Coordinates in metres in the local frame of the DELZA mounting rail.
 // Both curves were traced independently. The plate resolves broad folds and a
 // short puckered section at the nadir. The cross-sections are an interpretation.
 // Shared dimensions for the opening and the reflective upper pane.
-export const delzaFrame = { width: 3.18, z: -7.18, mount: -0.152, pane: 0.085, centre: 3.2, height: 1.6 }
+// The front stands 43 cm behind the plane of the return.
+export const delzaFrame = { width: 3.18, z: -galleryAt(-1, 1).edges[0] - 0.43, mount: -0.152, pane: 0.085, centre: 3.2, height: 1.6 }
 type Knot = [number, number, number]
 const paths: Knot[][] = [
   [
