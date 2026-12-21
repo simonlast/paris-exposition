@@ -20,6 +20,14 @@ export const basin = {
   leg: 1.69,
   thick: 0.32,
 }
+const back = garden.reach - 0.75
+// Walking height on the raised court: a ramp through the middle of the treads.
+export function terraceHeight(x: number, z: number) {
+  const u = Math.abs(x - axis),
+    v = Math.abs(z - garden.z)
+  if (u > 1.5 * garden.pitch || v > back + 1.33) return 0
+  return garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
+}
 const rad = Math.PI / 180
 const arches = [0, 1, 2, 3].map((i) => (i < 2 ? 1 : -1) * basin.arch + (i % 2) * 180)
 
@@ -37,9 +45,19 @@ for (let k = 0; k < 40; k++) {
   })
 }
 export const solids: Record<string, Solid[]> = {
-  // The raised court has no walking height yet, so the whole platform is closed.
   '37a': [
-    { x: 0, z: 0, w: 2 * (1.5 * garden.pitch + garden.plinth), d: 2 * (garden.reach + garden.foot) },
+    ...urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot })),
+    ...[-1, 1].flatMap((s): Solid[] => [
+      // Open ends of the platform, then the lamp posts, hedges and corner piers.
+      { x: s * 1.5 * garden.pitch, z: 0, w: 0.3, d: 2 * back },
+      ...[-1, 1].flatMap((v) => [
+        { x: s * 1.05, z: v * 4, w: 0.56, d: 0.9 },
+        { x: s * 3.9, z: v * 4, w: 5.1, d: 0.6 },
+        { x: s * 7.4, z: v * 4, w: 0.9, d: 0.9 },
+        { x: s * 3.4, z: v * 1.95, w: 4.2, d: 2.2 },
+      ]),
+    ]),
+    { x: 0, z: 0, r: 1.25 },
   ],
   '37b': [{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall],
   '18': [

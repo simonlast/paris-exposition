@@ -525,44 +525,6 @@ function pot(x: number, y: number, z: number, plant: string, scale = 0.86) {
   leaves(plant, x, y + 0.46 * scale, z, Math.min(scale, 1.1), x * 90)
 }
 
-// Covered gallery behind the garden, with an open centre bay.
-function gallery() {
-  const x = -33.2
-  const marble = 0xd5d3ca
-  for (const s of [-1, 1]) {
-    const from = 2.9,
-      to = 11.4,
-      mid = cz + (s * (from + to)) / 2,
-      run = to - from
-    box(x - 2.6, 0, mid, 0.2, 3.6, run, 0x9a6f50)
-    box(x - 1.2, 3.35, mid, 3, 0.12, run, 0xd9d4c5)
-    box(x - 0.2, 4.02, mid, 0.3, 0.62, run, 0xe6e0d1)
-    for (let z = from + 0.4; z < to; z += 1.18) {
-      box(x + 0.02, 3.94, cz + s * z, 0.3, 0.1, 0.32, 0xece7da)
-      leaves('trail', x - 0.1, 4.63, cz + s * z, 1.2, 90)
-    }
-    // Red tile eave with rolled edges over a pierced iron frieze.
-    for (let z = from; z < to; z += 0.2)
-      box(x + 0.32, 3.62, cz + s * z, 0.85, 0.05, 0.13, 0x9b4632, 0, 0, -0.28)
-    box(x + 0.3, 3.56, mid, 0.85, 0.05, run, 0x6d2d21, 0, 0, -0.28)
-    for (const y of [3.18, 3.36]) box(x + 0.06, y, mid, 0.05, 0.03, run, 0x23282b)
-    for (let z = from; z < to; z += 0.21) {
-      box(x + 0.06, 3.19, cz + s * z, 0.03, 0.22, 0.03, 0x23282b, 0, 0.6)
-      box(x + 0.06, 3.19, cz + s * z, 0.03, 0.22, 0.03, 0x23282b, 0, -0.6)
-    }
-    for (const z of [from + 0.2, from + 2.95, from + 5.7, to - 0.2]) {
-      box(x, 0, cz + s * z, 0.26, 3.2, 0.26, marble)
-      for (const y of [0.55, 1.75, 2.45]) box(x, y, cz + s * z, 0.27, 0.03, 0.27, 0x30383b)
-      box(x, 3.1, cz + s * z, 0.34, 0.09, 0.34, 0xe8e4d8)
-    }
-    for (const z of [from + 1.6, from + 4.3, from + 7]) {
-      backedPane(x - 2.47, 0.3, cz + s * z, 0.05, 2.1, 1.7, 0x42505a)
-      box(x - 2.46, 2.45, cz + s * z, 0.06, 0.5, 1.9, 0xbdb7a4)
-      for (let i = -2; i <= 2; i++) box(x - 2.42, 0.3, cz + s * z + i * 0.42, 0.05, 2.65, 0.04, 0x2a3134)
-    }
-  }
-}
-
 // Lawn outline on the east side, as x and distance from the axis. The kerb
 // follows the round path about the centre basin.
 const edge: [number, number][] = [
@@ -832,5 +794,4 @@ export function vacherot() {
       for (const v of [2.2, 11.65]) leaves('edging', u, 0, cz + s * v, 1, 0)
   }
   drum(cx, 0.02, cz, 0.3, 0.1, concrete, 8)
-  gallery()
 }

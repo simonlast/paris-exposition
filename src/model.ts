@@ -23,6 +23,8 @@ import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
+import { courtHeight } from './south/courtSites.ts'
+import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 export { portals }
@@ -308,6 +310,8 @@ export function groundHeight(x: number, z: number) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - 40.9, z - 228.89))
     if (platform > 0) return platform
   }
+  if (z > 508) return courtHeight(x, z)
+  if (z > 250 && z < 280) return terraceHeight(x, z)
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
