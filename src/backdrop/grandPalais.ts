@@ -75,8 +75,7 @@ function vault(m: Mass, half: number) {
       m.face(a, d, c, b)
       along += length
       if (i > 2 && k % arc === 3)
-        for (const j of [0, 1])
-          m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.3, rib)
+        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.3, rib)
     }
     run += rise
   }

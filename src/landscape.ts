@@ -2,6 +2,7 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { quayRoadTrees } from './backdrop/greenery.ts'
 import { concorde, bend } from './concorde.ts'
 import { cone, flowerBed } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -486,9 +487,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     rnd()
     skipCity(26)
   }
-  backdrop(scene)
+  backdrop(scene, leaves)
   concorde()
-  trees.push(upstreamCrown, ...clockGrove)
+  trees.push(upstreamCrown, ...clockGrove, ...quayRoadTrees)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))

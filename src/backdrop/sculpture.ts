@@ -9,7 +9,11 @@ export type Skin = { position: number[]; normal: number[]; index: number[] }
 export function pose(limbs: Limb[], m: T.Matrix4): Limb[] {
   const scale = m.getMaxScaleOnAxis(),
     v = new T.Vector3()
-  const move = (p: T.Vector3Tuple) => v.set(...p).applyMatrix4(m).toArray() as T.Vector3Tuple
+  const move = (p: T.Vector3Tuple) =>
+    v
+      .set(...p)
+      .applyMatrix4(m)
+      .toArray() as T.Vector3Tuple
   return limbs.map(([a, b, r, s]) => [move(a), move(b), r * scale, s * scale])
 }
 
@@ -105,9 +109,7 @@ export function place(m: Mass, s: Skin, color: number, finish: Finish) {
   const { position: p, normal: n } = s
   const ids: number[] = []
   for (let i = 0; i < p.length; i += 3)
-    ids.push(
-      m.vertex(p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2], p[i], p[i + 1], color, finish),
-    )
+    ids.push(m.vertex(p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2], p[i], p[i + 1], color, finish))
   for (let i = 0; i < s.index.length; i += 3)
     m.triangle(ids[s.index[i]], ids[s.index[i + 1]], ids[s.index[i + 2]])
 }
@@ -191,12 +193,7 @@ export const chariot = () =>
   once('chariot', () => {
     const e = new T.Euler(),
       q = new T.Quaternion()
-    const put = (
-      limbs: Limb[],
-      at: T.Vector3Tuple,
-      turn: T.Vector3Tuple,
-      size: number,
-    ) =>
+    const put = (limbs: Limb[], at: T.Vector3Tuple, turn: T.Vector3Tuple, size: number) =>
       pose(
         limbs,
         new T.Matrix4().compose(
