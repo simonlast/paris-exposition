@@ -23,12 +23,21 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
-### M63 · Next studies
+### M64 · Next studies
 
-- [ ] Q02, Q06, I01–03. Check the depth of each dark opening in PC26 and Rol. Test a recessed construction from the side passages and keep the April and June evidence separate. Continue the far-bank hull inventory.
-- [ ] A01–07. Separate the lower coils from the cast, check the rising edge and jamb recess against both street views. Revisit the right L across the street and inventory the cases before adding objects.
-- [ ] F01–02. Resolve the straight trunk and broad clumps at Pomone. Keep the breaks in the sky, avoid deepening distant Seine shadows and recover the thin shoulder at Primavera.
-- [ ] GPU. Test the scene cost on the measured route in both orders. Retain contact and the current component limits.
+- [ ] F01–02. Hold close twigs still through the whole walk. Recover lateral sky gaps at Pomone and density in the Primavera shoulder. Compare movement, shadows and GPU cost with M63.
+- [ ] P09, P04, P08, P06. Reconstruct the full extent of the angular surface decoration on Pomone. Test against both fronts and the garden. Separate the applied finish from the cut glass, then review the stepped return in the glass and the spiral band on the long wing.
+- [ ] G01, A01–07. Check western coping spacing and the top clearance over Siégel in three views. Revisit the dark right L across the street and lower display objects.
+- [ ] Q02, Q06, I01–03. Continue the far-bank inventory and compare the Poiret backing and step reveal against the side passages.
+- [ ] GPU. Improve the crossing tail and contact pass with measured controls. Keep all limits.
+
+### M63 · Crown stability, shop casts and Poiret openings
+
+[Ten comparisons, local reviews, limitations and timings](research/reviews/M63-crowns-and-casts.md)
+
+- [x] Remove far crown fades, measure cumulative change over 24 controlled sweeps, compare the same fork above two pavilions.
+- [x] Compare four cropped repetitions and share one relief, finish and physical scale. Fit three vitrine displays, test the mounts and check wire readability.
+- [x] Recess the openings below the planted stair, rebuild baked light and check motion. Add an audit for independent pass and frame traces.
 
 ### M62 · Poiret, L’Acropole and canopy light
 

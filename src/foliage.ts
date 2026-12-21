@@ -45,7 +45,6 @@ export type Planting = { x: number; z: number; height: number; angle: number; wi
 export const treeForm = (angle: number) =>
   T.MathUtils.euclideanModulo(Math.floor((angle * 3) / (2 * Math.PI)), 3)
 export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
-const reach = 48
 const terminalReach = 10
 const terminalRange = '5.6,' + terminalReach.toFixed(1)
 export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slopes?: T.Texture) {
@@ -57,8 +56,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
     alphaTest: 0.34,
     alphaToCoverage: true,
   })
-  // Only a camera that receives the new twig layer can release its
-  // matching full crown. Preserve all mirror and baked probe branches.
+  // Keep the silhouette at every distance. Only cameras drawing extra
+  // twigs need the lighter, fixed coverage on their supporting sprays.
   const showTwigs = { value: 0 }
   material.onBeforeRender = (_renderer, _scene, camera) => {
     showTwigs.value = Number(camera.layers.isEnabled(closeCity))
@@ -67,10 +66,10 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
     shader.uniforms.sprayNormal = { value: slopes }
     shader.uniforms.showTwigs = showTwigs
     shader.uniforms.summerTime = clock
-    shader.fragmentShader = 'varying float treeCover; varying float farCover;\n' + shader.fragmentShader
+    shader.fragmentShader = 'varying float treeCover;\n' + shader.fragmentShader
     shader.fragmentShader = 'uniform sampler2D sprayNormal;\n' + shader.fragmentShader
     shader.vertexShader =
-      'varying float treeCover; varying float farCover;\n' +
+      'varying float treeCover;\n' +
       '#ifdef LOWER\nattribute vec3 fromStem; uniform float showTwigs;\n#endif\nattribute vec4 bend; uniform float summerTime;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
@@ -82,18 +81,11 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       vNormalMapUv += fract(instanceMatrix[3].xz*vec2(.349,.618));
       vNormalMapUv.x+=.065*sin(1.14*vNormalMapUv.y);
     #endif
-    vec3 root=instanceMatrix[3].xyz;
-
-    farCover = 1.;
     treeCover = 1.;
     #ifdef LOWER
-      if (showTwigs>0.) {
-        if (any(notEqual(fromStem, vec3(0.)))) {
-          vec3 point=(instanceMatrix * vec4(position-fromStem,1.)).xyz;
-          treeCover=smoothstep(7.8,15.,distance(cameraPosition,point));
-        }
-      }
+      if (showTwigs>0. && any(notEqual(fromStem,vec3(0.)))) treeCover=.64;
     #elif defined(DETAILS)
+      vec3 root=instanceMatrix[3].xyz;
       #ifdef TERMINAL
         treeCover=1.-smoothstep(${terminalRange},distance(cameraPosition,root));
       #else
@@ -107,14 +99,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       float start=order*(1.-span);
       treeCover=smoothstep(start,start+span,treeCover);
     #else
-      if(any(notEqual(bend.xyz,vec3(0.)))){
-        farCover=1.-smoothstep(23.,${reach.toFixed(1)},distance(cameraPosition,root));
-        vec3 pin=position-bend.xyz;
-        if (pin.y<${pinHeight}) {
-          float d=distance(cameraPosition,(instanceMatrix*vec4(pin,1.)).xyz);
-          treeCover*=smoothstep(${terminalRange},d);
-        }
-      }
+      if (any(notEqual(bend.xyz,vec3(0.))) && position.y-bend.y<${pinHeight}) treeCover=.77;
     #endif
     if(bend.w>0. && summerTime>0.) {
       vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -148,7 +133,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       .replace(
         '#include <map_fragment>',
         `
-      if (treeCover * farCover <= 0.) discard;
+      if (treeCover <= 0.) discard;
       #ifdef LOWER
         // Crossfade offset patches along the grain to break up repeated knots.
         bool wood=vMapUv.y < .5 && vMapUv.x>.5;
@@ -176,7 +161,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
     bool leaf = vMapUv.y>.5 || vMapUv.x<.5;
     vec2 du=dFdx(vMapUv),dv=dFdy(vMapUv);
     float ratio=abs(du.x*dv.y-du.y*dv.x)/max(1e-14,dot(du,du)+dot(dv,dv));
-    // Retire the edges of a spray before the stalk. Keep coverage fixed
+    // Weight the edges of a spray below the stalk. Keep coverage fixed
     // in leaf coordinates so no dithering pattern follows the viewer.
     float treeFactor=treeCover;
     const float span=0.6;
@@ -192,7 +177,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       float order=.5*(1.-edge)+.5*fract(vMapUv.y*2.);
       if(leaf) treeFactor=smoothstep(order*(1.-span),order*(1.-span)+span,treeCover);
     #endif
-    diffuseColor.a *= treeFactor*farCover*(1.+(1.-farCover)*(1.-2.*vMapUv.y));
+    diffuseColor.a *= treeFactor;
     if(diffuseColor.a==0.) discard;`,
       )
       .replace(
@@ -372,6 +357,8 @@ export function grove(
     return { fine, sites, joints }
   })
   if (offset !== exposure.length) throw Error('Rebake trees with node tools/crownSky.mjs')
+  // Fit extra close leaves inside the persistent sprays, keeping each stem origin.
+  const size = new T.Vector3().setScalar(0.86)
   const joint = new T.Matrix4(),
     loc = new T.Vector3(),
     bound = new T.Box3()
@@ -383,23 +370,21 @@ export function grove(
       for (const { m, box } of sites) {
         const dx = m.elements[12] - eye.x,
           dz = m.elements[14] - eye.z
-        if (dx * dx + dz * dz + eye.y * eye.y < reach * reach) {
-          if (frustum.intersectsBox(box)) fine.setMatrixAt(fine.count++, m)
-          // Test each stem independently of the fine-layer frustum.
-          // The shoot census bounds each horizontal offset below 8 m.
-          if (dx * dx + dz * dz > 24 * 24) continue
-          for (const entry of joints) {
-            joint.multiplyMatrices(m, entry.matrix)
-            loc.setFromMatrixPosition(joint)
-            const range = entry.id === terminalID ? terminalReach : 16
-            if (loc.distanceToSquared(eye) >= range * range) continue
-            const mesh = templates[entry.id]
-            bound.copy(mesh.geometry.boundingBox!).applyMatrix4(joint).expandByScalar(0.1)
-            if (!frustum.intersectsBox(bound)) continue
-            if (mesh.count >= mesh.instanceMatrix.count)
-              throw Error('Shoot density exceeds tree batch capacity')
-            mesh.setMatrixAt(mesh.count++, joint)
-          }
+        if (frustum.intersectsBox(box)) fine.setMatrixAt(fine.count++, m)
+        // Test each stem independently of the fine-layer frustum.
+        // The shoot census bounds each horizontal offset below 8 m.
+        if (dx * dx + dz * dz > 24 * 24) continue
+        for (const entry of joints) {
+          joint.multiplyMatrices(m, entry.matrix).scale(size)
+          loc.setFromMatrixPosition(joint)
+          const range = entry.id === terminalID ? terminalReach : 16
+          if (loc.distanceToSquared(eye) >= range * range) continue
+          const mesh = templates[entry.id]
+          bound.copy(mesh.geometry.boundingBox!).applyMatrix4(joint).expandByScalar(0.1)
+          if (!frustum.intersectsBox(bound)) continue
+          if (mesh.count >= mesh.instanceMatrix.count)
+            throw Error('Shoot density exceeds tree batch capacity')
+          mesh.setMatrixAt(mesh.count++, joint)
         }
       }
       fine.visible = fine.count > 0

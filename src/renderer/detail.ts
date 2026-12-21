@@ -104,21 +104,26 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
     }
   coarse.setIndex(shared ?? index)
   if (!shared && grid.index) grids.set(grid.index, { w, h, step, index: coarse.index! })
-  return { coarse, delta }
+  return { coarse, delta, step }
 }
 
 const bulb = new T.OctahedronGeometry()
 const levels = new WeakMap<T.BufferGeometry, ReturnType<typeof reduceGrid>>()
 function lower(g: T.BufferGeometry, tiny: boolean) {
-  if (tiny) return { coarse: bulb, delta: new T.Vector3(0.45, 0.45, 0.45) }
+  if (tiny) return { coarse: bulb, delta: new T.Vector3(0.45, 0.45, 0.45), step: 1 }
   if (
     !(g instanceof T.PlaneGeometry) ||
     g.parameters.widthSegments < 64 ||
     g.parameters.heightSegments < 60
   )
     return
-  if (!levels.has(g))
-    levels.set(g, reduceGrid(g, Math.max(3, Math.ceil(g.parameters.widthSegments / 50))))
+  if (!levels.has(g)) {
+    // Broad carved grids have millimetre ridges. Skip only alternate
+    // vertices there so an oblique view can retain both sides of a lip.
+    const width = g.parameters.widthSegments
+    const step = g.hasAttribute('collapse') ? (width >= 256 ? 2 : 3) : Math.max(3, Math.ceil(width / 50))
+    levels.set(g, reduceGrid(g, step))
+  }
   return levels.get(g)
 }
 
@@ -134,7 +139,12 @@ export function detailSet(scene: T.Scene) {
   const levels: Level[] = []
   const walls = shopOccluders()
   const bounds = staticBatches(walls, scene)
-  function register(mesh: T.InstancedMesh, row: number, tiny: boolean) {
+  function register(
+    mesh: T.InstancedMesh,
+    row: number,
+    tiny: boolean,
+    rows?: readonly [number, number],
+  ) {
     walls.register(mesh)
     const layer = reflectedRow(row)
     let full = mesh.geometry
@@ -144,7 +154,8 @@ export function detailSet(scene: T.Scene) {
       mesh.layers.enable(layer)
       return
     }
-    const { coarse, delta } = level
+    const { delta, step } = level
+    let coarse = level.coarse
     // Batch spheres can span several shop bays. Use the same nearest
     // depth for the transition and the index choice. Keep the vertex
     // arrays shared. Only the scalar weight belongs to this batch.
@@ -161,6 +172,20 @@ export function detailSet(scene: T.Scene) {
       view.boundingSphere = full.boundingSphere
       transfer = new T.InstancedBufferAttribute(new Float32Array(1), 1, false, mesh.count)
       view.setAttribute('handoff', transfer)
+      if (rows) {
+        // Draw contiguous rows of a shared relief. The full and reduced
+        // cuts must land on precisely the same horizontal grid lines.
+        const { widthSegments: w, heightSegments: h } = (full as T.PlaneGeometry).parameters
+        const [a, b] = rows
+        if (a < 0 || b > h || a >= b || a % step || b % step) throw Error('Misaligned grid cut')
+        const reduced = new T.BufferGeometry()
+        reduced.index = coarse.index
+        reduced.attributes = coarse.attributes
+        const pitch = 6 * Math.ceil(w / step)
+        reduced.setDrawRange((a / step) * pitch, ((b - a) / step) * pitch)
+        view.setDrawRange(6 * w * a, 6 * w * (b - a))
+        coarse = reduced
+      }
       mesh.geometry = view
       full = view
     }

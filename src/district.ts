@@ -90,7 +90,7 @@ export function district(
     }
     const name = obj.geometry.name
     if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth
-    if (name === 'Amours arch' || name === 'Poiret deck') {
+    if (name === 'Amours arch' || name === 'Poiret deck' || name === 'Poiret stair lights') {
       const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky
       let material = mapped.get(sky)
       if (!material) {

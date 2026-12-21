@@ -19,7 +19,7 @@ flush(
         const m = new T.Matrix4()
         mesh.getMatrixAt(i, m)
         const s = new T.Vector3().setFromMatrixScale(m)
-        if (s.z < 2.65 || s.z > 2.75 || s.x < 0.5 || s.x > 1 || s.y > 0.06) continue
+        if (s.z < 2.65 || s.z > 2.75 || Math.abs(s.x - 0.907) > 0.001 || s.y > 0.06) continue
         for (let a = -3; a <= 3; a++)
           for (let b = -15; b <= 15; b++)
             points.push(new T.Vector3(0.085 * a, 0.5, b * 0.017).applyMatrix4(m).toArray())

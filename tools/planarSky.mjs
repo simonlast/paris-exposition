@@ -8,14 +8,20 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
-export function planarSky({ file, width, height, samples, reach, support, occluders }) {
+export function planarSky({ file, width, height, samples, reach, support, occluders, patches = [] }) {
   const size = support.getSize(new T.Vector3())
-  const signature = createHash('sha256')
+  const sha = createHash('sha256')
     .update(JSON.stringify({ width, height, samples, reach, support }))
     .update(occluders.attributes.position.array)
-    .digest()
+  for (const patch of patches) {
+    sha.update(JSON.stringify(patch.bounds)).update(patch.occluders.attributes.position.array)
+  }
+  const signature = sha.digest()
   function bake() {
-    const bvh = new MeshBVH(occluders)
+    const primary = new MeshBVH(occluders)
+    // Orthogonal islands in unused atlas space have their own blockers.
+    // Avoid projecting a long side wall over an unrelated floor sample.
+    const layers = patches.map(({ bounds, occluders }) => ({ bounds, bvh: new MeshBVH(occluders) }))
     const rays = Array.from({ length: samples }, (_, i) => {
       const r = Math.sqrt((i + 0.5) / samples),
         theta = i * 2.39996323
@@ -28,6 +34,8 @@ export function planarSky({ file, width, height, samples, reach, support, occlud
       ray.origin.z = support.max.z + 0.00015
       for (let x = 0; x < width; x++) {
         ray.origin.x = support.min.x + (size.x * (x + 0.5)) / width
+        let bvh = primary
+        for (const layer of layers) if (layer.bounds.containsPoint(ray.origin)) bvh = layer.bvh
         let sum = 0
         for (const dir of rays) {
           ray.direction.copy(dir)

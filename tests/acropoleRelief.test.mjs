@@ -32,3 +32,20 @@ test('A47154 and A47195 · central arc rises towards the right', () => {
     assert.ok(depth(x, y - 4) > depth(x, y + 5) + 6, 'Missing swept lip')
   }
 })
+test('A47195 · rounded lower turns, incised shelf and narrow rising lip', () => {
+  // Check overlap order in the physical mesh. The photograph does not give section depths.
+  for (const mirror of [false, true]) {
+    const z = (x, y) => depth(mirror ? 570 - x : x, y)
+    assert.ok(z(244, 241) - z(232, 230) > 8, 'Oval inset')
+    assert.ok(z(240, 287) - z(240, 278) > 7, 'Stepped shelf')
+    assert.ok(Math.min(z(263, 302), z(268, 318)) - z(260, 311) > 8, 'Eye between curled lips')
+    assert.ok(z(58, 303) - Math.max(z(58, 298), z(58, 309)) > 8, 'Incised V below outer cap')
+  }
+  for (const [x, y] of [
+    [261, 194],
+    [283, 189],
+    [308, 178],
+  ]) {
+    assert.ok(depth(x, y) - depth(x, y - 13) > 7, 'Step rolls back into casting')
+  }
+})

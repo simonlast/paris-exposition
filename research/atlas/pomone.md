@@ -62,3 +62,7 @@ Use the full exposures of [5 October, A47152S](../../public/photos/full/A47152S.
 | Light horizontal rim behind the round chairs | Front edge near y1814–1821 | The modelled lip is 16.4 cm above the paving. The depth of 49 cm, the right return and the soil level are estimates. |
 
 The higher left group of flowers and the lower second crest follow the masses visible in both exposures. Species, head count, colour, frame finish, wire gauge and concealed bends are reconstruction choices. The left wire back merges with a slatted chair. Avoid adding a further chair from the ambiguous shape behind the flowers. [Physical checks and remaining discrepancies](../reviews/M57-aisle.md).
+
+### Outer wall decoration
+
+Compare [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) with the paler return in [A45587S](../../public/photos/full/A45587S.jpg). The diagonal marks extend beyond the chamfers beside the windows. A [transcription of contemporary reviews, notes 1 and 3](https://doportoenaoso.blogspot.com/2025/07/) attributes an account of gold-accented facing panels to Jean Hiriart. Lionel Landry in *Art et Décoration*, June 1925, p. 202, discusses oblique cuts in the tilework and glass. Verify against the original editions before claiming a fabrication method. These descriptions support a thin applied decoration over panel divisions. They leave the gilding technique, exact colours, coverage in shadow and depth of joints unresolved. Treat the separate garden arcade frieze and the entrance glass independently.

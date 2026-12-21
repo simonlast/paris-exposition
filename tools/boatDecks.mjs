@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
 import { places } from '../src/model.ts'
 import { flush } from '../src/kit.ts'
-import { deckMap, quayBoat } from '../src/quayBoat.ts'
+import { deckMap, lightMap, quayBoat } from '../src/quayBoat.ts'
 
 const { width, height } = deckMap
 const reach = 1.05
@@ -15,6 +15,7 @@ const support = new T.Box3(
   new T.Vector3(width / 2, height / 2, 0),
 )
 const parts = []
+const patches = []
 for (const boat of places.filter((p) => p.kind === 'boat')) {
   const scene = new T.Scene()
   quayBoat(boat)
@@ -34,6 +35,26 @@ for (const boat of places.filter((p) => p.kind === 'boat')) {
     new T.Vector3(-extent.x, row - extent.y, 0.00015),
     new T.Vector3(extent.x, row + extent.y, extent.z),
   )
+  collect(scene, slab, toMap, region, parts)
+  const lights = scene.children.find((o) => o.geometry.name === 'Poiret stair lights')
+  if (lights) {
+    lights.getMatrixAt(0, m)
+    m.invert()
+    for (const side of [-1, 1]) {
+      const x = 13.5 * side
+      const bounds = new T.Box2(new T.Vector2(x - 1.5, -10.75), new T.Vector2(x + 1.5, -5.5))
+      const field = new T.Box3(
+        new T.Vector3(bounds.min.x - reach, bounds.min.y - reach, 0.00015),
+        new T.Vector3(bounds.max.x + reach, bounds.max.y + reach, reach),
+      )
+      const pieces = []
+      collect(scene, lights, lightMap(side).multiply(m), field, pieces)
+      patches.push({ bounds, occluders: mergeGeometries(pieces) })
+    }
+  }
+}
+function collect(scene, slab, toMap, region, parts) {
+  const m = new T.Matrix4()
   for (const mesh of scene.children) {
     const g = mesh.geometry
     if (mesh === slab || g.hasAttribute('bend')) continue
@@ -54,6 +75,7 @@ planarSky({
   width: width * 32,
   height: height * 32,
   samples: 48,
+  patches,
   reach,
   support,
   occluders: mergeGeometries(parts),

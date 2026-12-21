@@ -212,14 +212,16 @@ try {
     ),
   )
   assert.equal(rows.length, 24)
-  // Peak occupied-area exchange over 25 cm was 3.34% near, 1.47%
-  // far with moving geometry. Fixed branches give ~1% and ~0.35%.
+  // Measure occupied-area exchange across 25 cm and the full travel range.
   for (const r of rows) {
     const id = 'form ' + r.form + ' side ' + r.side + (r.near ? ' near' : ' far')
     assert.equal(r.drift, 0, id + ' visible displacement')
     assert.ok(r.locked < 0.01, id + ' unstable locked projection')
     assert.ok(r.parallax > (r.near ? 5 : 0.1), id + ' missing perspective movement')
-    assert.ok(r.step < (r.near ? 1.5 : 0.6), id + ' peak at ' + r.at)
+    // Small steps can still accumulate into a disappearing crown. Bound the
+    // whole exchange and require invariant far coverage along the entire path.
+    assert.ok(r.total < (r.near ? 6 : 0.01), id + ' cumulative change ' + r.total)
+    assert.ok(r.step < (r.near ? 1.5 : 0.01), id + ' peak at ' + r.at)
     assert.ok(r.high < 0.9 && r.local < 6, id + ' upper crown or square-metre coverage jump')
     assert.ok(r.reversal < (r.near ? 8 : 3), id + ' excessive repeated change')
     assert.ok(r.excess < (r.near ? 1.8 : 0.8), id + ' change beyond perspective')

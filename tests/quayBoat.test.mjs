@@ -74,7 +74,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   }
   console.log('Poiret', triangles, 'triangles', meshes.length, 'batches')
   // PC26 resolves two additional planted treads, the side rails and three apertures per flank.
-  assert.ok(triangles <= 68600 && meshes.length <= 35, 'Poiret geometry budget')
+  // The two recessed faces share one additional visibility-mapped batch.
+  assert.ok(triangles <= 68600 && meshes.length <= 36, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -265,7 +266,7 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     }
   }
   const treads = boxes.filter(
-    ({ size }) => size.z > 2.65 && size.z < 2.75 && size.x > 0.5 && size.x < 1 && size.y < 0.06,
+    ({ size }) => size.z > 2.65 && size.z < 2.75 && Math.abs(size.x - 0.907) < 0.001 && size.y < 0.06,
   )
   assert.equal(treads.length, 11)
   const frame = new T.Matrix4().extractRotation(treads[0].m)
@@ -340,15 +341,20 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     assert.ok(soil && !planted.has(soil), 'detached or doubled clipped shrub')
     planted.add(soil)
   }
-  const supports = boxes.filter(({ size }) => size.z > 2.55 && size.z < 2.6 && size.y > 0.31).map(bounds)
+  const supports = boxes.filter(({ size }) => size.z > 2.55 && size.z < 2.6 && size.y > 0.01).map(bounds)
   for (const tread of stairs) {
     const under = supports.filter(
       (b) => Math.abs(tread.min.x - b.min.x) < 0.001 && Math.abs(tread.max.x - b.max.x) < 0.001,
     )
-    assert.equal(under.length, 1, 'a single backing under each stair')
+    const top = Math.max(...under.map((b) => b.max.y))
     assert.ok(
-      Math.abs(under[0].max.y - tread.min.y) < 0.001,
+      Math.abs(top - tread.min.y) < 0.001,
       'backing must meet underside without crossing the tread',
+    )
+    assert.equal(
+      under.filter((b) => Math.abs(top - b.max.y) < 0.001).length,
+      1,
+      'single bearing under each stair',
     )
     const supported = pots.filter(
       ({ min, max }) =>
@@ -433,15 +439,60 @@ test('PC26 and Rol · stair lights, low guards and narrowed landing', () => {
   for (const side of [-1, 1]) {
     const depth = (x, y) => side * hit(x, y, side * 2.1, 0, -side).z
     near(depth(1.9, 1.5), 1.78) // dark recess beyond the cabin end
-    for (const [x, bottom, top] of [
-      [2.8, 1.49, 2.08],
-      [3.6, 1.49, 2.08],
-      [5.5, 0.82, 1.69],
+    for (const [left, right, bottom, top] of [
+      [2.413, 3.188, 1.49, 2.08],
+      [3.188, 3.963, 1.49, 2.08],
+      [5.18, 5.82, 0.82, 1.69],
     ]) {
+      const x = (left + right) * 0.5
       near(depth(x, bottom), 1.3515)
       near(depth(x, top), 1.3515)
-      for (let j = 1; j < 10; j++) near(depth(x, bottom + ((top - bottom) * j) / 10), 1.2975)
+      for (let j = 1; j < 10; j++) {
+        const y = bottom + ((top - bottom) * j) / 10
+        near(depth(x, y), 1.258)
+        for (const sign of [-1, 1]) {
+          const jamb = sign < 0 ? left : right
+          near(depth(jamb, y), 1.348)
+          near(depth(jamb - sign * 0.03, y), 1.304)
+          near(depth(jamb - sign * 0.043, y), 1.258)
+          // Inspect the edge from inside the recess. A dark box
+          // pasted on top of a solid backing cannot clear these rays.
+          for (const [d, w] of [
+            [1.318, 0.024],
+            [1.272, 0.036],
+          ]) {
+            ray.set(
+              new T.Vector3(x, y, side * d).applyMatrix4(bow),
+              new T.Vector3(sign, 0, 0).transformDirection(bow),
+            )
+            const first = ray.intersectObjects(scene.children, false)[0]
+            assert.ok(first, 'open jamb')
+            near(first.point.applyMatrix4(local).x, jamb - sign * w)
+          }
+        }
+      }
+      for (const dir of [-1, 1]) {
+        const point = hit(x, (bottom + top) * 0.5, side * 1.267, dir, 0)
+        near(point.y, (dir === 1 ? top : bottom + 0.012) - dir * 0.023)
+      }
     }
+    // The faces must land in opposite unused margins of the blue
+    // deck row. A mirrored UV or a floor mapping would sample the
+    // wrong side of the boat, or even the neighbouring deck.
+    const lights = scene.children.find((o) => o.geometry.name === 'Poiret stair lights')
+    assert.equal(lights?.count, 1)
+    const { position, normal, uv } = lights.geometry.attributes
+    let corners = 0
+    for (let i = 0; i < position.count; i++) {
+      if (normal.getZ(i) !== side) continue
+      const u = side * 32 * (uv.getX(i) - 0.5)
+      const v = 24 * (uv.getY(i) - 0.5)
+      assert.ok(u > 12.5 && u < 14.5 && v > -10.25 && v < -6)
+      near(u, 12.4 + position.getY(i))
+      near(v, -4.1 - position.getX(i))
+      corners++
+    }
+    assert.equal(corners, 8)
     near(depth(3.188, 1.8), 1.348)
     // Full walkway between the stair and the rail. Test the actual deck top.
     for (const x of [3, 6, 8.8, 10, 11.9]) near(hit(x, 4, side * 1.86, -1, 0).y, 0.6)
@@ -924,7 +975,7 @@ test('Amours and Délices · each sloping handrail terminates in a single post a
     }
   }
 })
-test('Poiret · only the three deck tops sample the visibility rows, with a shared metric scale', () => {
+test('Poiret · three deck tops clear the side lights, with a shared metric scale', () => {
   const scene = new T.Scene()
   for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush(scene, null)
@@ -938,6 +989,8 @@ test('Poiret · only the three deck tops sample the visibility rows, with a shar
     const size = new T.Vector3().setFromMatrixScale(m)
     const row = slab.geometry.userData.row
     rows.push(row)
+    if (row === -8)
+      assert.ok(size.x / 2 < 11, 'blue deck must leave 1 m before the stair-light atlas patches')
     let top = 0
     for (let i = 0; i < position.count; i++) {
       const u = uv.getX(i),

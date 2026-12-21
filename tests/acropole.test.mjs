@@ -157,7 +157,7 @@ test('A47195 · upper shelf envelopes clear the hangers and follow the two light
       delta.push(hits[0] - edges[2 * i], hits.at(-1) - edges[2 * i + 1])
     }
     const rms = Math.sqrt(delta.reduce((a, x) => a + x * x, 0) / delta.length)
-    assert.ok(rms < 6, `Shelf ${i} outer silhouette RMS ${rms} px`)
+    assert.ok(rms < 3, `Shelf ${i} outer silhouette RMS ${rms} px`)
     // The X axis runs into the case. Check the footprint in world XZ.
     const vertices = form.geometry.attributes.position
     const support = new T.Box3()
@@ -673,4 +673,80 @@ test('Both head leads turn clear of the lip and connect to the shop fittings', (
         'missed lower retainer',
       )
   }
+})
+
+test('A47195 · shelf mounts bear on the ledge, right oval rises towards the right', () => {
+  const c = camera()
+  const mounts = meshes.filter((m) => m.geometry.name === 'Acropole slant')
+  assert.equal(mounts.length, 2)
+  for (const mount of mounts) {
+    const p = mount.geometry.attributes.position,
+      foot = new T.Box3()
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getY(i)) < 1e-6) foot.expandByPoint(new T.Vector3().fromBufferAttribute(p, i))
+    }
+    const size = foot.getSize(new T.Vector3())
+    assert.ok(size.x > 0.04 && size.z > 0.02, 'A bevel must not lift one end off the shelf')
+  }
+  const oval = meshes.find((m) => m.geometry.name === 'Acropole inclined oval')
+  const box = (m) => new T.Box3().setFromObject(m)
+  const ray = new T.Raycaster()
+  const down = new T.Vector3(0, -1, 0)
+  for (const m of [...mounts, oval]) {
+    const bounds = box(m)
+    const support = bounds.getCenter(new T.Vector3())
+    support.y = bounds.min.y + 0.001
+    ray.set(support, down)
+    const hit = ray.intersectObjects(meshes.filter((o) => o !== m && o.material !== pane))[0]
+    assert.ok(Math.abs(hit.distance - 0.001) < 0.00001, 'Foot seats exactly on shelf')
+    assert.ok(box(hit.object).getSize(new T.Vector3()).z > 0.48)
+    for (const o of meshes.filter((o) => o.geometry.type === 'CylinderGeometry'))
+      assert.ok(!bounds.intersectsBox(box(o)), 'Hanger clears the mount')
+  }
+  // The back foot reaches the inclined rim and the shelf beneath it.
+  const foot = meshes.find(
+    (m) =>
+      m.geometry.type === 'BoxGeometry' &&
+      Math.abs(m.scale.x - 0.032) < 1e-6 &&
+      Math.abs(m.scale.z - 0.018) < 1e-6,
+  )
+  assert.ok(foot)
+  const base = box(foot),
+    mid = base.getCenter(new T.Vector3())
+  assert.ok(Math.abs(base.min.y - box(oval).min.y) < 1e-6)
+  ray.set(new T.Vector3(base.max.x + 0.001, base.max.y, mid.z), new T.Vector3(-1, 0, 0))
+  const contact = ray.intersectObject(oval)[0]
+  assert.ok(contact && contact.point.x >= base.min.x - 0.0001 && contact.point.x <= base.max.x)
+  const v = oval.geometry.attributes.position
+  // Check the balance in plan. At the centre of the dish the support
+  // polygon joins the back foot to the single low point on the rim.
+  const low = new T.Vector3(0, Infinity, 0)
+  const position = new T.Vector3()
+  for (let i = 0; i < v.count; i++) {
+    position.fromBufferAttribute(v, i)
+    if (position.y < low.y) low.copy(position)
+  }
+  oval.localToWorld(low)
+  const weight = box(oval).getCenter(new T.Vector3())
+  const t = (weight.x - low.x) / (base.min.x - low.x)
+  assert.ok(t > 0 && t < 1)
+  assert.ok(
+    weight.z > low.z + t * (base.min.z - low.z) && weight.z < low.z + t * (base.max.z - low.z),
+    'Shelf rest under the middle of the oval',
+  )
+
+  const projected = new T.Box2()
+  const points = []
+  for (let i = 0; i < v.count; i++) {
+    const a = oval.localToWorld(new T.Vector3().fromBufferAttribute(v, i)).project(c)
+    const p = new T.Vector2((1 + a.x) * 760, (1 - a.y) * 1024)
+    projected.expandByPoint(p)
+    points.push(p)
+  }
+  const { min, max } = projected
+  assert.ok(Math.abs(min.x - 1200) < 6 && Math.abs(max.x - 1235) < 6)
+  assert.ok(Math.abs(min.y - 1288) < 5 && Math.abs(max.y - 1318) < 3)
+  const centre = projected.getCenter(new T.Vector2())
+  const cov = points.reduce((s, p) => s + (p.x - centre.x) * (centre.y - p.y), 0) / points.length
+  assert.ok(cov > 8, 'Rim turns up to the right in October')
 })

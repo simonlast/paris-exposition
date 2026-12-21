@@ -41,7 +41,9 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
           const f = 1 - ((u - dx * k) ** 2 + (v - dy * k) ** 2) / (r * r)
           if (f > 0) {
             const i = y * (nx + 1) + x
-            depth[i] = Math.max(depth[i], base + rise * (floral ? Math.sqrt(f) : f))
+            const z = base + rise * (floral ? Math.sqrt(f) : f)
+            // A negative cut sinks a channel into a completed raised surface.
+            depth[i] = rise < 0 ? Math.min(depth[i], z) : Math.max(depth[i], z)
           }
         }
       }
@@ -347,9 +349,7 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
     for (let i = 0; i < 3; i++) ridge(2, 21, 33, [235 + i * 6, 95 - i * 7], [250 + i * 6, 85 - i * 7])
     cut(58, 1, 9, 0, [256, 100], [266, 82], [279, 61], [286, 42], [286, 161], [276, 153], [261, 129])
     cut(64, 7, 7, 0, [230, 191], [241, 151], [258, 134], [266, 153], [270, 175])
-    for (let i = 0; i < 3; i++)
-      tip(3, 31, 86, [240 + i * 8, 182 - 4 * i], [252 + i * 8, 173 - 4 * i], [270 + i * 8, 176 - 4 * i])
-    for (let i = 0; i < 3; i++) ridge(2.1, 33, 55, [254 + i * 11, 191], [261 + i * 11, 207])
+    for (let i = 0; i < 3; i++) ridge(2.2, 33, 58, [254 + i * 11, 191], [261 + i * 11, 207])
     // Three overhanging lips on a split fold. There is no pyramidal cap here.
     cut(21, 11, 12, 0, [184, 52], [254, 27], [285, 32], [285, 212], [195, 211], [148, 158])
     for (let i = 0; i < 2; i++)
@@ -472,7 +472,7 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
       [56, 308],
       [31, 302],
     )
-    cut(74, 70, 3, 0, [34, 282], [75, 226], [111, 282])
+    cut(74, 70, 3, 0, [34, 285], [75, 226], [111, 285])
     for (let i = 0; i < 3; i++) ridge(3, 16, 88, [30 + 7 * i, 297 + 3 * i], [35 + 7 * i, 304 + 3 * i])
     // The high stem and the volute that laps the lower cap.
     cut(51, 5, 20, 0, [127, 207], [147, 136], [152, 179], [164, 219], [177, 285], [166, 356], [135, 356])
@@ -632,11 +632,13 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
       [285, 317],
       [260, 356],
     )
-    cut(66, -7, 21, 0, [210, 278], [224, 229], [251, 216], [268, 224], [260, 250], [245, 266])
-    cut(76, 13, 20, 0, [225, 258], [229, 241], [244, 222], [259, 223], [255, 243], [244, 254])
-    tip(3, 51, 52, [217, 249], [234, 259], [252, 250], [263, 232])
-    cut(86, 18, 0, 0, [225, 267], [262, 267], [271, 289], [230, 290])
-    ridge(2, 15, 95, [232, 274], [246, 278], [265, 276])
+    // Inclined oval rising from a short pair of stepped shelves.
+    cut(74, -11, 14, 0, [215, 278], [224, 229], [251, 216], [268, 224], [260, 250], [245, 266])
+    cut(78, 25, 15, 4, [225, 258], [229, 241], [244, 222], [259, 223], [258, 243], [244, 256])
+    tip(4.3, 66, 58, [223, 258], [236, 257], [252, 245], [257, 222])
+    tip(3.4, 49, 57, [223, 261], [241, 265], [258, 255], [260, 236])
+    cut(80, 26, 0, 0, [224, 265], [261, 267], [265, 279], [229, 281])
+    cut(91, 32, 0, 0, [228, 277], [262, 278], [265, 288], [230, 290])
     for (let i = 0; i < 3; i++)
       ridge(
         5,
@@ -674,23 +676,32 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
       [249, 261],
     )
     tip(4, 52, 61, [267, 236], [270, 251], [268, 272], [270, 292], [267, 301], [259, 309])
-    cut(
-      73,
-      0,
-      39,
-      0,
-      [234, 293],
-      [242, 309],
-      [275, 318],
-      [265, 329],
-      [256, 336],
-      [246, 336],
-      [228, 329],
-      [222, 313],
-      [225, 303],
-    )
-    tip(6.9, 58, 64, [285, 346], [281, 321], [276, 305], [266, 301], [256, 306], [250, 313])
-    ridge(4.9, 50, 25, [250, 361], [264, 335], [272, 333], [285, 347])
+    // The two lower rolls turn under and overlap at a recessed eye.
+    tip(16, 85, 27, [234, 293], [234, 308], [243, 320], [255, 324], [277, 322])
+    tip(9, 79, 47, [284, 340], [282, 321], [276, 305], [265, 300], [255, 305], [249, 314])
+    tip(4, 71, 53, [238, 299], [240, 312], [256, 317], [271, 321])
+    ridge(4.6, 40, 23, [250, 361], [262, 337], [268, 333], [274, 335], [285, 342])
+
+    // The grooves cut through overlapping facets. Their projections are
+    // visible in A47195 but the depth and section are estimates.
+    tip(5.2, -82, 138, [222, 245], [231, 231], [244, 224], [255, 224])
+    tip(4.3, -78, 138, [225, 259], [239, 261], [256, 252], [262, 236])
+    tip(3.8, -79, 138, [229, 276], [246, 279], [264, 277])
+    tip(4.6, -70, 138, [228, 296], [233, 313], [247, 320], [271, 323])
+    tip(8.4, -98, 138, [252, 317], [261, 313], [272, 314], [279, 325])
+    // The outer scroll turns back beneath the lower cap.
+    tip(3.9, -82, 142, [23, 287], [46, 293], [57, 298], [71, 292], [96, 285])
+    tip(3.5, -82, 142, [16, 292], [32, 302], [54, 309], [75, 304], [91, 295])
+    tip(4.1, -96, 142, [49, 313], [58, 328], [69, 341], [86, 339], [103, 321])
+    // Short interrupted runs under the V.
+    for (const [x, y, dy] of [
+      [26, 301, 5],
+      [36, 307, 4],
+      [46, 311, 3],
+      [70, 310, -4],
+      [81, 305, -6],
+    ])
+      cut(114, 12, 7, 0, [x, y], [x + 9, y + dy], [x + 7, y + dy + 6], [x - 2, y + 6])
   }
   const geo = new T.PlaneGeometry(1, 1, nx, ny)
   const pos = geo.attributes.position,
@@ -699,17 +710,44 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
     for (let j = 0; j <= ny; j++)
       for (let i = 0; i < nx / 2; i++) depth[j * (nx + 1) + nx - i] = depth[j * (nx + 1) + i]
   if (kind === 'panel') {
-    // Only this low central crescent departs visibly from bilateral symmetry.
-    for (let y = Math.floor((110 * ny) / h); y <= (200 * ny) / h; y++)
-      for (let x = Math.ceil((242 * nx) / w); x <= (330 * nx) / w; x++) {
-        const u = (x * w) / nx,
-          v = (y * h) / ny
-        const t = (u - 242) / 88
-        const lip = 197 - 31 * t * t
-        if (v < lip - 34 * 4 * t * (1 - t) || v > lip) continue
+    stroke(
+      [
+        [249, 179],
+        [258, 176],
+        [268, 179],
+        [275, 183],
+      ],
+      2.7,
+      32,
+      59,
+      true,
+    )
+    stroke(
+      [
+        [244, 184],
+        [251, 181],
+        [263, 181],
+        [275, 186],
+      ],
+      2.8,
+      34,
+      57,
+      true,
+    )
+    // The swept lip starts almost level, then turns up on the right.
+    // Blend the shoulder into the underlying field without a second, mirrored crest.
+    for (let x = Math.ceil((242 * nx) / w); x <= (330 * nx) / w; x++) {
+      const t = ((x * w) / nx - 242) / 88
+      const lip = 197.8 - 31 * t * t * (0.48 + 0.52 * t)
+      const taper = Math.min(1, 15 * t, 10 * (1 - t))
+      for (let y = Math.ceil(((lip - 18) * ny) / h); y <= (lip * ny) / h + 0.5; y++) {
         const i = y * (nx + 1) + x
-        depth[i] = Math.max(depth[i], 124 + 1.63 * (v - lip))
+        const dy = lip - (y * h) / ny
+        const f = Math.min(1, 1 - dy / 18)
+        const coverage = Math.min(1, 0.5 + (dy * ny) / h)
+        depth[i] += (126 - depth[i]) * f * f * taper * coverage
       }
+    }
   }
   if (repeat) {
     // Filter the cast before sampling on the inclined grids. Keep all four edges periodic.

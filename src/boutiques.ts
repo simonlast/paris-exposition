@@ -1,3 +1,4 @@
+import { leftEnvelope, rightEnvelope, oval, lowerLip, slant, paleOutline } from './acropoleShelves.ts'
 import { linaNameY, linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
@@ -44,49 +45,6 @@ function lathe(profile: number[][], sides: number) {
     sides,
   )
 }
-// A47195. Both pale objects widen down to the upper ledge. Approximate the
-// outer envelope only. Their backs, finish and purpose are unresolved.
-function upperForm() {
-  // Height, half-width and lateral offset in fractions of the outer span.
-  const bands = [
-    [0, 0.32, 0],
-    [0.02, 0.39, 0],
-    [0.055, 0.48, 0],
-    [0.1, 0.5, 0],
-    [0.24, 0.49, 0.01],
-    [0.37, 0.46, 0.033],
-    [0.53, 0.39, 0.051],
-    [0.67, 0.31, 0.072],
-    [0.77, 0.245, 0.106],
-    [0.83, 0.18, 0.142],
-    [0.87, 0.107, 0.165],
-    [0.91, 0.111, 0.179],
-    [0.975, 0.106, 0.211],
-    [1, 0.082, 0.222],
-  ]
-  const n = 20,
-    points = [],
-    indices = []
-  for (const [j, [h, r, lean]] of bands.entries()) {
-    for (let i = 0; i < n; i++) {
-      const a = (2 * Math.PI * i) / n
-      points.push(lean + r * Math.sin(a), h, r * Math.cos(a))
-      const p = j * n + i,
-        q = j * n + ((i + 1) % n)
-      if (j) indices.push(p - n, q - n, p, q - n, q, p)
-    }
-  }
-  const top = (bands.length - 1) * n
-  for (let k = 1; k < n - 1; k++) indices.push(0, k + 1, k, top, top + k, top + k + 1)
-  const g = new T.BufferGeometry()
-  g.name = 'Acropole upper shelf'
-  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
-  g.setIndex(indices)
-  g.computeVertexNormals()
-  return g
-}
-const shelfForm = upperForm()
-
 // A47195, x386 and x1170. Rounded white vessel and tall dark support.
 // The profile below each shoulder is approximate through reflected glass.
 const globular = lathe(
@@ -134,25 +92,94 @@ const stem = lathe(
   ],
   18,
 )
-const urn = lathe(
+// A47195 x796–842. Only the upper lip and shoulder are secure. Dark
+// surfaces overlap the stand. The bend of the inner return is estimated.
+const darkRim = lathe(
   [
     [0, 0],
-    [0.6, 0],
-    [0.68, 0.045],
-    [0.51, 0.06],
-    [0.76, 0.18],
-    [0.98, 0.57],
-    [1, 0.72],
-    [0.94, 0.82],
-    [0.77, 0.89],
-    [0.39, 0.92],
-    [0.38, 0.95],
-    [0.44, 0.98],
-    [0.44, 1],
-    [0, 1],
+    [0.071, 0],
+    [0.071, 0.007],
+    [0.077, 0.01],
+    [0.083, 0.024],
+    [0.082, 0.046],
+    [0.078, 0.066],
+    [0.078, 0.083],
+    [0.088, 0.11],
+    [0.089, 0.117],
+    [0.087, 0.124],
+    [0.081, 0.125],
+    [0.078, 0.12],
+    [0.076, 0.108],
+    [0.067, 0.082],
+    [0.066, 0.05],
+    [0, 0.035],
   ],
-  12,
+  20,
 )
+darkRim.name = 'Acropole dark rim'
+// October x670–683, 816–846. The two contrasting surfaces share
+// a bearing ring. The meeting line is indistinct through the glass.
+const blueShoulder = lathe(
+  [
+    [0, 0],
+    [0.037, 0],
+    [0.039, 0.004],
+    [0.037, 0.009],
+    [0.042, 0.04],
+    [0.047, 0.066],
+    [0.052, 0.084],
+    [0.053, 0.095],
+    [0.052, 0.1],
+    [0.048, 0.104],
+    [0.044, 0.116],
+    [0.047, 0.119],
+    [0.047, 0.122],
+    [0, 0.122],
+  ],
+  20,
+)
+blueShoulder.name = 'Acropole blue shoulder'
+const capForm = lathe(
+  [
+    [0, 0],
+    [0.049, 0],
+    [0.054, 0.002],
+    [0.055, 0.008],
+    [0.054, 0.013],
+    [0.055, 0.016],
+    [0.053, 0.026],
+    [0.047, 0.04],
+    [0.036, 0.052],
+    [0.021, 0.059],
+    [0.009, 0.06],
+    [0.009, 0.065],
+    [0, 0.066],
+  ],
+  20,
+)
+capForm.name = 'Acropole cap'
+const smallFlask = lathe(
+  [
+    [0, 0],
+    [0.019, 0],
+    [0.021, 0.005],
+    [0.02, 0.011],
+    [0.026, 0.04],
+    [0.027, 0.083],
+    [0.024, 0.125],
+    [0.018, 0.17],
+    [0.01, 0.193],
+    [0.009, 0.201],
+    [0.011, 0.205],
+    [0.01, 0.209],
+    [0.006, 0.209],
+    [0.006, 0.195],
+    [0, 0.191],
+  ],
+  16,
+)
+smallFlask.name = 'Acropole white flask'
+
 // A47195, x974–1014 y1175–1276. The shoulder and short neck show above
 // the diagonal wire. The foot, inner lip, depth and finish are estimates.
 const rearVessel = lathe(
@@ -570,31 +597,41 @@ export function workshop(put: Put, m: Finishes) {
         put(rod, bronze, black, x + dx, 1.5765, -0.461, 0.0035, 1.483, 0.0035)
       put(cube, bronze, black, x, 2.321, -0.404, 0.554, 0.025, 0.166)
     }
-    // The dark case and two small cards are visible behind the central V.
-    // Keep the top inside both angled facets.
-    put(cube, bronze, 0x443738, 0.015, 0.854, -0.544, 0.767, 0.04, 0.415)
-    put(cube, bronze, 0x312726, 0.096, 0.984, -0.657, 0.524, 0.22, 0.188)
-    put(cube, bronze, black, 0.096, 1.098, -0.657, 0.535, 0.012, 0.201)
-    for (const i of both) put(cube, stone, ivory, i * 0.139, 0.894, -0.345, 0.067, 0.042, 0.005, -0.27)
+    // The low dark block lies behind the small foreground objects.
+    put(cube, bronze, 0x443738, 0.015, 0.855, -0.544, 0.767, 0.04, 0.415)
+    put(cube, bronze, 0x312726, 0.096, 0.984, -0.657, 0.524, 0.218, 0.188)
+    put(cube, bronze, black, 0.096, 1.099, -0.657, 0.535, 0.012, 0.201)
+    put(darkRim, ceramic, 0x241d1c, 0.216, 1.105, -0.655, 1, 1, 0.88)
+    // The small plinth and the positions in depth are estimated from the foot line.
+    put(cube, bronze, 0x392a26, 0.054, 0.854, -0.19, 0.126, 0.038, 0.103)
+    put(paleOutline, stone, 0xfff9ed, 0, 0, -0.19, 1, 1, 1)
+    put(smallFlask, ceramic, ivory, -0.318, 0.835, -0.287, 1, 1, 1)
+    put(blueShoulder, ceramic, 0x20365b, 0.252, 0.835, -0.245, 1, 1, 1)
+    put(capForm, bronze, 0xbaa987, 0.252, 0.957, -0.245, 1, 1, 1)
+    // Small blank cards. Folded supports inferred to keep both feet seated.
+    for (const x of [-0.126, 0.158]) {
+      for (const side of both)
+        put(cube, stone, ivory, x, 0.8546, -0.172 + side * 0.007, 0.066, 0.041, 0.0018, -side * 0.35)
+    }
     // Visible contours at native plate x=345,386,673,826,1170,1228.
     // Neither the reflected contours nor these tints fix the material.
     put(stem, ceramic, 0xac9f8a, -1.603, 0.835, -0.512, 0.056, 0.442, 0.056)
     put(globular, ceramic, 0xf1ece0, -1.419, 0.835, -0.414, 0.092, 0.219, 0.092)
-    put(urn, ceramic, ivory, -0.334, 0.874, -0.446, 0.03, 0.191, 0.03)
-    put(urn, ceramic, 0x303657, 0.236, 0.874, -0.415, 0.056, 0.118, 0.056)
-    put(ball, bronze, 0xddcfaf, 0.236, 0.985, -0.415, 0.054, 0.033, 0.054)
     put(stem, ceramic, 0x211819, 1.546, 0.835, -0.528, 0.069, 0.531, 0.069)
-    put(globular, ceramic, 0x241e1b, 1.682, 0.835, -0.388, 0.066, 0.235, 0.066)
-    // The dark raised contour behind the centre case spans x=795–846.
-    put(urn, ceramic, 0x241d1c, 0.174, 1.104, -0.655, 0.1, 0.114, 0.094)
-    // The right envelope sits in front of the suspension rod. Both feet
-    // bear on the shelf top. Nothing inferred about the central silhouette.
-    put(shelfForm, stone, 0xfff9ed, -1.627, 1.642, -0.46, 0.141, 0.218, 0.102)
-    put(shelfForm, stone, 0xf8efdf, 1.684, 1.642, -0.38, 0.218, 0.242, 0.092)
-    for (const x of [-1.666, -1.602, -1.536])
-      put(cube, stone, 0xd7cfbd, x, 1.429, -0.413, 0.05, 0.08, 0.013, -0.32, 0.1)
-    put(ball, ceramic, 0x756759, 1.675, 1.446, -0.423, 0.058, 0.064, 0.034, -0.49, -0.2)
-    for (const x of [1.559, 1.744]) put(ball, bronze, 0xad9e85, x, 1.412, -0.38, 0.022, 0.022, 0.022)
+    put(lowerLip, ceramic, 0x302821, 1.724, 0.835, -0.39, 1, 1, 1)
+    // The right envelope sits in front of the suspension rod.
+    put(leftEnvelope, stone, 0xfff9ed, -1.627, 1.642, -0.46, 1, 1, 1)
+    put(rightEnvelope, stone, 0xfff8ea, 1.684, 1.642, -0.38, 1, 1, 1)
+    // Two inclined dark contours behind a short pale row. Estimated
+    // profiles. At this size the light marks cannot be transcribed.
+    for (const x of [-1.617, -1.55]) put(slant, bronze, 0x81786b, x, 1.39, -0.442, 1, 1, 1)
+    for (const x of [-1.666, -1.602, -1.538])
+      put(cube, stone, 0xe2d8c4, x, 1.405, -0.372, 0.06, 0.03, 0.013)
+    // A shallow rest behind the inclined rim keeps its centre of mass
+    // between the lower contact and the back foot.
+    put(cube, bronze, 0x3e3429, 1.687, 1.415, -0.418, 0.032, 0.05, 0.018)
+    put(oval, ceramic, 0x6f6258, 1.684, 1.39, -0.4, 1, 1, 1)
+    for (const x of [1.531, 1.745]) put(cube, stone, 0xd7cfbd, x, 1.406, -0.344, 0.041, 0.032, 0.012)
     // The bright edge at the mouth of the vessel on the right shelf,
     // immediately below the dark bronze rail.
     put(rod, bronze, 0xbda889, 1.546, 1.364, -0.528, 0.049, 0.008, 0.049)

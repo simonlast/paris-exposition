@@ -5,12 +5,40 @@ import * as T from 'three'
 // Use the actual mirror topology. It must stay fixed as the main eye moves.
 export function checkCastTransitions(scene) {
   const grids = new Map()
+  const panels = []
+  const cuts = new Map()
+  const finish = new T.Color()
   const matrix = new T.Matrix4(),
     scale = new T.Vector3()
   for (const mesh of scene.children) {
     const g = mesh.geometry
     if (!g?.attributes.collapse || !(mesh.layers.isEnabled(1) || mesh.layers.isEnabled(2))) continue
     const { position, collapse, target, normal, color } = g.attributes
+    if (position.count === 361 * 227) {
+      const mirror = scene.children.find((m) => m !== mesh && m.instanceMatrix === mesh.instanceMatrix)
+      const rows = (data, step) => {
+        const { start, count } = data.drawRange
+        const pitch = (6 * 360) / step
+        return [(step * start) / pitch, (step * Math.min(start + count, data.index.count)) / pitch]
+      }
+      const cut = rows(g, 1)
+      assert.deepEqual(rows(mirror.geometry, 2), cut)
+      cuts.set(cut.join('-'), (cuts.get(cut.join('-')) ?? 0) + mesh.count)
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix)
+        mesh.getColorAt(i, finish)
+        scale.setFromMatrixScale(matrix)
+        assert.ok(Math.abs(scale.z - 0.52) < 1e-6, 'Cast depth differs by shop')
+        assert.ok(Math.abs(scale.y - 1.73) < 1e-6, 'Keep the full height even where cropped')
+        panels.push({
+          position,
+          material: mesh.material,
+          color: finish.getHex(),
+          x: matrix.elements[12],
+          z: matrix.elements[14],
+        })
+      }
+    }
     if (!grids.has(position)) {
       const mirror = scene.children.find((m) => m !== mesh && m.instanceMatrix === mesh.instanceMatrix)
       assert.ok(mirror && mirror.geometry.attributes.position === position)
@@ -22,7 +50,8 @@ export function checkCastTransitions(scene) {
       }
       let stride = 1
       while (stride < position.count && position.getX(stride) > position.getX(stride - 1)) stride++
-      const rising = mirror.geometry.index.getX(2) === 3 * stride + 3
+      const step = stride === 361 ? 2 : 3
+      const rising = mirror.geometry.index.getX(2) === step * stride + step
       const height = position.count / stride - 1
       assert.ok(Number.isInteger(height) && height > 0)
       const error = new T.Vector3()
@@ -30,11 +59,11 @@ export function checkCastTransitions(scene) {
         if (shared.has(i)) continue
         const x = i % stride,
           y = Math.floor(i / stride)
-        const left = 3 * Math.floor(Math.min(x, stride - 2) / 3)
-        const lower = 3 * Math.floor(Math.min(y, height - 1) / 3)
+        const left = step * Math.floor(Math.min(x, stride - 2) / step)
+        const lower = step * Math.floor(Math.min(y, height - 1) / step)
         const a = lower * stride + left,
-          w = Math.min(3, stride - 1 - left),
-          h = Math.min(3, height - lower)
+          w = Math.min(step, stride - 1 - left),
+          h = Math.min(step, height - lower)
         const u = (x - left) / w,
           v = (y - lower) / h
         const first = u + v <= 1
@@ -75,4 +104,15 @@ export function checkCastTransitions(scene) {
     }
   }
   assert.equal(grids.size, 22)
+  assert.deepEqual(Object.fromEntries(cuts), { '0-226': 24, '34-226': 8, '18-164': 8 })
+  // Six pairs on each east face per two blocks, four per west face.
+  // The uncertain terminal bands stay bare on both sides of the west row.
+  assert.equal(panels.filter((p) => p.x > 0).length, 24)
+  assert.equal(panels.filter((p) => p.x < 0).length, 16)
+  assert.ok(panels.some((p) => Math.abs(p.z + 24.125) < 0.001 && p.x > 0 && p.x < 10))
+  for (const p of panels) {
+    assert.equal(p.position, panels[0].position)
+    assert.equal(p.material, panels[0].material)
+    assert.equal(p.color, panels[0].color)
+  }
 }

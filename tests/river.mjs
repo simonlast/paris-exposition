@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { checkDeckLight } from './riverLight.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -149,7 +150,23 @@ async function fly() {
     drainMs: completed - end,
     fps: (1000 * frames.length) / (completed - start),
   }
-  const trace = { site, camera, start, end, completed, completion, fps, timing, failures, frames }
+  const build = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
+  const trace = {
+    site,
+    camera,
+    route: station,
+    build,
+    start,
+    end,
+    completed,
+    completion,
+    fps,
+    timing,
+    failures,
+    disjoint: report.disjoint,
+    pending: report.pending,
+    frames,
+  }
   writeFileSync(folder + (whole ? '/whole-frame.json' : '/timing.json'), JSON.stringify(trace, null, 2))
   console.log(camera, whole ? 'Completed workload' : 'Drawn frames', fps.toFixed(2) + ' fps')
   console.log('Observed through GPU fence', completion)

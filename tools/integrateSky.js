@@ -19,6 +19,7 @@ async function fingerprint(scene) {
       seen.set(g, seen.size)
       data.push(g.attributes.position.array)
       if (g.index) data.push(g.index.array)
+      if (Number.isFinite(g.drawRange.count)) data.push([g.drawRange.start, g.drawRange.count])
     }
     data.push([seen.get(g), mesh.count ?? 1], mesh.matrixWorld.elements)
     if (mesh.isInstancedMesh) data.push(mesh.instanceMatrix.array)

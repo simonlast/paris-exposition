@@ -60,6 +60,7 @@ export function cropName(id, label) {
 // Frozen lossless test inputs. Scan rectangle in native pixels followed
 // by output scale. Keep numerical checks independent of the comparison UI.
 export const measurements = [
+  ['A47195', 'cases', 1520, 2048, 235, 1100, 1080, 430, 1],
   ['A47195', 'cast', 1520, 2048, 295, 16, 930, 600, 1],
   ['A47154', 'casts', 2560, 1900, 865, 677, 615, 413, 2],
   ['751', 'treads', 8470, 6167, 0, 4680, 2520, 1440, 0.5],

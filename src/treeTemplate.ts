@@ -49,8 +49,13 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
     // the original, unturned branch basis. Both still start at p.
     // Preserve the tall leaders and upright shoots of the upper silhouette.
     const fan = tile === 0 && (p.y < 6.7 || (p.y < 7.8 && tilt < 0.25))
+    const upright =
+      !(tilt > 0.77 && size > 2.2) && forkedLeader && !fine && p.y > 7.5 && tilt > 0.27 && tile === 0
+    const phase = Math.sin(roll * 2.4 - a * 1.31)
+    if (upright) across.applyAxisAngle(forward, 0.48 * phase)
     const sweep = fan ? Math.cos(roll * 2.65 + form + 0.17 * a) : 0
     if (fan) across.applyAxisAngle(forward, 0.77 * sweep)
+    const slim = upright ? 0.7 + 0.09 * phase : 1
     const origin = tile === 1 ? 0.5 : 0,
       base = tile === 2 ? 0 : 0.5
     // Curve larger sprays along the stalk, and rotate their leaves
@@ -68,6 +73,7 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
     // nearly vertical fans. Shorter laterals reach out from the crook.
     const camber = fan ? 0.115 * (turn.y < -0.22 ? -1 : 1) : 0.045 * curl
     const growth = forward.clone()
+    if (upright) growth.y -= 0.21 * Math.max(0, 0.8 - tilt)
     if (fan) {
       growth.y += 0.084
       if (!folded) growth.addScaledVector(turn, -0.105 * sweep)
@@ -85,7 +91,7 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
     const stations = folded && !direct ? [0, 0.52, 1] : [0, 1]
     for (let j = 0; j < stations.length; j++) {
       const t = stations[j]
-      const center = p.clone().addScaledVector(growth, t * size * 0.952)
+      const center = p.clone().addScaledVector(growth, t * size * (upright ? 0.95 : 0.952))
       const side = across.clone().applyAxisAngle(forward, twist * t)
       const arc = t * (0.914 - t)
       if (folded) center.addScaledVector(arch, 4 * arc * size)
@@ -93,7 +99,7 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
       if (folded) tangent.addScaledVector(arch, 4 * (0.914 - 2 * t))
       if (folded || fan) tangent.normalize()
       for (const sign of [-1, 1]) {
-        const q = center.clone().addScaledVector(side, sign * size * 0.417)
+        const q = center.clone().addScaledVector(side, sign * size * 0.417 * (1 + t * (slim - 1)))
         if (t > 0 && q.y < 3.65) q.y = 3.65 - 0.32 * (3.65 - q.y)
         const n = q
           .clone()
@@ -119,6 +125,13 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
     }
   }
   const bole = [-0.13, 0.12, 0.39, 0.94, 1.97, 2.84, 3.58, 5.85, 9.12].map(trunk)
+  if (forkedLeader) {
+    // Set a crook above the last main fork. Every woody side branch
+    // and the top's laterals take their origins from this revised path.
+    bole[7].y = 6.45
+    bole[7].z += 0.51
+    bole[8].z -= 0.09
+  }
   if (!fine) {
     wood(bole, [0.62, 0.424, 0.32, 0.273, 0.246, 0.232, 0.197, 0.138, 0.028], 10)
   }
@@ -184,6 +197,22 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
             true,
           )
         } else wood([start, pin], [0.044, 0.012], 3)
+        if (forkedLeader && i === 9 && j === 1) {
+          spray(pin, angle + 0.14, tilt + 0.11, extent * 0.96, 0, roll + 0.35)
+          spray(pin.clone().lerp(start, 0.47), angle + 1.18, tilt + 0.2, extent * 0.69, 1, roll + 0.89)
+          spray(pin.clone().lerp(start, 0.25), angle - 0.98, tilt + 0.16, 1.73, 1, roll - 0.84)
+          continue
+        }
+        if (forkedLeader && i === 9 && j === 2) {
+          spray(pin, angle - 0.15, tilt - 0.05, extent * 0.97, 0, roll - 0.23, 'splayed')
+          spray(pin.clone().lerp(start, 0.42), angle + 1.9, tilt - 0.35, extent * 0.68, 1, roll + 1.8)
+          continue
+        }
+        if (forkedLeader && i === 8 && j === 1) {
+          spray(pin, angle + 0.12, tilt + 0.34, extent * 1.07, 0, roll + 0.74)
+          spray(pin.clone().lerp(start, 0.3), angle + 1.72, tilt + 0.44, extent * 1.05, 0, roll + 0.85)
+          continue
+        }
         const paired = (!forkedLeader || i < 8) && j !== 0
         // The tips of long descending limbs carry several unequal
         // shoots, staggered along the final taper. Preserve the full
@@ -337,6 +366,14 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
       const tilt = 0.235 + 0.12 * q + 0.125 * (1 - q / 8) + 0.25 * Math.sin(2.73 * q + form)
       const scale = 1.96 + 0.27 * Math.sin(q * 2.04) + 0.1 * (1 - q / 8)
       const roll = q * 1.35 + 0.53
+      if (forkedLeader && q === 0) {
+        spray(p, a + 0.7, tilt - 0.3, scale * 0.83, 1, roll + 0.32, 'splayed')
+        continue
+      }
+      if (forkedLeader && q === 6) {
+        spray(p, a + 0.18, tilt + 0.18, scale * 1.06, 0, roll - 0.47)
+        continue
+      }
       if (forkedLeader && q === 2) {
         // A shorter outward lateral breaks the shoulder below the tall leader.
         // The second cluster sprouts partway up the same tapered twig.
@@ -344,7 +381,7 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
         const rise = tilt + 0.12
         const shoot = p.clone().add(radial(a + 0.47, 1.3 * Math.cos(rise), 1.3 * Math.sin(rise)))
         wood([p, shoot], [0.022, 0.006], 3)
-        spray(shoot, a + 0.54, tilt - 0.32, 0.77, 1, roll)
+        spray(shoot, a + 0.54, tilt - 0.29, 1.08, 1, roll + 0.8)
         spray(p.lerp(shoot, 0.34), a + 0.39, tilt - 0.33, 0.76, 0, roll + 0.3)
         continue
       }
@@ -358,9 +395,9 @@ export function treeTemplate(form: number, joints: Joint[], fine = false) {
           .clone()
           .addScaledVector(radial(a + 0.03, Math.cos(pitch), Math.sin(pitch)), 0.37 * scale)
         wood([p, shoot], [0.019, 0.007], 3)
-        spray(shoot, a, tilt, scale * 0.781, 0, roll - 0.58)
-        spray(p.clone().lerp(shoot, 0.23), a + 1.57, tilt - 0.39, scale * 0.82, 0, roll + 0.63)
-        spray(p.lerp(shoot, 0.68), a - 1.01, tilt - 0.32, scale * 0.84, 0, roll + 1.55)
+        spray(shoot, a, tilt, scale * 0.74, 0, roll - 0.66)
+        spray(p.clone().lerp(shoot, 0.23), a + 1.57, tilt - 0.39, scale * 0.81, 0, roll + 0.78)
+        spray(p.lerp(shoot, 0.68), a - 1.01, tilt - 0.32, scale * 0.76, 0, roll + 2.25)
       } else spray(p, a, tilt, scale, 0, roll)
     }
   }

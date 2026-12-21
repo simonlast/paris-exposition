@@ -40,7 +40,13 @@ const plane = new T.PlaneGeometry()
 function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSet>, facade = false) {
   const rows = new Map<
     string,
-    { shape: T.BufferGeometry; mat: T.Material; matrix: T.Matrix4[]; colors: T.Color[] }
+    {
+      shape: T.BufferGeometry
+      mat: T.Material
+      matrix: T.Matrix4[]
+      colors: T.Color[]
+      cut?: readonly [number, number]
+    }
   >()
   const base = new T.Matrix4(),
     obj = new T.Object3D()
@@ -65,9 +71,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     if (facade) geo = refine(geo, w, h, d)
     // Avoid one bounding sphere spanning both ends of a 140 m street.
     const cell =
-      geo === smallPanel || geo === bead || geo === column || geo === scroll
-        ? Math.floor(base.elements[14] / 18)
-        : 0
+      geo === bead || geo === column || geo === scroll ? Math.floor(base.elements[14] / 18) : 0
     const key = geo.id + ':' + m.id + ':' + cell
     if (!rows.has(key)) rows.set(key, { shape: geo, mat: m, matrix: [], colors: [] })
     const row = rows.get(key)!
@@ -79,7 +83,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     row.colors.push(new T.Color(c))
   }
   function flush() {
-    for (const { shape, mat, matrix, colors } of rows.values()) {
+    for (const { shape, mat, matrix, colors, cut } of rows.values()) {
       const lit = facade && !mat.transparent
       const mesh = new T.InstancedMesh(lit ? shape.clone() : shape, mat, matrix.length)
       if (lit) mesh.name = shopField.name
@@ -91,14 +95,25 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       mesh.receiveShadow = true
       mesh.castShadow = !mat.transparent && shape !== bead
       scene.add(mesh)
-      if (!mat.transparent) detail.register(mesh, layer, shape === bead)
+      if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)
     }
   }
   // Each panel retains its own projected-error decision and placement
   // in the render list, even when its immutable grid is shared.
-  function panelAt(shape: T.PlaneGeometry, mat: T.Material, c: number, x: number, y: number, z: number) {
-    const matrix = new T.Matrix4().makeTranslation(x, y, z).premultiply(base)
-    rows.set('piece:' + rows.size, { shape, mat, matrix: [matrix], colors: [new T.Color(c)] })
+  function panelAt(
+    shape: T.PlaneGeometry,
+    mat: T.Material,
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    scale?: T.Vector3,
+    cut?: readonly [number, number],
+  ) {
+    const matrix = new T.Matrix4().makeTranslation(x, y, z)
+    if (scale) matrix.scale(scale)
+    matrix.premultiply(base)
+    rows.set('piece:' + rows.size, { shape, mat, matrix: [matrix], colors: [new T.Color(c)], cut })
   }
   return { at, put, panelAt, flush }
 }
@@ -165,24 +180,34 @@ function arc(w: number, y: number, rise: number) {
     (_, i) => new T.Vector2(w * (i / 16 - 1), y + rise * (i / 16 - 1) ** 2),
   )
 }
-const panel = carving(),
+// A47195 resolves one cast. A47154 shows the same design in two bays.
+// All instances share its full depth grid, normals and horizon shading.
+const panel = folding(carving()),
   scroll = carving('scroll')
+const castSize = new T.Vector3(2.754, 1.73, 0.52)
+const westCuts = [
+  [34, 226],
+  [18, 164],
+] as const
+// Close the trimmed edges against the wall. Use the actual section
+// along the cut, including the low troughs under the double arc.
+function returnEdge(y: number, top: boolean) {
+  const { widthSegments: w } = panel.parameters
+  const edge = new T.PlaneGeometry(1, 1, w, 1)
+  const p = edge.attributes.position,
+    src = panel.attributes.position
+  for (let x = 0; x <= w; x++) {
+    const j = y * (w + 1) + x
+    p.setXYZ(x, src.getX(j), src.getY(j), top ? -0.007 : src.getZ(j))
+    p.setXYZ(x + w + 1, src.getX(j), src.getY(j), top ? src.getZ(j) : -0.007)
+  }
+  edge.computeVertexNormals()
+  return edge
+}
+const upperReturns = westCuts.map(([a]) => returnEdge(a, true))
+const lowerReturn = returnEdge(westCuts[1][1], false)
 const ceilingArt = [paintedBoard(-1), paintedBoard(1), paintedBoard(1)]
 const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt[1], paintedBoard(1, 6 / 7)]
-const smallPanel = folding(new T.PlaneGeometry(1, 1, 96, 60))
-// The same carved field repeats along the street. Retain horizon
-// occlusion calculated from the full relief on the cheaper casting.
-const tint = new T.BufferAttribute(new Uint8Array(smallPanel.attributes.position.count * 3), 3, true)
-for (let i = 0; i < smallPanel.attributes.position.count; i++) {
-  const x = i % 97,
-    y = Math.floor(i / 97)
-  const j = Math.round((y * 226) / 60) * 361 + Math.round((x * 360) / 96)
-  smallPanel.attributes.position.setZ(i, panel.attributes.position.getZ(j))
-  const ao = panel.attributes.color.getX(j)
-  tint.setXYZ(i, ao, ao, ao)
-}
-smallPanel.setAttribute('color', tint)
-smallPanel.computeVertexNormals()
 const crown = (y: number) => arc(2.875, y, 0.708)
 // Full-size scallops step down the gallery. Keep the lower cut horizontal
 // and preserve the physical radius where each field meets its coping.
@@ -318,13 +343,20 @@ function block(
     put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
     lights(2.74, 5.916, 0.691, 13)
     place()
-    if (featured) put(panel, m.relief, ivory, 0, 4.936, 0.003, 2.754, 1.73, 0.52)
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
-    else if (side > 0 || pair < 2) {
+    if (side > 0 || pair < 2) {
       const dx = paired ? pairOffset(sign, shop) : 0
-      const height = 1.73 - fall * 0.76
-      put(smallPanel, m.fold, wall, dx, 4.071 - fall * 0.21 + height / 2, 0.003, 2.754, height, 0.74)
+      // In the short fields above GIMEL and on the quay the upper caps
+      // and sweep remain full size. Only the tops of the paired loops survive.
+      const cut = side < 0 ? westCuts[pair] : undefined
+      const y =
+        5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
+      b.panelAt(panel, m.fold, ivory, dx, y, 0.003, castSize, cut)
+      if (cut) {
+        put(upperReturns[pair], stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)
+        if (pair === 1) put(lowerReturn, stucco, ivory, dx, y, 0.003, castSize.x, castSize.y, castSize.z)
+      }
     }
     put(cube, stucco, wall, 0, 3.763, -0.24, (paired && sign < 0) || shift ? 5.75 : 4.16, 0.12, 0.462)
     if (east) {

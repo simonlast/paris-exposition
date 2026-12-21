@@ -98,6 +98,7 @@ try {
   const link = await page.evaluate(() => navigator.clipboard.readText())
   if (isolate) report.diagnostic = oblique ? `oblique-${oblique}` : isolate
   report.camera = link
+  report.route = hash
   report.build = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
   report.site = site
   report.deployedRevision = new URL(link).hash.split('&build=')[1]?.split('&')[0]

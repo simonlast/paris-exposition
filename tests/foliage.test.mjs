@@ -60,17 +60,41 @@ test('Shared atlas, geometry and cutout casters survive independent reflection a
   tips.material.onBeforeCompile(shader)
   update(10)
   assert.equal(shader.uniforms.summerTime.value, 10)
-  assert.equal(tips.count, 1)
-  assert.equal(tips.instanceMatrix.array[14], -10)
+  const visible = (expected) => {
+    assert.equal(tips.visible, expected.length > 0)
+    const sites = Array.from({ length: tips.count }, (_, i) => {
+      const m = tips.instanceMatrix.array
+      return [m[16 * i + 12], m[16 * i + 14]]
+    })
+    assert.deepEqual(sites, expected)
+  }
+  visible([
+    [0, -10],
+    [0, -65],
+  ])
   const old = core.map((m) => m.instanceMatrix.array.slice())
+  // The same three visible crowns survive a long retreat. Behind, sideways
+  // and below the frustum, no shoots should be submitted.
+  for (const z of [100, 400]) {
+    camera.position.z = z
+    update(0)
+    visible([
+      [0, -10],
+      [0, 10],
+      [0, -65],
+    ])
+  }
+  camera.position.set(300, 0, 0)
+  update(0)
+  visible([[300, -50]])
+  camera.position.set(0, 0, 0)
   camera.rotation.y = Math.PI
   update(0)
   assert.equal(shader.uniforms.summerTime.value, 0)
-  assert.equal(tips.count, 1)
-  assert.equal(tips.instanceMatrix.array[14], 10)
+  visible([[0, 10]])
   camera.position.y = 65
   update(25)
-  assert.equal(tips.visible, false)
+  visible([])
   assert.deepEqual(
     core.map((m) => m.instanceMatrix.array),
     old,

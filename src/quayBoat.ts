@@ -777,6 +777,38 @@ function bowTopiary() {
 }
 
 const stairEdge = 5.293
+const lightFace = 1.258
+
+// Unused margins either end of the short blue deck's visibility row.
+// Map the two sides independently, at the same scale as the deck.
+export function lightMap(side: number) {
+  return new T.Matrix4().set(0, side, 0, side * 12.4, -1, 0, 0, -4.1, 0, 0, side, -lightFace, 0, 0, 0, 1)
+}
+
+function stairLights(panels: readonly (readonly number[])[]) {
+  const g = mergeGeometries(
+    panels.map(([a, b, bottom, top]) =>
+      new T.BoxGeometry(b - a - 0.048, top - bottom - 0.042, 2 * lightFace).translate(
+        (a + b) / 2,
+        (bottom + top) / 2,
+        0,
+      ),
+    ),
+  )
+  g.name = 'Poiret stair lights'
+  const { position, normal, uv } = g.attributes
+  uv.array.fill(0) // buried ends
+  const point = new T.Vector3()
+  for (const side of both) {
+    const toMap = lightMap(side)
+    for (let j = 0; j < position.count; j++) {
+      if (normal.getZ(j) !== side) continue
+      point.fromBufferAttribute(position, j).applyMatrix4(toMap)
+      uv.setXY(j, 0.5 + point.x / deckMap.width, 0.5 + point.y / deckMap.height)
+    }
+  }
+  return g
+}
 
 function bow() {
   // Eleven planted treads between twelve risers on postcard PC26.
@@ -811,13 +843,33 @@ function bow() {
     [start + 0.12, start + 1.67, 1.49, 2.08],
     [5.18, 5.82, 0.82, 1.69],
   ] as const
+  relief('boat-lights', () => stairLights(panels), 0, 0, 0, 1, 1, 1, 0x252a30)
+  // Cut the openings through the stair supports. Opposite reveals
+  // share a solid centre. Neither photo resolves the space behind them.
+  const wall = (left: number, right: number, low: number, high: number) =>
+    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0xbbbfc2)
   for (const [index, [a, b, bottom, top]] of panels.entries()) {
     const mid = (a + b) / 2
-    for (const side of both) {
-      box(mid, bottom, side * 1.289, b - a, top - bottom, 0.017, 0x252a30)
-      for (const h of [bottom, top]) box(mid, h - 0.023, side * 1.315, b - a + 0.048, 0.046, 0.073, milk)
-      for (const x of index === 0 ? [a, mid, b] : [a, b])
-        box(x, bottom + 0.019, side * 1.314, 0.048, top - bottom - 0.038, 0.068, milk)
+    const left = start + Math.floor((a - start) / tread) * tread
+    const right = start + Math.ceil((b - start) / tread) * tread
+    const lo = bottom - 0.023,
+      hi = top + 0.023
+    wall(left, right, 0.565, lo)
+    wall(left, a - 0.024, lo, hi)
+    wall(b + 0.024, right, lo, hi)
+    for (const h of [bottom, top]) box(mid, h - 0.023, 0, b - a + 0.048, 0.046, 2.703, milk)
+    // PC26 gives about 3–4 px of pale centre post including its
+    // exposed edge. End the pale return after 44 mm and set the dark
+    // closing face further behind it. Stop width and depth estimated.
+    const posts = index === 0 ? [a, mid, b] : [a, b]
+    // The inner stop continues along the sill, keeping the length
+    // of visible light wood close to the visible edge of the post.
+    box(mid, bottom + 0.015, 0, b - a - 0.052, 0.02, 2.61, 0x383a3b)
+    for (const x of posts) {
+      box(x, bottom + 0.019, 0, 0.048, top - bottom - 0.038, 2.696, milk)
+      const l = x === a ? x - 0.02 : x - 0.036
+      const r = x === b ? x + 0.02 : x + 0.036
+      box((l + r) / 2, bottom + 0.02, 0, r - l, top - bottom - 0.04, 2.608, 0x383a3b)
     }
   }
   // Rol x825–1620. The leading strip rises one metre per metre.
@@ -887,7 +939,8 @@ function bow() {
     const y = level(i)
     // The dark backing stops at the underside. Coplanar top faces flash
     // between blue and pale stone under even a small change in viewpoint.
-    box(x, 0.565, 0, tread, y - lip - 0.565, 2.58, 0xbbbfc2)
+    const opening = panels.find(([a, b]) => a < x + tread / 2 && b > x - tread / 2)
+    wall(x - tread / 2, x + tread / 2, opening ? opening[3] + 0.023 : 0.565, y - lip)
     box(x, y - lip, 0, tread, lip, 2.7, 0xc6c1b3)
     for (const side of both) {
       // The two square pots on each side of the tread flank a short
