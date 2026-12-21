@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { waterLevel } from '../bridgeSurvey.ts'
+import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../skyGrid.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
@@ -49,6 +50,25 @@ export const skyExposure = `
     #ifdef LOCAL_SKY
       if(localSky>=0.) diffuseSky=localSky;
     #endif
-    reflectedLight.indirectDiffuse*=diffuseSky*vec3(.975,1.02,1.11);
+    vec3 legacyDiffuse=reflectedLight.indirectDiffuse*diffuseSky*vec3(.975,1.02,1.11);
+    #ifdef BOUNCE
+      float covered;
+      vec4 traced=indirectLight(skyPoint,probeN,covered);
+      // The half-metre field sharpens the coarser traced visibility.
+      float fine=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);
+      float openShare=probeN.y>.3 ? traced.a*fine : traced.a*mix(1.,fine,.5);
+      #ifdef LOCAL_SKY
+        if(localSky>=0.) openShare=localSky;
+      #endif
+      // The clear sky is brighter around the sun.
+      vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
+      vec3 indirect=(skyIrradiance+traced.rgb*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
+      #ifdef USE_AOMAP
+        indirect*=ambientOcclusion;
+      #endif
+      reflectedLight.indirectDiffuse=mix(legacyDiffuse,indirect,covered*indirectScale.w);
+    #else
+      reflectedLight.indirectDiffuse=legacyDiffuse;
+    #endif
     reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
    `
