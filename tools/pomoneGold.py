@@ -1991,6 +1991,29 @@ def garden_repeat():
             3.1,
             26,
         )
+        # A45587S and A45588S. The other saw follows the descending
+        # joint. Short, separated dashes turn the corner beside it.
+        pen(
+            [
+                (222, 162),
+                (235, 164),
+                (234, 172),
+                (241, 174),
+                (240, 181),
+                (251, 185),
+                (250, 196),
+                (264, 200),
+                (263, 209),
+                (271, 212),
+                (270, 218),
+            ],
+            3.45,
+            19,
+        )
+        for x, y in [(284, 145), (282, 156), (280, 167), (278, 178), (276, 189)]:
+            pen([(x, y), (x - 1, y + 5)], 3.0, 40)
+        for x, y in [(33, 197), (45, 199), (57, 202), (69, 204)]:
+            pen([(x, y), (x + 6, y + 1)], 3.0, 36)
         # Paired half-shells and a smaller split shell.
         for x, y in [(106, 129), (103, 225)]:
             pen([(x - 43, y + 15), (x + 26, y - 9)], 3, 244)
@@ -2074,9 +2097,16 @@ def garden_repeat():
         for x, y in [(123, 167), (137, 174), (152, 181), (166, 187)]:
             brush.ellipse([xy(x - 5.1, y - 5.1), xy(x + 5.1, y + 5.8)], fill=215)
             brush.ellipse([xy(x - 3.5, y - 3.5), xy(x + 3.5, y + 3.5)], fill=5)
-        for i in range(11):
-            x, y = 159 + 2.75 * i, 214 + 7.7 * i
-            pen([(x - 3, y + 1), (x + 3, y - 1)], 2.65, 53)
+        # A45587S and A45588S. Five dabs on the upper ledge and
+        # fourteen down the diagonal. These are dark on the turns
+        # and pale on the long walls, with open intervals on both.
+        # The ledge dots are smaller and weaker than the lower run.
+        for i in range(5):
+            x, y = 115 + 12.5 * i, 94.5 - 0.85 * i
+            brush.ellipse([xy(x - 1.8, y - 1.5), xy(x + 1.8, y + 1.5)], fill=54)
+        for i in range(14):
+            x, y = 157 + 2.55 * i, 205 + 7.05 * i
+            brush.ellipse([xy(x - 3.2, y - 2.2), xy(x + 3.2, y + 2.2)], fill=25)
 
     for faces, j, k in itertools.product([True, False], range(-3, 5), range(-2, 6)):
         draw(j, k, faces)
@@ -2209,6 +2239,57 @@ for u, v, panel in [
 ]:
     base.paste(128, (u - 16, v - 16, u + 116, v + 132))
     base.paste(panel, (u, v))
+
+def drum_head():
+    """A47152S and A47153S. Centimetres right and down on the front
+    lintel. Repeat between the two fluted centres 2.425 m apart.
+    The strongest strokes recur in both copies in both exposures.
+    """
+    sheet = Image.new("L", (round(242.5 * N), 67 * N), 128)
+    brush = ImageDraw.Draw(sheet)
+
+    def stroke(path, width, tint):
+        brush.line([vertex(*q) for q in path], fill=tint, width=round(width * N), joint="curve")
+
+    # Pale rising strokes. Below the fourth the evidence weakens at left.
+    for x, y, value in [(6, 28, 213), (6.5, 37.5, 194), (10, 43, 201), (13, 49.5, 196)]:
+        stroke([(x - 4, y + 2), (x + 4, y - 2)], 3.25, value)
+    stroke([(9, 26), (15, 22), (23, 21)], 1.9, 190)
+
+    # Offset, fluted core with a folded edge.
+    stroke([(28, 30), (31, 26), (36, 29), (34, 32)], 2.45, 207)
+    stroke([(34, 19), (41, 21)], 3.3, 221)
+    stroke([(41, 18), (50, 14)], 3.2, 220)
+    stroke([(45, 26), (42, 33)], 2.9, 205)
+    stroke([(50, 24), (49.5, 31.5)], 3.7, 238)
+    stroke([(53, 21), (55, 26), (61, 30)], 2.8, 221)
+    stroke([(58, 16), (59, 22), (66, 26)], 3.1, 223)
+    stroke([(72, 24), (76, 27), (83, 30), (88, 26)], 3.45, 239)
+
+    # The angular descent repeats beside the five broken pale dashes.
+    stroke([(98, 13), (99, 21), (110, 24), (109, 35), (117, 37), (116, 43)], 3.3, 226)
+    for i in range(5):
+        x, y = 129 + 11.6 * i, 18.5 + 2.1 * i
+        stroke([(x - 4, y - 1), (x + 4, y + 1)], 3.6, 249)
+    stroke([(179, 27), (182, 19), (186, 12)], 2.7, 210)
+    stroke([(147, 30), (145, 48)], 2.1, 175)
+
+    # A wider return and short highlights approaching it. The left
+    # end is cut off by the window surround and varies between repeats.
+    stroke([(154, 56), (169, 53), (184, 47), (202, 39), (216, 34)], 1.9, 174)
+    for x, y in [(158, 54), (183, 47.5), (196, 44), (202, 39), (213.5, 35.5)]:
+        stroke([(x - 3, y + 1.1), (x + 3, y - 1.1)], 2.7, 193)
+    stroke([(188, 53), (195, 50)], 5, 239)
+    return sheet.resize((128, 68), Image.Resampling.LANCZOS)
+
+
+# The last 128 columns within the upper stair margin have no R/B
+# transition. Repeat the two horizontal margins for mip filtering.
+drum = drum_head()
+base.paste(128, (432, 516, 592, 616))
+base.paste(drum, (448, 532))
+base.paste(drum.crop((112, 0, 128, 68)), (432, 532))
+base.paste(drum.crop((0, 0, 16, 68)), (576, 532))
 
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/pomoneGold.png", optimize=True)

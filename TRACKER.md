@@ -19,7 +19,7 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 | [A73764X](public/photos/full/A73764X.jpg) · Invalides | I01–03, F01, Q05 | Inventory hulls and suspended objects by waterline | Open |
 | [A47102S](public/photos/full/A47102S.jpg) · Primavera | P01–02, P07, F01 | Overlay dome edge and canopy at native scale | Open |
 | [A47152S](public/photos/full/A47152S.jpg) · Pomone front | P03–05, P07–09, F01 | Check the eye above E at three scales against two exposures | Open |
-| [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, P09, F01 | Compare spiral crossings and light through the crown | Open |
+| [A45587S](public/photos/full/A45587S.jpg) · Pomone garden | P06–07, P09, F01 | Check the lower spiral offset, window return and washout on the five garden risers | Open |
 | [A45534](public/photos/full/A45534.jpg) · Britain front | B01–08, F01 | Recheck the landing in motion and inspect the entrance light | Open |
 | [A45536](public/photos/full/A45536.jpg) · Britain return | B02–06, G06, F01 | Inspect the lantern edge and banner attachment from below | Open |
 
@@ -171,11 +171,22 @@ Iterate until all ten paired photographs have strong measured agreement and conv
 - [x] P07. [Fit the clipped hedge and its border](research/reviews/M83-hedge.md). Check room to walk behind it and contact between stems and soil.
 - [x] Q04. [Register the last pair of river windows](research/reviews/M83-quay.md). Keep the fall shade separate and test clearance of the head and glass.
 - [x] H10. Bound opaque portions of the front walls. Test the opposite cast against the actual solid from the primary eye. Preserve shadow and mirrored passes.
-- [ ] Record deployment, live comparisons and M5 timing results for [M83](research/reviews/M83.md). Keep the ten scene gates open.
+- [x] [M83 public verification](https://github.com/simonlast/paris-exposition/actions/runs/50854149826). 36/36 live views, 20/20 departures, 17 routes at 59.59–59.90 fps. Component timings still miss the gate. [Front review](research/reviews/M83-front.md) 3.10/2.80 and [garden](research/reviews/M83-garden.md) 3.15/2.95. Both open.
 
-### M84 · Remaining wall marks and bridge relief
+### M84 · Pomone paint, gallery and bridge casting
 
-- [ ] P09. Resolve broken dots on the June garden turn. Check the two June scans and the October negative control. Recheck gate projection, the dark strip outside the grille and illumination of the real plaster backing.
+- [x] P09. Compare the [June turns](research/reviews/M84-turn.md), [broken corner](research/reviews/M84-extent.md) and [October high frieze](research/reviews/M84-drum.md) in paired exposures. Restore the signed painting on the existing plaster. Test strokes and clear gaps.
+- [x] P09. Reject a rotation of the [western grille](research/reviews/M84-gate.md). Estimate local irradiance on both inward returns and recheck the exit from both sides.
+- [x] P06. Restore the [crossed trellis and paired arches](research/reviews/M84-trellis.md). Open the wreath centre. Test physical support and count the geometry actually drawn.
+- [x] Q03. Refit the [two upper rolls](research/reviews/M84-scrolls.md), preserve the period lens and verify both modern images, casting access and packed geometry.
+- [x] H10. Compare two changes to contact shading under matched load. Record the change in image values across all ten pairs. Preserve every tap and the current budgets.
+- [ ] Record the [M84](research/reviews/M84.md) release and timing results. All ten views still require independent acceptance.
+
+### M85 · Follow-up and remaining scene work
+
+- [ ] P09. Check upper corner reeds and projecting cap in June and October. Separate the actual raised parts from any painted strokes. Revisit weak upper-left return and narrow shadow under the gate coping.
+- [ ] P06, P07. Recover the lower loop spacing and common lateral shift from a second angle. Check the bright garden risers, low wall behind hedge and topiary against both June scans.
+- [ ] Q03. Locate the lower button and return of each scroll on three angles. Inspect the physical closure behind the eye.
 - [ ] P04–05. Resolve the washed-out eye and secondary fork at the upper right, the sparse strokes beside the name and the dark foot of the upper east course. Check the hedge stop, copings and plinth.
 - [ ] Q04. Inspect southeast terminal brightness, paired central passage and upper margin over Herbst. Narrow down the April and May disagreement beside S5.
 - [ ] H10. Compare full frames and reflected passage cost on the same hardware. Preserve 17 walks and the street budget.

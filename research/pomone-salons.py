@@ -19,6 +19,7 @@ WIDTH, HEIGHT = 1293, 865
 # field includes part of the simulated jamb so also check the inset.
 FIELDS = {
     "central": (688, 535, 904, 1372),
+    "short side": (1160, 724, 1251, 813),
     "recess": (141, 663, 399, 726),
     "left": (193, 901, 382, 1280),
     "left inset": (274, 915, 382, 1280),
@@ -89,6 +90,22 @@ PROBES = {
 }
 
 
+# Projected ends in A45587S, number of visible centres, sign. Intermediate
+# positions use a straight screen pitch (at most 0.35 px off projection).
+# The near chain is cropped below item 10. Include the uncertain high
+# ledge on the tall turn, avoid the scratched central area at y785.
+CHAINS = {
+    "turn long": ((576.19, 1080.93), (600.56, 1192.45), 14, -1),
+    "turn low": ((479.51, 1263.18), (498.07, 1342.70), 10, -1),
+    "tall": ((991.19, 1091.65), (1010.11, 1200.17), 14, -1),
+    "central": ((791.58, 1082.81), (824.00, 1190.05), 14, 1),
+    "turn ledge": ((444.71, 1121.11), (485.93, 1122.19), 5, -1),
+    "tall ledge": ((966.56, 957.07), (995.77, 960.95), 5, -1),
+    "main ledge": ((751.08, 955.45), (799.32, 947.17), 5, 1),
+    "far ledge": ((1238.75, 1156.14), (1289.24, 1150.06), 5, 1),
+}
+
+
 def load(path, expected):
     with Image.open(path) as im:
         if im.size != expected:
@@ -126,6 +143,10 @@ def main():
                     | ((x - 833) ** 2 + (y - 1144) ** 2 < 450)
                     | ((x - 854) ** 2 + (y - 998) ** 2 < 55)
                 )
+            if name == "short side":
+                # Large emulsion spots on 87, absent from 88.
+                for u, v, radius in [(1192, 740, 9), (1209, 801, 15), (1209, 741, 5), (1204, 768, 5)]:
+                    sel &= (x-u)**2 + (y-v)**2 > radius**2
             v = rows[:, sel]
             r = np.corrcoef(v)
             print(
@@ -139,6 +160,21 @@ def main():
                 f"{name:11} "
                 + " / ".join(f"{s:.2f}" for s in rows[:, v - Y0, u - X0].mean(axis=1))
             )
+        # Fixed pairs across the descending saw. Six native pixels
+        # separate the stripe from its untreated right margin.
+        for name, pts, sign in [
+            ("pale saw", [(1173, 772), (1186, 784), (221, 722), (233, 737), (775, 1270)], 1),
+            ("dark saw", [(454, 1044), (465, 1063), (973, 1257), (981, 1274)], -1),
+        ]:
+            u, v = np.array(pts).T - np.array([[X0], [Y0]])
+            diff = sign * (rows[:, v, u] - rows[:, v, u + 6]).mean(axis=1)
+            print(f"{name:11} " + " / ".join(f"{s:.2f}" for s in diff))
+        print("mark minus interstice, positive in expected polarity, 87 / 88 / render")
+        for name, (start, end, n, sign) in CHAINS.items():
+            u, v = np.linspace(start, end, 2 * n - 1).T
+            vals = np.array([map_coordinates(z, [v - Y0, u - X0]) for z in rows])
+            diff = sign * (vals[:, ::2].mean(axis=1) - vals[:, 1::2].mean(axis=1))
+            print(f"{name:11} " + " / ".join(f"{s:.2f}" for s in diff))
 
 
 if __name__ == "__main__":

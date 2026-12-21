@@ -103,3 +103,123 @@ test('The lands converge behind the crown in both views', () => {
     assert.ok(rms < 10, id + ' land centrelines ' + errors.map((e) => e.toFixed(1)))
   }
 })
+
+test('The two hanging buds stand inside open eyes and above a separate lower lip', () => {
+  const g = keyCasting()
+  g.userData.marks = {}
+  function trial(id, x, y, upper, lower, gaps, solid, limit) {
+    const { lens, crop } = plate(id, { x, y, w: 272, h: 320 })
+    const mask = silhouette(projectMesh(new T.Mesh(g), lens, crop), crop)
+    const hit = (u, v) => !!mask[u + v * crop.w]
+    const errors = []
+    for (const [pairs, start, step] of [
+      [upper, 25, 1],
+      [lower, 266, -1],
+    ]) {
+      for (const [u, v] of pairs) {
+        let row = start
+        while (row >= 0 && row < crop.h && !hit(u, row)) row += step
+        errors.push(row - v)
+      }
+    }
+    const rms = Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / errors.length)
+    console.log(id, x, 'scroll RMS', rms.toFixed(2), 'px')
+    for (const [u, v] of gaps) assert.ok(!hit(u, v), 'blocked aperture ' + [id, x + u, y + v])
+    for (const [u, v] of solid) assert.ok(hit(u, v), 'missing scroll ' + [id, x + u, y + v])
+    assert.ok(rms < limit, 'scroll contour misses ' + x)
+  }
+  // Native silhouettes in Chabe01 and artonthefly. Only the upper
+  // edge of the south scroll is legible throughout the oblique.
+  trial(
+    'c10',
+    1977,
+    660,
+    [
+      [109, 83],
+      [134, 74],
+      [155, 75],
+      [175, 82],
+    ],
+    [
+      [113, 239],
+      [145, 246],
+      [168, 244],
+      [191, 238],
+    ],
+    [
+      [114, 129],
+      [173, 134],
+      [147, 211],
+    ],
+    [
+      [138, 121],
+      [144, 167],
+      [146, 232],
+    ],
+    9,
+  )
+  trial(
+    'c10',
+    2865,
+    640,
+    [
+      [96, 90],
+      [110, 78],
+      [125, 71],
+      [143, 67],
+      [165, 69],
+      [183, 79],
+      [197, 92],
+    ],
+    [
+      [89, 225],
+      [103, 233],
+      [118, 237],
+      [133, 239],
+      [148, 239],
+      [163, 237],
+      [178, 231],
+      [193, 218],
+    ],
+    [
+      [115, 121],
+      [183, 128],
+      [150, 199],
+    ],
+    [
+      [144, 121],
+      [145, 172],
+      [144, 225],
+      [234, 159],
+    ],
+    10,
+  )
+  trial(
+    'b2',
+    2694,
+    1024,
+    [
+      [62, 107],
+      [76, 99],
+      [90, 94],
+      [104, 92],
+      [118, 94],
+      [132, 99],
+      [146, 109],
+      [160, 121],
+      [174, 140],
+      [188, 168],
+    ],
+    [],
+    [
+      [140, 179],
+      [122, 260],
+    ],
+    [
+      [113, 152],
+      [114, 218],
+      [212, 217],
+    ],
+    13,
+  )
+})

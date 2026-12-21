@@ -67,3 +67,7 @@ The [southern crest survey](../bridge-survey/herbst/README.md) compares eight po
 ### Western river fronts beyond Pleyel
 
 [The last pair](../reviews/M83-quay.md) share an intervening pier. Judge room placement against the fixed parapet, arch piers and the division between them in April and May. The final opening has a different canopy state in September. The April boards may be forward of the eventual glass. Preserve the [separate readings](pleyel.md#last-two-openings-on-the-western-river-face) until another oblique establishes their depth.
+
+### West key · outer scrolls
+
+The two [survey views and native picks](../reviews/M84-scrolls.md) distinguish a split ridge, a pendant and an upturned tip. The southern roll is better constrained. [Rol 751](../../public/photos/full/751.jpg) does not resolve the little openings well enough to establish the period section or finish. The north depth and symmetry are inferred. Treat the wider modern angle as a check on the casting, independent of the 1925 framing.

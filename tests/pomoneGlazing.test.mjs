@@ -1250,7 +1250,7 @@ test('Pomone · never feed the shared entrance cube into its own capture', () =>
   target.dispose()
 })
 
-test('A47152S · flat gold field on the exposed faces, plain interior and caps', async () => {
+test('A47152S · flat paint on the exposed faces, plain interior and caps', async () => {
   const hall = build()
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const attr = wall.geometry.getAttribute('cladding')
@@ -1361,6 +1361,23 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     wall.getMatrixAt(first.instanceId, matrix)
     const n = first.face.normal.clone().transformDirection(matrix)
     const p = hall.worldToLocal(first.point)
+    if (
+      attr.getZ(first.instanceId) > 1 &&
+      attr.getW(first.instanceId) > 0 &&
+      first.face.normal.z > 0.99 &&
+      n.z > 0.99 &&
+      matrix.elements[13] > 11.53
+    ) {
+      // Front clerestory, two repeats over one broad light. Check the
+      // visible signed chart at the first hit, not the older R drawing.
+      const local = p.clone().applyMatrix4(matrix.clone().invert())
+      const phase = (p.x - 0.125) / attr.getZ(first.instanceId)
+      const u = 448 + Math.floor(128 * (phase - Math.floor(phase)))
+      const v = 532 + Math.floor(68 * (0.5 - local.y))
+      const tone = data[4 * (v * width + u) + 2]
+      assert.ok(expected ? tone > 185 : Math.abs(tone - 128) < 8, 'drum mark ' + [x, y, tone])
+      return p.y
+    }
     if (expected === 'cheek' || expected === 'high' || expected === 'gap') {
       const cheek = expected === 'cheek'
       assert.ok(first.face.normal.z > 0.99 && n.z > 0.99)
@@ -1878,6 +1895,34 @@ test('A47152S · flat gold field on the exposed faces, plain interior and caps',
     [1321, 407],
   ])
     assert.ok(Math.abs(mark(x, y) - 11.945) < 0.03)
+  // The angular drop, five dashes and lower return occur twice on
+  // both October exposures. Check the clear intervals independently.
+  for (const [x, y, x2, y2] of [
+    [1130, 417, 1372, 399],
+    [1147, 432, 1389, 414],
+    [1159, 412, 1402, 394],
+    [1170, 413, 1414, 395],
+    [1182, 415, 1426, 397],
+    [1193, 416, 1438, 398],
+    [1205, 417, 1450, 399],
+    [1222, 441, 1467, 423],
+  ])
+    assert.ok(Math.abs(mark(x, y) - mark(x2, y2)) < 0.018)
+  for (const [x, y] of [
+    [1166, 430],
+    [1157, 436],
+    [1409, 413],
+    [1400, 418],
+  ])
+    mark(x, y, false)
+  // Repeat the 16-pixel margin on both sides of the 128-pixel strip.
+  for (let y = 516; y < 616; y++) {
+    const ink = (x) => data[4 * (y * width + x) + 2]
+    for (let x = 432; x < 592; x++) {
+      if (y < 532 || y >= 600) assert.equal(ink(x), 128)
+      if (x < 464) assert.equal(ink(x), ink(x + 128))
+    }
+  }
 })
 
 test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
@@ -2952,6 +2997,24 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
       return 128 + (value - 128) * (1 - 0.85 * T.MathUtils.smoothstep(p.y, 6.3, 7.2))
     return value
   }
+  // The descending saw repeats above the hedge and below the
+  // four-dot group, then changes polarity on each turning face.
+  for (const [x, y, dark] of [
+    [1173, 772, false],
+    [1186, 784, false],
+    [1221, 775, false],
+    [221, 722, false],
+    [233, 737, false],
+    [775, 1270, false],
+    [793, 1213, false],
+    [454, 1044, true],
+    [465, 1063, true],
+    [973, 1257, true],
+    [981, 1274, true],
+  ]) {
+    assert.ok(sample(x, y, dark, true) < 65, 'lost saw or dash at ' + [x, y])
+    assert.ok(Math.abs(sample(x + 6, y, dark) - 128) < 16, 'filled beside ' + [x, y])
+  }
   // Fixed native picks, including both halves of the rear return.
   for (const [x, y] of [
     [741, 628],
@@ -3020,6 +3083,30 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [1065, 910],
   ])
     assert.ok(sample(x, y, true, true) < 65, 'missing dark turn at ' + [x, y])
+  // Native June centroids and intervening plaster. Check the short
+  // ledge, both repeats of the descending chain, the tall return
+  // and the same marks in positive on the sunlit wall.
+  for (const [x, y, gx, gy, dark] of [
+    [455, 1121, 460, 1122, true],
+    [476, 1122, 481, 1122, true],
+    [578, 1090, 579, 1094, true],
+    [588, 1133, 588, 1137, true],
+    [601, 1192, 600, 1188, true],
+    [480, 1263, 481, 1268, true],
+    [494, 1325, 495, 1330, true],
+    [993, 1100, 993, 1104, true],
+    [1009, 1192, 1009, 1196, true],
+    [775, 951, 781, 950, false],
+    [802, 1116, 803, 1120, false],
+    [821, 1182, 823, 1186, false],
+  ]) {
+    assert.ok(sample(x, y, dark, true) < 60, 'missing garden dab at ' + [x, y])
+    assert.ok(Math.abs(sample(gx, gy, dark) - 128) < 32, 'closed garden interval at ' + [gx, gy])
+  }
+  // Both scans retain a dark separator and a much weaker ledge
+  // accent. Even with the reversed polarity the ledge stays fainter.
+  assert.ok(sample(476, 1122, true) > sample(494, 1325, true) + 10)
+  assert.ok(sample(775, 951) > sample(802, 1116) + 10)
   // The same four dots on the high course have weak centres on both
   // exposures. Preserve their positions, only reduce coverage.
   for (const [x, y] of [
@@ -3405,4 +3492,30 @@ test('October · the left arch ends at the fork and exposes nested flutes above 
       }
     }
   }
+})
+
+test('Gate transfer is confined to the two opposing stair faces', () => {
+  const hall = build()
+  const stone = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
+  const chart = stone.geometry.attributes.gardenChart
+  const touched = []
+  for (let i = 0; i < chart.count; i++) {
+    if (chart.getZ(i) >= 0) continue
+    const sign = chart.getW(i)
+    const m = new T.Matrix4()
+    stone.getMatrixAt(i, m)
+    assert.equal(Math.abs(sign), 1)
+    for (const y of [-0.5, 0.5]) {
+      for (const z of [-0.5, 0.5]) {
+        const p = new T.Vector3(0.5 * sign, y, z).applyMatrix4(m)
+        assert.ok(Math.abs(p.x + sign * 3.115) < 1e-5)
+        assert.ok(Math.abs(p.z - (8.225 + z * 2.45)) < 1e-5)
+        assert.ok(Math.abs(p.y - (3.9 + y * 4.48)) < 1e-5)
+      }
+    }
+    assert.ok(Math.abs(chart.getX(i) - 0.61) < 1e-5)
+    assert.equal(chart.getY(i), 1)
+    touched.push(sign)
+  }
+  assert.deepEqual(touched.sort(), [-1, 1])
 })

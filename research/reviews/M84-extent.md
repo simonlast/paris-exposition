@@ -1,0 +1,13 @@
+# Pomone · descending stair and broken line on the garden walls
+
+Roger Dumas, June 1925, Musée départemental Albert-Kahn, [A45587S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a3b6) and [A45588S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a3b7). The decoration appears on both exposures at one station. September A47096S has oblique views and trees across this portion of the wall. The October views show the other side.
+
+Rectification in projected wall coordinates reveals a second short stair beside the seam descending to the right. The short edge above the rear hedge at x1157–1262 shows a pale saw and a broken line turning a corner, especially legible on 88. The large isolated dark spots on 87 disappear on 88. The same saw recurs at x221–233 y722–737 and x762–775 y1254–1270, changing to dark at x454–465 y1044–1063 and x973–981 y1257–1274. Those returns support continuing the same decoration in a different tone.
+
+The short wall is 1.14 × 2.24 m. Read the garden drawing from (233,129) cm at the top left with the opposite inset’s 0.953 chart metres per metre. The common 2.49 × 3.17 m field repeats with half offsets. The saw has an estimated width of 3.45 cm. Dash centres and lengths are less certain. The planted part below is extrapolated. This increases the strongly marked fraction of the shared garden drawing from 13.78% to 14.81% using |B−128| ≥ 48 across columns 640–767 and 0–127. Individual pale and dark marks are ordinary surface colour on the decorated plaster, with no normal or depth offset. See [material evidence](M79-plaster.md).
+
+## Checks
+
+Run `python research/pomone-salons.py <before>/A45587S-salons.png <after>/A45587S-salons.png` on native crops and `node --test tests/pomoneGlazing.test.mjs`. The tests cast from the registered eye to the actual wall and check both marks and nearby clear plaster.
+
+On the short face x1160–1250 y724–812, excluding four emulsion defects, band-pass correlations against the two scans rise from .056/.014 to .307/.387. Detail standard deviation becomes 3.66 versus 2.55/4.09. The signed mark minus six-pixel neighbour differences at the selected pale steps are 7.16/10.16 in the photographs and −0.90→10.17 in the simulation. The corresponding dark steps are 4.44/9.11 and 0.68→6.67. Correlation on the full recess rises .134/.325→.165/.379. The left inset alone drops .011/.011 and the high return .004/.006. Some dash positions remain imperfect. These are registration controls on the source plates used for the drawing.

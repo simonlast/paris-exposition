@@ -24,7 +24,7 @@ function wallPairs(view, panel = false) {
     {
       stucco: new T.MeshStandardMaterial(),
       bronze: new T.MeshStandardMaterial(),
-      pomoneGold: new T.Texture(),
+      pomonePaint: new T.Texture(),
       glass: { pomone: { material: new T.ShaderMaterial() } },
     },
     new T.Texture(),

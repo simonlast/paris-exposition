@@ -27,7 +27,7 @@ function casting() {
   }
   function loft(rows: Site[][], c: number, convexEnds = false) {
     const sides = rows[0].length
-    if (convexEnds && sides !== 6) throw Error('Compact caps require six-sided sections')
+    if (convexEnds && sides !== 6 && sides !== 5) throw Error('Unsupported compact section')
     let start = vertices.length / 3
     for (const row of rows) {
       const next = vertices.length / 3
@@ -42,14 +42,22 @@ function casting() {
     for (const end of [0, rows.length - 1]) {
       const first = start - (rows.length - 1 - end) * sides
       if (convexEnds) {
-        // The six-sided leaves and short sweeps have convex ends. Alternating
-        // diagonals close them without introducing a centre vertex.
-        for (const [a, b, d] of [
-          [0, 1, 5],
-          [1, 4, 5],
-          [1, 2, 4],
-          [2, 3, 4],
-        ])
+        // Alternate the diagonals of the planar end section. The last
+        // triangle of a five-sided cap abuts the opposite corner.
+        const triangles =
+          sides === 6
+            ? [
+                [0, 1, 5],
+                [1, 4, 5],
+                [1, 2, 4],
+                [2, 3, 4],
+              ]
+            : [
+                [0, 1, 4],
+                [1, 3, 4],
+                [1, 2, 3],
+              ]
+        for (const [a, b, d] of triangles)
           indices.push(first + a, first + (end ? b : d), first + (end ? d : b))
         continue
       }
@@ -563,7 +571,6 @@ function shell({ loft, sweep }: Studio) {
         const theta = Math.atan2(b[1] - a[1], b[0] - a[0])
         return [
           [1, -0.12],
-          [0.47, 0.52],
           [0, 0.86],
           [-0.8, 0.19],
           [-0.94, -0.24],
@@ -698,7 +705,8 @@ function shell({ loft, sweep }: Studio) {
         [1.025, 2.479, 0.356, 0.009],
       ]),
       edge,
-      7,
+      6,
+      true,
     )
     // The thin second lip doubles back beneath the shoulder.
     blade(
@@ -711,54 +719,120 @@ function shell({ loft, sweep }: Studio) {
         [0.57, 2.804, 0.578, 0.012, 0.021],
       ]),
     )
-    // Each side springs out towards an open scroll. S eye depth
-    // is the only triangulated depth in the outer scrolls.
-    const z = left ? 0.864 : 3.54,
-      y = left ? 2.82 : 2.909
+    // Each scroll drops below its inner curl. The rolled rim passes
+    // behind a hanging bud, leaving a second opening above the lip.
+    const z = left ? 0.838 : 3.54,
+      y = left ? 2.843 : 2.885
+    const eye = (path: Knot[]): Knot[] => path.map(([u, h, w, r, d]) => [z + s * u, y + h, w, r, d])
     const roll: Knot[] = mirrored([
       [0.597, 2.705, 0.416, 0.11],
       [0.711, 2.81, 0.374, 0.108],
       [0.846, 2.846, 0.339, 0.083],
-      [0.969, 2.817 + 0.014 * s, 0.299, 0.065],
-      [1.058, y - 0.081, 0.228, 0.059],
-      [1.161, y - 0.157, 0.182, 0.049],
     ])
-    for (let j = 0; j <= 17; j++) {
-      const a = -2.165 + j * 0.331,
-        r = 0.212 - 0.00825 * j
-      roll.push([
-        z + s * r * cos(a),
-        y + r * sin(a),
-        0.157 - 0.01 * j,
-        0.044 - 0.00088 * j,
-        0.059 - 0.0013 * j,
-      ])
-    }
-    sweep(roll, bronze, 7)
-    sweep(
-      [
-        [z + s * 0.043, y + 0.025, -0.003, 0.032],
-        [z, y + 0.018, 0.022, 0.05],
-        [z - s * 0.056, y + 0.016, 0.042, 0.033],
-        [z - s * 0.118, y - 0.054, 0.096, 0.025],
-        [z - s * 0.155, y - 0.134, 0.154, 0.029],
-      ],
-      edge,
-      7,
+    roll.push(
+      ...eye([
+        [-0.388, -0.114, 0.269, 0.067, 0.1],
+        [-0.292, -0.19, 0.201, 0.055, 0.07],
+        [-0.191, -0.258, 0.137, 0.055, 0.081],
+        [-0.077, -0.304, 0.066, 0.043, 0.072],
+        [0.008, -0.302, 0.054, 0.042, 0.081],
+        [0.094, -0.282, 0.058, 0.042, 0.071],
+        [0.157, -0.23, 0.064, 0.044, 0.059],
+        [0.184, -0.145, 0.063, 0.044, 0.063],
+        [0.19, -0.06, 0.049, 0.036, 0.054],
+        [0.174, 0.005, 0.038, 0.034, 0.052],
+        [0.14, 0.064, 0.027, 0.034, 0.051],
+        [0.093, 0.111, 0.021, 0.034, 0.049],
+        [0.032, 0.141, 0.025, 0.032, 0.052],
+        [-0.034, 0.14, 0.033, 0.031, 0.053],
+        [-0.099, 0.118, 0.037, 0.031, 0.054],
+        [-0.148, 0.075, 0.039, 0.03, 0.053],
+        [-0.169, 0.01, 0.047, 0.029, 0.05],
+        [-0.161, -0.056, 0.057, 0.031, 0.05],
+        [-0.141, -0.098, 0.06, 0.033, 0.052],
+        [-0.109, -0.132, 0.076, 0.035, 0.059],
+        [-0.067, -0.152, 0.095, 0.04, 0.073],
+        [-0.003, -0.151, 0.083, 0.051, 0.087],
+        [0.058, -0.131, 0.093, 0.047, 0.074],
+        [0.119, -0.111, 0.086, 0.025, 0.048],
+      ]),
     )
-    blade([
-      [z - 0.124 * s, y - 0.125, 0.117, 0.018, 0.023],
-      [z - 0.065 * s, y - 0.082, 0.097, 0.053, 0.062],
-      [z + 0.041 * s, y - 0.077, 0.097, 0.056, 0.068],
-      [z + 0.117 * s, y - 0.008, 0.079, 0.032, 0.039],
-      [z + 0.119 * s, y + 0.065, 0.063, 0.012, 0.016],
+    // The two raised beads share a hollow. Only the face of the
+    // scroll needs this profile. Its hidden reverse is left plain.
+    loft(
+      roll.map(([u, h, w, r, d = r], i) => {
+        const a = roll[Math.max(0, i - 1)],
+          b = roll[Math.min(i + 1, roll.length - 1)]
+        const angle = Math.atan2(b[1] - a[1], b[0] - a[0])
+        const flute = i > 4 && i < roll.length - 3 ? 0.47 : 1
+        return [
+          [1, -0.13],
+          [0.67, 0.98],
+          [0.24, 0.86],
+          [0, flute],
+          [-0.24, 0.86],
+          [-0.67, 0.98],
+          [-1, -0.13],
+          [0, -0.88],
+        ].map(([s, t]): Site => [u - r * s * sin(angle), h + r * s * cos(angle), w + d * t])
+      }),
+      bronze,
+    )
+    blade(
+      eye([
+        [-0.354, -0.123, 0.233, 0.05, 0.037],
+        [-0.232, -0.174, 0.213, 0.061, 0.058],
+        [-0.136, -0.191, 0.175, 0.049, 0.05],
+        [-0.049, -0.158, 0.105, 0.012, 0.015],
+      ]),
+    )
+    // The outer spur turns up and flares clear of the rim.
+    blade(
+      eye([
+        [0.081, -0.285, 0.072, 0.03, 0.036],
+        [0.16, -0.23, 0.095, 0.04, 0.043],
+        [0.207, -0.158, 0.088, 0.036, 0.05],
+        [0.246, -0.115, 0.095, 0.028, 0.038],
+        [0.293, -0.104, 0.086, 0.011, 0.014],
+      ]),
+    )
+    // A fluted drop hangs from the inner rim. The shoulder leaf crosses
+    // its narrower neck. The small point stops just clear of the curl.
+    const bud = eye([
+      [-0.022, 0.122, 0.018, 0.034, 0.037],
+      [-0.005, 0.047, 0.021, 0.046, 0.04],
+      [0, 0.008, 0.016, 0.071, 0.05],
+      [-0.009, -0.042, 0.018, 0.049, 0.042],
+      [0.002, -0.073, 0.046, 0.014, 0.022],
     ])
-    blade([
-      [z + 0.012 * s, y + 0.025, 0.021, 0.054, 0.044],
-      [z - 0.064 * s, y + 0.09, 0.053, 0.04, 0.04],
-      [z - 0.126 * s, y + 0.073, 0.077, 0.045, 0.041],
-      [z - 0.186 * s, y + 0.039, 0.118, 0.018, 0.022],
-    ])
+    loft(
+      bud.map(([u, h, w, r, d = r], i) =>
+        Array.from({ length: 12 }, (_, j): Site => {
+          const angle = (PI * j) / 6,
+            scale = i > 0 && i < 4 ? 1 + 0.247 * cos(3 * angle + 0.2 * i) : 1
+          return [u + r * scale * cos(angle), h, w + d * scale * sin(angle)]
+        }),
+      ),
+      bronze,
+    )
+    blade(
+      eye([
+        [-0.143, 0.063, 0.025, 0.018, 0.023],
+        [-0.098, 0.088, 0.055, 0.029, 0.031],
+        [-0.01, 0.08, 0.073, 0.031, 0.041],
+        [0.068, 0.07, 0.048, 0.027, 0.036],
+        [0.108, 0.008, 0.043, 0.008, 0.012],
+      ]),
+    )
+    blade(
+      eye([
+        [-0.124, -0.139, 0.11, 0.038, 0.05],
+        [-0.033, -0.167, 0.142, 0.032, 0.046],
+        [0.032, -0.139, 0.143, 0.05, 0.058],
+        [0.092, -0.146, 0.137, 0.041, 0.052],
+        [0.132, -0.222, 0.111, 0.016, 0.02],
+      ]),
+    )
     // Side spirals have a leaf-like lip over their inner shoulder.
     sweep(
       mirrored([
@@ -769,7 +843,8 @@ function shell({ loft, sweep }: Studio) {
         [0.614, 2.922, 0.445, 0.013],
       ]),
       bronze,
-      7,
+      6,
+      true,
     )
   }
 }

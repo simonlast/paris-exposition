@@ -34,7 +34,7 @@ function scroll(
     guide.map(([u, v]) => new T.Vector3((u * pitch) / 790, 5.9 - (v * 1.65) / 287, 0)),
   )
   const path = line.getSpacedPoints(length)
-  function at(t: number, offset: number, d: number, tint: number, gain = 1) {
+  function at(t: number, offset: number, d: number, tint: number, gain = 1, rim = false) {
     const p = line.getPointAt(t)
     const tangent = line.getTangentAt(t)
     // A47099 and both June exposures. The narrow stroke over the
@@ -43,10 +43,16 @@ function scroll(
     const over =
       crossing && d > 0.335
         ? (part === 'rising' ? 1 : 1 - T.MathUtils.smoothstep(p.x, 0.014, 0.235)) *
-          T.MathUtils.smoothstep(p.y, 4.634, 4.748) *
+          T.MathUtils.smoothstep(p.y, 4.626, 4.736) *
           (1 - T.MathUtils.smoothstep(p.y, 4.985, 5.156))
         : 0
-    return vertex(p.x - tangent.y * offset, p.y + tangent.x * offset, d + 0.074 * over, tint, gain)
+    return vertex(
+      p.x - tangent.y * offset,
+      p.y + tangent.x * offset,
+      d + (rim ? 0.058 : 0.074) * over,
+      tint,
+      gain,
+    )
   }
   // Bevel into the fascia. The centre arris separates two tracks.
   for (let i = 0; i < path.length; i++) {
@@ -54,38 +60,47 @@ function scroll(
     const w = Math.min(1, 0.59 + Math.min(t, 1 - t) * 13)
     const k = at(t, -0.086 * w, 0.335, 0x574949)
     at(t, -0.02 * w, level + 0.006, 0x473935)
-    at(t, 0, level + 0.026, 0x907e61)
+    at(t, 0, level + 0.026, 0xbba686)
     at(t, 0.02 * w, level + 0.006, 0x473935)
     at(t, 0.086 * w, 0.335, 0x574949)
     if (i > 0) for (let j = k; j < k + 4; j++) idx.push(j - 5, j, j + 1, j - 5, j + 1, j - 4)
   }
-  // Place beads by distance along each offset, so the inner return
-  // doesn't collapse at the tight end of the scroll.
+  // The two bead tracks share stations on the main scrolls. On the
+  // tight pier hooks distribute by each offset to preserve clearance.
+  const body = part === 'rising' || part === 'falling'
+  const distance = line.getLength()
   for (const side of [-1, 1]) {
-    const samples = path.map((p, i) => {
-      const d = line.getTangentAt(i / length)
-      return p.clone().add(new T.Vector3(-d.y, d.x, 0).multiplyScalar(0.047 * side))
-    })
+    const samples = body
+      ? []
+      : path.map((p, i) => {
+          const d = line.getTangentAt(i / length)
+          return p.clone().add(new T.Vector3(-d.y, d.x, 0).multiplyScalar(0.047 * side))
+        })
     const dist = [0]
-    for (let i = 1; i <= length; i++) dist.push(dist[i - 1] + samples[i].distanceTo(samples[i - 1]))
-    const n = Math.round((course * dist[length]) / line.getLength())
-    function fraction(pixel: number) {
+    for (let i = 1; i < samples.length; i++)
+      dist.push(dist[i - 1] + samples[i].distanceTo(samples[i - 1]))
+    const n = body ? Math.round(distance / 0.077) : Math.round((course * dist[length]) / distance)
+    function fraction(u: number) {
+      if (body) return u
+      const pixel = u * dist[length]
       let j = 1
       while (j < length && dist[j] < pixel) j++
       return (j - 1 + (pixel - dist[j - 1]) / (dist[j] - dist[j - 1])) / length
     }
     for (let i = 0; i < n; i++) {
-      const t = (d: number) => fraction(((i + 0.5 + d) * dist[length]) / n)
-      const tint = (i * 19 + course) % 7 < 3 ? 0xb49e7e : 0xccba9d
+      const t = (d: number) => fraction((i + 0.5 + d) / n)
+      const tint = (i * 19 + course) % 7 < 3 ? 0xa9947b : 0xb6a58a
       const r = side * 0.047
-      const span = part === 'hook' ? 0.029 : 0.038
-      const k = at(t(0.45), r, level + 0.022, tint, 0.91)
-      at(t(0.225), r + span, level - 0.012, tint, 0.65)
-      at(t(-0.225), r + span, level - 0.012, tint, 0.65)
-      at(t(-0.45), r, level + 0.022, tint, 0.91)
-      at(t(-0.225), r - span, level - 0.012, tint, 0.65)
-      at(t(0.225), r - span, level - 0.012, tint, 0.65)
-      idx.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 3, k + 4, k, k + 4, k + 5)
+      const span = body ? 0.033 : part === 'hook' ? 0.029 : 0.038
+      // A45587S and A45588S show rounded bosses flanking the central rib.
+      // Seat each rim below the bed of the ribbon to avoid a floating edge.
+      const k = at(t(0), r, level + 0.023, tint, 0.93)
+      const sides = 6
+      for (let j = 0; j < sides; j++) {
+        const a = ((j + 0.5) * 2 * Math.PI) / sides
+        at(t(0.465 * Math.cos(a)), r + span * Math.sin(a), level - 0.014, tint, 0.66, true)
+      }
+      for (let j = 0; j < sides; j++) idx.push(k, k + j + 1, k + ((j + 1) % sides) + 1)
 
       // A47099 shows small reticulated leaves below the lowest turns.
       // Approximate the scalloped silhouette with folds rooted in the fascia.
@@ -97,9 +112,9 @@ function scroll(
       if (lower && p.y < 4.68 && side === (part === 'rising' ? 1 : -1)) {
         const j = at(t(0), 0.064 * side, 0.335, tint, 0.54)
         at(t(-0.51 * side), 0.098 * side, 0.343, tint, 0.83)
-        at(t(-0.38 * side), 0.139 * side, 0.358, tint, 0.79)
+        at(t(-0.46 * side), 0.139 * side, 0.358, tint, 0.79)
         at(t(0), 0.163 * side, 0.347, tint, 0.6)
-        at(t(0.38 * side), 0.139 * side, 0.358, tint, 0.94)
+        at(t(0.46 * side), 0.139 * side, 0.358, tint, 0.94)
         at(t(0.51 * side), 0.098 * side, 0.343, tint, 0.72)
         for (let q = 1; q <= 4; q++) idx.push(j, j + q + 1, j + q)
       }
@@ -121,16 +136,24 @@ function wreaths() {
     colors.push(color.r, color.g, color.b)
     return pos.length / 3 - 1
   }
-  // A47099 resolves narrow horizontal wires in the field. Continuous
-  // verticals between the interlocks are much less evident than on the pier.
-  for (let j = 1; j < 21; j++) {
-    const y = 4.34 + j * 0.073
-    if (y > 4.751 && y + 0.01 < 4.984) continue
-    const v = vertex(0, y, 0.335, 0x806f5c)
-    vertex(pitch, y, 0.335, 0x806f5c)
-    vertex(pitch, y + 0.01, 0.34, 0x99866c)
-    vertex(0, y + 0.01, 0.34, 0x99866c)
+  // A45587S and A45588S. The grid behind the wreaths resolves at
+  // about 76 × 65 mm, including the frame's 1.3 scale. Fold each
+  // upright into the backing at .336. The other lip bears the
+  // horizontal strip, stopping just short of the relief's arris.
+  function wire(x: number, y: number, w: number, h: number, upright: boolean) {
+    const near = upright ? 0.341 : 0.345
+    const back = upright ? 0.335 : 0.341
+    const v = vertex(x, y, upright ? near : back, 0x786e5f)
+    vertex(x + w, y, back, 0x72635a)
+    vertex(x + w, y + h, upright ? back : near, 0x827660)
+    vertex(x, y + h, near, 0x867967)
     idx.push(v, v + 1, v + 2, v, v + 2, v + 3)
+  }
+  for (let j = 0; j < 77; j++) wire(((j + 0.5) * pitch) / 77 - 0.005, 4.33, 0.01, 1.53, true)
+  for (let j = 0; j < 30; j++) {
+    const y = 4.362 + j * 0.05
+    if (y > 4.751 && y + 0.011 < 4.984) continue
+    wire(0, y, pitch, 0.011, false)
   }
 
   const flanks = [
@@ -172,47 +195,39 @@ function wreaths() {
   // The left edge of the middle wreath crosses in front of the darker
   // band, the right edge falls behind. Relief depth follows that weave.
   const woven = (a: number) => 0.355 + 0.089 * T.MathUtils.smoothstep(-Math.cos(a), 0.12, 0.72)
-  for (let i = 0; i < 24; i++) {
-    const a = (i * Math.PI) / 12
-    const at = (r: number, z: number) =>
-      vertex(cx + r * Math.cos(a), 5.074 + r * Math.sin(a), z, 0x897256)
-    const n = at(0.486, 0.335)
-    at(0.493, woven(a) - 0.009)
-    at(0.656, woven(a) - 0.009)
-    at(0.662, 0.335)
-    const next = i === 23 ? n - 23 * 4 : n + 4
-    for (let j = 0; j < 3; j++) {
-      const p = n + j,
-        q = next + j
-      idx.push(p, p + 1, q + 1, p, q + 1, q)
+  // A47099 shows a thin spine between two sets of scallops. The backing
+  // grid remains visible inside them above the paired beaded curls.
+  const height = (a: number) =>
+    woven(a) - T.MathUtils.smoothstep(Math.sin(a), 0.04, 0.49) * (woven(a) - 0.351)
+  const polar = (a: number, r: number, d: number, tint: number, gain = 1) =>
+    vertex(cx + r * Math.cos(a), 5.074 + r * Math.sin(a), d, tint, gain)
+  const step = Math.PI / 26
+  for (let i = 0; i < 26; i++) {
+    const a = 2 * step * i
+    const v = polar(a, 0.548, 0.335, 0x917e62)
+    polar(a, 0.57, height(a) + 0.016, 0xd8c5a2)
+    polar(a, 0.592, 0.335, 0x917e62)
+    const w = i === 25 ? v - 75 : v + 3
+    for (let j = 0; j < 2; j++) idx.push(v + j, v + j + 1, w + j + 1, v + j, w + j + 1, w + j)
+  }
+  // Interleave raised and recessed lobes. Their exact count and section
+  // are uncertain. Each starts inside the ridge and rounds over at its end.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 52; i++) {
+      const a = i * step
+      const raised = i % 2 === (side > 0 ? 1 : 0)
+      const tip = raised ? 0.134 : 0.121
+      const lobe = (t: number, r: number, d: number, gain: number) => {
+        const b = a + side * t * step
+        return polar(b, 0.57 + side * r, height(b) + d, raised ? 0xc7b89f : 0xa8977c, gain)
+      }
+      const v = lobe(-0.5, 0, -0.014, 0.85)
+      lobe(-0.43, tip - 0.013, -0.006, 0.79)
+      lobe(0, tip, raised ? 0.021 : 0.012, 1)
+      lobe(0.43, tip - 0.013, -0.006, 0.79)
+      lobe(0.5, 0, -0.014, 0.85)
+      idx.push(v, v + 1, v + 2, v, v + 2, v + 4, v + 4, v + 2, v + 3)
     }
-  }
-  for (let i = 0; i < 32; i++) {
-    const a = (i * Math.PI) / 16
-    const height = woven(a)
-    const tint = i % 5 < 2 ? 0xb69e7c : 0xd2c09f
-    const petal = (b: number, r: number, d: number, c: number, power = 1) =>
-      vertex(cx + r * Math.cos(b), 5.074 + r * Math.sin(b), height + d, c, power)
-    const v = petal(a, 0.574, 0.019, tint)
-    petal(a - 0.105, 0.54, -0.008, tint, 0.73)
-    petal(a + 0.057, 0.474 + 0.024 * Math.sin(i * 2.11), -0.015, tint, 0.71)
-    petal(a + 0.105, 0.54, -0.008, tint, 0.73)
-    petal(a + 0.095, 0.647, -0.012, tint, 0.71)
-    petal(a - 0.056, 0.695 + 0.04 * Math.cos(i * 1.42), -0.006, tint, 0.73)
-    petal(a - 0.095, 0.647, -0.012, tint, 0.73)
-    for (let k = 0; k < 6; k++) idx.push(v, v + 1 + ((k + 1) % 6), v + 1 + k)
-  }
-  // An inner fan rises above the ribbon in the centre of the brighter ring.
-  for (let i = 0; i < 18; i++) {
-    const a = 0.128 + i * 0.168
-    const add = (b: number, r: number, z: number, c: number) =>
-      vertex(cx + r * Math.cos(b), 5.074 + r * Math.sin(b), z, c)
-    const v = add(a, 0.361, 0.369, 0x947a55)
-    add(a - 0.082, 0.468, 0.335, 0x79603e)
-    add(a + 0.082, 0.468, 0.335, 0xb4986b)
-    add(a + 0.046, 0.277, 0.335, 0x867458)
-    add(a - 0.046, 0.277, 0.335, 0x75624b)
-    for (let k = 0; k < 4; k++) idx.push(v, v + 1 + k, v + 1 + ((k + 1) % 4))
   }
   // A47099, near opening. The span stays horizontal. The return
   // rolls under the head, with narrow projecting ribs across the roll.

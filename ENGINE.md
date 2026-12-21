@@ -337,3 +337,20 @@ Three’s colour compile misses shadow-only depth variants outside the initial l
 **Filtering across drawings.** Pack different chart regions in one texture channel only if blank material has the same numeric value across their borders. A mip can straddle two regions even when neither visible UV reaches the boundary at full resolution. In the [Pomone drawing](tools/pomoneGold.py) the entire alpha channel uses 191 for unpainted plaster. Values above it lighten the plaster and values below darken it. The texture stays opaque in the material. [Geometry tests](tests/pomoneGlazing.test.mjs) cover the blank gutters, the signs of actual marks and visible intervals on the assembled faces. Measure luminance in both photographs before assigning depth to a bright stroke.
 
 **Explicit opaque solids.** A bounding box containing a wall cannot prove the wall hides anything. The builder can register an inscribed box, entirely inside unchanged opaque geometry, with [registerSolid](src/renderer/occluders.ts). The primary eye projects the extremes of the candidate backing against the inset solid. One solid must cover the full bound. Do not register a profile with holes, moving vertices or a translated surface unless the box stays solid in every state. Keep the [visibility comparison](tests/visibility.mjs) against the uncropped primary render including an eye that actually exercises the rejection. Preserve secondary, near-plane and shadow submissions. The [review](research/reviews/M83.md) separates triangle counts from observed frame time.
+
+## Reprojected detail checks and wall transfer · M84
+
+Use the same eye on every run. Capture the actual renderer with the animation clock held fixed, then project points on a known surface into each frame. Subtract adjacent luminance samples after bilinear resampling at pixel centres. As a second diagnostic compare each sample to the mean of its neighbours over time. Exclude points that leave the crop. The glass reflection and the metal beads in front of the trellis have real parallax. A nonzero residual is expected. Inspect the frames as well as the means.
+
+```sh
+node research/pomone-motion.mjs .test/upper
+node research/pomone-motion.mjs .test/upper --measure
+node research/pomone-motion.mjs .test/bay --arcade
+node research/pomone-gate.mjs
+```
+
+The first three commands cover 21 frames per pass. Use separate output directories for each revision and route. For the registered historical views see the [drum](research/reviews/M84-drum.md), [garden](research/reviews/M84-extent.md) and [trellis](research/reviews/M84-trellis.md) measurements. The last command estimates the diffuse response of the assembled entrance relative to its district shelter. Keep this scene-specific fit in the model. It costs one scalar interpolant in the plaster program and leaves direct sunlight and specular response alone. The test under the coping shows exactly where this simple fit fails.
+
+**Material scope.** The existing pomoneGold.png file stores coverage. Its runtime binding is pomonePaint. Sample the atlas once with gradients taken before wrapping, confine signed paint to diffuse colour and compute the projecting bead normals separately. The upper window drawing wraps through 16 extra columns on either side. Keep the margins vertical to the strip neutral.
+
+**Cost checks.** Count the actual mesh after hidden-face removal. The former pier limit included 70 four-face bosses. Account separately for the two extra faces per boss by inspecting connected components. The new bay includes the grille and has its own limit of 3,072 triangles. Preserve the former 2,039 triangles per bay in the general garden budget. The seating check intersects each independent detail with its underlying ribbon, backing or tie. Contact with a second loose bead alone is insufficient.

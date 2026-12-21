@@ -1,3 +1,4 @@
+import { checkGalleryContacts } from './galleryContacts.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -221,11 +222,38 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     (n, a) => n + a.array.byteLength,
     0,
   )
-  assert.ok(perPier <= 2400 && storage <= 96 * 1024, 'capital cost ' + [perPier, storage])
+  const caps = checkGalleryContacts(carving.geometry)
+  const studs = checkGalleryContacts(rings.geometry)
+  // M83 used four faces per bead. The pier retains all 70 stations.
+  assert.equal(caps, 70)
+  assert.ok(perPier - 2 * caps <= 2400 && storage <= 96 * 1024, 'capital cost ' + [perPier, storage])
   checkHedge(hedge)
   const rows = hedge.reduce((sum, h) => sum + h.cost, 0)
   assert.equal(rows, 5 * 12 + 32 * 6 + 224 * 2)
-  const previous = triangles - rows - profile - border - wires - carving.count * perPier
+  // M83 counted 17 horizontal strips per bay. Separate only the
+  // full-height uprights and full-bay horizontals, never the relief.
+  const grid = rings.geometry,
+    pos = grid.attributes.position
+  let long = 0,
+    tall = 0
+  for (let i = 0; i < grid.index.count; i += 3) {
+    const ids = [0, 1, 2].map((k) => grid.index.getX(i + k))
+    const span = (f) => Math.max(...ids.map(f)) - Math.min(...ids.map(f))
+    const w = span((j) => pos.getX(j)),
+      h = span((j) => pos.getY(j))
+    if (w > 4.53 && h < 0.012) long++
+    if (h > 1.52 && w < 0.012) tall++
+  }
+  assert.deepEqual([long, tall], [2 * 25, 2 * 77])
+  const added = (long + tall - 2 * 17) * rings.count
+  assert.equal(added, 1020)
+  // Additional June stations plus rounded profiles. Preserve the full
+  // M83 allowance for everything outside the two revised templates.
+  const perBay = grid.index.count / 3
+  assert.ok(studs >= 288 && studs <= 296, 'paired beads after culling ' + studs)
+  assert.ok(perBay <= 3072 && perBay - 6 * studs <= 1320, 'gallery bay ' + perBay)
+  const previous =
+    triangles - rows - profile - border - wires - carving.count * perPier - (perBay - 2039) * rings.count
   assert.ok(previous < 52000 - 7 * 1048, 'other garden triangles ' + previous)
   console.log('Garden without capitals, triangles per capital, shared bytes', previous, perPier, storage)
 })
@@ -306,6 +334,20 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
     ray.ray.origin.set(55, y * 1.3 - 0.45, 114.934 + 1.3 * dz)
     return ray.intersectObjects(scene.children, true)[0]
   }
+  // Two open spaces in the scroll. In local section coordinates
+  // the sloped uprights seat in the slab at .336, their high arris
+  // touches the horizontal at .341. All six bays use this section.
+  for (const j of [3, 47, 48, 67]) {
+    const u = ((j + 0.5) * 4.54) / 77
+    function depth(x, y) {
+      const hit = probe(x, y)
+      return (56.8 - hit.point.x) / 1.3
+    }
+    assert.ok(Math.abs(depth(u + 0.02, 5.64) - 0.336) < 0.0001)
+    assert.ok(Math.abs(depth(u, 5.64) - 0.338) < 0.0001)
+    assert.ok(Math.abs(depth(u - 0.00495, 5.64) - 0.341) < 0.0001)
+    assert.ok(Math.abs(depth(u, 5.668) - 0.3432) < 0.0001)
+  }
   // A47099, A45587S and A45588S. The right edge of the wreath
   // ducks behind the ribbon. A narrow beaded return emerges just in
   // front of it. Sample both the intervening spaces and the strokes.
@@ -328,6 +370,22 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
       assert.ok(hit && Math.abs(hit.point.x - tie.point.x) < 0.002, 'blocked tie at ' + [u, y])
     }
   }
+  // A47099 and both June plates. The grid shows through the middle above
+  // the short inward scallops. The upper beaded stroke crosses the spine.
+  function crown(i, radius) {
+    const a = (i * Math.PI) / 26
+    const p = probe(2.18 + radius * Math.cos(a), 5.074 + radius * Math.sin(a))
+    return (56.8 - p.point.x) / 1.3
+  }
+  for (let i = 8; i <= 18; i++) {
+    for (const radius of [0.315, 0.366, 0.412]) assert.ok(crown(i, radius) < 0.346)
+    for (const radius of [0.475, 0.655]) {
+      assert.ok(crown(i, radius) > 0.352)
+      assert.ok(crown(i + 0.5, radius) < 0.346)
+    }
+    assert.ok(crown(i, 0.57) > 0.36)
+  }
+  assert.ok(crown(22, 0.57) > 0.38)
   // The scallops hang below the last row of beads but above the
   // arch roll. Check the three lower ends and bare field between them.
   const fringe = (u, v) => probe((u * 4.54) / 790, 5.9 - (v * 1.65) / 287)

@@ -53,7 +53,7 @@ const anchors = features.map((r) => {
 // Only c10 and b2 contributed to the two-view relief fit.
 const crops = {
   c10: [1900, 345, 1300, 1630],
-  b2: [1756, 704, 1360, 1900],
+  b2: [1712, 704, 1360, 1900],
   751: [2600, 2410, 880, 800],
   A73764X: [144, 752, 544, 312],
 }

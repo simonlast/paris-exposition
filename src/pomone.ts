@@ -25,7 +25,7 @@ const wall = 0xd9cfbe,
   pane = 0x5d5e5c,
   frame = 0x826f55
 const both = [-1, 1]
-type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomoneGold' | 'sky' | 'diningField'> & {
+type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky' | 'diningField'> & {
   glass: Pick<Finishes['glass'], 'pomone'>
 }
 // Roux-Spitz figs. 26–27, A47152S and A47153S. The plan resolves
@@ -547,9 +547,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const plaster = finishes.stucco.onBeforeCompile.bind(finishes.stucco)
   stone.onBeforeCompile = (shader, renderer) => {
     plaster(shader, renderer)
-    shader.uniforms.paintedTile = { value: finishes.pomoneGold }
+    shader.uniforms.paintedTile = { value: finishes.pomonePaint }
     shader.vertexShader =
-      'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden;\n' +
+      'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -564,7 +564,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       vUpper=upper?1.:0.;
       bool face=abs(normal.y)<.01 && axis>=0.;
       vPanel=vec4(u,loc.y,cladding.x,face?cladding.y:0.);
-      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, 10 signed stair bevel, -1 east bevel, -2 breast.
+      // 0 ordinary panel, 2 west diagonal, cut or return, 3 upper west, 4 salon or outer stair, 5 garden, 6 garden return, 7 dining room, 8 east cheek, 9 upper front, 10 signed stair bevel, 11 front drum head, -1 east bevel, -2 breast.
       vStairFace=0.;
       if(cladding.z== -7. || cladding.z== -8.) {
         // All three short bevels face local +X. Only that plane changes.
@@ -636,7 +636,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         bool painted=normal.z>.5 || (!upper && abs(normal.x)>.5);
         vPanel=vec4(vec2(u+cladding.x,loc.y-cladding.w)*(2.94/cladding.z),
                     0.,painted?cladding.y:0.);
-        if(!upper && normal.x>.5 && outward.x>.5 && outward.z>.5) {
+        if(upper && normal.z>.99 && outward.z>.99 && instanceMatrix[3].y>11.53) {
+          // Only the October lintel. Keep the unwrapped coordinate
+          // through differentiation so mip selection is continuous.
+          vStairFace=11.;
+          vec2 texel=vec2(128.*(u-.125)/cladding.z,68.*(position.y-.5)-532.);
+          vPanel=vec4(texel*(2.94/768.),0.,cladding.y);
+        } else if(!upper && normal.x>.5 && outward.x>.5 && outward.z>.5) {
           // Only the eastern stair has a fitted diagonal facing +X,+Z.
           // Map its exposed side once, down the long axis of the strip.
           vStairFace=4.;
@@ -656,6 +662,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           vPanel=vec4(texel*vec2(1.,-1.)*(2.94/768.),0.,.86);
         }
       }
+      // Negative chart scale marks the two inward stair faces.
+      // Interpolate the fitted diffuse transfer from foot to head.
+      vReturn=gardenChart.z<0. && normal.x*gardenChart.w>.5 ?
+        mix(gardenChart.x,gardenChart.y,.5+position.y) : 1.;
       vGarden=vec2(0.);
       if(normal.z>.99 && outward.z>.99 && cladding.y>0. &&
           (abs(cladding.z)==1. || (cladding.z==0. && cladding.w==1.))) {
@@ -683,101 +693,106 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     `,
       )
     shader.fragmentShader =
-      'varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden;uniform sampler2D paintedTile;\n' +
+      'varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn;uniform sampler2D paintedTile;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
-      float station=vPanel.x+vPanel.z;
-      // The window breast wraps through row 0 in G. The individual
-      // stair and salon designs occupy the middle rows.
-      bool breast=vStairFace< -1.5;
-      vec2 sheet=vec2(1.+station,min(vPanel.y-4.284,0.)-2.3)*.25;
-      // The eastern foot shares A with the high dots. Compress only
-      // the final course below the wrap, continuously to the base.
-      float row=vPanel.y;
-      if(vStairFace<-.5 && !breast) row+=.30*max(0.,2.94-row);
-      // The garden repeat straddles B's horizontal wrap. Use the
-      // uninterrupted chart to select mip levels across its seam.
-      bool garden=vStairFace>4.5 && vStairFace<7.5;
-      vec2 uv=garden?vGarden*vec2(1./3.,1.):(breast?sheet:vec2(station,row)/2.94);
-      bool cheek=vStairFace>7.5 && vStairFace<8.5;
-      if(cheek) uv=max(vGarden,vec2(204./768.,-1.));
-      bool high=vStairFace>7.5 && vPanel.y>8.18;
-      // Differentiate each chart before crossing the atlas cut.
-      // Keep the signed band within its neutral guard rows.
-      vec2 bandUv=vec2(.5+vPanel.x/14.,(-193.+(vPanel.y-9.46)*21.)/768.);
-      vec2 dx=dFdx(uv),dy=dFdy(uv);
-      vec2 bx=dFdx(bandUv),by=dFdy(bandUv);
-      if(high) {
-        uv=bandUv;
-        uv.y=clamp(uv.y,-218./768.,-194./768.);
-        dx=bx;
-        dy=by;
-      }
-      if(garden) uv.x=(fract(vGarden.x)-.5)/3.;
-      vec4 paint=textureGrad(paintedTile,uv,dx,dy);
-      // R ordinary panel, G upper marks, salon, stair or breast, B stair field. A stores
-      // the signed west diagonal, its return and the east entrance.
-      float pigment=(191.-paint.a*255.)/64.;
-      float field=paint.r;
-      // The sill panels reserve G=128 for bare stone. The short
-      // pale returns below it use the same finish as the dark strokes.
-      if(breast) field=(paint.g*255.-128.)*(.60/127.);
-      else if(garden) {
-        field=(paint.b*255.-128.)/128.;
-        // Above the salon roof the joints continue, while the dark
-        // shell and dot centres largely disappear in both June plates.
-        // Only the tall return reaches this course.
-        if(vStairFace>5.5 && vStairFace<6.5 && field<0.)
-          field*=1.-.85*smoothstep(6.3,7.2,vPanel.y);
-        // Keep joints through the lettering, stop only the pale accents.
-        if(vStairFace>6.5 && abs(vPanel.x)<1.70 && abs(vPanel.y-4.42)<.20)
-          field=max(0.,field);
-      }
-      else if(vStairFace>9.5) field=(paint.b*255.-128.)/127.;
-      else if(vStairFace>7.5) field=high?0.:(cheek?.74*paint.b:paint.r);
-      else if(vStairFace>3.5) field=paint.g;
-      else if(vStairFace>2.5) field=-paint.g;
-      else if(vStairFace>1.5) field=pigment;
-      else if(vStairFace!=0.) {
-        // Restrict the east dots to the upper tier.
-        bool useAccent=vPanel.y>4.29 && vPanel.y<4.87;
-        // The lower eastern course has its own hatch under the stepped
-        // line, with no repeat of the four dots above.
-        bool lowerEast=vPanel.y<3.5;
-        // Retain the saw omission (rows 280–398) in B and read the
-        // matching R elsewhere, clear of rows 60–207 and 516–663.
-        bool sawBand=vPanel.y>=4.1 && vPanel.y<=5.;
-        float repeatField=sawBand?paint.b:paint.r;
-        field=lowerEast?pigment:max(repeatField,useAccent?pigment:0.);
-      }
-      // In both October exposures the strokes on the stair towers
-      // vary less than the first ink drawing. Retain the faint diagonals
-      // and compress the contrast of the darkest edges on the bevels.
-      if(abs(vStairFace+1.)<.5 || abs(vStairFace-2.)<.5) field*=1.23-.43*abs(field);
-      // Twin fine chevrons and the short pendant at each low point.
-      float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
-      float band=abs(vPanel.y-(9.158+.29*t));
+      // The chart can only change the pigment. Keep it out of scope
+      // when computing the raised cornice beads and surface normals.
       float e=max(fwidth(vPanel.y)*.6,.001);
-      float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
-      float coverage=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
-      if(high) {
-        float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));
-        coverage+=.84*fade*(paint.g*255.-128.)/127.;
+      {
+        float station=vPanel.x+vPanel.z;
+        // The window breast wraps through row 0 in G. The individual
+        // stair and salon designs occupy the middle rows.
+        bool breast=vStairFace< -1.5;
+        vec2 sheet=vec2(1.+station,min(vPanel.y-4.284,0.)-2.3)*.25;
+        // The eastern foot shares A with the high dots. Compress only
+        // the final course below the wrap, continuously to the base.
+        float row=vPanel.y;
+        if(vStairFace<-.5 && !breast) row+=.30*max(0.,2.94-row);
+        // The garden repeat straddles B's horizontal wrap. Use the
+        // uninterrupted chart to select mip levels across its seam.
+        bool garden=vStairFace>4.5 && vStairFace<7.5;
+        vec2 uv=garden?vGarden*vec2(1./3.,1.):(breast?sheet:vec2(station,row)/2.94);
+        bool cheek=vStairFace>7.5 && vStairFace<8.5;
+        if(cheek) uv=max(vGarden,vec2(204./768.,-1.));
+        bool high=vStairFace>7.5 && vPanel.y>8.18;
+        // Differentiate each chart before crossing the atlas cut.
+        // Keep the signed band within its neutral guard rows.
+        vec2 bandUv=vec2(.5+vPanel.x/14.,(-193.+(vPanel.y-9.46)*21.)/768.);
+        vec2 dx=dFdx(uv),dy=dFdy(uv);
+        vec2 bx=dFdx(bandUv),by=dFdy(bandUv);
+        if(high) {
+          uv=bandUv;
+          uv.y=clamp(uv.y,-218./768.,-194./768.);
+          dx=bx;
+          dy=by;
+        }
+        if(vStairFace>10.5) uv.x=(448.+mod(768.*uv.x,128.))/768.;
+        if(garden) uv.x=(fract(vGarden.x)-.5)/3.;
+        vec4 paint=textureGrad(paintedTile,uv,dx,dy);
+        // R ordinary panel, G upper marks, salon, stair or breast, B stair field. A stores
+        // the signed west diagonal, its return and the east entrance.
+        float pigment=(191.-paint.a*255.)/64.;
+        float field=paint.r;
+        // The sill panels reserve G=128 for bare stone. The short
+        // pale returns below it use the same finish as the dark strokes.
+        if(breast) field=(paint.g*255.-128.)*(.60/127.);
+        else if(garden) {
+          field=(paint.b*255.-128.)/128.;
+          // Above the salon roof the joints continue, while the dark
+          // shell and dot centres largely disappear in both June plates.
+          // Only the tall return reaches this course.
+          if(vStairFace>5.5 && vStairFace<6.5 && field<0.)
+            field*=1.-.85*smoothstep(6.3,7.2,vPanel.y);
+          // Keep joints through the lettering, stop only the pale accents.
+          if(vStairFace>6.5 && abs(vPanel.x)<1.70 && abs(vPanel.y-4.42)<.20)
+            field=max(0.,field);
+        }
+        else if(vStairFace>9.5) field=(paint.b*255.-128.)/127.;
+        else if(vStairFace>7.5) field=high?0.:(cheek?.74*paint.b:paint.r);
+        else if(vStairFace>3.5) field=paint.g;
+        else if(vStairFace>2.5) field=-paint.g;
+        else if(vStairFace>1.5) field=pigment;
+        else if(vStairFace!=0.) {
+          // Restrict the east dots to the upper tier.
+          bool useAccent=vPanel.y>4.29 && vPanel.y<4.87;
+          // The lower eastern course has its own hatch under the stepped
+          // line, with no repeat of the four dots above.
+          bool lowerEast=vPanel.y<3.5;
+          // Retain the saw omission (rows 280–398) in B and read the
+          // matching R elsewhere, clear of rows 60–207 and 516–663.
+          bool sawBand=vPanel.y>=4.1 && vPanel.y<=5.;
+          float repeatField=sawBand?paint.b:paint.r;
+          field=lowerEast?pigment:max(repeatField,useAccent?pigment:0.);
+        }
+        // In both October exposures the strokes on the stair towers
+        // vary less than the first ink drawing. Retain the faint diagonals
+        // and compress the contrast of the darkest edges on the bevels.
+        if(abs(vStairFace+1.)<.5 || abs(vStairFace-2.)<.5) field*=1.23-.43*abs(field);
+        // Twin fine chevrons and the short pendant at each low point.
+        float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
+        float band=abs(vPanel.y-(9.158+.29*t));
+        float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
+        float coverage=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
+        if(high) {
+          float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));
+          coverage+=.84*fade*(paint.g*255.-128.)/127.;
+        }
+        // The marks above the upper panes read pale against the surround in both seasons.
+        // Thin warm surface marks below, with uncertain pigment and lustre.
+        vec3 enamel=mix(vec3(.425,.353,.244),vec3(1.44,1.41,1.14),vUpper);
+        // L’Architecte, June 1925, p. 63. Decorated fibrous plaster.
+        // Signed pigment is albedo only, including the pale garden marks.
+        if(garden) {
+          enamel=coverage<0.?vec3(1.48,1.43,1.27):vec3(.59,.565,.54);
+          if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
+          coverage=abs(coverage);
+        }
+        diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       }
-      // The marks above the upper panes read pale against the surround in both seasons.
-      // Thin warm surface marks below, with uncertain pigment and lustre.
-      vec3 enamel=mix(vec3(.425,.353,.244),vec3(1.44,1.41,1.14),vUpper);
-      // L’Architecte, June 1925, p. 63. Decorated fibrous plaster.
-      // Signed pigment is albedo only, including the pale garden marks.
-      if(garden) {
-        enamel=coverage<0.?vec3(1.48,1.43,1.27):vec3(.59,.565,.54);
-        if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
-        coverage=abs(coverage);
-      }
-      diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       vec2 beadSlope=vec2(0.);
       float footprint=max(fwidth(vPanel.x)*vPanel.z,e/.6);
       if(vPanel.w<0.) {
@@ -789,6 +804,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         diffuseColor.rgb*=mix(.47,.97,mix(.30,edge,resolved));
         beadSlope=delta*(26.*edge*resolved);
       }
+    `,
+        )
+        .replace(
+          '#include <aomap_fragment>',
+          `
+      #include <aomap_fragment>
+      // The shelter volume misses the narrow slots between the ribs
+      // and stair walls. Local diffuse transfer from the assembled
+      // entrance, preserving sun, specular and all other faces.
+      reflectedLight.indirectDiffuse*=vReturn;
     `,
         )
         .replace(
@@ -1620,6 +1645,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           lower ? 0.88 : 0.45,
           west ? westTurn : 0,
           west ? 0.868 : 0,
+          0,
+          // Local overcast transfer relative to the district shelter.
+          // Only the normal facing the gate receives the correction.
+          lower ? [0.61, 1, -1, -s] : undefined,
         )
         // Fitting the same head and angle to both sill faces gives
         // a 3.23 m pitch and about 13 mm of vertical registration error.
@@ -2131,7 +2160,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(-0.21, 6, 7.45, 0.96, 2.24, 0.94, wall)
       for (const s of both) box(-0.21 + s * 0.415, 6, 7.975, 0.13, 1.55, 0.11, wall)
       box(-0.21, 7.39, 7.975, 0.7, 0.16, 0.11, wall)
-    } else tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1)
+    } else {
+      // A45587S/88S. The 1.14 m return above the hedge shows the
+      // descending saw and broken ledge at the left inset's pitch.
+      const turn = side === 180 ? [2.33 - 6.98 * 0.953, -8.24 * 0.953 - 1.29, 0.953, 0.953] : undefined
+      tile(0, 6, 7.55, 5.6, 2.24, 1.14, 0.51, 0.69, 0, 1, 0, turn)
+    }
     box(0, 8.24, 7.59, 5.74, 0.16, 1.22, lip)
     hedge(6, 9.38, 7.64)
     for (const s of both) group(s * 3.69, 0, 8.72, 90, () => hedge(6, 0, 1.52))
