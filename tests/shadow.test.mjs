@@ -55,10 +55,11 @@ function fixture(size) {
   const sun = new T.DirectionalLight()
   sun.shadow.mapSize.set(size, size)
   scene.add(sun, sun.target, mesh)
-  const update = streetShadows(scene, sun)
+  const { update } = streetShadows(scene, sun)
   const shader = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
   mat.onBeforeCompile(shader)
-  assert.match(shader.fragmentShader, /shadowFocus.z \* length\(vDirectionalShadowCoord/)
+  assert.match(shader.fragmentShader, /shadowFocus\.z\*length\(uv-shadowFocus\.xy\)/)
+  assert.match(shader.fragmentShader, /farWeight\(vDirectionalShadowCoord\[ i \]\.xy\)/)
   const focus = shader.uniforms.shadowFocus.value
   const direction = sunAt(169, 17.5, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)

@@ -7,6 +7,8 @@ import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
+import { loadBounce } from './renderer/bounce'
+import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
@@ -28,7 +30,7 @@ import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
-import { rad, groundHeight, pavilionContact, type View } from './model'
+import { rad, groundHeight, type View } from './model'
 
 export async function world(
   canvas: HTMLCanvasElement,
@@ -41,11 +43,12 @@ export async function world(
   probe?.end()
   probe?.begin('assets')
   const iron = beginIron()
-  const [finishes, visibility, leaves, shelter, gilding, install] = await Promise.all([
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
     foliageTexture(renderer),
     loadShelter(shelterURL),
+    loadBounce(bounceURL),
     loadGilding(),
     reverse ? null : loadLighting(),
     loadForms(),
@@ -58,6 +61,7 @@ export async function world(
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
   const air = airLight()
+  const walkLight = parisLight('walk')
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   scene.environmentIntensity = 0.83
@@ -79,7 +83,7 @@ export async function world(
   skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
   sun.castShadow = true
-  const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 2048
+  const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 4096
   sun.shadow.mapSize.set(shadowSize, shadowSize)
   sun.shadow.bias = -0.000046
   sun.shadow.normalBias = 0.022
@@ -110,7 +114,7 @@ export async function world(
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
-  air.bind(scene, shelter)
+  air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
@@ -121,7 +125,7 @@ export async function world(
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
-  const updateShadow = streetShadows(scene, sun)
+  const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
@@ -216,6 +220,15 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      // The bounce was traced for the walking sun. For a photograph keep
+      // its colour and scale the total light reaching level ground.
+      const share = (l: typeof lighting) => 1.35 * l.sun.y * l.strength + 1.6 * l.sky
+      air.indirectScale.value.set(
+        (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
+        share(lighting) / share(walkLight),
+        0,
+        1,
+      )
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
@@ -224,6 +237,7 @@ export async function world(
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
+      drawSite(renderer)
       probe?.end()
     }
     if (updateShadow(v, lens)) {
@@ -264,8 +278,8 @@ export async function world(
       mirrorTime = seconds
       probe?.begin('river', gl)
       mirror.setSize(
-        Math.min(640, Math.ceil(canvas.width * 0.45)),
-        Math.min(384, Math.ceil(canvas.height * 0.45)),
+        Math.min(1024, Math.ceil(canvas.width * 0.6)),
+        Math.min(640, Math.ceil(canvas.height * 0.6)),
       )
       water.material.uniforms.mirrorFocal.value =
         mirror.height * 0.5 * reflection.projectionMatrix.elements[5]
@@ -287,12 +301,7 @@ export async function world(
     }
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
-    const margin = Math.min(21 - Math.abs(v.x), 80 - Math.abs(v.z), 14 - v.y)
-    const quayDistance = Math.hypot(v.x + 22, v.z - 56)
-    const strength = lens
-      ? Number(nearStreet || lens.id === '751')
-      : Math.max(T.MathUtils.smoothstep(margin, 0, 3), 1 - T.MathUtils.smoothstep(quayDistance, 21, 39))
-    contact(renderer, scene, camera, Math.max(strength, pavilionContact(v.x, v.z, v.y)), lens?.ev)
+    contact(renderer, scene, camera, 1, lens?.ev, !lens)
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }
