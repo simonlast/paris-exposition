@@ -49,7 +49,8 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   const { street } = await load('street')
   const { supports, covered, renderStatic } = await load('renderer/staticBatches')
   const scene = new T.Scene()
-  street(scene, await streetMaterials(Promise.resolve(linaStock)))
+  const coats = { tones: new T.Texture(), slopes: new T.Texture(), wear: new T.Texture() }
+  street(scene, await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats)))
   scene.updateMatrixWorld()
   const backed = scene.children.filter((mesh) => supports.has(mesh))
   const panels = backed.filter((mesh) => mesh.castShadow)

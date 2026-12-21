@@ -1,6 +1,7 @@
 import { staticBatches } from './renderer/staticBatches.ts'
 import * as T from 'three'
 import { rad } from './model.ts'
+import { classify, tag, type Finish } from './finishes.ts'
 
 export const cream = 0xf3e6cd,
   stone = 0xe3cba8,
@@ -28,6 +29,8 @@ export function reliefTemplate(key: string, shape?: T.BufferGeometry) {
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
 base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
+// These two carry a finish in each instance colour. See finishes.ts.
+base.userData.finishes = metal.userData.finishes = true
 // Distant, backed glazing. Reflections from the sky and district environment
 // are enough here. No second camera, transparency pass or depth sorting.
 const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
@@ -44,9 +47,19 @@ const bins = new Map<
     finish: T.Material
     matrix: T.Matrix4[]
     colors: T.Color[]
+    finishes: Finish[]
   }
 >()
 let root = new T.Matrix4()
+let chosen: Finish | undefined
+// Name the material of everything placed inside, where its colour alone
+// would suggest another. For example a cream timber screen.
+export function finish(kind: Finish, fn: () => void) {
+  const prev = chosen
+  chosen = kind
+  fn()
+  chosen = prev
+}
 const obj = new T.Object3D()
 const palette = new Map<number, T.Color>()
 export function group(x: number, y: number, z: number, bearing: number, fn: () => void) {
@@ -91,6 +104,7 @@ function place(
       finish: key === 'pane' ? glazing : shiny ? metal : base,
       matrix: [],
       colors: [],
+      finishes: [],
     })
   }
   const bin = bins.get(id)!
@@ -101,6 +115,7 @@ function place(
     palette.set(color, tone)
   }
   bin.colors.push(tone)
+  bin.finishes.push(chosen ?? classify(color))
 }
 // A sculpted part uses the centre defined by its geometry.
 export function relief(
@@ -235,7 +250,10 @@ export function flush(scene: T.Scene, ground: T.Material) {
     }
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
-      mesh.setColorAt(i, bin.colors[i])
+      const color = bin.colors[i]
+      mesh.setColorAt(i, color)
+      if (bin.finish !== glazing && !bin.ground)
+        mesh.instanceColor!.setX(i, tag(color.r, bin.finishes[i], bin.shape instanceof T.BoxGeometry))
     })
     bounds(mesh)
     mesh.castShadow = true

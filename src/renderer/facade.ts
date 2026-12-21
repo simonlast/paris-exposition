@@ -1,0 +1,491 @@
+import * as T from 'three'
+import { finishes, steps } from '../finishes.ts'
+
+// Building surfaces for every part placed by the kit. One program covers
+// plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
+// a finish does not add a draw call.
+const size = 1024
+const layers = 5
+
+async function strip(name: string) {
+  const response = await fetch('./bridge/' + name + '.webp')
+  if (!response.ok) throw Error('Cannot load ' + name)
+  return createImageBitmap(await response.blob(), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+  })
+}
+
+// Both strips stack one square per layer. Relief keeps X beside Y in grey.
+// See tools/surfaces.py for the sources.
+export async function loadFacade() {
+  const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
+  const canvas = document.createElement('canvas')
+  canvas.width = 2 * size
+  canvas.height = size
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const rgba = new Uint8Array(size * size * 4 * layers)
+  const slopes = new Uint8Array(size * size * 2 * layers)
+  for (let i = 0; i < layers; i++) {
+    ctx.drawImage(colour, 0, -i * size)
+    rgba.set(ctx.getImageData(0, 0, size, size).data, i * size * size * 4)
+    ctx.drawImage(relief, 0, -i * size)
+    const { data } = ctx.getImageData(0, 0, 2 * size, size)
+    let k = i * size * size * 2
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const p = (y * 2 * size + x) * 4
+        slopes[k++] = data[p]
+        slopes[k++] = data[p + 4 * size]
+      }
+  }
+  // Broad marks are metres wide. A small copy of the brushed coat, without
+  // anisotropic filtering, costs far less than the full array.
+  canvas.width = canvas.height = 256
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(colour, 0, (layers - 1) * size, size, size, 0, 0, 256, 256)
+  const wear = new T.CanvasTexture(canvas)
+  wear.wrapS = wear.wrapT = T.RepeatWrapping
+  wear.colorSpace = T.SRGBColorSpace
+  colour.close()
+  relief.close()
+  const array = (data: Uint8Array<ArrayBuffer>, format: T.PixelFormat) => {
+    const t = new T.DataArrayTexture(data, size, size, layers)
+    t.format = format
+    t.wrapS = t.wrapT = T.RepeatWrapping
+    t.magFilter = T.LinearFilter
+    t.minFilter = T.LinearMipmapLinearFilter
+    t.generateMipmaps = true
+    t.anisotropy = 8
+    t.needsUpdate = true
+    return t
+  }
+  const tones = array(rgba, T.RGBAFormat)
+  tones.colorSpace = T.SRGBColorSpace
+  return { tones, wear, slopes: array(slopes, T.RGFormat) }
+}
+export type Facade = Awaited<ReturnType<typeof loadFacade>>
+
+// The room, curtains and goods behind each pane are the costliest pixels here.
+// Set this to false for plain dark glass that keeps its sash and reflection.
+const rooms = true
+
+const constants = Object.entries(finishes)
+  .map(([name, id]) => `#define ${name.toUpperCase()} ${id}`)
+  .join('\n')
+
+const vertexHead = `
+flat varying vec4 vPart;   // half size in metres, seed
+flat varying vec2 vKind;   // finish, is a box
+flat varying mat3 vFrame;  // part to view
+varying vec3 vSpot;        // metres from the centre of the part
+varying vec3 vPlace;       // metres along the part's axes, shared by a building
+varying vec3 vSide;        // normal in the part's axes
+`
+const vertexBody = `
+#include <project_vertex>
+{
+  mat4 pose=modelMatrix*instanceMatrix;
+  vec3 span=vec3(length(pose[0].xyz),length(pose[1].xyz),length(pose[2].xyz));
+  mat3 axes=mat3(pose[0].xyz/span.x,pose[1].xyz/span.y,pose[2].xyz/span.z);
+  float code=floor(fract(instanceColor.r*${steps}.)*32.);
+  vKind=vec2(mod(code,16.),step(16.,code));
+  vPart=vec4(.5*span,fract(sin(dot(pose[3].xyz,vec3(12.99,78.23,37.72)))*4375.5));
+  vSpot=transformed*span;
+  vPlace=transpose(axes)*(pose*vec4(transformed,1.)).xyz;
+  vSide=normal;
+  vFrame=mat3(viewMatrix)*axes;
+}
+`
+
+const fragmentHead = `
+${constants}
+${rooms ? '#define ROOMS' : ''}
+uniform mediump sampler2DArray facadeTones, facadeSlopes;
+uniform sampler2D wear;
+flat varying vec4 vPart;
+flat varying vec2 vKind;
+flat varying mat3 vFrame;
+varying vec3 vSpot, vPlace, vSide;
+
+float dice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+vec2 onFace(vec3 p,int axis){return axis==0?p.zy:(axis==1?p.xz:p.xy);}
+// Coverage of a line of half width w at distance d, no narrower than a pixel
+// and paler by the same factor.
+float hairline(float d,float w,float px){
+  float wide=max(w,.6*px);
+  return (1.-smoothstep(wide-.5*px,wide+.5*px,d))*w/wide;
+}
+`
+
+// Rays continue through the flat panel, so each window gains a reveal, a sash
+// with glazing bars, curtains and a room. p is metres from the centre of the
+// opening, ray and sun have z running into the building.
+const windowGLSL = `
+struct Pane{vec3 tone;vec3 slope;float sun;float clear;};
+bool inside(vec2 p,vec2 h){return all(lessThan(abs(p),h));}
+float bars(vec2 p,vec2 h,vec2 count,float shop,float px){
+  vec2 edge=h-abs(p);
+  float d=min(edge.x,edge.y)-(shop>.5?.045:.06);
+  float mask=1.-smoothstep(-.5*px,.5*px,d);
+  vec2 q=(p+h)/(2.*h)*count;
+  vec2 gap=abs(fract(q+.5)-.5)*2.*h/count;
+  if(count.x>1.) mask=max(mask,hairline(gap.x,shop>.5?.022:.019,px));
+  if(shop>.5) mask=max(mask,hairline(abs(p.y-.46*h.y),.028,px));
+  else if(count.y>1.) mask=max(mask,hairline(gap.y,.016,px));
+  return mask;
+}
+Pane openPane(vec2 p,vec2 h,vec3 ray,vec3 sun,float seed,float shop,float px){
+  Pane o;o.slope=vec3(0.,0.,1.);o.sun=0.;o.clear=0.;
+  vec3 sash=shop>.5?vec3(.085,.062,.045):vec3(.50,.47,.39);
+  float sunny=step(.02,sun.z);
+  vec2 slant=sun.xy/max(.02,sun.z);
+  // Solid panel below a shop window.
+  float riser=shop>.5?min(.55,.36*h.y):0.;
+  float deep=min(.17,.16*min(h.x,h.y));
+  vec2 lean=ray.xy/max(.05,ray.z);
+  vec2 q=p+lean*deep;
+  if(!inside(q,h)){
+    // The side of the opening. Take whichever wall the ray meets first.
+    vec2 reach=(h*sign(ray.xy)-p)/(ray.xy+vec2(1e-5));
+    bool jamb=reach.x<reach.y;
+    float z=min(reach.x,reach.y)*ray.z;
+    o.slope=jamb?vec3(-sign(ray.x),0.,0.):vec3(0.,-sign(ray.y),0.);
+    vec2 hit=p+lean*z;
+    vec2 from=hit+slant*z*.98;
+    o.sun=sunny*float(inside(from,h+.001));
+    o.tone=vec3(.60,.56,.47)*mix(1.,.62,z/deep);
+    return o;
+  }
+  vec2 from=q+slant*deep;
+  vec2 rim=smoothstep(vec2(-.012),vec2(.012),h-abs(from));
+  float lit=sunny*rim.x*rim.y;
+  if(q.y<riser-h.y){
+    vec2 cell=vec2(max(1.,floor(h.x/.45+.5)),1.);
+    vec2 w=vec2(h.x,.5*riser)/cell;
+    vec2 e=w-abs(mod(q+h,2.*w)-w);
+    float d=min(e.x,e.y);
+    float bead=smoothstep(.05,.05+px,d)-smoothstep(.068,.068+px,d);
+    o.tone=sash*(1.-.45*bead);o.sun=lit;
+    return o;
+  }
+  vec2 mid=vec2(0.,.5*riser), size=h-mid;
+  vec2 count=shop>.5?vec2(max(1.,floor(size.x/.8+.5)),1.)
+    :vec2(2.*max(1.,floor(size.x/.75+.5)),max(1.,floor(2.*size.y/.85+.5)));
+  float front=bars(q-mid-lean*.032,size,count,shop,px);
+  float back=bars(q-mid,size,count,shop,px);
+  float wood=max(front,back);
+  vec3 woodTone=sash*mix(.42,1.,front/max(wood,.001));
+
+  // Behind the glass. Everything here is lit through the opening.
+  vec3 room=vec3(.045);float patchSun=0.;
+  #ifdef ROOMS
+  float below=shop>.5?h.y-riser:h.y+.35;
+  vec3 halfRoom=vec3(h.x+.7,0.,shop>.5?1.25:4.4);
+  float tx=(halfRoom.x*sign(ray.x)-q.x)/(ray.x+1e-5);
+  float ty=ray.y<0.?(-below-q.y)/min(-1e-5,ray.y):(h.y+.2-q.y)/max(1e-5,ray.y);
+  float tz=halfRoom.z/max(.05,ray.z);
+  float t=min(tz,min(tx,ty));
+  vec3 hit=vec3(q,0.)+ray*t;
+  float s1=fract(seed*17.3),s2=fract(seed*53.7),s3=fract(seed*91.1);
+  vec3 wall=mix(vec3(.46,.40,.30),mix(vec3(.24,.29,.27),vec3(.40,.25,.20),s2),step(.45,s1));
+  float shade=1./(1.+1.3*hit.z*hit.z/max(.5,h.y));
+  if(t==ty&&ray.y<0.){
+    wall=shop>.5?vec3(.40,.35,.27)
+      :vec3(.30,.19,.11)*(.82+.3*step(.5,fract(hit.x*4.+floor(hit.z*2.)*.5)));
+    vec2 patch0=hit.xy+slant*hit.z;
+    patchSun=sunny*float(inside(patch0-mid,size-.05))*(1.-.8*bars(patch0-mid,size,count,shop,.02));
+    patchSun*=max(0.,sun.y)/max(.15,sun.z);
+  }else if(t==ty) wall=vec3(.58,.55,.48);
+  else if(shop>.5){
+    // Draped backing to the display.
+    float fold=sin(hit.x*21.+hit.z*17.+2.*sin(hit.x*4.+seed*6.));
+    wall=mix(vec3(.38,.33,.25),mix(vec3(.14,.17,.20),vec3(.30,.10,.09),s2),step(.5,s1))*(.72+.28*fold);
+  }else{
+    // Doorway or cupboard on the far wall, a dado and a picture rail.
+    float door=step(abs(hit.x-(s3-.5)*h.x*1.5),.5)*step(hit.y,1.9-below);
+    wall*=1.-.55*door;
+    wall*=mix(.66,1.,step(.95-below,hit.y));
+  }
+  room=wall*shade*(shop>.5?.62:.46);
+  patchSun*=shop>.5?.5:.55;
+  if(shop>.5){
+    // Goods stand on the shelf. Turned profiles catch light on one side.
+    vec2 g=q+lean*.42;
+    float cell=.46+.24*s3;
+    float i=floor(g.x/cell);
+    float a=dice(vec2(i,seed*97.)),b=dice(vec2(seed*41.,i+3.));
+    float tall=.18+.5*a*a;
+    float y=(g.y+below)/tall;
+    float r=(.25+.75*sin(clamp(y*2.6+.35+b,0.,3.1)))*(.07+.06*b);
+    if(b>.72) r=.11+.05*a;
+    float x=(g.x-(i+.5+.5*(b-.5))*cell)/r;
+    if(a>.12&&y>0.&&y<1.&&abs(x)<1.){
+      vec3 glaze=mix(vec3(.62,.55,.42),mix(vec3(.12,.24,.27),vec3(.42,.16,.09),fract(a*7.)),step(.4,fract(b*5.)));
+      room=glaze*(.24+.5*smoothstep(.12,.03,abs(x+.35))*step(.4,a)+.60*sqrt(1.-x*x)*(.6+.4*x*sign(slant.x+.01)));
+      patchSun=0.;
+    }
+  }else{
+    // Net curtains to the sides, or a roller blind.
+    vec2 c=q+lean*.11;
+    float drawn=mix(.30,.62,s2)*h.x;
+    float net=step(.38,s1)*smoothstep(0.,.03,abs(c.x)-(h.x-drawn+.05*sin(c.y*1.7+seed*9.)));
+    float fold=.5+.5*sin(c.x*58.+2.4*sin(c.x*9.+seed*20.)+.5*c.y);
+    float blind=step(s1,.22)*step(h.y*(1.-2.*mix(.22,.6,s3)),c.y);
+    float cloth=max(net*.86,blind*.96)*step(abs(c.x),h.x);
+    vec3 linen=vec3(.70,.64,.51)*(blind>.5?.55:.30+.30*fold);
+    room=mix(room,linen,cloth);
+    patchSun=mix(patchSun,lit*(blind>.5?.55:.30+.35*fold),cloth);
+  }
+  #endif
+  o.tone=mix(room,woodTone,wood);
+  o.sun=mix(patchSun,lit*mix(.35,1.,front/max(wood,.001)),wood);
+  o.clear=1.-wood;
+  return o;
+}
+`
+
+const surface = `
+#include <color_fragment>
+int kind=int(vKind.x+.5);
+bool box=vKind.y>.5;
+vec3 facing=abs(vSide);
+int axis=facing.x>max(facing.y,facing.z)?0:(facing.y>facing.z?1:2);
+vec3 along=axis==0?vec3(0.,0.,1.):vec3(1.,0.,0.);
+vec3 across=axis==1?vec3(0.,0.,1.):vec3(0.,1.,0.);
+vec2 uv=onFace(vPlace,axis);
+vec2 spot=onFace(vSpot,axis);
+vec2 reach=onFace(vPart.xyz,axis);
+vec2 dx=onFace(dFdx(vPlace),axis),dy=onFace(dFdy(vPlace),axis);
+float px=max(length(dx),length(dy));
+// Where the face sits in the world.
+vec3 upward=transpose(vFrame)*viewMatrix[1].xyz;
+vec3 world=transpose(mat3(viewMatrix))*(vFrame*vPlace);
+float level=dot(vSide,upward);
+float upright=1.-smoothstep(.55,.8,abs(level));
+
+vec3 bump=vec3(0.);
+vec3 turned=vec3(0.);
+float finishRough=-1.,finishMetal=0.,sunShare=1.,clearGlass=0.;
+
+if(kind!=PLAIN){
+  float layer=0.,scale=.8,relief=1.,tint=1.;
+  vec2 shift=vec2(0.);
+  vec2 grainUV=uv;
+  float tone=0.,joint=0.;
+  finishRough=.9;
+  bool glazed=box&&axis!=1&&(kind==WINDOW||kind==SHOPFRONT)&&min(reach.x,reach.y)>.17;
+  // The edge of a glazing panel is a painted frame.
+  int skin=glazed?kind:((kind==WINDOW||kind==SHOPFRONT)&&box?PAINT:kind);
+
+  if(glazed){
+    vec3 outward=cross(along,across);
+    outward*=sign(dot(outward,vSide));
+    vec3 look=transpose(vFrame)*normalize(-vViewPosition);
+    vec3 ray=vec3(dot(look,along),dot(look,across),max(.03,-dot(look,outward)));
+    vec3 toSun=vec3(0.,1.,.5);
+    #if NUM_DIR_LIGHTS > 0
+      vec3 s=transpose(vFrame)*directionalLights[0].direction;
+      toSun=vec3(dot(s,along),dot(s,across),dot(s,outward));
+    #endif
+    Pane pane=openPane(spot,reach,ray,toSun,vPart.w,kind==SHOPFRONT?1.:0.,px);
+    diffuseColor.rgb=pane.tone;
+    turned=along*pane.slope.x+across*pane.slope.y+outward*pane.slope.z;
+    sunShare=pane.sun;
+    clearGlass=pane.clear;
+    finishRough=mix(.55,.05,clearGlass);
+    // Drawn sheet glass is never quite flat.
+    vec2 wave=textureGrad(facadeSlopes,vec3(uv*.21+vPart.w,4.),dx*.21,dy*.21).rg-.5;
+    bump=(along*wave.x+across*wave.y)*.03*clearGlass;
+  }else{
+    if(kind==WINDOW) diffuseColor.rgb=vec3(.50,.47,.39);
+    if(kind==SHOPFRONT) diffuseColor.rgb=vec3(.085,.062,.045);
+    if(skin==PLASTER){
+      // Staff panels, fitted to whole numbers across each face.
+      if(box){
+        vec2 count=max(vec2(1.),floor(2.*reach/vec2(2.7,2.2)+.5));
+        vec2 cell=2.*reach/count,at=spot+reach;
+        vec2 id=floor(at/cell);
+        vec2 d=min(mod(at,cell),cell-mod(at,cell));
+        vec2 rim=step(vec2(.03),reach-abs(spot));
+        d+=1.-rim;
+        joint=hairline(min(d.x,d.y),.0022,px);
+        tone=(dice(id+vPart.w*71.)-.5)*.055;
+        shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
+        if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
+      }
+      scale=.62;relief=1.9;finishRough=.93;
+    }else if(skin==STONE){
+      layer=1.;scale=.42;relief=.75;finishRough=.86;
+      if(box){
+        float rows=max(1.,floor(2.*reach.y/(reach.x<.12?1.9:.40)+.5));
+        float course=2.*reach.y/rows;
+        // A mullion or string course comes in longer lengths.
+        float columns=max(1.,floor(2.*reach.x/(reach.y<.12?1.9:.86)+.5));
+        float block=2.*reach.x/columns;
+        vec2 at=spot+reach;
+        float row=floor(at.y/course);
+        float bond=columns>1.?.5*mod(row,2.):0.;
+        float u=at.x/block+bond;
+        vec2 id=vec2(floor(u),row);
+        vec2 f=vec2(fract(u)*block,at.y-row*course);
+        vec2 d=min(f,vec2(block,course)-f);
+        d+=1.-step(vec2(.02),reach-abs(spot));
+        joint=hairline(min(d.x,d.y),.003,px);
+        tone=(dice(id+vPart.w*57.)-.5)*.13;
+        shift=vec2(dice(id+5.),dice(id+vPart.w*13.));
+        // Softened arrises either side of the mortar.
+        float w=max(.009,px);
+        vec2 fall=max(vec2(0.),1.-d/w)*.009/w;
+        bump-=.55*(along*fall.x*sign(.5*block-f.x)+across*fall.y*sign(.5*course-f.y));
+      }
+    }else if(skin==TIMBER||skin==PAINT){
+      bool tallFace=reach.y>reach.x;
+      vec2 board=tallFace?uv.yx:uv;
+      vec2 half0=tallFace?reach.yx:reach;
+      vec2 at=tallFace?spot.yx:spot;
+      grainUV=board;
+      if(skin==TIMBER){
+        layer=2.;scale=.9;relief=.8;finishRough=.74;
+        if(box&&half0.y>.16){
+          float rows=floor(2.*half0.y/.16+.5),width=2.*half0.y/rows;
+          float v=at.y+half0.y,row=floor(v/width);
+          float d=min(mod(v,width),width-mod(v,width))+1.-step(.02,half0.y-abs(at.y));
+          joint=1.6*hairline(d,.003,px);
+          tone=(dice(vec2(row,vPart.w*83.))-.5)*.2;
+          shift=vec2(dice(vec2(row,4.)),dice(vec2(row,9.)));
+        }else shift=vec2(vPart.w,fract(vPart.w*7.));
+      }else{
+        layer=2.;scale=.9;relief=.22;tint=.22;finishRough=.46;
+        shift=vec2(vPart.w,fract(vPart.w*7.));
+      }
+    }else if(skin==ZINC){
+      layer=3.;scale=.7;relief=1.6;tint=1.5;finishRough=.52;finishMetal=.35;
+      if(box&&abs(level)>.3&&max(reach.x,reach.y)>.5){
+        // Rolled seams run down the fall of the roof.
+        vec2 fallLine=abs(onFace(upward,axis));
+        bool alongX=fallLine.x>fallLine.y+.01||(max(fallLine.x,fallLine.y)<.02&&reach.x<reach.y);
+        float v=alongX?spot.y:spot.x,h=alongX?reach.y:reach.x;
+        float n=max(1.,floor(2.*h/.62+.5)),width=2.*h/n;
+        float f=mod(v+h,width);
+        float d=min(f,width-f);
+        float w=max(.022,px);
+        float roll=max(0.,1.-d/w)*.022/w;
+        vec3 side=alongX?across:along;
+        bump+=side*(f<.5*width?1.:-1.)*roll*1.3;
+        joint=.8*hairline(abs(d-.026),.004,px);
+        tone=(dice(vec2(floor((v+h)/width),vPart.w*29.))-.5)*.10;
+      }
+    }else if(skin==SLATE){
+      layer=4.;scale=1.3;relief=1.4;finishRough=.5;
+      vec2 at=uv/vec2(.22,.13);
+      float row=floor(at.y);
+      at.x+=.5*mod(row,2.);
+      vec2 f=fract(at),d=min(f,1.-f)*vec2(.22,.13);
+      joint=max(hairline(d.x,.002,px),hairline(f.y*.13,.005,px));
+      tone=(dice(vec2(floor(at.x),row))-.5)*.3*(1.-smoothstep(.05,.3,px));
+      shift=vec2(dice(vec2(floor(at.x),row+2.)));
+    }else if(skin==GILT){
+      layer=3.;scale=1.4;relief=2.2;finishRough=.34;finishMetal=.72;
+    }else{ // glass too small for a sash
+      layer=4.;relief=.2;tint=.1;finishRough=.12;
+    }
+    vec3 grain=textureGrad(facadeTones,vec3(grainUV*scale+shift,layer),dx*scale,dy*scale).rgb*2.;
+    vec2 slope=textureGrad(facadeSlopes,vec3(grainUV*scale+shift,layer),dx*scale,dy*scale).rg-.5;
+    if(grainUV.x!=uv.x) slope=slope.yx;
+    bump+=(along*slope.x+across*slope.y)*2.*relief;
+    diffuseColor.rgb*=mix(vec3(1.),grain,tint);
+    finishRough=clamp(finishRough+(grain.g-1.)*.5*tint,.08,1.);
+    diffuseColor.rgb*=1.+tone;
+    diffuseColor.rgb*=1.-.55*min(1.,joint);
+
+    // Uneven coats and handling, over metres.
+    vec2 wideUV=uv*.13+vPart.w*.37;
+    float cloud=textureGrad(wear,wideUV,dx*.13,dy*.13).g
+      +textureGrad(wear,uv.yx*.19-vPart.w,dx.yx*.19,dy.yx*.19).g-1.;
+    diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
+
+    // A small radius on every arris. It keeps a highlight at any distance.
+    if(box){
+      float thin=min(vPart.x,min(vPart.y,vPart.z));
+      float radius=min(skin==STONE?.012:.008,.3*thin);
+      vec2 edge=reach-abs(spot);
+      float w=max(radius*(1.+3.*cloud),.8*px);
+      vec2 roll=max(vec2(0.),1.-edge/w)*min(1.,radius/w);
+      bump+=.85*(along*sign(spot.x)*roll.x+across*sign(spot.y)*roll.y);
+    }
+    // The fair opened in April. Allow one season of rain: faint runs under a
+    // ledge, grit thrown up at the foot and dust on top.
+    if(axis!=1&&box&&(skin==PLASTER||skin==STONE)){
+      float drop=reach.y-spot.y;
+      vec2 run=vec2(1.15,.05);
+      float streak=textureGrad(wear,uv*run+vPart.w,dx*run,dy*run).g*2.;
+      streak=smoothstep(.98,1.12,streak);
+      float wet=exp(-drop*1.1)*step(.35,2.*reach.y);
+      diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
+    }
+    float foot=max(0.,world.y)+.5*step(world.y,-.4);
+    float grit=(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
+    diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
+    finishRough=mix(finishRough,.95,.6*grit);
+    float dust=smoothstep(.7,.95,level)*(skin==ZINC||skin==SLATE?.25:1.);
+    diffuseColor.rgb*=1.-dust*vec3(.12,.13,.15);
+  }
+}else{
+  // Planting keeps a soft mottle and none of the building detail.
+  vec3 fine=textureGrad(facadeTones,vec3(uv*.9,2.),dx*.9,dy*.9).rgb*2.;
+  float wide=textureGrad(wear,uv*.17,dx*.17,dy*.17).g*2.-1.;
+  diffuseColor.rgb*=mix(vec3(1.),fine,.5)*(1.+1.2*wide);
+}
+`
+
+export function facadeFinish(material: T.MeshStandardMaterial, { tones, slopes, wear }: Facade) {
+  material.customProgramCacheKey = () => 'facade'
+  material.onBeforeCompile = (s) => {
+    s.uniforms.facadeTones = { value: tones }
+    s.uniforms.facadeSlopes = { value: slopes }
+    s.uniforms.wear = { value: wear }
+    s.vertexShader = vertexHead + s.vertexShader.replace('#include <project_vertex>', vertexBody)
+    s.fragmentShader =
+      fragmentHead +
+      windowGLSL +
+      s.fragmentShader
+        .replace('#include <color_fragment>', surface)
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          if(finishRough>=0.) roughnessFactor=finishRough;`,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+          if(finishRough>=0.) metalnessFactor=finishMetal;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          if(dot(turned,turned)>0.) normal=vFrame*turned;
+          normal=normalize(normal+vFrame*bump);`,
+        )
+        .replace(
+          '#include <lights_physical_fragment>',
+          `#include <lights_physical_fragment>
+          // Both faces of the sheet reflect.
+          material.specularColor*=1.+.9*clearGlass;`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          reflectedLight.directDiffuse*=sunShare;
+          if(clearGlass>0.){
+            // The sky map has no buildings in it. Stand a dark, uneven skyline
+            // of trees and roofs along the horizon of the reflection.
+            vec3 mirrored=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
+            float turn=atan(mirrored.x,mirrored.z);
+            float roofs=.13+.05*sin(turn*7.+world.x*.03)+.035*sin(turn*17.+1.)+.02*sin(turn*41.);
+            float open=smoothstep(-.03,.03,mirrored.y-roofs);
+            reflectedLight.indirectSpecular*=mix(vec3(1.),mix(mix(vec3(.30,.32,.27),vec3(.80,.74,.62),smoothstep(-.1,.5,sin(turn*5.+world.z*.02))),vec3(1.),open),clearGlass);
+          }`,
+        )
+  }
+}

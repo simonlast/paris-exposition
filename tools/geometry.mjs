@@ -23,7 +23,8 @@ T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
-  const m = await streetMaterials(Promise.resolve(linaStock))
+  const coats = { tones: new T.Texture(), slopes: new T.Texture(), wear: new T.Texture() }
+  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats))
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')

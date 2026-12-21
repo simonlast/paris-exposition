@@ -27,6 +27,7 @@ import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
 import { mineral } from './renderer/mineral'
+import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -64,7 +65,10 @@ function pavementReturn(source: T.MeshStandardMaterial) {
   return material
 }
 
-export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', import.meta.url))) {
+export async function streetMaterials(
+  stock = loadPalette(new URL('./lina.bin', import.meta.url)),
+  coats = loadFacade(),
+) {
   const loader = new T.TextureLoader()
   async function image(name: string, color = true) {
     const map = await loader.loadAsync('./bridge/' + name + '.jpg')
@@ -115,9 +119,10 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     stageSky,
     herbstSky,
     paper,
+    facade,
   ] = await Promise.all([
     createSoffitPaint(),
-    scan('stucco', 0.24),
+    scan('stucco', 0.45),
     scan('concrete_floor_worn_001', 1),
     scan('asphalt_04', 1),
     image('sunflowers'),
@@ -141,6 +146,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
     loader.loadAsync(stageURL),
     loader.loadAsync(herbstURL),
     loader.loadAsync(paperURL),
+    coats,
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -175,14 +181,20 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
    vMapUv=sheet*1.38+vec2(instanceMatrix[3].z,instanceMatrix[3].y)*.23;
    vNormalMapUv=vMapUv;vAoMapUv=vMapUv;vRoughnessMapUv=vMapUv;`,
     )
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
+    s.uniforms.wear = { value: facade.wear }
+    s.fragmentShader =
+      'uniform sampler2D wear;\n' +
+      s.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
      float lime=texture2D(map,vMapUv).g;
      float grain=texture2D(map,vMapUv*3.87).g;
      diffuseColor.rgb*=clamp(.59+.35*lime+.27*grain,.56,.94);
+     // Coats of limewash dry unevenly over metres of wall.
+     float coat=texture2D(wear,vMapUv*.095).g+texture2D(wear,vMapUv.yx*.137+.3).g-1.;
+     diffuseColor.rgb*=1.+coat*vec3(.75,.84,.96);
     `,
-    )
+      )
   }
   // Freshly cut edges have less weathering and a finer polish. They use
   // the same limestone texture, visibility field and dielectric lighting.
@@ -432,6 +444,7 @@ export async function streetMaterials(stock = loadPalette(new URL('./lina.bin', 
   }
   return {
     glass,
+    facade,
     jambStone,
     linaStock,
     linaSky,
