@@ -104,13 +104,6 @@
    "owner": "Gardens by the bridge"
   },
   {
-   "id": "A45553",
-   "score": 79,
-   "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
-   "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47155S",
    "score": 78,
    "guess": "x -66, z 63, looking east-north-east (yaw 60), from above. Rough: hull runs towards the bridge arch, water at right",
@@ -160,13 +153,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-73",
-   "score": 74,
-   "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
-   "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47208",
    "score": 72,
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
@@ -179,13 +165,6 @@
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47119S",
-   "score": 71,
-   "guess": "x -170, z -65, yaw 50, looking north-east. Rough: the brick at the far right looks like Denmark, which is east of Greece",
-   "why": "Fountain corner and arcade of Greece with Denmark's brick just behind. Tests how close the two stand",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "pc-theatre",
@@ -864,10 +843,6 @@
    "why": "near-copy of A45418, from a little further south on the bridge"
   },
   {
-   "id": "CNAM-II-79",
-   "why": "near-copy of A45553"
-  },
-  {
    "id": "A47120S",
    "why": "near-copy of A47119S"
   },
@@ -890,10 +865,6 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
-  },
-  {
-   "id": "A47916S",
-   "why": "near-copy of A47915S"
   },
   {
    "id": "CNAM-II-95",
