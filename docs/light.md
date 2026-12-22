@@ -29,5 +29,6 @@ The last command writes the live picture, the same picture under path-traced lig
 ## Open
 
 - The space right under benches and in deep niches is still up to a stop too bright.
+- Crisp shadows in photographs climb in small steps on long cornices, because the map holds about 5 cm a texel there.
 - Only the Polish hall and L'Esprit Nouveau have a room volume. L'Esprit Nouveau is still about half a stop too bright against exact light.
 - Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.
