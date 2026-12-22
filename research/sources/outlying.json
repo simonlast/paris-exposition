@@ -105,6 +105,23 @@
   ],
   "shows": "The village pharmacy: black posts, show windows under yellow panels with black snakes, a pale wall with long teeth, silver glazed tiles, a steep gable with bulbs, and the white brick house behind."
  },
+ "A45700S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The clog-maker's house: dark timber frame with green slabs and yellow sashes, porch and balcony, a clog-maker carved at the corner, the sign Chaussures Nil Melius, two posters and a glass case of toys.",
+  "files": [
+   "paintings/sabotier-poster.webp",
+   "paintings/sabotier-notice.webp",
+   "paintings/sabotier-case.webp"
+  ]
+ },
+ "A45701S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The same view a little later. Averaged with A45700S for the posters, the notice and the toys."
+ },
  "A45702S": {
   "supports": [
    "118"
@@ -481,6 +498,18 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159191": {
+  "type": "photograph",
+  "title": "Village français, maison du sabotier · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159191",
+  "licence": "Link only",
+  "shows": "The gable with its uprights, balcony, sign and glass case.",
+  "supports": [
+   "120d"
+  ]
+ },
  "pop-00159515": {
   "type": "photograph",
   "title": "Pavillon de l'Autriche",
@@ -506,35 +535,6 @@
    "63"
   ],
   "licence": "Link only"
- },
- "A45700S": {
-  "supports": [
-   "120d"
-  ],
-  "shows": "The clog-maker's house: dark timber frame with green slabs and yellow sashes, porch and balcony, a clog-maker carved at the corner, the sign Chaussures Nil Melius, two posters and a glass case of toys.",
-  "files": [
-   "paintings/sabotier-poster.webp",
-   "paintings/sabotier-notice.webp",
-   "paintings/sabotier-case.webp"
-  ]
- },
- "A45701S": {
-  "supports": [
-   "120d"
-  ],
-  "shows": "The same view a little later. Averaged with A45700S for the posters, the notice and the toys."
- },
- "pop-00159191": {
-  "type": "photograph",
-  "title": "Village français, maison du sabotier · from the north-east",
-  "date": "1925",
-  "archive": "Médiathèque du patrimoine et de la photographie",
-  "link": "https://pop.culture.gouv.fr/notice/memoire/00159191",
-  "licence": "Link only",
-  "shows": "The gable with its uprights, balcony, sign and glass case.",
-  "supports": [
-   "120d"
-  ]
  },
  "pop-00159579": {
   "type": "photograph",
