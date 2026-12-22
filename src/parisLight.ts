@@ -28,6 +28,13 @@ function exposure(id: string): {
   bounce?: number
 } {
   switch (id) {
+    // Terrace of the architects' club. The tree throws its leaves on the pier right
+    // of the doors and the carved panels are just raked: a sun 137 degrees round.
+    case 'A45607S':
+      return { sun: paris(182, 10.7), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+    // The pier's shadow crosses the platform and the jambs facing east are lit.
+    case 'A45501S':
+      return { sun: paris(169, 8.4), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
     // Both Rol views were made on 21 April. Use the same estimated

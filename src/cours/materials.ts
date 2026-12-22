@@ -556,9 +556,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
-  // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
+  // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
+  // leaves the paint as it is on average, so that lime wash stays below real white paint.
   const stucco = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.57, 0.66], relief: 0.62 },
     { roughness: 0.95 },
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
