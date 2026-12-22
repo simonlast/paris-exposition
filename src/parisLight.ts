@@ -221,6 +221,7 @@ function exposure(id: string) {
     case 'A47169S':
     case 'A47170':
     case 'A47171':
+    case 'A47172':
     case 'A47125S':
     case 'A73775XS':
       return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }

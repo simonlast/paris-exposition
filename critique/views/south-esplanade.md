@@ -436,7 +436,7 @@
 
 ## A46166S
 
-**Cour des Métiers · East walk** · matters 3 of 5
+**Cour des Métiers · South walk** · matters 3 of 5
 
 | Photograph | release 8 |
 |---|---|

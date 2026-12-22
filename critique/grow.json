@@ -6,13 +6,6 @@
  },
  "photos": [
   {
-   "id": "A46172S",
-   "score": 94,
-   "guess": "x -13, z 519, looking south (yaw 190). Good: the Invalides spire stands over the far wall and the west walk is on the right",
-   "why": "The covered walk along the court. Its direction conflicts with located A46166S, see the spire",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A45501S",
    "score": 93,
    "guess": "x -10, z 298, looking north-east (yaw 53). Good: two basin arches line up, the round dome stands at 78,252",
@@ -46,13 +39,6 @@
    "guess": "x 9, z 130, looking south-south-west (yaw 208). Good: the south-west wine tower, Louvre, Goldscheider and the shafts all fit from here",
    "why": "Whole western row in one view from the avenue. A strong check of the layout",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A47172",
-   "score": 90,
-   "guess": "x -12, z 548, looking north-east to east (yaw 65). Fair: a wine tower shows over the wall at upper left",
-   "why": "East wall of the court with the car and sports paintings. The tower fixes which wall is which",
-   "owner": "South esplanade"
   },
   {
    "id": "A47114",
