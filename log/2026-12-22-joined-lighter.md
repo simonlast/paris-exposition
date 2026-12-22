@@ -7,7 +7,7 @@
 - **One copy of like shapes.** The houses of the city and their shade had the same corners twice, and so had other parts that differ only in their shadows. They now share one list. That is about 240 MB less on the graphics card.
 - **The originals go.** Once shapes are joined, the arrays they were built in are dropped, unless something that is drawn by itself still uses them.
 - **Joining is faster.** Finding the box round each shape read one number at a time. In a cloud container the whole step went from 4.1 to 2.7 seconds.
-- **A check for lost parts.** `npm run check:joined` opens the scene twice, joined and with every part drawn by itself. It counts each part and compares four pictures. None of 13,265 parts was lost or drawn twice.
+- **A check for lost parts.** `npm run check:joined` opens the scene twice, joined and with every part drawn by itself. It counts each part and compares four pictures. None of 13,265 parts was lost or drawn twice. With the fault of release 16.1 put back, where large plants lost most of their leaves, the check fails and names 199 of them.
 - **The new core**, behind `?core=new` in the address: large shapes are cut in pieces of about 500 triangles, each with simpler steps ([clusters.ts](../src/renderer/clusters.ts)). Every piece takes the step that is wrong by less than half a pixel. The cutting runs in workers after the scene opens. Ten views look as before.
 
 ## Did not work
