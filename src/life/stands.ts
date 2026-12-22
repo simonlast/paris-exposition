@@ -121,14 +121,3 @@ export function whiteBench() {
     for (const z of [-0.18, 0.18]) parts.push(slab(x * 1, 0, z, 0.06, 0.42, 0.06, paint))
   return fuse(...parts)
 }
-
-export function hosepipe(path: [number, number][], ground: (x: number, z: number) => number) {
-  const [ox, oz] = path[0]
-  return bar(
-    path.map(([x, z]) => [x - ox, ground(x, z) + 0.022, z - oz]),
-    0.02,
-    0xa89c8a,
-    path.length * 5,
-    6,
-  )
-}

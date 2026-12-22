@@ -1,12 +1,12 @@
 # Period furniture
 
-Loose things on the grounds: chairs, plant crates, tubs, stone planters, a signpost, kiosks and a hose. No people, at Simon's request (22 December 2026). Positions are in [sites.ts](../../src/life/sites.ts), each with the plate it was read from. Plants come from `gardens.ts`.
+Loose things on the grounds: chairs, plant crates, tubs, stone planters, a signpost and kiosks. No people, at Simon's request (22 December 2026). Positions are in [sites.ts](../../src/life/sites.ts), each with the plate it was read from. Plants come from `gardens.ts`.
 
 ![Photograph, before and after](life/forecourt.jpg)
 
 ## Read from fitted cameras
 
-- A47096S: twelve slatted chairs, one iron chair, the signpost, the hose and both porch conifers.
+- A47096S: twelve slatted chairs, one iron chair, the signpost and both porch conifers. The hose on the paving is left out at Simon's request.
 - A47967S: conifers and clipped yews in pale cases, and three chairs on the footway.
 - A45525: chairs, clipped standards and the white stand at Italy. The standards are moved up to a metre so they flank the modelled steps.
 - A45534: the dark stand under the chestnuts.

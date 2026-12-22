@@ -14,7 +14,7 @@ const white = 0xf1ece1,
   dark = 0x20262b,
   green = 0x5f7363,
   ochre = 0xb98a45,
-  yellow = 0xd6bd98
+  yellow = 0xd9c6a8
 const rect = (l: number, b: number, r: number, t: number) => [
   [l, b],
   [r, b],

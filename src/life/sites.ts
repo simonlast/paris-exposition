@@ -213,23 +213,6 @@ export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 // A45415. The first-aid chest at the end of the patio fence.
 export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
 
-// A47096S. The gardeners' hose, left lying across the pavement.
-export const hose: [number, number][] = [
-  [11.55, 144.9],
-  [12.56, 145.3],
-  [12.23, 148.75],
-  [11.91, 151.82],
-  [12.32, 153.3],
-  [13.45, 153.81],
-  [16.1, 152.49],
-  [18.99, 151.71],
-  [21.93, 151.9],
-  [25.15, 151.6],
-  [28.84, 150.7],
-  [31.71, 149.4],
-  [32.75, 148.3],
-]
-
 // Shared with the walk, so nobody passes through a chair or a crate.
 const cell = 4
 const grid = new Map<string, [number, number, number][]>()
