@@ -32,6 +32,8 @@ export const gallery = {
   entry: 172,
   exit: 171.4,
   piers: [165.4, 170.3, 172.5, 175.2, 177.4],
+  // The bay south of the way through is open towards the shops in A45571X.
+  eastPiers: [165.4, 170.3, 172.5, 177.4],
 }
 export const level = gallery.count * gallery.rise
 // The planted terrace south of the second pavilion. A45499S.
@@ -65,11 +67,11 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (x > g.east - 0.59 - pad && x < g.east + 0.72 + pad && Math.abs(z - g.exit) > g.half - pad)
     return true
   if (x > g.west - 0.2 - pad && x < g.east + 0.2 + pad)
-    for (const pier of g.piers)
-      if (
-        Math.abs(z - pier) < 0.18 + pad &&
-        Math.min(Math.abs(x - g.east), Math.abs(x - g.west)) < 0.18 + pad
-      )
+    for (const [row, piers] of [
+      [g.west, g.piers],
+      [g.east, g.eastPiers],
+    ] as const)
+      if (Math.abs(x - row) < 0.18 + pad && piers.some((at) => Math.abs(z - at) < 0.18 + pad))
         return true
   if (Math.hypot(x - figure.x, z - figure.z) < 0.46 + pad) return true
   return false

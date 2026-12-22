@@ -86,7 +86,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Goldscheider | A47970 | White on black boxes | Done |
 | Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
-| Pomone, Au Bon Marché | A47152S, A45587S | Slim metal, some letters set with bulbs | Done |
+| Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
@@ -95,5 +95,5 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
 | Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
-| Alsace, Bretagne, Pomone's side doors | See `src/outer/`, `src/pomone.ts` | Flat letters from `letters`, with no shadow of their own | Next |
+| Alsace, Bretagne | See `src/outer/` | Flat letters from `letters`, with no shadow of their own | Next |
 | Monaco | A45403 | | With the murals thread |

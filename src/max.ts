@@ -20,9 +20,9 @@ export function fourruresMax(
   if (river) return
   const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: number) =>
     put(cube, m.stone, c, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)
-  const plaster = 0xcfc3ad,
-    lining = 0x2c1c18
-  box(-1.9, 1.9, top, top + 0.09, 0.02 - depth, -0.02, plaster)
+  // The plate shows only what the fanlight mirrors, so the ceiling is dark.
+  const lining = 0x2c1c18
+  box(-1.9, 1.9, top, top + 0.09, 0.02 - depth, -0.02, lining)
   box(-1.9, 1.9, 0.12, ground - 0.004, 0.02 - depth, -0.02, lining)
   for (const s of [-1, 1])
     box(

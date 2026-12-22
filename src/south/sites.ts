@@ -11,6 +11,7 @@ import * as louvre from './louvreSites.ts'
 import * as diamonds from './diamantaireSites.ts'
 import * as crystal from './christofleSites.ts'
 import * as shop from './goldscheiderSites.ts'
+import { copenhagenHit } from './copenhagenSites.ts'
 import * as gates from '../gates/plan.ts'
 
 const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, shop, crystal, gates]
@@ -32,6 +33,8 @@ export function relocate<P extends Site>(p: P): P {
 }
 // Undefined leaves the plain rectangle test in charge.
 export function southHit(p: Site, x: number, z: number, pad: number): boolean | undefined {
+  // The twins share a plot. Each keeps its own half.
+  if (p.ref === '43') return p.z < 172.58 === z < 172.58 && copenhagenHit(x, z, pad)
   if ((p.z < 200 && p.ref !== '45') || Math.abs(p.x) > 130) return
   for (const k of keys(p.ref, p.x, p.z)) {
     const list = solids.get(k)

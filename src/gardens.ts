@@ -89,6 +89,20 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
       })
     }
   grow('sward', sod)
+  // Loose ends along the rim, or the tiles stop short of a knife-straight edge.
+  // A narrow strip has no room for them.
+  const [a, b] = [Math.abs(w) / 2, Math.abs(d) / 2]
+  if (Math.min(a, b) < 0.6) return
+  fringe(
+    [
+      [x - a, z - b],
+      [x + a, z - b],
+      [x + a, z + b],
+      [x - a, z + b],
+    ],
+    () => y,
+    0.04,
+  )
 }
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
@@ -129,9 +143,10 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false, mown = 1 } = {},
+  // No grass grows inside the outlines in `bare`.
+  { wild = false, tile = 0.52, trim = false, mown = 1, bare = [] as readonly Ring[] } = {},
 ) {
-  const inside = (x: number, z: number) => {
+  const within = (line: Ring, x: number, z: number) => {
     let odd = false
     line.forEach(([a, b], i) => {
       const [c, d] = line[(i + 1) % line.length]
@@ -139,6 +154,7 @@ export function turfed(
     })
     return odd
   }
+  const inside = (x: number, z: number) => within(line, x, z) && !bare.some((bed) => within(bed, x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
@@ -277,6 +293,8 @@ export function fringe(
   height: (x: number, z: number) => number,
   inset = 0.02,
   wild = false,
+  // No tuft stands where this says no.
+  free: (x: number, z: number) => boolean = () => true,
 ) {
   const next = (i: number) => line[(i + 1) % line.length]
   const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
@@ -305,7 +323,7 @@ export function fringe(
           return Math.hypot(px - cx - t * (dx - cx), pz - cz - t * (dz - cz)) < inset - 0.02
         })
       })
-      if (crosses) continue
+      if (crosses || !free(x, z)) continue
       const over = 0.05 + 0.03 * Math.sin(3.1 * (x + z))
       sod.push({
         x,
@@ -869,13 +887,12 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.44;
-        reflectedLight.indirectDiffuse*=vec3(1.36,1.2,.96);`,
+        reflectedLight.directDiffuse*=.44;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.8,1.66,1.3)*mix(.78,1.,turfAway);',
         )
   }
   return material

@@ -5013,5 +5013,189 @@
     0.99
    ]
   }
+ ],
+ "CNAM-II-42": [
+  {
+   "name": "Fins, lights and flat roof",
+   "box": [
+    0.16,
+    0.09,
+    0.9,
+    0.44
+   ]
+  },
+  {
+   "name": "Name on the tower",
+   "box": [
+    0.3,
+    0.39,
+    0.62,
+    0.62
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Brick grille",
+   "box": [
+    0.6,
+    0.36,
+    0.8,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Steps, posts and rails",
+   "box": [
+    0.04,
+    0.66,
+    0.6,
+    0.88
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Gas lamp and parapet",
+   "box": [
+    0.5,
+    0.46,
+    1,
+    0.9
+   ],
+   "walk": 4
+  }
+ ],
+ "RP-F-2012-96-158": [
+  {
+   "name": "Open timber tower",
+   "box": [
+    0.46,
+    0.09,
+    0.62,
+    0.34
+   ]
+  },
+  {
+   "name": "Hammer, sickle and lettering",
+   "box": [
+    0.72,
+    0.28,
+    0.95,
+    0.56
+   ],
+   "walk": 8
+  },
+  {
+   "name": "Great window and its cloths",
+   "box": [
+    0.39,
+    0.32,
+    0.74,
+    0.67
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Stair, wall and end block",
+   "box": [
+    0.71,
+    0.54,
+    1,
+    0.91
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Double door and steps",
+   "box": [
+    0.02,
+    0.67,
+    0.2,
+    0.92
+   ],
+   "walk": 4
+  }
+ ],
+ "A45540S": [
+  {
+   "name": "Crossed boards",
+   "box": [
+    0.5,
+    0.06,
+    0.86,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lettering",
+   "box": [
+    0.57,
+    0.04,
+    0.88,
+    0.38
+   ]
+  },
+  {
+   "name": "Cloths behind the panes",
+   "box": [
+    0.0,
+    0.2,
+    0.47,
+    0.52
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Steps and handrail",
+   "box": [
+    0.48,
+    0.64,
+    0.94,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Racks behind the lower window",
+   "box": [
+    0.0,
+    0.54,
+    0.47,
+    1
+   ],
+   "walk": 3
+  }
+ ],
+ "CNAM-II-94": [
+  {
+   "name": "Roof edge and tower",
+   "box": [
+    0.44,
+    0.18,
+    0.72,
+    0.42
+   ]
+  },
+  {
+   "name": "Boards over the stair",
+   "box": [
+    0.62,
+    0.28,
+    0.9,
+    0.62
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Lower window and foot of the stair",
+   "box": [
+    0.36,
+    0.57,
+    0.88,
+    0.86
+   ],
+   "walk": 4
+  }
  ]
 }
