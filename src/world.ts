@@ -112,6 +112,13 @@ export async function world(
   sun.shadow.normalBias = 0.022
   sun.shadow.camera.near = 5
   sun.shadow.camera.far = 540
+  // Three turns its five shadow samples by a different angle at every pixel,
+  // which drew a net of dots over anything in part shade: legs looked like
+  // fishnet, plaster like a printed screen. One angle gives an even edge.
+  T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replaceAll(
+    'interleavedGradientNoise( gl_FragCoord.xy ) * PI2',
+    '.6',
+  )
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false

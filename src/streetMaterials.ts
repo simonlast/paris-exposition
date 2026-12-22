@@ -33,7 +33,10 @@ import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
 import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
-import { enamelFinishes, loadStock, weilFinishes } from './shopStock.ts'
+import maxURL from './max.bin?url'
+import maxPrintsURL from './max.webp?url'
+import { salon } from './maxPlan.ts'
+import { enamelFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -92,7 +95,9 @@ function pavementReturn(source: T.MeshStandardMaterial) {
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
-  displays: Partial<Record<'simultane' | 'weil' | 'emailles', ReturnType<typeof loadStock>>> = {},
+  displays: Partial<
+    Record<'simultane' | 'weil' | 'emailles' | 'max', ReturnType<typeof loadStock>>
+  > = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -149,6 +154,7 @@ export async function streetMaterials(
     simultane,
     weil,
     emailles,
+    max,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -182,6 +188,7 @@ export async function streetMaterials(
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
+    displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -541,6 +548,13 @@ export async function streetMaterials(
       fade: true,
       facing: 20.3,
     }),
+    // Fourrures MAX looks east across the avenue.
+    max: showcase(-8.5 + salon.pane, -(quay[2] + 3 * quay[3]) / 4, {
+      exposure: 0.5,
+      folded: smudge,
+      fade: true,
+      size: 512,
+    }),
     simultane: showcase(-14.2, simultaneZ, {
       exposure: 1.2,
       folded: smudge,
@@ -562,6 +576,7 @@ export async function streetMaterials(
     simultane,
     weil,
     emailles,
+    max,
     linaSky,
     fanSky,
     deckSky,
