@@ -2,7 +2,7 @@ import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
-import { piers, pierSpots } from './albert/courtPlan.ts'
+import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
@@ -58,13 +58,13 @@ export const stuffs = {
   limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
   moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
   olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
-  celadon: { colour: 0x72877f, bloom: 0x9aaba4, hollow: 0x2b3b39, roughness: 0.35, metalness: 0, weather: 0.4 },
+  celadon: { colour: 0x52706a, bloom: 0x86a199, hollow: 0x20302f, roughness: 0.35, metalness: 0, weather: 0.4 },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
   bronze: { colour: 0x7d7350, bloom: 0x9a9068, hollow: 0x35301f, roughness: 0.45, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
   drip: { colour: 0x3f4c4c, bloom: 0xa3aea3, hollow: 0x232b2c, roughness: 0.26, metalness: 0, weather: 1, runs: 0.95 },
-  treacle: { colour: 0x38241a, bloom: 0x8b8a78, hollow: 0x17110c, roughness: 0.22, metalness: 0, weather: 1, runs: 0.75 },
+  treacle: { colour: 0x2a1911, bloom: 0x66645b, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.38 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x664b40,
@@ -121,7 +121,8 @@ export const sites: Site[] = [
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
-  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', 'treacle', p.x, p.z, 0.58, 90, 1.2)),
+  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2)),
+  ...strays.map((p): Site => elephant(p.dark ? 'court-elephant-tusks' : 'court-elephant', p.dark ? 'treacle' : 'drip', p.x, p.z, p.y, p.turn, p.scale)),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',

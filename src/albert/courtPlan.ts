@@ -19,11 +19,11 @@ const bow: P2[] = Array.from({ length: 13 }, (_, i) => {
 }).reverse()
 export const borders: P2[][] = [
   // North-west.
-  [[-4.2, -4.85], [-2.8, -4.85], [0, -7.65], [1.05, -7.65], [1.05, -10.05], [-1.65, -10.05], [-1.65, -11.2], [-4.75, -11.2], [-4.75, -11.9], [-7.55, -11.9], [-7.55, -12.95], [-8.9, -12.95], ...bow, [-8.9, -18.3], [-7.55, -18.3], [-7.55, -19.15], [-1.7, -19.15], [-1.7, -20.1], [12.3, -20.1], [12.3, -19.1], [19.2, -18.8], [19.2, -18.2]],
+  [[-4.2, -4.85], [-2.8, -4.85], [0, -7.65], [1.05, -7.65], [1.05, -10.05], [-1.65, -10.05], [-1.65, -11.2], [-4.75, -11.2], [-4.75, -11.9], [-7.55, -11.9], [-7.55, -12.95], [-8.9, -12.95], ...bow, [-8.9, -18.3], [-7.55, -18.3], [-7.55, -19.15], [-1.7, -19.15], [-1.7, -20.1], [12.3, -20.1], [12.3, -19.1], [19.85, -18.75], [19.85, -17.95]],
   // South-west.
   [[-4.05, 4.2], [-2.75, 4.2], [0.35, 7.5], [2.65, 7.5], [2.65, 8.9]],
   // North-east.
-  [[19.1, -12.7], [19.1, -11.9], [15.9, -11.9], [15.9, -11.2], [12.8, -11.2], [12.8, -10.1], [9.6, -10.1], [9.6, -7.8]],
+  [[19.4, -12.85], [19.4, -11.55], [15.5, -11.55], [15.5, -10.83], [13.1, -10.83], [13.1, -10.05], [9.6, -10.05], [9.6, -7.8]],
   [[10.7, -7.8], [13.4, -5.1], [13.4, -4]],
   // South-east.
   [[8.3, 9.5], [8.3, 8.1], [9.7, 8.1], [13.3, 4.5], [13.3, 3.5]],
@@ -39,40 +39,51 @@ export const piers: Pier[] = [
   { x: 13.75, z: -4.1, holds: 'jar', tile: 90 },
   { x: 8.9, z: 8.55, holds: 'jar', tile: 180 },
   { x: 13.7, z: 3.5, holds: 'jar', tile: 180 },
-  { x: 19.5, z: -12.6, holds: 'elephant' },
-  { x: 19.7, z: -18.4, holds: 'elephant' },
+  { x: 19.7, z: -13.08, holds: 'elephant' },
+  { x: 19.75, z: -17.68, holds: 'elephant' },
   { x: -8.1, z: -12.75, holds: 'vase' },
   { x: -8.1, z: -18.5, holds: 'nothing' },
   { x: -2.2, z: -19.35, holds: 'nothing' },
   { x: 12.85, z: -19.3, holds: 'nothing' },
 ]
+// Smaller elephants on blocks before the north wing (A45446S): place, top of the
+// block, heading from +z towards +x, scale, dark or pale glaze.
+export const strays = [
+  { x: -1, z: -8.75, y: 0.32, turn: 90, scale: 0.62, dark: true },
+  { x: -8.5, z: -10.5, y: 0.42, turn: 280, scale: 0.88, dark: false },
+  { x: -8.6, z: -12.05, y: 0.47, turn: 90, scale: 0.8, dark: true },
+]
+// Dark standing log on the north-east lawn, on gravel behind a low wire (A45449,
+// A45446S). It is cut by the edge of both plates, so its far side is a guess.
+export const log = { x: 16.41, z: -9.05, radius: 0.55, top: 1.36, ring: 0.92 } as const
 // Oak benches: place, bearing, and whether the wood is still pale.
 export const benches: { x: number; z: number; bearing: number; pale?: boolean; tag?: boolean }[] = [
-  { x: 14.2, z: -11.65, bearing: 182, tag: true },
-  { x: 14.35, z: -5.7, bearing: 90 },
+  { x: 16.85, z: -18.2, bearing: 0 },
+  { x: 11.25, z: -10.45, bearing: 187, tag: true },
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
   { x: -10.15, z: -15.6, bearing: 270, pale: true },
   { x: -0.2, z: 6, bearing: 212, pale: true, tag: true },
 ]
 export const lamps: [number, number, number][] = [
-  [-5.67, -9.03, 4.45],
-  [-5.82, 8.25, 4.45],
-  [6.35, -17.6, 6.4],
-  [53, 8.2, 4.45],
+  [-5.67, -9.03, 5.1],
+  [-5.82, 8.25, 5.1],
+  [6.9, -17.75, 4.9],
+  [53, 8.2, 5.1],
 ]
 export const poplars: P2[] = [[-3.3, 11.7], [-8.5, 11.8], [12, 11.9], [17, 11.9], [22.2, 12.1], [27.3, 12.4], [32.3, 12.4]]
 // Grass behind the borders.
 export const greens: P2[][] = [
   [[-4.2, -4.85], [-2.8, -4.85], [0, -7.65], [1.05, -7.65], [1.05, -10.05], [-1.65, -10.05], [-1.65, -11.2], [-4.75, -11.2], [-4.75, -11.9], [-7.55, -11.9], [-7.55, -12.95], [-11.9, -12.95], [-11.9, -7.7], [-7.4, -7.7], [-7.4, -9.7], [-4.4, -9.7], [-4.4, -4.85]],
   [[-4.05, 4.2], [-2.75, 4.2], [0.35, 7.5], [2.65, 7.5], [2.65, 9.2], [-4.05, 9.2]],
-  [[9.6, -7.8], [9.6, -10.1], [12.8, -10.1], [12.8, -11.2], [15.9, -11.2], [15.9, -11.9], [19.1, -11.9], [19.1, -9.3], [15.1, -9.3], [15.1, -4], [13.4, -4], [13.4, -5.1], [10.7, -7.8]],
+  [[9.6, -7.8], [9.6, -10.05], [13.1, -10.05], [13.1, -10.83], [15.5, -10.83], [15.5, -11.55], [19.1, -11.55], [19.1, -7.2], [15.1, -7.2], [15.1, -4], [13.4, -4], [13.4, -5.1], [10.7, -7.8]],
   [[8.3, 9.2], [8.3, 8.1], [9.7, 8.1], [13.3, 4.5], [13.3, 3.5], [14.8, 3.5], [14.8, 9.2]],
 ]
 export function courtHit(px: number, pz: number, pad: number) {
   const [u, v] = toPlate('XI', px, pz)
   if (Math.hypot(u - bed.x, v - bed.z) < bed.kerb + 0.1 + pad) return true
-  if (piers.some((p) => Math.abs(u - p.x) < 0.26 + pad && Math.abs(v - p.z) < 0.26 + pad)) return true
+  if (piers.some((p) => Math.abs(u - p.x) < (p.holds === 'elephant' ? 0.37 : 0.26) + pad && Math.abs(v - p.z) < 0.26 + pad)) return true
+  if (Math.hypot(u - log.x, v - log.z) < log.ring + pad) return true
   // Knee-high borders stop a walker too.
   return borders.some((line) =>
     line.some((b, i) => {

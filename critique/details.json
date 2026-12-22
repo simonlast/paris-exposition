@@ -4997,5 +4997,56 @@
    ],
    "walk": 4
   }
+ ],
+ "A45446S": [
+  {
+   "name": "Porch roof, dragons and lintel carvings",
+   "box": [
+    0.17,
+    0.4,
+    0.53,
+    0.64
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Frieze relief, windows and eaves",
+   "box": [
+    0.4,
+    0.15,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "name": "Right wing: dragon panel, lamp and bench",
+   "box": [
+    0.56,
+    0.47,
+    0.8,
+    0.78
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Elephant and pier on the left",
+   "box": [
+    0.12,
+    0.62,
+    0.45,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Elephant, vase and bench on the right",
+   "box": [
+    0.74,
+    0.6,
+    1,
+    1
+   ],
+   "walk": 3
+  }
  ]
 }

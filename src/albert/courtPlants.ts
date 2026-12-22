@@ -4,7 +4,7 @@ import { climber, hedge, lawn, ledge, poplar, soil } from '../gardens.ts'
 import { group, within } from '../kit.ts'
 import { colonial } from './colonialPlan.ts'
 import { courtFrame } from './court.ts'
-import { bed, greens, pierSpots, piers, poplars, turf, type P2 } from './courtPlan.ts'
+import { bed, greens, pierSpots, strays, piers, poplars, turf, type P2 } from './courtPlan.ts'
 
 // Planting of the flower court. The round bed is A46203S and A46204S:
 // geraniums with cream-edged leaves and orange heads, a skirt of dark red
@@ -111,7 +111,8 @@ function roundBed() {
   const potted: Seedling[] = []
   const pots: [number, number, number, number][] = [
     ...pierSpots.map((p): [number, number, number, number] => [p.x, p.z, 0.45 + 0.57, 1]),
-    ...piers.filter((p) => p.holds === 'elephant').map((p): [number, number, number, number] => [p.x, p.z, 0.58 + 0.69, 1.15]),
+    ...piers.filter((p) => p.holds === 'elephant').map((p): [number, number, number, number] => [p.x, p.z, 0.45 + 0.69, 1.15]),
+    ...strays.slice(0, 2).map((p): [number, number, number, number] => [p.x, p.z, p.y + 0.57 * p.scale, 0.75]),
   ]
   for (const [i, [x, z, y, k]] of pots.entries())
     for (let j = 0; j < 3; j++) {
@@ -124,7 +125,7 @@ function roundBed() {
         height: (0.38 + 0.25 * dice(i * 7 + j)) * k,
         turn: a,
         tilt: lean((0.2 + 0.7 * dice(i + 9 * j)) * Math.sin(a), (0.2 + 0.7 * dice(i + 9 * j)) * Math.cos(a)),
-        colour: i < 4 ? rose[(i + j) % 3] : [0xc94a26, 0xe7b3b4][j % 2],
+        colour: i !== 4 && i !== 5 ? rose[(i + j) % 3] : [0xc94a26, 0xe7b3b4][j % 2],
       })
     }
   grow('leggy', potted)
@@ -158,7 +159,7 @@ function patches() {
     low: Seedling[] = [],
     leafy: Seedling[] = []
   let n = 0
-  const spots: [number, number, number][] = [[-2, -7.4, 0.8], [-2, 6.9, 0.8], [11.9, -7.5, 0.8], [11.8, 6.9, 0.8]]
+  const spots: [number, number, number][] = [[-2, -7.4, 0.8], [-2, 6.9, 0.8], [11.8, 6.9, 0.8]]
   for (const [x, z, size] of spots)
     for (let i = 0; i < 30; i++) {
       const a = i * 2.39996,
@@ -166,8 +167,19 @@ function patches() {
       const s = { x: x + r * Math.sin(a), y: turf, z: z + 0.8 * r * Math.cos(a), size: 0.8 + 0.35 * dice(++n), height: 0.75 + 0.45 * dice(n + 40), turn: 6.28 * dice(n + 80), colour: orange[i % 4] }
       ;(r < 0.45 * size ? leafy : dark).push(s)
     }
-  // A dark band along the inner side of the south-east turf.
-  for (let i = 0; i < 26; i++) low.push({ x: 13.2 + 5.4 * (i / 25), y: turf, z: -10 + 0.14 * (dice(i) - 0.5), size: 0.85, height: 0.75, turn: i })
+  // The oval bed of A45449: dark leaves, a few yellow heads, a white hem.
+  const white: Seedling[] = []
+  const oval = (r: number, a: number) => {
+    const [p, q] = [1.13 * r * Math.sin(a), 0.62 * r * Math.cos(a)]
+    return { x: 12.92 + 0.77 * p - 0.64 * q, y: turf, z: -7.6 + 0.64 * p + 0.77 * q }
+  }
+  for (let i = 0; i < 64; i++)
+    low.push({ ...oval(0.86 * Math.sqrt((i + 0.4) / 64), i * 2.39996), size: 0.72 + 0.25 * dice(i + 300), height: 0.62 + 0.3 * dice(i + 340), turn: 6.28 * dice(i + 380) })
+  for (let i = 0; i < 9; i++)
+    leafy.push({ ...oval(0.75 * dice(i + 410), i * 2.4), size: 0.6, height: 0.95 + 0.2 * dice(i + 420), turn: i, colour: 0xd9b84a })
+  for (let i = 0; i < 44; i++)
+    white.push({ ...oval(0.99 + 0.05 * dice(i + 430), (i * Math.PI) / 22), size: 0.9 + 0.2 * dice(i + 440), height: 0.8, turn: i, colour: 0xe9e8df })
+  grow('lobelia', white)
   grow('bloodleaf', [...dark, ...low])
   grow('edged', leafy)
   soil([...dark, ...low, ...leafy], 0.32)
@@ -177,6 +189,18 @@ export function courtPlants() {
     roundBed()
     turfs()
     patches()
+    // Young shoots in a loose row before the north wing (A45446S).
+    grow(
+      'sprig',
+      Array.from({ length: 46 }, (_, i) => ({
+        x: -12.9 - 1.1 * dice(i + 900),
+        y: 0.05,
+        z: -13.7 - 0.115 * i,
+        size: 0.55 + 0.3 * dice(i + 950),
+        height: 1.15 + 0.6 * dice(i + 970),
+        turn: 7 * dice(i + 990),
+      })),
+    )
     // Clipped hedge before the road, and the poplars behind it.
     hedge(-3.4, 9.75, 10.2, 0.6, 0.85, 0.05)
     hedge(17, 9.85, 17.4, 0.6, 0.85, 0.05)

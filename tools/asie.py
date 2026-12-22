@@ -228,7 +228,7 @@ def dragon():
     a = whole[t:b, l:r].mean(2) / 255
     inner = (80, 402, 90, 832)  # left, right, top, bottom of the sunk field
     x0, x1, y0, y1 = inner
-# A bronze lion stands before the lower left corner. Leave that part smooth.
+    # The flowers on a glazed elephant hide the lower left corner. Leave it smooth.
     gone = np.zeros(a.shape, np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
     a = np.float32(cv2.inpaint(np.uint8(a * 255), gone, 5, cv2.INPAINT_TELEA)) / 255
@@ -254,6 +254,12 @@ def dragon():
         h = np.maximum(h, 0.03 + 0.03 * step(31 - square, 2))
         point = (ys - v > -14) & (abs(xs - u) < (12 - (ys - v)) * 0.75)
         h = np.maximum(h, 0.06 + 0.02 * blur(point, 1))
+    # The studs shine pale on a dark ground in every plate. Their own shadows,
+    # which differ from plate to plate, are left out.
+    rim = np.ones(a.shape, bool)
+    rim[y0:y1, x0:x1] = False
+    stud = blur(np.float32(h > 0.034), 1.2)
+    a = np.where(rim, np.median(a[~rim]) * (0.5 + 0.62 * stud) * (a / np.maximum(blur(a, 2), 0.02)) ** 0.5, a)
     save('dragon', blur(h, 0.8), (r - l) / ppm, a)
     print('foot', 5.6 - b / ppm, 'middle', 8.9 + (l + r) / 2 / ppm)
     band = whole[38:212, 44:510]

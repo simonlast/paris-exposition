@@ -370,18 +370,23 @@ function walls(f: Form) {
       from,
       to,
       ends,
-      holes: holes.map(([x, wide]) => rect(x - wide / 2, x + wide / 2, 0.99, tall ? 5.45 : 3.6)),
+      holes: holes.map(([x, wide]) => rect(x - wide / 2, x + wide / 2, 0.99, !tall ? 3.6 : wide > 1.2 ? 5.45 : 4.4)),
       dress: (g) => {
         for (const [x, wide] of holes) {
-          lights(g, x, 0.99, wide, tall ? 3.55 : 2.61, -0.3, wide > 1.4 ? 3 : 2, 0x3b2a22)
-          if (!tall) continue
+          if (!tall) {
+            lights(g, x, 0.99, wide, 2.61, -0.3, wide > 1.4 ? 3 : 2, 0x3b2a22)
+            continue
+          }
+          // Blind recesses with a dark glazed tablet above (A45446S).
           g.use('plaster', cream)
+          g.box(x, 0.94, -0.36, wide + 0.1, 4.6, 0.06)
+          if (wide < 1.2) continue
           g.box(x, 4.52, -0.17, wide, 0.27, 0.3)
-          lights(g, x, 4.785, wide, 0.665, -0.3, 6, 0x5b5d55)
+          lights(g, x, 4.785, wide, 0.665, -0.26, 6, 0x3a4440)
         }
       },
     })
-  const tall = [[2.85, 1.9], [7.1, 1.6], [10.7, 1.5], [16.2, 1.9]]
+  const tall = [[2.85, 1.9], [7.1, 1.6], [10.7, 1.5], [13.8, 1.6], [17.2, 1]]
   plain([W, asie.outerNorth], [-31.2, asie.outerNorth], [1, 1], tall)
   plain([-31.2, asie.outerSouth], [W, asie.outerSouth], [1, 1], tall.map(([x, wide]) => [19 - x, wide]))
   plain([-31.2, asie.outerNorth], [-31.2, -7.5], [1, -1], [[3.3, 1.4]], false)

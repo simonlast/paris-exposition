@@ -53,6 +53,17 @@ From A-144_0025, whose camera is solved on the four pylons alone. Good to about 
 | Monaco                 |       -1 |        +8 |
 | Sweden                 | -1 to -3 |  +8 to +9 |
 
+### One map for the right bank, and a drive of its own
+
+Measured on 22 December 2026 for the move of the north block. Laid flat in the frame of the bridge, A-144_0025 and `plan-1925.jpg` (through the map above) show the same kerbs, shadows and walls between Britain, Belgium and the gate within about a metre. So the ground there is fixed by two photographs. Sheets and script: `outline/north-block/` in the shared folder.
+
+- **No single shift fits.** Everything that was read off `plan-1925.jpg` moves back through the inverse of that map. That is 4 m south at Turkey, 5 to 6 m at Britain and Italy, 8 m at Belgium, Austria and the gate, 9 m at Sweden, 10 m at Poland, with 3 m west there and 3 m east at Yugoslavia. Roofs that were read without their lean move 1 to 2 m less, which gives the measured table above. The same holds for the rows of trees.
+- East of x 230 no photograph checks the map. It asks for 13 m at the Concorde gate, which nothing confirms.
+- **The gate** has its front pillars on z -162 (ours -167.1) at x -14, -7.3, 7.2 and 13.7, so its middle is x -0.1 (ours 2.48). Its four rows are 11 m apart, as built.
+- **The Cours-la-Reine drive is wrong by more than the rest.** Its middle runs through (-210, -124), (-125, -133.6), (30, -151.7) and (140, -162.7), 8 to 9 m wide. Ours is z = -156 - 0.1 x: 7.5 m too far north in the east and 10 to 11 m in the west. The southern front of the gate stands 6 m clear of the drive, on a pale pavement.
+- **The forecourt has another shape than ours.** Two cobbled fans meet at a mouth 5 m wide at (-0.5, -160), the west kerb of the avenue behind the gate runs at x -6 and the east one at x 9.5, and a tramway bends from the drive into the bridge round a mast on a round island at (12.4, -136).
+- To lay the slanted scan flat, a pixel of the 3600 px picture is 1.79195 pixels of the full scan, from (147.9, 151.0). Scaling by the widths is wrong by 5% and moves the ground by up to 10 m.
+
 ## Plumet's plan of 1925
 
 Pixels of the full scan (steedman 145): `x = (1156 - X) * 0.47`, `z = (1400 - Y) * 0.47`. It was printed before everything was built. Where photographs and the air view agree against it, follow them.

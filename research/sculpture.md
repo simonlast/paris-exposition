@@ -49,4 +49,5 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 - Plates: A46203S and A46204S. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind. A45446S shows a larger pair by the walk, in dark brown glaze, with short tusks.
 - Shape: modelled by hand in `tools/elephant.py`. The outline and every part are placed from the right side view, the widths from the front one. Two shapes computed with TRELLIS, from the front and from the side, were thrown away: legs ran together and the ears were lost.
 - Seen: domed brow with its band, long pleated ears, trunk curled back, saddle cloth, straps, scalloped cover on the rump, square flaring pot, tail. Inferred: the relief on cloth and pot, which the plate shows only as a cloudy texture, the toes, and the runs of the glaze, which the material draws.
+- Three smaller ones stand on blocks before the north wing (A45446S, A45449). Which way they look is a guess.
 - All four look outwards from the bed. The larger pair looks east along the walk.

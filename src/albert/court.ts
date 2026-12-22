@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { paper } from '../paintings.ts'
-import { bed, benches, borders, lamps, piers, pierSpots, wall, type P2 } from './courtPlan.ts'
+import { bed, benches, borders, lamps, log, piers, pierSpots, strays, wall, type P2 } from './courtPlan.ts'
 import { frames } from './plan.ts'
 
 // The flower court (A46203S, A46204S, A45446S, A48001S, A46140S): a round bed
@@ -282,15 +282,55 @@ export const label = (f: Form, x: number, y: number, z: number, w: number, h: nu
   f.use('plaster', 0xe6e4da)
   f.slab(Array.from({ length: 18 }, (_, k) => [x + w * Math.cos((k * Math.PI) / 9), y + h * Math.sin((k * Math.PI) / 9)]), z - 0.004, 0.006)
 }
+function standingLog(f: Form) {
+  const { x, z, radius: r, top, ring: out } = log
+  const n = 180
+  // Bark with flutes that spread at the root, furrows along it, and a sawn face on top.
+  const furrow = Array.from({ length: n }, () => 0.014 * f.random() ** 2)
+  f.use('wood', 0x3b3633, 1)
+  const skin = Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i * 2 * Math.PI) / n
+    const flute = 0.045 * Math.cos(3 * a + 0.6) + 0.025 * Math.cos(7 * a + 1.9) + 0.012 * Math.cos(17 * a)
+    return [0, 0.2, 0.42, 0.7, 0.95, 1].map((t): XYZ => {
+      const w = r * (1.02 + 0.07 * (1 - t) ** 4 - 0.05 * Math.sin(Math.PI * t) + 0.02 * Math.sin(9 * t + 4 * a)) + flute * (1.2 - 0.5 * t) - (t < 1 ? furrow[(i + n + Math.round(2 * Math.sin(5 * t))) % n] : 0)
+      return [x + w * Math.sin(a), 0.2 + (top - 0.2) * t, z + w * Math.cos(a)]
+    })
+  })
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 5; k++) f.quad(skin[i][k], skin[i + 1][k], skin[i + 1][k + 1], skin[i][k + 1])
+    f.tri([x, top + 0.004, z], skin[i][5], skin[i + 1][5])
+  }
+  f.use('plaster', 0xa39c90)
+  f.lathe(x, z, [[0.2, out + 0.14], [0.25, out + 0.11], [0.262, out], [0.262, 0]], 40)
+  f.use('metal', 0x3c4a46)
+  const post = (i: number): XYZ => [x + out * Math.sin((i * Math.PI) / 4 + 0.5), 0.2, z + out * Math.cos((i * Math.PI) / 4 + 0.5)]
+  for (let i = 0; i < 8; i++) {
+    const [a, b] = [post(i), post(i + 1)]
+    f.bar(a, [a[0], 0.5, a[2]], 0.045, 0.045)
+    f.tube([[a[0], 0.46, a[2]], [(a[0] + b[0]) / 2, 0.445, (a[2] + b[2]) / 2], [b[0], 0.46, b[2]]], 0.004, 4)
+  }
+}
 export function court() {
   const f = new Form(148)
   for (const line of borders) border(f, line)
-  for (const p of piers) pier(f, p.x, p.z, p.holds === 'elephant' ? 0.56 : 0.48, p.tile)
+  for (const p of piers) {
+    if (p.holds !== 'elephant') pier(f, p.x, p.z, 0.48, p.tile)
+    else {
+      // Low and long under the elephants of the walk (A45446S).
+      f.use('stone', pink, f.vary(0.05))
+      f.box(p.x, 0, p.z, 0.7, 0.45, 0.42, 0.012)
+    }
+  }
+  for (const p of strays) {
+    f.use('stone', pink, f.vary(0.05))
+    f.box(p.x, 0, p.z, 0.46 * p.scale + 0.08, p.y, 0.26 * p.scale + 0.1, 0.01)
+  }
   basin(f)
   pedestal(f)
   // One at each corner of the ledge, head out. Two show in the photographs.
   for (const [x, z, bearing] of [[1, -1, 225], [-1, -1, 135], [-1, 1, 45], [1, 1, 315]]) carp(f, bed.x + 0.44 * x, bed.z + 0.44 * z, bearing)
   elephantPiers(f)
+  standingLog(f)
   for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x46301f)
   for (const [x, z, h] of lamps) candelabrum(f, x, z, h)
   // Lips and dark insides of the jars.

@@ -43,7 +43,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 - **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.
 - **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
 - **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
-- **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, four elephants, jars, borders and benches. Inferred: the far two carp, the piers along the walk's north side that hold nothing.
+- **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
 
 ## Large copies
 
@@ -56,6 +56,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 
 ## Traps
 
+- Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
 - Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
 
 - North is at the foot of plates IX and XI.
