@@ -6,7 +6,8 @@ import { turned } from './turned.ts'
 
 // ESEnd4, plot 39. Rol 753, 28 April 1925, gives the pale frame, the bar at
 // 73% of its width, the name and the open view through to the river. A.P. 27
-// repeats that division and adds the door, the riser and the short shade.
+// repeats that division and adds the door and the riser. It also shows a short
+// shade, which would hide the name. We show the open front of 753.
 // Depths, furniture and colours are estimates. See research/bridge-survey/dim.
 const width = 4.9,
   head = 3.39,
@@ -73,54 +74,6 @@ export const dimName = (() => {
   g.name = 'DIM'
   return g
 })()
-
-const drop = 0.8,
-  reach = 1.05
-const canvas = (() => {
-  const g = new T.PlaneGeometry(width - 0.12, 1, 24, 8)
-  const p = g.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      t = 0.5 - p.getY(i)
-    const slack = (0.02 + 0.022 * Math.cos((Math.PI * x) / width)) * Math.sin(Math.PI * t)
-    p.setXYZ(i, x, -drop * t - slack, reach * t)
-  }
-  g.computeVertexNormals()
-  g.name = 'DIM · shade'
-  return g
-})()
-
-export function dimShade(put: Put, m: Finishes, cube: T.BufferGeometry, rod: T.BufferGeometry) {
-  const top = 3.44,
-    back = 0.1,
-    metal = 0x514534,
-    pivot = 2.52
-  put(canvas, m.awning, 0xe9dfc6, 0, top, back, 1, 1, 1)
-  // The hem turns down in a narrow vertical strip.
-  put(cube, m.stone, 0xd9ccb0, 0, top - drop - 0.045, back + reach, width - 0.12, 0.1, 0.012)
-  for (const [y, z] of [
-    [top, back],
-    [top - drop, back + reach],
-  ])
-    put(rod, m.bronze, metal, 0, y, z, 0.022, width - 0.08, 0.022, 0, Math.PI / 2)
-  const span = Math.hypot(reach, top - drop - pivot)
-  for (const s of [-1, 1]) {
-    const x = s * (width / 2 - 0.09)
-    for (const y of [top, pivot]) put(cube, m.bronze, metal, x, y, 0.045, 0.07, 0.11, 0.14)
-    put(
-      rod,
-      m.bronze,
-      metal,
-      x,
-      (pivot + top - drop) / 2,
-      back + reach / 2,
-      0.012,
-      span,
-      0.012,
-      Math.atan2(reach, top - drop - pivot),
-    )
-  }
-}
 
 // A tub chair: one bent shell on a square seat, open at the front.
 const shell = (() => {
@@ -209,7 +162,6 @@ export function dimWindow(put: Put, m: Finishes, cube: T.BufferGeometry, plane: 
     door = edge - bar - 0.07
   put(plane, m.secondaryGlass, 0xffffff, right, (head + 0.3) / 2, -0.04, door, head - 0.3, 1)
   box(right, 0.2, -0.04, door, 0.26, 0.055, pale, m.bronze)
-  box(right, 2.5, -0.036, door, 0.05, 0.062, pale, m.bronze)
   for (const s of [-1, 1])
     box(right + s * (door / 2 - 0.035), 1.4, -0.036, 0.06, 2.2, 0.06, pale, m.bronze)
   box(bar + 0.15, 1.18, 0.05, 0.026, 0.42, 0.026, steel, m.bronze)

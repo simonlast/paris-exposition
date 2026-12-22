@@ -13,12 +13,14 @@ import { open } from '../src/workshop/stored.ts'
 
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
 const files = await readyShapes(root)
-const sum = ({ array, itemSize, normalized }) =>
+const sum = ({ array, itemSize, normalized, isFloat16BufferAttribute: half = false }) =>
   createHash('sha1')
     .update(new Uint8Array(array.buffer, array.byteOffset, array.byteLength))
     .digest('base64') +
   itemSize +
-  normalized
+  normalized +
+  // The same bytes mean other numbers as half floats.
+  half
 async function build(ready) {
   const server = await createServer({
     root,

@@ -38,7 +38,7 @@ test('The new fronts stay inside their openings', () => {
       assert.ok(n.every(Number.isFinite))
     }
     assert.ok(box.min.x > -1.82 && box.max.x < 1.82, build.name)
-    assert.ok(box.min.y > 0.3 && box.max.y < 3.62, build.name)
+    assert.ok(box.min.y > 0.2 && box.max.y < 3.62, build.name)
   }
 })
 

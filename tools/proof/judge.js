@@ -9,6 +9,7 @@ async function load(url) {
   const { width: w, height: h } = image
   const c = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true })
   c.drawImage(image, 0, 0)
+  image.close()
   return { data: c.getImageData(0, 0, w, h).data, w, h, canvas: c.canvas }
 }
 const encode = async (canvas) => {

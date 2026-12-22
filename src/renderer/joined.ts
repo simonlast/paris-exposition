@@ -1144,10 +1144,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     middle.set(at[12], at[13], at[14])
     let slope = (error * least) / (most * focal)
     if (texel) {
-      // The sun is equally far from everything. Half a dot of its map is the measure.
+      // The sun is equally far from everything. A fifth of a dot of its map is the
+      // measure: the shape that is lit is finer, and must not stand in its own shade.
       middle.addVectors(box.min, box.max).multiplyScalar(0.5)
       middle.y += 1e4
-      slope = (texel * least) / (2e4 * most)
+      slope = (0.2 * texel * least) / (1e4 * most)
     }
     middle.applyMatrix4(back)
     cutTo(shape, middle.x, middle.y, middle.z, slope, (k) => {
