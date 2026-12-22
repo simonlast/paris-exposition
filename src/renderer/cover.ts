@@ -22,6 +22,8 @@ type Solids = {
   matrix: Float32Array
   centre: Float32Array
   wall: Float32Array
+  // Blocks with rooms cut out of them, which hide nothing from close by.
+  hollow: boolean[]
   count: number
   // Each mesh, and where its walls end in the lists above.
   meshes: { mesh: T.Mesh; end: number; shown: boolean }[]
@@ -30,7 +32,8 @@ type Solids = {
 function solids(scene: T.Object3D, eye: T.Layers): Solids {
   const matrix: number[] = [],
     centre: number[] = [],
-    wall: number[] = []
+    wall: number[] = [],
+    hollow: boolean[] = []
   const meshes: Solids['meshes'] = []
   const m = new T.Matrix4()
   scene.traverse((o) => {
@@ -54,6 +57,7 @@ function solids(scene: T.Object3D, eye: T.Layers): Solids {
       matrix.push(...e)
       centre.push(e[12], e[13], e[14], Math.hypot(x, y, z) / 2)
       wall.push(area)
+      hollow.push(!!o.userData.hollow?.[i])
     }
     if (wall.length > (meshes[meshes.length - 1]?.end ?? 0))
       meshes.push({ mesh: o, end: wall.length, shown: false })
@@ -62,6 +66,7 @@ function solids(scene: T.Object3D, eye: T.Layers): Solids {
     matrix: new Float32Array(matrix),
     centre: new Float32Array(centre),
     wall: new Float32Array(wall),
+    hollow,
     count: wall.length,
     meshes,
   }
@@ -126,12 +131,13 @@ export class Cover {
     this.near.fill(0)
     this.mask.fill(0)
     this.frustum.setFromProjectionMatrix(this.clip, camera.coordinateSystem, camera.reversedDepth)
-    const { centre, wall, count, meshes } = this.found
+    const { centre, wall, hollow, count, meshes } = this.found
     const chosen: [number, number][] = []
     for (let i = 0, k = 0; i < count; i++) {
       while (meshes[k].end <= i) k++
       if (!meshes[k].shown) continue
       const [x, y, z, r] = centre.subarray(i * 4, i * 4 + 4)
+      if (hollow[i] && Math.hypot(x - this.eye.x, z - this.eye.z) < 20) continue
       const away = Math.max(0.5, Math.hypot(x - this.eye.x, y - this.eye.y, z - this.eye.z) - r)
       const angle = wall[i] / (away * away)
       if (angle < leastAngle) continue

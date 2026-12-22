@@ -62,7 +62,7 @@ for r in grid['rooms']:
     a = np.radians(r['turn'])
     size = np.array(r['size'])
     rooms.append(dict(
-        first=nz, slices=r['slices'], at=np.array(r['at']), size=size,
+        first=nz, slices=r['slices'], gain=r.get('gain', 1), at=np.array(r['at']), size=size,
         cell=size / [nx, ny, r['slices']],
         # World to room. The transpose turns back.
         turn=np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]),
@@ -249,6 +249,10 @@ if __name__ == '__main__':
         np.save(previous + '.new.npy', field)
         os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
+    # A deep room behind blinds is far darker than the lens can follow. Its gain
+    # stands for eyes that have grown used to it.
+    for r in rooms:
+        field[nx * ny * r['first'] : nx * ny * (r['first'] + r['slices']), 0:3] *= r['gain']
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
     q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))

@@ -155,6 +155,8 @@ export async function streetMaterials(
     emailles,
     castNormals,
     castTone,
+    mosaicFloor,
+    roomCloth,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -190,7 +192,14 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
+    loader.loadAsync('./pomone/floor.webp'),
+    loader.loadAsync('./pomone/rooms.webp'),
   ])
+  mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
+  for (const map of [mosaicFloor, roomCloth]) {
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+  }
   castNormals.anisotropy = castTone.anisotropy = 8
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -583,6 +592,7 @@ export async function streetMaterials(
     landingSky,
     banner,
     pomonePaint,
+    pomoneCloth: { floor: mosaicFloor, rooms: roomCloth },
     galerie: { map: fascia, relief: fasciaRelief },
     satin,
     smudge,

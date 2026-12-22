@@ -321,6 +321,28 @@ export const pomoneFront = {
   leaf: 2.2,
 }
 
+// The hall inside, measured from its middle: `right` as one faces the rear
+// wall and `front` towards the doors. Visitors keep to the hall, as the ropes
+// in the photograph did, and come and go by the open door on the left.
+function inPomoneHall(right: number, front: number, pad: number) {
+  // The door is narrow, so shoulders may come close to its frame.
+  const near = Math.min(pad, 0.24)
+  if (front > 6.3) return front < 7.7 && Math.abs(right + 1.54) < 0.47 - near
+  const x = Math.abs(right)
+  if (front < -4.75 + near || x > (front > 4.1 && front < 6.2 ? 4.9 : 4.75) - near) return false
+  if (x - front > 7.5 - 1.42 * near) return false
+  // Fountain with its benches and planters.
+  if (Math.hypot(right, front) < 1.55 + near && Math.max(x, Math.abs(front)) < 1.29 + near) return false
+  // Four showcases, turned by 45 degrees.
+  if (x + Math.abs(front < 0 ? front + 1.77 : front - 2) < 9 && x > 0.8) {
+    const d = Math.abs(x - 1.89) + Math.abs(front < 0 ? front + 1.77 : front - 2)
+    if (d < 0.5 + 1.42 * near) return false
+  }
+  // The two columns, the doors and the feet of the stairs.
+  if (Math.hypot(x - 2.9, front - 5.1) < 0.23 + near) return false
+  return x < 2.75 || front < 5.9 - near
+}
+
 function onFrontStair(r: number, d: number, pad: number) {
   const { jamb, hinge, leaf, widths, hip, caseX, caseZ } = pomoneFront
   const reach = r - pad
@@ -384,9 +406,12 @@ export function groundHeight(x: number, z: number) {
   }
   const u = frontSite.x - x,
     v = frontSite.z - z
+  const front = (u + v) / Math.SQRT2,
+    right = (u - v) / Math.SQRT2
+  if (front < pomoneFront.jamb + 0.4 && inPomoneHall(right, front, 0)) return pomoneFront.landing
   if (u > 0 && v > 0 && u < 14 && v < 14) {
-    const r = (u + v) / Math.SQRT2,
-      d = Math.abs(u - v) / Math.SQRT2
+    const r = front,
+      d = Math.abs(right)
     const { landing, widths, jamb } = pomoneFront
     // The walking plane crosses the middle of each tread. The falloff
     // lies behind the collision boundary, for cameras flying over the sides.
@@ -402,7 +427,16 @@ export function groundHeight(x: number, z: number) {
     const progress = (x - foot + tread / 2) / (count * tread)
     return (
       terrace *
-      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, x > walk.west ? 1 : (south - z) / pad))
+      Math.max(
+        0,
+        Math.min(
+          1,
+          progress,
+          (wall - x) / pad,
+          (z - north) / pad,
+          x > walk.west ? 1 : (south - z) / pad,
+        ),
+      )
     )
   }
   const edge = Math.max(
@@ -450,7 +484,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
-    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const half =
+      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -491,6 +526,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         Math.hypot(dx, dz) < 11.56 + pad ||
         Math.hypot((r - stair.center) / (stair.depth + pad), d / (stair.width + pad)) < 1
       )
+    if (r < 7.7 && inPomoneHall((u + z - p.z) / Math.SQRT2, r, pad)) return false
     if (r > 0 && r <= foot + pad && onFrontStair(r, d, pad)) return false
     return (
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
