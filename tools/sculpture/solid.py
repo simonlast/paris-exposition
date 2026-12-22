@@ -16,11 +16,16 @@ v, f = d['v'].astype(float), d['f'].astype(int)
 if 'up' not in d:
     v = np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
 H = np.ptp(v[:, 1])
-h, D = H * .0013, H * (float(sys.argv[3]) if len(sys.argv) > 3 else .0024)
+# a wide piece such as a bust gets larger cells, or its box would not fit in memory
+h = max(H * .0013, (np.prod(np.ptp(v, axis=0)) / 6e7) ** (1 / 3))
+D = max(H, h / .0013) * (float(sys.argv[3]) if len(sys.argv) > 3 else .0024)
 lo = v.min(0) - 12 * h
 n = np.ceil((v.max(0) + 12 * h - lo) / h).astype(int)
 m = trimesh.Trimesh(v, f, process=False)
-ray = trimesh.ray.ray_pyembree.RayMeshIntersector(m, scale_to_box=False)
+# A piece that is cut off flat at the foot stands on a floor, or its hollow would open downwards.
+g, y = H * 3, v[:, 1].min() - h * .5
+floor = trimesh.Trimesh([[-g, y, -g], [g, y, -g], [g, y, g], [-g, y, g]], [[0, 2, 1], [0, 3, 2]], process=False)
+ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.util.concatenate([m, floor]), scale_to_box=False)
 p = np.stack(np.meshgrid(*[lo[k] + np.arange(1, n[k], 2) * h for k in range(3)], indexing='ij'), -1)
 shape, p = p.shape[:3], p.reshape(-1, 3)
 free, left = np.zeros(len(p)), np.arange(len(p))
@@ -32,6 +37,7 @@ for w in [*sides, *ring[::7], *(r for i, r in enumerate(ring) if i % 7)]:
     left = left[free[left] < 4]
 dark = np.zeros(len(p), bool)
 dark[left] = True
+dark &= p[:, 1] > y
 label, _ = nd.label(dark.reshape(shape))
 size = np.bincount(label.ravel())
 size[0] = 0

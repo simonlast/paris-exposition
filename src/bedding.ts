@@ -3,6 +3,7 @@ import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { cell, meadow } from './meadow.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
+import { needles } from './sprigs.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import {
@@ -29,7 +30,7 @@ import {
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { boxShoot, bushDahlia, pillarRose } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
@@ -740,11 +741,11 @@ const broad = {
   shoots: 6,
   pale: true,
   lean: 1.3,
-  leaves: 16,
-  leaf: 0.045,
+  leaves: 20,
+  leaf: 0.04,
   height: 0.21,
-  dark: [0.07, 0.088, 0.046],
-  fresh: [0.265, 0.28, 0.17],
+  dark: [0.08, 0.098, 0.064],
+  fresh: [0.31, 0.33, 0.235],
 } as const
 const silver = {
   shoots: 7,
@@ -772,14 +773,14 @@ const species = {
   claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
@@ -836,6 +837,28 @@ const species = {
     whole: 9,
     coarse: 2.6,
     forms: 2,
+  },
+  // One bunch of cherry laurel, for a clipped shape seen from close by. The long
+  // leaves stand up and outward from the cut. A45582.
+  laurelSprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 6,
+        length: 0.098,
+        width: 0.033,
+        dark: [0.034, 0.05, 0.03],
+        fresh: [0.12, 0.15, 0.08],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    fine: 2.6, near: 11,
+    coarse: 2.4,
+    forms: 5,
   },
   // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
   screen: {
@@ -1081,6 +1104,10 @@ const species = {
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
+  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  // The same between flushes.
+  ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
+  tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1116,6 +1143,9 @@ const singles = new Set<Species>([
   'bronze',
   'hollyhock',
   'pillarRose',
+  'tiedRose',
+  'ivyGeranium',
+  'ivyGreen',
   'cypress',
   'rose',
   'leggy',
@@ -1125,7 +1155,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1199,8 +1229,9 @@ export function grow(kind: Species, plants: Seedling[]) {
   })
 }
 
-const rose = [0xf1dfe5, 0xf6eced, 0xeccfd9, 0xf4e6e8, 0xe8c4d0],
-  red = [0x9c2b22, 0x8c2220, 0xb04030]
+// The tubs of A47096S, between white and lilac pink.
+const lilac = [0xeddfe8, 0xe2cbdb, 0xf2e9ef, 0xe8d4e1, 0xefe2ea]
+const red = [0x9c2b22, 0x8c2220, 0xb04030]
 const seeded = (x: number, z: number) =>
   random(
     Math.imul(Math.round(x * 100) ^ 0x5bd1e995, 0x9e3779b1) ^ Math.imul(Math.round(z * 100), 0x85ebca6b),
@@ -1213,84 +1244,51 @@ export function pelargoniumTub(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = rose }: { y: number; rim: number; colours?: number[] },
+  { y, rim, colours = lilac }: { y: number; rim: number; colours?: number[] },
 ) {
   const r = seeded(x, z)
-  const plants: Seedling[] = [],
-    fringe: Seedling[] = []
-  const n = Math.round(46 * radius * radius)
   const crest = r() * 6.3
+  const flowers: Seedling[] = [],
+    green: Seedling[] = []
+  // Heads come in patches, with green between them.
+  const patch = (a: number, out: number) =>
+    0.5 + 0.32 * Math.sin(3 * a + crest + 2.3 * out) + 0.26 * Math.sin(5 * a - 2 * crest + 4 * out)
+  const add = (a: number, out: number, at: number, tall: number, lean: number, shade: number, bloom = patch(a, out)) =>
+    (r() < 0.42 + 0.75 * bloom ? flowers : green).push({
+      x: x + Math.cos(a) * radius * out,
+      y: at,
+      z: z + Math.sin(a) * radius * out,
+      size: 0.9 + 0.25 * r(),
+      height: tall,
+      turn: r() * 6.3,
+      tilt: V(Math.cos(a) * lean + 0.2 * (r() - 0.5), 1, Math.sin(a) * lean + 0.2 * (r() - 0.5)).normalize(),
+      colour: colours[Math.floor(r() * colours.length)],
+      shade,
+    })
+  // A deep mass with a billowing, nearly level top and steep sides. A47096S.
+  const n = Math.round(78 * radius * radius)
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * (r() - 0.5)
-    const lean = 0.62 * t ** 3
-    const lump = 1 + 0.16 * Math.sin(2 * a + crest) + 0.1 * Math.sin(3 * a - 2 * crest)
-    plants.push({
-      x: x + Math.cos(a) * radius * 0.92 * t,
-      y: y - 0.01,
-      z: z + Math.sin(a) * radius * 0.92 * t,
-      size: 0.95 + 0.2 * r(),
-      height: Math.min(1.34, (1.3 - 0.3 * t * t) * lump * (0.92 + 0.2 * r())),
-      turn: r() * 6.3,
-      tilt: V(
-        Math.cos(a) * lean + 0.16 * (r() - 0.5),
-        1,
-        Math.sin(a) * lean + 0.16 * (r() - 0.5),
-      ).normalize(),
-      colour: colours[Math.floor(r() * colours.length)],
-      shade: 0.12 * (1 - t),
-    })
+    const lump = 1 + 0.12 * Math.sin(2 * a + crest) + 0.09 * Math.sin(5 * a - 2 * crest) * t
+    add(a, 0.95 * t, y + 0.16, 1.12 * lump * (0.9 + 0.2 * r()), 0.22 * t ** 4, 0.05 * r())
   }
-  const m = Math.round(24 * radius)
+  // Its sides, leafy down to the rim and dark at the foot.
+  const m = Math.round(34 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    const hang = 0.5 + 0.5 * Math.sin(2 * a + crest + 1) * Math.sin(3 * a + 0.5) + 0.35 * (r() - 0.5)
-    fringe.push({
-      x: x + Math.cos(a) * radius * 0.92,
-      y: rim - 0.02,
-      z: z + Math.sin(a) * radius * 0.92,
-      size: 0.72 + 0.22 * r(),
-      height: 0.7 + 0.35 * hang,
-      turn: r() * 6.3,
-      tilt: V(Math.cos(a), 0.72 - 1.05 * hang, Math.sin(a)).normalize(),
-      colour: colours[Math.floor(r() * colours.length)],
-    })
+    add(a, 0.93, rim - 0.02, 0.8 + 0.2 * r(), 0.75 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
-  // Leafy young shoots close the ground behind the rim.
-  const length = Math.round(17 * radius)
-  const young: Seedling[] = Array.from({ length }, (_, i) => {
-    const a = ((i + r()) / length) * 2 * Math.PI,
-      d = radius * (0.68 + 0.2 * r())
-    return {
-      x: x + Math.cos(a) * d,
-      y: y - 0.01,
-      z: z + Math.sin(a) * d,
-      size: 0.9 + 0.2 * r(),
-      height: 0.6 + 0.3 * r(),
-      turn: r() * 6.3,
-      tilt: V(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize(),
-      colour: colours[Math.floor(r() * colours.length)],
-      shade: 0.15,
-    }
-  })
-  grow('foliage', young)
-  // A few plants are always between flushes.
-  grow(
-    'pelargonium',
-    plants.filter((_, i) => (i % 7) % 3),
-  )
-  grow(
-    'foliage',
-    plants.filter((_, i) => (i % 7) % 3 === 0),
-  )
-  grow(
-    'pelargonium',
-    fringe.filter((_, i) => i % 2 === 0),
-  )
-  grow(
-    'foliage',
-    fringe.filter((_, i) => i % 2),
-  )
+  // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
+  // rim is clear.
+  const fall = Math.round(15 * radius)
+  for (let i = 0; i < fall; i++) {
+    const a = crest + 0.75 * (r() + r() - 1)
+    add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
+  }
+  for (const a of [crest + 1.5, crest + 3.7, crest + 3.85]) add(a, 0.97, rim - 0.01, 0.85, 2.2 + r(), 0.1, 0.3)
+  grow('ivyGeranium', flowers)
+  grow('ivyGreen', green)
 }
 
 // One red pelargonium for each pot of a stand. `y` is the soil in the pot
@@ -1714,7 +1712,9 @@ function beddingMaterial(clock: { value: number }) {
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
+            // Light through a leaf is yellower than the leaf, but a red leaf stays
+            // red and a cream one cream.
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.95,1.3,.3),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
@@ -1796,7 +1796,7 @@ const ladder = (kind: Species): Level[] => {
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
-const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
+export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
@@ -1862,7 +1862,10 @@ class Close {
   chosen: Int8Array
   last = V(Infinity, 0, 0)
   zoom = 1
-  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[]) {
+  // Whether its nearest mesh still waits for its needles.
+  sprigs: boolean
+  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[], sprigs: boolean) {
+    this.sprigs = sprigs
     this.levels = levels
     this.until = until
     this.whole = whole
@@ -1895,6 +1898,13 @@ class Close {
       this.sort(eye)
     }
     for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
+    const [first] = this.levels
+    if (this.sprigs && first?.visible) {
+      const { attributes, index } = needles(first.geometry)
+      for (const [k, a] of Object.entries(attributes)) first.geometry.setAttribute(k, a)
+      first.geometry.setIndex(index)
+      this.sprigs = false
+    }
   }
   // Its plants drawn with their full leaves.
   within(out: Plant[]) {
@@ -2066,6 +2076,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         nearby.map((level) => level.until),
         plot,
         own,
+        needled.has(kind),
       )
       if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
       return bed

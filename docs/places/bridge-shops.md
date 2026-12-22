@@ -23,9 +23,9 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |         4 | Charles Bernel                                | None     |                                                              | empty         |
 |         5 | Fourrures Weil                                | Photo    | CNAM-XI-10                                                   | **done**      |
 |         6 | Jungmann and T. Corby                         | Photo    | CNAM-III-9. L'Illustration: interior with mirror. Herbst 12  | first version |
-|         7 | À la Reine d'Angleterre                       | Photo    | MAD Paris. L'Illustration: window with sign                  | first version |
+|         7 | À la Reine d'Angleterre                       | Photo    | MAD-Florina. L'Illustration window. Rebuilt 22 December      | **done**      |
 |         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                      | **done**      |
-|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29                                       | first version |
+|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29. Rebuilt 22 December                  | **done**      |
 |   9 river | Le Bas Erès                                   | None     | Herbst 34                                                    | empty         |
 | 10 avenue | M. E. Duranton Fils                           | Photo    | Postcard Blog-Dufrene: whole front. A45530: shade, dark room | front only    |
 |  10 river | E. Donion, prints                             | None     |                                                              | empty         |
@@ -43,17 +43,17 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        19 | Delza                                         | Photo    | A45530                                                       | first version |
 |        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                     | empty         |
 |        21 | Tétard Frères, silver                         | Photo    | MAD-Tetard. Herbst 3                                         | first version |
-|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5                                             | first version |
+|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                        | **done**      |
 | 23 avenue | L'Acropole                                    | Photo    | A47195, CNAM-XI-26, MAD-Acropole                             | first version |
 |  23 river | Dentifrices Bi-Oxyne                          | None     |                                                              | empty         |
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December   | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | MAD-Alexandre. Herbst 24                                     | first version |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                              | empty         |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                        | first version |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Second round 22 December              | **done**      |
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                     | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                            | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December          | **done**      |
-|        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                         | first version |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Second round 22 December               | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                    | empty         |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December               | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                    | empty         |

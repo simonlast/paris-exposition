@@ -2,7 +2,6 @@ import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, flagstone, group, relief, drum } from './kit.ts'
 import { level } from './clichySites.ts'
 import { eastern, turf } from './lambertSites.ts'
-import { carvedFigure } from './maitriseFigure.ts'
 import { swordBearer } from './sculptureSites.ts'
 
 // Silhouette study of the seated stone figure, from A47977S.
@@ -113,9 +112,6 @@ export function court() {
         )
     }
   })
-  // A smaller version of the carved figure before La Maîtrise.
-  const small = { x: 37.1, z: 172.4 }
-  group(small.x, turf(small.x - eastern.x, small.z - eastern.z), small.z, 0, () => carvedFigure(0.42))
   const h = turf(archer.x - eastern.x, archer.z - eastern.z) - 0.02
   group(archer.x, h, archer.z, 0, () => {
     box(0, 0, 0, 1.078, 0.133, 0.96, stone)

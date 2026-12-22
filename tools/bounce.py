@@ -65,7 +65,7 @@ for r in grid['rooms']:
     a = np.radians(r['turn'])
     size = np.array(r['size'])
     rooms.append(dict(
-        first=nz, slices=r['slices'], lift=r['lift'], gain=r.get('gain', 1), at=np.array(r['at']), size=size,
+        first=nz, slices=r['slices'], lift=r['lift'], at=np.array(r['at']), size=size,
         cell=size / [nx, ny, r['slices']],
         stride=int(np.clip(0.25 / (size[0] / nx), 1, 4)),
         # World to room. The transpose turns back.
@@ -275,8 +275,25 @@ def pillars(ids):
     return ids - x + low, ids - x + high, share.astype('f4')[:, None]
 
 
+def indoors():
+    """Probes of the site that stand in a room, which has its own closer ones."""
+    p = centres(np.arange(nx * ny * site))
+    out = np.zeros(len(p), bool)
+    for r in rooms:
+        d = (p - r['at']) @ r['turn'].T
+        half = r['size'] / 2
+        out |= (np.abs(d[:, 0]) < half[0]) & (np.abs(d[:, 2]) < half[2]) & (d[:, 1] > -0.3) & (d[:, 1] < r['size'][1])
+    return out
+
+
 def fill(field):
-    """Give probes buried in solids the mean of their open neighbours."""
+    """Give probes buried in solids the mean of their open neighbours.
+
+    The probes inside a room count as buried too. Nothing reads them there, and
+    their dark would bleed through the wall onto the outside of the building.
+    """
+    field = field.copy()
+    field[: nx * ny * site][indoors(), 10] = 1
     field = field.reshape(nz, ny, nx, 11)
     edges = [0, site] + [r['first'] + r['slices'] for r in rooms]
     return np.concatenate([fill_block(field[a:b]) for a, b in zip(edges, edges[1:])]).reshape(-1, 11)
@@ -425,10 +442,6 @@ if __name__ == '__main__':
         os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
     settle(field)
-    # A deep room behind blinds is far darker than the lens can follow. Its gain
-    # stands for eyes that have grown used to it.
-    for r in rooms:
-        field[nx * ny * r['first'] : nx * ny * (r['first'] + r['slices']), 0:3] *= r['gain']
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
     q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))

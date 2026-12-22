@@ -6,27 +6,6 @@
  },
  "photos": [
   {
-   "id": "pc-esplanade-night",
-   "score": 92,
-   "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
-   "why": "Roofs of Mulhouse, Lyon, the dome and the glass gallery roof, and night lighting. Shows spacing and roof shapes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-bridge-end-night",
-   "score": 92,
-   "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
-   "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-esplanade-night-2",
-   "score": 90,
-   "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
-   "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A47917S",
    "score": 88,
    "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
@@ -52,13 +31,6 @@
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
    "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-fountain-avenue",
-   "score": 84,
-   "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
-   "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
    "owner": "South esplanade"
   },
   {
@@ -102,13 +74,6 @@
    "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
    "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45553",
-   "score": 79,
-   "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
-   "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "A47155S",
@@ -160,13 +125,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-73",
-   "score": 74,
-   "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
-   "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47208",
    "score": 72,
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
@@ -179,13 +137,6 @@
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47119S",
-   "score": 71,
-   "guess": "x -170, z -65, yaw 50, looking north-east. Rough: the brick at the far right looks like Denmark, which is east of Greece",
-   "why": "Fountain corner and arcade of Greece with Denmark's brick just behind. Tests how close the two stand",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "pc-theatre",
@@ -235,13 +186,6 @@
    "guess": "x 8, z 297, looking south-east (yaw 140). Rough: could be another corner. A gallery shows at left",
    "why": "Two faces of the metalwork pavilion. Located A47971S shows only one",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A45582",
-   "score": 64,
-   "guess": "x -11, z 425, looking north (yaw 9). Fair: basin, La Maîtrise, No. 18 and the east wine tower fit together",
-   "why": "The avenue with the east side in view: pointed roofs of No. 18 and the tower. Pale picture",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "A45638S",
@@ -560,10 +504,6 @@
    "why": "near-copy of A45520S"
   },
   {
-   "id": "A45505",
-   "why": "near-copy of A47065X"
-  },
-  {
    "id": "A47086S",
    "why": "near-copy of A47087S"
   },
@@ -868,10 +808,6 @@
    "why": "near-copy of A45418, from a little further south on the bridge"
   },
   {
-   "id": "CNAM-II-79",
-   "why": "near-copy of A45553"
-  },
-  {
    "id": "A47120S",
    "why": "near-copy of A47119S"
   },
@@ -894,10 +830,6 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
-  },
-  {
-   "id": "A47916S",
-   "why": "near-copy of A47915S"
   },
   {
    "id": "CNAM-II-95",

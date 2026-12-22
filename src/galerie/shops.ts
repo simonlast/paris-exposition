@@ -7,6 +7,7 @@ import * as T from 'three'
 import { group, relief } from '../kit.ts'
 import { ball, blend, clamp, dice, fuse, limb, model, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { galerie } from './layout.ts'
+import { threadMesh, type Thread } from './threads.ts'
 
 const { bays, pitch, first, x: face, wall } = galerie
 const front = face - wall,
@@ -45,24 +46,6 @@ class Bits {
       q.y += r * Math.sin(a)
       this.vertex(q, out)
       if (i > 1) this.index.push(start, start + i - 1, start + i)
-    }
-  }
-  /** A three-sided thread. */
-  thread(a: V3, b: V3, r: number, color: number) {
-    this.tone.setHex(color)
-    const from = new T.Vector3(...a),
-      to = new T.Vector3(...b)
-    const x = to.clone().sub(from).cross(new T.Vector3(0, 0, 1)).normalize(),
-      y = new T.Vector3().crossVectors(to.clone().sub(from), x).normalize()
-    const start = this.p.length / 3
-    for (let i = 0; i < 3; i++) {
-      const t = (i * 2 * Math.PI) / 3
-      const out = x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y, Math.sin(t))
-      this.vertex(from.clone().addScaledVector(out, r), out)
-      this.vertex(to.clone().addScaledVector(out, r), out)
-      const p = start + 2 * i,
-        q = start + 2 * ((i + 1) % 3)
-      this.index.push(p, q, q + 1, p, q + 1, p + 1)
     }
   }
   build() {
@@ -543,25 +526,30 @@ function caseTrim() {
   parts.push(tray(lo, 0.02, 0.02, 0xd9cfba), tray(lo + H - 0.02, 0.02, 0.02, 0x8d877a))
   return fuse(...parts)
 }
+// Pale threads fanned from one point high in the long pane (A47099).
+function fan(roll: () => number) {
+  const lo = 1.24,
+    z = front + 0.04
+  return [...Array(150)].map((_, i): Thread => {
+    const t = clamp((i + 1.6 * (roll() - 0.5)) / 149),
+      side = t < 0.34
+    const from: V3 = [0.25 + 0.05 * roll(), lo + 1.77, z + 0.06 + 0.08 * roll()]
+    const to: V3 = side
+      ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
+      : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
+    return { from, to, color: [0xa9aba7, 0x9c9b92, 0xb9bab5][i % 3] }
+  })
+}
+// Piers 13 to 16 as photographed; the pier beside the camera has threads.
+const goodsOf = (i: number) => (i === 16 ? 0 : i === 15 ? 1 : (i * 7 + 2) % 4)
 function caseGoods(kind: number) {
   const lo = 1.24,
     parts: Part[] = [],
     roll = dice(470 + kind)
   const z = front + 0.04
   if (kind === 0) {
-    // Pale threads fanned from one point high in the long pane, over a dark
-    // hill of stuff, with two cards.
-    const threads = new Bits()
-    for (let i = 0; i < 150; i++) {
-      const t = clamp((i + 1.6 * (roll() - 0.5)) / 149),
-        side = t < 0.34
-      const a: V3 = [0.25 + 0.05 * roll(), lo + 1.77, z + 0.06 + 0.08 * roll()]
-      const b: V3 = side
-        ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
-        : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
-      threads.thread(a, b, 0.0024, [0xa9aba7, 0x9c9b92, 0xb9bab5][i % 3])
-    }
-    parts.push(threads.build())
+    // A dark hill of stuff behind the threads, with two cards.
+    fan(roll)
     // The pane is dark behind them, as if the case were hung with a deep cloth.
     parts.push(slab(0, lo - 0.01, front - 0.15, 1.385, 1.8, 0.01, (_, y) => (y > lo + 1.2 ? 0x8d9294 : y > lo + 0.3 ? 0x70767a : 0x84857f)))
     for (const s of [-1, 1]) parts.push(slab(s * 0.686, lo - 0.01, front - 0.05, 0.008, 1.8, 0.2, 0x8a8d8a))
@@ -621,10 +609,15 @@ export function cases(levels: number[]) {
     group(face, levels[i], first + i * pitch, 90, () => {
       relief('galerie-backing', backing, 0, 0, 0, 1, 1, 1, white)
       relief('galerie-case', caseTrim, 0, 0, 0, 1, 1, 1, white)
-      // Piers 13 to 16 as photographed; the pier beside the camera has threads.
-      const kind = i === 16 ? 0 : i === 15 ? 1 : (i * 7 + 2) % 4
+      const kind = goodsOf(i)
       relief('galerie-goods-' + kind, () => caseGoods(kind), 0, 0, 0, 1, 1, 1, white)
     })
+}
+export function threads(levels: number[]) {
+  const at = levels.flatMap((y, i) =>
+    goodsOf(i) ? [] : [new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(face, y, first + i * pitch)],
+  )
+  return threadMesh(fan(dice(470)), at, 0.0024)
 }
 export function fronts(levels: number[]) {
   for (const [i, [kind, tone, k]] of row.entries())

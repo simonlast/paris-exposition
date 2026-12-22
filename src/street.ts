@@ -265,7 +265,7 @@ const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
   [18, 164],
-  [104, 226],
+  [80, 206],
 ] as const
 // Both index levels stop at the same horizontal edge rows. A cut cast
 // can be wholly supported even when the unused grid extends below the wall.
@@ -341,9 +341,23 @@ const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 // Maciet 309-19-15. Both sags are inside the front piers. The lip
 // hides most of the same carving as the taller panels nearer midspan.
-const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 3.996), true)
-const salonCap = casting(pairedBand(5.185, 0.097, 5.02, 2.13), pairedBand(4.73, 0.115, 5.02, 2.09))
-const salonLip = casting(pairedBand(4.66, 0.128, 5.02, 2.09), pairedBand(4.38, 0.152, 5.02, 2.04))
+// Its curves, lamps and panels are read from that plate, whose camera also
+// places both windows. Residuals stay under 3 cm.
+const salonWall = casting(pairedBand(5.09, 0.084, 5.02, 2.34), line(5.02, 3.996), true)
+const salonCap = casting(pairedBand(5.289, 0.0844, 5.02, 2.363), pairedBand(4.848, 0.1111, 5.02, 2.322))
+const salonLip = casting(pairedBand(4.9, 0.115, 5.02, 2.3), pairedBand(4.519, 0.1291, 5.02, 2.284))
+// The lamps hang on short stems from a cable along the edge of the coping.
+const salonCable = new T.TubeGeometry(
+  new T.CatmullRomCurve3(
+    pairedBand(4.846, 0.1111, 4.93, 2.322).map(({ x, y }) => new T.Vector3(x, y, 0.137)),
+    false,
+    'catmullrom',
+    0,
+  ),
+  160,
+  0.0055,
+  5,
+)
 const salonPiers = galleryAt(-1, 1).piers.slice(2, 4)
 const salonMid = -(salonPiers[0] + salonPiers[1]) / 2
 // The pair was drawn across 11.5 m. Fit it between the surveyed shafts.
@@ -577,21 +591,24 @@ function block(
       put(salonWall, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
       put(salonCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(salonLip, stucco, 0xe5dcca, 0, 0, -0.068, 1, 1, 0.354)
-      put(cube, stucco, wall, 0, 3.862, -0.33, 10.04, 0.324, 0.842)
+      put(salonCable, bronze, 0x4a4238, 0, 0, 0, 1, 1, 1)
       for (const i of both) {
         const cut = westCuts[2]
-        const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
-        const dx = i * 2.24
-        b.panelAt(panel, m.cast, castStone, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
-        put(upperReturns[2], stucco, ivory, dx, 4.88, 0.003, castSize.x, castSize.y, castSize.z)
+        const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 5.06, -0.003))
+        const dx = i * 2.52,
+          y = 4.775
+        // The casts keep their real width beside the narrowed bay.
+        const size = new T.Vector3(castSize.x / salonScale, castSize.y, castSize.z)
+        b.panelAt(panel, m.cast, castStone, dx, y, 0.003, size, cut, support, westBounds[2])
+        put(upperReturns[2], stucco, ivory, dx, y, 0.003, size.x, size.y, size.z)
         for (let j = 0; j <= 20; j++) {
-          const u = 0.07 + 0.201 * j,
-            h = 4.61 + 0.128 * (u - 2.09) ** 2
-          put(socket, bronze, 0x706050, i * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-          put(bead, stone, ivory, i * u, h, 0.13, 0.023, 0.032, 0.023)
+          const u = 0.075 + 0.2305 * j,
+            h = 4.783 + 0.1111 * (u - 2.322) ** 2
+          put(socket, bronze, 0x706050, i * u, h + 0.046, 0.137, 0.012, 0.036, 0.012)
+          put(bead, stone, ivory, i * u, h, 0.137, 0.024, 0.034, 0.024)
         }
       }
-      reinePair(put, m, cube, plane, glass)
+      reinePair(put, m, cube, plane, wall)
       return
     }
     if (side < 0 && sign > 0 && pair === 0) {
@@ -693,7 +710,11 @@ function block(
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
-    if (piano) return pleyel(put, m, plane, cube, wall)
+    if (piano) {
+      pleyel(put, m, plane, cube, wall)
+      // Up in the plate of the front, let down in A47154.
+      return shade(put, m, cube, socket, 'linaNear')
+    }
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane)
@@ -707,7 +728,7 @@ function block(
       put(cube, bronze, iron, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
       if (!outer) {
         at(x, deck(0, z), z, -Math.PI / 2)
-        dumas(put, m, cube, plane, column)
+        dumas(put, m, cube, plane)
       }
       return
     }

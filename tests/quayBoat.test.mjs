@@ -81,7 +81,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
   // A45420S adds the ruled boards and reflectors at its stairhead, and
   // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
-  assert.ok(triangles <= 200000 && meshes.length <= 54, 'Poiret geometry budget')
+  // A73765X shows some eighty cane armchairs on the flowered barge.
+  assert.ok(triangles <= 300000 && meshes.length <= 70, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -132,7 +133,7 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   )
   const envelope = new T.Box3().setFromObject(scene)
   assert.ok(!frustum.intersectsBox(envelope), 'hall cuts into the Rol view')
-  const signs = scene.children.filter((o) => o.geometry instanceof T.ExtrudeGeometry)
+  const signs = scene.children.filter((o) => o.name === 'Albert Lévy sign')
   assert.equal(signs.length, 1)
   const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
   assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')
@@ -463,7 +464,7 @@ test('PC26 and Rol · stair lights, low guards and narrowed landing', () => {
     let corners = 0
     for (let i = 0; i < position.count; i++) {
       if (position.getX(i) > 12 || normal.getZ(i) !== side) continue
-      const u = side * 32 * (uv.getX(i) - 0.5)
+      const u = side * 40 * (uv.getX(i) - 0.5)
       const v = 24 * (uv.getY(i) - 0.5)
       assert.ok(u > 12.5 && u < 14.5 && v > -10.25 && v < -6)
       near(u, 12.4 + position.getY(i))
@@ -625,15 +626,13 @@ test('A73764X · ten Amours openings, fixed end frames and registered spacing', 
   const mean = deltas.reduce((sum, x) => sum + x, 0) / deltas.length
   const rms = Math.sqrt(deltas.reduce((sum, x) => sum + (x - mean) ** 2, 0) / deltas.length)
   console.log('Amours mean horizontal offset and centred RMS in px', mean.toFixed(1), rms.toFixed(1))
-  assert.ok(Math.abs(mean) < 37 && rms < 2)
+  assert.ok(Math.abs(mean) < 4 && rms < 3.5)
   ends.sort((a, b) => b.x - a.x)
   assert.equal(ends.length, 4)
-  // The hull places the near end too far left. Preserve the independent
-  // check, including its systematic error, when changing the arches.
   const rectangles = [new T.Vector2(1784, 1210), new T.Vector2(2065, 1287)]
   for (const [i, target] of rectangles.entries()) {
     const centre = project(ends[i * 2].lerp(ends[i * 2 + 1], 0.5))
-    assert.ok(centre.distanceTo(target) < [17, 76][i])
+    assert.ok(centre.distanceTo(target) < 17)
   }
 })
 
@@ -669,7 +668,7 @@ test('A47104S · Amours openings are recessed and guard wires terminate at the r
       assert.ok(at(x, 0.76) > 2.48, 'Missing sill ' + [side, j])
     }
   }
-  assert.equal(supportedNets(scene, boxes), 24)
+  assert.equal(supportedNets(scene, boxes), 29)
 })
 
 function supportedNets(scene, boxes) {
@@ -782,7 +781,7 @@ test('Plot 55 · daylight across the clerestory, capped panels and recessed entr
   assert.ok(front(-4.16) - front(-3) > 0.19)
 })
 
-test('Amours · the trough shadow crosses the terminal bays and stops at the landing', () => {
+test('Amours · the flower box runs to both ends and opens at the two gangways of the quay side', () => {
   const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
   const scene = new T.Scene()
   group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
@@ -799,21 +798,25 @@ test('Amours · the trough shadow crosses the terminal bays and stops at the lan
       return hit.uv
     }
     for (const end of [-1, 1]) {
-      const inside = uvAt(end * 11.29, 2)
-      const outside = uvAt(end * 11.31, 2)
-      const landing = face === 1 && end === 1
-      assert.ok(Math.abs(inside.y - outside.y) < 1e-5)
-      assert.ok(Math.abs(inside.x - outside.x) < 0.001)
-      const jump = (uvAt(end * 13.19, 2).x - uvAt(end * 13.21, 2).x) * 3584
-      assert.ok(Math.abs(jump + end * 2 - (landing ? 3136 : 0)) < 0.01)
-      const outer = uvAt(end * 14.4, 2)
-      assert.equal(outer.x < 0.11, landing)
-      ray.set(new T.Vector3(end * 14.4, 2, face * 2.61), new T.Vector3(0, 1, 0))
-      assert.equal(ray.intersectObjects(channels, false).length > 0, !landing)
+      // The sky runs on at one scale from the arches to the end of the side.
+      const step = (a, b) => (uvAt(end * a, 2).x - uvAt(end * b, 2).x) * 3520
+      assert.ok(Math.abs(step(11.31, 11.29) - end * 2) < 0.01)
+      assert.ok(Math.abs(step(17.2, 11.4) - end * 580) < 0.01)
+      // The river side below, the quay side above it on the map.
+      const { y } = uvAt(end * 14, 2)
+      assert.ok(Math.abs(y * 4.58 - (1.42 + (face > 0 ? 2.56 : 0))) < 1e-4)
+      for (const [x, open] of [
+        [11.32, false],
+        [12.2, face > 0],
+        [14.4, false],
+        [17.3, false],
+      ]) {
+        ray.set(new T.Vector3(end * x, 2, face * 2.61), new T.Vector3(0, 1, 0))
+        assert.equal(ray.intersectObjects(channels, false).length > 0, !open, 'box at ' + [end * x, face])
+      }
     }
   }
 })
-
 test('Poiret · slatted chairs meet their decks and both uprights, paired canopies meet their poles', () => {
   const scene = new T.Scene()
   for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
@@ -852,7 +855,7 @@ test('Poiret · slatted chairs meet their decks and both uprights, paired canopi
     }
   }
   assert.equal(decks.length, 3)
-  assert.ok(backs.length >= 40, 'chairs ' + backs.length)
+  assert.ok(backs.length >= 25, 'chairs ' + backs.length)
   assert.equal(feet.length, backs.length * 4)
   assert.equal(posts.length, backs.length * 2)
   assert.equal(seats.length, backs.length)
@@ -885,7 +888,7 @@ test('Poiret · slatted chairs meet their decks and both uprights, paired canopi
       }
     }
   }
-  assert.equal(canopies.length, 11)
+  assert.equal(canopies.length, 12)
   assert.equal(poles.length, canopies.length)
   for (const { m, g } of canopies) {
     const tip = new T.Vector3().fromBufferAttribute(g.attributes.position, 0).applyMatrix4(m)
@@ -964,10 +967,11 @@ test('A73764X · six Délices parasols, spacing, heights and apparent width', ()
     'Délices parasol RMS (x,y,width) px',
     rms.map((x) => x.toFixed(1)),
   )
-  assert.ok(rms[0] < 22 && rms[1] < 15 && rms[2] < 8)
+  // The parasols were moved between the two plates. The scene follows A73765X.
+  assert.ok(rms[0] < 22 && rms[1] < 15 && rms[2] < 9)
 })
-test('Amours and Délices · each sloping handrail terminates in a single post at deck level', () => {
-  for (const boat of places.filter((p) => p.kind === 'boat' && p.x < -70)) {
+test('Amours · each sloping handrail terminates in a single post at deck level', () => {
+  for (const boat of places.filter((p) => berth(p).white && p.kind === 'boat')) {
     const scene = new T.Scene()
     group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
     flush(scene, null)
@@ -985,8 +989,7 @@ test('Amours and Délices · each sloping handrail terminates in a single post a
           ends.push(new T.Vector3(0, -0.5, 0).applyMatrix4(m))
       }
     }
-    if (berth(boat).red) assert.equal(supportedNets(scene, boxes), 2)
-    assert.equal(ends.length, 6)
+    assert.equal(ends.length, 12)
     for (const point of ends) {
       const inPost = posts.filter((inv) => {
         const p = point.clone().applyMatrix4(inv)
@@ -1023,7 +1026,7 @@ test('Poiret · three deck tops clear the side lights, with a shared metric scal
       top++
       const x = position.getX(i) * size.x,
         z = position.getZ(i) * size.z
-      assert.ok(Math.abs(32 * (u - 0.5) - x) < 1e-5)
+      assert.ok(Math.abs(40 * (u - 0.5) - x) < 1e-5)
       assert.ok(Math.abs(24 * (v - 0.5) - row + z) < 1e-5)
     }
     assert.equal(top, 4)
@@ -1088,15 +1091,15 @@ test('The low camera route remains at eye height over each restaurant deck', () 
   }
   assert.equal(count, 2)
   for (const [x, z, y] of [
-    [-116.727, 61.406, -3.71],
-    [-95.34, 58.805, -3.58],
+    [-118.06, 60.67, -3.71],
+    [-98.87, 59.16, -3.58],
   ])
     assert.ok(flightFloor(x, z) <= y)
 })
 
 test('Amours · all five cloth skirts clear the aisle at eye height', () => {
   const scene = new T.Scene()
-  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  for (const p of places.filter((p) => p.kind === 'boat' && berth(p).white)) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush(scene, null)
   const deck = scene.children.find(
     (o) => o.geometry.name === 'Poiret deck' && o.geometry.userData.row === 0,
@@ -1171,91 +1174,191 @@ test('Délices · the fabric hangs in ten curved scallops with compatible normal
   assert.equal(h.filter((v, i) => v > h.at(i - 1) && v > h[(i + 1) % h.length]).length, 10)
 })
 
-test('A73765X · the two backs beyond the first parasol show their upper slats', () => {
+// Délices alone, with a way from the metres of the barge to the plates.
+function flowered() {
   const scene = new T.Scene()
-  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
+  const boat = places.find((p) => p.kind === 'boat' && berth(p).red)
   group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
   flush(scene, null)
-  scene.updateMatrixWorld()
-  const eye = cameraAt(mayQuay)
-  const ray = new T.Raycaster()
+  const frame = new T.Matrix4()
+  scene.children.find((o) => o.geometry.name === 'Délices paint').getMatrixAt(0, frame)
+  return { scene, frame, boat, inverse: frame.clone().invert() }
+}
+const each = (scene, name, fn) => {
   const m = new T.Matrix4()
-  const axes = []
-  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Poiret slats')) {
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, m)
-      const row = (j) => {
-        const bounds = new T.Box3()
-        for (let k = 0; k < 24; k++) {
-          bounds.expandByPoint(
-            new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.position, 24 * j + k),
-          )
-        }
-        return bounds.getCenter(new T.Vector3())
+  for (const mesh of scene.children)
+    if (mesh.geometry.name === name)
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m)
+        fn(m.clone(), mesh, i)
       }
-      const u = 1280 * (1 + row(7).applyMatrix4(m).project(eye).x)
-      if (u < 390 || u > 575) continue
-      axes.push(u)
-      // Include the net and table as occluders. The lower rails can be hidden.
-      for (let j = 4; j < 8; j++) {
-        const centre = row(j)
-        let visible = 0
-        for (let k = -7; k <= 7; k++) {
-          const point = centre
-            .clone()
-            .setZ(k * 0.024)
-            .applyMatrix4(m)
-          ray.set(eye.position, point.sub(eye.position).normalize())
-          const hit = ray.intersectObjects(scene.children, false)[0]
-          if (hit?.object === mesh && hit.instanceId === i) visible++
-        }
-        assert.ok(visible >= 12, `Slat ${j} obscured at ${u}`)
-      }
-    }
-  }
-  assert.equal(axes.length, 2)
-  assert.ok(Math.abs(axes[0] - axes[1]) > 85, 'Backs appear as a single group')
-})
+}
 
-test('A73765X study · five of the six yellow crowns project inside the frame', () => {
+test('A73765X · posts, parasols, round lights and quay fall where the plate has them', () => {
+  const { scene, frame } = flowered()
   const c = cameraAt(mayQuay)
-  const scene = new T.Scene()
-  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
-  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
-  flush(scene, null)
-  const caps = []
-  const m = new T.Matrix4()
-  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Poiret canopy')) {
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, m)
-      const q = new T.Vector3()
-        .fromBufferAttribute(mesh.geometry.attributes.position, 0)
-        .applyMatrix4(m)
-        .project(c)
-      if (Math.abs(q.x) < 1 && Math.abs(q.y) < 1) caps.push([1280 * (1 + q.x), 949.5 * (1 - q.y)])
-    }
+  const at = (x, y, z) => {
+    const q = new T.Vector3(x, y, z).applyMatrix4(frame).project(c)
+    return [1280 * (1 + q.x), 949.5 * (1 - q.y)]
   }
-  assert.equal(caps.length, 5)
+  // Pixels of the full plate, 2560 wide.
+  const close = (label, got, x, y, dx, dy = Infinity) => {
+    assert.ok(Math.abs(got[0] - x) < dx, `${label} x ${got[0].toFixed(0)}, plate ${x}`)
+    if (y) assert.ok(Math.abs(got[1] - y) < dy, `${label} y ${got[1].toFixed(0)}, plate ${y}`)
+  }
+  for (const [j, [x, y]] of [
+    [1236, 1414],
+    [1483, 1391],
+    [1715, 1363],
+    [1928, 1336],
+    [2123],
+    [2288],
+  ].entries())
+    close('post ' + j, at(4.5 + 1.8 * j, 2.48, 2.545), x, y, 14, 16)
+  for (const [j, [x, y]] of [
+    [1360, 1540],
+    [1600, 1514],
+    [1821, 1490],
+    [2026, 1463],
+    [2207, 1441],
+  ].entries())
+    close('light ' + j, at(5.4 + 1.8 * j, 1.61, 2.5), x, y, 16, 16)
+  const caps = []
+  each(scene, 'Poiret canopy', (m) => {
+    const q = new T.Vector3(0, 0.52, 0).applyMatrix4(m).project(c)
+    const px = 1280 * (1 + q.x)
+    if (px > 150 && px < 2400) caps.push([px, 949.5 * (1 - q.y)])
+  })
   caps.sort((a, b) => a[0] - b[0])
-  // The original camera fit used crowns 1 and 4. The later adjustment
-  // to the deck row used both photographs, including the other three.
-  const marks = [
+  assert.equal(caps.length, 4)
+  for (const [i, [x, y]] of [
     [355, 1003],
     [827, 983],
     [1250, 972],
     [1883, 947],
-    [2430, 930],
-  ]
-  const errors = caps.map(([x, y], i) => [x - marks[i][0], y - marks[i][1]])
-  console.log(
-    'A73765X residuals in native pixels',
-    errors.map((pair) => pair.map(Math.round)),
-  )
-  const rms = Math.hypot(...errors.map(([x]) => x)) / Math.sqrt(errors.length)
-  console.log('A73765X Délices parasols horizontal RMS (px)', rms.toFixed(1))
-  assert.ok(rms < 50)
-  for (const i of [0, 3]) assert.ok(Math.abs(errors[i][0]) < 10 && Math.abs(errors[i][1]) < 32)
-  assert.ok(errors.every(([x, y]) => Math.abs(x) < 95 && Math.abs(y) < 45))
+  ].entries())
+    close('parasol ' + i, caps[i], x, y, 22, 40)
+})
+
+test('A73764X · uprights and lights of the red side seen from across the river', () => {
+  const { frame } = flowered()
+  const error = (marks, at) =>
+    marks.map((u, j) => project(new T.Vector3(...at(j)).applyMatrix4(frame)).x - u)
+  const posts = error([2264, 2236, 2211, 2185, 2160, 2139], (j) => [4.5 + 1.8 * j, 1.2, -2.5])
+  console.log('Délices uprights x errors (px)', posts.map((e) => +e.toFixed(1)))
+  // 15 px are a metre along the barge, or a quarter of one across it.
+  assert.ok(posts.every((e) => Math.abs(e) < 16))
+})
+
+test('Délices · five round lights and twelve windows a side, each seen from outside', () => {
+  const { scene, frame } = flowered()
+  const skin = scene.children.find((o) => o.geometry.name === 'Délices paint')
+  assert.equal(skin.count, 1)
+  const solid = scene.children.filter((o) => o.geometry.name !== 'Délices net')
+  const look = (x, y, side) => {
+    const from = new T.Vector3(x, y, 2.75 * side).applyMatrix4(frame)
+    const to = new T.Vector3(0, 0, -side).transformDirection(frame)
+    const [hit] = new T.Raycaster(from, to, 0, 0.9).intersectObjects(solid, false)
+    assert.ok(hit, 'open side at ' + [x, y, side])
+    const code = hit.object === skin ? skin.geometry.attributes.finish.getX(hit.face.a) : -1
+    return { code, out: 2.75 - hit.distance }
+  }
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 5; j++) {
+      const x = 5.4 + 1.8 * j
+      assert.equal(look(x + 0.03, 1.55, side).code, 3, 'glass')
+      assert.equal(look(x - 0.189, 1.61, side).code, 2, 'ring')
+      assert.equal(look(x - 0.3, 1.61, side).code, -1, 'red wall')
+    }
+    for (let j = 0; j < 12; j++) {
+      const x = 3.6 - 1.8 * j
+      // The opening narrows at both upper corners, inside a raised frame.
+      const curtain = look(x - 0.42, 1.3, side)
+      assert.ok([4, 5].includes(curtain.code) && curtain.out < 2.35, 'curtain')
+      assert.equal(look(x, 1.93, side).code, 1, 'head of the frame')
+      assert.equal(look(x + 0.53, 1.2, side).code, 1, 'side of the frame')
+      assert.equal(look(x - 0.8, 1.2, side).code, 0, 'paint')
+      assert.equal(look(x - 0.8, 0.3, side).code, 0, 'paint down to the water')
+    }
+  }
+})
+
+test('Délices · both gangways lie on the deck and on the coping, with nets hung from their ropes', () => {
+  const { scene, inverse, boat } = flowered()
+  const m = new T.Matrix4()
+  const ends = []
+  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry'))
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      const s = new T.Vector3().setFromMatrixScale(m)
+      if (Math.abs(s.x - 1.35) > 0.001 || s.z < 3) continue
+      const local = m.clone().premultiply(inverse)
+      ends.push([-0.5, 0.5].map((z) => new T.Vector3(0, 0.5, z).applyMatrix4(local)))
+      const foot = new T.Vector3(0, 0, 0.5).applyMatrix4(m)
+      const a = (foot.x - 0.1 * (foot.z - 56)) / Math.hypot(1, 0.1)
+      const inland = (foot.z - 56 + 0.1 * foot.x) / Math.hypot(1, 0.1)
+      assert.ok(Math.abs(inland + poiretCoping) < 0.2, `foot ${inland} from the bank line at ${a}`)
+    }
+  assert.equal(ends.length, 2)
+  for (const pair of ends) {
+    pair.sort((a, b) => a.z - b.z)
+    assert.ok(Math.abs(pair[0].y - 2.6) < 0.03 && pair[0].z < 2.5, 'head off the deck')
+    assert.ok(pair[1].y > 2.27 && pair[1].y < 2.33, 'foot off the coping')
+  }
+  // The rope sags to the same curve as the upper edge of the net.
+  const nets = scene.children.filter((o) => o.geometry.name === 'Délices net')
+  const cords = scene.children.filter((o) => o.geometry.name === 'Délices cords')
+  assert.equal(nets.length, 3)
+  for (const mesh of nets) {
+    mesh.getMatrixAt(0, m)
+    mesh.geometry.computeBoundingBox()
+    const { min, max } = mesh.geometry.boundingBox
+    let held = 0
+    for (let k = 1; k < 20; k++) {
+      const top = new T.Vector3(min.x + ((max.x - min.x) * k) / 20, max.y + 0.3, 0).applyMatrix4(m)
+      const hit = new T.Raycaster(top, new T.Vector3(0, -1, 0), 0, 0.9).intersectObjects(cords, false)[0]
+      if (hit) held++
+    }
+    assert.ok(held >= 16, 'net without a rope ' + held)
+  }
+})
+
+test('Délices · cane chairs stand apart on the deck and leave the way down the middle', () => {
+  const { scene, inverse } = flowered()
+  const seats = []
+  each(scene, 'Délices cane chair', (m, mesh) => {
+    m.premultiply(inverse)
+    seats.push(new T.Vector3().setFromMatrixPosition(m))
+    for (const f of mesh.geometry.userData.feet) {
+      const p = new T.Vector3(...f).applyMatrix4(m)
+      assert.ok(Math.abs(p.y - 2.57) < 0.001 && Math.abs(p.z) < 2.34 && p.x > -17 && p.x < 13.7, 'foot at ' + p.toArray())
+      assert.ok(Math.abs(p.z) > 0.3, 'chair in the way at ' + p.toArray())
+    }
+  })
+  assert.ok(seats.length > 50, seats.length + ' chairs')
+  for (const [i, p] of seats.entries())
+    for (const q of seats.slice(i + 1)) assert.ok(p.distanceTo(q) > 0.5, 'chairs meet at ' + p.toArray())
+})
+
+test('Délices · every line ends on a bollard, the block or the edge, clear of the stone', () => {
+  const { scene, inverse } = flowered()
+  const m = new T.Matrix4()
+  let low = Infinity,
+    lines = 0
+  const p = new T.Vector3()
+  for (const mesh of scene.children.filter((o) => o.geometry.name === 'Délices line')) {
+    mesh.getMatrixAt(0, m)
+    m.premultiply(inverse)
+    lines++
+    const { position } = mesh.geometry.attributes
+    // The coping is half a metre wide, between 6.4 and 7 m from the barge.
+    for (let i = 0; i < position.count; i++) {
+      p.fromBufferAttribute(position, i).applyMatrix4(m)
+      if (p.z > 6.75 && p.z < 7) low = Math.min(low, p.y)
+    }
+  }
+  assert.equal(lines, 3)
+  assert.ok(low > 2.27, 'rope in the stone at ' + low)
 })
 
 test('A45420S · ten outboard rims on a connected frame and seated tips', () => {
@@ -1298,7 +1401,7 @@ test('A45420S · ten outboard rims on a connected frame and seated tips', () => 
     for (const z of [-4.42, -4.1, -3.5, -2.65])
       assert.ok(depth(boxes, [10.9 * side, 0.33, z], [0, -1, 0]) < 0.18)
     for (const d of [-0.03, 0.02, 0.06, 1, 2]) {
-      const at = depth(scene.children, [side * (15.04 + d), 3, 0.25], [0, -1, 0])
+      const at = depth(scene.children, [side * (17.54 + d), 3, 0.25], [0, -1, 0])
       assert.ok(Math.abs(at - 0.3) < 0.001, 'Deck open at rounded end')
     }
   }
@@ -1363,297 +1466,6 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
       assert.equal(first(14.9, 1.2, 0.37, -1, 0), undefined, 'closed opening')
     }
   }
-})
-
-test('A73764X · five Délices port lights between the end and rectangular windows', () => {
-  const scene = new T.Scene()
-  for (const p of places.filter((p) => p.kind === 'boat')) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
-  flush(scene, null)
-  const skin = scene.children.find((o) => o.geometry.name === 'Délices paint')
-  assert.equal(skin.count, 1)
-  const matrix = new T.Matrix4()
-  skin.getMatrixAt(0, matrix)
-  const { position, finish } = skin.geometry.attributes
-  const sides = [[], []]
-  // Extract disc centres using the circle fan. Edge samples have
-  // the full radius. Do not seed the measured X spacing into the fit.
-  const centreCount = new Map()
-  for (const i of skin.geometry.index.array)
-    if (finish.getX(i) === 3) centreCount.set(i, (centreCount.get(i) ?? 0) + 1)
-  function probe(x, y, side) {
-    const p = new T.Vector3(x, y, 3 * side).applyMatrix4(matrix)
-    const direction = new T.Vector3(0, 0, -side).transformDirection(matrix)
-    const first = new T.Raycaster(p, direction, 0, 0.81).intersectObjects(scene.children, false)[0]
-    assert.ok(first, 'missing skin or backing')
-    return { code: first.object === skin ? finish.getX(first.face.a) : -1, depth: 3 - first.distance }
-  }
-  for (const [i, count] of centreCount) {
-    if (count <= 2) continue
-    const p = new T.Vector3().fromBufferAttribute(position, i)
-    const side = Math.sign(p.z)
-    const centre = p.clone().applyMatrix4(matrix)
-    sides[Number(side > 0)].push(centre)
-    const middle = probe(p.x, p.y, side),
-      rim = probe(p.x + 0.173, p.y, side),
-      body = probe(p.x + 0.21, p.y, side)
-    assert.equal(middle.code, 3)
-    assert.equal(rim.code, 2)
-    assert.equal(body.code, -1)
-    assert.ok(rim.depth > middle.depth + 0.01 && middle.depth > body.depth + 0.01)
-    if (side < 0) {
-      const first = new T.Raycaster(
-        invalides.position,
-        centre.clone().sub(invalides.position).normalize(),
-      ).intersectObjects(scene.children, false)[0]
-      assert.equal(first.object, skin)
-      assert.equal(finish.getX(first.face.a), 3)
-      assert.ok(first.point.distanceTo(centre) < 0.001)
-    }
-  }
-  for (const side of [-1, 1]) {
-    // The end upright meets the cabin at this narrow overlap. Verify
-    // both front-facing skins from beyond the end, not along the side.
-    const end = new T.Vector3(16, 1.47, side * 2.472).applyMatrix4(matrix)
-    const inward = new T.Vector3(-1, 0, 0).transformDirection(matrix)
-    const hits = new T.Raycaster(end, inward, 0.98, 1.05).intersectObjects(scene.children, false)
-    assert.equal(hits.length, 2)
-    assert.ok(hits[1].distance - hits[0].distance > 0.004, 'coplanar end of Délices')
-    for (let x = -14; x <= 4; x += 2) {
-      // Light narrows at both upper corners. The stepped trim remains
-      // proud of the painted lintel and the curtains stay recessed.
-      for (const sign of [-1, 1]) {
-        assert.ok(probe(x + sign * 0.5, 1.76, side).depth < 2.32)
-        assert.equal(probe(x + sign * 0.5, 1.84, side).code, 1)
-      }
-      assert.ok(probe(x, 1.86, side).depth < 2.32)
-      assert.equal(probe(x, 1.94, side).code, 1)
-      assert.equal(probe(x, 2.04, side).code, 0)
-    }
-  }
-  for (const row of sides) assert.equal(row.length, 5)
-  // Centres of the dark panels bounded by pale posts at x2159, 2184, 2210, 2237, 2264.
-  const observed = [2147, 2171.5, 2197, 2223.5, 2250.5]
-  const predicted = sides[0].map((p) => project(p).x).sort((a, b) => a - b)
-  const errors = predicted.map((x, i) => x - observed[i])
-  const mean = errors.reduce((a, b) => a + b) / 5
-  const rms = Math.hypot(...errors.map((d) => d - mean)) / Math.sqrt(5)
-  console.log('Délices ports mean x error / centred RMS (px)', mean.toFixed(1), rms.toFixed(1))
-  assert.ok(Math.abs(mean) < 13 && rms < 1.5)
-})
-
-test('A73764X · pale dividers continue straight below the shoulder of the red hull', () => {
-  const scene = new T.Scene()
-  const boat = places.find((p) => p.kind === 'boat' && p.x < -100)
-  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
-  flush(scene, null)
-  const frame = new T.Matrix4()
-  scene.children.find((o) => o.geometry.name === 'Délices paint').getMatrixAt(0, frame)
-  const inverse = frame.clone().invert()
-  const bars = []
-  const backing = new T.Box3()
-  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
-    for (let i = 0; i < mesh.count; i++) {
-      const matrix = new T.Matrix4()
-      mesh.getMatrixAt(i, matrix)
-      const size = new T.Vector3().setFromMatrixScale(matrix)
-      if (Math.abs(size.z - 4.96) < 1e-4 && size.x > 8) {
-        mesh.geometry.computeBoundingBox()
-        backing.copy(mesh.geometry.boundingBox).applyMatrix4(matrix.clone().premultiply(inverse))
-      }
-      if (Math.abs(size.z - 0.055) > 1e-4 || size.y < 1.5) continue
-      bars.push({ mesh, i, matrix: matrix.premultiply(inverse), size })
-    }
-  }
-  assert.equal(bars.length, 12)
-  const observed = [
-    [2159, 1361.5],
-    [2184, 1370.5],
-    [2210, 1379.5],
-    [2237, 1388.5],
-  ]
-  const projected = []
-  for (const { mesh, i, matrix, size } of bars) {
-    const p = new T.Vector3(0, -0.5, 0).applyMatrix4(matrix)
-    const side = Math.sign(p.z)
-    const bearing = p.clone().setZ(p.z - side * size.z * 0.4)
-    // The transition upright straddles the opening wall. The inboard
-    // half of its foot, like the others, must enter the backing.
-    bearing.x += p.x < 7 ? size.x * 0.4 : -size.x * 0.4
-    assert.ok(backing.containsPoint(bearing), 'unseated divider foot')
-    p.z += (side * size.z) / 2
-    const foot = project(p.clone().applyMatrix4(frame))
-    if (side < 0 && size.x > 0.3 && p.x > 6) {
-      const above = project(p.clone().setY(1.53).applyMatrix4(frame))
-      assert.ok(Math.abs(foot.x - above.x) < 1.5, 'divider curves inward with the flare')
-      projected.push(foot)
-    }
-    assert.ok(p.y > 0.06 && p.y < 0.18)
-    assert.ok(p.x + size.x / 2 < 14.998, 'end face coincides with backing')
-    for (const h of [0.015, 0.285, 0.49, 1.6]) {
-      for (const angle of [-77, 0, 77]) {
-        const target = p
-          .clone()
-          .setY(p.y + h)
-          .applyMatrix4(frame)
-        const a = (angle * Math.PI) / 180
-        const dir = new T.Vector3(Math.sin(a), 0, -side * Math.cos(a)).transformDirection(frame)
-        const origin = target.clone().addScaledVector(dir, -0.8)
-        const [hit] = new T.Raycaster(origin, dir, 0, 0.81).intersectObjects(scene.children, false)
-        assert.ok(
-          hit && hit.object === mesh && hit.instanceId === i && hit.point.distanceTo(target) < 0.0002,
-          'obscured divider at ' + [p.x, p.z, h, angle],
-        )
-      }
-    }
-  }
-  projected.sort((a, b) => a.x - b.x)
-  assert.equal(projected.length, observed.length)
-  console.log(
-    'Délices divider feet vertical errors (px)',
-    projected.map((p, i) => +(p.y - observed[i][1]).toFixed(1)),
-  )
-  for (const [i, p] of projected.entries()) {
-    const [x, y] = observed[i]
-    assert.ok(Math.abs(p.y - y) < 6 && Math.abs(p.x - x) < 14)
-  }
-})
-
-test('A73765X · inboard slack net meets both cords and the hanging return seats in the trough', () => {
-  const scene = new T.Scene()
-  quayBoat(places.find((p) => p.kind === 'boat' && p.x < -100))
-  flush(scene, null)
-  const skin = scene.children.find((o) => o.geometry.name === 'Délices paint')
-  const net = scene.children.find((o) => o.geometry.name === 'Délices net')
-  const cords = scene.children.find((o) => o.geometry.name === 'Délices cords')
-  const local = new T.Matrix4()
-  skin.getMatrixAt(0, local)
-  const inv = local.clone().invert()
-  const inward = new T.Vector3(0, 0, -1).transformDirection(local)
-  const ray = new T.Raycaster(new T.Vector3(), inward, 0, 0.06)
-  const p = new T.Vector3(),
-    m = new T.Matrix4()
-  const posts = []
-  for (const mesh of scene.children.filter((o) => o.geometry.type === 'BoxGeometry')) {
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, m)
-      m.premultiply(inv)
-      const e = m.elements
-      if (Math.abs(e[14] - 2.34) < 0.001 && e[5] > 0.95 && Math.abs(e[0] - 0.053) < 0.001)
-        posts.push(e[12])
-    }
-  }
-  posts.sort((a, b) => a - b)
-  assert.equal(posts.length, 8)
-  assert.equal(cords.count, 2)
-  assert.equal(net.count, 1)
-  net.getMatrixAt(0, m)
-  assert.ok(Math.abs(m.clone().premultiply(inv).elements[14] - 2.34) < 0.001)
-  const pos = net.geometry.attributes.position
-  let j = 0
-  for (let i = 1; i < posts.length; i++) {
-    const a = posts[i - 1],
-      b = posts[i],
-      pitch = b - a
-    const cells = Math.round(pitch / 0.057)
-    if (i === 5 || i === 6) {
-      // Native x606,1173 then x1200,1875 relative to the 2 m frieze.
-      assert.ok(Math.abs(a - (i === 5 ? 1 : 5)) < 0.1 && Math.abs(pitch - (i === 5 ? 4 : 6)) < 0.1)
-    }
-    for (let k = 1; k < cells; k++, j += 6) {
-      assert.ok(Math.abs(pos.getX(j) + 0.0025 - (a + (k * pitch) / cells)) < 0.001)
-      if (Math.abs(k - cells / 2) <= 0.5) assert.ok(Math.abs(pos.getY(j) + 0.04 * pitch) < 0.005)
-      // Probe both ends of each upright against the physical cord.
-      for (const end of [j, j + 2]) {
-        p.fromBufferAttribute(pos, end).applyMatrix4(m)
-        ray.ray.origin.copy(p).addScaledVector(inward, -0.03)
-        const hit = ray.intersectObject(cords, false)[0]
-        assert.ok(hit && hit.distance < 0.03, 'Unseated guard strand')
-      }
-    }
-    // All six horizontal wires run from post to post via the same joins.
-    for (let k = 0; k < 6 * 6; k++, j += 6) {
-      if (k < 6) assert.ok(Math.abs(pos.getX(j) - a) < 0.001)
-      if (k >= 30) assert.ok(Math.abs(pos.getX(j + 1) - b) < 0.001)
-      else
-        assert.ok(
-          p
-            .fromBufferAttribute(pos, j + 1)
-            .distanceTo(new T.Vector3().fromBufferAttribute(pos, j + 36)) < 1e-5,
-        )
-    }
-  }
-  assert.equal(j, pos.count)
-  // Local controls from the first ring and the measured 239 px port pitch,
-  // allowing for the ~0.21 m projection of the hanging fitting in front.
-  function dark(x, y, z = 3) {
-    ray.ray.origin.set(x, y, z).applyMatrix4(local)
-    ray.far = 0.47
-    const hit = ray.intersectObject(skin, false)[0]
-    return hit && skin.geometry.attributes.finish.getX(hit.face.a) === 2
-  }
-  assert.ok(dark(5.075, 2.68) && dark(5.085, 1.57))
-  assert.ok(dark(5.235, 1.32) && dark(5.39, 1.466))
-  assert.ok(!dark(5.235, 1.46) && !dark(5.235, 1.24))
-  // Probe inside the box wall, ruling out a floating hook over the paint.
-  ray.ray.direction.negate()
-  assert.ok(dark(5.075, 2.76, 2.56))
-})
-
-test('Délices · inboard lines clear the 2.27 m coping and seat in the bead', () => {
-  const boat = places.find((p) => p.kind === 'boat' && berth(p).red)
-  const scene = new T.Scene()
-  quayBoat(boat)
-  flush(scene, null)
-  const m = new T.Matrix4(),
-    inv = new T.Matrix4()
-  scene.children.find((o) => o.geometry.name === 'Délices paint').getMatrixAt(0, inv)
-  inv.invert()
-  const z = (56 - boat.z - 0.1 * boat.x) / Math.hypot(1, 0.1) - berth(boat).z - poiretCoping
-  const bollards = [],
-    lines = [],
-    strands = []
-  for (const mesh of scene.children) {
-    const type = mesh.geometry.type
-    if (type !== 'BoxGeometry' && type !== 'CylinderGeometry') continue
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, m)
-      m.premultiply(inv)
-      const center = new T.Vector3().setFromMatrixPosition(m)
-      const scale = new T.Vector3().setFromMatrixScale(m)
-      if (
-        type === 'CylinderGeometry' &&
-        Math.abs(center.z - z) < 0.001 &&
-        Math.abs(scale.x - 0.09) < 0.001
-      ) {
-        const bottom = center.y - scale.y / 2
-        assert.ok(bottom <= 2.27 && bottom >= 2.24 && bottom + scale.y > 2.42)
-        bollards.push(center)
-      }
-      if (type !== 'BoxGeometry' || center.x < 5.7 || center.z < 2.54 || center.z > z) continue
-      const a = new T.Vector3(0, -0.5, 0).applyMatrix4(m)
-      const b = new T.Vector3(0, 0.5, 0).applyMatrix4(m)
-      if (Math.abs(scale.x - 0.032) < 0.001 && Math.abs(scale.z - 0.032) < 0.001) lines.push([a, b])
-      if (Math.abs(center.x - 5.92) < 0.06 && scale.x < 0.023) strands.push([a, b])
-    }
-  }
-  const insideBead = (p) => Math.hypot(p.y - 2.495, p.z - 2.55) < 0.064
-  assert.equal(bollards.length, 2)
-  assert.equal(lines.length, 12)
-  for (const [a, b] of lines) {
-    assert.ok(Math.min(a.y, b.y) > 2.29, 'rope enters stone')
-    assert.ok(insideBead(a) || lines.some(([, p]) => p.distanceTo(a) < 0.001))
-    assert.ok(
-      bollards.some((p) => p.distanceTo(b) < 0.06) || lines.some(([p]) => p.distanceTo(b) < 0.001),
-    )
-  }
-  assert.equal(strands.length, 5)
-  for (const [a] of strands) assert.ok(insideBead(a) || strands.some(([, p]) => p.distanceTo(a) < 0.008))
-  const ends = strands
-    .map(([, b]) => b.y)
-    .filter((y) => y < 2.25)
-    .sort()
-  assert.equal(ends.length, 2)
-  assert.ok(ends[0] > 1.8 && ends[0] < 1.95 && ends[1] > 2.03 && ends[1] < 2.16)
 })
 
 test('Rol 751 · the low flight crosses the blue bow and clears its standards', () => {

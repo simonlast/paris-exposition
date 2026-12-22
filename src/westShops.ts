@@ -3,6 +3,8 @@ import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 import type { workshop } from './boutiques'
 import { beckerFils } from './beckerShop.ts'
+import { stockScale } from './shopStock.ts'
+import { recess } from './siegelPlan.ts'
 
 // A45530 x194–223 and x223–399 give the narrow central jamb and
 // GIMEL aperture. Move the relief together with its own opening.
@@ -52,8 +54,8 @@ export function pairedShop(
     bar(stucco, 0xf1e7d3, x, 1.864, -0.38, span, 3.758, 0.762)
     bar(stucco, 0xd6ccb9, x, 0.237, -0.367, span, 0.222, 0.833)
     bar(stucco, 0xd5cab8, edge + sign * 0.066, 1.98, -0.117, 0.132, 3.5, 0.263)
-    // The right jamb of Becker is as pale as its frame.
-    metal(edge, 1.95, -0.01, 0.039, 3.448, 0.114, south && !index && sign > 0 ? pale : dark)
+    // The right jamb of Becker and both of Siegel are as pale as the wall.
+    metal(edge, 1.95, -0.01, 0.039, 3.448, 0.114, south && (index || sign > 0) ? pale : dark)
     metal(edge - sign * 0.026, 1.95, 0.022, 0.012, 3.445, 0.015, trim)
     if (!bare && !(south && !index))
       bar(stone, 0x52483f, edge + sign * 0.037, 1.928, -0.858, 0.064, 3.46, 1.647)
@@ -65,89 +67,23 @@ export function pairedShop(
     // recess. The display pane sits between the two splayed cheeks.
     bar(stone, 0xd8c7ae, 0, 0.255, -0.768, width, 0.056, 1.578)
     bar(stone, 0xb7a694, 0, 3.777, -1.197, width, 0.078, 2.29)
-    bar(stone, 0x131018, 0, 1.97, -2.264, 2.18, 3.39, 0.051)
+    bar(stone, 0x131018, 0, 1.97, -2.29, 2.18, 3.39, 0.051)
     bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.135, 0.25, 0.86)
-    put(plane, m.glass.siegel.material, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
+    put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
     metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
     put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
-    put(rearDisplay(), cloth, 0xffffff, offset, 0, -1.84, 1, 1, 1)
+    // Cheeks, wall cases and the figure on her couch, tools/storefront/siegel.mjs
+    for (const { geometry, material } of m.siegel)
+      put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)
     put(chain, bronze, 0xe9debc, offset, 0, 0, 1, 1, 1)
 
-    // Width and slope are controlled jointly by the frontal recess
-    // and the sequence of light breaks along the left side in A47154.
-    const folds = [
-      [2.07, 0.025],
-      [1.93, 0.113],
-      [1.941, 0.26],
-      [1.793, 0.306],
-      [1.796, 0.47],
-      [1.512, 0.752],
-      [1.564, 0.888],
-      [1.311, 0.982],
-      [1.335, 1.097],
-      [1.164, 1.189],
-      [1.19, 1.39],
-      [0.996, 1.46],
-    ]
     for (const sign of [-1, 1]) {
-      bar(stone, 0x443934, sign * 1.039 - 0.025, 1.97, -1.854, 0.063, 3.389, 0.85)
-      for (let j = 1; j < folds.length; j++) {
-        const [x0, d0] = folds[j - 1],
-          [x1, d1] = folds[j]
-        const dx = x0 - x1,
-          dz = d1 - d0
-        bar(
-          j % 2 ? stone : stucco,
-          j % 2 ? 0xe8e3d7 : 0xc8bba5,
-          (sign * (x0 + x1)) / 2,
-          2.007,
-          -(d0 + d1) / 2,
-          Math.hypot(dx, dz) + 0.012,
-          3.477,
-          0.027,
-          -sign * Math.atan2(dz, dx),
-        )
-      }
-
-      // Shallow glazed case with two shelves. The contents are unresolved.
-      const angle = -sign * 0.978
-      const { sin, cos } = Math
-      function shelf(
-        geo: T.BufferGeometry,
-        mat: T.Material,
-        c: number,
-        u: number,
-        y: number,
-        v: number,
-        w: number,
-        h: number,
-        d: number,
-      ) {
-        put(
-          geo,
-          mat,
-          c,
-          offset + 1.391 * sign + cos(angle) * u + sin(angle) * v,
-          y,
-          -0.629 - sin(angle) * u + cos(angle) * v,
-          w,
-          h,
-          d,
-          0,
-          0,
-          angle,
-        )
-      }
-      for (const i of [-1, 1]) {
-        shelf(cube, bronze, 0x413531, i * 0.223, 1.885, -0.081, 0.024, 0.925, 0.19)
-        shelf(cube, bronze, dark, 0, 1.885 + i * 0.45, -0.081, 0.467, 0.025, 0.19)
-        shelf(cube, bronze, trim, 0, 1.885 + i * 0.148, -0.037, 0.429, 0.011, 0.091)
-      }
-      shelf(cube, stone, 0x9b8d79, 0, 1.885, -0.091, 0.439, 0.902, 0.02)
-      shelf(cube, m.ceramic, 0xd2c6ae, -sign * 0.11, 1.483, -0.032, 0.119, 0.072, 0.009)
-      shelf(cube, stone, 0x4c3f31, sign * 0.125, 1.809, -0.046, 0.115, 0.135, 0.054)
-      shelf(plane, m.secondaryGlass, 0xffffff, 0, 1.885, 0.008, 0.43, 0.892, 1)
+      bar(stone, 0x1d191c, sign * 1.039 - 0.025, 1.97, -1.854, 0.063, 3.389, 0.85)
+      const { x, y, z, w, h, turn } = recess.cases
+      const angle = -sign * turn
+      const [cx, cz] = [x * sign + 0.016 * Math.sin(angle), z + 0.016 * Math.cos(angle)]
+      put(plane, m.secondaryGlass, 0xffffff, offset + cx, y, cz, w - 0.03, h - 0.03, 1, 0, 0, angle)
     }
     return
   }
@@ -304,186 +240,3 @@ function gimelLetters() {
   return g.scale(1 / v.x, 1 / v.y, 1 / v.z)
 }
 const gimel = gimelLetters()
-const cloth = new T.MeshStandardMaterial({ roughness: 0.76, vertexColors: true, side: T.DoubleSide })
-function dressmaking(name: string) {
-  const pos: number[] = [],
-    rgb: number[] = [],
-    idx: number[] = []
-  // Each horizontal section gives the centre, two radii and diffuse colour.
-  function loft(n: number, rows: number[][], tweak?: (a: number, p: T.Vector3, t: number) => void) {
-    const first = pos.length / 3
-    for (const [j, [x, y, z, rx, rz, col]] of rows.entries()) {
-      const c = new T.Color(col)
-      for (let i = 0; i < n; i++) {
-        const a = (Math.PI * 2 * i) / n,
-          p = new T.Vector3(x + rx * Math.sin(a), y, z + rz * Math.cos(a))
-        tweak?.(a, p, j / (rows.length - 1))
-        pos.push(p.x, p.y, p.z)
-        rgb.push(c.r, c.g, c.b)
-        if (j) {
-          const b = first + (j - 1) * n + i,
-            d = first + (j - 1) * n + ((i + 1) % n)
-          idx.push(b, b + n, d, b + n, d + n, d)
-        }
-      }
-    }
-    const end = first + n * (rows.length - 1)
-    for (const ix of [first, end]) {
-      const center = new T.Vector3(),
-        v = pos.length / 3
-      for (let k = 0; k < n; k++) center.add(new T.Vector3().fromArray(pos, (ix + k) * 3))
-      center.divideScalar(n)
-      // Keep the cap within the last turn even on the smallest fur marks.
-      center.y +=
-        ix === first ? -0.005 : Math.min(0.019, Math.abs(rows.at(-2)![1] - rows.at(-1)![1]) * 0.45)
-      pos.push(center.x, center.y, center.z)
-      rgb.push(...rgb.slice(ix * 3, ix * 3 + 3))
-      for (let k = 0; k < n; k++)
-        if (ix === first) idx.push(v, ix + k, ix + ((k + 1) % n))
-        else idx.push(v, ix + ((k + 1) % n), ix + k)
-    }
-  }
-  function finish() {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    g.setAttribute(
-      'color',
-      new T.Uint8BufferAttribute(
-        rgb.map((x) => Math.round(x * 255)),
-        3,
-        true,
-      ),
-    )
-    g.setIndex(idx)
-    g.computeVertexNormals()
-    g.name = name
-    return g
-  }
-  // A cut length of cloth. The seams between adjacent quarter cells
-  // carry the sharp diagonals on the two fabrics without a texture.
-  function fabric(
-    cols: number,
-    rows: number,
-    at: (u: number, v: number) => T.Vector3,
-    dye: (i: number, j: number, k: number) => number,
-  ) {
-    for (let j = 0; j < rows; j++)
-      for (let i = 0; i < cols; i++) {
-        const corners = [
-          at(i / cols, j / rows),
-          at(i / cols, (j + 1) / rows),
-          at((i + 1) / cols, (j + 1) / rows),
-          at((i + 1) / cols, j / rows),
-        ]
-        // The striped panels have one colour per cell. Share both
-        // diagonal vertices and avoid undersampling the folds.
-        if (dye(i, j, 0) === dye(i, j, 1)) {
-          const tint = new T.Color(dye(i, j, 0)),
-            start = pos.length / 3
-          for (const p of corners) {
-            pos.push(p.x, p.y, p.z)
-            rgb.push(tint.r, tint.g, tint.b)
-          }
-          idx.push(start, start + 1, start + 2, start, start + 2, start + 3)
-          continue
-        }
-        const mid = at((i + 0.5) / cols, (j + 0.5) / rows)
-        for (let k = 0; k < 4; k++) {
-          const tint = new T.Color(dye(i, j, k)),
-            start = pos.length / 3
-          for (const p of [corners[k], corners[(k + 1) % 4], mid]) {
-            pos.push(p.x, p.y, p.z)
-            rgb.push(tint.r, tint.g, tint.b)
-          }
-          idx.push(start, start + 1, start + 2)
-        }
-      }
-  }
-  return { loft, fabric, finish }
-}
-
-// The photograph places three garments behind the case. Keep the
-// exposed supports plain, without faces, figures or lettering.
-function rearDisplay() {
-  const { loft, fabric, finish } = dressmaking('Herbst 32')
-  const post = 0xeddcc1
-  for (const [x, w, c, hem] of [
-    [-0.588, 0.213, 0xfffbed, 0.77],
-    [0.17, 0.247, 0x25252a, 0.66],
-    [0.716, 0.188, 0x302e30, 1.298],
-  ]) {
-    loft(
-      10,
-      [
-        [x, 2.138, 0, 0.04, 0.033, post],
-        [x, 2.122, 0, 0.046, 0.039, post],
-        [x, 2.042, 0, 0.047, 0.04, post],
-        [x, 2.025, 0, 0.08, 0.069, c],
-        [x, 1.988, 0, w * 0.85, 0.123, c],
-        [x, 1.917, 0, w, 0.129, c],
-        [x, 1.79, 0.015, w * 0.97, 0.148, c],
-        [x, 1.605, 0.009, w * 0.83, 0.118, c],
-        [x, 1.443, 0, w * 0.81, 0.118, c],
-        [x, 1.352, 0, w, 0.142, c],
-        [x, hem + 0.013, 0, w * 1.09, 0.159, c],
-        [x, hem, 0, w * 1.07, 0.157, c],
-        [x, hem - 0.003, 0, 0.023, 0.023, post],
-        [x, 0.541, 0, 0.023, 0.023, post],
-        [x, 0.528, 0, 0.139, 0.132, post],
-        [x, 0.515, 0, 0.14, 0.136, post],
-      ],
-      (a, p, t) => {
-        p.y += Math.max(0, (p.y - 0.77) / 1.368) * (x > 0.5 ? 0.11 : 0.2)
-        if (t < 0.21 || t > 0.74) return
-        const crease = Math.sin(5 * a + 2 * t) * 0.022
-        p.z += crease * Math.cos(a)
-        p.x += crease * Math.sin(a)
-        if (t > 0.64 && x < 0) p.y += 0.047 * Math.sin(3 * a + 0.3)
-      },
-    )
-  }
-  // Light shirt against the dark middle garment. Layered, longer
-  // wrap on the left stand. Value and cut under glass are estimates.
-  loft(10, [
-    [0.17, 2.218, 0.048, 0.053, 0.041, 0xe6e2d8],
-    [0.17, 2.158, 0.103, 0.072, 0.039, 0xfff9ed],
-    [0.17, 2.052, 0.129, 0.064, 0.042, 0xfff9ed],
-    [0.17, 1.936, 0.151, 0.048, 0.043, 0xe9e4da],
-    [0.17, 1.737, 0.125, 0.029, 0.024, 0xe9e4da],
-    [0.17, 1.662, 0.131, 0.033, 0.023, 0xe8e0c4],
-  ])
-  // Plate 32. The left striped wrap sweeps over the shoulder, with
-  // broad diagonal ends. Keep that rhythm distinct from the dark
-  // checked skirt on the right. Their back surfaces are inferred.
-  fabric(
-    6,
-    26,
-    (u, v) => {
-      const band = 13 * v
-      const f = band % 1
-      const t = (Math.floor(band) + (f < 0.5 ? 0.35 * f : 0.175 + 1.65 * (f - 0.5))) / 13
-      const a = 2.07 * (u - 0.52)
-      const r = 0.236 + 0.019 * Math.sin(11 * u + 4 * t)
-      return new T.Vector3(
-        -0.68 + r * Math.sin(a) + 0.083 * (1 - t) ** 4,
-        2.189 - 1.438 * t + 0.195 * (u - 0.55) - 0.05 * Math.abs(Math.sin(a)),
-        0.064 + r * Math.cos(a) - 0.28 * (1 - t) ** 12,
-      )
-    },
-    (i, j) => (j % 2 || (j > 14 && i > 1) ? 0xeae0ce : 0x514b4a),
-  )
-  fabric(
-    10,
-    4,
-    (u, v) => {
-      const a = 2 * Math.PI * (u - 0.5)
-      return new T.Vector3(
-        0.716 + (0.108 + 0.091 * Math.min(1, 3.2 * v)) * Math.sin(a),
-        1.412 - 0.449 * v + 0.017 * Math.sin(3 * a),
-        (0.075 + 0.103 * Math.min(1, 3.4 * v)) * Math.cos(a),
-      )
-    },
-    (i, j, k) => (k % 2 ? ((i + j + (k === 3 ? 1 : 0)) % 2 ? 0x746a5f : 0xd0bfa2) : 0x4c4845),
-  )
-  return finish()
-}

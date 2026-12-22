@@ -58,10 +58,13 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - One byte a channel cannot hold a one percent share of sky. Dark white walls came out in green and grey stains until rooms stored skylight together with the bounce.
 - Bark must not have a fixed share of the sky (`CROWN_LIGHT`), or trunks in shade turn pale. Leaves still do.
 
+- The wide grid also has probes inside each room. They are as dark as the room, and nothing reads them there, but their dark bled through the wall onto shallow corners outside. `fill()` in `tools/bounce.py` now counts them as buried.
+
 ## Open
 
 - The space right under benches and in deep niches is still up to a stop too bright.
 - Crisp shadows in photographs climb in small steps on long cornices, because the map holds about 5 cm a texel there.
+- A porch or an open passage less than about 4 m deep also needs a room volume, or it is as bright as the street. The passage of Tunisia and the porch of Algeria have one. Give it `lift` 1, and name it in `fronts` in `src/renderer/bounce.ts`, where its shade thins out towards the street.
 - A room volume is a box. Where the room has cut corners, name it in `corners` in `src/renderer/bounce.ts`, or its light glows on the outside of the corner walls, as it did on Pomone's crown.
 - The two long galleries of the esplanade still have the coarse probes of the site.
 - Italy's hall has its own light, in `src/italy/hallLight.ts`. The light its walls return is one fixed value. It is about right for the daylight that enters, but it is the same everywhere.

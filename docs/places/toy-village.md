@@ -29,6 +29,7 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 - The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
 
 - The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
+- The wall's name, the gate plates and the shop plates are in `src/signs/jouet.ts`, measured on A45675S and A47198S. Two shop plates carry another word that cannot be read; it is left out.
 - The base of the east arch is a deeper blue, with a stepped edge at 1.5 m (A45675S).
 - Toys and dolls are left out of the picture beyond 60 to 80 m, see `goodsReach`.
 
