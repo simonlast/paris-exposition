@@ -1,3 +1,4 @@
+import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
 import { geranium } from './sweden.ts'
@@ -13,6 +14,19 @@ const plaster = 0xd9d6c9,
   chalk = 0xcfd2cd,
   iron = 0x1b1c1e,
   stone = 0xd8d2c3
+// Three cut plaster panels by Joseph Bouchon, copied from A45403.
+const panel = { w: 2.28, h: 3.52, foot: 3.3 }
+export function sgraffiti() {
+  const { w, h, foot } = panel
+  const outline: [number, number][] = [
+    [-w / 2, 0],
+    [w / 2, 0],
+    [w / 2, h],
+    [-w / 2, h],
+  ]
+  for (const [i, x] of [-monaco.bay, 0, monaco.bay].entries())
+    painting('bouchon-' + (i + 1), outline, x, at(foot), 0.012, { tone: 0x606060, cut: true })
+}
 const at = (y: number) => floor + y
 
 // Half column between two fillets, all run from the terrace to the cornice.
@@ -297,16 +311,8 @@ export function monacoPavilion() {
   salon(f)
   for (const x of [-1.5 * bay, -0.5 * bay, 0.5 * bay, 1.5 * bay]) shaft(f, x)
   for (const [i, x] of [-bay, 0, bay].entries()) {
-    // Incised panel under a shallow frame.
-    f.use('mural', 0xd5d1c2)
-    const [w, y0, y1] = [1.14, at(3.3), at(6.82)]
-    f.quad(
-      [x - w, y0, 0.012],
-      [x + w, y0, 0.012],
-      [x + w, y1, 0.012],
-      [x - w, y1, 0.012],
-      [i / 3, 0, (i + 1) / 3, 0, (i + 1) / 3, 1, i / 3, 1],
-    )
+    // The incised panel hangs under this shallow frame. See sgraffiti().
+    const [w, y1] = [panel.w / 2, at(panel.foot + panel.h)]
     f.use('plaster', pale)
     f.box(x, y1, 0.04, 2 * w + 0.1, 0.1, 0.12, 0.01)
     // Slate board with one plaited line.
