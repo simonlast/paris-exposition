@@ -7,6 +7,8 @@ import { walkable } from './model.ts'
 // laying them over the air photograph of 24 May 1925, to about half a metre.
 // The third number is the share of the ground round a trunk that its crown
 // covered in that photograph. Where it is nearly nothing, no tree stood any more.
+// The plans leave out four behind the diamond pavilion that the photograph and
+// A45560S both show, added here on the lines of their rows.
 // The two short rows by the south-east gallery, between two plates, are filled in.
 const wave = (n: number) => {
   const v = Math.sin(n * 91.7) * 43758.5453
