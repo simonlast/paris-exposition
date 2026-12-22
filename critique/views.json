@@ -1699,6 +1699,31 @@
      "The gate branch 14d29def shows the right gate for this plate; these pictures still show the wrong one."
     ],
     "holds": "The shaded stone is a little nearer to the bright white of the plate."
+   },
+   {
+    "release": "light 50c9c7c8",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The relief over the door has wax bodies without faces, hands or folds, with black worm-like grooves for undercutting and a blotchy ground; the plate has clear figures on a plain dark ground. The second relief is a melted blob.",
+     "Low bright leaf clumps sit on the cornice like a planter; the plate has tall trees nearly to the tops of the pillars.",
+     "The neighbour at the left is the wrong building: tall gridded windows for a balcony, deep openings, a fringed band and signs.",
+     "The opening shows blank thin slabs and a flat black panel with a blurred, stretched surface; the plate has pale upright inner jambs.",
+     "The stone is one even tone without joints or stains, and with this light the flute edges read partly as speckle close up.",
+     "The long dark hedge along the avenue is broken into small shrubs.",
+     "The lamp has plaster for glass and a crown cut from card."
+    ],
+    "holds": "Shaded stone is warm and belongs with the sunlit stone again. Accuracy was a tie, beauty won narrowly."
    }
   ],
   "pictures": [
@@ -1803,6 +1828,31 @@
       "worst": "A black void, and a dashed bright line where light leaks between two pieces."
      }
     ]
+   },
+   {
+    "release": "bridge shops b5f40955",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The front board and the wall above are one burnt-out white sheet with ruler edges: no grain, joints or wear. The plate has a grey, finely textured surface.",
+     "The mannequin is waxy: a raised arm that ends in a spike, melted feet, a helmet of hair. The dress is a flat printed shell; give it cloth thickness, a hem and the folds that bend the stripes.",
+     "The back window shows smeared ghosts of balusters and ornament on milky white. The old view of river and trees through clear glass was lovely; bring it back behind a real curtain.",
+     "The picture on the door is a blurred enlargement of the printing dots. Find the real picture or make it dark and quiet.",
+     "The wallpaper is a crisp fan pattern that repeats exactly; the plate shows only soft mottling.",
+     "The lamp's large mirror image in the window is missing, and so is the dark polished entrance floor that reflects the room.",
+     "Dotted white pixels run down the joints of the door, and the reflection in the side window is a stair-stepped skyline.",
+     "The dark object behind the armchair is missing; wood grain is the same on every part of the chair."
+    ],
+    "holds": "The mannequin in the striped dress, the slatted armchair, the door with its handle, the two-sided lamp, the books and the bowl are all there, and warm light falls across the room."
    }
   ],
   "pictures": [
@@ -3158,6 +3208,32 @@
      "The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air."
     ],
     "holds": "The Invalides has its chimneys, its open arch and a fuller lantern."
+   },
+   {
+    "release": "light 50c9c7c8",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.",
+     "The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.",
+     "The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.",
+     "The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.",
+     "The road is a bare cream sheet.",
+     "Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.",
+     "The near right lamp stands too far right and cuts across the tiled roof.",
+     "The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood."
+    ],
+    "holds": "The avenue now has a hedge, flower band, grass verge and clipped evergreens leading to the dome, with the right lamps, and the light is warmer. The win is release 15's planting and the light together."
    }
   ],
   "pictures": [
@@ -6165,6 +6241,31 @@
      "The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts."
     ],
     "holds": "Gravel, dark mottled marble and an eagle on gold have replaced a bare floor, a brown block and loose diamonds, and the court has real shade."
+   },
+   {
+    "release": "light 50c9c7c8",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "kept": true,
+    "finds": [
+     "The statue in the middle is a faceless mannequin with a corrugated skirt. The plate has a nude with bowed head, headband, open hands, one falling cloth and visible feet. Nothing else matters as much here.",
+     "The pedestal is a hollow shell: daylight shows under the white slab, and its marble is blurred camouflage.",
+     "The crown over the door is five rows of banded tiles with black lids; the plate has a smooth white scalloped crown of four tiers with small gold pockets.",
+     "The eagle is a flat cut-out with equal studs and a hooked beak; the plate has low overlapping lozenges and long feather bands.",
+     "New with this light: a hard seam from warm to blue-grey runs across the side gallery's beam and its floor.",
+     "The end wall of the side gallery is blank; the plate has a dark panel full of scrolling plants.",
+     "The door shows a bright passage; the plate a dark opening, a mat and one low step."
+    ],
+    "holds": "The torn, saw-toothed light on the door and gallery corner is gone, and the shaded walls and gravel are warm again."
    }
   ],
   "pictures": [

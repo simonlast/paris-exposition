@@ -44,46 +44,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
-## CNAM-XI-30
-
-**René Herbst** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 51 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The window display is mostly missing. The photograph shows a striped-robed figure at the centre, a slatted armchair, a bowl and patterned hangings; the scene has an empty middle with plain block-like tables and a stool.
-2. The light inside is reversed. The photograph shows a bright room with a glowing back wall; the scene has a dark, flat brown wall, so the window looks closed and dead.
-3. The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling.
-
-**release 12, round 1: 3.5 of 4 off**
-
-layout 3 · shape 3 · art 3 · materials 3.5 · light 3 · beauty 3
-
-1. The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
-2. The room behind the glass: light and layered, with a patterned hanging with a pointed lower edge, a corner and a large bright area at the right. The scene has one dark blank wall.
-3. The door at the left: a door leaf with frame, handle, skirting and a dark framed picture with two pale motifs. The scene has a black slab.
-4. The furniture: a slatted wooden armchair with a raked back, a footed patterned bowl at the front and crowded shelves at the right. The scene has a bookcase, a box and a nearly empty desk, and a pleated curtain that the photograph does not show.
-5. The recess floor is dark and polished and mirrors the window. The scene has a blank, near-white slab.
-6. The fascia is burnt-out white with three false grey wedges and an extra dividing line, and DECORATION is too heavy: hairline strokes in the photograph.
-7. The ceiling light: glass panes in dark bars with a long framed strip at the right. The scene has tan card, and two bars that stop in mid-air.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Lettering and cornice | fail | fail | Three soft grey wedges on the fascia that belong to no object. |
-| Figure in the striped dress | fail | fail | The figure is missing. |
-| Door and picture | fail | fail | A featureless black panel instead of a door with a picture. |
-| Glass ceiling light | fail | fail | Two bars end in mid-air on tan card. |
-| Armchair and table | fail | fail | A bookcase and a curtain where the slatted armchair stands. |
-| Room behind | fail | fail | Two thirds of the view is one blank dark wall. |
-| From 2 m: window | fail |  | An empty room with a stack of plain slabs in front. |
-| From 2 m: door | fail |  | A black void, and a dashed bright line where light leaks between two pieces. |
-
-**Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
-
 ## CH-Simultane
 
 **Boutique Simultané · Quay** · matters 4 of 5
@@ -194,6 +154,59 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 4. The collar of the white cape is two hard plaster balls, and the hand is a small knot in the cloth.
 5. The show card reads N(XX and its drawing is disconnected strokes.
 6. The carpet has a regular dash pattern; the plate has large sweeping curves. The turntables are plain discs.
+
+## CNAM-XI-30
+
+**René Herbst** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 | 52 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The window display is mostly missing. The photograph shows a striped-robed figure at the centre, a slatted armchair, a bowl and patterned hangings; the scene has an empty middle with plain block-like tables and a stool.
+2. The light inside is reversed. The photograph shows a bright room with a glowing back wall; the scene has a dark, flat brown wall, so the window looks closed and dead.
+3. The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3.5 · light 3 · beauty 3
+
+1. The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
+2. The room behind the glass: light and layered, with a patterned hanging with a pointed lower edge, a corner and a large bright area at the right. The scene has one dark blank wall.
+3. The door at the left: a door leaf with frame, handle, skirting and a dark framed picture with two pale motifs. The scene has a black slab.
+4. The furniture: a slatted wooden armchair with a raked back, a footed patterned bowl at the front and crowded shelves at the right. The scene has a bookcase, a box and a nearly empty desk, and a pleated curtain that the photograph does not show.
+5. The recess floor is dark and polished and mirrors the window. The scene has a blank, near-white slab.
+6. The fascia is burnt-out white with three false grey wedges and an extra dividing line, and DECORATION is too heavy: hairline strokes in the photograph.
+7. The ceiling light: glass panes in dark bars with a long framed strip at the right. The scene has tan card, and two bars that stop in mid-air.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and cornice | fail | fail | Three soft grey wedges on the fascia that belong to no object. |
+| Figure in the striped dress | fail | fail | The figure is missing. |
+| Door and picture | fail | fail | A featureless black panel instead of a door with a picture. |
+| Glass ceiling light | fail | fail | Two bars end in mid-air on tan card. |
+| Armchair and table | fail | fail | A bookcase and a curtain where the slatted armchair stands. |
+| Room behind | fail | fail | Two thirds of the view is one blank dark wall. |
+| From 2 m: window | fail |  | An empty room with a stack of plain slabs in front. |
+| From 2 m: door | fail |  | A black void, and a dashed bright line where light leaks between two pieces. |
+
+**bridge shops b5f40955, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 1.5
+
+1. The front board and the wall above are one burnt-out white sheet with ruler edges: no grain, joints or wear. The plate has a grey, finely textured surface.
+2. The mannequin is waxy: a raised arm that ends in a spike, melted feet, a helmet of hair. The dress is a flat printed shell; give it cloth thickness, a hem and the folds that bend the stripes.
+3. The back window shows smeared ghosts of balusters and ornament on milky white. The old view of river and trees through clear glass was lovely; bring it back behind a real curtain.
+4. The picture on the door is a blurred enlargement of the printing dots. Find the real picture or make it dark and quiet.
+5. The wallpaper is a crisp fan pattern that repeats exactly; the plate shows only soft mottling.
+6. The lamp's large mirror image in the window is missing, and so is the dark polished entrance floor that reflects the room.
+7. Dotted white pixels run down the joints of the door, and the reflection in the side window is a stair-stepped skyline.
+8. The dark object behind the armchair is missing; wood grain is the same on every part of the chair.
+
+**Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
 
 ## CNAM-XI-10
 

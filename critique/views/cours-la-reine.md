@@ -123,6 +123,18 @@ layout 1.5 · shape 3 · art 3.5 · materials 3 · planting 1.5 · light 2.5 · 
 5. The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.
 6. The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts.
 
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The statue in the middle is a faceless mannequin with a corrugated skirt. The plate has a nude with bowed head, headband, open hands, one falling cloth and visible feet. Nothing else matters as much here.
+2. The pedestal is a hollow shell: daylight shows under the white slab, and its marble is blurred camouflage.
+3. The crown over the door is five rows of banded tiles with black lids; the plate has a smooth white scalloped crown of four tiers with small gold pockets.
+4. The eagle is a flat cut-out with equal studs and a hooked beak; the plate has low overlapping lozenges and long feather bands.
+5. New with this light: a hard seam from warm to blue-grey runs across the side gallery's beam and its floor.
+6. The end wall of the side gallery is blank; the plate has a dark panel full of scrolling plants.
+7. The door shows a bright passage; the plate a dark opening, a mat and one low step.
+
 **Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45403

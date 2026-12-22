@@ -151,6 +151,19 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · 
 6. The tall plants are loose diamond cards on sticks.
 7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
 
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.
+2. The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.
+3. The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.
+4. The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.
+5. The road is a bare cream sheet.
+6. Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.
+7. The near right lamp stands too far right and cuts across the tiled roof.
+8. The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood.
+
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45504S
