@@ -226,92 +226,117 @@ function column(f: Form, k: number) {
     const a = ((i + 0.5) * Math.PI) / 4
     return [k * r * Math.sin(a), k * y, k * r * Math.cos(a)]
   }
-  const joints = [0.58, 1.42, 2.36, 3.26, 4.16, 4.96]
+  // Tall courses with a paler one between them. Heights read on A47908.
+  const bands = [1.16, 2.01, 2.89, 3.76]
+  const joints = [0.58, ...bands.flatMap((y) => [y - 0.065, y + 0.065]), 4.64]
   for (let j = 1; j < joints.length; j++)
     for (let i = 0; i < 8; i++) {
-      const [b, t] = [joints[j - 1] + (j > 1 ? 0.012 : 0), joints[j]]
-      f.use('stone', shaft, 1 + 0.1 * Math.sin(j * 5 + i * 9))
+      const gap = j > 1 ? 0.006 : 0
+      const [b, t] = [joints[j - 1] + gap, joints[j]]
+      const pale = j % 2 === 0
+      f.use('stone', pale ? 0xa39a90 : shaft, 1 + (pale ? 0.05 : 0.1) * Math.sin(j * 5 + i * 9))
       f.quad(corner(i, b), corner(i + 1, b), corner(i + 1, t), corner(i, t))
-      if (j > 1) {
-        f.use('stone', 0xa39a90)
-        f.quad(corner(i, b - 0.012), corner(i + 1, b - 0.012), corner(i + 1, b), corner(i, b))
+      if (gap) {
+        f.use('stone', 0x5c5450)
+        f.quad(corner(i, b - gap), corner(i + 1, b - gap), corner(i + 1, b), corner(i, b))
       }
     }
   turned(0x9aa7a6, [
-    [4.96, 0.236],
-    [5.03, 0.236],
+    [4.64, 0.25],
+    [4.69, 0.254],
   ])
-  turned(0x9c4a30, roll(5.03, 0.03, 0.226, 0.014))
-  // Dark crest with rolled ends.
-  f.use('wood', 0x2f2a2a)
-  const crest: number[][] = [
-    [-0.3, 5.04],
-    [0.3, 5.04],
-    [0.4, 5.1],
-    [0.455, 5.24],
-    [0.45, 5.34],
-    [0.4, 5.385],
-    [0.345, 5.36],
-    [0.33, 5.3],
-    [0.36, 5.27],
-    [0.35, 5.2],
-    [0.3, 5.17],
+  turned(0x9c4a30, roll(4.69, 0.03, 0.24, 0.014))
+  // Dark crest along the wall, with an upturned roll at each end.
+  f.use('wood', 0x2a2627)
+  const outer: number[][] = [
+    [0.3, 4.72],
+    [0.37, 4.735],
+    [0.42, 4.78],
+    [0.448, 4.85],
+    [0.456, 4.93],
+    [0.446, 4.99],
+    [0.42, 5.025],
+    [0.385, 5.03],
+    [0.36, 5.005],
+    [0.355, 4.965],
+    [0.37, 4.94],
+    [0.362, 4.89],
+    [0.33, 4.86],
+    [0.27, 4.85],
   ].map(([x, y]) => [x * k, y * k])
-  f.slab(
-    [...crest, ...[...crest].reverse().map(([x, y]) => [-x, y])].slice(0, -1),
-    -0.24,
-    0.48,
-    [],
-    true,
-  )
-  f.at(0, 0, 0, 90, () =>
-    f.slab(
-      [...crest, ...[...crest].reverse().map(([x, y]) => [-x, y])].slice(0, -1),
-      -0.12,
-      0.24,
-      [],
-      true,
-    ),
+  const crest = [...outer, ...[...outer].reverse().map(([x, y]) => [-x, y])]
+  f.slab(crest, -0.2, 0.4, [], true)
+  // Ribs round the back of each roll.
+  for (const s of both)
+    for (let i = 0; i < 9; i++)
+      f.tube(
+        outer.slice(0, 10).map(([x, y]): XYZ => [s * x, y, -0.18 + 0.045 * i]),
+        0.011,
+        5,
+      )
+  f.use('wood', 0x2a2627)
+  f.lathe(
+    0,
+    0,
+    [
+      [4.72, 0.262],
+      [4.74, 0.272],
+      [4.84, 0.272],
+      [4.86, 0.255],
+      [4.86, 0.2],
+    ].map(([y, r]) => [y * k, r * k]),
+    28,
   )
   turned(0x8b8fa0, [
-    [5.17, 0.235],
-    [5.21, 0.23],
-    [5.23, 0.21],
+    [4.86, 0.236],
+    [4.885, 0.232],
+    [4.9, 0.212],
   ])
   turned(0xb79a55, [
-    [5.23, 0.205],
+    [4.9, 0.208],
+    [5.17, 0.196],
+    [5.18, 0.204],
+    [5.255, 0.2],
+    [5.27, 0.19],
+  ])
+  turned(0x2e3333, roll(5.27, 0.032, 0.186, 0.022))
+  turned(0x7d8a8c, [
+    [5.3, 0.184],
+    [5.325, 0.184],
+  ])
+  turned(0x9c4a30, roll(5.325, 0.05, 0.176, 0.014))
+  turned(0x8f4531, roll(5.375, 0.04, 0.17, 0.01))
+  turned(0x4d342f, [
+    [5.41, 0.165],
     [5.5, 0.19],
-    [5.52, 0.2],
-    [5.57, 0.2],
-    [5.58, 0.19],
+    [5.68, 0.24],
+    [5.86, 0.279],
+    [6.0, 0.297],
+    [6.09, 0.293],
+    [6.155, 0.262],
+    [6.19, 0.215],
   ])
-  turned(0x3f4a4c, roll(5.58, 0.035, 0.18, 0.02))
-  turned(0x9c4a30, roll(5.615, 0.05, 0.172, 0.016))
-  turned(0x5a342b, [
-    [5.66, 0.165],
-    [5.78, 0.215],
-    [5.94, 0.272],
-    [6.08, 0.298],
-    [6.17, 0.29],
-    [6.23, 0.25],
-    [6.255, 0.205],
-    [6.27, 0.17],
-    [6.31, 0.178],
-    [6.325, 0.165],
-    [6.3, 0.13],
-    [6.1, 0.1],
+  turned(0x8a4430, [
+    [6.185, 0.2],
+    [6.2, 0.176],
+    [6.215, 0.184],
+    [6.245, 0.186],
+    [6.26, 0.172],
+    [6.24, 0.15],
+    [6.05, 0.11],
   ])
-  f.use('tile', 0x51302a)
+  f.use('tile', 0x3a2a28)
   for (let i = 0; i < 4; i++)
     f.at(0, 0, 0, i * 90 + 45, () =>
       f.tube(
         [
-          [0, 6.13, 0.28],
-          [0, 6.22, 0.3],
-          [0, 6.285, 0.265],
-          [0, 6.27, 0.2],
+          [0, 6.0, 0.296],
+          [0, 6.12, 0.322],
+          [0, 6.2, 0.306],
+          [0, 6.225, 0.25],
+          [0, 6.2, 0.19],
         ].map(([x, y, z]): XYZ => [x, y * k, z * k]),
-        0.02,
+        0.021,
         6,
       ),
     )
@@ -559,7 +584,7 @@ function nave(f: Form) {
   for (let i = 0; i < 26; i++) {
     const a = -g.aisle + (2 * g.aisle * i) / 26,
       b = -g.aisle + (2 * g.aisle * (i + 1)) / 26
-    f.use('tile', 0x4d4440, 0.9 + 0.2 * f.random())
+    f.use('wood', 0x433a35, 0.9 + 0.2 * f.random())
     const cut = Math.floor(f.random() * rows) * 0.6
     flat(
       f,
@@ -573,7 +598,7 @@ function nave(f: Form) {
       1,
       0,
     )
-    f.use('tile', 0x4d4440, 0.9 + 0.2 * f.random())
+    f.use('wood', 0x433a35, 0.9 + 0.2 * f.random())
     flat(
       f,
       [
@@ -704,7 +729,6 @@ function bay(f: Form, s: number, k: number) {
     f.box(s * (g.aisle + 0.02), F, (from + to) / 2, 0.08, up + 0.02, from - to, 0.01)
   }
   f.use('plaster', pale)
-  level(f, inner, outer, from, to, g.bay, -1)
   if (s > 0) along(f, outer, from, to, 0, g.bay, -1)
   else {
     // Window wall round one tall opening.
@@ -974,6 +998,18 @@ export function britishTent() {
           }
         }
     }
+  // White blinds over the bays. The plate shows their walls as bright as the
+  // nave, so they had daylight from above. The blinds are inferred.
+  glow(0xd8d3c8)
+  for (const s of both) {
+    const [l, r] = [s * (g.aisle + 0.12), s * g.half]
+    lit([
+      [l, F + g.bay, near],
+      [r, F + g.bay, near],
+      [r, F + g.bay, far],
+      [l, F + g.bay, far],
+    ])
+  }
   // Closed ends.
   for (const z of [near - 0.01, far + 0.01]) {
     glow(0xb98a55)
