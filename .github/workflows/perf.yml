@@ -36,7 +36,7 @@ on:
         description: For a comparison, more options, such as --only=garden --minutes=30. For frame, one option, such as --kinds=whole frame,out of view
         type: string
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, what the planting costs, how long opening takes, whether shaders compiled from the first second help a first visit, ways to draw many times today's triangles, or a pool of pieces that stays on the card
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, what the planting costs, how long opening takes, whether shaders compiled from the first second help a first visit, ways to draw many times today's triangles, a pool of pieces that stays on the card, or pieces that the card chooses itself
         type: choice
         options:
           [
@@ -54,6 +54,7 @@ on:
             green,
             core,
             pool,
+            card,
           ]
         default: all
       views:
@@ -114,6 +115,10 @@ jobs:
         if: inputs.measure == 'pool'
         run: |
           { echo '```'; node tools/poolCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pieces that the card chooses
+        if: inputs.measure == 'card'
+        run: |
+          { echo '```'; node tools/cardTrial.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         env:
