@@ -93,6 +93,19 @@ function deck(f: Form) {
     for (const x of [x0 + stairs.inset / 2, x1 - stairs.inset / 2])
       f.box(x, foot, z0 + stairs.tread + d / 2, stairs.inset, y - foot, d, 0.012)
   }
+  // A kerb of stone holds the gravel of the avenue at their edge.
+  f.use('stone', 0xcfc8b8)
+  f.box(
+    (stairs.x0 + stairs.x1) / 2,
+    foot,
+    stairs.z - 0.13,
+    stairs.x1 - stairs.x0 + 0.52,
+    0.008 - foot,
+    0.26,
+    0.01,
+  )
+  for (const x of [stairs.x0 - 0.13, stairs.x1 + 0.13])
+    f.box(x, foot, (stairs.z + north - 0.13) / 2, 0.26, 0.008 - foot, north - 0.13 - stairs.z, 0.01)
   f.use('stone', 0xc6beac, 0.98)
   const deepest = [
     stairs.x0 + 2 * stairs.inset,
