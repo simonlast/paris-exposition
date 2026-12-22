@@ -202,8 +202,8 @@ export function museumGarden() {
 function tier(from: number, to: number, y: number, h: number, face: number, top: number) {
   const end = (a: number, s: number) => s * a * slope
   return fuse(
-    sheet(1, 1, (u, v) => [end(from, 1 - 2 * u), y + h * v, -from], face),
-    sheet(1, 1, (u, v) => [end(to, 2 * u - 1), y + h * v, -to], face),
+    sheet(1, 1, (u, v) => [end(from, 2 * u - 1), y + h * v, -from], face),
+    sheet(1, 1, (u, v) => [end(to, 1 - 2 * u), y + h * v, -to], face),
     ...both.map((s) =>
       sheet(
         1,
