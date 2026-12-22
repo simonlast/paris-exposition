@@ -34,9 +34,11 @@ const at = (x: number, near: number, far: number, w: number): Solid => ({
   d: far - near,
 })
 const { front, back, half, round, porch, group, garden } = salon
-// The fits above keep their own coordinates. Plan III of the official report puts
-// the house this much farther west and south.
-export const moved = { x: -1.87, z: 4.01 }
+// The fits above keep their own coordinates. Plan III of the official report and
+// the air photograph put the house farther west and south. Both draw this part of
+// the esplanade 1.5 m south of our Sèvres garden and wine tower, and A47981S, which
+// shows the statue before all three, fixes the house to them.
+export const moved = { x: -1.37, z: 2.46 }
 export const solids: Record<string, Solid[]> = {
   '19': [
     at(0, front[2], back, 2 * half[3]),
