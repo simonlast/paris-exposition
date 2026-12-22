@@ -158,40 +158,6 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
 
-## A45582
-
-**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
-| Outline score |  |
-
-**south esplanade 268a08c2, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
-2. A bare white path cuts behind and right of the laurel, and the grass stops in a ruler-straight cut; the photograph has unbroken planting and verge
-3. The geraniums are too many, too red and evenly scattered; pale leaves dominate in the photograph, and the airy rose bush at the left has become a flat disc of leaves on a rod
-4. At the left stand three identical young conifers and an extra cone where the photograph has a pergola thick with climbers
-5. The curved pavilion's slates are a smeared, repeated print with a pale slab behind the middle gable, its row of dark slots is blank, and the second lamp should be a single post with one round head
-6. The crowns of the great urns read as melted lumps, and the long wall is blotchy without joints or openings
-7. The wine tower's panes are opaque white or black cards, and a flag hangs before its tall windows
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 laurel | fail | fail | pointed folded leaves, too broad |
-| 02 foot and bed | fail | fail | bare white path |
-| 03 lamp | fail | fail | facets on globe and shade |
-| 04 Sèvres and bridge | fail | fail | urn crowns melted |
-| 05 curved pavilion | fail | fail | smeared slates |
-| 06 wine tower | fail | fail | opaque panes |
-| 07 roses and pavilion | fail | fail | three identical conifers |
-| 08 kerb and road | fail | fail | straight cut in the grass |
-
-**Next:** The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
-
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -386,6 +352,52 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 6. ENTRÉE is in heavy black modern type, the paving is large high-contrast herringbone, and the bank of leaves before the hedge is too low and sparse.
 
 **Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
+
+## A45582
+
+**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
+| Outline score |  |
+
+**south esplanade 268a08c2, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
+2. A bare white path cuts behind and right of the laurel, and the grass stops in a ruler-straight cut; the photograph has unbroken planting and verge
+3. The geraniums are too many, too red and evenly scattered; pale leaves dominate in the photograph, and the airy rose bush at the left has become a flat disc of leaves on a rod
+4. At the left stand three identical young conifers and an extra cone where the photograph has a pergola thick with climbers
+5. The curved pavilion's slates are a smeared, repeated print with a pale slab behind the middle gable, its row of dark slots is blank, and the second lamp should be a single post with one round head
+6. The crowns of the great urns read as melted lumps, and the long wall is blotchy without joints or openings
+7. The wine tower's panes are opaque white or black cards, and a flag hangs before its tall windows
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 laurel | fail | fail | pointed folded leaves, too broad |
+| 02 foot and bed | fail | fail | bare white path |
+| 03 lamp | fail | fail | facets on globe and shade |
+| 04 Sèvres and bridge | fail | fail | urn crowns melted |
+| 05 curved pavilion | fail | fail | smeared slates |
+| 06 wine tower | fail | fail | opaque panes |
+| 07 roses and pavilion | fail | fail | three identical conifers |
+| 08 kerb and road | fail | fail | straight cut in the grass |
+
+**release 28, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The laurel's leaves grew larger and spikier than in 27, like folded paper; the photograph's are small, blunt and dense
+2. A blank grey board stands behind the laurel, beside the roses
+3. The road is a pale, noisy sheet without wheel tracks, and the kerb dissolves into it
+4. A bare pale path cuts through the bed, which runs on in the photograph
+5. The figures on the arches and the Sèvres vases are soft lumps
+6. The curved pavilion is flat grey with slates like printed dashes, and its second lamp has two arms instead of one
+7. The lamp's globe has facets and its hood is smooth plastic
+
+**Next:** The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
 
 ## A45415
 

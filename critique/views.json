@@ -21659,6 +21659,31 @@
       "worst": "straight cut in the grass"
      }
     ]
+   },
+   {
+    "release": "release-28",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The laurel's leaves grew larger and spikier than in 27, like folded paper; the photograph's are small, blunt and dense",
+     "A blank grey board stands behind the laurel, beside the roses",
+     "The road is a pale, noisy sheet without wheel tracks, and the kerb dissolves into it",
+     "A bare pale path cuts through the bed, which runs on in the photograph",
+     "The figures on the arches and the Sèvres vases are soft lumps",
+     "The curved pavilion is flat grey with slates like printed dashes, and its second lamp has two arms instead of one",
+     "The lamp's globe has facets and its hood is smooth plastic"
+    ],
+    "holds": "The dark pergola with its chequered posts stands in view, and the caps of the wine tower are round on a drum"
    }
   ],
   "pictures": []
