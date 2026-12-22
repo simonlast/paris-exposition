@@ -1,5 +1,7 @@
 # Reconstruction log
 
+**New entries go in [log](log/README.md), one short note per piece of work.** This file covers the work up to 21 December 2026, with two later sections at the end.
+
 ## Pont Alexandre III · review of 01073e0
 
 The street was convincing at thumbnail size. Approaching the glass exposed several failures.

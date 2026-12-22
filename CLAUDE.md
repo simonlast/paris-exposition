@@ -1,0 +1,35 @@
+# Paris 1925
+
+A walkable reconstruction of the 1925 Paris exposition in Three.js. The goal is that it looks real, not like a 3D model, at a steady 30 frames per second on an M5 Mac.
+
+Read these before you start. They are short.
+
+1. [How we work](docs/README.md): the steps for every piece of work, who owns what, and what Simon keeps noticing.
+2. [Expert areas](crafts/README.md), if you make a statue, carving, painting, garment, shop display, tree or garden. Use the best method there.
+3. [The page for the place](docs/README.md#places) you are changing. It lists settled positions, traps and what is open.
+4. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
+
+## Rules
+
+- Work from the 1925 photographs. Find the plate that shows the thing, put it beside your render, and name what still differs. Mark anything you could not see as inferred.
+- Look at your own render before you hand it over, close up and from more than one side.
+- No invented art. Paintings, patterns and figures come from the photographs or from surviving pieces. No AI upscaling that invents detail.
+- No people in the scene. Statues, furniture and plants are fine.
+- Keep the interface minimal. Do not add buttons, labels, captions or instructions.
+- Bring a short note in [log](log/README.md) with every branch that changes `src` or `public`, and update the page you worked from.
+- Simon never has to test, approve or run anything. Check your own work, hand it over and move on.
+- This repository is public. Leave out anything personal, and do not publish [link-only sources](research/sources/README.md).
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `npm run dev` | The scene on a local server |
+| `npm test`, `npx tsc --noEmit` | Unit tests and types |
+| `npm run check:assets` | Baked files, sources, expert areas and the log |
+| `npm run check:quick` | Every control of the interface, without drawing the scene |
+| `npm run perf:check` | Estimated frame time against main, no GPU needed ([guide](PERF.md)) |
+| `npm run shelter` | Rebake sky light after changing static geometry |
+| `npm run sources` | Rebuild the source list and thumbnails |
+
+`node tools/matchScore.mjs A45530 --size=1400` draws one photo comparison to `.test/match-scores`. In a cloud container set `CHROME=/opt/pw-browsers/chromium`.
