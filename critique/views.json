@@ -3695,7 +3695,7 @@
  "CNAM-II-23": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.",
   "simon": [],
   "verdicts": [
    {
@@ -3708,6 +3708,61 @@
      "Foreground and light: the photograph has a paved edge, a kerb, cobbles and curving tram rails, with strong shade on the left pier. The scene has one continuous sheet of gravel and flat, nearly shadeless walls."
     ],
     "holds": "The camera, big pedestal, flanking piers and two clipped trees line up well."
+   },
+   {
+    "release": "release-21",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.",
+     "The figure has no face, no fingers and no feet, and its dress is a ribbed tube. The photograph shows a modelled face with close-set hair, open hands with palms out, one leg advanced under a clinging dress and a free edge of drapery.",
+     "The road is blank asphalt. The photograph shows small worn setts crossed by curving rails, and a broad pale pavement with a low, worn kerb.",
+     "The inscription on the block is ten rows of blank rectangles. The photograph shows dense lines of small characters that fill the triangle to its point, beside a bright raised diagonal.",
+     "The relief on the block is loose spikes on a flat ground, where the photograph has broad, connected facets cut into the stone.",
+     "The clipped trees are identical balls of large leaf chips on straight dowels; the photograph shows fine, uneven foliage on thin, slightly crooked stems in dark boxes."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 figure",
+      "real": false,
+      "true": false,
+      "worst": "Blank head, stumps for hands"
+     },
+     {
+      "name": "02 block relief lettering",
+      "real": false,
+      "true": false,
+      "worst": "Blank rectangles for the inscription"
+     },
+     {
+      "name": "03 climber behind",
+      "real": false,
+      "true": false,
+      "worst": "One floating sprig for a dense mass"
+     },
+     {
+      "name": "04 clipped trees in boxes",
+      "real": false,
+      "true": false,
+      "worst": "Identical balls on dowels"
+     },
+     {
+      "name": "05 paving and setts",
+      "real": false,
+      "true": false,
+      "worst": "Blank asphalt, no rails"
+     }
+    ]
    }
   ],
   "pictures": [

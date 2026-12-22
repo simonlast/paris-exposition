@@ -171,6 +171,42 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
+## CNAM-II-23
+
+**Porte de la Concorde · Statue of welcome** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-23/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-23/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-II-23/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-II-23/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 43 | 43 | 43 | 7 | 7 | 7 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Behind the statue: the photograph has a large dark tree that sets off the figure and hides most of the tower behind. The scene has no tree, only pale sky and two fully exposed towers, so the statue loses its contrast.
+2. The statue: the photograph shows slim, polished metal with a clear face, open hands, clinging drapery and bright highlights. The scene is a matt beige dummy with a blank face, stumps for hands and a coarsely fluted skirt.
+3. Foreground and light: the photograph has a paved edge, a kerb, cobbles and curving tram rails, with strong shade on the left pier. The scene has one continuous sheet of gravel and flat, nearly shadeless walls.
+
+**release 21, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 3
+
+1. The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.
+2. The figure has no face, no fingers and no feet, and its dress is a ribbed tube. The photograph shows a modelled face with close-set hair, open hands with palms out, one leg advanced under a clinging dress and a free edge of drapery.
+3. The road is blank asphalt. The photograph shows small worn setts crossed by curving rails, and a broad pale pavement with a low, worn kerb.
+4. The inscription on the block is ten rows of blank rectangles. The photograph shows dense lines of small characters that fill the triangle to its point, beside a bright raised diagonal.
+5. The relief on the block is loose spikes on a flat ground, where the photograph has broad, connected facets cut into the stone.
+6. The clipped trees are identical balls of large leaf chips on straight dowels; the photograph shows fine, uneven foliage on thin, slightly crooked stems in dark boxes.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 figure | fail | fail | Blank head, stumps for hands |
+| 02 block relief lettering | fail | fail | Blank rectangles for the inscription |
+| 03 climber behind | fail | fail | One floating sprig for a dense mass |
+| 04 clipped trees in boxes | fail | fail | Identical balls on dowels |
+| 05 paving and setts | fail | fail | Blank asphalt, no rails |
+
+**Next:** The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5
@@ -346,21 +382,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 | Tub tree | fail | fail | square cards |
 
 **Next:** Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
-
-## CNAM-II-23
-
-**Porte de la Concorde · Statue of welcome** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-23/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-23/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-II-23/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-II-23/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 | 43 | 43 | 43 | 7 | 7 | 7 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Behind the statue: the photograph has a large dark tree that sets off the figure and hides most of the tower behind. The scene has no tree, only pale sky and two fully exposed towers, so the statue loses its contrast.
-2. The statue: the photograph shows slim, polished metal with a clear face, open hands, clinging drapery and bright highlights. The scene is a matt beige dummy with a blank face, stumps for hands and a coarsely fluted skirt.
-3. Foreground and light: the photograph has a paved edge, a kerb, cobbles and curving tram rails, with strong shade on the left pier. The scene has one continuous sheet of gravel and flat, nearly shadeless walls.
 
 ## A45401S
 

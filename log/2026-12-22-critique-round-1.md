@@ -301,3 +301,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45526, Sweden's portico and urn                     | release 21            | first critique  |               |                | 3: chestnuts missing, waxy sculpture, bald bush                              |
 | A47114, Porte Université-Constantine                 | d67d602f              | first critique  |               |                | 3: leaves over tower and METRO sign, flat obelisks                           |
 | A46205, the horticulture pavilion                    | d67d602f              | first critique  |               |                | 3: asphalt for gravel, melted carving, stepped shadow                        |
+| CNAM-II-23, the statue of welcome                    | release 21            | first critique  |               |                | 3: climber missing, faceless figure, blank inscription                       |
