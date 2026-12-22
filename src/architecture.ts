@@ -191,7 +191,7 @@ function pavilion(p: Place) {
   if (kind === 'petit') {
     const { x, z, width: across, height: up } = petitRoof
     const axis = x - p.x
-    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
+    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, 0x99948a)
     relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x565656)
     relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x8f918e)
     return
