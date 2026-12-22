@@ -1,4 +1,4 @@
-import type * as T from 'three'
+import * as T from 'three'
 import type { FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
 import { city } from './city.ts'
@@ -14,6 +14,30 @@ import { petitPalais } from './petitPalais.ts'
 // Distant water seen from the middle of the bridge mirrors only this layer.
 export const skyline = 22
 
+// Each monument as one finished shape. The workshop may build them ahead of time.
+export const monuments = {
+  Invalides: [invalides],
+  'Grand Palais': [grandPalais],
+  'Petit Palais': [petitPalais],
+  'Invalides station': [station],
+  'Pavilion roofs': [plainRoofs],
+  'Left bank monuments': [leftBank],
+  'Right bank monuments': [concordeSquare, rightBank],
+  'West bridges': [westBridges],
+  'Eiffel Tower': [eiffel],
+  Horizon: [horizon],
+} satisfies Record<string, ((m: Mass) => void)[]>
+export type Monument = keyof typeof monuments
+export function raiseMonument(name: Monument) {
+  const m = new Mass()
+  for (const draw of monuments[name]) draw(m)
+  return m.shape()
+}
+const raised = new Map<Monument, T.BufferGeometry>()
+// These stand close enough to visitors for their shadows to be seen.
+const shading: Monument[] = ['Grand Palais', 'Petit Palais', 'Invalides station', 'Pavilion roofs']
+export const keepMonument = (name: Monument, shape: T.BufferGeometry) => raised.set(name, shape)
+
 // Everything beyond the exhibition that a visitor sees but cannot reach.
 // Views in one direction submit only the monuments that stand there.
 export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
@@ -23,22 +47,14 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   hills(scene)
   const near = massMaterial(),
     far = massMaterial('horizon', 0.00042)
-  const raise = (name: string, material: T.Material, ...draw: ((m: Mass) => void)[]) => {
-    const m = new Mass()
-    for (const f of draw) f(m)
-    return m.finish(scene, material, name)
+  for (const name of Object.keys(monuments) as Monument[]) {
+    const distant = name === 'Eiffel Tower' || name === 'Horizon'
+    const mesh = new T.Mesh(raised.get(name) ?? raiseMonument(name), distant ? far : near)
+    mesh.name = name
+    mesh.receiveShadow = true
+    mesh.castShadow = shading.includes(name)
+    scene.add(mesh)
   }
-  raise('Invalides', near, invalides)
-  const palais = raise('Grand Palais', near, grandPalais)
-  palais.castShadow = true
-  raise('Petit Palais', near, petitPalais).castShadow = true
-  raise('Invalides station', near, station).castShadow = true
-  raise('Pavilion roofs', near, plainRoofs).castShadow = true
-  raise('Left bank monuments', near, leftBank)
-  raise('Right bank monuments', near, concordeSquare, rightBank)
-  raise('West bridges', near, westBridges)
-  raise('Eiffel Tower', far, eiffel)
-  raise('Horizon', far, horizon)
   for (const mesh of scene.children.slice(first))
     if (mesh.layers.mask !== 1 << closeCity) mesh.layers.enable(skyline)
 }

@@ -258,13 +258,14 @@ const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
   italySin = Math.sin(italy.rot * rad)
 export const italySteps = {
-  front: 22.12,
-  axis: 4.74,
-  foot: 25.308,
-  tread: 0.292,
-  rise: 0.135,
-  count: 6,
-  half: 2.44,
+  // Metres from the middle of the plan to the front, then to the lowest riser.
+  front: 19.8,
+  foot: 22.54,
+  tread: 0.37,
+  rise: 0.15,
+  count: 5,
+  half: 3.25,
+  spread: 0.3,
 }
 
 // Entrance section in the rotated hall frame. The last three nosings meet
@@ -381,23 +382,14 @@ export function groundHeight(x: number, z: number) {
     if (u > 0 && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
-  if (x > -28 && x < -20 && z > -126 && z < -118) {
-    const { front, axis, foot, tread, rise, count, half } = italySteps
+  if (x > -28.5 && x < -22 && z > -131.5 && z < -121.5) {
+    const { foot, tread, rise, count, half, spread } = italySteps
     const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
-    const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin - axis)
-    // Ramp through the centres of the six steps. The edge falloffs
-    // are inside the masonry and outside the walking corridor.
+    const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin)
+    // Ramp through the centres of the five steps, which also turn the corners.
     return (
       rise *
-      Math.max(
-        0,
-        Math.min(
-          count,
-          (foot + tread / 2 - u) / tread,
-          (count * (half - side)) / 0.45,
-          (count * (u - front)) / 0.45,
-        ),
-      )
+      Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread, (half + spread / 2 - side) / spread))
     )
   }
   const u = frontSite.x - x,
@@ -471,14 +463,16 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   }
   if (p.ref === '83') {
     const u = (x - p.x) * c + (z - p.z) * s
-    const v = (z - p.z) * c - (x - p.x) * s
-    const { axis, front, half, foot } = italySteps
-    const side = Math.abs(v - axis)
+    const { front } = italySteps
+    // Hall, wing, porch, column pedestals and the low platform by the steps.
+    const on = (from: number, to: number, half: number) => u > from - pad && u < to + pad && dz < half + pad
     return (
-      (u > -p.w / 2 - 0.71 - pad && u < 10.65 + pad && dz < p.d / 2 + 0.71 + pad) ||
-      (side < 8.27 + pad && u > 9.73 - pad && u < front + 0.56 + pad) ||
-      (side > 1.66 - pad && side < 3.28 + pad && u > front && u < 23.32 + pad) ||
-      (Math.abs(side - half) < pad && u > front && u < foot + pad)
+      on(front - 12.9, front - 0.3, 9.95) ||
+      on(front - 0.7, front + 0.42, 8.6) ||
+      on(front - 34.7, front - 12.4, 6.42) ||
+      on(front - 40.02, front - 34.6, 6.82) ||
+      (dz > 1.56 - pad && dz < 3.4 + pad && u > front && u < front + 0.98 + pad) ||
+      (dz > 3.2 - pad && dz < 7.75 + pad && u > front && u < front + 2.42 + pad)
     )
   }
   if (
@@ -937,7 +931,7 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 // wing. Give measured entrances a readable first view from a clear path.
 const entrances = new Map<Place, View>([
   [belgianSite, { x: 0, z: -102.1, y: walkingEye, yaw: 37, pitch: 11 }],
-  [italy, { x: 0, z: -124.67, y: walkingEye, yaw: -95.71, pitch: 17 }],
+  [italy, { x: 0, z: -129.32, y: walkingEye, yaw: -95.71, pitch: 17 }],
 ])
 export function approach(p: Place): View {
   const arrival = entrances.get(p)

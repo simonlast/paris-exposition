@@ -10,6 +10,7 @@ import { survey as plates } from './esplanadePlates.ts'
 import { survey as cours } from './coursSurvey.ts'
 import { survey as shops } from './shopSurvey.ts'
 import { survey as archive } from './archiveSurvey.ts'
+import { survey as italy } from './italy/survey.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -52,23 +53,7 @@ export const survey: (Match & { scope: string })[] = [
     stop: 0,
     scope: 'Portal and tower · the avenue remains approximate',
   },
-  {
-    id: 'A45525',
-    name: 'Italy',
-    ref: '83',
-    stop: 0,
-    x: 11.2582,
-    z: -139,
-    y: 1.62,
-    eye: 1.6525,
-    yaw: -118.988,
-    pitch: -0.27463,
-    roll: 0.27474,
-    fov: 38.01064,
-    shift: 0.28757,
-    aspect: 2560 / 1900,
-    scope: 'Portico corners · estimated from one façade',
-  },
+  ...italy,
   ...south,
   ...esplanade,
   ...esplanade2,
