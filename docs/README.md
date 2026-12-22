@@ -10,7 +10,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push and tell the release thread. It combines branches, bakes the light once, publishes, and adds the release to the [record of every view](../critique/climb.md). Do not wait for it.
+7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Every push to an open pull request queues a browser check on a few hosted Macs, and that queue delays releases, so run your own checks here and group your pushes. The release thread combines branches, bakes the light once, runs the browser check once and publishes. If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
 ## What Simon keeps noticing
 
