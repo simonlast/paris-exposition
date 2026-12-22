@@ -133,7 +133,7 @@ function cast(left: boolean, crown: boolean, least: number) {
     front - z,
   ]
   // Little daylight reaches the bottom of a narrow cut.
-  const light = (z: number) => 1 - 0.6 * Math.min(1, z / deep)
+  const light = (z: number) => 1 - 0.3 * Math.min(1, z / deep)
   function face(points: [P, number, number?][]) {
     const v = points.map(([p, z]) => place(p, z))
     if (left) v.reverse()
@@ -215,8 +215,8 @@ function cast(left: boolean, crown: boolean, least: number) {
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
       face([
-        [ring[i], 0, 0.8],
-        [ring[j], 0, 0.8],
+        [ring[i], 0, 0.95],
+        [ring[j], 0, 0.95],
         [floor[j], z[j]],
         [floor[i], z[i]],
       ])
@@ -225,7 +225,7 @@ function cast(left: boolean, crown: boolean, least: number) {
     for (const t of ShapeUtils.triangulateShape(plan, [])) face(t.map((i) => [floor[i], z[i]]))
   }
   // The face, with a narrow arris down to each joint.
-  const inset = 0.7,
+  const inset = 0.4,
     foot = 100 - inset,
     head = crown ? top : inset
   const edge: P[] = [
@@ -242,21 +242,22 @@ function cast(left: boolean, crown: boolean, least: number) {
     inside.map((line) => line.map(([x, y]) => new Vector2(x, -y))),
   ))
     face(t.map((i) => [all[i], 0, 1]))
-  const seam = 0.012
+  // The joints are pointed flush: hardly a line in A47967S, a fine grey one in A47096S.
+  const seam = 0.003
   face([
-    [[0, foot], 0, 0.8],
-    [[0, 100], seam, 0.62],
-    [[100, 100], seam, 0.62],
-    [[100 - inset, foot], 0, 0.8],
+    [[0, foot], 0, 0.95],
+    [[0, 100], seam, 0.86],
+    [[100, 100], seam, 0.86],
+    [[100 - inset, foot], 0, 0.95],
   ])
   // prettier-ignore
-  face([[[100 - inset, foot], 0, 0.8], [[100, 100], seam, 0.62], [[100, top], seam, 0.62], [[100 - inset, head], 0, 0.8]])
+  face([[[100 - inset, foot], 0, 0.95], [[100, 100], seam, 0.86], [[100, top], seam, 0.86], [[100 - inset, head], 0, 0.95]])
   if (!crown)
     face([
-      [[100 - inset, head], 0, 0.8],
-      [[100, 0], seam, 0.62],
-      [[0, 0], seam, 0.62],
-      [[0, head], 0, 0.8],
+      [[100 - inset, head], 0, 0.95],
+      [[100, 0], seam, 0.86],
+      [[0, 0], seam, 0.86],
+      [[0, head], 0, 0.95],
     ])
 
   const flat = at.length / 3

@@ -2,11 +2,14 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
-import { outerClearing, outerTrees } from './outer/plan.ts'
+import { court } from './south/gardenSites.ts'
+import { jouetClearing, jouetTrees } from './jouet/plan.ts'
+import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { cone, flowerBed, lawn } from './gardens.ts'
-import { quayGarden, quayGrove, steps, westSection, westStations, westTerrace } from './quayGarden.ts'
+import { avenueBeds } from './flowerBeds.ts'
+import { flowerBed, lawn } from './gardens.ts'
+import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -39,6 +42,7 @@ import {
   trim,
   rnd,
   pick,
+  placement,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
 import {
@@ -51,7 +55,7 @@ import {
   farBank,
   farWest,
   westApron,
-  walkable,
+  clearGround,
 } from './model'
 import { lamp } from './bridge'
 import { mallKerbs } from './ground/layout.ts'
@@ -59,7 +63,8 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
+const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
+const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
   x: number,
@@ -212,8 +217,8 @@ function southwestLanding() {
       const p: number[] = [],
         indices: number[] = []
       let stride = 0
-      for (const x of westStations) {
-        const row = westSection(x)
+      for (const x of gradeRuns) {
+        const row = gradeRow(x)
         const n = row.length
         stride = 3 * n
         for (const [i, [z, y]] of row.entries()) {
@@ -314,15 +319,26 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        groundBox(
-          (southTurn - landWest) / 2,
-          -10,
-          601 + depth / 2,
-          landWest + southTurn,
-          10,
-          1202 - depth,
-          bankTones,
-        )
+        // The slab stops round the Collectionneur's sunken garden. The hole is square
+        // to the river, so four strips square to the garden close its corners.
+        const garden = new T.Vector3(court.x, 0, court.z).applyMatrix4(placement().invert()),
+          turn = 5.71059 * (Math.PI / 180),
+          cut = court.half * (Math.cos(turn) + Math.sin(turn))
+        const slab = (x0: number, x1: number, z0: number, z1: number) =>
+          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+        slab(-landWest, southTurn, depth, garden.z - cut)
+        slab(-landWest, southTurn, garden.z + cut, 1202)
+        slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
+        slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+        const { half } = court,
+          reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+          wide = reach - half
+        group(garden.x, 0, garden.z, 5.71059, () => {
+          for (const s of both) {
+            groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
+            groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+          }
+        })
         groundBox(
           (southTurn + landEast) / 2,
           -10,
@@ -526,10 +542,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
-      // Between the kerb, 10 m from the axis on Plumet's plan, and the
-      // gallery fronts. A47957S.
-      bed(11.9 * s, z, 1.5, 19, 'scarlet')
-      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
+      // These narrow beds gave way to those in flowerBeds.ts. Keep their draws.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet', false)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
@@ -537,7 +551,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The previous trees stood over the landings. Keep the other
         // planted positions on the same deterministic sequence.
         for (let i = 0; i < 117; i++) rnd()
-      } else if ((s > 0 && upstreamRow[x]) || walkable(x, z)) tree(x, z, 8 + rnd() * 4)
+      } else if ((s > 0 && upstreamRow[x]) || clearGround(x, z)) tree(x, z, 8 + rnd() * 4)
     }
     for (let x = -217; x < 318; x += 9) {
       if (Math.abs(x) < 29) continue
@@ -561,10 +575,18 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   concorde()
   forecourtGarden()
   coursBeds()
+  // Behind the kerbstones of the carriageway in ground/layout.ts.
+  avenueBeds({ west: -10.36, east: 10.66 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [
+    ...coursTrees(),
+    ...forecourtTrees(),
+    ...esplanadeTrees(),
+    ...outerTrees,
+    ...jouetTrees,
+  ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]

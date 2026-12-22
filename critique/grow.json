@@ -6,13 +6,6 @@
  },
  "photos": [
   {
-   "id": "A46172S",
-   "score": 94,
-   "guess": "Solved: x -4.75, z 521.69, eye 2.33, yaw 196.59, pitch 0.26, roll -1.48, fov 30.84, shift 0.023, near 6 (median miss 1.3%). It stands inside a wall of ours, 4 m wide, that the photograph does not have. Open that wall first",
-   "why": "The covered walk along the court. Its direction conflicts with located A46166S, see the spire",
-   "owner": "South esplanade"
-  },
-  {
    "id": "pc-esplanade-night",
    "score": 92,
    "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
@@ -31,20 +24,6 @@
    "score": 92,
    "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
    "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A47172",
-   "score": 90,
-   "guess": "x -12, z 548, looking north-east to east (yaw 65). Fair: a wine tower shows over the wall at upper left",
-   "why": "East wall of the court with the car and sports paintings. The tower fixes which wall is which",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A47114",
-   "score": 90,
-   "guess": "x 165, z 297, looking west (yaw 270). Fair: the north-east wine tower stands behind the gate",
-   "why": "New place: the Constantine gate with its two tall pylons, on the east edge of the site",
    "owner": "South esplanade"
   },
   {
@@ -153,13 +132,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45591S",
-   "score": 83,
-   "guess": "x -18, z 150, looking south (yaw 177). Fair: Goldscheider ahead, far south-east wine tower over the urns, shafts at right",
-   "why": "Lambert's western garden looking south. Goldscheider looks smaller here than our plan makes it",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A47976",
    "score": 82,
    "guess": "x -56, z 262, looking east (yaw 86). Fair: diamond pavilion at the right edge, La Maîtrise at left, urns end on",
@@ -188,16 +160,9 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A45504S",
-   "score": 80,
-   "guess": "x -11, z 455, looking north (yaw 353). Good: Sue et Mare dome, Lyon lantern and north-west tower in line",
-   "why": "The avenue from its south end. The lineup of dome, lantern and tower tests three positions at once",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47981S",
    "score": 80,
-   "guess": "x -38, z 296, looking east (yaw 78). Fair: east wine tower at right, Sèvres at left, Janniot group close at right",
+   "guess": "x -35.27, z 305.18, eye 0.81, yaw 70.42, pitch -1.43, roll -0.50, fov 32.52, shift 0.235 (0.4% on the tower, 0.6% with basin and urns at their places on the air photograph). A hedge of our Collectionneur garden stands around the camera, and our basin and statue group are misplaced. Open it when both are corrected",
    "why": "Across the avenue to the wine tower, with the basin and the No. 38 dome",
    "owner": "South esplanade"
   },
@@ -216,16 +181,9 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A45488",
-   "score": 79,
-   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
-   "why": "The lane behind Lyon, looking the other way from A45489",
-   "owner": "South esplanade"
-  },
-  {
    "id": "pc-primavera",
    "score": 79,
-   "guess": "x -20, z 90, looking south-west (yaw 222). Fair: square on to the two planted pillars",
+   "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
    "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
    "owner": "Gardens by the bridge"
   },
@@ -235,6 +193,13 @@
    "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
    "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
    "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A45488",
+   "score": 79,
+   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
+   "why": "The lane behind Lyon, looking the other way from A45489. Solved at x -35.55, z 337.42 in d26705e0, but that now lies in the sunken garden's low wall: settle which is right first",
+   "owner": "South esplanade"
   },
   {
    "id": "A46160",
@@ -249,13 +214,6 @@
    "guess": "x -66, z 63, looking east-north-east (yaw 60), from above. Rough: hull runs towards the bridge arch, water at right",
    "why": "The barge with the blue flower hull. The located barge view shows a different hull",
    "owner": "River and city"
-  },
-  {
-   "id": "A45676S",
-   "score": 78,
-   "guess": "x -135, z 118, looking west (yaw -90). Rough: the title puts it where the rue Fabert meets the quai d'Orsay; aerial ign-D-117_0035 seems to show the toy village there",
-   "why": "Entrance of the toy village, a whole area with no located photograph and no entry in the building list",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "A47066",
@@ -377,13 +335,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A73233X",
-   "score": 70,
-   "guess": "x -150, z 600, looking east (yaw 90). Rough: only the title, which itself has a question mark, gives the place",
-   "why": "Front of a gate with two towers, missing from the building list",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "A46130S",
    "score": 68,
    "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
@@ -391,25 +342,11 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A47197S",
-   "score": 68,
-   "guess": "x -170, z 125, looking west (yaw -90). Rough: inside the toy village, past the arch; direction is a guess",
-   "why": "Clear view down the main path of the toy village, with lamp, mill and stalls",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "A47098",
    "score": 66,
    "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
    "why": "Place Clichy gallery looking the other way, with the seated statue",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A47249S",
-   "score": 66,
-   "guess": "x -145, z 365, looking east (yaw 90). Rough: the title gives the corner of rue Saint-Dominique and rue Fabert; the street line is an estimate",
-   "why": "The arched mosaic gate on the west side, missing from the building list",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "CNAM-II-8",
@@ -710,14 +647,6 @@
    "why": "near-copy of A46175S"
   },
   {
-   "id": "A47171",
-   "why": "near-copy of A46175S"
-  },
-  {
-   "id": "A47125S",
-   "why": "near-copy of A47123S"
-  },
-  {
    "id": "A47173",
    "why": "near-copy of A47123S"
   },
@@ -858,10 +787,6 @@
    "why": "near-copy of A45568S"
   },
   {
-   "id": "A45499S",
-   "why": "near-copy of A45568S"
-  },
-  {
    "id": "A45573S",
    "why": "near-copy of A45572S"
   },
@@ -932,10 +857,6 @@
   {
    "id": "A47216S",
    "why": "near-copy of A47217S"
-  },
-  {
-   "id": "A45626S",
-   "why": "near-copy of A45625S"
   },
   {
    "id": "A45627S",
@@ -1222,10 +1143,6 @@
    "why": "near-copy of A46338S"
   },
   {
-   "id": "pc-gate-above",
-   "why": "near-copy of 696"
-  },
-  {
    "id": "A47243S",
    "why": "near-copy of A47242S"
   },
@@ -1262,20 +1179,8 @@
    "why": "near-copy of A47211S"
   },
   {
-   "id": "A45675S",
-   "why": "near-copy of A45676S"
-  },
-  {
-   "id": "A47196S",
-   "why": "near-copy of A47197S"
-  },
-  {
    "id": "A73779XS",
    "why": "near-copy of A47249S"
-  },
-  {
-   "id": "A45673S",
-   "why": "near-copy of A45674S"
   },
   {
    "id": "A47959S",
@@ -1308,30 +1213,6 @@
   {
    "id": "A45617",
    "why": "near-copy of A47997S"
-  },
-  {
-   "id": "A48046S",
-   "why": "near-copy of A48047S"
-  },
-  {
-   "id": "A47198S",
-   "why": "near-copy of A47199S"
-  },
-  {
-   "id": "A47245S",
-   "why": "near-copy of A47246S"
-  },
-  {
-   "id": "A47225S",
-   "why": "near-copy of A47224S"
-  },
-  {
-   "id": "A47187S",
-   "why": "near-copy of A47186S"
-  },
-  {
-   "id": "A47189S",
-   "why": "near-copy of A47188S"
   },
   {
    "id": "A45564S",
@@ -1548,6 +1429,34 @@
   {
    "id": "ign-A-144_0032",
    "why": "near-copy of ign-A-144_0048"
+  },
+  {
+   "id": "A45676S",
+   "why": "near-copy of A45675S"
+  },
+  {
+   "id": "A47197S",
+   "why": "near-copy of A47196S"
+  },
+  {
+   "id": "A47199S",
+   "why": "near-copy of A47198S"
+  },
+  {
+   "id": "A47246S",
+   "why": "near-copy of A47245S"
+  },
+  {
+   "id": "A47189S",
+   "why": "near-copy of A47188S"
+  },
+  {
+   "id": "A47187S",
+   "why": "near-copy of A47186S"
+  },
+  {
+   "id": "A47225S",
+   "why": "near-copy of A47224S"
   }
  ]
 }

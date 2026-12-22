@@ -23,8 +23,8 @@ export const gallery = {
   porch: 45.36,
   porches: [165.4, 177.4],
   edge: 44.42,
-  // The paving runs on to the river road, level with the gallery. A45571X.
-  back: 53,
+  // The paving runs on to the arcade, level with this gallery. A45571X, A47098.
+  back: 52,
   tread: 0.385,
   rise: 0.125,
   count: 6,
@@ -59,13 +59,11 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   const g = gallery
   if (z < g.north - pad || z > g.south + pad) return false
   const span = g.tread * g.count
-  if (x < g.edge - span - pad || x > g.back + span + pad) return false
+  if (x < g.edge - span - pad || x > g.back) return false
   // Inclined turf on either side of the steps, then the flower edges.
   if (x < g.west - 0.2 + pad && Math.abs(z - g.entry) > g.half - pad) return true
   if (x > g.east - 0.59 - pad && x < g.east + 0.72 + pad && Math.abs(z - g.exit) > g.half - pad)
     return true
-  // A low wall closes either end of the platform beyond the pavilions.
-  if (x > bows[0].x + width && Math.min(z - g.north, g.south - z) < 0.2 + pad) return true
   if (x > g.west - 0.2 - pad && x < g.east + 0.2 + pad)
     for (const pier of g.piers)
       if (
@@ -81,8 +79,6 @@ export const figure = { x: 47.6, z: 173.1 }
 export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0
-  return Math.max(
-    0,
-    level + (Math.min(0, x - g.edge + 0.5 * g.tread, g.back - x + 0.5 * g.tread) * g.rise) / g.tread,
-  )
+  if (x > g.back) return 0
+  return Math.max(0, level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread)
 }

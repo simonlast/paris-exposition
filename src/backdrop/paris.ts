@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
+import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
@@ -37,8 +38,11 @@ let loaded: City | undefined
 // The offline sky and geometry tools run without the city.
 export const surveyed = () => loaded
 
+// Without its city the fair still stands, so a failure here is only reported.
+export const loadCity = () => readSurvey().catch((e) => console.error('No city:', e))
+
 // A worker reads the survey and raises the houses while other assets load.
-export async function loadCity() {
+async function readSurvey() {
   const worker = new Worker(new URL('./paris.worker.ts', import.meta.url), { type: 'module' })
   const built = new Promise<Built>((done, fail) => {
     worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
@@ -55,6 +59,7 @@ export async function loadCity() {
   worker.terminate()
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
+  groundPicture.value = picture
   loaded = { ...city, picture, kerbs, outskirts }
 }
 

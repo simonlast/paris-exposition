@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { grassPlot } from '../gardens.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 
 // Marcel Bernard's café-restaurant Halte-relais, from Cnum plate II-51 and the
@@ -539,8 +540,20 @@ function groundFloor(f: Form) {
   f.use('stone', 0xb8ae9b)
   f.box(L / 2, 0, -D / 2, L, 0.06, D)
   f.use('plaster', white)
-  f.box(L - 0.15, 0, -D / 2, 0.3, soffit, D)
-  f.box(L / 2, 0, -D + 0.15, L, soffit, 0.3)
+  f.box(L - 0.15, 0, -D / 2 + 1.45, 0.3, soffit, D - 2.9)
+  // Towards the garden the ground floor stands back under the overhang, as
+  // the photograph from the terrace of L'Esprit Nouveau shows it: a dark wall
+  // with one row of lights, and room for tables in its shade.
+  const recess = -D + 2.9
+  f.use('stone', 0x4a332b)
+  f.box(L / 2, 0, recess + 0.15, L, soffit, 0.3)
+  f.at(L / 2, 0, recess, 180, () => {
+    for (let i = 0; i < 6; i++) glazed(f, [-7.6 + i * 2.5, 2.05, -5.7 + i * 2.5, 2.8], 2, 1, 0.03)
+    f.use('wood', 0x3b2a22)
+    for (let i = 0; i < 7; i++) f.box(-8.9 + i * 2.5, 0, 0.03, 0.1, soffit, 0.05)
+  })
+  for (const x of [0.4, 6.4, 12.4, L - 0.25]) f.box(x, 0, -D + 0.3, 0.2, soffit, 0.2)
+  f.use('plaster', white)
   f.use('plaster', 0xcfc6b3)
   f.quad([0, soffit, -D], [L, soffit, -D], [L, soffit, 0], [0, soffit, 0])
 }
@@ -1042,6 +1055,9 @@ function tallPart(f: Form) {
   side(90, tall, -D / 2, D)
   side(-90, L, -D / 2, D)
   side(180, (tall + L) / 2, -D, L - tall)
+  f.at((tall + L) / 2, 0, -D - 0.02, 180, () =>
+    f.slab(rect(-(L - tall) / 2 + 0.5, 7.9, (L - tall) / 2, top - 0.2), 0, 0.02),
+  )
   f.use('plaster', white)
   f.box((tall + L) / 2, top - 0.2, -D / 2, L - tall + 0.2, 0.22, D + 0.2, 0.012)
   f.use('wood', white)
@@ -1067,6 +1083,7 @@ function tallPart(f: Form) {
     lattice(L - tall, 7.96, 11.7, [window[0] - tall, window[1], window[2] - tall, window[3]]),
   )
   f.at(tall, 0, -D, 90, () => lattice(D, 9.5, 11.7))
+  f.at(L - 0.7, 0, -D, 180, () => lattice(L - tall - 0.7, 7.96, 11.7))
   for (let k = 0; k < 5; k++)
     climber(f, tall + 0.5 + k * 1.75 + (k % 2) * 0.4, 0.14, 7.5, 8.6 + 1.7 * f.random(), 170)
   // Shell of the two storeys below, seen from the back and the aerial view.
@@ -1077,19 +1094,43 @@ function tallPart(f: Form) {
       rect(1.2, 5, 2.6, 6.6),
     ]),
   )
-  f.at(L / 2, 0, -D, 180, () =>
+  // The side towards L'Esprit Nouveau, by rays through the photograph taken
+  // from its hanging garden. The lattice stops 0.7 m short of the corner.
+  f.at(L / 2, 0, -D, 180, () => {
+    const at = (t: number) => t - L / 2
+    const lights = [1.1, 4.85, 8.6, 12.35].map((t) => [at(t), 5.42, at(t + 2.3), 6.56])
+    f.use('plaster', white)
     f.slab(
-      rect(-L / 2, soffit, L / 2, roof),
+      rect(at(0), 3.36, at(L), roof),
       -0.3,
       0.3,
-      [-7, -3.6, 0, 3.6, 7].map((x) => rect(x - 0.65, 5, x + 0.65, 6.6)),
-    ),
-  )
+      lights.map(([l, b, r, t]) => rect(l, b, r, t)),
+    )
+    for (const [l, b, r, t] of lights) {
+      f.use('plaster', white)
+      f.slab(rect(l - 0.1, b - 0.09, r + 0.1, t + 0.1), 0, 0.03, [rect(l, b, r, t)])
+      f.box((l + r) / 2, b - 0.18, 0.05, r - l + 0.34, 0.08, 0.16, 0.008)
+      f.use('wood', white)
+      for (const y of [b, t - 0.07]) f.box((l + r) / 2, y, -0.08, r - l, 0.07, 0.09)
+      for (const x of [l + 0.035, l + 0.62, r - 0.62, r - 0.035]) f.box(x, b, -0.08, 0.07, t - b, 0.09)
+      f.use('pane', 0x9aa8a4)
+      f.slab(rect(l, b, r, t), -0.1, 0)
+      f.use('wood', 0x4a443a)
+      f.quad(
+        [l - 0.4, b - 0.1, -0.8],
+        [r + 0.4, b - 0.1, -0.8],
+        [r + 0.4, t + 0.1, -0.8],
+        [l - 0.4, t + 0.1, -0.8],
+      )
+    }
+    // Dark string along the edge of the overhang, and the ledge of the lattice.
+    f.use('plaster', 0x3f2d27)
+    f.box(0, 3.22, 0.06, L + 0.5, 0.3, 0.44, 0.012)
+    f.use('plaster', cream)
+    f.box(at(3.9), 7.8, 0.05, 7.4, 0.12, 0.18, 0.01)
+  })
   f.at(L, 0, -D / 2, -90, () => {
     for (const x of [-1.9, 1.9]) glazed(f, [x - 0.7, 5, x + 0.7, 6.6], 2, 2, -0.12)
-  })
-  f.at(L / 2, 0, -D, 180, () => {
-    for (const x of [-7, -3.6, 0, 3.6, 7]) glazed(f, [x - 0.65, 5, x + 0.65, 6.6], 2, 2, -0.12)
   })
   f.use('wood', 0x5c4c3c)
   f.box(L / 2, floor - 0.02, -D / 2, L - 0.6, 0.04, D - 0.6)
@@ -1105,22 +1146,29 @@ export const bed: P[] = [
   [13.3, 15.31],
   [-8.66, 19.34],
 ]
+// The middle, where the grass is a hand higher than at the hoops.
+const heart: P = [0.4, 12.2]
+export function halteLawn() {
+  // How far out a point lies, from 0 in the middle to 1 at the outline.
+  const out = (x: number, z: number) =>
+    Math.max(
+      ...bed.map((a, k) => {
+        const b = bed[(k + 1) % 4]
+        const nx = b[1] - a[1],
+          nz = a[0] - b[0]
+        return (
+          ((x - heart[0]) * nx + (z - heart[1]) * nz) / ((a[0] - heart[0]) * nx + (a[1] - heart[1]) * nz)
+        )
+      }),
+    )
+  grassPlot('halte-lawn', bed, (x, z) => 0.055 + 0.1 * Math.max(0, 1 - out(x, z)))
+}
 function garden(f: Form) {
-  const c: P = [0.4, 12.2],
-    slices = 11
+  const c = heart
   const inset = (k: number, t: number): P => [
     c[0] + (bed[k][0] - c[0]) * t,
     c[1] + (bed[k][1] - c[1]) * t,
   ]
-  f.use('lawn', 0xffffff)
-  for (let i = 0; i < slices; i++) {
-    const y = 0.05 + (i / (slices - 1)) * 0.05
-    f.level(i / (slices - 1))
-    for (let k = 0; k < 4; k++) {
-      const [a, b] = [bed[k], bed[(k + 1) % 4]]
-      f.tri([c[0], y + 0.1, c[1]], [b[0], y, b[1]], [a[0], y, a[1]], undefined, [...c, ...b, ...a])
-    }
-  }
   f.use('stone', 0x59643a)
   for (let k = 0; k < 4; k++) {
     const [a, b] = [bed[k], bed[(k + 1) % 4]]

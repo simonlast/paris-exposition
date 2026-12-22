@@ -1,14 +1,15 @@
 import { backedPane, beam, both, box, drum, group, oval, relief } from './kit.ts'
 import {
-  gantCorners,
   gantGlass,
   gantHood,
-  gantPainting,
+  gantLip,
   gantPorch,
   gantProw,
+  gantRain,
   gantRoof,
   roofHeight,
 } from './gantFace.ts'
+import { bareDisplay, displayKey } from './gantDisplay.ts'
 import { gantTile, gantTileSize } from './gantTile.ts'
 import type { Place } from './model.ts'
 import { gantName, gantStair } from './signs/gant.ts'
@@ -22,13 +23,12 @@ const coffee = 0xefe9dc,
   plaster = 0xf3efe5,
   edge = 0xf7f3ea,
   plasterShade = 0xd8d2c5
-const ochre = 0xcdbb9a,
-  goldLeaf = 0xdcc798,
-  paint = 0x9a846e,
+const ochre = 0xcdbfa6,
+  sash = 0xb5aa95,
   dark = 0x2b2724,
   white = [0xf8f2e6, 0xf5efe2, 0xfaf5ea, 0xf6f0e4],
-  coping = 0xb7ab95,
-  bar = 0x6b6962
+  coping = 0xd0c5b1,
+  bar = 0x8f8b80
 
 // Pressed tiles from the plinth to the coping. Joints fall on the corners of
 // the building and on both edges of the garden door. `x` is a joint, and the
@@ -67,49 +67,69 @@ function caseFront(north: boolean) {
   box(0, 0, 0.264, 4.08, sill, 0.548, plaster)
   box(0, 0, 0.29, 4.123, 0.147, 0.556, plasterShade)
   for (const a of both) {
-    box(a * 1.761, sill, 0.268, 0.57, 5.1, 0.552, coffee)
+    box(a * 1.857, sill, 0.268, 0.378, 5.1, 0.552, coffee)
+    // The returns open towards the avenue. A47967S sees 1.7 m past the middle.
+    box(a * 1.593, sill, 0.33, 0.05, head - sill, 0.456, coffee, -a * 23.3)
     box(a * 2.025, 0.08, 0.224, 0.25, 5.81, 0.562, coffee, -a * 20)
   }
-  backedPane(0, sill, 0.117, 3, head - sill, 0.032, 0x574947)
-  for (const a of both) box(a * 1.461, sill, 0.147, 0.041, head - sill, 0.045, goldLeaf)
-  for (const y of [sill - 0.005, head - 0.032]) box(0, y, 0.148, 2.964, 0.04, 0.053, goldLeaf)
-  box(0, sill, 0.309, 3, 0.034, 0.502, edge)
-  box(0, head, 0.263, 3.12, 4.07, 0.549, coffee)
-  box(0, 3.664, 0.264, 4.065, 2.259, 0.57, coffee)
-  // Five groups of three shallow godrons. Preserve the coloured fields
+  const side = north ? 'north' : 'south'
+  relief(displayKey(side), () => bareDisplay(side), 0, 0, 0, 1, 1, 1, 0xffffff)
+  for (const a of both) box(a * 1.461, sill, 0.147, 0.041, head - sill, 0.045, sash)
+  for (const y of [sill - 0.005, head - 0.032]) box(0, y, 0.148, 2.964, 0.04, 0.053, sash)
+  box(0, sill, 0.309, 3.24, 0.034, 0.502, edge)
+  box(0, head, 0.263, 3.36, 1.784, 0.549, coffee)
+  // The top is hollow at the front for the carved panel.
+  box(0, 3.664, 0.249, 4.065, 2.196, 0.54, coffee)
+  // Five groups of three flat ribs with fine grooves, nearly flush. Summed
+  // along their height in A47967S the four grooves of a group show clearly.
   // and return the outer groups down the cheek of each display.
   for (let i = -2; i <= 2; i++) {
-    const foot = Math.abs(i) === 2 ? sill : head + 0.015
-    const x = i * 0.888
-    box(x, foot, 0.541, 0.427, 3.672 - foot, 0.012, ochre)
-    for (let j = -1; j <= 1; j++) box(x + j * 0.139, foot, 0.549, 0.111, 3.67 - foot, 0.048, coffee)
+    const last = Math.abs(i) === 2
+    const foot = last ? sill : head + 0.015
+    const x = last ? (i / 2) * 1.845 : i * 0.888,
+      pitch = last ? 0.115 : 0.139
+    box(x, foot, 0.541, 3.07 * pitch, 3.672 - foot, 0.012, plasterShade)
+    for (let j = -1; j <= 1; j++)
+      box(x + j * pitch, foot, 0.534, 0.88 * pitch, 3.67 - foot, 0.048, coffee)
   }
-  for (const [i, w] of [4.13, 3.18, 2.38, 1.62].entries()) {
-    const y = 5.89 + i * 0.168
-    box(0, y, 0.265, w, 0.178, 0.552, coffee)
-    box(0, y + 0.156, 0.278, w + 0.042, 0.023, 0.578, ochre)
+  // One flat wall whose outline climbs in three steps. A short coping covers
+  // only the open part of each. A47967S.
+  const steps = [
+    [2.04, 5.95],
+    [1.4, 6.27],
+    [0.82, 6.6],
+  ]
+  for (const [i, [half, top]] of steps.entries()) {
+    const below = steps[i - 1]?.[1]
+    if (below) box(0, below - 0.09, 0.264, 2 * half, top - below, 0.57, coffee)
+    const inner = steps[i + 1]?.[0]
+    if (!inner) box(0, top - 0.09, 0.278, 2 * half + 0.05, 0.09, 0.6, coping)
+    else
+      for (const a of both)
+        box((a * (inner + half + 0.025)) / 2, top - 0.09, 0.278, half + 0.025 - inner, 0.09, 0.6, coping)
   }
-  // Milk glass globes stand on the lower steps at the southern end. A47967S.
-  for (const [step, u] of [
-    [0, 1.82],
-    [1, 1.32],
-  ]) {
-    const y = 6.068 + 0.168 * step
-    drum(u, y, 0.33, 0.07, 0.03, ochre, 12)
-    oval(u, y + 0.165, 0.33, 0.31, 0.31, 0.31, 0xf6f2e8)
-  }
+  // Rain has run down from each coping. It stops above the carving.
+  for (const [k, x, top, wide, tall] of [
+    [1, 0, 6.51, 1.64, 0.65],
+    [2, -1.11, 6.18, 0.58, 0.32],
+    [3, 1.11, 6.18, 0.58, 0.32],
+    [4, -1.71, 5.86, 0.64, 1.1],
+    [5, 1.71, 5.86, 0.64, 1.1],
+  ])
+    relief(`gant-rain-${k}`, () => gantRain(wide, k), x, top - tall, 0.5503, 1, tall, 1, coffee)
+  // Milk glass globes stand on the two lower steps at either end, set back so
+  // that the wall hides part of the far ones.
+  for (const a of both)
+    for (const [y, u] of [
+      [5.95, 1.76],
+      [6.27, 1.14],
+    ]) {
+      drum(a * u, y, 0.2, 0.07, 0.03, ochre, 12)
+      oval(a * u, y + 0.165, 0.2, 0.31, 0.31, 0.31, 0xf6f2e8)
+    }
   inscribe('gant', gantName, 0, 3.846, 0.549, edge)
-  relief(
-    'gant-' + (north ? 'leap' : 'ridge'),
-    () => gantPainting(north),
-    0,
-    3.987,
-    0.554,
-    1,
-    1,
-    1,
-    paint,
-  )
+  const animals = north ? 'ridge' : 'leap'
+  relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, coffee)
 }
 
 function rear() {
@@ -123,17 +143,32 @@ function rear() {
     // Wall and coping run out to the prow and back.
     // Below the porch roof only the outer face shows.
     relief('gant-prow', gantProw(0, 0.97), a * 1.8, 4, 0, 1, 1, 1, plaster)
-    relief('gant-prow-' + a, gantProw(0, 3.53, a), a * 1.8, 0, 0, 1, 1, 1, plaster)
-    // It fills in behind the sloping shoulder.
-    relief('gant-shoulder-' + a, gantProw(0, 0.47, a, 0.46), a * 1.8, 3.53, 0, 1, 1, 1, plaster)
+    relief('gant-prow-' + a, gantProw(0, 3.6, a), a * 1.8, 0, 0, 1, 1, 1, plaster)
+    // It steps in behind the sloping shoulder, always inside the arch.
+    for (let i = 0; i < 4; i++) {
+      const top = 1.76 - ((i + 1) * 0.1 * 0.8) / 0.77
+      relief(
+        `gant-shoulder-${a}-${i}`,
+        gantProw(0, 0.1, a, 1.8 - top),
+        a * 1.8,
+        3.6 + i * 0.1,
+        0,
+        1,
+        1,
+        1,
+        plaster,
+      )
+    }
     relief('gant-prow-cap', gantProw(0.035, 0.1), a * 1.8, 4.97, 0, 1, 1, 1, coping)
   }
-  relief('gant-porch', gantPorch, 0, 0, 0, 1, 1, 1, edge)
+  relief('gant-porch', gantPorch, 0, 0, 0, 1, 1, 1, plaster)
+  relief('gant-lip', gantLip, 0, 0, 0.55, 1, 1, 1, edge)
   // The door stands open in September, with a cord across it. Its head is a
   // little below a joint of the tiles, and plain plaster lines the opening.
   box(0, 0.679, 0.006, 0.95, 2.79, 0.012, dark)
   for (const a of both) box(a * 0.455, 0.679, 0.02, 0.04, 2.83, 0.04, plaster)
-  box(0, 3.469, 0.02, 0.95, 0.045, 0.04, plaster)
+  // No figure shows over the door in A47096S.
+  box(0, 3.469, 0.016, 0.95, 0.6, 0.036, plaster)
   const sag = (x: number) => 1.6 + 0.09 * (x / 0.44) ** 2
   for (let i = -4; i < 4; i++) {
     const [x, u] = [i * 0.11, (i + 1) * 0.11]
@@ -187,7 +222,25 @@ function entrance() {
 export function gant(p: Place) {
   const west = p.w / 2,
     end = p.d / 2
-  box(0, 0, 0, p.w, p.h, p.d, plaster)
+  // The wall is hollow behind the four shop windows.
+  const room = { deep: 0.76, low: 0.835, high: 1.965, near: 0.893, far: 4.993 }
+  box(0, 0, 0, p.w, room.low, p.d, plaster)
+  box(0, room.high, 0, p.w, p.h - room.high, p.d, plaster)
+  box(0, room.low, 0, p.w - 2 * room.deep, room.high - room.low, p.d, plaster)
+  for (const a of both) {
+    const x = a * (west - room.deep / 2)
+    box(x, room.low, 0, room.deep, room.high - room.low, 2 * room.near, plaster)
+    for (const b of both)
+      box(
+        x,
+        room.low,
+        (b * (end + room.far)) / 2,
+        room.deep,
+        room.high - room.low,
+        end - room.far,
+        plaster,
+      )
+  }
   box(0, 0.006, 0, p.w + 0.065, 0.179, p.d + 0.065, plasterShade)
   // The coping passes over the tiles but not over the porch.
   box(0, 4.97, -0.1, p.w + 0.09, 0.1, p.d - 0.11, coping)
@@ -212,7 +265,6 @@ export function gant(p: Place) {
     // The jambs of the porch cut the third of these.
     tiles(-0.475, -3, 0, 7)
     tiles(0.475, 3, 0, 7)
-    tiles(-gantTileSize.w, 2, 6, 7)
   })
   group(0, 0, -end, 180, entrance)
 }
@@ -221,10 +273,10 @@ export function gant(p: Place) {
 // above the garden wall, about 55 cm apart, and give the height of the ridge.
 function roof(eaves: number) {
   const { x: X, z: Z, ridge } = gantRoof
-  relief('gant-glass', gantGlass, 0, eaves, 0, 1, 1, 1, 0xffffff)
+  relief('gant-glass', gantGlass, 0, eaves - gantRoof.sunk, 0, 1, 1, 1, 0xffffff)
   const strip = (x: number, z: number, u: number, v: number, w: number) => {
-    const y = (a: number, b: number) => eaves + roofHeight(a, b) + 0.016
-    beam(x, y(x, z), z, u, y(u, v), v, w, 0.03, bar)
+    const y = (a: number, b: number) => eaves - gantRoof.sunk + roofHeight(a, b) + 0.008
+    beam(x, y(x, z), z, u, y(u, v), v, w, 0.024, bar)
   }
   const step = 0.56
   for (const a of both) {
@@ -232,17 +284,17 @@ function roof(eaves: number) {
     for (let i = -6; i <= 6; i++) {
       const u = i * step,
         reach = (1 - Math.abs(u) / X) * (Z - ridge)
-      strip(u, a * Z, u, a * (Z - reach), 0.024)
+      strip(u, a * Z, u, a * (Z - reach), 0.016)
     }
     for (let i = -12; i <= 12; i++) {
       const v = i * step,
         reach = Math.min(1, (Z - Math.abs(v)) / (Z - ridge))
-      strip(a * X, v, a * X * (1 - reach), v, 0.024)
+      strip(a * X, v, a * X * (1 - reach), v, 0.016)
     }
-    for (const b of both) strip(a * X, b * Z, 0, b * ridge, 0.045)
+    for (const b of both) strip(a * X, b * Z, 0, b * ridge, 0.026)
     // One purlin halfway up.
-    strip(-X / 2, (a * (Z + ridge)) / 2, X / 2, (a * (Z + ridge)) / 2, 0.016)
-    strip((a * X) / 2, -(Z + ridge) / 2, (a * X) / 2, (Z + ridge) / 2, 0.016)
+    strip(-X / 2, (a * (Z + ridge)) / 2, X / 2, (a * (Z + ridge)) / 2, 0.01)
+    strip((a * X) / 2, -(Z + ridge) / 2, (a * X) / 2, (Z + ridge) / 2, 0.01)
   }
-  strip(0, -ridge, 0, ridge, 0.05)
+  strip(0, -ridge, 0, ridge, 0.03)
 }

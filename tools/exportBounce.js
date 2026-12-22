@@ -71,6 +71,8 @@ export async function exportScene() {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     if (!m.castShadow && !m.receiveShadow) return
+    // Cloth that lets the day through, such as the British cotton ceiling.
+    if (m.userData.sheer) return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
@@ -147,5 +149,11 @@ export async function exportScene() {
     leaves: leaves.subarray(0, k),
   }
   const { sun } = parisLight('walk')
-  return { triangles: k, white, unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)), leaves: leaves.reduce((a, b) => a + b, 0), sun: sun.toArray() }
+  return {
+    triangles: k,
+    white,
+    unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
+    leaves: leaves.reduce((a, b) => a + b, 0),
+    sun: sun.toArray(),
+  }
 }

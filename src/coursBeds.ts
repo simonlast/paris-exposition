@@ -4,8 +4,6 @@ import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
 import { within } from './kit.ts'
-import { hanging } from './outer/espritNouveau.ts'
-import { outerFrames } from './outer/frames.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
 // Orange scarlet, as the red grains of the autochromes render it.
@@ -18,38 +16,22 @@ const lean = (x: number, z: number) => new T.Vector3(x, 1, z).normalize()
 
 export function coursBeds() {
   const frames = coursFrames()
-  // A45691. The nearest pot is the fullest and no two are of a height.
-  within(frames.sweden, () =>
-    grow(
-      'leggy',
-      swedishPots.rows.map((z, i) => ({
-        x: swedishPots.x,
-        y: 0.06 - sweden.landing + swedishPots.soil,
-        z,
-        size: 0.98 + 0.22 * mixed(i),
-        height: [0.9, 0.95, 1.18, 1.1, 1.05, 0.8][i],
-        turn: 6.28 * mixed(i + 40),
-        tilt: lean(0.12 * (mixed(i + 9) - 0.5), 0.12 * (mixed(i + 19) - 0.5)),
-        colour: scarlet[i % 3],
-      })),
-    ),
-  )
-  // The hanging garden of L'Esprit Nouveau.
-  within(outerFrames["L'Esprit Nouveau"](), () =>
-    grow(
-      'leggy',
-      hanging.across.map((x, i) => ({
-        x,
-        y: hanging.y + swedishPots.soil,
-        z: hanging.z,
-        size: 0.8,
-        height: 0.75 + 0.15 * mixed(i + 60),
-        turn: 6.28 * mixed(i + 70),
-        tilt: lean(0.1 * (mixed(i + 80) - 0.5), 0.1),
-        colour: scarlet[i % 3],
-      })),
-    ),
-  )
+  // A45691. No two pots are of a height. The fifth is the fullest, and the
+  // one nearest the camera holds a cutting of three or four leaves.
+  within(frames.sweden, () => {
+    const potted = swedishPots.rows.map((z, i) => ({
+      x: swedishPots.x,
+      y: 0.06 - sweden.landing + swedishPots.soil,
+      z,
+      size: [0.95, 0.9, 1.08, 1.0, 1.22, 1.1][i],
+      height: [0.92, 0.88, 1.12, 1.14, 1.12, 1][i],
+      turn: 6.28 * mixed(i + 40),
+      tilt: lean(0.12 * (mixed(i + 9) - 0.5), 0.12 * (mixed(i + 19) - 0.5)),
+      colour: scarlet[i % 3],
+    }))
+    grow('leggy', potted.slice(0, 5))
+    grow('cutting', potted.slice(5))
+  })
   // A45403. A few tall heads, and long shoots that hang down the jar.
   within(frames.monaco, () => {
     for (const s of [-1, 1]) {
@@ -77,7 +59,9 @@ export function coursBeds() {
             size: 0.5,
             height: 0.55 + 0.5 * mixed(i + 11 * s),
             turn: a * 3,
-            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a)).setY(-0.25 - 0.5 * mixed(i + s)).normalize(),
+            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a))
+              .setY(-0.25 - 0.5 * mixed(i + s))
+              .normalize(),
             colour: scarlet[i % 3],
           }
         }),

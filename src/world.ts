@@ -1,4 +1,5 @@
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
+import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
@@ -82,6 +83,7 @@ export async function world(
     camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
+  const walkSun = new T.Color(0xffe4c6)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -137,6 +139,7 @@ export async function world(
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
+  drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
@@ -251,12 +254,13 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      sky.held.value = lens ? 0.74 : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching level ground.
       const share = (l: typeof lighting) => 1.35 * l.sun.y * l.strength + 1.6 * l.sky
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        share(lighting) / share(walkLight),
+        (lighting.bounce * share(lighting)) / share(walkLight),
         0,
         1,
       )
@@ -264,7 +268,16 @@ export async function world(
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens ? 0xffefd9 : 0xffdaa8)
+      sun.color.set(lens ? 0xffefd9 : 0xffe4c6)
+      // Most of the bounce began as sunlight, the rest as skylight.
+      const tint = air.bounceTint.value.setRGB(
+        ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / walkSun[c]) ** 0.75) as [
+          number,
+          number,
+          number,
+        ]),
+      )
+      tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
       probe?.begin('sun shadow', gl)
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)

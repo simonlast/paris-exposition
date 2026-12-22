@@ -5,7 +5,7 @@ import { closeCity, reflectedCity } from '../src/kit.ts'
 import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
 import { woodGeometry } from '../src/treeMesh.ts'
-import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShape } from '../src/treeCrown.ts'
+import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShape, speciesOf, speciesShare } from '../src/treeCrown.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -16,7 +16,7 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 4)
+  assert.equal(grown.length, 5)
   for (const tree of grown) {
     const { nodes, count, top } = tree
     const n = nodes.length / 6
@@ -60,14 +60,15 @@ test('The first leaves of a tree cover its whole crown, so a distant tree keeps 
 
 test('Tree meshes stay inside their budgets, with unit normals and bounds that include wind', () => {
   for (const [form, tree] of grown.entries()) {
-    const species = form === 2 ? 1 : 0
+    const species = speciesOf(form)
     let from = 0
     for (const { to, blade } of crownLevels) {
-      const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
+      const triangles = (tree.count * speciesShare(species, from) * leafShape(blade, species).index.length) / 3
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
       const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
-      assert.ok(triangles <= limit, from + ' m ' + triangles)
+      // Feathered leaves have twice the leaflets, and few trees carry them.
+      assert.ok(triangles <= limit * (species === 2 ? 3 : 1), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()
@@ -107,7 +108,7 @@ test('Every tree is drawn once at any distance, and its share of leaves never ju
   const { scene, advance } = plot([sample(0, 0)])
   const levels = () => near(scene).filter((m) => m.count && m.userData.trees)
   let last = 1
-  for (let d = 0; d < 400; d += 0.5) {
+  for (let d = 0; d < 400; d += 0.25) {
     advance(0, new T.Vector3(d, 1.62, 0), everything)
     assert.equal(levels().length, 1, 'at ' + d)
     const [mesh] = levels()

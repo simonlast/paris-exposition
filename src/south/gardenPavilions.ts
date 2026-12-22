@@ -5,8 +5,10 @@
 // grey plates. The Maison Fontaine has no picture and is kept plain.
 import * as T from 'three'
 import type { Place } from '../model.ts'
+import { lawn } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, finish, glass, group, relief } from '../kit.ts'
 import { spread } from '../signs/block.ts'
+import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { mix, noise } from './plumet.ts'
@@ -15,6 +17,8 @@ import { border, fontaine, lalique, musee, outline, revue } from './gardenPavili
 const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
   relief('garden-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
 
+// Black paint of the review's signs.
+const ink = 0x2f2a26
 // Letters in one line of the given length, foot at y, face at z = 0.
 export const words = (
   text: string,
@@ -181,13 +185,7 @@ function pavilionLalique() {
       else for (const s of both) panes(s * 0.51, y, z, 0.92, h, 2, rows)
     }
   }
-  whole(
-    'lalique-name',
-    () => fuse(...words('R LALIQUE', 0, 0, 1.4, 0.25, 0.045, 0xf2eee0)),
-    0,
-    head,
-    z + 0.06,
-  )
+  whole('lalique-name', () => painted(solid(signs.lalique(), -0.02, 0), 0xf2eee0), 0, head, z + 0.06)
   // Side doors of the wings, three leaves under a glass lintel.
   for (const s of both)
     group(s * (half + W.out), 0, mid, s * -90, () => {
@@ -360,22 +358,10 @@ function review() {
       const left = i === 0
       whole(
         left ? 'rouard' : 'puiforcat',
-        () =>
-          fuse(
-            ...words(left ? 'ROUARD' : 'PUIFORCAT', 0, 0.33, left ? 2.25 : 2.9, 0.36, 0.045, 0x4a4238),
-            ...words(
-              left ? 'CERAMISTE VERRIER' : 'ORFÈVRE',
-              0,
-              0,
-              left ? 2.35 : 1.5,
-              0.19,
-              0.025,
-              0x4a4238,
-            ),
-          ),
+        () => painted(solid(signs.maker(left ? 'ROUARD' : 'PUIFORCAT'), -0.02, 0), ink),
         0,
-        4.2,
-        0.012,
+        0,
+        0.006,
       )
     }
   })
@@ -417,19 +403,7 @@ function review() {
           brick(j * 0.265 + (q ? 0 : 0.13), door.top - w / 2 - 0.045 + q * 0.115, false)
     })
     whole('review-hall', hallway, 0, base, 0)
-    whole(
-      'review-name',
-      () =>
-        fuse(
-          ...words('LA REVUE "ART ET DECORATION"', 0, 6.76, 7.6, 0.42, 0.045, 0x4a4238),
-          ...words('ET LE GROUPE DES', 0.03, 6.46, 2.45, 0.19, 0.025, 0x4a4238),
-          ...words('ARTISANS FRANÇAIS', 0.05, 5.98, 4.85, 0.36, 0.042, 0x4a4238),
-          ...words('CONTEMPORAINS', 0.03, 5.52, 4.85, 0.36, 0.042, 0x4a4238),
-        ),
-      0,
-      0,
-      0.012,
-    )
+    whole('review-name', () => painted(solid(signs.review(), -0.02, 0), ink), 0, 0, 0.006)
     finish('stone', () => {
       for (let k = 0; k < 3; k++)
         box(
@@ -578,37 +552,88 @@ function dome() {
   )
   return fuse(...parts)
 }
-// Carved panel of the signboard: a flower basket cut into marble.
+// Carved panel beside the museum's name: roses and leaves that fill a dark
+// framed square. The plate shows the frame, the size and the tone. The flowers
+// themselves are too small to read there, so their drawing is inferred.
+const roses: [number, number, number, number][] = [
+  [-0.06, 0.1, 0.36, 0.4],
+  [0.5, 0.42, 0.29, 2.1],
+  [-0.52, 0.55, 0.27, 4],
+  [0.4, -0.38, 0.32, 5.2],
+  [-0.42, -0.42, 0.3, 1.2],
+  [0.02, -0.74, 0.17, 3],
+  [0.04, 0.74, 0.18, 0],
+  [-0.74, 0.08, 0.16, 2],
+  [0.76, 0.02, 0.15, 5],
+]
+// Foot, direction and length.
+const leaves: [number, number, number, number][] = [
+  [-0.2, 0.48, 1.9, 0.44],
+  [0.2, 0.5, 0.5, 0.6],
+  [0.62, 0.62, 0.8, 0.36],
+  [-0.6, 0.72, 2.5, 0.34],
+  [-0.68, 0.32, 3.5, 0.24],
+  [0.36, 0.08, -0.1, 0.5],
+  [0.62, -0.2, 0.3, 0.32],
+  [0.6, -0.6, -0.7, 0.4],
+  [0.22, -0.66, -0.9, 0.34],
+  [-0.2, -0.62, -2.2, 0.36],
+  [-0.62, -0.64, -2.4, 0.38],
+  [-0.66, -0.18, 2.9, 0.28],
+  [-0.12, -0.24, -1.2, 0.36],
+  [-0.4, 0.2, 2.7, 0.3],
+]
+// Edges slope over about a grid step, so outlines do not turn into stairs.
+const slope = (d: number) => Math.min(1, d / 0.045)
+function carving(x: number, y: number) {
+  let top = 0
+  for (const [a, b, turn, long] of leaves) {
+    const u = ((x - a) * Math.cos(turn) + (y - b) * Math.sin(turn)) / long,
+      v = (-(x - a) * Math.sin(turn) + (y - b) * Math.cos(turn)) / long
+    if (u <= 0 || u >= 1) continue
+    const wide = 0.3 * Math.sin(Math.PI * u ** 0.8),
+      k = Math.abs(v) / wide
+    if (k < 1)
+      top = Math.max(
+        top,
+        slope((1 - k) * wide * long) * (0.62 - 0.22 * k * k - 0.2 * Math.max(0, 1 - Math.abs(v) / 0.06)),
+      )
+  }
+  // Each rose is three rings of round petals, the inner ones standing higher.
+  for (const [a, b, r, turn] of roses) {
+    const q = Math.hypot(x - a, y - b) / r,
+      t = Math.atan2(y - b, x - a) + turn
+    for (const [ring, count, h] of [
+      [1, 5, 0.66],
+      [0.68, 4, 0.84],
+      [0.36, 3, 1],
+    ]) {
+      const p = Math.abs(Math.sin((count / 2) * t + ring * 4)),
+        edge = ring * (0.8 + 0.2 * Math.sqrt(p))
+      if (q < edge)
+        top = Math.max(top, slope((edge - q) * r) * (h - 0.26 * (1 - q / edge) - 0.1 * (1 - p)))
+    }
+  }
+  return top
+}
 const grille = () =>
   sheet(
-    26,
-    26,
+    72,
+    72,
     (u, v) => {
       const x = (u - 0.5) * 2,
         y = (v - 0.5) * 2,
         e = 1 - Math.max(Math.abs(x), Math.abs(y))
-      const k = e < 0.08 ? 0 : -0.035 + 0.05 * leafage(x, y)
-      return [x * 0.53, y * 0.53, k]
+      const rim = e < 0.03 ? -0.04 : e < 0.07 ? 0.022 : 0
+      return [x * 0.53, y * 0.53, rim || 0.034 * carving(x * 1.05, y * 1.05) - 0.012]
     },
-    (x, y) => mix(0x6f6654, 0xd8ccb3, leafage(x / 0.53, y / 0.53)),
+    (x, y) => {
+      const e = 0.53 - Math.max(Math.abs(x), Math.abs(y))
+      return e < 0.035
+        ? 0x7d725f
+        : mix(0x453d30, 0xa3967e, carving((x / 0.53) * 1.05, (y / 0.53) * 1.05))
+    },
   )
-const leafage = (x: number, y: number) => {
-  let d = 9
-  for (const [a, b, r] of [
-    [0, 0.05, 0.3],
-    [-0.5, 0.42, 0.25],
-    [0.5, 0.42, 0.25],
-    [-0.52, -0.42, 0.26],
-    [0.52, -0.42, 0.26],
-    [0, 0.68, 0.2],
-    [0, -0.66, 0.2],
-  ]) {
-    const q = Math.hypot(x - a, y - b),
-      t = Math.atan2(y - b, x - a)
-    d = Math.min(d, Math.abs(q - r * (0.72 + 0.28 * Math.cos(6 * t))) - 0.05)
-  }
-  return Math.max(0, Math.min(1, 0.5 - d * 9))
-}
 function contemporary() {
   const { half, cut, string: line, soffit, top } = musee
   finish('plaster', () => {
@@ -631,21 +656,8 @@ function contemporary() {
           for (let k = 0; k < 44; k++)
             box((k - 21.5) * (long / 44), soffit - 0.1, 0.06, 0.11, 0.09, 0.1, lime)
         })
-        for (const s of both) whole('basket', grille, s * 2.48, 2.31, 0.03)
-        whole(
-          'sue-et-mare',
-          () =>
-            fuse(
-              ...words('SUE', -1.12, 2.32, 1.15, 0.46, 0.085, 0x6b604c),
-              ...words('ET', -0.22, 2.32, 0.38, 0.24, 0.045, 0x6b604c),
-              ...words('MARE', 0.93, 2.32, 1.55, 0.46, 0.085, 0x6b604c),
-              ...words("MUSEE D'ART", 0, 2.02, 2.1, 0.21, 0.045, 0x6b604c),
-              ...words('CONTEMPORAIN', 0, 1.72, 3.0, 0.21, 0.045, 0x6b604c),
-            ),
-          0,
-          0,
-          0.025,
-        )
+        for (const s of both) whole('basket', grille, s * 2.78, 2.31, 0.03)
+        whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
       // The corner to the right of this wall. The north one toward the avenue
       // is open. The opposite corner is assumed to match it.
@@ -672,6 +684,7 @@ function contemporary() {
     const mid = (from + to) / 2,
       long = to - from
     finish('plain', () => box(3.3, 0, mid - 0.2, 3.9, 0.05, long + 0.4, 0x66743c))
+    lawn(3.3, mid - 0.2, 3.9, long + 0.4, 0.053)
     hedge(out, 0, mid, 0.8, 1.25, long)
     for (let z = from + 0.7; z < to - 0.3; z += 1.45)
       blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xf0ead9, 0xe7d9c0])
