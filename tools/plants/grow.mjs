@@ -135,6 +135,8 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     const out = unit(sub(c.p, [0, middle - 1.4, 0]))
     const d = unit(add([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5].map((v) => v * 2), out, 0.55))
     const p = add(c.p, d, c.r * (0.62 + 0.42 * Math.sqrt(rnd())))
+    // Room to walk beneath the lowest boughs.
+    if (p[1] < 2.3) continue
     let near = Infinity,
       seat
     for (const n of thin) {

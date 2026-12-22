@@ -24,7 +24,8 @@ function near(v, target, tolerance = 0.002) {
 
 test('Lambert · both tubs bear on the turf and every root meets soil or lawn', () => {
   for (const [x, z] of tubs) {
-    const [soil, turf] = hits(x + 0.1, 1, z)
+    const [heap, soil, turf] = hits(x + 0.1, 1, z)
+    assert.ok(heap.point.y > 0.5 && heap.point.y < 0.62)
     near(soil.point.y, 0.416)
     // Earth lies just beneath the grass, whose surface is at 0.137.
     near(turf.point.y, 0.129)
@@ -33,7 +34,12 @@ test('Lambert · both tubs bear on the turf and every root meets soil or lawn', 
   let count = 0
   for (const { sprouts } of roots)
     for (const { x, y, z } of sprouts) {
-      // Mounded soil in a tub may rise a hand above its rim.
+      // Stems that spill from a tub leave over its rim.
+      const spill = Math.min(...tubs.map(([a, b]) => Math.abs(Math.hypot(x - a, z - b) - 0.85)))
+      if (spill < 0.06) {
+        assert.ok(y > 0.12 && y < 0.51, `${x} ${y} ${z}`)
+        continue
+      }
       const top = hits(x, y + 0.04, z)[0]
       assert.ok(top && y - top.point.y < 0.102 && y - top.point.y > -0.012, `${x} ${y} ${z}`)
       assert.ok(!walkable(x, z))

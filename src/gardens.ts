@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { box, closeCity, oval, placement, reflectedCity } from './kit.ts'
+import { box, closeCity, group, oval, placement, reflectedCity, relief } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { atlasUV, type PlantTextures, type Sprig } from './plantAtlas.ts'
 import { leafMaterial } from './treeMaterial.ts'
@@ -247,6 +247,13 @@ export function mound(
   const sprouts: Sprout[] = []
   const n = Math.max(5, Math.round(radius * radius * 48))
   const size = Math.min(1, 0.45 + radius)
+  // The soil heaps up beneath, where dark gaps show between the stems.
+  const heap = (t: number) => Math.max(y, rim - 0.28 + rise * (1 - 0.8 * t * t))
+  relief(
+    ['heap', radius, y, rim, rise].map((v) => (typeof v === 'number' ? v.toFixed(3) : v)).join('-'),
+    () => new T.LatheGeometry([1, 0.8, 0.6, 0.4, 0.2, 0].map((t) => new T.Vector2(0.93 * radius * t, heap(t) - 0.004)), 14),
+    x, 0, z, 1, 1, 1, 0x3a2f20,
+  )
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * r()
@@ -255,7 +262,7 @@ export function mound(
     const s = size * (0.9 + 0.3 * r())
     sprouts.push({
       x: x + Math.cos(a) * radius * 0.93 * t,
-      y: Math.max(y, rim - 0.12 + rise * (1 - 0.8 * t * t) - 0.16 + 0.1 * lump),
+      y: heap(t) + 0.035 + 0.035 * lump,
       z: z + Math.sin(a) * radius * 0.93 * t,
       w: s,
       h: s,
@@ -382,6 +389,12 @@ export function climber(x: number, y: number, z: number, w: number, h: number, c
     })
   }
   plant('ivy', sprouts)
+}
+
+// Creeper round a square pier of side `w`, as in A45514 and A47055S.
+export function pier(x: number, y: number, z: number, w: number, h: number, cover = 0.85) {
+  for (const turn of [0, 90, 180, 270])
+    group(x, 0, z, turn, () => climber(0, y, w / 2, w, h * (0.85 + 0.15 * Math.sin(x + z + turn)), cover))
 }
 
 // Turf margin, clipped edging, then bedding plants in loose drifts.
