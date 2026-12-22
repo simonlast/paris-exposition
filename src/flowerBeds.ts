@@ -195,3 +195,97 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
       else group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
     }
 }
+
+type Corner = readonly [x: number, z: number]
+// How far a point lies inside an outline. Negative outside.
+function inside(outline: readonly Corner[], x: number, z: number) {
+  let near = Infinity,
+    odd = false
+  outline.forEach(([ax, az], i) => {
+    const [bx, bz] = outline[(i + 1) % outline.length]
+    const dx = bx - ax,
+      dz = bz - az
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+    near = Math.min(near, Math.hypot(ax + dx * t - x, az + dz * t - z))
+    if (az > z !== bz > z && x < ax + (dx * (z - az)) / dz) odd = !odd
+  })
+  return odd ? near : -near
+}
+
+// A carpet bed in a lawn: a dark red heart, knee high, in a close band of
+// yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0 } = {}) {
+  const xs = outline.map(([x]) => x),
+    zs = outline.map(([, z]) => z)
+  const r = dice(xs[0] + xs[1], zs[0])
+  const fill = (step: number, from: number, to: number, plant: (x: number, z: number, depth: number) => Seedling) => {
+    const lot: Seedling[] = []
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += step)
+      for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
+        const px = x + 0.7 * step * r(),
+          pz = z + 0.7 * step * r()
+        const depth = inside(outline, px, pz) + 0.04 * (r() - 0.5)
+        if (depth > from && depth < to) lot.push(plant(px, pz, depth))
+      }
+    return lot
+  }
+  const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
+  grow(
+    'feather',
+    fill(0.165, grass, grass + band, (x, z) => {
+      const size = 1 + 0.25 * r()
+      return { x, y, z, size, height: size * (0.85 + 0.35 * r()), turn: 6.3 * r(), tilt: lean() }
+    }),
+  )
+  grow(
+    'bloodleaf',
+    fill(0.2, grass + band + 0.04, Infinity, (x, z, depth) => {
+      const size = 0.95 + 0.25 * r()
+      // Heaped towards the middle.
+      const height = (0.95 + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.85 + 0.3 * r())
+      return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
+    }),
+  )
+}
+
+// What the eight-sided planters of the shop arcade hold: broad soft leaves in
+// the middle and slender pale begonias round the rim. `y` is the soil and
+// `radius` the space inside. A47099.
+export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {}) {
+  const r = dice(x + 7 * z, z - y)
+  const leaves: Seedling[] = [],
+    rim: Seedling[] = []
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.39996 + r(),
+      d = radius * 0.62 * Math.sqrt((i + 0.3) / 6)
+    const size = 0.88 + 0.3 * r()
+    leaves.push({
+      x: x + d * Math.cos(a),
+      y: y - 0.01,
+      z: z + d * Math.sin(a),
+      size,
+      height: size * (1.12 - 0.3 * (d / radius)),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.35 * Math.cos(a) * (d / radius), 1, 0.35 * Math.sin(a) * (d / radius)).normalize(),
+    })
+  }
+  for (let i = 0; i < 9; i++) {
+    // Some have failed.
+    if (r() < 0.12) continue
+    const a = (i + 0.7 * (r() - 0.5)) * (6.283 / 9),
+      d = radius * (0.76 + 0.16 * r())
+    const size = 0.85 + 0.35 * r()
+    rim.push({
+      x: x + d * Math.cos(a),
+      y: y - 0.01,
+      z: z + d * Math.sin(a),
+      size,
+      height: size * (0.85 + 0.35 * r()),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.3 * Math.cos(a), 1, 0.3 * Math.sin(a)).normalize(),
+      colour: [0xf0e9dc, 0xeadfcd, 0xf2dcd2][Math.floor(3 * r())],
+    })
+  }
+  grow('broadleaf', leaves)
+  grow('begonia', rim)
+}

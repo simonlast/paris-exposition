@@ -510,7 +510,7 @@ export function salvia(w: Weave) {
 // leaves in pairs, 30 cm high. The front band in A46194S.
 export function bloodleaf(w: Weave) {
   const dark: Rgb = [0.05, 0.022, 0.02],
-    fresh: Rgb = [0.21, 0.085, 0.06]
+    fresh: Rgb = [0.17, 0.065, 0.055]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -804,6 +804,150 @@ export function edging(w: Weave) {
         0.16 + 0.84 * smooth(0.75 * (p.y / 0.3) ** 1.5 + 0.55 * rim * rim),
         0.08 * t,
       )
+    }
+  }
+}
+
+// Golden feather, the yellow-green feverfew that gardeners clip into bands: a
+// close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
+export function feather(w: Weave) {
+  const dark: Rgb = [0.24, 0.27, 0.075],
+    fresh: Rgb = [0.6, 0.62, 0.25]
+  const tufts = 34
+  for (let k = 0; k < tufts; k++) {
+    w.part(1, k)
+    const a = k * 2.39996,
+      r = Math.sqrt((k + 0.4) / tufts)
+    const from = V(Math.cos(a) * 0.075 * r, 0, Math.sin(a) * 0.075 * r)
+    const top = V(
+      Math.cos(a) * 0.13 * r + w.jit(0.012),
+      (0.15 - 0.075 * r ** 4) * (0.85 + 0.3 * w.rnd()),
+      Math.sin(a) * 0.13 * r + w.jit(0.012),
+    )
+    const age = w.rnd()
+    for (let i = 0; i < 13; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.25 + (0.75 * (i + 0.6 * w.rnd())) / 13,
+        b = i * 2.39996 + k
+      const p = from.clone().lerp(top, t)
+      const size = 0.034 * (0.7 + 0.5 * w.rnd()) * (1.15 - 0.45 * t)
+      w.oval(
+        p,
+        bearing(b, 0.1 + 1.1 * t ** 3).normalize(),
+        bearing(b, 1.5).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize(),
+        size,
+        0.6 * size,
+        mix(dark, fresh, 0.3 * age + 0.7 * t * w.rnd() ** 0.6),
+        0.2 + 0.8 * smooth(p.y / 0.12 + 0.35 * r ** 3),
+        0.1 * t,
+      )
+    }
+  }
+}
+
+// Soft broad leaves, pointed and waved, on a few bare stems: the plant in the
+// planters of the shop arcade, A47099. Its kind cannot be read. 50 cm high.
+export function broadleaf(w: Weave) {
+  const dark: Rgb = [0.1, 0.145, 0.075],
+    fresh: Rgb = [0.33, 0.4, 0.23]
+  for (let k = 0; k < 4; k++) {
+    w.part(1, k)
+    const a = k * 2.39996,
+      lean = k ? 0.18 + 0.2 * w.rnd() : 0.05
+    const tall = 0.28 + 0.13 * w.rnd()
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.03), bearing(a, 1 / lean), tall, 5, 0.09, 0)
+    w.stem(path, 0.0065, 0.004, [0.27, 0.3, 0.16], 0.6, 0.2)
+    const leaves = 8
+    for (let i = 0; i < leaves; i++) {
+      w.part(2, k, i)
+      if (w.coarse > 9 && i % 2) continue
+      const t = 0.38 + (0.6 * i) / (leaves - 1),
+        b = i * 2.39996 + a + w.jit(0.4)
+      const { p } = along(path, t)
+      const long = (0.21 - 0.075 * t) * (0.8 + 0.4 * w.rnd())
+      const rise = -0.1 + 1.15 * t ** 2 + w.jit(0.2)
+      const joint = p.clone().add(bearing(b, 0.5).multiplyScalar(0.045))
+      if (w.coarse < 9) w.stem([p, joint], 0.0034, 0.0028, [0.27, 0.31, 0.16], 0.7, 0.3)
+      blade(w, joint, b, rise, long, 0.56 * long, mix(dark, fresh, 0.75 * w.rnd() + 0.25 * t), 0.3 + 0.7 * smooth(1.5 * t - 0.35), 0.4)
+    }
+  }
+}
+
+// A big leaf that arches from its stalk to a hanging tip and waves along its
+// edge. `rise` is the slope at which it sets out.
+function blade(w: Weave, from: V, way: number, rise: number, long: number, wide: number, c: Rgb, access: number, swing: number) {
+  const n = w.fine ? 9 : w.coarse > 9 ? 2 : w.coarse > 1 ? 3 : 6
+  const out = bearing(way, 0),
+    side = V(-out.z, 0, out.x)
+  const phase = 6.3 * w.rnd(),
+    droop = 0.8 + 0.7 * w.rnd()
+  const first = w.position.length / 3
+  const p = from.clone()
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    const slope = rise - droop * 1.5 * t
+    const dir = out.clone().setY(slope).normalize()
+    if (i) p.addScaledVector(dir, long / n)
+    const face = V(0, 0, 0).crossVectors(side, dir).normalize()
+    if (face.y < 0) face.negate()
+    const half = 0.5 * wide * Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * t) ** 0.72) + 0.002
+    for (const s of [-1, 0, 1]) {
+      const wave = s ? 0.16 * half * Math.sin(9 * t + phase + s) + 0.3 * half : 0
+      w.vertex(
+        p.clone().addScaledVector(side, s * half).addScaledVector(face, wave),
+        face.clone().addScaledVector(side, -0.42 * s).normalize(),
+        c,
+        access * (s ? 1 : 0.92),
+        swing * (0.5 + 0.5 * t),
+        Kind.leaf,
+        [s, 2 * t - 1],
+      )
+    }
+    if (!i) continue
+    const q = first + 3 * i
+    for (const s of [0, 1]) w.index.push(q - 3 + s, q + s, q + 1 + s, q - 3 + s, q + 1 + s, q - 2 + s)
+  }
+}
+
+// A slender begonia: round leaves up a single pale stalk with a loose spray of
+// small flowers at its end. 30 cm. A47099, along the rim of the planters.
+export function begonia(w: Weave) {
+  const dark: Rgb = [0.13, 0.18, 0.085],
+    fresh: Rgb = [0.42, 0.5, 0.29]
+  for (let k = 0; k < 2; k++) {
+    w.part(1, k)
+    const a = 2.6 * k + w.jit(0.6)
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.025), bearing(a, 5), 0.2 + 0.07 * w.rnd(), 4, 0.1, 0)
+    w.stem(path, 0.0045, 0.0028, [0.36, 0.38, 0.22], 0.75, 0.3)
+    for (let i = 0; i < 6; i++) {
+      w.part(2, k, i)
+      if (w.coarse > 9 && i % 2) continue
+      const t = 0.35 + 0.12 * i,
+        b = i * 2.6 + a
+      const { p } = along(path, t)
+      const at = p.clone().add(bearing(b, 0.45).multiplyScalar(0.032))
+      if (w.coarse === 1) w.stem([p, at], 0.0016, 0.0013, [0.36, 0.38, 0.2], 0.7, 0.3)
+      w.disc(
+        at,
+        bearing(b, -0.1).normalize(),
+        bearing(b, 1.4).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize(),
+        0.031 * (1.1 - 0.4 * t) * (0.85 + 0.3 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.85 : 1),
+        mix(dark, fresh, w.rnd()),
+        0.4 + 0.6 * t,
+        0.3,
+        { kind: Kind.palmate, cup: 0.1, cut: 0.05 },
+      )
+    }
+    const top = path[path.length - 1]
+    const n = w.coarse > 9 ? 3 : 9
+    for (let i = 0; i < n; i++) {
+      w.part(3, k, i)
+      const b = i * 2.39996,
+        r = 0.032 * Math.sqrt((i + 0.4) / n)
+      const at = top.clone().add(V(Math.cos(b) * r, 0.045 - 14 * r * r + w.jit(0.012), Math.sin(b) * r))
+      if (w.coarse === 1) w.stem([top, at], 0.0012, 0.0009, [0.4, 0.36, 0.22], 0.9, 0.6)
+      const face = bearing(b, 0.9).add(V(w.jit(0.6), w.jit(0.3), w.jit(0.6))).normalize()
+      w.floret(at, face, (0.0125 + 0.004 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.8 : 1), white(w, 0.18), 1, 0.6, { petals: 4, wide: 0.95, curl: 0.25 })
     }
   }
 }

@@ -5,10 +5,13 @@ import { closeCity, placement, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import {
   ageratum,
+  begonia,
   bloodleaf,
+  broadleaf,
   dahlia,
   daisy,
   edging,
+  feather,
   hollyhock,
   ivy,
   leggy,
@@ -610,6 +613,9 @@ const species = {
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, near: 8, coarse: 4, forms: 3 },
+  feather: { grow: feather, near: 5, coarse: 3, forms: 4 },
+  broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
+  begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
@@ -759,10 +765,13 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
+  'feather',
+  'broadleaf',
+  'begonia',
   'box',
   'yew',
   'ivy',
