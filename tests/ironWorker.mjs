@@ -77,6 +77,7 @@ async function checkBuild(site) {
     if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
   })
   const workers = [],
+    cities = [],
     builders = [],
     cities = [],
     transcoders = []

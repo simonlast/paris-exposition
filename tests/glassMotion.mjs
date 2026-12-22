@@ -17,7 +17,7 @@ const source = readFileSync(baseline ? '.test/engine/glass.ts' : 'src/streetMate
 // using that revision’s API so the other windows still have a baseline.
 const materials =
   baseline && !source.includes('pomone:')
-    ? source.replace('const glass = {', 'const glass = { pomone: showcase(34.812, 105.652),')
+    ? source.replace('const glass = {', 'const glass = { pomone: showcase(36.012, 112.152),')
     : source
 const output = 'gl_FragColor=vec4(col*(f/a)*vec3(.94,.98,1.)+veil*.073,a);'
 if (reflectionOnly) assert.equal(materials.split(output).length, 2, 'Folded surface output changed')
@@ -263,7 +263,7 @@ try {
     const radius = Math.sqrt(32 ** 2 - (3.22 - 1.72) ** 2)
     for (const offset of [0.01, -0.01]) {
       const dx = (radius + offset) / Math.SQRT2
-      await shot('pomone-edge-' + offset, 34.812 - dx, 105.652 - dx, 135)
+      await shot('pomone-edge-' + offset, 36.012 - dx, 112.152 - dx, 135)
     }
     const change = await page.evaluate(() => {
       const [a, b] = window.glassFrames

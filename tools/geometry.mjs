@@ -1,4 +1,5 @@
 import { gunzipSync } from 'node:zlib'
+import { simultaneStock } from './storefront/stock.mjs'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -25,7 +26,11 @@ const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats))
+  const m = await streetMaterials(
+    Promise.resolve(linaStock),
+    Promise.resolve(coats),
+    Promise.resolve(simultaneStock),
+  )
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')

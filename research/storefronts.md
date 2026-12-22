@@ -1,0 +1,56 @@
+# Rebuilding a shop window from its photograph
+
+The method was worked out on the Boutique Simultané (plot 16) on 22 December 2026. It applies to any display of real objects. The rule is to find the real thing first and to draw nothing from imagination while evidence is left.
+
+## 1. Place everything with the photograph's camera
+
+`tools/storefront/camera.mjs` turns a pixel into metres. It needs a fitted comparison camera and one known plane.
+
+- Give the foot of an object the height of the display floor and read its depth. Then read its top at that depth.
+- Print the feet of many objects at two or three floor heights. The right height puts them all behind the glass. At the Simultané the floor is 0.47 m above the deck.
+- Check the camera against the glass edges first. The eye height is measured from the ground, not from the deck.
+
+## 2. Name the real objects
+
+Straighten each flat object and compare it with collections. The white "card" in the Simultané window is Delaunay's 1925 album, open with its plate upside down beside the title page. New York Public Library scans [1636551](https://digitalcollections.nypl.org/items/332aba00-29ae-0133-36a3-60f81dd2b63c) and 1634889 match it shape for shape, so the scene uses them.
+
+Read all photographs of a shop together. The avenue and quay views show the same three cloths in opposite order. That is one folding screen seen from both sides, so the shop was open from front to back. It had been modelled as two closed rooms.
+
+## 3. Recover patterns by stacking repeats
+
+`tools/storefront/repeats.py` flattens a cloth, fits its repeat and averages every copy on to one cell. A motif 10 pixels wide in the photograph comes back with lines of about 1 pixel. The stepped cloth came out the same from both photographs, which were folded separately.
+
+Then redraw the recovered cell as sharp shapes, at the size of the real cloth (`simultane_prints.py`). Do not use the averaged picture as the texture. Take the darkness of each area from the photograph. Orthochromatic plates show red as nearly black and blue as pale.
+
+## 4. Drape cloth, do not model it
+
+`tools/storefront/cloth.mjs` is a small cloth solver for the bake. Cut the piece flat at its real size, pin it where the photograph shows it held, give it the furniture and floor to fall on, and let it settle.
+
+- A garment is a ring of cloth cut wider at the hem than the space it has.
+- A thrown scarf starts gathered along the path seen in the photograph, with two or three pins.
+- A crumpled piece starts squeezed to about 55% and is dropped.
+
+## 5. Bake once, draw cheaply
+
+`node tools/storefront/simultane.mjs` writes `src/simultane.bin`: 75,000 triangles in 0.8 MB with their own occlusion. One 2048-pixel atlas serves three materials, so the whole display adds three draw calls. The glass uses a baked street probe, `node tools/probe.mjs --simultane`.
+
+Moving parts of a shop also needs `npm run shelter`.
+
+## 6. Say what is known
+
+| Object                                          | Standing           | Basis                                                                                   |
+| ----------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| Album                                           | Surviving copy     | NYPL scans. The colours are the album's own                                             |
+| Stepped and triangle cloths                     | Documented pattern | Both photographs. Colours inferred                                                      |
+| Slanted plaid                                   | Documented pattern | Geometry from the avenue plate, checked on the quay. Colours inferred                   |
+| Zigzag cloth                                    | Documented border  | Quay photograph. The pale ground beyond the border is lost in a reflection              |
+| Positions of all quay objects                   | Documented         | Fitted camera, about 5 cm near the glass and 20 cm at the screen                        |
+| Striped silk, scarf over the bag                | Partly documented  | Position, folds and contrast from the photograph. The motifs are read from a few pixels |
+| Chevron purse, round-patterned bag              | Partly documented  | Main lines visible. Details and colours inferred                                        |
+| Two dark garments, dark hanging cloth           | Inferred           | Outlines only, behind the reflected balustrade                                          |
+| Avenue garments, bottles and boxes              | Partly documented  | Outlines from the MAD plate. No measured camera                                         |
+| Blind, terrazzo base, credit line, side shelves | Documented         | Quay photograph                                                                         |
+
+Colours come from the [1925 album](https://digitalcollections.nypl.org/items/332aba00-29ae-0133-36a3-60f81dd2b63c) and the surviving fabrics shown by [Bard Graduate Center](https://exhibitions.bgc.bard.edu/soniadelaunay/maison-sonia-making/). No colour record of this window is known.
+
+NYPL believes the album is in the public domain in the United States. Delaunay died in 1979, so it may still be protected elsewhere.

@@ -71,7 +71,7 @@ function vessel() {
 }
 
 function urn(z: number, plinth = 0, finish = 0xbeb19a) {
-  const x = 43.445,
+  const x = 44.645,
     base = curb + plinth,
     height = 1 - plinth / 1.225
   if (plinth) box(x, curb, z, 0.64, plinth, 0.62, pale)
@@ -93,7 +93,7 @@ function urn(z: number, plinth = 0, finish = 0xbeb19a) {
 function railing(start: number, end: number, southRun = false) {
   // Four slim uprights are visible beside the right vessel in A45587S.
   // The September sight line constrains the depth of the square post.
-  const x = southRun ? 43.7 : 43.51,
+  const x = southRun ? 44.9 : 44.71,
     post = southRun ? 0.9 : 0.83,
     low = southRun ? 0.156 : 0.085,
     high = southRun ? 0.7 : 0.64,
@@ -163,22 +163,22 @@ function stair() {
       span = Math.abs(end - z),
       mid = (end + z) / 2
     box(landing + 0.42, terrace, mid, 0.84, curb - terrace, span, pale)
-    box(42.49, 0.117, mid, 1.492, 0.312, span, 0x4c5b32, 0, 0, 0.396)
-    box(42.27, 0, mid, 0.5, 0.243, span, 0x53633c)
-    box(42.82, 0, mid, 0.6, 0.422, span, 0x53633c)
-    relief('pomone-garden-rise', riserBlock, 41.79, 0.0855, mid, 0.135, 0.171, span, pale)
-    box(41.77, 0.17, mid, 0.155, 0.03, span, rim)
-    box(42.47, 0.14, end, 1.58, 0.33, 0.092, pale, 0, 0, 0.396)
-    box(42.27, 0, end, 0.5, 0.259, 0.086, pale)
-    box(42.9, 0, end, 0.76, 0.473, 0.095, pale)
+    box(43.69, 0.117, mid, 1.492, 0.312, span, 0x4c5b32, 0, 0, 0.396)
+    box(43.47, 0, mid, 0.5, 0.243, span, 0x53633c)
+    box(44.02, 0, mid, 0.6, 0.422, span, 0x53633c)
+    relief('pomone-garden-rise', riserBlock, 42.99, 0.0855, mid, 0.135, 0.171, span, pale)
+    box(42.97, 0.17, mid, 0.155, 0.03, span, rim)
+    box(43.67, 0.14, end, 1.58, 0.33, 0.092, pale, 0, 0, 0.396)
+    box(43.47, 0, end, 0.5, 0.259, 0.086, pale)
+    box(44.1, 0, end, 0.76, 0.473, 0.095, pale)
   }
-  urn(122.56)
-  urn(126.73, 0.112)
+  urn(129.06)
+  urn(133.23, 0.112)
   // A45587S and A47096S both show a darker vessel at the south end.
   // Its belly value is estimated. Keep the glancing light in the shader.
-  urn(132.8, 0, 0x71716e)
-  railing(123.36, 126.12)
-  railing(133.51, 134.79, true)
+  urn(139.3, 0, 0x71716e)
+  railing(129.86, 132.62)
+  railing(140.01, 141.29, true)
 }
 
 // A47152S and A47153S show a low hipped top with three dark bars
@@ -187,7 +187,7 @@ function stair() {
 function arcadeRoof() {
   const eave = 1.41,
     crown = 0.655
-  group(61.95, 8.205, 104.1, 0, () => {
+  group(63.15, 8.205, 110.6, 0, () => {
     box(0, -0.86, 0, 2.68, 0.795, 2.68, 0x625b50)
     box(0, -0.072, 0, 2.85, 0.075, 2.85, 0x413e39)
     relief(
@@ -589,9 +589,9 @@ export function pomoneGarden(
     })
   }
   // Raised return at the far left of A45587S.
-  box(35.298, 0, 121.489, 1.236, 0.687, 2.796, pale)
-  box(35.298, 0.687, 121.489, 1.249, 0.021, 2.813, rim)
-  box(34.817, 0, 127.92, 1.897, 0.026, 10.03, 0x52602f)
+  box(36.498, 0, 127.989, 1.236, 0.687, 2.796, pale)
+  box(36.498, 0.687, 127.989, 1.249, 0.021, 2.813, rim)
+  box(36.017, 0, 134.42, 1.897, 0.026, 10.03, 0x52602f)
   // At the apron the turf runs diagonally to the paving. Floor rays
   // through (465,1634) and (708,1801) of A45587S bound the visible strip.
   relief(
@@ -603,9 +603,9 @@ export function pomoneGarden(
       g.computeVertexNormals()
       return g
     },
-    35.75,
+    36.95,
     0.009,
-    127.74,
+    134.24,
     1,
     0.018,
     9.54,

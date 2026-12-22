@@ -17,6 +17,7 @@ const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, b
 // high, two digits a point.
 const strokes: Record<string, string> = {
   A: '002640 1232',
+  B: '00063645433303 43413000',
   C: '45361605010030 3041',
   D: '00062644422000',
   E: '46060040 0333',
@@ -43,7 +44,7 @@ const strokes: Record<string, string> = {
 const wide = (c: string) =>
   c === ' ' ? 0.55 : c === 'I' || c === "'" ? 0.3 : c === 'M' ? 1.1 : 'EFLS'.includes(c) ? 0.72 : 0.92
 // Flat painted strokes in one line of the given length, foot at y.
-function words(
+export function words(
   text: string,
   x: number,
   y: number,

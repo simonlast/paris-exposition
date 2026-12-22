@@ -753,11 +753,11 @@ function gallery(scene: T.Scene, court: T.Texture) {
         `
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
     // Back-project the reflection through the actual piers and canopy lip.
-    float depth=port.x-${x};
+    float depth=port.x-float(${x});
     float span=depth/max(.008,-ray.x);
     vec3 at=port+span*ray;
     float pitch=${pomoneArcade.pitch};
-    float lateral=abs(mod(at.z-${first}+.5*pitch,pitch)-.5*pitch);
+    float lateral=abs(mod(at.z-float(${first})+.5*pitch,pitch)-.5*pitch);
     float footprint=clamp(.021*span+.5*fwidth(at.z),.022,.51);
     float post=${scale}*(.355+abs(ray.z)*.315*span/depth);
     float view=smoothstep(post-footprint,post+footprint,lateral);
@@ -971,8 +971,8 @@ export function gardenFinish(
     q.scale.setScalar(w)
     add(bud, tint)
   }
-  for (const z of [122.56, 126.73, 132.8]) {
-    const base = new T.Vector3(43.445, 1.863, z)
+  for (const z of [129.06, 133.23, 139.3]) {
+    const base = new T.Vector3(44.645, 1.863, z)
     for (let j = 0; j < 26; j++) {
       const a = j * 2.4 + z,
         over = j > 17,
@@ -1009,8 +1009,8 @@ export function gardenFinish(
       const z = start + ((end - start) * (j + 0.5)) / n,
         t = j * 2.399 + side
       for (let k = 0; k < 8; k++) {
-        const x = 41.912 + 0.154 * k + 0.034 * Math.sin(t * 8 + k),
-          y = 0.273 + 0.418 * (x - 42.49) + 0.17,
+        const x = 43.112 + 0.154 * k + 0.034 * Math.sin(t * 8 + k),
+          y = 0.273 + 0.418 * (x - 43.69) + 0.17,
           a = t + k * 1.61
         for (let l = 0; l < 3; l++)
           leaves(
@@ -1103,17 +1103,17 @@ export function gardenFinish(
   // and a much lower strip of pale and dark flower heads at the front.
   for (let i = 0; i < 53; i++) {
     const t = 2.399 * i,
-      x = 36.16 + i * 0.111
+      x = 37.36 + i * 0.111
     for (let j = 0; j < 5; j++) {
       const a = t + j * 1.257,
         dx = x + 0.096 * Math.cos(a),
-        z = 121.52 + 0.266 * Math.sin(a),
+        z = 128.02 + 0.266 * Math.sin(a),
         height = 1.19 + 0.157 * Math.sin(t * 3.41) + 0.086 * Math.cos(a) + 0.098 * Math.sin(t * 0.39)
       leaves(dx, height - 0.367, z, 0.742, a, 0.22, 0.484)
       leaves(dx, height - 0.124, z, 0.594, a + 0.721, 0.834, 0.703)
     }
     for (let j = 0; j < 3; j++) {
-      const z = 122.34 + j * 0.157,
+      const z = 128.84 + j * 0.157,
         y = 0.537 + 0.14 * Math.sin(t * 3 + j) + 0.063 * Math.cos(t * 0.34),
         a = t + j * 1.731
       leaves(x, y - 0.147, z, 0.428, a, 0.856, 0.655)
@@ -1124,12 +1124,12 @@ export function gardenFinish(
   }
   // Low rough planting to the left of the apron in the June plate.
   for (let j = 0; j < 67; j++) {
-    const z = 123.04 + 0.149 * j,
+    const z = 129.54 + 0.149 * j,
       t = 2.399 * j
     for (let i = 0; i < 7; i++) {
       const a = t + i * 1.23
       leaves(
-        34.21 + i * 0.204 + 0.069 * Math.cos(a),
+        35.41 + i * 0.204 + 0.069 * Math.cos(a),
         0.123 + 0.062 * Math.sin(t * 3.237 + i),
         z + 0.051 * Math.sin(a),
         0.423 + 0.084 * Math.sin(a * 2.39),
@@ -1149,11 +1149,11 @@ export function gardenFinish(
   for (let i = 0; i < 1280; i++) {
     const f = scatter(),
       a = 2 * Math.PI * scatter(),
-      x = 35.67 + (0.62 + 0.57 * f) * scatter()
+      x = 36.87 + (0.62 + 0.57 * f) * scatter()
     leaves(
       x,
       0.023,
-      123.03 + 9.42 * f,
+      129.53 + 9.42 * f,
       0.11 + 0.078 * scatter(),
       a,
       1.13 + 0.31 * scatter(),
@@ -1324,17 +1324,17 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
         '#include <aomap_fragment>',
         `
    #include <aomap_fragment>
-   float u=terracePoint.x-${back};
+   float u=terracePoint.x-float(${back});
    float clear=.5-.5*u*inversesqrt(u*u+${(4.19 * scale + datum - terrace) ** 2});
-   vec2 delta=vec2(terracePoint.x-${x},mod(terracePoint.z-${first}+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
+   vec2 delta=vec2(terracePoint.x-float(${x}),mod(terracePoint.z-float(${first})+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
    float pier=.44*.16/(dot(delta,delta)+.16);
    float wall=${x + (recess - 0.128) * scale}-terracePoint.x;
    float gallery=.5+.5*wall*inversesqrt(wall*wall+${(4.19 * scale + datum - terrace) ** 2});
-   float post=min(min(abs(terracePoint.z-122.56),abs(terracePoint.z-126.73)),abs(terracePoint.z-132.8));
-   vec2 urn=vec2(terracePoint.x-43.445,post);
+   float post=min(min(abs(terracePoint.z-129.06),abs(terracePoint.z-133.23)),abs(terracePoint.z-139.3));
+   vec2 urn=vec2(terracePoint.x-44.645,post);
    float clay=.41*.26/(dot(urn,urn)+.26);
-   float approach=max(0.,41.72-terracePoint.x);
-   float bed=max(0.,terracePoint.z-122.91);
+   float approach=max(0.,42.92-terracePoint.x);
+   float bed=max(0.,terracePoint.z-129.41);
    float edge=.5+.5*approach*inversesqrt(approach*approach+.133);
    float shade=clear*(1.-pier)*gallery*(1.-clay);
    if(terracePoint.y<.02)shade*=edge*(.61+.39*bed*inversesqrt(bed*bed+.86));
@@ -1357,14 +1357,14 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
   const toe = start + (0.326 - 0.4) * scale
   slab(0, landing, edge, (north + south) / 2, south - north)
   slab(1, edge, pomoneArcade.rear, (toe + end) / 2, end - toe)
-  slab(3, pomoneArcade.rear, 67.04, (toe + first) / 2, first - toe)
+  slab(3, pomoneArcade.rear, 68.24, (toe + first) / 2, first - toe)
   // Pale apron between the grass and stairs. Its extent on the
   // camera side is estimated where the plate cuts it off.
   const apron = new T.Matrix4().set(
     6.04,
     0,
     0,
-    38.79,
+    39.99,
     0,
     0.025,
     0,
@@ -1372,7 +1372,7 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     0,
     0,
     11.56,
-    128.614,
+    135.114,
     0,
     0,
     0,

@@ -73,7 +73,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 45.5057,
     shift: 0.1491,
     aspect: tall,
-    scope: 'Tower and court · the mural is a new composition',
+    scope: 'Tower and court · mural copied from the plates',
   },
   {
     id: 'A45594S',

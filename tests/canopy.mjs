@@ -59,7 +59,7 @@ try {
       ['walk', tree.x - 9.78 * scale, tree.z - 8.39 * scale, 131, 22],
       // Turn the whole pass 28° about the nearer standard, clear of the
       // crossed chair. Keep the same radius, aim and lateral offsets.
-      ['pomonePots', 24.03, 105.67, 152, 48],
+      ['pomonePots', 25.23, 112.17, 152, 48],
       ['britishPots', -26, -86.9, -90, 5],
       ['portico', -34, 93, -122, 20],
     ]) {

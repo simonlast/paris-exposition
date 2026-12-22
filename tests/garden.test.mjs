@@ -127,9 +127,9 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   assert.equal(flight.count, skyScale.count)
   for (const [x, z, light] of [
     [foot + 0.053, center - width / 2 - 0.086, 0.57],
-    [41.79, 124, 0.41],
+    [42.99, 130.5, 0.41],
     [foot + 0.053, center + width / 2 + 0.086, 0.58],
-    [41.79, 134, 0.49],
+    [42.99, 140.5, 0.49],
   ]) {
     ray.set(new T.Vector3(x - 0.3, 0.11, z), new T.Vector3(1, 0, 0))
     const face = ray.intersectObject(flight)[0]
@@ -197,11 +197,11 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   assert.equal(windows.count, 20)
   scene.updateMatrixWorld()
   const first = new T.Vector3(0, 4.94, 0.36).applyMatrix4(rings.matrixWorld)
-  assert.ok(Math.abs(first.x - 56.332) < 0.001 && Math.abs(first.z - 103.13) < 0.001)
+  assert.ok(Math.abs(first.x - 57.532) < 0.001 && Math.abs(first.z - 109.63) < 0.001)
   const m = new T.Matrix4()
   windows.getMatrixAt(2, m)
   const p = new T.Vector3().setFromMatrixPosition(m).applyMatrix4(windows.matrixWorld)
-  assert.ok(Math.abs(p.x - 60.245) < 0.003)
+  assert.ok(Math.abs(p.x - 61.445) < 0.003)
   const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
   assert.equal(plants.length, 3)
   const detail = scene.children.filter((mesh) => mesh.name === 'Pomone · tub flowers')
@@ -222,8 +222,8 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
   for (let i = 0; i < sprays.count; i++) {
     sprays.getMatrixAt(i, m)
     const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
-    for (const [j, t] of [122.56, 126.73, 132.8].entries())
-      if (y > 1.95 && Math.hypot(x - 43.445, z - t) < 0.54) tips[j]++
+    for (const [j, t] of [129.06, 133.23, 139.3].entries())
+      if (y > 1.95 && Math.hypot(x - 44.645, z - t) < 0.54) tips[j]++
   }
   assert.ok(tips.every((n) => n >= 20))
   flush(
@@ -244,7 +244,7 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     profile = 0
   const hedge = []
   const mWorld = new T.Matrix4()
-  const seats = pomoneSeats.filter(([x]) => x < 26)
+  const seats = pomoneSeats.filter(([x]) => x < 27.2)
   assert.equal(seats.length, 2)
   scene.traverse((m) => {
     // Account for each addition independently from the established garden.
@@ -382,8 +382,8 @@ function checkHedge(hedge) {
   for (const y of tops) assert.ok(Math.abs(y - 1463) < 9, 'hedge crown ' + tops)
   for (const u of [-12, -11, -10, -9, -8]) {
     for (const r of [4.95, 7.1]) {
-      const x = 40.08 - (r + u) / Math.SQRT2,
-        z = 110.92 + (u - r) / Math.SQRT2
+      const x = 41.28 - (r + u) / Math.SQRT2,
+        z = 117.42 + (u - r) / Math.SQRT2
       assert.ok(walkable(x, z), 'blocked path ' + [u, r])
     }
   }
@@ -398,7 +398,7 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
   assert.equal(fan.count, 7)
   const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(1, 0, 0), 0, 2)
   function probe(dz, y) {
-    ray.ray.origin.set(55, y * 1.3 - 0.45, 114.934 + 1.3 * dz)
+    ray.ray.origin.set(56.2, y * 1.3 - 0.45, 121.434 + 1.3 * dz)
     return ray.intersectObjects(scene.children, true)[0]
   }
   // Two open spaces in the scroll. In local section coordinates
@@ -408,7 +408,7 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
     const u = ((j + 0.5) * 4.54) / 77
     function depth(x, y) {
       const hit = probe(x, y)
-      return (56.8 - hit.point.x) / 1.3
+      return (58 - hit.point.x) / 1.3
     }
     assert.ok(Math.abs(depth(u + 0.02, 5.64) - 0.336) < 0.0001)
     assert.ok(Math.abs(depth(u, 5.64) - 0.338) < 0.0001)
@@ -442,7 +442,7 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
   function crown(i, radius) {
     const a = (i * Math.PI) / 26
     const p = probe(2.18 + radius * Math.cos(a), 5.074 + radius * Math.sin(a))
-    return (56.8 - p.point.x) / 1.3
+    return (58 - p.point.x) / 1.3
   }
   for (let i = 8; i <= 18; i++) {
     for (const radius of [0.315, 0.366, 0.412]) assert.ok(crown(i, radius) < 0.346)
@@ -535,8 +535,8 @@ test('Gallery · the same first three bays register on June and the October retu
   // Sept is an estimated lens, calibrated to the hall, urns and gallery.
   // Use it as a check on the bay sequence, not as another registered match.
   const sept = {
-    x: 12.831,
-    z: 155.577,
+    x: 14.031,
+    z: 162.077,
     eye: 1.494,
     yaw: 29.208,
     pitch: 0.086,
@@ -605,18 +605,18 @@ test('Gallery · the returned frontage bears on the terrace through to the end b
   // Looking toward the entrance from the river. Sample each side
   // of the former x60.47 seam and the outer masonry at the far end.
   const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 0, 1), 0, 2)
-  for (const x of [58.4, 60.45, 60.49, 61.35, 63.7, 64.4, 66.9])
+  for (const x of [59.6, 61.65, 61.69, 62.55, 64.9, 65.6, 68.1])
     for (const y of [0.02, 0.62]) {
-      ray.ray.origin.set(x, y, 101)
+      ray.ray.origin.set(x, y, 107.5)
       const hit = ray.intersectObject(scene, true)[0]
-      assert.ok(hit && hit.point.z < 102.08, 'open return undercut at ' + [x, y])
+      assert.ok(hit && hit.point.z < 108.58, 'open return undercut at ' + [x, y])
     }
   ray.ray.direction.z = -1
-  for (const x of [57.18, 58.4, 59.7, 60.45])
+  for (const x of [58.38, 59.6, 60.9, 61.65])
     for (const y of [5.35, 6.17, 7.14]) {
-      ray.ray.origin.set(x, y, 134)
+      ray.ray.origin.set(x, y, 140.5)
       const hit = ray.intersectObject(scene, true)[0]
-      assert.ok(hit && hit.point.z > 132.9, 'open south header at ' + [x, y])
+      assert.ok(hit && hit.point.z > 139.4, 'open south header at ' + [x, y])
     }
 })
 
@@ -650,8 +650,8 @@ test('Gallery · four by five light grille between clustered ends', () => {
   const [, , relief] = scene.getObjectByName('Gallery').children
   const matrix = new T.Matrix4()
   for (const [id, z, rowPitch, shaftPitch] of [
-    ['A45587S', 120.836, 19, 7.4],
-    ['A47152S', 103.13, 13, 7],
+    ['A45587S', 127.336, 19, 7.4],
+    ['A47152S', 109.63, 13, 7],
   ]) {
     const m = matches.find((match) => match.id === id)
     const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
@@ -668,7 +668,7 @@ test('Gallery · four by five light grille between clustered ends', () => {
         mesh.getMatrixAt(i, matrix)
         const b = mesh.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(mesh.matrixWorld))
         const p = b.getCenter(new T.Vector3())
-        if (Math.abs(p.z - z) > 0.22 || Math.abs(p.x - 56.34) > 0.08 || p.y < 1.62 || p.y > 3.35)
+        if (Math.abs(p.z - z) > 0.22 || Math.abs(p.x - 57.54) > 0.08 || p.y < 1.62 || p.y > 3.35)
           continue
         const d = b.getSize(new T.Vector3())
         if (d.y < 0.06 && d.z > 0.25) rows.push(b)
@@ -694,7 +694,7 @@ test('Gallery · four by five light grille between clustered ends', () => {
     // Physical first hit, beneath the fan and just above the plinth.
     const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(1, 0, 0), 0, 2)
     for (const y of [1.86, 3.32]) {
-      ray.ray.origin.set(55, y, z)
+      ray.ray.origin.set(56.2, y, z)
       const hit = ray.intersectObject(scene, true)[0]
       assert.equal(hit?.object === relief, true, 'missing clustered end ' + [z, y])
     }
@@ -837,19 +837,19 @@ test('Sauvage · the ceiling rolls down to the shops and carries recessed red co
   flush(scene, null)
   scene.updateMatrixWorld()
   const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 1, 0), 0, 3)
-  for (const z of [106.08, 111.98, 117.88, 123.78, 129.69]) {
+  for (const z of [112.58, 118.48, 124.38, 130.28, 136.19]) {
     function ceiling(x) {
       ray.ray.origin.set(x, 2.5, z)
       const hit = ray.intersectObject(scene, true)[0]
       assert.ok(hit && hit.point.y > 4.3, 'open or blocked soffit at ' + [x, z])
       return hit.point.y
     }
-    for (const x of [57.645, 58.815]) {
+    for (const x of [58.845, 60.015]) {
       const y = ceiling(x)
       assert.ok(y > ceiling(x - 0.12) + 0.01 && y > ceiling(x + 0.12) + 0.01)
     }
-    let y = ceiling(59.5)
-    for (let x = 59.51; x <= 60.23; x += 0.01) {
+    let y = ceiling(60.7)
+    for (let x = 60.71; x <= 61.43; x += 0.01) {
       const next = ceiling(x)
       assert.ok(next < y + 0.008 && next > y - 0.07, 'gap in rear cove at ' + [x, z])
       y = next

@@ -479,6 +479,7 @@ function restore() {
   }
 }
 window.addEventListener('hashchange', restore)
+window.addEventListener('picture', () => (dirty = true))
 window.addEventListener('resize', () => {
   plates.layout()
   dirty = true
@@ -496,7 +497,7 @@ canvas.addEventListener('webglcontextlost', () =>
 el<HTMLImageElement>('mini').querySelector('img')!.src = file('./ground/overhead.jpg')
 import('./world')
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align))
+    draw = await world(canvas, photoOrbs(align), undefined, view)
     el('load').hidden = true
     frame(performance.now())
   })

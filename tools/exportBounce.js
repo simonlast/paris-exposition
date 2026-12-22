@@ -38,6 +38,7 @@ const painted = {
   'paris-houses': [0.34, 0.31, 0.26],
   'paris-streets': [0.27, 0.26, 0.23],
   'paris-trees': [0.05, 0.065, 0.025],
+  bedding: [0.05, 0.075, 0.025],
   'paris-hills': [0.1, 0.11, 0.07],
   monument: [0.38, 0.35, 0.29],
   horizon: [0.3, 0.28, 0.24],
@@ -50,7 +51,13 @@ export async function exportScene() {
   await loadForms()
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
-  district(scene, await streetMaterials(), await foliageTexture(renderer), await loadGilding(), castIron())
+  district(
+    scene,
+    await streetMaterials(),
+    await foliageTexture(renderer),
+    await loadGilding(),
+    castIron(),
+  )
   scene.updateMatrixWorld(true)
   const meshes = []
   scene.traverse((m) => {
@@ -67,6 +74,7 @@ export async function exportScene() {
   }
   const positions = new Float32Array(total * 9)
   const colours = new Uint8Array(total * 3)
+  const leaves = new Uint8Array(total)
   let k = 0
   let white = 0
   let seed = 1
@@ -92,7 +100,9 @@ export async function exportScene() {
         world.multiply(local)
       }
       for (let i = 0; i < pos.count; i++)
-        p.fromBufferAttribute(pos, i).applyMatrix4(world).toArray(verts, i * 3)
+        p.fromBufferAttribute(pos, i)
+          .applyMatrix4(world)
+          .toArray(verts, i * 3)
       tint.setRGB(1, 1, 1)
       if (m.instanceColor) m.getColorAt(c, tint)
       for (let i = 0; i < n; i += 3) {
@@ -107,13 +117,20 @@ export async function exportScene() {
           const value = base[j] * (albedo ? 1 : paper[j] * (vc ? vc.getComponent(v, j) : 1))
           colours[k * 3 + j] = Math.round(255 * Math.min(0.92, Math.max(0, value)))
         }
+        // Two-sided greenery also passes light to its far side.
+        const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
+        leaves[k] = Number(mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2)
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) white++
         k++
       }
     }
   }
-  window.bounceScene = { positions: positions.subarray(0, k * 9), colours: colours.subarray(0, k * 3) }
+  window.bounceScene = {
+    positions: positions.subarray(0, k * 9),
+    colours: colours.subarray(0, k * 3),
+    leaves: leaves.subarray(0, k),
+  }
   const { sun } = parisLight('walk')
-  return { triangles: k, white, sun: sun.toArray() }
+  return { triangles: k, white, leaves: leaves.reduce((a, b) => a + b, 0), sun: sun.toArray() }
 }
