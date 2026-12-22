@@ -203,6 +203,8 @@ function finishFrom(material: T.Material, table: Table, copied: boolean, own?: O
   if (material.side === T.FrontSide && !(material instanceof T.MeshDepthMaterial))
     Object.defineProperties(joined, {
       side: { value: T.DoubleSide, writable: true },
+      // Three would draw what is see-through once for each side.
+      forceSinglePass: { value: true },
       shadowSide: { value: material.shadowSide ?? T.BackSide },
     })
   const blend = shared && useShared(joined, material as T.MeshStandardMaterial, shared)
@@ -994,9 +996,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
       mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
         const culls = used === finish && material.side === T.FrontSide
-        if (culls) gl.enable(gl.CULL_FACE)
+        // Through three's own record, or it takes later backs for hidden.
+        if (culls) renderer.state.enable(gl.CULL_FACE)
         draw(group.colour, used)
-        if (culls) gl.disable(gl.CULL_FACE)
         settle(group)
       }
       mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
