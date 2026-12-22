@@ -13,11 +13,11 @@ export function parisLight(id: string) {
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
-  // On a clear day with the sun at 26 degrees, level ground gets about three
-  // times as much light from the sun as from the sky (CIE clear sky, IES tables).
-  // The sky used to give twice that, and every shade looked lit from within. Thin
+  // On a clear day with the sun at 37 degrees, level ground gets about three and
+  // a half times as much light from the sun as from the sky (CIE clear sky, IES
+  // tables). The sky used to give twice its part, and every shade looked lit from within. Thin
   // cloud scatters more.
-  const share = 0.53 + 0.25 * haze
+  const share = 0.57 + 0.25 * haze
   return {
     sun,
     haze,
@@ -555,8 +555,10 @@ function exposure(id: string): {
     case 'A46203S':
       return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
     default:
-      // A clear evening. Direct sun carries almost three times the light of the
-      // sky on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
+      // Of the hours tried it puts the most walls in sight into the sun: 31 percent
+      // from the photo places, against 17 at six in the evening in June. Change
+      // bounceGrid.json with the strengths, and trace all light again.
+      return { sun: paris(240, 9), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }
