@@ -44,8 +44,9 @@ export function boxEdge([x0, z0]: [number, number], [x1, z1]: [number, number], 
 // A border along a kerb at x = 0, planted towards -x, from z0 to z1: mown
 // verge, a shaggy box edging, pelargoniums that fill the bed and lean over it,
 // dahlias in places at the back and an uneven hedge. Standard roses rise out
-// of it. `yews` are places along z.
-export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as number[] } = {}) {
+// of it. `yews` are places along z. With `pale` the bed is mostly large cream
+// and grey-green leaves, with many small red heads over them. A47222.
+export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as number[], pale = false } = {}) {
   const verge = 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
@@ -63,6 +64,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
     foliage: [] as Seedling[],
     dahlia: [] as Seedling[],
     pallid: [] as Seedling[],
+    cream: [] as Seedling[],
     lobelia: [] as Seedling[],
   }
   const rows = Math.round((front - back - 0.5) / 0.31),
@@ -83,7 +85,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
         // The first row flops over the box.
         tilt: new T.Vector3(lean(i ? 0.05 : 0.45), 1, lean(0)).normalize(),
       }
-      if (inward > 0.62 && here > 0.25 + 0.5 * r()) {
+      if (!pale && inward > 0.62 && here > 0.25 + 0.5 * r()) {
         const size = 0.9 + 0.35 * r()
         plants.dahlia.push({ ...plant, size, height: size * (1.05 + 0.3 * r()), colour: petals.gold[Math.floor(4 * r())] })
         continue
@@ -91,10 +93,10 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       const size = 0.98 + 0.26 * r()
       // Taller towards the hedge, in swells.
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
-      const pale = r() < 0.15 + 0.14 * here
-      const set = pale ? petals.white : petals.scarlet
-      const kind = r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
-      plants[kind].push({ ...plant, size, height, colour: set[Math.floor(set.length * r())] })
+      const light = r() < (pale ? 0.05 : 0.15 + 0.14 * here)
+      const set = light ? petals.white : petals.scarlet
+      const kind = pale ? (r() < 0.24 ? 'pallid' : 'cream') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.55 * height : height, colour: set[Math.floor(set.length * r())] })
       if (i < 2 && r() < 0.22)
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
@@ -111,7 +113,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       colour: petals.rose[Math.floor(3 * r())],
     })),
   )
-  const whips = Math.round((long - 0.7) / 0.25)
+  const whips = Math.round((long - 0.7) / 0.2)
   grow(
     'quickset',
     Array.from({ length: whips }, (_, i) => ({
@@ -123,7 +125,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
     })),
   )
-  for (const z of yews) cone(-deep / 2 - 0.3, z, 0.44, 2.9 + 0.12 * Math.sin(z), 0.03)
+  for (const z of yews) cone(-deep / 2 - 0.3, z, pale ? 0.38 : 0.44, (pale ? 3.5 : 2.9) + 0.12 * Math.sin(z), 0.03)
 }
 
 // Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of
@@ -190,9 +192,10 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
-      // Only the beds beyond the Lyon hall have yews. A47957S.
-      const yews = z1 < 365 ? [1.2, long - 1.2] : []
-      if (side === 'west') group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews }))
+      // Only the beds beyond the Lyon hall have yews. A47957S. The one before
+      // the Mulhouse house stands near its middle. A47222.
+      const yews = z1 > 365 ? [] : side === 'west' ? [3.6] : [1.2, long - 1.2]
+      if (side === 'west') group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, pale: z1 < 365 }))
       else group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
     }
 }
@@ -499,10 +502,10 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
   }
   grow(
     'caneRose',
-    Array.from({ length: 8 }, (_, i) => {
-      const size = 0.85 + 0.3 * r()
+    Array.from({ length: 10 }, (_, i) => {
+      const size = 0.95 + 0.35 * r()
       return {
-        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 4 - 0.5) * long,
+        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 5 - 0.5) * 1.1 * long,
         y,
         z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
         size,

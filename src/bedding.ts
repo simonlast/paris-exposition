@@ -638,6 +638,8 @@ const species = {
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
   carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  // Many small heads over the same leaves. A47222.
+  cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
   pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
   lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
@@ -920,7 +922,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -932,6 +934,7 @@ const small = new Set<Species>([
   'ivy',
   'foliage',
   'carpet',
+  'cream',
   'daisy',
   'privet',
   'screen',

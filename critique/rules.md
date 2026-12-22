@@ -51,6 +51,8 @@ The exposition changed between May and October. Where two photographs show a thi
 |---|---|---|---|---|
 | Hôtel du Collectionneur, sign on the roof | `RUHLMANN` in open letters over the front: A45579S, A45580S, 22 June | No sign: CNAM-II-41, undated. A45494, 18 June, has none over the front yet, and what looks like a man is at work on the side one | The sign | Richer. Both June plates of the front have it, and its frame is still there in September (A46728S) |
 | Walk beside the Lambert garden | Six chairs along the kerb: A45593S, June | Clear: A47096S, September | Clear | It shows the slabs and the moulded kerb |
+| Lambert's western garden | Dark red, blue and scarlet bands, white-pink tubs: A46194S, A46336S, September | One low orange and cream band, grass, then a dark hedge, mauve tubs: A45591S, earlier | September | Two plates, the richer planting, and the same season as the walk |
+| Plants round the lily pool | Waist high, tied to canes: A45492, and full: A45520S | Knee high, just planted: A45583S | Waist high | Lusher, and two plates |
 | Primavera, name over the door | `PRI…` in raised letters: A47102S, A47103S, September | Bare canopy in other photographs | The name | Richer. The letters after `PRI` are inferred |
 
 Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
