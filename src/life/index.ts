@@ -45,9 +45,8 @@ export function life() {
     if (plant === 'conifer') cone(x, z, 0.52, top - soil + y, soil)
     else globe(x, z, 0.52, top - soil + y, soil - 0.03)
   }
-  for (const { x, z, top, width } of standards) {
-    const y = groundHeight(x, z),
-      head = width * 0.92
+  for (const { x, z, top, width, seat: y } of standards) {
+    const head = width * 0.92
     relief('life-tub', tub, x, y, z, 1, 1, 1, 0xffffff)
     beam(x, y + 0.3, z, x + 0.02, y + top - head * 0.8, z - 0.015, 0.035, 0.035, 0x5c4c38)
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
