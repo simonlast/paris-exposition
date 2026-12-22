@@ -71,9 +71,17 @@ function porch() {
   // Pale slabs, two to a bay, with a kerb along the path.
   for (const i of both)
     for (let k = 0; k < 3; k++)
-      parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff), slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(
+    slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff),
+    slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724),
+    slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
+  )
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -544,7 +552,13 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
 // Roses and creepers in the trough above the tiles, thin in A45489 and thick
 // beyond the Dutch door in A46154.
 function roses(y: number, z: number, i: number) {
-  ledge(0, y, z, L, { depth: 0.3, rise: 0.5 + 0.14 * ((i * 7) % 3), drop: 0.6, flowers: i % 3 ? 'salmon' : 'mixed', bloom: 0.35 })
+  ledge(0, y, z, L, {
+    depth: 0.3,
+    rise: 0.5 + 0.14 * ((i * 7) % 3),
+    drop: 0.6,
+    flowers: i % 3 ? 'salmon' : 'mixed',
+    bloom: 0.35,
+  })
 }
 
 function court(width: number) {

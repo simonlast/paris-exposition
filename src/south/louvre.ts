@@ -2,6 +2,8 @@
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
 import * as T from 'three'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
@@ -46,137 +48,6 @@ const arc = (x: number, y: number, rx: number, ry: number, from: number, to: num
     const a = ((from + ((to - from) * i) / n) * Math.PI) / 180
     return [x + rx * Math.cos(a), y + ry * Math.sin(a)]
   })
-const bowl: Line = [[0, 0], [0, 1], [0.5, 1], ...arc(0.55, 0.76, 0.4, 0.24, 90, -90, 5), [0, 0.52]]
-const letters: Record<string, Line[]> = {
-  A: [
-    [
-      [0, 0],
-      [0.5, 1],
-      [1, 0],
-    ],
-    [
-      [0.2, 0.34],
-      [0.8, 0.34],
-    ],
-  ],
-  C: [arc(0.55, 0.5, 0.52, 0.5, 48, 312, 9)],
-  D: [[[0, 0], [0, 1], [0.35, 1], ...arc(0.4, 0.5, 0.56, 0.5, 90, -90, 7), [0, 0]]],
-  E: [
-    [
-      [0.85, 1],
-      [0, 1],
-      [0, 0],
-      [0.85, 0],
-    ],
-    [
-      [0, 0.52],
-      [0.7, 0.52],
-    ],
-  ],
-  G: [[...arc(0.55, 0.5, 0.52, 0.5, 48, 330, 9), [1, 0.45], [0.6, 0.45]]],
-  I: [
-    [
-      [0.5, 0],
-      [0.5, 1],
-    ],
-  ],
-  L: [
-    [
-      [0, 1],
-      [0, 0],
-      [0.85, 0],
-    ],
-  ],
-  M: [
-    [
-      [0, 0],
-      [0.08, 1],
-      [0.5, 0.25],
-      [0.92, 1],
-      [1, 0],
-    ],
-  ],
-  N: [
-    [
-      [0, 0],
-      [0, 1],
-      [1, 0],
-      [1, 1],
-    ],
-  ],
-  O: [arc(0.5, 0.5, 0.52, 0.5, 0, 360, 12)],
-  R: [
-    bowl,
-    [
-      [0.45, 0.52],
-      [0.95, 0],
-    ],
-  ],
-  S: [[...arc(0.5, 0.75, 0.42, 0.25, 30, 270, 7), ...arc(0.5, 0.25, 0.45, 0.25, 90, -150, 7)]],
-  T: [
-    [
-      [0, 1],
-      [1, 1],
-    ],
-    [
-      [0.5, 1],
-      [0.5, 0],
-    ],
-  ],
-  U: [[[0, 1], [0, 0.35], ...arc(0.5, 0.35, 0.5, 0.35, 180, 360, 6), [1, 1]]],
-  V: [
-    [
-      [0, 1],
-      [0.5, 0],
-      [1, 1],
-    ],
-  ],
-  '-': [
-    [
-      [0.2, 0.5],
-      [0.8, 0.5],
-    ],
-  ],
-}
-// One flat bar between two points in the plane z.
-function bar(a: number[], b: number[], w: number, z: number, d: number, paint: number) {
-  const x = b[0] - a[0],
-    y = b[1] - a[1]
-  return painted(
-    new T.BoxGeometry(Math.hypot(x, y) + w * 0.8, w, d)
-      .rotateZ(Math.atan2(y, x))
-      .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z),
-    paint,
-  )
-}
-function words(
-  text: string,
-  x: number,
-  y: number,
-  width: number,
-  h: number,
-  thick: number,
-  z: number,
-  d: number,
-  paint: number,
-) {
-  const size = (c: string) => (c === ' ' ? 0.6 : c === 'I' || c === '-' ? 0.45 : c === 'M' ? 1.15 : 0.85)
-  const air = 0.32
-  const total = [...text].reduce((s, c) => s + size(c) + air, -air),
-    k = width / total
-  const out: T.BufferGeometry[] = []
-  let at = x - width / 2
-  for (const c of text) {
-    for (const line of letters[c] ?? [])
-      for (let i = 1; i < line.length; i++) {
-        const p = [line[i - 1], line[i]].map(([u, v]) => [at + u * size(c) * k, y + v * h])
-        out.push(bar(p[0], p[1], thick, z, d, paint))
-      }
-    at += (size(c) + air) * k
-  }
-  return out
-}
-
 // Square post with three flutes a side, one gilt band and a plain abacus.
 function column() {
   const r = (post[1] - post[0]) / 2,
@@ -575,29 +446,15 @@ function sign() {
       },
       (x, y) => {
         const rim = Math.min(half - Math.abs(x), -y, y - foot(x))
-        if (rim < 0.02) return 0xd9bf7c
+        if (rim < 0.012) return 0x9c8c64
         // Gilt foliage on brown fills the space around LOUVRE.
-        const leaf = noise(x * 17, y * 21)
-        return y < -0.2 && leaf > 0.5 ? mix(0x8a6a35, 0xb8944f, leaf) : 0x463a2c
+        const leaf = noise(x * 34, y * 40)
+        return y < -0.2 && leaf > 0.55 ? mix(0x453823, 0x7d6840, leaf) : 0x2f2a22
       },
       back,
     )
-  const ink = 0xf0e8d2
-  return fuse(
-    face(false),
-    face(true),
-    ...words('GRANDS MAGASINS', -0.17, -0.17, 2.02, 0.115, 0.022, 0.008, 0.012, ink),
-    ...words('DU', 1.08, -0.155, 0.17, 0.09, 0.02, 0.008, 0.012, ink),
-    ...words('LOUVRE', 0, -0.42, 1.0, 0.2, 0.036, 0.012, 0.016, ink),
-  )
+  return fuse(face(false), face(true))
 }
-const nameplate = () =>
-  fuse(
-    ...words('STUDIUM-LOUVRE', 0, 0.06, 3.22, 0.62, 0.042, 0, 0.05, 0xe6cd8d),
-    slab(0, 0, 0, 3.4, 0.035, 0.06, 0xe6cd8d),
-    slab(0, 0.7, 0, 3.4, 0.035, 0.06, 0xe6cd8d),
-  )
-
 // One side of the canopy. Tiles lie on battens, open enough to pass light.
 const height = (d: number) => edge + (eave - d) * 0.253
 function canopy() {
@@ -901,7 +758,6 @@ function entrance() {
     back = 7.47
   frame(half, 0, 4.06)
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
-  whole('name', nameplate, 0, 3.32, wall - 0.1)
   const deep = wall - 0.3 - back
   box(0, 4.05, back + deep / 2, 2 * half, 0.1, deep, cream)
   box(0, 0, back + deep / 2, 2 * half, 0.06, deep, 0xb9ae99)
@@ -925,7 +781,7 @@ function entrance() {
 const entree = () =>
   fuse(
     slab(0, -0.03, -0.01, 0.56, 0.17, 0.02, 0x2c2a26),
-    ...words('ENTREE', 0, 0, 0.48, 0.11, 0.018, 0.004, 0.012, 0xd9b970),
+    painted(solid(spread('ENTREE', 0, 0, 0.48, 0.11, 0.018), -0.002, 0.01), 0xd9b970),
   )
 const jamb = () =>
   sheet(

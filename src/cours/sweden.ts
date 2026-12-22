@@ -289,9 +289,7 @@ function roof(f: Form) {
       const out = s < 0 && z < bay.to ? river : eave
       return z < bay.from && z > bay.to ? Math.min(out, cut(z)) : out
     },
-    turns: [
-      ...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16),
-    ],
+    turns: [...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16)],
   }
   ribbedRoof(f, deck)
   // Square light on the crossing of the two recesses.

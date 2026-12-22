@@ -1,6 +1,7 @@
 import { belgianRelief } from './belgianRelief.ts'
 import { both, box, backedPane, drum, group, relief } from './kit.ts'
-import { inscription } from './lettering.ts'
+import { belgique } from './signs/names.ts'
+import { inscribe } from './signs/relief.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
@@ -68,7 +69,7 @@ function entrance() {
   }
   cornice(9.57, 8.82, 0.03, 17)
   box(0, 9.17, -0.69, 9.36, 0.26, 1.38, face)
-  relief('belgique', () => inscription('BELGIQUE'), 0, 10.51, -1.345, 3.04, 0.43, 0.065, iron)
+  inscribe('belgique', belgique, 0, 10.295, -1.37)
   for (const sign of both) light(sign * 2.92, 9.82, -1.37, 1.05, 0.35)
 }
 

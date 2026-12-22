@@ -2,6 +2,8 @@
 // polished marble and hanging planters. Fronts face +z.
 import * as T from 'three'
 import { clamp, dice, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 
 const hash = (x: number, y: number) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -218,39 +220,7 @@ export function spill(seed: number, blossom: number[], hang: number) {
   return painted(g)
 }
 
-// A 5 by 7 sign alphabet, one row of bits per string digit.
-const glyphs: Record<string, string> = {
-  A: '4aihvhh',
-  D: 'uhhhhhu',
-  E: 'vgguggv',
-  C: 'ehgggge',
-  F: 'vgguggg',
-  I: 'e44444e',
-  N: 'hhpljhh',
-  R: 'uhhukih',
-  S: 'fgge11u',
-  T: 'v444444',
-  U: 'hhhhhhe',
-  V: 'hhhhaa4',
-  ' ': '0000000',
-}
-// Raised letters, centred on x, foot at y. Runs in a row share one slab.
-export function lettering(text: string, x: number, y: number, z: number, h: number, paint: number) {
-  const u = h / 7,
-    parts: T.BufferGeometry[] = [],
-    from = x - (text.length * 6 - 1) * u * 0.5
-  for (const [k, ch] of [...text].entries())
-    for (let r = 0; r < 7; r++) {
-      const bits = parseInt(glyphs[ch][r], 32)
-      for (let c = 0; c < 5; c++) {
-        if (!((bits >> (4 - c)) & 1)) continue
-        let n = 1
-        while (c + n < 5 && (bits >> (4 - c - n)) & 1) n++
-        parts.push(
-          slab(from + (k * 6 + c + n / 2) * u, y + (6 - r) * u, z, n * u, u * 1.02, 0.05, paint),
-        )
-        c += n
-      }
-    }
-  return parts
-}
+// Raised letters, centred on x, foot at y.
+export const lettering = (text: string, x: number, y: number, z: number, h: number, paint: number) => [
+  painted(solid(spread(text, x, y, text.length * h * 0.8, h, h * 0.14), z - 0.025, z + 0.025), paint),
+]

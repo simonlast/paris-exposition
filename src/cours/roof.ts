@@ -221,7 +221,12 @@ export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Rib
       const w = wide(s, z)
       f.use('zinc', dark, 1.25)
       for (let x = 0.31; x < w - 0.1; x += 0.62)
-        roll(f, [s * x, top(x, z), z], [s * x, y + thick + (rise * (full - x)) / full, z + d * hip * (1 - x / full)], 0.03)
+        roll(
+          f,
+          [s * x, top(x, z), z],
+          [s * x, y + thick + (rise * (full - x)) / full, z + d * hip * (1 - x / full)],
+          0.03,
+        )
       f.use('metal', 0x3b352f)
       f.box((s * w) / 2, y, z + d * 0.02, w, thick, 0.04)
       f.box((s * w) / 2, y - 0.01, z + d * 0.5, w, 0.02, 1)

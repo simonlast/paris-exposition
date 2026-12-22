@@ -413,14 +413,34 @@ function above(f: Form) {
   strips(-w + 0.16, w - 0.16, step, hall.back + 0.12, top + 0.015)
   f.use('metal', 0x7d807f)
   f.box(0, top, step, 2 * w - 0.3, 0.1, 0.09, 0.01)
-  for (const s of [-1, 1]) f.box(s * (w - 0.08), top - 0.01, (body.back + hall.back) / 2, 0.15, 0.12, body.back - hall.back, 0.012)
+  for (const s of [-1, 1])
+    f.box(
+      s * (w - 0.08),
+      top - 0.01,
+      (body.back + hall.back) / 2,
+      0.15,
+      0.12,
+      body.back - hall.back,
+      0.012,
+    )
   f.box(0, top - 0.01, hall.back + 0.06, 2 * w, 0.12, 0.15, 0.012)
   for (const [x, z] of [
     [-3.1, -18],
     [2.6, -26],
   ]) {
     f.use('metal', 0x5b5f5f)
-    f.lathe(x, z, [[top, 0.09], [top + 0.5, 0.09], [top + 0.5, 0.16], [top + 0.56, 0.16], [top + 0.6, 0]], 14)
+    f.lathe(
+      x,
+      z,
+      [
+        [top, 0.09],
+        [top + 0.5, 0.09],
+        [top + 0.5, 0.16],
+        [top + 0.56, 0.16],
+        [top + 0.6, 0],
+      ],
+      14,
+    )
   }
   f.at(0, 0, hall.back, 180, () => {
     const h = 7.3
