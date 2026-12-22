@@ -161,7 +161,13 @@ export class Shape extends Mold {
     }
   }
   // Sweep an outline [side, z] along a path [x, y] in the plane of the wall.
-  sweep(path: number[][], section: number[][], closeEnds = true) {
+  // `keep` picks sides of the section by the depths of their two edges.
+  sweep(
+    path: number[][],
+    section: number[][],
+    closeEnds = true,
+    keep?: (z0: number, z1: number) => boolean,
+  ) {
     const rows = path.map(([x, y], i) => {
       const [a, b] = path[Math.max(i - 1, 0)],
         [c, d] = path[Math.min(i + 1, path.length - 1)]
@@ -171,6 +177,7 @@ export class Shape extends Mold {
     // One strip for each side of the section keeps its arrises.
     section.forEach((_, k) => {
       const m = (k + 1) % section.length
+      if (keep && !keep(section[k][1], section[m][1])) return
       this.sheet(rows.map((row) => [row[k], row[m]]))
     })
     if (!closeEnds) return
