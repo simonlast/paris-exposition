@@ -1487,6 +1487,20 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 7. Chair shadows are detached patches, and thin legs break into dots at walking distance
 8. The kerb is three clean separate boxes; the plate has low rough edging
 
+**galleries 3ddb1796, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The row of balls on the eaves is near black where the plate has it bright white, along the longest line of the picture
+2. The panel beside the door reads as brown varnished wood; the plate has grey, mirrored, veined marble with dark figures, and a dark thin door surround
+3. Pillar marble is a repeated blurred fleck print, too pink, with ruler-sharp corners
+4. Carving on the gable blocks is a grey smudge, not cut relief
+5. A strip of sky shows between ceiling and beam; the court behind has a plain window where the plate has a niche with pale sculpture, a clipped conical shrub and a hedge
+6. The concrete trees are paper-thin plates and the slate roof has a cloudy texture
+7. The garland round the door is a thin even wire
+8. Chair shadows are detached blobs, gravel is flat and even, edging is neat boxes
+9. Shrubs are smaller and lighter than the plate's dense dark mass; the second group of chairs is missing
+
 **Next:** The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
 
 ## A47092S
