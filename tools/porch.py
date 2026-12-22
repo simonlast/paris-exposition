@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from paintings import guided, linear, root, screen, soft
-from restore import brush
+from sgraffiti import along_the_pen
 
 folder = Path(sys.argv[1])
 fine = 320  # pixels per metre
@@ -38,6 +38,36 @@ panels = {
 }
 sift = cv2.SIFT_create(9000, contrastThreshold=0.008)
 rad = np.pi / 180
+
+
+def brush(a, size, tooth=1):
+    """Draw the wall larger with crisp lines and a faint tooth of lime and brush."""
+    a = cv2.resize(np.float32(a), size, interpolation=cv2.INTER_CUBIC)
+    light = a[..., 0]
+    pen = light + 0.8 * (along_the_pen(light / 100, 5, 1.2, 3.2, 0.16) * 100 - light)
+    pen = pen + 0.6 * (pen - soft(pen, 2.2))
+    wide, high = size
+    random = np.random.default_rng(1925)
+
+    def noise(s):
+        n = soft(np.float32(random.standard_normal((high, wide))), s)
+        return n / n.std()
+
+    # Fine noise drawn out along the forms, and slanted where the paint is flat.
+    base = soft(light, 5)
+    gx, gy = cv2.Sobel(base, cv2.CV_32F, 1, 0), cv2.Sobel(base, cv2.CV_32F, 0, 1)
+    turn = 0.5 * np.arctan2(2 * (soft(gx * gy, 14) + 0.2), soft(gx * gx, 14) - soft(gy * gy, 14))
+    yy, xx = np.mgrid[0:high, 0:wide].astype(np.float32)
+    grain, stroke = noise(1), 0
+    for d in range(-10, 11, 2):
+        moved = cv2.remap(grain, np.float32(xx - np.sin(turn) * d), np.float32(yy + np.cos(turn) * d),
+                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        stroke = stroke + (1 - abs(d) / 12) * moved
+    stroke /= stroke.std()
+    wash = cv2.resize(noise(3)[: high // 4, : wide // 4], size, interpolation=cv2.INTER_CUBIC)
+    a[..., 0] = pen + tooth * ((1 + 0.35 * noise(20)) * stroke * 0.5 + noise(1.1) * 0.45 + wash * 0.5)
+    a[..., 2] += 0.3 * wash
+    return np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1)
 
 
 def project(camera, points):

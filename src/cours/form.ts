@@ -17,7 +17,6 @@ export type Finish =
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'lawn'
   | 'pane'
 type Part = {
   count: number
@@ -72,10 +71,6 @@ export class Form {
   paint(colour: number, scale = 1) {
     this.tint.set(colour).multiplyScalar(scale)
     return this
-  }
-  // Lawn slices carry their height, from soil to tip, in place of a colour.
-  level(t: number) {
-    this.tint.setRGB(t, 1, 1)
   }
   // Bearing is clockwise from above, like the kit and the site plan.
   at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0) {

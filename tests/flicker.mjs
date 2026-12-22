@@ -1,6 +1,6 @@
 // node tests/flicker.mjs [folder] • does the picture hold still on the way up,
-// and on foot towards fine glazing?
-// Draws three frames a hair apart at each place. A steady scene changes evenly
+// and on a walk towards a lawn? ONLY=walk draws the walk alone.
+// Draws three frames a hair apart at each height. A steady scene changes evenly
 // from one to the next. Surfaces that fight for the same depth, or parts that
 // switch, change and change back, which shows as a large second difference.
 import assert from 'node:assert/strict'
@@ -31,7 +31,7 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'flicker.html')
   await page.evaluate(async () => {
     const { world } = await import('/src/world.ts')
-    const { tilt } = await import('/src/flight.ts')
+    const { climb, tilt } = await import('/src/flight.ts')
     const canvas = document.getElementById('view')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')
@@ -46,36 +46,56 @@ try {
         grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
       return grey
     }
+    window.rise = (start, y, step) =>
+      probe([y - step, y, y + step].map((h) => ({ ...start, y: h, pitch: tilt(h) })))
+    // Eyes on one spot of the lawn, walking straight at it.
+    window.walk = ({ from, to }, away, step) => {
+      const [x, z] = [from[0] - to[0], from[1] - to[1]].map((d, _, all) => d / Math.hypot(...all))
+      const pitch = (-Math.atan2(1.37, away) * 180) / Math.PI
+      const yaw = (Math.atan2(-x, z) * 180) / Math.PI
+      return probe(
+        [away - step, away, away + step].map((d) => ({
+          x: to[0] + x * d,
+          z: to[1] + z * d,
+          y: 1.62,
+          yaw,
+          pitch,
+        })),
+      )
+    }
     // On foot through a room, looking a little down at the floor.
     window.stroll = ({ x, z, yaw, pitch }) =>
-      probe((k) => {
-        const a = (yaw * Math.PI) / 180
-        return { x: x + Math.sin(a) * k * 0.004, y: 1.7, z: z - Math.cos(a) * k * 0.004, yaw, pitch }
-      })
-    window.climb = (start, y, step) =>
-      probe((k) => ({ ...start, y: y + k * step, pitch: tilt(y + k * step) }))
+      probe(
+        [-1, 0, 1].map((k) => {
+          const a = (yaw * Math.PI) / 180
+          return { x: x + Math.sin(a) * k * 0.004, y: 1.7, z: z - Math.cos(a) * k * 0.004, yaw, pitch }
+        }),
+      )
     // On foot, from `far` metres off, looking at a point and closing in on it.
     window.approach = ({ x, y, z, bearing, wide, tall }, far, round = false) => {
       // Only the object counts. The trees around it have edges of their own.
       const metre = canvas.height / 2 / Math.tan((55 * Math.PI) / 360) / Math.hypot(far, y - 1.7)
       const inside = (px, py) => Math.abs(px) < (wide / 2) * metre && Math.abs(py) < (tall / 2) * metre
-      return probe((k) => {
-        // Closing in, or walking round with the eyes on it.
-        const d = far * (1 + (round ? 0 : k * 0.0005)),
-          turn = bearing + (round ? k * 0.03 : 0),
-          a = (turn * Math.PI) / 180
-        return {
-          x: x + Math.sin(a) * d,
-          y: 1.7,
-          z: z - Math.cos(a) * d,
-          yaw: turn + 180,
-          pitch: (Math.atan2(y - 1.7, far) * 180) / Math.PI,
-        }
-      }, inside)
+      return probe(
+        [-1, 0, 1].map((k) => {
+          // Closing in, or walking round with the eyes on it.
+          const d = far * (1 + (round ? 0 : k * 0.0005)),
+            turn = bearing + (round ? k * 0.03 : 0),
+            a = (turn * Math.PI) / 180
+          return {
+            x: x + Math.sin(a) * d,
+            y: 1.7,
+            z: z - Math.cos(a) * d,
+            yaw: turn + 180,
+            pitch: (Math.atan2(y - 1.7, far) * 180) / Math.PI,
+          }
+        }),
+        inside,
+      )
     }
-    const probe = (view, inside = () => true) => {
-      grab(view(-1))
-      const [a, b, c] = [-1, 0, 1].map((k) => grab(view(k)))
+    const probe = (views, inside = () => true) => {
+      grab(views[0])
+      const [a, b, c] = views.map(grab)
       let sum = 0,
         jumps = 0,
         count = 0
@@ -83,10 +103,12 @@ try {
       const { width: w, height: h } = canvas
       const picture = new ImageData(w, h)
       for (let i = 0; i < a.length; i++) {
-        const counts = inside((i % w) - w / 2, Math.floor(i / w) - h / 2)
-        const d = counts ? Math.abs(a[i] - 2 * b[i] + c[i]) : 0
+        const px = (i % w) - w / 2,
+          py = Math.floor(i / w) - h / 2
+        const counted = inside(px, py)
+        const d = counted ? Math.abs(a[i] - 2 * b[i] + c[i]) : 0
         sum += d
-        if (counts) count++
+        count += +counted
         const k = 4 * ((h - 1 - Math.floor(i / w)) * w + (i % w))
         picture.data.fill(b[i] * 0.6, k, k + 3)
         picture.data[k + 3] = 255
@@ -113,16 +135,20 @@ try {
     garden: { x: 0, z: 300, yaw: 0 },
   }
   const rows = []
-  for (const [name, start] of Object.entries(starts))
+  const keep = (name, y, { picture, ...row }) => {
+    writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+    rows.push({ name, y, ...row })
+    console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+  }
+  // Whole plots of grass once changed together at 9 m, and thin blades sparkled.
+  const lawn = { from: [2, 125], to: [-14.6, 172.4] }
+  for (const away of [30, 16, 11, 9.5, 9, 8, 6, 4.5])
+    keep('lawn', away, await page.evaluate(([l, d]) => window.walk(l, d, 0.006), [lawn, away]))
+  for (const [name, start] of Object.entries(process.env.ONLY === 'walk' ? {} : starts))
     for (const y of [6, 16, 30, 60, 90, 130, 200, 300, 430, 600]) {
       // About a tenth of a pixel of movement near the middle of the view.
-      const { picture, ...row } = await page.evaluate(
-        ([s, y, d]) => window.climb(s, y, d),
-        [start, y, y * 0.0004],
-      )
-      writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
-      rows.push({ name, y, ...row })
-      console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+      const row = await page.evaluate(([s, y, d]) => window.rise(s, y, d), [start, y, y * 0.0004])
+      keep(name, y, row)
     }
   // Leaded glass, iron ribs and zinc of the Polish lantern, from either side.
   const lantern = { x: 201.9, y: 14, z: -121.5, wide: 8.4, tall: 13 }
@@ -133,13 +159,11 @@ try {
     ['poland-round', -95, [18, 31], true],
   ])
     for (const far of distances) {
-      const { picture, ...row } = await page.evaluate(
+      const row = await page.evaluate(
         ([p, d, r]) => window.approach(p, d, r),
         [{ ...lantern, bearing }, far, round],
       )
-      writeFileSync(`${out}/${name}${bearing}-${far}.png`, Buffer.from(picture.split(',')[1], 'base64'))
-      rows.push({ name, y: far, ...row })
-      console.log(name, far, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+      keep(name + bearing, far, row)
     }
   // The painted hall below the lantern, whose floor once lay in two sheets.
   for (const [name, view] of Object.entries({
@@ -147,18 +171,22 @@ try {
     'hall-out': { x: 205.5, z: -121.9, yaw: -85, pitch: -18 },
     'hall-aisle': { x: 202, z: -118.4, yaw: 30, pitch: -22 },
   })) {
-    const { picture, ...row } = await page.evaluate((v) => window.stroll(v), view)
-    writeFileSync(`${out}/${name}.png`, Buffer.from(picture.split(',')[1], 'base64'))
-    rows.push({ name, y: 1.7, ...row })
-    console.log(name, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+    keep(name, 1.7, await page.evaluate((v) => window.stroll(v), view))
   }
   writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
   if (process.argv[2]) process.exit(0)
-  // The lantern fills its own box with fine edges, so it may move a little more.
-  for (const r of rows) {
-    const most = r.name.startsWith('poland') ? 1.65 : 0.8
-    assert.ok(r.jumps < most, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
-  }
+  const onLawn = (away) => rows.find((r) => r.name === 'lawn' && r.y === away)
+  assert.ok(
+    onLawn(9).mean < 1.05 * onLawn(9.5).mean,
+    'the grass changes all at once between 9.5 and 9 m',
+  )
+  assert.ok(onLawn(9).jumps < 9, `the lawn sparkles over ${onLawn(9).jumps}% at 9 m`)
+  for (const r of rows)
+    if (r.name !== 'lawn')
+      assert.ok(
+        r.jumps < (r.name.startsWith('poland') ? 1.65 : 0.8),
+        `${r.name} at ${r.y} m flickers over ${r.jumps}%`,
+      )
 } finally {
   await browser.close()
   await server.close()

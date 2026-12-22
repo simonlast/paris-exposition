@@ -9,12 +9,24 @@ function paris(day: number, hour: number) {
 const june18 = 169,
   october12 = 285
 export function parisLight(id: string) {
-  const { sun, haze, strength, sky = 1.04, environment = 0.83 } = exposure(id)
-  return { sun, haze, strength, sky: sky * (1 + 0.48 * haze), environment }
+  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
+  // The plates show brilliant walls even under thin cloud. The strengths
+  // below were judged under a flatter sky light, and all rise together.
+  const lift = id === 'walk' ? 1 : 1.35
+  return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
 }
 
 // A clouded sky carries a larger share of the light.
-function exposure(id: string) {
+// `bounce` lifts the traced light where the photograph's sun reaches a floor
+// that the walking sun leaves in shade.
+function exposure(id: string): {
+  sun: ReturnType<typeof paris>
+  haze: number
+  strength: number
+  sky?: number
+  environment?: number
+  bounce?: number
+} {
   switch (id) {
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
@@ -224,6 +236,10 @@ function exposure(id: string) {
       return { sun: paris(169, 9.5), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A46166S':
       return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
+    // The sun comes over the garden from the east, under the canopy, and lights
+    // the west walk to about the foot of the paintings.
+    case 'A46172S':
+      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
     // The painted walls under a covered sky. No plate shows a cast shadow.
     case 'A47127S':
     case 'A47131S':
@@ -231,12 +247,19 @@ function exposure(id: string) {
     case 'A47169S':
     case 'A47170':
     case 'A47171':
+    case 'A47172':
     case 'A47125S':
     case 'A73775XS':
     case 'A73293':
     case 'A45684S':
     case 'GARVEST-1925':
-      return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.97,
+        strength: 0.6,
+        sky: 1.1,
+        environment: 0.95,
+      }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-65':
@@ -265,6 +288,6 @@ function exposure(id: string) {
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
+      return { sun: paris(june18, 17), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

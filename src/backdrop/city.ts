@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { closeCity } from '../kit.ts'
+import { tussockGLSL, tussocks } from '../bedding.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
@@ -37,9 +38,19 @@ const streets = `
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.30),kerb*.7);
   diffuseColor.rgb=mix(diffuseColor.rgb,earth,1.-smoothstep(-5.1,-4.5,road));
   float tuft=noise2(vGround*.9)*.45+noise2(vGround*.17)*.35+noise2(vGround*4.1)*.2;
-  vec3 grass=mix(vec3(.040,.062,.020),vec3(.100,.110,.042),tuft)*(.8+.4*patches);
-  float lawn=smoothstep(.35,.62,plate.g+.12*(tuft-.5));
-  diffuseColor.rgb=mix(diffuseColor.rgb,grass,lawn);
+  // The same grass as the gardens of the site, with thatch where blades stand.
+  // Most of the city is street, so work it out only on lawns.
+  soft=px;
+  vec3 facing=normalize(vNormal);
+  if(plate.g>.2) {
+    vec4 sod=tussock(vGround);
+    float away=length(vViewPosition), steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
+    vec3 thatch=mix(vec3(.09,.092,.038),vec3(.112,.13,.05),sod.x)*shoots(vGround)*.85;
+    vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
+    vec3 grass=mix(thatch,crown,smoothstep(mix(24.,8.,steep),mix(42.,24.,steep),away))*grassTone(sod,1.);
+    float lawn=smoothstep(.44,.56,plate.g+.36*(sod.x-.5)+.1*(tuft-.5));
+    diffuseColor.rgb=mix(diffuseColor.rgb,grass,lawn);
+  }
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
@@ -73,6 +84,7 @@ export function city(scene: T.Scene) {
   paving.customProgramCacheKey = () => 'paris-streets'
   paving.onBeforeCompile = (s) => {
     s.uniforms.plan = { value: plan.picture }
+    s.uniforms.tussocks = { value: tussocks() }
     s.uniforms.kerbs = { value: plan.kerbs }
     s.uniforms.outskirts = { value: plan.outskirts }
     s.vertexShader =
@@ -80,6 +92,8 @@ export function city(scene: T.Scene) {
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
     s.fragmentShader =
       'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
+      'float soft;\n#define TUFT_LOD(s) max(0.,log2(soft*256./(s)))\n' +
+      tussockGLSL +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', streets)

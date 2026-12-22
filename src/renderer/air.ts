@@ -123,6 +123,9 @@ export function airLight() {
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
+  // The bounce was traced under a warm evening sun. A photograph taken at
+  // another hour takes that colour out again.
+  const bounceTint = { value: new T.Color(1, 1, 1) }
   function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture[]) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
@@ -161,6 +164,7 @@ export function airLight() {
             s.uniforms.bounceAxis = { value: bounce[1] }
             s.uniforms.skyAxis = { value: bounce[2] }
             s.uniforms.indirectScale = indirectScale
+            s.uniforms.bounceTint = bounceTint
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
@@ -189,5 +193,5 @@ export function airLight() {
       }
     })
   }
-  return { uniforms, indirectScale, bind, horizonGLSL }
+  return { uniforms, indirectScale, bounceTint, bind, horizonGLSL }
 }
