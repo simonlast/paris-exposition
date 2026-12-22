@@ -1,0 +1,535 @@
+{
+ "afgc-bridge": {
+  "type": "article",
+  "title": "Pont Alexandre III · Structure",
+  "maker": "Association française de génie civil",
+  "date": "",
+  "archive": "Association française de génie civil",
+  "link": "https://www.afgc.asso.fr/history-heritage/pont-alexandre-iii-a-paris/",
+  "licence": "Link only",
+  "shows": "Engineering dimensions of the crossing, deck and piers.",
+  "supports": [
+   "61"
+  ]
+ },
+ "archives-bridge": {
+  "type": "plan",
+  "title": "Le pont Alexandre III raconté par les archives",
+  "maker": "",
+  "date": "1896–1900",
+  "archive": "Archives nationales",
+  "link": "https://www.archives-nationales.culture.gouv.fr/archives-la-loupe/le-pont-alexandre-iii-raconte-par-les-archives",
+  "licence": "Link only",
+  "shows": "Original drawings of the bridge.",
+  "supports": [
+   "61",
+   "lamps-bridge"
+  ]
+ },
+ "bhvp-stereo": {
+  "type": "photograph",
+  "title": "Photographies de l’exposition · stereo glass plates",
+  "date": "1925",
+  "archive": "Bibliothèques spécialisées de la Ville de Paris · P I/1885a",
+  "link": "https://bibliotheques-specialisees.paris.fr/in/imageReader.xhtml?id=ark:/73873/pf0001986689/0065&ark=/ark:/73873/pf0001986689/0065",
+  "licence": "Public domain",
+  "shows": "A long series of left and right views on 6 × 6 cm glass, including the Galerie des boutiques.",
+  "supports": [
+   "*",
+   "49",
+   "50"
+  ]
+ },
+ "commons-category": {
+  "type": "article",
+  "title": "The exhibition on Wikimedia Commons",
+  "maker": "",
+  "date": "",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/Category:Exposition_internationale_des_Arts_d%C3%A9coratifs_et_industriels_modernes",
+  "licence": "CC BY-SA 4.0",
+  "shows": "Index of scans from several collections. Each file has its own terms.",
+  "supports": [
+   "*"
+  ]
+ },
+ "construction-moderne": {
+  "type": "article",
+  "title": "La Construction moderne · 4 October 1925",
+  "maker": "",
+  "date": "1925",
+  "archive": "Gargantua",
+  "link": "https://gargantuart.com/en/books/la-construction-moderne-1925-1926",
+  "licence": "Link only",
+  "shows": "Describes the rear and entrance of the glove pavilion.",
+  "supports": [
+   "46"
+  ]
+ },
+ "dossier-cite": {
+  "type": "article",
+  "title": "Paris 1925 · L’Art déco et ses architectes, p. 16",
+  "maker": "Cité de l’architecture et du patrimoine",
+  "date": "2025",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-10/dossier_pedagogique_paris_1925_lart_deco_et_ses_architectes.pdf#page=16",
+  "licence": "Link only",
+  "shows": "A second reading of the site plan and a selection of projects.",
+  "supports": [
+   "*"
+  ]
+ },
+ "film-cnrs": {
+  "type": "film",
+  "title": "Inauguration de la péniche-aquarium",
+  "maker": "CNRS Images",
+  "date": "1925",
+  "archive": "CNRS Images",
+  "link": "https://images.cnrs.fr/video/6535",
+  "licence": "Link only",
+  "shows": "The exhibition seen from the river.",
+  "supports": [
+   "view-river",
+   "56"
+  ]
+ },
+ "film-mad": {
+  "type": "film",
+  "title": "The exhibition in motion",
+  "maker": "",
+  "date": "1925",
+  "archive": "Musée des Arts décoratifs",
+  "link": "https://dr.madparis.fr/video-l-exposition-de-1925",
+  "licence": "Link only · MAD Paris",
+  "shows": "Moving images for outline, scale and public life.",
+  "supports": [
+   "*"
+  ]
+ },
+ "ign-A-144_0005": {
+  "type": "photograph",
+  "title": "From the air · Place de la Concorde",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0005.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0005.jpg"
+ },
+ "ign-A-144_0023": {
+  "type": "photograph",
+  "title": "From the air · Exposition and Invalides forecourt",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0023.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0023.jpg"
+ },
+ "ign-A-144_0024": {
+  "type": "photograph",
+  "title": "From the air · Grand Palais and western Cours-la-Reine",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0024.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "GP",
+   "76",
+   "83",
+   "106"
+  ],
+  "image": "photos/aerial/A-144_0024.jpg"
+ },
+ "ign-A-144_0025": {
+  "type": "photograph",
+  "title": "From the air · Grand Palais, Cours-la-Reine and bridge from the south-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "GP",
+   "C",
+   "61",
+   "62",
+   "75"
+  ],
+  "image": "photos/aerial/A-144_0025.jpg"
+ },
+ "ign-A-144_0026": {
+  "type": "photograph",
+  "title": "From the air · Esplanade and both quays",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0026.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0026.jpg"
+ },
+ "ign-A-144_0027": {
+  "type": "photograph",
+  "title": "From the air · Axis from the north-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0027.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0027.jpg"
+ },
+ "ign-A-144_0028": {
+  "type": "photograph",
+  "title": "From the air · Bridge and esplanade from the west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0028.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0028.jpg"
+ },
+ "ign-A-144_0029": {
+  "type": "photograph",
+  "title": "From the air · Grand Palais and axis from the north-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0029.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0029.jpg"
+ },
+ "ign-A-144_0032": {
+  "type": "photograph",
+  "title": "From the air · Axis and Invalides from the north-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0032.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0032.jpg"
+ },
+ "ign-A-144_0046": {
+  "type": "photograph",
+  "title": "From the air · Esplanade from the south-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0046.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "1",
+   "6",
+   "9",
+   "37",
+   "view-esplanade"
+  ],
+  "image": "photos/aerial/A-144_0046.jpg"
+ },
+ "ign-A-144_0047": {
+  "type": "photograph",
+  "title": "From the air · Esplanade, station and rue Fabert from the south-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "6",
+   "40",
+   "48",
+   "47",
+   "view-esplanade"
+  ],
+  "image": "photos/aerial/A-144_0047.jpg"
+ },
+ "ign-A-144_0048": {
+  "type": "photograph",
+  "title": "From the air · Axis and Invalides from the north-west",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0048.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/A-144_0048.jpg"
+ },
+ "ign-A-145_0002": {
+  "type": "photograph",
+  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*",
+   "ground",
+   "planting"
+  ],
+  "image": "photos/aerial/A-145_0002.jpg"
+ },
+ "ign-D-117_0024": {
+  "type": "photograph",
+  "title": "From the air · Bridge and north bank, October",
+  "maker": "Compagnie Aérienne Française",
+  "date": "9 October 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0D-1175/IGNF_PVA_1-0__1925-10-09__CCF0D-1175_1925_CAF_D-117_0024.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/D-117_0024.jpg"
+ },
+ "ign-D-117_0035": {
+  "type": "photograph",
+  "title": "From the air · Axis from the north, October",
+  "maker": "Compagnie Aérienne Française",
+  "date": "9 October 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0D-1175/IGNF_PVA_1-0__1925-10-09__CCF0D-1175_1925_CAF_D-117_0035.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/aerial/D-117_0035.jpg"
+ },
+ "lalique-dossier": {
+  "type": "article",
+  "title": "Lalique, architecte et décorateur, p. 7",
+  "maker": "Musée Lalique",
+  "date": "2025",
+  "archive": "Musée Lalique",
+  "link": "https://www.musee-lalique.com/wp-content/uploads/2025/02/dp-expo-architecte-et-decorateur-web.pdf#page=7",
+  "licence": "Link only",
+  "shows": "Credits the Porte d’honneur to Favier and Ventre, with Edgar Brandt.",
+  "supports": [
+   "H"
+  ]
+ },
+ "lalique-sources": {
+  "type": "article",
+  "title": "Les Sources de France",
+  "maker": "Musée Lalique",
+  "date": "2025",
+  "archive": "Musée Lalique",
+  "link": "https://www.musee-lalique.com/decouvrir/expositions-temporaires/2025-rene-lalique-architecte-et-decorateur/2025-contenus-additionnels/statuettes-sources-de-france/",
+  "licence": "Link only",
+  "shows": "Structure, figure count and height of the glass fountain.",
+  "supports": [
+   "9"
+  ]
+ },
+ "lidar-ign": {
+  "type": "scan",
+  "title": "LiDAR HD · Paris",
+  "maker": "IGN",
+  "date": "2021",
+  "archive": "data.gouv.fr",
+  "link": "https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd",
+  "licence": "Etalab 2.0",
+  "shows": "Laser survey of the surviving bridge, palaces and banks.",
+  "supports": [
+   "61",
+   "GP",
+   "PP"
+  ]
+ },
+ "mad-boutiques": {
+  "type": "article",
+  "title": "Les boutiques du pont Alexandre III",
+  "maker": "Musée des Arts décoratifs",
+  "date": "2025",
+  "archive": "Musée des Arts décoratifs",
+  "link": "https://dr.madparis.fr/les-boutiques-du-pont-alexandre-iii",
+  "licence": "Link only · MAD Paris",
+  "shows": "Numbered shop fronts, displays and furnishings.",
+  "supports": [
+   "61"
+  ]
+ },
+ "mad-collection": {
+  "type": "article",
+  "title": "The exhibition collection",
+  "maker": "Musée des Arts décoratifs",
+  "date": "",
+  "archive": "Musée des Arts décoratifs",
+  "link": "https://dr.madparis.fr/L-exposition-internationale-des-Arts-Decoratifs-et-industriels-modernes-de",
+  "licence": "Link only · MAD Paris",
+  "shows": "Photographs, publications and archive papers grouped by subject.",
+  "supports": [
+   "*"
+  ]
+ },
+ "maitrise-plans": {
+  "type": "plan",
+  "title": "Pavillon des Galeries Lafayette · drawings",
+  "maker": "Hiriart, Tribout and Beau",
+  "date": "1924–1925",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_049192536pavillongalerieslafayette_compressed.pdf",
+  "licence": "Link only",
+  "shows": "Architects’ drawings of La Maîtrise.",
+  "supports": [
+   "40"
+  ]
+ },
+ "napolitano-2026": {
+  "type": "article",
+  "title": "Les boutiques du pont Alexandre III, p. 9",
+  "maker": "Camille Napolitano",
+  "date": "2026",
+  "archive": "École nationale des chartes",
+  "link": "https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=9",
+  "licence": "Link only",
+  "shows": "A visitor guide counts 44 shops in two 5.5 m galleries, with 11 m pylons.",
+  "supports": [
+   "61"
+  ]
+ },
+ "osm": {
+  "type": "plan",
+  "title": "OpenStreetMap",
+  "maker": "OpenStreetMap contributors",
+  "date": "",
+  "archive": "OpenStreetMap",
+  "link": "https://www.openstreetmap.org/copyright",
+  "licence": "ODbL 1.0",
+  "shows": "Present street centres, used only to check the scale of the plan.",
+  "supports": [
+   "*"
+  ]
+ },
+ "plan-plumet": {
+  "type": "plan",
+  "title": "Plan d’ensemble · Bâtiments et jardins, pl. 1",
+  "maker": "Charles Plumet",
+  "date": "1925",
+  "archive": "Steedman Architectural Library",
+  "link": "https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145",
+  "licence": "Link only",
+  "shows": "The master plan with its numbered key. It sets where every building stands.",
+  "supports": [
+   "*"
+  ],
+  "scan": "https://cdm17210.contentdm.oclc.org/iiif/2/steedman:145/full/full/0/default.jpg"
+ },
+ "pm-night-album": {
+  "type": "photograph",
+  "title": "Exposition des Arts décoratifs · Vue de nuit",
+  "maker": "",
+  "date": "1925",
+  "archive": "Paris Musées",
+  "link": "https://parismuseescollections.paris.fr/en/node/337348",
+  "licence": "Link only",
+  "shows": "A second night view, from a Paris album.",
+  "supports": [
+   "*"
+  ]
+ },
+ "pm-night-bridge": {
+  "type": "photograph",
+  "title": "Pont Alexandre III at night",
+  "maker": "",
+  "date": "1925",
+  "archive": "Paris Musées",
+  "link": "https://parismuseescollections.paris.fr/de/node/1021108",
+  "licence": "Link only",
+  "shows": "Night view, kept for a lighting study.",
+  "supports": [
+   "61"
+  ]
+ },
+ "postcard-copenhagen": {
+  "type": "photograph",
+  "title": "Manufacture royale de Copenhague · postcard 31",
+  "maker": "",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_la_Manufacture_royale_de_Copenhague.jpg",
+  "licence": "Public domain",
+  "shows": "Bowed glazing, canopy and four broad steps, seen from the front.",
+  "supports": [
+   "43"
+  ]
+ },
+ "report-artistic": {
+  "type": "article",
+  "title": "Rapport général · Section artistique et technique, 13 volumes",
+  "maker": "Paul Léon and others",
+  "date": "1927–1931",
+  "archive": "Cnum · Cnam",
+  "link": "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i",
+  "licence": "Non-commercial · Cnum",
+  "shows": "The official report, with 1,248 indexed illustrations.",
+  "supports": [
+   "*"
+  ]
+ },
+ "report-plans": {
+  "type": "plan",
+  "title": "Rapport général · volume of plans",
+  "maker": "Paul Léon",
+  "date": "1931",
+  "archive": "Cnum · Cnam",
+  "link": "https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c",
+  "licence": "Non-commercial · Cnum",
+  "shows": "Official plans with the tenant of each bridge plot.",
+  "supports": [
+   "*",
+   "61"
+  ]
+ },
+ "salvany-tourism": {
+  "type": "photograph",
+  "title": "Stereo pair of the Tourisme hall",
+  "maker": "Josep Salvany",
+  "date": "1925",
+  "archive": "Biblioteca de Catalunya",
+  "link": "https://commons.wikimedia.org/wiki/File:Palau_petit_i_vista_general_de_l_%27_exposici%C3%B3_d_%27_art_decoratiu_de_Par%C3%ADs.jpeg",
+  "licence": "Public domain",
+  "shows": "Three wide horizontal projections over the entrance.",
+  "supports": [
+   "106"
+  ]
+ },
+ "science-vie-1925": {
+  "type": "article",
+  "title": "La Science et la Vie · nº 95",
+  "maker": "La Science et la Vie",
+  "date": "May 1925",
+  "archive": "Cnum · Cnam",
+  "link": "https://cnum.cnam.fr/pgi/redir.php?ident=SCVIE.095&onglet=c",
+  "licence": "Non-commercial · Cnum",
+  "shows": "How the pavilions were built, and the four 30 m wine towers.",
+  "supports": [
+   "6",
+   "106",
+   "*"
+  ]
+ }
+}
