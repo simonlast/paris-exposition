@@ -9,11 +9,16 @@
 - The lining of the opening is smooth and pale in all plates, with no veins.
 - One chain of 70 or so links replaces two bent tubes. Kerb and steps are plain cast stone.
 
+- The lily pool now mirrors the arches, the great urns, the roses and its floats, worked out per pixel in `pondWater.ts` like Vacherot's pools. Nothing is drawn twice.
+- Its rim follows A45501S: 60 buff blocks with dark veined marble and a band of mosaic between them. Four dotted floats stand in a square, where A45501S and A45492 agree once the water is taken 15 cm lower than ours.
+- A blind judge chose the new marble over release 19.1 in every picture that shows it (3 against 3.5 for the whole view, held back by the bronze child, the urns and the missing kiosk).
+
 ## Did not work
+- Flat pale veins, and soft blots between them: a critic called it cut paper and camouflage. Real veins have a dark rim and red ground showing inside.
 - A threshold for the whole face: the plate darkens towards the foot, and veins grew fat above and vanished below.
 - A distance alone. From ten metres its average says "no vein here" and the far arches turned plain brown. The picture now also holds the veins as they are, for afar.
 - Sewing by least difference alone put every piece beside its own mirror image.
 
 ## Open
 - The finest mottling, the hair veins and the joints between the slabs are inferred. The plates only hint at vertical joints under the steps.
-- The figures on the arches are for the statues thread. The rose bushes stand much too tall beside A45583S.
+- The figures on the arches are for the statues thread. The urns have dents, teeth and ringed scrolls that the plate lacks. The two tablets in the pool carried text nobody can read, so ours are blank. The rose bushes stand much too tall beside A45583S.

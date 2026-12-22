@@ -4,6 +4,7 @@
 // two thin slabs with a dark sunk channel between them (A45492, A45583S).
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { basin } from './sevresSites.ts'
 
 // Two panels of 1760 by 1200 pixels at 2 mm: the traced face over a sheet of
@@ -44,7 +45,9 @@ const marble = 0,
   glaze = 2,
   bead = 3,
   coursed = 4,
-  cast = 5
+  cast = 5,
+  rim = 6,
+  float = 7
 type P = [number, number, number]
 class Cut {
   at: number[] = []
@@ -345,22 +348,23 @@ export function sevresMarble(veins: T.Texture) {
             vec3 stone=vec3(.168,.104,.081)*body;
             stone=mix(stone,vec3(.176,.087,.056)*body,mid*smoothstep(.0,.46,marbleNoise(q*vec2(21.,34.)+31.)-.5));
             stone=mix(stone,vec3(.112,.069,.060)*body,mid*smoothstep(.02,.42,marbleNoise(q*vec2(15.,28.)+71.)-.5));
-            // Pale mottling, drawn out level like the veins, and dark rims round it.
-            float haze=marbleNoise(q*vec2(26.,68.)+13.)*.6+marbleNoise(q*vec2(71.,150.)+5.)*.4-.5;
-            stone=mix(stone,vec3(.33,.265,.215),mid*.5*smoothstep(.06,.30,haze));
-            stone*=1.-.22*mid*smoothstep(.02,.05,haze)*(1.-smoothstep(.05,.10,haze));
+            // Pale threads and flecks between the veins, level like them.
+            float haze=marbleNoise(q*vec2(38.,120.)+1.6*vec2(marbleNoise(q*17.),marbleNoise(q*19.+5.)));
+            stone=mix(stone,vec3(.30,.235,.19),mid*.42*(1.-smoothstep(.012,.05,abs(haze-.5)))*smoothstep(.42,.7,marbleNoise(q*vec2(13.,24.)+41.)));
             stone=mix(stone,vec3(.34,.27,.22),close*.35*smoothstep(.32,.45,marbleNoise(q*vec2(120.,230.)+3.)-.5));
             if(vCut.x<.5||(vCut.x>3.5&&vCut.x<4.5)){
               // Metres to the edge of the nearest traced vein, made ragged.
-              float d=(t.r*255.-128.)/12.*.002-.0004+close*.0022*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
+              float d=(t.r*255.-128.)/12.*.002-.0001+close*.0022*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
               float edge=max(px*.7,.00025);
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
               float vein=mix(smoothstep(-edge,edge,d)*(.5+.3*t.b+.2*smoothstep(0.,.005,d+.002*grit)),t.b,smoothstep(.001,.0028,px));
-              vec3 calcite=vec3(.50,.44,.365)*(1.+close*.5*dust+mid*.45*grit+.3*soft);
-              calcite=mix(calcite,vec3(.40,.27,.19),mid*smoothstep(.05,.4,marbleNoise(q*vec2(33.,60.)+50.)-.5)*.6);
+              vec3 calcite=vec3(.52,.455,.375)*(1.+close*.5*dust+mid*.5*grit+.3*soft);
+              // Milky along the rim and clouded with the red ground inside, as cut calcite is.
+              float inside=smoothstep(.0012,.0052,d);
+              calcite=mix(calcite,vec3(.335,.262,.212)*(1.+.9*grit),mid*inside*(.35+.75*marbleNoise(q*vec2(44.,90.)+50.)));
               // Rust gathers along the edge of a vein.
-              stone*=1.-.42*mid*exp(-max(0.,-d)*520.);
+              stone*=1.-.58*mid*exp(-max(0.,-d)*430.);
               stone=mix(stone,calcite,vein);
               marbleDent=-.0004*vein+close*.00025*dust;
               marbleRough=mix(.40,.5,vein);
@@ -371,19 +375,44 @@ export function sevresMarble(veins: T.Texture) {
                 joint=vCut.z<${steps[3][1].toFixed(4)}?marbleLine(a-${steps[3][0].toFixed(4)},.002,px):0.;
                 joint=max(joint,vCut.z<${steps[4][1].toFixed(4)}?marbleLine(a-${steps[4][0].toFixed(4)},.002,px):0.);
               }
-              stone*=1.-.42*joint;
+              stone*=1.-.2*joint;
               // Splashes and dust near the paving.
               stone=mix(stone,vec3(.24,.19,.145),.34*(1.-smoothstep(.17,.17+.16*(.6+marbleNoise(q*vec2(14.,6.))),vCut.z)));
             }else if(vCut.x<1.5){
               // Sawn edges and the smooth lining, paler, with the saw's streaks.
               vec2 r=vCut.yz;
               float streak=marbleNoise(vec2(r.x*2.2,r.y*70.))-.5+.5*(marbleNoise(vec2(r.x*9.,r.y*210.))-.5)*mid;
-              stone=vec3(.45,.335,.25)*(1.+.13*streak*mid+.2*soft*mid+.3*grit*mid+.2*close*dust);
+              stone=vec3(.52,.41,.31)*(1.+.05*streak*mid+.12*soft*mid+.22*grit*mid+.25*close*dust);
               marbleRough=.46;
             }else if(vCut.x<2.5){
               // The channel: dark brown glaze, crazed and uneven.
               stone=vec3(.066,.056,.043)*(1.+.9*soft+.5*grit*mid);
               marbleRough=.24+.16*soft; marbleDent=.0012*soft;
+            }else if(vCut.x>6.5){
+              // Black float with a grid of glass dots, white on top.
+              vec2 g=(fract(vCut.yz/.028)-.5)*.028;
+              float dot_=1.-smoothstep(.0078-px,.0078+px,length(g));
+              stone=vCut.z>8.?vec3(.62,.58,.50)*(1.+.3*soft):mix(vec3(.022,.020,.022),vec3(.66,.63,.55),dot_);
+              marbleRough=.22;
+            }else if(vCut.x>5.5){
+              float k=floor(vCut.y),f=(fract(vCut.y)-.5)*${((2 * Math.PI * (basin.pool + 0.24)) / 60).toFixed(4)},a=abs(f),v=vCut.z;
+              float own=marbleDice(vec2(k,3.));
+              stone=vec3(.60,.50,.385)*(.86+.24*own)*(1.+.25*soft+.45*grit*mid+.25*close*dust);
+              // Porous beds of the buff stone.
+              stone*=1.-.3*mid*smoothstep(.1,.35,marbleNoise(vec2(f*24.+k*7.,v*90.+k))-.5);
+              vec2 tile=vec2((a-.066)/.0115,v/.0115);
+              float band=smoothstep(.066-px*.5,.066+px*.5,a)*(1.-smoothstep(.1-px*.5,.1+px*.5,a));
+              vec3 chip=mix(vec3(.42,.20,.12),vec3(.60,.52,.40),step(.5,fract(.5*(floor(tile.x)+floor(tile.y)))));
+              vec2 e=abs(fract(tile)-.5);
+              chip*=1.-.5*close*smoothstep(.38,.48,max(e.x,e.y));
+              stone=mix(stone,mix(vec3(.50,.36,.26),chip,1.-smoothstep(.002,.006,px)),band);
+              // Blue-black marble. One in three is plain.
+              vec2 w=vec2(f,v)*vec2(15.,11.)+own*40.; w+=1.5*(vec2(marbleNoise(w*.7),marbleNoise(w*.7+9.))-.5);
+              float vein=smoothstep(.055,.0,abs(marbleNoise(w)-.5)*(1.+marbleNoise(w*2.+3.)))+smoothstep(.70,.80,marbleNoise(w*.8+21.));
+              vec3 night=mix(vec3(.021,.021,.025)*(1.+1.2*soft),vec3(.60,.59,.56),clamp(vein,0.,1.)*step(.33,own));
+              stone=mix(night,stone,smoothstep(.066-px*.5,.066+px*.5,a));
+              stone*=1.-.5*max(marbleLine(a-.066,.0025,px),marbleLine(a-.1,.002,px));
+              marbleRough=mix(.25,.55,step(.066,a));
             }else if(vCut.x>4.5){
               // Cast stone: pale paste, small dark and light grit, soft stains.
               float cell=marbleDice(floor(q*vec2(420.)));
@@ -411,6 +440,68 @@ export function sevresMarble(veins: T.Texture) {
         )
   }
   return m
+}
+
+// The rim of the pool: buff blocks, dark marble with white veins between them,
+// and a narrow band of mosaic at every joint. A45501S.
+export function poolRim(pool: number) {
+  const c = new Cut()
+  const profile: [number, number][] = [
+    [pool + 0.24, 0],
+    [pool + 0.24, 0.092],
+    [pool + 0.232, 0.1],
+    [pool - 0.062, 0.1],
+    [pool - 0.07, 0.092],
+    [pool - 0.07, 0],
+  ]
+  const sides = 180
+  let across = 0
+  for (let k = 1; k < profile.length; k++) {
+    const [r0, y0] = profile[k - 1],
+      [r1, y1] = profile[k]
+    const size = Math.hypot(r1 - r0, y1 - y0),
+      up = (r0 - r1) / size,
+      out = (y1 - y0) / size
+    const row = (r: number, y: number, v: number) => {
+      const first = c.at.length / 3
+      for (let i = 0; i <= sides; i++) {
+        const a = (i / sides) * 2 * Math.PI
+        c.add(
+          [r * Math.sin(a), y, r * Math.cos(a)],
+          [out * Math.sin(a), up, out * Math.cos(a)],
+          [(a * (pool + 0.24)) / wide, v / high],
+          rim,
+          (i / sides) * 60,
+          v,
+        )
+      }
+      return first
+    }
+    c.band(row(r0, y0, across), row(r1, y1, across + size), sides + 1)
+    across += size
+  }
+  return c.done()
+}
+
+// A dark rounded float set with glass dots.
+export function dottedFloat() {
+  const g = new RoundedBoxGeometry(0.18, 0.2, 0.18, 3, 0.03)
+  const p = g.attributes.position,
+    n = g.attributes.normal
+  const cut = new Float32Array(p.count * 3)
+  for (let i = 0; i < p.count; i++) {
+    const side = Math.abs(n.getX(i)) > 0.7 ? p.getZ(i) : p.getX(i)
+    cut.set([float, side, Math.abs(n.getY(i)) > 0.7 ? 9 : p.getY(i)], 3 * i)
+  }
+  g.setAttribute('cut', new T.BufferAttribute(cut, 3))
+  // The shader reads metres from the chart.
+  const uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i++) uv.set([cut[3 * i + 1] / wide, p.getY(i) / high], 2 * i)
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2))
+  if (!g.index) g.setIndex([...Array(p.count).keys()])
+  g.clearGroups()
+  g.name = 'Sèvres marble'
+  return g
 }
 
 // Kerbs and steps of smooth pale cast stone, turned round a centre. Every pair

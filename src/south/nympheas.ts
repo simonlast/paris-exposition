@@ -7,7 +7,15 @@ import { ball, blend, dice, fuse, limb, model, painted, sheet, slab, turned } fr
 import { roseClump } from '../flowerBeds.ts'
 import { basin } from './sevresSites.ts'
 import { mix, noise } from './faience.ts'
-import { archTop, castStep, marbleArch, marbleWall, thresholdChain } from './sevresMarble.ts'
+import {
+  archTop,
+  castStep,
+  dottedFloat,
+  marbleArch,
+  marbleWall,
+  poolRim,
+  thresholdChain,
+} from './sevresMarble.ts'
 
 const { leg, ring, pool, kerb, arch } = basin
 // Small gilded child leaning over the arch, knees drawn beneath.
@@ -53,7 +61,7 @@ function water() {
     64,
     (x, _y, z) => mix(0x0f1512, 0x222b20, 0.9 * noise(x * 1.1, z * 1.1)),
   )
-  g.name = 'glazed-nympheas'
+  g.name = 'glazed-water nympheas'
   return g
 }
 // Small pads gathered in rafts with open water between, and a few white lilies
@@ -108,39 +116,6 @@ function pads() {
   }
   return fuse(...parts)
 }
-// Cream and slate setts around the pool, readable at both ends of A45492.
-function coping() {
-  const parts: T.BufferGeometry[] = []
-  const count = 44
-  for (let i = 0; i < count; i++) {
-    const a = (i * 2 * Math.PI) / count
-    parts.push(
-      turned(
-        [
-          [pool + 0.24, 0],
-          [pool + 0.24, 0.1],
-          [pool - 0.08, 0.1],
-          [pool - 0.08, 0.02],
-        ],
-        2,
-        i % 2 ? 0x8a8880 : 0xe6dcc4,
-        a,
-        (2 * Math.PI) / count - 0.012,
-      ),
-    )
-  }
-  parts.push(
-    turned(
-      [
-        [pool + 0.235, 0.085],
-        [pool - 0.06, 0.085],
-      ],
-      64,
-      0x9b9484,
-    ),
-  )
-  return fuse(...parts)
-}
 export function nympheas() {
   const pale = 0xe4dbc8
   // Paved garden floor, then the low kerb round the outside.
@@ -177,18 +152,21 @@ export function nympheas() {
   )
   relief('nym-water', water, 0, 0.045, 0, 1, 1, 1, 0xffffff)
   relief('nym-pads', pads, 0, 0.05, 0, 1, 1, 1, 0xffffff)
-  relief('nym-coping', coping, 0, 0, 0, 1, 1, 1, 0xffffff)
-  // Three little chequered floats, their tops just clear of the surface.
+  relief('nym-coping', () => poolRim(pool), 0, 0, 0, 1, 1, 1, 0xffffff)
+  // Four dotted floats in a square, and two white tablets leaning back. Both
+  // are placed where A45501S and A45492 agree.
   for (const [x, z] of [
-    [-1.1, 0.9],
-    [0.95, 1.05],
-    [-1.0, -0.65],
+    [-1.07, 1.07],
+    [1.07, 1.07],
+    [-1.07, -1.07],
+    [1.07, -1.07],
   ])
-    for (let i = 0; i < 9; i++) {
-      const u = (i % 3) - 1,
-        v = Math.floor(i / 3) - 1
-      box(x + u * 0.075, 0.03, z + v * 0.075, 0.074, 0.16, 0.074, i % 2 ? 0x3e3d3a : pale)
-    }
+    relief('nym-float', dottedFloat, x, 0.07, z, 1, 1, 1, 0xffffff, 3 * x + 45 * z)
+  for (const [x, z, turn] of [
+    [0.95, -1.4, 180],
+    [-0.6, 2.15, 40],
+  ])
+    group(x, 0, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe9e5da, 0, -0.35))
   const gap = Math.atan2(leg - 0.03, ring) * (180 / Math.PI)
   for (const [i, b] of [0, 90, 180, 270].entries())
     relief(
