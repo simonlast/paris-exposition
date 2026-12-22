@@ -1,5 +1,6 @@
 import { ExtrudeGeometry, LatheGeometry, Path, Shape, Vector2 } from 'three'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
+import { globe, ledge } from '../gardens.ts'
 import { Sheet, type Point } from './sheet.ts'
 
 // La Corne d'Or in June, from A45418 and A45566S, with the arches behind its
@@ -115,23 +116,7 @@ function band(x0: number, z0: number, x1: number, z1: number) {
       box(x, -0.55, -0.1, 0.12, 0.5, 0.12, coral)
       oval(x, -0.06, -0.1, 0.14, 0.16, 0.14, coral)
     }
-    const n = Math.round(long / 0.17)
-    for (let i = 0; i < n; i++) {
-      const x = -long / 2 + ((i + 0.5) * long) / n
-      const a = Math.sin(i * 12.9898) * 43758.5453,
-        t = a - Math.floor(a)
-      oval(x, floor - 0.05 + 0.1 * t, 0.06, 0.3, 0.26 + 0.12 * t, 0.3, t < 0.5 ? 0x40542f : 0x556a3c)
-      if (i % 2 === 0)
-        oval(
-          x + 0.05,
-          floor + 0.12 + 0.2 * t,
-          0.14 + 0.05 * t,
-          0.15,
-          0.13,
-          0.13,
-          [0xf1e6e2, 0xd98f93, 0xe9c9c6, 0xb8545a][Math.floor(t * 4)],
-        )
-    }
+    ledge(0, floor, 0.1, long, { depth: 0.24, rise: 0.36, drop: 0.3, flowers: 'pale', bloom: 0.8 })
   })
 }
 
@@ -262,7 +247,7 @@ export function corne() {
       const x = east - 1.2 - i * 2.6
       drum(x, 4, 11, 0.24, 0.42, coral, 8, 0.85)
       drum(x, 4.4, 11, 0.03, 0.5, 0x4a3a2a, 5)
-      oval(x, 4.75, 11, 0.72, 0.68, 0.72, 0x3f5531)
+      globe(x, 11, 0.76, 0.72, 4.7)
     }
     // Tall block at the back with three small square lights to the bridge.
     box(mid, floor, -3.2, east - west, 6.4 + 1.2, 14.2, wall)

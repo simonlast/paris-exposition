@@ -4,17 +4,18 @@ plate, laid flat and cleared of its cast. What that plate shows too small to
 lift is redrawn at the size and colour measured in A45418, A45566S and A73765X.
 src/river/sheet.ts holds the same table of places.
 
-    python3 tools/riverPaint.py
+    python3 tools/riverPaint.py <folder with A45418.jpg, the Albert-Kahn scan>
 """
 from pathlib import Path
 import math
+import sys
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-PLATES = ROOT / 'public/photos/full'
+PLATES = Path(sys.argv[1])
 SIZE = 2048
 # x, y, width and height on the sheet, in pixels.
 PLACES = {

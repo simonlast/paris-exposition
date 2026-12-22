@@ -1,4 +1,5 @@
 import { backedPane, beam, both, box, drum, finish, group, oval } from '../kit.ts'
+import { globe, ledge } from '../gardens.ts'
 import { Sheet, type Point } from './sheet.ts'
 
 // The dancing boat La Tamise, painted as on 22 June in A45566S and A45567S.
@@ -235,6 +236,13 @@ export function houseboat() {
     block(bay.to, hall.to, hall.half, 4.7, 0.42, cream)
     block(bay.to, hall.to, hall.half, 5.0, 0.24, yellow, 0.05)
     block(bay.to, hall.to, hall.half, 5.22, 0.11, brown, 0.14)
+    // The bow end is out of every picture: a plain wall with a door.
+    box(hall.to + 0.12, cabin.floor + 0.9, 0, 0.26, 1.9, hall.half * 2, cream)
+    backedPane(hall.to - 0.02, cabin.floor, 0, 0.03, 2.2, 0.95, dark)
+    for (const k of both) {
+      box(hall.to - 0.02, cabin.floor, k * 0.52, 0.06, 2.25, 0.1, brown)
+      backedPane(hall.to - 0.02, cabin.floor + 0.95, k * 1.9, 0.03, 1.3, 1.1, 0x343a40)
+    }
     const bays = 6,
       step = (bay.to - hall.to) / bays
     for (const k of both)
@@ -265,21 +273,15 @@ export function houseboat() {
           )
         }
         box(c, cabin.floor + 0.72, k * (hall.half + 0.14), step - 0.5, 0.2, 0.26, pale)
-        for (let j = 0; j < 14; j++) {
-          const a = Math.sin((i * 20 + j) * 12.9898 + k) * 43758.5453,
-            t = a - Math.floor(a)
-          const X = c + ((j + 0.5) / 14 - 0.5) * (step - 0.5)
-          oval(X, cabin.floor + 0.84 + 0.1 * t, k * (hall.half + 0.15), 0.26, 0.24, 0.3, 0x4d6238)
-          oval(
-            X + 0.06,
-            cabin.floor + 0.92 + 0.14 * t,
-            k * (hall.half + 0.2 + 0.08 * t),
-            0.19,
-            0.17,
-            0.18,
-            t < 0.75 ? 0xefe9e6 : 0xdcb9c4,
-          )
-        }
+        group(c, 0, k * (hall.half + 0.16), k > 0 ? 0 : 180, () =>
+          ledge(0, cabin.floor + 0.88, 0, step - 0.5, {
+            depth: 0.2,
+            rise: 0.3,
+            drop: 0.3,
+            flowers: 'pale',
+            bloom: 0.8,
+          }),
+        )
         beam(x, 0.95, k * 2.62, x, cabin.floor - 0.2, k * (hall.half - 0.08), 0.5, 0.12, cream)
       }
     // Boarded roofs with a slight camber.
@@ -331,8 +333,7 @@ export function houseboat() {
   for (const z of [-1.5, 0.1, 1.5]) {
     box(-1.75, deck - 0.2, z, 0.5, 0.45, 0.5, 0x6474a4)
     drum(-1.75, deck + 0.2, z, 0.035, 0.75, 0x4a3a2a, 6)
-    oval(-1.75, deck + 0.75, z, 0.85, 0.8, 0.85, 0x34492b)
-    oval(-1.68, deck + 0.8, z + 0.06, 0.78, 0.74, 0.7, 0x405733)
+    globe(-1.75, z, 0.9, 0.85, deck + 0.72)
   }
   for (const k of both) drum(-1, deck - 0.2, k * 1.4, 0.09, 0.6, dark, 8)
   // Carved red beasts on the roof, here only their mass (A45566S).

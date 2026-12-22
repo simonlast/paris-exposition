@@ -3,14 +3,16 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
-import { quayCanopy, quayRoadTrees, fenceTrees } from './backdrop/greenery.ts'
+import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
+import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
+import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -494,7 +496,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      if (z < 244)
+      // One stood by the door of Studium Louvre, clear of the road (A45560S).
+      if (z === 219 && s < 0) lamp(-20.5, 223, 6.3, 0, true)
+      else if (z < 244)
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
@@ -557,24 +561,24 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  coursBeds()
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  // Trees fitted to the view up the river from the bridge stay as they are.
+  const fitted = [...Object.values(upstreamRow), upstreamCrown]
+  const cours = [
+    ...measured,
+    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+  ]
   const kept = trees
     .concat(quayRoadTrees)
-    .filter(
-      (t) =>
-        !inGrove(t.x, t.z) &&
-        !outerClearing(t.x, t.z) &&
-        cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5),
-    )
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
-  trees.push(
-    ...[...quayGrove, ...quayCanopy, ...(leaves.trees.length ? fenceTrees() : [])].filter(
-      (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
-    ),
-  )
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
+  trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.

@@ -19,4 +19,4 @@ export const shell = `
 </section>
 <main id="archive" hidden></main>
 <dialog id="lightbox"></dialog>
-<div id="load" role="status"><span>1925</span></div>`
+<div id="load" role="status">Loading</div>`

@@ -23,8 +23,7 @@ function built(...parts) {
     cast,
     tris: scene.children.reduce(
       (sum, o) =>
-        sum +
-        ((o.count ?? 1) * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3,
+        sum + ((o.count ?? 1) * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3,
       0,
     ),
   }
@@ -37,7 +36,7 @@ const turned = (x, y, z) => {
 
 test('La Corne d’Or · two towers, a terrace over the quay and open passage beside it', () => {
   const { cast, tris } = built(corne)
-  assert(tris < 14000, 'triangles ' + tris)
+  assert(tris < 20000, 'triangles ' + tris)
   let tips = 0
   for (let x = -10; x <= 8; x += 0.05) {
     const top = [-0.3, -0.15, 0, 0.15, 0.3].some(
@@ -55,13 +54,14 @@ test('La Corne d’Or · two towers, a terrace over the quay and open passage be
 test('La Tamise · stepped flights, an open arch and a level landing', () => {
   const { cast, tris } = built(tamise)
   assert(tris < 24000, 'triangles ' + tris)
-  const down = (x) => cast(turned(x, 0.36, 11.1), [0, -1, 0])?.y
+  const down = (x, from = 0.36) => cast(turned(x, from, 11.1), [0, -1, 0])?.y
   for (const side of [-1, 1]) {
     for (let i = 0; i < 34; i++) {
       const x = side * (1.34 + 0.2875 * (i + 0.6) + (i < 17 ? 0 : 1.54))
-      assert(Math.abs(down(x) + 0.175 * (i + 0.12) - 0.021) < 0.04, 'tread ' + side * i + ' ' + down(x))
+      const y = down(x, 0.4 - 0.175 * i)
+      assert(Math.abs(y + 0.175 * i) < 0.04, 'tread ' + side * i + ' ' + y)
     }
-    assert(Math.abs(down(side * 7.01) + 2.975) < 0.05)
+    assert(Math.abs(down(side * 7.01, -2.4) + 2.975) < 0.05)
   }
   assert(Math.abs(down(0)) < 0.06)
   // Under the crown the arch is open; beside it the flank is solid.
@@ -73,7 +73,7 @@ test('La Tamise · stepped flights, an open arch and a level landing', () => {
 
 test('The houseboat floats and stays within its triangles', () => {
   const { cast, tris } = built(houseboat)
-  assert(tris < 60000, 'triangles ' + tris)
+  assert(tris < 12000, 'triangles ' + tris)
   assert(cast([-13, 20, 0.05], [0, -1, 0]).y > 5)
 })
 

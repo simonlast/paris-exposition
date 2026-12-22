@@ -83,7 +83,7 @@ async function fetchPicture(map: T.Texture, url: string) {
 
 // Sgraffito. The pale coat is cut away to the slate coloured coat beneath, so
 // each line is a groove 3 mm deep with one bright and one shaded edge.
-function cutLines(s: T.WebGLProgramParametersWithUniforms, w: number, h: number) {
+function cutLines(s: T.WebGLProgramParametersWithUniforms) {
   s.vertexShader =
     'varying vec3 vAcross, vUpward;\n' +
     s.vertexShader.replace(
@@ -93,21 +93,21 @@ function cutLines(s: T.WebGLProgramParametersWithUniforms, w: number, h: number)
        vUpward=normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz);`,
     )
   s.fragmentShader =
-    'varying vec3 vAcross, vUpward;\n' +
+    'uniform float cut;\nuniform vec2 extent;\nvarying vec3 vAcross, vUpward;\n' +
     s.fragmentShader
       .replace(
         '#include <map_fragment>',
-        `float cut=texture2D(map,vMapUv).g;
-         diffuseColor.rgb=mix(vec3(.665,.637,.539),vec3(.112,.125,.142),cut);`,
+        `#include <map_fragment>
+         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.665,.637,.539),vec3(.112,.125,.142),texture2D(map,vMapUv).g),cut);`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
          // Compare points 4 mm apart, a little less than the finest line.
-         vec2 near=vec2(.002)/vec2(${w.toFixed(3)},${h.toFixed(3)});
+         vec2 near=vec2(.002)/extent;
          vec2 slope=vec2(
            texture2D(map,vMapUv+vec2(near.x,0.)).g-texture2D(map,vMapUv-vec2(near.x,0.)).g,
-           texture2D(map,vMapUv+vec2(0.,near.y)).g-texture2D(map,vMapUv-vec2(0.,near.y)).g)*(.003/.004);
+           texture2D(map,vMapUv+vec2(0.,near.y)).g-texture2D(map,vMapUv-vec2(0.,near.y)).g)*(.003/.004)*cut;
          normal=normalize(normal+slope.x*vAcross+slope.y*vUpward);`,
       )
 }
@@ -148,22 +148,25 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.oil ? 0.78 : 0.93,
     })
-    material.customProgramCacheKey = () =>
-      finish.cut ? 'sgraffito' : finish.oil ? 'canvas' : 'painting'
+    // One shader program for every kind of picture, so each adds only a texture.
+    material.customProgramCacheKey = () => 'painting'
     material.onBeforeCompile = (s) => {
-      if (finish.cut) cutLines(s, max.x - min.x, max.y - min.y)
+      cutLines(s)
+      s.uniforms.cut = { value: finish.cut ? 1 : 0 }
+      s.uniforms.extent = { value: new T.Vector2(max.x - min.x, max.y - min.y) }
+      s.uniforms.coat = { value: finish.oil ? new T.Vector2(0.95, 0.06) : new T.Vector2(0.86, 0.16) }
       s.uniforms.lime = { value: plaster.map }
       s.vertexShader = s.vertexShader.replace(
         '#include <uv_vertex>',
         '#include <uv_vertex>\n vNormalMapUv=position.xy*.83;',
       )
       s.fragmentShader =
-        'uniform sampler2D lime;\n' +
+        'uniform sampler2D lime;\nuniform vec2 coat;\n' +
         s.fragmentShader.replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-           float coat=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
-           diffuseColor.rgb*=${finish.oil ? '.95+.06' : '.86+.16'}*coat;`,
+           float lay=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
+           diffuseColor.rgb*=coat.x+coat.y*lay;`,
         )
     }
     const mesh = new T.Mesh(g, material)

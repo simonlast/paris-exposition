@@ -1,5 +1,6 @@
 import { ExtrudeGeometry, Shape } from 'three'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
+import { globe, ledge } from '../gardens.ts'
 import { parasol, Sheet, type Point } from './sheet.ts'
 
 // La Tamise as it stood in June: A45418 and A45566S from the bridge, A73765X
@@ -395,14 +396,10 @@ function balcony(s: Sheet, a: [number, number], b: [number, number], planted: bo
     if (planted) {
       box(0, -0.62, -0.18, long, 0.58, 0.5, blue)
       box(0, -0.06, -0.18, long + 0.05, 0.05, 0.56, 0xa9bcbe)
-      for (let i = 0; i < Math.round(long / 0.3); i++) {
-        const x = -long / 2 + 0.16 + i * 0.3
-        oval(x, -0.06, -0.18, 0.4, 0.28 + 0.07 * Math.sin(i * 2.3), 0.44, i % 3 ? 0x33452a : 0x3d5232)
-      }
-      for (let i = 0; i < 3; i++) {
-        const x = (i - 1) * long * 0.32
-        drum(x, 0.1, -0.18, 0.02, 0.2, 0x4a3a2a, 5)
-        oval(x, 0.2, -0.18, 0.4, 0.38, 0.4, 0x3a4d2e)
+      ledge(0, -0.06, -0.18, long - 0.15, { depth: 0.36, rise: 0.3, drop: 0.12, flowers: undefined })
+      for (const i of [-1, 0, 1]) {
+        drum(i * long * 0.32, -0.05, -0.18, 0.02, 0.3, 0x4a3a2a, 5)
+        globe(i * long * 0.32, -0.18, 0.46, 0.46, 0.18)
       }
       for (const k of both) box(k * (long / 2 - 0.04), -0.2, -0.45, 0.07, 1.15, 0.07, timber)
       box(0, 0.86, -0.45, long, 0.08, 0.08, timber)
