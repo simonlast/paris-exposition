@@ -25,6 +25,7 @@ import base64, sys
 import cv2, numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
+from arch_flowers import flowers
 
 FULL = 'public/photos/full/'
 P, Q, K = 230, 260, 3  # tile in rectified pixels, and how finely it is sampled
@@ -73,7 +74,7 @@ def chisel(dark, limit, mm, deep, wall, speck, swell, wrap=False):
     large[0] = False
     within = large[label]
     side = distance_transform_edt(within) - distance_transform_edt(~within)
-    side = cv2.GaussianBlur(side.astype(np.float32), (0, 0), 3.2) * mm / 2
+    side = cv2.GaussianBlur(side.astype(np.float32), (0, 0), 4.5) * mm / 2
     cut = -deep * (1 - np.exp(-np.maximum(side, 0) / wall))
     # Rounded, slightly swelling faces beside the cuts.
     face = np.where(side < 0, 1 - np.exp(side / 5), 0) * 1.5 + np.where(side < 0, 1 - np.exp(side / 22), 0) * swell
@@ -98,109 +99,6 @@ def crease(h, mm, wrap=False):
     for reach in (5, 12, 28):
         lost = lost + np.clip((blur(h, reach / mm, wrap) - h) / reach, 0, 0.9)
     return 1 - 0.54 * np.clip(lost / 1.3, 0, 1)
-
-
-# The flowers and leaves of the arch, read by eye from the averaged tile, in
-# units of 0.6 mm from its upper left corner. The plate shows only the shadows
-# between them. Strokes: points along the middle with half the width there, back
-# ones first. The last number says whether a vein runs down the middle.
-STROKES = [
-    # Broad leaves under and over the roses.
-    ([(60, 1430, 14), (230, 1412, 58), (420, 1452, 62), (556, 1500, 14)], 1),
-    ([(150, 1240, 14), (280, 1268, 48), (430, 1300, 44), (540, 1368, 10)], 1),
-    ([(880, 96, 12), (1040, 92, 46), (1190, 112, 48), (1330, 80, 14)], 1),
-    ([(1030, 392, 10), (1150, 350, 46), (1260, 350, 46), (1345, 400, 12)], 1),
-    ([(20, 330, 12), (120, 330, 44), (230, 330, 40), (310, 350, 10)], 1),
-    # The stem, bent over from the left, and the leaves that spring from it.
-    ([(490, 1172, 12), (610, 1180, 24), (712, 1240, 30), (762, 1350, 32), (778, 1480, 32), (782, 1640, 30), (800, 1720, 14)], 0),
-    ([(858, 1092, 6), (950, 1040, 15), (1040, 948, 18), (1160, 925, 8)], 0),
-    ([(822, 1240, 10), (920, 1150, 42), (1060, 1104, 46), (1190, 1088, 32), (1262, 1118, 8)], 1),
-    ([(830, 1336, 8), (930, 1282, 26), (1050, 1206, 25), (1180, 1172, 20), (1262, 1184, 7)], 1),
-    ([(1352, 1500, 8), (1400, 1396, 24), (1452, 1296, 22), (1536, 1216, 8)], 1),
-    ([(1408, 1470, 7), (1480, 1390, 18), (1560, 1300, 16), (1610, 1240, 7)], 0),
-    ([(262, 1010, 8), (330, 1080, 24), (400, 1000, 20), (470, 990, 8)], 0),
-    # The large rose: three outer petals, two round the heart, and the heart.
-    ([(420, 846, 12), (500, 900, 59), (630, 905, 63), (742, 846, 41), (800, 780, 10)], 0),
-    ([(770, 420, 12), (856, 520, 51), (890, 650, 63), (862, 780, 51), (790, 850, 17)], 0),
-    ([(330, 842, 17), (366, 700, 54), (400, 560, 63), (500, 450, 63), (630, 412, 59), (760, 456, 41), (824, 540, 10)], 0),
-    ([(730, 520, 8), (782, 620, 41), (760, 740, 46), (670, 812, 44), (560, 810, 37), (490, 752, 10)], 0),
-    ([(476, 740, 8), (484, 640, 34), (536, 564, 39), (630, 552, 37), (706, 602, 12)], 0),
-    ([(694, 620, 8), (704, 690, 29), (640, 744, 32), (566, 728, 22), (536, 680, 7)], 0),
-    ([(556, 690, 6), (562, 628, 20), (618, 612, 21), (650, 654, 17), (618, 690, 8)], 0),
-]
-# Buds and berries: middle, radius, and the drilled eye.
-BUDS = [
-    (366, 250, 84, 325, 232), (586, 250, 62, 552, 232), (806, 252, 82, 0, 0), (1012, 226, 58, 980, 216),
-    (1486, 292, 108, 0, 0), (1040, 596, 92, 1002, 566), (216, 524, 60, 188, 506), (276, 916, 58, 260, 910),
-    (294, 1084, 80, 260, 1056), (742, 1096, 78, 0, 0), (616, 1364, 66, 590, 1328), (1204, 1392, 100, 1172, 1330),
-    (1400, 1160, 84, 0, 0), (1530, 1112, 74, 1522, 1102), (1080, 28, 84, 0, 0), (640, 1560, 62, 0, 0),
-]
-MARIGOLD = 1404, 690, 212  # middle and reach of the beaded flower
-
-
-def flowers(k):
-    """The read forms as heights in mm, and how far each point is inside one."""
-    from scipy.spatial import cKDTree
-    high, wide = H * k, W * k
-    unit = 0.6
-    y, x = np.mgrid[0:high, 0:wide].astype(np.float32)
-    x, y = x * TILE[0] / wide / unit, y * TILE[1] / high / unit
-    span = TILE[0] / unit, TILE[1] / unit
-    h, hand = np.zeros((high, wide), np.float32), np.random.default_rng(3)
-    # Modelled by hand, so no circle is true and no edge runs quite fair.
-    for size, reach in ((60, 11), (22, 3.5)):
-        for q in (x, y):
-            z = blur(hand.normal(size=(high // 4, wide // 4)), size / 4, True)
-            q += cv2.resize(z / z.std() * reach, (wide, high), interpolation=cv2.INTER_CUBIC)
-
-    def lay(line, vein, top, steep=0.55):
-        far = line[:, 2].max() + 14
-        for dx in (-span[0], 0, span[0]):
-            for dy in (-span[1], 0, span[1]):
-                q = line[:, :2] + [dx, dy]
-                (x0, y0), (x1, y1) = q.min(0) - far, q.max(0) + far
-                near = (x > x0) & (x < x1) & (y > y0) & (y < y1)
-                if not near.any():
-                    continue
-                away, at = cKDTree(q).query(np.c_[x[near], y[near]], distance_upper_bound=far)
-                at = np.minimum(at, len(line) - 1)
-                half = line[at, 2]
-                t = away / half
-                roll = np.sqrt(np.clip(1 - np.clip((t - steep) / (1 - steep), 0, 1) ** 2, 0, 1)) * (1 - 0.3 * np.minimum(t, 1) ** 2)
-                now = h[near]
-                body = top + 0.13 * half
-                form = body * roll
-                if vein:
-                    form = form - 4.5 * np.exp(-((away / 3.2) ** 2)) * (half > 10)
-                # Each form is undercut where it lies over the one behind.
-                rim = np.clip((away - half) / 12, 0, 1)
-                h[near] = np.where(t < 1, np.maximum(form, np.minimum(now, 3)), np.where(away < half + 12, now * (0.45 + 0.55 * rim), now))
-
-    def uneven(line):
-        n = np.arange(len(line))
-        line[:, 2] *= 1 + 0.06 * np.interp(n, np.arange(0, len(line) + 30, 30), hand.normal(size=len(range(0, len(line) + 30, 30))))
-        return line
-
-    for points, vein in STROKES[:12]:
-        lay(uneven(curve(points)), vein, 9)
-    # The two flowers stand on low cushions, so no wall shows between petals.
-    lay(np.float32([[626, 650, 292]] * 2), 0, -26, 0.75)
-    lay(np.float32([[MARIGOLD[0], MARIGOLD[1], MARIGOLD[2] * 0.95]] * 2), 0, -18, 0.7)
-    for bx, by, size, ex, ey in BUDS:
-        lay(np.float32([[bx, by, size * 0.88]] * 2), 0, 11, 0.2)
-        if ex:
-            lay(np.float32([[ex, ey, 17]] * 2), 0, -14, 0.1)
-    mx, my, reach = MARIGOLD
-    for row, (inner, outer, count, width) in enumerate(((104, reach, 13, 47), (50, 150, 9, 42), (8, 84, 6, 32))):
-        for i in range(count):
-            a = 2 * np.pi * (i + 0.5 * row + 0.12 * hand.normal()) / count
-            end = outer * (1 + 0.05 * hand.normal())
-            c, d = np.cos(a), np.sin(a)
-            mid = (inner + end) / 2
-            lay(curve([(mx + c * inner, my + d * inner, 8), (mx + c * mid, my + d * mid, width * 0.8), (mx + c * end * 0.9, my + d * end * 0.9, width), (mx + c * end, my + d * end, width * 0.8)]), 1, 9 + 3 * row)
-    for points, vein in STROKES[12:]:
-        lay(uneven(curve(points)), vein, 12)
-    return h
 
 
 # The arch tile ---------------------------------------------------------------
@@ -309,9 +207,9 @@ def tile():
     dark = np.maximum(0.925 - soft, 3 * line - 0.055)
     k = 2
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
-    cuts = big(np.minimum(chisel(dark, 0, mm, 24, 11, 260, 0, True), 0))
-    forms = flowers(k)
-    h = blur(big(0.15 * form) + forms + 0.85 * cuts * np.clip(1.15 - forms / 9, 0, 1), 1, True)
+    cuts = big(np.minimum(chisel(dark, 0, mm, 22, 9, 420, 0, True), 0))
+    forms = flowers(H * k, W * k, TILE, curve)
+    h = blur(big(0.15 * form) + forms + 0.8 * cuts, 1, True)
     tone, mm = big(tone), mm / k
     grain = np.clip(tone / blur(tone, 10, True), 0.9, 1.08)
     return h, crease(h, mm, True) * grain
@@ -329,22 +227,22 @@ FOOT = np.array([[1.0, 1036], [0.83, 1070], [0.62, 1135], [0.42, 1215], [0.25, 1
 # the width of the rib there. Back ones first.
 RIBS = [
     # The leaves at the side, each with its tip at the border.
-    [(118, 868, 6), (172, 822, 15), (238, 770, 9)],
-    [(140, 790, 6), (188, 726, 15), (240, 668, 9)],
-    [(150, 742, 6), (186, 668, 15), (214, 612, 14), (240, 566, 8)],
-    [(158, 622, 6), (190, 556, 15), (240, 492, 8)],
-    [(126, 610, 6), (160, 520, 14), (190, 440, 15), (236, 372, 8)],
+    [(118, 868, 7), (172, 822, 21), (238, 770, 10)],
+    [(140, 790, 7), (188, 726, 21), (240, 668, 10)],
+    [(150, 742, 7), (186, 668, 21), (214, 612, 19), (240, 566, 9)],
+    [(158, 622, 7), (190, 556, 21), (240, 492, 9)],
+    [(126, 610, 7), (160, 520, 19), (190, 440, 21), (236, 372, 9)],
     # The plumes of the spray.
-    [(112, 560, 7), (134, 440, 14), (148, 330, 16), (176, 262, 16), (212, 226, 12), (226, 246, 7)],
-    [(84, 520, 7), (96, 400, 14), (108, 280, 17), (138, 178, 19), (188, 110, 17), (238, 78, 9)],
-    [(60, 440, 7), (64, 340, 14), (74, 240, 18), (100, 140, 20), (142, 62, 18), (158, 34, 14)],
-    [(26, 424, 7), (30, 340, 12), (38, 240, 16), (52, 140, 21), (72, 64, 24)],
+    [(112, 560, 8), (134, 440, 23), (148, 330, 30), (176, 262, 29), (212, 226, 17), (226, 246, 8)],
+    [(84, 520, 8), (96, 400, 19), (108, 280, 28), (138, 178, 34), (188, 110, 23), (238, 78, 10)],
+    [(60, 440, 8), (64, 340, 19), (74, 240, 21), (100, 140, 22), (142, 62, 25), (158, 34, 19)],
+    [(26, 424, 8), (30, 340, 17), (38, 240, 22), (52, 140, 29), (72, 64, 33)],
     # The bud in the middle, and the two eyes, each in its loop.
     [(0, 392, 7), (0, 318, 15), (0, 262, 5)],
-    [(8, 548, 5), (10, 500, 9), (22, 462, 11), (54, 444, 13), (86, 466, 14), (94, 506, 13), (76, 546, 12), (44, 572, 11), (26, 606, 7)],
+    [(8, 590, 5), (10, 548, 8), (18, 514, 10), (38, 496, 11), (58, 510, 11), (62, 538, 9), (46, 556, 6)],
     # The upper scroll, two and a half turns, and the reeds beside it.
     [(16, 720, 6), (24, 650, 8), (52, 606, 13), (110, 588, 17), (164, 616, 17), (184, 672, 16), (164, 726, 15), (116, 746, 13),
-     (74, 728, 12), (58, 688, 11), (74, 652, 10), (110, 636, 10), (140, 656, 9), (142, 688, 9), (118, 706, 8), (100, 692, 7), (108, 678, 6)],
+     (74, 728, 12), (58, 688, 11), (74, 652, 11), (108, 640, 11), (132, 662, 10), (124, 690, 11)],
     [(6, 640, 5), (10, 720, 7), (26, 790, 8), (46, 862, 6)],
     [(18, 660, 4), (26, 726, 7), (44, 790, 8), (68, 856, 6)],
     [(34, 680, 4), (42, 736, 7), (62, 792, 8), (90, 846, 6)],
@@ -353,18 +251,18 @@ RIBS = [
     [(44, 930, 5), (44, 1060, 10), (36, 1190, 8), (14, 1300, 4)],
     [(16, 926, 7), (15, 1080, 11), (12, 1240, 8), (0, 1370, 4)],
     # The lower scroll springs from the band that ties the two together.
-    [(0, 880, 11), (70, 866, 13), (146, 868, 17), (204, 906, 18), (224, 964, 18), (202, 1024, 18), (146, 1052, 17), (92, 1036, 15),
-     (68, 988, 14), (76, 938, 13), (116, 908, 12), (156, 930, 12), (160, 976, 11), (128, 1000, 10), (106, 980, 9), (118, 960, 7)],
+    [(20, 932, 4), (62, 888, 9), (142, 868, 17), (204, 906, 18), (224, 964, 18), (202, 1024, 18), (146, 1052, 17), (92, 1036, 15),
+     (68, 988, 14), (74, 942, 13), (106, 914, 12), (140, 930, 11), (146, 962, 11), (124, 978, 14)],
 ]
 
 
 def curve(points):
-    """A smooth line through the points, about every 2 units."""
+    """A smooth line through the points, about every 0.6 units."""
     p = np.float32(points)
     p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
     out = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-        for t in np.linspace(0, 1, max(int(np.hypot(*(c - b)[:2]) / 2), 2), endpoint=False):
+        for t in np.linspace(0, 1, max(int(np.hypot(*(c - b)[:2]) / 0.6), 2), endpoint=False):
             out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
     return np.float32(out + [p[-2]])
 
@@ -381,19 +279,19 @@ def ribbed(ground, k):
     for n, points in enumerate(RIBS):
         line = curve(points)
         # No two strokes of a modelling tool are quite alike.
-        line[:, 2] *= 1 + 0.07 * np.interp(np.arange(len(line)), np.arange(0, len(line) + 14, 14), hand.normal(size=len(range(0, len(line) + 14, 14))))
+        line[:, 2] *= 1 + 0.07 * np.interp(np.arange(len(line)), np.arange(0, len(line) + 45, 45), hand.normal(size=len(range(0, len(line) + 45, 45))))
         far = line[:, 2].max() + 8
         near = (a > line[:, 0].min() - far) & (a < line[:, 0].max() + far) & (y > line[:, 1].min() - far) & (y < line[:, 1].max() + far)
         away, at = cKDTree(line[:, :2]).query(np.c_[a[near], y[near]], distance_upper_bound=far)
         at = np.minimum(at, len(line) - 1)
         half = line[at, 2]
         t = np.minimum(away / half, 2)
-        roll = np.sqrt(np.clip(1 - np.clip((t - 0.62) / 0.38, 0, 1) ** 2, 0, 1))
-        groove = np.where(half > 9, np.exp(-((away / 2.1) ** 2)), 0)
+        roll = np.sqrt(np.clip(1 - np.clip((t - 0.74) / 0.26, 0, 1) ** 2, 0, 1))
+        groove = np.where((half > 9) & (n % 2 == 0), np.exp(-((away / 2.1) ** 2)), 0)
         top = 13 + 0.42 * half + 6 * np.linspace(0, 1, len(line))[at] * (n > 9)
         now = h[near]
         cut = np.clip((away - half) / 3.5, 0, 1)
-        behind = np.where(away < half + 3.5, np.minimum(now, 3 + (now - 3) * cut), now)
+        behind = np.where(away < half + 3.5, np.minimum(now, 1 + (now - 1) * cut), now)
         h[near] = np.where(t < 1, np.maximum(top * roll * (1 - 0.42 * np.minimum(t, 1) ** 2) - 6 * groove, np.minimum(behind, 4)), behind)
     return h
 
@@ -452,7 +350,7 @@ def drop():
     crop = np.s_[PAD : PAD + TALL + 14, PAD : PAD + WIDE]
     big = lambda z: cv2.resize(z[crop].astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     b = blur(q, 3)
-    ground = big(9 + chisel(-b - 0.3, 0, MM, 12, 6, 500, 1.5) + 1.5 * np.clip(blur(q, 6), -1, 1))
+    ground = big(2 + chisel(-b - 0.3, 0, MM, 12, 6, 500, 1.5) + 1.5 * np.clip(blur(q, 6), -1, 1))
     h = ribbed(ground, k)
     inn = big(inn)
     fillet = np.sqrt(np.clip(1 - abs(inn - 9) / 9, 0, 1)) * 20
