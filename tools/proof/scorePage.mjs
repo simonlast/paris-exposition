@@ -18,7 +18,7 @@ header{background:var(--band);color:#fff;padding:40px 0 32px}
 main>section,header>div{max-width:1240px;margin:auto;padding:0 20px}
 main>section{padding-top:40px}
 h1,h2,h3,b.n{font-family:"Josefin Sans",Inter,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(32px,5vw,50px);max-width:22ch;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:26ch;text-wrap:balance}
 h2{font-size:28px;margin-bottom:6px}
 h3{font-size:19px}
 p{max-width:68ch;margin:8px 0 0}
@@ -69,8 +69,8 @@ if (last) {
   const { now, next } = last.total
   const than = (a, b, less, more, same) => { const r = Math.round(100 * (b / a - 1)); return Math.abs(r) < 3 ? same : Math.abs(r) + '% ' + (r < 0 ? less : more) }
   const parts = []
-  if (now.ms) parts.push(than(now.ms, next.ms, 'faster', 'slower', 'as fast'))
-  if (now.worst) parts.push(than(now.worst, next.worst, 'closer to full detail', 'further from full detail', 'as close to full detail'))
+  if (now.ms) parts.push(than(now.ms, next.ms, 'faster', 'slower', 'as fast as today\\'s drawing'))
+  if (now.worst) parts.push(than(now.worst, next.worst, 'closer to full detail', 'further from full detail', 'as close to full detail as today\\'s drawing'))
   $('title').textContent = 'The new core is ' + (parts.join(' and ') || 'not measured yet')
   $('lead').textContent = 'Newest attempt: ' + day(last) + ', version ' + last.sha + (last.mac ? ', on a hosted Mac.' : ', a quick run without a Mac, which cannot tell speed.') + (last.note ? ' ' + last.note : '')
   $('heads').innerHTML = measures.filter(([k]) => ['ms', 'slow', 'longest', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
@@ -80,7 +80,7 @@ if (last) {
   const unit = last.visits ? 'ms' : 'M'
   const top = (f) => Math.max(...last.places.flatMap((p) => [f(p.now) ?? 0, f(p.next) ?? 0]))
   const most = top(pick), far = top((v) => v.worst)
-  const bars = (p, f, max, u) => ['now', 'next'].map((k) => '<div class="row"><div class="bar ' + k + '" style="width:' + (100 * (f(p[k]) ?? 0)) / max + '%"></div><span>' + say(f(p[k]), u) + '</span></div>').join('')
+  const bars = (p, f, max, u) => ['now', 'next'].map((k) => '<div class="row"><div class="bar ' + k + '" style="width:' + (100 * (f(p[k]) ?? 0)) / max + '%"></div><span>' + say(u ? f(p[k]) : +(f(p[k]) ?? 0).toFixed(2), u) + '</span></div>').join('')
   $('places').innerHTML = last.places.map((p) => '<div>' + (p.picture ? '<img alt="" src="' + safe(p.picture) + '">' : '') + '<h3>' + safe(p.name.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase())) + '</h3>' +
     '<div class="what">' + (last.visits ? 'Usual frame' : 'Triangles') + '</div>' + bars(p, pick, most, unit) +
     (p.now.worst == null ? '' : '<div class="what">Distance from full detail</div>' + bars(p, (v) => v.worst, far, '')) + '</div>').join('')

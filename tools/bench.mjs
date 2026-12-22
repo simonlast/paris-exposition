@@ -6,9 +6,10 @@
 //   node tools/bench.mjs --add=<folder> [--note='...']       put a result in the history
 //   node tools/bench.mjs --page                              rebuild docs/bench.html
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
+import { chromium } from 'playwright'
 import { summary } from './proof/score.mjs'
 import { page } from './proof/scorePage.mjs'
 
@@ -43,11 +44,39 @@ const merge = (was, now) => {
   )
 }
 
-const rebuild = () => writeFileSync(join(root, 'docs/bench.html'), page(read(book) ?? []))
+const rebuild = () => {
+  const list = read(book) ?? []
+  // Small pictures of the places lie beside the page. Any run brings the newest ones.
+  for (const p of list.flatMap((e) => e.places))
+    if (existsSync(join(root, `docs/bench/${p.name}.jpg`))) p.picture = `bench/${p.name}.jpg`
+  writeFileSync(join(root, 'docs/bench.html'), page(list))
+}
+async function shrink(from, to) {
+  mkdirSync(to, { recursive: true })
+  const path = '/opt/pw-browsers/chromium'
+  const browser = await chromium.launch(existsSync(path) ? { executablePath: path } : {})
+  const tab = await browser.newPage()
+  for (const file of readdirSync(from).filter((f) => /^new-(?!.*\.\d+\.)/.test(f))) {
+    const small = await tab.evaluate(
+      async (data) => {
+        const image = await createImageBitmap(await (await fetch(data)).blob())
+        const canvas = new OffscreenCanvas(600, Math.round((600 * image.height) / image.width))
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+        const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.8 })
+        return [...new Uint8Array(await blob.arrayBuffer())]
+      },
+      'data:image/png;base64,' + readFileSync(join(from, file), 'base64'),
+    )
+    writeFileSync(join(to, file.slice(4, -4) + '.jpg'), Buffer.from(small))
+  }
+  await browser.close()
+}
 if (option('add')) {
   const entry = read(join(option('add'), 'bench.json'))
   if (option('note')) entry.note = option('note')
   delete entry.text
+  const pictures = join(option('add'), 'pictures')
+  if (existsSync(pictures)) await shrink(pictures, join(root, 'docs/bench'))
   const list = read(book) ?? []
   const known = list.findIndex((e) => e.id === entry.id)
   // The looks and the speed of one attempt come from two jobs.
