@@ -164,23 +164,6 @@
   ],
   "image": "photos/aerial/A-144_0024.jpg"
  },
- "ign-A-144_0025": {
-  "type": "photograph",
-  "title": "From the air · Grand Palais, Cours-la-Reine and bridge from the south-west",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "GP",
-   "C",
-   "61",
-   "62",
-   "75"
-  ],
-  "image": "photos/aerial/A-144_0025.jpg"
- },
  "ign-A-144_0026": {
   "type": "photograph",
   "title": "From the air · Esplanade and both quays",
@@ -262,23 +245,6 @@
    "view-esplanade"
   ],
   "image": "photos/aerial/A-144_0046.jpg"
- },
- "ign-A-144_0047": {
-  "type": "photograph",
-  "title": "From the air · Esplanade, station and rue Fabert from the south-west",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "6",
-   "40",
-   "48",
-   "47",
-   "view-esplanade"
-  ],
-  "image": "photos/aerial/A-144_0047.jpg"
  },
  "ign-A-144_0048": {
   "type": "photograph",
