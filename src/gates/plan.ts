@@ -13,11 +13,23 @@ export const gatePlan = {
   'Porte Saint-Dominique-Fabert': { x: -125.3, z: 431.6, bearing: 90 },
   // Rue de Constantine. A45673S on the plan of the patio.
   'Porte Saint-Dominique-Constantine': { x: 117, z: 413.3, bearing: -91.2 },
+  // Alfred Levard, rue de Grenelle. Plan II and his drawing.
+  'Porte Grenelle-Fabert': { x: -62.28, z: 576.9, bearing: 0 },
+  'Porte Grenelle-Constantine': { x: 58.4, z: 578.1, bearing: 0 },
 }
 export type Gate = keyof typeof gatePlan
 
 // Solid boxes in a gate's frame: left, right, far, near.
 type Box = readonly [l: number, r: number, far: number, near: number]
+const grenelle: readonly Box[] = [
+  [-3.95, 3.95, -0.25, 0.25],
+  ...[-1, 1].flatMap((s): Box[] => [
+    [s * 7.2 - 0.75, s * 7.2 + 0.75, -0.25, 0.25],
+    [s * 5.17 - 1.05, s * 5.17 + 1.05, -3.2, -1.1],
+    [s * 3.95 - 0.3, s * 3.95 + 0.3, -1.35, -0.75],
+    [s * 6.45 - 0.3, s * 6.45 + 0.3, -2.5, 0],
+  ]),
+]
 const blocks: Record<Gate, readonly Box[]> = {
   'Porte Université-Constantine': [
     // Hall and lobby. The middle door is the way through.
@@ -71,6 +83,8 @@ const blocks: Record<Gate, readonly Box[]> = {
     [-15.1, -12.3, -5.6, -3.4],
     [12.3, 15.1, -5.6, -3.4],
   ],
+  'Porte Grenelle-Fabert': grenelle,
+  'Porte Grenelle-Constantine': grenelle,
 }
 const reach = 62
 export function gatesHit(x: number, z: number, pad: number) {

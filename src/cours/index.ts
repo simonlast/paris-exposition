@@ -24,6 +24,7 @@ import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
+import { porteGrenelle } from '../gates/grenelle.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -92,6 +93,8 @@ export const coursForms = {
   'Porte Université-Fabert': () => porteFabert(),
   'Porte Saint-Dominique-Fabert': porteDominiqueFabert,
   'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
+  'Porte Grenelle-Fabert': () => porteGrenelle(91),
+  'Porte Grenelle-Constantine': () => porteGrenelle(92),
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
