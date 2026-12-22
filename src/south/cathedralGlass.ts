@@ -37,12 +37,12 @@ export function cathedralGlass() {
            vec2 near=abs(dot(to.xy,to.xy)<dot(to.zw,to.zw)?to.xy:to.zw);
            float gap=(.5-max(near.y,dot(near,vec2(.8660254,.5))))*${cell};
            float soft=max(.0008,.7*(fwidth(leaf.x)+fwidth(leaf.y)));
-           // A strand three millimetres either side, thinned once it is finer than a pixel.
-           float wire=plain?0.:(1.-smoothstep(.003,.003+soft,gap))*min(1.,.006/soft+.25);
+           // A strand two millimetres either side, thinned once it is finer than a pixel.
+           float wire=plain?0.:(1.-smoothstep(.002,.002+soft,gap))*min(1.,.004/soft+.18);
            // Rolled glass is thicker in places.
            float body=.5+.25*sin(leaf.x*9.+2.*sin(leaf.y*7.))+.25*sin(leaf.y*13.+leaf.x*5.);
            diffuseColor.rgb=mix(diffuseColor.rgb*(.86+.28*body),vec3(.62,.59,.5),wire);
-           diffuseColor.a=plain?.05:mix(.4+.12*body,.95,wire);`,
+           diffuseColor.a=plain?.05:mix(.5+.14*body,.95,wire);`,
         )
         .replace(
           '#include <normal_fragment_maps>',

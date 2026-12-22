@@ -1,4 +1,5 @@
 import type { Move, Solid } from './solid.ts'
+import { court } from './gardenSites.ts'
 import { nancy } from './nancySites.ts'
 import { roubaix } from './roubaixSites.ts'
 // Metres from the moved site centres below.
@@ -8,26 +9,29 @@ export const moves: Record<string, Move> = {
   '16': { x: roubaix.x, z: roubaix.z, w: 16.4, d: 16.4, h: 9 },
   '17': { x: -23, z: 351.82, w: 8.4, d: 12.4, h: 9.7 },
 }
-// Vacherot's garden was solved in a frame of its own, about (cx, cz). Its size
-// and place come from A45489 and A45517S, which show it with the gallery, and
-// from the vertical air photograph: its axis is that of the gallery's court.
-export const vacherot = { cx: -23.15, cz: 337.56, x: -24.8, z: 336.4, scale: 1.07 } as const
-// It has no plot of its own, so its posts and basins follow 17.
-const { cx, cz } = vacherot
-const garden: Solid[] = [{ x: cx, z: cz, r: 1.1 }]
-for (const side of [-1, 1])
+// Vacherot's garden has no plot of its own, so its posts and basins follow 17.
+const garden: Solid[] = [{ x: court.x, z: court.z, r: 2.0 }]
+for (let k = 0; k < 4; k++) {
+  // Out along one arm, and across it.
+  const at = (out: number, side: number, w: number, d: number): Solid =>
+    k % 2
+      ? { x: court.x + (k > 1 ? 1 : -1) * out, z: court.z + side, w: d, d: w }
+      : { x: court.x + side, z: court.z + (k > 1 ? -1 : 1) * out, w, d }
+  const { pergola, plinth, half, fountain } = court
   for (const s of [-1, 1]) {
-    const at = (x: number) => cx + side * (x - cx)
-    for (const x of [-15.67, -16.81]) garden.push({ x: at(x), z: cz + s * 1.69, w: 0.52, d: 0.52 })
-    garden.push({ x: at(-17.6), z: cz + s * 1.74, w: 1.8, d: 0.5 })
-    garden.push({ x: at(-17.4), z: cz + s * 6.15, r: 0.85 })
-    garden.push({ x: at(-19.5), z: cz + s * 4.73, r: 0.65 })
-    garden.push({ x: at(-14.75), z: cz + s * 5.2, w: 0.9, d: 6.2 })
+    garden.push(at((plinth.from + 7.05) / 2, s * 1.79, 0.45, 7.05 - plinth.from))
+    garden.push(at(half + 0.34, s * 5.35, 6.8, 0.6))
+    if (k !== 2)
+      for (const u of [-1, 1]) garden.push(at(pergola.at + u * pergola.deep, s * pergola.span, 0.5, 0.5))
   }
-for (const s of [-1, 1]) {
-  garden.push({ x: -11.95, z: cz + s * 7.1, w: 3.9, d: 9.4 })
-  garden.push({ x: -34.6, z: cz + s * 7.15, w: 3.2, d: 8.6 })
+  garden.push({
+    x: court.x + (k % 2 ? 1 : -1) * fountain,
+    z: court.z + (k > 1 ? 1 : -1) * fountain,
+    r: 0.9,
+  })
 }
+garden.push({ x: -13.7, z: 327.7, w: 3.9, d: 10.2 }, { x: -13.7, z: 344.2, w: 3.9, d: 13.4 })
+garden.push({ x: -17.1, z: 327.9, w: 1.9, d: 9.4 })
 // The round hall of Nancy is open from front to back, between its columns.
 const hall: Solid[] = [{ x: 0, z: 0, r: 1.7 }]
 for (const s of [-1, 1]) {
@@ -50,12 +54,7 @@ export const solids: Record<string, Solid[]> = {
     { x: 0, z: 0, w: 8.2, d: 7.2 },
     { x: -0.2, z: 0, w: 4.8, d: 12.4 },
     { x: 4.25, z: 0, w: 0.6, d: 1.9 },
-    ...garden.map((q) => {
-      const k = vacherot.scale,
-        x = vacherot.x + k * (q.x - cx) + 23,
-        z = vacherot.z + k * (q.z - cz) - 351.82
-      return 'r' in q ? { x, z, r: q.r * k } : { x, z, w: q.w * k, d: q.d * k }
-    }),
+    ...garden.map((q) => ({ ...q, x: q.x + 23, z: q.z - 351.82 })),
   ],
   '15': [
     { x: 0, z: 0, w: 16.4, d: 45 },

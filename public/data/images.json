@@ -2680,7 +2680,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse_-_A46722S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "15 September 1925"
+  "date": "15 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse/617a7a42cf8b8968b337d2b3",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47056S",
@@ -2701,7 +2706,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_Pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse%2C_sur_l%27esplanade_des_Invalides_-_A47058S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "18 September 1925"
+  "date": "18 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a4f1",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45406S",

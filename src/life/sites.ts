@@ -110,14 +110,27 @@ export const seats: Seat[] = [
   [34.0, 355.5, 92],
   [34.12, 354.85, 80],
   // A45489. Loose chairs under and before the foreign gallery.
-  [-39.5, 338.8, 238, 'arm'],
-  [-38.95, 338.2, 262, 'arm'],
-  [-43.6, 339.0, 118],
-  [-44.0, 330.5, 78],
-  [-41.1, 325.6, 180],
-  [-35.4, 328.1, 176],
-  [-34.95, 332.2, 262],
-  [-34.75, 333.6, 288],
+  [-41.17, 338.8, 238, 'arm'],
+  [-40.62, 338.2, 262, 'arm'],
+  [-44.72, 339.6, 118],
+  [-45.67, 330.5, 78],
+  [-42.77, 325.6, 180],
+  [-37.07, 328.1, 176],
+  [-36.62, 332.2, 262],
+  [-36.42, 333.6, 288],
+  // A47963. Folding chairs left on the terraces by the iron gateways.
+  ...row([-60.15, 264.6], [-59.35, 264.0], 4, 118),
+  [-58.75, 265.6, 124],
+  [-58.6, 264.9, 118],
+  ...row([-60.1, 252.6], [-59.6, 252.2], 4, 64),
+  ...row([-59.15, 253.1], [-58.75, 252.8], 4, 64),
+  [-60.55, 270.6, 352],
+  [-60.0, 270.75, 5],
+  [-59.45, 270.6, 350, 'iron'],
+  [-58.95, 270.8, 12],
+  // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
+  // the paving below, which A47058S and A46722S show clear.
+  [-28.2, 326.9, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [157.5, -103.8, 84, 'arm'],
   [154.2, -104.05, 98, 'arm'],
@@ -210,7 +223,7 @@ export const kiosks = [
 export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
-export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
+export const chests = [{ x: -63.72, z: 344.1, facing: 196 }]
 
 // A47096S. The gardeners' hose, left lying across the pavement.
 export const hose: [number, number][] = [

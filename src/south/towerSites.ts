@@ -3,11 +3,14 @@ import type { Move, Solid } from './solid.ts'
 // A joint fit of A45489, A45415, A46215S, A45594S and A45557S places the four
 // towers, the two post lines and the bay pitch. See tools/plate_fit.py.
 export const pitch = 6.36
+// The western row stands 2.5 m farther out than the eastern. Plan III puts the
+// house and garden before it 1.7 m farther west than the first fits, and
+// A45489 fixes the width of the walk between them.
 // Centres of the towers. The northwest one stands farther out than its pair:
 // A45489 and the vertical air photograph agree to half a metre.
 export const tower = {
   reach: 8.55,
-  west: -52.8,
+  west: -54.47,
   east: 52.19,
   north: { west: 295.3, east: 297.6 },
   south: 486.2,
@@ -19,7 +22,7 @@ export const tower = {
 // Posts repeat, so a camera can sit a whole bay out and still fit them: check
 // the wall's end.
 export const line = {
-  west: { post: -39.96, start: 307.2, wall: -43.8, body: -61.8 },
+  west: { post: -41.63, start: 307.2, wall: -45.47, body: -63.47 },
   east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
@@ -82,13 +85,13 @@ for (const [key, side, x] of [
       list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
     if (key === '8NW' && r.from === 3) {
       // Enclosure, planter and the two totems of the sculpture court.
-      list.push({ x: -58.4 - x, z: 336.1 - z, w: 6.4, d: 8.2 })
+      list.push({ x: -60.07 - x, z: 336.1 - z, w: 6.4, d: 8.2 })
       // East side of the gate, and the Dutch gable where it crosses the porch.
-      list.push({ x: -48.2 - x, z: 336.4 - z, w: 5.4, d: 4.8 })
-      list.push({ x: -44.05 - x, z: 326.5 - z, w: 1.7, d: 0.4 })
+      list.push({ x: -49.87 - x, z: 336.4 - z, w: 5.4, d: 4.8 })
+      list.push({ x: -45.72 - x, z: 326.5 - z, w: 1.7, d: 0.4 })
       for (const [a, b] of [
-        [-61.8, 339.3],
-        [-60.6, 328.4],
+        [-63.47, 339.3],
+        [-62.27, 328.4],
       ])
         list.push({ x: a - x, z: b - z, r: 0.3 })
     }

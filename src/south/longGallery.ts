@@ -693,7 +693,7 @@ function court(width: number) {
   }
 }
 // The sculpture court, open to the path on the west. A45415 gives the places:
-// a totem at (-61.8, 339.3), its pair by the wall, a bench between and a
+// a totem at (-63.5, 339.3), its pair by the wall, a bench between and a
 // planter. A45489 gives the seat and screen just behind the porch.
 function sculptureCourt(width: number) {
   const white = 0xffffff,

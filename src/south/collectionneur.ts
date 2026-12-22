@@ -3,13 +3,16 @@
 // A45579S, A45494 and A46723S, part of the garden side in A47055S. The west side
 // repeats the east.
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
+import type { Place } from '../model.ts'
 import { turfed } from '../gardens.ts'
-import { beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
+import { backedPane, beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
-import { salon, site } from './hotelSites.ts'
+import { salon } from './hotelSites.ts'
+import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { janniot } from './janniot.ts'
 import { mix, noise } from './plumet.ts'
@@ -21,6 +24,17 @@ const white = 0xf6f1e4,
 const { half, front, top, back, round, wing, porch, garden } = salon
 const { r } = round
 const rad = Math.PI / 180
+// The same shape for the other hand.
+function mirrored(g: T.BufferGeometry) {
+  g.scale(-1, 1, 1)
+  const index = g.index!
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i)
+    index.setX(i, index.getX(i + 1))
+    index.setX(i + 1, a)
+  }
+  return g
+}
 const whole = (
   key: string,
   make: () => T.BufferGeometry,
@@ -28,11 +42,61 @@ const whole = (
   y: number,
   z: number,
   bearing = 0,
-) => relief('salon-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
+  hand = 1,
+) =>
+  relief(
+    'salon-' + key + (hand < 0 ? '-left' : ''),
+    hand < 0 ? () => mirrored(make()) : make,
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+    bearing,
+  )
 
 // A box between two x and two z limits.
-const span = (x: number, X: number, y: number, Y: number, z: number, Z: number, c = white) =>
-  box((x + X) / 2, y, (z + Z) / 2, X - x, Y - y, Z - z, c)
+const span = (x: number, X: number, y: number, Y: number, z: number, Z: number, c = white) => {
+  if (walls && c === white)
+    walls.push(new T.BoxGeometry(X - x, Y - y, Z - z).translate((x + X) / 2, (y + Y) / 2, (z + Z) / 2))
+  else box((x + X) / 2, y, (z + Z) / 2, X - x, Y - y, Z - z, c)
+}
+// Single boxes have rolled edges, which show as seams where two meet in one
+// plane. While this list is open, white parts join into one plain wall.
+let walls: T.BufferGeometry[] | undefined
+// White wall in one piece with openings [centre, foot, width, height]. One that
+// starts at the wall's foot is a doorway.
+function cutWall(
+  x: number,
+  X: number,
+  y: number,
+  Y: number,
+  z: number,
+  depth: number,
+  holes: [number, number, number, number][],
+) {
+  const at = (a: number, b: number) => new T.Vector2(a, b)
+  const outline = [at(X, y), at(X, Y), at(x, Y), at(x, y)]
+  const cuts: T.Path[] = []
+  for (const [c, foot, w, h] of holes) {
+    const [a, b] = [Math.max(x + 0.001, c - w / 2), Math.min(X - 0.001, c + w / 2)]
+    if (foot > y) cuts.push(new T.Path([at(a, foot), at(b, foot), at(b, foot + h), at(a, foot + h)]))
+    else outline.push(at(a, y), at(a, y + h), at(b, y + h), at(b, y))
+  }
+  const shape = new T.Shape(outline)
+  shape.holes = cuts
+  const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(0, 0, z - depth)
+  g.setIndex([...Array(g.attributes.position.count).keys()])
+  walls!.push(g)
+}
+function joined(key: string, build: () => void) {
+  const parts: T.BufferGeometry[] = (walls = [])
+  build()
+  walls = undefined
+  relief('salon-' + key, () => mergeGeometries(parts), 0, 0, 0, 1, 1, 1, white)
+}
 
 // Part of the round front, angles in degrees with 0 at the middle.
 const arc = (from: number, to: number, y: number, Y: number, out: number, paint: number, n = 0) =>
@@ -371,24 +435,10 @@ function masses() {
     [w1, w2, w3, w4] = half,
     [f1, f2, f3, f4] = front
   // Body behind the porches, then each tier set in from the one below.
-  const [b1, b2, b3, b4] = salon.rear
-  const [bayHalf, bayFace] = salon.bay
-  span(-w4, w4, 0, t4, f2, b4)
-  span(-w3, w3, t4, t3, f2, b3)
-  span(-bayHalf, bayHalf, t4, t3, b3, bayFace)
-  span(-w2, w2, 0, t2, f2, b2)
-  span(-w1, w1, t2, t1, f1, b1)
-  // Copings along the garden side of each tier.
-  for (const [w, y, z] of [
-    [w4, t4, b4],
-    [w3, t3, b3],
-    [bayHalf, t3, bayFace],
-    [w2, t2, b2],
-    [w1, t1, b1],
-  ]) {
-    span(-w - 0.04, w + 0.04, y, y + 0.035, z - 0.2, z + 0.04, zinc)
-    span(-w - 0.04, w + 0.04, y + 0.035, y + 0.06, z - 0.2, z + 0.055, pale)
-  }
+  span(-w4, w4, 0, t4, f2, back)
+  span(-w3, w3, t4, t3, f2, back)
+  span(-w2, w2, 0, t2, f2, back)
+  span(-w1, w1, t2, t1, f1, 317.72)
   for (const s of both) {
     const q = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number]
     span(...q(wing, w4), 0, t4, f3, f2)
@@ -409,61 +459,355 @@ function masses() {
       span(...q(x, X), y + 0.035, y + 0.06, z - 0.015, Z, pale)
     }
     lip(porch - 0.03, w4 + 0.04, t4, f4 - 0.04, f4 + 0.2)
-    lip(w4 - 0.2, w4 + 0.04, t4, f4, b4)
+    lip(w4 - 0.2, w4 + 0.04, t4, f4, back)
     lip(wing - 0.03, w3 + 0.04, t3, f3 - 0.04, f3 + 0.2)
-    lip(w3 - 0.2, w3 + 0.04, t3, f3, b3)
-    lip(bayHalf - 0.2, bayHalf + 0.04, t3, b3, bayFace)
+    lip(w3 - 0.2, w3 + 0.04, t3, f3, back)
     lip(3.6, w2 + 0.04, t2, f2 - 0.04, f2 + 0.2)
-    lip(w2 - 0.2, w2 + 0.04, t2, f2, b2)
+    lip(w2 - 0.2, w2 + 0.04, t2, f2, back)
     lip(0, w1 + 0.04, t1, f1 - 0.04, f1 + 0.2)
-    lip(w1 - 0.2, w1 + 0.04, t1, f1, b1)
+    lip(w1 - 0.2, w1 + 0.04, t1, f1, 317.72)
   }
   // Ledge the round windows stand on.
   span(-porch, porch, 0, round.sill - 0.005, 306.72, f2, white)
 }
-// Narrow lights in the end bay and a tall window in the bay behind it, from
-// A47055S. The middle doors are assumed.
+// The garden front, from A47058S, A47057S and a front view in La Construction
+// moderne of 3 January 1926. Tiers climb from a low wall with slit windows to a
+// broad dark window half hidden by the entrance block.
+const crest = (x: number, X: number, y: number, z: number) => {
+  span(x, X, y, y + 0.022, z - 0.3, z + 0.035, zinc)
+}
+// Projecting ledge, thin at its edge and thicker towards the wall. It runs out
+// from x 0 over a wall of the given length, and ends beyond it.
+function ledge(long: number, deep: number, inner = false) {
+  const out = 0.3,
+    high = 0.2,
+    lip = 0.045
+  const a = inner ? -0.3 : 0,
+    b = long + out
+  // Plan of the wall and of the edge, turned round the free corners.
+  const wall: [number, number][] = [
+    [0, -deep],
+    [0, 0],
+    [long, 0],
+    [long, -deep],
+  ]
+  const edge: [number, number][] = [
+    [a, -deep],
+    [a, out],
+    [b, out],
+    [b, -deep],
+  ]
+  const parts: T.BufferGeometry[] = []
+  const face = (p: V3, q: V3, P: V3, Q: V3) =>
+    parts.push(sheet(1, 1, (u, v) => p.map((_, i) => (v ? (u ? Q : P) : u ? q : p)[i]) as V3, pale))
+  for (let i = 0; i < 3; i++) {
+    const [w, W] = [wall[i], wall[i + 1]],
+      [e, E] = [edge[i], edge[i + 1]]
+    face([w[0], 0, w[1]], [W[0], 0, W[1]], [e[0], high - lip, e[1]], [E[0], high - lip, E[1]])
+    face([e[0], high - lip, e[1]], [E[0], high - lip, E[1]], [e[0], high, e[1]], [E[0], high, E[1]])
+  }
+  face([a, high, out], [b, high, out], [a, high, -deep], [b, high, -deep])
+  return fuse(...parts)
+}
+// A curtained light let into the wall, with the wall's own depth round it.
+function light(x: number, y: number, z: number, w: number, h: number) {
+  box(x, y, z - 0.16, w, h, 0.02, iron)
+  relief('salon-net', net, x, y + 0.02, z - 0.13, (w - 0.03) / 1.02, (h - 0.04) / 2.82, 1, 0xffffff)
+}
+// Wall from x to X and y to Y with upright openings [centre, foot, width, height].
+function pierced(
+  x: number,
+  X: number,
+  y: number,
+  Y: number,
+  z: number,
+  holes: [number, number, number, number][],
+) {
+  cutWall(x, X, y, Y, z, 0.22, holes)
+  for (const [c, foot, w, h] of holes) light(c, foot, z, w, h)
+}
+const upper = { z: 320.62, top: 6.71, glass: [-2.96, 2.97, 3.0, 6.03] } as const
 function gardenSide() {
-  const height = 4.98
-  garden.forEach(([w, z], i) => {
-    const from = i ? garden[i - 1][1] : back
-    // The outer bay is open in the middle, before the doors.
-    for (const [a, b] of i
-      ? [
-          [-w, -salon.recess],
-          [salon.recess, w],
-        ]
-      : [[-w, w]]) {
-      span(a, b, 0, height, from - 0.1, z)
-      span(a, b, height, height + 0.035, z - 0.3, z + 0.04, zinc)
-      span(a, b, height + 0.035, height + 0.06, z - 0.3, z + 0.055, pale)
-      span(a - 0.02, b + 0.02, 3.76, 3.88, z, z + 0.97, pale)
-    }
-  })
-  const [middle, end] = garden.map(([, z]) => z)
-  // A pane set in the wall: centre, foot, width and height.
-  const light = (x: number, y: number, z: number, w: number, h: number) => {
-    box(x, y, z + 0.012, w, h, 0.02, iron)
-    relief(
-      'salon-drape',
-      drape,
-      x,
-      y + 0.03,
-      z + 0.03,
-      (w - 0.07) / 1.02,
-      (h - 0.06) / 2.82,
-      1,
-      0xffffff,
+  const [[w2, z2], [w1, z1], [w0, z0]] = garden
+  const slits = [3.8, 4.3, 4.79, 5.29]
+  for (const s of both) {
+    const q = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number]
+    // Outer bay. Only the west one has its tall window, as on the plan.
+    pierced(...q(w1 - 0.2, w2), 0, 3.78, z2, s < 0 ? [[-6.76, 1.13, 0.7, 2.39]] : [])
+    span(...q(w1 - 0.2, w2), 3.95, 5.07, back - 0.2, z2)
+    span(...q(w2 - 0.22, w2), 0, 3.78, back - 0.1, z2)
+    whole('ledge-outer', () => ledge(w2 - w1 + 0.2, 0.42), s * (w1 - 0.2), 3.77, z2, 0, s)
+    crest(...q(w1 - 0.2, w2 + 0.03), 5.07, z2)
+    // Low wall with four slits, its parapet stepping down before the tower.
+    pierced(
+      ...q(w0 - 0.1, w1),
+      0,
+      3.04,
+      z1,
+      slits.map((x) => [s * x, 1.17, 0.253, 1.1]),
     )
-    for (const s of both) box(x + s * (w / 2 + 0.03), y, z + 0.03, 0.06, h + 0.05, 0.06, pale)
-    box(x, y + h, z + 0.03, w + 0.12, 0.05, 0.06, pale)
+    box(s * 4.54, 1.1, z1 + 0.02, 1.96, 0.045, 0.07, pale)
+    span(...q(w0 - 0.1, 3.18), 3.0, 3.44, z1 - 0.22, z1)
+    crest(...q(w0 - 0.1, 3.2), 3.44, z1)
+    span(...q(3.0, 3.18), 3.0, 3.44, upper.z, z1 - 0.2)
+    crest(...q(3.18, 4.56), 3.04, z1)
+    span(...q(w0 - 0.1, 4.6), 2.86, 2.98, upper.z - 0.1, z1 - 0.2, 0xb9b5a8)
+    span(...q(4.55, w1), 3.0, 5.07, upper.z - 0.1, z1)
+    whole('ledge-inner', () => ledge(w1 - 4.25, z1 - upper.z, true), s * 4.25, 3.77, z1, 0, s)
+    crest(...q(4.52, w1 + 0.03), 5.07, z1)
+    span(...q(w1 - 0.2, w1), 0, 3.1, z2 - 0.1, z1)
+    // Return of the tier behind.
+    span(...q(6.0, 6.12), 4.9, upper.top, back - 0.2, upper.z)
+  }
+  // Upper wall round the broad window, in one piece.
+  const [gx, gX, gy, gY] = upper.glass
+  cutWall(-6.12, 6.12, 2.9, upper.top, upper.z, upper.z - back + 0.2, [
+    [(gx + gX) / 2, 2.9, gX - gx, gY - 2.9],
+  ])
+  crest(-6.15, 6.15, upper.top, upper.z)
+  span(-6.1, 6.1, upper.top - 0.06, upper.top + 0.01, back - 0.3, upper.z - 0.2, 0xb9b5a8)
+  // The panes mirror a pale sky in A47058S.
+  backedPane((gx + gX) / 2, gy, upper.z - 0.41, gX - gx, gY - gy, 0.02, 0xb4b4ab)
+  whole('leading', leading, 0, 0, upper.z - 0.37)
+  for (const x of [-1.86, 1.96]) box(x, gy, upper.z - 0.36, 0.05, gY - gy, 0.06, 0x8b8f8c)
+  // Entrance block: the middle stands forward of its sides in three shallow steps.
+  const lines: [number, number, number][] = [
+    [0.72, z0, 5.0],
+    [1.13, z0 - 0.045, 5.02],
+    [1.57, z0 - 0.09, 5.03],
+    [w0, z0 - 0.135, 5.05],
+  ]
+  const { x: dx, w: dw, top: head } = entrance
+  let inner = 0
+  for (const [x, z, y] of lines) {
+    for (const s of both) {
+      const q = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number]
+      if (inner) span(...q(inner, x), 0, y, z - 0.5, z)
+      else if (s > 0) cutWall(-x, x, 0, y, z, 0.5, [[dx, 0, dw, head]])
+      crest(...q(inner - 0.02, x + (x === w0 ? 0.03 : 0)), y, z)
+    }
+    inner = x
+  }
+  span(-w0, w0, 4.95, 5.0, upper.z, z0 - 0.4, 0xb9b5a8)
+  for (const s of both)
+    span(
+      ...((s > 0 ? [w0 - 0.15, w0] : [-w0, 0.15 - w0]) as [number, number]),
+      2.9,
+      5.0,
+      upper.z,
+      z0 - 0.4,
+    )
+  whole('gate', gate, dx, 0.02, z0 - 0.3)
+  backedPane(dx, 0, z0 - 0.42, dw, head, 0.02, 0x737a7b)
+  walls?.push(embrace(z0 + 0.004))
+  whole('entree', entree, 0.01, 2.455, z0)
+  for (const s of both) whole('bracket', bracket, s * 1.4, 1.78, z0 - 0.06)
+  span(-2.4, 2.4, -0.3, 0.004, z0 - 0.5, z0 + 2.45, 0xc9c3b4)
+}
+const entrance = { x: -0.055, w: 1.37, top: 2.43 }
+// Alabaster lamp with a gilt comb above and a gilt tassel below.
+const bracket = () =>
+  fuse(
+    slab(0, 0.1, 0.1, 0.27, 0.5, 0.2, 0xf4efe2),
+    slab(0, 0.6, 0.1, 0.21, 0.025, 0.15, 0xe6dcc4),
+    ...[-2, -1, 0, 1, 2].map((i) =>
+      slab(i * 0.032, 0.6, 0.12, 0.022, 0.085 - 0.01 * Math.abs(i), 0.08, 0xb99a5c),
+    ),
+    ...[0, 1, 2].map((i) =>
+      painted(
+        new T.CylinderGeometry(0.075 - 0.018 * i, 0.06 - 0.02 * i, 0.034, 10).translate(
+          0,
+          0.082 - 0.034 * i,
+          0.1,
+        ),
+        0xa8854a,
+      ),
+    ),
+  )
+// Curved strip of wrought iron lying in the plane of the door.
+function scroll(points: [number, number][], w: number, z: number, tone: number, d = 0.018) {
+  const n = points.length,
+    p: number[] = [],
+    index: number[] = []
+  points.forEach(([x, y], i) => {
+    const [a, b] = points[Math.max(0, i - 1)],
+      [c, e] = points[Math.min(n - 1, i + 1)]
+    const l = Math.hypot(c - a, e - b) || 1,
+      u = ((e - b) / l) * (w / 2),
+      v = ((c - a) / l) * (w / 2)
+    p.push(x - u, y + v, z, x, y, z + d, x + u, y - v, z)
+    if (!i) return
+    const k = i * 3
+    index.push(k - 3, k - 2, k, k, k - 2, k + 1, k - 2, k - 1, k + 1, k + 1, k - 1, k + 2)
+  })
+  // Both windings, since mirrored scrolls turn over.
+  for (let i = 0, m = index.length; i < m; i += 3) index.push(index[i], index[i + 2], index[i + 1])
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  g.setIndex(index)
+  g.setAttribute(
+    'normal',
+    new T.Float32BufferAttribute(
+      p.map((_, i) => (i % 3 === 2 ? 1 : 0)),
+      3,
+    ),
+  )
+  return painted(g, tone)
+}
+const spiral = (x: number, y: number, r: number, turns: number, from: number, way: number) =>
+  Array.from(
+    { length: Math.round(turns * 22) + 1 },
+    (_, i, a = i / Math.round(turns * 22)): [number, number] => {
+      const q = r * (1 - 0.86 * a),
+        t = from + way * a * turns * 2 * Math.PI
+      return [x + q * Math.cos(t), y + q * Math.sin(t)]
+    },
+  )
+// Two leaves. Each repeats three times a great scroll over two small ones, with
+// gilt buds between, as far as the plates show it.
+// Pale net behind the slit windows of the garden side.
+const net = () => {
+  const g = sheet(
+    40,
+    2,
+    (u, v) => [(u - 0.5) * 1.02, v * 2.82, 0],
+    (x) => mix(0x7d7a70, 0xd3cebf, clamp(0.55 + 0.4 * Math.sin(x * 41 + 1.7 * Math.sin(x * 9)))),
+  )
+  g.name = 'glazed-side net'
+  return g
+}
+function gate() {
+  const parts: T.BufferGeometry[] = [],
+    W = entrance.w,
+    H = entrance.top - 0.02,
+    steel = 0xd2d3cb
+  for (const s of both) {
+    const c = (s * W) / 4,
+      w = W / 2 - 0.02
+    for (const x of [c - w / 2 + 0.03, c + w / 2 - 0.03])
+      parts.push(slab(x, 0, 0, 0.06, H, 0.05, 0x2b2c2b))
+    parts.push(slab(c, 0, 0, w, 0.2, 0.05, 0x2b2c2b), slab(c, H - 0.07, 0, w, 0.07, 0.05, 0x2b2c2b))
+    for (let k = 0; k < 3; k++) {
+      const y = 0.22 + k * 0.715,
+        out = c + s * 0.1,
+        near = c - s * 0.14
+      parts.push(
+        scroll(
+          spiral(near + s * 0.03, y + 0.49, 0.155, 1.6, s > 0 ? Math.PI : 0, -s),
+          0.022,
+          0.012,
+          steel,
+        ),
+        scroll(spiral(out + s * 0.03, y + 0.36, 0.1, 1.5, s > 0 ? 0 : Math.PI, s), 0.018, 0.012, steel),
+        scroll(spiral(near, y + 0.13, 0.125, 1.5, s > 0 ? Math.PI : 0, s), 0.02, 0.012, steel),
+        scroll(
+          spiral(out + s * 0.05, y + 0.11, 0.085, 1.4, s > 0 ? 0 : Math.PI, -s),
+          0.018,
+          0.012,
+          steel,
+        ),
+        scroll(
+          Array.from({ length: 13 }, (_, i): [number, number] => [
+            c - s * 0.26 + s * 0.52 * (i / 12),
+            y + 0.27 + 0.05 * Math.sin((i / 12) * 2 * Math.PI),
+          ]),
+          0.018,
+          0.012,
+          steel,
+        ),
+      )
+      for (const [x, v] of [
+        [out + s * 0.03, y + 0.5],
+        [out + s * 0.05, y + 0.225],
+      ])
+        for (const [i, r] of [0.028, 0.02].entries())
+          parts.push(
+            painted(
+              new T.SphereGeometry(r, 8, 6).scale(1.2, 0.8, 0.6).translate(x, v + i * 0.026, 0.02),
+              0xb8a274,
+            ),
+          )
+    }
+  }
+  return fuse(...parts)
+}
+// Lead lines of the broad window. The plates show sprays that climb each end
+// light, throwing arcs to both sides with a small boss where they part, and more
+// of them, fainter, behind the middle light. Where they are hidden the same
+// spray goes on.
+function leading() {
+  const parts: T.BufferGeometry[] = []
+  const lead = 0xc3c4b8
+  const line = (points: [number, number][], w: number) => parts.push(scroll(points, w, 0, lead, 0.005))
+  const spray = (x: number, from: number, to: number, way: number, wide: number) => {
+    const step = 0.52
+    for (let y = from, k = 0, s = way; y < to - 0.1; y += step, k++, s = -s) {
+      const end = Math.min(to, y + step)
+      const bow = (t: number) => x - s * wide * 0.42 * Math.sin(t * Math.PI)
+      line(
+        Array.from({ length: 9 }, (_, i): [number, number] => [bow(i / 8), y + ((end - y) * i) / 8]),
+        0.014,
+      )
+      for (const [q, reach, lift] of [
+        [s, 0.9, 0.5],
+        [-s, 0.62, 0.36],
+      ]) {
+        const arm = Array.from({ length: 12 }, (_, i): [number, number] => {
+          const t = i / 11
+          return [x + q * wide * reach * Math.sin(t * 1.9), y + lift * (t * 1.25 - 0.55 * t * t)]
+        }).filter(([, b]) => b < to)
+        if (arm.length > 1) line(arm, 0.01)
+      }
+      parts.push(painted(new T.CircleGeometry(0.034, 10).translate(x, y, 0.006), lead))
+    }
   }
   for (const s of both) {
-    for (const x of [4.71, 4.2, 3.69]) light(s * x, 0.35, end, 0.26, 1.93)
-    light(s * 6.33, 0.35, middle, 0.8, 3.08)
+    spray(s * 2.42, 3.25, 6.0, s, 0.44)
+    for (const [x, y] of [
+      [1.45, 3.4],
+      [0.5, 3.1],
+    ])
+      spray(s * x, y, 5.98, -s, 0.46)
+    // A narrow border runs down each end.
+    for (const x of [2.82, 2.87])
+      line(
+        [
+          [s * x, 3.02],
+          [s * x, 6.01],
+        ],
+        0.012,
+      )
   }
-  for (const x of [-0.46, 0.46]) light(x, 0.28, middle, 0.8, 2.5)
-  box(0, 0, middle + 0.35, 2.2, 0.14, 0.7, white)
+  return fuse(...parts)
+}
+// Two dancers in shallow relief. The plates' shading is read as depth, with the
+// dark lines cut in. See tools/embrace_relief.py.
+function embrace(z: number) {
+  const { columns, rows, shades } = plate
+  const bytes = Uint8Array.from(atob(shades), (c) => c.charCodeAt(0))
+  // The middle of the porch is 1.44 m wide, so the first strip is left out.
+  const skip = 3,
+    across = columns - 1 - skip,
+    left = -0.75 + skip * 0.01
+  const g = new T.PlaneGeometry(1.3 - skip * 0.01, 1.96, across, rows - 1)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const column = skip + (i % (across + 1)),
+      row = Math.floor(i / (across + 1))
+    const shade = bytes[row * columns + column] / 200
+    p.setXYZ(i, left + (column - skip) * 0.01, 4.6 - row * 0.01, z + 0.06 * (shade - 1))
+  }
+  g.computeVertexNormals()
+  return g
+}
+const entree = () => {
+  const forms = [...'ENTREE'].flatMap((c, i) =>
+    letter(c, -0.215 + i * 0.073, -0.157 + i * 0.073, 0.03, 0.1, 0.013),
+  )
+  return fuse(
+    slab(0, 0, 0.005, 0.56, 0.13, 0.01, 0xe4dfd2),
+    painted(solid(forms, 0.01, 0.016), 0x4c4a45),
+  )
 }
 function flank(s: number) {
   // Local x runs north on the avenue side. The door is the middle bay.
@@ -525,52 +869,51 @@ function forecourt() {
     whole('chair', chair, x, 0, z, a)
 }
 
-export function collectionneur() {
-  // From here x is measured from the centre line, and z is that of the fit.
-  sized(site.scale, () =>
-    group(0, 0, -salon.z, 0, () => {
-      finish('plaster', () => {
-        masses()
-        for (const s of both) flank(s)
-        gardenSide()
+export function collectionneur(_: Place) {
+  // From here x is measured from the centre line and z is that of the fit.
+  group(0, 0, -salon.z, 0, () => {
+    // A47058S and A45494 show one even brilliant white, with no joints or stains.
+    finish('coat', () => {
+      masses()
+      for (const s of both) flank(s)
+      joined('garden', gardenSide)
+    })
+    group(0, 0, round.z, 180, () => {
+      whole('rotunda', rotunda, 0, 0, 0)
+      whole('strips', strips, 0, 0, 0)
+      for (const k of [0, 1, 2]) whole('frieze' + k, () => panel(k), 0, 0, 0)
+      for (const a of [-round.turn, 0, round.turn]) {
+        whole('curtain', glazing, 0, 0, 0, a)
+        whole('sash', sashes, 0, 0, 0, a)
+      }
+    })
+    for (const s of both)
+      group(s * 7.18, 0, front[2] - 0.02, 180, () => {
+        // Copied from A45579S, A45580S and A45494 by tools/porch.py.
+        const [left, right, foot, head] =
+          s > 0 ? [-1.285, 1.47, 1.437, 3.138] : [-1.53, 1.237, 1.472, 3.16]
+        painting(
+          s > 0 ? 'collectionneur-east' : 'collectionneur-west',
+          [
+            [left, foot],
+            [right, foot],
+            [right, head],
+            [left, head],
+          ],
+          0,
+          0,
+          0,
+          { tone: 0x857a67, oil: true },
+        )
       })
-      group(0, 0, round.z, 180, () => {
-        whole('rotunda', rotunda, 0, 0, 0)
-        whole('strips', strips, 0, 0, 0)
-        for (const k of [0, 1, 2]) whole('frieze' + k, () => panel(k), 0, 0, 0)
-        for (const a of [-round.turn, 0, round.turn]) {
-          whole('curtain', glazing, 0, 0, 0, a)
-          whole('sash', sashes, 0, 0, 0, a)
-        }
-      })
-      for (const s of both)
-        group(s * 7.18, 0, front[2] - 0.02, 180, () => {
-          // Copied from A45579S, A45580S and A45494 by tools/porch.py.
-          const [left, right, foot, head] =
-            s > 0 ? [-1.285, 1.47, 1.437, 3.138] : [-1.53, 1.237, 1.472, 3.16]
-          painting(
-            s > 0 ? 'collectionneur-east' : 'collectionneur-west',
-            [
-              [left, foot],
-              [right, foot],
-              [right, head],
-              [left, head],
-            ],
-            0,
-            0,
-            0,
-            { tone: 0x857a67, oil: true },
-          )
-        })
-      whole('sign', sign, -0.1, 10.52, 311.5, 180)
-      whole('sign', sign, half[0] - 0.12, 10.52, 314.4, -90)
-      const { x, z, w, d, h } = salon.group
-      finish('stone', () => {
-        box(x, 0, z + d / 2, w, h - 0.13, d, white)
-        box(x, h - 0.13, z + d / 2, w + 0.01, 0.13, d + 0.01, pale)
-      })
-      whole('janniot', janniot, x, h, z + d / 2, 180)
-      forecourt()
-    }),
-  )
+    whole('sign', sign, -0.1, 10.52, 311.5, 180)
+    whole('sign', sign, half[0] - 0.12, 10.52, 314.4, -90)
+    const { x, z, w, d, h } = salon.group
+    finish('stone', () => {
+      box(x, 0, z + d / 2, w, h - 0.13, d, white)
+      box(x, h - 0.13, z + d / 2, w + 0.01, 0.13, d + 0.01, pale)
+    })
+    whole('janniot', janniot, x, h, z + d / 2, 180)
+    forecourt()
+  })
 }

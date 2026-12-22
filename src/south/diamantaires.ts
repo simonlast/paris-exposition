@@ -15,6 +15,7 @@ import { polished, tile, type Panel } from './galleryWall.ts'
 import { words } from './gardenPavilions.ts'
 import { lift, lifted } from './lifts.ts'
 import { surface } from './cathedralGlass.ts'
+import { ironGates } from './ironGate.ts'
 import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
@@ -68,7 +69,7 @@ function hoodGlass() {
       return [v.dot(long), v.dot(wide)]
     })
     g.computeVertexNormals()
-    painted(g, 0x8b7a4c).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    painted(g, 0x9a8145).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     parts.push(g)
   }
   return clear(parts)
@@ -220,6 +221,8 @@ function doorFrame() {
   for (const i of both) {
     add(slab(i * 0.6, y0, wall, 0.14, lintel - y0, 0.2, stone))
     add(...dado(i * 0.97, 0.6))
+    // Post between the case and the column.
+    add(slab(i * 1.29, sill, wall - 0.03, 0.26, rail - sill, 0.08, stone))
     add(slab(i * 0.95, sill - 0.12, wall + 0.09, 0.56, 0.12, 0.3, 0xcfcabd))
     // Narrow cases stand forward on either side of the door.
     for (const x of [0.7, 0.86, 1.16]) add(slab(i * x, sill, wall + 0.14, 0.03, 1.75, 0.03, white))
@@ -230,7 +233,7 @@ function doorFrame() {
   }
   add(
     slab(0, lintel - 0.06, wall, 1.34, 0.08, 0.2, stone),
-    slab(0, 2.79, wall - 0.03, 1.08, 0.86, 0.06, 0xd9d5ca),
+    slab(0, 2.7, wall - 0.03, 1.08, 0.95, 0.06, 0xd9d5ca),
   )
   add(slab(0, y0, wall + 0.04, 1.1, 0.1, 0.24, 0xb9b3a5))
   // Wrought grille, read from A47961S.
@@ -259,9 +262,9 @@ function doorFrame() {
   return fuse(...parts)
 }
 function doorGlass() {
-  const parts = [slab(0, y0, wall - 0.5, 1.08, 2.6, 0.05, (_x, y) => mix(0x33332f, 0x4a4943, y / 3))]
+  const parts = [slab(0, y0, wall - 0.5, 1.08, 2.95, 0.05, (_x, y) => mix(0x33332f, 0x4a4943, y / 3))]
   for (const i of both) {
-    parts.push(slab(i * 0.55, y0, wall - 0.25, 0.05, 2.6, 0.5, 0x3a3935))
+    parts.push(slab(i * 0.55, y0, wall - 0.25, 0.05, 2.95, 0.5, 0x3a3935))
     parts.push(
       slab(i * 0.93, sill, wall + 0.05, 0.46, 1.74, 0.02, (x, y) =>
         mix(0x8c8b82, 0xc3c0b5, 0.35 * y - 0.3 + 0.3 * cloud(x * 5, y * 4)),
@@ -342,37 +345,40 @@ function column() {
       ),
     )
   }
-  // A flat oval with a thread wound on it.
-  const [a, b] = [0.092, 0.104]
+  // A tall flat oval of closed rings, each touching the next.
+  const [a, b] = [0.086, 0.1125]
   const cartouche = () => [
     turned(
       [
         [1, 0],
-        [1, 0.6],
-        [0.93, 1],
-        [0.93, 1],
-        [0, 1],
+        [1, 0.55],
+        [1, 0.55],
+        [0.95, 0.75],
+        [0.95, 0.75],
+        [0, 0.75],
       ],
-      18,
-      0xc4c1b6,
+      26,
+      0xb9b5a8,
     )
       .rotateX(Math.PI / 2)
       .scale(a, b, 0.03),
-    sheet(
-      64,
-      2,
-      (u, v): V3 => {
-        const t = u * 6 * Math.PI + 1,
-          q = 0.16 + 0.74 * u + 0.17 * (v - 0.5)
-        return [q * a * Math.cos(t), q * b * Math.sin(t), v === 0.5 ? 0.043 : 0.03]
-      },
-      0xf1eee4,
-      true,
+    ...[0.87, 0.58, 0.28].map((q) =>
+      sheet(
+        30,
+        3,
+        (u, v): V3 => {
+          const t = u * 2 * Math.PI,
+            r = q + 0.19 * (v - 0.5)
+          return [r * a * Math.cos(t), r * b * Math.sin(t), v > 0.1 && v < 0.9 ? 0.034 : 0.022]
+        },
+        0xf4f1e8,
+        true,
+      ),
     ),
   ]
   for (const i of both)
     for (let k = 0; k < 12; k++)
-      for (const g of cartouche()) parts.push(g.translate(0, 0.33 + k * 0.221, 0.128).rotateY(i * 1.02))
+      for (const g of cartouche()) parts.push(g.translate(0, 0.42 + k * 0.2215, 0.122).rotateY(i * 0.98))
   return fuse(...parts)
 }
 const stoneAt = 3.54
@@ -587,6 +593,7 @@ export function diamantaires(_p: Place) {
         whole('jewel', jewel, 0, 0, dome.corner)
       })
     })
+  group(-dome.x, 0, -dome.z, 0, ironGates)
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])
