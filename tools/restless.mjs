@@ -156,7 +156,7 @@ const name = ([x, , z]) => {
 const rows = []
 for (const { id, view, steps } of mine) {
   const hairs = [-1, 1].map((k) => ({ ...view, yaw: view.yaw + k * 0.006 }))
-  const { plain, marked, ...row } = await page.evaluate((s) => window.look(s), { steps, hairs })
+  const { plain, marked, ...row } = await page.evaluate((s) => window.look(s), { view, steps, hairs })
   writeFileSync(join(folder, id + '.jpg'), Buffer.from(plain.split(',')[1], 'base64'))
   writeFileSync(join(folder, id + '-red.jpg'), Buffer.from(marked.split(',')[1], 'base64'))
   row.worst = row.worst.map((w) => ({ ...w, at: w.point ? name(w.point) : 'sky' }))

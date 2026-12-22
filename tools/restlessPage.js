@@ -37,7 +37,7 @@ export async function start(canvas) {
       }
     return out
   }
-  return ({ steps, hairs }) => {
+  return ({ view, steps, hairs }) => {
     canvas.style.width = '960px'
     canvas.style.height = '600px'
     // The first frame at a new place still settles its shadows.
@@ -49,6 +49,22 @@ export async function start(canvas) {
       return grey
     })
     const { width: w, height: h } = canvas
+    const b = walk[2]
+    const [a, c] = hairs.map(grab)
+    const points = locate.points()
+    // How far a step moves each pixel. Edges close to the eye travel farther than the
+    // search below reaches, so there only the crawl counts.
+    const travel = new Float32Array(w * h)
+    const step = Math.hypot(steps[3].x - steps[2].x, steps[3].z - steps[2].z)
+    if (steps[3].yaw === steps[2].yaw)
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const p = 4 * ((h - 1 - y) * w + x)
+          if (points[p + 3])
+            travel[y * w + x] =
+              (step * h) / Math.hypot(points[p] - view.x, points[p + 1] - view.y, points[p + 2] - view.z)
+        }
+    const far = reach(travel, w, h, 6, Math.max)
     // Flash: brighter or darker than anything near that spot a step before and after.
     const heat = new Float32Array(w * h)
     const low = walk.map((g) => reach(g, w, h, 2, Math.min))
@@ -56,6 +72,7 @@ export async function start(canvas) {
     let flash = 0
     for (let k = 1; k < walk.length - 1; k++)
       for (let i = 0; i < heat.length; i++) {
+        if (far[i] > 2) continue
         const v = walk[k][i]
         const over = v - Math.max(high[k - 1][i], high[k + 1][i]),
           under = Math.min(low[k - 1][i], low[k + 1][i]) - v
@@ -67,8 +84,6 @@ export async function start(canvas) {
       }
     flash /= (walk.length - 2) * heat.length
     // Crawl: a tenth of a pixel of movement changes the pixel and changes it back.
-    const b = walk[2]
-    const [a, c] = hairs.map(grab)
     let crawl = 0
     for (let i = 0; i < heat.length; i++) {
       const d = Math.abs(a[i] - 2 * b[i] + c[i])
@@ -84,7 +99,6 @@ export async function start(canvas) {
       squares = new Float32Array(cols * (h / size))
     for (let i = 0; i < heat.length; i++)
       squares[Math.floor(Math.floor(i / w) / size) * cols + Math.floor((i % w) / size)] += heat[i]
-    const points = locate.points()
     const worst = Array.from(squares, (sum, i) => ({ sum: Math.round(sum), i }))
       .sort((p, q) => q.sum - p.sum)
       .slice(0, 6)
