@@ -1,0 +1,81 @@
+{
+  "name": "Trees and planting",
+  "measured": false,
+  "pieces": [
+    {
+      "id": "gant-garden",
+      "name": "Garden by the Pavillon du Gant",
+      "photo": "A47096S",
+      "size": [
+        700,
+        524
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Clumps built from leaf cards",
+          "result": "beaten",
+          "why": "Even, rounded clumps with leaves far too large."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Mixed species with each leaf and flower modelled at real size",
+          "result": "best",
+          "why": "Leaves and flowers at their real size, with gaps and uneven heights. The lawn and paving still differ."
+        }
+      ]
+    },
+    {
+      "id": "lambert-garden",
+      "name": "Lambert garden towards the bridge",
+      "photo": "A45593S",
+      "size": [
+        700,
+        524
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Clumps built from leaf cards",
+          "result": "beaten",
+          "why": "The stepped flower stand is missing, and the beds are tidy cushions."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Mixed species with each leaf and flower modelled at real size",
+          "result": "best",
+          "why": "The stand, its pelargoniums and the loose beds are in. The hollyhocks still differ from the plate."
+        }
+      ]
+    },
+    {
+      "id": "chestnuts",
+      "name": "Chestnuts beside Poland",
+      "photo": "A45677",
+      "size": [
+        740,
+        676
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Photographed twig cards on grown trees",
+          "result": "beaten",
+          "why": "Too light and too yellow, like a soft wall of leaves."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "14,000 solid leaves on limbs that compete for light",
+          "result": "best",
+          "why": "As dark and heavy as in the plate, with sky and limbs showing between real leaves. Only four shapes repeat, and leaves seen from right below have no veins."
+        }
+      ]
+    }
+  ]
+}
