@@ -297,6 +297,9 @@ export function hallPaintings() {
 // proportions. See hallPaintings().
 const wall = 4.86,
   beam = 4.9
+// The pillars stand 3.7 m from the middle and the beams on them reach a little
+// inside the lantern's kerb. A73293 and A45684S agree on this within 0.16 m.
+const ring = 3.72
 // Black oak, raised from the Vistula after centuries under water. The section's
 // own catalogue names it for the eight columns.
 const bog = 0x191a1c,
@@ -306,19 +309,22 @@ function hall(f: Form) {
   for (let k = 0; k < 8; k++) {
     f.at(0, 0, poland.tower, k * 45, () => {
       const half = wall * tan,
-        inner = kerb * tan,
+        inner = ring * tan,
         open = k % 4 === 0
       // The stepped beam between two columns, three boards deep. Sunlight
       // catches the upper edge of each.
       const long = inner - 0.05
       f.use('oak', bog)
-      plank(f, [-long, long], [beam, beam + 0.055], [kerb - 0.41, kerb - 0.18], { round: 0.004 })
-      plank(f, [-long, long], [beam + 0.055, beam + 0.2], [kerb - 0.44, kerb - 0.18], { round: 0.005 })
-      plank(f, [-long, long], [beam + 0.2, beam + 0.34], [kerb - 0.49, kerb - 0.15], { round: 0.005 })
+      plank(f, [-long, long], [beam, beam + 0.055], [ring - 0.41, ring - 0.18], { round: 0.004 })
+      plank(f, [-long, long], [beam + 0.055, beam + 0.2], [ring - 0.44, ring - 0.18], { round: 0.005 })
+      plank(f, [-long, long], [beam + 0.2, beam + 0.34], [ring - 0.49, ring - 0.15], { round: 0.005 })
+      // Close the ledge between the beam and the kerb above it.
+      f.use('oak', bog)
+      f.box(0, beam + 0.3, (ring + kerb) / 2 - 0.1, 2 * kerb * tan, 0.03, kerb - ring + 0.12)
       f.use('plaster', 0xa5a199)
       f.quad(
-        [-inner, beam + 0.12, kerb - 0.2],
-        [inner, beam + 0.12, kerb - 0.2],
+        [-inner, beam + 0.12, ring - 0.2],
+        [inner, beam + 0.12, ring - 0.2],
         [half, beam + 0.12, wall],
         [-half, beam + 0.12, wall],
       )
@@ -353,7 +359,7 @@ function hall(f: Form) {
       }
       const [from, to]: XYZ[] = [
         [half, beam + 0.05, wall],
-        [inner, beam + 0.05, kerb - 0.2],
+        [inner, beam + 0.05, ring - 0.2],
       ]
       // Nobody polishes the wood in the corners, so it hardly shines.
       f.worn(0.15, () => {
@@ -365,7 +371,7 @@ function hall(f: Form) {
       })
     })
     const turn = ((k + 0.5) * Math.PI) / 4,
-      r = (kerb - 0.3) / Math.cos(Math.PI / 8)
+      r = (ring - 0.3) / Math.cos(Math.PI / 8)
     f.use('oak', bog, f.vary(0.12))
     f.at(r * Math.sin(turn), 0, poland.tower + r * Math.cos(turn), ((k + 0.5) * 45 + 180) % 360, () =>
       column(f, floor, beam),
@@ -383,7 +389,7 @@ function hall(f: Form) {
     )
     // A small glass bowl under the ceiling of every bay.
     f.at(0, 0, poland.tower, k * 45, () => {
-      const [z, y] = [(wall + kerb - 0.2) / 2, beam + 0.12]
+      const [z, y] = [(wall + ring - 0.2) / 2, beam + 0.12]
       const lamp = (low: number, high: number, a: number, b: number) =>
         f.lathe(
           0,
