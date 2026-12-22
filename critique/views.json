@@ -21573,5 +21573,78 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-73": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground",
+     "The walls are flush, ruler-straight stripes like printed cladding; the photograph has ridged courses of brick, each throwing a line of shadow",
+     "The chestnut stands aside and leaves the corner of the tower bare; the photograph's canopy hangs over it and closes round a hole of sky",
+     "The leaves hang in vertical strings like a creeper instead of spreading fans",
+     "The forecourt is almost black like asphalt; the photograph has pale, fine gravel",
+     "The dense shrub and the pale framed slab at the lower left are missing, and a blank brown block stands there, cut by the edge",
+     "The stepped flank at the left of the landing is cut off upright; the photograph's runs on almost to the end of the wall",
+     "Small stubs hang under the ends of the steps with open slots behind, and a bright slit shows above the door leaf",
+     "Behind stands a tall white building with dark glass; the photograph has a low one with an overhanging roof and shrubs"
+    ],
+    "holds": "The striped tower, tall doorway, broad steps and long wall are the photograph's composition, and the sunlit brick is pleasant",
+    "close": [
+     {
+      "name": "01 tall doorway",
+      "real": false,
+      "true": false,
+      "worst": "printed cladding"
+     },
+     {
+      "name": "02 bands of brick",
+      "real": false,
+      "true": false,
+      "worst": "flat stripes"
+     },
+     {
+      "name": "03 steps",
+      "real": false,
+      "true": false,
+      "worst": "smooth treads"
+     },
+     {
+      "name": "04 corner and side wall",
+      "real": false,
+      "true": false,
+      "worst": "leaking pixels"
+     },
+     {
+      "name": "05 leaves overhead",
+      "real": false,
+      "true": false,
+      "worst": "vertical strings"
+     },
+     {
+      "name": "06 ground and tub",
+      "real": false,
+      "true": false,
+      "worst": "dark ground"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

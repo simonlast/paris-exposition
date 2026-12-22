@@ -389,6 +389,40 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door
 
+## CNAM-II-73
+
+**Danish pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-73.webp" width="300" alt="Photograph CNAM-II-73"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground
+2. The walls are flush, ruler-straight stripes like printed cladding; the photograph has ridged courses of brick, each throwing a line of shadow
+3. The chestnut stands aside and leaves the corner of the tower bare; the photograph's canopy hangs over it and closes round a hole of sky
+4. The leaves hang in vertical strings like a creeper instead of spreading fans
+5. The forecourt is almost black like asphalt; the photograph has pale, fine gravel
+6. The dense shrub and the pale framed slab at the lower left are missing, and a blank brown block stands there, cut by the edge
+7. The stepped flank at the left of the landing is cut off upright; the photograph's runs on almost to the end of the wall
+8. Small stubs hang under the ends of the steps with open slots behind, and a bright slit shows above the door leaf
+9. Behind stands a tall white building with dark glass; the photograph has a low one with an overhanging roof and shrubs
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 tall doorway | fail | fail | printed cladding |
+| 02 bands of brick | fail | fail | flat stripes |
+| 03 steps | fail | fail | smooth treads |
+| 04 corner and side wall | fail | fail | leaking pixels |
+| 05 leaves overhead | fail | fail | vertical strings |
+| 06 ground and tub | fail | fail | dark ground |
+
+**Next:** White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground
+
 ## A45675S
 
 **Way in to the toy village** · matters 3 of 5
