@@ -1,3 +1,4 @@
+import { castShadows } from './cast.ts'
 import * as T from 'three'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
@@ -293,6 +294,8 @@ const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
   const joined = joinedIn(scene)
+  // Shadows first, so that the picture can leave out what is out of view.
+  if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene, camera)
   const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
   let hidden: Hidden = () => false
   // Scene renders are sequential. A shadow update needs off-camera casters.

@@ -1,7 +1,8 @@
+import { Color } from 'three'
 import { honourGate, honourWidth } from './model.ts'
 import { both, finish, group, relief } from './kit.ts'
 import { core, finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
-import { fountains, frame } from './honour/screen.ts'
+import { fountains, frame, sidesLight } from './honour/screen.ts'
 import { board, boardFrame, booth, door, doorway, lastDoor, niche } from './honour/door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour/gates.ts'
 
@@ -13,6 +14,7 @@ const staff = 0xeae7de,
   silver = 0xe5e3da,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
+const shaded = new Color(silver).multiplyScalar(sidesLight).getHex()
 const { inner, pitch, run } = honourGate
 
 export function honour() {
@@ -68,7 +70,8 @@ export function honour() {
       })
       group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
         put('frame', frame, 0, 0, 0, staff)
-        put('fountains', fountains, 0, 0, 0, silver)
+        put('fountains', () => fountains(false), 0, 0, 0, silver)
+        put('fountain-sides', () => fountains(true), 0, 0, 0, shaded)
         for (const e of both)
           for (const f of both) put('finial', finial, e * 4.55, 7.24, f * 0.2, silver)
       })

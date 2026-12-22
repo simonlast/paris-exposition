@@ -6,13 +6,15 @@ export const pitch = 6.36
 // The western row stands 2.5 m farther out than the eastern. Plan III puts the
 // house and garden before it 1.7 m farther west than the first fits, and
 // A45489 fixes the width of the walk between them.
+// The northeast one is 1.9 m north of the first fit: A46215S, A45514, A46722S
+// and plan III agree.
 // Centres of the towers. The northwest one stands farther out than its pair:
 // A45489 and the vertical air photograph agree to half a metre.
 export const tower = {
   reach: 8.55,
   west: -54.47,
   east: 52.19,
-  north: { west: 295.3, east: 297.6 },
+  north: { west: 295.3, east: 295.7 },
   south: 486.2,
 }
 // Post line, and the first post of the northern tower's gallery on each side.

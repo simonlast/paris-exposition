@@ -31,6 +31,7 @@ import {
 import swell from './plantSwell.json' with { type: 'json' }
 import { boxShoot, bushDahlia, pillarRose } from './borderFlowers.ts'
 import { petunia, potTrail } from './potPlants.ts'
+import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -92,7 +93,7 @@ function shrub(w: Weave, h: Habit) {
       0.1,
       sag * 0.4,
     )
-    w.stem(path, 0.006 + 0.005 * height, 0.002, bark, 0.6, 0.3)
+    w.stem(path, 0.005 + 0.0036 * height, 0.0016, bark, 0.6, 0.3)
     for (let i = 0; i < shoots; i++) {
       const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
       const { p, d } = along(path, t)
@@ -103,25 +104,30 @@ function shrub(w: Weave, h: Habit) {
       const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
-      if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      if (w.coarse < 3) w.stem(twig, 0.003, 0.001, bark, 0.55, 0.4)
       // A whole shoot is young or old, and its last leaf ends it.
       const young = w.rnd()
+      const [lean1, lean2] = [Math.sin(97 * young), Math.cos(61 * young)]
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         // Leaves stand by turns left and right of the shoot, all in one layer
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
         const end = j === leaves - 1
-        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.22)) / leaves) ** 0.8
+        const s = end ? (w.rnd(), 1) : (Math.max(0.1, j + 0.5 + w.jit(0.62)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
-          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.25))
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.42))
           .addScaledVector(flat, end ? 0 : hand)
-          .add(V(w.jit(0.3), -0.28 + w.jit(0.35), w.jit(0.3)))
+          .add(V(w.jit(0.26), -0.28 + w.jit(0.42), w.jit(0.26)))
           .normalize()
-        const face = V(w.jit(0.45) + 0.45 * Math.cos(b), 1, w.jit(0.45) + 0.45 * Math.sin(b)).normalize()
+        // Each slopes back over the one behind it like a tile, so that none
+        // cuts through its neighbour.
+        const face = V(w.jit(0.14) + 0.3 * lean1 + 0.35 * Math.cos(b), 1, w.jit(0.14) + 0.3 * lean2 + 0.35 * Math.sin(b))
+          .addScaledVector(at.d, 0.5)
+          .normalize()
         const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
         const access =
           0.13 +
@@ -1031,7 +1037,7 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  petunia: { grow: petunia, fine: 1.5, near: 2.3, plain: 9, coarse: 2.4, forms: 3 },
+  petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1058,11 +1064,11 @@ const species = {
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
   aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
-  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 4.4, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
-  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.6, plain: 3, coarse: 3, forms: 4 },
+  lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
-  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1366,7 +1372,7 @@ vec4 leafVeins(vec2 p, bool fan){
     // a net of small ones that shows only at arm's length.
     vein=line(across,.026*(1.15-.8*p.y),aa);
     float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x)+.22*grain(p*vec2(2.5,1.7)+11.))-.5)*.31;
-    vein=max(vein,.4*line(slant,.0055*(1.3-across),aa));
+    vein=max(vein,.8*line(slant,.0075*(1.3-across),aa));
     float net=abs(grain(p*vec2(7.,11.))-.5);
     vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
@@ -1380,7 +1386,7 @@ vec4 leafVeins(vec2 p, bool fan){
 vec3 barkOf(vec2 p){
   float up=(-p.y-.1)*5.555, round=abs(p.x);
   float seen=1.-smoothstep(.002,.012,length(vec2(dFdx(up),dFdy(up))));
-  seen*=1.-smoothstep(.012,.05,fwidth(round));
+  seen*=1.-smoothstep(.05,.17,fwidth(round));
   if(seen<=0.) return vec3(1.,0.,0.);
   float crack=grain(vec2(9.*round+1.5*grain(vec2(4.*round,14.*up)),22.*up));
   float fine=grain(vec2(26.*round,120.*up));
@@ -1551,6 +1557,8 @@ function beddingMaterial(clock: { value: number }) {
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
         }
+        // A twig thinner than a pixel would break up into dots.
+        if(abs(kind-2.)<.5 && data.w<.45) transformed+=normalize(normal)*min(.004,.00045*distance(cameraPosition,instanceMatrix[3].xyz));
         if(abs(vPlant.y-3.)<.5) vTone*=instanceColor;
         else if(low<.5) {
           // Plants differ in vigour.
@@ -1592,6 +1600,7 @@ function beddingMaterial(clock: { value: number }) {
         )
     shader.fragmentShader =
       'varying vec2 vStrand;\n' +
+      dapple +
       veins +
       shader.fragmentShader
         .replace(
@@ -1614,7 +1623,7 @@ function beddingMaterial(clock: { value: number }) {
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             // Whole round leaves are smooth, with faint veins.
-            if(vPlant.y>4.5) net*=vec4(.75,1.,.8,.4);
+            if(vPlant.y>4.5) net*=vec4(.8,1.,1.,.6);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1623,11 +1632,16 @@ function beddingMaterial(clock: { value: number }) {
               tissue*=.9+.17*r;
             }
             tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x*(vPlant.y>.5 ? 1. : 1.15));
+            // A few leaves are scarred: small dry flecks, pale round the edge.
+            vec2 spot=vPlant.zw*2.6+vec2(41.*vTone.r,67.*vTone.b), at=fract(spot)-.5;
+            float luck=fract(sin(dot(floor(spot),vec2(12.99,78.23)))*43758.5), hole=length(at+.25*(luck-.5));
+            float scar=step(.955,luck)*(1.-smoothstep(.06,.17,hole))*(1.-smoothstep(.1,.4,fwidth(spot.x)));
+            tissue=mix(tissue,mix(vec3(.23,.17,.07),vec3(.3,.29,.12),smoothstep(.05,.12,hole)),.8*scar);
             // Tissue between the veins is uneven in age and wax.
             tissue*=1.+(vPlant.y>.5 ? .1 : .16)*net.z;
           } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
             vec3 bark=barkOf(vPlant.zw);
-            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.25,1.2,1.1),.35*bark.y)*1.15*bark.x;
+            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.15,1.12,1.05),.75*bark.y)*bark.x;
             net.yw=bark.yz;
           } else if(petal>.5){
             // Fine lines run out from the claw, where the colour is deepest.
@@ -1635,9 +1649,13 @@ function beddingMaterial(clock: { value: number }) {
             float seen=1.-smoothstep(.25,.9,fwidth(line));
             // They wander and fork a little on their way out.
             line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
+            // Halfway out each line is joined by a finer one.
+            // Rounding can take a cosine past 1, and pow() of less than nothing is no number.
+            float swing=clamp(cos(6.283*line),-.999,.999);
+            float rib=max(pow(.5+.5*swing,2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*swing,6.));
             // No two lines are equally deep, and none runs the whole way.
             float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
-            tissue*=(1.-mix(.42,.07,smoothstep(.15,.75,along))*seen*vary*(.5+.5*cos(6.283*line)))*mix(.62,1.05,smoothstep(0.,.6,along));
+            tissue*=(1.-mix(.42,.14,smoothstep(.15,.75,along))*seen*vary*rib)*mix(.62,1.05,smoothstep(0.,.6,along));
             // The blade is folded in shallow grooves between them.
             float fold=vPlant.z*2.6, near=1.-smoothstep(.12,.5,fwidth(fold));
             net=vec4(0.,near,0.,cos(6.283*fold)*smoothstep(0.,.25,along));
@@ -1651,7 +1669,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.34+.1*net.z+.12*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x;`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(
@@ -1668,7 +1686,7 @@ function beddingMaterial(clock: { value: number }) {
             float leaf=sqrt(length(cross(dx,dy))/max(abs(px.x*py.y-px.y*py.x),1e-9));
             // A blade seen nearly edge-on has too few pixels to show relief.
             float facing=smoothstep(.12,.5,abs(dot(normal,normalize(vViewPosition))));
-            float scale=(petal>.5 ? .003*leaf : blade>.5 ? min(.0005,.012*leaf) : .0008)*net.y*facing;
+            float scale=(petal>.5 ? .002*leaf : blade>.5 ? min(.0009,.02*leaf) : .0008)*net.y*facing;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1679,9 +1697,10 @@ function beddingMaterial(clock: { value: number }) {
           float open=clamp(vPlant.x,0.,1.);
           #if NUM_DIR_LIGHTS > 0
             float beam=mix(.12,1.,smoothstep(.1,.62,open));
+            if(blade>.5 && vPlant.y<.5) beam*=1.7*dapple(vViewPosition,directLight.direction,open);
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
@@ -1691,14 +1710,14 @@ function beddingMaterial(clock: { value: number }) {
           // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
           reflectedLight.directDiffuse*=mix(1.,.72,turf);
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 1.1 : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1765,6 +1784,7 @@ const ladder = (kind: Species): Level[] => {
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
 const needled = new Set<Species>(['yew', 'cypress', 'spruce'])
 const shapes = new Map<string, T.BufferGeometry>()
+const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
   const key = kind + form + level.name
   if (!shapes.has(key)) {
@@ -1774,6 +1794,8 @@ function shape(kind: Species, form: number, level: Level) {
     w.needled = needled.has(kind)
     species[kind].grow(w)
     const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
+    // The two closest levels have the same leaves, and so the same shade.
+    if (w.steady) shade.set(kind + form, w.hollow(shade.get(kind + form)))
     w.swell(petals, leaves)
     shapes.set(key, w.geometry('Bedding · ' + kind))
   }

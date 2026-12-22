@@ -4,7 +4,16 @@ import type { Move, Solid } from './solid.ts'
 // 1925 gives the place, the size and both splayed porches. A45591S, solved on its
 // own, gives the back of the hall at x -23.0 and of the lean-to at -25.8, and the
 // aerial agrees to 20 cm.
-export const shop = { x: -19.85, z: 206.3, front: -14.4, scale: 1.07, half: 3.55, wide: 6.75, hall: 8.04, deep: 10.65 }
+export const shop = {
+  x: -19.85,
+  z: 206.3,
+  front: -14.4,
+  scale: 1.07,
+  half: 3.55,
+  wide: 6.75,
+  hall: 8.04,
+  deep: 10.65,
+}
 export const moves: Record<string, Move> = {
   '41': { x: shop.x, z: shop.z, w: 11.9, d: 14.4, h: 6.4 },
 }

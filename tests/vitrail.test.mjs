@@ -1,0 +1,77 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { flush, group } from '../src/kit.ts'
+import { walkable } from '../src/model.ts'
+import { vitrail } from '../src/vitrail/gallery.ts'
+import { arm, levels, middle, panels, site, toLocal, toSite, works } from '../src/vitrail/plan.ts'
+import { survey } from '../src/vitrail/survey.ts'
+
+const width = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1])
+
+test('Pavillon du Vitrail · every window has a wall of its own and room on it', () => {
+  assert.equal(new Set(works.map((w) => w.wall)).size, works.length)
+  for (const w of works) {
+    const p = panels[w.wall]
+    assert.ok(p?.light, w.name + ' hangs on a blind wall')
+    assert.ok(w.w < width(p) - 0.8, w.name + ' is wider than its wall')
+    assert.ok(w.foot + w.h < levels.ceiling, w.name + ' is too tall')
+  }
+})
+
+test('Pavillon du Vitrail · in by one bridge, past every window, out by the other', () => {
+  const free = (x, z) => walkable(...toSite(x, z))
+  const seen = new Set(['0,0']),
+    queue = [[0, 0]]
+  while (queue.length) {
+    const [i, j] = queue.pop()
+    for (const [u, v] of [
+      [i + 1, j],
+      [i - 1, j],
+      [i, j + 1],
+      [i, j - 1],
+    ]) {
+      const key = u + ',' + v
+      if (seen.has(key) || Math.abs(u) > 100 || Math.abs(v) > 130 || !free(u / 5, v / 5)) continue
+      seen.add(key)
+      queue.push([u, v])
+    }
+  }
+  const reached = (x, z) => seen.has(Math.round(x * 5) + ',' + Math.round(z * 5))
+  for (const s of [-1, 1])
+    for (const z of [2, 8, arm.door, 18, 21.6]) assert.ok(reached(s * middle, z), s + ' ' + z)
+  // Nobody walks on the air between the arms, or through the river wall.
+  assert.ok(!reached(0, 12) && !reached(5.4, -5.6))
+  for (const w of works) {
+    const { a, b } = panels[w.wall],
+      l = width(panels[w.wall])
+    const x = (a[0] + b[0]) / 2 + ((b[1] - a[1]) / l) * 1.2,
+      z = (a[1] + b[1]) / 2 - ((b[0] - a[0]) / l) * 1.2
+    assert.ok(reached(x, z), 'cannot stand before ' + w.name)
+  }
+  for (const m of survey) assert.ok(reached(...toLocal(m.x, m.z)), m.id)
+})
+
+test('Pavillon du Vitrail · walls and roof keep the day out', () => {
+  const scene = new T.Scene()
+  group(site.x, 0, site.z + 4.78, site.bearing, () => vitrail())
+  flush(scene, new T.MeshStandardMaterial({ side: T.DoubleSide }))
+  scene.updateMatrixWorld()
+  const ray = new T.Raycaster()
+  for (const [x, z] of [
+    [0, 0],
+    [-5.5, 2],
+    [5.5, -2],
+    [middle, 0],
+    [-17, 0],
+  ])
+    for (let i = 0; i < 160; i++) {
+      const up = ((i % 5) + 0.3) / 3,
+        turn = i * 2.399
+      ray.set(
+        new T.Vector3(...[toSite(x, z)].flatMap(([a, b]) => [a, 1.6, b])),
+        new T.Vector3(Math.cos(turn), up, Math.sin(turn)).normalize(),
+      )
+      assert.ok(ray.intersectObject(scene, true).length, 'open to the sky from ' + [x, z, i])
+    }
+})

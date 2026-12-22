@@ -97,4 +97,12 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
 | Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. TI BREIZ under the loggia inferred |
 | L'Art en Alsace, tower | A45702S | Open troughs with a bulb every 4 cm | Done |
+| Porte Fabert | A73233X, A48046S | Pale letters level with the wall in three sunk bands | Done, every letter measured |
+| Porte Constantine | A47114 | White on blue enamel boards, red board on the mast, brown paint on the pylon | Done. The back of the second lamp board is inferred |
+| Horticulture | A46205 | Dark paint, and raised letters with a cut line round each | Done, name by letter, society by word |
+| Christofle and Baccarat | pc-christofle | Cut over the porch, bronze on the end walls, painted lists | Done. Half of each list cannot be read |
+| Algeria | A48006S | Dark tile on a cream tile board | Done. Four letters measured, the first three follow them |
+| Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's name is inferred |
+| Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
+| Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
 | Monaco | A45403 | | With the murals thread |
