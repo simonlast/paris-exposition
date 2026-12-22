@@ -37,7 +37,18 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     return o.done()
   }
   // Head in metres from the bridge of the nose, facing +z.
-  function head(at, { painted = true, hair = 'blond', bob = true, cell = 0.0048 } = {}) {
+  function head(
+    at,
+    {
+      painted = true,
+      hair = 'blond',
+      bob = true,
+      knot = false,
+      sleek = false,
+      crop = -0.19,
+      cell = 0.0048,
+    } = {},
+  ) {
     // A long narrow face, as the fashion was.
     const frame = at.clone().multiply(new Matrix4().makeScale(0.93, 1.035, 1))
     const E = (x, y, z, a, b, c) => egg(V(x, y, z), V(a, b, c))
@@ -63,13 +74,26 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       mirrored(C([0.002, -0.0482, 0.0118], [0.0165, -0.0512, 0.0035], 0.0036, 0.0018)),
       C([-0.007, -0.0562, 0.0098], [0.007, -0.0562, 0.0098], 0.0045),
     )
-    const lids = mirrored(E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112))
-    const sockets = mirrored(E(0.031, 0.003, 0.016, 0.0185, 0.0125, 0.0165))
+    const lids = mirrored(
+      painted
+        ? E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112)
+        : E(0.031, 0, -0.0068, 0.0152, 0.0108, 0.0122),
+    )
+    // Without paint a deep socket reads as a hole, so the eyes stay half shut.
+    const sockets = mirrored(
+      painted
+        ? E(0.031, 0.003, 0.016, 0.0185, 0.0125, 0.0165)
+        : E(0.031, 0.007, 0.0195, 0.0185, 0.0085, 0.0165),
+    )
     const neck = blend(
       0.03,
       C([0, -0.06, -0.066], [0, -0.17, -0.078], 0.043, 0.047),
-      C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09),
+      ...(crop < -0.15 ? [C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09)] : []),
     )
+    // An ear shows only when the hair is drawn back.
+    const shellOfEar = mirrored(E(0.0665, -0.008, -0.074, 0.0095, 0.0275, 0.0165))
+    const conch = mirrored(E(0.0765, -0.004, -0.0715, 0.0065, 0.0175, 0.0095))
+    const ear = (p) => Math.max(shellOfEar(p), -conch(p))
     const flesh = (p) => {
       const a = blend(0.009, skull, nose)(p)
       const carved = -blend(0.001, sockets)(p)
@@ -88,23 +112,42 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
           () => mouth(p),
         ),
         () => neck(p),
+        ...(knot ? [ear] : []),
       )(p)
     }
     // Waved hair, close to the skull, with a roll at the nape.
-    const wave = (p) => 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
+    // Or combed flat and drawn back to a knot, or flat with curls at the nape.
+    const wave = knot
+      ? (p) => 0.0007 * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
+      : (p) => (sleek ? 0.1 : 1) * 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
     const shell = blend(
-      0.014,
+      sleek ? 0.006 : 0.014,
       E(0, 0.028, -0.079, 0.0765, 0.098, 0.0965),
       mirrored(E(0.064, -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
-      C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02),
+      ...(sleek
+        ? [-0.05, -0.03, -0.01, 0.012, 0.034, 0.053].flatMap((x, i) => [
+            E(x, -0.052 - 0.006 * (i % 2), -0.158 + 5 * x * x, 0.0125, 0.0135, 0.0125),
+            E(x + 0.008, -0.073 + 0.007 * (i % 2), -0.15 + 5 * x * x, 0.0115, 0.0125, 0.0115),
+          ])
+        : [C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02)]),
       E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
+      ...(knot ? [E(0, -0.035, -0.187, 0.044, 0.04, 0.034)] : []),
     )
-    const covered = (p) => Math.max(shell(p), Math.min(p.z + 0.028 + 0.35 * Math.abs(p.x), 0.05 - p.y))
+    // The hairline. Drawn back, it runs behind the ears and thins to nothing.
+    const covered = (p) => {
+      if (!knot) return Math.max(shell(p), Math.min(p.z + 0.028 + 0.35 * Math.abs(p.x), 0.05 - p.y))
+      const low = Math.max(0, Math.min(1, (0.045 - p.y) / 0.05))
+      const line = Math.min(
+        p.z + 0.03 + 0.3 * Math.abs(p.x) + 0.06 * low * low * (3 - 2 * low),
+        0.074 - p.y,
+      )
+      return Math.max(shell(p) + 0.008 * Math.exp(line / 0.011), line)
+    }
     solid(flesh, V(-0.1, -0.235, -0.18), V(0.1, 0.13, 0.034), painted ? 'face' : 'wax', {
       frame,
       cell,
       tint: 1.06,
-      hidden: (p) => p.y < -0.19 || (hair && covered(p) < -0.008),
+      hidden: (p) => p.y < crop || (hair && covered(p) < -0.008),
       // 240 by 330 pixels at 0.75 mm. The sides and back run off the paint.
       uv: painted
         ? (p) => {
@@ -117,11 +160,11 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
         : undefined,
     })
     if (!hair) return
-    solid((p) => covered(p) + wave(p), V(-0.1, -0.1, -0.2), V(0.1, 0.15, 0.03), hair, {
+    solid((p) => covered(p) + wave(p), V(-0.1, -0.1, knot ? -0.235 : -0.2), V(0.1, 0.15, 0.03), hair, {
       frame,
       cell: cell * 1.15,
       finish: 'wax',
-      uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * 5.2],
+      uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * (sleek ? 0.7 : 5.2)],
     })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].
@@ -184,30 +227,36 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       )
     }
   }
-  function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.0066, stub = 0.12 } = {}) {
+  function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.005, stub = 0.12 } = {}) {
     const dir = tip.clone().sub(wrist).normalize(),
       side = V(0, 1, 0).cross(dir).normalize(),
       lift = dir.clone().cross(side)
     const f = (d, l, u) =>
       wrist.clone().addScaledVector(dir, d).addScaledVector(side, l).addScaledVector(lift, u)
-    const d = blend(
+    // The palm is one soft mass. Fingers keep the gaps between them.
+    const palm = blend(
       0.012,
-      capsule(f(-stub, 0, 0), f(0, 0, 0), 0.032, 0.024),
-      capsule(f(0, 0, 0), f(0.052, 0, 0), 0.0225, 0.0265),
+      capsule(f(-stub, 0, 0), f(0, 0, 0), 0.027, 0.0205),
+      capsule(f(0, 0.009, 0), f(0.052, 0.011, 0), 0.0155, 0.0145),
+      capsule(f(0, -0.009, 0), f(0.052, -0.011, 0), 0.015, 0.014),
+    )
+    const d = blend(
+      0.0035,
+      palm,
       ...[-1.5, -0.5, 0.5, 1.5].flatMap((q) => {
         const l = 0.082 - 0.01 * Math.abs(q)
         return [
           capsule(
             f(0.058, q * 0.0135, 0),
             f(0.058 + l * 0.52, q * 0.0155 * spread, 0.004),
-            0.0092,
-            0.008,
+            0.0082,
+            0.0073,
           ),
           capsule(
             f(0.058 + l * 0.52, q * 0.0155 * spread, 0.004),
             f(0.058 + l, q * 0.0165 * spread, -0.01),
-            0.0078,
-            0.0054,
+            0.0072,
+            0.0048,
           ),
         ]
       }),
@@ -216,7 +265,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     const c = f(0.02, 0, 0)
     solid(d, c.clone().addScalar(-0.17), c.clone().addScalar(0.17), region, {
       frame,
-      cell: 0.0062,
+      cell,
       tint: 1.05,
     })
   }

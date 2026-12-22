@@ -1,5 +1,9 @@
+import { africaHit } from '../albert/africaPlan.ts'
+import { maghrebHit } from '../albert/maghrebPlan.ts'
+import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
-import { outerHit } from '../outer/plan.ts'
+import { outerHit, outerPlots } from '../outer/plan.ts'
+import { monacoHit } from './monacoPlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -16,6 +20,8 @@ export const gateRing = {
   angles: [20, 55, 90, 125, 163],
   statue: [-0.22, 14.4],
 }
+// Tramway mast at the kerb, in true metres to the right and forward of the ring.
+export const gateMast = [12.4, 18.8]
 // Pillars and rows of posts on both sides of the ring, in true metres.
 export const gateEntrance = {
   // Middle of the first pillar from the axis, and the front of the pillars from
@@ -113,7 +119,9 @@ function sweden(x: number, z: number, pad: number) {
     box(x, z, -0.9, 0.56, 15.84, 18.06, pad - 0.15) ||
     box(x, z, 7.5, 8.15, 1.7, 2.35, pad - 0.15) ||
     box(x, z, 7.5, 8.05, 8.3, 14.6, pad - 0.15) ||
+    box(x, z, 7, 9.2, -3.25, -2.65, pad - 0.15) ||
     Math.hypot(x - 5.24, z - 21.65) < 0.47 + pad ||
+    Math.hypot(x - 4.84, z - 10.5) < 0.13 + pad ||
     Math.hypot(x + 5, z - 21.65) < 0.47 + pad ||
     (box(x, z, -5.22, -4.82, 3.3, 14.8, pad - 0.2) &&
       [3.5, 5.55, 7.7, 10.1, 12.7, 14.6].some((q) => Math.hypot(x + 5.02, z - q) < 0.2 + pad))
@@ -165,7 +173,7 @@ function entrance(side: number, out: number, pad: number) {
   return box(u, out, row - 0.33, row + 0.33, posts[0] - 0.23, posts[posts.length - 1] + 0.23, pad)
 }
 function gate(x: number, z: number, pad: number) {
-  if (entrance(-z, x, pad)) return true
+  if (entrance(-z, x, pad) || Math.hypot(-z - gateMast[0], x - gateMast[1]) < 0.26 + pad) return true
   x /= gateRing.scale
   z /= gateRing.scale
   pad /= gateRing.scale
@@ -200,7 +208,8 @@ function gate(x: number, z: number, pad: number) {
 }
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
-  ['106', '110', '112', '118', '119', '128', '64', '65', '66', '68'].includes(p.ref) ||
+  p.ref in outerPlots ||
+  ['123', '124', '125', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -236,7 +245,10 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
-  if (['106', '110', '112', '118', '119', '128'].includes(p.ref)) return outerHit(p.ref, x, z, pad)
+  if (p.ref === '124') return maghrebHit(x, z, pad)
+  if (p.ref === '125') return africaHit(x, z, pad)
+  if (p.ref === '123') return hallHit(x, z, pad)
+  if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
@@ -244,7 +256,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   const [u, v] = local(x, z, p.x, p.z)
   if (p.kind === 'gate') return gate(u, v, pad)
   if (p.ref === '64')
-    return box(u, v, -6.3, 6.3, -6.15, 6.2, pad) || box(u, v, -6.45, 6.45, -8.15, -6, pad)
+    return monacoHit(-u, -v - 6.1, pad)
   if (p.ref === '68') return czech(-v, u - czechSite.prow, pad)
   const [px, pz] = polish(x, z)
   if (p.ref === '66') return poland(px, pz, pad)
@@ -264,7 +276,9 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 })
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
+const hallWall = { x: horticulture.box.x, z: horticulture.box.z, w: horticulture.long, d: 2 * horticulture.half, h: 5, rot: horticulture.bearing }
 export const coursWalls = [
+  hallWall,
   // Poland, open along its axis and in the painted hall.
   ...[-1, 1].flatMap((s) => [
     solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
@@ -274,7 +288,8 @@ export const coursWalls = [
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
-  solid([124.08, -112.8], 0, 0, 12.2, 12.2, 9),
+  solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
+  solid([124.08, -112.8], 0, 2.5, 12, 2.2, 3.9),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),

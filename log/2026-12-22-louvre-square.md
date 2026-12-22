@@ -1,0 +1,26 @@
+# The square before the Studium Louvre, and four photographs answered
+
+## Worked
+
+- A45560S was solved again from 26 marks on the wine tower and the Louvre: median error 0.7 px of 960. The camera moves 5 m east, onto the pavement before plot 42. The old one stood too near, so everything behind the Louvre was drawn a tenth to a quarter too small. A photograph with a near and a far building needs marks on both.
+- With that camera the lamp before the door stands 1.5 m from the lamp in the air photograph, and the pale post beside the Diamond pavilion comes out exactly as high as the avenue's concrete posts at a dot in the same photograph.
+- The iron gateways: sight lines of A47963 and A45560S cross within 0.1 m of one line, x -60.1, with both lintels at 3.3 m. They had been placed from floor rays in A47963 alone and were 5 to 10 m too far north and a third too big.
+- The balustrade in A47963 stands at z 251.3, where the air photograph has a pale line with a shadow. Its balusters are then 0.6 m, the usual size. It had stood 11 m farther back, too low.
+- A45560S has canvas blinds out on the avenue side of the Diamond pavilion. A47963 shows the edge of one. They are hung there now.
+- Mulhouse (A47222) has its own hour: morning sun on the front.
+- A45486: the hall roof behind the Lalique fountain is 0.23 m lower, so the long roof of the Invalides shows over it.
+
+- Diamond pavilion again (A47963): the discs of the frieze are no longer round or flat, and their silvering is worn. The blinds hang in folds. Bars and panes of the dome on the side away from the sun now take the light of the sky together, so the bars no longer look black beside white panes. The chairs were read again on the plate and stand side on, with four at the foot of the terrace.
+
+- Iron gates beside the Diamond pavilion: posts a third slimmer, lintel an open crate with quarter discs, a round-headed board on the farther gate, and pennants laced close to the staff, all read from A47963. The scrolls on the pavilion's columns no longer repeat.
+
+## Did not work
+
+- A47222 lost its geraniums to a new pale leaf stretched to one and a half times its height. The bed is mixed again.
+- Petunias at full size hid the near pot in Vacherot's garden. A pot 46 cm across takes them at 0.62.
+
+## Open
+
+- In A45560S the Diamond pavilion looks about a tenth larger than ours, and its dome taller in proportion. A47963 looks up at it from close by and cannot tell size from distance. Fit both together before changing it.
+- Plot 42, opposite Goldscheider, is a plain box. The air photograph shows a stepped building with four fins toward the avenue and a walled garden behind. Not identified.
+- The ground falls slightly to the south-west in A45560S, by about 0.3 m at the gateways. Ours is level.

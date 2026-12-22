@@ -61,7 +61,7 @@ const monogram = () => {
 }
 export function plaque(kind: 'year' | 'monogram', z: number): BufferGeometry {
   const rim = [...outline, outline[0]]
-  const lines = (kind === 'year' ? year() : monogram()).flatMap((p) => strip(p, 0.0075))
+  const lines = (kind === 'year' ? year() : monogram()).flatMap((p) => strip(p, kind === 'year' ? 0.0115 : 0.009))
   const inside = rim.map(([x, y]): Pt => [x * 0.955, low + 0.34 + (y - low - 0.34) * 0.972])
   return fuse(
     painted(solid([poly(...outline)], z, z + 0.018), tan),

@@ -13,7 +13,7 @@ const cz = 351.82,
   timber = 0x8c9aa1,
   plaster = 0xeee9da
 // Cream and grey-white tiles lie in about equal numbers. A45578S.
-const field = [0xe9e3cb, 0xe6e0c4, 0xebe6d3, 0xe4dfc9, 0xe8e6da, 0xe5e3d6, 0xe7dfba, 0xe9e4ce]
+const field = [0xe9e4d2, 0xe6e1cd, 0xebe7d8, 0xe4e0d0, 0xe8e6dc, 0xe5e3d8, 0xe6e0c8, 0xe9e5d5]
 const pale = [0xe8e7dd, 0xe0e2dc, 0xecebe1, 0xdadedb, 0xe6e4d8]
 
 function profile(points: [number, number][]) {
@@ -161,9 +161,9 @@ function roof() {
     caps.push([[wx, 8.17, hz(8.1)], [wx, 8.17, cz + s * 0.9], 0.16])
   }
   // Ridge tiles alternate with raised white knobs.
-  for (let x = -25.9; x < -19.6; x += 0.31) {
-    faces.push(slab(x + 0.15, 9.55, cz, 0.3, 0.12, 0.26, 0x97a3a8))
-    faces.push(slab(x + 0.15, 9.65, cz, 0.11, 0.075, 0.12, white))
+  for (let x = -25.9; x < -19.6; x += 0.4) {
+    faces.push(slab(x + 0.2, 9.55, cz, 0.385, 0.12, 0.26, 0x97a3a8))
+    faces.push(slab(x + 0.2, 9.65, cz, 0.2, 0.05, 0.2, white), slab(x + 0.2, 9.69, cz, 0.13, 0.15, 0.14, white))
   }
   // Dormer hoods.
   for (const s of [-1, 1]) {

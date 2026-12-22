@@ -221,9 +221,77 @@ const canted = (w: number, top: number, cut: number): [number, number][] => [
   [w, top - cut],
   [w, 0.1],
 ]
+// A thin dark line inlaid round the door: a festoon of six scallops with folds
+// hanging from it, and down each side a cord that ends in a tall urn (A45557S).
+function festoon() {
+  const parts: T.BufferGeometry[] = [],
+    ink = 0x4c4038,
+    z = 0.034
+  const line = (points: [number, number][], w = 0.022) => {
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i - 1],
+        [X, Y] = points[i],
+        l = Math.hypot(X - x, Y - y)
+      parts.push(
+        painted(
+          new T.BoxGeometry(w, l + w * 0.6, 0.006)
+            .rotateZ(-Math.atan2(X - x, Y - y))
+            .translate((x + X) / 2, (y + Y) / 2, z),
+          ink,
+        ),
+      )
+    }
+  }
+  const n = 5,
+    half = 1.2,
+    w = (2 * half) / n,
+    top = 4.02
+  for (let k = 0; k < n; k++) {
+    const x = -half + k * w
+    line(
+      Array.from({ length: 9 }, (_, i) => [x + (w * i) / 8, top - 0.13 * Math.sin((i / 8) * Math.PI)]),
+    )
+    if (!k) continue
+    const drop = 0.36 + 0.07 * (k % 2)
+    for (const s of [-0.03, 0.012, 0.045])
+      line(
+        [
+          [x + s, top - 0.02],
+          [x + s * 1.5, top - drop * 0.55],
+          [x + s * 1.2, top - drop + Math.abs(s) * 2],
+        ],
+        0.014,
+      )
+  }
+  for (const s of both) {
+    line([
+      [s * half, top],
+      [s * (half + 0.035), top - 0.07],
+      [s * (half + 0.03), top - 0.3],
+      [s * half, top - 0.42],
+      [s * half, 1.92],
+    ])
+    const urn: [number, number][] = [
+      [0.03, 1.92],
+      [0.055, 1.9],
+      [0.035, 1.84],
+      [0.075, 1.74],
+      [0.07, 1.6],
+      [0.035, 1.42],
+      [0.06, 1.38],
+    ]
+    for (const t of both) line(urn.map(([x, y]) => [s * half + t * x, y]))
+    line([
+      [s * half - 0.06, 1.38],
+      [s * half + 0.06, 1.38],
+    ])
+  }
+  return parts
+}
 export function eastDoor() {
   const grey = 0x6d6f6c
   const parts = [
+    ...festoon(),
     frame(canted(0.86, 3.5, 0.75), canted(0.7, 3.36, 0.75), 0.12, 0.01, concrete),
     frame(canted(0.72, 3.38, 0.75), canted(0.64, 3.3, 0.75), 0.07, 0.01, shade(concrete, 0.8)),
     slab(0, 2.62, 0.05, 1.3, 0.09, 0.09, grey),
@@ -320,10 +388,10 @@ export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 export const eastPost = 0.33
 // Square posts. A face is a crop of the photographed one, and each side turns
 // it a different way. The nearest post of A45489 or A45594S gave the stone.
-export function postStone(kind: 'west' | 'east', turn: boolean) {
+export function postStone(kind: 'west' | 'east', turn: boolean, other = false) {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 4; k++) {
-    const name = kind === 'east' ? 'rose' : k % 2 ? 'greyside' : 'grey'
+    const name = kind === 'east' ? 'rose' : k % 2 === +other ? 'grey' : 'greyside'
     const a: [number, number] = (k + +turn) % 2 ? flip : [0, 1]
     const b: [number, number] = k > 1 !== turn ? flip : [0, 1]
     const face = (y: number, h: number, crop: [number, number], w = 0.42) =>
@@ -391,7 +459,7 @@ const westBox = {
   door: [1.02, y0, 3.42],
 }
 export function westWall(kind: WestKind) {
-  const tan = (x: number, y: number) => mix(0x8f7763, 0xa58d78, cloud(x * 1.3, y * 1.1))
+  const tan = (x: number, y: number) => mix(0x7a6650, 0x92795f, cloud(x * 1.3, y * 1.1))
   const dado = (x: number, y: number) => mix(0xe6dece, 0xf3ecdf, cloud(x * 1.5 + 4, y * 1.4))
   const w = (L - third) / 2,
     face = third / 2,
@@ -552,7 +620,7 @@ export function westMarble(kind: WestKind) {
 // Cast downpipe, 7 cm across, clipped to the face of its post. It bends out
 // under the soffit to the gutter (A45557S, A45595S). Post faces stand at z = 0.
 export function downpipe() {
-  const dark = 0x25282b,
+  const dark = 0x4b4f52,
     r = 0.036
   const parts = [
     turned(
@@ -594,3 +662,6 @@ export function downpipe() {
   parts.push(painted(new T.TubeGeometry(curve, 24, r, 8), dark))
   return fuse(...parts)
 }
+
+// Dark marble behind the niche of a plain court front.
+export const nicheMarble = () => polished([tile('rose', 0, 0.98, 1.04, 3.29, 0.01)])

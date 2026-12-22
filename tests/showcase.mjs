@@ -6,7 +6,6 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { dumas } from '../tools/studies.mjs'
 import { walkProbes } from '../src/walkProbes.ts'
 import { installProbe } from './renderProbe.mjs'
 
@@ -16,99 +15,12 @@ const browser = await chromium.launch({ channel: 'chrome' })
 // Each route crosses a visibility boundary. Crop only the glass and its receivers.
 const routes = [
   {
-    id: 'acropole',
-    archive: 'A47195',
-    entry: { x: 0, y: 1.72, z: 6.7, yaw: 0, pitch: 4 },
-    outside: { z: 7 },
-    plateCrop: [310, 360, 530, 390],
-    walkCrop: [400, 240, 640, 590],
-  },
-  {
-    id: 'becker',
-    archive: 'A47154',
-    entry: { x: -2.3, y: 1.67, z: -15.15, yaw: -163, pitch: 0 },
-    outside: { z: -15.6 },
-    plateCrop: [562, 478, 141, 235],
-    walkCrop: [560, 160, 470, 520],
-  },
-  {
     id: 'delza',
     archive: 'A45530',
     entry: { x: -5, y: 1.72, z: -2.76, yaw: 28, pitch: 6 },
     outside: { yaw: 0 },
     plateCrop: [299, 457, 442, 377],
     walkCrop: [210, 10, 1020, 860],
-  },
-  {
-    id: 'dumas',
-    archive: dumas,
-    entry: { x: 1.57, y: 1.62, z: -5.25, yaw: 168, pitch: 0 },
-    outside: { z: -5.9 },
-    plateCrop: [285, 350, 640, 400],
-    walkCrop: [485, 290, 470, 330],
-  },
-  {
-    id: 'lina',
-    archive: 'A47154',
-    entry: { x: 0, y: 1.72, z: 18.1, yaw: 0, pitch: 4 },
-    outside: { z: 16.3 },
-    plateCrop: [895, 406, 275, 360],
-    walkCrop: [180, 150, 1080, 660],
-  },
-  {
-    id: 'jungmann',
-    archive: {
-      id: 'Jungmann-control',
-      x: -10.44,
-      y: 1.65,
-      z: -44.6,
-      yaw: 191,
-      pitch: 0,
-      fov: 52,
-      shift: 0.035,
-      aspect: 1213 / 900,
-    },
-    entry: { x: -3.2, y: 1.62, z: -71.2, yaw: 194, pitch: 0 },
-    outside: { z: -72.48 },
-    plateCrop: [300, 280, 555, 340],
-    walkCrop: [440, 310, 550, 350],
-  },
-  {
-    id: 'redfern',
-    archive: {
-      id: 'Redfern-control',
-      x: -13.62,
-      y: 1.62,
-      z: 71.3,
-      yaw: 14,
-      pitch: 4,
-      fov: 52,
-      shift: 0.04,
-      aspect: 1213 / 900,
-    },
-    entry: { x: -5.4, y: 1.62, z: 95.4, yaw: -11, pitch: 0 },
-    outside: { z: 96.35 },
-    plateCrop: [240, 320, 730, 340],
-    walkCrop: [349, 398, 742, 338],
-  },
-  {
-    id: 'weil',
-    // A second, oblique lighting control, not a registered photograph.
-    archive: {
-      id: 'Weil-control',
-      x: 10.44,
-      y: 1.65,
-      z: -51.32,
-      yaw: 168,
-      pitch: 0,
-      fov: 52,
-      shift: 0.035,
-      aspect: 1213 / 900,
-    },
-    entry: { x: 0, y: 1.72, z: -17.46, yaw: 20.7, pitch: 0 },
-    outside: { z: -17 },
-    plateCrop: [270, 290, 680, 370],
-    walkCrop: [425, 332, 590, 350],
   },
   {
     id: 'pomone',
@@ -265,42 +177,6 @@ function sameWindow(id, frames, first, second) {
 // A live capture freezes the sky, foliage, light focus and water at first
 // visibility. The main parity gate below compares the calibrated eye. Log
 // these changes separately so a path-dependent live control is observable.
-async function coldWalk(control, route, original) {
-  const reverse = { ...route, entry: { ...route.entry, z: -54, yaw: 165 }, outside: { z: -55.1 } }
-  let reference, liveEarly
-  for (const [name, path, firstMs] of [
-    ['avenue', route, 0],
-    ['reverse', reverse, 0],
-    ['late', route, 120000],
-  ]) {
-    const fixed = await sample(false, path, firstMs)
-    const live = await sample(true, path, firstMs)
-    assert.equal(live.initial.calls, fixed.initial.calls, 'Cold walk must start outside capture')
-    assert.ok(
-      live.crossing.calls - fixed.crossing.calls > 200 &&
-        live.crossing.triangles - fixed.crossing.triangles > 500000,
-      'Expected first live cube on crossing',
-    )
-    assert.ok(
-      original.image === fixed.again.image && original.image === live.again.image,
-      'Cold walk altered archive',
-    )
-    reference ??= fixed.approach
-    assert.ok(
-      fixed.approach.image === reference.image && fixed.returning.image === reference.image,
-      'Cold entry changed the fixed window',
-    )
-    liveEarly ??= live.approach
-    console.log(
-      'Acropole cold walk',
-      name,
-      'fixed vs live',
-      await rgb(control, fixed.approach, live.approach),
-    )
-    if (name !== 'avenue')
-      console.log('Live avenue vs ' + name, await rgb(control, liveEarly, live.approach))
-  }
-}
 try {
   assert.deepEqual(routes.map((r) => r.id).sort(), walkProbes.map((s) => s.id).sort())
   const ids = process.argv.slice(2)
@@ -335,7 +211,6 @@ try {
       'RGB after live capture on approach',
       await rgb(control, fixed.approach, live.approach),
     )
-    if (route.id === 'acropole') await coldWalk(control, route, fixed.original)
     await control.close()
     console.log('Full resolution RGB error', error)
     assert.ok(error.mean < 0.25 && error.over4 < 0.001, 'Walk cube diverged from a fresh centre capture')

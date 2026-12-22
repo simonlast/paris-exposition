@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, lawn, looseHedge, sheet } from './gardens.ts'
+import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet } from './gardens.ts'
 import { noise } from './south/plumet.ts'
 import { beam, box, group, relief } from './kit.ts'
 
@@ -52,7 +52,16 @@ export function boxEdge(
 // of it. `yews` are places along z with height and radius. `thick` hedges are
 // leafy to the ground. With `pale` the bed is mostly large cream and grey-green
 // leaves, with many small red heads over them. A47222.
-export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z: number, h: number, radius: number][], pale = false, thick = false } = {}) {
+export function kerbBorder(
+  z0: number,
+  z1: number,
+  {
+    deep = 4.3,
+    yews = [] as [z: number, h: number, radius: number][],
+    pale = false,
+    thick = false,
+  } = {},
+) {
   const verge = 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
@@ -106,8 +115,8 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
       const light = r() < (pale ? 0.05 : 0.15 + 0.14 * here)
       const set = light ? petals.white : petals.scarlet
-      const kind = pale ? (r() < 0.24 ? 'pallid' : 'cream') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
-      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.55 * height : height, colour: set[Math.floor(set.length * r())] })
+      const kind = pale ? (r() < 0.2 ? 'pallid' : r() < 0.5 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
       if (i < 2 && r() < 0.22)
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
@@ -126,18 +135,21 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
   )
   const whips = Math.round((long - 0.7) / 0.2)
   if (thick) looseHedge(back - 0.16, z0 + 0.35, z1 - 0.35, 0.62, 1.02)
-  else
+  // Leafy to the ground between the whips. A47222.
+  else {
+    hedge(back - 0.12, middle, 0.44, long - 0.8, 0.84)
     grow(
-      'quickset',
-      Array.from({ length: whips }, (_, i) => ({
-        x: back - 0.12 + 0.05 * (r() - 0.5),
-        y: 0,
-        z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
-        size: 1,
-        height: 0.86 + 0.05 * r(),
-        turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
-      })),
-    )
+    'quickset',
+    Array.from({ length: whips }, (_, i) => ({
+      x: back - 0.12 + 0.05 * (r() - 0.5),
+      y: 0,
+      z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
+      size: 1,
+      height: 0.86 + 0.05 * r(),
+      turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
+    })),
+  )
+  }
   for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
@@ -210,7 +222,7 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [358.2, 3.65, 0.4],
+  [358.55, 3.55, 0.4],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
@@ -224,8 +236,12 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
       if (side === 'west') {
         // A tall narrow yew stands alone in each of the first two beds before
         // a thick hedge. A47222 and A45522S.
-        const yews = tallYews.filter(([z]) => z > z0 && z < z1).map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
-        group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }))
+        const yews = tallYews
+          .filter(([z]) => z > z0 && z < z1)
+          .map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
+        group(kerbs.west, 0.1, z0, 0, () =>
+          kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }),
+        )
       } else {
         const yews =
           z1 < 365
@@ -341,7 +357,13 @@ export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {
 
 // A close row of bushes on a ledge along x, bulging over the edge at +z. It
 // rises and falls slowly along the wall but never opens. A45587S.
-export function terraceRow(x: number, y: number, z: number, long: number, { depth = 0.38, rise = 0.54 } = {}) {
+export function terraceRow(
+  x: number,
+  y: number,
+  z: number,
+  long: number,
+  { depth = 0.38, rise = 0.54 } = {},
+) {
   const r = dice(x + long, y + 3 * z)
   const n = Math.max(2, Math.round(long / 0.25))
   const lot = (back: boolean): Seedling[] =>
@@ -370,7 +392,11 @@ export function terraceRow(x: number, y: number, z: number, long: number, { dept
 // them. A45587S.
 export function salonBorder(long: number, deep: number, y: number) {
   const r = dice(long, deep + y)
-  const row = (z: number, step: number, plant: (rest: { x: number; y: number; z: number; turn: number }) => Seedling) =>
+  const row = (
+    z: number,
+    step: number,
+    plant: (rest: { x: number; y: number; z: number; turn: number }) => Seedling,
+  ) =>
     Array.from({ length: Math.round(long / step) }, (_, i, n = Math.round(long / step)) =>
       plant({
         x: ((i + 0.5 + 0.7 * (r() - 0.5)) / n - 0.5) * long,
@@ -382,21 +408,45 @@ export function salonBorder(long: number, deep: number, y: number) {
   const lean = (out: number) => new T.Vector3(0.3 * (r() - 0.5), 1, out + 0.2 * (r() - 0.5)).normalize()
   const back = -deep / 2
   grow('bay', [
-    ...row(back + 0.45, 0.34, (at) => ({ ...at, size: 1 + 0.2 * r(), height: 1.08 + 0.34 * r(), tilt: lean(0), shade: 0.2 })),
-    ...row(back + 0.95, 0.33, (at) => ({ ...at, size: 0.95 + 0.2 * r(), height: 0.84 + 0.42 * r(), tilt: lean(0.12) })),
+    ...row(back + 0.45, 0.34, (at) => ({
+      ...at,
+      size: 1 + 0.2 * r(),
+      height: 1.08 + 0.34 * r(),
+      tilt: lean(0),
+      shade: 0.2,
+    })),
+    ...row(back + 0.95, 0.33, (at) => ({
+      ...at,
+      size: 0.95 + 0.2 * r(),
+      height: 0.84 + 0.42 * r(),
+      tilt: lean(0.12),
+    })),
   ])
   const heads: Seedling[] = [],
     leafy: Seedling[] = []
   for (let z = back + 1.4; z < deep / 2 - 0.12; z += 0.3)
     for (const plant of row(z, 0.31, (at) => {
       const size = 0.95 + 0.25 * r()
-      return { ...at, size, height: size * (0.85 + 0.3 * r()), tilt: lean(z > deep / 2 - 0.5 ? 0.35 : 0.08), colour: pinks[Math.floor(4 * r())] }
+      return {
+        ...at,
+        size,
+        height: size * (0.85 + 0.3 * r()),
+        tilt: lean(z > deep / 2 - 0.5 ? 0.35 : 0.08),
+        colour: pinks[Math.floor(4 * r())],
+      }
     }))
       // They flower in drifts, with plain green between.
       (r() < 0.42 + 0.35 * drift(1.3 * plant.x, plant.z) ? heads : leafy).push(plant)
   // The front plants lean on the kerb and close over it.
   leafy.push(
-    ...row(deep / 2 - 0.1, 0.24, (at) => ({ ...at, z: deep / 2 - 0.12 + 0.05 * r(), y: y - 0.06, size: 0.85 + 0.25 * r(), height: 0.6 + 0.25 * r(), tilt: lean(0.55) })),
+    ...row(deep / 2 - 0.1, 0.24, (at) => ({
+      ...at,
+      z: deep / 2 - 0.12 + 0.05 * r(),
+      y: y - 0.06,
+      size: 0.85 + 0.25 * r(),
+      height: 0.6 + 0.25 * r(),
+      tilt: lean(0.55),
+    })),
   )
   grow('pelargonium', heads)
   grow('foliage', leafy)
@@ -405,7 +455,11 @@ const pinks = [0xd9a0ae, 0xe6bcc4, 0xcf8496, 0xeed3d2]
 
 // The upper edge of a bank, along z from z0 to z1 and rising towards +x: a
 // strip of mauve ageratum with dark red leaves above it. A45587S.
-export function bankBand([z0, z1]: [number, number], [front, back]: [number, number], height: (x: number) => number) {
+export function bankBand(
+  [z0, z1]: [number, number],
+  [front, back]: [number, number],
+  height: (x: number) => number,
+) {
   const r = dice(z0 + front, z1)
   const fill = (from: number, to: number, step: number, grown: (at: Seedling) => Seedling) => {
     const lot: Seedling[] = []
@@ -425,7 +479,12 @@ export function bankBand([z0, z1]: [number, number], [front, back]: [number, num
     'ageratum',
     fill(front, mauve, 0.17, (at) => {
       const size = 0.72 + 0.25 * r()
-      return { ...at, size, height: size * (0.75 + 0.3 * r()), colour: [0xa49dba, 0xb9b1c8, 0xc6bfcc][Math.floor(3 * r())] }
+      return {
+        ...at,
+        size,
+        height: size * (0.75 + 0.3 * r()),
+        colour: [0xa49dba, 0xb9b1c8, 0xc6bfcc][Math.floor(3 * r())],
+      }
     }),
   )
   grow(
@@ -479,7 +538,13 @@ export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, fl
   if (!flowers) return
   grow(
     'pelargonium',
-    row(0.36 * deep, 1).map((at) => ({ ...at, size: 0.95, height: 0.8 + 0.3 * r(), shade: 0, colour: salmons[Math.floor(3 * r())] })),
+    row(0.36 * deep, 1).map((at) => ({
+      ...at,
+      size: 0.95,
+      height: 0.8 + 0.3 * r(),
+      shade: 0,
+      colour: salmons[Math.floor(3 * r())],
+    })),
   )
 }
 const salmons = [0xc9705c, 0xd59a80, 0xb35a48]
@@ -543,7 +608,17 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
     const x = ((i + 0.5 + 0.4 * (r() - 0.5)) / 4 - 0.5) * long,
       at = z + 0.4 * (r() - 0.5) * deep,
       tall = vigour * (1.12 + 0.2 * r())
-    beam(x, y - 0.02, at, x + 0.07 * (r() - 0.5), y + tall, at + 0.07 * (r() - 0.5), 0.011, 0.011, 0x7d6b48)
+    beam(
+      x,
+      y - 0.02,
+      at,
+      x + 0.07 * (r() - 0.5),
+      y + tall,
+      at + 0.07 * (r() - 0.5),
+      0.011,
+      0.011,
+      0x7d6b48,
+    )
   }
   grow(
     'caneRose',
@@ -656,12 +731,13 @@ const buffs = [0xe2c8a0, 0xdcb884, 0xe4d2b2, 0xd9a468, 0xdfbf94, 0xcf8d58]
 const shells = [0xeee6e2, 0xdcc3cc, 0xc7b2d2, 0xd9a5ae, 0xf1ece4]
 
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.
-// `radius` is that of the soil and `rim` the top of the lip. A45514.
+// `radius` is that of the soil and `rim` the top of the lip. No leaves hang in
+// the direction `bare`, in radians from x toward z. A45514.
 export function petuniaPot(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true }: { y: number; rim: number; colours?: number[]; trail?: boolean },
+  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, bare }: { y: number; rim: number; colours?: number[]; trail?: boolean; bare?: number },
 ) {
   const r = dice(x + y, z)
   const ring = (n: number, out: number, tilt: number, size: number, from = y): Seedling[] =>
@@ -696,13 +772,25 @@ export function petuniaPot(
         height: 0.9 + 0.5 * r(),
         turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
       }
+    }).filter(({ x: u, z: v }) => {
+      if (bare === undefined) return true
+      const off = Math.atan2(v - z, u - x) - bare
+      return Math.cos(off) < 0.72
     }),
   )
 }
 
 // Climbing roses on a square pier with sides `wide` and `deep`: thick on two
 // faces, thin on the others. A45514, on the pergola.
-export function rosePier(x: number, y: number, z: number, wide: number, deep: number, seed: number, tall = 1) {
+export function rosePier(
+  x: number,
+  y: number,
+  z: number,
+  wide: number,
+  deep: number,
+  seed: number,
+  tall = 1,
+) {
   const r = dice(seed, z)
   const first = Math.floor(4 * r())
   for (let i = 0; i < 4; i++) {
@@ -731,7 +819,10 @@ const apricot = [0xd98a52, 0xe0a374, 0xcf7348, 0xe7bd92, 0xdc9a86, 0xeddcc0, 0xd
 // away from the path. A47206S. Bush dahlias are the likeliest plant; the heads
 // in the plate are too small to name for certain. `path` is the side the path
 // lies on, +1 or -1 along z, where a strip of grass stays free for the chairs.
-export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; d: number }, path: number) {
+export function maitriseBank(
+  { x, z, w, d }: { x: number; z: number; w: number; d: number },
+  path: number,
+) {
   const r = dice(x, z)
   const flowers: Seedling[] = []
   const near = 1.05,
@@ -739,7 +830,10 @@ export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; 
     middle = z + (path * (0.3 - near)) / 2
   const along = Math.round(w / 0.5),
     across = Math.round(deep / 0.47)
-  const cones = [-0.36, -0.1, 0.15, 0.37].map((t): [number, number] => [x + t * w, z - path * (d / 2 - 0.75)])
+  const cones = [-0.36, -0.1, 0.15, 0.37].map((t): [number, number] => [
+    x + t * w,
+    z - path * (d / 2 - 0.75),
+  ])
   for (let i = 0; i < along; i++)
     for (let j = 0; j < across; j++) {
       const u = (2 * (i + 0.15 + 0.7 * r())) / along - 1,
@@ -759,7 +853,11 @@ export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; 
         height: (0.98 - 0.24 * edge ** 5 + 0.1 * drift(px, pz)) * (0.9 + 0.2 * r()),
         turn: 6.3 * r(),
         tilt: new T.Vector3(lean * u + 0.24 * (r() - 0.5), 1, lean * v + 0.24 * (r() - 0.5)).normalize(),
-        colour: apricot[Math.floor((0.5 + 0.5 * drift(1.7 * px, 1.7 * pz)) * 2.99) + Math.floor(5 * r()) * (r() < 0.6 ? 1 : 0)] ?? apricot[3],
+        colour:
+          apricot[
+            Math.floor((0.5 + 0.5 * drift(1.7 * px, 1.7 * pz)) * 2.99) +
+              Math.floor(5 * r()) * (r() < 0.6 ? 1 : 0)
+          ] ?? apricot[3],
       })
     }
   grow('bushDahlia', flowers)
@@ -770,11 +868,21 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
   const r = dice(x, z)
   const n = Math.round(radius * high * 270)
   const wide = (t: number) => radius * (1 - 0.72 * t)
-  relief('clipped-heart', () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0), x, 0, z, 0.74 * radius, 0.95 * high, 0.74 * radius, 0x10150a)
+  relief(
+    'clipped-heart',
+    () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0),
+    x,
+    0,
+    z,
+    0.74 * radius,
+    0.95 * high,
+    0.74 * radius,
+    0x10150a,
+  )
   grow(
     'edging',
     Array.from({ length: n }, (_, i) => {
-      const t = 1.02 * (1 - Math.sqrt(1 - (0.86 * (i + 0.5)) / n)) / (1 - Math.sqrt(0.14))
+      const t = (1.02 * (1 - Math.sqrt(1 - (0.86 * (i + 0.5)) / n))) / (1 - Math.sqrt(0.14))
       const a = i * 2.39996 + 0.3 * r()
       return {
         x: x + 0.76 * wide(t) * Math.cos(a),

@@ -52,17 +52,18 @@ export function clichySign(face: ClichyFace): () => Sign {
     if (face === 'corner') return { ...raised, forms: lines(corner) }
     if (face === 'front') return { ...raised, forms: lines(front) }
     if (face === 'east') {
-      // Edges in pixels of A45571X, 64 to the metre.
+      // Edges in pixels of A45571X, 81 to the metre along the wall. The name sits
+      // a little north of the middle of the raised part.
       // prettier-ignore
       const name: Mark[][] = [
         [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
         [['C', 650, 660.5], ['L', 663.5, 673], ['I', 676, 678.2], ['C', 681, 690.5], ['H', 693.5, 702], ['Y', 705, 714]],
       ]
-      const x = (px: number) => (px - 682) / 63.7
+      const x = (px: number) => (px - 682) / 81 + 0.28
       return {
         ...raised,
         forms: name.flatMap((marks, i) =>
-          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.785, 0.065][i], 0.637, 0.03, 0.46)),
+          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.5, 0.06][i], 0.44, 0.022, 0.46)),
         ),
       }
     }

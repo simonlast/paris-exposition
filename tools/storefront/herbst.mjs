@@ -24,6 +24,7 @@ const prints = {
   lacquer: [0.3, 0.5],
   door: [0.34, 1],
   terrazzo: [0.9, 0.9],
+  plaster: [0.96, 1.75],
   carpet: [0.5, 0.5],
 }
 function slab(x0, x1, y0, y1, z0, z1, region, finish = 'goods', tint = 1, bevel = 0.003) {
@@ -90,7 +91,7 @@ for (const s of both) {
       b = a + fillet,
       c = a + pitch,
       m = (b + c) / 2
-    slab(...[s * a, s * b].sort((p, q) => p - q), 0, head, -0.07, 0, 'white', 'wood', 1, 0.0015)
+    slab(...[s * a, s * b].sort((p, q) => p - q), 0, head, -0.07, 0, 'white', 'wood', 0.6, 0.0015)
     for (const [p, q, tint] of [
       [b, m, 1.15],
       [m, c, 0.85],
@@ -107,12 +108,12 @@ for (const s of both) {
   }
 }
 // One plain board carries the name.
-slab(-outer, outer, head, decorator.top, -0.09, 0, 'white', 'wood', 1, 0.004)
+slab(-outer, outer, head, decorator.top, -0.09, 0, 'plaster', 'wood', 1, 0.004)
 // Stone step with its small moulding, and the polished floor of the porch.
-slab(-outer - 0.03, outer + 0.03, -0.062, -0.022, -0.05, 0.045, 'sand', 'wood', 1.2, 0.006)
-slab(-outer - 0.01, outer + 0.01, -0.024, 0, -0.05, 0.026, 'edge', 'wood', 0.95, 0.005)
+slab(-outer - 0.03, outer + 0.03, -0.062, -0.022, -0.05, 0.045, 'sand', 'wood', 1.0, 0.006)
+slab(-outer - 0.01, outer + 0.01, -0.024, 0, -0.05, 0.026, 'edge', 'wood', 0.74, 0.005)
 {
-  const o = part('glaze', 'terrazzo', { tint: 0.92, fill: 0.2 })
+  const o = part('wood', 'terrazzo', { tint: 0.4, fill: 0.2 })
   grid(
     o,
     6,
@@ -269,7 +270,7 @@ const deep = -back
 const tile = 0.25
 for (const s of both) {
   const from = s < 0 ? -porch - 0.02 : -0.1
-  const o = part('goods', 'paper', { tint: 0.52, fill: 0.07 })
+  const o = part('goods', 'paper', { tint: 0.46, fill: 0.07 })
   const n = Math.ceil((back + from) / tile)
   for (let j = 0; j < 9; j++)
     for (let i = 0; i < n; i++) {
@@ -1032,8 +1033,8 @@ function pot(frame, profile, region, { finish = 'glaze', turns = 1, tint = 1, si
         // Folds rise from the hip on the right to the shoulder on the left.
         const s = (x - 905) * 0.018 + (y - 1300) * 0.03
         const fold =
-          0.006 * Math.sin(s * 1.9 + 0.8 * Math.sin((x - 905) * 0.05)) +
-          0.007 *
+          0.011 * Math.sin(s * 1.9 + 0.8 * Math.sin((x - 905) * 0.05)) +
+          0.012 *
             Math.sin((x - 900) * 0.13 + (y - 1200) * 0.012) *
             Math.min(1, Math.max(0, t - 0.25) * 3)
         const flare = 0.03 * Math.max(0, t - 0.8) * 5 * (q - 0.3)

@@ -22,5 +22,5 @@
 
 ## Open
 - The bed has not passed. Next: petunias with more different shapes, and leaves with more curl and blemish.
-- Shimmer in this view is 0.55% of the picture, against 0.44% before, measured before the last changes.
+- Shimmer in this view is 0.39% of the picture, against 0.44% before, measured before the last changes.
 - Frame time was not measured. The conifers, roses and lawn beside the bed now look coarser than it does.

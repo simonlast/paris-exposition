@@ -17,10 +17,24 @@ on:
       ]
   workflow_dispatch:
     inputs:
-      measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, or what the planting costs
+      proof:
+        description: Compare two versions instead (docs/proof.md), by their speed, their looks against a slow reference, or with finer and finer shapes
         type: choice
-        options: [all, shaders, passes, frame, first, comparisons, restless, draws, joined, green]
+        options: ['no', speed, looks, scale, load]
+        default: 'no'
+      old:
+        description: For a comparison, a commit, with switches such as 36675529 or main?core=old
+        type: string
+      new:
+        description: For a comparison, the other version
+        type: string
+      extra:
+        description: For a comparison, more options, such as --only=garden --minutes=30
+        type: string
+      measure:
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, what the planting costs, or ways to draw many times today's triangles
+        type: choice
+        options: [all, shaders, passes, frame, first, comparisons, restless, draws, joined, green, core]
         default: all
       views:
         description: For the passes of a frame, the views to time
@@ -31,10 +45,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}
-  cancel-in-progress: true
+  # On main a running measurement finishes, and only the newest release waits.
+  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}-${{ inputs.proof }}-${{ inputs.old }}-${{ inputs.new }}-${{ inputs.extra }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gpu:
+    if: (inputs.proof || 'no') == 'no'
     runs-on: macos-15
     timeout-minutes: 45
     strategy:
@@ -68,6 +84,12 @@ jobs:
           VIEWS: ${{ inputs.views }}
         run: |
           { echo '```'; node tools/greenCost.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Many times the triangles
+        if: inputs.measure == 'core'
+        env:
+          VIEWS: ${{ inputs.views }}
+        run: |
+          { echo '```'; node tools/coreTrial.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         run: |
@@ -126,3 +148,36 @@ jobs:
           name: performance
           include-hidden-files: true
           path: .test/perf/report.*
+  # Two versions in turn on one machine. See docs/proof.md.
+  proof:
+    if: inputs.proof && inputs.proof != 'no'
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - name: Compare
+        env:
+          MODE: ${{ inputs.proof }}
+          OLD: ${{ inputs.old }}
+          NEW: ${{ inputs.new }}
+          EXTRA: ${{ inputs.extra }}
+        # Extra options are split at spaces on purpose, and never run as code.
+        run: |
+          set -f
+          node tools/proof.mjs "$MODE" "--old=$OLD" "--new=$NEW" --gpu --name=result $EXTRA
+      - run: cat .test/proof/result/report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: proof
+          include-hidden-files: true
+          path: .test/proof/result

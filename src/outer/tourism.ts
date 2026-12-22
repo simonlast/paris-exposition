@@ -274,8 +274,8 @@ function entrance(f: Form) {
   f.use('weave', 0x6b5a44)
   f.box(0.1, 0.12, (back + near) / 2, 3.6, 0.016, 1.9, 0.004)
   f.use('plaster', white)
-  wall(f, left - 0.1, left, 0.13, 3, near, back)
-  wall(f, right, right + 0.1, 0.13, 3, near, back)
+  wall(f, left - 0.1, left, 0, 3, near, back)
+  wall(f, right, right + 0.1, 0, 3, near, back)
   wall(f, left, right, 2.95, 3.05, near, back)
 }
 

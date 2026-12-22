@@ -3,8 +3,8 @@ import type { Match } from './matches.ts'
 // The vertical plate A-145_0002 is turned north up by a homography about its own
 // station, so nothing in it is moved. The oblique plates of 24 May 1925 share one long lens, 2.08 plate widths.
 // A-144_0047 was set against the vertical plate of the same flight (44 marks on
-// the ground, median miss 0.1% of its width) and A-144_0025 against 13 marks and
-// the surveyed corners of both palaces.
+// the ground, median miss 0.1% of its width) and A-144_0025 against the caps
+// of the four bridge pylons. It then meets the surveyed walls of both palaces.
 export const survey: (Match & { scope: string })[] = [
   {
     // Straight down, turned so that north is up. The same lens as the oblique plates
@@ -53,17 +53,17 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Bridge and Grand Palais · From the air',
     stop: 1,
     ref: 'H',
-    scope: 'Ground marks from the vertical plate · roofs read by eye',
+    scope: 'Solved on the four bridge pylons · pavilions of the right bank stand 4 to 9 m too far north',
     near: 100,
-    x: -502.208,
-    y: 774.738,
-    z: 593.387,
-    eye: 774.738,
-    yaw: 34.814,
-    pitch: -44.069,
-    roll: 2.439,
+    x: -487.363,
+    y: 762.645,
+    z: 605.409,
+    eye: 762.645,
+    yaw: 33.464,
+    pitch: -43.6036,
+    roll: 1.3478,
     fov: 19.0885,
-    shift: 0.00267,
+    shift: 0,
     aspect: 3600 / 2634,
   },
   {
@@ -73,18 +73,38 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Esplanade · From the Invalides roof',
     stop: 6,
     ref: '6',
-    scope: 'Towers and gate',
+    scope: 'Towers, court, library, theatre and gate · 24 corners to 0.4%',
     // Clears our roof ridge, whose front stands just behind the lens.
     near: 40,
-    x: -0.8,
-    y: 29.7,
-    z: 735,
-    eye: 29.7,
-    yaw: -1.1,
-    pitch: -1.22,
-    fov: 36.1,
+    x: 0.772,
+    y: 29.008,
+    z: 748.068,
+    eye: 29.008,
+    yaw: -1.422,
+    pitch: -0.453,
+    roll: -0.045,
+    fov: 35.531,
     shift: 0,
     aspect: 907 / 629,
+  },
+  {
+    id: 'pc-esplanade-gate',
+    preview: true,
+    name: 'Porte d’honneur · From the Petit Palais steps',
+    stop: 8,
+    ref: '8',
+    scope:
+      'Gate towers, Italy, clock tower and chariot to 0.7% · group on the left and lamp not made yet',
+    x: 38.316,
+    y: 3.783,
+    z: -268.217,
+    eye: 3.783,
+    yaw: 199.629,
+    pitch: -0.056,
+    roll: 0.066,
+    fov: 38.487,
+    shift: 0.179,
+    aspect: 907 / 626,
   },
   {
     id: 'pc-gate-above',

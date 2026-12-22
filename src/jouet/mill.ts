@@ -47,17 +47,21 @@ function window(f: Form, x: number, y: number, z: number, w: number, h: number) 
   f.use('plaster', 0x7f9cc4)
   for (const e of both) f.box(x + e * (w / 2 + 0.04), y - 0.08, z + 0.02, 0.08, h + 0.16, 0.06, 0.006)
   for (const Y of [y - 0.08, y + h]) f.box(x, Y, z + 0.02, w, 0.08, 0.06, 0.006)
-  // Checked curtain behind the glass, gathered in folds.
-  const n = 26
+  // Gingham curtain behind the glass, gathered in soft folds: white, half
+  // tone and full where the two sets of stripes cross.
+  const cell = 0.034,
+    n = 2 * Math.round(w / cell / 2),
+    m = 2 * Math.round(h / cell / 2)
+  const d = (k: number) =>
+    z + 0.004 + 0.011 * Math.cos((k * cell * 2 * Math.PI) / 0.15 + 0.7 * Math.sin(k * cell * 7 + x))
   for (let i = 0; i < n; i++) {
-    const a = -w / 2 + (w * i) / n,
-      b = a + w / n,
-      d = (k: number) => z + 0.004 + 0.012 * Math.cos((k * 2 * Math.PI) / 4.3)
-    for (let j = 0; j < 14; j++) {
-      const c = y + (h * j) / 14,
-        e = c + h / 14
-      f.use('weave', 0xd9d4c2, (i % 2 ? 0.8 : 1) * (j % 2 ? 0.8 : 1))
-      f.quad([x + a, c, d(i)], [x + b, c, d(i + 1)], [x + b, e, d(i + 1)], [x + a, e, d(i)])
+    const a = x - w / 2 + (w * i) / n,
+      b = a + w / n
+    for (let j = 0; j < m; j++) {
+      const c = y + (h * j) / m,
+        e = c + h / m
+      f.use('plaster', [0xe4dfcf, 0xb9c1cc, 0x8d9db6][(i % 2) + (j % 2)])
+      f.quad([a, c, d(i)], [b, c, d(i + 1)], [b, e, d(i + 1)], [a, e, d(i)])
     }
   }
   f.use('pane', 0xeef2ee)
@@ -66,6 +70,29 @@ function window(f: Form, x: number, y: number, z: number, w: number, h: number) 
     [x + w / 2, y, z + 0.035],
     [x + w / 2, y + h, z + 0.035],
     [x - w / 2, y + h, z + 0.035],
+  )
+}
+// Door of blue boards with a curtained light (A47247).
+function door(f: Form, y: number, w = 0.76, h = 2.36) {
+  f.use('plaster', 0x7f9cc4)
+  for (const e of both) f.box(e * (w / 2 + 0.04), y, 0.03, 0.09, h + 0.08, 0.08, 0.008)
+  f.box(0, y + h, 0.03, w + 0.16, 0.09, 0.08, 0.008)
+  f.use('plaster', 0x8fabce)
+  f.box(0, y, 0.015, w, h, 0.05)
+  f.use('plaster', 0x6684af)
+  boards(f, -w / 2, w / 2, y + 0.02, y + 0.95, 0.042, 0.14)
+  window(f, 0, y + 1.08, 0.047, w - 0.2, h - 1.21)
+  f.use('metal', 0x8c7a4a)
+  f.lathe(
+    w / 2 - 0.04,
+    0.07,
+    [
+      [y + 0.98, 0],
+      [y + 0.99, 0.022],
+      [y + 1.02, 0.026],
+      [y + 1.045, 0],
+    ],
+    8,
   )
 }
 function house(f: Form) {
@@ -96,28 +123,7 @@ function house(f: Form) {
     f.box(0, y, -0.02, 2 * half + 0.03, 1.08, 0.07)
     f.use('plaster', 0x8f4a37)
     boards(f, -half, half, y, y + 1.08, 0.016, 0.16)
-    // Door of blue boards with a curtained light.
-    const w = 0.76
-    f.use('plaster', 0x7f9cc4)
-    for (const e of both) f.box(e * (w / 2 + 0.04), y, 0.03, 0.09, 2.44, 0.08, 0.008)
-    f.box(0, y + 2.36, 0.03, w + 0.16, 0.09, 0.08, 0.008)
-    f.use('plaster', 0x8fabce)
-    f.box(0, y, 0.015, w, 2.36, 0.05)
-    f.use('plaster', 0x6684af)
-    boards(f, -w / 2, w / 2, y + 0.02, y + 0.95, 0.042, 0.14)
-    window(f, 0, y + 1.08, 0.03, w - 0.2, 1.15)
-    f.use('metal', 0x8c7a4a)
-    f.lathe(
-      0.34,
-      0.07,
-      [
-        [y + 0.98, 0],
-        [y + 0.99, 0.022],
-        [y + 1.02, 0.026],
-        [y + 1.045, 0],
-      ],
-      8,
-    )
+    door(f, y)
     for (const e of both) window(f, e * 1.08, 1.86, 0.0, 0.52, 0.72)
     // Roof of felt over the gable, open at the tower.
     for (const e of both) {
@@ -346,8 +352,8 @@ function shop(f: Form) {
   for (let i = 0; i < 4; i++) deck(f, arc(4.1 - i * 0.29), 0, 0.155 * (i + 1))
   // Shop front under the porch, with a painted band.
   f.at(left - 0.01, 0, 0.95, 90, () => {
-    f.use('plaster', 0x4a4138)
-    f.box(0, y, 0.0, 1.1, 2.1, 0.05)
+    // No plate shows this side. The door repeats the one in the gable.
+    door(f, y, 1.0, 1.98)
     for (const e of both) window(f, e * 1.75, y + 0.8, 0.01, 1.3, 1.15)
     for (const [Y, c] of [
       [2.86, 0x8fabce],
