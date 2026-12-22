@@ -1,11 +1,16 @@
 // Dark still water of the pools in Vacherot's garden. A45514 mirrors a pillar of
 // the pergola and the open sky in it. Every pixel follows its reflected ray to
 // the pergolas and hedges, which are simple boxes here, or else to the sky, so
-// the garden is not drawn a second time.
+// the garden is not drawn a second time. The lily pool before the Sèvres
+// pavilion mirrors its arches, roses and great urns the same way (A45501S). It is
+// worked out in the frame of the garden's plan, before `fit` enlarges it.
 import * as T from 'three'
 import { court } from './gardenSites.ts'
+import { basin, fit, garden as sevres, hall, urns } from './sevresSites.ts'
 
 const f = (x: number) => x.toFixed(4)
+// Middle of the lily pool on the ground.
+const lily = [fit.x, fit.z + fit.scale * (basin.z - sevres.z)].map(f)
 export function pondWater() {
   const m = new T.MeshStandardMaterial({ roughness: 0.05, vertexColors: true })
   m.customProgramCacheKey = () => 'pond water'
@@ -29,19 +34,102 @@ export function pondWater() {
          vec3 k=1./d,a=(c-o)*k,b=abs(k)*h;
          float n=max(max(a.x-b.x,a.y-b.y),a.z-b.z),e=min(min(a.x+b.x,a.y+b.y),a.z+b.z);
          return e>max(n,0.)?max(n,0.):1e5;
+       }
+       float pondDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+       float pondNoise(vec2 p){
+         vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+         return mix(mix(pondDice(i),pondDice(i+vec2(1,0)),f.x),mix(pondDice(i+vec2(0,1)),pondDice(i+1.),f.x),f.y);
+       }
+       // Upright drum: distance and the way its side faces.
+       vec4 pondDrum(vec3 o,vec3 d,vec2 c,float r,float low,float top){
+         vec2 q=o.xz-c; float a=dot(d.xz,d.xz),b=dot(q,d.xz),h=b*b-a*(dot(q,q)-r*r);
+         if(h<0.) return vec4(1e5);
+         float t=(-b-sqrt(h))/a,y=o.y+t*d.y;
+         return t>0.&&y>low&&y<top?vec4(t,normalize(vec3(q.x+t*d.x,0.,q.y+t*d.z))):vec4(1e5);
+       }
+       // The lily pool's surroundings. Gives the light that comes back along the ray.
+       bool lilyPool(vec3 at){ return length(at.xz-vec2(${lily.join()}))<${f(fit.scale * (basin.pool + 0.4))}; }
+       vec4 pondSevres(vec3 o,vec3 d,out vec3 way,out float veil){
+         float near=1e5; vec3 tone=vec3(0.); way=vec3(0.,1.,0.); veil=0.;
+         ${urns
+           .filter((u) => u.s > 0)
+           .map(({ x, z }) => {
+             const at = `${f(x)},${f(sevres.z + z - basin.z)}`
+             return `{
+           vec4 h=pondDrum(o,d,vec2(${at}),1.41,3.3,5.2),g=pondDrum(o,d,vec2(${at}),1.1,2.5,3.3),c=pondDrum(o,d,vec2(${at}),.8,5.2,6.2),e=pondDrum(o,d,vec2(${at}),.23,6.2,7.);
+           if(g.x<h.x) h=g; if(c.x<h.x) h=c; if(e.x<h.x) h=e;
+           if(h.x<near){near=h.x;way=h.yzw;tone=vec3(.62,.59,.52);}
+           float t=pondBox(o,d,vec3(${f(x)},1.25,${f(sevres.z + z - basin.z)}),vec3(1.1,1.25,1.13));
+           if(t<near){near=t;vec3 p=o+t*d-vec3(${f(x)},1.25,${f(sevres.z + z - basin.z)});way=abs(p.x)>1.09?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));tone=vec3(.62,.59,.52);}
+         }`
+           })
+           .join('\n')}
+         // Garnitures and halls of the pavilion, east and west.
+         for(int k=0;k<2;k++){
+           vec3 c=vec3(k==0?${f(hall.out / fit.scale)}:${f(-hall.out / fit.scale)},${f(3.05 / fit.scale)},${f(sevres.z - basin.z + hall.z / fit.scale)});
+           float t=pondBox(o,d,c,vec3(${[hall.long / 2, 3.05, hall.deep / 2].map((v) => f(v / fit.scale))}));
+           if(t<near){near=t;vec3 p=o+t*d-c;way=abs(p.x)>${f(hall.long / 2 / fit.scale - 0.01)}?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));tone=vec3(.60,.57,.50);}
+         }
+         // Four stepped arches.
+         for(int k=0;k<4;k++){
+           vec2 r=vec2(k<2?.7071:-.7071,k==0||k==3?.7071:-.7071);
+           vec2 u=vec2(r.y,-r.x);
+           float t=(${f(basin.ring - basin.thick / 2)}-dot(o.xz,r))/dot(d.xz,r);
+           if(t>0.&&t<near){
+             float x=abs(dot(o.xz+t*d.xz,u)),y=o.y+t*d.y;
+             bool stone=(x<1.673&&y<.785)||(x<1.586&&y<1.09)||(x<1.5&&y<1.41)||(x<1.367&&y<1.71)||(x<1.183&&y<1.98)||(x<.95&&y<2.21)||(x<.683&&y<2.37)||(x<.418&&y<2.48);
+             bool gap=x<${f(basin.open)}&&(y<1.31||x*x+(y-1.31)*(y-1.31)<${f(basin.open ** 2)});
+             if(stone&&!gap){near=t;way=vec3(-r.x,0.,-r.y);tone=mix(vec3(.155,.115,.098),vec3(.31,.275,.235),.55*smoothstep(.62,.74,pondNoise(vec2(x*16.+float(k)*9.,y*52.))));}
+           }
+         }
+         // The four floats just beside.
+         for(int k=0;k<4;k++){
+           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,.07,k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
+           if(t<near){near=t;way=vec3(0.);tone=vec3(.07,.068,.064);}
+         }
+         // The low wall, and rose bushes with light between them.
+         for(int k=0;k<2;k++){
+           float R=k==0?5.45:${f(basin.ring - 0.12)},a=dot(d.xz,d.xz),b=dot(o.xz,d.xz);
+           float t=(-b+sqrt(max(0.,b*b-a*(dot(o.xz,o.xz)-R*R))))/a;
+           vec3 p=o+t*d;
+           float turn=degrees(atan(p.x,p.z)),off=abs(mod(turn,90.)-45.);
+           if(t>near) continue;
+           if(k==1){ if(off>15.&&p.y<.44){near=t;way=vec3(-p.x,0.,-p.z)/R;tone=vec3(.165,.12,.10);} }
+           else{
+             float clump=abs(fract(turn/11.6+.5)-.5)*2.;
+             vec2 leaf=vec2(turn+400.,p.y*10.);
+             float ragged=1.02-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
+             if(off>16.&&p.y<ragged) veil=smoothstep(0.,.22,ragged-p.y)*smoothstep(.18,.5,pondNoise(leaf*1.3)*.6+pondNoise(leaf*3.1)*.4+.1);
+           }
+         }
+         return vec4(tone,near);
        }\n` +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
          {
+           // Lily leaves lie on the water. Their wax throws back the sky, nearly white
+           // from low down in A45501S.
+           if(vColor.g>.09){
+             float low=1.-clamp(normalize(cameraPosition-pondAt).y,0.,1.);
+             outgoingLight=totalDiffuse+getIBLIrradiance(normal)*RECIPROCAL_PI*(.04+.75*low*low*low*low);
+           }else{
            // A breath of air on the surface.
-           vec3 up=normalize(vec3(.006*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,.006*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
+           float stir=lilyPool(pondAt)?.0018:.006;
+           vec3 up=normalize(vec3(stir*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,stir*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
            vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
            ray+=vec3(1e-5);
            vec3 from=pondAt-vec3(${f(court.x)},0.,${f(court.z)});
            float near=1e5; vec3 tone=vec3(0.);
-           bool garden=max(abs(from.x),abs(from.z))<8.4;
-           if(!garden){
+           bool garden=max(abs(from.x),abs(from.z))<8.4,lilies=lilyPool(pondAt);
+           vec3 way=vec3(0.); float veil=0.;
+           if(lilies){
+             vec4 h=pondSevres((pondAt-vec3(${lily.join(',0.,')}))/${f(fit.scale)},ray,way,veil);
+             near=h.w; tone=h.rgb;
+             // Beyond the garden stand trees and pale fronts.
+             float rise=ray.y/length(ray.xz),turn=atan(ray.x,ray.z);
+             if(near>9e4&&rise<.13+.035*sin(turn*7.)+.02*sin(turn*23.)){near=60.;way=vec3(-ray.x,0.,-ray.z)/length(ray.xz);tone=mix(vec3(.10,.115,.07),vec3(.34,.32,.28),smoothstep(-.2,.5,sin(turn*5.+1.)));}
+           }else if(!garden){
              // The pool before the Maison de Mulhouse: its fountain, then the house.
              float t=pondBox(pondAt,ray,vec3(-16.1,.5,351.82),vec3(.2,.5,1.5));
              if(t<near){near=t;tone=vec3(.26,.25,.22);}
@@ -75,8 +163,18 @@ export function pondWater() {
            if(garden&&edge<near&&p.y<1.25+.1*sin(along*5.)+.05*sin(along*17.)) tone=vec3(.055,.075,.032)*(1.+.4*sin(along*31.+p.y*40.)),near=edge;
            vec3 flat3=normalize((viewMatrix*vec4(up,0.)).xyz);
            vec3 mirror=near<9e4?tone*getIBLIrradiance(flat3)*.55:getIBLRadiance(normalize(vViewPosition),flat3,.04);
+           if(lilies&&near<9e4){
+             mirror=tone*getIBLIrradiance(normalize((viewMatrix*vec4(way+vec3(0.,.3,0.),0.)).xyz))*RECIPROCAL_PI;
+             #if NUM_DIR_LIGHTS > 0
+               mirror+=tone*RECIPROCAL_PI*directionalLights[0].color*max(0.,dot((viewMatrix*vec4(way,0.)).xyz,directionalLights[0].direction));
+             #endif
+           }
+           mirror=mix(mirror,vec3(.05,.062,.032)*(.7+.6*pondNoise(ray.xy*90.))*getIBLIrradiance(flat3)*.6,veil);
+           // Dust and pollen on still water take the edge off the brightest things.
+           if(lilies) mirror*=mix(.62,1.,exp(-1.4*dot(mirror,vec3(.33))));
            float grazing=1.-clamp(-dot(look,up),0.,1.);
            outgoingLight=totalDiffuse*.45+mirror*(.09+.91*pow(grazing,4.));
+           }
          }
          #endif
          #include <opaque_fragment>`,
