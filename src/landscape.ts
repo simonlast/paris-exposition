@@ -16,6 +16,7 @@ import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
+import { houseBridge } from './quayHall.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
@@ -436,8 +437,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
         // The parapet of the western walk (A45420S) runs on to the pylon.
         // No plate shows this stretch, but the drop below it is 6 m.
-        const from = westApron.end,
+        // It opens for the bridge to plot 55.
+        const from = houseBridge.to,
           to = -26.4
+        box(from + 0.3, 0, depth, 0.75, 1.35, 0.75, cream)
         box((from + to) / 2, -0.29, depth - 0.1, to - from, 0.29, 0.4, stone)
         box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
         for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
