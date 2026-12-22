@@ -10,7 +10,7 @@ import { balk, onNorth, onOblique } from './sabotier.ts'
 // the pharmacy are in A45700S, A45652XS and A45698S. The pale slope over the oblique front and
 // the flat roof behind it follow an air photograph. The article praises the "vivid and gay"
 // tiles from Chagny without naming their colour; the warm red is inferred.
-const clay = [0x9a4e33, 0xa5583a, 0x8d4630, 0xae6342, 0x94503a, 0x7f4332]
+const clay = [0x8f5a45, 0x99644e, 0x845140, 0xa37058, 0x8b5c4a, 0x774b3d]
 const grey = 0x5f636a
 const soffit = 0x332a26
 const { ridge, out, top, flat, tail, west } = roof

@@ -1586,6 +1586,18 @@
   "evidence": "plan"
  },
  {
+  "ref": "120b",
+  "name": "Bazar des Magasins réunis",
+  "x": -337.75,
+  "z": -49.87,
+  "w": 7.6,
+  "d": 8.7,
+  "h": 10,
+  "kind": "hall",
+  "rot": -5.54,
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,
