@@ -749,8 +749,7 @@ function frieze(frame, w, y0, y1, flip) {
 
   // Recess: soffit, then joinery with a door between two show windows.
   const s0 = part('wood', 'moss', { frame: at(0, 0, 0), tint: 0.95 })
-  grid(s0, 1, 1, (u, v) => [mix(-1.42, 1.42, u), mix(3.016, 3.05, v), mix(-0.3, 0.0, v)], (u, v) => [u * 4, v]) // prettier-ignore
-  s0.f(0, 1, 3, 2)
+  grid(s0, 1, 1, (u, v) => [mix(-1.42, 1.42, u), mix(3.05, 3.016, v), mix(0, -0.3, v)], (u, v) => [u * 4, v]) // prettier-ignore
   s0.done()
   const [zf, zb] = [-0.283, -0.345]
   const stile = (a, b, z = zf) => bar(a, b, 0.41, head1, zb, z, 'moss', 'wood', 1.1)
