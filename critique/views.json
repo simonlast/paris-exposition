@@ -13139,9 +13139,48 @@
  "A73293": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post",
+     "The right post stands in front of the peasant and the seated woman, who are clear in the plate: post, wall and camera do not agree",
+     "Light is evenly dim; in the plate sun rakes the posts, bench and floor and lights the paintings",
+     "The left painting is cut by a garland strip and a flower column that hide the accordion player and the drummer",
+     "Ceiling is near black without its glass bowl lamp; the plate has a pale ceiling and a broad dark diagonal beam",
+     "Posts look like folded card with knife-straight facets",
+     "Bench is drab khaki, its end post notched down to the seat; the plate has polished golden oak, plain below the arm",
+     "A second bench stands at the left where the plate has a table or stand; the floor repeats one small weave"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Riders and wheat",
+      "real": false,
+      "true": false,
+      "worst": "painting cut in two"
+     },
+     {
+      "name": "Peasant with a sheaf",
+      "real": false,
+      "true": false,
+      "worst": "hidden by the post"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

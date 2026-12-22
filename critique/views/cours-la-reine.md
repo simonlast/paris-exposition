@@ -139,6 +139,35 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
+## A73293
+
+**Poland · Painted hall, March to June** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · light 3 · beauty 2.5
+
+1. The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post
+2. The right post stands in front of the peasant and the seated woman, who are clear in the plate: post, wall and camera do not agree
+3. Light is evenly dim; in the plate sun rakes the posts, bench and floor and lights the paintings
+4. The left painting is cut by a garland strip and a flower column that hide the accordion player and the drummer
+5. Ceiling is near black without its glass bowl lamp; the plate has a pale ceiling and a broad dark diagonal beam
+6. Posts look like folded card with knife-straight facets
+7. Bench is drab khaki, its end post notched down to the seat; the plate has polished golden oak, plain below the arm
+8. A second bench stands at the left where the plate has a table or stand; the floor repeats one small weave
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Riders and wheat | fail | fail | painting cut in two |
+| Peasant with a sheaf | fail | fail | hidden by the post |
+
+**Next:** The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post
+
 ## A45678S
 
 **Poland · Court and Kuna’s Rhythm** · matters 3 of 5
@@ -554,15 +583,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
 2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
 3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
-
-## A73293
-
-**Poland · Painted hall, March to June** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 33 |
 
 ## GARVEST-1925
 

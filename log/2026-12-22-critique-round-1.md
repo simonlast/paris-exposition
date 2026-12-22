@@ -273,3 +273,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46213S, Nancy et l'Est                             | release 20            | first critique  |               |                | 2.5: a lamp post across the view, mirrored carving, black portal      |
 | A47908, inside the British gallery                  | release 20            | first critique  |               |                | 3: matt floor, flat ceiling, missing sculpture                        |
 | A47973, the portal of Nancy                         | release 20            | first critique  |               |                | 3: other glass panels, capsule fountain, floating light strips        |
+| A73293, the painted room with the carved posts      | release 20            | first critique  |               |                | 3: the painting is cut where a post hid it                            |
