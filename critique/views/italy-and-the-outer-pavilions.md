@@ -1213,6 +1213,39 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Next:** The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone
 
+## A46139S
+
+**Colonial Art across the flower bed** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46139S.webp" width="300" alt="Photograph A46139S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel
+2. All carving is a pitted blur: the two phoenixes in the gable, the framed tablet over the door, the belt and the scrolls
+3. Galleries, eaves and doorway are pale and flat inside; the photograph has deep shade with a view through, and climbers spilling over the balcony
+4. The lattice under the eaves is a coarse black zigzag print with a bare cream strip above; the photograph has fine interlaced diamonds up to the eaves
+5. The canopy is jumbled mint scales on flat boards instead of straight rows of tiles on carved scrolls
+6. The trees are too bright and stand further right, covering an open bay, and the hedge is a solid box
+7. The elephants are streaked like marble without eyes, the bench is clean orange, and the ornament and pot beside it are missing
+8. A block of wall cuts into the lower left corner
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 gable, scrolls and jars | fail | fail | phoenixes melted |
+| 02 window, lattice and belt | fail | fail | zigzag print |
+| 03 canopy, tablet and door case | fail | fail | tablet a pale stain |
+| 04 wing and gallery | fail | fail | flat beige box |
+| 05 bed, elephants and vase | fail | fail | blue ground |
+| 06 jars, hedge and bench | fail | fail | plastic-looking bench |
+
+**Next:** The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5

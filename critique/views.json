@@ -20083,5 +20083,77 @@
    }
   ],
   "pictures": []
+ },
+ "A46139S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel",
+     "All carving is a pitted blur: the two phoenixes in the gable, the framed tablet over the door, the belt and the scrolls",
+     "Galleries, eaves and doorway are pale and flat inside; the photograph has deep shade with a view through, and climbers spilling over the balcony",
+     "The lattice under the eaves is a coarse black zigzag print with a bare cream strip above; the photograph has fine interlaced diamonds up to the eaves",
+     "The canopy is jumbled mint scales on flat boards instead of straight rows of tiles on carved scrolls",
+     "The trees are too bright and stand further right, covering an open bay, and the hedge is a solid box",
+     "The elephants are streaked like marble without eyes, the bench is clean orange, and the ornament and pot beside it are missing",
+     "A block of wall cuts into the lower left corner"
+    ],
+    "holds": "Gable, canopy, both wings with galleries, flower bed, elephants, jars and bench all stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 gable, scrolls and jars",
+      "real": false,
+      "true": false,
+      "worst": "phoenixes melted"
+     },
+     {
+      "name": "02 window, lattice and belt",
+      "real": false,
+      "true": false,
+      "worst": "zigzag print"
+     },
+     {
+      "name": "03 canopy, tablet and door case",
+      "real": false,
+      "true": false,
+      "worst": "tablet a pale stain"
+     },
+     {
+      "name": "04 wing and gallery",
+      "real": false,
+      "true": false,
+      "worst": "flat beige box"
+     },
+     {
+      "name": "05 bed, elephants and vase",
+      "real": false,
+      "true": false,
+      "worst": "blue ground"
+     },
+     {
+      "name": "06 jars, hedge and bench",
+      "real": false,
+      "true": false,
+      "worst": "plastic-looking bench"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
