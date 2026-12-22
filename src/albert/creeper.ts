@@ -85,9 +85,9 @@ export function creeper(f: Form, curtains: readonly Curtain[], sill: number, she
       }
       // Side twigs stand off all round, closer together where it hangs.
       const length = Math.hypot(x1 - x0, out) + fall
-      const twigs = Math.round(length * 8)
+      const twigs = Math.round(length * 10)
       for (let j = 0; j < twigs; j++) {
-        const s = last * (0.1 + 0.9 * f.random() ** 0.75) * 0.999,
+        const s = last * (0.1 + 0.9 * f.random() ** 0.95) * 0.999,
           p = point(s)
         const hangs = s > over
         const turn = 6.3 * f.random(),
@@ -108,10 +108,10 @@ export function creeper(f: Form, curtains: readonly Curtain[], sill: number, she
           for (const e of [-1, 1]) {
             const dir = way.clone().multiplyScalar(0.55).addScaledVector(across, e * 0.8)
             dir.y -= 0.22 * f.random()
-            leaflet(f, at, dir.normalize(), outward, 0.036 * f.vary(0.3))
+            leaflet(f, at, dir.normalize(), outward, 0.044 * f.vary(0.3))
           }
         }
-        leaflet(f, end, way, outward, 0.046 * f.vary(0.25))
+        leaflet(f, end, way, outward, 0.055 * f.vary(0.25))
       }
     }
 }

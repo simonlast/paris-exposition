@@ -234,9 +234,10 @@ const shades = `
     float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
     // Exhibition plaster of one season. Faint runs below the copings
     // and a thin splash line, never the grime of a standing street.
+    // Limewash shows no runs, only soft patches: tone.y trades one for the other.
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
@@ -432,7 +433,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
-  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4 })
+  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
     { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },

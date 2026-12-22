@@ -37,8 +37,9 @@ const slotLine = (x: number, w: number, y0: number, y1: number) => [[x - w, y0],
 function casement(f: Form, x: number, y: number, w: number, h: number, z: number, leaves = 2, wood = 0x4a3022) {
   f.use('pane', 0x8f9ba6)
   f.quad([x - w / 2, y, z - 0.02], [x + w / 2, y, z - 0.02], [x + w / 2, y + h, z - 0.02], [x - w / 2, y + h, z - 0.02])
-  f.use('plaster', 0x3d4148)
-  f.quad([x - w / 2, y, z - 0.35], [x + w / 2, y, z - 0.35], [x + w / 2, y + h, z - 0.35], [x - w / 2, y + h, z - 0.35])
+  // Close behind the glass, so that it reads as the even grey of the plates.
+  f.use('plaster', 0x6d727a)
+  f.quad([x - w / 2, y, z - 0.05], [x + w / 2, y, z - 0.05], [x + w / 2, y + h, z - 0.05], [x - w / 2, y + h, z - 0.05])
   const leaf = w / leaves
   for (let i = 0; i < leaves; i++) {
     const c = x - w / 2 + leaf * (i + 0.5),
@@ -785,9 +786,9 @@ export function maghrebGreen() {
   creeper(
     f,
     [
-      { from: T - 1.7, to: T - 2.75, spread: 1.1, shoots: 46, drop: 1.55 },
-      { from: T - 0.1, to: T - 0.75, spread: 0.95, shoots: 36, drop: 1.05 },
-      { from: T + 1.1, to: T + 0.75, spread: 0.6, shoots: 13, drop: 1.55 },
+      { from: T - 1.2, to: T - 2.2, spread: 1.25, shoots: 80, drop: 1.6 },
+      { from: T + 0.7, to: T - 0.05, spread: 1.05, shoots: 54, drop: 1.2 },
+      { from: T + 1.6, to: T + 1.25, spread: 0.6, shoots: 20, drop: 1.85 },
     ],
     4.56,
     4.24,

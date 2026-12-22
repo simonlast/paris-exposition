@@ -451,7 +451,7 @@ export function groundHeight(x: number, z: number) {
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -188 && x < -164 && z > -122 && z < -102) {
+  if (x > -188 && x < -164 && z > -122 && z < -94) {
     const { x: X, z: Z, bearing } = outer.Espagne
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
