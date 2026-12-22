@@ -11,7 +11,7 @@ import { inset, pitch as L } from './towerSites.ts'
 import atlas from './galleryAtlas.json' with { type: 'json' }
 
 export const surface = 'gallery marble'
-type Panel = keyof typeof atlas
+export type Panel = keyof typeof atlas
 const third = 2.95,
   side = (L - third) / 2
 // Heights shared by every bay: plinth, picture, transom, frieze and cornice.
@@ -25,7 +25,7 @@ const concrete = 0xb9b3a6,
 
 // One rectangle of a photographed panel. The crop runs 0 to 1 across the
 // panel, and a reversed pair turns it over.
-function tile(
+export function tile(
   name: Panel,
   x: number,
   y: number,
@@ -42,7 +42,7 @@ function tile(
     uv.setXY(i, u + U * (uv.getX(i) ? b : a), v + V * (uv.getY(i) ? d : c))
   return g
 }
-function polished(parts: T.BufferGeometry[]) {
+export function polished(parts: T.BufferGeometry[]) {
   const g = mergeGeometries(parts)
   g.name = surface
   return g

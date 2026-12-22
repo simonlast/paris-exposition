@@ -790,7 +790,7 @@ export function awning() {
     n = 1,
   ) => add(sheet(n, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
   // Soffit in burnt orange, a fillet, then brackets in the shadow of the fascia.
-  slope(0.06, 5.52, 0.9, 5.1, (x) => mix(0xd98444, 0xc06f33, 0.5 + 0.5 * Math.sin(x * 3)), 24)
+  slope(0.06, 5.52, 0.9, 5.1, (x) => mix(0xc98350, 0xb0703f, 0.5 + 0.5 * Math.sin(x * 3)), 24)
   slope(0.9, 5.1, 0.9, 5.06, 0x3d2c22)
   slope(0.9, 5.06, 0.95, 5.04, 0x8d6e52)
   slope(0.95, 5.04, 1.34, 5.0, 0x2e2621)

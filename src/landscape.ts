@@ -39,8 +39,8 @@ import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walk
 import { lamp } from './bridge'
 import { avenueLamps } from './south/avenueLamps.ts'
 
-function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
-  flowerBed(x, z, w, d, { flowers })
+function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed', drawn = true) {
+  if (drawn) flowerBed(x, z, w, d, { flowers })
   // The former beds drew two samples a metre. Later trees depend on them.
   for (let j = 0; j < Math.min(d, 28); j++) for (let i = 0; i < 2; i++) rnd()
 }
@@ -454,8 +454,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         drum(x, h + 0.033, z, r * 1.38, 0.064, dark, 12, 0.7)
       }
     } else bed(-15, 156, 9, 16)
-    // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16)
+    // A45551 shows open pavement and the avenue east of the Studium Louvre, and
+    // A47970 none but the asters before Goldscheider's front at z = 206.
+    for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16, 'mixed', s > 0)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
