@@ -1142,3 +1142,109 @@ export function heap(
     }
   grow(kind, plants)
 }
+
+// Virginia creeper on a wall that faces +z: strands that climb side by side,
+// cross, and stop at different heights. The foot is wider than the top. `bare`
+// is a stretch, as shares of the height, where few leaves are left.
+export function woodbineWall(x: number, y: number, z: number, wide: number, tall: number, seed: number, { bare = [2, 2] as readonly [number, number], full = 1 } = {}) {
+  const r = dice(seed, x + y)
+  const vine: Seedling[] = [],
+    tips: Seedling[] = []
+  const strands = Math.max(1, Math.round((full * wide) / 0.14))
+  for (let k = 0; k < strands; k++) {
+    const u = strands < 2 ? 0 : (k + 0.5) / strands - 0.5
+    const top = tall * (k === strands >> 1 ? 1 : 0.42 + 0.56 * r())
+    const phase = 6.3 * r()
+    const line = (h: number) => x + u * wide * (1.75 - (1.2 * h) / tall) + 0.05 * Math.sin(1.9 * h + phase) + 0.02 * Math.sin(5 * h + 2 * phase)
+    for (let h = 0.02 + 0.2 * r(); h < top - 0.4; h += 0.33 + 0.1 * r()) {
+      const t = h / tall
+      if (t > bare[0] && t < bare[1] && r() < 0.75) {
+        tips.push({ x: line(h), y: y + h, z, size: 0.75, height: 0.9, turn: 0.2 * (r() - 0.5) })
+        continue
+      }
+      const size = 1.02 - 0.42 * t + 0.16 * (r() - 0.5)
+      const lean = line(h + 0.3) - line(h)
+      vine.push({ x: line(h), y: y + h, z: z + 0.012 * r(), size: size * (0.85 + 0.25 * r()), height: Math.max(0.78, size), turn: 0.2 * (r() - 0.5), tilt: new T.Vector3(3 * lean + 0.15 * (r() - 0.5), 1, 0.03 * r()).normalize() })
+    }
+    tips.push({ x: line(top - 0.4), y: y + top - 0.42, z, size: 0.95, height: 0.95, turn: 0.2 * (r() - 0.5), tilt: new T.Vector3(0.5 * (r() - 0.5), 1, 0).normalize() })
+  }
+  grow('woodbine', vine)
+  grow('woodbineTip', tips)
+}
+
+// An evergreen kept roughly square with shears some weeks ago: flat sides, soft
+// corners, new shoots that stand out of the cut, and shade inside.
+export function clippedBlock(x: number, z: number, wide: number, deep: number, tall: number, seed: number) {
+  const r = dice(seed, x)
+  const plants: Seedling[] = []
+  const put = (u: number, h: number, v: number, out: T.Vector3, shade: number) => {
+    const long = 0.3 * (0.92 + 0.22 * r())
+    const root = new T.Vector3(x + u, h, z + v).addScaledVector(out, -long)
+    plants.push({
+      x: root.x,
+      y: Math.max(0.02, root.y),
+      z: root.z,
+      size: 0.98 + 0.12 * r(),
+      height: long / 0.29,
+      turn: 6.3 * r(),
+      tilt: out.clone().add(new T.Vector3(0.3 * (r() - 0.5), 0.2 * (r() - 0.5), 0.3 * (r() - 0.5))).normalize(),
+      shade,
+    })
+  }
+  const step = 0.15
+  const cells = (l: number) => Math.max(2, Math.round(l / step))
+  for (let i = 0; i < cells(wide); i++)
+    for (let j = 0; j < cells(deep); j++) {
+      const u = ((i + 0.2 + 0.6 * r()) / cells(wide) - 0.5) * wide,
+        v = ((j + 0.2 + 0.6 * r()) / cells(deep) - 0.5) * deep
+      const edge = Math.max(Math.abs(u) / wide, Math.abs(v) / deep) * 2
+      put(u, tall * (1 - 0.02 * edge ** 6) + 0.03 * r() ** 3, v, new T.Vector3(0.2 * (u / wide), 1, 0.2 * (v / deep)).normalize(), 0)
+    }
+  const round = 2 * (cells(wide) + cells(deep))
+  for (let h = 0.2; h < tall - 0.05; h += 0.15)
+    for (let i = 0; i < round; i++) {
+      const a = ((i + 0.7 * r()) / round) * 2 * Math.PI
+      const c = Math.cos(a),
+        s = Math.sin(a)
+      // Round the plan of a square with soft corners.
+      const m = (Math.abs(c) ** 11 + Math.abs(s) ** 11) ** (-1 / 11)
+      const swell = 0.97 + 0.04 * r()
+      put((c * m * swell * wide) / 2, h + 0.06 * r(), (s * m * swell * deep) / 2, new T.Vector3(c * m, 0.75, s * m).normalize(), 0.35 * (1 - h / tall))
+    }
+  grow('spindle', plants)
+}
+
+// Long grass left along the rim of a lawn, where the mower does not reach: tufts
+// of every size with gaps between them, that lean out over the path. `line` runs
+// with the plot on its right.
+export function shaggyRim(line: readonly Corner[], y: number) {
+  const r = dice(line[0][0], line[0][1])
+  const sod: Seedling[] = []
+  for (let i = 1; i < line.length; i++) {
+    const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]]
+    const long = Math.hypot(x1 - x0, z1 - z0)
+    const nx = -(z1 - z0) / long,
+      nz = (x1 - x0) / long
+    const n = Math.max(3, Math.round(long / 0.026))
+    for (let k = 0; k < n; k++) {
+      const t = (k + r()) / n
+      const px = x0 + (x1 - x0) * t,
+        pz = z0 + (z1 - z0) * t
+      // How far in from the rim, and how well it grows there.
+      const back = -0.05 + 0.3 * r() ** 1.3
+      const lush = 0.5 + 0.5 * drift(3.1 * px + 1.7 * pz, 2.7 * pz - px)
+      if (r() > 0.35 + 0.65 * lush) continue
+      const lean = (0.75 * r() - 0.05) * (1 - 2 * Math.max(0, back))
+      sod.push({
+        x: px + back * nx,
+        y: y - 0.012 - (back < 0 ? 0.03 : 0),
+        z: pz + back * nz,
+        size: 0.75 + 0.5 * r(),
+        height: (0.55 + 0.75 * lush) * (0.7 + 0.6 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(-lean * nx + 0.3 * (r() - 0.5), 1, -lean * nz + 0.3 * (r() - 0.5)).normalize(),
+      })
+    }
+  }
+  grow('fringe', sod)
+}

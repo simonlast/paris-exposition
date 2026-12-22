@@ -203,9 +203,10 @@ function exposure(id: string): {
     // September. The shadow of the lamp gives a sun 30 degrees short of south.
     case 'A48012':
       return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
-    // The same day about noon. Light runs along the front, the porch lies in shade.
+    // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
+    // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
-      return { sun: paris(258, 12.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
+      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
