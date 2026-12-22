@@ -797,11 +797,31 @@ const bowCos = Math.cos(bow.local.angle * rad),
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
+// The ground as a walker feels it: the average within a stride, weighted towards
+// the middle. Steps become a slope that starts and ends softly. It depends on the
+// place alone, so it never lags, at any speed or frame rate. The samples lie on a
+// fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
+const stride = 0.6,
+  lattice = 0.12
+export function footing(x: number, z: number) {
+  let sum = 0,
+    total = 0
+  for (let i = Math.ceil((x - stride) / lattice); i * lattice < x + stride; i++)
+    for (let k = Math.ceil((z - stride) / lattice); k * lattice < z + stride; k++) {
+      const px = i * lattice,
+        pz = k * lattice
+      const near = 1 - ((px - x) ** 2 + (pz - z) ** 2) / stride ** 2
+      if (near <= 0) continue
+      sum += near * near * groundHeight(px, pz)
+      total += near * near
+    }
+  return sum / total
+}
 // Height of the eye above the datum. Steps and terraces lift a visitor on foot.
 // From the air they no longer do, or the view would jolt while passing over.
 export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
   const u = Math.max(0, Math.min(1, (y - 12) / 48))
-  return y + groundHeight(x, z) * (1 - u * u * (3 - 2 * u))
+  return u < 1 ? y + footing(x, z) * (1 - u * u * (3 - 2 * u)) : y
 }
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
