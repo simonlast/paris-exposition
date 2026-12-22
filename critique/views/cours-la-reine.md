@@ -863,6 +863,44 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 
 **Next:** The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
 
+## A45411S
+
+**Poland · Rear gate** · matters 2 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45411S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45411S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45411S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45411S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 44 | 45 | 57 | 58 | 57 | 58 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
+2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
+3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
+
+**release 26, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The walls of the whole front are even beige with faint streaks; the photograph has bright plaster with patches, repairs and shifts of tone
+2. The sunburst in the gable is seven blunt blocks stuck on, one cutting through the edges at the top; the photograph has shallow broad folds that melt into the plaster
+3. The iron gate has flat diamond leaves on straight sticks repeated four times; the photograph has a dense dark centre with fine curling stems and slim blades
+4. The glass of the spire is ruler-straight mesh over flat panels; the photograph has small wavy panes that sparkle, a deep V in the top roof and a vase-like ornament at its foot
+5. The trees at the left are two low rounded columns; the photograph has one tall broad crown with feathery branches
+6. The foot of the lamp is smooth and faceted; the photograph has coarse speckled stone, a broken slab and a dark collar
+7. The steps are perfect extrusions on smeared ground; the photograph has worn treads with ragged patches and loose gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 metal and glass spire | fail | fail | ruled mesh |
+| 02 gable and name | fail | fail | stuck-on blocks |
+| 03 wrought-iron gate | fail | fail | diamond leaves |
+| 04 lamp post foot | fail | fail | smooth facets |
+| 05 flower boxes and steps | fail | fail | extruded steps |
+| 06 trees and wall | fail | fail | twin columns |
+
+**Next:** The walls of the whole front are even beige with faint streaks; the photograph has bright plaster with patches, repairs and shifts of tone
+
 ## A47063S
 
 **Japan · Garden veranda** · matters 2 of 5
@@ -892,18 +930,3 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 1. The upper windows are half hidden by a long row of hanging bamboo blinds. The photograph shows tall glazed windows, open to view along the whole side, with pale panes and reflections; the scene's visible panes are flat black.
 2. The surroundings are wrong. The photograph has dark trees at left, a statue and conifer at right, and a thick black and white banded mast at the corner; the scene has a large plain gabled building at left, open street at right and no mast.
 3. The wall and fence patterns are too coarse and uniform. The photograph has dark boards in separate upright panels below the windows and a gridded bamboo gate; the scene has a loud continuous orange-brown herringbone, basket weave and a plain plank gate.
-
-## A45411S
-
-**Poland · Rear gate** · matters 2 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45411S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45411S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45411S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45411S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 44 | 45 | 57 | 58 | 57 | 58 |
-
-**release 8, first look: 2 of 4 off**
-
-1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
-2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
-3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.

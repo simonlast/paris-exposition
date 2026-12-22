@@ -561,7 +561,7 @@
  "A45411S": {
   "owner": "Cours-la-Reine",
   "matters": 2,
-  "next": "",
+  "next": "The walls of the whole front are even beige with faint streaks; the photograph has bright plaster with patches, repairs and shifts of tone",
   "simon": [],
   "verdicts": [
    {
@@ -574,6 +574,68 @@
      "The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too."
     ],
     "holds": "Camera, massing, gable with its sunburst, lettering, steps and flower boxes line up closely."
+   },
+   {
+    "release": "release-26",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The walls of the whole front are even beige with faint streaks; the photograph has bright plaster with patches, repairs and shifts of tone",
+     "The sunburst in the gable is seven blunt blocks stuck on, one cutting through the edges at the top; the photograph has shallow broad folds that melt into the plaster",
+     "The iron gate has flat diamond leaves on straight sticks repeated four times; the photograph has a dense dark centre with fine curling stems and slim blades",
+     "The glass of the spire is ruler-straight mesh over flat panels; the photograph has small wavy panes that sparkle, a deep V in the top roof and a vase-like ornament at its foot",
+     "The trees at the left are two low rounded columns; the photograph has one tall broad crown with feathery branches",
+     "The foot of the lamp is smooth and faceted; the photograph has coarse speckled stone, a broken slab and a dark collar",
+     "The steps are perfect extrusions on smeared ground; the photograph has worn treads with ragged patches and loose gravel"
+    ],
+    "holds": "The whole front, name, gate, spire, lamp and boxes stand exactly where the photograph has them",
+    "close": [
+     {
+      "name": "01 metal and glass spire",
+      "real": false,
+      "true": false,
+      "worst": "ruled mesh"
+     },
+     {
+      "name": "02 gable and name",
+      "real": false,
+      "true": false,
+      "worst": "stuck-on blocks"
+     },
+     {
+      "name": "03 wrought-iron gate",
+      "real": false,
+      "true": false,
+      "worst": "diamond leaves"
+     },
+     {
+      "name": "04 lamp post foot",
+      "real": false,
+      "true": false,
+      "worst": "smooth facets"
+     },
+     {
+      "name": "05 flower boxes and steps",
+      "real": false,
+      "true": false,
+      "worst": "extruded steps"
+     },
+     {
+      "name": "06 trees and wall",
+      "real": false,
+      "true": false,
+      "worst": "twin columns"
+     }
+    ]
    }
   ],
   "pictures": [
