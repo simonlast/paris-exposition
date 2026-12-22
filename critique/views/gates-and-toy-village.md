@@ -422,6 +422,39 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet
 
+## A45700S
+
+**The clog-maker's house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45700S.webp" width="300" alt="Photograph A45700S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+2. The chestnut branch that hangs over the front is missing, so a bare gable, a slatted band and a white sky show
+3. The porch and balcony are evenly lit to the back; in the photograph they fall to near black
+4. The round tree on its visible trunk and the taller one behind it are missing at the left
+5. The pharmacy beside it has large glossy blue tiles and a hip like sausages, and its bay does not project over the sloping black base
+6. The ground is smooth cream sand; the photograph has coarse gravel
+7. The toys in the case are few, pale cut-outs; the photograph has a crowded row in dark blue, red and white
+8. White specks run down the door edges and a saw-toothed fringe round the foot of the post
+9. Pale strips line the undersides of rails and beams
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Shop sign and flowers | fail | fail | A yellow cap on the right duck, which has a dark hat |
+| Toy case and posters | fail | fail | Pale faceless cut-outs |
+| East windows and gutter | fail | fail | Glossy tiles, a hip like sausages |
+| Carved clog-maker and corner post | fail | fail | The carving is missing |
+| North windows, green slabs and shoes | fail | fail | Shoes in ranks, pale strips where it should be dark |
+
+**Next:** The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+
 ## A47916S
 
 **Door of the Yugoslav pavilion** · matters 3 of 5

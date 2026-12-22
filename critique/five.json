@@ -108,5 +108,33 @@
         "first": "A bright sun over flat ground without shade, and grey walls"
       }
     }
+  },
+  "release-29": {
+    "photo": {
+      "A46182S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The vase is clay instead of glass, on a blank plinth"
+      },
+      "A45700S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "The balcony and porch are evenly lit; in the photograph they are nearly black"
+      },
+      "A47125S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 2.5,
+        "first": "The empty relief panel, then the grey, opaque water"
+      }
+    }
   }
 }

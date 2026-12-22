@@ -1304,6 +1304,39 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
 
+## A46182S
+
+**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
+
+1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
+2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
+3. The glass light with petals that hangs in the opening is missing
+4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
+5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
+6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
+7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
+8. The floor band is large blue-grey bricks instead of small pale pieces
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
+| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
+| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
+| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
+| Right curtain, corner and seat | fail | fail | Stiff equal folds |
+| Floor and its bands | fail | fail | Raised blue-grey bricks |
+
+**Next:** The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
+
 ## A46205
 
 **Horticulture** · matters 3 of 5
@@ -1363,6 +1396,40 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Doors and glass | fail | fail | dark tunnel |
 
 **Next:** Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+
+## A47125S
+
+**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 42 | 40 | 42 |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The golden relief of the woman with the raised arm is missing from the pillar: an empty recess
+2. The water is an opaque grey sheet with a torn, blocky reflection; the photograph's is nearly black and clear, with the tiled side showing below
+3. The bronzes in the niches are hooded shapes in skirts; the middle one is a man with bowed head and a jacket
+4. The carved lattice beside the niches is missing
+5. All stone is white with one coarse stucco grain; the photograph's is warm, fine and stained
+6. The stone table's dome is dark smooth metal in the photograph, ours a beaded cream dome
+7. The tiles of the rim are random blue blobs instead of rows of fans
+8. The red beds are smooth high mounds; the photograph's are low, dark and ragged with pale flowers
+9. A white globe stands on the roof corner where the photograph has only a block
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass fountain pillar | fail | fail | An empty recess |
+| Painting on the wall | fail | fail | The title is cut off by the ledge |
+| Bronze and its niche | fail | fail | A hooded figure in a skirt |
+| Vase and stone table | fail | fail | A beaded cream dome |
+| Tiled pool edge and water | fail | fail | Grey opaque water with a torn reflection |
+| Beds and hedge | fail | fail | Smooth mounds of equal leaves |
+
+**Next:** The golden relief of the woman with the raised arm is missing from the pillar: an empty recess
 
 ## A47965S
 
@@ -3197,15 +3264,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score |  |
 
 **Next:** Water lilies in the pools, and the brown border round each cone.
-
-## A47125S
-
-**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 | 42 | 40 | 42 |  |
 
 ## A47127S
 
