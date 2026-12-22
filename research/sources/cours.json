@@ -1,4 +1,10 @@
 {
+ "A45402": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The same view in June, before the library had its name. It shows the porch best."
+ },
  "A45403": {
   "supports": [
    "relief-bouchon",
@@ -15,7 +21,12 @@
   "supports": [
    "83"
   ],
-  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door."
+  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door.",
+  "files": [
+   "sculpture/italy-niche-right.bin",
+   "sculpture/italy-niche-right-normal.webp",
+   "sculpture/italy-niche-right-shade.webp"
+  ]
  },
  "A45534": {
   "supports": [
@@ -24,6 +35,21 @@
   "shows": "The front, the hanging banners and the street lamp.",
   "files": [
    "src/banner.webp"
+  ]
+ },
+ "A45647S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The well, the three arches and the library of Reims behind them."
+ },
+ "A45649S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The last salon behind a row of flower pots. Its floor falls towards the avenue.",
+  "files": [
+   "paintings/provence-contes.webp"
   ]
  },
  "A45684S": {
@@ -39,6 +65,51 @@
   "supports": [
    "66",
    "mural-stryjenska"
+  ]
+ },
+ "A46192S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The court through its gate, with the marble tablet beside it.",
+  "files": [
+   "paintings/provence-contes.webp"
+  ]
+ },
+ "A47897S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The fireplace again, minutes apart. Averaged with A47900S to halve the grain.",
+  "files": [
+   "paintings/provence-contes.webp"
+  ]
+ },
+ "A47898S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The fireplace again, minutes apart. Averaged with A47900S to halve the grain.",
+  "files": [
+   "paintings/provence-contes.webp"
+  ]
+ },
+ "A47899S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The fireplace again, minutes apart. Averaged with A47900S to halve the grain.",
+  "files": [
+   "paintings/provence-contes.webp"
+  ]
+ },
+ "A47900S": {
+  "supports": [
+   "69"
+  ],
+  "shows": "The fireplace of the court, square on. The sharpest of four plates.",
+  "files": [
+   "paintings/provence-contes.webp"
   ]
  },
  "A47908": {

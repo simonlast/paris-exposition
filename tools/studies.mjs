@@ -44,21 +44,35 @@ export const studyCrops = [
   ['A73765X', 'Délices', 2560, 1899, 120, 960, 1260, 760],
 ]
 
-// Maciet 309-20-39. Private lens fit to the nine frame intersections.
-// The awning is lowered in the walking scene. Only the window below it
-// can be compared here. The source remains with the museum.
+// Maciet 309-20-39. Private lens fit to 29 straight edges of the front.
+// The source remains with the museum.
 export const pleyel = {
   id: 'MAD-Pleyel',
-  x: -1.223014,
-  z: 22.750369,
+  x: -1.9267,
+  z: 22.5886,
   y: 1.62,
-  eye: 1.451091,
-  yaw: -112.964196,
-  pitch: 3.219576,
-  roll: 1.091928,
-  fov: 37.947834,
-  shift: 0.092876,
+  eye: 1.3758,
+  yaw: -115.2331,
+  pitch: 0.5921,
+  roll: 1.4274,
+  fov: 38.9219,
+  shift: 0.1669,
   aspect: 2000 / 3050,
+}
+// Collas print of Becker fils, 1134 x 1532 with its mount. Placed from the post,
+// the two figures and the skirting. The source is a link only.
+export const beckerFils = {
+  id: 'Collas-Becker',
+  x: -7.432,
+  z: 14.091,
+  y: 1.63,
+  eye: 1.445,
+  yaw: -135,
+  pitch: 0,
+  roll: 0,
+  fov: 43.9,
+  shift: -0.1085,
+  aspect: 1134 / 1532,
 }
 // Plate 37. Uprights, threshold and railing, with lettering held out.
 export const herbst = {
@@ -172,6 +186,7 @@ export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1
 // Conservatively keep this as a study until the surrounding avenue is fitted.
 export const studies = [mayQuay, eastQuay, belgianAvenue]
 for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
+studyMeasurements.push([beckerFils.id, 'shop', 1134, 1532, 0, 0, 1134, 1532, 2])
 studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
@@ -185,6 +200,7 @@ for (const lens of maitrise)
 export const measurementLenses = [
   ...maitrise,
   mayQuay,
+  beckerFils,
   pleyel,
   eastQuay,
   herbst,

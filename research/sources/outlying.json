@@ -5,6 +5,12 @@
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
+ "A45617": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The same front on 1 July, from almost the same spot."
+ },
  "A45689S": {
   "supports": [
    "128"
@@ -76,11 +82,96 @@
    "sculpture/honour-trades-shade.webp"
   ]
  },
+ "A47107": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The tower from the south-east: octagon window, brackets, painted cross and porch.",
+  "files": [
+   "sculpture/eglise-cross-colour.webp",
+   "sculpture/eglise-cross-normal.webp",
+   "sculpture/eglise-cross-shade.webp",
+   "sculpture/eglise-cross.bin"
+  ]
+ },
+ "A47117S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
+ },
+ "A47901SX": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The porch straight on: four angels, the verse over the door and the names of the makers.",
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin",
+   "sculpture/eglise-east-colour.webp",
+   "sculpture/eglise-east-normal.webp",
+   "sculpture/eglise-east-shade.webp",
+   "sculpture/eglise-east.bin"
+  ]
+ },
+ "A47903S": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47904": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-east-colour.webp",
+   "sculpture/eglise-east-normal.webp",
+   "sculpture/eglise-east-shade.webp",
+   "sculpture/eglise-east.bin"
+  ]
+ },
+ "A47906S": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47985": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The church from the west in morning haze, with the chestnuts, seats and shrubs of its court.",
+  "files": [
+   "sculpture/eglise-cross-colour.webp",
+   "sculpture/eglise-cross-normal.webp",
+   "sculpture/eglise-cross-shade.webp",
+   "sculpture/eglise-cross.bin"
+  ]
+ },
  "A47993": {
   "supports": [
    "128"
   ],
   "shows": "The stone gables to the road, curtains and a row of chairs in September."
+ },
+ "A47996S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
  },
  "A48012": {
   "supports": [

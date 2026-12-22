@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet } from './gardens.ts'
+import { post } from './maitriseGoods.ts'
 import { noise } from './south/plumet.ts'
 import { box, group, relief } from './kit.ts'
 
@@ -154,7 +155,11 @@ export function kerbBorder(
     })),
   )
   }
-  for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
+  // By the house of Mulhouse it is no yew but a column of small glossy leaves
+  // with nearly straight sides (A47222).
+  for (const [z, h, radius] of yews)
+    if (pale) post(-deep / 2 - 0.3, 0.03, z, h, 0.76 * radius, 0.52, 0.12)
+    else cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
 // Broad grey-green pelargoniums over blue lobelia. Heads of orange red and

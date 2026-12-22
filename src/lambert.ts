@@ -10,7 +10,7 @@ import {
   type Species,
 } from './bedding.ts'
 import { blades, conifer, fringe, hedge, sapling, sward } from './gardens.ts'
-import { moulding, type Section } from './ground/masonry.ts'
+import { moulding, slabForm, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
   annexFar,
@@ -76,7 +76,7 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0, sides = fa
     ]
     const foot = xyz.length / 3
     for (const [k, [p, du, dv]] of rim.entries()) {
-      xyz.push(xyz[p * 3] + du * 0.05, Math.min(xyz[p * 3 + 1], 0.19), xyz[p * 3 + 2] + dv * 0.05)
+      xyz.push(xyz[p * 3] + du * 0.05, Math.min(xyz[p * 3 + 1], 0.28), xyz[p * 3 + 2] + dv * 0.05)
       const next = (k + 1) % rim.length
       index.push(p, rim[next][0], foot + k, rim[next][0], foot + next, foot + k)
     }
@@ -112,26 +112,35 @@ const kerbRun = (rows: number[], edge: (v: number) => Point): Point[] => {
     far = rows.map((v): Point => [edge(v)[1], v])
   return [...near, ...far, near[0]]
 }
-// The grass meets a broad coping. Below it a hollow runs down to a plinth.
-// A47096S, measured through its camera. Metres out from the edge of the soil.
-const lip = 0.32
+// The grass meets a coping. Below it a steep hollow runs down to an upright
+// plinth, 21 cm in all. Measured at the joint nearest the camera of A47096S,
+// from the walk up. Metres out from the edge of the soil.
+const lip = 0.16,
+  toe = 0.253
 const kerbSection: Section = [
-  [-lip, 0.16],
-  [-lip, 0.228],
-  [-lip + 0.012, 0.234],
-  [0.1, 0.234],
-  [0.122, 0.228],
-  [0.13, 0.216],
-  [0.133, 0.206],
-  [0.152, 0.19],
-  [0.19, 0.177],
-  [0.245, 0.169],
-  [0.31, 0.166],
-  [0.318, 0.16],
-  [0.415, 0.157],
-  [0.43, 0.15],
-  [0.436, -0.03],
+  [-lip, 0.25],
+  [-lip, 0.322],
+  [-lip + 0.01, 0.328],
+  [0.158, 0.328],
+  [0.166, 0.324],
+  [0.168, 0.314],
+  [0.171, 0.294],
+  [0.18, 0.268],
+  [0.196, 0.247],
+  [0.218, 0.235],
+  [0.238, 0.231],
+  [0.249, 0.227],
+  [toe, 0.219],
+  [toe, -0.03],
 ]
+// A slab of one metre each way whose top falls towards `way`.
+function incline(way: number) {
+  const g = slabForm().translate(0, 0.5, 0)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.5 && p.getZ(i) * way > 0) p.setY(i, 0.31)
+  g.computeVertexNormals()
+  return g
+}
 const pale = 0xc8c7bf,
   tones = [0xcbcac2, 0xc3c1b8, 0xd2d0c7]
 // Corners closer together than a stone are left out of the kerb.
@@ -139,7 +148,7 @@ const kerb = (key: string, line: Point[]) => {
   const run = line.filter(
     (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
   )
-  relief('flag-' + key, () => moulding(run, kerbSection, 1.75), 0, 0, 0, 1, 1, 1, pale)
+  relief('flag-' + key, () => moulding(run, kerbSection, 2.4, 0.003), 0, 0, 0, 1, 1, 1, pale)
 }
 // Blades over the whole lawn, up to the coping.
 function mow(from: number, to: number, edge: (v: number) => Point) {
@@ -305,8 +314,22 @@ export function lambert() {
         v = next
       }
     }
-    const foot = garden.kerb - 0.436
-    lay(-half - 1.7, half + 1.7, 2.15, foot - 0.44, 0.86, 0.119)
+    const foot = garden.kerb - toe,
+      wide = garden.side > 0 ? 0.74 : 1.03
+    lay(-half - 1.7, half + 1.7, 2.15, foot - 0.01 - wide / 2, wide, 0.119)
+    // Its ends run down to the paving, without a step (A46194S).
+    for (const way of [-1, 1])
+      relief(
+        'flag-walk-end' + (way < 0 ? '-north' : '-south'),
+        () => incline(way),
+        foot - 0.01 - wide / 2,
+        -0.05,
+        way * (half + 1.7 + 0.8),
+        wide,
+        0.169,
+        1.6,
+        tones[1],
+      )
     for (const { u, v } of tubs[garden.name])
       relief('lambert-planter', planter, u, turf(u, v) - 0.02, v, 1, 1, 1, 0xffffff)
     for (const { u, v, h } of shafts) {
@@ -444,7 +467,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.4, height: 0.45, turn: 1.1 }])
+  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])

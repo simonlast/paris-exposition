@@ -438,7 +438,17 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 | From 4 m: pool | fail |  | White splinters where floor surfaces cut through each other. |
 | From 5 m: kiosk and flowers | fail |  | A thin line of sticks, and no kiosk. |
 
-**Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
+**c8b216f1, second critic, on the branch: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 3
+
+1. The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.
+2. The white domed kiosk at the right is missing.
+3. The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.
+4. Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.
+5. The landing before the arch is one blank disc without joints or wear.
+
+**Next:** Remake the child on the arch, then the domed kiosk at the right.
 
 ## A45415
 
@@ -804,6 +814,24 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · 
 | Near the beds | fail |  | Leaves hang over bare paving with no soil. |
 
 **Next:** The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
+
+## A47981S
+
+**Collectionneur · Janniot group and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47981S.webp" width="300" alt="Photograph A47981S"> |  |
+| Outline score |  |
+
+**claude/project thread-mjz595, first look: 2 of 4 off**
+
+1. The children on the four arches are smooth stand-ins.
+2. The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.
+3. The hut with a flat roof between basin and trees is missing.
+4. The trees behind are a bright, even green. The plate has thin, dark, broken crowns.
+
+**Next:** The children on the arches, the pale medallion on the hall and the small hut behind the basin. The trees are brighter and rounder than on the plate.
 
 ## A46163S
 

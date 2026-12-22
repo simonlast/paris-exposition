@@ -178,6 +178,10 @@ export function pavilions(
       obj.material = finishes.lifts
       return
     }
+    if (name === 'Sèvres marble') {
+      obj.material = finishes.sevres
+      return
+    }
     if (name === 'cathedral glass') {
       obj.material = finishes.amber
       obj.customDepthMaterial = amberShadow
@@ -201,6 +205,8 @@ export function pavilions(
       }
       obj.material = material
     }
+    // Shapes lit from behind keep the brightness of their paint.
+    if (name.startsWith('lit')) return
     if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)

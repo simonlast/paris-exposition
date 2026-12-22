@@ -5,11 +5,23 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
+import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
+type Look = {
+  colour: number
+  bloom: number
+  hollow: number
+  roughness: number
+  metalness: number
+  weather: number
+  runs?: number
+  // Has a picture of its own colours, name-colour.webp.
+  painted?: boolean
+}
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
@@ -36,6 +48,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // The old marbles on Italy's front, a shade paler than the wall round them.
+  travertine: {
+    colour: 0xcbc3b4,
+    bloom: 0xded8cb,
+    hollow: 0x80766a,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.8,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -64,6 +85,27 @@ export const stuffs = {
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
+  // blue is the mean of them, for the reduced shape.
+  faience: {
+    colour: 0x4f659c,
+    bloom: 0x8a97b0,
+    hollow: 0x1f2a48,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
+  // Buff carved render of the church tower, with its own tones.
+  carvedLime: {
+    colour: 0xc6baa2,
+    bloom: 0xd8cfbb,
+    hollow: 0x7d705c,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.3,
+    painted: true,
   },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
@@ -120,7 +162,7 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
-} as const
+} as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
   name: string
@@ -148,7 +190,7 @@ const FRONT: [string, number, number][] = [
   ['craftsman', -2.16, 0.09],
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
-  ['seated', 0.001, 0.119],
+  ['seated', -0.025, 0.042],
   ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
@@ -178,6 +220,37 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
+  // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
+  {
+    name: 'Village church · West side of the porch',
+    cast: 'eglise-west',
+    stuff: 'faience',
+    x: -355.045,
+    y: 0.1,
+    z: -50.541,
+    facing: 55.24,
+    reach: 40,
+  },
+  {
+    name: 'Village church · East side of the porch',
+    cast: 'eglise-east',
+    stuff: 'faience',
+    x: -351.363,
+    y: 0.1,
+    z: -50.898,
+    facing: -44.16,
+    reach: 40,
+  },
+  {
+    name: 'Village church · Cross of the tower',
+    cast: 'eglise-cross',
+    stuff: 'carvedLime',
+    x: -353.2,
+    y: 11.16,
+    z: -50.68,
+    facing: 5.54,
+    reach: 70,
+  },
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
@@ -220,6 +293,7 @@ export const sites: Site[] = [
   },
   ...gatePanels(),
   ...hallCasts(),
+  ...nicheStatues(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -253,6 +327,25 @@ export const sites: Site[] = [
 function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
   const [x, z] = toSite('XI', u, v)
   return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+}
+
+// A man with a mantle and a draped youth, beside the inscription on Italy's
+// front (La Construction moderne, 1 November 1925, page 5, and A47919S).
+function nicheStatues(): Site[] {
+  const turn = (-italyBearing * Math.PI) / 180
+  const { x: out, z, sill, foot } = nicheStatue
+  return ([['left', -out - 0.08, 10], ['right', out, 0]] as const).map(([side, x, look]) => ({
+    name: 'Italy · statue in the ' + side + ' niche',
+    cast: 'italy-niche-' + side,
+    stuff: 'travertine',
+    x: italyFront.x + x * Math.cos(turn) + z * Math.sin(turn),
+    y: sill + foot,
+    z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
+    facing: look - italyBearing,
+    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
+    scale: 0.94,
+    reach: 60,
+  }))
 }
 
 // Over the doors of the Horticulture hall.
@@ -301,9 +394,9 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.317,
+  const x = 23.617,
     y = 10.676,
-    z = -133.509,
+    z = -128.809,
     turn = -84.29
   const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
     const a = (turn + side) * (Math.PI / 180),
@@ -321,7 +414,8 @@ function belgianFrieze(): Site[] {
       y: y + up,
       z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
       facing: turn + side,
-      reach: 45,
+      // The camera of A47136S sees the front from 60 m.
+      reach: side ? 45 : 90,
     }
   }
   const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
@@ -343,9 +437,9 @@ function towerGroups(): Site[] {
     name: 'Belgique · tower group',
     cast: 'belgian-' + cast,
     stuff: 'bronze',
-    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
     y,
-    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
     facing: -84.29 + yaw,
     scale,
     reach: 30,

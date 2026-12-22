@@ -4,7 +4,7 @@
 // Local x runs north along the front, y up, z out towards the avenue. The
 // front piers stand in the plane z = 0.
 export const bearing = -95.71
-export const front = { x: -27.37, z: -126.6 }
+export const front = { x: -26.67, z: -122.7 }
 export const hall = {
   // The front and the attic above it share one width. The lower storeys step
   // out behind the front to the wider shoulders.
@@ -122,3 +122,6 @@ export const hallWay = [
     z: front.z + x * Math.sin(a) + z * Math.cos(a),
   }
 })
+// The two statues in niches beside the inscription. x is the middle of each
+// niche, foot the height of the block under the figure above the sill.
+export const nicheStatue = { x: 1.39, sill: 10.12, foot: 0.16, z: -0.2 }

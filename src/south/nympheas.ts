@@ -2,7 +2,7 @@
 // A46215S and A46334S. The photographed garden sits a step or two below the
 // court. The court stays level here, so its inner floor meets grade instead.
 import * as T from 'three'
-import { beam, both, box, group, relief } from '../kit.ts'
+import { both, box, group, relief } from '../kit.ts'
 import {
   ball,
   blend,
@@ -15,131 +15,21 @@ import {
   sheet,
   slab,
   turned,
-  type V3,
 } from '../southKit.ts'
 import { earth, roseClump } from '../flowerBeds.ts'
 import { basin } from './sevresSites.ts'
-import { griotte, mix, noise } from './faience.ts'
+import { mix, noise } from './faience.ts'
+import {
+  archTop,
+  castStep,
+  dottedFloat,
+  marbleArch,
+  marbleWall,
+  poolRim,
+  thresholdChain,
+} from './sevresMarble.ts'
 
-const { open, leg, thick, ring, pool, kerb, arch } = basin
-// Stepped extrados, half width and top of each tier. A45494 far arch.
-const S = 0.94
-const tiers: [number, number][] = (
-  [
-    [1.8, 0.5],
-    [1.71, 0.89],
-    [1.61, 1.27],
-    [1.475, 1.64],
-    [1.28, 1.98],
-    [1.02, 2.26],
-    [0.74, 2.45],
-    [0.46, 2.58],
-  ] as const
-).map(([w, y]) => [w * S, y * S])
-const spring = 1.3 * S,
-  apex = 2.39 * S
-const jamb = (y: number) =>
-  y < spring ? open : y >= apex ? 0 : open * Math.sqrt(1 - ((y - spring) / (apex - spring)) ** 2)
-
-function stoneArch() {
-  const parts: T.BufferGeometry[] = []
-  let low = 0
-  for (const [half, top] of tiers) {
-    const base = low
-    for (const side of both)
-      for (const face of both)
-        parts.push(
-          sheet(
-            Math.max(6, Math.round((half - jamb(top)) / 0.022)),
-            Math.max(5, Math.round((top - base) / 0.02)),
-            (u, v) => {
-              const y = base + (top - base) * v,
-                x = jamb(y) + (half - jamb(y)) * u
-              return [side * x, y, (face * thick) / 2]
-            },
-            (x, y) => griotte(x + face * 5, y),
-            side * face < 0,
-          ),
-        )
-    const above = tiers[tiers.findIndex((t) => t[1] === top) + 1]?.[0] ?? 0
-    for (const side of both) {
-      // The risers carry a dark glazed trough with raised lips for the lights.
-      parts.push(slab(side * (half - 0.012), base, 0, 0.03, top - base + 0.03, thick - 0.05, 0x7b6c60))
-      for (const s of both)
-        parts.push(
-          slab(
-            side * (half + 0.012),
-            base,
-            (s * (thick - 0.03)) / 2,
-            0.05,
-            top - base + 0.04,
-            0.03,
-            0x75604f,
-          ),
-        )
-      parts.push(
-        slab(
-          side * ((half + above) / 2 - 0.01),
-          top - 0.012,
-          0,
-          half - above + 0.03,
-          0.03,
-          thick,
-          0x87705f,
-        ),
-      )
-      // A drift of tiny bulbs falls from the ledge across each riser.
-      const count = Math.round((top - base) / 0.014)
-      for (let i = 0; i < count; i++) {
-        const t = (i + 0.5) / count,
-          across = 0.09 * Math.cos(t * 2.6) + 0.12 * (noise(i * 3.7, half * 9) - 0.5)
-        parts.push(
-          painted(
-            new T.TetrahedronGeometry(0.0085 + 0.004 * noise(i * 9.1, 4)).translate(
-              side * (half + 0.012),
-              top - (top - base) * t,
-              across,
-            ),
-            i % 3 ? 0xd9cba8 : 0xf4eacb,
-          ),
-        )
-      }
-    }
-    low = top
-  }
-  // Intrados, lighter where the plates show sun on a honed return.
-  const line: [number, number][] = [
-    [open, 0],
-    [open, 0.65],
-    [open, spring],
-  ]
-  for (let i = 1; i <= 24; i++)
-    line.push([
-      open * Math.cos((i / 24) * (Math.PI / 2)),
-      spring + (apex - spring) * Math.sin((i / 24) * (Math.PI / 2)),
-    ])
-  for (const side of both)
-    parts.push(
-      sheet(
-        line.length - 1,
-        9,
-        (u, v) => {
-          const [x, y] = line[Math.round(u * (line.length - 1))]
-          return [side * x, y, (v - 0.5) * thick]
-        },
-        // Pale honed stone, veined along the arch, A45501S.
-        (x, y, z) =>
-          mix(
-            mix(0xdfcfb4, 0xb99b78, 0.9 * noise(z * 16, y * 1.7 + x)),
-            0x9a7a5c,
-            0.5 * ease(0.06, 0.015, Math.abs(noise(z * 9 + 5, y * 2.2) - 0.5)),
-          ),
-        side < 0,
-      ),
-    )
-  return fuse(...parts)
-}
-
+const { leg, ring, pool, kerb, arch } = basin
 // Small gilded child leaning over the arch, knees drawn beneath.
 function child() {
   // A45494: hands planted, back arched, a heavy bob of hair hanging forward.
@@ -172,33 +62,6 @@ function child() {
   return g
 }
 
-// One brass chain between two eyes in the jambs, its links set crosswise.
-function chain() {
-  const parts: T.BufferGeometry[] = []
-  const hang = (t: number): V3 => [(t * 2 - 1) * (open - 0.03), 0.82 - 0.345 * 4 * t * (1 - t), 0]
-  const links = 74
-  for (let i = 0; i < links; i++) {
-    const a = hang(i / links),
-      b = hang((i + 1) / links)
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const link = new T.TorusGeometry(0.011, 0.0032, 4, 10).scale((l * 0.72) / 0.0142, 1, 1)
-    parts.push(
-      painted(
-        link
-          .rotateX(i % 2 ? Math.PI / 2 : 0.2)
-          .rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0]))
-          .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0),
-        i % 2 ? 0xa9956c : 0xc2ae82,
-      ),
-    )
-  }
-  for (const s of both)
-    parts.push(
-      painted(new T.TorusGeometry(0.02, 0.0055, 5, 14).translate(s * (open - 0.022), 0.82, 0), 0x8d7a55),
-    )
-  return fuse(...parts)
-}
-
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
   const g = turned(
@@ -210,7 +73,7 @@ function water() {
     64,
     (x, _y, z) => mix(0x0f1512, 0x222b20, 0.9 * noise(x * 1.1, z * 1.1)),
   )
-  g.name = 'glazed-nympheas'
+  g.name = 'glazed-water nympheas'
   return g
 }
 // A lily pad: a disc cut to the middle, a little wavy, its rim just off the
@@ -264,7 +127,7 @@ function pads() {
   const roll = dice(414)
   const parts: T.BufferGeometry[] = []
   const laid: [number, number, number][] = []
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 460; i++) {
     const cluster = i % 13,
       a = cluster * 2.4 + (roll() - 0.5) * 1.1,
       d = Math.min(pool - 0.25, pool * (0.2 + 0.17 * (cluster % 5)) + (roll() - 0.5) * 0.7)
@@ -300,86 +163,13 @@ function pads() {
     for (let k = 0; k < 11; k++) lily.push(...petal(k * 2.4, 0.026, 0.0022, 0.7 + 0.6 * roll(), 0xd09a20, 0xeec24a))
     parts.push(...lily.map((g) => g.translate(x + (r + 0.03) * Math.sin(a), 0.014, z + (r + 0.03) * Math.cos(a))))
   }
-  return fuse(...parts)
+  // Drawn by the pond's material, which knows their wax.
+  const g = fuse(...parts)
+  g.name = 'glazed-water leaves'
+  return g
 }
-// Cream and slate setts around the pool, readable at both ends of A45492.
-function coping() {
-  const parts: T.BufferGeometry[] = []
-  const count = 44
-  for (let i = 0; i < count; i++) {
-    const a = (i * 2 * Math.PI) / count
-    parts.push(
-      turned(
-        [
-          [pool + 0.24, 0],
-          [pool + 0.24, 0.1],
-          [pool - 0.08, 0.1],
-          [pool - 0.08, 0.02],
-        ],
-        2,
-        i % 2 ? 0x8a8880 : 0xe6dcc4,
-        a,
-        (2 * Math.PI) / count - 0.012,
-      ),
-    )
-  }
-  parts.push(
-    turned(
-      [
-        [pool + 0.235, 0.085],
-        [pool - 0.06, 0.085],
-      ],
-      64,
-      0x9b9484,
-    ),
-  )
-  return fuse(...parts)
-}
-// One quarter of the ring, between two arches.
-function wallRun(half: number) {
-  const parts: T.BufferGeometry[] = []
-  const height = 0.56,
-    w = 0.24
-  for (const s of both) {
-    const r = ring + (s * w) / 2
-    parts.push(
-      sheet(
-        Math.round((2 * half * r) / 0.032),
-        24,
-        (u, v) => {
-          const a = (u * 2 - 1) * half
-          return [-r * Math.sin(a), height * v, r * Math.cos(a)]
-        },
-        (x, y, z) => mix(griotte(Math.atan2(x, z) * ring + s * 9, y), 0x5d473c, 0.2),
-        s > 0,
-      ),
-    )
-  }
-  for (const [r, y, d, h, tone] of [
-    [ring, height, 0.27, 0.014, 0x5b4a41],
-    // A pale honed coping over a dark joint, A45501S and A45583S.
-    [ring, height + 0.014, 0.3, 0.036, 0xd6c9b3],
-  ])
-    parts.push(
-      turned(
-        [
-          [r + d / 2, y],
-          [r + d / 2, y + h],
-          [r - d / 2, y + h],
-          [r - d / 2, y],
-        ],
-        36,
-        tone,
-        -half,
-        2 * half,
-      ),
-    )
-  return fuse(...parts)
-}
-
 export function nympheas() {
-  const pale = 0xe4dbc8,
-    grit = 0xd2c6b0
+  const pale = 0xe4dbc8
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
@@ -390,7 +180,7 @@ export function nympheas() {
           [pool, 0.03],
         ],
         72,
-        (x, _y, z) => mix(0xd9cdb8, 0xb9ab92, 0.7 * noise(x * 2.7, z * 2.7)),
+        0xccc0aa,
       ),
     0,
     0,
@@ -400,103 +190,62 @@ export function nympheas() {
     1,
     0xffffff,
   )
+  const rounded = (r: number, h: number): [number, number][] => [
+    [r, 0],
+    [r, h - 0.022],
+    [r - 0.007, h - 0.007],
+    [r - 0.022, h],
+    [0, h],
+  ]
   relief(
     'nym-kerb',
-    () =>
-      turned(
-        [
-          [kerb, 0],
-          [kerb, 0.13],
-          [kerb - 0.04, 0.16],
-          [ring, 0.17],
-        ],
-        96,
-        (x, y, z) => mix(0xe2dac9, 0xb5a993, 0.55 * noise(x * 2, z * 2) + (y < 0.05 ? 0.4 : 0)),
-      ),
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0xffffff,
+    () => castStep([...rounded(kerb, 0.16).slice(0, 4), [ring, 0.17]], 120),
+    ...([0, 0, 0, 1, 1, 1, 0xffffff] as const),
   )
   relief('nym-water', water, 0, 0.045, 0, 1, 1, 1, 0xffffff)
   relief('nym-pads', pads, 0, 0.05, 0, 1, 1, 1, 0xffffff)
-  relief('nym-coping', coping, 0, 0, 0, 1, 1, 1, 0xffffff)
-  // Three little chequered floats, their tops just clear of the surface.
+  relief('nym-coping', () => poolRim(pool), 0, 0, 0, 1, 1, 1, 0xffffff)
+  // Four dotted floats in a square, and two white tablets leaning back. Both
+  // are placed where A45501S and A45492 agree.
   for (const [x, z] of [
-    [-1.1, 0.9],
-    [0.95, 1.05],
-    [-1.0, -0.65],
+    [-1.07, 1.07],
+    [1.07, 1.07],
+    [-1.07, -1.07],
+    [1.07, -1.07],
   ])
-    for (let i = 0; i < 9; i++) {
-      const u = (i % 3) - 1,
-        v = Math.floor(i / 3) - 1
-      box(x + u * 0.075, 0.03, z + v * 0.075, 0.074, 0.16, 0.074, i % 2 ? 0x3e3d3a : pale)
-    }
+    relief('nym-float', dottedFloat, x, 0.07, z, 1, 1, 1, 0xffffff, 3 * x + 45 * z)
+  for (const [x, z, turn] of [
+    [0.95, -1.4, 180],
+    [-0.6, 2.15, 40],
+  ])
+    group(x, 0, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe9e5da, 0, -0.35))
   const gap = Math.atan2(leg - 0.03, ring) * (180 / Math.PI)
-  for (const b of [0, 90, 180, 270])
-    relief('nym-wall', () => wallRun(((arch - gap) * Math.PI) / 180), 0, 0, 0, 1, 1, 1, 0xffffff, b)
+  for (const [i, b] of [0, 90, 180, 270].entries())
+    relief(
+      'nym-wall' + i,
+      () => marbleWall(((arch - gap) * Math.PI) / 180, i),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+      b,
+    )
 
   for (const [i, bearing] of [arch, 180 - arch, 180 + arch, -arch].entries())
     group(0, 0, 0, bearing, () => {
-      relief('nym-arch', stoneArch, 0, 0, ring, 1, 1, 1, 0xffffff)
-      relief('nym-child', child, 0, 2.58 * S, ring, 0.98, 0.96, 0.98, 0xffffff, i % 2 ? 108 : -17)
+      relief('nym-arch' + i, () => marbleArch(i), 0, 0, ring, 1, 1, 1, 0xffffff)
+      relief('nym-child', child, 0, archTop, ring, 0.98, 0.96, 0.98, 0xffffff, i % 2 ? 108 : -17)
       // A half disc outside and two crescent steps within.
-      relief(
-        'nym-step',
-        () =>
-          turned(
-            [
-              [1.95, 0],
-              [1.95, 0.17],
-              [1.91, 0.2],
-              [0, 0.2],
-            ],
-            28,
-            (x, _y, z) => mix(0xe6ddcc, 0xb8ac98, 0.6 * noise(x * 3, z * 3)),
-            -Math.PI / 2,
-            Math.PI,
-          ),
-        0,
-        0,
-        ring,
-        1,
-        1,
-        1,
-        0xffffff,
-      )
-      for (const [r, h] of [
-        [1.42, 0.1],
-        [1.08, 0.2],
-      ])
-        relief(
-          'nym-stair' + r,
-          () =>
-            turned(
-              [
-                [r, 0],
-                [r, h - 0.02],
-                [r - 0.03, h],
-                [0, h],
-              ],
-              24,
-              pale,
-              Math.PI / 2,
-              Math.PI,
-            ),
-          0,
-          0,
-          ring,
-          1,
-          1,
-          1,
-          grit,
-        )
-      // The threshold stands a little proud of the steps that meet under it.
-      box(0, 0, ring, 2 * open, 0.208, thick - 0.012, pale)
-      relief('nym-chain', chain, 0, 0, ring, 1, 1, 1, 0xffffff)
+      const half = (key: string, r: number, h: number, from: number) =>
+        relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
+      half('nym-step', 1.95, 0.2, -Math.PI / 2)
+      half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
+      half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
+      // A slack chain closes the threshold.
+      relief('nym-chain', () => painted(thresholdChain(), 0x8a7c60), 0, 0, ring, 1, 1, 1, 0xffffff)
     })
   // Five trellised rose clumps in each interval, with a few before the pool.
   for (let q = 0; q < 4; q++)

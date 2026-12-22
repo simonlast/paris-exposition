@@ -1,3 +1,4 @@
+import { castShadows } from './cast.ts'
 import * as T from 'three'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
@@ -272,6 +273,8 @@ function still(scene: T.Scene) {
     if (!mesh.frustumCulled || geometry instanceof T.InstancedBufferGeometry) return
     if (!geometry.hasAttribute('position')) return
     if (mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage === T.DynamicDrawUsage) return
+    // Joined shapes live on the card alone, so there is nothing left to measure.
+    if (!geometry.boundingBox && !geometry.attributes.position.array?.length) return
     if (!geometry.boundingBox) geometry.computeBoundingBox()
     list!.push({ mesh, bounds: new T.Box3(), placed: -1 })
   })
@@ -293,6 +296,8 @@ const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
   const joined = joinedIn(scene)
+  // Shadows first, so that the picture can leave out what is out of view.
+  if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene, camera)
   const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
   let hidden: Hidden = () => false
   // Scene renders are sequential. A shadow update needs off-camera casters.

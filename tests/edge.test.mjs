@@ -26,7 +26,12 @@ test('A click beyond the fence leads to open ground just inside, facing as befor
     // The court behind the Grand Palais is closed, so from there it is on around the palace.
     const near = edge(p.x, p.z)
     const court = near.x < -44 && near.z < -196
-    assert.ok(extra < (court ? 180 : 80), `${JSON.stringify(p)} lands ${extra} m further than the edge`)
+    // From over the river the nearest edge is water, and either bank is some way off.
+    const river = Math.abs(near.z + 0.1 * near.x) < 53
+    assert.ok(
+      extra < (court ? 180 : river ? 90 : 80),
+      `${JSON.stringify(p)} lands ${extra} m further than the edge`,
+    )
   }
 })
 test('Coming down outside glides evenly to the fair', () => {

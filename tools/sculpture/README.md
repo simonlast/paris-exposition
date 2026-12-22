@@ -82,6 +82,14 @@ plate, and the sharpened plate's own tone is laid over the stone.
 5. Add a row to `sites`. The origin is the middle of the foot, on the wall. The
    panel faces +z at `facing: 0`.
 
+A wall in several planes with figures on it, seen in two photographs, wants `splay.py`:
+`python tools/sculpture/splay.py tools/sculpture/sides/west.json out/west.npz`. The JSON names
+both pictures, their cameras, the plan of the wall, the outline of each figure and points marked
+in both plates. The marks fix the depth. `hidden` outlines what only the near plate sees. The
+pictures in the two files of the village church are paths on the machine that made them: fetch
+the originals of A47901SX, A47906S, A47903S and A47904 again first. `panel.py --cut` keeps an
+outline of its own instead of the full rectangle.
+
 A cast that repeats needs no normal estimator, which reads fine low relief as
 flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
@@ -205,6 +213,10 @@ anatomy.
    shrinks back, and it names and stops any leak you did not know of. An open
    bust needs a hull over its cut edges first. Sample the triangles, not only
    their corners: large flat ones leave gaps.
+   **For a figure that comes out whole**, `solid.py raw-512.npz solid.npz .0024
+   .0018` does this by itself: cells that hardly see the sky are
+   inside. The last number closes pits in cloth and eyes. Then `pack.py x name
+   --clean solid.npz`. Two minutes, and half the charts of packing the raw skin.
 10. **Join as distances, not as triangles.** `field.py` turns each closed skin
    into distances on one grid (step 0.0011 of the height). Blend a head or hand
    in over a short stretch of neck or wrist, take the smaller distance between
@@ -230,6 +242,15 @@ anatomy.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
+
+### The short way, for a figure seen from one side
+
+Italy's two niche statues took one hour together, most of it waiting:
+`paint.py` on the blurred crop with every limb and fold named in words, a look
+beside the photograph, a masked second pass for any limb that moved, `cut.py`,
+`trellis.py --res 512`, `solid.py`, `pack.py`. Use it for anything seen from
+more than about ten metres. For a face or hand the visitor can walk up to, go on
+with the steps above.
 
 ### What failed, so nobody tries it again
 
@@ -258,3 +279,7 @@ For every piece, in `research/sculpture.md`: photograph, artist if known,
 licence, size and how it was found, and which parts are inferred. The side away
 from the camera is always inferred on the statue route. The projection is
 always inferred on the relief route unless a second view fixes it.
+
+## The coarse shape
+
+Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.

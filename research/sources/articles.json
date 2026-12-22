@@ -186,6 +186,11 @@
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_005192544lepavillonitalien_compressed.pdf",
   "licence": "Link only",
   "shows": "The main front with its brick and stone courses, and the interiors.",
+  "files": [
+   "sculpture/italy-niche-left.bin",
+   "sculpture/italy-niche-left-normal.webp",
+   "sculpture/italy-niche-left-shade.webp"
+  ],
   "supports": [
    "83"
   ]
@@ -269,6 +274,19 @@
   "supports": [
    "gate-grenelle"
   ]
+ },
+ "MAD-EAL-20": {
+  "type": "photograph",
+  "title": "Pavillon Lalique: outside, doors and dining room",
+  "maker": "Unknown",
+  "supports": [
+   "10"
+  ],
+  "licence": "Link only · MAD Paris",
+  "date": "1925",
+  "archive": "Musée des Arts décoratifs, Paris",
+  "link": "https://madparis.fr/pavillon-lalique",
+  "shows": "Plates EAL 20 to 22. The entrance wall with both wings and the terrace. The glass doors square on, with a rosette at every crossing. The whole dining room, sharp enough to measure its panelling, coffers, windows, chandelier and laid table."
  },
  "Marcilhac-Lepage": {
   "type": "photograph",

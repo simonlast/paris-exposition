@@ -1,5 +1,7 @@
 import * as T from 'three'
+import { sunOnly } from './cast.ts'
 import { cut as cutTo, type Clusters } from './clusters.ts'
+import { share, useShared, type Shared } from './blend.ts'
 import { jobOf, smallest, type Cutter } from './refine.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
@@ -214,7 +216,7 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
 
 // The same finish, reading places from the table. It follows whatever happens to
 // the original, which other meshes may still use.
-function finishFrom(material: T.Material, table: Table, copied: boolean, own?: Own) {
+function finishFrom(material: T.Material, table: Table, copied: boolean, own?: Own, shared?: Shared) {
   const joined = Object.create(material) as T.Material
   const { id, uuid } = new T.Material()
   Object.defineProperties(joined, {
@@ -231,10 +233,12 @@ function finishFrom(material: T.Material, table: Table, copied: boolean, own?: O
       forceSinglePass: { value: true },
       shadowSide: { value: material.shadowSide ?? T.BackSide },
     })
-  joined.customProgramCacheKey = () =>
-    material.customProgramCacheKey() + '-joined' + (own ? own.name + own.size : '')
+  const blend = shared && useShared(joined, material as T.MeshStandardMaterial, shared)
+  const key = blend ? joined.customProgramCacheKey : () => material.customProgramCacheKey()
+  joined.customProgramCacheKey = () => key() + '-joined' + (own ? own.name + own.size : '')
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
+    blend?.(shader)
     placed(shader, table, copied, own)
   }
   return joined
@@ -530,6 +534,24 @@ function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
   }
   return list
 }
+// Directions in short numbers, unless they hold something else.
+function shortNormals(shapes: [T.BufferGeometry, Place][], vertices: number) {
+  const data = new Int16Array(vertices * 4)
+  for (const [g, { base, vertices: n }] of shapes) {
+    const { array } = g.attributes.normal
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < 3; k++) {
+        const v = array[i * 3 + k]
+        if (!(Math.abs(v) < 1.0001)) return
+        data[(base + i) * 4 + k] = Math.round(Math.max(-1, Math.min(1, v)) * 32767)
+      }
+  }
+  return data
+}
+const layoutOf = (g: T.BufferGeometry) =>
+  vertexNames(g)
+    .map((k) => k + kind(g.attributes[k]))
+    .join()
 function join(members: Part[], fine: boolean) {
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -580,6 +602,14 @@ function join(members: Part[], fine: boolean) {
   const geometry = new T.BufferGeometry()
   for (const name of names) {
     const a = first.attributes[name]
+    // One format for as many shapes as can be, so that they share pipelines.
+    if (name === 'normal' && a.array instanceof Float32Array && a.itemSize === 3) {
+      const data = shortNormals(known, vertices)
+      if (data) {
+        geometry.setAttribute(name, new T.BufferAttribute(data, 4, true))
+        continue
+      }
+    }
     const type = a.array.constructor as Float32ArrayConstructor
     // Three short numbers take the room of four. Cards read them faster so.
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
@@ -846,6 +876,23 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
     const made = joinAll([...sets.values()], fine)
+    // Finishes that differ in a few lines share a shader.
+    const shared = share(
+      new Map(
+        [...sets].map(([key, [{ mesh, shapes, copied, colour, own }]]) => [
+          key,
+          {
+            material: mesh.material as T.MeshStandardMaterial,
+            geometry: shapes[0],
+            layout: layoutOf(made.get(sets.get(key)!)!.geometry),
+            copied,
+            colour: !!colour,
+            apart: [own && own.name + own.size, mesh.receiveShadow].join(),
+          },
+        ]),
+      ),
+      renderer,
+    )
     for (const [key, members] of sets) {
       const { geometry, shapes } = made.get(members)!
       const boxes: T.Box3[] = [],
@@ -927,7 +974,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const [{ mesh: model }] = members
       const material = model.material as T.Material
       const { copied, colour, own } = members[0]
-      const finish = finishOf(key, () => finishFrom(material, table, copied, own))
+      const finish = finishOf(key, () => finishFrom(material, table, copied, own, shared.get(key)))
       geometry.setAttribute(
         'joinedFirst',
         // One number for all the copies there will ever be.
@@ -948,6 +995,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       mesh.updateMatrix()
       mesh.matrixAutoUpdate = false
       mesh.layers.enableAll()
+      mesh.layers.disable(sunOnly)
       mesh.customDepthMaterial = model.customDepthMaterial
         ? finishOf(key + 'depth', () => finishFrom(model.customDepthMaterial!, table, copied, own))
         : copied

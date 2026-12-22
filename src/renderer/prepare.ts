@@ -77,8 +77,24 @@ export async function prepareSurfaces(
     renderer.setRenderTarget(target)
     const rest = compile(renderer, scene, camera, far)
     renderer.setRenderTarget(bound)
-    void rest.then(() => settle(renderer))
+    void rest.then(() => settle(renderer)).then(() => sendPictures(renderer, scene))
   }
+}
+
+// Something that joins the scene later. `target` is of the kind it will be drawn to.
+export async function prepareLate(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  target: T.WebGLRenderTarget,
+  object: T.Object3D,
+) {
+  const bound = renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  const ready = compile(renderer, scene, camera, [object])
+  renderer.setRenderTarget(bound)
+  await ready
+  finishReady(renderer)
 }
 
 // Linking is not the end. The first uniform lookup checks the driver's log and
@@ -92,5 +108,36 @@ async function settle(renderer: T.WebGLRenderer) {
   for (const program of [...renderer.info.programs!]) {
     await new Promise((resolve) => setTimeout(resolve))
     program.getUniforms()
+  }
+}
+
+// The opening view sends the pictures it shows. Send the others one per frame, so
+// that a visitor who turns round does not wait for a wall of them at once.
+export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
+  const known = renderer.properties as unknown as { get(o: object): Record<string, unknown> }
+  const waiting = new Set<T.Texture>()
+  const look = (value: unknown) => {
+    if (Array.isArray(value)) return value.forEach(look)
+    if (!(value instanceof T.Texture) || value.isRenderTargetTexture || !value.version) return
+    if (value.image && known.get(value).__version !== value.version) waiting.add(value)
+  }
+  const seen = new Set<T.Material>()
+  scene.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return
+    for (const material of [o.material].flat() as T.Material[]) {
+      if (seen.has(material)) continue
+      seen.add(material)
+      // Finishes of joined shapes inherit their pictures.
+      for (const key in material) look(material[key as keyof T.Material])
+      const uniforms = known.get(material).uniforms as Record<string, T.IUniform> | undefined
+      for (const uniform of Object.values(uniforms ?? {})) look(uniform?.value)
+    }
+  })
+  return waiting
+}
+async function sendPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
+  for (const picture of waitingPictures(renderer, scene)) {
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    renderer.initTexture(picture)
   }
 }

@@ -79,8 +79,9 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // PC26 resolves two additional planted treads, the side rails and three apertures per flank.
   // The two recessed faces share one additional visibility-mapped batch.
   // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
-  // A45420S fills the blue deck with 40 slatted armchairs, tables and clipped balls.
-  assert.ok(triangles <= 150000 && meshes.length <= 44, 'Poiret geometry budget')
+  // A45420S adds the ruled boards and reflectors at its stairhead, and
+  // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
+  assert.ok(triangles <= 200000 && meshes.length <= 54, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -831,7 +832,11 @@ test('Poiret · slatted chairs meet their decks and both uprights, paired canopi
       mesh.getMatrixAt(i, m)
       const s = new T.Vector3().setFromMatrixScale(m)
       if (g.type === 'BoxGeometry') {
-        if (s.x > 18 && Math.abs(s.z - 5.12) < 0.001 && Math.abs(s.y - 0.15) < 0.001)
+        if (
+          s.x > 18 &&
+          (Math.abs(s.z - 5.12) < 0.001 || Math.abs(s.z - 4.58) < 0.001) &&
+          Math.abs(s.y - 0.15) < 0.001
+        )
           decks.push(m.clone().invert())
         if (Math.abs(s.x - 0.027) < 0.001 && Math.abs(s.z - 0.024) < 0.001 && s.y > 0.4) {
           feet.push(new T.Vector3(0, -0.5, 0).applyMatrix4(m))
@@ -1330,7 +1335,7 @@ test('Poiret · the landing and both coloured cabin ends meet their caps without
     const at = (w) => slabs.find((s) => Math.abs(s.z - w) < 0.001)
     const check = (body, cap) =>
       assert.ok(Math.abs(at(body).top - at(cap).bottom) < 0.0001, 'open or flashing end on boat ' + p.x)
-    check(4.52, 5.12)
+    check(4.52, berth(p).blue ? 4.58 : 5.12)
     if (!berth(p).blue) check(4.96, 5.12)
     else {
       // Inspect the actual surfaces after cutting the oval. Check both
