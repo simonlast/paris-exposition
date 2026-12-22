@@ -3,7 +3,9 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { file } from './files.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
+import { movesAlone } from './renderer/joined.ts'
 import { Pictures } from './renderer/pictures.ts'
+import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
@@ -63,27 +65,73 @@ function core(skin: T.BufferGeometry) {
 }
 
 type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture }
-type Stock = Map<string, Cast & Maps>
-let load: Promise<Stock> | undefined
-export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
+// `late` when only the light shape is there yet. The maps are then still empty.
+type Stock = Map<string, Cast & Maps & { late?: boolean }>
+const reachOf = (site: Site) => site.reach ?? 55
+
+async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps> {
   const map = async (url: string) => {
     const t = await pictures.loadAsync(url, undefined, false)
     t.anisotropy = 4
     return t
   }
-  return (load ??= Promise.all(
-    [...new Set(sites.map((s) => s.cast))].map(async (name) => {
-      const path = './sculpture/' + name
-      const [response, normals, shade, tone] = await Promise.all([
-        fetch(file(path + '.bin')),
-        map(path + '-normal.webp'),
-        map(path + '-shade.webp'),
-        toned.has(name) ? map(path + '-tone.webp') : undefined,
-      ])
+  const path = './sculpture/' + name
+  const [data, normals, shade, tone] = await Promise.all([
+    fetch(file(path + '.bin')).then((response) => {
       if (!response.ok) throw Error('Cannot load ' + name)
-      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, tone }] as const
+      return response.arrayBuffer()
     }),
-  ).then((all) => new Map(all)))
+    map(path + '-normal.webp'),
+    map(path + '-shade.webp'),
+    toned.has(name) ? map(path + '-tone.webp') : undefined,
+  ])
+  return { ...decodeCast(data, name), normals, shade, tone }
+}
+
+// The file of tools/statues.mjs: for each statue the lengths of its name and of
+// its data, then both.
+export function lightCasts(file: Uint8Array) {
+  const words = new DataView(file.buffer, file.byteOffset, file.byteLength)
+  const casts = new Map<string, Cast>()
+  for (let at = 0; at < file.length;) {
+    const long = words.getUint32(at, true),
+      size = words.getUint32(at + 4, true)
+    at += 8
+    const name = new TextDecoder().decode(file.subarray(at, at + long)).replace(/\0+$/, '')
+    at += long
+    const data = file.slice(at, at + size)
+    casts.set(name, decodeCast(data.buffer, name))
+    at += size
+  }
+  return casts
+}
+
+// With `opening`, a statue that is seen from there beyond its reach comes in its
+// light version, which is what is drawn at that distance anyway. The rest of it
+// follows through `lateStatues`.
+export async function loadSculpture(
+  opening?: { x: number; z: number },
+  light = '',
+  pictures = new Pictures(),
+): Promise<Stock> {
+  const near = (site: Site) =>
+    !opening || Math.hypot(site.x - opening.x, site.z - opening.z) < 1.25 * reachOf(site)
+  const names = new Set(sites.map((s) => s.cast))
+  const full = light ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const [casts, ...whole] = await Promise.all([
+    light && full.size < names.size ? unzip(light).then(lightCasts) : undefined,
+    ...[...full].map(async (name) => [name, await fetchCast(name, pictures)] as const),
+  ])
+  const stock: Stock = new Map(whole)
+  for (const name of names) {
+    if (full.has(name)) continue
+    const cast = casts?.get(name)
+    if (!cast) throw Error('Missing ' + name)
+    const empty = () => Object.assign(new T.Texture(), { flipY: false, anisotropy: 4 })
+    const tone = toned.has(name) ? empty() : undefined
+    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, late: true })
+  }
+  return stock
 }
 
 // The tone map's middle value, for casts without one.
@@ -196,9 +244,12 @@ function weathered(kind: Stuff, maps?: Maps) {
   return m
 }
 
+type Late = { site: Site; lod: T.LOD; near: T.Mesh; far: T.Mesh }
+// Returns the statues that still wait for their full shape.
 export function sculpture(scene: T.Scene, stock: Stock) {
   const plain = new Map<Stuff, T.Material>()
   const dressed = new Map<string, T.Material>()
+  const waiting: Late[] = []
   for (const site of sites) {
     const cast = stock.get(site.cast)
     if (!cast) throw Error('Missing ' + site.cast)
@@ -207,38 +258,159 @@ export function sculpture(scene: T.Scene, stock: Stock) {
     dressed.set(key, near)
     const far = plain.get(site.stuff) ?? weathered(site.stuff)
     plain.set(site.stuff, far)
-    place(scene, site, cast, near, far)
+    const late = place(scene, site, cast, near, far)
+    if (cast.late) waiting.push(late)
   }
+  return { waiting, stock }
 }
 
-function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.Material) {
-  const unit = cast.near.userData.unit * (site.scale ?? 1)
+function place(
+  scene: T.Scene,
+  site: Site,
+  cast: Cast & { late?: boolean },
+  nearFinish: T.Material,
+  farFinish: T.Material,
+): Late {
+  const unit = cast.far.userData.unit * (site.scale ?? 1)
   const lod = new T.LOD()
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
   lod.scale.setScalar(unit)
   lod.layers.set(closeCity)
-  for (const [g, m, from] of [
-    [cast.near, near, 0],
-    [cast.far, far, site.reach ?? 55],
-  ] as const) {
+  const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
     mesh.receiveShadow = true
     mesh.layers.set(closeCity)
-    lod.addLevel(mesh, from, 0.08)
+    return mesh
   }
-  const caster = new T.Mesh(cast.core, far)
+  const far = level(cast.far, farFinish)
+  let near: T.Mesh
+  if (cast.late) {
+    // Its finish is set up with all others. Until its shape comes it borrows the
+    // light one, is not a level yet and is never drawn.
+    const g = new T.BufferGeometry()
+    for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
+    g.setIndex(cast.far.index)
+    near = level(g, nearFinish)
+    near.visible = false
+    near.userData.late = true
+    movesAlone(near)
+    lod.add(near)
+    lod.addLevel(far, 0, 0.08)
+  } else {
+    near = level(cast.near, nearFinish)
+    lod.addLevel(near, 0, 0.08)
+    lod.addLevel(far, reachOf(site), 0.08)
+  }
+  const caster = new T.Mesh(cast.core, farFinish)
   caster.position.copy(lod.position)
   caster.rotation.copy(lod.rotation)
   caster.scale.copy(lod.scale)
   caster.castShadow = true
   caster.layers.set(lampShadow)
-  const mirror = new T.Mesh(cast.far, far)
+  const mirror = new T.Mesh(cast.far, farFinish)
   mirror.position.copy(lod.position)
   mirror.rotation.copy(lod.rotation)
   mirror.scale.copy(lod.scale)
   mirror.receiveShadow = true
   mirror.layers.set(reflectedCity)
   scene.add(lod, caster, mirror)
+  return { site, lod, near, far }
+}
+
+// Whether a statue may take its full shape without the visitor seeing it change:
+// it is far enough to be drawn light anyway, out of the picture, or the eye moves
+// fast. Someone who stands before it for `patience` seconds gets it all the same.
+export const patience = 2
+export function unseen(distance: number, reach: number, inView: boolean, moved: number, waited: number) {
+  return distance > reach || !inView || moved > 1 || waited > patience
+}
+
+// Fetch the full statues after opening, those nearest to the visitor first.
+export async function lateStatues(
+  { waiting, stock }: ReturnType<typeof sculpture>,
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+  prepare: (mesh: T.Mesh) => Promise<unknown>,
+  pictures = new Pictures(),
+) {
+  const eye = camera.position
+  const names = new Set(waiting.map(({ site }) => site.cast))
+  const nearest = () => {
+    let best = '',
+      least = Infinity
+    for (const { site, lod } of waiting) {
+      if (!names.has(site.cast)) continue
+      const d = lod.position.distanceTo(eye) / reachOf(site)
+      if (d < least) [best, least] = [site.cast, d]
+    }
+    names.delete(best)
+    return best
+  }
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const arrived: { late: Late; since: number }[] = []
+  let fetching = true
+  const admit = async () => {
+    const view = new T.Frustum(),
+      last = eye.clone(),
+      ball = new T.Sphere()
+    while (fetching || arrived.length) {
+      await frame()
+      view.setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      )
+      const moved = eye.distanceTo(last)
+      last.copy(eye)
+      for (let i = arrived.length - 1; i >= 0; i--) {
+        const { late, since } = arrived[i]
+        const { site, lod, near, far } = late
+        const distance = lod.position.distanceTo(eye) / camera.zoom
+        ball.copy(near.geometry.boundingSphere!).applyMatrix4(near.matrixWorld)
+        const waited = (performance.now() - since) / 1000
+        if (!unseen(distance, reachOf(site), view.intersectsSphere(ball), moved, waited)) continue
+        arrived.splice(i, 1)
+        lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
+        lod.addLevel(near, 0, 0.08)
+        // A still view has to be drawn again.
+        if (distance < reachOf(site)) window.dispatchEvent(new Event('picture'))
+      }
+    }
+  }
+  const fetchAll = async () => {
+    for (let name = nearest(); name; name = nearest()) {
+      try {
+        const cast = await fetchCast(name, pictures).catch(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5000))
+          return fetchCast(name, pictures)
+        })
+        // Drawing by itself asks for both.
+        cast.near.computeBoundingBox()
+        cast.near.computeBoundingSphere()
+        const own = stock.get(name)!
+        for (const key of ['normals', 'shade', 'tone'] as const) {
+          const [to, from] = [own[key], cast[key]]
+          if (!to || !from) continue
+          to.source = from.source
+          to.onUpdate = () => {
+            to.onUpdate = null
+            ;(to.image as ImageBitmap).close()
+          }
+          to.needsUpdate = true
+          await frame()
+          renderer.initTexture(to)
+        }
+        for (const late of waiting) {
+          if (late.site.cast !== name) continue
+          late.near.geometry = cast.near
+          await prepare(late.near)
+          arrived.push({ late, since: performance.now() })
+        }
+      } catch (error) {
+        console.warn('A statue keeps its light shape: ' + name, error)
+      }
+    }
+  }
+  const all = Promise.all(Array.from({ length: 4 }, fetchAll)).then(() => (fetching = false))
+  await Promise.all([all, admit()])
 }

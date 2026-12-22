@@ -12,7 +12,8 @@ import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadReliefs } from './italy/reliefs'
-import { loadSculpture, sculpture } from './sculpture'
+import lightStatues from 'virtual:statues'
+import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -80,7 +81,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(),
+      loadSculpture(opening, lightStatues),
     ])
   probe?.end()
   probe?.begin('setup')
@@ -149,7 +150,7 @@ export async function world(
   await workshop.done
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
-  sculpture(scene, casts)
+  const statues = sculpture(scene, casts)
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
@@ -217,9 +218,13 @@ export async function world(
   let sendRest =
     opening &&
     (async () => {
-      await workshop.grow()
-      await finishFinePlants()
-      await showFinePlants((mesh) => prepareLate(renderer, scene, camera, mirror, mesh))
+      const prepare = (mesh: T.Mesh) => prepareLate(renderer, scene, camera, mirror, mesh)
+      const plants = async () => {
+        await workshop.grow()
+        await finishFinePlants()
+        await showFinePlants(prepare)
+      }
+      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare)])
     })
   probe?.end()
   let mirrorTime = -Infinity
