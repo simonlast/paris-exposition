@@ -15,11 +15,15 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 - Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 
+- Windows of houses and pavilions are too many and too small for a true mirror. Use `backedPane` from `src/kit.ts`, or name a painted shape `glazed window …` and leave its frame out of it. Both carry `src/renderer/houseGlass.ts`.
+
 ## How it works
 
 Panes in one plane share a mirror, cut to the part of the picture they fill and drawn at one texel a pixel. Large windows are redrawn every frame, small and far ones in turn. The glass itself is physical: about 8% of the light comes back when you stand in front of it and nearly all at a glancing angle. So bright things show over dark goods and hardly at all over pale ones, as in the 1925 plates.
 
 Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is thicker at the edges.
+
+A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 24 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
 
 ## Traps
 
@@ -30,3 +34,4 @@ Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is
 
 - Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
 - Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.
+- Mirrored fronts with crisp window openings, in house windows. They read as brown blocks with slanting black bars. Old glass shows soft shapes only.

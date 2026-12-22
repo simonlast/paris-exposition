@@ -498,7 +498,7 @@ export function faceGlass() {
       add(pane(x, 23.42, 8.08, 0.56, 1.08, blind), pane(x, 24.55, 8.08, 0.56, 0.57, open ? room : blind))
     }
   const q = fuse(...parts)
-  q.name = 'glazed tower'
+  q.name = 'glazed window, tower'
   return q
 }
 

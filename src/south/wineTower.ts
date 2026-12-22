@@ -184,7 +184,7 @@ function entranceGlass() {
       ),
     ),
   )
-  q.name = 'glazed entrance'
+  q.name = 'glazed window, entrance'
   return q
 }
 

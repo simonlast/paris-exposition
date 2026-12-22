@@ -249,7 +249,7 @@ function roofGlass() {
     )
   }
   const q = fuse(...parts)
-  q.name = 'glazed clerestory'
+  q.name = 'glazed window, clerestory'
   return q
 }
 
@@ -504,7 +504,8 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-roof-glass', roofGlass, 0, 0, 0, 1, low, 1, 0xffffff)
-    const end = side === 'west' ? (i === 20 ? -1 : i === 24 ? 1 : 0) : i === 24 ? -1 : i === 2 || i === 20 ? 1 : 0
+    const end =
+      side === 'west' ? (i === 20 ? -1 : i === 24 ? 1 : 0) : i === 24 ? -1 : i === 2 || i === 20 ? 1 : 0
     if (end) {
       // The same room as behind the Dutch door, at one end of the bay.
       const deep = 2.8,
@@ -833,9 +834,7 @@ export function longGallery(side: Side) {
     if (r.kind === 'court') {
       // Both southern courts have their own fronts and gardens.
       if (r.from === 21) continue
-      at((r.from + r.to) / 2, () =>
-        (west ? sculptureCourt : firstCourt)((r.to - r.from) * L),
-      )
+      at((r.from + r.to) / 2, () => (west ? sculptureCourt : firstCourt)((r.to - r.from) * L))
       continue
     }
     for (const [i, south] of [
@@ -848,7 +847,8 @@ export function longGallery(side: Side) {
       const plain = plainEnd(side, i)
       if (i === 21 || i === 24) continue
       at(i, () => {
-        if (!north && !plain) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
+        if (!north && !plain)
+          relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
@@ -989,7 +989,7 @@ function sideGlass() {
     ),
   ]
   const q = fuse(...parts)
-  q.name = 'glazed lateral'
+  q.name = 'glazed window, lateral'
   return q
 }
 function sideEnd() {

@@ -199,7 +199,7 @@ export function eastWindow(kind: 'women' | 'flowers') {
 }
 export const eastPane = (y: number) => {
   const g = fuse(sashGlass(0.72, 0.69, 0.55, y, 0.017))
-  g.name = 'glazed gallery window'
+  g.name = 'glazed window, gallery'
   return g
 }
 function transom() {
@@ -319,7 +319,7 @@ export function eastDoorGlass() {
     slab(0, 0.95, 0.016, 1.28, 1.7, 0.02, (x, y) => mix(0x12171a, 0x4d565b, (y - 1) / 2 + 0.2 * x)),
     slab(0, 2.6, 0.016, 0.98, 0.72, 0.02, 0x2b3337),
   )
-  g.name = 'glazed gallery door'
+  g.name = 'glazed window, gallery door'
   return g
 }
 
@@ -538,7 +538,7 @@ export function westGlass(kind: WestKind) {
       ? slab(0, y - 0.78, -0.196, 1.62, 1.56, 0.008, tone)
       : slab(0, y0, -0.196, 1.64, 3.1, 0.008, tone),
   )
-  g.name = 'glazed gallery west'
+  g.name = 'glazed window, gallery west'
   return g
 }
 export function westMarble(kind: WestKind) {
