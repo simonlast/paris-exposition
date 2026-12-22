@@ -9,7 +9,7 @@ The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, B
 Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [measurements](../../research/atlas/honour.md).
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
-- The pair of banded masts stands beside the gate, on the detailed plan too. Two plain masts stand on round islands in the drive.
+- The pair of banded masts stands beside the gate, on the detailed plan too. Two tall double-armed street lamps, 9.4 m high, stand on round islands in the drive (A45523S, A45525).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
@@ -28,8 +28,9 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and the ranked list of gaps](../../research/atlas/italy.md).
 
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
+- Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
-- Missing: the letters round the capitals, the figures and garlands on the side panels, and the entrance hall with its mosaic vault (A47910).
+- Missing: the figures and garlands on the side panels, and the entrance hall with its mosaic vault (A47910).
 
 ## Porte d'Honneur from inside
 

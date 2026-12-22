@@ -3,9 +3,9 @@ import { level } from './plan.ts'
 
 // Travertine reads warm grey with cloudy patches, the mouldings paler.
 export const tones = {
-  pier: 0xc7c3b9,
-  wall: 0xc4c0b6,
-  niche: 0xb0aca2,
+  pier: 0xb9b6ad,
+  wall: 0xb6b3aa,
+  niche: 0xa5a299,
   tuff: 0x9d9280,
   shadow: 0x978d7e,
   trim: 0xe0dcd3,

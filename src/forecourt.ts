@@ -4,6 +4,16 @@ import { bush, cedar, hedge, lawn } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
 import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
+import {
+  avenueLamp,
+  changeSign,
+  pickets,
+  postcards,
+  streetLamp,
+  tallLamp,
+  trefoil,
+  writtenBoard,
+} from './honour/street.ts'
 import { forecourt, honourGate, places, walkable } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
@@ -25,120 +35,10 @@ function chain(x: number, a: number, b: number) {
     const z = a + i * span
     drum(x, 0, z, 0.04, 0.95, iron, 6)
     drum(x, 0, z, 0.075, 0.08, iron, 8)
-    drum(x, 0.95, z, 0.066, 0.2, iron, 6, 0.08)
+    relief('honour-trefoil', trefoil, x, 0.95, z, 1, 1, 1, iron, 90)
   }
   for (let i = 0; i < n; i++)
     relief('honour-chain' + span.toFixed(2), () => links(span), x, 0, a + i * span, 1, 1, 1, iron)
-}
-// Low fence of plain iron uprights between two rails.
-function pickets([x0, z0]: number[], [x1, z1]: number[]) {
-  const long = Math.hypot(x1 - x0, z1 - z0),
-    turn = (-Math.atan2(z1 - z0, x1 - x0) * 180) / Math.PI
-  group((x0 + x1) / 2, 0, (z0 + z1) / 2, turn, () =>
-    relief(
-      'honour-pickets' + long.toFixed(2),
-      () => {
-        const g = new Mold()
-        const n = Math.round(long / 0.115)
-        for (let i = 0; i <= n; i++) {
-          const x = (i / n - 0.5) * long,
-            post = i % 18 === 0
-          g.line(
-            [
-              [x, 0, 0],
-              [x, post ? 1.02 : 0.88, 0],
-            ],
-            post ? 0.022 : 0.009,
-            4,
-          )
-        }
-        for (const y of [0.12, 0.78])
-          g.line(
-            [
-              [-long / 2, y, 0],
-              [long / 2, y, 0],
-            ],
-            0.014,
-            4,
-          )
-        return g.geometry()
-      },
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
-      iron,
-    ),
-  )
-}
-// The tall slim street lamp of Paris, with its glazed lantern and crown.
-// CNAM-III-5 and A46137S.
-const lampPost: [number, number][] = [
-  [0, 0.24],
-  [0.1, 0.24],
-  [0.14, 0.19],
-  [0.3, 0.17],
-  [0.38, 0.2],
-  [0.46, 0.13],
-  [0.95, 0.105],
-  [1.05, 0.135],
-  [1.13, 0.085],
-  [1.5, 0.062],
-  [2.6, 0.045],
-  [2.68, 0.075],
-  [2.76, 0.042],
-  [2.98, 0.038],
-  [3.04, 0.07],
-  [3.1, 0.05],
-  [3.2, 0.13],
-  [3.23, 0.13],
-]
-export function streetLamp(x: number, z: number) {
-  const tone = 0x1d211f
-  group(x, 0, z, 0, () => {
-    for (let i = 1; i < lampPost.length; i++) {
-      const [y0, r0] = lampPost[i - 1],
-        [y1, r1] = lampPost[i]
-      if (y1 > y0) drum(0, y0, 0, r0, y1 - y0, tone, 12, r1 / r0)
-    }
-    // Lantern: four leaning panes in thin bars, a deep hood and a small crown.
-    drum(0, 3.23, 0, 0.17, 0.58, 0xd9d6c4, 4, 1.62)
-    relief('street-lantern', lantern, 0, 3.23, 0, 1, 1, 1, tone)
-  })
-}
-function lantern() {
-  const g = new Mold()
-  const at = (k: number, r: number, y: number): [number, number, number] => {
-    const a = (k * Math.PI) / 2
-    return [r * Math.sin(a), y, r * Math.cos(a)]
-  }
-  for (let k = 0; k < 4; k++) {
-    g.line([at(k, 0.175, 0), at(k, 0.285, 0.58)], 0.013, 4)
-    g.line([at(k, 0.175, 0), at(k + 1, 0.175, 0)], 0.014, 4)
-    g.line([at(k, 0.3, 0.58), at(k + 1, 0.3, 0.58)], 0.026, 4)
-    // Scrolls that stand on the corners of the hood.
-    g.line([at(k, 0.31, 0.58), at(k, 0.34, 0.66), at(k, 0.29, 0.68)], 0.014, 4)
-    g.line([at(k, 0.24, 0.69), at(k, 0.13, 0.77), at(k, 0.1, 0.9), at(k, 0.14, 0.97)], 0.016, 4)
-  }
-  for (const [y0, y1, r0, r1] of [
-    [0.58, 0.72, 0.29, 0.21],
-    [0.72, 0.76, 0.21, 0.1],
-    [0.76, 0.9, 0.1, 0.1],
-    [0.9, 0.96, 0.13, 0.06],
-  ]) {
-    const n = 16
-    for (let i = 0; i < n; i++) {
-      const p = (j: number, r: number, y: number) => {
-        const a = (j * 2 * Math.PI) / n
-        return g.vertex(new T.Vector3(r * Math.sin(a), y, r * Math.cos(a)))
-      }
-      const [a, b, c, d] = [p(i, r0, y0), p(i + 1, r0, y0), p(i + 1, r1, y1), p(i, r1, y1)]
-      g.indices.push(a, b, c, a, c, d)
-    }
-  }
-  return g.geometry()
 }
 function links(span: number) {
   const g = new Mold()
@@ -276,11 +176,14 @@ export function forecourtGarden() {
     else {
       drum(m.x, 0, m.z, 1.75, 0.13, 0xb9b2a4, 40)
       drum(m.x, 0.13, m.z, 1.5, 0.02, 0x9d978b, 40)
-      drum(m.x, 0, m.z, 0.42, 0.5, silver, 12, 0.8)
-      drum(m.x, 0.4, m.z, 0.1, m.h - 0.4, silver, 10, 0.55)
-      oval(m.x, m.h, m.z, 0.24, 0.24, 0.24, 0xb99a54)
+      tallLamp(m.x, m.z)
     }
-  for (const { x, z } of forecourt.lamps) streetLamp(x, z)
+  for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
+  streetLamp(36.9, -209.4)
+  // Beside the first western lamp, as in A46137S and A46138S.
+  changeSign(-9.6, -202.9, 2.6, 38)
+  writtenBoard(-13.05, -199.5, 38)
+  postcards(-13.6, -203.6, 60)
   // CNAM-III-5: clipped boxes at the feet of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
   for (const x of [29.72, 37.8]) hedge(x, -202.35, 1.5, 1.25, 1.1, 0)
@@ -291,8 +194,10 @@ export function forecourtGarden() {
     [25.4, -197.9],
   ]
   for (let i = 1; i < line.length; i++) pickets(line[i - 1], line[i])
-  lawn(-16.2, -212, 13.6, 28.6)
-  lawn(22.4, -212, 15.4, 28.6)
+  // The beds of the detailed plan begin 50 m north of the gate's first row.
+  // Paving lies between, where A46137S has the money changer.
+  lawn(-22, -229, 12, 17)
+  lawn(22, -229.5, 16, 15)
   cedar(forecourt.cedar.x, forecourt.cedar.z, 5.4, 6.8)
 }
 

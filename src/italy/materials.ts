@@ -86,16 +86,16 @@ float proud(vec2 p,vec2 soft){
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     float far=smoothstep(.3,1.1,max(fw.x/brickSize.x,fw.y/brickSize.y));
-    vec3 straw=vec3(.63,.56,.47),cream=vec3(.74,.685,.59),rose=vec3(.57,.465,.4),umber=vec3(.44,.385,.34);
+    vec3 straw=vec3(.6,.505,.36),cream=vec3(.71,.625,.47),rose=vec3(.53,.41,.31),umber=vec3(.38,.31,.24);
     vec3 fired=(pick<.42?cream:pick<.72?straw:pick<.92?rose:umber)*(.86+.28*tone);
-    fired=mix(fired,vec3(.645,.575,.49),far);
+    fired=mix(fired,vec3(.6,.51,.375),far);
     vec2 edge=min(part,1.-part)*brickSize;
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.5,.455,.39)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.45,.395,.31)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);

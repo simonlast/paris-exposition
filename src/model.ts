@@ -149,15 +149,16 @@ export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 export const forecourt = {
   // On the island, then either side of the gate (A47920, A46138S).
   masts: [
-    // Two plain ones on round islands in the drive, on the detailed plan, in
-    // the air view of May 1925 and in 696.
-    { x: -15, z: -137.8, h: 12.8, r: 1.75, banded: false },
-    { x: 13.6, z: -138.3, h: 12.8, r: 1.75, banded: false },
+    // Two tall street lamps on round islands in the drive: A45523S, A45525, the
+    // detailed plan, the air view of May 1925 and 696.
+    { x: -15.04, z: -137.08, h: 9.37, r: 1.75, banded: false },
+    { x: 13.6, z: -138.3, h: 9.37, r: 1.75, banded: false },
     { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    { x: -6, z: -206.5, r: 0.4 },
+    // A46138S, by its foot on the pavement.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -171,6 +172,10 @@ const forecourtStems = [
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
+  // The board with its parasol, the postcards and the other lamp.
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
+  { x: 36.9, z: -209.4, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
