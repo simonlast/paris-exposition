@@ -38,6 +38,14 @@ test('large steps, draw calls, triangles, geometry and load are reported', () =>
   assert.equal(run(build(10, slow)).failures.length, 1)
   assert.deepEqual(run(build(10, slow), build(10, slow)).failures, [])
 })
+test('too many graphics pipelines fail the change that crosses the limit', () => {
+  const at = (pipelines) => build(10, { view: { pipelines } })
+  const [under, over] = [at(limits.pipelines), at(limits.pipelines + 1)]
+  assert.equal(run(over, under).failures.length, 1)
+  assert.deepEqual(run(under, over).failures, [])
+  assert.deepEqual(run(over, over).failures, [])
+  assert.equal(run(at(limits.pipelines + 2), over).warnings.length, 1)
+})
 test('the Mac runner judges the total against M95 without a separate main', () => {
   const over = (10 * limits.frame * 1.2) / view.mac
   assert.equal(judge([build(10), build(over)], [view]).failures.length, 1)

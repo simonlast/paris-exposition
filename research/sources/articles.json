@@ -1,4 +1,17 @@
 {
+ "braecke-art-decoratif": {
+  "type": "article",
+  "title": "L’Art décoratif, statue for the Belgian entrance",
+  "maker": "Pierre Braecke",
+  "date": "1925",
+  "archive": "Musée Art & Histoire, Brussels · press file of April 2025",
+  "link": "https://www.artandhistory.museum/sites/default/files/2025-04/20240428_DP%20-%20Nouvelles%20salles%20Arts%20d%C3%A9coratifs%20du%20XIXe%20si%C3%A8cle,%20Art%20nouveau%20et%20Art%20d%C3%A9co%20belges.pdf",
+  "licence": "Link only",
+  "shows": "The surviving statue, seen from its left: veiled woman with raised hands behind sunflowers.",
+  "supports": [
+   "75"
+  ]
+ },
  "cca-porte": {
   "type": "photograph",
   "title": "Porte d’honneur",
@@ -75,6 +88,11 @@
   "shows": "The main front with its frieze, the side with the tower, and the interiors.",
   "supports": [
    "75"
+  ],
+  "files": [
+   "sculpture/braecke-front-normal.webp",
+   "sculpture/braecke-front-shade.webp",
+   "sculpture/braecke-front.bin"
   ]
  },
  "cm-club": {
@@ -195,6 +213,19 @@
    "67"
   ],
   "licence": "Link only"
+ },
+ "levard-grenelle": {
+  "type": "drawing",
+  "title": "Porte de Grenelle",
+  "maker": "Alfred Levard",
+  "date": "1925",
+  "archive": "Worldfairs",
+  "link": "https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2898",
+  "licence": "Link only",
+  "shows": "The architect’s drawing: stepped pedestals with tall figures, panelled piers and iron gates. The only view of the gates found.",
+  "supports": [
+   "gate-grenelle"
+  ]
  },
  "noyer-set": {
   "type": "photograph",

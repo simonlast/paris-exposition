@@ -259,10 +259,13 @@ const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
   count: 5,
-  tread: 0.34,
+  tread: 0.46,
   rise: 0.14,
-  foot: 2.15,
-  stepWidth: 13.4,
+  // Steps run the full width of the building and end at low walls (A47136S).
+  foot: 4.2,
+  stepWidth: 20.1,
+  cheek: { width: 0.84, height: 1.45, back: -12.2 },
+  sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -387,7 +390,7 @@ export function groundHeight(x: number, z: number) {
   if (shops > 0) return shops
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
-  if (x > 18 && x < 25 && z > -142 && z < -125) {
+  if (x > 15 && x < 25 && z > -148 && z < -123) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
@@ -471,12 +474,14 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     )
   }
   if (p.ref === '75') {
-    const { front, stepWidth, foot } = belgianSteps
+    const { front, stepWidth, foot, cheek, sideWing } = belgianSteps
     const depth = (x - p.x) * c + (z - p.z) * s + front
-    const cheek = Math.abs(dz - stepWidth / 2 - 0.195) < 0.22 + pad
-    if (cheek && depth > -foot - 0.12 - pad && depth < 1.5 + pad) return true
-    const half = depth < 17.1 + pad ? 7.7 : depth > 33.4 - pad ? 7.26 : 5.29
-    return depth > -0.16 - pad && depth < p.w + 0.25 + pad && dz < half + pad
+    const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
+    if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const half =
+      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const tower = depth > 33.4 - pad ? 7.26 : 0
+    return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
   if (p.ref === '76' && p.d > 20 && dz < 8.54 + pad) {
@@ -604,7 +609,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
 // Links may also open at the stations of the photographs taken from the air.
-export const airspace = { west: -1000, east: extent.east, south: 1000, top: 1050 }
+export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
@@ -633,7 +638,7 @@ export function walkable(x: number, z: number) {
     x > (z < -130 && z > -190 ? extent.east : 366) ||
     z > 625 ||
     z < -412 ||
-    (z - banks(x) > 146 && Math.abs(x) > 145) ||
+    (z - banks(x) > 146 && Math.abs(x) > (z > 225 ? 160 : 145)) ||
     (z < -180 && x < -245) ||
     (z < -280 && x > 185)
   )
@@ -717,7 +722,7 @@ export function walkable(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier

@@ -9,7 +9,9 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - `npm run test:flicker` draws the climb frame by frame and fails if surfaces fight or switch. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
 - “Go here” opens at the photograph's own spot, height, direction and lens. The lens widens to the usual view with the first movement.
 - Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are plain, translucent, softly shaded balls with no highlight, rim or glow. Simon found glowing balls too intense, glass bubbles too shiny and a white ring too crude.
+- A plain visit opens on the 1925 poster in `index.html`, and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visits start on foot in front of the Porte d'Honneur.
+- Every picture shown must link to the page it came from, on every screen size.
 - The address bar always holds the current view, in place of a share button. Old links must keep working.
 - `npm run check:quick` tests every control in about a minute. `tests/photoOrbs.test.mjs` checks that every orb can be seen. `tests/orbs.mjs` does so in the real scene and takes more than eight minutes in a container.
 

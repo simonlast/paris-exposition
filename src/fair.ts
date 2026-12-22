@@ -4,10 +4,11 @@
 //
 // Traced from the detail plans of the official report of 1931 and Plumet's plan
 // of 1925, which draw the fence and name the gates, with the esplanade set by
-// the air photograph of 24 May 1925. See docs/places/outline.md. Three places go
+// the air photograph of 24 May 1925. See docs/places/outline.md. Some places go
 // beyond the fence on purpose: the arrival in front of the Porte d'Honneur, the
 // arrival at the Porte de la Concorde, and the two station trenches, which the
-// fair surrounds.
+// fair surrounds. It also takes in the street before three gates, from where
+// they were photographed.
 type Point = readonly [x: number, z: number]
 export const outline: readonly Point[] = [
   // Right bank, from the Place de l'Alma to the Pont des Invalides
@@ -53,11 +54,21 @@ export const outline: readonly Point[] = [
   [117, 245],
   [122.2, 247],
   [122.2, 274],
-  [120, 278],
-  [120.5, 310],
+  [122.2, 282],
+  [157, 286],
+  [157, 312],
+  [120.5, 314],
   [120.6, 586],
   // West side
   [-125.4, 586],
+  [-125.4, 448],
+  [-142, 444],
+  [-142, 419],
+  [-125.4, 415],
+  [-125.4, 340],
+  [-154, 332],
+  [-154, 282],
+  [-125.4, 278],
   [-125.4, 226],
   [-124, 224],
   [-124, 146],

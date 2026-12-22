@@ -1,0 +1,84 @@
+import type { Planting } from './foliage.ts'
+import { walkable } from './model.ts'
+
+// Closed canopy on both banks, read off the vertical air photograph of
+// 24 May 1925 (IGN A-145_0002), where the crowns touch and hide the ground.
+// Every row follows the quays, one metre in ten. `at` is z where x is 0 and
+// `runs` are spans of x, good to about 2 m. Single trunks cannot be seen
+// through the leaves, so they keep the 7.45 m pitch measured in A45403.
+export const canopy: { at: number; runs: [number, number][] }[] = [
+  // Cours-la-Reine, upstream. The canopy starts at x 42, but our Japanese
+  // house stands some 10 m from its place there, so in A46150S the first
+  // trees would show on the wrong side of it.
+  { at: -115, runs: [[56, 99]] },
+  { at: -122.5, runs: [[60, 232]] },
+  { at: -130, runs: [[65, 232]] },
+  // Between the pavilions and the quay road.
+  { at: -97, runs: [[61, 77]] },
+  // Our pavilions stand up to 3 m nearer the river than on the photograph, and
+  // A45677 and A45691 keep the ground beside the Polish and Swedish basins open.
+  { at: -92, runs: [[97, 143]] },
+  { at: -86.5, runs: [[150, 232]] },
+  // Our drive lies some 3 m nearer the river than on the photograph, so the
+  // rows south of it give way.
+  // Downstream: north of the drive, between the drive and the first
+  // pavilions, the wide wood between the two lines of pavilions, the river
+  // side, and the quay below the road.
+  { at: -175, runs: [[-207, -150], [-140, -108]] },
+  { at: -167, runs: [[-207, -108]] },
+  { at: -148.5, runs: [[-210, -140], [-118, -36]] },
+  { at: -141.5, runs: [[-210, -140], [-118, -70]] },
+  { at: -134.5, runs: [[-210, -140], [-112, -76]] },
+  { at: -125.5, runs: [[-205, -148], [-112, -36]] },
+  { at: -117.5, runs: [[-207, -141], [-112, -36]] },
+  { at: -109.5, runs: [[-207, -36]] },
+  { at: -91.5, runs: [[-207, -66]] },
+  { at: -84.5, runs: [[-207, -128]] },
+  { at: -74, runs: [[-213, -157]] },
+  { at: -67, runs: [[-213, -157]] },
+  // Quai d'Orsay, upstream of the Pavillon du Vitrail and across the road.
+  { at: 60, runs: [[168, 285]] },
+  { at: 67.5, runs: [[126, 285]] },
+  { at: 75, runs: [[126, 285]] },
+  { at: 95.5, runs: [[133, 158], [178, 192], [200, 285]] },
+  // Between the quay and the station, on both sides of the esplanade.
+  { at: 97.5, runs: [[57, 118]] },
+  { at: 104, runs: [[74, 118]] },
+  { at: 83, runs: [[-180, -62]] },
+  { at: 91, runs: [[-180, -62]] },
+  { at: 98, runs: [[-180, -124]] },
+]
+// Whether a row of closed canopy already covers this spot.
+export const inCanopy = (x: number, z: number) =>
+  canopy.some(({ at, runs }) => Math.abs(z + 0.1 * x - at) < 4.5 && runs.some(([a, b]) => x > a - 4 && x < b + 4))
+const pitch = 7.45
+const wave = (n: number) => {
+  const v = Math.sin(n * 127.1) * 43758.5453
+  return v - Math.floor(v)
+}
+const open = (x: number, z: number) =>
+  walkable(x, z) &&
+  [0, 1, 2, 3, 4, 5].every((k) => walkable(x + 1.2 * Math.cos(k * 1.0472), z + 1.2 * Math.sin(k * 1.0472)))
+
+export function canopyTrees(): Planting[] {
+  const trees: Planting[] = []
+  for (const { at, runs } of canopy)
+    for (const [from, to] of runs) {
+      const n = Math.max(1, Math.round((to - from) / pitch))
+      for (let i = 0; i <= n; i++) {
+        const k = from + 3 * i - at
+        const x = from + ((to - from) * i) / n + 1.4 * (wave(k) - 0.5)
+        const z = at - 0.1 * x + 1.4 * (wave(k + 5) - 0.5)
+        if (!open(x, z)) continue
+        trees.push({
+          x,
+          z,
+          height: 16.2 + 3 * wave(k + 9),
+          width: 0.92 + 0.14 * wave(k + 3),
+          angle: 6.283 * wave(k + 7),
+          within: true,
+        })
+      }
+    }
+  return trees
+}

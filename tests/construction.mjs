@@ -135,7 +135,7 @@ try {
     const { p50, max } = summary(samples.map((row) => row[key]))
     rows[key] = { median: +p50.toFixed(2), max: +max.toFixed(2) }
   }
-  assert.ok(rows.city && rows.street && rows['city / bridge'] && rows['street / quay'])
+  assert.ok(rows.city && rows.street && rows['street / bridge'] && rows['street / quay'])
   if (!profile) {
     console.table(rows)
     // Preserve the individual runs. The sum of component medians can

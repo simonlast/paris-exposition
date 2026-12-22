@@ -10,7 +10,17 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push and tell the release thread. It combines branches, bakes the light once, publishes, and adds the release to the [record of every view](../critique/climb.md). Do not wait for it.
+7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Every push to an open pull request queues a browser check on a few hosted Macs, and that queue delays releases, so run your own checks here and group your pushes. The release thread combines branches, bakes the light once, runs the browser check once and publishes. If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+
+## Interiors
+
+Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
+
+- **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
+- **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
+- Before you hand over a room, run `node tools/entrances.mjs` (three minutes). It spreads out on foot from the bridge and shows how much of each building can be reached.
+
+[Rooms and doors](places/interiors.md) lists the public rooms we have photographs of, and which can be entered.
 
 ## What Simon keeps noticing
 
@@ -33,10 +43,12 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 |---|---|
 | Statues | Statues, reliefs and carving, everywhere |
 | Murals | Paintings, frescoes and posters, everywhere |
+| Signs | Signs and lettering, everywhere |
 | Shop windows | Clothes, mannequins, shoes and shop goods, and the bridge |
 | Trees | Trees and all living plants |
 | Ground | Roads, kerbs, paving, lawns |
 | River | The Seine, the city, the sky and the view from above |
+| Outline | The edge of the fair, its gates and fences |
 | South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout |
 | Interface | Everything on screen that is not the scene |
 | Loading | Load time and how shapes and pictures are built |
@@ -62,18 +74,20 @@ Write what the next person needs and cannot see in the code. Replace what is no 
 
 This is the standing work, and it has no end. Simon asked for it on 22 December 2026.
 
-- **Climb.** Every located photograph is a comparison in the scene. Take the one with the most left to gain, and move it closer in up to three critique rounds: a critic, an improver, and a judge who does not know which version is new.
+- **Climb.** Every located photograph is a comparison in the scene. Take the one with the most left to gain, and move it closer in up to three critique rounds: a critic, an improver, and a judge who does not know which version is new. Each round has to make the view more accurate or more beautiful, without losing either.
 - **Grow.** We hold hundreds of photographs that are not located yet. Take the one that shows the most new ground, work out where it was taken, fit its camera, and add it to the set.
 
 Growing helps climbing. A new photograph often shows that a building is wrong or stands in the wrong place, and that finding goes to the place's owner.
 
-Large, obvious jobs come first, such as a missing pavilion or a method that every view needs. [The rules, the briefs and both queues](../critique/README.md).
+Large, obvious jobs come first, such as a missing pavilion or a method that every view needs. [The briefs and both queues](../critique/README.md). [What counts, and how we grade](../critique/rules.md).
 
 ## Places
 
 | Page | Covers |
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
+| [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
 | [Bridge](places/bridge.md) | The two rows of shops |
 | [Gardens by the bridge](places/gardens.md) | Lambert, Ganterie, Pomone, Clichy, and period furniture |

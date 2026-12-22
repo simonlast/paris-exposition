@@ -23,7 +23,7 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R11 | The Japanese house doors are wrong. The originals are much more beautiful. | Rebuilt from A47063S and A45712S, live since release 7. | Recheck |
 | R12 | The roof of Poland looks super fake, and the view from above needs a quality pass. | Zinc roof live since release 6. The pavilion now looks good. The large pillar on the right of the photograph is missing, and the glass looks fake beside it, perhaps in its reflections. Roofs, groves and the Grand Palais continue. | In progress |
 | R13 | Statues need a deep pass on realism. The first two results have better poses but look blurred and sanded down, and the child melts into the mother's leg. | [Statues and carvings](crafts/statues.md). Judge proportions and sharpness apart. | In progress |
-| R14 | The Boutique Simultané window should keep the detailed, artful, chaotic arrangement in the photograph. | [Rebuilt](crafts/shop-goods.md), live since release 8. Much better. Positions are not quite right yet, and the lettering looks fake: no shadows, and too solid a material. | In progress |
+| R14 | The Boutique Simultané window should keep the detailed, artful, chaotic arrangement in the photograph. | [Rebuilt](crafts/shop-goods.md), live since release 8. Much better. Positions are not quite right yet. The lettering looked fake, with no shadows and too solid a material. It is redrawn and waits for a release. | In progress |
 | R15 | Weil needs a strong detail pass, and its carvings are not right. | Measured against a larger plate. Fur, garments and carving to follow. | In progress |
 | R16 | Fashion pieces and shoes should be the real thing, like the paintings and statues. | [Clothes and shop goods](crafts/shop-goods.md). No proven method yet for mannequins, shoes or fur. | Open |
 | R17 | Italy is not nearly detailed enough. | Rebuilt from Brasini's plan in release 7. Carving and the niche statues are next. | In progress |
@@ -32,6 +32,7 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R20 | From above, the city stops abruptly at the south end in a grey mass, and the streets don't look good. | Check the map view beyond the Invalides and the streets close to the site. | Open |
 | R21 | Tree shadows on walls are too sharp. | Compare the edge of a leaf shadow with a plate at the same distance. | Open |
 | R22 | No people in the scene yet. | Furniture, signs, plants and statues only. | Standing rule |
+| R23 | Lettering looks consistently bad all around. | [Signs and lettering](crafts/lettering.md) has the method and a ranked list of every sign. Eleven are redrawn from their plates and wait for a release. The bridge shops and Pomone are next. | In progress |
 
 ## Redfern scale · 21 December 2026
 
@@ -185,3 +186,8 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 - **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
 - **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
 - **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.
+
+## Paintings · December 2026
+
+- **The standard.** Simon approved the nine walled garden paintings as live in release 10. They look real because their detail is the photograph's own.
+- **Over-sharpened.** A newer Le Poète was “over-sharpened and wrong”, worse than a soft one that was “fine”. A newer Les Sports was “too vivid” and “slightly off”, because lifting the haze also raised contrast and colour. Both went back to release 10. Never filter detail into being. Look for a better photograph first, and stay soft where there is none. See [crafts/paintings.md](crafts/paintings.md#what-simon-said).

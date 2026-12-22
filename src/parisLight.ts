@@ -146,11 +146,13 @@ function exposure(id: string) {
     // Morning light on the east side of the court.
     case 'A45561S':
       return { sun: paris(172, 8.5), haze: 0.82, strength: 2.8, sky: 0.86, environment: 0.7 }
-    // The galleries and the northwest tower, with clear cast shadows.
+    // The sun is due east: the tower's south face is in shade, its chamfer is
+    // lit, and the gallery wall is lit to 1.4 m below an eave 5 m high.
     case 'A45489':
-      return { sun: paris(169, 11), haze: 0.6, strength: 3.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 7.8), haze: 0.5, strength: 5.6, sky: 0.62, environment: 0.58 }
+    // Early afternoon. The roof edge throws its shadow about 1.3 m to the right.
     case 'A45415':
-      return { sun: paris(161, 12), haze: 0.55, strength: 3.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(161, 13.5), haze: 0.3, strength: 4.8, sky: 0.7, environment: 0.58 }
     // The porch shade again, exposed long.
     case 'A45594S':
       return { sun: paris(173, 9), haze: 0.92, strength: 2.6, sky: 2.1, environment: 1.75 }
@@ -205,6 +207,17 @@ function exposure(id: string) {
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
+    // The two avenue plates are so exposed that sunlit and shaded plaster are
+    // both white, so the hour is chosen to graze the carving. A46211S has the
+    // morning sun of its shadows, and A47973 the portal still in shade.
+    case 'A46200':
+      return { sun: paris(249, 13.2), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A46211S':
+      return { sun: paris(249, 9.8), haze: 0.62, strength: 4, sky: 0.86, environment: 0.7 }
+    case 'A46213S':
+      return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A47973':
+      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -220,6 +233,9 @@ function exposure(id: string) {
     case 'A47171':
     case 'A47125S':
     case 'A73775XS':
+    case 'A73293':
+    case 'A45684S':
+    case 'GARVEST-1925':
       return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
@@ -235,9 +251,20 @@ function exposure(id: string) {
       return { sun: paris(180, 11.5), haze: 0.35, strength: 4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-48':
       return { sun: paris(180, 8.8), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Low autumn sun over the river. Each letter of the sign throws its shade
+    // about 30 mm to the left and 12 mm down for 65 mm of depth.
+    case 'CH-Simultane':
+      return { sun: paris(285, 15.2), haze: 0.86, strength: 1.5, sky: 1.35, environment: 1.2 }
+    // The cut edges of the letters are dark at the top and left, under a bright
+    // even sky: a veiled morning sun from the south-east.
+    case 'CNAM-XI-17':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
+    // The passage lies in open shade. The plate shows no cast shadow at all.
+    case 'CNAM-XI-10':
+      return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17.5), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
+      return { sun: paris(june18, 17), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
   }
 }

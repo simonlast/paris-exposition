@@ -445,7 +445,10 @@ function restore() {
     close?.apply()
   }
 }
-window.addEventListener('hashchange', restore)
+window.addEventListener('hashchange', () => {
+  restore()
+  enter()
+})
 window.addEventListener('picture', () => (dirty = true))
 window.addEventListener('resize', () => {
   plates.layout()
@@ -453,8 +456,24 @@ window.addEventListener('resize', () => {
 })
 restore()
 
+// The poster hangs in front until the scene is ready and someone clicks it. A
+// link to a view opens that view by itself.
+const poster = el('poster')
+let ready = false,
+  called = !!location.hash
+function enter() {
+  called = true
+  if (!ready) return
+  poster.classList.add('gone')
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
+  document.body.style.background = ''
+  if (document.activeElement === poster) poster.blur()
+}
+poster.onclick = enter
+
 function displayError(text: string) {
   draw = undefined
+  poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
 }
@@ -466,6 +485,9 @@ import('./world')
     draw = await world(canvas, photoOrbs(align), undefined, view)
     el('load').hidden = true
     frame(performance.now())
+    ready = true
+    poster.classList.add('ready')
+    if (called) enter()
   })
   .catch((e) => {
     console.error(e)

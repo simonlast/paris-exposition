@@ -74,8 +74,8 @@ function mallEdge(x: number, z: number) {
 // Porte Université-Constantine. The chart ends a metre into both roads, and the
 // ground beyond repeats its edge.
 function sideStreets(x: number, z: number) {
-  const fabert = box(x, z, -160, -126.7, 150, 588.5, 5)
-  const constantine = box(x, z, 121.5, 160, 150, 588.5, 5)
+  const fabert = box(x, z, -160, -126.7, 112, 588.5, 5)
+  const constantine = box(x, z, 121.5, 160, 232, 588.5, 5)
   const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
   return Math.min(fabert, sweep(constantine, forecourt, 4))
 }
@@ -131,22 +131,23 @@ export function roadway(x: number, z: number) {
     4.7,
   )
   return Math.min(
-    z < 200 ? sweep(avenue, quay, 6) : sideStreets(x, z),
+    z < 200 ? sweep(avenue, quay, 6) : 1e3,
+    z > 100 ? sideStreets(x, z) : 1e3,
     middle,
     sweep(middle, east, 4),
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S), and before the
-// main gate from kerb to kerb (A46338S, A47920). No photograph shows a band
-// of them at the bridgeheads, and the aerial of 24 May 1925 has one even
-// surface from the bridge to the pavilions. The two side streets are paved
-// in small blocks (A48046S, A47114).
+// Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
+// before the main gate is laid with them from kerb to kerb (A46338S, A47920).
+// No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
+// has one even surface from the bridge to the pavilions.
+// The two side streets are paved in small blocks (A48046S, A47114).
 export function setts(x: number, z: number) {
   return Math.min(
     box(x, z, -15, 15, 501, 511),
     box(x, z, -26, 36, -166, -116),
-    z > 200 ? sideStreets(x, z) : 1e3,
+    z > 100 ? sideStreets(x, z) : 1e3,
   )
 }
 

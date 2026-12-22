@@ -2,10 +2,11 @@ import * as T from 'three'
 import type { FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
 import { city } from './city.ts'
-import { greenery, hills } from './greenery.ts'
+import { greenery } from './greenery.ts'
 import { grandPalais } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
-import { concordeSquare, eiffel, horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
+import { eiffel } from './eiffel.ts'
+import { concordeSquare, horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { station } from './station.ts'
@@ -49,9 +50,8 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   const first = scene.children.length
   city(scene)
   greenery(scene, foliage)
-  hills(scene)
   const near = massMaterial(),
-    far = massMaterial('horizon', 0.00042)
+    far = massMaterial('horizon', 0.00042, true)
   for (const name of Object.keys(monuments) as Monument[]) {
     const distant = name === 'Eiffel Tower' || name === 'Horizon'
     const mesh = new T.Mesh(raised.get(name) ?? raiseMonument(name), distant ? far : near)
