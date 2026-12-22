@@ -461,6 +461,11 @@ function join(members: Part[]) {
       index[start + i] = base + (g.index ? g.index.array[from + i] : from + i)
   }
   geometry.setIndex(new T.BufferAttribute(index, 1))
+  // The card keeps the only copy.
+  for (const a of [geometry.index!, ...Object.values(geometry.attributes)])
+    (a as T.BufferAttribute).onUpload(function (this: T.BufferAttribute) {
+      this.array = new (this.array.constructor as Uint8ArrayConstructor)(0)
+    })
   // Three binds everything for a draw of nothing. The pieces follow.
   geometry.setDrawRange(0, 0)
   geometry.boundingSphere = new T.Sphere(new T.Vector3(), 1e5)
