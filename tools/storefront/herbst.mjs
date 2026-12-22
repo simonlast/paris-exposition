@@ -153,23 +153,22 @@ iron(half - 0.02, half + 0.05, 0, head, -0.13, -0.073)
   post(0.235, 1.125, 2.43, head, -0.06, -0.004, 'walnut', { tint: 0.7 })
   // Leaf with a fielded panel between two stiles.
   post(0.238, 1.122, 0.012, 2.426, -0.06, -0.022, 'door', { tint: 1.1 })
-  post(0.238, 0.352, 0.012, 2.426, -0.03, -0.008, 'walnut', { tint: 0.95, bevel: 0.004 })
-  post(1.02, 1.122, 0.012, 2.426, -0.03, -0.008, 'walnut', { tint: 0.95, bevel: 0.004 })
-  post(0.352, 1.02, 2.31, 2.426, -0.03, -0.008, 'walnut', { tint: 0.95, bevel: 0.004 })
-  for (const u of [0.366, 0.476, 1.004])
-    post(u - 0.005, u + 0.005, 0.13, 2.31, -0.03, -0.012, 'walnut', { tint: 1.35, bevel: 0.002 })
+  post(0.238, 0.352, 0.012, 2.426, -0.03, -0.0205, 'door', { tint: 1.02, bevel: 0.001 })
+  post(1.02, 1.122, 0.012, 2.426, -0.03, -0.0205, 'door', { tint: 1.02, bevel: 0.001 })
+  post(0.352, 1.02, 2.31, 2.426, -0.03, -0.0205, 'door', { tint: 1.02, bevel: 0.001 })
+  for (const u of [0.353, 1.019])
+    post(u - 0.0015, u + 0.0015, 0.13, 2.31, -0.03, -0.0198, 'umber', { bevel: 0.0004 })
   // Kicking board: a bright bead over it, a second one half way.
   post(0.236, 1.124, 0.004, 0.124, -0.03, 0, 'bronze', { tint: 1.1 })
-  post(0.2, 1.2, 0.124, 0.136, -0.03, 0.007, 'sand', { bevel: 0.002, tint: 1.15 })
-  post(0.2, 1.2, 0.058, 0.064, -0.03, 0.004, 'umber', { bevel: 0.001 })
+  post(0.236, 1.124, 0.124, 0.136, -0.03, 0.007, 'sand', { bevel: 0.002, tint: 1.15 })
+  post(0.236, 1.124, 0.058, 0.064, -0.03, 0.004, 'umber', { bevel: 0.001 })
   // Dark picture with two pale motifs, in a flat black frame.
-  post(0.485, 1.005, 1.55, 2.05, -0.03, 0.002, 'black', { tint: 1.1 })
-  const o = part('goods', 'picture', { frame: on(f, 0, 0, 0.0035), fill: 0.9, tint: 1.3 })
-  grid(o, 1, 1, (u, v) => [0.51 + 0.47 * u, 2.025 - 0.45 * v, 0])
+  post(0.485, 1.005, 1.55, 2.05, -0.03, -0.012, 'black', { tint: 1.1, bevel: 0.001 })
+  const o = part('goods', 'picture', { frame: on(f, 0, 0, -0.0112), fill: 0.75, tint: 1.3 })
+  grid(o, 1, 1, (u, v) => [0.488 + 0.514 * u, 2.047 - 0.494 * v, 0])
   o.done()
   // Lever handle on a small plate.
-  post(1.052, 1.082, 1.03, 1.17, -0.01, -0.003, 'bronze', { tint: 1.5 })
-  tube([V(1.067, 1.1, -0.004), V(1.067, 1.1, 0.045), V(1.05, 1.1, 0.052), V(0.95, 1.106, 0.05)], (t) => 0.009 - 0.002 * t, 'silver', { frame: f, finish: 'wood', sides: 9, tint: 0.8 }) // prettier-ignore
+  tube([V(1.067, 1.1, -0.022), V(1.067, 1.1, 0.045), V(1.05, 1.1, 0.052), V(0.95, 1.106, 0.05)], (t) => 0.009 - 0.002 * t, 'silver', { frame: f, finish: 'wood', sides: 9, tint: 0.8 }) // prettier-ignore
 }
 
 // Pendant: two wired faces and, below, two long lit panels that meet in a V.
@@ -180,7 +179,7 @@ iron(half - 0.02, half + 0.05, 0, head, -0.13, -0.073)
     [-near, 1],
     [-far, -1],
   ]) {
-    const o = part('goods', 'mesh', { tint: 1, fill: 0.5 })
+    const o = part('goods', 'opal', { tint: 0.84, fill: 0.62 })
     const n = 14
     // A triangle in strips, so that the wires keep their size.
     const ids = []
@@ -270,7 +269,7 @@ const deep = -back
 const tile = 0.25
 for (const s of both) {
   const from = s < 0 ? -porch - 0.02 : -0.1
-  const o = part('goods', 'paper', { tint: 0.72, fill: 0.1 })
+  const o = part('goods', 'paper', { tint: 0.52, fill: 0.07 })
   const n = Math.ceil((back + from) / tile)
   for (let j = 0; j < 9; j++)
     for (let i = 0; i < n; i++) {
@@ -380,42 +379,57 @@ for (const [x0, x1, n] of [
 function cushion(frame, w, h, d, region, { crown = 0.02, tint = 1, top, finish = 'goods' } = {}) {
   const n = 18,
     r = Math.min(h * 0.42, 0.05)
+  // The square grid is drawn in to rounded corners, so that top, side and
+  // underside share one outline.
+  const plan = (a, b) => {
+    const m = Math.max(Math.abs(a), Math.abs(b))
+    if (!m) return [0, 0]
+    const k = (Math.abs(a / m) ** 9 + Math.abs(b / m) ** 9) ** (-1 / 9)
+    const q = 1 + (k - 1) * m ** 3
+    return [a * q, b * q]
+  }
   const shell = (u, v, up) => {
     const a = 2 * u - 1,
       b = 2 * v - 1
-    const e = Math.max(Math.abs(a) ** 6, Math.abs(b) ** 6)
-    const y = up * (h / 2 - r * (1 - Math.sqrt(1 - Math.min(1, e))))
+    const e = Math.max(Math.abs(a), Math.abs(b)) ** 6
+    const y = up * (h / 2 - r * (1 - Math.sqrt(1 - e)))
     const puff = crown * (1 - a * a) * (1 - b * b) * up
     const crease = 0.0025 * Math.sin(a * 13 + b * 4) * Math.sin(b * 9) * (1 - e)
-    return [(a * w) / 2, h / 2 + y + puff + crease, (b * d) / 2]
+    const [x, z] = plan(a, b)
+    return [(x * w) / 2, h / 2 + y + puff + crease, (z * d) / 2]
   }
   for (const up of [1, -1]) {
     const o = part(finish, up > 0 && top ? top : region, {
       frame,
       tint: up > 0 ? tint * 1.08 : tint * 0.8,
     })
+    // Rows crowd towards the rim, where the shell turns over.
+    const ease = (t) => 0.5 + 0.5 * Math.sin((t - 0.5) * Math.PI)
     grid(
       o,
       n,
       n,
-      (u, v) => shell(up > 0 ? u : 1 - u, v, up),
+      (u, v) => shell(ease(up > 0 ? u : 1 - u), ease(v), up),
       (u, v) => [u * w * 4, v * d * 4],
     )
     o.done()
   }
-  // The boxed side between two piped edges.
+  // The boxed side.
   const side = part(finish, region, { frame, tint })
+  const count = 72
   const ring = (y) =>
-    Array.from({ length: 41 }, (_, i) => {
-      const t = (i / 40) * tau
-      const c = Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.18,
-        s = Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.18
-      const bulge = 1 + 0.012 * Math.sin((Math.PI * y) / h)
-      return side.v((c * w * bulge) / 2, y, (s * d * bulge) / 2, (i / 40) * 8, y * 4)
+    Array.from({ length: count + 1 }, (_, i) => {
+      const t = (i / count) * tau
+      const [c, s] = [Math.cos(t), Math.sin(t)]
+      const m = Math.max(Math.abs(c), Math.abs(s))
+      const [x, z] = plan(c / m, s / m)
+      const bulge = 1 + 0.012 * Math.sin((Math.PI * (y - r)) / (h - 2 * r))
+      return side.v((x * w * bulge) / 2, y, (z * d * bulge) / 2, (i / count) * 8, y * 4)
     })
-  const rows = [r * 0.5, h * 0.35, h * 0.65, h - r * 0.5].map(ring)
+  const rows = [0, 0.25, 0.5, 0.75, 1].map((t) => ring(r + (h - 2 * r) * t))
   for (let k = 1; k < rows.length; k++)
-    for (let i = 0; i < 40; i++) side.f(rows[k - 1][i], rows[k][i], rows[k][i + 1], rows[k - 1][i + 1])
+    for (let i = 0; i < count; i++)
+      side.f(rows[k - 1][i], rows[k][i], rows[k][i + 1], rows[k - 1][i + 1])
   side.done()
 }
 
@@ -459,7 +473,7 @@ function cushion(frame, w, h, d, region, { crown = 0.02, tint = 1, top, finish =
       { out: V(0, 0, 1), tint: 0.9 },
     )
   for (let i = 0; i < 7; i++) cross(seat - 0.02, 0.06 + i * 0.095, 0.014, 0.05, 0.8)
-  cushion(on(f, w / 2, seat - 0.006, l / 2 + 0.035), w - 0.05, 0.11, l - 0.03, 'felt', {
+  cushion(on(f, w / 2, seat - 0.006, l / 2 + 0.035), w - 0.05, 0.11, l - 0.03, 'rep', {
     top: 'rep',
     crown: 0.035,
     tint: 1.1,
@@ -470,7 +484,7 @@ function cushion(frame, w, h, d, region, { crown = 0.02, tint = 1, top, finish =
     w - 0.06,
     0.105,
     0.54,
-    'felt',
+    'rep',
     {
       top: 'rep',
       crown: 0.025,
@@ -899,21 +913,36 @@ function pot(frame, profile, region, { finish = 'glaze', turns = 1, tint = 1, si
       fill: 0.12,
       uv: (p) => [0.5 + p.x * 1.3, p.y * 0.7],
     })
-  const face = blend(0.012, cap([911, 1012], [911, 1032], 19, 15), cap([911, 1036], [911, 1040], 11, 9))
+  // Sawn from the flat: an outline of the plate, so thick, with soft arrises.
+  const sawn = (points, thick, arris) => {
+    const q = points.map(([x, y]) => [X(x), Y(y)])
+    return (p) => {
+      let best = Infinity,
+        inside = false
+      for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+        const [ax, ay] = q[j],
+          [bx, by] = q[i]
+        const [ex, ey, wx, wy] = [bx - ax, by - ay, p.x - ax, p.y - ay]
+        const t = Math.min(1, Math.max(0, (wx * ex + wy * ey) / (ex * ex + ey * ey)))
+        best = Math.min(best, (wx - ex * t) ** 2 + (wy - ey * t) ** 2)
+        if (ay > p.y !== by > p.y && p.x < ((bx - ax) * (p.y - ay)) / (by - ay) + ax) inside = !inside
+      }
+      const flat = (inside ? -1 : 1) * Math.sqrt(best) + arris
+      const deep = Math.abs(p.z) - thick / 2 + arris
+      return Math.hypot(Math.max(flat, 0), Math.max(deep, 0)) + Math.min(Math.max(flat, deep), 0) - arris
+    }
+  }
+  // The face tapers to a chin above a narrower neck. Its planes are inferred.
+  const mask = sawn([[892, 1003], [932, 1003], [932, 1022], [929, 1034], [923, 1043], [915, 1048], [909, 1048], [901, 1043], [895, 1034], [892, 1022]], 0.1, 0.016) // prettier-ignore
+  const ridge = capsule(P(911.5, 1015, 0.047), P(911.5, 1031, 0.054), 0.0035, 0.0062)
+  const face = blend(0.01, mask, ridge)
+  const neck = blend(0.02, cap([910.5, 1036], [910.5, 1070], 11.5, 11.5), cap([910.5, 1070], [908, 1092], 12.5, 24)) // prettier-ignore
   wood(
-    flat(
-      blend(
-        0.02,
-        face,
-        cap([910, 1040], [909, 1078], 11.5, 12.5),
-        cap([909, 1078], [908, 1092], 14, 26),
-      ),
-      0.95,
-    ),
+    blend(0.004, face, flat(neck, 0.95)),
     P(860, 1110, -0.12),
     P(960, 985, 0.12),
     'skin',
-    0.0055, // prettier-ignore
+    0.0045, // prettier-ignore
   )
   // Bob: a smooth cap with a straight fringe, cut square at the jaw.
   const cap1 = blend(0.012, cap([911, 1006], [911, 1012], 27, 27), cap([896, 1010], [894, 1034], 12.5, 10.5), cap([926, 1010], [928, 1034], 12.5, 10.5), egg(P(911, 1022, -0.03), V(0.075, 0.075, 0.045))) // prettier-ignore
@@ -931,35 +960,19 @@ function pot(frame, profile, region, { finish = 'glaze', turns = 1, tint = 1, si
   })
   // Bare shoulder and the arm that hangs, tapering to a point.
   wood(
-    flat(
-      blend(
-        0.02,
-        cap([912, 1100], [958, 1112], 17, 16),
-        cap([962, 1114], [984, 1190], 17, 13),
-        cap([984, 1190], [997, 1262], 13, 10),
-        cap([997, 1262], [998, 1312], 9.5, 3),
-      ),
-      1.15,
-    ),
-    P(885, 1325, -0.09),
-    P(1015, 1075, 0.09),
-    'skin', // prettier-ignore
+    sawn([[903, 1078], [922, 1072], [935, 1080], [950, 1090], [962, 1101], [972, 1118], [978, 1136], [984, 1155], [987, 1175], [991, 1200], [998, 1225], [1003, 1255], [1003, 1285], [999, 1318], [994, 1318], [991, 1290], [988, 1262], [980, 1238], [972, 1205], [960, 1165], [940, 1135], [905, 1125]], 0.062, 0.02), // prettier-ignore
+    P(885, 1330, -0.05),
+    P(1015, 1060, 0.05),
+    'skin',
+    0.006, // prettier-ignore
   )
-  // The arm thrown out bends down at the wrist.
+  // The arm thrown out is one clean arc that breaks at the wrist.
   wood(
-    flat(
-      blend(
-        0.02,
-        cap([858, 1160], [838, 1184], 16, 14),
-        cap([838, 1184], [778, 1180], 13.5, 8.5),
-        cap([778, 1180], [752, 1190], 8.5, 6.5),
-        cap([752, 1190], [733, 1212], 6.5, 2),
-      ),
-      1.15,
-    ),
-    P(722, 1225, -0.08),
-    P(880, 1140, 0.08),
-    'skin', // prettier-ignore
+    sawn([[862, 1168], [834, 1174], [815, 1171], [797, 1169], [780, 1172], [764, 1180], [748, 1194], [737, 1206], [729, 1214], [739, 1209], [754, 1197], [770, 1187], [786, 1188], [802, 1193], [820, 1198], [840, 1200], [866, 1204]], 0.052, 0.014), // prettier-ignore
+    P(718, 1228, -0.05),
+    P(880, 1155, 0.05),
+    'skin',
+    0.005, // prettier-ignore
   )
   // Body and legs in stride.
   wood(
@@ -973,8 +986,8 @@ function pot(frame, profile, region, { finish = 'glaze', turns = 1, tint = 1, si
         cap([884, 1460], [899, 1544], 20, 11),
         cap([915, 1310], [925, 1460], 30, 24),
         cap([925, 1470], [962, 1546], 22, 10),
-        cap([899, 1544], [872, 1568], 9, 5),
-        cap([962, 1546], [968, 1568], 9, 5),
+        cap([897, 1542], [868, 1569], 9, 2.5),
+        cap([960, 1544], [969, 1569], 9, 3),
       ),
       1.7,
     ),

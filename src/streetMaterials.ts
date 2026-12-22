@@ -367,7 +367,7 @@ export async function streetMaterials(
   const herbstVeil = new T.MeshStandardMaterial({
     transparent: true,
     // Daylight fills the cloth, so little shows through it.
-    opacity: 0.93,
+    opacity: 0.985,
     emissive: 0xfff6e4,
     emissiveIntensity: 0.55,
     roughness: 0.93,

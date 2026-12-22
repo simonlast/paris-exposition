@@ -41,7 +41,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'CNAM-XI-30',
     name: 'René Herbst',
-    scope: 'Name and glazing posts · dress and paper missing',
+    scope: 'Porch, posts, lamp, door and chair',
     plate: 'Cnum',
     stop: 0,
     x: 2.2557,
