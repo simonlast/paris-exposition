@@ -20,6 +20,6 @@ How wood, wool and plaster are drawn, and how to use them on another building.
 
 ## Traps
 
-- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put a second wall 10 cm behind it.
+- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `npm run check:leaks`.
 - Boards of a wall must touch. Leave `bow` at 0 there.
 - Tiny bevels far away sparkle. Keep them under 3 mm on dark wood.

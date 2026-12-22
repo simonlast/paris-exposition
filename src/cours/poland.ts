@@ -322,14 +322,20 @@ function hall(f: Form) {
         [half, beam + 0.12, wall],
         [-half, beam + 0.12, wall],
       )
+      // A rough wall behind the panels turns every corner in one piece.
+      f.use('plaster', 0x4c352c)
+      const outer = half + 0.12
+      const back = wall + 0.1
+      if (open) {
+        for (const s of [-1, 1])
+          f.box((s * (outer + 1.2)) / 2, floor - lap, back, outer - 1.2, beam + 0.2 - floor + lap, 0.16)
+        f.box(0, 3.3, back, 2.4 + lap, beam + 0.2 - 3.3, 0.16)
+      } else f.box(0, floor - lap, back, 2 * outer, beam + 0.2 - floor + lap, 0.16)
       const side = open ? half - 1.2 : 2 * half
       for (const x of open ? [half - side / 2, side / 2 - half] : [0]) {
         dado(f, x, side)
         f.use('plaster', 0x4c352c)
         f.box(x, floor + 1.32, wall, side, beam + 0.12 - floor - 1.32, 0.04)
-        // The sun's shadow is a little coarse, so a thin wall lets slivers of sun
-        // through at every edge. The real walls were thicker than what we see.
-        f.box(x, floor, wall + 0.1, side + 0.08, beam + 0.12 - floor, 0.06)
       }
       if (!open) f.at(0, floor, wall - 0.03, 180, () => bench(f))
       f.use('oak', bog)
@@ -825,16 +831,28 @@ function tower(f: Form) {
 }
 
 // Ways into the hall from both doors. Their length follows from the plan. No
-// photograph shows their walls, so they stay plain.
+// photograph shows their walls, so they stay plain. Every part runs a few
+// centimetres into the next: where two only met, daylight drew bright seams.
+const lap = 0.08
 function passages(f: Form) {
   const near = poland.tower + wall,
     far = poland.tower - wall
+  // Rough floor and roof boards that nobody sees. They close the space around
+  // the rooms, since the sheets of zinc outside have no underside.
+  const front = -0.7,
+    rear = poland.court + 0.02
+  const rough = (from: number, to: number, w: number, y: number, h: number) =>
+    f.box(0, y, (from + to) / 2, w, h, from - to)
+  f.use('wood', 0x2b2622)
+  rough(-0.9, rear, 2 * poland.half - 0.4, 0.2, floor - 0.23)
+  rough(-0.9, poland.tower + kerb + 0.1, 2 * poland.half - 0.5, 5.045, 0.035)
+  rough(poland.tower - kerb - 0.1, rear, 2 * poland.half - 0.5, 5.045, 0.035)
   const lined = (x: number, from: number, to: number, height: number) => {
     const z = (from + to) / 2,
       d = from - to
     for (const s of [-1, 1]) {
       f.use('plaster', shade)
-      f.box(s * (x + 0.06), floor, z, 0.12, height - floor, d)
+      f.box(s * (x + 0.08), floor - lap, z, 0.16, height - floor + 2 * lap, d)
       f.use('oak', bog)
       const span = (from: number, to: number) => (s > 0 ? [from, to] : [-to, -from])
       const n = Math.round(d / 0.29)
@@ -858,14 +876,27 @@ function passages(f: Form) {
       )
     }
     f.use('plaster', shade)
-    f.box(0, height, z, 2 * x + 0.2, 0.08, d)
+    f.box(0, height, z, 2 * x + 0.32 + lap, 0.16, d)
     f.use('stone', 0x75706a)
-    f.box(0, floor - 0.02, z, 2 * x, 0.03, d)
+    f.box(0, floor - 0.02, z, 2 * x + lap, 0.03, d)
   }
   f.use('stone', 0x75706a)
   f.box(0, floor - 0.02, -0.42, 1.7, 0.03, 0.9)
-  lined(1.64, -0.84, near, head)
-  lined(1.14, far, poland.court - 0.1, 3.3)
+  // The ends stop in the thickness of the hall wall and of the door walls.
+  lined(1.64, front - 0.14, near - 0.015, head)
+  lined(1.14, far + 0.015, rear, 3.3)
+  // Black casings where the glazed doors of A45684S and A73293 hung. Only the
+  // doors are in the plates, so the casing is inferred.
+  f.use('oak', bog)
+  for (const z of [near, far]) {
+    const deep = [z - 0.1, z + 0.1]
+    for (const s of [-1, 1])
+      plank(f, [s * 1.17 - 0.08, s * 1.17 + 0.08], [floor, floor + 3], deep, {
+        grain: 'y',
+        round: 0.006,
+      })
+    plank(f, [-1.25, 1.25], [3.22, 3.38], deep, { round: 0.006 })
+  }
 }
 // Oak bench of the hall, designed by Karol Stryjeński and made by Martens and
 // Daab in Warsaw. Measured on A73293 and A45684S against the painted wall:

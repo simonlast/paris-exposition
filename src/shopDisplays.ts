@@ -5,7 +5,7 @@ export const displays: Record<string, string> = {
   ENEnd3: 'A single wrap and two small accessory stands',
   ENEnd4: 'A pale vessel and a raised bowl on separate plinths',
   ENRiver1: 'Two stacks of volumes beside the arched door',
-  ENRiver2: 'Four wrought-iron panels with linked diamonds',
+  ENRiver2: 'Paul Kiss: his wrought-iron grille with pheasants, two stands with lamps and a round table',
   ENRiver3: 'A white iron front with a black diamond, pleated curtain and tiered enamelware',
   ENRiver4: 'Three fur wraps on brass stands',
   ENRiver5: 'Hanging cloth samples and folded lengths',
@@ -52,7 +52,7 @@ export const displays: Record<string, string> = {
   WNStreet3: 'A white lattice against a dark display',
   WNStreet4: 'The photographed GIMEL lettering and jewellery stands',
   WNStreet5: 'Three pale coupes below the projecting shade',
-  WNStreet6: 'A pale cape and a dark coat flanking a pierced MAX sign',
+  WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'Shallow vitrines with four framed geometric studies',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
   WSEnd2: 'Mme Pangon’s batik lettering above diamond ironwork',
@@ -112,6 +112,8 @@ export const discrepancies: Record<string, string> = {
     'Look for the reversed coat-shop sign reflected in the upper glass of the opposite Pangon window. The display here is an interpretation.',
   WNEnd2:
     'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The coat, fittings and folds are estimates.',
+  ENRiver2:
+    'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room, the wall lights, the chandelier and the colours are estimates.',
   ENRiver3:
     'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
   WSStreet7:

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity } from '../kit.ts'
+import { cityShade, closeCity } from '../kit.ts'
 import { tussockGLSL, tussocks } from '../bedding.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
@@ -10,6 +10,8 @@ import { geometry, surveyed } from './paris.ts'
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
 // Its corner lies at (-1950, -1650) and it covers 3900 by 3000 metres.
 const streets = `
+  // Round the toy village the ground of the fair is drawn instead.
+  if(vGround.x>-223.5&&vGround.x<-126.7&&vGround.y<158.5&&vGround.y+.1*vGround.x>81.8) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
@@ -79,6 +81,13 @@ export function city(scene: T.Scene) {
     mesh.scale.setScalar(0.1)
     mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
+    const shade = mesh.clone()
+    shade.name = 'Shade of houses'
+    shade.userData = { customFinish: true }
+    shade.layers.set(cityShade)
+    shade.castShadow = true
+    shade.receiveShadow = false
+    scene.add(shade)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const paving = new T.MeshStandardMaterial({

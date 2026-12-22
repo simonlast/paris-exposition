@@ -1,6 +1,6 @@
 import { sculpt, standing } from './figure.ts'
 import { Form, letters } from './form.ts'
-import { gateRing } from './plan.ts'
+import { gateEntrance, gateRing } from './plan.ts'
 
 // Porte de la Concorde, Pierre Patout. Fitted to A47212S, taken in October
 // from the Place de la Concorde. x runs right across that view, +z comes
@@ -164,37 +164,65 @@ function kiosk(f: Form, x: number, z: number, bearing: number) {
     f.box(-0.52, 1.24, 0.665, 0.2, 0.3, 0.01)
   })
 }
-// Concrete screen of paired posts on either side, taller at the ring.
-function screen(f: Form, side: number) {
-  const from: [number, number] = [side * 12.1, 8.4],
-    to: [number, number] = [side * 25, 21.5]
-  const n = 15
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1),
-      x = from[0] + (to[0] - from[0]) * t,
-      z = from[1] + (to[1] - from[1]) * t
-    f.at(x, 0, z, side * 45, () => {
+// Ticket entrance on either side of the ring, in true metres. Measured on the
+// 2000 px scans of A47212S and A47214S: five pillars level with the ring, dark gates between them, and in front of each pillar a row of low
+// round-topped posts joined by a rail. The nearest post of a row has a splayed
+// foot, the others a low kerb. The plan draws five or six posts to a row.
+function entrance(f: Form, side: number) {
+  const { left, right, pitch, count, wide, deep, tall, posts } = gateEntrance
+  const { first } = side < 0 ? left : right
+  for (let i = 0; i < count; i++) {
+    const x = side * (first + i * pitch)
+    f.use('plaster', wall, f.vary(0.025))
+    f.box(x, 0, -deep / 2, wide, tall, deep, 0.012)
+    // The plates show a dark line across every pillar and a short one below it
+    // on the two nearest the ring. The words are inferred.
+    f.use('wood', 0x3a342d)
+    letters(f, 'PORTE DE LA CONCORDE', x, 2.255, 0.004, 0.94, 0.105, 0.013, 0.012)
+    if (i < 2) letters(f, 'ENTREE', x, 2.09, 0.004, 0.42, 0.07, 0.011, 0.012)
+    if (i < count - 1) leaves(f, x + (side * pitch) / 2, pitch - wide)
+    for (const [k, z] of posts.entries()) {
       f.use('plaster', wall, f.vary(0.03))
-      f.box(0, 0, 0, 0.62, 1.25, 0.5, 0.012)
-      f.box(0, 1.25, 0, 0.7, 0.07, 0.58, 0.01)
-      f.use('stone', shade)
-      f.box(0, 0, 0, 0.7, 0.14, 0.58)
-      if (i < n - 1) {
-        f.use('metal', 0x43413c)
-        for (const y of [0.35, 0.95]) f.box(side * 0.65, y, 0, 0.72, 0.04, 0.04)
-        for (let k = 0; k < 4; k++) f.box(side * (0.4 + k * 0.16), 0.12, 0, 0.025, 1, 0.025)
-      }
-    })
-    if (i % 3 === 0)
-      f.at(x - side * 1.1, 0, z - 1.1, side * 45, () => {
-        f.use('plaster', bright)
-        f.box(0, 0, 0, 0.95, 2.64, 0.32, 0.015)
-        f.use('stone', 0x5c5a52)
-        f.box(0, 1.3, 0.165, 0.97, 0.26, 0.01)
-        f.use('plaster', bright)
-        if (i % 6 === 0) letters(f, 'ENTREE', 0, 1.37, 0.175, 0.72, 0.11, 0.016, 0.006)
-      })
+      post(f, x, z, k === posts.length - 1)
+      if (!k) continue
+      f.use('metal', 0x3c3a35)
+      f.box(x, 0.62, (z + posts[k - 1]) / 2, 0.05, 0.05, z - posts[k - 1] - 0.4)
+    }
   }
+  if (side > 0) return
+  // Low rail that closes the way between the ring and the first row, seen on the left only.
+  f.use('metal', 0x3f3d38)
+  const [a, b] = [13.2, first - 0.34]
+  for (const y of [0.08, 0.57]) f.box(-(a + b) / 2, y, 8.7, b - a, 0.035, 0.035)
+  for (let k = 0; k <= 22; k++) f.box(-a - ((b - a) * k) / 22, 0, 8.7, 0.02, 0.6, 0.02)
+}
+// Pair of boarded gate leaves between two pillars.
+function leaves(f: Form, x: number, w: number) {
+  for (const s of [-1, 1]) {
+    f.use('wood', 0x474a40, f.vary(0.05))
+    const n = 5,
+      b = (w / 2 - 0.01) / n
+    for (let k = 0; k < n; k++)
+      f.box(x + s * (0.005 + (k + 0.5) * b), 0.06, -0.06, b - 0.006, 1.83, 0.035)
+    f.use('wood', 0x3b3e35)
+    for (const y of [0.22, 1.62]) f.box(x + (s * w) / 4, y, -0.025, w / 2 - 0.02, 0.1, 0.035)
+  }
+}
+// Low post with a gently rounded head. Its foot can curve out to a kerb.
+function post(f: Form, x: number, z: number, splayed: boolean) {
+  const w = 0.65,
+    h = 1.3,
+    d = 0.46
+  const outline: number[][] = []
+  const flare = (t: number) => (splayed ? 0.13 * (1 - t) ** 2.4 : 0)
+  for (let k = 0; k <= 8; k++) outline.push([w / 2 + flare(k / 8), (0.62 * k) / 8])
+  for (let k = 0; k <= 10; k++) {
+    const a = (Math.PI * k) / 10
+    outline.push([(w / 2) * Math.cos(a), h + 0.1 * Math.sin(a)])
+  }
+  for (let k = 8; k >= 0; k--) outline.push([-w / 2 - flare(k / 8), (0.62 * k) / 8])
+  f.at(x, 0, z, 0, () => f.slab(outline, -d / 2, d, [], true))
+  if (!splayed) f.box(x, 0, z, w + 0.12, 0.19, d + 0.12, 0.012)
 }
 // Swags of drapery and leaves carved across the upper corner of the block.
 function relief(f: Form, x: number, y: number, z: number) {
@@ -304,7 +332,11 @@ export function concordeGate() {
     ])
       standard(f, s * x, z)
     kiosk(f, s * 8.5, 12.4, s * -20)
-    screen(f, s)
   }
+  // All of the above was fitted at a ring radius of 11.28 m. Plumet's plan
+  // draws 13.1 m, and people beside the pedestal agree.
+  f.enlarge(gateRing.scale)
+  f.at(0, 0, gateEntrance.left.out, 0, () => entrance(f, -1))
+  f.at(0, 0, gateEntrance.right.out, 0, () => entrance(f, 1))
   return f
 }

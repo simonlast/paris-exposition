@@ -6,6 +6,12 @@ import { czechSite } from '../cours/plan.ts'
 import { form, site } from '../south/louvreSites.ts'
 import { czechKiosk, czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
+import { outerFrames } from '../outer/frames.ts'
+import { britishFrame } from '../britishMetal.ts'
+import { floor, gallery, hall, opening } from '../britishPlan.ts'
+import { bayLetter } from './britain.ts'
+import { tourismBoard, tourismDown } from './tourism.ts'
+import { notice, tourist } from '../outer/tourism.ts'
 import { inscribe, type Sign } from './relief.ts'
 
 // Signs of pavilions that are built off the main thread. Only the main thread
@@ -52,7 +58,36 @@ function cours() {
     group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
   })
 }
+function tourism() {
+  const red = 0x9a3024
+  within(outerFrames.Tourisme(), () => {
+    inscribe('tourism-board', tourismBoard, notice.left, notice.top, notice.face, red)
+    // Down the edge of the south blade, and of the north one in postcard 155.
+    inscribe('tourism-down', tourismDown, 0, 21.62, tourist.blade.south, red)
+    inscribe('tourism-down', tourismDown, 0, 21.62, -tourist.blade.north, red, 180)
+  })
+}
+function britain() {
+  const { piers, aisle } = gallery
+  within(britishFrame(), () => {
+    inscribe('bay-A', bayLetter('A'), -opening.half - 0.06, floor + 1.83, hall.far + 0.092, 0x3a3f42)
+    piers.forEach((z, i) => {
+      const letter = 'BCDE'[i]
+      for (const s of [-1, 1])
+        inscribe(
+          'bay-' + letter,
+          bayLetter(letter),
+          s * (aisle + 0.135),
+          floor + 1.895,
+          z + 0.156,
+          0x3a3f42,
+        )
+    })
+  })
+}
 export function placeSigns() {
+  britain()
+  tourism()
   louvre()
   goldscheider()
   cours()

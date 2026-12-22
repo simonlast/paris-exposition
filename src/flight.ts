@@ -12,6 +12,7 @@ import {
   type Place,
   type View,
 } from './model.ts'
+import { beyond, edge, inFair } from './fair.ts'
 import { route } from './route.ts'
 
 // The map is the scene itself. A scroll rises straight from the pavement to
@@ -172,6 +173,12 @@ export function openGround(x: number, z: number): Ground | undefined {
   const clear = (x: number, z: number) =>
     walkable(x, z) && [-1, 1].every((s) => walkable(x + s, z) && walkable(x, z + s))
   if (clear(x, z)) return { x, z }
+  // From outside the fair, search from the nearest part of its edge.
+  if (!inFair(x, z)) {
+    const near = edge(x, z)
+    x = near.x
+    z = near.z
+  }
   for (let r = 1; r < 420; r += Math.max(1, r * 0.05))
     for (let i = 0; i < 32; i++) {
       const a = (i * Math.PI) / 16
@@ -189,7 +196,9 @@ export function landing(v: View, hit: { x: number; z: number; away: number }): V
   const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
   const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
   if (!spot) return
-  const aside = Math.hypot(x - spot.x, z - spot.z)
+  // Whoever is brought back from beyond the fence keeps the heading, or every
+  // such landing would look out at the scenery.
+  const aside = inFair(x, z) ? Math.hypot(x - spot.x, z - spot.z) : 0
   const yaw = aside > 0.5 ? v.yaw + turn(v.yaw, Math.atan2(x - spot.x, spot.z - z) / rad) : v.yaw
   return { ...spot, y: walkingEye, yaw, pitch }
 }
@@ -294,15 +303,33 @@ function soar(from: View, to: View): Flight {
 // top of whatever stands there.
 export function lowest(x: number, z: number) {
   if (walkable(x, z)) return walkingEye
+  // Beyond the fence the lowest way rises with the distance. The higher the
+  // eye, the further out it may go, and coming down leads back to the fair.
+  const out = beyond(x, z)
+  if (out) return Math.max(clearance(x, z, 0.5), 5 + out * 0.8)
   const low = flightFloor(x, z)
   return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
 }
 export const standing = (v: View) => v.y < walkingEye + 0.05 && walkable(v.x, v.z)
 // Move across. Near the ground walls and edges stop the way, higher up they pass
-// below. Speed grows evenly with height, from a brisk walk to the whole site.
-export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
+// below. Speed grows with height, from a brisk walk to the whole site, and picks
+// up quickly on leaving the ground. `held` is how long the key has been down, in
+// seconds: low flight builds up to 1.5 times over the first two. At eye level it
+// changes nothing, so rising and landing never jump.
+export function pace(y: number, held = 0) {
+  const h = Math.max(0, y - walkingEye)
+  const u = Math.min(1, held / 2)
+  const surge = (0.7 * u * u * (3 - 2 * u) * h * 30) / ((h + 1.5) * (h + 30))
+  return (1.65 + 0.52 * h + (10 * h) / (h + 8)) * (1 + surge)
+}
 export function move(v: View, dx: number, dz: number) {
-  if (standing(v)) return walkStep(v, dx, dz)
+  // Low down a slow frame could step across a wall or a rail, so take it in parts.
+  const step = standing(v) ? walkStep : glide
+  const reach = step === walkStep ? 0.2 : 0.6
+  const parts = v.y < 40 ? Math.ceil(Math.hypot(dx, dz) / reach) : 1
+  for (let i = 0; i < parts; i++) step(v, dx / parts, dz / parts)
+}
+function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
@@ -316,5 +343,5 @@ export function move(v: View, dx: number, dz: number) {
 }
 // Over the river there is no ground to reach.
 export function overWater(x: number, z: number) {
-  return !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
+  return inFair(x, z) && !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
 }

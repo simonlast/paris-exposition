@@ -656,6 +656,18 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
     ].map(([h, r]) => [y + h, r]),
     24,
   )
+  // A stubby lug stands on the rim at either side. A45691.
+  for (const s of [-1, 1])
+    f.tube(
+      [
+        [x + 0.142 * s, y + 0.41, z + 0.152 * s],
+        [x + 0.148 * s, y + 0.442, z + 0.158 * s],
+        [x + 0.156 * s, y + 0.442, z + 0.166 * s],
+        [x + 0.152 * s, y + 0.405, z + 0.162 * s],
+      ],
+      0.009,
+      6,
+    )
   f.use('wood', 0x2e241b)
   f.lathe(
     x,

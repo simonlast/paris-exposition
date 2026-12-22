@@ -44,7 +44,8 @@ function plain(
       ...arc(r - k, low + k, k, k, 0, -90),
       [0, low],
     ]
-    const i = Math.max(0.0001, k - t)
+    // In a narrow letter the counter keeps clear of its stem.
+    const i = Math.max(0.0001, Math.min(k - t, r - 2 * s - 0.0001))
     const inner: Pt[] = [
       [s, low + t],
       ...arc(r - s - i, low + t + i, i, i, -90, 0),
@@ -201,6 +202,12 @@ function plain(
           [w / 2 - slant * 0.6, 0],
         ),
       ]
+    case 'W': {
+      const half = (w + s * 0.8) / 2
+      return [0, w - half].flatMap((x) =>
+        plain('V', half, h, s, t, mid).map((f) => f.map((k) => k.map(([a, b]): Pt => [a + x, b]))),
+      )
+    }
     case 'X':
       return [
         poly([0, 0], [s * 1.2, 0], [w, h], [w - s * 1.2, h]),
@@ -270,6 +277,7 @@ function plain(
 const usual: Record<string, number> = {
   I: 0.3,
   M: 1.22,
+  W: 1.4,
   "'": 0.3,
   '.': 0.3,
   '·': 0.4,

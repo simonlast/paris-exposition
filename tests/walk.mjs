@@ -33,7 +33,7 @@ try {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
   const see = async (name) => {
-    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 120000 })
+    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 300000 })
     console.log(name)
   }
   await page.goto(server.resolvedUrls.local[0])

@@ -7,6 +7,7 @@ import { enamel } from './enamel.ts'
 import { cecil } from './cecil.ts'
 import { alexandre } from './alexandre.ts'
 import { weil } from './weil.ts'
+import { fourruresMax } from './max.ts'
 import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
@@ -449,7 +450,8 @@ function block(
     if (southEast && !outer && index === 2) shift = herbstZ - z
     // Both fronts were measured in metres. Keep them full size and take
     // up the bay in the jambs.
-    const full = twin || (eastQuay && index === 2)
+    const max = side < 0 && sign < 0 && index === 5
+    const full = twin || max || (eastQuay && index === 2)
     const fit = full ? 1 : width / 5.75
     const offset = (dir * shift) / fit
     const reveal = width / 2 / fit - 2.875
@@ -576,6 +578,7 @@ function block(
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
+    if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane, glass)
       if (index === 1) alexandre(put, m, cube)
@@ -593,8 +596,7 @@ function block(
       return
     }
     const herbst = southEast && index === 2
-    const maxSalon = side < 0 && sign < 0 && index === 5
-    if (!herbst && !furrierBack && !maxSalon) room(3.72, 3.72, 0x443d36)
+    if (!herbst && !furrierBack) room(3.72, 3.72, 0x443d36)
     if (side > 0 && !herbst && !furrierBack) eastBay(put, m, cube, sign, index, outer)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
@@ -776,7 +778,8 @@ function block(
             ]
         : side < 0 && long && s < 0
           ? [
-              [-(piers[2] + 3 * piers[3]) / 4, 1.68],
+              // Fourrures MAX is one room, glazed on the avenue and on the river.
+              [-(piers[2] + 3 * piers[3]) / 4, 1.88, 4.32],
               // Both photographs of the Boutique Simultané look through it.
               [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
             ]
@@ -1174,6 +1177,14 @@ export function street(scene: T.Scene, m: Finishes) {
     {
       site: new T.Vector3(14, 2, -24.7),
       stock: m.emailles.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(14, 2, -19.5),
+      stock: m.kiss.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(-11.25, 2, -35.2),
+      stock: m.max.filter((s) => !/gloss/.test(s.geometry.name)),
     },
     {
       site: new T.Vector3(11.25, 2, -46.5),

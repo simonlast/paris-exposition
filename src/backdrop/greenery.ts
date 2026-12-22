@@ -1,15 +1,17 @@
 import * as T from 'three'
+import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
-import { closeCity, reflectedCity } from '../kit.ts'
+import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
-// whole tree. Those within about 120 m of the grounds are `parkTrees`.
-function crown(seed: number, detail: number) {
+// whole tree. Those within about 120 m of the grounds are `parkTrees`. Loose
+// sprays break the outline of the ones that still show one from the paths.
+function crown(seed: number, detail: number, sprays = 0) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
     const a = random() * Math.PI * 2,
@@ -17,19 +19,40 @@ function crown(seed: number, detail: number) {
     return new T.Vector3(Math.cos(a) * (1 - y * y * 0.4), y, Math.sin(a) * (1 - y * y * 0.4)).normalize()
   })
   const g = new T.IcosahedronGeometry(1, detail)
-  const { position: p } = g.attributes
   const v = new T.Vector3()
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).normalize()
-    let r = 0.66
-    for (const l of lobes) r = Math.max(r, 0.66 + 0.36 * Math.exp(-7.5 * (1 - v.dot(l))))
+  const low = sprays ? 0.5 : 0.66
+  // Turns a direction into the point of the crown that it meets.
+  const swell = (v: T.Vector3) => {
+    v.normalize()
+    let r = low
+    for (const l of lobes) r = Math.max(r, low + (1.02 - low) * Math.exp(-7.5 * (1 - v.dot(l))))
     const n = Math.sin(v.x * 9 + seed) * Math.cos(v.y * 11) * Math.sin(v.z * 10 + 1.7)
-    r *= 1 + 0.09 * n
-    v.multiplyScalar(r)
+    v.multiplyScalar(r * (1 + 0.09 * n))
     // Flatten the underside where the crown is lifted over the walks.
-    p.setXYZ(i, v.x * 0.5, 0.62 + Math.max(v.y, -0.62) * 0.4, v.z * 0.5)
+    return v.set(v.x * 0.5, 0.62 + Math.max(v.y, -0.62) * 0.4, v.z * 0.5)
   }
+  const solid = g.attributes.position
+  const points: number[] = []
+  for (let i = 0; i < solid.count; i++) {
+    swell(v.fromBufferAttribute(solid, i))
+    if (sprays) v.set(v.x * 0.9, 0.62 + (v.y - 0.62) * 0.9, v.z * 0.9)
+    points.push(...v)
+  }
+  const corner = new T.Vector3()
+  for (let i = 0; i < sprays; i++) {
+    const y = 1 - (2 * (i + 0.5)) / sprays,
+      a = i * 2.39996 + random()
+    swell(v.set(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)))
+    const size = 0.06 + 0.065 * random()
+    for (let k = 0; k < 3; k++) {
+      corner.set(random() - 0.5, random() - 0.5, random() - 0.5).normalize()
+      points.push(...corner.multiplyScalar(size).add(v))
+    }
+  }
+  const p = new T.Float32BufferAttribute(points, 3)
+  g.setAttribute('position', p)
   g.deleteAttribute('uv')
+  g.deleteAttribute('normal')
   g.computeVertexNormals()
   const normal = g.attributes.normal
   const trunk = new T.CylinderGeometry(0.022, 0.035, 0.5, 5, 1, true)
@@ -42,7 +65,8 @@ function crown(seed: number, detail: number) {
   // Point the shading outward, half way between the facet and the mass.
   for (let i = 0; i < p.count; i++) {
     v.set(p.getX(i), (p.getY(i) - 0.5) * 1.1, p.getZ(i)).normalize()
-    v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
+    if (i < solid.count)
+      v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
     v.toArray(normals, i * 3)
   }
   normals.set(trunk.attributes.normal.array, p.array.length)
@@ -76,6 +100,7 @@ function cityTrees() {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
@@ -101,7 +126,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   // The sky and geometry tools plant no grown trees.
   const sites = foliage.trees.length ? cityTrees().filter((t) => !nearby(t)) : cityTrees()
   if (!sites.length) return
-  const material = new T.MeshStandardMaterial({ roughness: 0.95 })
+  const material = new T.MeshStandardMaterial({ roughness: 0.95, side: T.DoubleSide })
   material.customProgramCacheKey = () => 'paris-trees'
   material.onBeforeCompile = (s) => {
     s.vertexShader =
@@ -122,7 +147,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
           `float px=length(fwidth(vLeaf));
           float a=noise2(vLeaf.xy*1.1+vLeaf.z*.9), b=noise2(vLeaf.zy*2.9+vLeaf.x*2.3), c=noise2(vLeaf.xz*6.1+vLeaf.y*5.);
           float leaf=mix(a*.45+b*.33+c*.22,.5,smoothstep(.5,3.,px)*.55);
-          vec3 green=mix(vec3(.040,.066,.022),vec3(.078,.098,.034),vHue);
+          vec3 green=mix(vec3(.036,.066,.022),vec3(.064,.094,.031),vHue);
           diffuseColor.rgb=green*(.28+1.45*leaf)*smoothstep(-.1,.75,vUp);
           if(vUp<.36) diffuseColor.rgb=vec3(.055,.046,.038);`,
         )
@@ -134,6 +159,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
         .replace('#include <opaque_fragment>', distantAir())
   }
   const stand = crown(5, 1)
+  const ragged = [crown(5, 1, 90), crown(11, 1, 90), crown(23, 1, 90)]
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()
@@ -146,12 +172,36 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
   }
   const open = sites.filter((t) => !inCourt(t))
-  const crowd = new Crowd(
-    closeCity,
-    open.map((t) => (away(t[0], t[1]) < 420 ? cell(t, 40) : cell(t, 120) + ' far')),
+  const middle = (t: (typeof sites)[number]) => away(t[0], t[1]) < 420
+  const plant = (list: typeof sites, shape: T.BufferGeometry, size: number) => {
+    if (!list.length) return
+    const crowd = new Crowd(
+      closeCity,
+      list.map((t) => cell(t, size)),
+    )
+    crowd.part(shape, material, (i) => place(list[i]), 'Paris trees')
+    scene.add(crowd)
+  }
+  ragged.forEach((shape, k) =>
+    plant(
+      open.filter((t) => middle(t) && Math.floor(t[3] * 97) % ragged.length === k),
+      shape,
+      60,
+    ),
   )
-  crowd.part(stand, material, (i) => place(open[i]), 'Paris trees')
-  scene.add(crowd)
+  plant(
+    open.filter((t) => !middle(t)),
+    stand,
+    120,
+  )
+  const shade = new T.InstancedMesh(stand, new T.MeshStandardMaterial(), sites.length)
+  sites.forEach((t, i) => shade.setMatrixAt(i, place(t)))
+  shade.computeBoundingSphere()
+  shade.name = 'Shade of trees'
+  shade.userData.customFinish = true
+  shade.layers.set(cityShade)
+  shade.castShadow = true
+  scene.add(shade)
   const blocks = new Map<string, typeof sites>()
   for (const t of sites) {
     const court = inCourt(t)

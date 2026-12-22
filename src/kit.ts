@@ -336,7 +336,10 @@ const tiered = ({ finish, shape: g }: Bin) =>
 // Lamps and sculpture recur in many reflection passes. The smaller
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
-  reflectedCity = 9
+  reflectedCity = 9,
+  // Houses and trees of the city as the sun sees them: always whole, whatever
+  // the eye has put away.
+  cityShade = 23
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
