@@ -12,6 +12,8 @@
 
 - Diamond pavilion again (A47963): the discs of the frieze are no longer round or flat, and their silvering is worn. The blinds hang in folds. Bars and panes of the dome on the side away from the sun now take the light of the sky together, so the bars no longer look black beside white panes. The chairs were read again on the plate and stand side on, with four at the foot of the terrace.
 
+- Iron gates beside the Diamond pavilion: posts a third slimmer, lintel an open crate with quarter discs, a round-headed board on the farther gate, and pennants laced close to the staff, all read from A47963. The scrolls on the pavilion's columns no longer repeat.
+
 ## Did not work
 
 - A47222 lost its geraniums to a new pale leaf stretched to one and a half times its height. The bed is mixed again.
