@@ -32,5 +32,6 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 - The court door is 40 cm lower than the hall by the steps of the plates. The landing and two steps inside it are inferred.
 - The pictures and dioramas on the walls of the hall. Plate 35 shows that they hung there, not what they were.
 - The colours of the hall. No colour plate shows more of it than the wall round Gruber's window.
+- Checked on 22 December against the rule on made-up things: every carved, painted and glazed work here is on a plate. Nothing had to go.
 - The commemorative plaque by Expert and Sarrabezolles at the back of the gallery.
 - The parterre on the axis of the terrace, plan VI.

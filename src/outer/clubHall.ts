@@ -110,7 +110,8 @@ function core(f: Form) {
     far = 0.2
   const count = lining.length
   const [inner, outer] = [grown(near), grown(far)]
-  f.use('plaster', dark)
+  // Nearly black: the joints of wall faces open by a hair, and what shows there must not shine.
+  f.use('plaster', 0x060606)
   lining.forEach((p, i) => {
     const j = (i + 1) % count,
       q = lining[j]
