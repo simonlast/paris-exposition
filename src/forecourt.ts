@@ -14,7 +14,7 @@ import {
   trefoil,
   writtenBoard,
 } from './honour/street.ts'
-import { forecourt, honourGate, places, walkable } from './model.ts'
+import { forecourt, honourGate, places, clearGround } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
 // positions. A46138S shows the hedges, chains and lamp along the avenue, and
@@ -209,7 +209,7 @@ export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   const open = (x: number, z: number, r: number) =>
     [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
-      walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
+      clearGround(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
     )
   function row(offset: number, a: number, b: number, shift: number) {
     for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {

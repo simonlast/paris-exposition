@@ -1,5 +1,6 @@
 import { boutiqueHeight } from './south/brickSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
+import { inFair } from './fair.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { galerie, galerieHeight, inGalerie, walk } from './galerie/layout.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
@@ -587,7 +588,8 @@ export const airspace = { west: -1000, east: extent.east, north: -424, south: 10
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
   (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
-export function walkable(x: number, z: number) {
+// Ground with nothing standing on it, in the fair or beyond.
+export function clearGround(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
@@ -707,6 +709,8 @@ export function walkable(x: number, z: number) {
   // gallery. Its collision was already tested at the start of the walk.
   return !places.some((p) => p.ref !== '44' && inside(p, x, z))
 }
+// Where a visitor can stand. Beyond the fence the city is only scenery.
+export const walkable = (x: number, z: number) => inFair(x, z) && clearGround(x, z)
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.
 export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {

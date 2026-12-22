@@ -46,6 +46,7 @@ export const outline: readonly Point[] = [
   // Across the river, and the quay below the Pavillon du Vitrail
   [186, 36],
   [186, 62],
+  // The street before the Porte d'Orsay, where A45693S was taken
   [168, 78],
   [122, 80],
   [120, 94],
