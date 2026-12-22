@@ -288,7 +288,7 @@ float concorde(vec2 p){
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
-  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(1.6,5.6,kerbside+.6*stray))*(1.-smoothstep(13.5,16.5,x+.6*stray));
   float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=step(length(p-vec2(${island.x.toFixed(1)},${island.z.toFixed(1)})),${(island.r + 0.1).toFixed(1)});
   return max(max(south,north),round);
