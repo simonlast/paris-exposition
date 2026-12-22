@@ -26,6 +26,7 @@ function same(a, b, label) {
     assert.equal(q.array.constructor, p.array.constructor, label + ' ' + key)
     assert.equal(q.itemSize, p.itemSize, label)
     assert.equal(q.normalized, p.normalized, label)
+    assert.equal(!!q.isFloat16BufferAttribute, !!p.isFloat16BufferAttribute, label)
     assert.ok(bytes(p).equals(bytes(q)), label + ' ' + key + ' differs')
   }
 }
