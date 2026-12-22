@@ -115,9 +115,9 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 
-## Two paintings behind the porches of the Hôtel du Collectionneur
+## Two frescoes behind the porches of the Hôtel du Collectionneur · Henri Marret
 
-`tools/porch.py`. The painter is not identified yet. Each stands 1.72 m high on the wall behind three columns.
+`tools/porch.py`. The [museums of Boulogne-Billancourt](https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur) and [L'Histoire par l'image](https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann) name the painter. Close photographs are in the pavilion's album at the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which forbids reuse. Each stands 1.72 m high on the wall behind three columns.
 
 | Plate | Gives |
 |---|---|
@@ -127,7 +127,9 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other help, and the top and bottom edges of both paintings then agree within 3 cm. The width, 2.8 m, joins the inner edge seen in one view to the outer end seen in the other. The oblique plate slides up to 3 cm until it agrees where both see paint.
 
-**Not seen in any plate:** about a quarter of each painting, behind the columns and behind the notice board in front of the east one. The paint beside it is continued there and settles to its mean colour. No figure was added.
+The plates are given one set of tones where they see the same paint, then joined band by band, so no seam shows. Only film grain is taken out, and nothing is sharpened.
+
+**Not seen in any plate:** the outer end of the east fresco, a strip in its middle and its foot behind a notice board. In the west fresco, a strip in the middle and the outer end. These are filled with small patches of paint from the same fresco. That is a guess, and a shape from beside a gap can return in it.
 
 **Limit.** The plates resolve about 1 cm. Poses, limbs and drapery are the painter's. Faces are not legible.
 
