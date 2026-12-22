@@ -1941,7 +1941,7 @@ class Close {
   }
 }
 
-// Plants of one plot for the new core (renderer/clusters.ts), which takes the finest
+// Plants of one plot for the new core (marquetry/cut.ts), which takes the finest
 // ones and finds by itself how much of each shows. Nothing changes from frame to frame.
 const byPieces = () =>
   typeof location !== 'undefined' && new URLSearchParams(location.search).has('core')

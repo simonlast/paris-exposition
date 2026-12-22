@@ -258,7 +258,6 @@ try {
           discard = false,
           extra = 0,
           pixel: off = 0,
-          loose = false,
           only,
           hide,
         }) => {
@@ -278,7 +277,6 @@ try {
             // The first two frames settle the change.
             window.without = i > 1 ? without : ''
             window.pixelSwitch = off
-            window.renderProbe.loose = loose
             if (discard && i > 1) gl.enable(gl.RASTERIZER_DISCARD)
             const began = performance.now()
             const turn = still ? 0 : step % 2 ? 0.04 : -0.04
@@ -296,13 +294,11 @@ try {
           }
           window.without = ''
           window.pixelSwitch = 0
-          window.renderProbe.loose = false
           for (const [m, mask] of masks) m.layers.mask = mask
           return [median(cpu), median(all)]
         }
         const kinds = {
           'whole frame': {},
-          'pieces out of view sent too': { loose: true },
           'standing still': { still: true },
           'no buffer updates': { without: 'buffer updates' },
           'no draws': { without: 'draws' },

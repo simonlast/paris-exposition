@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { clusters, cut, ready } from '../src/renderer/clusters.ts'
+import { clusters, cut, ready } from '../../src/marquetry/cut.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.

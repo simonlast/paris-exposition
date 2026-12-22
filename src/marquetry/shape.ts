@@ -1,5 +1,10 @@
 import * as T from 'three'
-import { clusters, loose, ready, type Clusters } from './clusters.ts'
+import { MeshoptEncoder } from 'meshoptimizer/encoder'
+import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
+import { writePieces } from './file.ts'
+import type { Layout } from './sheet.ts'
+
+const ready = Promise.all([cutter, MeshoptEncoder.ready])
 
 // Shapes are cut into pieces (clusters.ts) in the background, once the scene can
 // be walked in. Until then a shape is drawn as it was built, which looks the same.
@@ -10,15 +15,26 @@ export type Job = {
   count: number
   numbers: Numbers[]
   scale: number
+  /** How the numbers of a vertex lie together on the card. */
+  layout: Layout
 }
-export type Cutter = (job: Job) => Promise<Clusters | undefined>
+/** A shape in pieces, ready to be kept or sent (file.ts). */
+export type Packed = { head: Uint32Array<ArrayBuffer>; body: Uint8Array<ArrayBuffer> }
+export type Cutter = (job: Job) => Promise<Packed | undefined>
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
 const shade: Record<string, number> = { normal: 6, color: 8, tone: 8, data: 8, seat: 8 }
 
-export function jobOf(g: T.BufferGeometry, from: number, count: number, scale: number): Job {
+export function jobOf(
+  g: T.BufferGeometry,
+  from: number,
+  count: number,
+  scale: number,
+  layout: Layout,
+): Job {
   return {
+    layout,
     index: g.index?.array,
     from,
     count,
@@ -45,11 +61,20 @@ function half(v: number) {
 const plain = ({ array, most, half: is }: Numbers) =>
   Float32Array.from(array, (v) => (is ? half(v) : v / most))
 
-export async function cutShape({ index: list, from, count, numbers, scale }: Job) {
+export async function cutShape({
+  index: list,
+  from,
+  count,
+  numbers,
+  scale,
+  layout,
+}: Job): Promise<Packed | undefined> {
   await ready
   const place = numbers.find(({ name }) => name === 'position')!
   const others = numbers.filter((a) => a !== place)
-  const position = plain(place)
+  let position = plain(place)
+  // Short numbers are often kept by fours.
+  if (place.size === 4) position = position.filter((_, i) => i % 4 < 3)
   const n = position.length / 3
   const index = Uint32Array.from({ length: count }, (_, i) => (list ? list[from + i] : from + i))
   // Where a place is kept in other numbers, no vertex can be added.
@@ -77,7 +102,42 @@ export async function cutShape({ index: list, from, count, numbers, scale }: Job
       shades.push(shade[a.name] ?? 0)
     }
   }
-  return clusters(position, index, extra, weights, shades, mayThin)
+  const shape = clusters(position, index, extra, weights, shades, mayThin)
+  const own = ofTheirOwn(shape)
+  // Those that a simpler step added stand elsewhere, and are like another.
+  const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
+  const stride = 16 * layout.texels
+  const rows = new Uint8Array(own.from.length * stride)
+  for (const { name, word, size, type, one } of layout.fields) {
+    const a = numbers.find((a) => a.name === name)
+    if (!a) return
+    const list = plain(a)
+    const [write, wide] = writers[type]
+    const view = new DataView(rows.buffer)
+    like.forEach((v, i) => {
+      for (let k = 0; k < Math.min(size, a.size); k++) {
+        const value = list[v * a.size + k] * one
+        write(view, i * stride + 4 * word + k * wide, one > 1 ? Math.round(value) : value)
+      }
+    })
+    if (name !== 'position') continue
+    own.from.forEach((v, i) => {
+      if (v < n) return
+      for (let k = 0; k < 3; k++)
+        view.setFloat32(i * stride + 4 * (word + k), shape.stand[3 * (v - n) + k], true)
+    })
+  }
+  return writePieces(shape, own, rows, stride, MeshoptEncoder)
+}
+type Write = (to: DataView, at: number, value: number) => void
+const writers: Record<string, [write: Write, bytes: number]> = {
+  float: [(to, at, v) => to.setFloat32(at, v, true), 4],
+  half: [(to, at, v) => to.setUint16(at, T.DataUtils.toHalfFloat(v), true), 2],
+  uint: [(to, at, v) => to.setUint32(at, v, true), 4],
+  short: [(to, at, v) => to.setInt16(at, v, true), 2],
+  ushort: [(to, at, v) => to.setUint16(at, v, true), 2],
+  byte: [(to, at, v) => to.setInt8(at, v), 1],
+  ubyte: [(to, at, v) => to.setUint8(at, v), 1],
 }
 // Metres of surface for one step across a picture.
 function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: number) {
@@ -96,7 +156,7 @@ function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: nu
 export function cutters(alone = false) {
   const cores = navigator.hardwareConcurrency || 4
   const count = alone ? cores : Math.max(1, Math.min(4, cores - 3))
-  type Task = { job: Job; done: (c: Clusters | undefined) => void; failed: (e: Error) => void }
+  type Task = { job: Job; done: (c: Packed | undefined) => void; failed: (e: Error) => void }
   const waiting: Task[] = []
   const free: Worker[] = []
   const next = () => {
@@ -108,13 +168,13 @@ export function cutters(alone = false) {
         then()
         next()
       }
-      worker.onmessage = ({ data }: MessageEvent<Clusters | undefined>) => end(() => done(data))
+      worker.onmessage = ({ data }: MessageEvent<Packed | undefined>) => end(() => done(data))
       worker.onerror = (event) => end(() => failed(new Error(event.message || 'Cannot cut a shape')))
       worker.postMessage(job)
     }
   }
   for (let i = 0; i < count; i++)
-    free.push(new Worker(new URL('./refine.worker.ts', import.meta.url), { type: 'module' }))
+    free.push(new Worker(new URL('./cut.worker.ts', import.meta.url), { type: 'module' }))
   const all = [...free]
   const cut: Cutter = (job) =>
     new Promise((done, failed) => {

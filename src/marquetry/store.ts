@@ -1,0 +1,323 @@
+import type * as T from 'three'
+import { readPiece, readPieces, type Pieces } from './file.ts'
+import { roomIn } from './room.ts'
+import { across } from './sheet.ts'
+
+// The room on the card for the vertices of pieces. It has a fixed size however much
+// detail there is. A piece comes when a view asks for it and stays until its room is
+// needed and nothing has used it for a while. The simplest pieces of a shape never
+// leave, so there is always something to draw.
+
+/** Gives the bytes of a body from one place to another, now or later. */
+export type Source = (from: number, to: number) => Uint8Array | Promise<Uint8Array>
+export type Shape = Pieces & {
+  source: Source
+  /** Whether the pieces that a step replaces may be drawn. */
+  here: Uint8Array
+  /** Where the vertices of each piece begin, in fours of texels. */
+  place: Int32Array
+  /** The corners of each piece, by its own vertices. */
+  corner: (Uint16Array | undefined)[]
+  /** The step that takes each piece in, or -1 for the simplest. */
+  taker: Int32Array
+  /** How many cuts and finer steps in use need each step. */
+  users: Uint32Array
+}
+type Inner = Shape & {
+  number: number
+  // 0 for a step that is away, 1 on its way, 2 on the card.
+  state: Uint8Array
+  // The simpler steps that have to be there before each one, and how many of the
+  // finer ones that are there stand on it.
+  under: number[][]
+  above: Uint32Array
+  // The room that each step takes.
+  bytes: Float64Array
+}
+const most = 1 << 20
+
+/** Which steps are there, whatever the order they come in. */
+export function readied(pieces: Pieces, source: Source): Shape {
+  const { count, begin, step } = pieces
+  const steps = begin.length - 1
+  const taker = new Int32Array(count.length).fill(-1)
+  for (let s = 0; s < steps; s++) taker.fill(s, begin[s], begin[s + 1])
+  const under: number[][] = Array.from({ length: steps }, () => [])
+  step.forEach(
+    (s, i) => s >= 0 && taker[i] >= 0 && !under[s].includes(taker[i]) && under[s].push(taker[i]),
+  )
+  const shape: Inner = {
+    ...pieces,
+    source,
+    taker,
+    under,
+    number: 0,
+    here: new Uint8Array(steps),
+    state: new Uint8Array(steps),
+    above: new Uint32Array(steps),
+    bytes: new Float64Array(steps),
+    users: new Uint32Array(steps),
+    place: new Int32Array(count.length).fill(-1),
+    corner: new Array(count.length),
+  }
+  return shape
+}
+/**
+ * A step has come. It is only taken once the simpler steps beside it can be taken
+ * too, or pieces would overlap. Then those that waited for it may follow.
+ */
+export function open(shape: Shape, s: number, came = true) {
+  const { here, state, under, above, begin, step } = shape as Inner
+  if (came) state[s] = 2
+  if (here[s] || state[s] !== 2 || !under[s].every((u) => here[u])) return
+  here[s] = 1
+  for (const u of under[s]) above[u]++
+  for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) open(shape, step[i], false)
+}
+/** A step goes. Nothing finer may stand on it. */
+export function close(shape: Shape, s: number) {
+  const { here, state, under, above } = shape as Inner
+  state[s] = 0
+  if (!here[s]) return
+  here[s] = 0
+  for (const u of under[s]) above[u]--
+}
+
+/** `bytes` is the most room it takes on the card. */
+export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2 ** 20) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const line = 16 * across
+  const limit = Math.max(16, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
+  let texture: WebGLTexture | undefined
+  const bind = (which = texture!) => {
+    // Three only goes to the unit if something else is bound there.
+    renderer.state.activeTexture(gl.TEXTURE0 + unit)
+    renderer.state.bindTexture(gl.TEXTURE_2D, which, gl.TEXTURE0 + unit)
+  }
+  let rows = 0
+  const room = roomIn(limit)
+  const shapes: Inner[] = []
+  // Steps that nothing uses, the longest unused first.
+  const idle = new Set<number>()
+  let asked: { shape: Inner; step: number; by: number }[] = []
+  let came: { shape: Inner; step: number; bytes: Uint8Array }[] = []
+  const store = {
+    unit,
+    bind: () => bind(),
+    /** Goes up whenever something comes, so that cuts which missed it look again. */
+    version: 0,
+    /** Bytes in use, and bytes sent so far. */
+    used: 0,
+    sent: 0,
+    add,
+    ask,
+    use,
+    leave,
+    load,
+    /**
+     * How many times coarser everything has to be, as what is in view does not fit.
+     * That is better than a view where some of it is far too coarse.
+     */
+    strain: 1,
+    /** Whether something had to wait for room. */
+    full: () => starved,
+    /** Whether anything asked for has not come. */
+    waits: () => asked.length + came.length + away > 0,
+  }
+  let away = 0,
+    starved = false,
+    // Bytes of what cuts use now, and of the simplest pieces.
+    needed = 0
+
+  function resize(to: number) {
+    const next = gl.createTexture()!
+    bind(next)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, to)
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
+    const old = texture
+    if (old) {
+      const frame = gl.createFramebuffer()
+      const last = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame)
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, old, 0)
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, across, rows)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, last)
+      gl.deleteFramebuffer(frame)
+    }
+    if (old) gl.deleteTexture(old)
+    texture = next
+    rows = to
+  }
+  function give(shape: Inner, i: number) {
+    const texels = (shape.vertices[i] * shape.stride) / 16
+    room.give(4 * shape.place[i], texels)
+    store.used -= 16 * room.size(texels)
+    shape.place[i] = -1
+    shape.corner[i] = undefined
+  }
+  const nameOf = (shape: Inner, s: number) => shape.number * most + s
+  function drop(name: number) {
+    const shape = shapes[Math.floor(name / most)],
+      s = name % most
+    idle.delete(name)
+    close(shape, s)
+    for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+  }
+  // Nothing uses a step any more. What stands on it is idle already, so it also goes
+  // before it.
+  function rest(shape: Inner, s: number) {
+    idle.add(nameOf(shape, s))
+    // There is room again for what had to wait.
+    if (starved) store.version++
+    starved = false
+  }
+  function hold(shape: Inner, s: number) {
+    if (shape.users[s]++) return
+    idle.delete(nameOf(shape, s))
+    needed += shape.bytes[s]
+    for (const u of shape.under[s]) hold(shape, u)
+  }
+  function letGo(shape: Inner, s: number) {
+    if (--shape.users[s]) return
+    needed -= shape.bytes[s]
+    rest(shape, s)
+    for (const u of shape.under[s]) letGo(shape, u)
+  }
+  // Whether there was room for it.
+  function put(shape: Inner, i: number, body: Uint8Array, skip: number) {
+    const { corner, rows: list } = readPiece(shape, i, body, skip)
+    const texels = list.length / 16
+    let at = room.take(texels)
+    while (at === undefined) {
+      const [oldest] = idle
+      if (oldest === undefined) return false
+      drop(oldest)
+      at = room.take(texels)
+    }
+    while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
+    const data = new Uint32Array(list.buffer)
+    const { state } = renderer
+    bind()
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    const send = (from: number, width: number, height: number) =>
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        (at + from) % across,
+        Math.floor((at + from) / across),
+        width,
+        height,
+        gl.RGBA_INTEGER,
+        gl.UNSIGNED_INT,
+        data,
+        4 * from,
+      )
+    const full = texels > across ? Math.floor(texels / across) : 0
+    if (full) send(0, across, full)
+    if (texels > full * across) send(full * across, texels - full * across, 1)
+    shape.place[i] = at / 4
+    shape.corner[i] = corner
+    store.used += 16 * room.size(texels)
+    store.sent += list.length
+    return true
+  }
+  function land(shape: Inner, s: number, body: Uint8Array) {
+    const [from, to] = [shape.begin[s], shape.begin[s + 1]]
+    for (let i = from; i < to; i++)
+      if (!put(shape, i, body, shape.at[from])) {
+        // No room. Give back what went before, and let it be asked for again.
+        for (let k = from; k < i; k++) give(shape, k)
+        shape.state[s] = 0
+        return false
+      }
+    open(shape, s)
+    if (!shape.users[s]) idle.add(nameOf(shape, s))
+    store.version++
+    return true
+  }
+
+  /** Take a shape in. Its simplest pieces are sent at once. */
+  async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
+    const shape = readied(readPieces(head), source) as Inner
+    shape.number = shapes.push(shape) - 1
+    const { begin, vertices, stride, bytes } = shape
+    const sizeOf = (from: number, to: number) => {
+      let sum = 0
+      for (let i = from; i < to; i++) sum += 16 * room.size((vertices[i] * stride) / 16)
+      return sum
+    }
+    for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
+    const many = shape.top.length
+    needed += sizeOf(0, many)
+    const part = source(0, shape.at[many])
+    const body = part instanceof Uint8Array ? part : await part
+    for (let i = 0; i < many; i++)
+      if (!put(shape, i, body, 0)) throw Error('No room on the card for the simplest shapes')
+    return shape as Shape
+  }
+  /** Ask for what a step replaces. `by` says how much it is missed. */
+  function ask(shape: Shape, step: number, by: number) {
+    const { state } = shape as Inner
+    if (state[step]) return
+    state[step] = 1
+    asked.push({ shape: shape as Inner, step, by })
+  }
+  /** A cut uses a piece, or no longer does. */
+  function use(shape: Shape, i: number) {
+    const s = shape.taker[i]
+    if (s >= 0) hold(shape as Inner, s)
+  }
+  function leave(shape: Shape, i: number) {
+    const s = shape.taker[i]
+    if (s >= 0) letGo(shape as Inner, s)
+  }
+  let calls = 0
+  /** Send up to so many bytes of what was asked for, what is missed most first. */
+  function load(bytes: number) {
+    const before = store.sent
+    let full = false
+    if (store.strain > 1 && ++calls % 30 === 0 && needed < 0.7 * line * limit)
+      store.strain = Math.max(1, store.strain / 1.1)
+    asked.sort((a, b) => a.by - b.by)
+    while ((came.length || asked.length) && store.sent - before < bytes && !full) {
+      const next = came.pop()
+      if (next) {
+        full = !land(next.shape, next.step, next.bytes)
+        continue
+      }
+      const { shape, step } = asked.pop()!
+      const { at, begin } = shape
+      const part = shape.source(at[begin[step]], at[begin[step + 1]])
+      if (part instanceof Uint8Array) full = !land(shape, step, part)
+      else {
+        away++
+        part
+          .then(
+            (bytes) => void came.push({ shape, step, bytes }),
+            () =>
+              void setTimeout(() => {
+                shape.state[step] = 0
+                store.version++
+              }, 1000),
+          )
+          .finally(() => away--)
+      }
+    }
+    // What is still wanted will be asked for again.
+    if (full) {
+      starved = true
+      // Unless what is out of view will do.
+      if (needed > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      for (const { shape, step } of [...asked, ...came]) shape.state[step] = 0
+      asked = []
+      came = []
+    }
+    return store.sent - before
+  }
+  resize(Math.min(limit, 1024))
+  return store
+}
+export type Store = ReturnType<typeof storeOf>

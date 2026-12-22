@@ -8,12 +8,15 @@ export interface RenderProbe {
   walkPixels?: number
   // Draw every part by itself, to compare with joined drawing.
   apart?: boolean
-  // Send pieces that are out of view as well, to compare with lists of the view.
-  loose?: boolean
   // How far off a piece may be, in pixels.
   error?: number
+  // Draw the frame as without pieces. Set to true or false before the scene opens,
+  // so that whole shapes stay beside them (?core=new).
+  plain?: boolean
+  // Bytes on the card for shapes in pieces.
+  room?: number
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
-  cut?: import('./refine.ts').Cutter
+  cut?: import('../marquetry/shape.ts').Cutter
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }

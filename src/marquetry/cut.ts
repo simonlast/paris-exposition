@@ -610,8 +610,7 @@ export function clusters(
       ;({ position, extra, place } = vertices)
       const { index: less, error } = best
       const found = enough(best) ? split(less, position, place) : []
-      // Never more pieces than before, so a list for the finest is always long enough.
-      if (!found.length || found.length > parts.length) {
+      if (!found.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
         continue
@@ -704,50 +703,70 @@ export function loose(position: Float32Array, index: Uint32Array) {
 const stack: number[] = []
 let seen = new Uint32Array(1024),
   turn = 0
+/** What `cut` needs of a shape. */
+export type Steps = Pick<Clusters, 'step' | 'steps' | 'begin' | 'from' | 'top'> & {
+  /** Whether what a step replaces is there, for a shape that comes and goes. */
+  here?: Uint8Array
+}
 /**
  * The pieces to draw from a place in the shape's own space. `slope` is the
  * size, as a share of its distance, below which an error cannot be seen.
- * Starts at the simplest pieces, so the work follows what is drawn.
+ * Starts at the simplest pieces, so the work follows what is drawn. Where finer
+ * pieces are not there it takes the simpler ones and says which steps it misses,
+ * the simplest first, with how many times too large their error is.
  */
 export function cut(
-  {
-    step,
-    steps,
-    begin,
-    from,
-    top,
-    here,
-  }: Pick<Clusters, 'step' | 'steps' | 'begin' | 'from' | 'top'> & {
-    /** Whether what a step replaces has come, for a shape that is still on its way. */
-    here?: Uint8Array
-  },
+  { step, steps, begin, from, top, here }: Steps,
   x: number,
   y: number,
   z: number,
   slope: number,
   take: (i: number) => void,
+  miss?: (step: number, by: number) => void,
 ) {
   if (seen.length < begin.length) seen = new Uint32Array(2 * begin.length)
   turn++
   stack.length = 0
   for (const i of top) stack.push(i)
+  // How many times an error is larger than what can be seen at the near side of its ball.
+  const over = (s: number) => {
+    const a = 5 * s
+    const u = steps[a] - x,
+      v = steps[a + 1] - y,
+      w = steps[a + 2] - z
+    const away = Math.sqrt(u * u + v * v + w * w) - steps[a + 3]
+    return away > 0 ? steps[a + 4] / (slope * away) : steps[a + 4] > 0 ? 1e9 : 0
+  }
+  let ahead: number[] | undefined
   while (stack.length) {
     const i = stack.pop()!
     const s = step[i]
-    if (s >= 0 && (!here || here[s])) {
-      const a = 5 * s
-      const u = steps[a] - x,
-        v = steps[a + 1] - y,
-        w = steps[a + 2] - z
-      // Seen if the error is larger than the slope at the near side of the ball.
-      const reach = steps[a + 4] / slope + steps[a + 3]
-      if (u * u + v * v + w * w < reach * reach) {
-        if (seen[s] === turn) continue
-        seen[s] = turn
-        for (let k = begin[s]; k < begin[s + 1]; k++) stack.push(from[k])
-        continue
+    if (s >= 0) {
+      if (seen[s] === turn && (!here || here[s])) continue
+      if (seen[s] !== turn) {
+        const by = over(s)
+        if (by > 1) {
+          seen[s] = turn
+          if (!here || here[s]) {
+            for (let k = begin[s]; k < begin[s + 1]; k++) stack.push(from[k])
+            continue
+          }
+          miss?.(s, by)
+          if (miss) (ahead ??= []).push(s)
+        }
       }
     }
     take(i)
   }
+  // What will be missed next can come along.
+  for (let k = 0; ahead && k < ahead.length; k++)
+    for (let j = begin[ahead[k]]; j < begin[ahead[k] + 1]; j++) {
+      const s = step[from[j]]
+      if (s < 0 || seen[s] === turn) continue
+      const by = over(s)
+      if (by <= 1) continue
+      seen[s] = turn
+      miss!(s, by)
+      ahead.push(s)
+    }
 }

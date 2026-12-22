@@ -1,5 +1,5 @@
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
-import type { Clusters, ofTheirOwn } from './clusters.ts'
+import type { Clusters, ofTheirOwn } from './cut.ts'
 
 // Shapes in pieces, as a file. Every piece brings its own vertices, so any of them
 // can come before the others. The head says where each one is, how large it is and
@@ -7,7 +7,7 @@ import type { Clusters, ofTheirOwn } from './clusters.ts'
 // replace them, neighbours together. So the start of a body is a whole shape, only
 // coarser, and the rest can be fetched by what is near and in view.
 
-/** A shape of which some pieces may not have come yet. */
+/** What a head tells. */
 export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand'> & {
   /** Bytes for one vertex. */
   stride: number
@@ -15,10 +15,6 @@ export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand'> & {
   vertices: Uint32Array
   /** Where each piece begins in the body, one more than there are pieces. */
   at: Uint32Array
-  /** Whether the pieces that a step replaces may be drawn. */
-  here: Uint8Array
-  /** Which pieces have come. */
-  came: Uint8Array
 }
 export const ready = MeshoptDecoder.ready
 type Encoder = {
@@ -107,7 +103,7 @@ export function writePieces(
   return { head, body: all }
 }
 
-/** Read a head. No piece has come yet. */
+/** Read a head. */
 export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
   const [many, steps, simplest, stride] = head
   let from = words
@@ -133,24 +129,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     begin,
     from: Uint32Array.from({ length: many }, (_, i) => i),
     top: Uint32Array.from({ length: simplest }, (_, i) => i),
-    here: new Uint8Array(steps),
-    came: new Uint8Array(many),
-  }
-}
-
-/**
- * Say that pieces have come. A step is only taken when all that it replaces is
- * there and the simpler steps beside it can be taken too, or pieces would overlap.
- */
-export function arrive(shape: Pieces, first: number, end: number) {
-  const { here, came, step, begin } = shape
-  came.fill(1, first, end)
-  here.fill(1)
-  // Coarse to fine, so that each step is settled before those that depend on it.
-  for (let s = 0; s < here.length; s++) {
-    for (let i = begin[s]; i < begin[s + 1]; i++) if (!came[i]) here[s] = 0
-    if (here[s]) continue
-    for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) here[step[i]] = 0
   }
 }
 

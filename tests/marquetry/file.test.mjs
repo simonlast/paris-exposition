@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MeshoptEncoder } from 'meshoptimizer'
-import { clusters, cut, ofTheirOwn, ready } from '../src/renderer/clusters.ts'
-import {
-  arrive,
-  readPiece,
-  readPieces,
-  ready as decoder,
-  writePieces,
-} from '../src/renderer/pieceFile.ts'
+import { clusters, cut, ofTheirOwn, ready } from '../../src/marquetry/cut.ts'
+import { open, readied } from '../../src/marquetry/store.ts'
+import { readPiece, readPieces, ready as decoder, writePieces } from '../../src/marquetry/file.ts'
 
 await Promise.all([ready, decoder, MeshoptEncoder.ready])
 // A closed ball with bumps.
@@ -37,9 +32,10 @@ const { head, body } = writePieces(shape, own, new Uint8Array(rows.buffer), 16, 
 
 // What is drawn, as triangles between the vertices of the whole shape.
 function drawn(pieces, eye, slope) {
+  const { taker, state } = pieces
   const out = []
   cut(pieces, ...eye, slope, (i) => {
-    assert.ok(pieces.came[i], 'a piece that has not come')
+    assert.ok(taker[i] < 0 || state[taker[i]] === 2, 'a piece that has not come')
     const { corner, rows } = readPiece(pieces, i, body)
     const own = new Float32Array(rows.buffer)
     for (const c of corner) out.push(own[4 * c + 3])
@@ -60,8 +56,8 @@ function closed(corners) {
 const eye = [3, 0, 4.2]
 
 test('A file gives back the same choice of the same triangles', () => {
-  const pieces = readPieces(head)
-  arrive(pieces, 0, pieces.count.length)
+  const pieces = readied(readPieces(head))
+  for (let s = 0; s < pieces.begin.length - 1; s++) open(pieces, s)
   for (const slope of [1e-9, 0.0005, 0.005]) {
     const first = []
     cut(shape, ...eye, slope, (i) => {
@@ -82,22 +78,19 @@ test('A file gives back the same choice of the same triangles', () => {
 })
 
 test('Whatever has come so far makes one closed shape', () => {
-  const pieces = readPieces(head)
-  const many = pieces.count.length
-  arrive(pieces, 0, pieces.top.length)
+  const pieces = readied(readPieces(head))
   let last = drawn(pieces, eye, 1e-9).length
   assert.ok(last > 0 && last < index.length / 4, `${last} corners first`)
-  // The rest comes in stretches, in any order.
-  const stretches = []
-  for (let i = pieces.top.length; i < many; i += 7) stretches.push(i)
-  for (let i = 0; i < stretches.length; i++) {
-    const j = (i * 31) % stretches.length
-    ;[stretches[i], stretches[j]] = [stretches[j], stretches[i]]
+  // The steps come in any order.
+  const order = [...Array(pieces.begin.length - 1).keys()]
+  for (let i = 0; i < order.length; i++) {
+    const j = (i * 31) % order.length
+    ;[order[i], order[j]] = [order[j], order[i]]
   }
-  for (const from of stretches) {
-    arrive(pieces, from, Math.min(many, from + 7))
+  for (const s of order) {
+    open(pieces, s)
     const corners = drawn(pieces, eye, 1e-9)
-    assert.ok(closed(corners), `open after ${from}`)
+    assert.ok(closed(corners), `open after ${s}`)
     assert.ok(corners.length >= last)
     last = corners.length
   }

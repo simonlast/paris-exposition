@@ -2,96 +2,47 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { joinParts } from '../src/renderer/joined.ts'
-import { cutShape } from '../src/renderer/refine.ts'
-import { own } from '../src/renderer/pool.ts'
-
-// Stands in for a card: keeps what is sent and tells the corners of every triangle
-// that is drawn, in the world.
-function card() {
-  const told = {},
-    calls = []
-  let elements, sheet
-  const read = (list, from, count) => Array.from(list.subarray(from, from + count))
-  const gl = new Proxy(
-    {
-      getExtension: () => ({
-        multiDrawElementsInstancedWEBGL(_, counts, at, _type, starts, _at, copies, _to, many) {
-          for (let i = 0; i < many; i++)
-            if (counts[at + i])
-              calls.push({
-                ...told,
-                id: i,
-                sheet,
-                list: read(elements.data, starts[at + i] / 4, counts[at + i]),
-              })
-        },
-      }),
-      getUniformLocation: (_, name) => name,
-      uniform4fv: (name, value) => void (told[name] = value),
-      uniform1i: (name, value) => void (told[name] = value),
-      getParameter: () => 32,
-      createBuffer: () => ({}),
-      createTexture: () => ({}),
-      bindBuffer: (target, buffer) => target === 'ELEMENT_ARRAY_BUFFER' && (elements = buffer),
-      bufferData: (_, data) =>
-        void (elements.data = typeof data === 'number' ? new Uint32Array(data / 4) : data.slice()),
-      bufferSubData: (_, at, data, from, count) =>
-        void elements.data.set(data.subarray(from, from + count), at / 4),
-      texStorage2D: (_t, _l, _f, width, height) =>
-        void (sheet.data = new Uint32Array(4 * width * height)),
-      texSubImage2D: (_t, _l, _x, y, width, height, _f, _k, data, from) =>
-        void sheet.data.set(data.subarray(from, from + 4 * width * height), 4 * width * y),
-      drawElements: (_, count) => calls.push({ ...told, sheet, list: read(elements.data, 0, count) }),
-      deleteBuffer: (buffer) => void (buffer.data = undefined),
-    },
-    // Anything else is a name or does nothing.
-    { get: (own, name) => own[name] ?? (/^[A-Z_\d]+$/.test(name) ? name : () => {}) },
-  )
-  return {
-    calls,
-    getContext: () => gl,
-    initTexture() {},
-    state: {
-      enable() {},
-      disable() {},
-      pixelStorei() {},
-      bindTexture: (_, texture) => (sheet = texture),
-    },
-    info: { render: { calls: 0, triangles: 0 } },
-    properties: { get: () => ({ currentProgram: { program: gl } }) },
-    bind: (buffer) => (elements = buffer),
-  }
-}
+import { prepare, standIn } from '../src/marquetry/ready.ts'
+import { cutShape } from '../src/marquetry/shape.ts'
+import { card } from './marquetry/card.mjs'
+import { own } from '../src/marquetry/lists.ts'
 
 // The triangles of a frame as the shader would place them.
-function frame(renderer, scene, joined, eye) {
+function frame(renderer, scene, joined, eye, pass = 'eye') {
   renderer.calls.length = 0
-  joined.prepare(eye, undefined, false)
+  if (pass === 'eye') joined.prepare(eye, undefined, false)
   const seen = []
   for (const group of joined.groups) {
     const { mesh } = group
     if (!mesh.visible) continue
     renderer.bind(mesh.geometry.index.buffer)
     const from = renderer.calls.length
-    mesh.onAfterRender(renderer, scene, eye, mesh.geometry, mesh.material)
+    if (pass === 'sun') {
+      mesh.onBeforeShadow(renderer, mesh, eye, eye, mesh.geometry, mesh.customDepthMaterial)
+      renderer.bind(mesh.geometry.index.buffer)
+      mesh.onAfterShadow(renderer, mesh, eye, eye, mesh.geometry, mesh.customDepthMaterial)
+    } else {
+      if (pass === 'mirror') mesh.onBeforeRender(renderer, scene, eye)
+      renderer.bind(mesh.geometry.index.buffer)
+      mesh.onAfterRender(renderer, scene, eye, mesh.geometry, mesh.material)
+    }
     const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
     mesh.material.onBeforeCompile(shader)
     const image = (name) => shader.uniforms[name].value.image.data
     for (const call of renderer.calls.slice(from)) {
       const places = image('joinedTable')
       const numbers = new Float32Array(call.sheet.data.buffer)
-      const corner = (base, vertex) => {
+      const corner = (base, vertex, first = 0) => {
         const at = 4 * Math.abs(base)
         const m = new T.Matrix4().set(...places.subarray(at, at + 12), 0, 0, 0, 1)
-        const v = 4 * call.joinedStride * vertex
+        const v = 4 * (first + call.joinedStride * vertex)
         return new T.Vector3(...numbers.subarray(v, v + 3)).applyMatrix4(m).toArray()
       }
       const found = call.list.map((name) => {
-        if (call.joinedShift === -(1 << 30) - 1) return corner(call.joinedBases[call.id], name)
         if (call.joinedShift !== -(1 << 30))
           return corner(image('joinedOrder')[call.id - 1 - call.joinedShift], name)
-        const [base, first] = image('joinedSlots').subarray(4 * (name >> own))
-        return base && corner(base, first + (name & ((1 << own) - 1)))
+        const [base, first] = call.slots.data.subarray(4 * (name >> own))
+        return base && corner(base, name & ((1 << own) - 1), 4 * first)
       })
       for (let i = 0; i < found.length; i += 3) if (found[i]) seen.push(found.slice(i, i + 3))
     }
@@ -129,11 +80,12 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
   }
   const before = names(look(-290))
   await joined.refine(cutShape)
-  // The pieces come to the card a part a frame, and show from the next one.
+  // The finest pieces come once they are wanted, and show from the next frame.
+  look(-296.4, 0)
   look(-290)
   assert.equal(joined.groups.length, 2)
-  const [, { pool, colour }] = joined.groups
-  assert.ok(pool)
+  const [, { views, colour }] = joined.groups
+  assert.ok(views)
   // Up close every triangle is there as it was, though some are thin as a hair.
   const near = names(look(-296.4, 0))
   assert.ok(near.length > 0.9 * new Set(before).size - 1000)
@@ -166,4 +118,51 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
     }
   }
   assert.ok(look(200).length < before.length / 8)
+  // A mirror and the sun have lists of their own and leave those of the eye alone.
+  const mine = names(look(-290))
+  const other = eye.clone()
+  other.position.set(3, 0, -200)
+  other.updateMatrixWorld()
+  const mirrored = names(frame(renderer, scene, joined, other, 'mirror'))
+  assert.ok(mirrored.length > 100 && mirrored.length < mine.length)
+  const sun = new T.OrthographicCamera(-20, 20, 20, -20, 1, 200)
+  sun.position.set(3, 0, -200)
+  sun.updateMatrixWorld()
+  const shaded = names(frame(renderer, scene, joined, sun, 'sun'))
+  assert.equal(new Set(shaded).size, shaded.length)
+  assert.ok(shaded.length > 100)
+  assert.deepEqual(names(look(-290)), mine)
+})
+
+test('a shape that was cut before the page opened comes piece by piece', async () => {
+  const ball = new T.SphereGeometry(1, 90, 60)
+  const { about, job } = prepare(ball)
+  const { head, body } = await cutShape(job)
+  const parts = []
+  const source = async (from, to) => (parts.push(to - from), body.slice(from, to))
+  const material = new T.MeshStandardMaterial()
+  const drawn = []
+  for (const g of [ball, standIn(JSON.parse(JSON.stringify(about)), { head, source })]) {
+    const scene = new T.Scene()
+    const mesh = new T.Mesh(g, material)
+    mesh.position.z = -10
+    scene.add(new T.Mesh(new T.BoxGeometry(), material), mesh)
+    scene.updateMatrixWorld()
+    const renderer = card()
+    const joined = joinParts(renderer, scene, true)
+    await joined.refine(cutShape, true)
+    const eye = new T.PerspectiveCamera(75, 1.5, 0.1, 1000)
+    eye.position.z = 5
+    eye.updateMatrixWorld()
+    const simple = frame(renderer, scene, joined, eye).length
+    for (let i = 0; i < 4; i++) {
+      await new Promise(setImmediate)
+      frame(renderer, scene, joined, eye)
+    }
+    drawn.push([simple, names(frame(renderer, scene, joined, eye))])
+  }
+  assert.ok(drawn[1][0] < drawn[0][0] / 4)
+  assert.deepEqual(drawn[1][1], drawn[0][1])
+  // Close to the start only its simplest piece was needed.
+  assert.ok(parts[0] < body.length / 20)
 })

@@ -1,5 +1,9 @@
 import * as T from 'three'
-import { whole } from './blend.ts'
+
+const include = /^[ \t]*#include +<([\w\d./]+)>/gm
+const chunks = T.ShaderChunk as Record<string, string>
+// A shader with everything that it includes written out.
+const whole = (text: string): string => text.replace(include, (_all, name) => whole(chunks[name]))
 
 // The vertices of joined shapes in one picture instead of lists that the card
 // reads by itself. Then a corner can say more than which vertex it is, such as
@@ -38,7 +42,7 @@ export function sheetOf(g: T.BufferGeometry): Sheet {
   const texels = Math.ceil(word / 4)
   const vertices = g.attributes.position.count
   const row = 4 * texels
-  const data = new Uint32Array(4 * across * Math.ceil((vertices * texels) / across))
+  const data = new Uint32Array(4 * across * Math.max(1, Math.ceil((vertices * texels) / across)))
   const bytes = new Uint8Array(data.buffer)
   lists.forEach(([, a], k) => {
     const words = wordsOf(a),
