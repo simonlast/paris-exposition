@@ -47,6 +47,7 @@ jobs:
           - { name: unit, run: 'check:unit' }
           - { name: assets, run: 'check:assets' }
           - { name: iron-worker, run: 'test:iron-worker' }
+          - { name: ready, run: 'check:ready' }
           - { name: lost-worker, run: 'test:lost-worker' }
           - { name: walk-1, run: 'check:walk 1' }
           - { name: walk-2, run: 'check:walk 2' }

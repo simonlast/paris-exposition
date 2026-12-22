@@ -80,7 +80,8 @@ export const solids: Record<string, Solid[]> = {
   ],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
-    { x: 0, z: 0, w: 14.2, d: 13.9 },
+    { x: 0, z: -1.12, w: 14.2, d: 16.1 },
+    { x: 0, z: -1.65, w: 16.7, d: 4.1 },
     { x: 5.94, z: 6.48, r: 1.05 },
     { x: 0, z: 7.3, w: 4, d: 1.7 },
     { x: 0, z: 15, w: 14, d: 0.6 },
@@ -106,5 +107,5 @@ export const moves: Record<string, Move> = {
   // The halls stand behind the outer urns. Their roofs in the air photograph.
   '37E': { x: fit.x + hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
   '37W': { x: fit.x - hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
-  '18': { w: 14.2, d: 15.9 },
+  '18': { w: 16.8, d: 18.4 },
 }
