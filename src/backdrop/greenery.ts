@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
+import { distantTree, treeScale, type FoliageTextures, type Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
 import { closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
@@ -7,9 +7,8 @@ import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
-// Trees beyond the paths. Those within about 200 m of the grounds take the
-// distant version of the site's own chestnuts and elms. Farther out a lumpy
-// crown with a shaded core stands in for a whole tree.
+// Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
+// whole tree. Those within about 120 m of the grounds are `parkTrees`.
 function crown(seed: number, detail: number) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
@@ -67,11 +66,12 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   }
 })
 
-export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+// The surveyed trees: x, z, height and a random share.
+function cityTrees() {
   const plan = surveyed()
-  if (!plan) return
-  const random = lcg(7919)
   const sites: [number, number, number, number][] = []
+  if (!plan) return sites
+  const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
@@ -79,6 +79,22 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  return sites
+}
+// Trees in courts carry a height below nought and show only from the air.
+const nearby = ([x, z, h]: number[]) => h > 0 && away(x, z) <= 120
+
+// A visitor can walk up to these, so they join the fully modelled trees.
+export const parkTrees = (): Planting[] =>
+  cityTrees()
+    .filter(nearby)
+    // Postcard 696 shows the crowns of a row meeting.
+    .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
+
+export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+  // The sky and geometry tools plant no grown trees.
+  const sites = foliage.trees.length ? cityTrees().filter((t) => !nearby(t)) : cityTrees()
+  if (!sites.length) return
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
   material.customProgramCacheKey = () => 'paris-trees'
   material.onBeforeCompile = (s) => {

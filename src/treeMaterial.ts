@@ -194,6 +194,7 @@ export function leafMaterial({ map, slope, clock, crown, round = 0.5, extinction
 
 export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: number }) {
   const material = new T.MeshStandardMaterial({ map, normalMap: slope, roughness: 1 })
+  material.defines = { ...material.defines, CROWN_LIGHT: '.36' }
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -226,7 +227,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           '#include <lights_fragment_end>',
           `
         #include <lights_fragment_end>
-        float open=mix(.12,1.,smoothstep(.12,.95,vLeaf.x));
+        float open=mix(.14,1.,smoothstep(.05,.9,vLeaf.x));
         reflectedLight.indirectDiffuse*=open;
         reflectedLight.indirectSpecular*=open*.6;`,
         )

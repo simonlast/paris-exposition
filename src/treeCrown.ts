@@ -201,6 +201,8 @@ varying vec3 vCrown;
 varying float vBeam;
 #ifdef PULL
   uniform highp sampler2D blades;
+  // Leaves in the crown and instances to a tree.
+  uniform vec2 pull;
   attribute vec4 seat;
   attribute float share;
 #else
@@ -210,11 +212,11 @@ varying float vBeam;
 `
 const startNormal = `
   #ifdef PULL
-    int blade=(gl_InstanceID%PULL)*${bunch}+int(seat.x+.5);
+    int blade=(gl_InstanceID%int(pull.y))*${bunch}+int(seat.x+.5);
     ivec2 cellAt=ivec2((blade&255)*3,blade>>8);
     vec4 b0=texelFetch(blades,cellAt,0), b1=texelFetch(blades,cellAt+ivec2(1,0),0), b2=texelFetch(blades,cellAt+ivec2(2,0),0);
     vec3 along=normalize(b1.xyz), sky=normalize(b2.xyz);
-    float rank=(float(blade)+.5)/LEAVES;
+    float rank=(float(blade)+.5)/pull.x;
     int w1=int(b1.w), w2=int(b2.w);
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
     vec4 leaf=vec4(float(w1&255)/255.,(seat.y-64.)/60.,rank,float((w1>>8)&255)/255.);
@@ -280,8 +282,8 @@ const paint = `
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
   float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
-  diffuseColor.rgb*=1.+(.2*half1+.35*smoothstep(.16,0.,abs(vLeaf.y)))*RIB;
-  #ifdef VEINS
+  diffuseColor.rgb*=1.+(.2*half1+.35*smoothstep(.16,0.,abs(vLeaf.y)))*crownDetail.y;
+  if(crownDetail.z>.5){
     // Side veins leave the midrib in pairs, bend towards the tip and lie
     // sunken, so the lamina swells a little between them.
     if(vLeaf.y<1.5){
@@ -293,15 +295,17 @@ const paint = `
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
     } else diffuseColor.rgb=vec3(.095,.11,.04);
-  #endif
+  }
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
-  normal=normalize(mix(normal,normalize(vCrown),ROUND));
+  normal=normalize(mix(normal,normalize(vCrown),crownDetail.x));
 `
 const light = `
   #include <lights_fragment_end>
+  // Deep inside, light still arrives through the leaves above, greener at
+  // every pass, and from the pale ground below.
   float open=mix(.08,2.3,vLeaf.x);
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
@@ -316,6 +320,11 @@ const light = `
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   reflectedLight.indirectDiffuse*=open*green;
+  #ifdef USE_ENVMAP
+    // From below, a leaf shows the sky it lets through.
+    float beneath=-(vec4(normal,0.)*viewMatrix).y;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*mix(.75,1.3,vLeaf.x);
+  #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.5:.5);
 `
@@ -324,15 +333,18 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
   material.defines = {
     ...material.defines,
     SUN_TAPS: 5,
-    ROUND: round.toFixed(3),
-    RIB: round < 0.3 ? '1.' : '0.',
-    ...(pull?.veins && { VEINS: '' }),
-    ...(pull && { PULL: pull.batches, LEAVES: pull.leaves.toFixed(1) }),
+    CROWN_LIGHT: '.38',
+    ...(pull && { PULL: '' }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
-    if (pull) shader.uniforms.blades = { value: pull.map }
+    // Every level of every species shares one program.
+    shader.uniforms.crownDetail = { value: new T.Vector3(round, round < 0.3 ? 1 : 0, pull?.veins ? 1 : 0) }
+    if (pull) {
+      shader.uniforms.blades = { value: pull.map }
+      shader.uniforms.pull = { value: new T.Vector2(pull.leaves, pull.batches) }
+    }
     shader.vertexShader =
       head +
       treeHabit +
@@ -342,7 +354,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     // Shadow passes have no normals to begin with.
     if (!shader.vertexShader.includes('vec3 objectNormal')) shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
-      'varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam;\n' +
+      'uniform vec3 crownDetail; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam;\n' +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
@@ -478,7 +490,8 @@ export function plantCrowns(
     const bounds = staticBatches()
     const plain = crownMaterial(clock, crown, 0.5)
     const mirrored = crownGeometry(tree, 360, shape('chip'))
-    const flecks = crownGeometry(tree, 2600, shape('chip'), 0.78)
+    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
+    const flecks = crownGeometry(tree, 3000, shape('fan'), 0.64)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
         [limbs.get(0.055)!, bark, [reflectedCity, lampShadow]],
