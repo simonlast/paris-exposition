@@ -65,7 +65,7 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
     }
   }
   const to = new Int32Array(count).fill(-1)
-  const seen = new Map<string, number>()
+  const seen = new Map<number, number>()
   const P: number[] = [],
     N: number[] = [],
     C: number[] = []
@@ -73,9 +73,11 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
     if (to[i] >= 0) return to[i]
     const k = island[i],
       h = step[k]
-    let key = ''
+    let key = 0
     if (h) {
-      key = k + ',' + [0, 1, 2].map((a) => Math.floor((p[i * 3 + a] * s[a] - lo[k * 3 + a]) / h)).join()
+      // Island and grid cell in one integer. Every form is under 4096 cells across.
+      const cell3 = (a: number) => Math.floor((p[i * 3 + a] * s[a] - lo[k * 3 + a]) / h)
+      key = ((k * 4096 + cell3(0)) * 4096 + cell3(1)) * 4096 + cell3(2)
       const old = seen.get(key)
       if (old !== undefined) return (to[i] = old)
       seen.set(key, P.length / 3)
