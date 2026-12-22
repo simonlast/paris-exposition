@@ -10,7 +10,7 @@ const plank = 0x9c9484
 const iron = 0x4b4640
 const stone = 0xb8b0a0
 const pickets = 0.49
-const rubbleTones = [0x6e6555, 0x857a68, 0x9a8f7c, 0x5f584c, 0xb3a996, 0x7b6f5c]
+const rubbleTones = [0x9a907f, 0xb0a694, 0xa59a88, 0x6a6255, 0xbdb3a2, 0x8c8272, 0x544e45]
 export const every = 3.02
 const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
 
@@ -210,20 +210,18 @@ function lowQuay(f: Form) {
     f.quad([a, level - 0.28, b + 0.06], [c, level - 0.28, d + 0.06], [c, level + 0.02, d + 0.06], [a, level + 0.02, b + 0.06])
     f.quad([a, level + 0.02, b + 0.06], [c, level + 0.02, d + 0.06], [c, level + 0.02, d - 0.5], [a, level + 0.02, b - 0.5])
   }
-  f.use('roughcast', 0x9d9586)
+  f.use('roughcast', 0xaba190)
   f.quad([deck.start - 8, water, rough], [from, water, rough], [from, level, rough], [deck.start - 8, level, rough])
-  // Rubble set in it: brown and grey stones of every size, with wide mortar between them.
+  // Rubble set in it: pale and dark stones of every size, with wide mortar between them.
   f.at(0, 0, rough, 0, () => {
-    for (let y = water; y < level - 0.2; ) {
-      const h = Math.min(0.2 + 0.16 * f.random(), level - 0.06 - y)
-      for (let x = deck.start - 8 + 0.2 * f.random(); x < from - 0.5; ) {
-        const w = 0.2 + 0.36 * f.random()
-        const own = h * (0.62 + 0.3 * f.random())
-        rubble(f, x + w / 2, y + (h - own) * f.random(), w, own, 0.03, 0.05, rubbleTones)
-        x += w + 0.05 + 0.12 * f.random()
+    for (let y: number = water; y < level - 0.12; y += 0.27)
+      for (let x = deck.start - 8 + 0.3 * f.random(); x < from - 0.5; ) {
+        const w = 0.14 + 0.3 * f.random() ** 1.6
+        const h = Math.min(w * (0.6 + 0.5 * f.random()), 0.3, level - 0.08 - y)
+        const up = y + Math.min(0.17 * f.random(), Math.max(0, level - 0.08 - y - h))
+        if (f.random() < 0.8 && h > 0.06) f.at(x + w / 2, up, 0, 0, () => rubble(f, 0, 0, w, h, 0.02 + 0.03 * f.random(), 0.04, rubbleTones))
+        x += w + 0.06 + 0.16 * f.random()
       }
-      y += h
-    }
   })
   f.use('stone', stone)
   f.box((deck.start - 8 + from) / 2, level - 0.02, rough - 0.2, from - deck.start + 8, 0.06, 0.5, 0.02)

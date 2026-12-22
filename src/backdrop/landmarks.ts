@@ -218,6 +218,8 @@ function arches(
   top: number,
   crown: number,
   tint: number,
+  // Footways and parapets. They stop where the quays begin.
+  run = length + 12,
 ) {
   const span = (length - pier * (count - 1)) / count
   const face = new Shape()
@@ -241,9 +243,9 @@ function arches(
   face.lineTo(a - 6, top - 0.3)
   m.slab(face, 0, deck, tint)
   // Stone setts between two paved footways.
-  m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)
+  m.box(0, top - 0.1, 0, run, 0.14, deck * 0.62, 0x8d8a84)
   for (const s of [-1, 1])
-    m.box(0, top - 0.1, s * deck * 0.405, length + 12, 0.28, deck * 0.19, 0xb3aa9a)
+    m.box(0, top - 0.1, s * deck * 0.405, run, 0.28, deck * 0.19, 0xb3aa9a)
   for (const s of [-1, 1]) {
     // Voussoirs drawn as a slightly proud ring.
     for (let i = 0; i < count; i++) {
@@ -274,12 +276,12 @@ function arches(
       m.box(x, -3.4, s * (deck / 2 + 0.35), pier * 0.55, top + 3.3, 1.1, stone)
       m.box(x, top - 0.5, s * (deck / 2 + 0.4), pier * 0.8, 1.7, 1.8, pale)
     }
-    m.box(0, top - 0.5, s * (deck / 2 + 0.2), length + 12, 0.42, 1.1, pale)
-    m.box(0, top - 0.08, s * (deck / 2), length + 12, 0.24, 0.5, stone)
-    m.box(0, top + 0.86, s * (deck / 2), length + 12, 0.2, 0.52, pale)
-    const posts = Math.round((length + 12) / 0.62)
+    m.box(0, top - 0.5, s * (deck / 2 + 0.2), run, 0.42, 1.1, pale)
+    m.box(0, top - 0.08, s * (deck / 2), run, 0.24, 0.5, stone)
+    m.box(0, top + 0.86, s * (deck / 2), run, 0.2, 0.52, pale)
+    const posts = Math.round(run / 0.62)
     for (let i = 0; i < posts; i++) {
-      const x = (i + 0.5) * 0.62 - (length + 12) / 2
+      const x = (i + 0.5) * 0.62 - run / 2
       m.box(x, top + 0.14, s * (deck / 2), i % 10 ? 0.2 : 0.6, 0.74, i % 10 ? 0.2 : 0.46, stone)
     }
   }
@@ -290,7 +292,7 @@ export function westBridges(m: Mass) {
   // The straight-down photograph of 24 May 1925 has its axis at x -239 on
   // the right bank and -229 on the left.
   m.at(-234, 0, 22, 84.95, () => {
-    arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699)
+    arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699, 116.5)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
   // Pont de l'Alma, 1856: three wide arches with the soldiers at the piers.

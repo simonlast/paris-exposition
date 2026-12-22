@@ -61,11 +61,11 @@ function mass(f: Form, { l, r, first }: (typeof hills)[number]) {
     }
     const flip = (line: P[]) => (turn ? line.map(([x, y]): P => [-x, y]).reverse() : line)
     f.at(0, 0, z, turn, () => {
-      f.use('stucco', plaster)
+      f.use('plaster', plaster)
       wall(f, flip([[l, low], [r, low], ...top]), 0, 0.3, holes.map(flip))
-      f.use('plaster', 0x34302b)
+      f.use('plaster', 0x575047)
       for (const hole of holes) f.slab(flip(hole).map(([x, y]) => [x, y]), -0.85, 0)
-      f.use('stucco', plaster, 0.62)
+      f.use('plaster', plaster, 0.62)
       for (const hole of holes) {
         const [[a, b], , [c, d]] = hole
         const [u, v] = turn ? [-c, -a] : [a, c]
@@ -79,7 +79,7 @@ function mass(f: Form, { l, r, first }: (typeof hills)[number]) {
   side(nearAt, -near + half + 0.12, 0)
   side(farAt, -far - half - 0.12, 180)
   // Ends, below the tracks.
-  f.use('stucco', plaster)
+  f.use('plaster', plaster)
   for (const [x, s] of [[l, -1], [r, 1]] as const) {
     const [a, b] = [-near + half + 0.12, -far - half - 0.12]
     const [p, q]: XYZ[] = [[x, low, a], [x, low, b]]

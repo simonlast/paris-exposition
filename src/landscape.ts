@@ -495,7 +495,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const start = s > 0 ? westApron.start : farWest.start,
         end = s > 0 ? eastApron.underHall : underTerraces.end
       // The deck of the amusement park takes the place of the parapet (outer/parkDeck.ts).
-      const park = [-714, -239]
+      const park = [-714, -221.5]
       if (s > 0)
         for (const [a, b] of [
           [-landWest, park[0]],

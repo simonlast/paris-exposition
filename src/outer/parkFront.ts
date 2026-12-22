@@ -256,7 +256,7 @@ export function parkGate() {
   const f = new Form(72)
   const { half, spring, crown: top, eye, deep, sides, opening } = gate
   const ground = -deckLevel - 0.1
-  const [start, end] = [gate.top[0][0], gate.towers[1] + half]
+  const [start, end] = [gate.top[0][0], gate.towers[1] + half + 0.45]
   f.use('plaster', wall)
   const over = gate.top.map(([x, y]): P => [x, y]).reverse()
   f.slab([[start, gate.foot], [opening.l, gate.foot], [opening.l, opening.y], [opening.r, opening.y], [opening.r, ground], [end, ground], [end, 8.15], ...over], -0.28, 0.24, [], true)

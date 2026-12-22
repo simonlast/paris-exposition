@@ -9,6 +9,7 @@
 - The slanted photograph from the air (A-144_0048) gives the coaster: height and place of both tracks along 430 m. Seen again from the bridge, the great hill and its openings land on the photograph.
 - The same photograph shows a gateway nobody had noticed: a white wall with two hooded towers 15 m high and a wide opening over the road from the bridge. Its towers fall on the pitch of the bays, 3 bays apart, within 0.2 m.
 - The quay under the deck is rubble near the bridge and squared stone from the rounded corner on (A48037S).
+- The parapet of the quay ran across the end of the Pont des Invalides, and the bridge's own ran 8 m on into the street. Both stop now where they meet.
 - Repeated parts are drawn as copies, a stretch of the front at a time, with lighter carving beyond 62 m.
 
 ## Did not work
@@ -23,5 +24,6 @@
 - Sprigs beside the eyes of the slender towers. The plates show where they are, not their leaves.
 
 ## Open
+- The camera of A45420S. In its picture the bridge, the gateway and the hill all come out a third too large, while the Carrousel beside them fits. The gateway stands within 0.2 m in the photograph from the air, so the camera and the Carrousel need solving again together.
 - The letters on the great hill. Only "HIS" can be read, so they are left out.
 - The long shed at the west end of the front and the little kiosk with a square roof, both only in the photograph from the air.
