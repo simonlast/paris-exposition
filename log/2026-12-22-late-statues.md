@@ -6,7 +6,7 @@
 
 - Every statue has a light shape for the distance and a full one with its own surface pictures. All 64 were loaded before the site opened. A build now puts the light shapes in one file of 1.5 MB (`tools/statues.mjs`). The site opens with those, and with the full shape of the twelve statues that stand near enough to the main gate. The other 52 follow, nearest to the visitor first (`lateStatues` in `src/sculpture.ts`).
 - A statue changes beyond the distance at which its light shape is drawn anyway, out of the picture, or while the visitor moves fast. Someone who stands before one gets it after two seconds, in view. That can only happen in the first moments after opening.
-- Main gate and eight statues from 5 m, against the version before: at most 16 pixels of 324,000 differ by more than 8 of 255.
+- Main gate and seven statues from 5 m, against the version before: at most 16 pixels of 324,000 differ by more than 8 of 255.
 
 | Before the first picture, from the main gate | Before | Now |
 |---|---|---|
