@@ -1,0 +1,37 @@
+{
+  "name": "Clothes, mannequins, shoes and shop goods",
+  "measured": true,
+  "pieces": [
+    {
+      "id": "simultane",
+      "name": "Boutique Simultané, quay window",
+      "photo": "CH-Simultane",
+      "size": [
+        620,
+        760
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Goods modelled by hand on a stage",
+          "shape": 0.23,
+          "detail": 0.21,
+          "crisp": 0.74,
+          "result": "beaten",
+          "why": "Tidy, invented goods in a sealed box."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Real album pages, patterns stacked from their repeats, cloth draped by simulation",
+          "shape": 0.51,
+          "detail": 0.27,
+          "crisp": 1.06,
+          "result": "best",
+          "why": "The real cloths, album and arrangement, and a view through to the avenue. The two garments at the back are guesses from their outlines."
+        }
+      ]
+    }
+  ]
+}
