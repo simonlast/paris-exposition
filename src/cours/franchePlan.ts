@@ -3,7 +3,7 @@
 // Walls, posts, hedges and trees follow plan VI of the official report. The
 // roof comes from A46145S and the air photograph A-144_0025, which agree on it.
 export const franche = {
-  site: { x: 224.75, z: -160.25 },
+  site: { x: 224.9, z: -150 },
   turn: 5.71,
   floor: 0.12,
   half: { x: 14.78, z: 4.57 },

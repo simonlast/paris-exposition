@@ -1,6 +1,6 @@
 import { sculpt, standing } from './figure.ts'
 import { Form, letters } from './form.ts'
-import { gateEntrance, gateMast, gateRing } from './plan.ts'
+import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 
 // Porte de la Concorde, Pierre Patout. Fitted to A47212S, taken in October
 // from the Place de la Concorde. x runs right across that view, +z comes
@@ -492,10 +492,11 @@ export function concordeGate() {
     kiosk(f, s * 8.5, 12.4, 45, s)
   }
   // All of the above was fitted at a ring radius of 11.28 m. Plumet's plan
-  // draws 13.1 m, and people beside the pedestal agree.
+  // draws 13.1 m; the official plan and the air photograph, 15.4 m.
   f.enlarge(gateRing.scale)
   mast(f, gateMast[0], gateMast[1])
   f.at(0, 0, gateEntrance.left.out, 0, () => entrance(f, -1))
   f.at(0, 0, gateEntrance.right.out, 0, () => entrance(f, 1))
+  f.enlarge(gateGrowth)
   return f
 }

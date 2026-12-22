@@ -5,7 +5,7 @@
 // photographs solved together, see docs/places/cours-la-reine.md.
 export const provence = {
   // Where x = 0, z = 0 stands on the site.
-  site: { x: 268.5, z: -158.9 },
+  site: { x: 268.2, z: -149.1 },
   floor: 1.08,
   court: {
     west: -18.6,

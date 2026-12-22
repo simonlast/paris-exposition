@@ -62,6 +62,7 @@ export function cut(
   tone: (x: number, y: number) => number,
   colour = white,
   inner?: number,
+  finish: 'stucco' | 'spatter' = 'stucco',
 ) {
   const [l, b, r, t] = area
   const edge = 0.06
@@ -75,7 +76,7 @@ export function cut(
       Math.min(t, Math.max(...ys) + edge),
     ] as const
   })
-  f.use('stucco', colour)
+  f.use(finish, colour)
   weathered(f, area, 0, colour, boxes, tone, 0.22)
   holes.forEach((hole, i) => {
     const line = turnsLeft(hole) ? hole : [...hole].reverse()

@@ -4,15 +4,16 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 
 ## Settled
 
-- Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
-- Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- Everything stands on plate VI of the 1931 report, to about a metre ([positions](positions.md)). Trunks are single circles there; if one stands in front of a camera, doubt the size of the building the camera was fitted to first.
+- `size` in `src/cours/plan.ts` turns the units of the Swedish and Polish models into metres: 0.84 and 0.945. The Swedish front is 9 m wide and stands 25.7 m from the Polish columns.
+- Sweden is 18.4 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
 - Monaco's hall is 7.5 m deep and stands 13.8 m wide, with a flat eave 1.1 m out and a low wing 2.2 m deep behind (A46149, A45403 and the air photographs agree). `src/cours/monacoPlan.ts` holds the measures. The 12.2 m plot depth only sets where its front stands.
 - The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
 - Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.
 - The Provence house (plot 69) runs along the avenue in one line: court, passage with six steps, gallery of salons, house with its tower, porch and well. `src/cours/provencePlan.ts` holds the measures, solved from seven photographs. [How](../../log/2026-12-22-provence-pavilion.md). Its chestnuts are `provence.trees`. The gallery floor falls 48 cm towards the avenue (A45649S).
 - The house of Franche-Comté (plot 70, Boutterin and Landes) stands 10 m west of the Provence court, under one great shingled roof. `src/cours/franchePlan.ts` holds the measures, from one photograph, plan VI and the air view. [Measurements](../../research/atlas/franche-comte.md), [how](../../log/2026-12-22-franche-comte.md). Berry stands 8 m further west by the same plan.
 - The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
-- The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
+- The ring of piers at the Concorde gate is centred on (338, -147.1), with a radius of 15.4 m. Plan VI and the slanted air photograph A-144_0025 agree on it within 0.4 m. `gateRing` and `gateEntrance` keep the sizes first fitted, and `gateGrowth` enlarges both. The photo cameras grew with it about the middle, so their eyes now stand 2.1 and 2.3 m above the ground of the ring: the square probably lay a little higher.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
@@ -27,7 +28,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 
 - Staal’s plan shows a free-standing entrance wall with a mast west of the Dutch pools. A45411S looks across that spot and shows nothing, so it is left out. The red mast in that plate belongs to the Polish gate.
 - A46196 and A46197 show the Dutch rooms in the galleries by Wijdeveld, not this pavilion.
-- The photographs place Provence about 2 m further west and 5 to 6 m further south than the air view does. It stands on our plot, like its neighbours, until the whole row moves. See [positions](positions.md).
+- Provence, Franche-Comté and Berry stand on plan VI within half a metre. Our Provence is 2.8 m longer than the plan draws it, mostly in the gallery (25.7 m against 24.2), so its court lies 1 m too far west and its house 2 m too far east. See [positions](positions.md).
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
