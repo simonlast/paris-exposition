@@ -431,6 +431,17 @@ layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Brick panels and blind windows | fail | fail | Flat strips like laminate. |
 | Steps, bollards and chairs | fail | fail | Clean steps, potted trees, no café furniture on the ledges. |
 
+**release 21, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 4 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. Both statues in the niches beside the door are missing; empty black brick holes stand in the middle of the picture.
+2. The sunlit brick is a glaring salt-and-pepper patchwork. In the photograph, and in the version before release 19, it reads as one quiet field.
+3. A stark white stepped post stands at the right, which the photograph does not show.
+4. The doors are shut flat with stark white rosettes. In the photograph the left leaf stands open and dark.
+5. The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.
+6. The sky has a hard vertical break.
+
 **Next:** Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.
 
 ## A45536

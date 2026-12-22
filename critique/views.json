@@ -7076,6 +7076,30 @@
       "worst": "Clean steps, potted trees, no café furniture on the ledges."
      }
     ]
+   },
+   {
+    "release": "release-21",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "Both statues in the niches beside the door are missing; empty black brick holes stand in the middle of the picture.",
+     "The sunlit brick is a glaring salt-and-pepper patchwork. In the photograph, and in the version before release 19, it reads as one quiet field.",
+     "A stark white stepped post stands at the right, which the photograph does not show.",
+     "The doors are shut flat with stark white rosettes. In the photograph the left leaf stands open and dark.",
+     "The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.",
+     "The sky has a hard vertical break."
+    ],
+    "holds": "More beautiful than before: darker, varied paving, warmer light and finer foliage."
    }
   ],
   "pictures": [
