@@ -193,6 +193,12 @@ anatomy.
    `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
    fingers nearly as thick between the joints as at them, or they look bony, and
    bend every joint the same way. This took an hour and beat every shaped hand.
+   First decide which side of the hand you see. We built her left hand with its
+   back to the camera, and seven critics called it a knob. The lit strip in the
+   1937 photograph was her thumb and the dark part the hollow of her palm: turned
+   round, it fell on the photograph's outline at once (`lambert/hold.py`). Draw
+   the outline over the photograph for one hand alone, enlarged, before you
+   judge its fingers. Two hands that touch are built together, in one frame.
 9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
    the sharper the picture. Counting crossings then fails and leaves rough
    patches. `wrap.py` swells the points, keeps what outside air can reach and
@@ -252,3 +258,7 @@ For every piece, in `research/sculpture.md`: photograph, artist if known,
 licence, size and how it was found, and which parts are inferred. The side away
 from the camera is always inferred on the statue route. The projection is
 always inferred on the relief route unless a second view fixes it.
+
+## The coarse shape
+
+Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.

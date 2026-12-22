@@ -15,13 +15,12 @@ function card() {
     uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
-    enable() {},
-    disable() {},
   }
   return {
     drawn,
     shifts,
     getContext: () => gl,
+    state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
   }
@@ -388,6 +387,7 @@ test('shapes go to the card a part at a time, whole and in order', () => {
     wanted.map((list, i) => [...list, i ? 1 : 2]),
   )
 })
+
 test('each run of a long shape has true bounds, also with a spare fourth number', () => {
   // A row of boxes long enough to be cut in several runs.
   const boxes = 1200
