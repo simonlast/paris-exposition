@@ -520,15 +520,15 @@ export function forecourt(m: Mass) {
     )
     // Wall of the court, half a metre above the ground behind it.
     const inner: Point[] = [
-      [-104.3, 742],
-      [-104.3, 720],
-      [-104.3, 695],
-      [-104.3, 670],
-      [-104.3, 647],
-      [-104.3, 633],
-      [-43.5, 623],
-      [-43.5, 617.4],
-      [-14, 617.4],
+      [-104.6, 742],
+      [-104.6, 720],
+      [-104.6, 695],
+      [-104.6, 670],
+      [-104.6, 647],
+      [-104.6, 632.7],
+      [-43.8, 622.7],
+      [-43.8, 617.1],
+      [-14, 617.1],
     ]
     const top = inner.map(([x, z]) => Math.max(1.4, court(put(x), z) + 0.45))
     wall(m, inner.map(at), top, 0.62)
