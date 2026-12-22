@@ -356,6 +356,39 @@ layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · 
 
 **Next:** The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
 
+## A45553
+
+**Stair of the Greek house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45553.webp" width="300" alt="Photograph A45553"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet
+2. The climber is evenly scattered angular chips on wires; the photograph has a dark, dense mass of stems with arching shoots above, and mauve flowers deep in the leaves
+3. The curved wall is smooth tan with ruled bands and sharp edges; the photograph's is one mottled, stained plaster with lichen and a chipped white edge
+4. The arched door pinches in like a keyhole; the photograph's right side drops straight into the pier
+5. The bed is a row of near-identical spiky rosettes with a thin yellow-green edge; the photograph has broad, pale, arching leaves among mixed shrubs and a deep shaggy border
+6. Behind the stair stands a black gridded glass wall; the photograph has a low tiled building, a bench, a pole and a bed of roses
+7. The windows show narrow grey strips; the photograph's panes are filled with white gathered curtains, and its shutters are flat blue-grey boards
+8. The undersides of the loggia arches are flat strips, and the eaves are large zigzag blocks
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 stair wall and steps | fail | fail | ruled bands |
+| 02 climbers and flowers | fail | fail | confetti leaves |
+| 03 relief and arched door | fail | fail | balls and sausages |
+| 04 upper windows and shutters | fail | fail | grey strips |
+| 05 loggia arches | fail | fail | faceted arches |
+| 06 bed at the foot | fail | fail | same rosettes |
+
+**Next:** The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet
+
 ## A47916S
 
 **Door of the Yugoslav pavilion** · matters 3 of 5

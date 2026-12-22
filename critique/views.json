@@ -21718,5 +21718,77 @@
    }
   ],
   "pictures": []
+ },
+ "A45553": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet",
+     "The climber is evenly scattered angular chips on wires; the photograph has a dark, dense mass of stems with arching shoots above, and mauve flowers deep in the leaves",
+     "The curved wall is smooth tan with ruled bands and sharp edges; the photograph's is one mottled, stained plaster with lichen and a chipped white edge",
+     "The arched door pinches in like a keyhole; the photograph's right side drops straight into the pier",
+     "The bed is a row of near-identical spiky rosettes with a thin yellow-green edge; the photograph has broad, pale, arching leaves among mixed shrubs and a deep shaggy border",
+     "Behind the stair stands a black gridded glass wall; the photograph has a low tiled building, a bench, a pole and a bed of roses",
+     "The windows show narrow grey strips; the photograph's panes are filled with white gathered curtains, and its shutters are flat blue-grey boards",
+     "The undersides of the loggia arches are flat strips, and the eaves are large zigzag blocks"
+    ],
+    "holds": "The stair, loggia, windows and planting are laid out as in the photograph, in warm light",
+    "close": [
+     {
+      "name": "01 stair wall and steps",
+      "real": false,
+      "true": false,
+      "worst": "ruled bands"
+     },
+     {
+      "name": "02 climbers and flowers",
+      "real": false,
+      "true": false,
+      "worst": "confetti leaves"
+     },
+     {
+      "name": "03 relief and arched door",
+      "real": false,
+      "true": false,
+      "worst": "balls and sausages"
+     },
+     {
+      "name": "04 upper windows and shutters",
+      "real": false,
+      "true": false,
+      "worst": "grey strips"
+     },
+     {
+      "name": "05 loggia arches",
+      "real": false,
+      "true": false,
+      "worst": "faceted arches"
+     },
+     {
+      "name": "06 bed at the foot",
+      "real": false,
+      "true": false,
+      "worst": "same rosettes"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
