@@ -6507,26 +6507,5 @@
    }
   ],
   "pictures": []
- },
- "A45488": {
-  "owner": "South esplanade",
-  "matters": 4,
-  "next": "Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.",
-  "simon": [],
-  "verdicts": [
-   {
-    "release": "release-12",
-    "by": "first look",
-    "off": 3,
-    "finds": [
-     "The side wall of Lyon is a bare grey slope with a row of small holes. The photograph has a taller white wall with recesses, a hedge, two stone bowls on pedestals and a row of large jars.",
-     "The back wall of the gallery is grey and dark red with closed eight-sided windows. The photograph has cream marble around glazed doors, ochre above and white below.",
-     "The dome of the Invalides stands too high above the end of the lane.",
-     "The lane ends at a low building with windows. The photograph has an open pergola there."
-    ],
-    "holds": "The pillars, bands, eaves and drainpipes of the gallery fall within 0.3%, and the wine tower with them."
-   }
-  ],
-  "pictures": []
  }
 }
