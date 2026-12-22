@@ -6169,6 +6169,100 @@
    ]
   }
  ],
+ "A45700S": [
+  {
+   "name": "Shop sign and flowers",
+   "box": [
+    0.6,
+    0.44,
+    0.87,
+    0.6
+   ]
+  },
+  {
+   "name": "Toy case and posters",
+   "box": [
+    0.43,
+    0.58,
+    0.86,
+    0.9
+   ]
+  },
+  {
+   "name": "East windows and gutter",
+   "box": [
+    0.28,
+    0.34,
+    0.44,
+    0.86
+   ]
+  },
+  {
+   "name": "Carved clog-maker and corner post",
+   "box": [
+    0.42,
+    0.36,
+    0.63,
+    0.64
+   ]
+  },
+  {
+   "name": "North windows, green slabs and shoes",
+   "box": [
+    0.8,
+    0.35,
+    0.96,
+    0.88
+   ]
+  }
+ ],
+ "A46182S": [
+  {
+   "name": "Ceiling over the back wall",
+   "box": [
+    0.2,
+    0.03,
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "name": "Ceiling in the corner, with the shafts",
+   "box": [
+    0.6,
+    0.03,
+    0.98,
+    0.34
+   ]
+  },
+  {
+   "name": "Scalloped edge over the wall",
+   "box": [
+    0.17,
+    0.1,
+    0.62,
+    0.2
+   ]
+  },
+  {
+   "name": "Panes with leaves",
+   "box": [
+    0.6,
+    0.05,
+    0.82,
+    0.18
+   ]
+  },
+  {
+   "name": "Vase with the horses",
+   "box": [
+    0.36,
+    0.5,
+    0.68,
+    0.68
+   ]
+  }
+ ],
  "A45607S": [
   {
    "name": "Carved panels and doors",

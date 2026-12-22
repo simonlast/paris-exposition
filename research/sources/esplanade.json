@@ -601,6 +601,60 @@
    "south/lifts.webp"
   ]
  },
+ "A47059S": {
+  "supports": [
+   "19",
+   "salon-collectionneur",
+   "mural-perruches"
+  ],
+  "files": [
+   "paintings/perruches.webp",
+   "paintings/salon-marble.webp",
+   "paintings/salon-print.webp"
+  ]
+ },
+ "A47060S": {
+  "supports": [
+   "19",
+   "salon-collectionneur",
+   "mural-perruches"
+  ],
+  "files": [
+   "paintings/perruches.webp",
+   "paintings/salon-marble.webp"
+  ]
+ },
+ "A47065X": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The garden across a pool: the west hall, two urns, the cones and the wine tower."
+ },
+ "A47066": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain and the east hall square on: two reliefs, the drawings on the tiles and the floor.",
+  "files": [
+   "south/sevres-floor.webp"
+  ]
+ },
+ "A47087S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain from the south-west, with three of its drawings and the round bed."
+ },
+ "A47088S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+ },
  "A47092S": {
   "supports": [
    "36"
@@ -707,7 +761,10 @@
    "mural-theatre"
   ],
   "files": [
-   "paintings/theatre.webp"
+   "paintings/theatre.webp",
+   "sculpture/court-builder-normal.webp",
+   "sculpture/court-builder-shade.webp",
+   "sculpture/court-builder.bin"
   ]
  },
  "A47126S": {
@@ -1064,6 +1121,13 @@
    "south/lifts.webp"
   ]
  },
+ "A47976": {
+  "supports": [
+   "36",
+   "37"
+  ],
+  "shows": "The street side of the west hall of Sèvres, the urns end on and the canopy of the diamond pavilion."
+ },
  "A47983": {
   "supports": [
    "7"
@@ -1200,6 +1264,59 @@
  "CNAM-II-48": {
   "supports": [
    "13"
+  ]
+ },
+ "collectionneur-boulogne": {
+  "type": "article",
+  "title": "Une visite du pavillon du Collectionneur",
+  "maker": "Musées de Boulogne-Billancourt",
+  "archive": "Musées de Boulogne-Billancourt",
+  "link": "https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur",
+  "licence": "Link only",
+  "shows": "Photographs of each room and the names of the artists who worked on it.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ]
+ },
+ "collectionneur-histoire": {
+  "type": "article",
+  "title": "L’hôtel du Collectionneur, pavillon Ruhlmann",
+  "maker": "",
+  "archive": "L’Histoire par l’image",
+  "link": "https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann",
+  "licence": "Link only",
+  "shows": "The grand salon and the garden front, with an account of the house.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ]
+ },
+ "collectionneur-salon": {
+  "type": "photograph",
+  "title": "Hôtel du Collectionneur, grand salon and gallery",
+  "date": "1925",
+  "maker": "",
+  "archive": "Musée des Arts décoratifs, Paris",
+  "link": "https://madparis.fr/pavillon-du-collectionneur-ruhlmann",
+  "licence": "Link only · MAD Paris",
+  "colour": false,
+  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors and the wall of names. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ],
+  "files": [
+   "paintings/salon-carpet.webp",
+   "paintings/salon-dome.webp",
+   "paintings/salon-damask.webp",
+   "paintings/salon-dancers.webp",
+   "paintings/salon-lacquer.webp",
+   "paintings/salon-sofa.webp",
+   "paintings/salon-chair.webp",
+   "paintings/salon-seat.webp",
+   "paintings/salon-seat-front.webp",
+   "paintings/salon-bench.webp"
   ]
  },
  "janniot-scan": {
@@ -1374,6 +1491,23 @@
   "files": [
    "sculpture/africa-ape-normal.webp",
    "sculpture/africa-ape-shade.webp"
+  ]
+ },
+ "stephany-silk-aic": {
+  "type": "scan",
+  "title": "Panel, silk woven for the grand salon",
+  "maker": "Henri Stéphany",
+  "date": "1925",
+  "archive": "Art Institute of Chicago",
+  "link": "https://www.artic.edu/artworks/64892",
+  "licence": "Link only",
+  "shows": "A surviving length of the wall silk, baskets of flowers between birds. It settles the drawing and the width of the repeat.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ],
+  "files": [
+   "paintings/salon-silk.webp"
   ]
  }
 }

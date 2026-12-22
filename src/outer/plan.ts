@@ -5,12 +5,15 @@ import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { hallWay } from '../italy/plan.ts'
+import { salonWay } from '../south/hotelSites.ts'
 import { clubHit, forked, kept, terrace as clubTerrace } from './clubPlan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
 import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
+import { bazarHit } from '../albert/bazarPlan.ts'
+import { sabotierHit } from '../albert/sabotierPlan.ts'
 import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
@@ -66,6 +69,8 @@ export const outer = {
   Tous: { x: -389.9, z: -63.4, bearing: -5.54 },
   Pharmacie: { x: -389.9, z: -63.4, bearing: -5.54 },
   Poissonnerie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Sabotier: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Bazar: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -102,6 +107,8 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120a': 'Eglise',
   '120c': 'Pharmacie',
   '120n': 'Poissonnerie',
+  '120d': 'Sabotier',
+  '120b': 'Bazar',
   '120e': 'Tous',
   '120f': 'Mairie',
   '128': 'Bretagne',
@@ -248,6 +255,7 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  salonWay,
   // Through the northwest arch of the water-lily garden. It lies askew to the
   // grid of the search.
   [
@@ -295,14 +303,16 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120f') return mairieHit(u, v, pad)
   if (ref === '120c') return pharmacieHit(u, v, pad)
   if (ref === '120n') return poissonnerieHit(u, v, pad)
+  if (ref === '120d') return sabotierHit(u, v, pad)
+  if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
-  if (ref === '97') return clubHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
   if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
+  if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
   if (ref === '78b') return turquieHit(u, v, pad)
   if (ref === '80') return greceHit(u, v, pad)

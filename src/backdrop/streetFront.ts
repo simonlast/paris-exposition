@@ -1,0 +1,1235 @@
+// The front of a town house, built with real depth: windows set back in the
+// wall, balconies, cornices, blinds and doors. streetRow.ts says what stood
+// where, and frontMaterial.ts paints it. No imports from three, because the
+// city's worker builds these shapes.
+import type { Shape } from './paris.ts'
+
+export const Skin = {
+  wall: 0,
+  trim: 1,
+  glass: 2,
+  wood: 3,
+  louvre: 4,
+  cloth: 5,
+  zinc: 6,
+  slate: 7,
+  canopy: 8,
+  dark: 9,
+  iron: 10,
+} as const
+type Skin = (typeof Skin)[keyof typeof Skin]
+type Point = readonly [x: number, z: number]
+// Along the front from its left end as seen from the street, up from the
+// pavement, and out towards the street, in metres.
+type Spot = readonly [u: number, y: number, out: number]
+
+// What stands before each opening: a white summer blind let down flush (B),
+// one propped out from the sill (H), a rounded hood (C), a door (D), shutters
+// folded back (S), or nothing but the window (.). A space leaves the wall whole.
+export type Row = {
+  sill: number
+  head: number
+  wide: number
+  state: string
+  // Where its openings stand, if not in the bays of the house.
+  bays?: readonly number[]
+  top?: 'arch' | 'lintel' | 'pediment' | 'hood'
+  rail?: boolean
+  frame?: number
+  depth?: number
+}
+export type Balcony = {
+  y: number
+  from: number
+  to: number
+  out: number
+  stone?: boolean
+  bare?: boolean
+}
+export type Front = {
+  from: Point
+  to: Point
+  eaves: number
+  bays: readonly number[]
+  rows: readonly Row[]
+  // Lighter or darker than the usual limestone, and how much of it is plaster.
+  tone?: number
+  plaster?: boolean
+  // Height of the channelled lower wall.
+  rustic?: number
+  bands?: readonly (readonly [y: number, high: number, out: number])[]
+  balconies?: readonly Balcony[]
+  // Parts of the front that stand forward.
+  forward?: readonly (readonly [from: number, to: number, out: number])[]
+  pilasters?: readonly (readonly [at: number, wide: number, low: number, high: number])[]
+  cornice?: { high: number; out: number; blocks?: boolean }
+  parapet?: { high: number; from?: number; to?: number; every?: number; open?: boolean }
+  dormers?: {
+    at: readonly number[]
+    low: number
+    high: number
+    wide: number
+    state: string
+    stone?: boolean
+  }
+  // A low terrace of stone before the front.
+  terrace?: readonly (readonly [from: number, to: number, high: number, out: number])[]
+  // A garden wall stands free, this thick.
+  thick?: number
+  canopies?: readonly (readonly [at: number, wide: number, y: number])[]
+  // How the front turns into its neighbours at either end, so that mouldings
+  // meet on the mitre: 1 for a square corner. `past` is how far the neighbour
+  // stands forward there. An end without one is closed.
+  turns?: readonly [Turn | undefined, Turn | undefined]
+}
+export type Turn = { lean: number; past: number }
+
+const spread = 1000
+
+const clip = (v: number) => {
+  const c = Math.round(v * 100)
+  return c > 32767 ? 32767 : c < -32767 ? -32767 : c
+}
+const apart: readonly [number, number, number, number] = [spread, spread, spread, 0]
+const open: readonly [number, number] = [spread, 0]
+
+export class FrontPack {
+  // Room for so many corners and triangles. It doubles when it is full.
+  private room = 4096
+  private points = 0
+  private marks = 0
+  private position = new Int16Array(this.room * 4)
+  private normal = new Int8Array(this.room * 4)
+  private run = new Int16Array(this.room * 2)
+  private cell = new Int16Array(this.room * 4)
+  private lid = new Int16Array(this.room * 4)
+  private kind = new Uint8Array(this.room * 4)
+  private index = new Uint32Array(this.room * 3)
+  private middle: Point
+  constructor(middle: Point) {
+    this.middle = middle
+  }
+  private grow() {
+    this.room *= 2
+    const wider = <A extends Int8Array | Uint8Array | Int16Array | Uint32Array>(old: A): A => {
+      const next = new (old.constructor as new (n: number) => A)(old.length * 2)
+      next.set(old)
+      return next
+    }
+    this.position = wider(this.position)
+    this.normal = wider(this.normal)
+    this.run = wider(this.run)
+    this.cell = wider(this.cell)
+    this.lid = wider(this.lid)
+    this.kind = wider(this.kind)
+    this.index = wider(this.index)
+  }
+
+  // Corners run anticlockwise seen from outside.
+  place(at: Placed, skin: Skin, spots: readonly Spot[], more: Partial<Extra> = {}) {
+    const [a, b, c] = spots
+    const d = spots[3] ?? c
+    const [eu, ey, eo] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const [fu, fy, fo] = [d[0] - b[0], d[1] - b[1], d[2] - b[2]]
+    let nu = ey * fo - eo * fy,
+      ny = eo * fu - eu * fo,
+      no = eu * fy - ey * fu
+    const l = Math.sqrt(nu * nu + ny * ny + no * no)
+    if (l < 1e-6) return
+    nu /= l
+    ny /= l
+    no /= l
+    const { tx, tz } = at
+    const count = spots.length
+    if (this.points + count > this.room) this.grow()
+    const first = this.points
+    const flat = Math.abs(ny) > 0.7,
+      facing = flat || Math.abs(no) > 0.5
+    for (let i = 0; i < count; i++) {
+      const [u, y, out] = spots[i]
+      const p = this.points++
+      const four = p * 4
+      this.position[four] = Math.round((at.x + tx * u - tz * out - this.middle[0]) * 100)
+      this.position[four + 1] = Math.round(y * 100)
+      this.position[four + 2] = Math.round((at.z + tz * u + tx * out - this.middle[1]) * 100)
+      this.normal[four] = Math.round((tx * nu - tz * no) * 127)
+      this.normal[four + 1] = Math.round(ny * 127)
+      this.normal[four + 2] = Math.round((tz * nu + tx * no) * 127)
+      const run = more.run?.[i]
+      this.run[p * 2] = clip(run ? run[0] : facing ? u : out)
+      this.run[p * 2 + 1] = clip(run ? run[1] : flat ? out : y)
+      const cell = more.cell?.[i] ?? apart
+      for (let k = 0; k < 4; k++) this.cell[four + k] = clip(cell[k])
+      const lid = more.lid?.[i] ?? open
+      this.lid[four] = clip(lid[0])
+      this.lid[four + 1] = clip(lid[1])
+      this.lid[four + 2] = Math.round(at.angle * 5000)
+      this.kind[four] = skin
+      this.kind[four + 1] = at.tone
+      this.kind[four + 2] = more.id ?? at.id
+      this.kind[four + 3] = more.flag ?? 0
+    }
+    // A face of n corners takes n - 2 triangles, so this has room as long as the corners do.
+    for (let i = 2; i < count; i++) {
+      this.index[this.marks++] = first
+      this.index[this.marks++] = first + i - 1
+      this.index[this.marks++] = first + i
+    }
+  }
+  shape(): Shape {
+    const n = this.points
+    const position = this.position.slice(0, n * 4)
+    const low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < 3; k++) {
+        const v = position[i * 4 + k]
+        if (v < low[k]) low[k] = v
+        if (v > high[k]) high[k] = v
+      }
+    return {
+      attributes: {
+        position: [position, 4],
+        normal: [this.normal.slice(0, n * 4), 4, true],
+        run: [this.run.slice(0, n * 2), 2],
+        cell: [this.cell.slice(0, n * 4), 4],
+        lid: [this.lid.slice(0, n * 4), 4],
+        kind: [this.kind.slice(0, n * 4), 4],
+      },
+      index: this.index.slice(0, this.marks),
+      low,
+      high,
+    }
+  }
+}
+type Extra = {
+  run: readonly (readonly [number, number])[]
+  // Distance to the left jamb, the right jamb and the head of the opening
+  // that a point stands in, and how deep it stands.
+  cell: readonly (readonly [number, number, number, number])[]
+  // Distance below the nearest ledge, and how far that stands out.
+  lid: readonly (readonly [number, number])[]
+  id: number
+  flag: number
+}
+type Placed = { x: number; z: number; tx: number; tz: number; angle: number; tone: number; id: number }
+type Lid = { y: number; from: number; to: number; out: number }
+type Hole = { u0: number; u1: number; y0: number; y1: number; row: Row; state: string; id: number }
+
+const mix = (n: number) => {
+  const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453
+  return v - Math.floor(v)
+}
+
+export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
+  const { from, to, eaves, bays, rows } = front
+  const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+  const tx = (to[0] - from[0]) / long,
+    tz = (to[1] - from[1]) / long
+  const seed = mix(from[0] * 0.37 + from[1])
+  const at: Placed = {
+    x: from[0],
+    z: from[1],
+    tx,
+    tz,
+    angle: Math.atan2(tz, tx),
+    tone: Math.min(255, Math.round((front.tone ?? 1) * 100) + (front.plaster ? 128 : 0)),
+    id: Math.floor(seed * 255),
+  }
+  const forward = (u: number) => front.forward?.find(([a, b]) => u > a && u < b)?.[2] ?? 0
+  const cornice = front.cornice ?? { high: 0.55, out: 0.45 }
+  const bands = front.bands ?? []
+  // The channels end on a whole course, 0.46 m high in frontMaterial.ts.
+  const rustic = Math.round((front.rustic ?? 0) / 0.46) * 0.46
+  // A balcony follows the breaks of the front behind it.
+  const balconies = (front.balconies ?? []).flatMap((b) =>
+    stretches(long, front.forward ?? [])
+      .map(([p, q]) => ({ ...b, from: Math.max(b.from, p), to: Math.min(b.to, q) }))
+      .filter((c) => c.to - c.from > 0.2),
+  )
+
+  // A block standing out from the wall. `ends` closes its short sides.
+  const block = (
+    skin: Skin,
+    u0: number,
+    u1: number,
+    y0: number,
+    y1: number,
+    o0: number,
+    o1: number,
+    more: Partial<Extra> & { open?: boolean; upright?: boolean } = {},
+  ) => {
+    const lid = more.lid ?? undefined
+    const given = { ...more, lid }
+    pack.place(
+      at,
+      skin,
+      [
+        [u0, y0, o1],
+        [u1, y0, o1],
+        [u1, y1, o1],
+        [u0, y1, o1],
+      ],
+      given,
+    )
+    // A post between two other stones shows neither its head nor its foot.
+    if (!more.upright) {
+      pack.place(
+        at,
+        skin,
+        [
+          [u0, y1, o1],
+          [u1, y1, o1],
+          [u1, y1, o0],
+          [u0, y1, o0],
+        ],
+        given,
+      )
+      pack.place(
+        at,
+        skin,
+        [
+          [u0, y0, o0],
+          [u1, y0, o0],
+          [u1, y0, o1],
+          [u0, y0, o1],
+        ],
+        {
+          ...given,
+          lid: [0, 0, 0, 0].map(() => [0.02, 0.3] as const),
+        },
+      )
+    }
+    if (more.open) return
+    pack.place(
+      at,
+      skin,
+      [
+        [u1, y0, o1],
+        [u1, y0, o0],
+        [u1, y1, o0],
+        [u1, y1, o1],
+      ],
+      given,
+    )
+    pack.place(
+      at,
+      skin,
+      [
+        [u0, y0, o0],
+        [u0, y0, o1],
+        [u0, y1, o1],
+        [u0, y1, o0],
+      ],
+      given,
+    )
+  }
+  // Where a length of ledge begins and ends at each distance from the wall.
+  const mitre = (u0: number, u1: number) => {
+    const first = u0 < 0.03 ? front.turns?.[0] : undefined,
+      last = u1 > long - 0.03 ? front.turns?.[1] : undefined
+    return {
+      first,
+      last,
+      start: (o: number) => (first ? -first.lean * (o + first.past) : u0),
+      end: (o: number) => (last ? long + last.lean * (o + last.past) : u1),
+    }
+  }
+  // A moulding drawn along the front. Its outline runs upward as [out, y], and
+  // `lids` holds the outline's own ledges.
+  const mould = (
+    outline: readonly (readonly [number, number])[],
+    u0: number,
+    u1: number,
+    base: number,
+    low: number,
+  ) => {
+    const { first, last, start, end } = mitre(u0, u1)
+    for (let i = 1; i < outline.length; i++) {
+      const [oa, ya] = outline[i - 1],
+        [ob, yb] = outline[i]
+      // The next step out above a face keeps the sun off it.
+      let over: readonly [number, number] = [spread, 0]
+      for (let k = i + 1; k < outline.length; k++)
+        if (outline[k][0] > ob + 0.02) {
+          over = [outline[k][1], outline[k][0] - Math.max(oa, ob)]
+          break
+        }
+      const lid = (y: number): readonly [number, number] =>
+        over[1] ? [Math.max(0.01, over[0] - y), over[1]] : over
+      pack.place(
+        at,
+        Skin.trim,
+        [
+          [start(oa), low + ya, base + oa],
+          [end(oa), low + ya, base + oa],
+          [end(ob), low + yb, base + ob],
+          [start(ob), low + yb, base + ob],
+        ],
+        { lid: [lid(ya), lid(ya), lid(yb), lid(yb)] },
+      )
+    }
+    const side = (u: number, turn: boolean) => {
+      for (let i = 1; i < outline.length; i++) {
+        const [oa, ya] = outline[i - 1],
+          [ob, yb] = outline[i]
+        if (yb - ya < 0.005) continue
+        const face: Spot[] = [
+          [u, low + ya, base],
+          [u, low + ya, base + oa],
+          [u, low + yb, base + Math.max(0, ob)],
+          [u, low + yb, base],
+        ]
+        pack.place(at, Skin.trim, turn ? face.reverse() : face)
+      }
+    }
+    if (!first) side(u0, false)
+    if (!last) side(u1, true)
+  }
+
+  const holes: Hole[] = []
+  rows.forEach((row, r) =>
+    (row.bays ?? bays).forEach((u, b) => {
+      const state = row.state[b] ?? '.'
+      if (state === ' ') return
+      const wide = row.wide * (state === 'D' && row.sill > 0.3 ? 1.5 : 1)
+      const door = state === 'D'
+      holes.push({
+        u0: u - wide / 2,
+        u1: u + wide / 2,
+        y0: door ? 0.16 : row.sill,
+        y1: door ? Math.max(row.head, 3.05) : row.head,
+        row,
+        state,
+        id: Math.floor(mix(seed * 97 + r * 7.3 + b * 1.9) * 255),
+      })
+    }),
+  )
+
+  const lids: Lid[] = [
+    { y: eaves - cornice.high, from: -1, to: long + 1, out: cornice.out },
+    ...bands.map(([y, , out]) => ({ y, from: -1, to: long + 1, out })),
+    ...balconies.map((b) => ({ y: b.y - 0.2, from: b.from, to: b.to, out: b.out })),
+  ]
+  for (const h of holes)
+    if (h.row.top === 'lintel' || h.row.top === 'pediment' || h.row.top === 'hood')
+      lids.push({ y: h.y1 + 0.3, from: h.u0 - 0.35, to: h.u1 + 0.35, out: 0.3 })
+
+  // The wall itself, cut on one common grid so that no two faces meet along
+  // half an edge.
+  const levels = (values: number[], high: number) =>
+    [...new Set([0, high, ...values].filter((v) => v >= 0 && v <= high).map((v) => Math.round(v * 100)))]
+      .sort((a, b) => a - b)
+      .map((v) => v / 100)
+  const us = levels(
+    [
+      ...holes.flatMap((h) => [h.u0, h.u1]),
+      ...lids.flatMap((l) => (l.from > 0 ? [l.from, l.to] : [])),
+      ...(front.forward ?? []).flatMap(([a, b]) => [a, b]),
+    ],
+    long,
+  )
+  const ys = levels([...holes.flatMap((h) => [h.y0, h.y1]), ...lids.map((l) => l.y), rustic], eaves)
+  const under = (u: number, y: number) => {
+    let best: Lid | undefined
+    for (const l of lids)
+      if (l.y >= y - 0.001 && u > l.from && u < l.to && (!best || l.y < best.y)) best = l
+    return best
+  }
+  for (let i = 1; i < us.length; i++)
+    for (let k = 1; k < ys.length; k++) {
+      const [u0, u1, y0, y1] = [us[i - 1], us[i], ys[k - 1], ys[k]]
+      const u = (u0 + u1) / 2,
+        y = (y0 + y1) / 2
+      if (holes.some((h) => u > h.u0 && u < h.u1 && y > h.y0 && y < h.y1)) continue
+      const out = forward(u)
+      const l = under(u, y)
+      const lid = (v: number): readonly [number, number] => (l ? [l.y - v, l.out] : [spread, 0])
+      pack.place(
+        at,
+        Skin.wall,
+        [
+          [u0, y0, out],
+          [u1, y0, out],
+          [u1, y1, out],
+          [u0, y1, out],
+        ],
+        {
+          lid: [lid(y0), lid(y0), lid(y1), lid(y1)],
+          flag: y1 <= rustic + 0.006 ? 1 : 0,
+        },
+      )
+    }
+  for (const [a, b, out] of front.forward ?? [])
+    for (const [u, turn] of [
+      [a, false],
+      [b, true],
+    ] as const) {
+      const face: Spot[] = [
+        [u, 0, 0],
+        [u, 0, out],
+        [u, eaves, out],
+        [u, eaves, 0],
+      ]
+      pack.place(at, Skin.wall, turn ? face.reverse() : face)
+    }
+
+  // A rail of wrought iron, one flat sheet that the material cuts into bars.
+  const rail = (spots: readonly [Spot, Spot], high: number, flag: number) => {
+    const [a, b] = spots
+    const l = Math.hypot(b[0] - a[0], b[2] - a[2])
+    iron.place(at, Skin.iron, [a, b, [b[0], b[1] + high, b[2]], [a[0], a[1] + high, a[2]]], {
+      run: [
+        [0, 0],
+        [l, 0],
+        [l, high],
+        [0, high],
+      ],
+      flag,
+      cell: [0, 0, 0, 0].map(() => [l, high, 0, 0] as const),
+    })
+  }
+
+  for (const h of holes) {
+    const { u0, u1, y0, y1, row, state, id } = h
+    const base = forward((u0 + u1) / 2)
+    const wide = u1 - u0,
+      deep = row.depth ?? 0.3
+    const door = state === 'D'
+    const cell = (u: number, y: number, d: number) => [u - u0, u1 - u, y1 - y, d] as const
+    const inner = (spots: readonly Spot[], skin: Skin, more: Partial<Extra> = {}) =>
+      pack.place(at, skin, spots, { cell: spots.map(([u, y, o]) => cell(u, y, base - o)), ...more })
+    const back = base - deep
+    const spring = row.top === 'arch' ? y1 - wide / 2 : y1
+    inner(
+      [
+        [u0, y0, base],
+        [u0, y0, back],
+        [u0, spring, back],
+        [u0, spring, base],
+      ],
+      Skin.trim,
+    )
+    inner(
+      [
+        [u1, y0, back],
+        [u1, y0, base],
+        [u1, spring, base],
+        [u1, spring, back],
+      ],
+      Skin.trim,
+    )
+    inner(
+      [
+        [u0, y0, base],
+        [u1, y0, base],
+        [u1, y0, back],
+        [u0, y0, back],
+      ],
+      Skin.trim,
+    )
+    if (row.top !== 'arch')
+      inner(
+        [
+          [u0, y1, back],
+          [u1, y1, back],
+          [u1, y1, base],
+          [u0, y1, base],
+        ],
+        Skin.trim,
+      )
+    else {
+      // The corners above a round head, and the curved face inside it.
+      const r = wide / 2,
+        steps = 10
+      const spot = (i: number): [number, number] => {
+        const a = Math.PI * (1 - i / steps)
+        return [(u0 + u1) / 2 + r * Math.cos(a), y1 - r + r * Math.sin(a)]
+      }
+      for (let i = 0; i < steps; i++) {
+        const [ua, ya] = spot(i),
+          [ub, yb] = spot(i + 1)
+        pack.place(at, Skin.wall, [
+          [ua, ya, base],
+          [ub, yb, base],
+          [ub, y1, base],
+          [ua, y1, base],
+        ])
+        inner(
+          [
+            [ua, ya, back],
+            [ub, yb, back],
+            [ub, yb, base],
+            [ua, ya, base],
+          ],
+          Skin.trim,
+        )
+        // A raised ring round the arch.
+        const ring = 1 + (row.frame ?? 0.17) / r
+        const mid = (u0 + u1) / 2
+        const wider = (u: number, y: number): [number, number] => [
+          mid + (u - mid) * ring,
+          y1 - r + (y - y1 + r) * ring,
+        ]
+        const [va, wa] = wider(ua, ya),
+          [vb, wb] = wider(ub, yb)
+        const o = base + 0.055
+        pack.place(at, Skin.trim, [
+          [ua, ya, o],
+          [ub, yb, o],
+          [vb, wb, o],
+          [va, wa, o],
+        ])
+        pack.place(at, Skin.trim, [
+          [va, wa, o],
+          [vb, wb, o],
+          [vb, wb, base],
+          [va, wa, base],
+        ])
+        pack.place(at, Skin.trim, [
+          [ua, ya, base],
+          [ub, yb, base],
+          [ub, yb, o],
+          [ua, ya, o],
+        ])
+      }
+    }
+    // What closes the opening. Its own measures run from the lower left corner.
+    pack.place(
+      at,
+      door ? Skin.wood : Skin.glass,
+      [
+        [u0, y0, back],
+        [u1, y0, back],
+        [u1, y1, back],
+        [u0, y1, back],
+      ],
+      {
+        run: [
+          [0, 0],
+          [wide, 0],
+          [wide, y1 - y0],
+          [0, y1 - y0],
+        ],
+        cell: [cell(u0, y0, deep), cell(u1, y0, deep), cell(u1, y1, deep), cell(u0, y1, deep)],
+        id,
+        flag: row.top === 'arch' ? 1 : 0,
+      },
+    )
+    // A raised frame round the opening.
+    const frame = row.frame ?? 0.17
+    if (frame > 0) {
+      const out = base + 0.055
+      block(Skin.trim, u0 - frame, u0, y0, spring, base, out, { upright: true })
+      block(Skin.trim, u1, u1 + frame, y0, spring, base, out, { upright: true })
+      if (row.top !== 'arch') block(Skin.trim, u0 - frame, u1 + frame, y1, y1 + frame, base, out)
+    }
+    if (row.top === 'lintel' || row.top === 'pediment' || row.top === 'hood') {
+      const low = y1 + 0.17
+      for (const s of [u0 - 0.17, u1 + 0.01])
+        block(Skin.trim, s, s + 0.16, low - 0.42, low + 0.1, base, base + 0.17)
+      mould(
+        [
+          [0.06, 0],
+          [0.09, 0.1],
+          [0.22, 0.14],
+          [0.3, 0.17],
+          [0.3, 0.25],
+          [0, 0.29],
+        ],
+        u0 - 0.32,
+        u1 + 0.32,
+        base,
+        low,
+      )
+      if (row.top !== 'lintel') {
+        // A triangle or a round hood standing on the lintel.
+        const [a, b, y] = [u0 - 0.32, u1 + 0.32, low + 0.27]
+        const rise = row.top === 'pediment' ? 0.55 : 0.6
+        const steps = row.top === 'pediment' ? 2 : 10
+        const top = (i: number): [number, number] => {
+          const t = i / steps
+          return [
+            a + (b - a) * t,
+            y +
+              rise *
+                (row.top === 'pediment'
+                  ? 1 - Math.abs(2 * t - 1)
+                  : Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2))),
+          ]
+        }
+        for (let i = 0; i < steps; i++) {
+          const [ua, ya] = top(i),
+            [ub, yb] = top(i + 1)
+          const o = base + 0.3
+          pack.place(
+            at,
+            Skin.trim,
+            [
+              [ua, y - 0.02, base + 0.08],
+              [ub, y - 0.02, base + 0.08],
+              [ub, yb, base + 0.08],
+              [ua, ya, base + 0.08],
+            ],
+            {
+              lid: [0, 1, 2, 3].map((k) => [k < 2 ? rise : 0.05, 0.2] as const),
+            },
+          )
+          pack.place(at, Skin.trim, [
+            [ua, ya - 0.02, o],
+            [ub, yb - 0.02, o],
+            [ub, yb + 0.12, o],
+            [ua, ya + 0.12, o],
+          ])
+          pack.place(at, Skin.trim, [
+            [ua, ya + 0.12, o],
+            [ub, yb + 0.12, o],
+            [ub, yb + 0.14, base],
+            [ua, ya + 0.14, base],
+          ])
+          pack.place(
+            at,
+            Skin.trim,
+            [
+              [ua, ya - 0.02, base + 0.05],
+              [ub, yb - 0.02, base + 0.05],
+              [ub, yb - 0.02, o],
+              [ua, ya - 0.02, o],
+            ],
+            {
+              lid: [0, 1, 2, 3].map(() => [0.02, 0.3] as const),
+            },
+          )
+        }
+      }
+    }
+    if (!door && y0 > 0.4) {
+      block(Skin.trim, u0 - 0.1, u1 + 0.1, y0 - 0.14, y0, base - 0.02, base + (row.rail ? 0.24 : 0.12))
+      const own = balconies.some((b) => Math.abs(b.y - y0) < 0.45 && b.from < u0 && b.to > u1)
+      if (row.rail && !own) {
+        const o = base + 0.18
+        rail(
+          [
+            [u0 - 0.04, y0, o],
+            [u1 + 0.04, y0, o],
+          ],
+          0.92,
+          0,
+        )
+        rail(
+          [
+            [u1 + 0.04, y0, o],
+            [u1 + 0.04, y0, base],
+          ],
+          0.92,
+          2,
+        )
+        rail(
+          [
+            [u0 - 0.04, y0, base],
+            [u0 - 0.04, y0, o],
+          ],
+          0.92,
+          2,
+        )
+      }
+    }
+    // White cloth let down against the afternoon sun, as nearly every house
+    // had it on 24 May 1925.
+    const sheet = (spots: readonly Spot[], long: number, more: Partial<Extra> = {}) => {
+      const run = [
+        [0, long],
+        [wide, long],
+        [wide, 0],
+        [0, 0],
+      ] as const
+      pack.place(at, Skin.cloth, spots, { run, id, ...more })
+      pack.place(at, Skin.cloth, [spots[1], spots[0], spots[3], spots[2]], {
+        run: [run[1], run[0], run[3], run[2]],
+        id,
+        flag: 1,
+      })
+    }
+    const [ua, ub] = [u0 + 0.03, u1 - 0.03]
+    if (state === 'B') {
+      const low = y0 + (y1 - y0) * (0.02 + 0.1 * mix(id * 3.1))
+      sheet(
+        [
+          [ua, low, base - 0.1],
+          [ub, low, base - 0.1],
+          [ub, y1 - 0.02, base - 0.12],
+          [ua, y1 - 0.02, base - 0.12],
+        ],
+        y1 - low,
+        { cell: [cell(ua, low, 0.1), cell(ub, low, 0.1), cell(ub, y1, 0.12), cell(ua, y1, 0.12)] },
+      )
+      block(Skin.trim, ua, ub, low - 0.03, low, base - 0.115, base - 0.085)
+    } else if (state === 'H') {
+      const low = y0 + (y1 - y0) * (0.1 + 0.12 * mix(id * 3.1))
+      sheet(
+        [
+          [ua, low, base + 0.62],
+          [ub, low, base + 0.62],
+          [ub, y1 - 0.04, base - 0.05],
+          [ua, y1 - 0.04, base - 0.05],
+        ],
+        Math.hypot(y1 - low, 0.67),
+      )
+      for (const u of [ua, ub])
+        block(Skin.dark, u - 0.012, u + 0.012, low - 0.02, low + 0.01, base - 0.2, base + 0.62)
+    } else if (state === 'C') {
+      // Quarter of a barrel on hoops.
+      const steps = 7,
+        high = Math.min(1.9, (y1 - y0) * 0.72)
+      const spot = (i: number): [number, number] => {
+        const a = (i / steps) * (Math.PI / 2)
+        return [y1 - high * (1 - Math.cos(a)) * 1, base + 0.75 * Math.sin(a)]
+      }
+      for (let i = 0; i < steps; i++) {
+        const [ya, oa] = spot(i),
+          [yb, ob] = spot(i + 1)
+        sheet(
+          [
+            [ua, yb, ob],
+            [ub, yb, ob],
+            [ub, ya, oa],
+            [ua, ya, oa],
+          ],
+          1,
+        )
+        for (const [u, turn] of [
+          [ua, false],
+          [ub, true],
+        ] as const) {
+          const side: Spot[] = [
+            [u, y1 - high, base],
+            [u, yb, ob],
+            [u, ya, oa],
+          ]
+          pack.place(at, Skin.cloth, turn ? side.reverse() : side, { id })
+          pack.place(at, Skin.cloth, turn ? [...side].reverse() : [...side].reverse(), { id, flag: 1 })
+        }
+      }
+    } else if (state === 'S')
+      for (const s of [-1, 1]) {
+        const leaf = wide / 2
+        const a = s < 0 ? u0 - leaf - 0.02 : u1 + 0.02
+        const run = [
+          [0, 0],
+          [leaf, 0],
+          [leaf, y1 - y0],
+          [0, y1 - y0],
+        ] as const
+        block(Skin.louvre, a, a + leaf, y0 + 0.02, y1, base + 0.03, base + 0.075, { run })
+      }
+  }
+
+  // A string course stops at each opening it meets.
+  const clear = (a: number, b: number, y0: number, y1: number) => {
+    let left: [number, number][] = [[a, b]]
+    for (const h of holes)
+      if (h.y0 < y1 && h.y1 > y0)
+        left = left.flatMap(([p, q]): [number, number][] => [
+          [p, Math.min(q, h.u0 - (h.row.frame ?? 0.17))],
+          [Math.max(p, h.u1 + (h.row.frame ?? 0.17)), q],
+        ])
+    return left.filter(([p, q]) => q - p > 0.05)
+  }
+  for (const [y, high, out] of bands)
+    for (const [p, q, o] of stretches(long, front.forward ?? []))
+      for (const [a, b] of clear(p, q, y, y + high))
+        mould(
+          [
+            [0, 0],
+            [out * 0.5, high * 0.2],
+            [out * 0.6, high * 0.45],
+            [out, high * 0.55],
+            [out, high * 0.85],
+            [0, high],
+          ],
+          a,
+          b,
+          o,
+          y,
+        )
+  for (const [u, wide, low, high] of front.pilasters ?? []) {
+    const o = forward(u)
+    block(Skin.trim, u - wide / 2, u + wide / 2, low + 0.3, high - 0.35, o, o + 0.12)
+    block(Skin.trim, u - wide / 2 - 0.05, u + wide / 2 + 0.05, low, low + 0.3, o, o + 0.17)
+    mould(
+      [
+        [0.12, 0],
+        [0.17, 0.05],
+        [0.13, 0.1],
+        [0.15, 0.2],
+        [0.22, 0.27],
+        [0.22, 0.35],
+      ],
+      u - wide / 2 - 0.02,
+      u + wide / 2 + 0.02,
+      o,
+      high - 0.35,
+    )
+  }
+
+  for (const b of balconies) {
+    const o = forward((b.from + b.to) / 2)
+    const turn = mitre(b.from, b.to)
+    mould(
+      [
+        [b.out * 0.86, 0],
+        [b.out * 0.9, 0.07],
+        [b.out, 0.1],
+        [b.out, 0.2],
+        [0, 0.21],
+      ],
+      b.from,
+      b.to,
+      o,
+      b.y - 0.2,
+    )
+    pack.place(
+      at,
+      Skin.trim,
+      [
+        [turn.start(0), b.y - 0.2, o],
+        [turn.end(0), b.y - 0.2, o],
+        [turn.end(b.out * 0.86), b.y - 0.2, o + b.out * 0.86],
+        [turn.start(b.out * 0.86), b.y - 0.2, o + b.out * 0.86],
+      ],
+      {
+        lid: [0, 1, 2, 3].map(() => [0.02, 0.6] as const),
+      },
+    )
+    // Scrolled brackets on the wall either side of each window.
+    const stand = b.bare
+      ? []
+      : [...bays.flatMap((u) => [u - 1.02, u + 1.02]), b.from + 0.2, b.to - 0.2]
+          .filter((u) => u > b.from + 0.1 && u < b.to - 0.1)
+          .sort((p, q) => p - q)
+          .filter((u, i, all) => !i || u - all[i - 1] > 0.45)
+    for (const u of stand) {
+      const deep = b.out * 0.78
+      const side = [
+        [0, 0.62],
+        [0.1, 0.6],
+        [0.2, 0.42],
+        [deep * 0.6, 0.27],
+        [deep, 0.16],
+        [deep, 0],
+      ]
+      for (let k = 1; k < side.length; k++) {
+        const [oa, da] = side[k - 1],
+          [ob, db] = side[k]
+        const y = b.y - 0.2
+        pack.place(
+          at,
+          Skin.trim,
+          [
+            [u - 0.09, y - da, o + oa],
+            [u + 0.09, y - da, o + oa],
+            [u + 0.09, y - db, o + ob],
+            [u - 0.09, y - db, o + ob],
+          ],
+          {
+            lid: [da, da, db, db].map((v) => [v + 0.02, deep] as const),
+          },
+        )
+        for (const s of [-0.09, 0.09]) {
+          const face: Spot[] = [
+            [u + s, y - da, o + oa],
+            [u + s, y - db, o + ob],
+            [u + s, y, o + ob],
+            [u + s, y, o + oa],
+          ]
+          pack.place(at, Skin.trim, s < 0 ? face : face.reverse(), {
+            lid: [da, db, 0, 0].map((v) => [v + 0.02, deep] as const),
+          })
+        }
+      }
+    }
+    if (b.stone) parapet(b.from, b.to, b.y, 0.95, o + b.out - 0.2, 1.8, true)
+    else {
+      const e = b.out - 0.06
+      const [l, r] = [turn.first ? turn.start(e) : b.from + 0.05, turn.last ? turn.end(e) : b.to - 0.05]
+      rail(
+        [
+          [l, b.y, o + e],
+          [r, b.y, o + e],
+        ],
+        1,
+        1,
+      )
+      for (const [p, q] of [
+        [r, 0],
+        [l, 1],
+      ])
+        if (!(q ? turn.first : turn.last))
+          rail(
+            [
+              [p, b.y, q ? o : o + e],
+              [p, b.y, q ? o + e : o],
+            ],
+            1,
+            1,
+          )
+    }
+  }
+
+  // A stone parapet with its piers, on balusters where it is open.
+  function parapet(
+    a: number,
+    b: number,
+    y: number,
+    high: number,
+    o: number,
+    every: number,
+    open: boolean,
+  ) {
+    const n = Math.max(1, Math.round((b - a) / every))
+    block(Skin.trim, a, b, y, y + 0.16, o - 0.02, o + 0.24)
+    block(Skin.trim, a, b, y + high - 0.16, y + high, o - 0.03, o + 0.25)
+    for (let i = 0; i <= n; i++) {
+      const u = a + 0.2 + ((b - a - 0.4) * i) / n
+      block(Skin.trim, u - 0.2, u + 0.2, y + 0.16, y + high - 0.16, o, o + 0.22)
+      if (i === n) break
+      const [c, d] = [u + 0.2, a + 0.2 + ((b - a - 0.4) * (i + 1)) / n - 0.2]
+      if (!open) {
+        block(Skin.trim, c, d, y + 0.16, y + high - 0.16, o + 0.05, o + 0.17, { open: true })
+        continue
+      }
+      const count = Math.max(1, Math.round((d - c) / 0.24))
+      const outline = [
+        [0.05, 0],
+        [0.05, 0.08],
+        [0.075, 0.24],
+        [0.035, 0.62],
+        [0.055, 0.8],
+        [0.055, 1],
+      ]
+      for (let k = 0; k < count; k++) {
+        const m = c + ((k + 0.5) * (d - c)) / count
+        for (let q = 1; q < outline.length; q++) {
+          const [ra, ta] = outline[q - 1],
+            [rb, tb] = outline[q]
+          const [ya, yb] = [ta, tb].map((t) => y + 0.16 + t * (high - 0.32))
+          const mid = o + 0.11
+          for (const [cu, co, du, dv] of [
+            [0, 1, 1, 0],
+            [1, 0, 0, -1],
+            [0, -1, -1, 0],
+            [-1, 0, 0, 1],
+          ]) {
+            const p = (r: number, s: number, yy: number): Spot => [
+              m + r * (cu + s * du),
+              yy,
+              mid + r * (co + s * dv),
+            ]
+            pack.place(at, Skin.trim, [p(ra, -1, ya), p(ra, 1, ya), p(rb, 1, yb), p(rb, -1, yb)], {
+              lid: [ta, ta, tb, tb].map((t) => [(1 - t) * high, 0.1] as const),
+            })
+          }
+        }
+      }
+    }
+  }
+
+  for (const [a, b, high, out] of front.terrace ?? []) {
+    block(Skin.trim, a, b, 0, high, 0, out)
+    block(Skin.trim, a, b, high, high + 0.12, out - 0.4, out + 0.05)
+  }
+  if (front.thick) {
+    const o = -front.thick
+    pack.place(at, Skin.wall, [
+      [long, 0, o],
+      [0, 0, o],
+      [0, eaves, o],
+      [long, eaves, o],
+    ])
+    block(Skin.trim, 0, long, eaves - 0.02, eaves + 0.1, o - 0.06, 0.06)
+  }
+
+  // The main cornice, with blocks below it on the grander fronts.
+  for (const [a, b, o] of stretches(long, front.forward ?? [])) {
+    const { high: h, out: w } = cornice
+    mould(
+      [
+        [0.03, 0],
+        [0.06, h * 0.1],
+        [0.06, h * 0.3],
+        [w * 0.3, h * 0.42],
+        [w * 0.34, h * 0.5],
+        [w * 0.84, h * 0.56],
+        [w * 0.86, h * 0.76],
+        [w, h * 0.94],
+        [w, h],
+        [-0.2, h + 0.05],
+      ],
+      a,
+      b,
+      o,
+      eaves - h,
+    )
+    if (cornice.blocks) {
+      const n = Math.round((b - a) / 0.62)
+      for (let i = 0; i < n; i++) {
+        const u = a + ((i + 0.5) * (b - a)) / n
+        const y = eaves - h * 0.44
+        block(Skin.trim, u - 0.12, u + 0.12, y - h * 0.16, y, o + w * 0.3, o + w * 0.78, {
+          lid: [0, 1, 2, 3].map((k) => [k < 2 ? 0.2 : 0.02, w * 0.3] as const),
+        })
+      }
+    }
+  }
+  if (front.parapet) {
+    const p = front.parapet
+    parapet(p.from ?? 0, p.to ?? long, eaves + 0.04, p.high, 0.02, p.every ?? 2.6, p.open ?? true)
+  }
+
+  for (const [u, wide, y] of front.canopies ?? []) {
+    // A glazed iron canopy over the way in, sloping back to the wall.
+    const o = forward(u),
+      out = 1.7
+    const [a, b] = [u - wide / 2, u + wide / 2]
+    const n = Math.round(wide / 0.55)
+    const glass: Spot[] = [
+      [a, y, o + out],
+      [b, y, o + out],
+      [b, y + 0.55, o],
+      [a, y + 0.55, o],
+    ]
+    const run = [
+      [0, 0],
+      [wide, 0],
+      [wide, 1.8],
+      [0, 1.8],
+    ] as const
+    pack.place(at, Skin.canopy, glass, { run })
+    pack.place(at, Skin.canopy, [glass[1], glass[0], glass[3], glass[2]], {
+      run: [run[1], run[0], run[3], run[2]],
+      flag: 1,
+    })
+    block(Skin.dark, a, b, y - 0.16, y + 0.05, o + out - 0.03, o + out + 0.03)
+    for (let i = 0; i <= n; i += n) {
+      const s = a + (wide * i) / n
+      for (const turn of [false, true]) {
+        const side: Spot[] = [
+          [s, y - 0.12, o + out],
+          [s, y + 0.05, o + out],
+          [s, y + 0.6, o],
+          [s, y - 0.55, o],
+        ]
+        pack.place(at, Skin.canopy, turn ? side.reverse() : side, { run, flag: 2 })
+      }
+    }
+  }
+
+  if (front.dormers) {
+    const { at: where, low, high, wide, state, stone } = front.dormers
+    where.forEach((u, i) => {
+      const [a, b, o] = [u - wide / 2, u + wide / 2, -0.32]
+      const [y0, y1] = [eaves + low, eaves + high]
+      const skin = stone ? Skin.trim : Skin.zinc
+      const side = stone ? 0.26 : 0.13
+      const id = Math.floor(mix(seed * 53 + i * 2.7) * 255)
+      block(skin, a - side, a, y0 - 0.3, y1, o - 0.12, o)
+      block(skin, b, b + side, y0 - 0.3, y1, o - 0.12, o)
+      block(skin, a, b, y0 - 0.3, y0, o - 0.12, o + 0.04)
+      const cell = (x: number, y: number) => [x - a, b - x, y1 - y, 0.1] as const
+      pack.place(
+        at,
+        Skin.glass,
+        [
+          [a, y0, o - 0.1],
+          [b, y0, o - 0.1],
+          [b, y1, o - 0.1],
+          [a, y1, o - 0.1],
+        ],
+        {
+          run: [
+            [0, 0],
+            [wide, 0],
+            [wide, y1 - y0],
+            [0, y1 - y0],
+          ],
+          cell: [cell(a, y0), cell(b, y0), cell(b, y1), cell(a, y1)],
+          id,
+        },
+      )
+      if (state[i] === 'B') {
+        const run = [
+          [0, y1 - y0],
+          [wide, y1 - y0],
+          [wide, 0],
+          [0, 0],
+        ] as const
+        pack.place(
+          at,
+          Skin.cloth,
+          [
+            [a, y0 + 0.08, o - 0.03],
+            [b, y0 + 0.08, o - 0.03],
+            [b, y1, o - 0.04],
+            [a, y1, o - 0.04],
+          ],
+          { run, id },
+        )
+      }
+      // Cheeks run back into the slope, under a little roof of their own.
+      const far = -2.6
+      for (const [s, turn] of [
+        [a - side, false],
+        [b + side, true],
+      ] as const) {
+        const face: Spot[] = [
+          [s, y0 - 0.3, far],
+          [s, y0 - 0.3, o - 0.12],
+          [s, y1, o - 0.12],
+          [s, y1, far],
+        ]
+        pack.place(at, Skin.zinc, turn ? face.reverse() : face)
+      }
+      const [c, d, rise] = [a - side - 0.1, b + side + 0.1, stone ? 0.5 : 0.3]
+      const steps = stone ? 2 : 6
+      const top = (k: number): [number, number] => {
+        const t = k / steps
+        return [
+          c + (d - c) * t,
+          y1 +
+            0.1 +
+            rise * (stone ? 1 - Math.abs(2 * t - 1) : Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2))),
+        ]
+      }
+      for (let k = 0; k < steps; k++) {
+        const [ua, ya] = top(k),
+          [ub, yb] = top(k + 1)
+        pack.place(at, skin, [
+          [ua, y1 - 0.02, o + 0.05],
+          [ub, y1 - 0.02, o + 0.05],
+          [ub, yb, o + 0.05],
+          [ua, ya, o + 0.05],
+        ])
+        pack.place(at, Skin.zinc, [
+          [ua, ya, o + 0.08],
+          [ub, yb, o + 0.08],
+          [ub, yb, far],
+          [ua, ya, far],
+        ])
+      }
+      block(skin, c, d, y1 - 0.04, y1 + 0.1, o - 0.12, o + 0.1)
+    })
+  }
+}
+
+// The stretches of a front between its breaks, with how far each stands out.
+function stretches(long: number, forward: NonNullable<Front['forward']>): [number, number, number][] {
+  const out: [number, number, number][] = []
+  let u = 0
+  for (const [a, b, o] of [...forward].sort((p, q) => p[0] - q[0])) {
+    if (a > u + 0.01) out.push([u, a, 0])
+    out.push([a, b, o])
+    u = b
+  }
+  if (u < long - 0.01) out.push([u, long, 0])
+  return out
+}

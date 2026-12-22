@@ -1,14 +1,13 @@
 import { Form, type XYZ } from './form.ts'
 import { paper } from '../paintings.ts'
-import { sculpt, type Limb } from './figure.ts'
 import { holland } from './netherlandsPlan.ts'
 import { lion } from './netherlandsArms.ts'
 
 // The hall of the Dutch pavilion, from the two photographs of its interior and
 // the description in M.-T. van Thoor's article: rosewood boards, a cove of
 // glass, a podium with a sofa, benches, cupboards, iron screens and three
-// carpets. The patterns of floor, carpets and tapestry are inferred, because
-// the prints are too coarse to copy them.
+// carpets. The prints are too coarse to copy the patterns of carpets and tapestry or
+// the two sculptures, so the first are plain and the second are left out.
 const rosewood = 0x7a4830,
   dark = 0x3a2c27,
   pale = 0xd0c4aa,
@@ -236,62 +235,15 @@ function podium(f: Form) {
     f.box(s * 1.74, y0 + 0.14, Z - 0.05, 0.1, 0.55, 0.75, 0.02)
     f.use('wood', dark)
     for (let k = 0; k < 6; k++) f.box(x - 0.65 + 0.26 * k, y0, Z + 0.05, 0.06, 0.15, 0.5)
-    // Tapestry by Jaap Gidding: lozenges in warm and cool wools.
-    const wool = [0x8c2f2b, 0xc48a3a, 0x2f4f78, 0x3f6b52, 0xd8c69a, 0x6a3556, 0xb5562e]
-    const cell = 0.13
-    const seat = (i: number, j: number, u: XYZ, v: XYZ, o: XYZ, nu: number, nv: number) => {
-      const k = (Math.abs(i * 2 - nu + 1) + Math.abs(j * 2 - nv + 1)) >> 1
-      const c = wool[(k + 2 * Math.floor(3 * Math.abs(Math.sin(i * 2.3 + j * 1.7)))) % wool.length]
-      const at = (a: number, b: number): XYZ => [
-        o[0] + u[0] * a + v[0] * b,
-        o[1] + u[1] * a + v[1] * b,
-        o[2] + u[2] * a + v[2] * b,
-      ]
-      f.use('leaf', c, f.vary(0.08))
-      f.tri(at(i, j), at(i + 1, j), at(i + 0.5, j + 0.5))
-      f.tri(at(i + 1, j + 1), at(i, j + 1), at(i + 0.5, j + 0.5))
-      f.use('leaf', wool[(k + 3) % wool.length], f.vary(0.08))
-      f.tri(at(i + 1, j), at(i + 1, j + 1), at(i + 0.5, j + 0.5))
-      f.tri(at(i, j + 1), at(i, j), at(i + 0.5, j + 0.5))
-    }
+    // Jaap Gidding's tapestry covered it. Its pattern can't be read, so the wool is plain.
     f.use('leaf', 0x7a3a34)
     f.box(x, y0 + 0.28, Z + 0.02, 1.5, 0.13, 0.66, 0.05)
     f.box(x, y0 + 0.42, Z - 0.27, 1.5, 0.52, 0.1, 0.04)
-    for (let i = 0; i < 11; i++)
-      for (let j = 0; j < 4; j++) {
-        seat(i, j, [cell, 0, 0], [0, 0, -cell], [x - 5.5 * cell, y0 + 0.413, Z + 0.29], 11, 4)
-        if (j < 3) seat(i, j, [cell, 0, 0], [0, cell, 0], [x - 5.5 * cell, y0 + 0.5, Z - 0.217], 11, 3)
-      }
   }
   f.use('zinc', 0x8fa78c)
   f.box(0, y0, Z - 0.1, 0.32, 1.02, 0.8, 0.02)
-  // Concrete head by Raedecker at its foot, St Anne in bronze on top.
-  f.use('stone', 0xa7a39a)
-  const head: Limb[] = [
-    [[0, 0.62, 0], [0, 0.42, 0.03], 0.24, 0.18],
-    [[0, 0.3, 0.04], [0, 0.26, 0.05], 0.14, 0.1],
-    [[0, 0.52, 0.22], [0, 0.4, 0.27], 0.03, 0.045],
-    [[-0.15, 0.58, 0.17], [0.15, 0.58, 0.17], 0.04, 0.04],
-    [[-0.07, 0.31, 0.2], [0.07, 0.31, 0.2], 0.025, 0.025],
-    [[0, 0.15, -0.02], [0, 0.3, 0], 0.13, 0.12],
-  ]
-  sculpt(f, head, [0, y0 + 0.42, Z + 0.33], 0.42, 0.02)
-  f.use('metal', 0x3b2f22)
-  // A seated mother with her grown daughter against her knees.
-  const anne: Limb[] = [
-    [[0, 0.93, -0.03], [0, 0.88, -0.02], 0.07, 0.06],
-    [[0, 0.8, -0.05], [0, 0.45, -0.08], 0.12, 0.17],
-    [[-0.17, 0.77, -0.04], [-0.17, 0.52, 0.1], 0.055, 0.045],
-    [[0.17, 0.77, -0.04], [0.17, 0.52, 0.1], 0.055, 0.045],
-    [[-0.11, 0.42, -0.04], [-0.12, 0.4, 0.2], 0.1, 0.085],
-    [[0.11, 0.42, -0.04], [0.12, 0.4, 0.2], 0.1, 0.085],
-    [[-0.12, 0.4, 0.2], [-0.13, 0.04, 0.2], 0.085, 0.1],
-    [[0.12, 0.4, 0.2], [0.13, 0.04, 0.2], 0.085, 0.1],
-    [[0, 0.62, 0.17], [0, 0.6, 0.18], 0.055, 0.05],
-    [[0, 0.52, 0.17], [0, 0.1, 0.24], 0.08, 0.12],
-    [[0, 0.03, 0.05], [0, 0.03, 0.2], 0.2, 0.2],
-  ]
-  sculpt(f, anne, [0, y0 + 1.02, Z - 0.12], 0.58, 0.018)
+  // Raedecker's head at its foot and the bronze St Anne on top are left out: the prints
+  // are too coarse to copy them.
 }
 
 function furniture(f: Form) {
@@ -318,62 +270,20 @@ function furniture(f: Form) {
   }
 }
 function carpets(f: Form) {
-  const y = y0 + 0.006
   const rug = (x: number, z: number, w: number, d: number, colour: number) => {
     f.use('leaf', colour)
     f.box(x, y0, z, w, 0.012, d, 0.004)
   }
-  // Fishes in black, white and grey before the door.
+  // Fishes in black, white and grey before the door, purple-red waves behind one bench,
+  // rectangles behind the other. No print shows them clearly, so only the tones are given.
   rug(0, -2.6, 3.3, 2.2, 0x8f8d88)
-  const fish = (x: number, z: number, s: number, way: number, colour: number) => {
-    f.use('leaf', colour)
-    const p = (a: number, b: number): XYZ => [x + way * a * s, y + 0.0075, z + b * s]
-    const face = (q: XYZ, r: XYZ, t: XYZ) => (way > 0 ? f.tri(q, r, t) : f.tri(q, t, r))
-    const body = [
-      [-0.5, 0],
-      [-0.3, 0.13],
-      [0, 0.18],
-      [0.28, 0.08],
-      [0.5, 0.2],
-      [0.42, 0],
-      [0.5, -0.2],
-      [0.28, -0.08],
-      [0, -0.18],
-      [-0.3, -0.13],
-    ]
-    for (let i = 0; i < body.length; i++) {
-      const [a, b] = [body[i], body[(i + 1) % body.length]]
-      face(p(0, 0), p(a[0], a[1]), p(b[0], b[1]))
-    }
-  }
-  for (let j = 0; j < 6; j++)
-    for (let i = 0; i < 8; i++)
-      fish(
-        -1.42 + 0.4 * i + (j % 2) * 0.12,
-        -3.5 + 0.36 * j,
-        0.36,
-        j % 2 ? 1 : -1,
-        (i + j) % 3 ? ((i + j) % 3 > 1 ? 0xd9d5ca : 0x1f1f21) : 0x55534f,
-      )
   f.use('leaf', 0x232326)
   for (const e of [-1, 1]) {
     f.box(0, y0 + 0.002, -2.6 + e * 1.04, 3.3, 0.0125, 0.07)
     f.box(e * 1.6, y0 + 0.002, -2.6, 0.07, 0.0125, 2.1)
   }
-  // Purple-red waves behind one bench, rectangles behind the other.
   rug(-4.55, -4.35, 0.78, 3.6, 0x6d2436)
-  f.use('leaf', 0xa04a58)
-  for (let k = 0; k < 4; k++) {
-    const pts: XYZ[] = []
-    for (let i = 0; i <= 36; i++)
-      pts.push([-4.82 + 0.18 * k + 0.05 * Math.sin(i * 0.7), y + 0.004, -2.6 - 0.097 * i])
-    f.tube(pts, 0.012, 4)
-  }
-  rug(4.55, -4.35, 0.78, 3.6, 0x1f1f22)
-  for (let i = 0; i < 12; i++) {
-    f.use('leaf', i % 2 ? 0xc8a12e : 0x2d4c8c)
-    f.box(4.4 + 0.3 * (i % 2), y0 + 0.002, -2.75 - 0.29 * i, 0.4 - 0.1 * (i % 3), 0.0125, 0.16)
-  }
+  rug(4.55, -4.35, 0.78, 3.6, 0x2b3042)
 }
 
 // Day and Night by R. N. Roland Holst. His chalk designs are in the

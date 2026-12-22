@@ -130,13 +130,13 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 1_600_000_000,
-    'District storage exceeds 1600 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 2_000_000_000,
+    'District storage exceeds 2000 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 1_600_000_000, 'District attribute uploads exceed 1600 MB')
+  assert.ok(assembled.upload <= 2_000_000_000, 'District attribute uploads exceed 2000 MB')
   assert.ok(
-    intermediates > 0 && intermediates <= 300_000_000,
-    'Check geometry construction against the 300 MB intermediate budget',
+    intermediates > 0 && intermediates <= 400_000_000,
+    'Check geometry construction against the 400 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(

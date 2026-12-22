@@ -59,10 +59,10 @@ export const runs = {
     [106.8, 304.2],
   ],
   'Fence Constantine north': [
-    [119, 277.5],
-    [122.2, 274],
-    [122.2, 247],
-    [120, 245],
+    [117.4, 277.5],
+    [120.45, 274],
+    [120.45, 247],
+    [118.1, 245],
     [95, 245.5],
   ],
   // Plan V as far as x 118. The pavement beyond lies open in A45693S, with two
@@ -284,8 +284,8 @@ export const nailForms = fenceRuns.flatMap((run) => {
 
 // Gas lamps placed by the solved cameras of A47114 and A48046S.
 export const lamps: readonly Point[] = [
-  [138.79, 300.66],
-  [127.4, 300.34],
+  [134.4, 301.18],
+  [120.6, 300.73],
   [-126, 313.69],
   [-126, 286.67],
 ]

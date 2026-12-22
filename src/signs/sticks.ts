@@ -88,6 +88,20 @@ const strokes: Record<string, (w: number, h: number, bar?: number) => Pt[][]> = 
     ],
   ],
   J: (w, h) => [[[w, h], ...ring(w * 0.4, h * 0.2, w * 0.6, h * 0.2, 0, -120)]],
+  K: (w, h) => [
+    [
+      [0, 0],
+      [0, h],
+    ],
+    [
+      [w, h],
+      [0, h * 0.42],
+    ],
+    [
+      [w * 0.36, h * 0.62],
+      [w, 0],
+    ],
+  ],
   L: (w, h) => [
     [
       [0, h],
@@ -146,6 +160,13 @@ const strokes: Record<string, (w: number, h: number, bar?: number) => Pt[][]> = 
     ],
   ],
   U: (w, h) => [[[0, h], ...ring(w / 2, h * 0.2, w / 2, h * 0.2, 180, 360), [w, h]]],
+  V: (w, h) => [
+    [
+      [0, h],
+      [w / 2, 0],
+      [w, h],
+    ],
+  ],
   Y: (w, h) => [
     [
       [0, h],

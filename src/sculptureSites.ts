@@ -4,16 +4,18 @@ import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
+import { tousCasts } from './albert/tousCasts.ts'
 import { clubCasts } from './outer/clubPlan.ts'
 import { outer } from './outer/plan.ts'
-import { tousCasts } from './albert/tousCasts.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
+import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { moved, salon } from './south/hotelSites.ts'
+import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -74,6 +76,15 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
+  },
+  // Limestone of the Petit Palais after 25 years of coal smoke.
+  sooty: {
+    colour: 0xa29c90,
+    bloom: 0xb4aea1,
+    hollow: 0x5b564c,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.7,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -189,6 +200,15 @@ export const stuffs = {
     roughness: 0.38,
     metalness: 0.6,
     weather: 0.6,
+  },
+  // Stone washed with gold that has dulled to olive in the hollows (A47125S, A47122S).
+  courtGilt: {
+    colour: 0x9c8d62,
+    bloom: 0xbbae86,
+    hollow: 0x352e1c,
+    roughness: 0.52,
+    metalness: 0.3,
+    weather: 0.85,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
@@ -326,6 +346,8 @@ const SIDE: [string, number, number, number?][] = [
 // Where the stone nude stands, from three plates solved together: A45499S, A45572S
 // and A45532S. Her block is 0.84 by 0.92 m.
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
+// How far the back of the pylon's carving lies from its middle.
+const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
@@ -357,6 +379,19 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
 }))
 const placed: Site[] = [
   ...tousCasts,
+  // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
+  // two faces and the same carving on both, so it stands on all four.
+  ...[0, 90, 180, 270].map((facing): Site => ({
+    name: 'Cour des Métiers · Carving on the pylon',
+    cast: 'court-builder',
+    stuff: 'courtGilt',
+    x: axis + pylonFace * Math.sin((facing * Math.PI) / 180),
+    y: 1.16 * courtFrames.yard.k,
+    z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
+    facing,
+    scale: 1.015,
+    reach: 30,
+  })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',
@@ -482,6 +517,7 @@ const placed: Site[] = [
   ...pondGirls,
   welcome,
   ...gatePanels(),
+  ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
   ...courtFigures(),
@@ -555,7 +591,24 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'colonial-lion', 'colonial-lion-right', 'asie-dragon', 'asie-porch-south', 'asie-porch-middle', 'asie-porch-north'])
+const resting = new Set([
+  'sweden-triton',
+  'kuna-rytm',
+  'clichy-marble',
+  'club-centre',
+  'club-flora',
+  'court-builder',
+  'petit-lance',
+  'club-elements',
+  'court-garland',
+  'petit-venus',
+  'colonial-lion',
+  'colonial-lion-right',
+  'asie-dragon',
+  'asie-porch-south',
+  'asie-porch-middle',
+  'asie-porch-north',
+])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
@@ -608,9 +661,7 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures
-    .filter((f) => f.ready)
-    .map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
     stuff: 'greystone',
@@ -638,6 +689,32 @@ function hallCasts(): Site[] {
       reach: 45,
     }
   })
+}
+
+// The Petit Palais: carvings solved from Guérinet's folio of 1900 and Girault's
+// album. Places are in the coordinates of its front (petit/plan.ts), and `look`
+// turns from the avenue towards the Seine.
+function petitCasts(): Site[] {
+  const at = (cast: string, x: number, y: number, z: number, look = 0, more: Partial<Site> = {}): Site => ({
+    name: 'Petit Palais · ' + cast,
+    cast: 'petit-' + cast,
+    stuff: 'sooty',
+    x: petit.x - z,
+    y,
+    z: petit.z + x,
+    facing: look - 90,
+    reach: 120,
+    ...more,
+  })
+  const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
+  const all: Site[] = []
+  const ready = ['petit-lance', 'petit-venus']
+  // Moncel's Venus with the child faces the Seine, the woman with the lance the
+  // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
+  for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
+  // Beside and over the door.
+  for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
+  return all.filter((a) => ready.includes(a.cast))
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
@@ -704,8 +781,8 @@ function belgianFrieze(): Site[] {
 }
 
 // Marcel Wolfers' bronzes on the tower are about 25 pixels wide in the best
-// plate: draped figures close together. The robed pairs of the frieze stand in
-// for them, so all but their height and place is inferred.
+// plate: draped figures close together. Only their mass, height and place are
+// known, so they carry no face, hand or fold (tools/sculpture/mass.py).
 function towerGroups(): Site[] {
   const turn = -84.29 * (Math.PI / 180)
   const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
@@ -721,11 +798,11 @@ function towerGroups(): Site[] {
   })
   const [front, back] = [-34.45, -38.93]
   return [
-    at('mantle', -4.3, 24.65, front, -8, 2.05),
-    at('mantle', 4.3, 24.65, front, 24, 2.05),
-    at('walkers', -4.3, 24.65, back, 188, 2.05),
-    at('mantle', 4.3, 24.65, back, 172, 2.05),
-    at('mantle', -6.7, 25.4, -36.69, -90, 1.25),
-    at('walkers', 6.7, 25.4, -36.69, 90, 1.25),
+    at('mass-one', -4.3, 24.65, front, -8, 2.05),
+    at('mass-one', 4.3, 24.65, front, 24, 2.05),
+    at('mass-two', -4.3, 24.65, back, 188, 2.05),
+    at('mass-one', 4.3, 24.65, back, 172, 2.05),
+    at('mass-one', -6.7, 25.4, -36.69, -90, 1.25),
+    at('mass-two', 6.7, 25.4, -36.69, 90, 1.25),
   ]
 }

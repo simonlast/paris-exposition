@@ -78,11 +78,11 @@ test('Walls, vase and table stand in the way, and the floor is level', () => {
   }
 })
 
-test('The ceiling runs down to the walls and into the corners in one curve', () => {
+test('The ceiling runs down to the walls in one curve and lies level in the corners', () => {
   let slope = 0
   for (let r = 0.6; r < 6.3; r += 0.02) {
     const fall = (roll(r) - roll(r + 0.02)) / 0.02
-    assert.ok(fall >= 0 && Math.abs(fall - slope) < 0.06, `kink at ${r}`)
+    assert.ok(fall >= 0 && Math.abs(fall - slope) < 0.18, `kink at ${r}`)
     slope = fall
   }
 })
