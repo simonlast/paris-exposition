@@ -34,6 +34,18 @@ export const reineFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth'
 export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle']
 export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
+export const alexandreFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'gloss',
+  'goods',
+  'wax',
+  'cloth',
+  'silk',
+  'glaze',
+  'lustre',
+]
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
 export const kissFinishes: Finish[] = [
