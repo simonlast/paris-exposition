@@ -971,7 +971,7 @@ float line(float d, float wide, float aa){
 }
 vec4 leafVeins(vec2 p, bool fan){
   float aa=max(length(dFdx(p)),length(dFdy(p)))+1e-4;
-  float seen=1.-smoothstep(.05,.2,aa);
+  float seen=1.-smoothstep(.04,.13,aa);
   if(seen<=0.) return vec4(0.);
   float vein, tone, puff;
   if(fan){
