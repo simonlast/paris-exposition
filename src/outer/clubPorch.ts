@@ -375,7 +375,7 @@ function plants(f: Form, s: number) {
   for (const h of holes) {
     if (h.way) continue
     const lip = h.sill + parapet,
-      heads = Math.round(h.half * 17)
+      heads = Math.round(h.half * 19)
     const inward = (u: number) => {
       const w = wallAt(u)
       return new Vector3(s * w.nx, 0, w.nz)
@@ -389,7 +389,7 @@ function plants(f: Form, s: number) {
     for (let i = 0; i < heads; i++) {
       const u = h.at + (((i + 0.5) / heads) * 2 - 1) * h.half * 0.84,
         low = i % 3 === 0
-      hydrangea(f, point(u, lip + (low ? 0.02 : 0.13 + 0.12 * f.random()), R + (low ? 0.02 : 0.1 + 0.1 * f.random())), 0.062 + 0.02 * f.random())
+      hydrangea(f, point(u, lip + (low ? 0.05 : 0.17 + 0.12 * f.random()), R + (low ? -0.03 : 0.06 + 0.1 * f.random())), 0.082 + 0.022 * f.random())
     }
     // One rose bush leans on the mosaic.
     const [root, tall] = [h.at + 0.12 * h.half, 0.75 + 0.2 * f.random()]

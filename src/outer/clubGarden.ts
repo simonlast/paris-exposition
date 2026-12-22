@@ -101,7 +101,7 @@ function glass() {
   const [p, q] = [lining[i], lining[i + 1]]
   const bearing = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI + 180
   group((p[0] + q[0]) / 2, terrace, (p[1] + q[1]) / 2, bearing, () => {
-    painting('club-gruber', windowLine().map(([x, y]) => [x, y]), 0, 0, -0.02, { tone: 0x55564e, lit: 1.1 })
+    painting('club-gruber', windowLine().map(([x, y]) => [x, y]), 0, 0, -0.02, { tone: 0x55564e, lit: 0.55 })
     group(0, 0, -0.05, 180, () => painting('club-gruber', windowLine().map(([x, y]) => [x, y]), 0, 0, 0, { tone: 0x25282a, lit: -0.75 }))
   })
 }

@@ -58,7 +58,7 @@ def palms(out):
         shade = np.maximum(shade, (np.roll(z, k, 0) - z) - 0.9 * k / per)
     tone = np.clip(up / 0.72, 0.45, 1.25) * (1 - 0.5 * np.clip(shade / 0.007, 0, 1))
     tone *= 0.97 + 0.06 * (noise(h, w, 9) - 0.5) + 0.05 * (noise(h, w, 40) - 0.5)
-    rgb = np.array([0.655, 0.635, 0.6]) * tone[..., None]
+    rgb = np.array([0.665, 0.63, 0.57]) * tone[..., None]
     save(out / "club-palms.webp", lift(rgb, 1.45), 86)
 
 

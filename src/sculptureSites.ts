@@ -57,6 +57,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // The same coat as the front of the architects' club, warm grey in A45607S.
+  clubRender: { colour: 0xd8ceb9, bloom: 0xe2d9c6, hollow: 0x968b76, roughness: 0.92, metalness: 0, weather: 0.45 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -177,7 +179,7 @@ export const sites: Site[] = [
     return {
       name: 'Club des architectes · ' + name,
       cast,
-      stuff: 'render',
+      stuff: 'clubRender',
       x: x + u * Math.cos(a) - v * Math.sin(a),
       y,
       z: z + u * Math.sin(a) + v * Math.cos(a),
