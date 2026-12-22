@@ -5,7 +5,7 @@ import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
-import { aside, ordinary, streets } from './streetRow.ts'
+import { aside, changed, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
@@ -68,7 +68,13 @@ async function readSurvey() {
 }
 
 export function buildCity(data: ArrayBuffer): Built {
-  const { plots, ground, river, trees } = readCity(data)
+  const { plots: today, ground, river, trees } = readCity(data)
+  // Put back the heights of 1925 where a photograph shows them.
+  const plots = today.flatMap((p) => {
+    const { x, z } = p.rings[0]
+    const other = changed.find(({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15))
+    return !other ? p : other.eaves ? { ...p, eaves: other.eaves } : []
+  })
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
@@ -305,6 +311,16 @@ function faces(plots: Plot[]) {
         const off = Math.hypot(Math.max(west - mx, 0, mx - east), Math.max(north - mz, 0, mz - south))
         if (kind || sides[i] || off > near || Math.hypot(a[0] - b[0], a[1] - b[1]) < 1) return
         const front = known ? aside(known, a, b) : ordinary(a, b, plot.eaves, plot.seed)
+        raised.push(front)
+        sides[i] = front
+      })
+      // Where a house stands a little forward of the next, its front turns the corner.
+      side.forEach((kind, i) => {
+        const [a, b] = ends(i)
+        const beside = sides[(i + 1) % n] ?? sides[(i + n - 1) % n]
+        if (sides[i] || kind < 2 || !beside || Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.6) return
+        const { eaves, tone, plaster, rustic, bands, cornice } = beside
+        const front = { from: a, to: b, eaves, tone, plaster, rustic, bands, cornice, bays: [], rows: [] }
         raised.push(front)
         sides[i] = front
       })

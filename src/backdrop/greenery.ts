@@ -104,6 +104,8 @@ function cityTrees() {
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
+  sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
   return sites
 }
 // Trees in courts carry a height below nought and show only from the air.
