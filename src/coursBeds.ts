@@ -1,3 +1,4 @@
+import { soil } from './gardens.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { coursFrames } from './cours/index.ts'
@@ -87,10 +88,12 @@ export function coursBeds() {
   // A46150S and A45712S: a weeping spruce at the corner of the house, another
   // behind the gate, bamboo along the paling and aucuba by the garden rooms.
   within(frames.japan, () => {
-    grow('spruce', [
+    const spruces = [
       { x: 0.35, y: 0, z: 1.95, size: 1.06, height: 1.04, turn: 0.6 },
       { x: 11.1, y: 0, z: 1.5, size: 0.8, height: 0.86, turn: 2.9 },
-    ])
+    ]
+    grow('spruce', spruces)
+    soil(spruces, 1.7)
     const canes: Seedling[] = []
     // The air photograph shows one dark band inside the paling.
     for (const [from, to, z0, z1] of [
@@ -115,12 +118,15 @@ export function coursBeds() {
     const gap = canes.filter(({ x, z }) => Math.hypot(x - 5.83, z - 1.93) > 1.55)
     gap.push({ x: -0.8, y: 0, z: -4.5, size: 0.45, height: 0.42 })
     grow('bamboo', gap)
-    grow('laurel', [
+    soil(gap, 0.85)
+    const aucubas = [
       { x: 14.3, y: 0, z: 0.45, size: 0.95, height: 1.5, turn: 2 },
       { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
       { x: 19.4, y: 0, z: -1.2, size: 0.95, height: 1.35, turn: 1 },
       { x: 20.3, y: 0, z: -2.2, size: 0.85, height: 1.0, turn: 3 },
       { x: 18.7, y: 0, z: -6.4, size: 0.9, height: 0.95, turn: 5 },
-    ])
+    ]
+    grow('laurel', aucubas)
+    soil(aucubas, 1.15)
   })
 }

@@ -282,6 +282,15 @@ export function looseHedge(x: number, from: number, to: number, w: number, h: nu
   roughGrass([x + w / 2 - 0.12, x + w / 2 + 0.5, from - 0.2, to + 0.3], 0.01, { east: true })
 }
 
+// Dug soil at the foot of plants that would otherwise rise from gravel.
+export const dug: { x: number; z: number; r: number }[] = []
+export function soil(plants: { x: number; z: number }[], r: number) {
+  for (const { x, z } of plants) {
+    const p = new T.Vector3(x, 0, z).applyMatrix4(placement())
+    dug.push({ x: p.x, z: p.z, r })
+  }
+}
+
 // Clipped cones of yew beside the doors and along the avenue.
 export const topiary: Planting[] = []
 function planted(x: number, z: number, h: number, y: number): Planting {
@@ -313,11 +322,13 @@ export function parapet(x: number, y: number, z: number, w: number, d: number, h
 
 // The clipped head of a standard bay: a short upright skirt below a dome.
 // Coordinates follow the envelope measured for Britain and Pomone.
-export function globe(x: number, z: number, w: number, h: number, y: number) {
+export function globe(x: number, z: number, w: number, h: number, y: number, shade = 0) {
   const r = dice(x, z)
   const skirt = 0.365
   oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a)
-  const n = Math.round(w * h * 74)
+  // Small heads are clipped closer and carry smaller tufts.
+  const fine = Math.min(1, 0.35 + 0.72 * w)
+  const n = Math.round((w * h * 74) / (fine * fine))
   grow(
     'box',
     Array.from({ length: n }, (_, i) => {
@@ -327,22 +338,22 @@ export function globe(x: number, z: number, w: number, h: number, y: number) {
       const dome = Math.max(0, (level - skirt) / (1 - skirt))
       const round = Math.sqrt(Math.max(0, 1 - dome * dome))
       const lump = 1 + 0.055 * swell(x + 3 * Math.cos(a) * round, 4 * level, z + 3 * Math.sin(a) * round)
-      const reach = 0.5 * w * round * lump - 0.055
+      const reach = 0.5 * w * round * lump - 0.055 * fine
       // Shoots at the hem hang.
       const lift = level < 0.14 ? -0.5 : 0.2 * r()
       return {
         x: x + Math.cos(a) * reach,
         y: y + level * h * (1 + 0.5 * (lump - 1)) - 0.05 * dome,
         z: z + Math.sin(a) * reach,
-        size: 0.85 + 0.25 * r(),
-        height: 1 + 0.6 * r(),
+        size: fine * (0.85 + 0.25 * r()),
+        height: fine * (1 + 0.6 * r()),
         turn: r() * 6.3,
         tilt: new T.Vector3(
           Math.cos(a) * round + 0.4 * (r() - 0.5),
           dome + lift,
           Math.sin(a) * round + 0.4 * (r() - 0.5),
         ).normalize(),
-        shade: 0.3 * (1 - level),
+        shade: shade + 0.3 * (1 - level),
       }
     }),
   )

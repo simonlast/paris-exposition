@@ -8,7 +8,8 @@ import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './treeMesh.ts'
 import { barkMaterial } from './treeMaterial.ts'
-import { plantGardens, topiary } from './gardens.ts'
+import { dug, plantGardens, topiary } from './gardens.ts'
+import { treeFeet } from './treeFeet.ts'
 import { distantCrown, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
@@ -328,6 +329,8 @@ export function grove(
   trunk.defines = { ...trunk.defines, LOWER: 1 }
   decorate?.(scene, material, trunk, clock)
 
+  // The sky and geometry tools plant no grown trees.
+  if (grown.length) treeFeet(scene, trees, dug)
   const showGardens = plantGardens(scene, plants, clock)
   const matrixOf = ({ x, z, height, width, angle, lean, wall, lift = 0 }: Planting) => {
     const h = treeScale(height)

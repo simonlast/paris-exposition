@@ -5,9 +5,10 @@
 ## Best method
 
 - **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 24,000 solid leaves, folded and veined up close, and `treeHabit` bends every tree differently. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
+- **Species.** Chestnut, loose elm, airy locust, cedar, clipped yew and young fir are grown forms. Pick one with a flag on a `Planting` (`elm`, `airy`, `cedar`, `clipped`, `fir`). Before growing a new form, draw its bare silhouette against the photograph: outline first, leaves second. A grown tree planted small makes a better large shrub than a shrub planted large, because its leaves shrink with it (`sapling`).
 - **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
 - **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
-- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `cone`, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
+- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `looseHedge`, `cone`, `conifer`, `sapling`, `soil` for bare earth under shrubs, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
 - **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
 ## Test pieces

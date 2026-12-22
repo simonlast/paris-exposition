@@ -836,62 +836,73 @@ function nasturtium(w: Weave) {
   }
 }
 
-// A young false cypress in a box: open tiers of flat sprays that turn up at
-// the end, with the stem showing between them. A47096S, beside the door.
+// A young false cypress in a box: a full, narrow column from the rim of the
+// box to a ragged tip. Flat feathery sprays rise from the stem and nod at the
+// end, so the outline is all small tufts. A47967S, and A47096S beside the door.
 function cypress(w: Weave) {
-  const deep: Rgb = [0.03, 0.062, 0.026],
-    fresh: Rgb = [0.105, 0.155, 0.06]
+  const deep: Rgb = [0.024, 0.05, 0.026],
+    fresh: Rgb = [0.1, 0.15, 0.065]
   const H = 2
   w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
-  const branches = 118
-  for (let k = 0; k < branches; k++) {
-    const t = (k + 0.7 * w.rnd()) / branches
-    const y = 0.22 + t * (H - 0.26)
-    const a = k * 2.39996 + w.jit(0.4)
-    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.45 + 0.7 * w.rnd())
-    const path = shoot(
-      w,
-      V(0, y, 0),
-      V(Math.cos(a), 0.12 + 0.6 * t + w.jit(0.25), Math.sin(a)),
-      reach,
-      4,
-      0.16,
-      -0.07,
+  const reach = (y: number, a: number) => {
+    // Widest a quarter of the way up. Whole boughs stand out or fall short.
+    const lobe = 1 + 0.16 * Math.sin(3 * a + 9 * y) + 0.12 * Math.sin(2 * a - 17 * y)
+    return 0.38 * Math.pow(1 - y / H, 0.72) * smooth(0.55 + (1.8 * y) / H) * lobe + 0.02
+  }
+  // Old foliage round the stem keeps daylight out of the middle.
+  for (let k = 0; k < 520; k++) {
+    if (!w.keep()) continue
+    const y = 0.03 + (k / 520) * (H - 0.25),
+      a = k * 2.39996
+    const r = reach(y, a) * (0.3 + 0.3 * w.rnd())
+    w.oval(
+      V(Math.cos(a) * r, y, Math.sin(a) * r),
+      V(w.jit(0.5), 0.8 + w.jit(0.4), w.jit(0.5)).normalize(),
+      V(Math.cos(a), 0.2, Math.sin(a)).normalize(),
+      0.13,
+      0.062,
+      deep,
+      0.15,
+      0,
     )
-    w.stem(path, 0.005, 0.0015, [0.09, 0.075, 0.045], 0.5, 0.3)
-    const side = V(-Math.sin(a), 0, Math.cos(a))
-    const sprigs = Math.round(8 + 34 * reach)
-    for (let i = 0; i < sprigs; i++) {
-      const s = 0.12 + (0.88 * (i + w.rnd())) / sprigs
+  }
+  const sprays = 800
+  for (let k = 0; k < sprays; k++) {
+    const t = (k + w.rnd()) / sprays
+    const y = 0.04 + Math.pow(t, 1.15) * (H - 0.12)
+    const a = k * 2.39996 + w.jit(0.4)
+    const wide = reach(y, a)
+    const depth = 0.45 + 0.55 * Math.sqrt(w.rnd())
+    const radial = V(Math.cos(a), 0, Math.sin(a))
+    const from = radial.clone().multiplyScalar(wide * depth)
+    from.y = y
+    const length = (0.13 + 0.1 * w.rnd()) * (1 - (0.35 * y) / H)
+    const path = shoot(w, from, radial.clone().add(V(w.jit(0.3), 0.55 + 0.7 * (y / H), w.jit(0.3))), length, 4, 0.1, -0.09)
+    // Most sprays stand on edge.
+    const twist = w.jit(0.9)
+    const side = V(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(Math.sin(twist)).add(V(0, Math.cos(twist), 0))
+    const young = w.rnd()
+    const open = 0.15 + 0.85 * smooth((depth - 0.45) / 0.5)
+    for (let i = 0; i < 12; i++) {
+      if (!w.keep()) continue
+      const s = (i + 0.6 * w.rnd()) / 12
       const { p, d } = along(path, s)
       const hand = i % 2 ? 1 : -1
-      const dir = d
+      const blade = d
         .clone()
-        .addScaledVector(side, hand * (0.9 - 0.5 * s))
-        .add(V(w.jit(0.2), w.jit(0.25), w.jit(0.2)))
+        .addScaledVector(side, i > 10 ? 0 : hand * (0.95 - 0.4 * s))
+        .add(V(w.jit(0.12), -0.1 * s, w.jit(0.12)))
         .normalize()
-      const l = (0.07 + 0.08 * w.rnd()) * (1.1 - 0.35 * s)
-      const c = mix(deep, fresh, 0.15 + 0.6 * s * w.rnd() + 0.25 * w.rnd())
-      const access = 0.2 + 0.8 * smooth(s * 0.95 + 0.25 * t)
-      // Each sprig is a feather of a few scale-leaved blades.
-      for (const [f, q] of [
-        [0, 1],
-        [0.55, 0.72],
-        [-0.55, 0.72],
-      ]) {
-        if (!w.keep()) continue
-        const blade = dir.clone().addScaledVector(side, f).normalize()
-        w.oval(
-          p.clone().addScaledVector(dir, 0.2 * l * (1 - q)),
-          blade,
-          V(w.jit(0.5), 1, w.jit(0.5)).normalize(),
-          l * q,
-          0.024,
-          c,
-          access,
-          0.4 * s,
-        )
-      }
+      w.oval(
+        p,
+        blade,
+        V(0, 0, 0).crossVectors(blade, side).add(V(w.jit(0.5), w.jit(0.5) + 0.2, w.jit(0.5))).normalize(),
+        (0.05 + 0.03 * w.rnd()) * (1.15 - 0.45 * s),
+        0.02,
+        mix(deep, fresh, 0.1 + 0.5 * s * young + 0.3 * open * w.rnd()),
+        0.12 + 0.88 * open * (0.6 + 0.4 * s),
+        0.3 * s,
+      )
     }
   }
 }
@@ -1382,6 +1393,27 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
+  screen: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 2.4,
+        spread: 0.8,
+        leaders: 15,
+        shoots: 24,
+        leaves: 17,
+        length: 0.052,
+        width: 0.022,
+        dark: [0.05, 0.075, 0.034],
+        fresh: [0.19, 0.225, 0.11],
+        tip: [0.21, 0.19, 0.1],
+        bare: 0.06,
+        upright: 0.85,
+      }),
+    near: 13,
+    coarse: 3.2,
+    forms: 3,
+  },
   // Small round leaves on wiry shoots that spring out of the mass.
   privet: {
     grow: (w: Weave) =>
@@ -1494,6 +1526,7 @@ const small = new Set<Species>([
   'carpet',
   'daisy',
   'privet',
+  'screen',
   'bedding',
   'nasturtium',
   'rose',
@@ -1748,8 +1781,14 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-step(1.5,vPlant.y)*(1.-petal))*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
           reflectedLight.indirectSpecular*=sky*sky*.5;`,
+        )
+        // The bounced light of the grounds replaces the ambient light, so the
+        // shade between the leaves has to come after it.
+        .replace(
+          '#include <aomap_fragment>',
+          `#include <aomap_fragment>
+          reflectedLight.indirectDiffuse*=mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

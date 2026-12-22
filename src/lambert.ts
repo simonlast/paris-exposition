@@ -450,7 +450,7 @@ export function lambertPlanting() {
     if (east) glovePavilionLawn()
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
-    const [behind, screen] = [-25.35, -24.75]
+    const [behind, screen] = [-25.35, -25]
     tall('olive', [
       [18.9, -26, 0.8, 0.86],
       [19.5, -26, 0.9, 1.04],
@@ -467,8 +467,8 @@ export function lambertPlanting() {
       [25.9, behind, 1, 1.18],
       [26.6, behind, 1, 0.98],
     ])
-    shrubs('laurel', [22.9, screen], [29.3, screen], 16, { size: 1.12, depth: 0.3, uneven: 0.14 })
-    shrubs('laurel', [22.8, -24.35], [29.1, -24.35], 13, { size: 0.86, depth: 0.2, uneven: 0.18 })
+    shrubs('screen', [22.9, screen], [29.6, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
+    shrubs('screen', [23.2, -24.75], [29.6, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
     shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
     shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
       size: 1.25,

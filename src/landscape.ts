@@ -138,6 +138,19 @@ function southeastLanding() {
   parapet(end, back, end, 18.5)
 }
 
+// Great plane trees rise from the lower quay before the wall, each with its own
+// height, and hide the even rows of the walk above. A45420S gives the bearings
+// and tops, and the feet of the four beyond the fence. The rest are inferred.
+const quayPlanes: Planting[] = [
+  { x: -74.0, z: 73.7, height: 18, width: 1.15, lift: -5.94, angle: 0.0, elm: true },
+  { x: -90.7, z: 80.3, height: 19, width: 1.1, lift: -5.76, angle: 2.4, elm: true },
+  { x: -107.5, z: 84.3, height: 21, width: 1.05, lift: -5.12, angle: 4.8, elm: true },
+  { x: -125.1, z: 86.6, height: 25.5, width: 1.0, lift: -4.4, angle: 0.92, elm: true },
+  { x: -133.6, z: 87.3, height: 23, width: 1.0, lift: -4.21, angle: 3.32, elm: true },
+  { x: -131.0, z: 83.1, height: 21, width: 1.05, lift: -4.21, angle: 5.72, elm: true },
+  { x: -138, z: 85.8, height: 19, width: 1.1, lift: -4.21, angle: 1.84, elm: true },
+]
+
 // A73764X looks under the west side of plot 55. The trestles and the
 // open promenade in A45420S put the high edge well behind the moorings.
 // The western closure is provisional. See research/bridge-survey/plot55.md.
@@ -552,7 +565,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
   const oldElm = (t: Planting): Planting => {
-    if (Math.abs(t.x) > 88 || t.z > 325) return t
+    // The lane by the wine tower runs under the same small leaves (A45415).
+    if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
@@ -568,7 +582,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
-  trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...quayPlanes, ...cours)
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
