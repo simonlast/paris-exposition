@@ -37,6 +37,7 @@ import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
+import { joinParts } from './renderer/joined'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -153,6 +154,9 @@ export async function world(
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
+  // From here on the parts are drawn together. They keep their own switches.
+  eyeCover(scene, camera)
+  if (!probe?.apart) joinParts(renderer, scene)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
