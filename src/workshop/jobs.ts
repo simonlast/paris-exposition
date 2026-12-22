@@ -18,23 +18,24 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 // Some esplanade builders count as they go, so each share needs a worker that
 // has not built the esplanade before.
 const shares = 3
+const beds = 7
 export const needsFresh = (job: Job) => job.kind === 'esplanade'
 export type Job =
   | { kind: 'esplanade'; share: number }
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
-  | { kind: 'plants' }
+  | { kind: 'plants'; share: number }
   | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
+  ...Array.from({ length: beds }, (_, share): Job => ({ kind: 'plants', share })),
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
   { kind: 'monuments' },
   { kind: 'italy' },
-  { kind: 'plants' },
   { kind: 'lambert' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
@@ -54,7 +55,7 @@ export type Result =
     }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; pack: Pack }
+  | { kind: 'plants'; share: number; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
@@ -70,8 +71,11 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return { result: { kind: 'monuments', pack: packer.pack }, transfer: packer.buffers() }
   }
   if (job.kind === 'plants') {
-    for (const g of raisePlants()) packer.add(g)
-    return { result: { kind: 'plants', pack: packer.pack }, transfer: packer.buffers() }
+    for (const g of raisePlants(job.share, beds)) packer.add(g)
+    return {
+      result: { kind: 'plants', share: job.share, pack: packer.pack },
+      transfer: packer.buffers(),
+    }
   }
   if (job.kind === 'italy') {
     const castings = castItaly().map(({ part, finish, geometry, matrix }) => {
@@ -144,7 +148,7 @@ export function collect({ made, reliefs, tiers }: Recorded) {
 export function receive(result: Result) {
   const shapes = unpack(result.pack)
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
-  if (result.kind === 'plants') return keepPlants(shapes)
+  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds)
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ part, finish, matrix }, i) => ({

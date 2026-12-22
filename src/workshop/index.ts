@@ -27,18 +27,18 @@ export function openWorkshop() {
       let fresh = true
       let file: (typeof files)[0] | undefined
       const order = (order: Order) => worker.postMessage(order)
-      // What has to be built takes longest, so it goes first.
+      // Files first: the bridge waits for them. Building can go on beside it.
       const next = () => {
         if (file && !--closed) unpack()
         file = undefined
+        file = files.shift()
+        if (file) return order({ url: new URL(file.url, document.baseURI).href })
         const job = queue[0]
         if (job && (fresh || !needsFresh(job))) {
           fresh = false
           queue.shift()
           return order({ job })
         }
-        file = files.shift()
-        if (file) return order({ url: new URL(file.url, document.baseURI).href })
         worker.terminate()
         // Hand over to a new worker if the next job must not reuse this one.
         resolve(job ? bench() : undefined)
