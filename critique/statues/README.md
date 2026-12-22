@@ -14,7 +14,7 @@ A statue goes into the scene only when it holds from all round. [The brief](../r
 4. **It passes when it has no joint fault and the critic ranks it level with the mother and child or better.** Critics never call any piece flawless, so a bare pass or fail would say nothing.
 5. Write the result in `rounds.json`: `verdict`, `bad`, `worst`, `date`. `npm run check:statues` fails when a statue has no sheet, when its shape is newer than its sheet, or when it has not passed.
 
-If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one. One exception, for animals and ornament only: a failing piece that was already there may give way to one that still fails, when a fresh critic who sees both without knowing which is new finds the new one less bad. Write it as `"instead": {"shape": "old shape", "bad": 4}` beside its own `bad`. Human figures must be right, not less wrong: give those `"human": true`.
+If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one.
 
 ## Known limits
 
