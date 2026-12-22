@@ -14316,9 +14316,67 @@
  "pc-esplanade-day": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear",
+     "The wine towers' caps are low flat lids; the photograph's are swelling white domes that overhang and are the brightest things there",
+     "The hall at the right is a tall blank box; the photograph's has a broad, low, slightly curved roof",
+     "The long wall and its wings are one smooth beige; the photograph has a streaked wall between brighter wings",
+     "The big guns stand as two long separate pieces on each side; the photograph shows one compact mass each side",
+     "The far dome at the right is a pale ghost and stands too far right; in the photograph it is dark and broad, with wooded hills behind",
+     "The tall white arch behind the left gate pylon is missing",
+     "Borders of the beds are single equal cones; the photograph's are dense planted edges"
+    ],
+    "holds": "The towers, halls, court and avenue lie where the photograph has them, under a fine sky",
+    "close": [
+     {
+      "name": "Wine towers",
+      "real": false,
+      "true": false,
+      "worst": "Flat beige lids instead of domes"
+     },
+     {
+      "name": "Long wall and its wings",
+      "real": false,
+      "true": false,
+      "worst": "One smooth beige"
+     },
+     {
+      "name": "Inner court and roofs",
+      "real": false,
+      "true": false,
+      "worst": "Roof lights like flat blue-grey sheets"
+     },
+     {
+      "name": "City skyline",
+      "real": false,
+      "true": false,
+      "worst": "A pale narrow ghost for the dome"
+     },
+     {
+      "name": "Invalides forecourt",
+      "real": false,
+      "true": false,
+      "worst": "A blurred sandy sheet instead of cobbles"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-9",

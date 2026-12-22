@@ -457,6 +457,38 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
 
+## pc-esplanade-day
+
+**Esplanade · From the Invalides roof** · matters 4 of 5
+
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 52 | 52 | 52 | 52 | 52 |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear
+2. The wine towers' caps are low flat lids; the photograph's are swelling white domes that overhang and are the brightest things there
+3. The hall at the right is a tall blank box; the photograph's has a broad, low, slightly curved roof
+4. The long wall and its wings are one smooth beige; the photograph has a streaked wall between brighter wings
+5. The big guns stand as two long separate pieces on each side; the photograph shows one compact mass each side
+6. The far dome at the right is a pale ghost and stands too far right; in the photograph it is dark and broad, with wooded hills behind
+7. The tall white arch behind the left gate pylon is missing
+8. Borders of the beds are single equal cones; the photograph's are dense planted edges
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine towers | fail | fail | Flat beige lids instead of domes |
+| Long wall and its wings | fail | fail | One smooth beige |
+| Inner court and roofs | fail | fail | Roof lights like flat blue-grey sheets |
+| City skyline | fail | fail | A pale narrow ghost for the dome |
+| Invalides forecourt | fail | fail | A blurred sandy sheet instead of cobbles |
+
+**Next:** The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear
+
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -3201,15 +3233,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A73775XS.webp" width="300" alt="Photograph A73775XS"> | <img src="../../critique/pictures/A73775XS/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73775XS/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73775XS/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73775XS/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A73775XS/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 43 | 46 | 44 | 44 | 44 |
-
-## pc-esplanade-day
-
-**Esplanade · From the Invalides roof** · matters 4 of 5
-
-| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 52 | 52 | 52 | 52 | 52 |
 
 ## A45488
 
