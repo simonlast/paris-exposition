@@ -4,13 +4,16 @@ import { maitriseTrim } from './maitriseTrim.ts'
 import { honour } from './honour.ts'
 import { gant } from './gant.ts'
 import { clichy } from './clichy.ts'
-import { corne, tamise } from './restaurants.ts'
+import { corne } from './river/corne.ts'
+import { houseboat } from './river/houseboat.ts'
+import { tamise } from './river/tamise.ts'
 import { belgium } from './belgium.ts'
-import { Shape, ExtrudeGeometry } from 'three'
+import { ExtrudeGeometry, LatheGeometry, Shape, Vector2 } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
 import {
+  finish,
   box,
   group,
   drum,
@@ -31,7 +34,7 @@ import {
 import { maumejean } from './maumejean'
 import { britain } from './britain'
 import { south } from './south/index.ts'
-import { places, pomoneArcade, maitriseArcade, type Place } from './model'
+import { places, type Place } from './model'
 
 // A45712S and A46150S show closed gables with pale infill and dark
 // edge boards. Fit them to the existing provisional plot-62 roof planes.
@@ -88,7 +91,12 @@ function pavilion(p: Place) {
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
-  if (p.d > 20 && ref === '76') return tamise()
+  if (p.d > 20 && ref === '76') {
+    tamise()
+    // Stern 8 m short of the stair, a metre off the quay.
+    group(-6.6, -8, 19, -2, houseboat)
+    return
+  }
   // These have models of their own in cours/.
   if (fittedCours(p)) return
   if (ref === '46') return gant(p)
@@ -114,8 +122,32 @@ function pavilion(p: Place) {
   if (kind === 'boat') return quayBoat(p)
   if (kind === 'honour') return honour()
   if (kind === 'fountain' || kind === 'pool') {
-    drum(0, 0.02, 0, w * 0.51, 0.46, stone, 32)
-    drum(0, 0.48, 0, w * 0.48, 0.15, 0x589594, 32)
+    // A hollow kerb with dark water a hand below its lip.
+    const r = w * 0.51
+    relief(
+      'basin-' + r.toFixed(2),
+      () =>
+        new LatheGeometry(
+          [
+            [r, 0],
+            [r, 0.4],
+            [r + 0.03, 0.46],
+            [r, 0.5],
+            [r - 0.3, 0.5],
+            [r - 0.34, 0.46],
+            [r - 0.34, 0.1],
+          ].map(([x, y]) => new Vector2(x, y)),
+          64,
+        ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      stone,
+    )
+    finish('window', () => drum(0, 0.05, 0, r - 0.33, 0.24, 0x1b231c, 48))
     if (kind === 'fountain') {
       drum(0, 0.63, 0, 2.86, 1.39, cream, 8)
       for (let j = 0; j < 17; j++) {
@@ -163,24 +195,10 @@ function pavilion(p: Place) {
     return
   }
   const height = low ? Math.min(7, h * 0.68) : h
-  // The detailed Pomone arcade wraps the north end of plot 50.
-  // Retain the middle section between the two studied stretches.
+  // Sauvage's arcade stands in galerie/. Only its plain back is drawn here.
   const arcade = ref === '50'
-  const split = pomoneArcade.end - p.z
-  const southSplit = maitriseArcade.start - p.z
-  for (const range of arcade ? [pomoneArcade, maitriseArcade] : []) {
-    // Pomone turns the corner. The southern section meets the solid
-    // middle before the first pier, closing the full rear wall.
-    const { end, rear } = range
-    const start = range === pomoneArcade ? range.first : range.start
-    const span = p.x + w / 2 - rear
-    box((w - span) / 2, 0, (start + end) / 2 - p.z, span, 7.21, end - start, c)
-  }
   const body = (y: number, lip: number, h: number, tint: number) => {
-    const half = (d + lip) / 2
-    const from = arcade ? split : -half
-    const to = arcade ? southSplit : half
-    box(0, y, (to + from) / 2, w + lip, h, to - from, tint)
+    if (!arcade) box(0, y, 0, w + lip, h, d + lip, tint)
   }
   body(0, 0, height, c)
   body(0, 0.4, 0.55, 0x9f9079)
@@ -195,11 +213,7 @@ function pavilion(p: Place) {
       const gap = len / n
       for (let j = 0; j < n; j++) {
         const x = (j + 0.5) * gap - len / 2
-        if (
-          arcade &&
-          (a === 180 || a === 0 || (a === 90 && (x - gap / 2 < split || x + gap / 2 > southSplit)))
-        )
-          continue
+        if (arcade && a !== 270) continue
         box(
           x,
           0.48,
@@ -280,8 +294,7 @@ function pavilion(p: Place) {
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)
       for (const j of both) {
-        // The photographed garden arcade replaces this placeholder turret.
-        if (ref === '50' && (i === -1 || j === 1)) continue
+        if (arcade) continue
         box(i * w * 0.48, 0, j * d * 0.48, 2.6, h + 2, 2.6, c)
         box(i * w * 0.48, h + 1.88, j * d * 0.48, 3.1, 0.51, 3.1, stone)
       }

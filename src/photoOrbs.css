@@ -24,46 +24,34 @@
   touch-action: manipulation;
   transition: none;
 }
-.photo-orb::before,
+/* A plain, flat circle, 40 px across before scaling. The scene shows through,
+   and its hair-thin edge is only there to find it against a pale sky. */
 .photo-orb::after {
   content: '';
   position: absolute;
+  inset: 2px;
   border-radius: 50%;
   /* Preserve the stacking context at full opacity. Dropping it can
      trigger layout and a synchronous hit test during a walking frame. */
   isolation: isolate;
   opacity: var(--light);
-}
-/* A soft shade behind the ball keeps it findable against pale stone. */
-.photo-orb::before {
-  inset: -1px;
-  background: radial-gradient(closest-side, #3a281600 74%, #3a28162e 86%, #3a281600);
-}
-/* A plain ball of milky light, 40 px across before scaling. The scene shows
-   through, and one gentle shade makes it round. No highlight, rim or glow. */
-.photo-orb::after {
-  inset: 2px;
-  background: radial-gradient(circle at 40% 34%, #fffaf094, #fbeed785 45%, #e3c9a07a 85%, #cfae7e80);
-}
-.photo-orb::before,
-.photo-orb::after {
+  background: #fdf3e090;
+  box-shadow: 0 0 0 1px #4a382240;
   scale: var(--size);
   animation: hover 3.4s ease-in-out infinite alternate;
 }
-.photo-orb[hidden]::before,
 .photo-orb[hidden]::after {
   animation-play-state: paused;
 }
 @keyframes hover {
   from {
-    translate: 0 2.5px;
+    translate: 0 2px;
   }
   to {
-    translate: 0 -2.5px;
+    translate: 0 -2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo-orb::before,
   .photo-orb::after {
     animation: none;
   }
@@ -71,7 +59,9 @@
 .orb-preview {
   display: none;
   position: absolute;
-  bottom: 43px;
+  /* The same clear gap from the circle's edge, whatever its size. */
+  --away: calc(22px + 20px * var(--size) + 16px);
+  bottom: var(--away);
   left: calc(50% + var(--offset));
   transform: translateX(-50%);
   width: min(204px, 90vw);
@@ -79,7 +69,7 @@
   pointer-events: none;
 }
 .below .orb-preview {
-  top: 43px;
+  top: var(--away);
   bottom: auto;
 }
 .orb-preview img {
@@ -96,5 +86,15 @@
 @media (hover: hover) {
   .photo-orb:hover .orb-preview {
     display: block;
+    pointer-events: auto;
+  }
+  /* Carries the pointer across the gap, so that the photograph stays open. */
+  .photo-orb:hover::before {
+    content: '';
+    position: absolute;
+    inset: -16px 0 50%;
+  }
+  .photo-orb.below:hover::before {
+    inset: 50% 0 -16px;
   }
 }

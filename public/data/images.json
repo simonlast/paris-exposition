@@ -470,7 +470,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "26 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-constantine-universite-architecte-lucien-woog-et-tour-de-champagne/617a7a42cf8b8968b337a5ab"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-constantine-universite-architecte-lucien-woog-et-tour-de-champagne/617a7a42cf8b8968b337a5ab",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47055S",
@@ -1621,12 +1625,6 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Pavillon_de_la_Tunisie_-_A47100.jpg"
  },
  {
-  "id": "A45675S",
-  "title": "L'Exposition des arts décoratifs, Entrée du Village du Jouet, quai d'Orsay, emplacement square Favert - A45675S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Village_du_Jouet%2C_quai_d%27Orsay%2C_emplacement_square_Favert_-_A45675S.jpg"
- },
- {
   "id": "A45676S",
   "title": "L'Exposition des arts décoratifs, Entrée du Village du Jouet, quai d'Orsay, emplacement square Favert - A45676S.jpg",
   "collection": "Albert-Kahn",
@@ -1791,7 +1789,10 @@
   "id": "A45488",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères. A gauche le Pavillon de Lyon-St Etienne - A45488.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res._A_gauche_le_Pavillon_de_Lyon-St_Etienne_-_A45488.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res._A_gauche_le_Pavillon_de_Lyon-St_Etienne_-_A45488.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A47206S",
@@ -1957,7 +1958,10 @@
   "id": "A45591S",
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare - A45591S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "22 June 1925"
  },
  {
   "id": "A45592S",
@@ -2275,7 +2279,10 @@
   "id": "A45504S",
   "title": "L'Exposition des arts décoratifs, l'esplanade des Invalides vue vers le pont Alexandre III. A gauche, le Pavillon de la Compagnie des arts français de Süe et Mare et le Pavillon de Lyon-St Etienne de Tony... - A45504S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27esplanade_des_Invalides_vue_vers_le_pont_Alexandre_III._A_gauche%2C_le_Pavillon_de_la_Compagnie_des_arts_fran%C3%A7ais_de_S%C3%BCe_et_Mare_et_le_Pavillon_de_Lyon-St_Etienne_de_Tony..._-_A45504S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27esplanade_des_Invalides_vue_vers_le_pont_Alexandre_III._A_gauche%2C_le_Pavillon_de_la_Compagnie_des_arts_fran%C3%A7ais_de_S%C3%BCe_et_Mare_et_le_Pavillon_de_Lyon-St_Etienne_de_Tony..._-_A45504S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A45582",
@@ -2586,7 +2593,15 @@
   "id": "A48046S",
   "title": "L'Exposition des arts décoratifs, la porte Université-Fabert - A48046S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg",
+  "license": "CC0 1.0",
+  "date": "24 November 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A48047S",
@@ -2598,7 +2613,15 @@
   "id": "A73233X",
   "title": "L'Exposition des arts décoratifs, la porte Université-Fabert - A73233X.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg",
+  "license": "CC0 1.0",
+  "date": "24 November 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A47240S",
@@ -2683,7 +2706,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse_-_A46722S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "15 September 1925"
+  "date": "15 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse/617a7a42cf8b8968b337d2b3",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47056S",
@@ -2704,7 +2732,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_Pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse%2C_sur_l%27esplanade_des_Invalides_-_A47058S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "18 September 1925"
+  "date": "18 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a4f1",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45406S",
@@ -2772,22 +2805,10 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_salon_rotonde_du_pavillon_Ruhlmann%2C_panneau_d%C3%A9coratif_de_Jean_Dupas%2C_Les_Perruches_-_A47060S.jpg"
  },
  {
-  "id": "A47186S",
-  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47186S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47186S.jpg"
- },
- {
   "id": "A47187S",
   "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47187S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47187S.jpg"
- },
- {
-  "id": "A47188S",
-  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47188S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47188S.jpg"
  },
  {
   "id": "A47189S",
@@ -2796,22 +2817,10 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47189S.jpg"
  },
  {
-  "id": "A47196S",
-  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47196S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47196S.jpg"
- },
- {
   "id": "A47197S",
   "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47197S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47197S.jpg"
- },
- {
-  "id": "A47198S",
-  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47198S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47198S.jpg"
  },
  {
   "id": "A47199S",
@@ -2820,34 +2829,16 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47199S.jpg"
  },
  {
-  "id": "A47224S",
-  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47224S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47224S.jpg"
- },
- {
   "id": "A47225S",
   "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47225S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47225S.jpg"
  },
  {
-  "id": "A47245S",
-  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47245S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47245S.jpg"
- },
- {
   "id": "A47246S",
   "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47246S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47246S.jpg"
- },
- {
-  "id": "A47247",
-  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47247.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47247.jpg"
  },
  {
   "id": "A45613S",
@@ -3387,7 +3378,15 @@
   "id": "A45673S",
   "title": "L'Exposition des arts décoratifs, Patio devant la porte Saint-Dominique-Constantine - A45673S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg",
+  "license": "CC0 1.0",
+  "date": "8 July 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45674S",
@@ -3735,7 +3734,14 @@
   "id": "A47910",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Italie, hall d'entrée, niche en marbre de Carrare et vasque en verres colorés - A47910.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Italie%2C_hall_d%27entr%C3%A9e%2C_niche_en_marbre_de_Carrare_et_vasque_en_verres_color%C3%A9s_-_A47910.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Italie%2C_hall_d%27entr%C3%A9e%2C_niche_en_marbre_de_Carrare_et_vasque_en_verres_color%C3%A9s_-_A47910.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "2 November 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47911",
@@ -4723,7 +4729,15 @@
   "id": "A47249S",
   "title": "L'Exposition des arts décoratifs, Porte Saint-Dominique-Fabert - A47249S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg",
+  "license": "CC0 1.0",
+  "date": "12 May 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A73779XS",
@@ -5889,8 +5903,8 @@
   "date": "24 May 1925",
   "author": "Compagnie Aérienne Française",
   "scan": [
-   1860,
-   3520
+   2600,
+   3600
   ]
  },
  {
@@ -5919,5 +5933,105 @@
   "license": "CC BY 3.0",
   "author": "Not named by the source",
   "date": "1925"
+ },
+ {
+  "id": "A45675S",
+  "title": "L'Exposition des arts décoratifs, Entrée du Village du Jouet, quai d'Orsay, emplacement square Favert - A45675S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Village_du_Jouet%2C_quai_d%27Orsay%2C_emplacement_square_Favert_-_A45675S.jpg",
+  "license": "CC0 1.0",
+  "date": "8 July 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Village_du_Jouet%2C_quai_d%27Orsay%2C_emplacement_square_Favert_-_A45675S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47188S",
+  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47188S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47188S.jpg",
+  "license": "CC0 1.0",
+  "date": "12 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47188S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47198S",
+  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47198S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47198S.jpg",
+  "license": "CC0 1.0",
+  "date": "14 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47198S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47245S",
+  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47245S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47245S.jpg",
+  "license": "CC0 1.0",
+  "date": "16 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47245S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47196S",
+  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47196S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47196S.jpg",
+  "license": "CC0 1.0",
+  "date": "14 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47196S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47247",
+  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47247.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47247.jpg",
+  "license": "CC0 1.0",
+  "date": "16 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47247.jpg"
+ },
+ {
+  "id": "A47224S",
+  "title": "L'Exposition des arts décoratifs, Le Village du jouet, quai d'Orsay - A47224S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47224S.jpg",
+  "license": "CC0 1.0",
+  "date": "15 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_du_jouet%2C_quai_d%27Orsay_-_A47224S.jpg"
+ },
+ {
+  "id": "A47186S",
+  "title": "L'Exposition des arts décoratifs, le Village du Jouet, quai d'Orsay - A47186S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47186S.jpg",
+  "license": "CC0 1.0",
+  "date": "12 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_du_Jouet%2C_quai_d%27Orsay_-_A47186S.jpg"
  }
 ]

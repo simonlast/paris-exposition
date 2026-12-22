@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { bush, sward, turfed } from './gardens.ts'
 import { box, cream, drum, group, groundBox, quayBox, relief, stone, trim } from './kit.ts'
-import { eastApron, quaySteps } from './model.ts'
+import { eastApron, quaySteps, westApron } from './model.ts'
 
 // The two flights from the bridge pylons to the lower quays, and the garden
 // under the western one. Plan V of the official report (sheet 22) draws both.
@@ -169,28 +169,78 @@ export function quayGarden() {
     bush(a, d, 0.8, 1.15, ground)
 }
 
+// The lower quay west of the bridge: the level of its rising strip at each run
+// along the bank, and the profile inland from the river's edge.
+const strip = [
+  [westApron.start - 0.01, -4.16],
+  [-130, -4.16],
+  [-115, -4.73],
+  [-105, -5.18],
+  [-100, -5.4],
+  [-85, -5.91],
+  [westApron.end + 0.01, -5.88],
+] as const
+export const gradeRuns = strip.map(([a]) => a)
+export function gradeRow(a: number): [d: number, y: number][] {
+  const { start, end, back } = westApron
+  const dip = T.MathUtils.lerp(-6.21, -6.32, (a - start) / (end - start))
+  const level = strip.find(([run]) => run === a)![1]
+  return [
+    [0, -5.88],
+    [0.5, -6.04],
+    [5, dip + 0.02],
+    [6, dip],
+    [7, dip + 0.02],
+    [12, -6.04],
+    [13, -6.02],
+    [16, level],
+    [back + 0.01, level],
+  ]
+}
+// The height of that surface, on the same triangles as its mesh.
+function graded(a: number, d: number) {
+  const i = Math.max(
+    1,
+    gradeRuns.findIndex((run) => run >= a),
+  )
+  const [near, far] = [gradeRow(gradeRuns[i - 1]), gradeRow(gradeRuns[i])]
+  const k = Math.max(
+    1,
+    near.findIndex(([run]) => run >= d),
+  )
+  const u = (a - gradeRuns[i - 1]) / (gradeRuns[i] - gradeRuns[i - 1]),
+    v = (d - near[k - 1][0]) / (near[k][0] - near[k - 1][0])
+  const corner = v > u ? near[k][1] : far[k - 1][1]
+  return v > u
+    ? near[k - 1][1] + v * (corner - near[k - 1][1]) + u * (far[k][1] - corner)
+    : near[k - 1][1] + u * (corner - near[k - 1][1]) + v * (far[k][1] - corner)
+}
+
 // A45420S has tall loose trees on the lower quay itself, before the dark wall,
 // and more along the street above. The straight-down photograph gives the
 // canopy: x -137 to -98 over the whole quay, then one row by the wall to -76.
 export const quayGrove: Planting[] = [
-  { d: 8.4, from: -137, to: -99, step: 7, lift: -6.1 },
-  { d: 14.2, from: -134, to: -96, step: 6.6, lift: -5.9 },
-  { d: 17.6, from: -93, to: -76, step: 6.2, lift: -5.9 },
-  { d: 24.3, from: -136, to: -76, step: 8, lift: 0 },
-].flatMap(({ d, from, to, step, lift }, row) =>
+  { d: 8.4, from: -137, to: -99, step: 7 },
+  { d: 14.2, from: -134, to: -96, step: 6.6 },
+  { d: 17.6, from: -93, to: -76, step: 6.2 },
+  { d: 24.3, from: -136, to: -76, step: 8 },
+].flatMap(({ d, from, to, step }, row) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => {
     const r = (i * 0.618 + row * 0.37) % 1,
       q = (i * 0.414 + row * 0.23) % 1
     const a = from + i * step + 1.6 * (r - 0.5),
       inland = d + 1.4 * (q - 0.5)
+    const lift = d < westApron.back ? graded(a, inland) : 0
     const x = a / Math.sqrt(1.01) + (0.1 * inland) / Math.sqrt(1.01)
     return {
       x,
       z: 56 + inland * Math.sqrt(1.01) - 0.1 * x,
-      height: lift ? 16.5 + 4 * q : 11 + 3 * q,
+      // Every crown on the quay has its own height, the tallest 25 m.
+      height: lift ? 16.5 + 9 * q * q : 11 + 3 * q,
       angle: i * 2.4 + row * 1.1,
       width: 0.78 + 0.2 * r,
       lift,
+      elm: lift < 0,
     }
   }),
 )

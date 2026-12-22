@@ -163,14 +163,15 @@ function checkWestBank(meshes, ray, trees) {
       canWalk = walkable(x, z)
     const mark = ' a,d ' + [a, d] + ' height ' + y
     if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
-    if (a > -140 && d > 0.1 && d < 21.3) {
+    // The wall's end stands 2 cm into the cut, clear of the ground behind it.
+    if (a > -139.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
     if ((a < -140.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
   }
   for (let a = -141; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
-  for (const a of [-140.75, -140.01, -140, -139.99, -92.01, -91.99, -65.01, -65, -64.99])
+  for (const a of [-140.75, -140.01, -140, -139.97, -92.01, -91.99, -65.01, -65, -64.99])
     for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
@@ -680,7 +681,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   // Along-bank and inland coordinates of the return and the upper walk.
   for (const [a, d] of [
     [29, 14.65],
-    [38, 17.4],
+    [32.6, 17.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {
@@ -694,6 +695,15 @@ export function checkAbutmentSightlines(scene, updateLamps) {
         'SE guard or footing at ' + [a, d, offset],
       )
     }
+  }
+  // Plan V: past the walk the stairs go down, and their wall falls with them.
+  {
+    const [a, d] = [38, 17.27]
+    const x = (a + 0.1 * d) / Math.sqrt(1.01),
+      z = 56 + (d - 0.1 * a) / Math.sqrt(1.01)
+    const cap = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
+    assert.ok(cap && Math.abs(cap.point.y + 1.17) < 0.12, 'SE stair wall at ' + cap?.point.y)
+    assert.ok(!walkable(x, z + 1.6), 'SE stairs open to walkers')
   }
   // At A73764X a broad end wall used to interrupt the water just below
   // the bridge. Plot 54 still stands to the right of this sightline.

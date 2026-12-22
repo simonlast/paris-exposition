@@ -12,7 +12,13 @@
 
 - Visitors walk in: up the steps by the diorama hall, through the hanging garden, into the living room. A click on the room finds the doors, through `passages` in `src/outer/plan.ts`. Other rooms can add their own line of points there.
 
+- Second look, after Simon saw a big tree before the front. Its trunk was only inferred from leaves. At that spot it would be 1.3 m thick in the garden view, and both front views show nothing there. As thick and as near as its neighbour, it stood across the walk from the south-east corner. Two more trunks behind the café, known from their crowns alone, now keep clear of the front too.
+- The corner trees are taller and narrower, so their first limbs start above the window, as in the photographs.
+- L'ACTIVITE, CH-E JEANNERET and L'IMMEUBLE-VILLAS have their marks.
+
 ## Did not work
+
+- Placing a trunk from foliage alone. Check it from every place a visitor stands, not only from the photograph's spot.
 
 - The first position, read by eye from the same air view, took the east wall for something else. One camera of plate p2 then stood inside the Grand Palais. Check where each photographer stood before trusting a position.
 - Loose leaf quads for shoots on the old trunk. They read as paper squares. Ledges and bushes from `src/gardens.ts` look right.

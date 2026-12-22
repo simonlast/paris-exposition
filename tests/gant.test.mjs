@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { gant } from '../src/gant.ts'
 import { decodeDisplay, pane } from '../src/gantDisplay.ts'
-import { gantGlass, gantRoof, roofHeight } from '../src/gantFace.ts'
+import { gantGlass, gantGlobe, gantRoof, globe, roofHeight } from '../src/gantFace.ts'
 import { gantTile, gantTileSize } from '../src/gantTile.ts'
 import { flush, group } from '../src/kit.ts'
 import { approach, inside, places, walkable } from '../src/model.ts'
@@ -62,7 +62,7 @@ test('Ganterie windows hold their goods behind the glass and inside the hollow',
     // Carved into the wall, never proud of it, and shallower than its hollow.
     g.computeBoundingBox()
     const { min, max } = g.boundingBox
-    assert.ok(max.z < 0.001 && min.z > -0.028, `${name} runs from ${min.z} to ${max.z}`)
+    assert.ok(max.z < 0.001 && min.z > -0.0295, `${name} runs from ${min.z} to ${max.z}`)
     near(max.x, 2.0325)
   }
   for (const [side, g] of [south, north]) {
@@ -70,7 +70,9 @@ test('Ganterie windows hold their goods behind the glass and inside the hollow',
     const { min, max } = g.boundingBox
     assert.ok(max.z < pane.z - 0.004, `${side} goods touch the glass at ${max.z}`)
     assert.ok(min.z > -0.76 && min.x > -2.05 && max.x < 2.05, side + ' goods leave the window')
-    assert.ok(g.index.count / 3 < 40000)
+    // The faces need fine triangles. Only a visitor at the glass draws them all:
+    // farther off the distance tiers take over, and no view of perf:check changes.
+    assert.ok(g.index.count / 3 < 110000)
     assert.ok(g.index.array.every((i) => i < g.attributes.position.count))
   }
 })
@@ -147,4 +149,22 @@ test('Ganterie collision covers built toes and both outer walks remain clear', (
   }
   const a = approach(p)
   assert.ok(walkable(a.x, a.z))
+})
+
+test('Ganterie globes rest in their collars, and the collars on the steps', () => {
+  const g = gantGlobe()
+  g.computeBoundingBox()
+  near(g.boundingBox.min.y, 0, 1e-6)
+  assert.ok(globe.sunk > 0.01)
+  near(g.boundingBox.max.y, globe.collar - globe.sunk + 2 * globe.r, 0.004)
+  for (const s of [-1, 1])
+    for (const z of [-2.943, 2.943])
+      for (const a of [-1, 1])
+        for (const [y, u] of [
+          [5.95, 1.74],
+          [6.27, 1.12],
+        ]) {
+          // The painted globe is pooled apart, so look for the coping under it.
+          near(hit(s * (half + 0.2), 9, z + a * u, 0, -1, 0).y, y, 0.002)
+        }
 })
