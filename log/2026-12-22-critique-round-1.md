@@ -43,6 +43,7 @@ Release 12 against release 11, and the south esplanade branch at 9e9b609a agains
 | CNAM-III-5, giant leaves gone from the gate | new | new | kept, still 3 |
 | A47136S, Belgian front and frieze | new | new | kept, still 3 after Simon's look |
 | CNAM-II-10, small changes in the shade | new, barely | tie | kept, still 2.5 |
+| A47963, Diamond pavilion | new | new | kept, 3 to 2.5 by the stricter rules |
 | A47963, Diamond pavilion (branch) | new | old | open: the branch lacks release 11's cure for the dotted shade, and that cost it the beauty |
 | A45486, Cour des Métiers (branch) | old | new | open: an invented hedge rings the fountain |
 
