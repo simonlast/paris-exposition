@@ -786,6 +786,38 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
 
+## A47247
+
+**Mill of the toy village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47247.webp" width="300" alt="Photograph A47247"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+2. The roofs are smooth pink clay with faceted edges. The photograph shows rough brown thatch with a ragged edge and a dark underside.
+3. Left of the mill the photograph has a long, weathered ochre wall with painted-looking trees above it and bulbous roofs. The scene has flat black and green cut-outs and a grey hut.
+4. The white walls of the mill and the house are one even grey; the photograph shows bright white plaster.
+5. The tall, dense trees behind the mill are missing, so the tower stands against empty sky.
+6. The house window is a flat checked print cut by white strips. The photograph has gathered checked curtains behind dark reveals.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 mill cap and sails | fail | fail | Grey tower, near-black ball for a cap |
+| 02 near lamp and lanterns | fail | fail | Thin humped arms and chunky lanterns |
+| 03 house door and red base | fail | fail | Curtain print cut by wall boards |
+| 04 far lamp and cypresses | fail | fail | Flat scalloped cut-outs reaching the ground |
+| 05 white fence and cut-out child | fail | fail | A giant striped column covers the fence |
+| 06 thatched roof and kiosk | fail | fail | Smooth pink clay instead of thatch |
+| 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
+
+**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+
 ## A45675S
 
 **Way in to the toy village** · matters 3 of 5

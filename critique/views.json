@@ -14043,5 +14043,81 @@
    }
   ],
   "pictures": []
+ },
+ "A47247": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.",
+     "The roofs are smooth pink clay with faceted edges. The photograph shows rough brown thatch with a ragged edge and a dark underside.",
+     "Left of the mill the photograph has a long, weathered ochre wall with painted-looking trees above it and bulbous roofs. The scene has flat black and green cut-outs and a grey hut.",
+     "The white walls of the mill and the house are one even grey; the photograph shows bright white plaster.",
+     "The tall, dense trees behind the mill are missing, so the tower stands against empty sky.",
+     "The house window is a flat checked print cut by white strips. The photograph has gathered checked curtains behind dark reveals."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 mill cap and sails",
+      "real": false,
+      "true": false,
+      "worst": "Grey tower, near-black ball for a cap"
+     },
+     {
+      "name": "02 near lamp and lanterns",
+      "real": false,
+      "true": false,
+      "worst": "Thin humped arms and chunky lanterns"
+     },
+     {
+      "name": "03 house door and red base",
+      "real": false,
+      "true": false,
+      "worst": "Curtain print cut by wall boards"
+     },
+     {
+      "name": "04 far lamp and cypresses",
+      "real": false,
+      "true": false,
+      "worst": "Flat scalloped cut-outs reaching the ground"
+     },
+     {
+      "name": "05 white fence and cut-out child",
+      "real": false,
+      "true": false,
+      "worst": "A giant striped column covers the fence"
+     },
+     {
+      "name": "06 thatched roof and kiosk",
+      "real": false,
+      "true": false,
+      "worst": "Smooth pink clay instead of thatch"
+     },
+     {
+      "name": "07 lamp foot bin and gravel",
+      "real": false,
+      "true": false,
+      "worst": "Straight drum with bent spikes for a bin"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
