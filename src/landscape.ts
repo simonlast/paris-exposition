@@ -2,6 +2,7 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { oldTree } from './outer/oldTree.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
@@ -574,6 +575,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark) => {
     const plant = standards(scene, bark)
+    oldTree(scene, bark)
     britishPlanting(plant)
     quayShrubs(scene, material)
     plant(

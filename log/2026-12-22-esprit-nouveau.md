@@ -16,7 +16,14 @@
 - The corner trees are taller and narrower, so their first limbs start above the window, as in the photographs.
 - L'ACTIVITE, CH-E JEANNERET and L'IMMEUBLE-VILLAS have their marks.
 
+- A fresh critic at walking distance (grade 3.5) led to: a black void under the wall, the name board carried across the post, the aslant back wall of the service porch, finer upper window bars, darker glass, softer curtains, five cement risers, a narrow thuja and full laurels by the steps.
+- The walk east of the house is 5 m wide, with three folding chairs, read from the garden view.
+- The old tree is real wood in the bark of the other trees (`src/outer/oldTree.ts`). Its crown starts above the roof, so the flared foot of the grown tree does not show.
+
 ## Did not work
+
+- Small bushes to hide the joint between trunk and crown. They read as pompoms.
+- More fine detail in the mirrored leaves of the great window. It turned into camouflage. Large soft masses in dark glass look right.
 
 - Placing a trunk from foliage alone. Check it from every place a visitor stands, not only from the photograph's spot.
 
@@ -25,6 +32,8 @@
 - A tree 1.8 m from the wall grew into the living room. Leaning it away and turning it cleared all but two twigs.
 
 ## Open
+
+- Photographs disagree on the curtains. II-65 has the right one swept back, two others have all of them closed round a tent-shaped gap. We follow II-65, the view that visitors compare.
 
 - The statue by Lipchitz on its plinth, by the statues thread.
 - The still life by Le Corbusier. Its frame hangs empty because his work is still protected.

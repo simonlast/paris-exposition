@@ -53,8 +53,8 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
            float far=length(fwidth(at));
            float mass=drift(at*.42)*.6+drift(at*1.1+3.)*.4;
            float fine=mix(drift(at*vec2(5.,6.5))*.6+drift(at*13.+5.)*.4,.5,smoothstep(.06,.3,far));
-           float crown=smoothstep(3.,7.,at.y)*.42+mass*.5+(fine-.5)*.5;
-           float leaf=smoothstep(.45,.53,crown);
+           float crown=smoothstep(2.,6.,at.y)*.5+mass*.62+(fine-.5)*.42;
+           float leaf=smoothstep(.4,.62,crown);
            float bole=0.;
            for(int i=0;i<4;i++){
              float x=-175.+7.3*float(i)+1.7*sin(float(i)*2.6)+.05*at.y+.12*sin(at.y*1.3+float(i));
@@ -64,9 +64,9 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
            float hedge=1.-smoothstep(.4,.8,at.y-1.3*drift(vec2(at.x*.5,2.)));
            float lit=leaf*smoothstep(.5,.85,fine)*drift(at*.8+11.);
            float open=(1.-leaf)*(1.-bole)*(1.-hedge)*smoothstep(1.,5.,at.y+2.*mass);
-           vec3 green=vec3(.012,.018,.007)+vec3(.085,.11,.042)*lit;
-           totalSpecular=mix(green,min(totalSpecular*2.6+.05,vec3(.75)),open);
-           diffuseColor.a=mix(.12,.8,smoothstep(3.7,4.3,vSheet.y));
+           vec3 green=vec3(.016,.02,.013)+vec3(.045,.056,.026)*lit;
+           totalSpecular=mix(green,min(vec3(dot(totalSpecular,vec3(.3,.5,.2)))*vec3(2.5,2.6,2.65)+.05,vec3(.75)),open);
+           diffuseColor.a=mix(.12,.9,smoothstep(3.7,4.3,vSheet.y));
          }else diffuseColor.a=.05;
          totalDiffuse=diffuseColor.rgb;
        }
