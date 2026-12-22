@@ -2373,59 +2373,6 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
-## A47175S
-
-**Foreign gallery · Dutch entrance** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47175S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47175S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47175S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47175S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47175S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 62 | 62 | 55 | 57 | 52 | 55 |  |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Gate and fence: the photograph has bright white posts with carved flower panels, smooth round finials with a zigzag band, and side panels facing the viewer. The scene has dull grey posts with blank panels, coarse angular finials and fences that run back towards the building.
-2. Reliefs beside the door: the photograph shows pale sand-coloured panels with finely carved, draped figures. The scene has strong orange panels with crude, smooth bodies and leaf-like lumps.
-3. Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
-2. The two red reliefs are bright orange boards with faceless dummies and floating ovals. The plate has fine low relief of draped figures in profile under thin branches, in soft pale terracotta.
-3. The door: a black slab, blank grey panels and a plain grid. The plate has scrolled ironwork, patterned lower panels, a border of small panes round a large one, lettered plaques, and a winged sculpture on a pedestal in a lit room.
-4. The painting has the right composition, but muddy, embossed bodies, cut or missing faces, broken garments and a see-through woman at the peak. Its sky is much bluer than in this plate and in A46154.
-5. The hedge at the right is missing and the one at the left is a black box with leaf shards; the plate has loose, twiggy shrubs with visible stems. A brown block and a column with a dark statue fill the left edge.
-6. Above the gable the plate has a curved balcony with a dense grille and hanging plants; ours is a straight pergola with spikes.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Painted couple at the peak | fail | fail | A blue smear covers the woman, as if the sky shows through her |
-| Left side of the painting | fail | fail | A blank wedge for a face, and embossed bodies like wet clay |
-| Right side of the painting | fail | fail | A dark skirt that ends in the air, and a head half eaten by the drape |
-| Door and its glass | fail | fail | A flat black rectangle in place of a lit room with a winged sculpture |
-| Red reliefs | fail | fail | A heap of smooth ovals on an orange board |
-| Carved piers and lattice | fail | fail | Blank panels where the plate is densely carved |
-| Hedge and stone jar | fail | fail | A black box with leaves stuck on, beside a faceted drum |
-| Door, a few steps away | fail |  | Bars that stop in mid-air above an empty strip |
-| Carved piers, a few steps away | fail |  | Moving stripes on the sunlit faces, and lattice bars that hang above the paving |
-
-**ac947cf5, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. The clay reliefs beside the door read as creased paper: black gashes in smooth tan, with no face, hand or fold. The plate shows a robed bowed figure, branches and a row of knobs. The new one is truer in colour but harder to read than the old one.
-2. The carved panels in the gate piers are smooth round pebbles with gaps, and the jars are banded and faceted. The plate has a shallow, tightly packed carving and smooth domes with a crisp zigzag.
-3. The gate and its lattice are an even dull grey; in the plate they are nearly white painted wood.
-4. The large winged sculpture on its pedestal inside the open door is missing and the room is bare.
-5. The ironwork over the door is loose repeated C shapes that do not join, and the round lower medallions and the pale band behind the glass are missing.
-6. The canopy is a plain jointed block; the plate shows a softly scalloped edge. The old version hinted at it.
-7. The wall is smooth and blank. The plate has strong streaks and stains along the gable, and the painting sits in a recess with a shadow line.
-8. The plate has a broad, curved, planted balcony between the towers; we have a straight dark rail with spikes. The overhanging roof at the right is too small and low.
-
-**Next:** The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
-
 ## CNAM-II-74
 
 **Copenhagen porcelain · Both pavilions** · matters 3 of 5
@@ -2810,6 +2757,71 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 5. Curtain folds too blue and bold; thick black window frames
 
 **Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
+
+## A47175S
+
+**Foreign gallery · Dutch entrance** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47175S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47175S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47175S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47175S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47175S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 62 | 62 | 55 | 57 | 52 | 55 |  |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Gate and fence: the photograph has bright white posts with carved flower panels, smooth round finials with a zigzag band, and side panels facing the viewer. The scene has dull grey posts with blank panels, coarse angular finials and fences that run back towards the building.
+2. Reliefs beside the door: the photograph shows pale sand-coloured panels with finely carved, draped figures. The scene has strong orange panels with crude, smooth bodies and leaf-like lumps.
+3. Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
+2. The two red reliefs are bright orange boards with faceless dummies and floating ovals. The plate has fine low relief of draped figures in profile under thin branches, in soft pale terracotta.
+3. The door: a black slab, blank grey panels and a plain grid. The plate has scrolled ironwork, patterned lower panels, a border of small panes round a large one, lettered plaques, and a winged sculpture on a pedestal in a lit room.
+4. The painting has the right composition, but muddy, embossed bodies, cut or missing faces, broken garments and a see-through woman at the peak. Its sky is much bluer than in this plate and in A46154.
+5. The hedge at the right is missing and the one at the left is a black box with leaf shards; the plate has loose, twiggy shrubs with visible stems. A brown block and a column with a dark statue fill the left edge.
+6. Above the gable the plate has a curved balcony with a dense grille and hanging plants; ours is a straight pergola with spikes.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted couple at the peak | fail | fail | A blue smear covers the woman, as if the sky shows through her |
+| Left side of the painting | fail | fail | A blank wedge for a face, and embossed bodies like wet clay |
+| Right side of the painting | fail | fail | A dark skirt that ends in the air, and a head half eaten by the drape |
+| Door and its glass | fail | fail | A flat black rectangle in place of a lit room with a winged sculpture |
+| Red reliefs | fail | fail | A heap of smooth ovals on an orange board |
+| Carved piers and lattice | fail | fail | Blank panels where the plate is densely carved |
+| Hedge and stone jar | fail | fail | A black box with leaves stuck on, beside a faceted drum |
+| Door, a few steps away | fail |  | Bars that stop in mid-air above an empty strip |
+| Carved piers, a few steps away | fail |  | Moving stripes on the sunlit faces, and lattice bars that hang above the paving |
+
+**ac947cf5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The clay reliefs beside the door read as creased paper: black gashes in smooth tan, with no face, hand or fold. The plate shows a robed bowed figure, branches and a row of knobs. The new one is truer in colour but harder to read than the old one.
+2. The carved panels in the gate piers are smooth round pebbles with gaps, and the jars are banded and faceted. The plate has a shallow, tightly packed carving and smooth domes with a crisp zigzag.
+3. The gate and its lattice are an even dull grey; in the plate they are nearly white painted wood.
+4. The large winged sculpture on its pedestal inside the open door is missing and the room is bare.
+5. The ironwork over the door is loose repeated C shapes that do not join, and the round lower medallions and the pale band behind the glass are missing.
+6. The canopy is a plain jointed block; the plate shows a softly scalloped edge. The old version hinted at it.
+7. The wall is smooth and blank. The plate has strong streaks and stains along the gable, and the painting sits in a recess with a shadow line.
+8. The plate has a broad, curved, planted balcony between the towers; we have a straight dark rail with spikes. The overhanging roof at the right is too small and low.
+
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1.5
+
+1. The two red reliefs are melted, with torn black slits and bands of shadow across them; they need readable figures
+2. The hedge at the front left is gone and shows a dark trough and a blank kiosk, the hedge at the right is thin and thorny, and the clipped tree at the left is hidden
+3. The carved panels of the gate piers are soft cobbles instead of crisp, shallow carving
+4. Dashed white lines run across the door and the room behind, and the crescents of the ironwork are stamped
+5. The large sculpture in the doorway and the notices on the door glass are missing
+6. The carving on the canopy is a smear, and a thin double line runs round the painting
+7. Two pots of geraniums beside the door are not in the photograph
+
+**Next:** The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
 
 ## A45561S
 

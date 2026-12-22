@@ -13302,6 +13302,31 @@
      "The plate has a broad, curved, planted balcony between the towers; we have a straight dark rail with spikes. The overhanging roof at the right is too small and low."
     ],
     "holds": "The gate now faces the viewer with domed jars, carved panels and planting behind; the door stands open with PAYS BAS beside it; and the painting is the right work."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The two red reliefs are melted, with torn black slits and bands of shadow across them; they need readable figures",
+     "The hedge at the front left is gone and shows a dark trough and a blank kiosk, the hedge at the right is thin and thorny, and the clipped tree at the left is hidden",
+     "The carved panels of the gate piers are soft cobbles instead of crisp, shallow carving",
+     "Dashed white lines run across the door and the room behind, and the crescents of the ironwork are stamped",
+     "The large sculpture in the doorway and the notices on the door glass are missing",
+     "The carving on the canopy is a smear, and a thin double line runs round the painting",
+     "Two pots of geraniums beside the door are not in the photograph"
+    ],
+    "holds": "The great painting is convincing; the dark pierced ironwork, streaked gable, planted balcony and sunlit gate follow the photograph"
    }
   ],
   "pictures": [
