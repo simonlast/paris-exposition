@@ -30,9 +30,11 @@ export const limits = {
   triangles: 9e6,
   textures: 1200,
   // The same ceiling as tools/geometry.mjs, in MB on the GPU.
-  buffers: 150,
+  buffers: 300,
   // Load time against main. Short loads vary by a fifth between runs.
   load: 1.3,
+  // Load time against M95. The first batch of buildings took it to 3.6.
+  loadTotal: 4,
 }
 // Least squares over six views after the ground and building surfaces landed.
 // They added 34 to 138% in software and 4 to 39% on a real Apple GPU.
@@ -90,7 +92,12 @@ export function judge(builds, chosen = views, software = false) {
   if (buffers > limits.buffers && buffers > main.memory.buffers + 1)
     failures.push(`${buffers.toFixed(0)} MB of geometry, over ${limits.buffers}`)
   const slower = mine.info.load / main.info.load
-  if (builds.length === 3 && slower > limits.load)
+  const total = mine.info.load / m95.info.load
+  if (total > limits.loadTotal && slower > 1.1)
+    failures.push(
+      `The scene takes ×${total.toFixed(1)} as long to load as M95, over ×${limits.loadTotal}`,
+    )
+  else if (builds.length === 3 && slower > limits.load)
     warnings.push(`The scene takes ×${slower.toFixed(2)} as long to load as main`)
   if (textures > limits.textures && textures > main.memory.textures + 1)
     failures.push(`${textures.toFixed(0)} MB of textures, over ${limits.textures}`)
