@@ -306,6 +306,38 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
 
+## A45684S
+
+**Poland · Painted hall, July and August** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · light 3 · beauty 2.5
+
+1. The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
+2. The light is an even gloom. The photograph has broken, leaf-dappled sun on the left panels, the bench and the floor.
+3. The beam is smooth blue-grey boards and the beams meet in a bare mitre. The photograph has near-black rough timber with one bright fillet, a square block above the right post, a lamp and a small hanging fitting.
+4. The foreground floor is a blurred blue-grey sheet where the inlay stops dead. It needs a real surface and sharp shadows.
+5. The right post stands too far right of the painting and opens a bright blue bay with a second bench; in 1925 it was in deep shade.
+6. The painting is smeared close up: the rider's face, the straw and the reclining nudes, with specks of the plate and a grey film copied in as paint.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 harvest painting | fail | fail | Rider and wreath in flat grey-white and lemon patches; plate specks painted in |
+| 02 hat and sheaf | fail | fail | The face is a brown smear |
+| 03 flower panels | fail | fail | Blank maroon wall where the glazed door and leaf bands stood |
+| 04 carved bench | fail | fail | One drab khaki with printed-looking grain |
+| 05 notched posts | fail | fail | Lower two thirds sink into flat brown-black |
+| 06 beam and ceiling | fail | fail | Smooth grey boards instead of rough dark timber |
+| 07 floor | fail | fail | Blurred sheet in the foreground, no sharp shadows |
+
+**Next:** The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
+
 ## CNAM-II-23
 
 **Porte de la Concorde · Statue of welcome** · matters 3 of 5
@@ -592,12 +624,3 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 |---|---|
 | <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 34 |
-
-## A45684S
-
-**Poland · Painted hall, July and August** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 36 |

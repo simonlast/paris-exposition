@@ -13191,9 +13191,76 @@
  "A45684S": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.",
+     "The light is an even gloom. The photograph has broken, leaf-dappled sun on the left panels, the bench and the floor.",
+     "The beam is smooth blue-grey boards and the beams meet in a bare mitre. The photograph has near-black rough timber with one bright fillet, a square block above the right post, a lamp and a small hanging fitting.",
+     "The foreground floor is a blurred blue-grey sheet where the inlay stops dead. It needs a real surface and sharp shadows.",
+     "The right post stands too far right of the painting and opens a bright blue bay with a second bench; in 1925 it was in deep shade.",
+     "The painting is smeared close up: the rider's face, the straw and the reclining nudes, with specks of the plate and a grey film copied in as paint."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 harvest painting",
+      "real": false,
+      "true": false,
+      "worst": "Rider and wreath in flat grey-white and lemon patches; plate specks painted in"
+     },
+     {
+      "name": "02 hat and sheaf",
+      "real": false,
+      "true": false,
+      "worst": "The face is a brown smear"
+     },
+     {
+      "name": "03 flower panels",
+      "real": false,
+      "true": false,
+      "worst": "Blank maroon wall where the glazed door and leaf bands stood"
+     },
+     {
+      "name": "04 carved bench",
+      "real": false,
+      "true": false,
+      "worst": "One drab khaki with printed-looking grain"
+     },
+     {
+      "name": "05 notched posts",
+      "real": false,
+      "true": false,
+      "worst": "Lower two thirds sink into flat brown-black"
+     },
+     {
+      "name": "06 beam and ceiling",
+      "real": false,
+      "true": false,
+      "worst": "Smooth grey boards instead of rough dark timber"
+     },
+     {
+      "name": "07 floor",
+      "real": false,
+      "true": false,
+      "worst": "Blurred sheet in the foreground, no sharp shadows"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
