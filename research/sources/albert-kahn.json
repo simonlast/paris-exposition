@@ -5348,6 +5348,10 @@
   "supports": [
    "49",
    "50"
+  ],
+  "files": [
+   "sculpture/arcade-fruit-normal.webp",
+   "sculpture/arcade-fruit-shade.webp"
   ]
  },
  "A47100": {
