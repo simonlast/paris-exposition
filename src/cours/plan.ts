@@ -20,7 +20,7 @@ export const czechSite = {
   prow: 15.9,
   fountain: { x: 0.27, z: 14.9 },
   lawn: 4.7,
-  kiosk: { x: -5.1, z: 4.4 },
+  kiosk: { x: -4.9, z: 4.4 },
 }
 
 const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
@@ -134,7 +134,7 @@ function czech(x: number, z: number, pad: number) {
   return (
     Math.abs(a) + Math.abs(b) < 2.15 + 1.4 * pad ||
     box(x, z, k.x - 1, k.x + 1, k.z - 1, k.z + 1, pad) ||
-    Math.hypot(x - k.x - 1.05, z - k.z - 2.9) < 0.75 + pad
+    Math.hypot(x - k.x - 0.85, z - k.z - 2.9) < 0.75 + pad
   )
 }
 function gate(x: number, z: number, pad: number) {

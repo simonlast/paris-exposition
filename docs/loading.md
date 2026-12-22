@@ -15,6 +15,8 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
+- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
@@ -24,6 +26,6 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 
 ## Judging it
 
-- Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch.
+- Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
 - To share a new release, link it as `?v=<commit>`. Older cached copies may last a few hours.

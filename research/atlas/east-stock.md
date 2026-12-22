@@ -48,6 +48,8 @@ The stepped stands use a 352 mm pitch, with **7, 5, 3, 1** intervals between upr
 
 ## 5 · Fourrures Weil
 
+Rebuilt on 22 December 2026 from a larger scan. See [storefronts](../storefronts.md#fourrures-weil). The notes below describe the earlier trial.
+
 [Plate X](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0085) names Dulong and Crémier, a varnished wood frontage and Siégel & Stockmann mannequins. The [1272 × 937 sheet](https://cnum.cnam.fr/GIFS/4XAE94.11/0085.P.10.1272.937.gif) shows the case between the end flutes at x344–914, with outer lights from approximately x364–534 and x686–885. The leaf at x540–670 stands behind both bows. Fit the broad outline to the 2.944 m clear architectural opening, on the north face of the long east row at z −47.25. Local right in the photograph points west. The single oblique view admits more than one depth. The trial uses quarter ellipses of radii 879 and 757 mm terminating against the pale inner stiles. The outer sill and crown meet the same section as the glass. Three pale plaques, fine door bars and a short left handle are separate pieces. The running motifs preserve direction and approximate area. Species and engraved details are unresolved.
 
 The WEIL letters have stepped edges. The projecting right sign at x908–1032, y166–273 supports FOURRURES WEIL along the upper edge. Repetition on the reverse and opposite bracket is an assumption. No street address has been inferred. The left figure has a short dark cape, pale hem and hat above a low stand, with a small checked field beside it. The higher right figure has a darker mantle, visibly parted feet and an exposed hand. The identity and support of the checked textile, pleating, mannequin poses and exact colours remain provisional.

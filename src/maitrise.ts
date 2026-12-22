@@ -3,7 +3,8 @@ import { Shape, Vector2, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute
 import { box, backedPane, beam, relief, drum, group, both } from './kit.ts'
 import { climber, hedge, ledge, parapet } from './gardens.ts'
 import { turned } from './turned.ts'
-import { script } from './clichySigns.ts'
+import { inscribe } from './signs/relief.ts'
+import { caseTitle, endTitle, porchTitle } from './signs/lafayette.ts'
 import { frontGlass } from './maitriseGlass.ts'
 import { foyer, mainFlight, sideCentre, sideToe, sideRun, porch, glassX } from './maitriseSites.ts'
 
@@ -15,25 +16,9 @@ const marble = 0xe8e1cf,
   glass = 0x555565,
   brass = 0xbe9852
 function title(kind: 'main' | 'case' | 'end', y: number, z: number) {
-  relief(
-    'lafayette-' + kind,
-    () => {
-      const { text, geometry } = script()
-      if (kind === 'main') text('AUX  GALERIES  LAFAYETTE', 0, 6.018, 0.195, 0.021)
-      else if (kind === 'end') {
-        text('AUX  GALERIES  LAFAYETTE', 0, 6.053, 0.21, 0.022)
-        text('LA MAITRISE', -0.329, 1.932, 0.198, 0.019)
-      } else text('LA MAITRISE', 0, 1.352, 0.089, 0.013)
-      return geometry()
-    },
-    0,
-    y,
-    z,
-    1,
-    1,
-    1,
-    grille,
-  )
+  if (kind === 'case') return inscribe('lafayette-case', () => ({ forms: caseTitle(), depth: 0.012 }), 0, y, z, grille)
+  // Cut into the wall. See signs/lafayette.ts.
+  inscribe('lafayette-' + kind, kind === 'main' ? porchTitle : endTitle, 0, y, z)
 }
 type Pair = [number, number]
 function plan(shape: Pair[]) {
@@ -182,7 +167,7 @@ function side() {
     marble,
   )
   scales(7.621, 5.194, 0.002)
-  title('main', 4.123, 0.003)
+  title('main', 4.141, 0.002)
 }
 function returns() {
   for (const s of both)
@@ -223,7 +208,7 @@ function returns() {
   for (const s of both) {
     group(7.075, 0, s * 7.075, -90 + s * 45, () => {
       box(0, 0, -0.808, 8.275, 5.629, 1.616, stucco)
-      title('end', 5.218, 0.006)
+      title('end', 5.218, 0)
       if (s === 1) screen(2.958, 1.48, 2.393)
       else {
         backedPane(0, 1.063, 0.022, 1.374, 2.315, 0.053, 0x9d998c)

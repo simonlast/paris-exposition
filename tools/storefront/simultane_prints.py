@@ -204,7 +204,7 @@ place('silk', silk(), 764, 1250, warp=0.08)
 def meander():
     """The scarf over the handbag. White contour, dark core and curling returns."""
     w, h = 480, 480
-    poly, done, d = sheet(w, h, (206, 150, 84))
+    poly, done, d = sheet(w, h, (222, 206, 172))
     t = np.linspace(-0.4, 7.2, 220)
     for q in range(-1, 5):
         x0 = 30 + q * 118
@@ -352,13 +352,13 @@ def fur(c, w=254, h=250):
     return im.resize((w, h), Image.LANCZOS)
 
 
-place('fur', fur((158, 110, 76)), 1676, 1636, grain=False)
+place('fur', fur((112, 82, 62)), 1676, 1636, grain=False)
 swatches = {
     'leather': hide((72, 40, 30)),
     'hide': hide((38, 34, 40)),
     'morocco': hide((128, 40, 34)),
     'calf': hide((166, 116, 70)),
-    'wool': cloth(Image.new('RGB', (126, 126), (146, 78, 60)), 0.16, 0.1),
+    'wool': cloth(Image.new('RGB', (126, 126), (84, 58, 54)), 0.16, 0.1),
     'felt': cloth(Image.new('RGB', (126, 126), (54, 70, 62)), 0.14, 0.08),
     'crepe': cloth(Image.new('RGB', (126, 126), (228, 216, 188)), 0.05, 0.04),
     'paint': hide((232, 226, 210), amount=0.02),

@@ -43,6 +43,10 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
       const place = photoOrbs(() => {})
       const orbs = new Map(buttons.splice(0).map((b) => [b.dataset.photo, b]))
       const lost = comparisonViews.filter((m) => {
+        if (m.orb === false) {
+          assert.ok(!orbs.has(m.id), m.id + ' stays out of the scene')
+          return false
+        }
         const y = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
         const back = (yaw) => [m.x - Math.sin(yaw * rad) * 2.5, m.z + Math.cos(yaw * rad) * 2.5]
         // Indoors a wall can stand between the photograph and one of these spots.

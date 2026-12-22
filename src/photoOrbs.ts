@@ -103,15 +103,17 @@ export function photoOrbs(open: (m: Match) => void) {
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
   layer.setAttribute('aria-label', 'Historical camera positions')
-  const orbs = comparisonViews.map((m) =>
-    marker(
-      m.id,
-      m.name,
-      new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
-      photoPath(m),
-      () => open(m),
-    ),
-  )
+  const orbs = comparisonViews
+    .filter((m) => m.orb !== false)
+    .map((m) =>
+      marker(
+        m.id,
+        m.name,
+        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        photoPath(m),
+        () => open(m),
+      ),
+    )
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()
@@ -177,12 +179,15 @@ export function photoOrbs(open: (m: Match) => void) {
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
       // A ball of 26 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(13, Math.min((0.26 * focal) / distance, 38))
+      const across = Math.max(17, Math.min((0.26 * focal) / distance, 38))
       button.style.setProperty('--size', (across / 40).toFixed(3))
-      // Solid at any distance. It fades only on arrival and at the end of its reach.
+      // The glass itself is faint. It fades further only on arrival and at the
+      // end of its reach.
       button.style.setProperty(
         '--light',
-        Math.max(0.12, Math.min(1, (distance - 0.7) / 1.3, ((reach - distance) / reach) * 6)).toFixed(3),
+        Math.max(0.12, Math.min(0.85, (distance - 0.7) / 1.3, ((reach - distance) / reach) * 6)).toFixed(
+          3,
+        ),
       )
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))

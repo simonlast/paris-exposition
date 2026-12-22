@@ -39,6 +39,12 @@ const painted = {
   'paris-streets': [0.27, 0.26, 0.23],
   'paris-trees': [0.05, 0.065, 0.025],
   bedding: [0.05, 0.075, 0.025],
+  // Mean of the old and young leaves in treeCrown.ts, with their pale ribs.
+  'tree-leaf': [0.068, 0.099, 0.042],
+  'cours-leaf': [0.06, 0.09, 0.035],
+  'cours-lawn': [0.06, 0.085, 0.03],
+  'italy-brick': [0.42, 0.26, 0.18],
+  'loose-gravel': [0.36, 0.32, 0.26],
   'paris-hills': [0.1, 0.11, 0.07],
   monument: [0.38, 0.35, 0.29],
   horizon: [0.3, 0.28, 0.24],
@@ -65,6 +71,10 @@ export async function exportScene() {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     if (!m.castShadow && !m.receiveShadow) return
+    // Crowns come once, as the leaves that cast shadows. The coarse copy for
+    // mirrors would thicken them, and close leaves are placed by the shader.
+    const key = mat.customProgramCacheKey()
+    if (key === 'tree-leaf-pull' || (key === 'tree-leaf' && !m.castShadow)) return
     meshes.push([m, mat])
   })
   let total = 0
@@ -77,6 +87,7 @@ export async function exportScene() {
   const leaves = new Uint8Array(total)
   let k = 0
   let white = 0
+  const unread = new Map()
   let seed = 1
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const local = new T.Matrix4(),
@@ -121,7 +132,11 @@ export async function exportScene() {
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
         leaves[k] = Number(mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2)
         // White means a material whose colour the bake could not read.
-        if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) white++
+        if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
+          white++
+          const name = `${mat.name}|${mat.customProgramCacheKey().slice(0, 90)}|${mat.color.getHexString()}|${m.name}`
+          unread.set(name, (unread.get(name) ?? 0) + 1)
+        }
         k++
       }
     }
@@ -132,5 +147,5 @@ export async function exportScene() {
     leaves: leaves.subarray(0, k),
   }
   const { sun } = parisLight('walk')
-  return { triangles: k, white, leaves: leaves.reduce((a, b) => a + b, 0), sun: sun.toArray() }
+  return { triangles: k, white, unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)), leaves: leaves.reduce((a, b) => a + b, 0), sun: sun.toArray() }
 }

@@ -5,16 +5,8 @@ import { groundHeight, rad, type View } from '../model.ts'
 // 20 m leaves 28 of 151 programs for later, one of which the bridge view needs.
 const around = 20
 
-// Compile every surface, those of the opening view first. The promise settles
-// when they can be drawn. The others finish behind the first frames, so a
-// visitor who turns at once may wait for one, but nobody waits for them all.
-export function prepareSurfaces(
-  renderer: T.WebGLRenderer,
-  scene: T.Scene,
-  camera: T.Camera,
-  opening?: View,
-) {
-  if (!opening) return renderer.compileAsync(scene, camera)
+// Split the scene into what the opening view needs and what can wait.
+function sort(scene: T.Scene, opening: View) {
   const eye = new T.PerspectiveCamera(80, 2.4, 0.1, 5000)
   eye.position.set(opening.x, opening.y + groundHeight(opening.x, opening.z), opening.z)
   eye.rotation.set(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')
@@ -45,16 +37,48 @@ export function prepareSurfaces(
     const seen = frustum.intersectsSphere(bounds) || bounds.distanceToPoint(eye.position) < around
     ;(seen ? near : far).push(o)
   })
-  // The renderer only walks what it is given. Lights still come from the scene.
-  const list = (objects: T.Object3D[]) => {
-    const group = new T.Group()
-    group.traverse = (visit) => objects.forEach(visit)
-    group.traverseVisible = () => {}
-    return renderer.compileAsync(group, camera, scene)
+  return { near, far }
+}
+
+// The renderer only walks what it is given. Lights still come from the scene.
+function compile(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  objects: readonly T.Object3D[],
+) {
+  const group = new T.Group()
+  group.traverse = (visit) => objects.forEach(visit)
+  group.traverseVisible = () => {}
+  return renderer.compileAsync(group, camera, scene)
+}
+
+// Compile the surfaces of the opening view. The promise settles when they can
+// be drawn, with a function that compiles the others. Call that after the first
+// frame: the driver works through its queue in order, and the first frame would
+// wait for programs it does not draw. A visitor who turns at once may wait for
+// one of them, but nobody waits for them all.
+export async function prepareSurfaces(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  opening?: View,
+) {
+  if (!opening) {
+    await renderer.compileAsync(scene, camera)
+    return () => {}
   }
-  const ready = list(near)
-  void list(far).then(() => settle(renderer))
-  return ready
+  // A program also depends on the kind of target it draws to.
+  const target = renderer.getRenderTarget()
+  const { near, far } = sort(scene, opening)
+  await compile(renderer, scene, camera, near)
+  return () => {
+    const bound = renderer.getRenderTarget()
+    renderer.setRenderTarget(target)
+    const rest = compile(renderer, scene, camera, far)
+    renderer.setRenderTarget(bound)
+    void rest.then(() => settle(renderer))
+  }
 }
 
 // Linking is not the end. The first uniform lookup checks the driver's log and

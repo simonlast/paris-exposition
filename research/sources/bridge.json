@@ -175,6 +175,9 @@
  "CNAM-XI-10": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/weil.webp"
   ]
  },
  "CNAM-XI-12": {
@@ -191,6 +194,9 @@
  "CNAM-XI-17": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/enamel.webp"
   ]
  },
  "CNAM-XI-21": {

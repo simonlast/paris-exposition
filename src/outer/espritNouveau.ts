@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { geranium } from '../cours/sweden.ts'
+import { ironPot } from '../cours/sweden.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 
 // Le Corbusier and Pierre Jeanneret, read from four photographs of 1925 in the
@@ -728,10 +728,11 @@ function garden(f: Form) {
     0.028,
     6,
   )
-  // Plants on the edge of the hanging garden.
-  for (const x of [1.35, 1.8, 2.3]) geranium(f, x, cell.floor + 0.35, -0.55, 0.8)
+  // Pots on the edge of the hanging garden. coursBeds.ts plants them.
+  for (const x of hanging.across) ironPot(f, x, hanging.y, hanging.z)
 }
 
+export const hanging = { across: [1.35, 1.8, 2.3], y: cell.floor + 0.35, z: -0.55 }
 export function espritNouveau() {
   const f = new Form(112)
   front(f)
