@@ -494,6 +494,130 @@ function front(f: Form) {
     scales(f, n, 0.655, top + 0.04 + i * 0.555, -0.2 - i * 0.24, 0.575)
 }
 
+// The eagle over the court door, on a straw-coloured ground (A45678S). The wings
+// are slabs with round shoulders whose inner ends roll into a ball beside the
+// neck. Low folded scales cover wings and breast. The head bends to the right.
+function eagle(f: Form) {
+  f.use('plaster', 0xdcc594)
+  f.box(0, 3.66, 0.2, 2.05, 1.16, 0.03)
+  const at = (u: number, v: number): [number, number] => [2.02 * u, 3.68 + 1.12 * v]
+  const back = 0.2151,
+    thick = 0.05,
+    face = back + thick
+  f.use('plaster', bright)
+  const scale = (u: number, v: number, w: number, h: number, z: number) => {
+    const [x, y] = at(u, v)
+    const p = (a: number, c: number, e: number): XYZ => [x + a * w, y + c * h, z + e]
+    const top = p(0, 0.55, -0.002),
+      left = p(-0.5, 0.1, -0.002),
+      right = p(0.5, 0.1, -0.002),
+      low = p(0, -0.5, 0.002),
+      ridge = p(0, -0.12, 0.017)
+    for (const [a, b] of [
+      [top, left],
+      [left, low],
+      [low, right],
+      [right, top],
+    ])
+      f.tri(ridge, a, b)
+  }
+  const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number, n: number) =>
+    Array.from({ length: n + 1 }, (_, k) => {
+      const a = ((from + ((to - from) * k) / n) * Math.PI) / 180
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]
+    })
+  for (const s of [-1, 1]) {
+    // From the foot of the wing up its outer side, over the shoulder, into the
+    // roll, and down the inner side.
+    const wing = [
+      [0.4, 0.04],
+      [0.47, 0.17],
+      ...arc(0.29, 0.62, 0.18, 0.35, 0, 90, 10),
+      ...arc(0.215, 0.895, 0.075, 0.075, 70, 150, 4),
+      [0.135, 0.8],
+      [0.09, 0.74],
+      [0.09, 0.34],
+      [0.17, 0.2],
+      [0.13, 0.1],
+      [0.2, 0.05],
+      [0.26, 0.09],
+      [0.33, 0.03],
+    ]
+    f.slab(
+      wing.map(([u, v]) => at(s * u, v)),
+      back,
+      thick,
+    )
+    for (let i = 0; i < 8; i++) {
+      const u = 0.115 + i * 0.047
+      const top =
+        u > 0.29 ? 0.6 + 0.33 * Math.sqrt(1 - ((u - 0.29) / 0.185) ** 2) : u < 0.2 ? 0.74 : 0.86
+      const low = u > 0.4 ? 0.2 : u < 0.17 ? 0.33 : 0.12
+      const rows = Math.round((top - low) / 0.105)
+      for (let k = 0; k < rows; k++)
+        scale(s * u, low + ((k + 0.5) * (top - low)) / rows, 0.092, 0.142, face - 0.001)
+    }
+    // The roll: a turn and a half round a ball.
+    const [cx, cy] = at(s * 0.185, 0.865)
+    f.tube(
+      Array.from({ length: 19 }, (_, k): XYZ => {
+        const a = ((k / 18) * 500 + 60) * (Math.PI / 180),
+          r = 0.085 * (1 - 0.8 * (k / 18))
+        return [cx + s * r * Math.cos(a), cy + r * Math.sin(a), face - 0.012 + 0.02 * (k / 18)]
+      }),
+      (t) => 0.02 + 0.008 * t,
+      6,
+    )
+  }
+  // Breast and spread tail.
+  f.slab(
+    [
+      [-0.075, 0.82],
+      [0.06, 0.84],
+      [0.105, 0.72],
+      [0.105, 0.36],
+      [0.055, 0.24],
+      [0.1, 0.12],
+      [0.15, 0.02],
+      [-0.15, 0.02],
+      [-0.1, 0.12],
+      [-0.055, 0.24],
+      [-0.105, 0.36],
+      [-0.105, 0.72],
+    ].map(([u, v]) => at(u, v)),
+    back,
+    thick + 0.02,
+  )
+  for (let j = 0; j < 6; j++) {
+    const n = 4 - (j % 2)
+    for (let i = 0; i < n; i++)
+      scale((i - (n - 1) / 2) * 0.052, 0.36 + j * 0.078, 0.104, 0.13, face + 0.019)
+  }
+  for (let i = -2; i <= 2; i++) {
+    scale(i * 0.047, 0.09, 0.09, 0.15, face + 0.019)
+    if (Math.abs(i) < 2) scale(i * 0.036, 0.21, 0.07, 0.13, face + 0.019)
+  }
+  // Neck, brow and hooked beak.
+  f.slab(
+    [
+      [-0.07, 0.8],
+      [-0.085, 0.89],
+      [-0.055, 0.955],
+      [0.0, 0.985],
+      [0.06, 0.965],
+      [0.115, 0.975],
+      [0.14, 0.94],
+      [0.125, 0.885],
+      [0.105, 0.925],
+      [0.06, 0.915],
+      [0.045, 0.87],
+      [0.06, 0.8],
+    ].map(([u, v]) => at(u, v)),
+    back,
+    thick + 0.035,
+  )
+}
+
 function court(f: Form) {
   // Everything in this frame faces the open court, x to the viewer's right.
   f.at(0, 0, poland.court, 180, () => {
@@ -512,44 +636,8 @@ function court(f: Form) {
       f.box(0, floor, 0.2, 1.75, 2.85, 0.012)
       f.use('metal', 0xa3937a)
       for (const y of [0.55, 1.6, 2.7]) f.box(-0.84, y, 0.212, 0.06, 0.2, 0.03)
-      // The low eagle panel. Broad wings in small pyramidal facets.
-      // Crowned heads curl outwards above wings of overlapping feathers.
-      f.use('plaster', 0xe9ddbf)
-      f.box(0, 3.66, 0.2, 2.05, 1.16, 0.03)
-      const facet = (x: number, y: number, w: number, h: number, lift: number) => {
-        const p = (a: number, c: number, e: number): XYZ => [x + (a * w) / 2, y + (c * h) / 2, 0.216 + e]
-        for (const [a, c, d, e] of [
-          [-1, 0, 0, -1],
-          [0, -1, 1, 0],
-          [1, 0, 0, 1],
-          [0, 1, -1, 0],
-        ])
-          f.tri(p(a, c, 0), p(d, e, 0), p(0, 0, lift))
-      }
+      eagle(f)
       f.use('plaster', bright)
-      for (const s of [-1, 1]) {
-        for (let i = 0; i < 6; i++) {
-          const x = s * (0.36 + i * 0.105),
-            high = 4.66 - 0.012 * (i - 2.5) ** 2,
-            low = 3.78 + 0.05 * Math.abs(i - 3.5)
-          for (let j = 0; j < 4; j++)
-            facet(x, low + ((j + 0.5) * (high - low)) / 4, 0.108, ((high - low) / 4) * 1.25, 0.045)
-        }
-        f.tube(
-          [
-            [s * 0.05, 4.35, 0.23],
-            [s * 0.1, 4.62, 0.24],
-            [s * 0.24, 4.74, 0.24],
-            [s * 0.34, 4.66, 0.24],
-            [s * 0.28, 4.57, 0.24],
-          ],
-          0.035,
-          6,
-        )
-      }
-      for (let j = 0; j < 7; j++)
-        for (let i = 0; i < 4 - (j % 2); i++)
-          facet((i - (3 - (j % 2)) / 2) * 0.15, 3.76 + j * 0.095, 0.15, 0.19, 0.05)
       // Folded triangles under the coping, either side of the panel.
       for (const s of [-1, 1])
         for (let i = 0; i < 2; i++) {
