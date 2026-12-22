@@ -67,7 +67,7 @@ const districtRoutes = [
   ['dumas', '1,5.68,17.4,1.62,90,-4,0', 'd', 0],
   ['clichy', '0,38.4,183.5,1.62,0,3,0', 'w', 0],
   ['southSteps', '0,39,208.1,1.62,90,5,0', 'w', 0],
-  ['southArcade', '0,58.45,201,1.62,180,0,0', 'w', 0],
+  ['southArcade', '0,59.4,201,1.62,180,0,0', 'w', 0],
 ]
 const suites = { canopy: treeRoutes, cases: caseRoutes, banks: bankRoutes, district: districtRoutes }
 const selected = Object.entries(suites).find(

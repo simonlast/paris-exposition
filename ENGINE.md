@@ -397,10 +397,10 @@ A sharp ground-height cutoff in the mineral finish can run through low vertical 
 node research/pomone-risers.mjs
 node research/pomone-gate.mjs --rear
 node --test tests/garden.test.mjs tests/pomoneGlazing.test.mjs
-PYTHON=.venv/bin/python node tools/gardenProbe.mjs
+node tools/galerieChart.mjs
 ```
 
-The last command regenerates the eleven-view court reflection after the district shelter bake. Rebuild the shop probes and dining field afterwards.
+The last command redraws the gilded fascia of the Galerie des boutiques from the same traced pieces as its relief. Rebuild the shop probes and dining field after a district shelter bake.
 
 ## Small shadows and input latency · M86
 

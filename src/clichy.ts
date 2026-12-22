@@ -426,12 +426,6 @@ function steps() {
     box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
     box(x - 0.05, 0, z + l * 0.07, 0.34, 0.26, 0.34, edge)
   }
-  // Towards the river the steps run the full length of the platform.
-  const length = g.south - g.north
-  for (let i = 0; i < g.count; i++) {
-    const u = g.back + span - (i + 0.5) * g.tread
-    box(u, 0, (g.north + g.south) / 2, g.tread, (i + 1) * g.rise, length, plaster)
-  }
 }
 function arcade() {
   const g = gallery,
@@ -442,17 +436,6 @@ function arcade() {
     h = 3.238
   box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level, d, 0xd4cbb9)
   steps()
-  const wing = bows[0].x + width
-  for (const v of [g.north + 0.1, g.south - 0.1])
-    box(
-      (wing + g.back + g.tread * g.count) / 2,
-      0,
-      v,
-      g.back + g.tread * g.count - wing,
-      level + 0.42,
-      0.2,
-      plaster,
-    )
   // Continuous roof. A45571X gives the high east fascia, A45590 the opposing
   // device on a much shorter raised strip.
   box(center, h + 0.194, z, w + 0.35, 0.361, d, plaster)
