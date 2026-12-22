@@ -9655,6 +9655,30 @@
      "The doorway shows coloured panels and a chair; the photograph's is near black, over one low sill and a flat slab"
     ],
     "holds": "The dark trees are nearer the photograph, the walls no longer band in the sun and the interior is deeper and warmer"
+   },
+   {
+    "release": "release-27",
+    "by": "round 1 blind judge",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The block is still empty: Kuna's new marble stands where the pavilion was before it moved, about 15 m away. She belongs at x 203.187, z -113.268, 0.85 m up, at 0.945 of her size",
+     "The side gallery has a blank wall where the photograph has a dark panel with engraved plants",
+     "The marble of the block is pixelated with razor edges",
+     "The gilt pockets of the crown are saw-toothed with dark slits under it",
+     "The eagle has jagged outlines and soft swellings instead of crisp shallow carving",
+     "The doorway shows a bright mural and chair; the photograph's is near black, above one low step and a flat slab"
+    ],
+    "holds": "The court is calm and sunlit, with full trees and clean plaster"
    }
   ],
   "pictures": [

@@ -87,6 +87,17 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 1.5 · light 1.5 · be
 5. The eagle has stepped edges, a thick beak and strong gold; the photograph has crisp shallow carving
 6. The doorway shows coloured panels and a chair; the photograph's is near black, over one low sill and a flat slab
 
+**release 27, round 1 blind judge: 3.5 of 4 off, new version dropped**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
+
+1. The block is still empty: Kuna's new marble stands where the pavilion was before it moved, about 15 m away. She belongs at x 203.187, z -113.268, 0.85 m up, at 0.945 of her size
+2. The side gallery has a blank wall where the photograph has a dark panel with engraved plants
+3. The marble of the block is pixelated with razor edges
+4. The gilt pockets of the crown are saw-toothed with dark slits under it
+5. The eagle has jagged outlines and soft swellings instead of crisp shallow carving
+6. The doorway shows a bright mural and chair; the photograph's is near black, above one low step and a flat slab
+
 **Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45403
