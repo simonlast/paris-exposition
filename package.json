@@ -40,7 +40,6 @@
     "bench": "node tests/benchmark.mjs",
     "test:shops": "node tests/orbs.mjs",
     "test:orbs": "node tests/orbs.mjs",
-    "test:stale": "node tests/stale.mjs",
     "test:flicker": "node tests/flicker.mjs",
     "test:west": "node tests/westSweep.mjs",
     "test:shadow": "node tests/shadow-walk.mjs",
@@ -86,6 +85,7 @@
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "lucide": "^1.94.0",
+    "meshoptimizer": "^1.1.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
