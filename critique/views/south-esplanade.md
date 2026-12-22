@@ -815,6 +815,24 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · 
 
 **Next:** The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
 
+## A47981S
+
+**Collectionneur · Janniot group and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47981S.webp" width="300" alt="Photograph A47981S"> |  |
+| Outline score |  |
+
+**claude/project thread-mjz595, first look: 2 of 4 off**
+
+1. The children on the four arches are smooth stand-ins.
+2. The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.
+3. The hut with a flat roof between basin and trees is missing.
+4. The trees behind are a bright, even green. The plate has thin, dark, broken crowns.
+
+**Next:** The children on the arches, the pale medallion on the hall and the small hut behind the basin. The trees are brighter and rounder than on the plate.
+
 ## A46163S
 
 **Foreign gallery · Painted gable** · matters 3 of 5

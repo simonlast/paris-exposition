@@ -347,10 +347,17 @@ function drape(x: number, jamb: number, to: number, wide: number, out: number) {
     14,
     (u, v): V3 => {
       const tie = clamp((v - 0.34) / 0.66)
-      const w = v > 0.34 ? 0.1 + (wide - 0.1) * Math.pow(tie, 1.5) : 0.1 + 0.05 * Math.sin(((0.34 - v) / 0.34) * 1.6)
+      const w =
+        v > 0.34
+          ? 0.1 + (wide - 0.1) * Math.pow(tie, 1.5)
+          : 0.1 + 0.05 * Math.sin(((0.34 - v) / 0.34) * 1.6)
       return [x + 0.008 * Math.sin(u * 26) * out, 1.02 + 1.6 * v, jamb + to * w * u]
     },
-    (_x, _y, z) => c.setHex(0xdad9ce).multiplyScalar(0.86 + 0.14 * Math.sin((Math.abs(z - jamb) / wide) * 34)).getHex(),
+    (_x, _y, z) =>
+      c
+        .setHex(0xdad9ce)
+        .multiplyScalar(0.86 + 0.14 * Math.sin((Math.abs(z - jamb) / wide) * 34))
+        .getHex(),
     out * to > 0,
   )
 }
@@ -444,7 +451,13 @@ function walls() {
         face(z, 2.0, w, 0.04, 0.115, white)
         // Looped curtain, narrowing downwards on the outer jamb.
         parts.push(
-          drape(wx + q * 2.415, cz + s * (z + (z > 4.5 ? 1 : -1) * (w / 2 - 0.05)), (z > 4.5 ? -1 : 1) * s, w * 0.62, q),
+          drape(
+            wx + q * 2.415,
+            cz + s * (z + (z > 4.5 ? 1 : -1) * (w / 2 - 0.05)),
+            (z > 4.5 ? -1 : 1) * s,
+            w * 0.62,
+            q,
+          ),
         )
       }
     }
@@ -539,5 +552,11 @@ export function house() {
   ])
     planting('cone', x, 0, z, w, h, w)
   for (let x = -21.2; x < -18.6; x += 0.8)
-    heap('marigold', x, 347.6, 1.1, 1, { y: 0, tall: 1.3, step: 0.2, power: 2, colours: [0xd9803a, 0xe8c34a] })
+    heap('marigold', x, 347.6, 1.1, 1, {
+      y: 0,
+      tall: 1.3,
+      step: 0.2,
+      power: 2,
+      colours: [0xd9803a, 0xe8c34a],
+    })
 }
