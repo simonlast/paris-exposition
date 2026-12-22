@@ -65,7 +65,7 @@ Release 28's shapes. Six critics.
 | [belgian-walkers](belgian-walkers.webp) | 2 | 3: skirts full of ragged slits |
 | [court-elephant](court-elephant.webp) | 2 | 3: blotches run over the whole animal like smeared paint |
 | [court-elephant-tusks](court-elephant-tusks.webp) | 2 | 2: the ear is a small paddle apart from the head |
-| [court-garland](court-garland.webp) | 2 | 1: the shoulder of the raised arm is missing, head off to one side |
+| [court-garland](court-garland.webp) | 2.5 · passes | 14: the raised fist shows its fingers only close up |
 | [eglise-east](eglise-east.webp) | 2 | 14: the left face is a flat wedge |
 | [eglise-west](eglise-west.webp) | 2 | 16: eyes stretch into a band across the face |
 | [honour-trades](honour-trades.webp) | 2 | 15: raised arm without a hand, blank face |

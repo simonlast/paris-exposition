@@ -630,9 +630,7 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures
-    .filter((f) => f.ready)
-    .map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
     stuff: 'greystone',
@@ -726,8 +724,8 @@ function belgianFrieze(): Site[] {
 }
 
 // Marcel Wolfers' bronzes on the tower are about 25 pixels wide in the best
-// plate: draped figures close together. The robed pairs of the frieze stand in
-// for them, so all but their height and place is inferred.
+// plate: draped figures close together. Only their mass, height and place are
+// known, so they carry no face, hand or fold (tools/sculpture/mass.py).
 function towerGroups(): Site[] {
   const turn = -84.29 * (Math.PI / 180)
   const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
@@ -743,11 +741,11 @@ function towerGroups(): Site[] {
   })
   const [front, back] = [-34.45, -38.93]
   return [
-    at('mantle', -4.3, 24.65, front, -8, 2.05),
-    at('mantle', 4.3, 24.65, front, 24, 2.05),
-    at('walkers', -4.3, 24.65, back, 188, 2.05),
-    at('mantle', 4.3, 24.65, back, 172, 2.05),
-    at('mantle', -6.7, 25.4, -36.69, -90, 1.25),
-    at('walkers', 6.7, 25.4, -36.69, 90, 1.25),
+    at('mass-one', -4.3, 24.65, front, -8, 2.05),
+    at('mass-one', 4.3, 24.65, front, 24, 2.05),
+    at('mass-two', -4.3, 24.65, back, 188, 2.05),
+    at('mass-one', 4.3, 24.65, back, 172, 2.05),
+    at('mass-one', -6.7, 25.4, -36.69, -90, 1.25),
+    at('mass-two', 6.7, 25.4, -36.69, 90, 1.25),
   ]
 }
