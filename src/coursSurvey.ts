@@ -546,7 +546,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.2,
     fov: 33.5179,
     shift: 0,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Pier, porch, garden and the picture of La Rochelle',
   },
   {
@@ -563,7 +563,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.54,
     fov: 33.4027,
     shift: 0,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Peacock fountain, lawns and porch, in October',
   },
   {
@@ -580,7 +580,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.13,
     fov: 35.7000,
     shift: 0,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Pergola, fountain, oil jar and broken flags',
   },
   {
@@ -597,7 +597,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -1.3,
     fov: 33.4000,
     shift: 0,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Pillars with painted heads, urn and carved panel',
   },
   {
@@ -614,7 +614,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0,
     fov: 34.5000,
     shift: 0,
-    aspect: 960 / 712,
+    aspect: 2000 / 1483,
     scope: 'Tablet, painted niche, trough and pool',
   },
 ]

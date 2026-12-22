@@ -22,6 +22,8 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
   { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
   { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
+  { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
   { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 19, width: 0.5, exact: true } },

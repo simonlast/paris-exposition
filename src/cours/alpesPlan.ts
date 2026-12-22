@@ -18,7 +18,8 @@ export const alpes = {
   ] as [number, number][],
   step: { x0: -4.3, x1: 5, z: -7 },
   bow: { x: 0, z: 1.02, r: 6.42 },
-  pool: { x: -13.17, z: -0.52, r: 1.15, lip: 0.34 },
+  // Smaller and 1.3 m nearer the wall than the plan draws it: A46198 shows all of it.
+  pool: { x: -13.2, z: -1.82, r: 0.95, lip: 0.28 },
   // Pairs of pillars: middle, and the direction from one to the other in degrees.
   ring: [
     [-1.75, -3.36, -4],

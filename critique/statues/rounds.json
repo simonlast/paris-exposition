@@ -292,6 +292,14 @@
     "worst": "6: a shapeless lump, no lion to read",
     "date": "2026-12-22"
   },
+  "concorde-bordeaux": {
+    "shape": "d6d68947b7c4879d",
+    "verdict": "waiting"
+  },
+  "concorde-fountain": {
+    "shape": "339010bcbfec18a3",
+    "verdict": "waiting"
+  },
   "court-builder": {
     "shape": "865a239e90af3ee8",
     "verdict": "waiting",
@@ -417,6 +425,14 @@
     "worst": "7: leaves are a hollow crust off the pier, arms end without hands",
     "date": "2026-12-22",
     "before": "9e530365a0455d6f"
+  },
+  "limoges-peacock": {
+    "shape": "3d114381e6b19843",
+    "verdict": "waiting"
+  },
+  "limoges-women": {
+    "shape": "6bca4b2f913312d8",
+    "verdict": "waiting"
   },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",

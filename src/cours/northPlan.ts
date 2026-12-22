@@ -1,6 +1,7 @@
-// Two pavilions that only plan VI of the official report and the air photograph
-// A-144_0025 show: the restaurant Le Clos-Normand (R 24) and the pavilion of
-// E. Ringuet et Cie (R 26). In metres, x east along the rows of trees and z south.
+// Two pavilions from plan VI of the official report and the air photograph
+// A-144_0025: the restaurant Le Clos-Normand (R 24) and the café of E. Ringuet et
+// Cie (R 26), which also stands behind Sweden in A45691. In metres, x east along the
+// rows of trees and z south.
 type P = [number, number]
 const turn = 6.7
 const rad = (turn * Math.PI) / 180
@@ -16,7 +17,7 @@ const frame =
 export const ringuet = {
   site: { x: 123.33, z: -138.62 },
   turn,
-  hall: { x0: -5.5, x1: 5.5, half: 4.65, top: 7 },
+  hall: { x0: -5.5, x1: 5.5, half: 4.65, top: 5.62 },
   loggia: 9.75,
   // Terrace to the north with its boxes of clipped shrubs.
   terrace: { x0: -7.7, x1: 9.45, z: -15.05 },
@@ -94,8 +95,8 @@ const solid = (
   }
 }
 export const northSolids = [
-  solid(ringuet.site, -5.5, 5.5, -4.65, 4.65, 7),
-  solid(ringuet.site, 5.5, 9.75, -4.65, 4.65, 7),
+  solid(ringuet.site, -5.5, 5.5, -4.65, 4.65, 5.62),
+  solid(ringuet.site, 5.5, 9.75, -4.65, 4.65, 3.4),
   solid(clos.site, clos.west.x0, 0, clos.west.z0, clos.west.z1, 3.3),
   solid(clos.site, clos.round.x - 3.4, clos.round.x + 3.4, -15, -6.8, 3.3),
   solid(clos.site, 0, clos.main.x1, clos.main.z0, clos.main.z1, 4.5),

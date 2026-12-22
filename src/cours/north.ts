@@ -4,8 +4,8 @@ import { group } from '../kit.ts'
 import { Form } from './form.ts'
 import { clos, ringuet } from './northPlan.ts'
 
-// Le Clos-Normand and the pavilion of E. Ringuet et Cie. No photograph from the
-// ground has been found. Walls, posts, doors, steps, hedges and boxes stand where plan
+// Le Clos-Normand and the café of E. Ringuet et Cie. Ringuet stands behind Sweden in
+// A45691. No photograph of Le Clos-Normand from the ground has been found. Walls, posts, doors, steps, hedges and boxes stand where plan
 // VI of the official report draws them. The air photograph A-144_0025 gives the flat
 // roofs, the skylight, the round roof terrace with its posts, and the heights to about
 // half a metre. Inferred: colours, the glass between the posts, where the plan draws a
@@ -13,6 +13,7 @@ import { clos, ringuet } from './northPlan.ts'
 type P = [number, number]
 const sides = [-1, 1]
 const lime = 0xeae2d1
+const cream = 0xf1e6cb
 const joinery = 0xd9d2c1
 const box = (x0: number, y0: number, x1: number, y1: number) => [
   [x0, y0],
@@ -82,58 +83,121 @@ const coping = (f: Form, long: number, y: number, h = 0.16) => {
   f.box(long / 2, y - h, 0, long + 0.16, h, 0.3, 0.012)
 }
 
+// Window of the café: upright sides, then a bell that swings in to a round head.
+// Heights and widths are scaled in A45691, 56 m from the camera.
+const bell: P[] = [
+  [1.62, 2.95],
+  [1.42, 3.03],
+  [1.2, 3.17],
+  [1.03, 3.4],
+  [0.87, 3.66],
+  [0.6, 3.89],
+  [0.3, 4.01],
+  [0, 4.04],
+]
+const bellLine = (grow = 0): P[] => [
+  ...bell.map(([x, y]): P => [-x - grow * Math.min(1, x), y + grow]),
+  ...bell
+    .slice(0, -1)
+    .reverse()
+    .map(([x, y]): P => [x + grow * Math.min(1, x), y + grow]),
+]
+const bellAt = (x: number) => {
+  const a = Math.abs(x)
+  for (let i = 1; i < bell.length; i++)
+    if (a >= bell[i][0]) {
+      const [[p, q], [r, t]] = [bell[i - 1], bell[i]]
+      return t + ((a - r) / (p - r)) * (q - t)
+    }
+  return 4.04
+}
+const bellSill = 1.32
+const bellHole = (x: number) =>
+  ([[-1.62, bellSill], [1.62, bellSill], ...bellLine().reverse()] as number[][]).map(([a, b]): P => [
+    a + x,
+    b,
+  ])
+function bellWindow(f: Form, x: number) {
+  const hole = bellHole(x)
+  // Net curtains over the lower panes, a dark room above them.
+  f.use('plaster', 0x2f2b25)
+  f.slab(hole, -0.22, 0.01)
+  f.use('plaster', 0xddd5c3, 0.9)
+  for (let i = 0; i < 40; i++)
+    f.box(x - 1.6 + (i + 0.5) * 0.08, bellSill, -0.17 + 0.012 * (i % 2), 0.078, 0.78, 0.012)
+  f.use('pane', 0x8f9a98)
+  f.slab(hole, -0.12, 0.006)
+  f.use('wood', joinery)
+  for (const s of sides)
+    for (const at of [0.3, 0.95])
+      f.box(x + s * at, bellSill, -0.095, 0.045, bellAt(at) - bellSill, 0.05, 0.004)
+  f.box(x, 2.1, -0.093, 3.24, 0.045, 0.05, 0.004)
+  f.box(x, 3.52, -0.093, 1.9, 0.045, 0.05, 0.004)
+  for (const s of sides) f.box(x + s * 1.29, 2.86, -0.093, 0.68, 0.045, 0.05, 0.004)
+  f.box(x, bellSill, -0.093, 3.24, 0.06, 0.05, 0.004)
+  // A round moulding follows the head.
+  f.use('limewash', cream)
+  f.tube(
+    bellLine(0.07).map(([a, b]) => [a + x, b, 0.01]),
+    0.055,
+    8,
+  )
+  f.box(x, bellSill - 0.09, 0.04, 3.5, 0.09, 0.16, 0.012)
+}
+
 export function ringuetPavilion() {
   const f = new Form(26)
   const { hall, loggia } = ringuet
   const { x0, x1, half, top } = hall
-  // Three plain walls and, to the east, an open front between posts.
-  along(f, [x0, half], [loggia, half], (long) => {
-    f.use('limewash', lime)
-    f.slab(box(0, 0, long, top), -0.25, 0.25, [box(x1 - x0 + 0.35, 0.95, long - 0.35, 3.3)])
-    coping(f, long, top)
-    doors(f, -x0, 2.1, 2.7)
-  })
-  along(f, [loggia, half], [loggia, -half], (long) => {
-    f.use('limewash', lime)
-    f.slab(box(0, 0, long, top), -0.25, 0.25, [
-      box(0.35, 0.95, long / 2 - 1.3, 3.3),
-      box(long / 2 + 1.3, 0.95, long - 0.35, 3.3),
-    ])
-    coping(f, long, top)
-    doors(f, long / 2, 2, 2.7)
-  })
-  along(f, [loggia, -half], [x0, -half], (long) => {
-    f.use('limewash', lime)
-    f.slab(box(0, 0, long, top), -0.25, 0.25, [box(0.35, 0.95, loggia - x1 - 0.35, 3.3)])
-    coping(f, long, top)
-    doors(f, long + x0, 2.1, 2.7)
-  })
-  along(f, [x0, -half], [x0, half], (long) => {
-    f.use('limewash', lime)
-    f.slab(box(0, 0, long, top), -0.25, 0.25)
-    coping(f, long, top)
-  })
-  // Glass in the openings of the east room, with drawn curtains.
-  const glass = (a: P, b: P) =>
+  const cornice = top - 0.62
+  // The hall. A45691 shows the south wall east of its door, and the east wall over
+  // the veranda. The rest of the walls carry the same window on.
+  const wall = (a: P, b: P, bells: boolean, holes: number[][][] = []) =>
     along(f, a, b, (long) => {
-      f.use('plaster', 0xcfc6b3, 0.85)
-      f.slab(box(0, 0.95, long, 3.3), -0.24, 0.01)
-      f.use('pane', 0xdfe8e6)
-      f.slab(box(0, 0.95, long, 3.3), -0.15, 0.006)
-      f.use('wood', joinery)
-      const n = Math.round(long / 0.8)
-      for (let k = 0; k <= n; k++) f.box((long * k) / n, 0.95, -0.12, 0.05, 2.35, 0.05)
-      for (const y of [0.95, 2.6, 3.25]) f.box(long / 2, y, -0.118, long, 0.05, 0.054)
+      const mid = long / 2
+      f.use('limewash', cream)
+      f.slab(
+        box(0, 0, long, top),
+        -0.25,
+        0.25,
+        bells ? [bellHole(mid - 3.1), bellHole(mid + 3.1)] : holes,
+      )
+      f.box(mid, cornice - 0.09, 0.05, long + 0.2, 0.1, 0.1, 0.012)
+      f.box(mid, top - 0.07, 0.03, long + 0.12, 0.09, 0.12, 0.012)
+      // A light trellis runs along the parapet.
+      const n = Math.round(long / 0.24),
+        w = long / n
+      for (let i = 0; i < n; i++)
+        for (const s of sides)
+          f.bar(
+            [(i + 0.5 - s / 2) * w, cornice + 0.24, 0.012],
+            [(i + 0.5 + s / 2) * w, top - 0.1, 0.012],
+            0.022,
+            0.02,
+          )
+      if (!bells) return
+      for (const s of sides) bellWindow(f, mid + s * 3.1)
+      doors(f, mid, 2.1, 2.7)
     })
-  glass([x1 + 0.35, half], [loggia - 0.35, half])
-  glass([loggia, half - 0.35], [loggia, 1.3])
-  glass([loggia, -1.3], [loggia, -half + 0.35])
-  glass([loggia - 0.35, -half], [x1 + 0.35, -half])
+  wall([x0, half], [x1, half], true)
+  wall([x1, -half], [x0, -half], true)
+  wall([x0, -half], [x0, half], false)
+  wall([x1, half], [x1, -half], false, [box(half - 1.15, 3.6, half + 1.15, 4.5)])
+  along(f, [x1, half], [x1, -half], () => {
+    f.use('plaster', 0x35312a)
+    f.slab(box(half - 1.15, 3.6, half + 1.15, 4.5), -0.2, 0.01)
+    f.use('pane', 0x8f9a98)
+    f.slab(box(half - 1.15, 3.6, half + 1.15, 4.5), -0.11, 0.006)
+    f.use('wood', joinery)
+    for (let i = 0; i <= 6; i++) f.box(half - 1.13 + i * 0.377, 3.6, -0.08, 0.04, 0.9, 0.04)
+    for (const y of [3.6, 4.03, 4.46]) f.box(half, y, -0.078, 2.3, 0.04, 0.044)
+  })
+  veranda(f)
   // Flat roof behind the parapet, with a glazed roof over the hall.
   f.use('zinc', 0x7d8486)
   const y = top - 0.5
-  f.quad([x0, y, half], [loggia, y, half], [loggia, y, -half], [x0, y, -half])
-  const [a, b, d] = [-1.2, 5.2, 1.7]
+  f.quad([x0, y, half], [x1, y, half], [x1, y, -half], [x0, y, -half])
+  const [a, b, d] = [-1.2, 4.6, 1.7]
   f.box((a + b) / 2, y, 0, b - a, 0.22, 2 * d)
   f.use('pane', 0x8b979a)
   for (const s of sides) {
@@ -159,21 +223,90 @@ export function ringuetPavilion() {
   }
   return f
 }
+// The veranda of glass before the east wall. Its white posts stand in pairs where
+// plan VI has dots, and A45691 shows it from the south-east under the chestnuts.
+function veranda(f: Form) {
+  const { hall, loggia } = ringuet
+  const { x1, half } = hall
+  const [rail, head] = [1.12, 2.98]
+  const run = (a: P, b: P, posts: number[], door: boolean) =>
+    along(f, a, b, (long) => {
+      f.use('wood', 0xeee9dc)
+      for (const x of posts) {
+        f.box(x, 0, -0.07, 0.13, head, 0.13, 0.008)
+        f.box(x, head - 0.1, -0.07, 0.24, 0.1, 0.17, 0.02)
+      }
+      f.box(long / 2, head, -0.07, long, 0.2, 0.15, 0.006)
+      const parts = door ? [posts.slice(0, 4), posts.slice(4)] : [posts]
+      for (const part of parts)
+        for (const [i, p] of part.slice(1).entries()) {
+          const [u, w] = [part[i] + 0.065, p - 0.065]
+          const mid = (u + w) / 2
+          f.use('wood', 0xeee9dc)
+          f.box(mid, rail - 0.07, -0.07, w - u, 0.07, 0.12, 0.008)
+          f.box(mid, 0, -0.07, w - u, 0.1, 0.09, 0.008)
+          // Squares of white lath under the rail.
+          const n = Math.max(1, Math.round((w - u) / 0.2))
+          for (let k = 1; k < n; k++) f.box(u + ((w - u) * k) / n, 0.1, -0.07, 0.035, rail - 0.17, 0.03)
+          for (const y of [0.3, 0.51, 0.72, 0.9]) f.box(mid, y, -0.068, w - u, 0.035, 0.034)
+          f.use('plaster', 0x5c4f3f)
+          f.slab(box(u, 0.1, w, head), -0.13, 0.01)
+          f.use('pane', 0x93a09d)
+          f.slab(box(u, rail, w, head), -0.075, 0.006)
+        }
+      if (door) doors(f, long / 2, posts[4] - posts[3] - 0.4, 2.6)
+      // Lamps on iron arms, one at each pair of posts.
+      for (const x of door ? [posts[3], posts[4]] : [posts[0]]) {
+        f.use('metal', 0x35332f)
+        f.tube(
+          [
+            [x, head + 0.1, 0.02],
+            [x, head + 0.32, 0.2],
+            [x, head + 0.3, 0.46],
+            [x, head + 0.14, 0.5],
+          ],
+          0.012,
+          6,
+        )
+        f.use('glaze', 0xf4f1e6)
+        f.lathe(
+          x,
+          0.5,
+          Array.from({ length: 9 }, (_, i) => {
+            const t = (i / 8) * Math.PI
+            return [head + 0.03 - 0.1 * Math.cos(t), 0.1 * Math.sin(t)] as [number, number]
+          }),
+          14,
+        )
+      }
+    })
+  run([x1, half], [loggia, half], [0.12, 0.4, 3.15, 4.18], false)
+  run([loggia, half], [loggia, -half], [0.07, 0.58, 2.93, 3.41, 5.75, 6.28, 8.65, 9.23], true)
+  run([loggia, -half], [x1, -half], [0.07, 1.1, 3.85, 4.13], false)
+  // Flat roof with a deep white eave.
+  f.use('wood', 0xeee9dc)
+  f.box((x1 + loggia) / 2 + 0.17, head + 0.2, 0, loggia - x1 + 0.34, 0.2, 2 * half + 0.7, 0.02)
+  f.use('zinc', 0x8a9092)
+  f.box((x1 + loggia) / 2 + 0.17, head + 0.4, 0, loggia - x1 + 0.38, 0.03, 2 * half + 0.76, 0.006)
+}
 export function ringuetGarden() {
-  const { hall, boxes } = ringuet
+  const { hall, loggia, boxes } = ringuet
   const { x0, x1, half } = hall
-  // Shrubs against the walls, left open at the doors.
-  for (const s of sides)
-    for (const [a, b] of [
-      [x0 - 0.2, -1.5],
-      [1.5, x1],
-    ])
-      thicket('laurel', [a, s * (half + 0.35)], [b, s * (half + 0.35)], 8, {
-        size: 0.55,
-        depth: 0.2,
-        uneven: 0.35,
-      })
+  // Shrubs against the walls that the plan draws, except on the south, where A45691
+  // shows the bare wall.
+  for (const [a, b] of [
+    [x0 - 0.2, -1.5],
+    [1.5, x1],
+  ])
+    thicket('laurel', [a, -half - 0.35], [b, -half - 0.35], 8, { size: 0.55, depth: 0.2, uneven: 0.35 })
   thicket('laurel', [x0 - 0.35, -half], [x0 - 0.35, half], 15, { size: 0.55, depth: 0.2, uneven: 0.35 })
+  // Flowers along the edge of the veranda's roof.
+  const colours = [0xc4574a, 0xd98a86, 0xe6d5c0]
+  for (const [a, b, n] of [
+    [[x1 + 0.3, half - 0.1], [loggia - 0.1, half - 0.1], 10],
+    [[loggia - 0.1, half - 0.4], [loggia - 0.1, -half + 0.4], 22],
+  ] as [P, P, number][])
+    thicket('bedding', a, b, n, { y: 3.4, size: 0.5, depth: 0.2, uneven: 0.5, colours })
   for (const [x, z] of boxes)
     shorn(x, 0.42, z, [
       [0, 0.1],
