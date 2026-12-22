@@ -66,19 +66,19 @@ export function basket(f: Form, fine: boolean) {
   for (const [x, y, r] of roses) rose(f, ...at([x, y]), r * 1.12, z + 0.01, fine)
   for (const [x, y, r] of open) rings(f, ...at([x, y]), r * 1.12, z, fine)
   tangle(f, fine, z)
-  // Stems of the fan.
-  for (let i = 0; i < 13; i++) {
-    const a = Math.PI * (0.13 + (i / 12) * 0.74)
+  // Short petals of the fan, side by side, with a dark slit between each two.
+  for (let i = 0; i < 17; i++) {
+    const a = Math.PI * (0.1 + (i / 16) * 0.8)
     const p = (r: number): [number, number] => [1.42 * r * Math.cos(a), -0.1 + 0.98 * r * Math.sin(a)]
-    if (Math.abs(p(0.95)[0]) < 1.32) strokes(f, [p(0.58), p(1)], z + 0.015, 0.12, 0.05)
+    if (Math.abs(p(0.95)[0]) < 1.32) strokes(f, [p(0.74), p(0.97)], z + 0.03, 0.1, 0.08)
   }
-  // Two bands of scales below them.
-  for (const [r, n, s] of [[0.5, 11, 0.125], [0.27, 9, 0.105]] as const) {
+  // Below them bands of small open daisies, close together.
+  for (const [r, n, s] of [[0.62, 15, 0.12], [0.43, 13, 0.11], [0.24, 9, 0.1]] as const) {
     const arc = Array.from({ length: 13 }, (_, i): [number, number] => {
       const a = Math.PI * (0.03 + (i / 12) * 0.94)
       return [Math.max(-1.32, Math.min(1.32, 1.5 * (r + 0.07) * Math.cos(a) * 1.35)), Math.max(0.02, -0.1 + 0.98 * (r + 0.07) * Math.sin(a))]
     })
-    strokes(f, arc, z + 0.025, 0.075, 0.05)
+    strokes(f, arc, z + 0.015, 0.05, 0.05)
     for (let i = 0; i < n; i++) {
       const a = Math.PI * (0.1 + (i / (n - 1)) * 0.8)
       const [x, y] = [1.5 * r * Math.cos(a) * 1.3, -0.08 + 0.98 * (r - 0.03) * Math.sin(a)]
@@ -153,13 +153,20 @@ export function drop(f: Form, fine: boolean) {
     f.use('plaster', s < 0 ? shade : ivory)
     f.bar(mix(1, 0), mix(0, 1), 0.09, 0.06)
     f.bar(mix(0, 0.03), mix(1, 0.03), 0.08, 0.05)
-    // Scrolls and little leaves, close together like the panel over it.
-    const scroll = (u: number, v: number, r: number, from: number, turns: number) => {
-      const line = curl(u, v, r, from, turns, fine ? 12 : 5, 0.2)
-      for (let i = 1; i < line.length; i++) f.bar(mix(line[i - 1][0], line[i - 1][1] * 1.3), mix(line[i][0], line[i][1] * 1.3), 0.045, 0.03)
+    // A palm leaf on each side: ribs that spread from the lower edge, with little arches at their ends.
+    const root = [0.36, 0.5] as const
+    const ends = [[0.05, 0.42], [0.06, 0.24], [0.13, 0.12], [0.25, 0.09], [0.38, 0.08], [0.51, 0.08], [0.64, 0.09], [0.76, 0.12]] as const
+    ends.forEach(([u, v], i) => {
+      const bend = (t: number) => mix(root[0] + (u - root[0]) * t + 0.03 * Math.sin(Math.PI * t), root[1] + (v - root[1]) * t, 0.012)
+      const n = fine ? 4 : 2
+      for (let k = 0; k < n; k++) f.bar(bend((k + 0.35) / (n + 0.35)), bend((k + 1.35) / (n + 0.35)), 0.04 + 0.035 * ((k + 1) / n), 0.04)
+      const next = ends[i + 1]
+      if (next) f.bar(mix(u, v), mix(next[0], next[1]), 0.05, 0.035)
+    })
+    for (const [u, v, r] of [[0.08, 0.6, 0.045], [0.18, 0.66, 0.04], [0.07, 0.75, 0.035]] as const) {
+      const line = curl(u, v, r, 1, 1.2, fine ? 10 : 5, 0.3)
+      for (let i = 1; i < line.length; i++) f.bar(mix(line[i - 1][0], line[i - 1][1]), mix(line[i][0], line[i][1]), 0.04, 0.03)
     }
-    for (const [u, v, r, from, turns] of [[0.17, 0.14, 0.12, 2, 1.3], [0.43, 0.12, 0.11, 0.5, -1.3], [0.66, 0.09, 0.09, 3, 1.2], [0.14, 0.37, 0.11, 5, -1.2], [0.38, 0.32, 0.1, 1, 1.3], [0.11, 0.58, 0.07, 3, 1.2]]) scroll(u, v, r, from, turns)
-    for (const [a, b, c, d] of [[0.29, 0.02, 0.29, 0.3], [0.55, 0.03, 0.53, 0.26], [0.02, 0.36, 0.26, 0.28], [0.03, 0.62, 0.24, 0.55], [0.26, 0.55, 0.3, 0.42], [0.8, 0.02, 0.74, 0.17]]) f.bar(mix(a, b), mix(c, d), 0.06, 0.03)
   }
   f.use('plaster', ivory)
   f.bar(top, tip, 0.1, 0.08)

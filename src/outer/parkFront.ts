@@ -1,5 +1,6 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import { basket, bunch, dark, drop, ivory, lace, shade, strokes } from './parkCarving.ts'
+import { rain, wear } from './wear.ts'
 import { awnings, bay, bays, deckLevel, gate, highUntil, isTower, pitch, post, tower } from './parkPlan.ts'
 
 // The plaster front of the amusement park, one bay at a time, in the frame of parkPlan.ts. Each
@@ -82,7 +83,7 @@ const under = (half: number, spring: number, top: number, x: number) => {
   return top - r + Math.sqrt(r * r - x * x)
 }
 
-export function parkBay() {
+export function parkBay(seed = 0) {
   const f = new Form(61)
   const inner = bay.pilaster - bay.wide / 2
   const head = Array.from({ length: 15 }, (_, i): P => {
@@ -99,6 +100,7 @@ export function parkBay() {
     scroll(f, s * 2.05, 6.97, s)
   }
   crown(f, bay.half, bay.spring, bay.crown)
+  wear(f, 'plaster', 0.34, rain(seed, [6.75, 5.1, bay.shop]))
   return f
 }
 export function parkCarving(fine: boolean) {
@@ -110,7 +112,7 @@ export function parkCarving(fine: boolean) {
 
 // The low bay between two tall ones, with its blind niche. Its middle is on x 0.
 const gap = pitch / 2 - bay.pilaster - bay.wide / 2 + 0.03
-export function parkNiche(high: boolean) {
+export function parkNiche(high: boolean, seed = 0) {
   const f = new Form(63)
   const y = 4.62
   f.use('plaster', wall)
@@ -142,6 +144,7 @@ export function parkNiche(high: boolean) {
   for (let i = 0; i < 3; i++) arcMark(0.6, 0.62, 4.72, Math.PI * (0.18 + i * 0.255), Math.PI * (0.18 + i * 0.255 + 0.13), 0.045)
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) mark([s * 0.6, 3.58 + i * 0.3], [s * 0.6, 3.78 + i * 0.3], 0.04)
   f.at(0, 3.42, -0.03, 0, () => bunch(f, true))
+  wear(f, 'plaster', 0.3, rain(seed + 5, [high ? 6.95 : 5.7, 3.4]))
   return f
 }
 
@@ -174,6 +177,7 @@ export function parkTower() {
   }
   crown(f, half + 0.25, spring, top)
   frame(f, half - 0.15, 8.1, spring - 0.15, 2.2)
+  wear(f, 'plaster', 0.34, rain(9, [spring, 5.86, bay.shop]))
   return f
 }
 export function parkTowerCarving(fine: boolean) {
@@ -248,6 +252,7 @@ export function parkPost() {
       strokes(f, [[s * 0.56, y], [s * 0.72, y + 0.11], [s * 0.96, y + 0.13]], -0.1, 0.05)
     }
   frame(f, half - 0.12, 6.9, spring - 0.15, 2)
+  wear(f, 'plaster', 0.34, rain(12, [spring, eye - 0.4], 5.4))
   return f
 }
 

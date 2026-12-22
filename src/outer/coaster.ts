@@ -24,10 +24,18 @@ export function coaster() {
   track(f, farAt, -88, 384, (x) => -far - swing(x))
   for (const hill of hills) mass(f, hill)
   portal(f)
+  poles(f)
   crossing(f)
   posts(f, nearAt, -46, 384, () => -near)
   posts(f, farAt, -60, 384, () => -far)
   return f
+}
+
+// Thin poles on the crown of the second high hill, seen in both plates of the front.
+function poles(f: Form) {
+  f.use('wood', 0x5a5248)
+  for (const [x, z, h, w] of [[105, -near + half + 0.1, 2.5, 0.11], [106.2, -near + half + 0.1, 1.8, 0.06], [105, -far - half - 0.1, 2.5, 0.11], [106.4, -far - half - 0.1, 1.9, 0.06]])
+    f.box(x, (z > -4 ? nearAt(x) : farAt(x)) - 0.1, z, w, h, w)
 }
 
 function track(f: Form, h: (x: number) => number, from: number, to: number, z: (x: number) => number) {
@@ -35,7 +43,10 @@ function track(f: Form, h: (x: number) => number, from: number, to: number, z: (
     // Long straight pieces where it is level.
     const X = Math.min(to, x + (x > 245 ? 9 : step))
     const p = (a: number, o: number, up = 0): XYZ => [a, h(a) + up, z(a) + o]
-    f.use('wood', timber, f.vary(0.05))
+    // Over the hills the bed is plastered smooth like the roof beside it (A73796X).
+    const smooth = inHill(x) && inHill(X)
+    if (smooth) f.use('plaster', plaster, 1.08)
+    else f.use('wood', timber, f.vary(0.05))
     f.quad(p(x, half), p(X, half), p(X, -half), p(x, -half))
     f.quad(p(x, -half, -0.16), p(X, -half, -0.16), p(X, half, -0.16), p(x, half, -0.16))
     f.use('plaster', plaster)
@@ -43,7 +54,7 @@ function track(f: Form, h: (x: number) => number, from: number, to: number, z: (
     f.use('metal', 0x6a6864)
     for (const s of [-1, 1]) f.bar(p(x, s * 0.42, 0.09), p(X, s * 0.42, 0.09), 0.07, 0.09)
     f.use('wood', timber, 0.8)
-    for (let a = x + 0.3; a < X; a += 0.6) f.bar(p(a, -0.7, 0.03), p(a, 0.7, 0.03), 0.14, 0.06)
+    for (let a = x + 0.3; a < X && !smooth; a += 0.6) f.bar(p(a, -0.7, 0.03), p(a, 0.7, 0.03), 0.14, 0.06)
     x = X
   }
 }
@@ -88,6 +99,17 @@ function mass(f: Form, { l, r, first }: (typeof hills)[number]) {
     const [u, v]: XYZ[] = [[x, farAt(x) - 0.1, b], [x, nearAt(x) - 0.1, a]]
     if (s > 0) f.quad(p, q, u, v)
     else f.quad(q, p, v, u)
+  }
+  // The pale roof between and beside the tracks.
+  f.use('plaster', plaster, 1.12)
+  for (let x = l; x < r - 1e-6; x += step) {
+    const X = Math.min(r, x + step)
+    const q = (a: number, z: number): XYZ => {
+      const t = Math.min(1, Math.max(0, (z + far) / (far - near)))
+      return [a, nearAt(a) * t + farAt(a) * (1 - t) - 0.05, z]
+    }
+    const [n, m] = [-near + half + 0.12, -far - half - 0.12]
+    f.quad(q(x, n), q(X, n), q(X, m), q(x, m))
   }
   // Hoops that stand out over the roof between and beside the tracks.
   f.use('zinc', lead)

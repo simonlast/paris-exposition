@@ -12,6 +12,8 @@
 - The parapet of the quay ran across the end of the Pont des Invalides, and the bridge's own ran 8 m on into the street. Both stop now where they meet.
 - Repeated parts are drawn as copies, a stretch of the front at a time, with lighter carving beyond 62 m.
 
+- A critic with the pictures alone found what I had stopped seeing: petals drawn as long spokes, plain sticks where the plate has V-shaped trestles laced with crossed bars, sleepers on roofs that were smooth. Look again at the plate with its shadows lifted (A73796X, under the deck).
+- `src/outer/wear.ts` cuts the large faces of any finished form into small pieces and gives every corner its own tone: blotches, runs below ledges, dirt at the foot. Three bays take turns, so the marks do not repeat in step.
 - Old stone needs more than one tone: low courses of uneven blocks, soot under the coping, runs and a dark foot made the squared quay look its age. New square blocks looked like a toy.
 - The scene's own quay wall stood in front of the one drawn under the deck. The bank's face is at z 2.13 in the frame of `parkPlan.ts`.
 
@@ -35,3 +37,4 @@
 - The camera of A45420S. In its picture the bridge, the gateway and the hill all come out a third too large, while the Carrousel beside them fits. The gateway stands within 0.2 m in the photograph from the air, so the camera and the Carrousel need solving again together.
 - The letters on the great hill. Only "HIS" can be read, so they are left out.
 - The long shed at the west end of the front and the little kiosk with a square roof, both only in the photograph from the air.
+- The river stood about 1.5 m higher in both plates (November and before the opening) than in our summer scene, so the quay shows more of its wall.

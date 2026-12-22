@@ -4,14 +4,17 @@ import { every } from './parkDeck.ts'
 import { bays, deck, deckLevel, highUntil, isTower, landings, origin, pitch, posts } from './parkPlan.ts'
 
 // Where every copy of the parts of the amusement park stands, in the frame of parkPlan.ts.
-export type ParkForm = 'Park bay' | 'Park carving' | 'Park high niche' | 'Park niche' | 'Park tower' | 'Park tower carving' | 'Park post' | 'Park lace' | 'Park strut' | 'Park far strut' | 'Park shops' | 'Park deck' | 'Park gate' | 'Coaster'
+export type ParkForm = 'Park bay' | 'Park bay 2' | 'Park bay 3' | 'Park carving' | 'Park high niche' | 'Park niche' | 'Park niche 2' | 'Park tower' | 'Park tower carving' | 'Park post' | 'Park lace' | 'Park strut' | 'Park far strut' | 'Park shops' | 'Park deck' | 'Park gate' | 'Coaster'
 export function parkRow(put: (name: ParkForm, at: Matrix4) => void) {
   const to = (x: number, z = 0) => new Matrix4().makeTranslation(x, 0, z)
+  // Rain has left other marks on every bay. Three of them take turns, in no order.
+  const three = ['Park bay', 'Park bay 2', 'Park bay 3'] as const
   for (const k of bays) {
     const wide = isTower(k)
-    put(wide ? 'Park tower' : 'Park bay', to(k * pitch))
+    const turn = (k * 7 + ((k * k) % 5) + 60) % 3
+    put(wide ? 'Park tower' : three[turn], to(k * pitch))
     put(wide ? 'Park tower carving' : 'Park carving', to(k * pitch))
-    if (k < bays[bays.length - 1]) put(k <= highUntil ? 'Park high niche' : 'Park niche', to((k + 0.5) * pitch))
+    if (k < bays[bays.length - 1]) put(k <= highUntil ? 'Park high niche' : turn ? 'Park niche' : 'Park niche 2', to((k + 0.5) * pitch))
   }
   put('Park high niche', to((bays[0] - 0.5) * pitch))
   for (const k of posts) put('Park post', to((k + 0.5) * pitch))

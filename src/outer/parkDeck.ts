@@ -133,26 +133,47 @@ function trestles(f: Form) {
     f.use('metal', iron)
     f.box((l + r) / 2, -0.62, head - 0.1, r - l, 0.18, 0.1)
   }
-  f.use('stone', stone)
-  for (let x: number = deck.start + 1; x < deck.end; x += every) f.box(x, y - 0.02, x < deck.step ? 2.55 : 4.7, 0.36, 0.32, 0.4, 0.03)
+  for (let x: number = deck.start + 1; x < deck.end; x += every) footing(f, x - (x < deck.step ? 0.35 : 0), y, x < deck.step ? 2.55 : 4.7)
   // The low fence of three rails before the first posts.
   f.use('wood', 0x6b655a)
   for (const h of [0.3, 0.62, 0.95]) f.box((deck.start + quay.from) / 2, y + h, 2.2, quay.from - deck.start, 0.09, 0.045)
   for (let x = deck.start; x < quay.from; x += 1.6) f.box(x, y, 2.24, 0.1, 1.08, 0.1)
 }
-// One pair of them, on x 0. src/outer/park.ts sets a pair every 3.02 m.
+// One of them, on x 0. src/outer/park.ts sets one every 3.02 m. Under the wide deck two angle irons
+// spread like a V from one foot, laced with crossed bars. A73796X shows the first ten of them.
 export function parkStrut(near: boolean, fine: boolean) {
   const f = new Form(71)
   const under = -0.3
   const y = quay.level
-  const [foot, head, back] = near ? [2.55, 3.05, 2.3] : [4.7, 5.6, 2.4]
   f.use('metal', iron)
-  const post = fine ? lattice : (g: Form, a: XYZ, b: XYZ) => g.bar(a, b, 0.13, 0.07)
-  post(f, [-0.35, y + 0.28, foot], [0, under, head])
-  post(f, [0.35, y, back], [0, under, near ? 0.6 : 3.2])
-  f.bar([0, under - 0.1, 0], [0, under - 0.1, head], 0.12, 0.2)
-  f.bar([0, -2.4, near ? 1.35 : 2.62], [0, -2.4, near ? 2.8 : 5.1], 0.07)
-  f.bar([0.35, y + 0.4, back], [every, -0.6, near ? 0.7 : 3.1], 0.05)
+  f.bar([0, under - 0.1, 2.15], [0, under - 0.1, near ? 3.05 : 5.6], 0.12, 0.2)
+  if (near) {
+    const post = fine ? lattice : (g: Form, a: XYZ, b: XYZ) => g.bar(a, b, 0.13, 0.07)
+    post(f, [-0.35, y + 0.28, 2.55], [0, under, 3.05])
+    // Crossed braces between one post and the next, against the bank.
+    f.bar([-0.35, y + 0.4, 2.4], [every - 0.05, -0.7, 2.75], 0.06, 0.06)
+    f.bar([0, -0.7, 2.7], [every - 0.35, y + 0.4, 2.45], 0.06, 0.06)
+    return f
+  }
+  const legs = [[4.5, 2.75], [4.86, 5.5]] as const
+  const at = (side: 0 | 1, t: number): XYZ => [0, y + 0.25 + (under - y - 0.25) * t, legs[side][0] + (legs[side][1] - legs[side][0]) * t]
+  // The outer leg was painted and catches the light.
+  f.use('metal', 0x8b867a)
+  f.bar(at(1, 0), at(1, 1), 0.11, 0.09)
+  f.use('metal', 0x6d685f)
+  f.bar(at(0, 0), at(0, 1), 0.1, 0.09)
+  f.use('metal', iron)
+  const stops = [0.16, 0.36, 0.62, 0.97]
+  for (let i = 0; i < stops.length; i++) {
+    f.bar(at(0, stops[i]), at(1, stops[i]), 0.05, 0.05)
+    if (!i) continue
+    f.bar(at(0, stops[i - 1]), at(1, stops[i]), 0.05, 0.04)
+    f.bar(at(1, stops[i - 1]), at(0, stops[i]), 0.05, 0.04)
+  }
+  // A plate closes the foot. A long bar ties each to the next at half height.
+  f.box(0, y + 0.02, 4.68, 0.12, 0.6, 0.4)
+  f.bar([0, -2.4, at(1, 0.55)[2] + 0.06], [every, -2.4, at(1, 0.55)[2] + 0.06], 0.07, 0.05)
+  if (fine) f.bar([0, under - 0.2, 5.5], [every, -2.4, at(1, 0.55)[2] + 0.06], 0.05, 0.04)
   return f
 }
 function lattice(f: Form, a: XYZ, b: XYZ) {
@@ -162,6 +183,19 @@ function lattice(f: Form, a: XYZ, b: XYZ) {
     const p = (t: number, s: number): XYZ => [a[0] + (b[0] - a[0]) * t + s * 0.07, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
     f.bar(p(i / n, i % 2 ? 1 : -1), p((i + 1) / n, i % 2 ? -1 : 1), 0.02, 0.03)
   }
+}
+
+// Rough concrete poured round the foot of a post, wider below and never square.
+function footing(f: Form, x: number, y: number, z: number) {
+  f.use('roughcast', 0x9d9483, f.vary(0.12))
+  const ring = (r: number, h: number) => Array.from({ length: 8 }, (_, i): XYZ => {
+    const a = ((i + 0.5) / 8) * 2 * Math.PI
+    const k = (r * (0.88 + 0.24 * f.random())) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)))
+    return [x + k * Math.cos(a), y + h * (0.9 + 0.2 * f.random()), z - k * Math.sin(a)]
+  })
+  const [low, mid, top] = [ring(0.36, -0.02), ring(0.27, 0.16), ring(0.15, 0.33)]
+  for (const [a, b] of [[low, mid], [mid, top]]) for (let i = 0; i < 8; i++) f.quad(a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])
+  for (let i = 1; i < 7; i++) f.tri(top[0], top[i], top[i + 1])
 }
 
 // One stone of the rubble: a low lump with a crooked outline, no two alike.
@@ -307,8 +341,8 @@ function lowQuay(f: Form) {
     const p = (t: number, y: number, o: number): XYZ => [a + ux * t + uz * o, level + y, b + uz * t - ux * o]
     f.use('wood', white)
     f.bar(p(0, 1.02, 0.12), p(long, 1.02, 0.12), 0.13, 0.06)
-    f.use('plaster', white, 0.94)
-    f.bar(p(0, 0.62, 0.135), p(long, 0.62, 0.135), 0.03, 0.72)
+    f.use('plaster', white, 1.02)
+    f.bar(p(0, 0.62, 0.105), p(long, 0.62, 0.105), 0.03, 0.72)
     f.use('wood', white)
     for (let t = left; t < long; t += 0.5) f.bar(p(t, 0, 0.09), p(t, 1, 0.09), 0.1, 0.05)
     left = (Math.ceil((long - left) / 0.5) * 0.5 + left - long + 1e-6) % 0.5
@@ -317,6 +351,7 @@ function lowQuay(f: Form) {
   const x = 38
   f.use('wood', 0x7d766a)
   for (const o of [-0.8, 0.8]) f.box(x + o, level - 1.6, edge + 0.55, 0.14, 2.7, 0.14)
-  for (let i = 0; i < 7; i++) f.box(x, level - 0.2 - i * 0.24, edge + 0.4 + 0.1 * i, 1.5, 0.05, 0.24)
+  for (let i = 0; i < 15; i++) f.box(x, level - 0.2 - i * 0.24, edge + 0.3 + 0.07 * i, 1.5, 0.05, 0.24)
+  for (const o of [-0.78, 0.78]) f.bar([x + o, level - 0.1, edge + 0.25], [x + o, quay.water + 0.1, edge + 1.35], 0.06, 0.24)
   strokes(f, [[x - 0.8, level + 1], [x + 0.8, level + 1]], edge + 0.55, 0.07)
 }
