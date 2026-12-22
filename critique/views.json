@@ -2917,6 +2917,31 @@
       "worst": "A straight cut with a black fringe, and a grid pattern in the gravel shadows"
      }
     ]
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Lost to release 12. The plain side wall has turned sage green, and a green or olive cast lies on every shaded wall in the walking views. The plate has a dark warm grey.",
+     "A milky haze lies over the far bank and even eats the edges of near trees.",
+     "The new grass is a bed of coarse pale blades that catches the eye at once; the old lawn was soft and fine.",
+     "The canopy hangs lower and hides the eaves, the column tops and the white ledge with its vase.",
+     "The columns break into dark strips with lit slits. The plate has pale fluted columns.",
+     "Sunlit gravel breaks into black and white noise.",
+     "Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin."
+    ],
+    "holds": "Leaves show more green and light, bark is visible, and the shaded wall is closer to the dark value of the plate."
    }
   ],
   "pictures": [

@@ -228,6 +228,18 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 | Bronze, a few steps away | fail |  | From the side the torso is a tube and the tail a stack of rings |
 | Grass edge, a few steps away | fail |  | A straight cut with a black fringe, and a grid pattern in the gravel shadows |
 
+**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Lost to release 12. The plain side wall has turned sage green, and a green or olive cast lies on every shaded wall in the walking views. The plate has a dark warm grey.
+2. A milky haze lies over the far bank and even eats the edges of near trees.
+3. The new grass is a bed of coarse pale blades that catches the eye at once; the old lawn was soft and fine.
+4. The canopy hangs lower and hides the eaves, the column tops and the white ledge with its vase.
+5. The columns break into dark strips with lit slits. The plate has pale fluted columns.
+6. Sunlit gravel breaks into black and white noise.
+7. Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin.
+
 **Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
 
 ## A46150S
