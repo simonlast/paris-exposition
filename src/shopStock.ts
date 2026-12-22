@@ -15,6 +15,7 @@ type Finish =
   | 'wood'
   | 'wax'
   | 'fur'
+  | 'tulle'
   | 'steel'
   | 'iron'
   | 'forge'
@@ -27,6 +28,7 @@ export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax'
 export const herbstFinishes = batikFinishes
 export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
 export const beckerFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre']
+export const siegelFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze']
 export const reineFinishes: Finish[] = [
   'wood',
   'gloss',
@@ -38,7 +40,7 @@ export const reineFinishes: Finish[] = [
   'fur',
   'glaze',
 ]
-export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'fur']
+export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle']
 export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
 
@@ -123,11 +125,21 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
         // Hairs shade one another from the open sky at every angle.
         envMapIntensity: 0.6,
       }),
+    // Net you can see through. It covers part of the samples of each pixel, so
+    // it needs no sorting against the window in front of it.
+    tulle: () =>
+      new T.MeshStandardMaterial({
+        ...lit,
+        roughness: 0.95,
+        side: T.DoubleSide,
+        alphaToCoverage: true,
+        envMapIntensity: 0.6,
+      }),
   }
   return finishes.map((finish) => {
     const material = make[finish]()
     // A pelt under many thin shells would speckle itself with shadow.
-    if (finish === 'fur') material.userData.fine = true
+    if (finish === 'fur' || finish === 'tulle') material.userData.fine = true
     return material
   })
 }

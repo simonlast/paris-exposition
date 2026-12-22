@@ -41,6 +41,8 @@ import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
 import reineURL from './reine.bin?url'
+import siegelURL from './siegel.bin?url'
+import siegelPrintsURL from './siegel.webp?url'
 import reinePrintsURL from './reine.webp?url'
 import pleyelURL from './pleyel.bin?url'
 import pleyelPrintsURL from './pleyel.webp?url'
@@ -63,6 +65,7 @@ import {
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
+  siegelFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -116,6 +119,7 @@ export async function streetMaterials(
       | 'lina'
       | 'pleyel'
       | 'reine'
+      | 'siegel'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -189,6 +193,7 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    siegel,
     reine,
     kiss,
     castNormals,
@@ -243,6 +248,7 @@ export async function streetMaterials(
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
+    displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -905,7 +911,6 @@ export async function streetMaterials(
     tetard: pane,
     emailles: pane,
     simultane: pane,
-    siegel: pane,
     max: pane,
     batik: pane,
   }
@@ -930,6 +935,7 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    siegel,
     reine,
     kiss,
     linaSky,
