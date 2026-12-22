@@ -288,6 +288,10 @@
     "date": "2026-12-22",
     "before": "c7e220af6c90fcb2"
   },
+  "court-garland": {
+    "shape": "7c25051c23d6756e",
+    "verdict": "waiting"
+  },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
     "verdict": "fail",
