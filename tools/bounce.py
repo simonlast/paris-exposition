@@ -342,13 +342,18 @@ def spread(field, kept, k, previous, groups, seeds):
         trace(field, k, previous, ids)
         (a, solid), (b, was) = rounded(field[ids]), rounded(kept[ids])
         # One ray more or less moves a stored byte by about two. Following those
-        # across the whole site changes nothing anyone can see.
-        other = (np.abs(a - b).max(1) > 3) | (solid != was)[:, 0]
+        # across the whole site changes nothing anyone can see. In the first pass
+        # a ray goes on for three steps more, and one that turns out otherwise
+        # far away moves more. The second pass averages that.
+        other = (np.abs(a - b).max(1) > (3 if k else 8)) | (solid != was)[:, 0]
         moved = np.unique(np.floor(centres(ids[other]) / parts.TILE), axis=0)
         done |= front
         grown = parts.around(moved) if len(moved) else set()
         differ |= {t for t in grown if t in groups}
         front = (grown & groups.keys()) - done
+        if other.mean() < 0.01:
+            # Only stray rays are left. Their neighbours have been traced already.
+            front = set()
         print('pass', k, len(done), 'of', len(groups), 'tiles,', int(other.sum()), 'probes changed', flush=True)
     return differ
 
