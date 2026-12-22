@@ -34,7 +34,6 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
 | `npm run reconstruct` | Intersect measured rays for both southwest sculptures. Write point clouds and per-camera residuals to `.test/reconstruction/`. |
 | `npm run test:comparisons` | Exercise grid, zoom, navigation, sharing and camera entry on desktop and touch. |
-| `node tools/loadTime.mjs` | Time each loading stage of a production build. Add `--profile` for the busiest functions, or `--root=path` to time another checkout. Run it with little else going on. Software rendering inflates the shader and first-view rows. |
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
 | `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
@@ -144,12 +143,6 @@ The approach can now include frames without a river submission. The probe record
 On some runs the sum of GPU queries for individual stages exceeded the elapsed time for the entire walk. To check the impact of where we put the timers, `npm run perf:whole` opens one WebGL timer query when the frame begins and closes it after the final draw. It collects CPU stages as usual. At keyup the test submits a fence and polls the result without blocking. The completion rate includes polling overhead. Neither profile measures physical presentation or input latency.
 
 The two profiles use the same route and viewport. The whole-frame run requires a GPU median of at most 16.7 ms and completion of at least 57 frames per second. The stage run still checks every existing component budget and their sum. Use matching call and triangle counts to check comparable work. A difference between the measurements alone cannot establish the cause. The QA runner attempts all three profiles even if one misses its budget and returns failure for any miss.
-
-## Loading
-
-[The workshop](src/workshop/index.ts) runs the slow pavilion builders in workers while the pictures load, then hands their shapes to the same builders on the main thread. A builder needs no changes to benefit if it places shapes with `relief` and belongs to the esplanade. Cours-la-Reine buildings go through `coursForms`. If a worker fails, the main thread builds that part itself. `tests/workshop.test.mjs` requires both routes to give identical bytes. Two habits keep that true: do the slow work inside the function passed to `relief`, and do not let one shape depend on another having been made first.
-
-[Pictures](src/renderer/pictures.ts) replaces `TextureLoader` and decodes off the main thread. Its bitmaps are already flipped and are closed after the first upload, so read `map.image` before drawing and do not clone a loaded texture afterwards.
 
 ## How to grow to the whole exposition
 
@@ -407,7 +400,3 @@ Use the same physical face IDs for the walking captions, inventory, camera censu
 M94 used 62,753,496 upload bytes and 63,728,344 allocated bytes. The four replacement windows cost 187,137 upload bytes after removing obsolete inventory. The stage has one additional material batch for dielectric glass in direct sunlight. The earlier solar disc saturated more than four thousand pixels. Check a central frame and a lateral displacement in both directions. A distant reflection should stay fixed for constant yaw while the merchandise moves across the screen.
 
 For local source photographs, store the detail as x, y, width, height and native source width. Keep the native image unmodified and apply the framing before assigning the image URL. The test measures the source bounds from the rendered DOM at both viewport sizes. A marker refers to a source record. The evidence note can additionally name a second exposure or identify a reflection in the shop opposite.
-
-## Releases and caching
-
-The custom domain tells browsers and its own cache to keep every file for four hours. Each publish therefore writes `release.json`. [A page asks for it](src/release.ts) past every cache when it opens, and moves to `?v=` the live revision if it is older. Files in `public/` keep their names, so [their addresses carry a mark of their contents](src/files.ts). Wrap a new `fetch` of a public file in `file()`. `Pictures` already does this.

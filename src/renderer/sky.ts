@@ -101,18 +101,27 @@ export const skyRadiance = `
 // The sun is a separate light, so hold its surroundings to a modest range
 // and fix the mean, which the balance of every material was judged against.
 function radianceProbe(panorama: T.Texture) {
-  const plate = panorama.image as HTMLImageElement | ImageBitmap
+  const plate = panorama.image as ImageBitmap
   const w = 512,
     h = 256
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h / 2
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  // The clear scan fills the upper three quarters. The decoder has usually
-  // turned the picture over for the texture, so turn it back.
-  if (!panorama.flipY) ctx.transform(1, 0, 0, -1, 0, h / 2)
-  const top = panorama.flipY ? 0 : plate.height * 0.25
-  ctx.drawImage(plate, 0, top, plate.width, plate.height * 0.75, 0, 0, w, h / 2)
+  // The decoder has already turned the picture over for the texture.
+  const turned = !panorama.flipY
+  if (turned) ctx.setTransform(1, 0, 0, -1, 0, h / 2)
+  ctx.drawImage(
+    plate,
+    0,
+    turned ? plate.height / 4 : 0,
+    plate.width,
+    plate.height * 0.75,
+    0,
+    0,
+    w,
+    h / 2,
+  )
   const pixels = ctx.getImageData(0, 0, w, h / 2).data
   const light = new Float32Array(w * h * 4).fill(1)
   const mean = [0, 0, 0]

@@ -75,6 +75,63 @@ export const seats: Seat[] = [
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
   [27.58, -116.41, 80],
+  // A45594S and A45557S. Facing the French gallery, with bent iron chairs at
+  // the near end, then a second knot past the gap in the planting.
+  [34.82, 361.6, 62, 'iron'],
+  [34.45, 362.5, 84],
+  [34.2, 363.45, 100, 'iron'],
+  [34.72, 364.25, 72],
+  ...row([34.3, 365.3], [34.26, 377.3], 15, 86, [4]),
+  [34.22, 396.3, 70],
+  [34.1, 397.2, 96],
+  [34.55, 398.1, 60],
+  [34.18, 400.6, 88],
+  ...row([34.05, 409.5], [34.05, 412.6], 4, 92),
+  // A45489. Loose chairs under and before the foreign gallery.
+  [-40.55, 343.76, 238],
+  [-39.67, 343.29, 262, 'arm'],
+  [-44.5, 343.35, 118],
+  [-45.55, 342.2, 160],
+  [-45.87, 332.23, 78],
+  [-35.0, 335.5, 262],
+  [-35.2, 336.55, 288],
+  [-35.3, 338.6, 250, 'folded'],
+  // A45526. Armchairs along the quay behind the urn, and more against a tree.
+  [157.5, -103.8, 84, 'arm'],
+  [154.2, -104.05, 98, 'arm'],
+  [156.1, -103.2, 72, 'arm'],
+  [153.0, -103.6, 112, 'arm'],
+  [150.4, -103.3, 30, 'folded'],
+  [150.55, -103.75, 28, 'folded'],
+  [150.7, -104.2, 33, 'folded'],
+  [151.4, -105.6, 86, 'arm'],
+  [150.9, -106.5, 104, 'arm'],
+  // A45691. Loose chairs between the avenue and the café.
+  [142.31, -138.6, 160, 'arm'],
+  [143.2, -138.9, 188, 'arm'],
+  [145.5, -138.4, 175, 'arm'],
+]
+
+// A45691. The café terrace beyond the avenue. The plate shows two files of
+// tables with slatted chairs. Their number is read along the kerb, and the
+// depth of the second file is a guess. They keep clear of the avenue's trees.
+export const tables = Array.from({ length: 10 }, (_, i) => ({
+  x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+  z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
+}))
+for (const [i, { x, z }] of tables.entries())
+  for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
+    const a = i * 1.1 + k * 2.15,
+      r = 0.64 + 0.12 * Math.sin(i + k * 2)
+    const c = Math.sin(a),
+      d = Math.cos(a)
+    seats.push([x + c * r, z + d * r, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
+  }
+
+// A45691. Green city benches on the far footway, facing the basin.
+export const benches = [
+  { x: 151.9, z: -128.1, facing: 174 },
+  { x: 143.4, z: -129.0, facing: 174 },
 ]
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
@@ -118,6 +175,12 @@ export const kiosks = [
   { x: -44.6, z: -108.9, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
 ]
 
+// A45578S. On the turf before the Mulhouse hedge.
+export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
+
+// A45415. The first-aid chest at the end of the patio fence.
+export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
+
 // A47096S. The gardeners' hose, left lying across the pavement.
 export const hose: [number, number][] = [
   [11.3, 138.0],
@@ -152,6 +215,11 @@ for (const [x, z] of seats) solid(x, z, 0.36)
 for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
+for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
+for (const { x, z } of tables) solid(x, z, 0.4)
+for (const { x, z, facing } of benches)
+  for (const s of [-0.85, 0, 0.85])
+    solid(x + s * Math.cos((facing * Math.PI) / 180), z + s * Math.sin((facing * Math.PI) / 180), 0.42)
 for (const { x, z, w, d } of kiosks) solid(x, z, Math.hypot(w, d) / 2 + 0.2)
 
 export function hitsLife(x: number, z: number) {
