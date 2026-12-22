@@ -25,7 +25,6 @@
 17. **Long timber and boards** need the size of their print (`box(…, print)`). Without it the mirrored print is stretched along the whole length.
 
 16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
-17. **Polished metal and thick glass** (`hebrard.mjs`). Polished metal is made of what it mirrors, so bake that: for each face, reflect the visitor's view and look up the lamps, the bright edges of the opening and the dark stage. The print holds the colour of the highlight, not of the metal, and the `plate` finish lets its glow follow the bake. Clear glass (`crystal`) is see-through in the middle, closes towards the outline, and carries the same baked glints. Coloured glass is a solid heart inside a clear shell.
 
 Faces and shoes still give a mannequin away within 2 m.
 
