@@ -49,7 +49,8 @@ export function northTrees(): Planting[] {
       trees.push({
         x,
         z,
-        height: 16.4 + 3.2 * r,
+        // Low about the ring at the Concorde: the sky shows above them in A47212S.
+        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : 16.4 + 3.2 * r,
         width: 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,

@@ -96,7 +96,8 @@ export const runs = {
     [142.5, -220.8],
     [129.1, -218.5],
     [126.4, -221.1],
-    [124.1, -220.3],
+    // Plan VI runs on to (65.5, -196). Our plot 63b still stands in the way there.
+    [86, -204.4],
   ],
   // West side, along the avenue Victor-Emmanuel III, plan VII.
   // The boards start at the wall of the Grand Palais.
