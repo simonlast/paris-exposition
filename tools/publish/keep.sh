@@ -7,19 +7,28 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-name=live-assets
-list=$(bash "$here/artifacts.sh" "$name" main) || list=
-# The steps before these stored the whole site.
-if [ -z "$list" ]; then name=github-pages; list=$(bash "$here/artifacts.sh" "$name" main) || list=; fi
+list=$(bash "$here/artifacts.sh" live-assets main | sed 's/^/live-assets /') || list=
+# Releases before 22 December 2026, 08:34 UTC, stored only the whole site.
+list+=$'\n'$(bash "$here/artifacts.sh" github-pages main | awk '$3 < 1797928440 { print "github-pages", $0 }')
 replaced=$(date +%s)
-while read -r _ run time; do
+wanted=()
+while read -r name _ run time; do
   [ -n "${run:-}" ] || continue
   [ "$replaced" -gt "$(($(date +%s) - 21600))" ] || break
   replaced=$time
-  bash "$here/fetch.sh" "$name" "$run" "$work/old" </dev/null || continue
-  if [ "$name" = github-pages ]; then tar -xf "$work/old/artifact.tar" -C "$work/old" ./assets; mv "$work/old/assets"/* "$work/old/"; fi
-  before=$(find dist/assets -type f | wc -l)
-  find "$work/old" -maxdepth 1 -type f ! -name artifact.tar -exec cp --update=none {} dist/assets/ \;
-  echo "Kept $(($(find dist/assets -type f | wc -l) - before)) files of run $run"
+  wanted+=("$name $run $work/$run")
 done <<< "$list"
+[ ${#wanted[@]} -gt 0 ] || exit 0
+printf '%s\n' "${wanted[@]}" | xargs -P4 -L1 bash "$here/fetch.sh"
+for entry in "${wanted[@]}"; do
+  read -r name run old <<< "$entry"
+  [ -d "$old" ] || continue
+  if [ "$name" = github-pages ]; then
+    tar -xf "$old/artifact.tar" -C "$old" ./assets
+    old=$old/assets
+  fi
+  before=$(find dist/assets -type f | wc -l)
+  find "$old" -maxdepth 1 -type f -exec cp --update=none {} dist/assets/ \;
+  echo "Kept $(($(find dist/assets -type f | wc -l) - before)) files of run $run"
+done
 exit 0
