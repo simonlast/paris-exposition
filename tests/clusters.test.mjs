@@ -98,3 +98,57 @@ test('A flat sheet with a front and a back keeps its outline', () => {
   assert.ok(Math.abs(area - 2) < 1e-4, `area ${area}`)
   assert.ok(corners < index.length / 4, `corners ${corners} of ${index.length}`)
 })
+
+test('A lawn of loose blades does not go bald far off', () => {
+  const position = [],
+    index = []
+  let seed = 1
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  // Eight blades to a square decimetre, each of two triangles.
+  for (let i = 0; i < 12800; i++) {
+    const [x, z, turn, wide, tall] = [
+      4 * random(),
+      4 * random(),
+      6.3 * random(),
+      0.002,
+      0.03 + 0.02 * random(),
+    ]
+    const [dx, dz] = [wide * Math.cos(turn), wide * Math.sin(turn)]
+    const at = position.length / 3
+    position.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x - dx, tall, z - dz, x + dx, tall, z + dz)
+    index.push(at, at + 1, at + 2, at + 2, at + 1, at + 3)
+  }
+  const corners = new Uint32Array(index)
+  const lawn = clusters(
+    new Float32Array(position),
+    corners,
+    new Float32Array(position.length),
+    [0, 0, 0],
+  )
+  const p = [...position]
+  // Vertices added for blades that grew.
+  for (const n of lawn.stand) p.push(n)
+  const area = (list) => {
+    let sum = 0
+    for (let t = 0; t < list.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => new Array(3).fill(0).map((_, j) => p[3 * list[t + k] + j]))
+      const [u, v] = [b.map((n, k) => n - a[k]), c.map((n, k) => n - a[k])]
+      sum +=
+        Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
+    }
+    return sum
+  }
+  const all = area(index)
+  let last = Infinity
+  for (const away of [5, 10, 20, 40, 80]) {
+    const list = []
+    cut(lawn, 2, 0, 2 + away, 0.5 / 1250, (i) =>
+      list.push(...lawn.index.subarray(lawn.first[i], lawn.first[i] + lawn.count[i])),
+    )
+    const share = area(list) / all
+    assert.ok(share > 0.85 && share < 1.15, `${share} of the blades at ${away} m`)
+    assert.ok(list.length <= last)
+    last = list.length
+  }
+  assert.ok(last < index.length / 4, `${last / 3} of ${index.length / 3} at 80 m`)
+})

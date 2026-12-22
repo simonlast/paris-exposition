@@ -277,8 +277,9 @@ function areaOf(index: Uint32Array, t: number, p: Float32Array) {
 //
 // A part this many times longer than an error that shows may be left out.
 const apart = 4
-function thin(index: Uint32Array, goal: number, held: Uint8Array, vertices: Vertices, worst: number) {
-  const { place } = vertices
+type Bit = { from: number[]; lo: number[]; hi: number[]; area: number; stays: boolean }
+// The parts of a shape that do not touch, and which one a corner belongs to.
+function bitsOf(index: Uint32Array, held: Uint8Array, { place, position: p }: Vertices) {
   const parent = new Map<number, number>()
   const find = (i: number) => {
     let at = i
@@ -296,18 +297,17 @@ function thin(index: Uint32Array, goal: number, held: Uint8Array, vertices: Vert
     parent.set(find(place[index[t + 1]]), a)
     parent.set(find(place[index[t + 2]]), a)
   }
-  type Bit = { from: number[]; lo: number[]; hi: number[]; stays: boolean }
   const bits = new Map<number, Bit>()
-  const p = vertices.position
   for (let t = 0; t < index.length; t += 3) {
     const at = find(place[index[t]])
     let bit = bits.get(at)
     if (!bit) {
       const lo = [Infinity, Infinity, Infinity],
         hi = [-Infinity, -Infinity, -Infinity]
-      bits.set(at, (bit = { from: [], lo, hi, stays: false }))
+      bits.set(at, (bit = { from: [], lo, hi, area: 0, stays: false }))
     }
     bit.from.push(t)
+    bit.area += areaOf(index, t, p)
     for (let j = 0; j < 3; j++) {
       const v = index[t + j]
       if (held[v]) bit.stays = true
@@ -317,6 +317,33 @@ function thin(index: Uint32Array, goal: number, held: Uint8Array, vertices: Vert
       }
     }
   }
+  return { bits, of: (v: number) => bits.get(find(place[v]))! }
+}
+// How much surface went with loose parts that lost most of theirs. Moving corners
+// makes a leaf vanish as soon as its width no longer shows. One leaf is not missed,
+// but a lawn or a hedge goes bald.
+function lost({ bits, of }: ReturnType<typeof bitsOf>, less: Uint32Array, p: Float32Array) {
+  const left = new Map<Bit, number>()
+  for (let t = 0; t < less.length; t += 3) {
+    const bit = of(less[t])
+    left.set(bit, (left.get(bit) ?? 0) + areaOf(less, t, p))
+  }
+  let sum = 0,
+    all = 0
+  for (const bit of bits.values()) {
+    const now = left.get(bit) ?? 0
+    all += bit.area
+    if (now < 0.6 * bit.area) sum += bit.area - now
+  }
+  return { area: sum, share: all ? sum / all : 0 }
+}
+function thin(
+  index: Uint32Array,
+  goal: number,
+  { bits }: ReturnType<typeof bitsOf>,
+  vertices: Vertices,
+  worst: number,
+) {
   const long = ({ lo, hi }: Bit) => Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
   // Parts of about one size stand in for each other, the smallest first.
   const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => long(a) - long(b))
@@ -329,11 +356,10 @@ function thin(index: Uint32Array, goal: number, held: Uint8Array, vertices: Vert
   for (let i = 0; i + 1 < loose.length && left > goal; i += 8) {
     const some = loose.slice(i, i + 8)
     const most = long(some[some.length - 1])
-    const area = (bit: Bit) => bit.from.reduce((sum, t) => sum + areaOf(index, t, p), 0)
     some.sort((a, b) => a.from[0] - b.from[0])
-    const all = some.reduce((sum, bit) => sum + area(bit), 0)
+    const all = some.reduce((sum, bit) => sum + bit.area, 0)
     const stay = some.filter((_, k) => (k + i / 8) % 2)
-    const kept = stay.reduce((sum, bit) => sum + area(bit), 0)
+    const kept = stay.reduce((sum, bit) => sum + bit.area, 0)
     if (!kept) continue
     const by = Math.sqrt(all / kept)
     // One that would grow out of proportion shows.
@@ -446,8 +472,13 @@ export function clusters(
       )
       let [less, error]: [Uint32Array, number] = [new Uint32Array(moved[0]), moved[1]]
       const enough = (n: number) => n > 0 && n <= 0.85 * whole.length
-      if (mayThin && (!enough(less.length) || error > 0)) {
-        const other = thin(whole, goal, shared, vertices, enough(less.length) ? error : Infinity)
+      if (!enough(less.length) || error > 0) {
+        const bits = bitsOf(whole, shared, vertices)
+        const gone = lost(bits, less, position)
+        // What is missing shows like one hole of that size.
+        if (gone.share > 0.02) error = Math.max(error, Math.sqrt(gone.area))
+        const other =
+          mayThin && thin(whole, goal, bits, vertices, enough(less.length) ? error : Infinity)
         if (other && enough(other.index.length)) ({ index: less, error } = other)
         ;({ position, extra, place } = vertices)
       }
