@@ -4,8 +4,8 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { boxEdge, heap, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
-import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { boxEdge, earth, heap, inside, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
+import { cone, fringe, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
@@ -29,7 +29,7 @@ import {
   type V3,
 } from '../southKit.ts'
 
-const timber = 0x68503f,
+const timber = 0x6b3c2d,
   granite = 0xb9b2a2,
   concrete = 0xd5cfbf
 
@@ -65,12 +65,11 @@ function post() {
   }
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
   // One skin round all four sides, so the arrises close. The render is nearly
-  // true. It is marked by the joints of its three lifts and by chipped arrises.
+  // true: one long shaft, with a single joint near its foot and chipped arrises.
   const rough = (a: number, y: number) =>
-    0.0011 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
-    0.0009 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y) +
-    0.0016 * Math.pow(0.5 + 0.5 * Math.sin(17 * y + 6 * Math.sin(3 * a) + 3 * a), 9)
-  const joints = [0.6, 1.19, 1.77]
+    0.0009 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(11 * y + 6 * Math.sin(7 * a)) +
+    0.0009 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+  const joints = [0.6]
   const joint = (y: number) => (joints.some((q) => Math.abs(q - y) < 0.003) ? 1 : 0)
   // 0 in the middle of a face, 1 on the arris.
   const arris = (a: number) => Math.pow(Math.abs(Math.sin(2 * a)), 14)
@@ -513,7 +512,7 @@ function potShape() {
     if (y > 0.384) {
       const wave = 0.418 + 0.013 * Math.sin(a * Math.PI)
       const spot = flower(((((a * 1 + 0.5) % 1) + 1) % 1) * 0.13 - 0.065, y - wave + 0.008, 0.017)
-      return spot || (Math.abs(y - wave) < 0.0065 ? 0x9a6a50 : clay())
+      return spot || (Math.abs(y - wave) < 0.0065 ? 0xb08a6c : clay())
     }
     if (y > 0.05) {
       // Ribbons leave the rim as points, widen, cross and end at the foot.
@@ -523,7 +522,7 @@ function potShape() {
           width = 0.075 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t)) + 0.01
         for (const s of both) {
           const q = (((a + s * swing) % 1) + 1) % 1
-          if (Math.min(q, 1 - q) < width) return 0x9c7058
+          if (Math.min(q, 1 - q) < width) return 0xbd9d80
         }
       }
       for (const [level, shift] of [
@@ -866,14 +865,19 @@ function basin() {
     )
     // Shoulder at the head of the pool, highest beside the spill.
     kerb(
-      way([
-        [channel + 0.04, -0.02, mouth],
-        [channel + 0.09, 0.06, mouth + 0.01],
-        [channel + 0.17, 0.075, mouth + 0.02],
-        [channel + 0.27, 0.0, mouth + 0.04],
-        [0.5, -drop, mouth + 0.06],
-      ]),
-      0.1,
+      way(
+        // One low wave: it swells beside the spill and sinks into the kerb.
+        Array.from({ length: 19 }, (_, i): V3 => {
+          const t = i / 18
+          const swell = Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * t)) ** 1.6
+          return [
+            channel + 0.03 + (0.47 - channel) * t,
+            -drop + 0.105 * swell,
+            mouth - 0.03 * Math.sin(Math.PI * t) + 0.06 * t * t,
+          ]
+        }),
+      ),
+      0.125,
     )
     kerb(way(poolEdge.map(([x, z]): V3 => [x, -drop, z])), 0.085)
   }
@@ -1171,6 +1175,16 @@ const quarterLine: [number, number][] = [
   [1.62, 5.9],
 ]
 const turf = lawnHeight
+// The two summer borders of a quarter. Beside the house its terrace, 2.5 m from
+// the middle, comes forward over the corner where they would begin.
+const banks = (n: number): [number, number][][] => [
+  n === 2
+    ? [[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.47, 7.8], [2.47, 6.97], [2.05, 6.97]]
+    : [[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.05, 7.5]],
+  n === 3
+    ? [[6.28, 2.05], [6.97, 2.05], [6.97, 2.47], [7.8, 2.47], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]]
+    : [[6.28, 2.05], [7.5, 2.05], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]],
+]
 function planted(n: number) {
   const roll = dice(700 + n)
   const beds = (
@@ -1209,43 +1223,37 @@ function planted(n: number) {
     [2.45, 5.1],
     [5.1, 2.45],
   ])
-    leaves('tufted', x, turf(x, z) - 0.02, z, 1, 360 * roll())
-  // A pale clipped edging, then a loose summer border up to the hedge.
-  // A45514 has turf right up to the flowers on the avenue side.
-  const avenue = n === 0 || n === 3
-  for (const [x, z] of avenue ? [] : run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
-    leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
-    leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
+    // Both lean to the right as A45514 sees them.
+    leaves('tufted', x, turf(x, z) - 0.02, z, 1, (toView(x, z) * 180) / Math.PI - 90 + 30 * (roll() - 0.5), 1.02)
+  // Thin twiggy shrubs lean over both shoulders of the pool. A45514.
+  for (const u of [-0.72, 0.72]) {
+    const v = mouth - 0.12,
+      x = court.fountain + (u - v) * Math.SQRT1_2 * wider,
+      z = court.fountain - (u + v) * Math.SQRT1_2 * wider
+    grow(
+      'spray',
+      [0, 1, 2, 3].map((i) => ({
+        x: x + 0.1 * (roll() - 0.5),
+        y: turf(x, z) - 0.02,
+        z: z + 0.1 * (roll() - 0.5),
+        size: 0.3 + 0.14 * roll(),
+        height: 0.36 + 0.14 * roll(),
+        turn: 1.6 * i + roll(),
+        tilt: new T.Vector3(0.9 * (roll() - 0.5), 1, 0.9 * (roll() - 0.5)).normalize(),
+        colour: 0xd9cdbd,
+      })),
+    )
   }
   // A45514 looks across this bank: buff and orange heads over white and mauve.
-  const bank = {
-    y: turf(3.4, 7.1) - 0.01,
-    front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7,
+  const bank = { y: turf(3.4, 7.1) - 0.01, front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7 }
+  for (const line of banks(n)) {
+    mixedBorder(line, { ...bank, walled: n > 1 })
+    // The large scan shows no edging here: the lawn ends in a lip of long grass.
+    fringe(line, turf, -0.3, true)
   }
-  mixedBorder(
-    [
-      [2.05, 6.28],
-      [4.75, 6.28],
-      [5.5, 7.3],
-      [5.6, 8.05],
-      [2.95, 8.05],
-      [2.05, 7.5],
-    ],
-    bank,
-  )
-  mixedBorder(
-    [
-      [6.28, 2.05],
-      [7.5, 2.05],
-      [8.05, 2.95],
-      [8.05, 5.6],
-      [7.3, 5.5],
-      [6.28, 4.75],
-    ],
-    bank,
-  )
   // Pale-leaved bushes near the point of the pool on the avenue side, low roses
   // on the other.
+  const avenue = n === 0 || n === 3
   if (avenue)
     for (const [x, z, k] of [
       [2.95, 4.35, 1],
@@ -1257,6 +1265,21 @@ function planted(n: number) {
   else
     for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
       heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A46722S has low roses with labels here in June. By late summer, in A45514,
+  // they had gone out of flower between the pale bushes.
+  if (avenue)
+    for (const [x, z] of [[2.35, 4.0], [2.62, 4.75], [4.0, 2.35], [4.75, 2.62]])
+      heap('caneRose', x, z, 0.5, 0.46, { y: turf(x, z) - 0.01, tall: 0.5, size: 1, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A bank of big leaves closes the border against the hedge. A46722S.
+  const leafy = [
+    ...run(2.7, 7.7, 0.34, 7.72, 0.2, 1.5, 1.45),
+    ...run(2.9, 7.4, 0.36, 7.4, 0.2, 1.25, 1.15),
+  ]
+  beds('broadleaf', leafy)
+  beds(
+    'broadleaf',
+    leafy.map(([x, z, size, tall]) => [z, x, size, tall]),
+  )
   grow(
     'spruce',
     [
@@ -1306,6 +1329,26 @@ function pergola() {
         colour: 0xe9d9c4,
       })),
     )
+    // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.
+    const gold = [0xf2c638, 0xeeb02e, 0xf4d664, 0xe99a2c]
+    grow(
+      'spray',
+      Array.from({ length: 30 }, (_, i) => {
+        const v = -2 + (4.1 * ((i * 0.618) % 1)),
+          u = i % 2 ? 0.72 : -0.72
+        const bunch = Math.sin(3.4 * v + (i % 2 ? 0 : 2)) > -0.25
+        return {
+          x: u + 0.08 * Math.sin(i * 5.3),
+          y: 3.32 - 0.28 * ((i * 0.37) % 1),
+          z: v,
+          size: bunch ? 0.6 : 0.36,
+          height: bunch ? 0.55 : 0.35,
+          turn: 2.4 * i,
+          tilt: new T.Vector3(Math.sign(u), -0.5 + 0.9 * Math.sin(i * 3.1), 0.5 * Math.sin(i * 1.7)).normalize(),
+          colour: gold[i % 4],
+        }
+      }),
+    )
   })
 }
 // A45514 sees the carving of the near pot through a gap in the leaves. This is
@@ -1321,11 +1364,11 @@ function pot(x: number, y: number, z: number, arm: number) {
   if (arm === 2) {
     const u = x - 0.1 * Math.sign(x)
     relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
-    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true, bare: toView(u, z) })
+    petuniaPot(u, z, 0.25, { y: y + 0.435, rim: y + 0.5, soil: 0.263, lush: 0.95, bare: toView(u, z) })
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
-  petuniaPot(x, z, 0.33, { y: y + 0.5, rim: y + 0.55, trail: true })
+  petuniaPot(x, z, 0.28, { y: y + 0.42, rim: y + 0.49, soil: 0.264, lush: 1.1 })
 }
 // Wall fountain in one corner, facing the centre, with its channel and pool.
 function corner() {
@@ -1403,7 +1446,9 @@ function corner() {
     // Yellow and orange heads heaped in the bowl, with leaves over its lip.
     heap('marigold', 0, 0.18, 0.95, 0.34, { y: 1.55, tall: 0.75, size: 0.8, step: 0.13, power: 3, lean: 0.8, colours: [0xe8c24a, 0xd98a3a, 0xefd88a] })
     heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
-    // Young thujas on both sides and a drooping one behind.
+    // Young thujas on both sides and a drooping one behind. Those of the two
+    // corners by the avenue stand further back, see `cedars`.
+    if (placement().elements[12] > court.x) return
     const grown = (u: number, v: number, r: number, h: number) =>
       grow('spruce', [
         {
@@ -1422,7 +1467,24 @@ function corner() {
 }
 export function vacherot() {
   group(court.x, 0, court.z, 0, garden)
+  cedars()
   avenueBeds()
+}
+// Weeping cedars behind the two fountains by the avenue, taller than the
+// pergola. Each was found where the sight lines of A47222, A45549S and A45578S cross.
+function cedars() {
+  const at = [
+    [-18, 344.8, 3.1],
+    [-19, 344.3, 3.7],
+    [-20, 344.7, 3.1],
+    [-17, 328.3, 3.55],
+    [-18, 327.75, 3.55],
+    [-19, 326.95, 3.15],
+  ]
+  grow(
+    'spruce',
+    at.map(([x, z, h]) => ({ x, y: -0.03, z, size: h / 7.4, height: h / 6, turn: 5 * x + z })),
+  )
 }
 function garden() {
   const { floor, half } = court
@@ -1437,7 +1499,7 @@ function garden() {
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.36, trim: true, mown: 0.62 },
+        { tile: 0.36, trim: true, mown: 0.62, bare: banks(k) },
       )
       planted(k)
       corner()
@@ -1456,7 +1518,8 @@ function garden() {
         pot(s * 1.765, court.plinth.top, 5.96, k)
         // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
         // stand there, and one feathery conifer taller than the pergola.
-        if (k !== 1) hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
+        // Its foot hides the cut edge of the ground round the sunken garden.
+        if (k !== 1) hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.32, -0.24)
         // South of the pergola the piers stand open to the ground.
         else if (s < 0)
           grow(
@@ -1574,7 +1637,14 @@ function avenueBeds() {
   ]) {
     const middle = (from + to) / 2,
       long = to - from
-    box(-13.5, 0, middle, 4.6, 0.05, long - 0.3, 0x3d3325)
+    // Dug right up to the grass, under the box edging too.
+    const soil: [number, number][] = [
+      [-15.8, from - 0.07],
+      [-10.94, from - 0.07],
+      [-10.94, to + 0.07],
+      [-15.8, to + 0.07],
+    ]
+    earth(soil, 0.045, 0, 0, undefined, 0.08)
     grow(
       'quickset',
       // The near hedge runs on past its bed towards the pergola.
@@ -1585,7 +1655,7 @@ function avenueBeds() {
           y: 0,
           z: from + 0.07 + 0.25 * i,
           size: 1,
-          height: 1 + 0.035 * r(5.7),
+          height: 0.92 + 0.035 * r(5.7),
           // Along the avenue, either way round.
           turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
         }
@@ -1597,16 +1667,17 @@ function avenueBeds() {
       middle + (middle < court.z ? 0.45 : 0),
       0.4,
       long + (middle < court.z ? 0.7 : -0.2),
-      1.02,
+      0.94,
     )
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
     if (middle < court.z) box(-15.42, 0, 334.1, 0.75, 0.045, 1.2, 0x3d3325)
-    boxEdge([-11.13, from], [-11.13, to])
-    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.33, end], [-14.85, end])
+    boxEdge([-11.13, from], [-11.13, to], 0, undefined, 0.76)
+    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.33, end], [-14.85, end], 0, undefined, 0.76)
     verge(-10.58, middle, 0.76, long + 1.7, 0.19)
     verge(-13.1, from - 0.45, 4.3, 0.8)
-    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3])
+    // The bed before Mulhouse is far redder than its neighbour. A45578S.
+    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3], middle > court.z)
   }
   // Broad and small leaves mixed, heaped above the clipped hedge.
   const mixed = both
@@ -1617,7 +1688,7 @@ function avenueBeds() {
       z: court.z + v + 0.2 * Math.cos(i * 3.7),
       turn: i * 2.4,
       broad: i % 2,
-      tall: 1.35 + 0.2 * Math.sin(i * 4.3),
+      tall: 1.75 + 0.25 * Math.sin(i * 4.3),
     }))
   grow(
     'laurel',

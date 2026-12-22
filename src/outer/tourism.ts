@@ -318,7 +318,8 @@ function interior(f: Form) {
     n = nave
   const inside = 0.13
   f.use('stone', 0xb9b2a3)
-  f.box((left + right) / 2, 0, (far + near) / 2, right - left - 0.4, inside, near - far - 0.2)
+  // It meets the floor of the vestibule, without a slot at the door.
+  f.box((left + right) / 2, 0, (far + 0.1 + near) / 2, right - left - 0.4, inside, near - far - 0.1)
   f.use('stone', 0x7f796d)
   for (let z = near - 0.8; z > n.far; z -= 0.8)
     f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.1, 0.002, 0.006)

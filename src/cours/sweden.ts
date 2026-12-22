@@ -17,12 +17,14 @@ export const sweden = {
   wing: 6.85,
   pool: { left: -2.33, right: 2.19, near: 2.7, far: 15.06 },
   paving: { half: 4.62, far: 18.6 },
+  mast: { x: 4.84, z: 10.5 },
 }
 // West, east, north and south edges of the grass.
 const verge = sweden.paving.half + 0.02
 export const lawns: [number, number, number, number][] = [
   [-10.5, -verge, -2.2, 20.9],
-  [verge, 11, -8, 17.3],
+  [verge, 9.72, 1.3, 17.3],
+  [verge, 8.5, -2, 1.3],
   [-verge, verge, sweden.paving.far + 0.02, 20.9],
   [verge, 11, 19.2, 20.9],
 ]
@@ -714,22 +716,34 @@ export function tub(f: Form, x: number, y: number, z: number) {
   f.ball(x, y + 0.86, z, 0.47, 4200, [0x5c6c2e, 0x6b7a35, 0x4f5e29, 0x7a8740], 0.032)
 }
 // Ankle-high clipped box, leaf by leaf over a dark core.
+// Edging of the lawn along the avenue, turning the corner to the door (A46147S).
+export const edging: [number, number][] = [
+  [9.62, 17.3],
+  [9.75, 7.4],
+  [9.72, 1.3],
+  [9.4, 0.5],
+  [8.95, -0.9],
+  [8.62, -1.85],
+  [8.1, -2.2],
+  [6.85, -2.45],
+  [5.6, -2.6],
+]
 function hedge(f: Form, x0: number, x1: number, z: number, y: number) {
   f.use('wood', 0x2f3d20)
-  f.box((x0 + x1) / 2, y, z, x1 - x0, 0.2, 0.2)
-  const count = Math.round((x1 - x0) * 420)
+  f.box((x0 + x1) / 2, y, z, x1 - x0 - 0.06, 0.13, 0.1, 0.04)
+  const count = Math.round((x1 - x0) * 900)
   for (let i = 0; i < count; i++) {
     const a = f.random() * Math.PI
     const out = new Vector3((f.random() - 0.5) * 0.5, Math.sin(a), Math.cos(a))
     f.leaf(
       [
         x0 + f.random() * (x1 - x0),
-        y + 0.03 + 0.2 * Math.sin(a) + 0.02 * f.random(),
-        z + 0.125 * Math.cos(a),
+        y + 0.02 + (0.13 + 0.07 * f.random()) * Math.sin(a) + 0.015 * f.random(),
+        z + (0.07 + 0.06 * f.random()) * Math.cos(a),
       ],
       out,
-      0.036,
-      [0x4c5c2c, 0x5f7036, 0x3b4a24],
+      0.034,
+      [0x4c5c2c, 0x5f7036, 0x3b4a24, 0x6d7a42],
     )
   }
 }
@@ -926,6 +940,13 @@ function forecourt(f: Form) {
   // grass is in swedenGrounds.ts.
   hedge(f, -10.5, 4.5, 21.05, g)
   hedge(f, 5.9, 11, 21.05, g)
+  for (const [i, [x1, z1]] of edging.slice(1).entries()) {
+    const [x0, z0] = edging[i]
+    const long = Math.hypot(x1 - x0, z1 - z0)
+    f.at((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(z1 - z0, x1 - x0) / (Math.PI / 180), () =>
+      hedge(f, -long / 2 - 0.05, long / 2 + 0.05, 0, g),
+    )
+  }
   // Folding iron guards at the ends of the steps.
   f.use('metal', iron)
   for (const [x, z, w] of [
@@ -942,10 +963,46 @@ function forecourt(f: Form) {
     })
   bench(f, 7.6, g, 9.5, -90)
   bench(f, 7.6, g, 13.4, -90)
+  // It turns its back to the lawn, beside the cauldron at the avenue door.
+  bench(f, 8.1, g, -2.95, 193)
+  // Bare pine mast at the edge of the paving, its rope made fast at chest height
+  // (A45526). A tub hides the foot and the picture cuts off the top.
+  f.use('wood', 0x876a50)
+  f.at(sweden.mast.x, 0, sweden.mast.z, 0, () => {
+    f.lathe(
+      0,
+      0,
+      [
+        [g, 0.115],
+        [4, 0.105],
+        [9, 0.085],
+        [12.6, 0.062],
+      ],
+      16,
+    )
+    f.lathe(
+      0,
+      0,
+      [
+        [12.6, 0.05],
+        [12.63, 0.1],
+        [12.72, 0.12],
+        [12.81, 0.1],
+        [12.84, 0.01],
+      ],
+      12,
+    )
+    f.use('metal', iron)
+    f.box(0.13, 0.7, 0, 0.05, 0.16, 0.03, 0.008)
+    f.use('wood', 0xb8a78a)
+    f.bar([0.15, 0.78, 0], [0.09, 12.58, 0], 0.011)
+    f.bar([0.15, 0.78, 0.03], [0.09, 12.58, 0.03], 0.011)
+    for (let i = 0; i < 4; i++) f.box(0.15, 0.7 + i * 0.035, 0, 0.045, 0.02, 0.09, 0.008)
+  })
   // Milles bronze on the north lawn, arms flung up above a coiled tail.
   f.at(7.83, g, 2.03, -10, () => {
     f.use('stone', 0xd3c9b6)
-    f.box(0, 0, 0, 0.62, 0.92, 0.6, 0.015)
+    f.box(0, 0, 0, 0.6, 0.92, 0.44, 0.015)
     const triton: Limb[] = [
       [[0, 0.4, 0], [0, 0.6, 0.02], 0.085, 0.075],
       [[0, 0.6, 0.02], [0, 0.74, 0.01], 0.075, 0.095],

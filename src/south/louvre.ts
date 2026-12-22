@@ -7,7 +7,7 @@ import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
 import { heap } from '../flowerBeds.ts'
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   blooms,
@@ -673,8 +673,25 @@ function ledge() {
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
   // Dark leaves close the trough and lean over it. A45551.
-  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
-  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, {
+    y: y - 0.05,
+    tall: h / 0.4,
+    size: 0.8,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    dome: 0.15,
+    shade: 0.4,
+  })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, {
+    y: y + 0.12 * h,
+    tall: h / 0.38,
+    size: 0.85,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    colours: bloom,
+  })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
@@ -861,7 +878,8 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre.
+// Closed lawn outline in metres east and south of the centre. A strip of gravel
+// more than a metre wide runs between them and the kerb (A45551).
 const lawns: [number, number][][] = [
   [
     [14.9, 4],
@@ -872,15 +890,15 @@ const lawns: [number, number][][] = [
     [17.7, -9],
     [19.4, -8.3],
     [19.9, -5],
-    [19.2, -1],
-    [17.6, 2.2],
+    [18.3, -1.7],
+    [16.2, 1.5],
   ],
   [
     [9.8, 8.4],
     [12.2, 7.2],
-    [14.4, 7.9],
-    [15.1, 9.6],
-    [14.6, 12],
+    [14.2, 7.9],
+    [14.1, 9.6],
+    [14.3, 12],
     [12.6, 13.2],
     [10.4, 11.9],
   ],
@@ -892,40 +910,35 @@ const rounded = (line: [number, number][]) =>
     'catmullrom',
     0.6,
   )
-function turf(line: [number, number][]) {
-  const curve = rounded(line)
-  const cx = line.reduce((s, p) => s + p[0], 0) / line.length,
-    cz = line.reduce((s, p) => s + p[1], 0) / line.length
-  return sheet(
-    56,
-    14,
-    (u, v) => {
-      const p = curve.getPoint(u % 1)
-      const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.075 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
-    },
-    (x, _, z) =>
-      mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
-  )
-}
 function garden() {
   lawns.forEach((line, i) => {
-    whole('lawn' + i, () => turf(line))
-    turfed(
+    grassPlot(
+      'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
         .map((p) => [p.x, p.z] as const),
-      () => 0.05,
-      { wild: true },
+      () => 0.015,
     )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
-      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, {
+        tall: 1.5,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: [...pale, 0xe0b4bd],
+      })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, {
+        tall: 1.4,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: red,
+      })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.
@@ -949,9 +962,9 @@ function garden() {
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
-    [18.4, 3.0, -60],
-    [18.85, 2.1, 100],
-    [18.1, 2.6, -120],
+    [15.5, 4.9, -60],
+    [15.95, 4.4, 100],
+    [15.05, 5.4, -120],
     [12.2, 6.3, 200],
     [11.6, 6.0, 170],
     [18.5, -3.0, 95],

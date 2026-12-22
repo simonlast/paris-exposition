@@ -65,34 +65,21 @@ export async function loadDisplay() {
   for (const [side, shape] of decodeDisplay(bytes)) reliefTemplate(displayKey(side), shape)
 }
 
-// One clear sheet to each window, thin enough to leave the display readable.
-// The same surface as the panes of the quay hall, so it costs no new program.
+// One clear sheet to each window, facing the avenue or the garden.
 export const pane = { width: 3, low: 0.85, high: 1.89, z: 0.117 }
 export function gantPanes(scene: T.Scene) {
   const p = places.find((v) => v.ref === '46')!
-  const panes = new T.InstancedMesh(
-    new T.BoxGeometry(),
-    new T.MeshStandardMaterial({
-      // Pale, because it also mirrors the bright avenue.
-      color: 0xb4bdc1,
-      roughness: 0.08,
-      metalness: 0.55,
-      transparent: true,
-      opacity: 0.2,
-      depthWrite: false,
-    }),
-    4,
-  )
+  const panes = new T.InstancedMesh(new T.PlaneGeometry(), new T.MeshBasicMaterial(), 4)
   panes.name = 'Ganterie glass'
-  panes.userData.customFinish = true
-  panes.receiveShadow = true
+  panes.userData.shopGlass = true
   let i = 0
   for (const a of both)
     for (const b of both)
       panes.setMatrixAt(
         i++,
         new T.Matrix4()
-          .makeScale(0.008, pane.high - pane.low, pane.width)
+          .makeRotationY((a * Math.PI) / 2)
+          .scale(new T.Vector3(pane.width, pane.high - pane.low, 1))
           .setPosition(p.x + a * (p.w / 2 + pane.z), (pane.high + pane.low) / 2, p.z + b * 2.943),
       )
   scene.add(panes)

@@ -14,7 +14,7 @@ export const displays: Record<string, string> = {
   ENRiver7: 'An empty room, open to the avenue behind it',
   ENStreet1:
     'A bare room, open to the river behind it, with three almanac plates by Barbier in a table case',
-  ENStreet2: 'An empty room behind clear glass',
+  ENStreet2: 'A bare room with three red cards of Baignol & Farjon nibs in a glass case',
   ENStreet3: 'An empty room behind clear glass',
   ENStreet4: 'A bare room, open to the river behind it, with two plates of fur coats in a table case',
   ENStreet5: 'Perfume bottles behind the flower borders of Florina',
@@ -24,11 +24,11 @@ export const displays: Record<string, string> = {
   ESEnd2: 'An empty room behind clear glass',
   ESEnd3: 'An empty room behind clear glass',
   ESEnd4: 'The D.I.M. room, with a round table between two tub chairs',
-  ESRiver1: 'A bare room with one almanac plate, L’Oiseau chéri, in a narrow case',
+  ESRiver1: 'A bare room with a tray, box and hand mirror in black lacquer by Dunand in a glass case',
   ESRiver2: 'A bare room with one watercolour of ships by Signac in a frame',
   ESRiver3: 'The far side of the Herbst furniture display',
   ESRiver4: 'The Paul Dumas fabrics seen through the rear window',
-  ESRiver5: 'An empty room behind clear glass',
+  ESRiver5: 'A bare room with one silver cocktail shaker by Puiforcat in a glass case',
   ESRiver6: 'Francis Jourdain’s ceramics on stepped iron shelves',
   ESRiver7: 'The D.I.M. table and cabinet, with the avenue beyond',
   ESStreet1: 'The three projecting vitrines of L’Acropole',
@@ -40,23 +40,25 @@ export const displays: Record<string, string> = {
   ESStreet7: 'The D.I.M. tub chairs, with the river beyond',
   WNEnd1: 'A bare room with one plate of an ermine jacket, 1924, in a narrow case',
   WNEnd2: 'A tapered central light between a dark coat and folded samples',
-  WNEnd3: 'A bare room with one lithograph by Maurice Denis in a frame',
+  WNEnd3: 'A bare room with Puiforcat’s silver service of 1925 on dark felt in a glass case',
   WNEnd4: 'A bare room with one case of Lalique glass: two vases and two wine glasses of 1925',
   WNRiver1: 'A bare room seen from the river, with the back of a framed print',
   WNRiver2: 'A vertical leather goods sign beside recessed bag shelves and printed cloth',
   WNRiver3:
     'A bare room, open to the avenue behind it, with four fashion plates of 1924 and 1925 in a table case',
-  WNRiver4: 'A bare room with one almanac plate, Papillons, in a frame',
+  WNRiver4: 'A bare room with two almanac plates, Papillons and L’Oiseau chéri, in a frame',
   WNRiver5:
     'A bare room, open to the avenue behind it, with an etching of La Rochelle and an engraving of the rue Royale',
   WNRiver6: 'A long dark coat beside the view through to the avenue',
   WNRiver7: 'An empty room, open to the avenue behind it',
-  WNStreet1: 'A bare room, open to the river behind it, with one engraving by Laboureur in a frame',
+  WNStreet1:
+    'A bare room, open to the river behind it, with prints by Laboureur and Maurice Denis in a frame',
   WNStreet2: 'Stacked names beside geometric textiles, pleated skirts and leather goods',
   WNStreet3:
     'A bare room, open to the river behind it, with three plates of the Gazette du bon ton in a table case',
   WNStreet4: 'The photographed GIMEL lettering and curtained door',
-  WNStreet5: 'A bare room below the projecting shade, with two engravings of Paris life in a table case',
+  WNStreet5:
+    'A dark divided front below the projecting shade, and a bare room behind it, with two engravings of Paris life in a table case',
   WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'An empty room, open to the river behind it',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
@@ -65,7 +67,8 @@ export const displays: Record<string, string> = {
   WSEnd4:
     'The Redfern canvas shade above a bare room with two plates of evening dresses in a table case',
   WSRiver1: 'An empty room behind clear glass',
-  WSRiver2: 'An empty room behind clear glass',
+  WSRiver2:
+    'A white front with cut corners and the name René across the glass, and an empty room behind it',
   WSRiver3: 'A divided front with an empty room behind it',
   WSRiver4: 'A pale front, and behind it the backs of three Lyon silks over a rail',
   WSRiver5:

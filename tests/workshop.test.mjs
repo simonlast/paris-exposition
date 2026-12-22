@@ -1,8 +1,11 @@
-// The workshop must hand the builders exactly the shapes they would make.
+// The workshop must hand the builders exactly the shapes they would make, also
+// after a stay in the files that a build ships.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import * as T from 'three'
+import { open as unpackFile } from '../src/workshop/stored.ts'
+import { pack } from '../tools/shapes.mjs'
 
 const open = () =>
   createServer({
@@ -23,6 +26,7 @@ function same(a, b, label) {
     assert.equal(q.array.constructor, p.array.constructor, label + ' ' + key)
     assert.equal(q.itemSize, p.itemSize, label)
     assert.equal(q.normalized, p.normalized, label)
+    assert.equal(!!q.isFloat16BufferAttribute, !!p.isFloat16BufferAttribute, label)
     assert.ok(bytes(p).equals(bytes(q)), label + ' ' + key + ' differs')
   }
 }
@@ -48,11 +52,11 @@ test('Shapes from the workshop match shapes built in place', { timeout: 300000 }
     for (const job of jobs) {
       // A share gets a worker, and so its module state, to itself.
       const own = needsFresh(job) ? await open() : undefined
-      const { result, transfer } = own
-        ? (await own.ssrLoadModule('/src/workshop/jobs.ts')).run(job)
-        : run(job)
+      const { result } = own ? (await own.ssrLoadModule('/src/workshop/jobs.ts')).run(job) : run(job)
       reliefs += result.reliefs?.length ?? 0
-      receive(structuredClone(result, { transfer }))
+      const [stored] = await unpackFile(await pack(result))
+      assert.deepEqual(stored.pack.arrays, result.pack.arrays)
+      receive(structuredClone(stored))
       await own?.close()
     }
     assert.ok(reliefs > 165, 'Too few shapes were prepared: ' + reliefs)

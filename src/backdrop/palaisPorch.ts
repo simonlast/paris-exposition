@@ -1,6 +1,6 @@
 import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
-import { festoonUrn } from './festoonUrn.ts'
+import { vase } from './orders.ts'
 import { ionic, lift, middle, pale, type Point, shade, stone, sweep } from './palaisWalls.ts'
 import { muses, place } from './sculpture.ts'
 
@@ -185,7 +185,7 @@ function stands(m: Mass, s: number) {
       8,
       pale,
     )
-    festoonUrn(m, -39.5, deck, z + e * 5.8)
+    vase(m, -39.5, deck, z + e * 5.8)
   }
   // The low zinc roofs that run back from the stand to the glass.
   m.box(-47.4, deck, z, 7.6, 1.2, 5.6, stone)

@@ -3,6 +3,7 @@ import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { pondWater } from './south/pondWater.ts'
 import { rad } from './model.ts'
+import { recordRelief } from './workshop/made.ts'
 import { quayStone } from './backdrop/quayStone.ts'
 import { flagstones, slabForm } from './ground/masonry.ts'
 import { classify, tag, type Finish } from './finishes.ts'
@@ -100,10 +101,11 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size.
-export function sized(scale: number, fn: () => void) {
+// proportions and another source its size. `rise` is the scale of its heights
+// and `deep` that of its extent from north to south.
+export function sized(scale: number, fn: () => void, rise = scale, deep = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, deep))
   fn()
   root = prev
 }
@@ -140,6 +142,7 @@ function place(
       const before = seed
       paints.set(key, share && !share(key) ? blank : make())
       if (seed !== before) seeded.add(key)
+      else if (key.startsWith('relief:')) recordRelief(key.slice(7), paints.get(key)!)
     }
     bins.set(id, {
       shape: paints.get(key)!,

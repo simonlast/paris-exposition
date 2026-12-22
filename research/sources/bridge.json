@@ -69,6 +69,16 @@
    "lamps-bridge"
   ]
  },
+ "A45420S": {
+  "supports": [
+   "montagnes-russes",
+   "56"
+  ],
+  "shows": "Poiret's carousel with its lettered band, the park's sign and the coaster station, beyond the three barges.",
+  "files": [
+   "paintings/carrousel.webp"
+  ]
+ },
  "A45530": {
   "supports": [
    "61"
@@ -120,6 +130,12 @@
    "sculpture/acropole-shade.webp"
   ]
  },
+ "A48036S": {
+  "supports": [
+   "montagnes-russes"
+  ],
+  "shows": "The false rock and the long white front of the amusement park, past the Pont des Invalides."
+ },
  "A73765X": {
   "supports": [
    "56"
@@ -143,11 +159,36 @@
    "61"
   ]
  },
+ "Blog-Dufrene": {
+  "type": "photograph",
+  "title": "Pont Alexandre et rue des Boutiques",
+  "date": "1925",
+  "archive": "Paris Art Déco 1925",
+  "link": "http://1925paris.blogspot.com/2012/06/pont-alexandre-iii-rue-des-boutiques.html",
+  "licence": "Link only",
+  "shows": "Postcard of the western row seen from the avenue: GIMEL (12), Duranton Fils (10), Fourrures MAX (8) and the northern arch.",
+  "supports": [
+   "61"
+  ]
+ },
  "Cade-577": {
   "supports": [
    "50"
   ],
   "licence": "Link only"
+ },
+ "CAR-2023.0.1486": {
+  "type": "photograph",
+  "title": "Vue panoramique du Pont Alexandre III",
+  "maker": "A. Papeghin, publisher",
+  "date": "1925",
+  "archive": "Musée Carnavalet, Paris Musées",
+  "link": "https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii",
+  "licence": "Link only",
+  "shows": "Postcard, 3000 pixels wide. The whole river side of the western shops, with the fronts of Paul-René (26), Pleyel (28) and Devambez (32) and their names.",
+  "supports": [
+   "61"
+  ]
  },
  "CH-1938-82-106-a_d": {
   "type": "photograph",
@@ -231,7 +272,7 @@
   "link": "https://clevelandart.org/art/1925.37",
   "licence": "CC0 1.0",
   "colour": false,
-  "shows": "Lithograph. Shown in shop 4, Charles Bernel. Its size is that of the image at the Museum of Modern Art, New York.",
+  "shows": "Lithograph. Shown in shop 18, Dony and Miault. Its size is that of the image at the Museum of Modern Art, New York.",
   "supports": [
    "61"
   ],
@@ -509,6 +550,9 @@
  "CNAM-Jourdain": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/jourdain.webp"
   ]
  },
  "CNAM-V-21": {
@@ -569,6 +613,9 @@
  "CNAM-XI-21": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/cecil.webp"
   ]
  },
  "CNAM-XI-23": {
@@ -597,6 +644,20 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "EMB-Baignol": {
+  "type": "photograph",
+  "title": "Présentoir de plumes métalliques Baignol et Farjon",
+  "maker": "Baignol & Farjon",
+  "date": "1920",
+  "archive": "École-Musée de Boulogne-sur-Mer",
+  "link": "https://ecolemusee.boulogne-sur-mer.fr/presentoir-plumes-metalliques-baignol-et-farjon/",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "Shop 15, avenue side. Three red cards with about 240 nibs in a folding cloth case. The scene draws the print again and builds every nib from its measured outline. The photograph itself is not stored.",
+  "supports": [
+   "61"
+  ]
  },
  "Esther-Bridge": {
   "supports": [
@@ -809,6 +870,88 @@
    "src/casesPlan.json"
   ]
  },
+ "MIA-4725": {
+  "type": "photograph",
+  "title": "Coffee and tea service",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/4725",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Five pieces in silver and optical glass, together in one photograph. The proportions of the set in shop 4, Charles Bernel, are read off it and off MIA-8414.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-7098": {
+  "type": "photograph",
+  "title": "Covered vegetable dish on a tray",
+  "maker": "Tétard Frères, attributed to Valéry Bizouard",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/7098",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Silver, ivory and gilt. The museum says that it stood in the French silver section of the 1925 exhibition. Not built yet: for shop 21, Tétard Frères.",
+  "supports": [
+   "61"
+  ]
+ },
+ "MIA-7102": {
+  "type": "photograph",
+  "title": "Cocktail shaker",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/7102",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Silver, 28 cm high. Built from this view for shop 31, Mannati. The side turned away from the camera is inferred.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-8414": {
+  "type": "photograph",
+  "title": "Coffee pot from the service",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/8414",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The coffee pot alone, from nearer. Its plan, its base, the glass handle and the glass on the lid were measured here.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-40236": {
+  "type": "photograph",
+  "title": "Dressing set: tray, hand mirror and covered box",
+  "maker": "Jean Dunand",
+  "date": "1925-1930",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/40236",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Black lacquer with crushed eggshell. Straightened from this photograph for shop 23, Bi-Oxyne.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-objects.webp"
+  ]
+ },
  "NYPL-Delaunay-1925": {
   "type": "plate",
   "title": "Sonia Delaunay: ses peintures, ses objets, ses tissus simultanés, ses modes",
@@ -954,7 +1097,7 @@
   "link": "https://id.rijksmuseum.nl/200535464",
   "licence": "CC0 1.0",
   "colour": true,
-  "shows": "A pochoir plate of the time. Shown in shop 23 on the river side, Dentifrices Bi-Oxyne.",
+  "shows": "A pochoir plate of the time. Shown in shop 12 on the river side, L'Art de l'Installation.",
   "supports": [
    "61"
   ],

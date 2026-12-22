@@ -1,7 +1,8 @@
 import { bowSeat } from './bowSeat.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes, sprayBoxes } from './planter.ts'
-import { carnationSides } from './carnations.ts'
+import { launch } from './river/launch.ts'
+import { carnationDrop, carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -35,14 +36,18 @@ export function westEdge(a: number) {
 
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
-function hull() {
+function hull(waist = halfBeam) {
   const shape = new T.Shape()
   const r = halfBeam
-  shape.moveTo(-15, -r)
+  // Behind a painted wall the side draws in as far as the foot of the stairs.
+  const steps = waist < r ? [2.55] : []
+  shape.moveTo(-15, -waist)
+  for (const x of steps) shape.lineTo(x, -waist).lineTo(x, -r)
   shape.lineTo(15, -r)
   shape.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
-  shape.lineTo(-15, r)
-  shape.absarc(-15, 0, r, Math.PI / 2, Math.PI * 1.5, false)
+  for (const x of steps) shape.lineTo(x, r).lineTo(x, waist)
+  shape.lineTo(-15, waist)
+  shape.absarc(-15, 0, waist, Math.PI / 2, Math.PI * 1.5, false)
   const g = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 5 })
   g.rotateX(-Math.PI / 2)
   const pos = g.attributes.position
@@ -56,15 +61,23 @@ function hull() {
 // A47155S. Under the painted wall the blue barge shows weathered planks and a
 // projecting ledge, down to the water, on the lines of the hull.
 function strake() {
+  // The painted wall hangs in front of the hull, so only the rounded ends show.
+  const cut = 2.55
+  const swing = Math.acos(0.35 / halfBeam)
   const course = (low: number, high: number, out: number) => {
-    const shape = new T.Shape()
     const r = halfBeam + out
-    shape.moveTo(-15, -r)
-    shape.lineTo(15, -r)
-    shape.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
-    shape.lineTo(-15, r)
-    shape.absarc(-15, 0, r, Math.PI / 2, Math.PI * 1.5, false)
-    const g = new T.ExtrudeGeometry(shape, { depth: high - low, bevelEnabled: false, curveSegments: 8 })
+    const prow = new T.Shape()
+    prow.moveTo(cut, -r)
+    prow.lineTo(15, -r)
+    prow.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
+    prow.lineTo(cut, r)
+    const stern = new T.Shape()
+    stern.absarc(-15, 0, r, Math.PI - swing, Math.PI + swing, false)
+    const g = new T.ExtrudeGeometry([prow, stern], {
+      depth: high - low,
+      bevelEnabled: false,
+      curveSegments: 8,
+    })
     return g.rotateX(-Math.PI / 2).translate(0, low, 0)
   }
   const g = mergeGeometries([
@@ -699,6 +712,9 @@ function delicesSkin(deck: number) {
 }
 
 const deckThickness = 0.15
+// Fine grit on the deck and the treads of the blue boat, grey beside the white
+// hull of its neighbour in A45420S.
+const gravel = 0xb9b4aa
 // Délices. The blue barge has its own windows and paint in carnations.ts.
 function framedCabin(left: number, right: number, y: number) {
   const n = 10
@@ -719,6 +735,85 @@ function framedCabin(left: number, right: number, y: number) {
     }
 }
 
+// The wall at the head of the stairs, x1078–1168 y1535–1790 of A45420S. A pale
+// board with a door beside the steps, ruled with blue lines in crossing pairs.
+// It narrows to a ledge that carries a lamp at the end of the flower boxes.
+const doorHead = 2.21
+const boards = [
+  [1.35, 2.2, doorHead, 2.5],
+  [2.05, 2.2, 0.07, doorHead],
+  [2.2, 2.49, 0.07, 1.95],
+]
+function ruled() {
+  const v: number[] = []
+  const wide = 0.017
+  for (const side of both)
+    for (const [a, b, low, high] of boards)
+      for (const slope of both)
+        for (let j = -40; j < 40; j++)
+          for (const twin of [0, 0.047]) {
+            // The line z = c + slope * y, cut to the board.
+            const c = j * 0.13 + twin
+            const from = Math.max(low, slope > 0 ? a - c : c - b)
+            const to = Math.min(high, slope > 0 ? b - c : c - a)
+            if (to - from < 0.01) continue
+            const lift = slope > 0 ? 0.002 : 0.003
+            const corner = (y: number, w: number) => [
+              lift,
+              y,
+              side * Math.min(b, Math.max(a, c + slope * y + w)),
+            ]
+            const quad = [
+              corner(from, -wide / 2),
+              corner(from, wide / 2),
+              corner(to, wide / 2),
+              corner(to, -wide / 2),
+            ]
+            if (side > 0) quad.reverse()
+            for (const k of [0, 1, 2, 0, 2, 3]) v.push(...quad[k])
+          }
+  return panel(v, 'Poiret ruled boards')
+}
+// A round reflector with a deep bowl, open toward the visitor.
+function reflector() {
+  const g = new T.LatheGeometry(
+    [
+      [0, -0.075],
+      [0.075, -0.05],
+      [0.122, 0.01],
+      [0.137, 0.045],
+      [0.143, 0.05],
+      [0.146, 0.04],
+      [0.13, -0.005],
+      [0.08, -0.07],
+      [0, -0.095],
+    ]
+      .map(([r, y]) => new T.Vector2(r, y))
+      .reverse(),
+    24,
+  )
+  g.rotateZ(-Math.PI / 2)
+  g.name = 'Poiret reflector'
+  return g
+}
+function stairhead(x: number) {
+  const face = x + 0.05
+  finish('paint', () => {
+    for (const side of both)
+      for (const [a, b, low, high] of boards)
+        box(x + 0.02, low, (side * (a + b)) / 2, 0.06, high - low, b - a, milk)
+    relief('poiret-ruled', ruled, face, 0, 0, 1, 1, 1, 0x5c6fa0)
+    for (const side of both) {
+      box(x + 0.02, 1.95, side * 2.345, 0.1, 0.03, 0.33, milk)
+      box(x - 0.01, 1.98, side * 2.36, 0.05, 0.1, 0.05, iron)
+    }
+  })
+  finish('zinc', () => {
+    for (const side of both)
+      relief('poiret-reflector', reflector, x + 0.02, 2.18, side * 2.36, 1, 1, 1, 0xd9d6cc)
+  })
+}
+
 function carnationCabin(left: number, right: number, y: number, planters: number[][]) {
   // At the stairhead both A45420S and PC26 show a full-height dark
   // recess under the edge of the landing. Keep the far end closed, since
@@ -727,9 +822,17 @@ function carnationCabin(left: number, right: number, y: number, planters: number
   const span = right - gap - left
   box(left + span / 2, 0.58, 0, span, y - 0.58 - deckThickness, 4.52, 0x3a4144)
   box(right - gap / 2, 0.58, 0, gap, y - 0.58 - deckThickness, 3.56, 0x262b30)
-  box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.955, navy)
-  box(left, 0.5, 0, 0.09, y - 0.61, 4.96, navy)
+  box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.4, navy)
+  box(left, 0.5, 0, 0.09, y - 0.61, 4.4, navy)
   box(right, 0.5, 0, 0.09, y - 0.61, 2.56, navy)
+  // Behind the flowers a plain painted board rises to the edge of the deck.
+  finish('paint', () => {
+    for (const side of both) {
+      box(left + (right - left) / 2, 1.9, side * 2.262, right - left, y - 0.1 - 1.9, 0.03, 0xaeb3b9)
+      box(left + (right - left) / 2, y - 0.17, side * 2.285, right - left, 0.035, 0.03, milk)
+    }
+  })
+  stairhead(right)
   carnationSides(right, planters)
 }
 // A73765X x398–575 y1162–1242. Narrow horizontal rails and two interior stays.
@@ -1188,7 +1291,7 @@ function bow() {
     wall(left, right, 0.565, lo)
     wall(left, a - 0.024, lo, hi)
     wall(b + 0.024, right, lo, hi)
-    for (const h of [bottom, top]) box(mid, h - 0.023, 0, b - a + 0.048, 0.046, 2.703, milk)
+    for (const h of [bottom, top]) box(mid, h - 0.023, 0, b - a + 0.048, 0.046, 2.703, 0x66739a)
     // PC26 gives about 3–4 px of pale centre post including its
     // exposed edge. End the pale return after 44 mm and set the dark
     // closing face further behind it. Stop width and depth estimated.
@@ -1197,7 +1300,7 @@ function bow() {
     // of visible light wood close to the visible edge of the post.
     box(mid, bottom + 0.015, 0, b - a - 0.052, 0.02, 2.61, 0x383a3b)
     for (const x of posts) {
-      box(x, bottom + 0.019, 0, 0.048, top - bottom - 0.038, 2.696, milk)
+      box(x, bottom + 0.019, 0, 0.048, top - bottom - 0.038, 2.696, 0x66739a)
       const l = x === a ? x - 0.02 : x - 0.036
       const r = x === b ? x + 0.02 : x + 0.036
       box((l + r) / 2, bottom + 0.02, 0, r - l, top - bottom - 0.04, 2.608, 0x383a3b)
@@ -1217,23 +1320,12 @@ function bow() {
         right = 0
       function segment(left: number, right: number) {
         if (right - left < 0.014) return
-        // The rising diagonal dominates Rol's lit face. A45420S also
-        // shows the return lattice. Depth and paint remain estimates.
+        // A45420S shows both families alike, blue over a pale board.
         const raised = slope > 0
-        const depth = raised ? 0.027 : 0.011
+        const depth = raised ? 0.027 : 0.023
         for (const side of both) {
           const z = side * (1.289 + depth / 2)
-          beam(
-            left,
-            height(left),
-            z,
-            right,
-            height(right),
-            z,
-            depth,
-            raised ? 0.018 : 0.01,
-            raised ? 0x4f5a72 : 0x838b95,
-          )
+          beam(left, height(left), z, right, height(right), z, depth, raised ? 0.02 : 0.018, 0x4a5a86)
         }
       }
       function strip() {
@@ -1272,7 +1364,9 @@ function bow() {
     // between blue and pale stone under even a small change in viewpoint.
     const opening = panels.find(([a, b]) => a < x + tread / 2 && b > x - tread / 2)
     wall(x - tread / 2, x + tread / 2, opening ? opening[3] + 0.023 : 0.565, y - lip)
-    box(x, y - lip, 0, tread, lip, 2.7, 0xc6c1b3)
+    box(x, y - lip, 0, tread, lip, 2.7, gravel)
+    // The risers are painted dark (A45420S).
+    box(x + tread / 2 + 0.004, y - 0.142, 0, 0.012, 0.1, 2.6, 0x5a6069)
     for (const side of both) {
       // The two square pots on each side of the tread flank a short
       // crossed panel. Both faces are visible in A45420S and 751.
@@ -1302,8 +1396,8 @@ function terrace(y: number, white: boolean) {
   const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.9, 8.6, 3.3, 0.04, -3.22, -6.48]
   const rim = y + (white ? 1.68 : 1.99)
   const radius = white ? 0.88 : 0.79
-  const z = white ? -1.17 : -1.61
-  // Keep an aisle free along the landing side. The turned groups and mixed
+  const z = white ? -1.42 : -1.61
+  // Keep an aisle free, 0.7 m wide between the backs of the chairs. The turned groups and mixed
   // paints on Amours are based on A45420S, with individual seats unlocated.
   for (const [j, x] of row.entries()) {
     const setting = (white ? j : 5 - j) % 3
@@ -1336,7 +1430,7 @@ function terrace(y: number, white: boolean) {
     cafe(
       inside,
       y,
-      1.03,
+      white ? 1.24 : 1.03,
       nearPaint,
       [
         [15, 107, 185],
@@ -1361,6 +1455,8 @@ function blueGangway(deck: number) {
     dz = 4.57 - z
   const length = Math.hypot(dx, dz)
   const rise = deck - 2.27
+  // A sill carries the head over the flowers to the edge of the deck.
+  box(x, deck - 0.05, 2.35, 1.52, 0.05, 0.26, milk)
   beam(x, deck - 0.061, z, x + dx, 2.27 - 0.061, z + dz, 1.12, 0.12, milk)
   for (const side of both) {
     const u = x + (side * 0.51 * dz) / length,
@@ -1373,7 +1469,7 @@ function blueGangway(deck: number) {
 // Each row of the shared sky map is 8 m across, with clear gutters
 // between the three 5.12 m beams. Only the deck surface receives it.
 export const deckMap = { width: 32, height: 24, beam: 5.12 }
-function deckSlab(length: number, row: number) {
+function deckSlab(length: number, row: number, beam: number) {
   const g = new T.BoxGeometry()
   g.name = 'Poiret deck'
   g.userData.row = row
@@ -1383,7 +1479,7 @@ function deckSlab(length: number, row: number) {
       uv.setXY(
         i,
         0.5 + (position.getX(i) * length) / deckMap.width,
-        0.5 + (row - position.getZ(i) * deckMap.beam) / deckMap.height,
+        0.5 + (row - position.getZ(i) * beam) / deckMap.height,
       )
     else uv.setXY(i, 0, 0) // The lower left corner is open sky.
   }
@@ -1397,7 +1493,18 @@ export function quayBoat(p: Place) {
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
   group(x, waterLevel, offset, angle, () => {
-    relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
+    // The painted wall of the blue boat hangs just outside its hull.
+    relief(
+      blue ? 'blue-hull' : 'boat-hull',
+      () => hull(blue ? 2.45 : undefined),
+      extra / 2,
+      -0.72,
+      0,
+      1 + extra / 35,
+      1.32,
+      1,
+      paint,
+    )
     if (blue)
       finish('timber', () => {
         relief('boat-strake', strake, extra / 2, 0, 0, 1 + extra / 35, 1, 1, 0x6e6556)
@@ -1440,26 +1547,28 @@ export function quayBoat(p: Place) {
         [accessX + 0.77, right],
       ])
     const row = blue ? -8 : white ? 0 : 8
+    // The flowers of the blue boat stand outside its deck, half a metre lower.
+    const breadth = blue ? 4.58 : deckMap.beam
     relief(
       'poiret-deck' + row,
-      () => deckSlab(right + 15, row),
+      () => deckSlab(right + 15, row, breadth),
       (right - 15) / 2,
       deck - deckThickness / 2,
       0,
       right + 15,
       deckThickness,
-      deckMap.beam,
-      milk,
+      breadth,
+      blue ? gravel : milk,
     )
     for (const side of both) {
-      const z = side * 2.34
+      const z = side * (blue ? 2.2 : 2.34)
       if (blue) {
         const parts = [
           [-14.95, accessX - 0.77],
           [accessX + 0.77, right],
         ]
         for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
-          sprayBoxes(start, end, deck, side * 2.51, thinSpray, 0.24)
+          sprayBoxes(start, end, deck - carnationDrop, side * 2.51, thinSpray, 0.17)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
           rails(-14.95, accessX - 0.77, z, deck + stage, false)
@@ -1547,6 +1656,17 @@ export function quayBoat(p: Place) {
     if (blue) {
       blueGangway(deck + stage)
       group(3, 0, 0, 0, bow)
+      // The white launch of A73764X lies outside the bow, on two lines.
+      group(14.6, 0, -4.7, -3, launch)
+      for (const [x, z, X, Z] of [
+        [14.75, -3.75, 16.58, -2.46],
+        [20.35, -4.75, 20.68, -2.2],
+      ])
+        for (let k = 0; k < 6; k++) {
+          const at = (t: number) =>
+            [x + (X - x) * t, 0.93 + 0.12 * t - 0.5 * t * (1 - t), z + (Z - z) * t] as const
+          beam(...at(k / 6), ...at((k + 1) / 6), 0.022, 0.022, 0xb8a888)
+        }
       // Mast and spreader visible from the bridge.
       drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
       box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)

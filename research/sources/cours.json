@@ -15,7 +15,12 @@
   "supports": [
    "83"
   ],
-  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door."
+  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door.",
+  "files": [
+   "sculpture/italy-niche-right.bin",
+   "sculpture/italy-niche-right-normal.webp",
+   "sculpture/italy-niche-right-shade.webp"
+  ]
  },
  "A45534": {
   "supports": [
@@ -189,7 +194,7 @@
   "archive": "Rijksmuseum",
   "link": "https://id.rijksmuseum.nl/200588655",
   "licence": "Public domain",
-  "shows": "The stair, glass wall and signs.",
+  "shows": "The west front, the stair under its crossed boards, the open tower and the sign. Taken while the ground before it was still a building site.",
   "supports": [
    "84"
   ],
@@ -222,5 +227,77 @@
    "view-esplanade"
   ],
   "image": "photos/rijks/RP-F-2012-96-161.jpg"
+ },
+ "RP-T-1979-231-E": {
+  "type": "drawing",
+  "title": "Stained glass for the Dutch pavilion · design E",
+  "maker": "Richard Roland Holst",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/20079401",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "One of the windows of the hall. Which window stood where is not recorded.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/rijks/RP-T-1979-231-E.jpg",
+  "files": [
+   "paintings/holland-windows.webp"
+  ]
+ },
+ "RP-T-1979-231-F": {
+  "type": "drawing",
+  "title": "Stained glass for the Dutch pavilion · design F",
+  "maker": "Richard Roland Holst",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/20079402",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "One of the windows of the hall. Which window stood where is not recorded.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/rijks/RP-T-1979-231-F.jpg",
+  "files": [
+   "paintings/holland-windows.webp"
+  ]
+ },
+ "RP-T-1979-231-G": {
+  "type": "drawing",
+  "title": "Stained glass for the Dutch pavilion · design G",
+  "maker": "Richard Roland Holst",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/20079403",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "One of the windows of the hall. Which window stood where is not recorded.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/rijks/RP-T-1979-231-G.jpg",
+  "files": [
+   "paintings/holland-windows.webp"
+  ]
+ },
+ "RP-T-1979-231-H": {
+  "type": "drawing",
+  "title": "Stained glass for the Dutch pavilion · design H",
+  "maker": "Richard Roland Holst",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/20079404",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "One of the windows of the hall. Which window stood where is not recorded.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/rijks/RP-T-1979-231-H.jpg",
+  "files": [
+   "paintings/holland-windows.webp"
+  ]
  }
 }

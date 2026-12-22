@@ -50,6 +50,7 @@ try {
     closeSync(file)
   }
   writeFileSync(dir + '/scene.json', JSON.stringify(info))
+  delete info.owners
   console.dir(info, { maxStringLength: null, depth: 4 })
 } finally {
   await browser.close()

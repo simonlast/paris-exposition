@@ -10,6 +10,12 @@ import { parisLight } from '../src/parisLight'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
+// Maps that the page draws itself, one number at a time.
+function drawn({ image: { data } }) {
+  const sum = [0, 0, 0]
+  for (let i = 0; i < data.length; i += 4) for (let j = 0; j < 3; j++) sum[j] += data[i + j]
+  return sum.map((a) => a / 255 / (data.length / 4))
+}
 function mean(map) {
   if (!map?.image?.width || map.isCompressedTexture || map.isDataTexture) return [1, 1, 1, 1]
   if (means.has(map)) return means.get(map)
@@ -71,7 +77,8 @@ export async function exportScene() {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
-    if (!m.castShadow && !m.receiveShadow) return
+    // The lining of a room with its own light has no shadows, but closes it.
+    if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
@@ -91,6 +98,8 @@ export async function exportScene() {
   const colours = new Uint8Array(total * 3)
   const leaves = new Uint8Array(total)
   let k = 0
+  // The first triangle of every mesh, with its material, for tools/light/paint.py.
+  const owners = []
   let white = 0
   const unread = new Map()
   let seed = 1
@@ -105,8 +114,17 @@ export async function exportScene() {
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
+    // The masonry of the quays keeps its tone in red, and other data in the rest.
+    const toned = vc && mat.userData.toned
     const albedo = mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()]
     const paper = mean(mat.map)
+    // A shader that only strays about its map's mean says here what is left of
+    // the paint, and a store of square roots has to be squared.
+    const { shade: left } = mat.userData
+    const shade =
+      typeof left === 'function' ? left(mat.map?.isDataTexture ? drawn(mat.map) : paper) : left
+    const roots = mat.userData.roots
+    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60)])
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
     const verts = new Float32Array(pos.count * 3)
@@ -124,6 +142,9 @@ export async function exportScene() {
         p.fromBufferAttribute(pos, i)
           .applyMatrix4(world)
           .toArray(verts, i * 3)
+      // A mirrored copy turns its faces inside out, and the bake then takes the
+      // air inside it for solid stone.
+      const order = world.determinant() < 0 ? [0, 2, 1] : [0, 1, 2]
       tint.setRGB(1, 1, 1)
       if (m.instanceColor) m.getColorAt(c, tint)
       for (let i = 0; i < n; i += 3) {
@@ -136,12 +157,15 @@ export async function exportScene() {
           if (insidePomone(heart.divideScalar(3))) continue
         }
         for (let j = 0; j < 3; j++) {
-          const a = 3 * (index ? index.getX(i + j) : i + j)
+          const a = 3 * (index ? index.getX(i + order[j]) : i + order[j])
           positions.set(verts.subarray(a, a + 3), k * 9 + j * 3)
         }
         const base = albedo ?? [mat.color.r * tint.r, mat.color.g * tint.g, mat.color.b * tint.b]
         for (let j = 0; j < 3; j++) {
-          const value = base[j] * (albedo ? 1 : paper[j] * (vc ? vc.getComponent(v, j) : 1))
+          const value = toned
+            ? toned[j] * vc.getX(v)
+            : base[j] *
+              (albedo ? 1 : (shade ?? paper[j]) * (vc ? vc.getComponent(v, j) ** (roots ? 2 : 1) : 1))
           colours[k * 3 + j] = Math.round(255 * Math.min(0.92, Math.max(0, value)))
         }
         // Two-sided greenery also passes light to its far side.
@@ -168,6 +192,7 @@ export async function exportScene() {
   const { sun } = parisLight('walk')
   return {
     triangles: k,
+    owners,
     white,
     unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
     leaves: leaves.reduce((a, b) => a + b, 0),

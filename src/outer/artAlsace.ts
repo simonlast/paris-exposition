@@ -870,21 +870,33 @@ function name(f: Form, text: string, l: number, r: number, y: number, h: number,
         for (let i = 1; i < line.length; i++) {
           const p = (k: number): XYZ => [x + line[k][0] * w, y + line[k][1] * h, z + 0.025]
           const [a, b] = [p(i - 1), p(i)]
-          f.use('metal', 0x565c66)
-          f.bar(a, b, 0.075, 0.05)
-          f.use('glass', 0xdedbd0)
           const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
-            n = Math.max(1, Math.round(d / 0.085))
-          for (let k = 0; k < n; k++) {
-            const t = (k + 0.5) / n
-            f.box(
-              a[0] + (b[0] - a[0]) * t,
-              a[1] + (b[1] - a[1]) * t - 0.013,
-              z + 0.06,
-              0.026,
-              0.026,
-              0.026,
+            [u, v] = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]
+          // Dark floor between two thin sides, with a bulb every 4 cm (A45702S).
+          f.use('plaster', 0x8a93a0)
+          f.bar([a[0], a[1], z + 0.012], [b[0], b[1], z + 0.012], 0.056, 0.02)
+          f.use('metal', 0x6a717a)
+          for (const s of [-0.029, 0.029])
+            f.bar(
+              [a[0] - v * s - u * 0.03, a[1] + u * s - v * 0.03, z + 0.03],
+              [b[0] - v * s + u * 0.03, b[1] + u * s + v * 0.03, z + 0.03],
+              0.009,
+              0.06,
             )
+          f.use('glass', 0xdedbd0)
+          const n = Math.max(1, Math.round(d / 0.042)),
+            r = 0.014
+          for (let k = 0; k < n; k++) {
+            const t = ((k + 0.5) / n) * d
+            const [cx, cy, foot] = [a[0] + u * t, a[1] + v * t, z + 0.022]
+            const tip: XYZ = [cx, cy, foot + 0.03]
+            const rim: XYZ[] = [
+              [cx - r, cy - r, foot],
+              [cx + r, cy - r, foot],
+              [cx + r, cy + r, foot],
+              [cx - r, cy + r, foot],
+            ]
+            for (let q = 0; q < 4; q++) f.tri(rim[q], rim[(q + 1) % 4], tip)
           }
         }
     x += w + 0.26 * unit

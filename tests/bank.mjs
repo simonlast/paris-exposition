@@ -9,13 +9,20 @@ import * as T from 'three'
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     [-216, 52.8],
-    [-140, 85.77],
+    // The low quay runs on under plots 54 and 53.
+    [-180, 138],
+    [-526.8, -364.6],
   ])
   checkBankCoverage(scene)
-  const runs = openings.flatMap(([west, east], i) => [
-    landWest + west,
-    (i ? southTurn : farBank.start) - east,
-  ])
+  const [north, south, quay] = openings
+  const walls = [
+    [-1, -landWest, quay[0]],
+    [-1, quay[1], north[0]],
+    [-1, north[1], farBank.start],
+    [1, -landWest, south[0]],
+    [1, south[1], southTurn],
+  ]
+  const runs = walls.map(([, a, b]) => b - a)
   const slabs = []
   const m = new T.Matrix4(),
     size = new T.Vector3()
@@ -33,33 +40,29 @@ export function checkBankShadows(scene, openings) {
         slabs.push(m.clone().invert())
     }
   }
-  assert.equal(slabs.length, 4)
-  for (const side of [-1, 1]) {
-    const [west, east] = openings[side < 0 ? 0 : 1]
-    for (const [a, b] of [
-      [1.01 - landWest, west - 0.01],
-      [east + 0.01, side > 0 ? southTurn - 1 : farBank.start - 1.01],
-    ]) {
-      // A convex box containing all four corners contains the rectangle.
-      const corners = []
-      for (const u of [a, b])
-        for (const y of [-8.99, -0.01]) {
-          const x = (u - side * 0.02985112) / 1.00498756
-          corners.push(new T.Vector3(x, y, side * 55.7 - 0.1 * x))
-        }
-      assert.ok(
-        slabs.some((inv) =>
-          corners.every((p) =>
-            p
-              .clone()
-              .applyMatrix4(inv)
-              .toArray()
-              .every((n) => Math.abs(n) < 0.5),
-          ),
+  assert.equal(slabs.length, walls.length)
+  for (const [side, west, east] of walls) {
+    const a = west + (west === -landWest ? 1.01 : 0.01),
+      b = east - (east === southTurn ? 1 : east === farBank.start ? 1.01 : 0.01)
+    // A convex box containing all four corners contains the rectangle.
+    const corners = []
+    for (const u of [a, b])
+      for (const y of [-8.99, -0.01]) {
+        const x = (u - side * 0.02985112) / 1.00498756
+        corners.push(new T.Vector3(x, y, side * 55.7 - 0.1 * x))
+      }
+    assert.ok(
+      slabs.some((inv) =>
+        corners.every((p) =>
+          p
+            .clone()
+            .applyMatrix4(inv)
+            .toArray()
+            .every((n) => Math.abs(n) < 0.5),
         ),
-        'Bank shadow exceeds wall ' + [side, a, b],
-      )
-    }
+      ),
+      'Bank shadow exceeds wall ' + [side, a, b],
+    )
   }
   // Concorde. The pre-widening crossing has five clear masonry spans.
   // Sight through each at y=-5, then check both faces of every pier.

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { placement, relief } from '../kit.ts'
 import { extent, type Form } from './pen.ts'
 import { solid } from './solid.ts'
+import { settle } from '../renderer/settle.ts'
 
 // Every sign outside the bridge shops. The sun's shadow map has texels of
 // 22 mm or more, wider than most strokes, so letters lost their shadows and
@@ -131,9 +132,6 @@ function drawing(list: [string, Sign][], regions: Map<string, Region>, height: n
 
 function finish(map: T.Texture) {
   const mat = new T.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false })
-  mat.polygonOffset = true
-  mat.polygonOffsetFactor = -1
-  mat.polygonOffsetUnits = -6
   mat.customProgramCacheKey = () => 'sign-relief'
   mat.onBeforeCompile = (s) => {
     s.uniforms.ink = { value: map }
@@ -236,6 +234,7 @@ function finish(map: T.Texture) {
       #include <opaque_fragment>`,
       )
   }
+  settle(mat, 0.001)
   return mat
 }
 

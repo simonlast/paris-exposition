@@ -9,8 +9,15 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Rights: Guénot's work is probably protected in France until the end of 2036. Simon was told on 22 December 2026.
 - His style, read from the 1937 photograph: head bowed so deeply that the hair fills its top half, with a parting and flat combed bands and a low roll over each ear; a short broad mask of a face with a straight nose, heavy lids and small closed lips; round, set-off breasts wide apart, crisp below; one sharp crease under the ribs, deepest at the flanks, above a long flat belly; limbs like smooth columns; a ball of a skull on a plain, full child.
 - Shape: TRELLIS.2-4B (MIT) with DINOv3 features, from the 1937 photograph; hidden limbs, and her head as seen in the photograph, painted with FLUX.2-klein-4B (Apache 2.0). The breasts, waist crease, plain limbs, neck, shoulder slope, rolls of hair and the child's skull were then shaped by measurement from the photograph (`tools/sculpture/lambert/`).
-- Seen in the photographs: her whole front and right side, the pose, hair and bow of the head, all four arms, the child's back, the base. Inferred: the knot at the back of her hair, her back and left side, her left hand round his fist, the child's face and front, and the neck where the head shades it.
+- Seen in the photographs: her whole front and right side, the pose, hair and bow of the head, all four arms, the child's back, the base. Inferred: the knot at the back of her hair, her back and left side, the back of her left hand, the child's face and front, and the neck where the head shades it.
 - Material: pale grey-green, matched by eye to the plate. Whether the garden copy was patinated bronze or tinted plaster is not settled.
+
+## Two statues in the niches of Italy's front
+
+- Photographs: La Construction moderne, 1 November 1925, page 5 (link only), for the left figure, which is only about 115 pixels tall; Auguste Léon, A47919S and A45523S, for the right one, smaller still. The same pair stands there in June and in November. The article names Zanelli for the statues of the front; whether that means these two is not settled.
+- Shape: each figure redrawn sharp with FLUX.2-klein-4B (Apache 2.0) from the blurred photograph, checked beside it for outline and pose, then shaped with TRELLIS.2-4B (MIT). Left: his right arm came back across the hip, so that part alone was painted again after the photograph.
+- Seen: left, the band round his hair, the head turned to the inscription, bare chest, right hand held out, left hand behind the hip, mantle knotted at the right hip and falling in a slant over the left thigh, bare feet, the low block. Right, the short hair, the arm across the chest, cloth gathered at the left wrist, long drapery with hanging points, legs close together.
+- Inferred: both faces, the small folds, hands and feet, the sandals, and both backs, which the niches hide.
 
 ## Cast over L'Acropole, and its repeats on the bridge
 
@@ -33,6 +40,27 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: `tools/africa.py` lays each panel flat by its four corners, takes out the grain and fits heights to two signs at once: hollows are dark, and edges that face down are darker than edges that face up. `tools/sculpture/panel.py` cuts the meshes.
 - Seen: every outline and incised line of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, lion and the east band of signs. Inferred: the depth (7 to 10 cm) and the lower left corner of the lion's panel, which the statue hides.
 - The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
+
+## Carvings of the Indochina pavilion
+
+- Plates: A45449, A45446S, A45445S and A45447S, Musée départemental Albert-Kahn, 2000 pixels.
+- Shape: `tools/asie.py` lays each relief flat in every plate that shows it, averages them, takes out the light and fits heights to tone and slope. `tools/sculpture/panel.py` cuts the meshes.
+- Seen: both guardian beasts, the dragon panel, the crest over the porch, the fret bands and the three heads of the porch. Inferred: depths of 3 to 10 cm, and the south dragon panel, which repeats the north one.
+
+## Carvings of the Colonial Art pavilion
+
+- Plates: A46139S, A46140S, A48001S, A45449 and A48004S, solved together.
+- Shape: `tools/colonial.py`, as above. The lattice and strips are averages of their own repeats.
+- Seen: gable, belt, lattices, door tablet, strips, roof scrolls, ridge ends and lions. Inferred: depths, and the backs of the free ornaments, which mirror the fronts.
+
+## Glazed elephant of the flower court
+
+- Plates: A46203S and A46204S. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind. A45446S shows a larger pair by the walk, in dark brown glaze, with short tusks.
+- Shape: modelled by hand in `tools/elephant.py`. The outline and every part are placed from the right side view, the widths from the front one. Two shapes computed with TRELLIS, from the front and from the side, were thrown away: legs ran together and the ears were lost.
+- Seen: domed brow with its band, long pleated ears, trunk curled back, saddle cloth, straps, scalloped cover on the rump, square flaring pot, tail. Inferred: the relief on cloth and pot, which the plate shows only as a cloudy texture, the toes, and the runs of the glaze, which the material draws.
+- Three smaller ones stand on blocks before the north wing (A45446S, A45449). Which way they look is a guess.
+- All four look outwards from the bed. The larger pair looks east along the walk.
+
 ## Hommage à Jean Goujon, before the Collectionneur
 
 - Alfred-Auguste Janniot (1889 to 1969), limestone, made in Rome 1919 to 1924. Calouste Gulbenkian Museum, Lisbon, inv. 2333, 220 × 235 × 129 cm. Bought in 1939. It is the piece in A46723S and A46724S, not a copy.

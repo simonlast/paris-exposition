@@ -44,7 +44,7 @@ const street: Record<StreetFinish, Patch> = {
     float cloud=texture2D(weather,vPlan*vec2(.21,.27)+tone*3.).r-.35;
     float veins=texture2D(weather,vec2(vPlan.x*.12+tone*5.,vPlan.y*1.35)).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+1.1*fine+1.3*broad-.52*cloud)*.9;
+    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+1.1*fine+1.3*broad-.52*cloud)*vec3(.765,.765,.76);
     c*=mix(vec3(1.03,1.,.95),vec3(.93,.94,.96),smoothstep(.2,.6,veins));
     c*=1.-.16*pit;c*=1.-.07*joint;
     diffuseColor.rgb=aged(c,1.);`,
@@ -58,7 +58,7 @@ const street: Record<StreetFinish, Patch> = {
     float j=abs(fract(vPlan.x/1.46)-.5)*1.46;
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+.7*fine+.9*broad-.24*vein)*.93;
+    vec3 c=diffuseColor.rgb*(1.+.7*fine+.9*broad-.24*vein)*vec3(.79,.79,.785);
     c*=1.-.2*joint;
     diffuseColor.rgb=aged(c,.55);`,
   },
@@ -94,9 +94,9 @@ float proud(vec2 p,vec2 soft){
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.6,.505,.375),cream=vec3(.79,.7,.545),rose=vec3(.5,.375,.29),umber=vec3(.27,.21,.17);
+    vec3 straw=vec3(.54,.435,.3),cream=vec3(.84,.745,.575),rose=vec3(.44,.31,.225),umber=vec3(.27,.21,.17);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
-    fired=mix(fired,vec3(.61,.515,.4),far);
+    fired=mix(fired,vec3(.5,.395,.28),far);
     vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
@@ -206,6 +206,9 @@ export function italianMaterials(finishes: Finishes) {
     if (finish === 'gilt') m.color.set(0xc9b07c)
     m.customProgramCacheKey = () => 'italy'
     m.userData.solid = true
+    m.name = 'italy-' + finish
+    // The light bake reads the paint without the shader. These are roots.
+    m.userData.roots = true
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
       s.uniforms.painted = painted

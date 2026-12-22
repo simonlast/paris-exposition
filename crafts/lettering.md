@@ -86,7 +86,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Goldscheider | A47970 | White on black boxes | Done |
 | Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
-| Pomone, Au Bon Marché | A47152S, A45587S | Slim metal, some letters set with bulbs | Done |
+| Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
@@ -95,5 +95,14 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
 | Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
-| Alsace, Bretagne, Pomone's side doors | See `src/outer/`, `src/pomone.ts` | Flat letters from `letters`, with no shadow of their own | Next |
+| Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. TI BREIZ under the loggia inferred |
+| L'Art en Alsace, tower | A45702S | Open troughs with a bulb every 4 cm | Done |
+| Porte Fabert | A73233X, A48046S | Pale letters level with the wall in three sunk bands | Done, every letter measured |
+| Porte Constantine | A47114 | White on blue enamel boards, red board on the mast, brown paint on the pylon | Done. The back of the second lamp board is inferred |
+| Horticulture | A46205 | Dark paint, and raised letters with a cut line round each | Done, name by letter, society by word |
+| Christofle and Baccarat | pc-christofle | Cut over the porch, bronze on the end walls, painted lists | Done. Half of each list cannot be read |
+| Algeria | A48006S | Dark tile on a cream tile board | Done. Four letters measured, the first three follow them |
+| Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's name is inferred |
+| Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
+| Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
 | Monaco | A45403 | | With the murals thread |
