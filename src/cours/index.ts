@@ -9,6 +9,8 @@ import { czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monacoGarden } from './monacoGarden.ts'
+import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
@@ -103,6 +105,7 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
@@ -181,7 +184,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
-  add('Monaco', frames.monaco)
+  add('Monaco', frames.monaco, true)
+  add('Monaco garden', frames.monaco, true)
   within(frames.monaco, sgraffiti)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
@@ -218,4 +222,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .premultiply(frames.sweden),
   )
   scene.add(water)
+  const { x0, x1, z0, z1, notch, y } = monacoPool
+  const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
+  basin.applyMatrix4(
+    new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
+  )
+  scene.add(basin)
 }

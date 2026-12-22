@@ -1,5 +1,6 @@
 import type { Place } from '../model.ts'
 import { outerHit } from '../outer/plan.ts'
+import { monacoHit } from './monacoPlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -244,7 +245,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   const [u, v] = local(x, z, p.x, p.z)
   if (p.kind === 'gate') return gate(u, v, pad)
   if (p.ref === '64')
-    return box(u, v, -6.3, 6.3, -6.15, 6.2, pad) || box(u, v, -6.45, 6.45, -8.15, -6, pad)
+    return monacoHit(-u, -v - 6.1, pad)
   if (p.ref === '68') return czech(-v, u - czechSite.prow, pad)
   const [px, pz] = polish(x, z)
   if (p.ref === '66') return poland(px, pz, pad)
@@ -274,7 +275,8 @@ export const coursWalls = [
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
-  solid([124.08, -112.8], 0, 0, 12.2, 12.2, 9),
+  solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
+  solid([124.08, -112.8], 0, 2.5, 12, 2.2, 3.9),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),

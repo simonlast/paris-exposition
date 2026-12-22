@@ -1,10 +1,11 @@
 import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
-import { } from './sweden.ts'
+import { eaves, sideWall, wing } from './monacoGarden.ts'
+import { flank } from './monacoPlan.ts'
 
-// Principauté de Monaco, Julien Médecin. Fitted to A45403, the only plate in
-// reach, so the sides and rear are kept plain. x runs right across the front,
+// Principauté de Monaco, Julien Médecin. The front is fitted to A45403,
+// the sides to A46149. See monacoGarden.ts. x runs right across the front,
 // y = 0 is the ground and z = 0 the wall between the engaged columns.
 export const monaco = { half: 6.11, floor: 0.45, bay: 3.24, depth: 12.2, steps: 1.95 }
 const { floor } = monaco
@@ -206,8 +207,8 @@ function swords(f: Form, x: number, y: number, z: number, count: number, length:
     }
   }
 }
-function jar(f: Form, x: number, y: number, z: number, scale: number) {
-  f.use('stone', 0xb68a69)
+function jar(f: Form, x: number, y: number, z: number, scale: number, wide = scale, colour = 0xb68a69) {
+  f.use('stone', colour)
   f.lathe(
     x,
     z,
@@ -224,7 +225,7 @@ function jar(f: Form, x: number, y: number, z: number, scale: number) {
       [0.7, 0.165],
       [0.55, 0.15],
       [0.55, 0],
-    ].map(([h, r]) => [y + h * scale, r * scale]),
+    ].map(([h, r]) => [y + h * scale, r * wide]),
     30,
   )
 }
@@ -284,9 +285,9 @@ export function gardenChair(f: Form, x: number, z: number, bearing: number) {
 // reads as bright as the plaster, so it is taken as whitened. The bars are
 // inferred.
 function skylights(f: Form) {
-  const { half, depth } = monaco
-  const [w, z0, z1] = [half + 0.02, -0.25, -depth + 0.02]
-  const [rim, y] = [1.0, at(7.58)]
+  const { side, front, back, y: under } = flank.eave
+  const [w, z0, z1] = [side - 0.03, front - 0.38, back + 0.03]
+  const [rim, y] = [1.45, under + 0.34]
   const [inner, near, far] = [w - rim, z0 - rim + 0.35, z1 + rim]
   f.use('plaster', pale)
   for (const s of [-1, 1]) f.box(s * (w - rim / 2), y - 0.02, (z0 + z1) / 2, rim, 0.13, z0 - z1, 0.012)
@@ -362,14 +363,14 @@ function skylights(f: Form) {
 }
 export function monacoPavilion() {
   const f = new Form(64)
-  const { half, bay, depth, steps } = monaco
-  const top = 7.69
+  const { half, bay, steps } = monaco
+  const top = flank.eave.y - floor
   const [door, high] = [0.785, 2.62]
   // Shell around the open salon.
   f.use('plaster', plaster)
-  f.box(0, 0, -0.2 - depth / 2 - 2.7, 2 * half - 0.3, at(top) - 0.25, depth - 5.4)
+  f.box(0, 0, (flank.back - 5.6) / 2, 2 * flank.face - 1.2, at(top), -5.6 - flank.back)
   for (const s of [-1, 1]) {
-    f.box(s * (half - 0.45), 0, -2.9, 0.6, at(top) - 0.25, 5.4)
+    sideWall(f, s)
     f.box(s * (bay + door + (half - bay - door) / 2), 0, -0.1, half - bay - door, at(high), 0.2)
     f.box(s * (bay / 2), 0, -0.1, bay - 2 * door, at(high), 0.2)
     // Rounded angles, half out of the wall.
@@ -387,8 +388,8 @@ export function monacoPavilion() {
     )
     f.use('plaster', plaster)
   }
-  f.box(0, at(high), -0.1, 2 * half - 0.3, top - high - 0.1, 0.2)
-  f.box(0, at(3.62), -2.9, 2 * half - 0.5, top - 3.9, 5.4)
+  f.box(0, at(high), -0.1, 2 * half - 0.3, top - high, 0.2)
+  f.box(0, at(3.62), -2.9, 2 * flank.face - 1.2, top - 3.62, 5.4)
   salon(f)
   for (const x of [-1.5 * bay, -0.5 * bay, 0.5 * bay, 1.5 * bay]) shaft(f, x)
   for (const [i, x] of [-bay, 0, bay].entries()) {
@@ -476,51 +477,12 @@ export function monacoPavilion() {
     }
     gate(f, x, i === 2)
   }
-  // Entablature with long sunk panels, their ends hollowed.
+  // A shallow band closes the wall under the eave.
   f.use('plaster', pale)
-  f.box(0, at(6.96), 0.02, 2 * half, 0.1, 0.5, 0.015)
-  f.box(0, at(7.06), -0.02, 2 * half, 0.42, 0.42)
-  for (const x of [-bay, 0, bay]) {
-    const [w, h0, h1, r] = [1.36, 7.1, 7.42, 0.12]
-    const outline: number[][] = []
-    for (const [cx, cy, from] of [
-      [w, h0, Math.PI],
-      [w, h1, -Math.PI / 2],
-      [-w, h1, 0],
-      [-w, h0, Math.PI / 2],
-    ])
-      for (let k = 0; k <= 5; k++) {
-        const a = from - (k * Math.PI) / 10
-        outline.push([x + cx + r * Math.cos(a), at(cy) + r * Math.sin(a)])
-      }
-    f.use('plaster', 0x8b8e8d)
-    f.slab(outline, 0.17, 0.022)
-    f.use('plaster', plaster)
-    f.slab(
-      outline.map(([u, v]) => [x + (u - x) * 0.978, at(7.26) + (v - at(7.26)) * 0.88]),
-      0.17,
-      0.03,
-    )
-  }
-  f.use('plaster', pale)
-  f.box(0, at(7.48), 0.06, 2 * half + 0.12, 0.08, 0.62, 0.015)
-  f.box(0, at(7.56), 0.12, 2 * half + 0.3, 0.13, 0.8, 0.02)
-  f.box(0, at(top) - 0.25, -depth / 2, 2 * half + 0.05, 0.14, depth, 0.02)
+  f.box(0, at(6.96), 0.02, 2 * half, top - 6.96, 0.4, 0.012)
+  eaves(f, bay)
   skylights(f)
-  // Two tall openings in the west wall, seen only from the air.
-  for (const z of [-5, -7.2])
-    f.at(half - 0.14, 0, z, -90, () => {
-      const [w, y0, y1] = [0.45, at(0.7), at(4)]
-      f.use('glass', 0x1e2628)
-      f.box(0, y0, 0, 2 * w, y1 - y0, 0.03)
-      f.use('plaster', pale)
-      for (const x of [-w - 0.07, w + 0.07]) f.box(x, y0 - 0.06, 0.02, 0.14, y1 - y0 + 0.2, 0.1, 0.01)
-      f.box(0, y1, 0.02, 2 * w, 0.14, 0.1, 0.01)
-      f.box(0, y0 - 0.12, 0.05, 2 * w + 0.4, 0.12, 0.2, 0.012)
-      f.use('metal', 0x4a4f4e)
-      f.box(0, y0, 0.02, 0.05, y1 - y0, 0.04)
-      for (let i = 1; i < 4; i++) f.box(0, y0 + ((y1 - y0) * i) / 4, 0.02, 2 * w, 0.035, 0.04)
-    })
+  wing(f)
   // Terrace, three treads and the blocks that carry the jars.
   f.use('stone', stone)
   f.box(0, 0, steps / 2 - 0.55, 2 * half + 0.5, floor, 0.95 + 0.15, 0.014)
@@ -543,23 +505,27 @@ export function monacoPavilion() {
   for (const s of [-1, 1]) {
     f.use('stone', stone)
     f.box(s * (half - 0.35), 0, 1.35, 1.5, floor + 0.02, 1.4, 0.012)
-    jar(f, s * (half - 0.25), floor + 0.02, 1.1, 1.35)
-    swords(f, s * (half - 0.25), floor + 0.9, 1.1, 60, 0.75, 0.5)
+    // Slender pale jars with long arching leaves. A46149 shows the eastern one.
+    const x = s * 5.1
+    jar(f, x, floor + 0.02, 1.3, 1.24, 0.82, 0xb9a890)
+    swords(f, x, floor + 0.86, 1.3, 130, 0.72, 0.85)
+    if (s < 0) continue
+    // The western bed is seen only at its edge, in A45403.
     f.use('wood', 0x54483a)
     f.tube(
       [
-        [s * (half + 0.9), 0, 0.5],
-        [s * (half + 0.95), 1.2, 0.45],
-        [s * (half + 0.85), 2.3, 0.4],
+        [half + 0.9, 0, 0.5],
+        [half + 0.95, 1.2, 0.45],
+        [half + 0.85, 2.3, 0.4],
       ],
-      0.06,
+      0.045,
       8,
     )
-    swords(f, s * (half + 0.85), 2.3, 0.4, 90, 0.85, 0.35)
+    swords(f, half + 0.85, 2.3, 0.4, 90, 0.85, 0.35)
     for (let k = 0; k < 5; k++)
-      swords(f, s * (half + 0.7 + 0.35 * k), 0.05, 1.6 + 0.4 * (k % 2), 26, 0.7, 0.35)
+      swords(f, half + 0.7 + 0.35 * k, 0.05, 1.6 + 0.4 * (k % 2), 26, 0.7, 0.35)
   }
-  gardenChair(f, -6.35, 3.1, 25)
-  gardenChair(f, -5.6, 3.2, 10)
+  gardenChair(f, -5.55, 3.15, 25)
+  gardenChair(f, -4.85, 3.3, 10)
   return f
 }

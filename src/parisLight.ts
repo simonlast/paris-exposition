@@ -138,6 +138,10 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // 28 August. The wall towards the morning is lit under thin cloud, and the
+    // eave throws only a narrow shadow.
+    case 'A46149':
+      return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
     // 17 July under thin cloud. The jambs of the arch shade softly to the right.
     case 'A45702S':
     case 'A45706S':

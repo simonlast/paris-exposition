@@ -1,8 +1,9 @@
-import { soil } from './gardens.ts'
+import { grassPlot, soil } from './gardens.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
+import { bedding } from './cours/monacoGarden.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
 import { within } from './kit.ts'
 
@@ -35,6 +36,44 @@ export function coursBeds() {
   })
   // A45403. A few tall heads, and long shoots that hang down the jar.
   within(frames.monaco, () => {
+    // A46149. Low flowers and a few straggling stems between the succulents, and
+    // a scrap of lawn round the yew behind the fountain.
+    const low = bedding.filter((p) => !p.tall),
+      tall = bedding.filter((p) => p.tall)
+    grow(
+      'foliage',
+      low.map(({ x, z }, i) => ({
+        x,
+        y: 0.24,
+        z,
+        size: 0.55 + 0.55 * mixed(i + 61),
+        height: 0.5 + 0.9 * mixed(i + 65),
+        turn: 6.28 * mixed(i + 69),
+        colour: scarlet[i % 3],
+      })),
+    )
+    grow(
+      'leggy',
+      tall.map(({ x, z }, i) => ({
+        x,
+        y: 0.28,
+        z,
+        size: 0.8,
+        height: 1.3 + 0.5 * mixed(i + 81),
+        turn: 6.28 * mixed(i + 85),
+        colour: [0xe4d9b8, 0xd8a07c][i % 2],
+      })),
+    )
+    grassPlot(
+      'monaco-lawn',
+      [
+        [-14.4, -2.6],
+        [-11.9, -2.6],
+        [-11.9, 0.45],
+        [-14.4, 0.45],
+      ],
+      () => 0.05,
+    )
     for (const s of [-1, 1]) {
       const x = (s * monaco.bay) / 2,
         y = monaco.floor + 0.03 + 0.58
