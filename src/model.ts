@@ -255,10 +255,10 @@ export const eastApron = {
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
 // East of the low platform the old river wall ran straight on to the Concorde.
-// Plan VI draws it 12 m behind the edge of the platform, with the edge of the
-// tram's cutting 19 m behind; both agree with the survey photographs of the IGN.
-// Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
-export const farBank = { start: 144.5, back: 11, street: 19.1, end: 406, ledge: -5.7 }
+// Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
+// platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
+// the street at 22.5 m. Rol 100133 shows the same order, see river/tramway.ts.
+export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.

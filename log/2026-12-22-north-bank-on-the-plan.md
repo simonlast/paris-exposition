@@ -7,15 +7,17 @@
 - Plans VI, VII, IX and XI, laid over IGN's survey photographs of today and of the 1950s, agree with the bridge, the river walls and the palaces to about a metre. They now place every pavilion, gate, kerb, trunk and board fence north of the river. Things moved 4 to 10 m, and cameras moved with their subject, so the comparisons keep their match.
 - The avenue widens past the bridge into the cobbled square, with its two refuges and the drive across it. The Cours-la-Reine drive bends as drawn and runs on to the Place de la Concorde.
 - The 436 trees north of the river stand at the trunks on the plans, instead of rows we had guessed.
-- The river wall east of the bridge stands 6 m further out, at the street's true width.
+- The river wall east of the bridge, the tram and its row of trees stand 4 m further out. The trees belong on the ledge, below the street: Rol's two great trunks (view 750) fall on two circles of the plan.
 - The Victor-Emmanuel gate is 5 m wider, as in the air photograph. L'Art en Alsace leans against its back again.
 - The Cours Albert I<sup>er</sup> moved 4 m, and its west half turned by 2 degrees. The river wall is what gave it away: our frame crossed it.
 - Sweden was 16% too large and Poland 5%. The two had been fitted to each other, which leaves the size free. Trees gave it away: with the plan's trunks in place, one stood in front of the lens of A45691. Plate VI has the Swedish front 9 m wide, not 10.8. At that size, with the camera moved in proportion, all six pots, the lawn and the bronze across the basin fall into place.
+- The Maison de Bretagne was 13% too large and 5 m off. At the size and place of plate IX its corners fall within 0.6 m, and the camera of plate II-60 stands in the open street gate, clear of the trunks. Before, it looked at the back of the boards.
 - The rows between Sweden and Czechoslovakia are 14 m tall, not 17 to 20, and the river row is narrow (A45677). The Polish lantern stands clear of them again.
 - The boards now run up to the wall of the Grand Palais.
 
 ## Did not work
 
+- We first read the inner rail of the tram as the edge of the street. View 750 then looked at the back of a wall.
 - Finding trunks by darkness alone missed half of them. Matching the plan's small ring found them all.
 - A-144_0025 disagreed with the plan by 3 to 4 m near the Concorde. We nearly corrected the plan. IGN shows that the photograph's camera is off there.
 - The gate exactly where plan VII draws it put the clock tower and the palace 1.5 degrees to the right in A46137S. It now stands between the two.

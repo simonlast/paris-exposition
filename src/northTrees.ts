@@ -1,6 +1,6 @@
 import { britishTrees } from './britainGarden.ts'
 import type { Planting } from './foliage.ts'
-import { clearGround } from './model.ts'
+import { clearGround, farBank } from './model.ts'
 import trunks from './northTrees.json' with { type: 'json' }
 
 // The trees of the right bank, from the Pont des Invalides to the Concorde.
@@ -23,6 +23,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
+  // Before the Soviet pavilion. A45540S was taken from under them and shows no leaf.
+  { x: -113.4, z: -105.9, as: { height: 21, width: 0.42 } },
+  { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },
+  { x: -99.1, z: -107.4, as: { height: 21, width: 0.42 } },
 ]
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
@@ -34,6 +38,8 @@ const open = (x: number, z: number) =>
 export function northTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [i, [x, z, row]] of rows.entries()) {
+    // Below the street wall, on the ledge of the tram: river/tramway.ts.
+    if (row === 0 && x > farBank.start) continue
     // Drawn one by one in britainGarden.ts.
     if (britishTrees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
@@ -55,8 +61,7 @@ export function northTrees(): Planting[] {
         x,
         z,
         // Low about the ring at the Concorde: the sky shows above them in A47212S.
-        // The parapet row is taken to be as low as its neighbours.
-        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : row === 0 ? 12.8 + 1.4 * r : 16.4 + 3.2 * r,
+        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : 16.4 + 3.2 * r,
         width: 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,
