@@ -21862,5 +21862,59 @@
    }
   ],
   "pictures": []
+ },
+ "A47996S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The left foreground is a blank beige box with a giant grid window; the photograph has an ochre house with a dark blue bay window, deep eaves, a balcony and plants",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "finds": [
+     "The left foreground is a blank beige box with a giant grid window; the photograph has an ochre house with a dark blue bay window, deep eaves, a balcony and plants",
+     "The fluted kiosk with its projecting roof and lettering is missing at the right",
+     "The lane runs on as a long straight avenue of repeated red and blue gables; the photograph closes it with gabled houses, a stone monument and a café",
+     "The curved front is smooth grey plaster with brick in narrow strips; the photograph has pale brick across nearly all of it",
+     "The door is turned nearly edge-on and shows as a black sliver; the photograph's tall arched door faces us",
+     "The bell tower is long flat facets with evenly spaced dark rings, and its head a plain capsule; the photograph has one mottled plaster skin with deep ribs at the top",
+     "LIBERTÉ stands on a thick box and a thin blade juts from the wall below; the photograph has a pale band almost flush with the brick",
+     "The trees are a receding row of trunks with bright separate leaves instead of one dense crown"
+    ],
+    "holds": "The hood, clock, bell tower and the names on the front are the town hall's own",
+    "close": [
+     {
+      "name": "01 hood clock and bell tower",
+      "real": false,
+      "true": false,
+      "worst": "stacked drums"
+     },
+     {
+      "name": "02 brick front windows and names",
+      "real": false,
+      "true": false,
+      "worst": "grey plaster"
+     },
+     {
+      "name": "03 door steps and chairs",
+      "real": false,
+      "true": false,
+      "worst": "hidden door"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

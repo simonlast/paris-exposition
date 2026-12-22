@@ -568,6 +568,36 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.
 
+## A47996S
+
+**Town hall of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47996S.webp" width="300" alt="Photograph A47996S"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 3
+
+1. The left foreground is a blank beige box with a giant grid window; the photograph has an ochre house with a dark blue bay window, deep eaves, a balcony and plants
+2. The fluted kiosk with its projecting roof and lettering is missing at the right
+3. The lane runs on as a long straight avenue of repeated red and blue gables; the photograph closes it with gabled houses, a stone monument and a café
+4. The curved front is smooth grey plaster with brick in narrow strips; the photograph has pale brick across nearly all of it
+5. The door is turned nearly edge-on and shows as a black sliver; the photograph's tall arched door faces us
+6. The bell tower is long flat facets with evenly spaced dark rings, and its head a plain capsule; the photograph has one mottled plaster skin with deep ribs at the top
+7. LIBERTÉ stands on a thick box and a thin blade juts from the wall below; the photograph has a pale band almost flush with the brick
+8. The trees are a receding row of trunks with bright separate leaves instead of one dense crown
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 hood clock and bell tower | fail | fail | stacked drums |
+| 02 brick front windows and names | fail | fail | grey plaster |
+| 03 door steps and chairs | fail | fail | hidden door |
+
+**Next:** The left foreground is a blank beige box with a giant grid window; the photograph has an ochre house with a dark blue bay window, deep eaves, a balcony and plants
+
 ## A45523S
 
 **Italy · Front and brickwork in June** · matters 4 of 5
