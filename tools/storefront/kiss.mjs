@@ -82,6 +82,35 @@ function curve(points, step, closed = false) {
   )
   return c.getSpacedPoints(Math.max(3, Math.round(c.getLength() / step))).map((p) => [p.x, p.y, p.z])
 }
+// A traced line steps from pixel to pixel. Ease it into the curve the smith
+// drew, and let both ends run on a little so that it meets its neighbours.
+function forged(path) {
+  let p = path
+  if (p.length > 3)
+    for (let n = 0; n < 2; n++)
+      p = p.map((q, i) =>
+        i && i < p.length - 1 ? q.map((v, j) => 0.5 * v + 0.25 * (p[i - 1][j] + p[i + 1][j])) : q,
+      )
+  if (p.length > 2) p = curve(p, Math.max(0.006, frames(p).at(-1).run / (p.length * 1.3)))
+  const reach = (a, b) => {
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1
+    return [a[0] + ((a[0] - b[0]) / d) * 0.0035, a[1] + ((a[1] - b[1]) / d) * 0.0035, a[2]]
+  }
+  return [reach(p[0], p[1]), ...p.slice(1, -1), reach(p.at(-1), p.at(-2))]
+}
+// A beaten leaf with a rounded outline, a raised rib and a curled tip.
+function blade(o, x, y, a, long, wide, up, z = 0, tipUp = 0) {
+  const c = Math.cos(a),
+    d = Math.sin(a)
+  const at = (u, v, h) => o.v(x + c * u - d * v, y + d * u + c * v, z + h, u / 0.1 + a, v / 0.1)
+  const steps = [[0, 0.15], [0.2, 0.75], [0.45, 1], [0.7, 0.8], [0.9, 0.35], [1, 0.04]] // prettier-ignore
+  const rows = steps.map(([u, w]) => {
+    const h = tipUp * u * u + up * Math.sin(Math.PI * Math.min(1, 0.15 + u))
+    return [at(u * long, -w * wide, h - up * 0.9 * w), at(u * long, -w * wide * 0.5, h), at(u * long, 0, h + up * 0.35), at(u * long, w * wide * 0.5, h), at(u * long, w * wide, h - up * 0.9 * w)] // prettier-ignore
+  })
+  for (let i = 1; i < rows.length; i++)
+    for (let j = 1; j < 5; j++) o.f(rows[i - 1][j - 1], rows[i][j - 1], rows[i][j], rows[i - 1][j])
+}
 // Leaves and petals: a ridge between two drooping edges.
 function leaf(o, x, y, a, long, wide, up = 0.003, z = 0, tipUp = 0) {
   const c = Math.cos(a),
@@ -192,7 +221,7 @@ const flip = (x) => 2701 - x
 const wall = pose(0, 0, gz)
 const sides = [(x) => x, flip]
 const steel = (tint = 1) => part('steel', 'steel', { frame: wall, tint, fill: 0.3 })
-const iron = (tint = 1) => part('iron', 'iron', { frame: wall, tint, fill: 0.3 })
+const iron = (tint = 1) => part('iron', 'wrought', { frame: wall, tint, fill: 0.3 })
 const px = (points, side = 0, z = 0) => points.map(([x, y]) => M(sides[side](x), y, z))
 
 {
@@ -439,9 +468,7 @@ const S = {
       for (let i = 0; i < q.length; i += 2)
         if (keep(q[i], q[i + 1])) path.push(M(...move(q[i], q[i + 1]), z))
       if (path.length < 2) continue
-      // The long contours of the figures run in clean, easy curves.
-      const smooth = group === 'figures' && path.length > 2
-      rod(o, smooth ? curve(path, 0.011) : path, Math.max(1.6, w) * thick * k)
+      rod(o, forged(path), Math.max(1.6, w) * thick * k)
     }
   }
   for (const f of sides) {
@@ -491,7 +518,7 @@ const S = {
     [1605,930,22],[1915,965,32],[1520,1068,30],[1520,1390,28],[1520,1440,22],[1535,1560,25],[1910,1140,30],[1925,1235,25],[1930,1265,15],[1890,1290,18],[1915,1510,30],[1525,1640,28],[1690,1630,35],[1740,1655,28],[1610,1632,18],[1895,1340,30],[1510,980,22],
     [1150,1010,16],[1185,1200,20],[1012,1210,14],[1190,1320,18],[900,1650,16],[1185,1660,18],[1130,905,14],[1060,1670,14],[1690,1210,26],[1735,1240,20],[1665,1300,15],[1860,1215,24],[1925,1400,16],[1935,1545,14],[1565,1660,18],[1650,1662,16],[1640,1170,18],
   ] // prettier-ignore
-  const c = part('forge', 'iron', { frame: wall, tint: 1.05, fill: 0.3 })
+  const c = part('forge', 'wrought', { frame: wall, tint: 1.05, fill: 0.3 })
   for (const [x, y, r] of scrolls) {
     const spin = random() < 0.5 ? 1 : -1,
       start = random() * tau
@@ -670,8 +697,8 @@ function stand(x, z, turn, kind) {
           [0.78, 0.045],
         ])
           // prettier-ignore
-          leaf(f, e * 0.036, y, Math.PI / 2 + e * (a - Math.PI / 2 - 0.5), l * 1.3, 0.014, 0.009, 0.008, 0.022)
-        leaf(f, 0, y + 0.02, Math.PI / 2 - e * 0.7, 0.075, 0.018, 0.009, 0.004, 0.016)
+          blade(f, e * 0.012, y - 0.01, Math.PI / 2 + e * (a - Math.PI / 2 - 0.35) * 0.75, l * 1.25, 0.013, 0.008, 0.006, 0.016)
+        blade(f, 0, y + 0.02, Math.PI / 2 - e * 0.7, 0.075, 0.018, 0.009, 0.004, 0.016)
         rod(f, spiral(-e * 0.032, y + 0.028, 0.014, 1.4, e, 1), 0.0026)
       }
     } else {
@@ -693,7 +720,7 @@ function stand(x, z, turn, kind) {
             ),
             0.0035,
           )
-          leaf(f, 0, y - 0.02, Math.PI / 2 + e * 0.42, 0.11, 0.017, 0.009, 0.004, 0.01)
+          blade(f, 0, y - 0.02, Math.PI / 2 + e * 0.42, 0.11, 0.017, 0.009, 0.004, 0.01)
           rod(f, spiral(e * 0.022, y + 0.052, 0.018, 1.6, e, 0), 0.003)
         }
         rose(f, 0, y, 0.027, 0.004)
@@ -702,7 +729,7 @@ function stand(x, z, turn, kind) {
     }
     // A fan of petals drops from the top rail.
     for (let i = -3; i <= 3; i++)
-      leaf(
+      blade(
         f,
         i * 0.011,
         high - 0.06,
@@ -720,7 +747,7 @@ function stand(x, z, turn, kind) {
       fill: 0.2,
       tint: 1.15,
     })
-    for (const [u, l] of [[0, 0.1], [-0.016, 0.075], [0.016, 0.075]]) leaf(ear, u * 0.5, high - 0.03, -Math.PI / 2 + u * 14, l, 0.013, 0.012, 0.006, 0.02) // prettier-ignore
+    for (const [u, l] of [[0, 0.1], [-0.016, 0.075], [0.016, 0.075]]) blade(ear, u * 0.5, high - 0.03, -Math.PI / 2 + u * 14, l, 0.013, 0.012, 0.006, 0.02) // prettier-ignore
     ear.done()
     // Each corner bar turns outward into a scroll, on the diagonal.
     const foot = on(base, 0, 0, 0, 0, (n * Math.PI) / 2 + Math.PI / 4)
@@ -763,7 +790,7 @@ function stand(x, z, turn, kind) {
   const base = pose(-0.98, smithy.stage, 0.02, 0, 0.12)
   const top = 0.74,
     R = 0.2
-  lathe(base, [[0, top - 0.012], [R - 0.01, top - 0.012], [R + 0.012, top - 0.004], [R + 0.014, top + 0.006], [R, top + 0.012], [0.165, top + 0.014], [0.165, top + 0.042], [0.158, top + 0.047]], 'steel', 40, 'forge') // prettier-ignore
+  lathe(base, [[0, top - 0.012], [R - 0.01, top - 0.012], [R + 0.012, top - 0.004], [R + 0.014, top + 0.006], [R, top + 0.012], [0.165, top + 0.014], [0.165, top + 0.042], [0.158, top + 0.047]], 'iron', 40, 'forge') // prettier-ignore
   lathe(base, [[0.158, top + 0.046], [0.15, top + 0.049], [0.15, top + 0.062], [0.146, top + 0.066], [0, top + 0.066]], 'marble', 40, 'gloss') // prettier-ignore
   for (let n = 0; n < 6; n++) {
     // Panels alternate: three taper to the floor, three stop as an apron.
@@ -774,7 +801,7 @@ function stand(x, z, turn, kind) {
     const lean = (y) =>
       long ? lerp(0.055, reach, Math.min(1, Math.max(0, (y - 0.09) / 0.5)) ** 0.75) : reach
     const half = (y) =>
-      long ? lerp(0.03, 0.066, Math.min(1, Math.max(0, (y - 0.09) / 0.5)) ** 0.8) : 0.09
+      long ? lerp(0.03, 0.066, Math.min(1, Math.max(0, (y - 0.09) / 0.5)) ** 0.8) : 0.112
     const put = (path, r) => rod(o, path.map(([x, y, z = 0]) => [x, y, lean(y) + z]), r) // prettier-ignore
     const foot = long ? 0.1 : top - 0.135
     const back = part('forge', 'iron', { frame, tint: 0.4 })
@@ -1115,7 +1142,7 @@ const metal = { steel: 1, iron: 1, forge: 1 }
 const relief = (n, finish) => {
   if (!metal[finish]) return 1
   const d = Math.max(0, n.dot(lamp))
-  return 0.3 + 0.75 * d + 1.5 * d ** 12
+  return 0.2 + 0.62 * d + 1.9 * d ** 14
 }
 bake(new URL('../../src/kiss.bin', import.meta.url), {
   relief,

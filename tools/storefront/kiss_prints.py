@@ -54,8 +54,9 @@ def hammered(rgb, h, w, step, deep):
 
 
 # Iron: dark and waxed for the ornament, scraped bright on the flat bars.
-place("iron", hammered((124, 118, 109), 252, 252, 24, 0.12), 0, 0)
-place("steel", hammered((150, 144, 134), 508, 508, 46, 0.12), 0, 1024)
+place("wrought", hammered((122, 116, 106), 252, 252, 24, 0.12), 512, 1024)
+place("iron", hammered((78, 73, 67), 252, 252, 24, 0.12), 0, 0)
+place("steel", hammered((140, 134, 124), 508, 508, 34, 0.13), 0, 1024)
 place("letter", hammered((46, 43, 41), 252, 252, 20, 0.14), 0, 256)
 # The colour plate shows the clusters beside the name as orange brown and cream.
 place("copper", hammered((146, 84, 52), 124, 124, 14, 0.2), 512, 0)
@@ -94,7 +95,7 @@ place("wall", tone((228, 217, 192), 252, 252, (0.012, 30), (0.01, 2)), 768, 512)
 # Thick mottled glass with a darker trail of leaves, as on the 1925 plate.
 h, w = 508, 1020
 v = np.linspace(0, 1, h)[:, None]
-g = np.float32((168, 146, 104)) * (1 - v)[..., None] + np.float32((88, 70, 54)) * v[..., None]
+g = np.float32((168, 146, 104)) * v[..., None] + np.float32((88, 70, 54)) * (1 - v)[..., None]
 g = g * (1 + 0.08 * noise(h, w, 18, 7) + 0.07 * noise(h, w, 4.8, 2) + 0.05 * noise(h, w, 1.6, 0.8))[..., None]
 for i in range(95):
     x, y, a = rng.uniform(0, w), rng.uniform(80, 430), rng.uniform(0, 3.14)
