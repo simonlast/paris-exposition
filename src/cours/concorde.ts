@@ -57,12 +57,49 @@ function pier(f: Form, x: number, z: number, bearing: number) {
         [top + 0.62, 1.58],
         [top + 0.68, 1.62],
         [top + 0.71, 1.6],
-        [top + 0.8, 1.3],
-        [top + 0.86, 0.7],
-        [top + 0.88, 0],
       ],
       48,
     )
+    // Seen from the air the dish is pale and hollow, with a few dark things
+    // lying in it. They are taken as lamps for the lit crown.
+    f.use('plaster', wall, f.vary(0.04))
+    f.lathe(
+      0,
+      0,
+      [
+        [top + 0.71, 1.6],
+        [top + 0.715, 1.56],
+        [top + 0.67, 1.48],
+        [top + 0.6, 1.0],
+        [top + 0.575, 0.45],
+        [top + 0.57, 0],
+      ],
+      48,
+    )
+    f.use('plaster', 0xa39b8a)
+    f.lathe(
+      0,
+      0,
+      [
+        [top + 0.581, 0.52],
+        [top + 0.583, 0.3],
+        [top + 0.582, 0],
+      ],
+      18,
+      0.16,
+      5,
+    )
+    f.use('metal', 0x3d3b37)
+    const turn = f.random() * 360
+    for (const [d, r, w] of [
+      [0, 0.24, 0.34],
+      [150, 0.3, 0.26],
+      [205 + 40 * f.random(), 0.92, 0.24],
+    ])
+      f.at(0, 0, 0, turn + d, () => {
+        f.box(0, top + 0.56, r, w, 0.2, w * 0.72, 0.02)
+        f.box(0, top + 0.74, r, w * 0.7, 0.05, w * 0.5, 0.012)
+      })
     f.use('plaster', 0x6d675b)
     f.lathe(
       0,

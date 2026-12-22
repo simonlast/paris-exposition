@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import type { Form, XYZ } from './form.ts'
 import { lawnDepth } from './materials.ts'
+import { flashing, ribbedRoof } from './roof.ts'
 
 // Pavillon de la Suède, Carl Bergsten. Fitted jointly to A45526 and A45691.
 // x runs right across the portico, y = 0 is its landing, z = 0 the pier face
@@ -12,7 +13,9 @@ export const sweden = {
   landing: 0.52,
   wall: 6.87,
   back: -2.1,
-  length: 14.4,
+  length: 19.9,
+  // Outer wall of the river wing, past the curved recess.
+  wing: 6.85,
   pool: { left: -2.33, right: 2.19, near: 2.7, far: 15.06 },
   paving: { half: 4.62, far: 18.6 },
 }
@@ -35,6 +38,275 @@ function fluted(f: Form, x: number, z: number, section: number[][]) {
     for (let i = 0; i < flutes * 4; i++)
       f.quad(at(i, section[j - 1]), at(i + 1, section[j - 1]), at(i + 1, section[j]), at(i, section[j]))
 }
+// A curved recess bites into each long side. Its chord and depth come from the
+// aerial photograph, its wall and door from A46147S and A46148S.
+const bay = { from: -3.1, to: -8.5, sag: 1.9 }
+const bite = (() => {
+  const c = (bay.from - bay.to) / 2,
+    r = (c * c + bay.sag * bay.sag) / (2 * bay.sag)
+  return { r, x: sweden.half - bay.sag + r, z: (bay.from + bay.to) / 2, turn: Math.asin(c / r) }
+})()
+// Distance from the axis to the back of the parapet at a given z.
+const parapet = 0.26
+const cut = (z: number) => {
+  const d = (bite.r + parapet) ** 2 - (z - bite.z) ** 2
+  return d > 0 ? bite.x - Math.sqrt(d) : Infinity
+}
+const crown = sweden.wall + 0.88
+function exedra(f: Form, s: number) {
+  const { landing: g, half } = sweden
+  const n = 30
+  const at = (i: number, r: number, y: number): XYZ => {
+    const a = (i / n - 0.5) * 2 * bite.turn
+    return [s * (bite.x - r * Math.cos(a)), y, bite.z + r * Math.sin(a)]
+  }
+  const face = (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => (s > 0 ? f.quad(a, b, c, d) : f.quad(b, a, d, c))
+  const { r } = bite
+  const ring = (inner: number, outer: number, y0: number, y1: number) => {
+    for (let i = 0; i < n; i++) {
+      // Hollow side, top, and the back above the roof.
+      face(at(i + 1, inner, y0), at(i, inner, y0), at(i, inner, y1), at(i + 1, inner, y1))
+      face(at(i + 1, inner, y1), at(i, inner, y1), at(i, outer, y1), at(i + 1, outer, y1))
+      face(at(i, outer, y0), at(i + 1, outer, y0), at(i + 1, outer, y1), at(i, outer, y1))
+      face(at(i, inner, y0), at(i + 1, inner, y0), at(i + 1, outer, y0), at(i, outer, y0))
+    }
+  }
+  f.use('plaster', white)
+  ring(r, r + parapet, 0.22, crown - 0.08)
+  f.use('stone', band)
+  ring(r - 0.01, r + parapet, -g, 0.22)
+  f.use('plaster', white)
+  ring(r - 0.07, r + parapet + 0.06, crown - 0.08, crown)
+  // Square ends stand above the eaves with a thin moulded top.
+  for (const z of [bay.from + 0.45, bay.to - 0.45]) {
+    // The river wing carries its end out to its own wall.
+    const out = s < 0 && z < bay.to ? sweden.wing : half
+    const [x, w] = [(out + half - 1.5) / 2, out - half + 1.5]
+    f.use('plaster', white)
+    f.box(s * x, sweden.wall, z, w, crown - 0.08 - sweden.wall, 0.9, 0.012)
+    f.box(s * x, crown - 0.08, z, w + 0.12, 0.08, 1.02, 0.01)
+  }
+  f.use('stone', stone)
+  if (s < 0) {
+    // The river side lies at ground level, with one fluted lamp by the wall.
+    f.box(-half + 0.75, -g, bite.z, 2.3, 0.05, bay.from - bay.to - 0.02)
+    const [x, z] = [-half - 0.55, bay.to + 0.42]
+    f.use('plaster', white)
+    f.lathe(
+      x,
+      z,
+      [
+        [-g, 0.2],
+        [0.3, 0.17],
+        [1.75, 0.14],
+        [1.75, 0],
+      ],
+      40,
+      0.09,
+      10,
+    )
+    f.use('metal', iron)
+    f.lathe(
+      x,
+      z,
+      [
+        [1.75, 0.13],
+        [1.86, 0.17],
+        [2, 0.34],
+        [2.03, 0.34],
+        [2.03, 0.3],
+        [1.9, 0],
+      ],
+      24,
+    )
+    return
+  }
+  // Broad steps up to the door, with a bronze cauldron on each side.
+  for (const [i, reach] of [2.25, 1.9, 1.55].entries())
+    f.box(
+      half - 1.3 + (reach + 1.3) / 2,
+      -g + (i * g) / 3,
+      bite.z,
+      reach + 1.3,
+      g / 3 + (i === 2 ? 0.004 : 0),
+      bay.from - bay.to + 0.9 - i * 0.3,
+      0.012,
+    )
+  for (const z of [bay.from + 0.2, bay.to - 0.2]) cauldron(f, half + 0.95, 0, z)
+  // Tall dark door and the niche over it, towards the avenue only. Nothing
+  // shows whether the river side had one.
+  f.at(half - bay.sag + 0.27, 0, bite.z - 0.3, -90, () => {
+    const [w, h] = [1.25, 3.75]
+    f.use('metal', 0x4d4a45)
+    f.box(0, 0.02, 0, 2 * w, h, 0.18, 0.012)
+    f.use('metal', 0x5d5a54)
+    for (const x of [-w, w]) f.box(x, 0.02, 0.12, 0.13, h + 0.1, 0.12, 0.01)
+    f.box(0, h, 0.12, 2 * w + 0.13, 0.12, 0.12, 0.01)
+    f.box(0, 0.02, 0.1, 0.05, h, 0.05)
+    for (const x of [-0.55, 0.55])
+      for (const [y, k] of [
+        [0.24, 1.55],
+        [2.02, 1.86],
+      ]) {
+        f.box(x, y, 0.1, 0.8, k, 0.03, 0.01)
+        f.use('metal', 0x46433e)
+        f.box(x, y + 0.09, 0.12, 0.62, k - 0.18, 0.02, 0.008)
+        f.use('metal', 0x5d5a54)
+      }
+    f.use('plaster', white)
+    f.box(0, h + 0.14, 0.13, 1.25, 0.09, 0.36, 0.012)
+    f.use('plaster', 0xa9a69e)
+    f.box(0, h + 0.23, -0.12, 0.86, 2.1, 0.1)
+    f.use('plaster', white)
+    for (const x of [-0.5, 0.5]) f.box(x, h + 0.23, -0.04, 0.14, 2.24, 0.14, 0.008)
+    f.box(0, h + 2.33, -0.04, 0.86, 0.14, 0.14, 0.008)
+    f.lathe(
+      0,
+      0.1,
+      [
+        [h + 0.23, 0.13],
+        [h + 0.29, 0.09],
+        [h + 0.36, 0.17],
+        [h + 0.55, 0.23],
+        [h + 0.68, 0.15],
+        [h + 0.74, 0.2],
+        [h + 0.75, 0.0],
+      ],
+      18,
+    )
+  })
+}
+// Bronze cauldron planted with greenery, its rams' heads turned along the wall.
+function cauldron(f: Form, x: number, y: number, z: number) {
+  const dark = 0x3b372f
+  f.use('stone', 0x8b8a84)
+  f.box(x, y, z, 0.62, 0.3, 0.62, 0.012)
+  f.use('metal', dark)
+  const o = y + 0.3
+  f.lathe(
+    x,
+    z,
+    [
+      [o, 0.3],
+      [o + 0.05, 0.31],
+      [o + 0.1, 0.2],
+      [o + 0.16, 0.24],
+      [o + 0.28, 0.34],
+      [o + 0.36, 0.33],
+      [o + 0.4, 0.27],
+      [o + 0.62, 0.36],
+      [o + 0.92, 0.47],
+      [o + 0.96, 0.52],
+      [o + 1.02, 0.53],
+      [o + 1.04, 0.49],
+      [o + 0.96, 0.43],
+      [o + 0.95, 0],
+    ],
+    36,
+  )
+  for (const s of [-1, 1]) {
+    f.tube(
+      Array.from({ length: 15 }, (_, i): XYZ => {
+        const a = (i / 14) * 1.75 * Math.PI - 0.5
+        return [
+          x + 0.02 * Math.cos(i),
+          o + 1.02 + 0.13 * Math.sin(a),
+          z + s * (0.56 + 0.12 * Math.cos(a)),
+        ]
+      }),
+      (t) => 0.055 - 0.03 * t,
+      7,
+    )
+    f.tube(
+      [
+        [x, o + 0.66, z + s * 0.38],
+        [x, o + 0.84, z + s * 0.5],
+        [x, o + 0.98, z + s * 0.54],
+      ],
+      0.05,
+      7,
+    )
+  }
+  for (let i = 0; i < 90; i++) {
+    const a = f.random() * 2 * Math.PI,
+      r = 0.42 * Math.sqrt(f.random())
+    f.leaf(
+      [x + r * Math.cos(a), o + 0.98 + 0.26 * f.random() * (1.2 - r), z + r * Math.sin(a)],
+      new Vector3(Math.cos(a), 1.1, Math.sin(a)).normalize(),
+      0.12,
+      [0x3f5a2c, 0x56733a, 0x31491f],
+    )
+  }
+}
+// Tall window with a round one over it, two to a side as in A73813X.
+function roomWindows(f: Form, s: number) {
+  const face = s < 0 ? sweden.wing : sweden.half - 0.1
+  f.use('stone', band)
+  f.box(
+    s * (face - 0.1),
+    -sweden.landing,
+    (bay.to - sweden.length) / 2,
+    0.212,
+    sweden.landing + 0.22,
+    sweden.length + bay.to + 0.01,
+  )
+  for (const z of [-10.2, -17])
+    f.at(s * (face + 0.004), 0, z, -s * 90, () => {
+      f.use('glass', 0x20272a)
+      f.box(0, 0.3, 0, 1, 3.3, 0.012)
+      const disc: number[][] = []
+      for (let i = 0; i < 28; i++)
+        disc.push([0.5 * Math.cos((i * Math.PI) / 14), 4.62 + 0.5 * Math.sin((i * Math.PI) / 14)])
+      f.slab(disc, -0.01, 0.02)
+      f.use('plaster', white)
+      for (const x of [-0.55, 0.55]) f.box(x, 0.22, 0.01, 0.1, 3.48, 0.06)
+      f.box(0, 3.6, 0.01, 1.2, 0.1, 0.06)
+      f.box(0, 0.22, 0.03, 1.3, 0.09, 0.14)
+      const rim: XYZ[] = []
+      for (let i = 0; i <= 28; i++)
+        rim.push([0.53 * Math.cos((i * Math.PI) / 14), 4.62 + 0.53 * Math.sin((i * Math.PI) / 14), 0.02])
+      f.tube(rim, 0.045, 6)
+      f.use('metal', iron)
+      f.box(0, 0.3, 0.02, 0.035, 3.3, 0.03)
+      for (const y of [1.1, 1.92, 2.74]) f.box(0, y, 0.02, 1, 0.028, 0.03)
+      f.box(0, 4.12, 0.015, 0.028, 1, 0.02)
+      f.box(0, 4.6, 0.015, 1, 0.028, 0.02)
+    })
+}
+// Low dark roof in ribbed sheets with two lights in it, all from the aerial.
+function roof(f: Form) {
+  const { half, wall, wing, length } = sweden
+  const y = wall + 0.17
+  const eave = half + 0.68,
+    river = wing + 0.72
+  const deck = {
+    from: 0.62,
+    to: -length - 0.45,
+    y,
+    rise: 0.44,
+    hip: 1.7,
+    edge: (s: number, z: number) => {
+      const out = s < 0 && z < bay.to ? river : eave
+      return z < bay.from && z > bay.to ? Math.min(out, cut(z)) : out
+    },
+    turns: [
+      ...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16),
+    ],
+  }
+  ribbedRoof(f, deck)
+  // Square light on the crossing of the two recesses.
+  f.use('zinc', flashing)
+  f.box(0, y + 0.3, bite.z + 0.7, 3.1, 0.42, 2, 0.01)
+  f.use('metal', 0xd4d6d2)
+  f.box(0, y + 0.72, bite.z + 0.7, 2.96, 0.05, 1.86, 0.01)
+  f.use('plaster', 0xf0f1ee)
+  for (let i = 0; i < 5; i++) f.box((i - 2) * 0.58, y + 0.77, bite.z + 0.7, 0.55, 0.02, 1.76)
+  // Oblong light across the last room.
+  f.use('zinc', flashing)
+  f.box(-1.3, y + 0.18, -17.2, 4.5, 0.36, 1.36, 0.01)
+  f.use('plaster', 0xf0f1ee)
+  for (let i = 0; i < 7; i++) f.box(-1.3 + (i - 3) * 0.61, y + 0.54, -17.2, 0.58, 0.03, 1.16)
+}
 function portico(f: Form) {
   const { half, landing: g, wall, back, length } = sweden
   const pier = 0.69
@@ -42,31 +314,17 @@ function portico(f: Form) {
   // Lower body behind the portico, split around the open hall. A wing steps
   // out on the river side.
   f.use('plaster', white)
-  const deep = 4,
-    low = 6.2
-  f.box(
-    0,
-    -g,
-    back - deep - (length + back - deep) / 2,
-    2 * half - 0.3,
-    low + g,
-    length + back - deep,
-    0.02,
-  )
-  for (const s of [-1, 1])
-    f.box(
-      (s * (half - 0.15 + 1.3)) / 2,
-      -g,
-      back - 0.3 - deep / 2,
-      half - 0.15 - 1.3,
-      low + g,
-      deep - 0.3,
-    )
-  f.box(0, high, back - 0.3 - deep / 2, 2.6, low - high, deep)
-  f.box(-half - 0.6, -g, -length / 2 - 1.2, 1.5, low + 0.2 + g, length - 2.4, 0.012)
-  f.box(-half - 0.6, low + 0.2, -length / 2 - 1.2, 1.7, 0.07, length - 2.2, 0.01)
-  f.use('metal', 0x3b352f)
-  f.box(0.25, low + 0.02, -length / 2 - 1.5, 2 * half + 0.7, 0.09, length - 2.6, 0.01)
+  const deep = 4
+  const { from, to } = bay
+  // Core around the open hall, clear of the two curved recesses.
+  f.box(0, high, (from + to) / 2, 6.6, wall - high, from - to, 0)
+  for (const s of [-1, 1]) f.box(s * 2.3, -g, (from + to) / 2, 2, high + g, from - to)
+  f.box(0, -g, (back - deep + to) / 2, 2.7, high + g, back - deep - to)
+  // Exhibition rooms, stepped out towards the river.
+  const { wing } = sweden,
+    middle = (half - 0.1 - wing) / 2
+  f.box(middle, -g, (to - length) / 2, half - 0.1 + wing, wall + g, length + to, 0.02)
+  f.box(0, -g, (back + from) / 2 - 0.1, 2 * half - 0.3, 0.6, 0.4)
   // Blue recess with its doorway cut through.
   f.use('plaster', blue)
   for (const s of [-1, 1]) {
@@ -87,47 +345,26 @@ function portico(f: Form) {
     f.use('plaster', white)
     f.box(s * (half - pier / 2), 0.22, -0.35, pier, wall - 0.22, 0.7, 0.012)
     f.box(s * (half - 0.1), 0.22, -1.65, 0.2, wall - 0.22, 1.9)
-    f.box(s * (half - 0.05), 0.22, back - 0.35, 0.2, wall - 0.22, 0.5, 0.02)
+    f.box(s * (half - 0.05), 0.22, back - 0.55, 0.2, wall - 0.22, 0.9, 0.02)
     f.use('stone', band)
     f.box(s * (half - pier / 2), -g, -0.35, pier + 0.012, g + 0.22, 0.712)
     f.box(s * (half - 0.1), -g, -1.65, 0.212, g + 0.22, 1.9)
-    // Tall barred windows light the exhibition rooms.
-    const face = s < 0 ? half + 1.35 : half - 0.15
-    f.box(s * (face - 0.1), -g, -length / 2 - 1.2, 0.212, g + 0.22, length - 2.4)
-    for (let i = 0; i < 3; i++)
-      f.at(s * (face + 0.004), 0, -5 - i * 3.5, s * 90, () => {
-        f.use('glass', 0x20272a)
-        f.box(0, 1.1, 0, 0.9, 2.3, 0.012)
-        f.use('plaster', white)
-        for (const x of [-0.48, 0.48]) f.box(x, 1.02, 0.01, 0.09, 2.46, 0.05)
-        f.box(0, 1.02, 0.03, 1.12, 0.09, 0.12)
-        f.box(0, 3.4, 0.01, 1.05, 0.09, 0.05)
-        f.use('metal', iron)
-        for (const x of [-0.22, 0, 0.22]) f.box(x, 1.1, 0.03, 0.022, 2.3, 0.022)
-        for (const y of [1.65, 2.2, 2.75]) f.box(0, y, 0.03, 0.9, 0.022, 0.022)
-      })
   }
+  for (const s of [-1, 1]) roomWindows(f, s)
+  // Small window high in the plain west wall, seen from the air.
+  f.at(0, 0, -length, 180, () => {
+    f.use('plaster', 0xc9c6be)
+    f.box(-2.7, 3.55, 0, 1.1, 0.8, 0.03)
+    f.use('glass', 0x20272a)
+    f.box(-2.7, 3.62, 0.012, 0.94, 0.66, 0.02)
+  })
   // Beam, ceiling and the thin dark roof reaching well past the walls.
   f.use('plaster', white)
   f.box(0, wall, (back - 0.1) / 2, 2 * half, 0.14, -back + 0.1)
   f.box(0, wall - 0.12, -0.3, 2 * half, 0.2, 0.6, 0.01)
   f.use('plaster', 0xd8d8d6)
   f.box(0, wall + 0.12, -1.15, 2 * half + 1.1, 0.05, 3.3)
-  f.use('metal', 0x3b352f)
-  const [e, z0, z1, y] = [half + 0.68, 0.62, -3, wall + 0.17]
-  f.box(0, y, (z0 + z1) / 2, 2 * e, 0.09, z0 - z1, 0.01)
-  const ridge = y + 0.34
-  f.quad([-e, y + 0.09, z0], [e, y + 0.09, z0], [2, ridge, z0 - 1.7], [-2, ridge, z0 - 1.7])
-  f.quad([e, y + 0.09, z1], [-e, y + 0.09, z1], [-2, ridge, z1 + 1.7], [2, ridge, z1 + 1.7])
-  f.quad([e, y + 0.09, z0], [e, y + 0.09, z1], [2, ridge, z1 + 1.7], [2, ridge, z0 - 1.7])
-  f.quad([-e, y + 0.09, z1], [-e, y + 0.09, z0], [-2, ridge, z0 - 1.7], [-2, ridge, z1 + 1.7])
-  f.quad([-2, ridge, z0 - 1.7], [2, ridge, z0 - 1.7], [2, ridge, z1 + 1.7], [-2, ridge, z1 + 1.7])
-  for (const s of [-1, 1]) {
-    const z = -1.6
-    f.use('plaster', white)
-    f.box(s * 4.6, y, z, 1.15, 0.62, 0.8, 0.012)
-    f.box(s * 4.6, y + 0.62, z, 1.27, 0.08, 0.92, 0.01)
-  }
+  roof(f)
   // Slender fluted shafts under broad rolled capitals.
   for (const s of [-1, 1]) {
     const x = s * 1.952,
@@ -771,6 +1008,7 @@ function forecourt(f: Form) {
 }
 export function swedenPavilion(f: Form) {
   portico(f)
+  for (const s of [-1, 1]) exedra(f, s)
   dressing(f)
   forecourt(f)
   return f
