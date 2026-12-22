@@ -166,16 +166,7 @@ function quickset(w: Weave) {
         const young = w.rnd()
         const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
         const size = 0.8 + 0.45 * w.rnd()
-        w.oval(
-          at.p,
-          point,
-          face,
-          0.043 * size,
-          0.02 * size,
-          c,
-          access * (w.coarse > 1 ? 0.72 : 1),
-          0.15 + 0.3 * t,
-        )
+        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access, 0.15 + 0.3 * t)
       }
     }
   }
