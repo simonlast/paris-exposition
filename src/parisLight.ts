@@ -162,9 +162,9 @@ function exposure(id: string) {
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45551':
-      return { sun: paris(169, 9.5), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
-      return { sun: paris(169, 9.2), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A45595S':
