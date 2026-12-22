@@ -49,6 +49,7 @@ if (!['speed', 'looks', 'scale', 'load', 'cost'].includes(mode) || !option('old'
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
+const together = args.includes('--together')
 const only = option('only')?.split(',')
 // The places of the benchmark (docs/bench.md) instead of the usual views.
 const bench = args.includes('--bench')
@@ -208,6 +209,7 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
   if (mode === 'cost') {
+    if (together) await page.addInitScript(() => (window.renderProbe.plain = false))
     await page.addInitScript(installPipelines)
     await page.addInitScript(installCosts)
   }
@@ -426,17 +428,39 @@ const kinds = {
   pixels: 'Pixels',
 }
 async function cost() {
-  const at = await servers('speed')
+  // With --together, the new version alone, which changes between both ways to draw
+  // while the page is open (renderProbe.plain).
+  const at = together ? { new: await serve(sides.new, 'speed') } : await servers('speed')
   say('built')
-  const views = wanted(stills)
+  const views = wanted(stills),
+    paths = only ? flights.filter((f) => only.includes(f.name)) : []
   report.places = Object.fromEntries(views.map(({ name }) => [name, {}]))
-  const visits = Number(option('visits') ?? 2)
+  report.journeys = Object.fromEntries(paths.map(({ name }) => [name, { old: [], new: [] }]))
+  const order = together ? Array(4).fill(sides.new) : [sides.old, sides.new, sides.new, sides.old]
   const kept = {}
-  for (const side of [sides.old, sides.new, sides.new, sides.old].slice(0, visits)) {
+  for (const side of order.slice(0, Number(option('visits') ?? (together ? 1 : 2)))) {
     const browser = await launch()
     try {
       const { page, info } = await open(browser, at[side.side].base, side)
       report.card = info.card
+      say(
+        side.side,
+        'first picture',
+        (info.first / 1000).toFixed(1),
+        's, all in',
+        (info.settled / 1000).toFixed(1),
+      )
+      // Movements first, while the pieces they need are not on the card yet.
+      for (const { name, frames } of paths)
+        for (const who of together ? ['new', 'old', 'old', 'new'] : [side.side]) {
+          const list = await page.evaluate((o) => window.proof.journey(o), {
+            frames: gpu ? frames : frames.slice(0, 4),
+            plain: together ? who === 'old' : undefined,
+          })
+          report.journeys[name][who].push(list)
+          say(who, name, 'longest frame', Math.max(...list.map((f) => f.all)).toFixed(0), 'ms')
+          save()
+        }
       for (const { name, view } of views) {
         await page.arrive(view)
         const found = await page.evaluate((o) => window.proof.cost(o), {
@@ -444,18 +468,27 @@ async function cost() {
           seconds: gpu ? Number(option('seconds') ?? 60) : 1,
           least: gpu ? 5 : 1,
           frames: gpu ? 3 : 1,
+          both: together,
         })
-        const all = (kept[name + side.side] ??= [])
-        all.push(...found.rounds)
-        const row = (report.places[name][side.side] = { ...found, ...ledger(all) })
-        row.visits = [
-          ...(report.places[name][side.side + ' visits'] ??= []),
-          median(found.rounds.map((r) => r[''].all)),
-        ]
-        report.places[name][side.side + ' visits'] = row.visits
-        say(side.side.padEnd(4), name, row.parts.whole.toFixed(1), 'ms,', found.rounds.length, 'rounds')
+        for (const [i, who] of (together ? ['old', 'new'] : [side.side]).entries()) {
+          const place = report.places[name]
+          const all = (kept[name + who] ??= [])
+          all.push(...found[i].rounds)
+          const visits = [...(place[who]?.visits ?? []), median(found[i].rounds.map((r) => r[''].all))]
+          place[who] = { ...found[i], ...ledger(all), visits }
+          say(who, name, place[who].parts.whole.toFixed(1), 'ms,', all.length, 'rounds')
+        }
+        // Neighbours in time, so what slows the machine down slows both.
+        if (together)
+          report.places[name].ratio = compare(
+            kept[name + 'old'].flatMap((r, i) => [
+              { side: 'old', value: r[''].all },
+              { side: 'new', value: kept[name + 'new'][i][''].all },
+            ]),
+          )
         save()
       }
+      report.memory = await page.evaluate(() => window.proof.memory())
     } finally {
       await browser.close()
     }
@@ -476,6 +509,11 @@ async function cost() {
         `| ${what} | ${[old, next].map((s) => (s[group][k] === undefined ? '' : show(s[group][k], s.off[group][k]))).join(' | ')} |`,
       )
     line('**Whole frame**', 'parts', 'whole')
+    const { ratio } = report.places[name]
+    if (ratio?.ratio)
+      write(
+        `| New ÷ old, by turns | | ${ratio.ratio.toFixed(2)} (${ratio.low.toFixed(2)} to ${ratio.high.toFixed(2)}) |`,
+      )
     for (const [k, what] of Object.entries(kinds)) line(what, 'parts', k)
     for (const k of new Set([...Object.keys(old.passes), ...Object.keys(next.passes)]))
       line(k === 'pictures' ? 'Large pictures replaced by a dot' : 'Pass: ' + k, 'passes', k)
@@ -485,6 +523,23 @@ async function cost() {
     plain('Pipelines', (s) => s.pipelines)
     plain('KB sent a frame', (s) => ((s.sent.bytes ?? 0) / 1000).toFixed(0))
     plain('Whole frame, visit by visit', (s) => s.visits.map((v) => v.toFixed(0)).join(', '))
+  }
+  for (const [name, runs] of Object.entries(report.journeys)) {
+    write(
+      '',
+      `### The way: ${name}`,
+      '',
+      '| Which | Usual frame | Longest | At frame | Our own code in it | Most of it in | Sent in it | Triangles |',
+      '|---|---:|---:|---:|---:|---|---:|---:|',
+    )
+    for (const [who, lists] of Object.entries(runs))
+      for (const list of lists) {
+        const worst = list.reduce((a, b) => (b.all > a.all ? b : a))
+        const [stage, ms] = Object.entries(worst.stages).sort((a, b) => b[1] - a[1])[0] ?? ['', 0]
+        write(
+          `| ${who} | ${median(list.map((f) => f.all)).toFixed(0)} ms | ${worst.all.toFixed(0)} ms | ${list.indexOf(worst) + 1} of ${list.length} | ${worst.own.toFixed(0)} ms | ${stage}, ${ms.toFixed(0)} ms | ${(worst.sent.bytes / 1e6).toFixed(1)} MB | ${(worst.triangles / 1e6).toFixed(1)} M |`,
+        )
+      }
   }
 }
 

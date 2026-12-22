@@ -99,7 +99,7 @@ export function costs({ new: name, old, date, places }) {
     flicker: [],
     costs: Object.entries(places)
       .filter(([, p]) => p.old && p.new)
-      .map(([place, p]) => ({ name: place, now: keep(p.old), next: keep(p.new) })),
+      .map(([place, p]) => ({ name: place, ratio: p.ratio, now: keep(p.old), next: keep(p.new) })),
   })
 }
 

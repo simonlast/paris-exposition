@@ -125,33 +125,45 @@ window.proof = {
   },
   // What each kind of work costs in one view. Everything is measured in turn on the
   // same page, in a new order every round, so a machine that slows down harms all alike.
-  async cost({ view, seconds, least, frames }) {
-    await rest(view, window.proofClock)
+  // With `both`, the version draws as today and with its pieces by turns, so that the
+  // two are compared a few seconds apart. Returns today's first.
+  async cost({ view, seconds, least, frames, both }) {
+    const sides = both ? [true, false] : [undefined]
     let turn = 0
+    const one = async (without) => {
+      window.costs.without = without
+      const v = { ...view, yaw: view.yaw + (turn++ % 2 ? 0.04 : -0.04) }
+      const began = performance.now()
+      window.costs.start()
+      draw(v, (window.proofClock += 33))
+      const own = performance.now() - began
+      const seen = window.costs.stop()
+      await finished()
+      return { all: performance.now() - began, own, seen }
+    }
+    // The first frames settle the change, with everything drawn.
+    const swap = async (plain) => {
+      if (plain !== undefined) window.renderProbe.plain = plain
+      for (let i = 0; both && i < frames; i++) await one('')
+    }
     const run = async (without) => {
-      const all = [],
-        own = [],
-        seen = []
-      for (let i = -1; i < frames; i++) {
-        const v = { ...view, yaw: view.yaw + (turn++ % 2 ? 0.04 : -0.04) }
-        // The first frame settles the change, with everything drawn.
-        window.costs.without = i < 0 ? '' : without
-        const began = performance.now()
-        window.costs.start()
-        draw(v, (window.proofClock += 33))
-        const sent = performance.now()
-        seen.push(window.costs.stop())
-        await finished()
-        if (i < 0) continue
-        all.push(performance.now() - began)
-        own.push(sent - began)
-      }
+      await one('')
+      const list = []
+      for (let i = 0; i < frames; i++) list.push(await one(without))
       window.costs.without = ''
       await next()
-      return { all: mean(all), own: mean(own), seen: seen.slice(1) }
+      return {
+        all: mean(list.map((r) => r.all)),
+        own: mean(list.map((r) => r.own)),
+        seen: list.map((r) => r.seen),
+      }
     }
-    const first = await run('')
-    const passes = [...new Set(first.seen.flatMap((s) => Object.keys(s.draws)))]
+    const passes = new Set()
+    for (const plain of sides) {
+      await swap(plain)
+      await rest(view, window.proofClock)
+      for (const s of (await run('')).seen) for (const k of Object.keys(s.draws)) passes.add(k)
+    }
     const kinds = [
       '',
       'pixels',
@@ -159,15 +171,26 @@ window.proof = {
       'draws',
       'nothing, sent twice',
       'pictures',
-      ...passes.map((p) => 'pass ' + p),
+      ...[...passes].map((p) => 'pass ' + p),
     ]
-    const rounds = []
+    const shuffled = (list) =>
+      list
+        .map((k) => [Math.random(), k])
+        .sort((a, b) => a[0] - b[0])
+        .map(([, k]) => k)
+    const found = sides.map(() => ({ rounds: [], seen: [] }))
     const began = performance.now()
-    while (rounds.length < least || performance.now() - began < seconds * 1000) {
-      const round = {}
-      const order = kinds.map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0])
-      for (const [, kind] of order) round[kind] = await run(kind)
-      rounds.push(round)
+    while (found[0].rounds.length < least || performance.now() - began < seconds * 1000) {
+      for (const k of shuffled([...sides.keys()])) {
+        await swap(sides[k])
+        const round = {}
+        for (const kind of shuffled(kinds)) {
+          const { all, own, seen } = await run(kind)
+          round[kind] = { all, own }
+          if (!kind) found[k].seen.push(...seen)
+        }
+        found[k].rounds.push(round)
+      }
       if (performance.now() - began > seconds * 4000) break
     }
     const total = (list, of) => {
@@ -176,20 +199,36 @@ window.proof = {
         for (const [k, v] of Object.entries(of(s))) sum[k] = (sum[k] ?? 0) + v / list.length
       return sum
     }
-    const seen = rounds.flatMap((r) => r[''].seen)
-    return {
-      rounds: rounds.map((r) =>
-        Object.fromEntries(Object.entries(r).map(([k, { all, own }]) => [k, { all, own }])),
-      ),
-      own: total(seen, (s) => s.own),
-      draws: total(seen, (s) => s.draws),
-      sent: total(seen, (s) => s.sent),
-      triangles: window.meter.triangles,
-      calls: window.meter.calls,
-      pipelines: window
+    const result = []
+    for (const [k, { rounds, seen }] of found.entries()) {
+      await swap(sides[k])
+      const pipelines = window
         .pipelines(() => draw(view, (window.proofClock += 33)))
-        .reduce((n, rows) => n + rows.length, 0),
+        .reduce((n, rows) => n + rows.length, 0)
+      await finished()
+      const { triangles, calls } = window.meter
+      const sums = Object.fromEntries(['own', 'draws', 'sent'].map((w) => [w, total(seen, (s) => s[w])]))
+      result.push({ rounds, ...sums, triangles, calls, pipelines })
     }
+    return result
+  },
+  // Every frame of a movement by itself: how long, and what our own code did in it.
+  async journey({ frames, plain }) {
+    if (plain !== undefined) window.renderProbe.plain = plain
+    const list = []
+    for (const [i, view] of [...Array(5).fill(frames[0]), ...frames].entries()) {
+      const began = performance.now()
+      window.costs.start()
+      draw(view, (window.proofClock += 33))
+      const own = performance.now() - began
+      const seen = window.costs.stop()
+      await finished()
+      const { triangles, calls } = window.meter
+      if (i >= 5)
+        list.push({ ...seen, all: performance.now() - began, own, stages: seen.own, triangles, calls })
+      await next()
+    }
+    return list
   },
   // The pictures of a movement. The first `lead` frames only settle.
   async film({ frames, lead }) {
