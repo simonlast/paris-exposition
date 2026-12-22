@@ -8,6 +8,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 - The rows are 4.3 m out of step along the bridge. They were in 1925 too. Do not square them up.
 - A shop with no photograph of itself stands empty: a bare room, one pane, daylight. Do not design a front or a window from the name or trade of its owner. Simon found that “way too on the nose”. [The list](bridge-shops.md).
 - Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
+- The panel over the shops is solved from A47195, and its narrow cuts are measured on Maciet 309-20-39 (link only), the sharpest view of it. After `tools/sculpture/acropole.py`, run `tools/sculpture/acropole_lines.py` once.
 
 ## Traps
 
