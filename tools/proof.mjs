@@ -6,6 +6,7 @@
 //   node tools/proof.mjs scale --old=... --new=... [--detail=1,2,3,5] [--near=0,94,60] [--gpu]
 //   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
+//   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -44,8 +45,12 @@ import { installPipelines } from './perfPipelines.js'
 const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
-if (!['speed', 'looks', 'scale', 'load', 'cost'].includes(mode) || !option('old') || !option('new')) {
-  console.error('node tools/proof.mjs speed|looks|scale|load|cost --old=<commit> --new=<commit>')
+if (
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins'].includes(mode) ||
+  !option('old') ||
+  !option('new')
+) {
+  console.error('node tools/proof.mjs speed|looks|scale|load|cost|twins --old=<commit> --new=<commit>')
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
@@ -94,9 +99,16 @@ function version(side) {
 }
 const sides = { old: version('old'), new: version('new') }
 
-if (bench) {
+if (bench || option('photos')) {
   const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
-  stills = [...places, ...surprises(comparisonViews, sides.new.sha)]
+  const photos = (option('photos')?.split(',') ?? []).map((id) => {
+    const m = comparisonViews.find((m) => m.id === id)
+    if (!m) throw Error('No photograph ' + id)
+    const view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+    return { name: 'photo-' + id, view }
+  })
+  stills = bench ? [...places, ...surprises(comparisonViews, sides.new.sha)] : []
+  stills = [...stills.filter(({ name }) => !only || only.includes(name)), ...photos]
 }
 
 const launch = () =>
@@ -732,6 +744,81 @@ async function scale() {
     }
 }
 
+// Two ways to draw the same frame that should look alike. No slow reference, so it is
+// quick, and every picture says something about the way it was drawn.
+async function twins() {
+  const views = option('photos') || bench ? stills : wanted(stills)
+  for (const side of [sides.old, sides.new]) {
+    if (side.side === 'old' && args.includes('--keep')) {
+      if (views.every(({ name }) => existsSync(join(out, `old-${name}.png`)))) continue
+    }
+    const server = await createServer({
+      root: side.path,
+      cacheDir: join(side.path, '.test/proof-vite'),
+      logLevel: 'error',
+      server: { host: '127.0.0.1', hmr: false, ws: false, watch: null, fs: { strict: false } },
+    })
+    await server.listen()
+    const browser = await launch()
+    try {
+      const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
+      report.size = info.size
+      say(side.side, 'open')
+      for (const { name, view } of views) {
+        await page.arrive(view)
+        const { picture } = await page.evaluate((o) => window.proof.stand(o), {
+          view,
+          frames: gpu ? 16 : 3,
+        })
+        writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
+        say(side.side, name)
+      }
+    } finally {
+      await browser.close()
+      await server.close()
+    }
+  }
+  const browser = await launch()
+  const page = await browser.newPage()
+  const server = createHttpServer((q, r) => {
+    const name = q.url.slice(1)
+    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
+    const own = /^(judge|measure)\.js$/.test(name)
+    if (own) r.setHeader('content-type', 'text/javascript')
+    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  await page.goto(`http://127.0.0.1:${server.address().port}/`)
+  await page.addScriptTag({ type: 'module', url: '/judge.js' })
+  await page.waitForFunction(() => window.twins)
+  pictureWidth = report.size[0]
+  report.twins = []
+  for (const { name } of views) {
+    const { sheet, ...found } = await page.evaluate((o) => window.twins(o), {
+      old: `/old-${name}.png`,
+      now: `/new-${name}.png`,
+      density: density(),
+    })
+    writeFileSync(join(out, `sheet-${name}.png`), Buffer.from(sheet, 'base64'))
+    report.twins.push({ name, ...found })
+  }
+  await browser.close()
+  server.close()
+  report.twins.sort((a, b) => b.worst - a.worst)
+  write(
+    `## Alike? ${sides.old.name} and ${sides.new.name}`,
+    '',
+    'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
+    '',
+    '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
+    '|---|---:|---:|---:|---:|---|',
+    ...report.twins.map(
+      (r) =>
+        `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
+    ),
+  )
+}
+
 async function looks() {
   // Software takes seconds for a frame. Enough there to see that all of it works.
   const short = ({ lead, frames, ...rest }) => ({
@@ -997,7 +1084,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost }[mode]()
+  await { speed, looks, scale, load, cost, twins }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))
