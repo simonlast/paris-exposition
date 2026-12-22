@@ -21790,5 +21790,77 @@
    }
   ],
   "pictures": []
+ },
+ "A47119S": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The fountain has no statue: the photograph has a life-size crouching nude with one foot over the front, and a horned mask with scrolls in the panel; ours is a bare box with an empty recess",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The fountain has no statue: the photograph has a life-size crouching nude with one foot over the front, and a horned mask with scrolls in the panel; ours is a bare box with an empty recess",
+     "Shrubs and climbers are diamond-shaped chips on smooth forms; the weeping tree is bent spokes with scattered square leaves where the photograph has a dense dome of fine twigs",
+     "The beds are lawn, a few tufts and bare wall; the photograph's are waist-high and spill to the fence",
+     "The chairs are one brown armchair repeated; the photograph has pale round-seated armchairs and folding chairs with slats",
+     "The arches have flat bands underneath and stepped corbels; the photograph's are smooth curves and rounded scrolls",
+     "The Danish wall behind has a few tall bands of flat brown tiles; the photograph has many fine courses of narrow upright bricks",
+     "The dark helmeted statue on its plinth at the right is missing, and a big trunk stands there instead",
+     "The window has grey corrugated glass and the shutter no iron stay"
+    ],
+    "holds": "The arcade, basin, white house and brick wall meet as in the photograph, in believable shade and sun",
+    "close": [
+     {
+      "name": "01 fountain and its statue",
+      "real": false,
+      "true": false,
+      "worst": "empty block"
+     },
+     {
+      "name": "02 arcade",
+      "real": false,
+      "true": false,
+      "worst": "flat bands"
+     },
+     {
+      "name": "03 Danish brick wall",
+      "real": false,
+      "true": false,
+      "worst": "flat tiles"
+     },
+     {
+      "name": "04 garden chairs",
+      "real": false,
+      "true": false,
+      "worst": "one chair repeated"
+     },
+     {
+      "name": "05 small trees and climbers",
+      "real": false,
+      "true": false,
+      "worst": "bent spokes"
+     },
+     {
+      "name": "06 shutter and wall",
+      "real": false,
+      "true": false,
+      "worst": "corrugated glass"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -4,6 +4,39 @@
 
 [All views](../climb.md)
 
+## A47119S
+
+**Fountain of the Greek house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47119S.webp" width="300" alt="Photograph A47119S"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3.5 of 4 off**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 3.5 · light 1.5 · beauty 2.5
+
+1. The fountain has no statue: the photograph has a life-size crouching nude with one foot over the front, and a horned mask with scrolls in the panel; ours is a bare box with an empty recess
+2. Shrubs and climbers are diamond-shaped chips on smooth forms; the weeping tree is bent spokes with scattered square leaves where the photograph has a dense dome of fine twigs
+3. The beds are lawn, a few tufts and bare wall; the photograph's are waist-high and spill to the fence
+4. The chairs are one brown armchair repeated; the photograph has pale round-seated armchairs and folding chairs with slats
+5. The arches have flat bands underneath and stepped corbels; the photograph's are smooth curves and rounded scrolls
+6. The Danish wall behind has a few tall bands of flat brown tiles; the photograph has many fine courses of narrow upright bricks
+7. The dark helmeted statue on its plinth at the right is missing, and a big trunk stands there instead
+8. The window has grey corrugated glass and the shutter no iron stay
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 fountain and its statue | fail | fail | empty block |
+| 02 arcade | fail | fail | flat bands |
+| 03 Danish brick wall | fail | fail | flat tiles |
+| 04 garden chairs | fail | fail | one chair repeated |
+| 05 small trees and climbers | fail | fail | bent spokes |
+| 06 shutter and wall | fail | fail | corrugated glass |
+
+**Next:** The fountain has no statue: the photograph has a life-size crouching nude with one foot over the front, and a horned mask with scrolls in the panel; ours is a bare box with an empty recess
+
 ## A47224S
 
 **Show cases of the toy village** · matters 3 of 5
