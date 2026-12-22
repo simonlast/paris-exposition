@@ -2054,6 +2054,30 @@
      "Crown has long slots where the plate has three windows"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "release-22",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Live fault: the left two or three figures of the front frieze are shattered into flat polygon shards, and other heads look cut off. The version before had them whole",
+     "The figures of the side frieze are sparse, soapy and faceless; the photograph shows a dense, linked band of figures and a wreath below it",
+     "The dome is a dark flat disc, too wide",
+     "The door is a flat black void and the stone has ruler-sharp edges",
+     "The forecourt is blank and pale, and the sign pylon, the kiosk and the trees before the tower are missing",
+     "The road shadow is a hard dark wedge"
+    ],
+    "holds": "The side openings hold figures, the tower groups read as draped statues, and shade and greens have more depth"
    }
   ],
   "pictures": [
@@ -18169,6 +18193,65 @@
       "real": false,
       "true": false,
       "worst": "Ruler-straight edge with white slivers"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A45611S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-22",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains",
+     "The porch is shallow and closed by a blank grey wall; the photograph shows a deep, dark entrance with lit glazing behind it, under a deep eave",
+     "The pavilion at the left faces us across the road; in the photograph it runs away from us beside an avenue with lamps and clipped shrubs",
+     "The coarse recessed wall at the upper right has lost its round opening, its bent downpipe and the slate eave at the edge of the picture",
+     "The climbers are a few bare strings with flat leaves; the photograph has a dense, tangled, partly browned screen",
+     "The terrace has a few bright red chairs; the photograph has crowded dark chairs and tables",
+     "The geraniums are leggy with tiny red beads, in clean orange pots; the photograph has full plants in weathered pots"
+    ],
+    "holds": "The row of piers with their pots, the three gables, the slate roof, the sign and the great tree stand where the photograph has them",
+    "close": [
+     {
+      "name": "Brick piers, troughs and climbers",
+      "real": false,
+      "true": false,
+      "worst": "Bevelled bricks like moulded tile"
+     },
+     {
+      "name": "Pots on the beam",
+      "real": false,
+      "true": false,
+      "worst": "Folded-paper leaves and clean plastic pots"
+     },
+     {
+      "name": "Stone gables and low roof",
+      "real": false,
+      "true": false,
+      "worst": "A flat pale wall where the deep recess and round opening should be"
+     },
+     {
+      "name": "Porch to the road and turf",
+      "real": false,
+      "true": false,
+      "worst": "A blank grey wall closes the porch"
      }
     ]
    }

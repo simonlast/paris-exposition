@@ -733,6 +733,36 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
 
+## A45611S
+
+**Bretagne · Tea terrace** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45611S.webp" width="300" alt="Photograph A45611S"> |  |
+| Outline score |  |
+
+**release 22, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains
+2. The porch is shallow and closed by a blank grey wall; the photograph shows a deep, dark entrance with lit glazing behind it, under a deep eave
+3. The pavilion at the left faces us across the road; in the photograph it runs away from us beside an avenue with lamps and clipped shrubs
+4. The coarse recessed wall at the upper right has lost its round opening, its bent downpipe and the slate eave at the edge of the picture
+5. The climbers are a few bare strings with flat leaves; the photograph has a dense, tangled, partly browned screen
+6. The terrace has a few bright red chairs; the photograph has crowded dark chairs and tables
+7. The geraniums are leggy with tiny red beads, in clean orange pots; the photograph has full plants in weathered pots
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick piers, troughs and climbers | fail | fail | Bevelled bricks like moulded tile |
+| Pots on the beam | fail | fail | Folded-paper leaves and clean plastic pots |
+| Stone gables and low roof | fail | fail | A flat pale wall where the deep recess and round opening should be |
+| Porch to the road and turf | fail | fail | A blank grey wall closes the porch |
+
+**Next:** The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains
+
 ## A48006S
 
 **Algeria** · matters 3 of 5

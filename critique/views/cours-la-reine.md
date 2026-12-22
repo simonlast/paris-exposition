@@ -169,6 +169,17 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 3. Stone is browner and murkier than the plate
 4. Crown has long slots where the plate has three windows
 
+**release 22, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 1.5 · beauty 2
+
+1. Live fault: the left two or three figures of the front frieze are shattered into flat polygon shards, and other heads look cut off. The version before had them whole
+2. The figures of the side frieze are sparse, soapy and faceless; the photograph shows a dense, linked band of figures and a wreath below it
+3. The dome is a dark flat disc, too wide
+4. The door is a flat black void and the stone has ruler-sharp edges
+5. The forecourt is blank and pale, and the sign pylon, the kiosk and the trees before the tower are missing
+6. The road shadow is a hard dark wedge
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## CNAM-II-23
