@@ -19,6 +19,7 @@ import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { gateFrames, type Gate } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
+import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -86,6 +87,7 @@ export const coursForms = {
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
+  'Porte Saint-Dominique-Fabert': porteDominiqueFabert,
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -123,6 +125,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
+  within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())

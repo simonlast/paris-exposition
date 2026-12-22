@@ -9,6 +9,8 @@ type Hanging = {
   name: string
   // Outline in metres, anticlockwise. The picture fills its bounding box.
   outline: [number, number][]
+  // A curved wall brings its own shape, and its paper repeats.
+  shape?: T.BufferGeometry
   at: T.Matrix4
   finish: Surface
 }
@@ -37,6 +39,16 @@ export function painting(
     at: placement().multiply(new T.Matrix4().makeTranslation(x, y, z)),
     finish,
   })
+}
+
+// Paper the walls of the current group. The picture repeats at whole steps of uv.
+export function paper(name: string, points: number[], uv: number[], index: number[], finish: Surface) {
+  const shape = new T.BufferGeometry()
+  shape.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  shape.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  shape.setIndex(index)
+  shape.computeVertexNormals()
+  hangings.push({ name, outline: [], shape, at: placement(), finish })
 }
 
 // One pixel of the average colour. Offline tools have no canvas and draw nothing.
@@ -104,17 +116,17 @@ function cutLines(s: T.WebGLProgramParametersWithUniforms, w: number, h: number)
 // Trowelled lime under the paint. The relief shows close up in raking sun and
 // the uneven coat keeps the colour from looking printed.
 export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
-  for (const { name, outline, at, finish } of hangings.splice(0)) {
-    const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
-    const g = new T.ShapeGeometry(shape)
+  for (const { name, outline, shape, at, finish } of hangings.splice(0)) {
+    const g = shape ?? new T.ShapeGeometry(new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y))))
     g.computeBoundingBox()
     const { min, max } = g.boundingBox!
     const p = g.attributes.position,
       uv = g.attributes.uv
-    for (let i = 0; i < p.count; i++)
+    for (let i = 0; i < p.count && !shape; i++)
       uv.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y))
     const map = new T.Texture(standIn(finish.tone))
     if (!finish.cut) map.colorSpace = T.SRGBColorSpace
+    if (shape) map.wrapS = map.wrapT = T.RepeatWrapping
     map.anisotropy = 8
     map.needsUpdate = !!map.image
     const material = new T.MeshStandardMaterial({
@@ -130,7 +142,7 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       s.uniforms.lime = { value: plaster.map }
       s.vertexShader = s.vertexShader.replace(
         '#include <uv_vertex>',
-        '#include <uv_vertex>\n vNormalMapUv=position.xy*.83;',
+        '#include <uv_vertex>\n vNormalMapUv=(position.xy+vec2(position.z,0.))*.83;',
       )
       s.fragmentShader =
         'uniform sampler2D lime;\n' +
