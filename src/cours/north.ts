@@ -169,11 +169,11 @@ export function ringuetGarden() {
       [1.5, x1],
     ])
       thicket('laurel', [a, s * (half + 0.35)], [b, s * (half + 0.35)], 8, {
-        size: 0.95,
-        depth: 0.25,
+        size: 0.55,
+        depth: 0.2,
         uneven: 0.35,
       })
-  thicket('laurel', [x0 - 0.35, -half], [x0 - 0.35, half], 15, { size: 0.95, depth: 0.25, uneven: 0.35 })
+  thicket('laurel', [x0 - 0.35, -half], [x0 - 0.35, half], 15, { size: 0.55, depth: 0.2, uneven: 0.35 })
   for (const [x, z] of boxes)
     shorn(x, 0.42, z, [
       [0, 0.1],

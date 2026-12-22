@@ -22,7 +22,8 @@ export const ringuet = {
   terrace: { x0: -7.7, x1: 9.45, z: -15.05 },
   boxes: [
     ...Array.from({ length: 12 }, (_, i): P => [-6.9 + i * 1.48, -15.05]),
-    ...Array.from({ length: 5 }, (_, i): P => [-7.7, -14.25 + i * 1.42]),
+    // The plan goes on with two more, where A47895S shows open ground and chairs.
+    ...Array.from({ length: 3 }, (_, i): P => [-7.7, -14.25 + i * 1.42]),
     ...Array.from({ length: 6 }, (_, i): P => [9.45, -13.55 + i * 1.48]),
   ],
 }

@@ -22,6 +22,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
   { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
   { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
+  // left edge of the plate, the other stands out of the picture on the right.
+  { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 19, width: 0.5, exact: true } },
+  { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 19, width: 0.5, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },

@@ -383,9 +383,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Library of Reims', frames.reims)
   add('Franche-Comté', frames.franche)
   within(frames.franche, francheGarden)
-  add('Alpes-Maritimes', frames.alpes)
+  add('Alpes-Maritimes', frames.alpes, true)
   within(frames.alpes, alpesGarden)
-  add('Limoges', frames.limoges)
+  add('Limoges', frames.limoges, true)
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
   within(frames.elegance, eleganceGarden)
@@ -532,8 +532,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     const { half, wall, steps, end } = limoges.basin
     const still = stillWater(end, 2 * (half - wall), { reach: 12 })
     const level = steps[1][2]
-    const parts = steps.map(([to, , water], i) => {
+    const parts = steps.map(([edge, , water], i) => {
       const from = i ? steps[i - 1][0] : 0
+      // Up to the inner face of the wall that closes each basin.
+      const to = edge - (edge < end ? 0.17 : wall - 0.01)
       return new T.PlaneGeometry(to - from, 2 * (half - wall))
         .rotateX(-Math.PI / 2)
         .translate((from + to) / 2, water - level, 0)

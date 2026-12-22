@@ -637,7 +637,6 @@ const resting = new Set([
   'limoges-peacock',
   'alpes-grapes',
   'alpes-roses',
-  'alpes-vines',
   'colonial-lion',
   'colonial-lion-right',
 ])
@@ -659,7 +658,7 @@ function porcelain(): Site[] {
   return [
     site('women', 'two women and a child', -0.17, 0.52, -0.03, 90),
     // Turned as in A47896S, which looks at it from the north-east.
-    site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 141),
+    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 141), stuff: 'stone' },
   ]
 }
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
@@ -686,13 +685,6 @@ function riviera(): Site[] {
   return [
     site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
     ...round.map(([a, x, z]) => site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a)),
-    // Vines on both sides of each stepped box.
-    ...round.flatMap(([a]) =>
-      [-1, 1].map((s) => {
-        const [c, d] = [Math.cos(((a + 45) * Math.PI) / 180), Math.sin(((a + 45) * Math.PI) / 180)]
-        return site('vines', 'vines', 0.82 * d + s * 0.18 * c, 0.34, 0.82 * c - s * 0.18 * d, a + 45 + 90 * s)
-      }),
-    ),
   ]
 }
 

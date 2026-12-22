@@ -45,7 +45,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
 - Ringuet and Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them.
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
-- Polish court: the steps at the door are too high. A45678S shows one low slab.
+- Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
 - A second mast is missing beside the Swedish pool (A45526).

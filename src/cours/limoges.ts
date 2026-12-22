@@ -1,8 +1,9 @@
 import * as T from 'three'
-import { grow, type Seedling } from '../bedding.ts'
+import { grow, thicket, type Seedling } from '../bedding.ts'
 import { ball, grassPlot, hedge, shorn } from '../gardens.ts'
 import { paintedForm, painting } from '../paintings.ts'
 import { group } from '../kit.ts'
+import { chair } from '../life/index.ts'
 import { limoges } from './limogesPlan.ts'
 import { drawing, frame, railScale, railWide, reeds } from './limogesRail.ts'
 import { Form, type XYZ } from './form.ts'
@@ -609,6 +610,19 @@ function fountain(f: Form) {
   }
   f.use('stone', 0xe2d8c6)
   f.box(end - wall / 2 + 0.004, 0.375, 0, wall + 0.016, 0.035, 2 * half + 0.016, 0.008)
+  // Slim stems of the two standard laurels on the lawn.
+  f.use('wood', 0x4f4434)
+  for (const [u, v] of bays)
+    f.lathe(
+      u,
+      v,
+      [
+        [0, 0.026],
+        [0.6, 0.02],
+        [1.25, 0.018],
+      ],
+      10,
+    )
 }
 function fountainFaces() {
   const { half, end, steps } = basin
@@ -807,13 +821,20 @@ export function limogesGarden() {
         Math.abs(v) < 1.2 + ((u - 6.62) * 4.3) / 7.63 - 0.24,
     )
   grow('feather', row)
-  for (const [u, v] of balls) ball(u, v, 0.03, 1.25)
+  for (const [u, v] of balls) ball(u, v, 0.03, 0.95)
   for (const [u, v] of bays) {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
-      profile.push([0.56 * Math.sin(a) ** 0.8, 1.42 - 0.44 * Math.cos(a)])
+      profile.push([0.33 * Math.sin(a) ** 0.8, 1.36 - 0.25 * Math.cos(a)])
     }
     shorn(u, 0.04, v, profile, 0.25, true)
   }
+  // Low leaves round the foot of the peacock, and four chairs left in a row. A47895S.
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * 2 * Math.PI + 0.4 * r()
+    const [u, v] = [peacock.x + 0.62 * Math.cos(a), peacock.z + 0.62 * Math.sin(a)]
+    thicket('foliage', [u - 0.12, v], [u + 0.12, v], 3, { size: 0.4, depth: 0.25 })
+  }
+  for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0)
 }
