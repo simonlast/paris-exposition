@@ -28,7 +28,11 @@ The roof was first built as a plain gable, which was wrong. The [aerial oblique 
 
 The walls beside the garden porch come forward to a blunt prow 1.8 m either side of the axis. Its feet and edge in A47096S give a depth of .63 to .75 m, built as .72.
 
-The pressed tiles repeat every 64 cm across, as a mirrored pair, and every 60 cm up. The grain hides any single one. Laying all the repeats of a panel over one another clears it, and two panels in A47096S and one in A47967S give the same drawing (correlations .68 and .66 with the first). Their mean is the height map in [gantFace.ts](../../src/gantFace.ts). It is read from shading, so the cut depth of 24 mm is a guess.
+The pressed tiles are mirrored pairs 86.5 cm wide and 55.25 cm high. Joints fall on the corners of the building and on both edges of the garden door, eight whole courses stand on the plinth, and the course under the coping is only the foot of a tile. The size comes from counting repeats between the plinth and the coping in A47968S and A47967S, and from fitting three half tiles into the 1.30 m beside the porch in A47096S. An earlier reading of 64 by 60 cm was wrong, and averaging at that size blurred the figure into soft rings.
+
+At the right size the figure comes out clearly: two leaves with a deep hook, a broken ring, three strokes across each corner, a stem with flutes at its head, and two small pockets below. [stack.py](../../tools/gant/stack.py) lays 67 half tiles from the three plates over one another, each moved onto the mean of the others. [gantTile.ts](../../src/gantTile.ts) is drawn over that image. The outlines are read. The cut depth of 30 mm, the slope of the hook's floor and the slight swelling of the leaves are guesses from their shade.
+
+The garden door stands open in A47096S with a cord across it, and tiles cover the whole back wall of the porch. The brass frame built earlier is not in any plate and is gone. The blocks beside the steps are square.
 
 The two globes on the southern steps of each display come from A47967S. Their twins on the far side of the building, the exact glass and the northern hip bars are inferred.
 

@@ -323,6 +323,10 @@ if(kind!=PLAIN){
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
       scale=.62;relief=1.9;finishRough=.93;
+    }else if(skin==COAT){
+      scale=.9;relief=.7;tint=.35;finishRough=.93;
+      // A lime coat returns more light than the staff around it.
+      diffuseColor.rgb*=1.03;
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -418,6 +422,7 @@ if(kind!=PLAIN){
     // A45494 and A45579S show new white walls almost uniform. Mottle on them
     // reads as veined marble, so keep a third of it.
     if(skin==PLASTER) cloud*=mix(1.,.33,whiteness);
+    if(skin==COAT) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
