@@ -54,7 +54,19 @@
   "archive": "Poly Haven",
   "link": "https://polyhaven.com/a/bark_platanus",
   "licence": "CC0 1.0",
-  "shows": "Bark of the avenue trees, greyed.",
+  "shows": "Earlier bark of the avenue trees.",
+  "supports": [
+   "planting"
+  ]
+ },
+ "bark_willow_02": {
+  "type": "material",
+  "title": "Bark Willow 02",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/bark_willow_02",
+  "licence": "CC0 1.0",
+  "shows": "Bark of the trees: grey upright plates that flake, as on an old horse chestnut.",
   "supports": [
    "planting"
   ],
