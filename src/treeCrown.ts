@@ -94,7 +94,7 @@ export function leafShape(kind: Blade, species: number): Shape {
           put(px + x * length * at + y * half * w, py + y * length * at - x * half * w, -0.42 * length * at * at, x * 0.55 + y * w * 0.3, y * 0.55 - x * w * 0.3, Math.sign(w), at)
         const root = put(px, py, 0, 0, 0, 0, 0)
         const [right, tip, left] = [end(0.68, 1), end(1, 0), end(0.68 + 0.04 * flip, -1)]
-        s.index.push(root, tip, right, root, left, tip)
+        s.index.push(root, right, tip, root, tip, left)
       } else {
         const root = put(px, py, 0, 0, 0, 0.3)
         const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
