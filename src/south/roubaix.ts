@@ -104,7 +104,8 @@ function dressings(f: Front) {
     const foot = k === 5 ? R.wall : top(k + 1),
       half = edge(k)
     parts.push(
-      slab(0, foot, -thick / 2 - 0.01, 2 * half - 0.01, top(k) - foot - 0.02, thick - 0.02, 0x9c8d7f),
+      // Its back stays inside that of the stones.
+      slab(0, foot, -thick / 2 - 0.005, 2 * half - 0.01, top(k) - foot - 0.02, thick - 0.03, 0x9c8d7f),
     )
     const w = k ? 0.61 : 2 * G.top,
       tall = k ? 0.47 : 0.6

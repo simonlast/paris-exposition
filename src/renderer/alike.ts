@@ -97,6 +97,8 @@ function facets(drawn: Drawn[]) {
   const cut = new Map<T.BufferGeometry, T.BufferGeometry>()
   const faceted = drawn.filter(({ material: m }) => m.flatShading && open(m))
   for (const { mesh } of faceted) {
+    // The sides of a box have normals of their own already.
+    if (mesh.geometry instanceof T.BoxGeometry && mesh.geometry.hasAttribute('normal')) continue
     let g = cut.get(mesh.geometry)
     if (!g) {
       g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
@@ -214,7 +216,14 @@ const bare = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
 function colourless(g: T.BufferGeometry) {
   let copy = bare.get(g)
   if (!copy) {
-    copy = new T.BufferGeometry()
+    // A box stays a box. cover.ts and occluders.ts look for them, and without
+    // them nothing behind a wall is left out of the frame.
+    if (g instanceof T.BoxGeometry) {
+      const { width, height, depth } = g.parameters
+      copy = new T.BoxGeometry(width, height, depth)
+      for (const name of Object.keys(copy.attributes)) copy.deleteAttribute(name)
+      copy.clearGroups()
+    } else copy = new T.BufferGeometry()
     copy.name = g.name
     copy.setIndex(g.index)
     for (const [name, a] of Object.entries(g.attributes))
