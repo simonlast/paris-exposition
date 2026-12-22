@@ -12,7 +12,7 @@ const stone = 0x685d4c,
   pale = 0x786d59,
   soot = 0x514839,
   slate = 0x3a3f47,
-  brick = 0x5a463a,
+  brick = 0x463b34,
   glass = 0x22272a,
   sash = 0x8a8372,
   oak = 0x33291f
@@ -206,7 +206,7 @@ function quoin(m: Mass, x: number, z: number) {
 
 // A suit of armour whose breast is the window, under a plumed helmet.
 function armour(m: Mass) {
-  const c = 0x8a7f6b
+  const c = 0x6f6656
   const ring = (rx: number, ry: number, k: number): [number, number] => {
     const a = (k / 20) * 2 * Math.PI
     return [Math.sin(a) * rx, 1.12 + Math.cos(a) * ry]
@@ -257,7 +257,7 @@ function armour(m: Mass) {
 }
 // Pikes, flags and drums behind a cuirass, over the two windows of each corner.
 function arms(m: Mass) {
-  const c = 0x8a7f6b
+  const c = 0x6f6656
   for (const s of [-1, 1]) {
     for (const [a, long] of [
       [0.35, 2.3],
@@ -285,7 +285,7 @@ function arms(m: Mass) {
   boss(m, 0, 2.05, 0.15, 0.3, 0.6, 0.3, c)
 }
 function firePot(m: Mass) {
-  const c = 0x8a7f6b
+  const c = 0x6f6656
   m.box(0, 0, 0, 0.86, 0.62, 0.86, pale)
   m.turned(
     0,
@@ -726,7 +726,7 @@ export function northFront(m: Mass) {
     ]) {
       m.box(s * x, 20, z, 1.6, 6.3, 2.5, brick)
       m.box(s * x, 26.3, z, 1.9, 0.3, 2.8, pale)
-      for (const k of [-0.8, 0, 0.8]) m.box(s * x, 26.6, z + k, 0.36, 0.7, 0.36, 0x65432f)
+      for (const k of [-0.8, 0, 0.8]) m.box(s * x, 26.6, z + k, 0.36, 0.7, 0.36, 0x4b392e)
     }
   }
   // The long roof, and the plain back towards the courts.

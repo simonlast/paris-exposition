@@ -8,7 +8,7 @@ const stone = 0x685d4c,
   slate = 0x3a3f47,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
-  gilt = 0x8f6f3a,
+  gilt = 0x6b5c3d,
   lead = 0x4c4e4c
 
 // Hôtel des Invalides from the esplanade. The north front, court ranges and

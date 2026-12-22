@@ -56,7 +56,7 @@ export function loadGilding() {
   }))
 }
 
-export const tarnished = new T.Color(0xc2b48f)
+export const tarnished = new T.Color(0xb0a27f)
 
 // All but the southwest casting are in bridge axes at the seat origin.
 // The unit below is the range of the signed positions in each packed mesh.
@@ -100,6 +100,8 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
         float polish=giltNoise(6.*(giltSite.xy+.63*giltSite.z))*(1.-smoothstep(.03,.12,footprint));
         float grain=giltNoise(19.*(giltSite.yz-.77*giltSite.x))*(1.-smoothstep(.009,.037,footprint));
         float leaf=giltNoise(57.*(giltSite.zx+.41*giltSite.y))*(1.-smoothstep(.003,.013,footprint));
+        // Soot of twenty-five years stays wherever rain does not reach.
+        diffuseColor.rgb*=mix(vec3(.42,.39,.36),vec3(1.08),smoothstep(.25,.8,giltAccess+.5*polish));
         roughnessFactor+=.12*polish+.12*grain+.09*(1.-giltAccess);
       `,
         )
