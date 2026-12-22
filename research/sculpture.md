@@ -1,6 +1,6 @@
 # Statues and carvings solved from photographs
 
-Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
+All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 
 ## Mother and child, Lambert garden
 
