@@ -8,6 +8,7 @@ import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
+import { loadReliefs } from './italy/reliefs'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -66,6 +67,7 @@ export async function world(
     reverse ? null : loadLighting(),
     loadForms(),
     loadCity(),
+    loadReliefs(),
   ])
   probe?.end()
   probe?.begin('setup')
