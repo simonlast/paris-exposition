@@ -30,6 +30,16 @@ import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConsta
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
 import { porteGrenelle } from '../gates/grenelle.ts'
+import {
+  archFrames,
+  archPapers,
+  goodsReach,
+  jouetForms,
+  jouetFrames,
+  lawnBlades,
+  pictures,
+  villageFrame,
+} from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -102,6 +112,8 @@ export const coursForms = {
   'Porte Grenelle-Constantine': () => porteGrenelle(92),
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
+  // The Village du jouet, see src/jouet.
+  ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
   Tourisme: () => tourism(),
   Britain: () => britishBody(),
@@ -139,7 +151,18 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       }
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
-      scene.add(mesh)
+      const reach = goodsReach[name]
+      if (!reach) {
+        scene.add(mesh)
+        continue
+      }
+      const lod = new T.LOD()
+      lod.applyMatrix4(mesh.matrix)
+      mesh.position.set(0, 0, 0)
+      mesh.quaternion.identity()
+      mesh.scale.set(1, 1, 1)
+      lod.addLevel(mesh, 0).addLevel(new T.Object3D(), reach, 0.05)
+      scene.add(lod)
     }
   }
   add('Poland', frames.poland, true)
@@ -152,6 +175,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.monaco, sgraffiti)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
+  for (const frame of archFrames) within(frame(), archPapers)
+  within(villageFrame(), pictures)
+  within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
@@ -161,6 +187,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())
   const { x, z, hang } = bills()
   within(
     streetFrames['Fence Fabert middle']().multiply(

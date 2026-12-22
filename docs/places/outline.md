@@ -20,7 +20,7 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Grenelle, both | Plan II, Levard's drawing | The pattern of the iron gates. The figures on the pedestals are left out |
 | Board fence, bills, gas lamps, Métro | A47114, A48046S, A47249S | The frames away from those views |
 
-The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
+The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
 ## Settled
 
@@ -39,6 +39,6 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 
 ## Open
 
-- The enclosure of the toy village, the gates of the avenue Victor-Emmanuel III, the Pont des Invalides, the Cours Albert I<sup>er</sup> and the Pont de l'Alma, and the fences by the river are mapped but not built.
+- The gates of the avenue Victor-Emmanuel III, the Pont des Invalides, the Cours Albert I<sup>er</sup> and the Pont de l'Alma, and the fences by the river are mapped but not built.
 - The four street halls were open to visitors and cannot be entered yet.
 - The two small washhouses beside the Grenelle gates are missing.

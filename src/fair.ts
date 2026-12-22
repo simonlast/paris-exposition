@@ -46,7 +46,8 @@ export const outline: readonly Point[] = [
   // Across the river, and the quay below the Pavillon du Vitrail
   [186, 36],
   [186, 62],
-  [122, 70],
+  [168, 78],
+  [122, 80],
   [120, 94],
   // East side of the esplanade
   [116, 122],
@@ -71,9 +72,9 @@ export const outline: readonly Point[] = [
   [-125.4, 278],
   [-125.4, 226],
   [-124, 224],
-  [-124, 146],
+  [-124, 148.4],
   // Round the toy village
-  [-147, 141],
+  [-147, 141.7],
   [-199, 147],
   [-208, 140],
   // Left bank to the Pont de l'Alma, and back across the river

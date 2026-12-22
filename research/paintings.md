@@ -190,3 +190,15 @@ What was filled:
 - The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
 - The painter is not recorded on the plate. The official report has not been searched for the name.
 - In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
+
+## Pictures of the toy village
+
+Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/jouet/court.ts` and `src/jouet/arches.ts`.
+
+| Picture | Plates | How |
+|---|---|---|
+| `jouet-arch-1.webp`, the flowered face of the arches | A47196S, A47245S | Whole clusters cut from the sharp reveal in A47196S, set where A47245S shows clusters. The plate is too grainy to read every cluster by itself |
+| `jouet-reveal-1.webp`, the inner sides | A47196S | Squared, then repeated with every other sheet turned by half a turn. Clusters cut by an edge were taken out |
+| `jouet-1.webp`: five oval paintings | A47198S, A47245S | Squared, with the shadow of the roof lifted. The ladybird and the lady are clear. The other three stay as soft as the plates |
+| `jouet-1.webp`: window displays | A47188S, A47198S | Cut from the plates with their reflections. Two were mirrored to fill the width |
+| `jouet-1.webp`: scroll ornament and flower | A45675S, A47188S | Traced by hand over the plates |
