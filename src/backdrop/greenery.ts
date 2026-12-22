@@ -131,7 +131,8 @@ const inCourt = ([, , height]: number[]) => height < 0
 const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 
 // The avenue outside the main gate is lined with trees today. Postcard 696
-// looks down on it in 1925 and shows open road and lawn.
+// looks down on it in 1925 and shows open road and lawn. A tree dropped here
+// must be dropped in tools/treeShade.py too, or its shade stays on the ground.
 const clearedAvenue = ([x, z]: number[]) => z < -205 && Math.abs(x) < 20
 
 // A visitor can walk up to these, so they join the fully modelled trees.

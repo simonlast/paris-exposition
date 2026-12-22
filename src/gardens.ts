@@ -1,7 +1,6 @@
 import * as T from 'three'
-import { box, closeCity, group, oval, placement, relief } from './kit.ts'
+import { box, group, oval, placement, relief } from './kit.ts'
 import type { Planting } from './foliage.ts'
-import { lampShadow } from './bridgeLights.ts'
 import type { PlantTextures } from './plantAtlas.ts'
 import { grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
 
@@ -803,19 +802,25 @@ function turfMaterial(map: T.Texture) {
         // Seen between the blades: shorter shoots, dead stalks and moss.
         vec3 scan=texture2D(map,vTurf/.62).rgb/textureLod(map,vTurf,9.).rgb;
         float litter=dot(scan,vec3(.3,.5,.2));
-        vec3 thatch=mix(vec3(.09,.092,.038),vec3(.112,.13,.05),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.5);
+        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.25);
         // Where no blades stand, the same grass from afar, in the same light.
         vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
         crown*=grassTone(tuft,1.);
-        float turfAway=smoothstep(mix(24.,8.,steep),mix(42.,24.,steep),away);
-        diffuseColor.rgb=mix(thatch,crown,turfAway);`,
+        // It lightens with distance as the blades do.
+        float turfAway=smoothstep(3.,mix(17.,24.,steep),away);
+        diffuseColor.rgb=muted(mix(thatch,crown,turfAway));`,
         )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
         reflectedLight.directDiffuse*=.44;
-        reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);`,
+        reflectedLight.indirectDiffuse*=vec3(1.36,1.2,.96);`,
+        )
+        // After the bounced light, which replaces the ambient light above.
+        .replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);',
         )
   }
   return material

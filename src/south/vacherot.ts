@@ -5,7 +5,7 @@
 import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
 import { boxEdge, paleBed } from '../flowerBeds.ts'
-import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
