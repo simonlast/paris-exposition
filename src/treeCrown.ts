@@ -491,7 +491,7 @@ export function plantCrowns(
     const plain = crownMaterial(clock, crown, 0.5)
     const mirrored = crownGeometry(tree, 360, shape('chip'))
     // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
-    const flecks = crownGeometry(tree, 3000, shape('fan'), 0.8)
+    const flecks = crownGeometry(tree, 3000, shape('fan'), 0.64)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
         [limbs.get(0.055)!, bark, [reflectedCity, lampShadow]],

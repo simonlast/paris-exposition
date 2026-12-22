@@ -59,6 +59,8 @@ export type Planting = {
   wall?: boolean
   // Inside closed canopy, where other crowns hide most of this one.
   within?: boolean
+  // Height of the crown's foot over a trunk modelled elsewhere.
+  lift?: number
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
@@ -66,8 +68,8 @@ export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angl
   wall
     ? 3
     : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
-    ? 2
-    : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+      ? 2
+      : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
@@ -293,7 +295,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
-export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) => distantCrown(trees[form], form)
+export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
+  distantCrown(trees[form], form)
 
 export function grove(
   scene: T.Scene,
@@ -315,13 +318,13 @@ export function grove(
   decorate?.(scene, material, trunk, clock)
 
   const showGardens = plantGardens(scene, plants, clock)
-  const matrixOf = ({ x, z, height, width, angle, lean, wall }: Planting) => {
+  const matrixOf = ({ x, z, height, width, angle, lean, wall, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)
       .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
-    return matrix.setPosition(x, 0, z)
+    return matrix.setPosition(x, lift, z)
   }
   const showTrees = plantCrowns(
     scene,
