@@ -71,9 +71,13 @@ export function stick(base: HTMLElement, keys: Set<string>) {
 
 type Point = { x: number; y: number }
 // One finger or the mouse drags, two fingers pinch, and a still press is a tap.
+// The same goes for whatever floats over the scene, such as the orbs. Only a
+// still press belongs to them.
 export function drag(
   target: HTMLCanvasElement,
   on: {
+    // Whether an element is the scene or floats over it.
+    over: (e: Event) => boolean
     start: () => void
     move: (from: Point, to: Point) => void
     pinch: (ratio: number) => void
@@ -82,11 +86,16 @@ export function drag(
 ) {
   const fingers = new Map<number, Point>()
   let start: Point = { x: 0, y: 0 },
-    still = false
-  target.onpointerdown = (e) => {
-    if (e.button) return
+    still = true
+  const release = () => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    target.setPointerCapture(e.pointerId)
+  }
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button || !on.over(e)) return
+    if (e.target === target) {
+      release()
+      target.setPointerCapture(e.pointerId)
+    }
     const p = { x: e.clientX, y: e.clientY }
     still = !fingers.size
     if (still) {
@@ -94,14 +103,19 @@ export function drag(
       on.start()
     }
     fingers.set(e.pointerId, p)
-  }
-  target.onpointermove = (e) => {
+  })
+  window.addEventListener('pointermove', (e) => {
     const from = fingers.get(e.pointerId)
     if (!from) return
     const to = { x: e.clientX, y: e.clientY }
     // Ignore a slight tremor, so that a press remains a tap.
     if (still && Math.hypot(to.x - start.x, to.y - start.y) < 5) return
     still = false
+    // A press on a button that moves on is a drag of the scene.
+    if (!target.hasPointerCapture(e.pointerId)) {
+      release()
+      target.setPointerCapture(e.pointerId)
+    }
     const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1]
     if (other) {
       const before = Math.max(20, Math.hypot(from.x - other.x, from.y - other.y)),
@@ -109,11 +123,25 @@ export function drag(
       on.pinch(after / before)
     } else on.move(from, to)
     fingers.set(e.pointerId, to)
-  }
-  target.onpointerup = (e) => {
-    if (still && fingers.has(e.pointerId)) on.tap({ x: e.clientX, y: e.clientY })
-  }
-  target.onlostpointercapture = (e) => fingers.delete(e.pointerId)
+  })
+  window.addEventListener('pointerup', (e) => {
+    if (!fingers.delete(e.pointerId)) return
+    if (still && e.target === target) on.tap({ x: e.clientX, y: e.clientY })
+  })
+  window.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
+  // Only the canvas is captured, so another element that loses its finger to it
+  // is still being dragged.
+  target.addEventListener('lostpointercapture', (e) => fingers.delete(e.pointerId))
+  // Letting go of a drag presses nothing. The keyboard has no click count.
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (still || !e.detail || !on.over(e)) return
+      e.stopPropagation()
+      e.preventDefault()
+    },
+    true,
+  )
 }
 
 // Pushing up lifts off and pulling down lands. A Mac reports the reverse sign

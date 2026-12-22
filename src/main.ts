@@ -351,12 +351,19 @@ bindKeys(keys, {
   },
 })
 stick(el('stick'), keys)
+// Whatever floats over the scene lets a scroll or a drag through to it. The
+// thumb stick alone keeps its own drag.
+const overScene = (e: Event) =>
+  screen === 'explore' &&
+  !matched &&
+  e.target instanceof Element &&
+  (e.target === canvas || !!e.target.closest('header, .photo-orbs'))
 drag(canvas, {
+  over: overScene,
   start() {
     if (flying) settle()
   },
   move(from, to) {
-    if (matched) return
     const a = view.y > mapHeight && level(...sight(from)),
       b = a && level(...sight(to))
     if (a && b) {
@@ -373,15 +380,16 @@ drag(canvas, {
     dirty = true
   },
   pinch: (ratio) => scroll(-Math.log(ratio) * 900),
-  tap(at) {
-    if (!matched) go(at)
-  },
+  tap: go,
 })
-canvas.addEventListener(
+window.addEventListener(
   'wheel',
   (e) => {
-    e.preventDefault()
-    scroll(lift(e))
+    if (overScene(e) || (e.target instanceof Element && e.target.closest('#stick'))) {
+      e.preventDefault()
+      scroll(lift(e))
+    } else if (screen === 'archive' && e.target instanceof Element && e.target.closest('header'))
+      el('archive').scrollBy(0, e.deltaY * (e.deltaMode ? 16 : 1))
   },
   { passive: false },
 )
