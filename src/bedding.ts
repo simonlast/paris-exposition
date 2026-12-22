@@ -1271,7 +1271,7 @@ function beddingMaterial(clock: { value: number }) {
           '#include <begin_vertex>',
           `#include <begin_vertex>
         // Light, kind of surface, and the place on the leaf.
-        vPlant=vec4(data.x*(1.-.8*dim.x),low>.5 ? 2. : kind,2.*tone.w-1.,2.*data.w-1.);
+        vPlant=vec4(data.x*(1.-.8*dim.x),low>.5 ? 4. : kind,2.*tone.w-1.,2.*data.w-1.);
         vTone=tone.rgb*tone.rgb;
         if(low>.5) {
           float mown=step(.9,low);
@@ -1353,7 +1353,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
-          if(abs(vPlant.y-2.)<.5) normal*=faceDirection;
+          if(abs(vPlant.y-3.)>.5 && abs(vPlant.y-3.)<1.5) normal*=faceDirection;
           if(blade>.5 && net.y>.001){
             // The blade puffs up between sunken veins.
             vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);

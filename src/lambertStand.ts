@@ -209,8 +209,8 @@ function medallion(fine: number) {
     const section = [
       [1, -0.022],
       [1, 0.009],
-      [0.9, 0.011],
-      [0.86, 0.001],
+      [0.925, 0.012],
+      [0.89, 0.001],
       [0.45, dome * 0.8],
     ]
     for (const [k, h] of section)
@@ -235,11 +235,11 @@ function medallion(fine: number) {
   }
   for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 8, 0.008)
   for (let i = 0; i < 8; i++) {
-    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.017)
-    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.016)
-    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.013)
+    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.009)
+    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.009)
+    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.007)
   }
-  scale(0, 0, 0.22, 0.054, 16, 0.034)
+  scale(0, 0, 0.22, 0.054, 16, 0.024)
   // Leave out what lies under a higher scale.
   const seen: number[] = []
   let own = 0

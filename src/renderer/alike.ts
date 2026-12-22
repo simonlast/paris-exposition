@@ -97,6 +97,8 @@ function facets(drawn: Drawn[]) {
   const cut = new Map<T.BufferGeometry, T.BufferGeometry>()
   const faceted = drawn.filter(({ material: m }) => m.flatShading && open(m))
   for (const { mesh } of faceted) {
+    // The sides of a box have normals of their own already.
+    if (mesh.geometry instanceof T.BoxGeometry && mesh.geometry.hasAttribute('normal')) continue
     let g = cut.get(mesh.geometry)
     if (!g) {
       g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
