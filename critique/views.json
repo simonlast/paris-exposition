@@ -17956,5 +17956,81 @@
    }
   ],
   "pictures": []
+ },
+ "A48006S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release 20 with new signs",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.",
+     "The walls are smooth, even grey. The photograph shows bright, uneven limewash with soft edges.",
+     "The tile bands repeat a large brown diamond with a blue dot. The photograph has pale blue-grey tiles with fine, dense interlace and ragged white joints.",
+     "The porch roof is made of thin, flat half-discs and breaks toward the far end. The photograph shows thick, rounded, overlapping tiles with curling lips.",
+     "The capitals are soft loops and the dado is broken bars. The photograph shows crisp cut palmettes over a ring of upright leaves, and linked frames that run on behind the column.",
+     "The name is in narrow, smooth letters. In the photograph the letters are broad and built of tiles, with a small tile line below."
+    ],
+    "holds": "The place and size of the building match the photograph.",
+    "close": [
+     {
+      "name": "01 corner of the porch",
+      "real": false,
+      "true": false,
+      "worst": "One large brown diamond repeated"
+     },
+     {
+      "name": "02 capital and column",
+      "real": false,
+      "true": false,
+      "worst": "Soft loops for cut palmettes"
+     },
+     {
+      "name": "03 tile dado",
+      "real": false,
+      "true": false,
+      "worst": "Broken bars and loose squares"
+     },
+     {
+      "name": "04 pantiles and cornice",
+      "real": false,
+      "true": false,
+      "worst": "Flat half-discs for tile ends"
+     },
+     {
+      "name": "05 name board",
+      "real": false,
+      "true": false,
+      "worst": "Narrow smooth letters"
+     },
+     {
+      "name": "06 morocco front",
+      "real": false,
+      "true": false,
+      "worst": "Pale blank windows"
+     },
+     {
+      "name": "07 bare wall",
+      "real": false,
+      "true": false,
+      "worst": "Ruler-straight edge with white slivers"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

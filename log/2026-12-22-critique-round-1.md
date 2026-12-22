@@ -303,3 +303,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46205, the horticulture pavilion                    | d67d602f              | first critique  |               |                | 3: asphalt for gravel, melted carving, stepped shadow                        |
 | CNAM-II-23, the statue of welcome                    | release 21            | first critique  |               |                | 3: climber missing, faceless figure, blank inscription                       |
 | CNAM-II-74, Copenhagen's two porcelain pavilions     | d67d602f              | first critique  |               |                | 2.5: daisies too tall, no slabs, window without reflections                  |
+| A48006S, Algeria                                     | d67d602f              | first critique  |               |                | 3: well placed; blank windows, wrong tile pattern, grey walls                |

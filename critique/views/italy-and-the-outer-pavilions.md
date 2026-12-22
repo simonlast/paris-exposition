@@ -722,6 +722,38 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
 
+## A48006S
+
+**Algeria** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48006S.webp" width="300" alt="Photograph A48006S"> |  |
+| Outline score |  |
+
+**release 20 with new signs, round 1: 3 of 4 off**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.
+2. The walls are smooth, even grey. The photograph shows bright, uneven limewash with soft edges.
+3. The tile bands repeat a large brown diamond with a blue dot. The photograph has pale blue-grey tiles with fine, dense interlace and ragged white joints.
+4. The porch roof is made of thin, flat half-discs and breaks toward the far end. The photograph shows thick, rounded, overlapping tiles with curling lips.
+5. The capitals are soft loops and the dado is broken bars. The photograph shows crisp cut palmettes over a ring of upright leaves, and linked frames that run on behind the column.
+6. The name is in narrow, smooth letters. In the photograph the letters are broad and built of tiles, with a small tile line below.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 corner of the porch | fail | fail | One large brown diamond repeated |
+| 02 capital and column | fail | fail | Soft loops for cut palmettes |
+| 03 tile dado | fail | fail | Broken bars and loose squares |
+| 04 pantiles and cornice | fail | fail | Flat half-discs for tile ends |
+| 05 name board | fail | fail | Narrow smooth letters |
+| 06 morocco front | fail | fail | Pale blank windows |
+| 07 bare wall | fail | fail | Ruler-straight edge with white slivers |
+
+**Next:** The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
