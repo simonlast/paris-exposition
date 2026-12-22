@@ -35,7 +35,7 @@ Solved the same way on 22 December. The last column is the largest thing still t
 | CNAM-II-10 | Porte d’honneur from inside      |      9 |                            0.9 | The dome behind is too slim and stands too far left                                                     |
 | CNAM-III-5 | Porte d’honneur, outer pair      |     11 |                            3.5 | The bay under the relief is closed in the photograph and there is a fence                               |
 | CNAM-II-80 | Italy, southeast corner          |     12 |                            1.0 | Banded brick and the pedimented side window are missing                                                 |
-| CNAM-II-6  | Tourisme                         |      8 |                            3.0 | Vertical sign, terrace seats and the Grand Palais portal behind                                         |
+| CNAM-II-6  | Tourisme                         |      8 |                            3.1 | Vertical sign, terrace seats and the Grand Palais portal behind                                         |
 | A47095     | La Maîtrise from the south       |     12 |                            2.3 | Stands 8 m nearer than the free fit (z 265), where a hall blocks the way. Hedges and chairs are missing |
 | A45532S    | La Maîtrise, north side          |      6 |                            0.6 | The tower beyond has pavilion bays and a stepped base, not a plain office block                         |
 | A47099     | Galerie des boutiques            |      8 |                            1.7 | The coil band runs on for at least fifteen bays. The scene has two                                      |
