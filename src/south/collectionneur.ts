@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
-import { turfed } from '../gardens.ts'
+import { bush, turfed } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
@@ -388,37 +388,43 @@ const notice = () => {
       )
   return fuse(...parts)
 }
-// Lawns between the hedge and the road, x from the centre line and absolute z.
+// Two lawns with a path between them that ends before the statue: A47981S on the
+// ground, and the same outline in the air photograph. x from the centre line, and
+// the z of the fit.
 type Line = [number, number][]
 const lawns: Line[] = [
   [
-    [9.25, 304.2],
-    [8.9, 302.6],
-    [6.8, 299.4],
-    [3.7, 296.4],
-    [1.5, 296.9],
-    [1.35, 300.9],
-    [-1.45, 300.9],
-    [-1.45, 305.8],
+    [6.4, 304.2],
+    [6.2, 301.4],
+    [5.5, 299.2],
+    [3.4, 296.2],
+    [0.98, 296.35],
+    [1.17, 301.5],
+    [1.2, 305.8],
     [5.3, 305.8],
     [5.3, 304.2],
   ],
   [
-    [-1.95, 305.8],
-    [-1.95, 302.4],
-    [-7.4, 302.9],
-    [-9.3, 303.4],
-    [-9.3, 304.2],
+    [-1.2, 305.8],
+    [-1.2, 301.52],
+    [1.17, 301.5],
+    [1.15, 300.93],
+    [-0.9, 300.9],
+    [-1.15, 296.35],
+    [-3.7, 296.5],
+    [-4.65, 298.4],
+    [-5.9, 301.2],
+    [-6.3, 304.2],
     [-5.3, 304.2],
     [-5.3, 305.8],
   ],
 ]
 function turf(line: Line) {
   const g = new T.ExtrudeGeometry(new T.Shape(line.map(([x, z]) => new T.Vector2(x, -z))), {
-    depth: 0.045,
+    depth: 0.02,
     bevelEnabled: false,
   }).rotateX(-Math.PI / 2)
-  return fuse(painted(g, 0x6d7c46))
+  return fuse(painted(g, 0x8a8558))
 }
 
 function masses() {
@@ -852,15 +858,15 @@ function forecourt() {
   }
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line), 0, 0, 0)
-    turfed(line, () => 0.045)
+    turfed(line, () => 0.02)
     // Low wire edging on short pins.
     line.forEach(([x, z], k) => {
       const [X, Z] = line[(k + 1) % line.length]
-      if (Math.max(z, Z) > 304.3) return
+      if (Math.max(z, Z) > 304.3 || Math.min(z, Z) > 301.4) return
       const n = Math.max(1, Math.round(Math.hypot(X - x, Z - z) / 1.35))
-      beam(x, 0.27, z, X, 0.27, Z, 0.014, 0.014, 0x6f7064)
+      beam(x, 0.23, z, X, 0.23, Z, 0.014, 0.014, 0x9a9888)
       for (let j = 0; j < n; j++)
-        box(x + ((X - x) * j) / n, 0, z + ((Z - z) * j) / n, 0.014, 0.28, 0.014, 0x6f7064)
+        box(x + ((X - x) * j) / n, 0, z + ((Z - z) * j) / n, 0.014, 0.24, 0.014, 0x9a9888)
     })
   })
   for (const [x, z, a] of [
@@ -879,6 +885,22 @@ function forecourt() {
     [11.6, 314.4, 95],
   ])
     chair('slat', x, z, a + 180, 0)
+  // Three left on the edge of the grass, and low shrubs beside the statue. A47981S.
+  for (const [kind, x, z, a] of [
+    ['slat', 4.12, 297.4, 75],
+    ['slat', 4.6, 298, 85],
+    ['iron', 4.85, 298.6, 10],
+  ] as const)
+    chair(kind, x, z, a, 0.045)
+  for (let i = 0; i < 9; i++)
+    bush(
+      -1.75 - i * 0.24,
+      302.5 - i * 0.12 + 0.2 * Math.sin(i * 2.3),
+      0.3,
+      0.44 + 0.12 * Math.sin(i * 1.7 + 1),
+      0.03,
+      true,
+    )
 }
 
 export function collectionneur(_: Place) {

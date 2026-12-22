@@ -42,6 +42,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47981S',
+    ev: 1.15,
     preview: true,
     name: 'Collectionneur · Janniot group and the wine tower',
     stop: 3,

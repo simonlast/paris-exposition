@@ -15,7 +15,20 @@ import * as shop from './goldscheiderSites.ts'
 import { copenhagenHit } from './copenhagenSites.ts'
 import * as gates from '../gates/plan.ts'
 
-const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, dome, shop, crystal, gates]
+const all = [
+  towers,
+  court,
+  mulhouse,
+  sevres,
+  hotels,
+  louvre,
+  garden,
+  diamonds,
+  dome,
+  shop,
+  crystal,
+  gates,
+]
 const solids = new Map<string, Solid[]>(all.flatMap((m) => Object.entries(m.solids)))
 const moves = new Map<string, Move>(all.flatMap((m) => Object.entries(m.moves)))
 

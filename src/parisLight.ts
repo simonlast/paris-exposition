@@ -292,6 +292,9 @@ function exposure(id: string): {
       return { sun: paris(169, 8.6), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A45579S':
       return { sun: paris(173, 9), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The statue's shadow on the grass points to 144 degrees round and 36 up.
+    case 'A47981S':
+      return { sun: paris(262, 9.9), haze: 0.35, strength: 5.2, sky: 1.15, environment: 1 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45551':

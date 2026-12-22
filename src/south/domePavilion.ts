@@ -21,12 +21,12 @@ const curve: [r: number, y: number][] = [
   [3.72, 6],
   [3.7, 6.35],
   [3.62, 6.8],
-  [3.46, 7.3],
-  [3.23, 7.8],
-  [2.92, 8.35],
-  [2.55, 8.88],
-  [2.12, 9.36],
-  [1.92, 9.54],
+  [3.53, 7.3],
+  [3.4, 7.8],
+  [3.17, 8.35],
+  [2.83, 8.88],
+  [2.4, 9.34],
+  [2.14, 9.54],
 ]
 const outline = new T.CatmullRomCurve3(curve.map(([r, y]) => new T.Vector3(r, y, 0)))
 const profile = (t: number): [number, number] => {
@@ -68,7 +68,7 @@ function hem(x: number, y: number, wide: number) {
   return lift
 }
 // One of the eight sides of the dome, facing +z.
-function gore(kind: 'hems' | 'flutes') {
+function gore(kind: 'hems' | 'flutes' | 'bare') {
   return sheet(
     96,
     180,
@@ -78,11 +78,11 @@ function gore(kind: 'hems' | 'flutes') {
         x = (2 * u - 1) * w
       let out = 0
       if (kind === 'hems') out = hem(x, y, w * 0.93) * ease(1, 0.94, Math.abs(2 * u - 1))
-      else {
+      else if (kind === 'flutes') {
         // Three hollows, deepest under the crown, that die out halfway down.
         const f = (u * 3) % 1,
           edge = Math.min(u, 1 - u)
-        const deep = 0.17 * ease(0.38, 0.95, v)
+        const deep = 0.2 * ease(0.3, 0.95, v)
         out = -deep * (1 - (2 * f - 1) ** 2) ** 0.6 * ease(0, 0.03, edge)
       }
       const p = Math.hypot(r, 0)
@@ -141,18 +141,19 @@ function crown() {
   for (let k = 0; k < 8; k++)
     for (let i = 0; i < 13; i++)
       teeth.push(
-        slab(((i + 0.5) / 13 - 0.5) * 1.6, 9.5, 1.98, 0.07, 0.07, 0.1, 0xe9e3d6).rotateY(
+        slab(((i + 0.5) / 13 - 0.5) * 1.76, 9.5, 2.17, 0.07, 0.07, 0.1, 0xe9e3d6).rotateY(
           (k * Math.PI) / 4,
         ),
       )
   return fuse(
     ring(
       [
-        [1.95, 9.5],
-        [2.2, 9.57],
-        [2.24, 9.6],
-        [2.24, 9.68],
-        [2.18, 9.71],
+        [1.6, 9.46],
+        [2.36, 9.5],
+        [2.4, 9.56],
+        [2.44, 9.59],
+        [2.44, 9.67],
+        [2.38, 9.7],
         [1.72, 9.86],
         [1.72, 9.96],
         [1.66, 9.99],
@@ -302,7 +303,7 @@ function glass(drapes: boolean) {
         [0, sill, 2.2, 1.05],
         [0, 1.59, 2.2, 2.96],
       ])
-    backedPane(x, y, z, a, b, 0.02, 0x56625f)
+    backedPane(x, y, z, a, b, 0.02, drapes ? 0x3a423f : 0x2e3532)
   const edge = drapes ? brown : dark
   for (const s of both) box(s * (opening - 0.045), sill, z + 0.03, 0.09, h, 0.1, edge)
   box(0, head - 0.12, z + 0.03, w, 0.12, 0.1, edge)
@@ -312,14 +313,14 @@ function doors() {
   const z = flat - 0.22
   box(0, floor, z - 0.1, 2 * door, doorHead - floor, 0.03, 0x1e211f)
   // Dark transom over two glazed leaves with a stout middle rail.
-  backedPane(0, 3.12, z, 1.36, 0.86, 0.03, 0x39413f)
+  backedPane(0, 3.12, z, 1.36, 0.86, 0.03, 0x252b2a)
   box(0, 3.02, z + 0.02, 2 * door, 0.1, 0.08, dark)
   for (const s of both) {
     box(s * (door - 0.035), floor, z + 0.02, 0.07, doorHead - floor, 0.1, dark)
     for (const x of [0.05, 0.62]) box(s * x, floor, z + 0.01, 0.08, 2.72, 0.06, dark)
     box(s * 0.33, floor, z + 0.01, 0.6, 0.24, 0.06, dark)
     box(s * 0.33, 1.28, z + 0.01, 0.6, 0.05, 0.05, dark)
-    backedPane(s * 0.335, 0.54, z, 0.5, 2.46, 0.02, 0x9aa6a4)
+    backedPane(s * 0.335, 0.54, z, 0.5, 2.46, 0.02, 0x7f8b88)
     box(s * 0.1, 1.38, z + 0.06, 0.025, 0.22, 0.05, 0x9a8250)
   }
   box(0, doorHead - 0.07, z + 0.02, 2 * door, 0.07, 0.1, dark)
@@ -378,7 +379,9 @@ export function domePavilion() {
   for (let k = 0; k < 4; k++) {
     const main = k * 90,
       corner = main + 45
-    relief('dome-gore-hems', () => gore('hems'), 0, 0, 0, 1, 1, 1, paint, main)
+    // Hems on the south side of A45501S. Its west side is bare.
+    const kind = k % 2 ? 'bare' : 'hems'
+    relief('dome-gore-' + kind, () => gore(kind), 0, 0, 0, 1, 1, 1, paint, main)
     relief('dome-gore-flutes', () => gore('flutes'), 0, 0, 0, 1, 1, 1, paint, corner)
     relief('dome-front', front, 0, 0, 0, 1, 1, 1, paint, main)
     for (const a of [22.5, 67.5]) relief('dome-arris', arris, 0, 0, 0, 1, 1, 1, paint, main + a)
