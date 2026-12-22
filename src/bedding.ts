@@ -443,7 +443,15 @@ function leggy(w: Weave) {
     const a = first + (k * 6.283) / stems + w.jit(0.5)
     const lean = 0.12 + 0.38 * w.rnd()
     const tall = k ? 0.26 + 0.24 * w.rnd() : 0.5 + 0.08 * w.rnd()
-    const path = shoot(w, V(Math.cos(a) * 0.035, 0, Math.sin(a) * 0.035), V(Math.cos(a) * lean, 1, Math.sin(a) * lean), tall, 6, 0.17, -0.07)
+    const path = shoot(
+      w,
+      V(Math.cos(a) * 0.035, 0, Math.sin(a) * 0.035),
+      V(Math.cos(a) * lean, 1, Math.sin(a) * lean),
+      tall,
+      6,
+      0.17,
+      -0.07,
+    )
     w.stem(path, 0.0085, 0.0045, [0.13, 0.115, 0.06], 0.75)
     const leaves = Math.round(42 * tall + 7)
     for (let i = 0; i < leaves; i++) {
@@ -461,17 +469,59 @@ function leggy(w: Weave) {
       const face = V(Math.cos(b) * droop + w.jit(0.3), 1, Math.sin(b) * droop + w.jit(0.3)).normalize()
       const access = 0.42 + 0.58 * smooth(0.25 + 0.55 * t + 2.2 * Math.hypot(at.x, at.z))
       // One in a dozen has turned yellow.
-      const c = w.rnd() < 0.04 * age ? ([0.23, 0.22, 0.075] as Rgb) : mix(dark, fresh, 0.55 * w.rnd() + 0.45 * t * t)
-      if (w.coarse === 1) w.stem([p, p.clone().lerp(at, 0.6).add(V(0, 0.008, 0)), at], 0.0024, 0.0017, [0.13, 0.17, 0.06], access * 0.8)
-      w.disc(at, V(out.x, -0.75 * droop, out.z).normalize(), face, (0.025 + 0.04 * age) * (0.85 + 0.3 * w.rnd()), c, access, 0.35, { rim: 15, lobes: 7, cup: 0.08 - 0.26 * age })
+      const c =
+        w.rnd() < 0.04 * age
+          ? ([0.23, 0.22, 0.075] as Rgb)
+          : mix(dark, fresh, 0.55 * w.rnd() + 0.45 * t * t)
+      if (w.coarse === 1)
+        w.stem(
+          [
+            p,
+            p
+              .clone()
+              .lerp(at, 0.6)
+              .add(V(0, 0.008, 0)),
+            at,
+          ],
+          0.0024,
+          0.0017,
+          [0.13, 0.17, 0.06],
+          access * 0.8,
+        )
+      w.disc(
+        at,
+        V(out.x, -0.75 * droop, out.z).normalize(),
+        face,
+        (0.025 + 0.04 * age) * (0.85 + 0.3 * w.rnd()),
+        c,
+        access,
+        0.35,
+        { rim: 15, lobes: 7, cup: 0.08 - 0.26 * age },
+      )
     }
     if (k === 2) continue
     const heads = 1
     for (let h = 0; h < heads; h++) {
       const { p } = along(path, 0.97 - 0.2 * h)
       const b = a + h * 2.2 + w.jit(0.6)
-      const top = p.clone().add(V(Math.cos(b) * (0.05 + 0.04 * h), 0.09 + 0.05 * w.rnd(), Math.sin(b) * (0.05 + 0.04 * h)))
-      w.stem([p, p.clone().lerp(top, 0.55).add(V(w.jit(0.012), 0.012, w.jit(0.012))), top], 0.003, 0.0024, [0.16, 0.2, 0.08], 0.95, 0.7)
+      const top = p
+        .clone()
+        .add(V(Math.cos(b) * (0.05 + 0.04 * h), 0.09 + 0.05 * w.rnd(), Math.sin(b) * (0.05 + 0.04 * h)))
+      w.stem(
+        [
+          p,
+          p
+            .clone()
+            .lerp(top, 0.55)
+            .add(V(w.jit(0.012), 0.012, w.jit(0.012))),
+          top,
+        ],
+        0.003,
+        0.0024,
+        [0.16, 0.2, 0.08],
+        0.95,
+        0.7,
+      )
       const axis = V(Math.cos(b) * 0.55, 1, Math.sin(b) * 0.55).normalize()
       // One head is still opening: a few florets over a ring of nodding buds.
       const open = k !== 1
@@ -479,8 +529,17 @@ function leggy(w: Weave) {
       if (w.coarse === 1)
         for (let i = 0; i < (open ? 5 : 12); i++) {
           const q = i * 2.4 + b
-          const bud = top.clone().add(V(Math.cos(q) * 0.022, -0.012 - 0.012 * w.rnd(), Math.sin(q) * 0.022))
-          w.stem([top, bud, bud.clone().add(V(0, -0.008, 0))], 0.0009, 0.0022, [0.2, 0.24, 0.1], 0.8, 0.7)
+          const bud = top
+            .clone()
+            .add(V(Math.cos(q) * 0.022, -0.012 - 0.012 * w.rnd(), Math.sin(q) * 0.022))
+          w.stem(
+            [top, bud, bud.clone().add(V(0, -0.008, 0))],
+            0.0009,
+            0.0022,
+            [0.2, 0.24, 0.1],
+            0.8,
+            0.7,
+          )
         }
     }
   }
@@ -835,7 +894,9 @@ function spruce(w: Weave) {
         const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
         const hand = j % 2 ? 1 : -1
         const at = bough(u)
-        const l = (0.13 + 0.3 * reach * Math.sin(Math.PI * Math.min(0.96, 0.22 + 0.72 * u))) * (0.65 + 0.6 * w.rnd())
+        const l =
+          (0.13 + 0.3 * reach * Math.sin(Math.PI * Math.min(0.96, 0.22 + 0.72 * u))) *
+          (0.65 + 0.6 * w.rnd())
         const dir = out
           .clone()
           .multiplyScalar(0.62 + 0.4 * u)
@@ -847,7 +908,10 @@ function spruce(w: Weave) {
         for (let q = 0; q < n; q++) {
           if (!w.keep()) continue
           const s = (q + w.rnd()) / n
-          const p = at.clone().addScaledVector(dir, l * s).add(V(0, -droop * l * s * s, 0))
+          const p = at
+            .clone()
+            .addScaledVector(dir, l * s)
+            .add(V(0, -droop * l * s * s, 0))
           const flat = V(-dir.z, 0, dir.x)
           const point = dir
             .clone()
@@ -857,7 +921,16 @@ function spruce(w: Weave) {
           // Out at the end of a bough and up in the crown there is light.
           const access = 0.16 + 0.84 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.35 * t - 0.12)
           const c = mix(deep, fresh, 0.6 * w.rnd() * u + 0.4 * s * u)
-          w.oval(p, point, V(w.jit(0.55), 1, w.jit(0.55)).normalize(), 0.075 + 0.05 * w.rnd(), 0.027, c, access, 0.25 + 0.5 * u)
+          w.oval(
+            p,
+            point,
+            V(w.jit(0.55), 1, w.jit(0.55)).normalize(),
+            0.075 + 0.05 * w.rnd(),
+            0.027,
+            c,
+            access,
+            0.25 + 0.5 * u,
+          )
         }
       }
     }
@@ -880,27 +953,63 @@ function bamboo(w: Weave) {
     const from = V(Math.cos(a) * r, 0, Math.sin(a) * r)
     const nod = 0.13 + 0.2 * w.rnd()
     const cane = (t: number) =>
-      from.clone().add(V(Math.cos(a) * tall * (lean * t + nod * t ** 4), tall * (t - 0.13 * t ** 5), Math.sin(a) * tall * (lean * t + nod * t ** 4)))
+      from
+        .clone()
+        .add(
+          V(
+            Math.cos(a) * tall * (lean * t + nod * t ** 4),
+            tall * (t - 0.13 * t ** 5),
+            Math.sin(a) * tall * (lean * t + nod * t ** 4),
+          ),
+        )
     w.stem([0, 0.35, 0.65, 0.85, 1].map(cane), 0.0085, 0.0025, [0.3, 0.31, 0.13], 0.6, 0.4)
     const nodes = 21
     for (let i = 0; i < nodes; i++) {
       const t = 0.16 + (0.84 * (i + 0.6 * w.rnd())) / nodes
       const p = cane(t)
       const b = i * 2.6 + a + w.jit(0.7)
-      const l = (0.16 + 0.32 * Math.sin(Math.PI * Math.min(0.95, 0.15 + t * 0.8))) * (0.6 + 0.7 * w.rnd())
+      const l =
+        (0.16 + 0.32 * Math.sin(Math.PI * Math.min(0.95, 0.15 + t * 0.8))) * (0.6 + 0.7 * w.rnd())
       const end = p.clone().add(V(Math.cos(b) * l, 0.35 * l, Math.sin(b) * l))
-      if (w.coarse < 3) w.stem([p, p.clone().lerp(end, 0.55).add(V(0, 0.05 * l, 0)), end], 0.002, 0.0009, [0.22, 0.25, 0.1], 0.6, 0.5)
+      if (w.coarse < 3)
+        w.stem(
+          [
+            p,
+            p
+              .clone()
+              .lerp(end, 0.55)
+              .add(V(0, 0.05 * l, 0)),
+            end,
+          ],
+          0.002,
+          0.0009,
+          [0.22, 0.25, 0.1],
+          0.6,
+          0.5,
+        )
       const fans = 13
       for (let j = 0; j < fans; j++) {
         if (!w.keep()) continue
         const s = 0.25 + (0.75 * (j + w.rnd())) / fans
-        const at = p.clone().lerp(end, s).add(V(w.jit(0.02), w.jit(0.02), w.jit(0.02)))
+        const at = p
+          .clone()
+          .lerp(end, s)
+          .add(V(w.jit(0.02), w.jit(0.02), w.jit(0.02)))
         const c = b + (j % 2 ? 1 : -1) * (0.35 + 0.8 * w.rnd())
         // Leaves hang from the tip of the twig.
         const point = V(Math.cos(c), -0.25 - 0.75 * w.rnd(), Math.sin(c)).normalize()
         const rim = Math.hypot(at.x, at.z) / 0.75
         const access = 0.15 + 0.85 * smooth(0.5 * t + 0.6 * rim)
-        w.oval(at, point, V(w.jit(0.6), 1, w.jit(0.6)).normalize(), 0.095 + 0.06 * w.rnd(), 0.019, mix(old, young, w.rnd() * 0.75 + 0.25 * t), access, 0.4 + 0.5 * t)
+        w.oval(
+          at,
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          0.095 + 0.06 * w.rnd(),
+          0.019,
+          mix(old, young, w.rnd() * 0.75 + 0.25 * t),
+          access,
+          0.4 + 0.5 * t,
+        )
       }
     }
   }
