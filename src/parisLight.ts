@@ -285,7 +285,8 @@ function exposure(id: string): {
         bounce: 1.6,
       }
     case 'A47957S':
-      return { sun: paris(306, 9.8), haze: 0.78, strength: 2.6, sky: 0.86, environment: 0.7 }
+      // The urns throw their shadows on the wall just beside them: early sun.
+      return { sun: paris(306, 8.5), haze: 0.5, strength: 4, sky: 0.8, environment: 0.66 }
     case 'A45514':
       return { sun: paris(170, 10), haze: 0.76, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A47055S':

@@ -753,7 +753,10 @@
    "mural-theatre"
   ],
   "files": [
-   "paintings/theatre.webp"
+   "paintings/theatre.webp",
+   "sculpture/court-builder-normal.webp",
+   "sculpture/court-builder-shade.webp",
+   "sculpture/court-builder.bin"
   ]
  },
  "A47126S": {

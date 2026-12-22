@@ -95,56 +95,6 @@ export function crafts(seed: number) {
     (_x, _y, z) => mix(0xdbd1bd, 0xfffaf0, clamp(z / 0.03)),
   )
 }
-// Gilt relief for the court pylon: a striding figure with a lifted arm and
-// wind-blown drapery. 0.46 by 1.5.
-export function muse(pose: number) {
-  const s = pose ? -1 : 1
-  const body = blend(
-    0.034,
-    // Weight on one leg, the other trailing.
-    limb([0.07 * s, 0.06, 0], [0.055 * s, 0.4, 0], 0.026, 0.05),
-    limb([0.055 * s, 0.4, 0], [0.035 * s, 0.7, 0], 0.05, 0.084),
-    limb([0.07 * s, 0.05, 0], [0.13 * s, 0.04, 0], 0.021, 0.014),
-    limb([-0.07 * s, 0.06, 0], [-0.005 * s, 0.4, 0], 0.025, 0.047),
-    limb([-0.005 * s, 0.4, 0], [-0.015 * s, 0.7, 0], 0.047, 0.08),
-    limb([-0.07 * s, 0.05, 0], [-0.015 * s, 0.035, 0], 0.02, 0.013),
-    limb([0.005 * s, 0.74, 0], [0.005 * s, 0.76, 0], 0.092),
-    limb([0.005 * s, 0.82, 0], [0.012 * s, 1, 0], 0.078, 0.066),
-    limb([-0.015 * s, 1.04, 0], [0.045 * s, 1.05, 0], 0.07),
-    limb([-0.055 * s, 1.12, 0], [0.085 * s, 1.13, 0], 0.03),
-    limb([0.025 * s, 1.14, 0], [0.04 * s, 1.24, 0], 0.024),
-    ball([0.058 * s, 1.295, 0], 0.052, [0.86, 1.18, 1]),
-    limb([0.1 * s, 1.13, 0], [0.225 * s, 1.21, 0], 0.033, 0.027),
-    limb([0.225 * s, 1.21, 0], [0.17 * s, 1.4, 0], 0.027, 0.018),
-    limb([-0.07 * s, 1.11, 0], [-0.135 * s, 0.91, 0], 0.032, 0.026),
-    limb([-0.135 * s, 0.91, 0], [-0.2 * s, 0.74, 0], 0.026, 0.017),
-    block([-0.215 * s, 0.69, 0], [0.045, 0.035, 0.03], 0.006),
-    block([0.15 * s, 1.425, 0], [0.07, 0.014, 0.03], 0.004),
-  )
-  return sheet(
-    60,
-    128,
-    (u, v) => {
-      const x = (u - 0.5) * 0.46,
-        y = v * 1.5,
-        d = body(x, y, 0),
-        t = -x * s
-      const cloth = ease(-0.02, 0.05, t) * ease(0.3, 0.26, t) * ease(0.98, 0.8, y) * ease(0.04, 0.2, y)
-      const fold = cloth * (0.008 + 0.007 * Math.sin(70 * x + 5 * Math.sin(y * 4)))
-      // Hair streams back from the brow in long parallel locks.
-      const H = y - 1.31 + 0.55 * (t + 0.05) ** 2 + 0.018 * Math.sin(t * 24),
-        hair = ease(-0.09, -0.02, t) * ease(0.25, 0.12, t) * ease(0.085, 0.05, Math.abs(H + 0.03))
-      const lock = hair * (0.014 + 0.008 * Math.sin(150 * (H + 0.25 * t)))
-      return [x, y, Math.max(d < 0 ? 0.012 + 0.034 * ease(0, 0.05, -d) : 0, fold, d < 0 ? 0 : lock)]
-    },
-    (x, y, z) =>
-      mix(
-        0x9c8550,
-        0xe8d49e,
-        clamp(z / 0.034) * 0.86 + 0.07 * Math.sin(x * 91 + y * 37) * Math.sin(y * 83),
-      ),
-  )
-}
 export const bronzes = [
   () =>
     model(

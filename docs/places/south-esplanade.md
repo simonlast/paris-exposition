@@ -24,7 +24,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
 | Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
 | Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
-| Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
+| Cour des Métiers | Walk 0.36 m, strip round the hedges 0.09 m, three steps between them at 9.8 to 11.5 m from the middle. Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Lalique fountain | (-1.15, 491.4), 13.7 m high, sixteen tiers and 128 figures. Pool 15 m across its flats, grass out to 19.5 m inside a thin iron edging (17.8 toward the avenue), round pavement with its kerb 10.6 m from the centre |
 | Axis of the court | x -1.15, the middle between the kerbs of the avenue. Everything round the fountain is mirrored about it (`axis` in courtSites.ts) |
@@ -111,6 +111,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Collectionneur: the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
+- Studium Louvre (A45506, A45551, A46181X): the porch is 3 m deep, chairs are drawn at their own size inside the scaled group, and the clipped balls were placed through their middles, because their feet give other places in each photograph.
 - Beds of the Cour des Métiers (A47172, A47173): the golden band runs all the way round, and the dark red inside is about twice as high. Avenue beds by Mulhouse (A45549S, A45578S): heads crowd towards the hedge, lobelia between the leaves. See [the log](../../log/2026-12-22-avenue-and-court-beds.md).
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
 - Plan III against ours, still to move: the northeast wine tower z 295.8, long pool (-2, 294.1).
@@ -119,3 +120,8 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - The canopy ceiling of the court is too orange. The plates show cream.
 - French gallery: what A45557S and A45595S still show and the scene lacks is listed in [the log](../../log/2026-12-22-french-gallery.md).
+- Cour des Métiers: jars at 10.46 units on the diagonal, pedestal tops at 0.76, garden cameras 1.75 m (A47125S) and 2.17 m (A47172) up, solved together. See [the log](../../log/2026-12-22-court-ceiling-and-steps.md).
+- Lyon: urns 3.08 m apart from z 386.45 northwards, panels 2.97 m apart, camera of A47957S 1.91 m up. See [the log](../../log/2026-12-22-lyon-front-close-up.md).
+- Mulhouse, the room behind the front: only what A47222 shows, which is panelling, a far window, a pale curtain and a pile of striped cloth.
+- To check, from the plates of Sèvres solved on 22 December (`2a714951`): in A47976 the glass canopy of the Diamond pavilion begins about 5 degrees further left than ours, its octagonal lamp hangs lower and further left, and La Maîtrise stands about 1 m further left. In A47065X the northwest wine tower stands about 3 m further right and 2.5 m taller, unless that camera is at fault.
+- Collectionneur, Joseph Bernard's frieze: the State ordered it for the fair as an enlargement of his marble of 1913 (Musée d'Orsay RF 3514, [Joconde](https://pop.culture.gouv.fr/notice/joconde/000SC010061)). The whole composition can be read in A45579S, A46723S and the front elevation in La Construction moderne. The dancers in `bernard.ts` are still ours. A cast of 1925 in the Musée d'Art moderne de Paris is [photographed under CC0](https://commons.wikimedia.org/wiki/File:Paris_8e_-_Petit_Palais_-_Exposition_Le_Paris_de_la_modernit%C3%A9_-_La_Danse_(Joseph_Bernard).jpg).
