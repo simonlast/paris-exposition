@@ -3,7 +3,6 @@
 // individual flowers on the hanging sides are not resolved.
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, both, relief, group } from './kit.ts'
-import { turned } from './turned.ts'
 import { gardenFigure } from './maitriseGarden.ts'
 
 function figure() {
@@ -160,31 +159,7 @@ export function carvedFigure(s: number) {
 }
 export function maitriseFigure() {
   group(gardenFigure.x, 0, gardenFigure.z, 0, () => {
-    relief(
-      'maitrise-berm',
-      () =>
-        turned(
-          'Grass island',
-          [
-            [0, 0],
-            [1, 0],
-            [0.998, 0.086],
-            [0.92, 0.104],
-            [0.78, 0.226],
-            [0.635, 0.295],
-            [0, 0.295],
-          ],
-          24,
-        ),
-      -0.419,
-      0,
-      0.526,
-      1.78,
-      1,
-      3.02,
-      0x777f44,
-    )
-    box(0, 0.286, 0, 0.968, 0.194, 0.96, 0xb8ac94)
+    box(0, 0, 0, 0.968, 0.48, 0.96, 0xb8ac94)
     box(-0.161, 0.48, 0, 0.208, 2.399, 0.53, 0xede4ce)
     relief('maitrise-figure', figure, 0, 0, 0, 1, 1, 1, 0xe9e1ce)
   })

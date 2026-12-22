@@ -12,7 +12,7 @@ export function parisLight(id: string) {
   const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
-  const lift = id === 'walk' ? 1 : 1.35
+  const lift = id === 'walk' ? 1 : 1.25
   return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
 }
 
@@ -42,6 +42,12 @@ function exposure(id: string): {
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A47102S':
       return { sun: paris(267, 9.4), haze: 0.64, strength: 2.66 }
+    // The plants throw their shadow up to the right on a south wall in full
+    // sun, which puts it in the south-west, early in the afternoon.
+    case 'A47095':
+      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+    case 'A47206S':
+      return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':
       return { sun: paris(173, 8.88), haze: 0.55, strength: 2.7, sky: 1.3, environment: 1.05 }
     case 'A45534':

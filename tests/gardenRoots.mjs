@@ -4,7 +4,7 @@ import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '
 
 // Trace each bloom and fork back to the substrate using actual world matrices.
 // Mesh batches and ordering differ from the original placement calls.
-export function checkGardenRoots(scene) {
+export function checkGardenRoots(scene, plants = []) {
   scene.updateMatrixWorld(true)
   const stalks = [],
     blooms = [],
@@ -127,10 +127,19 @@ export function checkGardenRoots(scene) {
     }
     assert.ok(pending.size < count, 'Unrooted stalk ' + pending.values().next().value?.foot.toArray())
   }
-  assert.ok(
-    beds.every((b) => b.used),
-    'Unplanted substrate',
-  )
+  // Bedding plants grow in one batch, so look for their feet instead.
+  for (const b of beds) {
+    b.plants = plants.filter(({ x, y, z }) => {
+      v.set(x, y, z).applyMatrix4(b.inv)
+      const across = b.cylinder ? Math.hypot(v.x, v.z) < 0.98 : Math.max(Math.abs(v.x), Math.abs(v.z)) < 0.5
+      // Feet lie within 3 cm of the soil.
+      return across && Math.abs(v.y) < 0.5 + 0.03 * Math.abs(b.inv.elements[5])
+    }).length
+    b.used ||= b.plants > 0
+    if (b.pot) b.pot.plants = b.plants
+  }
+  const bare = beds.filter((b) => !b.used).map((b) => new T.Vector3().setFromMatrixPosition(b.inv.clone().invert()).toArray())
+  assert.deepEqual(bare, [], 'Unplanted substrate')
   const heads = new Set()
   for (const c of blooms) {
     const s = rooted.find((t) => hit(t.tip, c))
@@ -145,6 +154,11 @@ export function checkGardenRoots(scene) {
     pots.map((p) => [p.roots, p.heads, p.leaves.length]),
   )
   for (const pot of pots) {
+    // Planted in the batch: its own tests hold the shape of each plant.
+    if (!pot.roots) {
+      assert.ok(pot.plants >= 3, 'Too few plants at ' + pot.x)
+      continue
+    }
     assert.ok(pot.roots >= 2 && pot.heads >= 3)
     const soil = pot.soil.clone().invert()
     const attached = new Set()
@@ -184,5 +198,5 @@ export function checkGardenRoots(scene) {
     assert.ok(count >= 60, 'Missing lower frond coverage at ' + pot.x)
     assert.ok(pot.leaves.length - count >= pot.roots + pot.heads, 'Missing flower spray leaves')
   }
-  assert.ok(pots[1].heads > pots[0].heads, 'Missing denser near flowers')
+  if (pots[0].roots) assert.ok(pots[1].heads > pots[0].heads, 'Missing denser near flowers')
 }

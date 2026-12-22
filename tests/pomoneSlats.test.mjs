@@ -15,7 +15,7 @@ test('A47152S · the two slatted backs and two side-on folding seats are clear o
   camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
   camera.updateMatrixWorld()
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
+  pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
   scene.updateMatrixWorld()
   const clusters = pomoneSeats
