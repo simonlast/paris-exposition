@@ -16,6 +16,7 @@ import {
   turned,
   type V3,
 } from '../southKit.ts'
+import { roseClump } from '../flowerBeds.ts'
 import { basin } from './sevresSites.ts'
 import { griotte, mix, noise } from './faience.ts'
 
@@ -164,75 +165,6 @@ function child() {
   return g
 }
 
-function roseBush(seed: number) {
-  const roll = dice(seed)
-  const p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    index: number[] = []
-  const tone = new T.Color(),
-    a = new T.Vector3(),
-    b = new T.Vector3(),
-    o = new T.Vector3(),
-    out = new T.Vector3()
-  const canes: T.BufferGeometry[] = []
-  for (let i = 0; i < 14; i++) {
-    const x = (roll() - 0.5) * 0.86,
-      z = (roll() - 0.5) * 0.42,
-      h = 0.6 + 0.5 * roll()
-    const cane = new T.CylinderGeometry(0.006, 0.009, h, 4, 1, true).translate(0, h / 2, 0)
-    cane
-      .rotateZ((roll() - 0.5) * 0.24)
-      .rotateX((roll() - 0.5) * 0.2)
-      .translate(x, 0, z)
-    canes.push(painted(cane, i % 3 ? 0x5d5a35 : 0x8b7a55))
-    for (let k = 0; k < 96; k++) {
-      const y = h * (0.1 + 0.98 * Math.sqrt(roll())),
-        t = roll() * 6.283,
-        r = 0.12 * Math.sqrt(roll()) * (1.25 - 0.4 * y)
-      o.set(x + r * Math.sin(t), y, z + r * Math.cos(t))
-      out.set(Math.sin(t) + x, 0.7, Math.cos(t) + z).normalize()
-      const flower = y > 0.45 && roll() < 0.045
-      tone.setHex(
-        flower ? [0xf0e7cf, 0xe8cf6a, 0xe9d9a0][k % 3] : [0x44552b, 0x536638, 0x35451f, 0x66733f][k % 4],
-      )
-      const s = flower ? 0.042 : 0.017 + 0.015 * roll()
-      a.set(roll() - 0.5, roll() - 0.5, roll() - 0.5)
-        .cross(out)
-        .normalize()
-      b.crossVectors(out, a)
-      const j = p.length / 3
-      for (const [u, v] of [
-        [0, -0.8],
-        [0.62, 0],
-        [0, 0.9],
-        [-0.62, 0],
-      ]) {
-        p.push(
-          o.x + (a.x * u + b.x * v) * s,
-          o.y + (a.y * u + b.y * v) * s,
-          o.z + (a.z * u + b.z * v) * s,
-        )
-        n.push(out.x, out.y, out.z)
-        const l = 0.7 + 0.4 * y
-        c.push(
-          Math.min(255, tone.r * l * 255),
-          Math.min(255, tone.g * l * 255),
-          Math.min(255, tone.b * l * 255),
-          255,
-        )
-      }
-      for (const q of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) index.push(j + q)
-    }
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return fuse(g, ...canes)
-}
-
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
   const g = turned(
@@ -247,30 +179,49 @@ function water() {
   g.name = 'glazed-nympheas'
   return g
 }
+// Small pads gathered in rafts with open water between, and a few white lilies
+// that stand just clear of them. A45492.
 function pads() {
   const roll = dice(414)
   const parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 95; i++) {
-    const cluster = i % 9,
-      a = cluster * 2.4 + (roll() - 0.5) * 0.9,
-      d = pool * (0.22 + 0.16 * (cluster % 4)) + (roll() - 0.5) * 0.75
-    const r = 0.075 + 0.075 * roll()
-    const leaf = new T.CircleGeometry(r, 9, roll() * 6, 5.7).rotateX(-Math.PI / 2)
+  for (let i = 0; i < 210; i++) {
+    const cluster = i % 13,
+      a = cluster * 2.4 + (roll() - 0.5) * 1.1,
+      d = Math.min(pool - 0.25, pool * (0.2 + 0.17 * (cluster % 5)) + (roll() - 0.5) * 0.7)
+    const x = d * Math.sin(a),
+      z = d * Math.cos(a)
+    const leaf = new T.CircleGeometry(0.045 + 0.055 * roll(), 12, roll() * 6, 5.9).rotateX(-Math.PI / 2)
     parts.push(
       painted(
-        leaf.translate(d * Math.sin(a), 0.006 + roll() * 0.006, d * Math.cos(a)),
-        [0x5f7a45, 0x7c8d55, 0x4c6a3d, 0x8a7a4a][i % 4],
+        leaf.translate(x, 0.006 + roll() * 0.006, z),
+        [0x5d6b45, 0x74805a, 0x4b5c3b, 0x7d7650][i % 4],
       ),
     )
-    if (i % 8 === 0)
-      parts.push(
-        painted(
-          new T.ConeGeometry(0.06, 0.07, 7, 1, true)
-            .rotateX(Math.PI)
-            .translate(d * Math.sin(a) + 0.1, 0.05, d * Math.cos(a)),
-          0xf3e3e2,
-        ),
-      )
+    if (i % 15) continue
+    // Two rings of pointed petals, the inner one steeper.
+    const p: number[] = []
+    for (let k = 0; k < 16; k++) {
+      const inner = k > 7,
+        t = (k + (inner ? 0.5 : 0)) * (Math.PI / 4) + a,
+        r = inner ? 0.034 : 0.052,
+        h = inner ? 0.05 : 0.03
+      const at = (turn: number, reach: number, up: number) => [
+        x + 0.05 + reach * Math.sin(t + turn),
+        0.014 + up,
+        z + reach * Math.cos(t + turn),
+      ]
+      const root = at(0, 0.004, 0),
+        left = at(-0.32, 0.6 * r, 0.45 * h),
+        tip = at(0, r, h),
+        right = at(0.32, 0.6 * r, 0.45 * h)
+      p.push(...root, ...left, ...tip, ...root, ...tip, ...right)
+      p.push(...root, ...tip, ...left, ...root, ...right, ...tip)
+    }
+    const lily = new T.BufferGeometry()
+    lily.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+    lily.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3))
+    lily.setIndex(Array.from({ length: p.length / 3 }, (_, k) => k))
+    parts.push(painted(lily, 0xf3ece2))
   }
   return fuse(...parts)
 }
@@ -487,19 +438,7 @@ export function nympheas() {
           box(0, 0.03, r + s * 0.33, 0.96, 0.055, 0.05, pale)
         }
         box(0, 0.03, r, 0.9, 0.025, 0.62, 0x5b4a38)
-        const k = (q + i + 4) % 2
-        relief(
-          'nym-rose' + k,
-          () => roseBush(51 + k * 19),
-          0,
-          0.04,
-          r,
-          1.05 + 0.08 * (i % 2),
-          0.93 + 0.07 * ((q + i + 4) % 3),
-          1.1,
-          0xffffff,
-          i % 2 ? 180 : 0,
-        )
+        roseClump(11 * q + i + 3, 0.05, r)
       })
     }
 }

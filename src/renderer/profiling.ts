@@ -6,6 +6,8 @@ export interface RenderProbe {
   mark?(part: string): void
   // An isolated resolution sweep sets a fixed density before the first draw.
   walkPixels?: number
+  // Draw every part by itself, to compare with joined drawing.
+  apart?: boolean
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }

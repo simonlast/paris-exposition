@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { trimsOnly } from './joined.ts'
 
 // PlaneGeometry's index buffer is ordered by rows. Narrow a single draw to
 // the interval intersecting this camera. The bounds include both shared
@@ -30,4 +31,6 @@ export function clipGroundRows(mesh: T.Mesh<T.PlaneGeometry>) {
     g.setDrawRange(start * row, (Math.min(end * step, height) - start) * row)
   }
   mesh.onAfterRender = () => g.setDrawRange(0, Infinity)
+  trimsOnly(mesh.onBeforeRender)
+  trimsOnly(mesh.onAfterRender)
 }
