@@ -1,4 +1,4 @@
-import { leftEnvelope, rightEnvelope, oval, lowerLip, slant, paleOutline } from './acropoleShelves.ts'
+import { stockScale } from './shopStock.ts'
 import { linaNameY, linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
@@ -49,141 +49,6 @@ function lathe(profile: number[][], sides: number) {
     sides,
   )
 }
-// A47195, x386 and x1170. Rounded white vessel and tall dark support.
-// The profile below each shoulder is approximate through reflected glass.
-const globular = lathe(
-  [
-    [0, 0],
-    [0.38, 0],
-    [0.4, 0.039],
-    [0.35, 0.063],
-    [0.6, 0.113],
-    [0.78, 0.222],
-    [0.935, 0.365],
-    [1, 0.527],
-    [0.985, 0.666],
-    [0.858, 0.808],
-    [0.61, 0.923],
-    [0.19, 0.966],
-    [0.17, 1],
-    [0, 1],
-  ],
-  22,
-)
-const stem = lathe(
-  [
-    [0, 0],
-    [0.73, 0],
-    [0.78, 0.036],
-    [0.49, 0.053],
-    [0.19, 0.091],
-    [0.164, 0.161],
-    [0.12, 0.272],
-    [0.19, 0.342],
-    [0.53, 0.398],
-    [0.69, 0.45],
-    [0.79, 0.59],
-    [0.74, 0.648],
-    [0.95, 0.716],
-    [1, 0.8],
-    [0.91, 0.874],
-    [0.71, 0.928],
-    [0.63, 0.976],
-    [0.68, 1],
-    [0.51, 1],
-    [0.51, 0.95],
-    [0, 0.943],
-  ],
-  18,
-)
-// A47195 x796–842. Only the upper lip and shoulder are secure. Dark
-// surfaces overlap the stand. The bend of the inner return is estimated.
-const darkRim = lathe(
-  [
-    [0, 0],
-    [0.071, 0],
-    [0.071, 0.007],
-    [0.077, 0.01],
-    [0.083, 0.024],
-    [0.082, 0.046],
-    [0.078, 0.066],
-    [0.078, 0.083],
-    [0.088, 0.11],
-    [0.089, 0.117],
-    [0.087, 0.124],
-    [0.081, 0.125],
-    [0.078, 0.12],
-    [0.076, 0.108],
-    [0.067, 0.082],
-    [0.066, 0.05],
-    [0, 0.035],
-  ],
-  20,
-)
-darkRim.name = 'Acropole dark rim'
-// October x670–683, 816–846. The two contrasting surfaces share
-// a bearing ring. The meeting line is indistinct through the glass.
-const blueShoulder = lathe(
-  [
-    [0, 0],
-    [0.037, 0],
-    [0.039, 0.004],
-    [0.037, 0.009],
-    [0.042, 0.04],
-    [0.047, 0.066],
-    [0.052, 0.084],
-    [0.053, 0.095],
-    [0.052, 0.1],
-    [0.048, 0.104],
-    [0.044, 0.116],
-    [0.047, 0.119],
-    [0.047, 0.122],
-    [0, 0.122],
-  ],
-  20,
-)
-blueShoulder.name = 'Acropole blue shoulder'
-const capForm = lathe(
-  [
-    [0, 0],
-    [0.049, 0],
-    [0.054, 0.002],
-    [0.055, 0.008],
-    [0.054, 0.013],
-    [0.055, 0.016],
-    [0.053, 0.026],
-    [0.047, 0.04],
-    [0.036, 0.052],
-    [0.021, 0.059],
-    [0.009, 0.06],
-    [0.009, 0.065],
-    [0, 0.066],
-  ],
-  20,
-)
-capForm.name = 'Acropole cap'
-const smallFlask = lathe(
-  [
-    [0, 0],
-    [0.019, 0],
-    [0.021, 0.005],
-    [0.02, 0.011],
-    [0.026, 0.04],
-    [0.027, 0.083],
-    [0.024, 0.125],
-    [0.018, 0.17],
-    [0.01, 0.193],
-    [0.009, 0.201],
-    [0.011, 0.205],
-    [0.01, 0.209],
-    [0.006, 0.209],
-    [0.006, 0.195],
-    [0, 0.191],
-  ],
-  16,
-)
-smallFlask.name = 'Acropole white flask'
-
 // A47195, x974–1014 y1175–1276. The shoulder and short neck show above
 // the diagonal wire. The foot, inner lip, depth and finish are estimates.
 const rearVessel = lathe(
@@ -213,14 +78,13 @@ const rearVessel = lathe(
   20,
 )
 rearVessel.name = 'Acropole rear vessel'
-// Six folded panes rectified from the A47195 Autochrome with tools/acropole.py.
-// Each tile has an 8 px gutter. The outermost colour continues under the stiles.
-const stained = Array.from({ length: 6 }, (_, i) => {
+// Gerda Wegener's four painted lights, tools/acropole.py. Each tile has an 8 px
+// gutter. The outermost colour continues under the stiles.
+const stained = [0, 1, 2, 3].map((i) => {
   const g = new T.PlaneGeometry()
   const uv = g.attributes.uv
-  for (let j = 0; j < uv.count; ++j) {
-    uv.setXY(j, (320 * i + 8 + 304 * uv.getX(j)) / 1920, (8 + 432 * uv.getY(j)) / 448)
-  }
+  for (let j = 0; j < uv.count; ++j)
+    uv.setXY(j, (656 * i + 8 + 640 * uv.getX(j)) / 2624, (8 + 912 * uv.getY(j)) / 928)
   return g
 })
 export function workshop(put: Put, m: Finishes) {
@@ -362,7 +226,9 @@ export function workshop(put: Put, m: Finishes) {
         m.glass.acropole.material,
         plane,
       )
-      bar(x, X, z, Z, 2.829, 0.961, 1, 0xffffff, m.paintedGlass, stained[j])
+      // Clear glass behind the iron birds, paint in the other lights.
+      if (door) bar(x, X, z, Z, 2.829, 0.961, 1, 0xffffff, m.glass.acropole.material, plane)
+      else bar(x, X, z, Z, 2.829, 0.961, 1, 0xffffff, m.paintedGlass, stained[[0, 0, 1, 2, 0, 3][j]])
       bar(x, X, z, Z, 2.345, 0.071, 0.085, black)
       bar(x, X, z + 0.038, Z + 0.038, 2.322, 0.012, 0.017, rim)
       bar(x, X, z, Z, 3.294, 0.074, 0.083, black)
@@ -736,7 +602,7 @@ export function workshop(put: Put, m: Finishes) {
     }
     for (const x of [-0.7, 0.923]) {
       const z = -1.497
-      put(arms, stone, 0x836b60, x, 0, z, 1, 1, 1)
+      put(arms, stone, 0x5b4a41, x, 0, z, 1, 1, 1)
       put(cube, bronze, wood, x, 0.55, z, 0.584, 0.04, 0.558)
       feet(x, z, 0.251, 0.231, 0.53, 0.041)
     }
@@ -756,45 +622,9 @@ export function workshop(put: Put, m: Finishes) {
         put(rod, bronze, black, x + dx, 1.5765, -0.461, 0.0035, 1.483, 0.0035)
       put(cube, bronze, black, x, 2.321, -0.404, 0.554, 0.025, 0.166)
     }
-    // The low dark block lies behind the small foreground objects.
-    put(cube, bronze, 0x443738, 0.015, 0.855, -0.544, 0.767, 0.04, 0.415)
-    put(cube, bronze, 0x312726, 0.096, 0.984, -0.657, 0.524, 0.218, 0.188)
-    put(cube, bronze, black, 0.096, 1.099, -0.657, 0.535, 0.012, 0.201)
-    put(darkRim, ceramic, 0x241d1c, 0.216, 1.105, -0.655, 1, 1, 0.88)
-    // The small plinth and the positions in depth are estimated from the foot line.
-    put(cube, bronze, 0x392a26, 0.054, 0.854, -0.19, 0.126, 0.038, 0.103)
-    put(paleOutline, stone, 0xfff9ed, 0, 0, -0.19, 1, 1, 1)
-    put(smallFlask, ceramic, ivory, -0.318, 0.835, -0.287, 1, 1, 1)
-    put(blueShoulder, ceramic, 0x20365b, 0.252, 0.835, -0.245, 1, 1, 1)
-    put(capForm, bronze, 0xbaa987, 0.252, 0.957, -0.245, 1, 1, 1)
-    // Small blank cards. Folded supports inferred to keep both feet seated.
-    for (const x of [-0.126, 0.158]) {
-      for (const side of both)
-        put(cube, stone, ivory, x, 0.8546, -0.172 + side * 0.007, 0.066, 0.041, 0.0018, -side * 0.35)
-    }
-    // Visible contours at native plate x=345,386,673,826,1170,1228.
-    // Neither the reflected contours nor these tints fix the material.
-    put(stem, ceramic, 0xac9f8a, -1.603, 0.835, -0.512, 0.056, 0.442, 0.056)
-    put(globular, ceramic, 0xf1ece0, -1.419, 0.835, -0.414, 0.092, 0.219, 0.092)
-    put(stem, ceramic, 0x211819, 1.546, 0.835, -0.528, 0.069, 0.531, 0.069)
-    put(lowerLip, ceramic, 0x302821, 1.724, 0.835, -0.39, 1, 1, 1)
-    // The right envelope sits in front of the suspension rod.
-    put(leftEnvelope, stone, 0xfff9ed, -1.627, 1.642, -0.46, 1, 1, 1)
-    put(rightEnvelope, stone, 0xfff8ea, 1.684, 1.642, -0.38, 1, 1, 1)
-    // Two inclined dark contours behind a short pale row. Estimated
-    // profiles. At this size the light marks cannot be transcribed.
-    for (const x of [-1.617, -1.55]) put(slant, bronze, 0x81786b, x, 1.39, -0.442, 1, 1, 1)
-    for (const x of [-1.666, -1.602, -1.538])
-      put(cube, stone, 0xe2d8c4, x, 1.405, -0.372, 0.06, 0.03, 0.013)
-    // A shallow rest behind the inclined rim keeps its centre of mass
-    // between the lower contact and the back foot.
-    put(cube, bronze, 0x3e3429, 1.687, 1.415, -0.418, 0.032, 0.05, 0.018)
-    put(oval, ceramic, 0x6f6258, 1.684, 1.39, -0.4, 1, 1, 1)
-    for (const x of [1.531, 1.745]) put(cube, stone, 0xd7cfbd, x, 1.406, -0.344, 0.041, 0.032, 0.012)
-    // The bright edge at the mouth of the vessel on the right shelf,
-    // immediately below the dark bronze rail.
-    put(rod, bronze, 0xbda889, 1.546, 1.364, -0.528, 0.049, 0.008, 0.049)
-    put(rod, bronze, 0x746552, 1.546, 0.845, -0.528, 0.055, 0.008, 0.055)
+    // Ironwork, statuettes, vases, papers and notices, tools/storefront/acropole.mjs
+    for (const { geometry, material } of m.acropole)
+      put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)
     // Native plate y1279. Retain the lip and set the apron under the rear ledge
     // behind the chairs. The lower edge is uncertain in both views.
     put(cube, stone, 0xeee9dc, 0, 1.112, -2.09, 2.86, 0.554, 0.225)

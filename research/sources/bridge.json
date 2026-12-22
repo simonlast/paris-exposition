@@ -127,6 +127,8 @@
   "shows": "Two recessed doors between three projecting cases.",
   "files": [
    "src/acropole.webp",
+   "src/acropole.bin",
+   "src/acropoleGoods.webp",
    "sculpture/acropole-normal.webp",
    "sculpture/acropole-shade.webp"
   ]
@@ -727,6 +729,10 @@
  "MAD-Acropole": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/acropole.webp",
+   "src/acropole.bin"
   ],
   "licence": "Link only · MAD Paris"
  },

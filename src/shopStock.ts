@@ -47,6 +47,17 @@ export const alexandreFinishes: Finish[] = [
   'lustre',
 ]
 
+export const acropoleFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'wax',
+  'glaze',
+  'gloss',
+  'goods',
+  'lustre',
+]
+
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
 export const kissFinishes: Finish[] = [
   'steel',
