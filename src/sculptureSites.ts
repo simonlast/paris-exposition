@@ -630,6 +630,9 @@ const resting = new Set([
   'court-garland',
   'petit-venus',
   'concorde-bordeaux',
+  'alpes-grapes',
+  'alpes-roses',
+  'alpes-vines',
   'colonial-lion',
   'colonial-lion-right',
 ])
