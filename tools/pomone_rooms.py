@@ -1,6 +1,6 @@
 """Draw the mosaic floor of Pomone's hall and the carpets and papers of its rooms.
 
-python3 tools/pomone_rooms.py writes public/pomone/floor.webp and rooms.webp.
+python3 tools/pomone_rooms.py writes src/pomone/floor.webp and rooms.webp.
 Patterns are redrawn, by eye, from the hall photograph and from plates XXX and
 XXXI of the official report. The photographs have no colour: every hue is a
 guess. The painting is a small crop of plate XXX (CNUM), tinted.
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
-out = Path('public/pomone')
+out = Path('src/pomone')
 out.mkdir(exist_ok=True)
 rng = np.random.default_rng(1925)
 
@@ -36,7 +36,7 @@ for j in range(cells):
         cx = (i + 0.5 + (0.24 if j % 2 else -0.1) + rng.uniform(-0.05, 0.05)) * step
         cy = (j + 0.5 + rng.uniform(-0.06, 0.06)) * step
         a = np.radians(turns[j][i] + rng.uniform(-9, 9))
-        r = 0.29 / 2.5 * N
+        r = 0.315 / 2.5 * N
         pts = [(cx + r * np.sin(a + k * 2.0944), cy - r * np.cos(a + k * 2.0944)) for k in range(3)]
         for ox in (-N, 0, N):
             for oy in (-N, 0, N):
@@ -74,7 +74,7 @@ d, k = tree.query(np.stack([x, y], -1).reshape(-1, 2), k=2)
 who = owner[near][k[:, 0]].reshape(N, N)
 joint = ((d[:, 1] - d[:, 0]).reshape(N, N)) < 1.5
 at = np.clip(pts.astype(int), 0, N - 1)
-deep = np.array([rgb(h) for h in (0x4C4A3C, 0x3E4238, 0x5A5344, 0x46382C, 0x343832)])
+deep = np.array([rgb(h) for h in (0x67655A, 0x5A5E56, 0x736C5E, 0x63564A, 0x52574F)])
 light = np.array([rgb(h) for h in (0x7F7660, 0x8A7C62, 0x6F6B58, 0x93835F, 0x75694F)])
 pale = np.array([rgb(h) for h in (0xCDBF9E, 0xD9CCAC, 0xC2B08A)])
 pick = rng.integers(0, 60, g * g)
@@ -85,7 +85,7 @@ chip = np.where((onvein < 0.085)[:, None], pale[pick % 3], chip)
 chip *= rng.uniform(0.84, 1.13, (g * g, 1))
 floor = chip[who]
 floor[joint] = floor[joint] * 0.45 + rgb(0x3A352C) * 0.55
-marble = rgb(0xDCCFB2) * (1 + 0.035 * noise(N, 40) + 0.02 * noise(N, 6) + 0.012 * noise(N, 0.8))[..., None]
+marble = rgb(0xDDD3BD) * (1 + 0.035 * noise(N, 40) + 0.02 * noise(N, 6) + 0.012 * noise(N, 0.8))[..., None]
 floor = np.where(slab[..., None], marble, floor)
 edge = np.asarray(tri.filter(ImageFilter.FIND_EDGES)) > 30
 floor[edge] = floor[edge] * 0.6
@@ -189,7 +189,7 @@ put(pile(field, 7), 720, 0)
 
 # Dining room paper: climbing sprigs of three to five leaves on a warm ground.
 w0, h0 = 512 * S, 948 * S
-im = Image.new('RGB', (w0, h0), (190, 160, 112))
+im = Image.new('RGB', (w0, h0), (188, 166, 128))
 d = ImageDraw.Draw(im)
 for col in range(3):
     for row in range(6):
@@ -203,20 +203,20 @@ for col in range(3):
             for q, side in ((0.0, 1), (0.25, -1), (0.5, 1), (0.75, -1), (1, 0)):
                 bx, by = root[0] + (tip[0] - root[0]) * q, root[1] + (tip[1] - root[1]) * q
                 a = -np.pi / 2 + lean + side * 0.95
-                d.polygon(leafpoly(bx, by, 34 * S, 17 * S, a, 0.18 * side), fill=[(104, 74, 50), (122, 60, 44), (84, 82, 54)][(col + row) % 3])
+                d.polygon(leafpoly(bx, by, 34 * S, 17 * S, a, 0.18 * side), fill=[(104, 80, 58), (120, 78, 60), (92, 88, 64)][(col + row) % 3])
 put(pile(im, 5), 0, 1100)
 
 # Salon wall silk: a small tone-on-tone damask.
 w0 = h0 = 512 * S
-im = Image.new('RGB', (w0, h0), (112, 76, 44))
+im = Image.new('RGB', (w0, h0), (122, 92, 62))
 d = ImageDraw.Draw(im)
 for i in range(5):
     for j in range(4):
         px, py = (i + 0.5 * (j % 2)) * w0 / 4, (j + 0.5) * h0 / 4
         for k in range(9):
             a = k * 2 * np.pi / 9
-            d.polygon(leafpoly(px, py, 52 * S, 20 * S, a, 0.35), fill=(134, 94, 56) if k % 2 else (146, 106, 62))
-        d.ellipse([px - 12 * S, py - 12 * S, px + 12 * S, py + 12 * S], fill=(164, 122, 74))
+            d.polygon(leafpoly(px, py, 52 * S, 20 * S, a, 0.35), fill=(131, 100, 68) if k % 2 else (136, 105, 72))
+        d.ellipse([px - 12 * S, py - 12 * S, px + 12 * S, py + 12 * S], fill=(144, 112, 78))
 put(pile(im, 6), 512, 1100)
 
 # Study: plain dark field, two borders.

@@ -15,7 +15,7 @@
       "name": "Pomone side rooms",
       "at": [41.28, 1.42, 117.42],
       "turn": 225,
-      "gain": 4,
+      "gain": 5,
       "size": [19.6, 3.5, 7.4],
       "slices": 24
     },
@@ -23,7 +23,7 @@
       "name": "Pomone hall",
       "at": [41.28, 1.42, 117.42],
       "turn": 225,
-      "gain": 4,
+      "gain": 5,
       "size": [13.9, 8, 13.9],
       "slices": 50
     },
@@ -31,7 +31,7 @@
       "name": "Pomone salon",
       "at": [46.548, 1.42, 122.688],
       "turn": 225,
-      "gain": 4,
+      "gain": 5,
       "size": [8.1, 3.6, 4.8],
       "slices": 16
     },
@@ -39,7 +39,7 @@
       "name": "Pomone lantern",
       "at": [41.28, 6.4, 117.42],
       "turn": 225,
-      "gain": 4,
+      "gain": 5,
       "size": [9.9, 5.8, 9.9],
       "slices": 20
     }

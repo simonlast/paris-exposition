@@ -1,0 +1,19 @@
+# The inside of Pomone
+
+22 December 2026 · Gardens by the bridge · plot 48
+
+## Worked
+- The left door of the front stands open. Behind it lie the hall with its fountain, four lit cases, round gallery, two gilded reliefs and lantern, then the salon, dining room, study and two small rooms. Visitors walk in the hall and look into the rooms over ropes, as in 1925.
+- The camera of the hall photograph was solved first (37.85, 111.445, eye 1.31, lens 52.3 degrees). Everything was measured against it, and the plan by Roux-Spitz gave the rooms it does not show.
+- The outside is untouched. The old shell was solid, so its shader now skips what lies inside the rooms (`insidePomone`), and `cover.ts` no longer lets those blocks hide what stands behind them.
+- Four room volumes in the bounced light. The rooms sit behind blinds and are far darker than the lens can follow, so a room may now have a `gain`.
+- Bright spots of sun left streaks on the walls. `tools/bounce.py` now blurs each room by 20 cm along its densest axis, which is far below the spacing of the other two.
+
+## Did not work
+- Cutting the rooms out of the shell's geometry: it broke the tests of the outside and still left the sides of blocks standing in the rooms.
+- Thick glass in the cases. A standard glass material looked like milk. Faint vertex-coloured streaks look like glass.
+- The key 'pomone-tub' for the chairs. It was already a flower tub in the garden, so the first chairs were crates. Keys of `relief()` are shared by the whole scene.
+
+## Open
+- No source gives the colours of walls and ceilings. All are inferred.
+- The study and the two small rooms are known from the plan and glimpses only. Their furniture is inferred from Follot's work in the photographed rooms.

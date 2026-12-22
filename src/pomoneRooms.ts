@@ -919,7 +919,7 @@ function nook(extra: Extras, s: number) {
     [-4.08, -5.5],
     [-3.44, -4.78],
   ])
-  const wood = s < 0 ? 0x6e4a50 : 0x3d2a1f,
+  const wood = s < 0 ? 0x5e4238 : 0x3d2a1f,
     cloth = s < 0 ? 0x7c4a4c : 0x4e3a2a
   finish('timber', () => box(s * 5.2, -0.012, -4.95, 3.4, 0.026, 3.7, s < 0 ? 0x6b4a3a : 0x3b2a20))
   extra.picture(1.9, 2.3, sheets.study, flat(s * 5.2, 0.022, -5.0, (s * Math.PI) / 4))
@@ -941,7 +941,7 @@ function nook(extra: Extras, s: number) {
   lid('pomone-nook-lid-' + s, plan, 2.69, s < 0 ? 0xd9c4a4 : 0x5b4029)
   if (s < 0) {
     // Day bed, a round table with its lamp, a small armchair.
-    sofa(-5.75, -5.45, 45, 1.75, 0.95, cloth, gilt)
+    sofa(-5.85, -5.75, -45, 1.75, 0.95, cloth, gilt)
     tub(-5.0, -4.35, -150, cloth, gilt)
     drum(-4.75, 0.02, -5.75, 0.05, 0.5, ebony, 12)
     drum(-4.75, 0.52, -5.75, 0.3, 0.03, ebony, 28)
@@ -949,8 +949,8 @@ function nook(extra: Extras, s: number) {
     relief('pomone-shade', shadeForm, -4.75, 0.74, -5.75, 1, 1, 1, 0xf1d2b8)
   } else {
     // A corner divan built round two sides, and low chairs at a square table.
-    sofa(5.95, -6.15, 0, 1.6, 0.8, cloth, ebony)
-    sofa(6.4, -5.0, -90, 1.6, 0.8, cloth, ebony)
+    sofa(5.75, -6.2, 0, 1.6, 0.8, cloth, ebony)
+    sofa(6.4, -4.95, 90, 1.6, 0.8, cloth, ebony)
     finish('timber', () => {
       box(5.2, 0.02, -5.0, 0.62, 0.42, 0.62, 0x2d1f18, 45)
       box(5.2, 0.44, -5.0, 0.72, 0.03, 0.72, 0x5a3b28, 45)

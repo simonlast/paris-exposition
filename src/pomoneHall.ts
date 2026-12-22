@@ -33,13 +33,14 @@ import {
   model,
   painted,
   sheet,
+  slab,
   turned,
   vase,
   type V3,
 } from './southKit.ts'
 
-const plaster = 0xd9c9ac,
-  shadeSide = 0xc9b797,
+const plaster = 0xd8cdb8,
+  shadeSide = 0xc8bca4,
   ceiling = 0x8a7355,
   plinth = 0x2b2420,
   iron = 0x2d2622,
@@ -95,7 +96,8 @@ export class Extras {
     this.add('rooms', g)
   }
   // Thin cloth against the light. `tone` is its brightness.
-  light(w: number, h: number, tone: number, x = 0, y = 0, z = 0, folds = 0) {
+  // Through plain glass the garden darkens the lower part.
+  light(w: number, h: number, tone: number, x = 0, y = 0, z = 0, folds = 0, garden = false) {
     const n = folds ? folds * 6 : 1
     const g = new T.PlaneGeometry(w, h, n, 6).translate(x, y + h / 2, z)
     const c = new Float32Array(g.attributes.position.count * 3)
@@ -104,7 +106,8 @@ export class Extras {
         v = Math.floor(i / (n + 1)) / 6
       const k =
         tone * (1 - 0.13 * v) * (folds ? 0.86 + 0.14 * Math.cos(u * 1.047 + 2 * Math.sin(u * 0.31)) : 1)
-      c.set([k, k * 0.95, k * 0.84], i * 3)
+      const low = garden ? 0.4 + 0.6 * ease(0.75, 0.35, v) : 1
+      c.set([k * low, k * 0.95 * low ** 0.8, k * 0.84 * low ** 1.2], i * 3)
     }
     g.setAttribute('color', new T.BufferAttribute(c, 3))
     this.add('light', g)
@@ -142,7 +145,7 @@ export class Extras {
       }),
     }
     // For the light bake: thin cloth passes about a third of the day.
-    looks.light.userData = { sheer: true, albedo: [0.8, 0.66, 1.2] }
+    looks.light.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
     for (const [kind, list] of this.parts) {
       const mesh = new T.Mesh(mergeGeometries(list), looks[kind])
       mesh.geometry.name = 'Pomone hall · ' + kind
@@ -221,7 +224,7 @@ function round(section: [number, number][], smooth = false, tone = 0xffffff) {
 const arc = (cx: number, cy: number, r: number, from: number, to: number, n: number, reeds = 0) =>
   Array.from({ length: n + 1 }, (_, i): [number, number] => {
     const a = from + ((to - from) * i) / n
-    const q = reeds ? r * (0.86 + 0.14 * Math.abs(Math.sin((reeds * Math.PI * i) / n))) : r
+    const q = reeds ? r * (0.8 + 0.2 * Math.abs(Math.sin((reeds * Math.PI * i) / n))) : r
     return [cx + q * Math.cos(a), cy + q * Math.sin(a)]
   })
 // The clear edge of the gallery stands a metre inside the cornice.
@@ -255,14 +258,14 @@ function gallery() {
     )
     relief(
       'pomone-reeds',
-      () => round(arc(0.115, 4.075, 0.082, Math.PI * 1.45, Math.PI * 0.45, 25, 5), true),
+      () => round(arc(0.115, 4.085, 0.1, Math.PI * 1.5, Math.PI * 0.45, 36, 6), true),
       0,
       0,
       0,
       1,
       1,
       1,
-      0xb8a27c,
+      0x9c8866,
     )
     relief(
       'pomone-cove',
@@ -323,8 +326,8 @@ function gallery() {
     const [x, z] = ring.at((k + 0.5) / ties, 0.1),
       [X, Z] = ring.at((k + 0.5) / ties, 0)
     group(x, 0, z, (Math.atan2(x - X, Z - z) * 180) / Math.PI, () => {
-      relief('pomone-tie', tie, 0, 4.075, 0, 1, 1, 1, 0xd6c5a4)
-      box(0, 3.955, 0.105, 0.035, 0.06, 0.012, 0xe6dac0)
+      relief('pomone-tie', tie, 0, 4.075, 0, 1.15, 1.15, 1.15, 0xe6dcc6)
+      box(0, 3.925, 0.09, 0.07, 0.085, 0.045, 0xf0e8d8)
     })
   }
   rail()
@@ -348,9 +351,9 @@ const tie = () => {
   // Three folds of ribbon across the reeds.
   const parts: T.BufferGeometry[] = []
   for (const [w, r, tone] of [
-    [0.075, 0.093, 0xffffff],
-    [0.045, 0.104, 0xf0e4cc],
-    [0.016, 0.112, 0xffffff],
+    [0.1, 0.112, 0xffffff],
+    [0.06, 0.126, 0xf0e4cc],
+    [0.022, 0.136, 0xffffff],
   ]) {
     const g = new T.CylinderGeometry(r, r, w, 10, 1, false, Math.PI * 0.55, Math.PI * 1.0)
     parts.push(painted(g.rotateZ(Math.PI / 2).toNonIndexed(), tone))
@@ -645,9 +648,26 @@ function walls(extra: Extras) {
   })
   for (const x of [-2.36, 0.7, -0.7, 1.54, 2.36]) {
     const w = x === 1.54 ? 0.86 : Math.abs(x) > 2 ? 0.52 : 0.62
-    extra.light(w, 2.86, 0.42, x, 0.07, 6.8)
+    extra.light(w, 2.86, 0.3, x, 0.07, 6.8, 0, true)
+    // The lead of the doors against the day.
+    relief('pomone-leads', leads, x, 0.07, 6.79, w, 2.86, 1, 0x3a322a)
   }
-  extra.light(5.0, 4.2, 0.36, 0, 4.6, 6.78, 40)
+  extra.light(5.0, 4.2, 0.24, 0, 4.6, 6.78, 40)
+}
+// Bars and rising arcs, like those of the lights outside. Facing into the hall.
+const leads = () => {
+  const parts: T.BufferGeometry[] = []
+  for (const x of [-0.49, -0.17, 0.17, 0.49]) parts.push(slab(x, 0, 0, 0.014, 1, 0.02, 0xffffff))
+  for (const y of [0, 0.27, 0.72, 0.99]) parts.push(slab(0, y, 0, 1, 0.006, 0.02, 0xffffff))
+  for (let k = 1; k < 6; k++)
+    for (const s of both) {
+      const line = Array.from({ length: 11 }, (_, i): [number, number] => {
+        const a = (i / 10) * (Math.PI / 2)
+        return [s * 0.5 * (k / 6) * Math.sin(a) ** 0.8, 0.28 + 0.43 * (1 - Math.cos(a)) * (0.4 + k / 10)]
+      })
+      parts.push(strap(line, 0.007, 0.012, 0xffffff))
+    }
+  return fuse(...parts)
 }
 const fringe = () => {
   const parts: T.BufferGeometry[] = []
@@ -762,8 +782,8 @@ function lantern(extra: Extras) {
           [1.1, 2.06],
         ]
     for (const [x, w] of blinds) {
-      extra.light(w, 1.66, 0.3, x, 8.56, 0.045)
-      extra.light(w + 0.05, 0.012, 1.0, x, 8.555, 0.05)
+      extra.light(w, 1.66, 0.09, x, 8.56, 0.045)
+      extra.light(w + 0.05, 0.012, 0.7, x, 8.555, 0.05)
       const slots = Math.round(w / 0.075)
       for (let k = 0; k < slots; k++)
         extra.light(0.028, 0.1, 1.0, x + ((k + 0.5) / slots - 0.5) * w, 8.45, 0.045)
@@ -823,7 +843,7 @@ function leaves(seed: number) {
     (u, v) => [u - 0.5, v, 0.02 * height(u - 0.5, v)],
     (x, y, z) => {
       const k = clamp(z / 0.02)
-      return k > 0.95 ? 0xe2d6b8 : k > 0.55 ? 0xbcab87 : k > 0.25 ? 0xa39373 : 0x756850
+      return k > 0.95 ? 0xd2c5a6 : k > 0.55 ? 0xb9a886 : k > 0.25 ? 0xab9b7b : 0x958566
     },
   )
   return g
@@ -831,7 +851,7 @@ function leaves(seed: number) {
 
 // ------------------------------------------------------------ the fountain
 function fountain(extra: Extras) {
-  finish('stone', () => {
+  finish('coat', () => {
     for (let k = 0; k < 4; k++)
       group(0, 0, 0, k * 90, () => {
         // Four benches of pale stone round the basin.
@@ -1138,8 +1158,8 @@ function showcase(extra: Extras, seed: number) {
         [h - 0.03, 0.4],
         [h - 0.1, 0.44],
       ]) {
-        beam(-0.31, 0.1, z, 0.31, 0.72, z, 0.011, 0.011, iron)
-        beam(0.31, 0.1, z, -0.31, 0.72, z, 0.011, 0.011, iron)
+        beam(-0.31, 0.1, z, 0.31, 0.72, z, 0.0085, 0.0085, 0x5a4a3a)
+        beam(0.31, 0.1, z, -0.31, 0.72, z, 0.0085, 0.0085, 0x5a4a3a)
         relief('pomone-rosette', rosette, 0, y - 0.0, z + 0.006, 1, 1, 1, 0xffffff)
       }
       box(0, 0.085, h - 0.02, w - 0.06, 0.012, 0.012, iron)
@@ -1361,7 +1381,9 @@ const shelves: [string, number, number, number][][][] = [
   // Left front: decorated faience above, glasses, dark jars and plates below.
   [
     [
-      ['jar', -0.2, 0.12, 1.1],
+      ['jar', -0.2, 0.12, 1.15],
+      ['cup', -0.04, 0.23, 1],
+      ['tureen', 0, -0.2, 0.85],
       ['plate', 0.08, 0.1, 1.15],
       ['plate', 0.08, 0.1, 1.05],
       ['jar', 0.18, -0.16, 0.95],
@@ -1380,8 +1402,10 @@ const shelves: [string, number, number, number][][][] = [
       ['crystal', 0.2, -0.18, 0.8],
     ],
     [
-      ['tureen', -0.17, 0.1, 1],
-      ['urn', 0.14, 0.12, 0.95],
+      ['tureen', -0.17, 0.1, 1.1],
+      ['urn', 0.14, 0.12, 1.05],
+      ['jar', 0, 0.21, 0.8],
+      ['crystal', 0.21, -0.17, 0.9],
       ['tureen', 0.06, -0.16, 0.9],
       ['goblet', -0.2, -0.16, 1.1],
     ],
@@ -1400,6 +1424,9 @@ const shelves: [string, number, number, number][][][] = [
     ],
     [
       ['jar', 0, 0.02, 1.25],
+      ['cup', 0.2, -0.1, 1],
+      ['cup', 0.2, -0.22, 1],
+      ['tureen', -0.02, -0.21, 0.8],
       ['plate', -0.17, -0.15, 0.7],
     ],
     [

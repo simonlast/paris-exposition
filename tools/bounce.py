@@ -203,6 +203,28 @@ def fill(field):
     return np.concatenate([fill_block(field[a:b]) for a, b in zip(edges, edges[1:])]).reshape(-1, 11)
 
 
+def smooth(field):
+    """Calm the grain of the rooms along their closest spaced axis.
+
+    Their probes stand far closer in x than in y and z. A blur of about 20 cm
+    there costs no real detail and takes out the streaks of single bright rays.
+    """
+    field = field.reshape(nz, ny, nx, 11)
+    for r in rooms:
+        sigma = 0.2 / r['cell'][0]
+        reach = int(np.ceil(2.5 * sigma))
+        part = field[r['first'] : r['first'] + r['slices']]
+        open_ = (part[..., 10:] < 0.25).astype('f4')
+        total_, weight = np.zeros_like(part), np.zeros_like(open_)
+        for k in range(-reach, reach + 1):
+            g = np.exp(-0.5 * (k / sigma) ** 2)
+            a, b = slice(max(0, k), nx + min(0, k)), slice(max(0, -k), nx + min(0, -k))
+            total_[:, :, a] += g * part[:, :, b] * open_[:, :, b]
+            weight[:, :, a] += g * open_[:, :, b]
+        part[..., :10] = np.where(open_ > 0, total_ / np.maximum(weight, 1e-6), part)[..., :10]
+    return field.reshape(-1, 11)
+
+
 def fill_block(field):
     v = field.copy()
     valid = v[..., 10] < 0.25
@@ -244,7 +266,7 @@ if __name__ == '__main__':
                 if done % 100 == 0:
                     print('pass', k, done / len(spans), round(time.time() - start), 's', flush=True)
         buried = (field[:, 10] >= 0.25).mean()
-        field = fill(field)
+        field = fill(smooth(field))
         previous = '.test/bounce/pass%d.npy' % k
         np.save(previous + '.new.npy', field)
         os.replace(previous + '.new.npy', previous)

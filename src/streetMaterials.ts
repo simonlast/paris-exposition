@@ -16,6 +16,8 @@ import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
 import paintURL from './pomoneGold.png?url'
+import pomoneFloorURL from './pomone/floor.webp?url'
+import pomoneRoomsURL from './pomone/rooms.webp?url'
 import fasciaURL from './galerie/fascia.webp?url'
 import fasciaReliefURL from './galerie/fascia-relief.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
@@ -192,8 +194,8 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
-    loader.loadAsync('./pomone/floor.webp'),
-    loader.loadAsync('./pomone/rooms.webp'),
+    loader.loadAsync(pomoneFloorURL),
+    loader.loadAsync(pomoneRoomsURL),
   ])
   mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
   for (const map of [mosaicFloor, roomCloth]) {

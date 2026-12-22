@@ -462,7 +462,7 @@ export function pomoneReliefs(side: number) {
     (_x, _y, z) => {
       const k = clamp(0.2 + 0.85 * (z / deep) + 0.1 * (wear() - 0.5))
       const f = (dark: number, bright: number) => Math.round(dark + (bright - dark) * k)
-      return (f(0x4a, 0xd2) << 16) | (f(0x36, 0xa8) << 8) | f(0x20, 0x62)
+      return (f(0x58, 0xb4) << 16) | (f(0x42, 0x8e) << 8) | f(0x28, 0x54)
     },
   )
 }
