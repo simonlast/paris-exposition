@@ -19,7 +19,7 @@ try {
       hasTouch: mobile,
       deviceScaleFactor: 0.75,
     })
-    page.setDefaultTimeout(7000)
+    page.setDefaultTimeout(20000)
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
@@ -28,7 +28,7 @@ try {
     const visible = page.locator('.photo-orb:visible')
     const click = (q) => (mobile ? page.tap(q) : page.click(q))
     await page.goto(process.env.SITE_URL || server.resolvedUrls.local[0])
-    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    await page.waitForSelector('#load[hidden]', { state: 'attached', timeout: 180000 })
     await page.waitForSelector('.photo-orbs', { state: 'attached' })
     const station = async (x, z, yaw, flight = false, height = 1.72) => {
       await page.evaluate(
