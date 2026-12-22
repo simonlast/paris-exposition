@@ -41,6 +41,12 @@ export const christofleCraft = (): Sign => {
       ...line('COLLABORATEURS', 2.235, 0.04, 0.29),
       ...line('VITRAUX', 1.9, 0.055),
       ...line('BARILLET', 1.825, 0.055),
+      ...line('MIROITERIE', 1.725, 0.055),
+      // A bush hides the end of this name.
+      ...line('BAUDEMAN', 1.65, 0.055, 0.31),
+      ...line('MARTIN ET', 1.455, 0.055),
+      ...line('GRAVURES', 1.245, 0.055),
+      ...line('MENUISERIE', 1.025, 0.055),
     ],
     depth: 0,
     paint: 0x75634a,
