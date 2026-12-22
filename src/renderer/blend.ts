@@ -12,7 +12,7 @@ type Told = { flags: Names; unset: ReadonlySet<string> }
 
 const include = /^[ \t]*#include +<([\w./]+)>/gm
 const chunks = T.ShaderChunk as Record<string, string>
-const whole = (text: string): string => text.replace(include, (_all, name) => whole(chunks[name]))
+export const whole = (text: string): string => text.replace(include, (_all, name) => whole(chunks[name]))
 
 // Whether a condition holds, as far as the names that are known can tell. What
 // cannot be told yet comes back as text.

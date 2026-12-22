@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { readsOf } from '../src/renderer/reads.ts'
+import { levelFor, stretches } from '../src/renderer/keep.ts'
+
+const { vertexShader, fragmentShader } = T.ShaderLib.physical
+const read = (more, vertex = '') =>
+  readsOf({
+    vertexShader: vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n' + vertex),
+    fragmentShader: fragmentShader.replace(
+      '#include <map_fragment>',
+      '#include <map_fragment>\n' + more,
+    ),
+  })
+
+test('a plain finish reads each picture once over', () => {
+  const found = read('')
+  assert.equal(Object.keys(found).length, 7)
+  for (const [slot, list] of Object.entries(found))
+    for (const one of list) assert.deepEqual(one, { by: slot, times: 1 })
+})
+
+test('a finish that repeats a picture, or reads it by another, is understood', () => {
+  const { map } = read('x*=texture2D(map,vMapUv*2.5+vec2(.43,-.27)).r*texture2D(map,vNormalMapUv/4.).r;')
+  assert.deepEqual(map, [
+    { by: 'map', times: 1 },
+    { by: 'map', times: 2.5 },
+    { by: 'normalMap', times: 0.25 },
+  ])
+})
+
+test('what cannot be told is not guessed', () => {
+  for (const more of [
+    'x=scan(map,vMapUv);',
+    'x=texture2D(map,vPlace.xz).r;',
+    'x=texture2D(map,vMapUv*size).r;',
+    'x=textureLod(map,vMapUv,0.).r;',
+    'x=texture2D(map,vMapUv,-1.).r;',
+    'x=float(textureSize(map,0).x);',
+  ])
+    assert.equal(read(more).map, undefined, more)
+  assert.equal(read('', 'vMapUv=position.xz;').map, undefined)
+  assert.equal(read('', 'vMapUv*=3.;').map, undefined)
+  // A shift changes no size.
+  assert.ok(read('', 'vMapUv+=vec2(.3);').map)
+})
+
+test('a picture may shrink with distance, and is whole near by', () => {
+  // Two metres wide, one high.
+  const [{ across, up, more }] = stretches(new T.PlaneGeometry(2, 1), 'uv')
+  assert.ok(Math.abs(across - 0.5) < 1e-6 && Math.abs(up - 1) < 1e-6)
+  const box = new T.Box3(new T.Vector3(-1, 0, 0), new T.Vector3(1, 1, 0))
+  const kept = { places: [{ box, across, up, more }], width: 1024, height: 1024, most: 4, slant: 1 }
+  const from = (z) => levelFor(kept, [new T.Vector3(0, 0.5, z)], 1000)
+  // At a metre a pixel of the screen is a thousandth of a metre.
+  assert.deepEqual([0.5, 1, 1.9, 2, 4, 1000].map(from), [0, 0, 0, 1, 2, 4])
+  // The side that is stretched more decides, as far as the card looks aslant.
+  kept.slant = 8
+  assert.deepEqual([2, 4].map(from), [0, 1])
+  kept.height = 256
+  assert.deepEqual([2, 4, 8].map(from), [0, 0, 1])
+})
+
+test('one stretched part of a large shape counts, a sliver does not', () => {
+  const g = new T.PlaneGeometry(100, 100, 30, 30)
+  const uv = g.attributes.uv
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40, uv.getY(i) * 40)
+  // One corner of the plane shows a small part of the picture.
+  const spot = g.index.getX(3 * 700)
+  const flat = stretches(g, 'uv').map(({ up }) => up)
+  uv.setXY(spot, uv.getX(g.index.getX(3 * 700 + 1)), uv.getY(g.index.getX(3 * 700 + 1)))
+  const list = stretches(g, 'uv').map(({ up }) => up)
+  assert.equal(list.length, 4)
+  assert.ok(Math.abs(list[3] - flat[3]) < 1e-9 && list[1] < 0.8 * flat[1])
+})
