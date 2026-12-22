@@ -38,6 +38,7 @@ const named = new Map<number, Finish>([
   [0xd6d1c7, 'staff'],
   [0xdedad1, 'staff'],
   [0xcac5ba, 'staff'],
+  [0xa39b8e, 'stone'],
 ])
 
 export function classify(color: number): Finish {

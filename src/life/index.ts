@@ -11,7 +11,6 @@ import {
   boards,
   chests,
   crates,
-  hose,
   kiosks,
   seats,
   signposts,
@@ -20,7 +19,7 @@ import {
   troughs,
   type SeatKind,
 } from './sites.ts'
-import { crate, hosepipe, kiosk, tub, trough, whiteBench } from './stands.ts'
+import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
 import { chest } from './street.ts'
 
 const forms = {
@@ -89,7 +88,6 @@ export function life() {
       0xffffff,
       k.facing - 180,
     )
-  relief('life-hose', () => hosepipe(hose, groundHeight), hose[0][0], 0, hose[0][1], 1, 1, 1, 0xffffff)
   // On the terrace beside the porch of Belgium, A47136S.
   relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
   relief('life-bench', whiteBench, 21.45, 0.7, -124, 1, 1, 1, 0xffffff, 174)

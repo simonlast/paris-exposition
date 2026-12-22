@@ -10,6 +10,8 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
+- Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
+- No photograph shows a door leaf in the Belgian openings, only darkness.
 
 ## Traps
 

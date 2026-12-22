@@ -343,10 +343,10 @@ if(kind!=PLAIN){
         float luck=dice(line+vec2(vPart.w*61.,level0?3.:17.));
         float run=level0?at.x:at.y;
         // How far along the joint the stopping has fallen out.
-        float open=step(.58,luck)*smoothstep(.42,.56,textureGrad(wear,vec2(run*.21+luck*7.,luck),vec2(px*.21,0.),vec2(0.)).g);
+        float open=step(.40,luck)*smoothstep(.40,.52,textureGrad(wear,vec2(run*.21+luck*7.,luck),vec2(px*.21,0.),vec2(0.)).g);
         // A joint wanders a little from the string line.
         float drift=.004*sin(run*5.+luck*40.);
-        joint=.95*open*hairline(abs(gap+drift),.0025,px);
+        joint=open*hairline(abs(gap+drift),level0?.0045:.003,px);
         float band=(1.-smoothstep(.02,.065,gap))*(1.-smoothstep(.01,.05,px));
         tone=(dice(id+vPart.w*71.)-.5)*.10+.05*(luck-.35)*band;
         shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
@@ -361,7 +361,7 @@ if(kind!=PLAIN){
         // Strokes of the float, crossing, paler where the wash lay thick.
         vec3 stroke=textureGrad(facadeScans,vec3(uv.yx*.52+shift,4.),dx.yx*.52,dy.yx*.52).rgb;
         bump+=(along*(stroke.b-.5)+across*(stroke.g-.5))*.45*keep;
-        tone+=keep*((wave.r*2.-1.)*.55+(stroke.r*2.-1.)*.5);
+        tone+=keep*((wave.r*2.-1.)*.36+(stroke.r*2.-1.)*.42);
       }
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
@@ -460,7 +460,7 @@ if(kind!=PLAIN){
     // third of it looked like stained concrete, so keep a sixth.
     if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
      if(skin==COAT) cloud*=.12;
-    if(skin==STAFF) cloud*=.8;
+    if(skin==STAFF) cloud*=.5;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
@@ -486,12 +486,16 @@ if(kind!=PLAIN){
     if(skin==STAFF&&upright>0.){
       // Rain carried soot down the whole height, in streaks that start and
       // stop, and splashed mud and hands darkened the lowest metres.
-      vec2 run=vec2(.62,.035),drip=vec2(2.7,.11);
+      vec2 run=vec2(.62,.022),drip=vec2(3.4,.05);
       float broad=textureGrad(wear,uv*run,dx*run,dy*run).g*2.-1.;
       float thin=textureGrad(wear,uv*drip+.37,dx*drip,dy*drip).g*2.-1.;
       float soot=smoothstep(-.02,.22,broad)*.6+smoothstep(.02,.2,thin)*.4;
       float ledge=box?exp(-(reach.y-spot.y)*.9):0.;
       diffuseColor.rgb*=1.-upright*soot*(.13+.17*ledge)*vec3(.9,1.,1.14);
+      // Under a ledge the drips leave separate dark tails.
+      vec2 tail=vec2(6.5,.09);
+      float drops=smoothstep(.06,.26,textureGrad(wear,uv*tail+.71,dx*tail,dy*tail).g*2.-1.);
+      diffuseColor.rgb*=1.-upright*drops*(.05+.2*ledge)*vec3(.92,1.,1.1);
       float up=world.y-.7;
       float patchy=textureGrad(wear,uv*.31+.13,dx*.31,dy*.31).g*2.-1.;
       float damp=1.-smoothstep(.25,2.6,up-5.*patchy);

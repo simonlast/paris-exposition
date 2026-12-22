@@ -14,7 +14,7 @@ function entrance() {
   const { count, tread, rise, stepWidth, foot } = belgianSteps
   for (let i = 0; i < count; i++) {
     const length = foot - i * tread
-    box(0, i * rise, (length - 2.7) / 2, stepWidth, rise, length + 2.7, 0xb9b2a4)
+    box(0, i * rise, (length - 2.7) / 2, stepWidth, rise, length + 2.7, 0xa39b8e)
   }
   const top = count * rise
   // Low walls close the ends of the steps and hold the beds along the wings.
@@ -93,19 +93,12 @@ function portico(floor: number) {
       const x = from + 0.16 + ((wide - 0.32) * k) / (teeth - 1)
       span(x - 0.155, x + 0.155, 8.76, 8.96, 0.03, wall - 0.1, cap)
     }
-    // Panelled doors, folded back to dark glass above.
-    span(a - 0.1, b + 0.1, floor, inner + 0.1, -2.56, -2.64, 0x292621)
-    backedPane(mid, floor + 3.6, -2.51, 2 * half, inner - floor - 3.6, 0.03, 0x1b1916)
-    for (const s of both) {
-      const u = mid + s * half * 0.5
-      backedPane(u, floor + 0.3, -2.47, half * 0.84, 3.15, 0.04, 0x1b1916)
-      for (const v of [1.02, 1.8, 2.58]) box(u, floor + v, -2.45, half * 0.86, 0.035, 0.05, iron)
-      box(u, floor + 0.04, -2.46, half * 0.92, 0.22, 0.07, iron)
-      box(mid + s * 0.05, floor + 1.05, -2.42, 0.03, 0.6, 0.07, 0x8f7a4c)
-    }
-    box(mid, floor + 3.52, -2.46, 2 * half, 0.09, 0.09, iron)
-    for (const s of both) box(mid + s * half * 0.98, floor, -2.46, 0.07, inner - floor, 0.08, iron)
+    // No photograph shows a leaf in these openings, only darkness. The doors
+    // stood open on a lobby, which belgianCrown.ts closes further in.
+    for (const s of both) box(mid + s * half * 0.98, floor, -2.04, 0.07, inner - floor, 0.14, iron)
+    box(mid, inner - 0.08, -2.04, 2 * half, 0.08, 0.14, iron)
   }
+  span(-edge, edge, 0, floor, -2.6, -4.9, 0xa39b8e)
   // Ceiling of the porch, then the cornice that passes behind the pilasters
   // and turns both corners.
   span(-edge, edge, 8.3, eaves, inside, second)
@@ -209,10 +202,10 @@ function tallLight(x: number, z: number, posts = false) {
   for (const s of both) box(x + s * (o + 0.12), 1.05, z + 0.06, 0.24, h + 0.8, 0.24, cap)
   box(x, y + h, z + 0.06, w, 0.35, 0.24, cap)
   box(x, 1.05, z + 0.06, w, 0.45, 0.24, cap)
-  // Two casements stand behind the wall, with a pale net drawn half across.
-  backedPane(x, y, z - 0.02, w, h, 0.03, 0x23211e)
-  box(x, y, z + 0.01, 0.07, h, 0.05, 0x4d443a)
-  for (const s of both) box(x + s * (o - 0.03), y, z + 0.01, 0.06, h, 0.05, 0x4d443a)
+  // Two casements stand behind the wall, dark in every photograph.
+  backedPane(x, y, z + 0.02, w, h, 0.03, 0x23211e)
+  box(x, y, z + 0.045, 0.07, h, 0.05, 0x4d443a)
+  for (const s of both) box(x + s * (o - 0.03), y, z + 0.045, 0.06, h, 0.05, 0x4d443a)
   const thin = 0.016,
     front = z + 0.13
   const up = (at: number, from: number, to: number) => {
@@ -309,8 +302,8 @@ function belfry() {
           for (let k = 0; k < n; k++) {
             const u = from + (wide * (k + 0.5)) / n
             box(u, 22.08, 0.05, 0.36, 0.7, 0.42, cap)
-            // The faint second row lies almost in the wall.
-            box(u, 21.42, 0, 0.36, 0.3, 0.07, face)
+            // A shallower second row runs below.
+            box(u, 21.42, 0.02, 0.36, 0.3, 0.2, face)
           }
           box(m, 23.12, -0.12, wide, 1.42, 0.3, face)
           box(m, 23.12, 0, wide - 0.9, 0.74, 0.18, face)
