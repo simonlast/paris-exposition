@@ -19,19 +19,22 @@ def panel(h,cell,cx,cy,keep,target,floor=.0015,tone=None):
     n=np.stack([s(n[...,j]) for j in range(3)],1);n/=np.linalg.norm(n,axis=1,keepdims=True)
     v=v+[cx,cy,0]
     return v,n,s(ao),f
-parts=[]
-for name,x,y in (('arte',-7.23,5.70),('labore',7.25,5.725)):
-    d=np.load(f'{name}-rel.npz');h=d['h'];cell=float(d['metres'])/h.shape[0]
-    parts.append(panel(h,cell,x,y,np.ones_like(h,bool),24000,tone=d['tone']))
-d=np.load('glory-rel.npz');g=N.maximum_filter(d['gilt'],3)>.5;b=d['box'];cell=float(d['cell'])
-m=((b[0]+b[2])/2,(b[1]+b[3])/2)
-parts.append(panel(d['h'],cell,*m,N.minimum_filter(d['gilt'],3)<.5,22000));parts.append(panel(d['h'],cell,*m,g,3500))
-d=np.load('lion-rel.npz');parts.append(panel(d['h']*.8,float(d['cell']),0,0,np.ones_like(d['h'],bool),5000))
-out=struct.pack('<I',len(parts))
-for v,n,ao,f in parts:
-    mid=(v.min(0)+v.max(0))/2;mid[2]=0;q=np.abs(v-mid).max()/32000
-    print(len(v),len(f),v.min(0).round(2),v.max(0).round(2),ao.min().round(2))
-    out+=struct.pack('<2I4f',len(v),len(f),*mid,q)+np.round((v-mid)/q).astype('<i2').tobytes()
-    out+=np.round(n*127).astype('i1').tobytes()+np.round(np.clip(ao,0,1)*255).astype('u1').tobytes()
-    out+=b'\0'*(-len(out)%4)+f.astype('<u2').tobytes();out+=b'\0'*(-len(out)%4)
-open(pathlib.Path(__file__).parents[2]/'src/italy/reliefs.bin','wb').write(out);print(len(out))
+def write(parts,path=pathlib.Path(__file__).parents[2]/'src/italy/reliefs.bin'):
+    out=struct.pack('<I',len(parts))
+    for v,n,ao,f in parts:
+        mid=(v.min(0)+v.max(0))/2;mid[2]=0;q=np.abs(v-mid).max()/32000
+        print(len(v),len(f),v.min(0).round(2),v.max(0).round(2),ao.min().round(2))
+        out+=struct.pack('<2I4f',len(v),len(f),*mid,q)+np.round((v-mid)/q).astype('<i2').tobytes()
+        out+=np.round(n*127).astype('i1').tobytes()+np.round(np.clip(ao,0,1)*255).astype('u1').tobytes()
+        out+=b'\0'*(-len(out)%4)+f.astype('<u2').tobytes();out+=b'\0'*(-len(out)%4)
+    open(path,'wb').write(out);print(len(out))
+if __name__=='__main__':
+    parts=[]
+    for name,x,y in (('arte',-7.23,5.70),('labore',7.25,5.725)):
+        d=np.load(f'{name}-rel.npz');h=d['h'];cell=float(d['metres'])/h.shape[0]
+        parts.append(panel(h,cell,x,y,np.ones_like(h,bool),24000,tone=d['tone']))
+    d=np.load('glory-rel.npz');g=N.maximum_filter(d['gilt'],3)>.5;b=d['box'];cell=float(d['cell'])
+    m=((b[0]+b[2])/2,(b[1]+b[3])/2)
+    parts.append(panel(d['h'],cell,*m,N.minimum_filter(d['gilt'],3)<.5,22000));parts.append(panel(d['h'],cell,*m,g,3500))
+    d=np.load('lion-rel.npz');parts.append(panel(d['h']*.8,float(d['cell']),0,0,np.ones_like(d['h'],bool),5000))
+    write(parts)

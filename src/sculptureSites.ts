@@ -614,7 +614,9 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures
+    .filter((f) => f.ready)
+    .map(({ cast, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
     stuff: 'greystone',
