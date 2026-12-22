@@ -1,16 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  clearance,
-  climb,
-  entrance,
-  flight,
-  landing,
-  look,
-  openGround,
-  summit,
-  tilt,
-} from '../src/flight.ts'
+import { clearance, climb, entrance, flight, landing, look, sink, summit, tilt } from '../src/flight.ts'
 import { places, walkable, walkingEye } from '../src/model.ts'
 import { parseBookmark, bookmark } from '../src/bookmark.ts'
 
@@ -61,25 +51,45 @@ test('Clicking a building finds that building', () => {
   const v = { x: pomone.x, z: pomone.z + 60, y: 60 + pomone.h / 2, yaw: 0, pitch: -45 }
   assert.equal(look(v, 0, 0, 55, 1.6).place, pomone)
 })
-test('Climbing from anywhere on foot arrives at the resting view, and keeps the way looked', () => {
-  for (const start of [entrance, { x: -40, z: 300, y: walkingEye, yaw: 77, pitch: 12 }]) {
+test('Rising and sinking keep the spot and the heading, and only dip the gaze', () => {
+  for (const start of [entrance, { x: -40, z: 300, y: walkingEye, yaw: 77, pitch: 25 }]) {
     const v = { ...start }
-    while (v.y < 27) climb(v, v.y * 1.08)
-    assert.equal(v.yaw, start.yaw)
-    while (v.y < 150) climb(v, v.y * 1.08)
-    assert.equal(v.x, start.x)
-    assert.ok(Math.abs(v.pitch - start.pitch - tilt(v.y)) < 1e-6)
-    for (let i = 0; i < 40; i++) climb(v, Math.min(summit.y, v.y * 1.05))
-    for (const k of ['x', 'z', 'y', 'pitch']) assert.ok(Math.abs(v[k] - summit[k]) < 1e-6, k)
-    assert.ok(Math.abs(turn(v.yaw, 0)) < 1e-6)
+    let last = v.pitch
+    while (v.y < summit.y) {
+      climb(v, Math.min(summit.y, v.y * 1.02))
+      assert.deepEqual([v.x, v.z, v.yaw], [start.x, start.z, start.yaw])
+      assert.ok(v.pitch <= last && last - v.pitch < 1.5, 'even dip at ' + v.y)
+      last = v.pitch
+    }
+    // The horizon and the end of the city stay out of the resting view.
+    assert.ok(Math.abs(v.pitch - summit.pitch) < 1e-6)
+    while (v.y > walkingEye) {
+      sink(v, Math.max(walkingEye, v.y / 1.02))
+      assert.ok(v.pitch >= last - 1e-9 && v.pitch - last < 1.5)
+      last = v.pitch
+    }
+    assert.deepEqual([v.x, v.z, v.yaw], [start.x, start.z, start.yaw])
+    assert.ok(Math.abs(v.pitch) < 1e-6, 'level on the ground')
   }
 })
-test('Descending closes on the ground under the pointer', () => {
-  const v = { ...summit }
-  const aim = look(v, 0.2, 0.3, 55, 1.6)
-  for (let i = 0; i < 60; i++) climb(v, Math.max(20, v.y * 0.94), aim)
-  assert.ok(Math.hypot(v.x - aim.x, v.z - aim.z) < 45)
-  assert.ok(openGround(v.x, v.z))
+test('Sinking over a building slides evenly aside to open ground', () => {
+  for (const p of places)
+    for (const top of [summit.y, 60]) {
+      const v = { x: p.x, z: p.z, y: Math.max(top, clearance(p.x, p.z) + 6), yaw: 40, pitch: -30 }
+      let steps = 0
+      while (v.y > walkingEye) {
+        const was = { ...v }
+        // The easing of one frame at 60 Hz, towards a target already on the ground.
+        sink(v, was.y + (walkingEye - was.y) * 0.14 - 1e-3)
+        if (v.y < walkingEye) v.y = walkingEye
+        assert.equal(v.yaw, 40)
+        const aside = Math.hypot(v.x - was.x, v.z - was.z)
+        assert.ok(aside <= Math.max(1, (was.y - v.y) * 8), p.name + ' slid ' + aside + ' at ' + v.y)
+        if (aside > 0.4) assert.ok(v.y >= clearance(v.x, v.z, 0) - 0.5, p.name + ' roof')
+        assert.ok(++steps < 600, p.name + ' never lands')
+      }
+      assert.ok(walkable(v.x, v.z), p.name)
+    }
 })
 test('Addresses hold any height up to the map, and old links still parse', () => {
   for (const view of [summit, entrance]) {
