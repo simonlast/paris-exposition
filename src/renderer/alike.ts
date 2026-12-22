@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { lit, roomLight } from './roomLight.ts'
+import { unlit } from './sunlight.ts'
 
 // Chrome on a Mac keeps about 85 graphics pipelines ready, and a frame that
 // needs more loses 25 to 40 ms building them again. A pipeline is one program
@@ -61,6 +63,7 @@ export function drawAlike(scene: T.Scene) {
     if (material instanceof T.MeshStandardMaterial && !(material instanceof T.MeshPhysicalMaterial))
       drawn.push({ mesh, material })
   })
+  lights(drawn)
   finishes(drawn.filter(({ mesh, material }) => open(material) && mesh.geometry.hasAttribute('normal')))
   layouts(drawn)
 }
@@ -75,6 +78,19 @@ const traits = (m: T.MeshStandardMaterial) =>
     m.alphaTest,
     m.alphaToCoverage,
   ].join() + JSON.stringify(m.defines)
+
+// Some finishes exist with and without a light of their own. Give the code of
+// that light to both, switched off where it does not belong.
+function lights(drawn: Drawn[]) {
+  const materials = new Map(drawn.map(({ material: m }) => [m, m.customProgramCacheKey()]))
+  const keys = new Set(materials.values())
+  for (const [material, key] of materials) {
+    if (keys.has(lit(key))) roomLight(material)
+    // Finishes without code are too many to pay for a look at a second sun.
+    if (!/^onBeforeCompile\s*\(\)\s*\{\s*\}/.test(key))
+      for (const [suffix, add] of unlit) if (keys.has(key + suffix)) add(material)
+  }
+}
 
 const bare = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
 // The same vertices without their colours, for a finish that ignores them.
