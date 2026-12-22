@@ -17,6 +17,10 @@ import { espritGrounds } from '../outer/espritGarden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
+import { tourism } from '../outer/tourism.ts'
+import { britishBody, britishLawn } from '../britishBody.ts'
+import { britishRooms, britishTent } from '../britishRooms.ts'
+import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
 import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
@@ -99,6 +103,10 @@ export const coursForms = {
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
+  Tourisme: () => tourism(),
+  Britain: () => britishBody(),
+  'Britain inside': () => britishRooms(),
+  'Britain tent': () => britishTent(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -124,6 +132,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       // The lantern's own bars and roofs would blot the glass with shadow. In
       // the photographs a facet turned to the sun is evenly bright.
       mesh.receiveShadow = finish !== 'lattice'
+      // Thin cotton under the roof lights. The day shines through it.
+      if (name === 'Britain tent') mesh.castShadow = false
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       scene.add(mesh)
@@ -142,6 +152,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
@@ -154,6 +165,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     ),
     hang,
   )
+  within(britishFrame(), britishLawn)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

@@ -170,7 +170,7 @@ function gate(x: number, z: number, pad: number) {
 }
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
-  ['110', '112', '64', '65', '66', '68'].includes(p.ref) ||
+  ['106', '110', '112', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -185,6 +185,11 @@ const swedish = ([px, pz]: number[]) => [forecourt.shift - px, forecourt.gap - p
 
 // Steps up to the Swedish portico and over the sill of the Polish gate.
 export function coursHeight(x: number, z: number) {
+  // The porch of the tourist pavilion.
+  if (x > -36.1 && x < -31.32 && z > -164.7 && z < -159.05)
+    return 0.13 * Math.min(1, (-159.05 - z) / 0.3, (-31.32 - x) / 0.3)
+  // Its booking hall lies level with the porch.
+  if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
   if (x < 150 || x > 232 || z < -136 || z > -106) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>
@@ -201,7 +206,7 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
-  if (p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
+  if (p.ref === '106' || p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)

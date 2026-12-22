@@ -4,6 +4,7 @@
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
+  Tourisme: { x: -33.9, z: -162, bearing: 0 },
   'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
@@ -69,12 +70,37 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  const { x: X, z: Z, bearing } = outer[ref === '110' ? 'Halte-relais' : "L'Esprit Nouveau"]
+  const {
+    x: X,
+    z: Z,
+    bearing,
+  } = outer[ref === '110' ? 'Halte-relais' : ref === '106' ? 'Tourisme' : "L'Esprit Nouveau"]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
+  if (ref === '106') {
+    const foot = (x: number, z: number, w: number, d: number) =>
+      on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
+    return (
+      // Counters, and everything behind them. The hall between is open.
+      on(-5.8, -2.8, -28.1, -5.4) ||
+      on(1.85, 4.2, -28.1, -5.4) ||
+      on(-5.8, 4.2, -28.1, -27.9) ||
+      on(-7, -5.8, -14.6, -9.1) ||
+      on(-2.2, -1.12, -5.4, -2.65) ||
+      on(1.12, 2.7, -5.4, -2.65) ||
+      on(-6.3, -2.2, -5.4, -2.9) ||
+      on(-6.3, -6.1, -2.9, 3) ||
+      on(-2.4, -2.2, -2.9, 2.95) ||
+      on(2.6, 4.25, -5.1, -3.2) ||
+      foot(0, 2.1, 0.2, 0.8) ||
+      foot(0, -2.1, 0.2, 0.8) ||
+      foot(1.77, 0, 0.8, 0.2) ||
+      foot(-1.77, 0, 0.8, 0.2)
+    )
+  }
   if (ref === '110')
     return (
       on(-0.86, 18.7, -8.5, 0.35) ||
@@ -104,6 +130,8 @@ export function orsayHit(x: number, z: number, pad: number) {
 // The estimated rows of the Cours-la-Reine give way to the open view of plate
 // II-51: the café, its lawn and the ground from which it was taken.
 export function outerClearing(x: number, z: number) {
+  // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
+  if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
