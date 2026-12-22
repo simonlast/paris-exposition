@@ -324,20 +324,22 @@ const shades = `
     // Pale oak soon shows where it was opened: brown streaks of open pores that run
     // for a hand's length, silver flecks across them, and skin and cloth darkening
     // what is used most. Bog oak is too black for any of it.
+    float timberGloss=0.;
     float blond=smoothstep(.12,.32,vColor.g)*step(vMapUv.y,7.5)*(1.-sawn);
     if(blond>0.){
       vec2 run=vec2(tree.x,flat0?tree.z:tree.y)+id*vec2(3.1,1.7);
       float fineness=1.-smoothstep(.0012,.006,px);
       float streak=texture2D(weather,run*vec2(.55,17.)).r-.35,thread=texture2D(weather,run*vec2(1.7,61.)+.3).r-.35;
       float fleck=smoothstep(.62,.8,texture2D(weather,run.yx*vec2(5.,9.)+.7).r);
-      float brown=clamp(.30+1.15*streak+1.5*thread*fineness+.5*drift,0.,1.);
-      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.10,1.07,1.04),vec3(.66,.55,.43),brown),blond);
+      float brown=clamp(.46+1.9*streak+2.2*thread*fineness+.9*drift,0.,1.);
+      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.18,1.14,1.09),vec3(.50,.40,.30),brown),blond);
+      timberGloss=blond*.13;
       diffuseColor.rgb*=1.+.16*blond*fleck*fineness;
       float held=max(0.,touched)*clamp(.45+1.6*smear,0.,1.);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.60,.49),.8*blond*held);
     }
     diffuseColor.rgb*=mix(vec3(1.),vec3(.24,.21,.19),grime*clamp(.9+smear,0.,1.));
-    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched)-timberGloss,.16,1.);
     // A summer of shoes on the parquet: grit walked in from the garden lies as a
     // grey film across all blocks alike, thinnest where most feet pass, with
     // scratches of hobnails in it. A block never lies quite level with the next.
@@ -444,7 +446,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
               vec3 pu=dFdx(-vViewPosition),pv=dFdy(-vViewPosition);
               float uu=dot(du,du),uv0=dot(du,dv),vv=dot(dv,dv),det=max(uu*vv-uv0*uv0,1e-20);
               float a=dot(du,timberSlope),b=dot(dv,timberSlope);
-              normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
+              // A thin offcut can lose one of its two directions to rounding.
+              if(det>1e-3*uu*vv) normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
             }`,
           )
           .replace(
