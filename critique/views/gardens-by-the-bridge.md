@@ -660,6 +660,20 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty
 4. The planters repeat one folded leaf on bare straight stems.
 5. The black columns are blank and lack the streaked gloss of lacquer.
 
+**arcade 00b22229, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Lost on beauty only: the blank white sky and bleached forecourt fill a third of the picture, where the version before has a blue sky with clouds, warm sun and a shadow across the ground
+2. Scrolls are flat bands with a printed-looking net and equal paddle-shaped feather tips; stray fragments hang below the band by the pier
+3. Pillar grooves are blurry purple-grey streaks and the shafts are satin; the plate has glossy lacquer with sharp broken highlights
+4. Flower baskets are soapy rosettes with round-edged petals; the plate shows a compact heap of fruit and leaves with heavy bunches, and smaller crisper flowers on the pierced panels
+5. Planter leaves are crumpled, folded polygons with tiny pentagon flowers, lower and thinner than the plate's
+6. The glass case has a few thick rods for threads and no reflections
+7. The doorway behind is an almost empty beige recess; the plate has a panelled interior with dark bands and furniture
+8. The arcade ceiling is plain brown boards; the plate's is dark, glossy and patterned
+9. Gold fruit and red flowers behind are faceted polygons and the pots are toys
+
 **Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A47102S
