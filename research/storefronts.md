@@ -109,7 +109,7 @@ Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` 
 
 ## A. A. Hébrard
 
-No photograph of the shop is known. Its goods are.
+No photograph of the shop is known. Its goods are. The window built from them was taken out on 22 December 2026, because the front was inferred. The pieces stay in `tools/storefront/hebrard/`.
 
 | Object                                                    | Standing          | Basis                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

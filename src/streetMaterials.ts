@@ -39,15 +39,12 @@ import batikPrintsURL from './batik.webp?url'
 import { atelier } from './batikPlan.ts'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
-import hebrardURL from './hebrard.bin?url'
-import hebrardPrintsURL from './hebrard.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
 import {
   batikFinishes,
   enamelFinishes,
-  hebrardFinishes,
   kissFinishes,
   loadStock,
   maxFinishes,
@@ -85,10 +82,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<
-      'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'hebrard' | 'batik',
-      ReturnType<typeof loadStock>
-    >
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'batik', ReturnType<typeof loadStock>>
   > = {},
 ) {
   const loader = new Pictures()
@@ -118,6 +112,7 @@ export async function streetMaterials(
   const [
     soffitPaint,
     stucco,
+    planks,
     groundMaps,
     sky,
     painted,
@@ -150,13 +145,13 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
-    hebrard,
     batik,
     castNormals,
     castTone,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
+    scan('wood_floor', 0.7),
     groundTextures(),
     image('skies'),
     loader.loadAsync(acropoleURL),
@@ -189,7 +184,6 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
-    displays.hebrard ?? loadStock(loader, hebrardURL, hebrardPrintsURL, 'Hébrard', hebrardFinishes),
     displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -356,6 +350,33 @@ export async function streetMaterials(
         // own light already gives part of the shading, so use a share of it.
         diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
         )
+  }
+  // The empty shops. Their daylight is baked into the vertex colours, and the
+  // same share of it is given off, because the street's light stops at the glass.
+  const bareRoom = {
+    plaster: new T.MeshStandardMaterial({
+      color: 0xe9e2d5,
+      normalMap: stucco.normalMap,
+      normalScale: new T.Vector2(0.16, 0.16),
+      roughness: 0.92,
+      vertexColors: true,
+    }),
+    floor: new T.MeshStandardMaterial({
+      map: planks.map,
+      normalMap: planks.normalMap,
+      roughnessMap: planks.roughnessMap,
+      normalScale: new T.Vector2(0.7, 0.7),
+      vertexColors: true,
+    }),
+  }
+  for (const material of Object.values(bareRoom)) {
+    material.customProgramCacheKey = () => 'bare-room'
+    material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        'totalEmissiveRadiance+=diffuseColor.rgb*.45;',
+      )
+    }
   }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
@@ -602,7 +623,6 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
-    hebrard,
     batik,
     linaSky,
     fanSky,
@@ -632,6 +652,7 @@ export async function streetMaterials(
       floral: pavementReturn(soffitPaint),
     },
     stucco,
+    bareRoom,
     paving,
     street,
     kerb,

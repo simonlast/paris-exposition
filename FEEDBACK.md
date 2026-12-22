@@ -183,6 +183,7 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 
 ## Bridge shop expansion · December 2026
 
+- **No invented shops.** Five fronts designed from their owners' trades were “way too on the nose” and “not like period”. A shop without a photograph of itself is “an empty glass room”, later with “a minimal display case with actual period objects inside”.
 - **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
 - **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
 - **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.

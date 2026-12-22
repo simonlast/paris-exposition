@@ -1,6 +1,6 @@
 """Draw the finishes of the Hébrard window as one atlas.
 
-Writes src/hebrard.webp and tools/storefront/hebrard.json. The vase band follows
+Writes tools/storefront/hebrard/hebrard.webp and tools/storefront/hebrard.json. The vase band follows
 plate XXXI of the 1925 report, volume V. The relief is the Metropolitan Museum's
 own CC0 photograph of a bronze Hébrard cast in 1920 (29.100.422), with a brown
 patina laid over its greys. Usage: python3 tools/storefront/hebrard_prints.py relief.jpg
@@ -175,7 +175,7 @@ place("velvet", np.float32((33, 62, 64)) * (1 + pile)[..., None], 512, 1920)
 place("gilt", tone((226, 190, 118), 380, 124, (0.05, 14), (0.03, 2)), 1920, 1152)
 place("card", tone((226, 217, 196), 124, 124, (0.02, 9)), 1024, 1920)
 
-out = root / "src/hebrard.webp"
+out = root / "tools/storefront/hebrard/hebrard.webp"
 cv2.imwrite(str(out), cv2.cvtColor(atlas, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 88])
 (root / "tools/storefront/hebrard.json").write_text(json.dumps(rects, indent=2) + "\n")
 # The same greys raise the modelling, as a grid of heights from 0 to 1.

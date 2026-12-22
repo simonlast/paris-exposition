@@ -227,7 +227,7 @@
   "archive": "Cnum, Conservatoire national des arts et métiers",
   "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.5/111/100/310/29/285#ill-32",
   "licence": "Link only",
-  "shows": "Hébrard, shop 1. The copper vase and the silver basket in the window, from the report of 1925, volume V.",
+  "shows": "Hébrard, shop 1. The copper vase and the silver basket the shop showed, from the report of 1925, volume V.",
   "supports": [
    "61"
   ]
@@ -476,12 +476,9 @@
   "archive": "The Metropolitan Museum of Art",
   "link": "https://www.metmuseum.org/art/collection/search/196491",
   "licence": "CC0 1.0",
-  "shows": "Hébrard, shop 1. The bronze relief on the back wall. That it stood there is inferred.",
+  "shows": "A relief Hébrard cast. Made for shop 1 and kept in tools/storefront for later. Not in the scene.",
   "supports": [
    "61"
-  ],
-  "files": [
-   "src/hebrard.webp"
   ]
  },
  "NYPL-Delaunay-1925": {

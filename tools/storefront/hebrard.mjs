@@ -1,8 +1,8 @@
 // The window of A. A. Hébrard: node tools/storefront/hebrard.mjs
-// Writes src/hebrard.bin. Read hebrard_prints.py first for the finishes.
+// Writes tools/storefront/hebrard/hebrard.bin. Read hebrard_prints.py first for the finishes.
 import { readFileSync } from 'node:fs'
 import { CatmullRomCurve3 } from 'three'
-import { goldsmith } from '../../src/hebrardPlan.ts'
+import { goldsmith } from './hebrard/plan.ts'
 import { V, block, drape, floor } from './cloth.mjs'
 import { forge, lerp, tau } from './forge.mjs'
 import { on, pose, stock } from './parts.mjs'
@@ -524,7 +524,7 @@ const relief = (n, finish) => {
   if (!metal) return 0.5 + 0.7 * Math.max(0.55 * lamps, 0.9 * left, 0.45 * right)
   return 0.1 + 0.16 * smooth(-0.9, 0.5, y) + 0.8 * lamps + 0.95 * left + 0.35 * right
 }
-bake(new URL('../../src/hebrard.bin', import.meta.url), {
+bake(new URL('hebrard/hebrard.bin', import.meta.url), {
   relief,
   finishes: ['plate', 'wood', 'goods', 'gloss', 'glaze', 'cloth', 'crystal'],
   low: V(-1.54, 0.14, -1.58),

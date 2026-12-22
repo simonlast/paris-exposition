@@ -37,8 +37,6 @@ export const kissFinishes: Finish[] = [
   'cloth',
 ]
 
-export const hebrardFinishes: Finish[] = ['plate', 'wood', 'goods', 'gloss', 'glaze', 'cloth', 'crystal']
-
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length
   const header = new Uint32Array(data, 0, words)

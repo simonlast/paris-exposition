@@ -1,7 +1,7 @@
 import { jungmann } from './jungmann.ts'
 import { dimRoom, dimSide, dimShade, dimWindow } from './dim'
 import { redfernWindow } from './redfernWindow.ts'
-import { redfern } from './redfern.ts'
+import { redfern, redfernSide } from './redfern.ts'
 import { simultane } from './simultane.ts'
 import { enamel } from './enamel.ts'
 import { cecil } from './cecil.ts'
@@ -13,15 +13,13 @@ import { fourruresMax } from './max.ts'
 import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
-import { hebrard } from './hebrard.ts'
 import { tetard } from './tetard.ts'
-import { eastBay, eastEnd, eastPair } from './eastStock.ts'
-import { westBay, westEnd, westShallow, redfernSide } from './westDisplay.ts'
+import { gloveShop, jourdainShop } from './eastStock.ts'
 import { herbstDisplay } from './herbstDisplay.ts'
 import { herbstShell, herbstZ } from './herbstShell.ts'
 import { herbstName } from './herbstName.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
-import { quayWindow, insetShop, quayInset, quayShift } from './quayWindow.ts'
+import { quayWindow, insetShop, quayInset, quayShift, manuelFront } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
 import { shade, shopShift } from './awning.ts'
@@ -47,9 +45,19 @@ import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving } from './carving'
 import { delzaFrame } from './drapery'
+import { emptyRoom, emptyBays, plainFrame } from './emptyShop.ts'
 import { workshop, acropoleZ, twinShift } from './boutiques'
 import * as T from 'three'
-import { deck, places, landingAt, galleryAt, portals, centralAt, sideCenterAt } from './model'
+import {
+  type Place,
+  deck,
+  places,
+  landingAt,
+  galleryAt,
+  portals,
+  centralAt,
+  sideCenterAt,
+} from './model'
 import { shopGlass, type Finishes } from './streetMaterials'
 import { both } from './kit'
 
@@ -428,6 +436,74 @@ function block(
     }
     put(scroll, m.relief, wall, 0, 4.953 - drop, 0.663, 0.96, 2.804, 0.87)
   }
+  const bayName = (index: number, sign: number, outer: boolean) =>
+    (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)
+  // Where the glass of an empty shop stands, in metres along the row from the
+  // middle of its bay. The fronts seen in photographs are not all centred.
+  function lightOf(index: number, sign: number, outer: boolean, width: number) {
+    const fit = width / 5.75
+    const plain = { along: 0, half: 1.7845 * fit, bottom: 0.23, top: 3.685, pane: 0 }
+    if (side > 0) {
+      const arched = sign < 0 && outer && index === 0
+      return arched ? { ...plain, along: -0.45, half: 1.37, top: 3.4, pane: eastPane } : plain
+    }
+    if (sign < 0) return !outer && index === 2 ? { ...plain, along: -0.45, half: 1.955 } : plain
+    const along = outer ? quayShift(index) : shopShift(index)
+    // The boarded front of the cotton mills leaves a lower light.
+    return index === 3 ? { ...plain, along, bottom: 0.4, top: 2.15 } : { ...plain, along }
+  }
+  // An empty shop: its room in metres, from the middle of the bay.
+  function bareRoom(index: number, sign: number, outer: boolean, width: number) {
+    const depth = emptyBays[bayName(index, sign, outer)]
+    if (!depth) return
+    const near = lightOf(index, sign, outer, width)
+    const far = depth === 'through' ? lightOf(index, sign, !outer, width) : undefined
+    const edges = [near, ...(far ? [far] : [])]
+    const low = Math.min(-2.3, ...edges.map((o) => o.along - o.half - 0.02))
+    const high = Math.max(2.3, ...edges.map((o) => o.along + o.half + 0.02))
+    return { near, far, low, high, depth: depth === 'through' ? 2.75 : depth }
+  }
+  function furnishBare(index: number, sign: number, outer: boolean, width: number) {
+    const room = bareRoom(index, sign, outer, width)
+    if (!room) return false
+    // The street runs to the viewer's left on one face and to the right on the other.
+    const way = outer === side > 0 ? -1 : 1
+    const across = (a: number, b: number) => (way > 0 ? [a, b] : [-b, -a])
+    const opening = (o: typeof room.near) => {
+      const [left, right] = across(o.along - o.half, o.along + o.half)
+      return { left, right, bottom: o.bottom, top: o.top }
+    }
+    const [left, right] = across(room.low, room.high)
+    emptyRoom(put, m, {
+      left,
+      right,
+      floor: 0.23,
+      ceiling: 3.7,
+      depth: room.depth,
+      opening: opening(room.near),
+      far: room.far && opening(room.far),
+      pier: 0.762,
+      pane: room.near.pane,
+    })
+    return true
+  }
+  // Cuts through the solid middle of the row, sorted along it.
+  function bareCuts(p: Place, s: number, piers: readonly number[], scale: number) {
+    const cuts: [axis: number, radius: number, head: number][] = []
+    for (let index = 0; index < 6; index++) {
+      const j = index >> 1,
+        width = (piers[j + 1] - piers[j]) / 2
+      const z = s * (piers[j] + width * ((index % 2) + 0.5))
+      const room = bareRoom(index, s, false, width) ?? bareRoom(index, s, true, width)
+      if (!room || room.depth < 1.8) continue
+      cuts.push([
+        z + (room.low + room.high) / 2,
+        (room.high - room.low) / 2 + 0.03,
+        (3.78 + deck(0, z) - deck(0, p.z)) / scale,
+      ])
+    }
+    return cuts
+  }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
     const pair = Math.floor(index / 2)
@@ -552,10 +628,12 @@ function block(
       }
     }
     put(cube, stucco, wall, 0, 3.763, -0.24, (paired && sign < 0) || shift ? 5.75 : 4.16, 0.12, 0.462)
+    at(x, deck(0, z), z, (dir * Math.PI) / 2)
+    const bare = furnishBare(index, sign, outer, width)
+    if (!full) place()
     if (east) {
       at(x, deck(0, z), z, Math.PI / 2)
       eastShop(put, m, cube, plane, column, index, outerGlass)
-      eastBay(put, m, cube, sign, index, outer)
       return
     }
     if (paired) {
@@ -600,8 +678,9 @@ function block(
       return
     }
     const herbst = southEast && index === 2
-    if (!herbst && !furrierBack) room(3.72, 3.72, 0x443d36)
-    if (side > 0 && !herbst && !furrierBack) eastBay(put, m, cube, sign, index, outer)
+    if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
+    if (southEast && !outer && index === 1) gloveShop(put, m, cube)
+    if (southEast && outer && index === 5) jourdainShop(put, m, cube)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
@@ -623,7 +702,7 @@ function block(
     // sit on the far halves of their pairs. A third faces the avenue.
     if (westAvenue && (index === 2 || index === 5))
       shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
-    if (side < 0) westBay(put, m, cube, sign * (index + 1), outer)
+    if (westAvenue && index === 4) manuelFront(put, m, cube)
     if (eastQuay && (index === 3 || index === 5))
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')
     if (side === -1 && !outer && sign === -1 && index === 4) shade(put, m, cube, socket, 'opposite')
@@ -748,12 +827,14 @@ function block(
         return batikFrancais(put, m, cube, plane)
       }
       if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
-      room(2.95, 4.18, 0x372d22)
-      if (side > 0 && detail) return tetard(put, m, cube, plane)
-      if (side > 0 && z < -60) return hebrard(put, m, plane)
-      if (side > 0) eastEnd(put, m, cube, z)
+      if (side > 0 && detail) {
+        room(2.95, 4.18, 0x372d22)
+        return tetard(put, m, cube, plane)
+      }
+      const opening = { left: -1.47, right: 1.47, bottom: 0.21, top: 4.09 }
+      emptyRoom(put, m, { left: -1.5, right: 1.5, floor: 0.2, ceiling: 4.1, depth: 2.1, opening })
+      plainFrame(put, m, cube, opening)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
-      if (side < 0) westEnd(put, m, cube, z, dir)
     }
   }
   for (const p of places.filter((p) => p.kind === 'shops' && Math.sign(p.x) === side)) {
@@ -777,26 +858,34 @@ function block(
     // The Maciet skyline is clear between the piers, and Rol 750 carries
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
-    core(
-      p,
-      wall,
-      side > 0 && long
-        ? s < 0
+    const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
+    const cuts: [axis: number, radius: number, head?: number][] = long
+      ? bareCuts(p, s, piers, scale)
+      : lastSouth
+        ? side > 0
+          ? [[dimRoom.z, dimRoom.half]]
+          : [[(site.sideStart + site.sideEnd) / 2, 2.43, 3.4 / scale]]
+        : [[p.z, p.d / 2 - returnLength + 0.03, 3.82 / scale]]
+    if (long && side > 0)
+      cuts.push(
+        ...((s < 0
           ? [[-(piers[2] + 3 * piers[3]) / 4, 1.94]]
           : [
               [herbstZ, 1.32],
               [dumasZ, 1.6],
-            ]
-        : side < 0 && long && s < 0
-          ? [
-              // Fourrures MAX is one room, glazed on the avenue and on the river.
-              [-(piers[2] + 3 * piers[3]) / 4, 1.88, 4.32],
-              // Both photographs of the Boutique Simultané look through it.
-              [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
-            ]
-          : side > 0 && lastSouth
-            ? [[dimRoom.z, dimRoom.half]]
-            : undefined,
+            ]) as typeof cuts),
+      )
+    if (long && side < 0 && s < 0)
+      cuts.push(
+        // Fourrures MAX is one room, glazed on the avenue and on the river.
+        [-(piers[2] + 3 * piers[3]) / 4, 1.88, 4.32],
+        // Both photographs of the Boutique Simultané look through it.
+        [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
+      )
+    core(
+      p,
+      wall,
+      cuts.sort((a, b) => a[0] - b[0]),
       stepAt,
     )
     const halfRoof = (p.d - (lastSouth ? 0.72 : 3.75)) / 2
@@ -848,9 +937,11 @@ function block(
             at(p.x, 0, sideEnd, 0)
             put(cube, stucco, wall, 0, 4.2, 0.189, 5.5, 0.9, 0.385)
           } else {
-            room(width, 3.31, dir === 1 ? 0xb6a08a : 0x776756)
             put(cube, stucco, 0xc4b9a7, 0, 0.072, -0.76, width, 0.271, 1.618)
-            redfernSide(put, m, cube, dir)
+            const opening = { left: -2.09, right: 2.09, bottom: 0.55, top: 2.94 }
+            const size = { left: -2.4, right: 2.4, floor: 0.23, ceiling: 3.3, depth: 2.75 }
+            emptyRoom(put, m, { ...size, opening, far: opening })
+            redfernSide(put, m, cube)
             put(plane, dir === 1 ? glass : m.secondaryGlass, 0xffffff, 0, 1.747, -0.024, width, 3.101, 1)
             // Close the heel of the taller east cheek behind the display.
             if (dir === 1) {
@@ -862,8 +953,11 @@ function block(
           put(cube, stucco, wall, 0, 4.441, -0.44, p.d, 1.34, 0.84)
           const opening = p.d - 2 * returnLength
           if (opening > 1.48) {
-            put(cube, bronze, iron, 0, 2.02, -0.353, opening, 3.91, 0.06)
-            if (side > 0) eastPair(put, m, cube, dir === side)
+            const edge = opening / 2
+            const light = { left: -edge, right: edge, bottom: 0.2, top: 3.8 }
+            const size = { left: -edge, right: edge, floor: 0.2, ceiling: 3.775, depth: 2.75 }
+            emptyRoom(put, m, { ...size, opening: light, far: light })
+            plainFrame(put, m, cube, light)
             put(
               plane,
               dir === side ? m.secondaryGlass : glass,
@@ -875,7 +969,6 @@ function block(
               3.628,
               1,
             )
-            if (side < 0) westShallow(put, m, cube, dir)
           }
         }
         if (terminal) {
@@ -1197,10 +1290,6 @@ export function street(scene: T.Scene, m: Finishes) {
     {
       site: new T.Vector3(14, 2, -19.5),
       stock: m.kiss.filter((s) => !/wood/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(11.25, 2, -61.5),
-      stock: m.hebrard.filter((s) => !/wood/.test(s.geometry.name)),
     },
     {
       site: new T.Vector3(-11.25, 2, -35.2),
