@@ -2418,28 +2418,28 @@
    {
     "release": "release-29",
     "by": "round 1 blind judge",
-    "off": 3,
+    "off": 2.5,
     "parts": {
-     "layout": 2,
+     "layout": 2.5,
      "shape": 2,
-     "art": 3.5,
+     "art": 3,
      "materials": 3,
      "planting": 2,
-     "light": 1.5,
+     "light": 2,
      "beauty": 2
     },
     "kept": false,
     "finds": [
-     "The name BELGIQUE and its two ornaments are missing from the panel under the frieze: a blank slab in the middle of the picture",
-     "The bronzes on the tower have melted into smooth hooded lumps; the older version had separate heads and folds",
-     "The frieze's figures look like clay, and the side frieze has fewer and other figures than the photograph",
-     "The doors' recesses stay evenly beige and turn into flat black slots; the photograph darkens steadily inward",
-     "The forecourt is a blank, nearly white sheet with one ruler-straight change of tone; the photograph's is dark and worn",
-     "The flag is wider and brighter than the photograph's slim dark one",
-     "Trees are bright, dense masses that hide the tower's edge; the photograph's are thin and twiggy",
-     "Lawn is a smeared green sheet that ends in a flap over the paving"
+     "The figures of the front frieze are wax-smooth with mask faces, and the central hooded head is blank",
+     "The bronzes' outline on the tower is more melted than in release 26 (they are plain masses on purpose; only the outline counts)",
+     "The flags are brighter, shorter and more crumpled than the photograph's long, dark, slim ones",
+     "The name stands on a slab that sticks out; the photograph shows it nearly flush",
+     "The doors' recesses are pale and shallow where the photograph is deep and dark",
+     "The right-hand tree has one massive trunk and hides the tower's corner; at the left a plain dome stands where the photograph has one tall dark mass of trees",
+     "The side frieze is sparse and lacks its wreath group",
+     "The lawn is flat green with a knife edge, the hedge a box, the windows nearly black"
     ],
-    "holds": "The flags are real cloth now, and the trees at the left frame the building better"
+    "holds": "The flags are real cloth in their colours, the trees at the left make a fuller band, the side panes vary a little. Judged twice: the first pictures had lost the letters through a limit of the machine that drew them"
    }
   ],
   "pictures": [
