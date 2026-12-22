@@ -126,21 +126,24 @@ export function roadway(x: number, z: number) {
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S), and in a
-// band at each bridgehead where the deck meets the bank.
+// Stone setts on the apron of the Cour des Métiers (A45561S). No photograph
+// shows a band of them at the bridgeheads, and the aerial of 24 May 1925 has
+// one even surface from the bridge to the pavilions.
 export function setts(x: number, z: number) {
-  const a = Math.abs(z)
-  return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
+  return box(x, z, -15, 15, 501, 511)
 }
 
-// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S),
-// and reach the ironwork north of the gate. The island is paved as well.
-// GLSL, from 0 to 1. Noise breaks up the outer edge.
+// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
+// North of the river the whole square was trodden as smooth as the road, up
+// to the steps, the fences and the ironwork of the gate (A46151S, A45525,
+// A45534, A46138S). The island is paved as well.
+// GLSL, from 0 to 1. It fades over about two metres, broken by noise, because
+// loose grit is always carried over such an edge.
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
-  float x=abs(p.x),edge=.5*(noise-.5);
-  float south=step(98.,p.y)*step(x,14.5)*step(p.y,470.)*step(kerbside,3.2+edge);
-  float north=step(p.y,-165.)*step(x,24.)*step(kerbside,9.+edge);
+  float x=abs(p.x),stray=2.6*(noise-.5);
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=step(length(p-vec2(${island.x.toFixed(1)},${island.z.toFixed(1)})),${(island.r + 0.1).toFixed(1)});
   return max(max(south,north),round);
 }`
