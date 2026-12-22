@@ -4,7 +4,7 @@
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
 import { grow, thicket, type Seedling } from '../bedding.ts'
-import { hedge } from '../gardens.ts'
+import { hedge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
@@ -557,54 +557,7 @@ function lawn(s: number) {
   parts.push(painted(flat.translate(0, 0.03, 0), 0x7f865a))
   return fuse(...parts)
 }
-// Turf comes in half-metre patches, instanced inside the outline.
 const outline: [number, number][] = [[-15.7, 1.9], ...edge, [-15.7, 7.1]]
-function inside(x: number, v: number) {
-  let hit = false
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [X, V] = outline[i],
-      [x1, v1] = outline[j]
-    if (V > v !== v1 > v && x < ((x1 - X) * (v - V)) / (v1 - V) + X) hit = !hit
-  }
-  return hit
-}
-const turf: [number, number][] = []
-for (let x = -21.85; x < -15.7; x += 0.5)
-  for (let v = 1.9; v < 7.1; v += 0.5)
-    if ([-0.24, 0.24].every((q) => inside(x + q, v + q) && inside(x + q, v - q))) turf.push([x, v])
-function blades() {
-  const roll = dice(23)
-  const p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 260; i++) {
-    const x = (roll() - 0.5) * 0.54,
-      z = (roll() - 0.5) * 0.54
-    const a = roll() * 6.28,
-      h = 0.02 + 0.026 * roll(),
-      w = 0.004 + 0.004 * roll()
-    tone.setHex([0x8d9368, 0x81895e, 0x9ba076, 0x777f56][Math.floor(roll() * 4)])
-    const f = p.length / 3
-    for (const [u, y, b] of [
-      [-w, 0, 0],
-      [w, 0, 0],
-      [0, h, 0.014],
-    ]) {
-      p.push(x + Math.cos(a) * u + Math.sin(a) * b, y, z + Math.sin(a) * u - Math.cos(a) * b)
-      n.push(0, 1, 0)
-      c.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
-    }
-    index.push(f, f + 1, f + 2, f, f + 2, f + 1)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
-}
 export function vacherot() {
   for (const side of [1, -1]) {
     const at = (x: number) => cx + side * (x - cx)
@@ -635,8 +588,9 @@ export function vacherot() {
         0xffffff,
         side > 0 ? 0 : 180,
       )
-      turf.forEach(([u, v], i) =>
-        relief('vacherot-turf', blades, at(u), 0.03, cz + s * v, 1, 1, 1, 0xffffff, (i % 4) * 90),
+      turfed(
+        outline.map(([u, v]): [number, number] => [at(u), cz + s * v]),
+        () => 0.03,
       )
       // Wall fountains sit in the four corners and face the centre.
       const heading = (side > 0 ? 270 : 90) + s * side * 34

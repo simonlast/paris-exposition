@@ -17,6 +17,8 @@ type Surface = {
   tone: number
   // The picture holds the depth of cuts through pale plaster to a dark coat.
   cut?: boolean
+  // Canvas with a little sheen, in place of paint on trowelled lime.
+  oil?: boolean
 }
 const hangings: Hanging[] = []
 
@@ -118,10 +120,11 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
     const material = new T.MeshStandardMaterial({
       map,
       normalMap: plaster.normalMap,
-      normalScale: new T.Vector2(0.4, 0.4),
-      roughness: 0.93,
+      normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
+      roughness: finish.oil ? 0.78 : 0.93,
     })
-    material.customProgramCacheKey = () => (finish.cut ? 'sgraffito' : 'painting')
+    material.customProgramCacheKey = () =>
+      finish.cut ? 'sgraffito' : finish.oil ? 'canvas' : 'painting'
     material.onBeforeCompile = (s) => {
       if (finish.cut) cutLines(s, max.x - min.x, max.y - min.y)
       s.uniforms.lime = { value: plaster.map }
@@ -135,7 +138,7 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
            float coat=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
-           diffuseColor.rgb*=.86+.16*coat;`,
+           diffuseColor.rgb*=${finish.oil ? '.95+.06' : '.86+.16'}*coat;`,
         )
     }
     const mesh = new T.Mesh(g, material)

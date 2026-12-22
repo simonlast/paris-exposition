@@ -188,10 +188,8 @@ export function forecourtTrees(): Planting[] {
   row(-14.2, 31, 45, 0)
   row(-21.4, 38, 45, 0)
   // The same rows beyond Italy and the clock tower.
-  row(8.4, -62, -34, 0)
-  row(-7.4, -62, -40, 3)
-  row(-15.4, -62, -40, 0)
-  row(-23.4, -62, -40, 2)
+  // The curved end of the Grand Palais stands close behind them.
+  row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
   trees.push({ x: -14.4, z: -196.2, height: 12.4, width: 0.92, angle: 1.1 })
   return trees

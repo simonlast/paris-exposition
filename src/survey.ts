@@ -6,12 +6,13 @@ import { survey as clichy } from './clichySurvey.ts'
 import { survey as south } from './southSurvey.ts'
 import { survey as esplanade } from './esplanadeSurvey.ts'
 import { survey as esplanade2 } from './esplanadeSurvey2.ts'
+import { survey as court } from './courtSurvey.ts'
 import { survey as plates } from './esplanadePlates.ts'
 import { survey as cours } from './coursSurvey.ts'
 import { survey as shops } from './shopSurvey.ts'
 import { survey as outer } from './outer/survey.ts'
-import { survey as archive } from './archiveSurvey.ts'
 import { survey as italy } from './italy/survey.ts'
+import { survey as archive } from './archiveSurvey.ts'
 import { survey as general } from './generalSurvey.ts'
 import { survey as aerial } from './aerialSurvey.ts'
 import type { Match } from './matches.ts'
@@ -60,6 +61,7 @@ export const survey: (Match & { scope: string })[] = [
   ...south,
   ...esplanade,
   ...esplanade2,
+  ...court,
   ...plates,
   ...cours,
   ...clichy,

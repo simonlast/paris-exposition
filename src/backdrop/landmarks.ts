@@ -72,6 +72,7 @@ export function eiffel(m: Mass) {
       [273.5, 8.4, 4.4],
     ]) {
       m.box(0, y, 0, 2 * w, h * 0.45, 2 * w, iron, Finish.iron, Finish.iron)
+      m.quad([-w, y, -w], [w, y, -w], [w, y, w], [-w, y, w], 0x5b4634, Finish.iron)
       m.box(0, y + h * 0.45, 0, 2 * w - 3, h * 0.55, 2 * w - 3, 0x5b4634, Finish.iron, Finish.iron)
     }
     for (const turn of [0, 90, 180, 270])

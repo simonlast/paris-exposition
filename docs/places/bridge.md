@@ -15,6 +15,8 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/bridge.md).
+
 - Fourrures Weil needs a strong detail pass, and its carvings are not right.
 - Lettering at the Boutique Simultané looks fake: no shadows, and too solid a material.
 - Florina is 11% narrower than before and has not been checked against a photograph.

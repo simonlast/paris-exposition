@@ -58,3 +58,7 @@ A47063S and A45712S were solved together, 64 points in all, with the house held 
 - The second plot marked for Japan on the plan keeps its placeholder.
 
 [Before and after](../reviews/cours/README.md)
+
+## The mast by the Polish gate
+
+A45411S cuts through a red-brown mast on its right edge, and A45412S shows the same foot. In the pavilion's own frame the axis is at (-5.26, -42.36). The granite foot has an octagonal step 1.7 m in radius, a hollow drum, a slab 1.1 m in radius at 0.7 m, and a fluted shoe that ends at 2 m. The mast is about 0.26 m thick. A long cloth hangs furled on the side away from the gate and ends in a tip 2.1 m above the ground. The picture stops at 9.9 m, so the height of 13.6 m and the finial are guesses.

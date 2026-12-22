@@ -1,3 +1,4 @@
+import { groundBox } from '../kit.ts'
 import { Form, letters } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
 
@@ -323,16 +324,39 @@ function sides(f: Form) {
 
 // Two tram tracks with a slot for the current between the rails. They run up
 // to the gate from the town.
+// The town's own ground lies 3 cm higher than the bank, from 43 m out.
+const townEnd = { from: 42.6, to: 62, half: 7.35, top: 0.045 }
 function tracks(f: Form) {
-  for (const middle of [-0.93, 1.42]) {
-    for (const s of both) {
-      f.use('metal', 0x77777a)
-      f.box(middle + s * 0.72, 0, 29.6, 0.06, 0.022, 52)
-      f.use('metal', 0x2a2a2c)
-      f.box(middle + s * 0.665, 0, 29.6, 0.04, 0.016, 52)
+  const { from, to, top } = townEnd
+  // One strip of rail, eased up onto the town's ground.
+  const rail = (x: number, width: number, high: number) => {
+    const run = [
+      [3.6, high],
+      [from - 7, high],
+      [from - 0.1, top + high],
+      [to, top + high],
+    ]
+    for (let i = 0; i < 3; i++) {
+      const [z0, y0] = run[i],
+        [z1, y1] = run[i + 1]
+      f.quad(
+        [x - width / 2, y0, z0],
+        [x - width / 2, y1, z1],
+        [x + width / 2, y1, z1],
+        [x + width / 2, y0, z0],
+      )
     }
-    f.use('metal', 0x6a6a6c)
-    for (const s of both) f.box(middle + s * 0.045, 0, 29.6, 0.05, 0.019, 52)
+  }
+  for (const middle of [-0.93, 1.42]) {
+    // Worn bright on top, with the dark groove inside. The slot lies between.
+    for (const s of both) {
+      f.use('metal', 0xa39f96)
+      rail(middle + s * 0.72, 0.06, 0.012)
+      f.use('metal', 0x2a2a2c)
+      rail(middle + s * 0.665, 0.04, 0.01)
+    }
+    f.use('metal', 0x8d8a83)
+    for (const s of both) rail(middle + s * 0.045, 0.05, 0.011)
   }
 }
 
@@ -347,4 +371,9 @@ export function porteOrsay() {
   return f
 }
 // Hung in the frame of the building, see src/paintings.ts.
-export const orsayCanvas = () => painting('voguet', outline, 0, 0, 0.03, { tone: 0x5f6273 })
+export function orsayCanvas() {
+  painting('voguet', outline, 0, 0, 0.03, { tone: 0x5f6273 })
+  // Setts carry on over the town's ground to where the camera of A45693S stood.
+  const { from, to, half, top } = townEnd
+  groundBox(0, top - 0.5, (from + to) / 2, 2 * half, 0.5, to - from, 0xcdc8c1)
+}

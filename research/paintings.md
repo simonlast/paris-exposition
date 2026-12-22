@@ -30,6 +30,15 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 | A47175S alone, denoised | Faces and hands close up. Blotches of colour remain, since the filter has to be twice as strong |
 | Four plates combined | Chosen. Features, folds, the lyre strings and the pencilled contours survive |
 
+### Cleaning, 22 December 2026
+
+`tools/restore.py` starts from the same four plates and writes the picture now on the wall.
+
+1. The lightness is split into six scales. At each one a mark is kept only as far as separate plates share it, and faint broad patches go. The finest scale agrees only 14% on average, which is mostly film grain, and the broadest 94%.
+2. Hand-drawn lines in `tools/adlerRegions.json` name nine paints: sky, white, ground, two flesh tones, madder, blue dress, green dress and hair. A random walker grows them to the drawn edges.
+3. Each paint takes one colour, with a quarter to two fifths of its own slow changes kept. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it. The autumn plates show 0.6 to 0.7 in all three, because of haze and faded dyes.
+4. The wall is drawn at 263 pixels to the metre. Lines are sharpened across and smoothed along. A faint tooth of lime and brush, about 1% in lightness, is generated and is not evidence.
+
 A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
 
 ### What was restored
@@ -37,7 +46,8 @@ A learned upscaler was not used. The published ones that look sharpest also inve
 - Where the canopy hides the wall in every plate, nothing is painted. The door surround covers it.
 - One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
 - The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
-- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral.
+- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. Flesh and hair are set a little warmer and darker than the plates measure.
+- Stains and streaks that sat on the wall itself by October are evened out too, since the fresco was new that spring.
 
 ## Three sgraffiti · Joseph Bouchon
 
@@ -68,3 +78,29 @@ Canvas 5.2 m wide and 12 m high on the Porte d'Orsay. The [official report](http
 | CNAM-II-49 | 1925 | A half-tone from nearer the gate. Used to check shapes only |
 
 `tools/voguet.py` averages the two autochromes, takes the clean one wherever a scratch or fleck makes them differ, removes the grain and brings back the contrast. The words LA SCULPTURE, LA MODE, LE MEUBLE, LE LIVRE, PEINTURE, FER FORGÉ, LES TISSUS, LA CÉRAMIQUE and ARCHITECTURE are as the plates give them. Small letters are at the limit of the plates and were not sharpened by hand. Absolute colour is an estimate: white is set from the lettering.
+
+## The nine paintings of the Cour des Métiers
+
+`tools/metiers.py` with `tools/metiers.json`. All plates are by Léon, CC0, 2000 × 1484. They are the full scans behind the `museum` links in `research/sources/albert-kahn.json`.
+
+| Painting | Plates | Finest detail on the wall |
+|---|---|---|
+| Les Sports, Marret | A47126S to A47128S, straight on | 4 mm |
+| L’Architecture, Marret | A47129S to A47131S, straight on | 4 mm |
+| Les Jardins, Guillonnet | A47165S to A47167S, straight on | 4 mm |
+| La Parure, Guillonnet | A47168S, A47169S, straight on | 4 mm |
+| Les Transports, Marret | A47170 from the side, A47172, A47124XS, A73775XS | 5 mm |
+| L’Enseignement, Rapin | A47171, A46175S, A46176S from the side, A46168S, A46169S, A46173S, A46174S | 4 mm |
+| Le Théâtre, Guillonnet | A47123S, A47125S, A47173, A47174, A46170S, A46177S, A46178S, distant | 12 mm |
+| La Rue, Marret | A47124XS, A73775XS, A47172, distant | 11 mm |
+| Le Mobilier, Rapin | A46166S to A46172S, A46177S, A46178S, distant | 14 mm |
+
+The official report gives L’Architecture to Rapin. The canvas in A47131S is signed H. Marret, and the signature decides it here. L’Enseignement is signed Henri Rapin.
+
+**Order on the walls**, read from the views that show a corner (A47174, A46166S, A46178S). East, from the left: L’Enseignement, L’Architecture, Le Mobilier. South: Le Théâtre, La Parure, Les Jardins. West: Les Transports, Les Sports, La Rue.
+
+**Light.** The same patterned border runs round every panel, so its brightness gives the light at every edge. That is spread inward and divided out. A plate then differs from its neighbours only by a colour matrix, fitted to the shared picture.
+
+**Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
+
+**Restored.** One side of the border on five panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
