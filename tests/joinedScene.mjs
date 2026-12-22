@@ -11,7 +11,11 @@ import { views } from '../tools/perfModel.mjs'
 
 const [width, height] = [900, 580]
 const poses = Object.fromEntries(views.map(({ name, pose }) => [name, pose]))
-Object.assign(poses, { gant: [7.16, 171.17, 1.72, 31, 0], morocco: [-541.28, -27.8, 1.72, 26, 12], above: [0, 60, 45, 180, -25] })
+Object.assign(poses, {
+  gant: [7.16, 171.17, 1.72, 31, 0],
+  morocco: [-541.28, -27.8, 1.72, 26, 12],
+  above: [0, 60, 45, 180, -25],
+})
 // The photographer's back is against a wall here. It shows if backs are drawn.
 // The door takes a moment to open, and the frieze to arrive.
 poses.italy = [-29.0242, -128.3538, 1.6, -137.4, -20, 14]
