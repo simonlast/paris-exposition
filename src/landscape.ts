@@ -3,7 +3,7 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
-import { quayRoadTrees, fenceTrees } from './backdrop/greenery.ts'
+import { quayCanopy, quayRoadTrees, fenceTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -553,7 +553,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     )
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.push(
-    ...(leaves.trees.length ? fenceTrees() : []).filter(
+    ...[...quayCanopy, ...(leaves.trees.length ? fenceTrees() : [])].filter(
       (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
     ),
   )
