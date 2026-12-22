@@ -498,7 +498,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · be
 
 1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
 2. The bowl of flowers in the middle has moved left against a pier
-3. The edges of the pavilion's piers have a saw-toothed, beaded fringe
+3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
 4. The insides of the arches are flat beige; the photograph's are reddish stone
 5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
 6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
@@ -1930,7 +1930,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 
 layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
 
-1. The edges of the pavilion's piers are ribbed like stacked slats, new in this version and not in the photograph
+1. The toothed edges of the pavilion's piers are fat rolls that read as stacked slats; A45505 shows them fine and sharp
 2. The girl on the large arch is cleaner and stiffer than the photograph's, and her head turns the other way
 3. The figure on the post is pale soap sitting upright; the photograph's is dark and leans forward with a bowed head
 4. The ENTRÉE sign is missing and the broad steps are mostly lost
