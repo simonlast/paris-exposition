@@ -263,17 +263,18 @@ const FRONT: [string, number, number][] = [
   ['mother', 3.3, 0.153],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
-// the low openings, where A47136S shows about three robed heads in each.
+// the low openings, where A47136S shows about two robed heads and
+// a wreath (belgianCrown.ts) in each.
 const SIDE: [string, number, number, number?][] = [
   ['mantle', 2.08, 0.32, 1.08],
   ['walkers', 4.6, 0.32, 1.06],
   ['mantle', 5.85, 0.32, 1.06],
-  ['greeting', 7.4, 0.32],
+  ['beckoning', 7.4, 0.32],
   ['old-woman', 9.4, 0.32],
   ['mother', 12.15, 0.32],
-  ['old-woman', 1.75, -0.7, 0.45],
-  ['mother', 2.45, -0.7, 0.42],
-  ['labourer', 4.6, -0.7, 0.42],
+  ['old-woman', 1.5, -0.7, 0.45],
+  ['mother', 2.04, -0.7, 0.42],
+  ['labourer', 4.9, -0.7, 0.42],
   ['old-woman', 5.6, -0.7, 0.45],
   ['mother', 6.5, -0.7, 0.42],
   ['leaning', 7.5, -0.7, 0.4],

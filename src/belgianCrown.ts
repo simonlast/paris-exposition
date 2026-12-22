@@ -118,6 +118,32 @@ function sideWall() {
   block(-0.06, deep + 0.06, 13.12, 13.2, 0.68, -0.1, cap)
 }
 
+// A thick ring of laurel, 58 cm across. In A47136S one leans in each of the first
+// two low openings, a bright ring about ten pixels wide. Its leaves are inferred.
+const wreath = () => {
+  const around = 260,
+    about = 18,
+    ring = 0.215
+  const g = new T.PlaneGeometry(1, 1, around, about)
+  const at = g.attributes.position
+  for (let i = 0; i < at.count; i++) {
+    const u = at.getX(i) + 0.5,
+      a = u * 2 * Math.PI,
+      b = (at.getY(i) + 0.5) * 2 * Math.PI
+    // Five rows of pointed leaves climb from the foot to the top on both sides.
+    const climb = Math.abs(((u + 0.75) % 1) - 0.5) * 2
+    const row = (b / (2 * Math.PI)) * 5,
+      p = (((climb * 15 + (Math.floor(row) % 2) / 2) % 1) + 1) % 1
+    const across = Math.abs((row % 1) - 0.5) * 2
+    const leaf = Math.max(0, 1 - across / (0.12 + 0.95 * Math.sin(Math.PI * Math.min(1, (1 - p) ** 0.8))))
+    const r = 0.058 + 0.026 * Math.sqrt(leaf) * (1 - 0.5 * p) + 0.004 * Math.max(0, 1 - across * 6)
+    const out = ring + r * Math.cos(b)
+    at.setXYZ(i, out * Math.cos(a), out * Math.sin(a) + 0.29, r * Math.sin(b))
+  }
+  g.computeVertexNormals()
+  return g
+}
+
 // Recessed upper stages, each with its own slab, and the low drum with its garland.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
@@ -272,6 +298,7 @@ export function belgianCrown() {
     group(s * half, 0, front, s * -90, () => {
       // The bays repeat in reverse, so the wall can start from either end.
       group(s < 0 ? -deep : 0, 0, 0, 0, sideWall)
+      for (const x of [2.6, 4.22]) relief('belgian-wreath', wreath, s * x, 9.99, -0.16, 1, 1, 1, face)
     })
   block(-half, half, 13.12, 13.2, front - 0.1, back, cap)
   crown()
