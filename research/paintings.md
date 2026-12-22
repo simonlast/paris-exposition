@@ -57,3 +57,29 @@ What was restored:
 - The upper left of the first panel stands behind a chestnut in both photographs. It is filled with palm fibre from the same panel and kept soft. A figure may have stood in its lower part. None was invented.
 - Two corners behind leaves in the second and third panels continue the sail and the sea beside them.
 - Nine spots of mould on the plate were cleared.
+
+## The nine paintings of the Cour des Métiers
+
+`tools/metiers.py` with `tools/metiers.json`. All plates are by Léon, CC0, 2000 × 1484. They are the full scans behind the `museum` links in `research/sources/albert-kahn.json`.
+
+| Painting | Plates | Finest detail on the wall |
+|---|---|---|
+| Les Sports, Marret | A47126S to A47128S, straight on | 4 mm |
+| L’Architecture, Marret | A47129S to A47131S, straight on | 4 mm |
+| Les Jardins, Guillonnet | A47165S to A47167S, straight on | 4 mm |
+| La Parure, Guillonnet | A47168S, A47169S, straight on | 4 mm |
+| Les Transports, Marret | A47170 from the side, A47172, A47124XS, A73775XS | 5 mm |
+| L’Enseignement, Rapin | A47171, A46175S, A46176S from the side, A46168S, A46169S, A46173S, A46174S | 4 mm |
+| Le Théâtre, Guillonnet | A47123S, A47125S, A47173, A47174, A46170S, A46177S, A46178S, distant | 12 mm |
+| La Rue, Marret | A47124XS, A73775XS, A47172, distant | 11 mm |
+| Le Mobilier, Rapin | A46166S to A46172S, A46177S, A46178S, distant | 14 mm |
+
+The official report gives L’Architecture to Rapin. The canvas in A47131S is signed H. Marret, and the signature decides it here. L’Enseignement is signed Henri Rapin.
+
+**Order on the walls**, read from the views that show a corner (A47174, A46166S, A46178S). East, from the left: L’Enseignement, L’Architecture, Le Mobilier. South: Le Théâtre, La Parure, Les Jardins. West: Les Transports, Les Sports, La Rue.
+
+**Light.** The same patterned border runs round every panel, so its brightness gives the light at every edge. That is spread inward and divided out. A plate then differs from its neighbours only by a colour matrix, fitted to the shared picture.
+
+**Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
+
+**Restored.** One side of the border on five panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.

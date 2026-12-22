@@ -224,9 +224,9 @@ def grade(a, spec):
     light = np.sort(lum)[int(len(lum) * 0.99)]
     black = s[lum <= dark].mean(0)
     white = s[(lum >= light)].mean(0)
-    # Shadow paint is never quite black, and whites here lean to cream.
+    # Shadow paint is never quite black. The whites match the plaster below them.
     q = (a - black) / (white - black)
-    q = q * (np.float32([0.8, 0.77, 0.7]) - 0.022) + 0.022
+    q = q * (np.float32([0.8, 0.785, 0.745]) - 0.022) + 0.022
     return screen(np.maximum(q, 0.004))
 
 
