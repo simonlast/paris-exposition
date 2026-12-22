@@ -1,5 +1,5 @@
 import layers from './layers.json' with { type: 'json' }
-import { chart } from './layout.ts'
+import { chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
 // stone-to-stone variation. The plates supply the overall tone.
@@ -27,6 +27,7 @@ vec3 zoneAt(vec2 p){
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
   return vec3(z.xy*2.-${chart.range.toFixed(1)},z.z);
 }
+${footwayGLSL}
 `
 
 // Hex tiling after Heitz and Neyret 2018 and Mikkelsen 2022. Three rotated

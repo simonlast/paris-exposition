@@ -1,0 +1,514 @@
+{
+ "asphalt_04": {
+  "type": "material",
+  "title": "Asphalt 04",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/asphalt_04",
+  "licence": "CC0 1.0",
+  "shows": "Earlier road surface, kept for older releases.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "bridge/asphalt_04-Diffuse.jpg",
+   "bridge/asphalt_04-arm.jpg",
+   "bridge/asphalt_04-nor_gl.jpg"
+  ]
+ },
+ "asphalt_pit_lane": {
+  "type": "material",
+  "title": "Asphalt Pit Lane",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/asphalt_pit_lane",
+  "licence": "CC0 1.0",
+  "shows": "Scanned surface used for the grain of the roads and paths. Its layout follows the plan and photographs.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "bark_brown_02": {
+  "type": "material",
+  "title": "Bark Brown 02",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/bark_brown_02",
+  "licence": "CC0 1.0",
+  "shows": "Earlier bark.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "bridge/bark.ktx2"
+  ]
+ },
+ "bark_platanus": {
+  "type": "material",
+  "title": "Bark Platanus",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/bark_platanus",
+  "licence": "CC0 1.0",
+  "shows": "Bark of the avenue trees, greyed.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/bark.webp",
+   "plants/bark-slope.webp"
+  ]
+ },
+ "beige_wall_002": {
+  "type": "material",
+  "title": "Beige Wall 002",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/beige_wall_002",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the pavilion walls.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/facade.webp",
+   "bridge/facade-relief.webp"
+  ]
+ },
+ "cobblestone_pavement": {
+  "type": "material",
+  "title": "Cobblestone Pavement",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/cobblestone_pavement",
+  "licence": "CC0 1.0",
+  "shows": "Scanned surface used for the grain of the roads and paths. Its layout follows the plan and photographs.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "concrete_floor_worn_001": {
+  "type": "material",
+  "title": "Concrete Floor Worn 001",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "licence": "CC0 1.0",
+  "shows": "Earlier paving surface, kept for older releases.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "bridge/concrete_floor_worn_001-Diffuse.jpg",
+   "bridge/concrete_floor_worn_001-arm.jpg",
+   "bridge/concrete_floor_worn_001-nor_gl.jpg"
+  ]
+ },
+ "Concrete034": {
+  "type": "material",
+  "title": "Concrete 034",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Concrete034",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the pavilion walls, roofs and timber.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/facade.webp",
+   "bridge/facade-relief.webp"
+  ]
+ },
+ "FlowerSet001": {
+  "type": "material",
+  "title": "FlowerSet 001",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=FlowerSet001",
+  "licence": "CC0 1.0",
+  "shows": "Marguerites. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "Foliage001": {
+  "type": "material",
+  "title": "Foliage001",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Foliage001",
+  "licence": "CC0 1.0",
+  "shows": "Grass blades. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp",
+   "plants/turf.webp"
+  ]
+ },
+ "Grass004": {
+  "type": "material",
+  "title": "Grass004",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Grass004",
+  "licence": "CC0 1.0",
+  "shows": "Turf. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/turf.webp"
+  ]
+ },
+ "gravel_embedded_concrete": {
+  "type": "material",
+  "title": "Gravel Embedded Concrete",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/gravel_embedded_concrete",
+  "licence": "CC0 1.0",
+  "shows": "Scanned surface used for the grain of the roads and paths. Its layout follows the plan and photographs.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "gravel_floor_02": {
+  "type": "material",
+  "title": "Gravel Floor 02",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/gravel_floor_02",
+  "licence": "CC0 1.0",
+  "shows": "Scanned surface used for the grain of the roads and paths. Its layout follows the plan and photographs.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "gravel_ground_01": {
+  "type": "material",
+  "title": "Gravel Ground 01",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/gravel_ground_01",
+  "licence": "CC0 1.0",
+  "shows": "Scanned surface used for the grain of the roads and paths. Its layout follows the plan and photographs.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "kloofendal_overcast_puresky": {
+  "type": "material",
+  "title": "Kloofendal Overcast",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+  "licence": "CC0 1.0",
+  "shows": "Overcast sky and its light.",
+  "supports": [
+   "sky"
+  ],
+  "files": [
+   "bridge/skies.jpg"
+  ]
+ },
+ "LeafSet002": {
+  "type": "material",
+  "title": "LeafSet 002",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet002",
+  "licence": "CC0 1.0",
+  "shows": "Box. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "LeafSet014": {
+  "type": "material",
+  "title": "LeafSet 014",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet014",
+  "licence": "CC0 1.0",
+  "shows": "Horse chestnut leaflets. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/trees.webp",
+   "plants/trees-slope.webp"
+  ]
+ },
+ "LeafSet019": {
+  "type": "material",
+  "title": "LeafSet 019",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet019",
+  "licence": "CC0 1.0",
+  "shows": "Yew, from a thuja scan. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "LeafSet022": {
+  "type": "material",
+  "title": "LeafSet 022",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet022",
+  "licence": "CC0 1.0",
+  "shows": "Laurel. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "LeafSet024": {
+  "type": "material",
+  "title": "LeafSet 024",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet024",
+  "licence": "CC0 1.0",
+  "shows": "Elm leaves. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/trees.webp",
+   "plants/trees-slope.webp",
+   "bridge/foliage.png",
+   "src/sprays.png"
+  ]
+ },
+ "LeafSet025": {
+  "type": "material",
+  "title": "LeafSet 025",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet025",
+  "licence": "CC0 1.0",
+  "shows": "Geranium leaves. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "LeafSet029": {
+  "type": "material",
+  "title": "LeafSet 029",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=LeafSet029",
+  "licence": "CC0 1.0",
+  "shows": "Ivy. The species are a reading of the photographs.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "Marble006": {
+  "type": "material",
+  "title": "Marble 006",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Marble006",
+  "licence": "CC0 1.0",
+  "shows": "Veining of the dark plinths. The stone itself is not identified in a photograph.",
+  "supports": [
+   "surfaces",
+   "61"
+  ],
+  "files": [
+   "bridge/Marble006.jpg",
+   "bridge/Marble006-roughness.jpg"
+  ]
+ },
+ "Metal032": {
+  "type": "material",
+  "title": "Metal 032",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Metal032",
+  "licence": "CC0 1.0",
+  "shows": "Varies the polish of metal.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/Metal032.jpg"
+  ]
+ },
+ "Metal038": {
+  "type": "material",
+  "title": "Metal 038",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Metal038",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the pavilion walls, roofs and timber.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/facade.webp",
+   "bridge/facade-relief.webp"
+  ]
+ },
+ "periwinkle_plant": {
+  "type": "material",
+  "title": "Periwinkle Plant",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/periwinkle_plant",
+  "licence": "CC0 1.0",
+  "shows": "Geranium petals, tinted.",
+  "supports": [
+   "planting"
+  ],
+  "files": [
+   "plants/garden.webp",
+   "plants/garden-slope.webp"
+  ]
+ },
+ "Plaster002": {
+  "type": "material",
+  "title": "Plaster 002",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Plaster002",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the pavilion walls, roofs and timber.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/facade.webp",
+   "bridge/facade-relief.webp"
+  ]
+ },
+ "rosewood_veneer_02": {
+  "type": "material",
+  "title": "Rosewood Veneer 02",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/rosewood_veneer_02",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the shop cabinets.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/rosewood.webp"
+  ]
+ },
+ "sunflowers_puresky": {
+  "type": "material",
+  "title": "Sunflowers Pure Sky",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/sunflowers_puresky",
+  "licence": "CC0 1.0",
+  "shows": "Clear summer sky and its light.",
+  "supports": [
+   "sky"
+  ],
+  "files": [
+   "bridge/skies.jpg"
+  ]
+ },
+ "SurfaceImperfections001": {
+  "type": "material",
+  "title": "Surface Imperfections 001",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=SurfaceImperfections001",
+  "licence": "CC0 1.0",
+  "shows": "Varies the polish of glass and brass.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/SurfaceImperfections001.jpg"
+  ]
+ },
+ "white_plaster_02": {
+  "type": "material",
+  "title": "White Plaster 02",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/white_plaster_02",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the staff and stucco.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/stucco-Diffuse.jpg",
+   "bridge/stucco-arm.jpg",
+   "bridge/stucco-nor_gl.jpg"
+  ]
+ },
+ "Wood060": {
+  "type": "material",
+  "title": "Wood 060",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Wood060",
+  "licence": "CC0 1.0",
+  "shows": "Grain of the pavilion walls, roofs and timber.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/facade.webp",
+   "bridge/facade-relief.webp"
+  ]
+ }
+}

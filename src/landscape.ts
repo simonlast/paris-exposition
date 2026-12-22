@@ -8,6 +8,7 @@ import { cone, flowerBed } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
@@ -492,8 +493,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   }
   backdrop(scene, leaves)
   concorde()
+  forecourtGarden()
   // The measured rows replace the estimated trees that stood among them.
-  const cours = coursTrees()
+  const cours = [...coursTrees(), ...forecourtTrees()]
   const kept = trees.concat(quayRoadTrees).filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   // The ten individual garden trees beside the visitor paths carry
