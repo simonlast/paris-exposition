@@ -12,6 +12,7 @@ import { build, createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
 import { randomInt } from 'node:crypto'
+import { createServer as createHttpServer } from 'node:http'
 import {
   cpSync,
   existsSync,
@@ -582,24 +583,25 @@ async function looks() {
     existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {},
   )
   const context = await browser.newContext()
-  await context.route('http://proof.local/**', (r) => {
-    const name = new URL(r.request().url()).pathname.slice(1)
-    if (!name)
-      return r.fulfill({
-        contentType: 'text/html',
-        body: '<script type="module" src="/judge.js"></script>',
-      })
-    const mine = name.endsWith('.js') ? join(root, 'tools/proof', name) : join(out, name)
-    return r.fulfill({
-      contentType: name.endsWith('.js') ? 'text/javascript' : 'image/png',
-      body: readFileSync(mine),
-    })
+  const shelf = createHttpServer((request, response) => {
+    const name = new URL(request.url, 'http://shelf').pathname.slice(1)
+    if (/\.\.|\/\//.test(name)) return response.writeHead(404).end()
+    if (!name) {
+      response.writeHead(200, { 'content-type': 'text/html' })
+      return response.end('<script type="module" src="/judge.js"></script>')
+    }
+    const script = name.endsWith('.js')
+    const file = script ? join(root, 'tools/proof', name) : join(out, name)
+    if (!existsSync(file)) return response.writeHead(404).end()
+    response.writeHead(200, { 'content-type': script ? 'text/javascript' : 'image/png' })
+    response.end(readFileSync(file))
   })
+  await new Promise((done) => shelf.listen(0, '127.0.0.1', done))
   const helpers = await Promise.all(
     [0, 1, 2].map(async () => {
       const page = await context.newPage()
       page.setDefaultTimeout(1200000)
-      await page.goto('http://proof.local/')
+      await page.goto(`http://127.0.0.1:${shelf.address().port}/`)
       await page.waitForFunction(() => window.cut)
       return page
     }),
@@ -648,7 +650,12 @@ async function looks() {
   }
   await Promise.all(
     helpers.map(async (page) => {
-      while (jobs.length) await jobs.shift()(page)
+      while (jobs.length) {
+        await jobs.shift()(page)
+        // Lets go of the pictures. They are large, and the browser keeps them.
+        await page.reload()
+        await page.waitForFunction(() => window.cut)
+      }
     }),
   )
   const order = [
@@ -681,6 +688,7 @@ async function looks() {
   }
   writeFileSync(join(out, 'blind-key.json'), JSON.stringify(key, null, 1))
   await browser.close()
+  shelf.close()
   const f = (n) => n.toFixed(3)
   write(
     `## Looks: ${sides.old.name} against ${sides.new.name}`,
