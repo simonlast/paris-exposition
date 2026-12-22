@@ -293,7 +293,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
-export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) => distantCrown(trees[form], form)
+export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
+  distantCrown(trees[form], form)
 
 export function grove(
   scene: T.Scene,
