@@ -544,6 +544,19 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beau
 4. Roof is bleached and its dark bands have faded
 5. Lamp post at the right edge is not in the plate
 
+**esplanade 6f66714b, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Plaster and steps are smooth and one-tone with evenly rounded edges
+2. Roof yellow is blotchy and stronger than the plate; ridge knobs float like beads, the plate has a close crest
+3. Bay glass is near black with weak reflections; posts are greyer than the plate
+4. The corner bay window at the left is still missing
+5. The two masses at the right are drooping conifers in visible tiers; the plate reads as leafy climbers
+6. Evergreen cone is smooth and dark; too few pale leaves in the bed, hedge like a comb
+7. Gable at the right is painted blue; the plate shows it pale and blank
+8. Pale shrub in front of the door is missing; woven sign too yellow and tidy
+
 **Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
 ## A45520S
