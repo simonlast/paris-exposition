@@ -77,6 +77,7 @@ const cheek = gusset()
 // Dimensions are estimates in metres. Keep fittings on the stiles and
 // move them with the window if the corresponding opening is re-surveyed.
 const fittings = {
+  linaNear: { cover: loose, top: 3.874, reach: 1.57, drop: 1.385, pivot: 2.183, linen: 0xfff6e3 },
   linaFar: { cover: screened, top: 3.948, reach: 1.695, drop: 1.565, pivot: 2.32, linen: 0xfff6e3 },
   railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xf9e2b7 },
   railFar: { cover: loose, top: 3.705, reach: 1.63, drop: 1.262, pivot: 2.286, linen: 0xefcc90 },
