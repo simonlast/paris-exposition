@@ -313,8 +313,7 @@ Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphic
 On the hosted Mac the longest part of loading is neither building nor downloading. The driver builds one pipeline for every pairing of a shader program with a target's pixel layout, and it does so at the first draw, one after another. `node tools/shaderCost.mjs --gpu` measured 46 ms for each large program there. Leaving out shadows, reflections, bounced light or haze barely changed that, so the number of programs matters more than their contents. Every new variant of a material costs load time.
 
 - Give any target that draws the city the shared layout in [viewTarget.ts](src/renderer/viewTarget.ts), so that it reuses the pipelines of the main view.
-- [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first. It also draws the bridge and shops once into a few pixels while the workers are busy, so that their pipelines are ready before the first view.
-- That early draw needs every material in its final form. A new pass that changes all materials, as air and distant shadows do, belongs in `dress()` in [world.ts](src/world.ts). Otherwise the early work is thrown away and loading gets slower without a warning.
+- [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first. Drawing the bridge and shops early into a few pixels, to build their pipelines while the workers are busy, was tried and dropped. On the hosted Mac's three cores it slowed the workers by more than it saved.
 
 ### Profiling the first build
 

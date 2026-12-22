@@ -27,7 +27,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
-import { finishReady, prepareSurfaces, warmPipelines } from './renderer/prepare.ts'
+import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -122,29 +122,12 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  const { update: updateShadow, drawSite, bind: bindShadow } = streetShadows(scene, sun)
-  // The last word on every material: air, daylight and distant shadows.
-  const dress = () => {
-    air.bind(scene, shelter, bounce)
-    bindShadow()
-  }
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, reflectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
-  // The graphics card would otherwise idle until the city stands.
-  let stopWarming: (() => void) | undefined
-  if (opening) {
-    probe?.begin('early shaders')
-    // Their shadow maps are empty until the first view, but must exist.
-    for (const { target } of [passageSun, detailSun]) renderer.initRenderTarget(target)
-    renderer.setRenderTarget(mirror)
-    stopWarming = warmPipelines(renderer, scene, camera, opening, dress)
-    renderer.setRenderTarget(null)
-    probe?.end()
-  }
   probe?.begin('workshop wait')
   await workshop
   probe?.end()
@@ -153,6 +136,7 @@ export async function world(
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
+  air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
@@ -164,8 +148,7 @@ export async function world(
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  stopWarming?.()
-  dress()
+  const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.

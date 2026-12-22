@@ -262,9 +262,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof sit
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const focus = new T.Vector3()
   const site = siteSun(sun)
-  // Call again once more of the scene is built and its materials are complete.
-  const bind = () => bindFade(scene, focus, site)
-  bind()
+  bindFade(scene, focus, site)
   const right = new T.Vector3(),
     up = new T.Vector3(),
     direction = new T.Vector3()
@@ -349,5 +347,5 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       new T.Vector3().subVectors(sun.position, target.position).normalize(),
       camera.layers,
     )
-  return { update, drawSite, bind }
+  return { update, drawSite }
 }
