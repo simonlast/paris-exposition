@@ -31,13 +31,13 @@ Choose **Scorecard** on the quay comparison to inspect the eleven projected land
 
 ## Explore
 
-The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise into the air and on to the map, which is the scene itself from 620 m. Scroll down to land. Click anywhere from the air, or on the small overhead picture, to fly there. Pinch does the same as the wheel. On the map, drag to pan. Space rises or lands, E and Q change height, M toggles the map, H hides the interface and Home returns to the gate.
+The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise straight into the air, up to 620 m, where the whole site is in view. Scroll down to land. Click anywhere from the air to fly there. Pinch does the same as the wheel. On the map, drag to pan. Space rises or lands, E and Q change height, M toggles the map, H hides the interface and Home returns to the gate.
 
-A glowing point marks where a period photographer stood. Click or tap it to compare the photograph with the scene. Scroll, pinch or click to enlarge both sides together, use the arrows for the next photograph, and choose **Step inside** to continue from the same spot. Escape or the cross returns to where you were.
+A glowing point marks where a period photographer stood. Click or tap it to compare the photograph with the scene. Scroll, pinch or click to enlarge both sides together, use the arrows for the next photograph, and choose **Go here** to continue from the same spot. Escape or the cross returns to where you were.
 
 The address always holds the current view, including an open comparison and its enlargement. Copy it to share. Links from earlier versions still open.
 
-The archive shows every photograph we may display, as one continuous page. Each opens with its maker, date, holder and licence. The list is built from the catalogue in [research/sources](research/sources/README.md), which also holds the link-only sources. Run `npm run overhead` to redraw the small overhead picture after changes that show from above.
+The archive shows every photograph we may display, as one continuous page. Each opens with its maker, date, holder and licence. The list is built from the catalogue in [research/sources](research/sources/README.md), which also holds the link-only sources.
 
 [Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
 
