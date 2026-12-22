@@ -10,7 +10,7 @@ Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the 
 - The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
 - Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.
 - The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
-- The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
+- The ring of piers at the Concorde gate is centred on (338, -147.1), with a radius of 15.4 m. Plan VI and the slanted air photograph A-144_0025 agree on it within 0.4 m. `gateRing` and `gateEntrance` keep the sizes first fitted, and `gateGrowth` enlarges both. The photo cameras grew with it about the middle, so their eyes now stand 2.1 and 2.3 m above the ground of the ring: the square probably lay a little higher.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).

@@ -344,7 +344,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
 // `straighten` in tools/parisCity.py lays the stones on the same line.
-const concordeKerb = 19.3
+const concordeKerb = 22.5
 export const concordeGLSL = `
 float concorde(vec2 p){
   vec2 q=p-vec2(338.,-147.1);
