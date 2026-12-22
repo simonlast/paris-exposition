@@ -20024,5 +20024,64 @@
    }
   ],
   "pictures": []
+ },
+ "A45645S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone",
+     "The columns, window surrounds and moulding are dark taupe and brown, so the front reads as stripes; the photograph's are pale, close to the wall",
+     "The bay trees are near-perfect balls of confetti and the hedge separate mounds; the photograph has uneven domes with ragged undersides and an upright, bushy hedge",
+     "The lions are melted black wax without eyes, paws or cut manes",
+     "A heavy leafy branch that frames tower and gallery at the upper right is missing",
+     "The screens of the gallery are small, dark blue, stepped frames; the photograph's are large pale lattices with scalloped tops",
+     "No climbers grow between the columns of the loggia, no plants stand in the openings of the tower, and the dark carved figure between the left trees is missing"
+    ],
+    "holds": "The front, loggia, tower, gallery, clipped trees and hedge are all in the photograph's arrangement",
+    "close": [
+     {
+      "name": "01 leaded windows",
+      "real": false,
+      "true": false,
+      "worst": "white wires on black"
+     },
+     {
+      "name": "02 lions and columns",
+      "real": false,
+      "true": false,
+      "worst": "black wax lions"
+     },
+     {
+      "name": "03 bay trees and hedge",
+      "real": false,
+      "true": false,
+      "worst": "balls of confetti"
+     },
+     {
+      "name": "04 tower and gallery",
+      "real": false,
+      "true": false,
+      "worst": "dark stepped screens"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

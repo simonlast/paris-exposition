@@ -1183,6 +1183,36 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The near tree is a thick, pale, forking trunk with bare limbs and drooping clumps; the photograph has a slim dark trunk under a dense roof of broad chestnut leaves
 
+## A45645S
+
+**The Spanish pavilion from the garden** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45645S.webp" width="300" alt="Photograph A45645S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone
+2. The columns, window surrounds and moulding are dark taupe and brown, so the front reads as stripes; the photograph's are pale, close to the wall
+3. The bay trees are near-perfect balls of confetti and the hedge separate mounds; the photograph has uneven domes with ragged undersides and an upright, bushy hedge
+4. The lions are melted black wax without eyes, paws or cut manes
+5. A heavy leafy branch that frames tower and gallery at the upper right is missing
+6. The screens of the gallery are small, dark blue, stepped frames; the photograph's are large pale lattices with scalloped tops
+7. No climbers grow between the columns of the loggia, no plants stand in the openings of the tower, and the dark carved figure between the left trees is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 leaded windows | fail | fail | white wires on black |
+| 02 lions and columns | fail | fail | black wax lions |
+| 03 bay trees and hedge | fail | fail | balls of confetti |
+| 04 tower and gallery | fail | fail | dark stepped screens |
+
+**Next:** The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
