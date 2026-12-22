@@ -9,6 +9,7 @@ import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
+import { ballRadius, seedlings } from '../src/bedding.ts'
 
 const invalides = cameraAt('A73764X')
 function project(p) {
@@ -256,6 +257,7 @@ test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', (
 test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed stair screens', () => {
   const p = places.find((p) => p.kind === 'boat' && p.x > -70)
   const meshes = []
+  const before = seedlings().length
   group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush({ add: (item) => meshes.push(item) }, null)
   // Derive a common stair frame from a rendered tread.
@@ -304,46 +306,20 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     .filter(({ size }) => Math.abs(size.y - 0.25) < 0.001 && Math.abs(size.z - 0.235) < 0.001)
     .map(bounds)
   assert.equal(pots.length, 4 * stairs.length)
-  // Each clipped topiary must reach its tub despite the variation in
-  // profile, phase and height. Use vertices rather than enclosing spheres.
-  const crowns = meshes.find((o) => o.geometry.name === 'Poiret topiary' && o.count === pots.length)
-  const crown = crowns.geometry.attributes.position
-  // First two rings are the square leader. Every cut spray should meet
-  // that wood at the centre of its lower edge and flex only at the tip.
-  const { bend, uv } = crowns.geometry.attributes
-  assert.equal(crowns.geometry.index.count, 80 * 3)
-  assert.equal(crown.count, 10 + 36 * 4)
-  const point = (i) => new T.Vector3().fromBufferAttribute(crown, i)
-  for (let i = 10; i < crown.count; i += 4) {
-    const root = point(i).lerp(point(i + 1), 0.5)
-    assert.ok(Math.hypot(root.x, root.z) < 0.001 && root.y > point(0).y && root.y < point(5).y)
-    const tip = point(i + 2).lerp(point(i + 3), 0.5)
-    // Centre the atlas stem at its actual join and avoid stretched strips.
-    assert.ok(Math.abs((((uv.getX(i) + uv.getX(i + 1)) * 0.5) % 0.5) - 0.2515) < 0.00002)
-    assert.ok(
-      root.distanceTo(tip) <= point(i).distanceTo(point(i + 1)) + point(i + 2).distanceTo(point(i + 3)),
-    )
-    for (const j of [i, i + 1]) {
-      assert.equal(bend.getW(j), 0)
-      assert.ok(bend.getW(j + 2) > 0 && bend.getW(j + 2) < 0.03)
-      assert.ok(uv.getY(j) > 0.5 && uv.getY(j + 2) > 0.98)
-    }
-  }
+  // Every clipped ball sits in its own tub and rests on its rim.
+  const balls = seedlings()
+    .slice(before)
+    .filter((o) => o.species === 'ball')
+    .flatMap((o) => o.plants)
   const planted = new Set()
-  for (let i = 0; i < crowns.count; i++) {
-    const m = new T.Matrix4()
-    crowns.getMatrixAt(i, m)
-    m.premultiply(local)
-    const p = new T.Vector3()
-    let soil
-    for (let j = 0; j < 4; j++) {
-      p.fromBufferAttribute(crown, j).applyMatrix4(m)
-      soil ??= pots.find((b) => b.containsPoint(p))
-      assert.ok(soil?.containsPoint(p), 'stem base outside tub')
-    }
-    assert.ok(soil && !planted.has(soil), 'detached or doubled clipped shrub')
-    planted.add(soil)
+  for (const { x, y, z, size } of balls) {
+    const middle = new T.Vector3(x, y, z).applyMatrix4(local)
+    const tub = pots.find((b) => b.containsPoint(middle.clone().setY(b.max.y)))
+    assert.ok(tub && !planted.has(tub), 'detached or doubled clipped ball')
+    assert.ok(Math.abs(middle.y - ballRadius * size - tub.max.y) < 0.03, 'ball off the rim of its tub')
+    planted.add(tub)
   }
+  assert.equal(planted.size, pots.length)
   const supports = boxes.filter(({ size }) => size.z > 2.55 && size.z < 2.6 && size.y > 0.01).map(bounds)
   for (const tread of stairs) {
     const under = supports.filter(

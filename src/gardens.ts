@@ -2,7 +2,7 @@ import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
-import { grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
+import { ballRadius, grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -438,6 +438,12 @@ export function globe(x: number, z: number, w: number, h: number, y: number, sha
       }
     }),
   )
+}
+
+// A small ball of box on a pot. y is the underside. A45420S.
+export function ball(x: number, z: number, y: number, size = 1) {
+  const turn = 6.3 * dice(x, z)()
+  grow('ball', [{ x, y: y + ballRadius * size, z, size, height: size, turn, shade: 0.15 }])
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
