@@ -1,5 +1,6 @@
 // Rank every photo comparison by how closely the scene repeats its outlines.
-// node tools/matchScore.mjs [ID …] [--shard=0/2] [--out=.test/match-scores]
+// node tools/matchScore.mjs [ID …] [--shard=0/2] [--out=.test/match-scores] [--size=600]
+// --size is the long side of the saved pictures. A critique wants 1400.
 // CHROME sets the browser's path if Playwright's own build is missing.
 //
 // Both pictures are reduced to edge directions on a 20 by 14 grid. Each cell
@@ -20,6 +21,7 @@ const option = (name, fallback) =>
   args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3) ?? fallback
 const [shard, shards] = option('shard', '0/1').split('/').map(Number)
 const out = option('out', '.test/match-scores')
+const size = Number(option('size', 600))
 const ids = args.filter((a) => !a.startsWith('--'))
 const views = comparisonViews
   .filter((m) => !ids.length || ids.includes(m.id))
@@ -36,7 +38,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
-const page = await browser.newPage({ viewport: { width: 700, height: 700 } })
+const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
 page.setDefaultTimeout(300000)
 page.on('pageerror', (e) => console.error(e.message))
 const url = server.resolvedUrls.local[0] + 'match-score.html'
@@ -44,9 +46,9 @@ await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
 await page.goto(url)
-await page.evaluate(async () => {
+await page.evaluate(async (long) => {
   const canvas = document.querySelector('#view')
-  canvas.style.width = canvas.style.height = '600px'
+  canvas.style.width = canvas.style.height = long + 'px'
   const draw = await (await import('/src/world.ts')).world(canvas)
   const columns = 20,
     rows = 14,
@@ -134,8 +136,8 @@ await page.evaluate(async () => {
     return sum / weight
   }
   window.render = (m) => {
-    canvas.style.width = Math.round(m.aspect > 1 ? 600 : 600 * m.aspect) + 'px'
-    canvas.style.height = Math.round(m.aspect > 1 ? 600 / m.aspect : 600) + 'px'
+    canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
+    canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
     // The second frame has the reflections and shadows of this station.
     draw(m, 0, m)
     draw(m, 0, m)
@@ -157,7 +159,7 @@ await page.evaluate(async () => {
     const chance = others.reduce((s, v) => s + v, 0) / others.length
     return Math.round((100 * (own - chance)) / (1 - chance))
   }
-})
+}, size)
 const base = server.resolvedUrls.local[0]
 for (const m of comparisonViews)
   await page.evaluate(([id, path]) => window.load(id, path), [m.id, base + photoPath(m).slice(2)])

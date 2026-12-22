@@ -1,0 +1,74 @@
+{
+  "name": "Statues and carvings",
+  "measured": true,
+  "pieces": [
+    {
+      "id": "mother-and-child",
+      "name": "Mother and child, Lambert garden",
+      "photo": "A45593S",
+      "size": [
+        280,
+        900
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Modelled by hand from simple volumes",
+          "shape": 0.31,
+          "detail": 0.19,
+          "crisp": 0.65,
+          "result": "beaten",
+          "why": "A stand-in. Wrong pose, wrong proportions and no face."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "TRELLIS.2 from two averaged plates",
+          "shape": 0.7,
+          "detail": 0.25,
+          "crisp": 0.57,
+          "result": "best",
+          "why": "The pose, the bobbed hair and the climbing child follow the plate. Still too soft: outlines are rounded off, and the child melts into her leg.",
+          "lost": [
+            "crisp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acropole",
+      "name": "Carving over L’Acropole",
+      "photo": "A47195",
+      "size": [
+        816,
+        496
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Traced by hand as a chart of heights",
+          "shape": 0.62,
+          "detail": 0.36,
+          "crisp": 1.03,
+          "result": "beaten",
+          "why": "Crisp, but the drawing is wrong and the two halves mirror each other. The real ones differ."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Height solved from the shading of the plate",
+          "shape": 0.88,
+          "detail": 0.66,
+          "crisp": 0.74,
+          "result": "best",
+          "why": "The drawing now follows the plate line by line. The edges look sanded down, which the crisp number shows.",
+          "lost": [
+            "crisp"
+          ]
+        }
+      ]
+    }
+  ]
+}

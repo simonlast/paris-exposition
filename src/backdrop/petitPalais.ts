@@ -66,7 +66,7 @@ export function wall(
   b: Ring,
   y1: number,
   color: number,
-  finish = Finish.stone,
+  finish: Finish | ((x: number, z: number) => Finish) = Finish.stone,
 ) {
   const n = a.x.length
   let u = 0
@@ -78,7 +78,7 @@ export function wall(
       [b.x[i], y1, b.z[i]],
       [b.x[j], y1, b.z[j]],
       color,
-      finish,
+      typeof finish === 'number' ? finish : finish((a.x[i] + a.x[j]) / 2, (a.z[i] + a.z[j]) / 2),
       u,
       y0,
     )
@@ -140,14 +140,14 @@ function ridge(
         ]
       }
       const [a, b] = s > 0 ? [i - 1, i] : [i, i - 1]
-      m.quad(low(b), low(a), top(a), top(b), color, finish)
+      m.quad(low(a), low(b), top(b), top(a), color, finish)
       if (i === 1 && s > 0) {
         const other: [number, number, number] = [line[0][0] - side[0][0], y, line[0][1] - side[0][1]]
-        m.quad(low(0), other, top(0), top(0), color, finish)
+        m.quad(other, low(0), top(0), top(0), color, finish)
       }
       if (i === n - 1 && s > 0) {
         const other: [number, number, number] = [line[i][0] - side[i][0], y, line[i][1] - side[i][1]]
-        m.quad(other, low(i), top(i), top(i), color, finish)
+        m.quad(low(i), other, top(i), top(i), color, finish)
       }
     }
 }
@@ -185,15 +185,19 @@ function cap(
 
 export function petitPalais(m: Mass) {
   // `inset` works on outlines that run the way of the surveyed houses.
-  const outer = ring(outline)
-  const inwards = inset(outer, () => 1)
-  const sign = Math.abs(inwards.x[13]) < Math.abs(outer.x[13]) ? 1 : -1
-  const step = (by: number) => inset(outer, () => sign * by)
-  const plan = sign > 0 ? outline : reversed(outline)
-  const O = ring(plan)
-  const off = (by: number) => (sign > 0 ? step(by) : inset(O, () => by))
+  // The other way round, every wall would turn its back to the street.
+  const area = outline.reduce((sum, [x, z], i) => {
+    const [a, b] = outline[(i + 1) % outline.length]
+    return sum + x * b - a * z
+  }, 0)
+  const O = ring(area > 0 ? outline : reversed(outline))
+  const off = (by: number) => inset(O, () => by)
   wall(m, off(-0.35), 0, off(-0.3), 1.6, stone)
-  wall(m, O, 1.6, O, cornice - 1.4, stone, Finish.facade)
+  // The colonnade draws its own tall windows, so the wall behind it is plain.
+  wall(m, O, 1.6, O, cornice - 1.4, stone, (x, z) =>
+    x < 48 && z > -315 && z < -221 ? Finish.stone : Finish.facade,
+  )
+  wall(m, O, cornice - 1.4, off(-0.12), cornice - 1.4, pale)
   wall(m, off(-0.12), cornice - 1.4, off(-0.12), cornice - 0.5, pale)
   wall(m, off(-0.12), cornice - 0.5, off(-0.85), cornice - 0.2, pale)
   wall(m, off(-0.85), cornice - 0.2, off(-0.85), cornice, pale)
@@ -201,6 +205,7 @@ export function petitPalais(m: Mass) {
   // Balustrade, solid at this distance, with a coping.
   wall(m, off(0), cornice, off(0), cornice + 1.15, stone)
   wall(m, off(0), cornice + 1.15, off(0.4), cornice + 1.15, pale)
+  wall(m, off(0.4), cornice + 1.15, off(0.4), cornice, stone)
 
   // Garden front: a half ring of paired columns before a taller wall.
   const front = arc(reach - 6),
