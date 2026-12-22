@@ -4699,5 +4699,1047 @@
       "name": "Small panels below",
       "box": [0.08, 0.8, 0.95, 0.98]
     }
+  ],
+  "751": [
+    {
+      "name": "Arch, ribs and garlands",
+      "box": [0.4, 0.48, 0.8, 0.8]
+    },
+    {
+      "name": "Shops on the bridge",
+      "box": [0.38, 0.3, 0.76, 0.52]
+    },
+    {
+      "name": "Lamp group on the abutment",
+      "box": [0.74, 0.2, 0.94, 0.52]
+    },
+    {
+      "name": "Far pylon and embankment",
+      "box": [0.02, 0.28, 0.28, 0.62]
+    },
+    {
+      "name": "River water",
+      "box": [0.04, 0.62, 0.5, 0.84]
+    },
+    {
+      "name": "Near quay and stone pier",
+      "box": [0.55, 0.7, 0.98, 0.98]
+    }
+  ],
+  "A47102S": [
+    {
+      "name": "Pebbled dome and its crown",
+      "box": [0.22, 0.22, 0.66, 0.56]
+    },
+    {
+      "name": "Name panel and climbers",
+      "box": [0.4, 0.5, 0.7, 0.76]
+    },
+    {
+      "name": "Planted columns at the door",
+      "box": [0.64, 0.27, 0.88, 0.8]
+    },
+    {
+      "name": "Window, awning and hanging plants",
+      "box": [0.08, 0.48, 0.42, 0.8]
+    },
+    {
+      "name": "Chairs and gravel",
+      "box": [0.03, 0.78, 0.45, 0.98]
+    }
+  ],
+  "A47195": [
+    {
+      "name": "Carved relief above the shop",
+      "box": [0.22, 0.05, 0.78, 0.3]
+    },
+    {
+      "name": "Name and painted band",
+      "box": [0.14, 0.32, 0.86, 0.52]
+    },
+    {
+      "name": "Left window",
+      "box": [0.14, 0.4, 0.42, 0.82]
+    },
+    {
+      "name": "Goods on the middle plinth",
+      "box": [0.38, 0.52, 0.64, 0.82]
+    },
+    {
+      "name": "Right window",
+      "box": [0.62, 0.4, 0.88, 0.82]
+    },
+    {
+      "name": "Pavement",
+      "box": [0.02, 0.78, 0.98, 0.96]
+    }
+  ],
+  "A46338S": [
+    {
+      "name": "Left gate and its frieze",
+      "box": [0.1, 0.26, 0.34, 0.74]
+    },
+    {
+      "name": "Right gate and its frieze",
+      "box": [0.62, 0.26, 0.88, 0.74]
+    },
+    {
+      "name": "Dome of the palace",
+      "box": [0.8, 0.22, 0.98, 0.74]
+    },
+    {
+      "name": "Avenue between the gates",
+      "box": [0.3, 0.5, 0.68, 0.74]
+    },
+    {
+      "name": "Road paving",
+      "box": [0.05, 0.72, 0.98, 0.98]
+    }
+  ],
+  "A46194S": [
+    {
+      "name": "Tops of the carved shafts",
+      "box": [0.58, 0.12, 0.94, 0.4]
+    },
+    {
+      "name": "White statues",
+      "box": [0.22, 0.55, 0.34, 0.8]
+    },
+    {
+      "name": "Flower stand and dome of green",
+      "box": [0.42, 0.46, 0.72, 0.74]
+    },
+    {
+      "name": "Fence, chairs and lawn",
+      "box": [0.4, 0.74, 0.96, 0.96]
+    },
+    {
+      "name": "Beds with zigzag baskets",
+      "box": [0.18, 0.72, 0.5, 0.9]
+    },
+    {
+      "name": "Tower and pavilion behind",
+      "box": [0.04, 0.36, 0.46, 0.64]
+    }
+  ],
+  "A45561S": [
+    {
+      "name": "Near tower and its lantern",
+      "box": [0.08, 0.12, 0.34, 0.5]
+    },
+    {
+      "name": "Second tower and relief",
+      "box": [0.26, 0.28, 0.5, 0.56]
+    },
+    {
+      "name": "Door, tubs and pointed shrubs",
+      "box": [0.2, 0.5, 0.52, 0.86]
+    },
+    {
+      "name": "Long colonnade",
+      "box": [0.44, 0.5, 0.76, 0.8]
+    },
+    {
+      "name": "Paving and setts",
+      "box": [0.05, 0.76, 0.95, 0.98]
+    },
+    {
+      "name": "Eiffel Tower and far trees",
+      "box": [0.72, 0.42, 0.92, 0.76]
+    }
+  ],
+  "A47055S": [
+    {
+      "name": "Wall fountain",
+      "box": [0.52, 0.4, 0.72, 0.78]
+    },
+    {
+      "name": "Urn on the wall",
+      "box": [0.18, 0.48, 0.34, 0.86]
+    },
+    {
+      "name": "Chequered pillar and vine",
+      "box": [0.02, 0.12, 0.24, 0.62]
+    },
+    {
+      "name": "Eaves and flower gutter",
+      "box": [0.2, 0.03, 0.74, 0.3]
+    },
+    {
+      "name": "Big-leaved plants and hedge",
+      "box": [0.3, 0.5, 0.98, 0.84]
+    },
+    {
+      "name": "Chequered kerb and lawn",
+      "box": [0.25, 0.78, 0.98, 0.98]
+    }
+  ],
+  "A46181X": [
+    {
+      "name": "Name on the balcony",
+      "box": [0.04, 0.03, 0.34, 0.18]
+    },
+    {
+      "name": "Corner urn and glass case",
+      "box": [0.28, 0.14, 0.5, 0.52]
+    },
+    {
+      "name": "Tall windows and flower boxes",
+      "box": [0.03, 0.36, 0.34, 0.86]
+    },
+    {
+      "name": "Balcony planting and eaves",
+      "box": [0.03, 0.16, 0.5, 0.38]
+    },
+    {
+      "name": "Garden with ball shrubs",
+      "box": [0.4, 0.6, 0.98, 0.98]
+    },
+    {
+      "name": "Tap at the path",
+      "box": [0.3, 0.8, 0.48, 0.98]
+    }
+  ],
+  "A45579S": [
+    {
+      "name": "Carved frieze of the salon",
+      "box": [0.38, 0.3, 0.66, 0.5]
+    },
+    {
+      "name": "Tall curtained windows",
+      "box": [0.38, 0.46, 0.66, 0.76]
+    },
+    {
+      "name": "Statue group",
+      "box": [0.58, 0.58, 0.74, 0.82]
+    },
+    {
+      "name": "Left porch",
+      "box": [0.18, 0.46, 0.4, 0.8]
+    },
+    {
+      "name": "Right porch and gallery",
+      "box": [0.68, 0.48, 0.96, 0.8]
+    },
+    {
+      "name": "Low hedge and ground",
+      "box": [0.18, 0.7, 0.98, 0.98]
+    }
+  ],
+  "A45517S": [
+    {
+      "name": "Pergola and climbers",
+      "box": [0.24, 0.3, 0.78, 0.5]
+    },
+    {
+      "name": "Fountain",
+      "box": [0.36, 0.52, 0.64, 0.86]
+    },
+    {
+      "name": "Left pillar and vine",
+      "box": [0.26, 0.44, 0.42, 0.84]
+    },
+    {
+      "name": "Gallery eaves and windows",
+      "box": [0.03, 0.3, 0.32, 0.62]
+    },
+    {
+      "name": "Beds and hedge at the right",
+      "box": [0.68, 0.58, 0.96, 0.96]
+    },
+    {
+      "name": "Gravel path",
+      "box": [0.28, 0.8, 0.78, 0.98]
+    }
+  ],
+  "A46166S": [
+    {
+      "name": "Large painting",
+      "box": [0.18, 0.36, 0.48, 0.62]
+    },
+    {
+      "name": "Second painting and niche",
+      "box": [0.48, 0.36, 0.76, 0.62]
+    },
+    {
+      "name": "Glass fountain pillar",
+      "box": [0.5, 0.46, 0.66, 0.8]
+    },
+    {
+      "name": "Ribbed vase",
+      "box": [0.04, 0.6, 0.2, 0.84]
+    },
+    {
+      "name": "Hedges and flower beds",
+      "box": [0.2, 0.6, 0.96, 0.94]
+    },
+    {
+      "name": "Vault, lamps and doorway",
+      "box": [0.66, 0.3, 0.98, 0.62]
+    }
+  ],
+  "A45677": [
+    {
+      "name": "Metal and glass spire",
+      "box": [0.32, 0.05, 0.7, 0.53]
+    },
+    {
+      "name": "Name and pleated cornice",
+      "box": [0.22, 0.46, 0.8, 0.68]
+    },
+    {
+      "name": "Doors and windows",
+      "box": [0.2, 0.6, 0.8, 0.84]
+    },
+    {
+      "name": "Bronze head and urn",
+      "box": [0.42, 0.64, 0.6, 0.9]
+    },
+    {
+      "name": "Basin",
+      "box": [0.2, 0.84, 0.92, 0.98]
+    },
+    {
+      "name": "Clipped shrubs and trees",
+      "box": [0.03, 0.25, 0.28, 0.86]
+    }
+  ],
+  "A45411S": [
+    {
+      "name": "Metal and glass spire",
+      "box": [0.54, 0.06, 0.86, 0.58]
+    },
+    {
+      "name": "Gable and name",
+      "box": [0.28, 0.44, 0.64, 0.66]
+    },
+    {
+      "name": "Wrought-iron gate",
+      "box": [0.34, 0.62, 0.58, 0.88]
+    },
+    {
+      "name": "Lamp-post foot",
+      "box": [0.74, 0.7, 0.98, 0.96]
+    },
+    {
+      "name": "Flower boxes and steps",
+      "box": [0.08, 0.8, 0.78, 0.94]
+    },
+    {
+      "name": "Trees and wall",
+      "box": [0.03, 0.15, 0.36, 0.62]
+    }
+  ],
+  "A45691": [
+    {
+      "name": "Column capitals and roof edge",
+      "box": [0.3, 0.14, 0.6, 0.36]
+    },
+    {
+      "name": "Wall figures at the left",
+      "box": [0.2, 0.42, 0.38, 0.7]
+    },
+    {
+      "name": "Door and figure above it",
+      "box": [0.36, 0.22, 0.48, 0.72]
+    },
+    {
+      "name": "Potted plants on the walk",
+      "box": [0.22, 0.7, 0.72, 0.98]
+    },
+    {
+      "name": "Garden with statue",
+      "box": [0.68, 0.5, 0.96, 0.78]
+    },
+    {
+      "name": "Pool and bowls",
+      "box": [0.55, 0.62, 0.96, 0.94]
+    }
+  ],
+  "A46150S": [
+    {
+      "name": "Roof tiles and ridge",
+      "box": [0.22, 0.2, 0.8, 0.44]
+    },
+    {
+      "name": "Upper gallery",
+      "box": [0.24, 0.36, 0.72, 0.56]
+    },
+    {
+      "name": "Entrance roof and gate",
+      "box": [0.24, 0.48, 0.66, 0.86]
+    },
+    {
+      "name": "Bamboo fence",
+      "box": [0.44, 0.66, 0.96, 0.88]
+    },
+    {
+      "name": "Belgian tower behind",
+      "box": [0.12, 0.13, 0.4, 0.46]
+    },
+    {
+      "name": "Trees and shrubs",
+      "box": [0.66, 0.42, 0.98, 0.7]
+    }
+  ],
+  "A45712S": [
+    {
+      "name": "Roof tiles and gables",
+      "box": [0.08, 0.1, 0.8, 0.32]
+    },
+    {
+      "name": "Timber boarding",
+      "box": [0.03, 0.36, 0.5, 0.58]
+    },
+    {
+      "name": "Screens and window",
+      "box": [0.3, 0.28, 0.76, 0.56]
+    },
+    {
+      "name": "Lower roof and veranda",
+      "box": [0.4, 0.44, 0.84, 0.88]
+    },
+    {
+      "name": "Conifer and garden",
+      "box": [0.05, 0.5, 0.56, 0.82]
+    },
+    {
+      "name": "Bamboo fence",
+      "box": [0.03, 0.78, 0.96, 0.99]
+    }
+  ],
+  "A47063S": [
+    {
+      "name": "Roof tiles and eaves",
+      "box": [0.1, 0.02, 0.86, 0.34]
+    },
+    {
+      "name": "Sliding screens",
+      "box": [0.03, 0.38, 0.48, 0.8]
+    },
+    {
+      "name": "Room with its alcove",
+      "box": [0.22, 0.42, 0.36, 0.8]
+    },
+    {
+      "name": "Corner post and rail",
+      "box": [0.46, 0.34, 0.66, 0.86]
+    },
+    {
+      "name": "Glazed screens at the right",
+      "box": [0.55, 0.4, 0.9, 0.76]
+    },
+    {
+      "name": "Ground and trees",
+      "box": [0.4, 0.74, 0.98, 0.98]
+    }
+  ],
+  "A45401S": [
+    {
+      "name": "Statue on the prow",
+      "box": [0.48, 0.14, 0.64, 0.36]
+    },
+    {
+      "name": "Fountain figure",
+      "box": [0.06, 0.4, 0.26, 0.66]
+    },
+    {
+      "name": "Fountain columns and basin",
+      "box": [0.05, 0.62, 0.5, 0.88]
+    },
+    {
+      "name": "Prow and red facing",
+      "box": [0.36, 0.36, 0.84, 0.72]
+    },
+    {
+      "name": "Coat of arms",
+      "box": [0.46, 0.68, 0.64, 0.82]
+    },
+    {
+      "name": "Lawn, chairs and planter",
+      "box": [0.36, 0.76, 0.92, 0.96]
+    }
+  ],
+  "A47127S": [
+    {
+      "name": "Riders and horses",
+      "box": [0.06, 0.44, 0.36, 0.78]
+    },
+    {
+      "name": "Players in the middle",
+      "box": [0.32, 0.48, 0.6, 0.86]
+    },
+    {
+      "name": "Rower at the right",
+      "box": [0.56, 0.55, 0.94, 0.84]
+    },
+    {
+      "name": "Trees and pavilions above",
+      "box": [0.08, 0.2, 0.94, 0.54]
+    },
+    {
+      "name": "Title and frame",
+      "box": [0.36, 0.78, 0.66, 0.92]
+    },
+    {
+      "name": "Rail and wall",
+      "box": [0.03, 0.82, 0.98, 0.99]
+    }
+  ],
+  "A47131S": [
+    {
+      "name": "Crane and tower",
+      "box": [0.18, 0.18, 0.6, 0.62]
+    },
+    {
+      "name": "Workers at the left",
+      "box": [0.04, 0.52, 0.42, 0.8]
+    },
+    {
+      "name": "Workers in the middle",
+      "box": [0.4, 0.5, 0.74, 0.82]
+    },
+    {
+      "name": "City at the right",
+      "box": [0.6, 0.18, 0.98, 0.56]
+    },
+    {
+      "name": "Title and frame",
+      "box": [0.36, 0.76, 0.66, 0.9]
+    },
+    {
+      "name": "Rail and wall",
+      "box": [0.03, 0.8, 0.98, 0.99]
+    }
+  ],
+  "A47165S": [
+    {
+      "name": "Women at the left",
+      "box": [0.04, 0.52, 0.26, 0.82]
+    },
+    {
+      "name": "Group in the middle",
+      "box": [0.3, 0.44, 0.58, 0.8]
+    },
+    {
+      "name": "Party under the columns",
+      "box": [0.56, 0.44, 0.96, 0.8]
+    },
+    {
+      "name": "Trees and lawns above",
+      "box": [0.04, 0.16, 0.6, 0.52]
+    },
+    {
+      "name": "Title and frame",
+      "box": [0.38, 0.74, 0.64, 0.86]
+    },
+    {
+      "name": "Rail and wall",
+      "box": [0.03, 0.8, 0.97, 0.98]
+    }
+  ],
+  "A47169S": [
+    {
+      "name": "Stair and boats",
+      "box": [0.06, 0.2, 0.34, 0.56]
+    },
+    {
+      "name": "Women in the middle",
+      "box": [0.3, 0.3, 0.64, 0.76]
+    },
+    {
+      "name": "Seated group at the right",
+      "box": [0.58, 0.44, 0.94, 0.8]
+    },
+    {
+      "name": "Figures at the left",
+      "box": [0.06, 0.5, 0.36, 0.8]
+    },
+    {
+      "name": "Title and frame",
+      "box": [0.36, 0.74, 0.64, 0.86]
+    },
+    {
+      "name": "Rail and wall",
+      "box": [0.03, 0.8, 0.97, 0.98]
+    }
+  ],
+  "A47170": [
+    {
+      "name": "Motor cars",
+      "box": [0.24, 0.52, 0.68, 0.82]
+    },
+    {
+      "name": "Crowd and scaffold",
+      "box": [0.04, 0.3, 0.42, 0.68]
+    },
+    {
+      "name": "Ship and tower",
+      "box": [0.4, 0.24, 0.7, 0.56]
+    },
+    {
+      "name": "Bronze in its niche",
+      "box": [0.7, 0.36, 0.8, 0.8]
+    },
+    {
+      "name": "Vault and leaf frieze",
+      "box": [0.3, 0.02, 0.98, 0.34]
+    },
+    {
+      "name": "Rail and wall",
+      "box": [0.05, 0.78, 0.98, 0.98]
+    }
+  ],
+  "A47171": [
+    {
+      "name": "Figures in the painting",
+      "box": [0.04, 0.5, 0.56, 0.8]
+    },
+    {
+      "name": "Painted trees",
+      "box": [0.12, 0.18, 0.54, 0.54]
+    },
+    {
+      "name": "Bronze in its niche",
+      "box": [0.56, 0.4, 0.66, 0.88]
+    },
+    {
+      "name": "Paintings down the gallery",
+      "box": [0.6, 0.4, 0.9, 0.8]
+    },
+    {
+      "name": "Vault ribs and frieze",
+      "box": [0.4, 0.03, 0.98, 0.42]
+    },
+    {
+      "name": "Rail and floor",
+      "box": [0.05, 0.74, 0.98, 0.98]
+    }
+  ],
+  "A47125S": [
+    {
+      "name": "Glass fountain pillar",
+      "box": [0.74, 0.18, 0.94, 0.92]
+    },
+    {
+      "name": "Painting on the wall",
+      "box": [0.3, 0.2, 0.62, 0.44]
+    },
+    {
+      "name": "Bronze and its niche",
+      "box": [0.6, 0.2, 0.7, 0.52]
+    },
+    {
+      "name": "Vase and stone table",
+      "box": [0.18, 0.36, 0.36, 0.62]
+    },
+    {
+      "name": "Tiled pool edge and water",
+      "box": [0.18, 0.66, 0.78, 0.98]
+    },
+    {
+      "name": "Beds and hedge",
+      "box": [0.02, 0.48, 0.76, 0.76]
+    }
+  ],
+  "A73775XS": [
+    {
+      "name": "Lit fountain pillar",
+      "box": [0.38, 0.38, 0.52, 0.82]
+    },
+    {
+      "name": "Middle painting",
+      "box": [0.3, 0.26, 0.62, 0.5]
+    },
+    {
+      "name": "Left painting",
+      "box": [0.03, 0.26, 0.24, 0.5]
+    },
+    {
+      "name": "Right painting",
+      "box": [0.68, 0.26, 0.98, 0.5]
+    },
+    {
+      "name": "Bronzes in their niches",
+      "box": [0.22, 0.24, 0.32, 0.58]
+    },
+    {
+      "name": "Dark pool and reflections",
+      "box": [0.1, 0.68, 0.86, 0.94]
+    }
+  ],
+  "CNAM-II-33": [
+    {
+      "name": "Glass doors and name",
+      "box": [0.28, 0.36, 0.56, 0.76]
+    },
+    {
+      "name": "Roof slab and cornice",
+      "box": [0.16, 0.13, 0.88, 0.34]
+    },
+    {
+      "name": "Side wing and its door",
+      "box": [0.66, 0.36, 0.98, 0.76]
+    },
+    {
+      "name": "Pointed shrubs",
+      "box": [0.06, 0.48, 0.26, 0.8]
+    },
+    {
+      "name": "Steps, pavement and setts",
+      "box": [0.02, 0.72, 0.98, 0.97]
+    }
+  ],
+  "CNAM-II-40": [
+    {
+      "name": "Inscription",
+      "box": [0.4, 0.26, 0.8, 0.44]
+    },
+    {
+      "name": "Doorway and mosaic frame",
+      "box": [0.48, 0.4, 0.72, 0.76]
+    },
+    {
+      "name": "Rouard windows",
+      "box": [0.1, 0.44, 0.5, 0.76]
+    },
+    {
+      "name": "Lamp post",
+      "box": [0.29, 0.24, 0.4, 0.9]
+    },
+    {
+      "name": "Garden chairs",
+      "box": [0.0, 0.72, 0.56, 0.9]
+    },
+    {
+      "name": "Setts and pavement",
+      "box": [0.02, 0.82, 0.98, 0.99]
+    }
+  ],
+  "CNAM-II-48": [
+    {
+      "name": "Dome ribs and glass",
+      "box": [0.28, 0.22, 0.78, 0.48]
+    },
+    {
+      "name": "Name panel at the right",
+      "box": [0.72, 0.52, 0.96, 0.76]
+    },
+    {
+      "name": "Door",
+      "box": [0.5, 0.5, 0.7, 0.8]
+    },
+    {
+      "name": "Relief and pointed shrub",
+      "box": [0.16, 0.44, 0.46, 0.72]
+    },
+    {
+      "name": "Hedge and bed",
+      "box": [0.0, 0.62, 0.56, 0.88]
+    },
+    {
+      "name": "Wine tower behind",
+      "box": [0.05, 0.0, 0.38, 0.44]
+    }
+  ],
+  "CNAM-II-82": [
+    {
+      "name": "Roof tiles and gable",
+      "box": [0.12, 0.12, 0.8, 0.38]
+    },
+    {
+      "name": "Upper windows and rail",
+      "box": [0.2, 0.3, 0.76, 0.52]
+    },
+    {
+      "name": "Lower roofs and round window",
+      "box": [0.36, 0.48, 0.82, 0.74]
+    },
+    {
+      "name": "Bamboo fence",
+      "box": [0.34, 0.66, 0.8, 0.88]
+    },
+    {
+      "name": "Trees at the left",
+      "box": [0.0, 0.2, 0.22, 0.6]
+    },
+    {
+      "name": "Banded post",
+      "box": [0.76, 0.02, 0.98, 0.9]
+    }
+  ],
+  "A47104S": [
+    {
+      "name": "Lattice arches of the barge",
+      "box": [0.04, 0.6, 0.6, 0.99]
+    },
+    {
+      "name": "Plants along the roof",
+      "box": [0.03, 0.46, 0.84, 0.76]
+    },
+    {
+      "name": "Chairs behind the rail",
+      "box": [0.03, 0.36, 0.66, 0.6]
+    },
+    {
+      "name": "Bridge and its shops",
+      "box": [0.03, 0.14, 0.98, 0.36]
+    },
+    {
+      "name": "Water between barge and quay",
+      "box": [0.62, 0.6, 0.98, 0.98]
+    }
+  ],
+  "CNAM-XI-26": [
+    {
+      "name": "Name",
+      "box": [0.02, 0.06, 0.96, 0.22]
+    },
+    {
+      "name": "Painted band at the left",
+      "box": [0.02, 0.18, 0.54, 0.42]
+    },
+    {
+      "name": "Painted band at the right",
+      "box": [0.5, 0.18, 0.94, 0.42]
+    },
+    {
+      "name": "Pots on the plinths",
+      "box": [0.3, 0.62, 0.62, 0.86]
+    },
+    {
+      "name": "Desk and chairs inside",
+      "box": [0.02, 0.6, 0.36, 0.84]
+    },
+    {
+      "name": "Right door and window",
+      "box": [0.58, 0.42, 0.96, 0.84]
+    }
+  ],
+  "CNAM-XI-10": [
+    {
+      "name": "Name",
+      "box": [0.24, 0.08, 0.7, 0.28]
+    },
+    {
+      "name": "Left window",
+      "box": [0.14, 0.26, 0.38, 0.92]
+    },
+    {
+      "name": "Right window",
+      "box": [0.54, 0.26, 0.82, 0.92]
+    },
+    {
+      "name": "Door with its panels",
+      "box": [0.36, 0.32, 0.54, 0.9]
+    },
+    {
+      "name": "Hanging signs",
+      "box": [0.78, 0.04, 0.96, 0.3]
+    },
+    {
+      "name": "Fluted wall and flower panels",
+      "box": [0.02, 0.02, 0.26, 0.4]
+    }
+  ],
+  "CNAM-III-9": [
+    {
+      "name": "Carved arch",
+      "box": [0.24, 0.0, 0.98, 0.3]
+    },
+    {
+      "name": "Vault of the passage",
+      "box": [0.22, 0.1, 0.88, 0.6]
+    },
+    {
+      "name": "Jungmann window",
+      "box": [0.28, 0.6, 0.56, 0.98]
+    },
+    {
+      "name": "Lamp and balustrade",
+      "box": [0.54, 0.55, 0.96, 0.98]
+    },
+    {
+      "name": "Eiffel Tower",
+      "box": [0.74, 0.36, 0.92, 0.82]
+    },
+    {
+      "name": "Tower with its carving",
+      "box": [0.0, 0.14, 0.24, 0.98]
+    }
+  ],
+  "CNAM-II-80": [
+    {
+      "name": "Cornice and brickwork",
+      "box": [0.16, 0.2, 0.9, 0.42]
+    },
+    {
+      "name": "Columns and statue",
+      "box": [0.54, 0.36, 0.8, 0.62]
+    },
+    {
+      "name": "Door",
+      "box": [0.6, 0.62, 0.72, 0.8]
+    },
+    {
+      "name": "Side wall and its window",
+      "box": [0.16, 0.44, 0.42, 0.82]
+    },
+    {
+      "name": "Lamp post",
+      "box": [0.06, 0.5, 0.16, 0.82]
+    },
+    {
+      "name": "Paving",
+      "box": [0.02, 0.8, 0.98, 0.98]
+    }
+  ],
+  "A45547": [
+    {
+      "name": "Carved shafts and dome of green",
+      "box": [0.52, 0.28, 0.86, 0.62]
+    },
+    {
+      "name": "Wine tower",
+      "box": [0.22, 0.28, 0.46, 0.52]
+    },
+    {
+      "name": "Round pavilion and white house",
+      "box": [0.28, 0.38, 0.56, 0.64]
+    },
+    {
+      "name": "Fence, statue and beds",
+      "box": [0.46, 0.52, 0.98, 0.68]
+    },
+    {
+      "name": "Far left buildings",
+      "box": [0.03, 0.42, 0.28, 0.64]
+    },
+    {
+      "name": "Bare road",
+      "box": [0.05, 0.66, 0.96, 0.96]
+    }
+  ],
+  "A-145_0002": [
+    {
+      "name": "Bridge and river",
+      "box": [0.1, 0.1, 0.8, 0.3]
+    },
+    {
+      "name": "North esplanade",
+      "box": [0.28, 0.28, 0.58, 0.5]
+    },
+    {
+      "name": "South esplanade",
+      "box": [0.28, 0.46, 0.58, 0.74]
+    },
+    {
+      "name": "Invalides garden",
+      "box": [0.24, 0.74, 0.62, 0.94]
+    },
+    {
+      "name": "Streets at the left",
+      "box": [0.02, 0.3, 0.3, 0.7]
+    },
+    {
+      "name": "Streets at the right",
+      "box": [0.56, 0.3, 0.98, 0.7]
+    }
+  ],
+  "A-144_0047": [
+    {
+      "name": "Four wine towers and courts",
+      "box": [0.34, 0.2, 0.86, 0.6]
+    },
+    {
+      "name": "Bridge and north esplanade",
+      "box": [0.02, 0.12, 0.5, 0.4]
+    },
+    {
+      "name": "Invalides garden",
+      "box": [0.76, 0.42, 0.99, 0.84]
+    },
+    {
+      "name": "City roofs in front",
+      "box": [0.05, 0.55, 0.76, 0.98]
+    },
+    {
+      "name": "Ministries and trees behind",
+      "box": [0.3, 0.02, 0.98, 0.34]
+    }
+  ],
+  "A-144_0025": [
+    {
+      "name": "Grand Palais roofs",
+      "box": [0.02, 0.04, 0.42, 0.48]
+    },
+    {
+      "name": "Bridge and its shops",
+      "box": [0.46, 0.36, 0.76, 0.74]
+    },
+    {
+      "name": "Petit Palais",
+      "box": [0.4, 0.0, 0.64, 0.24]
+    },
+    {
+      "name": "Cours-la-Reine and the quay",
+      "box": [0.2, 0.42, 0.62, 0.72]
+    },
+    {
+      "name": "Gardens by the bridge",
+      "box": [0.6, 0.66, 0.98, 0.98]
+    },
+    {
+      "name": "River and boats",
+      "box": [0.58, 0.18, 0.98, 0.56]
+    }
+  ],
+  "pc-esplanade-day": [
+    {
+      "name": "Wine towers",
+      "box": [0.24, 0.46, 0.84, 0.68]
+    },
+    {
+      "name": "Long wall and its wings",
+      "box": [0.16, 0.6, 0.86, 0.78]
+    },
+    {
+      "name": "Inner court and roofs",
+      "box": [0.36, 0.52, 0.64, 0.7]
+    },
+    {
+      "name": "City skyline",
+      "box": [0.02, 0.4, 0.98, 0.54]
+    },
+    {
+      "name": "Invalides forecourt",
+      "box": [0.02, 0.74, 0.98, 0.98]
+    }
+  ],
+  "pc-gate-above": [
+    {
+      "name": "Gate pylons and friezes",
+      "box": [0.26, 0.56, 0.52, 0.9]
+    },
+    {
+      "name": "Far gate at the right",
+      "box": [0.68, 0.56, 0.98, 0.8]
+    },
+    {
+      "name": "Italy and the clock tower",
+      "box": [0.6, 0.28, 0.98, 0.58]
+    },
+    {
+      "name": "Dome and roof of the palace",
+      "box": [0.0, 0.14, 0.2, 0.98]
+    },
+    {
+      "name": "Invalides dome and skyline",
+      "box": [0.18, 0.24, 0.66, 0.44]
+    },
+    {
+      "name": "Square, lawn and cedar",
+      "box": [0.44, 0.7, 0.98, 0.98]
+    }
   ]
 }
