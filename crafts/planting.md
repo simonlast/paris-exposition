@@ -57,7 +57,10 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45677](https://c
 - 22 December 2026, on version 1 of the garden by the Pavillon du Gant: “this one makes it especially clear how the current foliage is lacking. see the somewhat chaotic but beautiful arrangement of the different greenery”. On the Lambert garden: “it's missing the tiered garden thing on the right hand side”.
 - 22 December 2026: “we need to be absolutely state of the art”.
 
-Simon has not commented on the new trees yet.
+- 22 December 2026, on version 2 of the Gant garden: “It's definitely better.” “The grass looks completely flat. It needs some texture. I think that will be pretty important.” On the Lambert garden: “that's looking way better”.
+- 22 December 2026, on the trees live in release 8, before version 2 of the chestnuts: “the trees need to be a bit better”. By the wine towers, the foliage “doesn't look very realistic”. The tree shadows on the wall are “really nice”, but “too sharp”.
+
+Simon has not seen version 2 of the chestnuts yet.
 
 ## Tried and dropped
 
@@ -71,6 +74,9 @@ Simon has not commented on the new trees yet.
 
 ## Next
 
+- Grass with texture and depth. It came up first in the Gant garden.
+- Softer leaf shadows. The sun is half a degree wide, so a shadow cast from 10 m up should have an edge about 9 cm soft.
+- Plants on and around the wine towers.
 - Give every tree its own shape, and add veins to leaves seen from close by.
 - Clip the avenue row by Sweden into a flat wall of leaves, as in its photograph.
 - Hollyhocks and lawns in the Lambert garden.

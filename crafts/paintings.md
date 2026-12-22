@@ -38,7 +38,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47175S](https://
 - 22 December 2026, on the earlier mural: “let's try to actually extract and copy the EXACT stuff from the images”. “I don't want to see a childlike facsimile, I want it to be maximally like the real art was, otherwise it ruins the experience.” “Same with the stuff in the walled garden near the Lalique fountain.”
 - 22 December 2026: “monaco murals are a prime example of needing to be better”.
 
-Simon has not commented on the copied versions yet.
+- 22 December 2026, on version 2 of Le Poète: “it's getting better”. “I think you did a great job of getting the right, like, actual accurate shapes in there.” “I think it needs to be upscaled a little bit. It's not detailed enough.” “It also looks a bit dirty.” “Maybe I think at the time it would have looked more perfect and a bit more vivid.”
 
 ## Tried and dropped
 
@@ -52,5 +52,6 @@ Simon has not commented on the copied versions yet.
 
 ## Next
 
+- Le Poète: more detail, cleaner paint and stronger colour. Drawing it larger must not invent faces, so test any enlargement against the plate that resolves each spot best. Yellowing, mottling and emulsion marks belong to the photographs, not to a fresco painted that year.
 - Add Les Sports in the walled garden and one Monaco panel as test pieces, once Monaco's front is lit properly.
 - Replace the invented carved panels beside the door under Le Poète, using the [statues and carvings](statues.md) method.

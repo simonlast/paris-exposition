@@ -39,7 +39,7 @@ The low `detail` number has a known cause. The photograph is mostly a reflection
 - 22 December 2026: “we need to take the same treatment for paintings and statues as we do for fashion pieces and shoes etc. it needs to be the real thing, not a facsimile”.
 - 22 December 2026: “WEIL needs a strong detail pass, carvings are not right”.
 
-Simon has not commented on version 2 yet.
+- 22 December 2026, on version 2: “it looks quite a bit better actually”. “Still not quite there in terms of the positioning, but I think you're doing a much better job.” “Something is wrong about the lettering. I think it's because I'm not getting shadows. The material looks a bit too 3D and fake.” It “doesn't look fake in the photo”.
 
 ## Tried and dropped
 
@@ -52,5 +52,6 @@ Simon has not commented on version 2 yet.
 
 ## Next
 
+- Simultané: check each object's place against the photograph again. Then the lettering, which needs shadows on the board and a flatter, plainer material.
 - Fourrures Weil: fur, garments and the carved front, from the larger plate.
 - Then one window with mannequins and one with shoes. Each becomes a test piece here.

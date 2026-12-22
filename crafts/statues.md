@@ -46,6 +46,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 ## What Simon said
 
 - 22 December 2026, on version 2 of both pieces: “It looks like you're getting a bit more accurate with the posing on the statue and the shape of the fresco, but the statue there looks quite blurry compared to the real one, which is much sharper.” The baby and the mother's leg are “blurred”, and it “needs to be fully accurate”. The carving looks “like it's been sanded down”, “losing all the fine details”. “Maybe you need to use, like, a combined approach, you know, where you start with the right proportions, but then you know, get it to, like, 100% accuracy.”
+- 22 December 2026, on the Lambert garden: “the statue's not perfect yet, but it's looking pretty good, to be honest”.
 - 22 December 2026: “we need to come up with state-of-the-art techniques for extracting these artistic pieces (murals, statues, ...) in a maximally lifelike way, where it actually expresses the artist and the exact details”.
 - 22 December 2026: the carved front of Belgium “needs a lot of work”, and at Weil the “carvings are not right”.
 
