@@ -25,6 +25,11 @@ export const porch = {
     [1.05, 1.38],
   ],
   head: 3.03,
+  // Daylight comes through two open bands across the slopes and the top, crossed by bars.
+  open: [
+    [0.34, 0.62],
+    [1.5, 1.72],
+  ],
   // The panel with the name hangs across the way.
   panel: { x: 1.3, deep: 0.15, foot: 3.07 },
 } as const

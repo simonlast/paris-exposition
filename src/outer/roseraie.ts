@@ -1,6 +1,7 @@
+import { Vector3 } from 'three'
 import { Form, raised } from '../cours/form.ts'
 import { facing } from '../albert/tousShell.ts'
-import { grassPlot, sow, soil } from '../gardens.ts'
+import { grassPlot, soil } from '../gardens.ts'
 import { grow, thicket } from '../bedding.ts'
 import { setLine } from '../signs/block.ts'
 import { bed, benches, inside, lawns, porch, posts, wall, walls } from './roseraiePlan.ts'
@@ -42,13 +43,12 @@ export function roseraie() {
     }
   for (const [x, z] of posts) post(f, x, z)
   for (const b of benches) f.at(b.x, 0, b.z, b.turn, () => bench(f))
-  stakes(f)
   return f
 }
 
 // One tile: a glazed face a little proud of its joint.
 function tile(f: Form, l: number, b: number, r: number, t: number, z: number, colour = white) {
-  f.use('tile', colour, 0.97 + 0.06 * f.random())
+  f.use('tile', colour, 0.92 + 0.11 * f.random())
   f.box((l + r) / 2, b, z, r - l, t - b, 0.012, 0.003)
 }
 // Tiles over a rectangle, broken where `free` says so.
@@ -72,7 +72,7 @@ function tiled(
 // Seen from the east: x runs from the south side of the porch to the north side, and z is 0 at its
 // east face.
 function arch(f: Form) {
-  const { half, eave, top, cut, frame, inner, plinth, out, slots, head, panel } = porch
+  const { half, eave, top, cut, frame, inner, plinth, out, slots, open, panel } = porch
   const [wide, deep] = [2 * half, porch.x[1] - porch.x[0]]
   const outer: P[] = [
     [0, eave],
@@ -86,15 +86,28 @@ function arch(f: Form) {
     [inner.cut, inner.top],
     [frame, inner.eave],
   ]
-  // The vault.
-  f.use('plaster', joint)
-  f.slab(
-    [[0, 3.95], ...outer, [wide, 3.95], [wide - frame, 3.95], ...under, [frame, 3.95]],
-    -deep,
-    deep,
-    [],
-    true,
-  )
+  // The vault, in three parts with open bands between them.
+  const parts = [
+    [0, open[0][0]],
+    [open[0][1], open[1][0]],
+    [open[1][1], deep],
+  ]
+  for (const [a, b] of parts) {
+    f.use('plaster', joint)
+    const ring: P[] = [[0, 3.95], ...outer, [wide, 3.95], [wide - frame, 3.95], ...under, [frame, 3.95]]
+    f.slab(ring, -b, b - a, [], true)
+  }
+  // Bars across the bands, three to a side of the arch.
+  f.use('oak', 0x4a463c)
+  for (let i = 1; i < 4; i++)
+    for (let k = i > 1 ? 1 : 0; k < 4; k++) {
+      const [p, q] = [outer[i - 1], outer[i]]
+      const [c, d] = [under[4 - i], under[3 - i]]
+      const at = (a: P, b: P) => [a[0] + ((b[0] - a[0]) * k) / 3, a[1] + ((b[1] - a[1]) * k) / 3]
+      const [m, n] = [at(p, q), at(c, d)]
+      const [x, y] = [(m[0] + n[0]) / 2, (m[1] + n[1]) / 2]
+      for (const [a, b] of open) f.box(x, y - 0.04, -(a + b) / 2, 0.06, 0.08, b - a + 0.04, 0.004)
+    }
   for (const s of [0, 1]) side(f, s ? wide - frame / 2 : frame / 2, s ? 1 : -1, deep)
   // Tiles outside on the slopes and the flat, and inside under them.
   const skins: [P, P, number][] = []
@@ -102,10 +115,10 @@ function arch(f: Form) {
     skins.push([outer[i - 1], outer[i], 1])
     skins.push([under[i - 1], under[i], 1])
   }
-  for (const [a, b] of skins) slope(f, a, b, deep)
+  for (const [a, b] of skins) for (const [near, far] of parts) slope(f, a, b, near, far)
   // Raised courses over the pillars, which step the outline from the side.
   f.use('tile', white, 0.95)
-  for (const z of [-0.13, -0.85, -1.7]) {
+  for (const z of [-0.2, -0.98, -1.74]) {
     const lift = 0.045
     const over: P[] = [
       [-lift, eave - 0.02],
@@ -121,23 +134,24 @@ function arch(f: Form) {
     ]
     f.slab(over, z - 0.13, 0.13, [], true)
   }
-  // Both ends: bands of long tiles with a dark one at each joint, plain tiles lower down.
+  // Both ends in long tiles. Small dark squares stand in them on the side of the avenue only.
   for (const back of [false, true])
     f.at(back ? wide : 0, 0, back ? -deep : 0, back ? 180 : 0, () => {
       for (const s of [0, 1]) {
         const [l, r] = s ? [wide - frame, wide] : [0, frame]
-        tiled(f, [l, plinth, r, 3], 0.004, frame, 0.36)
+        tiled(f, [l, plinth, r, 2.87], 0.004, frame, 0.36)
+        tiled(f, [l, 2.87, r, 4.05], 0.004, frame, 0.295)
+        tile(f, l + 0.003, 4.053, r - 0.003, 4.12, 0.004)
+        if (!back) for (let k = 0; k < 4; k++) mark(f, (l + r) / 2, 3.018 + 0.295 * k, 1, 0)
       }
       const mid = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
       const line: P[] = [
-        [frame / 2, 3.02],
         mid(outer[0], under[3]),
         mid(outer[1], under[2]),
         mid(outer[2], under[1]),
         mid(outer[3], under[0]),
-        [wide - frame / 2, 3.02],
       ]
-      for (let i = 1; i < line.length; i++) band(f, line[i - 1], line[i], i === 1 || i === 5)
+      for (let i = 1; i < line.length; i++) band(f, line[i - 1], line[i], back ? 0 : i === 3 ? 4 : 3)
     })
   // The panel with the name of the garden across the way.
   const face: P[] = [[wide - frame, panel.foot], ...under, [frame, panel.foot]]
@@ -187,7 +201,8 @@ function side(f: Form, x: number, s: 1 | -1, deep: number) {
         frame / 2,
         holes.map((h) => h.map(([u, y]): P => [at(u), y])),
       )
-      tiled(f, [0, plinth, deep, 4.06], 0.004, 0.2, 0.36, (u, y) => free(at(u), y))
+      tiled(f, [0, plinth, deep, head], 0.004, 0.085, 0.61, (u, y) => free(at(u), y))
+      tiled(f, [0, head, deep, 4.06], 0.004, 0.085, 0.5)
       // Narrow tiles beside the openings.
       for (const [a, b] of slots) {
         const [p, q] = [Math.min(at(a), at(b)), Math.max(at(a), at(b))]
@@ -201,41 +216,42 @@ function side(f: Form, x: number, s: 1 | -1, deep: number) {
     })
   }
 }
-// Tiles in rows along the porch on one of its slopes.
-function slope(f: Form, a: P, b: P, deep: number) {
+// Narrow tiles on one slope of the porch, between two distances from its east face.
+function slope(f: Form, a: P, b: P, near: number, far: number) {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
-    n = Math.round(long / 0.3)
+    n = Math.max(1, Math.round((far - near) / 0.085)),
+    m = Math.round(long / 0.4)
   const [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-  const at = (t: number, z: number, up: number): [number, number, number] => [
-    a[0] + u * t - v * up,
-    a[1] + v * t + u * up,
+  const at = (t: number, z: number): [number, number, number] => [
+    a[0] + u * t - v * 0.005,
+    a[1] + v * t + u * 0.005,
     z,
   ]
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < 10; j++) {
-      const [t0, t1] = [(long * i) / n + 0.003, (long * (i + 1)) / n - 0.003]
-      const [z0, z1] = [(-deep * (j + 1)) / 10 + 0.003, (-deep * j) / 10 - 0.003]
-      f.use('tile', white, 0.96 + 0.06 * f.random())
-      f.quad(at(t0, z1, 0.005), at(t1, z1, 0.005), at(t1, z0, 0.005), at(t0, z0, 0.005))
+  for (let i = 0; i < m; i++)
+    for (let j = 0; j < n; j++) {
+      const [t0, t1] = [(long * i) / m + 0.002, (long * (i + 1)) / m - 0.002]
+      const z0 = -near - ((far - near) * (j + 1)) / n + 0.002,
+        z1 = -near - ((far - near) * j) / n - 0.002
+      f.use('tile', white, 0.93 + 0.1 * f.random())
+      f.quad(at(t0, z1), at(t1, z1), at(t1, z0), at(t0, z0))
     }
 }
-function band(f: Form, a: P, b: P, upright: boolean) {
-  const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
-    n = Math.round(long / 0.32)
+function mark(f: Form, x: number, y: number, u: number, v: number) {
+  const h = 0.027
+  f.use('tile', dark)
+  const at = (a: number, b: number): P => [x + u * a - v * b, y + v * a + u * b]
+  f.slab([at(-h, -h), at(h, -h), at(h, h), at(-h, h)], 0, 0.019)
+}
+function band(f: Form, a: P, b: P, marks: number) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
   const [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-  const plate = (from: number, to: number, w: number, depth: number, colour: number) => {
-    f.use('tile', colour, 0.97 + 0.05 * f.random())
-    const p = (t: number, o: number): P => [a[0] + u * t - v * o, a[1] + v * t + u * o]
-    f.slab([p(from, -w), p(to, -w), p(to, w), p(from, w)], 0, depth)
+  const at = (t: number, o: number): P => [a[0] + u * t - v * o, a[1] + v * t + u * o]
+  for (let i = 0; i < 3; i++) {
+    const [l, r] = [(long * i) / 3 + 0.003, (long * (i + 1)) / 3 - 0.003]
+    f.use('tile', white, 0.95 + 0.07 * f.random())
+    f.slab([at(l, -0.072), at(r, -0.072), at(r, 0.072), at(l, 0.072)], 0, 0.012)
   }
-  const half = upright ? porch.frame / 2 : 0.075
-  for (let i = 0; i < n; i++) {
-    const [l, r] = [(long * i) / n, (long * (i + 1)) / n]
-    plate(l + 0.003, r - 0.003, half - 0.003, 0.008, white)
-    // A narrower tile lies on each, with a small dark square where two meet.
-    plate(l + 0.06, r - 0.06, Math.min(half, 0.1) * 0.55, 0.013, 0xdcd7ca)
-    plate(l - 0.028, l + 0.028, 0.028, 0.016, dark)
-  }
+  for (let i = 0; i < marks; i++) mark(f, ...at((long * i) / 3, 0), u, v)
 }
 function mosaic(f: Form, face: P[], wide: number, back: boolean) {
   const { frame, inner, panel } = porch
@@ -275,13 +291,13 @@ function mosaic(f: Form, face: P[], wide: number, back: boolean) {
   f.use('tile', 0x85857f)
   raised(
     f,
-    setLine('ROSERAIE', m - 0.78, m + 0.78, 3.42, 0.145, { s: 0.022, t: 0.02 }, 0.35),
+    setLine('ROSERAIE', m - 0.84, m + 0.84, 3.42, 0.145, { s: 0.022, t: 0.02 }, 0.35),
     0.004,
     0.012,
   )
   raised(
     f,
-    setLine('LUXEMBOURGEOISE', m - 0.76, m + 0.76, 3.29, 0.085, { s: 0.014, t: 0.012 }, 0.3),
+    setLine('LUXEMBOURGEOISE', m - 0.82, m + 0.82, 3.29, 0.085, { s: 0.014, t: 0.012 }, 0.3),
     0.004,
     0.012,
   )
@@ -292,7 +308,7 @@ function lowWall(f: Form, long: number) {
   const [low, high] = tiles
   f.use('stone', 0xd3cdbf)
   f.box(long / 2, 0, 0, long, low, thick + 0.03, 0.01)
-  f.use('plaster', 0x77736a)
+  f.use('plaster', 0x9b968a)
   f.box(long / 2, low, 0, long, high - low, thick - 0.03)
   f.use('stone', white)
   f.box(long / 2, high, 0, long, top - high, thick + 0.02, 0.012)
@@ -305,10 +321,10 @@ function lowWall(f: Form, long: number) {
         for (const j of [0, 1])
           tile(
             f,
-            i * w + 0.009,
-            low + j * row + 0.008,
-            (i + 1) * w - 0.009,
-            low + (j + 1) * row - 0.008,
+            i * w + 0.006,
+            low + j * row + 0.006,
+            (i + 1) * w - 0.006,
+            low + (j + 1) * row - 0.006,
             thick / 2 - 0.012,
           )
     })
@@ -343,15 +359,6 @@ function rows(by: number) {
   )
 }
 const inward = 0.42
-// Thin sticks that hold the roses behind the walls.
-function stakes(f: Form) {
-  f.use('wood', 0x8b8371)
-  for (const { long, at } of rows(inward))
-    for (let t = 0.3; t < long; t += 0.42 + 0.12 * f.random()) {
-      const [x, z] = at(t)
-      f.box(x, 0, z, 0.022, 1.35 + 0.3 * f.random(), 0.022, 0.003)
-    }
-}
 // Roses of every colour a border had in 1925. The photographs only show pale ones and darker ones.
 const blooms = [0xf0e8da, 0xe7b8b4, 0xd98f92, 0xf3e3c0, 0xb5474c, 0xecd0cc]
 const wave = (n: number) => {
@@ -359,34 +366,52 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 export function roseraieGarden() {
-  // A thick row of roses leans over every wall, with taller ones here and there.
-  for (const { from, to, long } of rows(inward)) {
-    thicket('caneRose', from, to, Math.round(long * 7), {
-      depth: 0.34,
+  // A thick, dark row of roses behind every wall, as high as the wall again, and young ones tied to
+  // sticks among them.
+  for (const { from, to, long, at } of rows(inward)) {
+    thicket('caneRose', from, to, Math.round(long * 17), {
+      depth: 0.5,
       size: 0.98,
-      uneven: 0.16,
+      uneven: 0.12,
       colours: blooms,
     })
-    thicket('caneRose', from, to, Math.round(long * 3), {
-      depth: 0.6,
-      size: 1.24,
+    thicket('caneRose', from, to, Math.round(long * 9), {
+      depth: 0.5,
+      size: 0.7,
       uneven: 0.2,
       colours: blooms,
     })
+    const n = Math.round(long * 2.2)
+    grow(
+      'tiedRose',
+      Array.from({ length: n }, (_, i) => {
+        const [x, z] = at((long * (i + 0.3 + 0.4 * wave(i + long))) / n)
+        return {
+          x,
+          y: 0,
+          z,
+          size: 1.2,
+          height: 1.25 + 0.3 * wave(i * 3 + long),
+          turn: 6.3 * wave(i + 2),
+          colour: blooms[(i * 5) % blooms.length],
+        }
+      }),
+    )
   }
   const heads: [number, number][] = []
   for (const { long, at } of rows(0.95))
-    for (let t = 0.7; t < long - 0.4; t += 0.95 + 0.5 * wave(t + long)) {
+    for (let t = 0.5; t < long - 0.3; t += 0.75 + 0.4 * wave(t + long)) {
       const [x, z] = at(t)
       if (lawns.some((line) => inside(line, x, z))) heads.push([x, z])
     }
-  // The bed: standard roses in loose rows, with low ones between them.
+  // The bed: standard roses in loose rows, over low ones that close the ground.
   const low: [number, number][] = []
   for (let i = 0; i < 9; i++)
     for (let j = 0; j < 7; j++) {
       const x = -3.3 + 0.8 * i + 0.35 * (wave(i * 7 + j) - 0.5),
         z = -2.4 + 0.79 * j + 0.35 * (wave(i + j * 13) - 0.5)
-      ;((i + j) % 2 ? heads : low).push([x, z])
+      if ((i + j) % 2) heads.push([x, z])
+      low.push([x + 0.2, z - 0.18], [x - 0.2, z + 0.2])
     }
   grow(
     'standardRose',
@@ -394,8 +419,8 @@ export function roseraieGarden() {
       x,
       y: 0,
       z,
-      size: 1.02 + 0.3 * wave(i),
-      height: 1.02 + 0.35 * wave(i + 40),
+      size: 0.88 + 0.3 * wave(i),
+      height: 1 + 0.42 * wave(i + 40),
       turn: 6.3 * wave(i + 9),
       colour: blooms[i % blooms.length],
     })),
@@ -411,8 +436,8 @@ export function roseraieGarden() {
         x: x + 0.2 * Math.cos(2.1 * k + i),
         y: 0,
         z: z + 0.2 * Math.sin(2.1 * k + i),
-        size: 0.9 + 0.3 * wave(i + k),
-        height: 0.55 + 0.25 * wave(i * 3 + k),
+        size: 1.15 + 0.4 * wave(i + k),
+        height: 0.5 + 0.3 * wave(i * 3 + k),
         turn: 6.3 * wave(i + 5 * k),
         colour: blooms[(i + 2) % blooms.length],
       })),
@@ -420,19 +445,28 @@ export function roseraieGarden() {
   )
   lawns.forEach((line, i) => grassPlot('roseraie ' + i, line, () => 0.02))
   grassPlot('roseraie bed', bed, () => 0.02)
-  // Geraniums on the plinths of the porch, hanging into the way.
+  // Plants on the plinths of the porch, hanging into the way.
   const { slots, plinth, half, frame } = porch
-  sow(
-    'geranium',
+  grow(
+    'ivyGeranium',
     [-1, 1].flatMap((s) =>
       slots.flatMap(([a, b], i) =>
-        [0, 1, 2, 3, 4].map((k): [number, number, number, number, number] => [
-          porch.x[1] - a - ((b - a) * (k + 0.5)) / 5,
-          plinth + 0.02 + 0.05 * wave(k + i),
-          porch.z + s * (half - frame * (0.35 + 0.75 * wave(3 * k + i + s))),
-          0.7 + 0.3 * wave(k + 5 * i),
-          [0xc9564f, 0xe7b8b4, 0xb5474c][k % 3],
-        ]),
+        Array.from({ length: 7 }, (_, k) => {
+          const over = wave(3 * k + i + s)
+          return {
+            x: porch.x[1] - a - ((b - a) * (k + 0.5)) / 7,
+            y: plinth + 0.02,
+            z: porch.z + s * (half - frame + 0.03 + 0.12 * wave(k + 7 * i)),
+            size: 0.95 + 0.4 * wave(k + 5 * i),
+            turn: 6.3 * wave(k + 11 * i + s),
+            tilt: new Vector3(
+              0.3 * (wave(k + 4) - 0.5),
+              1 - 0.75 * over,
+              -s * (0.35 + 0.8 * over),
+            ).normalize(),
+            colour: [0xc9564f, 0xe7b8b4, 0xe9d9d2][k % 3],
+          }
+        }),
       ),
     ),
   )

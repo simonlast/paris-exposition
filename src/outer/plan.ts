@@ -755,7 +755,7 @@ export const outerTrees: {
   ...(
     [
       [3.3, -8.7, 13.6, 0.9, 0.8],
-      [3.35, 8.4, 13.1, 3.9, 0.78],
+      [3.35, 8.4, 13.1, 3.9, 0.5],
     ] as [number, number, number, number, number][]
   ).map(([u, v, height, angle, width]) => {
     const { x, z, bearing } = outer.Roseraie
