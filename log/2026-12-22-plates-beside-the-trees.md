@@ -15,4 +15,4 @@
 
 ## Open
 
-- Two small crowns over the gallery roof in A47096S, see the note on the decorators' court.
+- The trees over the gallery roof in A47096S, see the note on the decorators' court.

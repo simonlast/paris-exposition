@@ -683,14 +683,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
-  // The rows between the quay and the station. A47096S has open sky over the
-  // gallery roof in front of them, and one crown at its left end.
-  const stationRow = (t: Planting): Planting => {
-    if (t.x < 60 || t.x > 122 || t.z < 83 || t.z > 100) return t
-    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
-    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
-    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.137 : 0.08) * far) }
-  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -713,7 +705,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
     ...measured,
-    ...canopyTrees().map(stationRow).filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
   ]
   const kept = trees
     .concat(quayRoadTrees)
@@ -743,6 +735,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       along = stationOf([t.x, t.z])
     return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
   }
+  // The rows from the station to the river road. A47096S has open sky over the
+  // gallery roof in front of them, and one low crown at its left end.
+  const underRoof = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 150 || t.z < 60 || t.z > 100 || fitted.includes(t)) return t
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.112 : 0.08) * far) }
+  }
   const spare = (t: Planting) =>
     !housed(t) &&
     !reading(t) &&
@@ -750,7 +750,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare))
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
