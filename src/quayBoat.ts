@@ -1,3 +1,4 @@
+import { mast } from './flags/mast.ts'
 import { bowSeat } from './bowSeat.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes, sprayBoxes } from './planter.ts'
@@ -6,7 +7,7 @@ import { carnationDrop, carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { group, box, beam, drum, relief, finish, both } from './kit.ts'
+import { group, box, beam, drum, oval, relief, finish, both } from './kit.ts'
 import { berth, type Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
 
@@ -1667,11 +1668,21 @@ export function quayBoat(p: Place) {
             [x + (X - x) * t, 0.93 + 0.12 * t - 0.5 * t * (1 - t), z + (Z - z) * t] as const
           beam(...at(k / 6), ...at((k + 1) / 6), 0.022, 0.022, 0xb8a888)
         }
-      // Mast and spreader visible from the bridge.
-      drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
-      box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)
-      for (const side of both)
-        beam(-11, deck + 5.14, 0, -11, deck + 4.1, side * 0.77, 0.022, 0.022, milk)
+      // Mast with a yard and two orange lanterns, where the lines of A45420S and
+      // A47104S pass within 2 m of each other. The flag is red and white and never
+      // sharp, so its stripes are inferred.
+      const oak = 0xaa8356
+      mast({ height: 7.1, foot: 0.06, tip: 0.03, colour: oak, end: 'ball', cleat: 1.1 }, -11, deck, 0, {
+        kind: 'pennon',
+        design: 'poiret',
+        drop: 0.12,
+      })
+      box(-11, deck + 4.9, 0, 0.041, 0.05, 1.84, milk)
+      for (const side of both) {
+        beam(-11, deck + 5.8, 0, -11, deck + 4.92, side * 0.9, 0.018, 0.018, milk)
+        drum(-11, deck + 4.62, side * 0.9, 0.008, 0.28, 0x4c4740, 6)
+        oval(-11, deck + 4.46, side * 0.9, 0.2, 0.34, 0.2, 0xc8682e)
+      }
       blueTerrace(deck, meshGuard)
     }
   })

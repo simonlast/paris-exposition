@@ -1,3 +1,4 @@
+import { raise } from '../flags/mast.ts'
 import * as T from 'three'
 import {
   common,
@@ -1761,27 +1762,13 @@ function flagMast(f: Form) {
       ],
       10,
     )
-    // The cloth: soft folds, full at the hoist and drawn to a tip.
-    const rows = 26,
-      round = 18
-    const cloth = (j: number, i: number): XYZ => {
-      const t = j / rows,
-        y = mast.height - 0.5 - t * (mast.height - 2.7),
-        a = (i / round) * 2 * Math.PI
-      const wide = 0.27 * (1 - t) ** 0.6 * (0.9 + 0.1 * Math.sin(7 * t)) + 0.012,
-        thick = 0.42 * wide
-      const fold = 1 + 0.2 * Math.sin(3 * a + 5 * t) + 0.12 * Math.sin(5 * a - 4 * t)
-      const lean = 0.08 + 0.25 * Math.sqrt(t) + 0.03 * Math.sin(5 * t)
-      return [-lean - wide * fold * Math.cos(a), y, 0.05 * Math.sin(4 * t) + thick * fold * Math.sin(a)]
-    }
-    f.use('plaster', 0x7c4433)
-    for (let j = 0; j < rows; j++)
-      for (let i = 0; i < round; i++)
-        f.quad(cloth(j + 1, i), cloth(j, i), cloth(j, i + 1), cloth(j + 1, i + 1))
-    f.use('metal', 0x39352c)
-    f.tube([cloth(rows, 0), [cloth(rows, 0)[0] - 0.01, 2.0, 0.02]], 0.007, 4)
   })
 }
+
+// The cloth on the mast. It is the brown of the pole in A45411S and hangs to
+// about 2.7 m; no other colour shows there.
+export const polandFlag = () =>
+  raise('calm', 'poland', mast.x, mast.height - 0.4, mast.z, 0.12, { size: 1.72, begin: 3.6 })
 
 export function polandPavilion() {
   const f = new Form(66)

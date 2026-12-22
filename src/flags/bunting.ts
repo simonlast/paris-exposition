@@ -1,0 +1,187 @@
+import * as T from 'three'
+
+// What a flag is sewn from. Colours are dyed wool in daylight.
+export type Design = {
+  dyes: [number, number, number]
+  // Where the second and third cloths begin, counted from the pole, or from the
+  // top when they lie one above the other.
+  cuts?: [number, number]
+  across?: boolean
+  // Drawn on the first cloth in the second dye: the cross of Denmark, the crescent
+  // and star of Turkey, or the small hammer, sickle and star of the Soviet Union.
+  badge?: 'cross' | 'crescent' | 'sickle'
+}
+export const designs = {
+  france: { dyes: [0x26304f, 0xe4ddcc, 0x96392d], cuts: [1 / 3, 2 / 3] },
+  belgium: { dyes: [0x1d1b1c, 0xc99a35, 0xa33e33], cuts: [1 / 3, 2 / 3] },
+  spain: { dyes: [0xa53d32, 0xd0a23c, 0xa53d32], cuts: [0.25, 0.75], across: true },
+  denmark: { dyes: [0xad3c37, 0xe9e4d6, 0xad3c37], badge: 'cross' },
+  turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
+  soviet: { dyes: [0xa3382e, 0xd2a544, 0xa3382e], badge: 'sickle' },
+  poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
+  // One cloth from end to end.
+  poland: { dyes: [0x74392c, 0, 0] },
+  red: { dyes: [0x96352a, 0, 0] },
+  rust: { dyes: [0x7d4735, 0, 0] },
+  olive: { dyes: [0x857a55, 0, 0] },
+  yellow: { dyes: [0xbca25a, 0, 0] },
+  navy: { dyes: [0x3d466c, 0, 0] },
+  pale: { dyes: [0xd0cfcc, 0, 0] },
+} satisfies Record<string, Design>
+export type DesignName = keyof typeof designs
+export const designNames = Object.keys(designs) as DesignName[]
+
+// One finish for every flag of the fair: wool bunting, sewn in strips, thin
+// enough that the sun shines through it. The points move in the vertex shader.
+export function buntingMaterial(moves: T.Texture) {
+  const material = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide })
+  const rows = designNames.map((k) => designs[k] as Design)
+  const dyes = rows.flatMap((d) => d.dyes.map((c) => new T.Color(c)))
+  const cuts = rows.map(
+    ({ cuts = [2, 3], across, badge }) => new T.Vector4(...cuts, Number(!!across), 1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? '')),
+  )
+  material.userData.albedo = [0.3, 0.26, 0.25]
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.moves = { value: moves }
+    shader.uniforms.dyes = { value: dyes }
+    shader.uniforms.cuts = { value: cuts }
+    shader.vertexShader =
+      `uniform highp sampler2D moves;
+      attribute vec4 poseA, poseB, poseC, poseD, sewn, open;
+      varying vec2 cloth; varying vec4 vSewn, vOpen;
+      vec4 moved(int k){ int i=int(poseD.w)+gl_VertexID*42+k; return texelFetch(moves,ivec2(i&1023,i>>10),0); }\n` +
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `float w[14]=float[14](poseA.x,poseA.y,poseA.z,poseA.w,poseB.x,poseB.y,poseB.z,poseB.w,
+            poseC.x,poseC.y,poseC.z,poseC.w,poseD.x,poseD.y);
+          vec3 shiftBy=vec3(0.), objectNormal=normal; vOpen=open;
+          for(int k=0;k<14;k++){
+            shiftBy+=w[k]*moved(3*k).xyz;
+            objectNormal+=w[k]*moved(3*k+1).xyz;
+            vOpen+=w[k]*moved(3*k+2);
+          }
+          objectNormal=normalize(objectNormal);
+          cloth=uv; vSewn=sewn;
+          // From the flag's own directions to the camera's.
+          vOpen.xyz=normalMatrix*mat3(instanceMatrix)*vOpen.xyz/poseD.z;`,
+        )
+        .replace('#include <begin_vertex>', 'vec3 transformed=position+shiftBy;')
+        // The kept sun map holds the mean shape. Look for the shade of buildings
+        // and trees, a stride towards the sun and so clear of the flag itself.
+        .replace(
+          '#include <worldpos_vertex>',
+          `vec4 worldPosition=vec4(position,1.);
+          #ifdef USE_INSTANCING
+            worldPosition=instanceMatrix*worldPosition;
+          #endif
+          worldPosition=modelMatrix*worldPosition;
+          #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+            mat4 sunMap=directionalShadowMatrix[0];
+            worldPosition.xyz-=poseD.z*2.5*normalize(vec3(sunMap[0][2],sunMap[1][2],sunMap[2][2]));
+          #endif`,
+        )
+    shader.fragmentShader =
+      `uniform vec3 dyes[${dyes.length}]; uniform vec4 cuts[${cuts.length}];
+      varying vec2 cloth; varying vec4 vSewn, vOpen;
+      float layers;
+      float strip(float d,float half_,float px){ return clamp((half_-abs(d))/max(px,1e-5)+.5,0.,1.)*min(1.,2.*half_/max(px,1e-5)); }
+      float crescent(vec2 p,float r,float off,float inner){ return min(r-length(p),length(p-vec2(off,0.))-inner); }
+      float star(vec2 p,float r){
+        const vec2 k=vec2(.809017,-.587785), l=vec2(-.809017,-.587785);
+        p.x=abs(p.x); p-=2.*max(dot(k,p),0.)*k; p-=2.*max(dot(l,p),0.)*l; p.x=abs(p.x); p.y-=r;
+        vec2 side=.382*vec2(.587785,.809017)-vec2(0.,1.);
+        float h=clamp(dot(p,side)/dot(side,side),0.,r);
+        return -length(p-side*h)*sign(p.y*side.x-p.x*side.y);
+      }
+      float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float soft(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),f.x),f.y); }\n` +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `{
+          int made=int(vSewn.x+.5);
+          vec4 cut=cuts[made];
+          vec2 size=vSewn.yz, at=cloth*size;
+          vec2 px=fwidth(at)+1e-5;
+          bool over=cut.z>.5;
+          float along=over?1.-cloth.y:cloth.x, reach=over?size.y:size.x, blur=over?px.y:px.x;
+          float a=clamp((along-cut.x)*reach/blur+.5,0.,1.), b=clamp((along-cut.y)*reach/blur+.5,0.,1.);
+          vec3 dye=mix(mix(dyes[3*made],dyes[3*made+1],a),dyes[3*made+2],b);
+          // The arms are a seventh of the hoist wide, and the first quarter square.
+          if(cut.w>1.5){
+            float fine=max(px.x,px.y)/size.y;
+            float sign;
+            if(cut.w<2.5){
+              vec2 to=at/size.y-.5;
+              sign=max(crescent(to,.25,.0625,.2),star((to-vec2(.27,0.)).yx*vec2(1.,-1.),.125));
+            }else{
+              vec2 to=at/size.y-vec2(.3,.72);
+              // Haft from the lower right to the head at the upper left.
+              vec2 haft=vec2(to.x+to.y,to.y-to.x)*.7071;
+              float hammer=max(min(.011-abs(haft.x),.1-abs(haft.y)),min(.036-abs(haft.x+.008),.017-abs(haft.y-.085)));
+              float sickle=max(crescent(vec2(-to.x-to.y,to.x-to.y)*.7071,.1,.022,.088),min(.011-abs(to.x+to.y+.02)*.7071,.03-abs(to.y-to.x+.23)*.7071));
+              sign=max(max(hammer,sickle),star(to-vec2(0.,.155),.04));
+            }
+            dye=mix(dye,dyes[3*made+1],clamp(sign/fine+.5,0.,1.));
+          }else if(cut.w>.5){
+            float arm=size.y/14.;
+            float bar=clamp((arm-abs(at.y-.5*size.y))/px.y+.5,0.,1.);
+            float post=clamp((arm-abs(at.x-size.y/2.))/px.x+.5,0.,1.);
+            dye=mix(dye,dyes[3*made+1],max(bar,post));
+          }
+          // Strips half a yard wide, felled together, and a folded hem all round.
+          float edge=min(min(at.y,size.y-at.y),size.x-at.x);
+          float hem=clamp((.026-edge)/max(px.x,px.y)+.5,0.,1.);
+          float felled=max(strip((along-cut.x)*reach,.008,blur),strip((along-cut.y)*reach,.008,blur));
+          float wide=size.y/max(1.,floor(size.y/.46+.5));
+          float lane=(fract(at.y/wide+.5)-.5)*wide;
+          felled=max(felled,strip(lane,.006,px.y)*step(.3,min(at.y,size.y-at.y)/wide));
+          // Two rows of stitches show as fine dark lines.
+          float stitch=max(strip(edge-.024,.0022,max(px.x,px.y)),strip(abs(lane)-.006,.0018,px.y)*step(.3,min(at.y,size.y-at.y)/wide));
+          float tape=clamp((.045-at.x)/px.x+.5,0.,1.);
+          layers=1.+hem+1.4*felled+2.*tape;
+          dye=mix(dye,vec3(.66,.62,.52),tape*vSewn.w);
+          // Uneven dye, and dust that gathers towards the free end.
+          float worn=soft(at*vec2(1.7,2.9)+vSewn.x*7.)*.6+soft(at*9.)*.4;
+          dye*=.93+.14*worn;
+          dye=mix(dye,vec3(dot(dye,vec3(.3,.5,.2)))*vec3(1.05,1.,.9),.05+.07*cloth.x);
+          // The threads themselves, from close by. Beyond that they blend.
+          float near=clamp(1.-max(px.x,px.y)/.0007,0.,1.);
+          vec2 yarn=at/.0011;
+          float check=.5+.5*sin(6.28318*yarn.x)*sin(6.28318*yarn.y);
+          dye*=1.+near*(.34*check-.17);
+          float slub=clamp(1.-max(px.x,px.y)/.006,0.,1.);
+          dye*=1.+slub*.09*(soft(at*vec2(60.,900.))+soft(at*vec2(900.,60.))-1.);
+          diffuseColor.rgb=dye*(1.-.12*min(layers-1.,1.5))*(1.-.35*stitch);
+          }`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          #if NUM_DIR_LIGHTS > 0
+          {
+            // Thin wool lets a good part of the sun through, coloured twice over
+            // by the dye. Hems and seams are double and stay dark.
+            float past=pow(.42,layers-1.);
+            float back=max(0.,-dot(normal,directLight.direction));
+            vec3 tint=pow(max(diffuseColor.rgb,vec3(.001)),vec3(1.22));
+            // Where other folds hang between this one and the sun, a third of
+            // the light still comes through them.
+            float clear=smoothstep(.12,.8,vOpen.w+dot(vOpen.xyz,directLight.direction));
+            float sun=mix(.3,1.,clear);
+            reflectedLight.directDiffuse*=.9*sun;
+            reflectedLight.indirectDiffuse*=mix(.55,1.,smoothstep(.3,.85,vOpen.w));
+            reflectedLight.directDiffuse+=sun*tint*directLight.color*back*past*.9*RECIPROCAL_PI;
+            #if NUM_HEMI_LIGHTS > 0
+              vec3 behind=getHemisphereLightIrradiance(hemisphereLights[0],-geometryNormal);
+              reflectedLight.indirectDiffuse+=tint*behind*past*.3*RECIPROCAL_PI;
+            #endif
+          }
+          #endif`,
+        )
+  }
+  material.customProgramCacheKey = () => 'bunting-' + designNames.length
+  return material
+}

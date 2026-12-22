@@ -1,3 +1,5 @@
+import { hoistFlags } from './flags/index.ts'
+import { strayFlags } from './flags/stray.ts'
 import { hangSigns } from './signs/relief.ts'
 import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
@@ -106,6 +108,7 @@ export function pavilions(
   probe?.mark?.('Pomone')
   life()
   placeSigns()
+  strayFlags()
   probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
@@ -115,6 +118,7 @@ export function pavilions(
     hidden?: (bounds: T.Box3) => boolean,
   ) {
     breeze(seconds)
+    wave(seconds, eye)
     advanceGrove(seconds, eye, frustum, hidden)
   }
   probe?.mark?.('landscape')
@@ -124,6 +128,7 @@ export function pavilions(
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
   hangSigns(scene, 3)
+  const wave = hoistFlags(scene)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()

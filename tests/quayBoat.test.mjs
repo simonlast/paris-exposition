@@ -8,7 +8,8 @@ import { mayQuay } from '../tools/studies.mjs'
 import { quayWorks } from '../src/quayWorks.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
-import { flush, group } from '../src/kit.ts'
+import { group } from '../src/kit.ts'
+import { flush } from './boatFlush.mjs'
 import { ballRadius, seedlings } from '../src/bedding.ts'
 import { survey } from '../src/survey.ts'
 import { carnationWindows } from '../src/carnations.ts'
@@ -81,7 +82,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
   // A45420S adds the ruled boards and reflectors at its stairhead, and
   // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
-  assert.ok(triangles <= 200000 && meshes.length <= 54, 'Poiret geometry budget')
+  // A45420S and A47104S add the mast with its ropes and two lanterns.
+  assert.ok(triangles <= 200000 && meshes.length <= 58, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -132,7 +134,7 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   )
   const envelope = new T.Box3().setFromObject(scene)
   assert.ok(!frustum.intersectsBox(envelope), 'hall cuts into the Rol view')
-  const signs = scene.children.filter((o) => o.geometry instanceof T.ExtrudeGeometry)
+  const signs = scene.children.filter((o) => o.name === 'Éditions Albert Lévy')
   assert.equal(signs.length, 1)
   const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
   assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')

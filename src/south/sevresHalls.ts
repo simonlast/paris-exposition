@@ -2,6 +2,7 @@
 // read from the vertical air photograph of 24 May 1925. The heights and the
 // corners of the south faces come from A45501S, A45520S and A45583S solved
 // together. They agree with the plan within half a metre.
+import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief } from '../kit.ts'
 import { inscription } from '../lettering.ts'
@@ -356,10 +357,9 @@ export function sevresTerrace() {
     }
 }
 
-// Tricolour hanging slack on a white pole with a tiled foot.
-// Read from A46215S; the foot is hidden in the others.
-function flagpole() {
-  const h = 11
+// The foot of a white pole, tiled to a little above head height. Read from
+// A46215S; it is hidden in the others.
+function tiledFoot() {
   const tiles = [0x9a7f5a, 0x7d8a74, 0xa8553c, 0x5c6f80, 0xc3a878, 0x8c4a38]
   const parts: T.BufferGeometry[] = [
     turned(
@@ -367,8 +367,6 @@ function flagpole() {
         [0.13, 0],
         [0.13, 3.1],
         [0.09, 3.14],
-        [0.05, h],
-        [0, h],
       ],
       20,
       (x, y, z) => {
@@ -378,7 +376,6 @@ function flagpole() {
         return tiles[(row * 5 + col * 3 + ((row * col) % 4)) % 6]
       },
     ),
-    slab(0, h, 0, 0.3, 0.04, 0.3, 0xd9d4c8),
   ]
   for (let k = 0; k < 26; k++)
     parts.push(
@@ -391,43 +388,25 @@ function flagpole() {
         0xcfc6b3,
       ),
     )
-  // Bands run down the hoist as the cloth folds on itself.
-  const long = 5,
-    hoist = 2.4
-  const at = (u: number, v: number): V3 => {
-    const l = u * long,
-      fall = l * 0.92,
-      out = 0.5 * Math.sin(Math.min(1, u * 1.15) * 1.5) * (0.35 + 0.65 * v)
-    const fold = 0.13 * Math.sin(l * 2.2 + v * 9) * Math.min(1, u * 5)
-    return [0.06 + out * 0.9 + fold * 0.35, h - 0.35 - hoist * (1 - v) * (1 - 0.72 * u) - fall, fold]
-  }
-  for (const [u0, u1, tone] of [
-    [0, 1 / 3, 0x2f3f66],
-    [1 / 3, 2 / 3, 0xe8e4da],
-    [2 / 3, 1, 0xa83a30],
-  ])
-    for (const back of [false, true])
-      parts.push(
-        sheet(
-          14,
-          22,
-          (u, v) => {
-            const [x, y, z] = at(u0 + (u1 - u0) * u, v)
-            return [x, y, z + (back ? -0.004 : 0.004)]
-          },
-          (x, y, z) => mix(tone, 0x1c1a1a, 0.22 * noise(x * 5 + 3, y * 2) + (z < 0 ? 0.08 : 0)),
-          back,
-        ),
-      )
   return fuse(...parts)
 }
-// The first is solved from A45501S, A45520S and A45583S. The second lies on its
-// line of sight in A46215S where the air photograph has a mast before the wine
-// tower; that distance makes it 15 m high.
+// Long tricolours, slack on white poles. The first pole is solved from A45501S,
+// A45520S and A45583S. The second lies on its line of sight in A46215S where the
+// air photograph has a mast before the wine tower. That distance makes it 15 m
+// high, and its three bands 2.5, 3 and 2.9 m long. The hoists are inferred: the
+// cloth never opens in a photograph.
 export function sevresFlags() {
-  for (const [x, z, bearing, k] of [
-    [10, 259.4, 20, 1],
-    [29.2, 296.3, 60, 1.37],
-  ])
-    relief('sevres-flag', flagpole, x - fit.x, 0, z - fit.z, k, k, k, 0xffffff, bearing)
+  for (const [x, z, height, drop, size, begin] of [
+    [10, 259.4, 10.45, 0.55, 0.57, 14],
+    [29.2, 296.3, 15, 0.45, 1, 7.67],
+  ]) {
+    relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
+    mast(
+      { height, foot: 0.092, tip: 0.05, colour: 0xe9e6de, end: 'cap', endColour: 0xd9d4c8, cleat: 3.5 },
+      x - fit.x,
+      0,
+      z - fit.z,
+      { kind: 'streamer', design: 'france', drop, size, begin },
+    )
+  }
 }

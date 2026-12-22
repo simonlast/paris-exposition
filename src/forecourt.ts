@@ -1,3 +1,5 @@
+import { windBearing } from './flags/index.ts'
+import { raise } from './flags/mast.ts'
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { bush, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
@@ -85,9 +87,7 @@ function bandedMast(h: number) {
     if (y < 5.3) i = 1
   }
   oval(0, h, 0, 0.42, 0.42, 0.42, 0xb99a54)
-  for (const s of both)
-    for (const [k, c] of [0x8d4632, 0x8a7a45].entries())
-      relief('honour-pennants' + k, () => pennants(h, k), 0, 0, 0, 1, 1, 1, c, s < 0 ? 180 : 0)
+  for (const s of both) pennants(h, s)
   for (const s of both)
     relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
 }
@@ -102,40 +102,20 @@ function halyard(h: number) {
   )
   return g.geometry()
 }
-// Narrow pennants hang from the halyard, alternately rust and olive.
-function pennants(h: number, odd: number) {
-  const g = new Mold()
+// Small flags hang from the halyard. Most are rust and some olive, as far as
+// A47920 shows, tied on by hand and never quite even.
+function pennants(h: number, side: number) {
   const n = 20
-  for (let i = odd; i < n; i += 2) {
-    const a = line(h, (i + 0.5) / n),
-      b = line(h, (i + 0.95) / n)
-    const swing = 0.16 * Math.sin(i * 2.1),
-      out = 0.2 + 0.1 * Math.sin(i * 3.7)
-    const row = (t: number) => {
-      const p = b.clone().lerp(a, t)
-      return [0, 0.5, 1].map((u) =>
-        p
-          .clone()
-          .add(
-            new T.Vector3(
-              out * u * (1 - t * 0.2),
-              -0.42 * u * (1 - t * 0.55),
-              swing * u + 0.05 * Math.sin(5 * u + 3 * t + i),
-            ),
-          ),
-      )
-    }
-    const rows = [row(0), row(0.5), row(1)]
-    const at = rows.map((r) => r.map((v) => g.vertex(v)))
-    for (let j = 1; j < 3; j++)
-      for (let k = 1; k < 3; k++) {
-        const q = [at[j - 1][k - 1], at[j - 1][k], at[j][k], at[j][k - 1]]
-        g.indices.push(q[0], q[1], q[2], q[0], q[2], q[3])
-        const m = q.map((v) => g.vertex(new T.Vector3(g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2])))
-        g.indices.push(m[0], m[2], m[1], m[0], m[3], m[2])
-      }
+  for (let i = 0; i < n; i++) {
+    const roll = (k: number) => (Math.abs(Math.sin((i + 1) * 12.9898 + side * 4.1 + k * 78.233)) * 43758.5453) % 1
+    const a = line(h, (i + 0.8 + 0.3 * roll(1)) / n)
+    raise('bunt', roll(2) < 0.36 ? 'olive' : 'rust', side * a.x, a.y, side * a.z, 0.02, {
+      tape: false,
+      size: 0.56 + 0.18 * roll(3),
+      bearing: windBearing + 50 * (roll(4) - 0.5),
+      begin: 20 * roll(5),
+    })
   }
-  return g.geometry()
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
