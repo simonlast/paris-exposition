@@ -98,7 +98,14 @@ test('A click finds the building or the ground it shows, and the sky leads nowhe
   assert.ok(Math.abs(turn(wall.yaw, 0)) < 30)
 })
 test('Speed grows smoothly with height, and only what is taller than the eye stops it', () => {
-  for (let y = 0; y < 620; y++) assert.ok(pace(y + 1) >= pace(y) && pace(y + 1) - pace(y) < 0.5)
+  for (const held of [0, 0.5, 1, 2, 9])
+    for (let y = 0; y < 620; y += 0.1) {
+      const more = pace(y + 0.1, held) - pace(y, held)
+      assert.ok(more >= 0 && more < 0.4, `${more} at ${y}`)
+    }
+  // The walk keeps its speed however long the key is held.
+  assert.equal(pace(walkingEye, 9), 1.35)
+  assert.ok(pace(5, 2) > 1.3 * pace(5) && pace(600, 2) < 1.05 * pace(600))
   const p = places.find((p) => p.kind === 'pomone')
   const start = { x: p.x, z: p.z + p.d / 2 + 12, yaw: 0, pitch: 0 }
   for (const y of [walkingEye, 6, 12]) {

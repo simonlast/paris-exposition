@@ -312,10 +312,23 @@ export function lowest(x: number, z: number) {
 }
 export const standing = (v: View) => v.y < walkingEye + 0.05 && walkable(v.x, v.z)
 // Move across. Near the ground walls and edges stop the way, higher up they pass
-// below. Speed grows evenly with height, from a brisk walk to the whole site.
-export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
+// below. Speed grows with height, from a brisk walk to the whole site, and picks
+// up quickly on leaving the ground. `held` is how long the key has been down, in
+// seconds: low flight builds up to 1.5 times over the first two. At eye level it
+// changes nothing, so rising and landing never jump.
+export function pace(y: number, held = 0) {
+  const h = Math.max(0, y - walkingEye)
+  const u = Math.min(1, held / 2)
+  const surge = (0.7 * u * u * (3 - 2 * u) * h * 30) / ((h + 1.5) * (h + 30))
+  return (1.35 + 0.52 * h + (10 * h) / (h + 8)) * (1 + surge)
+}
 export function move(v: View, dx: number, dz: number) {
   if (standing(v)) return walkStep(v, dx, dz)
+  // Low down a fast frame could step across a wall, so take it in parts.
+  const parts = v.y < 40 ? Math.ceil(Math.hypot(dx, dz) / 0.6) : 1
+  for (let i = 0; i < parts; i++) glide(v, dx / parts, dz / parts)
+}
+function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
