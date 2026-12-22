@@ -165,7 +165,7 @@ test('A47154 · four figures stand where the plate shows them, and the veil swee
   assert.equal(seen(2145, 1420)[0], 'silk')
   assert.equal(seen(2325, 1410)[0], 'silk')
   assert.equal(seen(2230, 1385)[0], 'cloth')
-  assert.equal(seen(2185, 1455)[0], 'fur')
+  assert.equal(seen(2185, 1455)[0], 'tulle')
   // The mauve figure stands well behind the girl.
   assert.ok(seen(2231, 1262)[1] - seen(2343, 1292)[1] > 0.3)
 })

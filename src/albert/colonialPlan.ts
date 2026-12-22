@@ -37,7 +37,7 @@ export function colonialHit(px: number, pz: number, pad: number) {
 
 // Casts of tools/colonial.py: plate metres, foot and the bearing of the wall.
 // `turn` marks the copy that closes the back of a free ornament.
-export type Cast = { cast: string; stuff: 'jade' | 'moss'; u: number; v: number; y: number; bearing: number }
+export type Cast = { cast: string; stuff: 'jade' | 'moss' | 'gilt'; u: number; v: number; y: number; bearing: number }
 const north = (cast: string, u: number, y: number, out: number, stuff: Cast['stuff'] = 'jade'): Cast => ({ cast, stuff, u, v: colonial.front - out, y, bearing: 180 })
 // An ornament that is seen from both sides is two casts back to back. Their
 // flat backs meet inside.
@@ -53,7 +53,7 @@ export const casts: Cast[] = [
   north('lattice-side', 7.255, 7.32, 0),
   north('lattice-side', 4.385, 7.32, 0),
   north('lattice-top', 5.82, 7.86, 0),
-  north('tablet', 5.82, 3.46, 0.12, 'moss'),
+  north('tablet', 5.82, 3.46, 0.12, 'gilt'),
   north('fret', 5.795, 3.07, 0.15),
   north('strip', 7.245, 0.88, 0.2),
   north('strip', 4.315, 0.88, 0.2),

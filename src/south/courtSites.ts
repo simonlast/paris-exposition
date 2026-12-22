@@ -5,6 +5,11 @@ import type { Move, Solid } from './solid.ts'
 // photograph agree on the size: turrets 48.9 m apart and a court 30.6 m wide.
 // `front` and `yard` keep the solved numbers, and these frames carry them to
 // true metres: scale by k about the axis, with z0 landing on z.
+// The axis of the court, in the middle of the avenue's kerbs. Every x below is
+// measured from it. The vertical photograph gives -1.35 for the turrets, the
+// long walls and the round pool, pc-esplanade-day -0.95 for the turrets and
+// pc-fountain-avenue -1.05 for the fountain.
+export const axis = -1.15
 export const frames = {
   front: { k: 0.9038, z0: 510.91, z: 509.4 },
   yard: { k: 0.889, z0: 541.64, z: 545.3 },
@@ -50,7 +55,20 @@ export const yard = {
   // Middle piers of the open north side. A46172S looks past them freely.
   pier: 4.4,
 }
-export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 6.4, edge: 7.85 }
+// The vertical photograph shows the pool 15 m across its flats inside a thin pale
+// rim, a band of grass round it to `edge` (to `north` on the side of the avenue),
+// and a pavement in front whose kerb runs round at `kerb`.
+export const fountain = {
+  x: axis,
+  z: 491.4,
+  height: 14.69,
+  // Its own scale. A45486 wants 0.91 here, pc-fountain-avenue about 0.97.
+  k: 0.93,
+  rim: 7.5,
+  edge: 9.75,
+  north: 8.9,
+  kerb: 10.6,
+}
 
 // Side galleries and back range, in metres. The parapet is 7.4 m high.
 export const range = {
@@ -62,18 +80,18 @@ export const range = {
   eave: 5.5,
   court: 561.1,
 }
-const centre = { x: 0, z: 541 }
+const centre = { x: axis, z: 541 }
 const both = [-1, 1]
 const place = (f: { k: number; z0: number; z: number }) => ({
   at: (x: number, z: number, w: number, d: number, turn?: number): Solid => ({
-    x: x * f.k - centre.x,
+    x: x * f.k,
     z: via(f, z) - centre.z,
     w: w * f.k,
     d: d * f.k,
     turn,
   }),
   disc: (x: number, z: number, r: number): Solid => ({
-    x: x * f.k - centre.x,
+    x: x * f.k,
     z: via(f, z) - centre.z,
     r: r * f.k,
   }),
@@ -107,8 +125,8 @@ export const solids: Record<string, Solid[]> = {
 }
 export const moves: Record<string, Move> = {
   '1': { ...centre, w: 31, d: 62, h: 9 },
-  '4E': { ...wing, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
-  '4W': { ...wing, x: -wing.x, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
+  '4E': { ...wing, x: axis + wing.x, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
+  '4W': { ...wing, x: axis - wing.x, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
   '9': { x: fountain.x, z: fountain.z, w: 18, d: 18, h: 13.4 },
 }
 // Theatre on the east and library on the west. Plan II of the report gives the
@@ -179,7 +197,7 @@ export const westPool: [number, number][] = [
 ]
 // The covered walk that carries each gallery round to the outer turrets.
 // Plan II draws its posts in pairs, one pair on each side of the road.
-export const curve = { x: 26.3, z: 497.5, inner: 12.85, outer: 16.69, sweep: 90, spans: 3 }
+export const curve = { x: 27.5, z: 497.5, inner: 12.85, outer: 16.69, sweep: 90, spans: 3 }
 const curved = (s: number) =>
   [curve.inner, curve.outer].flatMap((r) =>
     Array.from({ length: curve.spans + 1 }, (_, i) => {
@@ -198,7 +216,7 @@ for (const [ref, s, set] of [
     z1 = Math.max(...blocks.map((b) => b.z1)),
     x = (x0 + x1) / 2,
     z = (z0 + z1) / 2
-  moves[ref] = { x, z, w: x1 - x0, d: z1 - z0, h: s > 0 ? 13.7 : 9.6 }
+  moves[ref] = { x: axis + x, z, w: x1 - x0, d: z1 - z0, h: s > 0 ? 13.7 : 9.6 }
   solids[ref] = [
     ...blocks.map((b) => ({
       x: (b.x0 + b.x1) / 2 - x,
@@ -218,7 +236,7 @@ for (const [ref, s, set] of [
 
 // Raised paving. For groundHeight in model.ts: 0.36 m above grade, with steps.
 export function courtHeight(x: number, z: number) {
-  const u = Math.abs(x),
+  const u = Math.abs(x - axis),
     edge = via(frames.front, 508.2)
   if (u > 23.2 || z < edge || z > via(frames.yard, yard.south)) return 0
   if (u > range.inner && z > via(frames.front, front.wall)) return 0

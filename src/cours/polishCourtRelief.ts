@@ -159,12 +159,6 @@ export function eagle(f: Form, x: number, y: number, z: number, w: number, h: nu
   // A field of small pyramids with four faces, u and v in cells.
   const studs = (u: number, v: number) => Math.min(tent(u), tent(v))
   const slant = (p: number, q: number) => studs(p + q, p - q)
-  const seg = (u: number, v: number, a: number[], b: number[]) => {
-    const [dx, dy] = [(b[0] - a[0]) * w, (b[1] - a[1]) * h]
-    const [px, py] = [(u - a[0]) * w, (v - a[1]) * h]
-    const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy)))
-    return Math.hypot(px - t * dx, py - t * dy)
-  }
   const height = (u: number, v: number): number => {
     const c = u - 0.485,
       a = Math.abs(c)
@@ -174,18 +168,18 @@ export function eagle(f: Form, x: number, y: number, z: number, w: number, h: nu
     let top = 0
     // Tail: a plain triangle spreading to the foot.
     if (v < 0.3 && a < 0.16 * (1 - v / 0.3)) return 0.62 + 0.3 * (1 - a / 0.17)
-    // Breast, three pyramids wide, running up into the neck.
+    // Breast, six pyramids wide, running up into the neck.
     if (v < 0.72 && v > 0.2 && a < 0.14 - 0.1 * ease(0.5, 0.72, v))
-      return 0.6 + 0.4 * slant((c * w) / 0.27 + 0.5, ((v - 0.2) * h) / 0.27)
+      return 0.56 + 0.44 * slant((c * w) / 0.15 + 0.5, ((v - 0.2) * h) / 0.15)
     if (v >= 0.6 && v < 0.95 && a < 0.035 + 0.03 * ease(0.78, 0.6, v)) return 0.85 - 6 * a
-    // Head and beak: two strokes that leave the neck to the left and right.
-    const beak = Math.min(
-      seg(u, v, [0.485, 0.9], [0.42, 0.95]),
-      seg(u, v, [0.42, 0.95], [0.37, 0.88]),
-      seg(u, v, [0.485, 0.93], [0.55, 0.9]),
-      seg(u, v, [0.55, 0.9], [0.6, 0.97]),
-    )
-    if (beak < 0.034) top = 0.7 * Math.sqrt(1 - beak / 0.034)
+    // Head and beak: one wave that leaves the neck to the left and right,
+    // thick over the neck and thin at both ends.
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23
+      const [bu, bv] = [0.365 + 0.235 * t, 0.915 + 0.035 * Math.sin(Math.PI * (2 * t - 0.12)) + 0.03 * t]
+      const d = Math.hypot((u - bu) * w, (v - bv) * h) / (0.014 + 0.036 * Math.sin(Math.PI * t) ** 0.8)
+      if (d < 1) top = Math.max(top, 0.95 * Math.sqrt(1 - d * d))
+    }
     // Wings under a round shoulder.
     const outer = 0.475 - a
     const r = Math.hypot((a - 0.215) / 0.255, Math.max(0, v - 0.6) / 0.385)
@@ -195,8 +189,8 @@ export function eagle(f: Form, x: number, y: number, z: number, w: number, h: nu
       const plain = ease(0.66, 0.74, v + 0.18 * (a - 0.2))
       const band = v < 0.2
       const cut = band
-        ? slant((a * w) / 0.23, (v * h) / 0.23)
-        : 0.35 + 0.65 * tent((a * w) / 0.165) * (0.3 + 0.7 * tent((v * h) / 0.17 + 0.5))
+        ? slant((a * w) / 0.135, (v * h) / 0.135)
+        : 0.35 + 0.65 * tent((a * w) / 0.125) * (0.55 + 0.45 * tent((v * h) / 0.13 + 0.5))
       const edge = Math.min(outer, v < 0.6 ? 1 : (1 - r) * 0.3)
       top = Math.max(top, (0.45 + 0.4 * (cut * (1 - plain) + 0.8 * plain)) * ease(-0.005, 0.03, edge))
     }
@@ -204,9 +198,9 @@ export function eagle(f: Form, x: number, y: number, z: number, w: number, h: nu
     const [cx, cy] = [(a - 0.175) * w, (v - 0.9) * h]
     const d = Math.hypot(cx, cy),
       turn = (Math.atan2(cy, cx) / (2 * Math.PI) + 1) % 1
-    if (d < 0.075) {
-      const wind = tent((d / 0.075) * 1.5 + turn)
-      top = Math.max(top, 0.45 + 0.7 * wind * ease(0.078, 0.06, d))
+    if (d < 0.098) {
+      const wind = tent((d / 0.098) * 1.5 + turn)
+      top = Math.max(top, 0.2 + 1.1 * wind * ease(0.1, 0.08, d))
     }
     return top
   }
@@ -214,9 +208,18 @@ export function eagle(f: Form, x: number, y: number, z: number, w: number, h: nu
   f.use('plaster', 0xffffff)
   skin(
     f,
-    [82, 48],
+    [120, 70],
     (u, v) => [x + (u - 0.5) * w, y + v * h, z + relief * height(u, v)],
-    (u, v) => (height(u, v) > 0.03 ? cream : straw),
+    (u, v) =>
+      Math.max(
+        height(u, v),
+        height(u - 0.002, v),
+        height(u + 0.002, v),
+        height(u, v - 0.004),
+        height(u, v + 0.004),
+      ) > 0.03
+        ? cream
+        : straw,
     (u, v, du, dv) => {
       // Split again only where the carving drops to the ground.
       const tops = [0, 0.5, 1].flatMap((i) => [0, 0.5, 1].map((j) => height(u + i * du, v + j * dv)))

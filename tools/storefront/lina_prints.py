@@ -77,7 +77,8 @@ yy, xx = np.mgrid[0 : h * k, 0 : w * k].astype(np.float32) / k
 p = 2 * np.pi / 8
 net = np.maximum.reduce([np.abs(np.cos(p * (xx * np.cos(a) + yy * np.sin(a)) / 2)) for a in (0.0, np.pi / 3, 2 * np.pi / 3)])
 thread = cv2.resize(np.clip((net - 0.955) / 0.045, 0, 1) * 255, (w, h), interpolation=cv2.INTER_AREA)
-cover = np.clip(70 + 1.35 * thread + 9 * noise(h, w, 30), 0, 255)
+# Alpha is the share of the view it covers, more where it gathers.
+cover = np.clip(178 + 0.2 * thread + 17 * noise(h, w, 11, 110), 120, 232)
 place('tulle', rgb(247, 245, 238) * (1 + 0.012 * noise(h, w, 3))[..., None], 668, 0, cover, 4)
 
 # Rose taffeta with its lilac shade, and a petal hem edged in silk cord.

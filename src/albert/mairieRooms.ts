@@ -339,7 +339,7 @@ const vault = (inset = 0): P[] => {
   return [...o, ...o.map(([d, y]): P => [deep - d, y]).reverse()]
 }
 const veins = new Color()
-function marble(f: Form, x: number, y: number, wide: number, tall: number, seed: number) {
+export function marble(f: Form, x: number, y: number, wide: number, tall: number, seed: number) {
   // Pale slabs with sharp dark veins, as in the photographs. The course of the veins is free.
   const s = 0.028
   const [n, m] = [Math.ceil(wide / s), Math.ceil(tall / s)]

@@ -12,7 +12,7 @@ import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
 import { gardens } from '../meadow.ts'
 import { geometry, surveyed } from './paris.ts'
-import { settle } from '../renderer/settle.ts'
+import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
@@ -257,6 +257,7 @@ export function city(scene: T.Scene) {
           .replace('#include <opaque_fragment>', distantAir())
     }
     settle(paving, 0.002)
+    leaveOutSlivers(paving, 900)
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
@@ -321,10 +322,10 @@ export function city(scene: T.Scene) {
       [371, 52],
     ]),
     worn([
-      [-700, 5.2],
+      [-700, -5.8],
       [-700, -41],
       [-692.8, -34.1],
-      [-690.9, 4.6],
+      [-691.45, -6.6],
     ]),
   ])
   add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03

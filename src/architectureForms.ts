@@ -16,7 +16,6 @@ export const forms = [
   ['boat-hull', '', 'uv'],
   ['maumejean-head', '', 'uv'],
   ['maumejean-sash', '', 'uv'],
-  ['japan-gable', '', 'uv'],
   ['amours-net', 'amours-net', 'wire'],
   ['boat-bow', 'Poiret bow', 'deck'],
   ['delices-cords', 'Délices cords', 'tube'],
