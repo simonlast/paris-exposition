@@ -2,19 +2,17 @@
 // the shop's own frame: x to the right, y up from the deck and z towards the
 // avenue, with 0 at the jamb faces and the river front at -5.5. Positions come
 // from the plate through the fitted camera. See research/storefronts.md.
-import { readFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, floor, ellipsoid } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
-import { cut } from './wrought.mjs'
+import { maxSign } from './max_sign.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { salon } from '../../src/maxPlan.ts'
 
 const kit = stock(new URL('./max.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
 const { half, posts, transom, door, stage, ground, depth, top, sill, pane } = salon
-const sign = JSON.parse(readFileSync(new URL('./max-sign.json', import.meta.url)))
 const tau = 2 * Math.PI
 const {
   solid,
@@ -193,23 +191,7 @@ pair(() => {
 // The wrought panel on the door, hung from two rods.
 {
   const f = pose(-0.033, 1.518, 0.022)
-  const mm = 0.001
-  const layer = {
-    pale: [0, 0.0052, 'gilt', 1.3],
-    guess: [0, 0.0052, 'gilt', 1.26],
-    dark: [-0.005, 0.0036, 'gilt', 0.5],
-  }
-  for (const s of sign.shapes) {
-    const [z0, rise, region, tint] = layer[s.kind]
-    cut(kit, s, { region, tint, frame: f, z0, rise })
-  }
-  for (const s of sign.stems)
-    tube(
-      s.map(([x, y]) => V(x * mm, y * mm, -0.0035)),
-      0.0019,
-      'iron',
-      { finish: 'gloss', sides: 5, frame: f },
-    )
+  maxSign(kit, f)
   // The plate shows sky right up to the frame and none between the leaves, so
   // the figures stand on a solid dark sheet.
   {

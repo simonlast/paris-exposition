@@ -78,17 +78,17 @@ Run `weil_prints.py` for the atlas and `weil.mjs` for the display.
 
 The [report plate](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/289#ill-24) looks straight through the shop to the river balustrade. The scan has lost everything between black and white, so outlines are good and tones are not.
 
-| Object                                                 | Standing          | Basis                                                                                       |
-| ------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
-| Posts, door, transom, bars that spell M A X            | Documented        | Fitted camera                                                                               |
-| Wrought sign with woman and deer                       | Partly documented | Outline traced on the plate (`max_sign.py`). Thin strokes are thicker than they were        |
-| White cape and coat, braid, ball collar, spotted cap   | Documented        | Outline and folds from the plate. Named ermine and skunk in L'Illustration, 31 October 1925 |
-| Dark coat with deep fur hem                            | Partly documented | Outline only. The front is not seen                                                         |
-| Figure at the river front                              | Partly documented | Seen from behind. Her face, hands and jacket are inferred                                   |
-| Velvet curtains, carpet, stages, turntables, show card | Partly documented | Positions and main shapes. The small letters on the card cannot be read                     |
-| Colours                                                | Inferred          |                                                                                             |
+| Object                                                 | Standing          | Basis                                                                                                                           |
+| ------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Posts, door, transom, bars that spell M A X            | Documented        | Fitted camera                                                                                                                   |
+| Wrought sign with woman and deer                       | Partly documented | Every leaf, figure and letter read by hand off the straightened plate (`max_sign.mjs`). Thin strokes are thicker than they were |
+| White cape and coat, braid, ball collar, spotted cap   | Documented        | Outline and folds from the plate. Named ermine and skunk in L'Illustration, 31 October 1925                                     |
+| Dark coat with deep fur hem                            | Partly documented | Outline only. The front is not seen                                                                                             |
+| Figure at the river front                              | Partly documented | Seen from behind. Her face, hands and jacket are inferred                                                                       |
+| Velvet curtains, carpet, stages, turntables, show card | Partly documented | Positions and main shapes. The small letters on the card cannot be read                                                         |
+| Colours                                                | Inferred          |                                                                                                                                 |
 
-Run `max_sign.py` for the sign, `max_prints.py` for the atlas and `max.mjs` for the display.
+Edit `max_sign.mjs` for the sign. Run `max_prints.py` for the atlas and `max.mjs` for the display.
 
 ## Le Batik Français
 
