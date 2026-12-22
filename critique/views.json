@@ -5177,6 +5177,33 @@
      "Parasols and a white table above the porch are not in the plate"
     ],
     "holds": "The right porch, open door, pot shelves, marble, white pergola, curtains, fringed parasol, chairs, fountain and planter."
+   },
+   {
+    "release": "fe4ca615",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)",
+     "White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips",
+     "The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass",
+     "Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not",
+     "Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain",
+     "Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left",
+     "Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show",
+     "Slit windows have bold diagonal stripes where the plate has intricate figured glass",
+     "A dark box shows inside the roof hedges"
+    ],
+    "holds": "White building against deep blue sky with lit clouds, over a warm gravel forecourt, with dense bushes and the porch's hanging lamps."
    }
   ],
   "pictures": [

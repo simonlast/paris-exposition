@@ -299,6 +299,20 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 8. Curtains have no sign of glass in front
 9. Parasols and a white table above the porch are not in the plate
 
+**fe4ca615, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)
+2. White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips
+3. The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass
+4. Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not
+5. Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain
+6. Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left
+7. Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show
+8. Slit windows have bold diagonal stripes where the plate has intricate figured glass
+9. A dark box shows inside the roof hedges
+
 **Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
 
 ## A47206S
