@@ -6300,7 +6300,7 @@
  "A47175S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.",
   "simon": [],
   "verdicts": [
    {
@@ -6313,6 +6313,83 @@
      "Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch."
     ],
     "holds": "The gabled front, the mural, the door canopy and the general layout line up very well."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.",
+     "The two red reliefs are bright orange boards with faceless dummies and floating ovals. The plate has fine low relief of draped figures in profile under thin branches, in soft pale terracotta.",
+     "The door: a black slab, blank grey panels and a plain grid. The plate has scrolled ironwork, patterned lower panels, a border of small panes round a large one, lettered plaques, and a winged sculpture on a pedestal in a lit room.",
+     "The painting has the right composition, but muddy, embossed bodies, cut or missing faces, broken garments and a see-through woman at the peak. Its sky is much bluer than in this plate and in A46154.",
+     "The hedge at the right is missing and the one at the left is a black box with leaf shards; the plate has loose, twiggy shrubs with visible stems. A brown block and a column with a dark statue fill the left edge.",
+     "Above the gable the plate has a curved balcony with a dense grille and hanging plants; ours is a straight pergola with spikes."
+    ],
+    "holds": "Gable, painting, door and hood stand in place, and the painting is the same work, figure for figure.",
+    "close": [
+     {
+      "name": "Painted couple at the peak",
+      "real": false,
+      "true": false,
+      "worst": "A blue smear covers the woman, as if the sky shows through her"
+     },
+     {
+      "name": "Left side of the painting",
+      "real": false,
+      "true": false,
+      "worst": "A blank wedge for a face, and embossed bodies like wet clay"
+     },
+     {
+      "name": "Right side of the painting",
+      "real": false,
+      "true": false,
+      "worst": "A dark skirt that ends in the air, and a head half eaten by the drape"
+     },
+     {
+      "name": "Door and its glass",
+      "real": false,
+      "true": false,
+      "worst": "A flat black rectangle in place of a lit room with a winged sculpture"
+     },
+     {
+      "name": "Red reliefs",
+      "real": false,
+      "true": false,
+      "worst": "A heap of smooth ovals on an orange board"
+     },
+     {
+      "name": "Carved piers and lattice",
+      "real": false,
+      "true": false,
+      "worst": "Blank panels where the plate is densely carved"
+     },
+     {
+      "name": "Hedge and stone jar",
+      "real": false,
+      "true": false,
+      "worst": "A black box with leaves stuck on, beside a faceted drum"
+     },
+     {
+      "name": "Door, a few steps away",
+      "real": false,
+      "worst": "Bars that stop in mid-air above an empty strip"
+     },
+     {
+      "name": "Carved piers, a few steps away",
+      "real": false,
+      "worst": "Moving stripes on the sunlit faces, and lattice bars that hang above the paving"
+     }
+    ]
    }
   ],
   "pictures": [

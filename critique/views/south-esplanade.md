@@ -898,6 +898,46 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
 
+## A47175S
+
+**Foreign gallery · Dutch entrance** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 62 | 62 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Gate and fence: the photograph has bright white posts with carved flower panels, smooth round finials with a zigzag band, and side panels facing the viewer. The scene has dull grey posts with blank panels, coarse angular finials and fences that run back towards the building.
+2. Reliefs beside the door: the photograph shows pale sand-coloured panels with finely carved, draped figures. The scene has strong orange panels with crude, smooth bodies and leaf-like lumps.
+3. Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
+2. The two red reliefs are bright orange boards with faceless dummies and floating ovals. The plate has fine low relief of draped figures in profile under thin branches, in soft pale terracotta.
+3. The door: a black slab, blank grey panels and a plain grid. The plate has scrolled ironwork, patterned lower panels, a border of small panes round a large one, lettered plaques, and a winged sculpture on a pedestal in a lit room.
+4. The painting has the right composition, but muddy, embossed bodies, cut or missing faces, broken garments and a see-through woman at the peak. Its sky is much bluer than in this plate and in A46154.
+5. The hedge at the right is missing and the one at the left is a black box with leaf shards; the plate has loose, twiggy shrubs with visible stems. A brown block and a column with a dark statue fill the left edge.
+6. Above the gable the plate has a curved balcony with a dense grille and hanging plants; ours is a straight pergola with spikes.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted couple at the peak | fail | fail | A blue smear covers the woman, as if the sky shows through her |
+| Left side of the painting | fail | fail | A blank wedge for a face, and embossed bodies like wet clay |
+| Right side of the painting | fail | fail | A dark skirt that ends in the air, and a head half eaten by the drape |
+| Door and its glass | fail | fail | A flat black rectangle in place of a lit room with a winged sculpture |
+| Red reliefs | fail | fail | A heap of smooth ovals on an orange board |
+| Carved piers and lattice | fail | fail | Blank panels where the plate is densely carved |
+| Hedge and stone jar | fail | fail | A black box with leaves stuck on, beside a faceted drum |
+| Door, a few steps away | fail |  | Bars that stop in mid-air above an empty strip |
+| Carved piers, a few steps away | fail |  | Moving stripes on the sunlit faces, and lattice bars that hang above the paving |
+
+**Next:** The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
+
 ## A45583S
 
 **Nymphéas garden · From the south-west** · matters 3 of 5
@@ -1196,21 +1236,6 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-
-## A47175S
-
-**Foreign gallery · Dutch entrance** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 62 | 62 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Gate and fence: the photograph has bright white posts with carved flower panels, smooth round finials with a zigzag band, and side panels facing the viewer. The scene has dull grey posts with blank panels, coarse angular finials and fences that run back towards the building.
-2. Reliefs beside the door: the photograph shows pale sand-coloured panels with finely carved, draped figures. The scene has strong orange panels with crude, smooth bodies and leaf-like lumps.
-3. Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch.
 
 ## A46166S
 
