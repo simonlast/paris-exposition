@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { viewTarget } from '../renderer/viewTarget.ts'
 import { renderStatic } from '../renderer/staticBatches.ts'
 
 // The still basin between Sweden and Poland. The two pavilions, their garden
@@ -14,11 +15,7 @@ const clip = new T.Vector4(),
   centre = new T.Vector3()
 
 export function stillWater(width: number, depth: number) {
-  const target = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    samples: 4,
-    resolveDepthBuffer: false,
-  })
+  const target = new T.WebGLRenderTarget(1, 1, { ...viewTarget, resolveDepthBuffer: false })
   const uniforms = {
     reflection: { value: target.texture },
     project: { value: new T.Matrix4() },
