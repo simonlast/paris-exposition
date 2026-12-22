@@ -284,7 +284,17 @@ small {
     gap: 14px;
     bottom: 6px;
   }
+  /* Beside open notes the credit gets a line of its own. */
+  #pair:has(#notes:not([hidden])) footer {
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  #pair:has(#notes:not([hidden])) #pairCredit {
+    order: 1;
+    width: 100%;
+  }
   #pair :is(#fromHere, #openNotes) {
+    white-space: nowrap;
     position: static;
   }
 }
@@ -318,6 +328,13 @@ small {
   list-style: none;
   white-space: pre-line;
   opacity: 0.88;
+}
+#notes li + li {
+  margin-top: 6px;
+}
+#notes .dots {
+  list-style: disc;
+  padding-left: 16px;
 }
 #backNotes {
   margin: -12px 0 4px -14px;

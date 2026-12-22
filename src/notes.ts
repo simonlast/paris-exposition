@@ -46,23 +46,33 @@ export function notes({ follow, moved }: { follow: (id: string) => void; moved: 
     })
   }
   function page(n: Notes, all: Map<string, Source>) {
+    const list = (items: string[], kind = '') =>
+      items.length ? `<ul${kind}>${items.map((i) => `<li>${i}</li>`).join('')}</ul>` : ''
     const words = (text: string) =>
       text
         .split(/\n\s*\n/)
-        .map((p) => `<p>${mentions(p, all)}</p>`)
+        .map((p) =>
+          p.startsWith('• ')
+            ? list(
+                p
+                  .split(/\n?• /)
+                  .slice(1)
+                  .map((i) => mentions(i, all)),
+                ' class="dots"',
+              )
+            : `<p>${mentions(p, all)}</p>`,
+        )
         .join('')
     const part = (title: string, body: string) => (body ? `<h3>${title}</h3>${body}` : '')
-    const scores = (n.scores ?? []).map(
-      (s) =>
-        `<li>${escape(s.name)}${s.now === undefined ? '' : ' ' + s.now}` +
-        (s.expected === undefined ? '' : ` · expected ${s.expected}`) +
-        (s.best === undefined || s.best === s.now ? '' : ` · best ${s.best}`) +
-        (s.why ? `<br>${mentions(s.why, all)}` : '') +
-        '</li>',
-    )
+    const score = (s: NonNullable<Notes['scores']>[number]) =>
+      escape(s.name) +
+      (s.now === undefined ? '' : ' ' + s.now) +
+      (s.expected === undefined ? '' : `, expected ${s.expected}`) +
+      (s.best === undefined || s.best === s.now ? '' : `, best ${s.best}`)
+    const scores = n.scores ?? []
     const history = (n.history ?? []).map(
       (h) =>
-        `<li>Release ${escape(h.release)}${h.score === undefined ? '' : ' · ' + h.score}. ${mentions(h.text, all)}</li>`,
+        `Release ${escape(h.release)}${h.score === undefined ? '' : ' · ' + h.score}. ${mentions(h.text, all)}`,
     )
     return (
       n.sections.map((s) => part(escape(s.title), words(s.text))).join('') +
@@ -70,8 +80,19 @@ export function notes({ follow, moved }: { follow: (id: string) => void; moved: 
         'In other notes',
         (n.mentionedBy ?? []).map((m) => `<p>${mentions(`[[${m.id}]]\n${m.text}`, all)}</p>`).join(''),
       ) +
-      part('Score', scores.length ? `<ul>${scores.join('')}</ul>` : '') +
-      part('History', history.length ? `<ul>${history.join('')}</ul>` : '')
+      part(
+        'Score',
+        list([
+          ...scores.filter((s) => s.why).map((s) => `${score(s)}<br>${mentions(s.why!, all)}`),
+          ...[
+            scores
+              .filter((s) => !s.why)
+              .map(score)
+              .join(' · '),
+          ].filter(Boolean),
+        ]),
+      ) +
+      part('History', list(history))
     )
   }
 

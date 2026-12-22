@@ -163,7 +163,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     const text = await page.innerText('#notes')
     assert.match(
       text,
-      /What it shows[^]*Two, see the page\.[^]*Match 6\.5 · expected 7\.5[^]*Release 28\. First/,
+      /What it shows[^]*Two, see the page\.[^]*Match 6\.5, expected 7\.5[^]*Release 28\. First/,
     )
     const box = async (s) => (await page.locator(s).boundingBox()) ?? assert.fail(s)
     const [panel, photo, scene, footer] = await Promise.all(
