@@ -117,7 +117,7 @@ try {
             if (holds(to, q, a.normal)) shared.push(q)
           }
           if (shared.length < 2) continue
-          const key = [a.name, b.name].sort().join(' and ') + ', facing ' + text(a.normal)
+          const key = [a.name, b.name].sort().join(' and ') + ', facing ' + text(a.normal.clone().multiplyScalar(a.flip ? -1 : 1))
           const seen = pairs.get(key) ?? { times: 0, box: new T.Box3(), a, b }
           seen.times++
           for (const q of shared) seen.box.expandByPoint(q)
