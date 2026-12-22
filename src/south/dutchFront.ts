@@ -521,7 +521,7 @@ export function gatePier() {
         44,
         (u, v): V3 => {
           const e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 16)
-          return [(u - 0.5) * 0.28, 1.56 + 0.33 * v, 0.143 + 0.017 * e * packed(f % 2 ? 1 - u : u, v)[0]]
+          return [(u - 0.5) * 0.28, 1.56 + 0.33 * v, 0.143 + 0.009 * e * packed(f % 2 ? 1 - u : u, v)[0]]
         },
         (x, y) => {
           const u = x / 0.28 + 0.5

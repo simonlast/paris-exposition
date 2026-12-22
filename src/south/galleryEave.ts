@@ -143,7 +143,7 @@ export function awning(part = 1, brown = false) {
             roll[i][0] + (roll[i + 1][0] - roll[i][0]) * f,
           ]
         },
-        (x, y, z) => mix(0x845030, 0x643a22, 0.75 * cloud(x * 1.1, z * 5) + 0.25 * cloud(x * 6, y * 9)),
+        (x, y, z) => mix(0x8a6038, 0x6a4626, 0.75 * cloud(x * 1.1, z * 5) + 0.25 * cloud(x * 6, y * 9)),
       ),
     )
   }

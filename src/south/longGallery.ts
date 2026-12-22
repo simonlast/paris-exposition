@@ -63,13 +63,10 @@ import {
   tiledSeat,
   tub,
 } from './dutchFront.ts'
-import { line, pitch, runs } from './towerSites.ts'
+import { courtAt, line, pitch, runs } from './towerSites.ts'
 
 const L = pitch,
   wallAt = -3.84,
-  // The free posts of the western courts stand farther in than the wall of the
-  // halls: two of them in A45489 fix the line to 0.1 m.
-  courtAt = -4.47,
   back0 = -3.88,
   back = -21.84,
   wall = 0xefe6d6,
@@ -614,7 +611,8 @@ function sculptureCourt(width: number) {
   for (const z of [8.2, 12.8])
     for (const i of both) {
       put(ridge + i * 2, z, 90, () => relief('gallery-gate-pier', gatePier, 0, 0, 0, 1, 1, 1, white))
-      const n = 3
+      // The near fence runs on to the posts of the porch (A46163S).
+      const n = i > 0 && z > 9 ? 4 : 3
       for (let k = 0; k < n; k++)
         put(ridge + i * (2.22 + (k + 0.5) * fenceLength), z, 90, () =>
           relief('gallery-fence', fence, 0, 0, 0, 1, 1, 1, white),
@@ -630,7 +628,7 @@ function sculptureCourt(width: number) {
       put(0, z, 90, () =>
         grow(
           'privet',
-          Array.from({ length: 22 }, (_, k) => ({
+          Array.from({ length: i > 0 && z > 9 ? 33 : 22 }, (_, k) => ({
             x: ridge + i * (1.95 + (z < 9 ? 0.6 : 0) + k * 0.2),
             y: 0,
             z: 0.3 * (roll() - 0.5),
@@ -640,6 +638,7 @@ function sculptureCourt(width: number) {
           })),
         ),
       )
+  put(ridge + 5.25, 13.45, 90, () => box(0, 0, 0, 6.7, 0.36, 0.5, 0x8d877b))
   for (const i of both) {
     put(ridge + i * 5.03, 0.03, 90, () =>
       relief('gallery-tiled-seat', tiledSeat, 0, 0, 0, 1, 1, 1, white),
@@ -735,8 +734,8 @@ export function longGallery(side: Side) {
               // "Le Poète", fresco by Jean Adler, copied from four autochromes.
               painting('adler', fresco(), 0, 0, 0.02, { tone: 0xc9c3be })
               // The carved terracottas, lifted from the same plates.
-              painting('pays-bas-west', panel, panelAt(-1), 0, 0.014, { tone: 0x8f5a44 })
-              painting('pays-bas-east', panel, panelAt(1), 0, 0.014, { tone: 0x8f5a44 })
+              painting('pays-bas-west', panel, panelAt(-1), 0, 0.014, { tone: 0xf0e6dc })
+              painting('pays-bas-east', panel, panelAt(1), 0, 0.014, { tone: 0xf0e6dc })
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
               relief('gallery-dutch-door', dutchDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
               relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, 1, 1, 1, 0xffffff)

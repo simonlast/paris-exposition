@@ -459,7 +459,7 @@ const westBox = {
   door: [1.02, y0, 3.42],
 }
 export function westWall(kind: WestKind) {
-  const tan = (x: number, y: number) => mix(0x725c4c, 0x8a7160, cloud(x * 1.3, y * 1.1))
+  const tan = (x: number, y: number) => mix(0x7a6650, 0x92795f, cloud(x * 1.3, y * 1.1))
   const dado = (x: number, y: number) => mix(0xe6dece, 0xf3ecdf, cloud(x * 1.5 + 4, y * 1.4))
   const w = (L - third) / 2,
     face = third / 2,
