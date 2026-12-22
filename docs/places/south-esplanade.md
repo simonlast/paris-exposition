@@ -7,6 +7,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | What | Where |
 |---|---|
 | Diamantaires (36) | -50.5, 267.5 |
+| Iron gateways west of it | Near jambs at (-61.2, 263.4) and (-61.45, 249), on low terraces. `ironGateSites.ts` |
 | Goldscheider (41) | -20, 206.3, front to the avenue |
 | Copenhagen | -46, 189.3 and -46, 155.8 |
 | Plot 45 | -20, 137.6 |

@@ -112,6 +112,16 @@ export const seats: Seat[] = [
   [-36.6, 334.9, 262],
   [-36.75, 336.3, 288],
   [-36.4, 338.6, 250, 'folded'],
+  // A47963. Folding chairs left on the terraces by the iron gateways.
+  ...row([-60.15, 264.6], [-59.35, 264.0], 4, 118),
+  [-58.75, 265.6, 124],
+  [-58.6, 264.9, 118],
+  ...row([-60.1, 252.6], [-59.6, 252.2], 4, 64),
+  ...row([-59.15, 253.1], [-58.75, 252.8], 4, 64),
+  [-60.55, 270.6, 352],
+  [-60.0, 270.75, 5],
+  [-59.45, 270.6, 350, 'iron'],
+  [-58.95, 270.8, 12],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
   [-28.2, 326.9, 176],

@@ -817,11 +817,12 @@ function basin() {
     )
   return fuse(...parts)
 }
-const water = (kind: string, shape: () => T.BufferGeometry, scale = 1, high = 1) =>
+const pondTone = 0x3d4b43
+const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
     () => {
-      const g = painted(shape(), 0x3d4b43)
+      const g = painted(shape(), pondTone)
       g.name = 'glazed-water-' + kind
       return g
     },
@@ -829,7 +830,7 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1, high = 1)
     0,
     0,
     scale,
-    high,
+    1,
     scale,
     0xffffff,
   )
@@ -1098,9 +1099,7 @@ function pergola() {
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
     for (const u of [-deep, deep])
-      for (const v of [-span, span]) {
-        // A45514 and A45517S together make the piers 0.41 by 0.35 m at the top.
-        relief('vacherot-post', post, u, 0.26, v, 0.945, 1, 0.806, 0xffffff)
+      for (const v of [-span, span])
         relief(
           'vacherot-climber',
           climber,
@@ -1113,8 +1112,15 @@ function pergola() {
           0xffffff,
           (u > 0 ? 50 : 190) + (v > 0 ? 95 : 0),
         )
-      }
-    relief('vacherot-frame', frame, 0, 0.17, 0, 1, 1, 1, 0xffffff)
+    const whole = () =>
+      fuse(
+        frame().translate(0, 0.17, 0),
+        // A45514 and A45517S together make the piers 0.41 by 0.35 m at the top.
+        ...[-deep, deep].flatMap((u) =>
+          [-span, span].map((v) => post().scale(0.945, 1, 0.806).translate(u, 0.26, v)),
+        ),
+      )
+    relief('vacherot-frame', whole, 0, 0, 0, 1, 1, 1, 0xffffff)
     for (const [u, v, s] of [
       [0.57, -1.75, 1],
       [0.6, -1.1, 0.8],
@@ -1143,35 +1149,35 @@ function pot(x: number, y: number, z: number) {
 function corner() {
   const at = court.fountain
   group(at, court.pool, at, 135, () => {
-    relief('vacherot-fountain', fountain, 0, 0, 0, wider, 1.12, wider, 0xffffff)
-    relief('vacherot-basin', basin, 0, 0, 0, wider, 1, wider, 0xffffff)
+    // One shape and one sheet of water for each corner, to save draw calls.
+    const whole = () => fuse(fountain().scale(1, 1.12, 1), basin())
+    relief('vacherot-fountain', whole, 0, 0, 0, wider, 1, wider, 0xffffff)
     const pond = (line: [number, number][]) => {
       const all = [...line, ...line.map(([x, z]): [number, number] => [-x, z]).reverse()]
       return new T.ShapeGeometry(new T.Shape(all.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(
         -Math.PI / 2,
       )
     }
-    water('foot', () => pond([[1.0, 0.02], ...front]), wider)
+    const bowl = () =>
+      new T.CircleGeometry(0.34, 24, Math.PI, Math.PI)
+        .scale(1.3, 1, 1)
+        .rotateX(-Math.PI / 2)
+        .translate(0, 0.395 * 1.12, 0.09)
+    const rill = () =>
+      pond([
+        [channel + 0.02, neck],
+        [channel + 0.02, mouth],
+      ]).translate(0, -0.075, 0)
     water(
-      'bowl',
+      'corner',
       () =>
-        new T.CircleGeometry(0.34, 24, Math.PI, Math.PI)
-          .scale(1.3, 1, 1)
-          .rotateX(-Math.PI / 2)
-          .translate(0, 0.395, 0.09),
-      wider,
-      1.12,
-    )
-    water(
-      'rill',
-      () =>
-        pond([
-          [channel + 0.02, neck],
-          [channel + 0.02, mouth],
-        ]).translate(0, -0.075, 0),
+        fuse(
+          ...[pond([[1.0, 0.02], ...front]), bowl(), rill(), pond(poolEdge).translate(0, -0.115, 0)].map(
+            (g) => painted(g, pondTone),
+          ),
+        ),
       wider,
     )
-    water('pool', () => pond(poolEdge).translate(0, -0.115, 0), wider)
     // Lily pads, and a tuft of fern on each shoulder.
     for (let i = 0; i < 9; i++) {
       const r = 0.12 * Math.sqrt(i + 0.3),
@@ -1193,7 +1199,14 @@ function corner() {
     // Young thujas on both sides and a drooping one behind.
     const grown = (u: number, v: number, r: number, h: number) =>
       grow('spruce', [
-        { x: u, y: turf(at, at) - court.pool - 0.05, z: v, size: r / 1.75, height: h / 6, turn: 7 * u + v },
+        {
+          x: u,
+          y: turf(at, at) - court.pool - 0.05,
+          z: v,
+          size: r / 1.75,
+          height: h / 6,
+          turn: 7 * u + v,
+        },
       ])
     grown(-1.12, -0.4, 0.6, 2.75)
     grown(1.14, -0.45, 0.62, 2.7)
@@ -1208,7 +1221,8 @@ function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
   box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
-  relief('vacherot-paving', paving, 0, 0, 0, 1, 1, 1, 0xffffff)
+  const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.667, 0), ring())
+  relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
     group(0, 0, 0, 90 * k, () => {
       relief('vacherot-quarter', quarter, 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -1228,9 +1242,6 @@ function garden() {
         hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
       }
     })
-  relief('vacherot-centre', centrepiece, 0, 0, 0, 1, 1, 1, 0xffffff)
-  relief('vacherot-child', child, 0, 1.667, 0, 1, 1, 1, 0xffffff)
-  relief('vacherot-ring', ring, 0, 0, 0, 1, 1, 1, 0xffffff)
   group(0, -0.36, 0, 0, () => water('centre', () => new T.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2)))
   const outer: [number, number][] = Array.from({ length: 40 }, (_, i) => [
     1.98 * Math.sin((i * Math.PI) / 20),
