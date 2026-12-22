@@ -1,6 +1,7 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { hallWay } from '../italy/plan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
@@ -65,6 +66,7 @@ export const passages = [
     [8.85, -4.4],
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
+  hallWay,
 ]
 
 // Walking limits, in metres of each building's own frame.
@@ -129,7 +131,7 @@ export const outerTrees: {
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 21, angle: 5.2, width: 0.74 },
-    { x: 15.2, z: -6.5, height: 22, angle: 4.9, width: 0.62, lean: -0.09 },
+    { x: 15.2, z: -6.5, height: 22, angle: 4.9, width: 0.42, lean: -0.15 },
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
     // Beside the oval hall, over the walk before the front and along the palace.
     { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },

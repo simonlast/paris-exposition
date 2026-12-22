@@ -55,6 +55,9 @@ function exposure(id: string) {
     // lit, and faces along the avenue are just out of the sun.
     case 'A47920':
       return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
+    // The entrance hall: sun from the south window reaches the bowl.
+    case 'A47910':
+      return { sun: paris(306, 9.8), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
