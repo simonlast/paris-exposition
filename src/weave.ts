@@ -50,6 +50,8 @@ export class Weave {
   plain = false
   // Thin stalks keep their bends until a level thins the plant out.
   limp = false
+  // A few long runners keep every bend where they are seen close.
+  supple = false
   seed: number
   // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
   // 1, for plants that lose their leaves one by one with distance. Stalks have
@@ -260,7 +262,7 @@ export class Weave {
       }
     }
     // Broad leaves round out where they are seen close.
-    if (this.coarse === 1 && width > 0.42 * length) {
+    if (this.coarse === 1 && (this.plain || width > 0.42 * length)) {
       if (length < 0.05) {
         const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
         for (const hand of [-1, 1])
@@ -466,7 +468,7 @@ export class Weave {
     const wood = this.steady && this.coarse === 1
     const sides = this.coarse > 1 || (from < (this.limp ? 0.0017 : 0.0032) && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
     let run = 0
-    if (from < 0.0032 && !this.fine && path.length > 2) {
+    if (from < 0.0032 && !this.fine && path.length > 2 && !(this.supple && this.coarse === 1 && !this.plain && from > 0.002)) {
       const last = path.length - 1
       path = this.limp && this.coarse === 1 ? (this.plain || last < 4 ? [0, 0.5, 1] : [0, 0.3, 0.65, 1]).map((t) => path[Math.round(t * last)]) : [path[0], path[last]]
     }
