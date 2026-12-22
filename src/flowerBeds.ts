@@ -117,7 +117,7 @@ export function kerbBorder(
       const size = 0.98 + 0.26 * r()
       // Taller towards the hedge, in swells.
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
-      const light = r() < (pale ? 0.25 : 0.15 + 0.14 * here)
+      const light = r() < (pale ? 0.17 : 0.15 + 0.14 * here)
       const set = light ? petals.white : petals.scarlet
       const kind = pale ? (r() < 0.5 ? 'pallid' : r() < 0.75 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
       plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
@@ -251,7 +251,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
 const avenue = {
   west: [
     [355.8, 362.4],
-    [363.4, 388.2],
+    [366.2, 388.2],
     [396.5, 417.3],
     [423.8, 440.8],
   ],
@@ -267,7 +267,7 @@ const avenue = {
 } as const
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
-  [358.55, 0, 0.5],
+  [357.5, 0, 0.5],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
@@ -283,12 +283,12 @@ const laurel: [number, number][] = [
   [0.35, 1.4],
   [0.32, 2.1],
   [0.26, 2.8],
-  [0.2, 3.35],
-  [0.1, 3.8],
-  [0, 4],
+  [0.2, 3.45],
+  [0.1, 3.95],
+  [0, 4.18],
 ]
 export function avenueBeds(kerbs: { west: number; east: number }) {
-  shorn(kerbs.west - 2.05, 0.08, 358.55, laurel, 0.35, true)
+  shorn(kerbs.west - 1.85, 0.08, 357.5, laurel, 0.35, true)
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
