@@ -36,7 +36,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.143,
     fov: 35.5068,
     shift: 0.0914,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Arches, urns and basin wall',
   },
   {
@@ -72,7 +72,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.1829,
     fov: 33.618,
     shift: 0.1437,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Both arches, both urns',
   },
   {
@@ -89,7 +89,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.4609,
     fov: 33.732,
     shift: 0.1352,
-    aspect: 960 / 712,
+    aspect: 2000 / 1484,
     scope: 'Arches, urns and basin wall · wet ground left out',
   },
   {

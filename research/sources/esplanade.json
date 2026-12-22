@@ -84,6 +84,15 @@
    "mural-collectionneur-west"
   ]
  },
+ "A45501S": {
+  "supports": [
+   "37b"
+  ],
+  "files": [
+   "south/sevres.webp"
+  ],
+  "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
+ },
  "A45506": {
   "supports": [
    "39",
