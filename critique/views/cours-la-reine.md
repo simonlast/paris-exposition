@@ -445,6 +445,36 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
 3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
 
+## A45540S
+
+**Stair of the Soviet pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45540S.webp" width="300" alt="Photograph A45540S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building
+2. The painted boards and walls are flat maroon, cream and blue-grey; the photograph's are mottled and scuffed, with joints and wear
+3. Hard pale triangles and saw-toothed shadows cut across the cloth behind the upper panes; the photograph has continuous cloth in soft folds
+4. The pale rail at the left of the stair is missing, the balustrade is thin slats instead of broad solid boards, and the treads are identical stripes
+5. The lower window holds about fifteen smooth, plain vases; the photograph has crowded small wares, diagonal braces and a red-brown band behind
+6. REPUBLIQUES SOVIET breaks into steps instead of a tight, even arc, and the U of UNION is too heavy and hangs too low
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 crossed boards | fail | fail | flat maroon sheets |
+| 02 lettering | fail | fail | arc breaks into steps |
+| 03 cloths behind the panes | fail | fail | pale triangles and saw teeth |
+| 04 steps and handrail | fail | fail | left rail missing |
+| 05 racks | fail | fail | plain, sparse vases |
+
+**Next:** At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building
+
 ## A73293
 
 **Poland · Painted hall, March to June** · matters 3 of 5

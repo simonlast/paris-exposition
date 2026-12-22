@@ -19842,5 +19842,69 @@
    }
   ],
   "pictures": []
+ },
+ "A45540S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building",
+     "The painted boards and walls are flat maroon, cream and blue-grey; the photograph's are mottled and scuffed, with joints and wear",
+     "Hard pale triangles and saw-toothed shadows cut across the cloth behind the upper panes; the photograph has continuous cloth in soft folds",
+     "The pale rail at the left of the stair is missing, the balustrade is thin slats instead of broad solid boards, and the treads are identical stripes",
+     "The lower window holds about fifteen smooth, plain vases; the photograph has crowded small wares, diagonal braces and a red-brown band behind",
+     "REPUBLIQUES SOVIET breaks into steps instead of a tight, even arc, and the U of UNION is too heavy and hangs too low"
+    ],
+    "holds": "Crossed boards, stair, lettering and the two glazed walls stand in the photograph's arrangement and colours",
+    "close": [
+     {
+      "name": "01 crossed boards",
+      "real": false,
+      "true": false,
+      "worst": "flat maroon sheets"
+     },
+     {
+      "name": "02 lettering",
+      "real": false,
+      "true": false,
+      "worst": "arc breaks into steps"
+     },
+     {
+      "name": "03 cloths behind the panes",
+      "real": false,
+      "true": false,
+      "worst": "pale triangles and saw teeth"
+     },
+     {
+      "name": "04 steps and handrail",
+      "real": false,
+      "true": false,
+      "worst": "left rail missing"
+     },
+     {
+      "name": "05 racks",
+      "real": false,
+      "true": false,
+      "worst": "plain, sparse vases"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
