@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { denser, finer, loose } from '../tools/proof/detail.js'
 import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
-import { clips, flights, stills } from '../tools/proof/views.mjs'
+import { clips, flights, places, stills, surprises } from '../tools/proof/views.mjs'
+import { summary } from '../tools/proof/score.mjs'
+import { page } from '../tools/proof/scorePage.mjs'
 
 const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
 const runs = (value) => order.map((side, i) => ({ side, value: value(side, i) }))
@@ -142,4 +144,48 @@ test('foliage gets more and smaller leaves, not leaves cut in pieces', () => {
   assert.ok(Math.abs(area - 50 * 0.125) < 1e-3)
   leaves.computeBoundingBox()
   assert.ok(leaves.boundingBox.min.x >= -1e-6 && leaves.boundingBox.max.x <= 49.5 + 1e-6)
+})
+
+test('each commit meets other places that nobody could tune for', () => {
+  const cameras = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i, z: 0, y: 1.6, yaw: 0, pitch: 0 }))
+  const names = (sha) => surprises(cameras, sha).map((p) => p.name)
+  assert.deepEqual(names('2afa05e1'), names('2afa05e1'))
+  assert.notDeepEqual(names('2afa05e1'), names('49784dc5'))
+  assert.equal(new Set([...places, ...surprises(cameras, '49784dc5')].map((p) => p.name)).size, 16)
+})
+
+test('the benchmark keeps speed, closeness and freezes apart', () => {
+  const visit = (side, ms, freeze) => ({
+    side,
+    first: 9000,
+    settled: 9000,
+    memory: { buffers: 1, textures: 1 },
+    stills: { garden: { all: [ms], own: [1], triangles: 1e6, calls: 1 } },
+    flights: { rise: { all: [...Array(39).fill(ms), freeze] } },
+  })
+  const looks = {
+    stills: [
+      {
+        name: 'garden',
+        old: { mean: 0.1, worst: 0.4 },
+        new: { mean: 0.1, worst: 0.2 },
+        between: { worst: 0.1 },
+      },
+    ],
+    clips: [],
+  }
+  const speed = { visits: [visit('old', 100, 100), visit('new', 50, 6000)] }
+  const entry = summary({
+    sha: 'a',
+    now: '',
+    next: '?core=new',
+    gpu: true,
+    looks,
+    speed,
+    date: '2026-12-22T00:00:00Z',
+  })
+  assert.deepEqual([entry.total.now.ms, entry.total.next.ms], [100, 50])
+  assert.deepEqual([entry.total.now.worst, entry.total.next.worst], [0.4, 0.2])
+  assert.equal(entry.total.next.longest, 6000)
+  assert.match(page([entry]), /"longest":6000/)
 })

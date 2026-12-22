@@ -190,7 +190,7 @@ window.proof = {
   },
   // A few frames from a place, so that it asks for what it needs.
   async visit(view) {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (window.proofQuiet === 0 ? 1 : 3); i++) {
       draw(view, 0)
       await finished()
       await next()
@@ -202,7 +202,7 @@ window.proof = {
       shift[0] = spread(i + 1, 2) - 0.5
       shift[1] = spread(i + 1, 3) - 0.5
       // Twice at first: the sun's shadow and the trees settle.
-      if (!i) for (let k = 0; k < 3; k++) draw(view, time)
+      if (!i) for (let k = window.proofQuiet === 0 ? 2 : 0; k < 3; k++) draw(view, time)
       draw(view, time)
       last = pixels()
       sum ??= new Float32Array(last.data.length)
