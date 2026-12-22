@@ -160,9 +160,9 @@ export const stuffs = {
   seaBronze: {
     colour: 0x7b8f87,
     bloom: 0xb3c2bb,
-    hollow: 0x2c3833,
-    roughness: 0.46,
-    metalness: 0.45,
+    hollow: 0x1f2926,
+    roughness: 0.38,
+    metalness: 0.6,
     weather: 0.6,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
@@ -374,7 +374,7 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   scale: 1.08,
   reach: 30,
 }))
-export const sites: Site[] = [
+const placed: Site[] = [
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',
@@ -571,6 +571,11 @@ export const sites: Site[] = [
   ),
   ...belgianFrieze(),
 ]
+
+// Not good enough from every side yet (critique/round.md), so their places stay
+// empty. tools/sculpture/round.mjs still draws them.
+const resting = new Set(['sweden-triton'])
+export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
   cast: string,

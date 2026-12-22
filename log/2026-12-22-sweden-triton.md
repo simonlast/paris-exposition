@@ -24,4 +24,4 @@ A small bronze triton sits on a block north of the pool. The scene had a coil of
 
 ## Open
 
-- A first critic gave 3 of 4: the back is too straight against the side plate, the belly sits too high, the hair is too long and even, the lips of the fins and shells are soft, he has no flat seat, and the face looks like clay. A second pass follows.
+- He rests: the block stays empty until he passes the check from every side. Two critics gave the second version 3 of 4, for the ball in his throat, the knotted fists and tail ends like hoods.
