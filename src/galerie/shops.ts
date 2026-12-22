@@ -559,7 +559,7 @@ function caseGoods(kind: number) {
       const b: V3 = side
         ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
         : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
-      threads.thread(a, b, 0.0017, [0xffffff, 0xf3ead2, 0xffffff][i % 3])
+      threads.thread(a, b, 0.0024, [0xffffff, 0xf3ead2, 0xffffff][i % 3])
     }
     parts.push(threads.build())
     // The pane is dark behind them, as if the case were hung with a deep cloth.

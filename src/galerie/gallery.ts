@@ -182,6 +182,9 @@ function soffit() {
       color,
     )
   const parts = [run(half, pitch - half, line, dim)]
+  // A lintel behind the quarter round and a sill under the threshold. Daylight
+  // came through the joints between the walk and the shops.
+  parts.push(slab(pitch / 2, 4.1, aisle - 0.12, pitch, 0.55, 0.2, dim), slab(pitch / 2, -0.25, aisle - 0.1, pitch, 0.246, 0.5, dim))
   // Behind the piers the ceiling runs on unbroken.
   const rear = line.filter(([d]) => d <= -heel)
   rear.unshift([-heel, ceiling])

@@ -3,6 +3,8 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { court } from './south/gardenSites.ts'
+import { maubourgClearing } from './gates/plan.ts'
+import { victorClearing } from './gates/victorPlan.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -63,7 +65,8 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
+const outerClearing = (x: number, z: number) =>
+  outerGround(x, z) || jouetClearing(x, z) || maubourgClearing(x, z) || victorClearing(x, z)
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
@@ -519,8 +522,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // The street between the gardens is only paving, and this bed ends south
     // of it. Keep the samples of the longer beds that stood here before.
     for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
-    // A47970 shows none on the west side.
-    if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
     // La Maîtrise has beds of its own there now. See maitriseTrim.ts.
     if (s > 0) bed(15, 226, 9, 16, 'mixed', false)

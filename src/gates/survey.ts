@@ -109,7 +109,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A47188S',
     name: 'Toy shops, north row',
-    scope: 'Shops, awnings and paintings · toys behind the glass inferred',
+    scope: 'Shops, awnings, paintings and pylons · toys behind the glass inferred',
     stop: 0,
     ref: '127',
     x: -149.03,
@@ -143,7 +143,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A47245S',
     name: 'Garden and north arch of the toy village',
-    scope: 'Arch, figures, fence and lamps · gate behind the arch is missing',
+    scope: 'Arch, figures, fence, lamps and gate · the notices above the gate are missing',
     stop: 0,
     ref: '127',
     x: -170.82,

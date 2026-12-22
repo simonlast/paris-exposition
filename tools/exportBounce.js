@@ -72,6 +72,8 @@ export async function exportScene() {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     if (!m.castShadow && !m.receiveShadow) return
+    // Copies of the city that only the sun sees.
+    if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
     if (m.userData.sheer) return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for

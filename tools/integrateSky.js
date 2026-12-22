@@ -49,7 +49,10 @@ export async function bake(check) {
   }
   district(scene, await streetMaterials(), foliage, await loadGilding(), castIron())
   scene.traverse((m) => {
-    if (m.isMesh && (!m.castShadow || m.material.transparent || m.material.alphaTest > 0))
+    if (
+      m.isMesh &&
+      (m.userData.sheer || !m.castShadow || m.material.transparent || m.material.alphaTest > 0)
+    )
       m.visible = false
   })
   const hash = await fingerprint(scene)

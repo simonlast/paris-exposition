@@ -10,6 +10,9 @@
 - A47099 is lit in mid-afternoon in late September. The sun rakes the front, each bead casts its own shadow, and the ground keeps its tone.
 - La Maîtrise: small dark leaves in the front plot, a wider oval lawn kerb from the aerial, looser planters.
 
+- Two long joints between the walk and the shops let daylight in, at the foot and under the cornice. A lintel and a sill hidden behind the soffit close them. `tools/light/leaks.py` still lists thin strips on the window frames there: that is afternoon sun between the piers, so the open walk is not in `rooms.json`.
+- Hundreds of small discs and threads go into one shape as they are made (`Bits` in `src/galerie/shops.ts`).
+
 ## Did not work
 - The plate's own blank white sky. The carving read well, but a blind judge found the picture less beautiful than the old one, because the sky was a white sheet and the ground bleached. Light the carving gently and keep a real sky.
 - Lacquer with a cool vertex colour. The mirror already takes blue from the sky, so the piers turned navy. A neutral grey gives black.

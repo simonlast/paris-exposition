@@ -1,4 +1,5 @@
 import { grow, type Seedling } from './bedding.ts'
+import { maitriseBank } from './flowerBeds.ts'
 import { bush, conifer, mound, turfed } from './gardens.ts'
 import {
   bowed,
@@ -473,7 +474,6 @@ function figureGround() {
   }
   grow('privet', stems)
 }
-const rosy = [0xd98a66, 0xc97558, 0xe3ab8c]
 function roses() {
   for (const [k, { x, z, w, d }] of roseBeds.entries()) {
     const s = k ? -1 : 1
@@ -485,34 +485,7 @@ function roses() {
       return [x + (w / 2) * c * q, z + (d / 2) * v * q]
     })
     apron('maitrise-rose-lawn-' + k, line, 0.025)
-    // Grass on the path side for the chairs, then the bushes.
-    const near = z + s * (d / 2 - 0.6),
-      far = z - s * (d / 2 - 0.35)
-    const bushes: Seedling[] = [],
-      cover: Seedling[] = []
-    let i = 0
-    for (let px = x - w / 2 + 0.6; px < x + w / 2 - 0.5; px += 0.38)
-      for (let t = 0; t < 1; t += 0.4 / Math.abs(near - far)) {
-        i++
-        const jx = px + 0.19 * Math.sin(i * 12.9),
-          jz = near + (far - near) * t - s * 0.16 * Math.sin(i * 7.7)
-        const h = 0.76 + 0.16 * Math.sin(i * 3.7) + 0.08 * Math.sin(jx)
-        bushes.push({
-          x: jx,
-          y: 0.04,
-          z: jz,
-          size: 0.95 * h,
-          height: h,
-          turn: i * 2.4,
-          colour: rosy[i % 3],
-        })
-        if (i % 2 === 0)
-          cover.push({ x: jx + 0.2, y: 0.03, z: jz + 0.15, size: 0.62, height: 0.52, turn: i })
-      }
-    grow('rose', bushes)
-    grow('privet', cover)
-    for (const t of [-0.36, -0.12, 0.13, 0.37])
-      post(x + t * w, 0.03, z + s * 0.5, 1.35 + 0.1 * Math.sin(t * 40), 0.45, 0.42)
+    maitriseBank({ x, z, w, d }, s)
   }
 }
 // One deep mass of shrubs, chest high, with grass before it for the chairs.

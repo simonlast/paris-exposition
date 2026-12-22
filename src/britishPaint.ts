@@ -115,6 +115,8 @@ export function sheet(
   at: (u: number, v: number) => XYZ,
   towards: (p: T.Vector3) => T.Vector3,
   colour?: (u: number, v: number) => number | T.Color,
+  // Place in a picture of the point u, v of face i, j.
+  picture?: (u: number, v: number, i: number, j: number) => Point,
 ) {
   const e = 1e-3
   const point = (u: number, v: number) => new T.Vector3(...at(u, v))
@@ -126,7 +128,7 @@ export function sheet(
       up = point(u, Math.min(1, v + e)).sub(point(u, Math.max(0, v - e)))
     const n = along.cross(up).normalize()
     if (n.dot(towards(p)) < 0) n.negate()
-    return { p, n }
+    return { p, n, u, v }
   })
   const tint = new T.Color()
   for (let j = 0; j < nv; j++)
@@ -145,7 +147,14 @@ export function sheet(
         const g = y.p.clone().sub(x.p).cross(z.p.clone().sub(x.p))
         const flip = g.dot(x.n.clone().add(y.n).add(z.n)) < 0
         const [q, r] = flip ? [z, y] : [y, z]
-        f.tri(x.p.toArray(), q.p.toArray(), r.p.toArray(), [x.n, q.n, r.n])
+        const spot = (k: { u: number; v: number }) => picture!(k.u, k.v, i, j)
+        f.tri(
+          x.p.toArray(),
+          q.p.toArray(),
+          r.p.toArray(),
+          [x.n, q.n, r.n],
+          picture && [...spot(x), ...spot(q), ...spot(r)],
+        )
       }
     }
 }
