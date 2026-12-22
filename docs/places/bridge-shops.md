@@ -27,7 +27,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                     | **done**      |
 |  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29                                      | first version |
 |   9 river | Le Bas Erès                                   | None     | Herbst 34                                                   | empty         |
-| 10 avenue | M. E. Duranton Fils                           | Partly   | Postcard Blog-Dufrene: the divided front, at an angle       | front only    |
+| 10 avenue | M. E. Duranton Fils                           | Photo    | Postcard Blog-Dufrene: whole front. A45530: shade, dark room | front only    |
 |  10 river | E. Donion, prints                             | None     |                                                             | empty         |
 |        11 | Révillon, furs                                | Partly   | L'Illustration: papered interior with two figures by Imans  | empty         |
 | 12 avenue | Rustica on the plan, GIMEL on the sign        | Partly   | A45530. Herbst 13                                           | front only    |
@@ -68,7 +68,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        38 | Manteaux Salf                                 | None     |                                                             | empty         |
 |        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                     | empty         |
 
-So 22 shops have a usable photo, 11 are partly seen and 17 have none.
+So 23 shops have a usable photo, 10 are partly seen and 17 have none.
 
 "Herbst" with a number is a plate of René Herbst's album _Devantures, vitrines, installations de magasins à l'Exposition internationale des arts décoratifs_, 1925. We know the list of plates and hold only 18, 32 and 37. **A scan of that album is the most useful thing to find.** It would add pictures of at least five shops that have none or only a partial one.
 

@@ -112,10 +112,7 @@ export const tubs = {
   east: [-10.5, -6.6, 6.6, 10.5].map((v) => ({ u: 13.35, v })),
   // Two metres in from the kerb, by A46194S and A45591S together. A fifth
   // stands in the nose of the southern lawn.
-  west: [
-    ...[-10.6, -7.1, 7.1, 10.6].map((v) => ({ u: 12.5, v })),
-    { u: 13.05, v: -22.1 },
-  ],
+  west: [...[-10.6, -7.1, 7.1, 10.6].map((v) => ({ u: 12.5, v })), { u: 13.05, v: -22.1 }],
 }
 // From the middle to a corner. A corner points along the avenue.
 export const tubRadius = 1
@@ -233,14 +230,10 @@ export const trellis: Run[] = [
 ]
 
 export function inLambert(x: number, z: number) {
-<<<<<<< HEAD
-  if (z < 122 || z > 202 || Math.abs(x) > 39) return false
+  if (z < 122 || z > 213 || Math.abs(x) > 39) return false
   // CNAM-II-74 was taken from the grass at the south end of the western annex.
   // Half a metre of the border can be stepped on, so its view can be left.
   if (z > 198.1 && Math.abs(x + 31.33) < 0.6) return false
-=======
-  if (z < 122 || z > 213 || Math.abs(x) > 39) return false
->>>>>>> 68e6dcfc
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {

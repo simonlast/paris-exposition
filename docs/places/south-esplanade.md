@@ -63,7 +63,8 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
-- Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
+- Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy. Céline Lepage's _Femme de Marrakech_ stands in its place. It was published by Goldscheider and shown at the fair, but no source says in which window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
+- Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.

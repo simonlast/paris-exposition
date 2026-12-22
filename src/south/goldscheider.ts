@@ -13,6 +13,7 @@ import { polished, tile } from './galleryWall.ts'
 import { words } from './gardenPavilions.ts'
 import { bar, facet } from './diamantaires.ts'
 import { shop } from './goldscheiderSites.ts'
+import { goldscheiderWindow, room } from './goldscheiderWindow.ts'
 
 const wall = 0xf3eee4,
   metal = 0x8d8f90,
@@ -38,7 +39,22 @@ function hull() {
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   // Hall with a flat parapet.
   const body = hall - 0.55
-  add(slab(0, 0, -0.55 - body / 2, 2 * half, 5.72, body, wall))
+  // Hollow behind the glass: goldscheiderWindow.ts lines the room.
+  // A gap of 3 cm keeps the two surfaces apart.
+  const gap = 0.03,
+    rear = room.back - gap,
+    head = room.ceiling + gap,
+    foot = room.floor - gap,
+    inside = room.front - rear,
+    side = half - room.half - gap
+  add(
+    slab(0, 0, rear - (body - inside) / 2, 2 * half, 5.72, body - inside, wall),
+    slab(0, head, room.front - inside / 2, 2 * half, 5.72 - head, inside, wall),
+    slab(0, 0, room.front - inside / 2, 2 * half, foot, inside, wall),
+    ...both.map((i) =>
+      slab(i * (half - side / 2), foot, room.front - inside / 2, side, head - foot, inside, wall),
+    ),
+  )
   add(slab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
   // Metal beam over the glass with its stepped ends.
   add(slab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
@@ -162,7 +178,11 @@ function hull() {
         [3.4, 5.02],
       ].map(([x, y]) => new T.Vector2(x, y)),
     )
-    const crested = new T.ExtrudeGeometry(crest, { depth: 0.22, bevelEnabled: false }).translate(0, 0, -4.62)
+    const crested = new T.ExtrudeGeometry(crest, { depth: 0.22, bevelEnabled: false }).translate(
+      0,
+      0,
+      -4.62,
+    )
     if (i < 0) crested.rotateY(Math.PI).translate(0, 0, -9.02)
     add(painted(crested, wall))
     // Step before the porch.
@@ -196,8 +216,16 @@ function leanTo(add: (...q: T.BufferGeometry[]) => void) {
     // Head of the seam that starts t metres along the eave: on the ridge or on a hip.
     const head = (t: number): V3 => {
       const foot: V3 = [c[0] + (d[0] - c[0]) * (t / along), low, c[2] + (d[2] - c[2]) * (t / along)]
-      const rise = Math.min(1, start > 0.01 ? t / start : 1, along - start - ridge > 0.01 ? (along - t) / (along - start - ridge) : 1)
-      const run: V3 = [a[0] - c[0] - ((d[0] - c[0]) * start) / along, high - low, a[2] - c[2] - ((d[2] - c[2]) * start) / along]
+      const rise = Math.min(
+        1,
+        start > 0.01 ? t / start : 1,
+        along - start - ridge > 0.01 ? (along - t) / (along - start - ridge) : 1,
+      )
+      const run: V3 = [
+        a[0] - c[0] - ((d[0] - c[0]) * start) / along,
+        high - low,
+        a[2] - c[2] - ((d[2] - c[2]) * start) / along,
+      ]
       return [foot[0] + run[0] * rise, foot[1] + run[1] * rise, foot[2] + run[2] * rise]
     }
     for (let k = 0; k < n; k++) {
@@ -218,7 +246,8 @@ function leanTo(add: (...q: T.BufferGeometry[]) => void) {
   slope([r, high, -e], [r, high, -hall], [out, low, -e], [out, low, -deep - 0.12])
   slope([-r, high, -hall], [-r, high, -e], [-out, low, -deep - 0.12], [-out, low, -e])
   slope([r, high, -hall], [-r, high, -hall], [out, low, -deep - 0.12], [-out, low, -deep - 0.12])
-  for (const i of both) add(bar([i * r, high + 0.03, -hall], [i * out, low + 0.03, -deep - 0.12], 0.09, seam, 0.07))
+  for (const i of both)
+    add(bar([i * r, high + 0.03, -hall], [i * out, low + 0.03, -deep - 0.12], 0.09, seam, 0.07))
 }
 
 // Carved porch wall, set back 0.85 m, about a door 1.5 m wide.
@@ -268,65 +297,10 @@ function frontFrame() {
     )
   }
   add(slab(0, 2.94, 0, 0.045, 2.64, 0.07, metal))
-  // Things in the windows: domed lamps and vases, as seen low on each side.
-  const vase = (x: number, r: number, h: number, paint: number) =>
-    add(
-      turned(
-        [
-          [r * 0.5, 1.3],
-          [r, 1.3 + h * 0.45],
-          [r * 0.8, 1.3 + h * 0.75],
-          [r * 0.35, 1.3 + h * 0.85],
-          [r * 0.5, 1.3 + h],
-        ],
-        14,
-        paint,
-      ).translate(x, 0, -0.3),
-    )
-  for (const [x, r] of [
-    [-1.76, 0.25],
-    [1.32, 0.18],
-  ]) {
-    add(
-      turned(
-        [
-          [0.1, 1.3],
-          [0.03, 1.34],
-          [0.03, 1.42],
-        ],
-        10,
-        0x54493a,
-      ).translate(x, 0, -0.32),
-    )
-    add(
-      turned(
-        [
-          [r, 1.4],
-          [r * 0.97, 1.46],
-          [r * 0.82, 1.4 + r * 0.8],
-          [r * 0.45, 1.4 + r * 1.15],
-          [0, 1.4 + r * 1.22],
-        ],
-        12,
-        (_x, y) => mix(0xe9dfc6, 0xf6f0de, (y - 1.4) * 4),
-      ).translate(x, 0, -0.32),
-    )
-  }
-  vase(2.55, 0.1, 0.17, 0xd9d2c0)
-  vase(-2.6, 0.07, 0.4, 0x4a4036)
-  vase(-1.18, 0.14, 0.3, 0x9a9484)
-  vase(1.72, 0.07, 0.15, 0xc9b48b)
   return fuse(...parts)
 }
 function frontGlass() {
-  const g = fuse(
-    slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4)),
-    ...both.map((i) =>
-      slab(i * 1.88, 1.3, -0.62, 1.86, 1.66, 0.02, (x, y) =>
-        mix(0x25282a, 0x565a5b, (y - 1.3) / 1.6 + 0.1 * x),
-      ),
-    ),
-  )
+  const g = slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4))
   g.name = 'glazed atelier'
   return g
 }
@@ -451,6 +425,7 @@ export function goldscheider(_p: Place) {
       whole('hull', hull)
       whole('frame', frontFrame)
       whole('glass', frontGlass)
+      goldscheiderWindow()
       whole('doors', doors)
       whole('door-glass', doorGlass)
       for (const i of both) {
@@ -464,14 +439,35 @@ export function goldscheider(_p: Place) {
         // asters or dwarf dahlias, too small in the plate to tell.
         const asters = [0xf1ece6, 0xe9e2ec, 0xf4efe6, 0xe2d3df, 0xefe4e0]
         box(i * 2.42, 0, 1, 2.9, 0.07, 1.36, 0x33291c)
-        heap('aster', i * 2.42, 0.86, 2.3, 0.95, { y: 0.06, tall: 0.92, size: 0.85, step: 0.27, power: 3, dome: 0.45, colours: asters })
-        heap('aster', i * 2.42, 1.4, 2.5, 0.42, { y: 0.05, tall: 0.5, size: 0.7, step: 0.25, power: 3, colours: asters })
+        heap('aster', i * 2.42, 0.86, 2.3, 0.95, {
+          y: 0.06,
+          tall: 0.92,
+          size: 0.85,
+          step: 0.27,
+          power: 3,
+          dome: 0.45,
+          colours: asters,
+        })
+        heap('aster', i * 2.42, 1.4, 2.5, 0.42, {
+          y: 0.05,
+          tall: 0.5,
+          size: 0.7,
+          step: 0.25,
+          power: 3,
+          colours: asters,
+        })
         for (const [w, d, v] of [
           [3.3, 0.42, 1.72],
           [0.42, 1.3, 1.0],
         ] as const)
           for (const s of w > 1 ? [0] : [-1, 1])
-            heap('rough', i * 2.42 + s * 1.5, v, w, d, { y: 0.04, tall: 1.25, size: 0.8, step: 0.12, dome: 0.2 })
+            heap('rough', i * 2.42 + s * 1.5, v, w, d, {
+              y: 0.04,
+              tall: 1.25,
+              size: 0.8,
+              step: 0.12,
+              dome: 0.2,
+            })
       }
     }),
   )
