@@ -1,1342 +1,1342 @@
 {
-  "held": {
-    "pictures": 799,
-    "outdoor": 466,
-    "note": "The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong."
+ "held": {
+  "pictures": 799,
+  "outdoor": 466,
+  "note": "The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong."
+ },
+ "photos": [
+  {
+   "id": "pc-esplanade-night",
+   "score": 92,
+   "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
+   "why": "Roofs of Mulhouse, Lyon, the dome and the glass gallery roof, and night lighting. Shows spacing and roof shapes",
+   "owner": "South esplanade"
   },
-  "photos": [
-    {
-      "id": "pc-esplanade-night",
-      "score": 92,
-      "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
-      "why": "Roofs of Mulhouse, Lyon, the dome and the glass gallery roof, and night lighting. Shows spacing and roof shapes",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "pc-bridge-end-night",
-      "score": 92,
-      "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
-      "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "pc-esplanade-night-2",
-      "score": 90,
-      "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
-      "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "A47917S",
-      "score": 88,
-      "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
-      "why": "Spain whole from the corner, with bare trees so the towers and both sides are clear",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A46158S",
-      "score": 87,
-      "guess": "x 37, z 350, looking north-east (yaw 40). Fair: tower at upper left, gallery posts, twin spikes over the trees at right",
-      "why": "New place: patio of the decorators and the Class 7 entrance, seen through the French gallery",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A47065X",
-      "score": 87,
-      "guess": "Near x 11, z 252, yaw 220, from the tower, two urns and the roof edge (0.8%), but then our urn at 4.5, 257 fills the view and the photograph has none there. Rebuild the court of the east pavilion first, with its pools, clipped trees and stepped flower stand",
-      "why": "Inside the Sèvres court with its garden, fountain and urns",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A45671S",
-      "score": 87,
-      "guess": "x 324, z -182, yaw -132, looking south-west. Fair: the arcade in the sun faces east, the plain tower side north, with open light towards the river on the left",
-      "why": "The Provence house with its tower and arcade. No located view of this pavilion yet",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A45402",
-      "score": 86,
-      "guess": "x 315, z -158, yaw 0, looking north along the arcade. Rough: same arcade as A45671S, seen from its far end by the well",
-      "why": "Well and arcade, with a small temple front marked BIBLIOTHÈQUE behind that does not match any building in our list of positions",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A47087S",
-      "score": 85,
-      "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
-      "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "pc-fountain-avenue",
-      "score": 84,
-      "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
-      "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "CNAM-II-26",
-      "score": 83,
-      "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
-      "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A47976",
-      "score": 82,
-      "guess": "x -56, z 262, looking east (yaw 86). Fair: diamond pavilion at the right edge, La Maîtrise at left, urns end on",
-      "why": "Outer side of the west Sèvres pavilion and the open ground to La Maîtrise",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "RP-F-2012-96-155",
-      "score": 82,
-      "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
-      "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47211S",
-      "score": 82,
-      "guess": "x 185, z 82, looking west along the quai d'Orsay (yaw -95). Fair: a gate frame stands on the quay east of the bridge in aerial ign-D-117_0024, and the name over the gate faces outwards",
-      "why": "The tall painted Porte d'Orsay, a landmark missing from the building list",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A46128S",
-      "score": 80,
-      "guess": "x 287, z -151, yaw -30, looking north-west. Rough: the statue shows through the arches to the left, the pergola steps are on the right, and trees line the walk",
-      "why": "The long court wall of Provence from the tree-lined walk: arches, pergola and steps",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "ign-D-117_0024",
-      "score": 80,
-      "guess": "High in the air, about x -450, z -200, looking east and a little south (yaw 105). Rough: Pont des Invalides at lower right, Grand Palais at lower left",
-      "why": "Sharp enough to check every pavilion by the river on the right bank, the bridge and the quays. A layout check, not a walking view",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "pc-primavera",
-      "score": 79,
-      "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
-      "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "A45553",
-      "score": 79,
-      "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
-      "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A46160",
-      "score": 78,
-      "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
-      "why": "New place: the Joseph Bernard patio with its frieze, twin of the patio in A46163S",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A47155S",
-      "score": 78,
-      "guess": "x -66, z 63, looking east-north-east (yaw 60), from above. Rough: hull runs towards the bridge arch, water at right",
-      "why": "The barge with the blue flower hull. The located barge view shows a different hull",
-      "owner": "River and city"
-    },
-    {
-      "id": "A47066",
-      "score": 77,
-      "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
-      "why": "Front of the east Sèvres pavilion, its two reliefs and the fountain",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A45625S",
-      "score": 77,
-      "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
-      "why": "New ground beside the Grand Palais: the motoring rest stop with its roof terrace, stair and café. It is not the tourism pavilion it is filed under",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "CNAM-II-4",
-      "score": 76,
-      "guess": "x 8, z 130, looking east (yaw 70). Fair: entrance at left, south wing and shop gallery at right",
-      "why": "Pomone from the corner, showing how the entrance joins the south side",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "A46206S",
-      "score": 76,
-      "guess": "x -203, z -112, yaw 86, looking east. Fair: the end with the five blue windows seen across roses, probably the Luxembourg rose garden",
-      "why": "West end of Spain with the rose garden and part of its concrete kiosk, both new",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47915S",
-      "score": 75,
-      "guess": "x -145, z -93, yaw -50, looking north-west. Rough: Spain is on the left with its ball-shaped shrubs and a tall building behind",
-      "why": "The Yugoslav doorway with Spain beside it in one view. A strong test of the space between them",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47088S",
-      "score": 74,
-      "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
-      "why": "West Sèvres pavilion close up: door, reliefs, tiled pool and clipped trees",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "CNAM-II-73",
-      "score": 74,
-      "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
-      "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A47208",
-      "score": 72,
-      "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
-      "why": "The same check on the west side, in warm October light with planting",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A46145S",
-      "score": 72,
-      "guess": "x 286, z -166, yaw -96, looking west. Fair: the arched wall is on the left and the statue closes the court, as in A46128S",
-      "why": "Inside the Provence court, with the faun group and the big shingled roof of the next pavilion, probably number 70",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "ign-D-117_0035",
-      "score": 72,
-      "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
-      "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47119S",
-      "score": 71,
-      "guess": "x -170, z -65, yaw 50, looking north-east. Rough: the brick at the far right looks like Denmark, which is east of Greece",
-      "why": "Fountain corner and arcade of Greece with Denmark's brick just behind. Tests how close the two stand",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "pc-theatre",
-      "score": 70,
-      "guess": "x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right",
-      "why": "South-west corner from above. The long building in front looks like the library (3), not the theatre as titled",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "CNAM-II-12",
-      "score": 70,
-      "guess": "x -9, z 275, looking north-east (yaw 45). Good: La Maîtrise shows just left of the east pavilion",
-      "why": "Corner pool of the Sèvres court and the whole garden. Printed plate, less sharp",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A45406S",
-      "score": 70,
-      "guess": "About x 138, z -185, on the garden axis; direction not known. Rough: a white column closes the view, trees hide everything else",
-      "why": "The Moser garden on the Cours-la-Reine, a place with no located photograph. Clear picture",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "A46208",
-      "score": 70,
-      "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
-      "why": "New: the newspaper L'Intransigeant's carved kiosk against the Grand Palais. It is not in our list of positions",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A46130S",
-      "score": 68,
-      "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
-      "why": "The other end of Belgium, with its garden, well and flower beds",
-      "owner": "Cours-la-Reine"
-    },
-    {
-      "id": "A47098",
-      "score": 66,
-      "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
-      "why": "Place Clichy gallery looking the other way, with the seated statue",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "CNAM-II-8",
-      "score": 64,
-      "guess": "x 8, z 297, looking south-east (yaw 140). Rough: could be another corner. A gallery shows at left",
-      "why": "Two faces of the metalwork pavilion. Located A47971S shows only one",
-      "owner": "South esplanade"
-    },
-    {
-      "id": "A45582",
-      "score": 64,
-      "guess": "x -11, z 425, looking north (yaw 9). Fair: basin, La Maîtrise, No. 18 and the east wine tower fit together",
-      "why": "The avenue with the east side in view: pointed roofs of No. 18 and the tower. Pale picture",
-      "owner": "Gardens by the bridge"
-    },
-    {
-      "id": "A45638S",
-      "score": 62,
-      "guess": "x -161, z -120, yaw -125, looking south-west. Fair: the walk, trees and bright ground beyond are on the left; the same ball-shaped shrubs show in A47915S",
-      "why": "East side of Spain with its flower bed, small bronzes and shrubs. Shows the walk between Spain and Yugoslavia",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A45674S",
-      "score": 62,
-      "guess": "x 115, z 365, direction unknown. Rough: the title puts it in front of the Saint-Dominique-Constantine gate",
-      "why": "Garden court with a pool on the east side of the esplanade, where we have nothing located",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47960S",
-      "score": 60,
-      "guess": "Near x -80, z 500, direction unknown. Rough: the title says by the court of the Artistes décorateurs; a sign reads Classe 7, Ensembles mobiliers",
-      "why": "Greber's garden and the gallery wall behind it",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47177",
-      "score": 58,
-      "guess": "Near x -80, z 500, facing another way than A47960S. Rough: same garden; the large dome behind is not identified and would fix the direction",
-      "why": "The other side of Greber's garden. The dome is a good test of the layout",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A47133S",
-      "score": 57,
-      "guess": "On the esplanade, spot unknown. Rough: from memory of the garden, nothing in the picture gives the place",
-      "why": "Guevrekian's garden of water and light in clear colour, one of the best-known gardens of the exposition",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A45681S",
-      "score": 55,
-      "guess": "x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known",
-      "why": "Close, sharp view of the patterned walls of the Polish gallery",
-      "owner": "Italy and the outer pavilions"
-    },
-    {
-      "id": "A45711S",
-      "score": 12,
-      "guess": "x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road",
-      "why": "Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side",
-      "owner": "Italy and the outer pavilions",
-      "outside": true
-    },
-    {
-      "id": "A45410S",
-      "score": 10,
-      "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
-      "why": "Ville de Paris pavilion and the bird garden",
-      "owner": "Italy and the outer pavilions",
-      "outside": true
-    },
-    {
-      "id": "A45608S",
-      "score": 5,
-      "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
-      "why": "The architects' club and its terrace",
-      "owner": "Italy and the outer pavilions",
-      "outside": true
-    },
-    {
-      "id": "A47997S",
-      "score": -5,
-      "guess": "x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right",
-      "why": "Street of the French village with Guimard's town hall",
-      "owner": "Italy and the outer pavilions",
-      "outside": true
-    }
-  ],
-  "skipped": [
-    {
-      "id": "A45509S",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A73767XS",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A45507S",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A45508S",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A45510S",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A45581S",
-      "why": "near-copy of A45578S"
-    },
-    {
-      "id": "A45550S",
-      "why": "near-copy of A45549S"
-    },
-    {
-      "id": "A46731S",
-      "why": "near-copy of A45517S"
-    },
-    {
-      "id": "A46732S",
-      "why": "near-copy of A45517S"
-    },
-    {
-      "id": "A45518S",
-      "why": "near-copy of A45517S"
-    },
-    {
-      "id": "A45516S",
-      "why": "near-copy of A45517S"
-    },
-    {
-      "id": "A47056S",
-      "why": "near-copy of A47055S"
-    },
-    {
-      "id": "A45562S",
-      "why": "near-copy of A45561S"
-    },
-    {
-      "id": "A45558S",
-      "why": "near-copy of A45557S"
-    },
-    {
-      "id": "A45580S",
-      "why": "near-copy of A45579S"
-    },
-    {
-      "id": "CNAM-II-41",
-      "why": "near-copy of A45579S"
-    },
-    {
-      "id": "A46724S",
-      "why": "near-copy of A46723S"
-    },
-    {
-      "id": "A47972S",
-      "why": "near-copy of A47971S"
-    },
-    {
-      "id": "A47176S",
-      "why": "near-copy of A47175S"
-    },
-    {
-      "id": "A46162S",
-      "why": "near-copy of A46163S"
-    },
-    {
-      "id": "pc-metiers-court",
-      "why": "near-copy of A45486"
-    },
-    {
-      "id": "A45490S",
-      "why": "near-copy of CNAM-II-48"
-    },
-    {
-      "id": "A45491S",
-      "why": "near-copy of CNAM-II-48"
-    },
-    {
-      "id": "A46167S",
-      "why": "near-copy of A46166S"
-    },
-    {
-      "id": "A46168S",
-      "why": "near-copy of A46166S"
-    },
-    {
-      "id": "A46169S",
-      "why": "near-copy of A46166S"
-    },
-    {
-      "id": "A46178S",
-      "why": "near-copy of A46166S"
-    },
-    {
-      "id": "A46177S",
-      "why": "near-copy of A46166S"
-    },
-    {
-      "id": "A47121S",
-      "why": "near-copy of A47122S"
-    },
-    {
-      "id": "A46171S",
-      "why": "near-copy of A46172S"
-    },
-    {
-      "id": "A46170S",
-      "why": "near-copy of A46172S"
-    },
-    {
-      "id": "A46159S",
-      "why": "near-copy of A46158S"
-    },
-    {
-      "id": "A47966S",
-      "why": "near-copy of A47965S"
-    },
-    {
-      "id": "A46214S",
-      "why": "near-copy of A46213S"
-    },
-    {
-      "id": "A46212S",
-      "why": "near-copy of A46211S"
-    },
-    {
-      "id": "A46165S",
-      "why": "near-copy of A47973"
-    },
-    {
-      "id": "A46164S",
-      "why": "near-copy of A47973"
-    },
-    {
-      "id": "A47057S",
-      "why": "near-copy of A47058S"
-    },
-    {
-      "id": "A46721S",
-      "why": "near-copy of A46722S"
-    },
-    {
-      "id": "A45521S",
-      "why": "near-copy of A45522S"
-    },
-    {
-      "id": "A45503S",
-      "why": "near-copy of A45504S"
-    },
-    {
-      "id": "pc-lyon",
-      "why": "near-copy of CNAM-II-26"
-    },
-    {
-      "id": "A45576S",
-      "why": "near-copy of A45575S"
-    },
-    {
-      "id": "A45577S",
-      "why": "near-copy of A45575S"
-    },
-    {
-      "id": "A45512S",
-      "why": "near-copy of A45511"
-    },
-    {
-      "id": "A45513S",
-      "why": "near-copy of A45511"
-    },
-    {
-      "id": "A73768XS",
-      "why": "near-copy of A45511"
-    },
-    {
-      "id": "A46180S",
-      "why": "near-copy of A46179S"
-    },
-    {
-      "id": "A46173S",
-      "why": "near-copy of A46174S"
-    },
-    {
-      "id": "A46176S",
-      "why": "near-copy of A46175S"
-    },
-    {
-      "id": "A47173",
-      "why": "near-copy of A47123S"
-    },
-    {
-      "id": "A47124XS",
-      "why": "near-copy of A73775XS"
-    },
-    {
-      "id": "A45502S",
-      "why": "near-copy of A45501S"
-    },
-    {
-      "id": "A45548",
-      "why": "near-copy of A45547"
-    },
-    {
-      "id": "A47207S",
-      "why": "near-copy of A47206S"
-    },
-    {
-      "id": "pc-lafayette",
-      "why": "near-copy of A47206S"
-    },
-    {
-      "id": "CNAM-II-36",
-      "why": "near-copy of A47206S"
-    },
-    {
-      "id": "A45519S",
-      "why": "near-copy of A45520S"
-    },
-    {
-      "id": "A46726S",
-      "why": "near-copy of A45520S"
-    },
-    {
-      "id": "A46725S",
-      "why": "near-copy of A45520S"
-    },
-    {
-      "id": "A47086S",
-      "why": "near-copy of A47087S"
-    },
-    {
-      "id": "A47977S",
-      "why": "near-copy of A45571X"
-    },
-    {
-      "id": "A47978S",
-      "why": "near-copy of A45571X"
-    },
-    {
-      "id": "A45592S",
-      "why": "near-copy of A45591S"
-    },
-    {
-      "id": "A47982S",
-      "why": "near-copy of A47981S"
-    },
-    {
-      "id": "A47156S",
-      "why": "near-copy of A47155S"
-    },
-    {
-      "id": "A47089S",
-      "why": "near-copy of A47088S"
-    },
-    {
-      "id": "A45584S",
-      "why": "near-copy of A45583S"
-    },
-    {
-      "id": "A45585S",
-      "why": "near-copy of A45583S"
-    },
-    {
-      "id": "pc-nympheas",
-      "why": "near-copy of A45583S"
-    },
-    {
-      "id": "A47209",
-      "why": "near-copy of A47208"
-    },
-    {
-      "id": "A46727",
-      "why": "near-copy of A45494"
-    },
-    {
-      "id": "A46728S",
-      "why": "near-copy of A45494"
-    },
-    {
-      "id": "A46729S",
-      "why": "near-copy of A45494"
-    },
-    {
-      "id": "A46730S",
-      "why": "near-copy of A45494"
-    },
-    {
-      "id": "A46195S",
-      "why": "near-copy of A46194S"
-    },
-    {
-      "id": "A46336S",
-      "why": "near-copy of A46194S"
-    },
-    {
-      "id": "A46337S",
-      "why": "near-copy of A46194S"
-    },
-    {
-      "id": "A73232XS",
-      "why": "near-copy of A45593S"
-    },
-    {
-      "id": "A47097XS",
-      "why": "near-copy of A47096S"
-    },
-    {
-      "id": "A47968S",
-      "why": "near-copy of A47967S"
-    },
-    {
-      "id": "A45569S",
-      "why": "near-copy of A45568S"
-    },
-    {
-      "id": "A45570",
-      "why": "near-copy of A45568S"
-    },
-    {
-      "id": "A45498S",
-      "why": "near-copy of A45568S"
-    },
-    {
-      "id": "A45573S",
-      "why": "near-copy of A45572S"
-    },
-    {
-      "id": "A45574S",
-      "why": "near-copy of A45572S"
-    },
-    {
-      "id": "A45533S",
-      "why": "near-copy of A45532S"
-    },
-    {
-      "id": "A47094X",
-      "why": "near-copy of A47095"
-    },
-    {
-      "id": "A47153S",
-      "why": "near-copy of A47152S"
-    },
-    {
-      "id": "pc-pomone",
-      "why": "near-copy of A47152S"
-    },
-    {
-      "id": "A45588S",
-      "why": "near-copy of A45587S"
-    },
-    {
-      "id": "A47103S",
-      "why": "near-copy of A47102S"
-    },
-    {
-      "id": "CNAM-II-9",
-      "why": "near-copy of A47102S"
-    },
-    {
-      "id": "A47093S",
-      "why": "near-copy of A47092S"
-    },
-    {
-      "id": "A47961S",
-      "why": "near-copy of A47963"
-    },
-    {
-      "id": "A47962S",
-      "why": "near-copy of A47963"
-    },
-    {
-      "id": "A47105S",
-      "why": "near-copy of A47104S"
-    },
-    {
-      "id": "A45559S",
-      "why": "near-copy of A45560S"
-    },
-    {
-      "id": "A46216S",
-      "why": "near-copy of A46215S"
-    },
-    {
-      "id": "A46335S",
-      "why": "near-copy of A46334S"
-    },
-    {
-      "id": "pc-sevres-night",
-      "why": "near-copy of A46334S"
-    },
-    {
-      "id": "A47216S",
-      "why": "near-copy of A47217S"
-    },
-    {
-      "id": "A45627S",
-      "why": "near-copy of A45625S"
-    },
-    {
-      "id": "A46323",
-      "why": "near-copy of A47063S"
-    },
-    {
-      "id": "pc-japan",
-      "why": "near-copy of A46150S"
-    },
-    {
-      "id": "CNAM-II-83",
-      "why": "near-copy of A45403"
-    },
-    {
-      "id": "A46148S",
-      "why": "near-copy of A46147S"
-    },
-    {
-      "id": "A73769X",
-      "why": "near-copy of A45691"
-    },
-    {
-      "id": "CNAM-II-89",
-      "why": "near-copy of A45526"
-    },
-    {
-      "id": "pc-sweden",
-      "why": "near-copy of A45526"
-    },
-    {
-      "id": "A45412S",
-      "why": "near-copy of A45411S"
-    },
-    {
-      "id": "pc-poland",
-      "why": "near-copy of A45411S"
-    },
-    {
-      "id": "A45679S",
-      "why": "near-copy of A45678S"
-    },
-    {
-      "id": "CNAM-II-86",
-      "why": "near-copy of A45677"
-    },
-    {
-      "id": "RP-F-2012-96-157",
-      "why": "near-copy of A45546, in black and white"
-    },
-    {
-      "id": "pc-netherlands",
-      "why": "near-copy of A47175S (the Dutch door of the foreign gallery on the Esplanade, not the pavilion)"
-    },
-    {
-      "id": "A45400S",
-      "why": "near-copy of A45401S"
-    },
-    {
-      "id": "CNAM-II-93",
-      "why": "near-copy of A45401S"
-    },
-    {
-      "id": "A45646S",
-      "why": "near-copy of A45402"
-    },
-    {
-      "id": "A45647S",
-      "why": "near-copy of A45402"
-    },
-    {
-      "id": "A45672S",
-      "why": "near-copy of A45671S"
-    },
-    {
-      "id": "A46129S",
-      "why": "near-copy of A46128S"
-    },
-    {
-      "id": "A46192S",
-      "why": "near-copy of A46128S"
-    },
-    {
-      "id": "A46193S",
-      "why": "near-copy of A46128S"
-    },
-    {
-      "id": "A46146S",
-      "why": "near-copy of A46145S"
-    },
-    {
-      "id": "A47137S",
-      "why": "near-copy of A47136S"
-    },
-    {
-      "id": "CNAM-II-70",
-      "why": "near-copy of A47136S"
-    },
-    {
-      "id": "pc-belgium",
-      "why": "near-copy of A47136S"
-    },
-    {
-      "id": "A46131S",
-      "why": "near-copy of A46130S"
-    },
-    {
-      "id": "A46132S",
-      "why": "near-copy of A46130S"
-    },
-    {
-      "id": "A73770X",
-      "why": "near-copy of A46130S"
-    },
-    {
-      "id": "A45535",
-      "why": "near-copy of A45534"
-    },
-    {
-      "id": "CNAM-II-77",
-      "why": "near-copy of A45536"
-    },
-    {
-      "id": "A46153S",
-      "why": "near-copy of A46152S"
-    },
-    {
-      "id": "A45566S",
-      "why": "near-copy of A45418, from a little further south on the bridge"
-    },
-    {
-      "id": "A45567S",
-      "why": "near-copy of A45418, from a little further south on the bridge"
-    },
-    {
-      "id": "A45687",
-      "why": "near-copy of A45418, from a little further south on the bridge"
-    },
-    {
-      "id": "A45688S",
-      "why": "near-copy of A45418, from a little further south on the bridge"
-    },
-    {
-      "id": "CNAM-II-79",
-      "why": "near-copy of A45553"
-    },
-    {
-      "id": "A47120S",
-      "why": "near-copy of A47119S"
-    },
-    {
-      "id": "A45524S",
-      "why": "near-copy of A45523S"
-    },
-    {
-      "id": "A47918S",
-      "why": "near-copy of A47919S"
-    },
-    {
-      "id": "pc-italy",
-      "why": "near-copy of CNAM-II-80"
-    },
-    {
-      "id": "A45541S",
-      "why": "near-copy of A45540S"
-    },
-    {
-      "id": "pc-ussr",
-      "why": "near-copy of A45540S"
-    },
-    {
-      "id": "A47916S",
-      "why": "near-copy of A47915S"
-    },
-    {
-      "id": "CNAM-II-95",
-      "why": "near-copy of A47915S"
-    },
-    {
-      "id": "A73784XS",
-      "why": "near-copy of A47917S"
-    },
-    {
-      "id": "A45633",
-      "why": "near-copy of A47917S"
-    },
-    {
-      "id": "A45543S",
-      "why": "near-copy of A47116S"
-    },
-    {
-      "id": "A45544",
-      "why": "near-copy of A47116S"
-    },
-    {
-      "id": "A47115S",
-      "why": "near-copy of A47116S"
-    },
-    {
-      "id": "A45639S",
-      "why": "near-copy of A45638S"
-    },
-    {
-      "id": "A45644S",
-      "why": "near-copy of A45638S"
-    },
-    {
-      "id": "A45635S",
-      "why": "near-copy of A45634S"
-    },
-    {
-      "id": "A46207S",
-      "why": "near-copy of A46206S"
-    },
-    {
-      "id": "A45416S",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "A45417S",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "A47213S",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "A47214S",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "A47215S",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "pc-concorde",
-      "why": "near-copy of A47212S"
-    },
-    {
-      "id": "A46138S",
-      "why": "near-copy of A46137S"
-    },
-    {
-      "id": "A46339S",
-      "why": "near-copy of A46338S"
-    },
-    {
-      "id": "A47243S",
-      "why": "near-copy of A47242S"
-    },
-    {
-      "id": "A46151S",
-      "why": "near-copy of A46150S"
-    },
-    {
-      "id": "A47064S",
-      "why": "near-copy of A47063S"
-    },
-    {
-      "id": "A45713S",
-      "why": "near-copy of A45712S"
-    },
-    {
-      "id": "A45421S",
-      "why": "near-copy of A45420S"
-    },
-    {
-      "id": "RP-F-2012-96-161",
-      "why": "near-copy of A45489"
-    },
-    {
-      "id": "A47958S",
-      "why": "near-copy of A47957S"
-    },
-    {
-      "id": "A47210S",
-      "why": "near-copy of A47211S"
-    },
-    {
-      "id": "CNAM-II-49",
-      "why": "near-copy of A47211S"
-    },
-    {
-      "id": "A73779XS",
-      "why": "near-copy of A47249S"
-    },
-    {
-      "id": "A47959S",
-      "why": "near-copy of A47960S"
-    },
-    {
-      "id": "A47132S",
-      "why": "near-copy of A47133S"
-    },
-    {
-      "id": "A45680XS",
-      "why": "near-copy of A45681S"
-    },
-    {
-      "id": "A45710S",
-      "why": "near-copy of A45711S"
-    },
-    {
-      "id": "A45409S",
-      "why": "near-copy of A45410S"
-    },
-    {
-      "id": "A45607S",
-      "why": "near-copy of A45608S"
-    },
-    {
-      "id": "A47996S",
-      "why": "near-copy of A47997S"
-    },
-    {
-      "id": "A45617",
-      "why": "near-copy of A47997S"
-    },
-    {
-      "id": "A47225S",
-      "why": "near-copy of A47224S"
-    },
-    {
-      "id": "A47187S",
-      "why": "near-copy of A47186S"
-    },
-    {
-      "id": "A47189S",
-      "why": "near-copy of A47188S"
-    },
-    {
-      "id": "A45564S",
-      "why": "near-copy of A45563S"
-    },
-    {
-      "id": "A45529",
-      "why": "near-copy of A45528"
-    },
-    {
-      "id": "A47895S",
-      "why": "near-copy of A47896S"
-    },
-    {
-      "id": "A47163S",
-      "why": "near-copy of A47164"
-    },
-    {
-      "id": "A45623S",
-      "why": "near-copy of A45624S"
-    },
-    {
-      "id": "CNAM-II-46",
-      "why": "near-copy of A45624S"
-    },
-    {
-      "id": "A45605S",
-      "why": "near-copy of A45606S"
-    },
-    {
-      "id": "A47657S",
-      "why": "near-copy of A47658S"
-    },
-    {
-      "id": "A45431S",
-      "why": "near-copy of A45432XS"
-    },
-    {
-      "id": "A45451",
-      "why": "near-copy of A45450"
-    },
-    {
-      "id": "A45709S",
-      "why": "near-copy of A45708S"
-    },
-    {
-      "id": "A45642S",
-      "why": "near-copy of A45643S"
-    },
-    {
-      "id": "A45586",
-      "why": "near-copy of A45609"
-    },
-    {
-      "id": "A45701S",
-      "why": "near-copy of A45700S"
-    },
-    {
-      "id": "A45611S",
-      "why": "near-copy of A45612S"
-    },
-    {
-      "id": "A45610S",
-      "why": "near-copy of A45612S"
-    },
-    {
-      "id": "A45705S",
-      "why": "near-copy of A45706S"
-    },
-    {
-      "id": "A45704S",
-      "why": "near-copy of A45706S"
-    },
-    {
-      "id": "A45621S",
-      "why": "near-copy of A45622S"
-    },
-    {
-      "id": "A45440",
-      "why": "near-copy of A45622S"
-    },
-    {
-      "id": "A45699S",
-      "why": "near-copy of A45698S"
-    },
-    {
-      "id": "A45651S",
-      "why": "near-copy of A45652XS"
-    },
-    {
-      "id": "A45619S",
-      "why": "near-copy of A45620S"
-    },
-    {
-      "id": "A45436X",
-      "why": "near-copy of A45620S"
-    },
-    {
-      "id": "A45441",
-      "why": "near-copy of A45620S"
-    },
-    {
-      "id": "A47991S",
-      "why": "near-copy of A47989S"
-    },
-    {
-      "id": "A45614S",
-      "why": "near-copy of A45613S"
-    },
-    {
-      "id": "A45615S",
-      "why": "near-copy of A45616S"
-    },
-    {
-      "id": "A45690S",
-      "why": "near-copy of A45689S"
-    },
-    {
-      "id": "A47993",
-      "why": "near-copy of A45689S"
-    },
-    {
-      "id": "A45703S",
-      "why": "near-copy of A45702S"
-    },
-    {
-      "id": "CNAM-II-53",
-      "why": "near-copy of A45702S"
-    },
-    {
-      "id": "A47053S",
-      "why": "near-copy of A47054S"
-    },
-    {
-      "id": "A47987S",
-      "why": "near-copy of A45438"
-    },
-    {
-      "id": "A47988S",
-      "why": "near-copy of A45438"
-    },
-    {
-      "id": "A47108S",
-      "why": "near-copy of A47106S"
-    },
-    {
-      "id": "A47117S",
-      "why": "near-copy of A47118S"
-    },
-    {
-      "id": "A45445S",
-      "why": "near-copy of A45446S"
-    },
-    {
-      "id": "A45447S",
-      "why": "near-copy of A45446S"
-    },
-    {
-      "id": "CNAM-II-15",
-      "why": "near-copy of A45446S"
-    },
-    {
-      "id": "A46142S",
-      "why": "near-copy of A46141S"
-    },
-    {
-      "id": "A48004S",
-      "why": "near-copy of A48003S"
-    },
-    {
-      "id": "A46140S",
-      "why": "near-copy of A46139S"
-    },
-    {
-      "id": "A48001S",
-      "why": "near-copy of A48002S"
-    },
-    {
-      "id": "A46203S",
-      "why": "near-copy of A46204S"
-    },
-    {
-      "id": "A45442S",
-      "why": "near-copy of A45444S"
-    },
-    {
-      "id": "A45443S",
-      "why": "near-copy of A45444S"
-    },
-    {
-      "id": "A45695S",
-      "why": "near-copy of A45694S"
-    },
-    {
-      "id": "A48008S",
-      "why": "near-copy of A48009S"
-    },
-    {
-      "id": "A48007S",
-      "why": "near-copy of A48009S"
-    },
-    {
-      "id": "A48005S",
-      "why": "near-copy of A48006S"
-    },
-    {
-      "id": "A48036S",
-      "why": "near-copy of A48037S"
-    },
-    {
-      "id": "A47902S",
-      "why": "near-copy of A47901SX"
-    },
-    {
-      "id": "ign-A-144_0032",
-      "why": "near-copy of ign-A-144_0048"
-    },
-    {
-      "id": "A45676S",
-      "why": "near-copy of A45675S"
-    },
-    {
-      "id": "A47197S",
-      "why": "near-copy of A47196S"
-    },
-    {
-      "id": "A47199S",
-      "why": "near-copy of A47198S"
-    },
-    {
-      "id": "A47246S",
-      "why": "near-copy of A47245S"
-    },
-    {
-      "id": "pc-esplanade-general",
-      "why": "near-copy of pc-esplanade-day"
-    },
-    {
-      "id": "A45630S",
-      "why": "near-copy of A45631S"
-    },
-    {
-      "id": "A45413S",
-      "why": "near-copy of A45414S"
-    }
-  ]
+  {
+   "id": "pc-bridge-end-night",
+   "score": 92,
+   "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
+   "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "pc-esplanade-night-2",
+   "score": 90,
+   "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
+   "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "A47917S",
+   "score": 88,
+   "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
+   "why": "Spain whole from the corner, with bare trees so the towers and both sides are clear",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A46158S",
+   "score": 87,
+   "guess": "x 37, z 350, looking north-east (yaw 40). Fair: tower at upper left, gallery posts, twin spikes over the trees at right",
+   "why": "New place: patio of the decorators and the Class 7 entrance, seen through the French gallery",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A47065X",
+   "score": 87,
+   "guess": "Near x 11, z 252, yaw 220, from the tower, two urns and the roof edge (0.8%), but then our urn at 4.5, 257 fills the view and the photograph has none there. Rebuild the court of the east pavilion first, with its pools, clipped trees and stepped flower stand",
+   "why": "Inside the Sèvres court with its garden, fountain and urns",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A45671S",
+   "score": 87,
+   "guess": "x 324, z -182, yaw -132, looking south-west. Fair: the arcade in the sun faces east, the plain tower side north, with open light towards the river on the left",
+   "why": "The Provence house with its tower and arcade. No located view of this pavilion yet",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A45402",
+   "score": 86,
+   "guess": "x 315, z -158, yaw 0, looking north along the arcade. Rough: same arcade as A45671S, seen from its far end by the well",
+   "why": "Well and arcade, with a small temple front marked BIBLIOTHÈQUE behind that does not match any building in our list of positions",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A47087S",
+   "score": 85,
+   "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
+   "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "pc-fountain-avenue",
+   "score": 84,
+   "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
+   "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "CNAM-II-26",
+   "score": 83,
+   "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
+   "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A47976",
+   "score": 82,
+   "guess": "x -56, z 262, looking east (yaw 86). Fair: diamond pavilion at the right edge, La Maîtrise at left, urns end on",
+   "why": "Outer side of the west Sèvres pavilion and the open ground to La Maîtrise",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "RP-F-2012-96-155",
+   "score": 82,
+   "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
+   "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47211S",
+   "score": 82,
+   "guess": "x 185, z 82, looking west along the quai d'Orsay (yaw -95). Fair: a gate frame stands on the quay east of the bridge in aerial ign-D-117_0024, and the name over the gate faces outwards",
+   "why": "The tall painted Porte d'Orsay, a landmark missing from the building list",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A46128S",
+   "score": 80,
+   "guess": "x 287, z -151, yaw -30, looking north-west. Rough: the statue shows through the arches to the left, the pergola steps are on the right, and trees line the walk",
+   "why": "The long court wall of Provence from the tree-lined walk: arches, pergola and steps",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "ign-D-117_0024",
+   "score": 80,
+   "guess": "High in the air, about x -450, z -200, looking east and a little south (yaw 105). Rough: Pont des Invalides at lower right, Grand Palais at lower left",
+   "why": "Sharp enough to check every pavilion by the river on the right bank, the bridge and the quays. A layout check, not a walking view",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "pc-primavera",
+   "score": 79,
+   "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
+   "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "A45553",
+   "score": 79,
+   "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
+   "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A46160",
+   "score": 78,
+   "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
+   "why": "New place: the Joseph Bernard patio with its frieze, twin of the patio in A46163S",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A47155S",
+   "score": 78,
+   "guess": "x -66, z 63, looking east-north-east (yaw 60), from above. Rough: hull runs towards the bridge arch, water at right",
+   "why": "The barge with the blue flower hull. The located barge view shows a different hull",
+   "owner": "River and city"
+  },
+  {
+   "id": "A47066",
+   "score": 77,
+   "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
+   "why": "Front of the east Sèvres pavilion, its two reliefs and the fountain",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A45625S",
+   "score": 77,
+   "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
+   "why": "New ground beside the Grand Palais: the motoring rest stop with its roof terrace, stair and café. It is not the tourism pavilion it is filed under",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "CNAM-II-4",
+   "score": 76,
+   "guess": "x 8, z 130, looking east (yaw 70). Fair: entrance at left, south wing and shop gallery at right",
+   "why": "Pomone from the corner, showing how the entrance joins the south side",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "A46206S",
+   "score": 76,
+   "guess": "x -203, z -112, yaw 86, looking east. Fair: the end with the five blue windows seen across roses, probably the Luxembourg rose garden",
+   "why": "West end of Spain with the rose garden and part of its concrete kiosk, both new",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47915S",
+   "score": 75,
+   "guess": "x -145, z -93, yaw -50, looking north-west. Rough: Spain is on the left with its ball-shaped shrubs and a tall building behind",
+   "why": "The Yugoslav doorway with Spain beside it in one view. A strong test of the space between them",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47088S",
+   "score": 74,
+   "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
+   "why": "West Sèvres pavilion close up: door, reliefs, tiled pool and clipped trees",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "CNAM-II-73",
+   "score": 74,
+   "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
+   "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A47208",
+   "score": 72,
+   "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
+   "why": "The same check on the west side, in warm October light with planting",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A46145S",
+   "score": 72,
+   "guess": "x 286, z -166, yaw -96, looking west. Fair: the arched wall is on the left and the statue closes the court, as in A46128S",
+   "why": "Inside the Provence court, with the faun group and the big shingled roof of the next pavilion, probably number 70",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "ign-D-117_0035",
+   "score": 72,
+   "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
+   "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47119S",
+   "score": 71,
+   "guess": "x -170, z -65, yaw 50, looking north-east. Rough: the brick at the far right looks like Denmark, which is east of Greece",
+   "why": "Fountain corner and arcade of Greece with Denmark's brick just behind. Tests how close the two stand",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "pc-theatre",
+   "score": 70,
+   "guess": "x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right",
+   "why": "South-west corner from above. The long building in front looks like the library (3), not the theatre as titled",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "CNAM-II-12",
+   "score": 70,
+   "guess": "x -9, z 275, looking north-east (yaw 45). Good: La Maîtrise shows just left of the east pavilion",
+   "why": "Corner pool of the Sèvres court and the whole garden. Printed plate, less sharp",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A45406S",
+   "score": 70,
+   "guess": "About x 138, z -185, on the garden axis; direction not known. Rough: a white column closes the view, trees hide everything else",
+   "why": "The Moser garden on the Cours-la-Reine, a place with no located photograph. Clear picture",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "A46208",
+   "score": 70,
+   "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
+   "why": "New: the newspaper L'Intransigeant's carved kiosk against the Grand Palais. It is not in our list of positions",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A46130S",
+   "score": 68,
+   "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
+   "why": "The other end of Belgium, with its garden, well and flower beds",
+   "owner": "Cours-la-Reine"
+  },
+  {
+   "id": "A47098",
+   "score": 66,
+   "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
+   "why": "Place Clichy gallery looking the other way, with the seated statue",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "CNAM-II-8",
+   "score": 64,
+   "guess": "x 8, z 297, looking south-east (yaw 140). Rough: could be another corner. A gallery shows at left",
+   "why": "Two faces of the metalwork pavilion. Located A47971S shows only one",
+   "owner": "South esplanade"
+  },
+  {
+   "id": "A45582",
+   "score": 64,
+   "guess": "x -11, z 425, looking north (yaw 9). Fair: basin, La Maîtrise, No. 18 and the east wine tower fit together",
+   "why": "The avenue with the east side in view: pointed roofs of No. 18 and the tower. Pale picture",
+   "owner": "Gardens by the bridge"
+  },
+  {
+   "id": "A45638S",
+   "score": 62,
+   "guess": "x -161, z -120, yaw -125, looking south-west. Fair: the walk, trees and bright ground beyond are on the left; the same ball-shaped shrubs show in A47915S",
+   "why": "East side of Spain with its flower bed, small bronzes and shrubs. Shows the walk between Spain and Yugoslavia",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A45674S",
+   "score": 62,
+   "guess": "x 115, z 365, direction unknown. Rough: the title puts it in front of the Saint-Dominique-Constantine gate",
+   "why": "Garden court with a pool on the east side of the esplanade, where we have nothing located",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47960S",
+   "score": 60,
+   "guess": "Near x -80, z 500, direction unknown. Rough: the title says by the court of the Artistes décorateurs; a sign reads Classe 7, Ensembles mobiliers",
+   "why": "Greber's garden and the gallery wall behind it",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47177",
+   "score": 58,
+   "guess": "Near x -80, z 500, facing another way than A47960S. Rough: same garden; the large dome behind is not identified and would fix the direction",
+   "why": "The other side of Greber's garden. The dome is a good test of the layout",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A47133S",
+   "score": 57,
+   "guess": "On the esplanade, spot unknown. Rough: from memory of the garden, nothing in the picture gives the place",
+   "why": "Guevrekian's garden of water and light in clear colour, one of the best-known gardens of the exposition",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A45681S",
+   "score": 55,
+   "guess": "x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known",
+   "why": "Close, sharp view of the patterned walls of the Polish gallery",
+   "owner": "Italy and the outer pavilions"
+  },
+  {
+   "id": "A45711S",
+   "score": 12,
+   "guess": "x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road",
+   "why": "Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  },
+  {
+   "id": "A45410S",
+   "score": 10,
+   "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
+   "why": "Ville de Paris pavilion and the bird garden",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  },
+  {
+   "id": "A45608S",
+   "score": 5,
+   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
+   "why": "The architects' club and its terrace",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  },
+  {
+   "id": "A47997S",
+   "score": -5,
+   "guess": "x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right",
+   "why": "Street of the French village with Guimard's town hall",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  }
+ ],
+ "skipped": [
+  {
+   "id": "A45509S",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A73767XS",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A45507S",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A45508S",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A45510S",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A45581S",
+   "why": "near-copy of A45578S"
+  },
+  {
+   "id": "A45550S",
+   "why": "near-copy of A45549S"
+  },
+  {
+   "id": "A46731S",
+   "why": "near-copy of A45517S"
+  },
+  {
+   "id": "A46732S",
+   "why": "near-copy of A45517S"
+  },
+  {
+   "id": "A45518S",
+   "why": "near-copy of A45517S"
+  },
+  {
+   "id": "A45516S",
+   "why": "near-copy of A45517S"
+  },
+  {
+   "id": "A47056S",
+   "why": "near-copy of A47055S"
+  },
+  {
+   "id": "A45562S",
+   "why": "near-copy of A45561S"
+  },
+  {
+   "id": "A45558S",
+   "why": "near-copy of A45557S"
+  },
+  {
+   "id": "A45580S",
+   "why": "near-copy of A45579S"
+  },
+  {
+   "id": "CNAM-II-41",
+   "why": "near-copy of A45579S"
+  },
+  {
+   "id": "A46724S",
+   "why": "near-copy of A46723S"
+  },
+  {
+   "id": "A47972S",
+   "why": "near-copy of A47971S"
+  },
+  {
+   "id": "A47176S",
+   "why": "near-copy of A47175S"
+  },
+  {
+   "id": "A46162S",
+   "why": "near-copy of A46163S"
+  },
+  {
+   "id": "pc-metiers-court",
+   "why": "near-copy of A45486"
+  },
+  {
+   "id": "A45490S",
+   "why": "near-copy of CNAM-II-48"
+  },
+  {
+   "id": "A45491S",
+   "why": "near-copy of CNAM-II-48"
+  },
+  {
+   "id": "A46167S",
+   "why": "near-copy of A46166S"
+  },
+  {
+   "id": "A46168S",
+   "why": "near-copy of A46166S"
+  },
+  {
+   "id": "A46169S",
+   "why": "near-copy of A46166S"
+  },
+  {
+   "id": "A46178S",
+   "why": "near-copy of A46166S"
+  },
+  {
+   "id": "A46177S",
+   "why": "near-copy of A46166S"
+  },
+  {
+   "id": "A47121S",
+   "why": "near-copy of A47122S"
+  },
+  {
+   "id": "A46171S",
+   "why": "near-copy of A46172S"
+  },
+  {
+   "id": "A46170S",
+   "why": "near-copy of A46172S"
+  },
+  {
+   "id": "A46159S",
+   "why": "near-copy of A46158S"
+  },
+  {
+   "id": "A47966S",
+   "why": "near-copy of A47965S"
+  },
+  {
+   "id": "A46214S",
+   "why": "near-copy of A46213S"
+  },
+  {
+   "id": "A46212S",
+   "why": "near-copy of A46211S"
+  },
+  {
+   "id": "A46165S",
+   "why": "near-copy of A47973"
+  },
+  {
+   "id": "A46164S",
+   "why": "near-copy of A47973"
+  },
+  {
+   "id": "A47057S",
+   "why": "near-copy of A47058S"
+  },
+  {
+   "id": "A46721S",
+   "why": "near-copy of A46722S"
+  },
+  {
+   "id": "A45521S",
+   "why": "near-copy of A45522S"
+  },
+  {
+   "id": "A45503S",
+   "why": "near-copy of A45504S"
+  },
+  {
+   "id": "pc-lyon",
+   "why": "near-copy of CNAM-II-26"
+  },
+  {
+   "id": "A45576S",
+   "why": "near-copy of A45575S"
+  },
+  {
+   "id": "A45577S",
+   "why": "near-copy of A45575S"
+  },
+  {
+   "id": "A45512S",
+   "why": "near-copy of A45511"
+  },
+  {
+   "id": "A45513S",
+   "why": "near-copy of A45511"
+  },
+  {
+   "id": "A73768XS",
+   "why": "near-copy of A45511"
+  },
+  {
+   "id": "A46180S",
+   "why": "near-copy of A46179S"
+  },
+  {
+   "id": "A46173S",
+   "why": "near-copy of A46174S"
+  },
+  {
+   "id": "A46176S",
+   "why": "near-copy of A46175S"
+  },
+  {
+   "id": "A47173",
+   "why": "near-copy of A47123S"
+  },
+  {
+   "id": "A47124XS",
+   "why": "near-copy of A73775XS"
+  },
+  {
+   "id": "A45502S",
+   "why": "near-copy of A45501S"
+  },
+  {
+   "id": "A45548",
+   "why": "near-copy of A45547"
+  },
+  {
+   "id": "A47207S",
+   "why": "near-copy of A47206S"
+  },
+  {
+   "id": "pc-lafayette",
+   "why": "near-copy of A47206S"
+  },
+  {
+   "id": "CNAM-II-36",
+   "why": "near-copy of A47206S"
+  },
+  {
+   "id": "A45519S",
+   "why": "near-copy of A45520S"
+  },
+  {
+   "id": "A46726S",
+   "why": "near-copy of A45520S"
+  },
+  {
+   "id": "A46725S",
+   "why": "near-copy of A45520S"
+  },
+  {
+   "id": "A47086S",
+   "why": "near-copy of A47087S"
+  },
+  {
+   "id": "A47977S",
+   "why": "near-copy of A45571X"
+  },
+  {
+   "id": "A47978S",
+   "why": "near-copy of A45571X"
+  },
+  {
+   "id": "A45592S",
+   "why": "near-copy of A45591S"
+  },
+  {
+   "id": "A47982S",
+   "why": "near-copy of A47981S"
+  },
+  {
+   "id": "A47156S",
+   "why": "near-copy of A47155S"
+  },
+  {
+   "id": "A47089S",
+   "why": "near-copy of A47088S"
+  },
+  {
+   "id": "A45584S",
+   "why": "near-copy of A45583S"
+  },
+  {
+   "id": "A45585S",
+   "why": "near-copy of A45583S"
+  },
+  {
+   "id": "pc-nympheas",
+   "why": "near-copy of A45583S"
+  },
+  {
+   "id": "A47209",
+   "why": "near-copy of A47208"
+  },
+  {
+   "id": "A46727",
+   "why": "near-copy of A45494"
+  },
+  {
+   "id": "A46728S",
+   "why": "near-copy of A45494"
+  },
+  {
+   "id": "A46729S",
+   "why": "near-copy of A45494"
+  },
+  {
+   "id": "A46730S",
+   "why": "near-copy of A45494"
+  },
+  {
+   "id": "A46195S",
+   "why": "near-copy of A46194S"
+  },
+  {
+   "id": "A46336S",
+   "why": "near-copy of A46194S"
+  },
+  {
+   "id": "A46337S",
+   "why": "near-copy of A46194S"
+  },
+  {
+   "id": "A73232XS",
+   "why": "near-copy of A45593S"
+  },
+  {
+   "id": "A47097XS",
+   "why": "near-copy of A47096S"
+  },
+  {
+   "id": "A47968S",
+   "why": "near-copy of A47967S"
+  },
+  {
+   "id": "A45569S",
+   "why": "near-copy of A45568S"
+  },
+  {
+   "id": "A45570",
+   "why": "near-copy of A45568S"
+  },
+  {
+   "id": "A45498S",
+   "why": "near-copy of A45568S"
+  },
+  {
+   "id": "A45573S",
+   "why": "near-copy of A45572S"
+  },
+  {
+   "id": "A45574S",
+   "why": "near-copy of A45572S"
+  },
+  {
+   "id": "A45533S",
+   "why": "near-copy of A45532S"
+  },
+  {
+   "id": "A47094X",
+   "why": "near-copy of A47095"
+  },
+  {
+   "id": "A47153S",
+   "why": "near-copy of A47152S"
+  },
+  {
+   "id": "pc-pomone",
+   "why": "near-copy of A47152S"
+  },
+  {
+   "id": "A45588S",
+   "why": "near-copy of A45587S"
+  },
+  {
+   "id": "A47103S",
+   "why": "near-copy of A47102S"
+  },
+  {
+   "id": "CNAM-II-9",
+   "why": "near-copy of A47102S"
+  },
+  {
+   "id": "A47093S",
+   "why": "near-copy of A47092S"
+  },
+  {
+   "id": "A47961S",
+   "why": "near-copy of A47963"
+  },
+  {
+   "id": "A47962S",
+   "why": "near-copy of A47963"
+  },
+  {
+   "id": "A47105S",
+   "why": "near-copy of A47104S"
+  },
+  {
+   "id": "A45559S",
+   "why": "near-copy of A45560S"
+  },
+  {
+   "id": "A46216S",
+   "why": "near-copy of A46215S"
+  },
+  {
+   "id": "A46335S",
+   "why": "near-copy of A46334S"
+  },
+  {
+   "id": "pc-sevres-night",
+   "why": "near-copy of A46334S"
+  },
+  {
+   "id": "A47216S",
+   "why": "near-copy of A47217S"
+  },
+  {
+   "id": "A45627S",
+   "why": "near-copy of A45625S"
+  },
+  {
+   "id": "A46323",
+   "why": "near-copy of A47063S"
+  },
+  {
+   "id": "pc-japan",
+   "why": "near-copy of A46150S"
+  },
+  {
+   "id": "CNAM-II-83",
+   "why": "near-copy of A45403"
+  },
+  {
+   "id": "A46148S",
+   "why": "near-copy of A46147S"
+  },
+  {
+   "id": "A73769X",
+   "why": "near-copy of A45691"
+  },
+  {
+   "id": "CNAM-II-89",
+   "why": "near-copy of A45526"
+  },
+  {
+   "id": "pc-sweden",
+   "why": "near-copy of A45526"
+  },
+  {
+   "id": "A45412S",
+   "why": "near-copy of A45411S"
+  },
+  {
+   "id": "pc-poland",
+   "why": "near-copy of A45411S"
+  },
+  {
+   "id": "A45679S",
+   "why": "near-copy of A45678S"
+  },
+  {
+   "id": "CNAM-II-86",
+   "why": "near-copy of A45677"
+  },
+  {
+   "id": "RP-F-2012-96-157",
+   "why": "near-copy of A45546, in black and white"
+  },
+  {
+   "id": "pc-netherlands",
+   "why": "near-copy of A47175S (the Dutch door of the foreign gallery on the Esplanade, not the pavilion)"
+  },
+  {
+   "id": "A45400S",
+   "why": "near-copy of A45401S"
+  },
+  {
+   "id": "CNAM-II-93",
+   "why": "near-copy of A45401S"
+  },
+  {
+   "id": "A45646S",
+   "why": "near-copy of A45402"
+  },
+  {
+   "id": "A45647S",
+   "why": "near-copy of A45402"
+  },
+  {
+   "id": "A45672S",
+   "why": "near-copy of A45671S"
+  },
+  {
+   "id": "A46129S",
+   "why": "near-copy of A46128S"
+  },
+  {
+   "id": "A46192S",
+   "why": "near-copy of A46128S"
+  },
+  {
+   "id": "A46193S",
+   "why": "near-copy of A46128S"
+  },
+  {
+   "id": "A46146S",
+   "why": "near-copy of A46145S"
+  },
+  {
+   "id": "A47137S",
+   "why": "near-copy of A47136S"
+  },
+  {
+   "id": "CNAM-II-70",
+   "why": "near-copy of A47136S"
+  },
+  {
+   "id": "pc-belgium",
+   "why": "near-copy of A47136S"
+  },
+  {
+   "id": "A46131S",
+   "why": "near-copy of A46130S"
+  },
+  {
+   "id": "A46132S",
+   "why": "near-copy of A46130S"
+  },
+  {
+   "id": "A73770X",
+   "why": "near-copy of A46130S"
+  },
+  {
+   "id": "A45535",
+   "why": "near-copy of A45534"
+  },
+  {
+   "id": "CNAM-II-77",
+   "why": "near-copy of A45536"
+  },
+  {
+   "id": "A46153S",
+   "why": "near-copy of A46152S"
+  },
+  {
+   "id": "A45566S",
+   "why": "near-copy of A45418, from a little further south on the bridge"
+  },
+  {
+   "id": "A45567S",
+   "why": "near-copy of A45418, from a little further south on the bridge"
+  },
+  {
+   "id": "A45687",
+   "why": "near-copy of A45418, from a little further south on the bridge"
+  },
+  {
+   "id": "A45688S",
+   "why": "near-copy of A45418, from a little further south on the bridge"
+  },
+  {
+   "id": "CNAM-II-79",
+   "why": "near-copy of A45553"
+  },
+  {
+   "id": "A47120S",
+   "why": "near-copy of A47119S"
+  },
+  {
+   "id": "A45524S",
+   "why": "near-copy of A45523S"
+  },
+  {
+   "id": "A47918S",
+   "why": "near-copy of A47919S"
+  },
+  {
+   "id": "pc-italy",
+   "why": "near-copy of CNAM-II-80"
+  },
+  {
+   "id": "A45541S",
+   "why": "near-copy of A45540S"
+  },
+  {
+   "id": "pc-ussr",
+   "why": "near-copy of A45540S"
+  },
+  {
+   "id": "A47916S",
+   "why": "near-copy of A47915S"
+  },
+  {
+   "id": "CNAM-II-95",
+   "why": "near-copy of A47915S"
+  },
+  {
+   "id": "A73784XS",
+   "why": "near-copy of A47917S"
+  },
+  {
+   "id": "A45633",
+   "why": "near-copy of A47917S"
+  },
+  {
+   "id": "A45543S",
+   "why": "near-copy of A47116S"
+  },
+  {
+   "id": "A45544",
+   "why": "near-copy of A47116S"
+  },
+  {
+   "id": "A47115S",
+   "why": "near-copy of A47116S"
+  },
+  {
+   "id": "A45639S",
+   "why": "near-copy of A45638S"
+  },
+  {
+   "id": "A45644S",
+   "why": "near-copy of A45638S"
+  },
+  {
+   "id": "A45635S",
+   "why": "near-copy of A45634S"
+  },
+  {
+   "id": "A46207S",
+   "why": "near-copy of A46206S"
+  },
+  {
+   "id": "A45416S",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "A45417S",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "A47213S",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "A47214S",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "A47215S",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "pc-concorde",
+   "why": "near-copy of A47212S"
+  },
+  {
+   "id": "A46138S",
+   "why": "near-copy of A46137S"
+  },
+  {
+   "id": "A46339S",
+   "why": "near-copy of A46338S"
+  },
+  {
+   "id": "A47243S",
+   "why": "near-copy of A47242S"
+  },
+  {
+   "id": "A46151S",
+   "why": "near-copy of A46150S"
+  },
+  {
+   "id": "A47064S",
+   "why": "near-copy of A47063S"
+  },
+  {
+   "id": "A45713S",
+   "why": "near-copy of A45712S"
+  },
+  {
+   "id": "A45421S",
+   "why": "near-copy of A45420S"
+  },
+  {
+   "id": "RP-F-2012-96-161",
+   "why": "near-copy of A45489"
+  },
+  {
+   "id": "A47958S",
+   "why": "near-copy of A47957S"
+  },
+  {
+   "id": "A47210S",
+   "why": "near-copy of A47211S"
+  },
+  {
+   "id": "CNAM-II-49",
+   "why": "near-copy of A47211S"
+  },
+  {
+   "id": "A73779XS",
+   "why": "near-copy of A47249S"
+  },
+  {
+   "id": "A47959S",
+   "why": "near-copy of A47960S"
+  },
+  {
+   "id": "A47132S",
+   "why": "near-copy of A47133S"
+  },
+  {
+   "id": "A45680XS",
+   "why": "near-copy of A45681S"
+  },
+  {
+   "id": "A45710S",
+   "why": "near-copy of A45711S"
+  },
+  {
+   "id": "A45409S",
+   "why": "near-copy of A45410S"
+  },
+  {
+   "id": "A45607S",
+   "why": "near-copy of A45608S"
+  },
+  {
+   "id": "A47996S",
+   "why": "near-copy of A47997S"
+  },
+  {
+   "id": "A45617",
+   "why": "near-copy of A47997S"
+  },
+  {
+   "id": "A47225S",
+   "why": "near-copy of A47224S"
+  },
+  {
+   "id": "A47187S",
+   "why": "near-copy of A47186S"
+  },
+  {
+   "id": "A47189S",
+   "why": "near-copy of A47188S"
+  },
+  {
+   "id": "A45564S",
+   "why": "near-copy of A45563S"
+  },
+  {
+   "id": "A45529",
+   "why": "near-copy of A45528"
+  },
+  {
+   "id": "A47895S",
+   "why": "near-copy of A47896S"
+  },
+  {
+   "id": "A47163S",
+   "why": "near-copy of A47164"
+  },
+  {
+   "id": "A45623S",
+   "why": "near-copy of A45624S"
+  },
+  {
+   "id": "CNAM-II-46",
+   "why": "near-copy of A45624S"
+  },
+  {
+   "id": "A45605S",
+   "why": "near-copy of A45606S"
+  },
+  {
+   "id": "A47657S",
+   "why": "near-copy of A47658S"
+  },
+  {
+   "id": "A45431S",
+   "why": "near-copy of A45432XS"
+  },
+  {
+   "id": "A45451",
+   "why": "near-copy of A45450"
+  },
+  {
+   "id": "A45709S",
+   "why": "near-copy of A45708S"
+  },
+  {
+   "id": "A45642S",
+   "why": "near-copy of A45643S"
+  },
+  {
+   "id": "A45586",
+   "why": "near-copy of A45609"
+  },
+  {
+   "id": "A45701S",
+   "why": "near-copy of A45700S"
+  },
+  {
+   "id": "A45611S",
+   "why": "near-copy of A45612S"
+  },
+  {
+   "id": "A45610S",
+   "why": "near-copy of A45612S"
+  },
+  {
+   "id": "A45705S",
+   "why": "near-copy of A45706S"
+  },
+  {
+   "id": "A45704S",
+   "why": "near-copy of A45706S"
+  },
+  {
+   "id": "A45621S",
+   "why": "near-copy of A45622S"
+  },
+  {
+   "id": "A45440",
+   "why": "near-copy of A45622S"
+  },
+  {
+   "id": "A45699S",
+   "why": "near-copy of A45698S"
+  },
+  {
+   "id": "A45651S",
+   "why": "near-copy of A45652XS"
+  },
+  {
+   "id": "A45619S",
+   "why": "near-copy of A45620S"
+  },
+  {
+   "id": "A45436X",
+   "why": "near-copy of A45620S"
+  },
+  {
+   "id": "A45441",
+   "why": "near-copy of A45620S"
+  },
+  {
+   "id": "A47991S",
+   "why": "near-copy of A47989S"
+  },
+  {
+   "id": "A45614S",
+   "why": "near-copy of A45613S"
+  },
+  {
+   "id": "A45615S",
+   "why": "near-copy of A45616S"
+  },
+  {
+   "id": "A45690S",
+   "why": "near-copy of A45689S"
+  },
+  {
+   "id": "A47993",
+   "why": "near-copy of A45689S"
+  },
+  {
+   "id": "A45703S",
+   "why": "near-copy of A45702S"
+  },
+  {
+   "id": "CNAM-II-53",
+   "why": "near-copy of A45702S"
+  },
+  {
+   "id": "A47053S",
+   "why": "near-copy of A47054S"
+  },
+  {
+   "id": "A47987S",
+   "why": "near-copy of A45438"
+  },
+  {
+   "id": "A47988S",
+   "why": "near-copy of A45438"
+  },
+  {
+   "id": "A47108S",
+   "why": "near-copy of A47106S"
+  },
+  {
+   "id": "A47117S",
+   "why": "near-copy of A47118S"
+  },
+  {
+   "id": "A45445S",
+   "why": "near-copy of A45446S"
+  },
+  {
+   "id": "A45447S",
+   "why": "near-copy of A45446S"
+  },
+  {
+   "id": "CNAM-II-15",
+   "why": "near-copy of A45446S"
+  },
+  {
+   "id": "A46142S",
+   "why": "near-copy of A46141S"
+  },
+  {
+   "id": "A48004S",
+   "why": "near-copy of A48003S"
+  },
+  {
+   "id": "A46140S",
+   "why": "near-copy of A46139S"
+  },
+  {
+   "id": "A48001S",
+   "why": "near-copy of A48002S"
+  },
+  {
+   "id": "A46203S",
+   "why": "near-copy of A46204S"
+  },
+  {
+   "id": "A45442S",
+   "why": "near-copy of A45444S"
+  },
+  {
+   "id": "A45443S",
+   "why": "near-copy of A45444S"
+  },
+  {
+   "id": "A45695S",
+   "why": "near-copy of A45694S"
+  },
+  {
+   "id": "A48008S",
+   "why": "near-copy of A48009S"
+  },
+  {
+   "id": "A48007S",
+   "why": "near-copy of A48009S"
+  },
+  {
+   "id": "A48005S",
+   "why": "near-copy of A48006S"
+  },
+  {
+   "id": "A48036S",
+   "why": "near-copy of A48037S"
+  },
+  {
+   "id": "A47902S",
+   "why": "near-copy of A47901SX"
+  },
+  {
+   "id": "ign-A-144_0032",
+   "why": "near-copy of ign-A-144_0048"
+  },
+  {
+   "id": "A45676S",
+   "why": "near-copy of A45675S"
+  },
+  {
+   "id": "A47197S",
+   "why": "near-copy of A47196S"
+  },
+  {
+   "id": "A47199S",
+   "why": "near-copy of A47198S"
+  },
+  {
+   "id": "A47246S",
+   "why": "near-copy of A47245S"
+  },
+  {
+   "id": "pc-esplanade-general",
+   "why": "near-copy of pc-esplanade-day"
+  },
+  {
+   "id": "A45630S",
+   "why": "near-copy of A45631S"
+  },
+  {
+   "id": "A45413S",
+   "why": "near-copy of A45414S"
+  }
+ ]
 }
