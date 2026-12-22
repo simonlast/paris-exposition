@@ -109,11 +109,12 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
         ]
         const [x, y, z] = p
         const near = nearby[blockOf(i, j, k)]
-        const normal = new Vector3(
-          value(x + e, y, z, near) - value(x - e, y, z, near),
-          value(x, y + e, z, near) - value(x, y - e, z, near),
-          value(x, y, z + e, near) - value(x, y, z - e, near),
-        ).normalize()
+        // Four samples on a tetrahedron give the slope of the field.
+        const q = value(x + e, y - e, z - e, near),
+          r = value(x - e, y - e, z + e, near),
+          s = value(x - e, y + e, z - e, near),
+          w = value(x + e, y + e, z + e, near)
+        const normal = new Vector3(q - r - s + w, s - q - r + w, r - q - s + w).normalize()
         verts.set(id(i, j, k), {
           p: [at[0] + x * height, at[1] + y * height, at[2] + z * height],
           n: normal,
