@@ -231,6 +231,18 @@ layout 2 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2.5
 6. The paintings under the arch are blurred, and the plain panels between them are orange-brown and flat
 7. The road is blank and smeared, and the stone is one even tone
 
+**bridge shops 235d8a2d, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 0 · light 2 · beauty 2
+
+1. The carving of the arch is soft, repeated pebbles; the photograph has thin, crisp scrolls and leaves
+2. The panel on the pillar is made of rubbery tubes with gaps that are too black
+3. The figures in the windows have waxy, doll-like faces, and the veil is stiff
+4. The awning cuts PLEYEL to PLEY, and the blind box over ECKER FILS glares white
+5. The painted ceiling is blurred blobs between panels that are too orange; the photograph's are dark and dull
+6. The road is smooth and blank without ruts, and the kerb too tall and clean
+7. The gilt horses are waxy and sit too low, partly hidden by the pillar
+
 ## CNAM-XI-23
 
 **Fourrures MAX** · matters 3 of 5

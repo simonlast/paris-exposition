@@ -13101,6 +13101,31 @@
      "The road is blank and smeared, and the stone is one even tone"
     ],
     "holds": "The new figure in Ecker's window is better than the old one: a face, hair, a spotted cape with fur and a red sash. Keep it, and put the awning and the grey window back round it"
+   },
+   {
+    "release": "bridge shops 235d8a2d",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 0,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The carving of the arch is soft, repeated pebbles; the photograph has thin, crisp scrolls and leaves",
+     "The panel on the pillar is made of rubbery tubes with gaps that are too black",
+     "The figures in the windows have waxy, doll-like faces, and the veil is stiff",
+     "The awning cuts PLEYEL to PLEY, and the blind box over ECKER FILS glares white",
+     "The painted ceiling is blurred blobs between panels that are too orange; the photograph's are dark and dull",
+     "The road is smooth and blank without ruts, and the kerb too tall and clean",
+     "The gilt horses are waxy and sit too low, partly hidden by the pillar"
+    ],
+    "holds": "The windows hold what the photograph shows: the bride with her veil, train and spray above the pink dress, the spotted cape before a light curtain, thin white lettering for ECKER; the pillar's sides are fluted"
    }
   ],
   "pictures": [
