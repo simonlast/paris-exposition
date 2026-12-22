@@ -3,7 +3,7 @@ import { beam, box, closeCity, group, oval, placement, relief } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { atlasUV, type PlantTextures } from './plantAtlas.ts'
 import { leafMaterial } from './treeMaterial.ts'
-import { grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
+import { grow, plantBedding, type Seedling } from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -155,7 +155,6 @@ export function turfed(
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
       if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
   blades(at, height, wild)
-  fringe(line, height, 0.02, wild)
 }
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
@@ -195,56 +194,35 @@ export function roughGrass(
 const uneven = (x: number, z: number) =>
   1 + 0.2 * Math.sin(x * 1.7 + z) + 0.14 * Math.sin(3.1 * z - 2.3 * x + 1)
 const quarter = (x: number, z: number) => Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2)
-// Longer grass that the mower leaves along a kerb, inside a closed outline.
-// It follows the line, stands `inset` metres back and leans out over it.
+// Longer grass that the mower leaves along a kerb, on the left of the run
+// from a to b, and blades of ordinary length for `deep` metres behind it.
 export function fringe(
-  line: readonly (readonly [x: number, z: number])[],
+  a: [number, number],
+  b: [number, number],
   height: (x: number, z: number) => number,
-  inset = 0.02,
-  wild = false,
+  deep = 1,
 ) {
-  const next = (i: number) => line[(i + 1) % line.length]
-  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
-  const step = 0.5
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    ux = (b[0] - a[0]) / length,
+    uz = (b[1] - a[1]) / length
+  const n = Math.max(1, Math.round(length / 0.56))
   const sod: Seedling[] = []
-  let along = step / 2
-  line.forEach(([ax, az], i) => {
-    const [bx, bz] = next(i)
-    const length = Math.hypot(bx - ax, bz - az)
-    for (; along < length; along += step) {
-      const ux = (bx - ax) / length,
-        uz = (bz - az) / length
-      // Out of the lawn, across the edge.
-      const ox = uz * turned,
-        oz = -ux * turned
-      const x = ax + ux * along - ox * (inset + 0.27),
-        z = az + uz * along - oz * (inset + 0.27)
-      // Leave out a tile that would reach across the next edge at a corner.
-      const crosses = [-0.24, 0.24].some((s) => {
-        const px = x + ox * 0.24 + ux * s,
-          pz = z + oz * 0.24 + uz * s
-        return line.some(([cx, cz], k) => {
-          const [dx, dz] = next(k)
-          const l2 = (dx - cx) ** 2 + (dz - cz) ** 2 || 1
-          const t = Math.min(1, Math.max(0, ((px - cx) * (dx - cx) + (pz - cz) * (dz - cz)) / l2))
-          return Math.hypot(px - cx - t * (dx - cx), pz - cz - t * (dz - cz)) < inset - 0.02
-        })
-      })
-      if (crosses) continue
-      const over = 0.05 + 0.03 * Math.sin(3.1 * (x + z))
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j * 0.56 < deep; j++) {
+      const t = ((i + 0.5) / n) * length,
+        inset = 0.3 + 0.56 * j
+      const x = a[0] + ux * t - uz * inset,
+        z = a[1] + uz * t + ux * inset
       sod.push({
         x,
         y: height(x, z),
         z,
-        size: 0.9,
-        height: (wild ? 1 : 1.3) * uneven(x, z),
-        turn: Math.atan2(-uz, ux),
-        tilt: new T.Vector3(over * ox, 1, over * oz).normalize(),
+        size: 0.95,
+        height: (j ? 1 : 1.25) * uneven(x, z),
+        turn: Math.atan2(-uz, ux) + quarter(x, z),
       })
     }
-    along -= length
-  })
-  grow(wild ? 'rough' : 'sward', sod)
+  grow('sward', sod)
 }
 
 // A dark woody core under a skin of small shoots. Clipped in spring and
@@ -911,7 +889,6 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
 function turfMaterial(map: T.Texture) {
   const material = new T.MeshStandardMaterial({ map, roughness: 0.95 })
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.tussocks = { value: tussocks() }
     shader.vertexShader =
       'varying vec2 vTurf;\n' +
       shader.vertexShader.replace(
@@ -920,7 +897,6 @@ function turfMaterial(map: T.Texture) {
       )
     shader.fragmentShader =
       'varying vec2 vTurf;\n' +
-      tussockGLSL +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -936,10 +912,7 @@ function turfMaterial(map: T.Texture) {
         sod=mix(sod,vec3(dot(sod,vec3(.3,.6,.1)))*vec3(1.15,1.1,.68),.6);
         // Under the standing blades it is shaded soil and roots.
         float away=length(vViewPosition);
-        sod*=mix(.42,1.32,smoothstep(23.,31.,away));
-        // Where no blades stand, the same tufts are drawn by their light.
-        vec3 tuft=tuftOf(texture2D(tussocks,vTurf/8.));
-        sod*=mix(.62,1.26,tuft.x);
+        sod*=mix(.5,1.32,smoothstep(14.,20.,away));
         float worn=.5+.5*sin(vTurf.x*.47+2.*sin(vTurf.y*.31))*sin(vTurf.y*.53);
         diffuseColor.rgb=sod*mix(vec3(1.4,1.46,1.2),vec3(1.72,1.66,1.3),worn);`,
       )

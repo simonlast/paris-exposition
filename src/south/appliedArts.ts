@@ -4,7 +4,6 @@
 import * as T from 'three'
 import * as kit from '../kit.ts'
 import { both } from '../kit.ts'
-import { turfed } from '../gardens.ts'
 import {
   ease,
   fuse,
@@ -689,15 +688,6 @@ export function appliedArts() {
     1,
     1,
     0xffffff,
-  )
-  turfed(
-    [
-      [-7.6 * K, 9.05 * K],
-      [7.6 * K, 9.05 * K],
-      [7.6 * K, 16.3 * K],
-      [-7.6 * K, 16.3 * K],
-    ],
-    (_x, z) => K * (0.325 + (0.05 * (16.4 - z / K)) / 7.4),
   )
   hedge(0, 0, 16.6, 15.6, 0.53, 0.36)
   for (let i = 0; i <= 25; i++) box((i / 25 - 0.5) * 15.6, 0, 16.82, 0.02, 0.56, 0.02, iron)

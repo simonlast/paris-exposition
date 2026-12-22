@@ -9,7 +9,7 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
-import { blades, fringe, sward } from './gardens.ts'
+import { blades, sward } from './gardens.ts'
 import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
@@ -232,8 +232,6 @@ export function lambert() {
     kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
     mow(-half, half, edge)
     mow(annexFar, annexNear, annexEdge)
-    fringe(kerbRun(rows, edge), turf, lip - 0.03)
-    fringe(kerbRun([annexFar, annexNear], annexEdge), turf, lip - 0.03)
     // A walk of long slabs, a little uneven, lies between the street kerb
     // and the lawn. A47096S.
     const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {

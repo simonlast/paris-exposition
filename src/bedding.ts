@@ -42,8 +42,7 @@ class Weave {
   tone: number[] = []
   // Sky access, swing, kind, and the way out from the heart of a leaf.
   data: number[] = []
-  // Set for turf, which sinks into the ground with distance. 1 is mown, and
-  // long grass, which already has its own swells, is 0.8.
+  // Set for turf, which sinks into the ground with distance.
   low = 0
   index: number[] = []
   rnd: () => number
@@ -1179,17 +1178,17 @@ function sward(w: Weave) {
       ? V(w.jit(0.31), -0.004, w.jit(0.31))
       : V(inside(tuft.x + reach * Math.cos(way)), -0.004, inside(tuft.z + reach * Math.sin(way)))
     const a = w.rnd() * 6.3,
-      h = (0.027 + 0.022 * w.rnd() + 0.024 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
+      h = (0.02 + 0.017 * w.rnd() + 0.018 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
     const side = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(
-      (far ? 2.9 : 1.1) * (0.0021 + 0.0013 * w.rnd()),
+      (far ? 2.3 : 1) * (0.0021 + 0.0013 * w.rnd()),
     )
     const tip = at
       .clone()
       .add(V(w.jit(0.017), h, w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
-    const green = mix([0.15, 0.19, 0.065], [0.56, 0.59, 0.27], w.rnd())
+    const green = mix([0.225, 0.265, 0.1], [0.54, 0.56, 0.26], w.rnd())
     const c =
-      w.rnd() < 0.08 + 0.2 * tuft.dry ? mix([0.48, 0.45, 0.25], [0.72, 0.67, 0.42], w.rnd()) : green
+      w.rnd() < 0.1 + 0.22 * tuft.dry ? mix([0.48, 0.45, 0.25], [0.72, 0.67, 0.42], w.rnd()) : green
     const low = mix(c, shade, 0.4)
     const root = w.vertex(at.clone().sub(side), up, low, 0.45, 0, Kind.stem, 0)
     w.vertex(at.clone().add(side), up, low, 0.45, 0, Kind.stem, 0)
@@ -1201,7 +1200,7 @@ function sward(w: Weave) {
 // Uncut grass on the same tiles. Blades arch over in tufts that lean together
 // and a few stalks stand above them in seed (A45691).
 function rough(w: Weave) {
-  w.low = 0.8
+  w.low = 1
   const far = w.coarse > 1
   const tufts = Array.from({ length: 30 }, () => ({
     x: w.jit(0.3),
@@ -1621,98 +1620,20 @@ export function thicket(
   )
 }
 
-// Mown grass is never level. Tufts a hand across stand above thin, dark
-// hollows, in the same places at every distance. The pattern repeats every
-// eight metres. x is the height from 0 to 1, yz the way the ground falls.
-export const tussockGLSL = `
-  uniform sampler2D tussocks;
-  vec3 tuftOf(vec4 t){ return vec3(t.x,t.yz-128./255.); }
-`
-let tufts: T.DataTexture | undefined
-export function tussocks() {
-  if (tufts) return tufts
-  const n = 256
-  const noise = (cells: number, seed: number) => {
-    const r = random(seed)
-    const h = Float32Array.from({ length: cells * cells }, r)
-    return (u: number, v: number) => {
-      const x = u * cells,
-        y = v * cells,
-        i = Math.floor(x),
-        j = Math.floor(y)
-      const s = smooth(x - i),
-        t = smooth(y - j)
-      const at = (a: number, b: number) => h[((b + cells) % cells) * cells + ((a + cells) % cells)]
-      return (
-        (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) +
-        (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t
-      )
-    }
-  }
-  const broad = noise(17, 5),
-    tuft = noise(45, 11),
-    fine = noise(104, 23)
-  const height = new Float32Array(n * n)
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      // Bend the grid so that its rows never show.
-      const u = i / n + 0.006 * Math.sin((2 * Math.PI * 11 * j) / n),
-        v = j / n + 0.006 * Math.sin((2 * Math.PI * 9 * i) / n)
-      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
-      height[j * n + i] = smooth((h - 0.2) / 0.6)
-    }
-  const data = new Uint8Array(4 * n * n)
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const h = height[j * n + i]
-      const fall = (a: number, b: number) =>
-        128 + 127 * Math.max(-1, Math.min(1, h - height[(b % n) * n + (a % n)]))
-      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255], 4 * (j * n + i))
-    }
-  tufts = new T.DataTexture(data, n, n)
-  tufts.wrapS = tufts.wrapT = T.RepeatWrapping
-  tufts.magFilter = T.LinearFilter
-  tufts.minFilter = T.LinearMipmapLinearFilter
-  tufts.generateMipmaps = true
-  tufts.needsUpdate = true
-  return tufts
-}
-
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
-    shader.uniforms.tussocks = { value: tussocks() }
     shader.vertexShader =
       `attribute vec4 tone, data; attribute float dim; uniform float summerTime;
        varying vec3 vTone; varying vec3 vPlant;\n` +
-      tussockGLSL +
       shader.vertexShader
-        .replace(
-          '#include <beginnormal_vertex>',
-          `#include <beginnormal_vertex>
-        vec3 tuft=vec3(.5,0.,0.);
-        if(data.w>.5) {
-          tuft=tuftOf(textureLod(tussocks,(instanceMatrix*vec4(position,1.)).xz/8.,0.));
-          // Tufts are lit as rounded heaps.
-          mat3 lay=mat3(instanceMatrix);
-          objectNormal=normalize(objectNormal+vec3(tuft.y,0.,tuft.z)*lay*1.5);
-        }`,
-        )
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         vPlant=vec3(data.x*(1.-.8*dim),floor(data.z*3.+.5),tone.w);
         vTone=tone.rgb*tone.rgb;
-        if(data.w>.5) {
-          float mown=step(.9,data.w);
-          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.5,1.75,tuft.x),mown);
-          transformed.xz+=.03*tone.w*vec2(tuft.y,tuft.z);
-          // Roots and hollows see little sky.
-          vPlant.x*=mix(1.,mix(.42,1.,tuft.x)*mix(.62,1.,tone.w),mix(.3,1.,mown));
-          vTone*=mix(vec3(1.),mix(vec3(.62,.66,.6),vec3(1.12,1.1,1.02),tuft.x),mix(.4,1.,mown));
-        }
-        transformed.y-=.15*data.w*smoothstep(24.,34.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
+        transformed.y-=.12*data.w*smoothstep(16.,23.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
         if(vPlant.y>2.5) vTone*=instanceColor;
         else {
           // Plants differ in vigour.
@@ -1876,7 +1797,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       const distance = eye.distanceTo(center) - radius
       const level = distance < swap ? 0 : distance < 24 ? 1 : distance < 50 ? 2 : 3
       levels[0].visible = level === 0
-      levels[1].visible = level === 1 && (levels.length > 2 || distance < 34)
+      levels[1].visible = level === 1 && (levels.length > 2 || distance < 23)
       if (!levels[2]) continue
       // The sketches also serve the sun and the mirrors.
       for (const i of [2, 3]) {

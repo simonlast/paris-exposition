@@ -602,26 +602,20 @@ function garden() {
       hedge(axis + s * edge, 0.28, z + t * 3.8, 0.8, 1, 5.4)
       // Low planted kites between the pale stone paths.
       group(axis, 0.28, z, s > 0 ? (t > 0 ? 180 : 90) : t > 0 ? 270 : 0, () => {
-        // One kite and its mirror image across the diagonal channel.
-        const kite = (k: number): [number, number][] => [
-          [1 + k, 4.5 + k],
-          [1 + k, 7.85 - k],
-          [7 - 2.4 * k, 7.85 - k],
-          [3.2, 3.7 + 1.5 * k],
-        ]
-        const twin = (k: number) =>
-          kite(k)
-            .map(([x, y]) => [y, x] as [number, number])
-            .reverse()
-        for (const f of [kite, twin])
-          turfed(
-            f(0.2).map(([x, y]) => [x, -y] as const),
-            () => 0.105,
-            { tile: 0.3 },
-          )
         relief(
           'court-bed',
           () => {
+            // One kite and its mirror image across the diagonal channel.
+            const kite = (k: number): [number, number][] => [
+              [1 + k, 4.5 + k],
+              [1 + k, 7.85 - k],
+              [7 - 2.4 * k, 7.85 - k],
+              [3.2, 3.7 + 1.5 * k],
+            ]
+            const twin = (k: number) =>
+              kite(k)
+                .map(([x, y]) => [y, x] as [number, number])
+                .reverse()
             return fuse(
               ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe6dcc9), flat(f(0.2), 0.1, 0x62753a)]),
             )
