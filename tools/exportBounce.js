@@ -147,5 +147,11 @@ export async function exportScene() {
     leaves: leaves.subarray(0, k),
   }
   const { sun } = parisLight('walk')
-  return { triangles: k, white, unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)), leaves: leaves.reduce((a, b) => a + b, 0), sun: sun.toArray() }
+  return {
+    triangles: k,
+    white,
+    unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
+    leaves: leaves.reduce((a, b) => a + b, 0),
+    sun: sun.toArray(),
+  }
 }

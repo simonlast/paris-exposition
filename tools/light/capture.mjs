@@ -45,7 +45,11 @@ const study = {
         'const uniforms = { solarDirection, cloudCover }',
         'const study={value:0};globalThis.lightMode=study;const uniforms = { solarDirection, cloudCover, study }',
       )
-      code = swap(code, 'export const airGLSL =', "export const airGLSL = '\\nuniform float study;\\n' +")
+      code = swap(
+        code,
+        'export const airGLSL =',
+        "export const airGLSL = '\\nuniform float study;\\n' +",
+      )
       return swap(
         code,
         '#include <opaque_fragment>\n     `',
