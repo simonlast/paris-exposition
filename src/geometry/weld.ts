@@ -3,7 +3,7 @@ import * as T from 'three'
 // Share vertices that agree in every attribute. The triangles, their order
 // and every value the shader reads stay as they were.
 export function weld(g: T.BufferGeometry) {
-  if (g.index) throw Error('Already indexed')
+  if (g.index) return g
   const attributes = Object.entries(g.attributes) as [string, T.BufferAttribute][]
   const count = g.attributes.position.count
   const streams = attributes.map(([, a]) => {
