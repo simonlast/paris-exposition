@@ -89,7 +89,11 @@ export const solids: Record<string, Solid[]> = {
     ...[-1, 1].flatMap((v): Solid[] => [
       ...(v > 0
         ? [{ x: 0, z: 8.6, w: 27.4, d: 0.9 }]
-        : [-1, 1].map((u) => ({ x: u * 7.25, z: -8.6, w: 13, d: 0.9 }))),
+        : [
+            // A45505 was taken from between two northern piers, outside the hedge.
+            ...piers.x.map((x) => ({ x, z: -piers.z, w: 0.55, d: 0.55 })),
+            ...[-1, 1].map((u) => ({ x: u * 7.25, z: -8.1, w: 13, d: 0.2 })),
+          ]),
       ...[-1, 1].flatMap((u): Solid[] => {
         const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
           x: middle.x + (u * (x0 + x1)) / 2,
