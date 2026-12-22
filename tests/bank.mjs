@@ -138,7 +138,7 @@ function checkBankCoverage(scene) {
                 const p = at.clone().applyMatrix4(inv)
                 return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 0.01
               }),
-              'Missing solid bank ' + [x, y, z],
+              'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
             )
           }
       }

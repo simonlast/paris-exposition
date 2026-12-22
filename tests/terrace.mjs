@@ -73,7 +73,8 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
     const hit = first(site(u, 15, -5.3), site(u, 18.5, -5.3))
     assert.ok(hit?.object === mesh, 'Unsupported cheek at ' + u + ': ' + hit?.object.name)
   }
-  const across = first(site(28, 6, -3), site(54, 6, -3))
-  // Comparing with assert.equal prints both meshes, which takes all memory.
-  assert.ok(across?.object === mesh, 'Entry blocked or unfinished exposed wall: ' + across?.object.name)
+  // Nearer the river the low platform runs on under the terraces of the Japanese
+  // restaurant and Austria, and ends at a wall.
+  const across = first(site(28, 6, -3), site(112, 6, -3))
+  assert.ok(across && across.distance > 60, 'Low platform shut at ' + across?.distance + ' m: ' + across?.object.name)
 }
