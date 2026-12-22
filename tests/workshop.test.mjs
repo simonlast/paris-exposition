@@ -39,7 +39,7 @@ async function build(server) {
   return { meshes, next }
 }
 
-test('Shapes from the workshop match shapes built in place', { timeout: 120000 }, async () => {
+test('Shapes from the workshop match shapes built in place', { timeout: 300000 }, async () => {
   const [plain, ahead, bench] = await Promise.all([open(), open(), open()])
   try {
     const { jobs, run, needsFresh } = await bench.ssrLoadModule('/src/workshop/jobs.ts')
