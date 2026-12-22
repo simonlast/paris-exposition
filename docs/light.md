@@ -30,4 +30,3 @@ The last command writes the live picture, the same picture under path-traced lig
 - The space right under benches and in deep niches is still up to a stop too bright.
 - L'Esprit Nouveau's living room and the other interiors have no room volume yet.
 - Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.
-- Near trees in open shade look slightly hazy when the eye is wide open.

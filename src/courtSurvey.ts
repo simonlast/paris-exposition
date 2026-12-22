@@ -154,7 +154,7 @@ export const survey: (Match & { scope: string })[] = [
   // stands over the south wall, a wine tower and the theatre over the east.
   {
     id: 'A46172S',
-    ev: 1.35,
+    ev: 1,
     name: 'Cour des Métiers · South-west corner',
     stop: 5,
     ref: '1',

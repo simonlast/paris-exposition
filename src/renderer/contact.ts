@@ -203,7 +203,8 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
     if(walk>0.){
      float around;
      vec3 scattered=veil(seed,log2(dot(source,vec3(.2126,.7152,.0722))+.002),around);
-     c=mix(c,gain*iris*min(scattered,vec3(2.5)),.045)*1.12;
+     // A wide open eye would turn the same veil into fog.
+     c=mix(c,gain*iris*min(scattered,vec3(2.5)),.045/iris)*1.12;
      // Hold back bright parts and open up dark ones a little, as a printer
      // does under the enlarger.
      around+=log2(gain*iris*1.12);

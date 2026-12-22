@@ -239,7 +239,7 @@ function exposure(id: string): {
     // The sun comes over the garden from the east, under the canopy, and lights
     // the west walk to about the foot of the paintings.
     case 'A46172S':
-      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 2 }
+      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
     // The painted walls under a covered sky. No plate shows a cast shadow.
     case 'A47127S':
     case 'A47131S':
