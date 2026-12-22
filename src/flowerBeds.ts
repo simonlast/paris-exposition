@@ -270,7 +270,7 @@ export function inside(outline: readonly Corner[], x: number, z: number) {
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
-export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0 } = {}) {
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false } = {}) {
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
@@ -292,7 +292,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   }
   const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
   grow(
-    'feather',
+    pale ? 'creamleaf' : 'feather',
     fill(0.165, grass, grass + band, (x, z) => {
       const size = 1 + 0.25 * r()
       return { x, y, z, size, height: size * (0.85 + 0.35 * r()), turn: 6.3 * r(), tilt: lean() }

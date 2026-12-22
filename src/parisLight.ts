@@ -150,6 +150,16 @@ function exposure(id: string): {
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
       return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+    // The Dutch front looks west. On 18 June the sun has just come round to it.
+    case 'A45545':
+    case 'A45546':
+      return { sun: paris(169, 14.3), haze: 0.5, strength: 3, sky: 0.9, environment: 0.75 }
+    // 1 July near noon. The path is bright, the piers and the whole box lie in shade.
+    case 'A45631S':
+      return { sun: paris(182, 13.1), haze: 0.3, strength: 4.2, sky: 0.65, environment: 0.5 }
+    // Its back, under an even sky.
+    case 'A45414S':
+      return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
@@ -300,6 +310,11 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The hood's shadow gives the same sun in both plates: 124 degrees round and
+    // 28 up, a morning late in September.
+    case 'A47983':
+    case 'A47965S':
+      return { sun: paris(265, 8.8), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     // The two avenue plates are so exposed that sunlit and shaded plaster are

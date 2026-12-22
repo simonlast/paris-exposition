@@ -62,6 +62,7 @@ import {
   totem,
   yew,
 } from './poeteCourt.ts'
+import { decoratorsCourt } from './classSeven.ts'
 import { courtAt, line, pitch, runs } from './towerSites.ts'
 
 const L = pitch,
@@ -498,16 +499,17 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-roof-glass', roofGlass, 0, 0, 0, 1, low, 1, 0xffffff)
-    if (plainEnd(side, i + 1)) {
-      // The same room as behind the Dutch door, at the other end of the bay.
+    const end = side === 'west' ? 0 : i === 24 ? -1 : i === 2 || i === 20 ? 1 : 0
+    if (end) {
+      // The same room as behind the Dutch door, at one end of the bay.
       const deep = 2.8,
         door = -12.8
-      box(-deep / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
+      box((-end * deep) / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
       for (const [a, b] of [
         [-21.85, door - 2],
         [door + 2, -4.05],
       ])
-        box((L - deep) / 2 - 0.2, 0, (a + b) / 2, deep - 0.4, 5.9, b - a, wall)
+        box(end * ((L - deep) / 2 - 0.2), 0, (a + b) / 2, deep - 0.4, 5.9, b - a, wall)
     } else if (side === 'west' && i === 2) {
       // A room behind the Dutch door, 2.8 m deep.
       const deep = 2.8
@@ -846,9 +848,12 @@ export function longGallery(side: Side) {
     })
   // Plain wall from the hall's corner to the Dutch front.
   if (west) at(3, () => box(-0.2, 0, wallAt - 0.75, 0.3, 5.9, 1.6, pale))
+  if (!west) decoratorsCourt(q.post + 12.8)
   for (const r of runs) {
     for (let i = r.from; i < r.to; i++) at(i + 0.5, () => bay(side, r.kind, i))
     if (r.kind === 'court') {
+      // The southern eastern court has its own fronts and garden.
+      if (!west && r.from === 21) continue
       at((r.from + r.to) / 2, () =>
         (r.from !== 3 ? court : west ? sculptureCourt : firstCourt)((r.to - r.from) * L),
       )
@@ -862,6 +867,7 @@ export function longGallery(side: Side) {
       // The west and east frames run opposite ways along the esplanade.
       const north = west && i === 3
       const plain = plainEnd(side, i)
+      if (!west && (i === 21 || i === 24)) continue
       at(i, () => {
         if (!north && !plain) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35

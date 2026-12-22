@@ -143,11 +143,36 @@
    "61"
   ]
  },
+ "Blog-Dufrene": {
+  "type": "photograph",
+  "title": "Pont Alexandre et rue des Boutiques",
+  "date": "1925",
+  "archive": "Paris Art Déco 1925",
+  "link": "http://1925paris.blogspot.com/2012/06/pont-alexandre-iii-rue-des-boutiques.html",
+  "licence": "Link only",
+  "shows": "Postcard of the western row seen from the avenue: GIMEL (12), Duranton Fils (10), Fourrures MAX (8) and the northern arch.",
+  "supports": [
+   "61"
+  ]
+ },
  "Cade-577": {
   "supports": [
    "50"
   ],
   "licence": "Link only"
+ },
+ "CAR-2023.0.1486": {
+  "type": "photograph",
+  "title": "Vue panoramique du Pont Alexandre III",
+  "maker": "A. Papeghin, publisher",
+  "date": "1925",
+  "archive": "Musée Carnavalet, Paris Musées",
+  "link": "https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii",
+  "licence": "Link only",
+  "shows": "Postcard, 3000 pixels wide. The whole river side of the western shops, with the fronts of Paul-René (26), Pleyel (28) and Devambez (32) and their names.",
+  "supports": [
+   "61"
+  ]
  },
  "CH-1938-82-106-a_d": {
   "type": "photograph",
@@ -509,6 +534,9 @@
  "CNAM-Jourdain": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/jourdain.webp"
   ]
  },
  "CNAM-V-21": {
@@ -569,6 +597,9 @@
  "CNAM-XI-21": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/cecil.webp"
   ]
  },
  "CNAM-XI-23": {
