@@ -1,3 +1,4 @@
+import { mast } from '../flags/mast.ts'
 import { Form, raised, type XYZ } from '../cours/form.ts'
 import { shift } from '../signs/pen.ts'
 import { bravo, espana } from '../signs/espana.ts'
@@ -561,12 +562,11 @@ function entrance(f: Form) {
   f.quad([-w, eave - 0.01, far], [w, eave - 0.01, far], [w, eave - 0.01, near], [-w, eave - 0.01, near])
   f.use('plaster', 0x3b372f)
   for (let i = 0; i < 9; i++) corbel(f, -2 + i * 0.5, eave - 0.16, z + 0.08, d - 0.16, 0.13, 0.14)
-  // Pedestal and pole of the flag behind the ridge.
+  // Pedestal of the flag pole behind the ridge.
   f.use('stucco', white, 0.97)
   const hump: P[] = [[0.22, 7.9], [0.22, 7.7], [0.42, 7.69], [0.6, 7.65], [0.8, 7.56], [1.02, 7.46], [1.25, 7.4], [1.85, 7.36], [1.95, 7.3], [1.95, 6.5]]
   f.slab([...[...hump].reverse(), ...hump.map(([x, y]): P => [-x, y])].map(([x, y]) => [x, y]), ridge - 0.12, 0.24, [], true)
   f.box(0, 7.88, ridge, 0.5, 0.05, 0.3, 0.01)
-  flag(f, ridge)
 }
 // The outside of a block with the given front.
 function jambOut(f: Form, shape: readonly P[], from: number, to: number) {
@@ -716,30 +716,14 @@ function name(f: Form) {
   f.use('plaster', 0xa0978a)
   raised(f, shift(bravo(), 2.055, 3.42), 0, 0.005)
 }
-// Red, yellow and red, hanging in still air.
-function flag(f: Form, z: number) {
-  f.use('plaster', 0x8d8272)
-  f.lathe(0.0, z, [[7.9, 0.062], [11.7, 0.045], [11.74, 0.07], [11.84, 0.07], [11.9, 0.005]], 10)
-  const bands: [number, number, number][] = [[0, 0.25, 0x9b2f24], [0.25, 0.75, 0xc79a35], [0.75, 1, 0x9b2f24]]
-  const at = (u: number, v: number): XYZ => {
-    // The cloth gathers beside the pole and falls in folds.
-    const fold = 0.07 * Math.sin(17 * u + 0.8 * v) * (0.4 + u)
-    return [0.05 + 0.24 * u * (0.55 + 0.45 * v) + 0.05 * Math.sin(12 * u + v) * u, 11.6 - 1.55 * v - 2.25 * u * (1 - 0.12 * v), z + fold]
-  }
-  for (const [a, b, colour] of bands)
-    for (const side of [1, -1]) {
-      f.use('plaster', colour, side > 0 ? 1 : 0.85)
-      const n = 4,
-        m = 30
-      for (let j = 0; j < n; j++)
-        for (let i = 0; i < m; i++) {
-          const v = (k: number) => a + ((b - a) * k) / n
-          const q = [at(i / m, v(j + 1)), at((i + 1) / m, v(j + 1)), at((i + 1) / m, v(j)), at(i / m, v(j))] as const
-          if (side > 0) f.quad(...q)
-          else f.quad(q[3], q[2], q[1], q[0])
-        }
-    }
-}
+// Red, yellow and red, limp on the pole behind the ridge of the porch, A45542S.
+export const espagneFlag = () =>
+  mast({ height: 3.84, foot: 0.062, tip: 0.045, colour: 0x8d8272, cleat: 0.8 }, 0, 7.9, porch.front - 0.025, {
+    kind: 'limp',
+    design: 'spain',
+    drop: 0.24,
+    size: 0.62,
+  })
 
 // Towers over the four corners of the patio, and galleries of five arches between them.
 function uppers(f: Form) {

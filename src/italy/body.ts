@@ -115,16 +115,16 @@ function cornices(f: Mason) {
   ]
   const ring: Point[] = [[-half, back], [-S, back], [-S, F], [-half, F], ...crown]
   run(f, ring, stone.upper)
-  egg(f, ring, L.egg + 0.155, 0.115, 0.205, 0.105)
+  egg(f, ring, L.egg + 0.155, 0.115, 0.137, 0.112)
   f.use('marble', tones.column)
   const key: Point[] = ring.slice(1, -1)
-  f.use('marble', tones.shadow)
+  f.use('marble', tones.wall)
   run(f, key, [
-    [0.022, L.meander + 0.012],
-    [0.022, L.egg - 0.012],
+    [0.026, L.meander + 0.012],
+    [0.026, L.egg - 0.012],
   ])
   f.use('marble', tones.column)
-  meander(f, key, L.meander + 0.025, 0.185, 0.023, 0.27)
+  meander(f, key, L.meander + 0.03, 0.17, 0.027, 0.165, 0.01)
 }
 function attic(f: Mason) {
   const base = L.lip - 0.1
@@ -155,7 +155,7 @@ function attic(f: Mason) {
   run(f, ring, stone.attic, true)
   f.use('marble', paints[4])
   for (const at of lionSites())
-    f.at(...at, () => f.box(0, -lions.size / 2, 0.02, lions.size, lions.size, 0.05, 0.008))
+    f.at(...at, () => f.box(0, -lions.tall / 2, 0.03, lions.size, lions.tall, 0.07, 0.008))
 }
 // Middle of each lion head and its bearing.
 export function lionSites(): [number, number, number, number][] {
@@ -594,8 +594,21 @@ function roofs(f: Mason) {
     }
     hip(f, [-(w - d), L.ridge + 0.07, 0], [w - d, L.ridge + 0.07, 0], 0.15)
   })
+  // A low upstand of tiles carries the antefixes, with a dark gap at its head.
+  f.use('tile', 0x8d7a6c)
+  run(
+    f,
+    ring,
+    [
+      [0.15, L.crown + 0.03],
+      [0.15, y - 0.055],
+      [0.13, y - 0.05],
+      [0.06, y - 0.045],
+    ],
+    true,
+  )
   f.use('tile', 0xa99a87)
-  along(f, ring, y - 0.02, o + 0.01, 0.39, () => antefix(f, 0.095), true)
+  along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.095), true)
   // Small tiles on the lip of the coping and over the front cornice.
   for (const [at, out] of [
     [L.crown, 0.35],

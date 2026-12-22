@@ -44,15 +44,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: unit, run: 'check:unit' }
+          - { name: unit-1, run: 'test:half-1' }
+          - { name: unit-2, run: 'test:half-2' }
+          - { name: geometry, run: 'test:geometry' }
           - { name: assets, run: 'check:assets' }
-          - { name: iron-worker, run: 'test:iron-worker' }
+          - { name: iron-dev, run: 'test:iron-dev' }
+          - { name: iron-built, run: 'test:iron-built' }
           - { name: ready, run: 'check:ready' }
           - { name: lost-worker, run: 'test:lost-worker' }
           - { name: walk-1, run: 'check:walk 1' }
           - { name: walk-2, run: 'check:walk 2' }
           - { name: walk-3, run: 'check:walk 3' }
           - { name: walk-4, run: 'check:walk 4' }
+          - { name: walk-5, run: 'check:walk 5' }
           - { name: stale, run: 'test:stale HEAD^1' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest

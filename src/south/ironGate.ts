@@ -91,7 +91,7 @@ function gateway(wide: number) {
     }
   return fuse(...parts)
 }
-// Slanting staff with a long two-coloured pennant.
+// Slanting staff with the French colours, rolled close to it.
 function pennant() {
   const root: V3 = [-0.4, 3.02, 0.18],
     end: V3 = [1.36, 5.2, 0.36]
@@ -116,11 +116,12 @@ function pennant() {
           p[2] + fold + 0.05 * Math.sin(3.1 * v) * loose(u),
         ]
       },
-      (x, y, z) =>
-        shade(
-          mix(0xe6e1d5, 0x5f7087, Math.min(1, Math.max(0, (x + y - 4.44) * 14))),
-          0.86 + 0.2 * cloud(x * 16 + z * 30, y * 14),
-        ),
+      // Blue at the point of the staff, then white and red, A47963.
+      (x, y, z) => {
+        const along = (x + y - 4.2) / 2.3
+        const dye = along > 0.67 ? 0x34436c : along > 0.34 ? 0xe6e1d5 : 0xa8382f
+        return shade(dye, 0.86 + 0.2 * cloud(x * 16 + z * 30, y * 14))
+      },
       true,
     ),
   )

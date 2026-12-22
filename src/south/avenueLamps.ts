@@ -10,7 +10,24 @@ import { prism } from './courtArt.ts'
 
 // The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
 // A45578S nearer 347.
-export const lampLine = { x: 12.6, z: [316.7, 347.6, 379.3, 410.6, 441.9] }
+// The eastern row is nearer the axis of the avenue and stands some three metres
+// farther north: A45582, A45504S and the feet on the air photograph.
+export const lampLine = {
+  west: [
+    [-12.6, 316.7],
+    [-12.6, 347.4],
+    [-12.4, 378.8],
+    [-12.3, 409.8],
+    [-12.3, 440.8],
+  ],
+  east: [
+    [11, 314.3],
+    [11, 345.2],
+    [11, 376.2],
+    [11, 407.2],
+    [11, 438.4],
+  ],
+}
 // Two more in line with the Sèvres garden. The air photograph shows them with
 // their shadows, and A46215S the eastern one.
 const crossing = [
@@ -277,18 +294,19 @@ function doorLantern() {
   g.name = 'glazed-lantern'
   return g
 }
-// A twin of the avenue's concrete posts stood behind the lawn north of the
-// Louvre. In A45560S its height fits only here, where a dot stands in the air
-// photograph. Its arms follow the kerb.
-export const lawnPost = { x: -41, z: 255.57 }
+// A twin of the avenue's concrete posts at the kerb before La Maîtrise. A47976 gives
+// its line and its height. In May and June 1925 one stood at -41, 255.6 instead, in the
+// air photograph and in A45560S. A47976, of September, looks right across that spot and
+// has none, so ours follows September.
+export const lawnPost = { x: 24.5, z: 245 }
 // Another of the lamps with a single lantern stands on the walk south of
 // Lambert's western garden. A45591S shows it whole, and no lamp of three
 // lights near it.
 export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
 const foot = ({ x, z, size }: typeof gardenLamp) => [x, groundHeight(x, z), z, size, size, size] as const
 export function avenueLamps() {
-  relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
-  relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
+  relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
+  relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
   relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
@@ -297,11 +315,8 @@ export function avenueLamps() {
     relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
     relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
   }
-  for (const s of arms)
-    for (const [i, row] of lampLine.z.entries()) {
-      // The first in the east stands at the kerb, by its height in A45582 and by
-      // its foot in the air photograph.
-      const [x, z] = i === 0 && s > 0 ? [11.1, 314.3] : [s * lampLine.x, row]
+  for (const row of [lampLine.west, lampLine.east])
+    for (const [x, z] of row) {
       relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, 90)
       relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, 90)
     }

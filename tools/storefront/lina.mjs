@@ -252,7 +252,7 @@ const white = plate(2141, 1400, -0.4)
         0.03 * Math.sin(h) ** 3 * (Math.sin(21 * a + 1.7 * Math.sin(4 * a)) + 0.4 * Math.sin(37 * a))
       cap.p.push(crown(a, 0.034 + 0.106 * Math.cos(h), Math.max(0.02, Math.sin(h)) * (0.965 + gather)))
     }
-  emit(cap, 'tulle', (u, v) => [u * 3, v], { tint: 1.1, fill: 0.3, finish: 'fur' })
+  emit(cap, 'tulle', (u, v) => [u * 3, v], { tint: 1.1, fill: 0.3, finish: 'tulle' })
   for (let i = 0; i < 74; i++) {
     const a = tau * (i * 0.61803 + 0.04 * random()),
       low = 0.2 * (0.5 + 0.5 * Math.cos(a))
@@ -262,7 +262,7 @@ const white = plate(2141, 1400, -0.4)
     if (i % 3 === 0) flower(m, 0.0115, 'satin', 'silk', 5)
     else lathe(m.multiply(pose(0, 0, 0, Math.PI / 2)), [[0.001, 0], [0.004, 0.003], [0.0046, 0.007], [0.0022, 0.012], [0, 0.0125]], 'pearl', 7, 'gloss', 1.05) // prettier-ignore
   }
-  // Left: level along the top from her head to a cord, then two bands inwards.
+  // Left: level along the top from her head to a cord, then one broad fall inwards.
   const top = V(0, 0.115, -0.09).applyMatrix4(look),
     far = plate(2081, 1230, -0.62),
     breast = plate(2131, 1302, -0.27)
@@ -273,8 +273,7 @@ const white = plate(2141, 1400, -0.4)
       .add(V(0, -0.02 * Math.sin(Math.PI * t), 0))
   const wide = far.clone().sub(top)
   for (const [t, w, to, s, n] of [
-    [0.72, 0.5, 0.0, 1.2, 5],
-    [0.2, 0.36, 0.05, 3.4, 4],
+    [0.5, 1.02, 0.02, 1.2, 9],
   ]) {
     const a = mid(t),
       b = breast.clone().add(V(to, 0, 0.004))
@@ -282,21 +281,21 @@ const white = plate(2141, 1400, -0.4)
     const band = fall(
       [
         [a, wide.clone().multiplyScalar(w), 0.006],
-        [a.clone().lerp(b, 0.45).add(V(0, -0.03, 0.02)), wide.clone().multiplyScalar(w * 0.66).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
-        [b, V(-0.11, 0.03, -0.01), 0.013],
+        [a.clone().lerp(b, 0.45).add(V(0, -0.03, 0.02)), wide.clone().multiplyScalar(w * 0.8).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
+        [b, V(-0.3, 0.03, -0.01), 0.018],
         [
           b
             .clone()
             .lerp(drop, 0.55)
             .add(V(0, 0, 0.035)),
-          V(-0.13, 0, -0.01),
-          0.013,
+          V(-0.2, 0, -0.01),
+          0.016,
         ],
         [drop, V(-0.15, 0, 0.01), 0.008],
       ],
-      { nx: 60, ny: 60, folds: n, seed: s },
+      { nx: 96, ny: 60, folds: n, seed: s },
     )
-    emit(band, 'tulle', (u, v) => [u * 2, v * 3], { tint: 1.12, fill: 0.4, finish: 'fur' })
+    emit(band, 'tulle', (u, v) => [u * 2, v * 3], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
   tube([mid(-0.06), mid(0.5), mid(1.03)], 0.0035, 'satin', { finish: 'silk', sides: 6 })
   tube([mid(1.0), far.clone().setY(3.3)], 0.0012, 'hatfelt', { sides: 4 })
@@ -318,7 +317,7 @@ const white = plate(2141, 1400, -0.4)
       ],
       { nx: 84, ny: 84, folds: 8, seed: s },
     )
-    emit(veil, 'tulle', (u, v) => [u * 2, v * 6], { tint: 1.12, fill: 0.4, finish: 'fur' })
+    emit(veil, 'tulle', (u, v) => [u * 2, v * 6], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
 }
 
@@ -556,7 +555,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
 
 export { plate }
 bake(new URL('../../src/lina.bin', import.meta.url), {
-  finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'fur'],
+  finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle'],
   cell: 0.022,
   low: V(-1.6, 0.2, -1.75),
   dims: [146, 150, 84],

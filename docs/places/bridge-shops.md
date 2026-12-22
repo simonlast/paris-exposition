@@ -49,11 +49,11 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December   | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | MAD-Alexandre. Herbst 24                                     | first version |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                              | empty         |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                        | first version |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Second round 22 December              | **done**      |
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                     | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                            | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December          | **done**      |
-|        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                         | first version |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Second round 22 December               | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                    | empty         |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December               | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                    | empty         |
@@ -124,6 +124,17 @@ How to add a piece:
 - Silver mirrors the room, so it has its own shader in `src/streetMaterials.ts`: pane, street, walls, floor and the cloth below. It stands on dark felt. On grey cloth it looked like china.
 - Tried and taken out: Lalique's powder box Houppes ([Rijksmuseum](https://id.rijksmuseum.nl/200386929)), which looked like a soap tin from the pavement, and a dark flowered silk whose green looked like a broken picture.
 - Glass must let light through. A photograph laid on an opaque body looks like pewter or painted plaster, however sharp it is. Three critics in a row said so.
+
+## Nothing without a photograph
+
+Simon's rule of 22 December: what no source shows stays out, and a gap that would look odd repeats what a photograph does show. Every photographed shop was gone through against its plate.
+
+| Shop | Taken out | Why |
+| --- | --- | --- |
+| Paul Kiss | Chandelier and four wall lights | His work, but no source hangs them in this shop |
+| D.I.M. | Rug, table, two tub chairs, cabinet, mirror, lamp, vases | 753 shows a dark room and the river behind it, nothing else |
+
+What stays is in the plate at least as a shape. Where only the shape can be read (the dark clothes at Simultané, the skins on Weil's floor, what lies in Siégel's boxes, the pots at Florina, the coat at Jungmann), the piece keeps that shape and tone and carries no detail that would claim more. Backs, side walls and all colours are inferred.
 
 ## What we know for the next ones
 

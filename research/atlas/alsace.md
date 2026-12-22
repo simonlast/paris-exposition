@@ -33,5 +33,6 @@ The lower steps of the hall are quarter ovals. They start behind a low outer new
 - Leaded panels, iron baskets and flower boxes are drawn from A45706S. The panelling behind the great window comes from A48012, and its picture is left as a tone because nobody can read it.
 - Inferred: the west and rear walls, taken from the openings in the plan; the rooms beyond the panelling; the shops in the passage, seen only as dark windows in stencilled frames; the underside of the porch; the north stair of the hall, which mirrors the south one.
 - The octagon in the loggia is the picture of A45702S set upright. It shows a seated figure in a long robe. Nothing sharper than the plate is drawn in, so its face stays unread. The far loggia repeats it, which is inferred.
-- Inferred: the pots behind the glass of the passage.
+- The shops in the passage are dark behind their glass. No picture shows what they held.
+- The ministry's notices 00159178 to 00159182 (link only) show the vestibule, dining room, bedrooms and boudoir of the hall upstairs. They are not built yet, and its doors are shut.
 - Not built: the two brass lamps and the carpets of the market in A48012 and A48013.

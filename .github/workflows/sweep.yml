@@ -14,13 +14,11 @@ concurrency:
   # A running sweep finishes. Of the releases behind it, only the newest is walked.
   group: sweep-${{ github.ref }}
 jobs:
+  # One Mac for all three walks, because only five come at once and others wait.
+  # A walk that fails does not stop the next.
   sweep:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [tour, archive, touch]
-    runs-on: macos-15
-    timeout-minutes: 20
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -30,10 +28,15 @@ jobs:
       # Hosted Macs sometimes lose their network for a minute.
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npm run build
-      - run: npm run check:${{ matrix.suite }}
+        id: build
+      - run: npm run check:tour
+      - run: npm run check:archive
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: npm run check:touch
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-screenshots-${{ matrix.suite }}
+          name: browser-screenshots
           include-hidden-files: true
           path: .test/*.jpg

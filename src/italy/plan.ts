@@ -50,7 +50,8 @@ export const platform = { half: 7.75, depth: 2.42, rise: 0.15 }
 // corner plate (1 November 1925), which shows the front half of the south flank.
 export const lions = {
   size: 0.5,
-  y: 19.08,
+  tall: 0.55,
+  y: 19.09,
   front: [-7.85, -6.5, -2.74, 2.74, 6.5, 7.85],
   flank: [-5.87, 0, 5.87],
 }

@@ -62,7 +62,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         # Skins let out in narrow strips: dark along the back, pale at the seam.
         xx = np.arange(w)[None] + 1.2 * np.sin(np.arange(w)[:, None] / 31.83)
         t = np.abs(((xx / w * skins) % 1) - 0.5) * 2
-        stripe = 0.7 + 0.6 * t * t * (3 - 2 * t)
+        stripe = 0.8 + 0.4 * t * t * (3 - 2 * t)
     for i in range(n):
         s = i / (n - 1)
         alpha = np.clip((rank - (0.0 if i == 0 else 0.12 + 0.62 * s)) * 9 + 0.5, 0, 1)
@@ -72,9 +72,9 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('mink', (46, 33, 27), (88, 66, 51), 0, 0, 13, (9, 50), skins=2, tuft=0.06)
+fur('mink', (47, 36, 30), (82, 65, 53), 0, 0, 13, (9, 50), skins=2, tuft=0.06)
 fur('sable', (38, 28, 24), (80, 60, 47), 1024, 0, 11, (5, 34), tuft=0.2)
-fur('fox', (206, 194, 172), (244, 237, 222), 0, 204, 12, (3, 26))
+fur('fox', (222, 211, 190), (238, 230, 213), 0, 204, 16, (9, 40), tuft=0.35)
 fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
 
 # ---- Leopard: the wall round the window, 512 pixels to the metre ----------------
@@ -130,8 +130,8 @@ for _ in range(1500):
         for oy in (-w, 0, w):
             if -20 < x + ox < w + 20 and -20 < y + oy < w + 20:
                 cv2.ellipse(leaf, (round((x + ox) * k), round((y + oy) * k)), (round(7.5 * k), round(2.3 * k)), np.degrees(a), 0, 360, 255, -1, cv2.LINE_AA)
-im = over(im, cv2.resize(leaf, (w, w), interpolation=cv2.INTER_AREA) * 0.42, (92, 76, 63))
-place('curtain', over(im, cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA) * 0.62, (98, 82, 68)), 516, 408)
+im = over(im, cv2.resize(leaf, (w, w), interpolation=cv2.INTER_AREA) * 0.6, (112, 95, 80))
+place('curtain', over(im, cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA) * 0.85, (132, 114, 96)), 516, 408)
 
 # ---- The painted panel over the door --------------------------------------------
 # reine_panel.json holds its tones as traced outlines at ten depths, on the

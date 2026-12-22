@@ -9,12 +9,14 @@ import { bar } from './diamantaires.ts'
 import { lalique, laliqueInside } from './gardenPavilionSites.ts'
 import {
   ceilingBoss,
-  ceilingBranches,
   ceilingField,
+  front,
   ceilingPanes,
-  ceilingShafts,
+  ceilingWeb,
+  carved,
   half,
   plaster,
+  wallPaint,
 } from './laliqueCeiling.ts'
 import { horse, lowerSprig, upperSprig } from './laliquePress.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -404,7 +406,7 @@ function flags() {
 function walls() {
   const parts: T.BufferGeometry[] = []
   const paint = (x: number, y: number, z: number) =>
-    shade(mix(0xd6ccb8, plaster, cloud((x + z) * 0.55, y * 0.45)), 0.97 + 0.03 * ease(0, 0.4, y))
+    shade(wallPaint(x, y, z), 0.97 + 0.03 * ease(0, 0.4, y))
   const face = (x0: number, x1: number, y0: number, y1: number, z = half) =>
     sheet(
       Math.max(1, Math.round((x1 - x0) * 3)),
@@ -420,12 +422,17 @@ function walls() {
   pierced(opening.back, opening.tall, Math.PI)
   // The entrance wall, a little nearer, round its glazed front.
   const { door } = lalique,
-    front = 4.775 - 0.56,
     lintel = door.top - lalique.floor
   parts.push(
     face(-half, -door.half, 0, 5.75, front),
     face(door.half, half, 0, 5.75, front),
     face(-door.half, door.half, lintel, 5.75, front),
+  )
+  // Its jambs and head, back to the iron frame.
+  const deep = half + 0.3 - front
+  parts.push(
+    slab(0, lintel - 0.004, front + deep / 2, 2 * door.half + 0.04, 0.02, deep, plaster),
+    ...both.map((s) => slab(s * (door.half + 0.006), 0, front + deep / 2, 0.02, lintel, deep, plaster)),
   )
   // Jambs and heads of the three openings.
   const reveal = (o: number, head: number, deep: number, turn: number) => {
@@ -438,7 +445,7 @@ function walls() {
   }
   for (const s of both) reveal(opening.side, opening.head, 0.42, (s * Math.PI) / 2)
   reveal(opening.back, opening.tall, 0.42, Math.PI)
-  return fuse(...parts)
+  return named('indoors walls', fuse(...parts))
 }
 // One wing, seen toward its doors: side walls, a low ceiling, and three doors
 // under a header. `open` leaves the middle one for a leaf standing open.
@@ -586,11 +593,10 @@ export function laliqueHall() {
   finish('coat', () => {
     put('walls', walls)
     for (let k = 0; k < 4; k++) {
-      put('branches', ceilingBranches, 0, 0, 0, k * 90)
-      put('field', ceilingField, 0, 0, 0, k * 90)
-      put('panes', ceilingPanes, 0, 0, 0, k * 90)
-      // On the entrance side the wall stands nearer and hides the shafts.
-      put('shafts', ceilingShafts, 0, 0, k ? 0 : -0.29, k * 90)
+      put('field-' + k, () => ceilingField(k))
+      if (!carved()) continue
+      put('web-' + k, () => ceilingWeb(k))
+      put('panes-' + k, () => ceilingPanes(k))
     }
     put('boss', ceilingBoss)
   })

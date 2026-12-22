@@ -31,7 +31,7 @@ w*=np.clip((n[i]*gn[:,None]).sum(2)+.2,.001,1);N_=(n[i]*w[...,None]).sum(1);N_/=
 # occlusion against a lighter copy of the shape and at half size, which is all the file keeps
 half=np.zeros((S,S),bool);half[::2,::2]=1;h=half[at];pass
 ground=np.array([[-3,-.004,-3],[3,-.004,-3],[3,-.004,3],[-3,-.004,3.]]);cv=np.vstack([hv,ground]);cf=np.vstack([hf,np.array([[0,2,1],[0,3,2]])+len(hv)])
-ao=pack.shade([pack.caster(cv,cf)],q[h]+N_[h]*.0015,N_[h],reach=2.0);pack.log('shade')
+ao=pack.shade([pack.caster(cv,cf)],q[h]+N_[h]*.0002,N_[h],reach=.25);pack.log('shade')
 ao=np.clip(ao,0,1)**.72;A=np.ones((S//2,S//2),'f4');NN=np.zeros((S,S,3),'f4');To=np.full((S,S),.8,'f4');NN[at]=N_;To[at]=to;yy,xx=np.where(at);A[yy[h]//2,xx[h]//2]=ao
 NN,To=pack.spread(at,NN,To);A,=pack.spread(at[::2,::2],A)
 Image.fromarray(np.round((NN*.5+.5)*255).astype('u1')).save(out+'-normal.webp',quality=int(os.environ.get('Q','88')),method=4)

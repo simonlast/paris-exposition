@@ -12,7 +12,7 @@ import { colonial } from './colonialPlan.ts'
 // Everything stands in the frame of the front: u to the right as the court sees
 // it, z out towards the court.
 const cream = 0xd6cbb2
-const brown = 0x4c362b // painted timber
+const brown = 0x3a3029 // painted timber
 const dark = 0x362d26
 const both = [-1, 1]
 type P2 = readonly [number, number]
@@ -24,7 +24,7 @@ const ends = [middle - colonial.east, middle - colonial.west] as const
 const wood = (f: Form, colour = brown, k = 1) => f.use('wood', colour, k * f.vary(0.1))
 
 // Flat brown tiles in broken bond, each with its own lift and burn.
-const burnt = [0x807063, 0x8b7a6b, 0x74665a, 0x93836f, 0x7a6b5f, 0x877364, 0x6f6156]
+const burnt = [0x767069, 0x817a70, 0x6a655e, 0x898174, 0x716b63, 0x7d7569, 0x68625a]
 type Slope = {
   rows: number
   at: (u: number, t: number) => XYZ // t runs from the top to the eave
@@ -249,7 +249,7 @@ function gabled(f: Form) {
     const n = 17
     for (let i = 0; i < n; i++) {
       const [a, b] = [i / n, (i + 1.15) / n].map((t): P2 => [s * (w + 0.12) * t, 11.26 - (11.26 - 9.55) * t])
-      f.use('tile', [0x7a8073, 0x868a78, 0x6d7368, 0x8d917b][i % 4], f.vary(0.14))
+      f.use('tile', [0x666c5f, 0x737866, 0x5b6156, 0x7b7f6b][i % 4], f.vary(0.14))
       f.bar([a[0], a[1] - 0.02, 0.02], [b[0], b[1] + 0.012, 0.02], 0.1, 0.3)
     }
     f.use('tile', 0x70776a)
@@ -298,7 +298,7 @@ function porch(f: Form) {
   const { l, r, y, eave, out, flare } = canopy
   const bend = (t: number) => 1.55 * t - 0.55 * t * t // steep above, easing out
   const height = (t: number, edge: number) => y - (y - eave) * bend(t) + 0.1 * t * edge ** 6
-  const lit = [0x90957a, 0xa0a384, 0x838a70, 0xaaa683, 0x8b9176]
+  const lit = [0x656a5c, 0x747a69, 0x5b6154, 0x7f8270, 0x646a5c]
   const point = (s: number, t: number, up = 0): XYZ => {
     // s runs from -1 to 1 along each course, wider at the eave.
     const c = (l + r) / 2,
@@ -330,21 +330,21 @@ function porch(f: Form) {
     const s = -1 + pitch * (i + 0.5)
     const [x, h, z] = point(s, 1)
     const w = ((r - l) / 2 + flare) * pitch * 0.5
-    f.use('tile', 0x7a8172, f.vary(0.14))
+    f.use('tile', 0x5f665a, f.vary(0.14))
     f.slab([[x - w * 0.95, h + 0.03], [x - w * 0.86, h - 0.03], [x - w * 0.5, h - 0.075], [x, h - 0.11], [x + w * 0.5, h - 0.075], [x + w * 0.86, h - 0.03], [x + w * 0.95, h + 0.03]], z - 0.01, 0.022, [], true)
     const [a, b] = point(-1 + pitch * i, 1)
-    if (i) disc(f, a, b + 0.03, z + 0.012, 0.052, 0x868c78)
+    if (i) disc(f, a, b + 0.03, z + 0.012, 0.052, 0x6d7363)
   }
   // Yellow ridge and hips. The sides below them fall back to the wall.
-  f.use('tile', 0x928455)
+  f.use('tile', 0x776d49)
   f.box((l + r) / 2, y - 0.02, 0.08, r - l + 0.06, 0.15, 0.16, 0.03)
   for (const s of both) {
     const u = s < 0 ? l : r
     for (const h of [0.02, 0.105]) {
-      f.use('tile', 0x928455, f.vary(0.08))
+      f.use('tile', 0x776d49, f.vary(0.08))
       f.tube([[u + s * (0.08 + 0.5 * h), y + h, 0], [u + s * (0.08 + 0.5 * h), y + h, 0.17]], 0.068, 14)
     }
-    f.use('tile', 0x8a7d50)
+    f.use('tile', 0x716845)
     const hip = Array.from({ length: 9 }, (_, i) => point(s, i / 8, 0.055))
     f.tube(hip, 0.052, 10)
     // Side slope, in the same tiles, seen only edgewise.
@@ -423,7 +423,7 @@ function doorCase(f: Form) {
   }
   // Two leaves folded back against the sides, and the stairs between dim walls.
   const deep = -7.75
-  f.use('plaster', 0x4a4239)
+  f.use('plaster', 0x2f2a25)
   for (const s of both) {
     const u = s < 0 ? -0.95 : 1
     s < 0
@@ -432,13 +432,13 @@ function doorCase(f: Form) {
     wood(f, 0x35291f)
     f.box(s < 0 ? open[0] + 0.0 : open[1] - 0.0, 0.03, -0.75, 0.05, 2.85, 0.95, 0.008)
   }
-  f.use('plaster', 0x5b5147)
+  f.use('plaster', 0x352f29)
   f.quad([-0.95, 4, 0], [1, 4, 0], [1, 4, deep], [-0.95, 4, deep])
   f.quad([-0.95, 0, deep], [1, 0, deep], [1, 4, deep], [-0.95, 4, deep])
   f.use('stone', 0x81776a)
   f.quad([-1.72, 0.012, 0.3], [1.78, 0.012, 0.3], [1.78, 0.012, -2.5], [-1.72, 0.012, -2.5])
   for (let i = 0; i < 9; i++) {
-    f.use('stone', 0x7d7365, f.vary(0.05))
+    f.use('stone', 0x554e44, f.vary(0.05))
     f.box(0.025, 0, -2.4 - 0.3 * i - (deep + 2.4 + 0.3 * i) / -2, 1.94, 0.155 * (i + 1), -(deep + 2.4 + 0.3 * i), 0.012)
   }
 }
