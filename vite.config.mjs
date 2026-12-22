@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { shapes } from './tools/shapes.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
 // Files in public/ keep their names between releases, so give them an address
@@ -28,8 +29,13 @@ export default defineConfig(({ command, isPreview }) => {
   return {
     define: { __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}) },
     // A second working copy borrows the installed packages of the first.
-    server: { fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] } },
+    server: {
+      fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] },
+    },
+    // Workers load the builders only when a ready-made shape is missing.
+    worker: { format: 'es' },
     plugins: [
+      shapes(),
       {
         name: 'release',
         apply: 'build',
