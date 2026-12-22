@@ -441,7 +441,7 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.05,.08,.025), young=vec3(.1,.142,.036);
+  vec3 old=vec3(.05,.08,.025), young=vec3(.108,.158,.035);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
@@ -458,8 +458,8 @@ const paint = `
       float rib=abs(vLeaf.y);
       float vein=11.*(vLeaf.z-.12*rib);
       float sharp=1.-smoothstep(.2,.6,fwidth(vein));
-      float f=fract(vein), line=max(.8*smoothstep(.07,.0,abs(f-.5)),1.8*smoothstep(.06,.015,rib));
-      diffuseColor.rgb*=1.+sharp*(.3*line+.2*(f-.5)*sign(f-.5)-.06);
+      float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.6*smoothstep(.045,.02,rib));
+      diffuseColor.rgb*=1.+sharp*(.26*line+.1*(f-.5)*sign(f-.5)-.03);
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
     } else diffuseColor.rgb=vec3(.095,.11,.04);
@@ -471,7 +471,7 @@ const bend = `
   if(veins>0. && vLeaf.y<1.5){
     // Between side veins the lamina swells like a pleat.
     float pleat=11.*(vLeaf.z-.12*abs(vLeaf.y));
-    float height=.0009*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
+    float height=.0005*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
     vec3 r1=cross(py,normal), r2=cross(normal,px);
     float det=dot(px,r1);
@@ -483,7 +483,7 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.42,2.3,vLeaf.x);
+  float open=mix(.32,2.45,vLeaf.x);
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
     vec3 sunlight=directLight.color*beamed;
