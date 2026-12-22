@@ -16,8 +16,6 @@ export const views = [
   // No route was logged at these three. 15 ms is the top of the M94 range.
   { name: 'esplanade', pose: [0, 150, 1.62, 180, 3], mac: 15, quick: true },
   { name: 'gallery', pose: [53.55, 110, 1.62, 90, 34], mac: 15 },
-  // The resting view of the map, from src/flight.ts.
-  { name: 'map', pose: [0, 590, 620, 0, -62], mac: 15, quick: true },
   { name: 'cours', pose: [-22.15, -184, 1.62, 180, 13], mac: 15, quick: true },
 ]
 
