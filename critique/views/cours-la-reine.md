@@ -13,6 +13,8 @@
 | <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47136S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47136S/release-13.webp" width="300" alt="Scene, release-13"> |
 | Outline score | 52 | 51 | 60 | 60 |
 
+- **Simon, release 12:** The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model.
+
 **release 8, first look: 3 of 4 off**
 
 1. A striped orange and blue mast with pennants stands in front of the building in the scene. The photograph has nothing like it there; it shows a slim dark furled flag on the wing and a pale double lamp post further right.
@@ -41,7 +43,18 @@ layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · be
 | Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
 | Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
 
-**Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
+**release 12, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · beauty 2
+
+1. The stone is flat and over-smooth, like a 3D model. The figures of the frieze are waxy, with black hollows. The carving round the door is a row of stuck-on blocks. The judge gave art 2.5 and materials 2, and the whole 2.5. Simon's look at the live front puts them at 3.
+2. The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.
+3. The openings of the side frieze are empty dark holes. The photograph has carved figures in them.
+4. Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.
+5. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
+6. The steps and the low wall at the left run much too far.
+
+**Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45678S
 
@@ -57,6 +70,32 @@ layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · be
 1. The statue is a rough dummy. The photograph shows a carved nude with a bowed face, headband, fingers and smooth looping drapery; the scene has a blank egg head, stumps for hands and jagged diagonal ridges broken into blocks.
 2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
 3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · beauty 3
+
+1. The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
+2. The relief over the door is another picture. The photograph has one joined carved mass with rounded shoulders and curling volutes that fills its sunk panel. The scene has loose diamond studs and two bent pipes on a flat yellow board.
+3. The crown: four tiers that run together as one rippling white skin, with nine wide gold hollows in rows of two, three and four, a wavy foot and a gold V through the cornice. The scene has five tiers of separate cards, ten small gold triangles and added spikes.
+4. The ground is loose pale gravel, stone by stone. The scene has a smooth grey sheet like poured concrete.
+5. The pedestal: dark polished marble with pale patches and one jagged white vein. The scene has flat purple-brown blocks, and the white slab hangs over the cut corners.
+6. The doorway: deep shade, a patterned floor up to the sill, a thick brown mat and jointed brass hinges. The scene looks into a bright passage with a bare floor and has no mat.
+7. The side gallery: a deep shaded bay with a tall dark panel of vases and curling plants in fine lines. The scene has a pale empty wall there, and stick drawings on the next panel.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue | fail | fail | A blank egg for a head and hands without fingers. |
+| Stone plinth and gravel | fail | fail | Flat brown blocks on a sheet with no pebbles. |
+| Scalloped crown and glass tower | fail | fail | Five tiers of separate cards with spikes instead of one rippling skin in four tiers. |
+| Lattice relief over the door | fail | fail | Studs and bent pipes on a yellow board. |
+| Doorway | fail | fail | A bright bare passage where the photograph has deep shade and a patterned floor. |
+| Side gallery and shrubs | fail | fail | The panel of vases and plants is missing from the end bay. |
+| From 2.5 m: statue | fail |  | A mannequin with stump arms in a corkscrew of lumpy ridges. |
+| From 2.5 m: plinth and ground | fail |  | Half the picture is a blurred grey sheet without one pebble. |
+| From 4 m: relief | fail |  | A dotted sawtooth runs down the shaded edges of the door frame. |
+
+**Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45403
 
@@ -155,6 +194,30 @@ light 1.5 · art 1.5 · planting 2
 1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
 2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
 3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+2. About ten folding chairs along the lawn, the low leafy border with its corner, and the bench by the entrance are missing. The lawn is empty, with a ruler-straight edge.
+3. The chestnuts are a near-black ceiling of sharp triangular fans with long bare limbs, and hide the capitals and the eave. The plate has rounded, drooping leaflets in gold and olive with light coming through.
+4. The big left trunk stands at a seventh of the width; in the plate it is at a third, straight and bare. The gap shows a small extra tree, distant buildings and a pale new wall. The crooked lamp is missing.
+5. The building is flat pale sheets with ruled lines. The plate has grainy, uneven plaster and a deep dark entrance. The urns are faceted cones; the plate has broad vessels with knotted handles.
+6. The basin is a blank white sheet; the plate has dark water with broken reflections of the trees.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bronze group and flower | fail | fail | Another sculpture: an egg for a head on coils that hang in the air |
+| Column and portico | fail | fail | A black mass of leaves hides capitals and eave |
+| Chestnut leaves against the wall | fail | fail | Near-black fans of sharp triangles, the same stamp repeated |
+| Curved entrance and urn | fail | fail | A low-polygon cone with a bent-pipe handle |
+| Chairs, grass edge and path | fail | fail | No chairs at all |
+| Trunks and the basin | fail | fail | A black slab juts out under the trunk; the water is a white sheet |
+| Bronze, a few steps away | fail |  | From the side the torso is a tube and the tail a stack of rings |
+| Grass edge, a few steps away | fail |  | A straight cut with a black fringe, and a grid pattern in the gravel shadows |
+
+**Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
 
 ## A46150S
 

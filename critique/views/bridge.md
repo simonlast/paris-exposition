@@ -44,21 +44,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
-## CNAM-XI-23
-
-**Fourrures MAX** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-23/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 18 | 17 | 14 | 14 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The hanging openwork sign is wrong. The photograph shows a woman and a deer among dense leaves with MAX in a scrolled band below; the scene has a loose net of bent sticks with no readable figure, and the name nearly lost.
-2. The interior is mostly missing. The photograph has a dark pleated curtain, patterned round rugs, a white show card, a stool, hanging lamps and a white fur; the scene has a bare brown room and floor.
-3. The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning.
-
 ## CNAM-XI-15
 
 **Mme Pangon · Le Batik Français** · matters 3 of 5
@@ -98,6 +83,46 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
 
 **Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 
+## CNAM-XI-30
+
+**René Herbst** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-30/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 52 | 52 | 51 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The window display is mostly missing. The photograph shows a striped-robed figure at the centre, a slatted armchair, a bowl and patterned hangings; the scene has an empty middle with plain block-like tables and a stool.
+2. The light inside is reversed. The photograph shows a bright room with a glowing back wall; the scene has a dark, flat brown wall, so the window looks closed and dead.
+3. The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3.5 · light 3 · beauty 3
+
+1. The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
+2. The room behind the glass: light and layered, with a patterned hanging with a pointed lower edge, a corner and a large bright area at the right. The scene has one dark blank wall.
+3. The door at the left: a door leaf with frame, handle, skirting and a dark framed picture with two pale motifs. The scene has a black slab.
+4. The furniture: a slatted wooden armchair with a raked back, a footed patterned bowl at the front and crowded shelves at the right. The scene has a bookcase, a box and a nearly empty desk, and a pleated curtain that the photograph does not show.
+5. The recess floor is dark and polished and mirrors the window. The scene has a blank, near-white slab.
+6. The fascia is burnt-out white with three false grey wedges and an extra dividing line, and DECORATION is too heavy: hairline strokes in the photograph.
+7. The ceiling light: glass panes in dark bars with a long framed strip at the right. The scene has tan card, and two bars that stop in mid-air.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and cornice | fail | fail | Three soft grey wedges on the fascia that belong to no object. |
+| Figure in the striped dress | fail | fail | The figure is missing. |
+| Door and picture | fail | fail | A featureless black panel instead of a door with a picture. |
+| Glass ceiling light | fail | fail | Two bars end in mid-air on tan card. |
+| Armchair and table | fail | fail | A bookcase and a curtain where the slatted armchair stands. |
+| Room behind | fail | fail | Two thirds of the view is one blank dark wall. |
+| From 2 m: window | fail |  | An empty room with a stack of plain slabs in front. |
+| From 2 m: door | fail |  | A black void, and a dashed bright line where light leaks between two pieces. |
+
+**Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
+
 ## A45530
 
 **Delza** · matters 5 of 5
@@ -113,20 +138,31 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
 2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
 3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
 
-## CNAM-XI-30
+**release 11, round 1: 2 of 4 off**
 
-**René Herbst** · matters 3 of 5
+layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-30/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 52 | 52 | 51 | 51 |
+1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
+3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
+4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
+5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
 
-**release 8, first look: 3 of 4 off**
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
+| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
+| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
+| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
+| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
+| Pavement | fail | fail | No step along the shops. |
+| Near the painted panels | fail |  | Every panel is the same print. |
+| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
+| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
+| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
+| Near the pavement | fail |  | The blocks of the plinth do not meet. |
 
-1. The window display is mostly missing. The photograph shows a striped-robed figure at the centre, a slatted armchair, a bowl and patterned hangings; the scene has an empty middle with plain block-like tables and a stool.
-2. The light inside is reversed. The photograph shows a bright room with a glowing back wall; the scene has a dark, flat brown wall, so the window looks closed and dead.
-3. The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling.
+**Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
 
 ## CH-Simultane
 
@@ -144,6 +180,32 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
 1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
 2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
 3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+
+## CNAM-XI-23
+
+**Fourrures MAX** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-23/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 18 | 17 | 14 | 14 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The hanging openwork sign is wrong. The photograph shows a woman and a deer among dense leaves with MAX in a scrolled band below; the scene has a loose net of bent sticks with no readable figure, and the name nearly lost.
+2. The interior is mostly missing. The photograph has a dark pleated curtain, patterned round rugs, a white show card, a stool, hanging lamps and a white fur; the scene has a bare brown room and floor.
+3. The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning.
+
+**bridge shops 0bc071f3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. The carved MAX sign is swollen and melted: the woman breaks into drips, the leaves are loose pellets, and the back is solid black where the plate is openwork with light behind it.
+2. The upper panes are a dead grey-brown sheet with a blocky reflection. The plate has bright sky, the dark awning sheet and hard black roof shapes.
+3. The dark coat is a smeared black mass, its fur hem is stringy ribbon with a saw-tooth edge, and the white furs look like bandaged rolls.
+4. The collar of the white cape is two hard plaster balls, and the hand is a small knot in the cloth.
+5. The show card reads N(XX and its drawing is disconnected strokes.
+6. The carpet has a regular dash pattern; the plate has large sweeping curves. The turntables are plain discs.
 
 ## CNAM-XI-10
 
