@@ -21,6 +21,7 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 
 - Position along the quay is good to about 2 m. The canvas is a copy of two autochromes, made by `tools/voguet.py`.
 - The town's ground from x 150 lies 3 cm above the bank. Setts and rails step up there.
+- The city survey plants trees of today. Look for them in the 1925 roads: three hid the canvas until December 2026.
 - Open: the market stalls to the north, and the back of the canvas, which no photograph shows.
 
 ## Italy (plot 83)
