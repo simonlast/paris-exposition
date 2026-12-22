@@ -103,17 +103,18 @@ function shell(f: Form) {
     const [a, b] = s > 0 ? [x, X] : [-X, -x]
     f.quad([a, cove, last], [b, cove, last], [b, cove, n], [a, cove, n])
   }
-  slopes(f, x, n, cove, 2.6, -1.95, rim, last)
+  // The slopes start behind the edge of the cove, so that no light shows between.
+  slopes(f, x + 0.06, n + 0.06, cove + 0.012, 2.6, -1.95, rim, last - 0.02)
   // Ceiling of the cap above the strip of glass.
   f.use('plaster', 0xd8d2c2)
   f.quad([-2.72, 10.0, back], [2.72, 10.0, back], [2.72, 10.0, 0.36], [-2.72, 10.0, 0.36])
   // Rear wall above the stained glass, and the thin post that runs up it.
   f.use('plaster', 0xa89a82)
   f.quad(
-    [-4.05, 4.12, back - 0.14],
-    [4.05, 4.12, back - 0.14],
-    [2.6, 10, back - 0.14],
-    [-2.6, 10, back - 0.14],
+    [-4.4, 4.12, back - 0.14],
+    [4.4, 4.12, back - 0.14],
+    [2.75, 10, back - 0.14],
+    [-2.75, 10, back - 0.14],
   )
   f.use('wood', dark)
   f.box(0, y0, back + 0.02, 0.17, 9.6, 0.17, 0.006)
@@ -399,7 +400,7 @@ export function dutchWindows() {
       [0, 1, 2, 0, 2, 3],
       {
         tone: 0x4c5160,
-        lit: 1.5,
+        lit: 0.7,
       },
     )
     // Seen from the garden the glass is pale and the leads are dark.

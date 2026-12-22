@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { cut as cutTo, type Clusters } from './clusters.ts'
+import { jobOf, smallest, type Cutter } from './refine.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -44,6 +46,23 @@ type Item = {
   // Of a mesh that moves with what it hangs from.
   carried?: { row: number; world: T.Matrix4; cuts: T.Box3[] }
   tell?: (camera: T.Camera) => void
+  // The shape in the joined lists, and whether it may be cut in pieces.
+  whole: Place
+  fixed: boolean
+  // Of a shape in pieces that each follow the distance: where the corners begin,
+  // and for each copy its place in the lists, the way into its own space, and by
+  // how much it is stretched there.
+  steps?: {
+    shape: Clusters
+    copies: {
+      at: number
+      box: T.Box3
+      place: ArrayLike<number>
+      back: T.Matrix4
+      most: number
+      least: number
+    }[]
+  }
   versions?: {
     starts: number[]
     counts: number[]
@@ -64,6 +83,9 @@ type Group = {
   copies: Int32Array
   colour: Choice
   shadow: Choice
+  // The corners of its shapes in pieces, for the card to take after the next
+  // draw, and what to do then.
+  pending?: { parts: { at: number; corners: Uint32Array }[]; then: () => void }
 }
 export type Hidden = (box: T.Box3, mesh: T.Mesh) => boolean | undefined
 
@@ -100,19 +122,23 @@ export function whenSeen(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
 const moving = new WeakSet<T.Object3D>()
 export const movesAlone = (object: T.Object3D) => void moving.add(object)
 // Numbers of their own that change from frame to frame.
+const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(o.parent))
+
 const lively = ['handoff', 'levelMix']
 
 const width = 1024
 const lookup = `
   uniform highp sampler2D joinedTable;
   attribute float joinedFirst;
+  // Where the drawn part of the lists begins.
+  uniform int joinedShift;
   mat4 joinedMatrix;
   vec3 joinedColor;
   mat3 joinedNormal;
   vec4 joinedOwn;
   vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
   void joinedPlace(){
-    int piece=int(joinedFirst)+gl_DrawID;
+    int piece=int(joinedFirst)+joinedShift+gl_DrawID;
     // Below nought, every copy has a fifth row for what it carries.
     float base=joinedRow(piece>>2)[piece&3];
     int at=int(abs(base))+(base<0. ? 5 : 4)*gl_InstanceID;
@@ -259,9 +285,20 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
   )
 }
 // What each copy of a mesh carries, as plain numbers.
+// The numbers of an attribute as the card reads them. Three's own way, one call
+// for each number, takes seconds for the whole fair.
 function numbers(a: T.BufferAttribute, count: number) {
-  const { itemSize: n } = a
-  return Float32Array.from({ length: count * n }, (_, i) => a.getComponent(Math.floor(i / n), i % n))
+  const { itemSize: n, array } = a
+  if (!a.isBufferAttribute)
+    return Float32Array.from({ length: count * n }, (_, i) => a.getComponent(Math.floor(i / n), i % n))
+  const out = new Float32Array(count * n)
+  if (a instanceof T.Float16BufferAttribute)
+    for (let i = 0; i < out.length; i++) out[i] = T.DataUtils.fromHalfFloat(array[i])
+  else if (a.normalized) {
+    const one = T.MathUtils.denormalize(1, array as Int16Array)
+    for (let i = 0; i < out.length; i++) out[i] = Math.max(array[i] * one, -1)
+  } else out.set(array.length === out.length ? array : array.subarray(0, out.length))
+  return out
 }
 function carried(mesh: T.Mesh): Part {
   const { geometry, matrixWorld } = mesh
@@ -335,10 +372,10 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     const box = (mesh as T.InstancedMesh).boundingSphere!.getBoundingBox(new T.Box3())
     return [{ copies: Array.from({ length: count }, (_, i) => i), box }]
   }
-  if (!g.boundingBox) g.computeBoundingBox()
+  const own = boxOf(g)
   const copies = Array.from({ length: count }, (_, i) => ({
     i,
-    box: copyBox(g.boundingBox!, matrix, i),
+    box: copyBox(own, matrix, i),
   }))
     // A copy without a size is not there.
     .filter(({ i }) => matrix[i * 16 + 15])
@@ -384,26 +421,89 @@ function writeCopy(
 // A large shape is cut in runs of its list, each with bounds of its own. Builders
 // work part by part, so a run is usually one corner of a building.
 type Cut = { start: number; count: number; box: T.Box3 }
-type Place = { start: number; count: number; vertices: number; base: number; cuts: Cut[] }
+type Place = {
+  start: number
+  count: number
+  vertices: number
+  base: number
+  cuts: Cut[]
+  // Where the simpler steps go in the list once the shape is cut in pieces, and
+  // how many corners there is room for.
+  spare?: { start: number; room: number; g: T.BufferGeometry; from: number; scale: number }
+}
 const longest = 3 * 2048
+// Room in the table for the pieces of shapes that are cut later.
+const spareSlots = 1 << 20
+// A shorter stretch of pieces left out costs less than another call.
+const gap = 512
+// How far off a piece may be drawn, in pixels of a window of `viewHeight`.
+const error = 0.5
 const corner = new T.Vector3()
-function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
-  if (count <= 2 * longest) {
-    if (!g.boundingBox) g.computeBoundingBox()
-    return [{ start: 0, count, box: g.boundingBox! }]
+// Three reads one number at a time, which takes seconds for the whole fair.
+function bounds(
+  p: ArrayLike<number>,
+  size: number,
+  from: number,
+  to: number,
+  index?: ArrayLike<number>,
+) {
+  let x = Infinity,
+    y = Infinity,
+    z = Infinity,
+    X = -Infinity,
+    Y = -Infinity,
+    Z = -Infinity
+  for (let i = from; i < to; i++) {
+    const v = size * (index ? index[i] : i)
+    const a = p[v],
+      b = p[v + 1],
+      c = p[v + 2]
+    if (a < x) x = a
+    if (a > X) X = a
+    if (b < y) y = b
+    if (b > Y) Y = b
+    if (c < z) z = c
+    if (c > Z) Z = c
   }
-  const { position } = g.attributes
+  return new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z))
+}
+// The places of a shape, straight from its array, how many numbers each takes
+// (shapes of the workshop keep a spare fourth), and what one is worth there.
+function placesOf(g: T.BufferGeometry) {
+  const p = g.attributes.position as T.BufferAttribute
+  const straight = p.itemSize === 3 && p.isBufferAttribute && !(p instanceof T.Float16BufferAttribute)
+  return {
+    p: straight ? p.array : numbers(p, p.count),
+    size: p.itemSize,
+    one: straight && p.normalized ? T.MathUtils.denormalize(1, p.array as Int16Array) : 1,
+  }
+}
+function boxAt(
+  { p, size, one }: ReturnType<typeof placesOf>,
+  from: number,
+  to: number,
+  index?: ArrayLike<number>,
+) {
+  const box = bounds(p, size, from, to, index)
+  if (one !== 1) {
+    box.min.multiplyScalar(one).clampScalar(-1, 1)
+    box.max.multiplyScalar(one).clampScalar(-1, 1)
+  }
+  return box
+}
+const boxOf = (g: T.BufferGeometry) =>
+  (g.boundingBox ??= boxAt(placesOf(g), 0, g.attributes.position.count))
+function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
+  if (count <= 2 * longest) return [{ start: 0, count, box: boxOf(g) }]
+  const places = placesOf(g)
   const list: Cut[] = []
   for (let start = 0; start < count; start += longest) {
-    const box = new T.Box3()
     const n = Math.min(longest, count - start)
-    for (let i = first + start; i < first + start + n; i++)
-      box.expandByPoint(corner.fromBufferAttribute(position, g.index ? g.index.array[i] : i))
-    list.push({ start, count: n, box })
+    list.push({ start, count: n, box: boxAt(places, first + start, first + start + n, g.index?.array) })
   }
   return list
 }
-function join(members: Part[]) {
+function join(members: Part[], fine: boolean) {
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
   // Several shells may share the same vertices and corners.
@@ -417,7 +517,8 @@ function join(members: Part[]) {
   const byPosition = new Map<unknown, typeof known>()
   let vertices = 0,
     corners = 0
-  for (const g of members.flatMap((m) => m.shapes)) {
+  const makers = new Map(members.flatMap((m) => m.shapes.map((g) => [g, m] as const)))
+  for (const g of makers.keys()) {
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
@@ -430,12 +531,24 @@ function join(members: Part[]) {
     const whole = (g.index ?? g.attributes.position).count
     const from = Math.max(0, g.drawRange.start),
       count = Math.min(whole, g.drawRange.start + g.drawRange.count) - from
-    const place = { start: corners, count, vertices: size, base: vertices, cuts: cut(g, from, count) }
+    const place: Place = {
+      start: corners,
+      count,
+      vertices: size,
+      base: vertices,
+      cuts: cut(g, from, count),
+    }
+    corners += count
+    if (fine && count >= 3 * smallest && !(count % 3) && g.attributes.position.itemSize === 3) {
+      const room = 3 * Math.ceil(count * 0.4)
+      const scale = e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1
+      place.spare = { start: corners, room, g, from, scale }
+      corners += room
+    }
     shapes.set(g, place)
     alike.push([g, place])
     known.push([g, place])
     vertices += size
-    corners += count
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -457,8 +570,9 @@ function join(members: Part[]) {
   const index = new Uint32Array(corners)
   for (const [g, { start, count, base }] of known) {
     const from = Math.max(0, g.drawRange.start)
-    for (let i = 0; i < count; i++)
-      index[start + i] = base + (g.index ? g.index.array[from + i] : from + i)
+    const own = g.index?.array
+    if (own) for (let i = 0; i < count; i++) index[start + i] = base + own[from + i]
+    else for (let i = 0; i < count; i++) index[start + i] = base + from + i
   }
   geometry.setIndex(new T.BufferAttribute(index, 1))
   // The card keeps the only copy.
@@ -470,6 +584,127 @@ function join(members: Part[]) {
   geometry.setDrawRange(0, 0)
   geometry.boundingSphere = new T.Sphere(new T.Vector3(), 1e5)
   return { geometry, shapes }
+}
+
+// Houses and their shade differ in how they are drawn, not in shape. A set whose
+// shapes are all in another uses the lists of that one.
+function joinAll(sets: Part[][], fine: boolean) {
+  const made = new Map<Part[], ReturnType<typeof join>>()
+  const like = new Map<string, ReturnType<typeof join>[]>()
+  const all = sets.map((members) => {
+    const shapes = [...new Set(members.flatMap((m) => m.shapes))]
+    const { attributes } = shapes[0]
+    return {
+      members,
+      shapes,
+      size: shapes.reduce((n, g) => n + g.attributes.position.count, 0),
+      key: vertexNames(shapes[0])
+        .map((k) => k + kind(attributes[k]))
+        .join(),
+    }
+  })
+  for (const { members, shapes, key } of all.sort((a, b) => b.size - a.size)) {
+    const others = like.get(key) ?? []
+    like.set(key, others)
+    const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
+    if (!found) {
+      const own = join(members, fine)
+      others.push(own)
+      made.set(members, own)
+      continue
+    }
+    const geometry = new T.BufferGeometry()
+    for (const name of vertexNames(found.geometry))
+      geometry.setAttribute(name, found.geometry.attributes[name])
+    geometry.setIndex(found.geometry.index)
+    geometry.setDrawRange(0, 0)
+    geometry.boundingSphere = found.geometry.boundingSphere
+    made.set(members, { geometry, shapes: found.shapes })
+  }
+  return made
+}
+
+// Sends the shapes of some groups to the card a part at a time. Three would send
+// each list whole when it is first drawn, all in one frame.
+function parcelOf(gl: WebGL2RenderingContext, groups: Group[]) {
+  type List = { from: T.BufferAttribute; to: T.GLBufferAttribute; target: number; left: number }
+  let lists: List[] | undefined
+  function begin() {
+    const types = new Map<unknown, number>([
+      [Float32Array, gl.FLOAT],
+      [Uint32Array, gl.UNSIGNED_INT],
+      [Uint16Array, gl.UNSIGNED_SHORT],
+      [Int16Array, gl.SHORT],
+      [Uint8Array, gl.UNSIGNED_BYTE],
+      [Uint8ClampedArray, gl.UNSIGNED_BYTE],
+      [Int8Array, gl.BYTE],
+    ])
+    const known = new Map<T.BufferAttribute, List>()
+    const listOf = (from: T.BufferAttribute, target: number) => {
+      let list = known.get(from)
+      if (!list) {
+        const { array, itemSize, count, normalized } = from
+        const buffer = gl.createBuffer()!
+        gl.bindBuffer(target, buffer)
+        gl.bufferData(target, array.byteLength, gl.STATIC_DRAW)
+        const type =
+          from instanceof T.Float16BufferAttribute ? gl.HALF_FLOAT : types.get(array.constructor)!
+        const size = array.BYTES_PER_ELEMENT as 1 | 2 | 4
+        const to = new T.GLBufferAttribute(buffer, type, itemSize, size, count, normalized)
+        known.set(from, (list = { from, to, target, left: array.byteLength }))
+      }
+      return list.to
+    }
+    for (const { geometry } of groups.map(({ mesh }) => mesh)) {
+      for (const [name, a] of Object.entries(geometry.attributes))
+        if (!(a instanceof T.InstancedBufferAttribute))
+          geometry.setAttribute(name, listOf(a as T.BufferAttribute, gl.ARRAY_BUFFER) as never)
+      geometry.setIndex(listOf(geometry.index!, gl.ELEMENT_ARRAY_BUFFER) as never)
+    }
+    return [...known.values()]
+  }
+  // With 0, only tells how much is left of what was begun.
+  return (bytes: number) => {
+    if (lists ? !lists.length : !bytes) return 0
+    // The list of corners belongs to whatever was drawn last. Leave that alone.
+    const last = gl.getParameter(gl.VERTEX_ARRAY_BINDING)
+    gl.bindVertexArray(null)
+    lists ??= begin()
+    for (const list of lists) {
+      if (bytes <= 0) break
+      const { from, to, target, left } = list
+      const each = from.array.BYTES_PER_ELEMENT
+      const n = Math.min(left / each, Math.ceil(bytes / each))
+      const done = from.array.length - left / each
+      gl.bindBuffer(target, to.buffer)
+      gl.bufferSubData(target, done * each, from.array as Uint8Array, done, n)
+      list.left -= n * each
+      bytes -= n * each
+      if (!list.left) from.onUploadCallback()
+    }
+    gl.bindVertexArray(last)
+    lists = lists.filter(({ left }) => left)
+    return lists.reduce((sum, list) => sum + list.left, 0)
+  }
+}
+
+// The shapes as they were built are not needed again once they are joined, unless
+// something that is drawn by itself uses them too.
+function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
+  const kept = new Set<unknown>()
+  scene.traverse((o) => {
+    const { geometry } = o as T.Mesh
+    if (!geometry) return
+    for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
+  })
+  for (const { index, attributes } of shapes)
+    for (const a of [index, ...Object.values(attributes)])
+      if (
+        a instanceof T.BufferAttribute &&
+        !(a instanceof T.InstancedBufferAttribute) &&
+        !kept.has(a.array)
+      )
+        a.array = new (a.array.constructor as Uint8ArrayConstructor)(0)
 }
 
 // Take a mesh out of the scene. What hangs from it stays.
@@ -489,36 +724,23 @@ function retire(mesh: T.Mesh) {
 const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
 export const joinedIn = (scene: T.Scene) => joins.get(scene)
 
-export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
+// Join everything in the scene. With `more`, places are added later, so the shapes
+// as they were built stay until `forget`.
+export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = false, more = false) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
   const table = { value: null as T.Texture | null }
-  const sets = new Map<string, Part[]>()
-  const add = (part: Part) => {
-    const { mesh, shapes } = part
-    const { attributes } = shapes[0]
-    const key = [
-      (mesh.material as T.Material).uuid,
-      part.copied,
-      mesh.customDepthMaterial?.uuid,
-      mesh.matrixWorld.determinant() < 0,
-      mesh.castShadow,
-      mesh.receiveShadow,
-      mesh.renderOrder,
-      !!part.colour,
-      part.own && part.own.name + part.own.size,
-      ...vertexNames(shapes[0]).map((k) => k + kind(attributes[k])),
-    ].join()
-    const set = sets.get(key)
-    if (set) set.push(part)
-    else sets.set(key, [part])
+  // The card takes as long over a piece that is left out as over a small one that
+  // is drawn, and most of the fair is out of view. So send only the stretches of
+  // the lists that hold something.
+  const shifts = new WeakMap<WebGLProgram, WebGLUniformLocation | null>()
+  function shiftOf(used: T.Material) {
+    const { program } = (renderer.properties.get(used) as { currentProgram: { program: WebGLProgram } })
+      .currentProgram
+    if (!shifts.has(program)) shifts.set(program, gl.getUniformLocation(program, 'joinedShift'))
+    return shifts.get(program)!
   }
-  if (multi)
-    scene.traverse((mesh) => {
-      if (versioned(mesh)) mesh.takeParts().forEach(add)
-      else if (eligible(mesh)) add(carried(mesh))
-    })
   const [depth, depthAlone] = [true, false].map((copied) => {
     const material = new T.MeshDepthMaterial()
     Object.assign(material, { extensions: { multiDraw: true } })
@@ -530,178 +752,287 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
   // Sets that choose between meshes with distance. Three asks them while it draws,
   // which is after the pieces are chosen.
   const swaps = new Set<T.LOD>()
-  const rows: number[] = []
-  const pieces: { base: number; wide: boolean }[] = []
-  for (const members of sets.values()) {
-    const { geometry, shapes } = join(members)
-    const boxes: T.Box3[] = [],
-      items: Item[] = []
-    const counts: number[] = [],
-      starts: number[] = [],
-      copies: number[] = []
-    const firstPiece = pieces.length
-    for (const part of members) {
-      const { mesh, matrix, colour, cells, own } = part
-      const whole = part.shapes.map((g) => shapes.get(g)!)
-      const [{ start, count, base }] = whole
-      const from = boxes.length
-      const box = new T.Box3()
-      const spheres: number[] = []
-      const row = rows.length
-      for (const run of runs(part, count / 3)) {
-        pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
-        for (const i of run.copies) {
-          const at = rows.length
-          for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
-          // DELZA's shade is a list that runs on with the number of the corner.
-          writeCopy(rows, at, i, matrix, colour, own, own?.name === 'lightOffset' ? -base : 0)
-        }
-        if (cells) {
-          const [g] = part.shapes
-          if (!g.boundingSphere) g.computeBoundingSphere()
-          if (run.copies.length > 1) run.box.getBoundingSphere(ball)
-          else ball.copy(g.boundingSphere!).applyMatrix4(e.fromArray(matrix, run.copies[0] * 16))
-          spheres.push(...ball.center.toArray(), ball.radius)
-        }
-        // The cuts of one shape stand in the same place. A set that is filled again
-        // has no place yet, even with room for a single plant.
-        const { cuts } = whole[0]
-        const single = run.copies.length === 1 && cuts.length > 1 && !cells && !part.refills
-        for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
-          if (k) pieces.push(pieces[pieces.length - 1])
-          const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
-          box.union(bounds.expandByScalar(0.005))
-          boxes.push(bounds)
-          counts.push(piece.count)
-          starts.push((start + piece.start) * 4)
-          copies.push(run.copies.length)
-        }
-      }
-      if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
-      const chain: T.Object3D[] = []
-      for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
-      items.push({
-        mesh,
-        chain,
-        box,
-        from,
-        to: boxes.length,
-        share: part.share,
-        tell: watching.get(mesh),
-        carried: chain.some((o) => moving.has(o))
-          ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
-          : undefined,
-        refill: part.refills
-          ? {
-              set: mesh as Several,
-              row,
-              held: -1,
-              own: own && (mesh.geometry.attributes[own.name] as T.BufferAttribute),
-            }
-          : undefined,
-        versions: cells && {
-          starts: whole.map((w) => w.start * 4),
-          counts: whole.map((w) => w.count),
-          cells,
-          spheres: Float32Array.from(spheres),
-          vanishes: part.vanishes,
-        },
-      })
-    }
-    const [{ mesh: model }] = members
-    const material = model.material as T.Material
-    const { copied, colour, own } = members[0]
-    const finish = finishFrom(material, table, copied, own)
-    geometry.setAttribute(
-      'joinedFirst',
-      // One number for all the copies there will ever be.
-      new T.InstancedBufferAttribute(new Float32Array([firstPiece]), 1, false, 1 << 30),
-    )
-    let mesh = new T.Mesh(geometry, finish)
-    if (copied) {
-      const set = (mesh = new T.InstancedMesh(geometry, finish, 1))
-      if (colour) set.instanceColor = new T.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3)
-    }
-    // Only tells which way round the triangles go.
-    if (model.matrixWorld.determinant() < 0) mesh.scale.x = -1
-    mesh.name = 'joined ' + (material.name || material.customProgramCacheKey().slice(-40))
-    mesh.castShadow = model.castShadow
-    mesh.receiveShadow = model.receiveShadow
-    mesh.renderOrder = model.renderOrder
-    mesh.frustumCulled = false
-    mesh.updateMatrix()
-    mesh.matrixAutoUpdate = false
-    mesh.layers.enableAll()
-    mesh.customDepthMaterial = model.customDepthMaterial
-      ? finishFrom(model.customDepthMaterial, table, copied, own)
-      : copied
-        ? depth
-        : depthAlone
-    const choice = () => ({
-      counts: new Int32Array(counts.length),
-      starts: Int32Array.from(starts),
-      copies: Int32Array.from(copies),
-      triangles: 0,
-    })
-    const group: Group = {
-      mesh,
-      items,
-      boxes,
-      counts: Int32Array.from(counts),
-      starts: Int32Array.from(starts),
-      copies: Int32Array.from(copies),
-      colour: choice(),
-      shadow: choice(),
-    }
-    groups.push(group)
-    const draw = ({ counts, starts, copies, triangles }: Choice) => {
-      if (!triangles) return
-      multi!.multiDrawElementsInstancedWEBGL(
-        gl.TRIANGLES,
-        counts,
-        0,
-        gl.UNSIGNED_INT,
-        starts,
-        0,
-        copies,
-        0,
-        counts.length,
-      )
-      renderer.info.render.calls++
-      renderer.info.render.triangles += triangles
-    }
-    mesh.onBeforeRender = (_renderer, _scene, camera) => {
-      if (camera !== chosen) choose(group, group.colour, camera, look(camera))
-    }
-    mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
-      const culls = used === finish && material.side === T.FrontSide
-      if (culls) gl.enable(gl.CULL_FACE)
-      draw(group.colour)
-      if (culls) gl.disable(gl.CULL_FACE)
-    }
-    mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
-      ;(material as T.MeshDepthMaterial).map = null
-      // Three reads the layers of the sun's own camera, if it has any.
-      choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun))
-    }
-    mesh.onAfterShadow = () => draw(group.shadow)
-    for (const { mesh } of members) retire(mesh)
-    scene.add(mesh)
-    mesh.updateMatrixWorld(true)
+  // The groups in the scene. Those of a place that is still on its way are not.
+  const shown = new Set<Group>()
+  // Finishes by what they need to know, so that a later place has nothing to compile.
+  const finishes = new Map<string, T.Material>()
+  const finishOf = (key: string, make: () => T.Material) => {
+    const finish = finishes.get(key) ?? make()
+    finishes.set(key, finish)
+    return finish
   }
-
-  // Where the copies begin in the table.
-  let first = 0
-  if (groups.length) {
-    const head = Math.ceil(pieces.length / 4)
-    const height = Math.ceil((head + rows.length / 4) / width)
-    const data = new Float32Array(width * height * 4)
-    pieces.forEach(({ base, wide }, i) => (data[i] = (wide ? -1 : 1) * (head + base)))
-    first = head * 4
-    data.set(rows, first)
+  // The shapes as they were built.
+  const built = new Set<T.BufferGeometry>()
+  // How much of the table is taken.
+  let slots = 0
+  // Whether the card has the table. Parts of it can only follow the whole.
+  let sent = false
+  // Take room in the table, in a larger one if this is full.
+  function reserve(count: number) {
+    const at = slots
+    slots += Math.ceil(count / 4) * 4
+    const old = table.value as T.DataTexture | null
+    const line = width * 4
+    if (old && slots <= old.image.data!.length) return at
+    const spare = (fine ? spareSlots : 0) + (old || more ? slots : 0)
+    const height = Math.ceil((slots + spare) / line)
+    const data = new Float32Array(line * height)
+    if (old) data.set(old.image.data as Float32Array)
+    old?.dispose()
     const texture = new T.DataTexture(data, width, height, T.RGBAFormat, T.FloatType)
     texture.needsUpdate = true
+    texture.onUpdate = () => (sent = true)
+    sent = false
     table.value = texture
+    return at
+  }
+
+  // Join what is under one object and not joined yet.
+  function take(root: T.Object3D) {
+    const origin = slots
+    const added: Group[] = []
+    const sets = new Map<string, Part[]>()
+    const add = (part: Part) => {
+      const { mesh, shapes } = part
+      const { attributes } = shapes[0]
+      const key = [
+        (mesh.material as T.Material).uuid,
+        part.copied,
+        mesh.customDepthMaterial?.uuid,
+        mesh.matrixWorld.determinant() < 0,
+        mesh.castShadow,
+        mesh.receiveShadow,
+        mesh.renderOrder,
+        !!part.colour,
+        part.own && part.own.name + part.own.size,
+        ...vertexNames(shapes[0]).map((k) => k + kind(attributes[k])),
+      ].join()
+      const set = sets.get(key)
+      if (set) set.push(part)
+      else sets.set(key, [part])
+    }
+    if (multi)
+      root.traverse((mesh) => {
+        if (versioned(mesh)) mesh.takeParts().forEach(add)
+        else if (eligible(mesh)) add(carried(mesh))
+      })
+    const rows: number[] = []
+    const pieces: { base: number; wide: boolean }[] = []
+    const made = joinAll([...sets.values()], fine)
+    for (const [key, members] of sets) {
+      const { geometry, shapes } = made.get(members)!
+      const boxes: T.Box3[] = [],
+        items: Item[] = []
+      const counts: number[] = [],
+        starts: number[] = [],
+        copies: number[] = []
+      const firstPiece = pieces.length
+      for (const part of members) {
+        const { mesh, matrix, colour, cells, own } = part
+        const whole = part.shapes.map((g) => shapes.get(g)!)
+        const [{ start, count, base }] = whole
+        const from = boxes.length
+        const box = new T.Box3()
+        const spheres: number[] = []
+        const row = rows.length
+        for (const run of runs(part, count / 3)) {
+          pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
+          for (const i of run.copies) {
+            const at = rows.length
+            for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
+            // DELZA's shade is a list that runs on with the number of the corner.
+            writeCopy(rows, at, i, matrix, colour, own, own?.name === 'lightOffset' ? -base : 0)
+          }
+          if (cells) {
+            const [g] = part.shapes
+            if (!g.boundingSphere) g.computeBoundingSphere()
+            if (run.copies.length > 1) run.box.getBoundingSphere(ball)
+            else ball.copy(g.boundingSphere!).applyMatrix4(e.fromArray(matrix, run.copies[0] * 16))
+            spheres.push(...ball.center.toArray(), ball.radius)
+          }
+          // The cuts of one shape stand in the same place. A set that is filled again
+          // has no place yet, even with room for a single plant.
+          const { cuts } = whole[0]
+          const single = run.copies.length === 1 && cuts.length > 1 && !cells && !part.refills
+          for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
+            if (k) pieces.push(pieces[pieces.length - 1])
+            const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
+            box.union(bounds.expandByScalar(0.005))
+            boxes.push(bounds)
+            counts.push(piece.count)
+            starts.push((start + piece.start) * 4)
+            copies.push(run.copies.length)
+          }
+        }
+        if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
+        const chain: T.Object3D[] = []
+        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
+        items.push({
+          mesh,
+          chain,
+          box,
+          from,
+          to: boxes.length,
+          share: part.share,
+          tell: watching.get(mesh),
+          whole: whole[0],
+          fixed: !part.share && !part.refills && !moves(mesh) && own?.name !== 'lightOffset',
+          carried: chain.some((o) => moving.has(o))
+            ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
+            : undefined,
+          refill: part.refills
+            ? {
+                set: mesh as Several,
+                row,
+                held: -1,
+                own: own && (mesh.geometry.attributes[own.name] as T.BufferAttribute),
+              }
+            : undefined,
+          versions: cells && {
+            starts: whole.map((w) => w.start * 4),
+            counts: whole.map((w) => w.count),
+            cells,
+            spheres: Float32Array.from(spheres),
+            vanishes: part.vanishes,
+          },
+        })
+      }
+      const [{ mesh: model }] = members
+      const material = model.material as T.Material
+      const { copied, colour, own } = members[0]
+      const finish = finishOf(key, () => finishFrom(material, table, copied, own))
+      geometry.setAttribute(
+        'joinedFirst',
+        // One number for all the copies there will ever be.
+        new T.InstancedBufferAttribute(new Float32Array([origin + firstPiece]), 1, false, 1 << 30),
+      )
+      let mesh = new T.Mesh(geometry, finish)
+      if (copied) {
+        const set = (mesh = new T.InstancedMesh(geometry, finish, 1))
+        if (colour) set.instanceColor = new T.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3)
+      }
+      // Only tells which way round the triangles go.
+      if (model.matrixWorld.determinant() < 0) mesh.scale.x = -1
+      mesh.name = 'joined ' + (material.name || material.customProgramCacheKey().slice(-40))
+      mesh.castShadow = model.castShadow
+      mesh.receiveShadow = model.receiveShadow
+      mesh.renderOrder = model.renderOrder
+      mesh.frustumCulled = false
+      mesh.updateMatrix()
+      mesh.matrixAutoUpdate = false
+      mesh.layers.enableAll()
+      mesh.customDepthMaterial = model.customDepthMaterial
+        ? finishOf(key + 'depth', () => finishFrom(model.customDepthMaterial!, table, copied, own))
+        : copied
+          ? depth
+          : depthAlone
+      const choice = () => ({
+        counts: new Int32Array(counts.length),
+        starts: Int32Array.from(starts),
+        copies: Int32Array.from(copies),
+        triangles: 0,
+      })
+      const group: Group = {
+        mesh,
+        items,
+        boxes,
+        counts: Int32Array.from(counts),
+        starts: Int32Array.from(starts),
+        copies: Int32Array.from(copies),
+        colour: choice(),
+        shadow: choice(),
+      }
+      groups.push(group)
+      added.push(group)
+      const draw = ({ counts, starts, copies, triangles }: Choice, used: T.Material) => {
+        if (!triangles) return
+        const shift = shiftOf(used)
+        const end = counts.length
+        for (let from = 0; from < end;) {
+          while (from < end && !counts[from]) from++
+          if (from === end) break
+          let to = from
+          for (let i = from + 1; i < end && i - to <= gap; i++) if (counts[i]) to = i
+          gl.uniform1i(shift, from)
+          multi!.multiDrawElementsInstancedWEBGL(
+            gl.TRIANGLES,
+            counts,
+            from,
+            gl.UNSIGNED_INT,
+            starts,
+            from,
+            copies,
+            from,
+            to + 1 - from,
+          )
+          renderer.info.render.calls++
+          from = to + 1
+        }
+        renderer.info.render.triangles += triangles
+      }
+      mesh.onBeforeRender = (_renderer, _scene, camera) => {
+        if (camera !== chosen) choose(group, group.colour, camera, look(camera))
+      }
+      mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
+        const culls = used === finish && material.side === T.FrontSide
+        if (culls) gl.enable(gl.CULL_FACE)
+        draw(group.colour, used)
+        if (culls) gl.disable(gl.CULL_FACE)
+        settle(group)
+      }
+      mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
+        ;(material as T.MeshDepthMaterial).map = null
+        // Three reads the layers of the sun's own camera, if it has any.
+        // The width of a dot of its map, in metres.
+        const texel =
+          2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
+        choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun), undefined, texel)
+      }
+      mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
+        draw(group.shadow, used)
+        settle(group)
+      }
+      for (const { mesh } of members) retire(mesh)
+      mesh.updateMatrixWorld(true)
+    }
+
+    if (added.length) {
+      // The pieces come first, then the copies.
+      const head = Math.ceil(pieces.length / 4) * 4
+      reserve(head + rows.length)
+      const texture = table.value as T.DataTexture
+      const data = texture.image.data as Float32Array
+      const first = origin + head
+      pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
+      data.set(rows, first)
+      renew(texture, origin, head + rows.length)
+      for (const { items } of added)
+        for (const { refill, carried } of items) {
+          if (refill) refill.row += first
+          if (carried) carried.row += first
+        }
+    }
+    for (const set of sets.values()) for (const { shapes } of set) for (const g of shapes) built.add(g)
+    const parcel = parcelOf(gl, added)
+    const finish = () => void (parcel(0) && parcel(Infinity))
+    return {
+      groups: added,
+      finish,
+      // Put up to so many bytes on the card. Tells how many are left.
+      send(bytes: number) {
+        const left = parcel(bytes)
+        if (!left && table.value) renderer.initTexture(table.value)
+        return left
+      },
+      // Draw it from the next frame on.
+      show() {
+        finish()
+        for (const group of added) {
+          shown.add(group)
+          scene.add(group.mesh)
+        }
+      },
+    }
   }
 
   const frustum = new T.Frustum(),
@@ -718,7 +1049,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     to.held = instanceMatrix.version
     const texture = table.value as T.DataTexture
     const data = texture.image.data as Float32Array
-    const start = first + row
+    const start = row
     const carries = own && { name: '', size: own.itemSize, values: numbers(own, count) }
     const colours = instanceColor ? numbers(instanceColor, count) : undefined
     const length = 4 * rowsFor(carries)
@@ -734,8 +1065,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     if (e.equals(world)) return
     world.copy(e)
     const texture = table.value as T.DataTexture
-    writeCopy(texture.image.data as Float32Array, first + row, 0, world.elements)
-    renew(texture, first + row, 16)
+    writeCopy(texture.image.data as Float32Array, row, 0, world.elements)
+    renew(texture, row, 16)
     box.makeEmpty()
     cuts.forEach((cut, k) =>
       box.union(boxes[from + k].copy(cut).applyMatrix4(world).expandByScalar(0.005)),
@@ -743,15 +1074,77 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
   }
   // Send a part of the table up again. Each line goes by itself.
   function renew(texture: T.DataTexture, start: number, length: number) {
+    texture.needsUpdate = true
+    if (!sent) return
     const line = width * 4
     for (let from = start; from < start + length;) {
       const to = Math.min(start + length, (Math.floor(from / line) + 1) * line)
       texture.addUpdateRange(from, to - from)
       from = to
     }
-    texture.needsUpdate = true
   }
-  function choose(group: Group, to: Choice, eye: T.Camera, view: T.Frustum, hidden?: Hidden) {
+  const sides = Array.from({ length: 6 }, () => new T.Plane())
+  // The pieces of one copy that are in view, each as fine as its distance needs.
+  function step(
+    { items }: Group,
+    to: Choice,
+    { shape, copies }: NonNullable<Item['steps']>,
+    copy: NonNullable<Item['steps']>['copies'][0],
+    at: ArrayLike<number>,
+    focal: number,
+    view: T.Frustum,
+    mesh: T.Mesh,
+    hidden?: Hidden,
+    texel = 0,
+  ) {
+    const { box, place: m, back, most, least } = copy
+    if ((copies.length > 1 || items.length > 1) && !view.intersectsBox(box)) return
+    if (copies.length > 1 && hidden?.(box, mesh)) return
+    // The sides of the view, in the space of the shape. Lengths stay in metres.
+    view.planes.forEach(({ normal: { x, y, z }, constant }, i) => {
+      sides[i].normal.set(
+        x * m[0] + y * m[1] + z * m[2],
+        x * m[4] + y * m[5] + z * m[6],
+        x * m[8] + y * m[9] + z * m[10],
+      )
+      sides[i].constant = x * m[12] + y * m[13] + z * m[14] + constant
+    })
+    const { ball: balls, first, count } = shape
+    const many = first.length > 8
+    let i = copy.at
+    middle.set(at[12], at[13], at[14])
+    let slope = (error * least) / (most * focal)
+    if (texel) {
+      // The sun is equally far from everything. Half a dot of its map is the measure.
+      middle.addVectors(box.min, box.max).multiplyScalar(0.5)
+      middle.y += 1e4
+      slope = (texel * least) / (2e4 * most)
+    }
+    middle.applyMatrix4(back)
+    cutTo(shape, middle.x, middle.y, middle.z, slope, (k) => {
+      if (many) {
+        const x = balls[4 * k],
+          y = balls[4 * k + 1],
+          z = balls[4 * k + 2],
+          r = balls[4 * k + 3] * most
+        for (const { normal, constant } of sides)
+          if (normal.x * x + normal.y * y + normal.z * z + constant < -r) return
+        if (hidden) {
+          ball.center.set(
+            m[0] * x + m[4] * y + m[8] * z + m[12],
+            m[1] * x + m[5] * y + m[9] * z + m[13],
+            m[2] * x + m[6] * y + m[10] * z + m[14],
+          )
+          ball.radius = r
+          if (hidden(ball.getBoundingBox(round), mesh)) return
+        }
+      }
+      to.starts[i] = first[k] * 4
+      to.counts[i++] = count[k]
+      to.triangles += count[k] / 3
+    })
+  }
+  function choose(group: Group, to: Choice, eye: T.Camera, view: T.Frustum, hidden?: Hidden, texel = 0) {
     const { items, boxes, counts, copies } = group
     const focal = (eye.projectionMatrix.elements[5] * viewHeight) / 2
     const at = eye.matrixWorld.elements
@@ -763,6 +1156,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       if (!mesh.visible || !mesh.layers.test(eye.layers) || !view.intersectsBox(box)) continue
       if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (to === group.colour) item.tell?.(eye)
+      if (item.steps) {
+        for (const copy of item.steps.copies)
+          step(group, to, item.steps, copy, at, focal, view, mesh, hidden, texel)
+        continue
+      }
       if (versions) {
         const { spheres, cells } = versions
         for (let i = from, k = 0; i < end; i++, k += 4) {
@@ -810,21 +1208,179 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       }
     }
   }
+  // Exchange the shapes of a group for their pieces. The finest pieces hold the
+  // corners of the whole shape in another order, so they take its place.
+  function exchange(group: Group, found: Map<Place, Clusters>) {
+    const texture = table.value as T.DataTexture
+    const data = texture.image.data as Float32Array
+    const start = group.mesh.geometry.attributes.joinedFirst.getX(0)
+    const parts: NonNullable<Group['pending']>['parts'] = []
+    const finest = new Map<Place, number>()
+    for (const [place, shape] of found) {
+      const { index, step, first, count } = shape
+      // The finest pieces come first.
+      let n = 0
+      while (step[n] < 0) n++
+      finest.set(place, n)
+      if (laid.has(shape)) continue
+      laid.add(shape)
+      const corners = index.map((v) => v + place.base)
+      const level = first[n] ?? index.length
+      parts.push({ at: place.start, corners: corners.subarray(0, level) })
+      if (level < index.length) parts.push({ at: place.spare!.start, corners: corners.subarray(level) })
+      for (let i = 0; i < count.length; i++) first[i] += i < n ? place.start : place.spare!.start - level
+      shape.index = new Uint32Array(0)
+    }
+    const boxes: T.Box3[] = [],
+      counts: number[] = [],
+      starts: number[] = [],
+      copies: number[] = [],
+      bases: number[] = []
+    const items = group.items.map((item): Item => {
+      const from = boxes.length
+      const shape = found.get(item.whole)
+      if (!shape) {
+        for (let i = item.from; i < item.to; i++) {
+          boxes.push(group.boxes[i])
+          counts.push(group.counts[i])
+          starts.push(group.starts[i])
+          copies.push(group.copies[i])
+          bases.push(data[start + i])
+        }
+        return { ...item, from, to: boxes.length }
+      }
+      const placed: NonNullable<Item['steps']>['copies'] = []
+      const each = item.versions ? 1 : item.whole.cuts.length
+      for (let i = item.from; i < item.to; i += each) {
+        const box = group.boxes[i].clone()
+        for (let k = 1; k < each; k++) box.union(group.boxes[i + k])
+        const base = data[start + i]
+        const at = Math.abs(base) * 4
+        const place = new T.Matrix4().set(
+          ...(Array.from(data.subarray(at, at + 12)) as Parameters<T.Matrix4['set']>),
+        )
+        place.elements[3] = place.elements[7] = place.elements[11] = 0
+        place.elements[15] = 1
+        const sides = corner.setFromMatrixScale(place)
+        placed.push({
+          at: boxes.length,
+          box,
+          place: place.elements,
+          back: place.clone().invert(),
+          most: Math.max(sides.x, sides.y, sides.z),
+          least: Math.min(sides.x, sides.y, sides.z),
+        })
+        for (let k = 0; k < finest.get(item.whole)!; k++) {
+          boxes.push(box)
+          counts.push(0)
+          starts.push(0)
+          copies.push(1)
+          bases.push(base)
+        }
+      }
+      return { ...item, from, to: boxes.length, versions: undefined, steps: { shape, copies: placed } }
+    })
+    const at = reserve(bases.length)
+    const now = table.value as T.DataTexture
+    ;(now.image.data as Float32Array).set(bases, at)
+    // The table is sent in fours.
+    renew(now, at, slots - at)
+    const choice = (): Choice => ({
+      counts: new Int32Array(counts.length),
+      starts: Int32Array.from(starts),
+      copies: Int32Array.from(copies),
+      triangles: 0,
+    })
+    const then = () => {
+      Object.assign(group, {
+        items,
+        boxes,
+        counts: Int32Array.from(counts),
+        starts: Int32Array.from(starts),
+        copies: Int32Array.from(copies),
+        colour: choice(),
+        shadow: choice(),
+      })
+      const from = group.mesh.geometry.attributes.joinedFirst as T.BufferAttribute
+      from.setX(0, at)
+      from.needsUpdate = true
+    }
+    group.pending = { parts, then }
+  }
+  // Shapes whose corners are in the lists.
+  const laid = new WeakSet<Clusters>()
+  // Called right after a group is drawn, while its lists are bound. While people
+  // walk, one a frame.
+  let settled = false,
+    atOnce = false
+  function settle(group: Group) {
+    const { pending } = group
+    if (!pending || settled) return
+    settled = !atOnce
+    for (const { at, corners } of pending.parts)
+      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, at * 4, corners)
+    group.pending = undefined
+    pending.then()
+  }
   // The camera that the present choice was made for.
   let chosen: T.Camera | undefined
   const overrides = new Map<string, T.Material>()
+  const start = take(scene)
+  start.show()
   const joined = {
     groups,
+    // Put the first shapes on the card ahead of the first view, a part at a time.
+    send: start.send,
+    // Join a place that came later. Its finishes, light and matrices must be ready.
+    // It is drawn once it is shown.
+    add(root: T.Object3D) {
+      const { groups, send, show } = take(root)
+      return { groups, send, show }
+    },
+    // Let go of the shapes as they were built, once nothing more is to come.
+    forget() {
+      forget(scene, built)
+      built.clear()
+    },
     // Choose for a whole pass. Without a shadow to refresh, what shows nothing
     // leaves the pass altogether.
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
+      settled = false
+      start.finish()
       const view = look(camera)
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
-      for (const group of groups) {
+      for (const group of shown) {
         choose(group, group.colour, camera, view, hidden)
         group.mesh.visible = casting || group.colour.triangles > 0
       }
       chosen = camera
+    },
+    // Cut the shapes into pieces that follow the distance, one group at a time.
+    async refine(cut: Cutter, together = false) {
+      atOnce = together
+      const fixed = new Map<Place, boolean>()
+      for (const { whole, fixed: still } of groups.flatMap(({ items }) => items))
+        if (whole.spare) fixed.set(whole, still && fixed.get(whole) !== false)
+      const shapes = new Map<Place, Promise<Clusters | undefined>>()
+      for (const [place, still] of fixed) {
+        const { g, from, scale } = place.spare!
+        if (still) shapes.set(place, cut(jobOf(g, from, place.count, scale)))
+      }
+      await Promise.all(
+        groups.map(async (group) => {
+          const found = new Map<Place, Clusters>()
+          for (const place of new Set(group.items.map(({ whole }) => whole))) {
+            const shape = await shapes.get(place)
+            if (!shape) continue
+            // A second group with the same shape finds its corners sent already.
+            if (laid.has(shape) || shape.index.length <= place.count + place.spare!.room)
+              found.set(place, shape)
+          }
+          if (found.size) exchange(group, found)
+        }),
+      )
+      for (const { whole } of groups.flatMap(({ items }) => items)) whole.spare = undefined
+      if (!more) joined.forget()
     },
     // Draw the scene with one finish for everything.
     override(camera: T.Camera, material: T.Material) {
@@ -832,13 +1388,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       const { autoClear } = renderer
       const others = scene.children
       try {
-        for (const { mesh } of groups) mesh.visible = false
+        for (const { mesh } of shown) mesh.visible = false
         scene.overrideMaterial = material
         renderer.render(scene, camera)
         renderer.autoClear = false
         for (const copied of [true, false]) {
           joined.prepare(camera, undefined, false)
-          scene.children = groups.map(({ mesh }) => mesh).filter((mesh) => several(mesh) === copied)
+          scene.children = [...shown].map(({ mesh }) => mesh).filter((mesh) => several(mesh) === copied)
           const key = material.uuid + copied
           scene.overrideMaterial = overrides.get(key) ?? finishFrom(material, table, copied)
           overrides.set(key, scene.overrideMaterial)
@@ -856,6 +1412,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       for (const { mesh } of groups) mesh.visible = true
     },
   }
+  if (!fine && !more) joined.forget()
   joins.set(scene, joined)
   return joined
 }

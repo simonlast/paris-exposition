@@ -11,6 +11,7 @@ import { hotels } from './hotels.ts'
 import { gardenPavilions } from './gardenPavilions.ts'
 import { louvre } from './louvre.ts'
 import { diamantaires } from './diamantaires.ts'
+import { christofle } from './christofle.ts'
 import { goldscheider } from './goldscheider.ts'
 
 const builders: Record<string, (p: Place) => boolean> = {
@@ -41,6 +42,7 @@ const builders: Record<string, (p: Place) => boolean> = {
   '19': hotels,
   '36': diamantaires,
   '41': goldscheider,
+  '45': christofle,
   '39': louvre,
   '43': (p) => {
     if (p.z > 170) danishLedge()
@@ -50,6 +52,6 @@ const builders: Record<string, (p: Place) => boolean> = {
 }
 export const onEsplanade = (p: Place) =>
   Math.abs(p.x) < 130 &&
-  (p.z > 200 || p.ref === '43' || (p.ref === '49' && p.d > p.w)) &&
+  (p.z > 200 || p.ref === '43' || p.ref === '45' || (p.ref === '49' && p.d > p.w)) &&
   p.ref in builders
 export const south = (p: Place) => onEsplanade(p) && builders[p.ref](p)

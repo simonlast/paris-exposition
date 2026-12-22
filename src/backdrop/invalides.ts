@@ -36,10 +36,22 @@ const lawns: [number, number][][] = [
 // church follow the published overall dimensions: a 196 m front. The dome's
 // proportions were measured in A45486 and A45492, which agree within half a
 // metre. The small ornament is interpretive.
-// Positions follow IGN's outlines: the front at z = 731, the dome at 964.
+// Positions follow IGN's outlines in the frame of the fair (frame.ts): the
+// front at z = 744, the dome at 977, on the axis of its own gate.
+// The ground climbs from the fair to the Invalides: IGN's terrain is 3.4 m
+// higher at the front and 5.8 m at the dome than on the esplanade. The scene is
+// level, so the building carries the difference. A45492 agrees within half a metre.
+const rise = 3.4
 export function invalides(m: Mass) {
   forecourt(m)
-  m.at(-4.6, 0, 63, 0, () => hotel(m))
+  m.at(-1.2, rise, 76.4, 0, () => {
+    // Its courts and a broad ramp up to the door.
+    m.box(0, -rise, 733, 193, rise - 0.02, 131, 0xb9ae98)
+    m.box(0, -rise, 830.5, 60, rise - 0.02, 64, 0xb9ae98)
+    for (let i = 0; i < 16; i++)
+      m.box(0, -rise, 666.6 - i * 0.7, 24 + i * 0.5, rise - 0.1 - i * 0.2, 0.72, 0xc6bba5)
+    hotel(m)
+  })
 }
 
 // Moat, battery and gate, measured on the vertical photograph A-145_0002.
@@ -47,14 +59,14 @@ function forecourt(m: Mass) {
   const axis = -1.8
   const both = (x: number) => [x, 2 * axis - x]
   const outer: [number, number][] = [
-    [-112.8, 722],
+    [-112.8, 742],
     [-112.8, 626.5],
     [-52, 616.3],
     [-52, 607],
     [-7.6, 607],
   ]
   const inner: [number, number][] = [
-    [-104.3, 722],
+    [-104.3, 742],
     [-104.3, 633],
     [-43.5, 623],
     [-43.5, 617],
@@ -319,7 +331,9 @@ function hotel(m: Mass) {
 }
 
 function dome(m: Mass) {
-  m.at(0, 0, 901, 0, () => {
+  // Its floor is another 2.4 m up.
+  m.at(0, 2.4, 901, 0, () => {
+    m.box(0, -5.8, 0, 57, 5.8, 57, stone)
     // Square church, 56 m on a side, with two orders and a balustrade.
     m.box(0, 0, 0, 56, 30.5, 56, stone, Finish.facade)
     for (const y of [14.6, 29.6]) m.box(0, y, 0, 58, 1.1, 58, pale)

@@ -58,10 +58,11 @@ Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique d
 
 ### Fers émaillés, display window
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
+| Photograph | 3 · waiting | 2 · best | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 3](pictures/emailles/3.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
 
+- **3, 2026-12-22.** Curtain to the frame under a higher ceiling, one row of rods behind the pots, shared mirror glass in window and door. Shape 0.34, detail 0.18, crisp 0.88.
 - **2, 2026-12-22.** Outline, place and pattern of every pot read through the fitted camera, cloth from the solver. Shape 0.53, detail 0.28, crisp 0.92. All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth.
 - **1, 2026-12-22.** Plain turned pots with striped overlays, flat floor. Shape 0.31, detail 0.2, crisp 0.63. Pots of the right kind in the wrong shapes and places, on a bare floor.
 
@@ -80,10 +81,11 @@ Photograph: Rapport général, vol. XI, pl. XXIII, Cnam, [CNAM-XI-23](https://cn
 
 ### Le Batik Français, whole front
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Le Batik Français, whole front, photograph](pictures/batik/photo.jpg) | ![Le Batik Français, whole front, version 2](pictures/batik/2.jpg) | ![Le Batik Français, whole front, version 1](pictures/batik/1.jpg) |
+| Photograph | 3 · waiting | 2 · best | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Le Batik Français, whole front, photograph](pictures/batik/photo.jpg) | ![Le Batik Français, whole front, version 3](pictures/batik/3.jpg) | ![Le Batik Français, whole front, version 2](pictures/batik/2.jpg) | ![Le Batik Français, whole front, version 1](pictures/batik/1.jpg) |
 
+- **3, 2026-12-22.** Figure measured off a large print, lit crescents on the ironwork, cloth patterns redrawn from the plate, dark prints for dark iron. Shape 0.62, detail 0.42, crisp 1.34.
 - **2, 2026-12-22.** Ironwork and letters traced from the frontal photograph, display read through the fitted camera. Shape 0.56, detail 0.43, crisp 1.54. Every bar, flower and letter lies on the plate, and the lady, the cloths and the reflection stand where it shows them. Neck and hanging dress are still simple.
 - **1, 2026-12-22.** Drawn bars, stroke letters and stock figures. Shape 0.22, detail 0.25, crisp 1.32. Sign too low, thin ironwork, and a display that is not the one in the plate.
 

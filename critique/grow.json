@@ -373,14 +373,6 @@
    "outside": true
   },
   {
-   "id": "A45405",
-   "score": -2,
-   "guess": "x -640, z -33, looking east (yaw 80). Rough: the main door seems to face the Indochina court, with the white North African building behind on the left",
-   "why": "The most striking building of the colonial section",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
    "id": "A47997S",
    "score": -5,
    "guess": "x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right",
@@ -1355,8 +1347,8 @@
    "why": "near-copy of A48009S"
   },
   {
-   "id": "A48006S",
-   "why": "near-copy of A48005S"
+   "id": "A48005S",
+   "why": "near-copy of A48006S"
   },
   {
    "id": "A48036S",
