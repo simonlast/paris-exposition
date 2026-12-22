@@ -60,6 +60,7 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06, fring
   // Mown short, the sward itself is in the ground. Mowers miss the edges,
   // where longer grass leans over the curb.
   turfs.push(placement().multiply(new T.Matrix4().makeScale(w, 1, d).setPosition(x, y, z)))
+  if (!fringe) return
   for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const length = nx ? d : w,
       bays = Math.max(1, Math.round(length / 4))

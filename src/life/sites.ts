@@ -34,6 +34,9 @@ export const seats: Seat[] = [
   [31.45, 139.9, 150],
   // A47967S. Three on the edge of the footway beyond the porch.
   ...row([11.11, 138.6], [11.27, 139.9], 3, 262),
+  // A45593S. The June row along the kerb of the lawn, backs to the garden.
+  ...row([9.36, 146.4], [9.3, 149.4], 6, 262),
+  ...row([9.28, 150.3], [9.2, 152.9], 4, 248),
   // A45570 and A45568S. The group off the corner of the archer's lawn. That
   // camera is not fitted, so the group is placed from the lawn's corner.
   [32.2, 148.75, 100],

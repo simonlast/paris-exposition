@@ -195,8 +195,8 @@ const along = (path: V[], t: number) => {
 
 // Zonal pelargonium, about 45 cm across and 40 cm high before scaling.
 function pelargonium(w: Weave, heads = 4) {
-  const dark: Rgb = [0.06, 0.1, 0.034],
-    fresh: Rgb = [0.22, 0.28, 0.1]
+  const dark: Rgb = [0.065, 0.11, 0.042],
+    fresh: Rgb = [0.23, 0.315, 0.135]
   const shoots = 6
   for (let k = 0; k < shoots; k++) {
     const a = k * 2.39996 + w.jit(0.4)
@@ -368,7 +368,7 @@ function nasturtium(w: Weave) {
     const face = V(Math.cos(a) * 0.5 + w.jit(0.4), 1, Math.sin(a) * 0.5 + w.jit(0.4)).normalize()
     w.disc(at, V(Math.cos(a), 0, Math.sin(a)), face, 0.024 + 0.018 * w.rnd(), mix(mid, pale, w.rnd()), 0.2 + 0.8 * smooth(h / 0.17), 0.5, { rim: 8, cup: 0.12, kind: Kind.leaf })
   }
-  const flowers = w.coarse > 1 ? 6 : 11
+  const flowers = w.coarse > 1 ? 8 : 16
   for (let i = 0; i < flowers; i++) {
     const a = i * 2.39996 + 1,
       r = 0.2 * Math.sqrt((i + 0.5) / flowers)
@@ -434,7 +434,7 @@ function sward(w: Weave) {
 
 const olive: Habit = {
   height: 3.7, spread: 1.5, leaders: 15, shoots: 42, leaves: 21, length: 0.088, width: 0.034,
-  dark: [0.09, 0.115, 0.055], fresh: [0.24, 0.27, 0.14], bare: 0.1, upright: 0.8, depth: 0.45,
+  dark: [0.11, 0.135, 0.07], fresh: [0.3, 0.33, 0.19], bare: 0.1, upright: 0.8, depth: 0.45,
 }
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), near: 15, coarse: 4.5, forms: 3 },
@@ -443,7 +443,7 @@ const species = {
   olive: { grow: (w: Weave) => shrub(w, olive), near: 13, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
   bronze: {
-    grow: (w: Weave) => shrub(w, { ...olive, height: 3.9, length: 0.09, width: 0.037, dark: [0.085, 0.095, 0.045], fresh: [0.19, 0.18, 0.075], tip: [0.215, 0.135, 0.07] }),
+    grow: (w: Weave) => shrub(w, { ...olive, height: 3.9, length: 0.09, width: 0.037, dark: [0.095, 0.11, 0.055], fresh: [0.24, 0.24, 0.12], tip: [0.24, 0.17, 0.1] }),
     near: 13, coarse: 3.4, forms: 2,
   },
   // Dark evergreen thicket, laurel or aucuba by its long glossy leaves.
@@ -461,7 +461,7 @@ const species = {
   // Low, with orange and white flowers at the foot of the front shaft.
   bedding: {
     grow: (w: Weave) =>
-      shrub(w, { height: 0.62, spread: 0.55, leaders: 11, shoots: 11, leaves: 11, length: 0.058, width: 0.026, dark: [0.06, 0.09, 0.03], fresh: [0.2, 0.25, 0.08], tip: [0.3, 0.27, 0.1], bloom: 0.22 }),
+      shrub(w, { height: 0.62, spread: 0.55, leaders: 11, shoots: 11, leaves: 11, length: 0.058, width: 0.026, dark: [0.06, 0.09, 0.03], fresh: [0.2, 0.25, 0.08], tip: [0.24, 0.25, 0.1], bloom: 0.14 }),
     near: 13, coarse: 2.6, forms: 2,
   },
   hollyhock: { grow: hollyhock, near: 16, coarse: 2, forms: 3 },
@@ -503,8 +503,8 @@ export function grow(kind: Species, plants: Seedling[]) {
   })
 }
 
-const rose = [0xf0d9e0, 0xf5e8ea, 0xeac8d4, 0xf3e0e4, 0xe6bccb],
-  red = [0xb8261d, 0xa51d1a, 0xc4392a]
+const rose = [0xf1dfe5, 0xf6eced, 0xeccfd9, 0xf4e6e8, 0xe8c4d0],
+  red = [0x9c2b22, 0x8c2220, 0xb04030]
 const seeded = (x: number, z: number) => random(Math.imul(Math.round(x * 100) ^ 0x5bd1e995, 0x9e3779b1) ^ Math.imul(Math.round(z * 100), 0x85ebca6b))
 
 // A tub heaped with pelargoniums. `y` is the soil and `rim` the lip. They
@@ -561,7 +561,9 @@ export function pelargoniumTub(x: number, z: number, radius: number, { y, rim, c
     }
   })
   grow('foliage', young)
-  grow('pelargonium', plants)
+  // A few plants are always between flushes.
+  grow('pelargonium', plants.filter((_, i) => i % 7 % 3))
+  grow('foliage', plants.filter((_, i) => i % 7 % 3 === 0))
   grow('pelargonium', fringe.filter((_, i) => i % 2 === 0))
   grow('foliage', fringe.filter((_, i) => i % 2))
 }
