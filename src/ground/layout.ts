@@ -78,7 +78,7 @@ function sideStreets(x: number, z: number) {
   const u = 0.99415 * (x + 175) - 0.108 * (z - 132.5),
     v = 0.99415 * (z - 132.5) + 0.108 * (x + 175)
   const isle = box(u, v, -37.7, 35.6, -16.8, 17.9, u < 0 ? 17 : 6)
-  const square = Math.max(box(x, z, -240, -126.7, 80, 158.5, 5), (89.5 - z - 0.1 * x) / slope)
+  const square = Math.max(box(x, z, -233, -126.7, 80, 158.5, 5), (89.5 - z - 0.1 * x) / slope)
   const fabert = Math.max(sweep(square, box(x, z, -136.6, -126.7, 112, 588.5, 5), 4), -isle)
   const constantine = box(x, z, 121.5, 160, 232, 588.5, 5)
   const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
@@ -198,7 +198,7 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -224, z: -224, width: 704, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -224, width: 832, height: 1536, cell: 0.5, range: 8 }
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {
