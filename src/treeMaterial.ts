@@ -48,7 +48,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
-    shader.vertexShader = plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
+    shader.vertexShader =
+      plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       'varying vec4 vLeaf;\n' +
       shader.fragmentShader
