@@ -479,14 +479,15 @@ function exhibitionGallery(f: Form) {
   }
   // Tiled lean-to between the fins, on dark beams.
   bays.slice(1).forEach((r, i) => {
-    const a = bays[i] + (i ? 0.18 : thick),
-      b = r - (i === 4 ? 0.1 : 0.18)
+    // Let into the walls, or the sun finds the gap.
+    const a = bays[i] + (i ? 0.1 : thick - 0.08),
+      b = r - (i === 4 ? 0 : 0.1)
     f.at(0, roof.eave, 0.2, 0, () =>
       tileRoof(f, {
         from: a,
         to: b,
-        run: 6.15,
-        rise: roof.top - roof.eave,
+        run: 6.35,
+        rise: ((roof.top - roof.eave) * 6.35) / 6.15,
         soffit: 0x4b3c33,
         thick: 0.1,
       }),

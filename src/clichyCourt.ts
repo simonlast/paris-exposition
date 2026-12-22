@@ -149,7 +149,7 @@ function study(seated: boolean) {
   g.computeVertexNormals()
   return g
 }
-const stone = 0xdacfb6,
+const stone = 0xdfd9cb,
   bronze = 0x685c4c
 export function seated(x: number, z: number) {
   box(x, level, z, 0.584, 0.576, 0.584, stone)

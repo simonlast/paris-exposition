@@ -183,14 +183,14 @@ function windowFrame() {
 type Show = 'letters' | 'shown' | 'blind'
 function windowBack(show: Show) {
   if (show === 'blind') {
-    // Holland cloth, let down in three widths. It hangs in soft folds, and the
-    // sun has yellowed it a little toward the foot.
+    // Holland cloth in three widths, drawn taut on its rollers, so that it is flat
+    // but for a slight pucker. The sun has yellowed it a little toward the foot.
     const fold = (x: number) =>
       0.5 * Math.sin(x * 17 + 1.3 * Math.sin(x * 5)) + 0.5 * Math.sin(x * 41 + 2)
     const cloth = (x: number, y: number) =>
       shade(
         mix(0xe6e0d0, 0xf3efe3, (y - sill) / 1.4 + 0.12 * (cloud(x * 1.2, y * 9) - 0.5)),
-        (Math.abs(((x + 1.13) / 0.753) % 1) < 0.02 ? 0.86 : 1) * (0.975 + 0.025 * fold(x)),
+        (Math.abs(((x + 1.13) / 0.753) % 1) < 0.02 ? 0.86 : 1) * (0.992 + 0.008 * fold(x)),
       )
     return fuse(
       sheet(
@@ -198,7 +198,7 @@ function windowBack(show: Show) {
         5,
         (u, v): V3 => {
           const x = (u - 0.5) * 2.26
-          return [x, sill + (rail - sill) * v, wall - 0.075 + 0.006 * fold(x) * (1.2 - v)]
+          return [x, sill + (rail - sill) * v, wall - 0.075 + 0.0012 * fold(x) * (1.2 - v)]
         },
         cloth,
       ),
@@ -519,11 +519,15 @@ function domeGlass(side: number, shaded: boolean) {
   }
   return fuse(...parts)
 }
-// Slim white glazing bars with a line of grey putty on either side.
+// Slim glazing bars with a line of grey putty on either side. Seen against the
+// sky, on the sides away from the sun, they draw the facets in grey, as in A47963.
 function domeRibs(shaded: boolean) {
   const parts: T.BufferGeometry[] = []
   const rib = (a: V3, b: V3, w: number, d: number) =>
-    parts.push(bar(a, b, w + 0.007, 0xa3a39b, 0.02), bar(a, b, w * 0.9, 0xf3f1e9, d * 0.6))
+    parts.push(
+      bar(a, b, w + 0.012, shaded ? 0x66685f : 0x7b7c74, 0.02),
+      bar(a, b, w * 0.9, shaded ? 0x898b83 : 0xe9e7df, d * 0.6),
+    )
   for (let k = 0; k < 3; k++) {
     const { outer, inner, foot } = cut(k)
     rib(outer[1], outer[2], 0.05, 0.1)

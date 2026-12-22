@@ -309,8 +309,16 @@ function exposure(id: string): {
       return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The left reveals of the shop windows are lit and the wall towards the
+    // avenue is in shade, so the sun stands a little east of south.
+    // The flower tubs throw short shadows due west, one and a half times as
+    // long as the tubs are high.
+    case 'A45591S':
+      return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    case 'A45499S':
+      return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
-      return { sun: paris(173, 11), haze: 0.88, strength: 2.2, sky: 0.86, environment: 0.7 }
+      return { sun: paris(173, 11.2), haze: 0.1, strength: 3.2, sky: 0.8, environment: 0.7 }
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
@@ -321,6 +329,11 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The hood's shadow gives the same sun in both plates: 124 degrees round and
+    // 28 up, a morning late in September.
+    case 'A47983':
+    case 'A47965S':
+      return { sun: paris(265, 8.8), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     // The two avenue plates are so exposed that sunlit and shaded plaster are

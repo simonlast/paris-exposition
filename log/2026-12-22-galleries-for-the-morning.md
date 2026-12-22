@@ -24,6 +24,6 @@
 - In A46163S the Dutch front would fit better 5% wider. A47175S and A46154 do not ask for it.
 - `tests/workshop.test.mjs` takes 122 s in a cloud container and its limit is 120 s.
 - Low tier of the concrete trees and their far sides are inferred.
-- The niche figure in the first eastern court of A45557S is only a few grains wide, so it is left out. The class 7 court is its twin and still needs its end wall.
+- The niche figure in the first eastern court of A45557S is only a few grains wide, so it is left out.
 - The gallery's shade is lighter than in A45557S.
 - The flag mast of A45557S is set over pavilion 18 by one line of sight. Its true foot is not known.

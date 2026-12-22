@@ -95,5 +95,6 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
 | Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
-| Alsace, Bretagne | See `src/outer/` | Flat letters from `letters`, with no shadow of their own | Next |
+| Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. TI BREIZ under the loggia inferred |
+| L'Art en Alsace, tower | A45702S | Open troughs with a bulb every 4 cm | Done |
 | Monaco | A45403 | | With the murals thread |

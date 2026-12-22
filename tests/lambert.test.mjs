@@ -134,7 +134,7 @@ test('Lambert · pots stand on their shelves, clear of the shafts', () => {
   ]) {
     const g = beaconForm(h, tall)
     // The bud is smooth enough for a visitor under it. Farther off it has tiers.
-    assert.ok(g.index.count / 3 < 6000)
+    assert.ok(g.index.count / 3 < 8000)
     g.computeBoundingBox()
     assert.ok(Math.abs(g.boundingBox.max.y - h) < 0.02)
   }

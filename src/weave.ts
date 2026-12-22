@@ -135,11 +135,11 @@ export class Weave {
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
       [0.1, 0.045],
-      [0.17, 0.4],
-      [0.28, 0.84],
-      [0.42, 1.12],
-      [0.57, 1.13],
-      [0.71, 0.9],
+      [0.17, 0.36],
+      [0.28, 0.76],
+      [0.42, 1.08],
+      [0.57, 1.17],
+      [0.71, 0.97],
       [0.84, 0.52],
       [0.94, 0.17],
     ]
@@ -158,7 +158,7 @@ export class Weave {
           .addScaledVector(side, -x * fold * 1.2 - twist * t)
           .normalize(),
         // The stalk is paler. A few leaves are browned at the tip or the rim.
-        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], worn * smooth(1.6 * t - 0.75 + 0.35 * Math.abs(x))),
+        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], 0.8 * worn * smooth(1.25 * t - 0.45 + 0.2 * Math.abs(x)) ** 2),
         access * (t < 0.12 ? 0.8 : 1),
         swing,
         Kind.leaf,
@@ -187,11 +187,12 @@ export class Weave {
       // The simple outline below fills less of its length and width.
       broad = width > 0.42 * length,
       // Needles stay simple, and so do leaves deep in the shade of a shrub.
-      round = this.steady && access > 0.2 && width > Math.max(0.016, 0.3 * length),
+      round = this.steady && access > 0.2 && width > Math.max(0.01, 0.3 * length),
       w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 ? (broad ? (length < 0.05 ? 1.35 : 1.25) : round ? 1.25 : 1) : 1)
     const drop = 0.16 * l
+    // What never sways only darkens the gaps behind the leaves.
+    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
     if (round && this.coarse === 1) {
-      if (this.fine) return this.curved(at, along, side, n, l, w, c, access, swing)
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]
         const corner = (hand: number, t: number) =>
@@ -550,6 +551,8 @@ export class Weave {
     const turn = this.rnd() * 6.3
     const way = (a: number) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
     if (this.fine) {
+      // On a shrub the petals fill what its flat flower fills a few steps away.
+      if (this.steady) wide *= 0.82
       for (let i = 0; i < petals; i++) {
         const out = way(turn + (i * 2 * Math.PI) / petals + this.jit(0.08))
         const own = face.clone().addScaledVector(out, this.jit(0.25)).normalize()

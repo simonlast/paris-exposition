@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { eastApron, northApron } from '../model.ts'
+import { eastApron, farBank, northApron } from '../model.ts'
 import {
   landEast,
   landWest,
@@ -67,7 +67,9 @@ export function riverBehindBank(eye: T.PerspectiveCamera) {
   const end = (x - gradient * z) * bankScale * (1 - t) + side * 56 * gradient * bankScale
   const inland = Math.abs(bank) * (1 - t) - 56 * bankScale
   const reach = halfLength * t
-  const edge = side < 0 ? northApron.back : eastApron.back
+  // The ledge of the tram is open to the sky, so on that bank the ground is
+  // whole only from the street wall on.
+  const edge = side < 0 ? Math.max(northApron.back, farBank.street + 0.35) : eastApron.back
   if (
     inland - halfWidth * t <= edge + 0.05 ||
     inland + halfWidth * t >= 1201 ||
