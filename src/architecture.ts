@@ -26,6 +26,7 @@ import {
   glass,
   relief,
   pick,
+  rnd,
   zinc,
 } from './kit'
 import { maumejean } from './maumejean'

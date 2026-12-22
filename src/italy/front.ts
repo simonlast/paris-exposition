@@ -474,18 +474,17 @@ function modillion(f: Mason) {
   f.box(0, 16.56, 0.54, 0.32, 0.05, 0.36, 0.006)
 }
 export function antefix(f: Mason, r: number) {
-  const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 10)]
-  f.slab(face, -0.03, 0.06)
-  lobe(f, 0, r * 0.95, 0.03, r * 0.42, r * 0.42, 0.045, 9, 3)
-  f.tube(arc(0, r * 0.95, r * 0.74, 0, 2 * Math.PI, 14).map(([x, y]): XYZ => [x, y, 0.032]), 0.013, 4)
+  const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
+  f.slab(face, -0.03, 0.045)
+  // Raised rim round a small rosette.
+  f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1)])
+  lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
   // Barrel tile running back from the ornament.
-  for (let i = 0; i < 6; i++) {
-    const p = (k: number, z: number): XYZ => {
-      const a = (k * Math.PI) / 6
-      return [r * Math.cos(a), r * 0.9 * Math.sin(a) + (z < -0.1 ? 0.13 : 0), z]
-    }
-    f.quad(p(i, -0.03), p(i + 1, -0.03), p(i + 1, -0.42), p(i, -0.42))
+  const p = (k: number, z: number): XYZ => {
+    const a = (k * Math.PI) / 4
+    return [r * Math.cos(a), r * 0.9 * Math.sin(a) + (z < -0.1 ? 0.13 : 0), z]
   }
+  for (let i = 0; i < 4; i++) f.quad(p(i, -0.03), p(i + 1, -0.03), p(i + 1, -0.42), p(i, -0.42))
 }
 // The inscribed stone between two statue niches. The statues and the
 // flying figures wait for the carving method.
