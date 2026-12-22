@@ -11,6 +11,7 @@
 - The passages under both ends of the bridge are open. A view carries `low` there, set by the floor that a stride leads to. Rising leads out from under the bridge first.
 - Coming down just above a cornice moved up to 14 m sideways in one frame, and low flight jumped 4 m at quay walls. Both are even now. East of the bridge the way down also leads to the water.
 - "Go here" for A45712S stood 4 m too low, on the new river stairs.
+- A stride leads up or down at most 45 cm, so nobody drops off the British terrace or the Belgian porch any more. Railings on the quays are solid: the baked walk had climbed along their stays and balanced on top.
 - Asking whether a spot is open takes a third of the time: only buildings nearby are asked.
 
 ## Did not work
