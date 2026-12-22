@@ -354,7 +354,7 @@ export class Florist {
 const V = (u: number, y: number, d: number) => new T.Vector3(u, y, d)
 const cream = 0xf1e6cb,
   creamDeep = 0x6d5437,
-  leafGold = 0xe3d2a4,
+  leafGold = 0xeadfc2,
   goldDeep = 0x5e4a2c
 // The chest is half an octagon under the spray, wider at its lip.
 export const chest = { low: 3.31, high: 3.72 }

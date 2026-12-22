@@ -27,7 +27,7 @@ const wall = 0xefe9dc,
   facing = 0xc0b7a8,
   pane = 0x5d5e5c,
   // Bars and pale lined panes of the salon windows, from A45587S.
-  sash = 0xb99555,
+  sash = 0xa38a5c,
   curtain = 0xd2cdbf,
   frame = 0x826f55
 const both = [-1, 1]
@@ -787,7 +787,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         float coverage=mix(field,(1.-smoothstep(-e,e,d))*.85,smoothstep(8.89,9.02,vPanel.y))*max(0.,vPanel.w);
         // A45587S shows white plaster with a faint, broken scatter of marks.
         // The chart repeats, so its strength drifts along the wall.
-        coverage*=.34+.3*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
+        coverage*=.56+.3*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
         if(high) {
           float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));
           coverage+=.84*fade*(paint.g*255.-128.)/127.;

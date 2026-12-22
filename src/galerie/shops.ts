@@ -437,15 +437,15 @@ function caseGoods(kind: number) {
   if (kind === 0) {
     // Pale threads fanned from one point high in the long pane, over a dark
     // hill of stuff, with two cards.
-    for (let i = 0; i < 64; i++) {
-      const t = i / 63,
+    for (let i = 0; i < 38; i++) {
+      const t = i / 37,
         side = t < 0.34
       const a: V3 = [0.25, lo + 1.74, z + 0.1]
       const b: V3 = side
         ? [-0.66, lo + 1.5 - 1.45 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
         : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
       const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
-      const g = new T.BoxGeometry(0.0055, 0.0055, l)
+      const g = new T.BoxGeometry(0.008, 0.008, l)
       const m = new T.Matrix4().lookAt(new T.Vector3(...a), new T.Vector3(...b), new T.Vector3(0, 1, 0.1))
       m.setPosition((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)
       parts.push(painted(g.applyMatrix4(m), [0xffffff, 0xf3ead2, 0xffffff][i % 3]))
@@ -459,7 +459,7 @@ function caseGoods(kind: number) {
     parts.push(card(0.2, lo + 0.02, z + 0.12, 0.3, 0.24, 5, -0.16), card(0.32, lo + 0.68, z + 0.02, 0.2, 0.15, 3))
   } else if (kind === 1) {
     parts.push(slab(0, lo + 0.62, z, 1.24, 0.012, 0.24, 0xa9b8b2), slab(0, lo + 1.16, z, 1.24, 0.012, 0.24, 0xa9b8b2))
-    for (const [i, y] of [0, 0.632, 1.172].entries()) parts.push(...stock(33 + i, 0, lo + y, z, 1.2, sets[1]))
+    for (const [i, y] of [0, 0.632, 1.172].entries()) parts.push(...stock(33 + i, -0.16, lo + y, z - 0.03, 0.86, sets[1]))
   } else if (kind === 2) {
     // Printed squares pinned in a cascade, gloves and a card.
     for (const [i, [u, y, r]] of [[-0.35, 1.05, 0.12], [0.02, 0.85, -0.2], [0.34, 1.12, 0.3], [-0.2, 0.42, 0.42], [0.3, 0.38, -0.1]].entries()) {
