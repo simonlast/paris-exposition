@@ -54,6 +54,9 @@ const own = new Set<T.Material>([glazing, quay, flags])
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// A name beginning 'cast' is bronze: dark, with small hard lights on it.
+const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
+paintedMetal.userData.bankShadow = true
 const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.
@@ -389,7 +392,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
             ? pond
             : shape.name.startsWith('glazed')
               ? paintedGlass
-              : paint
+              : shape.name.startsWith('cast')
+                ? paintedMetal
+                : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
