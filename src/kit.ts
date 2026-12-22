@@ -143,7 +143,7 @@ function place(
     }
     bins.set(id, {
       shape: paints.get(key)!,
-      ground: key === 'ground',
+      ground: key.startsWith('ground'),
       finish:
         key === 'pane'
           ? glazing
@@ -240,6 +240,10 @@ export function flagstone(
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
+}
+// Ground that is not flat, in the axes of the current group.
+export function groundForm(name: string, make: () => T.BufferGeometry, c: number) {
+  place('ground:' + name, make, 0, 0, 0, 1, 1, 1, c)
 }
 export function drum(
   x: number,

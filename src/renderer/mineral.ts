@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt } from '../ground/layout.ts'
+import { walks } from '../outer/clubPlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -37,6 +38,8 @@ ${flags}
             float smoothed=footway(surfacePoint.xz,zone.x,midWear.b);
             vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
             bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
+            ${walks('surfacePoint.xz')}
+            if(clubWalk>.5) raked=true;
             if(raked) smoothed=0.;
             float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
             patio=smoothstep(-.12,.12,patio);

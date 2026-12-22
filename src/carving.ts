@@ -123,7 +123,7 @@ export function hanging() {
       const y = T.MathUtils.lerp(66 - 60 * u * u, foot, t)
       const x = wide / 2 + s * 238
       const rim = Math.min(i, j, nx - i, ny - j) === 1
-      const z = wall ? -0.02 : rim ? 0.022 : height(x, y)
+      const z = wall ? -0.02 : rim ? 0.034 : height(x, y)
       const n = j * (nx + 1) + i
       position.setXYZ(n, x / wide - 0.5, 0.5 - (y - top) / 1402, z)
       color.setX(n, wall ? 0.62 : 1)

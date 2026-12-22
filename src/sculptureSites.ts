@@ -4,6 +4,8 @@ import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
+import { clubCasts } from './outer/clubPlan.ts'
+import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
@@ -45,6 +47,15 @@ export const stuffs = {
     roughness: 0.78,
     metalness: 0,
     weather: 0.55,
+  },
+  // Cement render of the architects' club, one colour with its walls (A45607S).
+  render: {
+    colour: 0xeae5d9,
+    bloom: 0xf2eee4,
+    hollow: 0xb0a794,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.45,
   },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
@@ -158,6 +169,21 @@ export const sites: Site[] = [
     const [x, z] = fromAsie(u, v)
     const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
+  }),
+  // Silvestre's three panels over the doors of the architects' club.
+  ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
+    const { x, z, bearing: turn } = outer.Club
+    const a = (turn * Math.PI) / 180
+    return {
+      name: 'Club des architectes · ' + name,
+      cast,
+      stuff: 'render',
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      y,
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      facing: -bearing - turn,
+      reach: 60,
+    }
   }),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).

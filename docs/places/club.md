@@ -1,0 +1,31 @@
+# Club des architectes diplômés
+
+Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched doors that bends round a terrace, with a gabled porch on either side. It is R44 on plan VI of the official report.
+
+## Evidence
+
+- **Place.** Plan VI, fitted on the bridge and the two palaces (see [Outline](outline.md)). The middle of the hall is at x 135.98, z -211.7 and its axis points 68.5 degrees left of ours. Our old plot stood 33 m away, near the river end of the garden.
+- **Plan.** Plan VI and the plan in La Construction moderne of 29 November 1925 (`cm-club`, link only). They agree to about 0.3 m for the hall. Where they differ over the terrace, the camera of A45607S decides.
+- **Front.** A45607S and A45608S, taken from nearly the same place. The camera was solved on both plans. It gives every height: 5.4 m to the coping, 9.1 m to the eaves of the hall.
+- **Porch.** A45586 and A45609 look through the left porch. The camera and the measures of the porch were solved together: an oval room 3.9 m wide, a way through the wall 1.5 m deep, a fountain 1.36 m high. Every point lies within 1.5 % of the height of the plate.
+- **Rear and hall.** Photographs in the article. They fix the court door, its canopy and lettering, the piers, the drum with its hanging panels and the ironwork by Subes.
+
+## What is copied and how
+
+- **Three carved panels by Silvestre** over the doors, Les Éléments, a figure with lions, and La Flore. The article's photographs may not be published, so they gave only the shape: depth read from the picture by `tools/sculpture/relief.py --fine --wide`, the outline of the arch cut to our door. Colour and grain are our plaster.
+- **Palms and mosaics.** `tools/club.py surfaces` draws the palms from the lines of A45586 and lays the mosaics stone by stone, with the sizes, gaps and shares of colour counted on the plate.
+- **Gruber's window**, `tools/club.py window`, from A47655S and A47656S. Gruber died in 1936. The hall's arch hides its two upper corners, so their slant is ours.
+- **Walks.** Today's lawn lies where the terrace and walks were. `tools/club.py walks` cuts them out of `ground.webp`. Run it again after `tools/parisCity.py`. `walks` in `src/outer/clubPlan.ts` lays the pale gravel.
+
+## Neighbours
+
+- Plot 95, the fountain by Roux-Spitz, is taken to be the round basin R46 beside the terrace, because the plots run from east to west in that order. Plot 96, Morancé and Corcelet, is R48A on the same terrace. Both were moved there. Plot 96 is still a plain hall and its pergola is missing.
+
+## Open
+
+- Sarrabezolles' gilded Minerva, « La Danse triomphale », stood on the plinth to the right. A45607S and A45608S show it from one side only. Sarrabezolles died in 1971, so the rights need a decision too.
+- A small white statue stood across the court on a stepped base, at x -22.4, z -14 in the club's frame (A45586). Its maker is not known.
+- The right porch is the left one seen in a mirror. Only its front is on a plate.
+- The colours of the hall. No colour plate shows more of it than the wall round Gruber's window.
+- The commemorative plaque by Expert and Sarrabezolles at the back of the gallery.
+- The parterre on the axis of the terrace, plan VI.

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { branchGeometry } from '../treeGeometry.ts'
 import { stems } from './espagnePlan.ts'
 import { outer } from './plan.ts'
+import { forked, terrace } from './clubPlan.ts'
 
 // The old tree that L'Esprit Nouveau was built around, in the bark of the
 // other trees. It forks just under the round eye of the roof, and its leaves
@@ -64,6 +65,38 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   const trunk = new T.InstancedMesh(shape, bark, 1)
   trunk.name = 'Old tree in the hanging garden'
   trunk.setMatrixAt(0, new T.Matrix4().setPosition(X, 0, Z))
+  trunk.castShadow = trunk.receiveShadow = true
+  trunk.renderOrder = 1
+  trunk.userData.customFinish = true
+  scene.add(trunk)
+}
+
+// The tree on the terrace of the architects' club. It leans to the left from its foot and
+// parts at 2.5 m into a crooked limb and an upright one. Read off A45607S in the plane of
+// its trunk.
+export function forkedTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
+  const { x: X, z: Z, bearing } = outer.Club
+  const { wood, finish } = branchGeometry('core')
+  const p = (x: number, y: number, z: number) => new T.Vector3(x, terrace + y, forked.z + z)
+  wood(
+    [p(5.74, -0.05, 0), p(5.68, 0.25, 0), p(5.59, 0.88, 0.02), p(5.5, 1.45, 0.02), p(5.39, 2.03, 0), p(5.18, 2.46, 0), p(4.97, 2.62, 0.02), p(4.55, 2.98, 0.05), p(4.06, 3.44, 0.06), p(3.62, 3.86, 0.02), p(3.25, 4.28, -0.02), p(2.95, 4.8, -0.04), p(2.9, 5.31, -0.02), p(3.05, 5.75, 0), p(3.06, 6.4, 0)],
+    [0.24, 0.185, 0.16, 0.152, 0.165, 0.15, 0.118, 0.108, 0.1, 0.092, 0.086, 0.08, 0.074, 0.07, 0.05],
+    18,
+    true,
+  )
+  const limb = (points: T.Vector3[], r: number) =>
+    wood(points, points.map((_, i) => r * (1 - (0.6 * i) / (points.length - 1))), 12, true)
+  limb([p(5.36, 2.1, 0), p(5.29, 2.75, -0.05), p(5.2, 3.3, -0.09), p(5.14, 3.75, -0.08), p(5.25, 4.3, -0.05), p(5.24, 4.75, 0), p(5.02, 5.3, 0.03), p(4.8, 5.8, 0.05), p(4.7, 6.6, 0.05)], 0.098)
+  limb([p(3.3, 4.22, 0), p(3.0, 4.55, 0.2), p(2.5, 4.95, 0.42), p(1.9, 5.45, 0.6), p(1.2, 5.9, 0.7)], 0.052)
+  limb([p(2.92, 5.0, 0), p(3.4, 5.5, -0.25), p(3.75, 6.1, -0.5), p(3.95, 6.9, -0.6)], 0.045)
+  limb([p(5.2, 4.8, 0), p(5.6, 5.3, 0.2), p(6.0, 5.9, 0.4), p(6.2, 6.6, 0.5)], 0.045)
+  const shape = finish()
+  const tone = shape.getAttribute('color')
+  for (let i = 0; i < tone.count; i++)
+    tone.setXYZ(i, 0.18 * tone.getX(i), 0.165 * tone.getY(i), 0.145 * tone.getZ(i))
+  const trunk = new T.InstancedMesh(shape, bark, 1)
+  trunk.name = 'Forked tree on the terrace of the club'
+  trunk.setMatrixAt(0, new T.Matrix4().makeRotationY((-bearing * Math.PI) / 180).setPosition(X, 0, Z))
   trunk.castShadow = trunk.receiveShadow = true
   trunk.renderOrder = 1
   trunk.userData.customFinish = true

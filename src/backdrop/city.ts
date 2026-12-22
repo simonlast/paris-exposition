@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
@@ -99,6 +100,13 @@ const streets = `
   if(garden>0.) {
     float damp=clamp(under*(.75+.7*noise2(other*.33))+.55*smoothstep(.12,.45,plate.g),0.,1.);
     vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
+    // The walks of the architects' club had fresh pale gravel, raked even (A45607S). They run
+    // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
+${walks('vGround')}
+    float raked=clubWalk;
+    damp*=1.-raked;
+    gravel=mix(gravel,vec3(.5,.455,.385)*(.92+.16*patches),raked);
+    soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.

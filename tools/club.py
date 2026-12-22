@@ -1,0 +1,190 @@
+"""Surfaces of the architects' club, read from A45586 and A45609.
+
+    python3 tools/club.py surfaces PLATES OUT   palms and the two mosaics
+    python3 tools/club.py window PLATES OUT     Gruber's window, from A47655S and A47656S
+    python3 tools/club.py walks - public/city   the walks of plan VI, cut out of the lawns of
+                                                ground.webp. Run after tools/parisCity.py.
+
+PLATES holds the museum's 2000 px scans. The palms are drawn again from the lines of one
+column in A45586. The mosaics are laid afresh stone by stone, with the sizes, gaps and shares of
+colour counted on the plates, since a niche is lit too unevenly to be copied as it is."""
+
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+rng = np.random.default_rng(1925)
+
+
+def noise(h, w, cells):
+    small = rng.random((cells, max(1, cells * w // h))).astype("f4")
+    tiled = np.tile(small, (3, 3))
+    big = cv2.resize(tiled, (3 * w, 3 * h), interpolation=cv2.INTER_CUBIC)
+    return big[h : 2 * h, w : 2 * w]
+
+
+def palms(out):
+    """One repeat is 62 by 54 cm and holds two columns, half a step apart."""
+    w, h = 1024, 892
+    per = w / 0.62
+    depth = np.zeros((h, w), "f4")
+    y, x = np.mgrid[0:h, 0:w].astype("f4") / per
+    # Metres from the plate: the apex, both radii, and the angles of each leaf.
+    for cx, top in ((0.155, 0.06), (0.465, 0.33)):
+        for sx in (-0.62, 0, 0.62):
+            for sy in (-0.54, 0, 0.54):
+                dx, dy = x - cx - sx, (top + sy + 0.475) - y
+                r, a = np.hypot(dx, dy), np.degrees(np.arctan2(dx, dy))
+                for near, far, side in ((5.5, 31, 1), (-36, -8, -1)):
+                    inside = np.clip(np.minimum(a - near, far - a) / 0.5, 0, 1)
+                    fade = np.clip((far - a if side > 0 else a - near) / 11, 0, 1) ** 0.7
+                    edge = 0.478 - 0.05 * np.abs(a / 34) ** 1.6
+                    inner = edge - 0.122
+                    wide = np.clip((19.5 - np.abs(a)) / 1.2, 0, 1)
+                    first = np.clip((edge - r) / 0.002, 0, 1) * np.clip((r - 0.12) / 0.36, 0, 1) ** 1.6
+                    second = np.clip((inner - r) / 0.002, 0, 1) * np.clip((r - 0.1) / 0.25, 0, 1) ** 1.6
+                    d = inside * (0.013 * first * (0.35 + 0.65 * fade) + 0.012 * second * wide)
+                    depth = np.maximum(depth, d)
+    rough = noise(h, w, 150) * 0.5 + noise(h, w, 60) * 0.3 + noise(h, w, 290) * 0.4
+    z = -cv2.GaussianBlur(depth, (0, 0), 1.6) + 0.0011 * rough
+    # Lit from the round opening above. A step throws a soft shade on what lies under it.
+    gy = (np.roll(z, -2, 0) - np.roll(z, 2, 0)) * per / 4
+    gx = (np.roll(z, -2, 1) - np.roll(z, 2, 1)) * per / 4
+    up = (0.72 + 0.6 * gy + 0.12 * gx) / np.sqrt(1 + gx**2 + gy**2)
+    shade = np.zeros_like(z)
+    for k in range(1, 26):
+        shade = np.maximum(shade, (np.roll(z, k, 0) - z) - 0.9 * k / per)
+    tone = np.clip(up / 0.72, 0.45, 1.25) * (1 - 0.5 * np.clip(shade / 0.007, 0, 1))
+    tone *= 0.97 + 0.06 * (noise(h, w, 9) - 0.5) + 0.05 * (noise(h, w, 40) - 0.5)
+    rgb = np.array([0.655, 0.635, 0.6]) * tone[..., None]
+    save(out / "club-palms.webp", rgb, 86)
+
+
+def shares(plates):
+    """Colours of single stones, evened by the white jamb beside them."""
+    a = cv2.imread(str(plates / "A45586.jpg")).astype("f4") / 255
+    white = np.median(a[1030:1330, 1090:1140].reshape(-1, 3), 0)
+    stones = a[1360:1720:9, 1075:1165:9].reshape(-1, 3) / white * 0.86
+    wall = a[840:1120:8, 1190:1440:8].reshape(-1, 3) / white * 0.86
+    return stones[:, ::-1], wall[:, ::-1]
+
+
+def laid(tones, w, n, gap, wander, gold, dim=1.0):
+    """Stones on a grid of n by n that has been pushed about, in a joint of grey mortar."""
+    y, x = np.mgrid[0:w, 0:w].astype("f4") * n / w
+    bx = (noise(w, w, n // 2) - 0.5) * wander
+    by = (noise(w, w, n // 2) - 0.5) * wander
+    x, y = x + bx, y + by
+    j = np.floor(y)
+    x = x + 0.5 * rng.random(n * 3)[(j.astype(int)) % n] * (1 if wander > 0.5 else 0.16)
+    i = np.floor(x)
+    u, v = x - i, y - j
+    pick = rng.integers(0, len(tones), (n, n))
+    lot = tones[pick] * (0.86 + 0.28 * rng.random((n, n, 1)))
+    # Stones of the plate are softened by its grain, so their spread is opened a little.
+    lot = np.clip(tones.mean(0) + (lot - tones.mean(0)) * 1.25, 0.03, 0.95) * dim
+    lot[rng.random((n, n)) < gold] = (0.62, 0.52, 0.27)
+    lean = 1 + 0.16 * (rng.random((n, n)) - 0.5)
+    ii, jj = i.astype(int) % n, j.astype(int) % n
+    edge = np.minimum.reduce([u, 1 - u, v, 1 - v])
+    joint = np.clip((edge - gap) / 0.05, 0, 1)[..., None]
+    face = lot[jj, ii] * lean[jj, ii][..., None] * (1 + 0.1 * (0.5 - v))[..., None]
+    mortar = np.array([0.42, 0.41, 0.4]) * dim * (0.8 + 0.3 * noise(w, w, 200))[..., None]
+    return face * joint + mortar * (1 - joint)
+
+
+def save(path, rgb, quality=88):
+    img = (np.clip(rgb, 0, 1)[..., ::-1] * 255 + 0.5).astype("u1")
+    cv2.imwrite(str(path), img, [cv2.IMWRITE_WEBP_QUALITY, quality])
+    print(path, img.shape, path.stat().st_size // 1024, "KB", (rgb.mean((0, 1)) * 255).round())
+
+
+def surfaces(plates, out):
+    palms(out)
+    stones, wall = shares(plates)
+    # The fountain is laid in rows of 2 cm squares, the niches in smaller broken pieces.
+    save(out / "club-fountain.webp", laid(stones, 1024, 32, 0.05, 0.24, 0.012))
+    save(out / "club-niche.webp", laid(wall, 1024, 40, 0.09, 0.95, 0.03))
+
+
+# Corners of the lit glass on the two plates, clockwise from the top left. The heads of the
+# side lights are cut off at a slant, so the top corners are where the lines would meet.
+CORNERS = {
+    "A47655S": [[74, 124], [511, 124], [512, 638], [76, 640]],
+    "A47656S": [[73, 124], [511, 124], [511, 638], [75, 640]],
+}
+
+
+def window(plates, out):
+    w, h = 1230, 1440
+    views = []
+    for name, corners in CORNERS.items():
+        plate = cv2.imread(str(plates / (name + ".jpg")))
+        k = w / (corners[1][0] - corners[0][0])
+        big = cv2.resize(plate, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        m = cv2.getPerspectiveTransform(np.float32(corners) * k, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
+        views.append(cv2.warpPerspective(big, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE))
+    # Line the second plate up on the first in tiles, so that both keep their leads.
+    gray = [cv2.GaussianBlur(cv2.cvtColor(v, cv2.COLOR_BGR2GRAY), (0, 0), 2) for v in views]
+    flow = cv2.calcOpticalFlowFarneback(gray[0], gray[1], None, 0.5, 5, 61, 5, 7, 1.5, 0)
+    flow = cv2.GaussianBlur(flow, (0, 0), 25)
+    y, x = np.mgrid[0:h, 0:w].astype("f4")
+    second = cv2.remap(views[1], x + flow[..., 0], y + flow[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    a, b = [(v.astype("f4") / 255) ** 2.2 for v in (views[0], second)]
+    # The second plate is a little weaker in red. Match it to the first before the two are averaged.
+    b *= np.median(a[a.mean(2) > 0.2], 0) / np.median(b[a.mean(2) > 0.2], 0)
+    both = 0.55 * a + 0.45 * b
+    # Trees and the wall kept daylight from the top and the sides. Raise those parts, but only
+    # as far as the clear glass beside them.
+    light = both.max(2)
+    small = cv2.resize(light, (w // 8, h // 8), interpolation=cv2.INTER_AREA)
+    local = cv2.GaussianBlur(cv2.dilate(small, np.ones((15, 15))), (0, 0), 16)
+    local = cv2.resize(local, (w, h), interpolation=cv2.INTER_CUBIC)
+    gain = np.clip(0.62 / np.maximum(local, 0.05), 0.9, 2.6)[..., None] ** 0.7
+    both = both * gain
+    # The radiator hides the foot of the glass, behind its copy in the model. Carry the bars down.
+    foot = int(h * (592 - 124) / 516)
+    l, r = int(w * 88 / 437), int(w * 350 / 437)
+    strip = both[2 * foot - h : foot, l:r][::-1]
+    blend = np.clip((np.arange(h - foot) / 14.0), 0, 1)[:, None, None]
+    both[foot:, l:r] = both[foot:, l:r] * (1 - blend) + strip[: h - foot] * blend
+    img = np.clip(both, 0, 1) ** (1 / 2.2)
+    img = cv2.bilateralFilter(img.astype("f4"), 7, 0.05, 3)
+    save(out / "club-gruber.webp", img[..., ::-1], 90)
+
+
+def walks(_, out):
+    """Today's lawn covers the ground of the club. Its terrace, court and walks were gravel."""
+    from PIL import Image, ImageDraw
+
+    path = out / "ground.webp"
+    im = Image.open(path).convert("RGB")
+    scale, k = im.size[0] / 3900, 8
+    a = np.radians(-68.5)
+
+    def spot(x, z):
+        X = 135.98 + x * np.cos(a) - z * np.sin(a)
+        Z = -211.7 + x * np.sin(a) + z * np.cos(a)
+        return ((X + 1950) * scale - 1600) * k, ((Z + 1650) * scale - 1080) * k
+
+    mask = Image.new("L", (160 * k, 160 * k))
+    draw = ImageDraw.Draw(mask)
+    fields = [
+        [(-24, -16), (-2, -16), (3, -10), (14, 2), (24, 4), (28, 18), (28, 27), (-14, 27), (-14, 19), (-30, 19), (-31, 4)],
+        [(-8.2, 26), (-4.3, 26), (-4.3, 49), (-8.2, 49)],
+        [(4.3, 26), (8.2, 26), (8.2, 49), (4.3, 49)],
+    ]
+    for f in fields:
+        draw.polygon([spot(*q) for q in f], fill=255)
+    mask = np.asarray(mask.resize((160, 160), Image.BOX), "f4") / 255
+    page = np.asarray(im).copy()
+    part = page[1080:1240, 1600:1760, 1]
+    page[1080:1240, 1600:1760, 1] = np.rint(part * (1 - mask)).astype("u1")
+    Image.fromarray(page).save(path, quality=90, method=6)
+
+
+if __name__ == "__main__":
+    step, plates, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    {"surfaces": surfaces, "window": window, "walks": walks}[step](plates, out)

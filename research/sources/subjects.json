@@ -169,7 +169,22 @@
  "glass-peche": {
   "name": "La Pêche · Gruber",
   "kind": "glass",
-  "place": "1"
+  "place": "53"
+ },
+ "glass-assomption": {
+  "name": "L'Assomption · Gruber",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-mer": {
+  "name": "La Mer · Fargue and Bastard",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-titania": {
+  "name": "Titania · Tournel",
+  "kind": "glass",
+  "place": "53"
  },
  "mosaic-classe-7": {
   "name": "Mosaics of Class VII",
@@ -526,5 +541,19 @@
   "kind": "fence",
   "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
   "guessed": "The frames away from those two views."
+ },
+ "97": {
+  "documented": "The front, terrace and left porch follow two colour photographs with solved cameras. Plan VI and La Construction moderne give the plan, the rear and the hall.",
+  "guessed": "The colours of the hall, the roofs, and the right porch, which mirrors the left. Sarrabezolles' gilded Minerva is still missing from its plinth."
+ },
+ "relief-club": {
+  "name": "Panels over the doors · Silvestre",
+  "kind": "relief",
+  "place": "97"
+ },
+ "glass-gruber-club": {
+  "name": "Window of the salon · Gruber",
+  "kind": "glass",
+  "place": "97"
  }
 }
