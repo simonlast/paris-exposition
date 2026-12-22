@@ -236,7 +236,10 @@
   },
   "club-flora": {
     "shape": "6ec71c9f5e1ebc59",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "14: flower tops fade into the band above",
+    "date": "2026-12-22"
   },
   "colonial-gable": {
     "shape": "6df0522197bbcef4",
@@ -261,6 +264,13 @@
     "worst": "6: a melted lump without head or paws",
     "date": "2026-12-22",
     "before": "6bc994e85f749f93"
+  },
+  "court-builder": {
+    "shape": "865a239e90af3ee8",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: specks on the right rim",
+    "date": "2026-12-22"
   },
   "court-elephant": {
     "shape": "71c5764ad7ac37b9",
