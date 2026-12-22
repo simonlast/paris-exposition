@@ -35,7 +35,10 @@ export const gallery = {
 }
 export const level = gallery.count * gallery.rise
 // The planted terrace south of the second pavilion. A45499S.
-export const terrace = { x: 45.32, east: 51, z: 196.62, south: 201.5, high: 0.828 }
+// It is the northern bank of La Maîtrise's terrace. Only the jar by the
+// window and the row of flowers behind the turf belong to this plot.
+export const terrace = { x: 44.92, east: 51, z: 196.62, south: 200.95, high: 0.8 }
+export const jar = { x: 44.62, z: 197.4 }
 export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < 38 || x > 56 || z < 143 || z > 203) return false
   for (const bow of bows) {

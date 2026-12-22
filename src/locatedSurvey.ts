@@ -11,7 +11,7 @@ export const survey: (Match & { scope: string })[] = [
     stop: 3,
     ref: '40',
     x: 3.8534,
-    z: 227.5892,
+    z: 224.6992,
     y: 1.62,
     eye: 1.4181,
     yaw: 92.2171,
