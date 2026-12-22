@@ -576,8 +576,11 @@ export function trellisRun(
       )
 }
 export function lambertStand(garden: Garden) {
-  for (const { a, b, blooms } of trellis)
+  for (const { a, b, blooms } of trellis) {
+    // In the west no fence turns the corner: CNAM-II-74 looks across it.
+    if (garden.side < 0 && b[0] > 29.3 && b[1] < -24.5) continue
     trellisRun(a, b, blooms, turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03)
+  }
   relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const { u, v, y, r } of pots)
     relief('lambert-pot', pot, u, y - potHeight * 0.86, v, r / 0.88, potHeight, r / 0.88, 0xe4dfd2)

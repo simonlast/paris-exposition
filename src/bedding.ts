@@ -93,38 +93,58 @@ function shrub(w: Weave, h: Habit) {
       const b = i * 2.39996 + k * 1.7 + w.jit(0.6)
       const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.25 - 0.8 * t) + 0.05
       const dir = V(Math.cos(b), upright * (0.55 + 0.7 * w.rnd()), Math.sin(b)).addScaledVector(d, 0.5)
-      const twig = shoot(w, p, dir, reach, 3, 0.18, sag * (1.5 - t))
+      // It arches over, and turns a little at every joint.
+      const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
+      const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
+      twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
       if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      // A whole shoot is young or old, and its last leaf ends it.
+      const young = w.rnd()
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
-        const s = (j + w.rnd()) / leaves
+        // Leaves stand by turns left and right of the shoot, all in one layer
+        // that faces the light and hangs a little. The foot of the shoot, in
+        // the dark, has lost most of its own.
+        const end = j === leaves - 1
+        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.35)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
-        const e = j * 2.4 + i
-        const out = V(Math.cos(e), 0.35 + w.jit(0.6), Math.sin(e)).normalize()
-        const point = at.d.clone().multiplyScalar(0.75).add(out).normalize()
-        const face = V(w.jit(0.8) + 0.4 * Math.cos(b), 1, w.jit(0.8) + 0.4 * Math.sin(b)).normalize()
+        const hand = j % 2 ? 1 : -1
+        const point = at.d
+          .clone()
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.25))
+          .addScaledVector(flat, end ? 0 : hand)
+          .add(V(w.jit(0.3), -0.28 + w.jit(0.35), w.jit(0.3)))
+          .normalize()
+        const face = V(w.jit(0.45) + 0.45 * Math.cos(b), 1, w.jit(0.45) + 0.45 * Math.sin(b)).normalize()
         const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
         const access =
           0.13 +
           0.87 *
             smooth((0.62 * at.p.y) / height + 0.45 * rim * (0.6 + 0.4 * depth) - 0.16 * depth + 0.12 * s)
         const old = w.rnd()
-        let c = mix(h.dark, h.fresh, old * old * 0.8 + 0.2 * s)
-        if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.35 + w.jit(0.3)))
-        const size = 0.75 + 0.5 * w.rnd()
+        let c = mix(h.dark, h.fresh, 0.55 * young * young + 0.25 * old * old + 0.2 * s)
+        if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
+        const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4)
         w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
       }
       if (h.bloom && w.rnd() < h.bloom) {
         const end = twig[twig.length - 1]
-        for (let f = 0; f < 3 && w.keep(); f++)
+        for (let f = 0; f < 3 && w.keep(); f++) {
+          const at = end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03)))
+          const face = V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize()
+          // A closer flower draws more numbers, which must not move the leaves.
+          const { rnd } = w
+          w.rnd = random(977 * k + 31 * i + f)
           w.floret(
-            end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
-            V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
+            at,
+            face,
             h.flower ?? 0.021,
             [0.9, 0.9, 0.9],
             0.95,
             0.8,
           )
+          w.rnd = rnd
+        }
       }
     }
   }
@@ -688,8 +708,8 @@ const olive: Habit = {
   leaves: 21,
   length: 0.088,
   width: 0.034,
-  dark: [0.11, 0.135, 0.07],
-  fresh: [0.3, 0.33, 0.19],
+  dark: [0.045, 0.078, 0.027],
+  fresh: [0.12, 0.175, 0.05],
   bare: 0.1,
   upright: 0.8,
   depth: 0.45,
@@ -741,7 +761,7 @@ const species = {
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
   yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
-  olive: { grow: (w: Weave) => shrub(w, olive), near: 13, whole: 9, coarse: 3.4, forms: 2 },
+  olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
   bronze: {
     grow: (w: Weave) =>
@@ -750,11 +770,11 @@ const species = {
         height: 3.9,
         length: 0.09,
         width: 0.037,
-        dark: [0.095, 0.11, 0.055],
-        fresh: [0.24, 0.24, 0.12],
-        tip: [0.24, 0.17, 0.1],
+        dark: [0.042, 0.07, 0.024],
+        fresh: [0.125, 0.16, 0.05],
+        tip: [0.17, 0.115, 0.05],
       }),
-    near: 13,
+    reach: 4.6, near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -771,11 +791,11 @@ const species = {
         length: 0.1,
         width: 0.036,
         dark: [0.03, 0.055, 0.024],
-        fresh: [0.11, 0.155, 0.06],
+        fresh: [0.085, 0.135, 0.04],
         bare: 0.08,
         upright: 0.85,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
@@ -792,12 +812,12 @@ const species = {
         length: 0.052,
         width: 0.022,
         dark: [0.05, 0.075, 0.034],
-        fresh: [0.19, 0.225, 0.11],
+        fresh: [0.12, 0.17, 0.055],
         tip: [0.21, 0.19, 0.1],
         bare: 0.06,
         upright: 0.85,
       }),
-    near: 13,
+    reach: 4.6, near: 13,
     whole: 9,
     coarse: 3.2,
     forms: 3,
@@ -836,13 +856,13 @@ const species = {
         leaves: 17,
         length: 0.036,
         width: 0.021,
-        dark: [0.1, 0.13, 0.06],
-        fresh: [0.31, 0.355, 0.17],
+        dark: [0.065, 0.1, 0.032],
+        fresh: [0.17, 0.225, 0.075],
         bare: 0.03,
         upright: 0.5,
         sag: 0.04,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -859,11 +879,11 @@ const species = {
         length: 0.058,
         width: 0.026,
         dark: [0.06, 0.09, 0.03],
-        fresh: [0.2, 0.25, 0.08],
+        fresh: [0.135, 0.19, 0.05],
         tip: [0.24, 0.25, 0.1],
         bloom: 0.14,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
@@ -929,7 +949,7 @@ const species = {
         length: 0.052,
         width: 0.032,
         dark: [0.045, 0.075, 0.03],
-        fresh: [0.17, 0.22, 0.09],
+        fresh: [0.11, 0.165, 0.055],
         tip: [0.2, 0.17, 0.08],
         bare: 0.15,
         sag: 0.09,
@@ -937,7 +957,7 @@ const species = {
         bloom: 0.3,
         flower: 0.036,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 3,
@@ -1292,6 +1312,11 @@ varying vec3 vTone; varying vec4 vPlant;
 float line(float d, float wide, float aa){
   return (1.-smoothstep(wide,wide+aa,d))*min(1.,2.*wide/aa);
 }
+float speck(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float grain(vec2 p){
+  vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
+  return mix(mix(speck(i),speck(i+vec2(1,0)),f.x),mix(speck(i+vec2(0,1)),speck(i+1.),f.x),f.y);
+}
 vec4 leafVeins(vec2 p, bool fan){
   float aa=max(length(dFdx(p)),length(dFdy(p)))+1e-4;
   float seen=1.-smoothstep(.04,.13,aa);
@@ -1310,13 +1335,32 @@ vec4 leafVeins(vec2 p, bool fan){
     tone=sin(23.*p.x+4.*sin(9.*p.y))*sin(19.*p.y+3.*sin(11.*p.x));
   } else {
     float across=abs(p.x);
-    vein=line(across,.05*(1.1-.5*p.y),2.*aa);
-    float slant=abs(fract(3.2*p.y-1.5*across+.15*step(0.,p.x))-.5)*.31;
-    vein=max(vein,.6*line(slant,.012,aa));
+    // A crisp midrib that thins out, side veins that curve up to the rim, and
+    // a net of small ones that shows only at arm's length.
+    vein=line(across,.026*(1.15-.8*p.y),aa);
+    float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x))-.5)*.31;
+    vein=max(vein,.4*line(slant,.0055*(1.3-across),aa));
+    float net=abs(grain(p*vec2(7.,11.))-.5);
+    vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
-    tone=sin(9.*p.x+5.*p.y)*sin(17.*p.y);
+    tone=2.4*grain(p*vec2(1.7,2.6)+3.)-1.2;
   }
-  return vec4(vein*seen,seen,tone*seen,puff*seen);
+  // Relief finer than a few pixels would break up into blocks.
+  return vec4(vein*seen,seen,tone*seen,puff*seen*(fan ? 1. : 1.-smoothstep(.008,.03,aa)));
+}
+// Bark of a shrub: long shallow cracks, blotches of grey and a few pale pores.
+// x is its tone, y how clearly it is seen and z its height.
+vec3 barkOf(vec2 p){
+  float up=(-p.y-.1)*5.555, round=abs(p.x);
+  float seen=1.-smoothstep(.002,.012,length(vec2(dFdx(up),dFdy(up))));
+  seen*=1.-smoothstep(.05,.16,fwidth(round));
+  if(seen<=0.) return vec3(1.,0.,0.);
+  float crack=grain(vec2(9.*round+1.5*grain(vec2(4.*round,14.*up)),22.*up));
+  float fine=grain(vec2(26.*round,120.*up));
+  float blotch=grain(vec2(2.5*round,11.*up));
+  float pore=smoothstep(.8,.9,grain(vec2(24.*round,260.*up)))*smoothstep(.45,.7,grain(vec2(3.*round,40.*up)));
+  float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.35*pore;
+  return vec3(mix(1.,tone,seen),seen,seen*(1.-smoothstep(.0006,.0025,length(vec2(dFdx(up),dFdy(up)))))*(smoothstep(.2,.5,crack)+.3*fine));
 }
 `
 // Mown grass is never level. Tufts a hand across stand above thin, dark
@@ -1539,9 +1583,13 @@ function beddingMaterial(clock: { value: number }) {
               if(abs(vPlant.y-1.)<.5) tissue*=1.-.36*smoothstep(.36,.52,ring)*(1.-smoothstep(.6,.78,ring));
               tissue*=.9+.17*r;
             }
-            tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x);
+            tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x*(vPlant.y>.5 ? 1. : 1.15));
             // Tissue between the veins is uneven in age and wax.
-            tissue*=1.+.1*net.z;
+            tissue*=1.+(vPlant.y>.5 ? .1 : .16)*net.z;
+          } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
+            vec3 bark=barkOf(vPlant.zw);
+            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.25,1.2,1.1),.35*bark.y)*1.15*bark.x;
+            net.yw=bark.yz;
           } else if(petal>.5){
             // Fine lines run out from the claw, where the colour is deepest.
             float along=.5+.5*vPlant.w, line=vPlant.z*(1.3+along)*9.;
@@ -1549,23 +1597,29 @@ function beddingMaterial(clock: { value: number }) {
             tissue*=(1.-.13*seen*(.5+.5*cos(6.283*line)))*mix(.7,1.05,smoothstep(0.,.55,along));
           }
           // Undersides are paler and duller.
-          if(!gl_FrontFacing) tissue=mix(tissue,tissue*vec3(1.2,1.15,1.35)+.012,blade);
+          if(!gl_FrontFacing) tissue=mix(tissue,vPlant.y>.5 ? tissue*vec3(1.2,1.15,1.35)+.012 : tissue*vec3(1.1,1.1,1.2)+.006,blade);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
+        // Simple leaves have a waxy upper face, duller where it has weathered.
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.4+.09*net.z+.12*net.x;`,
+        )
         // Blades and stalks are too thin to have a dark side.
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           if(abs(vPlant.y-3.)>.5 && abs(vPlant.y-3.)<1.5) normal*=faceDirection;
-          if(blade>.5 && net.y>.001){
-            // The blade puffs up between sunken veins.
+          if(net.y>.001){
+            // The blade puffs up between sunken veins, and bark is cracked.
             vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
             vec3 r1=cross(dy,normal), r2=cross(normal,dx);
             float det=dot(dx,r1);
             // A small leaf puffs up less than a large one.
             float leaf=length(dx)/max(length(dFdx(vPlant.zw)),1e-5);
-            float scale=min(.0022,.05*leaf)*net.y;
+            float scale=(vPlant.y>.5 ? min(.0022,.05*leaf) : blade>.5 ? .0005 : .0008)*net.y;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1578,7 +1632,7 @@ function beddingMaterial(clock: { value: number }) {
             float beam=mix(.12,1.,smoothstep(.1,.62,open));
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-            vec3 passing=mix(diffuseColor.rgb*vec3(1.08,1.2,.6),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
@@ -1586,7 +1640,6 @@ function beddingMaterial(clock: { value: number }) {
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.36,1.2,.96),turf);
           reflectedLight.indirectSpecular*=mix(sky*sky*.5,.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
@@ -1594,7 +1647,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.35,1.5,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(mix(.3,1.,open*open)),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.8,1.66,1.3)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1625,10 +1678,13 @@ type Level = { name: string; coarse: number; fine?: boolean; until: number; from
 const ladder = (kind: Species): Level[] => {
   const steady = habit(kind)
   if (steady) {
+    // Within `reach` of the stem every leaf in the light has its full outline.
+    const own: { near: number; reach?: number } = species[kind]
     const { whole, fall } = steady
     const second = Math.round(3.2 * whole) / 2
     const level = (name: string, from: number, until: number) => ({ name, from, until, coarse: Math.max(1, (from / whole) ** fall) })
     return [
+      ...(own.reach ? [{ ...level(' · fine', whole, own.reach), fine: true }] : []),
       level('', whole, second),
       level(' · middle', second, Infinity),
       level(' · distant', close, Infinity),
