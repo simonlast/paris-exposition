@@ -11,12 +11,14 @@ export type Finish =
   | 'plaster'
   | 'roughcast'
   | 'mud'
+  | 'stucco'
   | 'stone'
   | 'wood'
   | 'oak'
   | 'weave'
   | 'drugget'
   | 'tile'
+  | 'glaze'
   | 'metal'
   | 'zinc'
   | 'glass'
@@ -24,6 +26,7 @@ export type Finish =
   | 'leaf'
   | 'pane'
   | 'cloth'
+  | 'brick'
 type Part = {
   count: number
   room: number

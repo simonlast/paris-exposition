@@ -150,6 +150,16 @@ function exposure(id: string): {
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
       return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+    // The Dutch front looks west. On 18 June the sun has just come round to it.
+    case 'A45545':
+    case 'A45546':
+      return { sun: paris(169, 14.3), haze: 0.5, strength: 3, sky: 0.9, environment: 0.75 }
+    // 1 July near noon. The path is bright, the piers and the whole box lie in shade.
+    case 'A45631S':
+      return { sun: paris(182, 13.1), haze: 0.3, strength: 4.2, sky: 0.65, environment: 0.5 }
+    // Its back, under an even sky.
+    case 'A45414S':
+      return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
@@ -266,6 +276,16 @@ function exposure(id: string): {
     case 'CNAM-II-94':
     case 'A45540S':
       return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
+    // Bright haze from the south-west on the front and the side door.
+    case 'RP-F-2012-96-156':
+    case 'A45542S':
+      return { sun: paris(169, 14.6), haze: 0.95, strength: 0.95, sky: 2.5, environment: 2.3 }
+    case 'CNAM-II-75':
+    case 'A45634S':
+      return { sun: paris(172, 15.2), haze: 0.55, strength: 2.9, sky: 1.05, environment: 1.0 }
+    // Morning sun rakes the garden side from the south-east.
+    case 'A45645S':
+      return { sun: paris(172, 10.2), haze: 0.4, strength: 3.4, sky: 0.95, environment: 0.85 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -280,8 +300,16 @@ function exposure(id: string): {
       return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The left reveals of the shop windows are lit and the wall towards the
+    // avenue is in shade, so the sun stands a little east of south.
+    // The flower tubs throw short shadows due west, one and a half times as
+    // long as the tubs are high.
+    case 'A45591S':
+      return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    case 'A45499S':
+      return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
-      return { sun: paris(173, 11), haze: 0.88, strength: 2.2, sky: 0.86, environment: 0.7 }
+      return { sun: paris(173, 11.2), haze: 0.1, strength: 3.2, sky: 0.8, environment: 0.7 }
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
@@ -292,6 +320,11 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The hood's shadow gives the same sun in both plates: 124 degrees round and
+    // 28 up, a morning late in September.
+    case 'A47983':
+    case 'A47965S':
+      return { sun: paris(265, 8.8), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     // The two avenue plates are so exposed that sunlit and shaded plaster are
@@ -315,6 +348,18 @@ function exposure(id: string): {
     // the west walk to about the foot of the paintings.
     case 'A46172S':
       return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
+    // Inside the hall most light comes off sunlit floors and walls. A strong sky
+    // mirrored in the black oak turned it grey.
+    case 'A73293':
+    case 'A45684S':
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.7,
+        strength: 2.6,
+        sky: 0.95,
+        environment: 0.55,
+        bounce: 1.8,
+      }
     // The painted walls under a covered sky. No plate shows a cast shadow.
     case 'A47127S':
     case 'A47131S':
@@ -325,8 +370,6 @@ function exposure(id: string): {
     case 'A47172':
     case 'A47125S':
     case 'A73775XS':
-    case 'A73293':
-    case 'A45684S':
     case 'GARVEST-1925':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),

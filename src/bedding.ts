@@ -776,6 +776,8 @@ const species = {
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
   feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  // The same tufts in cream and grey-green. A47965S, A47983.
+  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
@@ -1110,11 +1112,12 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'edged', 'edgedLeaf', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
   'feather',
+  'creamleaf',
   'broadleaf',
   'begonia',
   'box',
@@ -1695,6 +1698,8 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
+          // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
+          reflectedLight.directDiffuse*=mix(1.,.72,turf);
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
         )
@@ -1703,7 +1708,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.8,1.66,1.3)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1793,9 +1798,12 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
     ladder(kind).map((level) => ({ kind, form, level })),
   ).flat(),
 )
-export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
-export const keepPlants = (grown: T.BufferGeometry[]) =>
-  nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+// Every plant grows by itself, so several workers can share them. Dealt out in
+// turn, because the levels of one plant differ most in how long they take.
+const dealt = (share: number, of: number) => nursery.filter((_, i) => i % of === share)
+export const raisePlants = (share = 0, of = 1) => dealt(share, of).map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1) =>
+  dealt(share, of).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
 // Plants of one plot that a visitor can see singly. Each takes the detail its

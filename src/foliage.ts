@@ -322,6 +322,7 @@ export function grove(
     material: T.MeshStandardMaterial,
     trunk: T.MeshStandardMaterial,
     clock: { value: number },
+    bole: T.MeshStandardMaterial,
   ) => void,
 ) {
   const clock = { value: 0 }
@@ -330,7 +331,8 @@ export function grove(
   material.normalMap = slopes
   trunk.normalMap = bark
   trunk.defines = { ...trunk.defines, LOWER: 1 }
-  decorate?.(scene, material, trunk, clock)
+  const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
+  decorate?.(scene, material, trunk, clock, bole)
 
   // The sky and geometry tools plant no grown trees.
   if (grown.length) treeFeet(scene, trees, dug)
@@ -347,7 +349,7 @@ export function grove(
     scene,
     grown,
     grown.map((_, form) => trees.concat(topiary).filter((t) => treeForm(t) === form)),
-    barkMaterial(plants.bark, plants.barkSlopes, clock),
+    bole,
     clock,
     matrixOf,
   )

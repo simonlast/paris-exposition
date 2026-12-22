@@ -53,6 +53,8 @@ float dapple(vec3 view, vec3 sun, float open){
 `
 const plantBegin = `
   vec3 transformed=bent(position);
+  // A crown set on a stem of its own has no roots: its foot closes inside the stem.
+  if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
   vLeaf=leaf;
   // Its own place on the tree, and which tree.
   vBark=vec4(position+habit*vec3(37.,0.,23.),habit);

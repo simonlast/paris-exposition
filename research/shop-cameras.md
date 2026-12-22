@@ -12,7 +12,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | CNAM-XI-23    | Fourrures MAX            |     39 |                            0.1 | 1.7 pixels at 1,332 wide, on both fronts of the rebuilt shop                 |
 | CNAM-XI-26    | L’Acropole               |      9 |                            0.8 | Moved with the shop to plot 23. Bronze posts are simplified                  |
 | CNAM-XI-30    | René Herbst              |     10 |                            1.9 | Refitted with plate 37 on the rebuilt porch. The old error no longer applies |
-| CNAM-Jourdain | Francis Jourdain         |     10 |                            0.7 | Iron door and top shelf                                                      |
+| CNAM-Jourdain | Francis Jourdain         |     20 |                            0.1 | 2.1 pixels at 1,145 wide, on the rebuilt front                               |
 | CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                                          |
 | 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                                          |
 

@@ -22,6 +22,7 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 
 - Position along the quay is good to about 2 m. The canvas is a copy of two autochromes, made by `tools/voguet.py`.
 - The town's ground from x 150 lies 3 cm above the bank. Setts and rails step up there.
+- The city survey plants trees of today. Look for them in the 1925 roads: three hid the canvas until December 2026.
 - Open: the market stalls to the north, and the back of the canvas, which no photograph shows.
 
 ## Italy (plot 83)
@@ -78,6 +79,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
 
 - Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- The timber porch is measured through the cameras of A47993 and A45689S, both within a few centimetres. Do not lower its ties: the name shows under them.
 - `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
@@ -115,6 +117,14 @@ By Konstantin Melnikov. Code in `src/outer/ussr.ts`, measures in `src/outer/ussr
 - The vertical air photograph sets its place. The slanted one is about 4 m off here and only serves for shapes.
 - Open: the east end repeats the west end. The long outer walls, the rooms and the goods on the racks are inferred.
 
+## The Spanish pavilion (plot 87)
+
+By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in `src/outer/espagnePlan.ts`. [Measurements](../../research/atlas/espagne.md).
+
+- A white house round a patio, with a wing either side of the porch, terraces under beams and four towers. The printed plan is the wrong way round: the side door is to the west.
+- `cityLamp` is the great cast iron lamp of the avenues, measured on the Rijksmuseum print. Use it wherever a photograph shows that kind.
+- The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
+- Open: the stone animals on the lawns, the upper storey, and the hedged garden behind.
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.

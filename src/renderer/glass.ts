@@ -3,6 +3,7 @@ import { reflectedCity } from '../kit.ts'
 import { reflectedGround } from '../ground.ts'
 import { reflectedRow } from './detail.ts'
 import { paneMasks } from './paneMask.ts'
+import { takePanes } from './panes.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
 
@@ -32,19 +33,21 @@ const stepped = 0.6
 const least = 5
 const samples = { ...viewTarget, resolveDepthBuffer: false }
 
-const vertexShader = `varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
   at=(m*vec4(position,1.)).xyz;
   flatN=mat3(m)*normal;
   st=uv;
+  // Silvered glass carries a 1 at each corner. Clear panes leave it out.
+  coat=silver;
   // No two panes hang quite alike.
   own=fract(sin(m[3].x*vec4(12.99,78.23,37.72,9.15)+m[3].z*vec4(39.35,11.14,83.16,51.71)+m[3].y*7.31)*43758.5453);
   gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
 }`
 // What flat and bent panes have in common. `ray` is where the glass looks and
 // `mirrored` what it finds there.
-const varyings = `varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
 const bend = `
   vec3 n=normalize(flatN);
@@ -62,7 +65,7 @@ const pane = `
   mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
   // Both faces of the sheet reflect, and again inside it.
   float face=.043+.957*pow(1.-min(1.,abs(dot(sight,n))),5.);
-  float sheet=2.*face/(1.+face);
+  float sheet=mix(2.*face/(1.+face),.84,coat);
   // A film of dust that shows where light falls on it, thicker at the edges.
   vec2 near=min(st,1.-st);
   float film=texture2D(surface,s*.63).r;
@@ -120,11 +123,18 @@ function describe(mesh: T.InstancedMesh, index: number) {
 }
 
 // Sort every pane of a scene into planes, once it is built. `glass` is the
-// material that shops give their panes.
+// material that shops give their panes. A mesh marked `shopGlass` joins them,
+// whether it holds one pane an instance or many sheets in one shape.
 export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Texture, daylight: T.Color) {
   const sheets: Sheet[] = []
-  for (const mesh of [...scene.children]) {
-    if (!(mesh instanceof T.InstancedMesh) || mesh.material !== glass) continue
+  const taken = scene.children.flatMap((o) =>
+    o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
+  )
+  const loose = new T.InstancedMesh(new T.PlaneGeometry(), glass, taken.length)
+  taken.forEach((place, i) => loose.setMatrixAt(i, place))
+  for (const mesh of [...scene.children, loose]) {
+    if (!(mesh instanceof T.InstancedMesh)) continue
+    if (mesh.material !== glass && !mesh.userData.shopGlass) continue
     for (let i = 0; i < mesh.count; i++) {
       const { facing, pane } = describe(mesh, i)
       const offset = pane.corners[0].dot(facing)

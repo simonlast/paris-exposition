@@ -3,6 +3,7 @@ import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 import { solids as inTheRound, type Draw } from './casePieces.ts'
 import plan from './casesPlan.json' with { type: 'json' }
+import { made } from './workshop/made.ts'
 
 // The display case in a shop that no photograph records. The case is plain and
 // makes no claim. What stands in it is real: pieces of 1919 to 1925, copied by
@@ -1080,12 +1081,24 @@ export const shopCases: Record<string, Display> = {
     mat: 0.08,
     sheets: ['sceaux', 'nymphea', 'encelade'],
   },
-  WSRiver5: { x: 0.2, z: -0.36, height: 1.53, double: true, mat: 0.03, sheets: ['terre'] },
+  WSRiver5: { x: 0, z: -0.36, height: 1.53, double: true, mat: 0.03, sheets: ['terre'] },
   // Silks woven in Lyon in 1919.
   WSStreet4: { x: 0.1, z: -0.5, width: 1.46, height: 1.78, cloths: ['plumage', 'volutes', 'coquilles'] },
 }
 
-const built = new Map<string, ReturnType<typeof buildCase>>()
+type Built = ReturnType<typeof buildCase>
+const built = new Map<string, Built>()
+function readyCase(key: string, spec: Display, light: Light): Built {
+  const { shapes, rest } = made('case ' + key, () => {
+    const { parts, edges, solids } = buildCase(spec, light)
+    return {
+      shapes: parts.map(([, geometry]) => geometry),
+      rest: { finishes: parts.map(([finish]) => finish), edges, solids },
+    }
+  })
+  const { finishes, edges, solids } = rest!
+  return { parts: finishes.map((finish, i) => [finish, shapes[i]]), edges, solids }
+}
 export function displayCase(
   put: Put,
   m: Finishes,
@@ -1095,7 +1108,7 @@ export function displayCase(
   light: Light,
 ) {
   const key = room + JSON.stringify(spec)
-  if (!built.has(key)) built.set(key, buildCase(spec, light))
+  if (!built.has(key)) built.set(key, readyCase(key, spec, light))
   const { parts, edges, solids } = built.get(key)!
   for (const [finish, geometry] of parts)
     put(geometry, m.displayCase[finish], finish === 'body' ? 0xb9b6ad : 0xffffff, 0, 0, 0, 1, 1, 1)

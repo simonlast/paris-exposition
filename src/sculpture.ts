@@ -131,7 +131,7 @@ function weathered(kind: Stuff, maps?: Maps) {
         vec4 b=vec4(castHash(i+vec3(0,0,1)),castHash(i+vec3(1,0,1)),castHash(i+vec3(0,1,1)),castHash(i+vec3(1,1,1)));
         vec4 c=mix(a,b,f.z); vec2 d=mix(c.xy,c.zw,f.y); return mix(d.x,d.y,f.x);
       }
-      float castBloom;
+      float castBloom, castRelief;
       ` +
       shader.fragmentShader
         .replace(
@@ -149,8 +149,15 @@ function weathered(kind: Stuff, maps?: Maps) {
           float mottle=mix(.5,.62*castNoise(askew*21.)+.38*castNoise(askew.zxy*47.+7.),1.-smoothstep(.01,.04,castWidth));
           // Pits and grain of a weathered casting, seen only from close to.
           float grit=mix(.5,castNoise(castSite*330.),1.-smoothstep(.0008,.0026,castWidth));
+          // Glazed pieces keep their smooth coat.
+          float stone=glazeRuns>0.?0.:1.;
+          float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
+          float pores=smoothstep(.83,.95,castNoise(askew.yzx*390.))*(1.-smoothstep(.0008,.0026,castWidth))*stone;
+          // Thin tears that rain has drawn down the sides, broken where the form turns away.
+          float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
+          castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.2*(mottle-.5)+.45*(fine-.5)),0.,1.);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
@@ -161,8 +168,17 @@ function weathered(kind: Stuff, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=.86+.28*mix(grit,fine,.35);
+          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          // Grain and pits catch the sun as real hollows.
+          vec3 castX=dFdx(-vViewPosition), castY=dFdy(-vViewPosition);
+          vec3 castU=cross(castY,normal), castV=cross(normal,castX);
+          float castDet=dot(castX,castU);
+          normal=normalize(abs(castDet)*normal-sign(castDet)*(dFdx(castRelief)*castU+dFdy(castRelief)*castV));`,
         )
         .replace(
           '#include <roughnessmap_fragment>',

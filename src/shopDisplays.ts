@@ -57,7 +57,8 @@ export const displays: Record<string, string> = {
   WNStreet3:
     'A bare room, open to the river behind it, with three plates of the Gazette du bon ton in a table case',
   WNStreet4: 'The photographed GIMEL lettering and curtained door',
-  WNStreet5: 'A bare room below the projecting shade, with two engravings of Paris life in a table case',
+  WNStreet5:
+    'A dark divided front below the projecting shade, and a bare room behind it, with two engravings of Paris life in a table case',
   WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'An empty room, open to the river behind it',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
@@ -66,7 +67,8 @@ export const displays: Record<string, string> = {
   WSEnd4:
     'The Redfern canvas shade above a bare room with two plates of evening dresses in a table case',
   WSRiver1: 'An empty room behind clear glass',
-  WSRiver2: 'An empty room behind clear glass',
+  WSRiver2:
+    'A white front with cut corners and the name René across the glass, and an empty room behind it',
   WSRiver3: 'A divided front with an empty room behind it',
   WSRiver4: 'A pale front, and behind it the backs of three Lyon silks over a rail',
   WSRiver5:

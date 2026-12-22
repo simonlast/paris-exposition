@@ -513,13 +513,16 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
   const r = dice(x, z)
   // No two neighbours are of a kind. A `fine` thicket has small leaves only.
   const mix = fine
-    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    ? ([
+        ['screen', 2.4, 0.9],
+        ['privet', 0.98, 0.56],
+      ] as const)
     : ([
-      ['privet', 0.98, 0.56],
-      ['laurel', 2.35, 0.95],
-      ['privet', 0.98, 0.56],
-      ['olive', 3.7, 1.35],
-    ] as const)
+        ['privet', 0.98, 0.56],
+        ['laurel', 2.35, 0.95],
+        ['privet', 0.98, 0.56],
+        ['olive', 3.7, 1.35],
+      ] as const)
   const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
@@ -556,6 +559,7 @@ export const petals = {
   scarlet: [0xa83426, 0x96271f, 0xb8492f, 0x8f2420],
   mixed: [0xb8372a, 0xe9e2da, 0xc0564a, 0x4c55a0, 0xe0d6d2, 0xa82c2a],
   salmon: [0xd07a58, 0xb9523c, 0xe0a080],
+  white: [0xf4f3ea, 0xe9ecdc, 0xf7f5ef, 0xdfe6cf],
   pale: [0xe9cfe0, 0xf1e6ee, 0xdcb6d0, 0xf4eef0],
 }
 type Flowers = keyof typeof petals
@@ -641,7 +645,7 @@ export function mound(
     })
   }
   // A47102S shows far more leaf than flower.
-  scatter(sprouts, r, flowers === 'pale' ? 0.3 : 0.55)
+  scatter(sprouts, r, flowers === 'pale' || flowers === 'white' ? 0.3 : 0.55)
 }
 // Some plants are always between flushes of flower.
 function scatter(sprouts: Sprout[], r: () => number, share: number) {
@@ -890,12 +894,12 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.44;`,
+        reflectedLight.directDiffuse*=.32;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.8,1.66,1.3)*mix(.78,1.,turfAway);',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.6,1.5,1.2)*mix(.78,1.,turfAway);',
         )
   }
   return material
