@@ -3,10 +3,12 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { court } from './south/gardenSites.ts'
-import { outerClearing, outerTrees } from './outer/plan.ts'
+import { jouetClearing, jouetTrees } from './jouet/plan.ts'
+import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { cone, flowerBed, lawn } from './gardens.ts'
+import { avenueBeds } from './flowerBeds.ts'
+import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
@@ -48,11 +50,12 @@ import {
   lambertPosts,
   clockGrove,
   eastApron,
+  galleryHedges,
   inStation,
   northApron,
   farBank,
   westApron,
-  walkable,
+  clearGround,
 } from './model'
 import { lamp } from './bridge'
 import { mallKerbs } from './ground/layout.ts'
@@ -60,7 +63,8 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
+const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
+const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
   x: number,
@@ -520,12 +524,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
-      const mulhouse = s < 0 && z === 354
-      // Between the kerb, 10 m from the axis on Plumet's plan, and the
-      // gallery fronts. A47957S.
-      bed(11.9 * s, z, 1.5, 19, 'scarlet', !mulhouse)
-      if (mulhouse) continue
-      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
+      // These narrow beds gave way to those in flowerBeds.ts. Keep their draws.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet', false)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
@@ -533,7 +533,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The previous trees stood over the landings. Keep the other
         // planted positions on the same deterministic sequence.
         for (let i = 0; i < 117; i++) rnd()
-      } else if ((s > 0 && upstreamRow[x]) || walkable(x, z)) tree(x, z, 8 + rnd() * 4)
+      } else if ((s > 0 && upstreamRow[x]) || clearGround(x, z)) tree(x, z, 8 + rnd() * 4)
     }
     for (let x = -217; x < 318; x += 9) {
       if (Math.abs(x) < 29) continue
@@ -557,10 +557,27 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   concorde()
   forecourtGarden()
   coursBeds()
+  // Behind the kerbstones of the carriageway in ground/layout.ts.
+  avenueBeds({ west: -10.36, east: 10.66 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
+  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
+  // The groves open towards the avenue with tall loose trees whose limbs show
+  // against the sky (A46334S from the east side, A45560S from the west).
+  const oldElm = (t: Planting): Planting => {
+    // The lane by the wine tower runs under the same small leaves (A45415).
+    if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
+  }
   // The measured rows replace the estimated trees that stood among them.
-  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [
+    ...coursTrees(),
+    ...forecourtTrees(),
+    ...esplanadeTrees().map(oldElm),
+    ...outerTrees,
+    ...jouetTrees,
+  ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
@@ -577,8 +594,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.
+  // The surveyed houses east of the esplanade stand over a few more.
+  const housed = (t: { x: number; z: number }) =>
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
   const spare = (t: { x: number; z: number }) =>
-    !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
+    !housed(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)

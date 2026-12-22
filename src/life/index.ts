@@ -1,10 +1,12 @@
 // Movable period furniture. Everything here is placed from sites.ts, drawn in
 // the shared painted batches of kit.ts, and thinned with distance there.
+import * as T from 'three'
 import { grow } from '../bedding.ts'
 import { bush, globe, sow } from '../gardens.ts'
-import { beam, relief } from '../kit.ts'
-import { groundHeight, maitriseArcade } from '../model.ts'
-import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
+import { beam, placement, relief } from '../kit.ts'
+import { groundHeight } from '../model.ts'
+import { foldedChair, ironChair, slatChair } from './chairs.ts'
+import { cafeTable, parkBench } from './seating.ts'
 import { noticeBoard, signpost } from './signs.ts'
 import {
   benches,
@@ -16,7 +18,6 @@ import {
   signposts,
   standards,
   tables,
-  troughs,
   type SeatKind,
 } from './sites.ts'
 import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
@@ -25,15 +26,34 @@ import { chest } from './street.ts'
 const forms = {
   slat: slatChair,
   folded: foldedChair,
-  iron: () => ironChair(false),
-  arm: () => ironChair(true),
+  iron: (seed: number) => ironChair(false, seed),
+  arm: (seed: number) => ironChair(true, seed),
 }
+// Three slatted chairs with their own boards, stains and rust stand in turn.
+const makes = { slat: 3, folded: 2, iron: 2, arm: 1 }
 // Weathering differs from chair to chair.
-const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc]
+const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc, 0xcfc6b8, 0xefe9e2]
+const spot = new T.Vector3()
 
+// One movable chair. `facing` is the walking yaw of whoever sits on it. Inside
+// a group() both are in the frame of the group.
 export function chair(kind: SeatKind, x: number, z: number, facing: number, y = groundHeight(x, z)) {
-  const tint = wear[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5)) % wear.length]
-  relief('life-' + kind, forms[kind], x, y, z, 1, 1, 1, tint, facing - 180)
+  spot.set(x, 0, z).applyMatrix4(placement())
+  const roll = (k: number) => Math.abs(Math.sin(spot.x * 12.9898 + spot.z * 78.233 + k) * 43758.5) % 1
+  const make = Math.floor(roll(1.7) * makes[kind])
+  relief(
+    'life-' + kind + make,
+    () => forms[kind](make + 1),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    wear[Math.floor(roll(0) * wear.length)],
+    // Nobody sets a chair down quite straight.
+    facing - 180 + 5 * (roll(3.1) - 0.5),
+  )
 }
 
 export function life() {
@@ -44,26 +64,13 @@ export function life() {
     const soil = y + size * 0.93
     if (plant === 'conifer')
       grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
-    else globe(x, z, 0.52, top - soil + y, soil - 0.03)
+    else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
     const head = width * 0.92
     relief('life-tub', tub, x, y, z, 1, 1, 1, 0xffffff)
     beam(x, y + 0.3, z, x + 0.02, y + top - head * 0.8, z - 0.015, 0.035, 0.035, 0x5c4c38)
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
-  }
-  // The northern stretch stands on a higher plinth and its plates show none.
-  const { first, pitch, bays } = maitriseArcade
-  for (let i = 0; i < bays; i++) {
-    const { x, step, width, height } = troughs
-    const z = first + i * pitch + step
-    const y = groundHeight(x, z)
-    relief('life-trough', trough, x, y, z, width, height, width, 0xffffff)
-    bush(x, z, 0.3, 0.5, y + height * 0.86)
-    sow('geranium', [
-      [x - 0.16, y + height * 0.86, z - 0.17, 0.7, 0xc98a90],
-      [x - 0.2, y + height * 0.86, z + 0.15, 0.62, 0xa8404a],
-    ])
   }
   for (const { x, z, facing } of signposts)
     relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)

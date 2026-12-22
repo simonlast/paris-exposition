@@ -2,6 +2,7 @@
 // fit in hotelSites.ts. The front and the avenue side are photographed in
 // A45579S, A45494 and A46723S, part of the garden side in A47055S. The west side
 // repeats the east.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { solid } from '../signs/solid.ts'
@@ -376,27 +377,6 @@ const notice = () => {
       )
   return fuse(...parts)
 }
-const chair = () => {
-  const wood = 0xc4955a,
-    metal = 0x5d6258
-  const parts = [0, 1, 2, 3].map((i) => slab(0, 0.43, -0.15 + i * 0.1, 0.4, 0.018, 0.075, wood))
-  for (const y of [0.68, 0.79]) parts.push(slab(0, y, -0.25, 0.42, 0.06, 0.016, wood))
-  for (const s of both)
-    for (const [z, y, Z, Y] of [
-      [0.24, 0, -0.26, 0.87],
-      [-0.24, 0, 0.18, 0.43],
-    ])
-      parts.push(
-        painted(
-          new T.BoxGeometry(0.018, Math.hypot(Y - y, Z - z), 0.018)
-            .rotateX(Math.atan2(Z - z, Y - y))
-            .translate(s * 0.18, (y + Y) / 2, (z + Z) / 2),
-          metal,
-        ),
-      )
-  return fuse(...parts)
-}
-
 // Lawns between the hedge and the road, x from the centre line and absolute z.
 type Line = [number, number][]
 const lawns: Line[] = [
@@ -866,7 +846,7 @@ function forecourt() {
     [11.4, 313.4, 80],
     [11.6, 314.4, 95],
   ])
-    whole('chair', chair, x, 0, z, a)
+    chair('slat', x, z, a + 180, 0)
 }
 
 export function collectionneur(_: Place) {

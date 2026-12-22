@@ -9,7 +9,8 @@ import { site, primaveraTrees, primaveraSeats, hitsPrimavera } from '../src/prim
 const scene = new T.Scene(),
   meshes = []
 group(site.x, 0, site.z, site.rot, () => primavera())
-flush({ add: (...m) => meshes.push(...m) }, null)
+// The pooled chairs also add a holder that has no shape of its own.
+flush({ add: (...m) => meshes.push(...m.filter((o) => o.geometry)) }, null)
 primaveraDetails(scene, new T.MeshStandardMaterial())
 const m = matches.find((m) => m.id === 'A47102S')
 const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)

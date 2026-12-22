@@ -161,13 +161,23 @@ for (let i = 0; i < 13; i++) {
     v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
   tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
 }
+// Six more in the shade of the overhang at its back, seen from the terrace of
+// L'Esprit Nouveau.
+for (let i = 0; i < 6; i++) {
+  const u = 17.4 - i * 1.7,
+    v = -7.3 - 0.9 * (i % 2)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
+}
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,
       r = 0.64 + 0.12 * Math.sin(i + k * 2)
     const c = Math.sin(a),
       d = Math.cos(a)
-    seats.push([x + c * r, z + d * r, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
+    // No chair stands half on the kerb of the back terrace, z -171.88.
+    const back = z + d * r,
+      clear = Math.abs(back + 171.88) < 0.3 ? -171.56 : back
+    seats.push([x + c * r, clear, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
   }
 
 // A45691. Green city benches on the far footway, facing the basin.
@@ -191,10 +201,6 @@ export const crates: Crate[] = [
   { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
   { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
-
-// A47099. One octagonal box before each pier of the shopping gallery. The
-// near rim gives .8 m across and .36 m high against the pier width.
-export const troughs = { x: 56.02, step: 0.62, width: 0.8, height: 0.36 }
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
 // ledge along the Italian front, four on the ends of the steps. The seat is

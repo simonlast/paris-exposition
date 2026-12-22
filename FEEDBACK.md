@@ -191,3 +191,7 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 
 - **The standard.** Simon approved the nine walled garden paintings as live in release 10. They look real because their detail is the photograph's own.
 - **Over-sharpened.** A newer Le Poète was “over-sharpened and wrong”, worse than a soft one that was “fine”. A newer Les Sports was “too vivid” and “slightly off”, because lifting the haze also raised contrast and colour. Both went back to release 10. Never filter detail into being. Look for a better photograph first, and stay soft where there is none. See [crafts/paintings.md](crafts/paintings.md#what-simon-said).
+
+## Chairs · December 2026
+
+- **Legs through the seat.** Simon: "the legs stick up beyond the butt of the seat". Nine folding chairs had this fault. All now come from `src/life/chairs.ts`. See [the note](log/2026-12-22-chairs.md).

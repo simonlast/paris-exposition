@@ -4,7 +4,7 @@
 // middle of each long side. Local coordinates run from its centre.
 import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
-import { cone, hedge, lawn } from '../gardens.ts'
+import { lawn } from '../gardens.ts'
 import { backedPane, both, box, group, relief } from '../kit.ts'
 import { dice, ease, fuse, painted, sheet, slab, turned, vase, type Paint } from '../southKit.ts'
 import { privets } from './privets.ts'
@@ -46,7 +46,7 @@ const centres = [
   marks[0] + bend / 2,
   ...[-2.75, 0, 2.75].map((x) => marks[1] + end / 2 + x),
   marks[2] + bend / 2,
-  ...bays.map((z) => total - (z - porch.half)),
+  ...bays.map((z) => total - (z - porch.half)).reverse(),
 ]
 function shell() {
   const parts: T.BufferGeometry[] = []
@@ -101,6 +101,8 @@ function shell() {
       from = b
     }
   strip(from, total, 0, head, 0, 0, white)
+  // Nothing shows through the hairline joints.
+  strip(0, total, 0, H, 0.21, 0.21, white)
   strip(0, total, head, H, 0, 0, white)
   // Zinc along the top of the parapet, and the roof behind it.
   strip(0, total, H - 0.02, H + 0.025, -0.02, -0.02, coping)
@@ -182,6 +184,7 @@ function door() {
     parts.push(slab(B + (out - deep) / 2, y, 0, out + deep, 0.15, 2 * half + 0.5 * (1 - y), 0xded8ca))
   const iron = 0x2c2520,
     lit = 0x64533f
+  parts.push(slab(B - deep - 0.12, 0.4, 0, 0.06, head - 0.4, 2 * jamb + 0.4, iron))
   for (let i = 0; i < 4; i++) {
     const z = (i - 1.5) * leaf,
       x = B - deep
@@ -632,12 +635,12 @@ function stump() {
 function earth() {
   const line: [number, number][] = [
     [-32.2, 366.75],
-    [-33.35, 366.85],
-    [-33.95, 367.3],
+    [-33.35, 366.9],
+    [-33.85, 367.3],
     [-34.2, 368.5],
-    [-34.9, 369.15],
-    [-35.35, 369.5],
-    [-35.5, 371.4],
+    [-34.7, 369.05],
+    [-35.05, 369.35],
+    [-35.1, 371.4],
     [-34.2, 371.4],
     [-33.6, 370.9],
     [-32.2, 370.2],
@@ -646,9 +649,11 @@ function earth() {
     [-31.2, 367.0],
   ]
   const plan = new T.Shape(line.map(([x, z]) => new T.Vector2(x, -z)))
-  return painted(
-    new T.ExtrudeGeometry(plan, { depth: 0.19, bevelEnabled: false }).rotateX(-Math.PI / 2),
-    0x6a6550,
+  return fuse(
+    painted(
+      new T.ExtrudeGeometry(plan, { depth: 0.19, bevelEnabled: false }).rotateX(-Math.PI / 2),
+      0x5f5a44,
+    ),
   )
 }
 // Rough blocks of buff stone that keep carts off the corner.
@@ -684,38 +689,6 @@ function quickset(x: number, from: number, to: number, high: number) {
   })
   grow('quickset', plants)
 }
-// The avenue bed: scarlet geraniums in box edging before a clipped hedge, with
-// two tall yews. A45578S, A47957S, A45503S. Its ends are read from the aerial.
-function bed(from: number, to: number, yews: number[]) {
-  const middle = (from + to) / 2,
-    long = to - from
-  box(-13.45, 0, middle, 4.8, 0.05, long, 0x3d3325)
-  quickset(-15.6, from + 0.2, to - 0.2, 0.98)
-  hedge(-11.13, middle, 0.34, long + 0.1, 0.27)
-  for (const end of both) hedge(-13.05, middle + end * (long / 2 - 0.12), 3.6, 0.34, 0.27)
-  lawn(-10.58, middle, 0.76, long + 1.2, 0.19)
-  for (const z of yews) cone(-14.2, z, 0.72, 3.95, 0.04)
-  const flowers: Seedling[] = [],
-    rows = Math.round((long - 0.9) / 0.335) + 1
-  for (let i = 0; i < 11; i++)
-    for (let j = 0; j < rows; j++) {
-      const t = i * rows + j,
-        x = -14.75 + 0.33 * i + 0.09 * Math.sin(t * 3.1),
-        z = from + 0.45 + 0.335 * j + 0.09 * Math.cos(t * 2.3)
-      if (yews.some((y) => Math.hypot(x + 14.2, z - y) < 0.7)) continue
-      flowers.push({
-        x,
-        y: 0.04,
-        z,
-        turn: t * 2.4,
-        size: 1.12 + 0.14 * Math.sin(t * 2.9),
-        height: 0.92 + 0.14 * Math.sin(t * 1.7),
-        colour: [0xb8452e, 0xc4552f, 0xb23c28, 0xc04a30, 0xb8452e, 0xe8ded0, 0xc4552f, 0xb23c28][t % 8],
-      })
-    }
-  grow('carpet', flowers)
-}
-
 export function lyon() {
   group(site.x, 0, site.z, 0, () => {
     for (const turn of [0, 180]) {
@@ -814,6 +787,4 @@ export function lyon() {
   ])
     relief('lyon-stone-' + i, () => stone(i * 5.1 + 1), x, 0, z, w, 0.76, 0.85, 0xffffff, turn)
   for (const x of [-33.95, -34.45]) privets(x, 358.4, 359.9, 1.72)
-  bed(366.4, 388.2, [366.9, 380.8])
-  bed(396.5, 417.3, [406.8])
 }

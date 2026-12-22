@@ -50,12 +50,13 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees belong in the two lawns north of Roubaix, at about x 16.5 and 30, z 331 and 338.
-- Differences from the air photograph, not yet built: the domes of Fontaine and Lyon, Mulhouse 17 m wide.
+- Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
-- Plan III against ours, still to move: Lyon (-24.3, 393.5), plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).
+- Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
+- Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).
 - Theatre and library: the outline, doorways and roof heights are measured, but no photograph of them from the ground is held. Bars, hoods and mouldings are inferred.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.

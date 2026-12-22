@@ -7,6 +7,7 @@ import { britishSite, britishFrame } from '../src/britishMetal.ts'
 import { group, flush } from '../src/kit.ts'
 import { matches } from '../src/matches.ts'
 import { rad, groundHeight } from '../src/model.ts'
+import { britishPlaster } from './britishScene.mjs'
 import { parisLight } from '../src/parisLight.ts'
 
 test('A45534 · the pennants hang clear of all three masts and the curved wall', () => {
@@ -46,6 +47,7 @@ test('A45534 · rays through the photographed shadow hit the banner, adjacent su
   const site = britishSite
   group(site.x, 0, site.z, site.rot, () => britain(site))
   flush(building, new T.MeshStandardMaterial())
+  building.add(...britishPlaster(britishFrame()))
   flags.updateMatrixWorld()
   building.updateMatrixWorld()
   const local = britishFrame().invert(),

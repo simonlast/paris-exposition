@@ -1,4 +1,6 @@
 import { leaves } from './leaves.ts'
+import { chair } from '../life/index.ts'
+import { heartBed } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
@@ -31,20 +33,6 @@ const plaster = 0xfaf4e8,
   bulb = 0xfffdf4
 const { axis } = front
 
-const chair = () => {
-  const wood = 0xb58648,
-    bars = [0, 1, 2, 3].map((i) => slab(0, 0.44, -0.16 + i * 0.105, 0.4, 0.018, 0.075, wood))
-  const back = [0.68, 0.8].map((y) => slab(0, y, -0.25, 0.4, 0.07, 0.02, wood))
-  const legs = both.flatMap((s) =>
-    [1, -1].map((k) => {
-      const g = slab(0, -0.32, 0, 0.018, k > 0 ? 0.62 : 1, 0.026, 0x6b5a3d)
-      g.rotateX(k * 0.52)
-      g.translate(s * 0.19, k > 0 ? 0.3 : 0.29, 0)
-      return g
-    }),
-  )
-  return fuse(...bars, ...back, ...legs)
-}
 // A trough's plants along x, from its front edge at z down over the face.
 function hanging(run: number, y: number, z: number) {
   const n = Math.round(run / 0.46)
@@ -62,7 +50,7 @@ function hanging(run: number, y: number, z: number) {
   }
 }
 function seat(x: number, y: number, z: number, bearing: number) {
-  relief('court-chair', chair, x, y, z, 1, 1, 1, 0xffffff, bearing)
+  chair('slat', x, z, bearing + 180, y)
 }
 // Electric lamps along a cornice. Two rows, one standing and one hanging.
 function lamps(x: number, y: number, z: number, run: number, pitch = 0.3) {
@@ -625,24 +613,17 @@ function garden() {
           1,
           0xffffff,
         )
-        for (const [a, b, turn] of [
-          [2.9, 6.1, 0],
-          [6.1, 2.9, 90],
-        ] as const)
-          group(a, 0.06, -b, turn, () => {
-            for (const k of [-1, 1])
-              blooms(0.1 * k, 0, 0.36 * k, 3, 0.2, 0.75, [0xa9b04a, 0xbcc060, 0x949f3c])
-            for (const k of [-1, 1])
-              blooms(
-                -0.1 + 0.15 * k,
-                0.05,
-                (turn ? 1 : -1) * 0.2 + 0.2 * k,
-                2.2,
-                0.4,
-                0.6,
-                [0x54242f, 0x6a3440, 0x431c26],
-              )
-          })
+        const lawn = [
+          [1.2, -4.7],
+          [1.2, -7.65],
+          [6.52, -7.65],
+          [3.2, -4],
+        ] as const
+        heartBed(lawn, { y: 0.1 })
+        heartBed(
+          lawn.map(([x, z]) => [-z, -x] as const),
+          { y: 0.1 },
+        )
         group(0, 0, 0, 45, () => {
           for (const q of both) box(q * 0.24, 0, -6.5, 0.22, 0.1, 6, 0xe6dcc9)
           box(0, 0.01, -6.5, 0.28, 0.03, 6, 0x4d5a5a)

@@ -2,17 +2,16 @@
 // glass dome cut like a stone, over a silvered frieze, hoods of amber wire glass
 // and columns hung with paste jewels. A47961S and A47963 show the door side and
 // A47092S the workshop windows. The frieze is traced from the plates, and the
-// badges, blinds and workshop are the photographed ones. Faces out
+// badges are drawn from A47963. The blinds and workshop are the photographed ones. Faces out
 // of sight repeat the seen ones, and the north door is a guess: the south one
 // is marked SORTIE.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
 import { both, group, relief } from '../kit.ts'
+import { exitPlate, plaque } from '../signs/diamond.ts'
 import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { polished, tile, type Panel } from './galleryWall.ts'
-import { words } from './gardenPavilions.ts'
 import { lift, lifted } from './lifts.ts'
 import { surface } from './cathedralGlass.ts'
 import { ironGates } from './ironGate.ts'
@@ -116,33 +115,6 @@ const outline: [number, number][] = [
   [1.412, 2.62],
   [1.412, 4.98],
 ]
-function cast(badge: Panel) {
-  const place = (
-    shape: T.BufferGeometry,
-    name: Panel,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    z: number,
-  ) => {
-    // A whole rectangle gives the corners of the panel in the sheet.
-    const from = tile(name, 0, 0, 1, 1).attributes.uv
-    const u = from.getX(0),
-      U = from.getX(1) - u,
-      v = from.getY(2),
-      V = from.getY(0) - v
-    const p = shape.attributes.position,
-      uv = shape.attributes.uv
-    for (let i = 0; i < p.count; i++)
-      uv.setXY(i, u + (U * (p.getX(i) - x)) / w, v + (V * (p.getY(i) - y)) / h)
-    return shape.translate(0, 0, z)
-  }
-  const plaque = new T.Shape(badgeEdge.map(([x, y]) => new T.Vector2(x, y)))
-  return polished([
-    place(new T.ShapeGeometry(plaque).toNonIndexed(), badge, -0.24, 3.74, 0.48, 0.86, wall + 0.052),
-  ])
-}
 const badgeEdge: [number, number][] = [
   [0.09, 4.52],
   [-0.09, 4.52],
@@ -308,10 +280,7 @@ const doorPane = () =>
 function notice() {
   return fuse(
     slab(0, 1.24, wall + 0.12, 0.42, 0.68, 0.012, 0xe6e1d3),
-    slab(1.4, 1.62, wall + 0.09, 0.27, 0.13, 0.015, 0xe6e1d3),
-    ...words('SORTIE', 1.4, 1.65, 0.21, 0.065, 0.013, 0x3a3833).map((g) =>
-      g.translate(0, 0, wall + 0.107),
-    ),
+    exitPlate().translate(1.43, 1.685, wall + 0.09),
   )
 }
 
@@ -571,8 +540,8 @@ export function diamantaires(_p: Place) {
       whole('hood-glass', hoodGlass)
       whole('ground', () => ground(outline).translate(0, 0, wall))
       whole('heap', () => heap().translate(0, 0, wall))
-      const badge = k % 2 ? 'badge1925' : 'badgeSD'
-      whole(badge, () => cast(badge))
+      const mark = k % 2 ? 'year' : 'monogram'
+      whole(mark, () => plaque(mark, wall + 0.034))
       whole('badge-rim', badgeRim)
       if (k % 4 === 0) {
         whole('door', doorFrame)

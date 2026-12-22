@@ -43,7 +43,7 @@ function exposure(id: string): {
     case 'A47102S':
       return { sun: paris(267, 9.4), haze: 0.64, strength: 2.66 }
     case 'A45587S':
-      return { sun: paris(173, 8.88), haze: 0.55, strength: 2.05, sky: 1.12, environment: 0.92 }
+      return { sun: paris(173, 8.88), haze: 0.55, strength: 2.7, sky: 1.3, environment: 1.05 }
     case 'A45534':
     case 'A45536':
       return { sun: paris(june18, 7.2), haze: 0.57, strength: 3.6 }
@@ -70,6 +70,9 @@ function exposure(id: string): {
     // lit, and faces along the avenue are just out of the sun.
     case 'A47920':
       return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
+    // The entrance hall: sun from the south window reaches the bowl.
+    case 'A47910':
+      return { sun: paris(306, 9.8), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
@@ -129,6 +132,9 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // Inside the hall, where the long exposure opened up the shade.
+    case 'A47908':
+      return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
     // The low prow is lit from its left in June and from ahead in September.
     case 'A45401S':
       return { sun: paris(157, 9), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
@@ -295,6 +301,10 @@ function exposure(id: string): {
     // The cut edges of the letters are dark at the top and left, under a bright
     // even sky: a veiled morning sun from the south-east.
     case 'CNAM-XI-17':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
+    // The furs are lit from the avenue and nothing casts a shadow on the carpet:
+    // the same veiled morning.
+    case 'CNAM-XI-23':
       return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
     // The passage lies in open shade. The plate shows no cast shadow at all.
     case 'CNAM-XI-10':
