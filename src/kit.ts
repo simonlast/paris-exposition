@@ -55,6 +55,48 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
+// A name beginning 'indoors' is smooth plaster or cloth in a room, which no
+// weather has touched, so it keeps its paint as it is.
+const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
+paintedRoom.userData.smooth = true
+// 'indoors glasslit' is plaster round a pane of glass. The light grid is far too
+// coarse for it, so its vertex alpha says how much of the pane a point sees, and
+// it returns that much of the light that the pane gives.
+const glasslit = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
+glasslit.userData.smooth = true
+glasslit.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vCast;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCast = position;')
+  s.fragmentShader = s.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+      varying vec3 vCast;
+      float castAt(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+      float castCloud(vec3 p){
+        vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+        return mix(mix(mix(castAt(i),castAt(i+vec3(1,0,0)),f.x),mix(castAt(i+vec3(0,1,0)),castAt(i+vec3(1,1,0)),f.x),f.y),
+          mix(mix(castAt(i+vec3(0,0,1)),castAt(i+vec3(1,0,1)),f.x),mix(castAt(i+vec3(0,1,1)),castAt(i+vec3(1,1,1)),f.x),f.y),f.z);
+      }`,
+    )
+    // Cast plaster is never one tone: soft clouds, and a grain that fades out
+    // before it is finer than a pixel.
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      float castGrain=length(fwidth(vCast));
+      diffuseColor.rgb*=1.+.1*(castCloud(vCast*9.)-.5)+.12*(castCloud(vCast*47.)-.5)*(1.-smoothstep(.006,.02,castGrain))
+        +.16*(castCloud(vCast*210.)-.5)*(1.-smoothstep(.0014,.005,castGrain));`,
+    )
+    .replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(.5,.44,.33);
+      diffuseColor.a = 1.;`,
+    )
+}
+glasslit.customProgramCacheKey = () => 'glasslit'
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 // Panes with their dark room painted on them.
 const paintedWindow = houseWindow(
@@ -416,7 +458,11 @@ export function flush(scene: T.Scene, ground: T.Material) {
                   ? paintedMetal
                   : shape.name.startsWith('lit')
                     ? paintedLight
-                    : paint
+                    : shape.name.startsWith('indoors glasslit')
+                      ? glasslit
+                      : shape.name.startsWith('indoors')
+                        ? paintedRoom
+                        : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
@@ -436,6 +482,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
     bounds(mesh)
     mesh.castShadow = true
     mesh.receiveShadow = true
+    // Cloth behind a window, which shades nothing and lets the day through.
+    if (bin.shape.name.endsWith(' sheer')) mesh.userData.sheer = true
     if (bin.shape === paints.get('o')) {
       const small = new T.InstancedMesh(distantOval, mesh.material, mesh.count)
       small.instanceMatrix = mesh.instanceMatrix

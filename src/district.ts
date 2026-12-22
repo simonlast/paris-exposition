@@ -214,6 +214,7 @@ export function pavilions(
     if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
+    if (obj.material.userData.smooth) return
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
       return

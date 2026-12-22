@@ -3,16 +3,13 @@
 // with a banded shade, a pale figure about 73 cm high and a round jar. Local x
 // runs to the viewer's right, z toward the avenue, y from the ground.
 //
-// The figure in the plate has a bent elbow and a raised arm. No surviving piece
-// was found that matches it. Femme de Marrakech stands in its place: a piece of
-// the same house, shown at the fair, of the same height, but another work.
+// The figure in the plate has a bent elbow and a raised arm. It is too small to
+// copy and no surviving piece matches it, so its place stays empty.
 import * as T from 'three'
 import { both, relief } from '../kit.ts'
 import { ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
-import { femmeDeMarrakech } from './femmeDeMarrakech.ts'
 import { surface } from './cathedralGlass.ts'
 import { bar } from './diamantaires.ts'
-import { shop } from './goldscheiderSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
 // The room, cut out of the hall behind the glass.
@@ -285,6 +282,4 @@ export function goldscheiderWindow() {
   set('panelled-lamp', panelled, -2.17, board, -0.32)
   set('banded-lamp', banded, 1.13, board, -0.3)
   set('jar', jar, 2.45, board, -0.26)
-  // Full size: the front is drawn at a scale of its own.
-  set('marrakech', femmeDeMarrakech, 2.03, board, -0.3, 352, 1 / shop.scale)
 }

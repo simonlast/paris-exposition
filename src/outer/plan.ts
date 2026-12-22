@@ -5,6 +5,7 @@ import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { hallWay } from '../italy/plan.ts'
+import { salonWay } from '../south/hotelSites.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
@@ -246,6 +247,7 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  salonWay,
   // Through the northwest arch of the water-lily garden. It lies askew to the
   // grid of the search.
   [
