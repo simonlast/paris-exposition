@@ -1,9 +1,8 @@
-// Pale carved figure facing the six-step flight, A45572S and A45532S.
-// The northern figure in A45499S is a related type. The face and
-// individual flowers on the hanging sides are not resolved.
+// The block under the stone nude on the lawn (A45499S, A45572S, A45532S), and a
+// simple stand-in for the small marble beside the woman with the sword (A45568S).
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, both, relief, group } from './kit.ts'
-import { gardenFigure } from './maitriseGarden.ts'
+import { lawnNude } from './sculptureSites.ts'
 
 function figure() {
   const p: number[] = [],
@@ -151,16 +150,13 @@ function figure() {
   g.computeVertexNormals()
   return g
 }
-// The same type at another size, standing on its own small block. A45499S.
+// The small marble in A45568S, not yet carved from its plate.
 export function carvedFigure(s: number) {
   box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xb8ac94)
   box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xede4ce)
   relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xe9e1ce)
 }
+// Only the plain block. The stone itself is a cast, see sculptureSites.ts.
 export function maitriseFigure() {
-  group(gardenFigure.x, 0, gardenFigure.z, 0, () => {
-    box(0, 0, 0, 0.968, 0.48, 0.96, 0xb8ac94)
-    box(-0.161, 0.48, 0, 0.208, 2.399, 0.53, 0xede4ce)
-    relief('maitrise-figure', figure, 0, 0, 0, 1, 1, 1, 0xe9e1ce)
-  })
+  group(lawnNude.x, 0, lawnNude.z, 0, () => box(0, 0, 0, 0.84, lawnNude.block, 0.92, 0xb8ac94))
 }

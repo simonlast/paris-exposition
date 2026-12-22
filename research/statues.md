@@ -14,18 +14,21 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 |---|---|---|---|---|---|
 | Diana, two nymphs and antelope, "Hommage à Jean Goujon", before the Collectionneur (`south/janniot.ts`) | Alfred Janniot, 1889 to 1969 | A46723S, A46724S | The original, Gulbenkian Museum, Lisbon, inv. 2333, limestone, 220 × 235 × 129 cm. Open photographs on Commons. Scan "A Primavera", CC BY 4.0, Sketchfab, needs a login | 4 | statues B, 2nd |
 | Four dark bronzes on the columns of Italy's entrance hall (`pillar()` in `italy/hall.ts`), missing. Second from the left: a draped standing woman, one arm raised to her head. Two others are dim | Amleto Cataldi, 1882 to 1930, *check* | A47910 | A47910. Look for casts in Rome first | missing | statues B |
-| "Rytm", nude in the Polish court (`cours/poland.ts`) | Henryk Kuna, 1879 to 1945 | A45678S, A45679S | Casts: bronze in the National Museum in Warsaw, and Skaryszewski Park, Warsaw. Open photographs on Commons | 4 | statues B, 1st |
-| Gilded groups on La Maîtrise's two columns, not a pair (`maitriseCrest.ts`) | Not known | A45572S, A47206S, A47095, pc-lafayette | The plates, 250 pixels high at best | 4 | statues B, 3rd |
-| White draped figure before La Maîtrise, and its northern neighbour (`maitriseFigure.ts`) | Not known | A45572S, A45532S, A45499S | A45572S | 4 | statues B, 3rd |
-| Two bronzes on porphyry posts, sculpture court under the wine tower (`south/longGallery.ts`) | Not known, perhaps Henri Bouchard *(check)* | A45415 | A45415 | 4 | statues B, 4th |
-| Child on the ball, Vacherot's fountain (`south/vacherot.ts`) | Not known | A47058S, A46722S | The two plates, from the front and the side | 3 | statues B, 5th |
+| "Rytm", nude in the Polish court (`cours/poland.ts`) | Henryk Kuna, 1879 to 1945 | A45678S, A45679S | Casts: bronze in the National Museum in Warsaw, and Skaryszewski Park, Warsaw. Open photographs on Commons | 4 | statues B |
+| Gilded groups on La Maîtrise's two columns, not a pair (`maitriseCrest.ts`) | Not known | A45572S, A47206S, A47095, pc-lafayette | The plates, 250 pixels high at best | 4 | statues B |
+| Stone nude under a mass of leaves, on the lawn between La Maîtrise and Place Clichy (`maitriseFigure.ts`) | Not known | A45499S (her right side, 1,000 pixels high), A45572S (her left side), A45532S (front, through a fence) | The three plates; they are one figure, not two | 1 | statues B, now |
+| Two bronzes on porphyry posts, sculpture court under the wine tower (`south/longGallery.ts`) | Not known, perhaps Henri Bouchard *(check)* | A45415 | A45415 | 4 | statues B |
+| Child on the ball, Vacherot's fountain (`south/vacherot.ts`) | Not known | A47058S, A46722S | The two plates, from the front and the side | 3 | statues B |
 | Mother and child, Lambert garden east (`sculptureSites.ts`) | Auguste Guénot, 1882 to 1966 | A45593S, A73232XS | Bronze in the Marseille opera house, 1937 photograph | 1 | statues A, working |
 | Dancer, Lambert garden east (`lambertStand.ts`) | Not known | A45593S | A45593S, 60 pixels wide | 4 | statues A |
 | Draped figure and figure with a bowl, Lambert garden west (`lambertStand.ts`) | Not known | A46194S, A46195S | A46194S | 4 | statues A |
-| Archer, on the axis of the Lambert garden (`clichyCourt.ts`) | Not known | A45568S, A45571X | The two plates show opposite sides | 3 | open |
+| Bronze nude raising a sword, on a bronze dome by Place Clichy, drawn until now as an archer (`clichyCourt.ts`) | Not known | A45568S (her right side, 1,370 pixels high), A45571X (front), A45590 (back) | The three plates | 3 | statues B, next |
+| Small marble fountain beside her: a figure with both arms up under a rolled mass of flowers, on a slab, over a round basin. A companion to the nude on the lawn, not a copy (`clichyCourt.ts`) | Not known, the same hand as the nude on the lawn *(check)* | A45568S (520 pixels high), A45590 (from its edge) | The two plates | 4 | statues B |
 | Seated stone figure behind Place Clichy (`clichyCourt.ts`) | Not known | A47977S | A47977S | 3 | open |
-| "Baigneuse" before L'Esprit Nouveau (missing) | Jacques Lipchitz, 1891 to 1973 | CNAM-II-65 | Casts in several museums | 4 | statues A |
+| "Baigneuse" before L'Esprit Nouveau (missing) | Jacques Lipchitz, 1891 to 1973 | CNAM-II-65, [POP 00159558](https://pop.culture.gouv.fr/notice/memoire/00159558) | POP 00159558 shows this very statue on the lawn. The body matches the 1923 bronze at MIT, the head differs. It disappeared after 1925 | 4 | statues B |
 | Two figures in the front niches of Italy | Not known | A47919S, A45523S | A47919S | 4 | statues A |
+| Two figures about 2 m tall beside the door of the decorators' court (missing, on empty plinths: `decorators.plinths` in `south/towerSites.ts`) | Not known | A47983, A47965S, A47966S | The three plates | missing | statues A |
+| Five smaller figures on the marble slabs of the same court (missing) | Not known | A47983, A47965S, A47966S | The three plates | missing | open |
 | Statue of welcome, Porte de la Concorde (`cours/concorde.ts`) | Louis Dejean, 1872 to 1953, "L'Accueil", patinated stone | CNAM-II-23, pc-concorde, A47212S | CNAM-II-23 | 4 | open |
 | Triton by the Swedish basin, and the figures over its door (`cours/sweden.ts`) | Triton: Carl Milles, 1875 to 1955. Others not known | A45526, A45691, A46147S, CNAM-II-89 | Milles's Triton survives in several casts *(check)* | 4 | open |
 | "Le Génie" on the prow of Czechoslovakia, the horse and the garden nude (`cours/czech.ts`) | "Le Génie": Jan Štursa, 1880 to 1925. Others not known | CNAM-II-93, A45401S, A46201 | Search the National Gallery in Prague | 4 | open |

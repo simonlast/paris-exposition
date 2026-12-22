@@ -80,6 +80,9 @@ export type Site = {
 // Casts with name-tone.webp, the photograph's own light and shade on the side it
 // shows, from tools/sculpture/plate.py.
 export const toned = new Set<string>(['janniot-goujon'])
+// Where the stone nude stands, from three plates solved together: A45499S, A45572S
+// and A45532S. Her block is 0.84 by 0.92 m.
+export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -100,6 +103,17 @@ export const sites: Site[] = [
     y: salon.group.h,
     z: moved.z + salon.group.z + salon.group.d / 2,
     facing: 180,
+  },
+  {
+    // A woman before a slab hung with leaves. Sculptor not known.
+    name: 'La Maîtrise · Stone nude on the lawn',
+    cast: 'lawn-nude',
+    stuff: 'limestone',
+    x: lawnNude.x,
+    y: lawnNude.block,
+    z: lawnNude.z,
+    facing: 90,
+    reach: 45,
   },
   ...gatePanels(),
   {

@@ -583,6 +583,11 @@
   "colour": true,
   "supports": [
    "44"
+  ],
+  "files": [
+   "sculpture/lawn-nude-normal.webp",
+   "sculpture/lawn-nude-shade.webp",
+   "sculpture/lawn-nude.bin"
   ]
  },
  "A45500": {
