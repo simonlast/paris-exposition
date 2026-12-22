@@ -6554,5 +6554,73 @@
     0.96
    ]
   }
+ ],
+ "pc-christofle": [
+  {
+   "name": "Porch with its lettering and doors",
+   "box": [
+    0.53,
+    0.44,
+    0.8,
+    0.82
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Carved panels on the side",
+   "box": [
+    0.15,
+    0.42,
+    0.29,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Corner pier with its balls and hedge",
+   "box": [
+    0.35,
+    0.22,
+    0.52,
+    0.6
+   ]
+  },
+  {
+   "name": "Lamp post and carved shaft",
+   "box": [
+    0.05,
+    0.22,
+    0.17,
+    0.72
+   ]
+  },
+  {
+   "name": "Front bed with clipped cones",
+   "box": [
+    0.31,
+    0.66,
+    0.62,
+    0.88
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Dome and roof hedge",
+   "box": [
+    0.45,
+    0.21,
+    0.8,
+    0.45
+   ]
+  },
+  {
+   "name": "Terrace beyond, road and kerb",
+   "box": [
+    0.76,
+    0.5,
+    1,
+    0.95
+   ]
+  }
  ]
 }

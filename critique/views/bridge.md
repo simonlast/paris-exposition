@@ -246,6 +246,18 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 1.5
 7. Dotted white pixels run down the joints of the door, and the reflection in the side window is a stair-stepped skyline.
 8. The dark object behind the armchair is missing; wood grain is the same on every part of the chair.
 
+**a7a1c92f, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. The mannequin is smooth wax with tentacle arms, no hands, a blank face and a flat cut-out dress without folds
+2. The fascia is now too dark, a tan band with smeared streaks and drips like plywood or stained cloth; the plate has a pale even band
+3. The floor is a perfect black mirror with hard blue-white slivers; the plate's reflection is broken and soft
+4. The picture on the door is a dim out-of-focus smudge, and the door's grain is stretched and repeats
+5. The wallpaper is a hard repeating fan stamp with a stray pale dash; the plate shows only soft dark mottling
+6. The lamp's mirror image is a faint overlay where the plate has a strong dark shape, and reflections of the roofline end in cut-off patches
+7. The dark table and object behind the armchair at the left are missing; the standard lamp is heavy black where the plate's is thin and pale
+
 **Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
 
 ## CNAM-XI-10
