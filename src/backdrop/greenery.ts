@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
+import { palaceGarden } from '../outer/plan.ts'
+import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
 import { closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
@@ -7,9 +8,8 @@ import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
-// Trees beyond the paths. Those within about 200 m of the grounds take the
-// distant version of the site's own chestnuts and elms. Farther out a lumpy
-// crown with a shaded core stands in for a whole tree.
+// Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
+// whole tree. Those within about 120 m of the grounds are `parkTrees`.
 function crown(seed: number, detail: number) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
@@ -67,18 +67,64 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   }
 })
 
-export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+// The straight-down photograph of 24 May 1925 shows closed canopy between the
+// river wall and the quay road from x 130 to 290, and big single crowns across
+// the road. Rows and spacing inside the canopy are inferred. Today's road is
+// wider, so the far row stands on its footway, some 7 m south of the crowns.
+export const quayCanopy = [
+  { offset: 71, from: 153, to: 290, step: 7.6 },
+  { offset: 78, from: 150, to: 290, step: 8.2 },
+  { offset: 103.5, from: 142, to: 300, step: 13.5 },
+].flatMap(({ offset, from, to, step }, row) =>
+  Array.from({ length: Math.floor((to - from) / step) }, (_, i) => {
+    const r = (i * 0.618 + row * 0.37) % 1,
+      q = (i * 0.414 + row * 0.19) % 1
+    const x = from + (i + 0.5 * r) * step
+    return {
+      x,
+      z: banks(x) + offset + q * 1.4 - 0.7,
+      height: 13.5 + 5 * q,
+      angle: i * 2.4 + row,
+      width: 0.95 + 0.25 * r,
+    }
+  }),
+)
+
+// The surveyed trees: x, z, height and a random share.
+function cityTrees() {
   const plan = surveyed()
-  if (!plan) return
-  const random = lcg(7919)
   const sites: [number, number, number, number][] = []
+  if (!plan) return sites
+  const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  return sites
+}
+// Trees in courts carry a height below nought and show only from the air.
+const inCourt = ([, , height]: number[]) => height < 0
+const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
+
+// The avenue outside the main gate is lined with trees today. Postcard 696
+// looks down on it in 1925 and shows open road and lawn.
+const clearedAvenue = ([x, z]: number[]) => z < -205 && Math.abs(x) < 20
+
+// A visitor can walk up to these, so they join the fully modelled trees.
+export const parkTrees = (): Planting[] =>
+  cityTrees()
+    .filter((t) => nearby(t) && !clearedAvenue(t))
+    // Postcard 696 shows the crowns of a row meeting.
+    .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
+
+export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+  // The sky and geometry tools plant no grown trees.
+  const sites = foliage.trees.length ? cityTrees().filter((t) => !nearby(t)) : cityTrees()
+  if (!sites.length) return
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
   material.customProgramCacheKey = () => 'paris-trees'
   material.onBeforeCompile = (s) => {
@@ -112,76 +158,43 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
         .replace('#include <opaque_fragment>', distantAir())
   }
   const stand = crown(5, 1)
-  // The sky and geometry tools plant no grown trees.
-  const grown = foliage.trees.length ? [0, 1, 2].map((form) => distantTree(foliage, form)) : []
-  // The rows read darker than the pavilions in postcard 696.
-  for (const { material } of grown) material.color.setScalar(0.62)
-  const bole = new T.CylinderGeometry(0.02, 0.034, 0.5, 6, 1, true).translate(0, 0.25, 0)
-  const bark = new T.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.95 })
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
-  const blocks = new Map<string, typeof sites>(),
-    courts = new Map<string, typeof sites>(),
-    forms = new Map<number, typeof sites>()
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()
-  const put = <K>(map: Map<K, typeof sites>, key: K, site: (typeof sites)[number]) => {
-    const list = map.get(key)
-    if (list) list.push(site)
-    else map.set(key, [site])
-  }
-  for (const t of sites) {
-    const far = away(t[0], t[1]) > 120
-    const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
-    // Trees in courts carry a height below nought and show only from the air.
-    if (t[2] < 0) {
-      put(courts, form + ',' + cell(t, 1300), t)
-      continue
-    }
-    put(forms, form, t)
-    if (Math.abs(t[1] - banks(t[0])) < 180) put(blocks, form + ',' + cell(t, 520), t)
-  }
-  type Size = (h: number, r: number) => [number, number]
   const m = new T.Matrix4(),
     q = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
-  const place = ([x, z, h, r]: (typeof sites)[number], size: Size) => {
-    const [w, tall] = size(Math.abs(h), r)
-    return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, tall, w))
+  const place = ([x, z, height, r]: (typeof sites)[number]) => {
+    const h = Math.abs(height),
+      w = h * (0.62 + 0.25 * r)
+    return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
   }
-  const parts = (form: number): [T.BufferGeometry, T.Material, Size, string][] => {
-    const tree = grown[form]
-    if (!tree) return [[stand, material, (h, r) => [h * (0.62 + 0.25 * r), h], 'Paris trees']]
-    // Postcard 696 shows the crowns of a row meeting.
-    const width = (h: number, r: number) => treeScale(h) * (1.15 + 0.3 * r)
-    return [
-      [tree.geometry, tree.material, (h, r) => [width(h, r), treeScale(h)], 'Paris trees'],
-      [bole, bark, (h) => [h, h], 'Paris tree trunks'],
-    ]
+  const open = sites.filter((t) => !inCourt(t))
+  const crowd = new Crowd(
+    closeCity,
+    open.map((t) => (away(t[0], t[1]) < 420 ? cell(t, 40) : cell(t, 120) + ' far')),
+  )
+  crowd.part(stand, material, (i) => place(open[i]), 'Paris trees')
+  scene.add(crowd)
+  const blocks = new Map<string, typeof sites>()
+  for (const t of sites) {
+    const court = inCourt(t)
+    if (!court && Math.abs(t[1] - banks(t[0])) >= 180) continue
+    const key = court ? 'court ' + cell(t, 1300) : cell(t, 520)
+    const list = blocks.get(key)
+    if (list) list.push(t)
+    else blocks.set(key, [t])
   }
-  for (const [form, list] of forms) {
-    const crowd = new Crowd(
-      closeCity,
-      list.map(
-        (t) => cell(t, away(t[0], t[1]) < 420 ? 40 : 120) + (away(t[0], t[1]) < 420 ? '' : ' far'),
-      ),
-    )
-    for (const [geometry, finish, size, name] of parts(form))
-      crowd.part(geometry, finish, (i) => place(list[i], size), name)
-    scene.add(crowd)
+  for (const [key, list] of blocks) {
+    const court = key.startsWith('court')
+    const mesh = new T.InstancedMesh(stand, material, list.length)
+    list.forEach((t, i) => mesh.setMatrixAt(i, place(t)))
+    mesh.computeBoundingSphere()
+    mesh.name = 'Paris trees'
+    mesh.userData.customFinish = true
+    mesh.receiveShadow = true
+    mesh.userData.fromAir = court
+    mesh.layers.set(court ? closeCity : reflectedCity)
+    scene.add(mesh)
   }
-  for (const [key, list, court] of [
-    ...[...blocks].map((b) => [...b, false] as const),
-    ...[...courts].map((b) => [...b, true] as const),
-  ])
-    for (const [geometry, finish, size, name] of parts(Number(key[0]))) {
-      const mesh = new T.InstancedMesh(geometry, finish, list.length)
-      list.forEach((t, i) => mesh.setMatrixAt(i, place(t, size)))
-      mesh.computeBoundingSphere()
-      mesh.name = name
-      mesh.userData.customFinish = true
-      mesh.receiveShadow = true
-      mesh.userData.fromAir = court
-      mesh.layers.set(court ? closeCity : reflectedCity)
-      scene.add(mesh)
-    }
 }

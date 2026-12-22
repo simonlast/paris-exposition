@@ -4,8 +4,6 @@ import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
 import { within } from './kit.ts'
-import { hanging } from './outer/espritNouveau.ts'
-import { outerFrames } from './outer/frames.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
 // Orange scarlet, as the red grains of the autochromes render it.
@@ -30,22 +28,6 @@ export function coursBeds() {
         height: [0.9, 0.95, 1.18, 1.1, 1.05, 0.8][i],
         turn: 6.28 * mixed(i + 40),
         tilt: lean(0.12 * (mixed(i + 9) - 0.5), 0.12 * (mixed(i + 19) - 0.5)),
-        colour: scarlet[i % 3],
-      })),
-    ),
-  )
-  // The hanging garden of L'Esprit Nouveau.
-  within(outerFrames["L'Esprit Nouveau"](), () =>
-    grow(
-      'leggy',
-      hanging.across.map((x, i) => ({
-        x,
-        y: hanging.y + swedishPots.soil,
-        z: hanging.z,
-        size: 0.8,
-        height: 0.75 + 0.15 * mixed(i + 60),
-        turn: 6.28 * mixed(i + 70),
-        tilt: lean(0.1 * (mixed(i + 80) - 0.5), 0.1),
         colour: scarlet[i % 3],
       })),
     ),
@@ -77,7 +59,9 @@ export function coursBeds() {
             size: 0.5,
             height: 0.55 + 0.5 * mixed(i + 11 * s),
             turn: a * 3,
-            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a)).setY(-0.25 - 0.5 * mixed(i + s)).normalize(),
+            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a))
+              .setY(-0.25 - 0.5 * mixed(i + s))
+              .normalize(),
             colour: scarlet[i % 3],
           }
         }),

@@ -1,4 +1,5 @@
-// node tests/flicker.mjs [folder] • does the picture hold still on the way up?
+// node tests/flicker.mjs [folder] • does the picture hold still on the way up,
+// and on a walk towards a lawn? ONLY=walk draws the walk alone.
 // Draws three frames a hair apart at each height. A steady scene changes evenly
 // from one to the next. Surfaces that fight for the same depth, or parts that
 // switch, change and change back, which shows as a large second difference.
@@ -34,8 +35,7 @@ try {
     const canvas = document.getElementById('view')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')
-    const grab = (start, y) => {
-      const v = { ...start, y, pitch: tilt(y) }
+    const grab = (v) => {
       draw(v, 0)
       const w = canvas.width,
         h = canvas.height,
@@ -46,9 +46,26 @@ try {
         grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
       return grey
     }
-    window.probe = (start, y, step) => {
-      grab(start, y - step)
-      const [a, b, c] = [y - step, y, y + step].map((h) => grab(start, h))
+    window.rise = (start, y, step) =>
+      probe([y - step, y, y + step].map((h) => ({ ...start, y: h, pitch: tilt(h) })))
+    // Eyes on one spot of the lawn, walking straight at it.
+    window.walk = ({ from, to }, away, step) => {
+      const [x, z] = [from[0] - to[0], from[1] - to[1]].map((d, _, all) => d / Math.hypot(...all))
+      const pitch = (-Math.atan2(1.37, away) * 180) / Math.PI
+      const yaw = (Math.atan2(-x, z) * 180) / Math.PI
+      return probe(
+        [away - step, away, away + step].map((d) => ({
+          x: to[0] + x * d,
+          z: to[1] + z * d,
+          y: 1.62,
+          yaw,
+          pitch,
+        })),
+      )
+    }
+    const probe = (views) => {
+      grab(views[0])
+      const [a, b, c] = views.map(grab)
       let sum = 0,
         jumps = 0
       // The frame, darkened, with every restless pixel in red.
@@ -83,20 +100,31 @@ try {
     garden: { x: 0, z: 300, yaw: 0 },
   }
   const rows = []
-  for (const [name, start] of Object.entries(starts))
+  const keep = (name, y, { picture, ...row }) => {
+    writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+    rows.push({ name, y, ...row })
+    console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+  }
+  // Whole plots of grass once changed together at 9 m, and thin blades sparkled.
+  const lawn = { from: [2, 125], to: [-14.6, 172.4] }
+  for (const away of [30, 16, 11, 9.5, 9, 8, 6, 4.5])
+    keep('lawn', away, await page.evaluate(([l, d]) => window.walk(l, d, 0.006), [lawn, away]))
+  for (const [name, start] of Object.entries(process.env.ONLY === 'walk' ? {} : starts))
     for (const y of [6, 16, 30, 60, 90, 130, 200, 300, 430, 600]) {
       // About a tenth of a pixel of movement near the middle of the view.
-      const { picture, ...row } = await page.evaluate(
-        ([s, y, d]) => window.probe(s, y, d),
-        [start, y, y * 0.0004],
-      )
-      writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
-      rows.push({ name, y, ...row })
-      console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+      const row = await page.evaluate(([s, y, d]) => window.rise(s, y, d), [start, y, y * 0.0004])
+      keep(name, y, row)
     }
   writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
   if (process.argv[2]) process.exit(0)
-  for (const r of rows) assert.ok(r.jumps < 0.8, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
+  const onLawn = (away) => rows.find((r) => r.name === 'lawn' && r.y === away)
+  assert.ok(
+    onLawn(9).mean < 1.05 * onLawn(9.5).mean,
+    'the grass changes all at once between 9.5 and 9 m',
+  )
+  assert.ok(onLawn(9).jumps < 9, `the lawn sparkles over ${onLawn(9).jumps}% at 9 m`)
+  for (const r of rows)
+    if (r.name !== 'lawn') assert.ok(r.jumps < 0.8, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
 } finally {
   await browser.close()
   await server.close()

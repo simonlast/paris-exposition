@@ -85,8 +85,8 @@ export const seats: Seat[] = [
   [-24.72, -136.52, 92],
   [-24.83, -137.27, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
-  [24.4, -124.6, 236],
-  [24.95, -124.0, 230],
+  [23.5, -118.9, 236],
+  [24.05, -118.3, 230],
   [23.22, -121.2, 228],
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
@@ -140,6 +140,13 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
 for (let i = 0; i < 13; i++) {
   const u = 7 + (i % 7) * 1.75 + (i > 6 ? 0.8 : 0) + 0.2 * Math.sin(i * 4.3),
     v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
+}
+// Six more in the shade of the overhang at its back, seen from the terrace of
+// L'Esprit Nouveau.
+for (let i = 0; i < 6; i++) {
+  const u = 17.4 - i * 1.7,
+    v = -7.3 - 0.9 * (i % 2)
   tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
 }
 for (const [i, { x, z }] of tables.entries())

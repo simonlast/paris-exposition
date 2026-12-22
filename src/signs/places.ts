@@ -2,13 +2,10 @@ import { group, within } from '../kit.ts'
 import { coursFrames } from '../cours/index.ts'
 import { shop } from '../south/goldscheiderSites.ts'
 import { poland as polish } from '../cours/poland.ts'
+import { czechSite } from '../cours/plan.ts'
 import { form, site } from '../south/louvreSites.ts'
-import { czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
+import { czechKiosk, czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
-import { rect } from './pen.ts'
-import { salon } from '../south/hotelSites.ts'
-import { diamonds } from './esplanade.ts'
-import { dome } from '../south/diamantaireSites.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { floor, gallery, hall, opening } from '../britishPlan.ts'
@@ -53,16 +50,12 @@ function cours() {
   const frames = coursFrames()
   within(frames.czech, () => {
     for (const s of [-1, 1]) inscribe('czech', czechName, s * 5.32, 2.55, -3.75, 0xe2dac6)
+    const { x, z } = czechSite.kiosk
+    inscribe('czech-kiosk', czechKiosk, x, 2.29, z + 1.25)
   })
   within(frames.poland, () => {
     inscribe('poland-front', polandFront, 0.02, 4.63, 0)
     group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
-  })
-}
-function esplanade() {
-  group(dome.x, 0, dome.z, 0, () => {
-    for (let k = 2; k < 8; k += 4)
-      group(0, 0, 0, k * 45, () => inscribe('diamond', diamonds, 0, 1.5, dome.wall - 0.04))
   })
 }
 function tourism() {
@@ -95,7 +88,6 @@ function britain() {
 export function placeSigns() {
   britain()
   tourism()
-  esplanade()
   louvre()
   goldscheider()
   cours()

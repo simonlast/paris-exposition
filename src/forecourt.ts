@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { lamp } from './bridge.ts'
 import type { Planting } from './foliage.ts'
 import { bush, cedar, hedge, lawn } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
@@ -30,6 +29,116 @@ function chain(x: number, a: number, b: number) {
   }
   for (let i = 0; i < n; i++)
     relief('honour-chain' + span.toFixed(2), () => links(span), x, 0, a + i * span, 1, 1, 1, iron)
+}
+// Low fence of plain iron uprights between two rails.
+function pickets([x0, z0]: number[], [x1, z1]: number[]) {
+  const long = Math.hypot(x1 - x0, z1 - z0),
+    turn = (-Math.atan2(z1 - z0, x1 - x0) * 180) / Math.PI
+  group((x0 + x1) / 2, 0, (z0 + z1) / 2, turn, () =>
+    relief(
+      'honour-pickets' + long.toFixed(2),
+      () => {
+        const g = new Mold()
+        const n = Math.round(long / 0.115)
+        for (let i = 0; i <= n; i++) {
+          const x = (i / n - 0.5) * long,
+            post = i % 18 === 0
+          g.line(
+            [
+              [x, 0, 0],
+              [x, post ? 1.02 : 0.88, 0],
+            ],
+            post ? 0.022 : 0.009,
+            4,
+          )
+        }
+        for (const y of [0.12, 0.78])
+          g.line(
+            [
+              [-long / 2, y, 0],
+              [long / 2, y, 0],
+            ],
+            0.014,
+            4,
+          )
+        return g.geometry()
+      },
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      iron,
+    ),
+  )
+}
+// The tall slim street lamp of Paris, with its glazed lantern and crown.
+// CNAM-III-5 and A46137S.
+const lampPost: [number, number][] = [
+  [0, 0.24],
+  [0.1, 0.24],
+  [0.14, 0.19],
+  [0.3, 0.17],
+  [0.38, 0.2],
+  [0.46, 0.13],
+  [0.95, 0.105],
+  [1.05, 0.135],
+  [1.13, 0.085],
+  [1.5, 0.062],
+  [2.6, 0.045],
+  [2.68, 0.075],
+  [2.76, 0.042],
+  [2.98, 0.038],
+  [3.04, 0.07],
+  [3.1, 0.05],
+  [3.2, 0.13],
+  [3.23, 0.13],
+]
+export function streetLamp(x: number, z: number) {
+  const tone = 0x1d211f
+  group(x, 0, z, 0, () => {
+    for (let i = 1; i < lampPost.length; i++) {
+      const [y0, r0] = lampPost[i - 1],
+        [y1, r1] = lampPost[i]
+      if (y1 > y0) drum(0, y0, 0, r0, y1 - y0, tone, 12, r1 / r0)
+    }
+    // Lantern: four leaning panes in thin bars, a deep hood and a small crown.
+    drum(0, 3.23, 0, 0.17, 0.58, 0xd9d6c4, 4, 1.62)
+    relief('street-lantern', lantern, 0, 3.23, 0, 1, 1, 1, tone)
+  })
+}
+function lantern() {
+  const g = new Mold()
+  const at = (k: number, r: number, y: number): [number, number, number] => {
+    const a = (k * Math.PI) / 2
+    return [r * Math.sin(a), y, r * Math.cos(a)]
+  }
+  for (let k = 0; k < 4; k++) {
+    g.line([at(k, 0.175, 0), at(k, 0.285, 0.58)], 0.013, 4)
+    g.line([at(k, 0.175, 0), at(k + 1, 0.175, 0)], 0.014, 4)
+    g.line([at(k, 0.3, 0.58), at(k + 1, 0.3, 0.58)], 0.026, 4)
+    // Scrolls that stand on the corners of the hood.
+    g.line([at(k, 0.31, 0.58), at(k, 0.34, 0.66), at(k, 0.29, 0.68)], 0.014, 4)
+    g.line([at(k, 0.24, 0.69), at(k, 0.13, 0.77), at(k, 0.1, 0.9), at(k, 0.14, 0.97)], 0.016, 4)
+  }
+  for (const [y0, y1, r0, r1] of [
+    [0.58, 0.72, 0.29, 0.21],
+    [0.72, 0.76, 0.21, 0.1],
+    [0.76, 0.9, 0.1, 0.1],
+    [0.9, 0.96, 0.13, 0.06],
+  ]) {
+    const n = 16
+    for (let i = 0; i < n; i++) {
+      const p = (j: number, r: number, y: number) => {
+        const a = (j * 2 * Math.PI) / n
+        return g.vertex(new T.Vector3(r * Math.sin(a), y, r * Math.cos(a)))
+      }
+      const [a, b, c, d] = [p(i, r0, y0), p(i + 1, r0, y0), p(i + 1, r1, y1), p(i, r1, y1)]
+      g.indices.push(a, b, c, a, c, d)
+    }
+  }
+  return g.geometry()
 }
 function links(span: number) {
   const g = new Mold()
@@ -79,13 +188,18 @@ function bandedMast(h: number) {
   for (const s of both)
     for (const [k, c] of [0x8d4632, 0x8a7a45].entries())
       relief('honour-pennants' + k, () => pennants(h, k), 0, 0, 0, 1, 1, 1, c, s < 0 ? 180 : 0)
-  for (const s of both) relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
+  for (const s of both)
+    relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
 }
 const line = (h: number, t: number) =>
   new T.Vector3(1.32 - 1.22 * t - 0.18 * Math.sin(Math.PI * t), 3.1 + t * (h - 3.3), 0.16 * (1 - t))
 function halyard(h: number) {
   const g = new Mold()
-  g.cord(Array.from({ length: 15 }, (_, i) => line(h, i / 14)), 0.008, 3)
+  g.cord(
+    Array.from({ length: 15 }, (_, i) => line(h, i / 14)),
+    0.008,
+    3,
+  )
   return g.geometry()
 }
 // Narrow pennants hang from the halyard, alternately rust and olive.
@@ -100,7 +214,15 @@ function pennants(h: number, odd: number) {
     const row = (t: number) => {
       const p = b.clone().lerp(a, t)
       return [0, 0.5, 1].map((u) =>
-        p.clone().add(new T.Vector3(out * u * (1 - t * 0.2), -0.42 * u * (1 - t * 0.55), swing * u + 0.05 * Math.sin(5 * u + 3 * t + i))),
+        p
+          .clone()
+          .add(
+            new T.Vector3(
+              out * u * (1 - t * 0.2),
+              -0.42 * u * (1 - t * 0.55),
+              swing * u + 0.05 * Math.sin(5 * u + 3 * t + i),
+            ),
+          ),
       )
     }
     const rows = [row(0), row(0.5), row(1)]
@@ -152,11 +274,23 @@ export function forecourtGarden() {
   for (const m of forecourt.masts)
     if (m.banded) group(m.x, 0, m.z, 12, () => bandedMast(m.h))
     else {
+      drum(m.x, 0, m.z, 1.75, 0.13, 0xb9b2a4, 40)
+      drum(m.x, 0.13, m.z, 1.5, 0.02, 0x9d978b, 40)
       drum(m.x, 0, m.z, 0.42, 0.5, silver, 12, 0.8)
       drum(m.x, 0.4, m.z, 0.1, m.h - 0.4, silver, 10, 0.55)
       oval(m.x, m.h, m.z, 0.24, 0.24, 0.24, 0xb99a54)
     }
-  for (const { x, z } of forecourt.lamps) lamp(x, z, 3.7)
+  for (const { x, z } of forecourt.lamps) streetLamp(x, z)
+  // CNAM-III-5: clipped boxes at the feet of the last gateway and a low iron
+  // fence before it. The fence ends short of the next gateway, to leave a way in.
+  for (const x of [29.72, 37.8]) hedge(x, -202.35, 1.5, 1.25, 1.1, 0)
+  const line = [
+    [43, -204.8],
+    [30.2, -204.75],
+    [28.3, -202.8],
+    [25.4, -197.9],
+  ]
+  for (let i = 1; i < line.length; i++) pickets(line[i - 1], line[i])
   lawn(-16.2, -212, 13.6, 28.6)
   lawn(22.4, -212, 15.4, 28.6)
   cedar(forecourt.cedar.x, forecourt.cedar.z, 5.4, 6.8)
@@ -169,7 +303,9 @@ export function forecourtGarden() {
 export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   const open = (x: number, z: number, r: number) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].every((k) => walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
+    [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
+      walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
+    )
   function row(offset: number, a: number, b: number, shift: number) {
     for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {
       const seed = x * 0.37 + offset
@@ -179,7 +315,13 @@ export function forecourtTrees(): Planting[] {
       // A47920 looks north-west from here with nothing in its way.
       if (u > 10 && u < 36 && v > -166) continue
       const r = wave(seed + 11)
-      trees.push({ x: u, z: v, height: 17.2 + 3.6 * r, width: 0.88 + 0.14 * wave(seed + 3), angle: 6.283 * wave(seed + 7) })
+      trees.push({
+        x: u,
+        z: v,
+        height: 17.2 + 3.6 * r,
+        width: 0.88 + 0.14 * wave(seed + 3),
+        angle: 6.283 * wave(seed + 7),
+      })
     }
   }
   // South of the drive, before Belgium. Then three rows north of it.
@@ -191,6 +333,6 @@ export function forecourtTrees(): Planting[] {
   // The curved end of the Grand Palais stands close behind them.
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -14.4, z: -196.2, height: 12.4, width: 0.92, angle: 1.1 })
+  trees.push({ x: -14.4, z: -196.2, height: 16, width: 0.84, angle: 1.1, airy: true })
   return trees
 }

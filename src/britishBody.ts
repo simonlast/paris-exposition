@@ -13,6 +13,7 @@ import {
 } from './britishPaint.ts'
 import { britishSite } from './britishMetal.ts'
 import { bays, fountainSill } from './britishSide.ts'
+import { grassPlot } from './gardens.ts'
 import { lights } from './britishPlan.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
@@ -314,8 +315,14 @@ function ridge(f: Form) {
   const [near, last] = [-11.84, -30.2]
   const { left, right, half } = lights.gallery
   const up = new T.Vector3(0, 1, 0)
-  const sheetOf = (x0: number, x1: number, z0: number, z1: number) =>
+  // Zinc above and a whitewashed ceiling below, which carries the light down.
+  const sheetOf = (x0: number, x1: number, z0: number, z1: number) => {
     face(f, [at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)], up)
+    f.use('plaster', 0xe6e2d8)
+    const low = [at(x0, z0, -0.12), at(x1, z0, -0.12), at(x1, z1, -0.12), at(x0, z1, -0.12)]
+    face(f, low, up.clone().negate())
+    f.use('zinc', 0xb4b2a8)
+  }
   for (const s of both) {
     const [l, r] = [s * left, s * right]
     f.use('zinc', 0xb4b2a8)
@@ -1058,40 +1065,26 @@ function niche(f: Form) {
   })
 }
 
-// Strip of turf at the foot of the river side (A45536, A46152S).
-function turf(f: Form) {
-  const slices = 7
-  const cells = 60,
-    [near, last] = [-3.4, -31]
-  const inner = (z: number) => -(z > -11.6 ? 7.62 : wall + 0.05)
-  // Rounded at the two ends.
+// Strip of turf at the foot of the river side (A45536, A46152S), rounded at its
+// two ends. Hung on the main thread, in the frame of the entrance.
+export function britishLawn() {
+  const [near, last] = [-3.4, -31]
   const edge = (z: number) => {
     const end = Math.min(1, Math.max(0, Math.min(near - z, z - last) / 1.5))
-    return -(
-      7.7 +
-      1.65 * Math.sqrt(1 - (1 - end) ** 2) +
-      0.05 * Math.sin(z * 1.3) +
-      0.03 * Math.sin(z * 3.7)
-    )
+    return -(7.72 + 1.65 * Math.sqrt(1 - (1 - end) ** 2))
   }
-  // Short cells at the ends, where the outline turns.
-  const station = (k: number) => near + ((last - near) * (1 - Math.cos((Math.PI * k) / cells))) / 2
-  for (let k = 0; k < cells; k++) {
-    const [a, b] = [station(k), station(k + 1)]
-    f.use('lawn', 0xffffff)
-    for (let i = 0; i < slices; i++) {
-      const y = 0.03 + (i / (slices - 1)) * 0.065
-      f.level(i / (slices - 1))
-      const mid = (a + b) / 2
-      f.quad(
-        [edge(a), y, a],
-        [inner(mid), y, a],
-        [inner(mid), y, b],
-        [edge(b), y, b],
-        [edge(a), a, inner(mid), a, inner(mid), b, edge(b), b],
-      )
-    }
-  }
+  // Closer points at the ends, where the outline turns.
+  const n = 40
+  const rim = Array.from({ length: n + 1 }, (_, k): Point => {
+    const z = near + ((last - near) * (1 - Math.cos((Math.PI * k) / n))) / 2
+    return [edge(z), z]
+  })
+  const back = -(wall + 0.05)
+  grassPlot(
+    'britain-lawn',
+    [...rim, [back, last], [back, -11.6], [-7.62, -11.6], [-7.62, near]],
+    () => 0.06,
+  )
 }
 
 export function britishBody() {
@@ -1102,6 +1095,5 @@ export function britishBody() {
   drawing(f)
   portal(f)
   niche(f)
-  turf(f)
   return f
 }

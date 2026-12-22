@@ -19,6 +19,30 @@
 2. The upper part of the building is too simple. The photograph shows carved figures along the side as well as the front, many stepped blocks and a low dome on top, and tower corners with sculpture; the scene has blank side panels, a plain box roof and bare tower blocks.
 3. The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows.
 
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.
+2. Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.
+3. Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.
+4. The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.
+5. Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Frieze and name | fail | fail | Melted slab with a pixel edge on black board |
+| Porch and steps | fail | fail | The left wing is missing |
+| Crown and side frieze | fail | fail | Three blank boards for a row of figures |
+| Tower | fail | fail | Boxes for statues |
+| Double lamp and trees | fail | fail | The lamp is missing |
+| Windows, hedge and lattice | fail | fail | The garden is missing |
+| Frieze, a few steps away | fail |  | Lumps like melted soap |
+| Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
+| Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
+
+**Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
+
 ## A45678S
 
 **Poland · Court and Kuna’s Rhythm** · matters 3 of 5

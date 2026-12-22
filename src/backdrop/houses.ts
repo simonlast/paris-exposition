@@ -106,18 +106,56 @@ const colour = `
         gloss*=1.-.6*rail;
       }
     } else {
-      // Rusticated ground floor with shop fronts or carriage doors.
-      float shop=step(.38,hash1(seed*23.1));
-      float half_=.5*mix(1.7,bay*.86,shop)/bay;
-      float head=mix(3.3,3.05,shop);
-      float open=train(cell,.5-half_,.5+half_,w)*pulse(y,plain?.9:.12,head,dy);
+      // Rusticated ground floor. One bay is the way into the house, and
+      // each run of others is a shop, a cafe, or the windows of a flat.
+      float place=floor(cell), pick=hash1(seed*91.+place*3.7);
+      float gate=1.-step(.5,abs(place-floor(hash1(seed*37.)*max(1.,floor(vWide/bay)))));
+      float trade=step(.55,hash1(seed*23.1))*(1.-gate);
+      float half_=.5*mix(mix(1.25,2.5,gate),bay*.88,trade)/bay;
+      float head=mix(mix(2.9,3.35,gate),3.12,trade);
+      float foot=mix(mix(1.05,.02,gate),.02,trade);
+      float across=(fract(cell)-.5)/half_;
+      float open=train(cell,.5-half_,.5+half_,w)*pulse(y,foot,head,dy);
       tint*=1.-.30*train(y/.5,0.,.09,dy/.5);
-      vec3 wood=mix(vec3(.05,.035,.022),mix(vec3(.02,.05,.04),vec3(.09,.025,.018),hash1(seed*61.)),step(.45,hash1(seed*3.3)));
-      float pane=train(cell,.5-half_*.86,.5+half_*.86,w)*pulse(y,.85,2.55,dy);
-      vec3 front=mix(wood,vec3(.028,.03,.03),pane);
-      front=mix(front,mix(wood*1.4,vec3(.38,.33,.22),.35),pulse(y,2.62,3.0,dy)*train(cell,.2,.8,w));
+      tint*=1.+.12*train(cell,.5-half_-.14/bay,.5+half_+.14/bay,w)*pulse(y,foot-.1,head+.18,dy)*(1.-open);
+      // Painted joinery: near black, bottle green, oxblood, navy, or oak.
+      float hue=hash1(seed*61.+floor(place*.5)*trade);
+      vec3 wood=hue<.24 ? vec3(.018,.019,.018) : hue<.46 ? vec3(.018,.040,.029) : hue<.66 ? vec3(.062,.021,.016)
+        : hue<.80 ? vec3(.020,.030,.062) : hue<.92 ? vec3(.105,.062,.030) : vec3(.33,.30,.23);
+      wood*=.85+.3*grime;
+      float wa=du/bay/half_;
+      // Shops: panelled stall riser, plate glass, a glazed door, a name board.
+      float door=train(across*.5+.5,.36,.64,wa*.5)*step(.45,pick);
+      float glass=train(across*.5+.5,.05,.95,wa*.5)*pulse(y,mix(.72,.42,door),2.5,dy);
+      glass*=1.-.9*(pulse(across,-.30,-.26,wa)+pulse(across,.26,.30,wa))*step(.45,pick);
+      glass*=1.-.8*pulse(y,2.06,2.13,dy);
+      float shelf=noise2(vec2(u*2.1+seed*50.,y*3.3));
+      vec3 stock=mix(vec3(.020,.022,.023),mix(vec3(.17,.13,.085),vec3(.19,.19,.17),hash1(floor(u*1.7)+seed)),
+        smoothstep(.45,.8,shelf)*(1.-smoothstep(1.2,2.,y))*.8);
+      stock=mix(stock,vec3(.36,.34,.29),step(.72,hash1(seed*13.))*pulse(y,.7,1.35,dy)*.8);
+      vec3 front=mix(wood,stock,glass);
+      front*=1.-.35*(pulse(y,.60,.66,dy)+pulse(y,.16,.2,dy));
+      // Gilt letters on the board stay a broken line at this distance.
+      float word=train(u/.19,.18,.74,du/.19)*step(.16,hash1(floor(u/.19)+seed*9.))*pulse(abs(across),-1.,.62,wa)*(.6+.4*hash1(floor(u/.19)*3.1+floor(y/.08)));
+      front=mix(front,mix(vec3(.42,.32,.15),vec3(.44,.42,.36),step(.5,pick)),word*pulse(y,2.74,2.93,dy)*.7);
+      // Some roll their striped blind part of the way down.
+      float blind=step(.70,hash1(seed*47.+place))*pulse(y,2.05,2.62,dy);
+      vec3 cloth=mix(vec3(.33,.30,.235),hue<.5 ? vec3(.115,.050,.038) : vec3(.10,.125,.10),train(u/.42,0.,.5,du/.42)*step(.4,hash1(seed*29.)));
+      front=mix(front,cloth*(.72+.28*smoothstep(2.05,2.6,y)),blind);
+      // The house door: two leaves with raised panels under a fanlight.
+      float leaf=abs(across);
+      vec3 gates=wood*(1.-.45*(pulse(leaf,.0,.03,wa)+pulse(leaf,.16,.20,wa)+pulse(leaf,.80,.84,wa)))
+        *(1.-.4*(pulse(y,1.02,1.08,dy)+pulse(y,2.36,2.44,dy)));
+      gates=mix(gates,vec3(.03,.035,.037),pulse(y,2.52,3.2,dy)*(1.-.8*train(across*3.,.0,.10,wa*3.)));
+      // Ground floor flats keep curtains and a barred window.
+      float bars_=train(across*2.5+.5,.0,.1,wa*2.5)+pulse(y,1.85,1.92,dy);
+      vec3 flat_=mix(mix(vec3(.03,.034,.036),vec3(.36,.34,.29),.75*step(.4,pick)),vec3(.40,.38,.33),min(1.,bars_));
+      front=mix(mix(flat_,gates,gate),front,trade);
+      if(plain) front=mix(wood,vec3(.03,.033,.035),train(across*.5+.5,.08,.92,wa*.5)*pulse(y,1.,2.7,dy));
+      // The opening is set back, so its head lies in shadow.
+      front*=1.-.55*pulse(y,head-.16,head,dy);
       tint=mix(tint,front,open);
-      gloss=open*pane;
+      gloss=open*glass*trade*(1.-blind);
       // Street dirt and splash at the foot.
       tint*=1.-.35*(1.-smoothstep(.0,1.1,y));
     }
