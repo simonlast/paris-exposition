@@ -1,55 +1,60 @@
 {
- "CC0 1.0": {
-  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "show": true
- },
- "Public domain": {
-  "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "show": true
- },
- "CC BY-SA 4.0": {
-  "url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "show": true
- },
- "CC BY-SA 3.0": {
-  "url": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "show": true
- },
- "CC BY-SA 2.0": {
-  "url": "https://creativecommons.org/licenses/by-sa/2.0/",
-  "show": true
- },
- "CC BY 4.0": {
-  "url": "https://creativecommons.org/licenses/by/4.0/",
-  "show": true
- },
- "CC BY 2.0": {
-  "url": "https://creativecommons.org/licenses/by/2.0/",
-  "show": true
- },
- "Etalab 2.0": {
-  "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
-  "show": true
- },
- "ODbL 1.0": {
-  "url": "https://opendatacommons.org/licenses/odbl/1-0/",
-  "show": true
- },
- "Non-commercial · Cnum": {
-  "url": "https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php",
-  "show": true
- },
- "Non-commercial · Smithsonian": {
-  "url": "https://www.si.edu/termsofuse",
-  "show": true
- },
- "Link only · MAD Paris": {
-  "url": "https://madparis.fr/Legal-notice",
-  "show": false
- },
- "Link only": {
-  "url": null,
-  "show": false,
-  "note": "No permission to reproduce has been established. The picture opens at its archive."
- }
+  "CC0 1.0": {
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "show": true
+  },
+  "Public domain": {
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "show": true
+  },
+  "CC BY-SA 4.0": {
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "show": true
+  },
+  "CC BY-SA 3.0": {
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "show": true
+  },
+  "CC BY-SA 2.0": {
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "show": true
+  },
+  "CC BY 4.0": {
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "show": true
+  },
+  "CC BY 2.0": {
+    "url": "https://creativecommons.org/licenses/by/2.0/",
+    "show": true
+  },
+  "Etalab 2.0": {
+    "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+    "show": true
+  },
+  "ODbL 1.0": {
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "show": true
+  },
+  "Non-commercial · Cnum": {
+    "url": "https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php",
+    "show": true
+  },
+  "Non-commercial · Smithsonian": {
+    "url": "https://www.si.edu/termsofuse",
+    "show": true
+  },
+  "Link only · MAD Paris": {
+    "url": "https://madparis.fr/Legal-notice",
+    "show": false
+  },
+  "Link only": {
+    "url": null,
+    "show": false,
+    "note": "No permission to reproduce has been established. The picture opens at its archive."
+  },
+  "Public domain · United States": {
+    "url": "https://rightsstatements.org/vocab/NoC-US/1.0/",
+    "show": true,
+    "note": "Public domain in the United States according to the New York Public Library. It may still be protected elsewhere."
+  }
 }

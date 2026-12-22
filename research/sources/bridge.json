@@ -96,9 +96,9 @@
   "link": "https://exhibitions.bgc.bard.edu/soniadelaunay/maison-sonia-making/",
   "licence": "Link only",
   "colour": true,
-  "shows": "Surviving simultaneous fabrics 70 and 86 and an appliqué scarf. They guided the inferred colours.",
+  "shows": "Boutique Simultané, shop 16. Surviving simultaneous fabrics 70 and 86 and an appliqué scarf. They guided the inferred colours.",
   "supports": [
-   "16"
+   "61"
   ]
  },
  "Cade-577": {
@@ -109,9 +109,9 @@
  },
  "CH-Simultane": {
   "supports": [
-   "16"
+   "61"
   ],
-  "shows": "The quay window in full: the album, four patterned cloths, bags and scarves, with the shelves in the side recess."
+  "shows": "Boutique Simultané, shop 16. The quay window in full: the album, four patterned cloths, bags and scarves, with the shelves in the side recess."
  },
  "CNAM-II-6": {
   "supports": [
@@ -379,11 +379,11 @@
   "date": "1925",
   "archive": "New York Public Library",
   "link": "https://digitalcollections.nypl.org/items/332aba00-29ae-0133-36a3-60f81dd2b63c",
-  "licence": "Public domain",
+  "licence": "Public domain · United States",
   "colour": true,
-  "shows": "The album that stands open in the quay window. Its plates also give the colours used for the cloths.",
+  "shows": "Boutique Simultané, shop 16. The album that stands open in the quay window. Its plates also give the colours used for the cloths.",
   "supports": [
-   "16"
+   "61"
   ],
   "files": [
    "src/simultane.webp"
