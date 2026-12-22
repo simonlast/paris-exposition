@@ -103,6 +103,14 @@
     "date": "2026-12-22",
     "before": "bae986cb5c59ce6d"
   },
+  "belgian-beckoning": {
+    "shape": "4b0ddab289d889fc",
+    "verdict": "waiting"
+  },
+  "belgian-boy": {
+    "shape": "3b4cc0ad97e7f014",
+    "verdict": "waiting"
+  },
   "belgian-craftsman": {
     "shape": "b3aa1c5851875025",
     "verdict": "fail",
@@ -347,5 +355,33 @@
     "worst": "9: the stretched leg ends cut off, without a foot",
     "date": "2026-12-22",
     "before": "f1d5e32c2a0a1358"
+  },
+  "tous-frieze": {
+    "shape": "d79de08c9c2bbef6",
+    "verdict": "waiting"
+  },
+  "tous-frieze-long": {
+    "shape": "cbf9df66b3075821",
+    "verdict": "waiting"
+  },
+  "tous-letters": {
+    "shape": "795fa08798a58c88",
+    "verdict": "waiting"
+  },
+  "tous-pair": {
+    "shape": "92065e586c9454ca",
+    "verdict": "waiting"
+  },
+  "tous-ring": {
+    "shape": "d52f8023eb4b7f7c",
+    "verdict": "waiting"
+  },
+  "tous-ring-low": {
+    "shape": "dae5100a6862bc11",
+    "verdict": "waiting"
+  },
+  "tous-three": {
+    "shape": "c8e36f2a7d45e28e",
+    "verdict": "waiting"
   }
 }
