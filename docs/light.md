@@ -1,0 +1,33 @@
+# Light and exposure
+
+How the scene is lit, what is settled, and how to check it. Bakes are run by the release thread.
+
+## How it works
+
+- **Sun.** `src/parisLight.ts` gives the hour, strength and sky for the walk and for each photograph. The walk is at 17:00 UTC on 18 June with a sun of 0xffe4c6, about as warm as a real sun 28 degrees up. An oranger sun turned white plaster yellow and its shade brown.
+- **Bounced light.** `tools/bounce.mjs` writes the whole site as triangles, and `tools/bounce.py` traces the light into a volume of probes about 1.7 m apart. `src/bounceGrid.json` holds its layout. Two wings carry it to the Concorde gate and past L'Esprit Nouveau.
+- **Rooms.** An interior needs closer probes, or daylight leaks through its walls and it looks lit from everywhere. Add it to `rooms` in `src/bounceGrid.json`: the centre of its floor, its turn, its size and the number of slices across. `python3 tools/bounce.py --rooms` then traces only the rooms, in about two minutes, if a full bake is on disk.
+- **Exposure.** `src/renderer/contact.ts` measures the picture, mostly around its middle, and opens or closes like an eye: up to 4.6 times, 0.9 seconds to open and 0.4 to close. Photographs keep the fixed exposure of their survey entry.
+- **Colour of the bounce in photographs.** The bake uses the walking sun, so a photograph gets the bounce scaled and tinted for its own light. Set `bounce` in `parisLight.ts` when the photograph's sun reaches a floor that the walking sun leaves in shade.
+
+## Checking against exact light
+
+    node tools/bounce.mjs
+    CHROME=/opt/pw-browsers/chromium node tools/light/capture.mjs polishHall
+    python3 tools/light/reference.py polishHall
+    python3 tools/light/compare.py polishHall
+
+The last command writes the live picture, the same picture under path-traced light and a map of the difference to `.test/light/compare`. Red is too bright and blue too dark. Views are in `tools/light/views.json`. Run the bake and the tracer alone: they share about 2 GB of triangles.
+
+## Traps
+
+- A material whose colour the export cannot read counts as white paper and floods its neighbours with light. The export lists these under `unread`.
+- A dark or orange room is usually paint standing in for missing light. Fix the light and take the plate's colour for the paint.
+- Turning shadow samples per pixel leaves dots or combs. Each block of two by two pixels now shares its samples instead.
+
+## Open
+
+- The space right under benches and in deep niches is still up to a stop too bright.
+- L'Esprit Nouveau's living room and the other interiors have no room volume yet.
+- Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.
+- Near trees in open shade look slightly hazy when the eye is wide open.

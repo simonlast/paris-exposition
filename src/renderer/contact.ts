@@ -251,7 +251,7 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
     }
-    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.8),1.,6.5);
+    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.8),1.,4.6);
     // Facing the sun, the eye narrows until the sky around it has colour.
     wanted*=1.-.42*unveiled();
     float before=texelFetch(opened,ivec2(0),0).x;

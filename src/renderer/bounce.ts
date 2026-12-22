@@ -5,8 +5,10 @@ import grid from '../bounceGrid.json' with { type: 'json' }
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
 // the direction of the bounce, and the direction of the open sky.
 // Two wings along the right bank follow the main block as extra slices in z.
+// Rooms come last, each a small turned box with probes a hand's breadth apart.
 const [nx, ny, main] = grid.counts
-const nz = main + 2 * grid.wings
+const site = main + 2 * grid.wings
+const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
@@ -35,7 +37,34 @@ export async function loadBounce(url: string) {
 const cell = grid.extent.map((v, i) => v / grid.counts[i])
 const half = grid.extent[0] / 2
 const shift = (nx - 2) * cell[0]
-const vec = (v: number[]) => `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
+// Move the lookup into the first room that holds the surface. A room takes a
+// shorter step off the wall, because its probes stand closer together.
+let first = site
+const rooms = grid.rooms
+  .map((r) => {
+    const a = (r.turn * Math.PI) / 180,
+      from = first
+    first += r.slices
+    const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
+    return `
+  {
+    vec3 d=p-${vec(r.at)};
+    mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
+    d.xz=turn*d.xz;
+    if(abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+      vec3 m=n;
+      m.xz=turn*m.xz;
+      cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
+      cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
+      edge=1.;
+    }
+  }`
+  })
+  .join('')
+
+function vec(v: number[]) {
+  return `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
+}
 
 export const bounceUniforms = `
 uniform highp sampler3D bounceColour, bounceAxis, skyAxis;
@@ -58,6 +87,7 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
+${rooms}
   vec3 uvw=cellAt/${vec([nx, ny, nz])};
   vec4 a=texture(bounceColour,uvw);
   vec3 toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;

@@ -253,7 +253,13 @@ function exposure(id: string): {
     case 'A73293':
     case 'A45684S':
     case 'GARVEST-1925':
-      return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.97,
+        strength: 0.6,
+        sky: 1.1,
+        environment: 0.95,
+      }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-65':
@@ -282,6 +288,6 @@ function exposure(id: string): {
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
+      return { sun: paris(june18, 17), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

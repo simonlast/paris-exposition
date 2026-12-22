@@ -22,7 +22,11 @@ LUMA = np.array([0.2126, 0.7152, 0.0722], 'f4')
 def develop(c):
     """The film response of src/renderer/contact.ts, without the sun's glare."""
     small = c[::8, ::8] @ LUMA
-    iris = np.clip((0.16 / np.exp(np.log(np.clip(small, 0.004, 0.8)).mean())) ** 0.55, 1, 2.6)
+    rows, cols = np.mgrid[0:small.shape[0], 0:small.shape[1]]
+    near = (((cols + 0.5) / small.shape[1] - 0.5) / 0.42) ** 2 + (((rows + 0.5) / small.shape[0] - 0.55) / 0.38) ** 2
+    weight = np.exp(-near) * (1 - 0.65 * np.clip((small - 0.7) / 0.6, 0, 1))
+    mean = np.exp((np.log(np.clip(small, 0.004, 0.8)) * weight).sum() / weight.sum())
+    iris = np.clip((0.27 / mean) ** 0.8, 1, 4.6)
     veil = sum(gaussian_filter(c, (s, s, 0)) for s in (10, 25, 60)) / 3
     c = (c * 0.955 + 0.045 * np.minimum(veil, 2.5)) * iris * 1.12
     h, w = c.shape[:2]

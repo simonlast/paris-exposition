@@ -6,7 +6,9 @@ embreex. Writes src/bounce.bin, read by src/renderer/bounce.ts.
 The grid covers the bridge and the esplanade. Two wings carry it along the
 right bank, east to the Concorde and west past the Village français. They have
 the same width and follow the main block as extra slices in z. src/renderer/bounce.ts
-reads the same layout.
+reads the same layout. Rooms follow last: turned boxes with much closer probes
+and more rays, because daylight enters them through a few small openings.
+python tools/bounce.py --rooms traces only the rooms again, from the last run.
 
 Each probe stores two linear spherical harmonic fields as irradiance:
   sky    fraction of an open, uniform sky that reaches the point (scalar)
@@ -14,7 +16,7 @@ Each probe stores two linear spherical harmonic fields as irradiance:
 Later iterations light the hit surfaces with the previous field, so light
 reflects several times. All values are for the fixed walking sun.
 """
-import gzip, json, multiprocessing as mp, sys, time
+import gzip, json, multiprocessing as mp, os, sys, time
 import numpy as np
 from embreex import rtcore_scene as rtcs
 from embreex.mesh_construction import TriangleMesh
@@ -23,7 +25,8 @@ grid = json.load(open('src/bounceGrid.json'))
 lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
 counts = np.array(grid['counts'])
 scale = grid['bounceScale']
-RAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 128
+numbers = [int(a) for a in sys.argv[1:] if a.isdigit()]
+RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 768
 PASSES = 2
 info = json.load(open('.test/bounce/scene.json'))
 sun_dir = np.array(info['sun'], 'f4')
@@ -42,14 +45,29 @@ scene = rtcs.EmbreeScene()
 mesh = TriangleMesh(scene, tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 
-i = np.arange(RAYS) + 0.5
-y = 1 - 2 * i / RAYS
-t = i * 2.39996323
-base = np.stack([np.sqrt(1 - y * y) * np.cos(t), y, np.sqrt(1 - y * y) * np.sin(t)], 1).astype('f4')
+
+def sphere(count):
+    i = np.arange(count) + 0.5
+    y = 1 - 2 * i / count
+    t = i * 2.39996323
+    return np.stack([np.sqrt(1 - y * y) * np.cos(t), y, np.sqrt(1 - y * y) * np.sin(t)], 1).astype('f4')
+
+
 cell = extent / counts
 nx, ny, main = counts
 wing = grid['wings']
-nz = main + 2 * wing
+site = main + 2 * wing
+rooms, nz = [], site
+for r in grid['rooms']:
+    a = np.radians(r['turn'])
+    size = np.array(r['size'])
+    rooms.append(dict(
+        first=nz, slices=r['slices'], at=np.array(r['at']), size=size,
+        cell=size / [nx, ny, r['slices']],
+        # World to room. The transpose turns back.
+        turn=np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]),
+    ))
+    nz += r['slices']
 total = nx * ny * nz
 # A wing starts two columns inside the main block, so both hold the same
 # probes on either side of the line where the shader changes over.
@@ -62,11 +80,17 @@ def centres(ids):
     k[:, 2] -= np.where(side > 0, main, np.where(side < 0, main + wing, 0))
     p = (k + 0.5) * cell + lower
     p[:, 0] += side * shift
+    layer = ids // (nx * ny)
+    for r in rooms:
+        own = (layer >= r['first']) & (layer < r['first'] + r['slices'])
+        at = np.stack([ids % nx, ids // nx % ny, layer - r['first']], 1)[own]
+        p[own] = ((at + 0.5) * r['cell'] - r['size'] * [0.5, 0, 0.5]) @ r['turn'] + r['at']
     return p.astype('f4')
 
 
-def slices(p):
+def slices(p, n):
     """Grid coordinates of world points, and the first and last slice allowed."""
+    surface, p = p, p + 0.6 * n
     side = np.where(np.abs(p[:, 0]) > extent[0] / 2 - cell[0], np.sign(p[:, 0]), 0)
     side = np.where(p[:, 2] < lower[2] + wing * cell[2], side, 0)
     q = (p - lower - np.stack([side * shift, 0 * side, 0 * side], 1)) / cell - 0.5
@@ -74,12 +98,20 @@ def slices(p):
     last = np.where(side == 0, main, wing) - 1.001
     q[:, :2] = np.clip(q[:, :2], 0, counts[:2] - 1.001)
     q[:, 2] = np.clip(q[:, 2], 0, last) + first
+    for r in rooms:
+        d = (surface - r['at']) @ r['turn'].T
+        half = r['size'] / 2
+        own = (np.abs(d[:, 0]) < half[0]) & (np.abs(d[:, 2]) < half[2]) & (d[:, 1] > -0.3) & (d[:, 1] < r['size'][1])
+        k = ((surface[own] + 0.2 * n[own] - r['at']) @ r['turn'].T + r['size'] * [0.5, 0, 0.5]) / r['cell'] - 0.5
+        k = np.clip(k, 0, np.array([nx, ny, r['slices']]) - 1.001)
+        k[:, 2] += r['first']
+        q[own] = k
     return q
 
 
 def evaluate(field, p, n):
     """Trilinear irradiance of the previous pass at points p facing n."""
-    q = slices(p + 0.6 * n)
+    q = slices(p, n)
     f = q.astype('i4')
     w = q - f
     out = 0
@@ -113,6 +145,8 @@ def work(job):
     field = None if previous is None else np.load(previous, mmap_mode='r')
     p = centres(ids)
     m = len(ids)
+    RAYS = ROOM_RAYS if ids[0] >= nx * ny * site else globals()['RAYS']
+    base = sphere(RAYS)
     # Turn the rays by position, so the shared columns of a wing agree exactly.
     turn = np.round((p - lower) / cell - 0.5)
     a = (turn @ np.array([0.7549, 0.5698, 0.3571]) + 0.3 * seed) % 1 * 2 * np.pi
@@ -164,7 +198,13 @@ def work(job):
 
 def fill(field):
     """Give probes buried in solids the mean of their open neighbours."""
-    v = field.reshape(nz, ny, nx, 11).copy()
+    field = field.reshape(nz, ny, nx, 11)
+    edges = [0, site] + [r['first'] + r['slices'] for r in rooms]
+    return np.concatenate([fill_block(field[a:b]) for a, b in zip(edges, edges[1:])]).reshape(-1, 11)
+
+
+def fill_block(field):
+    v = field.copy()
     valid = v[..., 10] < 0.25
     for _ in range(4):
         acc = np.zeros_like(v)
@@ -182,7 +222,7 @@ def fill(field):
         v[new] = acc[new] / n[new][:, None]
         valid |= new
     v[~valid, :10] = 0
-    return v.reshape(-1, 11)
+    return v
 
 
 if __name__ == '__main__':
@@ -190,17 +230,24 @@ if __name__ == '__main__':
     previous = None
     for k in range(PASSES):
         field = np.empty((total, 11), 'f4')
-        step = 2048
-        jobs = ((np.arange(a, min(total, a + step)), k, previous) for a in range(0, total, step))
+        begin, inner = 0, nx * ny * site
+        if '--rooms' in sys.argv:
+            begin = inner
+            field[:inner] = np.load('.test/bounce/pass%d.npy' % k, mmap_mode='r')[:inner]
+        # Rooms use more rays, so their jobs are smaller and never straddle.
+        spans = [(a, min(inner, a + 2048)) for a in range(begin, inner, 2048)]
+        spans += [(a, min(total, a + 512)) for a in range(inner, total, 512)]
+        jobs = ((np.arange(a, b), k, previous) for a, b in spans)
         with mp.get_context('fork').Pool() as pool:
             for done, (a, out) in enumerate(pool.imap_unordered(work, jobs)):
                 field[a : a + len(out)] = out
                 if done % 100 == 0:
-                    print('pass', k, done * step / total, round(time.time() - start), 's', flush=True)
+                    print('pass', k, done / len(spans), round(time.time() - start), 's', flush=True)
         buried = (field[:, 10] >= 0.25).mean()
         field = fill(field)
         previous = '.test/bounce/pass%d.npy' % k
-        np.save(previous, field)
+        np.save(previous + '.new.npy', field)
+        os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
