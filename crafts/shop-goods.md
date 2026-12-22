@@ -16,6 +16,8 @@
 9. **Fur** is six thin shells over the draped garment, each with fewer hairs than the last (`shells` in `weil.mjs`). Garments under it come from the cloth solver.
 10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m. Faces are still simple.
 11. **Carved shop panels** are traced part by part over the straightened photograph, each part with its own dome and a cut around it (`weil_carving.py`). Relief from brightness alone came out lumpy.
+12. **Pots and vessels** (`enamel.mjs`). Read the width at six or seven heights through the fitted camera and turn that outline. Press it to flat sides where the plate shows facets. Paint each pattern on its own unrolled strip, with the middle facing the photographer.
+13. **A flat front** straightens into a picture in metres. Read every bar, joint and letter from it.
 
 There is no proven method yet for faces or shoes.
 
@@ -25,8 +27,8 @@ There is no proven method yet for faces or shoes.
 
 ### Boutique Simultané, quay window
 
-| Photograph | 3 · best | 2 · beaten | 1 · beaten |
-| --- | --- | --- | --- |
+| Photograph                                                                   | 3 · best                                                                | 2 · beaten                                                              | 1 · beaten                                                              |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![Boutique Simultané, quay window, photograph](pictures/simultane/photo.jpg) | ![Boutique Simultané, quay window, version 3](pictures/simultane/3.jpg) | ![Boutique Simultané, quay window, version 2](pictures/simultane/2.jpg) | ![Boutique Simultané, quay window, version 1](pictures/simultane/1.jpg) |
 
 - **3, 2026-12-22.** Every object placed again with a refitted camera, letters as strips on edge with their own shadow. Shape 0.44, detail 0.34, crisp 1.21. Lost: shape. Objects, screen and sign now fall where the photograph has them, and the letters are fine strips with shadows. Shape reads lower because the older window had a bright cloth where the photograph has reflected sky.
@@ -37,14 +39,25 @@ Photograph: Photo Rep, René Herbst, plate 18, [CH-Simultane](https://www.cooper
 
 ### Fourrures Weil, whole front
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
+| Photograph                                                          | 2 · best                                                       | 1 · beaten                                                     |
+| ------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | ![Fourrures Weil, whole front, photograph](pictures/weil/photo.jpg) | ![Fourrures Weil, whole front, version 2](pictures/weil/2.jpg) | ![Fourrures Weil, whole front, version 1](pictures/weil/1.jpg) |
 
 - **2, 2026-12-22.** Panels traced part by part, reeded wood from its profile, fur in shells, figures from soft solids. Shape 0.83, detail 0.41, crisp 0.63. Lost: crisp. Five different carvings, reeded wood and the real sign. Each fur is a mantle on a figure. The plate's print screen counts as crisp detail.
 - **1, 2026-12-22.** Hand-modelled case, one running animal repeated in every panel. Shape 0.57, detail 0.31, crisp 0.71. The same running animal five times, and a pale painted case.
 
 Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-10](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0085), Non-commercial.
+
+### Fers émaillés, display window
+
+| Photograph                                                                | 2 · best                                                             | 1 · beaten                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
+
+- **2, 2026-12-22.** Outline, place and pattern of every pot read through the fitted camera, cloth from the solver. Shape 0.53, detail 0.28, crisp 0.92. All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth.
+- **1, 2026-12-22.** Plain turned pots with striped overlays, flat floor. Shape 0.31, detail 0.2, crisp 0.63. Pots of the right kind in the wrong shapes and places, on a bare floor.
+
+Photograph: Rapport général, vol. XI, pl. XVII, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-17](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0099), Non-commercial.
 
 <!-- /pieces -->
 
@@ -60,17 +73,18 @@ The low `detail` number has a known cause. The photograph is mostly a reflection
 
 ## Tried and dropped
 
-| Tried | Why it was dropped |
-|---|---|
+| Tried                                                    | Why it was dropped                                             |
+| -------------------------------------------------------- | -------------------------------------------------------------- |
 | A photograph of the display stretched across the opening | The whole display moved as one sheet, and hats looked enormous |
-| Tidy invented goods on a stage | Clean and evenly spaced, so it reads as a toy shop |
-| The averaged motif as the cloth's texture | Soft. Redraw it as sharp shapes instead |
-| Relief read from the brightness of a coarse print | Lumpy animals. Trace each part instead |
-| Pushing fur shells inwards | They turned grey, because their normals faced the skin |
-| Two closed rooms for the two windows | Contradicted by the second photograph |
+| Tidy invented goods on a stage                           | Clean and evenly spaced, so it reads as a toy shop             |
+| The averaged motif as the cloth's texture                | Soft. Redraw it as sharp shapes instead                        |
+| Relief read from the brightness of a coarse print        | Lumpy animals. Trace each part instead                         |
+| Pushing fur shells inwards                               | They turned grey, because their normals faced the skin         |
+| Two closed rooms for the two windows                     | Contradicted by the second photograph                          |
 
 ## Next
 
 - Simultané: brighter light at the front of the window, and a paler reflection of the sky.
 - Weil: the ragged white strips high in both windows. They may be hanging tails or reflections.
+- Fers émaillés: the word on the largest canister and the flowers on one small pot are too coarse to read.
 - Then one window with mannequins and one with shoes. Each becomes a test piece here.

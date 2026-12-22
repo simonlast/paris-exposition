@@ -15,7 +15,8 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 ## Open
 
-- Fourrures Weil needs a strong detail pass, and its carvings are not right.
-- Lettering at the Boutique Simultané looks fake: no shadows, and too solid a material.
+- Fourrures Weil: the ragged white strips high in both windows are not explained. Colours and species are inferred.
+- Boutique Simultané: the front of the window is darker than in the photograph.
+- Window contents are rebuilt one shop at a time, best photographed first. Simultané, Weil and Fers émaillés are done. Cécil is next.
 - Florina is 11% narrower than before and has not been checked against a photograph.
 - The east central arch is 11.6 m wide and the west one 13.5 m. The plan draws them alike, and the photographs disagree.
