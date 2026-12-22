@@ -1379,6 +1379,20 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 7. The walk is smooth pale slabs; the plate has gravel.
 8. The frieze holes are polygons and the porch ceiling is blank.
 
+**galleries 3ddb1796, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. Roof edge is almost bare: the plate has climbers along the whole edge, and the roses of the version before were lost
+2. The tile band is too thin, broken into jagged white flecks with black punched dots for ends
+3. The relief panel beside the entrance is melted wax and unreadable; the plate shows only a dark surface there
+4. The seat is smooth cast plaster in one beige tone, evenly rounded, without joints or chips
+5. The stepped building wears one embossed texture on every wall with ruler-sharp edges
+6. Marble is a blurred print; the plate has strong long diagonal veins
+7. Conifers are large flat willow-like blades and hide the end of the pergola beam; bushes are paper shards
+8. Paving is pale and smooth where the plate has rough gravel; a pale pillar slab stands at the left edge
+9. The two capped posts behind the seat's fence are missing; the door surround is too white
+
 **Next:** Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
 
 ## A45517S
