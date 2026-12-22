@@ -288,7 +288,8 @@ function raise(pack: Pack, plot: Plot) {
         [b.x[i], yb, b.z[i]],
         [b.x[j], yb, b.z[j]],
       ]
-      if (kind !== 3 && kind !== 5)
+      // A level neighbour may cover only part of a side, so near ones are drawn.
+      if ((kind !== 3 && kind !== 5) || near < 900)
         pack.quad(
           span(ring, 0, ring, eaves),
           u,
@@ -336,7 +337,10 @@ function raise(pack: Pack, plot: Plot) {
         )
       }
       // Party walls stand a little above both roofs and carry the flues.
-      if ((kind === 2 || kind === 3) && near < 1500) {
+      // Of two neighbours one draws the wall and flues, the other only closes
+      // the open end of its roof.
+      const owner = kind === 2 || kind === 3
+      if (party && near < (owner ? 1500 : 900)) {
         // A slope meets the wall at each end that faces the open air.
         const from = side[(i + n - 1) % n] < 2,
           to = side[j] < 2
@@ -352,17 +356,21 @@ function raise(pack: Pack, plot: Plot) {
           z[i] + uz * t - ux * off,
         ]
         const L = lot(Part.party)
-        if (long > 5 && near < 900)
+        const coping = owner && long > 5 ? 0.55 : 0
+        if (near < 900)
           for (let k = 1; k < stops.length; k++) {
             const [a, b] = [stops[k - 1], stops[k]]
-            const [ya, yb] = [roofAt(a) + 0.55, roofAt(b) + 0.55]
-            const low = Math.min(ya, yb) - 1.1
+            const [ya, yb] = [roofAt(a) + coping, roofAt(b) + coping]
+            // The next house may stand 1.2 m lower and still count as level.
+            const low = eaves - 1.3
             const w = [a, b, b, a]
-            pack.quad([at(b, 0.2, low), at(a, 0.2, low), at(a, 0.2, ya), at(b, 0.2, yb)], w, long, L)
+            const out = coping ? 0.2 : 0
+            pack.quad([at(b, out, low), at(a, out, low), at(a, out, ya), at(b, out, yb)], w, long, L)
+            if (!coping) continue
             pack.quad([at(a, -0.2, low), at(b, -0.2, low), at(b, -0.2, yb), at(a, -0.2, ya)], w, long, L)
             pack.quad([at(b, 0.2, yb), at(a, 0.2, ya), at(a, -0.2, ya), at(b, -0.2, yb)], w, long, L)
           }
-        const count = Math.max(1, Math.round(long / 6.5))
+        const count = owner ? Math.max(1, Math.round(long / 6.5)) : 0
         for (let k = 0; k < count; k++) {
           const half = 0.8 + 1.1 * ((seed * 7 + k * 0.37) % 1)
           const along = ((k + 0.5) / count) * long
