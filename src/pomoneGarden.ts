@@ -18,7 +18,6 @@ import {
   CylinderGeometry,
   BoxGeometry,
   type Scene,
-  type Texture,
   type MeshStandardMaterial,
   Vector2,
 } from 'three'
@@ -333,7 +332,6 @@ export function forecourtFurniture() {
 
 export function pomoneGarden(
   scene: Scene,
-  leaves: Texture,
   stucco: MeshStandardMaterial,
   charts: Chart,
 ) {
@@ -392,11 +390,11 @@ export function pomoneGarden(
   turfed(
     [
       [36.95, 129.47],
-      [37.53, 129.47],
-      [38.12, 139.01],
+      [37.42, 129.47],
+      [38.01, 139.01],
       [36.95, 139.01],
     ],
     () => 0.03,
   )
-  gardenFinish(scene, leaves, stucco)
+  gardenFinish(scene, stucco)
 }
