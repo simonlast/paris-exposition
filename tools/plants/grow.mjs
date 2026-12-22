@@ -25,6 +25,8 @@ const forms = [
   // into a column (A47957S).
   { seed: 7, habit: 'cedar', cell: 0.5 },
   { seed: 3, habit: 'yew' },
+  // A young feathery conifer against a wall (A47095).
+  { seed: 11, habit: 'fir' },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -341,10 +343,40 @@ function yew(rnd) {
   return { live, leaves }
 }
 
+// Short uneven limbs with drooping ends. The trunk shows between them.
+export const firRadius = 2.6
+function fir(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
+  const leaves = []
+  const trunk = sweep(live, 0, [0, 1, 0], 12.6, 44, 0, (d) => add(d, [rnd() - 0.5, 0.8, rnd() - 0.5], 0.07))
+  for (let k = 0; k < 165; k++) {
+    const t = (k + rnd()) / 165
+    const from = trunk[Math.min(43, Math.floor(2 + 42 * t))]
+    const a = k * 2.39996 + rnd()
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
+    const reach = (0.3 + 2.5 * (1 - t) ** 0.75 * Math.min(1, 0.55 + 4 * t)) * (0.45 + 0.65 * rnd())
+    const n = Math.max(2, Math.round(reach / 0.3))
+    const limb = sweep(live, from, add(out, [0, 0.7, 0]), reach, n, 1, (d, u) => add(add(out, jitter(rnd, 0.35)), [0, 0.65 + 0.7 * t - 1.0 * u, 0]))
+    limb.forEach((at, i) => {
+      const u = (i + 1) / n
+      for (const hand of [1, -1]) {
+        if (rnd() < 0.12) continue
+        const long = (0.25 + 0.42 * reach * (1 - 0.65 * u)) * (0.6 + 0.6 * rnd())
+        const twig = sweep(live, at, add(live[at].d, side, hand * (1.1 - 0.4 * u)), long, Math.max(1, Math.round(long / 0.3)), 2, (d) => add(add(d, jitter(rnd, 0.3)), [0, -0.12, 0]))
+        for (const q of twig)
+          for (let j = 0; j < 6; j++)
+            sprig(leaves, rnd, add(live[q].p, add(live[live[q].parent].p, live[q].p, -1), rnd() * 0.9), add(live[q].d, jitter(rnd, 1.5)), add([0, 1, 0], jitter(rnd, 0.9)), 0.26 + 0.14 * rnd(), 0.15 + 0.4 * rnd())
+      }
+      sprig(leaves, rnd, live[at].p, add(live[at].d, jitter(rnd, 0.8)), [0, 1, 0], 0.32 + 0.12 * rnd(), 0.4 + 0.3 * rnd())
+    })
+  }
+  return { live, leaves }
+}
+
 function shaped({ seed, habit }) {
   const rnd = random(seed)
-  const { live, leaves } = (habit === 'cedar' ? cedar : yew)(rnd)
-  girth(live, habit === 'cedar' ? 0.008 : 0.006, 2.2, habit === 'cedar' ? 0.34 : 0.16)
+  const { live, leaves } = { cedar, yew, fir }[habit](rnd)
+  girth(live, habit === 'cedar' ? 0.008 : 0.006, 2.2, { cedar: 0.34, yew: 0.16, fir: 0.12 }[habit])
   for (const n of live) n.at = [...n.p]
   return { live, rnd, leaves }
 }

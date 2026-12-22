@@ -4,7 +4,7 @@
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
-import { hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
@@ -634,10 +634,9 @@ export function vacherot() {
       const plant = (kind: string, list: number[][]) => {
         for (const [u, v, k, t] of list) leaves(kind, at(u), 0, cz + s * v, k, u * 97 + v * 41, t ?? k)
       }
-      plant('yew', [
-        [side > 0 ? -19.2 : -18.62, side > 0 ? 3.1 : 2.72, 1],
-        [-21.72, 5.45, 1.08],
-      ])
+      // Two dark Irish yews on each lawn, lumpy and broad at the foot (A45514).
+      cone(at(side > 0 ? -19.2 : -18.62), cz + s * (side > 0 ? 3.1 : 2.72), 0.23, 2.2)
+      cone(at(-21.72), cz + s * 5.45, 0.16, 1.2)
       // Nodding false cypresses, blue-green and broad at the foot (A45549S).
       grow(
         'spruce',

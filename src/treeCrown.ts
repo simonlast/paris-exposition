@@ -402,8 +402,8 @@ export const crownLevels = [
 export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.max(1, distance)) ** 0.92, 0.0095, 1)
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
-// locust, a cedar and a yew.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3][form]
+// locust, a cedar, a yew and a young fir.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3][form]
 // Small leaves need more of them to look small from afar.
 export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species > 1 ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
@@ -445,7 +445,7 @@ export function plantCrowns(
   clock: { value: number },
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
-  const all = rows.flat().filter((t) => !t.clipped)
+  const all = rows.flat().filter((t) => !t.clipped && !t.fir)
   const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
@@ -464,7 +464,7 @@ export function plantCrowns(
         hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
         habit: habitOf(t),
         // The same leaves on a small plant are small, so judge it as if near.
-        size: t.clipped ? matrix.elements[5] : 1,
+        size: t.clipped || t.fir ? matrix.elements[5] : 1,
       }
     })
     const map = leafTexture(tree)
