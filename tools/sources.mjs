@@ -113,6 +113,14 @@ for (const s of all) {
   const small = thumb(s)
   if (small) need(existsSync(at('public/' + small)), 'no thumbnail. Run npm run sources')
 }
+// One photograph listed under two names would appear twice in the archive.
+// Several pictures can come from one PDF.
+const first = new Map()
+for (const s of all) {
+  if (s.type !== 'photograph' || !s.link || /\.pdf/.test(s.link)) continue
+  if (first.has(s.link)) faults.push(s.id + ' · already listed as ' + first.get(s.link))
+  else first.set(s.link, s.id)
+}
 for (const [id, s] of known)
   if (s.place && !known.has(s.place)) faults.push('Subject ' + id + ' · unknown place ' + s.place)
 for (const m of comparisonViews)
@@ -121,7 +129,7 @@ for (const m of comparisonViews)
 // Every picture the site serves needs an owner. These are the exceptions.
 const made = {
   // Drawn by the scene itself, or computed from its own geometry.
-  computed: /(-probe|-sky|court|dining-field)\.(webp|png)$|^public\/ground\/(wear|overhead)\.jpg$/,
+  computed: /(-probe|-sky|court|dining-field)\.(webp|png)$|^public\/ground\/wear\.jpg$/,
   // Kept only so that older releases still open.
   retired: /^public\/bridge\/(salons|merchandise|frieze|setts-\w+|paving-\w+)\.jpg$/,
 }

@@ -152,6 +152,12 @@ function figure() {
   g.computeVertexNormals()
   return g
 }
+// The same type at another size, standing on its own small block. A45499S.
+export function carvedFigure(s: number) {
+  box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xb8ac94)
+  box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xede4ce)
+  relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xe9e1ce)
+}
 export function maitriseFigure() {
   group(gardenFigure.x, 0, gardenFigure.z, 0, () => {
     relief(

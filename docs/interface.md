@@ -1,0 +1,15 @@
+# Interface
+
+As little as possible. Simon asked for no captions, labels, buttons or instructions, so do not add them back. Credits and licences appear only inside an opened photograph.
+
+- There is one way of moving and no walking or flying mode. Height above the surface is the only thing that changes. Scroll moves it, on the spot, with the heading unchanged and the gaze dipping with height (`climb` and `sink` in `src/flight.ts`). Do not add a mode, a snap or a special key.
+- The surface is the floor: paving, steps, or the river. Low down, walls and edges stop you. Higher up you pass over them. Speed grows evenly with height (`pace`).
+- A click anywhere goes there and ends at eye level. On the ground it is a fast walk around buildings (`src/route.ts`), and from the air a flight. Any input stops it. Orbs keep their own click.
+- There is no map page. The highest point (`summit` in `src/flight.ts`) shows the whole site, and old map links open there.
+- `npm run test:flicker` draws the climb frame by frame and fails if surfaces fight or switch. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
+- Every photo orb opens the same viewer: photograph on the left, scene on the right.
+- Visits start on foot in front of the Porte d'Honneur.
+- The address bar always holds the current view, in place of a share button. Old links must keep working.
+- `npm run check:quick` tests every control in about a minute. `tests/photoOrbs.test.mjs` checks that every orb can be seen. `tests/orbs.mjs` does so in the real scene and takes more than eight minutes in a container.
+
+Simon's comments on the last release are in [FEEDBACK.md](../FEEDBACK.md), rows R18 to R20.

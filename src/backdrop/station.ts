@@ -148,7 +148,7 @@ export function station(m: Mass) {
     if (deep > 4) track(m, 69.6, z, 84, z, 0.12)
     for (const s of [-1, 1]) m.box(76.8, 0, z + (s * deep) / 2, 14.6, 1, 0.25, stone)
   }
-  m.box(69.4, 0, 172, 0.3, 2.6, 96.6, stone)
+  m.box(69.9, 0, 172, 0.3, 2.6, 96.6, stone)
   for (const z of [123.6, 220.2]) m.box(78.7, 0, z, 18.8, 3.2, 0.5, stone)
 
   // West: the approach tracks fan out from under the street.

@@ -1,9 +1,9 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
-// repeat the east front of A45551 and A45506, and the entrance is on the northeast.
+// repeat the south-east front of A45551 and A45506, and the entrance is on the east.
 import * as T from 'three'
 import type { Place } from '../model.ts'
-import { box, drum, finish, group, relief, both } from '../kit.ts'
+import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   ball,
   blend,
@@ -25,7 +25,7 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { balls, bed, form } from './louvreSites.ts'
+import { balls, bedLength, beds, form, site } from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf4eee0,
@@ -1037,26 +1037,24 @@ function corner(k: number) {
 // Closed lawn outline in metres east and south of the centre.
 const lawns: [number, number][][] = [
   [
-    [14.9, 4.3],
-    [11.6, 2.9],
-    [10.3, 0.6],
-    [10.1, -2.7],
-    [11.4, -5.6],
-    [10.2, -9.2],
-    [12.6, -11.4],
-    [16.6, -10.6],
-    [18.2, -7.2],
-    [18.55, -3.2],
-    [18.1, 0.6],
-    [16.8, 3.2],
+    [14.9, 4],
+    [12.6, 2.9],
+    [11.5, 0.6],
+    [11.3, -2.9],
+    [14.5, -6.1],
+    [17.7, -9],
+    [19.4, -8.3],
+    [19.9, -5],
+    [19.2, -1],
+    [17.6, 2.2],
   ],
   [
-    [9.8, 7.4],
-    [12.6, 5.9],
-    [16, 6.3],
-    [17.4, 8.4],
-    [16.9, 12],
-    [13, 13.2],
+    [9.8, 8.4],
+    [12.2, 7.2],
+    [14.4, 7.9],
+    [15.1, 9.6],
+    [14.6, 12],
+    [12.6, 13.2],
     [10.4, 11.9],
   ],
 ]
@@ -1128,17 +1126,19 @@ function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
     let k = 0
-    for (let x = 9; x < 19; x += 0.6)
+    for (let x = 9; x < 21; x += 0.6)
       for (let z = -12; z < 14; z += 0.6)
         if (within(line, x, z)) whole('blades', blades, x, 0.06, z, (k++ % 4) * 90)
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
-  // Bed beside the entrance: white, then dark red.
-  group(bed.x, 0, bed.z, 90 + (bed.turn * 180) / Math.PI, () => {
-    blooms(-1.35, 0, 0, 2.7, 0.55, 0.75, pale)
-    blooms(1.35, 0, 0, 2.7, 0.5, 0.75, red)
-  })
-  // Chairs along the east wall, in front of the bed and loose on the path.
+  // Two beds flank the entrance walk, white and then dark red.
+  for (const [x, z] of beds)
+    group(x, 0, z, -45, () => {
+      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
+      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+    })
+  // Chairs along the front wall, on both sides of the south bed, on the walk
+  // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
     whole(
@@ -1150,8 +1150,15 @@ function garden() {
       bearing + (roll() - 0.5) * 14,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
-  for (let i = 0; i < 9; i++) seat(17.7 - i * 0.12, -4.1 - i * 0.55, 90)
-  for (let i = 0; i < 9; i++) seat(10.75 - i * 0.2, -4.6 - i * 0.55, -90 - 19)
+  const row = ([x, z]: number[], side: number, bearing: number) => {
+    for (let i = 0; i < 14; i++) {
+      const u = (i - 6.5) * 0.58
+      seat(x + (u + side) * Math.SQRT1_2, z + (side - u) * Math.SQRT1_2, bearing)
+    }
+  }
+  row(beds[0], 1.1, -45)
+  row(beds[0], -1.1, -45)
+  row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
     [18.4, 3.0, -60],
     [18.85, 2.1, 100],
@@ -1188,22 +1195,26 @@ function fountain() {
 
 export function louvre(p: Place): boolean {
   if (p.ref !== '39') return false
-  // Core up to the terrace, then its paved floor.
-  drum(0, 0, 0, 7.36 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
-  drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
-  for (let k = 0; k < 8; k++) {
-    const face = k * 45
-    // Bearing 180 turns +z to the north, so each side faces its compass point.
-    group(0, 0, 0, face + 180, () => {
-      ledge()
-      terrace(k + 1)
-      whole('canopy', canopy)
-      whole('lantern', lantern)
-      if (face === 45) entrance()
-      else front(k)
-    })
-    group(0, 0, 0, face + 180 - 22.5, () => corner(k + 1))
-  }
-  garden()
+  group(0, 0, 0, site.turn, () =>
+    sized(site.scale, () => {
+      // Core up to the terrace, then its paved floor.
+      drum(0, 0, 0, 7.36 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
+      drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
+      for (let k = 0; k < 8; k++) {
+        const face = k * 45
+        // Bearing 180 turns +z to the north, so each side faces its compass point.
+        group(0, 0, 0, face + 180, () => {
+          ledge()
+          terrace(k + 1)
+          whole('canopy', canopy)
+          whole('lantern', lantern)
+          if (face === 45) entrance()
+          else front(k)
+        })
+        group(0, 0, 0, face + 180 - 22.5, () => corner(k + 1))
+      }
+      garden()
+    }),
+  )
   return true
 }

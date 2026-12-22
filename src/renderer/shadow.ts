@@ -6,8 +6,7 @@ import { eastApron, northApron, westApron, type View } from '../model.ts'
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
 // every stationary receiver therefore survives a move, even on a diagonal.
-const street = 48,
-  aerial = 192
+const street = 48
 const fadeEnd = 38 / (2 * street)
 
 // Three copies the colour map onto the depth draw. Opaque solid casters
@@ -95,6 +94,15 @@ const bankLight = `
   }
 `
 
+// Three gives each shadow map a colour picture four bytes deep that nothing
+// reads. One byte is the least the browser accepts, and saves 150 MB here.
+function shadowTarget({ mapSize: { x, y } }: T.LightShadow) {
+  const depth = new T.DepthTexture(x, y, T.UnsignedIntType)
+  depth.compareFunction = T.LessEqualCompare
+  depth.minFilter = depth.magFilter = T.LinearFilter
+  return new T.WebGLRenderTarget(x, y, { format: T.RedFormat, depthTexture: depth })
+}
+
 // One map of every building, tree and lamp on the site. The walking sun is
 // fixed, so it is drawn once while loading and costs one filtered lookup.
 // Low sun foreshortens the plan: 816 m of avenue lies along the long side.
@@ -115,6 +123,7 @@ function siteSun(light: T.DirectionalLight) {
     siteTexel: { value: new T.Vector3() },
   }
   shadow.mapSize.set(8192, 4096)
+  shadow.map = shadowTarget(shadow)
   const corner = new T.Vector3()
   function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
     const { camera } = shadow
@@ -259,6 +268,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const incoming = new T.Vector3(),
     ground = new T.Vector3()
   const { shadow, target } = sun
+  shadow.map = shadowTarget(shadow)
   const camera = shadow.camera
   let cx = 0,
     cy = 0,
@@ -274,7 +284,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       right.crossVectors(camera.up, direction).normalize()
       up.crossVectors(direction, right)
     }
-    let r = v.y > 16 ? aerial : street
+    let r = street
     if (photo) {
       // Plates are static. Keep the original framing and fine bias for crops.
       const bridge = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
@@ -300,9 +310,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       const refresh =
         reset ||
         r !== camera.right ||
-        Math.abs(x - cx) > threshold ||
-        Math.abs(y - cy) > threshold ||
-        Math.abs(z - cz) > 96
+        (v.y < 26 &&
+          (Math.abs(x - cx) > threshold || Math.abs(y - cy) > threshold || Math.abs(z - cz) > 96))
       if (refresh) {
         cx = Math.round(x / tile) * tile
         cy = Math.round(y / tile) * tile
@@ -313,15 +322,15 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
           .addScaledVector(up, cy)
           .addScaledVector(direction, cz)
       }
-      // The map changes resolution once in flight. The visible shadow range
-      // expands continuously from 38 m to 152 m during the climb.
-      const coverage = T.MathUtils.lerp(street, aerial, T.MathUtils.smoothstep(v.y, 16, 27))
+      // On the way up the crisp circle closes in and leaves the fixed map of the
+      // whole site, so nothing switches and a flight never redraws a shadow.
+      const coverage = T.MathUtils.lerp(street, 0.01, T.MathUtils.smoothstep(v.y, 6, 26))
       focus.set(0.5 + (x - cx) / (2 * r), 0.5 + (y - cy) / (2 * r), r / coverage)
       if (!refresh) return false
     }
     const detail = r === 22 || r === 32
-    shadow.normalBias = detail ? 0.004 : photo || r === aerial ? 0.022 : 0.009
-    shadow.bias = detail ? -0.000011 : photo || r === aerial ? -0.000046 : -0.000022
+    shadow.normalBias = detail ? 0.004 : photo ? 0.022 : 0.009
+    shadow.bias = detail ? -0.000011 : photo ? -0.000046 : -0.000022
     shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
     Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
     camera.updateProjectionMatrix()

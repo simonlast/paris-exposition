@@ -1,5 +1,5 @@
-import { summit } from './flight.ts'
 import {
+  airspace,
   extent,
   flightFloor,
   places,
@@ -10,13 +10,15 @@ import {
   type View,
 } from './model.ts'
 
-type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
+type State = { view: View; index: number; site?: Place; screen: string }
 
 // The address bar always holds the current view, so copying it shares it.
 // The camera tuple stays readable. Optional state follows in the fragment.
-export function bookmark({ view, index, site, air, screen }: State, options: URLSearchParams) {
+export function bookmark({ view, index, site, screen }: State, options: URLSearchParams) {
   const { x, z, y, yaw, pitch } = view
-  const coords = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
+  // Older releases read this flag. It says that the view is not on open ground.
+  const aloft = Number(y > walkingEye + 0.001 || !walkable(x, z))
+  const coords = [index, x, z, y, yaw % 360, pitch, aloft, site ? places.indexOf(site) : -1, screen]
     .map((v) => (typeof v === 'number' ? +v.toFixed(4) : v))
     .join(',')
   const more = options.toString()
@@ -31,12 +33,12 @@ export function parseBookmark(hash: string) {
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < extent.west ||
+    x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < -424 ||
-    z > 640 ||
+    z < airspace.north ||
+    z > (f ? airspace.south : 640) ||
     y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
-    y > summit.y ||
+    y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))
@@ -48,7 +50,6 @@ export function parseBookmark(hash: string) {
   return {
     view: { x, z, y, yaw, pitch },
     index,
-    air: !!f,
     site: places[p],
     screen,
     options: new URLSearchParams(options.join('&')),

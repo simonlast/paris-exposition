@@ -8,6 +8,8 @@ import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
+import { loadReliefs } from './italy/reliefs'
+import { loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -39,7 +41,7 @@ import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { loadCity } from './backdrop/paris'
-import { rad, groundHeight, type View } from './model'
+import { eyeLevel, rad, groundHeight, type View } from './model'
 
 export async function world(
   canvas: HTMLCanvasElement,
@@ -56,17 +58,20 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install] = await Promise.all([
-    streetMaterials(),
-    new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
-    foliageTexture(renderer),
-    loadShelter(shelterURL),
-    loadBounce(bounceURL),
-    loadGilding(),
-    reverse ? null : loadLighting(),
-    loadForms(),
-    loadCity(),
-  ])
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
+    await Promise.all([
+      streetMaterials(),
+      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      foliageTexture(renderer),
+      loadShelter(shelterURL),
+      loadBounce(bounceURL),
+      loadGilding(),
+      reverse ? null : loadLighting(),
+      loadForms(),
+      loadCity(),
+      loadReliefs(),
+      loadSculpture(),
+    ])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
@@ -128,6 +133,7 @@ export async function world(
     iron.layers,
     iron.lamps,
   )
+  sculpture(scene, casts)
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
@@ -207,7 +213,9 @@ export async function world(
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
-    camera.near = lens?.near ?? 0.12
+    // Aloft nothing stands close to the eye. Depth is shared out from the near
+    // plane, so move it forward or distant surfaces flicker through each other.
+    camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
     camera.fov = lens?.fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
@@ -225,12 +233,16 @@ export async function world(
       if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
+    camera.position.set(
+      v.x,
+      lens?.eye === undefined ? eyeLevel(v) : lens.eye + groundHeight(v.x, v.z),
+      v.z,
+    )
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     selectEyeDetail(camera, !!lens)
-    selectAerialDetail(lens ? 0 : v.y)
+    selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
