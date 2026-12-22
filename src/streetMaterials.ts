@@ -76,6 +76,7 @@ import {
 } from './model'
 import { delzaFrame } from './drapery'
 import { acropoleZ } from './boutiques'
+import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
 export async function streetMaterials(
@@ -150,6 +151,10 @@ export async function streetMaterials(
     kiss,
     castNormals,
     castTone,
+    archNormals,
+    archTone,
+    pierNormals,
+    pierTone,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -188,8 +193,13 @@ export async function streetMaterials(
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
+    loader.loadAsync('./sculpture/arch-normal.webp', undefined, false),
+    loader.loadAsync('./sculpture/arch-shade.webp', undefined, false),
+    loader.loadAsync('./sculpture/pier-normal.webp', undefined, false),
+    loader.loadAsync('./sculpture/pier-shade.webp', undefined, false),
   ])
-  castNormals.anisotropy = castTone.anisotropy = 8
+  for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
+  for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
   diningField.minFilter = T.LinearFilter
@@ -318,39 +328,55 @@ export async function streetMaterials(
         )
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
   }
-  // The cast from A47195 keeps its tool marks in a map finer than its grid.
-  const cast = relief.clone()
-  const foldFinish = fold.onBeforeCompile
-  cast.customProgramCacheKey = () => 'carved-cast'
-  cast.onBeforeCompile = (s, r) => {
-    foldFinish(s, r)
-    s.uniforms.carved = { value: castNormals }
-    s.uniforms.creases = { value: castTone }
-    s.vertexShader =
-      'varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        castChart=vec2(position.x+.5,.5-position.y);
+  // The casts keep their tool marks in maps finer than their grids. `chart`
+  // finds the place on the map, right and down, from the point on the wall.
+  const carved = (
+    from: T.MeshStandardMaterial,
+    normals: T.Texture,
+    tone: T.Texture,
+    chart: string,
+    cover = false,
+  ) => {
+    const cast = from.clone()
+    const finish = from.onBeforeCompile
+    cast.customProgramCacheKey = () => 'carved-cast' + chart
+    cast.onBeforeCompile = (s, r) => {
+      finish(s, r)
+      s.uniforms.carved = { value: normals }
+      s.uniforms.creases = { value: tone }
+      s.vertexShader =
+        'varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+        castChart=${chart};
+        castCover=${cover ? 'mix(color.x,target.w,weight)' : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
-      )
-    s.fragmentShader =
-      'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <normal_fragment_begin>',
-          `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
-        normal=normalize(castX*tool.x+castY*tool.y+castZ*tool.z);`,
         )
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
+      if (cover)
+        s.vertexShader = s.vertexShader.replace(
+          'instanceColor*mix(color.x,target.w,weight)',
+          'instanceColor',
+        )
+      s.fragmentShader =
+        'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
+        s.fragmentShader
+          .replace(
+            '#include <normal_fragment_begin>',
+            `#include <normal_fragment_begin>
+        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
+        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));`,
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
-        )
+        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.25,castCover);`,
+          )
+    }
+    return cast
   }
   // The empty shops. Their daylight is baked into the vertex colours, and the
   // same share of it is given off, because the street's light stops at the glass.
@@ -379,6 +405,25 @@ export async function streetMaterials(
       )
     }
   }
+  const unit = 'vec2(position.x+.5,.5-position.y)'
+  const cast = carved(fold, castNormals, castTone, unit)
+  const [left, foot] = archChart
+  const arch = carved(
+    fold,
+    archNormals,
+    archTone,
+    `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
+    true,
+  )
+  const plain = relief.clone()
+  plain.onBeforeCompile = (s, r) => {
+    stoneFinish(s, r)
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
+  }
+  const pier = carved(plain, pierNormals, pierTone, unit)
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
     roughness: 0.35,
@@ -662,6 +707,8 @@ export async function streetMaterials(
     relief,
     fold,
     cast,
+    arch,
+    pier,
     secondaryGlass,
     sunlitGlass,
     herbstVeil,

@@ -75,7 +75,8 @@
   ],
   "shows": "Delza’s round sign, recessed door and bowed window.",
   "files": [
-   "src/soffitPaint.webp"
+   "src/soffitPaint.webp",
+   "src/soffitRelief.webp"
   ]
  },
  "A47155S": {
@@ -523,5 +524,17 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "A47154": {
+  "supports": [
+   "61"
+  ],
+  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
+  "files": [
+   "sculpture/arch-normal.webp",
+   "sculpture/arch-shade.webp",
+   "sculpture/pier-normal.webp",
+   "sculpture/pier-shade.webp"
+  ]
  }
 }

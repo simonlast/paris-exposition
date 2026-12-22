@@ -42,7 +42,7 @@ import { bridgeGround } from './ground'
 import { detailSet, folding } from './renderer/detail'
 import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
-import { carving } from './carving'
+import { carving, hanging } from './carving'
 import { delzaFrame } from './drapery'
 import { emptyRoom, emptyBays, plainFrame } from './emptyShop.ts'
 import { workshop, acropoleZ, twinShift } from './boutiques'
@@ -122,7 +122,7 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     if (facade) geo = refine(geo, w, h, d)
     // Avoid one bounding sphere spanning both ends of a 140 m street.
     const cell =
-      geo === bead || geo === column || geo === scroll ? Math.floor(base.elements[14] / 18) : 0
+      geo === bead || geo === column || geo === pierPanel ? Math.floor(base.elements[14] / 18) : 0
     const key = geo.id + ':' + m.id + ':' + cell
     if (!rows.has(key)) rows.set(key, { shape: geo, mat: m, matrix: [], colors: [] })
     const row = rows.get(key)!
@@ -256,7 +256,7 @@ function arc(w: number, y: number, rise: number) {
 // A47195 resolves one cast. A47154 shows the same design in two bays.
 // All instances share its full depth grid, normals and horizon shading.
 const panel = folding(carving()),
-  scroll = carving('scroll')
+  pierPanel = hanging()
 // A47195. The cast is only a shade lighter than the limewashed wall.
 const castStone = 0xf5e8cf
 const castSize = new T.Vector3(2.754, 1.73, 0.52)
@@ -433,7 +433,7 @@ function block(
       pierLamp(put, m, cube, socket, bead, i, neck)
       put(cube, stucco, wall, i * 0.514, 3.158 - drop / 2, 0.684, 0.062, 6.343 - drop, 0.087)
     }
-    put(scroll, m.relief, wall, 0, 4.953 - drop, 0.663, 0.96, 2.804, 0.87)
+    put(pierPanel, m.pier, castStone, 0, 4.953 - drop, 0.695, 0.96, 2.804, 1)
   }
   const bayName = (index: number, sign: number, outer: boolean) =>
     (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)
@@ -740,7 +740,7 @@ function block(
       put(crest, stucco, 0xcebfaa, mid, 6.382, -d / 2, 1.03, 1, 1.03)
       for (const s of both)
         put(cube, stucco, ivory, mid + s * (width / 2 - 0.08), 2.991, 0.008, 0.121, 4.99, 0.09)
-      put(scroll, m.relief, wall, mid, 3.766, 0.046, 1.155, 3.04, 1)
+      put(pierPanel, m.pier, castStone, mid, 3.766, 0.046, 1.155, 3.04, 1)
     }
     put(cube, stucco, wall, 0, 3.88, -1.52, opening + 0.01, 0.94, 1.19)
     put(scrollBand, m.relief, wall, 0, 0, 0.002, 1, 1, 1)
@@ -1149,7 +1149,7 @@ function block(
       ) => {
         const central = opening === middle
         const paint = (col + row) % 2 === 0
-        const fieldFinish = central ? plain : stone
+        const fieldFinish = stone
         const artFinish = central ? floral : m.soffitPaint
         const face = trim ? trimmedArt[j] : ceilingArt
         // The first slope faces the other springing. Reverse both local axes
@@ -1162,7 +1162,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x827167 : soffitRed,
+          paint ? 0xffffff : central ? 0x735c50 : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
@@ -1254,7 +1254,7 @@ function block(
       }
       for (let j = 0; j < 7; j++) {
         const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
-        b.panelAt(face, m.fold, wall, 0, 0, 0)
+        b.panelAt(face, m.arch, 0xfaefdc, 0, 0, 0)
       }
     }
   }
