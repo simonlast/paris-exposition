@@ -244,3 +244,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46722S, the rose garden and the child on the ball | esplanade 6f66714b | 9bb5d5d3       | new           | new            | kept, 2.5: roses and a leafy middle tier                            |
 | 750, the bridge from the river                     | fbe34ee9           | 36675529       | new           | old, narrowly  | split again, for the same black gravel                              |
 | A45514, pergola garden                             | esplanade 6f66714b | c3936dff       | tie           | new, narrowly  | kept; this judge graded both 2.5. The pink shrubs hide the steps    |
+| A45549S, the patterned gable house from the road   | esplanade 6f66714b | 36675529       | new           | new            | kept, 3 to 2: pergola, conifers and hedge stand right               |
+| A45591S, Lambert's garden to the south             | lambert 68e6dcfc   | 804dbd7b       | new           | new, narrowly  | kept, 3.5 to 3: shafts, lean-to and lamp; the statue still fails    |

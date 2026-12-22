@@ -99,6 +99,19 @@ layout 2.5 · shape 3.5 · art 4 · materials 3 · planting 2.5 · light 1.5 · 
 5. Urn figures are blocks and fins
 6. Three-globe lamp, ENTREE door and EVOLUTION sign are not in the plate
 
+**lambert 68e6dcfc, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beauty 2
+
+1. Foreground statue is a faceless wax dummy with melted arms; it alone gives the picture away. The plate has a face, arms down, cut drapery and a bare leg
+2. Second statue has a ball head; a blue flower band and dark red twiggy mass stand where the plate has one low orange and cream border
+3. Urn tops are lumps instead of seated figures
+4. Niche statue and porch figure of the lean-to are missing; its door is flat
+5. Ropes and collars on the shafts are too thick and the shafts too orange
+6. The dark red block on the lawn is far too wide, on bare stalks
+7. Light on the lawn and lean-to is flatter and greyer than in 19.1
+8. Missing: clipped dark hedge behind the border, dark climber beside the shafts
+
 **Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
 
 ## A47096S

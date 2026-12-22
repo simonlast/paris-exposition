@@ -4892,6 +4892,32 @@
       "worst": "New rounded blocks and spiked grass."
      }
     ]
+   },
+   {
+    "release": "esplanade 6f66714b",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Box edging is a tall wall of black vertical sticks; the plate has a low dense border",
+     "Leaves of the bed are too yellow-green and the blue flowers low between them are almost lost",
+     "A pale paved slab cuts the lower right corner; the plate has grass",
+     "Lawn is tufts on a flat green sheet with ruler-cut edges",
+     "The restaurant sign hides the niche and its basin; in the plate it stands to the right",
+     "Three near-identical conifers with feather-like cards; dormers identical, ridge knobs like beads",
+     "Lyon pavilion is smooth plaster with knife-sharp corners",
+     "Wire hoops along the lawn and the pale bust before the gallery are missing"
+    ],
+    "holds": "Without walking views. Won directly against last night (36675529) on both counts, better in seven of eight pictures: 3 to 2."
    }
   ],
   "pictures": [
@@ -12068,6 +12094,32 @@
      "Three-globe lamp, ENTREE door and EVOLUTION sign are not in the plate"
     ],
     "holds": "Without walking views. Won narrowly against release 12. A rebuilt version waits on 68e6dcfc."
+   },
+   {
+    "release": "lambert 68e6dcfc",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Foreground statue is a faceless wax dummy with melted arms; it alone gives the picture away. The plate has a face, arms down, cut drapery and a bare leg",
+     "Second statue has a ball head; a blue flower band and dark red twiggy mass stand where the plate has one low orange and cream border",
+     "Urn tops are lumps instead of seated figures",
+     "Niche statue and porch figure of the lean-to are missing; its door is flat",
+     "Ropes and collars on the shafts are too thick and the shafts too orange",
+     "The dark red block on the lawn is far too wide, on bare stalks",
+     "Light on the lawn and lean-to is flatter and greyer than in 19.1",
+     "Missing: clipped dark hedge behind the border, dark climber beside the shafts"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b on both counts: ribbed open buds, seamed roof, the lamp and chairs where they belong."
    }
   ],
   "pictures": []

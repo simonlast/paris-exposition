@@ -1186,48 +1186,6 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · 
 
 **Next:** Carve the real flower relief and draped crowns on the urns.
 
-## A45549S
-
-**Mulhouse · Flower border** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45549S.webp" width="300" alt="Photograph A45549S"> | <img src="../../critique/pictures/A45549S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45549S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45549S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 53 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The hedge behind the flower bed is upright, dense and flat-topped with bare stems showing at its foot. In the scene a sprawling loose shrub spills forward over the bed and hides its back half.
-2. The flower bed runs on to the right edge of the photograph, with a grass strip between its box edging and the kerb. In the scene the bed stops short at mid-frame, the grass strip is missing, and bare pale paving fills the bottom right.
-3. The roof has thin, regular bands of dark tiles and slender dormers. The scene's bands are broken into large dark clumps, and the dormers are bigger with coarse jagged black windows. The second, lower pergola to its right is missing from its place.
-
-**1b87531d, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The front of the bed is a black box with leaf chips on it and a crowd of saturated red heads. The plate has a low, dense, tiny-leaved box border round broad pale geranium leaves that overlap like plates, with scattered heads and many blue flowers low between them.
-2. Behind the hedge stand three small green feathery conifers and one dark even hedge. The plate has tall broad blue-grey conifers that rise past the gallery's upper windows, over a deep belt of yellow-green shrubs, ferny leaves and pink bloom.
-3. The pergola stands too far right across the roof and hides the wide lower dormer with its square window. The evergreen stands well right of the lamp in the plate. Settle camera, pergola and hedge height together.
-4. The hedges stand on rows of bare poles or hang on black boxes, and at the restaurant the ground under them is brown wooden planks.
-5. The roof tiles are too large, with ragged blue patches. The plate has fine courses and a crisp blue and white plaid with two pale vertical bands.
-6. Lyon's long lower wall is dull smeared grey; in the plate it is the brightest pale plaster. The bowl is a shallow dish where the plate has a deep tapering basket, and the row of low dark openings under the second tier is missing.
-7. The turf is pale spikes on a blurred dark print. Paving with a stepped edge fills the lower right corner, where the plate has grass, and two lawn strips do not meet.
-8. The kerb is new, rounded, identical blocks; the plate has a broad worn sandy margin with a low rough edge.
-9. The restaurant board is an invented heading, an arrow and red bars; the plate shows a pale board of fine irregular writing with a small bracket.
-10. The dormer windows are black holes with a white V; the climbers on the pergola are evenly sprinkled chips.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Flower bed | fail | fail | A flat black box with leaf chips for a clipped border. |
-| Tiled roof and dormers | fail | fail | Blotchy patches for a crisp plaid. |
-| Pergola and its climbers | fail | fail | Even chips that hover off the piers. |
-| Young trees before the gallery | fail | fail | Short feathery cards for tall blue-grey trees. |
-| Stepped pavilion of Lyon | fail | fail | Dull grey smears for bright plaster. |
-| Hedge and pointed evergreen | fail | fail | A board of plain red bars. |
-| Path and kerb | fail | fail | New rounded blocks and spiked grass. |
-
-**Next:** The front of the bed is a black box with leaf chips on it and a crowd of saturated red heads. The plate has a low, dense, tiny-leaved box border round broad pale geranium leaves that overlap like plates, with scattered heads and many blue flowers low between them.
-
 ## A47963
 
 **Diamond pavilion · Exit side** · matters 4 of 5
@@ -2097,6 +2055,61 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 7. The grass strip has a ruler-straight edge, the hedge a yellow patch, and the round chair seat visible corners.
 
 **Next:** The right side: open sky, low white pavilions with stepped roofs, a tall pale slab and the whole Invalides dome. The scene has one gigantic blank wall that cuts across the dome.
+
+## A45549S
+
+**Mulhouse · Flower border** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45549S.webp" width="300" alt="Photograph A45549S"> | <img src="../../critique/pictures/A45549S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45549S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45549S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 | 52 | 53 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The hedge behind the flower bed is upright, dense and flat-topped with bare stems showing at its foot. In the scene a sprawling loose shrub spills forward over the bed and hides its back half.
+2. The flower bed runs on to the right edge of the photograph, with a grass strip between its box edging and the kerb. In the scene the bed stops short at mid-frame, the grass strip is missing, and bare pale paving fills the bottom right.
+3. The roof has thin, regular bands of dark tiles and slender dormers. The scene's bands are broken into large dark clumps, and the dormers are bigger with coarse jagged black windows. The second, lower pergola to its right is missing from its place.
+
+**1b87531d, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The front of the bed is a black box with leaf chips on it and a crowd of saturated red heads. The plate has a low, dense, tiny-leaved box border round broad pale geranium leaves that overlap like plates, with scattered heads and many blue flowers low between them.
+2. Behind the hedge stand three small green feathery conifers and one dark even hedge. The plate has tall broad blue-grey conifers that rise past the gallery's upper windows, over a deep belt of yellow-green shrubs, ferny leaves and pink bloom.
+3. The pergola stands too far right across the roof and hides the wide lower dormer with its square window. The evergreen stands well right of the lamp in the plate. Settle camera, pergola and hedge height together.
+4. The hedges stand on rows of bare poles or hang on black boxes, and at the restaurant the ground under them is brown wooden planks.
+5. The roof tiles are too large, with ragged blue patches. The plate has fine courses and a crisp blue and white plaid with two pale vertical bands.
+6. Lyon's long lower wall is dull smeared grey; in the plate it is the brightest pale plaster. The bowl is a shallow dish where the plate has a deep tapering basket, and the row of low dark openings under the second tier is missing.
+7. The turf is pale spikes on a blurred dark print. Paving with a stepped edge fills the lower right corner, where the plate has grass, and two lawn strips do not meet.
+8. The kerb is new, rounded, identical blocks; the plate has a broad worn sandy margin with a low rough edge.
+9. The restaurant board is an invented heading, an arrow and red bars; the plate shows a pale board of fine irregular writing with a small bracket.
+10. The dormer windows are black holes with a white V; the climbers on the pergola are evenly sprinkled chips.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Flower bed | fail | fail | A flat black box with leaf chips for a clipped border. |
+| Tiled roof and dormers | fail | fail | Blotchy patches for a crisp plaid. |
+| Pergola and its climbers | fail | fail | Even chips that hover off the piers. |
+| Young trees before the gallery | fail | fail | Short feathery cards for tall blue-grey trees. |
+| Stepped pavilion of Lyon | fail | fail | Dull grey smears for bright plaster. |
+| Hedge and pointed evergreen | fail | fail | A board of plain red bars. |
+| Path and kerb | fail | fail | New rounded blocks and spiked grass. |
+
+**esplanade 6f66714b, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Box edging is a tall wall of black vertical sticks; the plate has a low dense border
+2. Leaves of the bed are too yellow-green and the blue flowers low between them are almost lost
+3. A pale paved slab cuts the lower right corner; the plate has grass
+4. Lawn is tufts on a flat green sheet with ruler-cut edges
+5. The restaurant sign hides the niche and its basin; in the plate it stands to the right
+6. Three near-identical conifers with feather-like cards; dormers identical, ridge knobs like beads
+7. Lyon pavilion is smooth plaster with knife-sharp corners
+8. Wire hoops along the lawn and the pale bust before the gallery are missing
+
+**Next:** The front of the bed is a black box with leaf chips on it and a crowd of saturated red heads. The plate has a low, dense, tiny-leaved box border round broad pale geranium leaves that overlap like plates, with scattered heads and many blue flowers low between them.
 
 ## A46181X
 
