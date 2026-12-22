@@ -2,6 +2,10 @@
 
 A walkable reconstruction of the 1925 Paris exposition in Three.js. The goal is that it looks real, not like a 3D model, at a steady 30 frames per second on an M5 Mac.
 
+> Remember, the end goal with our comparisons is that each one is accurate, but also incredibly beautiful and detailed. It should be like, wow, okay, this looks like it might have looked at the most beautiful day, at that time.
+>
+> Simon, 22 December 2026
+
 Read these before you start. They are short.
 
 1. [How we work](docs/README.md): the steps for every piece of work, who owns what, and what Simon keeps noticing.

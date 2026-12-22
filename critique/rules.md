@@ -1,10 +1,16 @@
 # What counts in a comparison
 
+> Remember, the end goal with our comparisons is that each one is accurate, but also incredibly beautiful and detailed. It should be like, wow, okay, this looks like it might have looked at the most beautiful day, at that time.
+>
+> Simon, 22 December 2026
+
+So there are two questions, and a picture has to pass both. Is it accurate? Would it make someone stop and look? The photograph settles what was there and how it was made. It does not settle the mood: faded colour, grain and the flat light of an old plate are not the target. Beauty comes from light, depth, material and real detail. It never licenses adding a thing that no photograph or source supports.
+
 Every critic, judge and improver gets this page whole. It says what to ignore, what to do when photographs disagree, and how to grade. The rules marked *proposed* are ours. The rest are Simon's, 22 December 2026.
 
 ## The scene we are making
 
-One dry summer day in 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
+The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
 
 ## What does not count
 
@@ -17,7 +23,7 @@ Never call these a difference, in either direction, and never add them to the sc
 - A detail settled the other way in the [list of choices](#when-photographs-disagree).
 - *Proposed:* building works and seasons. Scaffolding, crates, rubble, demolition, bare trees, autumn leaves.
 - *Proposed:* passing things. Cars, carts, boats under way.
-- *Proposed:* the camera and the plate. Blur, grain, haze, lens distortion, scratches, stains, retouching, and colour added by hand.
+- *Proposed:* the camera and the plate. Blur, grain, haze, lens distortion, scratches, stains, faded or tinted colour, flat contrast, retouching, and colour added by hand.
 - *Proposed:* colour, when the photograph is black and white. Take colour from an autochrome, a written source or a surviving piece. Light against dark still counts.
 
 A photograph with some of these in it stays useful. Ignore them, and judge the rest.
@@ -61,7 +67,12 @@ Grade each part that the photograph shows, then the whole. Skip a part that it d
 | **Materials** | Stone, metal, glass and ground read as themselves close up | Right, slightly too even | Smooth or repeating, glass without reflections | One flat colour, or the wrong material | No surface at all |
 | **Planting** | Dense, irregular, right kind and size | Right mass, some leaves too alike | Thin, tidy or repeating | Cut-outs, spikes or bare gaps | Missing |
 | **Light** | Behaves as light would at that place | Slightly flat | Shade too grey, or shadow edges too hard | Dead shade, or no contact with the ground | Unlit |
+| **Beauty** | You stop and look, and closer up there is always more to find | A lovely picture with one dull or empty area | Pleasant and plain. Nothing wrong, nothing to linger on | Dull, bare or cluttered. Murky colour, large blank surfaces | Ugly, or it looks broken |
+
+Grade beauty on the render alone, before looking for differences, as if it were a photograph of a place you might visit. Say what makes it so: the light, the colour, the depth, the richness of detail. A small fault in accuracy does not lower it, and a faithful copy of a dull plate does not raise it.
 
 **The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.
+
+Accuracy and beauty are reported side by side and never averaged. A new version that gains one by losing the other does not win.
 
 The finds matter more than the numbers. Two critics can differ by a point on the whole and still name the same faults.

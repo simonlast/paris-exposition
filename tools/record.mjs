@@ -54,7 +54,7 @@ if (release) {
 }
 
 // The parts that critique/rules.md grades.
-const parts = ['layout', 'shape', 'art', 'materials', 'planting', 'light']
+const parts = ['layout', 'shape', 'art', 'materials', 'planting', 'light', 'beauty']
 
 // What is left to gain: how much a view matters, times how far off it still is.
 const off = (v) => v.verdicts.at(-1)?.off ?? null

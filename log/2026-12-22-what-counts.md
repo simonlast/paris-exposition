@@ -4,7 +4,8 @@
 
 ## Worked
 - Writing down [the rules](../critique/rules.md) Simon gave, with a few of ours marked as proposed: one dry summer day, no people, and one version of each thing where photographs disagree.
-- Grading six parts with a picture in words of each level, because one number for a whole view was only good to about a point.
+- Grading beauty beside accuracy. Until now the judge only asked which version was closer to the photograph, so a dull and faithful one could win.
+- Grading six parts of accuracy with a picture in words of each level, because one number for a whole view was only good to about a point.
 - Checking all 96 verdicts of release 8 against the rules. Eighteen finds named something that no longer counts, mostly wet ground and bare trees. They stay readable, with the reason. None was the only ground for a rating, so the order of [the list](../critique/climb.md) did not change.
 
 ## Open

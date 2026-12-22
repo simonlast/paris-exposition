@@ -62,7 +62,7 @@ Write what the next person needs and cannot see in the code. Replace what is no 
 
 This is the standing work, and it has no end. Simon asked for it on 22 December 2026.
 
-- **Climb.** Every located photograph is a comparison in the scene. Take the one with the most left to gain, and move it closer in up to three critique rounds: a critic, an improver, and a judge who does not know which version is new.
+- **Climb.** Every located photograph is a comparison in the scene. Take the one with the most left to gain, and move it closer in up to three critique rounds: a critic, an improver, and a judge who does not know which version is new. Each round has to make the view more accurate or more beautiful, without losing either.
 - **Grow.** We hold hundreds of photographs that are not located yet. Take the one that shows the most new ground, work out where it was taken, fit its camera, and add it to the set.
 
 Growing helps climbing. A new photograph often shows that a building is wrong or stands in the wrong place, and that finding goes to the place's owner.

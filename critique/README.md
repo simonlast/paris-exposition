@@ -25,9 +25,9 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 1. **Draw.** `node tools/matchScore.mjs <id> --size=1400 --out=.test/critique/<round>` with main merged in.
 2. **Criticise.** Two or three fresh agents, who do not see each other's answers, each get the photograph, the current render, the critic's brief below and [what counts](rules.md), whole. Nothing else: the craft pages, the maker's reasoning, the scores and Simon's comments would tell them what to find. Keep what at least two of them name, and any single find that you can plainly see in the picture yourself.
-3. **Improve.** The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
-4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent, also with [what counts](rules.md), says which is closer to the photograph and why. The key stays out of its folder, in the file the tool names.
-5. **Keep or drop.** The new version stays only if the judge picks it and nothing else got worse. A tie goes to the old version.
+3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
+4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent, also with [what counts](rules.md), says which is closer to the photograph, which is the more beautiful picture, and why. The key stays out of its folder, in the file the tool names.
+5. **Keep or drop.** The new version stays only if the judge picks it for accuracy or for beauty, and does not pick the old one for the other. Nothing else may get worse. A tie on both goes to the old version.
 6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
 
 Stop after three rounds, or sooner when a round is lost or the critic finds nothing large. Then take the next photograph.
@@ -36,7 +36,7 @@ Stop after three rounds, or sooner when a round is lost or the critic finds noth
 
 > The first picture is a photograph from 1925. The second is a computer reconstruction from the same place. Your job is to find what gives the reconstruction away.
 >
-> Read the page on what counts first, and stay inside it. Do not guess at what the photograph does not show.
+> Read the page on what counts first, and stay inside it. Before you compare, look at the reconstruction alone and grade its beauty. Say what makes you want to look, or what stops you. Do not guess at what the photograph does not show.
 >
 > Look at both whole, then go through them in the same nine tiles, zoomed in. Compare what is missing, extra or blocking the view, shape and proportion, outlines, surfaces, plants and light. Then answer these five one by one, because they are easy to miss:
 >
@@ -46,13 +46,18 @@ Stop after three rounds, or sooner when a round is lost or the critic finds noth
 > 4. Lettering and art: the same letters and the same picture, or a simple copy?
 > 5. Materials: what would you say each large surface is made of, in each picture?
 >
-> Name the five differences that matter most, largest first. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up. Grade each part and the whole from 0 to 4 with the table on that page.
+> Name the five differences that matter most, largest first. Then name the two changes that would do most to make it beautiful, using only what the photograph or the period supports. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up. Grade each part and the whole from 0 to 4 with the table on that page.
 >
 > Do not be kind, and do not soften anything. If something looks like a simple copy of a real work of art, say so.
 
 ## The judge's brief
 
-> Read the page on what counts first, and stay inside it. The first picture is a photograph from 1925. A and B are two attempts to reconstruct it. Which is closer to the photograph? Look at the whole and then zoom in. Answer A, B or no real difference, and give the two reasons that decided it. Say if either one is worse in some part.
+> Read the page on what counts first, and stay inside it. The first picture is a photograph from 1925. A and B are two attempts to show the same place on its most beautiful day. Look at the whole and then zoom in. Answer two questions separately, each with A, B or no real difference, and the two reasons that decided it.
+>
+> 1. Which is more accurate to what the photograph shows?
+> 2. Which would make someone stop and look? Judge light, colour, depth and richness of detail. The old plate's faded colour, grain and flat light are not the target.
+>
+> Say if either one is worse in some part, and if either shows something that the photograph does not support.
 
 ## At each release
 
