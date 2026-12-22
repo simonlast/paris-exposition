@@ -11,12 +11,15 @@
 - Pale fine brick on Roubaix, with carving on the returns of the gable steps. A dark inlaid garland round the doors of the French gallery.
 - West posts: long clouds from A45489 with fine slanting veins. Their exact course is lost in the grain, so it is drawn at random.
 - Dutch front: hood of ten swelling slabs, rain streaks, shallow carving on the gate, a planted trough above the court. The camera of A47175S now shows the tower's planted balcony.
+- A46163S was fitted again after the gallery moved, from posts, door, panels and hall corner. It went from 3 to 50. The near fence and hedge of the court now run on to the porch.
 
 ## Did not work
 - Carving the two terracottas by hand as a height map looked childlike and was dropped. The lifted picture stays, calmer and darker, until the statues thread has them.
 - A post twice as thin, or a camera moved by a bay, did not free the entrance in A45489. The inner row was simply on the wrong line.
 
 ## Open
+- In A46163S the Dutch front would fit better 5% wider. A47175S and A46154 do not ask for it.
+- `tests/workshop.test.mjs` takes 122 s in a cloud container and its limit is 120 s.
 - Low tier of the concrete trees and their far sides are inferred.
 - A45557S shows a niche with a figure and pale domes through the gallery's court.
 - The gallery's shade is lighter than in A45557S.
