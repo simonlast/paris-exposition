@@ -138,6 +138,8 @@ export async function streetMaterials(
     facade,
     galleryStone,
     simultane,
+    castNormals,
+    castTone,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -166,7 +168,10 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     display ?? loadStock(loader, stockURL, printsURL),
+    loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
+    loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
+  castNormals.anisotropy = castTone.anisotropy = 8
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
   diningField.minFilter = T.LinearFilter
@@ -291,6 +296,40 @@ export async function streetMaterials(
           '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
         )
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
+  }
+  // The cast from A47195 keeps its tool marks in a map finer than its grid.
+  const cast = relief.clone()
+  const foldFinish = fold.onBeforeCompile
+  cast.customProgramCacheKey = () => 'carved-cast'
+  cast.onBeforeCompile = (s, r) => {
+    foldFinish(s, r)
+    s.uniforms.carved = { value: castNormals }
+    s.uniforms.creases = { value: castTone }
+    s.vertexShader =
+      'varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        castChart=vec2(position.x+.5,.5-position.y);
+        mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
+        castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
+      )
+    s.fragmentShader =
+      'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
+      s.fragmentShader
+        .replace(
+          '#include <normal_fragment_begin>',
+          `#include <normal_fragment_begin>
+        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
+        normal=normalize(castX*tool.x+castY*tool.y+castZ*tool.z);`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+        // Local tone from the plate: creases, chips and stains. The scene's
+        // own light already gives part of the shading, so use a share of it.
+        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,.75);`,
+        )
   }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
@@ -526,6 +565,7 @@ export async function streetMaterials(
     diningField,
     relief,
     fold,
+    cast,
     secondaryGlass,
     sunlitGlass,
     herbstVeil,

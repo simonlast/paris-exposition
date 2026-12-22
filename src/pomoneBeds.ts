@@ -766,8 +766,8 @@ function gallery(scene: T.Scene, court: T.Texture) {
     // First locate the coarse depth at the reflected sight line. Use it
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
-    float i=floor((port.z-${first})/pitch);
-    vec3 offset=port-vec3(${probe[0]},${probe[1]},${first}+pitch*(i+.5));
+    float i=floor((port.z-float(${first}))/pitch);
+    vec3 offset=port-vec3(${probe[0]},${probe[1]},float(${first})+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
     i+=${offset}.;
@@ -1328,7 +1328,7 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
    float clear=.5-.5*u*inversesqrt(u*u+${(4.19 * scale + datum - terrace) ** 2});
    vec2 delta=vec2(terracePoint.x-float(${x}),mod(terracePoint.z-float(${first})+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
    float pier=.44*.16/(dot(delta,delta)+.16);
-   float wall=${x + (recess - 0.128) * scale}-terracePoint.x;
+   float wall=float(${x + (recess - 0.128) * scale})-terracePoint.x;
    float gallery=.5+.5*wall*inversesqrt(wall*wall+${(4.19 * scale + datum - terrace) ** 2});
    float post=min(min(abs(terracePoint.z-129.06),abs(terracePoint.z-133.23)),abs(terracePoint.z-139.3));
    vec2 urn=vec2(terracePoint.x-44.645,post);

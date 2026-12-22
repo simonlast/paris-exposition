@@ -2,34 +2,36 @@
 
 [South approach](south-approach.md) · [Gant](gant.md) · [Pomone](pomone.md) · [Atlas](README.md)
 
-The [A45590 comparison](../../src/clichySurvey.ts) looks across the western steps to the northern display and covered walk. The two pavilions share a chamfered display facing south-west. The glass, dress shapes, ceramic wares, plants and figures are approximations. Only the legible signs on the two display headers and the raised arcade title are transcribed. The small circular device on the reverse is an outline study.
+Three comparisons use this plot: [A45590 and A45499S](../../src/clichySurvey.ts) and [A45568S](../../src/esplanadeSurvey2.ts). The two pavilions share a chamfered display facing south-west. The glass, dress shapes, ceramic wares and figures are approximations. Only the legible signs on the two display headers and the raised arcade title are transcribed.
 
-## Where the plan and photographs disagree
+## Position
 
-[Plumet, Bâtiments et jardins, plate 1](https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145) places two ends on the eastern side of the station garden. North is down on the [scan](https://cdm17210.contentdm.oclc.org/iiif/2/steedman:145/full/full/0/default.jpg). See the [plot transcription](../../tools/plan.py) at u237, v940 and 868. Its coordinates are on the working grid. [World positions](../../src/places.json) run east in X and south in Z, in metres.
+The straight-down aerial photograph of 24 May 1925 shows two buildings about 15 m deep, at z 146.5 to 162 and 181 to 196.5. An earlier model read them as 8.7 m deep and stood up to 18 m too far north, because one photograph alone hides an error in depth. The cameras of A45590, A45499S and A45568S were therefore solved together with one shared layout and the Lambert, Ganterie and Pomone positions. The aerial readings served only as loose starting values.
 
-The two transcribed rectangles are 12.22 × 14.10 m, centred at (42.05,153.22) and (41.74,187.06). The [visible pair](../../src/clichySites.ts) fits better with the north and south window turns 27.05 m apart, against 33.84 m between plan centres. The model uses 10.56 × 8.70 m envelopes and an 18.35 m gallery between the facing walls. The plan suggests about 19.74 m in the clear. The two west breaks are at (37.8,149.45) and (36.9,176.50). This is one plausible fit. The rear rooms, east side steps and depth behind the window fronts remain weakly constrained.
+| | Solved x, z | Used in [clichySites.ts](../../src/clichySites.ts) |
+|---|---|---|
+| Break of the northern display | 40.19 ± .14, 159.73 ± .45 | 40.20, 159.70 |
+| Break of the southern display | 40.14, 194.42 | 40.15, 194.40 |
+| Archer | 36.46, 170.14 | 36.42, 170.30 |
+| Small pale figure | 36.8 to 37.3, 172.7 to 174.2 | 37.10, 172.40 |
 
-## Reproduce the transfer
+The residuals are 0.40 to 0.57 per cent of the picture height. Each pavilion is 11.7 m wide and 15.7 m deep, from the aerial outline.
 
-Run `python research/clichy/fit.py` with NumPy and SciPy. The [script](../clichy/fit.py) follows [Pomone's convention](../pomone-opening.py) with no border crop or roll. All image coordinates below use 960 × 712 previews unless marked native. Angles are degrees and positive shift is a fraction of image height down from the centre. The fit uses Pomone marks and the presumed [Combat base and blade](../bridge-survey/east/combat.md). The displays and spear group are excluded from the camera fit.
+## What the plates show
 
-| Station | X, eye Y, Z | Yaw, pitch, vertical FOV | Shift | Radial RMS |
-|---|---|---|---:|---:|
-| A45590 | 33.376, 1.459, 170.287 | 24.845, +0.053, 51.338 | .1330 | 6.39 px over 11 |
-| A45499S | 34.098, 1.514, 191.451 | 9.583, −0.024, 40.807 | .1486 | 6.36 px over 12 |
+* A45590 gives the six steps, .385 by .125 m and 1.36 m clear, the turf slopes beside them, the porch bays and the circular monogram.
+* A45571X and A47098 show the river side. The paving there is level with the gallery and runs past the chairs, with no steps in view. The flower beds hold pelargoniums in reds, pinks and white among leafier plants.
+* A45499S gives the bronze pylon with its leaded crystal and low block, and the planted terrace with its urn and rail.
+* A45568S gives the openwork plaster flowers on the trellis behind the archer.
 
-The two upper-lip rays at (309,330) and (405,387) approach within 12 cm near (37.84,4.85,149.20). The glazing head rays meet within 14 cm near (37.92,3.24,148.92). Omitting a single reference mark shifts the recovered head Z between 145.84 and 156.71. Dropping the pylon pair shifts the first camera about 19 m south. The independent background is essential. Small paired ray gaps do very little to establish absolute depth.
+## Inferred
 
-* A45590 projects the left seam and turn to x311 and 408 against x310 and 409. Sill and head at the turn project to y476 and 383, within a few pixels. On A45499S the south turn projects to x674 against 676 but its head is about 12 pixels low.
-* Six distinct west nosings begin at native (1426,1407) and end at (1665,1308). The first right end is about (1535,1419). Solving the seven points gives .390 m run, .120 m rise and 1.375 m aperture. The physical six steps at .385 × .125 m and 1.36 m clear finish at .75 m. This puts all six left corners within 1.4 preview pixels and the right within 2.7.
-* The near spear and hand in the final study fall near (147,239) and (175,318), against (145,245) and (174,317). Both arms almost overlap from this station. A45571X separates them. The [small models](../../src/clichyCourt.ts) establish stance, orientation and scale only. The pale figure at the left edge of A45499S and the smaller object before the spear are unresolved.
+* The six full-length steps from the river-side paving down to the road, and the low walls at their ends. No photograph shows that edge.
+* The pylon of the northern pavilion repeats the southern one. The walls away from the displays are plain.
+* The shapes of the archer, the small pale figure and the seated figure.
+* The large pale figure at the left edge of A45499S should stand near (36.4, 202.8). The model has it with La Maîtrise at (35.98, 208.12), so La Maîtrise's garden may be about 5 m too far south.
 
-## Checks and limits
-
-Run `node --test tests/clichy.test.mjs`. The [tests](../../tests/clichy.test.mjs) ray-check the assembled case recesses, step runs, floor, piers and headroom. They traverse the full gallery and both approaches using the walking controller. The first continuous lip obscured CLICHY and severed the reverse monogram. The split coping keeps both faces clear, with first-hit controls across each row. The short end return clears the last letters of TAPIS.
-
-The gallery replaces two generic octagons using the existing district kit. The isolated assembly draws 50,396 triangles in 1,706 instances before culling, about 319 kB including shared shapes. The original studio products and exact typeface are unknown. The textile is a pleated hanging inferred from the dark display mass. The right display and lettering remain too dark in the June comparison. Reflection in the opaque backed glazing is approximate. The distant grilles seen across the open walk belong to a further plane. Resolving them needs another building study.
+Run `node --test tests/clichy.test.mjs`. The [tests](../../tests/clichy.test.mjs) ray-check the display recesses, signs, steps, floor, piers and headroom, and walk the gallery and both approaches. The earlier single-camera fit is kept in [fit.py](../clichy/fit.py) for reference. Its positions are superseded.
 
 ## Photographic register
 
@@ -44,4 +46,4 @@ All photographs are Musée départemental Albert-Kahn autochromes. Dates below a
 | Check one September sightline | [A47977S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47977S.jpg) · [original](https://upload.wikimedia.org/wikipedia/commons/1/19/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47977S.jpg) · Dumas, September | From inside the arcade, retain the first pier x418–504, lower corner (508,617), second pier x641–705, seated work and angled awning. Independently solve the lens using the Gant roof and portal, bridge pylon and Lambert axis. Score the foreground piers and clearances only after the solution is frozen. [A47978S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47978S.jpg) · [original](https://upload.wikimedia.org/wikipedia/commons/8/86/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47978S.jpg) is its near duplicate. |
 | Check exterior return | [A47098](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47098.jpg) · [original](https://upload.wikimedia.org/wikipedia/commons/6/6b/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47098.jpg) · Léon, 24 September · [museum record](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-des-magasins-de-la-place-clichy-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a519) | Raking view of the raised title, opposite end of the colonnade, pier spacing, soffit lights, flower curb and seated work. Resolve which face carries each inscription from lines of sight. This view alone does not establish a second title on the back. |
 
-[A45498S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillons_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45498S.jpg) · [original](https://upload.wikimedia.org/wikipedia/commons/5/53/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillons_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45498S.jpg) is a same-day companion to A45499S. Its file description confirms Dumas, 18 June, and CC BY-SA. Its preview confirms the same view of both displays and clearer foreground lettering. Treat these two exposures as one camera. A45498S, A45569S and A47098 were checked against their Commons records and still need rights fields in the local catalogue before publication. The comparison uses A45590. The other sources are checks and references only.
+[A45498S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillons_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45498S.jpg) · [original](https://upload.wikimedia.org/wikipedia/commons/5/53/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillons_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A45498S.jpg) is a same-day companion to A45499S. Its file description confirms Dumas, 18 June, and CC BY-SA. Its preview confirms the same view of both displays and clearer foreground lettering. Treat these two exposures as one camera. A45498S, A45569S and A47098 were checked against their Commons records and still need rights fields in the local catalogue before publication. The comparisons use A45590, A45499S and A45568S. The other sources are checks and references only.
