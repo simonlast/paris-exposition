@@ -425,6 +425,42 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 2. Vault under the arch: the photograph shows a dark, quiet ceiling with narrow ribs, small studs and faint line drawing reaching the front edge. The scene has heavy brown beams, plain red squares and bold swirling panels, set behind a wide blank border.
 3. Carved band over the arch: the photograph shows crisp, shallow, closely packed flowers and scrolls in bright sun. The scene has large, soft, melted-looking swirls in grey shade, badly blurred at the upper right.
 
+## CNAM-XI-17
+
+**Fers émaillés** · matters 2 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-17/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 54 | 57 | 66 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Light over the whole front: the photograph shows bright white enamel panels standing out against a dark surround. The scene is sunk in flat, murky grey, so the panels, sign and pots have little contrast or shine.
+2. Window glass and contents: the photograph shows strong reflections across the upper glass, glossy pots with bright highlights, and crumpled white cloth on the floor. The scene shows no visible glass, dull matt pots and a flat dotted floor.
+3. Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs.
+
+**shops 766ecaac, round 1: 2.5 of 4 off**
+
+layout 2 · shape 3 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. Pillars at the left are thin flat strips without a base; the plate has two broad faceted shafts with a deep dark recess on a stepped plinth
+2. Stone round the front is pale blank plaster; in the plate it is dark and frames the bright shop
+3. Window reflection is a weak brown veil; the plate has a bold dark lamp bracket and a high ragged tree line on bright sky
+4. The two right-hand vases are smooth and simplified; the plate has a lobed rim, side ribs and soft mottling, and no lettering on the canister
+5. Door rosettes are black balls on white square tiles; the plate has dark clustered bosses on the bars
+6. Letters are flat print; the plate has cut strokes with depth
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Name board and panels | fail | fail | Letters are even grey-brown fills like print; the plate has cut strokes with depth |
+| Door with its lozenge mirror | fail | fail | Black balls on clean white tiles instead of dark clustered bosses |
+| Vases on their shelves | fail | fail | Top right vase is a plain ovoid; the plate has a lobed rim and a broad highlight |
+| Curtain and glass | fail | fail | Weak ghost of a lamp and a low flat tree band |
+| Pillars at the left | fail | fail | Strips run to the ground without the stepped plinth |
+
+**Next:** Pillars at the left are thin flat strips without a base; the plate has two broad faceted shafts with a deep dark recess on a stepped plinth
+
 ## CNAM-Jourdain
 
 **Francis Jourdain** · matters 2 of 5
@@ -476,21 +512,6 @@ layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
 4. Carved relief above is soft swellings and starts too far right; the plate has a deep rounded moulding and cove
 5. Plinth has stretched even grain with regular nail dots
 6. The pale drapery-like form behind the boot is missing
-
-## CNAM-XI-17
-
-**Fers émaillés** · matters 2 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-17/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 54 | 57 | 66 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Light over the whole front: the photograph shows bright white enamel panels standing out against a dark surround. The scene is sunk in flat, murky grey, so the panels, sign and pots have little contrast or shine.
-2. Window glass and contents: the photograph shows strong reflections across the upper glass, glossy pots with bright highlights, and crumpled white cloth on the floor. The scene shows no visible glass, dull matt pots and a flat dotted floor.
-3. Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs.
 
 ## A47195
 

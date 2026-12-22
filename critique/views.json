@@ -6897,7 +6897,7 @@
  "CNAM-XI-17": {
   "owner": "Bridge",
   "matters": 2,
-  "next": "",
+  "next": "Pillars at the left are thin flat strips without a base; the plate has two broad faceted shafts with a deep dark recess on a stepped plinth",
   "simon": [],
   "verdicts": [
    {
@@ -6910,6 +6910,60 @@
      "Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs."
     ],
     "holds": "The panel layout, diamond door, lettering and arrangement of shelves and pots are very close."
+   },
+   {
+    "release": "shops 766ecaac",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 2,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "Pillars at the left are thin flat strips without a base; the plate has two broad faceted shafts with a deep dark recess on a stepped plinth",
+     "Stone round the front is pale blank plaster; in the plate it is dark and frames the bright shop",
+     "Window reflection is a weak brown veil; the plate has a bold dark lamp bracket and a high ragged tree line on bright sky",
+     "The two right-hand vases are smooth and simplified; the plate has a lobed rim, side ribs and soft mottling, and no lettering on the canister",
+     "Door rosettes are black balls on white square tiles; the plate has dark clustered bosses on the bars",
+     "Letters are flat print; the plate has cut strokes with depth"
+    ],
+    "holds": "The name board, door and shelves are in place.",
+    "close": [
+     {
+      "name": "Name board and panels",
+      "real": false,
+      "true": false,
+      "worst": "Letters are even grey-brown fills like print; the plate has cut strokes with depth"
+     },
+     {
+      "name": "Door with its lozenge mirror",
+      "real": false,
+      "true": false,
+      "worst": "Black balls on clean white tiles instead of dark clustered bosses"
+     },
+     {
+      "name": "Vases on their shelves",
+      "real": false,
+      "true": false,
+      "worst": "Top right vase is a plain ovoid; the plate has a lobed rim and a broad highlight"
+     },
+     {
+      "name": "Curtain and glass",
+      "real": false,
+      "true": false,
+      "worst": "Weak ghost of a lamp and a low flat tree band"
+     },
+     {
+      "name": "Pillars at the left",
+      "real": false,
+      "true": false,
+      "worst": "Strips run to the ground without the stepped plinth"
+     }
+    ]
    }
   ],
   "pictures": [
