@@ -1278,8 +1278,8 @@ function terrace(y: number, white: boolean) {
   const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.9, 8.6, 3.3, 0.04, -3.22, -6.48]
   const rim = y + (white ? 1.68 : 1.99)
   const radius = white ? 0.88 : 0.79
-  const z = white ? -1.17 : -1.61
-  // Keep an aisle free along the landing side. The turned groups and mixed
+  const z = white ? -1.42 : -1.61
+  // Keep an aisle free, 0.7 m wide between the backs of the chairs. The turned groups and mixed
   // paints on Amours are based on A45420S, with individual seats unlocated.
   for (const [j, x] of row.entries()) {
     const setting = (white ? j : 5 - j) % 3
@@ -1312,7 +1312,7 @@ function terrace(y: number, white: boolean) {
     cafe(
       inside,
       y,
-      1.03,
+      white ? 1.24 : 1.03,
       nearPaint,
       [
         [15, 107, 185],
