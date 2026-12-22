@@ -29,7 +29,7 @@ import {
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { boxShoot, bushDahlia, pillarRose } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, pillarRose, tiedRose } from './borderFlowers.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
@@ -1081,6 +1081,7 @@ const species = {
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
+  tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1116,6 +1117,7 @@ const singles = new Set<Species>([
   'bronze',
   'hollyhock',
   'pillarRose',
+  'tiedRose',
   'cypress',
   'rose',
   'leggy',
