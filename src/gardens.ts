@@ -89,6 +89,20 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
       })
     }
   grow('sward', sod)
+  // Loose ends along the rim, or the tiles stop short of a knife-straight edge.
+  // A narrow strip has no room for them.
+  const [a, b] = [Math.abs(w) / 2, Math.abs(d) / 2]
+  if (Math.min(a, b) < 0.6) return
+  fringe(
+    [
+      [x - a, z - b],
+      [x + a, z - b],
+      [x + a, z + b],
+      [x - a, z + b],
+    ],
+    () => y,
+    0.04,
+  )
 }
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
@@ -869,13 +883,12 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.44;
-        reflectedLight.indirectDiffuse*=vec3(1.36,1.2,.96);`,
+        reflectedLight.directDiffuse*=.44;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.8,1.66,1.3)*mix(.78,1.,turfAway);',
         )
   }
   return material
