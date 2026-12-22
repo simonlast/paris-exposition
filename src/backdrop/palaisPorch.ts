@@ -32,7 +32,7 @@ const bronze = 0x2c2a22,
   glass = 0x23282b
 
 export function porch(m: Mass) {
-  m.open = underRoof(-41.8, -46.5, beam, terrace, 0, 17.8)
+  m.open = underRoof(-41.8, -46.5, beam, terrace, 0, 18.6)
   m.at(0, 0, middle, 0, () => {
     // In this frame z counts from the middle of the front, south positive.
     const outline = (inset: number): Point[] => {
