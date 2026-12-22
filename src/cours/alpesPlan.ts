@@ -40,14 +40,29 @@ export const alpes = {
       [-10.18, 1.46],
     ],
   ] as [number, number][][],
-  jar: { x: 6.1, z: 4.9 },
+  // East, north and foot. A45538 fixes the western one, 159126 the eastern.
+  jars: [
+    [-4.5, 5.85, 0],
+    [3, 8.3, 0],
+  ] as [number, number, number][],
+  // Taken from A45538, with the way each one faces.
+  chairs: [
+    [-8.2, 7.4, 25],
+    [-7.3, 7.9, 66],
+    [-6.25, 7.35, 25],
+    [-4.24, 7.25, -51],
+    [-3.7, 7.7, 38],
+  ] as [number, number, number][],
   agaves: [
     [-13.2, 5.75],
-    [-6, 6],
-    [5.1, 6.75],
+    [-4.6, 6.65],
+    [2.2, 8],
   ] as [number, number][],
-  // Trunks inside the plot. The two behind them are in northTrees.json.
+  // Trunks: the two before the terrace in A45538, and two in the court on the plan.
+  // The two behind them are in northTrees.json.
   trees: [
+    [-8, 6.25],
+    [-3.35, 6.1],
     [-0.03, -11.4],
     [4.21, -9.2],
   ] as [number, number][],
@@ -66,7 +81,7 @@ export const alpesFrame = (x: number, z: number) => {
     dz = z - alpes.site.z
   return [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)]
 }
-const { paving, step, bow, pool, ring, walk, jar } = alpes
+const { paving, step, bow, pool, ring, walk, jars, trees } = alpes
 export const pillarPairs: [number, number, number][] = [
   ...ring,
   ...walk.flatMap((side) => side.map(([x, z]) => [x, z, 90] as [number, number, number])),
@@ -93,7 +108,24 @@ export function alpesHit(x: number, z: number, pad: number) {
   if (Math.hypot(x - pool.x, z - pool.z) < pool.r + pool.lip + pad) return true
   if (Math.abs(x) < 1.2 + pad && Math.abs(z) < 1.2 + pad) return true
   if (pillarPairs.some(([u, v]) => Math.hypot(x - u, z - v) < 0.5 + pad)) return true
-  if (Math.hypot(x - jar.x, z - jar.z) < 0.55 + pad) return true
+  if (jars.some(([u, v]) => Math.hypot(x - u, z - v) < 0.35 + pad)) return true
+  if (trees.some(([u, v]) => Math.hypot(x - u, z - v) < 0.2 + pad)) return true
   // The trough under the relief.
   return Math.abs(x + 13.15) < 2.2 + pad && z > -5.8 && z < -5.2 + pad
 }
+
+// Measured in A46198, A45538 and A45539 against the wall and the ring.
+export const niche = { x: -12.97, z: -5.75, foot: 0.38, wide: 3.8, high: 2.86, deep: 0.22 }
+export const pier = {
+  apothem: 0.475,
+  corner: 0.505,
+  outer: 1.2,
+  tip: 1.37,
+  panel: { wide: 0.36, foot: 0.62, high: 1.12 },
+}
+// Boxes on the corners of the pier: from, to and height.
+export const steps = [
+  [0.48, 0.78, 1.05],
+  [0.78, 1.07, 0.7],
+  [1.07, 1.36, 0.36],
+] as [number, number, number][]
