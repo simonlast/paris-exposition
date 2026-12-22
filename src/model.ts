@@ -1,4 +1,5 @@
 import { boutiqueHeight } from './south/brickSites.ts'
+import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inFair } from './fair.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
@@ -24,7 +25,9 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
-import { gardenHeight, orsayHit } from './outer/plan.ts'
+import { quayHit, quayLevel } from './albert/quay.ts'
+import { ussrLevel } from './outer/ussrPlan.ts'
+import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
@@ -254,6 +257,8 @@ export const farBank = { start: 144.5, back: 17.4 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+// Where the bank steps down to a lower quay behind the French village.
+export const lowerQuayRun = [-526.8, -364.6] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -433,8 +438,19 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
+  if (x > -108 && x < -70 && z > -134 && z < -107) {
+    const { x: X, z: Z, bearing } = outer.URSS
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  const quay = quayLevel(x, z)
+  if (quay) return quay
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
+  const danish = copenhagenHeight(x, z)
+  if (danish !== undefined) return danish
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops
   const gallery = galerieHeight(x, z)
@@ -693,6 +709,7 @@ export function clearGround(x: number, z: number) {
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
+    quayHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||

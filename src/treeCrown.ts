@@ -189,7 +189,7 @@ export function leafShape(kind: Blade, species: number): Shape {
     // The stalk, back towards the twig, round and swollen at its foot up close.
     if (kind === 'fine') {
       const ring = (y: number, z: number, r: number) => [0, 1, 2].map((k) => put(r * Math.cos(2.094 * k + 0.5), y, z + r * Math.sin(2.094 * k + 0.5), 1.5 * Math.cos(2.094 * k + 0.5), 0, 2))
-      const rings = [ring(0.01, 0, 0.011), ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)]
+      const rings = [ring(0.01, 0, 0.011), ...(species ? [ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)] : [ring(-0.4, 0.05, 0.009), ring(-0.78, 0.17, 0.011), ring(-0.88, 0.21, 0.02)])]
       for (let j = 1; j < rings.length; j++)
         for (let k = 0; k < 3; k++) {
           const [a, b, c, d] = [rings[j - 1][k], rings[j - 1][(k + 1) % 3], rings[j][k], rings[j][(k + 1) % 3]]
@@ -199,7 +199,7 @@ export function leafShape(kind: Blade, species: number): Shape {
     }
     const a = put(0.014, 0, 0, 0, 0, 2),
       b = put(-0.014, 0, 0, 0, 0, 2),
-      c = put(0, -0.55, 0.12, 0, 0, 2)
+      c = put(0, -0.86, 0.2, 0, 0, 2)
     s.index.push(a, b, c)
   }
   return fitted()
@@ -394,6 +394,11 @@ const begin = `
     vec4 arm=texelFetch(trees,ivec2(5,tree),0);
     if(arm.w>0. && (distance((instanceMatrix*vec4(bent(bud),1.)).xyz,arm.xyz)<arm.w)!=(picked>0)) size=0.;
     vec3 blade3=position*size;
+    // Some leaves are spread almost flat, others hang half closed, and each is
+    // turned a little on its stalk.
+    float poise=fract(rank*631.7), turn3=.9*(fract(rank*379.3)-.5);
+    blade3.z*=mix(.3,1.2,poise);
+    blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
     if(summerTime>0.){
       // Each blade nods on its own stalk.
       float own=rank*811.;
@@ -441,7 +446,7 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.05,.08,.025), young=vec3(.1,.142,.036);
+  vec3 old=vec3(.05,.08,.025), young=vec3(.108,.158,.035);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
@@ -456,13 +461,13 @@ const paint = `
     // sunken, so the lamina swells a little between them.
     if(vLeaf.y<1.5){
       float rib=abs(vLeaf.y);
-      float vein=11.*(vLeaf.z-.12*rib);
+      float vein=17.*(vLeaf.z-.12*rib-.05*rib*rib);
       float sharp=1.-smoothstep(.2,.6,fwidth(vein));
-      float f=fract(vein), line=max(.8*smoothstep(.07,.0,abs(f-.5)),1.8*smoothstep(.06,.015,rib));
-      diffuseColor.rgb*=1.+sharp*(.3*line+.2*(f-.5)*sign(f-.5)-.06);
+      float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.5*smoothstep(.034,.016,rib));
+      diffuseColor.rgb*=1.+sharp*(.26*line+.1*(f-.5)*sign(f-.5)-.03);
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
-    } else diffuseColor.rgb=vec3(.095,.11,.04);
+    } else diffuseColor.rgb=vec3(.14,.175,.045);
   }
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
 `
@@ -470,8 +475,8 @@ const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
   if(veins>0. && vLeaf.y<1.5){
     // Between side veins the lamina swells like a pleat.
-    float pleat=11.*(vLeaf.z-.12*abs(vLeaf.y));
-    float height=.0009*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
+    float pleat=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
+    float height=.0004*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
     vec3 r1=cross(py,normal), r2=cross(normal,px);
     float det=dot(px,r1);
@@ -483,7 +488,7 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.42,2.3,vLeaf.x);
+  float open=mix(.32,2.45,vLeaf.x);
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
     vec3 sunlight=directLight.color*beamed;
@@ -493,7 +498,7 @@ const light = `
     reflectedLight.directSpecular*=beamed*.6;
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.45,1.45,.5);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.05+.06+.9*glow*behind);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.5+.06+.9*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   reflectedLight.indirectDiffuse*=open*green;
@@ -553,11 +558,11 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
 // Eye distances at the walking field of view, the shape a leaf takes and the
 // finest wood drawn.
 export const crownLevels = [
-  { to: 1.2, blade: 'star', wood: 0.0085, coarse: false, skip: 1 },
-  { to: 7, blade: 'star', wood: 0.014, coarse: false, skip: 1 },
-  { to: 12, blade: 'star', wood: 0.014, coarse: false, skip: 1 },
-  { to: 20, blade: 'fan', wood: 0.022, coarse: false, skip: 2 },
-  { to: 32, blade: 'fan', wood: 0.034, coarse: true, skip: 2 },
+  { to: 1.2, blade: 'star', wood: 0, coarse: false, skip: 1 },
+  { to: 7, blade: 'star', wood: 0, coarse: false, skip: 1 },
+  { to: 12, blade: 'star', wood: 0.0085, coarse: false, skip: 1 },
+  { to: 20, blade: 'fan', wood: 0.014, coarse: false, skip: 2 },
+  { to: 32, blade: 'fan', wood: 0.022, coarse: true, skip: 2 },
   { to: 50, blade: 'hand', wood: 0.034, coarse: true, skip: 2 },
   { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3 },
   { to: 150, blade: 'pair', wood: 0.1, coarse: true, skip: 4 },

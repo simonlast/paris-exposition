@@ -101,10 +101,10 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size.
-export function sized(scale: number, fn: () => void) {
+// proportions and another source its size. `rise` is the scale of its heights.
+export function sized(scale: number, fn: () => void, rise = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, scale))
   fn()
   root = prev
 }

@@ -12,14 +12,14 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Lamp post before plot 44 | 47.65, 140.07, where A47967S and A47096S cross |
 | Pomone, centre | 41.28, 117.42 |
 | Galerie des boutiques, plan 50 | 21 bays of 5.94 m, pier axes from z 109.63 to 234.37, face x 57.55, piers 1.0 m deep, shop fronts x 60.75, floor 0.634 rising to 0.80. All of it is in `src/galerie/layout.ts` |
-| Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
-| La Maîtrise, centre | 40.90, 228.89. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
-| Steps south of it | top edge starts at 45.3, 239.2 and bows out to 241.5 at x 55.6 |
-| Clichy displays | 40.2, 159.7 and 40.15, 194.4, each 11.7 by 15.7 m |
-| Lambert gardens | mirrored about -1.05, 172.4 |
-| Archer | 36.42, 170.3 |
-| Small pale woman | 37.1, 172.4 |
-| Seated figure | 47.6, 173.1 |
+| Raised walk before it          | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform                                                                                                               |
+| La Maîtrise, centre            | 40.90, 228.89. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts`                                             |
+| Steps south of it              | top edge starts at 45.3, 239.2 and bows out to 241.5 at x 55.6                                                                                                                 |
+| Clichy displays                | 40.2, 159.7 and 40.15, 194.4, each 11.7 by 15.7 m                                                                                                                              |
+| Lambert gardens                | mirrored about -1.05, 172.4                                                                                                                                                    |
+| Archer                         | 36.42, 170.3                                                                                                                                                                   |
+| Small pale woman               | 37.1, 172.4                                                                                                                                                                    |
+| Seated figure                  | 47.6, 173.1                                                                                                                                                                    |
 
 ## Who does what here
 
@@ -42,10 +42,11 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
+- Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
 - A45499S puts La Maîtrise's garden figure near (36.4, 202.8). The scene has it at (35.98, 208.12). That garden may stand about 5 m too far south.
 - The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
-- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
+- La Maîtrise: build the hall, its stair and the tea room (_La Construction moderne_, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S.
