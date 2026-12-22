@@ -4,8 +4,9 @@ Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the 
 
 ## Settled
 
-- Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
-- Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- Everything stands on plate VI of the 1931 report, to about a metre ([positions](positions.md)). Trunks are single circles there; if one stands in front of a camera, doubt the size of the building the camera was fitted to first.
+- `size` in `src/cours/plan.ts` turns the units of the Swedish and Polish models into metres: 0.84 and 0.945. The Swedish front is 9 m wide and stands 25.7 m from the Polish columns.
+- Sweden is 18.4 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
 - Monaco's hall is 7.5 m deep and stands 13.8 m wide, with a flat eave 1.1 m out and a low wing 2.2 m deep behind (A46149, A45403 and the air photographs agree). `src/cours/monacoPlan.ts` holds the measures. The 12.2 m plot depth only sets where its front stands.
 - The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
 - Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.

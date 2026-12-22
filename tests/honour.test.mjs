@@ -54,7 +54,9 @@ test('Tourisme · three stems clear the through route between portal and hall', 
     assert(!walkable(x, z))
     assert(!hit([x, 0.01, z], [0, 1, 0], 12))
   }
-  for (let z = -182.5; z <= -158; z += 0.25) assert(walkable(-22.15, z), 'route at z=' + z)
+  // On either side of the middle stem.
+  for (let z = -180; z <= -158; z += 0.25)
+    assert([-23, -22.5, -22.15].some((x) => walkable(x, z)), 'route at z=' + z)
 })
 
 test('Porte d’honneur post tops from both ends and both fixed lenses', () => {

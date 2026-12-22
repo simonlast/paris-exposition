@@ -152,7 +152,8 @@ const islands = [
   { x: 17, z: -103.5, r: 1.8 },
   { x: 13.5, z: -93.5, r: 1.05 },
 ]
-const inland = (x: number, z: number) => Math.min(...islands.map((i) => Math.hypot(x - i.x, z - i.z) - i.r))
+const inland = (x: number, z: number) =>
+  Math.min(...islands.map((i) => Math.hypot(x - i.x, z - i.z) - i.r))
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
@@ -343,13 +344,48 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
 // The street came up to a long straight kerb a pace before the statue at the
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
-// `straighten` in tools/parisCity.py lays the stones on the same line.
+// A lane runs in between the ring and the north pay desks (plan VI). `gateFloor`
+// is the pavement on both sides of it, in metres from its edge, positive inside.
+// The stones in concordeKerbs.json lie on the same lines.
 const concordeKerb = 22.5
+const gateLane = [-20.4, -16.5]
+const gateFloors = [
+  [
+    [-12, gateLane[1]],
+    [20.5, gateLane[1]],
+    [concordeKerb, -14.5],
+    [concordeKerb, 16.5],
+    [12.4, 33.2],
+    [11.6, 37.1],
+    [-12, 37.1],
+  ],
+  [
+    [-12, -37],
+    [10, -37],
+    [20.9, -24.9],
+    [21.8, -22.5],
+    [20.4, gateLane[0]],
+    [-12, gateLane[0]],
+  ],
+]
+const inside = (floor: number[][]) =>
+  floor
+    .map(([x, z], i) => {
+      const [u, v] = floor[(i + 1) % floor.length]
+      const long = Math.hypot(u - x, v - z)
+      return `dot(q-vec2(${x.toFixed(2)},${z.toFixed(2)}),vec2(${((z - v) / long).toFixed(5)},${((u - x) / long).toFixed(5)}))`
+    })
+    .reduce((all, edge) => `min(${all},${edge})`)
 export const concordeGLSL = `
+vec2 beforeGate(vec2 p){ vec2 q=p-vec2(338.,-147.1); return vec2(.995*q.x-.0995*q.y,.995*q.y+.0995*q.x); }
 float concorde(vec2 p){
-  vec2 q=p-vec2(338.,-147.1);
-  float along=.995*q.y+.0995*q.x;
-  return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},40.-q.x),min(along+17.5,25.7-along));
+  vec2 q=beforeGate(p);
+  float square=min(min(q.x-${concordeKerb.toFixed(1)},40.-q.x),min(q.y+26.,25.7-q.y));
+  return max(square,min(min(q.x+3.5,30.-q.x),min(q.y-(${gateLane[0].toFixed(1)}),${gateLane[1].toFixed(1)}-q.y)));
+}
+float gateFloor(vec2 p){
+  vec2 q=beforeGate(p);
+  return max(${gateFloors.map(inside).join(',')});
 }`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
@@ -432,7 +468,8 @@ export function kerbPaths(step = 0.5) {
   // The deck has its own kerbs up to the abutment. Those of the avenue
   // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
   for (const [key, { p }] of nodes)
-    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd)) nodes.delete(key)
+    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
+      nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []
