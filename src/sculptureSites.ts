@@ -103,6 +103,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Its back, toward the shops: greyer fruit over flowers of a bright red.
+  giltRed: {
+    colour: 0xa99c80,
+    bloom: 0xb0a68e,
+    hollow: 0x54452b,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.3,
+    low: { under: 2, colour: 0xa8351f },
+  },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
     colour: 0x453a30,
@@ -200,16 +210,18 @@ export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
   // Fruit and flowers on every pier of the arcade, one casting repeated. Made by
   // tools/sculpture/arcade_fruit.py on the axis of the pier, its foot 1.273 m up.
-  ...[...Array(galerie.bays + 1)].map((_, i): Site => {
+  ...[...Array(2 * galerie.bays + 2)].map((_, j): Site => {
+    const back = j > galerie.bays,
+      i = j % (galerie.bays + 1)
     const z = galerie.first + i * galerie.pitch
     return {
       name: 'Galerie des boutiques · pier ' + (i + 1),
       cast: 'arcade-fruit',
-      stuff: 'gilt',
-      x: galerie.x,
+      stuff: back ? 'giltRed' : 'gilt',
+      x: back ? galerie.heel : galerie.x,
       y: floorAt(z) + 1.273,
       z,
-      facing: -90,
+      facing: back ? 90 : -90,
       reach: 26,
     }
   }),
