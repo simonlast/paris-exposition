@@ -1,6 +1,8 @@
 import { Vector3 } from 'three'
 import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
+import { group } from '../kit.ts'
+import { painting } from '../paintings.ts'
 import { Form, letters, type XYZ } from './form.ts'
 
 // République polonaise, Józef Czajkowski. Fitted jointly to A45677 (avenue
@@ -239,23 +241,50 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
   hall(f)
 }
 
+// Zofia Stryjeńska's The Twelve Months, copied by tools/polish_hall.py. Six of
+// the eight walls carry two months each. Nothing legible of September and
+// October is known, so that wall has its frieze and flowers round plain blue.
+const months: Record<number, string> = {
+  1: 'may',
+  2: 'march',
+  3: 'january',
+  5: 'november',
+  6: 'september',
+  7: 'july',
+}
+export function hallPaintings() {
+  const w = 3.8,
+    h = (w * 3.42) / 3.88
+  const outline: [number, number][] = [
+    [-w / 2, 0],
+    [w / 2, 0],
+    [w / 2, h],
+    [-w / 2, h],
+  ]
+  for (const [k, name] of Object.entries(months))
+    group(0, 0, poland.tower, -Number(k) * 45, () =>
+      group(0, 0, wall - 0.03, 180, () =>
+        painting('polish-' + name, outline, 0, beam + 0.12 - h, 0, { tone: 0x5b4c33 }),
+      ),
+    )
+}
+
 // The salon d'honneur below the lantern, from A45684S, A45685S and A73293:
 // black faceted columns under the corners of the tower, an aisle with a grey
 // ceiling on black beams, dark panelling and a floor of large triangles.
-// Zofia Stryjeńska's painted panels above the dado are not copied yet.
+// The ceiling height follows from the painted walls, which keep their own
+// proportions. See hallPaintings().
+const wall = 4.86,
+  beam = 4.9
 function hall(f: Form) {
   const black = 0x24262a,
-    wall = 4.86,
-    beam = 4.42,
     tan = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++) {
     f.at(0, 0, poland.tower, k * 45, () => {
       const half = wall * tan,
         inner = kerb * tan,
         open = k % 4 === 0
-      // Kerb seen from below, then the stepped beam between two columns.
-      f.use('plaster', shade)
-      f.box(0, beam + 0.34, kerb - 0.3, 2 * inner - 0.09, 5.2 - beam - 0.34, 0.2)
+      // The stepped beam between two columns.
       f.use('wood', black)
       f.box(0, beam, kerb - 0.31, 2 * inner - 0.1, 0.2, 0.26, 0.006)
       f.box(0, beam + 0.2, kerb - 0.32, 2 * inner - 0.1, 0.14, 0.34, 0.006)
