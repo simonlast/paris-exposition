@@ -1,9 +1,10 @@
 import * as T from 'three'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
-import { forecourt, japanSite } from './plan.ts'
+import { czechSite, forecourt, japanSite } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
+import { czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion } from './monaco.ts'
@@ -32,12 +33,14 @@ export function coursFrames() {
   // Monaco turns its three doors to the avenue. A45403 is lit from behind,
   // as a north front is in the middle of the day.
   const mo = find('64')
+  const cz = find('68')
   // The Belgian tower closes the view in A46150S. Sliding the fitted house
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
   const gate = places.find((p) => p.kind === 'gate')!
   return {
     gate: site(gate, 0, 0, -90),
+    czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
     sweden: swedish,
@@ -64,6 +67,7 @@ export const coursForms = {
   Poland: () => polandPavilion(),
   Sweden: () => swedenPavilion(new Form(65)),
   'Concorde gate': () => concordeGate(),
+  Czechoslovakia: () => czechPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
 }
@@ -73,7 +77,7 @@ export function castForm(name: CoursForm): Casting[] {
   const form = coursForms[name]()
   return [...form.parts.keys()].map((finish) => {
     const { geometry, matrix } = form.geometry(finish)
-    return { finish, geometry: weld(geometry), matrix }
+    return { finish, geometry: geometry.index ? geometry : weld(geometry), matrix }
   })
 }
 const cast = new Map<CoursForm, Casting[]>()
@@ -97,6 +101,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Poland', frames.poland, true)
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
+  add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   const { pool, landing } = sweden
