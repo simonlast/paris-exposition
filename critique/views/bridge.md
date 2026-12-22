@@ -233,7 +233,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2.5
 
 **bridge shops 235d8a2d, round 1 blind judge: 2 of 4 off, new version kept**
 
-layout 1 · shape 2 · art 2.5 · materials 3 · planting 0 · light 2 · beauty 2
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 
 1. The carving of the arch is soft, repeated pebbles; the photograph has thin, crisp scrolls and leaves
 2. The panel on the pillar is made of rubbery tubes with gaps that are too black
