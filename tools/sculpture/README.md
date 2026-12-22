@@ -95,7 +95,30 @@ statue route for each figure, or a relief with the free parts masked.
 4. `fit.py` finds height and position from the outline in a registered plate.
    One plate cannot separate distance from size. Hold what the plan or plinth
    already gives: `--hold z` or `--hold z,facing`.
-5. Compare by eye with the plate: face, gesture, drapery, hands.
+   Facing can be anything, so try starts all round (`--start`, `--hold facing`)
+   and keep the best overlap. Use `--behind` where another body hides an edge.
+5. `plate.py outline` moves the skin until its outline falls on the photograph's
+   and, with `--facing`, bends the near side to the slopes read from it. Expect
+   99% overlap. It prints the new `--at`. Where the mesh has a gap between two
+   limbs that touch in the photograph, fill the gap first or the skin crumples.
+   `heal.py` mends what is left.
+6. `pack.py --clean` that skin, then `plate.py tone` lays the photograph's own
+   light, shade and surface directions over the side it shows. Add the name to
+   `toned` in `src/sculptureSites.ts`.
+7. Look at it from six sides with `look.py`, then in the scene beside the plate.
+
+### Two bodies that touch
+
+Build them apart. From one cut-out TRELLIS melts a leg into the child standing
+before it, and the photograph's angle hides that.
+
+- Paint what each body hides on the other: legs carried on behind the child,
+  hands closed off. Blend the paint into the photograph (Poisson, a little
+  mottling). Flat paint comes out faceted. If it does, keep that run's coarse
+  form (`-ss.npz`) and rerun with `--ss` and the original cut-out for the detail.
+- Fit and bend each body alone, with its own mask.
+- `join.py` seats them along the line of sight, measures how much of one lies
+  inside the other, and pushes the rest out. A good result leaves under 2 mm.
 
 ## What to record
 

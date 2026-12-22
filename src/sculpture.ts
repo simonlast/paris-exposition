@@ -1,13 +1,14 @@
 import * as T from 'three'
 import { closeCity, reflectedCity } from './kit.ts'
 import { file } from './files.ts'
+import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
 import { Pictures } from './renderer/pictures.ts'
-import { sites, stuffs, type Site, type Stuff } from './sculptureSites.ts'
+import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
-export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry }
+export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry; core: T.BufferGeometry }
 
 export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
   const view = new DataView(data)
@@ -38,12 +39,31 @@ export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
     g.userData.unit = unit
     return g
   }
-  const cast = { near: shape(count, faces, true), far: shape(farCount, farFaces, false) }
+  const near = shape(count, faces, true),
+    far = shape(farCount, farFaces, false)
   if (at !== data.byteLength) throw Error('Trailing bytes in ' + name)
-  return cast
+  return { near, far, core: core(far) }
 }
 
-type Stock = Map<string, Cast & { normals: T.Texture; shade: T.Texture }>
+// The body a statue casts its shadow with, a little inside its skin. With the
+// skin itself, rounded forms shade themselves in a fine weave.
+function core(skin: T.BufferGeometry) {
+  const g = skin.clone()
+  const p = g.attributes.position,
+    n = g.attributes.normal,
+    inward = 0.012 / skin.userData.unit
+  for (let i = 0; i < p.count; i++)
+    p.setXYZ(
+      i,
+      p.getX(i) - n.getX(i) * inward,
+      p.getY(i) - n.getY(i) * inward,
+      p.getZ(i) - n.getZ(i) * inward,
+    )
+  return g
+}
+
+type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture }
+type Stock = Map<string, Cast & Maps>
 let load: Promise<Stock> | undefined
 export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
   const map = async (url: string) => {
@@ -54,20 +74,25 @@ export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
   return (load ??= Promise.all(
     [...new Set(sites.map((s) => s.cast))].map(async (name) => {
       const path = './sculpture/' + name
-      const [response, normals, shade] = await Promise.all([
+      const [response, normals, shade, tone] = await Promise.all([
         fetch(file(path + '.bin')),
         map(path + '-normal.webp'),
         map(path + '-shade.webp'),
+        toned.has(name) ? map(path + '-tone.webp') : undefined,
       ])
       if (!response.ok) throw Error('Cannot load ' + name)
-      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade }] as const
+      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, tone }] as const
     }),
   ).then((all) => new Map(all)))
 }
 
+// The tone map's middle value, for casts without one.
+const untouched = new T.DataTexture(new Uint8Array([204, 204, 204, 255]), 1, 1)
+untouched.needsUpdate = true
+
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
-function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture }) {
+function weathered(kind: Stuff, maps?: Maps) {
   const s = stuffs[kind]
   const m = new T.MeshStandardMaterial({
     color: s.colour,
@@ -81,7 +106,10 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
   }
   const hollow = new T.Color(s.hollow),
     bloom = new T.Color(s.bloom)
+  // One program serves every near cast: stuff and tone are uniforms.
   m.onBeforeCompile = (shader) => {
+    if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
+    shader.uniforms.castWeather = { value: s.weather }
     shader.uniforms.hollowTone = { value: hollow }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
@@ -93,6 +121,8 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
     shader.fragmentShader =
       `varying vec3 castSite;
       uniform vec3 hollowTone, bloomTone;
+      uniform float castWeather;
+      ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
         vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -114,9 +144,10 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
           float broad=castNoise(castSite*2.7), runs=castNoise(castSite*vec3(17.,2.3,17.));
           float fine=mix(.5,castNoise(castSite*61.),1.-smoothstep(.004,.016,castWidth));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(${s.weather.toFixed(2)}*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.3*(fine-.5)),0.,1.);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.3*(fine-.5)),0.,1.);
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
-          diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));`,
+          diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
@@ -129,7 +160,7 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
           metalnessFactor*=1.-.8*castBloom;`,
         )
   }
-  m.customProgramCacheKey = () => 'sculpture-' + s.weather
+  m.customProgramCacheKey = () => 'sculpture'
   m.name = 'sculpture ' + kind
   return m
 }
@@ -162,15 +193,21 @@ function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.
     [cast.far, far, site.reach ?? 55],
   ] as const) {
     const mesh = new T.Mesh(g, m)
-    mesh.castShadow = mesh.receiveShadow = true
+    mesh.receiveShadow = true
     mesh.layers.set(closeCity)
     lod.addLevel(mesh, from, 0.08)
   }
+  const caster = new T.Mesh(cast.core, far)
+  caster.position.copy(lod.position)
+  caster.rotation.copy(lod.rotation)
+  caster.scale.copy(lod.scale)
+  caster.castShadow = true
+  caster.layers.set(lampShadow)
   const mirror = new T.Mesh(cast.far, far)
   mirror.position.copy(lod.position)
   mirror.rotation.copy(lod.rotation)
   mirror.scale.copy(lod.scale)
   mirror.receiveShadow = true
   mirror.layers.set(reflectedCity)
-  scene.add(lod, mirror)
+  scene.add(lod, caster, mirror)
 }

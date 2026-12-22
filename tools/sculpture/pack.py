@@ -144,8 +144,8 @@ def shade(high, p, n, rays=64, reach=0.35):
     return seen / rays
 
 
-def bake(low, uv, idx, high, size):
-    """Object-space normals and occlusion at every texel of the chart."""
+def raster(uv, idx, size):
+    """The face under every texel of the chart, or -1, and where it lies in it."""
     S = size
     tri = uv[idx] * S
     own = np.full((S, S), -1, np.int32)
@@ -163,6 +163,19 @@ def bake(low, uv, idx, high, size):
         ok = (u >= e) & (w >= e) & (1 - u - w >= e)
         own[y0:y1, x0:x1][ok] = k
         bary[y0:y1, x0:x1][ok] = np.stack([u, w, 1 - u - w], -1)[ok]
+    return own, bary
+
+
+def spread(at, *maps):
+    """Carry the charts' values out over the gaps between them."""
+    near = ndimage.distance_transform_edt(~at, return_distances=False, return_indices=True)
+    return [m[tuple(near)] for m in maps]
+
+
+def bake(low, uv, idx, high, size):
+    """Object-space normals and occlusion at every texel of the chart."""
+    S = size
+    own, bary = raster(uv, idx, size)
     at = own >= 0
     p = (low[idx[own[at]]] * bary[at][..., None]).sum(1)
     hv, hf = high
@@ -176,8 +189,7 @@ def bake(low, uv, idx, high, size):
     ao = shade([caster(hv, hf)], q, n, reach=np.ptp(hv[:, 1]))
     N, A = np.zeros((S, S, 3), np.float32), np.ones((S, S), np.float32)
     N[at], A[at] = n, ao
-    near = ndimage.distance_transform_edt(~at, return_distances=False, return_indices=True)
-    return N[tuple(near)], A[tuple(near)]
+    return spread(at, N, A)
 
 
 def write(path, low, uv, idx, far):
