@@ -179,6 +179,9 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
     shapes.push(simplify(last, cell, size) ?? last)
   }
   recordTiers(shape, size, shapes)
+  // Another copy, measured a hair differently, takes these too. The workshop's
+  // files do the same, and a hair can move a corner to the next cell.
+  if (!known) kept.set(shape, { size: size.clone(), shapes })
   return shapes
 }
 // Tiers made in advance, by the workshop or by a template that knows better
