@@ -2,14 +2,14 @@
 
 Each building is drawn in its own frame, with its front on +z, in `src/cours/`. A camera with unknown position, turn, roll, lens and rise was solved for each plate against the edges of the model. The fits used the 960 pixel previews. Full scans were not available when this was written, so fine ornament is still a reading of small images.
 
-| Building | Plates | What fixes the scale |
-|---|---|---|
-| Poland | A45677, A45411S, A45678S | The 10.34 m width of the plot on the master plan |
-| Sweden | A45526, A45691 | The basin shared with Poland, 27.2 m from front to front |
-| Monaco | A45403 | The width of the plot on the plan |
-| Japan | A45712S, A46150S, report plate LXXXII | The Belgian tower behind the house in A46150S |
-| Porte de la Concorde | A47212S, report plate XXIII | The spacing of the piers around the ring |
-| Czechoslovakia | A45401S, A46201, report plate XCIII | The 10.34 m width of the plot on the master plan |
+| Building             | Plates                                | What fixes the scale                                     |
+| -------------------- | ------------------------------------- | -------------------------------------------------------- |
+| Poland               | A45677, A45411S, A45678S              | The 10.34 m width of the plot on the master plan         |
+| Sweden               | A45526, A45691                        | The basin shared with Poland, 27.2 m from front to front |
+| Monaco               | A45403                                | The width of the plot on the plan                        |
+| Japan                | A45712S, A46150S, report plate LXXXII | The Belgian tower behind the house in A46150S            |
+| Porte de la Concorde | A47212S, report plate XXIII           | The spacing of the piers around the ring                 |
+| Czechoslovakia       | A45401S, A46201, report plate XCIII   | The 10.34 m width of the plot on the master plan         |
 
 ## Comparison cameras
 
