@@ -1,7 +1,8 @@
 // Arthur Goldscheider's shop for La Stèle and L'Évolution, after A47970: a tall
 // glass front between stepped pylons, and a splayed porch on each side. Local x
 // runs north along the front and z toward the avenue. The south side mirrors
-// the north one, and the back, which no plate shows, is plain.
+// the north one. A45591S shows the long lean-to behind the porch, roofed in
+// seamed metal, and the aerial how it wraps round the back.
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
@@ -32,15 +33,13 @@ const mirror = (points: [number, number][], i: number) =>
   points.map(([x, z]): [number, number] => [i * x, z])
 
 function hull() {
-  const { half, wide, deep } = shop
+  const { half, wide, hall, deep } = shop
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  // Hall, higher in front, with a flat parapet.
-  add(slab(0, 0, -4.6, 2 * half, 5.72, 8.1, wall), slab(0, 0, -10.5, 2 * half, 5.1, 3.8, wall))
-  add(
-    slab(0, 5.72, -4.6, 2 * half + 0.06, 0.08, 8.16, shade(wall, 0.92)),
-    slab(0, 5.1, -10.5, 2 * half + 0.06, 0.08, 3.86, shade(wall, 0.92)),
-  )
+  // Hall with a flat parapet.
+  const body = hall - 0.55
+  add(slab(0, 0, -0.55 - body / 2, 2 * half, 5.72, body, wall))
+  add(slab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
   // Metal beam over the glass with its stepped ends.
   add(slab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
   for (const i of both)
@@ -153,8 +152,19 @@ function hull() {
     }
     slate(A, B)
     slate(B, E)
-    add(facet(i > 0 ? [[i * 3.5, 3.5, -4.5], E, apex] : [[i * 3.5, 3.5, -4.5], apex, E], wall))
-    add(slab(i * 5.2, 3.5, -4.52, 3.3, 0.16, 0.2, wall))
+    // An upright wall parts it from the lean-to and follows the slope.
+    const crest = new T.Shape(
+      [
+        [3.4, 3.4],
+        [wide + 0.1, 3.4],
+        [wide + 0.1, 3.78],
+        [half + 0.02, 5.02],
+        [3.4, 5.02],
+      ].map(([x, y]) => new T.Vector2(x, y)),
+    )
+    const crested = new T.ExtrudeGeometry(crest, { depth: 0.22, bevelEnabled: false }).translate(0, 0, -4.62)
+    if (i < 0) crested.rotateY(Math.PI).translate(0, 0, -9.02)
+    add(painted(crested, wall))
     // Step before the porch.
     const m = n(2.3, -0.35)
     add(
@@ -165,7 +175,50 @@ function hull() {
     )
   }
   add(slab(0, 0, 0.55, 2.2, step, 1.1, 0xcfc8b9))
+  leanTo(add)
   return fuse(...parts)
+}
+
+// Pale sheet metal in three slopes with standing seams 41 cm apart, dark along
+// the ridge and the gutter. A45591S.
+function leanTo(add: (...q: T.BufferGeometry[]) => void) {
+  const { half, wide, hall, deep } = shop
+  const [low, high, out] = [3.52, 4.76, wide + 0.12]
+  const sheet = 0xc9c6b8,
+    seam = 0x77766e
+  // One slope: the ridge from a to b, the eave from c to d, seams running down.
+  const slope = (a: V3, b: V3, c: V3, d: V3) => {
+    const along = Math.hypot(d[0] - c[0], d[2] - c[2]),
+      n = Math.round(along / 0.385)
+    const step3: V3 = [(d[0] - c[0]) / n, 0, (d[2] - c[2]) / n]
+    const ridge = Math.hypot(b[0] - a[0], b[2] - a[2])
+    const start = ((a[0] - c[0]) * (d[0] - c[0]) + (a[2] - c[2]) * (d[2] - c[2])) / along
+    // Head of the seam that starts t metres along the eave: on the ridge or on a hip.
+    const head = (t: number): V3 => {
+      const foot: V3 = [c[0] + (d[0] - c[0]) * (t / along), low, c[2] + (d[2] - c[2]) * (t / along)]
+      const rise = Math.min(1, start > 0.01 ? t / start : 1, along - start - ridge > 0.01 ? (along - t) / (along - start - ridge) : 1)
+      const run: V3 = [a[0] - c[0] - ((d[0] - c[0]) * start) / along, high - low, a[2] - c[2] - ((d[2] - c[2]) * start) / along]
+      return [foot[0] + run[0] * rise, foot[1] + run[1] * rise, foot[2] + run[2] * rise]
+    }
+    for (let k = 0; k < n; k++) {
+      const t = (k * along) / n,
+        T1 = ((k + 1) * along) / n
+      const p: V3 = [c[0] + step3[0] * k, low, c[2] + step3[2] * k],
+        q: V3 = [p[0] + step3[0], low, p[2] + step3[2]]
+      const [h, H] = [head(t), head(T1)]
+      const tone = mix(shade(sheet, 0.93), shade(sheet, 1.04), cloud(k * 1.7, along))
+      add(facet([p, q, H], tone))
+      if (Math.hypot(h[0] - p[0], h[2] - p[2]) > 0.02) add(facet([p, H, h], tone))
+      if (k) add(bar([p[0], p[1] + 0.02, p[2]], [h[0], h[1] + 0.02, h[2]], 0.035, seam, 0.05))
+    }
+    add(bar([a[0], a[1] + 0.03, a[2]], [b[0], b[1] + 0.03, b[2]], 0.09, seam, 0.07))
+    add(bar([c[0], c[1] - 0.03, c[2]], [d[0], d[1] - 0.03, d[2]], 0.1, seam, 0.1))
+  }
+  const [r, e] = [half + 0.02, 4.5]
+  slope([r, high, -e], [r, high, -hall], [out, low, -e], [out, low, -deep - 0.12])
+  slope([-r, high, -hall], [-r, high, -e], [-out, low, -deep - 0.12], [-out, low, -e])
+  slope([r, high, -hall], [-r, high, -hall], [out, low, -deep - 0.12], [-out, low, -deep - 0.12])
+  for (const i of both) add(bar([i * r, high + 0.03, -hall], [i * out, low + 0.03, -deep - 0.12], 0.09, seam, 0.07))
 }
 
 // Carved porch wall, set back 0.85 m, about a door 1.5 m wide.

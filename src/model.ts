@@ -2,7 +2,7 @@ import { boutiqueHeight } from './south/brickSites.ts'
 import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inFair } from './fair.ts'
-import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
+import { inMaitriseGarden, maitriseAt, maitriseGardenHeight } from './maitriseGarden.ts'
 import { galerie, galerieHeight, inGalerie, walk } from './galerie/layout.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
 import {
@@ -407,8 +407,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 211.78, -120],
-  [45.97, 211.46, 93],
+  [46.54, 208.89, -120],
+  [45.97, 208.57, 93],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
@@ -420,7 +420,7 @@ export const endFixtures = {
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - 40.9, z - 228.89))
+    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -726,7 +726,7 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 210.5 && z < 212.6)
+  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The two small freestanding fixtures in the June arcade.
   if (x > 55 && x < 58 && z > 218 && z < 233) {

@@ -40,7 +40,19 @@ export const [annexNear, annexFar] = [-22.3, -26.4]
 // The aerial photograph shows the eastern grass from x 16.75, right beside the
 // steps of the pavilion.
 export function annexEdge(v: number, side: 1 | -1): [number, number] {
-  return [side > 0 ? 17.55 : 18.5, 30.3 + annexNear - v]
+  if (side < 0) return westAnnex(v)
+  return [17.55, 30.3 + annexNear - v]
+}
+// The western one reaches 1.8 m nearer the street and ends towards the avenue
+// in a blunt nose, level with the great lawn. Like its twin it is part of an
+// octagon, which runs on behind the shop of Goldscheider. The air photograph
+// gives the outline. At ground level here it reads 0.75 m too far west, going
+// by the kerbs of the avenue and of the great lawn.
+export const westNear = -20.5,
+  westFar = -39.4
+function westAnnex(v: number): [number, number] {
+  const near = 10.5 + Math.max(0, v + 21.9) + 1.2 * Math.max(0, -23.2 - v)
+  return [v < annexFar ? 25.2 : near, Math.min(36.8, 30.2 + 0.805 * (westNear - v))]
 }
 // In the east the second lawn is the southern end of the great octagon that
 // wraps the glove pavilion. The aerial photograph of 24 May 1925 gives its
@@ -95,12 +107,18 @@ export function turf(u: number, v: number) {
   return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 
-// Octagonal boxes along the avenue side.
+// Six-sided boxes along the avenue side.
 export const tubs = {
   east: [-10.5, -6.6, 6.6, 10.5].map((v) => ({ u: 13.35, v })),
-  west: [-11.6, -8.2, 8.2, 11.6].map((v) => ({ u: 11.75, v })),
+  // Two metres in from the kerb, by A46194S and A45591S together. A fifth
+  // stands in the nose of the southern lawn.
+  west: [
+    ...[-10.6, -7.1, 7.1, 10.6].map((v) => ({ u: 12.5, v })),
+    { u: 13.05, v: -22.1 },
+  ],
 }
-export const tubRadius = 0.95
+// From the middle to a corner. A corner points along the avenue.
+export const tubRadius = 1
 
 // Shafts, with the height of the bud above the paving.
 export type Shaft = { u: number; v: number; h: number }
@@ -194,30 +212,43 @@ export const trellis: Run[] = [
     { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
     { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
   ]),
-  // Along the far side, behind the archer. A45590 and A45568S.
+  // Along the far side, behind the archer. A45590 and A45568S. At either end
+  // it steps back round one rosette, then follows the cut corner of the lawn
+  // to join the seven. A45499S shows the southern end.
   { a: [36.15, 5.25], b: [36.15, -5.25], blooms: Array.from({ length: 10 }, (_, i) => 0.93 + 0.96 * i) },
+  ...[-1, 1].flatMap((s): Run[] => [
+    { a: [36.15, s * 5.25], b: [34.95, s * 5.25], blooms: [0.6] },
+    { a: [34.95, s * 5.25], b: [34.95, s * 6.6], blooms: [0.68] },
+    { a: [34.95, s * 6.6], b: [29.6, s * 11.2], blooms: seven.map((t) => t + 0.03) },
+  ]),
   // The recess round the solitary shaft, and its own seven. A47096S.
   { a: [22.5, -24], b: [29.25, -24], blooms: seven },
-  // It turns with the corner of the lawn, up to the hedge. A45568S.
-  { a: [29.25, -24], b: [30.8, -24.8], blooms: [0.45, 1.3] },
-  { a: [30.8, -24.8], b: [31.3, -25.6], blooms: [0.48] },
+  // It climbs the corner of the lawn in steps, up to the hedge. A45568S.
+  { a: [29.25, -24], b: [29.25, -25.4], blooms: [0.7] },
+  { a: [29.25, -25.4], b: [30.3, -25.4], blooms: [0.53] },
+  { a: [30.3, -25.4], b: [30.3, -26.8], blooms: [0.7] },
   { a: [22.5, -25.7], b: [22.5, -24], blooms: [0.85] },
   { a: [20.78, -25.7], b: [22.5, -25.7], blooms: [0.42, 1.24] },
   { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
 ]
 
 export function inLambert(x: number, z: number) {
+<<<<<<< HEAD
   if (z < 122 || z > 202 || Math.abs(x) > 39) return false
   // CNAM-II-74 was taken from the grass at the south end of the western annex.
   // Half a metre of the border can be stepped on, so its view can be left.
   if (z > 198.1 && Math.abs(x + 31.33) < 0.6) return false
+=======
+  if (z < 122 || z > 213 || Math.abs(x) > 39) return false
+>>>>>>> 68e6dcfc
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {
       const [a, b] = lawnEdge(Math.max(-half, Math.min(half, v)), g.kerb)
       if (u > a - 0.35 && u < b + 0.35) return true
     }
-    if (v < annexNear + 0.35 && v > annexFar - 0.35) {
+    const [from, to] = g.side > 0 ? [annexFar, annexNear] : [westFar, westNear]
+    if (v < to + 0.35 && v > from - 0.35) {
       const [a, b] = annexEdge(v, g.side)
       if (u > a - 0.35 && u < b + 0.35) return true
     }

@@ -10,6 +10,7 @@ import {
   inFrontPlot,
   lawnEdge,
   lawnPlot,
+  maitriseAt,
   roseBeds,
   terrace,
   terraceEdge,
@@ -32,7 +33,7 @@ import { dice } from './southKit.ts'
 import { post } from './maitriseGoods.ts'
 import { walk } from './galerie/layout.ts'
 
-const stone = 0xcdc3af,
+const stone = 0xcfcabd,
   coping = 0xe3dbc8,
   rail = 0x77472f,
   grass = 0x61633a
@@ -51,13 +52,13 @@ function landing() {
       return [x, south + bowed(x)]
     }),
     [45.05, south],
-    [45.05, 238.6],
-    [50.9, 233.04],
-    [50.9, 231.04],
-    [51.38, 231.04],
-    [51.38, 226.74],
-    [50.9, 226.74],
-    [50.9, 224.74],
+    [45.05, 235.71],
+    [50.9, 230.15],
+    [50.9, 228.15],
+    [51.38, 228.15],
+    [51.38, 223.85],
+    [50.9, 223.85],
+    [50.9, 221.85],
     [45.05, wall],
     [head, wall],
   ]
@@ -286,7 +287,8 @@ function terraceWorks() {
     // Open leafy branches trail from each urn over a few flowers. A45532S.
     mound(x, z, 0.26, { y: height + 1.484, rim: height + 1.52, rise: 0.4, drop: 0.2, flowers: 'pale' })
     const end = axis + s * (urn + 0.657)
-    const span = Math.abs(end - (s < 0 ? north + 0.155 : wall))
+    // A great jar stands between this rail and the shop window. A45499S.
+    const span = Math.abs(end - (s < 0 ? north + 1.75 : wall))
     rails(x, end + (s * span) / 2, span, 90)
   }
 }
@@ -306,7 +308,7 @@ function bank() {
 function lawn() {
   const p: number[] = [],
     idx: number[] = []
-  for (const z of [turf, 215, wall]) {
+  for (const z of [turf, turf + 1.7, wall]) {
     for (const x of [west, head - run, head]) {
       const t = z === turf ? Math.max(0, 1 + (x - head) / run) : (x - west) / (head - west)
       p.push(x - west, 0.785 * (0.09 + 0.91 * t), z - turf)
@@ -385,7 +387,7 @@ function planting() {
     (x, z) => {
       const roll = Math.max(0, 1 + (x - head) / run),
         even = (x - west) / (head - west),
-        k = Math.min(1, (z - turf) / (215 - turf))
+        k = Math.min(1, (z - turf) / 1.7)
       return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
     },
   )
@@ -406,17 +408,20 @@ function planting() {
       ],
       (x) => 0.785 * (0.09 + (0.91 * (x - head + run)) / run),
     )
-    box(head - run - 0.051, 0, z + span * 0.5, 0.102, 0.13, span, stone)
+    // A heavy kerb of long blocks before the northern bank. A45499S, A45572S.
+    const heavy = z === north
+    for (let i = 0, n = heavy ? 5 : 1; i < n; i++)
+      box(head - run - (heavy ? 0.15 : 0.051), 0, z + ((i + 0.5) * span) / n, heavy ? 0.3 : 0.102, heavy ? 0.3 : 0.13, span / n - (heavy ? 0.012 : 0), stone)
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))
   }
   for (const [i, [x, z, tip]] of [
-    [43.49, 215.03, 4.07],
-    [38.87, 218.17, 3.73],
-    [41.38, 216.78, 2.28],
-    [38.97, 239.84, 4.01],
-    [42.99, 239.76, 5.36],
+    [43.49, 212.14, 4.07],
+    [38.87, 215.28, 3.73],
+    [41.38, 213.89, 2.28],
+    [38.97, 236.95, 4.01],
+    [42.99, 236.87, 5.36],
   ].entries()) {
     const y = (z > wall ? 0.114 : level(x)) - 0.01,
       h = tip - y
@@ -426,15 +431,15 @@ function planting() {
   }
   // Loose shrubs of every height fill in beneath.
   for (const [x, z, r, h] of [
-    [38.75, 239.75, 0.5, 0.85],
-    [39.7, 239.55, 0.55, 1.05],
-    [40.5, 239.7, 0.6, 1.3],
-    [41.25, 239.5, 0.55, 1.1],
-    [42.0, 239.75, 0.6, 1.25],
-    [43.75, 240.1, 0.75, 1.75],
-    [44.4, 239.7, 0.55, 1.3],
-    [43.35, 241.2, 0.4, 0.95],
-    [44.35, 240.9, 0.45, 1.05],
+    [38.75, 236.86, 0.5, 0.85],
+    [39.7, 236.66, 0.55, 1.05],
+    [40.5, 236.81, 0.6, 1.3],
+    [41.25, 236.61, 0.55, 1.1],
+    [42.0, 236.86, 0.6, 1.25],
+    [43.75, 237.21, 0.75, 1.75],
+    [44.4, 236.81, 0.55, 1.3],
+    [43.35, 238.31, 0.4, 0.95],
+    [44.35, 238.01, 0.45, 1.05],
   ]) {
     // Dark and close, touching their neighbours, in the plate.
     const clump: Seedling[] = []
@@ -448,7 +453,7 @@ function planting() {
   }
   for (let i = 0; i < 9; i++) {
     const x = 38.5 + i * 0.7
-    bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
+    bush(x, wall - 1.14 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
   }
   shrubbery()
 }
@@ -496,8 +501,33 @@ function smooth(points: [number, number][], out = 0) {
     return [p.x + (out * (b.z - a.z)) / l, p.z - (out * (b.x - a.x)) / l]
   })
 }
+// The same outline moved outwards, with its corners a little rounded.
+function trimmed(points: [number, number][], out: number) {
+  const n = points.length,
+    side = (i: number) => {
+      const [a, b] = [points[(i + n) % n], points[(i + 1) % n]],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1])
+      return { a, u: (b[0] - a[0]) / l, v: (b[1] - a[1]) / l }
+    }
+  return points.flatMap((p, i): [number, number][] => {
+    const s = side(i - 1),
+      t = side(i),
+      turn = s.u * t.v - s.v * t.u,
+      m = Math.abs(turn) < 1e-3 ? 0 : (1 - (s.u * t.u + s.v * t.v)) / turn
+    // Outward is to the left of the way round, seen from above.
+    const x = p[0] + out * (s.v + m * s.u),
+      z = p[1] + out * (-s.u + m * s.v)
+    const r = turn > 0 ? 0.7 : 0.02
+    return Array.from({ length: 5 }, (_, k): [number, number] => {
+      const q = k / 4,
+        a = r * (1 - q) ** 2,
+        b = r * q * q
+      return [x - a * s.u + b * t.u, z - a * s.v + b * t.v]
+    })
+  })
+}
 function figureGround() {
-  const outer = smooth(figureLawn, 0.24),
+  const outer = trimmed(figureLawn, 0.5),
     [x0, z0] = outer[0]
   relief(
     'flag-maitrise-lawn-edge',
@@ -514,7 +544,7 @@ function figureGround() {
     1,
     0xe6ddca,
   )
-  apron('maitrise-figure-lawn', smooth(figureLawn, 0), 0.13)
+  apron('maitrise-figure-lawn', trimmed(figureLawn, 0), 0.13)
   // The tall privet at the right of A45572S.
   const stems: Seedling[] = []
   for (let i = 0; i < 9; i++) {
@@ -522,15 +552,28 @@ function figureGround() {
       q = 0.13 * Math.sqrt(i)
     const h = 1.75 - 0.09 * i
     stems.push({
-      x: 34.6 + q * Math.cos(a),
+      x: 34.9 + q * Math.cos(a),
       y: 0.1,
-      z: 210.6 + q * Math.sin(a),
+      z: 206.9 + q * Math.sin(a),
       size: 0.8 * h,
       height: h,
       turn: a,
     })
   }
   grow('privet', stems)
+  // The dark mass behind the figure that closes the lawn towards the pavilion.
+  // A45499S and A45532S. Its plants cannot be named.
+  const mass: Seedling[] = []
+  for (let i = 0; i < 74; i++) {
+    const q = (i * 0.618) % 1,
+      x = 25.2 + 8.6 * q,
+      z = 198 + 17 * ((i * 0.7549) % 1)
+    // The edge swings in towards both ends.
+    if (x > 34.2 - 0.09 * (z - 206) ** 2) continue
+    const h = 1.5 + 0.9 * (1 - q) + 0.35 * Math.sin(i * 3.7)
+    mass.push({ x, y: 0.1, z, size: 1.25 + 0.25 * Math.sin(i * 2.1), height: h / 1.05, turn: i * 2.4, colour: [0xc6d3b4, 0xb3c4a2, 0xd2d4b2][i % 3] })
+  }
+  grow('privet', mass)
 }
 function roses() {
   for (const [k, { x, z, w, d }] of roseBeds.entries()) {
@@ -568,9 +611,9 @@ function shrubbery() {
       k++
       const jx = px + 0.24 * Math.sin(k * 12.9),
         jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
-      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 1.35) continue
-      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 1.9
-      const h = (near ? 1.4 : 1.12) + 0.2 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
+      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 2.35) continue
+      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 2.9
+      const h = (near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
       plants.push({
         x: jx,
         y: 0.03,
@@ -590,7 +633,7 @@ export function maitriseTrim() {
     planter(-9.72, 3.72 * s, 0)
     planter(-3.44, 9.72 * s, 0)
   }
-  group(-40.9, 0, -228.89, 0, () => {
+  group(-maitriseAt.x, 0, -maitriseAt.z, 0, () => {
     terraceWorks()
     fountainBlock()
     maitriseFigure()
