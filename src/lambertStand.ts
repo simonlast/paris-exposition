@@ -150,34 +150,50 @@ export function beaconForm(h: number, tall: boolean) {
   return fuse(...parts)
 }
 
-// Overlapping shells about a domed boss, white with grey joints. A47096S.
-// Fourteen show round the rim of each rosette.
+// Openwork flowers of plaster: rings of overlapping loops round a small eye,
+// with the lattice and the garden showing through. A45568S and A45571X.
 export function rosetteForm() {
-  const parts = [painted(new T.CylinderGeometry(0.33, 0.33, 0.03, 24).rotateX(Math.PI / 2), 0xb9b3a5)]
-  const petal = (r: number, long: number, wide: number, z: number, a: number) => {
-    // Half a flattened dome, highest near its outer lip.
-    const g = new T.SphereGeometry(1, 9, 5, 0, turn, 0, Math.PI / 2)
-    g.rotateX(Math.PI / 2).scale(wide, long, 0.03)
-    // The raised lip of each shell is whiter than its hollow.
-    return painted(g, (_x, _y, w) => (w < 0.016 ? 0xf6f2e8 : w < 0.026 ? 0xc9c3b5 : 0xd6d0c2))
-      .translate(0, r, z)
-      .rotateZ(-a)
+  const at: number[] = [],
+    index: number[] = []
+  const loop = (r: number, long: number, wide: number, z: number, angle: number, band: number) => {
+    const n = 12,
+      c = Math.cos(angle),
+      s = Math.sin(angle)
+    const first = at.length / 3
+    for (let i = 0; i < n; i++) {
+      const a = (i * turn) / n
+      // Four corners of the band: outer and inner, back and a raised front.
+      for (const [k, h] of [
+        [1, -0.012],
+        [1 - 0.3 * band, 0.012],
+        [1 - 0.7 * band, 0.012],
+        [1 - band, -0.012],
+      ]) {
+        const x = wide * k * Math.sin(a),
+          y = r + long * k * Math.cos(a)
+        at.push(x * c + y * s, y * c - x * s, z + h)
+      }
+      const a0 = first + 4 * i,
+        b0 = first + 4 * ((i + 1) % n)
+      for (let k = 0; k < 4; k++) {
+        const l = (k + 1) % 4
+        index.push(a0 + k, a0 + l, b0 + k, b0 + k, a0 + l, b0 + l)
+      }
+    }
   }
-  for (const [n, r, long, wide, z] of [
-    [14, 0.3, 0.115, 0.098, 0.012],
-    [11, 0.215, 0.115, 0.092, 0.036],
-    [7, 0.125, 0.105, 0.085, 0.062],
+  for (const [n, r, long, wide, z, band] of [
+    [12, 0.3, 0.115, 0.092, 0.012, 0.24],
+    [10, 0.19, 0.1, 0.072, 0.024, 0.28],
+    [6, 0.085, 0.07, 0.05, 0.036, 0.36],
   ])
-    for (let i = 0; i < n; i++) parts.push(petal(r, long, wide, z, ((i + (n % 2) / 2) * turn) / n))
-  parts.push(
-    painted(
-      new T.SphereGeometry(0.08, 12, 6, 0, turn, 0, Math.PI / 2)
-        .rotateX(Math.PI / 2)
-        .translate(0, 0, 0.104),
-      0xf0ebdf,
-    ),
-  )
-  return fuse(...parts)
+    for (let i = 0; i < n; i++)
+      loop(r, long, wide, z + 0.006 * (i % 2), ((i + (n === 10 ? 0.5 : 0)) * turn) / n, band)
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  const eye = new T.SphereGeometry(0.042, 10, 6).scale(1, 1, 0.5).translate(0, 0, 0.045)
+  return fuse(painted(g, 0xf3eee2), painted(eye, 0xebe5d8))
 }
 
 // One run of open lattice, front +z. Posts of the darker orange carry a ball.
@@ -302,63 +318,6 @@ const body = (k: number, tubes: Tube[], ...rest: Field[]) =>
 // A45593S. She stands with her weight on her left leg and looks down at a
 // child, who reaches up with both hands. She holds one hand and rests her
 // other hand by the child's head. Heights are read against the plinth.
-function motherAndChild() {
-  const hips = 1.22
-  const mother = body(
-    0.075,
-    [
-      // Supporting leg, and the other foot set forward to the side.
-      [[0.09, 0.1, -0.05], [0.1, 0.64, -0.03], 0.055, 0.085],
-      [[0.1, 0.64, -0.03], [0.09, hips, 0], 0.085, 0.135],
-      [[0.09, 0.05, -0.07], [0.1, 0.035, 0.12], 0.05, 0.035],
-      [[-0.16, 0.12, 0.02], [-0.1, 0.65, 0.09], 0.05, 0.08],
-      [[-0.1, 0.65, 0.09], [-0.08, hips, 0.01], 0.085, 0.13],
-      [[-0.17, 0.06, 0], [-0.24, 0.035, 0.17], 0.048, 0.034],
-      // Pelvis, waist and ribs lean a little over the child.
-      [[-0.06, hips + 0.04, 0], [0.08, hips + 0.06, 0], 0.15, 0.15],
-      [[0, hips + 0.1, 0], [-0.01, 1.52, 0.02], 0.145, 0.115],
-      [[-0.01, 1.52, 0.02], [-0.02, 1.78, 0.03], 0.12, 0.15],
-      [[-0.17, 1.93, 0.02], [0.15, 1.93, 0.02], 0.075, 0.075],
-      [[-0.02, 1.95, 0.02], [-0.03, 2.1, 0.09], 0.062, 0.055],
-      // Her right arm falls across to the child's hand, her left stays wide.
-      [[-0.2, 1.93, 0.03], [-0.25, 1.55, 0.09], 0.065, 0.052],
-      [[-0.25, 1.55, 0.09], [-0.06, 1.22, 0.3], 0.05, 0.034],
-      [[-0.06, 1.22, 0.3], [-0.01, 1.14, 0.35], 0.036, 0.024],
-      [[0.18, 1.93, 0.03], [0.29, 1.56, 0.06], 0.065, 0.052],
-      [[0.29, 1.56, 0.06], [0.33, 1.2, 0.2], 0.05, 0.034],
-      [[0.33, 1.2, 0.2], [0.34, 1.1, 0.24], 0.036, 0.024],
-    ],
-    ball([-0.1, 1.76, 0.15], 0.075),
-    ball([0.06, 1.76, 0.15], 0.075),
-    ball([0.03, hips - 0.02, -0.11], 0.13),
-    ball([-0.07, hips - 0.02, -0.1], 0.13),
-    // Bowed head with the hair gathered behind.
-    ball([-0.04, 2.2, 0.13], 0.115, [0.88, 1.15, 1]),
-    ball([-0.03, 2.27, 0.05], 0.115),
-  )
-  const child = body(
-    0.05,
-    [
-      [[0.06, 0.08, 0.27], [0.08, 0.34, 0.29], 0.036, 0.052],
-      [[0.08, 0.34, 0.29], [0.1, 0.58, 0.27], 0.054, 0.082],
-      [[0.06, 0.03, 0.26], [0.05, 0.03, 0.37], 0.032, 0.026],
-      [[0.22, 0.08, 0.27], [0.21, 0.34, 0.31], 0.036, 0.052],
-      [[0.21, 0.34, 0.31], [0.18, 0.58, 0.28], 0.054, 0.082],
-      [[0.22, 0.03, 0.26], [0.24, 0.03, 0.37], 0.032, 0.026],
-      [[0.14, 0.64, 0.27], [0.13, 0.86, 0.28], 0.1, 0.09],
-      [[0.05, 0.93, 0.28], [0.22, 0.93, 0.28], 0.05, 0.05],
-      [[0.03, 0.94, 0.28], [-0.04, 1.08, 0.31], 0.04, 0.03],
-      [[0.24, 0.94, 0.28], [0.34, 1.09, 0.26], 0.04, 0.03],
-    ],
-    ball([0.12, 1.1, 0.29], 0.105, [0.94, 1.08, 1]),
-  )
-  return fuse(
-    model(mother, [-0.42, 0, -0.3], [0.44, 2.43, 0.46], 104, verdigris),
-    model(child, [-0.12, 0, 0.14], [0.42, 1.24, 0.46], 58, verdigris),
-    slab(0.03, -0.17, 0.08, 0.66, 0.175, 0.72, 0x9aa29a),
-  )
-}
-
 // The far bronze is only 60 pixels wide on the plate. A slight figure turns
 // to its left with both forearms held out, one leg crossing the other.
 function dancer() {
@@ -553,8 +512,6 @@ export function lambertStand(garden: Garden) {
       relief('lambert-slab', () => plinth(1.12, 0.22, 1.12), u, top - 0.22, v, 1, 1, 1, 0xffffff)
     }
     if (name === 'dancer') relief('lambert-dancer', dancer, u, top + 0.13, v, 1, 1, 1, 0xffffff)
-    if (name === 'mother')
-      relief('lambert-mother', motherAndChild, u + 0.18, top + 0.17, v - 0.35, 1, 1, 1, 0xffffff)
     if (name === 'draped') relief('lambert-draped', draped, u, top + 0.02, v, 1, 1, 1, 0xffffff, 20)
     if (name === 'bowl') relief('lambert-bowl', bowl, u, top + 0.02, v, 1, 1, 1, 0xffffff, 90)
   }
