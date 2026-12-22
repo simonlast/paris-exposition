@@ -7853,6 +7853,30 @@
       "worst": "see-through roof"
      }
     ]
+   },
+   {
+    "release": "sevres garden 61c41333",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The figures on both arches are faceless, bald wax mannequins; on the small arch the child should sit with legs drawn up",
+     "The arches are stacked boxes with scattered triangles and blotched colour; the photograph shows small bricks with scalloped, beaded edges",
+     "The front wall of the bed is a heavy dark slab with a pale coping that the photograph does not have, and it hides the bed",
+     "The relief on the round salon is swollen, soft and faceless",
+     "Trees show through slits in the gallery roof",
+     "The paving has wood-like streaks and swirling tyre marks, and the kerb is too thick"
+    ],
+    "holds": "Both arches stand where the photograph has them, at the right size, with the curved step in front"
    }
   ],
   "pictures": [

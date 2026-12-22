@@ -412,41 +412,6 @@ layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty
 
 **Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
 
-## A45494
-
-**Collectionneur · From the Nymphéas** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45494/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45494/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45494/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45494/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 59 | 59 | 58 | 58 | 52 | 52 |  |
-
-**release 8, first look: 2 of 4 off**
-
-1. Two mosaic arches in the left foreground: the photograph shows red, finely broken mosaic with pale veins and a dark side face with bold dotted lines. The scene has blurred brown blotches like rusty metal, and the near arch is built of thick overlapping boxes with jagged inner steps.
-2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
-3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
-
-1. The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
-2. Front arch is brown boxes with scattered triangles; the plate has bulging glazed veined blocks with looping rows of round beads
-3. The camera crops the small arch and its round step; the long low wall is nearly lost and the step is flat
-4. Relief on the round salon is puffy faceless mannequins, widely spaced; the plate is shallow, crowded and varied
-5. Gallery roof at the right shows leaves through it between floating strips; eaves have scallops instead of a fine diamond lattice, brackets and a second notice board are not in the plate
-6. Janniot's group melts at the raised arm and hair, folds without cut edges
-7. Road is smeared in bands; ropes and a dark curved object clutter the arch opening
-8. Curtains are regular stripes with almost no reflection in front
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Brick arch | fail | fail | bald glossy figure |
-| Gallery at the right | fail | fail | see-through roof |
-
-**Next:** The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
-
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -1052,6 +1017,52 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 | Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
 
 **Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
+
+## A45494
+
+**Collectionneur · From the Nymphéas** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45494/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45494/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45494/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45494/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 59 | 59 | 58 | 58 | 52 | 52 |  |
+
+**release 8, first look: 2 of 4 off**
+
+1. Two mosaic arches in the left foreground: the photograph shows red, finely broken mosaic with pale veins and a dark side face with bold dotted lines. The scene has blurred brown blotches like rusty metal, and the near arch is built of thick overlapping boxes with jagged inner steps.
+2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
+3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
+
+1. The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
+2. Front arch is brown boxes with scattered triangles; the plate has bulging glazed veined blocks with looping rows of round beads
+3. The camera crops the small arch and its round step; the long low wall is nearly lost and the step is flat
+4. Relief on the round salon is puffy faceless mannequins, widely spaced; the plate is shallow, crowded and varied
+5. Gallery roof at the right shows leaves through it between floating strips; eaves have scallops instead of a fine diamond lattice, brackets and a second notice board are not in the plate
+6. Janniot's group melts at the raised arm and hair, folds without cut edges
+7. Road is smeared in bands; ropes and a dark curved object clutter the arch opening
+8. Curtains are regular stripes with almost no reflection in front
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick arch | fail | fail | bald glossy figure |
+| Gallery at the right | fail | fail | see-through roof |
+
+**sevres garden 61c41333, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The figures on both arches are faceless, bald wax mannequins; on the small arch the child should sit with legs drawn up
+2. The arches are stacked boxes with scattered triangles and blotched colour; the photograph shows small bricks with scalloped, beaded edges
+3. The front wall of the bed is a heavy dark slab with a pale coping that the photograph does not have, and it hides the bed
+4. The relief on the round salon is swollen, soft and faceless
+5. Trees show through slits in the gallery roof
+6. The paving has wood-like streaks and swirling tyre marks, and the kerb is too thick
+
+**Next:** The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
 
 ## A46722S
 
