@@ -279,6 +279,8 @@ export function pairedShop(
     put(drape, m.valance, 0xad9a83, x + offset, 2.431, -0.168, 1, 1, 1)
   } else {
     // Pale glazed return at x90–195. Match only the visible grid.
+    // The two stiles that close it, at the middle and at the frame, are inferred.
+    for (const x of [-0.002, 1.761]) bar(stone, pale, x, 1.947, -0.034, 0.062, 3.354, 0.092)
     for (let i = 0; i < 6; i++) bar(stone, pale, 0.06 + i * 0.303, 1.947, -0.041, 0.048, 3.354, 0.069)
     for (let i = 0; i < 5; i++) bar(stone, pale, 0.868, 3.453 - i * 0.353, -0.032, 1.736, 0.043, 0.07)
     for (const y of [0.597, 1.026, 2.043]) bar(stone, pale, 0.868, y, -0.022, 1.736, 0.071, 0.078)

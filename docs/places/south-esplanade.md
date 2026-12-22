@@ -6,8 +6,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 | What | Where |
 |---|---|
-| Diamantaires (36) | -50.5, 267.5 |
-| Iron gateways by the Diamantaires | -60.1, near jambs at z 268.7 and 259. `ironGateSites.ts` |
+| Diamantaires (36) | -49.3, 267.3, 8.3 m across the corners and 11.3 m high. A45560S and A47963 fitted together, median 1 px |
+| Iron gateways by the Diamantaires | -60.1, near jambs at z 268.4 and 258.7. `ironGateSites.ts` |
 | Balustrade before the brick pavilion | z 251.3, x -65.5 to -58.9 |
 | Lamp at the Studium Louvre's door | -16.25, 221.3 |
 | Concrete post north of the lawn | -41, 255.6 |

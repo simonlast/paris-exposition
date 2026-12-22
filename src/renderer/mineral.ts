@@ -318,8 +318,11 @@ ${slabs}
               bank
                 ? `// Only roads have them, not the promenades south of the basin.
             // The noise is as long as it is wide: stretched north to south, it cut
-            // the lines round the basin into short combs.
-            float wheels=wheelLines(-zone.x,texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17),length(fwidth(surfacePoint.xz)));
+            // the lines round the basin into short combs. They wander in long
+            // waves: fine noise made them wriggle like the veins of marble.
+            vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
+            along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
+            float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
             g.colour*=1.-.34*wheels;`
                 : ''
             }
@@ -332,6 +335,9 @@ ${slabs}
             float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
             float edge_=mix(.72,.575,herd), rag=.012+.5*px;
             float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
+            // The road round the esplanade kept its dust (A45551), but for a few
+            // loose bands of patches (A45486).
+            flaked*=mix(1.,smoothstep(.65,1.,herd),smoothstep(110.,150.,surfacePoint.z));
             g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
             g.height-=.25*flaked*close;
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;

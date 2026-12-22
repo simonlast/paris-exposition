@@ -31,9 +31,7 @@ Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the 
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
-- Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
-- A second mast is missing beside the Swedish pool (A45526).
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: the photographs suggest that the floor lies about 0.17 m higher under the paintings, and the pillars stand at 3.6 to 3.8 m from the middle, not 3.96. A45684S also shows a painted garland beside the doors, a glazed door leaf and, in A73293, a pale console table.

@@ -617,6 +617,9 @@ export function letters(
   // Bars used to be centred on z, so the face stays where it was.
   raised(f, spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
 }
+// Any drawn sign as flat pieces with square edges, centred on z.
+export const relief = (f: Form, forms: ReturnType<typeof spread>, z: number, depth: number) =>
+  raised(f, forms, z - depth / 2, z + depth / 2)
 // A drawing from src/signs/ as part of a building, between two depths.
 export function raised(f: Form, drawing: Drawing[], back: number, front: number) {
   const g = solid(drawing, back, front)

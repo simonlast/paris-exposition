@@ -26,28 +26,28 @@
 
 **Porte Université-Fabert** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A48046S.webp" width="300" alt="Photograph A48046S"> | <img src="../../critique/pictures/A48046S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A48046S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 32 | 31 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A48046S.webp" width="300" alt="Photograph A48046S"> | <img src="../../critique/pictures/A48046S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A48046S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48046S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 32 | 31 | 32 |
 
 ## A47245S
 
 **Garden and north arch of the toy village** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47245S.webp" width="300" alt="Photograph A47245S"> | <img src="../../critique/pictures/A47245S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47245S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 28 | 34 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47245S.webp" width="300" alt="Photograph A47245S"> | <img src="../../critique/pictures/A47245S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47245S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47245S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 28 | 34 | 34 |
 
 ## A47188S
 
 **Toy shops, north row** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47188S.webp" width="300" alt="Photograph A47188S"> | <img src="../../critique/pictures/A47188S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47188S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 34 | 36 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47188S.webp" width="300" alt="Photograph A47188S"> | <img src="../../critique/pictures/A47188S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47188S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47188S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 34 | 36 | 36 |
 
 ## A45675S
 
@@ -71,19 +71,19 @@
 
 **Mill of the toy village** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47247.webp" width="300" alt="Photograph A47247"> | <img src="../../critique/pictures/A47247/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47247/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 40 | 40 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47247.webp" width="300" alt="Photograph A47247"> | <img src="../../critique/pictures/A47247/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47247/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47247/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 40 | 40 | 40 |
 
 ## A47114
 
 **Porte Université-Constantine** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47114.webp" width="300" alt="Photograph A47114"> | <img src="../../critique/pictures/A47114/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47114/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 43 | 42 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47114.webp" width="300" alt="Photograph A47114"> | <img src="../../critique/pictures/A47114/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47114/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47114/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 42 | 42 |
 
 ## A73233X
 
@@ -98,19 +98,19 @@
 
 **Lane of the toy village** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47186S.webp" width="300" alt="Photograph A47186S"> | <img src="../../critique/pictures/A47186S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47186S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 46 | 47 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47186S.webp" width="300" alt="Photograph A47186S"> | <img src="../../critique/pictures/A47186S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47186S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47186S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 46 | 47 | 47 |
 
 ## A45673S
 
 **Patio of the Porte Saint-Dominique-Constantine** · matters 3 of 5
 
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45673S.webp" width="300" alt="Photograph A45673S"> | <img src="../../critique/pictures/A45673S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45673S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 49 | 49 |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45673S.webp" width="300" alt="Photograph A45673S"> | <img src="../../critique/pictures/A45673S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45673S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45673S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 49 | 49 |
 
 ## A47249S
 

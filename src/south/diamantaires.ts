@@ -8,7 +8,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
-import { both, group, relief } from '../kit.ts'
+import { both, group, relief, sized } from '../kit.ts'
 import { exitPlate, plaque } from '../signs/diamond.ts'
 import { clamp, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -381,29 +381,36 @@ function column() {
   const pitch = 0.262,
     a = 0.084,
     b = pitch / 2 - 0.001
-  const oval = (side: number, k: number) =>
-    sheet(
+  // Each was pressed and set by hand, so none quite repeats its neighbour.
+  const oval = (side: number, k: number) => {
+    const n = 7 * k + 3 * side,
+      lean = 0.05 * Math.sin(n * 1.9),
+      fat = 1 + 0.05 * Math.sin(n * 2.7)
+    return sheet(
       36,
       section.length - 1,
       (u, v): V3 => {
         const [q, h] = section[Math.round(v * (section.length - 1))]
         const t = -u * 2 * Math.PI,
           c = Math.cos(t),
-          s = Math.sin(t)
+          s = Math.sin(t),
+          cut = 1 + (v > 0 && v < 1 ? 0.03 * Math.sin(3 * t + n) + 0.015 * Math.sin(9 * t + 2 * n) : 0)
         const e = q / (Math.abs(c) ** 2.5 + Math.abs(s) ** 2.5) ** 0.4
-        const turn = side + (a * e * c) / shaft
+        const turn = side + (a * fat * cut * e * c + lean * b * e * s) / shaft
         return [
           (shaft + h) * Math.sin(turn),
-          0.291 + pitch * (k + 0.5) + b * e * s,
+          0.291 + pitch * (k + 0.5) + b * cut * e * s,
           (shaft + h) * Math.cos(turn),
         ]
       },
       (x, y, z) =>
         shade(
           Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeeeae0,
-          0.93 + 0.1 * cloud(x * 20 + z * 9, y * 14),
+          (0.84 + 0.2 * cloud(x * 20 + z * 9, y * 14)) *
+            (cloud(x * 61 + z * 47, y * 58) > 0.78 ? 0.78 : 1),
         ),
     )
+  }
   for (const i of both) for (let k = 0; k < 10; k++) parts.push(oval(i * 0.99, k))
   return fuse(...parts)
 }
@@ -451,12 +458,12 @@ function jewel() {
   return g
 }
 
-// Rings of the dome: corner radius and height.
+// Rings of the dome: corner radius and height, from A47963 and A45560S together.
 const rings = [
-  [3.512, 5.13],
-  [3.355, 6.46],
-  [2.678, 7.9],
-  [1.216, 9.315],
+  [3.564, 5.131],
+  [3.28, 6.579],
+  [2.608, 8.106],
+  [1.209, 9.636],
 ]
 // One of the eight sides, cut into a table and four bevels like a stone.
 function cut(k: number) {
@@ -497,7 +504,8 @@ function domeGlass(side: number, shaded: boolean) {
       for (const g of parts.slice(-5)) {
         // Matt and a shade under white, each pane still a little its own.
         const tint = g.attributes.color.array
-        for (let i = 0; i < tint.length; i += 4) for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
+        for (let i = 0; i < tint.length; i += 4)
+          for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
         const n = g.attributes.normal
         const v = new T.Vector3()
         for (let i = 0; i < n.count; i++) {
@@ -532,7 +540,10 @@ function domeRibs(shaded: boolean) {
       const n = g.attributes.normal,
         v = new T.Vector3()
       for (let i = 0; i < n.count; i++) {
-        v.fromBufferAttribute(n, i).normalize().lerp(new T.Vector3(0, 1, 0), 0.6).normalize()
+        v.fromBufferAttribute(n, i)
+          .normalize()
+          .lerp(new T.Vector3(0, 1, 0), 0.6)
+          .normalize()
         n.setXYZ(i, v.x, v.y, v.z)
       }
     }
@@ -546,28 +557,44 @@ function domeRibs(shaded: boolean) {
     parts.push(slab(0, y, r - 0.14, 2 * r * s, h, 0.28, 0xd3cfc3))
   return fuse(...parts)
 }
+// Low sheet roof that closes the top, with a lid over each of its eight sides to
+// let the warm air out. A47092S has the eastern one propped open, and A47963 and
+// A45560S the edges of the others.
 function crown() {
-  // Sheet cap and the boards of two vents left standing open.
-  const r = 1.24
+  const [r, y] = rings[3],
+    apex = 10.24,
+    reach = r * Math.cos(eighth / 2)
+  const slope = Math.atan2(apex - y, reach)
+  const lead = (x: number, h: number, z: number) =>
+    mix(0x9fa19d, 0xc6c7c1, cloud(x * 6 + 3, z * 6 + h * 4))
   const parts = [
-    painted(new T.ConeGeometry(r, 0.1, 8, 1).rotateY(eighth / 2).translate(0, 9.36, 0), 0xb9bab5),
+    painted(
+      new T.ConeGeometry(r, apex - y, 8, 1, true).rotateY(eighth / 2).translate(0, (apex + y) / 2, 0),
+      lead,
+    ),
   ]
-  for (const i of both)
-    parts.push(
+  for (let k = 0; k < 8; k++) {
+    const open = k === 2 ? 1 : 0
+    const board = [
+      // The board, wider at its foot, and the stay that holds it.
       painted(
-        new T.BoxGeometry(0.56, 0.025, 0.24)
-          .rotateZ(i * 0.16)
-          .rotateY(0.5)
-          .translate(i * 0.62, 9.62, 0.5),
-        0xa9a89f,
+        new T.CylinderGeometry(0.3 / Math.SQRT2, 0.56 / Math.SQRT2, 0.5, 4, 1)
+          .rotateY(Math.PI / 4)
+          .scale(1, 1, 0.045)
+          .rotateX(slope - Math.PI / 2 + 0.02 + 0.3 * open)
+          .translate(0, y + (apex - y) * 0.46 + 0.055 + 0.1 * open, reach * 0.58),
+        lead,
       ),
-    )
+      ...(open ? [bar([0, y + 0.12, reach * 0.8], [0, y + 0.3, reach * 0.74], 0.02, 0x6a6963)] : []),
+    ]
+    for (const g of board) parts.push(g.rotateY(k * eighth))
+  }
   parts.push(
     turned(
       [
-        [0.05, 9.4],
-        [0.05, 9.75],
-        [0, 9.85],
+        [0.05, apex - 0.05],
+        [0.05, apex + 0.12],
+        [0, apex + 0.2],
       ],
       8,
       0x5b5a55,
@@ -673,7 +700,11 @@ function awning() {
       (u, v): V3 => {
         const x = (u - 0.5) * 2 * half,
           slack = 0.035 * Math.sin(Math.PI * v) * (1 + 0.35 * Math.cos(u * 19))
-        return [x, blindTop + (blindFoot - blindTop) * v - slack - side * 0.004, from + (blindOut - 0.1) * v]
+        return [
+          x,
+          blindTop + (blindFoot - blindTop) * v - slack - side * 0.004,
+          from + (blindOut - 0.1) * v,
+        ]
       },
       (x, y) => {
         const seam = Math.abs((((x + 5) / 0.38) % 1) - 0.5) > 0.47 ? 0.86 : 1
@@ -690,12 +721,25 @@ function awning() {
   )
   for (const i of both)
     parts.push(
-      bar([i * (half + 0.02), 1.98, wall + 0.08], [i * (half + 0.02), blindFoot - 0.02, wall + blindOut], 0.022, 0x2f2d2b),
+      bar(
+        [i * (half + 0.02), 1.98, wall + 0.08],
+        [i * (half + 0.02), blindFoot - 0.02, wall + blindOut],
+        0.022,
+        0x2f2d2b,
+      ),
     )
   return fuse(...parts)
 }
 
 export function diamantaires(_p: Place) {
+  sized(dome.scale, pavilion, dome.rise)
+  group(-dome.x, 0, -dome.z, 0, () => {
+    ironGates()
+    kiosks()
+  })
+  return true
+}
+function pavilion() {
   const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, w = 1, bearing = 0) =>
     relief('diamond-' + key, make, x, y, z, w, 1, 1, 0xffffff, bearing)
   whole('terrace', terrace)
@@ -732,10 +776,6 @@ export function diamantaires(_p: Place) {
         whole('jewel', jewel, 0, 0, dome.corner)
       })
     })
-  group(-dome.x, 0, -dome.z, 0, () => {
-    ironGates()
-    kiosks()
-  })
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])
@@ -745,5 +785,4 @@ export function diamantaires(_p: Place) {
         whole('post' + chain, () => post(chain), i * 1.3 - 0.65, 0, reach)
       }
     })
-  return true
 }

@@ -15,6 +15,9 @@ const measured: Record<number, Partial<Planting>> = {
   0: { x: 119.1, z: -123.4, height: 19.4, width: 0.68, angle: 3.2, exact: true },
   1: { x: 127, z: -123.3, height: 19.4, width: 0.68, angle: 1.31, exact: true },
   2: { x: 133.85, z: -123.6, height: 18.2, width: 0.72, angle: 4.4, exact: true },
+  // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
+  5: { x: 155.4, z: -127.3, height: 20.4 },
+  6: { x: 162.1, z: -128.9, height: 23, width: 0.72 },
 }
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
@@ -53,7 +56,7 @@ export function coursTrees(): Planting[] {
       const r = wave(i + 71 * row + 9)
       if (!row && i > 2) {
         // Neighbours close up into one face, turned end for end at random.
-        trees.push({ x, z, height: 17.6 + 0.5 * r, width: 0.9, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true })
+        trees.push({ x, z, height: 17.6 + 0.5 * r, width: 0.9, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
         continue
       }
       trees.push({ x, z, height: 16.6 + 2.6 * r, width: 0.9 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31), ...known })

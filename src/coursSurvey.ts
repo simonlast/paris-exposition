@@ -109,7 +109,7 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.1541,
     aspect: 800 / 593,
     preview: true,
-    scope: 'Portico, avenue wall and recessed door · garden chairs missing, bronze simplified',
+    scope: 'Portico, avenue wall and recessed door · bronze simplified',
   },
   {
     id: 'A45403',
