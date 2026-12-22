@@ -771,6 +771,31 @@
      "The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there."
     ],
     "holds": "A tie against release 10. Only the roofline differs."
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The mannequins in the corner bays are faceless wax with fused hands; the plate shows those bays pale and blank.",
+     "The vases carry loose buttons on a bare brown egg. The plate has a packed, deeply undercut heap of flowers.",
+     "A big lamp with three globes hides STUDIUM and GRANDS MAGASINS. The plate has one small lantern on a slim post with a moulded base.",
+     "The stand on white posts, its hanging garland and the kiosk with the pointed roof are missing between the towers.",
+     "The trees are a low even hedge with apartment roofs above. The plate has a tall dark mass.",
+     "The road is a blank streaked sheet; the plate has joints and patches. Plaster is one cloudy tone.",
+     "The diamond pavilion lacks its orange awnings and the pale lamp in front; its shop window is a flat blurred picture."
+    ],
+    "holds": "The view now matches the plate: the whole pavilion with its lantern, both vases and signs, and the sweep of the kerb."
    }
   ],
   "pictures": [
@@ -1755,7 +1780,7 @@
  "A46154": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.",
   "simon": [
    {
     "release": "release-8",
@@ -1773,6 +1798,74 @@
      "Door and wall foot: the photograph has an open dark door leaf, patterned metal strips between the panes, flowerpots and a tiled bench. The scene has a different closed front with pale side grilles, plain bars, and no pots or bench; the door hood also has added scallops and a dark raised edge."
     ],
     "holds": "The large wall painting is convincing in drawing and position, though its blue is too strong."
+   },
+   {
+    "release": "release-13",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.",
+     "Both reliefs are the same clay dummies under sausage leaves, in flat orange. The plate has two different fine carvings in pale sandy stone: a caped figure with a flower and birds, and dense branches.",
+     "The pergola at the right is a blank brown wall. The plate has a flowering trough, a red-brown beam, pierced friezes of ovals, a banded pier and a white building beyond.",
+     "The door: pierced iron bands round three lights, a dark leaf standing open with a brass grille, and PAYS BAS on the plaques. Ours has plain bars, opaque glass like card, pale lattices and blank plaques.",
+     "The slab over the door is plain and veined in the plate; ours has a row of scallops and a toothed strip.",
+     "At the foot of the wall the two benches with tile bands, two tile panels and two pots of geraniums are missing.",
+     "The fresco is the right one, but its outlines are soft, blue patches cut through the left figure of the pair, and a sooty smudge lies beside the slab."
+    ],
+    "holds": "The gable, the fresco and the place of the door and reliefs match the plate.",
+    "close": [
+     {
+      "name": "Fresco of the poet, left half",
+      "real": false,
+      "true": false,
+      "worst": "A column and statue stand in front; contours are soft"
+     },
+     {
+      "name": "Fresco, right half and gable edge",
+      "real": false,
+      "true": false,
+      "worst": "Invented scallops on the slab over the door"
+     },
+     {
+      "name": "Large relief and its bench",
+      "real": false,
+      "true": false,
+      "worst": "Another carving, with faceless tube bodies"
+     },
+     {
+      "name": "Door and ironwork",
+      "real": false,
+      "true": false,
+      "worst": "Plain bars and opaque card for pierced iron and glass"
+     },
+     {
+      "name": "Small relief, pots and bench",
+      "real": false,
+      "true": false,
+      "worst": "The same two dummies again; bench and pots missing"
+     },
+     {
+      "name": "Potted evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A smooth dark cone shows at the top"
+     },
+     {
+      "name": "Pergola behind",
+      "real": false,
+      "true": false,
+      "worst": "The whole pergola is missing"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -5810,6 +5903,28 @@
      "The fence is bleached pink where the plate is redder."
     ],
     "holds": "The stepped front is one plane with balls on both sides, the shaft is the pale pink of the plate, and the lettering is right."
+   },
+   {
+    "release": "signs 20c00f79",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The window figures are still clay: blank eye sockets, tube necks, a collar like stacked tyres, sausage sleeves, an armless brown shape at the right, and a pale cone nobody can read.",
+     "The front pair is darker than the pale pair of the plate and sinks into the background.",
+     "The cloth on the window floor and the curtain in the small window look like melted wax.",
+     "The rest of the photo is as it was: stencil relief, smooth plaster, folded-paper conifers, no flower bed before the porch."
+    ],
+    "holds": "The loose forearms are gone; the front pair leans with cuffed gloves down to the cloth, and the rear heads wear brimmed hats, as in the plate."
    }
   ],
   "pictures": [

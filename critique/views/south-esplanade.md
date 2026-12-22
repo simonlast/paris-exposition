@@ -364,6 +364,30 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 2. The relief panels beside the door: the photograph shows pale sandy stone with a finely carved robed figure, a smaller figure and foliage. The scene has two featureless tube-like bodies and loose bean-shaped leaves on strong orange.
 3. Door and wall foot: the photograph has an open dark door leaf, patterned metal strips between the panes, flowerpots and a tiled bench. The scene has a different closed front with pale side grilles, plain bars, and no pots or bench; the door hood also has added scallops and a dark raised edge.
 
+**release 13, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 3
+
+1. A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
+2. Both reliefs are the same clay dummies under sausage leaves, in flat orange. The plate has two different fine carvings in pale sandy stone: a caped figure with a flower and birds, and dense branches.
+3. The pergola at the right is a blank brown wall. The plate has a flowering trough, a red-brown beam, pierced friezes of ovals, a banded pier and a white building beyond.
+4. The door: pierced iron bands round three lights, a dark leaf standing open with a brass grille, and PAYS BAS on the plaques. Ours has plain bars, opaque glass like card, pale lattices and blank plaques.
+5. The slab over the door is plain and veined in the plate; ours has a row of scallops and a toothed strip.
+6. At the foot of the wall the two benches with tile bands, two tile panels and two pots of geraniums are missing.
+7. The fresco is the right one, but its outlines are soft, blue patches cut through the left figure of the pair, and a sooty smudge lies beside the slab.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fresco of the poet, left half | fail | fail | A column and statue stand in front; contours are soft |
+| Fresco, right half and gable edge | fail | fail | Invented scallops on the slab over the door |
+| Large relief and its bench | fail | fail | Another carving, with faceless tube bodies |
+| Door and ironwork | fail | fail | Plain bars and opaque card for pierced iron and glass |
+| Small relief, pots and bench | fail | fail | The same two dummies again; bench and pots missing |
+| Potted evergreens | fail | fail | A smooth dark cone shows at the top |
+| Pergola behind | fail | fail | The whole pergola is missing |
+
+**Next:** A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
+
 ## A45415
 
 **Wine tower · Sculpture court** · matters 4 of 5
@@ -417,58 +441,6 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
 
 **Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
-
-## A45560S
-
-**Louvre · From the avenue** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45560S.webp" width="300" alt="Photograph A45560S"> | <img src="../../critique/pictures/A45560S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45560S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 55 | 44 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The background is wrong. The photograph shows a wall of tall dark trees behind the egg-shaped kiosk, with a small pointed-roof hut and a garland gate; the scene has a big flat-roofed tower, town houses with red chimneys and a long low hall.
-2. The Louvre pavilion is turned the wrong way. The photograph has the Studium-Louvre entrance on the face left of the large corner showcase; the scene has two windows there and pushes the entrance off the right edge.
-3. The foreground is empty and different. The photograph shows a paved road with a kerb, two lamp posts, a crowd of chairs and flower beds; the scene shows a bare sandy plain with a lawn and one tidy row of chairs.
-
-**release 9, release check: 3 of 4 off**
-
-layout 3
-
-1. A lamp post now stands about 3 m in front of the camera and cuts the view in two. In the photograph it stands beside the door of Studium Louvre.
-2. The Studium Louvre stands too large and too far right, so its camera or the building has moved since release 8.
-3. The dense trees between the tower and Studium Louvre are thin.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · beauty 3
-
-1. A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
-2. Camera: the Louvre pavilion looms and is cut off, the kerb runs steeply across. In the photograph it stands back with its whole roof, and the kerb is almost level.
-3. Middle distance: tall dark trees, two white lattice posts with a garland, a small kiosk with a pointed roof and a pale lamp. The scene has low trees, apartment houses with torn roof edges, and none of the small things.
-4. Louvre doors: a deep dark entrance with a gleaming column. The scene has flat gridded boards, a loose white stick across each door, a melted gold post, and ENTREE on both doors.
-5. The bays hold crude dummies with egg heads. In the photograph pale panels close them.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Sign and entrance | fail | fail | Floating sticks, a smeared gold post |
-| Terrace, vases and roof letters | fail | fail | The bouquet is a mustard egg with balls on it |
-| Diamond pavilion | fail | fail | No awnings, roof edges of the houses stick out as loose blades |
-| Wine tower | fail | fail | Windows like printed wallpaper |
-| Trees and small stands | fail | fail | The lamp post hides everything |
-| Chairs and ground | fail | fail | Chairs cloned into a fence, blotched ground |
-| Entrance, a few steps away | fail |  | The sticks hang in front of the doors |
-| Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
-
-**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 3 · shape 2 · art 2 · materials 2 · planting 2 · light 2 · beauty 2.5
-
-1. The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there.
-
-**Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
 
 ## A46723S
 
@@ -664,6 +636,70 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
 2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
 3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
+
+## A45560S
+
+**Louvre · From the avenue** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45560S.webp" width="300" alt="Photograph A45560S"> | <img src="../../critique/pictures/A45560S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45560S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 44 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The background is wrong. The photograph shows a wall of tall dark trees behind the egg-shaped kiosk, with a small pointed-roof hut and a garland gate; the scene has a big flat-roofed tower, town houses with red chimneys and a long low hall.
+2. The Louvre pavilion is turned the wrong way. The photograph has the Studium-Louvre entrance on the face left of the large corner showcase; the scene has two windows there and pushes the entrance off the right edge.
+3. The foreground is empty and different. The photograph shows a paved road with a kerb, two lamp posts, a crowd of chairs and flower beds; the scene shows a bare sandy plain with a lawn and one tidy row of chairs.
+
+**release 9, release check: 3 of 4 off**
+
+layout 3
+
+1. A lamp post now stands about 3 m in front of the camera and cuts the view in two. In the photograph it stands beside the door of Studium Louvre.
+2. The Studium Louvre stands too large and too far right, so its camera or the building has moved since release 8.
+3. The dense trees between the tower and Studium Louvre are thin.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · beauty 3
+
+1. A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+2. Camera: the Louvre pavilion looms and is cut off, the kerb runs steeply across. In the photograph it stands back with its whole roof, and the kerb is almost level.
+3. Middle distance: tall dark trees, two white lattice posts with a garland, a small kiosk with a pointed roof and a pale lamp. The scene has low trees, apartment houses with torn roof edges, and none of the small things.
+4. Louvre doors: a deep dark entrance with a gleaming column. The scene has flat gridded boards, a loose white stick across each door, a melted gold post, and ENTREE on both doors.
+5. The bays hold crude dummies with egg heads. In the photograph pale panels close them.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sign and entrance | fail | fail | Floating sticks, a smeared gold post |
+| Terrace, vases and roof letters | fail | fail | The bouquet is a mustard egg with balls on it |
+| Diamond pavilion | fail | fail | No awnings, roof edges of the houses stick out as loose blades |
+| Wine tower | fail | fail | Windows like printed wallpaper |
+| Trees and small stands | fail | fail | The lamp post hides everything |
+| Chairs and ground | fail | fail | Chairs cloned into a fence, blotched ground |
+| Entrance, a few steps away | fail |  | The sticks hang in front of the doors |
+| Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
+
+**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 2 · art 2 · materials 2 · planting 2 · light 2 · beauty 2.5
+
+1. The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there.
+
+**release 13, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The mannequins in the corner bays are faceless wax with fused hands; the plate shows those bays pale and blank.
+2. The vases carry loose buttons on a bare brown egg. The plate has a packed, deeply undercut heap of flowers.
+3. A big lamp with three globes hides STUDIUM and GRANDS MAGASINS. The plate has one small lantern on a slim post with a moulded base.
+4. The stand on white posts, its hanging garland and the kiosk with the pointed roof are missing between the towers.
+5. The trees are a low even hedge with apartment roofs above. The plate has a tall dark mass.
+6. The road is a blank streaked sheet; the plate has joints and patches. Plaster is one cloudy tone.
+7. The diamond pavilion lacks its orange awnings and the pale lamp in front; its shop window is a flat blurred picture.
+
+**Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
 
 ## A47970
 

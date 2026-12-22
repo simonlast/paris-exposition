@@ -416,6 +416,15 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 3 · light 1.5 · beau
 5. The bed before the porch is missing: a big pink flowering bush, low planting and a curved kerb. Our tree stands in a tub on open paving.
 6. The fence is bleached pink where the plate is redder.
 
+**signs 20c00f79, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 1.5 · beauty 2
+
+1. The window figures are still clay: blank eye sockets, tube necks, a collar like stacked tyres, sausage sleeves, an armless brown shape at the right, and a pale cone nobody can read.
+2. The front pair is darker than the pale pair of the plate and sinks into the background.
+3. The cloth on the window floor and the curtain in the small window look like melted wax.
+4. The rest of the photo is as it was: stencil relief, smooth plaster, folded-paper conifers, no flower bed before the porch.
+
 **Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
 
 ## A46194S
