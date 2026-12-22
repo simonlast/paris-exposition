@@ -17,8 +17,10 @@
 // in per cent, that shows something in motion that is not there at rest.
 //
 // Ranks by the worst small patch, never by the whole picture: a few flickering squares
-// on a roof are lost in an average. Writes the picture, one with the restless points in
-// red, a strip of the worst patch in seven frames, and a report per shard.
+// on a roof are lost in an average. `close` is the share of the picture within a metre
+// and a half: above 15 per cent the eye is inside a tree, and the stop says nothing.
+// Writes the picture, one with the restless points in red, a strip of the worst patch in
+// seven frames, and a report per shard.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -205,6 +207,7 @@ for (const { id, view, steps } of mine) {
   console.log(
     id,
     row.restless.toFixed(3),
+    row.close > 15 ? `${row.close}% in the way` : '',
     `sharp ${row.sharp.toFixed(2)} trail ${row.trail.toFixed(3)}`,
     top ? `${top.score} ${top.plant ? 'plant' : ''} ${top.at}` : '',
   )
