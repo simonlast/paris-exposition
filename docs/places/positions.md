@@ -13,6 +13,46 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 - A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof.
 - More frames are at `data.geopf.fr/telechargement/resource/pva/CF0A-1445`. Ask for one a second.
 
+## The fair and the survey are two frames
+
+`plan-1925.jpg` is about 2% larger than the modern survey (IGN's houses, LiDAR, the bridge) and turned by half a degree. Most pavilions were placed on it, so the scene is in the frame of that photograph and a surveyed thing beside it stands up to 15 m out. One map fits 18 surveyed places, each left out in turn, to 0.9 m:
+
+`w = -0.0000030554 x + 0.0000107465 z + 1`, `X = (1.0171 x + 0.00356868 z - 0.411699) / w`, `Z = (-0.0149579 x + 1.03019 z - 3.44103) / w`
+
+| Surveyed place                         | Moves in x | Moves in z |
+| -------------------------------------- | ---------: | ---------: |
+| Bridge, north pylons                   |         -1 |         -5 |
+| Bridge, south pylons                   |          0 |   -1 to -2 |
+| Grand Palais, south front (-92, -151)  |         -3 |         -7 |
+| Petit Palais, south corner (118, -228) |         +1 |        -13 |
+| Houses west of the esplanade, z 520    |         -1 |        +13 |
+| Houses east of the esplanade, z 510    |         +3 |         +7 |
+| Invalides, front (0, 731)              |         +2 |        +13 |
+
+- **Placing something read off IGN or OpenStreetMap on the left bank?** Carry it over with `settle` in `src/backdrop/frame.ts`. `tools/parisCity.py` does it for the houses and streets.
+- **Placing something read off `plan-1925.jpg` or fitted to pavilions?** Change nothing.
+- **The right bank follows the survey.** Both palaces, the clock tower, L'Esprit Nouveau, the river walls and the Place de la Concorde are right against the bridge. The pavilions and the gate were read off `plan-1925.jpg` and stand too far north, by the table below. When you rebuild one of them, put it where `tools/airCamera.py` says.
+- Do not move the palaces north to meet the pavilions. We tried 6 m on 22 December: the clock tower left its place in A46137S and 696, and no comparison gained.
+- Beyond the edge of the photograph (x -330 to 400) the map is a guess. It fades out between 1,000 and 1,200 m from the bridge.
+- Heights: the scene is level, Paris is not. Against the bridge the esplanade lies 1 to 2.6 m lower, the front of the Invalides 2 m higher and its dome 3.7 m higher (IGN terrain model). The building carries that difference.
+- Measure it again with `tools/airFrame.py` (20 seconds).
+
+### How far the right bank is out
+
+From A-144_0025, whose camera is solved on the four pylons alone. Good to about 1 m. Metres that the scene's version has to move, east and south positive.
+
+| What                   |     East |     South |
+| ---------------------- | -------: | --------: |
+| Porte d'Honneur        |       -3 |        +6 |
+| Clock tower            |        0 |        +2 |
+| Italy                  |       +1 |  +4 to +5 |
+| Great Britain          | +1 to +2 |        +6 |
+| La Tamise, upper roof  |       +4 |        +4 |
+| Belgium                |        0 |        +6 |
+| Austria, the long hall | -1 to -5 | +7 to +10 |
+| Monaco                 |       -1 |        +8 |
+| Sweden                 | -1 to -3 |  +8 to +9 |
+
 ## Plumet's plan of 1925
 
 Pixels of the full scan (steedman 145): `x = (1156 - X) * 0.47`, `z = (1400 - Y) * 0.47`. It was printed before everything was built. Where photographs and the air view agree against it, follow them.

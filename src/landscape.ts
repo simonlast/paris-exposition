@@ -490,8 +490,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
         z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s < 0 && x > 140 ? -86 : s * 62)
-      if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
-      else if (open(x, z)) lamp(x, z)
+      if (open(x, z) && Math.abs(x) > 104) {
+        tree(x, z, 8 + rnd() * 6)
+        // The street comes round the Porte de la Concorde here (A-144_0005).
+        if (s < 0 && x > 335) trees.pop()
+      } else if (open(x, z)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
+import concorde from './concordeKerbs.json' with { type: 'json' }
+import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
 
 // Kerb and verge in one section, metres out from the road edge. The road runs
@@ -19,7 +21,17 @@ const section: [out: number, y: number, tilt: number][] = [
 
 // Sweep the section along every kerb. It rests on the level bank, which
 // keeps the walking surface and the archive cameras where they were.
+// The kerbs of the Place de la Concorde come from tools/parisCity.py, drawn
+// with the road on the right.
 export function borderGeometry() {
+  return sweepKerbs([
+    ...kerbs.map((k) => ({ ...k, side: 0 })),
+    ...concorde.map((k) => ({ ...k, side: 1 })),
+    ...albertKerbs().map((k) => ({ ...k, side: 1 })),
+  ])
+}
+
+function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number }[]) {
   const count = kerbs.reduce((n, k) => n + k.line.length / 3, 0)
   const position = new Float32Array(count * section.length * 3)
   // Stones along, millimetres out and the direction of the run.
@@ -27,7 +39,7 @@ export function borderGeometry() {
   const normal = new Int8Array(count * section.length * 4)
   const index: number[] = []
   let v = 0
-  for (const { line, closed } of kerbs) {
+  for (const { line, closed, side: known } of kerbs) {
     const n = line.length / 3
     const at = (i: number) => {
       const k = closed ? (i + n - 1) % (n - 1) : Math.max(0, Math.min(n - 1, i))
@@ -37,7 +49,8 @@ export function borderGeometry() {
     const [ax, az] = at(1),
       [bx, bz] = at(2)
     const step = 0.4 / Math.hypot(bx - ax, bz - az)
-    const side = roadway((ax + bx) / 2 - (bz - az) * step, (az + bz) / 2 + (bx - ax) * step) > 0 ? 1 : -1
+    const side =
+      known || (roadway((ax + bx) / 2 - (bz - az) * step, (az + bz) / 2 + (bx - ax) * step) > 0 ? 1 : -1)
     for (let i = 0; i < n; i++) {
       const [x, z] = at(i),
         [px, pz] = at(i - 1),
