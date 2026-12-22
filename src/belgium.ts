@@ -1,6 +1,5 @@
 import { belgianCrown } from './belgianCrown.ts'
 import { both, box, backedPane, drum, group, relief } from './kit.ts'
-import { inscription } from './lettering.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three

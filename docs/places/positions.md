@@ -7,7 +7,8 @@ One unit is one metre. x runs east, z runs south, and the centre of the bridge i
 From IGN's open archive, Licence Ouverte 2.0. The files are in the shared project folder under `aerial/`.
 
 - `plan-1925.jpg` looks straight down, north up, 5 pixels to the metre: `x = px / 5 - 230`, `z = py / 5 - 215`. It covers x -230 to 230 and z -168 to 700, and is good to about 2 m at ground level.
-- Tall things lean away from about (-65, 352) by a thousandth of their distance for each metre of height. On the Cours-la-Reine that is about 0.5 m per metre. Read the foot, not the roof. Shadows fall north.
+- Tall things lean away from about (62, 353) by 1/2200 of their distance for each metre of height. On the Cours-la-Reine that is about 0.2 m per metre. Read the foot, not the roof. Shadows fall north. Until 22 December this page gave a lean more than twice as large, so check positions that were corrected with it.
+- The whole scene is drawn beside it at each release. [What differs, in metres](../../critique/layout.md).
 - `plan-1925-plots-*.jpg` shows the same with our plots in red.
 - A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof.
 - More frames are at `data.geopf.fr/telechargement/resource/pva/CF0A-1445`. Ask for one a second.

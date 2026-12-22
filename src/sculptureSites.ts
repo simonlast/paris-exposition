@@ -1,3 +1,6 @@
+import { door } from './honour/door.ts'
+import { honourGate, honourPlace } from './model.ts'
+
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
 export const stuffs = {
@@ -18,8 +21,17 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
-  // Weathered cast staff of the Belgian hall, a little greyer than its walls.
+  // Plaster washed with silver, pale and cool in A47920.
   staff: {
+    colour: 0xd3d5d0,
+    bloom: 0xe6e7e3,
+    hollow: 0x5f605c,
+    roughness: 0.78,
+    metalness: 0,
+    weather: 0.55,
+  },
+  // Weathered cast staff of the Belgian hall, a little greyer than its walls.
+  hallStaff: {
     colour: 0xd3c9b8,
     bloom: 0xbfb4a1,
     hollow: 0x5f5548,
@@ -54,11 +66,12 @@ export const sites: Site[] = [
     facing: -14,
     scale: 0.95,
   },
+  ...gatePanels(),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',
     cast: 'braecke-front',
-    stuff: 'staff',
+    stuff: 'hallStaff',
     x: 23.317,
     y: 10.676,
     z: -133.509,
@@ -66,3 +79,25 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+// The carvings over the eight gateways of the Porte d'honneur, on both faces.
+// Craftsmen over the first gateway, dancers and players over the second, and
+// seven figures over the last. The third is too small in every photograph, so
+// it repeats the dancers.
+function gatePanels(): Site[] {
+  const { inner, pitch, run } = honourGate
+  return ['trades', 'dance', 'dance', 'seven'].flatMap((name, k) =>
+    [-1, 1].flatMap((s) =>
+      [1, -1].map((face): Site => ({
+        name: 'Main gate · ' + name,
+        cast: 'honour-' + name,
+        stuff: 'staff',
+        x: honourPlace.x + s * (inner + (k + 0.5) * pitch),
+        y: door.sill,
+        z: honourPlace.z + (1.5 - k) * run + door.middle + face * 0.1,
+        facing: face > 0 ? 0 : 180,
+        reach: 40,
+      })),
+    ),
+  )
+}

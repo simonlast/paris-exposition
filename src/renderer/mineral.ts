@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
-import { flagCourt, slabCourt } from '../ground/layout.ts'
+import { flagCourt, gravelCourt, slabCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -35,6 +35,9 @@ const soil = `
 ${flags}
           } else {
             float smoothed=footway(surfacePoint.xz,zone.x,midWear.b);
+            vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
+            bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
+            if(raked) smoothed=0.;
             Ground cement,earth;
             float fine_=texture2D(wearMap,p*1.3).g;
             if(smoothed>0.){
@@ -63,6 +66,7 @@ ${flags}
             if(smoothed<1.){
             // Stabilised sand where people walk, loose gravel at the margins.
             float loose=smoothstep(.4,1.,drift+.22*smoothstep(3.,8.,zone.x)-.06);
+            if(raked) loose=1.;
             int depthLayer=loose>.5?GRAVEL:SAND;
             float depth=(loose>.5?.013:.006)*close;
             vec2 q=p;
@@ -88,6 +92,10 @@ ${flags}
             g.colour*=mix(.8,1.,smoothstep(0.,.9,zone.z+.3*midWear.g));
             // One dust lies over all of it, so only the grain changes.
             g.colour=mix(g.colour,vec3(.4,.366,.306)*dot(g.colour,vec3(.33))/.375,.75)*.93;
+            if(raked){
+              float speck=dot(g.colour,vec3(.33))/.35;
+              g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
+            }
             earth=g;
             }
             if(smoothed<=0.) g=earth;

@@ -1,0 +1,106 @@
+{
+  "name": "Signs and lettering",
+  "measured": true,
+  "pieces": [
+    {
+      "id": "studium-louvre",
+      "name": "Studium-Louvre, over the door",
+      "photo": "A45551",
+      "size": [
+        1000,
+        280
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "One stick alphabet for every sign, built from bars",
+          "shape": 0.43,
+          "detail": 0.23,
+          "crisp": 0.92,
+          "result": "beaten",
+          "why": "Even bars in mustard. The letters lean on nothing and look like railings."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Outlines read letter by letter from two straightened plates",
+          "shape": 0.93,
+          "detail": 0.53,
+          "crisp": 0.65,
+          "result": "best",
+          "why": "The broad and thin strokes, the hooked S, the drooping T and the hyphen are the real ones. The pale colour comes from the plate. Edges look softer than the old bars from this far.",
+          "lost": [
+            "crisp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place-clichy",
+      "name": "Place Clichy, corner window",
+      "photo": "A45499S",
+      "size": [
+        1000,
+        500
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Stick alphabet on an even grid",
+          "shape": 0.66,
+          "detail": 0.43,
+          "crisp": 1.56,
+          "result": "beaten",
+          "why": "An even grid. M and N ran out of their line, and the letters had no shadow."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Each letter between its own measured edges, as a raised round-ended strip with its own shadow",
+          "shape": 0.88,
+          "detail": 0.39,
+          "crisp": 0.8,
+          "result": "best",
+          "why": "Every letter sits in its place, with the odd spacing of the plate. The strips end round and cast their own shadow. In full sun the shadow still makes each stroke look a little heavy.",
+          "lost": [
+            "crisp",
+            "detail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poland-gate",
+      "name": "République Polonaise, over the court gate",
+      "photo": "A45411S",
+      "size": [
+        1000,
+        240
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Even strokes, gilt bars laid on the wall",
+          "shape": 0.65,
+          "detail": 0.33,
+          "crisp": 1.26,
+          "result": "beaten",
+          "why": "Bright even bars, with none of the drawing of a Roman letter."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Roman capitals with broad and thin strokes, cut and gilded",
+          "shape": 0.96,
+          "detail": 0.67,
+          "crisp": 1.69,
+          "result": "best",
+          "why": "Broad and thin strokes with small feet, sunk 16 mm, gilded and shaded at the edge."
+        }
+      ]
+    }
+  ]
+}

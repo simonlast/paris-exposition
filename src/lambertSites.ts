@@ -52,7 +52,10 @@ const smooth = (t: number) => {
 export function turf(u: number, v: number) {
   if (v < -half - 2) return sill + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
   // Behind the trellis it falls back to the court of plot 44. A45568S.
-  const climb = 0.04 * Math.min(11, Math.max(0, u - 12.1)) * (1 - smooth((u - 30.5) / 4))
+  // Where the kerb steps back the climb starts later, clear of the coping.
+  const start = 12.25 + 1.1 * between((4.9 - Math.abs(v)) / 0.9, 0, 1)
+  const rise = u < 16 ? (3.9 * Math.max(0, u - start)) / (16 - start) : u - 12.1
+  const climb = 0.04 * Math.min(11, rise) * (1 - smooth((u - 30.5) / 4))
   return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 

@@ -21,6 +21,7 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
+import { orsayHit } from './outer/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
@@ -133,15 +134,18 @@ export const clockGrove = [
   { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92, exact: true },
   { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
 ]
-export const honourGate = { inner: 7.45, pitch: 6.74, run: 11.4 }
+// Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
+export const honourGate = { inner: 7.12, pitch: 6.72, run: 11.09 }
+const gateFront = -167.1
+export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
-  // On the island, then before Belgium and Italy.
+  // On the island, then either side of the gate (A47920, A46138S).
   masts: [
     { x: -8.3, z: -141.8, h: 12.8, r: 0.5, banded: false },
-    { x: 13.7, z: -113.4, h: 16.4, r: 0.95, banded: true },
-    { x: -13.5, z: -108.7, h: 14.4, r: 0.95, banded: true },
+    { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
+    { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
     { x: -6, z: -206.5, r: 0.4 },
@@ -150,21 +154,22 @@ export const forecourt = {
     { x: 12.9, z: -227, r: 0.4 },
   ],
   cedar: { x: 17, z: -200.6, r: 0.7 },
-  piers: [-5.05, 1.35, 5.55].map((x) => ({ x, z: -164.4, r: 0.45 })),
+  // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
+  piers: [-3.8, -0.44, 5.4, 8.55].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
-  // The closed leaves of the middle entrance.
-  ...[2, 2.6, 3.2, 3.8, 4.4, 5].map((x) => ({ x, z: -164.4, r: 0.45 })),
+  // The shut leaves between them.
+  ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
-  if (p.kind === 'honour') return { ...p, x: 1.44, z: -181.1, w: 70.2, d: 35.6, h: 12.2 }
+  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 70.2, d: 35.6, h: 12.64 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
   // Keep the original plan separately from the measured display positions.
@@ -564,10 +569,22 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       const side = dx - inner - k * pitch
       const front = z - p.z - (1.5 - k) * run
       if (
-        Math.abs(front) < 0.68 + pad &&
-        (Math.abs(side - 0.48) < 1.14 + pad || Math.abs(side - pitch + 0.48) < 1.14 + pad)
+        Math.abs(front) < 0.98 + pad &&
+        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - pitch + 0.52) < 1.31 + pad)
       )
         return true
+      // Booths before the first two gateways, and the iron pier in each.
+      if (
+        k < 2 &&
+        Math.abs(Math.abs(side - pitch / 2) - 1.97) < 0.48 + pad &&
+        front > 0 &&
+        front < 1.08 + pad
+      )
+        return true
+      // Visitors turn sideways past the pier, or no way through is left.
+      if (Math.abs(side - pitch / 2) < 0.33 + pad / 2 && Math.abs(front + 0.3) < 0.33 + pad) return true
+      // The last gateway is walled up.
+      if (k === 3 && side > 0 && side < pitch && Math.abs(front + 0.2) < 0.2 + pad) return true
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
@@ -589,7 +606,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
 // Links may also open at the stations of the photographs taken from the air.
-export const airspace = { west: -1000, east: extent.east, south: 1000, top: 1050 }
+export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
@@ -607,7 +624,8 @@ export function walkable(x: number, z: number) {
     hitsBritishForecourt(x, z) ||
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||
-    hitsLife(x, z)
+    hitsLife(x, z) ||
+    orsayHit(x, z, 0.35)
   )
     return false
   if (
@@ -699,7 +717,7 @@ export function walkable(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier

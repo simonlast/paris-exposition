@@ -4,7 +4,6 @@ import { reliefTemplate } from './kit.ts'
 // Fixed catalogue of expensive, immutable kit shapes. All retain
 // their original draw groups, vertex order, precision and per-face seams.
 export const forms = [
-  ['primavera-plaque', '', 'uv'],
   ['primavera-entry', '', 'uv'],
   ['boat-arch', 'Amours arch', 'uv'],
   ['amours-trough-1', 'amours-trough', 'uv'],

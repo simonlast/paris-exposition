@@ -126,12 +126,20 @@ export function roadway(x: number, z: number) {
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S). No photograph
-// shows a band of them at the bridgeheads, and the aerial of 24 May 1925 has
-// one even surface from the bridge to the pavilions.
+// Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
+// before the main gate is laid with them from kerb to kerb (A46338S, A47920).
+// No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
+// has one even surface from the bridge to the pavilions.
 export function setts(x: number, z: number) {
-  return box(x, z, -15, 15, 501, 511)
+  return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
 }
+
+// The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
+// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+export const quaySettsGLSL = `
+float quaySetts(vec2 p){
+  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+}`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
@@ -155,6 +163,10 @@ export const slabCourt = [29, 52, 143, 206] as const
 // Flagstones between the glove pavilion and the lawn (A47096S). West, east,
 // north and south edges.
 export const flagCourt = [9.4, 29, 141, 160.4] as const
+
+// Clean pale gravel in the Polish court (A45678S). Centre, half length and half
+// width, along the turned plot.
+export const gravelCourt = { x: 217.9, z: -122.79, long: 5.36, wide: 4.89 } as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,

@@ -5,7 +5,8 @@ One page per craft, so that every statue, painting, dress and tree is made the b
 | Area | Covers |
 |---|---|
 | [Statues and carvings](statues.md) | Figures, reliefs, friezes, cast panels |
-| [Paintings and frescoes](paintings.md) | Murals, canvases, sgraffito, posters, painted signs |
+| [Paintings and frescoes](paintings.md) | Murals, canvases, sgraffito, posters |
+| [Signs and lettering](lettering.md) | Every shop name, inscription, painted board and notice |
 | [Clothes and shop goods](shop-goods.md) | Garments, mannequins, shoes, bags, cloth, window displays |
 | [Trees and planting](planting.md) | Trees, hedges, beds, climbers, pots |
 

@@ -222,5 +222,10 @@ export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
   }
   kerbs(scene, deck, m.kerb)
   border(scene, m.border)
-  looseGround(scene, m.groundMaps, m.bank.userData.trees ?? [], closeGround)
+}
+// Stones and fallen leaves. The leaves lie below the trees, so plant those first.
+export function groundLitter(scene: T.Scene, m: Finishes) {
+  const { trees } = m.bank.userData
+  if (!trees) throw Error('Plant the trees before their fallen leaves')
+  looseGround(scene, m.groundMaps, trees, closeGround)
 }

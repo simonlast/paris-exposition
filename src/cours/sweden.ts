@@ -631,56 +631,33 @@ function dressing(f: Form) {
   }
 }
 
-// A geranium in a black pot, leggy and turned to the light.
-export function geranium(f: Form, x: number, y: number, z: number, scale = 1, pot = true) {
+// An iron cup on a small foot. coursBeds.ts plants it.
+export const swedishPots = { x: -5.02, rows: [3.5, 5.55, 7.7, 10.1, 12.7, 14.6], soil: 0.4 }
+export function ironPot(f: Form, x: number, y: number, z: number) {
   f.use('metal', 0x1f1f21)
-  if (pot)
-    f.lathe(
-      x,
-      z,
-      [
-        [0, 0.11],
-        [0.04, 0.12],
-        [0.08, 0.1],
-        [0.26, 0.165],
-        [0.35, 0.18],
-        [0.38, 0.2],
-        [0.42, 0.2],
-        [0.42, 0.17],
-        [0.36, 0.16],
-        [0.36, 0],
-      ].map(([h, r]) => [y + h * scale, r * scale]),
-      20,
-    )
-  for (let i = 0; i < 7; i++) {
-    const a = i * 2.4 + f.random(),
-      reach = (0.07 + 0.15 * f.random()) * scale,
-      tall = (0.28 + 0.36 * f.random()) * scale
-    const at = (t: number): XYZ => [
-      x + Math.cos(a) * reach * t,
-      y + 0.36 * scale + tall * t,
-      z + Math.sin(a) * reach * t,
-    ]
-    f.use('leaf', 0x6c7a45)
-    f.tube([at(0), at(0.5), at(1)], 0.007 * scale, 4)
-    const out = new Vector3(Math.cos(a), 0.5, Math.sin(a))
-    for (let k = 0; k < 13; k++)
-      f.leaf(at(0.25 + 0.75 * f.random()), out, 0.115 * scale, [0x4c6a34, 0x5d7c3f, 0x71904b])
-    if (i < 4)
-      for (let k = 0; k < 16; k++) {
-        const p = at(1)
-        f.leaf(
-          [
-            p[0] + (f.random() - 0.5) * 0.07,
-            p[1] + 0.05 + f.random() * 0.05,
-            p[2] + (f.random() - 0.5) * 0.07,
-          ],
-          out,
-          0.035 * scale,
-          [0xe0502e, 0xc93a28, 0xea6a40],
-        )
-      }
-  }
+  f.lathe(
+    x,
+    z,
+    [
+      [0, 0.105],
+      [0.025, 0.11],
+      [0.045, 0.075],
+      [0.075, 0.07],
+      [0.1, 0.105],
+      [0.15, 0.15],
+      [0.22, 0.174],
+      [0.32, 0.18],
+      [0.39, 0.186],
+      [0.42, 0.206],
+      [0.435, 0.206],
+      [0.435, 0.178],
+      [0.36, 0.165],
+      [0.36, 0],
+    ].map(([h, r]) => [y + h, r]),
+    24,
+  )
+  f.use('wood', 0x2e241b)
+  f.lathe(x, z, [[y + 0.4, 0.172], [y + 0.405, 0]], 16)
 }
 // Clipped box in a moulded terracotta tub.
 export function tub(f: Form, x: number, y: number, z: number) {
@@ -877,8 +854,8 @@ function forecourt(f: Form) {
       )
   })
   // Geraniums line the lawn, small iron jars stand opposite.
-  for (const z of [3.5, 5.55, 7.7, 10.1, 12.7, 14.6]) {
-    geranium(f, -5.02, g + 0.06, z)
+  for (const z of swedishPots.rows) {
+    ironPot(f, swedishPots.x, g + 0.06, z)
     if (z > 5) {
       f.use('metal', iron)
       f.lathe(

@@ -44,6 +44,8 @@ try {
     const gl = document.querySelector('#view').getContext('webgl2')
     const pixel = new Uint8Array(4)
     const drain = () => {
+      // Reading the canvas alone would not wait for work in another target.
+      gl.finish()
       const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)

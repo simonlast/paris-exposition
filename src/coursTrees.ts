@@ -1,8 +1,8 @@
 import type { Planting } from './foliage.ts'
 import { walkable } from './model.ts'
 
-// Two rows of mature horse chestnuts frame the pavilions on the
-// Cours-la-Reine. The trunks at (119.1, -123.5) and (126.5, -124.5) are
+// Mature horse chestnuts frame the pavilions on the Cours-la-Reine. These are
+// the rows seen in ground photographs, the rest is in `canopy.ts`. The trunks at (119.1, -123.5) and (126.5, -124.5) are
 // measured in A45403, before Monaco. A45526 and A45691 show the same row
 // beside Sweden and trunks of the river row behind it, placed to about 3 m.
 // A45526 also shows the avenue row sheared into a wall beside Sweden, while
@@ -21,10 +21,16 @@ const wave = (n: number) => {
 }
 const open = (x: number, z: number) =>
   [0, 1, 2, 3, 4, 5].every((k) => walkable(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)))
+// Young trees along the road, seen one by one with 3 to 4 m crowns.
+const young: [number, number][] = [
+  [92, -99], [92.3, -103.5], [98, -95.5], [103, -97], [108, -97], [113.5, -97], [118.5, -98], [123, -98.5],
+  [128, -98], [133, -100], [138.5, -100], [143.5, -102], [148.5, -101.5], [153.5, -102], [158.5, -103],
+]
 export function coursTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [row, z0] of [-111.9, -86.4].entries())
-    for (let i = -2; i < 27; i++) {
+    // The river row is open beside the pavilions. See `canopy.ts`.
+    for (let i = row ? 16 : -2; i < 27; i++) {
       const x = 119.1 + pitch * i + (row && 3.1) + (i === 0 || i === 1 ? 0 : 0.5 * (wave(i + 40 * row) - 0.5))
       const z = z0 - 0.1 * x
       // Leave gaps where a pavilion, a step or a wall took the place.
@@ -37,5 +43,7 @@ export function coursTrees(): Planting[] {
       }
       trees.push({ x, z, height: 16.6 + 2.6 * r, width: 0.9 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31), ...(row ? undefined : measured[i]) })
     }
+  for (const [i, [x, z]] of young.entries())
+    if (open(x, z)) trees.push({ x, z, height: 6.3 + 1.5 * wave(i + 3), width: 0.95, angle: 6.283 * wave(i + 60) })
   return trees
 }

@@ -1,3 +1,5 @@
+import { belgique } from './signs/names.ts'
+import { inscribe } from './signs/relief.ts'
 import { backedPane, both, box, drum, group } from './kit.ts'
 
 // Upper part of the Belgian hall: the frieze openings, the name panel and the
@@ -45,97 +47,6 @@ function dentils(
   for (let i = 0; i < n; i++) box(from + ((to - from) * i) / (n - 1), y, z, w, h, d, cap)
 }
 
-// Heavy square letters, drawn as strokes on a grid of four by six units.
-const letters: [string, number, [number, number, number, number][]][] = [
-  [
-    'B',
-    4,
-    [
-      [0, 0, 1, 6],
-      [1, 5, 2.6, 1],
-      [1, 2.6, 2.7, 0.95],
-      [1, 0, 2.7, 1],
-      [2.9, 3.4, 0.95, 1.7],
-      [3, 0.8, 1, 2],
-    ],
-  ],
-  [
-    'E',
-    3.6,
-    [
-      [0, 0, 1, 6],
-      [1.25, 5, 2.3, 1],
-      [1.25, 2.6, 2, 0.95],
-      [1.25, 0, 2.3, 1],
-    ],
-  ],
-  [
-    'L',
-    3.4,
-    [
-      [0, 0, 1, 6],
-      [1.25, 0, 2.1, 1],
-    ],
-  ],
-  [
-    'G',
-    4,
-    [
-      [0, 0.4, 1, 5.2],
-      [0.7, 5, 3.2, 1],
-      [0.7, 0, 3.2, 1],
-      [3, 0.8, 1, 1.9],
-      [2.1, 2.6, 1.9, 0.9],
-    ],
-  ],
-  [
-    'i',
-    1,
-    [
-      [0, 0, 1, 4.4],
-      [0, 5, 1, 1],
-    ],
-  ],
-  [
-    'Q',
-    4,
-    [
-      [0, 0.4, 1, 5.2],
-      [0.7, 5, 2.6, 1],
-      [0.7, 0, 2.6, 1],
-      [3, 0.4, 1, 5.2],
-      [2.2, -0.9, 0.95, 1.9],
-    ],
-  ],
-  [
-    'U',
-    4,
-    [
-      [0, 0.4, 1, 5.6],
-      [0.7, 0, 2.6, 1],
-      [3, 0.4, 1, 5.6],
-    ],
-  ],
-  [
-    'E',
-    3.6,
-    [
-      [0, 0, 1, 6],
-      [1.25, 5, 2.3, 1],
-      [1.25, 2.6, 2, 0.95],
-      [1.25, 0, 2.3, 1],
-    ],
-  ],
-]
-function title(x: number, y: number, z: number) {
-  const unit = 0.078
-  for (const [, width, strokes] of letters) {
-    for (const [u, v, w, h] of strokes)
-      box(x + (u + w / 2) * unit, y + v * unit, z, w * unit, h * unit, 0.05, ink)
-    x += (width + 1.4) * unit
-  }
-}
-
 function frontWall() {
   const { half: o, sill, head } = opening
   const z = front,
@@ -170,19 +81,9 @@ function frontWall() {
     span(2.3, o, 10.34, sill, z - 0.015)
   }
   block(notch.left, notch.right, 9.6, notch.sill, z - 0.06, in_, face)
-  // Name panel, its letters and the two emblems.
+  // Name panel with its sunk letters and the device at each end.
   block(-2.35, 2.37, 9.88, 10.75, z + 0.07, z - 0.1, cap)
-  title(-1.5, 10.09, z + 0.095)
-  for (const s of [-1.93, 1.96]) {
-    const mark = (x: number, y: number, w: number, h: number) =>
-      box(s + x, y, z + 0.085, w, h, 0.05, ink)
-    mark(0, 10.32, 0.085, 0.22)
-    mark(0, 10.22, 0.2, 0.06)
-    for (const k of both) {
-      mark(k * 0.17, 10.12, 0.085, 0.27)
-      mark(k * 0.13, 10.41, 0.09, 0.025)
-    }
-  }
+  inscribe('belgique', belgique, 0.02, 10.205, z + 0.071)
   // Dark back of the recess, the beam over it and the main cornice.
   block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, shade)
   block(-4.4, 4.4, head, 12.95, z - 0.42, in_ - 0.02, bed)
