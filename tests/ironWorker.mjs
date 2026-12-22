@@ -1,5 +1,6 @@
 // node tests/ironWorker.mjs checks the synchronous source and a real worker.
-// After npm run build, add --built to check publication below the Pages prefix.
+// After npm run build, add --built to check publication below the Pages prefix,
+// or --lost to see what a visitor gets when a worker does not arrive.
 import { chromium } from 'playwright'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
@@ -9,14 +10,15 @@ import { join } from 'node:path'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
-const built = process.argv.includes('--built')
+const lost = process.argv.includes('--lost')
+const built = lost || process.argv.includes('--built')
 const app = built
   ? await preview({
       ...config,
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader'] }
+const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
 const browser = await chromium.launch(chrome)
 
 async function checkTransfer(site) {
@@ -124,6 +126,10 @@ async function checkBuild(site) {
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
   await visitor.close()
   await rm(profile, { recursive: true, force: true })
+}
+
+async function checkLost(site) {
+  const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
   // The walk must survive without the pavilion workers, only more slowly.
   const alone = await browser.newPage(options)
   alone.setDefaultTimeout(90000)
@@ -155,7 +161,7 @@ async function checkBuild(site) {
 try {
   if (!built) await app.listen()
   const site = app.resolvedUrls.local[0]
-  await (built ? checkBuild(site) : checkTransfer(site))
+  await (lost ? checkLost : built ? checkBuild : checkTransfer)(site)
 } finally {
   await browser.close()
   await app.close()
