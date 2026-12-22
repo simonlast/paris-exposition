@@ -1171,21 +1171,68 @@ function panel(name) {
         [],
         wall,
       )
-  // A chisel goes in deep along one side of a figure and comes out shallow at
-  // the other. In the plate each is dark on its upper left and fades from there.
+  // The figure stands round inside its sunk outline. It rises from the foot of
+  // the cut, quickly at first, over 3 cm or to the middle of a thin limb. In the
+  // plate each piece is dark on its upper left and fades from there.
   pieces.forEach(({ ring, deep, tone }, i) => {
     const across = ring.map(([x, y]) => 0.8 * y - 0.6 * x),
       [low, high] = [Math.min(...across), Math.max(...across)]
-    const slope = (0.007 * deep) / (high - low)
-    flat(
-      ring,
-      [],
-      (x, y) => {
-        const s = (0.8 * y - 0.6 * x - low) / (high - low)
-        return [-0.01 * deep * (0.3 + 0.7 * s) - i * 0.00013, tone + 0.1 * (0.6 - s)]
-      },
-      V(-0.6 * slope, 0.8 * slope, 1).normalize(),
+    const n = ring.length,
+      flush = i * 0.00013
+    const paint = (x, y, up) =>
+      tone + 0.1 * (0.6 - (0.8 * y - 0.6 * x - low) / (high - low)) - 0.07 * (1 - up)
+    const inner = ring.map(([x, y], k) => {
+      const a = ring[(k + n - 1) % n],
+        b = ring[(k + 1) % n],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1])
+      // The ring runs anticlockwise, so the inside lies on the left.
+      const [u, v] = [(a[1] - b[1]) / l, (b[0] - a[0]) / l]
+      let room = 0.03
+      for (let j = 0; j < n; j++) {
+        const [c, d] = [ring[j], ring[(j + 1) % n]]
+        if (j === k || (j + 1) % n === k) continue
+        const [ex, ey] = [d[0] - c[0], d[1] - c[1]],
+          det = u * ey - v * ex
+        if (Math.abs(det) < 1e-12) continue
+        const t = ((c[0] - x) * ey - (c[1] - y) * ex) / det,
+          s = ((c[0] - x) * v - (c[1] - y) * u) / det
+        if (t > 1e-6 && s >= 0 && s <= 1) room = Math.min(room, t * 0.4)
+      }
+      return [u * room, v * room, room]
+    })
+    const rise = (0.01 * deep * 0.62) / 0.03
+    const rows = [0, 0.3, 0.65, 1].map((t) =>
+      ring.map(([x, y], k) => {
+        const [u, v, room] = inner[k]
+        // The rim of a sphere, scaled to the room there is.
+        const up = Math.sqrt(1 - (1 - t) ** 2)
+        const z = -0.01 * deep - 0.004 - flush + up * room * rise + 0.004 * up
+        const lean = (1 - t) * 0.9,
+          k1 = Math.hypot(u, v) || 1
+        return {
+          x: x + u * t,
+          y: y + v * t,
+          z,
+          up,
+          normal: V((-u / k1) * lean, (-v / k1) * lean, 1).normalize(),
+        }
+      }),
     )
+    const first = out.p.length
+    for (const row of rows)
+      for (const q of row) {
+        out.p.push(V(q.x, q.y, Math.max(q.z, -0.0275)))
+        out.n.push(q.normal)
+        out.c.push(shade(paint(q.x, q.y, q.up)))
+      }
+    for (let r = 0; r < rows.length - 1; r++)
+      for (let k = 0; k < n; k++) {
+        const [a, b] = [first + r * n + k, first + r * n + ((k + 1) % n)]
+        out.index.push(a, b, b + n, a, b + n, a + n)
+      }
+    const cap = rows.at(-1).map(({ x, y }) => new Vector2(x, y))
+    for (const t of ShapeUtils.triangulateShape(cap, []))
+      out.index.push(...t.map((k) => first + (rows.length - 1) * n + k))
   })
   const deep = -0.0275
   for (const [[ax, ay], [bx, by]] of edges) {

@@ -9,18 +9,13 @@ import type { Place } from '../model.ts'
 import { turfed } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
-  ball,
-  blend,
   blooms,
   clamp,
   dice,
   ease,
-  figure,
   frieze,
   fuse,
   hedge,
-  limb,
-  model,
   painted,
   planting,
   sheet,
@@ -255,8 +250,10 @@ function rimmed(
     )
   return fuse(...parts)
 }
+const caseSide = 8.7085,
+  caseHalf = 0.848
 // Narrow side of the same grille, a stem with paired leaves.
-const flank = Math.hypot(8.94 - 8.7085, 0.848 - form.glass)
+const flank = Math.hypot(form.bay - caseSide, caseHalf - form.glass)
 function stem() {
   const w = flank - 0.03,
     h = form.grille[1] - form.grille[0] - 0.05
@@ -281,87 +278,51 @@ function stem() {
   )
 }
 
-// Gathered cloth at the back of a case.
-const drape = () =>
-  sheet(
-    72,
-    1,
-    (u, v) => [
-      (u - 0.5) * 2,
-      form.plinth + v * 2.82,
-      0.035 * Math.sin(u * 95) + 0.02 * Math.sin(u * 37),
-    ],
-    (x) => mix(0x3b4450, 0x8791a0, clamp(0.5 + 0.5 * Math.sin((x / 2 + 0.5) * 95 + 0.9))),
-  )
-// Three shop dummies: a striped coat, a blue dress and a seated girl in rose.
-const skin = 0xe3c3a6
-const dummies = [
-  () =>
-    model(
-      blend(
-        0.05,
-        figure(1.68, 0, [0.25, 0.35]),
-        limb([0, 0.46, 0.01], [0, 1.2, 0], 0.17, 0.12),
-        ball([0, 1.62, -0.01], 0.115, [1, 0.95, 1.05]),
-      ),
-      [-0.5, 0, -0.35],
-      [0.5, 1.8, 0.35],
-      62,
-      (_, y, z) =>
-        y > 1.6
-          ? 0xe9dfc8
-          : y > 1.4
-            ? z > 0
-              ? skin
-              : 0xe9dfc8
-            : y > 0.5
-              ? Math.floor((y - 0.5) / 0.13) % 2
-                ? 0x8a4b43
-                : 0xe4d8c4
-              : y > 0.4
-                ? 0xeee6d6
-                : skin,
-    ),
-  () =>
-    model(
-      blend(0.05, figure(1.64, 0.03, [1.1, 0.4]), limb([0, 0.44, 0], [0, 1.0, 0], 0.18, 0.13)),
-      [-0.6, 0, -0.35],
-      [0.6, 1.8, 0.4],
-      40,
-      (x, y, z) =>
-        y > 1.6 || (y > 1.45 && z < 0)
-          ? 0x3b2b22
-          : y > 1.34 || Math.abs(x) > 0.23 || y < 0.4
-            ? skin
-            : mix(0x3767a3, 0x8fb0d4, clamp(noise(x * 9, y * 5))),
-    ),
-  () =>
-    model(
-      blend(
-        0.05,
-        limb([-0.08, 0.5, 0], [-0.09, 0.52, 0.42], 0.1, 0.075),
-        limb([0.08, 0.5, 0], [0.07, 0.53, 0.42], 0.1, 0.075),
-        limb([-0.09, 0.52, 0.42], [-0.14, 0.04, 0.5], 0.06, 0.04),
-        limb([0.07, 0.53, 0.42], [-0.02, 0.04, 0.46], 0.06, 0.04),
-        limb([0, 0.52, -0.02], [0, 1.0, 0], 0.15, 0.14),
-        limb([0, 1.05, 0], [0, 1.14, 0], 0.055),
-        ball([0, 1.24, 0.02], 0.1, [0.88, 1.1, 1]),
-        limb([-0.17, 0.98, 0], [-0.22, 0.72, 0.1], 0.045, 0.04),
-        limb([-0.22, 0.72, 0.1], [-0.02, 0.62, 0.32], 0.04, 0.03),
-        limb([0.17, 0.98, 0], [0.2, 0.72, 0.1], 0.045, 0.04),
-        limb([0.2, 0.72, 0.1], [0.02, 0.62, 0.33], 0.04, 0.03),
-      ),
-      [-0.35, 0, -0.25],
-      [0.35, 1.4, 0.6],
-      40,
-      (x, y, z) =>
-        y > 1.28 || (y > 1.14 && z < 0)
-          ? 0xb0813f
-          : y > 1.0 || y < 0.42 || Math.abs(x) > 0.18 || (z > 0.27 && y > 0.6)
-            ? skin
-            : mix(0xb05f74, 0xd99aa6, clamp(noise(x * 9, y * 7))),
-    ),
-]
+// A cream blind drawn down behind each pane of a corner case, as in A46181X and
+// A45506. It stops short of the frame, so a dark slit stays at both sides and at
+// the foot. The painted cloth lies on the polished surface of the glass.
+const tilt = Math.atan2(form.bay - caseSide, caseHalf - form.glass)
+function blinds() {
+  const low = form.plinth + 0.03,
+    top = form.grille[0] - 0.02
+  const pane = (w: number, gap: number, seed: number) =>
+    fuse(cloth(w, gap, seed), slab(0, low, -0.02, w, top - low, 0.012, 0xb9ae99))
+  const cloth = (w: number, gap: number, seed: number) =>
+    sheet(
+      72,
+      28,
+      // Rows and columns gather at the slits, so their edges stay sharp.
+      (u, v) => {
+        const lines = [0, gap, gap + 0.004]
+        const k = Math.round(u * 72),
+          m = Math.min(k, 72 - k)
+        const x = m < 3 ? lines[m] : gap + 0.004 + ((w / 2 - gap - 0.004) * (m - 2)) / 34
+        const j = Math.round(v * 28)
+        const y = j < 3 ? [0, 0.024, 0.028][j] : 0.028 + ((top - low - 0.028) * (j - 2)) / 26
+        return [k < 36 ? x - w / 2 : w / 2 - x, low + y, 0]
+      },
+      (x, y) => {
+        const side = w / 2 - Math.abs(x),
+          foot = y - low
+        if (side < gap + 0.002 || foot < 0.026) return 0x2a2f31
+        // Soft pleats and the shade that the frame throws on the cloth.
+        const pleat = Math.sin(x * 21 + seed + 0.5 * Math.sin(y * 0.9)) * noise(x * 3 + seed, 0.4)
+        const shade = 0.16 * Math.exp((y - top) / 0.09) + 0.1 * Math.exp((gap - side) / 0.03)
+        const hem = foot > 0.058 && foot < 0.066 ? 0.1 : 0
+        return mix(0xe4dbc7, 0x9d927d, clamp(0.1 + 0.2 * pleat + shade * 2 + hem))
+      },
+    )
+  const parts = [pane(2 * form.glass, 0.022, 0.7).translate(0, 0, form.bay - 0.008)]
+  for (const s of both)
+    parts.push(
+      pane(flank, 0.016, 2 + s)
+        .rotateY(s * tilt)
+        .translate((s * (caseHalf + form.glass)) / 2, 0, (caseSide + form.bay) / 2 - 0.008),
+    )
+  const g = fuse(...parts)
+  g.name = 'glazed-blinds'
+  return g
+}
 
 // White vase with a dome of gilt fruit and flowers, its foot at the origin.
 function urn() {
@@ -811,8 +772,6 @@ function niche() {
 }
 
 // A corner case on the bisector of two sides, facing +z.
-const caseSide = 8.7085,
-  caseHalf = 0.848
 function prism(y: number, h: number, out: number, paint: number, back = 7.9) {
   const s = new T.Shape([
     new T.Vector2(-caseHalf - out, -back),
@@ -857,7 +816,6 @@ function corner(k: number) {
   whole('case', vitrine)
   const mid = (form.grille[0] + form.grille[1]) / 2
   whole('swag', swag, 0, mid, form.bay - 0.01)
-  const tilt = (Math.atan2(caseSide - form.bay, caseHalf - form.glass) * 180) / Math.PI
   for (const s of both)
     whole(
       'stem',
@@ -865,18 +823,9 @@ function corner(k: number) {
       (s * (caseHalf + form.glass)) / 2,
       mid,
       (caseSide + form.bay) / 2 - 0.01,
-      s * tilt,
+      (-s * tilt * 180) / Math.PI,
     )
-  whole('drape', drape, 0, 0, 7.98)
-  whole(
-    'dummy' + (k % 3),
-    dummies[k % 3],
-    k % 3 ? 0.12 : -0.1,
-    form.plinth,
-    k % 3 === 2 ? 8.32 : 8.45,
-    25 - (k % 4) * 15,
-  )
-  if (k % 3 === 2) box(0.12, form.plinth, 8.24, 0.34, 0.42, 0.3, 0x6f6a78)
+  whole('blinds', blinds)
   const y = sill[1]
   whole('urn', urn, 0, y + 0.06, 8.72, k * 77)
   blooms(0, y - 0.04, 8.95, 1.7, 0.2, 0.3, [...pale, ...pink])
