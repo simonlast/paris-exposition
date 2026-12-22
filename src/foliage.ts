@@ -9,6 +9,11 @@ import { plantTextures } from './plantAtlas.ts'
 import { foliageGeometry, loadTrees, shootTexture, sprayGeometry, woodGeometry, type LeafDetail, type Tree } from './treeMesh.ts'
 import { barkMaterial, leafMaterial } from './treeMaterial.ts'
 import { plantGardens } from './gardens.ts'
+import { chestnutGrove, loadChestnuts } from './chestnut.ts'
+
+// Prototype A of the horse chestnuts: every leaf modelled. `?trees=old`
+// shows the trees it replaces.
+export const modelled = !(typeof location === 'object' && /[?&]trees=old/.test(location.search))
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -33,15 +38,16 @@ async function loadBark(renderer: T.WebGLRenderer) {
 export async function foliageTexture(renderer: T.WebGLRenderer) {
   const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, bark, slopes, plants, trees] = await Promise.all([
+  const [atlas, bark, slopes, plants, trees, chestnuts] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
     loadTrees(new URL('./trees.bin', import.meta.url).href),
+    loadChestnuts(),
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  return { atlas, bark, slopes, plants, trees }
+  return { atlas, bark, slopes, plants, trees, chestnuts }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
@@ -317,7 +323,7 @@ const overlap = 0.32
 
 export function grove(
   scene: T.Scene,
-  { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
+  { atlas, bark, slopes, plants, trees: grown, chestnuts }: FoliageTextures,
   trees: Planting[],
   decorate?: (
     scene: T.Scene,
@@ -337,6 +343,17 @@ export function grove(
   const showGardens = plantGardens(scene, plants, clock)
   const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
   type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3 }
+  const matrixOf = ({ x, z, height, width, angle, lean, wall }: Planting) => {
+    const h = treeScale(height)
+    const matrix = new T.Matrix4()
+      .makeRotationY(angle)
+      .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
+    if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
+    return matrix.setPosition(x, 0, z)
+  }
+  const old = barkMaterial(plants.bark, plants.barkSlopes, clock, 0.34)
+  const showChestnuts =
+    modelled && chestnutGrove(scene, chestnuts, chestnuts.map((_, form) => trees.filter((t) => treeForm(t) === form)), old, clock, matrixOf)
   type Batch = {
     leaves: T.InstancedMesh
     wood: T.InstancedMesh
@@ -347,17 +364,12 @@ export function grove(
   for (const [form, tree] of grown.entries()) {
     const species = form === 2 ? 1 : 0
     const rows = trees.filter((t) => treeForm(t) === form)
-    if (!rows.length) continue
+    if (!rows.length || (modelled && form < 2)) continue
     const crown = crownOf(tree)
     const look = { map: plants.trees, slope: plants.treeSlopes, clock, crown }
-    const sites = rows.map(({ x, z, height, width, angle, lean, wall }) => {
-      const h = treeScale(height)
-      const matrix = new T.Matrix4()
-        .makeRotationY(angle)
-        .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
-      if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
-      matrix.setPosition(x, 0, z)
-      return { matrix, centre: new T.Vector3(x, height * 0.55, z), box: new T.Box3() }
+    const sites = rows.map((t) => {
+      const { x, z, height } = t
+      return { matrix: matrixOf(t), centre: new T.Vector3(x, height * 0.55, z), box: new T.Box3() }
     })
     const twigs = foliageGeometry(tree, species, 'twigs')
     const reach = twigs.boundingBox!.clone().expandByScalar(0.15)
@@ -449,6 +461,13 @@ export function grove(
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
     const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const distanceTo = (box: T.Box3, centre: T.Vector3) => {
+      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
+      const reach = 0.5 * (box.max.x - box.min.x)
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return Math.max(0, Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y))) * zoom
+    }
+    if (showChestnuts) showChestnuts(distanceTo)
     for (const { sites, batches } of forms) {
       const counts = [0, 0, 0]
       const moved = [false, false, false]
