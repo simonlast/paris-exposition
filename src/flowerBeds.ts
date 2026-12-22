@@ -318,7 +318,7 @@ export function inside(outline: readonly Corner[], x: number, z: number) {
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
-export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false } = {}) {
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false, low = 1 } = {}) {
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
@@ -343,7 +343,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
     pale ? 'creamleaf' : 'feather',
     fill(0.12, grass + 0.03, grass + band, (x, z) => {
       const size = 0.85 + 0.25 * r()
-      return { x, y, z, size, height: 1.15 + 0.3 * r(), turn: 6.3 * r(), tilt: lean() }
+      return { x, y, z, size, height: low * (1.15 + 0.3 * r()), turn: 6.3 * r(), tilt: lean() }
     }),
   )
   grow(
@@ -351,7 +351,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
     fill(0.175, grass + band + (pale ? 0.03 : 0.07), Infinity, (x, z, depth) => {
       const size = 0.95 + 0.25 * r()
       // Heaped towards the middle.
-      const height = ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.82 + 0.36 * r())
+      const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.82 + 0.36 * r())
       return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
     }),
   )

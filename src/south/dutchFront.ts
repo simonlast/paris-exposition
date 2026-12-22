@@ -390,7 +390,9 @@ function vine(w: number, h: number, turns: number, paint: number) {
 
 // Pierced bands of small scrolls frame three leaded lights. Below, a pale leaf
 // stands shut on the left and a dark one a little open on the right.
-export function dutchDoor(wood = false) {
+// The lights over the door alone, or with the leaves and the room below them.
+export const dutchGrille = () => dutchDoor(true)
+export function dutchDoor(only = false) {
   const iron = 0x35332e,
     parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -433,6 +435,7 @@ export function dutchDoor(wood = false) {
     add(vine(0.19, 0.39, 3, iron).translate(x, 3.935, z + 0.012))
     if (k < 1) add(slab(x + 0.5385, y0, z + 0.015, 0.026, tall, 0.08, 0xb9b6ab))
   }
+  if (only) return fuse(...parts)
   add(slab(door, bar - 0.04, z + 0.03, 2 * gap, 0.1, 0.12, 0xb9b6ab))
   for (const i of both) add(slab(door + i * (gap - 0.03), sill, z, 0.06, bar - sill, 0.1, 0xb9b6ab))
   add(slab(door - 0.52, sill, z, 0.07, bar - sill, 0.1, 0xb9b6ab))
@@ -488,7 +491,9 @@ function leaf(tone: number, side: number) {
     for (const y of [1.14, 1.75]) add(slab(c + i * 0.45, y, 0.045, 0.02, 0.02, 0.06, brass))
   return parts
 }
-export function dutchGlass() {
+// `plain` is the grille of class 7: only the three lights, and no lit wall in them.
+export const plainLights = () => dutchGlass(true)
+export function dutchGlass(plain = false) {
   const parts = [-1, 0, 1].map((k) =>
     // The plates show the lit wall of the room as a white band half-way up.
     sheet(
@@ -499,16 +504,18 @@ export function dutchGlass() {
         const lit = ease(3.68, 3.74, y) * (1 - ease(4.18, 4.21, y)) + (y > 4.22 && y < 4.27 ? 0.7 : 0)
         const dull = mix(0x85877f, 0xa3a49a, cloud(x * 2.3 + k, y * 1.7))
         const low = mix(shade(dull, 0.88), dull, ease(3.4, 3.9, y))
+        if (plain) return mix(0x9a9f9f, 0x7f8688, cloud(x * 1.9 + k, y * 1.3))
         return mix(shade(low, 1 - 0.35 * ease(4.9, 5.3, y)), 0xf1efe6, Math.min(1, lit))
       },
     ),
   )
-  parts.push(slab(door - 1.055, 1.19, -0.17, 0.82, 1.6, 0.006, 0x3d4341))
-  parts.push(
-    slab(-0.5, 1.19, 0, 0.82, 1.6, 0.006, 0x3d4341)
-      .rotateY(-0.42)
-      .translate(door + 1.555, 0, -0.13),
-  )
+  if (!plain)
+    parts.push(
+      slab(door - 1.055, 1.19, -0.17, 0.82, 1.6, 0.006, 0x3d4341),
+      slab(-0.5, 1.19, 0, 0.82, 1.6, 0.006, 0x3d4341)
+        .rotateY(-0.42)
+        .translate(door + 1.555, 0, -0.13),
+    )
   const g = fuse(...parts)
   g.name = 'glazed dutch door'
   return g
