@@ -317,15 +317,17 @@ function bridge() {
         mid,
         0.5 - 0.53 * (i / 23),
         z,
-        wide - 0.4,
+        b - a,
         0.05,
         long / 24 - 0.012,
         [0xb3a992, 0xaaa08a, 0xbab09a][(i * 5) % 3],
+        0,
+        Math.atan(0.53 / long),
       )
     }
   })
   for (const x of [a + 0.3, mid, b - 0.3]) {
-    beam(x, 0.36, from, x, -0.1, to, 0.16, 0.26, shadow)
+    beam(x, 0.36, from, x, -0.2, to, 0.16, 0.26, shadow)
     box(x, ground, from + long * 0.5, 0.2, 6.35, 0.2, log)
   }
   for (const x of [a + 0.08, b - 0.08]) {
