@@ -245,6 +245,18 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     metalness: 0,
     envMapIntensity: 1.5,
   })
+  // Clear window glass. What stands behind it shows through a faint reflection.
+  const pane = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.05,
+    metalness: 0,
+    envMapIntensity: 1.6,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+  })
   const lattice = new T.MeshStandardMaterial({
     vertexColors: true,
     map: leading(),
@@ -326,5 +338,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
            diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.5*skin),vec3(.085,.105,.13)*(1.+skin),.93*ink);`,
       )
   }
-  return packed({ plaster, stone, wood, weave, tile, metal, glass, lattice, leaf, lawn, mural })
+  return packed({ plaster, stone, wood, weave, tile, metal, glass, lattice, leaf, lawn, mural, pane })
 }

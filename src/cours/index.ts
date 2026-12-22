@@ -10,6 +10,8 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
+import { espritNouveau } from '../outer/espritNouveau.ts'
+import { outerFrames } from '../outer/plan.ts'
 import { weld } from '../geometry/weld.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -70,6 +72,8 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  // The outer grounds, see src/outer.
+  "L'Esprit Nouveau": () => espritNouveau(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -91,7 +95,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow = finish !== 'lattice' && finish !== 'glass' && finish !== 'lawn'
+      mesh.castShadow = finish !== 'lattice' && finish !== 'glass' && finish !== 'lawn' && finish !== 'pane'
       mesh.receiveShadow = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
@@ -104,6 +108,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
+  for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
