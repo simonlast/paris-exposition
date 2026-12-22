@@ -24,7 +24,8 @@ SUN, SKY = np.array(grid['sun'], 'f4'), np.array(grid['sky'], 'f4')
 tris = np.memmap('.test/bounce/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
 albedo = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
 leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
-PASS = np.array([1.1, 1.3, 0.6], 'f4')
+# As in tools/bounce.py: leaves, then leaded glass.
+PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1]], 'f4')
 scene = embreeMesh.open_scene(tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 side = np.cross(sun_dir, [0, 1, 0]).astype('f4')
@@ -91,7 +92,7 @@ def trace(job):
             green = leaf[prim] > 0
             through = green & (rng.random(len(k)) < 0.5)
             paint = np.where(green[:, None], paint * 2, paint)
-            paint = np.where(through[:, None], paint * PASS, paint)
+            paint = np.where(through[:, None], paint * PASS[leaf[prim]], paint)
             m = np.where(through[:, None], -m, m).astype('f4')
             q = (q + 0.012 * m).astype('f4')
             weight = weight[k] * paint
