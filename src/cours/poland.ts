@@ -731,9 +731,9 @@ function hallFloor(f: Form) {
   }
   type Field = { at: [number, number][]; lay: Laying }
   const strips = (colour: number, turn: number): Laying => ({ colour, turn, width: 0.068, length: 0.74 })
-  const pale = 0x807869,
-    mid = 0x5e564a,
-    brown = 0x4d463d,
+  const pale = 0x827864,
+    mid = 0x574d40,
+    brown = 0x473e34,
     dark = 0x252422
   const chequer: Laying = { colour: brown, turn: 45, width: 0.135, length: 0.135, chequer: true }
   // One eighth of the floor, from the x axis to the diagonal.

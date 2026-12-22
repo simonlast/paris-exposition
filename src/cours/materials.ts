@@ -336,7 +336,7 @@ const shades = `
       float held=max(0.,touched)*clamp(.45+1.6*smear,0.,1.);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.60,.49),.8*blond*held);
     }
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.24,.21,.19),grime*clamp(.9+smear,0.,1.));
     timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
     // A summer of shoes on the parquet: grit walked in from the garden lies as a
     // grey film across all blocks alike, thinnest where most feet pass, with
@@ -358,7 +358,7 @@ const shades = `
         float half1=.0007*(1.-4.*c.x*c.x)*step(.68,dice1.w);
         score=max(score,(1.-smoothstep(half1,half1+.0006+px,off))*step(.0001,half1)*(.4+.6*dice1.x));
       }
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.185,.168,.142)*(.8+.6*fine),film*(1.-.55*grime));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.150,.128,.099)*(.8+.6*fine),film*(1.-.95*grime));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.24,.20),.6*score*seen*smoothstep(.22,.5,patch1));
       timberRough=clamp(timberRough+.42*film-.06+.2*score*seen,.2,1.);
       laid=vec3(fract(id*53.)-.5,0.,0.)*.012+vec3(0.,0.,fract(id*97.)-.5)*.022;
