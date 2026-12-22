@@ -4887,7 +4887,7 @@
  "A45677": {
   "owner": "Cours-la-Reine",
   "matters": 4,
-  "next": "",
+  "next": "The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs",
   "simon": [
    {
     "release": "release-8",
@@ -4905,6 +4905,68 @@
      "Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show."
     ],
     "holds": "Camera, proportions, the stepped crown, the lettering and the pleated front match closely."
+   },
+   {
+    "release": "release-26",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs",
+     "The scalloped tiers over the name are flat beige sheets with printed triangles, without the row of pale points below; a dark red slab shows behind them at the left",
+     "The windows are blank grey-green; the photograph has dark glass, gathered curtains and bold white zigzags across the lower panes, and glazed door leaves with framed notices",
+     "The doorway looks through to an orange awning; in the photograph it is dark, with the pale statue of the court above the urn. The statue is missing",
+     "The pool is a pale blue-grey sheet; the photograph's is dark olive and still, with its inner wall showing and the front mirrored",
+     "The paving has a bold grid of black joints; the photograph's is one pale quiet surface",
+     "The urn has a wide lid and tube-like strips; the photograph's has a narrow neck and small stepped top"
+    ],
+    "holds": "The whole pavilion, pool and garden stand where the photograph has them, spire included",
+    "close": [
+     {
+      "name": "01 spire",
+      "real": false,
+      "true": false,
+      "worst": "card panels"
+     },
+     {
+      "name": "02 name and cornice",
+      "real": false,
+      "true": false,
+      "worst": "flat sheets"
+     },
+     {
+      "name": "03 doors and windows",
+      "real": false,
+      "true": false,
+      "worst": "blank panes"
+     },
+     {
+      "name": "04 head and urn",
+      "real": false,
+      "true": false,
+      "worst": "statue missing"
+     },
+     {
+      "name": "05 basin",
+      "real": false,
+      "true": false,
+      "worst": "blank water"
+     },
+     {
+      "name": "06 shrubs and trees",
+      "real": false,
+      "true": false,
+      "worst": "leaves all alike"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -9482,6 +9544,30 @@
      "Plinth marble is pixelated blotches"
     ],
     "holds": "Without walking views. Won against its earlier light version: crown, doorway, mat and closed plinth."
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The subject is missing: Henryk Kuna's marble woman. Only the dark block stands there, since release 25 took the stand-in away; the new statue waits on the statues branch",
+     "The side gallery has a blank wall where the photograph has a dark panel with pale scrolling plants",
+     "The marble of the block is pixelated with ruler-sharp edges and the pale slab on top is missing",
+     "The gilt pockets of the crown are saw-toothed, with dark slits under it; the scales are smooth",
+     "The eagle has stepped edges, a thick beak and strong gold; the photograph has crisp shallow carving",
+     "The doorway shows coloured panels and a chair; the photograph's is near black, over one low sill and a flat slab"
+    ],
+    "holds": "The dark trees are nearer the photograph, the walls no longer band in the sun and the interior is deeper and warmer"
    }
   ],
   "pictures": [
