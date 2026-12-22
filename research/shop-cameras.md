@@ -14,6 +14,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | CNAM-XI-30    | René Herbst              |     10 |                            1.9 | Refitted with plate 37 on the rebuilt porch. The old error no longer applies |
 | CNAM-Jourdain | Francis Jourdain         |     20 |                            0.1 | 2.1 pixels at 1,145 wide, on the rebuilt front                               |
 | MAD-Pleyel    | Pleyel, avenue           |     29 |                            0.1 | 2.2 pixels at 2,000 wide, camera in `tools/studies.mjs`                      |
+| Collas-Becker | Becker fils, avenue      |      4 |                            0.5 | Checked against A47154: pane corners within 14 of 2,560 px                   |
 | CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                                          |
 | 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                                          |
 

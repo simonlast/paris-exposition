@@ -15,6 +15,7 @@
 
 - Taking the reversed BECKER for a window behind the second figure. Its lines cross her cape, so it is a reflection. It is now a framed sign on the wall of the entrance.
 - Taking the three dark finials at her neck for a brooch. They are the reflection of a lamp of the bridge.
+- Growing her shoes out of the foot. They stayed lumpy, so both figures now wear shoes from the shared last in `tools/storefront/shoes.mjs`.
 - A sash with full folds up to its ends. The folds came through the robe as spikes.
 
 ## Inferred
@@ -24,6 +25,5 @@
 
 ## Open
 
-- The shoes are simpler than the silver ones in the print.
 - Glass on the bridge cannot mirror the sign beside it, so that reflection is missing.
 - Her cape reaches about 10 cm farther to the right than in A47154.

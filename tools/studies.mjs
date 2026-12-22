@@ -186,6 +186,7 @@ export const studyMeasurements = [[pleyel.id, 'window', 2000, 3050, 110, 1420, 1
 // Conservatively keep this as a study until the surrounding avenue is fitted.
 export const studies = [mayQuay, eastQuay, belgianAvenue]
 for (const crop of eastCrops) studyMeasurements.push([...crop, 1])
+studyMeasurements.push([beckerFils.id, 'shop', 1134, 1532, 0, 0, 1134, 1532, 2])
 studyMeasurements.push([tetard.id, 'shop', 2000, 1491, 0, 0, 2000, 1491, 1])
 studyMeasurements.push([herbst.id, 'shop', 665, 814, 0, 0, 665, 814, 2])
 studyMeasurements.push([mayQuay.id, 'italy', 2560, 1899, 1100, 454, 600, 380, 2])
