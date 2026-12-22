@@ -139,6 +139,7 @@ layout 2 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beau
 6. The metal screen is thick pale stone-like curls with grey fill; the plate has fine light ribs over near-black openings
 7. The brick hall is far too pale and crisp; the plate shows a warm brown mass
 8. The mast has rows of small pennants where the plate shows one long furled flag; the flag before the brick hall is missing
+9. Against the version live last night (36675529) the same picture won on both accuracy and beauty: straight stepped tops, readable door reliefs, columns and garlanded urns on the palace, warmer sun.
 
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 

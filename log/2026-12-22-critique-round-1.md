@@ -76,72 +76,78 @@ Six branches, each against the release that it was built on:
 
 Release 13 against release 12, and branches against the release that they were built on:
 
-| Photograph                           | Version                  | Accuracy | Beauty | Outcome                                                                           |
-| ------------------------------------ | ------------------------ | -------- | ------ | --------------------------------------------------------------------------------- |
-| A47122S, Cour des Métiers            | release 13               | new      | new    | kept, 3 to 2.5; the vase and the lawns did it                                     |
-| A45415, wine tower and its mural     | release 13               | new      | tie    | kept, still 3; the painting is right, the posts and relief are not                |
-| A45560S, Studium Louvre              | release 13               | new      | new    | kept, 3 to 2.5, mostly by the refitted camera                                     |
-| A46154, Le Poète                     | release 13               | new      | new    | kept, still 3; only the painting changed                                          |
-| A47967S, Gant front                  | signs 6f27a36d           | new      | new    | kept, 3 to 2.5                                                                    |
-| A47967S, Gant window figures         | signs 20c00f79           | new      | new    | kept, 2.5; it answers the same critique, so no new round                          |
-| A47096S, Gant across to Pomone       | signs 6f27a36d           | new      | new    | kept, 3 to 2.5                                                                    |
-| A47058S, Collectionneur garden front | south esplanade a6d53305 | new      | new    | kept, 2.5, second round                                                           |
-| A47963, Diamond pavilion             | south esplanade a6d53305 | new      | new    | kept, 2.5 to 2, second round                                                      |
-| 696, gate from above                 | main gate 14d29def       | new      | new    | kept, 3 to 2.5, with its lawns back                                               |
-| A47095 and A47206S, La Maîtrise      | arcade 461bb9da          | new      | new    | kept, 3 to 2 each; judged by a fresh agent of its own thread, small changes since |
-| A45415, wine tower and its mural     | murals 054c11a4          | new      | tie    | kept, still 3; the blue and the dark moulding of the plate                        |
-| A46154, Le Poète                     | murals 054c11a4          | new      | new    | kept, still 3; the moulding decided it                                            |
-| CNAM-XI-15, Le Batik Français        | bridge shops bbc8f7da    | new      | new    | kept, 3.5 to 2, closer in all 11 pictures                                         |
-| A47136S, Belgium                     | Cours-la-Reine 845bec74  | new      | new    | kept, 3.5 to 2.5, second round; figures, side frieze and stone still fail         |
-| A45678S, Polish court                | release 14               | new      | new    | kept, 3.5 to 3                                                                    |
-| A45492, avenue to the Invalides      | release 14               | tie      | tie    | not kept, 3                                                                       |
-| CNAM-III-5, outer gate               | release 14               | old      | old    | lost: milky haze and bleached stone                                               |
-| A46147S, Sweden                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
-| A45418, houseboat and La Tamise      | release 14               | old      | new    | not kept, 2.5; the light bleaches the tent roof                                   |
-| A47222, Mulhouse                     | south esplanade 1b87531d | new      | new    | kept, 3.5 to 2.5; the front, fountain and beds are rebuilt from the plate         |
-| A45514, pergola garden               | south esplanade 1b87531d | new      | new    | kept, 2.5                                                                         |
-| A47175S, Dutch entrance              | galleries ac947cf5       | new      | new    | kept, 3 to 2.5; clay reliefs fail                                                 |
-| A46154, Le Poète                     | galleries ac947cf5       | new      | new    | kept, 3 to 2.5; black edges until the sky light is baked again                    |
-| A45489, wine tower and pergola       | galleries ac947cf5       | new      | new    | kept, 2.5 to 2                                                                    |
-| A45590, Place Clichy                 | release 15               | new      | new    | kept, 3 to 2.5; the archer fails                                                  |
-| A46137S, main gate                   | release 15               | old      | tie    | not kept: the front tree hides the chariot and the lamp moved                     |
-| A47967S, Gant windows                | signs bc19a233           | old      | new    | not kept as a whole; the glove display itself won                                 |
-| A47096S, Gant garden                 | signs bc19a233           | old      | old    | not kept, compared with 6f27a36d; the rougher lawn decided it                     |
-| A45568S, garden fence                | release 15               | new      | new    | kept; fence and rosettes got worse                                                |
-| A45678S, Polish court                | light 50c9c7c8           | new      | new    | kept; a new warm and blue seam on the side gallery                                |
-| CNAM-III-5, main gate                | light 50c9c7c8           | new      | new    | kept, narrowly                                                                    |
-| A45492, Nymphéas basin               | light 50c9c7c8           | new      | new    | kept                                                                              |
-| A46147S, Sweden                      | light 50c9c7c8           | new      | new    | kept, narrowly; brown stains on the gravel                                        |
-| CNAM-XI-30, René Herbst              | shops b5f40955           | new      | new    | kept, 3.5 to 2.5                                                                  |
-| A47963, Diamond pavilion             | esplanade 3eb74533       | new      | new    | kept, 2.5 to 2, against the live site                                             |
-| A45420S, blue barge                  | murals e591b53d          | new      | new    | kept, 3 to 2.5; timber got block joints, since corrected                          |
-| A45557S, French gallery              | esplanade 3eb74533       | new      | new    | kept, 3 to 2.5; only the chairs changed                                           |
-| A47222, Mulhouse                     | esplanade 3eb74533       | new      | new    | kept, 3.5 to 2.5, against the live site                                           |
-| A46722S, child on the ball           | esplanade 3eb74533       | new      | new    | kept, 3.5 to 2.5, all twenty pictures                                             |
-| A47099, arcade                       | arcade 00b22229          | new      | old    | not kept; closer in every picture, but the sky turned blank white                 |
-| A47095, La Maîtrise                  | release 16               | new      | new    | kept, 3 to 2.5                                                                    |
-| A47136S, Belgium                     | release 16               | new      | new    | kept, 3.5 to 2.5                                                                  |
-| A47154, small arch                   | murals 9c8e5d48          | new      | new    | kept, 3 to 2.5                                                                    |
-| A47963, Diamond pavilion             | esplanade 187d5192       | new      | new    | kept, 2.5                                                                         |
-| A45514, pergola garden               | esplanade 187d5192       | new      | new    | kept, 3 to 2, all seventeen pictures                                              |
-| A47222, Mulhouse                     | esplanade 187d5192       | split    | split  | not kept; paper geraniums, brown beams, broken basin water                        |
-| A47099, arcade                       | arcade 2f6ea0bc          | new      | new    | kept, 3 to 2.5, all thirteen pictures                                             |
-| A46137S, main gate                   | italy 67cd3e64           | new      | new    | kept, 3 to 2.5                                                                    |
-| A45489, Dutch side                   | galleries 3ddb1796       | new      | new    | kept, 2.5 to 2                                                                    |
-| A47910, Italy's hall                 | italy 32576e07           | new      | new    | kept, 3 to 2.5                                                                    |
-| A45557S, French gallery              | galleries 3ddb1796       | new      | new    | kept, 3 to 2.5                                                                    |
-| A45530, bridge ceiling               | murals 9c8e5d48          | new      | new    | kept, 3 to 2.5; one shop lost its sign                                            |
-| CNAM-XI-15, Le Batik Français        | shops 017f1e60           | new      | new    | kept, 3.5 to 2, all eleven pictures                                               |
-| A45578S, avenue by Mulhouse          | galleries 3ddb1796       | new      | new    | kept, 3 to 2.5                                                                    |
-| A45415, wine tower court             | murals 699bf567          | new      | new    | kept, 3.5 to 2.5                                                                  |
-| A47222, Mulhouse                     | esplanade 222f080c       | new      | new    | kept, 3 to 2                                                                      |
-| A45514, pergola garden               | esplanade 222f080c       | old      | old    | not kept; tiny flowers in the front pot, lamp in the gap                          |
-| A47099, arcade                       | arcade 3abe1dfa          | new      | new    | kept, 2.5                                                                         |
-| A47963, Diamond pavilion             | esplanade 222f080c       | new      | new    | kept, 2.5 to 2                                                                    |
-| A47967S, Gant pavilion               | Gant 27ba17b3            | new      | new    | kept, 3 to 2                                                                      |
-| A47095, La Maîtrise                  | arcade fe4ca615          | new      | new    | kept, 3 to 2.5, all seventeen pictures                                            |
-| CNAM-XI-30, René Herbst              | shops a7a1c92f           | new      | new    | kept, 2.5; the fascia is now too dark                                             |
-| CNAM-XI-15, Le Batik Français        | shops a7a1c92f           | tie      | tie    | no visible change from 017f1e60                                                   |
+| Photograph                           | Version                     | Accuracy | Beauty | Outcome                                                                           |
+| ------------------------------------ | --------------------------- | -------- | ------ | --------------------------------------------------------------------------------- |
+| A47122S, Cour des Métiers            | release 13                  | new      | new    | kept, 3 to 2.5; the vase and the lawns did it                                     |
+| A45415, wine tower and its mural     | release 13                  | new      | tie    | kept, still 3; the painting is right, the posts and relief are not                |
+| A45560S, Studium Louvre              | release 13                  | new      | new    | kept, 3 to 2.5, mostly by the refitted camera                                     |
+| A46154, Le Poète                     | release 13                  | new      | new    | kept, still 3; only the painting changed                                          |
+| A47967S, Gant front                  | signs 6f27a36d              | new      | new    | kept, 3 to 2.5                                                                    |
+| A47967S, Gant window figures         | signs 20c00f79              | new      | new    | kept, 2.5; it answers the same critique, so no new round                          |
+| A47096S, Gant across to Pomone       | signs 6f27a36d              | new      | new    | kept, 3 to 2.5                                                                    |
+| A47058S, Collectionneur garden front | south esplanade a6d53305    | new      | new    | kept, 2.5, second round                                                           |
+| A47963, Diamond pavilion             | south esplanade a6d53305    | new      | new    | kept, 2.5 to 2, second round                                                      |
+| 696, gate from above                 | main gate 14d29def          | new      | new    | kept, 3 to 2.5, with its lawns back                                               |
+| A47095 and A47206S, La Maîtrise      | arcade 461bb9da             | new      | new    | kept, 3 to 2 each; judged by a fresh agent of its own thread, small changes since |
+| A45415, wine tower and its mural     | murals 054c11a4             | new      | tie    | kept, still 3; the blue and the dark moulding of the plate                        |
+| A46154, Le Poète                     | murals 054c11a4             | new      | new    | kept, still 3; the moulding decided it                                            |
+| CNAM-XI-15, Le Batik Français        | bridge shops bbc8f7da       | new      | new    | kept, 3.5 to 2, closer in all 11 pictures                                         |
+| A47136S, Belgium                     | Cours-la-Reine 845bec74     | new      | new    | kept, 3.5 to 2.5, second round; figures, side frieze and stone still fail         |
+| A45678S, Polish court                | release 14                  | new      | new    | kept, 3.5 to 3                                                                    |
+| A45492, avenue to the Invalides      | release 14                  | tie      | tie    | not kept, 3                                                                       |
+| CNAM-III-5, outer gate               | release 14                  | old      | old    | lost: milky haze and bleached stone                                               |
+| A46147S, Sweden                      | release 14                  | old      | old    | lost: green cast on white walls                                                   |
+| A45418, houseboat and La Tamise      | release 14                  | old      | new    | not kept, 2.5; the light bleaches the tent roof                                   |
+| A47222, Mulhouse                     | south esplanade 1b87531d    | new      | new    | kept, 3.5 to 2.5; the front, fountain and beds are rebuilt from the plate         |
+| A45514, pergola garden               | south esplanade 1b87531d    | new      | new    | kept, 2.5                                                                         |
+| A47175S, Dutch entrance              | galleries ac947cf5          | new      | new    | kept, 3 to 2.5; clay reliefs fail                                                 |
+| A46154, Le Poète                     | galleries ac947cf5          | new      | new    | kept, 3 to 2.5; black edges until the sky light is baked again                    |
+| A45489, wine tower and pergola       | galleries ac947cf5          | new      | new    | kept, 2.5 to 2                                                                    |
+| A45590, Place Clichy                 | release 15                  | new      | new    | kept, 3 to 2.5; the archer fails                                                  |
+| A46137S, main gate                   | release 15                  | old      | tie    | not kept: the front tree hides the chariot and the lamp moved                     |
+| A47967S, Gant windows                | signs bc19a233              | old      | new    | not kept as a whole; the glove display itself won                                 |
+| A47096S, Gant garden                 | signs bc19a233              | old      | old    | not kept, compared with 6f27a36d; the rougher lawn decided it                     |
+| A45568S, garden fence                | release 15                  | new      | new    | kept; fence and rosettes got worse                                                |
+| A45678S, Polish court                | light 50c9c7c8              | new      | new    | kept; a new warm and blue seam on the side gallery                                |
+| CNAM-III-5, main gate                | light 50c9c7c8              | new      | new    | kept, narrowly                                                                    |
+| A45492, Nymphéas basin               | light 50c9c7c8              | new      | new    | kept                                                                              |
+| A46147S, Sweden                      | light 50c9c7c8              | new      | new    | kept, narrowly; brown stains on the gravel                                        |
+| CNAM-XI-30, René Herbst              | shops b5f40955              | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47963, Diamond pavilion             | esplanade 3eb74533          | new      | new    | kept, 2.5 to 2, against the live site                                             |
+| A45420S, blue barge                  | murals e591b53d             | new      | new    | kept, 3 to 2.5; timber got block joints, since corrected                          |
+| A45557S, French gallery              | esplanade 3eb74533          | new      | new    | kept, 3 to 2.5; only the chairs changed                                           |
+| A47222, Mulhouse                     | esplanade 3eb74533          | new      | new    | kept, 3.5 to 2.5, against the live site                                           |
+| A46722S, child on the ball           | esplanade 3eb74533          | new      | new    | kept, 3.5 to 2.5, all twenty pictures                                             |
+| A47099, arcade                       | arcade 00b22229             | new      | old    | not kept; closer in every picture, but the sky turned blank white                 |
+| A47095, La Maîtrise                  | release 16                  | new      | new    | kept, 3 to 2.5                                                                    |
+| A47136S, Belgium                     | release 16                  | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47154, small arch                   | murals 9c8e5d48             | new      | new    | kept, 3 to 2.5                                                                    |
+| A47963, Diamond pavilion             | esplanade 187d5192          | new      | new    | kept, 2.5                                                                         |
+| A45514, pergola garden               | esplanade 187d5192          | new      | new    | kept, 3 to 2, all seventeen pictures                                              |
+| A47222, Mulhouse                     | esplanade 187d5192          | split    | split  | not kept; paper geraniums, brown beams, broken basin water                        |
+| A47099, arcade                       | arcade 2f6ea0bc             | new      | new    | kept, 3 to 2.5, all thirteen pictures                                             |
+| A46137S, main gate                   | italy 67cd3e64              | new      | new    | kept, 3 to 2.5                                                                    |
+| A45489, Dutch side                   | galleries 3ddb1796          | new      | new    | kept, 2.5 to 2                                                                    |
+| A47910, Italy's hall                 | italy 32576e07              | new      | new    | kept, 3 to 2.5                                                                    |
+| A45557S, French gallery              | galleries 3ddb1796          | new      | new    | kept, 3 to 2.5                                                                    |
+| A45530, bridge ceiling               | murals 9c8e5d48             | new      | new    | kept, 3 to 2.5; one shop lost its sign                                            |
+| CNAM-XI-15, Le Batik Français        | shops 017f1e60              | new      | new    | kept, 3.5 to 2, all eleven pictures                                               |
+| A45578S, avenue by Mulhouse          | galleries 3ddb1796          | new      | new    | kept, 3 to 2.5                                                                    |
+| A45415, wine tower court             | murals 699bf567             | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47222, Mulhouse                     | esplanade 222f080c          | new      | new    | kept, 3 to 2                                                                      |
+| A45514, pergola garden               | esplanade 222f080c          | old      | old    | not kept; tiny flowers in the front pot, lamp in the gap                          |
+| A47099, arcade                       | arcade 3abe1dfa             | new      | new    | kept, 2.5                                                                         |
+| A47963, Diamond pavilion             | esplanade 222f080c          | new      | new    | kept, 2.5 to 2                                                                    |
+| A47967S, Gant pavilion               | Gant 27ba17b3               | new      | new    | kept, 3 to 2                                                                      |
+| A47095, La Maîtrise                  | arcade fe4ca615             | new      | new    | kept, 3 to 2.5, all seventeen pictures                                            |
+| CNAM-XI-30, René Herbst              | shops a7a1c92f              | new      | new    | kept, 2.5; the fascia is now too dark                                             |
+| CNAM-XI-15, Le Batik Français        | shops a7a1c92f              | tie      | tie    | no visible change from 017f1e60                                                   |
+| A45514                               | south esplanade d86aabce    | new      | new    | kept over 187d5192, 2.5                                                           |
+| A47910, bridge arch                  | murals 82b00a71             | new      | new    | kept, 3 to 2.5                                                                    |
+| A46137S, main gate                   | release 19                  | old      | old    | lost to italy 67cd3e64: the rebuilt palace horses and urns                        |
+| A46137S, main gate                   | release 19 against 36675529 | new      | new    | better than the version live last night, 2.5                                      |
+| A47963, Diamond pavilion             | release 19 (55b7568b)       | new      | new    | kept, 2.5                                                                         |
+| A45489, Dutch side                   | galleries b2470b97          | new      | new    | kept, 2.5                                                                         |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
