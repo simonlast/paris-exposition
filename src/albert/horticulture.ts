@@ -459,14 +459,7 @@ export function horticulture() {
     const lean = () => 0.05 * (f.random() - 0.5)
     f.tube([[x, y0, z], [x + lean(), y0 + 0.45 * (y1 - y0), z + lean()], [x, y1, z]], (t) => r * (1.15 - 0.3 * t), 7)
   }
-  // The kerb of the pavement on the two side streets, from the plan.
-  for (const e of both) {
-    const x0 = e < 0 ? -2.75 : long + 2.75
-    for (let z = -13.4; z < half + 1; z += 1.03) {
-      f.use('stone', 0xa7a196, f.vary(0.1))
-      f.box(x0, -0.05, z + 0.5, 0.17, 0.085 + 0.006 * f.random(), 1.015, 0.012)
-    }
-  }
+  // The kerbs of the two side streets are in kerbs.ts.
   notices(f)
   // Narrow boards close the corners.
   f.use('plaster', ochre, 0.9)
