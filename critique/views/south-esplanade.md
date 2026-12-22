@@ -1756,6 +1756,19 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 4. In both: pillars look like kneaded clay, with no chips, stains or joints
 5. In both: pots by the steps carry bold zigzags where the plate's are plain; the front cypress is too broad; the thin tangled bare stems round the pillars and the small white notice are missing
 
+**d86aabce, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. Pillars carry soft, evenly spaced grooves as courses; the plate shows long, mostly unbroken shafts with a joint only near the foot. Keep the stains, drop the regular grid
+2. The near cypress is a fat smooth cone where the plate has a narrow, ragged, leaning one; at its width it hides the low wall, the pot on its pier and the chairs
+3. The near pot's petunias are flat paper cut-outs and too many; the tall flower spike at its right is missing
+4. The steps are more and narrower than the plate's two short steps and broad landing, blank and ruler sharp
+5. Black rods splay at the pillar feet and climbers are tidy garlands; the plate has thin bare curving stems spread loosely over the faces
+6. The pool neck is two upright faceted blocks where the plate has a low curved shoulder with a wispy shrub over it
+7. The pots by the steps have a painted red zigzag the plate does not show; the fountain wall is a rounded lump without its stepped square form
+8. Foreground daisies are too many, too large and too alike on straight stems; beams are red-brown and smooth where the plate is grey and weathered
+
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
 
 ## A47122S
