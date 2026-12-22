@@ -7,10 +7,11 @@ import {
   fountain,
   frontPlot,
   gardenEnds,
-  inFrontPlot,
+  inFrontShrubs,
   lawnEdge,
   lawnPlot,
   maitriseAt,
+  pointLawn,
   roseBeds,
   terrace,
   terraceEdge,
@@ -306,10 +307,15 @@ function bank() {
 const ledge = 0.6
 function swell(rise: (x: number) => number, span: number) {
   const n = 14
-  return sheet(n, 2, (u, v) => {
-    const x = (run - ledge) * u
-    return [x, rise(head - run + x) - 0.025, span * (1 - v)]
-  }, 0xffffff)
+  return sheet(
+    n,
+    2,
+    (u, v) => {
+      const x = (run - ledge) * u
+      return [x, rise(head - run + x) - 0.025, span * (1 - v)]
+    },
+    0xffffff,
+  )
 }
 // A45572S shows a low exposed curb. Roll the first 1.7 m of
 // turf down to it while preserving the steeper return beside the stair.
@@ -426,12 +432,18 @@ function planting() {
     if (heavy) {
       relief('maitrise-swell', () => swell(rise, span), head - run, 0, z, 1, 1, 1, grass)
       box(head - ledge / 2, 0, z + span / 2, ledge, height, span, 0xe6e1d6)
-      thicket('bloodleaf', [back - 0.2, z + 0.18], [back - 0.2, z + span - 0.2], Math.ceil(span / 0.09), {
-        y: rise(back - 0.2) - 0.02,
-        size: 0.62,
-        depth: 0.34,
-        uneven: 0.35,
-      })
+      thicket(
+        'bloodleaf',
+        [back - 0.2, z + 0.18],
+        [back - 0.2, z + span - 0.2],
+        Math.ceil(span / 0.09),
+        {
+          y: rise(back - 0.2) - 0.02,
+          size: 0.62,
+          depth: 0.34,
+          uneven: 0.35,
+        },
+      )
     } else relief('maitrise-turf', bank, head - run, 0, z, run, 0.785, span, grass)
     turfed(
       [
@@ -453,7 +465,15 @@ function planting() {
     for (let i = 0; i + 1 < cuts.length; i++) {
       const long = (cuts[i + 1] - cuts[i]) * span
       const nudge = 0.006 * Math.sin(i * 4.3)
-      box(head - run - 0.15 + nudge, 0, z + cuts[i] * span + long / 2, 0.3, 0.3 + nudge / 2, long - 0.014, [0xbdb8ac, 0xb2aea4, 0xd6d1c4, 0xb8b2a6, 0xada9a0, 0xc4bfb3][i])
+      box(
+        head - run - 0.15 + nudge,
+        0,
+        z + cuts[i] * span + long / 2,
+        0.3,
+        0.3 + nudge / 2,
+        long - 0.014,
+        [0xbdb8ac, 0xb2aea4, 0xd6d1c4, 0xb8b2a6, 0xada9a0, 0xc4bfb3][i],
+      )
     }
   }
   function level(x: number) {
@@ -662,24 +682,17 @@ function shrubbery() {
   roses()
   figureGround()
 
-  const { x, z, w, d } = frontPlot
-  const line = Array.from({ length: 40 }, (_, i): [number, number] => {
-    const a = (i * Math.PI) / 20,
-      c = Math.cos(a),
-      s = Math.sin(a)
-    const q = (Math.abs(c) ** 3 + Math.abs(s) ** 3) ** (-1 / 3)
-    return [x + (w / 2) * c * q, z + (d / 2) * s * q]
-  })
-  apron('maitrise-front-plot', line, 0.025)
+  apron('maitrise-front-plot', trimmed(frontPlot, 0), 0.025)
+  apron('maitrise-point-lawn', trimmed(pointLawn, 0), 0.025)
   const plants: Seedling[] = []
   let k = 0
-  for (let px = x - w / 2; px < x + w / 2; px += 0.46)
-    for (let pz = z - d / 2; pz < z + d / 2; pz += 0.46) {
+  for (let px = 26.8; px < 35.9; px += 0.46)
+    for (let pz = 239.7; pz < 247.1; pz += 0.46) {
       k++
       const jx = px + 0.24 * Math.sin(k * 12.9),
         jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
-      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 2.35) continue
-      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 2.9
+      if (!inFrontShrubs(jx, jz)) continue
+      const near = inFrontShrubs(jx, jz, -0.55)
       const h = (near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
       plants.push({
         x: jx,
