@@ -10,7 +10,10 @@
   - Flat turf showed because it was smooth, and lighter than the blades in shade. It now has short shoots of its own (`shoots`), sees less sky than the blades, and takes their average colour far away.
 - `src/meadow.ts` carries blades along with the visitor in the gardens of the two palaces. The city's ground picture says where grass grows, and the tufts give it a ragged edge.
 - The old flat `lawn` finish of the Cours-la-Reine is gone. Sweden, Czechoslovakia, L'Esprit Nouveau and the Halte-relais use the shared grass.
-- Two blind critics, shown pictures only: most garden views went from 3 or 4 to 5 or 6 out of 10, and neither found a repeating pattern. The second still gave the shaded lawns 1 or 2. Those were reworked afterwards and have not been judged again.
+- Six blind critics, shown pictures only. The gardens went from 3 or 4 to between 4 and 6 out of 10, the forecourt lawn from 2 to 4, and the lawns under the palace trees from 0 to 2 or 3. None found a repeating pattern. Each still names ground between the blades first.
+- Inside the site the bounced light replaces the ambient light of every material, so shade worked out in `lights_fragment_end` is thrown away. Blades of grass now apply theirs after `aomap_fragment`. The other plants in `src/bedding.ts` still lose theirs.
+- To match turf and blades, render once with and once without blades and compare the two in linear light. By eye it never settled.
+- The plates show greyer grass than ours: blue at 0.8 to 0.9 of green (A47096S, A45691). `muted` goes part of the way.
 - `npm run test:flicker` now walks towards a lawn. Between 9.5 and 9 m the change from frame to frame rose by 10% before and 1.5% now.
 - `fringe` runs longer blades along any outline, right up to the stone. `turfed` calls it.
 - Tiles must tilt with the slope. Flat tiles sank into it and left dark bands across A45593S.

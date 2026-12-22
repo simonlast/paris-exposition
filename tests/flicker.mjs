@@ -1,14 +1,25 @@
-// node tests/flicker.mjs [folder] • does the picture hold still on the way up,
-// and on a walk towards a lawn? ONLY=walk draws the walk alone.
-// Draws three frames a hair apart at each height. A steady scene changes evenly
-// from one to the next. Surfaces that fight for the same depth, or parts that
-// switch, change and change back, which shows as a large second difference.
+// node tests/flicker.mjs [spot ...] [--photos] [--root=folder] • does the picture hold still?
+//
+// Spots are in tests/flickerSpots.mjs. Any comparison photograph is one too, by
+// its number, and --photos takes them all. Pictures go to .test/flicker, with
+// every restless pixel in red. Fails when a spot is more restless than its limit.
+//
+// Shimmer: a few frames a hair apart. A steady scene changes evenly from one to
+// the next. Surfaces that fight for the same depth, and shiny or thin detail
+// smaller than a pixel, change and change back: a large second difference.
+// Popping: a slow walk between the stops. The change from frame to frame is
+// steady for each part of the picture, unless something is switched.
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { climbs, limits, walks } from './flickerSpots.mjs'
 
-const root = process.argv[2] ?? process.cwd()
+const args = process.argv.slice(2)
+const root = args.find((a) => a.startsWith('--root='))?.slice(7) ?? process.cwd()
+// A name alone takes all its stops, and name@15 only the one at 15 m.
+const asked = args.filter((a) => !a.startsWith('--')).map((a) => a.split('@'))
+const names = asked.map(([name]) => name)
 const out = process.env.QA_DIR || '.test/flicker'
 mkdirSync(out, { recursive: true })
 const server = await createServer({
@@ -29,102 +40,182 @@ try {
     }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'flicker.html')
-  await page.evaluate(async () => {
+  const photos = await page.evaluate(async () => {
     const { world } = await import('/src/world.ts')
-    const { climb, tilt } = await import('/src/flight.ts')
+    const { tilt } = await import('/src/flight.ts')
+    const { comparisonViews, walkingAxis } = await import('/src/matches.ts')
     const canvas = document.getElementById('view')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')
     const grab = (v) => {
       draw(v, 0)
-      const w = canvas.width,
-        h = canvas.height,
-        data = new Uint8Array(4 * w * h),
+      const { width: w, height: h } = canvas
+      const data = new Uint8Array(4 * w * h),
         grey = new Float32Array(w * h)
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data)
       for (let i = 0; i < grey.length; i++)
         grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
       return grey
     }
-    window.rise = (start, y, step) =>
-      probe([y - step, y, y + step].map((h) => ({ ...start, y: h, pitch: tilt(h) })))
-    // Eyes on one spot of the lawn, walking straight at it.
-    window.walk = ({ from, to }, away, step) => {
-      const [x, z] = [from[0] - to[0], from[1] - to[1]].map((d, _, all) => d / Math.hypot(...all))
-      const pitch = (-Math.atan2(1.37, away) * 180) / Math.PI
-      const yaw = (Math.atan2(-x, z) * 180) / Math.PI
-      return probe(
-        [away - step, away, away + step].map((d) => ({
-          x: to[0] + x * d,
-          z: to[1] + z * d,
-          y: 1.62,
-          yaw,
-          pitch,
-        })),
+    const views = {
+      climb: (s, y) => ({ x: s.x, z: s.z, yaw: s.yaw, y, pitch: tilt(y) }),
+      // At a distance from the subject, on the line towards it.
+      walk(s, away) {
+        const dx = s.to[0] - s.from[0],
+          dz = s.to[1] - s.from[1],
+          l = Math.hypot(dx, dz)
+        const y = s.y ?? 1.62
+        return {
+          x: s.to[0] - (dx / l) * away,
+          z: s.to[1] - (dz / l) * away,
+          y,
+          yaw: (Math.atan2(dx, -dz) * 180) / Math.PI,
+          pitch: s.up === undefined ? 0 : (Math.atan2(s.up - y, Math.max(away, 6)) * 180) / Math.PI,
+        }
+      },
+    }
+    const block = 30
+    const paint = (grey, red) => {
+      const { width: w, height: h } = canvas
+      const plain = document.createElement('canvas')
+      plain.width = w
+      plain.height = h
+      const picture = new ImageData(w, h)
+      for (let i = 0; i < grey.length; i++) {
+        const k = 4 * ((h - 1 - Math.floor(i / w)) * w + (i % w))
+        picture.data.fill(grey[i] * 0.6, k, k + 3)
+        picture.data[k + 3] = 255
+        if (red(i)) picture.data[k] = 255
+      }
+      plain.getContext('2d').putImageData(picture, 0, 0)
+      return plain.toDataURL('image/png')
+    }
+    const cell = (i) => {
+      const w = canvas.width
+      return Math.floor(Math.floor(i / w) / block) * Math.ceil(w / block) + Math.floor((i % w) / block)
+    }
+    window.shimmer = (kind, spot, at, step) => {
+      // The first frames settle shadows, levels of detail and the blend with the
+      // frames before.
+      for (let k = -9; k < -1; k++) draw(views[kind](spot, at + k * step), 0)
+      const [a, b, c] = [-1, 0, 1].map((k) => grab(views[kind](spot, at + k * step)))
+      const restless = new Uint8Array(a.length),
+        cells = []
+      let jumps = 0
+      for (let i = 0; i < a.length; i++)
+        if (Math.abs(a[i] - 2 * b[i] + c[i]) > 40) {
+          restless[i] = 1
+          jumps++
+          cells[cell(i)] = (cells[cell(i)] ?? 0) + 1
+        }
+      return {
+        jumps: (100 * jumps) / a.length,
+        // The worst patch, or a flickering window is lost in a calm view.
+        patch: (100 * Math.max(0, ...cells.filter(Boolean))) / (block * block),
+        picture: paint(b, (i) => restless[i]),
+      }
+    }
+    window.pops = (spot, far, near, stride) => {
+      const found = []
+      let last, before, held, was
+      grab(views.walk(spot, far))
+      for (let away = far; away >= near; away -= stride) {
+        const now = grab(views.walk(spot, away))
+        if (last) {
+          const change = []
+          for (let i = 0; i < now.length; i++) {
+            const k = cell(i)
+            change[k] = (change[k] ?? 0) + Math.abs(now[i] - last[i]) / (block * block)
+          }
+          // Held for one frame, so that both neighbours are known.
+          if (before && held)
+            held.forEach((d, k) => {
+              const usual = Math.max(before[k], change[k])
+              if (d > 5 && d > 2.2 * usual + 2)
+                found.push({ away: +was.toFixed(2), cell: k, by: d - usual })
+            })
+          before = held
+          held = change
+          was = away
+        }
+        last = now
+      }
+      found.sort((a, b) => b.by - a.by)
+      return {
+        found,
+        worst: found[0]?.by ?? 0,
+        picture: paint(last, (i) => found.some((f) => f.cell === cell(i))),
+      }
+    }
+    return comparisonViews
+      .filter((m) => !m.flight)
+      .map((m) => {
+        const { yaw, pitch } = walkingAxis(m)
+        const a = (yaw * Math.PI) / 180
+        return {
+          name: m.id,
+          from: [m.x, m.z],
+          to: [m.x + 10 * Math.sin(a), m.z - 10 * Math.cos(a)],
+          stops: [10],
+          y: m.eye,
+          up: m.eye + 10 * Math.tan((pitch * Math.PI) / 180),
+        }
+      })
+  })
+  const listed = [
+    ...climbs.map((s) => ({ kind: 'climb', ...s })),
+    ...walks.map((s) => ({ kind: 'walk', ...s })),
+    ...photos.map((s) => ({ kind: 'walk', photo: true, ...s })),
+  ]
+  for (const n of names)
+    assert.ok(
+      listed.some((s) => s.name === n),
+      'No spot is called ' + n,
+    )
+  const chosen = listed.filter((s) =>
+    names.length ? names.includes(s.name) : args.includes('--photos') || !s.photo,
+  )
+  const rows = [],
+    over = []
+  const keep = ({ picture, ...row }, file) => {
+    writeFileSync(
+      `${out}/${file.replaceAll(' ', '-')}.png`,
+      Buffer.from(picture.split(',')[1], 'base64'),
+    )
+    rows.push(row)
+    return row
+  }
+  for (const s of chosen) {
+    const only = asked.filter(([name, at]) => name === s.name && at).map(([, at]) => Number(at))
+    for (const at of only.length ? only : (s.heights ?? s.stops)) {
+      // About a tenth of a pixel of movement near the middle of the view.
+      const seen = await page.evaluate(
+        ([kind, s, at, step]) => window.shimmer(kind, s, at, step),
+        [s.kind, s, at, at * 0.0004],
+      )
+      const r = keep({ name: s.name, at, ...seen }, s.name + '-' + at)
+      const limit = s.limit ?? limits[s.kind]
+      if (r.jumps > limit) over.push(`${s.name} at ${at} m: ${r.jumps.toFixed(2)}%, limit ${limit}%`)
+      console.log(
+        s.name,
+        at + ' m',
+        'restless',
+        r.jumps.toFixed(2) + '%',
+        'worst patch',
+        r.patch.toFixed(0) + '%',
       )
     }
-    const probe = (views) => {
-      grab(views[0])
-      const [a, b, c] = views.map(grab)
-      let sum = 0,
-        jumps = 0
-      // The frame, darkened, with every restless pixel in red.
-      const { width: w, height: h } = canvas
-      const picture = new ImageData(w, h)
-      for (let i = 0; i < a.length; i++) {
-        const d = Math.abs(a[i] - 2 * b[i] + c[i])
-        sum += d
-        const k = 4 * ((h - 1 - Math.floor(i / w)) * w + (i % w))
-        picture.data.fill(b[i] * 0.6, k, k + 3)
-        picture.data[k + 3] = 255
-        if (d > 40) {
-          jumps++
-          picture.data[k] = 255
-        }
-      }
-      const plain = new OffscreenCanvas(w, h)
-      plain.getContext('2d').putImageData(picture, 0, 0)
-      const copy = document.createElement('canvas')
-      copy.width = w
-      copy.height = h
-      copy.getContext('2d').drawImage(plain, 0, 0)
-      return {
-        mean: sum / a.length,
-        jumps: (100 * jumps) / a.length,
-        picture: copy.toDataURL('image/png'),
-      }
+    if (args.includes('--pops') && s.stops?.length > 1) {
+      const seen = await page.evaluate(
+        ([s, far, near]) => window.pops(s, far, near, 0.15),
+        [s, s.stops[0], s.stops.at(-1)],
+      )
+      const r = keep({ name: s.name, ...seen }, s.name + '-pops')
+      console.log(s.name, 'pops', r.found.length, JSON.stringify(r.found.slice(0, 5)))
     }
-  })
-  const starts = {
-    gate: { x: 0.4, z: -220, yaw: 180 },
-    garden: { x: 0, z: 300, yaw: 0 },
   }
-  const rows = []
-  const keep = (name, y, { picture, ...row }) => {
-    writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
-    rows.push({ name, y, ...row })
-    console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
-  }
-  // Whole plots of grass once changed together at 9 m, and thin blades sparkled.
-  const lawn = { from: [2, 125], to: [-14.6, 172.4] }
-  for (const away of [30, 16, 11, 9.5, 9, 8, 6, 4.5])
-    keep('lawn', away, await page.evaluate(([l, d]) => window.walk(l, d, 0.006), [lawn, away]))
-  for (const [name, start] of Object.entries(process.env.ONLY === 'walk' ? {} : starts))
-    for (const y of [6, 16, 30, 60, 90, 130, 200, 300, 430, 600]) {
-      // About a tenth of a pixel of movement near the middle of the view.
-      const row = await page.evaluate(([s, y, d]) => window.rise(s, y, d), [start, y, y * 0.0004])
-      keep(name, y, row)
-    }
   writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
-  if (process.argv[2]) process.exit(0)
-  const onLawn = (away) => rows.find((r) => r.name === 'lawn' && r.y === away)
-  assert.ok(
-    onLawn(9).mean < 1.05 * onLawn(9.5).mean,
-    'the grass changes all at once between 9.5 and 9 m',
-  )
-  assert.ok(onLawn(9).jumps < 9, `the lawn sparkles over ${onLawn(9).jumps}% at 9 m`)
-  for (const r of rows)
-    if (r.name !== 'lawn') assert.ok(r.jumps < 0.8, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
+  assert.equal(over.length, 0, 'The picture flickers\n' + over.join('\n'))
 } finally {
   await browser.close()
   await server.close()
