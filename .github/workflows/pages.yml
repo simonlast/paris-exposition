@@ -10,16 +10,21 @@ permissions:
   actions: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces a pull request's run. A publish always finishes, and
+  # only the newest merge waits behind it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  VITE_BUILD: ${{ github.sha }}
 
+# The build takes two seconds, so each job makes its own copy.
 jobs:
-  check:
+  core:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, tour, archive, touch]
+        suite: ['check:unit', 'check:assets', 'test:iron-worker']
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -27,27 +32,84 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build && npm run check:${{ matrix.suite }}
+      - run: npm run build && npm run ${{ matrix.suite }}
+  # A pull request tests the merged result. When main has the identical files,
+  # those journeys already passed, so publish without waiting for a Mac.
+  tested:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.find.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: find
+        run: echo "passed=$(bash tools/browser-passed.sh)" >> "$GITHUB_OUTPUT"
         env:
-          VITE_BUILD: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+  # The journeys spent up to nine minutes drawing in software on Linux. Standard
+  # Mac runners are free for a public repository and have a GPU.
+  browser:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # Hosted Macs sometimes lose their network for a minute.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - id: build
+        run: npm run build
+      - run: npm run check:tour
+      - run: npm run check:archive
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: npm run check:touch
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: |
+          mkdir -p .test
+          git rev-parse 'HEAD^{tree}' | tee .test/tree
+          echo "tree=$(cat .test/tree)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-passed-${{ env.tree }}
+          include-hidden-files: true
+          path: .test/tree
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-screenshots-${{ matrix.suite }}
+          name: browser-screenshots
           include-hidden-files: true
           path: .test/*.jpg
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - name: Retain assets referenced by cached HTML
-        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         run: bash tools/retain-assets.sh
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4
-        if: matrix.suite == 'tour' && github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:
-    needs: check
-    if: github.ref == 'refs/heads/main'
+    needs: [core, tested, browser, package]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+      && needs.core.result == 'success' && needs.package.result == 'success'
+      && (needs.browser.result == 'success' || needs.tested.outputs.passed == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
