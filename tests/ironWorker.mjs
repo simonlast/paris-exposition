@@ -20,6 +20,10 @@ const app = built
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
 const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
 const browser = await chromium.launch(chrome)
+// Opening without a graphics card takes about a minute, and more than two on a
+// slow hosted machine. These checks are not about speed, so wait as the walks do.
+const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
+const patience = process.env.CI ? 300000 : 90000
 
 async function checkTransfer(site) {
   const page = await browser.newPage()
@@ -73,13 +77,12 @@ async function checkTransfer(site) {
 async function checkBuild(site) {
   // Keep the first real WebGL frame, but avoid continuously rendering water
   // in software while the CI browser is checking cache and transfer bytes.
-  const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
   // A private window caches in memory and drops files once the scene fills it.
   // Visitors have a cache on disk, so test the return visit with one.
   const profile = await mkdtemp(join(tmpdir(), 'paris-'))
   const visitor = await chromium.launchPersistentContext(profile, { ...chrome, ...options })
   const page = await visitor.newPage()
-  page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
+  page.setDefaultTimeout(patience)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
@@ -129,10 +132,9 @@ async function checkBuild(site) {
 }
 
 async function checkLost(site) {
-  const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
   // The walk must survive without the pavilion workers, only more slowly.
   const alone = await browser.newPage(options)
-  alone.setDefaultTimeout(90000)
+  alone.setDefaultTimeout(patience)
   let refused = 0
   await alone.route('**/build.worker-*.js', (r) => {
     refused++
@@ -153,7 +155,7 @@ async function checkLost(site) {
   await failure
     .locator('#load')
     .filter({ hasText: 'Unable to start 3D' })
-    .waitFor({ state: 'visible', timeout: process.env.CI ? 90000 : 10000 })
+    .waitFor({ state: 'visible', timeout: process.env.CI ? patience : 10000 })
   assert.ok(intercepted)
   console.log('Missing worker displays startup error')
 }

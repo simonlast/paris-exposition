@@ -9,6 +9,8 @@
 
 ## Did not work
 - The flag alone: the two walks still took six minutes, because the first picture waits for the finishes of the whole fair.
+- Drawing the worker check smaller, 480 by 300: it opened no sooner. Opening took 59 to 66 seconds here at either size.
+- A 90 second limit on opening in the worker check. Hosted machines differ about twofold, and a slow one ran past it. It now waits as long as the walks do.
 
 ## Open
 - A visitor's machine prepares the same finishes after the first frame.

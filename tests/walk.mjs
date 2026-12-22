@@ -20,8 +20,8 @@ const places = {
 const part = Number(process.argv[2]) || 0
 const share = [
   Object.keys(places),
-  ['bridge'],
-  ['esplanade', 'court'],
+  [],
+  ['bridge', 'esplanade', 'court'],
   ['cours', 'photograph'],
   ['map'],
 ][part]
