@@ -16552,6 +16552,29 @@
      "The right-hand beam is pale raw timber in the sun; the plate has it dark.",
      "The room is brighter than the plate, without its deep shade behind the right pillar."
     ]
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 1.5,
+     "art": 1.5,
+     "materials": 2,
+     "light": 2.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "A jagged sawtooth of light leaks along the top of the wall under the ceiling",
+     "A blown white spot of sun lies on the right-hand panel; the photograph has dappled sun on bench and wall",
+     "The reclining nudes in the flower panels are brown smudges, and the wall at the far left is plain brown where the photograph has a painted leaf border",
+     "The threshold is pale and smooth like concrete, and the cream inlay in the parquet too bright",
+     "Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone",
+     "The beam changes tone abruptly; the posts have no wear"
+    ],
+    "holds": "The door with its diagonal bars, the lamp, the ringed collars and the tapered feet of the bench are there, in clear warm light"
    }
   ],
   "pictures": [

@@ -605,6 +605,17 @@ layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
 4. The right-hand beam is pale raw timber in the sun; the plate has it dark.
 5. The room is brighter than the plate, without its deep shade behind the right pillar.
 
+**release 26, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
+
+1. A jagged sawtooth of light leaks along the top of the wall under the ceiling
+2. A blown white spot of sun lies on the right-hand panel; the photograph has dappled sun on bench and wall
+3. The reclining nudes in the flower panels are brown smudges, and the wall at the far left is plain brown where the photograph has a painted leaf border
+4. The threshold is pale and smooth like concrete, and the cream inlay in the parquet too bright
+5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
+6. The beam changes tone abruptly; the posts have no wear
+
 **Next:** The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
 
 ## A46150S
