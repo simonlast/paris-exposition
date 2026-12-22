@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { world } from '/src/world.ts'
 import { finerScene } from './detail.js'
-import { atRest, lightness, patches } from './measure.js'
+import { atRest, lightness, mean, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
@@ -122,6 +122,73 @@ window.proof = {
       all.push(done - began)
     }
     return { own, all, calls: window.meter.calls, triangles: window.meter.triangles }
+  },
+  // What each kind of work costs in one view. Everything is measured in turn on the
+  // same page, in a new order every round, so a machine that slows down harms all alike.
+  async cost({ view, seconds, least, frames }) {
+    await rest(view, window.proofClock)
+    let turn = 0
+    const run = async (without) => {
+      const all = [],
+        own = [],
+        seen = []
+      for (let i = -1; i < frames; i++) {
+        const v = { ...view, yaw: view.yaw + (turn++ % 2 ? 0.04 : -0.04) }
+        // The first frame settles the change, with everything drawn.
+        window.costs.without = i < 0 ? '' : without
+        const began = performance.now()
+        window.costs.start()
+        draw(v, (window.proofClock += 33))
+        const sent = performance.now()
+        seen.push(window.costs.stop())
+        await finished()
+        if (i < 0) continue
+        all.push(performance.now() - began)
+        own.push(sent - began)
+      }
+      window.costs.without = ''
+      await next()
+      return { all: mean(all), own: mean(own), seen: seen.slice(1) }
+    }
+    const first = await run('')
+    const passes = [...new Set(first.seen.flatMap((s) => Object.keys(s.draws)))]
+    const kinds = [
+      '',
+      'pixels',
+      'triangles',
+      'draws',
+      'nothing, sent twice',
+      ...passes.map((p) => 'pass ' + p),
+    ]
+    const rounds = []
+    const began = performance.now()
+    while (rounds.length < least || performance.now() - began < seconds * 1000) {
+      const round = {}
+      const order = kinds.map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0])
+      for (const [, kind] of order) round[kind] = await run(kind)
+      rounds.push(round)
+      if (performance.now() - began > seconds * 4000) break
+    }
+    const total = (list, of) => {
+      const sum = {}
+      for (const s of list)
+        for (const [k, v] of Object.entries(of(s))) sum[k] = (sum[k] ?? 0) + v / list.length
+      return sum
+    }
+    const seen = rounds.flatMap((r) => r[''].seen)
+    return {
+      rounds: rounds.map((r) =>
+        Object.fromEntries(Object.entries(r).map(([k, { all, own }]) => [k, { all, own }])),
+      ),
+      own: total(seen, (s) => s.own),
+      draws: total(seen, (s) => s.draws),
+      sent: total(seen, (s) => s.sent),
+      triangles: window.meter.triangles,
+      calls: window.meter.calls,
+      pipelines: window
+        .pipelines(() => draw(view, (window.proofClock += 33)))
+        .reduce((n, rows) => n + rows.length, 0),
+    }
   },
   // The pictures of a movement. The first `lead` frames only settle.
   async film({ frames, lead }) {

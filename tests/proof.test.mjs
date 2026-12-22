@@ -2,7 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { denser, finer, loose } from '../tools/proof/detail.js'
-import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
+import {
+  ledger,
+  atRest,
+  compare,
+  difference,
+  flicker,
+  patches,
+  seen,
+  slowest,
+} from '../tools/proof/measure.js'
 import { clips, flights, places, stills, surprises } from '../tools/proof/views.mjs'
 import { summary } from '../tools/proof/score.mjs'
 import { page } from '../tools/proof/scorePage.mjs'
@@ -188,4 +197,22 @@ test('the benchmark keeps speed, closeness and freezes apart', () => {
   assert.deepEqual([entry.total.now.worst, entry.total.next.worst], [0.4, 0.2])
   assert.equal(entry.total.next.longest, 6000)
   assert.match(page([entry]), /"longest":6000/)
+})
+
+test('the parts of a frame add up to the whole of it', () => {
+  const work = (all, own = 10) => ({ all, own })
+  const round = (drift) => ({
+    '': work(100 * drift),
+    pixels: work(60 * drift),
+    triangles: work(45 * drift),
+    draws: work(18 * drift),
+    'nothing, sent twice': work(103 * drift),
+    'pass scene': work(30 * drift),
+  })
+  const { parts, passes, off } = ledger([round(1), round(1.02), round(0.98), round(1), round(1)])
+  const { whole, ...rest } = parts
+  assert.ok(Math.abs(Object.values(rest).reduce((a, b) => a + b) - whole) < 1e-9)
+  assert.deepEqual(Object.keys(passes), ['scene'])
+  assert.ok(Math.abs(passes.scene - 70) < 1e-9 && Math.abs(parts.sending - 3) < 1e-9)
+  assert.ok(off.parts.whole > 0 && off.parts.whole < 3)
 })

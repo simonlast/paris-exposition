@@ -5,6 +5,7 @@
 //   node tools/proof.mjs looks --old='HEAD' --new='HEAD?core=new' [--gpu]
 //   node tools/proof.mjs scale --old=... --new=... [--detail=1,2,3,5] [--near=0,94,60] [--gpu]
 //   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
+//   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -35,14 +36,16 @@ import {
   benchClips,
   benchFlights,
 } from './proof/views.mjs'
-import { compare, median, slowest } from './proof/measure.js'
+import { compare, ledger, median, slowest } from './proof/measure.js'
 import { patch } from './proof/patch.mjs'
+import { installCosts } from './proof/cost.js'
+import { installPipelines } from './perfPipelines.js'
 
 const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
-if (!['speed', 'looks', 'scale', 'load'].includes(mode) || !option('old') || !option('new')) {
-  console.error('node tools/proof.mjs speed|looks|scale|load --old=<commit> --new=<commit>')
+if (!['speed', 'looks', 'scale', 'load', 'cost'].includes(mode) || !option('old') || !option('new')) {
+  console.error('node tools/proof.mjs speed|looks|scale|load|cost --old=<commit> --new=<commit>')
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
@@ -204,6 +207,10 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   }
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
+  if (mode === 'cost') {
+    await page.addInitScript(installPipelines)
+    await page.addInitScript(installCosts)
+  }
   const search = [plain ? '' : side.query, query].filter(Boolean).join('&')
   await page.goto(base + 'tools/proof/page.html' + (search && '?' + search))
   await page.waitForFunction(() => window.proof)
@@ -399,6 +406,79 @@ async function speed() {
     '',
     ...table(report.rows),
   )
+}
+
+// Where a frame goes: what each kind of work and each pass takes, for both versions.
+// All of it is measured in turn on one page, so one visit each says a lot.
+const kinds = {
+  own: 'Our own code',
+  sending: 'Sending data',
+  browser: 'Clearing, resolving and the rest of the browser',
+  draws: 'Starting draws',
+  triangles: 'Triangles',
+  pixels: 'Pixels',
+}
+async function cost() {
+  const at = await servers('speed')
+  say('built')
+  const views = wanted(stills)
+  report.places = Object.fromEntries(views.map(({ name }) => [name, {}]))
+  const visits = Number(option('visits') ?? 2)
+  const kept = {}
+  for (const side of [sides.old, sides.new, sides.new, sides.old].slice(0, visits)) {
+    const browser = await launch()
+    try {
+      const { page, info } = await open(browser, at[side.side].base, side)
+      report.card = info.card
+      for (const { name, view } of views) {
+        await page.arrive(view)
+        const found = await page.evaluate((o) => window.proof.cost(o), {
+          view,
+          seconds: gpu ? Number(option('seconds') ?? 60) : 1,
+          least: gpu ? 5 : 1,
+          frames: gpu ? 3 : 1,
+        })
+        const all = (kept[name + side.side] ??= [])
+        all.push(...found.rounds)
+        const row = (report.places[name][side.side] = { ...found, ...ledger(all) })
+        row.visits = [
+          ...(report.places[name][side.side + ' visits'] ??= []),
+          median(found.rounds.map((r) => r[''].all)),
+        ]
+        report.places[name][side.side + ' visits'] = row.visits
+        say(side.side.padEnd(4), name, row.parts.whole.toFixed(1), 'ms,', found.rounds.length, 'rounds')
+        save()
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+  for (const s of new Set(Object.values(at))) await s.close()
+  const show = (v, off) => `${v.toFixed(1)} ± ${off.toFixed(1)}`
+  write(
+    `## Where a frame goes: ${sides.old.name} against ${sides.new.name}`,
+    '',
+    `In milliseconds, on ${machine()}. The parts add up to the whole frame. The passes are what a frame gets shorter by when nothing is drawn in them.`,
+  )
+  for (const { name } of views) {
+    const { old, new: next } = report.places[name]
+    if (!old || !next) continue
+    write('', `### ${name}`, '', '| | Old | New |', '|---|---:|---:|')
+    const line = (what, group, k) =>
+      write(
+        `| ${what} | ${[old, next].map((s) => (s[group][k] === undefined ? '' : show(s[group][k], s.off[group][k]))).join(' | ')} |`,
+      )
+    line('**Whole frame**', 'parts', 'whole')
+    for (const [k, what] of Object.entries(kinds)) line(what, 'parts', k)
+    for (const k of new Set([...Object.keys(old.passes), ...Object.keys(next.passes)]))
+      line('Pass: ' + k, 'passes', k)
+    const plain = (what, of) => write(`| ${what} | ${of(old)} | ${of(next)} |`)
+    plain('Million triangles', (s) => (s.triangles / 1e6).toFixed(2))
+    plain('Draw calls', (s) => s.calls)
+    plain('Pipelines', (s) => s.pipelines)
+    plain('KB sent a frame', (s) => ((s.sent.bytes ?? 0) / 1000).toFixed(0))
+    plain('Whole frame, visit by visit', (s) => s.visits.map((v) => v.toFixed(0)).join(', '))
+  }
 }
 
 // Only the wait: a first visit with nothing kept, and a second one in the same browser.
@@ -806,7 +886,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load }[mode]()
+  await { speed, looks, scale, load, cost }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))
