@@ -93,16 +93,22 @@ export function spray() {
   return g.setIndex(index)
 }
 
-export function flowerBoxes(start: number, end: number, y: number, z: number, { trough = true } = {}) {
+export function flowerBoxes(
+  start: number,
+  end: number,
+  y: number,
+  z: number,
+  { trough = true, plant = spray, every = 0.36 } = {},
+) {
   if (trough) box((start + end) / 2, y, z, end - start, 0.25, 0.32, 0xf1e9d8)
-  const n = Math.round((end - start) / 0.36)
+  const n = Math.round((end - start) / every)
   for (let j = 0; j < n; j++) {
     const a = j * 2.4 + z + start
     const x = start + ((j + 0.5) * (end - start)) / n
     const h = 0.9 + 0.15 * Math.cos(a) + 0.17 * Math.sin(a * 0.23)
     relief(
-      'boat-spray',
-      spray,
+      plant === spray ? 'boat-spray' : 'boat-thin-spray',
+      plant,
       x,
       y + 0.25,
       z + 0.026 * Math.sin(a),

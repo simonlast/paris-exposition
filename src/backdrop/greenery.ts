@@ -100,6 +100,8 @@ function cityTrees() {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    // The rows of the Cours Albert Ier stand where the plans of 1925 put them.
+    if (x > -665 && x < -278 && z > -95 && z < -14) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])

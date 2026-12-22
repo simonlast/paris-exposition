@@ -72,6 +72,16 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
 - Open: the market with its brass lamps and carpets, the show inside the hall.
 
+## Bretagne (plot 128)
+
+Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
+
+- Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
+- The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
+- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
+
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.

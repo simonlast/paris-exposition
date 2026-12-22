@@ -202,14 +202,14 @@ function checkWestBank(meshes, ray, trees) {
     if (
       o.isInstancedMesh &&
       (o.name === 'Trees · mirror and shadow' ||
-        (o.geometry.hasAttribute('bend') && o.geometry.name === 'Planter spray'))
+        (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
     ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
         // Planter sprays share the leaf shader. Their origins must meet the
         // tops of the actual boat troughs, not the ground beside the boats.
-        if (o.geometry.name === 'Planter spray') {
+        if (/Planter spray|Thin spray/.test(o.geometry.name)) {
           ray.set(p.set(x, y + 0.08, z), down)
           ray.far = 0.1
           const [hit] = ray.intersectObjects(troughs, false)
@@ -631,8 +631,9 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [-28, -75.4],
     [-31.4, -75],
     [-30, -73.4],
-    [-68.2, -71.32],
-    [-69.5, -71.14],
+    // West of the stair the back of La Tamise stands at the street wall.
+    [-68.2, -74.3],
+    [-69.5, -74.2],
   ]) {
     assert.ok(walkable(x, z), 'Blocked upper walk at ' + [x, z])
     const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -0.1, z))
@@ -682,6 +683,8 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   for (const [a, d] of [
     [29, 14.65],
     [32.6, 17.4],
+    // Past the stairs the street parapet stands further back.
+    [50, 21.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {

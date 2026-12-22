@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { group } from '../kit.ts'
+import { chair } from '../life/index.ts'
 import type { Form, XYZ } from '../cours/form.ts'
 import { both } from './parts.ts'
 import { cafe } from './plan.ts'
@@ -771,7 +773,7 @@ function railing(f: Form) {
   }
 }
 
-// Marble tables and folding chairs. The plates show only shadow here.
+// Marble tables. Their folding chairs are in cafeChairs(). The plates show only shadow here.
 function seats(f: Form) {
   for (const [x, z, turn] of cafe.tables)
     f.at(x, 0, z, turn, () => {
@@ -812,22 +814,12 @@ function seats(f: Form) {
           5,
         )
       }
-      for (const e of both)
-        f.at(0.04 * e, 0, 0.56 * e, e > 0 ? 6 : 171, () => {
-          f.use('metal', colour.iron)
-          for (const k of both) {
-            f.bar([k * 0.19, 0, -0.17], [k * 0.19, 0.86, 0.23], 0.016)
-            f.bar([k * 0.17, 0, 0.2], [k * 0.17, 0.45, -0.18], 0.016)
-          }
-          f.use('plaster', 0x6f7f63)
-          for (let i = 0; i < 6; i++) f.box(0, 0.445, -0.17 + i * 0.066, 0.4, 0.018, 0.05)
-          for (const [y, z] of [
-            [0.62, 0.105],
-            [0.72, 0.15],
-            [0.82, 0.196],
-          ])
-            f.box(0, y, z, 0.4, 0.06, 0.016)
-        })
+    })
+}
+export function cafeChairs() {
+  for (const [x, z, turn] of cafe.tables)
+    group(x, 0, z, turn, () => {
+      for (const e of both) chair('slat', 0.04 * e, 0.56 * e, e > 0 ? 6 : 171, 0)
     })
 }
 

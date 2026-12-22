@@ -36,6 +36,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
@@ -242,6 +243,10 @@ export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
 export const farBank = { start: 144.5, back: 17.4 }
+// West of the bridge the low platform ran on in one line as far as the Pont
+// des Invalides, with the street wall behind it. A45418 and the photograph
+// from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
   const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
@@ -387,6 +392,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -61 && x < -24 && z > -103 && z < -80) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
@@ -696,6 +702,13 @@ export function clearGround(x: number, z: number) {
   // North stair and landing fall away from the upper footway.
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
+    return false
+  if (
+    z < 0 &&
+    northX > farWest.start - 0.8 &&
+    northX < farWest.end &&
+    river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
+  )
     return false
   if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)

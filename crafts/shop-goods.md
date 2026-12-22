@@ -22,6 +22,7 @@
 14. **Large mannequins** (`mannequin.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the face is painted on a fitted oval. Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
 15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
 16. **Wrought iron and cut letters** are traced once from the straightened photograph (`batik_iron.py`) and cut as metal with a hammered, rounded edge (`wrought.mjs`). Set beads, buds and ties on top as separate solids.
+17. **Flat cut figures** come from their outline. Read it off the largest scan with a grid laid over it, one light blur first, and give the outline thickness and soft edges (`sawn` in `herbst.mjs`). Round limbs joined end to end looked like wax. Stripes on cloth go the same way: polygons with sharp corners, never a threshold of the plate, which melts them.
 17. **Long timber and boards** need the size of their print (`box(…, print)`). Without it the mirrored print is stretched along the whole length.
 
 16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
@@ -87,6 +88,17 @@ Photograph: Rapport général, vol. XI, pl. XXIII, Cnam, [CNAM-XI-23](https://cn
 - **1, 2026-12-22.** Drawn bars, stroke letters and stock figures. Shape 0.22, detail 0.25, crisp 1.32. Sign too low, thin ironwork, and a display that is not the one in the plate.
 
 Photograph: Rapport général, vol. XI, pl. XV, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-15](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095), Non-commercial.
+
+### René Herbst, whole front
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![René Herbst, whole front, photograph](pictures/herbst/photo.jpg) | ![René Herbst, whole front, version 2](pictures/herbst/2.jpg) | ![René Herbst, whole front, version 1](pictures/herbst/1.jpg) |
+
+- **2, 2026-12-22.** Porch solved from two plates together, every object placed through the fitted camera, wrap and arms cut from outlines of the plate. Shape 0.79, detail 0.49, crisp 0.99. Figure, striped wrap, lamp, door, chair and bowl stand where the plate has them. The dark mirror image of the lamp in the glass is still missing here, and the wallpaper is clearer than in the plate.
+- **1, 2026-12-22.** Shapes placed from the frontal plate 37, with paper and dress left out. Shape 0.32, detail 0.3, crisp 0.75. No figure, no porch lamp panel, a blank room and a black slab for a door.
+
+Photograph: Rapport général, vol. XI, pl. XXX, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-30](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125), Non-commercial.
 
 <!-- /pieces -->
 
