@@ -79,7 +79,6 @@ async function checkBuild(site) {
   const workers = [],
     cities = [],
     builders = [],
-    cities = [],
     transcoders = []
   page.on('worker', (w) => {
     if (w.url().startsWith('blob:')) transcoders.push(w)
