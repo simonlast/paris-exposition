@@ -19,6 +19,7 @@
 
 ## Did not work
 
+- Glazing bars as pale as the panes, tried against the near-black ones: the judge found that the facets melted together. They are now mid grey on the sides away from the sun. Folds in the blinds were wrong too, since the plate has them flat.
 - A47222 lost its geraniums to a new pale leaf stretched to one and a half times its height. The bed is mixed again.
 - Petunias at full size hid the near pot in Vacherot's garden. A pot 46 cm across takes them at 0.62.
 
