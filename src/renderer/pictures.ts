@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { file } from '../files.ts'
 
 // A drop-in TextureLoader that decodes away from the main thread. An <img>
 // is decoded inside the first draw that uses it, which holds up that frame.
@@ -28,7 +29,7 @@ export class Pictures extends T.TextureLoader {
   }
 }
 export async function picture(url: string, flip = false) {
-  const response = await fetch(url)
+  const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   return createImageBitmap(await response.blob(), {
     imageOrientation: flip ? 'flipY' : 'from-image',
