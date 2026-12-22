@@ -68,6 +68,8 @@ if (mode === 'route') {
   console.log(`${stations.length} stations`)
 } else if (mode === 'jobs' && folder && /^release-\d+$/.test(release ?? '')) {
   const route = JSON.parse(readFileSync(file, 'utf8'))
+  const shut = route.stations.flatMap((p, i) => (walkable(p.x, p.z) ? [] : [i + 1]))
+  if (shut.length) throw new Error(`No visitor can stand at station ${shut}. Move it to open ground.`)
   // Mulberry32, seeded by the release number, so that a run can be repeated.
   let seed = Number(release.slice(8)) * 7919
   const random = () => {

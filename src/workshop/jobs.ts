@@ -3,7 +3,7 @@ import { architecture } from '../architecture.ts'
 import { keepPlants, raisePlants } from '../bedding.ts'
 import { keepMonument, monuments, raiseMonument, type Monument } from '../backdrop/index.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
-import { castItaly, keepItaly } from '../italy/index.ts'
+import { castItaly, keepItaly, type ItalianPart } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { lambert } from '../lambert.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
@@ -46,7 +46,7 @@ export type Result =
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
   | { kind: 'plants'; pack: Pack }
-  | { kind: 'italy'; pack: Pack; castings: { finish: string; matrix: number[] }[] }
+  | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
 function measured(g: T.BufferGeometry) {
@@ -64,14 +64,18 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     for (const g of raisePlants()) packer.add(g)
     return { result: { kind: 'plants', pack: packer.pack }, transfer: packer.buffers() }
   }
-  if (job.kind === 'cours' || job.kind === 'italy') {
-    const made = job.kind === 'italy' ? castItaly() : castForm(job.name)
-    const castings = made.map(({ finish, geometry, matrix }) => {
+  if (job.kind === 'italy') {
+    const castings = castItaly().map(({ part, finish, geometry, matrix }) => {
+      packer.add(measured(geometry))
+      return { part, finish, matrix: matrix.toArray() }
+    })
+    return { result: { kind: 'italy', pack: packer.pack, castings }, transfer: packer.buffers() }
+  }
+  if (job.kind === 'cours') {
+    const castings = castForm(job.name).map(({ finish, geometry, matrix }) => {
       packer.add(measured(geometry))
       return { finish, matrix: matrix.toArray() }
     })
-    if (job.kind === 'italy')
-      return { result: { kind: 'italy', pack: packer.pack, castings }, transfer: packer.buffers() }
     return {
       result: { kind: 'cours', name: job.name, pack: packer.pack, castings },
       transfer: packer.buffers(),
@@ -108,7 +112,8 @@ export function receive(result: Result) {
   if (result.kind === 'plants') return keepPlants(shapes)
   if (result.kind === 'italy')
     return keepItaly(
-      result.castings.map(({ finish, matrix }, i) => ({
+      result.castings.map(({ part, finish, matrix }, i) => ({
+        part: part as ItalianPart,
         finish: finish as ReturnType<typeof castItaly>[number]['finish'],
         geometry: shapes[i],
         matrix: new T.Matrix4().fromArray(matrix),

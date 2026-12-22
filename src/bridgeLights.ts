@@ -13,8 +13,19 @@ export const lampShadow = 11
 // Share the same pixel sample between metal and glass, and between the
 // two densities. Exactly one model covers a given screen sample in the
 // transition. The sun and the river keep one solid lamp at each site.
+const transitions = new Map<T.Material, T.Material>()
+// The finish of the lamps in transition, for a casting of the same metal or
+// glass. It needs a levelMix of zero.
+export function lampFinish(source: T.Material) {
+  const key = source.customProgramCacheKey()
+  for (const lamp of transitions.keys())
+    if (lamp === source || lamp.customProgramCacheKey() === key) return transition(source)
+}
 function transition(source: T.Material) {
+  const known = transitions.get(source)
+  if (known) return known
   const material = source.clone()
+  transitions.set(source, material)
   const prepare = source.onBeforeCompile
   const key = source.customProgramCacheKey()
   material.customProgramCacheKey = () => key + '-lamp'
@@ -79,12 +90,20 @@ export function bridgeLights(
         })
       }
 
+  // The river shows one level of detail, so its lamps never fade.
+  function whole(casting: T.BufferGeometry) {
+    const g = new T.BufferGeometry().setIndex(casting.index)
+    for (const [name, a] of Object.entries(casting.attributes)) g.setAttribute(name, a)
+    const none = new T.InstancedBufferAttribute(new Float32Array(lamps.length), 1)
+    return g.setAttribute('levelMix', none)
+  }
   function batch(template: T.Group, layer: number, matrices: T.InstancedBufferAttribute) {
     return template.children.map((child) => {
-      const { geometry, material } = child as T.Mesh
+      const { geometry: casting, material } = child as T.Mesh
+      const geometry = layer === reflectedCity ? whole(casting) : casting
       const mesh = new T.InstancedMesh(
         geometry,
-        layer === closeCity ? transition(material as T.Material) : material,
+        layer !== lampShadow ? transition(material as T.Material) : material,
         lamps.length,
       )
       mesh.instanceMatrix = matrices

@@ -9,6 +9,8 @@
 - The first ten photographs on release 11, one fresh critic each: no close-up passed. Each critic took under a minute and named faults that three earlier passes over whole pictures had missed, such as metre-wide leaves over the road to the main gate and daylight through the wall of the diamond pavilion.
 
 - The second ten, the same day on release 11: no close-up passed here either. A47058S, A45501S, 750, CNAM-XI-15, A45418, A45557S, A45594S, 753, 696 and A47095.
+- The third ten, the same day on release 11: no close-up passed for realism. In A45530 two passed for accuracy, the painted panels and the Delza disc. The ten are A45486, A45489, A45551, A47970, A73765X, A73764X, A45514, A46334S, A45530 and A45568S. The lines on the wine tower in A45489 and on the roof and the tiled building in A45551 are our own reading, not the critic's.
+- The fourth ten, on release 12, and on the signs branch 1df20fed for the two Gant views: no close-up passed; one walking view of the gravel in A45415 did, narrowly. The ten are A47967S, A47096S, A45415, A46723S, A45678S, A46163S, A45420S, A45572S, CNAM-XI-30 and A47206S. A46723S, the Janniot group, is the worst photograph so far at 4.
 
 ## What they have in common
 
@@ -21,7 +23,64 @@
 
 - The second ten differ most by whole things that are missing or stand in the wrong place: the entrance front of the Collectionneur, the houseboat, the tram line on the quay, the seated stone woman on the bridge pylon, the brick pavilion and hedges opposite the French gallery.
 - Far versions of objects sometimes stay when the camera is near. In 696 a tree in the forecourt is a heap of flat green polygons. In 753 the children on the bridge lamp are skittles, although the near version is good.
+- In the third ten the nearest objects are the weakest: the archer in A45568S, the big pot and evergreens in A45514, the glass fountain in A45486, the barge in A73765X. Evergreens are a black pole or cone inside loose blades in every garden view.
+- Critics given an incomplete folder still answer. One had only walking views because the drawing had not finished. Its report was thrown away and a fresh critic used. Pack a folder only once `whole.jpg` is there.
+- In the fourth ten the subject of the photograph is often what fails: the statue group in A46723S, the marble nude in A45678S, the display figure in CNAM-XI-30, the sunburst in A47206S. Simple masses are right almost everywhere.
+- The close-up tool photographed the painting in A45415 before it had loaded, and the critic called it blank. The find was struck out and its art grade raised by half. The tool now counts pictures that are still being fetched or decoded, and draws again. Look at a blank panel twice before you report it.
+
+## First blind judging
+
+The river branch at f535e562, against the release 10 that it was built on, one fresh judge a photograph.
+
+| Photograph                          | Accuracy | Beauty | Outcome        |
+| ----------------------------------- | -------- | ------ | -------------- |
+| CNAM-II-10, new palace dome         | new      | new    | kept, 3 to 2.5 |
+| A46137S, chariot and roofline moved | new      | tie    | kept, 3 to 2.5 |
+| A45492, Invalides rebuilt           | new      | old    | a tie, 3 each  |
+| A45560S, new roofs behind           | tie      | tie    | a tie, 3 each  |
+
+Release 12 against release 11, and the south esplanade branch at 9e9b609a against release 11:
+
+| Photograph                                  | Accuracy    | Beauty | Outcome                                                                                    |
+| ------------------------------------------- | ----------- | ------ | ------------------------------------------------------------------------------------------ |
+| CNAM-III-5, giant leaves gone from the gate | new         | new    | kept, still 3                                                                              |
+| A47136S, Belgian front and frieze           | new         | new    | kept, still 3 after Simon's look                                                           |
+| CNAM-II-10, small changes in the shade      | new, barely | tie    | kept, still 2.5                                                                            |
+| A47963, Diamond pavilion                    | new         | new    | kept, 3 to 2.5 by the stricter rules                                                       |
+| A47963, Diamond pavilion (branch)           | new         | old    | open: the branch lacks release 11's cure for the dotted shade, and that cost it the beauty |
+| A45486, Cour des Métiers (branch)           | old         | new    | open: an invented hedge rings the fountain                                                 |
+
+The arcade branch at e27785af against release 11. Its own thread had a judge first and then changed more, so these are fresh judges on the final pictures:
+
+| Photograph                     | Accuracy | Beauty | Outcome                                   |
+| ------------------------------ | -------- | ------ | ----------------------------------------- |
+| A47099, arcade rebuilt         | new      | new    | kept, 3.5 to 2, closer in all 13 pictures |
+| A45587S, Pomone and the arcade | new      | new    | kept, 3 to 2.5; the wall relief was lost  |
+
+Six branches, each against the release that it was built on:
+
+| Photograph                           | Branch                   | Accuracy | Beauty | Outcome                                                      |
+| ------------------------------------ | ------------------------ | -------- | ------ | ------------------------------------------------------------ |
+| A47058S, Collectionneur garden front | south esplanade 896eaad6 | new      | new    | kept, 4 to 2.5, closer in all 15 pictures                    |
+| A45486, Lalique fountain             | south esplanade 896eaad6 | new      | new    | kept, 3 to 2.5; its chairs stand in the pool                 |
+| A45514, Vacherot garden              | south esplanade 896eaad6 | new      | new    | kept, 3 to 2.5; pool and big pot are partly out of the frame |
+| CNAM-III-5, outer gate               | main gate 15113be5       | new      | new    | kept, 4 to 2.5; the earlier version showed the wrong gate    |
+| CNAM-II-10, gate from inside         | main gate 15113be5       | new      | new    | kept, 2.5; the dome had won once already, so no new round    |
+| A46137S, gate from the avenue        | main gate 15113be5       | new      | new    | kept, 3 to 2.5                                               |
+| 696, gate from above                 | main gate 15113be5       | old      | old    | lost: both lawns before the gate had gone                    |
+| A45418, houseboat and La Tamise      | river 6398cc8e           | new      | new    | kept, 3.5 to 2.5                                             |
+| A45492, avenue to the Invalides      | river 6398cc8e           | new      | tie    | kept, still 3, no round: the arches in front decide it       |
+| CNAM-XI-23, Fourrures MAX            | bridge shops 0bc071f3    | new      | new    | kept, 3.5 to 2.5                                             |
+| A45557S, French gallery north        | French gallery 8854191   | new      | new    | kept, 3.5 to 2                                               |
+| A45594S, French gallery south        | French gallery 8854191   | new      | new    | kept, 3 to 2                                                 |
+
+- One cure can break another view. The gate's new forecourt was right in three street photographs and took the lawns out of the one from above. Draw every photograph that sees the place before you hand a branch over.
+
+- Judges are too kind to a version that is much better than the last. One gave the Belgian front's stone a 2. Simon saw the same stone, frieze and door carving live and called them very fake. Flat stone, waxy figures and block ornament are now plain fails in `critique/rules.md`, and judges grade against the real place, not against the other picture.
+- Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
+- A new dome under a grey haze loses its beauty even when its shape is better.
+- The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.
 
 ## Open
 
-- No improvement has been judged yet. The old pictures are kept, so each new version can be judged blind.
+- Release 12 is live and has fixes for several of these photographs. They are being drawn again and judged next.

@@ -1,0 +1,459 @@
+import * as T from 'three'
+
+export type V = T.Vector3
+export const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+export const up = V(0, 1, 0)
+export type Rgb = readonly [number, number, number]
+export const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+]
+
+export function random(seed: number) {
+  let a = seed | 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// What a surface is, for shading: how it takes the sun and which parts of
+// the pattern it carries. A leaf has one midrib and side veins, a palmate or
+// zoned one has veins that fan out from its stalk.
+export const Kind = { leaf: 0, zoned: 1, stem: 2, petal: 3, turf: 4, palmate: 5 }
+// Where a vertex lies on its own leaf or petal, from -1 to 1. Leaves with one
+// midrib and petals run from -1 to 1 along y, fans have their heart at 0.
+export type Mark = readonly [across: number, along: number]
+
+export class Weave {
+  position: number[] = []
+  normal: number[] = []
+  tone: number[] = []
+  // Sky access, swing and kind. The fourth number, with the fourth of tone,
+  // is the place on the leaf. Turf keeps there how far it sinks.
+  data: number[] = []
+  // Set for turf, which sinks into the ground with distance. 1 is mown, and
+  // long grass, which already has its own swells, is 0.8.
+  low = 0
+  index: number[] = []
+  rnd: () => number
+  // `coarse` draws one leaf for several, larger. Sizes grow to match.
+  coarse: number
+  // For plants within arm's reach: scalloped leaves and separate petals.
+  fine: boolean
+  seed: number
+  constructor(seed: number, coarse: number, fine = false) {
+    this.rnd = random(seed)
+    this.seed = seed
+    this.coarse = coarse
+    this.fine = fine
+  }
+  // Start a part of the plant afresh, so that every level of detail puts it
+  // in the same place and a lighter plant is a thinned copy, not another one.
+  // Returns the rank of the part: a level keeps those below 1 / coarse.
+  part(...key: number[]) {
+    let h = this.seed
+    for (const k of key) h = Math.imul(h ^ (k + 0x9e3779b9), 0x85ebca6b) ^ (h >>> 13)
+    this.rnd = random(h)
+    return this.rnd() * this.coarse
+  }
+  jit(d: number) {
+    return (this.rnd() - 0.5) * 2 * d
+  }
+  keep() {
+    return this.rnd() * this.coarse < 1
+  }
+  get grown() {
+    return this.coarse > 1 ? Math.pow(this.coarse, 0.46) : 1
+  }
+  vertex(p: V, n: V, c: Rgb, access: number, swing: number, kind: number, mark: Mark | number) {
+    this.position.push(p.x, p.y, p.z)
+    this.normal.push(n.x * 127, n.y * 127, n.z * 127, 0)
+    // Square root keeps the dark greens apart in eight bits.
+    for (const k of c) this.tone.push(255 * Math.sqrt(Math.min(1, Math.max(0, k))))
+    const [x, y] = typeof mark === 'number' ? [mark, 0] : mark
+    this.tone.push(127.5 + 127.5 * x)
+    this.data.push(
+      255 * Math.min(1, access),
+      255 * swing,
+      32 * (this.low ? Kind.turf : kind),
+      this.low ? 255 * this.low : 127.5 + 127.5 * y,
+    )
+    return this.position.length / 3 - 1
+  }
+  // One corner of a blade of grass, `reach` metres to its side.
+  blade(
+    p: V,
+    side: V,
+    reach: number,
+    rank: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    edge: number,
+  ) {
+    const at = p.clone().addScaledVector(side, reach)
+    const n = V(side.x * Math.sign(reach) * 0.99, rank, side.z * Math.sign(reach) * 0.99)
+    return this.vertex(at, n, c, access, swing, Kind.stem, edge)
+  }
+  // A leaf folded along its midrib. `along` leads from the stalk to the tip.
+  oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {
+    const side = V(0, 0, 0).crossVectors(along, face).normalize()
+    const n = V(0, 0, 0).crossVectors(side, along).normalize()
+    const l = length * this.grown,
+      w = width * this.grown * 0.5
+    const drop = 0.16 * l
+    // Broad leaves round out where they are seen close.
+    if (this.coarse === 1 && width > 0.42 * length) {
+      if (length < 0.05) {
+        const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
+        for (const hand of [-1, 1])
+          for (const t of [0.3, 0.72])
+            this.vertex(
+              at
+                .clone()
+                .addScaledVector(along, t * l)
+                .addScaledVector(side, hand * (1.1 - 0.3 * t) * w)
+                .addScaledVector(n, 0.3 * w - drop * t * t),
+              n
+                .clone()
+                .addScaledVector(side, -0.34 * hand)
+                .normalize(),
+              c,
+              access,
+              swing,
+              Kind.leaf,
+              [hand, 2 * t - 1],
+            )
+        const end = this.vertex(
+          at.clone().addScaledVector(along, l).addScaledVector(n, -drop),
+          n,
+          c,
+          access,
+          swing,
+          Kind.leaf,
+          [0, 1],
+        )
+        this.index.push(
+          spine,
+          spine + 3,
+          spine + 4,
+          spine,
+          spine + 4,
+          end,
+          spine,
+          end,
+          spine + 2,
+          spine,
+          spine + 2,
+          spine + 1,
+        )
+        return
+      }
+      const points = [
+        [0.24, 0.36],
+        [0.56, 0.5],
+        [0.82, 0.3],
+      ]
+      const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
+      for (const hand of [-1, 1])
+        for (const [t, half] of points)
+          this.vertex(
+            at
+              .clone()
+              .addScaledVector(along, t * l)
+              .addScaledVector(side, hand * half * 2 * w)
+              .addScaledVector(n, 0.3 * half * 2 * w - drop * t * t),
+            n
+              .clone()
+              .addScaledVector(side, -0.34 * hand)
+              .normalize(),
+            c,
+            access,
+            swing,
+            Kind.leaf,
+            [hand, 2 * t - 1],
+          )
+      const end = this.vertex(
+        at
+          .clone()
+          .addScaledVector(along, l)
+          .addScaledVector(n, -1.1 * drop),
+        n.clone().addScaledVector(along, 0.3).normalize(),
+        c,
+        access,
+        swing,
+        Kind.leaf,
+        [0, 1],
+      )
+      const heart = this.vertex(
+        at
+          .clone()
+          .addScaledVector(along, 0.5 * l)
+          .addScaledVector(n, -0.3 * drop),
+        n,
+        c,
+        access,
+        swing,
+        Kind.leaf,
+        [0, 0],
+      )
+      const ring = [spine, spine + 4, spine + 5, spine + 6, end, spine + 3, spine + 2, spine + 1]
+      for (let i = 0; i < 8; i++) this.index.push(heart, ring[i], ring[(i + 1) % 8])
+      return
+    }
+    const mid = at.clone().addScaledVector(along, 0.46 * l)
+    const a = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
+    const b = this.vertex(
+      mid
+        .clone()
+        .addScaledVector(side, -w)
+        .addScaledVector(n, 0.3 * w),
+      n.clone().addScaledVector(side, 0.34).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      [-1, -0.08],
+    )
+    const d = this.vertex(
+      mid
+        .clone()
+        .addScaledVector(side, w)
+        .addScaledVector(n, 0.3 * w),
+      n.clone().addScaledVector(side, -0.34).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      [1, -0.08],
+    )
+    const e = this.vertex(
+      at.clone().addScaledVector(along, l).addScaledVector(n, -drop),
+      n.clone().addScaledVector(along, 0.3).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      [0, 1],
+    )
+    this.index.push(a, d, e, a, e, b)
+  }
+  // A round leaf, cupped and waved, with a notch where the stalk joins. Lobes
+  // are folded along their veins, and close up their edge is scalloped.
+  disc(
+    at: V,
+    along: V,
+    face: V,
+    radius: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned, cut = 0.1 } = {},
+  ) {
+    const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
+    const side = V(0, 0, 0).crossVectors(along, n)
+    const r = radius * this.grown
+    // Too few corners to follow the lobes would make a star of the leaf.
+    if (this.coarse > 1) {
+      rim = this.coarse > 9 ? 5 : 9
+      lobes = 0
+      cut *= 0.5
+    }
+    if (this.fine) rim = lobes ? 4 * lobes : Math.round(1.6 * rim)
+    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, [0, 0])
+    const phase = this.rnd() * 6.3
+    const first = heart + 1
+    for (let i = 0; i <= rim; i++) {
+      // Leave a wedge open towards the stalk.
+      const a = -Math.PI + 0.22 + ((2 * Math.PI - 0.44) * i) / rim
+      const lobe = lobes ? Math.abs(Math.cos((lobes * a) / 2)) : 1
+      const scallop = this.fine ? 0.035 * (i % 2 ? 1 : -1) : 0
+      const reach =
+        r * ((1 - cut) * (1 + 0.05 * Math.sin(2 * a + phase)) + cut * (lobes ? Math.sqrt(lobe) : 0.5 * Math.sin(5 * a + phase)) + scallop)
+      const out = along.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
+      const wave =
+        cup + 0.16 * Math.sin(3 * a + phase) + 0.1 * Math.sin(5 * a - phase) + (lobes ? 0.1 * (0.6 - lobe) : 0)
+      const p = at
+        .clone()
+        .addScaledVector(out, reach)
+        .addScaledVector(n, wave * r)
+      this.vertex(
+        p,
+        n
+          .clone()
+          .addScaledVector(out, -0.75 * wave)
+          .normalize(),
+        c,
+        access,
+        swing,
+        kind,
+        [Math.sin(a), Math.cos(a)],
+      )
+      if (i) this.index.push(heart, first + i - 1, first + i)
+    }
+  }
+  // Three-sided stem through the given points.
+  stem(path: V[], from: number, to: number, c: Rgb, access: number, swing = 0) {
+    // Beyond the bed's edge a stalk is thinner than a pixel, and a trunk is
+    // three points.
+    if (this.coarse > 9) {
+      if (from < 0.006) return
+      if (path.length > 3) path = [path[0], path[path.length >> 1], path[path.length - 1]]
+    }
+    // Only the closest plants show that a stalk is round and bent.
+    const sides = this.coarse > 1 || (from < 0.0032 && !this.fine) ? 2 : 3
+    if (from < 0.0032 && !this.fine && path.length > 2) path = [path[0], path[path.length - 1]]
+    for (const [i, p] of path.entries()) {
+      const t = i / (path.length - 1)
+      const d = (path[i + 1] ?? p)
+        .clone()
+        .sub(path[i - 1] ?? p)
+        .normalize()
+      const u = V(d.z + 0.01, 0, -d.x).normalize(),
+        w = V(0, 0, 0).crossVectors(d, u)
+      const r = (from + (to - from) * t) * this.grown
+      for (let k = 0; k < sides; k++) {
+        const a = (k * 2 * Math.PI) / sides
+        const out = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
+        this.vertex(
+          p.clone().addScaledVector(out, r),
+          sides < 3 ? w : out,
+          c,
+          access * (0.4 + 0.6 * t),
+          swing * t,
+          Kind.stem,
+          0.5,
+        )
+      }
+      if (!i) continue
+      const b = this.position.length / 3 - sides
+      if (sides < 3) this.index.push(b - 2, b - 1, b, b, b - 1, b + 1)
+      else
+        for (let k = 0; k < 3; k++) {
+          const q = (k + 1) % 3
+          this.index.push(b - 3 + k, b - 3 + q, b + k, b + k, b - 3 + q, b + q)
+        }
+    }
+  }
+  // One petal, narrow at its claw and blunt at the end. `out` leads away from
+  // the middle of the flower and `face` is the way the flower looks.
+  petal(at: V, out: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number, curl = 0.2) {
+    const side = V(0, 0, 0).crossVectors(face, out).normalize()
+    const heart = this.vertex(at, face, c, access * 0.7, swing, Kind.petal, [0, -1])
+    const l = length * this.grown,
+      w = 0.5 * width * this.grown
+    const edge = (s: number, t: number, wide: number) =>
+      this.vertex(
+        at
+          .clone()
+          .addScaledVector(out, t * l)
+          .addScaledVector(side, s * wide * w)
+          .addScaledVector(face, curl * l * (0.9 * t - 1.1 * t * t) + 0.05 * l * wide),
+        face
+          .clone()
+          .addScaledVector(out, curl * (2.2 * t - 0.9))
+          .addScaledVector(side, -0.3 * s)
+          .normalize(),
+        c,
+        access,
+        swing,
+        Kind.petal,
+        [s, 2 * t - 1],
+      )
+    if (this.fine) {
+      edge(-1, 0.58, 0.96)
+      edge(-0.6, 0.97, 0.98)
+      edge(0.6, 0.97, 0.98)
+      edge(1, 0.58, 0.96)
+      this.index.push(heart, heart + 1, heart + 2, heart, heart + 2, heart + 3, heart, heart + 3, heart + 4)
+    } else {
+      edge(-1, 0.82, 0.9)
+      edge(1, 0.82, 0.9)
+      this.index.push(heart, heart + 1, heart + 2)
+    }
+  }
+  // An open flower of a few petals. From more than a few metres only its
+  // outline counts, and then it is one patch.
+  floret(
+    at: V,
+    face: V,
+    radius: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    { petals = 5, wide = 1.05, curl = 0.2 } = {},
+  ) {
+    const u = V(face.z + 0.013, 0.02, -face.x).normalize(),
+      w = V(0, 0, 0).crossVectors(face, u)
+    const turn = this.rnd() * 6.3
+    const way = (a: number) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
+    if (this.fine) {
+      for (let i = 0; i < petals; i++) {
+        const out = way(turn + (i * 2 * Math.PI) / petals + this.jit(0.08))
+        const own = face.clone().addScaledVector(out, this.jit(0.25)).normalize()
+        this.petal(at, out, own, radius * (0.94 + 0.12 * this.rnd()), radius * wide, c, access, swing, curl)
+      }
+      return
+    }
+    const r = radius * this.grown
+    const heart = this.vertex(at, face, c, access * 0.8, swing, Kind.petal, [0, -1])
+    const n = this.coarse > 9 ? 4 : this.coarse > 1 ? 6 : 2 * petals
+    for (let i = 0; i < n; i++) {
+      // Pairs of corners make the blunt end of a petal.
+      const a = turn + (this.coarse > 1 ? (i * 2 * Math.PI) / n : (2 * Math.PI * (Math.floor(i / 2) + (i % 2 ? 0.31 : -0.31))) / petals)
+      const out = way(a)
+      this.vertex(
+        at
+          .clone()
+          .addScaledVector(out, r)
+          .addScaledVector(face, curl * r * (i % 4 ? 0.8 : 1.3)),
+        face.clone().addScaledVector(out, -0.2).normalize(),
+        c,
+        access,
+        swing,
+        Kind.petal,
+        [this.coarse > 1 ? 0 : i % 2 ? 0.8 : -0.8, 1],
+      )
+      this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % n))
+    }
+  }
+  geometry(name: string) {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.position, 3))
+    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normal), 4, true))
+    g.setAttribute('tone', new T.BufferAttribute(Uint8Array.from(this.tone), 4, true))
+    g.setAttribute('data', new T.BufferAttribute(Uint8Array.from(this.data), 4, true))
+    g.setIndex(this.index)
+    g.computeBoundingSphere()
+    g.name = name
+    return g
+  }
+}
+
+export const smooth = (t: number) => {
+  const x = Math.min(1, Math.max(0, t))
+  return x * x * (3 - 2 * x)
+}
+// A gently curved shoot from one point in a direction, bending with `sag`.
+export function shoot(w: Weave, from: V, dir: V, length: number, steps: number, wander: number, sag: number) {
+  const path = [from.clone()]
+  const d = dir.clone().normalize()
+  for (let i = 0; i < steps; i++) {
+    d.add(V(w.jit(wander), w.jit(wander) - sag, w.jit(wander))).normalize()
+    path.push(path[i].clone().addScaledVector(d, length / steps))
+  }
+  return path
+}
+export const along = (path: V[], t: number) => {
+  const s = Math.min(path.length - 1.001, Math.max(0, t * (path.length - 1))),
+    i = Math.floor(s)
+  return {
+    p: path[i].clone().lerp(path[i + 1], s - i),
+    d: path[i + 1].clone().sub(path[i]).normalize(),
+  }
+}
+

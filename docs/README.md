@@ -10,7 +10,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Every push to an open pull request queues a browser check on a few hosted Macs, and that queue delays releases, so run your own checks here and group your pushes. The release thread combines branches, bakes the light once, runs the browser check once and publishes. If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
 ## Interiors
 
@@ -48,6 +48,7 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 | Trees | Trees and all living plants |
 | Ground | Roads, kerbs, paving, lawns |
 | River | The Seine, the city, the sky and the view from above |
+| Outline | The edge of the fair, its gates and fences |
 | South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout |
 | Interface | Everything on screen that is not the scene |
 | Loading | Load time and how shapes and pictures are built |
@@ -85,6 +86,8 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
+| [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
 | [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
 | [Bridge](places/bridge.md) | The two rows of shops |
@@ -98,7 +101,9 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 
 | Page | Covers |
 |---|---|
+| [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
 | [Interface](interface.md) | Flights, the archive and their checks |
+| [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |
 | [Loading and speed](loading.md) | What the wait is made of, and the traps |
 | [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check |
 | [REALISM.md](../REALISM.md) | The plan |

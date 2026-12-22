@@ -2,7 +2,8 @@ import * as T from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 
 // The pavilion has its own set of finishes on the shared casting form.
-export type ItalianFinish =
+export type ItalianFinish = StreetFinish | HallFinish
+export type StreetFinish =
   | 'travertine'
   | 'marble'
   | 'brick'
@@ -13,6 +14,25 @@ export type ItalianFinish =
   | 'gilt'
   | 'iron'
   | 'shade'
+// Finishes of the entrance hall, which has its own light.
+export type HallFinish =
+  | 'plaster'
+  | 'frieze'
+  | 'carrara'
+  | 'sienna'
+  | 'inlay'
+  | 'gilded'
+  | 'voussoir'
+  | 'tiles'
+  | 'bowl'
+  | 'pool'
+  | 'glaze'
+  | 'glow'
+  | 'olive'
+  | 'velvet'
+  | 'patina'
+  | 'silver'
+  | 'gold'
 export type Mason = Omit<Form, 'use' | 'parts' | 'geometry' | 'finish'> & {
   use(finish: ItalianFinish, colour?: number, scale?: number): Mason
   geometry(finish: ItalianFinish): { geometry: T.BufferGeometry; matrix: T.Matrix4 }

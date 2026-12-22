@@ -4,7 +4,8 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { boxEdge, paleBed } from '../flowerBeds.ts'
+import { hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -1392,11 +1393,9 @@ function avenueBeds() {
   for (const [from, to] of [
     [321.4, 333.6],
     [338.3, 350.6],
-    [355.8, 362.4],
   ]) {
     const middle = (from + to) / 2,
-      long = to - from,
-      garden = middle < 350
+      long = to - from
     box(-13.45, 0, middle, 4.8, 0.05, long, 0x3d3325)
     grow(
       'quickset',
@@ -1415,38 +1414,13 @@ function avenueBeds() {
       }),
     )
     // Bare soil under the hedge and the shrubs behind it.
-    if (garden) box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
-    // One tall clipped yew stands in the bed before the house. A47222.
-    if (!garden) cone(-14.5, 358.2, 0.62, 3.9, 0.04)
+    box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
     if (middle < court.z) box(-15.42, 0, 334.1, 0.75, 0.045, 1.2, 0x3d3325)
-    hedge(-11.13, middle, 0.34, long + 0.1, 0.27)
-    for (const end of [-1, 1]) hedge(-13.05, middle + end * (long / 2 - 0.12), 3.6, 0.34, 0.27)
+    boxEdge([-11.13, from], [-11.13, to])
+    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.33, end], [-14.85, end])
     verge(-10.58, middle, 0.76, long + 1.7, 0.19)
     verge(-13.1, from - 0.45, 4.3, 0.8)
-    const carpet: Seedling[] = [],
-      blue: Seedling[] = []
-    const rows = Math.round((long - 0.9) / 0.335) + 1
-    for (let i = 0; i < 11; i++)
-      for (let j = 0; j < rows; j++) {
-        const t = i * rows + j
-        const plant = {
-          x: -14.85 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
-          y: 0.04,
-          z: from + 0.45 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
-          turn: t * 2.4,
-        }
-        const height = 0.92 + 0.14 * Math.sin(t * 1.7)
-        carpet.push({
-          ...plant,
-          size: 1.12 + 0.14 * Math.sin(t * 2.9),
-          height,
-          colour: [0xb8452e, 0xc4552f, 0xb23c28, 0xefe9de, 0xb8452e, 0xc4552f, 0xe8ded0][t % 7],
-        })
-        if (garden && t % 6 === 1)
-          blue.push({ ...plant, x: plant.x + 0.16, size: 0.7, height: 0.98, colour: 0x4f5da6 })
-      }
-    grow('carpet', carpet)
-    grow('daisy', blue)
+    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3])
   }
   // Broad and small leaves mixed, heaped above the clipped hedge.
   const mixed = both

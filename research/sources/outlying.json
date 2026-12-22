@@ -46,5 +46,22 @@
    "sculpture/honour-seven-normal.webp",
    "sculpture/honour-seven-shade.webp"
   ]
+ },
+ "moma-leger-baluster": {
+  "type": "scan",
+  "title": "Le Balustre",
+  "maker": "Fernand Léger",
+  "date": "1925",
+  "archive": "Museum of Modern Art, New York, 179.1952",
+  "link": "https://www.moma.org/collection/works/79058",
+  "licence": "Link only",
+  "colour": true,
+  "supports": [
+   "112"
+  ],
+  "shows": "Oil on canvas, 129.5 by 97.2 cm. The museum's provenance has it bought at the pavilion in 1925.",
+  "files": [
+   "paintings/leger-balustre.webp"
+  ]
  }
 }

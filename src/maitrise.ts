@@ -343,11 +343,11 @@ function upper() {
   )
   box(-0.839, 10.426, 0, 8.17, 2.126, 5.219, stucco)
   // Shaggy clipped box crowns every terrace, with taller posts at the corners.
-  parapet(-0.839, 12.53, 0, 8.17, 5.22, 0.46)
+  parapet(-0.839, 12.53, 0, 8.17, 5.22, 0.27, 0.3)
   box(-1.572, 0, 0, 2.18, 10.562, 10.687, stucco)
   box(1.544, 0, 0, 6.087, 10.517, 10.263, stucco)
-  for (const s of both) hedge(1.55, s * 4.92, 6.08, 0.42, 0.5, 10.5, true)
-  for (const s of both) hedge(4.4, s * 3.9, 0.42, 1.7, 0.5, 10.5, true)
+  for (const s of both) hedge(1.55, s * 4.92, 6.08, 0.3, 0.27, 10.5)
+  for (const s of both) hedge(4.4, s * 3.9, 0.3, 1.7, 0.27, 10.5)
   for (const s of both) {
     // The rounded transition of the staircase lobby has four vertical lights.
     const x = -2.432,
@@ -355,7 +355,7 @@ function upper() {
     drum(x, 4.965, z, 2.327, 5.613, stucco, 32)
     for (let i = 0; i < 7; i++) {
       const a = i * 28 - 78
-      group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => hedge(0, 2.1, 1.12, 0.42, 0.48, 10.56, true))
+      group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => hedge(0, 2.1, 1.12, 0.3, 0.27, 10.56))
     }
     for (let i = 0; i < 4; i++) {
       const a = (i + 0.82) * 0.274
@@ -373,16 +373,16 @@ function upper() {
     }
     group(0.335, 0, s * 9.237, s < 0 ? 180 : 0, () => {
       box(0, 0, -2.402, 5.61, 8.5, 4.804, stucco)
-      parapet(0, 8.48, -2.402, 5.61, 4.8, 0.56)
-      for (const j of both) hedge(j * 2.584, -0.22, 0.44, 0.44, 1.2, 8.48, true)
+      parapet(0, 8.48, -2.402, 5.61, 4.8, 0.32, 0.3)
+      for (const j of both) hedge(j * 2.584, -0.22, 0.36, 0.36, 0.95, 8.48)
       pergola(4.082)
       group(2.806 * s, 0, -2.298, -90 * s, () => pergola(3.521))
     })
   }
   group(9.134, 0, 0, -90, () => {
     box(0, 0, -2.063, 5.6, 8.21, 4.125, stucco)
-    parapet(0, 8.19, -2.063, 5.6, 4.12, 0.52)
-    for (const j of both) hedge(j * 2.58, -0.22, 0.44, 0.44, 1.05, 8.19, true)
+    parapet(0, 8.19, -2.063, 5.6, 4.12, 0.32, 0.3)
+    for (const j of both) hedge(j * 2.58, -0.22, 0.36, 0.36, 0.85, 8.19)
     pergola(3.856)
   })
 }

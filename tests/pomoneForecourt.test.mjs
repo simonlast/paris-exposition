@@ -17,7 +17,7 @@ import { flush } from '../src/kit.ts'
 
 test('Pomone · planted return has soil beneath the stems and space to walk around both long edges', () => {
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
   scene.updateMatrixWorld()
   const tips = [],
@@ -50,7 +50,7 @@ test('Pomone · planted return has soil beneath the stems and space to walk arou
 
 test('A47152S · visible tub corners, fold continuity and recessed planting surface', () => {
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
   const mesh = scene.children.find((o) => o.geometry?.name === 'Pomone · folded vessel')
   assert.equal(mesh.count, 2)

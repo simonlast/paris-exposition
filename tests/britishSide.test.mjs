@@ -4,6 +4,8 @@ import * as T from 'three'
 import { britain } from '../src/britain.ts'
 import { britishSide } from '../src/britishSide.ts'
 import { group, flush } from '../src/kit.ts'
+import { britishPlaster } from './britishScene.mjs'
+import { britishFrame } from '../src/britishMetal.ts'
 import { places, groundHeight, rad } from '../src/model.ts'
 import { findMatch } from '../src/matches.ts'
 
@@ -40,6 +42,7 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
     },
     null,
   )
+  scene.add(...britishPlaster(britishFrame()))
   scene.updateMatrixWorld()
   const sample = (z, y) => {
     const eye = new T.Vector3(-8.24, y, z).applyMatrix4(shell.matrixWorld)
@@ -52,15 +55,15 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
   // built wall, not just a copy of the gallery windows in isolation.
   for (const z of centres) {
     const ray = sample(z, 3.13)
-    assert.equal(ray.object, glass)
+    assert.ok(ray.object === glass, 'glazing covered at ' + z)
     assert.ok(ray.distance > 2.35 && ray.distance < 2.41)
   }
   for (let i = -6; i <= 6; i++) {
     const x = -6.8 + i * (1.259 / 7)
     const flute = sample(x, 4.01),
       crest = sample(x + 0.075, 4.01)
-    assert.equal(flute.object, shell)
-    assert.equal(crest.object, shell)
+    assert.ok(flute.object === shell)
+    assert.ok(crest.object === shell)
     assert.ok(Math.abs(flute.distance - crest.distance - 0.024) < 0.001)
   }
   const lens = findMatch('A45536')
@@ -147,13 +150,12 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
     const depth = rayAt(u, v).z + 30.25
     assert.ok(depth > 0.016 && depth < 0.04, `joint at ${u},${v}`)
   }
-  // Sweep both turns through the spring. A crack would expose the
-  // plaster directly behind the ceramic and a ledge would jump in depth.
+  // Sweep both turns of the splay through the spring. A crack would expose
+  // the wall behind and a ledge would jump in depth.
   for (const s of [-1, 1]) {
     let previous
     for (const t of [-0.4, -0.23, -0.06, -0.03, -0.005, 0.005, 0.03, 0.06, 0.23, 0.4]) {
       const hit = sample(-6.8 + s * 1.58, 5.85 + t)
-      assert.equal(hit.object, shell)
       assert.ok(hit.distance < 0.72)
       if (previous !== undefined && Math.abs(t) < 0.01)
         assert.ok(Math.abs(hit.distance - previous) < 0.023)

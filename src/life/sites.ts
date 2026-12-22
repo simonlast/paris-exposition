@@ -91,27 +91,33 @@ export const seats: Seat[] = [
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
   [27.58, -116.41, 80],
-  // A45594S and A45557S. Facing the French gallery, with bent iron chairs at
-  // the near end, then a second knot past the gap in the planting.
-  [34.82, 361.6, 62, 'iron'],
-  [34.45, 362.5, 84],
-  [34.2, 363.45, 100, 'iron'],
-  [34.72, 364.25, 72],
-  ...row([34.3, 365.3], [34.26, 377.3], 15, 86, [4]),
-  [34.22, 396.3, 70],
-  [34.1, 397.2, 96],
-  [34.55, 398.1, 60],
-  [34.18, 400.6, 88],
-  ...row([34.05, 409.5], [34.05, 412.6], 4, 92),
+  // A45594S and A45595S. Facing the French gallery along the grass, with bent
+  // iron chairs at the near end, then a second knot past the portal of Nancy.
+  [34.5, 373.35, 40, 'iron'],
+  [34.55, 375.3, 72],
+  [33.98, 375.7, 96, 'arm'],
+  [33.9, 377.0, 84],
+  ...row([33.98, 378.6], [33.86, 389.9], 11, 88, [4]),
+  [34.25, 404.0, 78],
+  [34.5, 404.9, 108],
+  [34.1, 406.1, 92],
+  [34.4, 409.6, 70],
+  [34.45, 417.6, 96],
+  // A45557S. Three loose ones in the foreground, and two by the shrubs.
+  [34.74, 368.03, 186, 'iron'],
+  [33.85, 365.75, 256],
+  [34.08, 368.05, 97],
+  [34.0, 355.5, 92],
+  [34.12, 354.85, 80],
   // A45489. Loose chairs under and before the foreign gallery.
-  [-40.55, 343.76, 238],
-  [-39.67, 343.29, 262, 'arm'],
-  [-44.5, 343.35, 118],
-  [-45.55, 342.2, 160],
-  [-45.87, 332.23, 78],
-  [-36.6, 334.9, 262],
-  [-36.75, 336.3, 288],
-  [-36.4, 338.6, 250, 'folded'],
+  [-41.17, 338.8, 238, 'arm'],
+  [-40.62, 338.2, 262, 'arm'],
+  [-44.72, 339.6, 118],
+  [-45.67, 330.5, 78],
+  [-42.77, 325.6, 180],
+  [-37.07, 328.1, 176],
+  [-36.62, 332.2, 262],
+  [-36.42, 333.6, 288],
   // A47963. Folding chairs left on the terraces by the iron gateways.
   ...row([-60.15, 264.6], [-59.35, 264.0], 4, 118),
   [-58.75, 265.6, 124],
@@ -155,13 +161,23 @@ for (let i = 0; i < 13; i++) {
     v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
   tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
 }
+// Six more in the shade of the overhang at its back, seen from the terrace of
+// L'Esprit Nouveau.
+for (let i = 0; i < 6; i++) {
+  const u = 17.4 - i * 1.7,
+    v = -7.3 - 0.9 * (i % 2)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
+}
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,
       r = 0.64 + 0.12 * Math.sin(i + k * 2)
     const c = Math.sin(a),
       d = Math.cos(a)
-    seats.push([x + c * r, z + d * r, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
+    // No chair stands half on the kerb of the back terrace, z -171.88.
+    const back = z + d * r,
+      clear = Math.abs(back + 171.88) < 0.3 ? -171.56 : back
+    seats.push([x + c * r, clear, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
   }
 
 // A45691. Green city benches on the far footway, facing the basin.
@@ -185,10 +201,6 @@ export const crates: Crate[] = [
   { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
   { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
-
-// A47099. One octagonal box before each pier of the shopping gallery. The
-// near rim gives .8 m across and .36 m high against the pier width.
-export const troughs = { x: 56.02, step: 0.62, width: 0.8, height: 0.36 }
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
 // ledge along the Italian front, four on the ends of the steps. The seat is
@@ -217,7 +229,7 @@ export const kiosks = [
 export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
-export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
+export const chests = [{ x: -63.72, z: 344.1, facing: 196 }]
 
 // Shared with the walk, so nobody passes through a chair or a crate.
 const cell = 4
