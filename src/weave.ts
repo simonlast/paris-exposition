@@ -256,10 +256,10 @@ export class Weave {
       const v = Math.sin(at.x * 917.3 + at.y * 613.7 + at.z * 431.9 + 12.9898 * k) * 43758.5453
       return 2 * (v - Math.floor(v)) - 1
     }
-    const bend = 0.16 + 0.13 * own(1),
-      fold = 0.3 + 0.2 * own(2),
-      sway = 0.06 * own(3),
-      twist = 0.35 * own(4),
+    const bend = 0.22 + 0.2 * own(1),
+      fold = 0.36 + 0.24 * own(2),
+      sway = 0.09 * own(3),
+      twist = 0.5 * own(4),
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
       [0.1, 0.045],
@@ -321,7 +321,7 @@ export class Weave {
     if (this.steady) this.discs.push({ c: at.clone().addScaledVector(along, 0.45 * l), n, r2: (0.75 * l * w * 2) / Math.PI, swing, first: this.position.length / 3 })
     if (this.fine && this.needled && swing) return this.sprig(at, along, side, n, l, w, c, access, swing)
     // What never sways only darkens the gaps behind the leaves.
-    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
+    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, (broad ? 1.035 : 0.975) * w, c, access, swing)
     if (round && this.coarse === 1) {
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]
