@@ -727,8 +727,7 @@ export function longGallery(side: Side) {
                 0,
                 0,
                 0.02,
-                // This wall sees no sun, only the blue of open sky.
-                { tone: 0xc9c3be, shade: [1.2, 1.17, 1.12] },
+                { tone: 0xc9c3be },
               )
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
             })

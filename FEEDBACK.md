@@ -186,3 +186,8 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 - **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
 - **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
 - **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.
+
+## Paintings · December 2026
+
+- **The standard.** Simon approved the nine walled garden paintings as live in release 10. They look real because their detail is the photograph's own.
+- **Over-sharpened.** A newer Le Poète was “over-sharpened and wrong”, worse than a soft one that was “fine”. A newer Les Sports was “too vivid” and “slightly off”, because lifting the haze also raised contrast and colour. Both went back to release 10. Never filter detail into being. Look for a better photograph first, and stay soft where there is none. See [crafts/paintings.md](crafts/paintings.md#what-simon-said).
