@@ -24,7 +24,7 @@ test('A45572S · the four freestanding pieces bear on the landing', () => {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       const [x, , z] = matrix.elements.slice(12)
-      if (x >= 45 && z > 210 && z < 231)
+      if (x >= 45 && z > 210 && z < 233)
         boxes.push({ x, z, box: mesh.geometry.boundingBox.clone().applyMatrix4(matrix) })
     }
   }

@@ -103,7 +103,8 @@ test('Galerie · the aisle runs from Pomone to La Maîtrise, and every opening l
   }
   assert.ok(Math.abs(p.z - (g.last - 1.5)) < 0.1 && Math.abs(p.x - aisle) < 1e-6, 'stopped at ' + [p.x, p.z])
   for (let i = 4; i < g.bays; i++) {
-    const z = g.first + (i + 0.5) * g.pitch
+    // The board and the striped post of A45572S stand in two openings. Pass beside them.
+    const z = g.first + (i + ([18, 20].includes(i) ? 0.68 : 0.5)) * g.pitch
     for (let x = i === 4 ? 57 : 55; x < g.wall - 0.35; x += 0.05) assert.ok(walkable(x, z), 'blocked at ' + [x, z])
     assert.ok(!walkable(g.wall, z), 'through a shop front')
   }
