@@ -527,44 +527,51 @@ function plinth(w: number, h: number, d: number) {
   return fuse(painted(lower, 0xbdb8ac), painted(upper, 0xd9d5ca))
 }
 
-export function lambertStand(garden: Garden) {
+// One run of trellis from a to b with its rosettes. `foot` is the ground there.
+export function trellisRun(
+  a: readonly [number, number],
+  b: readonly [number, number],
+  blooms: readonly number[],
+  foot: number,
+) {
   // Local x follows the run and the front faces its left-hand side.
-  for (const { a, b, blooms } of trellis) {
-    const du = b[0] - a[0],
-      dv = b[1] - a[1],
-      length = Math.hypot(du, dv)
-    const bearing = (Math.atan2(dv, du) * 180) / Math.PI
-    const foot = turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03
-    relief(
-      'lambert-lattice-' + length.toFixed(2),
-      () => lattice(length),
-      (a[0] + b[0]) / 2,
-      foot,
-      (a[1] + b[1]) / 2,
-      1,
-      1,
-      1,
-      0xffffff,
-      bearing,
-    )
-    // Rosettes on both faces, so either side of the run reads.
-    const nu = -dv / length,
-      nv = du / length
-    for (const t of blooms)
-      for (const s of [1, -1])
-        relief(
-          'lambert-shell',
-          rosetteForm,
-          a[0] + (du * t) / length + nu * 0.05 * s,
-          foot + 0.71,
-          a[1] + (dv * t) / length + nv * 0.05 * s,
-          0.98,
-          1,
-          1,
-          0xffffff,
-          bearing + (s > 0 ? 0 : 180),
-        )
-  }
+  const du = b[0] - a[0],
+    dv = b[1] - a[1],
+    length = Math.hypot(du, dv)
+  const bearing = (Math.atan2(dv, du) * 180) / Math.PI
+  relief(
+    'lambert-lattice-' + length.toFixed(2),
+    () => lattice(length),
+    (a[0] + b[0]) / 2,
+    foot,
+    (a[1] + b[1]) / 2,
+    1,
+    1,
+    1,
+    0xffffff,
+    bearing,
+  )
+  // Rosettes on both faces, so either side of the run reads.
+  const nu = -dv / length,
+    nv = du / length
+  for (const t of blooms)
+    for (const s of [1, -1])
+      relief(
+        'lambert-shell',
+        rosetteForm,
+        a[0] + (du * t) / length + nu * 0.05 * s,
+        foot + 0.71,
+        a[1] + (dv * t) / length + nv * 0.05 * s,
+        0.98,
+        1,
+        1,
+        0xffffff,
+        bearing + (s > 0 ? 0 : 180),
+      )
+}
+export function lambertStand(garden: Garden) {
+  for (const { a, b, blooms } of trellis)
+    trellisRun(a, b, blooms, turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03)
   relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const { u, v, y, r } of pots)
     relief('lambert-pot', pot, u, y - potHeight * 0.86, v, r / 0.88, potHeight, r / 0.88, 0xe4dfd2)

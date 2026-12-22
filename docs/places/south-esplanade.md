@@ -13,7 +13,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Concrete post north of the lawn | -41, 255.6 |
 | Goldscheider (41) | -20, 206.3, front to the avenue |
 | Copenhagen | -46, 189.3 and -46, 155.8 |
-| Plot 45 | -20, 137.6 |
+| Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
+| Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
 | French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
@@ -53,6 +54,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
+- Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
