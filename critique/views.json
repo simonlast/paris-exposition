@@ -5115,7 +5115,7 @@
  "A47971S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.",
   "simon": [],
   "verdicts": [
    {
@@ -5128,6 +5128,78 @@
      "Balcony railings: the photograph shows flat, crisp carved flowers and scrolls spreading along the foot, with bold fountain arches. The scene has lumpy, crumpled white heaps, a blank box in the middle and thin wiry arches."
     ],
     "holds": "The front elevation, windows, folding grilles, fluted walls and monogram are in the right places."
+   },
+   {
+    "release": "release-15",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.",
+     "The roofs are smeared grey streaks and the two dormers are brown sticks round a flat triangle. The plate has crisp slate courses, and each dormer is a solid slated roof that runs back to the gable.",
+     "The flowers on the balconies are crumpled star lumps beside a blank box. The plate has separate blooms, spirals and leaves, cut deep, under a fountain of broad flat stepped bands.",
+     "The basket is a tall tank with two rows of eight-sided rings on a ribbed wall. The plate has a squat basket with two carved bands of leaves, against plain plaster, in a hedge with a shrub at its left.",
+     "The frames along the front hold loose leaves over black. The plate has pale frames packed with a dense, pale, knobbly surface, level at the top.",
+     "The monogram is straight AYA with two closed rings; the plate has one flowing line with a loop at the top and an open hook at the bottom.",
+     "The ribs are fat round pipes and the window frames thick and square. The plate has narrow shallow reeds in panels, and thin edges almost flush with the wall.",
+     "The window grilles are long thin diamonds over a dark striped sheet; the plate has small riveted lattice, partly drawn back, with glass behind.",
+     "The little roof of the bay has big blurred scales on a thick brown plank; the plate has small crisp scales, then fine courses to a thin flared eave.",
+     "Close up, a see-through piece of roof hangs over the right balcony and pale stripes cross the sky.",
+     "The end walls stand upright like white boxes; the plate has them leaning inward. The post at the end of the side balcony is missing."
+    ],
+    "holds": "The gable, bay, balconies, windows and basket all stand where the plate has them.",
+    "close": [
+     {
+      "name": "Gable with its letter",
+      "real": false,
+      "true": false,
+      "worst": "A thin black edge for a deep pale hood; another monogram."
+     },
+     {
+      "name": "Bay window and its roof",
+      "real": false,
+      "true": false,
+      "worst": "Blurred scales on a plank; stretched grilles."
+     },
+     {
+      "name": "Left balcony and relief",
+      "real": false,
+      "true": false,
+      "worst": "Star lumps for flowers and thin tubes for the fountain."
+     },
+     {
+      "name": "Ribbed wall and left window",
+      "real": false,
+      "true": false,
+      "worst": "Ribs like plastic pipes."
+     },
+     {
+      "name": "Right balcony and door",
+      "real": false,
+      "true": false,
+      "worst": "Ribbing on a wall that is plain in the plate."
+     },
+     {
+      "name": "Basket of flowers at the right",
+      "real": false,
+      "true": false,
+      "worst": "A riveted tank with eight-sided rings."
+     },
+     {
+      "name": "Low rough wall and lawn",
+      "real": false,
+      "true": false,
+      "worst": "Loose leaves over a black void."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -5866,7 +5938,7 @@
  "CH-Simultane": {
   "owner": "Bridge",
   "matters": 4,
-  "next": "",
+  "next": "The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.",
   "simon": [
    {
     "release": "release-8",
@@ -5884,6 +5956,76 @@
      "The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board."
     ],
     "holds": "The patterned screens, open book, bags, lettering layout and speckled base are very close in place and design."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.",
+     "A raised beige step and dark asphalt run along the front. In the plate pale worn paving meets a two-part dark plinth: a speckled band, a thin pale line and a darker base.",
+     "Three of the four cloths are not the right design. The third panel has short separate pale bars at two angles on dark cloth, not a wide plaid; the left one is darker with bundles of fine uprights; the zigzag edge is dense nested diamonds.",
+     "The uprights of N and M are hairlines, so the letters read as wedges. In the plate every stroke is about equally heavy.",
+     "The panel behind the letters is a clean pale blue grey; the plate has it dark, streaked and uneven, which makes the white letters stand out.",
+     "The clothes are smooth bells with a fur ring on top; the plate has a draped coat with folds.",
+     "At the right a scarf stands stiffly on a post over the box. The plate has a rounded form with a dark arched outline, and the scarf falls from it in broad curves.",
+     "The awning is one fat lumpy roll. The plate has a slim roll of two layers with slanting stripes, a sunlit fold on top and a tied end.",
+     "The bags in the doorway are plain blocks with the same gold square; the plate has pale irregular ornament on their fronts.",
+     "Reflections and shadow edges in the window are stepped like pixels, and plain bars stand where the plate mirrors turned balusters."
+    ],
+    "holds": "The names and line breaks, the triangle cloth, the open book, the patterned box and the speckled plinth are all recognisably the same shop.",
+    "close": [
+     {
+      "name": "Raised letters at the right",
+      "real": false,
+      "true": false,
+      "worst": "Hairline uprights on a clean pale panel."
+     },
+     {
+      "name": "Patterned cloths",
+      "real": false,
+      "true": false,
+      "worst": "Only the triangle cloth is the right design."
+     },
+     {
+      "name": "Open book and small things",
+      "real": false,
+      "true": false,
+      "worst": "The book is close; the scarf and bag at the right are not."
+     },
+     {
+      "name": "Upright letters MAROQUINERIE",
+      "real": false,
+      "true": false,
+      "worst": "M and N almost break up."
+     },
+     {
+      "name": "Awning and window top",
+      "real": false,
+      "true": false,
+      "worst": "A fat even sausage under a flat board."
+     },
+     {
+      "name": "Shelves in the doorway",
+      "real": false,
+      "true": false,
+      "worst": "Plain boxes with repeated clasps."
+     },
+     {
+      "name": "Plinth and pavement",
+      "real": false,
+      "true": false,
+      "worst": "An invented step, one-part plinth, asphalt."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -7141,7 +7283,7 @@
  "A46215S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.",
   "simon": [],
   "verdicts": [
    {
@@ -7154,6 +7296,78 @@
      "Urns and arch: the photograph has crisp, shallow flower carving over the urn panels and thick ribbed scrolls curling down the top. The scene has blurred, lumpy blotches on some panels and thin scrolls with flat spiral sides. The stepped arch is dark brown stone instead of pale, glittering gold mosaic."
     ],
     "holds": "The row of four giant urns, their size and spacing, and the curve of the kerb are convincing."
+   },
+   {
+    "release": "signs 6f27a36d",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.",
+     "The crowns are squat brackets with many-sided spirals and brown sawtooth edges. The plate has tall slender reeded ribbons that hang and overlap, with gaps between them.",
+     "The tower and the fountain arch stand too far right, so the tower is cut off after two windows. In the plate three tall windows show, a second tower, a flag and a lamp, and the arch stands in front of the restaurant doors and sign.",
+     "The arch is smooth brown boxes with camouflage flecks and loose pale triangles. The plate has rough many-coloured broken stone with glassy falls over each step.",
+     "Both bronzes on the arches are faceless yellow mannequins with stumps for hands; the plate has a crouching body leaning on its arms.",
+     "The stone is beige and cloudy with wide smudged grooves and stains that float in mid face. The plate is paler, with hairline joints and thin drips that start at the ledges.",
+     "The band at the top and the waist of each urn is a row of loose white cubes, and the bowl flutes are too coarse; in the plate both are fine.",
+     "A straight seam with pale dashes crosses the road, and its surface is long blurred streaks. The plate has a flaking patchy crust.",
+     "The kerb is tall, straight and evenly jointed; the plate has a low worn edge that curves away.",
+     "The tall windows have a stepped zigzag like pixels; the plate has fine curling figured work.",
+     "The roses are flat cards on canes; the plate has dense rounded bushes and a thick trailing plant on the arch."
+    ],
+    "holds": "The four great urns recede in the right rhythm and size on their pedestals, with the tower and the arch on the other side of the road.",
+    "close": [
+     {
+      "name": "First urn and its figures",
+      "real": false,
+      "true": false,
+      "worst": "Blurred dents for flowers; squat scrolls with sawtooth edges."
+     },
+     {
+      "name": "Pedestals",
+      "real": false,
+      "true": false,
+      "worst": "Airbrushed smears instead of drips from the ledge."
+     },
+     {
+      "name": "Row of urns",
+      "real": false,
+      "true": false,
+      "worst": "Identical scrolls round a flat plank, wide brown grooves."
+     },
+     {
+      "name": "Wine tower balconies",
+      "real": false,
+      "true": false,
+      "worst": "A zigzag for the figured windows; a tower, flag and lamp are missing."
+     },
+     {
+      "name": "Shop signs at the foot",
+      "real": false,
+      "true": false,
+      "worst": "The arch looks like rusty sheet metal and the sign stands clear of it."
+     },
+     {
+      "name": "Arches and bronzes",
+      "real": false,
+      "true": false,
+      "worst": "Faceless figures and an arch of plain boxes."
+     },
+     {
+      "name": "Ground",
+      "real": false,
+      "true": false,
+      "worst": "A smooth sheet with a straight seam across the road."
+     }
+    ]
    }
   ],
   "pictures": [

@@ -585,6 +585,49 @@ layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beau
 
 **Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
 
+## A47971S
+
+**Art appliqué aux métiers** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47971S.webp" width="300" alt="Photograph A47971S"> | <img src="../../critique/pictures/A47971S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47971S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 59 | 60 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Main gable: the photograph shows a thick, rounded, pale plaster edge curling up at the ends, casting a soft shadow. The scene draws a thin, dark brown edge round it, which changes the whole front, with a stray dark lump at the right end.
+2. Roof: the photograph shows fine slate courses, a chimney pipe, and a deep dark side slope joining the gable to the small dormer. The scene has a smooth roof with smeared grey streaks, no pipe, and thin flat dormers with no roof running back.
+3. Balcony railings: the photograph shows flat, crisp carved flowers and scrolls spreading along the foot, with bold fountain arches. The scene has lumpy, crumpled white heaps, a blank box in the middle and thin wiry arches.
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.
+2. The roofs are smeared grey streaks and the two dormers are brown sticks round a flat triangle. The plate has crisp slate courses, and each dormer is a solid slated roof that runs back to the gable.
+3. The flowers on the balconies are crumpled star lumps beside a blank box. The plate has separate blooms, spirals and leaves, cut deep, under a fountain of broad flat stepped bands.
+4. The basket is a tall tank with two rows of eight-sided rings on a ribbed wall. The plate has a squat basket with two carved bands of leaves, against plain plaster, in a hedge with a shrub at its left.
+5. The frames along the front hold loose leaves over black. The plate has pale frames packed with a dense, pale, knobbly surface, level at the top.
+6. The monogram is straight AYA with two closed rings; the plate has one flowing line with a loop at the top and an open hook at the bottom.
+7. The ribs are fat round pipes and the window frames thick and square. The plate has narrow shallow reeds in panels, and thin edges almost flush with the wall.
+8. The window grilles are long thin diamonds over a dark striped sheet; the plate has small riveted lattice, partly drawn back, with glass behind.
+9. The little roof of the bay has big blurred scales on a thick brown plank; the plate has small crisp scales, then fine courses to a thin flared eave.
+10. Close up, a see-through piece of roof hangs over the right balcony and pale stripes cross the sky.
+11. The end walls stand upright like white boxes; the plate has them leaning inward. The post at the end of the side balcony is missing.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gable with its letter | fail | fail | A thin black edge for a deep pale hood; another monogram. |
+| Bay window and its roof | fail | fail | Blurred scales on a plank; stretched grilles. |
+| Left balcony and relief | fail | fail | Star lumps for flowers and thin tubes for the fountain. |
+| Ribbed wall and left window | fail | fail | Ribs like plastic pipes. |
+| Right balcony and door | fail | fail | Ribbing on a wall that is plain in the plate. |
+| Basket of flowers at the right | fail | fail | A riveted tank with eight-sided rings. |
+| Low rough wall and lawn | fail | fail | Loose leaves over a black void. |
+
+**Next:** The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.
+
 ## A45488
 
 **The gallery behind Lyon** · matters 4 of 5
@@ -910,6 +953,49 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 
 **Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
 
+## A46215S
+
+**Sèvres · The great urns** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 36 | 33 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Centre background: the photograph closes the street with large leafy trees and a low fence. The scene leaves it open to a big apartment block and a long empty street.
+2. Restaurant tower at right: in the photograph it stands further left, so its full balcony front, three tall windows, second turret and a flagpole are visible. In the scene it is shifted right and cut off by the frame, and the flag and the street lamp are missing.
+3. Urns and arch: the photograph has crisp, shallow flower carving over the urn panels and thick ribbed scrolls curling down the top. The scene has blurred, lumpy blotches on some panels and thin scrolls with flat spiral sides. The stepped arch is dark brown stone instead of pale, glittering gold mosaic.
+
+**signs 6f27a36d, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
+2. The crowns are squat brackets with many-sided spirals and brown sawtooth edges. The plate has tall slender reeded ribbons that hang and overlap, with gaps between them.
+3. The tower and the fountain arch stand too far right, so the tower is cut off after two windows. In the plate three tall windows show, a second tower, a flag and a lamp, and the arch stands in front of the restaurant doors and sign.
+4. The arch is smooth brown boxes with camouflage flecks and loose pale triangles. The plate has rough many-coloured broken stone with glassy falls over each step.
+5. Both bronzes on the arches are faceless yellow mannequins with stumps for hands; the plate has a crouching body leaning on its arms.
+6. The stone is beige and cloudy with wide smudged grooves and stains that float in mid face. The plate is paler, with hairline joints and thin drips that start at the ledges.
+7. The band at the top and the waist of each urn is a row of loose white cubes, and the bowl flutes are too coarse; in the plate both are fine.
+8. A straight seam with pale dashes crosses the road, and its surface is long blurred streaks. The plate has a flaking patchy crust.
+9. The kerb is tall, straight and evenly jointed; the plate has a low worn edge that curves away.
+10. The tall windows have a stepped zigzag like pixels; the plate has fine curling figured work.
+11. The roses are flat cards on canes; the plate has dense rounded bushes and a thick trailing plant on the arch.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| First urn and its figures | fail | fail | Blurred dents for flowers; squat scrolls with sawtooth edges. |
+| Pedestals | fail | fail | Airbrushed smears instead of drips from the ledge. |
+| Row of urns | fail | fail | Identical scrolls round a flat plank, wide brown grooves. |
+| Wine tower balconies | fail | fail | A zigzag for the figured windows; a tower, flag and lamp are missing. |
+| Shop signs at the foot | fail | fail | The arch looks like rusty sheet metal and the sign stands clear of it. |
+| Arches and bronzes | fail | fail | Faceless figures and an arch of plain boxes. |
+| Ground | fail | fail | A smooth sheet with a straight seam across the road. |
+
+**Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
+
 ## A46334S
 
 **Sèvres · Urns and court** · matters 3 of 5
@@ -1170,21 +1256,6 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
 3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
 
-## A47971S
-
-**Art appliqué aux métiers** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47971S.webp" width="300" alt="Photograph A47971S"> | <img src="../../critique/pictures/A47971S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47971S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 59 | 60 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Main gable: the photograph shows a thick, rounded, pale plaster edge curling up at the ends, casting a soft shadow. The scene draws a thin, dark brown edge round it, which changes the whole front, with a stray dark lump at the right end.
-2. Roof: the photograph shows fine slate courses, a chimney pipe, and a deep dark side slope joining the gable to the small dormer. The scene has a smooth roof with smeared grey streaks, no pipe, and thin flat dormers with no roof running back.
-3. Balcony railings: the photograph shows flat, crisp carved flowers and scrolls spreading along the foot, with bold fountain arches. The scene has lumpy, crumpled white heaps, a blank box in the middle and thin wiry arches.
-
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -1199,21 +1270,6 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 1. Both sides of the pavilion: the photograph has a richly patterned building with steps at left, and a low grey wall, two big white jars, steps and shrubs at right. The scene has a large tree at left and a long plain arcade of dark windows at right.
 2. Corner showcases and entrance: the photograph shows the cases closed by plain white blinds, and one dark door beside a pale arched opening. The scene has open cases with crude faceless dummies, and two blue doors split by a gold post.
 3. Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms.
-
-## A46215S
-
-**Sèvres · The great urns** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 36 | 33 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Centre background: the photograph closes the street with large leafy trees and a low fence. The scene leaves it open to a big apartment block and a long empty street.
-2. Restaurant tower at right: in the photograph it stands further left, so its full balcony front, three tall windows, second turret and a flagpole are visible. In the scene it is shifted right and cut off by the frame, and the flag and the street lamp are missing.
-3. Urns and arch: the photograph has crisp, shallow flower carving over the urn panels and thick ribbed scrolls curling down the top. The scene has blurred, lumpy blotches on some panels and thin scrolls with flat spiral sides. The stepped arch is dark brown stone instead of pale, glittering gold mosaic.
 
 ## A45517S
 

@@ -4545,5 +4545,211 @@
     0.97
    ]
   }
+ ],
+ "A45536": [
+  {
+   "name": "Great arch and its door",
+   "box": [
+    0.67,
+    0.3,
+    0.85,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Arms over the arch",
+   "box": [
+    0.7,
+    0.2,
+    0.82,
+    0.36
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Pleated crown and corner scroll",
+   "box": [
+    0.54,
+    0.04,
+    0.88,
+    0.3
+   ]
+  },
+  {
+   "name": "Blue arch and fountain",
+   "box": [
+    0.28,
+    0.36,
+    0.4,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Curved wall and its painted edge",
+   "box": [
+    0.25,
+    0.13,
+    0.6,
+    0.45
+   ]
+  },
+  {
+   "name": "Clipped trees, blue tubs and chairs",
+   "box": [
+    0.17,
+    0.68,
+    0.95,
+    0.92
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Restaurant tower and side windows",
+   "box": [
+    0.04,
+    0.05,
+    0.27,
+    0.85
+   ]
+  }
+ ],
+ "A45534": [
+  {
+   "name": "Great arch and its door",
+   "box": [
+    0.36,
+    0.36,
+    0.55,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Arms over the arch",
+   "box": [
+    0.4,
+    0.27,
+    0.5,
+    0.4
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Pleated crown",
+   "box": [
+    0.3,
+    0.16,
+    0.61,
+    0.32
+   ]
+  },
+  {
+   "name": "Pagoda lamps and clipped trees",
+   "box": [
+    0.26,
+    0.58,
+    0.42,
+    0.86
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Painted edge and right wall",
+   "box": [
+    0.58,
+    0.27,
+    0.72,
+    0.62
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Flags and ship",
+   "box": [
+    0.17,
+    0.1,
+    0.36,
+    0.33
+   ]
+  },
+  {
+   "name": "Lamp, trees and ground",
+   "box": [
+    0.03,
+    0.12,
+    0.28,
+    0.96
+   ]
+  }
+ ],
+ "A47212S": [
+  {
+   "name": "Statue of welcome",
+   "box": [
+    0.44,
+    0.52,
+    0.56,
+    0.83
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Tops of the piers",
+   "box": [
+    0.33,
+    0.27,
+    0.63,
+    0.5
+   ]
+  },
+  {
+   "name": "Face of a near pier",
+   "box": [
+    0.34,
+    0.42,
+    0.45,
+    0.83
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left piers and pots",
+   "box": [
+    0.21,
+    0.31,
+    0.36,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Hedges and low walls at the left",
+   "box": [
+    0.02,
+    0.5,
+    0.24,
+    0.83
+   ]
+  },
+  {
+   "name": "Right pier and what lies beyond",
+   "box": [
+    0.62,
+    0.32,
+    0.98,
+    0.83
+   ]
+  },
+  {
+   "name": "Ground",
+   "box": [
+    0.03,
+    0.78,
+    0.97,
+    0.98
+   ]
+  }
  ]
 }
