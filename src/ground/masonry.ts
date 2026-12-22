@@ -49,20 +49,23 @@ export function flagstones() {
           // The nearest edge, not counting the face itself. A swept stone only
           // has its two ends.
           vec3 room=vHalf-abs(vStone);
-          float edge=vHalf.y>8.?room.x:max(min(room.x,room.y),min(max(room.x,room.y),room.z));
+          bool swept=vHalf.y>8.;
+          float edge=swept?room.x:max(min(room.x,room.y),min(max(room.x,room.y),room.z));
           // Each block came from its own bed of the quarry, so move the scan.
           Ground g=hexGround(st+vWhich*7.,dFdx(st),dFdy(st),${layer('granite')});
           vec4 slow=texture2D(wearMap,vPaving.xz*.083+vWhich), quick=texture2D(wearMap,st*.61+vWhich*3.);
           vec4 fine=texture2D(wearMap,st*2.7);
-          vec3 rock=diffuseColor.rgb*(.76+.34*vWhich)*mix(vec3(1.),vec3(1.05,.99,.9),fract(vWhich*7.));
+          vec3 rock=diffuseColor.rgb*(swept?.89+.12*vWhich:.76+.34*vWhich)*mix(vec3(1.),vec3(1.05,.99,.9),fract(vWhich*7.));
           rock*=mix(vec3(1.),g.colour/vec3(.45,.436,.402),.5);
           rock*=.7+.34*slow.b+.3*quick.b;
           // Worn arrises, with chips broken out of them.
           float ragged=edge-.012*smoothstep(.6,.85,quick.g)*fine.b-.003*fine.g;
           float chip=(1.-smoothstep(0.,.007+foot,ragged))*min(1.,.016/foot);
+          // The joints of a moulding are hairlines (A47096S).
+          if(swept) chip*=.55;
           rock*=1.-.55*chip;
           // Dirt creeps in from the joints.
-          rock*=1.-.3*(1.-smoothstep(0.,.12,edge+.12*(quick.b-.5)));
+          rock*=1.-(swept?.1:.3)*(1.-smoothstep(0.,.12,edge+.12*(quick.b-.5)));
           // One stone in four is cracked across.
           float crack=0.;
           if(level&&fract(vWhich*13.)>.66){
