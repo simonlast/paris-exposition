@@ -166,9 +166,12 @@ window.proof = {
   async stand({ view, frames }) {
     let last,
       still = 0
+    const own = []
     await rest(view, 0)
     for (let i = 0; i < frames || (still < 2 && i < frames + 40); i++) {
+      const began = performance.now()
       draw(view, 0)
+      own.push(performance.now() - began)
       const now = pixels()
       if (i >= frames - 1) {
         const same = last && now.data.every((v, k) => Math.abs(v - last.data[k]) <= 2)
@@ -177,7 +180,21 @@ window.proof = {
         await new Promise((done) => setTimeout(done, 100))
       } else await finished()
     }
-    return { picture: await png(last), settled: still >= 2 }
+    return {
+      picture: await png(last),
+      settled: still >= 2,
+      own,
+      calls: window.meter.calls,
+      triangles: window.meter.triangles,
+    }
+  },
+  // A few frames from a place, so that it asks for what it needs.
+  async visit(view) {
+    for (let i = 0; i < 3; i++) {
+      draw(view, 0)
+      await finished()
+      await next()
+    }
   },
   async slowly({ view, time, samples }) {
     let sum, last
