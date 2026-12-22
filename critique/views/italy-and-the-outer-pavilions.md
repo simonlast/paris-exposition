@@ -1023,6 +1023,36 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
 
+## A47993
+
+**Bretagne · September** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47993.webp" width="300" alt="Photograph A47993"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The gables are smooth cream slabs with ruler-sharp edges; the photograph has coarse, stained render with worn edges
+2. The gables pinch inward below the shoulders like coffin lids where the photograph's sides fall almost straight, and the round opening has lost its dark ornament
+3. A pale slit runs round the chimney above its openings, so the cap looks detached
+4. The ridges have evenly spaced pegs on a pipe and the hips a raised tube; the photograph has slanting, overlapping slates and tight edges
+5. The low wire-mesh fence along the grass is missing, and the chairs are too large, all alike and in a row
+6. The tree at the left is a dense mass that covers the eave; the photograph has open sky beside the chimney
+7. The window panes are uniform charcoal without trees or sky, with smeared curtains and a swollen sill
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 stone gables | fail | fail | smooth slabs with pinched sides |
+| 02 chimney and finials | fail | fail | slit round the chimney, pegs on a pipe |
+| 03 curtained window | fail | fail | blank charcoal panes |
+| 04 chairs, turf and kerb | fail | fail | mesh fence missing, chairs too large |
+
+**Next:** The gables are smooth cream slabs with ruler-sharp edges; the photograph has coarse, stained render with worn edges
+
 ## A45693S
 
 **Porte d’Orsay · Boileau** · matters 3 of 5

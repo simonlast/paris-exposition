@@ -19016,5 +19016,64 @@
    }
   ],
   "pictures": []
+ },
+ "A47993": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The gables are smooth cream slabs with ruler-sharp edges; the photograph has coarse, stained render with worn edges",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The gables are smooth cream slabs with ruler-sharp edges; the photograph has coarse, stained render with worn edges",
+     "The gables pinch inward below the shoulders like coffin lids where the photograph's sides fall almost straight, and the round opening has lost its dark ornament",
+     "A pale slit runs round the chimney above its openings, so the cap looks detached",
+     "The ridges have evenly spaced pegs on a pipe and the hips a raised tube; the photograph has slanting, overlapping slates and tight edges",
+     "The low wire-mesh fence along the grass is missing, and the chairs are too large, all alike and in a row",
+     "The tree at the left is a dense mass that covers the eave; the photograph has open sky beside the chimney",
+     "The window panes are uniform charcoal without trees or sky, with smeared curtains and a swollen sill"
+    ],
+    "holds": "The blue joinery, the outline of the roofs and the place of house, gables and chimney over the road follow the photograph",
+    "close": [
+     {
+      "name": "01 stone gables",
+      "real": false,
+      "true": false,
+      "worst": "smooth slabs with pinched sides"
+     },
+     {
+      "name": "02 chimney and finials",
+      "real": false,
+      "true": false,
+      "worst": "slit round the chimney, pegs on a pipe"
+     },
+     {
+      "name": "03 curtained window",
+      "real": false,
+      "true": false,
+      "worst": "blank charcoal panes"
+     },
+     {
+      "name": "04 chairs, turf and kerb",
+      "real": false,
+      "true": false,
+      "worst": "mesh fence missing, chairs too large"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
