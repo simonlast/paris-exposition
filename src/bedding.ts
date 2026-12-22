@@ -3,6 +3,7 @@ import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { cell, meadow } from './meadow.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
+import { needles } from './sprigs.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import {
@@ -1798,7 +1799,7 @@ const ladder = (kind: Species): Level[] => {
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
-const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
+export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
@@ -1842,7 +1843,10 @@ class Close {
   chosen: Int8Array
   last = V(Infinity, 0, 0)
   zoom = 1
-  constructor(levels: T.InstancedMesh[], until: number[], whole: Plot, own: number[]) {
+  // Whether its nearest mesh still waits for its needles.
+  sprigs: boolean
+  constructor(levels: T.InstancedMesh[], until: number[], whole: Plot, own: number[], sprigs: boolean) {
+    this.sprigs = sprigs
     this.levels = levels
     this.until = until
     this.whole = whole
@@ -1860,6 +1864,12 @@ class Close {
       this.sort(eye)
     }
     for (const mesh of this.levels) mesh.visible = mesh.count > 0
+    if (this.sprigs && this.levels[0].visible) {
+      const { attributes, index } = needles(this.levels[0].geometry)
+      for (const [k, a] of Object.entries(attributes)) this.levels[0].geometry.setAttribute(k, a)
+      this.levels[0].geometry.setIndex(index)
+      this.sprigs = false
+    }
   }
   // Its plants drawn with their full leaves.
   within(out: Plant[]) {
@@ -2024,6 +2034,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         nearby.map((level) => level.until),
         plot,
         own,
+        needled.has(kind),
       )
     }).filter(({ own }) => own.length)
     drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
