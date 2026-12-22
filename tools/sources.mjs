@@ -25,7 +25,8 @@ const line = (s, place, w, h) =>
     date: s.date ?? '',
     archive: s.archive ?? '',
     link: s.link,
-    licence: s.licence,
+    // The archive's own name already stands beside its terms.
+    licence: licences[s.licence]?.label ?? s.licence,
     colour: !!s.colour,
     place,
     type: s.type,
