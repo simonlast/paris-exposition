@@ -2,7 +2,6 @@ import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, lawn, looseHedge } from './gardens.ts'
 import { beam, box, group, relief } from './kit.ts'
-import { shrubPlots, wedgeLawn } from './maitriseGarden.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
 // are read from the vertical air photograph of 24 May 1925, good to half a
@@ -614,7 +613,7 @@ export function petuniaPot(
 
 // Climbing roses on a square pier with sides `wide` and `deep`: thick on two
 // faces, thin on the others. A45514, on the pergola.
-export function rosePier(x: number, y: number, z: number, wide: number, deep: number, seed: number) {
+export function rosePier(x: number, y: number, z: number, wide: number, deep: number, seed: number, tall = 1) {
   const r = dice(seed, z)
   const first = Math.floor(4 * r())
   for (let i = 0; i < 4; i++) {
@@ -629,7 +628,7 @@ export function rosePier(x: number, y: number, z: number, wide: number, deep: nu
           y,
           z: off - 0.02,
           size: 0.9 + 0.1 * r(),
-          height: [1, 0.86, 0.62][full],
+          height: tall * [1, 0.86, 0.62][full],
           colour: [0xf0e6da, 0xe5b9b4][seed % 2],
         },
       ]),
@@ -638,64 +637,44 @@ export function rosePier(x: number, y: number, z: number, wide: number, deep: nu
 }
 
 const apricot = [0xd98a52, 0xe0a374, 0xcf7348, 0xe7bd92, 0xdc9a86, 0xeddcc0, 0xd6845f]
-// The plots before La Maîtrise: chest-high banks of orange, apricot and cream
-// flowers, grown together by midsummer, on a slip of grass, with dark clipped
-// cones behind. A47206S. Bush dahlias are the likeliest plant; the heads in the
-// plate are too small to name for certain.
-export function maitrisePlots() {
-  for (const { x, z, w, d } of shrubPlots) {
-    const r = dice(x, z)
-    const flowers: Seedling[] = []
-    const n = Math.round(w * d * 4.3)
-    for (let i = 0; i < n; i++) {
-      const t = Math.sqrt((i + 0.4) / n),
-        a = i * 2.39996 + 0.4 * r()
-      const px = x + 0.46 * w * t * Math.cos(a),
-        pz = z + 0.46 * d * t * Math.sin(a)
-      const lean = 0.34 * t * t
+// A bed before La Maîtrise: a chest-high bank of orange, apricot and cream
+// flowers, grown together by midsummer, with dark clipped cones on the side
+// away from the path. A47206S. Bush dahlias are the likeliest plant; the heads
+// in the plate are too small to name for certain. `path` is the side the path
+// lies on, +1 or -1 along z, where a strip of grass stays free for the chairs.
+export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; d: number }, path: number) {
+  const r = dice(x, z)
+  const flowers: Seedling[] = []
+  const near = 1.05,
+    deep = d - near - 0.3,
+    middle = z + (path * (0.3 - near)) / 2
+  const along = Math.round(w / 0.5),
+    across = Math.round(deep / 0.47)
+  const cones = [-0.36, -0.1, 0.15, 0.37].map((t): [number, number] => [x + t * w, z - path * (d / 2 - 0.75)])
+  for (let i = 0; i < along; i++)
+    for (let j = 0; j < across; j++) {
+      const u = (2 * (i + 0.15 + 0.7 * r())) / along - 1,
+        v = (2 * (j + 0.15 + 0.7 * r())) / across - 1
+      // Round ends, and an edge that wanders.
+      const edge = (Math.abs(u) ** 6 + Math.abs(v) ** 6) ** (1 / 6)
+      if (edge > 0.95 + 0.05 * drift(3 * u * w, v)) continue
+      const px = x + (u * (w - 0.6)) / 2,
+        pz = middle + (v * deep) / 2
+      if (cones.some(([a, b]) => Math.hypot(px - a, pz - b) < 0.42)) continue
+      const lean = 0.34 * edge ** 6
       flowers.push({
         x: px,
         y: 0.02,
         z: pz,
         size: 0.95 + 0.2 * r(),
-        height: (0.98 - 0.26 * t ** 3 + 0.1 * drift(px, pz)) * (0.9 + 0.2 * r()),
+        height: (0.98 - 0.24 * edge ** 5 + 0.1 * drift(px, pz)) * (0.9 + 0.2 * r()),
         turn: 6.3 * r(),
-        tilt: new T.Vector3(lean * Math.cos(a) + 0.24 * (r() - 0.5), 1, lean * Math.sin(a) + 0.24 * (r() - 0.5)).normalize(),
+        tilt: new T.Vector3(lean * u + 0.24 * (r() - 0.5), 1, lean * v + 0.24 * (r() - 0.5)).normalize(),
         colour: apricot[Math.floor((0.5 + 0.5 * drift(1.7 * px, 1.7 * pz)) * 2.99) + Math.floor(5 * r()) * (r() < 0.6 ? 1 : 0)] ?? apricot[3],
       })
     }
-    grow('bushDahlia', flowers)
-  }
-  // One slip of grass under each row, widest on the side of the way in, where
-  // the chairs stand on it.
-  for (const row of [shrubPlots.slice(0, 4), shrubPlots.slice(4)]) {
-    const inward = row[0].z < 228.89 ? 1 : -1
-    const half = (x: number) => {
-      const i = Math.max(1, row.findIndex((p) => p.x >= x))
-      const [a, b] = x > row[3].x ? [row[3], row[3]] : [row[i - 1], row[i]]
-      const t = Math.min(1, Math.max(0, (x - a.x) / Math.max(0.01, b.x - a.x)))
-      return (a.d + (b.d - a.d) * t * t * (3 - 2 * t)) / 2
-    }
-    const west = row[0].x - row[0].w / 2 - 0.2,
-      east = row[3].x + row[3].w / 2 + 0.25
-    const steps = 44
-    const edge = (side: number) =>
-      Array.from({ length: steps }, (_, i): [number, number] => {
-        const u = -Math.cos((Math.PI * (i + 0.5)) / steps),
-          x = (west + east) / 2 + ((east - west) / 2) * u
-        const round = Math.min(1, Math.sqrt(1 - u ** 8))
-        return [x, row[0].z + side * round * (half(x) + (side === inward ? 0.85 : 0.2) + 0.05 * Math.sin(2.7 * x + side))]
-      })
-    grassPlot(`maitrise row ${inward}`, [...edge(-1), ...edge(1).reverse()], () => 0.03, { tile: 0.42 })
-  }
-  for (const [x, z] of [
-    [20.9, 222.5],
-    [18, 222.6],
-    [20.9, 235.4],
-    [24.6, 235.2],
-  ])
-    clippedCone(x, z, 0.37, 1.5)
-  grassPlot('maitrise wedge', wedgeLawn, () => 0.03)
+  grow('bushDahlia', flowers)
+  for (const [a, b] of cones) clippedCone(a, b, 0.37, 1.5)
 }
 // A dwarf yew or box clipped to a blunt cone, small leaves over a dark heart.
 function clippedCone(x: number, z: number, radius: number, high: number) {
@@ -720,26 +699,4 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
       }
     }),
   )
-}
-// The low heap of leaves and small yellow flowers in each planter beside the
-// west steps, wide over the lip and flat on top. A47206S.
-export function stepPlanter(x: number, y: number, z: number, radius: number) {
-  const r = dice(x, z)
-  const heap = (n: number, size: number, high: number): Seedling[] =>
-    Array.from({ length: n }, (_, i) => {
-      const t = Math.sqrt((i + 0.5) / n),
-        a = i * 2.39996 + 0.4 * r()
-      return {
-        x: x + radius * t * Math.cos(a),
-        y: y - 0.02,
-        z: z + radius * t * Math.sin(a),
-        size: size * (0.85 + 0.3 * r()),
-        height: high * (0.85 + 0.3 * r()) * (1 - 0.25 * t),
-        turn: 6.3 * r(),
-        tilt: new T.Vector3(1.1 * t * t * Math.cos(a), 1, 1.1 * t * t * Math.sin(a)).normalize(),
-        colour: [0xe9c95c, 0xf0dc94, 0xe2b543][Math.floor(3 * r())],
-      }
-    })
-  grow('marigold', heap(22, 0.72, 0.5))
-  grow('foliage', heap(10, 0.8, 0.6).map((p) => ({ ...p, colour: 0xffffff })))
 }

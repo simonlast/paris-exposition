@@ -4,7 +4,7 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { boxEdge, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
+import { boxEdge, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
 import { hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -985,24 +985,15 @@ function planted(n: number) {
     [5.02, 2.68],
   ])
     leaves('column', x, turf(x, z) - 0.02, z, 1, 360 * roll())
-  // A pale clipped edging, pink bedding behind it, then nasturtiums to the hedge.
+  // A pale clipped edging, then a loose summer border up to the hedge.
   for (const [x, z] of run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
     leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
     leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
   }
-  beds(
-    'bedding',
-    twin([...run(2.2, 4.4, 0.24, 6.38, 0.08, 0.62, 0.5), ...run(2.2, 4.5, 0.26, 6.62, 0.1, 0.68, 0.58)]),
-    [0xd98d8c, 0xe3a5a0, 0xc87a7c],
-  )
-  for (const [x, z, k, t] of twin([
-    [2.45, 7.25, 1.0, 1.0],
-    [3.25, 7.4, 1.05, 1.12],
-    [4.05, 7.3, 1.0, 0.98],
-    [4.8, 7.45, 0.95, 1.08],
-    [5.5, 7.65, 0.95, 0.95],
-  ]))
-    leaves('nasturtium', x, turf(x, z) - 0.04, z, k * (0.95 + 0.1 * roll()), 360 * roll(), t)
+  // A45514 looks across this bank: buff and orange heads over white and mauve.
+  const bank = { y: turf(3.4, 7.1) - 0.01, front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7 }
+  mixedBorder([[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.05, 7.5]], bank)
+  mixedBorder([[6.28, 2.05], [7.5, 2.05], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]], bank)
   // Low roses near the point of the pool.
   beds(
     'rose',
@@ -1030,7 +1021,7 @@ function pergola() {
   group(0, -0.1, at, 90, () => {
     // Climbing roses, thick at the foot of each pier. A45514.
     for (const u of [-deep, deep])
-      for (const v of [-span, span]) rosePier(u, 0.26, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0))
+      for (const v of [-span, span]) rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32)
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1186,15 +1177,14 @@ function garden() {
     tiles.map(([x, z], i) => ({ x, y: floor + 0.045, z, size: 0.5, height: 0.42, turn: i * 1.9 })),
   )
   // Eight low bushes with dark red leaves.
-  for (let i = 0; i < 8; i++)
-    leaves(
-      'claret',
-      1.62 * Math.sin((i * Math.PI) / 4),
-      floor + 0.05,
-      1.62 * Math.cos((i * Math.PI) / 4),
-      0.92 + 0.06 * (i % 3),
-      i * 77,
-    )
+  grow(
+    'claret',
+    Array.from({ length: 24 }, (_, i) => {
+      const a = (Math.floor(i / 3) * Math.PI) / 4 + 0.09 * ((i % 3) - 1),
+        r = 1.62 + (i % 3 === 1 ? 0.1 : -0.06)
+      return { x: r * Math.sin(a), y: floor + 0.05, z: r * Math.cos(a), size: 0.86 + 0.08 * (i % 4), height: 0.95 + 0.1 * (i % 5), turn: i * 2.4 }
+    }),
+  )
 }
 // Basin in three rounded steps, inside a ring of grass.
 const ring = () => {

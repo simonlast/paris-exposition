@@ -26,3 +26,11 @@
 - After that join, the new Lambert court lies across the lawn left of Pomone's apron in A45587S.
 - The yews in A45514 should be dense dark columns. A spruce covers the border at the left.
 - The pot at the right of A45514 needs its moulded rosettes.
+
+## Joined with release 15 and the new La Maîtrise
+
+- La Maîtrise's garden keeps the plan of the arcade thread (`roseBeds`). The orange banks and cones of A47206S grow inside it (`maitriseBank`), and its marble boxes keep their clipped box.
+- The sunken court of the walled garden keeps the plan of the south esplanade thread. Its pink bedding and nasturtium heaps gave way to the loose border of A45514, its pots to petunias, and roses now climb to the tops of the piers. The eight dark red bushes round the basin are a new low species, `claret`, probably iresine.
+- The bed at the porch of the glove pavilion was missing. The air photograph gives its outline, and A47967S, A47096S and A45593S its tub, conifer and pale leaves (`cornerBed` in `src/lambert.ts`).
+- The first bed at Mulhouse is mostly pale leaves with many small red heads, before a closed hedge (A47222). Four small cones before the façade went, because no plate shows them.
+- Where exactly the long shoots lie on the pergola's beams is inferred. A45514 shows only the near side.

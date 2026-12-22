@@ -7,7 +7,7 @@ import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { avenueBeds, maitrisePlots } from './flowerBeds.ts'
+import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -517,8 +517,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // The street between the gardens is only paving, and this bed ends south
     // of it. Keep the samples of the longer beds that stood here before.
     for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
-    if (s > 0) maitrisePlots()
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
+    // La Maîtrise has beds of its own there now. See maitriseTrim.ts.
     if (s > 0) bed(15, 226, 9, 16, 'mixed', false)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
