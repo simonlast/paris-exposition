@@ -194,8 +194,11 @@ const name = ([x, , z]) => {
 const rows = []
 for (const { id, view, steps } of mine) {
   const { pictures, ...row } = await page.evaluate((s) => window.look(s), steps)
-  for (const [end, data] of Object.entries(pictures))
+  for (const [end, data] of Object.entries(pictures)) {
+    // Moving and at rest, to compare by eye, only where a visitor walks or turns.
+    if (/last|rest/.test(end) && !/^(turn|route)/.test(id)) continue
     writeFileSync(join(folder, id + end + '.jpg'), Buffer.from(data.split(',')[1], 'base64'))
+  }
   row.worst = row.worst.map((w) => ({ ...w, at: name(w.point) }))
   rows.push({ id, view, ...row })
   const top = row.worst[0]
