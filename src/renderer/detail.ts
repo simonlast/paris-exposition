@@ -2,6 +2,7 @@ import { packNormals } from '../geometry/packing.ts'
 import { shareBacking, staticBatches } from './staticBatches.ts'
 import * as T from 'three'
 import { shopOccluders } from './occluders.ts'
+import { hasVersions } from './joined.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
 // Reflection cameras see the same rows on 4 and 5.
@@ -263,6 +264,8 @@ export function detailSet(scene: T.Scene) {
       error = Math.max(error, scale.setFromMatrixScale(matrix).multiply(delta).length())
     }
     mesh.computeBoundingSphere()
+    // The same change, at 0.8 of a pixel, for each copy by itself.
+    if (!transfer) hasVersions(mesh, { shapes: [full, coarse], cells: [0, (error * 2 * 0.9) / 0.8] })
     levels.push({ mesh, full, coarse, error, low: false, transfer })
   }
   // A crop changes the effective focal length, even at constant eye distance.
