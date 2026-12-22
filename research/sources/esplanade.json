@@ -7,28 +7,20 @@
    "photos/A45405.jpg",
    "sculpture/africa-fruit-normal.webp",
    "sculpture/africa-fruit-shade.webp",
-   "sculpture/africa-rose-north-normal.webp",
-   "sculpture/africa-rose-north-shade.webp",
-   "sculpture/africa-rose-south-normal.webp",
-   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-rose-normal.webp",
+   "sculpture/africa-rose-shade.webp",
    "sculpture/africa-serpent-north-normal.webp",
    "sculpture/africa-serpent-north-shade.webp",
-   "sculpture/africa-serpent-north-colour.webp",
    "sculpture/africa-serpent-south-normal.webp",
    "sculpture/africa-serpent-south-shade.webp",
-   "sculpture/africa-serpent-south-colour.webp",
    "sculpture/africa-whale-normal.webp",
    "sculpture/africa-whale-shade.webp",
-   "sculpture/africa-whale-colour.webp",
    "sculpture/africa-elephant-normal.webp",
    "sculpture/africa-elephant-shade.webp",
-   "sculpture/africa-elephant-colour.webp",
    "sculpture/africa-hippo-normal.webp",
    "sculpture/africa-hippo-shade.webp",
-   "sculpture/africa-hippo-colour.webp",
    "sculpture/africa-mask-normal.webp",
-   "sculpture/africa-mask-shade.webp",
-   "sculpture/africa-mask-colour.webp"
+   "sculpture/africa-mask-shade.webp"
   ],
   "shows": "The west front of the French West Africa pavilion: carved doorway, dome with ribs and pegs, terrace with glazed vases and timber samples."
  },
@@ -55,13 +47,10 @@
    "124"
   ],
   "files": [
-   "sculpture/africa-lion-normal.webp",
-   "sculpture/africa-lion-shade.webp",
-   "sculpture/africa-lion-colour.webp",
    "sculpture/africa-signs-normal.webp",
    "sculpture/africa-signs-shade.webp"
   ],
-  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+  "shows": "The east front of the West Africa pavilion with its carved panels and signs, and the white wall of Tunisia."
  },
  "A45444S": {
   "supports": [
@@ -86,8 +75,12 @@
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
    "sculpture/asie-beast-south-colour.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
@@ -124,8 +117,12 @@
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
    "sculpture/asie-beast-south-colour.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
@@ -161,8 +158,12 @@
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
    "sculpture/asie-beast-south-colour.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
@@ -201,8 +202,12 @@
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
    "sculpture/asie-beast-south-colour.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
@@ -232,6 +237,15 @@
   "shows": "The foreign gallery looking south, with doors and windows in sun and Lyon opposite.",
   "files": [
    "photos/A45488.jpg"
+  ]
+ },
+ "A45489": {
+  "supports": [
+   "19"
+  ],
+  "shows": "The western gallery from the path: its posts of grey marble with bronze bands, the walk, and the wine tower of Burgundy behind.",
+  "files": [
+   "paintings/gallery-posts.webp"
   ]
  },
  "A45494": {
@@ -299,6 +313,15 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "A45594S": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The French gallery looking south: its posts of red marble, the marble wall and the row of chairs.",
+  "files": [
+   "paintings/gallery-posts-east.webp"
   ]
  },
  "A45673S": {
@@ -615,7 +638,7 @@
    "124"
   ],
   "files": [
-   "paintings/tunis-court.webp",
+   "paintings/tunis-tiles.webp",
    "paintings/tunis-door.webp",
    "photos/A47100.jpg"
   ],
@@ -1015,6 +1038,16 @@
    "paintings/nus.webp"
   ]
  },
+ "A47660": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-hall.webp",
+   "photos/A47660.jpg"
+  ],
+  "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
+ },
  "A47961S": {
   "supports": [
    "36"
@@ -1321,6 +1354,50 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "pop-00159226": {
+  "type": "photograph",
+  "title": "French West Africa · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159226",
+  "licence": "Link only",
+  "shows": "East front and north side together, with horns, lamp and carved panels.",
+  "supports": [
+   "125"
+  ]
+ },
+ "pop-00159227": {
+  "type": "photograph",
+  "title": "French West Africa · panel with a whale",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159227",
+  "licence": "Link only",
+  "shows": "The carved whale beside the west door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp"
+  ]
+ },
+ "pop-00159228": {
+  "type": "photograph",
+  "title": "French West Africa · panel with an ape",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159228",
+  "licence": "Link only",
+  "shows": "The carved ape and lizard beside the east door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-ape-normal.webp",
+   "sculpture/africa-ape-shade.webp"
   ]
  }
 }

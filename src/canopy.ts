@@ -49,9 +49,10 @@ const open = (x: number, z: number) =>
   )
 
 // Crowns that the photographs show slimmer: the rows along the tramway at the
-// Porte d'Orsay, which leave its canvas free (A45693S).
+// Porte d'Orsay, which leave its canvas free (A45693S), and the two trees at the parapet behind the
+// camera of the Swiss house.
 const narrow = (x: number, z: number) =>
-  x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 12.5
+  (x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 12.5) || (x > -192 && x < -176 && z < -54)
 
 export function canopyTrees(): Planting[] {
   const trees: Planting[] = []

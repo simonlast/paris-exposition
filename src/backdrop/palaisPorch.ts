@@ -157,7 +157,7 @@ function stands(m: Mass, s: number) {
   m.box(-40.4, y, z, 6.2, 0.35, 8.3, pale)
   m.box(-40.3, y + 0.35, z, 5.8, lift(28.4) - y - 0.35, 6.8, stone)
   m.box(-40.3, lift(28.4), z, 6.9, 0.45, 7.5, pale)
-  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0x988d79, Finish.stone))
+  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0x77736a, Finish.stone))
   // The pier below: a sunk panel between flat columns (inferred).
   m.at(stand, 0, z, -90, () => {
     for (const e of [-1, 1]) {

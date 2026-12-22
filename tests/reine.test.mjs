@@ -49,7 +49,7 @@ const name = (px, py) => seen(px, py)?.object.geometry.name.split(' · ')[1]
 
 test('7 and 9 · every baked part is sound and keeps between the piers', () => {
   const baked = solid.filter((o) => o.geometry.name.startsWith('Reine · '))
-  assert.equal(baked.length, 9)
+  assert.equal(baked.length, 8)
   for (const o of baked) {
     const { position, normal, uv, color } = o.geometry.attributes
     assert.ok(position.count < 65536, o.geometry.name)

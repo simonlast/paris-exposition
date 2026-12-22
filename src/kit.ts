@@ -1,6 +1,7 @@
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
+import { houseWindow } from './renderer/houseGlass.ts'
 import { pondWater } from './south/pondWater.ts'
 import { rad } from './model.ts'
 import { recordRelief } from './workshop/made.ts'
@@ -43,9 +44,9 @@ base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 // These two carry a finish in each instance colour. See finishes.ts.
 base.userData.finishes = metal.userData.finishes = true
-// Distant, backed glazing. Reflections from the sky and district environment
-// are enough here. No second camera, transparency pass or depth sorting.
-const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
+// Backed glazing. The shader works out what it mirrors, with no second camera,
+// transparency pass or depth sorting.
+const glazing = houseWindow(new T.MeshStandardMaterial({ roughness: 0.08 }), 'house glass')
 const quay = quayStone()
 const flags = flagstones()
 // Finishes that the later material pass must leave alone.
@@ -55,6 +56,11 @@ const own = new Set<T.Material>([glazing, quay, flags])
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// Panes with their dark room painted on them.
+const paintedWindow = houseWindow(
+  new T.MeshStandardMaterial({ roughness: 0.08, vertexColors: true }),
+  'painted house glass',
+)
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
 paintedMetal.userData.bankShadow = true
@@ -150,7 +156,7 @@ function place(
     }
     bins.set(id, {
       shape: paints.get(key)!,
-      ground: key.startsWith('ground'),
+      ground: key.startsWith('ground:') || key === 'ground' || key === 'groundSheet',
       finish:
         key === 'pane'
           ? glazing
@@ -251,6 +257,12 @@ export function groundBox(x: number, y: number, z: number, w: number, h: number,
 // Ground that is not flat, in the axes of the current group.
 export function groundForm(name: string, make: () => T.BufferGeometry, c: number) {
   place('ground:' + name, make, 0, 0, 0, 1, 1, 1, c)
+}
+
+// Only the upper face of such ground. Pieces may lap over each other without
+// the side of one showing as a pale line on the next.
+export function groundSheet(x: number, y: number, z: number, w: number, d: number, c: number) {
+  place('groundSheet', () => new T.PlaneGeometry().rotateX(-Math.PI / 2), x, y, z, w, 1, d, c)
 }
 export function drum(
   x: number,
@@ -401,13 +413,15 @@ export function flush(scene: T.Scene, ground: T.Material) {
           ? lacquered
           : shape.name.startsWith('glazed-water')
             ? pond
-            : shape.name.startsWith('glazed')
-              ? paintedGlass
-              : shape.name.startsWith('cast')
-                ? paintedMetal
-                : shape.name.startsWith('lit')
-                  ? paintedLight
-                  : paint
+            : shape.name.startsWith('glazed window')
+              ? paintedWindow
+              : shape.name.startsWith('glazed')
+                ? paintedGlass
+                : shape.name.startsWith('cast')
+                  ? paintedMetal
+                  : shape.name.startsWith('lit')
+                    ? paintedLight
+                    : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

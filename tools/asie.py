@@ -284,40 +284,6 @@ def dragon():
     cv2.imwrite(str(out / 'asie-band.png'), np.clip(band * 0.92, 0, 255).astype(np.uint8))
 
 
-def crest():
-    """Two dragons and the pearl on the ridge of the porch."""
-    ppm = 210
-    where = (-8.2, -4.75, 4.75, 6.6, 7.95, ppm)
-    a = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], *where), 0)
-    # The wall behind is pale and even; the glaze is darker or greener.
-    bright = a.mean(2)
-    wall = np.percentile(bright, 90, axis=1)[:, None]
-    wall = np.maximum(wall, np.percentile(bright, 85))
-    solid = np.uint8(blur(bright / wall, 1.4) < 0.86)
-    solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
-    top, foot, l, r = 40, 236, 60, 1925
-    solid = solid[top:foot, l:r]
-    solid[-22:] = 1
-    n, tag, stats, _ = cv2.connectedComponentsWithStats(solid)
-    solid = tag == tag[-1, tag.shape[1] // 2]
-    n, tag, stats, _ = cv2.connectedComponentsWithStats(np.uint8(~solid))
-    solid |= np.isin(tag, [i for i in range(1, n) if stats[i, 4] < 60])
-    # The pearl is as pale as the wall.
-    ball = np.uint8(solid)
-    cv2.circle(ball, (979, 98), 19, 1, -1)
-    solid = ball > 0
-    t = bright[top:foot, l:r] / 255
-    t = np.where(solid, t, np.median(t[solid]))
-    form = heights(blur(t, 1.1), ppm, 0.2)
-    big = 4
-    size = (solid.shape[1] * big // 2, solid.shape[0] * big // 2)
-    up = lambda q: cv2.resize(np.float32(q), size, interpolation=cv2.INTER_CUBIC)
-    mask = blur(up(solid), 1.5) > 0.5
-    h = 0.02 + 0.1 * dome(mask, 34) + 0.09 * blur(up(form), 1.2)
-    save('crest', np.where(mask, h, 0.02), (r - l) / ppm, up(t), mask)
-    print('foot', 7.95 - foot / ppm, 'middle', -4.75 + (l + r) / 2 / ppm)
-
-
 def porch():
     """Pictures: the carved stone front of the porch, the two gilt boards behind
     it, and the glazed vase of A46202, unrolled over a third of its girth."""
@@ -355,13 +321,21 @@ def porch():
 
 def pictures(to):
     for name in ('asie-porch', 'asie-band', 'asie-board-south', 'asie-board-north', 'asie-vase'):
-        if (out / f'{name}.png').exists():
-            cv2.imwrite(str(Path(to) / f'{name}.webp'), cv2.imread(str(out / f'{name}.png')), [cv2.IMWRITE_WEBP_QUALITY, 88])
+        if not (out / f'{name}.png').exists():
+            continue
+        image = cv2.imread(str(out / f'{name}.png'))
+        if name == 'asie-porch':
+            # Grey stone: the coloured grain of the plate goes, its light and shade stay.
+            lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+            for c in (1, 2):
+                lab[..., c] = cv2.GaussianBlur(lab[..., c], (0, 0), 24)
+            image = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+        cv2.imwrite(str(Path(to) / f'{name}.webp'), image, [cv2.IMWRITE_WEBP_QUALITY, 88])
 
 
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(exist_ok=True, parents=True)
-    for piece in sys.argv[3:] or ['beast', 'panels', 'dragon', 'crest', 'porch']:
+    for piece in sys.argv[3:] or ['beast', 'panels', 'dragon', 'porch']:
         globals()[piece]()
     pictures(Path(__file__).parents[1] / 'public/paintings')

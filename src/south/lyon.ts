@@ -13,7 +13,9 @@ import { lyon as site } from './mulhouseSites.ts'
 const white = 0xf1ece0,
   shade = 0xe6e0d1,
   coping = 0x8d8a80,
-  roof = 0xb9b6aa
+  // Tarred felt: nearly black on pc-esplanade-night, against white walls.
+  roof = 0x5f5d57,
+  glazing = 0x87908f
 const { half: A, side: B, round: r, wall: H, porch } = site
 // Head of every panel and slot, and their distance apart.
 const head = 3.42,
@@ -118,28 +120,74 @@ function shell() {
   plan.lineTo(-B + 0.25, 0)
   plan.closePath()
   parts.push(painted(new T.ShapeGeometry(plan).rotateX(-Math.PI / 2).translate(0, 4.54, 0), roof))
-  // Low glazed ridge across the end, and three flat lights over the rooms.
-  for (const s of both)
-    parts.push(
-      sheet(
-        1,
-        1,
-        (u, v) => [(s * (2 * u - 1) * 7.7) / 2, 4.56 + 0.38 * v, -20.5 + s * 1.75 * (1 - v)],
-        0xc4cccb,
-      ),
-    )
-  for (const [x, w, z, d] of [
-    [-5.2, 2.6, -11.4, 5.4],
-    [0.3, 3.1, -11.2, 6.6],
-    [5.6, 2.5, -11.4, 5.4],
-  ]) {
-    parts.push(
-      slab(x, 4.52, z, w, 0.16, d, 0xd8d4c8),
-      slab(x, 4.62, z, w - 0.24, 0.09, d - 0.24, 0xb4bcba),
-    )
-    for (let k = 1; k < 7; k++)
-      parts.push(slab(x, 4.68, z - d / 2 + (k * d) / 7, w - 0.2, 0.05, 0.04, 0xd8d4c8))
+  // Lanterns on the roof, from pc-esplanade-night: a white kerb, white gables and
+  // two slopes of glass between thin bars. One lies across the end, three run
+  // lengthwise over the rooms.
+  const lantern = (
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    kerb: number,
+    rise: number,
+    across: boolean,
+  ) => {
+    const place = (g: T.BufferGeometry) => (across ? g.rotateY(Math.PI / 2) : g).translate(x, 4.52, z)
+    const end = new T.Shape()
+    end.moveTo(-w / 2, 0)
+    end.lineTo(w / 2, 0)
+    end.lineTo(w / 2, kerb)
+    end.lineTo(0, kerb + rise - 0.02)
+    end.lineTo(-w / 2, kerb)
+    for (const s of both) {
+      parts.push(place(slab(s * (w / 2 - 0.04), 0, 0, 0.08, kerb, d, white)))
+      parts.push(
+        place(
+          painted(
+            new T.ExtrudeGeometry(end, { depth: 0.08, bevelEnabled: false }).translate(
+              0,
+              0,
+              s * (d / 2 - 0.04) - 0.04,
+            ),
+            white,
+          ),
+        ),
+      )
+      // Glass that runs out over the kerb and the gables a little.
+      const out = w / 2 + 0.09,
+        low = kerb - (0.09 * rise) / (w / 2)
+      parts.push(
+        place(
+          sheet(
+            1,
+            1,
+            (u, v) => [
+              s * out * (1 - v),
+              low + 0.03 + (kerb + rise - low) * v,
+              -s * (u - 0.5) * (d + 0.12),
+            ],
+            glazing,
+          ),
+        ),
+      )
+      const n = Math.round(d / 0.36),
+        lean = Math.atan2(rise, w / 2),
+        long = Math.hypot(out, kerb + rise - low)
+      for (let k = 0; k <= n; k++)
+        parts.push(
+          place(
+            slab(0, 0, 0, long, 0.035, 0.035, 0x6d6f6b)
+              .rotateZ(-s * lean)
+              .translate((s * out) / 2, (low + kerb + rise) / 2 + 0.035, (k / n - 0.5) * (d + 0.08)),
+          ),
+        )
+    }
+    parts.push(place(slab(0, kerb + rise + 0.01, 0, 0.16, 0.05, d + 0.14, coping)))
   }
+  lantern(0, -20.5, 2.1, 7.7, 0.42, 0.5, true)
+  lantern(-5.2, -11.7, 2.3, 4.6, 0.5, 0.42, false)
+  lantern(0.3, -11.2, 2.9, 5.6, 0.45, 0.55, false)
+  lantern(5.6, -11.7, 2.3, 4.6, 0.5, 0.42, false)
   return fuse(...parts)
 }
 
@@ -717,8 +765,8 @@ export function lyon() {
     ])
       relief('lyon-cap', cap, 0, y, 0, a / Math.cos(Math.PI / 8), 1, a / Math.cos(Math.PI / 8), 0xffffff)
     // Housing on the north roof.
-    box(-0.35, 4.5, -16.05, 2.45, 2.5, 1.9, white)
-    box(-0.35, 7, -16.05, 2.53, 0.035, 1.98, coping)
+    box(0.05, 4.5, -16.05, 1.95, 2.15, 1.6, white)
+    box(0.05, 6.65, -16.05, 2.15, 0.09, 1.8, roof)
     // Bowls before the end walls.
     for (const s of both)
       for (const i of [-1, 0, 1]) {
@@ -772,7 +820,7 @@ export function lyon() {
     [396.6, 413.9],
   ]) {
     quickset(-35.3, from, to, 1.24)
-    lawn(-36.2, (from + to) / 2, 0.9, to - from, 0)
+    lawn(-36.2, (from + to) / 2, 0.9, to - from, 0.05)
   }
   // A strip of earth behind rough blocks fills the hollow of the north west
   // corner, with a carved stump on it. A loose shrub stands across the walk.

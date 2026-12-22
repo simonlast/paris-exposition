@@ -9,6 +9,7 @@ depth stretches the carving when another photograph shows its true projection.
 cut keeps the heights as they are and leaves out all that lies behind the wall, for
 carving whose outline is not a rectangle.
 A `colour` in relief.npz, 8 bit BGR, goes to name-colour.webp for a stuff that is `painted`.
+round bends the panel about an upright column of that radius, whose axis is x 0, z 0.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame.
 """
 import argparse
@@ -22,7 +23,7 @@ p.add_argument('relief'), p.add_argument('out')
 p.add_argument('--faces', type=int, default=30000), p.add_argument('--far', type=int, default=2500)
 p.add_argument('--map', type=int, default=1024), p.add_argument('--depth', type=float, default=1)
 p.add_argument('--back', type=float, default=0.02)
-p.add_argument('--cut', action='store_true')
+p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 a = p.parse_args()
 d = np.load(a.relief)
 h, W = d['h'].astype(np.float32), float(d['metres'])
@@ -97,4 +98,16 @@ ln = normals(lv, lf)
 edge = lv[:, 2] < a.back * 0.5
 g = n[np.clip((uv[:, 1] * R).astype(int), 0, R - 1), np.clip((uv[:, 0] * C).astype(int), 0, C - 1)]
 write.normals = np.where(edge[:, None], ln, g)
+if a.round:
+
+    def turned(q, t):
+        """Turn directions by the angles t about the upright."""
+        c, s = np.cos(t), np.sin(t)
+        return np.stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s], 1).astype(np.float32)
+
+    def bent(q):
+        return turned(np.stack([0 * q[:, 0], q[:, 1], a.round + q[:, 2]], 1), q[:, 0] / a.round)
+
+    write.normals = turned(write.normals, lv[:, 0] / a.round)
+    lv, fv = bent(lv), bent(fv)
 write(a.out + '.bin', lv, uv, lf, (fv, ff))

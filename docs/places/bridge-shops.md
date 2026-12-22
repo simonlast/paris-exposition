@@ -49,11 +49,11 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December   | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | MAD-Alexandre. Herbst 24                                     | first version |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                              | empty         |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                        | first version |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Second round 22 December              | **done**      |
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                     | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                            | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December          | **done**      |
-|        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                         | first version |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Second round 22 December               | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                    | empty         |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December               | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                    | empty         |

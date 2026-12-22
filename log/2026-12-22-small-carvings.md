@@ -2,7 +2,7 @@
 
 22 December 2026 · Statues and paintings · branch claude/project-thread-0x0cpd
 
-Sixteen carvings of the Indochina, Colonial Art and West Africa pavilions had failed the look from every side: crumpled foil, melted lumps. On the plates they are 60 to 180 pixels wide.
+Nine carvings of the Indochina and Colonial Art pavilions had failed the look from every side: crumpled foil, melted lumps. On the plates they are 60 to 180 pixels wide.
 
 ## Worked
 
@@ -17,10 +17,11 @@ Sixteen carvings of the Indochina, Colonial Art and West Africa pavilions had fa
 
 ## Critic
 
-A fresh critic who saw only numbered sheets, 0 flawless to 4 broken, against the first look of the same day: gable 4 to 2, serpent 3 to 1.5, mask 4 to 2.5, lion 3 to 2.5, whale 3 to 2.5, dragon 4 to 3, porch 4 to 3.5, beast 3 to 3. The beasts got a clean edge and the dragon more contrast after that and were not judged again.
+A fresh critic who saw only numbered sheets, 0 flawless to 4 broken, against the first look of the same day: gable 4 to 2, dragon 4 to 3, porch 4 to 3.5, beast 3 to 3. The beasts got a clean edge and the dragon more contrast after that and were not judged again.
 
 ## Open
 
 - The two small roof lions of Colonial Art, 36 cm high, are plain bodies in the plate's colours. The plate shows no more, and up close they still score 4.
 - A sharper plate of the Indochina porch would allow real carving. The ministry's copies are 340 pixels wide.
-- Left as they were: the ornaments of West Africa over the door, the crest of the Indochina porch and the scrolls of Colonial Art.
+- Left as they were: the scrolls of Colonial Art.
+- West Africa was done the same way here, but another rebuild with real relief had reached main first and passed the look from every side, so that one stays.
