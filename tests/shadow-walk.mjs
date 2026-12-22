@@ -1,5 +1,6 @@
 // Run against the production build or SITE_URL. Moving the camera by 0.6 mm
 // across a boundary should only affect a few antialiased edge pixels.
+import { address } from './address.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -84,9 +85,7 @@ async function backAway() {
     await page.keyboard.up('Shift')
   }
   await page.keyboard.press('h')
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const url = await page.evaluate(() => navigator.clipboard.readText())
+  const url = await address(page)
   const [, x, z, , , , flight] = new URL(url).hash.split(',').map(Number)
   assert.ok(flight === 0 && walkable(x, z) && z > 18 && x > 19, 'Unexpected reverse walk ' + url)
   console.log('Backwards from DELZA', url)
@@ -119,7 +118,7 @@ async function difference(images) {
   }, images)
 }
 try {
-  const sun = sunAt(169, 17.5, 48.863646, 2.313536, 4)
+  const sun = sunAt(169, 17, 48.863646, 2.313536, 4)
   const tileZ = (9 * Math.hypot(sun.x, sun.z) - 18 * sun.z) / -sun.x
   const failures = []
   for (const [name, x, z, yaw, pitch, lateral] of [

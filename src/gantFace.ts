@@ -1,4 +1,14 @@
-import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2 } from 'three'
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  Shape,
+  ShapeUtils,
+  Vector2,
+} from 'three'
+import { painted } from './southKit.ts'
 
 // A47967S and La Construction moderne, 4 October. Use shared vertices
 // on the cut edges of the lettering. Each chamois panel is a flat design.
@@ -38,45 +48,6 @@ function drawing(depth = 0) {
     return g
   }
   return { draw, geometry }
-}
-
-export function gantTitle() {
-  const { draw, geometry } = drawing(0.021)
-  // The narrow uprights after V extend above the other letters.
-  const font: Record<string, number[][]> = {
-    P: [
-      [0, 0, 0, 10, 9, 10, 9, 4, 2, 4, 2, 0],
-      [2, 5, 7, 5, 7, 9, 2, 9],
-    ],
-    A: [[0, 0, 5, 10, 7, 10, 12, 0, 9.5, 0, 6, 7.6, 2, 0]],
-    V: [[0, 10, 2.2, 10, 4.5, 2.3, 7, 10, 9, 10, 5.4, 0, 3.7, 0]],
-    I: [[0, 0, 0, 10, 2, 10, 2, 0]],
-    L: [[0, 0, 0, 15, 2, 15, 2, 0]],
-    O: [
-      [0, 1, 0, 9, 1, 10, 8, 10, 9, 9, 9, 1, 8, 0, 1, 0],
-      [2, 1, 7, 1, 7, 9, 2, 9],
-    ],
-    N: [[0, 0, 0, 10, 2, 10, 8, 3, 8, 10, 10, 10, 10, 0, 8, 0, 2, 7, 2, 0]],
-    D: [
-      [0, 0, 0, 10, 7, 10, 9, 8, 9, 2, 7, 0],
-      [2, 1, 6, 1, 7, 2, 7, 8, 6, 9, 2, 9],
-    ],
-    U: [[0, 10, 2, 10, 2, 1, 7, 1, 7, 10, 9, 10, 9, 1, 8, 0, 1, 0, 0, 1]],
-    G: [[0, 0, 0, 10, 9, 10, 9, 7, 7, 7, 7, 9, 2, 9, 2, 1, 7, 1, 7, 4, 5, 4, 5, 5, 9, 5, 9, 0]],
-    T: [[0, 10, 10, 10, 10, 9, 6, 9, 6, 0, 4, 0, 4, 9, 0, 9]],
-  }
-  let x = 0
-  for (const letter of 'PAVILLON DU GANT') {
-    if (letter === ' ') {
-      x += 4
-      continue
-    }
-    const [o, h] = font[letter]
-    const map = (a: number[]) => a.map((v, i) => (i % 2 ? v * 0.0166 : (x + v) * 0.0218))
-    draw(map(o), h && map(h))
-    x += Math.max(...o.filter((_, i) => !(i % 2))) + 2.21
-  }
-  return geometry().center()
 }
 
 // Irregular angular outlines traced from the paired painted fields.
@@ -149,13 +120,6 @@ export function gantPainting(north: boolean) {
   return geometry()
 }
 
-// Outward-facing triangle sealed into the sloping roof on both ends.
-export function gantGable() {
-  const { draw, geometry } = drawing()
-  draw([-1, 0, 1, 0, 0, 1])
-  return geometry()
-}
-
 // The inset light at the secondary entrance carries four gilded corners.
 export function gantCorners() {
   const { draw, geometry } = drawing()
@@ -211,4 +175,117 @@ export function gantHood() {
   g.setAttribute('position', new Float32BufferAttribute(p, 3))
   g.computeVertexNormals()
   return g
+}
+
+// An upright or level bar of any section, with crisp edges.
+function solid(outline: [number, number][], length: number) {
+  const g = new ExtrudeGeometry(new Shape(outline.map(([x, y]) => new Vector2(x, y))), {
+    depth: length,
+    bevelEnabled: false,
+  })
+  g.deleteAttribute('uv')
+  g.clearGroups()
+  return g
+}
+// The garden porch is one clipped frame.
+export const gantPorch = () =>
+  solid(
+    [
+      [-1.76, 0],
+      [-1.45, 0],
+      [-1.45, 3.42],
+      [-0.83, 4],
+      [0.83, 4],
+      [1.45, 3.42],
+      [1.45, 0],
+      [1.76, 0],
+      [1.76, 3.6],
+      [0.96, 4.37],
+      [-0.96, 4.37],
+      [-1.76, 3.6],
+    ],
+    1.02,
+  )
+// Either side of it the wall comes forward to a blunt prow. A45593S sees both
+// faces, A47096S gives the depth. With `side`, the face towards the porch stops
+// short behind its cheek.
+export function gantProw(lip: number, height: number, side = 0, stop = 0.345) {
+  const reach = 1.03 + 2 * lip,
+    front = -0.72 - lip
+  const face = (s: number): [number, number][] =>
+    s === -side
+      ? [
+          [s * stop, 0.02],
+          [s * stop, front * (1 - stop / reach)],
+        ]
+      : [[s * reach, 0.02]]
+  return () =>
+    solid([...face(-1), [-0.04, front], [0.04, front], ...face(1).reverse()], height).rotateX(
+      -Math.PI / 2,
+    )
+}
+
+// Glass laid on bars at a low pitch, hipped at both ends: four faces from the
+// eaves up to the ridge. Lighter panes fill the middle of the long sides.
+export const gantRoof = { x: 3.92, z: 6.79, ridge: 2.92, rise: 1.17 }
+export const roofHeight = (x: number, z: number) =>
+  gantRoof.rise *
+  Math.max(
+    0,
+    Math.min(1 - Math.abs(x) / gantRoof.x, (gantRoof.z - Math.abs(z)) / (gantRoof.z - gantRoof.ridge)),
+  )
+export function gantGlass() {
+  const { x: X, z: Z, ridge: R } = gantRoof
+  const at: number[] = [],
+    tone: number[] = []
+  const face = (points: [number, number][], lift: number, colour: number) => {
+    for (const [a, b, c] of points.slice(2).map((_, i) => [0, i + 1, i + 2])) {
+      const v = [a, b, c].map((k) => points[k])
+      // Anticlockwise from above.
+      const [p, q, r] = v
+      if ((q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1]) < 0) v.reverse()
+      for (const [x, z] of v) {
+        at.push(x, roofHeight(x, z) + lift, z)
+        tone.push(colour)
+      }
+    }
+  }
+  const field = 0xcfd0c8,
+    pane = 0xeceae2
+  for (const s of [-1, 1]) {
+    const f = (x: number, z: number): [number, number] => [s * x, z]
+    face([f(0, -R), f(X, -Z), f(X, Z), f(0, R)], 0, field)
+    face(
+      [
+        [-X, s * Z],
+        [X, s * Z],
+        [0, s * R],
+      ],
+      0,
+      field,
+    )
+    for (const e of [-1, 1]) {
+      face([f(0.3, e * 0.12), f(2.7, e * 0.12), f(2.7, e * 2.5), f(0.3, e * 2.5)], 0.012, pane)
+      face([f(0.3, e * 2.72), f(2.7, e * 2.72), f(2.7, e * 5.2), f(0.3, e * 3.02)], 0.012, pane)
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(at, 3))
+  g.setIndex(tone.map((_, i) => i))
+  g.computeVertexNormals()
+  g.setAttribute(
+    'color',
+    new BufferAttribute(
+      new Uint8Array(
+        tone.flatMap((hex) => {
+          const c = new Color(hex)
+          return [c.r * 255, c.g * 255, c.b * 255, 255]
+        }),
+      ),
+      4,
+      true,
+    ),
+  )
+  g.name = 'glazed roof of the Ganterie'
+  return painted(g)
 }

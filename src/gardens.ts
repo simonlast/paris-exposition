@@ -1,8 +1,9 @@
 import * as T from 'three'
-import { beam, box, closeCity, group, oval, placement, reflectedCity, relief } from './kit.ts'
+import { beam, box, closeCity, group, oval, placement, relief } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
-import { atlasUV, type PlantTextures, type Sprig } from './plantAtlas.ts'
+import { atlasUV, type PlantTextures } from './plantAtlas.ts'
 import { leafMaterial } from './treeMaterial.ts'
+import { grow, plantBedding, type Seedling } from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -25,13 +26,17 @@ type Sprout = {
   tilt?: T.Vector3
   colour?: number
 }
-type Kind = 'geranium' | 'leafy' | 'daisy' | 'box' | 'yew' | 'shrub' | 'ivy' | 'grass'
-const beds: { kind: Kind; sprouts: Sprout[] }[] = []
+// Roof hedges, seen only from below, are sprigs on cards. Everything a visitor
+// can approach is modelled leaf by leaf in bedding.ts.
+const roofs: Sprout[][] = []
+const leafwise = { geranium: 'pelargonium', leafy: 'foliage', daisy: 'daisy', ivy: 'ivy' } as const
+const plant = (kind: keyof typeof leafwise, sprouts: Sprout[]) =>
+  grow(
+    leafwise[kind],
+    sprouts.map(({ w, h, ...at }) => ({ ...at, size: w, height: h })),
+  )
 
-export const planted = (): readonly { kind: Kind; sprouts: readonly Sprout[] }[] => beds
-
-function plant(kind: Kind, sprouts: Sprout[]) {
-  if (!sprouts.length) return
+function clip(sprouts: Sprout[]) {
   const place = placement(),
     e = place.elements
   const bearing = Math.atan2(e[8], e[10])
@@ -44,7 +49,7 @@ function plant(kind: Kind, sprouts: Sprout[]) {
     s.turn += bearing
     s.tilt?.transformDirection(place)
   }
-  beds.push({ kind, sprouts })
+  roofs.push(sprouts)
 }
 
 // Local seeds leave the shared layout sequence in kit.ts untouched.
@@ -69,42 +74,31 @@ const swell = (x: number, y: number, z: number) =>
 // Turf cut into tiles, so that blades are drawn only around the visitor.
 const turfs: T.Matrix4[] = []
 export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
-  // Mown short, the sward itself is in the ground. Mowers miss the edges,
-  // where longer grass leans over the curb.
   turfs.push(placement().multiply(new T.Matrix4().makeScale(w, 1, d).setPosition(x, y, z)))
-  for (const [nx, nz] of [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ]) {
-    const length = nx ? d : w,
-      bays = Math.max(1, Math.round(length / 4))
-    for (let i = 0; i < bays; i++) {
-      const r = dice(x + nx * w + i, z + nz * d)
-      const sprouts: Sprout[] = []
-      const n = Math.round((length / bays) * 17)
-      for (let k = 0; k < n; k++) {
-        const along = ((i + (k + r()) / n) / bays - 0.5) * (length - 0.06)
-        const inset = 0.01 + 0.11 * r() * r()
-        const rank = 0.5 + 0.5 * swell(1.7 * (x + along), y, 1.7 * (z + along))
-        sprouts.push({
-          x: x + (nx ? nx * (w / 2 - inset) : along),
-          y: y - 0.004,
-          z: z + (nz ? nz * (d / 2 - inset) : along),
-          w: 1.1 + 0.55 * r(),
-          h: 0.3 + 0.3 * r() + 0.28 * rank,
-          turn: r() * 6.3,
-          tilt: new T.Vector3(
-            nx * r() * 1.1 + 0.4 * (r() - 0.5),
-            1,
-            nz * r() * 1.1 + 0.4 * (r() - 0.5),
-          ).normalize(),
-        })
-      }
-      plant('grass', sprouts)
+  // Blades stand over it near the visitor. Mowers miss the edges, where the
+  // grass is longer. A47096S has them clean against the curb.
+  const tile = Math.min(0.6, w, d)
+  const nx = Math.max(1, Math.round(w / tile)),
+    nz = Math.max(1, Math.round(d / tile))
+  // Broad lawns are only walked beside.
+  const all = w * d < 700
+  const sod: Seedling[] = []
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const rim = Math.min(i, j, nx - 1 - i, nz - 1 - j)
+      if (!all && rim > 14) continue
+      const px = x + ((i + 0.5) / nx - 0.5) * (w - 0.02),
+        pz = z + ((j + 0.5) / nz - 0.5) * (d - 0.02)
+      sod.push({
+        x: px,
+        y,
+        z: pz,
+        size: (0.97 * tile) / 0.62,
+        height: (rim ? 1 : 1.2) * uneven(px, pz),
+        turn: quarter(px, pz),
+      })
     }
-  }
+  grow('sward', sod)
 }
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
@@ -115,52 +109,129 @@ export function sward(key: string, make: () => T.BufferGeometry) {
   if (!lot) swards.set(key, (lot = { shape: make(), at: [] }))
   lot.at.push(placement())
 }
-// Longer grass that the mower leaves along a kerb, leaning over it to the
-// left of the run from a to b.
+// Tiles of blades, 57 cm square, for a lawn of any outline.
+export function blades(
+  at: [x: number, z: number][],
+  height: (x: number, z: number) => number,
+  wild = false,
+) {
+  grow(
+    wild ? 'rough' : 'sward',
+    at.map(([x, z]) => ({
+      x,
+      y: height(x, z),
+      z,
+      size: 0.96,
+      height: uneven(x, z),
+      turn: quarter(x, z),
+      // Lie along the slope, or half of a tile would sink into it.
+      tilt: new T.Vector3(
+        height(x - 0.2, z) - height(x + 0.2, z),
+        0.4,
+        height(x, z - 0.2) - height(x, z + 0.2),
+      ).normalize(),
+    })),
+  )
+}
+// Blades inside any closed outline, over ground drawn by its owner.
+export function turfed(
+  line: readonly (readonly [x: number, z: number])[],
+  height: (x: number, z: number) => number,
+  { wild = false, tile = 0.52 } = {},
+) {
+  const inside = (x: number, z: number) => {
+    let odd = false
+    line.forEach(([a, b], i) => {
+      const [c, d] = line[(i + 1) % line.length]
+      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
+    })
+    return odd
+  }
+  const xs = line.map((p) => p[0]),
+    zs = line.map((p) => p[1])
+  const r = 0.2 * tile
+  const at: [number, number][] = []
+  for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
+    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
+      if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
+  blades(at, height, wild)
+}
+// Grass that the scythe has not seen for weeks: a hand high, in swells, with
+// seed heads. It hangs over the sides named in `spill`. A45691.
+export function roughGrass(
+  [x0, x1, z0, z1]: readonly [number, number, number, number],
+  y: number,
+  spill: { west?: boolean; east?: boolean; north?: boolean; south?: boolean } = {},
+) {
+  const nx = Math.max(1, Math.round((x1 - x0) / 0.5)),
+    nz = Math.max(1, Math.round((z1 - z0) / 0.5))
+  const sod: Seedling[] = []
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const x = x0 + ((i + 0.5) / nx) * (x1 - x0),
+        z = z0 + ((j + 0.5) / nz) * (z1 - z0)
+      // The outer tiles lean out, some farther than others.
+      const over = 0.4 + 0.2 * Math.sin(3.1 * (x + z)) + 0.14 * Math.sin(7.7 * (z - x))
+      const out = [
+        (spill.east && i === nx - 1 ? over : 0) - (spill.west && !i ? over : 0),
+        (spill.south && j === nz - 1 ? over : 0) - (spill.north && !j ? over : 0),
+      ]
+      const swell =
+        Math.sin(x * 1.1 + 0.7 * z) + Math.sin(2.3 * z - 1.7 * x) + 0.6 * Math.sin(5.1 * x + 3.3 * z)
+      sod.push({
+        x: x + 0.24 * out[0],
+        y,
+        z: z + 0.24 * out[1],
+        size: 0.94,
+        height: 1.12 + 0.24 * swell,
+        turn: quarter(x, z),
+        tilt: new T.Vector3(out[0], 1, out[1]).normalize(),
+      })
+    }
+  grow('rough', sod)
+}
+// The mower leaves some yards longer than others.
+const uneven = (x: number, z: number) =>
+  1 + 0.2 * Math.sin(x * 1.7 + z) + 0.14 * Math.sin(3.1 * z - 2.3 * x + 1)
+const quarter = (x: number, z: number) => Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2)
+// Longer grass that the mower leaves along a kerb, on the left of the run
+// from a to b, and blades of ordinary length for `deep` metres behind it.
 export function fringe(
   a: [number, number],
   b: [number, number],
   height: (x: number, z: number) => number,
+  deep = 1,
 ) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
     ux = (b[0] - a[0]) / length,
     uz = (b[1] - a[1]) / length
-  const bays = Math.max(1, Math.round(length / 4))
-  for (let i = 0; i < bays; i++) {
-    const r = dice(a[0] + ux * i * 4, a[1] + uz * i * 4)
-    const n = Math.round((length / bays) * 17)
-    plant(
-      'grass',
-      Array.from({ length: n }, (_, k) => {
-        const t = ((i + (k + r()) / n) / bays) * length,
-          inset = 0.01 + 0.11 * r() * r()
-        const x = a[0] + ux * t - uz * inset,
-          z = a[1] + uz * t + ux * inset
-        const over = 1.1 * r()
-        return {
-          x,
-          y: height(x, z) - 0.004,
-          z,
-          w: 1.1 + 0.55 * r(),
-          h: 0.45 + 0.3 * r() + 0.14 * swell(1.7 * x, 0, 1.7 * z),
-          turn: r() * 6.3,
-          tilt: new T.Vector3(
-            uz * over + 0.4 * (r() - 0.5),
-            1,
-            -ux * over + 0.4 * (r() - 0.5),
-          ).normalize(),
-        }
-      }),
-    )
-  }
+  const n = Math.max(1, Math.round(length / 0.56))
+  const sod: Seedling[] = []
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j * 0.56 < deep; j++) {
+      const t = ((i + 0.5) / n) * length,
+        inset = 0.3 + 0.56 * j
+      const x = a[0] + ux * t - uz * inset,
+        z = a[1] + uz * t + ux * inset
+      sod.push({
+        x,
+        y: height(x, z),
+        z,
+        size: 0.95,
+        height: (j ? 1 : 1.25) * uneven(x, z),
+        turn: Math.atan2(-uz, ux) + quarter(x, z),
+      })
+    }
+  grow('sward', sod)
 }
 
 // A dark woody core under a skin of small shoots. Clipped in spring and
 // grown out since, so faces swell and the top breaks up.
 export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, high = false) {
-  // Roof hedges are only seen from below. Fewer, larger shoots cover them.
-  const density = high ? 62 : 98,
-    scale = high ? 1.35 : 1.12
+  if (!high) return boxwood(x, z, w, d, h, y)
+  // Roof hedges are only seen from below, and cards cover them.
+  const density = 62,
+    scale = 1.35
   const r = dice(x, z)
   const inset = 0.07
   box(x, y, z, w - 2 * inset, h - 0.1, d - 2 * inset, 0x141a0c)
@@ -211,69 +282,92 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     (u, v) => [x + u * (w - 0.1), y + h - cut, z + (v - 0.5) * (d - 0.1)],
     new T.Vector3(0, 1, 0),
   )
-  plant('box', sprouts)
+  clip(sprouts)
+}
+
+// Low edging a visitor can bend over: tiles of small leaves on a dark core.
+function boxwood(x: number, z: number, w: number, d: number, h: number, y: number) {
+  const r = dice(x, z)
+  box(x, y, z, w - 0.1, h - 0.05, d - 0.1, 0x141a0c)
+  const tiles: Seedling[] = []
+  const face = (
+    long: number,
+    wide: number,
+    place: (u: number, v: number) => [number, number, number],
+    normal: T.Vector3,
+  ) => {
+    const nu = Math.max(1, Math.round(long / 0.27)),
+      nv = Math.max(1, Math.round(wide / 0.23))
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nv; j++) {
+        const [px, py, pz] = place(
+          (i + 0.5 + 0.5 * (r() - 0.5)) / nu - 0.5,
+          (j + 0.5 + 0.3 * (r() - 0.5)) / nv,
+        )
+        const out = 0.035 * swell(px, py, pz) - 0.055
+        tiles.push({
+          x: px + normal.x * out,
+          y: py + normal.y * out,
+          z: pz + normal.z * out,
+          size: 0.95 + 0.25 * r(),
+          height: 0.85 + 0.5 * r(),
+          turn: r() * 6.3,
+          tilt: normal
+            .clone()
+            .add(new T.Vector3(0.5 * (r() - 0.5), 0.25 * r(), 0.5 * (r() - 0.5)))
+            .normalize(),
+          shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
+        })
+      }
+  }
+  for (const s of [-1, 1]) {
+    face(d, h, (u, v) => [x + (s * w) / 2, y + v * h, z + u * d], new T.Vector3(s, 0, 0))
+    face(w, h, (u, v) => [x + u * w, y + v * h, z + (s * d) / 2], new T.Vector3(0, 0, s))
+  }
+  face(w, d, (u, v) => [x + u * w, y + h, z + (v - 0.5) * d], new T.Vector3(0, 1, 0))
+  grow('box', tiles)
 }
 
 // Clipped cones of yew beside the doors and along the avenue.
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
   const r = dice(x, z)
-  const sprouts: Sprout[] = []
-  const n = Math.round(radius * h * 260)
-  for (let i = 0; i < n; i++) {
-    const t = 1 - Math.sqrt(1 - (i + 0.5) / n)
-    const a = i * 2.39996
-    const lump = 1 + 0.16 * swell(x + 2 * Math.cos(a), 3 * t, z + 2 * Math.sin(a))
-    const reach = radius * Math.pow(1 - t, 0.86) * (0.6 + 0.16 * r()) * lump
-    const s = (0.42 + 0.3 * r()) * (1 - 0.25 * t)
-    sprouts.push({
-      x: x + Math.cos(a) * reach,
-      y: y + t * (h - 0.16) + 0.02,
-      z: z + Math.sin(a) * reach,
-      w: s,
-      h: s * 1.1,
-      turn: r() * 6.3,
-      tilt: new T.Vector3(
-        Math.cos(a) * (0.8 - 0.4 * t),
-        0.7 + t,
-        Math.sin(a) * (0.8 - 0.4 * t),
-      ).normalize(),
-    })
-  }
-  plant('yew', sprouts)
+  relief(
+    'yew-heart',
+    () => new T.ConeGeometry(1, 1, 12).translate(0, 0.5, 0),
+    x,
+    y + 0.05,
+    z,
+    radius * 0.72,
+    h * 0.86,
+    radius * 0.72,
+    0x10150a,
+  )
+  const n = Math.round(radius * h * 62)
+  grow(
+    'yew',
+    Array.from({ length: n }, (_, i) => {
+      const t = 1 - Math.sqrt(1 - (i + 0.5) / n)
+      const a = i * 2.39996 + 0.3 * r()
+      const lump = 1 + 0.16 * swell(x + 2 * Math.cos(a), 3 * t, z + 2 * Math.sin(a))
+      const reach = radius * Math.pow(1 - t, 0.86) * (0.8 + 0.12 * r()) * lump
+      return {
+        x: x + Math.cos(a) * reach,
+        y: y + t * (h - 0.16) + 0.06,
+        z: z + Math.sin(a) * reach,
+        size: (1.05 - 0.45 * t) * (0.9 + 0.3 * r()),
+        height: 0.95 + 0.6 * r(),
+        turn: r() * 6.3,
+        tilt: new T.Vector3(Math.cos(a), 0.5 + 0.7 * t + 0.4 * r(), Math.sin(a)).normalize(),
+        shade: 0.2 * (1 - t),
+      }
+    }),
+  )
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
 // bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
 export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
-  const r = dice(x, z)
-  const sprouts: Sprout[] = []
-  box(x, y, z, 0.07, h * 0.8, 0.07, 0x4a3b2b)
-  const whorls = Math.round(h * 5.5)
-  for (let k = 0; k < whorls; k++) {
-    const t = (k + 0.4 * r()) / whorls
-    const reach = radius * Math.pow(1 - t, 0.72) * (0.55 + 0.6 * r())
-    const n = Math.max(3, Math.round(5 + 9 * reach))
-    const from = 6.3 * r()
-    for (let i = 0; i < n; i++) {
-      const a = from + (i * 2 * Math.PI) / n + 0.5 * (r() - 0.5)
-      const out = reach * (0.75 + 0.4 * r())
-      for (let j = out > 0.3 ? 0 : 1; j < 2; j++) {
-        const q = j ? Math.max(0, out - 0.26) : 0.3 * out
-        const s = (0.7 + 0.35 * r()) * (1 - 0.35 * t)
-        sprouts.push({
-          x: x + Math.cos(a) * q,
-          y: y + 0.08 + t * (h - 0.5) + 0.12 * q,
-          z: z + Math.sin(a) * q,
-          w: s * 0.9,
-          h: s,
-          turn: r() * 6.3,
-          tilt: new T.Vector3(Math.cos(a), 0.35 + 1.1 * t + 0.3 * (r() - 0.5), Math.sin(a)).normalize(),
-        })
-      }
-    }
-  }
-  sprouts.push({ x, y: y + h - 0.42, z, w: 0.7, h: 0.95, turn: 0 })
-  plant('yew', sprouts)
+  grow('cypress', [{ x, y, z, size: radius / 0.5, height: h / 2, turn: 7 * x + z }])
 }
 
 // A young cedar in postcard 696. Level tiers of foliage around one trunk,
@@ -281,7 +375,7 @@ export function conifer(x: number, z: number, radius: number, h: number, y = 0) 
 export function cedar(x: number, z: number, radius: number, h: number) {
   const r = dice(x, z)
   const bark = 0x4a4034
-  const sprouts: Sprout[] = []
+  const sprays: Seedling[] = []
   beam(x, 0, z, x + 0.12, h * 0.96, z - 0.08, 0.3, 0.3, bark)
   const tiers = 7
   for (let k = 0; k < tiers; k++) {
@@ -308,18 +402,18 @@ export function cedar(x: number, z: number, radius: number, h: number) {
         0.075,
         bark,
       )
-      const n = Math.round(23 * long + 6)
+      const n = Math.round(9 * long + 3)
       for (let j = 0; j < n; j++) {
         const u = 0.16 + 0.84 * Math.sqrt((j + r()) / n)
         const half = long * 0.3 * Math.sin(Math.PI * Math.min(0.97, 0.16 + 0.75 * u))
         const v = half * (2 * r() - 1)
-        const size = 0.95 + 0.6 * r()
-        sprouts.push({
+        const size = 1.35 + 0.6 * r()
+        sprays.push({
           x: x + c * long * u - s * v,
           y: height(u) + 0.16 * (r() - 0.5) - 0.12 * Math.abs(v),
           z: z + s * long * u + c * v,
-          w: size,
-          h: size * 0.9,
+          size,
+          height: size * 0.9,
           turn: r() * 6.3,
           // Sprays lie nearly flat and point outwards.
           tilt: new T.Vector3(c * 1.5 - s * v, 0.35 + 0.7 * r(), s * 1.5 + c * v).normalize(),
@@ -327,7 +421,7 @@ export function cedar(x: number, z: number, radius: number, h: number) {
       }
     }
   }
-  plant('yew', sprouts)
+  grow('yew', sprays)
 }
 
 // Clipped box around the rim of a terrace, `t` wide, breaking over the edge.
@@ -344,70 +438,67 @@ export function globe(x: number, z: number, w: number, h: number, y: number) {
   const r = dice(x, z)
   const skirt = 0.365
   oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a)
-  const sprouts: Sprout[] = []
-  const n = Math.round(w * h * 440)
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n
-    const a = i * 2.39996
-    const level = 0.045 + 0.955 * t
-    const dome = Math.max(0, (level - skirt) / (1 - skirt))
-    const round = Math.sqrt(Math.max(0, 1 - dome * dome))
-    const lump = 1 + 0.055 * swell(x + 3 * Math.cos(a) * round, 4 * level, z + 3 * Math.sin(a) * round)
-    const reach = 0.5 * w * round * lump * (level < 0.12 ? 0.55 + 0.45 * r() : 1)
-    const stray = r() < 0.07
-    const s = (0.48 + 0.3 * r()) * Math.min(1.25, 0.55 + 0.4 * w) * (stray ? 1.3 : 1)
-    const out = new T.Vector3(Math.cos(a) * round, dome, Math.sin(a) * round)
-    // Shoots at the hem hang.
-    const lift = level < 0.14 ? -0.5 : 0.25
-    const tilt = out
-      .clone()
-      .add(new T.Vector3(r() - 0.5, lift + 0.5 * r(), r() - 0.5).multiplyScalar(0.9))
-      .normalize()
-    const depth = 0.17 * s
-    sprouts.push({
-      x: x + Math.cos(a) * reach - tilt.x * depth,
-      y: y + level * h * (1 + 0.5 * (lump - 1)) - tilt.y * depth,
-      z: z + Math.sin(a) * reach - tilt.z * depth,
-      w: s,
-      h: s,
-      turn: r() * 6.3,
-      tilt,
-    })
-  }
-  plant('box', sprouts)
+  const n = Math.round(w * h * 74)
+  grow(
+    'box',
+    Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n
+      const a = i * 2.39996
+      const level = 0.045 + 0.955 * t
+      const dome = Math.max(0, (level - skirt) / (1 - skirt))
+      const round = Math.sqrt(Math.max(0, 1 - dome * dome))
+      const lump = 1 + 0.055 * swell(x + 3 * Math.cos(a) * round, 4 * level, z + 3 * Math.sin(a) * round)
+      const reach = 0.5 * w * round * lump - 0.055
+      // Shoots at the hem hang.
+      const lift = level < 0.14 ? -0.5 : 0.2 * r()
+      return {
+        x: x + Math.cos(a) * reach,
+        y: y + level * h * (1 + 0.5 * (lump - 1)) - 0.05 * dome,
+        z: z + Math.sin(a) * reach,
+        size: 0.85 + 0.25 * r(),
+        height: 1 + 0.6 * r(),
+        turn: r() * 6.3,
+        tilt: new T.Vector3(
+          Math.cos(a) * round + 0.4 * (r() - 0.5),
+          dome + lift,
+          Math.sin(a) * round + 0.4 * (r() - 0.5),
+        ).normalize(),
+        shade: 0.3 * (1 - level),
+      }
+    }),
+  )
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
 export function bush(x: number, z: number, radius: number, h: number, y = 0) {
   const r = dice(x, z)
-  const sprouts: Sprout[] = []
-  const leaders = Math.max(2, Math.round(2 + radius * 4))
-  for (let k = 0; k < leaders; k++) {
-    const b = k * 2.39996 + r()
-    const away = radius * 0.62 * Math.sqrt(k / leaders)
-    const tall = h * (k ? 0.55 + 0.42 * r() : 1)
-    const cx = x + Math.cos(b) * away,
-      cz = z + Math.sin(b) * away
-    const n = Math.round(5 + radius * tall * 15)
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.4) / n
-      const a = i * 2.39996 + 2 * r()
-      const reach = radius * 0.6 * Math.sin(Math.PI * Math.min(1, 0.22 + 0.72 * t)) * (0.45 + 0.6 * r())
-      const s = 0.7 + 0.5 * r()
-      // Lower branches arch outwards and touch the ground.
-      const spread = 1.05 - 0.8 * t
-      sprouts.push({
-        x: cx + Math.cos(a) * reach,
-        y: y + Math.max(0, t * tall - 0.42) * (0.85 + 0.2 * r()),
-        z: cz + Math.sin(a) * reach,
-        w: s,
-        h: s,
+  // No two neighbours are of a kind.
+  const [kind, tall, wide] = (
+    [
+      ['privet', 0.98, 0.56],
+      ['laurel', 2.35, 0.95],
+      ['privet', 0.98, 0.56],
+      ['olive', 3.7, 1.35],
+    ] as const
+  )[Math.floor(4 * r())]
+  const stems = Math.max(1, Math.round(radius * 3.2))
+  grow(
+    kind,
+    Array.from({ length: stems }, (_, i) => {
+      const a = i * 2.39996 + 6 * r(),
+        off = i ? radius * 0.45 * r() : 0
+      const height = (h / tall) * (i ? 0.6 + 0.35 * r() : 1)
+      return {
+        x: x + Math.cos(a) * off,
+        y,
+        z: z + Math.sin(a) * off,
+        size: Math.max(0.8 * (radius / wide), 0.9 * height),
+        height,
         turn: r() * 6.3,
-        tilt: new T.Vector3(Math.cos(a) * spread, 0.9, Math.sin(a) * spread).normalize(),
-      })
-    }
-  }
-  plant('shrub', sprouts)
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),
+      }
+    }),
+  )
 }
 
 // Single plants placed by a garden's own survey.
@@ -422,7 +513,7 @@ export function sow(
 }
 
 export const petals = {
-  scarlet: [0xb32a20, 0xa01f1c, 0xc23a28, 0x981a1e],
+  scarlet: [0xa83426, 0x96271f, 0xb8492f, 0x8f2420],
   mixed: [0xb8372a, 0xe9e2da, 0xc0564a, 0x4c55a0, 0xe0d6d2, 0xa82c2a],
   salmon: [0xd07a58, 0xb9523c, 0xe0a080],
   pale: [0xe9cfe0, 0xf1e6ee, 0xdcb6d0, 0xf4eef0],
@@ -509,7 +600,8 @@ export function mound(
       colour: pick(r, flowers),
     })
   }
-  scatter(sprouts, r, 0.6)
+  // A47102S shows far more leaf than flower.
+  scatter(sprouts, r, flowers === 'pale' ? 0.3 : 0.55)
 }
 // Some plants are always between flushes of flower.
 function scatter(sprouts: Sprout[], r: () => number, share: number) {
@@ -550,8 +642,8 @@ export function ledge(
       x: px,
       y: y - 0.05,
       z: pz,
-      w: 0.6 + 0.6 * s,
-      h: s,
+      w: 0.75 + 0.25 * s,
+      h: 1.25 * s,
       turn: r() * 6.3,
       tilt: new T.Vector3(
         0.7 * (r() - 0.5),
@@ -576,8 +668,8 @@ export function ledge(
         turn: r() * 6.3,
         tilt: new T.Vector3(0.6 * (r() - 0.5), 0.75 - 1.1 * fall, side * 0.85).normalize(),
       }
-      if (flowers && r() < bloom) blooms.push({ ...sprout, colour: pick(r, flowers) })
-      else leaves.push({ ...sprout, w: 0.6 * s, h: 0.55 * s })
+      if (flowers && r() < 0.6 * bloom) blooms.push({ ...sprout, colour: pick(r, flowers) })
+      else leaves.push({ ...sprout, w: 0.8 * s, h: 0.8 * s })
       if (strong > 0.62 && r() < 0.7) {
         const l = Math.min(1.1, (drop / 0.6) * (0.7 + 0.9 * strong * r()))
         creeper.push({
@@ -591,7 +683,7 @@ export function ledge(
       }
     }
   }
-  plant('shrub', leaves)
+  plant('leafy', leaves)
   plant('geranium', blooms)
   plant('ivy', creeper)
 }
@@ -696,227 +788,42 @@ export function flowerBed(
   plant('daisy', white)
 }
 
-type Spray = {
-  sprig: Sprig
-  size: number
-  turn: number
-  lean: number
-  out: number
-  swing: number
-  droop?: number
-  seat?: [number, number, number]
-  quarter?: number
-}
-const plants: Record<Kind, { sprays: Spray[]; light: number; far: number; shade: boolean }> = {
-  geranium: {
-    sprays: [
-      ...[0, 1, 2, 3].map((i): Spray => ({
-        sprig: 'geranium',
-        size: 0.42,
-        turn: 1.6 * i,
-        lean: 0.35 + 0.35 * (i % 2),
-        out: 0.02,
-        swing: 0.2,
-      })),
-      // Each head is a small dome of florets.
-      ...[0, 1, 2, 3].flatMap((i): Spray[] => {
-        const a = i * 2.4 + 0.5,
-          r = 0.05 + 0.042 * i
-        const seat: [number, number, number] = [
-          Math.cos(a) * r,
-          0.31 + 0.055 * Math.sin(i * 4.1),
-          Math.sin(a) * r,
-        ]
-        return [
-          {
-            sprig: 'umbels',
-            size: 0.15 + 0.03 * Math.sin(i * 7),
-            out: 0,
-            swing: 0.35,
-            seat,
-            quarter: i,
-            turn: a,
-            lean: 0.35,
-          },
-        ]
-      }),
-    ],
-    light: 0.6,
-    far: 190,
-    shade: true,
-  },
-  // Pelargoniums out of flower.
-  leafy: {
-    sprays: [0, 1, 2, 3, 4].map((i) => ({
-      sprig: 'geranium',
-      size: 0.42,
-      turn: 1.3 * i,
-      lean: 0.25 + 0.4 * (i % 2),
-      out: 0.02,
-      swing: 0.2,
-    })),
-    light: 0.62,
-    far: 190,
-    shade: true,
-  },
-  daisy: {
-    sprays: [0, 1, 2, 3].map((i) => ({
-      sprig: 'daisies',
-      size: 0.5,
-      turn: 1.57 * i,
-      lean: i % 2 ? 0.5 : 0.2,
-      out: 0.02,
-      swing: 0.5,
-    })),
-    light: 0.6,
-    far: 190,
-    shade: true,
-  },
-  box: {
-    sprays: [{ sprig: 'box', size: 0.27, turn: 0, lean: 0.1, out: 0, swing: 0, droop: 0.35 }],
-    light: 0.72,
-    far: 170,
-    shade: true,
-  },
-  yew: {
-    sprays: [
-      { sprig: 'yew', size: 0.5, turn: 0, lean: 0, out: 0, swing: 0.05, droop: 0.3 },
-      { sprig: 'yew', size: 0.46, turn: 1.5, lean: 0.1, out: 0, swing: 0.05, droop: 0.3 },
-    ],
-    light: 0.66,
-    far: 260,
-    shade: true,
-  },
-  shrub: {
-    sprays: [0, 1, 2, 3].map((i) => ({
-      sprig: 'shrub',
-      size: 0.66,
-      turn: 1.57 * i,
-      lean: 0.2 + 0.2 * (i % 2),
-      out: 0.03,
-      swing: 0.4,
-    })),
-    light: 0.6,
-    far: 220,
-    shade: true,
-  },
-  ivy: {
-    sprays: [{ sprig: 'ivy', size: 0.62, turn: 0, lean: 0.05, out: 0, swing: 0.05, droop: 0.1 }],
-    light: 0.8,
-    far: 200,
-    shade: true,
-  },
-  grass: {
-    sprays: [
-      { sprig: 'grass', size: 0.165, turn: 0, lean: 0.25, out: 0, swing: 0.12, droop: 0.4 },
-      { sprig: 'grass', size: 0.165, turn: 2.2, lean: 0.35, out: 0, swing: 0.12, droop: 0.5 },
-    ],
-    light: 1.5,
-    far: 24,
-    shade: false,
-  },
-}
-
-// From across a lawn a geranium is a few leaves under spots of colour.
-const distant = plants.geranium.sprays.filter((s, i) => i > 3 || i % 2)
-const swap = 20
-
-function plantGeometry(kind: Kind, sprays = plants[kind].sprays) {
-  const { light } = plants[kind]
-  const thin = sprays === distant
+// One sprig on a bent card.
+function sprigGeometry() {
+  const size = 0.27,
+    lean = 0.1,
+    droop = 0.35,
+    light = 0.72
   const position: number[] = [],
     normal: number[] = [],
     uv: number[] = [],
-    pivot: number[] = [],
-    leaf: number[] = [],
-    index: number[] = []
-  const up = new T.Vector3(0, 1, 0)
-  for (const [
-    k,
-    { sprig, size, turn, lean, out, swing, droop = 0.25, seat, quarter },
-  ] of sprays.entries()) {
-    const facing = new T.Vector3(Math.sin(turn), 0, Math.cos(turn))
-    const side = new T.Vector3(facing.z, 0, -facing.x)
-    const axis = up.clone().multiplyScalar(Math.cos(lean)).addScaledVector(facing, Math.sin(lean))
-    const rows = kind === 'grass' || kind === 'box' || thin ? 1 : 2
-    const start = position.length / 3
-    if (seat) {
-      const sides = thin ? 4 : 7
-      const p = new T.Vector3()
-      for (let j = 0; j <= sides; j++) {
-        const a = (j * 2 * Math.PI) / sides
-        const [u, v] = j ? [Math.cos(a), Math.sin(a)] : [0, 0]
-        p.copy(side).multiplyScalar(u).addScaledVector(facing, v)
-        const n = p
-          .clone()
-          .addScaledVector(up, j ? 0.25 : 1)
-          .addScaledVector(facing, lean)
-          .normalize()
-        p.multiplyScalar(size / 2).add(new T.Vector3(...seat))
-        if (!j) p.addScaledVector(up, 0.42 * size).addScaledVector(facing, 0.15 * size)
-        position.push(p.x, p.y, p.z)
-        normal.push(n.x, n.y, n.z)
-        uv.push(
-          ...atlasUV(
-            sprig,
-            (quarter! % 2 ? 0.5 : -0.5) + 0.47 * u,
-            (quarter! > 1 ? 0.75 : 0.25) + 0.235 * v,
-          ),
-        )
-        pivot.push(0, 0, 0)
-        leaf.push(j ? 135 : 225, 40 + 30 * k, 255 * swing, 128)
-        if (j) index.push(start, start + 1 + (j % sides), start + j)
-      }
-      continue
+    leaf: number[] = []
+  for (const v of [0, 1])
+    for (const u of [-1, 1]) {
+      position.push(
+        (u * size) / 2,
+        size * v * Math.cos(lean),
+        0.5 * droop * size * v * v + size * v * Math.sin(lean),
+      )
+      const n = new T.Vector3(0, 0.4 + droop * v + lean, 1).normalize()
+      normal.push(n.x, n.y, n.z)
+      uv.push(...atlasUV('box', u, v))
+      // Little sky reaches the stems.
+      leaf.push(Math.min(255, 255 * light * (0.45 + 0.85 * (0.35 + 0.65 * v))), 40, 0, 128)
     }
-    for (let j = 0; j <= rows; j++)
-      for (const u of [-1, 1]) {
-        const v = j / rows
-        const p = facing.clone().multiplyScalar(out + 0.5 * droop * size * v * v)
-        p.addScaledVector(axis, size * v).addScaledVector(side, (u * size) / 2)
-        position.push(p.x, p.y, p.z)
-        const n = facing
-          .clone()
-          .multiplyScalar(-1)
-          .addScaledVector(up, 0.4 + droop * v + lean)
-          .normalize()
-        normal.push(-n.x, n.y, -n.z)
-        uv.push(...atlasUV(sprig, u, v))
-        pivot.push(0, 0, 0)
-        // Little sky reaches the stems.
-        const open =
-          kind === 'box' || kind === 'yew' || kind === 'ivy' ? 0.35 + 0.65 * v : 0.12 + 0.88 * v
-        leaf.push(
-          255 * light * (0.45 + 0.85 * open) > 255 ? 255 : 255 * light * (0.45 + 0.85 * open),
-          40 + 30 * k,
-          255 * swing * v,
-          128,
-        )
-      }
-    for (let j = 0; j < rows; j++) {
-      const a = start + 2 * j
-      index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3)
-    }
-  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
   g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.setAttribute('pivot', new T.Float32BufferAttribute(pivot, 3))
+  g.setAttribute('pivot', new T.Float32BufferAttribute(new Float32Array(12), 3))
   g.setAttribute('leaf', new T.BufferAttribute(Uint8Array.from(leaf), 4, true))
-  g.setIndex(index)
-  g.name = 'Garden · ' + kind
+  g.setIndex([0, 1, 2, 2, 1, 3])
+  g.name = 'Garden · box'
   return g
 }
 
 export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
   const look = { clock, round: 0.35, extinction: 0.4, crown: new T.Vector4(0.14, 0.34, 0.34, 0) }
-  const garden = leafMaterial({
-    ...look,
-    map: textures.garden,
-    slope: textures.gardenSlopes,
-    bloom: true,
-  })
   const clipped = leafMaterial({
     ...look,
     map: textures.trees,
@@ -924,73 +831,39 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     extinction: 0,
     round: 0.55,
   })
-  const blades = leafMaterial({
-    ...look,
-    map: textures.garden,
-    slope: textures.gardenSlopes,
-    extinction: 0,
-    round: 0.85,
-    near: 15,
-  })
-  const shapes = new Map<Kind, T.BufferGeometry>()
-  const far: { mesh: T.InstancedMesh; reach: number; light?: T.InstancedMesh }[] = []
-  const spots = plantGeometry('geranium', distant)
+  const sprig = sprigGeometry()
+  const far: { mesh: T.InstancedMesh; reach: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0),
     at = new T.Vector3(),
-    size = new T.Vector3(),
-    colour = new T.Color()
-  // Neighbours of one kind share a draw. Flowers stay in smaller plots, so
-  // that only those underfoot use the full model.
-  const plots = new Map<string, { kind: Kind; sprouts: Sprout[] }>()
-  for (const { kind, sprouts } of beds)
-    for (const s of sprouts) {
-      const cell = kind === 'geranium' || kind === 'grass' ? 14 : 30
-      const key = kind + Math.floor(s.x / cell) + ',' + Math.floor(s.z / cell)
-      const plot = plots.get(key)
-      if (plot) plot.sprouts.push(s)
-      else plots.set(key, { kind, sprouts: [s] })
-    }
-  for (const { kind, sprouts } of plots.values()) {
-    if (!shapes.has(kind)) shapes.set(kind, plantGeometry(kind))
-    const { far: limit, shade } = plants[kind]
-    const material = kind === 'grass' ? blades : kind === 'box' || kind === 'shrub' ? clipped : garden
-    const mesh = new T.InstancedMesh(shapes.get(kind)!, material, sprouts.length)
+    size = new T.Vector3()
+  // Neighbours share a draw.
+  const plots = new Map<string, Sprout[]>()
+  for (const s of roofs.flat()) {
+    const key = Math.floor(s.x / 30) + ',' + Math.floor(s.z / 30)
+    const plot = plots.get(key)
+    if (plot) plot.push(s)
+    else plots.set(key, [s])
+  }
+  for (const sprouts of plots.values()) {
+    const mesh = new T.InstancedMesh(sprig, clipped, sprouts.length)
     sprouts.forEach((s, i) => {
       turn.setFromAxisAngle(up, s.turn)
       if (s.tilt) turn.premultiply(lean.setFromUnitVectors(up, s.tilt))
       mesh.setMatrixAt(i, matrix.compose(at.set(s.x, s.y, s.z), turn, size.set(s.w, s.h, s.w)))
-      if (material === garden) mesh.setColorAt(i, colour.setHex(s.colour ?? 0xffffff))
     })
     mesh.computeBoundingSphere()
     mesh.boundingSphere!.radius += 0.05
-    mesh.name = 'Garden · ' + kind
+    mesh.name = sprig.name
     mesh.layers.set(closeCity)
-    if (kind === 'yew' || kind === 'geranium') mesh.layers.enable(reflectedCity)
-    if (shade) mesh.layers.enable(lampShadow)
-    mesh.castShadow = shade
-    mesh.receiveShadow = true
-    mesh.renderOrder = kind === 'grass' ? 2 : 1
+    mesh.layers.enable(lampShadow)
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.renderOrder = 1
     mesh.userData.customFinish = true
     scene.add(mesh)
-    let light: T.InstancedMesh | undefined
-    if (kind === 'geranium') {
-      // The sun and the mirrors only ever need the light version.
-      light = new T.InstancedMesh(spots, material, sprouts.length)
-      light.instanceMatrix = mesh.instanceMatrix
-      light.instanceColor = mesh.instanceColor
-      light.boundingSphere = mesh.boundingSphere
-      light.name = mesh.name + ' · distant'
-      light.layers.mask = mesh.layers.mask
-      light.castShadow = light.receiveShadow = light.userData.customFinish = true
-      light.renderOrder = 1
-      mesh.layers.set(closeCity)
-      mesh.castShadow = false
-      scene.add(light)
-    }
-    far.push({ mesh, light, reach: limit + mesh.boundingSphere!.radius })
+    far.push({ mesh, reach: 170 + mesh.boundingSphere!.radius })
   }
   const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs }
   const material = turfMaterial(textures.turf)
@@ -1004,18 +877,12 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     mesh.computeBoundingSphere()
     scene.add(mesh)
   }
-  beds.length = turfs.length = 0
+  roofs.length = turfs.length = 0
   swards.clear()
+  const showBedding = plantBedding(scene, clock)
   return (eye: T.Vector3) => {
-    for (const { mesh, reach, light } of far) {
-      const { center, radius } = mesh.boundingSphere!
-      const distance = eye.distanceTo(center)
-      mesh.visible = distance < (light ? swap + radius : reach)
-      if (!light) continue
-      light.visible = distance < reach
-      if (mesh.visible) light.layers.disable(closeCity)
-      else light.layers.enable(closeCity)
-    }
+    showBedding(eye)
+    for (const { mesh, reach } of far) mesh.visible = eye.distanceTo(mesh.boundingSphere!.center) < reach
   }
 }
 
@@ -1040,9 +907,14 @@ function turfMaterial(map: T.Texture) {
         // Mown short: fine blades under clumps, clover and wear.
         vec3 mean=textureLod(map,b,9.).rgb;
         vec3 clump=texture2D(map,b*.31,1.).rgb/mean, patchy=texture2D(map,a*.043,2.).rgb/mean;
-        sod*=mix(vec3(1.),clump,.75)*mix(vec3(1.),patchy,.8);
+        sod*=mix(vec3(1.),clump,.5)*mix(vec3(1.),patchy,.45);
+        // Cut grass shows its dry stubble: paler and greyer than the scan.
+        sod=mix(sod,vec3(dot(sod,vec3(.3,.6,.1)))*vec3(1.15,1.1,.68),.6);
+        // Under the standing blades it is shaded soil and roots.
+        float away=length(vViewPosition);
+        sod*=mix(.5,1.32,smoothstep(14.,20.,away));
         float worn=.5+.5*sin(vTurf.x*.47+2.*sin(vTurf.y*.31))*sin(vTurf.y*.53);
-        diffuseColor.rgb=sod*mix(vec3(1.2,1.26,.98),vec3(1.62,1.52,1.12),worn);`,
+        diffuseColor.rgb=sod*mix(vec3(1.4,1.46,1.2),vec3(1.72,1.66,1.3),worn);`,
       )
   }
   return material

@@ -1,120 +1,152 @@
-import { shopInView, type ShopFace } from './shopGuide'
-import { discrepancies, displays, localViews, museumViews, secondViews } from './shopDisplays'
-import { future } from './future'
-import { comparisons } from './comparisons'
-import { photoOrbs } from './photoOrbs'
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import { directoryUI } from './directory'
-import { file } from './files.ts'
-import { bookmark, parseBookmark, revision } from './bookmark'
+import { archive } from './archive'
+import { bookmark, parseBookmark } from './bookmark'
+import { bindKeys, drag, lift, stick } from './controls'
 import {
-  findMatch,
-  comparisonViews,
-  departureHeight,
-  photoPath,
-  walkingAxis,
-  type Match,
-} from './matches'
-import { shell } from './shell'
-import { drag, bindKeys } from './controls'
-import { createStride } from './stride'
-import { icon, button, el, escape } from './icons'
+  climb,
+  confine,
+  entrance,
+  flight,
+  landing,
+  level,
+  look,
+  lowest,
+  mapHeight,
+  move,
+  overWater,
+  pace,
+  sink,
+  standing,
+  summit,
+  type Flight,
+} from './flight'
+import { el } from './icons'
+import { departure, findMatch, type Match } from './matches'
 import {
-  extent,
+  approach,
+  dist,
   flightFloor,
   places,
   rad,
   stops,
-  approach,
   walkable,
-  walkStep,
   walkingEye,
-  dist,
-  type View,
+  walkStep,
   type Place,
+  type View,
 } from './model'
-import { chart } from './chart'
-import {
-  archive,
-  credit,
-  photoDialog,
-  plateSource,
-  link,
-  sources,
-  type Photo,
-  type Records,
-} from './references'
+import { pair } from './pair'
+import { photoOrbs } from './photoOrbs'
+import { shell } from './shell'
+import { createStride } from './stride'
 
 const stride = createStride()
 el('app').innerHTML = shell
-const canvas = el<HTMLCanvasElement>('view'),
-  plan = el<HTMLCanvasElement>('plan')
-const minimap = chart(el('radar'), true),
-  map = chart(plan)
-let view: View = { ...stops[0] },
+const canvas = el<HTMLCanvasElement>('view')
+let view: View = { ...entrance },
   index = 0,
   site: Place | undefined,
   screen = 'explore',
   dirty = true
 let matched: Match | undefined
-let data: Records | undefined, draw: Awaited<ReturnType<typeof import('./world').world>> | undefined
-let hasMap = false,
-  air = true,
-  keys = new Set<string>(),
-  timer = 0
-const message = (s: string) => {
-  el('toast').textContent = s
-  el('toast').hidden = false
-  clearTimeout(timer)
-  timer = window.setTimeout(() => (el('toast').hidden = true), 2900)
+let draw: Awaited<ReturnType<typeof import('./world').world>> | undefined
+const keys = new Set<string>()
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
+
+// Everything in the scene is one continuous movement. A flight follows a
+// planned path, and a scroll eases towards a height.
+let flying: (Flight & { time: number }) | undefined
+let saved = 0
+let height: number | undefined
+let before: { view: View; screen: string } | undefined
+// The lens of the photograph just stepped out of. It holds while looking around
+// and widens to the usual view with the first movement.
+let zoom: number | undefined,
+  widening = false
+const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
+
+function halt() {
+  flying = height = undefined
 }
-const preview = (p: Photo) => photoDialog(p, go, (i) => visit(places[i]), align)
-const getPhoto = (id: string) => data?.images.find((p) => p.id === id && p.license)
-function togglePanel(id: string, visible: boolean) {
-  el(id).hidden = !visible
-}
-// Keep one live WebGL canvas. Its image rectangle and the scan always have identical dimensions.
-function resizePair() {
-  if (!matched) return
-  const stacked = innerWidth < innerHeight * 0.92
-  const top = el('pair').getBoundingClientRect().top
-  const width = innerWidth - 24,
-    height = innerHeight - top - 76
-  const w = Math.floor(
-    Math.min(
-      stacked ? width : (width - 12) / 2,
-      (stacked ? (height - 62) / 2 : height - 30) * matched.aspect,
-    ),
-  )
-  const h = Math.round(w / matched.aspect)
-  const x = Math.round((innerWidth - (stacked ? w : 2 * w + 12)) / 2),
-    y = Math.round(top + height / 2 - (stacked ? h + 16 : h / 2) + 12)
-  for (const [i, pane] of [el('original'), canvas].entries()) {
-    const left = x + (stacked ? 0 : i * (w + 12)),
-      py = y + (stacked ? i * (h + 32) : 0)
-    Object.assign(pane.style, { left: left + 'px', top: py + 'px', width: w + 'px', height: h + 'px' })
-    const label = el(i ? 'rendered' : 'historical')
-    label.style.top = py - 24 + 'px'
-    // On short landscape screens, let wide captions extend away from the centre gap.
-    const overflow = Math.max(0, label.offsetWidth - w)
-    label.style.left = Math.round(left - overflow * (stacked ? 0.5 : 1 - i)) + 'px'
-  }
-}
-function leavePair() {
-  if (!matched) return
-  if (view.x === matched.x && view.z === matched.z)
-    Object.assign(view, walkingAxis(matched), {
-      y: departureHeight(matched),
-    })
-  matched = undefined
-  document.body.classList.remove('paired')
-  el('pair').hidden = true
-  Object.assign(canvas.style, { left: '', top: '', width: '100%', height: '100%' })
+function settle() {
+  halt()
+  if (standing(view)) view.y = walkingEye
+  stride.stop()
   dirty = true
+  nearest()
 }
+function fly(to: View) {
+  if (matched) leavePair()
+  change('explore')
+  halt()
+  stride.stop()
+  widening = true
+  if (reduceMotion.matches) {
+    view = { ...to }
+    zoom = undefined
+    settle()
+  } else {
+    flying = { ...flight(view, to), time: 0 }
+    dirty = true
+  }
+  tabs()
+}
+const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
+function tabs() {
+  const page = screen === 'archive' ? screen : 'explore'
+  if (document.body.dataset.page === page) return
+  document.body.dataset.page = page
+  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
+}
+function change(name: string) {
+  screen = name
+  keys.clear()
+  stride.stop()
+  document.body.classList.remove('immersive')
+  el('explore').hidden = name !== 'explore'
+  el('archive').hidden = name !== 'archive'
+  canvas.hidden = name !== 'explore'
+  if (name === 'archive') wall.open()
+  tabs()
+  dirty = true
+  remember()
+}
+
+// Name the nearest place for screen readers. Nothing is drawn on the scene.
+function describe() {
+  const name = site ? site.name : high() ? 'The whole exhibition' : stops[index].name
+  if (el('title').textContent !== name) el('title').textContent = name
+}
+function nearest() {
+  if (!site || dist(site, view) > Math.max(site.w, site.d) / 2 + 36) {
+    site = undefined
+    index =
+      Math.abs(view.x) < 21 && Math.abs(view.z) < 72
+        ? view.z > 0
+          ? 0
+          : 1
+        : stops.reduce((a, s, i) => (dist(s, view) < dist(stops[a], view) ? i : a), 0)
+  }
+  describe()
+}
+
+const wall = archive(align, (p) => {
+  site = p
+  fly({ ...approach(p), y: walkingEye })
+  describe()
+})
+const plates = pair(canvas, {
+  changed: () => (dirty = true),
+  enter: () => leavePair(),
+  close: closePair,
+})
 function align(m: Match) {
+  // Closing returns to wherever the photograph was opened.
+  if (!matched) before = { view: flying ? { ...flying.to } : { ...view }, screen }
+  halt()
   change('explore')
   matched = m
   index = m.stop
@@ -122,288 +154,146 @@ function align(m: Match) {
   site = places
     .filter((p) => p.ref === m.ref)
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
-  air = !!m.flight
-  el('fromHere').innerHTML = air
-    ? 'Fly from here ' + icon('Bird')
-    : 'Walk from here ' + icon('Footprints')
-  el('rendered').textContent = m.scope
-    ? 'Provisional · ' + m.scope.split(' · ').at(-1)
-    : 'Reconstruction · estimated camera'
   view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
-  el('notes').hidden = true
-  el('pair').hidden = false
-  const img = el<HTMLImageElement>('original')
-  img.src = photoPath(m)
-  img.alt = getPhoto(m.id)?.title || m.name
-  el('historical').innerHTML = escape(m.name) + ' · 1925 · ' + plateSource(m, m.id)
-  el('score').hidden = m.id !== '751'
-  document.body.classList.add('paired')
+  plates.show(m)
   describe()
-  resizePair()
 }
-el('otherPlate').onclick = () =>
-  align(comparisonViews[(comparisonViews.indexOf(matched!) + 1) % comparisonViews.length])
-el('fromHere').onclick = leavePair
-el('score').onclick = () => {
-  const url = new URL(location.href)
-  url.hash = ''
-  url.searchParams.set('study', 'ronde')
-  location.href = url.href
+// Step out of the photograph and into the scene at the same spot.
+function leavePair() {
+  if (!matched) return
+  const { view: spot, fov } = departure(matched, innerWidth / innerHeight)
+  view = spot
+  zoom = fov
+  widening = false
+  matched = undefined
+  plates.hide()
+  tabs()
 }
-const gallery = comparisons(canvas, align, shareURL)
-const screens = ['explore', 'map', 'archive', 'comparisons']
-function change(name: string) {
+function closePair() {
+  if (!matched) return
   leavePair()
-  endComparison()
-  el('toast').hidden = true
-  document.body.classList.remove('immersive')
-  if (screen === 'comparisons' && name !== screen) gallery.close()
-  screen = name
-  stride.stop()
-  keys.clear()
-  document.body.dataset.page = name
-  for (const n of screens) {
-    togglePanel(n, n === name)
-    el(n + 'Btn').setAttribute('aria-pressed', String(name === n))
+  if (!before) return
+  view = { ...before.view }
+  zoom = undefined
+  change(before.screen)
+  settle()
+}
+el('previousPlate').onclick = () => align(plates.step(-1))
+el('otherPlate').onclick = () => align(plates.step(1))
+
+const sight = (p: { x: number; y: number }) =>
+  [
+    view,
+    (p.x / canvas.clientWidth) * 2 - 1,
+    1 - (p.y / canvas.clientHeight) * 2,
+    zoom ?? usual(),
+    canvas.clientWidth / canvas.clientHeight,
+  ] as const
+// A click goes there and ends at eye level.
+function go(p: { x: number; y: number }) {
+  const hit = look(...sight(p))
+  const to = hit && landing(view, hit)
+  if (!to) return
+  site = hit.place
+  fly(to)
+}
+// Scroll by a distance in pixels. The step grows with height, so the ground
+// approaches at an even pace.
+function scroll(pixels: number) {
+  if (matched || screen !== 'explore' || !pixels) return
+  if (flying) {
+    halt()
+    settle()
   }
-  canvas.hidden = name !== 'explore'
-  if (name === 'map') {
-    if (!hasMap) {
-      map.fit()
-      hasMap = true
-    }
-    map.draw(view)
-  }
+  const from = height ?? view.y
+  if (pixels < 0 && standing(view) && height === undefined) return
+  widening = true
+  height = clamp(
+    from + clamp(pixels, -240, 240) * (0.012 + Math.max(0, from) * 0.0018),
+    overWater(view.x, view.z) ? lowest(view.x, view.z) : walkingEye,
+    // Two photographs were taken from higher still. From there the way is down.
+    Math.max(summit.y, view.y),
+  )
+  tabs()
+}
+function widen(dt: number) {
+  if (zoom === undefined || !widening) return
+  zoom += (usual() - zoom) * (1 - Math.exp(-dt * 3))
+  if (Math.abs(usual() - zoom) < 0.05) zoom = undefined
   dirty = true
 }
-function endComparison() {
-  el('comparison').hidden = true
-}
-let displayedAir: boolean | undefined
-// Prepare the fixed stop labels once. A layout during a walk also makes Blink
-// recompute mouse hover before the next animation callback.
-function caption(name: string, zone: string, number: string) {
-  const label = document.createElement('div')
-  label.innerHTML = '<div class="eyebrow"><i></i><span></span></div><h1></h1>'
-  const heading = label.querySelector('h1')!
-  const area = label.querySelector('span')!
-  const counter = document.createElement('span')
-  heading.textContent = name
-  area.textContent = zone
-  counter.innerHTML = number
-  label.style.visibility = counter.style.visibility = 'hidden'
-  el('captions').append(label)
-  el('counts').append(counter)
-  return { label, heading, area, counter }
-}
-const captions = stops.map((s, i) =>
-  caption(s.name, s.zone, `${String(i + 1).padStart(2, '0')} <em>/</em> ${stops.length}`),
-)
-const placeCaption = caption('', '', '')
-let active: ReturnType<typeof caption> | undefined
-let inspected: ShopFace | undefined
-function facingShop() {
-  return air || matched || (site && site.kind !== 'shops') ? undefined : shopInView(view)
-}
-function labelShop(shop: ShopFace | undefined) {
-  inspected = shop
-  const zone = el('zone')
-  zone.classList.toggle('shop', !!shop)
-  if (!shop) {
-    zone.textContent = site ? 'Plan nº ' + site.ref : stops[index].zone
+function advance(dt: number) {
+  if (flying) {
+    flying.time += dt
+    view = flying.at(flying.time)
+    dirty = true
+    if (flying.time >= flying.duration) settle()
     return
   }
-  const title = shop.id === 'WNStreet4' ? 'Rustica · sign under review' : shop.name
-  zone.textContent = '№ ' + shop.number + ' · ' + title
-}
-function describe() {
-  const next = site ? placeCaption : captions[index]
-  if (site) {
-    next.heading.textContent = site.name
-    next.area.textContent = 'Plan nº ' + site.ref
-    next.counter.textContent = '№ ' + site.ref
-  }
-  if (next !== active) {
-    if (active) {
-      active.heading.removeAttribute('id')
-      active.area.removeAttribute('id')
-      active.counter.removeAttribute('id')
-      active.label.style.visibility = active.counter.style.visibility = 'hidden'
-    }
-    next.heading.id = 'title'
-    next.area.id = 'zone'
-    next.counter.id = 'count'
-    next.label.style.visibility = next.counter.style.visibility = 'visible'
-    active = next
-  }
-  labelShop(facingShop())
-  // Changing streets does not change navigation mode. Keep the live
-  // icon and hint in place while the position caption changes.
-  if (air !== displayedAir) {
-    displayedAir = air
-    el('walk').innerHTML = air
-      ? icon('Footprints', 20) + 'Start walking'
-      : icon('Bird', 21) + 'Aerial view'
-    el('hint').textContent = air ? 'Drag to look · Scroll for altitude' : 'WASD to move · Drag to look'
-  }
-  if (!el('notes').hidden) showNotes()
-}
-function go(i: number) {
-  index = (i + stops.length) % stops.length
-  site = undefined
-  leavePair()
-  view = { ...stops[index] }
-  air = view.y > 3
-  if (!air) view.y = walkingEye
-  change('explore')
-  describe()
-}
-function visit(p: Place) {
-  site = p
-  view = approach(p)
-  air = view.y > 3
-  change('explore')
-  describe()
-}
-function shopEvidence(shop: ShopFace) {
-  const { id, number, side } = shop
-  const evidence = [museumViews[id], secondViews[id], 'CNAM-V-21', 'CNAM-V-22']
-    .map((key) => future.find((s) => s.id === key))
-    .map((s) =>
-      s
-        ? link(
-            s.source,
-            s.kind === 'Period photograph'
-              ? (s.source.includes('#page=') ? 'Photo in PDF · ' : 'Photograph · ') + s.title
-              : s.title.split(' · ').at(-1)!,
-          )
-        : '',
-    )
-    .join('')
-  const note =
-    discrepancies[id] ??
-    (id.endsWith('7') && id[1] === 'N'
-      ? 'This side window sits between two recorded shops. The plans leave its tenant uncertain.'
-      : museumViews[id] || localViews[id]
-        ? 'A period photograph guides this reconstruction. Colours and parts of the display are estimates.'
-        : 'The plan identifies the concession. The arrangement and colours shown here are an interpretation.')
-  return (
-    '<div class="eyebrow">Plan V · ' +
-    number +
-    ' · ' +
-    side +
-    '</div><p>' +
-    escape(note) +
-    '</p><div class="links">' +
-    evidence +
-    '</div>'
-  )
-}
-function showNotes() {
-  const shop = facingShop()
-  const s = stops[index],
-    photo = getPhoto(shop ? localViews[shop.id] : site?.photo || s.photo)
-  const ref = site?.ref || s.ref
-  const more = ref === '61' ? [3, 4, 5] : ref === '9' ? [7] : ref === '6' ? [6] : [2]
-  el('notes').innerHTML =
-    `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${shop ? 'Boutique ' + shop.number : ref}</div><h2>${shop ? escape(shop.name) : site?.name || s.name}</h2>
- ${photo ? `<button id="enlarge" aria-label="Enlarge photograph"><img src="./photos/${photo.id}.jpg" alt="${escape(photo.title)}">${icon('Maximize2')}</button>${credit(photo)}<button id="compare">${icon('Frame')} Compare with scene</button>` : ''}
- ${
-   shop
-     ? '<p>' + escape(displays[shop.id]) + '.</p>' + shopEvidence(shop)
-     : `<p>${site ? 'The plan footprint is represented by an approximate ' + Math.round(site.w) + ' × ' + Math.round(site.d) + ' m envelope. ' + (photo ? 'The linked photograph provides a comparison for this location.' : 'The exterior is a provisional study based on the plot.') : s.note}</p>
- <div class="eyebrow">Evidence</div><p>Plan-based position · Simplified exterior</p>
- <div class="links">${[0, ...more].map((i) => link(sources[i][2], sources[i][0])).join('')}</div>`
- }`
-  if (photo) {
-    el('enlarge').onclick = () => preview(photo)
-    el('compare').onclick = () => {
-      const plate = el<HTMLImageElement>('plate')
-      plate.src = './photos/' + photo.id + '.jpg'
-      plate.alt = photo.title
-      const slider = el<HTMLInputElement>('opacity')
-      const opacity = () => (plate.style.opacity = String(Number(slider.value) / 100))
-      slider.oninput = opacity
-      opacity()
-      el('notes').hidden = true
-      el('comparison').hidden = false
-    }
-  }
-  el('closeNotes').onclick = () => (el('notes').hidden = true)
-  el('notes').hidden = false
-}
-el('closeCompare').onclick = endComparison
-function mode() {
-  leavePair()
-  if (air) {
-    const x = view.x,
-      z = view.z
-    if (!walkable(x, z)) {
-      message('Move above an open path to start walking.')
+  if (height === undefined) return
+  let y = view.y + (height - view.y) * (1 - Math.exp(-dt * 9))
+  if (Math.abs(height - y) < 0.004 * Math.max(2, height)) y = height
+  if (y < view.y) {
+    // Close to the ground there is only one place to go.
+    if (height < 4 && !overWater(view.x, view.z)) height = walkingEye
+    sink(view, y)
+    if (view.y > y) {
+      dirty = true
       return
     }
-    // Lead from the overlook to the central avenue on the bridge.
-    if (dist(view, stops[0]) < 3) {
-      view = { x: 0, z: 55, y: walkingEye, yaw: 0, pitch: 3 }
-    }
-    view.y = walkingEye
-    view.pitch = Math.max(-10, view.pitch)
-  } else {
-    view.y = 36
-    view.pitch = -24
-  }
-  stride.stop()
-  air = !air
+  } else climb(view, y)
   dirty = true
-  describe()
+  if (y === height) settle()
 }
-function nearest() {
-  const closest =
-    Math.abs(view.x) < 21 && Math.abs(view.z) < 72
-      ? stops[view.z > 0 ? 0 : 1]
-      : stops.reduce((a, b) => (dist(a, view) < dist(b, view) ? a : b))
-  if (site && dist(site, view) < Math.max(site.w, site.d) / 2 + 36) return
-  const next = stops.indexOf(closest)
-  if (site || (next !== index && (next < 2 || dist(stops[index], view) > dist(closest, view) + 12))) {
-    index = next
-    site = undefined
-    describe()
-  }
-}
-const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
-function altitude(d: number) {
-  if (!air) return
-  view.y = clamp(view.y + d, flightFloor(view.x, view.z), 165)
-  dirty = true
-}
+
 function update(dt: number) {
   const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
   const fast = keys.has('shift')
   const f = axis('w', 's'),
     r = axis('d', 'a'),
     up = axis('e', 'q')
-  const flight = air ? (fast ? 3 : 1) * Math.max(12, view.y * 0.64) * dt : 0
-  if (up) altitude(up * dt * 28)
+  if (up) scroll(up * dt * 900)
   if (!f && !r) {
     stride.stop()
     return
   }
-  const step = air ? flight / Math.hypot(f, r) : stride.step(dt, f, r, fast)
+  if (flying) {
+    halt()
+    settle()
+  }
+  const step = stride.step(dt, f, r, fast) * pace(view.y)
   if (!step) return
   leavePair()
+  widening = true
+  // Some tripods stood low. Straighten up while walking off.
+  if (standing(view)) view.y += (walkingEye - view.y) * (1 - Math.exp(-dt * 4))
   const a = rad * view.yaw
-  const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
-    dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
-  if (air) {
-    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, extent.west, extent.east)
-    if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
-  } else walkStep(view, dx, dz)
+  move(view, (Math.sin(a) * f + Math.cos(a) * r) * step, (-Math.cos(a) * f + Math.sin(a) * r) * step)
   dirty = true
   nearest()
 }
+
+// Copying the address shares the view. Write it only at rest.
+function remember() {
+  clearTimeout(saved)
+  saved = window.setTimeout(save, 500)
+}
+function save() {
+  clearTimeout(saved)
+  saved = 0
+  const params = new URLSearchParams()
+  if (matched) {
+    params.set('match', matched.id)
+    plates.save(params)
+  } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
+  const at = flying ? flying.to : view
+  const hash = bookmark({ index, view: at, site, screen }, params)
+  if (hash !== location.hash) history.replaceState(null, '', location.search + hash)
+}
+window.addEventListener('pagehide', save)
+
 let lastTime: number | undefined,
   renderTime = -1e4
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
@@ -411,30 +301,27 @@ function frame(time: number) {
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
     // advance by at most one bounded frame, never the entire pause.
-    if (delta > 0.25 && !air) stride.stop()
+    if (delta > 0.25) stride.stop()
     update(dt)
+    advance(dt)
+    widen(dt)
     // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
-    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && !air
+    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
     const motion = !matched && !reduceMotion.matches
     const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
     const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
     // Within the channel, glints change much faster than the drifting sky.
-    const idleMs = water && (air || Math.abs(view.x) >= 16) ? 32 : 100
+    const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
-      draw(view, motion ? time : 0, matched)
+      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
       if (dirty) {
-        minimap.draw(view)
-        const shop = facingShop()
-        if (shop !== inspected) {
-          labelShop(shop)
-          if (!el('notes').hidden) showNotes()
-        }
+        tabs()
+        remember()
       }
       dirty = false
       renderTime = time
     }
   }
-  if (screen === 'comparisons' && draw) gallery.paint(draw)
   requestAnimationFrame(frame)
 }
 window.addEventListener('blur', stride.stop)
@@ -445,149 +332,148 @@ document.addEventListener('visibilitychange', () => {
     lastTime = undefined
   }
 })
+
+function toScene() {
+  if (matched) leavePair()
+  change('explore')
+}
 bindKeys(keys, {
   exploring: () => screen === 'explore',
-  home: () => go(0),
-  mode,
-  toggleMap: () => change(screen === 'map' ? 'explore' : 'map'),
-  exitPanel: () => {
-    if (screen === 'map' && !el('choice').hidden) {
-      choose()
-      return
-    }
-    el('notes').hidden = true
-    change('explore')
+  home: () => fly(entrance),
+  step(by) {
+    if (matched) align(plates.step(by))
+    return !!matched
+  },
+  escape() {
+    if (matched) closePair()
+    else if (screen === 'archive') change('explore')
+    else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
   },
 })
-drag(canvas, (dx, dy) => {
-  leavePair()
-  view.yaw -= dx * 0.19
-  view.pitch = clamp(view.pitch + dy * 0.18, -85, 84)
-  dirty = true
+stick(el('stick'), keys)
+drag(canvas, {
+  start() {
+    if (flying) settle()
+  },
+  move(from, to) {
+    if (matched) return
+    const a = view.y > mapHeight && level(...sight(from)),
+      b = a && level(...sight(to))
+    if (a && b) {
+      // Hold the ground under the pointer.
+      const was = { x: view.x, z: view.z }
+      view.x += a.x - b.x
+      view.z += a.z - b.z
+      confine(view, was)
+      nearest()
+    } else {
+      view.yaw -= (to.x - from.x) * 0.19
+      view.pitch = clamp(view.pitch + (to.y - from.y) * 0.18, -85, 84)
+    }
+    dirty = true
+  },
+  pinch: (ratio) => scroll(-Math.log(ratio) * 900),
+  tap(at) {
+    if (!matched) go(at)
+  },
 })
-canvas.onwheel = (e) => {
-  e.preventDefault()
-  altitude(clamp(e.deltaY * 0.041, -9, 9))
-}
-const { choose, renderMap } = directoryUI(plan, map, () => view, change, getPhoto, preview, visit)
-for (const n of screens) el(n + 'Btn').onclick = () => change(n)
-el('details').onclick = () => {
-  endComparison()
-  if (el('notes').hidden) showNotes()
-  else el('notes').hidden = true
-}
-el('next').onclick = () => go(index + 1)
-el('prev').onclick = () => go(index - 1)
-el('brand').onclick = () => go(0)
-el('walk').onclick = () => {
-  mode()
-  el('walk').blur()
-}
-if (!document.fullscreenEnabled) el('fullscreen').hidden = true
-el('fullscreen').onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
-  } catch {
-    message('Fullscreen is unavailable in this browser.')
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault()
+    scroll(lift(e))
+  },
+  { passive: false },
+)
+el('exploreBtn').onclick = toScene
+el('archiveBtn').onclick = () => {
+  if (matched) leavePair()
+  if (flying) {
+    view = { ...flying.to }
+    settle()
   }
+  change('archive')
 }
-el('guide').onclick = () => {
-  stride.stop()
-  keys.clear()
-  const report = new URL('https://github.com/simonlast/paris-exposition/issues/new')
-  report.searchParams.set(
-    'body',
-    [
-      'What happened?',
-      '',
-      'What did you expect?',
-      '',
-      'Steps to reproduce',
-      '',
-      'View: ' + shareURL(),
-      'Build: ' + revision,
-    ].join('\n'),
-  )
-  el<HTMLAnchorElement>('feedback').href = report.href
-  el<HTMLDialogElement>('help').showModal()
-}
-el('closeHelp').onclick = () => el<HTMLDialogElement>('help').close()
+el('brand').onclick = () => fly(entrance)
 
-let catalogue: ReturnType<typeof archive> | undefined
-function shareURL() {
-  const params = new URLSearchParams()
-  if (screen === 'comparisons') gallery.save(params)
-  if (screen === 'map') params.set('map', map.snapshot())
-  if (screen === 'archive') catalogue?.save(params)
-  if (screen === 'explore') {
-    if (matched) params.set('match', matched.id)
-    if (!el('notes').hidden) params.set('notes', '1')
-    if (!el('comparison').hidden) params.set('opacity', el<HTMLInputElement>('opacity').value)
-  }
-  return bookmark({ index, view, site, screen, air }, params)
-}
-el('share').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(shareURL())
-    message('View link copied')
-  } catch {
-    message('Clipboard access is blocked. Allow clipboard access to share this view.')
-  }
-}
+// After a click, give the keys back to the scene. Keyboard focus stays put.
+for (const b of document.querySelectorAll<HTMLButtonElement>('header button'))
+  b.addEventListener('click', (e) => e.detail && b.blur())
+
 function restore() {
   const state = parseBookmark(location.hash)
-  el('notes').hidden = true
+  wall.close()
+  halt()
+  leavePair()
+  zoom = undefined
+  before = undefined
   if (!state) {
-    go(0)
+    view = { ...entrance }
+    site = undefined
+    change('explore')
+    settle()
     return
   }
-  index = state.index
-  leavePair()
   view = state.view
-  air = state.air
-  site = state.site
-  change(state.screen)
-  describe()
-  const params = state.options
-  if (screen === 'comparisons') gallery.restore(params)
-  const match = findMatch(params.get('match'))
-  if (screen === 'explore' && match) return align(match)
-  if (screen === 'map') {
-    const [x, z, scale, i] = (params.get('map') || '').split(',').map(Number)
-    if ([x, z, scale].every(Number.isFinite) && scale > 0 && scale <= 12) {
-      map.locate({ x, z }, scale)
-      choose(places[i])
+  const { options } = state
+  if (state.screen === 'map') {
+    // Links to the drawn plan open the scene from above the same spot.
+    view = { ...summit }
+    const [x, z, scale] = (options.get('map') || '').split(',').map(Number)
+    if ([x, z, scale].every(Number.isFinite) && scale > 0) {
+      climb(view, clamp(innerHeight / scale, 60, summit.y))
+      view.x = x
+      view.z = z + view.y / Math.tan(-view.pitch * rad)
+      confine(view)
     }
   }
-  if (screen === 'archive') catalogue?.restore(params)
-  if (screen === 'explore' && (params.has('notes') || params.has('opacity'))) {
-    showNotes()
-    if (params.has('opacity')) {
-      el<HTMLInputElement>('opacity').value = params.get('opacity')!
-      el('compare')?.click()
-    }
+  change(state.screen === 'archive' || state.screen === 'comparisons' ? 'archive' : 'explore')
+  settle()
+  const fov = Number(options.get('fov'))
+  if (fov > 5 && fov < 100) {
+    zoom = fov
+    widening = false
+    view = { ...state.view }
+  }
+  index = state.index
+  site = state.site
+  describe()
+  const close = plates.detail(options),
+    match = close?.match ?? findMatch(options.get('match'))
+  if (match) {
+    align(match)
+    close?.apply()
   }
 }
-window.addEventListener('hashchange', restore)
+window.addEventListener('hashchange', () => {
+  restore()
+  enter()
+})
+window.addEventListener('picture', () => (dirty = true))
 window.addEventListener('resize', () => {
-  resizePair()
+  plates.layout()
   dirty = true
-  if (screen === 'map') renderMap()
 })
 restore()
-Promise.all(['images', 'plates'].map((name) => fetch(file('./data/' + name + '.json')).then((r) => r.json())))
-  .then(([images, plates]) => {
-    data = { images, plates }
-    catalogue = archive(data, preview, align)
-    if (location.hash) restore()
-    else if (!el('notes').hidden) showNotes()
-  })
-  .catch(() => {
-    el('archive').innerHTML = '<p>The catalogue could not load. Reload the page to retry.</p>'
-  })
+
+// The poster hangs in front until the scene is ready and someone clicks it. A
+// link to a view opens that view by itself.
+const poster = el('poster')
+let ready = false,
+  called = !!location.hash
+function enter() {
+  called = true
+  if (!ready) return
+  poster.classList.add('gone')
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
+  document.body.style.background = ''
+  if (document.activeElement === poster) poster.blur()
+}
+poster.onclick = enter
+
 function displayError(text: string) {
   draw = undefined
+  poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
 }
@@ -596,9 +482,12 @@ canvas.addEventListener('webglcontextlost', () =>
 )
 import('./world')
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align))
+    draw = await world(canvas, photoOrbs(align), undefined, view)
     el('load').hidden = true
     frame(performance.now())
+    ready = true
+    poster.classList.add('ready')
+    if (called) enter()
   })
   .catch((e) => {
     console.error(e)

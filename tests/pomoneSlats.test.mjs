@@ -19,7 +19,7 @@ test('A47152S · the two slatted backs and two side-on folding seats are clear o
   flush(scene, null)
   scene.updateMatrixWorld()
   const clusters = pomoneSeats
-    .filter(([x, z]) => x < 30 && z < 110)
+    .filter(([x, z]) => x < 30 && z < 116.5)
     .map(([x, z, bearing]) => ({ x, z, bearing, points: [], parts: [] }))
   assert.equal(clusters.length, 4)
   const marks = [

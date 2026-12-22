@@ -3,55 +3,19 @@ import { lamp } from './bridge.ts'
 import type { Planting } from './foliage.ts'
 import { bush, cedar, hedge, lawn } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
+import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
 import { forecourt, honourGate, places, walkable } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
 // positions. A46138S shows the hedges, chains and lamp along the avenue, and
-// A47920 the banded mast and the wrought leaves of the entrance.
+// A47920 the banded mast and the iron gates.
 const iron = 0x25282a,
-  blue = 0x2f3652,
-  coral = 0xc07a5a,
   silver = 0xd3d5d1
 
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
-}
-
-// One leaf hinged on its left edge, 1.9 m wide. Fountains of small arches
-// repeat the pattern of the great screens.
-function leaf() {
-  const g = new Mold()
-  const w = 1.9,
-    h = 1.75
-  for (const y of [0.12, 0.45, h - 0.12])
-    g.line([[0, y, 0], [w, y, 0]], 0.021, 4)
-  for (let i = 0; i <= 12; i++) {
-    const x = (i * w) / 12
-    g.line([[x, 0.08, 0], [x, i % 3 ? h - 0.12 : h + 0.1, 0]], i % 6 ? 0.011 : 0.024, 4)
-  }
-  for (let j = 0; j < 4; j++)
-    for (let i = 0; i < 4 + (j % 2); i++) {
-      const x = ((i + (j % 2 ? 0 : 0.5)) * w) / 4,
-        y = 0.55 + j * 0.27
-      for (const r of [0.21, 0.13]) {
-        const arc: [number, number, number][] = []
-        for (let k = 0; k <= 8; k++) {
-          const a = (k * Math.PI) / 8
-          arc.push([Math.min(w, Math.max(0, x + r * Math.cos(a))), y + r * Math.sin(a), 0])
-        }
-        g.line(arc, 0.013, 4)
-      }
-    }
-  return g.geometry()
-}
-function pier(x: number, z: number) {
-  box(x, 0, z, 0.46, 2.05, 0.46, iron)
-  for (const y of [0.06, 1.62]) box(x, y, z, 0.54, 0.09, 0.54, iron)
-  for (let i = -2; i <= 2; i++) box(x + 0.09 * i, 0.2, z, 0.035, 1.38, 0.49, iron)
-  box(x, 2.05, z, 0.56, 0.08, 0.56, iron)
-  box(x, 2.13, z, 0.36, 0.1, 0.36, iron)
 }
 
 // A chain between dark posts with a spearhead, along the edge of the footway.
@@ -77,45 +41,77 @@ function links(span: number) {
   return g.geometry()
 }
 
-// A47920. Painted bands above three short posts, joined by a cross arm.
+// A47920. An eight-sided pole painted in bands, held between two blue posts
+// and four orange ones, with a dark arm for the halyards along x.
 function bandedMast(h: number) {
-  box(0, 0, 0, 0.92, 0.34, 0.92, 0x5e4a40)
-  for (let i = 0, y = 0.3; y < h - 0.4; i++) {
-    const long = 0.55 + 0.85 * (i % 2)
-    const top = Math.min(h, y + long)
-    const r = 0.13 - 0.055 * (y / h)
-    drum(0, y, 0, r, top - y, i % 2 ? coral : blue, 10)
-    drum(0, top - 0.05, 0, r + 0.008, 0.07, silver, 10)
+  const orange = 0xa9674f,
+    navy = 0x3f4459,
+    brass = 0x8d7d4c,
+    oak = 0x57483b
+  box(0, 0, 0, 1.15, 0.36, 1.15, oak)
+  box(0, 0.34, 0, 1.23, 0.06, 1.23, oak)
+  const post = (x: number, z: number, r: number, top: number, c: number) => {
+    drum(x, 0, z, r, top - 0.1, c, 8)
+    drum(x, top - 0.26, z, r * 1.24, 0.2, brass, 8)
+    oval(x, top - 0.18, z, r * 2.4, 0.24, r * 2.4, brass)
+  }
+  for (const s of both) {
+    post(s * 0.29, 0, 0.13, 4.41, navy)
+    post(s * 0.7, 0, 0.11, 3.46, orange)
+    post(0, s * 0.7, 0.11, 1.36, orange)
+    // The arm is a pair of planks bolted either side of the posts.
+    box(s * 0.75, 2.93, 0.16, 1.32, 0.2, 0.1, 0x47443f)
+    for (const x of [0.29, 0.7, 1.25]) drum(s * x, 2.98, 0.22, 0.045, 0.09, brass, 8)
+  }
+  const r = (y: number) => 0.175 - (0.105 * y) / h
+  let y = 0.4,
+    i = 0
+  while (y < h) {
+    const top = y < 4.5 ? 4.55 : y < 5.4 ? y + 0.27 : Math.min(h, y + 0.45)
+    drum(0, y, 0, r(y), top - y, i % 2 ? navy : orange, 8, r(top) / r(y))
+    if (top < 5.5) drum(0, top - 0.05, 0, r(top) + 0.018, 0.1, brass, 8)
     y = top
+    i++
+    // The short bands between the collars are all blue.
+    if (y < 5.3) i = 1
   }
-  oval(0, h, 0, 0.26, 0.26, 0.26, 0xb99a54)
-  for (const [dx, dz, top, c] of [
-    [-0.36, 0, 2.6, coral],
-    [0.36, 0, 2.6, coral],
-    [0, -0.36, 3.5, blue],
-    [0, 0.36, 3.5, blue],
-  ]) {
-    box(dx, 0.2, dz, 0.17, top, 0.17, c)
-    oval(dx, top + 0.2, dz, 0.2, 0.2, 0.2, silver)
-  }
-  box(0, 2.42, 0, 1.5, 0.17, 0.13, 0x3a3437)
-  // Pennants on two halyards from the head to the arm.
+  oval(0, h, 0, 0.42, 0.42, 0.42, 0xb99a54)
   for (const s of both)
-    relief('honour-pennants' + h, () => pennants(h), 0, 0, 0, 1, 1, 1, s < 0 ? 0x8d4138 : 0x39406a, s < 0 ? 180 : 0)
+    for (const [k, c] of [0x8d4632, 0x8a7a45].entries())
+      relief('honour-pennants' + k, () => pennants(h, k), 0, 0, 0, 1, 1, 1, c, s < 0 ? 180 : 0)
+  for (const s of both) relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
 }
-function pennants(h: number) {
+const line = (h: number, t: number) =>
+  new T.Vector3(1.32 - 1.22 * t - 0.18 * Math.sin(Math.PI * t), 3.1 + t * (h - 3.3), 0.16 * (1 - t))
+function halyard(h: number) {
   const g = new Mold()
-  const at = (t: number) => new T.Vector3(0.7 - 0.6 * t - 0.25 * Math.sin(Math.PI * t), 2.6 + t * (h - 3), 0)
-  g.cord(Array.from({ length: 13 }, (_, i) => at(i / 12)), 0.008, 3)
-  const n = Math.round(h * 1.3)
-  for (let i = 1; i < n; i++) {
-    const p = at(i / n),
-      swing = 0.1 * Math.sin(i * 2.1)
-    const a = g.vertex(p),
-      b = g.vertex(at((i + 0.34) / n)),
-      c = g.vertex(p.clone().add(new T.Vector3(0.26, -0.22, swing)))
-    // Both faces show.
-    g.indices.push(a, b, c, a, c, b)
+  g.cord(Array.from({ length: 15 }, (_, i) => line(h, i / 14)), 0.008, 3)
+  return g.geometry()
+}
+// Narrow pennants hang from the halyard, alternately rust and olive.
+function pennants(h: number, odd: number) {
+  const g = new Mold()
+  const n = 20
+  for (let i = odd; i < n; i += 2) {
+    const a = line(h, (i + 0.5) / n),
+      b = line(h, (i + 0.95) / n)
+    const swing = 0.16 * Math.sin(i * 2.1),
+      out = 0.2 + 0.1 * Math.sin(i * 3.7)
+    const row = (t: number) => {
+      const p = b.clone().lerp(a, t)
+      return [0, 0.5, 1].map((u) =>
+        p.clone().add(new T.Vector3(out * u * (1 - t * 0.2), -0.42 * u * (1 - t * 0.55), swing * u + 0.05 * Math.sin(5 * u + 3 * t + i))),
+      )
+    }
+    const rows = [row(0), row(0.5), row(1)]
+    const at = rows.map((r) => r.map((v) => g.vertex(v)))
+    for (let j = 1; j < 3; j++)
+      for (let k = 1; k < 3; k++) {
+        const q = [at[j - 1][k - 1], at[j - 1][k], at[j][k], at[j][k - 1]]
+        g.indices.push(q[0], q[1], q[2], q[0], q[2], q[3])
+        const m = q.map((v) => g.vertex(new T.Vector3(g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2])))
+        g.indices.push(m[0], m[2], m[1], m[0], m[3], m[2])
+      }
   }
   return g.geometry()
 }
@@ -146,12 +142,13 @@ export function forecourtGarden() {
       // The chain guards the grass on the side of the avenue.
       chain(x - s * 1.72, front - 1.6, front - run + 1.6)
     }
-  for (const { x, z } of forecourt.piers) pier(x, z)
-  // One pair of leaves is shut. The leaf of the carriageway stands open.
-  const [west, first, second] = forecourt.piers
-  relief('honour-leaf', leaf, first.x + 0.2, 0, first.z, 1, 1, 1, iron)
-  relief('honour-leaf', leaf, second.x - 0.2, 0, second.z, 1, 1, 1, iron, 180)
-  relief('honour-leaf', leaf, west.x, 0, west.z - 0.2, 1, 1, 1, iron, 90)
+  // The carriageway. Two shut gates leave the middle open. A46338S.
+  const [a, b, c, d] = forecourt.piers
+  for (const [p, q] of [
+    [a, b],
+    [c, d],
+  ])
+    group(p.x, 0, p.z, 0, () => carriageGate(q.x - p.x))
   for (const m of forecourt.masts)
     if (m.banded) group(m.x, 0, m.z, 12, () => bandedMast(m.h))
     else {
@@ -179,21 +176,21 @@ export function forecourtTrees(): Planting[] {
       const u = x + 1.5 * (wave(seed) - 0.5),
         v = -156 - 0.1 * u + offset + 1.1 * (wave(seed + 5) - 0.5)
       if (!open(u, v, 1.5)) continue
+      // A47920 looks north-west from here with nothing in its way.
+      if (u > 10 && u < 36 && v > -166) continue
       const r = wave(seed + 11)
       trees.push({ x: u, z: v, height: 17.2 + 3.6 * r, width: 0.88 + 0.14 * wave(seed + 3), angle: 6.283 * wave(seed + 7) })
     }
   }
   // South of the drive, before Belgium. Then three rows north of it.
-  row(7.2, 21, 62, 0)
+  row(7.2, 37, 62, 0)
   row(-7, 24, 62, 2.2)
   row(-14.2, 31, 45, 0)
   row(-21.4, 38, 45, 0)
   // The same rows beyond Italy and the clock tower.
-  row(8.4, -62, -34, 0)
-  row(-7.4, -62, -40, 3)
-  row(-15.4, -62, -40, 0)
-  row(-23.4, -62, -40, 2)
+  // The curved end of the Grand Palais stands close behind them.
+  row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -13.5, z: -200.4, height: 12.4, width: 0.92, angle: 1.1 })
+  trees.push({ x: -14.4, z: -196.2, height: 12.4, width: 0.92, angle: 1.1 })
   return trees
 }

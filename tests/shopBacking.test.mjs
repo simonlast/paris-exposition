@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { createServer } from 'vite'
+import { displays } from '../tools/storefront/stock.mjs'
 import { linaStock } from '../tools/linaStock.mjs'
 
 // Follow the submitted indices only. The cropped reliefs share unused rows
@@ -44,13 +45,16 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   })
   t.after(() => server.close())
   t.mock.method(T.TextureLoader.prototype, 'loadAsync', async () => new T.Texture())
+  // The drawing of the shop signs is never read here.
+  const pen = new Proxy({}, { get: () => () => {}, set: () => true })
+  globalThis.document ??= { createElement: () => ({ getContext: () => pen }) }
   const load = (file) => server.ssrLoadModule('/src/' + file + '.ts')
   const { streetMaterials } = await load('streetMaterials')
   const { street } = await load('street')
   const { supports, covered, renderStatic } = await load('renderer/staticBatches')
   const scene = new T.Scene()
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  street(scene, await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats)))
+  street(scene, await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays))
   scene.updateMatrixWorld()
   const backed = scene.children.filter((mesh) => supports.has(mesh))
   const panels = backed.filter((mesh) => mesh.castShadow)

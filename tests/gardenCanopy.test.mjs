@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drawn, everything, plot } from './plants.mjs'
+import { drawn, everything, leafy, plot } from './plants.mjs'
 import { pomoneTree } from '../src/pomoneSeats.ts'
 import { findMatch } from '../src/matches.ts'
 import { groundHeight, places, rad, walkable } from '../src/model.ts'
@@ -21,7 +21,6 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
     check = lens('A47152S')
   const { scene, advance } = plot([{ ...pomoneTree, garden: true }])
   advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), everything)
-  const leafy = (m) => m.name.endsWith('leaves') || m.name.endsWith('twigs')
 
   // In both June exposures a broad dark strip follows a bright slit.
   // One plausible fit is the lower trunk of this tree, whose precise
@@ -95,8 +94,8 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   assert.ok(rms < 30)
   // Include the fine tips with 40 cm allowance for wind and masonry.
   const portico = new T.Box3(
-    new T.Vector3(56.25, 0, 101.94),
-    new T.Vector3(67, 7.6, 133.5),
+    new T.Vector3(57.45, 0, 108.44),
+    new T.Vector3(68.2, 7.6, 140),
   ).expandByScalar(0.4)
   assert.ok(!triangles.some((t) => portico.intersectsTriangle(t)), 'arcade')
   for (const ref of ['48', '50']) {

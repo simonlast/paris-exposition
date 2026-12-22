@@ -27,6 +27,8 @@ function buildings() {
   for (const place of places) {
     if (fittedCours(place)) continue
     const { kind, x, z, w, d, h, rot } = place
+    // The gardens around the basins are open to view from every side.
+    if (kind === 'pool') continue
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
@@ -83,11 +85,6 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
     if (e.pointerType !== 'touch') load()
   }
   button.onfocus = load
-  const title = document.createElement('strong')
-  title.textContent = name
-  const label = document.createElement('small')
-  label.textContent = '1925 · Compare photograph'
-  preview.append(title, label)
   button.append(preview)
   button.onclick = open
   return {
@@ -106,15 +103,17 @@ export function photoOrbs(open: (m: Match) => void) {
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
   layer.setAttribute('aria-label', 'Historical camera positions')
-  const orbs = comparisonViews.map((m) =>
-    marker(
-      m.id,
-      m.name,
-      new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
-      photoPath(m),
-      () => open(m),
-    ),
-  )
+  const orbs = comparisonViews
+    .filter((m) => m.orb !== false)
+    .map((m) =>
+      marker(
+        m.id,
+        m.name,
+        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        photoPath(m),
+        () => open(m),
+      ),
+    )
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()
@@ -138,9 +137,9 @@ export function photoOrbs(open: (m: Match) => void) {
     height = innerHeight
     const eye = camera.position
     const reach = Math.min(150, 89 + 2 * eye.y)
-    const compact = width <= 760
-    const top = compact && height > 530 ? 143 : 103
-    const bottom = Math.min(height * 0.31, compact ? 215 : 164)
+    // Keep clear of the tabs.
+    const top = 74
+    const focal = (height / 2) * camera.projectionMatrix.elements[5]
     for (const orb of orbs) orb.distance = orb.point.distanceTo(eye)
     orbs.sort((a, b) => a.distance - b.distance)
     visible.length = 0
@@ -160,7 +159,7 @@ export function photoOrbs(open: (m: Match) => void) {
         x < 23 ||
         x > width - 23 ||
         y < top ||
-        y > height - bottom ||
+        y > height - 23 ||
         visible.some((o) => Math.hypot(x - o.x, y - o.y) < 48)
       ) {
         if (!button.hidden) button.hidden = true
@@ -179,9 +178,16 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
+      // A ball of 26 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(17, Math.min((0.26 * focal) / distance, 38))
+      button.style.setProperty('--size', (across / 40).toFixed(3))
+      // The glass itself is faint. It fades further only on arrival and at the
+      // end of its reach.
       button.style.setProperty(
         '--light',
-        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
+        Math.max(0.12, Math.min(0.85, (distance - 0.7) / 1.3, ((reach - distance) / reach) * 6)).toFixed(
+          3,
+        ),
       )
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))

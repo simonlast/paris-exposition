@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { muralPanel, murals } from './murals.ts'
 import { uvSpan, type Finish } from './form.ts'
+import { leadedGlass, thinGlass, windowGlass } from './glazing.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -71,7 +71,7 @@ const wicker = () =>
     const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
     return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
   })
-// Diamond leading. Alpha keeps the bars dense while the panes stay clear.
+// Diamond leading, in blue.
 function leading() {
   const size = 256,
     data = new Uint8Array(size * size * 4)
@@ -81,11 +81,11 @@ function leading() {
         v = (j + 0.5) / size
       const d = (t: number) => Math.abs((((t % 1) + 1) % 1) - 0.5) * 2
       const bar = Math.max(d(u + v), d(u - v))
-      const lead = Math.min(1, Math.max(0, (bar - 0.87) / 0.05))
+      const lead = Math.min(1, Math.max(0, (bar - 0.76) / 0.06))
       const k = 4 * (j * size + i)
       data[k] = data[k + 1] = 255
       data[k + 2] = 255 * lead
-      data[k + 3] = 255 * (0.27 + 0.7 * lead)
+      data[k + 3] = 255
     }
   return texture(data, size)
 }
@@ -120,17 +120,12 @@ function turf() {
   return texture(data, size)
 }
 
-// The murals are the slowest drawing here. The workshop may ink them first.
-let inked: Uint8Array<ArrayBuffer> | undefined
-export const keepMurals = (data: Uint8Array<ArrayBuffer>) => void (inked = data)
-
-export const lawnDepth = 0.045
-// Restore the compact attributes that Form.geometry writes. Each finish keys
-// its own program, because several share one patch with different constants.
+// Restore the compact attributes that Form.geometry writes. Finishes that need
+// a program of their own are named after it. The others share one below.
 function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) {
   for (const [name, material] of Object.entries(materials)) {
     const patch = material.onBeforeCompile
-    material.customProgramCacheKey = () => 'cours-' + name
+    if (material.userData.program !== shared) material.customProgramCacheKey = () => 'cours-' + name
     material.onBeforeCompile = (s, renderer) => {
       patch.call(material, s, renderer)
       // The macro goes after the shader library, whose functions have uv parameters.
@@ -141,137 +136,131 @@ function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) 
   }
   return materials
 }
+const shared = 'cours'
+// What each finish does to the paint, in the order of its uniform.
+const shades = `
+  float bloom=0.,spangle=0.;
+  if(finish==1){
+    float lime=texture2D(map,vMapUv).g-.245;
+    float broad=texture2D(map,vMapUv*.171+.37).g-.245;
+    float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.9,vSite.y*.055)).r;
+    float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
+    // Exhibition plaster of one season. Faint runs below the copings
+    // and a thin splash line, never the grime of a standing street.
+    float wall=1.-smoothstep(.4,.8,vUp);
+    float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
+  }
+  if(finish==2) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==3){
+    float ash=texture2D(map,vMapUv).g-.245;
+    float kiln=texture2D(map,vMapUv*.21).g-.245;
+    diffuseColor.rgb*=1.+1.1*ash+.8*kiln;
+  }
+  // Weathered zinc: a dull grey bloom, darker where water runs down the
+  // slope (uv.x) and lighter carbonate where it dries.
+  if(finish==4){
+    spangle=texture2D(map,vMapUv*1.9).g-.245;
+    bloom=texture2D(weather,vMapUv*vec2(.31,.37)+.13).r-.35;
+    float runs=texture2D(weather,vMapUv*vec2(.09,1.7)).r-.35;
+    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));
+  }`
 export type CoursMaterials = Record<Finish, T.Material>
-// Reflections stay as bright on thin glass as on thick.
-const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
-  float cover=diffuseColor.a+(1.-diffuseColor.a)*gleam;
-  outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(cover,.02);
-  diffuseColor.a=cover;
-  #include <opaque_fragment>`
 export function coursMaterials(finishes: Finishes): CoursMaterials {
-  // Lime finish shared with the street, sampled in metres. The scan averages
-  // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+  // One program for most finishes, with the finish chosen by a uniform. Chrome on
+  // a Mac keeps only so many programs ready, so they are shared where they can be.
+  type Look = {
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc'
+    map?: T.Texture
+    // Repeats of the map in a metre, and how its tone and relief are applied.
+    scale?: [number, number]
+    tone?: [number, number]
+    relief?: number
+  }
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc']
+  const finish = (
+    { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
+    options: T.MeshStandardMaterialParameters,
+  ) => {
     const m = new T.MeshStandardMaterial({
       vertexColors: true,
-      map: finishes.stucco.map,
+      map,
       normalMap: finishes.stucco.normalMap,
-      normalScale: new T.Vector2(strength, strength),
-      roughness,
+      normalScale: new T.Vector2(0, 0),
+      ...options,
     })
-    m.color.setScalar(0.8)
+    m.userData.program = shared
+    m.customProgramCacheKey = () => shared
     m.onBeforeCompile = (s) => {
       s.uniforms.weather = { value: finishes.smudge }
+      s.uniforms.finish = { value: kinds.indexOf(kind) }
+      s.uniforms.repeats = { value: new T.Vector2(...scale) }
+      s.uniforms.tone = { value: new T.Vector2(...tone) }
+      s.uniforms.relief = { value: relief }
       s.vertexShader =
-        'varying vec3 vSite;varying float vUp;\n' +
+        'uniform vec2 repeats;varying vec3 vSite;varying float vUp;\n' +
         s.vertexShader
           .replace(
             '#include <uv_vertex>',
-            `#include <uv_vertex>
-            vMapUv=uv*${scale.toFixed(3)};vNormalMapUv=vMapUv;`,
+            '#include <uv_vertex>\nvMapUv=uv*repeats;vNormalMapUv=vMapUv;',
           )
           .replace(
             '#include <begin_vertex>',
             '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);',
           )
       s.fragmentShader =
-        'uniform sampler2D weather;varying vec3 vSite;varying float vUp;\n' +
-        s.fragmentShader.replace(
-          '#include <map_fragment>',
-          `
-          float lime=texture2D(map,vMapUv).g-.245;
-          float broad=texture2D(map,vMapUv*.171+.37).g-.245;
-          float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.9,vSite.y*.055)).r;
-          float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
-          // Exhibition plaster of one season. Faint runs below the copings
-          // and a thin splash line, never the grime of a standing street.
-          float wall=1.-smoothstep(.4,.8,vUp);
-          float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-          diffuseColor.rgb*=1.+${mottling.toFixed(2)}*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
-          `,
-        )
+        'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec3 vSite;varying float vUp;\n' +
+        s.fragmentShader
+          .replace(
+            'void main() {',
+            T.ShaderChunk.bumpmap_pars_fragment
+              .replace('#ifdef USE_BUMPMAP', '#if 1')
+              .replace('uniform sampler2D bumpMap;', '')
+              .replace('uniform float bumpScale;', '')
+              .replaceAll('bumpMap', 'map')
+              .replaceAll('vBumpMapUv', 'vMapUv')
+              .replaceAll('bumpScale', 'relief')
+              .replaceAll(').x', ').g') + '\nvoid main() {',
+          )
+          .replace('#include <map_fragment>', shades)
+          .replace(
+            '#include <normal_fragment_maps>',
+            `#include <normal_fragment_maps>
+            if(finish==2) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);`,
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `#include <roughnessmap_fragment>
+            if(finish==4) roughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);`,
+          )
     }
+    return m
+  }
+  // Lime finish shared with the street, sampled in metres. The scan averages
+  // .245 in linear light, so subtract it before applying the local paint.
+  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+    const m = finish(
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0] },
+      { normalScale: new T.Vector2(strength, strength), roughness },
+    )
+    m.color.setScalar(0.8)
     return m
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   const stone = render(1.7, 1.15, 0.55, 0.86)
-  const toned = (
-    map: T.Texture,
-    scale: [number, number],
-    bump: number,
-    roughness: number,
-    span: [number, number],
-  ) => {
-    const m = new T.MeshStandardMaterial({
-      vertexColors: true,
-      map,
-      bumpMap: map,
-      bumpScale: bump,
-      roughness,
-    })
-    m.onBeforeCompile = (s) => {
-      s.vertexShader = s.vertexShader.replace(
-        '#include <uv_vertex>',
-        `#include <uv_vertex>
-        vMapUv=uv*vec2(${scale.map((v) => v.toFixed(3)).join()});vBumpMapUv=vMapUv;`,
-      )
-      s.fragmentShader = s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `diffuseColor.rgb*=${span[0].toFixed(2)}+${span[1].toFixed(2)}*texture2D(map,vMapUv).r;`,
-        )
-        .replace(
-          '#include <bumpmap_pars_fragment>',
-          T.ShaderChunk.bumpmap_pars_fragment.replaceAll(').x', ').g'),
-        )
-    }
-    return m
-  }
-  const wood = toned(grain(), [0.625, 2.5], 1.1, 0.82, [0.32, 1.25])
-  const weave = toned(wicker(), [2.1, 2.1], 1.6, 0.78, [0.2, 1.35])
-  const tile = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.02 })
-  tile.map = finishes.stucco.map
-  tile.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <uv_vertex>',
-      '#include <uv_vertex>\nvMapUv=uv*2.3;',
-    )
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <map_fragment>',
-      `float ash=texture2D(map,vMapUv).g-.245;
-       float kiln=texture2D(map,vMapUv*.21).g-.245;
-       diffuseColor.rgb*=1.+1.1*ash+.8*kiln;`,
-    )
-  }
-  const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35 })
-  // Weathered zinc: a dull grey bloom, darker where water runs down the
-  // slope (uv.x) and lighter carbonate where it dries.
-  const zinc = new T.MeshStandardMaterial({
-    vertexColors: true,
-    map: finishes.stucco.map,
-    roughness: 0.7,
-    metalness: 0.4,
-  })
-  zinc.onBeforeCompile = (s) => {
-    s.uniforms.weather = { value: finishes.smudge }
-    s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv;')
-    s.fragmentShader =
-      'uniform sampler2D weather;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `float spangle=texture2D(map,vMapUv*1.9).g-.245;
-           float bloom=texture2D(weather,vMapUv*vec2(.31,.37)+.13).r-.35;
-           float runs=texture2D(weather,vMapUv*vec2(.09,1.7)).r-.35;
-           diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs;
-           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));`,
-        )
-        .replace(
-          '#include <roughnessmap_fragment>',
-          '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);',
-        )
-  }
+  const wood = finish(
+    { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
+    { roughness: 0.82 },
+  )
+  const weave = finish(
+    { kind: 'toned', map: wicker(), scale: [2.1, 2.1], tone: [0.2, 1.35], relief: 1.6 },
+    { roughness: 0.78 },
+  )
+  const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
+  const metal = finish({ kind: 'plain' }, { roughness: 0.55, metalness: 0.35 })
+  const zinc = finish({ kind: 'zinc' }, { roughness: 0.7, metalness: 0.4 })
   const glass = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.07,
@@ -281,51 +270,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const lattice = new T.MeshStandardMaterial({
     vertexColors: true,
     map: leading(),
-    roughness: 0.16,
+    roughness: 0.1,
     metalness: 0,
-    envMapIntensity: 1.25,
+    envMapIntensity: 1.7,
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     forceSinglePass: true,
   })
-  lattice.onBeforeCompile = (s) => {
-    // Every lozenge is a separate sheet of blown glass, bedded a degree or so
-    // out of true, so neighbours catch different parts of the sky. The leads
-    // between them are rounded.
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <map_fragment>',
-        `vec4 cell=texture2D(map,vMapUv);
-         vec2 lozenge=vec2(vMapUv.x+vMapUv.y,vMapUv.x-vMapUv.y);
-         vec2 pane=floor(lozenge);
-         vec3 chance=fract(sin(vec3(dot(pane,vec2(127.1,311.7)),dot(pane,vec2(269.5,183.3)),dot(pane,vec2(419.2,371.9))))*43758.5453);
-         diffuseColor.rgb*=mix(vec3(.72,.80,.76),vec3(1.08,1.06,.98),chance.z);
-         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.022,.022),cell.b);
-         diffuseColor.a=mix(cell.a*mix(.62,1.25,chance.x),cell.a,cell.b);`,
-      )
-      .replace(
-        '#include <normal_fragment_maps>',
-        `{
-           vec3 px=dFdx(vViewPosition),py=dFdy(vViewPosition);
-           vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);
-           vec3 a=cross(py,normal),b=cross(normal,px);
-           vec3 along=normalize(a*ux.x+b*uy.x+1e-9),rise=normalize(a*ux.y+b*uy.y+1e-9);
-           float fine=1.-smoothstep(.12,.5,max(length(ux),length(uy)));
-           vec2 f=fract(lozenge)-.5;
-           vec2 wave=sin(lozenge*vec2(5.1,4.3)+chance.xy*6.3)*.010;
-           vec2 tilt=(chance.xy-.5)*.075+wave;
-           vec2 round=sign(f)*smoothstep(.43,.5,abs(f))*vec2(.75);
-           vec2 lead=vec2(round.x+round.y,(round.x-round.y)*.57);
-           normal=normalize(normal-(along*mix(tilt.x,lead.x,cell.b)+rise*mix(tilt.y,lead.y,cell.b))*mix(.35,1.,fine));
-         }`,
-      )
-      .replace('#include <opaque_fragment>', thinGlass)
-      .replace(
-        '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,cell.b);',
-      )
-  }
+  lattice.onBeforeCompile = leadedGlass
+  glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
     vertexColors: true,
@@ -341,7 +295,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   pane.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', thinGlass)
   }
-  const leaf = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: T.DoubleSide })
+  const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
   const lawn = new T.MeshStandardMaterial({
     vertexColors: true,
     map: turf(),
@@ -373,44 +327,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
         )
         .replace('#include <color_fragment>', '')
   }
-  const lines = new T.DataTexture(
-    inked ?? murals(),
-    muralPanel.width * muralPanel.count,
-    muralPanel.height,
-    T.RedFormat,
-  )
-  lines.magFilter = T.LinearFilter
-  lines.minFilter = T.LinearMipmapLinearFilter
-  lines.generateMipmaps = true
-  lines.anisotropy = 8
-  lines.unpackAlignment = 1
-  lines.needsUpdate = true
-  const mural = new T.MeshStandardMaterial({ vertexColors: true, map: lines, roughness: 0.9 })
-  mural.onBeforeCompile = (s) => {
-    s.uniforms.lime = { value: finishes.stucco.map }
-    s.fragmentShader =
-      'uniform sampler2D lime;\n' +
-      s.fragmentShader.replace('#include <map_fragment>', '').replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-           float ink=texture2D(map,vMapUv).r;
-           float skin=texture2D(lime,vMapUv*vec2(6.8,3.5)).g-.245;
-           diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.5*skin),vec3(.085,.105,.13)*(1.+skin),.93*ink);`,
-      )
-  }
-  return packed({
-    plaster,
-    stone,
-    wood,
-    weave,
-    tile,
-    metal,
-    zinc,
-    glass,
-    lattice,
-    pane,
-    leaf,
-    lawn,
-    mural,
-  })
+  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf, lawn })
 }

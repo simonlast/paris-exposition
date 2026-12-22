@@ -3,6 +3,7 @@ import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { rad } from './model.ts'
 import { quayStone } from './backdrop/quayStone.ts'
+import { flagstones, slabForm } from './ground/masonry.ts'
 import { classify, tag, type Finish } from './finishes.ts'
 
 export const cream = 0xf3e6cd,
@@ -44,6 +45,9 @@ base.userData.finishes = metal.userData.finishes = true
 // are enough here. No second camera, transparency pass or depth sorting.
 const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
 const quay = quayStone()
+const flags = flagstones()
+// Finishes that the later material pass must leave alone.
+const own = new Set<T.Material>([glazing, quay, flags])
 // Templates with their own vertex paint. A name beginning 'glazed' puts the
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
@@ -87,6 +91,14 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   fn()
   root = prev
 }
+// Scale everything placed inside, for a building whose fit fixes its
+// proportions and another source its size.
+export function sized(scale: number, fn: () => void) {
+  const prev = root
+  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  fn()
+  root = prev
+}
 function place(
   key: string,
   make: () => T.BufferGeometry,
@@ -124,7 +136,16 @@ function place(
     bins.set(id, {
       shape: paints.get(key)!,
       ground: key === 'ground',
-      finish: key === 'pane' ? glazing : key === 'quay' ? quay : shiny ? metal : base,
+      finish:
+        key === 'pane'
+          ? glazing
+          : key === 'quay'
+            ? quay
+            : key === 'flag' || key.startsWith('relief:flag-')
+              ? flags
+              : shiny
+                ? metal
+                : base,
       matrix: [],
       colors: [],
       finishes: [],
@@ -194,6 +215,20 @@ export function quayBox(
   ry = 0,
 ) {
   place('quay', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
+}
+// One stone of a pavement. Leave a few millimetres between neighbours. A
+// relief whose name begins 'flag-' is drawn in the same stone.
+export function flagstone(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number,
+  ry = 0,
+) {
+  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
@@ -330,12 +365,12 @@ export function flush(scene: T.Scene, ground: T.Material) {
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
     // A local diffuse field needs its own program even when the finish is shared.
     if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()
-    if (bin.finish === glazing || bin.finish === quay) mesh.userData.customFinish = true
+    if (own.has(bin.finish)) mesh.userData.customFinish = true
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       const color = bin.colors[i]
       mesh.setColorAt(i, color)
-      if (bin.finish !== glazing && bin.finish !== quay && !bin.ground)
+      if (!own.has(bin.finish) && !bin.ground)
         mesh.instanceColor!.setX(i, tag(color.r, bin.finishes[i], bin.shape instanceof T.BoxGeometry))
     })
     bounds(mesh)

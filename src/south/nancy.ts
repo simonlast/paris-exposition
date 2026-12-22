@@ -1,435 +1,703 @@
-// Provisional volumes. Roubaix-Tourcoing and Nancy appear only at a distance, on
-// A45492 from the north and across the avenue on A45514. Those two cameras give the
-// brick hall, white terraces, slotted drum and ribbed half dome. Doors, planting
-// and every face away from the avenue are invented.
+// The pavilion of Nancy and the East. A round iron hall opens right through from
+// the avenue to the gallery behind it, between four pylons. The frieze of rolling
+// mill workers, the pylons' carving and the window ironwork are lifted from
+// A47973 and A46213S by tools/esplanade_lifts.py. Plate LVIII shows the hall. The
+// east front, the south wing and the windows of the short ends repeat what the
+// plates show of the west front, the north wing and its corner.
 import * as T from 'three'
-import { backedPane, beam, box, relief } from '../kit.ts'
-import { dice, frieze, fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { both, box, group, relief } from '../kit.ts'
+import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { words } from './gardenPavilions.ts'
+import { lift, lifted } from './lifts.ts'
+import { mix, noise } from './plumet.ts'
+import { nancy as N } from './nancySites.ts'
 
-const white = 0xeee9dc,
-  rim = 0xd7d2c5,
-  bricks = [0x75564a, 0x674a3f, 0x7e6152, 0x5c453b, 0x6e5146, 0x866a5a]
+const plaster = 0xece7db,
+  rim = 0xd9d3c6,
+  iron = 0x5b5a5a,
+  strip = 0xb5b2aa,
+  dark = 0x37352f
+const put = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
+  relief('nancy-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
 
-// Individually toned bricks as flush quads. A runs to B seen from outside.
-function brickwork(
-  a: [number, number],
-  b: [number, number],
-  y0: number,
-  y1: number,
-  seed: number,
-  holes: [number, number, number, number][] = [],
-) {
-  const roll = dice(seed)
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-    ux = (b[0] - a[0]) / l,
-    uz = (b[1] - a[1]) / l,
-    nx = -uz,
-    nz = ux
-  const rows = Math.round((y1 - y0) / 0.115),
-    cols = Math.round(l / 0.4),
-    p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  const quad = (s: number, e: number, y: number, Y: number, out: number, hex: number, light = 1) => {
-    tone.setHex(hex)
-    const f = p.length / 3
-    for (const [t, h] of [
-      [s, y],
-      [e, y],
-      [e, Y],
-      [s, Y],
-    ]) {
-      p.push(a[0] + ux * t + nx * out, h, a[1] + uz * t + nz * out)
-      n.push(nx, 0, nz)
-      c.push(
-        Math.min(255, tone.r * 255 * light),
-        Math.min(255, tone.g * 255 * light),
-        Math.min(255, tone.b * 255 * light),
-        255,
-      )
-    }
-    index.push(f, f + 1, f + 2, f, f + 2, f + 3)
+type P = [number, number]
+// Outline of a square with cut corners, anticlockwise from above.
+const cut = (a: number, b: number, c: number): P[] => [
+  [-a + c, b],
+  [a - c, b],
+  [a, b - c],
+  [a, -b + c],
+  [a - c, -b],
+  [-a + c, -b],
+  [-a, -b + c],
+  [-a, b - c],
+]
+// Upright walls and a flat top over an outline.
+function prism(o: P[], y0: number, y1: number, tone: number, top = tone) {
+  const parts = o.map(([x, z], i) => {
+    const [X, Z] = o[(i + 1) % o.length]
+    return sheet(1, 1, (u, v) => [x + (X - x) * u, y0 + (y1 - y0) * v, z + (Z - z) * u], tone)
+  })
+  const shape = new T.Shape(o.map(([x, z]) => new T.Vector2(x, -z)))
+  parts.push(painted(new T.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y1, 0), top))
+  return parts
+}
+
+const [pa, pb, ph] = N.pylon,
+  [mb, mh] = N.block,
+  [oa, oh] = N.opening
+const F = N.frieze,
+  C = N.columns
+
+function front() {
+  const parts: T.BufferGeometry[] = []
+  const deep = 3.5
+  for (const s of both) {
+    // A pylon, with the carved field sunk between a broad frame.
+    const m = (pa + pb) / 2,
+      w = pb - pa
+    parts.push(slab(s * m, 0, -deep / 2 - 0.03, w, ph, deep - 0.06, plaster))
+    const a = 5.62,
+      b = 8
+    parts.push(
+      slab(s * ((pa + a) / 2), 0, -0.03, a - pa, ph, 0.06, plaster),
+      slab(s * ((b + pb) / 2), 0, -0.03, pb - b, ph, 0.06, plaster),
+      slab(s * ((a + b) / 2), 0, -0.03, b - a, 1.45, 0.06, plaster),
+      slab(s * ((a + b) / 2), 6.1, -0.03, b - a, ph - 6.1, 0.06, plaster),
+    )
+    // Trough of geraniums against its foot, on a plinth.
+    parts.push(
+      slab(s * 6.86, 0, 0.36, 2.9, 0.82, 0.72, plaster),
+      slab(s * 6.86, 0.82, 0.36, 2.96, 0.08, 0.78, rim),
+      slab(s * 6.86, 0.9, 0.36, 2.76, 0.01, 0.58, 0x3a2c1f),
+      slab(s * 6.86, 0, 0.37, 3, 0.14, 0.8, rim),
+    )
+    // Reveal of the forecourt, drawn in slightly towards the portal.
+    parts.push(
+      sheet(
+        1,
+        1,
+        (u, v) => {
+          const t = s > 0 ? 1 - u : u
+          return [s * (pa - 0.01 - (pa - oa) * t), ph * v, -N.back * t]
+        },
+        plaster,
+      ),
+    )
   }
-  // Mortar bed, left open behind windows.
-  const cuts = [0, ...holes.flatMap((h) => [h[0], h[1]]), l].sort((m, k) => m - k)
-  for (let i = 1; i < cuts.length; i++) {
-    const h = holes.find((q) => cuts[i - 1] >= q[0] - 1e-6 && cuts[i] <= q[1] + 1e-6)
-    if (!h) quad(cuts[i - 1], cuts[i], y0, y1, 0, 0x968b7b)
-    else {
-      if (h[2] > y0) quad(cuts[i - 1], cuts[i], y0, h[2], 0, 0x968b7b)
-      quad(cuts[i - 1], cuts[i], h[3], y1, 0, 0x968b7b)
-    }
+  // Wall over the portal, with the name.
+  const half = (mb - oa) / 2
+  parts.push(slab(0, oh, -N.back - 0.2, 2 * mb, mh - oh, 0.4, plaster))
+  for (const s of both) parts.push(slab(s * (oa + half), 0, -N.back - 0.4, 2 * half, mh, 0.8, plaster))
+  return fuse(...parts)
+}
+const letters = () =>
+  fuse(
+    ...[
+      ...words('NANCY', -1.68, 6.92, 1.98, 0.4, 0.055, 0xa8a297),
+      ...words('ET', 0.03, 6.92, 0.6, 0.28, 0.045, 0xa8a297),
+      ...words("L'EST", 1.72, 6.92, 1.95, 0.4, 0.055, 0xa8a297),
+    ].map((g) => g.translate(0, 0, 0.006)),
+  )
+
+const carving = () =>
+  lifted(both.map((s) => lift('pylon', s * 6.81, 1.45, 2.38, 4.65, -0.055, s > 0 ? [0, 1] : [1, 0])))
+
+// The frieze: photographed stone in a moulded frame, seen from both sides.
+const nancyFrieze = () =>
+  lifted([
+    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02),
+    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02, [1, 0])
+      .rotateY(Math.PI)
+      .translate(0, 0, -0.26),
+  ])
+function friezeFrame() {
+  const parts = [slab(0, F.foot, -0.13, 2 * F.half, F.head - F.foot, 0.26, rim)]
+  for (const y of [F.foot - 0.06, F.head - 0.06])
+    parts.push(slab(0, y, -0.13, 2 * F.half + 0.1, 0.1, 0.42, plaster))
+  // Iron soffit over it, up to the head of the opening.
+  parts.push(slab(0, F.head + 0.04, -0.1, 2 * oa, 0.1, 1.9, 0x5f5c57))
+  return fuse(...parts)
+}
+
+// Riveted jambs of the portal.
+function jamb() {
+  const parts = [slab(0, 0, -0.7, 0.1, oh, 1.4, dark)]
+  for (let i = 0; i < 7; i++) {
+    const z = -0.1 - 0.2 * i
+    parts.push(slab(-0.06, N.floor, z, 0.03, 4.35, 0.03, iron))
+    for (let k = 0; k < 24; k++)
+      parts.push(
+        painted(
+          new T.ConeGeometry(0.036, 0.04, 4, 1, true)
+            .rotateZ(Math.PI / 2)
+            .translate(-0.095, 0.35 + 0.18 * k, z),
+          strip,
+        ),
+      )
+  }
+  parts.push(slab(-0.05, 4.6, -0.7, 0.06, 0.12, 1.4, iron))
+  return fuse(...parts)
+}
+
+// Columns of folded iron sheet with bright fillets, under a studded ring.
+function column() {
+  const h = F.foot - N.floor,
+    parts: T.BufferGeometry[] = []
+  const n = 12
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 2 * Math.PI,
+      b = ((i + 1) / n) * 2 * Math.PI
+    const at = (t: number, r: number, y: number): V3 => [Math.sin(t) * r, y, Math.cos(t) * r]
+    const e = 0.055
+    // A flat facet between two fillets that stand proud of it.
+    parts.push(
+      sheet(
+        1,
+        1,
+        (u, v) => at(a + e + (b - a - 2 * e) * u, C.r - 0.022, 0.12 + (h - 0.32) * v),
+        i % 2 ? 0x63615f : 0x575553,
+      ),
+      sheet(1, 1, (u, v) => at(a - e + 2 * e * u, C.r, 0.12 + (h - 0.32) * v), strip),
+    )
+  }
+  parts.push(
+    turned(
+      [
+        [C.r + 0.05, 0],
+        [C.r + 0.05, 0.1],
+        [C.r - 0.03, 0.14],
+      ],
+      16,
+      iron,
+    ),
+    turned(
+      [
+        [C.r - 0.04, h - 0.22],
+        [C.r + 0.05, h - 0.2],
+        [C.r + 0.05, h - 0.08],
+        [C.r + 0.02, h],
+      ],
+      16,
+      iron,
+    ),
+  )
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * 2 * Math.PI
+    parts.push(
+      slab(Math.sin(a) * (C.r + 0.055), h - 0.16, Math.cos(a) * (C.r + 0.055), 0.03, 0.04, 0.03, strip),
+    )
+  }
+  return fuse(...parts)
+}
+
+// One slanting side of the ring over the columns: upright iron bars in a frame.
+const apothem = N.front - C.back,
+  side = 2 * C.at[0]
+function bars() {
+  const parts = [slab(0, F.foot, 0, side, F.head - F.foot, 0.05, 0x2f2d2b)]
+  for (const z of both) {
+    for (const y of [F.foot - 0.04, F.head - 0.1])
+      parts.push(slab(0, y, z * 0.05, side + 0.1, 0.13, 0.09, strip))
+    for (const s of both)
+      parts.push(slab(s * (side / 2 - 0.04), F.foot, z * 0.05, 0.1, F.head - F.foot, 0.09, strip))
+    const n = 34
+    for (let i = 1; i < n; i++)
+      parts.push(slab(side * (i / n - 0.5), F.foot, z * 0.045, 0.05, F.head - F.foot, 0.04, 0x6d6a66))
+  }
+  return fuse(...parts)
+}
+// Pierced sheets of the dome, with a few plain ones that glow, as in plate LVIII.
+function vault() {
+  const parts: T.BufferGeometry[] = []
+  const r0 = 5.45,
+    top = 4.1,
+    y0 = F.head,
+    rows = 5,
+    n = 24
+  const at = (u: number, v: number): V3 => {
+    const a = u * 2 * Math.PI,
+      t = v * 1.42
+    return [Math.sin(a) * r0 * Math.cos(t), y0 + top * Math.sin(t), Math.cos(a) * r0 * Math.cos(t)]
   }
   for (let j = 0; j < rows; j++)
-    for (let i = -1; i < cols; i++) {
-      const s = Math.max(0, ((i + (j % 2) * 0.5) * l) / cols + 0.005),
-        e = Math.min(l, ((i + 1 + (j % 2) * 0.5) * l) / cols - 0.005)
-      const y = y0 + ((y1 - y0) * j) / rows
-      if (e <= s || holes.some((h) => e > h[0] && s < h[1] && y > h[2] - 0.05 && y < h[3])) continue
-      // Every sixth course sits forward and catches a line of light.
-      quad(
-        s,
-        e,
-        y + 0.005,
-        y + (y1 - y0) / rows - 0.006,
-        j % 6 === 5 ? 0.02 : 0.008,
-        bricks[Math.floor(roll() * 6)],
-        0.9 + 0.2 * roll(),
+    for (let i = 0; i < n; i++) {
+      const plain = (i * 7 + j * 5) % 11 === 0 || (i * 7 + j * 5) % 11 === 4
+      parts.push(
+        sheet(
+          6,
+          6,
+          (u, v) => at((i + 1 - (0.02 + 0.96 * u)) / n, (j + 0.03 + 0.94 * v) / rows),
+          (x, y, z) => {
+            if (plain) return 0xd8d2c0
+            const s = Math.sin(Math.atan2(x, z) * 60) * Math.sin(y * 24 + (i % 2))
+            return mix(0x4d4a45, 0xb4ae9d, 0.32 + 0.4 * Math.max(0, s))
+          },
+        ),
       )
     }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
+  // Daylight behind the joints of the sheets.
+  parts.push(
+    sheet(
+      48,
+      10,
+      (u, v) => at(1 - u, v).map((q, k) => (k === 1 ? q + 0.05 : q * 1.012)) as V3,
+      0xb9b5a8,
+    ),
+  )
+  // Ribs.
+  for (let i = 0; i < n; i++)
+    parts.push(
+      sheet(
+        1,
+        10,
+        (u, v) =>
+          at((i + 0.018 * (1 - u) - 0.009) / n, v).map((q, k) => (k === 1 ? q - 0.02 : q * 0.995)) as V3,
+        0x7c7972,
+      ),
+    )
+  return fuse(...parts)
 }
-function window(x: number, y: number, z: number, w: number, h: number, lights: number) {
-  // West-facing opening with a white frame and deep glass.
-  box(x - 0.02, y - 0.07, z, 0.3, 0.07, w + 0.16, rim)
-  backedPane(x + 0.1, y, z, 0.03, h, w, 0x46565e)
-  for (let i = 0; i <= lights; i++)
-    box(x + 0.04, y, z - w / 2 + (w * i) / lights, 0.1, h, i % lights ? 0.05 : 0.08, white)
-  box(x + 0.04, y + h * 0.7, z, 0.08, 0.04, w, white)
-  box(x + 0.04, y + h - 0.04, z, 0.12, 0.06, w + 0.08, white)
+// Ceiling between the ring and the walls, with the round hole for the dome.
+function ceiling() {
+  const o = new T.Shape(cut(mb - 0.3, mb - 0.3, 0.01).map(([x, z]) => new T.Vector2(x, z)))
+  o.holes.push(new T.Path().absarc(0, 0, 5.45, 0, 2 * Math.PI, true))
+  return fuse(painted(new T.ShapeGeometry(o, 48).rotateX(Math.PI / 2).translate(0, F.head, 0), 0x66615a))
+}
+// Glass fountain, measured on A47973: a lobed foot, two drums and an open
+// stage of round-headed glass uprights. The uprights stand apart and lean in.
+function fountain() {
+  const body = 0x55565a,
+    ledge = 0x4a4b4f
+  const parts: T.BufferGeometry[] = [
+    turned(
+      [
+        [1.68, 0],
+        [1.68, 0.05],
+        [1.58, 0.08],
+      ],
+      48,
+      0x8f8c84,
+    ),
+    // A waisted cushion runs up from the lobes to the first drum.
+    turned(
+      [
+        [1.5, 0.28],
+        [1.4, 0.36],
+        [1.3, 0.42],
+        [1.25, 0.5],
+        [1.24, 0.54],
+        [0.9, 0.55],
+      ],
+      48,
+      0x67666a,
+    ),
+  ]
+  const lobes = 20
+  for (let i = 0; i < lobes; i++) {
+    const a = (i / lobes) * 2 * Math.PI
+    parts.push(
+      painted(
+        new T.SphereGeometry(0.27, 10, 8).scale(1, 0.56, 1.05).translate(0, 0.2, 1.37).rotateY(a),
+        i % 2 ? 0x6b6a6e : 0x626166,
+      ),
+    )
+  }
+  const glass = (_x: number, y: number) => mix(0x93979a, 0xc4c8c6, 0.35 + 0.5 * noise(y * 9, 3))
+  // Foot of each stage, its height, radius at foot and head, uprights and
+  // their height.
+  for (const [y, h, r, R, n, tall] of [
+    [0.54, 0.74, 0.93, 0.93, 14, 0.62],
+    [1.28, 0.8, 0.78, 0.78, 10, 0.61],
+    [2.08, 1.4, 0.6, 0.52, 10, 1.34],
+  ]) {
+    const open = tall > 1
+    if (open) {
+      parts.push(
+        turned(
+          [
+            [0.3, y],
+            [0.3, y + h - 0.35],
+          ],
+          20,
+          body,
+        ),
+      )
+      for (let i = 0; i < 5; i++) {
+        const a = ((i + 0.5) / 5) * 2 * Math.PI
+        parts.push(slab(Math.sin(a) * 0.42, y, Math.cos(a) * 0.42, 0.09, h - 0.3, 0.09, body))
+      }
+      parts.push(
+        turned(
+          [
+            [0.34, y + h - 0.4],
+            [0.5, y + h - 0.38],
+            [0.5, y + h - 0.05],
+            [0.56, y + h - 0.03],
+            [0.56, y + h],
+            [0, y + h + 0.01],
+          ],
+          28,
+          ledge,
+        ),
+      )
+    } else {
+      parts.push(
+        turned(
+          [
+            [r - 0.05, y],
+            [r - 0.05, y + h - 0.18],
+            [r + 0.04, y + h - 0.16],
+            [r + 0.06, y + h],
+            [0, y + h + 0.005],
+          ],
+          40,
+          body,
+        ),
+      )
+    }
+    for (let i = 0; i < n; i++) {
+      const a = ((i + 0.5) / n) * 2 * Math.PI,
+        w = 0.092
+      const tube = new T.CapsuleGeometry(w, tall - w, 4, 10)
+        .translate(0, (tall - w) / 2, 0)
+        .rotateX(-Math.atan2(r - R, h))
+        .translate(0, y, r + 0.02)
+        .rotateY(a)
+      parts.push(painted(tube, glass))
+    }
+  }
+  return fuse(...parts)
 }
 
-export function roubaix() {
-  relief(
-    'roubaix-brick',
-    () => {
-      const parts: T.BufferGeometry[] = []
-      const ring: [number, number][] = [
-        [18.3, 340.4],
-        [18.3, 343.2],
-        [19.1, 344.4],
-        [19.1, 353],
-        [18.3, 354.2],
-        [18.3, 357],
-        [31.2, 357],
-        [31.2, 340.4],
-      ]
-      for (let i = 0; i < ring.length; i++)
-        if (i !== 6) parts.push(brickwork(ring[i], ring[(i + 1) % ring.length], 3.9, 7.1, 81 + i))
-      parts.push(
-        brickwork([15.7, 339.9], [15.7, 357.5], 0, 4.1, 91, [
-          [6.8, 10.8, 0, 3.1],
-          [1.5, 4.4, 1, 2.9],
-          [13.2, 16.1, 1, 2.9],
-        ]),
-      )
-      parts.push(
-        brickwork([31, 339.9], [15.7, 339.9], 0, 4.1, 92, [
-          [3, 6, 1, 2.9],
-          [8, 11, 1, 2.9],
-        ]),
-        brickwork([15.7, 357.5], [31, 357.5], 0, 4.1, 93),
-      )
-      parts.push(
-        slab(23.3, 0, 348.7, 14.7, 4.05, 17.2, 0x665247),
-        slab(24.8, 3.9, 348.7, 11.2, 3.15, 16.4, 0x5c4a40),
-      )
-      parts.push(slab(23.3, 4.1, 348.7, 15.4, 0.11, 17.9, 0xb9ae9c))
-      parts.push(
-        slab(24.75, 7.1, 341.8, 13.3, 0.14, 3.7, 0x6e767a),
-        slab(24.75, 7.1, 355.6, 13.3, 0.14, 3.7, 0x6e767a),
-        slab(25.15, 7.1, 348.7, 12.4, 0.14, 11, 0x6e767a),
-      )
-      // Standing-seam hipped metal roof.
-      const at = (k: number, u: number, v: number): V3 => {
-        const q = 1 - v,
-          a = (2 * u - 1) * q,
-          s = k % 2 ? 8.5 : 6.3,
-          d = k % 2 ? 6.3 : 8.5
-        const [X, Z] = [
-          [a * s, -q * d],
-          [q * d, a * s],
-          [-a * s, q * d],
-          [-q * d, -a * s],
-        ][k]
-        return [24.75 + X, 7.22 + 1.85 * v, 348.7 + Z]
-      }
-      for (let k = 0; k < 4; k++) {
-        parts.push(sheet(1, 1, (u, v) => at(k, 1 - u, v * 0.98), 0xb9c0bf))
-        for (let i = 0; i <= 18; i++) {
-          const u = i / 18,
-            top = Math.min(0.97, 0.98 - 0)
-          const a = at(k, u, 0),
-            b = at(k, u, top)
-          const v = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
-            l = v.length()
-          const g = new T.BoxGeometry(0.035, l, 0.06)
-          g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()))
-          g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.03, (a[2] + b[2]) / 2)
-          parts.push(painted(g, 0xd4d8d4))
-        }
-      }
-      return fuse(...parts)
-    },
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0xffffff,
+// Square block, octagon, drum with its ring of discs, and the low dome.
+function crown() {
+  const O = N.octagon,
+    D = N.drum
+  const len = N.front - N.back
+  const parts = [
+    ...prism(cut(len, mb, 0.001), oh, mh, plaster, 0xcfc9bc),
+    ...prism(cut(O.half, O.half, O.cut), mh - 0.02, O.head, plaster, rim),
+  ]
+  parts.push(
+    turned(
+      [
+        [D.r - 0.16, O.head - 0.1],
+        [D.r - 0.16, O.head + 0.1],
+        [D.r - 0.05, O.head + 0.1],
+        [D.r - 0.05, O.head + 0.16],
+        [D.r - 0.12, O.head + 0.16],
+        [D.r - 0.12, D.head - 0.18],
+        [D.r, D.head - 0.18],
+        [D.r, D.head - 0.06],
+        [D.r + 0.06, D.head - 0.06],
+        [D.r + 0.06, D.head],
+        [D.r - 0.25, D.head + 0.05],
+      ],
+      96,
+      plaster,
+    ),
+    sheet(
+      72,
+      10,
+      (u, v) => {
+        const a = u * 2 * Math.PI,
+          t = (v * Math.PI) / 2,
+          r = (D.r - 0.25) * Math.cos(t)
+        return [Math.sin(a) * r, D.head + 0.05 + 0.75 * Math.sin(t), Math.cos(a) * r]
+      },
+      (x, y, z) => mix(0xd6d1c5, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
+    ),
   )
-  for (const z of [342.85, 354.55]) window(15.72, 1, z, 2.9, 1.9, 5)
-  // Recessed door in a stepped brick frame under a loom-shaped metal canopy.
-  for (let i = 0; i < 4; i++)
-    for (const s of [-1, 1])
-      box(
-        15.65 - i * 0.09,
-        0,
-        348.7 + s * (1.72 + i * 0.13),
-        0.5,
-        3.1 + i * 0.22,
-        0.14,
-        i % 2 ? 0x74513f : 0x97705c,
-      )
-  box(15.5, 3.1, 348.7, 0.9, 0.16, 4.1, 0x6e767a)
-  backedPane(15.95, 0.1, 348.7, 0.04, 3, 3.3, 0x32414a)
-  for (let i = -4; i <= 4; i++) box(15.9, 0.1, 348.7 + i * 0.41, 0.07, 3, i % 2 ? 0.035 : 0.06, 0xcaa96b)
-  for (let i = -9; i <= 9; i++)
-    beam(
-      15.12,
-      3.26,
-      348.7 + i * 0.2,
-      15.55,
-      3.85 - 0.035 * Math.abs(i),
-      348.7 + i * 0.17,
-      0.02,
-      0.02,
-      0xcaa96b,
+  // Fifty-two sunk squares, each with a raised disc.
+  const n = 52,
+    m = (O.head + 0.16 + D.head - 0.18) / 2,
+    tall = D.head - O.head - 0.38
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 2 * Math.PI
+    const move = (g: T.BufferGeometry) => g.rotateY(a).translate(0, m, 0)
+    const b = a + Math.PI / n
+    parts.push(
+      painted(
+        new T.BoxGeometry(0.16, tall, 0.1)
+          .translate(0, 0, D.r - 0.07)
+          .rotateY(b)
+          .translate(0, m, 0),
+        plaster,
+      ),
+      painted(move(new T.PlaneGeometry(0.5, tall).translate(0, 0, D.r - 0.095)), 0x8e887c),
+      painted(
+        move(
+          new T.CylinderGeometry(0.19, 0.21, 0.07, 14).rotateX(Math.PI / 2).translate(0, 0, D.r - 0.07),
+        ),
+        plaster,
+      ),
     )
-  box(15.3, 0, 348.7, 1.4, 0.13, 4.4, 0xc9c1b0)
-  for (const z of [342, 345.4, 352, 355.4]) planting('cone', 13.9, 0, z, 1.05, 2.3, 1.05)
-  for (let z = 341.6; z < 356.4; z += 1.2)
-    if (Math.abs(z - 348.7) > 2.4)
-      planting('flowers', 14.5, 0, z, 1.1, 0.5, 1.25, [0xc8452c, 0xe8e2d6, 0xd9a83a])
+  }
+  return fuse(...parts)
+}
+
+// A wing runs from the pylons to the short end, in metres from the middle.
+const W = N.wing
+const pitch = 1.55,
+  light = 1.3,
+  sill = 0.83,
+  head = 3.08,
+  row = -14.96
+// Openings of the long side by their middles and widths.
+const openings: [number, number, number][] = [
+  [-21.98, 0.84, 0],
+  ...[-2, -1, 0, 1, 2].map((k) => [row + k * pitch, light, sill] as [number, number, number]),
+]
+// A wall with openings, its middle at 0 and front on z 0.
+function screen(a: number, b: number, holes: [number, number, number][], shift = 0) {
+  const parts: T.BufferGeometry[] = []
+  const t = 0.55
+  let x = a
+  for (const [m, w, foot] of [...holes].sort((p, q) => p[0] - q[0])) {
+    const l = m + shift - w / 2,
+      r = m + shift + w / 2
+    if (l > x + 1e-3) parts.push(slab((x + l) / 2, 0, -t / 2, l - x, W.head - 0.2, t, plaster))
+    if (foot)
+      parts.push(
+        slab((l + r) / 2, 0, -t / 2, w, foot, t, plaster),
+        slab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
+      )
+    parts.push(slab((l + r) / 2, head, -t / 2, w, W.head - 0.2 - head, t, plaster))
+    // Fluted lintel.
+    for (let i = 0; i < Math.round(w / 0.09); i++)
+      parts.push(slab(l + 0.045 + i * 0.09, head, 0.008, 0.05, 0.16, 0.016, rim))
+    x = r
+  }
+  if (b > x + 1e-3) parts.push(slab((x + b) / 2, 0, -t / 2, b - x, W.head - 0.2, t, plaster))
+  const m = (a + b) / 2,
+    w = b - a
+  parts.push(
+    slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim),
+    slab(m, 3.84, 0.012, w, 0.035, 0.03, rim),
+    slab(m, 4.44, 0.02, w + 0.04, 0.05, 0.06, rim),
+    slab(m, W.head - 0.22, 0, w + 0.14, 0.2, 0.32, plaster),
+    slab(m, W.head - 0.02, -0.02, w + 0.2, 0.04, 0.42, rim),
+  )
+  // Low fans in the frieze under the cornice.
+  const n = Math.max(1, Math.round(w / 1.05))
+  for (let i = 0; i < n; i++) {
+    const c = a + ((i + 0.5) * w) / n
+    for (const [r0, r1] of [
+      [0.4, 0.44],
+      [0.22, 0.25],
+      [0, 0.07],
+    ])
+      parts.push(
+        sheet(
+          12,
+          1,
+          (u, v) => {
+            const q = Math.PI * (1 - u),
+              r = v ? r0 : r1
+            return [c + Math.cos(q) * r, 3.9 + Math.sin(q) * r * 1.12, 0.014]
+          },
+          0xc9c3b5,
+          true,
+        ),
+      )
+  }
+  return fuse(...parts)
+}
+// Glass set deep, with a bright bar each way and wrought stems.
+const glazing = (holes: [number, number, number][], shift = 0) =>
+  lifted(
+    holes
+      .filter((q) => q[2])
+      .flatMap(([m, w, foot]) =>
+        both.map((s) =>
+          lift(
+            'stems',
+            m + shift + (s * w) / 4,
+            foot,
+            w / 2,
+            head - foot,
+            -0.2,
+            s > 0 ? [0, 1] : [1, 0],
+          ),
+        ),
+      ),
+  )
+function mullions(holes: [number, number, number][], shift = 0) {
+  const parts: T.BufferGeometry[] = []
+  for (const [m, w, foot] of holes) {
+    parts.push(slab(m + shift, foot, -0.23, w, head - foot, 0.03, 0x23272a))
+    if (!foot) continue
+    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd8d5cb))
+    for (const x of [-0.27, 0.27])
+      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd8d5cb))
+  }
+  return fuse(...parts)
+}
+const endHoles: [number, number, number][] = [-5.35, -1.8, 1.8, 5.35].map((x) => [x, 1.25, sill])
+
+function wingRoof() {
+  // In a frame with the wing running along -z from the middle.
+  const a = W.front - 0.1,
+    mid = (pb + W.end) / 2,
+    half = (W.end - pb) / 2
+  const flat: P[] = [
+    [-a, half],
+    [a, half],
+    [a, -half + W.cut],
+    [a - W.cut, -half + 0.1],
+    [-a + W.cut, -half + 0.1],
+    [-a, -half + W.cut],
+  ]
+  const shape = new T.Shape(flat.map(([x, z]) => new T.Vector2(x, -z)))
+  const parts = [
+    painted(
+      new T.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, W.head - 0.06, -mid),
+      0xbdb7aa,
+    ),
+  ]
+  const w = W.front - W.inset,
+    n = W.end - 0.65
+  const attic: P[] = [
+    [-w, -pb + 0.5],
+    [w, -pb + 0.5],
+    [w, -n + 1.3],
+    [w - 1.3, -n],
+    [-w + 1.3, -n],
+    [-w, -n + 1.3],
+  ]
+  parts.push(...prism(attic, W.head - 0.1, W.attic, plaster, 0xb4aea2))
+  // Rim of the attic and the ridged skylight read from the air.
+  for (let i = 0; i < attic.length; i++) {
+    const [x, z] = attic[i],
+      [X, Z] = attic[(i + 1) % attic.length],
+      l = Math.hypot(X - x, Z - z)
+    parts.push(
+      painted(
+        new T.BoxGeometry(l + 0.1, 0.1, 0.24)
+          .rotateY(-Math.atan2(Z - z, X - x))
+          .translate((x + X) / 2, W.attic + 0.03, (z + Z) / 2),
+        rim,
+      ),
+    )
+  }
+  for (const s of both)
+    parts.push(
+      sheet(
+        1,
+        1,
+        (u, v) => [
+          s * 2.8 * (1 - v),
+          W.attic + 0.02 + 0.55 * v,
+          -mid + (s > 0 ? 1 - 2 * u : 2 * u - 1) * 3,
+        ],
+        0x9ba4a6,
+      ),
+    )
+  return fuse(...parts)
 }
 
 export function nancy() {
-  const x0 = 15.3,
-    z0 = 366,
-    z1 = 415.3,
-    cx = 24.6,
-    cz = 391.5
-  // Low outer wall with grouped lights, then two set-back terraces.
-  box(24.6, 0, (z0 + z1) / 2, 17, 5.3, z1 - z0 - 0.4, 0xcfc9bb)
-  const groups = [368.9, 374.2, 379.5, 399.6, 404.9, 410.2]
-  const edges = [z0, ...groups.flatMap((z) => [z - 1.75, z + 1.75])]
-  for (let i = 0; i < edges.length; i += 2) {
-    const a = edges[i],
-      b = edges[i + 1] ?? z1
-    if (a > 380 && a < 382) {
-      box(x0 + 0.15, 0, (a + 385.4) / 2, 0.5, 5.4, 385.4 - a, white)
-      box(x0 + 0.15, 0, (393.4 + b) / 2, 0.5, 5.4, b - 393.4, white)
-    } else box(x0 + 0.15, 0, (a + b) / 2, 0.5, 5.4, b - a, white)
-  }
-  for (const z of groups) {
-    box(x0 + 0.15, 0, z, 0.5, 1.4, 3.5, white)
-    box(x0 + 0.15, 2.95, z, 0.5, 2.45, 3.5, white)
-    for (let i = 0; i < 5; i++) {
-      const q = z + (i - 2) * 0.68
-      if (i) box(x0 + 0.12, 1.4, q - 0.34, 0.4, 1.55, 0.13, white)
-      backedPane(x0 + 0.3, 1.4, q, 0.04, 1.55, 0.56, 0x4a5a61)
-      box(x0 + 0.27, 2.45, q, 0.05, 0.03, 0.56, 0xb8b6aa)
-      box(x0 + 0.27, 1.4, q, 0.05, 1.55, 0.03, 0xb8b6aa)
-    }
-    box(x0 - 0.13, 1.32, z, 0.14, 0.08, 3.6, rim)
-    box(x0 - 0.12, 3.1, z, 0.08, 0.06, 3.5, rim)
-  }
-  // Fine horizontal mouldings carry the length of the front.
-  for (const [y, d, h] of [
-    [4.25, 0.05, 0.05],
-    [4.6, 0.08, 0.06],
-    [5.32, 0.16, 0.13],
-  ])
-    box(x0 - 0.1 - d / 2, y, (z0 + z1) / 2, d, h, z1 - z0, rim)
-  box(25.2, 5.3, (z0 + z1) / 2, 15.6, 0.1, z1 - z0 - 0.6, rim)
-  box(25, 5.3, cz - 1.5, 13, 1.3, 29, white)
-  box(25, 6.6, cz - 1.5, 13.2, 0.08, 29.2, rim)
-  box(cx, 6.6, cz, 10.9, 1.75, 10.9, white)
-  box(cx, 8.35, cz, 11.05, 0.08, 11.05, rim)
-  relief(
-    'nancy-drum',
-    () => {
-      const parts = [
-        turned(
-          [
-            [4.95, 0],
-            [4.95, 0.72],
-            [4.88, 0.72],
-            [4.88, 1.32],
-            [4.98, 1.32],
-            [4.98, 1.5],
-            [4.9, 1.5],
-          ],
-          72,
-          white,
-        ),
-        sheet(
-          72,
-          10,
-          (u, v) => {
-            const a = u * Math.PI * 2,
-              r = 4.92 * Math.cos((v * Math.PI) / 2)
-            return [Math.sin(a) * r, 1.5 + 0.95 * Math.sin((v * Math.PI) / 2), Math.cos(a) * r]
-          },
-          0xe7e2d6,
-        ),
-      ]
-      for (let i = 0; i < 60; i++) {
-        const a = (i * Math.PI) / 30
-        const slot = new T.BoxGeometry(0.26, 0.4, 0.06)
-          .rotateY(a)
-          .translate(Math.sin(a) * 4.87, 1.02, Math.cos(a) * 4.87)
-        const pier = new T.BoxGeometry(0.13, 0.6, 0.16)
-          .rotateY(a + Math.PI / 60)
-          .translate(Math.sin(a + Math.PI / 60) * 4.92, 1.02, Math.cos(a + Math.PI / 60) * 4.92)
-        parts.push(painted(slot, 0x535d5f), painted(pier, white))
-      }
-      return fuse(...parts)
-    },
-    cx,
-    8.4,
-    cz,
-    1,
-    1,
-    1,
-    0xffffff,
-  )
-  // Ribbed half dome over a glazed bow near the south end.
-  const dome =
-    (r: number, out: number): ((u: number, v: number) => V3) =>
-    (u, v) => {
-      const a = u * Math.PI * 2,
-        t = (v * Math.PI) / 2
-      return [
-        Math.sin(a) * (r * Math.cos(t) + out),
-        2.5 * Math.sin(t) + out,
-        Math.cos(a) * (r * Math.cos(t) + out),
-      ]
-    }
-  relief(
-    'nancy-dome',
-    () => {
-      const g = sheet(48, 12, dome(3.15, 0), 0xd9dccf)
-      g.name = 'glazed-nancy-dome'
-      return g
-    },
-    21.2,
-    5.75,
-    410.2,
-    1,
-    1,
-    1,
-    0xffffff,
-  )
-  relief(
-    'nancy-ribs',
-    () => {
-      const parts: T.BufferGeometry[] = [
-        turned(
-          [
-            [3.3, -0.6],
-            [3.3, 0],
-            [3.4, 0],
-            [3.4, 0.1],
-            [3.1, 0.1],
-          ],
-          48,
-          white,
-        ),
-      ]
-      for (let i = 0; i < 24; i++)
-        parts.push(
-          sheet(
-            1,
-            12,
-            (u, v) => dome(3.15, 0.05)((i + (u - 0.5) * (0.22 + v * 0.35)) / 24, v * 0.96),
-            0xf0ecdf,
+  group(N.x, 0, N.z, 0, () => {
+    put('crown', crown)
+    put('vault', vault)
+    put('ceiling', ceiling)
+    put('fountain', fountain, 0, N.floor)
+    // Floor of the hall with a dark ring round the fountain.
+    box(0, 0, 0, 2 * (N.front - N.back) + 0.6, N.floor, 2 * oa, 0xc8c2b4)
+    put(
+      'floor-ring',
+      () =>
+        fuse(
+          turned(
+            [
+              [4.35, 0.006],
+              [2.1, 0.006],
+            ],
+            64,
+            0x8d8b86,
           ),
-        )
-      parts.push(
-        turned(
-          [
-            [0.3, 2.45],
-            [0.3, 2.62],
-            [0, 2.7],
-          ],
-          16,
-          white,
+          turned(
+            [
+              [4.5, 0.004],
+              [4.36, 0.004],
+            ],
+            64,
+            0x54524e,
+          ),
         ),
-      )
-      return fuse(...parts)
-    },
-    21.2,
-    5.75,
-    410.2,
-    1,
-    1,
-    1,
-    0xffffff,
-  )
-  // Entrance under a carved band.
-  const mid = 389.4
-  box(x0 + 0.1, 3.3, mid, 0.7, 2.9, 8, white)
-  box(x0 + 0.1, 6.2, mid, 0.8, 0.1, 8.1, rim)
-  relief(
-    'nancy-frieze',
-    () => {
-      const f = frieze(6.6, 1.35, 8, 141)
-      return sheet(
-        150,
-        34,
-        (u, v) => {
-          const x = (u - 0.5) * 6.6,
-            y = v * 1.35
-          return [x, y, 0.13 * f(x, y)]
-        },
-        (x, y, z) => (z < 0.02 ? 0xd9d1c0 : 0xf0eadc),
-      )
-    },
-    x0 - 0.27,
-    4.1,
-    mid,
-    1,
-    1,
-    1,
-    0xffffff,
-    90,
-  )
-  for (let i = 0; i < 5; i++) {
-    const z = mid + (i - 2) * 1.88
-    box(x0 + 0.02, 0, z, 0.56, 3.3, 0.46, white)
-    for (let k = -1; k <= 1; k++) box(x0 - 0.28, 0.2, z + k * 0.14, 0.05, 2.9, 0.07, rim)
-    if (i === 4) continue
-    const q = z + 0.94
-    backedPane(x0 + 0.42, 0.1, q, 0.04, 3.1, 1.4, 0x33434a)
-    // Nancy ironwork, umbel stems rising through each leaf.
-    for (const s of [-0.68, 0, 0.68]) box(x0 + 0.36, 0.1, q + s, 0.06, 3.1, 0.05, 0x35403c)
-    for (const s of [-0.34, 0.34]) {
-      beam(x0 + 0.34, 0.2, q + s, x0 + 0.34, 2.2, q + s * 0.9, 0.025, 0.025, 0x54604f)
-      for (let k = -3; k <= 3; k++)
-        beam(
-          x0 + 0.34,
-          2.1,
-          q + s,
-          x0 + 0.34,
-          2.75 - 0.03 * k * k,
-          q + s + k * 0.085,
-          0.016,
-          0.016,
-          0x54604f,
-        )
+      0,
+      N.floor,
+    )
+    for (const bearing of [90, 270]) {
+      const s = bearing === 90 ? -1 : 1
+      group(s * N.front, 0, 0, bearing, () => {
+        put('front', front)
+        put('carving', carving)
+        put('letters', letters, 0, 0, -N.back)
+        put('frieze', nancyFrieze, 0, 0, -F.back)
+        put('frieze-frame', friezeFrame, 0, 0, -F.back)
+        for (const i of both) {
+          put('jamb', jamb, i * (oa + 0.02), 0, -N.back + (i < 0 ? -1.4 : 0), i < 0 ? 180 : 0)
+          for (const u of C.at) put('column', column, i * u, N.floor, -C.back)
+          planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
+        }
+      })
     }
-  }
-  box(x0 - 0.7, 0, mid, 1.5, 0.13, 8.2, 0xcfc8b8)
-  for (const z of [370, 376.8, 397.4, 402.2, 408]) planting('cone', 13.6, 0, z, 1.1, 2.5, 1.1)
-  for (let z = 367; z < 415; z += 1.25)
-    if (Math.abs(z - mid) > 4.6) planting('mound', 14.2, 0, z, 1.15, 0.7, 1.3, [0xe8dfc8, 0xc65a4a])
+    // Slanting sides of the ring, and the side columns.
+    for (const a of [45, 135, 225, 315]) {
+      const t = (a * Math.PI) / 180,
+        r = apothem
+      put('bars', bars, -Math.sin(t) * r, 0, Math.cos(t) * r, a)
+    }
+    for (const s of both) {
+      // Ring over the way into each wing, and the dark room beyond it.
+      group(0, 0, s * apothem, s > 0 ? 180 : 0, () => {
+        put('side-frieze', () =>
+          lifted([lift('workers', 0, F.foot, side, F.head - F.foot, 0.06, [0.28, 0.72])]),
+        )
+        put('bars', bars)
+        for (const i of both) put('column', column, (i * side) / 2, N.floor, 0)
+      })
+      box(0, 0, s * (oa + 1.2), 2 * (N.front - 3.6), F.head, 0.1, 0x3b3834)
+      for (const i of both) box(i * (N.front - 3.9), 0, s * (oa + 0.6), 0.1, F.head, 1.3, 0x3b3834)
+    }
+    // Wings north and south.
+    for (const s of both)
+      group(0, 0, 0, s > 0 ? 180 : 0, () => {
+        put('wing-roof', wingRoof)
+        const y = W.end - W.cut
+        for (const i of both) {
+          // Fronts face outwards. The north wing runs along -z.
+          const bearing = i > 0 ? 270 : 90
+          // On the west front local x runs south, so the wing lies at -x.
+          const turned = i > 0
+          const holes = turned
+            ? openings.map(([m, w, f]) => [-m, w, f] as [number, number, number])
+            : openings
+          const [a, b] = turned ? [pb, y] : [-y, -pb]
+          group(i * W.front, 0, 0, bearing, () => {
+            const key = turned ? 'east' : 'west'
+            put('wing-' + key, () => screen(a, b, holes))
+            put('glass-' + key, () => glazing(holes))
+            put('bars-' + key, () => mullions(holes))
+          })
+          const c = W.cut / 2,
+            l = (W.cut * Math.SQRT2) / 2
+          const corner: [number, number, number][] = [[0, 1.24, sill]]
+          group(i * (W.front - c), 0, -(W.end - c), i > 0 ? 225 : 135, () => {
+            put('corner', () => screen(-l, l, corner))
+            put('corner-glass', () => glazing(corner))
+            put('corner-bars', () => mullions(corner))
+          })
+        }
+        const e = W.front - W.cut
+        group(0, 0, -W.end, 180, () => {
+          put('end', () => screen(-e, e, endHoles))
+          put('end-glass', () => glazing(endHoles))
+          put('end-bars', () => mullions(endHoles))
+        })
+        box(0, 0, -(pb + W.end) / 2 + 0.3, 2 * W.front - 2.6, 4.5, W.end - pb - 2.6, 0x2c2a28)
+      })
+  })
 }

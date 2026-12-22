@@ -1,6 +1,7 @@
 // Movable period furniture. Everything here is placed from sites.ts, drawn in
 // the shared painted batches of kit.ts, and thinned with distance there.
-import { bush, cone, globe, sow } from '../gardens.ts'
+import { grow } from '../bedding.ts'
+import { bush, globe, sow } from '../gardens.ts'
 import { beam, relief } from '../kit.ts'
 import { groundHeight, maitriseArcade } from '../model.ts'
 import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
@@ -42,7 +43,8 @@ export function life() {
     const y = groundHeight(x, z)
     relief('life-crate', crate, x, y, z, size, size * 0.98, size, 0xffffff)
     const soil = y + size * 0.93
-    if (plant === 'conifer') cone(x, z, 0.52, top - soil + y, soil)
+    if (plant === 'conifer')
+      grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03)
   }
   for (const { x, z, top, width, seat: y } of standards) {
@@ -88,5 +90,6 @@ export function life() {
       k.facing - 180,
     )
   relief('life-hose', () => hosepipe(hose, groundHeight), hose[0][0], 0, hose[0][1], 1, 1, 1, 0xffffff)
-  relief('life-bench', whiteBench, 26.7, 0, -152.6, 1, 1, 1, 0xffffff, 90)
+  // On the terrace beside the porch of Belgium, A47136S.
+  relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
 }

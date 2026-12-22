@@ -57,6 +57,18 @@ const forecourt: [number, number][] = [
 // Paved island with a mast, on the west side of the north square.
 const island = { x: -8.3, z: -141.8, r: 2.5 }
 
+export const mallKerbs = [-10.7, 8.9] as const
+// Beside the Lambert gardens a stone walk moves both kerbs. Measured in
+// A47096S on the east and A46194S on the west, which mirror each other.
+function mallEdge(x: number, z: number) {
+  const ramp = (a: number, b: number) => {
+    const t = Math.min(1, Math.max(0, (z - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+  const beside = ramp(130, 156) - ramp(189, 215)
+  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+}
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -71,7 +83,11 @@ export function roadway(x: number, z: number) {
     const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
     return sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
   }
-  const avenue = box(x, z, -kerbLine, kerbLine, -60, 262)
+  // South of the quay the avenue is wider than the bridge. Its kerbs are read
+  // from the aerial of 24 May 1925, and A47970 confirms the west one.
+  const neck = box(x, z, -kerbLine, kerbLine, -60, 130)
+  const mall = mallEdge(x, z)
+  const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden and the small basin.
   const oval = box(x, z, -43.5, 42, 244.5, 289, 21)
@@ -110,28 +126,43 @@ export function roadway(x: number, z: number) {
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S), and in a
-// band at each bridgehead where the deck meets the bank.
+// Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
+// before the main gate is laid with them from kerb to kerb (A46338S, A47920).
+// No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
+// has one even surface from the bridge to the pavilions.
 export function setts(x: number, z: number) {
-  const a = Math.abs(z)
-  return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
+  return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
 }
 
-// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S),
-// and reach the ironwork north of the gate. The island is paved as well.
-// GLSL, from 0 to 1. Noise breaks up the outer edge.
+// The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
+// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+export const quaySettsGLSL = `
+float quaySetts(vec2 p){
+  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+}`
+
+// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
+// North of the river the whole square was trodden as smooth as the road, up
+// to the steps, the fences and the ironwork of the gate (A46151S, A45525,
+// A45534, A46138S). The island is paved as well.
+// GLSL, from 0 to 1. It fades over about two metres, broken by noise, because
+// loose grit is always carried over such an edge.
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
-  float x=abs(p.x),edge=.5*(noise-.5);
-  float south=step(98.,p.y)*step(x,14.5)*step(p.y,470.)*step(kerbside,3.2+edge);
-  float north=step(p.y,-165.)*step(x,24.)*step(kerbside,9.+edge);
+  float x=abs(p.x),stray=2.6*(noise-.5);
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=step(length(p-vec2(${island.x.toFixed(1)},${island.z.toFixed(1)})),${(island.r + 0.1).toFixed(1)});
   return max(max(south,north),round);
 }`
 
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
-export const slabCourt = [31.4, 44.6, 146.5, 172] as const
+export const slabCourt = [29, 52, 143, 206] as const
+
+// Flagstones between the glove pavilion and the lawn (A47096S). West, east,
+// north and south edges.
+export const flagCourt = [9.4, 29, 141, 160.4] as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,

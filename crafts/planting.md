@@ -1,0 +1,82 @@
+# Trees and planting
+
+[All expert areas](README.md) · code in `tools/plants` and `src/treeCrown.ts` · notes in `research/foliage/trees.md` · scans in [research/foliage/scans.md](../research/foliage/scans.md)
+
+## Best method
+
+- **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 24,000 solid leaves, folded and veined up close, and `treeHabit` bends every tree differently. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
+- **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
+- **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
+- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `cone`, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
+- **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
+
+## Test pieces
+
+The look to aim for: heaped tubs hanging unevenly over their rims (A47096S), ragged roof borders (A45587S), pale pelargoniums and creeper columns (A47102S), uneven hanging crowns (A45403, A45526), and mown lawn with longer grass at the kerbs.
+
+These are judged by eye. The numbers used for other crafts could not tell a good garden from a poor one.
+
+<!-- pieces -->
+
+### Garden by the Pavillon du Gant
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Garden by the Pavillon du Gant, photograph](pictures/gant-garden/photo.jpg) | ![Garden by the Pavillon du Gant, version 2](pictures/gant-garden/2.jpg) | ![Garden by the Pavillon du Gant, version 1](pictures/gant-garden/1.jpg) |
+
+- **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. Leaves and flowers at their real size, with gaps and uneven heights. The lawn and paving still differ.
+- **1, 2026-12-22.** Clumps built from leaf cards. Even, rounded clumps with leaves far too large.
+
+Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47096S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-gant-grenoble-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a517), CC0 1.0.
+
+### Lambert garden towards the bridge
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Lambert garden towards the bridge, photograph](pictures/lambert-garden/photo.jpg) | ![Lambert garden towards the bridge, version 2](pictures/lambert-garden/2.jpg) | ![Lambert garden towards the bridge, version 1](pictures/lambert-garden/1.jpg) |
+
+- **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. The stand, its pelargoniums and the loose beds are in. The hollyhocks still differ from the plate.
+- **1, 2026-12-22.** Clumps built from leaf cards. The stepped flower stand is missing, and the beds are tidy cushions.
+
+Photograph: Roger Dumas, Musée départemental Albert-Kahn, [A45593S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-lambert-sur-la-terrasse-de-la-gare-et-pavillon-du-gant-vue-vers-le-pont-alexandre-iii/617a7a42cf8b8968b337a3bc), CC BY-SA 4.0.
+
+### Chestnuts beside Poland
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Chestnuts beside Poland, photograph](pictures/chestnuts/photo.jpg) | ![Chestnuts beside Poland, version 2](pictures/chestnuts/2.jpg) | ![Chestnuts beside Poland, version 1](pictures/chestnuts/1.jpg) |
+
+- **2, 2026-12-22.** 14,000 solid leaves on limbs that compete for light. As dark and heavy as in the plate, with sky and limbs showing between real leaves. Only four shapes repeat, and leaves seen from right below have no veins.
+- **1, 2026-12-22.** Photographed twig cards on grown trees. Too light and too yellow, like a soft wall of leaves.
+
+Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45677](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-pologne-sur-le-cours-la-reine-facade-principale/617a7a42cf8b8968b337a4bd), CC0 1.0.
+
+<!-- /pieces -->
+
+## What Simon said
+
+- 21 December 2026: “the foliage, bushes, trees etc are very important for the look. they are irregular and messier which is important for the look, ie sometimes it hangs over an edge in a nice irregular way”. “it should look lush and summer-y”.
+- 22 December 2026: “the trees still look super fake. needs a fundamental improvement”.
+- 22 December 2026, on version 1 of the garden by the Pavillon du Gant: “this one makes it especially clear how the current foliage is lacking. see the somewhat chaotic but beautiful arrangement of the different greenery”. On the Lambert garden: “it's missing the tiered garden thing on the right hand side”.
+- 22 December 2026: “we need to be absolutely state of the art”.
+
+- 22 December 2026, on version 2 of the Gant garden: “It's definitely better.” “The grass looks completely flat. It needs some texture. I think that will be pretty important.” On the Lambert garden: “that's looking way better”.
+- 22 December 2026, on the trees live in release 8, before version 2 of the chestnuts: “the trees need to be a bit better”. By the wine towers, the foliage “doesn't look very realistic”. The tree shadows on the wall are “really nice”, but “too sharp”.
+
+Simon has not seen version 2 of the chestnuts yet.
+
+## Tried and dropped
+
+| Tried | Why it was dropped |
+|---|---|
+| Coloured polyhedra for flower beds | Read as toys |
+| Photographed twig cards on grown trees | Leaves two to three times too large, sparse round crowns, insides too light and yellow |
+| Boughs of a detailed tree photographed from 16 sides and relit | Full and heavy from afar, but smears into moss within about 15 m. Its large cutouts also overlap many times |
+| Fewer than about 10,000 leaves on a tree | Limbs and sky show through as they never do in the plates |
+| Storing the leaves of each tree shape separately | 39 MB. Sharing one modelled spray took 13 MB and looked the same |
+
+## Next
+
+- Grass with texture and depth. It came up first in the Gant garden.
+- Plants on and around the wine towers.
+- Hollyhocks and lawns in the Lambert garden.

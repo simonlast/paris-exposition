@@ -323,6 +323,10 @@ if(kind!=PLAIN){
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
       scale=.62;relief=1.9;finishRough=.93;
+    }else if(skin==COAT){
+      scale=.9;relief=.7;tint=.35;finishRough=.93;
+      // A lime coat returns more light than the staff around it.
+      diffuseColor.rgb*=1.03;
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -416,8 +420,10 @@ if(kind!=PLAIN){
     vec2 wideUV=uv*.13+vPart.w*.37;
     float cloud=2.*textureGrad(wear,wideUV,dx*.13,dy*.13).g-1.;
     // A45494 and A45579S show new white walls almost uniform. Mottle on them
-    // reads as veined marble, so keep a third of it.
-    if(skin==PLASTER) cloud*=mix(1.,.33,whiteness);
+    // reads as veined marble. On the wine towers of A45489 and A45415 even a
+    // third of it looked like stained concrete, so keep a sixth.
+    if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
+     if(skin==COAT) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.

@@ -61,7 +61,7 @@ function fixture(size) {
   assert.match(shader.fragmentShader, /shadowFocus\.z\*length\(uv-shadowFocus\.xy\)/)
   assert.match(shader.fragmentShader, /farWeight\(vDirectionalShadowCoord\[ i \]\.xy\)/)
   const focus = shader.uniforms.shadowFocus.value
-  const direction = sunAt(169, 17.5, 48.863646, 2.313536, 4)
+  const direction = sunAt(169, 17, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
   function draw(v, photo = false) {
     const refresh = update(v, photo ? v : undefined)
@@ -106,20 +106,30 @@ for (const size of [1024, 2048])
     },
   )
 
-test('Flight covers the bridge and archive crops retain the detailed DELZA map', () => {
+test('A flight uses the fixed site map and archive crops retain the detailed DELZA map', () => {
   const { draw, sun, focus } = fixture(2048)
   const view = { x: 70, z: 94, y: 29, yaw: -37, pitch: -11 }
   assert.ok(draw(view))
-  const bridge = new T.Vector3(0, 0, 0).applyMatrix4(sun.shadow.matrix)
-  assert.ok(Math.hypot(bridge.x - focus.x, bridge.y - focus.y) * focus.z < 0.29)
+  // The crisp circle has closed, and crossing the site redraws nothing.
+  assert.ok(48 / focus.z < 0.1)
   assert.equal(draw({ ...view, yaw: 120 }), false)
+  assert.equal(draw({ ...view, x: -300, z: 400, y: 300 }), false)
+  // It opens evenly on the way down.
+  let last = 0
+  for (let y = 26; y >= 6; y -= 0.5) {
+    draw({ ...view, y })
+    const radius = 48 / focus.z
+    assert.ok(radius >= last && radius - last < 2, 'shadow radius at ' + y)
+    last = radius
+  }
+  assert.equal(last, 48)
   const photo = matches.find((m) => m.id === 'A45530')
   assert.ok(draw(photo, true))
   assert.equal(focus.z, 0)
   assert.equal(sun.shadow.camera.right, 22)
   assert.equal(sun.shadow.normalBias, 0.004)
   assert.equal(draw(photo, true), false)
-  assert.ok(draw(photo, false))
+  assert.ok(draw({ ...photo, y: 1.62 }, false))
   assert.equal(focus.z, 1)
 })
 

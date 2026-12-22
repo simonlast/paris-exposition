@@ -2,6 +2,10 @@
 
 [Atlas](README.md) · [A47152S, 5 October](../../public/photos/full/A47152S.jpg) · [A45587S, 22 June](../../public/photos/full/A45587S.jpg) · [A47096S, 24 September](../../public/photos/full/A47096S.jpg)
 
+## Position, December 2026
+
+Pomone, its terrace and its shopping gallery moved 1.2 m east and 6.5 m south of the plan. Its centre is at (41.28, 117.42). Several ground photographs solved together with the Lambert garden gave (41.6, 117.5), and the aerial photograph of 24 May 1925 reads (41.4, 117.2). The cameras of A45587S and A47152S moved by the same amount. Coordinates in the older sections below are from before the move.
+
 ## Evidence
 
 In [A47152S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a5d0), rectify corners (940,741), (1503,709), (1498,1190), (940,1197) to a 534 × 435 chart. Thin angular lines bound sprays of tapered bright lozenges alternating with overlapping scales. Each scale has a small pale three-point centre and a fringe of tightly spaced, individually tapered slivers along one edge. The dark central field x215–298 y84–187 carries fine polygons but no bright fringe. The garden frieze in [A45587S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-au-bon-marche-pavillon-pomone/617a7a42cf8b8968b337a3b6) x2040–2495 y895–1120 instead joins interlocking turns on a horizontal band. Do not transplant it onto the front.

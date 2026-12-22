@@ -8,8 +8,8 @@ export const inset = 2.2
 export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
 // Post line, and the first post of the northern tower's gallery on each side.
 export const line = {
-  west: { post: -39.96, start: 306.5, wall: -44.86, body: -61.8 },
-  east: { post: 39.14, start: 307.5, wall: 44.04, body: 60.98 },
+  west: { post: -39.96, start: 306.5, wall: -43.8, body: -61.8 },
+  east: { post: 39.14, start: 307.5, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
@@ -30,7 +30,6 @@ for (const [end, z] of [
     ['E', tower.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
-
 const shaft = 5.9
 export const solids: Record<string, Solid[]> = {
   '6W': [
@@ -72,11 +71,15 @@ for (const [key, side, x] of [
       list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
     if (key === '8NW' && r.from === 3) {
       // Enclosure, planter and the two totems of the sculpture court.
-      list.push({ x: -57.63 - x, z: 338.3 - z, w: 7.95, d: 8.2 })
+      list.push({ x: -58.4 - x, z: 338.3 - z, w: 6.4, d: 8.2 })
       // East side of the gate, and the Dutch gable where it crosses the porch.
-      list.push({ x: -48.15 - x, z: 336.6 - z, w: 3.5, d: 4.8 })
-      list.push({ x: -44.05 - x, z: 325.76 - z, w: 1.7, d: 0.4 })
-      for (const t of [341.5, 332]) list.push({ x: -61.8 - x, z: t - z, r: 0.3 })
+      list.push({ x: -48.2 - x, z: 338.6 - z, w: 5.4, d: 4.8 })
+      list.push({ x: -44.05 - x, z: 328.7 - z, w: 1.7, d: 0.4 })
+      for (const [a, b] of [
+        [-61.8, 341.5],
+        [-60.6, 330.6],
+      ])
+        list.push({ x: a - x, z: b - z, r: 0.3 })
     }
     // Hedge and rail closing the back of each court.
     else {

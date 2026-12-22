@@ -18,6 +18,12 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 }
 
 export const seats: Seat[] = [
+  // A45626S. Along the shrubs before the Halte-relais.
+  [-151.2, -150.16, 252],
+  [-150.6, -149.75, 262],
+  [-150.1, -149.0, 240],
+  [-149.6, -148.5, 256],
+  [-149.1, -147.8, 248],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
   [12.04, 149.7, 196],
@@ -34,8 +40,8 @@ export const seats: Seat[] = [
   [33.98, 147.9, 150],
   // A47967S. Three on the edge of the footway beyond the porch.
   ...row([10.95, 148.8], [11.1, 150.1], 3, 262),
-  // A45593S. The June row along the kerb of the lawn, backs to the garden.
-  ...row([8.95, 158.2], [9.08, 162.7], 6, 262),
+  // A45593S has a June row along the kerb of the lawn. A47096S, from
+  // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
   [-11.3, 157.3, 20],
   [-11.95, 157.0, 352],
@@ -45,19 +51,18 @@ export const seats: Seat[] = [
   [-16.4, 156.5, 262],
   [-17.0, 156.2, 85],
   ...row([-10.15, 163.4], [-10.05, 166.4], 5, 96),
-  // A45570 and A45568S. The group off the corner of the archer's lawn. That
-  // camera is not fitted, so the group is placed from the lawn's corner.
-  [32.2, 148.75, 100],
-  [32.95, 149.1, 82],
-  [33.75, 148.95, 285],
-  [34.35, 148.45, 262],
-  [33.5, 147.95, 188],
-  // A45499S. Two against the plinth of the northern bow.
-  [35.98, 150.35, 268],
-  [35.72, 151.0, 236],
+  // A45570 and A45568S. The group off the corner of the archer's lawn.
+  [36.4, 165.25, 100],
+  [37.15, 165.6, 82],
+  [37.95, 165.45, 285],
+  [38.55, 164.95, 262],
+  [37.7, 164.45, 188],
+  // A45499S. Two before the low block of the southern pylon.
+  [38.55, 189.9, 268],
+  [38.35, 190.6, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([49.55, 150.6], [49.55, 156.4], 7, 90),
-  ...row([49.6, 164.6], [49.6, 167.1], 4, 90),
+  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
+  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
   // A45572S. On the turf beside the figure.
   [36.12, 202.72, 148],
   [35.6, 202.95, 156],
@@ -80,8 +85,8 @@ export const seats: Seat[] = [
   [-24.72, -136.52, 92],
   [-24.83, -137.27, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
-  [24.4, -124.6, 236],
-  [24.95, -124.0, 230],
+  [23.5, -118.9, 236],
+  [24.05, -118.3, 230],
   [23.22, -121.2, 228],
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
@@ -130,6 +135,13 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
   x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
   z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
+// Cnum plate II-51. Two files of tables under the balcony of the
+// Halte-relais, from the stair to the far end, set out by floor rays.
+for (let i = 0; i < 13; i++) {
+  const u = 7 + (i % 7) * 1.75 + (i > 6 ? 0.8 : 0) + 0.2 * Math.sin(i * 4.3),
+    v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
+}
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,

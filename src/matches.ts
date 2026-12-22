@@ -1,5 +1,5 @@
 import { survey } from './survey.ts'
-import { flightFloor, walkingEye, type View } from './model.ts'
+import { airspace, flightFloor, walkingEye, type View } from './model.ts'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
 // A tripod may be lower than walking height. Keep both on the same ground point.
@@ -7,6 +7,8 @@ export type Match = View & {
   stop: number
   scope?: string
   flight?: boolean
+  // False keeps the photograph out of the scene. It still opens from the archive.
+  orb?: false
   ref?: string
   id: string
   name: string
@@ -126,8 +128,8 @@ export const matches: Match[] = [
   {
     id: 'A47152S',
     name: 'Pomone · front',
-    x: 12.6211,
-    z: 91.7259,
+    x: 13.8211,
+    z: 98.2259,
     y: 1.72,
     yaw: 123.5415,
     pitch: -0.12858,
@@ -142,8 +144,8 @@ export const matches: Match[] = [
     id: 'A45587S',
     ev: 1,
     name: 'Pomone · garden',
-    x: 35.5898,
-    z: 143.3068,
+    x: 36.7898,
+    z: 149.8068,
     y: 1.72,
     yaw: 18.8583,
     pitch: -0.09692,
@@ -203,7 +205,16 @@ export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id
 // Free-flight clearance can differ from the original lens height at
 // the low quay. The orb and the accessible departure share a station.
 export function departureHeight(m: Match) {
-  return m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : walkingEye
+  return m.flight ? Math.max(Math.min(m.eye, airspace.top - 1), flightFloor(m.x, m.z)) : walkingEye
+}
+// Stepping into the scene from a photograph: exactly where its camera stood,
+// with a lens that shows all of the plate on a screen of the given shape.
+export function departure(m: Match, aspect: number) {
+  const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
+  return {
+    view: { x: m.x, z: m.z, y: m.eye, ...walkingAxis(m) } as View,
+    fov: (Math.atan(half) * 360) / Math.PI,
+  }
 }
 
 // Centre ray of the shifted plate in the unrolled walking camera.

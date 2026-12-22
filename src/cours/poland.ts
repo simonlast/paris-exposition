@@ -1,7 +1,8 @@
-import { Vector3 } from 'three'
 import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
-import { Form, letters, type XYZ } from './form.ts'
+import { group } from '../kit.ts'
+import { painting } from '../paintings.ts'
+import { Form, type XYZ } from './form.ts'
 
 // République polonaise, Józef Czajkowski. Fitted jointly to A45677 (avenue
 // front), A45411S (rear gate) and A45678S (court). x runs right across the
@@ -20,7 +21,7 @@ const plaster = 0xf0eadf,
   shade = 0xd9d1c3,
   bronze = 0x6d6148,
   gilt = 0xb48c45,
-  leaded = 0x68777a,
+  leaded = 0x7f827d,
   iron = 0x1d2120
 const floor = 0.34,
   head = 4.05,
@@ -119,15 +120,16 @@ function casement(f: Form, x: number, y: number, w: number, h: number, z: number
   const iw = w - 2 * frame,
     ih = h - 0.3
   for (let i = 1; i < panes; i++) f.box(x, y + 0.17 + (ih * i) / panes - 0.016, z, iw, 0.032, 0.07)
-  f.use('glass', 0x56605d)
-  f.quad(
-    [x - iw / 2, y + 0.17, z],
-    [x + iw / 2, y + 0.17, z],
-    [x + iw / 2, y + 0.17 + ih, z],
-    [x - iw / 2, y + 0.17 + ih, z],
-  )
+  // Each light is its own sheet, a shade apart from the next.
+  for (let i = 0; i < panes; i++)
+    for (const s of [-1, 1]) {
+      const [y0, y1] = [i, i + 1].map((k) => y + 0.17 + (ih * k) / panes)
+      const [x0, x1] = s < 0 ? [x - iw / 2, x] : [x, x + iw / 2]
+      f.use('glass', 0x6b7573, f.vary(0.05))
+      f.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])
+    }
   // Sheer blinds with two broad bands of pale chevrons at the foot.
-  f.use('glass', 0x4c5557)
+  f.use('glass', 0x7c8583)
   for (const s of [-1, 1]) f.box(x + (s * iw) / 4, y + 0.17, z + 0.002, iw * 0.46, ih, 0.002)
   f.use('plaster', 0xb9beb8)
   for (const base of [0.22, 0.34, 0.6])
@@ -239,23 +241,50 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
   hall(f)
 }
 
+// Zofia Stryjeńska's The Twelve Months, copied by tools/polish_hall.py. Six of
+// the eight walls carry two months each. Nothing legible of September and
+// October is known, so that wall has its frieze and flowers round plain blue.
+const months: Record<number, string> = {
+  1: 'may',
+  2: 'march',
+  3: 'january',
+  5: 'november',
+  6: 'september',
+  7: 'july',
+}
+export function hallPaintings() {
+  const w = 3.8,
+    h = (w * 3.42) / 3.88
+  const outline: [number, number][] = [
+    [-w / 2, 0],
+    [w / 2, 0],
+    [w / 2, h],
+    [-w / 2, h],
+  ]
+  for (const [k, name] of Object.entries(months))
+    group(0, 0, poland.tower, -Number(k) * 45, () =>
+      group(0, 0, wall - 0.03, 180, () =>
+        painting('polish-' + name, outline, 0, beam + 0.12 - h, 0, { tone: 0x5b4c33 }),
+      ),
+    )
+}
+
 // The salon d'honneur below the lantern, from A45684S, A45685S and A73293:
 // black faceted columns under the corners of the tower, an aisle with a grey
 // ceiling on black beams, dark panelling and a floor of large triangles.
-// Zofia Stryjeńska's painted panels above the dado are not copied yet.
+// The ceiling height follows from the painted walls, which keep their own
+// proportions. See hallPaintings().
+const wall = 4.86,
+  beam = 4.9
 function hall(f: Form) {
   const black = 0x24262a,
-    wall = 4.86,
-    beam = 4.42,
     tan = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++) {
     f.at(0, 0, poland.tower, k * 45, () => {
       const half = wall * tan,
         inner = kerb * tan,
         open = k % 4 === 0
-      // Kerb seen from below, then the stepped beam between two columns.
-      f.use('plaster', shade)
-      f.box(0, beam + 0.34, kerb - 0.3, 2 * inner - 0.09, 5.2 - beam - 0.34, 0.2)
+      // The stepped beam between two columns.
       f.use('wood', black)
       f.box(0, beam, kerb - 0.31, 2 * inner - 0.1, 0.2, 0.26, 0.006)
       f.box(0, beam + 0.2, kerb - 0.32, 2 * inner - 0.1, 0.14, 0.34, 0.006)
@@ -278,6 +307,8 @@ function hall(f: Form) {
         f.box(x, floor + 1.32, wall, side, beam + 0.12 - floor - 1.32, 0.04)
         f.use('wood', black)
       }
+      if (!open) f.at(0, floor, wall - 0.03, 180, () => bench(f))
+      f.use('wood', black)
       if (open) f.box(0, 3.3, wall, 2.4, beam + 0.12 - 3.3, 0.05)
       f.bar([half, beam + 0.05, wall], [inner, beam + 0.05, kerb - 0.2], 0.16, 0.14)
       f.box(half - 0.05, floor, wall - 0.05, 0.14, beam - floor, 0.14)
@@ -335,17 +366,18 @@ function tower(f: Form) {
           [post(0, t.foot), post(0, t.eave)],
           [post(1, t.foot), post(1, t.eave)],
         ]
-        const cell = 0.42
+        // Lozenges about 22 by 40 cm, counted on A45411S.
+        const cell = 0.225
         const pane = (p: XYZ, q: XYZ, r: XYZ, tone: number) => {
           f.use('lattice', tone)
           const u = (s: XYZ) => Math.hypot(s[0] - ends[0][0][0], s[2] - ends[0][0][2]) / cell
-          const uv = [p, q, r].flatMap((s) => [u(s), s[1] / (cell * 1.75)])
+          const uv = [p, q, r].flatMap((s) => [u(s), s[1] / (cell * 1.8)])
           f.tri(p, q, r, undefined, uv)
         }
-        pane(ends[0][0], v, ends[0][1], 0x77857f)
-        pane(ends[1][0], ends[1][1], v, 0x77857f)
-        pane(ends[0][0], ends[1][0], v, 0xc4cdc6)
-        if (i) pane(ends[0][0], foot, ends[1][0], 0xc4cdc6)
+        pane(ends[0][0], v, ends[0][1], 0x555c5a)
+        pane(ends[1][0], ends[1][1], v, 0x555c5a)
+        pane(ends[0][0], ends[1][0], v, 0xaab3ab)
+        if (i) pane(ends[0][0], foot, ends[1][0], 0xaab3ab)
         // Main bars, then a second pair crossing the broad lower diamond.
         f.use('metal', iron)
         const w = 0.062 - 0.012 * i
@@ -359,10 +391,17 @@ function tower(f: Form) {
           p[1] + (q[1] - p[1]) * s,
           p[2] + (q[2] - p[2]) * s,
         ]
-        for (const s of [0.34, 0.67]) {
-          f.bar(mix(ends[0][0], ends[1][0], s), mix(ends[1][0], v, s), w * 0.6)
-          f.bar(mix(ends[1][0], ends[0][0], s), mix(ends[0][0], v, s), w * 0.6)
+        // Bars parallel to both sides of a facet, from points along its base.
+        const ribs = (p: XYZ, q: XYZ, tip: XYZ, thick: number) => {
+          for (const s of [0.333, 0.667]) {
+            f.bar(mix(p, q, s), mix(tip, q, s), thick)
+            f.bar(mix(q, p, s), mix(tip, p, s), thick)
+          }
         }
+        ribs(ends[0][0], ends[1][0], v, w * 0.55)
+        if (i) ribs(ends[0][0], ends[1][0], foot, w * 0.55)
+        ribs(ends[0][0], ends[0][1], v, w * 0.45)
+        ribs(ends[1][0], ends[1][1], v, w * 0.45)
         f.use('metal', 0x59615c)
         f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6)
         // Zinc fall from each valley to the storey above.
@@ -391,6 +430,81 @@ function tower(f: Form) {
   })
 }
 
+// Ways into the hall from both doors. Their length follows from the plan. No
+// photograph shows their walls, so they stay plain.
+function passages(f: Form) {
+  const near = poland.tower + wall,
+    far = poland.tower - wall
+  const lined = (x: number, from: number, to: number, height: number) => {
+    const z = (from + to) / 2,
+      d = from - to
+    for (const s of [-1, 1]) {
+      f.use('plaster', shade)
+      f.box(s * (x + 0.06), floor, z, 0.12, height - floor, d)
+      f.use('wood', 0x24262a)
+      f.box(s * (x - 0.01), floor, z, 0.04, 1.2, d)
+      f.box(s * (x - 0.02), floor + 1.2, z, 0.07, 0.08, d, 0.01)
+    }
+    f.use('plaster', shade)
+    f.box(0, height, z, 2 * x + 0.2, 0.08, d)
+    f.use('stone', 0x75706a)
+    f.box(0, floor - 0.02, z, 2 * x, 0.03, d)
+  }
+  f.use('stone', 0x75706a)
+  f.box(0, floor - 0.02, -0.42, 1.7, 0.03, 0.9)
+  lined(1.64, -0.84, near, head)
+  lined(1.14, far, poland.court - 0.1, 3.3)
+}
+// Oak bench of the hall, from A73293 and A45685S. Four waisted posts carry a
+// back of three arches.
+function bench(f: Form) {
+  const oak = 0xb39a72
+  const posts = [-1.07, -0.36, 0.36, 1.07]
+  f.use('wood', oak)
+  f.box(0, 0.4, 0.34, 3.06, 0.075, 0.6, 0.008)
+  f.box(0, 0.25, 0.62, 2.9, 0.15, 0.045, 0.006)
+  for (const x of [-1.4, -0.47, 0.47, 1.4])
+    for (const z of [0.56, 0.12]) {
+      f.box(x, 0, z, 0.15, 0.16, 0.15, 0.03)
+      f.box(x, 0.16, z, 0.11, 0.25, 0.11, 0.01)
+    }
+  for (const x of posts)
+    for (let i = 0; i < 5; i++) {
+      const [y, h] = [0.475 + i * 0.17, 0.17],
+        [a, b] = i % 2 ? [0.075, 0.05] : [0.05, 0.075]
+      f.slab(
+        [
+          [x - a, y],
+          [x + a, y],
+          [x + b, y + h],
+          [x - b, y + h],
+        ],
+        0.03,
+        0.09,
+      )
+    }
+  for (const x of [-0.715, 0, 0.715]) {
+    const arch: number[][] = [
+      [x - 0.31, 0.475],
+      [x - 0.31, 1.2],
+      [x + 0.31, 1.2],
+      [x + 0.31, 0.475],
+      [x + 0.22, 0.475],
+    ]
+    for (let i = 0; i <= 10; i++) {
+      const a = (i * Math.PI) / 10
+      arch.push([x + 0.22 * Math.cos(a), 0.78 + 0.27 * Math.sin(a)])
+    }
+    arch.push([x - 0.22, 0.475])
+    f.slab(arch.reverse(), 0.06, 0.035)
+  }
+  for (const s of [-1, 1]) {
+    f.box(s * 1.47, 0.475, 0.56, 0.09, 0.24, 0.09, 0.012)
+    f.box(s * 1.47, 0.7, 0.34, 0.11, 0.05, 0.62, 0.012)
+    f.box(s * 1.29, 0.475, 0.075, 0.44, 0.27, 0.035)
+  }
+}
+
 function front(f: Form) {
   const { front: b, half } = poland
   // Pavilion shell. The wings stand 84 cm behind the lettered block.
@@ -399,8 +513,13 @@ function front(f: Form) {
   const deep = 4.4
   for (const s of [-1, 1])
     f.box(s * (half - 0.15), 0, -0.84 - deep - (long - deep) / 2, 0.3, 5.12, long - deep, 0.02)
-  f.box(0, 0, -0.84 - deep - 0.15, 2 * half, 5.12, 0.3)
-  f.box(0, 0, poland.court + 0.15, 2 * half, 5.12, 0.3)
+  // Both cross walls open onto the hall, on the axis of the two doors.
+  const pierced = (z: number, gap: number, height: number) => {
+    for (const s of [-1, 1]) f.box((s * (half + gap)) / 2, 0, z, half - gap, 5.12, 0.3)
+    f.box(0, height, z, 2 * gap, 5.12 - height, 0.3)
+  }
+  pierced(-0.84 - deep - 0.15, 1.7, head)
+  pierced(poland.court + 0.15, 0.87, 3.19)
   for (const s of [-1, 1])
     f.box((s * (half + 1.7)) / 2, 0, -0.84 - deep / 2, half - 1.7, 5.12, deep, 0.02)
   f.box(0, head, -0.84 - deep / 2, 3.42, 5.12 - head, deep)
@@ -439,18 +558,7 @@ function front(f: Form) {
     f.use('metal', bronze)
     f.bar([s * 0.83, floor + 1.35, -0.02], [s * 0.93, floor + 1.35, -0.02], 0.02)
   }
-  // Shaded hall, drawn far enough back to show real parallax at the door.
-  f.use('plaster', 0x3a3630)
-  f.quad([-1.6, floor, -5], [1.6, floor, -5], [1.6, head, -5], [-1.6, head, -5])
-  f.quad([-0.76, floor, -0.1], [-1.6, floor, -5], [-1.6, head, -5], [-0.76, head, -0.1])
-  f.quad([1.6, floor, -5], [0.76, floor, -0.1], [0.76, head, -0.1], [1.6, head, -5])
-  f.use('stone', 0x75706a)
-  f.quad(
-    [-0.76, floor + 0.01, 0],
-    [0.76, floor + 0.01, 0],
-    [1.6, floor + 0.01, -5],
-    [-1.6, floor + 0.01, -5],
-  )
+  passages(f)
   f.use('glass', 0x8d958f)
   f.box(0, head - 0.55, -0.12, 1.5, 0.48, 0.02)
   f.use('plaster', bright)
@@ -462,9 +570,6 @@ function front(f: Form) {
   f.box(0, head + 1.03, -0.42, 2 * b + 0.05, top - head - 1.03, 0.88, 0.016)
   f.use('plaster', 0x918877)
   f.box(0, head + 1.005, -0.42, 2 * b - 0.03, 0.03, 0.8)
-  f.use('metal', 0x39352c)
-  letters(f, 'REPVBLIQVE', 0.02, 4.63, 0.004, 5.22, 0.27, 0.036, 0.014)
-  letters(f, 'POLONAISE', 0.02, 4.27, 0.004, 5.22, 0.27, 0.036, 0.014)
   f.use('plaster', bright)
   f.box(0, top, -0.42, 2 * b - 0.2, 0.05, 0.7)
   for (const [i, n] of [13, 10, 7, 4, 1].entries())
@@ -476,7 +581,8 @@ function court(f: Form) {
   f.at(0, 0, poland.court, 180, () => {
     f.at(0.05, 0, 0, 0, () => {
       f.use('plaster', bright)
-      f.box(0, 0, 0.1, 3.26, 5.0, 0.2, 0.015)
+      for (const s of [-1, 1]) f.box(s * 1.2525, 0, 0.1, 0.755, 5.0, 0.2, 0.015)
+      f.box(0, 3.19, 0.1, 1.75, 1.81, 0.2)
       f.box(0, 5.0, 0.06, 3.36, 0.2, 0.36, 0.015)
       f.use('stone', shade)
       f.box(0, 0, 0.4, 3.7, 0.16, 0.9, 0.012)
@@ -485,10 +591,9 @@ function court(f: Form) {
       for (const s of [-1, 1]) f.box(s * 0.99, floor, 0.24, 0.24, 2.98, 0.12, 0.01)
       f.box(0, 3.18, 0.24, 2.22, 0.2, 0.12, 0.01)
       f.box(0, 3.4, 0.21, 2.3, 0.12, 0.06, 0.01)
-      f.use('glass', 0x171614)
-      f.box(0, floor, 0.2, 1.75, 2.85, 0.012)
+      // The door stands open, as in the photograph taken from the hall.
       f.use('metal', 0xa3937a)
-      for (const y of [0.55, 1.6, 2.7]) f.box(-0.84, y, 0.212, 0.06, 0.2, 0.03)
+      for (const y of [0.55, 1.6, 2.7]) f.box(-0.86, y, 0.212, 0.06, 0.2, 0.03)
       // The low eagle panel. Broad wings in small pyramidal facets.
       // Crowned heads curl outwards above wings of overlapping feathers.
       f.use('plaster', 0xe9ddbf)
@@ -618,13 +723,13 @@ function court(f: Form) {
       depth: 0.02,
     })
   })
-  // Clipped bays in tubs either side of the door.
+  // Tubs of the laurels planted in polandGarden.ts.
   for (const [x, z] of [
     [-2.25, poland.court - 0.75],
     [2.6, poland.court - 0.75],
     [-3.7, poland.gate + 1.6],
   ])
-    shrub(f, x, z, 0.42, 1.05)
+    tub(f, x, z)
   f.use('stone', 0xb8ae9c)
   f.box(0, 0.005, (poland.court + poland.gate) / 2, 7, 0.02, poland.court - poland.gate)
 }
@@ -688,9 +793,6 @@ function gate(f: Form) {
       f.tri(tip(a, 0.2, 0), tip(a - spread, reach, 0), tip(a, reach * 0.98, 0.075))
       f.tri(tip(a, 0.2, 0), tip(a, reach * 0.98, 0.075), tip(a + spread, reach, 0))
     }
-    f.use('metal', gilt)
-    letters(f, 'REPVBLIQVE', c, 4.62, 0.156, 3.4, 0.27, 0.036, 0.014)
-    letters(f, 'POLONAISE', c, 4.16, 0.156, 3.4, 0.27, 0.036, 0.014)
     f.use('stone', 0xe0d9cb)
     for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.62 - i * 0.32, 5.6, base / 3, 1.7, 0.012)
     // Two lower steps down to the gravel of the court.
@@ -701,11 +803,8 @@ function gate(f: Form) {
       f.use('stone', bright)
       f.box(x, 0, 0.95, 0.95, 0.5, 1.5, 0.015)
       f.box(x, 0.5, 0.95, 1.02, 0.1, 1.57, 0.015)
-      for (let i = 0; i < 900; i++) {
-        const px = x + (f.random() - 0.5) * 0.98,
-          pz = 0.95 + (f.random() - 0.5) * 1.5
-        flower(f, [px, 0.58 + f.random() * 0.3, pz], i % 4 === 0)
-      }
+      f.use('wood', 0x3a2f20)
+      f.box(x, 0.56, 0.95, 0.86, 0.045, 1.4)
     }
     // Wrought leaves. The left half is closed, the right stands open.
     const leaf = () => {
@@ -747,19 +846,8 @@ function gate(f: Form) {
     f.at(c + 1, base, 0.05, 105, leaf)
   })
 }
-export function flower(f: Form, p: XYZ, bloom: boolean) {
-  up.y = 1
-  f.leaf(
-    p,
-    up,
-    bloom ? 0.05 : 0.08,
-    bloom ? [0xc03524, 0xd6492f, 0xb02a26] : [0x4f6b32, 0x3e5a2b, 0x64803d],
-  )
-}
-const up = new Vector3(0, 1, 0)
-
-// A leafy bay in a wooden tub.
-export function shrub(f: Form, x: number, z: number, r: number, y: number) {
+// Tapered wooden tub with two iron hoops.
+function tub(f: Form, x: number, z: number) {
   f.use('wood', 0x5b4a39)
   f.lathe(
     x,
@@ -767,24 +855,150 @@ export function shrub(f: Form, x: number, z: number, r: number, y: number) {
     [
       [0, 0.2],
       [0.5, 0.27],
-      [0.5, 0],
+      [0.5, 0.235],
+      [0.46, 0],
     ],
-    12,
+    14,
   )
-  for (let i = 0; i < 620; i++) {
-    const a = f.random() * 2 * Math.PI,
-      c = 2 * f.random() - 1,
-      d = r * (0.55 + 0.5 * f.random()),
-      q = Math.sqrt(1 - c * c)
-    const out = new Vector3(q * Math.cos(a), c, q * Math.sin(a))
-    f.leaf([x + d * out.x, y + d * out.y, z + d * out.z], out, 0.13, [0x46632f, 0x5a7a3a, 0x35502a])
-  }
+  f.use('metal', iron)
+  for (const [y, r] of [
+    [0.1, 0.218],
+    [0.38, 0.258],
+  ])
+    f.lathe(
+      x,
+      z,
+      [
+        [y, r - 0.004],
+        [y, r + 0.004],
+        [y + 0.03, r + 0.008],
+        [y + 0.03, r],
+      ],
+      14,
+    )
 }
+
+// Red-brown mast before the garden gate, on the right of A45411S. The foot is
+// grey granite: an octagonal step, a hollow drum, an overhanging slab and a
+// fluted shoe. A long red-brown flag hangs furled against it. The picture cuts
+// the mast at 9.9 m, so its height above that is a guess.
+export const mast = { x: -5.26, z: -42.36, height: 13.6, step: 1.7 }
+function flagMast(f: Form) {
+  const granite = 0x85827b
+  f.at(mast.x, 0, mast.z, 0, () => {
+    // Profile as [height, radius]. Alternate corners stand in to make flutes.
+    const turned = (profile: number[][], sides: number, bite = 0, phase = 0.5) => {
+      const at = ([y, r]: number[], i: number): XYZ => {
+        const a = ((i + phase) * 2 * Math.PI) / sides,
+          R = bite && i % 2 ? r * (1 - bite) : r
+        return [R * Math.sin(a), y, R * Math.cos(a)]
+      }
+      for (let k = 1; k < profile.length; k++)
+        for (let i = 0; i < sides; i++)
+          f.quad(
+            at(profile[k - 1], i),
+            at(profile[k - 1], i + 1),
+            at(profile[k], i + 1),
+            at(profile[k], i),
+          )
+    }
+    f.use('stone', granite)
+    turned(
+      [
+        [0, mast.step],
+        [0.17, mast.step - 0.02],
+        [0.2, mast.step - 0.06],
+        [0.21, 0.8],
+      ],
+      8,
+    )
+    f.use('stone', granite, 0.94)
+    turned(
+      [
+        [0.2, 0.96],
+        [0.3, 0.82],
+        [0.42, 0.8],
+        [0.52, 0.9],
+        [0.54, 1.09],
+        [0.68, 1.1],
+        [0.71, 1.06],
+        [0.72, 0.4],
+      ],
+      8,
+    )
+    f.use('stone', granite, 1.04)
+    turned(
+      [
+        [0.71, 0.56],
+        [0.77, 0.52],
+        [0.95, 0.445],
+        [1.25, 0.37],
+        [1.55, 0.325],
+        [1.66, 0.32],
+      ],
+      24,
+      0.09,
+    )
+    turned(
+      [
+        [1.66, 0.32],
+        [1.78, 0.385],
+        [1.82, 0.375],
+        [1.97, 0.215],
+        [2.01, 0.19],
+        [2.01, 0.1],
+      ],
+      12,
+    )
+    f.use('plaster', 0x6d3f2f)
+    turned(
+      [
+        [1.98, 0.142],
+        [2.05, 0.133],
+        [7, 0.125],
+        [mast.height, 0.085],
+        [mast.height, 0],
+      ],
+      18,
+    )
+    f.use('metal', gilt)
+    turned(
+      [
+        [mast.height, 0.1],
+        [mast.height + 0.08, 0.16],
+        [mast.height + 0.2, 0.12],
+        [mast.height + 0.55, 0],
+      ],
+      10,
+    )
+    // The cloth: soft folds, full at the hoist and drawn to a tip.
+    const rows = 26,
+      round = 18
+    const cloth = (j: number, i: number): XYZ => {
+      const t = j / rows,
+        y = mast.height - 0.5 - t * (mast.height - 2.7),
+        a = (i / round) * 2 * Math.PI
+      const wide = 0.27 * (1 - t) ** 0.6 * (0.9 + 0.1 * Math.sin(7 * t)) + 0.012,
+        thick = 0.42 * wide
+      const fold = 1 + 0.2 * Math.sin(3 * a + 5 * t) + 0.12 * Math.sin(5 * a - 4 * t)
+      const lean = 0.08 + 0.25 * Math.sqrt(t) + 0.03 * Math.sin(5 * t)
+      return [-lean - wide * fold * Math.cos(a), y, 0.05 * Math.sin(4 * t) + thick * fold * Math.sin(a)]
+    }
+    f.use('plaster', 0x7c4433)
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < round; i++)
+        f.quad(cloth(j + 1, i), cloth(j, i), cloth(j, i + 1), cloth(j + 1, i + 1))
+    f.use('metal', 0x39352c)
+    f.tube([cloth(rows, 0), [cloth(rows, 0)[0] - 0.01, 2.0, 0.02]], 0.007, 4)
+  })
+}
+
 export function polandPavilion() {
   const f = new Form(66)
   front(f)
   tower(f)
   court(f)
   gate(f)
+  flagMast(f)
   return f
 }

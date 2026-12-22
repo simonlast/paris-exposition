@@ -1,4 +1,5 @@
 import type { Place } from '../model.ts'
+import { outerHit } from '../outer/plan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -19,7 +20,7 @@ export const czechSite = {
   prow: 15.9,
   fountain: { x: 0.27, z: 14.9 },
   lawn: 4.7,
-  kiosk: { x: -5.1, z: 4.4 },
+  kiosk: { x: -4.9, z: 4.4 },
 }
 
 const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
@@ -27,8 +28,36 @@ const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: numbe
 
 // The iron gate stands open, as in A45411S, so the court can be entered.
 const gateway = { x: -0.26, z: -38.1, half: 1.0, rise: 0.56 }
+// Through the front door, the hall under the lantern and out to the court.
+const hall = { z: -16.7, wall: 4.86, column: 3.96 }
+function polishRooms(x: number, z: number, pad: number) {
+  const u = Math.abs(x),
+    d = z - hall.z
+  // Steps and the folded leaves of the door.
+  if (z > 0.05) return z < 1.6 && u < 3.55 - pad
+  if (z > -0.95) return u < 0.76 - 0.75 * pad
+  if (z > hall.z + hall.wall + 0.2) return u < 1.62 - pad
+  if (Math.abs(d) <= hall.wall - 0.75 * pad) {
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4,
+        out = x * Math.sin(a) + d * Math.cos(a),
+        b = a + Math.PI / 8
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad) return false
+      // The benches stand 65 cm out from six of the walls.
+      if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
+    }
+    return true
+  }
+  if (z > hall.z) return u < 1.2 - pad
+  if (z > -27) return u < 1.12 - pad
+  return z > -28.8 && Math.abs(x + 0.05) < 0.87 - 0.75 * pad
+}
 function poland(x: number, z: number, pad: number) {
+  if (polishRooms(x, z, pad)) return false
   if (box(x, z, -4.7, 4.7, -1, 1.2, pad)) return true
+  // Foot of the mast by the gate, and the box balls beside the front, whose outer twigs give way.
+  if (Math.hypot(x + 5.26, z + 42.36) < 1.7 + pad) return true
+  if (Math.hypot(x + 6.1, z + 0.7) < 0.45 + pad || Math.hypot(x - 6.1, z + 0.6) < 0.45 + pad) return true
   if (!box(x, z, -5.35, 5.35, -40, -0.6, pad)) return false
   // Hall, side wall, posts of the covered walk and the wall by the gate.
   if (z > -28.1 - pad || x < -4.6 + pad || x > 3.55 - pad) {
@@ -45,7 +74,15 @@ function poland(x: number, z: number, pad: number) {
   )
 }
 function sweden(x: number, z: number, pad: number) {
-  if (box(x, z, -5.5, 5.5, -14.6, -2.05, pad) || box(x, z, -6.8, -5, -14.6, -2.3, pad)) return true
+  // The rooms behind reach past the curved recess on each side.
+  if (box(x, z, -6.85, 5.3, -19.9, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
+  if (box(x, z, -5.4, 5.4, -8.55, -3.1, pad)) {
+    const [r, c] = [2.87, 6.375]
+    if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
+  }
+  // Cauldrons beside the avenue door and the lamp on the river side.
+  if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
+  if (Math.hypot(x + 5.95, z + 8.08) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
   if (
@@ -89,13 +126,15 @@ function japan(x: number, z: number, pad: number) {
 function czech(x: number, z: number, pad: number) {
   const { fountain: q, kiosk: k } = czechSite
   if (box(x, z, -5.2, 5.2, -33.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
+  // Porch posts at the west end of the hall.
+  if (z < -36 && [4.2, 1.5].some((q) => Math.hypot(Math.abs(x) - q, z + 37) < 0.25 + pad)) return true
   // Wedge of the prow over its square plinth.
   if (box(x, z, -3.62, 3.62, -5, -0.55, pad)) return true
   const [a, b] = [x - q.x, z - q.z]
   return (
     Math.abs(a) + Math.abs(b) < 2.15 + 1.4 * pad ||
     box(x, z, k.x - 1, k.x + 1, k.z - 1, k.z + 1, pad) ||
-    Math.hypot(x - k.x - 1.05, z - k.z - 2.9) < 0.75 + pad
+    Math.hypot(x - k.x - 0.85, z - k.z - 2.9) < 0.75 + pad
   )
 }
 function gate(x: number, z: number, pad: number) {
@@ -130,7 +169,9 @@ function gate(x: number, z: number, pad: number) {
   })
 }
 export const fittedCours = (p: Place) =>
-  p.kind === 'gate' || ['64', '65', '66', '68'].includes(p.ref) || (p.ref === '62' && p.w > 35)
+  p.kind === 'gate' ||
+  ['110', '112', '64', '65', '66', '68'].includes(p.ref) ||
+  (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
   return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
@@ -151,12 +192,16 @@ export function coursHeight(x: number, z: number) {
   const sill = gateway.z - p[1]
   if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 1.5)
     return gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
+  // Three treads up to the hall and one down to the court behind it.
+  if (Math.abs(p[0]) < 5 && p[1] < 1.6 && p[1] > -28.6)
+    return 0.34 * (p[1] > -14 ? ramp(p[1], 0.95, 1.6) : ramp(-p[1], 27.7, 28.6))
   const [u, v] = swedish(p)
   if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return 0.52 * ramp(v, 0.7, 1.85)
   return 0
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
@@ -185,7 +230,12 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
 export const coursWalls = [
-  solid(plot, -5.27, 0, 27, 10.7, 6),
+  // Poland, open along its axis and in the painted hall.
+  ...[-1, 1].flatMap((s) => [
+    solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
+    solid(plot, -13.1, s * 3.5, 11.3, 3.6, 6),
+    solid(plot, 5.25, s * 3.25, 5.9, 4.1, 6),
+  ]),
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),

@@ -1,0 +1,533 @@
+import * as T from 'three'
+import { file } from '../files.ts'
+import { Pictures } from '../renderer/pictures.ts'
+import { nominalEaves, Part } from './blockShape.ts'
+
+// The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
+// BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
+export type Ring = { x: Float32Array; z: Float32Array; side: Uint16Array }
+type Plot = {
+  rings: Ring[]
+  eaves: number
+  depth: number
+  mark: number
+  seed: number
+  detailed: boolean
+  roof?: Roof
+}
+// Corners as x, z and height above the gutter, in decimetres.
+type Roof = { corners: Int16Array; faces: Uint16Array }
+type Survey = { plots: Plot[]; ground: Ring[][]; river: Ring[][]; trees: Float32Array }
+type Shape = {
+  attributes: Record<string, [T.TypedArray, number, boolean?]>
+  index: Uint32Array
+  low: number[]
+  high: number[]
+}
+export type Built = {
+  houses: { shape: Shape; mirrored: boolean; court: boolean }[]
+  ground: Shape
+  walls: Shape
+  river: Shape
+  trees: Float32Array
+}
+type City = Built & { picture: T.Texture; kerbs: T.Texture; outskirts: T.Texture }
+
+let loaded: City | undefined
+// The offline sky and geometry tools run without the city.
+export const surveyed = () => loaded
+
+// Without its city the fair still stands, so a failure here is only reported.
+export const loadCity = () => readSurvey().catch((e) => console.error('No city:', e))
+
+// A worker reads the survey and raises the houses while other assets load.
+async function readSurvey() {
+  const worker = new Worker(new URL('./paris.worker.ts', import.meta.url), { type: 'module' })
+  const built = new Promise<Built>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
+    worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
+    worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
+  })
+  const pictures = new Pictures()
+  const [city, picture, kerbs, outskirts] = await Promise.all([
+    built,
+    pictures.loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/kerbs.webp', undefined, false),
+    pictures.loadAsync('./city/outskirts.webp', undefined, false),
+  ])
+  worker.terminate()
+  picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
+  kerbs.format = T.RedFormat
+  loaded = { ...city, picture, kerbs, outskirts }
+}
+
+export function buildCity(data: ArrayBuffer): Built {
+  const { plots, ground, river, trees } = readCity(data)
+  // Only the fronts along the quays can appear in the river.
+  const houses = [...districts(plots, (x, z) => Math.abs(z + 0.1 * x) < 260)]
+  return { houses, ...terrain(ground), river: level(river), trees }
+}
+export function geometry({ attributes, index, low, high }: Shape) {
+  const g = new T.BufferGeometry()
+  for (const [name, [array, size, unit]] of Object.entries(attributes))
+    g.setAttribute(name, new T.BufferAttribute(array, size, unit))
+  g.setIndex(new T.BufferAttribute(index, 1))
+  g.boundingBox = new T.Box3(new T.Vector3(...low), new T.Vector3(...high))
+  g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere())
+  return g
+}
+
+// Each column holds steps from the row above. Low bytes come before high ones.
+function unpack(bytes: Uint8Array, columns: number) {
+  const n = bytes.length / 2,
+    rows = n / columns
+  const out = new Int16Array(n)
+  for (let c = 0; c < columns; c++)
+    for (let i = 0, v = 0, k = c * rows; i < rows; i++, k++)
+      out[i * columns + c] = v += bytes[k] | (bytes[n + k] << 8)
+  return out
+}
+
+function readCity(data: ArrayBuffer): Survey {
+  const [houses, blocks, grounds, rivers, treeCount, sideCount, cornerCount] = new Uint32Array(
+    data,
+    0,
+    7,
+  )
+  let at = 28
+  const trees = Float32Array.from(new Int16Array(data, at, treeCount * 3), (v) => v / 10)
+  at += treeCount * 6
+  // Keep each array on its own alignment whatever the counts.
+  const corners = new Int16Array(data.slice(at, at + cornerCount * 4))
+  at += cornerCount * 4
+  const sides = new Uint16Array(data.slice(at, at + sideCount * 2))
+  at += sideCount * 2
+  const meta = new Uint8Array(data, at)
+  let c = 0,
+    s = 0
+  const take = (i: number): Plot => {
+    const [count, eaves, depth, mark] = meta.subarray(4 * i, 4 * i + 4)
+    const rings = Array.from({ length: count }, () => {
+      const n = sides[s++]
+      const x = new Float32Array(n),
+        z = new Float32Array(n)
+      for (let k = 0; k < n; k++, c += 2) {
+        x[k] = corners[c] / 10
+        z[k] = corners[c + 1] / 10
+      }
+      const side = sides.subarray(s, (s += n))
+      return { x, z, side }
+    })
+    const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453
+    return {
+      rings,
+      eaves: eaves / 4,
+      depth: depth / 10,
+      mark,
+      seed: v - Math.floor(v),
+      detailed: i < houses,
+    }
+  }
+  const all = Array.from({ length: houses + blocks + grounds + rivers }, (_, i) => take(i))
+  // The slopes of every detailed house follow the outlines.
+  at += 4 * all.length
+  at += at % 2
+  const counts = new Uint16Array(data, at, 2 * houses)
+  at += 4 * houses
+  let nc = 0,
+    nf = 0
+  for (let i = 0; i < houses; i++) {
+    nc += 3 * counts[2 * i]
+    nf += 3 * counts[2 * i + 1]
+  }
+  const tops = unpack(new Uint8Array(data, at, 2 * nc), 3)
+  const faces = new Uint16Array(unpack(new Uint8Array(data, at + 2 * nc, 2 * nf), 3).buffer)
+  nc = nf = 0
+  for (let i = 0; i < houses; i++)
+    all[i].roof = {
+      corners: tops.subarray(nc, (nc += 3 * counts[2 * i])),
+      faces: faces.subarray(nf, (nf += 3 * counts[2 * i + 1])),
+    }
+  return {
+    plots: all.slice(0, houses + blocks),
+    ground: all.slice(houses + blocks, houses + blocks + grounds).map((p) => p.rings),
+    river: all.slice(houses + blocks + grounds).map((p) => p.rings),
+    trees,
+  }
+}
+
+// Offset every side inwards by its own distance. The caller
+// picks distances that fold nothing.
+export function inset({ x, z }: Ring, by: (side: number) => number): Ring {
+  const n = x.length
+  const out = { x: new Float32Array(n), z: new Float32Array(n), side: new Uint16Array(0) }
+  const normal = (i: number) => {
+    const j = (i + 1) % n
+    const dx = x[j] - x[i],
+      dz = z[j] - z[i]
+    const l = Math.hypot(dx, dz)
+    return [-dz / l, dx / l]
+  }
+  let [mx, mz] = normal(n - 1),
+    e = by(n - 1)
+  for (let i = 0; i < n; i++) {
+    const [nx, nz] = normal(i),
+      d = by(i)
+    const k = mx * nz - mz * nx
+    if (Math.abs(k) < 0.25) {
+      out.x[i] = x[i] + (nx * (d + e)) / 2
+      out.z[i] = z[i] + (nz * (d + e)) / 2
+    } else {
+      out.x[i] = x[i] + (e * nz - d * mz) / k
+      out.z[i] = z[i] + (d * mx - e * nx) / k
+    }
+    ;[mx, mz, e] = [nx, nz, d]
+  }
+  return out
+}
+
+export function fill(rings: Ring[]) {
+  const [outline, ...holes] = rings.map(({ x, z }) => Array.from(x, (v, i) => new T.Vector2(v, z[i])))
+  return T.ShapeUtils.triangulateShape(outline, holes)
+}
+
+// Growing packed buffers. Positions in decimetres.
+class Pack {
+  position = new Int16Array(1 << 14)
+  normal = new Int8Array(1 << 14)
+  face = new Uint16Array(1 << 13)
+  lot = new Uint8Array(1 << 14)
+  index: number[] = []
+  n = 0
+  private grow() {
+    const wide = <A extends Int16Array | Int8Array | Uint16Array | Uint8Array>(a: A) => {
+      const b = new (a.constructor as new (n: number) => A)(a.length * 2)
+      b.set(a)
+      return b
+    }
+    this.position = wide(this.position)
+    this.normal = wide(this.normal)
+    this.face = wide(this.face)
+    this.lot = wide(this.lot)
+  }
+  vertex(x: number, y: number, z: number, n: number[], u: number, w: number, lot: number[]) {
+    if ((this.n + 1) * 4 > this.position.length) this.grow()
+    const i = this.n * 4
+    this.position[i] = Math.round(x * 10)
+    this.position[i + 1] = Math.round(y * 10)
+    this.position[i + 2] = Math.round(z * 10)
+    for (let k = 0; k < 3; k++) this.normal[i + k] = n[k] * 127
+    this.face[this.n * 2] = Math.max(0, u * 10)
+    this.face[this.n * 2 + 1] = w * 10
+    this.lot.set(lot, i)
+    return this.n++
+  }
+  // Corners run anticlockwise seen from outside, starting low on the left.
+  quad(p: number[][], u: number[], w: number, lot: number[]) {
+    const [a, b, c, d] = p
+    const e = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
+      f = [d[0] - b[0], d[1] - b[1], d[2] - b[2]]
+    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
+    const l = Math.hypot(...n)
+    if (l < 1e-3) return
+    const unit = n.map((v) => v / l)
+    const q = p.map((v, i) => this.vertex(v[0], v[1], v[2], unit, u[i], w, lot))
+    this.index.push(q[0], q[1], q[2], q[0], q[2], q[3])
+  }
+  shape(): Shape {
+    const low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < this.n; i++)
+      for (let k = 0; k < 3; k++) {
+        const v = this.position[i * 4 + k]
+        low[k] = Math.min(low[k], v)
+        high[k] = Math.max(high[k], v)
+      }
+    return {
+      attributes: {
+        position: [this.position.slice(0, this.n * 4), 4],
+        normal: [this.normal.slice(0, this.n * 4), 4, true],
+        face: [this.face.slice(0, this.n * 2), 2],
+        lot: [this.lot.slice(0, this.n * 4), 4],
+      },
+      index: Uint32Array.from(this.index),
+      low,
+      high,
+    }
+  }
+}
+
+// Distance to the box a visitor on foot can reach.
+export const away = (x: number, z: number) =>
+  Math.hypot(Math.max(-840 - x, 0, x - 374), Math.max(-424 - z, 0, z - 631))
+
+function raise(pack: Pack, plot: Plot) {
+  const { rings, eaves, depth, mark, seed, detailed } = plot
+  const near = detailed ? away(rings[0].x[0], rings[0].z[0]) : 9999
+  const high = eaves >= 7.5
+  const lot = (part: number, street = 0) => [
+    part,
+    Math.min(255, eaves * 4),
+    seed * 255,
+    street + (mark & 1) * 8 + (detailed ? 0 : 16),
+  ]
+  for (const ring of rings) {
+    const { x, z, side } = ring
+    const n = x.length
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n
+      const dx = x[j] - x[i],
+        dz = z[j] - z[i],
+        long = Math.hypot(dx, dz)
+      const kind = side[i],
+        party = kind > 1
+      const u = [0, long, long, 0]
+      // The ring runs anticlockwise with z upward, so walls face outward from j to i.
+      const span = (a: Ring, ya: number, b: Ring, yb: number) => [
+        [a.x[j], ya, a.z[j]],
+        [a.x[i], ya, a.z[i]],
+        [b.x[i], yb, b.z[i]],
+        [b.x[j], yb, b.z[j]],
+      ]
+      if (kind !== 3 && kind !== 5)
+        pack.quad(
+          span(ring, 0, ring, eaves),
+          u,
+          long,
+          lot(party ? Part.party : kind ? Part.rear : Part.front, kind ? 1 : 2),
+        )
+      if (!detailed || !high) continue
+      const ux = dx / long,
+        uz = dz / long
+      const block = (
+        along: number,
+        off: number,
+        half: number,
+        thick: number,
+        y0: number,
+        y1: number,
+        part: number,
+        back = true,
+      ) => {
+        // Outward normal of the side is (uz, -ux).
+        const at = (s: number, t: number, y: number) => [
+          x[i] + ux * (along + s) + uz * (off + t),
+          y,
+          z[i] + uz * (along + s) - ux * (off + t),
+        ]
+        const L = lot(part)
+        const face = (s0: number, t0: number, s1: number, t1: number, front = 0) => {
+          const w = 2 * half
+          pack.quad([at(s0, t0, y0), at(s1, t1, y0), at(s1, t1, y1), at(s0, t0, y1)], [0, w, w, 0], w, [
+            L[0],
+            L[1],
+            L[2],
+            front,
+          ])
+        }
+        face(half, thick, -half, thick, 2)
+        face(half, -thick, half, thick)
+        face(-half, thick, -half, -thick)
+        if (back) face(-half, -thick, half, -thick, 2)
+        pack.quad(
+          [at(half, thick, y1), at(-half, thick, y1), at(-half, -thick, y1), at(half, -thick, y1)],
+          [0, 1, 1, 0],
+          1,
+          L,
+        )
+      }
+      // Party walls stand a little above both roofs and carry the flues.
+      if ((kind === 2 || kind === 3) && near < 1500) {
+        // A slope meets the wall at each end that faces the open air.
+        const from = side[(i + n - 1) % n] < 2,
+          to = side[j] < 2
+        const pitch = mark & 1 ? 0.72 : 0.36
+        const roofAt = (t: number) => {
+          const d = Math.min(from ? t : 9, to ? long - t : 9, 8.2)
+          return eaves + (d < 1.15 ? 2.6 * d : 3 + pitch * (d - 1.15))
+        }
+        const stops = [0, ...(from ? [1.15] : []), long / 2, ...(to ? [long - 1.15] : []), long]
+        const at = (t: number, off: number, y: number) => [
+          x[i] + ux * t + uz * off,
+          y,
+          z[i] + uz * t - ux * off,
+        ]
+        const L = lot(Part.party)
+        if (long > 5 && near < 900)
+          for (let k = 1; k < stops.length; k++) {
+            const [a, b] = [stops[k - 1], stops[k]]
+            const [ya, yb] = [roofAt(a) + 0.55, roofAt(b) + 0.55]
+            const low = Math.min(ya, yb) - 1.1
+            const w = [a, b, b, a]
+            pack.quad([at(b, 0.2, low), at(a, 0.2, low), at(a, 0.2, ya), at(b, 0.2, yb)], w, long, L)
+            pack.quad([at(a, -0.2, low), at(b, -0.2, low), at(b, -0.2, yb), at(a, -0.2, ya)], w, long, L)
+            pack.quad([at(b, 0.2, yb), at(a, 0.2, ya), at(a, -0.2, ya), at(b, -0.2, yb)], w, long, L)
+          }
+        const count = Math.max(1, Math.round(long / 6.5))
+        for (let k = 0; k < count; k++) {
+          const half = 0.8 + 1.1 * ((seed * 7 + k * 0.37) % 1)
+          const along = ((k + 0.5) / count) * long
+          const foot = roofAt(along)
+          const tall = foot + 1.5 + 0.9 * ((seed * 3 + k * 0.61) % 1)
+          block(along, 0, half, 0.3, foot - 0.4, tall, Part.stack)
+          block(along, 0, half - 0.1, 0.12, tall, tall + 0.5, Part.pot, near < 400)
+        }
+      }
+      if (!kind && near < 420 && long > 3.5) {
+        block(long / 2, 0.22, long / 2, 0.26, eaves - 0.45, eaves + 0.05, Part.ledge, false)
+        if (seed > 0.14) {
+          const bays = Math.max(1, Math.round(long / 2.95))
+          for (let k = 0; k < bays; k++)
+            block(
+              ((k + 0.5) / bays) * long,
+              -0.75,
+              0.62,
+              0.65,
+              eaves + 0.35,
+              eaves + 2.4,
+              Part.dormer,
+              false,
+            )
+        }
+      }
+    }
+  }
+  if (plot.roof)
+    return slopes(pack, plot.roof, eaves, (steep) =>
+      lot(steep ? Part.slate : Part.zinc, near < 420 ? 0 : 2),
+    )
+  const flat = rings.flatMap((r) => Array.from(r.x, (v, i) => [v, r.z[i]]))
+  const first = pack.n
+  const L = lot(Part.zinc)
+  for (const [a, b] of flat)
+    pack.vertex(a, eaves, b, [0, 1, 0], Math.abs(a * 0.8 + b * 0.6) % 6000, 60, L)
+  for (const [a, b, c] of fill(rings)) {
+    const [p, q, r] = [flat[a], flat[b], flat[c]]
+    const turn = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    if (turn > 0) pack.index.push(first + a, first + c, first + b)
+    else pack.index.push(first + a, first + b, first + c)
+  }
+}
+
+// Corners are shared only within a slope, so the hips stay crisp.
+function slopes(pack: Pack, { corners, faces }: Roof, eaves: number, lot: (steep: boolean) => number[]) {
+  const shared = new Map<number, number>()
+  for (let f = 0; f < faces.length; f += 3) {
+    let [a, b, c] = [faces[f], faces[f + 1], faces[f + 2]]
+    const at = (i: number) => [corners[3 * i] / 10, corners[3 * i + 2] / 10, corners[3 * i + 1] / 10]
+    const p = at(a)
+    const turn = (b: number, c: number) => {
+      const [q, r] = [at(b), at(c)]
+      const e = q.map((v, k) => v - p[k]),
+        g = r.map((v, k) => v - p[k])
+      return [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]
+    }
+    let normal = turn(b, c)
+    if (normal[1] < 0) {
+      ;[b, c] = [c, b]
+      normal = turn(b, c)
+    }
+    const l = Math.hypot(...normal)
+    if (l < 1e-3) continue
+    normal = normal.map((v) => v / l)
+    const L = lot(normal[1] < 0.62)
+    const facing = (Math.round(normal[0] * 20) + 20) * 41 + Math.round(normal[2] * 20) + 20
+    for (const i of [a, b, c]) {
+      const key = i * 2048 + facing
+      let v = shared.get(key)
+      if (v === undefined) {
+        const [x, y, z] = at(i)
+        shared.set(key, (v = pack.vertex(x, eaves + y, z, normal, 0, 60, L)))
+      }
+      pack.index.push(v)
+    }
+  }
+}
+
+// Houses in square districts, so a view submits only what stands before it.
+function* districts(plots: Plot[], mirrored: (x: number, z: number) => boolean) {
+  const cells = new Map<string, Plot[]>()
+  for (const p of plots) {
+    const x = p.rings[0].x[0],
+      z = p.rings[0].z[0]
+    // Low buildings with no street front stand hidden inside their block.
+    const court = p.detailed && p.eaves < 14 && !p.rings.some((r) => r.side.includes(0)) ? 1 : 0
+    const size = !court && away(x, z) < 420 ? 320 : 900
+    const key = [
+      size,
+      mirrored(x, z) && !court ? 1 : 0,
+      court,
+      Math.floor(x / size),
+      Math.floor(z / size),
+    ].join()
+    const list = cells.get(key)
+    if (list) list.push(p)
+    else cells.set(key, [p])
+  }
+  for (const [key, list] of cells) {
+    const pack = new Pack()
+    for (const p of list) raise(pack, p)
+    yield { shape: pack.shape(), mirrored: key.split(',')[1] === '1', court: key.split(',')[2] === '1' }
+  }
+}
+
+// Flat polygons facing up.
+function level(plans: Ring[][]): Shape {
+  const position: number[] = [],
+    index: number[] = []
+  for (const rings of plans) {
+    const first = position.length / 3
+    for (const { x, z } of rings) x.forEach((v, i) => position.push(v, 0, z[i]))
+    for (const [a, b, c] of fill(rings)) {
+      const [ax, az, bx, bz, cx, cz] = [a, b, c].flatMap((k) => [
+        position[3 * (first + k)],
+        position[3 * (first + k) + 2],
+      ])
+      if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) > 0) index.push(first + a, first + c, first + b)
+      else index.push(first + a, first + b, first + c)
+    }
+  }
+  const low = [Infinity, 0, Infinity],
+    high = [-Infinity, 0, -Infinity]
+  position.forEach((v, i) => {
+    low[i % 3] = Math.min(low[i % 3], v)
+    high[i % 3] = Math.max(high[i % 3], v)
+  })
+  const normal = new Int8Array((position.length / 3) * 4)
+  for (let i = 1; i < normal.length; i += 4) normal[i] = 127
+  return {
+    attributes: { position: [Float32Array.from(position), 3], normal: [normal, 4, true] },
+    index: Uint32Array.from(index),
+    low,
+    high,
+  }
+}
+
+// The ground beyond the grounds, and the walls that hold it above the river.
+function terrain(grounds: Ring[][]) {
+  const walls = new Pack()
+  for (const rings of grounds) {
+    for (const { x, z, side } of rings)
+      for (let i = 0; i < x.length; i++) {
+        if (!side[i]) continue
+        const j = (i + 1) % x.length
+        const long = Math.hypot(x[j] - x[i], z[j] - z[i])
+        const lot = [Part.ledge, nominalEaves * 4, 90, 0]
+        const wall = (a: number, b: number, y0: number, y1: number) =>
+          walls.quad(
+            [
+              [x[a], y0, z[a]],
+              [x[b], y0, z[b]],
+              [x[b], y1, z[b]],
+              [x[a], y1, z[a]],
+            ],
+            [0, long, long, 0],
+            long,
+            lot,
+          )
+        wall(j, i, -9, 1)
+        wall(i, j, 0, 1)
+      }
+  }
+  return { ground: level(grounds), walls: walls.shape() }
+}

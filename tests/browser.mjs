@@ -1,12 +1,17 @@
-import { comparisonViews } from '../src/matches.ts'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
-import { publishedSite, revision } from '../tools/site.mjs'
 import { mkdirSync } from 'node:fs'
+import { comparisonViews, departure, photoPath } from '../src/matches.ts'
+import { walkable } from '../src/model.ts'
+import { publishedSite, revision } from '../tools/site.mjs'
+import { address } from './address.mjs'
 
 // Exercise the compiled site below its repository path, just as Pages serves it.
+// --quick swaps the 3D scene for a recorder of camera poses, which tests every
+// control in a few seconds without a GPU.
 const remote = process.argv.includes('--live') ? publishedSite : process.env.SITE_URL
+const quick = process.argv.includes('--quick')
 const server = remote
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
@@ -25,325 +30,329 @@ if (process.env.CI) {
 const errors = []
 mkdirSync('.test', { recursive: true })
 
-// Hosted desktop WebGL is CPU rendered. Split independent journeys there.
-// npm run check and the live verification still make the connected journey.
 async function exercise(mobile, part = 'all') {
   const page = await browser.newPage({
     viewport: mobile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
     // Hosted runners render WebGL on the CPU. Keep layout sizes, sample fewer pixels.
     deviceScaleFactor: process.env.CI ? 0.5 : 1,
-    // Hold the water still between actions on the CPU runner.
-    reducedMotion: process.env.CI ? 'reduce' : 'no-preference',
+    // With reduced motion a flight is a cut, so slow machines need not wait.
+    reducedMotion: quick ? 'no-preference' : 'reduce',
     hasTouch: mobile,
     isMobile: mobile,
-    permissions: ['clipboard-read', 'clipboard-write'],
   })
   page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
+  if (quick)
+    await page.route(/\/world-[^/]*\.js/, (r) =>
+      r.fulfill({ contentType: 'text/javascript', body: 'export const world = async () => () => {}' }),
+    )
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text())
+    // Large scans come from the museum's own server. The held copy stays if one fails.
+    if (msg.type() === 'error' && !/hauts-de-seine|wikimedia/.test(msg.location().url))
+      errors.push(msg.text())
+    if (msg.text().startsWith('3D view lost')) console.log(msg.text())
   })
+  await page.addInitScript(() =>
+    addEventListener('webglcontextlost', (e) => console.error('3D view lost: ' + e.statusMessage), true),
+  )
   page.on('response', (r) => {
-    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+    if (r.status() >= 400 && r.url().startsWith(url)) errors.push(r.status() + ' ' + r.url())
   })
   const name = mobile ? 'touch' : 'desktop'
-  console.log(name, 'starting')
+  console.log(name, part, 'starting')
   const click = (selector) => (mobile ? page.tap(selector) : page.click(selector))
   const title = () => page.textContent('#title')
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
-    await page.waitForSelector('#query', { state: 'attached' })
     await page.evaluate(() => document.fonts.ready)
   }
-  const share = async () => {
-    await click('#share')
-    await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-    return page.evaluate(() => navigator.clipboard.readText())
+  const pose = async () => {
+    const [, x, z, y, yaw, pitch, air] = new URL(await address(page)).hash.split(',').map(Number)
+    return { x, z, y, yaw, pitch, air }
   }
-  const reloadView = async () => {
-    const link = await share()
+  // A flight's address already names its destination, so wait for the page itself.
+  const rest = async (check, what) => {
+    for (let i = 0; i < 100; i++) {
+      if (check(await pose())) return
+      await page.waitForTimeout(100)
+    }
+    assert.fail(what + ' ' + JSON.stringify(await pose()))
+  }
+  const onMap = (p) => p.y === 620 && p.pitch === -62
+  const reload = async () => {
+    const link = await address(page)
     await page.goto('about:blank')
     await page.goto(link)
     await ready()
-    assert.equal(await share(), link)
+    await page.waitForSelector('#poster', { state: 'hidden' })
+    assert.equal(await address(page), link)
     return link
   }
   await page.goto(url)
   await ready()
-  assert.equal(await title(), 'Pont Alexandre III')
+  // The poster stays until a click, and only a plain visit shows it.
+  assert.ok(await page.isVisible('#poster.ready img'))
+  await shot('poster')
+  await click('#poster')
+  await page.waitForSelector('#poster', { state: 'hidden' })
+  const entry = await pose()
+  assert.ok(
+    entry.air === 0 && entry.z < -199 && walkable(entry.x, entry.z),
+    'starts on foot outside the gate',
+  )
   await shot('initial')
-  if (part !== 'archive') await walkAndMap()
-  if (part !== 'tour') await browseArchive()
-  await click('#brand')
-  assert.equal(await title(), 'Pont Alexandre III')
-  if (!mobile && part !== 'archive') await tour()
+  if (part !== 'archive') await move()
+  if (part !== 'tour') await browse()
   await page.close()
   console.log(name, part, 'passed')
 
-  async function walkAndMap() {
-    await click('#walk')
-    assert.match(await page.textContent('#walk'), /Aerial view/)
+  async function move() {
     if (mobile) {
       const cd = await page.context().newCDPSession(page)
-      const bounds = await page.locator('[data-key="w"]').boundingBox()
-      const touchPoints = [{ x: bounds.x + 21, y: bounds.y + 21 }]
-      await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
-      // Two frames of acceleration can round to zero at high refresh rates.
-      await page.waitForTimeout(150)
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      )
-      await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      const b = await page.locator('#stick').boundingBox()
+      const touch = (type, y) =>
+        cd.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x: b.x + 46, y: b.y + y }],
+        })
+      await touch('touchStart', 46)
+      await touch('touchMove', 6)
+      await rest((p) => p.z > entry.z + 0.1, 'the stick walks forward')
+      await touch('touchEnd')
     } else {
       await page.keyboard.down('w')
-      // Two frames of acceleration can round to zero at high refresh rates.
-      await page.waitForTimeout(150)
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      )
+      await rest((p) => p.z > entry.z + 0.1, 'W walks forward')
       await page.keyboard.up('w')
       await page.mouse.move(680, 385)
       await page.mouse.down()
       await page.mouse.move(800, 360, { steps: 5 })
       await page.mouse.up()
+      const turned = await pose()
+      assert.ok(Math.abs(turned.yaw - entry.yaw) > 5 && turned.y === 1.62, 'drag turns the view')
     }
-    const bookmark = await reloadView()
-    const values = new URL(bookmark).hash.slice(1).split(',')
-    if (process.argv.includes('--live') || process.env.VITE_BUILD) {
-      const build = process.env.VITE_BUILD?.slice(0, 12) || revision
-      assert.equal(new URL(bookmark).searchParams.get('v'), build)
-      assert.ok(bookmark.includes('build=' + build))
+    assert.match(await reload(), /,explore$/)
+    if (process.env.VITE_BUILD || remote) assert.ok(revision)
+
+    // Scroll from the pavement to the map and back down to a walk.
+    if (!mobile) {
+      const from = await pose()
+      const away = async (up) => page.mouse.wheel(0, (process.platform === 'darwin') === up ? 200 : -200)
+      await page.mouse.move(720, 450)
+      await away(true)
+      await rest((p) => p.air === 1 && p.y > 3, 'scrolling up lifts off')
+      for (let i = 0; i < 14; i++) await away(true)
+      await rest(onMap, 'scrolling out arrives at the map')
+      // Straight up, still facing the same way.
+      const { x, z, yaw } = await pose()
+      assert.deepEqual([x, z, yaw], [from.x, from.z, from.yaw])
+      for (let i = 0; i < 16; i++) await away(false)
+      await rest((p) => p.air === 0 && p.y === 1.62, 'scrolling down lands')
+      const p = await pose()
+      assert.deepEqual([p.x, p.z, p.yaw, p.pitch], [from.x, from.z, from.yaw, 0])
+      assert.equal(await page.getAttribute('#exploreBtn', 'aria-pressed'), 'true')
     }
-    assert.equal(+values[3], 1.62, 'walking height survives sharing and reload')
-    assert.ok(+values[2] < 55, 'movement on the bridge')
-    if (!mobile) assert.ok(Math.abs(+values[4]) > 5, 'drag rotation')
-    await shot('walking')
-    console.log(name, 'walking and sharing passed')
-    await click('#next')
-    assert.equal(await title(), 'Rue des Boutiques')
+    // Over the river a scroll goes down to the water and stays there.
+    await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
+    await rest((p) => p.y === 20, 'over the river')
+    if (!mobile) {
+      for (let i = 0; i < 12; i++) await page.mouse.wheel(0, process.platform === 'darwin' ? -200 : 200)
+      await rest((p) => p.y === -6.1 && p.air === 1, 'scrolling down to the water')
+      await page.waitForTimeout(400)
+      const low = await pose()
+      assert.deepEqual([low.x, low.z, low.y, low.yaw], [-103, 10, -6.1, 92])
+    }
+    await page.evaluate(() => (location.hash = '#0,0,590,620,0,-62,1,-1,explore'))
+    await rest(onMap, 'the view from the top')
+    await page.waitForFunction(
+      () => document.getElementById('title').textContent === 'The whole exhibition',
+    )
+    await shot('map')
+    const size = page.viewportSize()
+    const at = { x: size.width * 0.52, y: size.height * 0.62 }
+    if (mobile) await page.touchscreen.tap(at.x, at.y)
+    else await page.mouse.click(at.x, at.y)
+    await rest((p) => p.air === 0 && p.y === 1.62, 'a click on the map lands')
+    await page.waitForFunction(
+      () => document.getElementById('title').textContent !== 'The whole exhibition',
+    )
+    const landed = await pose()
+    assert.ok(walkable(landed.x, landed.z) && landed.z > 72 && landed.z < 560)
+    await shot('landed')
+    await click('#brand')
+    await rest((p) => p.x === entry.x && p.z === entry.z, 'the name returns to the entrance')
     if (!mobile) {
       await page.keyboard.press('h')
-      assert.ok(await page.isHidden('#destination'))
       assert.ok(await page.isHidden('header'))
       assert.ok(await page.isVisible('#view'))
-      await shot('boutiques')
       await page.keyboard.press('h')
-      assert.ok(await page.isVisible('#destination'))
+      assert.ok(await page.isVisible('header'))
+      // A click on the road ahead walks there, still facing the same way.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      const { x, z, yaw } = await pose()
+      await page.mouse.click(720, 640)
+      await rest((p) => p.z > z + 3 && p.y === 1.62 && p.air === 0, 'a click walks')
+      const there = await pose()
+      assert.ok(there.yaw === yaw && Math.abs(there.x - x) < 6 && walkable(there.x, there.z))
+      // The sky leads nowhere.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      await page.mouse.click(720, 120)
+      await page.waitForTimeout(300)
+      assert.deepEqual(await pose(), { x, z, yaw, y: 1.62, pitch: 6, air: 0 })
     }
-    await click('#details')
-    await click('#compare')
-    assert.ok(await page.isVisible('#plate'))
-    await page.locator('#opacity').focus()
-    await page.keyboard.press('ArrowRight')
-    assert.equal(await page.locator('#plate').evaluate((e) => e.style.opacity), '0.56')
-    if (!mobile) {
-      assert.match(await reloadView(), /opacity=56/)
-      assert.ok(await page.isVisible('#plate'))
-    }
-    await click('#closeCompare')
-    await click('#mini')
-    await click('#zoomIn')
-    await click('#zoomOut')
-    await click('#fit')
-    await shot('map')
-    await click('#find')
-    await page.fill('#find', 'Pologne')
-    await click('#list button')
-    if (mobile) {
-      assert.match(await reloadView(), /map=/)
-      assert.match(await page.innerText('#choice'), /Pologne/)
-    }
-    await click('#openPhoto')
-    await page.waitForFunction(() => document.querySelector('#lightbox img')?.naturalWidth > 0)
-    await click('#closePhoto')
-    await click('#jump')
-    assert.equal(await title(), 'Pologne')
-    await shot('poland')
-    // The waterfront restaurants share plan numbers with inland
-    // buildings. Search for each by name and verify the actual arrival.
-    for (const [term, label, image] of [
-      ['Tamise', 'La Tamise', 'A73765X'],
-      ['Corne', 'La Corne d’Or', 'A45418'],
-      ['Belgique', 'Belgique', 'A47136S'],
-      ['Italie', 'Italie', 'A45525'],
+    // Links made before the map became the scene.
+    for (const [hash, check] of [
+      ['0,70,94,29,-37,-11,1,-1,map&map=18,103,2,-1&build=x', (p) => p.air === 1 && p.y > 300],
+      ['0,70,94,29,-37,-11,1,-1,explore&notes=1', (p) => p.x === 70 && p.y === 29],
+      ['1,3,9.075,1.62,104,13,0,-1,explore&opacity=55', (p) => p.x === 3 && p.y === 1.62],
     ]) {
-      await click('#mini')
-      await click('#find')
-      await page.fill('#find', term)
-      const row = page.locator('#list button').filter({ hasText: label })
-      assert.equal(await row.count(), 1)
-      if (mobile) await row.tap()
-      else await row.click()
-      assert.ok((await page.getAttribute('#openPhoto img', 'src')).endsWith('/' + image + '.jpg'))
-      await click('#jump')
-      assert.equal(await title(), label)
-      await shot('visit-' + image)
+      await page.evaluate((h) => (location.hash = '#' + h), hash)
+      await rest(check, hash)
     }
-    console.log(name, 'photo and map passed')
+    assert.equal(await title(), 'Rue des Boutiques')
+    console.log(name, 'movement passed')
   }
 
-  async function browseArchive() {
+  async function browse() {
     await click('#archiveBtn')
-    await page.waitForFunction(() => document.querySelector('.photo img')?.naturalWidth > 0)
+    await page.waitForFunction(() => document.querySelector('.tile img')?.naturalWidth > 0)
     await shot('archive')
-    await page.fill('#query', 'PH2641')
-    await click('.photo')
-    const collard = page.locator('#lightbox .credit')
-    assert.match(await collard.textContent(), /Collard.*1851–1861.*Musée Carnavalet/)
-    assert.equal(await collard.locator('a[href$="/full/PH2641.jpg"]').count(), 1)
-    assert.equal(await page.locator('#matchPhoto').count(), 0)
+    // One endless wall.
+    const tiles = page.locator('.tile')
+    const listed = await page.evaluate(async () =>
+      (await (await fetch('./data/sources.json')).json()).filter(
+        (s) => s.thumb && s.type !== 'material',
+      ),
+    )
+    const all = listed.map((s) => s.id)
+    // Whoever looks at a picture sees a link to the page it came from.
+    const sourced = async (selector, id) => {
+      const a = page.locator(selector).first()
+      assert.equal(await a.getAttribute('href'), listed.find((s) => s.id === id).link, id)
+      const box = await a.boundingBox()
+      const { width, height } = page.viewportSize()
+      assert.ok(box?.height > 8 && box.x >= 0 && box.y >= 0, id + ' source')
+      assert.ok(box.x + box.width <= width && box.y + box.height <= height, id + ' source')
+    }
+    for (let i = 0; i < 80 && (await tiles.count()) < all.length; i++) {
+      await page.evaluate(() => document.getElementById('archive').scrollTo(0, 1e7))
+      await page.waitForTimeout(50)
+    }
+    assert.equal(await tiles.count(), all.length)
+    assert.ok(all.length >= 700)
+    const { over, outside } = await page.evaluate(() => {
+      const root = document.getElementById('archive')
+      return {
+        over: root.scrollWidth - root.clientWidth,
+        outside: [...document.querySelectorAll('.tile')].filter(
+          (t) => t.getBoundingClientRect().right > innerWidth + 1,
+        ).length,
+      }
+    })
+    assert.deepEqual([over, outside], [0, 0])
+    assert.match(await page.innerText('#credits'), /Sources and credits.*OpenStreetMap/)
+    // A photograph without a camera opens large, with its credit.
+    const single = all.find((id) => !comparisonViews.some((m) => m.id === id))
+    await click('.tile[data-photo="' + single + '"]')
+    assert.ok(await page.isVisible('#lightbox img'))
+    await sourced('#lightbox .credit a', single)
+    await shot('photograph')
     await click('#closePhoto')
-    await page.fill('#query', 'Delza')
-    await click('.photo')
-    await click('#matchPhoto')
-    await page.waitForFunction(() => document.querySelector('#original').naturalWidth > 0)
-    assert.match(await page.textContent('#historical'), /A45530/)
-    const plate = await page.locator('#original').boundingBox(),
-      scene = await page.locator('#view').boundingBox()
-    assert.equal(plate.width, scene.width)
-    assert.equal(plate.height, scene.height)
-    assert.ok(mobile ? scene.y >= plate.y + plate.height : scene.x >= plate.x + plate.width)
-    assert.ok(await page.isHidden('#pad'))
-    await shot('match')
-    if (!mobile) assert.match(await reloadView(), /match=A45530/)
-    // Both the top edge of a portrait scan and its caption can be hidden by
-    // the immersive header while the two image rectangles still match.
+    // One with a camera opens straight into the comparison.
+    await click('.tile[data-photo="A45530"]')
+    await page.waitForSelector('#pair[data-photo="A45530"]')
     const start = comparisonViews.findIndex((m) => m.id === 'A45530')
-    for (const { id } of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
-      if (id !== 'A45530') await click('#otherPlate')
+    for (const m of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
+      // The last name printed is the view that stopped the scene.
+      process.stdout.write(m.id + ' ')
+      if (m.id !== 'A45530') await click('#otherPlate')
+      await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
       await page.locator('#original').evaluate((img) => img.decode())
-      const [header, caption, photo, label, render, button] = await Promise.all(
-        ['header', '#historical', '#original', '#rendered', '#view', '#fromHere'].map((s) =>
-          page.locator(s).boundingBox(),
-        ),
+      await page.waitForFunction(() => document.getElementById('pairCredit').textContent)
+      await sourced('#pairCredit a', m.id)
+      const [close, photo, scene, footer] = await Promise.all(
+        ['#closePair', '#frame', '#view', '#pair footer'].map((s) => page.locator(s).boundingBox()),
       )
-      assert.ok((await page.textContent('#historical')).includes(id))
-      assert.ok(caption.y >= header.y + header.height)
-      assert.ok(caption.y + caption.height <= photo.y)
-      assert.ok(label.y >= (mobile ? photo.y + photo.height : header.y + header.height))
-      assert.ok(label.y + label.height <= render.y)
-      assert.ok(render.y + render.height <= button.y)
-      assert.equal(photo.width, render.width)
-      assert.equal(photo.height, render.height)
+      assert.equal(await page.getAttribute('#original', 'src'), photoPath(m))
+      assert.deepEqual([photo.width, photo.height], [scene.width, scene.height], m.id)
+      assert.ok(mobile ? scene.y >= photo.y + photo.height : scene.x >= photo.x + photo.width)
+      assert.ok(photo.y >= close.y + close.height - 1 && scene.y + scene.height <= footer.y, m.id)
+      assert.ok(footer.x >= 0 && footer.x + footer.width <= page.viewportSize().width)
     }
+    await click('#otherPlate')
+    await page.waitForSelector('#pair[data-photo="A45530"]')
+    await shot('match')
+    // Both sides share one zoom, which a link keeps.
+    await click('#frame')
+    await page.waitForSelector('body.enlarged')
+    const crop = () => page.locator('#original').evaluate((e) => e.style.transform)
+    const zoomed = await crop()
+    assert.match(await reload(), /match=A45530&detail=A45530%2C2.5/)
+    assert.equal(await crop(), zoomed)
+    await click('#frame')
+    await page.waitForSelector('body:not(.enlarged)')
+    // Going there keeps the photographer's spot, height, direction and lens.
+    const { width, height } = page.viewportSize()
+    for (const m of comparisonViews) {
+      const { view, fov } = departure(m, width / height)
+      await page.evaluate((id) => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=' + id), m.id)
+      await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
+      await click('#fromHere')
+      assert.ok(await page.isHidden('#pair'))
+      const at = await pose()
+      for (const k of ['x', 'z', 'y', 'pitch'])
+        assert.ok(Math.abs(at[k] - view[k]) < 0.01, m.id + ' ' + k)
+      const link = await page.evaluate(() => location.hash)
+      assert.ok(
+        Math.abs(Number(link.match(/fov=([\d.]+)/)?.[1]) - fov) < 0.01,
+        m.id + ' lens in ' + link,
+      )
+    }
+    // Coming down from the highest one starts there, without a jump.
+    await page.evaluate(() => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=A-144_0025'))
+    await page.waitForSelector('#pair[data-photo="A-144_0025"]')
     await click('#fromHere')
+    const top = await pose()
+    await page.evaluate(() =>
+      document.getElementById('view').dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })),
+    )
+    const next = await pose()
+    assert.ok(Math.hypot(next.x - top.x, next.z - top.z) < 40 && Math.abs(next.y - top.y) < 40)
+    await page.evaluate(() => (location.hash = '#0,70,94,29,-37,-11,1,-1,explore'))
+    // Closing goes back to where the photograph was opened.
+    await click('#archiveBtn')
+    await page.waitForSelector('.tile')
+    await click('.tile >> nth=0')
+    await page.waitForSelector('#pair:not([hidden])')
+    await click('#closePair')
+    assert.ok(await page.isVisible('#archive'))
+    // The former comparison page and its close-ups.
+    await page.evaluate(
+      () => (location.hash = '#0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5,0.627,0.402'),
+    )
+    await page.waitForSelector('#pair[data-photo="751"]')
+    await page.waitForSelector('body.enlarged')
+    await page.evaluate(() => (location.hash = '#0,70,94,29,-37,-11,1,-1,archive&tab=2&page=3&q=PLUMET'))
+    await page.waitForSelector('#archive:not([hidden])')
     assert.ok(await page.isHidden('#pair'))
-    assert.ok(await page.isVisible('#view'))
-    await click('#archiveBtn')
-    await page.fill('#query', '')
-
-    await click('#nextPage')
-    await click('#back')
-    // Provence has a place but no comparison camera, so it offers the visit.
-    await page.fill('#query', 'A45402')
-    await click('.photo')
-    await click('#goPhoto')
-    assert.equal(await title(), 'Provence')
-    await click('#archiveBtn')
-    await page.fill('#query', '')
-    await click('[data-tab="1"]')
-    await page.fill('#query', 'pont alexandre')
-    assert.ok((await page.locator('#results a').count()) > 0)
-    await click('[data-tab="2"]')
-    await page.fill('#query', 'PLUMET')
-    if (!mobile) {
-      await reloadView()
-      assert.equal(await page.inputValue('#query'), 'PLUMET')
-    }
-    assert.match(await page.getAttribute('#results a', 'href'), /cnum.cnam.fr/)
-    await page.fill('#query', '')
-    await click('[data-tab="3"]')
-    assert.ok((await page.locator('#results a').count()) >= 15)
-    await click('[data-tab="4"]')
-    await page.fill('#query', 'Siégel')
-    // The MAX plate now indexes Siégel mannequins as well as the two
-    // direct storefront records. Check identities as the archive grows.
-    for (const id of ['MAD-Siegel', 'CNAM-XI-23', 'Herbst-32'])
-      assert.equal(await page.locator('[data-target="' + id + '"]').count(), 1)
-    assert.match(await page.getAttribute('[data-target="Herbst-32"] a', 'href'), /pdf#page=15$/)
-    if (!mobile) await reloadView()
-    assert.equal(await page.inputValue('#query'), 'Siégel')
-    await click('[data-target="Herbst-32"] [data-related="A47154"]')
-    assert.ok(await page.isVisible('#matchPhoto'))
-    await click('#closePhoto')
-    // A link-only period source must remain discoverable and lead back
-    // to the registered photograph without loading an unlicensed scan.
-    await page.fill('#query', 'PC26')
-    const postcard = page.locator('[data-target="PC26"]')
-    assert.equal(await postcard.count(), 1)
-    assert.equal(await postcard.locator('img').count(), 0)
-    assert.equal(await postcard.locator('a[href*="arianamartin.com"]').count(), 1)
-    await click('[data-target="PC26"] [data-related="751"]')
-    assert.ok(await page.isVisible('#matchPhoto'))
-    await click('#closePhoto')
-    for (const id of ['A73765X', 'A47099', 'A45572S', 'PH2641']) {
-      await page.fill('#query', id)
-      const scan = page.locator(`[data-target="${id}"] a[href$="/full/${id}.jpg"] img`)
-      await scan.scrollIntoViewIfNeeded()
-      await scan.evaluate((img) => img.decode())
-    }
-    // A study also listed for research opens its own plate, with the
-    // related benchmark remaining available as a separate control.
-    await page.fill('#query', 'A73765X')
-    const study = page.locator('[data-target="A73765X"]')
-    assert.equal(await study.locator('[data-related]').count(), 2)
-    await click('[data-target="A73765X"] [data-related="A73765X"]')
-    assert.match(await page.innerText('#matchPhoto'), /Camera study/)
-    assert.equal(await page.getAttribute('#lightbox img', 'src'), './photos/A73765X.jpg')
-    await click('#closePhoto')
-    await page.fill('#query', '750')
-    const east = page.locator('[data-target="750"]')
-    await east.locator('img').scrollIntoViewIfNeeded()
-    await east.locator('img').evaluate((img) => img.decode())
-    assert.equal(await east.locator('a[href$="/full/750.jpg"] img').count(), 1)
-    assert.equal(await east.locator('[data-related="A45530"]').count(), 1)
-    await page.fill('#query', 'later detail')
-    assert.equal(await page.locator('[data-target] img').count(), 3)
-    for (const img of await page.locator('[data-target] img').all()) {
-      await img.scrollIntoViewIfNeeded()
-      await img.evaluate((i) => i.decode())
-    }
-    await page.fill('#query', '')
-    await shot('future')
-    await click('#guide')
-    assert.ok(await page.isVisible('#help'))
-    const report = new URL(await page.getAttribute('#feedback', 'href'))
-    assert.match(report.searchParams.get('body'), /View: .*&build=.*&vp=/)
-    await click('#closeHelp')
-  }
-
-  async function tour() {
-    const names = new Set()
-    for (let i = 0; i < 10; i++) {
-      assert.equal(await page.getByRole('heading').and(page.locator('#captions h1')).count(), 1)
-      assert.equal(await page.locator('#counts > span:visible').count(), 1)
-      assert.equal(await page.locator('#count').innerText(), String(i + 1).padStart(2, '0') + ' / 10')
-      names.add(await title())
-      await click('#details')
-      await page.waitForFunction(() => document.querySelector('#enlarge img')?.naturalWidth > 0)
-      await click('#closeNotes')
-      await shot('stop-' + i)
-      await click('#next')
-    }
-    assert.equal(names.size, 10)
-    await page.keyboard.press('m')
-    await page.waitForSelector('#plan')
-    await page.keyboard.press('m')
-    await page.waitForSelector('#view')
   }
 }
 try {
   console.log('Checking', url)
-  const options = process.argv.slice(2).filter((x) => x !== '--live')
+  const options = process.argv.slice(2).filter((x) => !['--live', '--quick'].includes(x))
   assert.ok(
     options.length <= 1 &&
       (!options.length || ['--desktop', '--touch', '--tour', '--archive'].includes(options[0])),
   )
   const [suite] = options
+  const runs = []
   if (suite !== '--touch')
-    await exercise(false, suite === '--tour' ? 'tour' : suite === '--archive' ? 'archive' : 'all')
-  if (!suite || suite === '--touch') await exercise(true)
+    runs.push([false, suite === '--tour' ? 'tour' : suite === '--archive' ? 'archive' : 'all'])
+  if (!suite || suite === '--touch') runs.push([true])
+  if (quick) await Promise.all(runs.map((r) => exercise(...r)))
+  else for (const r of runs) await exercise(...r)
   assert.deepEqual(errors, [])
 } catch (error) {
   for (const context of browser.contexts()) {

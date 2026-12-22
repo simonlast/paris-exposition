@@ -125,28 +125,36 @@
   "x": -66,
   "z": 322,
   "place": "6",
-  "documented": "The complete composition is visible in A45415. The official report names Jean Adler.",
-  "guessed": "Fine detail below the resolution of the autochrome."
+  "documented": "The painting is copied from four autochromes: A45415, A46154, A47175S and A47176S. The official report names Jean Adler.",
+  "guessed": "Small gaps behind roses and planting were closed with the surrounding paint."
  },
  "mural-sports": {
   "name": "Les Sports · Marret",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-parure": {
   "name": "La Parure · Guillonnet",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from two straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-jardins": {
   "name": "Les Jardins · Guillonnet",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail. Its left border is set in from Les Sports."
  },
  "mural-architecture": {
-  "name": "L’Architecture",
+  "name": "L’Architecture · Marret",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-metiers": {
   "name": "Painted panels · Rapin, Marret and Guillonnet",
@@ -173,7 +181,9 @@
   "kind": "mural",
   "x": 124.08,
   "z": -119,
-  "place": "64"
+  "place": "64",
+  "documented": "The three panels are copied from A45403.",
+  "guessed": "Palm fibre hidden by chestnut leaves continues the visible pattern. The cut depth is an estimate."
  },
  "relief-darde": {
   "name": "Fireplace · Dardé",
@@ -420,5 +430,81 @@
  "view-demolition": {
   "name": "Taking the exhibition down",
   "kind": "view"
+ },
+ "mural-transports": {
+  "name": "Les Transports · Marret",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from one near oblique view and three distant ones.",
+  "guessed": "The left border is set in from Les Sports."
+ },
+ "mural-rue": {
+  "name": "La Rue · Marret",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from three distant views.",
+  "guessed": "Faces and lettering are softer than on the canvas. The right border is set in from Les Sports."
+ },
+ "mural-theatre": {
+  "name": "Le Théâtre · Guillonnet",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from seven distant views.",
+  "guessed": "Fine drawing is softer than on the canvas."
+ },
+ "mural-enseignement": {
+  "name": "L’Enseignement · Rapin",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from three near oblique views and four distant ones.",
+  "guessed": "The left twentieth comes from distant views and is softer. The left border is set in from Les Sports."
+ },
+ "mural-mobilier": {
+  "name": "Le Mobilier · Rapin",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from eight distant views.",
+  "guessed": "Fine drawing is softer than on the canvas. The left border is set in from Les Sports."
+ },
+ "pergola-douce-france": {
+  "name": "Pergola de la Douce France",
+  "kind": "pavilion"
+ },
+ "transformer": {
+  "name": "Electric transformer",
+  "kind": "pavilion"
+ },
+ "halte-relais": {
+  "name": "Halte-relais for motorists",
+  "kind": "pavilion"
+ },
+ "pavilion-bretagne": {
+  "name": "Maison de Bretagne",
+  "kind": "pavilion"
+ },
+ "pavilion-esprit-nouveau": {
+  "name": "Esprit Nouveau",
+  "kind": "pavilion"
+ },
+ "mural-collectionneur-east": {
+  "name": "Painting behind the east porch",
+  "kind": "mural",
+  "place": "19",
+  "documented": "Copied from three photographs.",
+  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+ },
+ "mural-collectionneur-west": {
+  "name": "Painting behind the west porch",
+  "kind": "mural",
+  "place": "19",
+  "documented": "Copied from three photographs.",
+  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+ },
+ "mural-stryjenska": {
+  "name": "The Twelve Months · Zofia Stryjeńska",
+  "kind": "mural",
+  "place": "66",
+  "documented": "Copied from two colour photographs and one in black and white.",
+  "guessed": "Strips behind the columns are plain ground. November to February are known only in black and white, so they are shown without colour. No photograph found shows September and October."
  }
 }

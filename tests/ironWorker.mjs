@@ -3,6 +3,9 @@
 import { chromium } from 'playwright'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
@@ -13,7 +16,8 @@ const app = built
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader'] }
+const browser = await chromium.launch(chrome)
 
 async function checkTransfer(site) {
   const page = await browser.newPage()
@@ -68,7 +72,11 @@ async function checkBuild(site) {
   // Keep the first real WebGL frame, but avoid continuously rendering water
   // in software while the CI browser is checking cache and transfer bytes.
   const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
-  const page = await browser.newPage(options)
+  // A private window caches in memory and drops files once the scene fills it.
+  // Visitors have a cache on disk, so test the return visit with one.
+  const profile = await mkdtemp(join(tmpdir(), 'paris-'))
+  const visitor = await chromium.launchPersistentContext(profile, { ...chrome, ...options })
+  const page = await visitor.newPage()
   page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -77,11 +85,13 @@ async function checkBuild(site) {
     if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
   })
   const workers = [],
+    cities = [],
     builders = [],
     transcoders = []
   page.on('worker', (w) => {
     if (w.url().startsWith('blob:')) transcoders.push(w)
     else if (w.url().includes('build.worker-')) builders.push(w.url())
+    else if (w.url().includes('paris.worker-')) cities.push(w.url())
     else workers.push(w.url())
   })
   async function start() {
@@ -105,13 +115,15 @@ async function checkBuild(site) {
   assert.deepEqual(errors, [])
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
   assert.equal(workers.length, 2)
+  assert.equal(cities.length, 2, 'One city worker per load')
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
   assert.ok(builders.length >= 4, 'The workshop did not open')
   assert.ok(cold > 0)
   assert.equal(warm, 0)
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
-  await page.close()
+  await visitor.close()
+  await rm(profile, { recursive: true, force: true })
   // The walk must survive without the pavilion workers, only more slowly.
   const alone = await browser.newPage(options)
   alone.setDefaultTimeout(90000)

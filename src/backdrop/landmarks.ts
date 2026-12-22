@@ -18,121 +18,16 @@ export function locate(lat: number, lon: number) {
   return { x: east * c - north * s, z: -(east * s + north * c) }
 }
 
-// Half width of the tower and of each leg against height, in metres.
-const profile = [
-  [0, 62.4, 12.8],
-  [14, 54.6, 12],
-  [28, 47.6, 11.2],
-  [43, 41.2, 10.4],
-  [57.6, 35.4, 9.6],
-  [72, 29.8, 8.2],
-  [87, 25.4, 7.4],
-  [101, 22, 6.8],
-  [115.7, 19.4, 6.4],
-  [132, 16.4, 5.8],
-  [150, 13.9, 5.2],
-  [168, 11.9, 4.7],
-  [186, 10.2, 4.4],
-  [205, 8.7, 4.3],
-  [224, 7.5, 3.75],
-  [243, 6.5, 3.25],
-  [262, 5.6, 2.8],
-  [276, 5.1, 2.55],
-]
-export function eiffel(m: Mass) {
-  const { x, z } = locate(48.85837, 2.29448)
-  m.at(x, 0, z, 41, () => {
-    for (const sx of [-1, 1])
-      for (const sz of [-1, 1])
-        for (let i = 1; i < profile.length; i++) {
-          const [y, w, l] = profile[i - 1],
-            [Y, W, L] = profile[i]
-          const corner = (h: number, a: number, b: number, k: number): [number, number, number] => [
-            sx * (a - (k & 1 ? 2 * b : 0)),
-            h,
-            sz * (a - (k & 2 ? 2 * b : 0)),
-          ]
-          const thick = y < 116 ? 1.7 : 1.15
-          for (let k = 0; k < 4; k++) m.beam(corner(y, w, l, k), corner(Y, W, L, k), thick, iron)
-          for (const [a, b] of [
-            [0, 1],
-            [2, 3],
-            [0, 2],
-            [1, 3],
-          ]) {
-            m.beam(corner(y, w, l, a), corner(Y, W, L, b), thick * 0.62, iron)
-            m.beam(corner(y, w, l, b), corner(Y, W, L, a), thick * 0.62, iron)
-            m.beam(corner(Y, W, L, a), corner(Y, W, L, b), thick * 0.6, iron)
-          }
-        }
-    // Platforms, their fascias, and the arches hung below the first.
-    for (const [y, w, h] of [
-      [53, 38, 6.6],
-      [112, 21.5, 5.2],
-      [273.5, 8.4, 4.4],
-    ]) {
-      m.box(0, y, 0, 2 * w, h * 0.45, 2 * w, iron, Finish.iron, Finish.iron)
-      m.box(0, y + h * 0.45, 0, 2 * w - 3, h * 0.55, 2 * w - 3, 0x5b4634, Finish.iron, Finish.iron)
-    }
-    for (const turn of [0, 90, 180, 270])
-      m.at(0, 0, 0, turn, () => {
-        for (let i = 0; i < 16; i++) {
-          const a = Math.PI * (0.06 + (0.88 * i) / 16),
-            b = Math.PI * (0.06 + (0.88 * (i + 1)) / 16)
-          const at = (t: number, r: number): [number, number, number] => {
-            const y = 13 + Math.sin(t) * r
-            return [-Math.cos(t) * r, y, 56.5 - y * 0.37]
-          }
-          m.beam(at(a, 37), at(b, 37), 1.6, iron)
-          m.beam(at(a, 41), at(b, 41), 1.4, iron)
-          m.beam(at(a, 37), at(b, 41), 0.8, iron)
-          m.beam(at(a, 41), at(b, 37), 0.8, iron)
-        }
-      })
-    m.turned(
-      0,
-      0,
-      [
-        [4.6, 278],
-        [4.6, 283],
-        [3, 287],
-        [2.2, 293],
-        [1, 296],
-        [0.5, 312],
-      ],
-      8,
-      iron,
-      Finish.iron,
-    )
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box(sx * 50, 0, sz * 50, 26, 4, 26, stone)
-  })
-}
-
 function colonnade(m: Mass, count: number, pitch: number, r: number, y: number, h: number, z: number) {
   for (let i = 0; i < count; i++) m.column((i - (count - 1) / 2) * pitch, y, z, r, h, pale, 10)
 }
 
 // The left bank between the esplanade and the bridge at Concorde.
 export function leftBank(m: Mass) {
-  // Foreign ministry, 1855.
-  m.at(268, 0, 172, 180 - 5.71, () => {
-    m.box(0, 0, -9, 106, 15.4, 18, stone, Finish.facade)
-    m.box(0, 15.4, -9, 107.4, 0.9, 19.4, pale)
-    m.roof(0, 16.3, -9, 105, 6.4, 18, 8, slate)
-    for (const x of [-46, 0, 46]) {
-      m.box(x, 0, -8, 15, 17, 19, stone, Finish.facade)
-      m.box(x, 17, -8, 16.2, 0.8, 20.2, pale)
-      m.roof(x, 17.8, -8, 15, 7.4, 19, 6.2, slate)
-      for (const s of [-1, 1]) m.box(x + s * 5.4, 18, -8, 1.5, 8.2, 3.2, 0x9d8468)
-    }
-    m.box(0, 0, 24, 118, 1.2, 0.5, stone)
-  })
-  // Palais Bourbon turns its portico to the bridge.
-  m.at(392, 0, 178, 180 + 21.7, () => {
-    m.box(0, 0, -22, 96, 13.5, 40, stone, Finish.facade)
-    m.box(0, 13.5, -22, 97.2, 0.8, 41.2, pale)
-    m.roof(0, 14.3, -22, 95, 5.4, 39, 14, slate)
-    m.box(0, 0, 0, 34, 18.6, 16, stone)
+  // Palais Bourbon turns its portico to the bridge. Its courts and wings, and
+  // the foreign ministry beside it, belong to the surveyed city.
+  m.at(387.5, 0, 144.2, 180 + 21.1, () => {
+    m.box(0, 0, 0, 42, 18.6, 16, stone)
     for (let i = 0; i < 12; i++) m.box(0, i * 0.36, 14.4 - i * 0.52, 36, 0.36, 1.2, pale)
     colonnade(m, 12, 2.75, 0.62, 4.3, 10.6, 7.6)
     m.box(0, 0, 4, 32.4, 4.3, 8.6, pale)
@@ -148,15 +43,26 @@ export function leftBank(m: Mass) {
   })
   // Sainte-Clotilde and its twin openwork spires.
   const { x, z } = locate(48.8585, 2.3193)
+  const sooty = 0x8d8576
   m.at(x, 0, z, 118, () => {
-    m.box(0, 0, -30, 19, 24, 86, grey)
+    // Bays of the nave: buttresses, aisle roofs, and lancets high and low.
+    for (let k = 0; k < 10; k++)
+      for (const s of [-1, 1]) {
+        const at = 5 - 7.2 * k
+        m.box(s * 18.6, 0, at, 2.2, 15, 1.3, sooty)
+        m.beam([s * 18.2, 14, at], [s * 9.4, 21, at], 0.8, sooty, Finish.stone)
+        m.box(s * 9.6, 15, at - 3.6, 0.12, 7, 2.6, dark, Finish.window)
+        m.box(s * 18.05, 3.5, at - 3.6, 0.12, 6, 2.2, dark, Finish.window)
+      }
+    for (const s of [-1, 1]) m.at(s * 13.7, 12, -30, 90, () => m.roof(0, 0, 0, 80, 9, 3, 0, slate))
+    m.box(0, 0, -30, 19, 24, 86, sooty)
     m.at(0, 0, -30, 90, () => m.roof(0, 24, 0, 86, 11, 20, 0, slate))
-    m.box(0, 0, -30, 36, 12, 80, grey, Finish.facade)
-    m.box(0, 0, -46, 46, 22, 14, grey)
+    m.box(0, 0, -30, 36, 12, 80, sooty)
+    m.box(0, 0, -46, 46, 22, 14, sooty)
     m.roof(0, 22, -46, 46, 10, 14, 0, slate)
-    m.box(0, 0, 14, 10, 30, 8, grey)
+    m.box(0, 0, 14, 10, 30, 8, sooty)
     for (const s of [-1, 1]) {
-      m.box(s * 9.4, 0, 14, 8.6, 38, 8.6, grey)
+      m.box(s * 9.4, 0, 14, 8.6, 38, 8.6, sooty)
       for (const h of [14, 26]) m.box(s * 9.4, h, 18.35, 2, 8, 0.12, dark, Finish.window)
       for (const a of [-1, 1])
         for (const b of [-1, 1])
@@ -169,7 +75,7 @@ export function leftBank(m: Mass) {
               [0, 48],
             ],
             4,
-            grey,
+            sooty,
           )
       m.turned(
         s * 9.4,
@@ -182,7 +88,7 @@ export function leftBank(m: Mass) {
           [0, 71.5],
         ],
         8,
-        grey,
+        sooty,
       )
     }
   })
@@ -285,6 +191,10 @@ function arches(
   face.lineTo(length / 2 + 6, top)
   face.lineTo(a - 6, top)
   m.slab(face, 0, deck, tint)
+  // Stone setts between two paved footways.
+  m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)
+  for (const s of [-1, 1])
+    m.box(0, top - 0.1, s * deck * 0.405, length + 12, 0.28, deck * 0.19, 0xb3aa9a)
   for (const s of [-1, 1]) {
     // Voussoirs drawn as a slightly proud ring.
     for (let i = 0; i < count; i++) {
@@ -328,7 +238,9 @@ function arches(
 export function westBridges(m: Mass) {
   // Pont des Invalides, 1855: four arches. PH2641 records the allegories
   // on the middle pier, here a silhouette only.
-  m.at(-231, 0, 23, 2.29 + 90, () => {
+  // The straight-down photograph of 24 May 1925 has its axis at x -239 on
+  // the right bank and -229 on the left.
+  m.at(-234, 0, 22, 84.95, () => {
     arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
@@ -388,10 +300,9 @@ export function rightBank(m: Mass) {
 // Landmarks beyond the far plane stand closer at a proportionate size. The
 // angle each one fills from the grounds is unchanged.
 export function horizon(m: Mass) {
-  const far = (lat: number, lon: number, base: number, turn: number, draw: () => void, limit = 2150) => {
+  const far = (lat: number, lon: number, base: number, turn: number, draw: () => void) => {
     const { x, z } = locate(lat, lon)
-    const k = Math.min(1, limit / Math.hypot(x, z))
-    m.at(x * k, base * k, z * k, turn, draw, k)
+    m.at(x, base, z, turn, draw)
   }
   const white = 0xe9e4d8
   far(48.8867, 2.3431, 92, 185, () => {
@@ -480,57 +391,50 @@ export function horizon(m: Mass) {
     )
   })
   // The old Palais du Trocadéro on its hill, with two slim towers.
-  far(
-    48.8622,
-    2.2882,
-    24,
-    90,
-    () => {
+  far(48.8622, 2.2882, 24, 90, () => {
+    m.turned(
+      0,
+      0,
+      [
+        [29, 0],
+        [29, 24],
+        [30, 25],
+        [27, 26],
+        [27, 31],
+        [24, 36],
+        [16, 42],
+        [6, 45],
+        [5, 49],
+        [0, 52],
+      ],
+      28,
+      stone,
+    )
+    for (const s of [-1, 1]) {
+      m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
+      m.box(s * 33, 62, -4, 10, 6, 10, pale)
       m.turned(
-        0,
-        0,
+        s * 33,
+        -4,
         [
-          [29, 0],
-          [29, 24],
-          [30, 25],
-          [27, 26],
-          [27, 31],
-          [24, 36],
-          [16, 42],
-          [6, 45],
-          [5, 49],
-          [0, 52],
+          [4.4, 68],
+          [4, 73],
+          [1.6, 77],
+          [0, 82],
         ],
-        28,
-        stone,
+        8,
+        0x8a7a52,
+        Finish.lead,
       )
-      for (const s of [-1, 1]) {
-        m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
-        m.box(s * 33, 62, -4, 10, 6, 10, pale)
-        m.turned(
-          s * 33,
-          -4,
-          [
-            [4.4, 68],
-            [4, 73],
-            [1.6, 77],
-            [0, 82],
-          ],
-          8,
-          0x8a7a52,
-          Finish.lead,
-        )
-        for (let i = 0; i < 9; i++) {
-          const a = 0.35 + i * 0.11
-          m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
-            m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
-            m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
-          })
-        }
+      for (let i = 0; i < 9; i++) {
+        const a = 0.35 + i * 0.11
+        m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
+          m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
+          m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
+        })
       }
-    },
-    1900,
-  )
+    }
+  })
   far(48.8738, 2.295, 26, 60, () => {
     const front = new Shape()
     front.moveTo(-22.4, 0)

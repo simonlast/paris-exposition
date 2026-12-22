@@ -1,0 +1,26 @@
+# Cours-la-Reine
+
+Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
+
+## Settled
+
+- Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
+- Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- The ring of piers at the Concorde gate is centred on (338.3, -155.3).
+- `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
+- `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
+- The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
+
+## Traps
+
+- Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- Each pavilion has its own frame. Changing the frame moves its photo cameras.
+
+## Open
+
+The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
+
+- The ironwork of the Polish garden gate is too solid. A second mast is missing beside the Swedish pool (A45526).
+- The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
+- Belgium: the procession along the west side, and the statue that stood at the entrance.
+- The figures at Poland, Sweden and the gate are stand-ins.

@@ -1,6 +1,7 @@
+import { turfed } from '../gardens.ts'
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
-import { Form, letters, type XYZ } from './form.ts'
+import { Form, type XYZ } from './form.ts'
 import { czechSite } from './plan.ts'
 
 // Czechoslovakia, Josef Gočár. Fitted jointly to A45401S, A46201 and plate
@@ -125,6 +126,13 @@ function prow(f: Form) {
   ]
   f.use('stone', cement, 0.97)
   prism(f, eaves, 8.18, 9.12)
+  f.use('plaster', 0xc6c2b6)
+  prism(
+    f,
+    eaves.map(([x, z]) => [x * 0.985, z * 0.97 - 0.12]),
+    9.1,
+    9.135,
+  )
   f.use('metal', 0x6f7172)
   for (let i = 0; i < 5; i++) {
     const [a, b] = [eaves[i], eaves[(i + 1) % 5]]
@@ -318,8 +326,6 @@ function wings(f: Form) {
     f.box(mid, 2.43, (front + body.back) / 2, out - body.half, 0.72, front - body.back, 0.012)
     f.use('stone', cement, 0.9)
     f.box(mid, 0, (front + body.back) / 2 + 0.2, out - body.half, 0.14, front - body.back + 0.4, 0.01)
-    f.use('metal', 0xc4b48a)
-    letters(f, 'REPUBLIQUE TCHECOSLOVAQUE', s * 5.32, 2.55, front + 0.012, 3.24, 0.17, 0.026, 0.02)
   }
   // Entrance on the right, its middle leaves folded open.
   f.use('stone', shadow)
@@ -382,6 +388,86 @@ function gallery(f: Form) {
     f.use('stone', cement)
     f.box(0, 0, z, 2 * hall.half - 0.04, hall.height, 0.1)
   }
+}
+
+// Flat pale roof and glazed west end, seen only from the air: a deep band over
+// three broad piers, two tall lights between them and a low porch in front.
+// Joints, glazing bars and the porch posts are inferred.
+function above(f: Form) {
+  const top = hall.height + 0.72,
+    pale = 0xc6c2b6,
+    w = hall.half + 0.05
+  // Mineral felt in metre-wide strips, inside a turned-up edge.
+  const strips = (x0: number, x1: number, from: number, to: number, y: number) => {
+    const n = Math.round((from - to) / 1)
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [from - ((from - to) * i) / n, from - ((from - to) * (i + 1)) / n]
+      f.use('plaster', pale, f.vary(0.055))
+      const lap = 0.012
+      f.quad([x0, y + lap, a], [x1, y + lap, a], [x1, y, b], [x0, y, b])
+    }
+  }
+  const step = -14
+  strips(-w + 0.16, w - 0.16, body.back - 0.02, step, top + 0.05)
+  strips(-w + 0.16, w - 0.16, step, hall.back + 0.12, top + 0.015)
+  f.use('metal', 0x7d807f)
+  f.box(0, top, step, 2 * w - 0.3, 0.1, 0.09, 0.01)
+  for (const s of [-1, 1])
+    f.box(
+      s * (w - 0.08),
+      top - 0.01,
+      (body.back + hall.back) / 2,
+      0.15,
+      0.12,
+      body.back - hall.back,
+      0.012,
+    )
+  f.box(0, top - 0.01, hall.back + 0.06, 2 * w, 0.12, 0.15, 0.012)
+  for (const [x, z] of [
+    [-3.1, -18],
+    [2.6, -26],
+  ]) {
+    f.use('metal', 0x5b5f5f)
+    f.lathe(
+      x,
+      z,
+      [
+        [top, 0.09],
+        [top + 0.5, 0.09],
+        [top + 0.5, 0.16],
+        [top + 0.56, 0.16],
+        [top + 0.6, 0],
+      ],
+      14,
+    )
+  }
+  f.at(0, 0, hall.back, 180, () => {
+    const h = 7.3
+    f.use('stone', 0xc9c8c3)
+    f.box(0, h, 0.12, 2 * w, top - h - 0.02, 0.3, 0.014)
+    for (const x of [-1, 0, 1]) f.box(x * (hall.half - 0.55), 0, 0.09, 1.1, h, 0.3, 0.014)
+    const wide = hall.half - 0.55 - 1.1
+    for (const s of [-1, 1]) {
+      const x = (s * (hall.half - 0.55)) / 2
+      f.use('glass', 0x262e30)
+      f.box(x, 3.1, 0.01, wide, h - 3.1, 0.02)
+      f.use('metal', 0x5d5f5e)
+      for (let i = 0; i <= 5; i++) f.box(x + wide * (i / 5 - 0.5), 3.1, 0.04, 0.055, h - 3.1, 0.06)
+      for (let i = 0; i <= 5; i++) f.box(x, 3.1 + ((h - 3.16) * i) / 5, 0.04, wide, 0.05, 0.05)
+      coralGlass(f, x - wide / 2, x + wide / 2, foot, 2.4, 0.02)
+    }
+    // Porch.
+    f.use('stone', cement)
+    f.box(0, 2.43, 2, 9.2, 0.6, 3.7, 0.012)
+    f.use('plaster', pale)
+    f.box(0, 3.03, 2, 8.9, 0.02, 3.4)
+    f.use('metal', 0x6f7172)
+    f.box(0, 3.03, 2, 3.4, 0.06, 1.7, 0.02)
+    f.use('stone', dark)
+    for (const x of [-4.2, -1.5, 1.5, 4.2]) f.box(x, 0.14, 3.5, 0.32, 2.29, 0.32, 0.012)
+    f.use('stone', cement, 0.9)
+    f.box(0, 0, 2.1, 9.4, 0.14, 4.2, 0.012)
+  })
 }
 
 // The older fountain in front, white marble on four clustered columns.
@@ -500,27 +586,40 @@ function bowl(f: Form, x: number, y: number, z: number) {
   )
   f.ball(x, y + 0.34, z, 0.22, 170, [0x4d5f33, 0x647444, 0xa5516a, 0xb98a9a], 0.075, 0.45)
 }
+// Outline of the pointed bed, each side drawn in a little.
+function bed(): [number, number][] {
+  const { x, z } = czechSite.fountain
+  return Array.from({ length: 24 }, (_, i) => {
+    const t = (i % 6) / 6,
+      a = (Math.floor(i / 6) * Math.PI) / 2,
+      b = a + Math.PI / 2,
+      r = czechSite.lawn * (1 - 0.1 * Math.sin(Math.PI * t))
+    return [
+      x + r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
+      z + r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
+    ]
+  })
+}
+const rise = 0.45
+export function czechLawn() {
+  const { x, z } = czechSite.fountain
+  const edge = bed()
+  // The bank falls evenly from the basin to the outline.
+  const height = (px: number, pz: number) => {
+    const a = (Math.atan2(px - x, pz - z) + 2 * Math.PI) % (Math.PI / 2)
+    const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
+    return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+  }
+  turfed(edge, height)
+}
 function lawn(f: Form) {
   const { x, z } = czechSite.fountain
-  const [reach, slices] = [czechSite.lawn, 11]
-  // Pointed bed, each side drawn in a little and banked up to the basin.
-  const rise = 0.45
-  const edge: [number, number][] = []
-  for (let k = 0; k < 4; k++)
-    for (let i = 0; i < 6; i++) {
-      const t = i / 6,
-        a = (k * Math.PI) / 2,
-        b = a + Math.PI / 2,
-        r = reach * (1 - 0.1 * Math.sin(Math.PI * t))
-      edge.push([
-        x + r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
-        z + r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
-      ])
-    }
+  const slices = 3
+  const edge = bed()
   f.use('lawn', 0xffffff)
   for (let i = 0; i < slices; i++) {
-    const y = 0.06 + (i / (slices - 1)) * 0.045
-    f.level(i / (slices - 1))
+    const y = 0.055 + i * 0.005
+    f.level(i / 4)
     for (let k = 0; k < edge.length; k++) {
       const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
       f.tri([x, y + rise, z], [a[0], y, a[1]], [b[0], y, b[1]], undefined, [
@@ -555,24 +654,25 @@ function lawn(f: Form) {
     f.bar([a[0], 0.32, a[1]], [b[0], 0.32, b[1]], 0.006)
   }
 }
-// Sales kiosk under a flat canopy, seen at the left of A46201.
+// Sales kiosk under a flat canopy, seen at the left of A46201. Its name hangs
+// from src/signs/places.ts. The plate cuts off the left end of the canopy.
 function kiosk(f: Form) {
   const { x, z } = czechSite.kiosk
   f.use('plaster', 0xdedbd2)
   f.box(x, 0.12, z, 1.7, 2, 1.7, 0.01)
   f.use('stone', shadow)
-  f.box(x + 0.4, 1.05, z + 0.86, 0.75, 0.85, 0.02)
+  f.box(x + 0.43, 1.0, z + 0.86, 0.8, 1.1, 0.02)
   f.use('wood', 0xcfc8b8)
-  f.box(x + 0.4, 1, z + 0.95, 0.95, 0.04, 0.24)
+  f.box(x + 0.21, 0.97, z + 0.95, 1.32, 0.04, 0.24)
   f.use('wood', 0x4a3324)
   f.box(x, 0.02, z, 1.86, 0.1, 1.86)
   for (const s of [-1, 1]) for (const d of [-1, 1]) f.box(x + s * 0.93, 0, z + d * 0.93, 0.09, 2.2, 0.09)
   f.use('plaster', 0xd9d7d0)
-  f.box(x + 0.15, 2.14, z, 2.7, 0.2, 2.5, 0.01)
+  f.box(x + 0.12, 2.14, z, 3.38, 0.3, 2.5, 0.01)
   f.use('wood', 0x4a3324)
-  for (let i = 0; i < 9; i++) f.box(x - 1.1 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
+  for (let i = 0; i < 11; i++) f.box(x - 1.43 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
   // Round bed at the foot of a mast beside it.
-  const [u, w] = [x + 1.05, z + 2.9]
+  const [u, w] = [x + 0.85, z + 2.9]
   f.use('stone', 0xb5ab99)
   f.lathe(
     u,
@@ -620,6 +720,7 @@ export function czechPavilion() {
   genius(f)
   wings(f)
   gallery(f)
+  above(f)
   fountain(f)
   lawn(f)
   kiosk(f)

@@ -1,0 +1,88 @@
+{
+  "name": "Paintings and frescoes",
+  "measured": true,
+  "pieces": [
+    {
+      "id": "le-poete",
+      "name": "Le Poète, by Jean Adler",
+      "photo": "A47175S",
+      "size": [
+        1000,
+        440
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Figures drawn by hand",
+          "shape": 0.25,
+          "detail": 0.19,
+          "crisp": 0.57,
+          "result": "beaten",
+          "why": "Six invented figures in place of the real painting."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Four plates laid over each other and averaged",
+          "shape": 0.96,
+          "detail": 0.72,
+          "crisp": 0.7,
+          "result": "beaten",
+          "why": "Simon found it accurate but dirty, soft and pale."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Only the marks that plates share, one clean colour per paint, drawn larger",
+          "shape": 0.94,
+          "detail": 0.7,
+          "crisp": 0.82,
+          "result": "best",
+          "why": "Simon found it blurry close up and dingy, but fine. It is live."
+        },
+        {
+          "n": 4,
+          "date": "2026-12-22",
+          "method": "Grain alone taken out of the plate average, one tone curve, hue by paint",
+          "shape": 0.91,
+          "detail": 0.71,
+          "crisp": 0.85,
+          "result": "beaten",
+          "why": "Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches."
+        }
+      ]
+    },
+    {
+      "id": "les-sports",
+      "name": "Les Sports, by Henri Marret",
+      "photo": "A47127S",
+      "size": [
+        1000,
+        518
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Three straight plates averaged, light evened by the patterned border",
+          "shape": 0.96,
+          "detail": 0.92,
+          "crisp": 1.2,
+          "result": "best",
+          "why": "The canvas itself. Simon approved it as the standard for every painting."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Haze lifted and colour strengthened",
+          "shape": 0.96,
+          "detail": 0.92,
+          "crisp": 1.29,
+          "result": "beaten",
+          "why": "Simon worried it was too vivid and slightly off. Lifting the haze also raised contrast and colour too far."
+        }
+      ]
+    }
+  ]
+}

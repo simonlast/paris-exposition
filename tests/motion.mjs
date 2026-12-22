@@ -1,5 +1,6 @@
 // Real keyboard input with a continuous drag on the actual game canvas.
 // Keep the whole-frame query open over all mirrors and the final resolve.
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
@@ -27,12 +28,12 @@ const route = soak ? 'orbit' : process.argv[machine ? 3 : 2]
 const avenueReturn = process.argv[2] === '--m5' && route === 'avenueReturn'
 // A single named tree pass can be replayed with the same inputs as the suite.
 const treeRoutes = [
-  ['underPomone', '0,54.2,93,1.62,180,43,0', 'w', 0],
+  ['underPomone', '0,55.4,99.5,1.62,180,43,0', 'w', 0],
   ['galleryTree', '0,61.25,80.5,1.62,180,43,0', 'w', 0],
   ['pastPrimavera', '0,-40.5,101,1.62,-90,34,0', 'w', 0],
   // Strafe along the aisle. Keep the fine wire, flower heads and
   // two clipped crowns in view through the middle of the pass.
-  ['pomoneAisle', '0,13,99.3,1.62,180,0,0', 'a', 0],
+  ['pomoneAisle', '0,14.2,105.8,1.62,180,0,0', 'a', 0],
 ]
 // Cross both faceted windows from opposite sides of the street.
 const caseRoutes = [
@@ -43,7 +44,7 @@ const caseRoutes = [
 // non-instanced shadow caster entering the garden during motion.
 const bankRoutes = [
   ['porteWest', '0,-9.38,-174,1.62,180,15,0', 'w', 0],
-  ['clockWalk', '0,-22.15,-184,1.62,180,13,0', 'w', 0],
+  ['clockWalk', '0,-22.15,-184,1.62,180,14.2,0', 'w', 0],
   ['lambert', '0,8.75,165,1.62,0,-4,0', 'w', 0],
 ]
 const shopStations = new Map([
@@ -64,7 +65,7 @@ const districtRoutes = [
   ['westFurs', '1,-5.56,-42,1.62,-90,5,0', 'a', 0],
   ['ceramics', '1,17.2,26.04,1.62,-90,6,0', 'a', 0],
   ['dumas', '1,5.68,17.4,1.62,90,-4,0', 'd', 0],
-  ['clichy', '0,35.8,169,1.62,0,3,0', 'w', 0],
+  ['clichy', '0,38.4,183.5,1.62,0,3,0', 'w', 0],
   ['southSteps', '0,39,208.1,1.62,90,5,0', 'w', 0],
   ['southArcade', '0,58.45,201,1.62,180,0,0', 'w', 0],
 ]
@@ -101,12 +102,12 @@ try {
             // captured look drag trace 100° of a 9.63 m radius arc.
             ...(route === 'herbst' ? [['herbst', '0,6.23,28.43,1.62,40,1,0', 'a', 0]] : []),
             // Cross three gallery bays with the carved canopies overhead.
-            ...(route === 'gallery' ? [['gallery', '0,53.55,102.8,1.62,90,34,0', 'd', 0]] : []),
+            ...(route === 'gallery' ? [['gallery', '0,54.75,109.3,1.62,90,34,0', 'd', 0]] : []),
             ...(route === 'pomoneClimb'
-              ? [['pomoneClimb', '0,22.225554,93.065554,1.62,135,10,0', 'w', 0]]
+              ? [['pomoneClimb', '0,23.425554,99.565554,1.62,135,10,0', 'w', 0]]
               : []),
             ...(route === 'pomoneDescend'
-              ? [['pomoneDescend', '0,34.154445,104.994445,1.62,135,10,0', 's', 0]]
+              ? [['pomoneDescend', '0,35.354445,111.494445,1.62,135,10,0', 's', 0]]
               : []),
             ...(avenueReturn ? [['avenueReturn', '0,0,4.2,1.72,0,4,0', 's', 0]] : []),
             ['crossing', '0,15.9,0,1.72,-90,5,0', 'w', 530],
@@ -241,16 +242,8 @@ try {
         display.after = macState(pid)
         console.log(display)
       }
-      // Exercise the actual bookmark encoder after timing, without
-      // overwriting the user's clipboard.
-      const finalPose = await page.evaluate(async () => {
-        const saved = new Promise((resolve) => {
-          navigator.clipboard.writeText = async (s) => resolve(s)
-          setTimeout(() => resolve(''), 2500)
-        })
-        document.querySelector('#share').click()
-        return new URL(await saved).hash.slice(1).split(',').slice(1, 6).map(Number)
-      })
+      // Exercise the actual bookmark encoder after timing.
+      const finalPose = new URL(await address(page)).hash.slice(1).split(',').slice(1, 6).map(Number)
       const label = machine ? name + '-' + (pixels || 'shipping') : name
       writeFileSync(
         folder + '/' + label + '.json',
@@ -345,7 +338,7 @@ try {
         }
         if (name === 'gallery')
           assert.ok(
-            Math.abs(finalPose[1] - 119.6) < 0.3 && Math.abs(finalPose[0] - 53.55) < 0.01,
+            Math.abs(finalPose[1] - 126.1) < 0.3 && Math.abs(finalPose[0] - 54.75) < 0.01,
             'Incomplete traverse under the gallery capitals',
           )
         if (name === 'acropole' || name === 'becker') {

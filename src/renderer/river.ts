@@ -2,6 +2,8 @@ import { skew, drift, railOffset, waterPlane } from '../bridgeSurvey'
 import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
+import { geometry, surveyed } from '../backdrop/paris'
+import { viewTarget } from './viewTarget.ts'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
 
@@ -34,12 +36,22 @@ float daylight(vec2 p) {
   float deck=9.38-1.38*crown*crown;
   float lo=min(-${railOffset}-ray.x*soffit,-${railOffset}-ray.x*deck);
   float hi=max( ${railOffset}-ray.x*soffit, ${railOffset}-ray.x*deck);
-  lo=min(lo,-14.-ray.x*16.);
-  hi=max(hi, 14.-ray.x*16.);
+  // The shops stand on the deck, and their skyline is what the low sun draws
+  // on the water: bays, tall shafts every 10.4 m and three arched gateways.
+  float s=abs(p.y+ray.y*15.+1.5);
+  float shaft=abs(mod(s-9.65+5.2,10.4)-5.2);
+  float gate=min(s,abs(s-47.));
+  float top=13.9+.8*smoothstep(1.,5.2,shaft)+2.6*smoothstep(1.35,.85,shaft)*step(7.,gate)
+    +2.3*sqrt(max(0.,1.-gate*gate/42.));
+  top=mix(8.6,top,smoothstep(65.,64.,s));
+  lo=min(lo,-14.-ray.x*top);
+  hi=max(hi, 14.-ray.x*top);
   float width=.42+fwidth(p.x)*.7;
   float lit=smoothstep(-width,width,max(lo-p.x,p.x-hi));
   float bank=max(abs(p.y+.1*p.x),abs(p.y+.1*p.x+8.*(ray.y+.1*ray.x)));
-  return lit*(1.-smoothstep(53.,55.,bank));
+  // The straight banks turn away past the Alma and the Concorde.
+  float straight=smoothstep(1000.,960.,-p.x)*smoothstep(400.,360.,p.x);
+  return lit*(1.-straight*smoothstep(53.,55.,bank));
 }
 
 // Project a reflected ray through the actual distance BEYOND the water.
@@ -136,7 +148,7 @@ void main(){
   // Light scattered back by silt and algae. The A73764X and A73765X plates
   // give a grey, slightly olive river with no blue of its own.
   float incident=max(dot(n,solarDirection),.0);
-  float sunFlux=mix(lit,openSky,.4)*incident*(1.-.76*cloudCover);
+  float sunFlux=mix(lit,openSky,.48)*incident*(1.-.76*cloudCover);
   vec3 body=vec3(.080,.086,.069)*openSky+vec3(.137,.127,.085)*sunFlux;
   // Silt gathers in threads along the current.
   float silt=texture2D(slopes,(lane-vec2(.44*clock,0.))/vec2(970.,137.)).g-.5;
@@ -179,7 +191,7 @@ void main(){
     r.y=abs(r.y);
     vec3 light;
     if(indirect) light=horizonLight(r);
-    else light=textureLod(mirror,landing(m,r,v,dist),blur).rgb;
+    else light=min(textureLod(mirror,landing(m,r,v,dist),blur).rgb,1.);
     water+=w*mix(body,light,f);
     total+=w;
   }
@@ -196,14 +208,15 @@ void main(){
   float up2=halfway.y*halfway.y;
   float masking=2./(v.y+sqrt(v.y*v.y+sigma2));
   float glitter=fresnel(dot(halfway,v))*density*masking/(8.*up2*up2);
-  water+=vec3(1.,.72,.41)*min(1.9*glitter,5.)*lit*(1.-cloudCover);
+  float spark=min(1.9*glitter,16.);
+  // Each spark is a small image of the sun and burns out towards white.
+  water+=mix(vec3(1.,.72,.41),vec3(1.,.90,.74),smoothstep(2.,12.,spark))*spark*lit*(1.-cloudCover);
   gl_FragColor=vec4(water,1.);
   #include <colorspace_fragment>
 }`
 
 export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
-  const mirror = new T.WebGLRenderTarget(640, 384)
-  mirror.texture.colorSpace = T.SRGBColorSpace
+  const mirror = new T.WebGLRenderTarget(640, 384, viewTarget)
   mirror.texture.generateMipmaps = true
   mirror.texture.minFilter = T.LinearMipmapLinearFilter
   mirror.depthTexture = new T.DepthTexture(640, 384)
@@ -235,6 +248,20 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   water.rotation.x = -Math.PI / 2
   water.rotation.y = Math.atan(waterPlane.gradient)
   water.position.y = waterLevel
+  // Up and down stream the river follows its surveyed course.
+  const course = surveyed()?.river
+  if (course) {
+    const upper = new T.Mesh(geometry(course), water.material)
+    upper.name = 'Upper Seine'
+    upper.renderOrder = 1
+    water.updateMatrix()
+    upper.matrix
+      .copy(water.matrix)
+      .invert()
+      .multiply(new T.Matrix4().makeTranslation(0, waterLevel, 0))
+    upper.matrixAutoUpdate = false
+    water.add(upper)
+  }
   scene.add(water)
   return { water, mirror, reflection }
 }

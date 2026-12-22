@@ -1,9 +1,12 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
-// repeat the east front of A45551 and A45506, and the entrance is on the northeast.
+// repeat the south-east front of A45551 and A45506, and the entrance is on the east.
 import * as T from 'three'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
-import { box, drum, finish, group, relief, both } from '../kit.ts'
+import { turfed } from '../gardens.ts'
+import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   ball,
   blend,
@@ -25,7 +28,7 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { balls, bed, form } from './louvreSites.ts'
+import { balls, bedLength, beds, form, site } from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf4eee0,
@@ -46,137 +49,6 @@ const arc = (x: number, y: number, rx: number, ry: number, from: number, to: num
     const a = ((from + ((to - from) * i) / n) * Math.PI) / 180
     return [x + rx * Math.cos(a), y + ry * Math.sin(a)]
   })
-const bowl: Line = [[0, 0], [0, 1], [0.5, 1], ...arc(0.55, 0.76, 0.4, 0.24, 90, -90, 5), [0, 0.52]]
-const letters: Record<string, Line[]> = {
-  A: [
-    [
-      [0, 0],
-      [0.5, 1],
-      [1, 0],
-    ],
-    [
-      [0.2, 0.34],
-      [0.8, 0.34],
-    ],
-  ],
-  C: [arc(0.55, 0.5, 0.52, 0.5, 48, 312, 9)],
-  D: [[[0, 0], [0, 1], [0.35, 1], ...arc(0.4, 0.5, 0.56, 0.5, 90, -90, 7), [0, 0]]],
-  E: [
-    [
-      [0.85, 1],
-      [0, 1],
-      [0, 0],
-      [0.85, 0],
-    ],
-    [
-      [0, 0.52],
-      [0.7, 0.52],
-    ],
-  ],
-  G: [[...arc(0.55, 0.5, 0.52, 0.5, 48, 330, 9), [1, 0.45], [0.6, 0.45]]],
-  I: [
-    [
-      [0.5, 0],
-      [0.5, 1],
-    ],
-  ],
-  L: [
-    [
-      [0, 1],
-      [0, 0],
-      [0.85, 0],
-    ],
-  ],
-  M: [
-    [
-      [0, 0],
-      [0.08, 1],
-      [0.5, 0.25],
-      [0.92, 1],
-      [1, 0],
-    ],
-  ],
-  N: [
-    [
-      [0, 0],
-      [0, 1],
-      [1, 0],
-      [1, 1],
-    ],
-  ],
-  O: [arc(0.5, 0.5, 0.52, 0.5, 0, 360, 12)],
-  R: [
-    bowl,
-    [
-      [0.45, 0.52],
-      [0.95, 0],
-    ],
-  ],
-  S: [[...arc(0.5, 0.75, 0.42, 0.25, 30, 270, 7), ...arc(0.5, 0.25, 0.45, 0.25, 90, -150, 7)]],
-  T: [
-    [
-      [0, 1],
-      [1, 1],
-    ],
-    [
-      [0.5, 1],
-      [0.5, 0],
-    ],
-  ],
-  U: [[[0, 1], [0, 0.35], ...arc(0.5, 0.35, 0.5, 0.35, 180, 360, 6), [1, 1]]],
-  V: [
-    [
-      [0, 1],
-      [0.5, 0],
-      [1, 1],
-    ],
-  ],
-  '-': [
-    [
-      [0.2, 0.5],
-      [0.8, 0.5],
-    ],
-  ],
-}
-// One flat bar between two points in the plane z.
-function bar(a: number[], b: number[], w: number, z: number, d: number, paint: number) {
-  const x = b[0] - a[0],
-    y = b[1] - a[1]
-  return painted(
-    new T.BoxGeometry(Math.hypot(x, y) + w * 0.8, w, d)
-      .rotateZ(Math.atan2(y, x))
-      .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z),
-    paint,
-  )
-}
-function words(
-  text: string,
-  x: number,
-  y: number,
-  width: number,
-  h: number,
-  thick: number,
-  z: number,
-  d: number,
-  paint: number,
-) {
-  const size = (c: string) => (c === ' ' ? 0.6 : c === 'I' || c === '-' ? 0.45 : c === 'M' ? 1.15 : 0.85)
-  const air = 0.32
-  const total = [...text].reduce((s, c) => s + size(c) + air, -air),
-    k = width / total
-  const out: T.BufferGeometry[] = []
-  let at = x - width / 2
-  for (const c of text) {
-    for (const line of letters[c] ?? [])
-      for (let i = 1; i < line.length; i++) {
-        const p = [line[i - 1], line[i]].map(([u, v]) => [at + u * size(c) * k, y + v * h])
-        out.push(bar(p[0], p[1], thick, z, d, paint))
-      }
-    at += (size(c) + air) * k
-  }
-  return out
-}
-
 // Square post with three flutes a side, one gilt band and a plain abacus.
 function column() {
   const r = (post[1] - post[0]) / 2,
@@ -575,29 +447,15 @@ function sign() {
       },
       (x, y) => {
         const rim = Math.min(half - Math.abs(x), -y, y - foot(x))
-        if (rim < 0.02) return 0xd9bf7c
+        if (rim < 0.012) return 0x9c8c64
         // Gilt foliage on brown fills the space around LOUVRE.
-        const leaf = noise(x * 17, y * 21)
-        return y < -0.2 && leaf > 0.5 ? mix(0x8a6a35, 0xb8944f, leaf) : 0x463a2c
+        const leaf = noise(x * 34, y * 40)
+        return y < -0.2 && leaf > 0.55 ? mix(0x453823, 0x7d6840, leaf) : 0x2f2a22
       },
       back,
     )
-  const ink = 0xf0e8d2
-  return fuse(
-    face(false),
-    face(true),
-    ...words('GRANDS MAGASINS', -0.17, -0.17, 2.02, 0.115, 0.022, 0.008, 0.012, ink),
-    ...words('DU', 1.08, -0.155, 0.17, 0.09, 0.02, 0.008, 0.012, ink),
-    ...words('LOUVRE', 0, -0.42, 1.0, 0.2, 0.036, 0.012, 0.016, ink),
-  )
+  return fuse(face(false), face(true))
 }
-const nameplate = () =>
-  fuse(
-    ...words('STUDIUM-LOUVRE', 0, 0.06, 3.22, 0.62, 0.042, 0, 0.05, 0xe6cd8d),
-    slab(0, 0, 0, 3.4, 0.035, 0.06, 0xe6cd8d),
-    slab(0, 0.7, 0, 3.4, 0.035, 0.06, 0xe6cd8d),
-  )
-
 // One side of the canopy. Tiles lie on battens, open enough to pass light.
 const height = (d: number) => edge + (eave - d) * 0.253
 function canopy() {
@@ -901,7 +759,6 @@ function entrance() {
     back = 7.47
   frame(half, 0, 4.06)
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
-  whole('name', nameplate, 0, 3.32, wall - 0.1)
   const deep = wall - 0.3 - back
   box(0, 4.05, back + deep / 2, 2 * half, 0.1, deep, cream)
   box(0, 0, back + deep / 2, 2 * half, 0.06, deep, 0xb9ae99)
@@ -925,7 +782,7 @@ function entrance() {
 const entree = () =>
   fuse(
     slab(0, -0.03, -0.01, 0.56, 0.17, 0.02, 0x2c2a26),
-    ...words('ENTREE', 0, 0, 0.48, 0.11, 0.018, 0.004, 0.012, 0xd9b970),
+    painted(solid(spread('ENTREE', 0, 0, 0.48, 0.11, 0.018), -0.002, 0.01), 0xd9b970),
   )
 const jamb = () =>
   sheet(
@@ -1037,39 +894,27 @@ function corner(k: number) {
 // Closed lawn outline in metres east and south of the centre.
 const lawns: [number, number][][] = [
   [
-    [14.9, 4.3],
-    [11.6, 2.9],
-    [10.3, 0.6],
-    [10.1, -2.7],
-    [11.4, -5.6],
-    [10.2, -9.2],
-    [12.6, -11.4],
-    [16.6, -10.6],
-    [18.2, -7.2],
-    [18.55, -3.2],
-    [18.1, 0.6],
-    [16.8, 3.2],
+    [14.9, 4],
+    [12.6, 2.9],
+    [11.5, 0.6],
+    [11.3, -2.9],
+    [14.5, -6.1],
+    [17.7, -9],
+    [19.4, -8.3],
+    [19.9, -5],
+    [19.2, -1],
+    [17.6, 2.2],
   ],
   [
-    [9.8, 7.4],
-    [12.6, 5.9],
-    [16, 6.3],
-    [17.4, 8.4],
-    [16.9, 12],
-    [13, 13.2],
+    [9.8, 8.4],
+    [12.2, 7.2],
+    [14.4, 7.9],
+    [15.1, 9.6],
+    [14.6, 12],
+    [12.6, 13.2],
     [10.4, 11.9],
   ],
 ]
-function within(line: [number, number][], x: number, z: number) {
-  let odd = false
-  for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
-    const [ax, az] = line[i],
-      [bx, bz] = line[j]
-    if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az)) odd = !odd
-  }
-  return odd
-}
-const greens = [0x7a874c, 0x8b9558, 0x66753e, 0x9da366]
 function turf(line: [number, number][]) {
   const curve = new T.CatmullRomCurve3(
     line.map(([x, z]) => new T.Vector3(x, 0, z)),
@@ -1091,54 +936,20 @@ function turf(line: [number, number][]) {
       mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
   )
 }
-function blades() {
-  const roll = dice(77),
-    p: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 90; i++) {
-    const x = (roll() - 0.5) * 0.66,
-      z = (roll() - 0.5) * 0.66,
-      a = roll() * 6.28,
-      h = 0.03 + 0.045 * roll(),
-      w = 0.009
-    tone.setHex(greens[Math.floor(roll() * 4)])
-    const k = p.length / 3
-    p.push(x - w * Math.cos(a), 0, z - w * Math.sin(a), x + w * Math.cos(a), 0, z + w * Math.sin(a))
-    p.push(x + (roll() - 0.5) * 0.05, h, z + (roll() - 0.5) * 0.05)
-    for (const l of [0.75, 0.75, 1.15])
-      c.push(...[tone.r, tone.g, tone.b].map((q) => Math.min(255, q * l * 255)), 255)
-    index.push(k, k + 1, k + 2, k, k + 2, k + 1)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute(
-    'normal',
-    new T.Float32BufferAttribute(
-      p.map((_, i) => (i % 3 === 1 ? 1 : 0)),
-      3,
-    ),
-  )
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
-}
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    let k = 0
-    for (let x = 9; x < 19; x += 0.6)
-      for (let z = -12; z < 14; z += 0.6)
-        if (within(line, x, z)) whole('blades', blades, x, 0.06, z, (k++ % 4) * 90)
+    turfed(line, () => 0.06, { wild: true })
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
-  // Bed beside the entrance: white, then dark red.
-  group(bed.x, 0, bed.z, 90 + (bed.turn * 180) / Math.PI, () => {
-    blooms(-1.35, 0, 0, 2.7, 0.55, 0.75, pale)
-    blooms(1.35, 0, 0, 2.7, 0.5, 0.75, red)
-  })
-  // Chairs along the east wall, in front of the bed and loose on the path.
+  // Two beds flank the entrance walk, white and then dark red.
+  for (const [x, z] of beds)
+    group(x, 0, z, -45, () => {
+      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
+      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+    })
+  // Chairs along the front wall, on both sides of the south bed, on the walk
+  // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
     whole(
@@ -1150,8 +961,15 @@ function garden() {
       bearing + (roll() - 0.5) * 14,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
-  for (let i = 0; i < 9; i++) seat(17.7 - i * 0.12, -4.1 - i * 0.55, 90)
-  for (let i = 0; i < 9; i++) seat(10.75 - i * 0.2, -4.6 - i * 0.55, -90 - 19)
+  const row = ([x, z]: number[], side: number, bearing: number) => {
+    for (let i = 0; i < 14; i++) {
+      const u = (i - 6.5) * 0.58
+      seat(x + (u + side) * Math.SQRT1_2, z + (side - u) * Math.SQRT1_2, bearing)
+    }
+  }
+  row(beds[0], 1.1, -45)
+  row(beds[0], -1.1, -45)
+  row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
     [18.4, 3.0, -60],
     [18.85, 2.1, 100],
@@ -1188,22 +1006,26 @@ function fountain() {
 
 export function louvre(p: Place): boolean {
   if (p.ref !== '39') return false
-  // Core up to the terrace, then its paved floor.
-  drum(0, 0, 0, 7.36 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
-  drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
-  for (let k = 0; k < 8; k++) {
-    const face = k * 45
-    // Bearing 180 turns +z to the north, so each side faces its compass point.
-    group(0, 0, 0, face + 180, () => {
-      ledge()
-      terrace(k + 1)
-      whole('canopy', canopy)
-      whole('lantern', lantern)
-      if (face === 45) entrance()
-      else front(k)
-    })
-    group(0, 0, 0, face + 180 - 22.5, () => corner(k + 1))
-  }
-  garden()
+  group(0, 0, 0, site.turn, () =>
+    sized(site.scale, () => {
+      // Core up to the terrace, then its paved floor.
+      drum(0, 0, 0, 7.36 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
+      drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
+      for (let k = 0; k < 8; k++) {
+        const face = k * 45
+        // Bearing 180 turns +z to the north, so each side faces its compass point.
+        group(0, 0, 0, face + 180, () => {
+          ledge()
+          terrace(k + 1)
+          whole('canopy', canopy)
+          whole('lantern', lantern)
+          if (face === 45) entrance()
+          else front(k)
+        })
+        group(0, 0, 0, face + 180 - 22.5, () => corner(k + 1))
+      }
+      garden()
+    }),
+  )
   return true
 }

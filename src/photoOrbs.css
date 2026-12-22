@@ -1,8 +1,4 @@
 /* The layer inherits Explore's paired, immersive and page visibility. */
-#explore:has(:is(#notes, #comparison, #load):not([hidden])) .photo-orbs,
-body:has(dialog[open]) .photo-orbs {
-  display: none;
-}
 .photo-orbs {
   position: absolute;
   inset: 0;
@@ -18,6 +14,7 @@ body:has(dialog[open]) .photo-orbs {
 .photo-orb {
   transform: translate3d(0, 0, 0);
   --light: 0;
+  --size: 0.5;
   position: absolute;
   top: 0;
   left: 0;
@@ -37,19 +34,39 @@ body:has(dialog[open]) .photo-orbs {
   isolation: isolate;
   opacity: var(--light);
 }
+/* A soft shade behind the ball keeps it findable against pale stone. */
 .photo-orb::before {
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(circle at 40% 34%, white 12%, #fff6ca 48%, #f8d395 83%);
-  box-shadow:
-    0 0 7px 3px #ffda93bb,
-    0 0 17px 6px #efb06170;
+  inset: -1px;
+  background: radial-gradient(closest-side, #3a281600 74%, #3a28162e 86%, #3a281600);
 }
+/* A plain ball of milky light, 40 px across before scaling. The scene shows
+   through, and one gentle shade makes it round. No highlight, rim or glow. */
 .photo-orb::after {
-  width: 22px;
-  height: 22px;
-  border: 1px solid #fff9d8dc;
-  box-shadow: 0 0 1px 1px #32240e4a;
+  inset: 2px;
+  background: radial-gradient(circle at 40% 34%, #fffaf094, #fbeed785 45%, #e3c9a07a 85%, #cfae7e80);
+}
+.photo-orb::before,
+.photo-orb::after {
+  scale: var(--size);
+  animation: hover 3.4s ease-in-out infinite alternate;
+}
+.photo-orb[hidden]::before,
+.photo-orb[hidden]::after {
+  animation-play-state: paused;
+}
+@keyframes hover {
+  from {
+    translate: 0 2.5px;
+  }
+  to {
+    translate: 0 -2.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-orb::before,
+  .photo-orb::after {
+    animation: none;
+  }
 }
 .orb-preview {
   display: none;
@@ -58,12 +75,7 @@ body:has(dialog[open]) .photo-orbs {
   left: calc(50% + var(--offset));
   transform: translateX(-50%);
   width: min(204px, 90vw);
-  background: #172e30f5;
-  border: 1px solid #f8da9e88;
-  border-radius: 9px;
-  color: var(--sand);
-  box-shadow: 0 5px 22px #04151955;
-  padding: 5px 5px 10px;
+  box-shadow: 0 4px 24px #0009;
   pointer-events: none;
 }
 .below .orb-preview {
@@ -73,24 +85,6 @@ body:has(dialog[open]) .photo-orbs {
 .orb-preview img {
   display: block;
   width: 100%;
-  height: min(123px, 25vh);
-  object-fit: contain;
-  border-radius: 5px;
-  background: #112122;
-}
-.orb-preview strong,
-.orb-preview small {
-  display: block;
-  line-height: 1.25;
-}
-.orb-preview strong {
-  font-size: 14px;
-  margin: 7px 3px 3px;
-  font-weight: 600;
-}
-.orb-preview small {
-  font-size: 11px;
-  color: var(--gold);
 }
 .photo-orb:is(:hover, :focus-visible) {
   z-index: 1;

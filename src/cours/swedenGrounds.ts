@@ -1,0 +1,42 @@
+import { flagstone } from '../kit.ts'
+import { roughGrass } from '../gardens.ts'
+import { lawns, sweden } from './sweden.ts'
+
+// Lawns and paving round the basin, in the frame of the pavilion. A45691: the
+// grass was let grow a hand high, leans in tufts and hangs over the stone.
+const stones = [0xb9b5aa, 0xc2beb3, 0xb1ada3, 0xc8c5bb]
+export function swedenGrounds() {
+  const { pool, paving, landing } = sweden
+  const ground = -landing
+  for (const [x0, x1, z0, z1] of lawns)
+    // Grass spills only where it meets the stone, not into a wall or hedge.
+    roughGrass([x0, x1, z0, z1], ground + 0.09, {
+      west: x0 > 0,
+      east: x1 < 0,
+      north: z0 > paving.far,
+      south: false,
+    })
+  let n = 0
+  const lay = (x0: number, x1: number, z0: number, z1: number, across: number, along: number) => {
+    const w = (x1 - x0) / across,
+      d = (z1 - z0) / along
+    for (let i = 0; i < across; i++)
+      for (let j = 0; j < along; j++) {
+        const sway = 0.003 * Math.sin(++n * 2.7)
+        flagstone(
+          x0 + (i + 0.5) * w,
+          ground,
+          z0 + (j + 0.5) * d,
+          w - 0.009,
+          0.1 + sway,
+          d - 0.009,
+          stones[(n * 7) % 4],
+        )
+      }
+  }
+  const { half, far } = paving
+  lay(-half, pool.left, 1, pool.far, 2, 11)
+  lay(pool.right, half, 1, pool.far, 2, 11)
+  lay(pool.left, pool.right, 1.6, pool.near, 4, 1)
+  lay(-half, half, pool.far, far, 8, 3)
+}

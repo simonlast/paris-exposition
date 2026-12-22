@@ -1,23 +1,18 @@
-import { extent, flightFloor, places, stops, walkable, walkingEye, type Place, type View } from './model'
+import { airspace, extent, places, stops, walkable, walkingEye, type Place, type View } from './model.ts'
 
-export const revision = import.meta.env.VITE_BUILD?.slice(0, 12) || 'local'
-type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
+type State = { view: View; index: number; site?: Place; screen: string }
 
-// Keep the core camera tuple readable. Optional panel state lives in the same fragment.
-export function bookmark({ view, index, site, air, screen }: State, options: URLSearchParams) {
-  const url = new URL(location.pathname, location.origin)
-  if (revision !== 'local') url.searchParams.set('v', revision)
+// The address bar always holds the current view, so copying it shares it.
+// The camera tuple stays readable. Optional state follows in the fragment.
+export function bookmark({ view, index, site, screen }: State, options: URLSearchParams) {
   const { x, z, y, yaw, pitch } = view
-  const coords = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
+  // Older releases read this flag. It says that the view is not on open ground.
+  const aloft = Number(y > walkingEye + 0.001 || !walkable(x, z))
+  const coords = [index, x, z, y, yaw % 360, pitch, aloft, site ? places.indexOf(site) : -1, screen]
     .map((v) => (typeof v === 'number' ? +v.toFixed(4) : v))
     .join(',')
-  options.set('build', revision)
-  options.set(
-    'vp',
-    [innerWidth, innerHeight, devicePixelRatio, Number(navigator.maxTouchPoints > 0)].join('x'),
-  )
-  url.hash = coords + '&' + options.toString()
-  return url.href
+  const more = options.toString()
+  return '#' + coords + (more && '&' + more)
 }
 
 export function parseBookmark(hash: string) {
@@ -28,23 +23,24 @@ export function parseBookmark(hash: string) {
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < extent.west ||
+    x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < -424 ||
-    z > 631 ||
-    y < (f ? flightFloor(x, z) : walkingEye) ||
-    y > 165 ||
+    z < airspace.north ||
+    z > (f ? airspace.south : 640) ||
+    // Not under the river. A tripod may stand lower than a visitor's eye.
+    y < (f ? -6.1 : 0) ||
+    y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))
   )
     return
+  // Comparisons once had a page of their own. Its links still open.
   const screen = parts[8]
   if (!['explore', 'map', 'archive', 'comparisons'].includes(screen)) return
   return {
     view: { x, z, y, yaw, pitch },
     index,
-    air: !!f,
     site: places[p],
     screen,
     options: new URLSearchParams(options.join('&')),

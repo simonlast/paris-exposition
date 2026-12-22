@@ -63,6 +63,24 @@ float basinSegment(float start,float dy){
   if(abs(dy)<.001) return clamp((-riverY-h.x)*.25,0.,1.);
   return min(1.,abs((g.y-g.x)/dy));
 }
+// Smoke and dust fill the lowest air and thin out with height. Extinction at
+// the ground is 3.912 over a visual range of 18 km, a fair summer evening
+// over a city that burned coal. Both numbers are estimates.
+// Exact optical depth of a straight path through an exponential layer.
+float hazeDepth(vec3 offset){
+  const float thick=700.;
+  float a=max(0.,cameraPosition.y)/thick, b=max(0.,cameraPosition.y+offset.y)/thick;
+  float mean=abs(a-b)<.001 ? exp(-a) : (exp(-b)-exp(-a))/(a-b);
+  return length(offset)*.00022*mean;
+}
+// Walkers keep the tuned air of the street. The layer takes over in the climb.
+// The veil over ground seen from above is mostly skylight: bluer and dimmer
+// than the bank of haze along the horizon.
+vec3 veilLight(vec3 d){
+  float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
+  return horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
+}
+float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
   vec3 d=offset/max(metres,.001);
@@ -73,10 +91,12 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float cosine=dot(d,solarDirection);
   float mu=max(cosine,0.);
   float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
-  float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
+  float risen=aloft();
+  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
+  float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
-  vec3 horizon=horizonLight(d);
+  vec3 horizon=veilLight(d);
   float bottom=cameraPosition.y+min(0.,offset.y);
   if(bottom>=deckY) return mix(horizon,radiance,transmission);
   float shade=shadeFraction(cameraPosition,offset);
@@ -119,8 +139,7 @@ export function airLight() {
       const local = obj.geometry.hasAttribute('skyDiffuse')
       // Leaf cards integrate light through the blade themselves.
       const traced = !!bounce && !(mat.alphaTest > 0)
-      mat.customProgramCacheKey = () =>
-        key + (local ? '-air-local' : '-air') + (traced ? '-bounce' : '')
+      mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air') + (traced ? '-bounce' : '')
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
         Object.assign(s.uniforms, uniforms)

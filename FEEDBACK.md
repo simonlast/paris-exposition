@@ -4,6 +4,36 @@
 
 Record one issue per independently checkable detail. Keep the observation separate from any proposed explanation. **Open** needs investigation. **In progress** has an owner testing a correction. **Recheck** means work exists and still needs visual review. Record the revision, native crop, walking route, measured result and reviewer objections with each change. A published build alone closes nothing. The three rounds and independent scores in the [acceptance criteria](TRACKER.md) still apply.
 
+## The realism push · 21 and 22 December 2026
+
+Comments on statues, paintings, shop goods and planting are kept in full on the [expert area](crafts/README.md) pages. **Recheck** means that work is live and Simon has not judged it yet.
+
+| ID | What the user saw | Evidence or check needed | State |
+| --- | --- | --- | --- |
+| R01 | It still feels like a fake 3D simulation. Shapes and textures lack detail, and the ground, sky, trees and foliage don't look good. | [REALISM.md](REALISM.md) is the answer to this. Judge full-size walking stills, not only matched crops. | In progress |
+| R02 | The two rows of bridge shops have different sizes and spacing. | [Symmetry survey](research/bridge-survey/symmetry.md). One 10.4 m spacing, live since release 2. | Recheck |
+| R03 | Some orbs open a different kind of viewer. All should show the photograph on the left and the scene on the right. | One viewer for every orb since PR 10. | Recheck |
+| R04 | Get as many photographs as possible into comparisons, without obvious overlaps. | More arrive with each release. Skip near repeats. | In progress |
+| R05 | The trees look super fake and need a fundamental improvement. | [New trees](crafts/planting.md) are built and wait for release 9. | In progress |
+| R06 | The planting at the Gant and Lambert gardens lacks the chaotic, beautiful mix in A47096S and A45593S, and the stepped flower stand is missing. | [Replanted](crafts/planting.md), live since release 8. Both are much better. The grass looks completely flat and needs texture, the paving is one grey mass without slabs, and the roof on the left at the Gant is wrong. | In progress |
+| R07 | The carved front of Belgium needs a lot of work. | Being recarved from the 1926 plate with the [statues method](crafts/statues.md). | In progress |
+| R08 | The wine tower galleries don't look right. The real ones are much more beautiful. | Rebuilt from A45489 and A45594S, live since release 8. Still not right. There is too much grey concrete where the real one is darker. The curved window cuts oddly into the wall. The grating in the stone has the wrong shapes. The foliage needs another pass. | In progress |
+| R09 | The mural in the sculpture court is a childlike copy. Take the exact art from the photographs. Same in the walled garden by the Lalique fountain. | [Le Poète](crafts/paintings.md) is live. The shapes are right. It needs more detail, cleaner paint and stronger colour. The nine walled-garden paintings are built and wait for a release. | In progress |
+| R10 | Monaco's murals need to be better. | Copied from A45403 and live, but the front is far too dark to see them. | In progress |
+| R11 | The Japanese house doors are wrong. The originals are much more beautiful. | Rebuilt from A47063S and A45712S, live since release 7. | Recheck |
+| R12 | The roof of Poland looks super fake, and the view from above needs a quality pass. | Zinc roof live since release 6. The pavilion now looks good. The large pillar on the right of the photograph is missing, and the glass looks fake beside it, perhaps in its reflections. Roofs, groves and the Grand Palais continue. | In progress |
+| R13 | Statues need a deep pass on realism. The first two results have better poses but look blurred and sanded down, and the child melts into the mother's leg. | [Statues and carvings](crafts/statues.md). Judge proportions and sharpness apart. | In progress |
+| R14 | The Boutique Simultané window should keep the detailed, artful, chaotic arrangement in the photograph. | [Rebuilt](crafts/shop-goods.md), live since release 8. Much better. Positions are not quite right yet. The lettering looked fake, with no shadows and too solid a material. It is redrawn and waits for a release. | In progress |
+| R15 | Weil needs a strong detail pass, and its carvings are not right. | Measured against a larger plate. Fur, garments and carving to follow. | In progress |
+| R16 | Fashion pieces and shoes should be the real thing, like the paintings and statues. | [Clothes and shop goods](crafts/shop-goods.md). No proven method yet for mannequins, shoes or fur. | Open |
+| R17 | Italy is not nearly detailed enough. | Rebuilt from Brasini's plan in release 7. Carving and the niche statues are next. | In progress |
+| R18 | The interface has too much in it. Three tabs, no buttons, instructions or labels, a map that is the real scene, and an endless archive grid. | Live since release 8, and the archive looks good. Remove the Map tab and the small map. Rise and sink smoothly without turning. The orbs show a white circle and should be floating spheres. The trip between map and ground flickers. Say “go here”, not “step inside”. The orbs are too intense: more translucent and subtle, and not shiny or bubbly. | In progress |
+| R19 | Visits should start slightly closer to the entrance gate. | Move the starting point at the Porte d'Honneur. | Open |
+| R20 | From above, the city stops abruptly at the south end in a grey mass, and the streets don't look good. | Check the map view beyond the Invalides and the streets close to the site. | Open |
+| R21 | Tree shadows on walls are too sharp. | Compare the edge of a leaf shadow with a plate at the same distance. | Open |
+| R22 | No people in the scene yet. | Furniture, signs, plants and statues only. | Standing rule |
+| R23 | Lettering looks consistently bad all around. | [Signs and lettering](crafts/lettering.md) has the method and a ranked list of every sign. Eleven are redrawn from their plates and wait for a release. The bridge shops and Pomone are next. | In progress |
+
 ## Redfern scale · 21 December 2026
 
 | ID | Observation | Evidence and check | State |
@@ -156,3 +186,8 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 - **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
 - **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
 - **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.
+
+## Paintings · December 2026
+
+- **The standard.** Simon approved the nine walled garden paintings as live in release 10. They look real because their detail is the photograph's own.
+- **Over-sharpened.** A newer Le Poète was “over-sharpened and wrong”, worse than a soft one that was “fine”. A newer Les Sports was “too vivid” and “slightly off”, because lifting the haze also raised contrast and colour. Both went back to release 10. Never filter detail into being. Look for a better photograph first, and stay soft where there is none. See [crafts/paintings.md](crafts/paintings.md#what-simon-said).

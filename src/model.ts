@@ -1,3 +1,4 @@
+import { boutiqueHeight } from './south/brickSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
@@ -20,10 +21,11 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
+import { orsayHit } from './outer/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
-import { hitsPomoneGarden } from './pomoneSeats.ts'
+import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
@@ -128,19 +130,22 @@ export const sideCenterAt = (z: number, x: number) =>
 // 696 and A46137S constrain the extent of the crowns against the clock.
 // Trunk centres and species are inferred, not individually surveyed.
 export const clockGrove = [
-  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91 },
-  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92 },
-  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83 },
+  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91, exact: true },
+  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92, exact: true },
+  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
 ]
-export const honourGate = { inner: 7.45, pitch: 6.74, run: 11.4 }
+// Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
+export const honourGate = { inner: 7.12, pitch: 6.72, run: 11.09 }
+const gateFront = -167.1
+export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
-  // On the island, then before Belgium and Italy.
+  // On the island, then either side of the gate (A47920, A46138S).
   masts: [
     { x: -8.3, z: -141.8, h: 12.8, r: 0.5, banded: false },
-    { x: 13.7, z: -113.4, h: 16.4, r: 0.95, banded: true },
-    { x: -13.5, z: -108.7, h: 14.4, r: 0.95, banded: true },
+    { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
+    { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
     { x: -6, z: -206.5, r: 0.4 },
@@ -149,21 +154,22 @@ export const forecourt = {
     { x: 12.9, z: -227, r: 0.4 },
   ],
   cedar: { x: 17, z: -200.6, r: 0.7 },
-  piers: [-5.05, 1.35, 5.55].map((x) => ({ x, z: -164.4, r: 0.45 })),
+  // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
+  piers: [-3.8, -0.44, 5.4, 8.55].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
-  // The closed leaves of the middle entrance.
-  ...[2, 2.6, 3.2, 3.8, 4.4, 5].map((x) => ({ x, z: -164.4, r: 0.45 })),
+  // The shut leaves between them.
+  ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
-  if (p.kind === 'honour') return { ...p, x: 1.44, z: -181.1, w: 70.2, d: 35.6, h: 12.2 }
+  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 70.2, d: 35.6, h: 12.64 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
   // Keep the original plan separately from the measured display positions.
@@ -175,6 +181,7 @@ export const places = plan.map((p) => {
   // Dutch plot. Leave that end open for its garden.
   if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
+  if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
@@ -235,25 +242,28 @@ export const deckSlope = (z: number) => (deck(0, z - 1) - deck(0, z + 1)) / 2
 
 // Shared by the built stair, walking surface and collision boundaries.
 export const pomoneSteps = {
-  foot: 41.72,
-  center: 129.81,
+  foot: 42.92,
+  center: 136.31,
   width: 5.35,
   tread: 0.28,
   count: 5,
   terrace: 0.634,
-  north: 121.55,
-  south: 135.12,
-  back: 56.4,
+  north: 128.05,
+  south: 141.62,
+  back: 57.6,
   pad: 0.45,
 }
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
   count: 5,
-  tread: 0.34,
+  tread: 0.46,
   rise: 0.14,
-  foot: 2.15,
-  stepWidth: 13.4,
+  // Steps run the full width of the building and end at low walls (A47136S).
+  foot: 4.2,
+  stepWidth: 20.1,
+  cheek: { width: 0.84, height: 1.45, back: -12.2 },
+  sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -323,8 +333,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 const section = 1.3
 export const pomoneArcade = {
   bays: 5,
-  x: 56.8,
-  first: 103.13,
+  x: 58,
+  first: 109.63,
   pitch: 4.54 * section,
   halfPier: 0.65 * section,
   endHeel: 0.095 * section,
@@ -332,11 +342,11 @@ export const pomoneArcade = {
   recess: 2.778 * section,
   scale: section,
   datum: -0.45,
-  start: 101.98,
-  turn: 57.96,
-  end: 133.11,
-  rear: 60.47,
-  probe: [56.16, 2.61],
+  start: 108.48,
+  turn: 59.16,
+  end: 139.61,
+  rear: 61.67,
+  probe: [57.36, 2.61],
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
@@ -353,6 +363,9 @@ export const endFixtures = {
 }
 export const maitriseArcade = {
   ...pomoneArcade,
+  x: 56.8,
+  turn: 57.96,
+  rear: 60.47,
   bays: 6,
   first: 235.15 - 6 * pomoneArcade.pitch,
   start: 198.65,
@@ -371,9 +384,11 @@ export function groundHeight(x: number, z: number) {
   if (z > 250 && z < 280) return terraceHeight(x, z)
   const portico = coursHeight(x, z)
   if (portico > 0) return portico
+  const shops = boutiqueHeight(x, z)
+  if (shops > 0) return shops
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
-  if (x > 18 && x < 25 && z > -142 && z < -125) {
+  if (x > 15 && x < 25 && z > -148 && z < -123) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
@@ -405,7 +420,7 @@ export function groundHeight(x: number, z: number) {
     const half = Math.min(widths[0] / 2, halfHead + Math.max(0, r - throat))
     return landing * Math.max(0, Math.min(1, progress, (half - d) / 0.4, (r - jamb) / 0.4))
   }
-  if (x > 40 && x < 61 && z > 120 && z < 136) {
+  if (x > 41 && x < 62.5 && z > 126 && z < 143) {
     // Interpolate through the centres of the five treads. Fade inside
     // the perimeter collision buffer so an aerial camera also crosses smoothly.
     const { foot, tread, count, terrace, north, south, pad } = pomoneSteps
@@ -438,6 +453,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   if (fittedCours(p)) return coursHit(p, x, z, pad)
   const hit = southHit(p, x, z, pad)
   if (hit !== undefined) return hit
+  // The west wing and the hall that joins it to the nave. L'Esprit Nouveau and
+  // its garden stand in the corner between them.
+  if (p.ref === 'GP' && p.w > 100)
+    return (
+      (x > -244 - pad && x < -186.5 + pad && z > -341.6 - pad && z < -195.4 + pad) ||
+      (x > -190 && x < -135 && z > -321.4 - pad && z < -218.7 + pad)
+    )
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z
@@ -450,12 +472,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     )
   }
   if (p.ref === '75') {
-    const { front, stepWidth, foot } = belgianSteps
+    const { front, stepWidth, foot, cheek, sideWing } = belgianSteps
     const depth = (x - p.x) * c + (z - p.z) * s + front
-    const cheek = Math.abs(dz - stepWidth / 2 - 0.195) < 0.22 + pad
-    if (cheek && depth > -foot - 0.12 - pad && depth < 1.5 + pad) return true
-    const half = depth < 17.1 + pad ? 7.7 : depth > 33.4 - pad ? 7.26 : 5.29
-    return depth > -0.16 - pad && depth < p.w + 0.25 + pad && dz < half + pad
+    const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
+    if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const tower = depth > 33.4 - pad ? 7.26 : 0
+    return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
   if (p.ref === '76' && p.d > 20 && dz < 8.54 + pad) {
@@ -466,7 +489,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const u = (x - p.x) * c + (z - p.z) * s
     const { front } = italySteps
     // Hall, wing, porch, column pedestals and the low platform by the steps.
-    const on = (from: number, to: number, half: number) => u > from - pad && u < to + pad && dz < half + pad
+    const on = (from: number, to: number, half: number) =>
+      u > from - pad && u < to + pad && dz < half + pad
     return (
       on(front - 12.9, front - 0.3, 9.95) ||
       on(front - 0.7, front + 0.42, 8.6) ||
@@ -545,10 +569,22 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       const side = dx - inner - k * pitch
       const front = z - p.z - (1.5 - k) * run
       if (
-        Math.abs(front) < 0.68 + pad &&
-        (Math.abs(side - 0.48) < 1.14 + pad || Math.abs(side - pitch + 0.48) < 1.14 + pad)
+        Math.abs(front) < 0.98 + pad &&
+        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - pitch + 0.52) < 1.31 + pad)
       )
         return true
+      // Booths before the first two gateways, and the iron pier in each.
+      if (
+        k < 2 &&
+        Math.abs(Math.abs(side - pitch / 2) - 1.97) < 0.48 + pad &&
+        front > 0 &&
+        front < 1.08 + pad
+      )
+        return true
+      // Visitors turn sideways past the pier, or no way through is left.
+      if (Math.abs(side - pitch / 2) < 0.33 + pad / 2 && Math.abs(front + 0.3) < 0.33 + pad) return true
+      // The last gateway is walled up.
+      if (k === 3 && side > 0 && side < pitch && Math.abs(front + 0.2) < 0.2 + pad) return true
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
@@ -569,7 +605,14 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
+// Links may also open at the stations of the photographs taken from the air.
+export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
+// The working station of the Invalides, on both sides of the gardens.
+export const inStation = (x: number, z: number, pad = 0) =>
+  (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
+  (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
 export function walkable(x: number, z: number) {
+  if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && Math.abs(x) < 20)
@@ -581,7 +624,8 @@ export function walkable(x: number, z: number) {
     hitsBritishForecourt(x, z) ||
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||
-    hitsLife(x, z)
+    hitsLife(x, z) ||
+    orsayHit(x, z, 0.35)
   )
     return false
   if (
@@ -606,7 +650,7 @@ export function walkable(x: number, z: number) {
       return false
   }
   // Pomone's terrace has one entrance, between the two planted banks.
-  if (x > 40 && x < 68 && z > 101 && z < 136) {
+  if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
     const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
     if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
@@ -673,7 +717,7 @@ export function walkable(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier
@@ -742,6 +786,12 @@ const bowCos = Math.cos(bow.local.angle * rad),
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
+// Height of the eye above the datum. Steps and terraces lift a visitor on foot.
+// From the air they no longer do, or the view would jolt while passing over.
+export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
+  const u = Math.max(0, Math.min(1, (y - 12) / 48))
+  return y + groundHeight(x, z) * (1 - u * u * (3 - 2 * u))
+}
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
   // Clear flight across the blue landing. Approach from open water

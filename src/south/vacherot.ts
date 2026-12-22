@@ -3,6 +3,8 @@
 // The real lawns lay a step below the pergola floor. Here the ground is level, so
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
+import { grow, type Seedling } from '../bedding.ts'
+import { hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
@@ -555,54 +557,7 @@ function lawn(s: number) {
   parts.push(painted(flat.translate(0, 0.03, 0), 0x7f865a))
   return fuse(...parts)
 }
-// Turf comes in half-metre patches, instanced inside the outline.
 const outline: [number, number][] = [[-15.7, 1.9], ...edge, [-15.7, 7.1]]
-function inside(x: number, v: number) {
-  let hit = false
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [X, V] = outline[i],
-      [x1, v1] = outline[j]
-    if (V > v !== v1 > v && x < ((x1 - X) * (v - V)) / (v1 - V) + X) hit = !hit
-  }
-  return hit
-}
-const turf: [number, number][] = []
-for (let x = -21.85; x < -15.7; x += 0.5)
-  for (let v = 1.9; v < 7.1; v += 0.5)
-    if ([-0.24, 0.24].every((q) => inside(x + q, v + q) && inside(x + q, v - q))) turf.push([x, v])
-function blades() {
-  const roll = dice(23)
-  const p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 260; i++) {
-    const x = (roll() - 0.5) * 0.54,
-      z = (roll() - 0.5) * 0.54
-    const a = roll() * 6.28,
-      h = 0.02 + 0.026 * roll(),
-      w = 0.004 + 0.004 * roll()
-    tone.setHex([0x8d9368, 0x81895e, 0x9ba076, 0x777f56][Math.floor(roll() * 4)])
-    const f = p.length / 3
-    for (const [u, y, b] of [
-      [-w, 0, 0],
-      [w, 0, 0],
-      [0, h, 0.014],
-    ]) {
-      p.push(x + Math.cos(a) * u + Math.sin(a) * b, y, z + Math.sin(a) * u - Math.cos(a) * b)
-      n.push(0, 1, 0)
-      c.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
-    }
-    index.push(f, f + 1, f + 2, f, f + 2, f + 1)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
-}
 export function vacherot() {
   for (const side of [1, -1]) {
     const at = (x: number) => cx + side * (x - cx)
@@ -633,8 +588,9 @@ export function vacherot() {
         0xffffff,
         side > 0 ? 0 : 180,
       )
-      turf.forEach(([u, v], i) =>
-        relief('vacherot-turf', blades, at(u), 0.03, cz + s * v, 1, 1, 1, 0xffffff, (i % 4) * 90),
+      turfed(
+        outline.map(([u, v]): [number, number] => [at(u), cz + s * v]),
+        () => 0.03,
       )
       // Wall fountains sit in the four corners and face the centre.
       const heading = (side > 0 ? 270 : 90) + s * side * 34
@@ -682,11 +638,15 @@ export function vacherot() {
         [side > 0 ? -19.2 : -18.62, side > 0 ? 3.1 : 2.72, 1],
         [-21.72, 5.45, 1.08],
       ])
-      plant('cypress', [
-        [-16.1, 7.2, 1],
-        [-18.6, 7.5, 0.94],
-        [-15.5, 4.4, 0.8],
-      ])
+      // Nodding false cypresses, blue-green and broad at the foot (A45549S).
+      grow(
+        'spruce',
+        [
+          [-17, 7.2, 0.68],
+          [-18.8, 7.4, 0.66],
+          [-16.8, 4.2, 0.64],
+        ].map(([u, v, k]) => ({ x: at(u), y: 0, z: cz + s * v, size: k * 1.05, height: k, turn: u * 97 + v * 41 })),
+      )
       plant('nasturtium', [
         [-16.4, 5.2, 1.25],
         [-16, 4, 1.15],
@@ -702,10 +662,26 @@ export function vacherot() {
         [-21, 6.7, 0.95],
         [-20.2, 6.6, 0.6],
       ])
-      for (let u = -19.3; u < -15.4; u += 1.2)
-        leaves('shrub', at(u), 0, cz + s * 7.95, 1, u * 7 > -130 ? 0 : 180)
-      for (let v = 2.7; v < 8; v += 1.24)
-        leaves('shrub', at(-14.75), 0, cz + s * v, 1, 90 + (Math.round(v) % 2) * 180, 0.95)
+      // Broad and small leaves mixed, heaped above the clipped hedge.
+      const mixed = [
+        ...[-19.4, -18.7, -17.9, -17.2, -16.5].map((u) => [u, 8]),
+        ...[2.9, 3.8, 4.8, 5.7, 6.6, 7.4].map((v) => [-16.1, v]),
+      ].map(([u, v], i) => ({
+        x: at(u) + 0.2 * Math.sin(i * 5.1),
+        y: 0,
+        z: cz + s * v + 0.2 * Math.cos(i * 3.7),
+        turn: i * 2.4 + side,
+        broad: (i + (s > 0 ? 1 : 0)) % 2,
+        tall: 1.85 + 0.25 * Math.sin(i * 4.3 + s),
+      }))
+      grow(
+        'laurel',
+        mixed.filter((p) => p.broad).map((p) => ({ ...p, size: 0.75, height: p.tall / 2.3 })),
+      )
+      grow(
+        'privet',
+        mixed.filter((p) => !p.broad).map((p) => ({ ...p, size: 1.15, height: p.tall / 0.98 })),
+      )
     }
   }
   // A larger pot stands where the north path leaves the lawn.
@@ -779,24 +755,57 @@ export function vacherot() {
     const a = (i * Math.PI) / 5
     planting('flowers', cx + Math.sin(a) * 1.5, 0, cz + Math.cos(a) * 1.5, 0.5, 0.34, 0.5, rose)
   }
-  // Avenue border: shrub hedge, geraniums, box edging and a strip of turf.
-  for (const s of [-1, 1]) {
-    for (let v = 2.9; v < 11.4; v += 1.22)
-      leaves(
-        'shrub',
-        -13.55,
-        0,
-        cz + s * v,
-        1,
-        90 + (Math.round(v * 3) % 2) * 180,
-        1.02 + 0.06 * Math.sin(v * 5),
-      )
-    for (let v = 2.9; v < 11.4; v += 1.18)
-      for (const u of [-12.3, -11.12])
-        leaves('geranium', u, 0, cz + s * v, 1, 90 * Math.round(v * 7 + u))
-    for (let v = 2.75; v < 11.6; v += 0.98) leaves('edging', -10.36, 0, cz + s * v, 1, 90)
-    for (let u = -12.6; u < -10.2; u += 0.96)
-      for (const v of [2.2, 11.65]) leaves('edging', u, 0, cz + s * v, 1, 0)
+  // Avenue border, measured in A45549S: a strip of grass along the kerb, box
+  // edging, pale geraniums with lobelia between, and behind them a clipped
+  // hedge that shows its bare stems. The near bed runs from z 322.4 to 332.4.
+  for (const middle of [327.4, 341.8]) {
+    box(-13.45, 0, middle, 4.8, 0.05, 9.9, 0x3d3325)
+    grow(
+      'quickset',
+      // The near hedge runs on past its bed towards the pergola.
+      Array.from({ length: middle < cz ? 51 : 40 }, (_, i) => {
+        const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
+        return {
+          x: -15.42 + 0.05 * r(3.1),
+          y: 0,
+          z: middle - 4.88 + 0.25 * i,
+          size: 1,
+          height: 1 + 0.035 * r(5.7),
+          // Along the avenue, either way round.
+          turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
+        }
+      }),
+    )
+    // Bare soil under the hedge and the shrubs behind it.
+    box(-16.6, 0, cz + (middle < cz ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
+    if (middle < cz) box(-15.42, 0, 333.8, 0.75, 0.045, 3, 0x3d3325)
+    hedge(-11.13, middle, 0.34, 10, 0.27)
+    for (const end of [-1, 1]) hedge(-13.05, middle + end * 4.83, 3.6, 0.34, 0.27)
+    verge(-10.58, middle, 0.76, 11.6, 0.19)
+    verge(-13.1, middle - 5.4, 4.3, 0.8)
+    const carpet: Seedling[] = [],
+      blue: Seedling[] = []
+    for (let i = 0; i < 11; i++)
+      for (let j = 0; j < 28; j++) {
+        const t = i * 28 + j
+        const plant = {
+          x: -14.85 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
+          y: 0.04,
+          z: middle - 4.5 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
+          turn: t * 2.4,
+        }
+        const height = 0.92 + 0.14 * Math.sin(t * 1.7)
+        carpet.push({
+          ...plant,
+          size: 1.12 + 0.14 * Math.sin(t * 2.9),
+          height,
+          colour: [0xb8452e, 0xc4552f, 0xb23c28, 0xefe9de, 0xb8452e, 0xc4552f, 0xe8ded0][t % 7],
+        })
+        if (t % 6 === 1)
+          blue.push({ ...plant, x: plant.x + 0.16, size: 0.7, height: 0.98, colour: 0x4f5da6 })
+      }
+    grow('carpet', carpet)
+    grow('daisy', blue)
   }
   drum(cx, 0.02, cz, 0.3, 0.1, concrete, 8)
 }

@@ -342,7 +342,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "6 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-monaco-sur-le-cours-la-reine/617a7a42cf8b8968b3379f1c"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-monaco-sur-le-cours-la-reine/617a7a42cf8b8968b3379f1c",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45402",
@@ -976,7 +980,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "29 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-esplanade-des-invalides-charles-plumet-panneaux-de-marret-les-sports/617a7a42cf8b8968b337a5b8"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-esplanade-des-invalides-charles-plumet-panneaux-de-marret-les-sports/617a7a42cf8b8968b337a5b8",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46176S",
@@ -1262,7 +1270,15 @@
   "id": "A47131S",
   "title": "L'Exposition des arts décoratifs, Cour des métiers, esplanade des Invalides, Charles Plumet, Panneau de l'Architecture - A47131S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneau_de_l%27Architecture_-_A47131S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneau_de_l%27Architecture_-_A47131S.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-esplanade-des-invalides-charles-plumet-panneau-de-l-architecture/617a7a42cf8b8968b337a5bc",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "29 September 1925"
  },
  {
   "id": "A47126S",
@@ -1316,13 +1332,29 @@
   "id": "A47125S",
   "title": "L'Exposition des arts décoratifs, Cour des métiers, sur l'esplanade des Invalides, Charles Plumet, Panneaux de Rapin, Marret et Guillonnet - A47125S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_sur_l%27esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47125S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_sur_l%27esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47125S.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-sur-l-esplanade-des-invalides-charles-plumet-panneaux-de-rapin-marret-et-guillonnet/617a7a42cf8b8968b337a5b6",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "29 September 1925"
  },
  {
   "id": "A73775XS",
   "title": "L'Exposition des arts décoratifs, Cour des métiers, sur l'esplanade des Invalides, Charles Plumet, Panneaux de Rapin, Marret et Guillonnet - A73775XS.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_sur_l%27esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A73775XS.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Cour_des_m%C3%A9tiers%2C_sur_l%27esplanade_des_Invalides%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A73775XS.jpg",
+  "scan": [
+   2000,
+   1483
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-sur-l-esplanade-des-invalides-charles-plumet-panneaux-de-rapin-marret-et-guillonnet/617a7a42cf8b8968b337db03",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "29 September 1925"
  },
  {
   "id": "A45679S",
@@ -1682,7 +1714,14 @@
   "id": "A47176S",
   "title": "L'Exposition des arts décoratifs, Galerie des sections étrangères, l'entrée de la section des Pays-Bas - A47176S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_sections_%C3%A9trang%C3%A8res%2C_l%27entr%C3%A9e_de_la_section_des_Pays-Bas_-_A47176S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_sections_%C3%A9trang%C3%A8res%2C_l%27entr%C3%A9e_de_la_section_des_Pays-Bas_-_A47176S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46158S",
@@ -1718,7 +1757,14 @@
   "id": "A46154",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, Entrée de la galerie des Pays-Bas - A46154.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_Entr%C3%A9e_de_la_galerie_des_Pays-Bas_-_A46154.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_Entr%C3%A9e_de_la_galerie_des_Pays-Bas_-_A46154.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "28 August 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A46162S",
@@ -1730,7 +1776,10 @@
   "id": "A46163S",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, à gauche le patio Bouchard - A46163S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_patio_Bouchard_-_A46163S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_patio_Bouchard_-_A46163S.jpg",
+  "license": "CC0 1.0",
+  "date": "2 September 1925",
+  "author": "Léon Auguste"
  },
  {
   "id": "A46160",
@@ -1748,7 +1797,10 @@
   "id": "A47206S",
   "title": "L'Exposition des arts décoratifs, Galeries Lafayette - Pavillon La Maîtrise - A47206S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_Lafayette_-_Pavillon_La_Ma%C3%AEtrise_-_A47206S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_Lafayette_-_Pavillon_La_Ma%C3%AEtrise_-_A47206S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "14 October 1925"
  },
  {
   "id": "A47207S",
@@ -1790,7 +1842,11 @@
   "id": "A45626S",
   "title": "L'Exposition des arts décoratifs, Halte-relais pour tourisme automobile, près du Grand Palais - A45626S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Halte-relais_pour_tourisme_automobile%2C_pr%C3%A8s_du_Grand_Palais_-_A45626S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Halte-relais_pour_tourisme_automobile%2C_pr%C3%A8s_du_Grand_Palais_-_A45626S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-halte-relais-pour-tourisme-automobile-pres-du-grand-palais/617a7a42cf8b8968b337a3d4"
  },
  {
   "id": "A45627S",
@@ -1916,7 +1972,10 @@
   "id": "A45547",
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare des Invalides - A45547.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_des_Invalides_-_A45547.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_des_Invalides_-_A45547.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45548",
@@ -2000,7 +2059,10 @@
   "id": "A45501S",
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45501S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45501S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45501S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A45502S",
@@ -2018,7 +2080,10 @@
   "id": "A45520S",
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45520S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45520S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45520S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A47981S",
@@ -2048,7 +2113,10 @@
   "id": "A45583S",
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas, Fontaine sur l'esplanade des Invalides devant le Pavillon de Sèvres - A45583S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_Fontaine_sur_l%27esplanade_des_Invalides_devant_le_Pavillon_de_S%C3%A8vres_-_A45583S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_Fontaine_sur_l%27esplanade_des_Invalides_devant_le_Pavillon_de_S%C3%A8vres_-_A45583S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "22 June 1925"
  },
  {
   "id": "A45584S",
@@ -2222,7 +2290,10 @@
   "id": "A45522S",
   "title": "L'Exposition des arts décoratifs, L'esplanade des Invalides. A gauche le Pavillon de Mulhouse, le Jardin de Vacherot et Riousse et l'Hôtel du Collectionneur - A45522S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27esplanade_des_Invalides._A_gauche_le_Pavillon_de_Mulhouse%2C_le_Jardin_de_Vacherot_et_Riousse_et_l%27H%C3%B4tel_du_Collectionneur_-_A45522S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27esplanade_des_Invalides._A_gauche_le_Pavillon_de_Mulhouse%2C_le_Jardin_de_Vacherot_et_Riousse_et_l%27H%C3%B4tel_du_Collectionneur_-_A45522S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A47200S",
@@ -2264,13 +2335,29 @@
   "id": "A47169S",
   "title": "L'Exposition des arts décoratifs, la Cour des métiers, Charles Plumet, Panneaux de O. Guillonnet, La Parure - A47169S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_O._Guillonnet%2C_La_Parure_-_A47169S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_O._Guillonnet%2C_La_Parure_-_A47169S.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-cour-des-metiers-charles-plumet-panneaux-de-o-guillonnet-la-parure/617a7a42cf8b8968b337a5e1",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925"
  },
  {
   "id": "A47165S",
   "title": "L'Exposition des arts décoratifs, la Cour des métiers, Charles Plumet, Panneaux de O. Guillonnet, Les Jardins - A47165S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_O._Guillonnet%2C_Les_Jardins_-_A47165S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_O._Guillonnet%2C_Les_Jardins_-_A47165S.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-cour-des-metiers-charles-plumet-panneaux-de-o-guillonnet-les-jardins/617a7a42cf8b8968b337a5dd",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925"
  },
  {
   "id": "A47166S",
@@ -2288,13 +2375,29 @@
   "id": "A47170",
   "title": "L'Exposition des arts décoratifs, la Cour des métiers, Charles Plumet, Panneaux de Rapin, Marret et Guillonnet - A47170.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47170.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47170.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-cour-des-metiers-charles-plumet-panneaux-de-rapin-marret-et-guillonnet/617a7a42cf8b8968b337a5e2",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925"
  },
  {
   "id": "A47171",
   "title": "L'Exposition des arts décoratifs, la Cour des métiers, Charles Plumet, Panneaux de Rapin, Marret et Guillonnet - A47171.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47171.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Cour_des_m%C3%A9tiers%2C_Charles_Plumet%2C_Panneaux_de_Rapin%2C_Marret_et_Guillonnet_-_A47171.jpg",
+  "scan": [
+   2000,
+   1484
+  ],
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-cour-des-metiers-charles-plumet-panneaux-de-rapin-marret-et-guillonnet/617a7a42cf8b8968b337a5e3",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925"
  },
  {
   "id": "A47172",
@@ -2426,7 +2529,15 @@
   "id": "A46338S",
   "title": "L'exposition des arts décoratifs, la porte d'honneur entre le Grand et le Petit Palais - A46338S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_la_porte_d%27honneur_entre_le_Grand_et_le_Petit_Palais_-_A46338S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_la_porte_d%27honneur_entre_le_Grand_et_le_Petit_Palais_-_A46338S.jpg",
+  "license": "CC0 1.0",
+  "date": "11 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-porte-d-honneur-entre-le-grand-et-le-petit-palais/617a7a42cf8b8968b337d2ac",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A46339S",
@@ -2444,7 +2555,15 @@
   "id": "A45693S",
   "title": "L'Exposition des arts décoratifs, la Porte d'Orsay - A45693S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Porte_d%27Orsay_-_A45693S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_Porte_d%27Orsay_-_A45693S.jpg",
+  "license": "CC0 1.0",
+  "date": "17 July 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-porte-d-orsay/617a7a42cf8b8968b337a4cd",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A48046S",
@@ -2486,7 +2605,11 @@
   "id": "A45560S",
   "title": "L'Exposition des arts décoratifs, La tour de Bourgogne, le Pavillon des Diamantaires et le Pavillon des Grands Magasins du Louvre - Studium Louvre - A45560S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_tour_de_Bourgogne%2C_le_Pavillon_des_Diamantaires_et_le_Pavillon_des_Grands_Magasins_du_Louvre_-_Studium_Louvre_-_A45560S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_tour_de_Bourgogne%2C_le_Pavillon_des_Diamantaires_et_le_Pavillon_des_Grands_Magasins_du_Louvre_-_Studium_Louvre_-_A45560S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "22 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-tour-de-bourgogne-le-pavillon-des-diamantaires-et-le-pavillon-des-grands-magasins-du-louvre-studium-louvre/617a7a42cf8b8968b337a39d"
  },
  {
   "id": "A46727",
@@ -2540,7 +2663,10 @@
   "id": "A46722S",
   "title": "L'exposition des arts décoratifs, le jardin du pavillon Ruhlmann, de Vacherot et Riousse - A46722S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse_-_A46722S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse_-_A46722S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "15 September 1925"
  },
  {
   "id": "A47056S",
@@ -2558,7 +2684,10 @@
   "id": "A47058S",
   "title": "L'Exposition des arts décoratifs, le jardin du Pavillon Ruhlmann, de Vacherot et Riousse, sur l'esplanade des Invalides - A47058S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_Pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse%2C_sur_l%27esplanade_des_Invalides_-_A47058S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_Pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse%2C_sur_l%27esplanade_des_Invalides_-_A47058S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 September 1925"
  },
  {
   "id": "A45406S",
@@ -2576,7 +2705,10 @@
   "id": "A47222",
   "title": "L'Exposition des arts décoratifs, le pavillon de Mulhouse, esplanade des Invalides - A47222.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_pavillon_de_Mulhouse%2C_esplanade_des_Invalides_-_A47222.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_pavillon_de_Mulhouse%2C_esplanade_des_Invalides_-_A47222.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "15 October 1925"
  },
  {
   "id": "A45550S",
@@ -2588,7 +2720,15 @@
   "id": "A46211S",
   "title": "L'exposition des Arts Décoratifs, le Pavillon de Roubaix et Tourcoing et celui de Nancy - A46211S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_Arts_D%C3%A9coratifs%2C_le_Pavillon_de_Roubaix_et_Tourcoing_et_celui_de_Nancy_-_A46211S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_Arts_D%C3%A9coratifs%2C_le_Pavillon_de_Roubaix_et_Tourcoing_et_celui_de_Nancy_-_A46211S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "7 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-pavillon-de-roubaix-et-tourcoing-et-celui-de-nancy/617a7a42cf8b8968b337d291",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A45580S",
@@ -3224,7 +3364,15 @@
   "id": "A47970",
   "title": "L'Exposition des arts décoratifs, Pavillon d'Arthur Goldscheider, atelier de sculpteur, sur l'esplanade des Invalides - A47970.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_d%27Arthur_Goldscheider%2C_atelier_de_sculpteur%2C_sur_l%27esplanade_des_Invalides_-_A47970.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_d%27Arthur_Goldscheider%2C_atelier_de_sculpteur%2C_sur_l%27esplanade_des_Invalides_-_A47970.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-d-arthur-goldscheider-atelier-de-sculpteur-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337ad9f",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45542S",
@@ -3588,7 +3736,15 @@
   "id": "A47092S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Chambre syndicale des diamantaires - A47092S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires_-_A47092S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires_-_A47092S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "21 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-chambre-syndicale-des-diamantaires/617a7a42cf8b8968b337a513",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47093S",
@@ -3612,7 +3768,15 @@
   "id": "A47963",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Chambre syndicale des diamantaires, architectes Lambert, Saacké et Bailly - A47963.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires%2C_architectes_Lambert%2C_Saack%C3%A9_et_Bailly_-_A47963.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires%2C_architectes_Lambert%2C_Saack%C3%A9_et_Bailly_-_A47963.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-chambre-syndicale-des-diamantaires-architectes-lambert-saacke-et-bailly/617a7a42cf8b8968b337ad98",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47976",
@@ -3738,7 +3902,14 @@
   "id": "A45684S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Pologne, sur le Cours-la-Reine, salon d'honneur - A45684S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A45684S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A45684S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45685S",
@@ -3750,7 +3921,14 @@
   "id": "A73293",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Pologne, sur le Cours-la-Reine, salon d'honneur - A73293.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A73293.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A73293.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A46192S",
@@ -3864,7 +4042,10 @@
   "id": "A46147S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Suède - A46147S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Su%C3%A8de_-_A46147S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Su%C3%A8de_-_A46147S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "28 August 1925"
  },
  {
   "id": "A46148S",
@@ -3936,13 +4117,29 @@
   "id": "A46213S",
   "title": "L'exposition des arts décoratifs, Pavillon de Nancy et de l'Est - A46213S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Nancy_et_de_l%27Est_-_A46213S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Nancy_et_de_l%27Est_-_A46213S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "7 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-nancy-et-de-l-est/617a7a42cf8b8968b337d293",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47973",
   "title": "L'Exposition des arts décoratifs, Pavillon de Nancy et de l'Est - A47973.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Nancy_et_de_l%27Est_-_A47973.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Nancy_et_de_l%27Est_-_A47973.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-nancy-et-de-l-est/617a7a42cf8b8968b337ada2",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46214S",
@@ -3990,7 +4187,15 @@
   "id": "A46200",
   "title": "L'exposition des arts décoratifs, Pavillon de Roubaix et Tourcoing - A46200.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Roubaix_et_Tourcoing_-_A46200.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Roubaix_et_Tourcoing_-_A46200.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "5 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-roubaix-et-tourcoing/617a7a42cf8b8968b337d286",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A46212S",
@@ -4433,7 +4638,15 @@
   "id": "A47920",
   "title": "L'Exposition des arts décoratifs, Porte d'honneur, entre Grand et Petit Palais - A47920.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_d%27honneur%2C_entre_Grand_et_Petit_Palais_-_A47920.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_d%27honneur%2C_entre_Grand_et_Petit_Palais_-_A47920.jpg",
+  "license": "CC0 1.0",
+  "date": "5 November 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-d-honneur-entre-grand-et-petit-palais/617a7a42cf8b8968b337acbf",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45708S",
@@ -5602,5 +5815,71 @@
   "title": "Vista elevada de la fira d ' art decoratiu de París.jpeg",
   "collection": "General",
   "url": "https://commons.wikimedia.org/wiki/File:Vista_elevada_de_la_fira_d_%27_art_decoratiu_de_Par%C3%ADs.jpeg"
+ },
+ {
+  "id": "A-144_0025",
+  "title": "The bridge, the Grand Palais and the Cours-la-Reine from the air",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2634
+  ]
+ },
+ {
+  "id": "A-144_0047",
+  "title": "The esplanade from the air",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2580
+  ]
+ },
+ {
+  "id": "A-145_0002",
+  "title": "The whole site from straight above",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   1860,
+   3520
+  ]
+ },
+ {
+  "id": "pc-esplanade-day",
+  "title": "The esplanade des Invalides from above",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-gate-above",
+  "title": "The Porte d’honneur and the esplanade from above",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "GARVEST-1925",
+  "title": "Interior of the Polish pavilion, hall with the paintings of Zofia Stryjeńska",
+  "collection": "garvest.com",
+  "url": "https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx",
+  "license": "CC BY 3.0",
+  "author": "Not named by the source",
+  "date": "1925"
  }
 ]

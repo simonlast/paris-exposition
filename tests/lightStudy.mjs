@@ -52,8 +52,8 @@ function variant(trial, src, id) {
 const cases = [
   ['detail', 'A47152S', { width: 2560, height: 1900, x: 900, y: 690, w: 640, h: 475 }],
   ['stone', '751', { width: 8470, height: 6167, x: 7380, y: 3040, w: 1000, h: 742 }],
-  ['across', { x: 29, z: 104, y: 1.72, yaw: 115, pitch: 24 }],
-  ['walk', { x: 27.1, z: 98, y: 1.72, yaw: 135, pitch: 8 }],
+  ['across', { x: 30.2, z: 110.5, y: 1.72, yaw: 115, pitch: 24 }],
+  ['walk', { x: 28.3, z: 104.5, y: 1.72, yaw: 135, pitch: 8 }],
   ['delza', { x: 11.25, z: -4.56, y: 1.72, yaw: 0, pitch: 28 }],
 ]
 const browser = await chromium.launch({ channel: 'chrome' })

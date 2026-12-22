@@ -1,0 +1,266 @@
+# Bridge
+
+<!-- Written by npm run record. Edit the JSON beside it instead. -->
+
+[All views](../climb.md)
+
+## 753
+
+**D.I.M. · South approach** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 28 | 28 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Column at right: the photograph has a large seated stone woman with a sword on the pedestal, against the shaft. The scene has no statue there at all.
+2. Carving on the same column: the photograph shows deep, tangled trophies on the shaft and a full carved group on the pedestal. The scene has simple tube-like U shapes and sprigs, and strong regular stone bands that the photograph barely shows.
+3. Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture. *Does not count: the wet patches. The gritty paving and the rails still count.*
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 2.5
+
+1. The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
+2. The road: rough, stony ground crossed by several long rails. The scene has a smooth beige sheet with soft airbrushed streaks over half the picture.
+3. The D.I.M. shop: bold white letters on a reflecting window between dark scroll-topped piers, with fluted towers and dense framed grilles. The scene has an awning instead, no name, no glass, no piers and thin clay-like palmettes.
+4. The carving of the pylon: deep cartouches and long hanging trophies on quiet large blocks. The scene has bent tubes, two horns and evenly striped stone.
+5. The lamp: a dense group of modelled children, leafy arms and a crowned lantern. From this distance the scene swaps in faceted skittles and bare pipes.
+6. The shop towers have broad, wavy crowns and fluted shafts. The scene has small brown drums set inside flat caps.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Shop towers and gables | fail | fail | Blank plaster faces where the plate has fluting and wide openwork panels. |
+| D.I.M. shop | fail | fail | No lettering, and an awning that the photograph does not have. |
+| Lamp post | fail | fail | The children are three skittles with nuts for heads. |
+| Pylon base and its stone figure | fail | fail | The seated stone woman is missing. |
+| Road surface | fail | fail | No rails, and the ground is one smooth sheet. |
+| From 6 m: shop | fail |  | The ornament looks like icing, with broken bright pixels along its stem. |
+| From 5 m: lamp | fail |  | Much better than the distant version, but smooth, blunt faces and wood-like metal. |
+| From 6 m: pylon | fail |  | The relief is a set of faceted bent tubes with cut ends. |
+| From 2.5 m: road | fail |  | Grain only in the nearest strip, then a blurred wash. |
+
+**Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
+
+## CNAM-XI-23
+
+**Fourrures MAX** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 18 | 17 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The hanging openwork sign is wrong. The photograph shows a woman and a deer among dense leaves with MAX in a scrolled band below; the scene has a loose net of bent sticks with no readable figure, and the name nearly lost.
+2. The interior is mostly missing. The photograph has a dark pleated curtain, patterned round rugs, a white show card, a stool, hanging lamps and a white fur; the scene has a bare brown room and floor.
+3. The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning.
+
+## CNAM-XI-15
+
+**Mme Pangon · Le Batik Français** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 44 | 45 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The window contents and glass: the photograph has a mannequin in a diamond-patterned dress, patterned curtains, spread fabrics and strong street reflections. The scene has four dim, headless plain garments in an empty box, with almost no reflection.
+2. The sign band and metalwork: the photograph has bold letters filling panels framed by dense rosettes with bright bosses, and rich clusters on the slanting bars. The scene has thin letters with a few wire curls, a sparse outline ornament at centre and simple repeated knobs.
+3. Light and frame: the photograph is brightly lit, with dark double uprights and crossbars and a pale planked floor. The scene is so dark the display barely shows, with single posts, bright flat gold strips and a plain dark ground.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
+
+1. The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
+2. The ironwork: the sign corners, six plaques and the pendant are dense pierced scrolls and crescents with bright bosses and beads. The scene has thin hooks, three repeated rosettes on black blocks and a stick plant.
+3. The letters: tall, bright, tapering and interlocked, with a small raised ME and a small LE. The scene has thin even sticks, and LE BATIK FRANCAIS is hard to read because border rods hide the crossbars.
+4. The frame: double uprights between bays, several crossbars above and below the signs, ribbed struts and one deep dark base. The scene has single posts, rails that stop short, large blank panels and an ochre sill bar.
+5. The glass: a layered reflection of buildings, trees and a bench over the goods. The scene has an even grey film over a near-black interior.
+6. The ground: pale boards, a dark mat and a bright edge along the base. The scene has plain asphalt.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Letters MME PANGON | fail | fail | One faceted hook in each corner instead of bosses, crescents and beads. |
+| Letters LE BATIK FRANÇAIS | fail | fail | The words can hardly be read. |
+| Mannequin and window | fail | fail | A flat, headless cloth shape with blurred smudges. |
+| Middle window and ironwork | fail | fail | The pendant is a stick plant, mostly empty air. |
+| Left window | fail | fail | An almost empty brown box. |
+| Sill and pavement | fail | fail | Plain asphalt instead of boards and a mat. |
+| From 2.5 m: sign | fail |  | Bent sticks on a blank slate-grey board. |
+| From 2.5 m: window | fail |  | Three headless dummies on a bare floor behind a grey film. |
+
+**Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
+
+## A45530
+
+**Delza** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 73 | 72 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The stone colour and surface are off. The photograph shows warm tan, rough, speckled render; the scene is cool pale grey and smooth, and the top edges and far shops turn almost white.
+2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
+3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
+
+## CNAM-XI-30
+
+**René Herbst** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 52 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The window display is mostly missing. The photograph shows a striped-robed figure at the centre, a slatted armchair, a bowl and patterned hangings; the scene has an empty middle with plain block-like tables and a stool.
+2. The light inside is reversed. The photograph shows a bright room with a glowing back wall; the scene has a dark, flat brown wall, so the window looks closed and dead.
+3. The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling.
+
+## CH-Simultane
+
+**Boutique Simultané · Quay** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 56 |
+
+- **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
+
+**release 8, first look: 2 of 4 off**
+
+1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
+2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
+3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+
+## CNAM-XI-10
+
+**Fourrures Weil** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-10.webp" width="300" alt="Photograph CNAM-XI-10"> | <img src="../../critique/pictures/CNAM-XI-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-10/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 51 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Whole picture is misplaced: the camera is too close or aimed too low. The photograph shows the full WEIL sign, wall above and hanging sign; the scene cuts off the top of the letters and nearly all of the hanging sign.
+2. Animal panels on the door and sign: the photograph shows pale plaques with different, finely drawn animals. The scene repeats one crude, folded-paper shape on every panel.
+3. Shop windows: the photograph shows draped furs and strips hanging from the top, dressed figures with a fluffy white trim and cloth heaped round the stands. The scene has blocky, faceless dolls on plain boxes in nearly empty windows, dimmed by streaky reflections.
+
+## CNAM-Jourdain
+
+**Francis Jourdain** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 55 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The glass shows no reflection. In the photograph a street lamp, trees, a wall and bright sky fill the window; the scene has a flat dark back wall and looks unglazed.
+2. The light is much too dim. The photograph has a glowing white sign, pale surround and glossy black base; in the scene the sign is dull beige, the surround is dark, and the base is matt grey with an extra dark strip beneath.
+3. The display is generic. The photograph has varied striped, ribbed and patterned wares, plates and boxes, and a draped textile at the right; the scene has plain toy-like pots in flat colours on a speckled slab, and no textile.
+
+## CNAM-XI-26
+
+**L’Acropole · Oblique** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-26.webp" width="300" alt="Photograph CNAM-XI-26"> | <img src="../../critique/pictures/CNAM-XI-26/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-26/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 56 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The upper panes of the two doors: the photograph shows mostly plain glass with a pale reflection. The scene fills both with a busy scrollwork picture that is not visible there in the photograph.
+2. The room and window displays: the photograph has patterned wall panels, dark chairs and a table on a light floor, and small vases on the ledges. The scene has plain wall strips, dim furniture, a different set of objects including a hanging white lamp, and script signs on the door glass that the photograph does not show.
+3. Light: the photograph is evenly lit, with the interior clear to the back and a pale pavement. The scene has hard slanting shadows across the glass and room, grey murk in the lower panes and a dark asphalt foreground.
+
+## A47154
+
+**Lina Mouton** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 67 | 67 |
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Carving on the big arch at right: the photograph has a crisp, dense all-over web of small flowers and stems. The scene has larger, soft, swollen shapes repeated in clear columns, with bare gaps between them.
+2. Ribbed wall below the arch: the photograph shows plain, closely set rounded ribs. The scene shows flat strips with dark, wavy, broken lines running down between them, which look like cracks.
+3. Surface and light: the photograph has one grainy sand-coloured render over walls, caps and pier tops, and a rough, worn road. The scene has smooth grey walls with much whiter caps, brown pier tops, hard dark edges on the small reliefs, and a smooth road with large soft shadows.
+
+## CNAM-III-9
+
+**Jungmann · North passage** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-9.webp" width="300" alt="Photograph CNAM-III-9"> | <img src="../../critique/pictures/CNAM-III-9/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-9/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 41 | 41 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. View through the arch: the photograph shows exhibition buildings and trees crowding the bank behind the lamp, right up to a large Eiffel Tower. The scene has open river, a long bare quay wall and a bridge, with a clearly smaller, paler tower.
+2. Vault under the arch: the photograph shows a dark, quiet ceiling with narrow ribs, small studs and faint line drawing reaching the front edge. The scene has heavy brown beams, plain red squares and bold swirling panels, set behind a wide blank border.
+3. Carved band over the arch: the photograph shows crisp, shallow, closely packed flowers and scrolls in bright sun. The scene has large, soft, melted-looking swirls in grey shade, badly blurred at the upper right.
+
+## CNAM-XI-21
+
+**Chaussures Cécil** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-21.webp" width="300" alt="Photograph CNAM-XI-21"> | <img src="../../critique/pictures/CNAM-XI-21/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-21/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 55 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The left window is glass in a dark moulded frame, with strong reflections that break up the lettering. The scene shows a flat opaque cream board with complete, solid letters, a glaring white strip along the top and no dark frame.
+2. The small display case is wrong inside. The photograph has a tall light boot-like display with a shoe at left, a glowing patch of light and a pale shoe tilted at right; the scene has bare twigs, thick shelves, clumsy block-heeled shoes and hard black shadows.
+3. The wall and its surroundings are too plain and sharp. The photograph has a softly shaded wall, a broad curved overhang and a floor with visible joints; the scene has flat brown planes meeting at a hard corner, a blank base and a thin straight ledge.
+
+## CNAM-XI-17
+
+**Fers émaillés** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 57 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Light over the whole front: the photograph shows bright white enamel panels standing out against a dark surround. The scene is sunk in flat, murky grey, so the panels, sign and pots have little contrast or shine.
+2. Window glass and contents: the photograph shows strong reflections across the upper glass, glossy pots with bright highlights, and crumpled white cloth on the floor. The scene shows no visible glass, dull matt pots and a flat dotted floor.
+3. Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs.
+
+## A47195
+
+**L’Acropole** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47195.webp" width="300" alt="Photograph A47195"> | <img src="../../critique/pictures/A47195/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47195/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 66 | 68 |
+
+**release 8, first look: 1 of 4 off**
+
+1. Pavement in front: the photograph has a pale, wet-looking terrace with streaks and a low stone step across the whole width. The scene has a dark grey asphalt pavement and a speckled granite kerb. *Does not count: the wet look. The step across the front still counts.*
+2. Shop frame: the photograph has rounded green posts on each side, set in a broad raised plaster surround. The scene has thin black and pale strips, a brown bar across the top, no green posts and only a flat wall.
+3. Relief above the door: the photograph has a crisp, crowded carving in the same warm tone as the wall. The scene's relief is cold grey against a beige wall, with softer, rubbery edges and dark outlines, and some small parts are lost.

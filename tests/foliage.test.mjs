@@ -4,54 +4,81 @@ import * as T from 'three'
 import { closeCity, reflectedCity } from '../src/kit.ts'
 import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
-import { foliageGeometry, sprayGeometry, woodGeometry } from '../src/treeMesh.ts'
+import { woodGeometry } from '../src/treeMesh.ts'
+import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShape } from '../src/treeCrown.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
-const near = (scene) => scene.children.filter((m) => m.layers.isEnabled(closeCity) && m.name.startsWith('Trees'))
+const near = (scene) =>
+  scene.children.filter((m) => m.layers.isEnabled(closeCity) && m.name.startsWith('Trees'))
 
-test('Grown trees · connected wood tapers towards shoots that all have a branch', () => {
+const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k, true) / 2000)
+const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
+
+test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
   assert.equal(grown.length, 4)
-  for (const { nodes, shoots, boughs } of grown) {
+  for (const tree of grown) {
+    const { nodes, count, top } = tree
     const n = nodes.length / 6
-    const at = (i) => new T.Vector3().fromArray(nodes, 6 * i)
+    const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
     for (let i = 1; i < n; i++) {
       const parent = nodes[6 * i + 5]
       assert.ok(parent >= 0 && parent < i, 'Detached limb')
-      assert.ok(at(i).distanceTo(at(parent)) < 0.3)
+      assert.ok(at[i].distanceTo(at[parent]) < 0.9)
       assert.ok(nodes[6 * i + 3] <= nodes[6 * parent + 3] + 0.001, 'Limb thicker than its parent')
     }
-    // A visitor walks beneath the crown without touching it.
-    assert.ok(shoots.length > 1500 && shoots.every((s) => s.p.y > 2.2 && s.p.y < 12.7))
-    for (const { p } of shoots) {
-      let best = Infinity
-      for (let i = 0; i < n; i++) best = Math.min(best, at(i).distanceTo(p))
-      assert.ok(best < 1, 'Floating shoot')
+    assert.ok(count > 12000 && Math.abs(top - 12.9) < 0.01)
+    const light = []
+    for (let i = 0; i < count; i++) {
+      const y = place(tree, i)[1]
+      // A visitor walks beneath the crown without touching it.
+      assert.ok(y > 2.2 && y < 12.95)
+      light.push(sky(tree, i))
     }
-    // Interior leaves see less sky than the skin.
-    const light = shoots.map((s) => s.light).sort((a, b) => a - b)
-    assert.ok(light.at(-100) - light[100] > 0.3)
-    assert.ok(boughs.length > 200 && boughs.length < 400)
+    for (let i = 0; i < count; i += 40) {
+      const p = new T.Vector3(...place(tree, i))
+      assert.ok(at.some((q) => q.distanceTo(p) < 0.8), 'Floating leaf')
+    }
+    // The inside is much darker than the skin.
+    light.sort((a, b) => a - b)
+    assert.ok(light.at(-700) - light[700] > 0.3)
+  }
+})
+
+test('The first leaves of a tree cover its whole crown, so a distant tree keeps its outline', () => {
+  for (const tree of grown) {
+    const extent = (n) => {
+      const box = new T.Box3()
+      for (let i = 0; i < n; i++) box.expandByPoint(new T.Vector3(...place(tree, i)))
+      return box.getSize(new T.Vector3())
+    }
+    const whole = extent(tree.count),
+      few = extent(Math.round(tree.count * crownShare(150)))
+    for (const k of ['x', 'y', 'z']) assert.ok(few[k] > 0.85 * whole[k], k + ' ' + few[k] + ' of ' + whole[k])
   }
 })
 
 test('Tree meshes stay inside their budgets, with unit normals and bounds that include wind', () => {
-  for (const [form, tree] of grown.entries())
-    for (const [detail, limit] of [
-      ['twigs', 11000],
-      ['shade', 2600],
-      ['boughs', 1600],
-      ['belt', 300],
-    ]) {
-      const g = foliageGeometry(tree, form === 2 ? 1 : 0, detail)
-      assert.ok(g.index.count / 3 <= limit, detail + ' ' + g.index.count / 3)
-      const p = new T.Vector3()
+  for (const [form, tree] of grown.entries()) {
+    const species = form === 2 ? 1 : 0
+    let from = 0
+    for (const { to, blade } of crownLevels) {
+      const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
+      // Arm's reach, where leaflets are folded, then the walk, the middle
+      // distance and the city.
+      const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
+      assert.ok(triangles <= limit, from + ' m ' + triangles)
+      from = to
+    }
+    const p = new T.Vector3()
+    const { geometry } = distantCrown(tree, form)
+    assert.ok(geometry.index.count / 3 <= 600)
+    for (const g of [geometry, crownGeometry(tree, 500, leafShape('chip', species))])
       for (let i = 0; i < g.attributes.position.count; i += 7) {
-        assert.ok(Math.abs(p.fromBufferAttribute(g.attributes.normal, i).length() - 1) < 0.02)
+        assert.ok(Math.abs(p.fromBufferAttribute(g.attributes.normal, i).length() - 1) < 0.03)
         assert.ok(g.boundingBox.containsPoint(p.fromBufferAttribute(g.attributes.position, i)))
       }
-    }
-  for (const species of [0, 1]) assert.equal(sprayGeometry(species).index.count / 3, 44)
+  }
   for (const [least, coarse, limit] of [
     [0.0125, false, 30000],
     [0.024, false, 12000],
@@ -76,24 +103,41 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
     }
 })
 
-test('Detail levels hand over shoot by shoot, and every tree is always drawn', () => {
+test('Every tree is drawn once at any distance, and its share of leaves never jumps', () => {
   const { scene, advance } = plot([sample(0, 0)])
-  const shown = () =>
-    near(scene)
-      .filter((m) => m.count && m.geometry.attributes.span)
-      .map((m) => [m.name.split(' · ')[1], ...m.geometry.attributes.span.array.slice(0, 2)])
-  for (let d = 0; d < 160; d += 0.5) {
+  const levels = () => near(scene).filter((m) => m.count && m.userData.trees)
+  let last = 1
+  for (let d = 0; d < 400; d += 0.5) {
     advance(0, new T.Vector3(d, 1.62, 0), everything)
-    const levels = shown()
-    assert.ok(levels.length === 1 || levels.length === 2, 'at ' + d)
-    if (levels.length === 1) assert.deepEqual(levels[0].slice(1), [-1, 2])
-    // The place where the finer level has closed is where the next opens.
-    else assert.equal(levels[0][1], levels[1][2])
+    assert.equal(levels().length, 1, 'at ' + d)
+    const [mesh] = levels()
+    const share = mesh.userData.trees.image.data[16]
+    assert.ok(share <= last && last - share < 0.1, 'at ' + d)
+    // The buffer holds every leaf that the share asks for.
+    assert.ok(16 * (mesh.instanceMatrix.meshPerAttribute + 1) >= share * grown[0].count, 'at ' + d)
+    last = share
   }
+  // Folded leaves are for an eye among the boughs, not for a walk below them.
+  advance(0, new T.Vector3(2, 3.4, 0), everything)
+  assert.match(levels()[0].name, /folded/)
   advance(0, new T.Vector3(2, 1.62, 0), everything)
-  assert.equal(shown()[0][0], 'leaves')
+  assert.match(levels()[0].name, /star/)
   advance(0, new T.Vector3(200, 1.62, 0), everything)
-  assert.equal(shown()[0][0], 'boughs')
+  assert.match(levels()[0].name, /chip/)
+})
+
+test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {
+  const habits = Array.from({ length: 40 }, (_, i) => habitOf(sample(6 * (i % 8), 6 * Math.floor(i / 8))))
+  assert.ok(habits.every((h) => h > 0 && h <= 1))
+  assert.equal(new Set(habits.map((h) => h.toFixed(3))).size, 40)
+  for (const fixed of [{ exact: true }, { garden: true }, { lean: 0.1 }, { wall: true }]) assert.equal(habitOf({ ...sample(3, 9), ...fixed }), 0)
+  // Leaves, wood and shadow of a tree must bend together.
+  const { scene, advance } = plot([sample(3, 9)])
+  advance(0, new T.Vector3(3, 1.62, 40), everything)
+  const seen = scene.children.filter((m) => m.count && m.name.startsWith('Trees'))
+  assert.ok(seen.length >= 3)
+  for (const mesh of seen)
+    assert.equal(mesh.geometry.attributes.habit?.getX(0) ?? mesh.userData.trees.image.data[17], Math.fround(habitOf(sample(3, 9))), mesh.name)
 })
 
 test('Eye, mirrors and sun each see one version of the trees, and idle frames upload nothing', () => {
@@ -101,14 +145,17 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
   const eye = new T.Vector3(0, 1.62, 200)
   advance(0, eye, everything)
   const casters = scene.children.filter((m) => m.castShadow)
-  assert.ok(casters.length && casters.every((m) => m.layers.isEnabled(lampShadow) && !m.layers.isEnabled(closeCity)))
+  assert.ok(
+    casters.length &&
+      casters.every((m) => m.layers.isEnabled(lampShadow) && !m.layers.isEnabled(closeCity)),
+  )
   assert.ok(scene.children.some((m) => m.layers.isEnabled(reflectedCity)))
   assert.ok(casters.every((m) => !m.layers.isEnabled(0)))
-  const leaves = near(scene).find((m) => m.count && m.geometry.attributes.span)
-  const version = leaves.instanceMatrix.version
+  const leaves = near(scene).find((m) => m.count && m.userData.trees)
+  const version = leaves.userData.trees.version
   advance(1, eye, everything)
   advance(2, eye, everything)
-  assert.equal(leaves.instanceMatrix.version, version)
+  assert.equal(leaves.userData.trees.version, version)
   advance(3, eye, everything, (box) => box.min.x < -20)
   assert.equal(leaves.count / leaves.instanceMatrix.meshPerAttribute, 2)
   advance(4, eye, everything, () => true)
@@ -135,7 +182,9 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
       for (const site of [...trees, ...pots]) {
         if (Math.hypot(site.x - x, site.z - z) >= Math.max(2, (site.height ?? 0) * 1.18)) continue
         assert.ok(
-          refs.some((i) => Math.abs(data[i * 4] - site.x) < 0.001 && Math.abs(data[i * 4 + 1] - site.z) < 0.001),
+          refs.some(
+            (i) => Math.abs(data[i * 4] - site.x) < 0.001 && Math.abs(data[i * 4 + 1] - site.z) < 0.001,
+          ),
         )
       }
     }

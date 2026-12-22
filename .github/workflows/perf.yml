@@ -16,15 +16,21 @@ on:
         '.github/workflows/perf.yml',
       ]
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, or each photo comparison in turn
+        type: choice
+        options: [all, shaders, passes, frame, first, comparisons]
+        default: all
 permissions:
   contents: read
 concurrency:
-  group: perf-${{ github.ref }}
+  group: perf-${{ github.ref }}-${{ inputs.measure }}
   cancel-in-progress: true
 jobs:
   gpu:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,23 +41,48 @@ jobs:
           cache: npm
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
+      - name: Shader cost
+        if: inputs.measure == 'shaders'
+        run: |
+          { echo '```'; node tools/shaderCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Passes of a frame
+        if: inputs.measure == 'passes'
+        run: |
+          { echo '```'; node tools/perfPasses.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What a frame waits for
+        if: inputs.measure == 'frame'
+        run: |
+          { echo '```'; node tools/frameCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Steps of the first view
+        if: inputs.measure == 'first'
+        run: |
+          { echo '```'; node tools/firstView.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Each photo comparison
+        if: inputs.measure == 'comparisons'
+        run: |
+          npx vite build --base=./
+          { echo '```'; node tools/comparisonCost.mjs --gpu --from=A45712S --steps=12
+            node tools/comparisonCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: npm run perf:check -- --gpu
+        if: (inputs.measure || 'all') == 'all'
       # Loading time, for this revision and for the main before it.
       - name: Loading time
-        if: always()
+        if: always() && (inputs.measure || 'all') == 'all'
         run: |
           base=$(git merge-base HEAD origin/main)
           [ "$base" != "$(git rev-parse HEAD)" ] || base=$(git rev-parse HEAD^1)
           git worktree add --detach "$RUNNER_TEMP/main" "$base"
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/main/node_modules"
           { echo '```'; echo Before; node tools/loadTime.mjs --gpu --root="$RUNNER_TEMP/main"
-            echo This revision; node tools/loadTime.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+            echo This revision; node tools/loadTime.mjs --gpu
+            echo This revision, waiting for the graphics card after each stage
+            node tools/loadTime.mjs --gpu --sync; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: node tools/perfParts.mjs --gpu
-        if: always()
+        if: always() && (inputs.measure || 'all') == 'all'
       - run: cat .test/perf/report.md >> "$GITHUB_STEP_SUMMARY"
-        if: always()
+        if: always() && (inputs.measure || 'all') == 'all'
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && (inputs.measure || 'all') == 'all'
         with:
           name: performance
           include-hidden-files: true

@@ -17,6 +17,8 @@ export const views = [
   { name: 'esplanade', pose: [0, 150, 1.62, 180, 3], mac: 15, quick: true },
   { name: 'gallery', pose: [53.55, 110, 1.62, 90, 34], mac: 15 },
   { name: 'cours', pose: [-22.15, -184, 1.62, 180, 13], mac: 15, quick: true },
+  // The map, and the city that must fill it.
+  { name: 'map', pose: [0, 590, 620, 0, -62], mac: 15, quick: true },
 ]
 
 // 30 fps is 33.3 ms. Keep the rest for the walk's peaks and the estimate's error.
@@ -29,6 +31,9 @@ export const limits = {
   calls: 1800,
   triangles: 9e6,
   textures: 1200,
+  // Graphics pipelines in one frame. Chrome on a Mac keeps about 85 and rebuilds
+  // the rest every frame, which costs 25 to 40 ms. See ENGINE.md.
+  pipelines: 80,
   // The same ceiling as tools/geometry.mjs, in MB on the GPU.
   buffers: 300,
   // Load time against main. Short loads vary by a fifth between runs.
@@ -69,6 +74,8 @@ export function judge(builds, chosen = views, software = false) {
       calls: now.calls,
       callsAdded: now.calls - before.calls,
       triangles: now.triangles,
+      pipelines: now.pipelines,
+      pipelinesAdded: now.pipelines - before.pipelines,
       trianglesAdded: now.triangles - before.triangles,
     }
     row.added = row.now - row.main
@@ -87,6 +94,13 @@ export function judge(builds, chosen = views, software = false) {
       failures.push(
         `${view.name}: ${(now.triangles / 1e6).toFixed(1)} M triangles, over ${limits.triangles / 1e6}`,
       )
+    if (now.pipelines > limits.pipelines) {
+      const text = `${view.name}: ${now.pipelines} graphics pipelines, over ${limits.pipelines}`
+      // Without main, or where main was over, no single change is to blame.
+      if (builds.length < 3 || before.pipelines > limits.pipelines) {
+        if (builds.length < 3 || row.pipelinesAdded > 0) warnings.push(text)
+      } else failures.push(text)
+    }
   }
   const { textures, buffers } = mine.memory
   if (buffers > limits.buffers && buffers > main.memory.buffers + 1)
@@ -112,11 +126,11 @@ export function report({ rows, failures, warnings }, { renderer, software, base,
     '',
     `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against ${builds.length === 3 ? 'main' : 'M95'} at ${main.sha.slice(0, 12)}.`,
     '',
-    `| View | M5 estimate, ${builds.length === 3 ? 'main' : 'M95'} | this | change | cost here | draw calls | triangles |`,
-    '|---|---:|---:|---:|---:|---:|---:|',
+    `| View | M5 estimate, ${builds.length === 3 ? 'main' : 'M95'} | this | change | cost here | draw calls | triangles | pipelines |`,
+    '|---|---:|---:|---:|---:|---:|---:|---:|',
     ...rows.map(
       (r) =>
-        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)}, ${r.here.toFixed(0)} ms | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
+        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)}, ${r.here.toFixed(0)} ms | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) | ${r.pipelines ?? '?'} (${signed(r.pipelinesAdded || 0)}) |`,
     ),
     '',
     `- Scene load: ${(mine.info.load / 1000).toFixed(1)} s on this machine (main ${(main.info.load / 1000).toFixed(1)}, M95 ${(m95.info.load / 1000).toFixed(1)})`,

@@ -150,34 +150,50 @@ export function beaconForm(h: number, tall: boolean) {
   return fuse(...parts)
 }
 
-// Overlapping shells about a domed boss, white with grey joints. A47096S.
-// Fourteen show round the rim of each rosette.
+// Openwork flowers of plaster: rings of overlapping loops round a small eye,
+// with the lattice and the garden showing through. A45568S and A45571X.
 export function rosetteForm() {
-  const parts = [painted(new T.CylinderGeometry(0.33, 0.33, 0.03, 24).rotateX(Math.PI / 2), 0xb9b3a5)]
-  const petal = (r: number, long: number, wide: number, z: number, a: number) => {
-    // Half a flattened dome, highest near its outer lip.
-    const g = new T.SphereGeometry(1, 9, 5, 0, turn, 0, Math.PI / 2)
-    g.rotateX(Math.PI / 2).scale(wide, long, 0.03)
-    // The raised lip of each shell is whiter than its hollow.
-    return painted(g, (_x, _y, w) => (w < 0.016 ? 0xf6f2e8 : w < 0.026 ? 0xc9c3b5 : 0xd6d0c2))
-      .translate(0, r, z)
-      .rotateZ(-a)
+  const at: number[] = [],
+    index: number[] = []
+  const loop = (r: number, long: number, wide: number, z: number, angle: number, band: number) => {
+    const n = 12,
+      c = Math.cos(angle),
+      s = Math.sin(angle)
+    const first = at.length / 3
+    for (let i = 0; i < n; i++) {
+      const a = (i * turn) / n
+      // Four corners of the band: outer and inner, back and a raised front.
+      for (const [k, h] of [
+        [1, -0.012],
+        [1 - 0.3 * band, 0.012],
+        [1 - 0.7 * band, 0.012],
+        [1 - band, -0.012],
+      ]) {
+        const x = wide * k * Math.sin(a),
+          y = r + long * k * Math.cos(a)
+        at.push(x * c + y * s, y * c - x * s, z + h)
+      }
+      const a0 = first + 4 * i,
+        b0 = first + 4 * ((i + 1) % n)
+      for (let k = 0; k < 4; k++) {
+        const l = (k + 1) % 4
+        index.push(a0 + k, a0 + l, b0 + k, b0 + k, a0 + l, b0 + l)
+      }
+    }
   }
-  for (const [n, r, long, wide, z] of [
-    [14, 0.3, 0.115, 0.098, 0.012],
-    [11, 0.215, 0.115, 0.092, 0.036],
-    [7, 0.125, 0.105, 0.085, 0.062],
+  for (const [n, r, long, wide, z, band] of [
+    [12, 0.3, 0.115, 0.092, 0.012, 0.24],
+    [10, 0.19, 0.1, 0.072, 0.024, 0.28],
+    [6, 0.085, 0.07, 0.05, 0.036, 0.36],
   ])
-    for (let i = 0; i < n; i++) parts.push(petal(r, long, wide, z, ((i + (n % 2) / 2) * turn) / n))
-  parts.push(
-    painted(
-      new T.SphereGeometry(0.08, 12, 6, 0, turn, 0, Math.PI / 2)
-        .rotateX(Math.PI / 2)
-        .translate(0, 0, 0.104),
-      0xf0ebdf,
-    ),
-  )
-  return fuse(...parts)
+    for (let i = 0; i < n; i++)
+      loop(r, long, wide, z + 0.006 * (i % 2), ((i + (n === 10 ? 0.5 : 0)) * turn) / n, band)
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  const eye = new T.SphereGeometry(0.042, 10, 6).scale(1, 1, 0.5).translate(0, 0, 0.045)
+  return fuse(painted(g, 0xf3eee2), painted(eye, 0xebe5d8))
 }
 
 // One run of open lattice, front +z. Posts of the darker orange carry a ball.

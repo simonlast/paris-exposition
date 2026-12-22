@@ -1,4 +1,22 @@
 {
+ "A45403": {
+  "supports": [
+   "relief-bouchon",
+   "view-cours"
+  ],
+  "shows": "The whole front, with the three cut plaster panels between the trees.",
+  "files": [
+   "paintings/bouchon-1.webp",
+   "paintings/bouchon-2.webp",
+   "paintings/bouchon-3.webp"
+  ]
+ },
+ "A45523S": {
+  "supports": [
+   "83"
+  ],
+  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door."
+ },
  "A45534": {
   "supports": [
    "76"
@@ -6,6 +24,38 @@
   "shows": "The front, the hanging banners and the street lamp.",
   "files": [
    "src/banner.webp"
+  ]
+ },
+ "A45684S": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "files": [
+   "paintings/polish-july.webp"
+  ]
+ },
+ "A45685S": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ]
+ },
+ "A47910": {
+  "supports": [
+   "83"
+  ],
+  "shows": "Entrance hall with a Carrara marble niche, glass mosaic vault and a glass basin."
+ },
+ "A73293": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "files": [
+   "paintings/polish-may.webp",
+   "paintings/polish-march.webp",
+   "paintings/polish-september.webp"
   ]
  },
  "CNAM-II-23": {
@@ -16,6 +66,26 @@
  "CNAM-II-82": {
   "supports": [
    "62"
+  ]
+ },
+ "GARVEST-1925": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "type": "photograph",
+  "title": "Interior of the Polish pavilion, hall with the paintings of Zofia Stryjeńska",
+  "maker": "Not named by the source",
+  "date": "1925",
+  "archive": "garvest.com, by way of zpe.gov.pl",
+  "link": "https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx",
+  "licence": "CC BY 3.0",
+  "colour": false,
+  "shows": "The two walls beside the court door, which no colour photograph shows.",
+  "image": "photos/GARVEST-1925.jpg",
+  "files": [
+   "paintings/polish-november.webp",
+   "paintings/polish-january.webp"
   ]
  },
  "lombardia-italy": {

@@ -1,0 +1,279 @@
+# Cours-la-Reine
+
+<!-- Written by npm run record. Edit the JSON beside it instead. -->
+
+[All views](../climb.md)
+
+## A47136S
+
+**Belgium** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. A striped orange and blue mast with pennants stands in front of the building in the scene. The photograph has nothing like it there; it shows a slim dark furled flag on the wing and a pale double lamp post further right.
+2. The upper part of the building is too simple. The photograph shows carved figures along the side as well as the front, many stepped blocks and a low dome on top, and tower corners with sculpture; the scene has blank side panels, a plain box roof and bare tower blocks.
+3. The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.
+2. Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.
+3. Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.
+4. The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.
+5. Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Frieze and name | fail | fail | Melted slab with a pixel edge on black board |
+| Porch and steps | fail | fail | The left wing is missing |
+| Crown and side frieze | fail | fail | Three blank boards for a row of figures |
+| Tower | fail | fail | Boxes for statues |
+| Double lamp and trees | fail | fail | The lamp is missing |
+| Windows, hedge and lattice | fail | fail | The garden is missing |
+| Frieze, a few steps away | fail |  | Lumps like melted soap |
+| Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
+| Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
+
+**Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
+
+## A45678S
+
+**Poland · Court and Kuna’s Rhythm** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 47 | 48 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The statue is a rough dummy. The photograph shows a carved nude with a bowed face, headband, fingers and smooth looping drapery; the scene has a blank egg head, stumps for hands and jagged diagonal ridges broken into blocks.
+2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
+3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
+
+## A45403
+
+**Monaco · North front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 51 | 59 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
+2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
+3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
+
+**release 9, release check: 2 of 4 off**
+
+light 1.5 · art 1.5 · planting 2
+
+1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
+2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
+3. The big agaves and flowers in the pots are missing.
+
+## A46201
+
+**Czechoslovakia · Garden in September** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 39 | 41 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right half: the photograph has a deep, continuous mass of dark chestnut trees with many trunks and shade below. The scene has one tall tree and a few small ones, leaving open sky, a big brown roof and a long windowed hall in view.
+2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
+3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
+
+## CNAM-II-23
+
+**Porte de la Concorde · Statue of welcome** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 43 | 43 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Behind the statue: the photograph has a large dark tree that sets off the figure and hides most of the tower behind. The scene has no tree, only pale sky and two fully exposed towers, so the statue loses its contrast.
+2. The statue: the photograph shows slim, polished metal with a clear face, open hands, clinging drapery and bright highlights. The scene is a matt beige dummy with a blank face, stumps for hands and a coarsely fluted skirt.
+3. Foreground and light: the photograph has a paved edge, a kerb, cobbles and curving tram rails, with strong shade on the left pier. The scene has one continuous sheet of gravel and flat, nearly shadeless walls.
+
+## A45401S
+
+**Czechoslovakia · Prow and fountain** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45401S.webp" width="300" alt="Photograph A45401S"> | <img src="../../critique/pictures/A45401S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45401S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Fountain statue at left: the photograph shows a carved woman with a face, thick curly hair, modelled belly and legs, on a rough rock base. The scene has a smooth, faceless, waxy figure with holes between arms and head and a plain post behind her.
+2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
+3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
+
+## A45526
+
+**Sweden · Portico and urn** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 56 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The planting looks artificial. The photograph shows a dense, fine-leaved box ball in a dark pot with a raised leafy ornament, standing in rough grass; the scene has a larger ball of loose flat flakes in a plain orange pot, on gravel with boxy hedge strips that the photograph does not have.
+2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
+3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
+
+## A46147S
+
+**Sweden · Avenue side and curved entrance** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 31 | 32 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
+2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
+3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
+
+## A46150S
+
+**Japan · Entrance and Belgian tower** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 47 | 47 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Tower behind at left: in the photograph it is narrower, with a stepped, broken top carrying standing figures. In the scene it is wider and nearer the house, with a flat parapet, plain posts and brown blocks, and the low pierced white building beside it is mostly missing.
+2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
+3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
+
+## A45691
+
+**Sweden · Along the basin** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 | 50 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
+2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
+3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
+
+## A45677
+
+**Poland · Front across the basin** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 65 | 65 |
+
+- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
+2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
+3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
+
+## A45712S
+
+**Japan · House and garden wing** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45712S.webp" width="300" alt="Photograph A45712S"> | <img src="../../critique/pictures/A45712S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45712S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 55 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Garden in front: the photograph is full of soft shrubs, feathery bamboo and leafy trees hiding much of the ground floor, with a dense dark tree at right. The scene has sparse stalks with a few large, flat leaf blades and bare ground.
+2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
+3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
+
+## A47063S
+
+**Japan · Garden veranda** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47063S.webp" width="300" alt="Photograph A47063S"> | <img src="../../critique/pictures/A47063S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47063S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 61 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The background is wrong. Tall dense trees rise behind the roof with a small Japanese building and gate at right in the photograph; the scene shows open sky, a pink European building and a yellow fence.
+2. The wall panels are bright white and the woodwork is pale and weathered. In the scene the panels are dark grey under patchy shade, and the wood is orange-brown with a coarse, stretched grain, so the house looks gloomy.
+3. The lower eave is a thin, gently curved edge with a slim gutter. The scene has a fat straight red-brown pipe with heavy joints cutting across the front, and the upper roof tiles look like flat jagged cut-outs with oversized end ornaments.
+
+## CNAM-II-82
+
+**Japan · Garden side and annexe** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-82.webp" width="300" alt="Photograph CNAM-II-82"> | <img src="../../critique/pictures/CNAM-II-82/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-82/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 43 | 43 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The upper windows are half hidden by a long row of hanging bamboo blinds. The photograph shows tall glazed windows, open to view along the whole side, with pale panes and reflections; the scene's visible panes are flat black.
+2. The surroundings are wrong. The photograph has dark trees at left, a statue and conifer at right, and a thick black and white banded mast at the corner; the scene has a large plain gabled building at left, open street at right and no mast.
+3. The wall and fence patterns are too coarse and uniform. The photograph has dark boards in separate upright panels below the windows and a gridded bamboo gate; the scene has a loud continuous orange-brown herringbone, basket weave and a plain plank gate.
+
+## A45411S
+
+**Poland · Rear gate** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 44 | 45 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
+2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
+3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
+
+## A47212S
+
+**Porte de la Concorde · Ring of piers** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 | 49 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides. *Does not count: the autumn crowns. The missing tree still counts.*
+2. Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.
+3. Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph.

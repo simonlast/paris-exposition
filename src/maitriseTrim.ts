@@ -1,4 +1,4 @@
-import { bush, conifer, lawn as sward, mound } from './gardens.ts'
+import { bush, conifer, lawn as sward, mound, turfed } from './gardens.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import { ExtrudeGeometry, Shape, Vector2, BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, beam, group, both, relief } from './kit.ts'
@@ -174,6 +174,20 @@ function planting() {
   // Pair of upright trees, then lower dense forms around the centre
   // light. The names of the plants in this particular bed are uncertain.
   relief('maitrise-lawn', lawn, west, 0, turf, 1, 1, 1, grass)
+  turfed(
+    [
+      [west, turf],
+      [head, turf],
+      [head, wall],
+      [west, wall],
+    ],
+    (x, z) => {
+      const roll = Math.max(0, 1 + (x - head) / run),
+        even = (x - west) / (head - west),
+        k = Math.min(1, (z - turf) / (215 - turf))
+      return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
+    },
+  )
   box(west - 0.037, 0, (wall + turf) / 2, 0.074, 0.1, wall - turf, stone)
   box(41.4, 0, 240.3, 6.4, 0.114, 2.82, grass)
   sward(41.4, 240.3, 6.4, 2.82, 0.12)
@@ -183,6 +197,15 @@ function planting() {
     [axis + half + 0.234, turf - axis - half - 0.234],
   ]) {
     relief('maitrise-turf', bank, head - run, 0, z, run, 0.785, span, grass)
+    turfed(
+      [
+        [head - run, z],
+        [head, z],
+        [head, z + span],
+        [head - run, z + span],
+      ],
+      (x) => 0.785 * (0.09 + (0.91 * (x - head + run)) / run),
+    )
     box(head - run - 0.051, 0, z + span * 0.5, 0.102, 0.13, span, stone)
   }
   function level(x: number) {
@@ -201,7 +224,8 @@ function planting() {
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
   // Loose shrubs of every height fill in beneath.
-  for (let i = 0; i < 9; i++) bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
+  for (let i = 0; i < 9; i++)
+    bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
   for (let i = 0; i < 9; i++) {
     const x = 38.5 + i * 0.7
     bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
@@ -213,7 +237,13 @@ function planting() {
   for (let i = 0; i < 16; i++) {
     const a = i * 2.39996,
       t = Math.sqrt((i + 0.5) / 16)
-    bush(x + Math.cos(a) * t * (w / 2 - 0.8), z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95), 0.75, 1.05 + 0.3 * Math.sin(i * 2.7), 0.06)
+    bush(
+      x + Math.cos(a) * t * (w / 2 - 0.8),
+      z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95),
+      0.75,
+      1.05 + 0.3 * Math.sin(i * 2.7),
+      0.06,
+    )
   }
 }
 // Called in the same frame as the pavilion. The terrace coordinates

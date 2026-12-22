@@ -24,13 +24,26 @@ import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
+import { signFinishes } from './signShadow.ts'
+import { boards, signDepth } from './simultaneName.ts'
+import stockURL from './simultane.bin?url'
+import printsURL from './simultane.webp?url'
+import { weilSetback } from './weilPlan.ts'
+import weilURL from './weil.bin?url'
+import weilPrintsURL from './weil.webp?url'
+import enamelURL from './enamel.bin?url'
+import enamelPrintsURL from './enamel.webp?url'
+import { enamelFinishes, loadStock, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
+import { scans } from './ground/masonry.ts'
 import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { cathedralGlass } from './south/cathedralGlass.ts'
+import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import {
@@ -80,6 +93,7 @@ function pavementReturn(source: T.MeshStandardMaterial) {
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
+  displays: Partial<Record<'simultane' | 'weil' | 'emailles', ReturnType<typeof loadStock>>> = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -131,6 +145,12 @@ export async function streetMaterials(
     herbstSky,
     paper,
     facade,
+    galleryStone,
+    brickwork,
+    liftwork,
+    simultane,
+    weil,
+    emailles,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -159,6 +179,12 @@ export async function streetMaterials(
     loader.loadAsync(herbstURL),
     loader.loadAsync(paperURL),
     coats,
+    loader.loadAsync('./south/gallery.webp'),
+    loader.loadAsync('./south/brick.webp'),
+    loader.loadAsync('./south/lifts.webp'),
+    displays.simultane ?? loadStock(loader, stockURL, printsURL),
+    displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
+    displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -358,6 +384,30 @@ export async function streetMaterials(
   sunlitGlass.metalness = 0
   sunlitGlass.roughness = 0.245
   for (const tex of [veins, polish, smudge, satin]) tex.wrapS = tex.wrapT = T.RepeatWrapping
+  // Photographed marbles and mosaics of the French gallery, still polished.
+  galleryStone.colorSpace = T.SRGBColorSpace
+  galleryStone.anisotropy = 8
+  const gallery = new T.MeshStandardMaterial({
+    map: galleryStone,
+    roughness: 0.3,
+    envMapIntensity: 0.45,
+  })
+  brickwork.colorSpace = T.SRGBColorSpace
+  brickwork.anisotropy = 8
+  const brick = new T.MeshStandardMaterial({
+    map: brickwork,
+    roughness: 0.82,
+    bumpMap: brickwork,
+    bumpScale: 0.6,
+  })
+  liftwork.colorSpace = T.SRGBColorSpace
+  liftwork.anisotropy = 8
+  const lifts = new T.MeshStandardMaterial({
+    map: liftwork,
+    roughness: 0.84,
+    bumpMap: liftwork,
+    bumpScale: 0.6,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -420,6 +470,7 @@ export async function streetMaterials(
   `,
     )
   }
+  scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
   const paving = mineral(groundMaps, front, 'walk')
   const bank = mineral(groundMaps, front, 'bank')
@@ -439,6 +490,8 @@ export async function streetMaterials(
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
   const west = galleryAt(-1, -1).edges
+  const quay = galleryAt(-1, -1).piers
+  const simultaneZ = -(quay[0] + 3 * quay[1]) / 4
   const delzaWall = eastAxis - eastCentral.half,
     tetardWall = eastAxis + eastCentral.half
   const glass = {
@@ -463,8 +516,8 @@ export async function streetMaterials(
       receiver: new T.Sphere(new T.Vector3(redfernSite.x, 1.72, redfernSite.z), 3.32),
     }),
     // Weil looks north to the opposite end of the cross-passage.
-    weil: showcase(11.25, -edges[1], {
-      exposure: 0.96,
+    weil: showcase(11.25, -edges[1] + weilSetback, {
+      exposure: 0.46,
       folded: smudge,
       fade: true,
       passage: { height: 1.3, opposite: -edges[2] },
@@ -491,14 +544,35 @@ export async function streetMaterials(
       pixels: [160, 480],
     }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
+    // The river window faces the bridge railing, 6.3 m away.
+    // The pane of Fers émaillés looks east over the river.
+    emailles: showcase(14.1, -24.7, {
+      exposure: 0.66,
+      folded: smudge,
+      fade: true,
+      facing: 20.3,
+    }),
+    simultane: showcase(-14.2, simultaneZ, {
+      exposure: 1.2,
+      folded: smudge,
+      fade: true,
+      facing: -20.3,
+      size: 512,
+    }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
+  const { board: signBoard, strip: signStrip } = signFinishes(Object.values(boards), signDepth)
   return {
+    signBoard,
+    signStrip,
     glass,
     facade,
     jambStone,
     linaStock,
+    simultane,
+    weil,
+    emailles,
     linaSky,
     fanSky,
     deckSky,
@@ -510,6 +584,10 @@ export async function streetMaterials(
     satin,
     smudge,
     marble,
+    gallery,
+    brick,
+    lifts,
+    amber: cathedralGlass(),
     valance,
     enamel,
     inlay,
@@ -550,12 +628,7 @@ export async function streetMaterials(
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
 // Mirrors sample only the resolved colour and clear every time they render.
-const glassSamples = {
-  samples: 4,
-  resolveDepthBuffer: false,
-  storeMultisampledColorBuffer: false,
-  storeMultisampledDepthBuffer: false,
-}
+const glassSamples = { ...viewTarget, resolveDepthBuffer: false }
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(
@@ -569,7 +642,6 @@ export function shopGlass(
     new T.Vector3(x, 0, outer?.left ?? -62),
     new T.Vector3(x, 6, outer?.right ?? 62),
   )
-  target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
   const material = new T.ShaderMaterial({
@@ -591,7 +663,7 @@ export function shopGlass(
    vec3 v=normalize(cameraPosition-pos);
 
    uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
-   vec3 r=texture2D(reflection,uv).rgb;
+   vec3 r=min(texture2D(reflection,uv).rgb,1.);
    // Two uncoated glass-air interfaces with internal reflections.
    float face=.042+.958*pow(1.-abs(v.x),5.);
    float sheet=2.*face/(1.+face);
@@ -656,19 +728,25 @@ export function showcase(
     fade = false,
     receiver,
     passage,
+    facing,
+    size = imperfections ? 512 : 256,
   }: {
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
     passage?: { height: number; opposite?: number }
+    /** Texels along each cube face. */
+    size?: number
+    /** World x of the surface that the pane reflects. */
+    facing?: number
     exposure: number
     blur?: number
     imperfections?: T.Texture
   },
 ) {
   const curved = !!imperfections
-  const westPane = folded && x < 0 && !passage
-  const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
+  const westPane = folded && x < 0 && !passage && facing === undefined
+  const target = new T.WebGLCubeRenderTarget(size, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
@@ -681,7 +759,9 @@ export function showcase(
       : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
-      : '(p.x+8.5)/max(.001,-r.x)'
+      : facing !== undefined && facing > x
+        ? `(${facing.toFixed(2)}-p.x)/max(.001,r.x)`
+        : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
   const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
   camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
@@ -856,7 +936,6 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       ...glassSamples,
       generateMipmaps: true,
       minFilter: T.LinearMipMapLinearFilter,
-      colorSpace: T.SRGBColorSpace,
     })
   const full = capture(1),
     small = capture(8)
@@ -884,7 +963,7 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       float drawn=texture2D(surface,pt*.55,3.).r;
       vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
       ripple+=.004*vec2(drawn-.23,sin(pt.y*12.+pt.x*7.)*.46);
-      vec3 reflected=texture2D(reflection,st+ripple,1.15+marks*2.).rgb;
+      vec3 reflected=min(texture2D(reflection,st+ripple,1.15+marks*2.).rgb,1.);
       gl_FragColor=vec4(vec3(.009,.012,.018)+reflected*vec3(.113,.124,.157)+.032*marks,.76);
       #include <colorspace_fragment>
     }`,

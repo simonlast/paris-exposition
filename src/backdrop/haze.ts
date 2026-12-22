@@ -5,14 +5,21 @@ import * as T from 'three'
 // with ordinary extinction, so the city thins out instead of vanishing.
 // airLight prepends its functions to any standard material it finds. It
 // leaves this block alone because the usual output include is already gone.
-export const distantAir = (perMetre = 0.00062) => `
+// Air in front of a tall thing cannot outshine the sky behind it, and that
+// sky darkens quickly above the horizon. `tall` dims the veil to match, so a
+// tower against the light stands out dark as it does in the plates.
+export const distantAir = (perMetre = 0.00062, tall = false) => `
   {
     float metres=length(eyeOffset);
     vec3 heading=eyeOffset/max(metres,.001);
-    outgoingLight=throughAir(outgoingLight,heading*min(metres,720.));
+    vec3 dimmed=${tall ? 'mix(vec3(1.),vec3(.50,.58,.68),smoothstep(.0,.17,heading.y))' : 'vec3(1.)'};
+    vec3 near=heading*min(metres,720.);
+    ${tall ? 'vec3 scattered=throughAir(vec3(0.),near);' : ''}
+    outgoingLight=throughAir(outgoingLight,near)${tall ? '-scattered*(1.-dimmed)' : ''};
     float thin=exp(-max(0.,cameraPosition.y+.5*eyeOffset.y)/130.);
     float beyond=max(0.,metres-720.)*${perMetre}*mix(.45,1.,thin);
-    outgoingLight=mix(horizonLight(heading),outgoingLight,exp(-beyond));
+    beyond=mix(beyond,hazeDepth(eyeOffset)-hazeDepth(near),aloft());
+    outgoingLight=mix(veilLight(heading)*dimmed,outgoingLight,exp(-beyond));
   }
   ${T.ShaderChunk.opaque_fragment}`
 

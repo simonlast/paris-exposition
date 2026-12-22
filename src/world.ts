@@ -1,13 +1,15 @@
-import { eyeDetail } from './renderer/detail.ts'
+import { aerialDetail, eyeDetail } from './renderer/detail.ts'
+import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
 import { loadForms } from './architectureForms'
-import { district } from './district'
+import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
+import { loadReliefs } from './italy/reliefs'
 import { loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
@@ -26,6 +28,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
+import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -38,12 +41,15 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
-import { rad, groundHeight, type View } from './model'
+import { loadCity } from './backdrop/paris'
+import { eyeLevel, rad, groundHeight, type View } from './model'
 
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
+  // Where the visitor starts. Without it, every shader is ready before the first view.
+  opening?: View,
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
@@ -53,24 +59,27 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , casts] = await Promise.all([
-    streetMaterials(),
-    new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
-    foliageTexture(renderer),
-    loadShelter(shelterURL),
-    loadBounce(bounceURL),
-    loadGilding(),
-    reverse ? null : loadLighting(),
-    loadForms(),
-    loadSculpture(),
-  ])
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
+    await Promise.all([
+      streetMaterials(),
+      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      foliageTexture(renderer),
+      loadShelter(shelterURL),
+      loadBounce(bounceURL),
+      loadGilding(),
+      reverse ? null : loadLighting(),
+      loadForms(),
+      loadCity(),
+      loadReliefs(),
+      loadSculpture(),
+    ])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
   if (probe) renderer.info.autoReset = false
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
+    camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
   const { water, mirror, reflection } = riverSurface(scene, air)
@@ -114,24 +123,19 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  probe?.begin('workshop wait')
-  await workshop
-  probe?.end()
-  const { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes } = district(
-    scene,
-    finishes,
-    leaves,
-    gilding,
-    iron.layers,
-    iron.lamps,
-  )
-  sculpture(scene, casts)
-  probe?.begin('iron wait')
-  await iron.finish()
-  probe?.end()
+  const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
+  const { updateLamps, reflectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
+  probe?.end()
+  probe?.begin('workshop wait')
+  await workshop
+  probe?.end()
+  const advanceTrees = pavilions(scene, finishes, leaves, built)
+  sculpture(scene, casts)
+  probe?.begin('iron wait')
+  await iron.finish()
   probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -144,6 +148,7 @@ export async function world(
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
+  const selectAerialDetail = aerialDetail(scene)
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -153,18 +158,18 @@ export async function world(
   const restoreLight = install?.(renderer, finishes.glass)
   restoreLight?.()
   const ready = Promise.all([
-    renderer.compileAsync(scene, camera),
+    prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
   ])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  await ready
+  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
-  for (const program of renderer.info.programs!) program.getUniforms()
+  finishReady(renderer)
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
@@ -180,7 +185,7 @@ export async function world(
     h: number
     nativePixels?: boolean
   }
-  const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
+  const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
     if (probe) {
       probe.frame(v)
       renderer.info.reset()
@@ -204,8 +209,10 @@ export async function world(
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
-    camera.near = lens?.near ?? 0.12
-    camera.fov = lens?.fov ?? (w < h ? 70 : 55)
+    // Aloft nothing stands close to the eye. Depth is shared out from the near
+    // plane, so move it forward or distant surfaces flicker through each other.
+    camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
+    camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -222,11 +229,16 @@ export async function world(
       if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    camera.position.set(v.x, (lens?.eye ?? v.y) + groundHeight(v.x, v.z), v.z)
+    camera.position.set(
+      v.x,
+      lens?.eye === undefined ? eyeLevel(v) : lens.eye + groundHeight(v.x, v.z),
+      v.z,
+    )
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     selectEyeDetail(camera, !!lens)
+    selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
@@ -270,7 +282,9 @@ export async function world(
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
-    advanceTrees(seconds, camera.position, frustum, eyeOccluders(scene, camera, frustum)?.hidden)
+    const walls = eyeOccluders(scene, camera, frustum),
+      cover = eyeCover(scene, camera)
+    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -323,9 +337,20 @@ export async function world(
     }
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
-    contact(renderer, scene, camera, 1, lens?.ev, !lens)
+    contact(
+      renderer,
+      scene,
+      camera,
+      1,
+      lens?.ev,
+      !lens,
+      air.uniforms.solarDirection.value,
+      1 - air.uniforms.cloudCover.value,
+    )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
+    prepareRest?.()
+    prepareRest = undefined
   }
   return draw
 }

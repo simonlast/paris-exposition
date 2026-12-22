@@ -16,14 +16,20 @@ test('Forecourt · groves stand off the roads and clear of the buildings', () =>
 })
 
 test('Forecourt · masts, lamps and entrance piers stop a visitor, with a way round each', () => {
-  for (const { x, z, r } of [...forecourt.masts, ...forecourt.lamps, forecourt.cedar, ...forecourt.piers]) {
+  for (const { x, z, r } of [
+    ...forecourt.masts,
+    ...forecourt.lamps,
+    forecourt.cedar,
+    ...forecourt.piers,
+  ]) {
     assert(!walkable(x, z))
     const free = Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8).filter((a) =>
       walkable(x + (r + 0.6) * Math.cos(a), z + (r + 0.6) * Math.sin(a)),
     )
     assert(free.length >= 6, `boxed in at ${x}, ${z}`)
   }
-  // The shut pair of leaves blocks the middle and both side entrances stay open.
-  assert(!walkable(3.45, -164.4))
-  for (const x of [-3, 0, 7]) assert(walkable(x, -164.4))
+  // The two shut leaves on either side leave the middle of the drive open.
+  const { z } = forecourt.piers[0]
+  for (const x of [-2.6, 7]) assert(!walkable(x, z))
+  for (const x of [0.4, 2.5, 4.6]) assert(walkable(x, z))
 })

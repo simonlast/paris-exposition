@@ -32,9 +32,7 @@ const between = (t: number, a: number, b: number) => a + (b - a) * Math.min(1, M
 export function lawnEdge(v: number, kerb: number): [number, number] {
   const a = Math.abs(v)
   const near = kerb + Math.max(0, a - (half - cut)) + between((4.9 - a) / 0.9, 0, bay)
-  // The plan photograph runs on to u = 38. Stop short of the Clichy court,
-  // which still stands too far north.
-  return [near, Math.min(32, 38 - Math.max(0, a - 5.6))]
+  return [near, 38.7 - Math.max(0, a - 5.3)]
 }
 // A second lawn at the northern end in the east, behind the glove pavilion.
 // It holds one more shaft. The western one lies to the south.
@@ -44,15 +42,21 @@ export function annexEdge(v: number): [number, number] {
 }
 
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
-// plinths and the feet of the trellis were read as separate heights.
+// plinths and the feet of the trellis were read as separate heights. The
+// lawn lies about a hand above the walk, which is level with the street kerb.
+const sill = 0.205
 const smooth = (t: number) => {
   const k = Math.min(1, Math.max(0, t))
   return k * k * (3 - 2 * k)
 }
 export function turf(u: number, v: number) {
-  if (v < -half - 2) return 0.137 + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
-  const climb = 0.04 * Math.min(11, Math.max(0, u - 12.1))
-  return 0.137 + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
+  if (v < -half - 2) return sill + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
+  // Behind the trellis it falls back to the court of plot 44. A45568S.
+  // Where the kerb steps back the climb starts later, clear of the coping.
+  const start = 12.25 + 1.1 * between((4.9 - Math.abs(v)) / 0.9, 0, 1)
+  const rise = u < 16 ? (3.9 * Math.max(0, u - start)) / (16 - start) : u - 12.1
+  const climb = 0.04 * Math.min(11, rise) * (1 - smooth((u - 30.5) / 4))
+  return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 
 // Octagonal boxes along the avenue side.
@@ -154,6 +158,8 @@ export const trellis: Run[] = [
     { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
     { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
   ]),
+  // Along the far side, behind the archer. A45590 and A45568S.
+  { a: [36.15, 5.25], b: [36.15, -5.25], blooms: Array.from({ length: 10 }, (_, i) => 0.93 + 0.96 * i) },
   // The recess round the solitary shaft, and its own seven. A47096S.
   { a: [22.5, -24], b: [29.25, -24], blooms: seven },
   { a: [22.5, -25.7], b: [22.5, -24], blooms: [0.85] },

@@ -1,10 +1,11 @@
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { flightFloor } from '../src/model.ts'
 import { comparisonViews } from '../src/matches.ts'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { preview } from 'vite'
-import { publishedSite, revision } from '../tools/site.mjs'
+import { publishedSite } from '../tools/site.mjs'
 const remote = process.argv.includes('--live') ? publishedSite : process.env.SITE_URL
 const server = remote
   ? null
@@ -22,7 +23,6 @@ try {
       deviceScaleFactor: mobile ? 3 : 1,
       hasTouch: mobile,
       isMobile: mobile,
-      permissions: ['clipboard-read', 'clipboard-write'],
     })
     page.setDefaultTimeout(13000)
     page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)))
@@ -36,29 +36,20 @@ try {
     const open = async (url) => {
       await page.goto(url)
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
-      await page.waitForSelector('#query', { state: 'attached' })
       await page.evaluate(() => document.fonts.ready)
     }
-    const share = async () => {
-      await click('#share')
-      await page.waitForFunction(
-        () => document.querySelector('#toast').textContent === 'View link copied',
-      )
-      return page.evaluate(() => navigator.clipboard.readText())
-    }
+    const share = () => address(page)
     const point = (url) => new URL(url).hash.slice(1).split(',').slice(1, 3).map(Number)
     await open(base)
-    // Printed plates are opened from their orbs and the research targets.
-    for (const m of comparisonViews.filter((m) => !m.plate)) {
+    for (const m of comparisonViews) {
       await click('#archiveBtn')
-      await page.fill('#query', mobile ? m.name : m.id)
-      await click('.photo')
-      await click('#matchPhoto')
+      await page.locator('.tile[data-photo="' + m.id + '"]').waitFor()
+      await click('.tile[data-photo="' + m.id + '"]')
       await page.waitForSelector('#original')
       await page.locator('#original').evaluate((i) => i.decode())
-      assert.ok((await page.textContent('#historical')).includes(m.id))
-      assert.ok(await page.isHidden('#pad'))
-      const a = await page.locator('#original').boundingBox(),
+      assert.equal(await page.getAttribute('#pair', 'data-photo'), m.id)
+      assert.ok(await page.isHidden('#stick'))
+      const a = await page.locator('#frame').boundingBox(),
         c = await page.locator('#view').boundingBox()
       assert.equal(a.width, c.width)
       assert.equal(a.height, c.height)
@@ -70,12 +61,7 @@ try {
         quality: 94,
       })
       const link = await share()
-      const address = new URL(link)
       assert.ok(link.includes('match=' + m.id))
-      if (remote) {
-        assert.equal(address.searchParams.get('v'), revision)
-        assert.ok(address.hash.includes('build=' + revision + '&'))
-      }
       if (!mobile) {
         links[m.id] = link
         console.log(link)
@@ -98,10 +84,10 @@ try {
       )
       if (mobile) {
         const cd = await page.context().newCDPSession(page)
-        const pad = await page.locator('[data-key="w"]').boundingBox()
+        const pad = await page.locator('#stick').boundingBox()
         await cd.send('Input.dispatchTouchEvent', {
           type: 'touchStart',
-          touchPoints: [{ x: pad.x + 20, y: pad.y + 20 }],
+          touchPoints: [{ x: pad.x + 46, y: pad.y + 8 }],
         })
         await page.waitForTimeout(430)
         await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
