@@ -328,6 +328,8 @@ export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
   { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  // Under the trees left of Belgium (A47136S). Its distance is a guess from its height.
+  { x: 26.4, z: -149.9, facing: 205, w: 3.4, d: 2, h: 3.3, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.
