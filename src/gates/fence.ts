@@ -10,18 +10,24 @@ import { heart, lamps, metro, runs, type FenceRun, type Point } from './fencePla
 const board = 0x949087,
   shade = 0x45423c
 const top = 2.36,
-  notch = 2.14
+  level = 2.14
 
 // One board every 17 cm. The head is cut back for a hand's breadth between
 // boards, which leaves the comb seen against the light.
 function boards(f: Form, l: number, r: number) {
   const n = Math.max(1, Math.round((r - l) / 0.17)),
     w = (r - l) / n
+  // Sawn boards differ in width by a finger or so, and hang a little out of true.
+  const edge = Array.from({ length: n + 1 }, (_, i) =>
+    i % n ? l + (i + 0.24 * (f.random() - 0.5)) * w : i ? r : l,
+  )
   for (let i = 0; i < n; i++) {
-    const a = l + i * w,
-      b = a + w,
+    const a = edge[i],
+      b = edge[i + 1],
+      lean = 0.014 * (f.random() - 0.5),
+      notch = level + 0.03 * (f.random() - 0.5),
       z = 0.012 + 0.006 * f.random(),
-      up = top + 0.03 * (f.random() - 0.5),
+      up = top + 0.05 * (f.random() - 0.5),
       gap = 0.02 + 0.008 * f.random(),
       cut = 9 * f.random()
     f.use('wood', board, f.vary(0.13) * (f.random() < 0.06 ? 0.86 : 1))
@@ -43,11 +49,26 @@ function boards(f: Form, l: number, r: number) {
       )
     }
     face(a, b, 0.1, notch)
-    face(a + gap, b - gap, notch, up)
+    face(a + gap + lean, b - gap + lean, notch, up)
     f.quad([a, notch, z], [b, notch, z], [b, notch, -0.012], [a, notch, -0.012])
-    f.quad([a + gap, up, z], [b - gap, up, z], [b - gap, up, -0.012], [a + gap, up, -0.012])
-    f.quad([a + gap, notch, -0.012], [a + gap, notch, z], [a + gap, up, z], [a + gap, up, -0.012])
-    f.quad([b - gap, notch, z], [b - gap, notch, -0.012], [b - gap, up, -0.012], [b - gap, up, z])
+    const p = a + gap + lean,
+      q = b - gap + lean
+    f.quad([p, up, z], [q, up, z], [q, up, -0.012], [p, up, -0.012])
+    f.quad([p, notch, -0.012], [p, notch, z], [p, up, z], [p, up, -0.012])
+    f.quad([q, notch, z], [q, notch, -0.012], [q, up, -0.012], [q, up, z])
+    // Two rusty nails at each rail.
+    f.use('metal', 0x3a2d25)
+    for (const y of [0.5, 1.9])
+      for (const t of [0.24, 0.76]) {
+        const x = a + (b - a) * (t + 0.1 * (f.random() - 0.5)),
+          v = y + 0.03 * (f.random() - 0.5)
+        f.quad(
+          [x - 0.005, v - 0.005, z + 0.002],
+          [x + 0.005, v - 0.005, z + 0.002],
+          [x + 0.005, v + 0.005, z + 0.002],
+          [x - 0.005, v + 0.005, z + 0.002],
+        )
+      }
     // Dark joint between boards.
     f.use('wood', shade, 0.8)
     f.quad(
@@ -74,7 +95,10 @@ function braces(f: Form, l: number, r: number) {
   for (let i = 0; i <= n; i++) {
     const x = Math.min(r - 0.06, Math.max(l + 0.06, l + ((r - l) * i) / n))
     f.box(x, 0, -0.125, 0.1, 2.2, 0.1, 0.006)
-    if (i % 2 === 0) f.bar([x, 1.6, -0.17], [x, 0.02, -0.95], 0.07)
+    // Every other post is propped, and the prop is held by a stake.
+    if (i % 2 === 0 || i === n) continue
+    f.bar([x, 1.6, -0.17], [x, 0.02, -0.95], 0.07)
+    f.box(x + 0.065, 0, -0.93, 0.055, 0.3 + 0.08 * f.random(), 0.055, 0.008)
   }
 }
 // Moulded frame for a bill.
@@ -116,8 +140,9 @@ function leaves(f: Form, l: number, r: number) {
     for (let i = 0; i < n; i++) {
       f.use('wood', board, f.vary(0.13))
       f.box(c - w / 2 + ((i + 0.5) * w) / n, 0.07, 0, w / n - 0.006, h + 0.05 * f.random(), 0.026)
-      // Pales run up past the top rail, with gaps between them.
-      if (i % 2) f.box(c - w / 2 + ((i + 0.5) * w) / n, h, 0, w / n - 0.03, 0.26, 0.022)
+      // Pales run up past the top rail to uneven heights, with gaps between.
+      if (f.random() < 0.62)
+        f.box(c - w / 2 + ((i + 0.5) * w) / n, h, 0, w / n - 0.03, 0.14 + 0.16 * f.random(), 0.022)
     }
     f.use('wood', board, 0.9)
     for (const y of [0.14, 1.02, 1.98]) f.box(c, y, 0.03, w - 0.04, 0.12, 0.036, 0.005)
@@ -129,10 +154,13 @@ function leaves(f: Form, l: number, r: number) {
     f.use('wood', board, 0.8)
     f.box(x + e * (w - 0.02), 0, -0.02, 0.16, 2.5, 0.16, 0.012)
   }
+  // A pale upright covers the joint between the leaves.
+  f.use('wood', board, 1.12)
+  f.box(x, 0.02, 0.055, 0.13, 2.2, 0.03, 0.006)
   f.use('wood', board, 0.72)
   f.box(x, 1.17, 0.075, w * 1.1, 0.075, 0.05, 0.006)
   f.use('metal', 0x2b2a28)
-  for (const e of both) f.box(x + e * 0.3, 1.11, 0.08, 0.05, 0.2, 0.075, 0.004)
+  for (const e of [-0.55, 0, 0.62]) f.box(x + e * w, 1.1, 0.085, 0.045, 0.22, 0.075, 0.004)
 }
 
 type Feature = { at: number; width: number; kind: 'frame' | 'bay' | 'wide' | 'leaves' }
