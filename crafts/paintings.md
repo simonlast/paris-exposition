@@ -18,7 +18,7 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 10. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
 11. Look at it in place. Shade can hide a good copy, as it did at Monaco.
 
-Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point between its pale and dark coat, sharpen along the lines and cut them 3 mm deep.
+Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point between its pale and dark coat, find the crisp two-tone drawing that blurs into the photograph, and cut it 3 mm deep. Tracing the grey edge of a line instead makes it fat.
 
 ## Test pieces
 
@@ -71,7 +71,6 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47127S](https://
 
 ## Next
 
-- Clean Monaco's three panels the same way.
 - Find a view behind the columns of the Collectionneur porches.
 - Add one Monaco panel as a test piece once its front is lit properly.
 - Replace the invented carved panels beside the door under Le Poète, using the [statues and carvings](statues.md) method.

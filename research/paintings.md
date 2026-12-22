@@ -59,7 +59,7 @@ A45403, 6 June 1925, Auguste Léon, CC0 1.0, shows them from the front at 131 sc
 
 1. One homography from the nine visible corners lays all three panels flat.
 2. Sgraffito has two tones. Each point is scaled between the pale coat and the slate coat around it, which removes the shade of the trees.
-3. A coherence-enhancing shock filter smooths along each line and sharpens across it. It is mixed with a gentler threshold, because the filter alone closes eyes and fine hatching.
+3. A thin black line reaches the plate wide and grey. The tool searches for the crisp two-tone drawing that turns into the photograph when it is blurred as the scan is. Lines get back their width, and noses and lips open up. The slate is measured where it lies in broad areas, up to half a metre away. Hatching finer than the scan keeps part of its half tone, because forcing it to black and white would invent strokes.
 4. The scene cuts the lines 3 mm into the wall, so their edges catch the light. The depth is an assumption from the technique.
 
 What was restored:
