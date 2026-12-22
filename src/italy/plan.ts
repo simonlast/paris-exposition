@@ -120,3 +120,6 @@ export const hallWay = [
     z: front.z + x * Math.sin(a) + z * Math.cos(a),
   }
 })
+// The two statues in niches beside the inscription. x is the middle of each
+// niche, foot the height of the block under the figure above the sill.
+export const nicheStatue = { x: 1.39, sill: 10.12, foot: 0.16, z: -0.2 }

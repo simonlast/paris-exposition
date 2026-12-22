@@ -64,7 +64,7 @@ The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT A
 
 ## Still to do, most visible first
 
-1. Two statues beside the inscription, from A47919S. The statues thread is making them.
+1. Done 22 December 2026: two statues beside the inscription, from La Construction moderne and A47919S (see research/sculpture.md).
 2. The rest of the letters round both capitals. Only ITA (left) and SAC (right) are legible; ITALIA and SACRA are guesses.
 3. The full-size pattern of the roof edge: antefixes were gilded.
 4. Festoons, figures and dedications in the flank panels.

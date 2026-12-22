@@ -5,6 +5,7 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
+import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -26,6 +27,15 @@ export const stuffs = {
     roughness: 0.86,
     metalness: 0,
     weather: 0.7,
+  },
+  // The old marbles on Italy's front, a shade paler than the wall round them.
+  travertine: {
+    colour: 0xcbc3b4,
+    bloom: 0xded8cb,
+    hollow: 0x80766a,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.8,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -108,6 +118,7 @@ export const sites: Site[] = [
   },
   ...gatePanels(),
   ...hallCasts(),
+  ...nicheStatues(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return { name: 'West Africa · ' + cast, cast, stuff: 'mud', x, y, z, facing: -bearing - africa.bearing, reach: 45 }
@@ -141,6 +152,25 @@ export const sites: Site[] = [
 function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
   const [x, z] = toSite('XI', u, v)
   return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+}
+
+// A man with a mantle and a draped youth, beside the inscription on Italy's
+// front (La Construction moderne, 1 November 1925, page 5, and A47919S).
+function nicheStatues(): Site[] {
+  const turn = (-italyBearing * Math.PI) / 180
+  const { x: out, z, sill, foot } = nicheStatue
+  return ([['left', -out - 0.08, 10], ['right', out, 0]] as const).map(([side, x, look]) => ({
+    name: 'Italy · statue in the ' + side + ' niche',
+    cast: 'italy-niche-' + side,
+    stuff: 'travertine',
+    x: italyFront.x + x * Math.cos(turn) + z * Math.sin(turn),
+    y: sill + foot,
+    z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
+    facing: look - italyBearing,
+    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
+    scale: 0.94,
+    reach: 60,
+  }))
 }
 
 // Over the doors of the Horticulture hall.
