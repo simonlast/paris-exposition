@@ -95,8 +95,6 @@ export function checkBankShadows(scene, openings) {
 // Vacherot garden, whose floor and walls close it lower down.
 function checkBankCoverage(scene) {
   const solids = []
-  // Along the Cours Albert the street is a sheet as far as its parapet.
-  const sheets = []
   const m = new T.Matrix4()
   for (const mesh of scene.children) {
     if (
@@ -112,7 +110,7 @@ function checkBankCoverage(scene) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
       const size = new T.Vector3().setFromMatrixScale(m)
-      if (size.x * size.z > 60) (mesh.geometry.type === 'BoxGeometry' ? solids : sheets).push(m.clone().invert())
+      if (size.x * size.z > 60) solids.push({ inv: m.clone().invert(), top })
     }
   }
   const { halfLength, halfWidth, gradient } = waterPlane
@@ -141,12 +139,8 @@ function checkBankCoverage(scene) {
             assert.ok(
               solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)
-                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 0.01
-              }) ||
-                sheets.some((inv) => {
-                  const p = at.clone().applyMatrix4(inv)
-                  return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y) < 0.01
-                }),
+                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
+              }),
               'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
             )
           }

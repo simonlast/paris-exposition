@@ -1,59 +1,49 @@
 {
+  "africa-ape": {
+    "shape": "a43caed3ebf50d92",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "9: eye socket and mouth are ragged gouges",
+    "date": "2026-12-22"
+  },
   "africa-elephant": {
-    "shape": "6e7aff494c557237",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: trunk, leg and ground melt together",
-    "date": "2026-12-22",
-    "before": "6e7aff494c557237"
+    "shape": "6c1217253d851d08",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "9: blank body. 2.5 off its wall; the frame hides its side walls",
+    "date": "2026-12-22"
   },
   "africa-hippo": {
-    "shape": "32a63872326f4a7f",
-    "verdict": "fail",
+    "shape": "11135284fcc21260",
+    "verdict": "pass",
     "bad": 2,
-    "worst": "9: the upper jaw is a knob on a stalk",
-    "date": "2026-12-22",
-    "before": "32a63872326f4a7f"
-  },
-  "africa-lion": {
-    "shape": "572ce4a489b17162",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: hindquarters run into a blank slab",
-    "date": "2026-12-22",
-    "before": "572ce4a489b17162"
+    "worst": "9: blank body. 2.5 off its wall; the frame hides its side walls",
+    "date": "2026-12-22"
   },
   "africa-mask": {
-    "shape": "7663eabf237cc1ac",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "6: eyes are slots, the face looks melted",
-    "date": "2026-12-22",
-    "before": "7663eabf237cc1ac"
+    "shape": "8c38d2103527c159",
+    "verdict": "waiting"
   },
   "africa-serpent-north": {
-    "shape": "f042c50f6adafd5f",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "15: leaves and head melt into one mass",
-    "date": "2026-12-22",
-    "before": "f042c50f6adafd5f"
+    "shape": "ca91a2257766f0eb",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "16: snake head is a pitted lump",
+    "date": "2026-12-22"
   },
   "africa-serpent-south": {
-    "shape": "f366655460fe44eb",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: no head or limbs to follow",
-    "date": "2026-12-22",
-    "before": "f366655460fe44eb"
+    "shape": "279a12704a3807eb",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "15: snake head and fruits are lumps",
+    "date": "2026-12-22"
   },
   "africa-whale": {
-    "shape": "027ecd90a04165cd",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: a smooth blank without an eye",
-    "date": "2026-12-22",
-    "before": "027ecd90a04165cd"
+    "shape": "5472108d09cb2722",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "9: left edge ends in a thick slice beyond the board",
+    "date": "2026-12-22"
   },
   "asie-beast": {
     "shape": "f7508b62433d19b0",
@@ -103,13 +93,40 @@
     "date": "2026-12-22",
     "before": "bae986cb5c59ce6d"
   },
+  "asie-ridge-beast": {
+    "shape": "5b77eb48567e2e00",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "no legs or clear wings. The open end of its base lies hidden on the roof",
+    "date": "2026-12-22"
+  },
+  "asie-ridge-dragon": {
+    "shape": "718b95155b3c6905",
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "the open ends of its base lie hidden on the roof",
+    "date": "2026-12-22"
+  },
+  "asie-ridge-sun": {
+    "shape": "45e399c50fe0f2ec",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "the ball has a gap all round. The open ends of its base lie hidden on the roof",
+    "date": "2026-12-22"
+  },
   "belgian-beckoning": {
     "shape": "4b0ddab289d889fc",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "holes under the raised arm, torn sleeve, hollow base",
+    "date": "2026-12-22"
   },
   "belgian-boy": {
     "shape": "3b4cc0ad97e7f014",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "heels missing, holes in the toes, scrap between the knees",
+    "date": "2026-12-22"
   },
   "belgian-craftsman": {
     "shape": "b3aa1c5851875025",
@@ -246,14 +263,6 @@
     "date": "2026-12-22",
     "before": "c7e220af6c90fcb2"
   },
-  "court-garland": {
-    "shape": "de92e26002029806",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "1: the shoulder of the raised arm is missing, head off to one side",
-    "date": "2026-12-22",
-    "before": "de92e26002029806"
-  },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
     "verdict": "fail",
@@ -358,30 +367,51 @@
   },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "flat drawing, true to the tiles",
+    "date": "2026-12-22"
   },
   "tous-frieze-long": {
     "shape": "cbf9df66b3075821",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "flat drawing, true to the tiles",
+    "date": "2026-12-22"
   },
   "tous-letters": {
     "shape": "795fa08798a58c88",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "edges a little soft close up",
+    "date": "2026-12-22"
   },
   "tous-pair": {
     "shape": "92065e586c9454ca",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2.5,
+    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S",
+    "date": "2026-12-22"
   },
   "tous-ring": {
     "shape": "d52f8023eb4b7f7c",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "the back is open, seen only off the wall",
+    "date": "2026-12-22"
   },
   "tous-ring-low": {
     "shape": "dae5100a6862bc11",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "the back is open, seen only off the wall",
+    "date": "2026-12-22"
   },
   "tous-three": {
     "shape": "c8e36f2a7d45e28e",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2.5,
+    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S",
+    "date": "2026-12-22"
   }
 }
