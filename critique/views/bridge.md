@@ -88,6 +88,35 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
 
 **Next:** The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
 
+## A47154
+
+**Lina Mouton** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47154/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 67 | 67 | 68 |
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Carving on the big arch at right: the photograph has a crisp, dense all-over web of small flowers and stems. The scene has larger, soft, swollen shapes repeated in clear columns, with bare gaps between them.
+2. Ribbed wall below the arch: the photograph shows plain, closely set rounded ribs. The scene shows flat strips with dark, wavy, broken lines running down between them, which look like cracks.
+3. Surface and light: the photograph has one grainy sand-coloured render over walls, caps and pier tops, and a rough, worn road. The scene has smooth grey walls with much whiter caps, brown pier tops, hard dark edges on the small reliefs, and a smooth road with large soft shadows.
+
+**murals 9c8e5d48, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. Arch carving is shallow and repeats like a stamp, with evenly soft edges and cracked stone-like lumps the plate does not show; a tonal seam runs down its left part
+2. Pillar panels are thick stuck-on plaques with a hard dark side; the plate cuts them close to the pillar, ending in a fine long tip
+3. Stone is over-smooth with ruler-sharp edges and no chips; the wavy strips between the ribs are far too bold
+4. The Ecker figure is a dark lumpy mannequin on near-black where the plate has a pale figure on a light ground; Siegel's stripes are cold grey and black where the plate has warm pale folds
+5. Reflections in the Lina Mouton glass are blocky stair-steps and the dummies have cut-off heads
+6. The same painting repeats in every ceiling panel, as soft blobs
+7. Pillar crowns are tall smooth dark brown drums; the plate's are lower, carved and as pale as the wall
+8. No carved panels over the first awning shop, and the far end pier is a flat blank
+9. The road is a smooth blur with none of the plate's broken surface; the sky is empty white
+
 ## A45530
 
 **Delza** · matters 5 of 5
@@ -305,21 +334,6 @@ layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
 1. The upper panes of the two doors: the photograph shows mostly plain glass with a pale reflection. The scene fills both with a busy scrollwork picture that is not visible there in the photograph.
 2. The room and window displays: the photograph has patterned wall panels, dark chairs and a table on a light floor, and small vases on the ledges. The scene has plain wall strips, dim furniture, a different set of objects including a hanging white lamp, and script signs on the door glass that the photograph does not show.
 3. Light: the photograph is evenly lit, with the interior clear to the back and a pale pavement. The scene has hard slanting shadows across the glass and room, grey murk in the lower panes and a dark asphalt foreground.
-
-## A47154
-
-**Lina Mouton** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47154/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 67 | 67 | 68 |
-
-**release 8, first look: 1.5 of 4 off**
-
-1. Carving on the big arch at right: the photograph has a crisp, dense all-over web of small flowers and stems. The scene has larger, soft, swollen shapes repeated in clear columns, with bare gaps between them.
-2. Ribbed wall below the arch: the photograph shows plain, closely set rounded ribs. The scene shows flat strips with dark, wavy, broken lines running down between them, which look like cracks.
-3. Surface and light: the photograph has one grainy sand-coloured render over walls, caps and pier tops, and a rough, worn road. The scene has smooth grey walls with much whiter caps, brown pier tops, hard dark edges on the small reliefs, and a smooth road with large soft shadows.
 
 ## CNAM-III-9
 
