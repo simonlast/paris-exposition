@@ -1,10 +1,11 @@
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
+import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
 import { loadForms } from './architectureForms'
-import { district } from './district'
+import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
@@ -122,24 +123,19 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  probe?.begin('workshop wait')
-  await workshop
-  probe?.end()
-  const { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes } = district(
-    scene,
-    finishes,
-    leaves,
-    gilding,
-    iron.layers,
-    iron.lamps,
-  )
-  sculpture(scene, casts)
-  probe?.begin('iron wait')
-  await iron.finish()
-  probe?.end()
+  const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
+  const { updateLamps, reflectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
+  probe?.end()
+  probe?.begin('workshop wait')
+  await workshop
+  probe?.end()
+  const advanceTrees = pavilions(scene, finishes, leaves, built)
+  sculpture(scene, casts)
+  probe?.begin('iron wait')
+  await iron.finish()
   probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -162,14 +158,14 @@ export async function world(
   const restoreLight = install?.(renderer, finishes.glass)
   restoreLight?.()
   const ready = Promise.all([
-    prepareCasterPrograms(renderer, scene, camera),
     prepareSurfaces(renderer, scene, camera, opening),
+    prepareCasterPrograms(renderer, scene, camera),
   ])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  await ready
+  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -286,7 +282,9 @@ export async function world(
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
-    advanceTrees(seconds, camera.position, frustum, eyeOccluders(scene, camera, frustum)?.hidden)
+    const walls = eyeOccluders(scene, camera, frustum),
+      cover = eyeCover(scene, camera)
+    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -351,6 +349,8 @@ export async function world(
     )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
+    prepareRest?.()
+    prepareRest = undefined
   }
   return draw
 }

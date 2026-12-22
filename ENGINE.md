@@ -300,6 +300,32 @@ Where a primitive covers only some samples of a pixel, centre interpolation may 
 
 The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separate islands of a shared visibility texture. The 4.55 m platform sits between two deck rows with its own occluders, retaining 32 texels per metre. Use `node tools/boatDecks.mjs` after changing furniture or blockers. `tests/bow.test.mjs` verifies darkening at the actual eight foot locations and the surrounding 70 mm rings. The diagram in the photo only constrains the shape. The model provides the direct and indirect light. Use `npm run test:west -- bow` for the flight corridor and return.
 
+### Loading
+
+Heavy pavilions are built by the workers in [workshop](src/workshop/index.ts). A job in [jobs.ts](src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
+
+Meanwhile `promenade()` in [district.ts](src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
+
+Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
+
+### Graphics pipelines
+
+On the hosted Mac the longest part of loading is neither building nor downloading. The driver builds one pipeline for every pairing of a shader program with a target's pixel layout, and it does so at the first draw, one after another. `node tools/shaderCost.mjs --gpu` measured 46 ms for each large program there. Leaving out shadows, reflections, bounced light or haze barely changed that, so the number of programs matters more than their contents. Every new variant of a material costs load time.
+
+- Give any target that draws the city the shared layout in [viewTarget.ts](src/renderer/viewTarget.ts), so that it reuses the pipelines of the main view.
+- [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first and the others only after the first frame. The driver works through its queue in order, and one lookup of the first frame waited 6.9 s behind programs that frame does not draw.
+- Drawing the bridge and shops early into a few pixels, to build their pipelines while the workers are busy, was tried and dropped. On the hosted Mac's three cores it slowed the workers by more than it saved.
+
+### What walls hide
+
+On the hosted Mac neither memory nor pixels slowed a street view, but triangles did, and about half of them stood behind walls. [cover.ts](src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+
+- A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
+- Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
+- Things that stand in great numbers belong in a [Crowd](src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
+- A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
+- To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
+
 ### Profiling the first build
 
 Use `node tests/construction.mjs` for nine uninstrumented browser builds. The browser version, section times per build and summary are saved in `.test/construction.json`. Set `QA_DIR` to retain separate trials. Use measured total elapsed times when comparing builds. Summing separate section medians can give a different result. Compare the median through assets and both builders as well as each section. For attribution run `QA_DIR=.test/profile node tests/construction.mjs --profile`. Open the resulting `construction.cpuprofile` in Chrome DevTools Performance. The terminal shows samples inside the district builder attributed to the closest project source, including time spent in libraries called by it. Locations refer to Vite's transformed modules. Sampling changes the timing. Keep the two runs separate.

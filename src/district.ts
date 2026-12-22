@@ -30,6 +30,34 @@ import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
 import { life } from './life/index.ts'
 
+type Promenade = ReturnType<typeof promenade>
+// The bridge, its shops and the quays. They draw nothing from the seeded
+// sequence and need no worker, so a walk builds them while the workers are busy.
+export function promenade(
+  scene: T.Scene,
+  finishes: Finishes,
+  gilding: Gilding,
+  iron: T.BufferGeometry[],
+  lamps?: T.BufferGeometry[],
+) {
+  probe?.begin('street')
+  const key = assembleBridge(scene, iron)
+  attachAllegories(scene, key.material, gilding.nymphs)
+  probe?.mark?.('bridge')
+  const capitalMeshes: T.Mesh[] = []
+  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
+  probe?.mark?.('lamps')
+  const first = scene.children.length
+  pylon(scene, finishes.stucco, gilding)
+  probe?.mark?.('pylon')
+  const landing = quay(scene, finishes.stucco, finishes.landingSky)
+  probe?.mark?.('quay')
+  const reflectStreet = street(scene, finishes)
+  probe?.mark?.('arcades')
+  probe?.end()
+  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+}
+
 // The offline sky integrator needs the same seeded construction order as a walk.
 export function district(
   scene: T.Scene,
@@ -39,13 +67,20 @@ export function district(
   iron: T.BufferGeometry[],
   lamps?: T.BufferGeometry[],
 ) {
+  const built = promenade(scene, finishes, gilding, iron, lamps)
+  return { ...built, advanceTrees: pavilions(scene, finishes, leaves, built) }
+}
+
+// Everything else, in seeded order.
+export function pavilions(
+  scene: T.Scene,
+  finishes: Finishes,
+  leaves: FoliageTextures,
+  { first }: Promenade,
+) {
   probe?.begin('city')
-  const key = assembleBridge(scene, iron)
-  attachAllegories(scene, key.material, gilding.nymphs)
-  probe?.mark?.('bridge')
-  const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
-  probe?.mark?.('lamps')
+  // The shops stay last in the scene, out of reach of the shared finish below.
+  const shops = scene.children.splice(first)
   architecture()
   probe?.mark?.('architecture')
   britishLantern(scene)
@@ -206,16 +241,8 @@ export function district(
           )
     }
   })
+  scene.children.push(...shops)
   probe?.mark?.('materials')
   probe?.end()
-  probe?.begin('street')
-  pylon(scene, finishes.stucco, gilding)
-  probe?.mark?.('pylon')
-  const landing = quay(scene, finishes.stucco, finishes.landingSky)
-  probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
-  probe?.mark?.('arcades')
-  probe?.end()
-
-  return { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes }
+  return advanceTrees
 }
