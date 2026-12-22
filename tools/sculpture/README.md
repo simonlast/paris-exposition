@@ -94,8 +94,13 @@ A cast that repeats needs no normal estimator, which reads fine low relief as
 flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
-A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure. The Belgian frieze was made that way:
+A frieze with figures in very high relief (arms free of the wall), seen from the
+front only, is best cut as one field of heights that is closed at the back
+(`behind` in `panel.py`). Outlines stay on the plate and no limb melts. The
+Belgian front was made that way: [tools/belgium](../belgium/README.md).
+
+If it is seen all round, each figure wants the statue route. The first Belgian
+frieze, still in the side openings, was made that way:
 
 - Redraw each figure alone from its piece of the plate, in the sculptor's own
   manner. Name that manner from a work of theirs that survives.

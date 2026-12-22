@@ -314,17 +314,14 @@ export const toned = new Set<string>([
   'court-elephant',
   'court-elephant-tusks',
 ])
-// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
+// The front as one carving in five pieces: metres right of the axis and metres up.
+// Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
-  ['rock', 0.0, 0.05],
-  ['labourer', -3.127, -0.013],
-  ['craftsman', -2.16, 0.09],
-  ['hooded', -1.8, 0.93],
-  ['leaning', -1.223, 0.049],
-  ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
-  ['old-woman', 2.502, 0.153],
-  ['mother', 3.3, 0.153],
+  ['front-labourers', -2.734, -0.021],
+  ['front-reclining', -1.214, -0.021],
+  ['front-seated', 0.164, -0.021],
+  ['front-greeting', 1.266, -0.021],
+  ['front-elders', 2.839, -0.021],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about three robed heads in each.

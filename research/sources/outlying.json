@@ -68,6 +68,16 @@
   ],
   "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
+ "A46137S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The western screens from inside, a second view of the carving over the second gateway.",
+  "files": [
+   "sculpture/honour-dance-normal.webp",
+   "sculpture/honour-dance-shade.webp"
+  ]
+ },
  "A46138S": {
   "supports": [
    "H"
@@ -83,6 +93,16 @@
    "H"
   ],
   "shows": "The gate from the river side, with the craftsmen over the first gateways.",
+  "files": [
+   "sculpture/honour-trades-normal.webp",
+   "sculpture/honour-trades-shade.webp"
+  ]
+ },
+ "A46339S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The gate from the river side, a second view of the craftsmen.",
   "files": [
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
@@ -378,25 +398,5 @@
    "63"
   ],
   "licence": "Link only"
- },
- "A46339S": {
-  "supports": [
-   "H"
-  ],
-  "shows": "The gate from the river side, a second view of the craftsmen.",
-  "files": [
-   "sculpture/honour-trades-normal.webp",
-   "sculpture/honour-trades-shade.webp"
-  ]
- },
- "A46137S": {
-  "supports": [
-   "H"
-  ],
-  "shows": "The western screens from inside, a second view of the carving over the second gateway.",
-  "files": [
-   "sculpture/honour-dance-normal.webp",
-   "sculpture/honour-dance-shade.webp"
-  ]
  }
 }
