@@ -143,7 +143,7 @@ Release 13 against release 12, and branches against the release that they were b
 | CNAM-XI-30, René Herbst              | shops a7a1c92f              | new      | new    | kept, 2.5; the fascia is now too dark                                             |
 | CNAM-XI-15, Le Batik Français        | shops a7a1c92f              | tie      | tie    | no visible change from 017f1e60                                                   |
 | A45514                               | south esplanade d86aabce    | new      | new    | kept over 187d5192, 2.5                                                           |
-| A47910, bridge arch                  | murals 82b00a71             | new      | new    | kept, 3 to 2.5                                                                    |
+| A47910, Italy's hall                 | italy 82b00a71              | new      | new    | kept, 3 to 2.5                                                                    |
 | A46137S, main gate                   | release 19                  | old      | old    | lost to italy 67cd3e64: the rebuilt palace horses and urns                        |
 | A46137S, main gate                   | release 19 against 36675529 | new      | new    | better than the version live last night, 2.5                                      |
 | A47963, Diamond pavilion             | release 19 (55b7568b)       | new      | new    | kept, 2.5                                                                         |
