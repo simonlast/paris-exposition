@@ -108,6 +108,16 @@
           "crisp": 0.92,
           "result": "best",
           "why": "All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Curtain to the frame under a higher ceiling, one row of rods behind the pots, shared mirror glass in window and door",
+          "shape": 0.34,
+          "detail": 0.18,
+          "crisp": 0.88,
+          "result": "waiting",
+          "why": ""
         }
       ]
     },
