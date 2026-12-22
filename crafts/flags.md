@@ -52,11 +52,12 @@ A design is shown only where a photograph shows it, or where a country is docume
 
 ### French colours by the wine tower
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
+| Photograph | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- |
+| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 3](pictures/wine-tower-flag/3.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
 
-- **2, 2026-12-22.** Softer wool that gathers in long folds, small gusts, visible ropes and seams. It gathers and swings as in the photograph, and the red end returns to the pole. The colours are cleaner than on the plate, whose dyes have shifted.
+- **3, 2026-12-22.** Cloth a thousand times softer, every moment recorded, folds that keep apart, almost still air. Long upright folds, widest where white meets red, and a foot that comes back to the pole, as in the photograph. In the film a fold still nicks another for half a second.
+- **2, 2026-12-22.** Softer wool that gathers in long folds, small gusts, visible ropes and seams. It gathers, but into thick lobes, and the foot curls away from the pole.
 - **1, 2026-12-22.** Simulated wool, stiff, steady light wind. The cloth opens like a board. Its lobes are thick and puffy, and too little of it falls along the pole.
 
 Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A46215S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres-et-tour-de-champagne/617a7a42cf8b8968b337d295), CC0 1.0.
@@ -89,6 +90,8 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 | A mean shape and 14 shapes added to it | Small and enough for a swing, but it smooths away every fold that travels. This was half of what looked stiff |
 | One wind for the whole cloth | It moves as one piece. Eddies must be smaller than the flag |
 | Folds that cling to each other | A blind judge saw the same folds survive every swing, like a frozen rope. Wool slides on wool |
+| A slack rope beside the pole | It showed through the cloth as a brown line. The free fall is now hauled tight, inside the reach of the flag |
+| A net as fine along as across | Folds run down the cloth. Points spent across it give more of them for the same size |
 | Breaths of 1.5 m/s on the long flags | They lifted 40 degrees from the pole. Too strong for a still day |
 | Folds that touch at half their width | Layers cut through each other in the loose end, and a critic found it at once. Folds now keep 0.8 of a cell apart, and the packing pushes any left over apart again |
 | Every small pennant alike | Reads as a pattern at once. Size, spacing, dye and turn now vary along the string |
@@ -97,4 +100,5 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 
 ## Next
 
+- Four fresh critics have seen strips of the film. Movement went from 1.5 to 3 of 5, cloth from under 2 to 2.5. Left over: the large tricolour, where the lower corner of the hoist stands out like card and layers touch as it crosses the pole; finer folds in the red; still less swing.
 - The staff and flags of A45592S, once its camera is solved.
