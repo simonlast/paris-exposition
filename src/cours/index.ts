@@ -14,6 +14,10 @@ import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { transformer } from '../outer/transformer.ts'
+import { ussr } from '../outer/ussr.ts'
+import { lowerQuayWalls } from '../albert/quayWalls.ts'
+import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -145,6 +149,10 @@ export const coursForms = {
   "L'Art en Alsace": () => artAlsace(),
   Bretagne: () => bretonHouse(),
   Berry: () => berryFarm(),
+  URSS: () => ussr(),
+  Transformer: () => transformer(),
+  'Lower quay': () => lowerQuayWalls(),
+  'Maison Carde': () => cardeHouse(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),

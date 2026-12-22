@@ -24,7 +24,9 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
-import { gardenHeight, orsayHit } from './outer/plan.ts'
+import { quayHit, quayLevel } from './albert/quay.ts'
+import { ussrLevel } from './outer/ussrPlan.ts'
+import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
@@ -395,6 +397,15 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
+  if (x > -108 && x < -70 && z > -134 && z < -107) {
+    const { x: X, z: Z, bearing } = outer.URSS
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  const quay = quayLevel(x, z)
+  if (quay) return quay
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
   const shops = boutiqueHeight(x, z)
@@ -639,6 +650,7 @@ export function clearGround(x: number, z: number) {
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
+    quayHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||

@@ -70,9 +70,13 @@ export function slab(f: Form, l: number, b: number, r: number, t: number, out = 
   f.box((l + r) / 2, b, out - (out + into) / 2, r - l, t - b, out + into, 0.012)
 }
 // A line of rafter feet under an eave that runs along x, its slope falling towards +z.
-export function rafters(f: Form, xs: number[], y: number, z: number, slope: number, run = 0.62) {
+// Beside a hip at one of `hips` they stop short, so that none comes through the next slope.
+export function rafters(f: Form, xs: number[], y: number, z: number, slope: number, run = 0.62, hips: number[] = []) {
   f.use('plaster', paint, 0.62)
-  for (const x of xs) f.bar([x, y - 0.085, z - 0.03], [x, y - 0.085 + run * slope, z - 0.03 - run], 0.07, 0.1)
+  for (const x of xs) {
+    const long = Math.min(run, ...hips.map((h) => Math.max(0.08, 0.8 * Math.abs(h - x) - 0.1)))
+    f.bar([x, y - 0.085, z - 0.03], [x, y - 0.085 + long * slope, z - 0.03 - long], 0.07, 0.1)
+  }
 }
 const steps = (from: number, to: number, pitch: number) => {
   const n = Math.max(1, Math.round((to - from) / pitch))
@@ -447,19 +451,19 @@ function roofs(f: Form) {
   // Rafter feet along every eave.
   const slopeE = (apex.y - wingEave) / (0.51 - apex.x),
     slopeS = (apex.y - wingEave) / (zs - apex.z)
-  rafters(f, steps(-3.6, 0.36, 0.42), wingEave, zs, slopeS)
+  rafters(f, steps(-3.6, 0.36, 0.42), wingEave, zs, slopeS, 0.62, [xe])
   f.at(0, 0, 0, -90, () => {
-    rafters(f, steps(-0.36, 0.4, 0.4), wingEave, xe, slopeE)
-    rafters(f, steps(2.92, 3.6, 0.34), wingEave, xe, slopeE)
+    rafters(f, steps(-0.36, 0.4, 0.4), wingEave, xe, slopeE, 0.62, [zs])
+    rafters(f, steps(2.92, 3.6, 0.34), wingEave, xe, slopeE, 0.62, [-zn])
     rafters(f, steps(0.68, 2.62, 0.485), wingEast(tail.x), tail.x, slopeE, 1.1)
     rafters(f, steps(3.9, 6.4, 0.42), innerY, inner, 0.95, 1.1)
   })
   f.at(0, 0, 0, 180, () => {
-    rafters(f, steps(-0.4, 2.9, 0.42), wingEave, 3.69, slopeS)
-    rafters(f, steps(0.1, 9.3, 0.46), yn, -zn2, 0.875)
+    rafters(f, steps(-0.4, 2.9, 0.42), wingEave, 3.69, slopeS, 0.62, [-xe])
+    rafters(f, steps(0.1, 9.3, 0.46), yn, -zn2, 0.875, 0.62, [-xW])
   })
   rafters(f, steps(-2.8, -0.05, 0.42), ys, zs2, 1.085)
-  f.at(0, 0, 0, 90, () => rafters(f, steps(zN + 0.3, -0.1, 0.46), low, -xW, 1.15))
+  f.at(0, 0, 0, 90, () => rafters(f, steps(zN + 0.3, -0.1, 0.46), low, -xW, 1.15, 0.62, [zN]))
 
   chimney(f)
   hayDoor(f)

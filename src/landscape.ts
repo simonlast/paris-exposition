@@ -7,6 +7,7 @@ import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { court } from './south/gardenSites.ts'
+import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -271,6 +272,26 @@ function southwestLanding() {
   for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
 }
 
+// Ends of the lower quay along the bank line, which leans a sixth of a degree against
+// the plate it was read from. The wall itself is a wedge between the two.
+const lowerQuayRun = [-526.8, -364.6] as const
+function lowerQuayGround(depth: number) {
+  const [a, b] = lowerQuayRun,
+    { floor } = lowerQuay
+  // From the wall back to the street, top of the trees' strip. Each step follows the wall.
+  const n = 8,
+    run = (b - a) / n
+  const wallAt = (x: number) => 21.76 + (x + 445) * -0.00297
+  for (let i = 0; i < n; i++) {
+    const x = a + (i + 0.5) * run,
+      z = -wallAt(x)
+    groundBox(x, -10, z / 2, run, 10 + floor, -z, bankTones)
+    groundBox(x, -10, (z - 0.3 - depth) / 2, run, 9.996, depth + z - 0.3, bankTones)
+  }
+  // The masonry over it is square to the plate.
+  quayBox((a + b) / 2, -9, -0.4, b - a, 9.01 + floor, 1.46, 0xb9a482)
+}
+
 export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
@@ -362,14 +383,18 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
         for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
       } else {
+        // West of the bridge the bank steps down to a lower quay behind the French village.
+        const [quayWest, quayEast] = lowerQuayRun
         for (const [a, b] of [
-          [-landWest, -68],
+          [-landWest, quayWest],
+          [quayEast, -68],
           [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
+        lowerQuayGround(depth)
         {
           const { start, back } = farBank,
             run = landEast - start
@@ -408,7 +433,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if (s > 0) box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
       else
         for (const [a, b] of [
-          [-landWest, -117.15],
+          [-landWest, lowerQuayRun[0]],
+          [lowerQuayRun[1], -117.15],
           [-101.24, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
@@ -416,6 +442,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const last = s > 0 ? turn : farBank.start
       box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
+        if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)

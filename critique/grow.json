@@ -27,13 +27,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-94",
-   "score": 90,
-   "guess": "x -114, z -146, yaw 155, looking south-south-east. Rough: the right end is nearer, trees stand to the right; the north side is inferred from the shaded front in A45540S",
-   "why": "First view of the Soviet pavilion: the whole long front and the stair",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "pc-esplanade-night-2",
    "score": 90,
    "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
@@ -290,13 +283,6 @@
    "score": 72,
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45540S",
-   "score": 71,
-   "guess": "x -107, z -137, yaw 172, looking south. Rough: close to the stair at the west end of the front, which is in shade",
-   "why": "The Soviet stair in colour: red and grey walls, glass and crossed roof boards",
    "owner": "Italy and the outer pavilions"
   },
   {
@@ -1045,10 +1031,6 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
-  },
-  {
-   "id": "RP-F-2012-96-158",
-   "why": "near-copy of CNAM-II-94"
   },
   {
    "id": "A47916S",

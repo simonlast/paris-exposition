@@ -1,7 +1,9 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
+import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
@@ -17,16 +19,25 @@ export const outer = {
   Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
   Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+  // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
+  URSS: { x: -104.4, z: -126.1, bearing: -6 },
+  // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
+  Transformer: { x: -439.09, z: -34.9, bearing: -5.54 },
+  // The quay itself and the house on it are drawn in the frame of plate IX.
+  'Lower quay': { x: -389.9, z: -67.4, bearing: -5.54 },
+  'Maison Carde': { x: -389.9, z: -67.4, bearing: -5.54 },
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
+  '84': 'URSS',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '128': 'Bretagne',
+  '136': 'Transformer',
 }
 // The gallery on its piers. A stair turns up to a loggia at each end of the
 // front, both alike about the middle. See src/outer/artAlsace.ts.
@@ -169,6 +180,8 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
+  // The tower is part of the quay it stands on.
+  if (ref === '136') return quayHit(x, z, pad)
   const {
     x: X,
     z: Z,
@@ -179,6 +192,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
+  if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '106') {
     const foot = (x: number, z: number, w: number, d: number) =>
       on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
@@ -333,8 +347,19 @@ export function orsayHit(x: number, z: number, pad: number) {
 export function outerClearing(x: number, z: number) {
   // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
   if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
+  // The estimated rows stood where the lower quay is.
+  if (onLowerQuay(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
   if (x > 184 && x < 218 && z > -153 && z < -139) return true
+  // The avenue before the Soviet pavilion, open in all of its photographs.
+  if (x > -123 && x < -104 && z > -130 && z < -109) return true
+  {
+    const { x: X, z: Z, bearing } = outer.URSS
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
+  }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -378,6 +403,8 @@ export const outerTrees: {
   { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
+  // Right of the Soviet pavilion, at the edge of its three photographs.
+  { x: -97.5, z: -111.5, height: 14.4, angle: 1.2, width: 0.9 },
   // Behind the Halte-relais and beside its path. A45626S shows only their
   // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
   { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },

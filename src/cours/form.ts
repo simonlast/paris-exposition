@@ -544,7 +544,11 @@ export function letters(
   depth: number,
 ) {
   // Bars used to be centred on z, so the face stays where it was.
-  const g = solid(spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
+  relief(f, spread(text, x, y, width, height, stroke), z, depth)
+}
+// Any drawn sign as flat pieces with square edges.
+export function relief(f: Form, forms: ReturnType<typeof spread>, z: number, depth: number) {
+  const g = solid(forms, z - depth / 2, z + depth / 2)
   const p = g.attributes.position,
     index = g.index!
   const at = (i: number): XYZ => [p.getX(index.getX(i)), p.getY(index.getX(i)), p.getZ(index.getX(i))]
