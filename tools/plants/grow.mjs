@@ -43,13 +43,20 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     return radius * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, t), power)), 1 / power)
   }
   // Foliage domes over the outside, plus a few inside the leading shoots.
+  // No two sides of a crown grow alike: broad lobes, gaps where a bough was
+  // lost and a skirt that hangs lower on one side. A45403 and A45526.
   const clumps = []
+  const [pa, pb, pc] = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28]
+  const lobe = (a, y) => 1 + 0.13 * Math.sin(2 * a + pa + 0.25 * y) + 0.1 * Math.sin(3 * a + pb - 0.5 * y)
+  const skirt = (a) => 0.55 * Math.sin(a + pc) + 0.3 * Math.sin(3 * a + pa)
   for (let i = 0; i < domes; i++) {
     const t = (i + 0.5) / domes
-    const y = base + 0.75 + (top - base - 1.5) * Math.pow(t, 0.86)
     const a = i * 2.39996 + (rnd() - 0.5) * 0.8
-    const size = 0.92 + 0.62 * rnd()
-    const reach = Math.max(0, envelope(y) - size * 0.72) * (0.86 + 0.2 * rnd())
+    const y = base + 0.75 + (top - base - 1.5) * Math.pow(t, 0.86) + skirt(a) * Math.pow(1 - t, 3)
+    const size = 0.72 + 0.86 * rnd()
+    const lost = rnd() < 0.09 && t < 0.85
+    const reach = Math.max(0, envelope(Math.max(base + 0.5, y)) - size * 0.72) * lobe(a, y) * (0.82 + 0.28 * rnd())
+    if (lost) continue
     clumps.push({ p: [Math.cos(a) * reach, y + (rnd() - 0.5) * 0.5, Math.sin(a) * reach], r: size })
   }
   // Attraction points.
@@ -128,6 +135,8 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     const out = unit(sub(c.p, [0, middle - 1.4, 0]))
     const d = unit(add([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5].map((v) => v * 2), out, 0.55))
     const p = add(c.p, d, c.r * (0.62 + 0.42 * Math.sqrt(rnd())))
+    // Room to walk beneath the lowest boughs.
+    if (p[1] < 2.3) continue
     let near = Infinity,
       seat
     for (const n of thin) {
@@ -139,7 +148,9 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     }
     if (near > 0.95) continue
     if (shoots.some((s) => len(sub(s.p, p)) < 0.17)) continue
-    const axis = unit(add(add(unit(sub(p, seat.p)), d, 0.9), [0, 1, 0], 0.12))
+    // Outer shoots bow under their leaves, most of all along the skirt.
+    const low = Math.max(0, 1 - (p[1] - base) / (0.55 * (top - base)))
+    const axis = unit(add(add(unit(sub(p, seat.p)), d, 0.9), [0, 1, 0], 0.12 - 0.85 * low * (0.4 + rnd())))
     const p0 = add(p, axis, -0.34)
     shoots.push({ p, root: p0, axis, up: unit(add(d, [0, 1, 0], 0.65)), size: 0.84 + 0.36 * rnd(), tone: rnd() })
   }

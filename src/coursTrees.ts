@@ -1,0 +1,35 @@
+import type { Planting } from './foliage.ts'
+import { walkable } from './model.ts'
+
+// Two rows of mature horse chestnuts frame the pavilions on the
+// Cours-la-Reine. The trunks at (119.1, -123.5) and (126.5, -124.5) are
+// measured in A45403, before Monaco. A45526 and A45691 show the same row
+// beside Sweden and trunks of the river row behind it, placed to about 3 m.
+// The rest is extrapolated at the measured pitch, and heights are inferred
+// from crowns well above the 7.4 m roof of Sweden.
+const pitch = 7.45
+// Turned so that the drawn panels show between the two trunks, as they do
+// in the plate. Their crowns start higher too.
+const measured: Record<number, Partial<Planting>> = {
+  0: { height: 19.4, width: 0.85, angle: 3.2 },
+  1: { height: 19.4, width: 0.85, angle: 1.31 },
+}
+const wave = (n: number) => {
+  const v = Math.sin(n * 127.1) * 43758.5453
+  return v - Math.floor(v)
+}
+const open = (x: number, z: number) =>
+  [0, 1, 2, 3, 4, 5].every((k) => walkable(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)))
+export function coursTrees(): Planting[] {
+  const trees: Planting[] = []
+  for (const [row, z0] of [-111.9, -86.4].entries())
+    for (let i = -2; i < 27; i++) {
+      const x = 119.1 + pitch * i + (row && 3.1) + (i === 0 || i === 1 ? 0 : 0.5 * (wave(i + 40 * row) - 0.5))
+      const z = z0 - 0.1 * x
+      // Leave gaps where a pavilion, a step or a wall took the place.
+      if (!open(x, z)) continue
+      const r = wave(i + 71 * row + 9)
+      trees.push({ x, z, height: 16.6 + 2.6 * r, width: 0.9 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31), ...(row ? undefined : measured[i]) })
+    }
+  return trees
+}
