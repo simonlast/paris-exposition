@@ -174,15 +174,6 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
-  // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
-  pondBronze: {
-    colour: 0x8b8672,
-    bloom: 0xc2bda8,
-    hollow: 0x444237,
-    roughness: 0.4,
-    metalness: 0.45,
-    weather: 0.6,
-  },
   // Its back, toward the shops: greyer fruit over flowers of a bright red.
   giltRed: {
     colour: 0xa99c80,
