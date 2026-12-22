@@ -134,7 +134,7 @@ export async function streetMaterials(
     createSoffitPaint(),
     scan('stucco', 0.45),
     groundTextures(),
-    image('sunflowers'),
+    image('skies'),
     loader.loadAsync(acropoleURL),
     image('Marble006'),
     image('Marble006-roughness', false),
