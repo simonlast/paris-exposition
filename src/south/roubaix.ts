@@ -4,7 +4,8 @@
 // repeats the south one. The lantern's skylight is read from the air only.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { bush, lawn } from '../gardens.ts'
+import { lawn } from '../gardens.ts'
+import { privets } from './privets.ts'
 import { fuse, painted, sheet, slab } from '../southKit.ts'
 import { words } from './gardenPavilions.ts'
 import { courses, lift, lifted } from './lifts.ts'
@@ -436,15 +437,18 @@ function porch(shut: boolean) {
   return fuse(...parts)
 }
 
-// Shrubs on two scraps of lawn beside the east door (A46211S).
+// Shrubs on two scraps of lawn beside the east door (A46211S, A45557S), and the
+// rough blocks of stone which edge the southern one.
 function shrubs() {
   for (const [z, long] of [
-    [355.9, 2.5],
-    [349.6, 3.1],
+    [R.z + 3.2, 2.6],
+    [R.z - 3.1, 3.2],
   ]) {
-    lawn(32.95, z, 1.9, long + 0.9)
-    for (let i = 0; i < 3; i++) bush(32.75, z + (i - 1) * 0.36 * long, 0.62, 1.05 + 0.1 * (i % 2))
+    lawn(32.95, z, 1.9, long + 1.4)
+    privets(32.45, z - long / 2, z + long / 2, 1.4)
   }
+  for (const [i, w] of [0.95, 0.8, 0.7].entries())
+    box(31.75 + i * 0.86, 0, R.z + 6.9 - 0.32 * i, w, 0.2 + 0.03 * (i % 2), 0.34, 0xb3aa99, 14 + 5 * i)
 }
 
 export function roubaix() {

@@ -40,9 +40,8 @@ export const outline: readonly Point[] = [
   [178, -253],
   [287, -210],
   [336, -191],
-  // Out to where A47212S was taken, before the ring of piers
-  [404, -191],
-  [404, -128],
+  [402, -191],
+  [402, -128],
   [355, -118],
   // Across the river, and the quay below the Pavillon du Vitrail
   [186, 36],

@@ -22,6 +22,8 @@
 14. **Large mannequins** (`max.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the face is painted on a fitted oval. Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
 15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
 
+16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
+
 Faces and shoes still give a mannequin away within 2 m.
 
 ## Test pieces

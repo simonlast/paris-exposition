@@ -42,18 +42,41 @@ bool onBank(vec2 p){
 }
 `
 
-function finish(
-  maps: GroundTextures,
-  side: T.Side,
-  key: string,
-  tile: number,
-  place: string,
-  extra: Record<string, T.IUniform> = {},
-) {
-  const mat = new T.MeshStandardMaterial({ roughness: 0.9, side })
-  mat.customProgramCacheKey = () => 'loose-' + key
+const stonePlace = `
+      float grade=fract(seat.w*31.);
+      float metres=mix(.0026,.0085,grade*grade*grade);
+      // Swept clear by wheels. A few stones carry onto the road edge.
+      float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
+        zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
+      // Footways are swept.
+      keep*=1.-.9*footway(at,zone.x,.5);
+      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
+      float tone=.2+.42*fract(seat.w*57.);
+      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
+const leafPlace = `
+      float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
+      // Leaves lodge in the gutter and against walls.
+      float lodged=max(1.-smoothstep(.02,.35,abs(zone.x+.16)),1.-smoothstep(.2,.9,zone.z));
+      float keep=cover*(.34+.66*lodged);
+      keep*=.35+.65*smoothstep(.35,.7,textureLod(wearMap,at*.09,0.).b);
+      float metres=mix(.02,.044,fract(seat.w*31.));
+      if(pick<keep && (zone.x<0.||zone.x>.05)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
+      if(dry>.8) looseColour=vec3(.105,.14,.045);`
+
+// Stones and leaves share one program, so both show their backs. Stones are
+// closed and hide them.
+function finish(maps: GroundTextures, litter: T.Texture, leaves: boolean) {
+  const mat = new T.MeshStandardMaterial({ roughness: 0.9, side: T.DoubleSide })
+  mat.name = leaves ? 'loose-leaves' : 'loose-gravel'
+  mat.customProgramCacheKey = () => 'loose'
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, extra, {
+    Object.assign(s.uniforms, {
+      leaves: { value: leaves },
+      // Metres a side.
+      tile: { value: leaves ? 30 : 13 },
+      litterMap: { value: litter },
       wearMap: { value: maps.wearMap },
       zoneMap: { value: maps.zoneMap },
       groundColour: { value: maps.groundColour },
@@ -61,25 +84,27 @@ function finish(
     })
     s.vertexShader =
       common +
-      Object.keys(extra)
-        .map((name) => `uniform sampler2D ${name};\n`)
-        .join('') +
+      'uniform bool leaves; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
           `
-        vec2 home=seat.xy*${tile.toFixed(1)};
-        vec2 at=cameraPosition.xz+mod(home-cameraPosition.xz+${(tile / 2).toFixed(1)},${tile.toFixed(1)})-${(tile / 2).toFixed(1)};
+        vec2 home=seat.xy*tile;
+        vec2 at=cameraPosition.xz+mod(home-cameraPosition.xz+tile*.5,tile)-tile*.5;
         // Vary the choice between repeats of the tile.
-        vec2 repeat=floor((at-home)/${tile.toFixed(1)}+.5);
+        vec2 repeat=floor((at-home)/tile+.5);
         float pick=fract(seat.z+hash1(dot(repeat,vec2(12.99,78.23))));
-        float away=distance(at,cameraPosition.xz)/${(tile / 2).toFixed(1)};
+        float away=distance(at,cameraPosition.xz)/(tile*.5);
         vec3 zone=zoneAt(at);
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
         looseColour=vec3(0.);
-        ${place}
+        if(leaves){
+${leafPlace}
+        } else {
+${stonePlace}
+        }
         size*=1.-smoothstep(.72,.98,away);
         if(!onBank(at)||zone.z<.12) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
@@ -195,52 +220,8 @@ function litterMap(trees: Tree[]) {
 }
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
-  add(
-    scene,
-    'Loose gravel',
-    scatter(pebble(), 7000, 19250428),
-    finish(
-      maps,
-      T.FrontSide,
-      'gravel',
-      13,
-      `
-      float grade=fract(seat.w*31.);
-      float metres=mix(.0026,.0085,grade*grade*grade);
-      // Swept clear by wheels. A few stones carry onto the road edge.
-      float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
-        zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
-      // Footways are swept.
-      keep*=1.-.9*footway(at,zone.x,.5);
-      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
-      float tone=.2+.42*fract(seat.w*57.);
-      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`,
-    ),
-    layer,
-  )
+  const litter = litterMap(trees)
+  add(scene, 'Loose gravel', scatter(pebble(), 7000, 19250428), finish(maps, litter, false), layer)
   if (!trees.length) return
-  add(
-    scene,
-    'Leaf litter',
-    scatter(leaf(), 3600, 19250704),
-    finish(
-      maps,
-      T.DoubleSide,
-      'leaves',
-      30,
-      `
-      float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
-      // Leaves lodge in the gutter and against walls.
-      float lodged=max(1.-smoothstep(.02,.35,abs(zone.x+.16)),1.-smoothstep(.2,.9,zone.z));
-      float keep=cover*(.34+.66*lodged);
-      keep*=.35+.65*smoothstep(.35,.7,textureLod(wearMap,at*.09,0.).b);
-      float metres=mix(.02,.044,fract(seat.w*31.));
-      if(pick<keep && (zone.x<0.||zone.x>.05)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
-      float dry=fract(seat.w*57.);
-      looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
-      if(dry>.8) looseColour=vec3(.105,.14,.045);`,
-      { litterMap: { value: litterMap(trees) } },
-    ),
-    layer,
-  )
+  add(scene, 'Leaf litter', scatter(leaf(), 3600, 19250704), finish(maps, litter, true), layer)
 }

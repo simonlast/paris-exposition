@@ -23,6 +23,7 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
+import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { gatesHit } from './gates/plan.ts'
@@ -153,16 +154,18 @@ export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 export const forecourt = {
   // On the island, then either side of the gate (A47920, A46138S).
   masts: [
-    // Two tall street lamps on round islands in the drive: A45523S, A45525, the
-    // detailed plan, the air view of May 1925 and 696.
-    { x: -15.04, z: -137.08, h: 9.37, r: 1.75, banded: false },
-    { x: 13.6, z: -138.3, h: 9.37, r: 1.75, banded: false },
+    // Tall street lamps. A45523S, A45525 and 696 sight the first from three
+    // sides, on the paved island, and the last two the one by the west kerb.
+    // The eastern one is on the detailed plan only.
+    { x: -9.6, z: -138.8, h: 7.8, r: 0.5, banded: false },
+    { x: -21.4, z: -116.4, h: 7.8, r: 0.5, banded: false },
+    { x: 13.6, z: -138.3, h: 7.8, r: 1.75, banded: false },
     { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    // A46138S, by its foot on the pavement.
-    { x: -9.6, z: -202.9, r: 0.4 },
+    // Its foot on the pavement in A46137S and 696, which agree to 2 m.
+    { x: -7, z: -205, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -177,8 +180,8 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -13.05, z: -199.5, r: 0.7 },
-  { x: -13.6, z: -203.6, r: 0.85 },
+  { x: -10, z: -201.8, r: 0.7 },
+  { x: -11.5, z: -204.3, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
@@ -405,10 +408,12 @@ export function groundHeight(x: number, z: number) {
     if (u > 0 && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
-  if (x > -28.5 && x < -22 && z > -131.5 && z < -121.5) {
+  if (x > -40 && x < -22 && z > -136.5 && z < -116.5) {
     const { foot, tread, rise, count, half, spread } = italySteps
     const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
     const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin)
+    // The entrance hall lies level with the top step.
+    if (u < italySteps.front) return u > italySteps.front - 14 && side < 8.4 ? rise * count : 0
     // Ramp through the centres of the five steps, which also turn the corners.
     return (
       rise *
@@ -496,6 +501,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   if (p.ref === '83') {
     const u = (x - p.x) * c + (z - p.z) * s
     const { front } = italySteps
+    if (hallOpen((x - p.x) * s - (z - p.z) * c, u - front, pad)) return false
     // Hall, wing, porch, column pedestals and the low platform by the steps.
     const on = (from: number, to: number, half: number) =>
       u > from - pad && u < to + pad && dz < half + pad
@@ -588,12 +594,20 @@ export const airspace = { west: -1000, east: extent.east, north: -424, south: 10
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
   (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
+// Two loose hedges along the walk before the French gallery. Middle, width and
+// the two ends, measured in A45594S.
+export const galleryHedges = [
+  { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
+  { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
+] as const
 // Ground with nothing standing on it, in the fair or beyond.
 export function clearGround(x: number, z: number) {
+  for (const h of galleryHedges)
+    if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && x > -20 && x < 44)
+  if (z < -105 && x > -23 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||

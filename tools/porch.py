@@ -21,7 +21,6 @@ from scipy.spatial import cKDTree
 
 from paintings import guided, root, soft
 
-folder = Path(sys.argv[1])
 fine = 320  # pixels per metre
 wide, high = int(4.4 * fine), int(2.8 * fine)
 wall_z, centre, porch, top = 308.2, -24.756, 7.18, 3.7
@@ -156,12 +155,12 @@ def joined(a, b, near, far):
     return np.clip(out + a * w + b * (1 - w), 0, 1)
 
 
-def filled(a, hole):
+def filled(a, hole, levels=(16, 8, 4, 2)):
     """Fill the hole with patches of the paint around it, coarse to fine
     (Wexler, Shechtman and Irani, 2007)."""
     size, half = 9, 4
     guess = None
-    for level in (16, 8, 4, 2):
+    for level in levels:
         shape = a.shape[1] // level, a.shape[0] // level
         small = cv2.resize(a, shape, interpolation=cv2.INTER_AREA)
         gone = cv2.resize(np.float32(hole), shape, interpolation=cv2.INTER_AREA) > 0.01
@@ -228,6 +227,7 @@ def graded(a, known):
 
 
 if __name__ == '__main__':
+    folder = Path(sys.argv[1])
     plates = {n: cv2.imread(str(folder / (n + '.jpg'))) for n in ('A45579S', 'A45580S', 'A45494')}
     to_second = same_tripod(plates['A45579S'], plates['A45580S'])
     for name, spec in panels.items():

@@ -913,19 +913,20 @@ function doorway(f: Mason) {
       f.tube(ribbon, 0.022, 4)
     }
   }
-  leaves(f, half, sill, transom, back)
   grille(f, half, transom, head, back)
 }
-function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
+// The leaves are cast apart from the front, so that they can swing.
+export function leaf(f: Mason, s: number) {
+  const { half, sill, transom: top, back: z } = door
   const kick = 0.42,
     height = (top - sill - kick) / 4
-  f.use('shade', 0x1a120c)
-  f.quad([-half, sill, z - 0.1], [half, sill, z - 0.1], [half, top, z - 0.1], [-half, top, z - 0.1])
-  for (const s of both) {
+  {
     const c = (s * half) / 2,
       w = half - 0.02
     f.use('walnut', 0x73502f)
     f.box(c, sill, z - 0.05, w, top - sill, 0.08, 0.008)
+    f.use('olive', 0x9a7340)
+    f.box(c, sill + 0.02, z - 0.1, w - 0.03, top - sill - 0.04, 0.02, 0.006)
     f.use('bronze', 0x53625a)
     f.box(c, sill, z - 0.008, w - 0.04, kick - 0.03, 0.022, 0.004)
     f.use('gilt', 0xffffff)
