@@ -4,102 +4,6 @@
 
 [All views](../climb.md)
 
-## A45678S
-
-**Poland · Court and Kuna’s Rhythm** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45678S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45678S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45678S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45678S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45678S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 47 | 48 | 39 | 38 | 52 | 52 | 52 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The statue is a rough dummy. The photograph shows a carved nude with a bowed face, headband, fingers and smooth looping drapery; the scene has a blank egg head, stumps for hands and jagged diagonal ridges broken into blocks.
-2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
-3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
-
-**release 12, round 1: 3.5 of 4 off**
-
-layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · beauty 3
-
-1. The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
-2. The relief over the door is another picture. The photograph has one joined carved mass with rounded shoulders and curling volutes that fills its sunk panel. The scene has loose diamond studs and two bent pipes on a flat yellow board.
-3. The crown: four tiers that run together as one rippling white skin, with nine wide gold hollows in rows of two, three and four, a wavy foot and a gold V through the cornice. The scene has five tiers of separate cards, ten small gold triangles and added spikes.
-4. The ground is loose pale gravel, stone by stone. The scene has a smooth grey sheet like poured concrete.
-5. The pedestal: dark polished marble with pale patches and one jagged white vein. The scene has flat purple-brown blocks, and the white slab hangs over the cut corners.
-6. The doorway: deep shade, a patterned floor up to the sill, a thick brown mat and jointed brass hinges. The scene looks into a bright passage with a bare floor and has no mat.
-7. The side gallery: a deep shaded bay with a tall dark panel of vases and curling plants in fine lines. The scene has a pale empty wall there, and stick drawings on the next panel.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Statue | fail | fail | A blank egg for a head and hands without fingers. |
-| Stone plinth and gravel | fail | fail | Flat brown blocks on a sheet with no pebbles. |
-| Scalloped crown and glass tower | fail | fail | Five tiers of separate cards with spikes instead of one rippling skin in four tiers. |
-| Lattice relief over the door | fail | fail | Studs and bent pipes on a yellow board. |
-| Doorway | fail | fail | A bright bare passage where the photograph has deep shade and a patterned floor. |
-| Side gallery and shrubs | fail | fail | The panel of vases and plants is missing from the end bay. |
-| From 2.5 m: statue | fail |  | A mannequin with stump arms in a corkscrew of lumpy ridges. |
-| From 2.5 m: plinth and ground | fail |  | Half the picture is a blurred grey sheet without one pebble. |
-| From 4 m: relief | fail |  | A dotted sawtooth runs down the shaded edges of the door frame. |
-
-**release 14, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 3 · art 3.5 · materials 3 · planting 1.5 · light 2.5 · beauty 3
-
-1. The statue is still a faceless mannequin with stumps for hands and a ribbed skirt. The plate has a nude to the thighs with a bowed face, headband, spread fingers, a few deep swags and feet.
-2. The plinth is an open shell: the slab floats over it, and its veins are pixelated hoops.
-3. Saw-toothed strips of light leak down the pier and the corner of the gallery in the walking views.
-4. The crown has five even tiers with near-black bands under each lip; the plate has four broader flowing ones, pale and continuous, with small gilt pockets.
-5. The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.
-6. The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts.
-
-**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 2 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 3
-
-1. The statue in the middle is a faceless mannequin with a corrugated skirt. The plate has a nude with bowed head, headband, open hands, one falling cloth and visible feet. Nothing else matters as much here.
-2. The pedestal is a hollow shell: daylight shows under the white slab, and its marble is blurred camouflage.
-3. The crown over the door is five rows of banded tiles with black lids; the plate has a smooth white scalloped crown of four tiers with small gold pockets.
-4. The eagle is a flat cut-out with equal studs and a hooked beak; the plate has low overlapping lozenges and long feather bands.
-5. New with this light: a hard seam from warm to blue-grey runs across the side gallery's beam and its floor.
-6. The end wall of the side gallery is blank; the plate has a dark panel full of scrolling plants.
-7. The door shows a bright passage; the plate a dark opening, a mat and one low step.
-
-**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
-
-1. Statue: faceless mannequin with a ribbed skirt and blocky mesh faults; the plate has a nude with a bowed head and one falling cloth
-2. Dark panel with engraved plants by the gallery is missing
-3. Eagle relief has torn, stepped edges and lost its feathers
-4. Crown shading is sooty with jagged gold edges
-5. Plinth marble is pixelated blotches
-
-**release 26, round 1 blind judge: 3.5 of 4 off, new version dropped**
-
-layout 3 · shape 2.5 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
-
-1. The subject is missing: Henryk Kuna's marble woman. Only the dark block stands there, since release 25 took the stand-in away; the new statue waits on the statues branch
-2. The side gallery has a blank wall where the photograph has a dark panel with pale scrolling plants
-3. The marble of the block is pixelated with ruler-sharp edges and the pale slab on top is missing
-4. The gilt pockets of the crown are saw-toothed, with dark slits under it; the scales are smooth
-5. The eagle has stepped edges, a thick beak and strong gold; the photograph has crisp shallow carving
-6. The doorway shows coloured panels and a chair; the photograph's is near black, over one low sill and a flat slab
-
-**release 27, round 1 blind judge: 3.5 of 4 off, new version dropped**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
-
-1. The block is still empty: Kuna's new marble stands where the pavilion was before it moved, about 15 m away. She belongs at x 203.187, z -113.268, 0.85 m up, at 0.945 of her size
-2. The side gallery has a blank wall where the photograph has a dark panel with engraved plants
-3. The marble of the block is pixelated with razor edges
-4. The gilt pockets of the crown are saw-toothed with dark slits under it
-5. The eagle has jagged outlines and soft swellings instead of crisp shallow carving
-6. The doorway shows a bright mural and chair; the photograph's is near black, above one low step and a flat slab
-
-**Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
-
 ## A45403
 
 **Monaco · North front** · matters 4 of 5
@@ -528,6 +432,113 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 1. Fountain statue at left: the photograph shows a carved woman with a face, thick curly hair, modelled belly and legs, on a rough rock base. The scene has a smooth, faceless, waxy figure with holes between arms and head and a plain post behind her.
 2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
 3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
+
+## A45678S
+
+**Poland · Court and Kuna’s Rhythm** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45678S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45678S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45678S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45678S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45678S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 47 | 48 | 39 | 38 | 52 | 52 | 52 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The statue is a rough dummy. The photograph shows a carved nude with a bowed face, headband, fingers and smooth looping drapery; the scene has a blank egg head, stumps for hands and jagged diagonal ridges broken into blocks.
+2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
+3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · beauty 3
+
+1. The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
+2. The relief over the door is another picture. The photograph has one joined carved mass with rounded shoulders and curling volutes that fills its sunk panel. The scene has loose diamond studs and two bent pipes on a flat yellow board.
+3. The crown: four tiers that run together as one rippling white skin, with nine wide gold hollows in rows of two, three and four, a wavy foot and a gold V through the cornice. The scene has five tiers of separate cards, ten small gold triangles and added spikes.
+4. The ground is loose pale gravel, stone by stone. The scene has a smooth grey sheet like poured concrete.
+5. The pedestal: dark polished marble with pale patches and one jagged white vein. The scene has flat purple-brown blocks, and the white slab hangs over the cut corners.
+6. The doorway: deep shade, a patterned floor up to the sill, a thick brown mat and jointed brass hinges. The scene looks into a bright passage with a bare floor and has no mat.
+7. The side gallery: a deep shaded bay with a tall dark panel of vases and curling plants in fine lines. The scene has a pale empty wall there, and stick drawings on the next panel.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue | fail | fail | A blank egg for a head and hands without fingers. |
+| Stone plinth and gravel | fail | fail | Flat brown blocks on a sheet with no pebbles. |
+| Scalloped crown and glass tower | fail | fail | Five tiers of separate cards with spikes instead of one rippling skin in four tiers. |
+| Lattice relief over the door | fail | fail | Studs and bent pipes on a yellow board. |
+| Doorway | fail | fail | A bright bare passage where the photograph has deep shade and a patterned floor. |
+| Side gallery and shrubs | fail | fail | The panel of vases and plants is missing from the end bay. |
+| From 2.5 m: statue | fail |  | A mannequin with stump arms in a corkscrew of lumpy ridges. |
+| From 2.5 m: plinth and ground | fail |  | Half the picture is a blurred grey sheet without one pebble. |
+| From 4 m: relief | fail |  | A dotted sawtooth runs down the shaded edges of the door frame. |
+
+**release 14, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3.5 · materials 3 · planting 1.5 · light 2.5 · beauty 3
+
+1. The statue is still a faceless mannequin with stumps for hands and a ribbed skirt. The plate has a nude to the thighs with a bowed face, headband, spread fingers, a few deep swags and feet.
+2. The plinth is an open shell: the slab floats over it, and its veins are pixelated hoops.
+3. Saw-toothed strips of light leak down the pier and the corner of the gallery in the walking views.
+4. The crown has five even tiers with near-black bands under each lip; the plate has four broader flowing ones, pale and continuous, with small gilt pockets.
+5. The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.
+6. The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts.
+
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The statue in the middle is a faceless mannequin with a corrugated skirt. The plate has a nude with bowed head, headband, open hands, one falling cloth and visible feet. Nothing else matters as much here.
+2. The pedestal is a hollow shell: daylight shows under the white slab, and its marble is blurred camouflage.
+3. The crown over the door is five rows of banded tiles with black lids; the plate has a smooth white scalloped crown of four tiers with small gold pockets.
+4. The eagle is a flat cut-out with equal studs and a hooked beak; the plate has low overlapping lozenges and long feather bands.
+5. New with this light: a hard seam from warm to blue-grey runs across the side gallery's beam and its floor.
+6. The end wall of the side gallery is blank; the plate has a dark panel full of scrolling plants.
+7. The door shows a bright passage; the plate a dark opening, a mat and one low step.
+
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
+
+1. Statue: faceless mannequin with a ribbed skirt and blocky mesh faults; the plate has a nude with a bowed head and one falling cloth
+2. Dark panel with engraved plants by the gallery is missing
+3. Eagle relief has torn, stepped edges and lost its feathers
+4. Crown shading is sooty with jagged gold edges
+5. Plinth marble is pixelated blotches
+
+**release 26, round 1 blind judge: 3.5 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
+
+1. The subject is missing: Henryk Kuna's marble woman. Only the dark block stands there, since release 25 took the stand-in away; the new statue waits on the statues branch
+2. The side gallery has a blank wall where the photograph has a dark panel with pale scrolling plants
+3. The marble of the block is pixelated with ruler-sharp edges and the pale slab on top is missing
+4. The gilt pockets of the crown are saw-toothed, with dark slits under it; the scales are smooth
+5. The eagle has stepped edges, a thick beak and strong gold; the photograph has crisp shallow carving
+6. The doorway shows coloured panels and a chair; the photograph's is near black, over one low sill and a flat slab
+
+**release 27, round 1 blind judge: 3.5 of 4 off, new version dropped**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
+
+1. The block is still empty: Kuna's new marble stands where the pavilion was before it moved, about 15 m away. She belongs at x 203.187, z -113.268, 0.85 m up, at 0.945 of her size
+2. The side gallery has a blank wall where the photograph has a dark panel with engraved plants
+3. The marble of the block is pixelated with razor edges
+4. The gilt pockets of the crown are saw-toothed with dark slits under it
+5. The eagle has jagged outlines and soft swellings instead of crisp shallow carving
+6. The doorway shows a bright mural and chair; the photograph's is near black, above one low step and a flat slab
+
+**marble back on her block (for release 28), round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The side gallery has a blank wall where the photograph has a dark panel with stylised plants
+2. The eagle has stair-stepped edges, sausage-like scrolls and blurred facets; the photograph has crisp shallow carving
+3. The marble of the block is pixelated and the gravel flat noise
+4. The doorway shows a bright room with a panel and a chair; the photograph's is near black, with one low step and a paving slab before it
+5. The gilt pockets of the crown are saw-toothed with black slits along its base
+6. The marble woman is a little waxy, with a hard double ridge between the thighs and soft fingers
+
+**Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45540S
 

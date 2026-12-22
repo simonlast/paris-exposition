@@ -9679,6 +9679,30 @@
      "The doorway shows a bright mural and chair; the photograph's is near black, above one low step and a flat slab"
     ],
     "holds": "The court is calm and sunlit, with full trees and clean plaster"
+   },
+   {
+    "release": "marble back on her block (for release 28)",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The side gallery has a blank wall where the photograph has a dark panel with stylised plants",
+     "The eagle has stair-stepped edges, sausage-like scrolls and blurred facets; the photograph has crisp shallow carving",
+     "The marble of the block is pixelated and the gravel flat noise",
+     "The doorway shows a bright room with a panel and a chair; the photograph's is near black, with one low step and a paving slab before it",
+     "The gilt pockets of the crown are saw-toothed with black slits along its base",
+     "The marble woman is a little waxy, with a hard double ridge between the thighs and soft fingers"
+    ],
+    "holds": "The marble woman is recognisably Kuna's: tilted head, headband, both raised hands, the swag and the zigzag fold, in modelled light before a rich green tree"
    }
   ],
   "pictures": [
