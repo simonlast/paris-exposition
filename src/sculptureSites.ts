@@ -65,6 +65,24 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // White stone, little weathered, of the nude on the lawn (A45499S).
+  white: {
+    colour: 0xeae4d6,
+    bloom: 0xf1ece0,
+    hollow: 0xb5a990,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.35,
+  },
+  // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
+  olive: {
+    colour: 0x524c3f,
+    bloom: 0x8b8e80,
+    hollow: 0x1a1812,
+    roughness: 0.42,
+    metalness: 0.62,
+    weather: 0.9,
+  },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
     colour: 0x453a30,
@@ -154,7 +172,21 @@ const SIDE: [string, number, number, number?][] = [
   ['mother', 9.6, -0.7, 0.42],
   ['labourer', 12.1, -0.7, 0.42],
 ]
+// Where the stone nude stands, from three plates solved together: A45499S, A45572S
+// and A45532S. Her block is 0.84 by 0.92 m.
+export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
+// Where the woman with the sword stands, solved from A45568S and A45590 together.
+export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
+  {
+    // On tiptoe on a half ball. Sculptor not known.
+    name: 'Place Clichy · Woman with a sword',
+    cast: 'clichy-sword',
+    stuff: 'olive',
+    ...swordBearer,
+    facing: 89.5,
+    reach: 45,
+  },
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
@@ -174,6 +206,17 @@ export const sites: Site[] = [
     y: salon.group.h,
     z: moved.z + salon.group.z + salon.group.d / 2,
     facing: 180,
+  },
+  {
+    // A woman before a slab hung with leaves. Sculptor not known.
+    name: 'La Maîtrise · Stone nude on the lawn',
+    cast: 'lawn-nude',
+    stuff: 'white',
+    x: lawnNude.x,
+    y: lawnNude.block,
+    z: lawnNude.z,
+    facing: 90,
+    reach: 45,
   },
   ...gatePanels(),
   ...hallCasts(),
