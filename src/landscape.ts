@@ -28,7 +28,9 @@ import { coursTrees } from './coursTrees.ts'
 import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
+import { palaisClearing, palaisGarden, palaisTrees } from './palaisGarden.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
+import { plaza } from './plaza.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
@@ -368,7 +370,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
         slab(-landWest, southTurn, depth, garden.z - cut)
-        slab(-landWest, southTurn, garden.z + cut, 1202)
+        // Behind the fair the streets of the city take over. The bank must end before
+        // the moat of the Invalides (backdrop/invalidesCourt.ts), which is dug into it.
+        slab(-landWest, southTurn, garden.z + cut, 542.8)
         slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
         slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
         const { half } = court,
@@ -657,6 +661,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  palaisGarden()
+  plaza()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
   avenueBeds({ west: -11.26, east: 9.56 })
@@ -700,6 +706,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
+    ...palaisTrees(),
     ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
@@ -718,7 +725,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.push(...ledgeTrees)
-  trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
+  trees.push(
+    ...parkTrees().filter(
+      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !near(trees, t),
+    ),
+  )
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.

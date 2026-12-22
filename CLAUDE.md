@@ -6,6 +6,12 @@ A walkable reconstruction of the 1925 Paris exposition in Three.js. The goal is 
 >
 > Simon, 22 December 2026
 
+**Don't make things up** (Simon, 22 December 2026):
+
+1. Where there is evidence, build it as faithfully as you can.
+2. Where there is none and it can be left out without breaking the illusion, leave it out. Close the door. Leave out the painting.
+3. Where leaving it out would break the illusion, continue what is known in the plainest way, such as the pattern of the front on a back nobody photographed. Add no new features, ornament or art, and record it as inferred.
+
 Read these before you start. They are short.
 
 1. [How we work](docs/README.md): the steps for every piece of work, who owns what, and what Simon keeps noticing.

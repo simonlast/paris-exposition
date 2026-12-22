@@ -71,6 +71,15 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45677](https://c
 
 Simon has not seen version 2 of the chestnuts yet.
 
+## Lush planting against a wall
+
+Made for the Maison d'Alsace (A48013), after Simon wrote that "the real photo foliage looks way more lively and lush".
+
+- `woodbineWall` in `src/flowerBeds.ts` grows Virginia creeper in strands that taper upward and spread at the foot. Its leaves hang tip down in five leaflets close to the wall. That overlap, like slates, is what makes it read as real.
+- `clippedBlock` is a hedge plant cut square. `heap('bigleaf', …)`, two or three domes run together, is a loose shrub. `heap('bankleaf', …)` is a bank of large hanging leaves. `shaggyRim` is uncut grass along a lawn's edge.
+- Check the sun of the photograph first. The same planting looked dull at the wrong hour and alive at the right one.
+- Drooping, broad leaves read as lush. Stiff, upright, narrow ones read as cuttings stuck in soil.
+
 ## Tried and dropped
 
 | Tried | Why it was dropped |

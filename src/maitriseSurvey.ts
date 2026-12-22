@@ -21,5 +21,5 @@ export const survey: (Match & { scope: string })[] = [
 // Optional oblique checks. Not additional catalogue records.
 export const validation = [
   { id: 'A45532S', ...at(56.113, 2.51, 194.197, 224.032, -0.544, 32.383, 0.134) },
-  { id: 'A47095', ...at(32.929, 1.117, 257.073, 17.983, 2.441, 39.771, 0.1389) },
+  { id: 'A47095', ...at(31.117, 1.524, 259.693, 20.179, 1.34, 35.41, 0.149) },
 ]

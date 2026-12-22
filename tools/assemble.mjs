@@ -6,7 +6,9 @@ import * as T from 'three'
 import { displays } from './storefront/stock.mjs'
 
 // Files it reads besides code, for whoever keeps the result.
-export const reads = ['gilding', 'architecture', 'gantDisplay', 'trees'].map((name) => `src/${name}.bin`)
+export const reads = ['gilding', 'architecture', 'gantDisplay', 'south/laliqueCeiling', 'trees'].map(
+  (name) => `src/${name}.bin`,
+)
 const read = async (name) => {
   const data = await readFile(new URL(`../src/${name}.bin`, import.meta.url))
   // Zipped files begin so.
@@ -28,6 +30,8 @@ export async function assemble(mod) {
   const { decodeDisplay, displayKey } = await mod('gantDisplay')
   for (const [side, shape] of decodeDisplay(await read('gantDisplay')))
     reliefTemplate(displayKey(side), shape)
+  const { carveCeiling } = await mod('south/laliqueCeiling')
+  carveCeiling(await read('south/laliqueCeiling'))
   const { readTrees } = await mod('treeMesh')
   const { district } = await mod('district')
   // Drawing the beds empties the list of plants, so keep a copy for the checks.

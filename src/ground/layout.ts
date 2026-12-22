@@ -43,8 +43,28 @@ function polygon(x: number, z: number, ring: [number, number][]) {
 // which fit the survey of today to about a metre (docs/places/positions.md).
 // The avenue between the wings of the gate, its funnel, and the kerbs that
 // cross the mouth of the drive (CNAM-II-10).
+// Behind the gate the road opens into a bay before each palace and passes the
+// street along the north side of the Petit Palais (A-144_0025, see plaza.ts).
+const bay: [number, number][] = [
+  [10.5, -245.7],
+  [12, -249.2],
+  [14.6, -251.2],
+  [17.7, -252.3],
+  [17.7, -286.2],
+  [14.6, -287.4],
+  [12, -289.4],
+  [10.5, -292.7],
+]
 const forecourt: [number, number][] = [
-  [-9.8, -240],
+  [10.5, -334.2],
+  [12.4, -336.4],
+  [48, -336.9],
+  [48, -341],
+  [12.6, -340.6],
+  [10.5, -343],
+  [10.5, -420],
+  [-9.8, -420],
+  ...bay.map(([x, z]): [number, number] => [0.7 - x, z]).reverse(),
   [-9.7, -170.5],
   [-8.6, -168],
   [-5.3, -164.5],
@@ -57,8 +77,8 @@ const forecourt: [number, number][] = [
   [6.1, -163.6],
   [9.4, -167.4],
   [10.2, -170],
-  [10.6, -200],
-  [10.6, -240],
+  [10.5, -200],
+  ...bay,
 ]
 // The drive of the Cours-la-Reine, from the avenue Victor-Emmanuel III to the
 // paved court before the pay desks of the Porte de la Concorde.
@@ -222,23 +242,41 @@ const victorAvenue: [number, number][] = [
   [-243.6, -26],
 ]
 
-const sevresIsland: [number, number][] = [
-  [-19.5, 252.4],
-  [17.9, 252.4],
-  [26.6, 256.4],
-  [30.4, 261.5],
-  [31.2, 267.2],
-  [30.4, 272.5],
-  [27, 276.5],
-  [17.2, 281],
-  [-18.8, 281],
-  [-24.5, 278.8],
-  [-29.5, 275],
-  [-32.4, 267.2],
-  [-30.4, 259.4],
-  [-27.8, 256.6],
-]
-
+// The pavement round the Sèvres garden and its halls, one smooth oval, traced
+// from the air photograph of 24 May 1925. There the ends of the north edge lie
+// 1.6 m south of our urns' line, so they are eased onto it. That puts the
+// north-west within a metre of A47976.
+const sevresIsland = eased([
+  [-19, 252.4],
+  [16.5, 252.4],
+  [19.8, 253.8],
+  [23.2, 255],
+  [26.3, 256.6],
+  [28.9, 259.4],
+  [30.4, 262],
+  [31.2, 265],
+  [31.3, 267.6],
+  [30.9, 270.2],
+  [29.7, 272.8],
+  [27.8, 275.2],
+  [24.8, 277.3],
+  [20.9, 279.1],
+  [17, 280.8],
+  [14, 281],
+  [-17, 281],
+  [-20.2, 280.5],
+  [-22.3, 279.6],
+  [-25.4, 278.8],
+  [-29.3, 276.9],
+  [-31.9, 274.1],
+  [-33.2, 270.6],
+  [-33.9, 267.1],
+  [-33.7, 264.2],
+  [-32.6, 260.9],
+  [-30.2, 257.8],
+  [-26.6, 255.6],
+  [-23.2, 254.4],
+])
 // The carriageway round the Sèvres garden, traced from the air photograph of
 // 24 May 1925. A46334S alone gives the same line in the south-west to 0.2 m.
 // South of z 300 the photograph lies 1.1 m west of our avenue and basin, so the
@@ -521,7 +559,13 @@ export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as 
 
 // Trodden sand between the houses of the French village, beyond the west edge of the chart
 // (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
-export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
+export const villageCourt = {
+  x: -389.9,
+  z: -63.4,
+  bearing: -5.54,
+  from: [-62, -13],
+  to: [68, 27],
+} as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
@@ -532,7 +576,7 @@ export function vergeHeight(d: number) {
 }
 
 // South of the river it ends at x 128, and the last column runs on (tools/groundZones.mjs).
-export const chart = { x: -288, z: -224, width: 1232, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -352, width: 1232, height: 1792, cell: 0.5, range: 8 }
 export const southEnd = 127.75
 
 // Trace the zero contour with marching squares, then join the segments.

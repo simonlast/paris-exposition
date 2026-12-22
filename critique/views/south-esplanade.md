@@ -3154,6 +3154,50 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
 
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**Next:** The cones are broader than in the plate, and the pools have no lilies yet.
+
+## A47066
+
+**Sèvres · The fountain and the east hall** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
+| Outline score |  |
+
+**Next:** Water should show between the dark leaves and the tiles; ours grow too thick.
+
+## A47087S
+
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
+| Outline score |  |
+
+**Next:** The clusters between the urn and La Maîtrise, and dustier flowers.
+
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**Next:** Water lilies in the pools, and the brown border round each cone.
+
 ## A47125S
 
 **Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
@@ -3189,6 +3233,17 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
+
+## A47976
+
+**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
+| Outline score |  |
+
+**Next:** The drawing in the oval, and what shows behind the glass of the doors.
 
 ## pc-christofle
 

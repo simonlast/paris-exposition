@@ -242,6 +242,7 @@ export function grassPlot(
 ) {
   grassGround(key, line, height, options.wild, options.fine)
   turfed(line, height, options)
+  if (options.fine) bankFoot(line, height, options.wild)
 }
 export const grassGround = (
   key: string,
@@ -344,6 +345,50 @@ export function fringe(
     }
     along -= length
   })
+  grow(wild ? 'rough' : 'sward', sod)
+}
+
+// Small tufts on the foot of a bank, which curves too tightly for whole tiles.
+// Two loose rows, uneven in size and height. Some hang over the gravel.
+function bankFoot(line: Ring, height: (x: number, z: number) => number, wild = false) {
+  const sod: Seedling[] = []
+  const next = (i: number) => line[(i + 1) % line.length]
+  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
+  const r = dice(line[0][0], line[0][1])
+  for (const [row, step] of [
+    [0.09, 0.17],
+    [0.25, 0.21],
+  ]) {
+    let along = step * r()
+    line.forEach(([ax, az], i) => {
+      const [bx, bz] = next(i)
+      const length = Math.hypot(bx - ax, bz - az)
+      for (; along < length; along += step * (0.7 + 0.6 * r())) {
+        const ux = (bx - ax) / length,
+          uz = (bz - az) / length
+        const ox = uz * turned,
+          oz = -ux * turned
+        const back = row + 0.09 * (r() - 0.5)
+        const x = ax + ux * along - ox * back,
+          z = az + uz * along - oz * back
+        const lean = 0.12 + 0.2 * r()
+        sod.push({
+          x,
+          y: height(x, z),
+          z,
+          size: 0.34 + 0.16 * r(),
+          height: 0.75 + 0.7 * r() * r(),
+          turn: 6.28 * r(),
+          tilt: new T.Vector3(
+            lean * ox + (height(x - 0.08, z) - height(x + 0.08, z)) / 0.16,
+            1,
+            lean * oz + (height(x, z - 0.08) - height(x, z + 0.08)) / 0.16,
+          ).normalize(),
+        })
+      }
+      along -= length
+    })
+  }
   grow(wild ? 'rough' : 'sward', sod)
 }
 
@@ -514,12 +559,26 @@ const up = new T.Vector3(0, 1, 0)
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
 // is cherry laurel, cut loosely. A45582.
-export function shorn(x: number, y: number, z: number, profile: [number, number][], shade = 0.3, laurel = false) {
+export function shorn(
+  x: number,
+  y: number,
+  z: number,
+  profile: [number, number][],
+  shade = 0.3,
+  laurel = false,
+) {
   const r = dice(x, z)
   const fine = laurel ? 1 : 0.5
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
-    return { a, b, h, k, slant: Math.hypot(b - a, k - h), area: Math.PI * (a + b) * Math.hypot(b - a, k - h) }
+    return {
+      a,
+      b,
+      h,
+      k,
+      slant: Math.hypot(b - a, k - h),
+      area: Math.PI * (a + b) * Math.hypot(b - a, k - h),
+    }
   })
   relief(
     'shorn ' + profile.join(),

@@ -83,6 +83,8 @@ export async function exportScene() {
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
     if (m.userData.sheer) return
+    // The outer copy of a stained window. Its light goes through the inner one.
+    if (mat.userData.glass === 'outer') return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
@@ -171,9 +173,10 @@ export async function exportScene() {
         // Two-sided greenery also passes light to its far side.
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
         // Blinds and sheer curtains do the same.
-        leaves[k] = Number(
-          !!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
-        )
+        // Leaded glass passes it in the colours of the picture.
+        leaves[k] = mat.userData.glass
+          ? 2
+          : Number(!!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2))
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++
@@ -195,7 +198,7 @@ export async function exportScene() {
     owners,
     white,
     unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
-    leaves: leaves.reduce((a, b) => a + b, 0),
+    leaves: leaves.reduce((a, b) => a + (b > 0), 0),
     sun: sun.toArray(),
   }
 }

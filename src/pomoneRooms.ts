@@ -1,9 +1,10 @@
 // The five furnished rooms round Pomone's hall, seen over their ropes.
 //
 // Salon from plate XXX of the official report, volume IV, dining room from
-// plate XXXI, both with the hall photograph. The study, boudoir and smoking
-// room are furnished from the plan, Roux-Spitz fig. 26, in the same manner:
-// their pieces stand where it draws them, and their looks are inferred.
+// plate XXXI, both with the hall photograph. That photograph also looks through
+// the doors of the boudoir and the smoking room, and only what it shows there is
+// built. No picture shows the study, so its walls stand as the plan draws them
+// (Roux-Spitz, fig. 26), without furniture, behind a drawn curtain.
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { beam, box, both, drum, finish, group, oval, relief } from './kit.ts'
@@ -24,7 +25,6 @@ const sheets = {
   leaf: [2, 1104, 510, 2044],
   silk: [516, 1104, 1020, 1608],
   painting: [1028, 904, 1560, 1476],
-  study: [1026, 1502, 2022, 2038],
 }
 // Hang a paper of w by h metres a repeat over a wall, cutting the last pieces.
 function paper(
@@ -858,24 +858,6 @@ function dining(extra: Extras) {
 }
 
 // ---------------------------------------------------------------- study
-function books(w: number, y: number, h: number, seed: number) {
-  const roll = dice(seed)
-  for (let x = -w / 2; x < w / 2 - 0.03;) {
-    const t = 0.022 + 0.03 * roll(),
-      tall = h * (0.7 + 0.24 * roll())
-    box(
-      x + t / 2,
-      y,
-      0,
-      t - 0.002,
-      tall,
-      0.15,
-      [0x6b2f26, 0x8a6a3c, 0x394a3c, 0x3a3140, 0xa3865a, 0x54301f][Math.floor(roll() * 6)],
-    )
-    x += t
-    if (roll() > 0.93) x += 0.06
-  }
-}
 function study(extra: Extras) {
   const plan: Point[] = [
     [-5.26, 3.02],
@@ -888,7 +870,6 @@ function study(extra: Extras) {
     [-5.26, -2.9],
   ]
   finish('timber', () => box(-7.5, -0.012, 0, 4.6, 0.026, 7.3, 0x4f3626))
-  extra.picture(4.6, 2.48, sheets.study, flat(-7.4, 0.022, 0.05, Math.PI / 2))
   const top = 3.02
   finish('timber', () =>
     ring(plan, (l, i) => {
@@ -915,47 +896,30 @@ function study(extra: Extras) {
       extra.light(1.14, 2.9, 0.55, x, 0.02, -0.02, 9)
       for (const s of both) hanging(x + s * 0.68, 0.02, 0.1, 0.46, 2.9, 0x4a4a34, -s)
     }
-    sofa(0, 0.55, 0, 2.2, 0.9, 0x6b5438, ebony)
   })
-  // Desk before three bookcases at the far end.
-  for (const [x, z, turn] of [
-    [-7.5, -3.55, 0],
-    [-8.85, -3.2, -32],
-    [-6.2, -3.2, 32],
-  ])
-    group(x, 0, z, turn, () => {
-      finish('timber', () => {
-        box(0, 0.1, 0.02, 1.1, 2.1, 0.04, 0x2a1d16)
-        for (const s of both) box(s * 0.55, 0.1, 0.13, 0.05, 2.14, 0.26, 0x4c3121)
-        for (const y of [0, 0.62, 1.12, 1.62, 2.14]) box(0, y ? y : 0.1, 0.13, 1.1, 0.03, 0.25, 0x4c3121)
-      })
-      group(0, 0, 0.13, 0, () => {
-        for (const [k, y] of [0.65, 1.15, 1.65].entries())
-          books(1.0, y, 0.42, 30 + k + Math.round(x * 3))
-      })
-    })
-  group(-7.5, 0.02, -1.95, 0, () => {
-    finish('timber', () => {
-      relief('pomone-desk', tableTop(2.0, 0.95, 0.24)(0.05, 0xffffff), 0, 0.72, 0, 1, 1, 1, 0x5a3b28)
-      for (const s of both) box(s * 0.66, 0, 0, 0.46, 0.72, 0.8, 0x4c3121)
-    })
-    for (const s of both) relief('pomone-carving', carving, s * 0.66, 0.1, 0.402, 0.4, 0.54, 1, 0x7a5338)
-    box(0, 0.772, 0.02, 0.62, 0.006, 0.42, 0x3e4c3a)
-    box(-0.6, 0.772, 0.02, 0.26, 0.05, 0.2, 0x6b2f26, 12)
-    drum(0.62, 0.772, -0.1, 0.05, 0.03, gilt, 20)
-    drum(0.62, 0.8, -0.1, 0.014, 0.24, gilt, 12)
-    relief('pomone-shade', shadeForm, 0.62, 1.0, -0.1, 0.9, 0.8, 0.9, 0xf0dcae)
-  })
-  tub(-7.5, -2.75, 0, 0x7a4a34, ebony, 1.02)
-  tub(-8.0, -0.9, 20, 0x7a4a34, ebony, 1.02)
-  sofa(-6.5, 2.35, -140, 0.9, 0.85, 0x7a4a34, ebony)
-  sofa(-8.2, 2.45, 160, 0.9, 0.85, 0x7a4a34, ebony)
-  drum(-7.35, 0.02, 2.2, 0.28, 0.5, 0x4c3121, 8)
-  drum(-7.35, 0.52, 2.2, 0.34, 0.03, ebony, 8)
+  // The curtain across the opening, in the cloth of the salon's windows.
+  group(-5.42, 0.02, 0.06, -90, () =>
+    relief(
+      'pomone-drawn',
+      () =>
+        sheet(150, 6, (u, v) => [
+          4.36 * (u - 0.5),
+          3.27 * v,
+          (0.05 - 0.015 * v) * Math.sin(u * 23 * Math.PI * 2 + 0.6 * Math.sin(u * 19)),
+        ], 0xffffff),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      plum,
+    ),
+  )
 }
 
 // ------------------------------------------------- boudoir and smoking room
-function nook(extra: Extras, s: number) {
+function nook(s: number) {
   // Plan drawn for the left rear corner and mirrored for the right.
   const at = (list: Point[]) => (s < 0 ? list : list.map(([x, z]): Point => [-x, z]).reverse())
   const plan = at([
@@ -970,47 +934,38 @@ function nook(extra: Extras, s: number) {
     [-4.08, -5.5],
     [-3.44, -4.78],
   ])
-  const wood = s < 0 ? 0x5e4238 : 0x3d2a1f,
-    cloth = s < 0 ? 0x7c4a4c : 0x4e3a2a
+  const wood = s < 0 ? 0x3f2e2a : 0x3d2a1f
   finish('timber', () => box(s * 5.2, -0.012, -4.95, 3.4, 0.026, 3.7, s < 0 ? 0x6b4a3a : 0x3b2a20))
-  extra.picture(1.9, 2.3, sheets.study, flat(s * 5.2, 0.022, -5.0, (s * Math.PI) / 4))
   ring(plan, (l, i) => {
-    if (s < 0) paper(extra, l, 0.7, 2.0, 'silk', 0.9, 0.9)
     finish('timber', () => {
-      box(0, 0, -0.03, l, s < 0 ? 0.7 : 2.7, 0.06, wood)
-      box(0, 0.68, 0.01, l, 0.04, 0.05, s < 0 ? gilt : 0x6b4a30)
-      box(0, 2.62, 0.02, l, 0.08, 0.06, s < 0 ? gilt : 0x6b4a30)
-      // Raised panels.
+      box(0, 0, -0.03, l, 2.7, 0.06, wood)
+      box(0, 0.68, 0.01, l, 0.04, 0.05, s < 0 ? wood : 0x6b4a30)
+      box(0, 2.62, 0.02, l, 0.08, 0.06, s < 0 ? wood : 0x6b4a30)
+      // Raised panels. Those of the smoking room are in the hall photograph.
+      if (s < 0) return
       const n = Math.max(1, Math.round(l / 0.55))
       for (let k = 0; k < n; k++) {
         const x = ((k + 0.5) / n - 0.5) * l
         box(x, 0.14, 0.004, l / n - 0.1, 0.46, 0.014, clampTone(wood, 1.25))
-        if (s > 0) box(x, 0.82, 0.004, l / n - 0.1, 1.68, 0.014, clampTone(wood, 1.25 + 0.1 * (i % 2)))
+        box(x, 0.82, 0.004, l / n - 0.1, 1.68, 0.014, clampTone(wood, 1.25 + 0.1 * (i % 2)))
       }
     })
   })
   lid('pomone-nook-lid-' + s, plan, 2.69, s < 0 ? 0xd9c4a4 : 0x5b4029)
   if (s < 0) {
-    // Day bed, a round table with its lamp, a small armchair.
-    sofa(-5.85, -5.75, -45, 1.75, 0.95, cloth, gilt)
-    tub(-5.0, -4.35, -150, cloth, gilt)
-    drum(-4.75, 0.02, -5.75, 0.05, 0.5, ebony, 12)
-    drum(-4.75, 0.52, -5.75, 0.3, 0.03, ebony, 28)
-    drum(-4.75, 0.55, -5.75, 0.02, 0.22, ivory, 12)
-    relief('pomone-shade', shadeForm, -4.75, 0.74, -5.75, 1, 1, 1, 0xf1d2b8)
+    // A plush divan runs round the far corner, with a rolled arm by the door.
+    sofa(-6.32, -5.3, -90, 1.9, 0.85, 0x6a5550, ebony)
+    sofa(-5.3, -6.25, 0, 1.7, 0.85, 0x6a5550, ebony)
   } else {
-    // A corner divan built round two sides, and low chairs at a square table.
-    sofa(5.75, -6.2, 0, 1.6, 0.8, cloth, ebony)
-    sofa(6.4, -4.95, 90, 1.6, 0.8, cloth, ebony)
-    finish('timber', () => {
-      box(5.2, 0.02, -5.0, 0.62, 0.42, 0.62, 0x2d1f18, 45)
-      box(5.2, 0.44, -5.0, 0.72, 0.03, 0.72, 0x5a3b28, 45)
-    })
-    tub(4.75, -4.45, 135, 0x6b4a34, ebony)
-    drum(5.2, 0.47, -5.0, 0.07, 0.05, gilt, 20)
-    group(6.1, 0, -6.6, -40, () => {
-      box(0, 1.5, 0, 0.08, 0.14, 0.06, bronze)
-      relief('pomone-cloche', cloche, 0, 1.6, 0.08, 1.2, 1.1, 1.2, 0xf6dcae)
+    // A dark cabinet with a reeded front carries a white globe.
+    group(5.15, 0.02, -6.42, 0, () => {
+      finish('timber', () => {
+        box(0, 0, 0, 1.3, 0.96, 0.44, 0x2a1d17)
+        box(0, 0.96, 0, 1.38, 0.035, 0.5, 0x3a2a20)
+        for (let i = 0; i < 5; i++) box(-0.36 + i * 0.045, 0.1, 0.225, 0.026, 0.78, 0.02, 0x4b3628)
+      })
+      drum(-0.32, 0.995, 0, 0.07, 0.04, bronze, 20)
+      relief('pomone-globe', () => painted(new T.SphereGeometry(0.15, 28, 18)), -0.32, 1.17, 0, 1, 1, 1, 0xf6ead0)
     })
   }
 }
@@ -1023,5 +978,5 @@ export function pomoneRooms(extra: Extras) {
   salon(extra)
   dining(extra)
   study(extra)
-  for (const s of both) nook(extra, s)
+  for (const s of both) nook(s)
 }

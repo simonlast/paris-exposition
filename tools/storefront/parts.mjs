@@ -52,7 +52,10 @@ export function stock(atlas) {
     const rows = []
     for (let j = 0; j <= ny; j++) {
       rows.push([])
-      for (let i = 0; i <= nx; i++) rows[j].push(o.v(...at(i / nx, j / ny), ...uv(i / nx, j / ny)))
+      for (let i = 0; i <= nx; i++) {
+        const [x, y, z, , , shade] = at(i / nx, j / ny)
+        rows[j].push(o.v(x, y, z, ...uv(i / nx, j / ny), shade))
+      }
     }
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) o.f(rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])

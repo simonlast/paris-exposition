@@ -82,6 +82,30 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "Pasted veins on the arches, blank putty platforms"
+      },
+      "A45678S": {
+        "light": 2.5,
+        "exposure": 2,
+        "surfaces": 3,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Walls are smooth, smeared cream without a real material"
+      },
+      "A47920": {
+        "light": 2.5,
+        "exposure": 2,
+        "surfaces": 3,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Mast posts like plastic and paving like print"
+      },
+      "A46137S": {
+        "light": 2.5,
+        "exposure": 2,
+        "surfaces": 2.5,
+        "shape": 2,
+        "air": 2,
+        "first": "A bright sun over flat ground without shade, and grey walls"
       }
     }
   }

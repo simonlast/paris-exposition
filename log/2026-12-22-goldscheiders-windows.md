@@ -4,6 +4,8 @@
 
 Goldscheider's two front windows were painted boards with rough lamps. They now open on a room, with the two domed lamps and the jar of A47970 and one surviving figurine, Céline Lepage's _Femme de Marrakech_. Duranton Fils (10) has a closed dark room, grey panels under its sill and dark head panels.
 
+_Later that day: the figurine was taken out again. Nothing puts it in this window, and the scene should not make things up._
+
 ## Worked
 
 - Looking up the publisher's artists before looking for the object. The list of the group La Stèle led to a piece that dealers record as shown at the fair, by a sculptor who died in 1928.
