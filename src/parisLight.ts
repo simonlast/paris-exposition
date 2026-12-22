@@ -331,6 +331,9 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // High sun over the river in June, the north front in soft shade.
+    case 'A45441':
+      return { sun: paris(167, 11), haze: 0.4, strength: 2, sky: 0.9, environment: 0.8 }
     // A pale morning haze over the river, and shade under the chestnut.
     case 'A45700S':
       return { sun: paris(198, 9.5), haze: 0.85, strength: 1.2, sky: 1.05, environment: 1 }

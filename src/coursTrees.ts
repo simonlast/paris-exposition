@@ -1,4 +1,5 @@
 import type { Planting } from './foliage.ts'
+import { alpes } from './cours/alpesPlan.ts'
 import { franche } from './cours/franchePlan.ts'
 import { provence } from './cours/provencePlan.ts'
 import { clearGround } from './model.ts'
@@ -59,6 +60,17 @@ export function coursTrees(): Planting[] {
       height: 14.6 + 2.4 * wave(i + 120),
       width: v > -9 ? 0.42 : 0.82,
       angle: 6.283 * wave(i + 134),
+    })
+  // Chestnuts within the garden of the Alpes-Maritimes, by their feet in A45538
+  // and on plan VI.
+  for (const [i, [u, v]] of alpes.trees.entries())
+    trees.push({
+      x: alpes.site.x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: alpes.site.z - u * Math.sin(lean) + v * Math.cos(lean),
+      height: 14.5 + 2.6 * wave(i + 150),
+      width: i < 2 ? 0.62 : 0.85,
+      angle: 6.283 * wave(i + 161),
+      exact: true,
     })
   return trees
 }
