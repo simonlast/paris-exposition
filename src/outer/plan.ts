@@ -18,8 +18,9 @@ export const outer = {
   "Maison d'Alsace": { x: -298.84, z: -60.24, bearing: -95.71 },
   // Across the court from it, looking back west.
   "L'Art en Alsace": { x: -288.84, z: -61.24, bearing: 84.29 },
-  // Ti Breiz stands on the quay side of the avenue. Its door looks west.
-  Bretagne: { x: -445.2, z: -59.9, bearing: 84.29 },
+  // Ti Breiz stands on the quay side of the avenue. Its door looks west. Six corners
+  // fitted to plate IX, within 0.6 m.
+  Bretagne: { x: -447.66, z: -53.84, bearing: 83.6 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
   Berry: { x: 184.6, z: -141.45, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
@@ -33,6 +34,9 @@ export const outer = {
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
+// Metres for one unit of the model, where photographs gave the shape and the plan
+// the size.
+export const outerSize: Partial<Record<keyof typeof outer, number>> = { Bretagne: 0.883 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
@@ -204,9 +208,11 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     z: Z,
     bearing,
   } = outer[outerPlots[ref]]
+  const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
-    u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
-    v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
+    v = ((z - Z) * Math.cos(a) - (x - X) * Math.sin(a)) / size
+  pad /= size
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '84') return ussrHit(u, v, pad)
@@ -545,10 +551,11 @@ export const outerTrees: {
   ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
     ([u, v, height, angle, width]) => {
       const { x, z, bearing } = outer.Bretagne
-      const a = (bearing * Math.PI) / 180
+      const a = (bearing * Math.PI) / 180,
+        k = outerSize.Bretagne!
       return {
-        x: x + u * Math.cos(a) - v * Math.sin(a),
-        z: z + u * Math.sin(a) + v * Math.cos(a),
+        x: x + k * (u * Math.cos(a) - v * Math.sin(a)),
+        z: z + k * (u * Math.sin(a) + v * Math.cos(a)),
         height,
         angle,
         width,
@@ -585,12 +592,16 @@ function breizHeight(u: number, v: number) {
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
 }
 export function gardenHeight(x: number, z: number) {
-  if (x < -435 && x > -455 && z < -41 && z > -66) {
+  if (x < -435 && x > -455 && z < -36 && z > -60) {
     const { x: X, z: Z, bearing } = outer.Bretagne
     const a = (bearing * Math.PI) / 180
-    return breizHeight(
-      (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
-      (z - Z) * Math.cos(a) - (x - X) * Math.sin(a),
+    const k = outerSize.Bretagne!
+    return (
+      k *
+      breizHeight(
+        ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / k,
+        ((z - Z) * Math.cos(a) - (x - X) * Math.sin(a)) / k,
+      )
     )
   }
   if (x < -270 && x > -300 && z < -37 && z > -77) {

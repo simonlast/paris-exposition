@@ -1,6 +1,6 @@
 import { britishTrees } from './britainGarden.ts'
 import type { Planting } from './foliage.ts'
-import { clearGround } from './model.ts'
+import { clearGround, farBank } from './model.ts'
 import trunks from './northTrees.json' with { type: 'json' }
 
 // The trees of the right bank, from the Pont des Invalides to the Concorde.
@@ -16,16 +16,17 @@ export const onPlan = (x: number, z: number) =>
 // What a photograph tells about one tree, by its place on the plan.
 const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
-  // the two trunks, as they do in the plate. Their crowns start higher too.
-  { x: 119, z: -113, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
-  { x: 126, z: -114, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  // the two trunks, as they do in the plate. Both stand on its sight lines, the
+  // western one 1.5 m from its circle on the plan. Their crowns start higher too.
+  { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
+  { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
-  // Before its portico. A45691 looks under the first two and past the third.
-  { x: 166.1, z: -101.4, as: { height: 21.5, width: 0.7 } },
-  { x: 170.6, z: -101.6, as: { height: 23, width: 0.66 } },
-  { x: 175.3, z: -102.7, as: { height: 23, width: 0.66 } },
+  // Before the Soviet pavilion. A45540S was taken from under them and shows no leaf.
+  { x: -113.4, z: -105.9, as: { height: 21, width: 0.42 } },
+  { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },
+  { x: -99.1, z: -107.4, as: { height: 21, width: 0.42 } },
 ]
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
@@ -37,6 +38,8 @@ const open = (x: number, z: number) =>
 export function northTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [i, [x, z, row]] of rows.entries()) {
+    // Below the street wall, on the ledge of the tram: river/tramway.ts.
+    if (row === 0 && x > farBank.start) continue
     // Drawn one by one in britainGarden.ts.
     if (britishTrees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
@@ -48,7 +51,11 @@ export function northTrees(): Planting[] {
     // Between Sweden and the Czechs the row is sheared into a wall (A45526).
     // Neighbours close up into one face, turned end for end at random.
     else if (row === 2 && x > 138 && x < 300)
-      trees.push({ x, z, height: 17.6 + 0.5 * r, width: 0.9, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+      trees.push({ x, z, height: 14.2 + 0.5 * r, width: 0.95, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+    // Its twin on the river side. A45677 looks down between the two: crowns 14 m
+    // high that reach 3 m towards the pavilions.
+    else if (row === 1 && x > 140)
+      trees.push({ x, z, height: (x > 303 ? 10.4 : 13.6) + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
     else
       trees.push({
         x,
