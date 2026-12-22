@@ -767,7 +767,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
     float i=floor((port.z-float(${first}))/pitch);
-    vec3 offset=port-vec3(${probe[0]},${probe[1]},${first}+pitch*(i+.5));
+    vec3 offset=port-vec3(${probe[0]},${probe[1]},float(${first})+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
     i+=${offset}.;

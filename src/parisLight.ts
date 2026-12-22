@@ -101,8 +101,9 @@ function exposure(id: string) {
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
       return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+    // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
-      return { sun: paris(157, 12), haze: 0.6, strength: 2.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
     // The low prow is lit from its left in June and from ahead in September.
     case 'A45401S':
       return { sun: paris(157, 9), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
@@ -140,8 +141,9 @@ function exposure(id: string) {
       return { sun: paris(169, 11), haze: 0.6, strength: 3.4, sky: 0.86, environment: 0.7 }
     case 'A45415':
       return { sun: paris(161, 12), haze: 0.55, strength: 3.4, sky: 0.86, environment: 0.7 }
+    // The porch shade again, exposed long.
     case 'A45594S':
-      return { sun: paris(173, 9), haze: 0.92, strength: 1.7, sky: 0.86, environment: 0.7 }
+      return { sun: paris(173, 9), haze: 0.92, strength: 2.6, sky: 2.1, environment: 1.75 }
     case 'A45557S':
       return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.7 }
     // Mulhouse. The roof slope toward the avenue is lit.
