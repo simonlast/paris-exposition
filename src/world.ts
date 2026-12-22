@@ -9,6 +9,7 @@ import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadReliefs } from './italy/reliefs'
+import { loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -57,7 +58,7 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install] = await Promise.all([
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , casts] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
     foliageTexture(renderer),
@@ -68,6 +69,7 @@ export async function world(
     loadForms(),
     loadCity(),
     loadReliefs(),
+    loadSculpture(),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -130,6 +132,7 @@ export async function world(
     iron.layers,
     iron.lamps,
   )
+  sculpture(scene, casts)
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
