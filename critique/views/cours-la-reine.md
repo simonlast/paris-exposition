@@ -79,121 +79,6 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 
 **Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
 
-## A47136S
-
-**Belgium** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47136S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47136S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47136S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47136S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47136S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 52 | 51 | 60 | 60 | 60 | 64 | 64 |
-
-- **Simon, release 12:** The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model.
-
-**release 8, first look: 3 of 4 off**
-
-1. A striped orange and blue mast with pennants stands in front of the building in the scene. The photograph has nothing like it there; it shows a slim dark furled flag on the wing and a pale double lamp post further right.
-2. The upper part of the building is too simple. The photograph shows carved figures along the side as well as the front, many stepped blocks and a low dome on top, and tower corners with sculpture; the scene has blank side panels, a plain box roof and bare tower blocks.
-3. The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
-
-1. Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.
-2. Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.
-3. Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.
-4. The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.
-5. Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Frieze and name | fail | fail | Melted slab with a pixel edge on black board |
-| Porch and steps | fail | fail | The left wing is missing |
-| Crown and side frieze | fail | fail | Three blank boards for a row of figures |
-| Tower | fail | fail | Boxes for statues |
-| Double lamp and trees | fail | fail | The lamp is missing |
-| Windows, hedge and lattice | fail | fail | The garden is missing |
-| Frieze, a few steps away | fail |  | Lumps like melted soap |
-| Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
-| Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
-
-**release 12, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · beauty 2
-
-1. The stone is flat and over-smooth, like a 3D model. The figures of the frieze are waxy, with black hollows. The carving round the door is a row of stuck-on blocks. The judge gave art 2.5 and materials 2, and the whole 2.5. Simon's look at the live front puts them at 3.
-2. The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.
-3. The openings of the side frieze are empty dark holes. The photograph has carved figures in them.
-4. Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.
-5. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
-6. The steps and the low wall at the left run much too far.
-
-**cours 845bec74, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The frieze figures are still wax: blank faces, melted legs, folds like drips and black hollows between them.
-2. The side frieze openings are empty; the plate has carved figures in every one, and carving in the small openings beside the name.
-3. The stone is still too even and ruler-sharp, with no chips, stains or real difference between blocks, and in shade it is now grey, cold and blotchy like cloud. Keep the warm cream of the old version.
-4. The hedge is loose leaves over a black hollow box, with a hard line where top meets front, and leaves float on the wall.
-5. The white lattice fades to see-through at its right end.
-6. The tower statues are dark skittles with ball heads, the roof gable is a flat brown cut-out and the dentils are pillows.
-7. The lawn is flat green paint with a pointed end, the flowers are angular scraps and the conifer is big spikes.
-8. The side window grille is a dark slab with a ragged edge and one loose bar, and the porch door shows a ragged brown patch behind the glass.
-9. The dome is a smooth brown disc; the plate has an ornamented edge.
-10. The lamp shaft is a fat cone on a round disc; the plate has a slim faceted shaft.
-11. The trees at the right are one solid wall; the plate has separate open crowns.
-12. The forecourt is one large blank pale surface.
-
-**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The whole side frieze and the small lower reliefs are missing: dark brown voids where the plate has bright carved figures
-2. The front frieze's figures are half-melted wax without eyes, fingers or cut folds, with black smears for undercutting, on an invented projecting slab with a stepped edge
-3. Stone is over-smooth cloudy mottling with ruler-sharp edges, few joints, no chips; it reads as dull grey in the shade
-4. Porch corner blocks are a ladder of equal flat tiles in a slot; the plate has deep shadowed teeth. A thin pale sliver stands loose in the porch opening
-5. Tower statues are dark bowling pins with ball heads and the roof is a flat brown cut-out; the dome is a flat black disc without its ornamented rim
-6. The lawn is a flat green sheet with a knife-sharp point; the hedge is too bright, with odd giant leaves
-7. The lattice fades and turns see-through from the side
-8. The lamp shaft is a smooth round cone on a disc; the plate's is faceted on an angular base
-9. Slender open trees in front of the tower, the small lantern post, the sign mast and the kiosk at the right are missing
-
-**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
-
-1. Side frieze is missing: black openings
-2. Front frieze figures are wax
-3. Stone is browner and murkier than the plate
-4. Crown has long slots where the plate has three windows
-
-**release 22, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 1.5 · beauty 2
-
-1. Live fault: the left two or three figures of the front frieze are shattered into flat polygon shards, and other heads look cut off. The version before had them whole
-2. The figures of the side frieze are sparse, soapy and faceless; the photograph shows a dense, linked band of figures and a wreath below it
-3. The dome is a dark flat disc, too wide
-4. The door is a flat black void and the stone has ruler-sharp edges
-5. The forecourt is blank and pale, and the sign pylon, the kiosk and the trees before the tower are missing
-6. The road shadow is a hard dark wedge
-
-**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The frieze figures are whole again, but smooth like clay with doll faces, and their poses only roughly match the plate
-2. The frieze on the side is too sparse, with a large nude with raised arm and black gaps, and the wreath in the panel below is missing
-3. BELGIQUE stands on a slab that sticks out; in the photograph it is nearly flush with the wall
-4. The stone is one even beige with sharp edges and no wear, and the tower's small blocks look like pillows
-5. The crown has long slots where the photograph has separate windows
-6. Trees before the tower, the lettered post at the right and the kiosk and bench at the left are missing
-7. The foreground is pale blank paving where the photograph has a dark road, the joints of the kerb are gone, and the lawn is flat
-
-**Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
-
 ## CNAM-II-23
 
 **Porte de la Concorde · Statue of welcome** · matters 3 of 5
@@ -405,6 +290,133 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 | Tub tree | fail | fail | square cards |
 
 **Next:** Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
+
+## A47136S
+
+**Belgium** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47136S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47136S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47136S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47136S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47136S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 52 | 51 | 60 | 60 | 60 | 64 | 64 |
+
+- **Simon, release 12:** The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model.
+
+**release 8, first look: 3 of 4 off**
+
+1. A striped orange and blue mast with pennants stands in front of the building in the scene. The photograph has nothing like it there; it shows a slim dark furled flag on the wing and a pale double lamp post further right.
+2. The upper part of the building is too simple. The photograph shows carved figures along the side as well as the front, many stepped blocks and a low dome on top, and tower corners with sculpture; the scene has blank side panels, a plain box roof and bare tower blocks.
+3. The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.
+2. Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.
+3. Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.
+4. The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.
+5. Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Frieze and name | fail | fail | Melted slab with a pixel edge on black board |
+| Porch and steps | fail | fail | The left wing is missing |
+| Crown and side frieze | fail | fail | Three blank boards for a row of figures |
+| Tower | fail | fail | Boxes for statues |
+| Double lamp and trees | fail | fail | The lamp is missing |
+| Windows, hedge and lattice | fail | fail | The garden is missing |
+| Frieze, a few steps away | fail |  | Lumps like melted soap |
+| Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
+| Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
+
+**release 12, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · beauty 2
+
+1. The stone is flat and over-smooth, like a 3D model. The figures of the frieze are waxy, with black hollows. The carving round the door is a row of stuck-on blocks. The judge gave art 2.5 and materials 2, and the whole 2.5. Simon's look at the live front puts them at 3.
+2. The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.
+3. The openings of the side frieze are empty dark holes. The photograph has carved figures in them.
+4. Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.
+5. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
+6. The steps and the low wall at the left run much too far.
+
+**cours 845bec74, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The frieze figures are still wax: blank faces, melted legs, folds like drips and black hollows between them.
+2. The side frieze openings are empty; the plate has carved figures in every one, and carving in the small openings beside the name.
+3. The stone is still too even and ruler-sharp, with no chips, stains or real difference between blocks, and in shade it is now grey, cold and blotchy like cloud. Keep the warm cream of the old version.
+4. The hedge is loose leaves over a black hollow box, with a hard line where top meets front, and leaves float on the wall.
+5. The white lattice fades to see-through at its right end.
+6. The tower statues are dark skittles with ball heads, the roof gable is a flat brown cut-out and the dentils are pillows.
+7. The lawn is flat green paint with a pointed end, the flowers are angular scraps and the conifer is big spikes.
+8. The side window grille is a dark slab with a ragged edge and one loose bar, and the porch door shows a ragged brown patch behind the glass.
+9. The dome is a smooth brown disc; the plate has an ornamented edge.
+10. The lamp shaft is a fat cone on a round disc; the plate has a slim faceted shaft.
+11. The trees at the right are one solid wall; the plate has separate open crowns.
+12. The forecourt is one large blank pale surface.
+
+**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The whole side frieze and the small lower reliefs are missing: dark brown voids where the plate has bright carved figures
+2. The front frieze's figures are half-melted wax without eyes, fingers or cut folds, with black smears for undercutting, on an invented projecting slab with a stepped edge
+3. Stone is over-smooth cloudy mottling with ruler-sharp edges, few joints, no chips; it reads as dull grey in the shade
+4. Porch corner blocks are a ladder of equal flat tiles in a slot; the plate has deep shadowed teeth. A thin pale sliver stands loose in the porch opening
+5. Tower statues are dark bowling pins with ball heads and the roof is a flat brown cut-out; the dome is a flat black disc without its ornamented rim
+6. The lawn is a flat green sheet with a knife-sharp point; the hedge is too bright, with odd giant leaves
+7. The lattice fades and turns see-through from the side
+8. The lamp shaft is a smooth round cone on a disc; the plate's is faceted on an angular base
+9. Slender open trees in front of the tower, the small lantern post, the sign mast and the kiosk at the right are missing
+
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. Side frieze is missing: black openings
+2. Front frieze figures are wax
+3. Stone is browner and murkier than the plate
+4. Crown has long slots where the plate has three windows
+
+**release 22, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 1.5 · beauty 2
+
+1. Live fault: the left two or three figures of the front frieze are shattered into flat polygon shards, and other heads look cut off. The version before had them whole
+2. The figures of the side frieze are sparse, soapy and faceless; the photograph shows a dense, linked band of figures and a wreath below it
+3. The dome is a dark flat disc, too wide
+4. The door is a flat black void and the stone has ruler-sharp edges
+5. The forecourt is blank and pale, and the sign pylon, the kiosk and the trees before the tower are missing
+6. The road shadow is a hard dark wedge
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The frieze figures are whole again, but smooth like clay with doll faces, and their poses only roughly match the plate
+2. The frieze on the side is too sparse, with a large nude with raised arm and black gaps, and the wreath in the panel below is missing
+3. BELGIQUE stands on a slab that sticks out; in the photograph it is nearly flush with the wall
+4. The stone is one even beige with sharp edges and no wear, and the tower's small blocks look like pillows
+5. The crown has long slots where the photograph has separate windows
+6. Trees before the tower, the lettered post at the right and the kiosk and bench at the left are missing
+7. The foreground is pale blank paving where the photograph has a dark road, the joints of the kerb are gone, and the lawn is flat
+
+**cours 9f41322a, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The side frieze is a waxy nude and stock standing figures before an open black slot; the photograph has a packed relief, with a wreath in the panel below
+2. The faces of the front frieze look like clay, the veiled woman in the middle has a dark unresolved face, and the figures stand like separate statuettes on a shelf
+3. The tower's small blocks are swollen and all alike, its walls smooth and its gable a plain plank
+4. The trees at the left have thinned, so a grey dome and a glazed hall show where the photograph has one tall dark mass of trees
+5. A round slab lies in the foreground that is not in the photograph, and the paving is bleached and empty
+6. The porch has even stone, ruler-sharp edges and a flat black door instead of deep dark openings
+7. The lawn is flat green felt, and the lettered post at the right edge is missing
+
+**Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45401S
 
