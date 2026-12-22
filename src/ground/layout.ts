@@ -67,8 +67,9 @@ const apron: [number, number][] = [
   [-0.4, -167.6],
   [-2, -171],
   [-5.4, -176.5],
-  [-18.6, -176.5],
-  [-18.6, -159],
+  [-19.8, -176.5],
+  [-19.8, -158.86],
+  [-18.6, -158.2],
   [-17.6, -156.2],
 ]
 // Paved island with a tall lamp, on the west side of the north square.
