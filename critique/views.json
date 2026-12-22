@@ -3504,6 +3504,32 @@
      "White statue on the deck is missing"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "cours eeb3bf64",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Framing sits too far left: the Albert Lévy sign loses EDI and the bridge pier is pushed to the edge",
+     "Bridge pier is plain; the plate has a carved trophy on it",
+     "The restaurants' tower is flat grey and the roofline behind it stark white and toy-like",
+     "The big round tree behind the pavilion is almost gone; leaves near by are coarse, bright and papery",
+     "Blue barge mural is blurred and stops above a brown hull; in the plate it runs almost to the water",
+     "Quay path is a flat lilac strip; the plate has rough gravel. The hedge is cloned",
+     "Steps burn out; box balls are all the same with oversized leaves",
+     "Deck mesh screens became thin rails, the white dog at the stairhead is missing, far too few chairs"
+    ],
+    "holds": "Without walking views. Won against 9bb5d5d3 on both counts: the carousel, green pavilion, tower and sign now close the view."
    }
   ],
   "pictures": [

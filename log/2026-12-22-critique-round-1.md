@@ -238,3 +238,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | pc-christofle, Christofle from close by | esplanade c3936dff | first critique |               |                | 2.5: carving, porch marble and the lion group behind                |
 | 753, D.I.M. at the inauguration         | fbe34ee9           | release 11     | new, narrowly | tie            | kept, still 3: the lost ground of 19.1 is made up                   |
 | A45523S, Italy's front in June          | italy 73d15237     | 804dbd7b       | new           | new            | kept, 3 to 2.5: dark setts and tram rails                           |
+| A45420S, Poiret's quay                  | cours eeb3bf64     | 9bb5d5d3       | new           | new            | kept, 3 to 2.5: the carousel and pavilion stand in the view         |
