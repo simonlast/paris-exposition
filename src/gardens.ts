@@ -93,10 +93,10 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
 // surrounding group(), and gardens that name the same key share it.
-const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[] }>()
-export function sward(key: string, make: () => T.BufferGeometry) {
+const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[]; wild?: boolean }>()
+export function sward(key: string, make: () => T.BufferGeometry, wild = false) {
   let lot = swards.get(key)
-  if (!lot) swards.set(key, (lot = { shape: make(), at: [] }))
+  if (!lot) swards.set(key, (lot = { shape: make(), at: [], wild }))
   lot.at.push(placement())
 }
 // Tiles of blades, 57 cm square, for a lawn of any outline.
@@ -222,11 +222,15 @@ export function grassPlot(
   height: (x: number, z: number) => number,
   options: { wild?: boolean; tile?: number } = {},
 ) {
-  grassGround(key, line, height)
+  grassGround(key, line, height, options.wild)
   turfed(line, height, options)
 }
-export const grassGround = (key: string, line: Ring, height: (x: number, z: number) => number) =>
-  sward(key, () => sheet(line, height, 0.8))
+export const grassGround = (
+  key: string,
+  line: Ring,
+  height: (x: number, z: number) => number,
+  wild = false,
+) => sward(key, () => sheet(line, height, 0.8), wild)
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
 export function roughGrass(
@@ -802,12 +806,17 @@ export function flowerBed(
 }
 
 export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
-  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs }
+  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
+  // Below uncut grass the turf lies in deep shade.
+  const deep = new T.Color(0.46, 0.62, 0.44)
   const material = turfMaterial(textures.turf)
-  for (const { shape, at } of [flat, ...swards.values()]) {
+  for (const { shape, at, wild } of [flat, ...swards.values()]) {
     if (!at.length) continue
     const mesh = new T.InstancedMesh(shape, material, at.length)
-    at.forEach((m, i) => mesh.setMatrixAt(i, m))
+    at.forEach((m, i) => {
+      mesh.setMatrixAt(i, m)
+      if (wild) mesh.setColorAt(i, deep)
+    })
     mesh.receiveShadow = true
     mesh.userData.customFinish = true
     mesh.name = 'Garden · turf'
