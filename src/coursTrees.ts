@@ -16,12 +16,12 @@ const open = (x: number, z: number) =>
 // ring are placed by their feet. The crowns seen between the piers are set
 // back along their line of sight until a tree of ordinary height fits.
 const gate: [number, number, number, number][] = [
-  [320.2, -147.2, 14.2, 0.86],
-  [320, -135.2, 11, 0.7],
-  [306.7, -159.8, 10.5, 0.8],
-  [353.4, -130.5, 7.2, 1.05],
-  [356.2, -126.3, 7, 1.05],
-  [353.7, -168.9, 10.4, 0.95],
+  [317.2, -147.2, 16.6, 0.86],
+  [317, -133.2, 12.8, 0.7],
+  [301.5, -161.9, 12.3, 0.8],
+  [356, -127.7, 8.4, 1.05],
+  [359.2, -122.8, 8.2, 1.05],
+  [356.3, -172.5, 12.1, 0.95],
 ]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.

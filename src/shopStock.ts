@@ -6,7 +6,18 @@ import type { Pictures } from './renderer/pictures.ts'
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
 type Finish =
-  'cloth' | 'goods' | 'gloss' | 'glaze' | 'lustre' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
+  | 'cloth'
+  | 'silk'
+  | 'goods'
+  | 'gloss'
+  | 'glaze'
+  | 'lustre'
+  | 'wood'
+  | 'wax'
+  | 'fur'
+  | 'steel'
+  | 'iron'
+  | 'forge'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -15,6 +26,8 @@ export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
 export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth']
 export const herbstFinishes = batikFinishes
 export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
+export const beckerFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre']
+export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
@@ -72,6 +85,8 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     new T.MeshStandardMaterial({ ...lit, metalness: 0.8, roughness: 0.34, envMapIntensity: 1.4 })
   const make: Record<Finish, () => T.MeshStandardMaterial> = {
     cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
+    // Satin and lamé, seen from both sides.
+    silk: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.4, side: T.DoubleSide }),
     goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
     // Glass fused to iron, bright at every edge.

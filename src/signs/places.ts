@@ -9,10 +9,12 @@ import { czechSite } from '../cours/plan.ts'
 import { form, site } from '../south/louvreSites.ts'
 import { czechKiosk, czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
+import { rise } from '../albert/eglisePlan.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { floor, gallery, hall, opening } from '../britishPlan.ts'
 import { bayLetter } from './britain.ts'
+import { givers, giversRule, makers, panels, verseBlue, verseRed } from './eglise.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../outer/tourism.ts'
 import { spread } from './block.ts'
@@ -83,6 +85,18 @@ function tourism() {
     inscribe('tourism-down', tourismDown, 0, 21.62, -tourist.blade.north, red, 180)
   })
 }
+function eglise() {
+  within(outerFrames.Eglise(), () =>
+    group(0, rise, 0, 0, () => {
+    inscribe('eglise-verse-blue', verseBlue, 0, 0, -0.829, 0x33477c)
+    inscribe('eglise-verse-red', verseRed, 0, 0, -0.829, 0x5d3a34)
+    const { z } = panels
+    inscribe('eglise-makers', makers, panels.makers.x, panels.makers.y, z)
+    inscribe('eglise-givers', givers, panels.givers.x, panels.givers.y, z)
+    inscribe('eglise-givers-rule', giversRule, panels.givers.x + 0.5, panels.givers.y - 0.949, z)
+    }),
+  )
+}
 function britain() {
   const { piers, aisle } = gallery
   within(britishFrame(), () => {
@@ -104,6 +118,7 @@ function britain() {
 export function placeSigns() {
   britain()
   tourism()
+  eglise()
   louvre()
   goldscheider()
   christofle()

@@ -1,7 +1,5 @@
 import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
-import { cabinetFinishes } from './pleyelDisplay.ts'
-import stageURL from './pleyel-sky.png?url'
 import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { skyChart } from './renderer/sky.ts'
@@ -39,6 +37,10 @@ import cecilURL from './cecil.bin?url'
 import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
+import beckerURL from './becker.bin?url'
+import beckerPrintsURL from './becker.webp?url'
+import pleyelURL from './pleyel.bin?url'
+import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
 import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
@@ -54,6 +56,8 @@ import {
   enamelFinishes,
   cecilFinishes,
   jourdainFinishes,
+  beckerFinishes,
+  pleyelFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -70,6 +74,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { sevresMarble } from './south/sevresMarble.ts'
 import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
@@ -95,7 +100,17 @@ export async function streetMaterials(
   coats = loadFacade(),
   displays: Partial<
     Record<
-      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'cecil' | 'jourdain' | 'kiss',
+      | 'simultane'
+      | 'weil'
+      | 'emailles'
+      | 'max'
+      | 'batik'
+      | 'herbst'
+      | 'cecil'
+      | 'jourdain'
+      | 'becker'
+      | 'pleyel'
+      | 'kiss',
       ReturnType<typeof loadStock>
     >
   > = {},
@@ -153,11 +168,11 @@ export async function streetMaterials(
     fasciaRelief,
     diningField,
     veneer,
-    stageSky,
     facade,
     galleryStone,
     brickwork,
     liftwork,
+    sevresVeins,
     simultane,
     weil,
     emailles,
@@ -166,6 +181,8 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
+    pleyel,
     kiss,
     castNormals,
     castTone,
@@ -204,11 +221,11 @@ export async function streetMaterials(
     loader.loadAsync(fasciaReliefURL),
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
-    loader.loadAsync(stageURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
+    loader.loadAsync('./south/sevres.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -217,6 +234,8 @@ export async function streetMaterials(
     displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
+    displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
+    displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -848,8 +867,8 @@ export async function streetMaterials(
   }
   const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
-      exposure: 0.68,
-      blur: 0.89,
+      exposure: 0.4,
+      blur: 3.4,
       fade: true,
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
@@ -868,7 +887,6 @@ export async function streetMaterials(
     dumas: pane,
     transom: pane,
     tetard: pane,
-    becker: pane,
     emailles: pane,
     simultane: pane,
     siegel: pane,
@@ -895,6 +913,8 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
+    pleyel,
     kiss,
     linaSky,
     fanSky,
@@ -912,12 +932,12 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
+    sevres: sevresMarble(sevresVeins),
     amber: cathedralGlass(),
     valance,
     enamel,
     inlay,
     soffitPaint,
-    pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
     centralSoffit: {
       overhead: pavementReturn(stucco),
       plain: pavementReturn(stone),
@@ -1013,7 +1033,8 @@ export function showcase(
     vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
+    // A fixed level, not a bias: close to, a bias still shows the texels.
+    vec3 col=textureLod(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);

@@ -220,15 +220,21 @@ const shades = `
     float joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,d),.2,smoothstep(.012,.04,wide));
     float near=1.-smoothstep(.02,.07,wide);
     kiln=mix(vec4(.5),kiln,near);
+    // Bricks of asbestos cement come out of one mould: pale, even, with a grey joint.
+    bool moulded=tone.x>0.;
     // Hand-made bricks: most run from pink to orange, some are burnt blue-brown.
     vec3 fired=diffuseColor.rgb*(.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
       *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
     fired*=mix(1.,.62,smoothstep(.84,.97,kiln.w)*near);
     fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
     vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
+    if(moulded){
+      fired=diffuseColor.rgb*(.95+.1*kiln.x)*mix(vec3(1.),vec3(1.02,1.,.965),kiln.y)*(1.+.5*rough.x+.35*(texture2D(map,vMapUv*.8).g-.245));
+      lime=diffuseColor.rgb*tone.x;
+    }
     diffuseColor.rgb=mix(fired,lime,joint);
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
-    diffuseColor.rgb*=1.1-.26*stain;
+    diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
   }
   if(finish==1){
@@ -252,6 +258,15 @@ const shades = `
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
+    // The light comes from above, so each clot of a deep coat shades the wall under it.
+    // The sky alone would leave it flat.
+    // A second coat at another scale keeps the repeat of the map out of sight.
+    vec2 over_=vec2(vMapUv.x*.73+vMapUv.y*.11,vMapUv.y*.73-vMapUv.x*.11)+.37;
+    float turn=smoothstep(.3,.46,damp);
+    float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
+    float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
+    float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
+    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(relief-1.2,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
@@ -320,14 +335,58 @@ const shades = `
       vec2 wide=max(vec2(.0005),.6*step1*metres);
       vec2 line=(1.-smoothstep(wide*.6,wide*1.4,edge))*.0005/wide;
       joint=max(line.x,line.y);
-      diffuseColor.rgb*=1.-.8*joint;
+      // Some joints are packed with pale dust, others stand open and black.
+      float packed=smoothstep(.3,.62,texture2D(weather,vSite.xz*.9+.4).r+.3*(fract(id*17.)-.5));
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.8*joint),vec3(.20,.18,.15),.55*joint*packed);
     }
     // Hands and clothes polish the wood, dust and old wax dull the corners.
     float touched=vColor.a*2.-1.;
     float smear=texture2D(weather,vSite.xz*1.7+vSite.y*vec2(1.3,.7)).r-.35;
     float grime=max(0.,-touched);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
-    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
+    // Pale oak soon shows where it was opened: brown streaks of open pores that run
+    // for a hand's length, silver flecks across them, and skin and cloth darkening
+    // what is used most. Bog oak is too black for any of it.
+    float timberGloss=0.;
+    float blond=smoothstep(.12,.32,vColor.g)*step(vMapUv.y,7.5)*(1.-sawn);
+    if(blond>0.){
+      vec2 run=vec2(tree.x,flat0?tree.z:tree.y)+id*vec2(3.1,1.7);
+      float fineness=1.-smoothstep(.0012,.006,px);
+      float streak=texture2D(weather,run*vec2(.55,17.)).r-.35,thread=texture2D(weather,run*vec2(1.7,61.)+.3).r-.35;
+      float fleck=smoothstep(.62,.8,texture2D(weather,run.yx*vec2(5.,9.)+.7).r);
+      float brown=clamp(.46+1.9*streak+2.2*thread*fineness+.9*drift,0.,1.);
+      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.18,1.14,1.09),vec3(.50,.40,.30),brown),blond);
+      timberGloss=blond*.13;
+      diffuseColor.rgb*=1.+.16*blond*fleck*fineness;
+      float held=max(0.,touched)*clamp(.45+1.6*smear,0.,1.);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.60,.49),.8*blond*held);
+    }
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.24,.21,.19),grime*clamp(.9+smear,0.,1.));
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched)-timberGloss,.16,1.);
+    // A summer of shoes on the parquet: grit walked in from the garden lies as a
+    // grey film across all blocks alike, thinnest where most feet pass, with
+    // scratches of hobnails in it. A block never lies quite level with the next.
+    vec3 laid=vec3(0.);
+    if(vMapUv.y>=7.5){
+      float broad=texture2D(weather,vSite.xz*.31+.17).r,patch1=texture2D(weather,vSite.zx*1.3+.6).r,fine=texture2D(weather,vSite.xz*6.7).r;
+      float film=clamp(.30+1.3*(broad-.35)+1.2*(patch1-.35)+.9*(fine-.35),.03,.8);
+      float seen=1.-smoothstep(.0008,.005,px),score=0.;
+      if(seen>0.)
+      for(int k=0;k<3;k++){
+        float turn=float(k)*2.1+.6; vec2 way=vec2(cos(turn),sin(turn));
+        vec2 g=vec2(dot(vSite.xz,way),dot(vSite.xz,vec2(-way.y,way.x)))*vec2(5.5,31.)+float(k)*7.3;
+        g.x+=.5*floor(g.y);
+        vec4 dice1=fract(sin(vec4(dot(floor(g),vec2(127.1,311.7)),dot(floor(g),vec2(269.5,183.3)),dot(floor(g),vec2(419.2,371.9)),dot(floor(g),vec2(71.7,157.3))))*43758.5453);
+        vec2 c=fract(g)-.5;
+        // Curved a little, tapering to both ends.
+        float off=abs(c.y-.5*(dice1.x-.5)-1.1*(dice1.y-.5)*c.x-1.6*(dice1.z-.5)*c.x*c.x)/31.;
+        float half1=.0007*(1.-4.*c.x*c.x)*step(.68,dice1.w);
+        score=max(score,(1.-smoothstep(half1,half1+.0006+px,off))*step(.0001,half1)*(.4+.6*dice1.x));
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.150,.128,.099)*(.8+.6*fine),film*(1.-.95*grime));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.24,.20),.6*score*seen*smoothstep(.22,.5,patch1));
+      timberRough=clamp(timberRough+.42*film-.06+.2*score*seen,.2,1.);
+      laid=vec3(fract(id*53.)-.5,0.,0.)*.012+vec3(0.,0.,fract(id*97.)-.5)*.022;
+    }
     // Open pores and raised fibre, then the slow waves a plane leaves.
     float close=1.-smoothstep(.0008,.003,px);
     vec2 stepX=vec2(0.,.0011),stepZ=vec2(.002,0.);
@@ -335,7 +394,7 @@ const shades = `
     float over=textureGrad(map,at+stepX,atX,atY).g;
     over*=4.*over;
     float slant=(over-here)*relief*close*(1.-sawn);
-    timberSlope=(flat0?vec3(0.,0.,1.):vec3(0.,1.,0.))*slant*(fract(id*7.)<.5?1.:-1.);
+    timberSlope=(flat0?vec3(0.,0.,1.):vec3(0.,1.,0.))*slant*(fract(id*7.)<.5?1.:-1.)+laid;
   }`
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
@@ -431,7 +490,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
               vec3 pu=dFdx(-vViewPosition),pv=dFdy(-vViewPosition);
               float uu=dot(du,du),uv0=dot(du,dv),vv=dot(dv,dv),det=max(uu*vv-uv0*uv0,1e-20);
               float a=dot(du,timberSlope),b=dot(dv,timberSlope);
-              normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
+              // A thin offcut can lose one of its two directions to rounding.
+              if(det>1e-3*uu*vv) normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
             }`,
           )
           .replace(
@@ -464,6 +524,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const stucco = finish(
     { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
     { roughness: 0.95 },
+  )
+  // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
+  const spatter = finish(
+    { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
+    { roughness: 0.96 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
@@ -533,12 +598,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
   const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
+  // Pale bricks of asbestos cement, as on Guimard's town hall. The tone is that of the joint.
+  const cladding = finish({ kind: 'brick', tone: [0.6, 0] }, { roughness: 0.88 })
   return packed({
     brick,
+    cladding,
     plaster,
     roughcast,
     mud,
     stucco,
+    spatter,
     stone,
     wood,
     oak,

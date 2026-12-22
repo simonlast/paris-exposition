@@ -650,7 +650,8 @@ export function nancy() {
           put('jamb', jamb, i * (oa + 0.02), 0, -N.back + (i < 0 ? -1.4 : 0), i < 0 ? 180 : 0)
           for (const u of C.at) put('column', column, i * u, N.floor, -C.back)
           // Seen on the west only. Hedges hide the foot of the east front.
-          if (s < 0) planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
+          if (s < 0)
+            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
         }
       })
     }

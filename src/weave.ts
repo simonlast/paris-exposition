@@ -61,6 +61,8 @@ export class Weave {
   discs: { c: V; n: V; r2: number; swing: number; first: number }[] = []
   // Needles or scales, which are drawn as sprigs up close.
   needled = false
+  // Metres of bare stalk between the twig and the foot of the next leaf.
+  stalk = 0
   seat: number[] = []
   root: V = V(0, 0, 0)
   rank = -1
@@ -262,9 +264,11 @@ export class Weave {
       fold = 0.36 + 0.24 * own(2),
       sway = 0.09 * own(3),
       twist = 0.5 * own(4),
-      worn = Math.max(0, 6 * own(12) - 5)
+      // Browned leaves are old ones, in the shade inside.
+      worn = Math.max(0, 6 * own(12) - 5) * (this.stalk ? 1 - smooth(1.6 * access - 0.3) : 1)
     const rows = [
-      [0.1, 0.045],
+      // It thins towards the twig, so a long stalk starts wider.
+      [0.1, this.stalk ? 0.1 : 0.045],
       [0.17, 0.36],
       [0.28, 0.76],
       [0.42, 1.08],
@@ -281,7 +285,7 @@ export class Weave {
         .addScaledVector(n, fold * Math.abs(across) * w + twist * across * w * t - bend * l * t * t)
     const put = (t: number, across: number, x: number) =>
       this.vertex(
-        point(t, across),
+        t ? point(t, across) : at.clone().addScaledVector(along, -this.stalk),
         n
           .clone()
           .addScaledVector(along, 2 * bend * t)
@@ -310,7 +314,7 @@ export class Weave {
   // A leaf folded along its midrib. `along` leads from the stalk to the tip.
   oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {
     if (this.missing) return
-    this.root = at
+    this.root = this.stalk ? at.clone().addScaledVector(along, -this.stalk) : at
     const side = V(0, 0, 0).crossVectors(along, face).normalize()
     const n = V(0, 0, 0).crossVectors(side, along).normalize()
     const l = length * this.grown,
@@ -553,7 +557,7 @@ export class Weave {
         // The lines of a trumpet run out from its throat, fold by fold.
         trumpet ? [1 - 2 * Math.abs((((lobes * a) / Math.PI + 40) % 2) - 1), 1] : [Math.sin(a), Math.cos(a)],
       )
-      if (i) this.index.push(heart, first + i - 1, first + i)
+      if (i) this.index.push(heart, first + i, first + i - 1)
     }
   }
   // Three-sided stem through the given points.

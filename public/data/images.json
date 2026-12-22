@@ -824,7 +824,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "2 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-interieur-du-pavillon-lalique-le-vase-central/617a7a42cf8b8968b337ae6a"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-interieur-du-pavillon-lalique-le-vase-central/617a7a42cf8b8968b337ae6a",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47214S",
@@ -1818,7 +1822,14 @@
   "id": "A46160",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, à gauche le Patio Joseph Bernard - A46160.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_Patio_Joseph_Bernard_-_A46160.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_Patio_Joseph_Bernard_-_A46160.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "31 August 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45488",
@@ -2103,12 +2114,17 @@
  },
  {
   "id": "A45501S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45501S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45501S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "18 June 1925"
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337ae4d"
  },
  {
   "id": "A45502S",
@@ -2124,18 +2140,27 @@
  },
  {
   "id": "A45520S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45520S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45520S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "18 June 1925"
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-devant-le-pavillon-de-sevres/617a7a42cf8b8968b3379ef0"
  },
  {
   "id": "A47981S",
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas, A. Laprade, Fontaine sur l'esplanade devant le pavillon de Sèvres et la tour de Champagne à droite - A47981S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_A._Laprade%2C_Fontaine_sur_l%27esplanade_devant_le_pavillon_de_S%C3%A8vres_et_la_tour_de_Champagne_%C3%A0_droite_-_A47981S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_A._Laprade%2C_Fontaine_sur_l%27esplanade_devant_le_pavillon_de_S%C3%A8vres_et_la_tour_de_Champagne_%C3%A0_droite_-_A47981S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-a-laprade-fontaine-sur-l-esplanade-devant-le-pavillon-de-sevres-et-la-tour-de-champagne-a-droite/617a7a42cf8b8968b337adaa"
  },
  {
   "id": "A47982S",
@@ -2157,12 +2182,17 @@
  },
  {
   "id": "A45583S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas, Fontaine sur l'esplanade des Invalides devant le Pavillon de Sèvres - A45583S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_Fontaine_sur_l%27esplanade_des_Invalides_devant_le_Pavillon_de_S%C3%A8vres_-_A45583S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "22 June 1925"
+  "date": "22 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-fontaine-sur-l-esplanade-des-invalides-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337a3b2"
  },
  {
   "id": "A45584S",
@@ -2366,13 +2396,19 @@
   "id": "A47107",
   "title": "L'Exposition des arts décoratifs, l'Église du Village français, architecte Jacques Droz, construite par la Société de Saint-Jean - A47107.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27%C3%89glise_du_Village_fran%C3%A7ais%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47107.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27%C3%89glise_du_Village_fran%C3%A7ais%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47107.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "24 September 1925"
  },
  {
   "id": "A47985",
   "title": "L'Exposition des arts décoratifs, L'Église du Village français, Architecte Jacques Droz, construite par Société de Saint-Jean - A47985.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27%C3%89glise_du_Village_fran%C3%A7ais%2C_Architecte_Jacques_Droz%2C_construite_par_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47985.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27%C3%89glise_du_Village_fran%C3%A7ais%2C_Architecte_Jacques_Droz%2C_construite_par_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47985.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47168S",
@@ -2562,7 +2598,10 @@
   "id": "A47117S",
   "title": "L'Exposition des arts décoratifs, La mairie du Village français, architecte Hector Guimard - A47117S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_architecte_Hector_Guimard_-_A47117S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_architecte_Hector_Guimard_-_A47117S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "26 September 1925"
  },
  {
   "id": "A47118S",
@@ -2574,7 +2613,10 @@
   "id": "A47996S",
   "title": "L'Exposition des arts décoratifs, La mairie du Village français, Hector Guimard - A47996S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_Hector_Guimard_-_A47996S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_Hector_Guimard_-_A47996S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47997S",
@@ -2902,7 +2944,10 @@
   "id": "A47901SX",
   "title": "L'Exposition des arts décoratifs, Le Village français sous la direction de Charles Genuys, Eglise, architecte Jacques Droz, construite par la Société de Saint-Jean - A47901SX.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Eglise%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47901SX.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Eglise%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47901SX.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "31 October 1925"
  },
  {
   "id": "A47902S",
