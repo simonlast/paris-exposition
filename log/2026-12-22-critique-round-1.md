@@ -240,3 +240,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45523S, Italy's front in June             | italy 73d15237     | 804dbd7b       | new           | new            | kept, 3 to 2.5: dark setts and tram rails                           |
 | A45420S, Poiret's quay                     | cours eeb3bf64     | 9bb5d5d3       | new           | new            | kept, 3 to 2.5: the carousel and pavilion stand in the view         |
 | A47222, the house with the patterned gable | esplanade 6f66714b | 9bb5d5d3       | new           | new            | kept, 2.5 to 2: roof, windows and pergola                           |
+| A45693S, Porte d'Orsay                     | italy 73d15237     | 36675529       | new           | new            | kept, 3 to 2.5: the painted canvas hangs clear between the trees    |

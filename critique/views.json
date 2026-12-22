@@ -12384,7 +12384,33 @@
   "matters": 3,
   "next": "",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "italy 73d15237",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "A long plank fence fills the right side; the plate has kiosks, trunks and kerb there",
+     "Posts are smooth tan boxes with even saw-teeth; the plate shows weathered blocky courses",
+     "Setts are an oversized checkered patchwork like pixels, rails look painted on",
+     "Name lettering is thin and widely spaced; the booth lacks its side arm",
+     "White sign posts at the left are missing; a picket fence stands where the plate has a braced plank gate",
+     "Leaf clumps repeat and droop, with a milky haze at the left",
+     "Pale columns and buildings at the right are not in the plate"
+    ],
+    "holds": "Without walking views. Won directly against last night (36675529) on both counts: the painted canvas is whole and clear, and the painting itself holds up close to."
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

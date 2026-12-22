@@ -636,6 +636,27 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
+## A45693S
+
+**Porte d’Orsay · Boileau** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 |
+
+**italy 73d15237, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. A long plank fence fills the right side; the plate has kiosks, trunks and kerb there
+2. Posts are smooth tan boxes with even saw-teeth; the plate shows weathered blocky courses
+3. Setts are an oversized checkered patchwork like pixels, rails look painted on
+4. Name lettering is thin and widely spaced; the booth lacks its side arm
+5. White sign posts at the left are missing; a picket fence stands where the plate has a braced plank gate
+6. Leaf clumps repeat and droop, with a milky haze at the left
+7. Pale columns and buildings at the right are not in the plate
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
@@ -734,15 +755,6 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 |---|---|
 | <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 33 |
-
-## A45693S
-
-**Porte d’Orsay · Boileau** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 42 |
 
 ## CNAM-II-51
 
