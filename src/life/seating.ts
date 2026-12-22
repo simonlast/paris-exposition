@@ -26,7 +26,8 @@ export function bar(points: V3[], r: number, colour: number, smooth = 0, sides =
       if (!i) continue
       const q = i * sides,
         b = (k + 1) % sides
-      index.push(q + k - sides, q + b - sides, q + k, q + b - sides, q + b, q + k)
+      // Facing out: the ring runs clockwise as seen along the bar.
+      index.push(q + k - sides, q + k, q + b - sides, q + b - sides, q + k, q + b)
     }
   })
   const g = new T.BufferGeometry()

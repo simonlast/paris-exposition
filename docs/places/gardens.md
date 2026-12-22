@@ -7,6 +7,8 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | What | Where |
 |---|---|
 | Ganterie | 14.9, 137.07, glass roof hipped at both ends, tiles 86.5 by 55.25 cm ([evidence](../../research/atlas/gant.md)) |
+| Bed by the Ganterie's garden porch | `cornerBed` in `src/lambert.ts`, outline in `src/lambertSites.ts` |
+| Lamp post before plot 44 | 47.65, 140.07, where A47967S and A47096S cross |
 | Pomone, centre | 41.28, 117.42 |
 | Galerie des boutiques, plan 50 | 21 bays of 5.94 m, pier axes from z 109.63 to 234.37, face x 57.55, piers 1.0 m deep, shop fronts x 60.75, floor 0.634 rising to 0.80. All of it is in `src/galerie/layout.ts` |
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
@@ -28,7 +30,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
 - A whole number written into shader text (58, not 58.0) breaks the shader, and the surface vanishes without a word. Wrap it in `float()`. `perf:check` reports it as WebGL error 1282.
 - The Ganterie's plaster is the `coat` finish in `src/finishes.ts`, named by its four colours. Vertex paint with zero alpha gets the same clean white (`src/gantTile.ts`).
-- `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`.
+- `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`. They fit one size only: place it at any other scale and they are dropped without a word.
 
 - The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the far bays will not match the near ones.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
