@@ -252,8 +252,6 @@ def dragon():
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
         h = np.maximum(h, 0.03 + 0.03 * step(31 - square, 2))
-        point = (ys - v > -14) & (abs(xs - u) < (12 - (ys - v)) * 0.75)
-        h = np.maximum(h, 0.06 + 0.02 * blur(point, 1))
     # The studs shine pale on a dark ground in every plate. Their own shadows,
     # which differ from plate to plate, are left out.
     rim = np.ones(a.shape, bool)
@@ -305,6 +303,13 @@ def porch():
     it, and the glazed vase of A46202, unrolled over a third of its girth."""
     a = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], front - 0.05, -4.6, 4.8, 0.95, 5.1, 260), 0)
     cut = a[26:, round(0.33 * 260) : round(9.1 * 260)]
+    # A jar stands before the foot of the north post in every plate. The clean
+    # foot of its neighbour, one bay away, takes its place.
+    bay, y0 = 739, 770
+    clean, foot = cut[y0:, -100 - bay : -bay].copy(), cut[y0:, -100:]
+    clean *= cut[y0 - 120 : y0 - 20, -100:].mean((0, 1)) / cut[y0 - 120 : y0 - 20, -100 - bay : -bay].mean((0, 1))
+    w = np.clip(np.arange(len(foot)) / 30, 0, 1)[:, None, None]
+    foot[:] = foot * (1 - w) + clean * w
     cv2.imwrite(str(out / 'asie-porch.png'), np.clip(cut, 0, 255).astype(np.uint8))
     for name, u in (('south', -1.34), ('north', 1.47)):
         b = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], -11.2, u - 0.4, u + 0.4, 1.7, 4.4, 300), 0)

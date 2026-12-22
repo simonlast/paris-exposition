@@ -13,7 +13,9 @@ const dice = (i: number) => {
   const v = Math.sin(i * 91.7 + 1.3) * 43758.5453
   return v - Math.floor(v)
 }
-const orange = [0xc4532f, 0xcc6039, 0xb84a2a, 0xc96844]
+// The plates show these leaves duller and more purple than in the Lambert garden.
+const plum = (plants: Seedling[]) => plants.map((p, i) => ({ ...p, colour: [0xa88296, 0x9a7488, 0xb4909c][i % 3] }))
+const orange = [0xa84a2c, 0xb05434, 0x9e4327, 0xaf5c3d]
 const rose = [0xe7b3b4, 0xecc4c2, 0xe09fa4]
 const lean = (x: number, z: number) => new Vector3(x, 1, z).normalize()
 const inside = (line: readonly P2[], x: number, z: number) => {
@@ -82,7 +84,7 @@ function roundBed() {
   }
   grow('edged', flowers)
   grow('edgedLeaf', leaves)
-  grow('bloodleaf', skirt)
+  grow('bloodleaf', plum(skirt))
   soil([...flowers, ...leaves], 0.12)
   // Shoots that hang over the skirt, and small green stuff on the ledge.
   grow(
@@ -115,17 +117,19 @@ function roundBed() {
     ...strays.slice(0, 2).map((p): [number, number, number, number] => [p.x, p.z, p.y + 0.57 * p.scale, 0.75]),
   ]
   for (const [i, [x, z, y, k]] of pots.entries())
-    for (let j = 0; j < 3; j++) {
+    // Those by the walk are full and spill over the rim (A45446S).
+    for (let j = 0; j < (k > 1 ? 7 : 3); j++) {
       const a = j * 1.7 + i * 2.1
+      const lying = k > 1 && j > 2 ? 0.75 : 0
       potted.push({
         x: x + 0.05 * Math.sin(a),
         y,
         z: z + 0.05 * Math.cos(a),
         size: 0.4 * k,
-        height: (0.38 + 0.25 * dice(i * 7 + j)) * k,
+        height: (0.38 + 0.25 * dice(i * 7 + j)) * k * (k > 1 ? 0.8 : 1),
         turn: a,
-        tilt: lean((0.2 + 0.7 * dice(i + 9 * j)) * Math.sin(a), (0.2 + 0.7 * dice(i + 9 * j)) * Math.cos(a)),
-        colour: i !== 4 && i !== 5 ? rose[(i + j) % 3] : [0xc94a26, 0xe7b3b4][j % 2],
+        tilt: lean((0.2 + lying + 0.7 * dice(i + 9 * j)) * Math.sin(a), (0.2 + lying + 0.7 * dice(i + 9 * j)) * Math.cos(a)),
+        colour: k > 1 ? [0x9c3a44, 0xb4646e][j % 2] : rose[(i + j) % 3],
       })
     }
   grow('leggy', potted)
@@ -180,7 +184,7 @@ function patches() {
   for (let i = 0; i < 44; i++)
     white.push({ ...oval(0.99 + 0.05 * dice(i + 430), (i * Math.PI) / 22), size: 0.9 + 0.2 * dice(i + 440), height: 0.8, turn: i, colour: 0xe9e8df })
   grow('lobelia', white)
-  grow('bloodleaf', [...dark, ...low])
+  grow('bloodleaf', plum([...dark, ...low]))
   grow('edged', leafy)
   soil([...dark, ...low, ...leafy], 0.32)
 }
@@ -192,12 +196,12 @@ export function courtPlants() {
     // Young shoots in a loose row before the north wing (A45446S).
     grow(
       'sprig',
-      Array.from({ length: 46 }, (_, i) => ({
-        x: -12.9 - 1.1 * dice(i + 900),
+      Array.from({ length: 110 }, (_, i) => ({
+        x: -12.7 - 1.5 * dice(i + 900),
         y: 0.05,
-        z: -13.7 - 0.115 * i,
-        size: 0.55 + 0.3 * dice(i + 950),
-        height: 1.15 + 0.6 * dice(i + 970),
+        z: -13.6 - 0.05 * i,
+        size: 0.7 + 0.35 * dice(i + 950),
+        height: 1.6 + 0.7 * dice(i + 970),
         turn: 7 * dice(i + 990),
       })),
     )

@@ -11,7 +11,7 @@ export const pierSpots = [45, 135, 225, 315].map((turn) => {
   return { x: bed.x + bed.pier * Math.sin(a), z: bed.z + bed.pier * Math.cos(a), turn }
 })
 export const wall = 0.31 // top of the brick borders
-export const turf = 0.24
+export const turf = 0.08
 // Half circle of the sunk seat at the west end of the walk.
 const bow: P2[] = Array.from({ length: 13 }, (_, i) => {
   const a = (i / 12) * Math.PI
@@ -42,20 +42,21 @@ export const piers: Pier[] = [
   { x: 19.7, z: -13.08, holds: 'elephant' },
   { x: 19.75, z: -17.68, holds: 'elephant' },
   { x: -8.1, z: -12.75, holds: 'vase' },
-  { x: -8.1, z: -18.5, holds: 'nothing' },
-  { x: -2.2, z: -19.35, holds: 'nothing' },
+  { x: -8.1, z: -18.5, holds: 'vase' },
+  { x: -2.2, z: -19.35, holds: 'vase' },
   { x: 12.85, z: -19.3, holds: 'nothing' },
 ]
 // Smaller elephants on blocks before the north wing (A45446S): place, top of the
 // block, heading from +z towards +x, scale, dark or pale glaze.
 export const strays = [
   { x: -1, z: -8.75, y: 0.32, turn: 90, scale: 0.62, dark: true },
-  { x: -8.5, z: -10.5, y: 0.42, turn: 280, scale: 0.88, dark: false },
+  { x: -8.5, z: -10.5, y: 0.42, turn: 280, scale: 1.08, dark: false },
   { x: -8.6, z: -12.05, y: 0.47, turn: 90, scale: 0.8, dark: true },
 ]
-// Dark standing log on the north-east lawn, on gravel behind a low wire (A45449,
-// A45446S). It is cut by the edge of both plates, so its far side is a guess.
-export const log = { x: 16.41, z: -9.05, radius: 0.55, top: 1.36, ring: 0.92 } as const
+// Dark standing log on the north-east lawn, on gravel behind a low wire. A45449
+// and A45446S cut it at the edge of the plate. Its near side is where the two
+// lines of sight cross, its width a guess.
+export const log = { x: 15.81, z: -7.77, radius: 0.55, top: 1.25, ring: 0.92 } as const
 // Oak benches: place, bearing, and whether the wood is still pale.
 export const benches: { x: number; z: number; bearing: number; pale?: boolean; tag?: boolean }[] = [
   { x: 16.85, z: -18.2, bearing: 0 },

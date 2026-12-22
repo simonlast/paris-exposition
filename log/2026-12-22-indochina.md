@@ -10,6 +10,9 @@
 - The hour comes from the shadows. A lamp's shadow on Indochina's wall in A45446S puts the sun 25 degrees high and almost due east. With that sun the front turns from grey to cream, and the picture gains more than from any single object.
 - Young poplars are a new grown tree. The chestnuts that stood here filled the court with the wrong outline.
 
+- An independent critic failed all five close-ups of A45446S. What it changed: the dragon panel is dark with pale studs, the elephants' glaze is broken more softly, the borders are rough and grey-brown, the bench arms roll over at the front, the lamps have a dark cap and a stepped foot, the eaves are dark between the brackets, and two more painted vases and a thick hedge of shoots stand by the north wing.
+- The dark log was fitted to one plate. Two lines of sight put it 1.4 m further from the walk, and show that it is smooth, not barked. The lawns lay about 0.15 m lower than we had them.
+
 ## Did not work
 - The jars were first drawn a quarter too large, because their size came from a slanted view. Set every object against the straight view of the front as well.
 - Rafters that start at the wall poke out through the roof at a hip. Beyond the corner they must start at the hip.
@@ -19,6 +22,9 @@
 - Grey, speckled reliefs in straight sun looked like a shadow fault. Shadows had nothing to do with it: see [the light on statues](2026-12-22-statue-light.md).
 
 ## Open
+- The three glazed reliefs over the porch stay soft. Four plates averaged show no more than separate figures on a dark ground, so nothing sharper was added.
+- In A45446S our tree at the upper right hangs over the roof of the north wing, where the plate shows fine leaves above it only.
+- A dark crouching figure on the lawn before the north wing (A45446S) is not legible and not made.
 - The river side of Colonial Art and the back of Indochina are in no photograph. They repeat the seen fronts on the outline of the plan.
 - Rocks on the grass before Indochina and the marble statue are not made.
 - The rooms inside are not built.
