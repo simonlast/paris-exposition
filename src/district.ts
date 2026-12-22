@@ -30,7 +30,7 @@ import { street } from './street'
 import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
-import { clichyPanes } from './clichy'
+import { shopPanes } from './shopPanes'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
@@ -89,7 +89,7 @@ export function pavilions(
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
   architecture()
-  scene.add(clichyPanes())
+  scene.add(shopPanes())
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
