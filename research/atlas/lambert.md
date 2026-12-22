@@ -12,6 +12,7 @@ On 22 December 2026 six autochromes were solved together with that plan: A45593S
 - The tall shafts reach 10.1 m and the lower ones 8 m. All are about 0.8 m across at the foot.
 - The figures stand 19 m from the axis and 9 m either side of the middle. The two bases also show on the aerial plan.
 - The turf rises about half a metre from the kerb to the trellis. The plates place the kerb, the plinths and the feet of the trellis at different heights.
+- The stone edging stands 21 cm above the walk: an upright face of 11 cm, a hollow of 10 cm and a coping 33 cm wide. Its foot is at x 10.30 on the avenue side of the eastern garden (A47096S).
 - The Ganterie moved 10.2 m south, to z 137.07. Its width was already right: the 12.2 m of the general plan had been replaced by 8.2 m.
 
 Allow 0.3 m along the avenue and 0.2 m across it, and a further metre for anything tied only to the aerial plan.

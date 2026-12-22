@@ -125,14 +125,18 @@ const pebbles = () =>
             dy = y - j - b - hash(p, q + 600)
           const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
           if (d > 1) continue
-          const h = tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
+          const h =
+            tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
           if (h > height) [height, tint] = [h, hash(p, q + 900)]
         }
     }
     const sand = noise(u, v, 210, 210, 8),
       crust = noise(u, v, 88, 88, 3)
     const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
-    return [0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5), relief]
+    return [
+      0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5),
+      relief,
+    ]
   })
 // Cells in one repeat, share of them that are filled, height, and the start of the dice.
 const clots = [
@@ -181,6 +185,9 @@ function leading() {
 function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) {
   for (const [name, material] of Object.entries(materials)) {
     const patch = material.onBeforeCompile
+    material.name ||= 'cours-' + name
+    // The light bake reads the paint without the shader. Tell it that these are roots.
+    material.userData.roots = true
     if (material.userData.program !== shared) material.customProgramCacheKey = () => 'cours-' + name
     material.onBeforeCompile = (s, renderer) => {
       patch.call(material, s, renderer)
@@ -313,7 +320,9 @@ const shades = `
       vec2 wide=max(vec2(.0005),.6*step1*metres);
       vec2 line=(1.-smoothstep(wide*.6,wide*1.4,edge))*.0005/wide;
       joint=max(line.x,line.y);
-      diffuseColor.rgb*=1.-.8*joint;
+      // Some joints are packed with pale dust, others stand open and black.
+      float packed=smoothstep(.3,.62,texture2D(weather,vSite.xz*.9+.4).r+.3*(fract(id*17.)-.5));
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.8*joint),vec3(.20,.18,.15),.55*joint*packed);
     }
     // Hands and clothes polish the wood, dust and old wax dull the corners.
     float touched=vColor.a*2.-1.;
@@ -321,6 +330,31 @@ const shades = `
     float grime=max(0.,-touched);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
     timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
+    // A summer of shoes on the parquet: grit walked in from the garden lies as a
+    // grey film across all blocks alike, thinnest where most feet pass, with
+    // scratches of hobnails in it. A block never lies quite level with the next.
+    vec3 laid=vec3(0.);
+    if(vMapUv.y>=7.5){
+      float broad=texture2D(weather,vSite.xz*.31+.17).r,patch1=texture2D(weather,vSite.zx*1.3+.6).r,fine=texture2D(weather,vSite.xz*6.7).r;
+      float film=clamp(.30+1.3*(broad-.35)+1.2*(patch1-.35)+.9*(fine-.35),.03,.8);
+      float seen=1.-smoothstep(.0008,.005,px),score=0.;
+      if(seen>0.)
+      for(int k=0;k<3;k++){
+        float turn=float(k)*2.1+.6; vec2 way=vec2(cos(turn),sin(turn));
+        vec2 g=vec2(dot(vSite.xz,way),dot(vSite.xz,vec2(-way.y,way.x)))*vec2(5.5,31.)+float(k)*7.3;
+        g.x+=.5*floor(g.y);
+        vec4 dice1=fract(sin(vec4(dot(floor(g),vec2(127.1,311.7)),dot(floor(g),vec2(269.5,183.3)),dot(floor(g),vec2(419.2,371.9)),dot(floor(g),vec2(71.7,157.3))))*43758.5453);
+        vec2 c=fract(g)-.5;
+        // Curved a little, tapering to both ends.
+        float off=abs(c.y-.5*(dice1.x-.5)-1.1*(dice1.y-.5)*c.x-1.6*(dice1.z-.5)*c.x*c.x)/31.;
+        float half1=.0007*(1.-4.*c.x*c.x)*step(.45,dice1.w);
+        score=max(score,(1.-smoothstep(half1,half1+.0006+px,off))*step(.0001,half1)*(.4+.6*dice1.x));
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.185,.168,.142)*(.8+.6*fine),film*(1.-.55*grime));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.24,.20),.7*score*seen);
+      timberRough=clamp(timberRough+.42*film-.06+.2*score*seen,.2,1.);
+      laid=vec3(fract(id*53.)-.5,0.,0.)*.012+vec3(0.,0.,fract(id*97.)-.5)*.022;
+    }
     // Open pores and raised fibre, then the slow waves a plane leaves.
     float close=1.-smoothstep(.0008,.003,px);
     vec2 stepX=vec2(0.,.0011),stepZ=vec2(.002,0.);
@@ -328,7 +362,7 @@ const shades = `
     float over=textureGrad(map,at+stepX,atX,atY).g;
     over*=4.*over;
     float slant=(over-here)*relief*close*(1.-sawn);
-    timberSlope=(flat0?vec3(0.,0.,1.):vec3(0.,1.,0.))*slant*(fract(id*7.)<.5?1.:-1.);
+    timberSlope=(flat0?vec3(0.,0.,1.):vec3(0.,1.,0.))*slant*(fract(id*7.)<.5?1.:-1.)+laid;
   }`
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
@@ -337,14 +371,26 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown' | 'brick'
+    kind:
+      'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown' | 'brick'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown', 'brick']
+  const kinds: Look['kind'][] = [
+    'plain',
+    'lime',
+    'toned',
+    'tile',
+    'zinc',
+    'print',
+    'timber',
+    'drugget',
+    'thrown',
+    'brick',
+  ]
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -357,6 +403,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
       ...options,
     })
     m.userData.program = shared
+    // What the shader below makes of the paint on average, for the light bake.
+    // Lime, tiles and zinc only stray about their own mean.
+    m.userData.shade = ([r, g]: number[]) =>
+      kind === 'print'
+        ? undefined
+        : kind === 'timber'
+          ? (4 * g * g) ** tone[0]
+          : kind === 'toned' || kind === 'drugget' || kind === 'thrown'
+            ? tone[0] + tone[1] * r
+            : 1
     m.customProgramCacheKey = () => shared
     m.onBeforeCompile = (s) => {
       s.uniforms.weather = { value: finishes.smudge }

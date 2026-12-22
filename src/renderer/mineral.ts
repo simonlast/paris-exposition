@@ -214,7 +214,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
   const mat = new T.MeshStandardMaterial({ roughness: 1 })
   // The shader sets the colour. The light bake reads this mean instead.
   mat.userData.albedo =
-    edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
+    edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.37, 0.345, 0.303]
   mat.vertexColors = deck
   mat.customProgramCacheKey = () => 'ground-' + (deck ? 'deck' : kind)
   mat.onBeforeCompile = (s) => {
@@ -233,7 +233,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       )
     s.fragmentShader =
       `varying vec3 surfacePoint;
-      ${border ? 'varying vec4 course;' : ''}
+      ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
       ${groundPars}${hexTiling}${trampled}
       // Filled before the material stages below read it.
@@ -297,18 +297,30 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
           if(out_<.30){
             vec2 q=vec2(course.x,out_+surfacePoint.y);
             g=hexGround(q,dFdx(q),dFdy(q),GRANITE);
-            // One stone per metre. Joints are dark, open by about 8 mm.
-            float stone=floor(course.x),part=fract(course.x);
-            float gap=min(part,1.-part),fw=fwidth(course.x);
-            float joint=(1.-smoothstep(.004,.009+fw,gap))*min(1.,.012/max(fw,.012));
-            float tone=.86+.24*fract(sin(stone*78.233)*437.58);
-            float foot=smoothstep(.01,.075,surfacePoint.y);
+            // Stones of 0.9 to 2.1 m, as the uneven joints in A45551 show.
+            float cell=floor(course.x/1.5),at=course.x-1.5*(cell+.3+.4*kerbDice(cell));
+            float stone=cell-step(at,0.),fw=fwidth(course.x);
+            // Joints are hairlines. At one in three a corner is knocked off.
+            float edgeNear=1.-smoothstep(.0,.035,abs(out_-.03));
+            float chip=.02*edgeNear*step(.66,kerbDice(cell+31.))*(.4+midWear.r);
+            float gap=abs(at)-chip;
+            float joint=(1.-smoothstep(.0015,.004+fw,gap))*min(1.,.005/max(fw,.005));
+            float tone=.94+.1*kerbDice(stone);
             // Dressed stone is far smoother than the walk behind it. Sand
             // packs into the back joint.
             g.colour=mix(vec3(.45,.436,.402),g.colour,.42);
             g.tilt*=.5;
             float back=smoothstep(.262,.292,out_+.012*(midWear.g-.5));
-            g.colour*=tone*mix(.5,1.,foot)*(1.-.68*joint)*(1.-.42*back);
+            // Hubs and boots rub the edge pale. Dirt stays on the face.
+            float face=1.-smoothstep(.095,.112,surfacePoint.y);
+            g.colour*=tone*(1.-.62*joint)*(1.-.42*back)*(1.+.1*edgeNear)*(1.-face*(.1+.22*midWear.b));
+            // Road sand lies against the foot in low drifts, with a dark crack
+            // where it has fallen away (A45551).
+            float drift=.05*smoothstep(.35,.8,midWear.g)+.018*midWear.r;
+            float sand=1.-smoothstep(drift,drift+.012,surfacePoint.y);
+            float crack=(1.-smoothstep(.012,.035,surfacePoint.y))*(1.-smoothstep(.42,.62,midWear.g));
+            g.colour=mix(g.colour,vec3(.47,.44,.385)*(.85+.3*midWear.b),sand*face);
+            g.colour*=1.-.62*crack;
             g.tilt=course.zw*g.tilt.x*.6;
             groundRough=.8;
           } else {

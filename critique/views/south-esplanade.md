@@ -636,6 +636,16 @@ layout 3 · shape 2.5 · art 4 · materials 3.5 · planting 2.5 · light 2.5 · 
 5. The dense pink and white blossom is thin and paper-like
 6. The inner arch splits abruptly into a pale and a nearly black half
 
+**c8b216f1, second critic, on the branch: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 3
+
+1. The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.
+2. The white domed kiosk at the right is missing.
+3. The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.
+4. Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.
+5. The landing before the arch is one blank disc without joints or wear.
+
 **south esplanade d9930200, round 1 blind judge: 2.5 of 4 off, new version kept**
 
 layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
@@ -648,7 +658,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 6. The flower beds have a few white blooms and bare canes instead of masses of pink and white
 7. The veins of the red stone are flat pale shapes, sparser than on the plate, and the pale inside of the arch looks like wood
 
-**Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
+**Next:** Remake the child on the arch, then the domed kiosk at the right.
 
 ## A45415
 

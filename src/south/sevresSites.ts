@@ -4,8 +4,16 @@ import type { Move, Solid } from './solid.ts'
 // urn row and the basin came out on one axis (1.99 and 1.85 m in that frame)
 // and the urns on an even 8.8 m pitch. Neither was imposed. The plan puts the
 // axis near x = 0.3, so the whole group moves 1.6 m west of the fitted frame.
+//
+// Everything below is in that old frame, where nothing fixed the size. The wine
+// tower in A46215S and the air photograph of 24 May 1925 both do: the garden,
+// its urns and the basin are 1.19 times larger. The two agree within 0.5 m, and
+// the photographers' eyes rise from 1.1 to 1.35 m. `fit` turns the old frame
+// into metres on the ground. The two rows of urns stand 23.2 m apart, which
+// A45520S and the air photograph both give; the old frame had them too close.
 export const axis = 0.3
-export const garden = { z: 266.02, reach: 8.87, pitch: 8.8, plinth: 1.1, foot: 1.13, floor: 0.52 }
+export const fit = { x: -0.8, z: 266.1, scale: 1.19 }
+export const garden = { z: 265.1, reach: 9.79, pitch: 8.8, plinth: 1.1, foot: 1.13, floor: 0.52 }
 export const urns = [-1.5, -0.5, 0.5, 1.5].flatMap((i) =>
   [-1, 1].map((s) => ({ x: i * garden.pitch, z: s * garden.reach, s })),
 )
@@ -16,17 +24,20 @@ export const basin = {
   pool: 2.9,
   kerb: 7.15,
   arch: 45,
-  open: 1.055,
-  leg: 1.69,
+  open: 1.035,
+  leg: 1.673,
   thick: 0.32,
 }
-const back = garden.reach - 0.75
+// Depth of the raised floor on either side, where its steps begin.
+export const back = 8.1
+// Square piers with chains between them, in metres from the middle.
+export const piers = { z: 9.2, x: Array.from({ length: 14 }, (_, i) => (i - 6.5) * 2.07) }
 // Walking height on the raised court: a ramp through the middle of the treads.
 export function terraceHeight(x: number, z: number) {
-  const u = Math.abs(x - axis),
-    v = Math.abs(z - garden.z)
+  const u = Math.abs(x - fit.x) / fit.scale,
+    v = Math.abs(z - fit.z) / fit.scale
   if (u > 1.5 * garden.pitch || v > back + 1.33) return 0
-  return garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
+  return fit.scale * garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
 }
 const rad = Math.PI / 180
 const arches = [0, 1, 2, 3].map((i) => (i < 2 ? 1 : -1) * basin.arch + (i % 2) * 180)
@@ -44,22 +55,30 @@ for (let k = 0; k < 40; k++) {
     turn: a * rad,
   })
 }
+const grown = (list: Solid[]): Solid[] => {
+  const k = fit.scale
+  return list.map((s) =>
+    'r' in s
+      ? { x: k * s.x, z: k * s.z, r: k * s.r }
+      : { ...s, x: k * s.x, z: k * s.z, w: k * s.w, d: k * s.d },
+  )
+}
 export const solids: Record<string, Solid[]> = {
   '37a': [
-    ...urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot })),
-    ...[-1, 1].flatMap((s): Solid[] => [
-      // Open ends of the platform, then the lamp posts, hedges and corner piers.
-      { x: s * 1.5 * garden.pitch, z: 0, w: 0.3, d: 2 * back },
-      ...[-1, 1].flatMap((v) => [
-        { x: s * 1.05, z: v * 4, w: 0.56, d: 0.9 },
-        { x: s * 3.9, z: v * 4, w: 5.1, d: 0.6 },
-        { x: s * 7.4, z: v * 4, w: 0.9, d: 0.9 },
-        { x: s * 3.4, z: v * 1.95, w: 4.2, d: 2.2 },
+    ...grown(urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot }))),
+    // Piers and hedges, open in the middle, then the four beds and the basin.
+    ...[-1, 1].flatMap((v): Solid[] => [
+      ...[-1, 1].map((u) => ({ x: u * 7.25, z: v * 8.75, w: 13, d: 1 })),
+      ...[-1, 1].flatMap((u) => [
+        { x: u * 7.05, z: v * 4.75, w: 4.4, d: 5.9 },
+        { x: u * 3.9, z: v * 6.4, w: 1.9, d: 2.7 },
+        { x: u * 4.1, z: v * 4.35, w: 0.9, d: 0.9 },
       ]),
     ]),
-    { x: 0, z: 0, r: 1.25 },
+    { x: 0, z: piers.z - 0.5, w: 1.5, d: 0.9 },
+    { x: 0, z: 0, r: 2 },
   ],
-  '37b': [{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall],
+  '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
     { x: 0, z: -1.12, w: 14.2, d: 16.1 },
     { x: 0, z: -1.65, w: 16.7, d: 4.1 },
@@ -68,15 +87,25 @@ export const solids: Record<string, Solid[]> = {
     { x: 0, z: 15, w: 14, d: 0.6 },
   ],
 }
+// Eight-sided roofs of the air photograph. `cut` is the corner taken off.
+export const hall = { out: 19.5, z: 0.8, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
 export const moves: Record<string, Move> = {
   '37a': {
-    x: axis,
-    w: 2 * (1.5 * garden.pitch + garden.plinth),
-    d: 2 * (garden.reach + garden.foot),
-    h: 7,
+    x: fit.x,
+    z: fit.z,
+    w: 2 * fit.scale * (1.5 * garden.pitch + garden.plinth),
+    d: 2 * fit.scale * (garden.reach + garden.foot),
+    h: 8.4,
   },
-  '37b': { x: axis, z: basin.z, w: 14.3, d: 14.3, h: 3.2 },
-  '37E': { x: axis + 20.2, w: 16.9, d: 15.3, h: 6 },
-  '37W': { x: axis - 20.2, w: 16.9, d: 15.3, h: 6 },
+  '37b': {
+    x: fit.x,
+    z: fit.z + fit.scale * (basin.z - garden.z),
+    w: 14.3 * fit.scale,
+    d: 14.3 * fit.scale,
+    h: 3.8,
+  },
+  // The halls stand behind the outer urns. Their roofs in the air photograph.
+  '37E': { x: fit.x + hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
+  '37W': { x: fit.x - hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
   '18': { w: 16.8, d: 18.4 },
 }
