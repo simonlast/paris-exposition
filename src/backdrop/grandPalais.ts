@@ -247,8 +247,8 @@ function aisles(m: Mass) {
   for (const side of [-1, 1]) {
     const wall = side > 0 ? -45.4 : -133.4,
       foot = -92.5 + side * 29.3
-    const from = side > 0 ? -374 : -166,
-      to = side > 0 ? -166 : -374
+    const from = side > 0 ? -166 : -374,
+      to = side > 0 ? -374 : -166
     const mid = wall + (foot - wall) * 0.42
     // A flat lead gutter walk, a step, then the long slope with its rooflights.
     m.quad([wall, 17.6, from], [wall, 17.6, to], [mid, 18.4, to], [mid, 18.4, from], zinc, Finish.lead)
