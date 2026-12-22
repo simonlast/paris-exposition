@@ -213,6 +213,10 @@ anatomy.
    shrinks back, and it names and stops any leak you did not know of. An open
    bust needs a hull over its cut edges first. Sample the triangles, not only
    their corners: large flat ones leave gaps.
+   **For a figure that comes out whole**, `solid.py raw-512.npz solid.npz .0024
+   .0018` does this by itself: cells that hardly see the sky are
+   inside. The last number closes pits in cloth and eyes. Then `pack.py x name
+   --clean solid.npz`. Two minutes, and half the charts of packing the raw skin.
 10. **Join as distances, not as triangles.** `field.py` turns each closed skin
    into distances on one grid (step 0.0011 of the height). Blend a head or hand
    in over a short stretch of neck or wrist, take the smaller distance between
@@ -238,6 +242,15 @@ anatomy.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
+
+### The short way, for a figure seen from one side
+
+Italy's two niche statues took one hour together, most of it waiting:
+`paint.py` on the blurred crop with every limb and fold named in words, a look
+beside the photograph, a masked second pass for any limb that moved, `cut.py`,
+`trellis.py --res 512`, `solid.py`, `pack.py`. Use it for anything seen from
+more than about ten metres. For a face or hand the visitor can walk up to, go on
+with the steps above.
 
 ### What failed, so nobody tries it again
 

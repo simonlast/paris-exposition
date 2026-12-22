@@ -9,8 +9,15 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Rights: Guénot's work is probably protected in France until the end of 2036. Simon was told on 22 December 2026.
 - His style, read from the 1937 photograph: head bowed so deeply that the hair fills its top half, with a parting and flat combed bands and a low roll over each ear; a short broad mask of a face with a straight nose, heavy lids and small closed lips; round, set-off breasts wide apart, crisp below; one sharp crease under the ribs, deepest at the flanks, above a long flat belly; limbs like smooth columns; a ball of a skull on a plain, full child.
 - Shape: TRELLIS.2-4B (MIT) with DINOv3 features, from the 1937 photograph; hidden limbs, and her head as seen in the photograph, painted with FLUX.2-klein-4B (Apache 2.0). The breasts, waist crease, plain limbs, neck, shoulder slope, rolls of hair and the child's skull were then shaped by measurement from the photograph (`tools/sculpture/lambert/`).
-- Seen in the photographs: her whole front and right side, the pose, hair and bow of the head, all four arms, the child's back, the base. Inferred: the knot at the back of her hair, her back and left side, her left hand round his fist, the child's face and front, and the neck where the head shades it.
+- Seen in the photographs: her whole front and right side, the pose, hair and bow of the head, all four arms, the child's back, the base. Inferred: the knot at the back of her hair, her back and left side, the back of her left hand, the child's face and front, and the neck where the head shades it.
 - Material: pale grey-green, matched by eye to the plate. Whether the garden copy was patinated bronze or tinted plaster is not settled.
+
+## Two statues in the niches of Italy's front
+
+- Photographs: La Construction moderne, 1 November 1925, page 5 (link only), for the left figure, which is only about 115 pixels tall; Auguste Léon, A47919S and A45523S, for the right one, smaller still. The same pair stands there in June and in November. The article names Zanelli for the statues of the front; whether that means these two is not settled.
+- Shape: each figure redrawn sharp with FLUX.2-klein-4B (Apache 2.0) from the blurred photograph, checked beside it for outline and pose, then shaped with TRELLIS.2-4B (MIT). Left: his right arm came back across the hip, so that part alone was painted again after the photograph.
+- Seen: left, the band round his hair, the head turned to the inscription, bare chest, right hand held out, left hand behind the hip, mantle knotted at the right hip and falling in a slant over the left thigh, bare feet, the low block. Right, the short hair, the arm across the chest, cloth gathered at the left wrist, long drapery with hanging points, legs close together.
+- Inferred: both faces, the small folds, hands and feet, the sandals, and both backs, which the niches hide.
 
 ## Cast over L'Acropole, and its repeats on the bridge
 

@@ -9,6 +9,8 @@ export function quayStone() {
   const mat = new T.MeshStandardMaterial({ roughness: 0.93 })
   mat.name = 'Quay masonry'
   mat.userData.bankShadow = true
+  // What the shader leaves of the paint, for the light bake.
+  mat.userData.shade = 0.73
   mat.customProgramCacheKey = () => 'quay-masonry'
   mat.onBeforeCompile = (s) => {
     s.vertexShader =
