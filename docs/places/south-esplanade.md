@@ -38,7 +38,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
 - The Diamantaires' frieze is traced as real relief in `diamantaireFrieze.ts`, from faces squared up at 500 px a metre.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
-- Pavilion 18 has a narrow slated arm from x 17.2 to 32.4 with its ridge on z 316, 7.5 m high at the ends and 9.8 m in the middle, crossed by the gables. A47971S and A45557S were read together.
+- Pavilion 18 has four narrow slated arms about a hub at x 25.1, z 314.2: 7.5 m high at the ends and 9.5 m in the middle. The west and east gables stand 8.4 m from the hub, the north face 9.2 m behind the plot's middle. A47971S, A46722S and the air photograph were read together. The north and east walls are inferred.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
 - The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
@@ -52,6 +52,16 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - The esplanade slab has a square hole for Vacherot's garden (`landscape.ts`). `groundHeight` knows the floor, steps and lawns through `courtFloor()`.
 - Plan III (plate 0016) places houses west of the avenue to about half a metre. One photograph alone could not give the lens for the garden. The plan's 9.4 m from door to fountain settled it at 45 degrees.
 
+## Sèvres and its two gardens
+
+- Everything is 1.19 times the size of the first fit. The wine tower in A46215S and the vertical air photograph agree on it within half a metre. `fit` in `src/south/sevresSites.ts` turns the first fit's numbers into metres.
+- Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-0.8, 294.0).
+- The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.5 m either side of the axis. Fascia 4.96 to 6.02 m, a projecting ledge under it, reeded plaster to 2.95 m, no windows. `src/south/sevresHalls.ts`.
+- Between urns and beds runs a row of square piers 2.07 m apart with chains and clipped evergreen. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
+- Tricolours at (10, 259.4), 11 m high, and at (29.2, 296.3), 15 m high. Avenue lamps at (27.3, 287.5) and (-30.2, 288.2).
+- The northeast wine tower stands at z 295.7. The porch of the gallery runs on to it over the last 2 m.
+- Wikimedia Commons serves the plates marked S at 1920 pixels, twice the size we had: change `960px` to `1920px` in the address.
+
 ## Open
 
 The order to take these in is in [the record](../../critique/views/south-esplanade.md).
@@ -62,14 +72,16 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
-- A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
+- A45501S and A47981S show a small round domed building where plot 38 has a plain hall. In A45501S it stands at a bearing of 60 degrees from (-10.8, 304.4): octagonal, with a ribbed white dome, a door toward the avenue and a glazed corner.
+- Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) and the blue globes behind the far arches (A45520S) are not built. The porch doors are inferred.
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
-- Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
+- Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy. Céline Lepage's _Femme de Marrakech_ stands in its place. It was published by Goldscheider and shown at the fair, but no source says in which window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
+- Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
-- Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).
+- Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2).
 - Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. A tall round arch stands beside the library there and is missing here.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.

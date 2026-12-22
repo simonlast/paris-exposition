@@ -87,7 +87,17 @@ flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
 A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure, or a relief with the free parts masked.
+statue route for each figure. The Belgian frieze was made that way:
+
+- Redraw each figure alone from its piece of the plate, in the sculptor's own
+  manner. Name that manner from a work of theirs that survives.
+- `outline.py` cuts it from the dark ground in two seconds.
+- `trellis.py --res 512` is enough at a distance of 10 m or more.
+- `frieze.py` skins it, and stands it where its outline lies on the plate. Its
+  skin is calmer than the one in `pack.py`, and it turns a figure that
+  `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
+  sees more sky, neighbours vote on it, and one Poisson solve goes through all.
+  A seated figure that is open underneath closes well.
 
 ## Statues: about two hours each, mostly unattended
 
@@ -183,6 +193,12 @@ anatomy.
    `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
    fingers nearly as thick between the joints as at them, or they look bony, and
    bend every joint the same way. This took an hour and beat every shaped hand.
+   First decide which side of the hand you see. We built her left hand with its
+   back to the camera, and seven critics called it a knob. The lit strip in the
+   1937 photograph was her thumb and the dark part the hollow of her palm: turned
+   round, it fell on the photograph's outline at once (`lambert/hold.py`). Draw
+   the outline over the photograph for one hand alone, enlarged, before you
+   judge its fingers. Two hands that touch are built together, in one frame.
 9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
    the sharper the picture. Counting crossings then fails and leaves rough
    patches. `wrap.py` swells the points, keeps what outside air can reach and
@@ -194,7 +210,9 @@ anatomy.
    in over a short stretch of neck or wrist, take the smaller distance between
    bodies, round the base block, and draw one skin through zero.
    `lambert/asm.py` does the whole statue in about three minutes, and `lambert/finish.py` repeats
-   only the last touches in one. A
+   only the last touches in one. `lambert/fuller.py` then fills hollows and calms
+   lumps in 25 seconds: keep every change wide and gentle (blur 4 to 7 thousandths
+   of the height, fading over 60 to 80), or it leaves a seam at its own edge. A
    small local blur of the distances mends rough finger edges. When a new head
    bows differently from the body's first one, do not blend the two necks: cut
    both away and set a plain bent column between them, joined softly at each end
@@ -204,7 +222,11 @@ anatomy.
    `--clean` uses that file as it is, so delete an old one of the same name.
 12. **Place.** `fit.py` against a registered plate, trying every facing. A cast
    and the garden copy, photographed from different spots, agree to about 85%.
-13. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
+13. **Look at it alone, in its real stone.** `alone.mjs name picture.jpg` draws one
+   statue with a sun and a sky in four seconds, against two to three minutes for
+   the garden. Tune grain and weathering here. The stone in `src/sculpture.ts`
+   is shared by every statue, so check another one too.
+14. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
@@ -217,6 +239,8 @@ own file names and numbers: read them as a worked example and copy what you need
 | Several views at once in the coarse stage | Tangled limbs, a third arm |
 | Both bodies from one cut-out | The child melts into her leg |
 | Letting the image model redraw a face it can see | Another person's face |
+| Calming a region strongly within a narrow edge | A belt at the waist, a crescent on the back |
+| Pores 5 mm wide in the stone | Concrete. Under 3 mm and rare, it is stone |
 | Hair with strong highlights in the input | A knob on the forehead |
 | Closest-point fitting for a hand | It spins round the wrist |
 | Flattening the photograph's light before shaping | A correct, generic body: the sculptor's forms were in that light |

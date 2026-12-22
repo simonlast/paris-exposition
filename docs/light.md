@@ -52,4 +52,6 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - Crisp shadows in photographs climb in small steps on long cornices, because the map holds about 5 cm a texel there.
 - A room volume is a box. Where the room has cut corners, name it in `corners` in `src/renderer/bounce.ts`, or its light glows on the outside of the corner walls, as it did on Pomone's crown.
 - Only the Polish hall and L'Esprit Nouveau have a room volume. L'Esprit Nouveau is still about half a stop too bright against exact light.
+- Air in a room carries no outdoor haze (`roomAir`). If a dark room looks milky, check first that its surfaces lie inside the room's box.
+- A room with a `lantern` takes that opening in seven parts, so each carved face gets its own light and sheen. `opening` in `src/renderer/bounce.ts` corrects its size and adds the beams that shade it, without a new bake.
 - Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.

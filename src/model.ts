@@ -26,10 +26,13 @@ import {
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, quayLevel } from './albert/quay.ts'
+import { espagneLevel } from './outer/espagnePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
+import { asie } from './albert/asiePlan.ts'
+import { colonial } from './albert/colonialPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
 import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
@@ -44,6 +47,7 @@ import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
+import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
@@ -216,6 +220,8 @@ export const places = plan.map((p) => {
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
   if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
+  if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
   if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return besideVictor(relocate(p))
@@ -229,7 +235,8 @@ export const banks = (x: number) => -x * 0.1
 // South bank coordinates along the quay and inland from z + 0.1x = 56.
 // The western setback opens the view below plot 55. The last retaining
 // return on the eastern side meets plot 54.
-export const westApron = { start: -140, end: -65, back: 21.4 }
+// West of -140 it runs on under the deck of the carousel (river/carrousel.ts).
+export const westApron = { start: -180, end: -65, back: 21.4 }
 // Stairs from the street to the lower quays, mirrored about the bridge.
 export const quaySteps = { head: 33.9, landing: [39.3, 41.4], tail: 46.8, near: 17.05, far: 21.4 }
 export const eastApron = {
@@ -237,9 +244,12 @@ export const eastApron = {
   turn: 31.75,
   step: quaySteps.head,
   end: 79,
-  // The parapet stops on the west side of plot 54. The lower
-  // deck continues below its columns to the far side.
-  underHall: 85.77,
+  // The parapet stops on the west side of plot 54, whose rear stands on solid
+  // quay as far as its east side.
+  hall: 85.77,
+  // The low quay runs on under plots 54 and 53. A-144_0025 and A-144_0029 show
+  // it going on to the Concorde. Ours still ends here, clear of the grown trees.
+  underHall: 138,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -441,6 +451,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -188 && x < -164 && z > -122 && z < -102) {
+    const { x: X, z: Z, bearing } = outer.Espagne
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)
@@ -688,6 +705,8 @@ export const galleryHedges = [
 ] as const
 // Ground with nothing standing on it, in the fair or beyond.
 export function clearGround(x: number, z: number) {
+  const hall = inVitrail(x, z)
+  if (hall !== undefined) return hall
   for (const h of galleryHedges)
     if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
@@ -789,6 +808,14 @@ export function clearGround(x: number, z: number) {
         : Math.min(eastApron.ledge, eastApron.lip + Math.max(0, apronX - eastApron.start + 0.32))
     if (river < 56 + edge * Math.sqrt(1.01) + 0.8) return false
   }
+  // Past plot 54 the drop to the low quay has a parapet of its own.
+  if (
+    z > 0 &&
+    apronX > eastApron.hall - 0.5 &&
+    apronX < eastApron.underHall + 0.75 &&
+    river < 56 + eastApron.back * Math.sqrt(1.01) + 0.8
+  )
+    return false
   // The street parapet behind the head of the eastern stairs.
   if (
     z > 0 &&

@@ -12,6 +12,7 @@ import { build, createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
 import { randomInt } from 'node:crypto'
+import { createServer as createHttpServer } from 'node:http'
 import {
   cpSync,
   existsSync,
@@ -40,7 +41,10 @@ const only = option('only')?.split(',')
 const wanted = (list) => list.filter((v) => !only || only.includes(v.name))
 const root = realpathSync(resolve(import.meta.dirname, '..'))
 const out = join(root, '.test/proof', option('name') ?? mode)
-rmSync(out, { recursive: true, force: true })
+// With --keep, slow reference pictures of still views that are there already stay.
+// With --judge, take the pictures that an earlier run left there.
+const drawn = args.includes('--judge')
+if (!drawn && !args.includes('--keep')) rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 const began = Date.now()
 const minutes = () => (Date.now() - began) / 60000
@@ -442,11 +446,11 @@ async function scale() {
   write(
     `## Scale: ${sides.old.name} against ${sides.new.name}`,
     '',
-    `On ${machine()}. Every triangle cut in 4, 9 or 25${near ? ', within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : ' everywhere'}.`,
+    `On ${machine()}. Every triangle ${near ? 'of the shapes that reach within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : 'of the scene'} is cut in 4, 9 or 25. In brackets: millions of triangles drawn.`,
     '',
   )
   write(
-    '| Triangles in the scene | Version | ' +
+    '| Triangles of those shapes | Version | ' +
       views.map((v) => v.name).join(' | ') +
       ' | First picture | Shapes on the card |',
     '|---|---|' + views.map(() => '---:|').join('') + '---:|---:|',
@@ -471,7 +475,10 @@ async function scale() {
         write(
           `| ${label} | ${name} | ` +
             views
-              .map((v) => number(median(good.map((g) => median(g.stills[v.name].all)))) + ' ms')
+              .map(
+                (v) =>
+                  `${number(median(good.map((g) => median(g.stills[v.name].all))))} ms (${(good[0].stills[v.name].triangles / 1e6).toFixed(1)})`,
+              )
               .join(' | ') +
             ` | ${number(median(good.map((g) => g.first / 1000)))} s | ${number(good[0].memory.buffers + (good[0].memory.webgpu ?? 0))} MB |`,
         )
@@ -497,7 +504,15 @@ async function looks() {
     ;(files[who][name.split('.')[0]] ??= []).push(file)
   }
   const same = sides.old.sha === sides.new.sha
-  for (const side of [sides.old, sides.new]) {
+  if (drawn)
+    for (const who of Object.keys(files))
+      for (const { name, lead, frames } of [...names.stills, ...names.clips]) {
+        const list = frames
+          ? frames.map((_, i) => `${who}-${name}.${i}.png`).slice(lead)
+          : [`${who}-${name}.png`]
+        if (list.every((f) => existsSync(join(out, f)))) files[who][name] = list
+      }
+  for (const side of drawn ? [] : [sides.old, sides.new]) {
     const rules = patch('reference')
     const server = await createServer({
       root: side.path,
@@ -510,12 +525,22 @@ async function looks() {
     const base = server.resolvedUrls.local[0]
     try {
       for (const slow of side.side === 'new' && same ? [false] : [true, false]) {
+        const ready = names.stills.map(({ name }) => `${side.side}-true-${name}.png`)
+        if (slow && args.includes('--keep') && ready.every((f) => existsSync(join(out, f)))) {
+          names.stills.forEach(({ name }, i) => (files[`${side.side}-true`][name] = [ready[i]]))
+          continue
+        }
         const browser = await launch()
         // The reference is always drawn the old way, by the version's own scene.
         const { page, info } = await open(browser, base, side, slow ? { finer: 4, plain: true } : {})
         pictureWidth = info.size[0]
+        if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
         const who = side.side + (slow ? '-true' : '')
         say(who, 'open')
+        if (gpu && !slow && names.stills.length)
+          (report.arrival ??= {})[who] = await page.evaluate((o) => window.proof.arrival(o), {
+            view: names.stills[0].view,
+          })
         for (const { name, view } of names.stills) {
           let data
           if (slow)
@@ -565,24 +590,25 @@ async function looks() {
     existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {},
   )
   const context = await browser.newContext()
-  await context.route('http://proof.local/**', (r) => {
-    const name = new URL(r.request().url()).pathname.slice(1)
-    if (!name)
-      return r.fulfill({
-        contentType: 'text/html',
-        body: '<script type="module" src="/judge.js"></script>',
-      })
-    const mine = name.endsWith('.js') ? join(root, 'tools/proof', name) : join(out, name)
-    return r.fulfill({
-      contentType: name.endsWith('.js') ? 'text/javascript' : 'image/png',
-      body: readFileSync(mine),
-    })
+  const shelf = createHttpServer((request, response) => {
+    const name = new URL(request.url, 'http://shelf').pathname.slice(1)
+    if (/\.\.|\/\//.test(name)) return response.writeHead(404).end()
+    if (!name) {
+      response.writeHead(200, { 'content-type': 'text/html' })
+      return response.end('<script type="module" src="/judge.js"></script>')
+    }
+    const script = name.endsWith('.js')
+    const file = script ? join(root, 'tools/proof', name) : join(out, name)
+    if (!existsSync(file)) return response.writeHead(404).end()
+    response.writeHead(200, { 'content-type': script ? 'text/javascript' : 'image/png' })
+    response.end(readFileSync(file))
   })
+  await new Promise((done) => shelf.listen(0, '127.0.0.1', done))
   const helpers = await Promise.all(
     [0, 1, 2].map(async () => {
       const page = await context.newPage()
       page.setDefaultTimeout(1200000)
-      await page.goto('http://proof.local/')
+      await page.goto(`http://127.0.0.1:${shelf.address().port}/`)
       await page.waitForFunction(() => window.cut)
       return page
     }),
@@ -631,7 +657,12 @@ async function looks() {
   }
   await Promise.all(
     helpers.map(async (page) => {
-      while (jobs.length) await jobs.shift()(page)
+      while (jobs.length) {
+        await jobs.shift()(page)
+        // Lets go of the pictures. They are large, and the browser keeps them.
+        await page.reload()
+        await page.waitForFunction(() => window.cut)
+      }
     }),
   )
   const order = [
@@ -664,6 +695,7 @@ async function looks() {
   }
   writeFileSync(join(out, 'blind-key.json'), JSON.stringify(key, null, 1))
   await browser.close()
+  shelf.close()
   const f = (n) => n.toFixed(3)
   write(
     `## Looks: ${sides.old.name} against ${sides.new.name}`,
@@ -688,6 +720,11 @@ async function looks() {
         `| ${r.name} | ${[r.old.mean, r.new.mean, r.old.worst, r.new.worst, r.old.jump, r.new.jump].map((n) => (100 * n).toFixed(2)).join(' | ')} |`,
     ),
   )
+  for (const [who, a] of Object.entries(report.arrival ?? {}))
+    write(
+      '',
+      `Standing still while ${who} finishes, over ${a.frames} frames: the largest change of a patch between two frames is ${(100 * a.worst).toFixed(2)}% of full brightness.`,
+    )
   for (const r of report.restless ?? []) write('', `The picture never came to rest: ${r}`)
   if (report.unmatched)
     for (const [side, list] of Object.entries(report.unmatched))

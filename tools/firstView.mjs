@@ -71,7 +71,13 @@ try {
         ],
         mipmaps: ['generateMipmap'],
         buffer: ['bufferData', 'bufferSubData'],
-        draw: ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'],
+        draw: [
+          'drawElements',
+          'drawArrays',
+          'drawElementsInstanced',
+          'drawArraysInstanced',
+          'multiDrawElementsInstancedWEBGL',
+        ],
         resolve: ['blitFramebuffer'],
         lookup: [
           'getProgramParameter',
@@ -91,6 +97,20 @@ try {
         if (at !== this.READ_FRAMEBUFFER) target = f
         bind.call(this, at, f)
       }
+      // Joined parts are drawn by an extension. Its calls act on the context.
+      const extension = gl.getExtension
+      gl.getExtension = function (wanted) {
+        const found = extension.call(this, wanted)
+        if (wanted !== 'WEBGL_multi_draw' || !found) return found
+        joinedDraw.inner ??= found
+        return {
+          multiDrawElementsInstancedWEBGL: (...args) => this.multiDrawElementsInstancedWEBGL(...args),
+        }
+      }
+      gl.multiDrawElementsInstancedWEBGL = function (...args) {
+        return joinedDraw.inner.multiDrawElementsInstancedWEBGL(...args)
+      }
+      const joinedDraw = gl.multiDrawElementsInstancedWEBGL
       let serial = 0
       const id = (o) => (o ? (o.serial ??= ++serial) : 0)
       for (const [kind, names] of Object.entries(kinds))
@@ -120,7 +140,9 @@ try {
                 (window.current ?? '?') +
                 ' · ' +
                 (name.endsWith('Instanced') ? args.at(-1) + ' × ' : '') +
-                args[name.startsWith('drawElements') ? 1 : 2]
+                (name.startsWith('multi')
+                  ? args.at(-1) + ' pieces'
+                  : args[name.startsWith('drawElements') ? 1 : 2])
             } else if (kind === 'upload')
               what =
                 name +
