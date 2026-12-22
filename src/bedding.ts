@@ -112,15 +112,22 @@ function shrub(w: Weave, h: Habit) {
       }
       if (h.bloom && w.rnd() < h.bloom) {
         const end = twig[twig.length - 1]
-        for (let f = 0; f < 3 && w.keep(); f++)
+        for (let f = 0; f < 3 && w.keep(); f++) {
+          const at = end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03)))
+          const face = V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize()
+          // A closer flower draws more numbers, which must not move the leaves.
+          const { rnd } = w
+          w.rnd = random(977 * k + 31 * i + f)
           w.floret(
-            end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
-            V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
+            at,
+            face,
             h.flower ?? 0.021,
             [0.9, 0.9, 0.9],
             0.95,
             0.8,
           )
+          w.rnd = rnd
+        }
       }
     }
   }
@@ -708,7 +715,7 @@ const species = {
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
   yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
-  olive: { grow: (w: Weave) => shrub(w, olive), near: 13, whole: 9, coarse: 3.4, forms: 2 },
+  olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
   bronze: {
     grow: (w: Weave) =>
@@ -721,7 +728,7 @@ const species = {
         fresh: [0.24, 0.24, 0.12],
         tip: [0.24, 0.17, 0.1],
       }),
-    near: 13,
+    reach: 4.6, near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -742,7 +749,7 @@ const species = {
         bare: 0.08,
         upright: 0.85,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
@@ -764,7 +771,7 @@ const species = {
         bare: 0.06,
         upright: 0.85,
       }),
-    near: 13,
+    reach: 4.6, near: 13,
     whole: 9,
     coarse: 3.2,
     forms: 3,
@@ -786,7 +793,7 @@ const species = {
         upright: 0.5,
         sag: 0.04,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -807,7 +814,7 @@ const species = {
         tip: [0.24, 0.25, 0.1],
         bloom: 0.14,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
@@ -833,7 +840,7 @@ const species = {
         bloom: 0.3,
         flower: 0.036,
       }),
-    near: 13,
+    reach: 3.6, near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 3,
@@ -1113,11 +1120,30 @@ vec4 leafVeins(vec2 p, bool fan){
     float across=abs(p.x);
     vein=line(across,.05*(1.1-.5*p.y),2.*aa);
     float slant=abs(fract(3.2*p.y-1.5*across+.15*step(0.,p.x))-.5)*.31;
-    vein=max(vein,.6*line(slant,.012,aa));
+    vein=max(vein,.32*line(slant,.007,aa));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
     tone=sin(9.*p.x+5.*p.y)*sin(17.*p.y);
   }
   return vec4(vein*seen,seen,tone*seen,puff*seen);
+}
+float speck(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float grain(vec2 p){
+  vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
+  return mix(mix(speck(i),speck(i+vec2(1,0)),f.x),mix(speck(i+vec2(0,1)),speck(i+1.),f.x),f.y);
+}
+// Bark of a shrub: long shallow cracks, blotches of grey and a few pale pores.
+// x is its tone, y how clearly it is seen and z its height.
+vec3 barkOf(vec2 p){
+  float up=(-p.y-.1)*5.555, round=abs(p.x);
+  float seen=1.-smoothstep(.002,.012,length(vec2(dFdx(up),dFdy(up))));
+  seen*=1.-smoothstep(.05,.16,fwidth(round));
+  if(seen<=0.) return vec3(1.,0.,0.);
+  float crack=grain(vec2(9.*round+1.5*grain(vec2(4.*round,14.*up)),22.*up));
+  float fine=grain(vec2(26.*round,120.*up));
+  float blotch=grain(vec2(2.5*round,11.*up));
+  float pore=smoothstep(.8,.9,grain(vec2(24.*round,260.*up)))*smoothstep(.45,.7,grain(vec2(3.*round,40.*up)));
+  float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.7*pore;
+  return vec3(mix(1.,tone,seen),seen,seen*(smoothstep(.2,.5,crack)+.3*fine+.4*pore));
 }
 `
 // Mown grass is never level. Tufts a hand across stand above thin, dark
@@ -1335,9 +1361,13 @@ function beddingMaterial(clock: { value: number }) {
               if(abs(vPlant.y-1.)<.5) tissue*=1.-.36*smoothstep(.36,.52,ring)*(1.-smoothstep(.6,.78,ring));
               tissue*=.9+.17*r;
             }
-            tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x);
+            tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x*(vPlant.y>.5 ? 1. : .6));
             // Tissue between the veins is uneven in age and wax.
             tissue*=1.+.1*net.z;
+          } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
+            vec3 bark=barkOf(vPlant.zw);
+            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.25,1.2,1.1),.35*bark.y)*1.15*bark.x;
+            net.yw=bark.yz;
           } else if(petal>.5){
             // Fine lines run out from the claw, where the colour is deepest.
             float along=.5+.5*vPlant.w, line=vPlant.z*(1.3+along)*9.;
@@ -1354,12 +1384,12 @@ function beddingMaterial(clock: { value: number }) {
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           if(abs(vPlant.y-2.)<.5) normal*=faceDirection;
-          if(blade>.5 && net.y>.001){
-            // The blade puffs up between sunken veins.
+          if(net.y>.001){
+            // The blade puffs up between sunken veins, and bark is cracked.
             vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
             vec3 r1=cross(dy,normal), r2=cross(normal,dx);
             float det=dot(dx,r1);
-            float scale=.0022*net.y;
+            float scale=(vPlant.y>.5 ? .0022 : blade>.5 ? .0004 : .0008)*net.y;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1419,10 +1449,13 @@ type Level = { name: string; coarse: number; fine?: boolean; until: number; from
 const ladder = (kind: Species): Level[] => {
   const steady = habit(kind)
   if (steady) {
+    // Within `reach` of the stem every leaf in the light has its full outline.
+    const own: { near: number; reach?: number } = species[kind]
     const { whole, fall } = steady
     const second = Math.round(3.2 * whole) / 2
     const level = (name: string, from: number, until: number) => ({ name, from, until, coarse: Math.max(1, (from / whole) ** fall) })
     return [
+      ...(own.reach ? [{ ...level(' · fine', whole, own.reach), fine: true }] : []),
       level('', whole, second),
       level(' · middle', second, Infinity),
       level(' · distant', close, Infinity),
