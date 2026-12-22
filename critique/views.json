@@ -17127,5 +17127,81 @@
     "score": 2
    }
   ]
+ },
+ "A47983": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.",
+     "A trunk and its boughs cover the column on the right, whose broad capital is clear in the photograph, and the crowns fill the frame where sky shows above a domed tree.",
+     "The door is shut, orange-brown with brass bars. The photograph shows pale, weathered leaves, one open on a dark interior, under one deep slab of a canopy with a broad sloping underside.",
+     "The wall is smooth cream and both reliefs are blurred like wax. The photograph shows mottled, trowelled plaster and crisp, deep carving.",
+     "The beds are separate round lime-yellow puffs. The photograph has long, dense beds with red centres.",
+     "A black faceted lump hovers over the bed, a blank white slab lies on the grass, and a long grey fence stands where the photograph has a slatted pavilion with a pale roof."
+    ],
+    "holds": "The composition of the carved relief matches the photograph.",
+    "close": [
+     {
+      "name": "01 carved relief",
+      "real": false,
+      "true": false,
+      "worst": "Contours melt into the ground like wax"
+     },
+     {
+      "name": "02 door lintel and canopy",
+      "real": false,
+      "true": false,
+      "worst": "Shut brown doors with brass bars"
+     },
+     {
+      "name": "03 statue beside the door",
+      "real": false,
+      "true": false,
+      "worst": "Statue missing, plain box"
+     },
+     {
+      "name": "04 second statue",
+      "real": false,
+      "true": false,
+      "worst": "Statue missing, glossy relief behind"
+     },
+     {
+      "name": "05 statues in the garden",
+      "real": false,
+      "true": false,
+      "worst": "All three missing, a black lump hovers"
+     },
+     {
+      "name": "06 trees",
+      "real": false,
+      "true": false,
+      "worst": "A trunk covers the column"
+     },
+     {
+      "name": "07 beds and wire fence",
+      "real": false,
+      "true": false,
+      "worst": "Lime-yellow puffs, white slab on the grass"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
