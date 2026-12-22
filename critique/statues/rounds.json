@@ -403,11 +403,16 @@
     "before": "f1d5e32c2a0a1358"
   },
   "petit-lance": {
-    "shape": "dba23d853034a77d",
-    "verdict": "waiting",
-    "bad": 1.5,
-    "worst": "16: face smears, staff thins to a wire; ranked above the mother and child; proportions not measured yet, so it rests",
-    "date": "2026-12-22"
+    "shape": "83fd45330b914b25",
+    "verdict": "pass",
+    "bad": 2.5,
+    "worst": "16: from her right the face is a smeared edge without readable eye or mouth. No joint fault, ranked above the mother and child",
+    "date": "2026-12-22",
+    "ratios": {
+      "plate": "Guérinet 1900, plate 18, laid flat",
+      "head": [18.5, 19.0],
+      "headWidth": [19.5, 19.6]
+    }
   },
   "petit-tympanum-high": {
     "shape": "10f11ae3bd0b62fe",
