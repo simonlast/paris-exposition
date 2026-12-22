@@ -9,8 +9,8 @@ import { stockScale } from './shopStock.ts'
 export const tetardDoor = { rear: -0.56, half: 0.419, h: 3.07, sill: 0.46 }
 
 // The round mirror on the door, inside its silver hoop. It shows what the door
-// pane would show at this place, but with all of the light.
-const mirror = new T.CircleGeometry(0.1734, 64)
+// pane would show at this place, but with all of the light. It hangs just behind.
+const mirror = new T.CircleGeometry(0.1744, 64)
 mirror.name = 'Tétard · mirror'
 mirror.setAttribute(
   'silver',
@@ -34,7 +34,7 @@ export function tetard(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.B
   pane(-outer, -0.01, -wing, -0.01)
   pane(-wing, -0.01, -door, rear)
   pane(-door, rear, door, rear, m.glass.tetard.material)
-  put(mirror, m.secondaryGlass, 0xffffff, 0, 2.1663, rear + 0.034, 1, 1, 1)
+  put(mirror, m.secondaryGlass, 0xffffff, 0, 2.1653, rear - 0.032, 1, 1, 1)
   pane(door, rear, wing, -0.01)
   pane(wing, -0.01, outer, -0.01)
   put(cube, m.stone, 0xc1ad98, 0, 3.086, -0.794, 2.914, 0.046, 1.534)

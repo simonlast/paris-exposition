@@ -157,9 +157,17 @@ test('Silver and crystal stand where the plate shows them', () => {
     [597, 1395, 'silver'],
     [1690, 1430, 'crystal'],
     [1003, 1272, 'mirror'],
+    [898, 1259, 'silver'],
     [1003, 994, 'goods'],
   ])
     assert.equal(first(x, y), finish, `${x}, ${y}`)
+  // Both cords of the mirror. They are five pixels wide in the plate.
+  for (const x of [895, 1111])
+    for (const y of [1175, 1210, 1240])
+      assert.ok(
+        [-2, -1, 0, 1, 2].some((d) => first(x + d, y) === 'goods'),
+        `cord at ${x}, ${y}`,
+      )
 })
 test('Tétard stays within its reveal, behind its glass, with a clear aisle', () => {
   const aisle = new T.Box3(new T.Vector3(-0.35, 0.24, -1.51), new T.Vector3(0.35, 2.1, -0.7))
@@ -174,8 +182,8 @@ test('Tétard stays within its reveal, behind its glass, with a clear aisle', ()
     for (let i = 0; i < p.count && names.get(o); i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
       assert.ok(!aisle.containsPoint(v), 'in the aisle')
-      // The door carries silver too, in front of the glass.
-      if (!stock || (Math.abs(v.x) < 0.42 && v.z > -0.57)) continue
+      // The mirror hangs in its silver hoop just behind the door.
+      if (!stock || (Math.abs(v.x) < 0.42 && v.z > -0.612)) continue
       const x = Math.abs(v.x)
       const glass = x > 0.96 ? -0.01 : -0.01 - ((0.96 - x) * 0.55) / 0.541
       assert.ok(v.z < glass - 0.004 && x < 1.465, `${names.get(o)} at ${v.toArray()}`)

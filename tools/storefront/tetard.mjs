@@ -389,9 +389,11 @@ for (const s of both) {
     (t) => size(6 + 7 * Math.sin(Math.PI * t) ** 2, door),
     { front: door + 0.036, deep: 0.03, blow: 0.0085, bite: 0.0034, skew: 0.35 },
   )
-  // Round mirror in a double silver hoop with bosses, on two hinges.
-  const c = at(1003, 1272.5, door + 0.03)
-  const R = size(97, door)
+  // Round mirror in a double silver hoop with bosses. It hangs behind the glass of the
+  // door, because the street lies over its cords in the plate, on two twisted cords.
+  const hang = door - 0.036
+  const c = at(1003, 1272.5, hang)
+  const R = size(97, hang)
   // Its glass is the shared pane of src/tetard.ts, silvered: it mirrors the shop opposite.
   for (const [r, w, z] of [[R - 0.008, 0.0045, 0.008], [R + 0.004, 0.0035, 0.004]]) // prettier-ignore
     tube(Array.from({ length: 73 }, (_, i) => V(c.x + r * Math.cos((i * Math.PI) / 36), c.y + r * Math.sin((i * Math.PI) / 36), c.z + z)), w, 'silver', { finish: 'silver', sides: 6 }) // prettier-ignore
@@ -399,11 +401,39 @@ for (const s of both) {
     const t = (a * Math.PI) / 180
     knob(V(c.x + (R + 0.006) * Math.cos(t), c.y + (R + 0.006) * Math.sin(t), c.z + 0.008), 0.0055)
   }
-  for (const s of both)
-    for (const y of [1259, 1281]) {
-      const p = at(1003 + s * 105, y, door + 0.02)
+  // The right pair of clips sits a little lower.
+  for (const [s, ys] of [
+    [-1, [1259, 1281]],
+    [1, [1267, 1290]],
+  ]) {
+    // prettier-ignore
+    for (const y of ys) {
+      const p = at(1003 + s * 105, y, hang - 0.002)
       box(pose(p.x, p.y - 0.007, p.z), 0.034, 0.013, 0.026, 'silver', 'silver', 0.002, 'silver')
     }
+    const foot = at(1003 + s * 108, ys[1] + 18, hang)
+    twisted(V(foot.x, 3.04, hang), foot, 0.0046)
+    // Tied up below the clips, with the loose end left hanging in a loop.
+    for (const [w, h, turn] of [
+      [0.0065, 0.024, 0.1],
+      [0.0045, 0.02, 0.9],
+      [0.006, 0.022, -0.7],
+    ])
+      // prettier-ignore
+      tube(
+        Array.from({ length: 25 }, (_, i) => {
+          const t = (i * Math.PI) / 12
+          return V(
+            foot.x + s * 0.002 + w * Math.sin(t) * Math.cos(turn),
+            foot.y - h + h * Math.cos(t),
+            hang + 0.002 + w * Math.sin(t) * Math.sin(turn),
+          )
+        }),
+        0.0021,
+        'canvas',
+        { finish: 'goods', sides: 6, tint: 0.13 },
+      )
+  }
   // The mark of the house.
   const d = part('goods', 'diamond', { fill: 1 })
   const m = at(1003, 994, door + 0.012)
@@ -412,6 +442,19 @@ for (const s of both) {
   const q = [[0, 1], [-1, 0], [0, -1], [1, 0]].map(([x, y]) => d.v(m.x + x * w, m.y + y * h, m.z, 0.5 + x / 2, 0.5 - y / 2)) // prettier-ignore
   d.f(...q)
   d.done()
+}
+// Three strands laid round each other, 4 mm from one to the next in the plate.
+function twisted(from, to, radius) {
+  const length = from.distanceTo(to),
+    n = Math.round(length / 0.00135)
+  for (const start of [0, 1, 2]) {
+    const strand = Array.from({ length: n + 1 }, (_, i) => {
+      const a = ((i / n) * length * 2 * Math.PI) / 0.0125 + (start * 2 * Math.PI) / 3
+      const p = from.clone().lerp(to, i / n)
+      return p.set(p.x + 0.48 * radius * Math.cos(a), p.y, p.z + 0.48 * radius * Math.sin(a))
+    })
+    tube(strand, 0.52 * radius, 'canvas', { finish: 'goods', sides: 6, tint: 0.17 })
+  }
 }
 function knob(p, r) {
   const o = part('silver', 'silver')

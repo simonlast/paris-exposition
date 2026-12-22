@@ -245,7 +245,7 @@ Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop
 | Plinth, panels under the glass, back wall                                                   | Inferred   | As plain as possible                                                                            |
 | All colours                                                                                 | Inferred   |                                                                                                 |
 
-The cords with tassels beside the mirror are taken for part of DELZA's reflection and left out.
+The mirror hangs behind the door glass on two twisted cords, tied up in a loop below its clips. How the cords are fixed above the pale reflection is not visible; ours run up to the door head.
 
 Run `tetard_prints.py` for the atlas and `tetard.mjs` for the shop.
 
