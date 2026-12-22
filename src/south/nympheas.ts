@@ -194,10 +194,7 @@ function chain() {
   }
   for (const s of both)
     parts.push(
-      painted(
-        new T.TorusGeometry(0.02, 0.0055, 5, 14).translate(s * (open - 0.022), 0.82, 0),
-        0x8d7a55,
-      ),
+      painted(new T.TorusGeometry(0.02, 0.0055, 5, 14).translate(s * (open - 0.022), 0.82, 0), 0x8d7a55),
     )
   return fuse(...parts)
 }
@@ -256,7 +253,13 @@ function pads() {
     }
     const lily = new T.BufferGeometry()
     lily.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-    lily.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3))
+    lily.setAttribute(
+      'normal',
+      new T.Float32BufferAttribute(
+        p.map((_, k) => (k % 3 === 1 ? 1 : 0)),
+        3,
+      ),
+    )
     lily.setIndex(Array.from({ length: p.length / 3 }, (_, k) => k))
     parts.push(painted(lily, 0xf3ece2))
   }

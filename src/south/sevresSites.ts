@@ -58,7 +58,9 @@ for (let k = 0; k < 40; k++) {
 const grown = (list: Solid[]): Solid[] => {
   const k = fit.scale
   return list.map((s) =>
-    'r' in s ? { x: k * s.x, z: k * s.z, r: k * s.r } : { ...s, x: k * s.x, z: k * s.z, w: k * s.w, d: k * s.d },
+    'r' in s
+      ? { x: k * s.x, z: k * s.z, r: k * s.r }
+      : { ...s, x: k * s.x, z: k * s.z, w: k * s.w, d: k * s.d },
   )
 }
 export const solids: Record<string, Solid[]> = {
@@ -66,14 +68,14 @@ export const solids: Record<string, Solid[]> = {
     ...grown(urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot }))),
     // Piers and hedges, open in the middle, then the four beds and the basin.
     ...[-1, 1].flatMap((v): Solid[] => [
-      ...[-1, 1].map((u) => ({ x: u * 7.25, z: v * 8.9, w: 13, d: 1.1 })),
+      ...[-1, 1].map((u) => ({ x: u * 7.25, z: v * 8.75, w: 13, d: 1 })),
       ...[-1, 1].flatMap((u) => [
         { x: u * 7.05, z: v * 4.75, w: 4.4, d: 5.9 },
         { x: u * 3.9, z: v * 6.4, w: 1.9, d: 2.7 },
         { x: u * 4.1, z: v * 4.35, w: 0.9, d: 0.9 },
       ]),
     ]),
-    { x: 0, z: piers.z - 0.4, w: 1.5, d: 1.1 },
+    { x: 0, z: piers.z - 0.5, w: 1.5, d: 0.9 },
     { x: 0, z: 0, r: 2 },
   ],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),

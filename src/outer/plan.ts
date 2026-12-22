@@ -1,6 +1,7 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { moves } from '../south/sevresSites.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { ussrHit } from './ussrPlan.ts'
@@ -180,6 +181,12 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  // Through the northwest arch of the water-lily garden. It lies askew to the
+  // grid of the search.
+  [
+    { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
+    { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
+  ],
 ]
 
 // Walking limits, in metres of each building's own frame.

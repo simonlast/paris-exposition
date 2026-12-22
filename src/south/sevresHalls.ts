@@ -5,7 +5,18 @@
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief } from '../kit.ts'
 import { inscription } from '../lettering.ts'
-import { blooms, ease, fuse, hedge, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import {
+  blooms,
+  ease,
+  fuse,
+  hedge,
+  painted,
+  planting,
+  sheet,
+  slab,
+  turned,
+  type V3,
+} from '../southKit.ts'
 import { fit, garden, hall, piers } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 
@@ -47,7 +58,14 @@ function wash(s: number, y: number, ledge: number) {
   )
 }
 // A wall that follows `path`, reeded where `reed` is more than nothing.
-function along(path: P2[], y0: number, y1: number, ledge: number, reed = 0, skip?: (x: number, z: number) => boolean) {
+function along(
+  path: P2[],
+  y0: number,
+  y1: number,
+  ledge: number,
+  reed = 0,
+  skip?: (x: number, z: number) => boolean,
+) {
   const at = run(path),
     parts: T.BufferGeometry[] = []
   for (let i = 1; i < path.length; i++) {
@@ -64,11 +82,15 @@ function along(path: P2[], y0: number, y1: number, ledge: number, reed = 0, skip
         (u, v) => {
           // Round reeds with a narrow groove between them.
           const lift = reed * (Math.abs(Math.sin(Math.PI * u * ribs)) ** 0.5 - 1)
-          return [a[0] + (b[0] - a[0]) * u + n[0] * lift, y0 + (y1 - y0) * v, a[1] + (b[1] - a[1]) * u + n[1] * lift]
+          return [
+            a[0] + (b[0] - a[0]) * u + n[0] * lift,
+            y0 + (y1 - y0) * v,
+            a[1] + (b[1] - a[1]) * u + n[1] * lift,
+          ]
         },
         (x, y, z) => {
           const s = at[i - 1] + Math.hypot(x - a[0], z - a[1])
-          const groove = reed && Math.abs(((s - at[i - 1]) / l) * ribs % 1 - 0.5) > 0.42 ? 0.12 : 0
+          const groove = reed && Math.abs(((((s - at[i - 1]) / l) * ribs) % 1) - 0.5) > 0.42 ? 0.12 : 0
           return mix(wash(s, y, ledge), 0x807868, groove)
         },
       ),
@@ -77,7 +99,9 @@ function along(path: P2[], y0: number, y1: number, ledge: number, reed = 0, skip
   return fuse(...parts)
 }
 function plate(path: P2[], y: number, paint: number, down = false) {
-  const g = new T.ShapeGeometry(new T.Shape(path.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2)
+  const g = new T.ShapeGeometry(new T.Shape(path.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(
+    -Math.PI / 2,
+  )
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
@@ -146,7 +170,8 @@ function porchFront(flowers: (x: number, y: number) => number) {
       40,
       (x, h, z) => wash(8 + Math.atan2(x, z) * 0.7, h, lip),
     )
-  for (const s of both) relief('sevres-cheek', cheek, -wide + 0.62, 0, s * (porch + 0.12), 1, 1, 1, 0xffffff)
+  for (const s of both)
+    relief('sevres-cheek', cheek, -wide + 0.62, 0, s * (porch + 0.12), 1, 1, 1, 0xffffff)
   const column = () =>
     turned(
       [
@@ -167,7 +192,8 @@ function porchFront(flowers: (x: number, y: number) => number) {
   box(back - 0.03, y, 0, 0.1, 3.3, 3, 0x22211e)
   for (const z of [-1.5, -0.75, 0, 0.75, 1.5]) box(back - 0.1, y, z, 0.07, 3.3, 0.07, bronze)
   for (const h of [0.02, 0.9, 2.45, 3.25]) box(back - 0.1, y + h, 0, 0.06, 0.06, 3.05, bronze)
-  for (const z of [-1.12, -0.37, 0.37, 1.12]) backedPane(back - 0.09, y + 0.96, z, 0.03, 2.25, 0.68, 0x4a5a5c)
+  for (const z of [-1.12, -0.37, 0.37, 1.12])
+    backedPane(back - 0.09, y + 0.96, z, 0.03, 2.25, 0.68, 0x4a5a5c)
   for (const s of both) {
     relief('sevres-panel', () => panel(flowers), back - 0.02, y + 0.5, s * 3.05, 1, 1, 1, 0xffffff, 90)
     for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 3.05, 0.12, 0.14, 1.9, white)
@@ -179,7 +205,8 @@ function skylight(x: number, z: number, w: number, d: number, turn = 0) {
     box(0, y, 0, w, 0.34, d, 0xe4dfd3)
     backedPane(0, y + 0.34, 0, w - 0.2, 0.05, d - 0.2, 0xaab4b1)
     const n = Math.max(2, Math.round(w / 0.7))
-    for (let i = 0; i <= n; i++) box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
+    for (let i = 0; i <= n; i++)
+      box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
   })
 }
 export function sevresHall(side: number, flowers: (x: number, y: number) => number) {
@@ -224,7 +251,17 @@ function board(z: number) {
     ['PAR', 0.28, 0.13, 0.05],
     ['LE PAVILLON DE DROITE', 0.14, 1.12, 0.065],
   ] as const)
-    relief('sevres-word-' + text, () => painted(inscription(text), 0x3d3a35), 0, y + line, z + 0.047, w, h, 0.012, 0xffffff)
+    relief(
+      'sevres-word-' + text,
+      () => painted(inscription(text), 0x3d3a35),
+      0,
+      y + line,
+      z + 0.047,
+      w,
+      h,
+      0.012,
+      0xffffff,
+    )
   // Accents of SÈVRES and ENTRÉE.
   box(-0.1, y + 0.615, z + 0.047, 0.03, 0.01, 0.01, 0x3d3a35, 0, 0, -0.5)
   box(0.12, y + 0.462, z + 0.047, 0.04, 0.012, 0.01, 0x3d3a35, 0, 0, 0.5)
@@ -312,14 +349,15 @@ export function sevresTerrace() {
       blooms(u * 7.1, y + 0.3, v * 5.1, 3.6, 0.4, 0.9, [0xe9e4d8, 0xd98f7d, 0xc64f3d])
       blooms(u * 7.1, y + 0.3, v * 3.9, 3.6, 0.36, 0.8, [0x7d86b8, 0xe9e4d8])
       blooms(u * 4.3, y + 0.3, v * 6.2, 1.8, 0.36, 0.8, [0xe9e4d8, 0xd98f7d])
-      for (let i = 0; i < 6; i++) planting('ball', u * (5.6 + i * 0.66), y + 0.3, v * 2.5, 0.46, 0.46, 0.46)
+      for (let i = 0; i < 6; i++)
+        planting('ball', u * (5.6 + i * 0.66), y + 0.3, v * 2.5, 0.46, 0.46, 0.46)
       box(u * 4.1, y, v * 4.35, 0.66, 0.5, 0.66, pave)
       planting('cone', u * 4.1, y + 0.45, v * 4.35, 0.85, 1.35, 0.85)
     }
 }
 
-// Tricolour hanging slack on a white pole with a tiled foot. `reach` is how far
-// the cloth stands out. Crop of A46215S; the foot is hidden in the others.
+// Tricolour hanging slack on a white pole with a tiled foot.
+// Read from A46215S; the foot is hidden in the others.
 function flagpole() {
   const h = 11
   const tiles = [0x9a7f5a, 0x7d8a74, 0xa8553c, 0x5c6f80, 0xc3a878, 0x8c4a38]
@@ -354,12 +392,12 @@ function flagpole() {
       ),
     )
   // Bands run down the hoist as the cloth folds on itself.
-  const long = 3.3,
-    hoist = 2.1
+  const long = 5,
+    hoist = 2.4
   const at = (u: number, v: number): V3 => {
     const l = u * long,
       fall = l * 0.92,
-      out = 0.62 * Math.sin(Math.min(1, u * 1.15) * 1.5) * (0.35 + 0.65 * v)
+      out = 0.5 * Math.sin(Math.min(1, u * 1.15) * 1.5) * (0.35 + 0.65 * v)
     const fold = 0.13 * Math.sin(l * 2.2 + v * 9) * Math.min(1, u * 5)
     return [0.06 + out * 0.9 + fold * 0.35, h - 0.35 - hoist * (1 - v) * (1 - 0.72 * u) - fall, fold]
   }

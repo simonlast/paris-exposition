@@ -196,11 +196,7 @@ function urn() {
     ),
   )
   // Falling fronds. Each is a ribbed ribbon folded over a rounded cheek.
-  const frond = (
-    bearing: number,
-    path: [number, number][],
-    w: number,
-  ) => {
+  const frond = (bearing: number, path: [number, number][], w: number) => {
     const shape = new T.Shape(path.map(([r, y]) => new T.Vector2(r, y)))
     const cheek = new T.ExtrudeGeometry(shape, { depth: w * 0.98, bevelEnabled: false }).translate(
       0,
