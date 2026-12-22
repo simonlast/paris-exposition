@@ -172,7 +172,8 @@ const islands = [
   { x: 17, z: -103.5, r: 1.8 },
   { x: 13.5, z: -93.5, r: 1.05 },
 ]
-const inland = (x: number, z: number) => Math.min(...islands.map((i) => Math.hypot(x - i.x, z - i.z) - i.r))
+const inland = (x: number, z: number) =>
+  Math.min(...islands.map((i) => Math.hypot(x - i.x, z - i.z) - i.r))
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
@@ -183,7 +184,7 @@ function mallEdge(x: number, z: number) {
     return t * t * (3 - 2 * t)
   }
   const beside = ramp(130, 156) - ramp(189, 215)
-  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 240)
 }
 
 // Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
@@ -257,6 +258,85 @@ const sevresIsland: [number, number][] = [
   [-27.8, 256.6],
 ]
 
+// The carriageway round the Sèvres garden, traced from the air photograph of
+// 24 May 1925. A46334S alone gives the same line in the south-west to 0.2 m.
+// South of z 300 the photograph lies 1.1 m west of our avenue and basin, so the
+// line is eased across.
+const circus = eased([
+  [-10.7, 226],
+  [-10.7, 231],
+  [-11.2, 234],
+  [-12.2, 236.6],
+  [-14, 239.5],
+  [-16.3, 242],
+  [-19, 243.9],
+  [-22.5, 245.6],
+  [-28, 247.6],
+  [-33.4, 250],
+  [-37.2, 253.4],
+  [-40.7, 258.1],
+  [-42.6, 262.7],
+  [-43.4, 267.7],
+  [-42.4, 272.7],
+  [-40.3, 277.8],
+  [-36.9, 282.8],
+  [-33, 286.2],
+  [-28.8, 288.2],
+  [-25.3, 288.9],
+  [-22.2, 290.3],
+  [-20.4, 292.4],
+  [-19.4, 295.1],
+  [-18.2, 299.8],
+  [-17.1, 303.5],
+  [-15.5, 307],
+  [-13, 309.6],
+  [-11.4, 311.7],
+  [-10.9, 314],
+  [-10.9, 320],
+  [9.2, 320],
+  [9.2, 314],
+  [10, 311.7],
+  [12.5, 309.3],
+  [14.5, 306.3],
+  [16.2, 303],
+  [17.1, 299.8],
+  [17, 295.5],
+  [17.7, 292.4],
+  [19.5, 290.1],
+  [22.2, 288.6],
+  [26.8, 288.2],
+  [30.7, 286.6],
+  [34.9, 283.2],
+  [38, 278.9],
+  [40.1, 273.9],
+  [41.3, 268.9],
+  [41.1, 264.2],
+  [39.8, 259.2],
+  [36.9, 253.8],
+  [33, 249.6],
+  [28.4, 247.6],
+  [23, 245.8],
+  [19.5, 244.8],
+  [16, 242.9],
+  [13.2, 240.4],
+  [11, 237.6],
+  [9.6, 234.5],
+  [8.9, 231],
+  [8.9, 226],
+])
+// Cut the corners of a traced outline twice, into a smooth curve.
+function eased(line: [number, number][]): [number, number][] {
+  for (let turn = 0; turn < 2; turn++)
+    line = line.flatMap(([x, z], i) => {
+      const [u, w] = line[(i + 1) % line.length]
+      return [
+        [0.75 * x + 0.25 * u, 0.75 * z + 0.25 * w],
+        [0.25 * x + 0.75 * u, 0.25 * z + 0.75 * w],
+      ] as [number, number][]
+    })
+  return line
+}
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -276,13 +356,12 @@ export function roadway(x: number, z: number) {
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
-  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
-  const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
-  const south = box(x, z, -10, 10.3, 296, 478)
+  // The aerial and A45582 agree on both kerbs of the avenue south of it.
+  const south = box(x, z, -10.9, 9.2, 312, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)
-  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden)
+  const middle = Math.max(Math.min(avenue, polygon(x, z, circus), south), -garden)
   // It forks in front of the Cour des Métiers. The island keeps its point.
   const east = lane(
     x,
@@ -382,13 +461,48 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
 // The street came up to a long straight kerb a pace before the statue at the
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
-// `straighten` in tools/parisCity.py lays the stones on the same line.
-const concordeKerb = 19.3
+// A lane runs in between the ring and the north pay desks (plan VI). `gateFloor`
+// is the pavement on both sides of it, in metres from its edge, positive inside.
+// The stones in concordeKerbs.json lie on the same lines.
+const concordeKerb = 22.5
+const gateLane = [-20.4, -16.5]
+const gateFloors = [
+  [
+    [-12, gateLane[1]],
+    [20.5, gateLane[1]],
+    [concordeKerb, -14.5],
+    [concordeKerb, 16.5],
+    [12.4, 33.2],
+    [11.6, 37.1],
+    [-12, 37.1],
+  ],
+  [
+    [-12, -37],
+    [10, -37],
+    [20.9, -24.9],
+    [21.8, -22.5],
+    [20.4, gateLane[0]],
+    [-12, gateLane[0]],
+  ],
+]
+const inside = (floor: number[][]) =>
+  floor
+    .map(([x, z], i) => {
+      const [u, v] = floor[(i + 1) % floor.length]
+      const long = Math.hypot(u - x, v - z)
+      return `dot(q-vec2(${x.toFixed(2)},${z.toFixed(2)}),vec2(${((z - v) / long).toFixed(5)},${((u - x) / long).toFixed(5)}))`
+    })
+    .reduce((all, edge) => `min(${all},${edge})`)
 export const concordeGLSL = `
+vec2 beforeGate(vec2 p){ vec2 q=p-vec2(338.,-147.1); return vec2(.995*q.x-.0995*q.y,.995*q.y+.0995*q.x); }
 float concorde(vec2 p){
-  vec2 q=p-vec2(338.,-147.1);
-  float along=.995*q.y+.0995*q.x;
-  return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},40.-q.x),min(along+17.5,25.7-along));
+  vec2 q=beforeGate(p);
+  float square=min(min(q.x-${concordeKerb.toFixed(1)},40.-q.x),min(q.y+26.,25.7-q.y));
+  return max(square,min(min(q.x+3.5,30.-q.x),min(q.y-(${gateLane[0].toFixed(1)}),${gateLane[1].toFixed(1)}-q.y)));
+}
+float gateFloor(vec2 p){
+  vec2 q=beforeGate(p);
+  return max(${gateFloors.map(inside).join(',')});
 }`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
@@ -400,7 +514,7 @@ float concorde(vec2 p){
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
-  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(1.6,5.6,kerbside+.6*stray))*(1.-smoothstep(13.5,16.5,x+.6*stray));
   float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=0.;
 ${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)})),${(i.r + 0.1).toFixed(2)}));`).join('\n')}
@@ -421,7 +535,11 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.
-export const gravelCourt = { x: 215.9, z: -114.79, long: 5.36, wide: 4.89 } as const
+export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as const
+
+// Trodden sand between the houses of the French village, beyond the west edge of the chart
+// (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
+export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
@@ -471,7 +589,8 @@ export function kerbPaths(step = 0.5) {
   // The deck has its own kerbs up to the abutment. Those of the avenue
   // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
   for (const [key, { p }] of nodes)
-    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd)) nodes.delete(key)
+    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
+      nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []

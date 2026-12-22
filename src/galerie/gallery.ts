@@ -2,11 +2,10 @@ import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
 import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
-import { Carver, chestRing, chest, drawn, niche, panel, raised, spray, type P } from './carving.ts'
+import { Carver, chestRing, chest, drawn, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
 import { floorAt, galerie, walk } from './layout.ts'
-import { cases, fronts, panes } from './shops.ts'
-import { made } from '../workshop/made.ts'
+import { cases, fronts, panes, threads } from './shops.ts'
 
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
@@ -395,16 +394,16 @@ function carved(fine: boolean) {
   else drawn(k, 0, pitch)
   return k
 }
-function crown(fine: boolean) {
+function crown() {
   const k = new Carver()
-  spray(k, fine)
-  panel(k, fine)
+  // The fruit and flowers are a casting, in src/sculptureSites.ts.
+  panel(k)
   // Trellis between the spray and the fascia.
   k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
+  k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0x9d9b96, [0, 0.5])
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
   const from = k.size
-  spray(k, fine, 0xa99c80, 0x362a1c)
-  panel(k, fine, 0xa8351f, 0x360d08)
+  panel(k, 0xa8351f)
   for (let i = from; i < k.size; i++) {
     k.p[i * 3] *= -1
     k.p[i * 3 + 2] = -heel - k.p[i * 3 + 2]
@@ -476,9 +475,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   // Two densities. Near bays carry real relief; the drawing on it is the same.
   const near = carved(true).build('gallery fascia'),
     far = carved(false).build('gallery fascia, drawn'),
-    [fine, plain] = made('gallery crowns', () => ({
-      shapes: [crown(true).build('gallery crown'), crown(false).build('gallery crown, plain')],
-    })).shapes
+    crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
   const add = (a: T.BufferGeometry, b: T.BufferGeometry, m: T.Matrix4, reach: number, cast: boolean) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)
@@ -499,7 +496,11 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     floor.setMatrixAt(i, m)
     add(near, far, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
   }
-  for (let i = 0; i <= bays; i++) add(fine, plain, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 15, true)
+  for (let i = 0; i <= bays; i++) crowns.setMatrixAt(i, m.makeTranslation(i * pitch, levels[i], 0))
+  crowns.receiveShadow = crowns.castShadow = true
+  crowns.userData.customFinish = true
+  crowns.computeBoundingSphere()
+  frame.add(crowns)
   floor.receiveShadow = true
   floor.userData.customFinish = true
   floor.computeBoundingSphere()
@@ -573,7 +574,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   })
   cases(levels)
   fronts(levels)
-  scene.add(panes(levels))
+  scene.add(panes(levels), threads(levels))
   promenade()
 }
 // The same pale concrete as the terrace it runs into, poured in wide bays. The

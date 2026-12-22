@@ -34,7 +34,7 @@ const streets = `
     road=mix(-3.,3.,wide.b);
   }
   float square=concorde(vGround);
-  road=max(road,square);
+  road=max(min(road,-gateFloor(vGround)),square);
   plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.

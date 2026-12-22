@@ -17,6 +17,7 @@ import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { houseBridge } from './quayHall.ts'
+import { eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
@@ -110,10 +111,6 @@ function skipCity(w: number) {
 // is sRGB 175/164/145 before aggregate, light and wear.
 const bankTones = 0xcdc8c1
 
-// Waterward distance from the bank line, in terrain coordinates.
-// Carry the quay edge past plots 54 and 53 without a transverse end wall.
-const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
-
 // Carry the upper parapet around the return rather than across the exit.
 function parapet(a: number, d: number, to: number, edge: number) {
   const width = Math.hypot(to - a, edge - d)
@@ -128,7 +125,7 @@ function parapet(a: number, d: number, to: number, edge: number) {
 // IGN cross sections constrain the footprint. The diagonal behind the
 // southeast plinth is represented by a solid retaining face.
 function southeastLanding() {
-  const { start, turn, step, end, lip, ledge, back } = eastApron
+  const { start, turn, step, end, hall, underHall, lip, ledge, back } = eastApron
   groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, bankTones)
   group(start, 0, lip, 45, () => {
     const length = (turn - start) * Math.SQRT2
@@ -144,7 +141,7 @@ function southeastLanding() {
     rear = lip + 0.05
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
-  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xcbbca3)
+  box((underHall - 18) / 2, -9, back / 2, underHall + 18, 3.015, back, 0xcbbca3)
   groundBox(
     (end + eastApron.hall) / 2,
     -9,
@@ -154,9 +151,9 @@ function southeastLanding() {
     back - 18.6,
     bankTones,
   )
-  const run = 237 - 23
+  const run = underHall - 23
   // The extra width sits inside the bank so the upper walk remains intact.
-  group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(237), run) * 180) / Math.PI, () => {
+  group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(underHall), run) * 180) / Math.PI, () => {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
   })
@@ -168,8 +165,7 @@ function southeastLanding() {
   parapet(end, back, end, 18.5)
   // The stretch under the Pavillon du Vitrail: a street wall, a parapet open at
   // its two footbridges, and the wall where the cutting ends.
-  const { hall, underHall } = eastApron,
-    [west, east] = [-1, 1].map((k) => stationOf(toSite(k * middle, 0)))
+  const [west, east] = [-1, 1].map((k) => stationOf(toSite(k * middle, 0)))
   quayBox((hall + underHall) / 2, -9, back - 0.05, underHall - hall, 8.99, 0.3, 0xb9a482)
   quayBox(hall + 0.05, -9, (back + 18.6) / 2, 0.3, 8.99, back - 18.6, 0xb9a482)
   quayBox(underHall - 0.05, -9, back / 2, 0.3, 8.98, back, 0xb9a482)
@@ -178,6 +174,7 @@ function southeastLanding() {
   parapet(west + gap, back, east - gap, back)
   parapet(east + gap, back, underHall, back)
   parapet(underHall, back, underHall, 0)
+  eastQuay()
 }
 // Distance along the south bank from the axis of the bridge.
 const stationOf = ([x, z]: [number, number]) => (x - (z - 56) * 0.1) / Math.sqrt(1.01)
@@ -200,9 +197,9 @@ function southwestLanding() {
   }
   relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
   relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
-  // A45420S. Preserve the two braced members and three breaks. The
+  // A45420S. Two braced members with breaks. The
   // foot straps follow the crossfall where the narrower quay meets it.
-  function barrier(a: number, b: number, n: number, join = false) {
+  function barrier(a: number, b: number, n: number) {
     const length = b - a,
       tilt = westEdge(b) - westEdge(a)
     const mid = (a + b) / 2
@@ -217,7 +214,7 @@ function southwestLanding() {
         0x9d8f77,
         (Math.atan2(tilt, length) * 180) / Math.PI,
       )
-    for (let i = join ? 1 : 0; i <= n; i++) {
+    for (let i = 0; i <= n; i++) {
       const x = a + (length * i) / n
       const z = westEdge(x) + 0.86
       const h = (d: number) => -5.88 - 0.32 * T.MathUtils.clamp(d, 0, 0.5)
@@ -237,9 +234,11 @@ function southwestLanding() {
   }
   barrier(-74.58, -63.2, 7)
   barrier(-61.45, -43.47, 11)
-  barrier(-112.8, edgeKnots[2], 18)
-  barrier(edgeKnots[2], -76.4, 4, true)
-  barrier(-126.2, -114.8, 7)
+  // Open at the two gangways of Amours.
+  barrier(-112.8, -106.4, 4)
+  barrier(-104.4, edgeKnots[2], 13)
+  barrier(-79.9, -76.4, 2)
+  // Not in May: A73765X shows the coping bare beside Délices.
 
   const { start, end, back } = westApron
   const middle = (start + end) / 2,
@@ -517,7 +516,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         const upstream = s > 0 && k > 0
         const along = 133 * Math.sqrt(1.01)
         const northeast = s < 0 && k > 0
-        const skip = k > 0 ? 103.5 + (upstream ? eastApron.underHall : northApron.end) - along : 0
+        // The quay upstream has bollards of its own. See eastQuay.ts.
+        if (upstream) return
+        const skip = k > 0 ? 103.5 + northApron.end - along : 0
         const landing = s > 0 && k < 0
         // Meet the lamp at u27 and carry the coping to the far quay
         // without exposing an end face across the lower landing.
@@ -540,10 +541,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           if (i < skip - 103 || (northeast && along + i > farBank.start - 1)) continue
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
-          } else if (upstream) {
-            box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i - along < -127)
+            if (!landing || i - along < -138)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
@@ -660,12 +659,34 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   plaza()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
-  avenueBeds({ west: -10.36, east: 10.66 })
+  avenueBeds({ west: -11.26, east: 9.56 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
+  // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
+  // of the grove stayed below its edge (A45572S, and the open sky in A47096S).
+  const low = (t: Planting): Planting => {
+    const far = Math.hypot(t.x - 34.4, t.z - 188.6)
+    const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
+    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
+    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+  }
+  // Beside the decorators' court stood lower, open trees of small leaves. A47983
+  // has sky over them towards the south, and the front of the court in clean
+  // sun. The air photograph of 24 May 1925 ends their crowns at x 64.
+  const courtGrove = (t: Planting): Planting => {
+    if (t.x < 64 || t.x > 125 || t.z < 434 || t.z > 495) return t
+    const [dx, dz] = [t.x - 38.3, t.z - 445.2]
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // The skyline falls from left to right in the plate, as a slope from the eye.
+    const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
+    const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
+    // Beyond the plate they grow back to the height of the rest.
+    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -679,7 +700,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm),
+    ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
@@ -695,6 +716,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
+  trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.push(...ledgeTrees)
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
@@ -709,14 +731,30 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
   // A45647S looks past the well at the library of Reims with nothing in the way.
-  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313, t.z + 181.7) < 9
-  const spare = (t: { x: number; z: number }) =>
+  const reading = (t: Planting) => Math.hypot(t.x - 313, t.z + 181.7) < 9
+  // The trees by the river east of plot 53 grow on the terrace of eastQuay.ts,
+  // below the street. Estimated ones at street level would hang in the air.
+  const hanging = (t: Planting) => {
+    const river = t.z + 0.1 * t.x - 56,
+      along = stationOf([t.x, t.z])
+    return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
+  }
+  // The rows from the station to the river road. A47096S has open sky over the
+  // gallery roof in front of them, and one low crown at its left end.
+  const underRoof = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 150 || t.z < 60 || t.z > 100 || fitted.includes(t)) return t
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.112 : 0.08) * far) }
+  }
+  const spare = (t: Planting) =>
     !housed(t) &&
     !reading(t) &&
+    !hanging(t) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare))
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])

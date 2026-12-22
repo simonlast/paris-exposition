@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { closeCity } from './kit.ts'
-import { Kind, pairs } from './weave.ts'
+import { pairs, sprigged } from './sprigs.ts'
+import { Kind } from './weave.ts'
 
 // The leaves of shrubs that hang within arm's reach of the visitor. A shrub up
 // close has some 26 vertices to a leaf, set down by `curved` in weave.ts. Here
@@ -10,7 +11,6 @@ import { Kind, pairs } from './weave.ts'
 // Only the nearest few hundred are kept, in one mesh, and the shrub leaves the
 // same ones out by the same rule, so that none is drawn twice or missed.
 export const framed = 26
-export const sprigged = 3 * pairs + 1
 const spans = 8,
   most = 900,
   arm = 1.7

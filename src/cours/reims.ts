@@ -1,4 +1,6 @@
-import { Form, type XYZ } from './form.ts'
+import { lyonBoard, lyonFair } from '../signs/reims.ts'
+import { shift } from '../signs/pen.ts'
+import { Form, raised, type XYZ } from './form.ts'
 import { provence } from './provencePlan.ts'
 
 // The library of the city of Reims, a small temple of pale cement behind the
@@ -73,8 +75,26 @@ function door(f: Form, z: number) {
   }
 }
 
+// Yellow board of the Lyon fair on a low wall between the library and the lamp
+// post, under a white coping (A45402). The back of the wall is on no photograph.
+function lyon(f: Form) {
+  const { left, width, height, foot, z } = lyonBoard
+  const middle = left + width / 2
+  f.use('plaster', 0x8f897c)
+  f.box(middle, -0.3, z - 0.09, width, foot + height + 0.3, 0.14)
+  f.use('plaster', cement)
+  f.box(middle, foot + height, z - 0.07, width + 0.12, 0.08, 0.26, 0.012)
+  f.use('wood', 0x4c4a48)
+  f.box(middle, foot, z - 0.01, width, height, 0.03, 0.004)
+  f.use('plaster', 0xb79f58)
+  f.box(middle, foot + 0.018, z + 0.002, width - 0.036, height - 0.036, 0.012)
+  f.use('plaster', 0x25262c)
+  raised(f, shift(lyonFair(), left, foot), z + 0.0095, z + 0.0095)
+}
+
 export function reimsLibrary() {
   const f = new Form(1926)
+  lyon(f)
   f.use('plaster', cement)
   // Two broad piers, the lintel between them and the closed room behind.
   // The front is one smooth face without joints.
