@@ -1,0 +1,98 @@
+// node tools/statueCheck.mjs --check : fails when a statue has not been looked at from every side.
+//
+// Every cast needs a sheet drawn from its present shape (tools/sculpture/round.mjs --keep)
+// and the verdict of a fresh critic (critique/round.md), both kept in critique/statues.
+// A human figure also needs its proportions measured against its plate.
+// Statues that were live before this rule may stay with a failed verdict until their
+// turn comes, but only as long as their shape stays the same. Anything new must pass.
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+export const record = new URL('../critique/statues/rounds.json', import.meta.url)
+// Repeated ornament with no figure in it, and plain masses for pieces that no plate shows
+// clearly. A figure never goes here.
+const ornament =
+  /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
+// Carving that a wall closes off behind. Seen from the front half only.
+const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|petit-|belgian-((craftsman|hooded|seated)$|front-))/
+export const wall = (cast) => walls.test(cast)
+export const fingerprint = (cast) =>
+  createHash('sha256')
+    .update(readFileSync(new URL(`../public/sculpture/${cast}.bin`, import.meta.url)))
+    .digest('hex')
+    .slice(0, 16)
+
+export async function figures() {
+  const { sites } = await import('../src/sculptureSites.ts')
+  return [...new Set(sites.map((s) => s.cast))].filter((c) => !ornament.test(c)).sort()
+}
+
+// Body measures of a human figure, [in the plate, in the shape], both in percent of its
+// height. Critics who see only the shape can't tell that a head is too small.
+const NEEDED = ['head', 'headWidth']
+const SLACK = 0.06
+export function offRatios(ratios) {
+  if (!ratios?.plate) return ['no plate named']
+  const off = NEEDED.filter((k) => !ratios[k]).map((k) => `${k} not measured`)
+  for (const [part, pair] of Object.entries(ratios)) {
+    if (part === 'plate') continue
+    const [plate, ours] = Array.isArray(pair) ? pair : []
+    if (!(plate > 0) || !(ours > 0)) off.push(`${part} is not a pair of numbers`)
+    else if (Math.abs(ours / plate - 1) > SLACK)
+      off.push(`${part} ${plate} in the plate, ${ours} in ours`)
+  }
+  return off
+}
+
+// A carving that was already there and failing may give way to one that still fails, when a
+// critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
+// "feel free to ship anything that's a step up"). A human figure must also have the plate's proportions.
+export const gains = (row) =>
+  !!row.instead?.shape &&
+  (!row.human || !offRatios(row.ratios).length) &&
+  row.instead.shape !== row.shape &&
+  row.bad < row.instead.bad
+
+// Each fault is one line that says what to do about it.
+export function faults(casts, all, shapeOf, hasSheet) {
+  const found = []
+  for (const cast of casts) {
+    const row = all[cast]
+    const draw = `draw it: node tools/sculpture/round.mjs ${cast} --keep`
+    if (!row || !hasSheet(cast)) found.push(`${cast}: no all-round sheet, ${draw}`)
+    else if (row.shape !== shapeOf(cast))
+      found.push(`${cast}: the sheet is older than the shape, ${draw}`)
+    else if (row.verdict === 'waiting' && row.before !== row.shape)
+      found.push(
+        `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
+      )
+    else if (row.verdict === 'fail' && row.before !== row.shape && !gains(row))
+      found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
+    else if (
+      row.verdict === 'pass' &&
+      row.before !== row.shape &&
+      !row.animal &&
+      !row.ornament &&
+      offRatios(row.ratios).length
+    )
+      found.push(
+        `${cast}: wrong or unmeasured proportions (${offRatios(row.ratios).join(', ')}), see critique/statues/README.md`,
+      )
+    else if (!['pass', 'fail', 'waiting'].includes(row.verdict)) found.push(`${cast}: unknown verdict`)
+  }
+  return found
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const casts = await figures()
+  const all = JSON.parse(readFileSync(record, 'utf8'))
+  const sheet = (c) => existsSync(new URL(`../critique/statues/${c}.webp`, import.meta.url))
+  const found = faults(casts, all, fingerprint, sheet)
+  for (const f of found) console.error('✗ ' + f)
+  for (const c of Object.keys(all))
+    if (!casts.includes(c)) console.log(`${c}: no longer in the scene, its row can go`)
+  const failed = casts.filter((c) => all[c]?.verdict === 'fail').length
+  console.log(`${casts.length} statues, ${failed} still fail from some side`)
+  process.exit(found.length ? 1 : 0)
+}

@@ -53,22 +53,23 @@ function archWall(f: Form, long: number) {
     [],
     true,
   )
-  // The arch rests on a cove that comes out from the column.
+  // Its foot draws in to the capital in one hollow curve.
   for (const s of both) {
     const [tipX] = s > 0 ? open[0] : open[n]
     const pier = (s * long) / 2,
-      reach = Math.abs(tipX - pier)
+      reach = Math.abs(tipX - pier),
+      inner = piers.column + 0.165,
+      [head, foot] = [tip - 0.06, 3.02]
     const line: number[][] = [
-      [0, tip],
-      [reach, tip],
-      [reach, tip - 0.055],
-      [reach - 0.02, tip - 0.06],
+      [0, tip + 0.02],
+      [reach, tip + 0.02],
+      [reach, head],
     ]
-    for (let k = 0; k <= 7; k++) {
-      const t = (k / 7) * (Math.PI / 2)
-      line.push([reach - 0.03 - 0.23 * Math.sin(t), tip - 0.07 - 0.15 * (1 - Math.cos(t))])
+    for (let k = 1; k <= 14; k++) {
+      const t = (k / 14) * (Math.PI / 2)
+      line.push([inner + (reach - inner) * (1 - Math.sin(t)), head - (head - foot) * (1 - Math.cos(t))])
     }
-    line.push([0.7, 3.17], [0.7, 3.02], [0, 3.02])
+    line.push([0, foot])
     f.slab(
       line.map(([d, y]) => [pier - s * d, y]),
       -0.25,
@@ -121,10 +122,14 @@ function acanthus(
       // The tip shows its back as well.
       if (i > 3) e > 0 ? f.quad(q[3], q[2], q[1], q[0]) : f.quad(q[0], q[1], q[2], q[3])
       // Lobes stand out along the edge.
-      if (i < 5) f.tube([p(a, width[i - 1] * 0.96, e), p(b, width[i] * 1.1, e)], 0.0055, 4)
+      if (i < 5) f.tube([p(a, width[i - 1] * 0.94, e), p(b, width[i] * 1.04, e)], 0.01, 6)
     }
-    f.tube([p(a, 0, 0), p(b, 0, 0)], 0.005, 4)
+    f.tube([p(a, 0, 0), p(b, 0, 0)], 0.009, 6)
   }
+  // The tip rolls over as a thick lip.
+  const lip = (e: number) =>
+    at(r + 0.07 - 0.012 * e * e, (e * wide) / 3.2, foot + tall * (0.97 - 0.05 * e * e))
+  f.tube([-1, -0.5, 0, 0.5, 1].map(lip), (t) => 0.017 * (1 - 0.6 * (2 * t - 1) ** 2), 7)
 }
 // Marble column with a leafy capital and a volute at each corner.
 function column(f: Form, x: number, z: number) {
@@ -156,15 +161,16 @@ function column(f: Form, x: number, z: number) {
       [2.605, 0.137],
       [2.625, 0.132],
       [2.63, 0.113],
-      [2.75, 0.112],
-      [2.88, 0.13],
-      [2.95, 0.155],
+      [2.66, 0.122],
+      [2.75, 0.122],
+      [2.86, 0.128],
+      [2.95, 0.15],
     ],
     36,
   )
   for (let k = 0; k < 8; k++) {
-    acanthus(f, x, z, (k * Math.PI) / 4, 2.635, 0.13, 0.112, 0.088)
-    acanthus(f, x, z, ((k + 0.5) * Math.PI) / 4, 2.64, 0.21, 0.106, 0.076)
+    acanthus(f, x, z, (k * Math.PI) / 4, 2.635, 0.115, 0.116, 0.094)
+    acanthus(f, x, z, ((k + 0.5) * Math.PI) / 4, 2.64, 0.17, 0.11, 0.08)
   }
   // Volutes, wound out from under the slab at the corners.
   for (let k = 0; k < 4; k++) {
@@ -175,13 +181,13 @@ function column(f: Form, x: number, z: number) {
       for (let i = 0; i <= 26; i++) {
         const t = i / 26,
           w = 1.5 * Math.PI - 4.6 * Math.PI * t,
-          r = 0.052 * (1 - 0.86 * t)
+          r = 0.062 * (1 - 0.86 * t)
         const out = 0.182 + r * Math.cos(w) * 0.8,
-          up = 2.905 + r * Math.sin(w) + (i === 0 ? -0.012 : 0),
+          up = 2.892 + r * Math.sin(w) + (i === 0 ? -0.012 : 0),
           side = e * (0.017 + 0.012 * t)
         line.push([x + s * out + c * side, up, z + c * out - s * side])
       }
-      f.tube(line, (t) => 0.0125 - 0.004 * t, 6)
+      f.tube(line, (t) => 0.018 - 0.006 * t, 8)
     }
     // The band that leads from the leaves up to each volute, and the bud between two.
     f.tube(
@@ -190,8 +196,8 @@ function column(f: Form, x: number, z: number) {
         [x + s * 0.15, 2.87, z + c * 0.15],
         [x + s * 0.19, 2.95, z + c * 0.19],
       ],
-      0.02,
-      6,
+      0.03,
+      8,
     )
     const [bx, bz] = [Math.sin((k * Math.PI) / 2), Math.cos((k * Math.PI) / 2)]
     f.lathe(
@@ -219,9 +225,8 @@ function middleOfHall(f: Form) {
       const [e, s] = [i ? -1 : 1, j ? -1 : 1]
       f.use('limewash', lime)
       f.box(x, low, z, 0.504, ceiling.aisle - low, 0.504, 0.004)
-      // Above the capitals each corner is filled out, on a small cove.
-      f.box(x + e * 0.13, 3.3, z + s * 0.13, 0.62, ceiling.middle - 3.28, 0.62, 0.014)
-      f.box(x + e * 0.11, 3.16, z + s * 0.11, 0.53, 0.15, 0.53, 0.05)
+      // Above the capitals each corner is filled out, down to the same foot.
+      f.box(x + e * 0.13, 3.02, z + s * 0.13, 0.62, ceiling.middle - 3, 0.62, 0.02)
       column(f, x + e * piers.column, z)
       column(f, x, z + s * piers.column)
     }

@@ -145,6 +145,12 @@ function skylight() {
     ...[-1, -0.33, 0.33, 1].map((k) => slab(0, 0.01, (k * w) / 2, w, 0.05, 0.05, 0x8e918c)),
   )
 }
+function frosted() {
+  // One face to the sky. A slab would weaken the day twice in the light bake.
+  const g = painted(new T.PlaneGeometry(7.3, 7.3).rotateX(-Math.PI / 2).translate(0, 0.03, 0), 0xa4aaa4)
+  g.name = 'lit frosted'
+  return g
+}
 function pavilionLalique() {
   const L = lalique,
     W = L.wing,
@@ -168,6 +174,8 @@ function pavilionLalique() {
     box(0, 0, mid, span - 0.1, floor - 0.004, W.depth - 0.1, grey)
     box(0, 0, -depth - D.depth / 2, 2 * D.half + 0.3, floor - 0.004, D.depth + 0.3, grey)
   })
+  // Behind the plaster of the hall, whose back wall stands a hand nearer the dining room.
+  const rear = 0.28
   // The hall. Its entrance wall stands round the glazed front.
   for (const s of both) {
     const w = half - door.half
@@ -177,9 +185,9 @@ function pavilionLalique() {
     wall(x, (a - deep) / 2, t, -deep - a, L.top)
     wall(x, (b - depth) / 2, t, b + depth, L.top)
     wall(x, mid, t, 2 * I.opening.side, L.top, head)
-    wall((s * (half + I.opening.back)) / 2, -depth + t / 2, half - I.opening.back, t, L.top)
+    wall((s * (half + I.opening.back)) / 2, -depth + rear / 2, half - I.opening.back, rear, L.top)
   }
-  wall(0, -depth + t / 2, 2 * I.opening.back, t, L.top, floor + I.opening.tall)
+  wall(0, -depth + rear / 2, 2 * I.opening.back, rear, L.top, floor + I.opening.tall)
   finish('plaster', () => {
     box(0, door.top, -deep / 2, 2 * door.half, L.top - door.top, deep, cement)
     // Roof, open over the glass ceiling. Inferred: the room was lit from above.
@@ -189,8 +197,8 @@ function pavilionLalique() {
     hoop([-half - L.lip, half + L.lip, -depth - L.lip, L.lip], L.soffit, 0.13, L.lip + 0.2, cement),
   )
   whole('lalique-skylight', skylight, 0, 7.82, -depth / 2)
-  // Frosted panes under its bars. The sun reaches the ceiling only as daylight.
-  backedPane(0, 7.8, -depth / 2, 7.3, 0.03, 7.3, 0xb9c0ba)
+  // Frosted panes under its bars, which let the day through to the ceiling.
+  whole('lalique-frosted', frosted, 0, 7.8, -depth / 2)
   // The wings, each with a wall of three doors at its end.
   for (const s of both) {
     const [a, b] = [half - 0.02, half + W.out]
@@ -249,6 +257,9 @@ function pavilionLalique() {
     for (const x of [-2.5, -1.18, 1.18, 2.5]) box(x, foot, z - 0.09, 0.32, door.top - foot, 0.1, iron)
     for (const y of [rail - 0.05, top - 0.06])
       box(0, y, z - 0.09, 2 * door.half, door.top - top, 0.1, iron)
+    // The frame against the wall, which the posts and rails stand in.
+    for (const s of both) box(s * (door.half - 0.05), foot, z - 0.1, 0.12, door.top - foot, 0.14, iron)
+    box(0, door.top - 0.12, z - 0.1, 2 * door.half, 0.14, 0.14, iron)
   })
   for (const x of [-2.5, -1.18, 1.18, 2.5]) {
     string(x, foot + 0.12, z, door.top - foot - 0.2, true, 0.19)

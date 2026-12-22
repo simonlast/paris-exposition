@@ -1,4 +1,30 @@
-# Petit Palais skyline from the Seine
+# Petit Palais
+
+## The avenue front, built stone by stone (22 December 2026)
+
+Code: [`src/petit`](../src/petit/plan.ts). Two sources carry it.
+
+- **Girault's own album**, [Recueil, volume 2](https://petitpalais.paris.fr/sites/default/files/document/2026-08/M1111_PPL00205_P_va.pdf), Petit Palais. Ground floor plan with a scale bar, a square-on view of the porch, the colonnade square on, both sides of a corner pavilion. Its terms are not checked, so it is a link and a measure, not a picture we show.
+- **Guérinet's folio of 1900**, [L'architecture et la sculpture à l'Exposition de 1900](https://archive.org/details/larchitecturelas00pari), plates 6 to 35, public domain. Close views of the gate, the carvings, the balcony panels and the roofs.
+
+Heights come from the square-on views, scaled by the [laser survey](https://geoservices.ign.fr/lidarhd) and the ridge at 21.3 m on the national map: gate sill 3.70, belt 4.20, capitals 13.95, cornice 17.10, coping 19.00. The laser reads about 0.8 m low against the photographs' own proportions; the coping is a compromise. The old model stood 1.7 m too low, with its dome 1.3 m off the axis of the door.
+
+| Carving | From | Method |
+|---|---|---|
+| Venus and child, south end; woman with a lance, north end | Plates 17 and 18. The horn beside the Venus is signed MONCEL. The album's plate 61 has the avenue to the right of the lance, so she looks north | [Relief route](../tools/sculpture/README.md), depth stretched 1.7 times to suit the oblique plate 17 |
+| Horns of plenty | Plate 17 | Same, cut to its outline. The far side repeats it in mirror image, though the album shows other fruit there |
+| Crown, shield and ship of Paris in the gables | Plate 31 | The route gave no depth here. The shield is rounded inside an outline traced on the plate, with its carving on top. Both gables get the same one |
+| Fruit between the porch columns | Plate 24 | Same, in three pieces |
+| Foliage round the great arch | Plate 18, one full repeat | Bent round the arch. The leaves are too dense for the route, so most of the depth is read from how dark the hollows are |
+| Scene over the door | The album's plates 28 and 29, joined, because each lacks a part | Same. Only its shape is used |
+
+Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. The scene over the door, the Venus and the lance figure rest until they pass the [all-round check](../critique/statues/README.md): a critic ranked the door scene below the approved mother and child, because it tears when seen from the side. Tried and left out on 22 December 2026, because faces melted close up: the two women beside the shield (plate 31), the nine reliefs of children over the wing windows (the album's plate 33 gives them only 115 pixels each) and the nude in the hollow corner (plate 30). Missing too: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
+
+## The plaza on 24 May 1925
+
+[A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns with ribbons of white bedding in clipped edging, the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
+
+## Skyline from the Seine
 
 [Rol 100132](../public/photos/full/751.jpg), columns 2510–3270 and rows 1850–2450, resolves the dome and lantern over the gallery. The broad ribs flank two round dark openings. Eight sectors on the crown, an open gallery around a darker core and a sharply narrowing finial agree with Charles Girault’s [lantern drawing PPGC36](https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/lanternon-du-dome). The [original scan](https://commons.wikimedia.org/wiki/File:Lanternon_du_d%C3%B4me,_PPGC36.jpg) shows the curved returns between the mouldings. The [rear elevation PPGC24](https://commons.wikimedia.org/wiki/File:Petit_Palais_des_Beaux-Arts._El%C3%A9vation_de_la_fa%C3%A7ade_post%C3%A9rieure,_PPGC24.jpg) marks levels near 23.9, 28.8 and 31.6 m and shows revisions in red. Its earlier figure above the roof differs from the termination in 1925. Both drawings are from Paris Musées, Petit Palais.
 
@@ -8,7 +34,7 @@ The [1900 technical review, p. 41](https://cnum.cnam.fr/pgi/redir.php?ident=8XAE
 
 The lantern axis now comes from a separate [IGN LiDAR HD tile](https://open-lidar-data.s3.eu-central-1.amazonaws.com/data/FR/IGN/Lidar_2021/copc/LHD_FXX_0649_6864_PTS_O_LAMB93_IGN69.copc.laz) north of the bridge. The [survey method and attribution](bridge-survey/axes/README.md) apply here too. Use Lambert 93 bounds (649663, 6863080, 50) to (649747, 6863170, 90) at full resolution. This window contains 28,189 class 6 samples on two strips. In the [four-cap frame](bridge-survey/axes/survey.py), the 286 returns with y above 34 m give median x 55.484 and z −269.228. The highest recorded y is 39.87 m. Thin finials can be missed. For the flank between z −312 and −288, median height in the two-metre strip around x 56 is 20.93 m.
 
-The [model](../src/petitDome.ts) locates the centre at x 55.48, z −269.2. Measured median radii near 9.75 m at y 23.5–24 and 3.25 m at y 30.5–31 support a slightly smaller crown. The fitted profile takes 96% of the original radial dimensions and 93% of their heights. Its tip reaches 40.51 m. These factors balance the photographed silhouette against the present cloud. They are approximate, particularly for the narrow gallery and finial.
+The survey puts the centre at x 55.48, z −269.2. The [model](../src/petitDome.ts) now stands at x 55.9, z −268, on the axis of the door, where the national map and the flattened 1925 aerial put the building. The plate below allows both (8.0 px against 6.9). Measured median radii near 9.75 m at y 23.5–24 and 3.25 m at y 30.5–31 support a slightly smaller crown. The fitted profile takes 96% of the original radial dimensions and 93% of their heights. Its tip reaches 40.51 m. These factors balance the photographed silhouette against the present cloud. They are approximate, particularly for the narrow gallery and finial.
 
 The [Petit Palais footprint](https://www.openstreetmap.org/way/107810913) and [vestibule](https://www.openstreetmap.org/way/338411915), © OpenStreetMap contributors, agree on the west wing and the rounded vestibule. Transformed from [the local extract](raw/ground.osm), the whole building spans x 39.89 to 129.79 and z −334.05 to −203.76, including projections. The rectangular model covers x 45–128 and z −333.95 to −204.45. Its earlier west wall at 51.5 would have left the drum projecting some six metres beyond its bearing. The narrowed pitched roof follows the avenue wing. The interior court and end roofs remain provisional.
 

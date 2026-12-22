@@ -531,8 +531,10 @@ function drape(x: number, jamb: number, to: number, wide: number, out: number) {
 }
 
 const ends = { wall: -30.2 }
-function walls() {
-  const parts: T.BufferGeometry[] = []
+// The walls, or only the glass of their windows and doors.
+function walls(glazed = false) {
+  const parts: T.BufferGeometry[] = [],
+    panes: T.BufferGeometry[] = []
   const wx = -23.2
   // Solid behind the public room, whose side walls run on to the front. Towards
   // the gallery the eave is higher and the walls with it.
@@ -576,13 +578,13 @@ function walls() {
     parts.push(slab(wx, 0, front + s * 0.05, 1.5, 2.5, 0.16, timber))
     for (const q of [-1, 1]) {
       parts.push(slab(wx + q * 0.35, 0.1, front + s * 0.12, 0.58, 2.2, 0.09, white))
-      parts.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x2f3b40))
+      panes.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x1b2021))
       parts.push(slab(wx + q * 0.35, 1.5, front + s * 0.17, 0.44, 0.04, 0.05, white))
       parts.push(
         stick([wx + q * 1.2, 1.75, front], [wx + q * 1.2, 2.55, front + s * 1.0], 0.09, 0.1, timber),
       )
       parts.push(slab(wx + q * 1.7, 0.95, front + s * 0.04, 0.62, 1.3, 0.09, timber))
-      parts.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x35424a))
+      panes.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x1d2223))
       parts.push(slab(wx + q * 1.7, 1.62, front + s * 0.1, 0.46, 0.035, 0.05, white))
     }
     // Three-light window beside the gable, with looped white curtains. A47222.
@@ -597,7 +599,7 @@ function walls() {
         const l = w / n - 0.08,
           at = x + ((i + 0.5) / n - 0.5) * w
         parts.push(slab(at, 0.94, back + s * 0.075, l, 1.46, 0.07, white))
-        parts.push(slab(at, 0.98, back + s * 0.09, l - 0.07, 1.38, 0.06, 0x35424a))
+        panes.push(slab(at, 0.98, back + s * 0.09, l - 0.07, 1.38, 0.06, 0x1d2223))
         parts.push(slab(at, 1.98, back + s * 0.1, l, 0.035, 0.06, white))
         // Curtain drawn to the outer jamb, narrowing downwards.
         if (i !== 1 || n < 3)
@@ -621,8 +623,15 @@ function walls() {
   // pier at the corner. A47222 shows both ends of the front.
   for (const s of [-1, 1])
     for (const q of [-1, 1]) {
-      const face = (z: number, y: number, w: number, h: number, out: number, paint: number) =>
-        parts.push(slab(wx + q * (2.3 + out / 2), y, cz + s * z, out, h, w, paint))
+      const face = (
+        z: number,
+        y: number,
+        w: number,
+        h: number,
+        out: number,
+        paint: number,
+        to = parts,
+      ) => to.push(slab(wx + q * (2.3 + out / 2), y, cz + s * z, out, h, w, paint))
       for (let v = 5.97; v < 6.65; v += 0.2) face(v, 0.1, 0.1, 1.98, 0.05, 0xfaf4e6)
       face(6.31, 2.08, 0.72, 0.07, 0.07, 0xd8d6cb)
       face(4.74, 0.1, 2.28, 0.74, 0.04, 0xfaf4e6)
@@ -634,7 +643,7 @@ function walls() {
         [3.96, 0.64],
       ]) {
         face(z, 0.94, w, 1.76, 0.09, white)
-        face(z, 0.99, w - 0.08, 1.66, 0.1, 0x1b2326)
+        face(z, 0.99, w - 0.08, 1.66, 0.1, 0x1b2326, panes)
         face(z, 2.0, w, 0.04, 0.115, white)
         // Looped curtain, narrowing downwards on the outer jamb.
         parts.push(
@@ -651,7 +660,10 @@ function walls() {
   // West end wall.
   for (let z = cz - 3.3; z < cz + 3.4; z += 0.24)
     parts.push(slab(ends.wall - 0.01, 0.1, z, 0.09, 1.35, 0.13, 0xfaf4e6))
-  return fuse(...parts)
+  if (!glazed) return fuse(...parts)
+  const g = fuse(...panes)
+  g.name = 'glazed window of the Mulhouse house'
+  return g
 }
 // The wicker panel projects over the avenue from the middle of the gable. Its four
 // corners triangulate to within 3 cm between A45578S and A45549S.
@@ -707,7 +719,8 @@ export function house() {
   for (let i = 0; i < batches; i++)
     relief('mulhouse-roof' + i, () => fuse(...(laid ??= roofBatches())[i]), 0, 0, 0, 1, 1, 1, 0xffffff)
   front(main)
-  relief('mulhouse-walls', walls, 0, 0, 0, 1, 1, 1, 0xffffff)
+  relief('mulhouse-panes', () => walls(true), 0, 0, 0, 1, 1, 1, 0xffffff)
+  relief('mulhouse-walls', () => walls(), 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('mulhouse-sign', sign, 0, 0, 0, 1, 1, 1, 0xffffff)
   // Vane and turned finial at the east end of the ridge.
   relief(

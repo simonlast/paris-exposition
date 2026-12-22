@@ -2,7 +2,7 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { chair } from './autricheGarden.ts'
 import { shrub } from './shrub.ts'
 import { slates } from './slates.ts'
-import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, room, seats, sill, slatBench, slope, wall, wide } from './suissePlan.ts'
+import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, seats, sill, slatBench, slope, wall, wide } from './suissePlan.ts'
 
 // The house of Swiss tourism: shingled walls that curve out under a great shingled roof, a white
 // beam round the house with a row of framed pictures above it, and green lattice benches. After
@@ -22,7 +22,7 @@ export function suisse() {
   f.at(0, 0, -deep, 90, () => side(f))
   f.at(wide, 0, 0, -90, () => side(f))
   roof(f)
-  inside(f)
+  closed(f)
   garden(f)
   return f
 }
@@ -208,7 +208,7 @@ function front(f: Form) {
     f.box(m(mouth.a), 0, -0.07, 0.14, top, 0.17, 0.01)
     f.box(m(mouth.b), 0, -mouth.d, 0.12, top + 0.1, 0.12, 0.01)
     f.use('plaster', 0xe7e1d3)
-    const [s, t] = span(room.w - 0.1, mouth.b)
+    const [s, t] = span(3.8, mouth.b)
     f.box((s + t) / 2, 0, -mouth.d - 0.06, t - s, 3, 0.08)
   }
   pictures(f, beam.front, wide - beam.front, 12)
@@ -359,35 +359,44 @@ function roof(f: Form) {
   }
 }
 
-// The hall runs through from door to door with a room in each corner.
-function inside(f: Form) {
-  f.use('wood', 0x8f7753)
-  for (let x = wall; x < wide - wall; x += 0.14) {
-    f.use('wood', 0x957d59, f.vary(0.09))
-    f.box(x + 0.068, 0.02, -deep / 2, 0.134, floor - 0.02, deep - 2 * wall)
-  }
-  f.use('wood', 0xcdbf9f)
-  f.box(wide / 2, 2.98, -deep / 2, wide - 0.1, 0.03, deep - 0.1)
-  f.use('wood', 0x8b7652)
-  for (let z = -0.9; z > -deep + 0.6; z -= 0.95) f.box(wide / 2, 2.84, z, wide - 0.3, 0.14, 0.12, 0.01)
-  const lime = 0xe7e1d3
-  for (const e of [-1, 1])
-    for (const k of [-1, 1]) {
-      const [x, z] = [(u: number) => (e < 0 ? u : wide - u), (v: number) => (k < 0 ? -v : v - deep)]
-      f.use('plaster', lime)
-      f.box(x(room.w - 0.05), floor, z(room.d / 2 + 0.5), 0.1, 2.9, room.d - 1)
-      for (const [a, b] of [[wall, 0.9], [2.6, room.w]]) f.box(x((a + b) / 2), floor, z(room.d - 0.05), b - a, 2.9, 0.1)
-      f.box(x(1.75), 2.2, z(room.d - 0.05), 1.7, 0.8, 0.1)
-      f.use('wood', 0x8b7652)
-      f.box(x(room.w), floor, z(room.d), 0.13, 2.88, 0.13, 0.01)
+// No picture shows the rooms. Shut doors close the two mouths, and the windows look on dark behind
+// their curtains. The leaves are inferred.
+function closed(f: Form) {
+  const [l, r] = [mouth.b + 0.06, wide - mouth.b - 0.06]
+  const top = beam.y + 0.1
+  const doors = () => {
+    f.use('wood', 0x8b7652)
+    f.box(wide / 2, 0.02, 0.58, wide - 2 * mouth.a, floor - 0.02, 1.16)
+    f.use('plaster', 0xe7e1d3)
+    f.box(wide / 2, 2.98, 0.55, wide - 2 * mouth.a + 0.2, 0.03, 1.2)
+    f.box(wide / 2, top, -0.03, r - l + 0.3, 3 - top, 0.08)
+    f.use('wood', white)
+    f.box(wide / 2, top - 0.09, 0, r - l, 0.09, 0.12, 0.008)
+    const half = (r - l) / 2
+    for (const e of [-1, 1]) {
+      const x = wide / 2 + (e * half) / 2
+      f.use('wood', 0xe9e5d8, 0.97)
+      f.box(x, floor, 0, half - 0.008, top - 0.09 - floor, 0.05)
+      f.use('wood', white, 0.93)
+      for (const [y, h] of [[floor + 0.12, 0.7], [floor + 0.95, 0.98]]) {
+        f.box(x, y, 0.028, half - 0.24, h, 0.012, 0.005)
+        f.box(x, y + 0.05, 0.036, half - 0.34, h - 0.1, 0.014, 0.006)
+      }
     }
-  // The inner face of the long walls.
-  f.use('plaster', lime)
-  for (const x of [wall, wide - wall]) {
-    f.box(x, floor, -deep / 2, 0.012, 1, deep - 0.4)
-    f.box(x, 2.14, -deep / 2, 0.012, 0.86, deep - 0.4)
-    for (const z of [-1.9, 1.9 - deep]) f.box(x, floor, z, 0.012, 2.9, 3.4)
+    f.use('metal', 0x8d8468)
+    const k = wide / 2 + 0.06
+    f.tube([[k, 1.08, 0.02], [k, 1.08, 0.07], [k + 0.1, 1.08, 0.075]], 0.011, 7)
   }
+  f.at(0, 0, -mouth.d, 0, doors)
+  f.at(wide, 0, mouth.d - deep, 180, doors)
+  f.use('plaster', dark)
+  const back = 0.42
+  for (const e of [0, 1])
+    f.at(e * wide, 0, -e * deep, e * 180, () => {
+      for (const [a, b] of [[back, mouth.b], [wide - mouth.b, wide - back]]) f.box((a + b) / 2, 0.02, -mouth.d - 0.14, b - a, 2.98, 0.04)
+    })
+  for (const x of [back, wide - back]) f.box(x, 0.02, -deep / 2, 0.04, 2.98, deep - 2 * back)
+  f.box(wide / 2, 3, -deep / 2, wide - 0.4, 0.03, deep - 0.4)
 }
 
 function garden(f: Form) {

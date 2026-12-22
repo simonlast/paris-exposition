@@ -14,7 +14,7 @@ const dice = (i: number) => {
   return v - Math.floor(v)
 }
 // The plates show these leaves duller and more purple than in the Lambert garden.
-const plum = (plants: Seedling[]) => plants.map((p, i) => ({ ...p, colour: [0xa88296, 0x9a7488, 0xb4909c][i % 3] }))
+const plum = (plants: Seedling[]) => plants.map((p, i) => ({ ...p, colour: [0x6e5f80, 0x605172, 0x7b6a8a][i % 3] }))
 const orange = [0xa84a2c, 0xb05434, 0x9e4327, 0xaf5c3d]
 const rose = [0xe7b3b4, 0xecc4c2, 0xe09fa4]
 const lean = (x: number, z: number) => new Vector3(x, 1, z).normalize()
@@ -75,7 +75,7 @@ function roundBed() {
         x,
         y: 0.11,
         z,
-        size: 0.8 + 0.3 * dice(n + 60),
+        size: 0.66 + 0.25 * dice(n + 60),
         height: 0.8 + 0.32 * dice(n + 90) - 0.12 * row,
         turn: 6.28 * dice(n + 120),
         tilt: lean(out * Math.sin(a), out * Math.cos(a)),

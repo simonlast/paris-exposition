@@ -23,21 +23,22 @@ export const displays: Record<string, string> = {
   ESEnd1: 'Tétard Frères and its silverware',
   ESEnd2: 'An empty room behind clear glass',
   ESEnd3: 'An empty room behind clear glass',
-  ESEnd4: 'The D.I.M. room, with a round table between two tub chairs',
+  ESEnd4: 'The D.I.M. name on clear glass, and an empty room open to the river',
   ESRiver1: 'A bare room with a tray, box and hand mirror in black lacquer by Dunand in a glass case',
   ESRiver2: 'A bare room with one watercolour of ships by Signac in a frame',
   ESRiver3: 'The far side of the Herbst furniture display',
   ESRiver4: 'The Paul Dumas fabrics seen through the rear window',
   ESRiver5: 'A bare room with one silver cocktail shaker by Puiforcat in a glass case',
   ESRiver6: 'Francis Jourdain’s ceramics on stepped iron shelves',
-  ESRiver7: 'The D.I.M. table and cabinet, with the avenue beyond',
+  ESRiver7: 'The empty D.I.M. room, with the avenue beyond',
   ESStreet1: 'The three projecting vitrines of L’Acropole',
-  ESStreet2: 'Pairs of gloves below the three ALEXANDRE signs',
+  ESStreet2:
+    'Embroidered gauntlets, gloves and bags behind beaten iron, below the three ALEXANDRE signs',
   ESStreet3: 'René Herbst’s furniture and recessed entrance',
   ESStreet4: 'Printed furnishing fabrics behind folded glass',
   ESStreet5: 'Shoe silhouettes around a small recessed case',
   ESStreet6: 'An empty room behind clear glass',
-  ESStreet7: 'The D.I.M. tub chairs, with the river beyond',
+  ESStreet7: 'The empty D.I.M. room, with the river beyond',
   WNEnd1: 'A bare room with one plate of an ermine jacket, 1924, in a narrow case',
   WNEnd2: 'A tapered central light between a dark coat and folded samples',
   WNEnd3: 'A bare room with Puiforcat’s silver service of 1925 on dark felt in a glass case',
@@ -123,7 +124,7 @@ export const discrepancies: Record<string, string> = {
   WNEnd2:
     'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The coat, fittings and folds are estimates.',
   ENRiver2:
-    'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room, the wall lights, the chandelier and the colours are estimates.',
+    'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room and the colours are estimates.',
   ENRiver3:
     'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
   WSStreet7:
@@ -133,7 +134,7 @@ export const discrepancies: Record<string, string> = {
   WSEnd4:
     'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain, so the shop stands empty.',
   ESEnd4:
-    'The April procession shows the frame and the name. The postcard adds the door, the riser and the shade. The furniture and colours are estimates.',
+    'The April procession shows the frame and the name. The postcard adds the door, the riser and the shade. Neither shows what stood inside, so the room is empty. The colours are estimates.',
   ENStreet3:
     'Plan V assigns this address to Dupeyron and Société française des fers émaillés. No photograph identifies the avenue front.',
   WNStreet4:

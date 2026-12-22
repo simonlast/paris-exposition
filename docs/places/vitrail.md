@@ -22,7 +22,7 @@ Only the work of makers who died before 1956, at least 70 years ago.
 | L'Assomption                    | A47218S, A47219S, A47238S, A47239S | Jacques Gruber                                               | Hung         |
 | La Mer                          | A47226S to A47229S                 | Léon-Paul Fargue, died 1947, with Georges Bastard, died 1939 | Hung         |
 | Titania                         | A47232S, A47233S                   | Émile and Henri-Charles Tournel, died 1935 and 1942          | Hung         |
-| The Calvary and the Last Supper | A47204S, A47205S                   | Damon, with a Jac. Galland not yet identified                | Dates needed |
+| The Calvary and the Last Supper | A47204S, A47205S                   | Signed M. Damon, formerly the house of Louis-Jacques Galland | Dates needed |
 | Three windows of fruit          | A47230S, A47231S                   | Schneider, after L. Woog                                     | Dates needed |
 | St George                       | A47202S, A47203S                   | Marcel Imbs and A. Gerrer                                    | Dates needed |
 | L'Apocalypse                    | A47179, A47221                     | J.-K. Ray and A. Chanson                                     | Dates needed |
@@ -30,15 +30,18 @@ Only the work of makers who died before 1956, at least 70 years ago.
 | Paysans normands                | A47180, A47234S, A47235S           | Raphaël Lardeur, died 1967                                   | Leave out    |
 | Small windows                   | A47236S, A47237S                   | Hébert-Stevens, Peugniez and Rinuy. Peugniez died in 1987    | Leave out    |
 
+Galland lived from 1855 to 1922 and Alfred Damon took over his workshop at 13 rue Verniquet. One inventory guesses that M. Damon is Marthe Damon, without dates. The glass dealer Louis Damon is someone else. No dates were found for Imbs, Gerrer, Ray, Chanson, Schneider or Woog, so their windows stay plain leaded glass.
+
 ## How it works
 
 - `tools/vitrail.py` copies the windows, draws the lining and the floor, and traces the light of the hall into three small pictures. Run its `light` step after moving a window or changing the walking sun.
+- The windows, the lit cloth, the two doorways and the sun through the glass are the only lights. Nothing is added, so a corner that none of them reaches is nearly black, as beside the glass on the plates. All of it is in the tones of the plate, on one scale with the glass (`DIM` in the tool, `strength` in `gallery.ts`).
+- The boards and the blackened glass mirror the windows as soft patches of their mean tone. The folds of the wall hide them where they should.
 - The hall is lit only by those pictures. It has no share in the probes of the site, whose steps of 1.7 m would let daylight through its walls, and no haze.
 - Eight windows of plain leaded glass keep the places of the works that may not be shown yet. They are ours, not copies.
 - Which wall held which window is not recorded. La Pêche has one that the evening sun reaches, so its colours fall on the floor.
 - The scale of a window rests on the museum's usual lens and the depth of the hall. La Pêche is then 1.9 by 3.39 m. The others follow from the same lens at about the same distance.
 - The iron bars are traced on the plates and are real round bars. Those of La Pêche carry on across the lining, as its plate shows once it is brightened. No other plate shows that.
-- The wall beside La Pêche grows lighter towards the cloth. That lift is measured on the plate.
 - The glass changes a little as you walk, because each pane leans its own way in its lead. From the place of the camera it is the plate. The lean is ours.
 - The foot of the palm card, below the edge of the plate, is ours. So are the weave and the hem of the cloth.
 

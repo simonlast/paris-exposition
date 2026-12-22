@@ -8,8 +8,8 @@ import { halls as place } from './plan.ts'
 // The exhibition barge without a name on the plans. From the air it carries two
 // white blocks with raised fins, a white gabled hall between them, a longer
 // grey-roofed hall with tall openings to the west, white steps down to the bow
-// and an open platform with a white bulwark to the east. The mouldings, doors
-// and window bars are inferred. x runs back from the bow, east, to negative.
+// and an open platform with a white bulwark to the east. No photograph shows it closer, so walls,
+// doors and glass are left plain. x runs back from the bow, east, to negative.
 const plaster = 0xece6d8,
   shade = 0xd9d2c2,
   tar = 0x25221f,
@@ -69,16 +69,7 @@ function block({ from, to }: { from: number; to: number }, gate: number, outer: 
       box(-u, deck + 4.46, 0, 0.32, 0.36, 2 * wide - 1.5, plaster)
     }
     for (const k of both) {
-      // A plinth, three grooves below the cornice and a stepped surround.
-      const z = k * (wide + 0.06)
-      box(x, deck, z + k * 0.04, w - 0.62, 0.22, 0.1, shade)
-      for (const y of [3.18, 3.32, 3.46]) box(x, deck + y, z + k * 0.02, w - 0.62, 0.06, 0.06, plaster)
-      for (const [s, d] of [
-        [1, 0.05],
-        [0.88, 0.1],
-      ])
-        for (const e of both) box(gate + e * (0.92 * s), deck, z + k * (d / 2), 0.14, 2.46 + s * 0.4, d, plaster)
-      box(gate, deck + 2.56, z + k * 0.06, 1.98, 0.3, 0.14, plaster)
+      box(x, deck, k * (wide + 0.1), w - 0.62, 0.22, 0.1, shade)
     }
   })
   finish('paint', () => {
@@ -88,14 +79,7 @@ function block({ from, to }: { from: number; to: number }, gate: number, outer: 
   })
 }
 function door(x: number, z: number, k: number) {
-  box(x, deck + 0.02, z, 1.56, 2.5, 0.04, dark)
-  for (const s of both) {
-    box(x + s * 0.385, deck + 0.04, z + k * 0.015, 0.74, 2.44, 0.05, 0x55564f)
-    backedPane(x + s * 0.385, deck + 0.5, z + k * 0.034, 0.52, 1.82, 0.02, 0x2c3436)
-    for (const y of [0.92, 1.42, 1.92]) box(x + s * 0.385, deck + y, z + k * 0.044, 0.52, 0.02, 0.016, brass)
-    box(x + s * 0.385, deck + 0.14, z + k * 0.044, 0.52, 0.24, 0.014, 0x66675f)
-    drum(x + s * 0.07, deck + 0.95, z + k * 0.07, 0.014, 0.42, brass, 8)
-  }
+  for (const s of both) box(x + s * 0.39, deck + 0.02, z + k * 0.02, 0.765, 2.5, 0.06, 0x55564f)
 }
 
 function westHall() {
@@ -132,8 +116,6 @@ function westHall() {
           half = (pitch - 0.78) / 2
         const z = k * (wide - 0.04)
         backedPane(c, deck + 0.62, z, 2 * half, 2.44, 0.02, 0x2c3436)
-        for (const s of [-1, -0.34, 0.34, 1]) box(c + s * half * 0.99, deck + 0.62, z + k * 0.025, Math.abs(s) === 1 ? 0.06 : 0.032, 2.44, 0.035, dark)
-        for (const y of [0.64, 1.2, 1.78, 2.36]) box(c, deck + y, z + k * 0.025, 2 * half, 0.032, 0.035, dark)
       }
   })
 }
@@ -167,8 +149,6 @@ function eastHall() {
       box(x, deck, z, w, 2.98, 0.2, shade)
       box(x, deck, z + k * 0.05, w, 0.24, 0.2, plaster)
       box(x, eave - 0.12, z + k * 0.05, w, 0.14, 0.22, plaster)
-      // Closed on the plan: tall sunk panels between flat strips.
-      for (let i = 0; i <= 5; i++) box(-(from + 0.16 + (i * (w - 0.32)) / 5), deck, z + k * 0.04, 0.34, 2.86, 0.2, plaster)
       relief('halls-roof', () => slope(w, wide + 0.18), x, eave, 0, 1, 1, 1, 0xf0ece1, k > 0 ? 0 : 180)
     }
     box(x, eave + 0.74, 0, w, 0.06, 0.2, plaster)
@@ -205,12 +185,6 @@ function ends() {
     box(-8.6, deck + 1.25, 0, 1.95, 0.08, 3.65, shade)
   })
   finish('paint', () => {
-    for (const k of both)
-      for (const x of [-11.5, -10.3]) {
-        backedPane(x, deck + 1.12, k * 2.36, 0.62, 0.62, 0.02, 0x2c3436)
-        for (const s of both) box(x + s * 0.33, deck + 1.08, k * 2.38, 0.05, 0.7, 0.05, dark)
-        for (const y of [1.08, 1.74]) box(x, deck + y, k * 2.38, 0.7, 0.05, 0.05, dark)
-      }
     // Hatch, windlass, bitts and a coil of rope on the bow.
     box(-5.6, deck, 0, 2.2, 0.36, 1.9, 0x6d7570)
     box(-5.6, deck + 0.36, 0, 2.3, 0.05, 2, 0x555c58)

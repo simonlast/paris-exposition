@@ -37,15 +37,6 @@ import { britain } from './britain'
 import { south } from './south/index.ts'
 import { places, type Place } from './model'
 
-// A45712S and A46150S show closed gables with pale infill and dark
-// edge boards. Fit them to the existing provisional plot-62 roof planes.
-function gable() {
-  const outline = new Shape()
-  outline.moveTo(-0.5, 0)
-  outline.lineTo(0.5, 0)
-  outline.lineTo(0, 1)
-  return new ExtrudeGeometry(outline, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5)
-}
 function tower(w: number, h: number) {
   box(0, 0, 0, w * 0.91, 21, w * 0.91, cream)
   for (const a of [0, 90, 180, 270])
@@ -160,37 +151,14 @@ function pavilion(p: Place) {
     return
   }
   if (kind === 'primavera') return primavera()
-  if (ref === '120') {
-    for (let i = 0; i < 6; i++) {
-      const x = ((i - 2.5) * w) / 6,
-        H = 6 + (i % 3)
-      box(x, 0, 0, w / 6 - 0.1, H, d, cream)
-      for (const j of both) {
-        box(
-          x + (j * w) / 24,
-          H + 0.85,
-          0,
-          w * 0.099,
-          0.28,
-          d + 0.6,
-          i % 2 ? 0x8c4531 : zinc,
-          0,
-          0,
-          -j * 0.47,
-        )
-        for (const y of [1, 4]) box(x + 2 * j, y, 0, 1.41, 1.75, d + 0.12, glass)
-      }
-      box(x, 0, 0, 1.5, 3, d + 0.2, dark)
-      box(x, H, 0, 4, 1.1, d, stone)
-    }
-    return
-  }
-  const low = ['hotel', 'maitrise', 'ussr', 'chalet', 'japan'].includes(kind)
+  // The French village as a whole. Its houses stand on plots of their own.
+  if (ref === '120') return
+  const low = ['hotel', 'maitrise', 'ussr', 'chalet'].includes(kind)
   // Its walls and roofs stand in backdrop/petitPalais.ts. Raise the dome here.
   if (kind === 'petit') {
     const { x, z, width: across, height: up } = petitRoof
     const axis = x - p.x
-    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
+    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, 0x99948a)
     relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x565656)
     relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x8f918e)
     return
@@ -253,44 +221,10 @@ function pavilion(p: Place) {
       drum(w * 0.37, 10.2, 0, 5, 0.23, trim, 24)
       drum(w * 0.37, 10.43, 0, 4.74, 0.85, cream, 24, 0.49)
     }
-  } else if (kind === 'japan' || kind === 'chalet') {
+  } else if (kind === 'chalet') {
     for (const s of both)
-      box(
-        s * w * 0.26,
-        height + w * 0.107,
-        0,
-        w * 0.59,
-        0.51,
-        d + 1,
-        kind === 'chalet' ? 0x857450 : zinc,
-        0,
-        0,
-        -s * 0.41,
-      )
-    if (kind === 'japan') {
-      const pitch = 0.41,
-        rise = w * 0.5 * Math.tan(pitch)
-      // The soffit meets the centreline .22 widths above the eaves.
-      relief('japan-gable', gable, 0, height + 0.16, 0, w, rise, d, c)
-      const timber = 0x665446
-      for (const face of both) {
-        const z = face * (d / 2 + 0.045)
-        box(0, height + 0.245, z, w, 0.2, 0.22, timber)
-        for (const side of both)
-          box(
-            side * w * 0.25,
-            height + rise / 2 - 0.27,
-            z,
-            (w * 0.5) / Math.cos(pitch),
-            0.31,
-            0.19,
-            timber,
-            0,
-            0,
-            -side * pitch,
-          )
-      }
-    } else box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
+      box(s * w * 0.26, height + w * 0.107, 0, w * 0.59, 0.51, d + 1, 0x857450, 0, 0, -s * 0.41)
+    box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
   }
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)

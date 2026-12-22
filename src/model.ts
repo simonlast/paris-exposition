@@ -1,3 +1,5 @@
+import { petitHeight, petitHit } from './petit/plan.ts'
+import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
 import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
@@ -27,8 +29,15 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
+import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
+import { pharmacieLevel } from './albert/pharmaciePlan.ts'
+import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { sabotierLevel } from './albert/sabotierPlan.ts'
+import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
+import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { level as clubLevel } from './outer/clubPlan.ts'
 import { danemarkLevel } from './outer/danemarkPlan.ts'
 import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
@@ -53,6 +62,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
+import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
@@ -429,18 +439,20 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 208.89, -120],
-  [45.97, 208.57, 93],
+  [49.6, 213.8, -78],
+  [49.02, 214.15, 88],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
-  board: { x: 56.4, z: 219.6 },
-  post: { x: 56.1, z: 231.4 },
+  // Seen in A45572S past the open south end of the arcade, with the trees of the
+  // street behind it. A jar hides its foot, so its distance is inferred.
+  post: { x: 62, z: 238.2 },
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
@@ -448,6 +460,10 @@ export function groundHeight(x: number, z: number) {
   if (z > 508) return courtHeight(x, z)
   if (x > 11 && x < 35 && z > 455 && z < 477) {
     const floor = laliqueFloor(x, z)
+    if (floor > 0) return floor
+  }
+  if (x > -36 && x < -14 && z > 308 && z < 321) {
+    const floor = hotelFloor(x, z)
     if (floor > 0) return floor
   }
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
@@ -476,6 +492,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > 108 && x < 168 && z > -240 && z < -170) {
+    const { x: X, z: Z, bearing } = outer.Club
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = clubLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -362 && x < -344 && z > -70 && z < -52) {
@@ -518,6 +541,41 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -318 && z > -56 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Pharmacie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = pharmacieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -381 && x < -374 && z > -71 && z < -65) {
+    const { x: X, z: Z, bearing } = outer.Poissonnerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -322 && z > -62 && z < -55) {
+    const { x: X, z: Z, bearing } = outer.Sabotier
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -412 && x < -400 && z > -57 && z < -43) {
+    const { x: X, z: Z, bearing } = outer.Bourgeois
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = bourgeoisLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -384 && x < -365 && z > -63 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Tous
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
@@ -608,6 +666,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  // The French village as a whole. Its houses have plots of their own.
+  if (p.ref === '120') return false
   if (fittedCours(p)) return coursHit(p, x, z, pad)
   const hit = southHit(p, x, z, pad)
   if (hit !== undefined) return hit
@@ -776,6 +836,7 @@ export function clearGround(x: number, z: number) {
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
+  if (z < -200 && x > -16 && x < 56 && (petitHit(x, z, 0.35) || plazaHit(x, z, 0.35))) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||
@@ -787,6 +848,7 @@ export function clearGround(x: number, z: number) {
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
     quayHit(x, z, 0.35) ||
+    restaurantHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
@@ -804,17 +866,10 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
+  if (x > 48.4 && x < 50.2 && z > 213.2 && z < 214.8)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
-  // The two small freestanding fixtures in the June arcade.
-  if (x > 55 && x < 58 && z > 218 && z < 233) {
-    const { board, post } = endFixtures
-    if (
-      (Math.abs(x - board.x) < 0.46 && Math.abs(z - board.z) < 0.74) ||
-      Math.hypot(x - post.x, z - post.z) < 0.55
-    )
-      return false
-  }
+  // The striped post beyond the arcade.
+  if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps

@@ -69,14 +69,14 @@ function plate(w: number, h: number, d: number, round: number) {
 // set a little to one side of it, a grey notice under them and a small cap. The
 // place and length of every line are measured. MAGASINS, POSTE SECOURS with its
 // cross, W.C., ATTRACTIONS, PORTE ORSAY and METRO INVALIDES can be read or nearly
-// so. The others fit the lengths, and the fourth is a guess. The arrows are read:
+// so. Three others fit the lengths. The fourth can't be read and stays bare. The arrows are read:
 // two boards point both ways, and two point ahead at a slant.
 type Arrow = [side: -1 | 1, slant?: boolean]
 const boards: [text: string, wide: number, off: number, arrows: Arrow[]][] = [
   ['GRANDS MAGASINS', 0.72, -0.004, []],
   ['SECTION FRANÇAISE', 0.75, -0.007, []],
   ['MAGASINS', 0.455, -0.027, []],
-  ['PETITES BOUTIQUES', 0.69, 0, [[-1], [1]]],
+  ['', 0.69, 0, [[-1], [1]]],
   ['POSTE SECOURS', 0.6, -0.047, [[1]]],
   ['W.C.', 0.165, -0.027, [[1, true]]],
   ['COURS DES MÉTIERS', 0.69, -0.02, [[-1], [1]]],
@@ -133,7 +133,7 @@ export function signpost() {
     // Enamel turned grey in different degrees.
     const worn = [0xe4e4df, 0xdcddd8, 0xe1e0d8][(i * 2) % 3]
     parts.push(painted(plate(0.915, 0.161, 0.014, 0.052).translate(aside, y, back), worn))
-    parts.push(words(text, aside + off, y - h / 2, paint, wide, h, 0.0135))
+    if (text) parts.push(words(text, aside + off, y - h / 2, paint, wide, h, 0.0135))
     for (const [side, slant] of arrows) parts.push(arrow(side, !!slant, y, paint).translate(aside, 0, 0))
     if (text === 'POSTE SECOURS')
       for (const [w, t] of [

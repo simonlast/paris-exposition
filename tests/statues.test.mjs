@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { faults, figures } from '../tools/statues.mjs'
+import { faults, figures } from '../tools/statueCheck.mjs'
 
 const now = () => 'now'
 const yes = () => true

@@ -51,6 +51,21 @@ export const seats: Seat[] = [
   [-18.8, 443.4, 74],
   [-13.7, 444.9, 190],
   [-12.4, 443.4, 262],
+  // A47957S. Seven along the grass where the path crosses to Lyon's door, facing
+  // the path, and six opposite with their backs to the other bed.
+  [-13.8, 389.45, 182],
+  [-13.3, 389.4, 176],
+  [-12.75, 389.5, 188],
+  [-12.25, 389.35, 179],
+  [-11.75, 389.4, 184, 'iron'],
+  [-11.3, 389.3, 172, 'iron'],
+  [-10.7, 389.25, 181],
+  [-12.6, 395.6, 358],
+  [-12.05, 395.45, 5],
+  [-14.6, 395.7, 2, 'iron'],
+  [-14.05, 395.6, 351, 'iron'],
+  [-13.55, 395.7, 6, 'iron'],
+  [-13.05, 395.55, 357, 'iron'],
   // A45522S. Nine at the edge of the grass before Mulhouse, backs to the bed.
   ...row([-11.6, 376.9], [-11.5, 374.5], 5, 92),
   ...row([-11.55, 373.1], [-11.5, 371.3], 4, 88),
@@ -131,9 +146,9 @@ export const seats: Seat[] = [
   [26.3, 229.2, 338],
   [27.0, 229.4, 17],
   [28.7, 229.25, 44],
-  // A45572S. On the turf beside the figure.
-  [36.05, 197.75, 338],
-  [35.55, 197.95, 330],
+  // A45572S. At the edge of the turf before the figure, turned towards the steps.
+  [36.05, 198.05, 72],
+  [35.58, 197.95, 66],
   // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
   // chairs at its end. Depths come from the height of a chair, since the
   // ground there lay lower than the scene has it.
@@ -313,6 +328,8 @@ export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
   { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  // Under the trees left of Belgium (A47136S). Its distance is a guess from its height.
+  { x: 26.4, z: -149.9, facing: 205, w: 3.4, d: 2, h: 3.3, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

@@ -9,6 +9,7 @@ import {
   dice,
   ease,
   fuse,
+  jointed,
   limb,
   model,
   painted,
@@ -29,7 +30,7 @@ import {
   thresholdChain,
 } from './sevresMarble.ts'
 
-const { leg, ring, pool, kerb, arch } = basin
+const { leg, ring, pool, kerb, disc, arch } = basin
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
@@ -58,7 +59,11 @@ function pad(r: number, seed: number, tone: number) {
       // The two lobes beside the cut are rounded.
       const lobe = 1 - 0.16 * Math.max(0, 1 - Math.min(u, 1 - u) / 0.05) ** 2
       const reach = r * v ** 0.8 * lobe * (0.95 + 0.1 * wave(a))
-      return [reach * Math.sin(a), 0.007 * v ** 4 * Math.max(0, wave(a + 2) - 0.45) * 2, reach * Math.cos(a)]
+      return [
+        reach * Math.sin(a),
+        0.007 * v ** 4 * Math.max(0, wave(a + 2) - 0.45) * 2,
+        reach * Math.cos(a),
+      ]
     },
     (x, _y, z) => {
       const out = Math.hypot(x, z) / r,
@@ -129,8 +134,11 @@ function pads() {
         ),
       ).flat(),
     )
-    for (let k = 0; k < 11; k++) lily.push(...petal(k * 2.4, 0.026, 0.0022, 0.7 + 0.6 * roll(), 0xd09a20, 0xeec24a))
-    parts.push(...lily.map((g) => g.translate(x + (r + 0.03) * Math.sin(a), 0.014, z + (r + 0.03) * Math.cos(a))))
+    for (let k = 0; k < 11; k++)
+      lily.push(...petal(k * 2.4, 0.026, 0.0022, 0.7 + 0.6 * roll(), 0xd09a20, 0xeec24a))
+    parts.push(
+      ...lily.map((g) => g.translate(x + (r + 0.03) * Math.sin(a), 0.014, z + (r + 0.03) * Math.cos(a))),
+    )
   }
   // Drawn by the pond's material, which knows their wax.
   const g = fuse(...parts)
@@ -142,15 +150,31 @@ export function nympheas() {
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
-    () =>
-      turned(
-        [
-          [ring, 0.03],
-          [pool, 0.03],
-        ],
-        72,
-        0xccc0aa,
-      ),
+    () => {
+      // Slabs in two rings, their joints on radii. The number is inferred.
+      const g = jointed(
+        turned(
+          [
+            [ring, 0.03],
+            [pool, 0.03],
+          ],
+          72,
+          0xccc0aa,
+        ),
+        ([x, , z], i) => {
+          const r = Math.hypot(x, z),
+            n = Math.round((Math.PI * (ring + pool)) / 1.1)
+          return [
+            ((i % 73) / 72) * n,
+            (2 * Math.PI * r) / n,
+            ((r - pool) / (ring - pool)) * 2,
+            (ring - pool) / 2,
+          ]
+        },
+      )
+      g.name = 'jointed floor'
+      return g
+    },
     0,
     0,
     0,
@@ -209,7 +233,7 @@ export function nympheas() {
       // A half disc outside and two crescent steps within.
       const half = (key: string, r: number, h: number, from: number) =>
         relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
-      half('nym-step', 1.95, 0.2, -Math.PI / 2)
+      half('nym-step', disc, 0.2, -Math.PI / 2)
       half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
       half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
       // A slack chain closes the threshold.
@@ -236,7 +260,9 @@ export function nympheas() {
           0,
           r,
           // Level with the frame at its foot, and heaped a little behind it.
-          (x, z) => 0.012 * Math.min(1, 12 * Math.min(0.432 - Math.abs(x), 0.312 - Math.abs(z))) + 0.018 * (noise(9 * x + 5, 9 * z) - 0.35),
+          (x, z) =>
+            0.012 * Math.min(1, 12 * Math.min(0.432 - Math.abs(x), 0.312 - Math.abs(z))) +
+            0.018 * (noise(9 * x + 5, 9 * z) - 0.35),
           0.03,
         )
         roseClump(11 * q + i + 3, 0.05, r)

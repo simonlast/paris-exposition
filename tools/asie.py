@@ -127,13 +127,15 @@ def step(a, soft=0.35):
     return np.clip(a / soft * 0.5 + 0.5, 0, 1)
 
 
-def save(name, h, metres, tone, mask=None):
+def save(name, h, metres, tone, mask=None, colour=None):
     ppm = h.shape[1] / metres
     gy, gx = np.gradient(h * ppm)
     n = np.dstack([-gx, gy, np.ones_like(h)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     local = np.float32(tone / np.maximum(blur(tone, 0.12 * ppm), 0.02))
     extra = {} if mask is None else {'mask': np.uint8(mask)}
+    if colour is not None:
+        extra['colour'] = colour
     np.savez(out / f'{name}.npz', h=np.float32(h), n=np.float32(n), metres=metres, tone=local, **extra)
     light = np.clip(n @ np.array([0.38, 0.62, 0.68]), 0, 1) ** (1 / 2.2) * 230
     if mask is not None:
@@ -191,33 +193,55 @@ def beast():
     body = np.isin(tag, [i for i in range(1, n) if stats[i, 4] > 1500])
     # Small gaps inside are part of it.
     n, tag, stats, _ = cv2.connectedComponentsWithStats(np.uint8(~body))
-    body |= np.isin(tag, [i for i in range(1, n) if stats[i, 4] < 1500])
-    body = blur(body, 9) > 0.5
-    tone = (two / np.maximum(blur(two, 90), 1) + rest / np.maximum(blur(rest, 90), 1))[y0:y1, x0:x1] / 2
+    body |= np.isin(tag, [i for i in range(1, n) if stats[i, 4] < 9000])
+    # One clean cut edge, without crumbs.
+    body = blur(body, 15) > 0.5
+    n, tag, stats, _ = cv2.connectedComponentsWithStats(np.uint8(body))
+    body = np.isin(tag, [i for i in range(1, n) if stats[i, 4] > 5000])
     lines = 0.014 * step(lines[y0:y1, x0:x1])
-    solved = blur(heights(blur(tone, 2.6), 400, 0.3), 1.6)
-    figure = 0.014 + 0.022 * dome(body, 60) + 0.02 * solved
+    # The beast itself is told by the plates' own tones, in the hue of the wall.
+    tone = np.float32(seen(np.mean(a, 0)[y0:y1, x0:x1], 120, 200)).mean(2)
+    tone = np.clip(200 + 1.7 * (tone - 200), 40, 255)
+    colour = np.uint8(np.clip(tone[..., None] / 200 * np.array([149, 186, 206]), 0, 255))
+    figure = 0.007 + 0.006 * dome(body, 14) + calm(np.repeat(tone[..., None], 3, 2) * 0.8, 400, 0.024)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
-    save('beast', h, (x1 - x0) / 400, tone)
+    save('beast', h, (x1 - x0) / 400, np.ones_like(tone), colour=colour)
     # Every plate shows the southern beast as the mirror of this one.
-    save('beast-south', h[:, ::-1], (x1 - x0) / 400, tone[:, ::-1])
+    save('beast-south', h[:, ::-1], (x1 - x0) / 400, np.ones_like(tone), colour=colour[:, ::-1])
     # Lengths of fret alone, for the wings.
     for name, wide in (('fret', 0.88), ('fret-mid', 1.15), ('fret-wide', 3.6)):
         q = 0.014 * step(fret((y1 - y0, round(wide * 400)), 14, 166))
         save(name, blur(q, 0.8), wide, np.ones_like(q))
 
 
+def seen(a, reach, tone=122):
+    """The plates' own colours without their grain and without the broad shade of the eave."""
+    q = a / np.maximum(blur(a.mean(2), reach), 8)[..., None] * tone
+    return cv2.fastNlMeansDenoisingColored(np.clip(q, 0, 255).astype(np.uint8), None, 4, 14, 5, 17)
+
+
+def calm(colour, ppm, deep=0.026):
+    """Heights for a relief whose finest forms are smaller than a grain of the plate.
+
+    Steep heights guessed from tone turned them into crumpled foil from every
+    side, and bodies drawn by hand looked like sausages. So the surface only
+    leans with the light, and the plate's own colours tell the rest, as a
+    painting does.
+    """
+    tone = np.float32(colour).mean(2)
+    tone *= 110 / tone.mean()
+    broad, small = blur(tone, 0.02 * ppm), blur(tone, 0.008 * ppm)
+    rise = np.clip((broad - blur(tone, 0.16 * ppm)) / 40, -1, 1)
+    return deep / 2 * (1 + rise) + 0.004 * np.clip((small - broad) / 25, -1, 1)
+
+
 def panels():
     """Three glazed reliefs over the porch."""
     others = ['A45446S', 'A45445S', 'A45447S', 'A46141S']
     for name, u0, u1 in (('porch-south', -3.7, -1.72), ('porch-middle', -0.9, 1.09), ('porch-north', 1.93, 3.9)):
-        a = stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300)
-        t = np.mean(a, 0).mean(2) / 255
-        e = 60
-        t = t[36:-30, e:-e]
-        # The eave shades the upper half; the light within it still tells the form.
-        t = t / np.maximum(blur(t, 60), 0.03)
-        save(name, 0.012 + 0.11 * blur(heights(blur(t, 1.6), 300, 0.22), 1.2), t.shape[1] / 300, t)
+        a = np.mean(stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300), 0)
+        colour = seen(a[36:-30, 60:-60], 70, 84)
+        save(name, 0.012 + calm(colour, 300), colour.shape[1] / 300, np.ones(colour.shape[:2]), colour=colour)
 
 
 def dragon():
@@ -225,17 +249,19 @@ def dragon():
     ppm = 260
     whole = np.mean(stack(['A45446S', 'A45445S', 'A45447S', 'A46141S'], wing, 8.9, 11.0, 0.9, 5.6, ppm), 0)
     l, r, t, b = 43, 511, 285, 1198
-    a = whole[t:b, l:r].mean(2) / 255
-    inner = (80, 402, 90, 832)  # left, right, top, bottom of the sunk field
-    x0, x1, y0, y1 = inner
+    a = whole[t:b, l:r]
+    x0, x1, y0, y1 = 80, 402, 90, 832  # left, right, top, bottom of the sunk field
     # The flowers on a glazed elephant hide the lower left corner. Leave it smooth.
-    gone = np.zeros(a.shape, np.uint8)
+    gone = np.zeros(a.shape[:2], np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
-    a = np.float32(cv2.inpaint(np.uint8(a * 255), gone, 5, cv2.INPAINT_TELEA)) / 255
-    field = a[y0:y1, x0:x1]
-    h = np.full_like(a, 0.03)
-    form = heights(blur(field, 2.4), ppm, 0.3)
-    h[y0:y1, x0:x1] = 0.012 + 0.1 * blur(form, 2)
+    a = cv2.inpaint(np.uint8(np.clip(a, 0, 255)), gone, 5, cv2.INPAINT_TELEA)
+    colour = seen(np.float32(a), 110, 64)
+    # Glazed dark, the dragon is only a little lighter than its ground in the haze of the plate.
+    field = np.float32(colour[y0:y1, x0:x1])
+    colour[y0:y1, x0:x1] = np.clip(field + 0.6 * (blur(field, 1.5) - blur(field, 60)), 0, 255)
+    tone = np.float32(colour).mean(2)
+    h = np.full(tone.shape, 0.03, np.float32)
+    h[y0:y1, x0:x1] = 0.01 + calm(colour[y0:y1, x0:x1], ppm, 0.032)
     # Two rows of studs all round, 0.16 m apart, broken by six square bosses.
     ys, xs = np.mgrid[0 : b - t, 0 : r - l]
     pitch = 40.6
@@ -252,50 +278,10 @@ def dragon():
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
         h = np.maximum(h, 0.03 + 0.03 * step(31 - square, 2))
-    # The studs shine pale on a dark ground in every plate. Their own shadows,
-    # which differ from plate to plate, are left out.
-    rim = np.ones(a.shape, bool)
-    rim[y0:y1, x0:x1] = False
-    stud = blur(np.float32(h > 0.034), 1.2)
-    a = np.where(rim, np.median(a[~rim]) * (0.5 + 0.62 * stud) * (a / np.maximum(blur(a, 2), 0.02)) ** 0.5, a)
-    save('dragon', blur(h, 0.8), (r - l) / ppm, a)
+    save('dragon', blur(h, 0.8), (r - l) / ppm, np.ones_like(tone), colour=colour)
     print('foot', 5.6 - b / ppm, 'middle', 8.9 + (l + r) / 2 / ppm)
     band = whole[38:212, 44:510]
     cv2.imwrite(str(out / 'asie-band.png'), np.clip(band * 0.92, 0, 255).astype(np.uint8))
-
-
-def crest():
-    """Two dragons and the pearl on the ridge of the porch."""
-    ppm = 210
-    where = (-8.2, -4.75, 4.75, 6.6, 7.95, ppm)
-    a = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], *where), 0)
-    # The wall behind is pale and even; the glaze is darker or greener.
-    bright = a.mean(2)
-    wall = np.percentile(bright, 90, axis=1)[:, None]
-    wall = np.maximum(wall, np.percentile(bright, 85))
-    solid = np.uint8(blur(bright / wall, 1.4) < 0.86)
-    solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
-    top, foot, l, r = 40, 236, 60, 1925
-    solid = solid[top:foot, l:r]
-    solid[-22:] = 1
-    n, tag, stats, _ = cv2.connectedComponentsWithStats(solid)
-    solid = tag == tag[-1, tag.shape[1] // 2]
-    n, tag, stats, _ = cv2.connectedComponentsWithStats(np.uint8(~solid))
-    solid |= np.isin(tag, [i for i in range(1, n) if stats[i, 4] < 60])
-    # The pearl is as pale as the wall.
-    ball = np.uint8(solid)
-    cv2.circle(ball, (979, 98), 19, 1, -1)
-    solid = ball > 0
-    t = bright[top:foot, l:r] / 255
-    t = np.where(solid, t, np.median(t[solid]))
-    form = heights(blur(t, 1.1), ppm, 0.2)
-    big = 4
-    size = (solid.shape[1] * big // 2, solid.shape[0] * big // 2)
-    up = lambda q: cv2.resize(np.float32(q), size, interpolation=cv2.INTER_CUBIC)
-    mask = blur(up(solid), 1.5) > 0.5
-    h = 0.02 + 0.1 * dome(mask, 34) + 0.09 * blur(up(form), 1.2)
-    save('crest', np.where(mask, h, 0.02), (r - l) / ppm, up(t), mask)
-    print('foot', 7.95 - foot / ppm, 'middle', -4.75 + (l + r) / 2 / ppm)
 
 
 def porch():
@@ -335,12 +321,21 @@ def porch():
 
 def pictures(to):
     for name in ('asie-porch', 'asie-band', 'asie-board-south', 'asie-board-north', 'asie-vase'):
-        cv2.imwrite(str(Path(to) / f'{name}.webp'), cv2.imread(str(out / f'{name}.png')), [cv2.IMWRITE_WEBP_QUALITY, 88])
+        if not (out / f'{name}.png').exists():
+            continue
+        image = cv2.imread(str(out / f'{name}.png'))
+        if name == 'asie-porch':
+            # Grey stone: the coloured grain of the plate goes, its light and shade stay.
+            lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+            for c in (1, 2):
+                lab[..., c] = cv2.GaussianBlur(lab[..., c], (0, 0), 24)
+            image = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+        cv2.imwrite(str(Path(to) / f'{name}.webp'), image, [cv2.IMWRITE_WEBP_QUALITY, 88])
 
 
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(exist_ok=True, parents=True)
-    for piece in sys.argv[3:] or ['beast', 'panels', 'dragon', 'crest', 'porch']:
+    for piece in sys.argv[3:] or ['beast', 'panels', 'dragon', 'porch']:
         globals()[piece]()
     pictures(Path(__file__).parents[1] / 'public/paintings')

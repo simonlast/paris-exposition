@@ -13,13 +13,16 @@ export const survey: (Match & { scope: string })[] = [
     name: 'La Maîtrise · North terrace',
     stop: 0,
     ref: '40',
-    ...at(34.417, 1.367, 188.6, 158.124, -0.006, 34.038, 0.222),
+    // Solved together with A47095 on seven corners of the upper storeys, the
+    // windows, the stone nude and the piers of the arcade.
+    ...at(34.348, 1.693, 189.551, 157.392, 0.001, 34.491, 0.207),
+    roll: -1.19,
     scope: 'North windows, pergola and arcade · terrace planting approximate',
   },
 ]
 
 // Optional oblique checks. Not additional catalogue records.
 export const validation = [
-  { id: 'A45532S', ...at(56.252, 2.47, 194.27, 224.418, 0.003, 32.204, 0.127) },
-  { id: 'A47095', ...at(32.929, 1.117, 257.073, 17.983, 2.441, 39.771, 0.1389) },
+  { id: 'A45532S', ...at(56.113, 2.51, 194.197, 224.032, -0.544, 32.383, 0.134) },
+  { id: 'A47095', ...at(31.117, 1.524, 259.693, 20.179, 1.34, 35.41, 0.149) },
 ]

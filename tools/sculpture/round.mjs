@@ -6,11 +6,11 @@
 // order below, so a critic can't tell which side the photograph shows.
 //
 // --keep also stores a small copy and the shape's fingerprint in
-// critique/statues, which tools/statues.mjs --check asks for.
+// critique/statues, which tools/statueCheck.mjs --check asks for.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
-import { fingerprint, record, wall } from '../statues.mjs'
+import { fingerprint, record, wall } from '../statueCheck.mjs'
 
 const casts = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const out = process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '.test/statues'

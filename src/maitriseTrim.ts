@@ -15,16 +15,20 @@ import {
   maitriseAt,
   pointLawn,
   pointTurf,
+  mast,
   roseBeds,
   terrace,
   terraceEdge,
+  thirdJar,
 } from './maitriseGarden.ts'
+import { axis as shopAxis, terrace as shopBack, tub, wedges } from './outer/cresPlan.ts'
+import { outer } from './outer/plan.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
   ExtrudeGeometry,
   Path,
   Shape,
-  TorusGeometry,
+  SphereGeometry,
   Vector2,
   Vector3,
   CatmullRomCurve3,
@@ -35,11 +39,10 @@ import { box, beam, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
 import { dice, sheet } from './southKit.ts'
 import { post } from './maitriseGoods.ts'
-import { walk } from './galerie/layout.ts'
 
 const stone = 0xcfcabd,
   coping = 0xe3dbc8,
-  rail = 0x77472f,
+  rail = 0x8f766a,
   grass = 0x61633a
 const { north, south, head, axis, half, urn, height, rear, tread, count, wall, turf, west } = terrace
 const run = tread * (count - 1)
@@ -69,17 +72,30 @@ function landing() {
   const outline = new Shape(ends.map(([x, z]) => new Vector2(x - head, north - z)))
   return new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2)
 }
-function rails(x: number, z: number, span: number, bearing: number) {
+// Terracotta paint over square timber, on a low kerb. The posts have two
+// grooves under a flat head. A long run is divided by posts that stop at the
+// rail and stand on the kerb themselves. A45532S.
+function rails(x: number, z: number, span: number, bearing: number, bays = 1) {
   if (span < 0.3) return
+  const kerb = 0.175
   group(x, height, z, bearing, () => {
+    box(0, 0, 0, span, kerb, 0.24, stone)
     const width = span - 0.135,
-      gaps = Math.round(width / 0.258)
+      bay = width / bays,
+      gaps = Math.round(bay / (bays > 1 ? 0.33 : 0.27))
     for (const side of both) {
-      box((side * width) / 2, 0, 0, 0.135, 0.99, 0.135, 0x583726)
-      box((side * width) / 2, 0.99, 0, 0.144, 0.031, 0.144, rail)
+      const at = (side * width) / 2
+      box(at, kerb, 0, 0.145, 0.77, 0.145, rail)
+      for (const y of [0.77, 0.815]) box(at, kerb + y, 0, 0.128, 0.013, 0.128, rail)
+      box(at, kerb + 0.783, 0, 0.145, 0.032, 0.145, rail)
+      box(at, kerb + 0.828, 0, 0.145, 0.102, 0.145, rail)
     }
-    for (const y of [0.069, 0.777]) box(0, y, 0, width - 0.13, 0.101, 0.089, rail)
-    for (let i = 1; i < gaps; i++) box(width * (i / gaps - 0.5), 0.169, 0, 0.086, 0.612, 0.04, rail)
+    for (const y of [0.1, 0.715]) box(0, kerb + y, 0, width - 0.14, 0.095, 0.1, rail)
+    for (let b = 0; b < bays; b++) {
+      const from = -width / 2 + b * bay
+      if (b) box(from, kerb, 0, 0.13, 0.812, 0.145, rail)
+      for (let i = 1; i < gaps; i++) box(from + (bay * i) / gaps, kerb + 0.19, 0, 0.068, 0.53, 0.08, rail)
+    }
   })
 }
 function flight(x: number, z: number, across: number, bearing: number) {
@@ -205,10 +221,10 @@ function drinkingFountain() {
     new Vector2(-w / 2, h),
   ])
   const niche = new Path()
-  niche.moveTo(-0.19, 0.1)
-  niche.lineTo(-0.19, 0.5)
-  niche.absarc(0, 0.5, 0.19, Math.PI, 0, true)
-  niche.lineTo(0.19, 0.1)
+  niche.moveTo(-0.21, 0.13)
+  niche.lineTo(-0.21, 0.56)
+  niche.absarc(0, 0.56, 0.21, Math.PI, 0, true)
+  niche.lineTo(0.21, 0.13)
   arch.holes.push(niche)
   return new ExtrudeGeometry(arch, {
     depth: 0.24,
@@ -223,53 +239,150 @@ function fountainBlock() {
   group(fountain.x, 0, fountain.z, 28, () => {
     relief('maitrise-fountain', drinkingFountain, 0, 0, -0.1, 1, 1, 1, 0xc9c1ae)
     box(0, 0, -0.14, 0.6, 0.8, 0.1, 0x8f8878)
-    // Hood of the niche, mask and spout.
-    relief(
-      'maitrise-hood',
-      () => new TorusGeometry(0.21, 0.028, 6, 16, Math.PI),
-      0,
-      0.5,
-      0.15,
-      1,
-      1,
-      1,
-      0xb5ad9a,
-    )
-    drum(0, 0.4, 0.0, 0.075, 0.16, 0x3f4a40, 10, 0.7)
-    beam(0, 0.45, 0.05, 0, 0.42, 0.18, 0.03, 0.03, 0x3f4a40)
-    drum(0, 0, 0.22, 0.25, 0.13, 0xb5ad9a, 20)
-    drum(0, 0.131, 0.22, 0.19, 0.004, 0x4a5350, 20)
+    // Something dark and rounded stands in the niche. It is about ten pixels
+    // wide in A47095, so only its mass is drawn.
+    drum(0.02, 0.13, 0.02, 0.085, 0.36, 0x35382f, 14, 0.8)
+    relief('maitrise-spout', () => new SphereGeometry(1, 14, 10), 0.02, 0.49, 0.02, 0.07, 0.075, 0.06, 0x35382f)
+    // Half-round trough at its foot.
+    drum(0.05, 0, 0.27, 0.27, 0.15, 0xb5ad9a, 28)
+    drum(0.05, 0.151, 0.27, 0.215, 0.004, 0x3f4744, 28)
   })
 }
 
 function vase() {
-  // A45572S gives the neck and shoulder, A45532S also exposes the short foot.
+  // Traced from the two whole jars in A45532S: a wide foot, the fullest girth
+  // below the middle, hardly any neck and a thin lip turned outwards.
   return turned(
     'Terrace urn',
     [
       [0, 0],
-      [0.246, 0],
-      [0.249, 0.032],
-      [0.265, 0.056],
-      [0.336, 0.097],
-      [0.4, 0.162],
-      [0.463, 0.278],
-      [0.491, 0.393],
-      [0.499, 0.54],
-      [0.48, 0.667],
-      [0.44, 0.789],
-      [0.359, 0.975],
-      [0.327, 1.07],
-      [0.315, 1.148],
-      [0.326, 1.219],
-      [0.352, 1.23],
-      [0.349, 1.265],
-      [0.336, 1.276],
-      [0.293, 1.276],
-      [0.282, 1.209],
-      [0, 1.209],
+      [0.278, 0],
+      [0.29, 0.012],
+      [0.34, 0.045],
+      [0.4, 0.093],
+      [0.452, 0.16],
+      [0.497, 0.245],
+      [0.526, 0.34],
+      [0.54, 0.44],
+      [0.541, 0.54],
+      [0.53, 0.66],
+      [0.508, 0.78],
+      [0.474, 0.89],
+      [0.432, 1.0],
+      [0.392, 1.1],
+      [0.365, 1.18],
+      [0.353, 1.24],
+      [0.361, 1.28],
+      [0.392, 1.305],
+      [0.41, 1.318],
+      [0.412, 1.336],
+      [0.402, 1.345],
+      [0.36, 1.342],
+      [0.325, 1.31],
+      [0.315, 1.26],
+      [0, 1.26],
     ],
-    20,
+    40,
+  )
+}
+function jarAt(x: number, z: number, low = false) {
+  const foot = low ? 0.08 : 0.183
+  box(x, height, z, 1.132, foot, low ? 1.0 : 1.29, stone)
+  box(x, height + foot, z, 1.05, 0.092, low ? 0.94 : 1.2, coping)
+  relief('maitrise-urn', vase, x, height + foot + 0.092, z, 1, 1, 1, 0xdcd4c1)
+  // Open leafy branches trail from each urn over a few flowers. A45532S.
+  const lip = height + foot + 1.41
+  mound(x, z, 0.29, { y: lip - 0.05, rim: lip + 0.04, rise: 0.4, drop: 0.2, flowers: 'pale' })
+}
+// The mast on the walk behind La Maîtrise. A45532S has the corner of its foot
+// a few metres away: a square pyramid with cut corners over a round moulding,
+// and an arm of stone running out from each corner to a block. Both air
+// photographs of May 1925 show the four arms and the tall white shaft. Its
+// height comes from its shadow, and its plain round head is inferred.
+function mastWorks() {
+  group(mast.x, height, mast.z, 0, () => {
+    relief('maitrise-mast-foot', mastFoot, 0, 0, 0, 1, 1, 1, stone)
+    relief('maitrise-mast', mastShaft, 0, 1.2, 0, 1, 1, 1, 0xe9e4d6)
+  })
+  for (const turn of [45, 135, 225, 315])
+    group(mast.x, height, mast.z, turn, () => {
+      relief('maitrise-mast-arm', mastArm, 0, 0, 0, 1, 1, 1, stone)
+    })
+}
+function mastArm() {
+  // One outline for arm and block, so the stone runs through.
+  const side = new Shape(
+    [
+      [0.9, 0],
+      [2.3, 0],
+      [2.3, 0.36],
+      [1.83, 0.36],
+      [1.83, 0.24],
+      [1.24, 0.345],
+      [0.9, 0.345],
+    ].map(([x, y]) => new Vector2(x, y)),
+  )
+  return new ExtrudeGeometry(side, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1)
+}
+function mastFoot() {
+  // Rings of the foot from the ground up: half the square, half the cut
+  // corner's width, height.
+  const rings: [number, number][] = [
+    [0.9, 0],
+    [0.9, 0.35],
+  ]
+  for (let i = 0; i <= 8; i++) {
+    const a = -Math.PI / 2 + (Math.PI * i) / 8
+    rings.push([0.985 + 0.06 * Math.cos(a), 0.415 + 0.06 * Math.sin(a)])
+  }
+  rings.push([0.985, 0.475], [0.985, 0.58], [0.2, 1.255], [0, 1.255])
+  const flat: number[] = []
+  const ring = ([s, y]: [number, number]) => {
+    const c = Math.max(0, s - 0.142 * Math.min(1, s / 0.6))
+    return [
+      [s, -c],
+      [s, c],
+      [c, s],
+      [-c, s],
+      [-s, c],
+      [-s, -c],
+      [-c, -s],
+      [c, -s],
+    ].map(([x, z]) => new Vector3(x, y, z))
+  }
+  for (let i = 1; i < rings.length; i++) {
+    const a = ring(rings[i - 1]),
+      b = ring(rings[i])
+    for (let j = 0; j < 8; j++) {
+      const k = (j + 1) % 8
+      for (const v of [a[j], b[j], b[k], a[j], b[k], a[k]]) flat.push(v.x, v.y, v.z)
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(flat, 3))
+  g.computeVertexNormals()
+  return g
+}
+function mastShaft() {
+  return turned(
+    'Terrace mast',
+    [
+      [0, 0],
+      [0.15, 0],
+      [0.15, 0.1],
+      [0.115, 0.16],
+      [0.105, 1.5],
+      [0.075, 5.4],
+      [0.06, 6.85],
+      [0.085, 6.88],
+      [0.085, 6.93],
+      [0.05, 6.96],
+      [0.075, 7.02],
+      [0.085, 7.08],
+      [0.07, 7.15],
+      [0, 7.18],
+    ],
+    16,
   )
 }
 function terraceWorks() {
@@ -280,21 +393,25 @@ function terraceWorks() {
     const end = e.sign > 0 ? terrace.aisleEnd : e.z
     rails((rear + e.right) / 2, end - e.sign * 0.087, rear - e.right, 0)
   }
-  // Rail from the garden's corner to the start of the walk.
-  rails((head + walk.west) / 2, north + 0.087, walk.west - head, 0)
   for (const s of both) {
     const x = 45.03,
       z = axis + s * urn
-    box(x, 0, z, 1.132, height + 0.183, 1.29, stone)
-    box(x, height + 0.183, z, 1.164, 0.092, 1.314, coping)
-    relief('maitrise-urn', vase, x, height + 0.275, z, 1, 1, 1, 0xdcd4c1)
-    // Open leafy branches trail from each urn over a few flowers. A45532S.
-    mound(x, z, 0.26, { y: height + 1.484, rim: height + 1.52, rise: 0.4, drop: 0.2, flowers: 'pale' })
-    const end = axis + s * (urn + 0.657)
-    // A great jar stands between this rail and the shop window. A45499S.
-    const span = Math.abs(end - (s < 0 ? north + 1.75 : wall))
-    rails(x, end + (s * span) / 2, span, 90)
+    box(x, 0, z, 1.132, height, 1.29, stone)
+    jarAt(x, z)
+    if (s < 0) {
+      // A great jar stands between this rail and the shop window. A45499S.
+      const end = z - 0.657,
+        span = end - north - 1.75
+      rails(x, end - span / 2, span, 90)
+    } else {
+      // Three bays towards the pavilion, and a third jar at its corner. A45532S.
+      const from = z + 1.2,
+        to = 215.1
+      rails(x, (from + to) / 2, to - from, 90, 3)
+      jarAt(thirdJar.x, thirdJar.z, true)
+    }
   }
+  mastWorks()
 }
 // A sloping turf bed has three closed sides and joins the terrace on
 // the fourth. Top normals are independent of the vertical retaining edge.
@@ -615,12 +732,12 @@ function trimmed(points: [number, number][], out: number) {
   })
 }
 function figureGround() {
-  const outer = trimmed(figureLawn, 0.5),
-    [x0, z0] = outer[0]
+  const edge = trimmed(figureLawn, 0.5),
+    [x0, z0] = edge[0]
   relief(
     'flag-maitrise-lawn-edge',
     () =>
-      new ExtrudeGeometry(new Shape(outer.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
+      new ExtrudeGeometry(new Shape(edge.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
         depth: 0.1,
         bevelEnabled: false,
       }).rotateX(-Math.PI / 2),
@@ -653,13 +770,13 @@ function figureGround() {
   // The dark mass behind the figure that closes the lawn towards the pavilion.
   // A45499S and A45532S. Its plants cannot be named.
   const mass: Seedling[] = []
-  for (let i = 0; i < 74; i++) {
+  for (let i = 0; i < 64; i++) {
     const q = (i * 0.618) % 1,
-      x = 25.2 + 8.6 * q,
+      x = 31.1 + 3 * q,
       z = 198 + 17 * ((i * 0.7549) % 1)
     // The edge swings in towards both ends.
     if (x > 34.2 - 0.09 * (z - 206) ** 2) continue
-    const h = 1.5 + 0.9 * (1 - q) + 0.35 * Math.sin(i * 3.7)
+    const h = 2.35 + 0.35 * (1 - q) + 0.45 * Math.sin(i * 3.7)
     mass.push({
       x,
       y: 0.1,
@@ -671,6 +788,75 @@ function figureGround() {
     })
   }
   grow('privet', mass)
+  bookshopPlants()
+}
+// Round the pavilion of Crès. The south side is read through the camera of the ministry's
+// photograph 00158918: five small firs before the wall, a low bush in flower at the kerb and
+// dark shrubs that rise behind it. The shrubs of the north side stand where plan IV draws them.
+function bookshopPlants() {
+  for (const [x, z, h] of [
+    [11.85, 211.95, 0.95],
+    [12.25, 212.35, 1.05],
+    [12.7, 212.85, 0.9],
+    [13.1, 213.2, 1.1],
+    [13.6, 213.6, 1],
+  ])
+    conifer(x, z, 0.36, h, 0.1)
+  conifer(14.7, 213.9, 0.55, 2.05, 0.1)
+  conifer(15.7, 213.7, 0.6, 2.4, 0.1)
+  for (const [x, z, r, h] of [
+    [15.3, 214.6, 0.7, 1.7],
+    [16.7, 214.5, 1, 2.9],
+    [18.2, 214.1, 1, 3.3],
+    [19.9, 214.6, 1.2, 4.1],
+    [21.6, 214, 1.1, 3.4],
+    [23.3, 214.4, 1.1, 2.9],
+    [17.6, 215.3, 0.7, 1.4],
+    [15.8, 196.9, 0.55, 1.2],
+    [17.5, 196.9, 0.6, 1.5],
+    [18.2, 195.8, 0.6, 1.7],
+    [18.7, 197, 0.65, 1.6],
+    [20.5, 196.6, 0.7, 2],
+    [22.4, 196.2, 0.9, 2.4],
+    // Round the walled lawn at the back.
+    [22.6, 198.1, 0.8, 1.9],
+    [24.2, 195.6, 0.9, 2.3],
+    [25, 197.6, 0.9, 2.1],
+    [26.6, 195.6, 0.9, 2.5],
+    [28, 197.6, 0.8, 2.1],
+    [24.6, 199.6, 0.7, 1.5],
+    [30.6, 199.8, 0.7, 1.9],
+    [24.3, 211.3, 0.7, 1.7],
+    [25.4, 213.4, 0.9, 2.3],
+    [27.4, 213.3, 0.9, 2.5],
+    [29.2, 212.6, 0.8, 2.2],
+    [30.6, 211.2, 0.7, 2],
+  ])
+    bush(x, z, r, h, 0.1)
+  // Flowers in the stepped wall behind the shop, A45532S.
+  const { l, half, low, steps } = shopBack
+  for (let z = -half + 0.5; z < half - 0.4; z += 0.42)
+    mound(l + 0.52, shopAxis + outer.Crès.z + z, 0.22, { y: low - 0.1, rim: low, rise: 0.2, drop: 0.1, flowers: 'pale' })
+  for (let z = 0.3 - steps[2][0]; z < steps[2][0] - 0.2; z += 0.42)
+    mound(shopBack.in - 0.5, shopAxis + outer.Crès.z + z, 0.22, { y: 4.27, rim: 4.4, rise: 0.46, drop: 0.05, flowers: 'pale' })
+  // And on the porches, before the steps.
+  for (const s of [-1, 1])
+    for (const [x, v] of [
+      [22.3, 5.4],
+      [21.85, 5.85],
+    ])
+      mound(x, shopAxis + outer.Crès.z + s * v, 0.2, { y: 3.8, rim: 3.86, rise: 0.22, drop: 0.05, flowers: 'pale' })
+  mound(10.4, 215.3, 0.95, { y: 0.1, rise: 0.62, flowers: 'white' })
+  mound(11.35, 215.75, 0.7, { y: 0.1, rise: 0.5, flowers: 'white' })
+  // The round tubs under the three noses, loosely filled.
+  for (const w of wedges) {
+    const [x, z] = [w.nose + 0.3, w.at + outer.Crès.z]
+    mound(x, z, tub - 0.14, { y: 0.14, rim: 0.215, rise: 0.4, drop: 0.12, flowers: 'white' })
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (0.5 + (i + 0.5) / 5)
+      bush(x + 0.62 * Math.cos(a), z + 0.62 * Math.sin(a), 0.26, 0.62 + 0.13 * Math.sin(i * 2.7 + z), 0.13, true)
+    }
+  }
 }
 function roses() {
   for (const [k, { x, z, w, d }] of roseBeds.entries()) {

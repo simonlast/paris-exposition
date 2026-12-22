@@ -111,6 +111,11 @@ frieze, still in the side openings, was made that way:
   `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
   sees more sky, neighbours vote on it, and one Poisson solve goes through all.
   A seated figure that is open underneath closes well.
+- `frieze.py ... rock` lays one ground under all of them. It reads the low parts
+  of the packed figures (`under` in the plan), fills in between, and comes just
+  far enough forward to swallow the slab that each figure brought along.
+- Two figures that touch are drawn and shaped apart. The far arm of one simply
+  passes behind the other.
 
 ## Statues: about two hours each, mostly unattended
 

@@ -219,6 +219,24 @@
    "83"
   ]
  },
+ "PH73550": {
+  "type": "photograph",
+  "title": "Statue de la ville de Bordeaux, place de la Concorde",
+  "maker": "Hippolyte Blancard",
+  "date": "about 1890",
+  "archive": "Musée Carnavalet, on Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/w/index.php?search=PH73550&ns6=1",
+  "licence": "CC0 1.0",
+  "shows": "The town from close by, seated on her pavilion. Its neighbour PH73551 shows her from the side.",
+  "supports": [
+   "concorde-towns"
+  ],
+  "files": [
+   "sculpture/concorde-bordeaux-normal.webp",
+   "sculpture/concorde-bordeaux-shade.webp",
+   "sculpture/concorde-bordeaux.bin"
+  ]
+ },
  "polito-brasini": {
   "type": "plan",
   "title": "Padiglione Italiano · 16 project drawings",

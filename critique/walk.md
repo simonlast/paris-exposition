@@ -1,5 +1,35 @@
 # The walk: what breaks the illusion
 
+## Release 28
+
+22 December 2026. 100 views from 97 stations, now with the Cours Albert Ier, and three fresh critics. Finds that also stand below are still open.
+
+| Rank | What | Where | Owner |
+|---|---|---|---|
+| 1 | Two ground surfaces fight along the whole village fence, a smooth grey sheet through the gravel | [walk-68-a](https://simonlast.org/paris-exposition/#0,-456,-68,1.62,90,0,0,-1,explore) [walk-63-a](https://simonlast.org/paris-exposition/#0,-524,-60,1.62,75,0,0,-1,explore) [walk-65-a](https://simonlast.org/paris-exposition/#0,-360,-76,1.62,255,0,0,-1,explore) [walk-77-a](https://simonlast.org/paris-exposition/#0,-312,-80,1.62,90,0,0,-1,explore) | Ground |
+| 1 | A hole in the ground shows river water under two trees | [walk-65-b](https://simonlast.org/paris-exposition/#0,-360,-76,1.62,75,0,0,-1,explore) | Ground |
+| 1 | Black holes beside the lawns east of the avenue, near Place Clichy | [climb-2-180](https://simonlast.org/paris-exposition/#0,0,90,180,180,-44.16,1,-1,explore) [climb-1-420](https://simonlast.org/paris-exposition/#0,0,-120,420,180,-56.18,1,-1,explore) | Arcade |
+| 1 | The quay floor under the trees is blank and blue-white like snow, trees stand on it without soil | [walk-22-a](https://simonlast.org/paris-exposition/#0,-176,-59,1.62,255,0,0,-1,explore) | River |
+| 1 | Kerb and pavement end in a sharp wedge, then a straight colour seam | [walk-97-a](https://simonlast.org/paris-exposition/#0,64,556,1.62,0,0,0,-1,explore) | Ground |
+| 1 | A strip of lawn pokes out between two ground sheets and ends in a point | [walk-32-a](https://simonlast.org/paris-exposition/#0,-56,152,1.62,45,0,0,-1,explore) | Ground |
+| 1 | The hedge is bare sticks at the foot, with gaps | [walk-46-a](https://simonlast.org/paris-exposition/#0,-40,388,1.62,15,0,0,-1,explore) | Trees |
+| 1 | Doors at the back are flat green slabs without frame or handle | [walk-75-b](https://simonlast.org/paris-exposition/#0,-408,-64,1.62,165,0,0,-1,explore) | Village |
+| 1 | A see-through grid hangs over the water beside the rail | [walk-62-a](https://simonlast.org/paris-exposition/#0,-412,-16,1.62,270,0,0,-1,explore) | River |
+| 1 | Boat railing: loose white ends and a beam that stops in mid-air | [walk-69-a](https://simonlast.org/paris-exposition/#0,-496,0,1.62,195,0,0,-1,explore) | River |
+| 1 | Dotted white line through trunks and walls at eye height, under the trees | [walk-44-a](https://simonlast.org/paris-exposition/#0,-108,344,1.62,150,0,0,-1,explore) [walk-95-a](https://simonlast.org/paris-exposition/#0,-84,380,1.62,225,0,0,-1,explore) [release-28-04-a](https://simonlast.org/paris-exposition/#0,92,336,1.62,195,0,0,-1,explore) | Trees |
+| 2 | Ground under the trees nearly black while leaves glow | [walk-44-a](https://simonlast.org/paris-exposition/#0,-108,344,1.62,150,0,0,-1,explore) [walk-86-a](https://simonlast.org/paris-exposition/#0,-88,460,1.62,165,0,0,-1,explore) [walk-88-a](https://simonlast.org/paris-exposition/#0,88,520,1.62,0,0,0,-1,explore) | Light |
+| 2 | Paving ends in a straight line on gravel, without a kerb | [walk-76-a](https://simonlast.org/paris-exposition/#0,-4,-112,1.62,0,0,0,-1,explore) [walk-76-b](https://simonlast.org/paris-exposition/#0,-4,-112,1.62,285,0,0,-1,explore) | Ground |
+| 2 | Tree feet: the same brown disc with a crisp edge | [walk-80-a](https://simonlast.org/paris-exposition/#0,-68,-144,1.62,90,0,0,-1,explore) [walk-93-a](https://simonlast.org/paris-exposition/#0,40,-140,1.62,60,0,0,-1,explore) [walk-86-a](https://simonlast.org/paris-exposition/#0,-88,460,1.62,165,0,0,-1,explore) | Trees |
+| 2 | Empty, unlit room that can be entered | [walk-73-a](https://simonlast.org/paris-exposition/#0,-96,296,1.62,90,0,0,-1,explore) | Vacherot / western gallery |
+| 2 | Long blank walls that fill a view | [walk-67-b](https://simonlast.org/paris-exposition/#0,-564,0,1.62,0,0,0,-1,explore) [walk-32-a](https://simonlast.org/paris-exposition/#0,-56,152,1.62,45,0,0,-1,explore) [release-28-09-a](https://simonlast.org/paris-exposition/#0,16,308,1.62,45,0,0,-1,explore) | Owners of each building |
+| 2 | House fronts: blank recessed windows, no doors at street level | [walk-60-a](https://simonlast.org/paris-exposition/#0,28,584,1.62,75,0,0,-1,explore) [walk-36-a](https://simonlast.org/paris-exposition/#0,108,236,1.62,15,0,0,-1,explore) [walk-52-a](https://simonlast.org/paris-exposition/#0,108,476,1.62,15,0,0,-1,explore) | Interface (house fronts) |
+| 2 | Short fence panel stands alone | [walk-91-a](https://simonlast.org/paris-exposition/#0,80,436,1.62,165,0,0,-1,explore) [walk-70-a](https://simonlast.org/paris-exposition/#0,-264,-80,1.62,270,0,0,-1,explore) | Outline |
+| 2 | Sun patches in blocky clusters with stepped edges | [walk-44-a](https://simonlast.org/paris-exposition/#0,-108,344,1.62,150,0,0,-1,explore) [walk-95-a](https://simonlast.org/paris-exposition/#0,-84,380,1.62,225,0,0,-1,explore) | Light |
+
+Already like a real place: walk-24-a, walk-10-a, walk-28-a, walk-79-a, walk-64-a, walk-78-b, walk-84-a.
+
+## Releases 18 and 19
+
 Releases 18 and 19, 22 December 2026. 189 views away from the photographs: the fixed route, ten random spots, three climbs, and 34 views of the places that are new. Three fresh critics who knew no history of the scene looked at them. These are the finds that hold up when looked at again, joined where they share a cause. [How it is done](README.md#walking-the-site).
 
 Rank 1 stops you at once. Rank 2 you notice when you look. Every link opens the live site at that spot, and after a later release it shows what that release made of it. Open means that release 17 had it too.

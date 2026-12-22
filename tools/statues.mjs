@@ -1,98 +1,61 @@
-// node tools/statues.mjs --check : fails when a statue has not been looked at from every side.
-//
-// Every cast needs a sheet drawn from its present shape (tools/sculpture/round.mjs --keep)
-// and the verdict of a fresh critic (critique/round.md), both kept in critique/statues.
-// A human figure also needs its proportions measured against its plate.
-// Statues that were live before this rule may stay with a failed verdict until their
-// turn comes, but only as long as their shape stays the same. Anything new must pass.
-import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+// The light versions of all statues in one file, made with every build from
+// public/sculpture. The site opens with these and fetches the full ones later.
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
-export const record = new URL('../critique/statues/rounds.json', import.meta.url)
-// Repeated ornament with no figure in it, and plain masses for pieces that no plate shows
-// clearly. A figure never goes here.
-const ornament =
-  /^(arcade-fruit|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
-// Carving that a wall closes off behind. Seen from the front half only.
-const walls =
-  /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|belgian-((craftsman|hooded|seated)$|front-))/
-export const wall = (cast) => walls.test(cast)
-export const fingerprint = (cast) =>
-  createHash('sha256')
-    .update(readFileSync(new URL(`../public/sculpture/${cast}.bin`, import.meta.url)))
-    .digest('hex')
-    .slice(0, 16)
+const padded = (bytes) => Buffer.concat([bytes, Buffer.alloc(-bytes.length & 3)])
 
-export async function figures() {
-  const { sites } = await import('../src/sculptureSites.ts')
-  return [...new Set(sites.map((s) => s.cast))].filter((c) => !ornament.test(c)).sort()
+// The same file without its full shape. See decodeCast in src/sculpture.ts.
+export function lightCast(data) {
+  const [count, faces, farCount, farFaces] = [8, 12, 16, 20].map((i) => data.readUInt32LE(i))
+  const four = (n) => (n + 3) & ~3
+  const full = four(6 * count) + four(4 * count) + four(3 * count) + four(faces * (count > 65535 ? 4 : 2))
+  const head = Buffer.from(data.subarray(0, 24))
+  head.writeUInt32LE(0, 8)
+  head.writeUInt32LE(0, 12)
+  const light = data.subarray(24 + full)
+  if (light.length !== four(6 * farCount) + four(3 * farCount) + four(farFaces * (farCount > 65535 ? 4 : 2)))
+    throw Error('A statue file has an unexpected length')
+  return Buffer.concat([head, light])
 }
 
-// Body measures of a human figure, [in the plate, in the shape], both in percent of its
-// height. Critics who see only the shape can't tell that a head is too small.
-const NEEDED = ['head', 'headWidth']
-const SLACK = 0.06
-export function offRatios(ratios) {
-  if (!ratios?.plate) return ['no plate named']
-  const off = NEEDED.filter((k) => !ratios[k]).map((k) => `${k} not measured`)
-  for (const [part, pair] of Object.entries(ratios)) {
-    if (part === 'plate') continue
-    const [plate, ours] = Array.isArray(pair) ? pair : []
-    if (!(plate > 0) || !(ours > 0)) off.push(`${part} is not a pair of numbers`)
-    else if (Math.abs(ours / plate - 1) > SLACK)
-      off.push(`${part} ${plate} in the plate, ${ours} in ours`)
+export function lightStatues(root) {
+  const folder = join(root, 'public/sculpture')
+  const parts = []
+  for (const file of readdirSync(folder).sort()) {
+    if (!file.endsWith('.bin')) continue
+    const data = readFileSync(join(folder, file))
+    if (data.readUInt32BE(0) !== 0x53435532) continue
+    const name = padded(Buffer.from(file.slice(0, -4)))
+    const light = lightCast(data)
+    const sizes = Buffer.alloc(8)
+    sizes.writeUInt32LE(name.length, 0)
+    sizes.writeUInt32LE(light.length, 4)
+    parts.push(sizes, name, light)
   }
-  return off
+  return Buffer.concat(parts)
 }
 
-// A carving that was already there and failing may give way to one that still fails, when a
-// critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
-// "feel free to ship anything that's a step up"). A human figure must also have the plate's proportions.
-export const gains = (row) =>
-  !!row.instead?.shape &&
-  (!row.human || !offRatios(row.ratios).length) &&
-  row.instead.shape !== row.shape &&
-  row.bad < row.instead.bad
-
-// Each fault is one line that says what to do about it.
-export function faults(casts, all, shapeOf, hasSheet) {
-  const found = []
-  for (const cast of casts) {
-    const row = all[cast]
-    const draw = `draw it: node tools/sculpture/round.mjs ${cast} --keep`
-    if (!row || !hasSheet(cast)) found.push(`${cast}: no all-round sheet, ${draw}`)
-    else if (row.shape !== shapeOf(cast))
-      found.push(`${cast}: the sheet is older than the shape, ${draw}`)
-    else if (row.verdict === 'waiting' && row.before !== row.shape)
-      found.push(
-        `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
-      )
-    else if (row.verdict === 'fail' && row.before !== row.shape && !gains(row))
-      found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
-    else if (
-      row.verdict === 'pass' &&
-      row.before !== row.shape &&
-      !row.animal &&
-      offRatios(row.ratios).length
-    )
-      found.push(
-        `${cast}: wrong or unmeasured proportions (${offRatios(row.ratios).join(', ')}), see critique/statues/README.md`,
-      )
-    else if (!['pass', 'fail', 'waiting'].includes(row.verdict)) found.push(`${cast}: unknown verdict`)
+// Gives src/sculpture.ts the address in a build, and none while developing.
+export function statues() {
+  const name = 'virtual:statues'
+  let root, building
+  return {
+    name: 'light-statues',
+    configResolved(config) {
+      root = config.root
+      building = config.command === 'build'
+    },
+    resolveId: (id) => (id === name ? '\0' + name : undefined),
+    load(id) {
+      if (id !== '\0' + name) return
+      if (!building) return `export default ''`
+      const folder = join(root, 'node_modules/.cache/statues')
+      mkdirSync(folder, { recursive: true })
+      const path = join(folder, 'statues.bin')
+      writeFileSync(path, gzipSync(lightStatues(root), { level: 9 }))
+      return `export { default } from ${JSON.stringify(path + '?url&no-inline')}`
+    },
   }
-  return found
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const casts = await figures()
-  const all = JSON.parse(readFileSync(record, 'utf8'))
-  const sheet = (c) => existsSync(new URL(`../critique/statues/${c}.webp`, import.meta.url))
-  const found = faults(casts, all, fingerprint, sheet)
-  for (const f of found) console.error('✗ ' + f)
-  for (const c of Object.keys(all))
-    if (!casts.includes(c)) console.log(`${c}: no longer in the scene, its row can go`)
-  const failed = casts.filter((c) => all[c]?.verdict === 'fail').length
-  console.log(`${casts.length} statues, ${failed} still fail from some side`)
-  process.exit(found.length ? 1 : 0)
 }

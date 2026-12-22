@@ -1,4 +1,5 @@
-import { Form, letters } from './form.ts'
+import * as T from 'three'
+import { Form } from './form.ts'
 import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 
 // Porte de la Concorde, Pierre Patout. Fitted to A47212S, taken in October
@@ -225,10 +226,10 @@ function entrance(f: Form, side: number) {
     f.use('plaster', wall, f.vary(0.025))
     f.box(x, 0, -deep / 2, wide, tall, deep, 0.012)
     // The plates show a dark line across every pillar and a short one below it
-    // on the two nearest the ring. The words are inferred.
+    // on the two nearest the ring. The words cannot be read, so the boards are bare.
     f.use('wood', 0x3a342d)
-    letters(f, 'PORTE DE LA CONCORDE', x, 2.23, 0.004, 0.98, 0.16, 0.026, 0.012)
-    if (i < 2) letters(f, 'ENTREE', x, 2.09, 0.004, 0.42, 0.07, 0.011, 0.012)
+    f.box(x, 2.23, 0.006, 0.98, 0.13, 0.014)
+    if (i < 2) f.box(x, 2.09, 0.006, 0.42, 0.055, 0.014)
     if (i < count - 1) leaves(f, x + (side * pitch) / 2, pitch - wide)
     for (const [k, z] of posts.entries()) {
       f.use('plaster', wall, f.vary(0.03))
@@ -273,7 +274,35 @@ function post(f: Form, x: number, z: number, splayed: boolean) {
   f.at(x, 0, z, 0, () => f.slab(outline, -d / 2, d, [], true))
   if (!splayed) f.box(x, 0, z, w + 0.12, 0.19, d + 0.12, 0.012)
 }
-// Swags of drapery and leaves carved across the upper corner of the block.
+// Leaves carved in the upper corner of the block, read off report plate XXIII:
+// where each begins, bends and ends across and down from the corner, and half
+// its width, in centimetres. The plate shows where they lie, and little of their
+// edges, so the notches are inferred.
+const fronds: [number, number, number, number, number, number, number][] = [
+  [10, 60, 12, 34, 34, 14, 7],
+  [30, 12, 38, 24, 58, 26, 8],
+  [50, 14, 42, 32, 28, 48, 7],
+  [50, 18, 66, 22, 86, 34, 8],
+  [54, 44, 42, 54, 26, 60, 6],
+  [8, 74, 24, 66, 46, 62, 6],
+  [44, 62, 56, 54, 72, 56, 6],
+  [6, 34, 10, 22, 22, 8, 6],
+  [6, 84, 18, 80, 40, 88, 6],
+  [62, 8, 78, 8, 96, 18, 7],
+  [70, 52, 84, 40, 104, 42, 7],
+  [90, 24, 106, 24, 124, 12, 8],
+  [96, 34, 112, 34, 126, 44, 6],
+  [112, 10, 128, 4, 146, 10, 6],
+  [124, 28, 138, 16, 158, 18, 7],
+  [108, 54, 122, 48, 136, 52, 5],
+  [134, 36, 148, 30, 160, 34, 5],
+  [150, 10, 166, 6, 186, 8, 5],
+  [162, 24, 172, 16, 184, 16, 4],
+  [84, 64, 94, 56, 108, 60, 5],
+  [18, 98, 12, 90, 5, 96, 4],
+]
+// Corner of the block with those leaves and, below them, lines of small letters
+// that the plate is too coarse to read. They are worn ridges, not words.
 function relief(f: Form, x: number, y: number, z: number) {
   const [w, drop] = [2.06, 1.6]
   const inside = (u: number, v: number) => u > 0.03 && v > 0.03 && u / w + v / drop < 0.97
@@ -289,39 +318,122 @@ function relief(f: Form, x: number, y: number, z: number) {
     z,
     0.012,
   )
-  for (let i = 0; i < 170; i++) {
-    const u = w * f.random(),
-      v = 0.62 * f.random() ** 0.8
-    if (!inside(u + 0.08, v + 0.06)) continue
-    const a = -0.9 + 1.5 * f.random() + 0.8 * Math.sin(u * 5),
-      l = 0.12 + 0.13 * f.random()
-    // Each leaf is folded along its middle, so it catches light on one side.
-    const [c, d] = [Math.cos(a), Math.sin(a)]
-    const at = (p: number, q: number, h: number): [number, number, number] => [
-      x + Math.min(w - 0.01, Math.max(0.01, u + p * c - q * d)),
-      y - Math.max(0.01, v - p * d - q * c),
-      z + h,
+  // The field lies a little back from the face, behind a lip along the slope.
+  f.use('plaster', bright)
+  f.slab(
+    [
+      [x, y - drop - 0.03],
+      [x, y - drop + 0.03],
+      [x + w - 0.1, y - 0.045],
+      [x + w - 0.02, y - 0.045],
+    ],
+    z,
+    0.034,
+  )
+  // Smaller leaves fill the ground between the ones the plate shows.
+  const filling = Array.from({ length: 84 }, (): (typeof fronds)[number] => {
+    const u = 6 + 178 * f.random(),
+      v = 6 + 74 * f.random() * (1 - u / 260),
+      turn = Math.atan2(v - 74, u + 20) + 0.9 * (f.random() - 0.5),
+      l = 20 + 16 * f.random(),
+      bend = 16 * (f.random() - 0.5)
+    const [c, d] = [Math.cos(turn), Math.sin(turn)]
+    return [
+      u,
+      v,
+      u + (c * l) / 2 - d * bend,
+      v + (d * l) / 2 + c * bend,
+      u + c * l,
+      v + d * l,
+      2.6 + 1.8 * f.random(),
     ]
-    const [tail, tip, left, right, ridge] = [
-      at(-l / 2, 0, 0.012),
-      at(l / 2, 0, 0.014),
-      at(0, l * 0.3, 0.012),
-      at(0, -l * 0.3, 0.012),
-      at(0, 0, 0.05),
-    ]
-    f.use('plaster', bright, f.vary(0.04))
-    f.tri(tail, right, ridge)
-    f.tri(right, tip, ridge)
-    f.tri(tip, left, ridge)
-    f.tri(left, tail, ridge)
+  })
+  const lay = ([au, av, bu, bv, cu, cv, half]: (typeof fronds)[number], base: number, swell: number) => {
+    if (!inside(cu / 100 + 0.05, cv / 100 + 0.05) || cv < 1) return
+    f.use('plaster', bright, f.vary(0.02))
+    const steps = 16,
+      across = 6
+    const rows: T.Vector3[][] = []
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps,
+        s = 1 - t
+      const u = (s * s * au + 2 * s * t * bu + t * t * cu) / 100
+      const v = (s * s * av + 2 * s * t * bv + t * t * cv) / 100
+      let du = s * (bu - au) + t * (cu - bu)
+      let dv = s * (bv - av) + t * (cv - bv)
+      const long = Math.hypot(du, dv)
+      du /= long
+      dv /= long
+      // Broadest a third of the way along, with soft lobes and a pointed tip.
+      const body =
+        ((half * swell) / 100) * Math.sin(Math.PI * t ** 0.7) * (0.93 + 0.07 * Math.cos(t * 25)) + 0.002
+      const full = Math.min(1, body / 0.05)
+      rows.push(
+        Array.from({ length: across + 1 }, (_, n) => {
+          const k = (2 * n) / across - 1
+          // Two rounded halves on either side of a sunk middle rib.
+          const rise = 0.022 * Math.sqrt(1 - k * k) - 0.016 * Math.exp(-((k / 0.2) ** 2))
+          return new T.Vector3(
+            x + Math.min(w - 0.02, Math.max(0.01, u - dv * k * body)),
+            y - Math.max(0.01, v + du * k * body),
+            z + base + rise * full + 0.014 * Math.sin(Math.PI * t),
+          )
+        }),
+      )
+    }
+    const normal = rows.map((row, i) =>
+      row.map((_, k) => {
+        const along = rows[Math.min(steps, i + 1)][k].clone().sub(rows[Math.max(0, i - 1)][k])
+        return row[Math.min(across, k + 1)]
+          .clone()
+          .sub(row[Math.max(0, k - 1)])
+          .cross(along)
+          .normalize()
+      }),
+    )
+    for (let i = 0; i < steps; i++)
+      for (let k = 0; k < across; k++)
+        for (const corners of [
+          [
+            [i, k],
+            [i, k + 1],
+            [i + 1, k + 1],
+          ],
+          [
+            [i, k],
+            [i + 1, k + 1],
+            [i + 1, k],
+          ],
+        ]) {
+          const [p, q, r] = corners.map(([m, n]) => rows[m][n].toArray())
+          f.tri(
+            p,
+            q,
+            r,
+            corners.map(([m, n]) => normal[m][n]),
+          )
+        }
   }
-  f.use('plaster', shade)
+  for (const leaf of filling) lay(leaf, 0.004 + 0.012 * f.random(), 1.2)
+  for (const leaf of fronds) lay(leaf, 0.02, 1.15)
+  f.use('plaster', bright, 0.9)
   for (let j = 0; j < 12; j++) {
-    const v = 0.68 + j * 0.072
-    for (let u = 0.06; inside(u + 0.1, v + 0.05);) {
-      const l = 0.025 + 0.02 * f.random()
-      if (f.random() > 0.16) f.box(x + u + l / 2, y - v - 0.045, z + 0.012, l, 0.042, 0.012)
-      u += l + 0.014
+    const v = 0.72 + j * 0.068
+    for (let u = v < 1 ? 0.36 - (v - 0.72) : 0.05; inside(u + 0.09, v + 0.05);) {
+      const l = 0.012 + 0.03 * f.random()
+      // Low worn ridges at uneven heights: a line of writing from the road, no letters close up.
+      if (f.random() > 0.22)
+        for (let n = 0; n < 2; n++)
+          f.box(
+            x + u + l / 2,
+            y - v - 0.012 - 0.03 * f.random(),
+            z + 0.011,
+            l * (0.5 + 0.5 * f.random()),
+            0.005 + 0.007 * f.random(),
+            0.005,
+            0.002,
+          )
+      u += l + 0.012
     }
   }
 }

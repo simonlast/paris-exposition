@@ -8,6 +8,8 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 - The rows are 4.3 m out of step along the bridge. They were in 1925 too. Do not square them up.
 - A shop with no photograph of itself stands empty: a bare room, one pane, daylight. Do not design a front or a window from the name or trade of its owner. Simon found that “way too on the nose”. [The list](bridge-shops.md).
 - Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
+- The walls are grey cement render, darker than the road and the white awnings (A47154). `stucco` is that render; use `limestone` for the pylons and the quay. [Log](../../log/2026-12-22-bridge-render.md).
+- The panel over the shops is solved from A47195, and its narrow cuts are measured on Maciet 309-20-39 (link only), the sharpest view of it. After `tools/sculpture/acropole.py`, run `tools/sculpture/acropole_lines.py` once.
 
 ## Traps
 
@@ -23,7 +25,7 @@ The order to take these in is in [the record](../../critique/views/bridge.md).
 - Boutique Simultané: the front of the window is darker than in the photograph.
 - The empty shops wait for a display case with real pieces of the time, and for photographs. The [list of shops](bridge-shops.md) says what we have for each.
 - Fourrures MAX: the letters of the wrought sign are too thick, and the awning's underside is missing from the reflections in the upper panes.
-- Paul Kiss: the tops of both lamps, the wall lights and the chandelier are inferred. The grille's true width is not known; 3.5 m is assumed.
-- D.I.M.: the plate puts the shop about 0.6 m further north or west than we do, while the arch next to it errs the other way. Its room is furnished without a photograph.
+- Paul Kiss: the tops of both lamps are inferred. The grille's true width is not known; 3.5 m is assumed.
+- D.I.M.: the plate puts the shop about 0.6 m further north or west than we do, while the arch next to it errs the other way. No photograph shows what stood in its room, so it is empty.
 - Florina is 11% narrower than before and has not been checked against a photograph.
 - The east central arch is 11.6 m wide and the west one 13.5 m. The plan draws them alike, and the photographs disagree.

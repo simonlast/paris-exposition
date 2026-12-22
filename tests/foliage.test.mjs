@@ -16,11 +16,11 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 9)
+  assert.equal(grown.length, 10)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
-    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9][form]
+    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -68,7 +68,9 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       const triangles = (tree.count * crownShare(from) * leafShape(blade, species, whole).index.length) / 3
       // The walk, the middle distance and the city. Leaves at arm's length
       // are listed one by one, below.
-      const limit = from < 3 ? 182000 : from < 12 ? 126000 : from < 20 ? 48000 : from < 32 ? 37000 : from < 50 ? 25000 : from < 85 ? 14000 : from < 150 ? 10500 : from < 210 ? 6200 : 3700
+      // Every leaf is there, at its own size, for 70 m. Fewer and larger ones
+      // melt into plates across a street.
+      const limit = from < 12 ? 240000 : from < 20 ? 112000 : from < 50 ? 112000 : from < 85 ? 64000 : from < 150 ? 34000 : from < 210 ? 8000 : 5000
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.

@@ -15,7 +15,6 @@ import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
 import { jourdain } from './eastJourdain.ts'
-import { gloveShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
 import { pleyel } from './pleyel.ts'
@@ -453,7 +452,7 @@ function block(
       for (let k = -1; k <= 1; k++)
         put(column, stucco, wall, i * 0.738, 6.7 - neck / 2, k * 0.19 - 0.28, 0.036, 2.8 - neck, 0.09)
     put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
-    put(crest, stucco, 0xc7b89d, 0, 8.953, 0.04, 1, 1, 1)
+    put(crest, stucco, 0xe3dbcd, 0, 8.953, 0.04, 1, 1, 1)
     for (const i of both) {
       put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
       pierLamp(put, m, cube, socket, bead, i, neck)
@@ -561,6 +560,7 @@ function block(
     // to its shaft than to its neighbour.
     const twin = southEast && !outer && index < 2
     const featured = twin && index === 0
+    const gloves = twin && index === 1
     // René Herbst's front for Pleyel stands back between the bare piers.
     const piano = westAvenue && index === 2
     let shift = westAvenue ? shopShift(index) : 0
@@ -701,13 +701,13 @@ function block(
       const foot = extra + (shared ? 0.004 : 0)
       put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
       put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
-      if (piano) continue
+      if (piano || gloves) continue
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       // Return into the lining at 1.834 and meet the ceiling at 3.685.
       // Keep the clear edge at 1.7845 and the bottom at 0.219.
       put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
     }
-    put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
+    if (!gloves) put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
     if (piano) {
@@ -718,7 +718,7 @@ function block(
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane)
-      if (index === 1) alexandre(put, m, cube)
+      if (index === 1) return alexandre(put, m, cube, plane)
     }
     if (featured) {
       acropole()
@@ -734,7 +734,6 @@ function block(
     }
     const herbst = southEast && index === 2
     if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
-    if (southEast && !outer && index === 1) gloveShop(put, m, cube)
     if (southEast && outer && index === 5) return jourdain(put, m, plane)
     if (river && index === 1) paulRene(put, m, cube)
     if (river && index === 4) devambez(put, m, cube)
@@ -793,7 +792,7 @@ function block(
       put(cube, stucco, 0xd3c6b4, mid, 0.229, -d / 2, width + 0.048, 0.458, d + 0.054)
       put(cube, stucco, ivory, mid, 0.472, -d / 2, width + 0.066, 0.061, d + 0.074)
       put(cap, stucco, ivory, mid, 5.93, -d / 2, width / 2 + 0.108, 0.87, d / 2 + 0.102)
-      put(crest, stucco, 0xcebfaa, mid, 6.382, -d / 2, 1.03, 1, 1.03)
+      put(crest, stucco, 0xe3dbcd, mid, 6.382, -d / 2, 1.03, 1, 1.03)
       // Five flutes run down to the head of the panel, on the front and round
       // the outer side. The plate puts that head at 4.22 m.
       const outer = sign * half

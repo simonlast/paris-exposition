@@ -61,7 +61,9 @@ export function sown(
   frames: T.Matrix4[],
   paint: (x: number, y: number, z: number, copy: number) => number,
 ) {
-  const one = base.index ? base : base.clone().setIndex([...Array(base.attributes.position.count).keys()])
+  const one = base.index
+    ? base
+    : base.clone().setIndex([...Array(base.attributes.position.count).keys()])
   const { position, normal } = one.attributes
   const index = one.index!
   const n = position.count
@@ -76,7 +78,9 @@ export function sown(
     turned.getNormalMatrix(frame)
     for (let i = 0; i < n; i++) {
       const k = copy * n + i
-      v.fromBufferAttribute(position, i).applyMatrix4(frame).toArray(points, 3 * k)
+      v.fromBufferAttribute(position, i)
+        .applyMatrix4(frame)
+        .toArray(points, 3 * k)
       tone.setHex(paint(v.x, v.y, v.z, copy))
       colour.set([tone.r * 255 + 0.5, tone.g * 255 + 0.5, tone.b * 255 + 0.5, 255], 4 * k)
       v.fromBufferAttribute(normal, i).applyMatrix3(turned).normalize()
@@ -91,12 +95,27 @@ export function sown(
   g.setIndex(new T.BufferAttribute(corners, 1))
   return g
 }
+// Cast or cut in pieces. `at` counts the pieces across and up, each count
+// followed by the size of a piece in metres. The shader draws a crisp joint at
+// every whole number. Name the template 'jointed …' so that it does.
+export function jointed(
+  g: T.BufferGeometry,
+  at: (p: V3, i: number) => [number, number, number, number],
+) {
+  const p = g.attributes.position,
+    seams = new Float32Array(p.count * 4)
+  for (let i = 0; i < p.count; i++) seams.set(at([p.getX(i), p.getY(i), p.getZ(i)], i), i * 4)
+  g.setAttribute('seams', new T.BufferAttribute(seams, 4))
+  return g
+}
 // Combine painted parts into one template.
 export function fuse(...parts: T.BufferGeometry[]) {
   for (const g of parts) {
     painted(g)
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()])
   }
+  if (parts.some((g) => g.hasAttribute('seams')))
+    for (const g of parts) if (!g.hasAttribute('seams')) jointed(g, () => [0.5, 9, 0.5, 9])
   const g = mergeGeometries(parts)
   if (!g) throw Error('Parts do not share a layout')
   g.clearGroups()

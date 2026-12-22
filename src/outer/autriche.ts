@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
+import { bowlLamp } from './autricheWares.ts'
 import { autricheGarden } from './autricheGarden.ts'
 import { behrensHouse } from './behrens.ts'
 import {
   apseLine, cafeSteps, cases, courtWindow, deck, floor, front, hall, names, organStep, pillar, plinths, portico, porticoSteps, river, riverLine, riverSouth,
-  showcase, steps, step, terrace, tower, towerPorch, towerTop, way,
+  show, showcase, steps, step, terrace, tower, towerPorch, towerTop, way,
 } from './autrichePlan.ts'
 import { high, low, pierced, sweep, type Hole, type Spot } from './swell.ts'
 
@@ -132,10 +133,11 @@ function carvedNames(f: Form) {
 }
 
 // Flat roofs lie a hand below the cornice, on a plain inner face.
-function lid(f: Form, line: readonly Spot[], y: number, colour = lead) {
-  f.use('zinc', colour, f.vary(0.03))
-  const shape = line.map(([x, z]) => new T.Vector2(x, z))
-  for (const [a, b, c] of T.ShapeUtils.triangulateShape(shape, [])) {
+function lid(f: Form, line: readonly Spot[], y: number, hole: readonly Spot[] = []) {
+  f.use('zinc', lead, f.vary(0.03))
+  const [outer, inner] = [line, hole].map((l) => l.map(([x, z]) => new T.Vector2(x, z)))
+  const shape = [...outer, ...inner]
+  for (const [a, b, c] of T.ShapeUtils.triangulateShape(outer, inner.length ? [inner] : [])) {
     const [p, q, w] = [a, b, c].map((i): XYZ => [shape[i].x, y, shape[i].y])
     const up = (q[2] - p[2]) * (w[0] - p[0]) - (q[0] - p[0]) * (w[2] - p[2])
     if (up > 0) f.tri(p, q, w)
@@ -160,14 +162,13 @@ function coping(f: Form, line: readonly Spot[], y: number, closed = false) {
     f.quad(at(q, -k, y - 0.13), at(p, -k, y - 0.13), at(p, -k, top), at(q, -k, top))
   }
 }
-function roofs(f: Form) {
+// Over the long hall lies a roof with close ribs, hipped at both ends (A-144_0025). From the air it is
+// as pale as zinc, but inside the whole ceiling glows, so its fields were ribbed glass.
+const hallRoof = [0.62, hall.room, n + 0.62, s - 0.62] as const
+export function autricheRoof() {
+  const f = new Form(635)
+  const [w, e, a, b] = hallRoof
   const top = high
-  const main: Spot[] = [[l, s], [r, s], [r, n], [l, n]]
-  lid(f, [...main, ...apseLine], top - 0.1)
-  coping(f, [[l, apseLine[24][1]], [l, s], [r, s], [r, n], [l, n], [l, apseLine[0][1]]], top)
-  coping(f, apseLine, top)
-  // Zinc with standing seams over the long hall, hipped at both ends (A-144_0025).
-  const [w, e, a, b] = [0.62, hall.room, n + 0.62, s - 0.62]
   const mid = (a + b) / 2
   const [foot, ridge] = [top + 0.02, top + 2.1]
   const slope = (p: XYZ, q: XYZ, g: XYZ, h: XYZ, seams: number) => {
@@ -198,15 +199,56 @@ function roofs(f: Form) {
   }
   hip(x0, w)
   hip(x1, e)
+  // A low one of the same kind over the room of papers.
+  {
+    const p = show.papers
+    const [y, peak] = [low + 0.05, low + 0.42]
+    const m = (p.w + p.e) / 2
+    f.use('zinc', zinc)
+    for (const [l, r] of [[p.w - 0.08, m], [m, p.e + 0.08]] as const) {
+      const [a, b] = l === m ? [peak, y] : [y, peak]
+      f.quad([l, a, p.s], [r, b, p.s], [r, b, p.n], [l, a, p.n])
+      f.quad([l, a - 0.02, p.n], [r, b - 0.02, p.n], [r, b - 0.02, p.s], [l, a - 0.02, p.s])
+    }
+    for (const z of [p.n, p.s]) f.slab([[p.w - 0.08, low - 0.1], [p.e + 0.08, low - 0.1], [p.e + 0.08, y], [m, peak], [p.w - 0.08, y]], z - 0.02, 0.04, [], true)
+    for (const x of [p.w - 0.08, p.e + 0.08]) f.box(x, low - 0.1, (p.n + p.s) / 2, 0.04, 0.15, p.s - p.n)
+  }
+  // The underside of the whole roof. Without it the sun would shine straight through.
+  f.use('zinc', zinc)
+  const [rim, under] = [foot - 0.02, ridge - 0.04]
+  f.quad([x0, under, mid], [x1, under, mid], [x1, rim, b], [x0, rim, b])
+  f.quad([x1, under, mid], [x0, under, mid], [x0, rim, a], [x1, rim, a])
+  for (const [x, out] of [[x0, w], [x1, e]]) {
+    const c: XYZ[] = [[x, rim, b], [out, rim, b], [out, rim, a], [x, rim, a]]
+    const p: XYZ = [x, under, mid]
+    for (let i = 0; i < 3; i++) {
+      if (out < x) f.tri(c[i], c[i + 1], p)
+      else f.tri(c[i + 1], c[i], p)
+    }
+  }
   f.bar([x0, ridge + 0.02, mid], [x1, ridge + 0.02, mid], 0.12, 0.08)
   // The step under the zinc.
   f.use('zinc', 0xb4b0a6)
   for (const z of [a, b]) f.box((w + e) / 2, top - 0.1, z, e - w, 0.13, 0.04)
   for (const x of [w, e]) f.box(x, top - 0.1, mid, 0.04, 0.13, b - a)
-
+  return f
+}
+function roofs(f: Form) {
+  const top = high
+  // The flat roof leaves the long hall open under its glass.
+  const [w, e, a, b] = hallRoof
+  const strip = (x0: number, x1: number, z0: number, z1: number): Spot[] => [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]
+  lid(f, [[l, s], [w, s], [w, n], [l, n], ...apseLine], top - 0.1)
+  lid(f, strip(w, e, n, a), top - 0.1)
+  lid(f, strip(w, e, b, s), top - 0.1)
+  lid(f, strip(e, r, n, s), top - 0.1)
+  coping(f, [[l, apseLine[24][1]], [l, s], [r, s], [r, n], [l, n], [l, apseLine[0][1]]], top)
+  coping(f, apseLine, top)
   // The showcase halls: a flat roof with a long glass slope on it.
   const south: Spot[] = [[cases.l, s + 0.05], [cases.l, cases.s], [cases.bend, cases.s], [cases.bend, cases.s2], [cases.r, cases.s2], [cases.r, s + 0.05]]
-  lid(f, south, low - 0.1)
+  // Open over the room of papers, where a roof light stands.
+  const p = show.papers
+  lid(f, south, low - 0.1, [[p.w, p.n], [p.w, p.s], [p.e, p.s], [p.e, p.n]])
   coping(f, [...south.slice(0, 2), [way.l, cases.s]], low)
   coping(f, [[way.r, cases.s], ...south.slice(2)], low)
   const [g0, g1, back, near] = [3, 11, s + 0.2, 10.4]
@@ -278,14 +320,11 @@ function windows(f: Form) {
   f.at(showcase.a, 0, cases.s, 0, () => {
     const w = showcase.b - showcase.a
     casement(f, w, showcase.sill, showcase.top, 2, 3, showcase.posts.map((x) => x - showcase.a))
-    dim(f, w, showcase.sill, showcase.top, 1.7)
-    shelves(f, w)
   })
   // East side: the tall window of the reception room, then the one behind it.
   f.at(r, 0, s, -90, () => f.at(eastWindow.a, 0, 0, 0, () => {
     const w = eastWindow.b - eastWindow.a
     casement(f, w, eastWindow.from, eastWindow.to, 4, 6)
-    dim(f, w, eastWindow.from, eastWindow.to)
   }))
   f.at(cases.r, 0, cases.s2, -90, () => f.at(cases.s2 - 7.8, 0, 0, 0, () => {
     casement(f, 1, sideWindow.from, sideWindow.to, 2, 5)
@@ -298,7 +337,7 @@ function windows(f: Form) {
   // The west door of the showcase hall, shut.
   f.at(cases.l, 0, s, 90, () => f.at(1.05, 0, 0, 0, () => {
     f.use('wood', white)
-    casementDoor(f, 1, 0.12, 3.1)
+    casementDoor(f, 1, 0.12, 3.1, false)
   }))
   // The garden room looks at the figure in the tub (photograph 00159515 of the ministry).
   f.at(way.r, 0, courtWindow.s, -90, () => {
@@ -318,7 +357,7 @@ function windows(f: Form) {
     for (const x of [4.6, 6.1, 7.6]) bullseye(f, x, 2.25)
   })
 }
-function casementDoor(f: Form, w: number, b: number, t: number) {
+function casementDoor(f: Form, w: number, b: number, t: number, blind = true) {
   f.use('wood', white)
   for (const x of [0.04, w - 0.04]) f.box(x, b, -0.05, 0.08, t - b, 0.2, 0.006)
   f.box(w / 2, t - 0.08, -0.05, w, 0.08, 0.2, 0.006)
@@ -328,7 +367,7 @@ function casementDoor(f: Form, w: number, b: number, t: number) {
   f.box(w / 2, b, -0.09, w, 0.22, 0.05, 0.006)
   for (let k = 1; k < 4; k++) f.box(w / 2, b + 0.2 + ((t - b - 0.25) * k) / 4, -0.09, w, 0.03, 0.05, 0.004)
   f.box(w / 2, b, -0.09, 0.09, t - b, 0.05, 0.005)
-  dim(f, w, b, t, 1.2)
+  if (blind) dim(f, w, b, t, 1.2)
 }
 function bullseye(f: Form, x: number, y: number) {
   const ring = (r: number, z: number) => Array.from({ length: 33 }, (_, i): XYZ => [x + r * Math.cos((i * Math.PI) / 16), y + r * Math.sin((i * Math.PI) / 16), z])
@@ -338,19 +377,6 @@ function bullseye(f: Form, x: number, y: number) {
   const edge = ring(0.38, 0.072)
   for (let i = 1; i < edge.length; i++) f.tri([x, y, 0.072], edge[i - 1], edge[i])
 }
-// Glass shelves with wares, seen through the window from the terrace.
-function shelves(f: Form, w: number) {
-  const z = -1.15
-  for (let i = 0; i <= 6; i++) {
-    f.use('wood', 0x1d1a18)
-    f.box((w * i) / 6, 0.2, z, 0.05, 3.2, 0.3, 0.004)
-  }
-  for (const y of [0.75, 1.32, 1.9, 2.5]) {
-    f.use('pane', 0xcfe0da)
-    f.box(w / 2, y, z, w, 0.012, 0.42)
-  }
-}
-
 // The door AUSTRIA under its flat roof on two fluted posts, seen in one photograph (Lobmeyr).
 function entrance(f: Form) {
   const { out, posts, rise } = portico
@@ -378,19 +404,19 @@ function entrance(f: Form) {
   coping(f, line, low)
   for (const x of posts) post(f, x, -3.4, 2 * rise, 3.625)
   for (const [x, z] of [[(w + e) / 2, -1.9]]) bowlLamp(f, x, 3.62, z)
-  // Double door, dark, with the word above it.
+  // A dark door of four narrow leaves, with the word above it. It stands open, folded back in pairs
+  // against the jambs, which are as deep as one leaf is wide.
   const mid = (front.l + front.r) / 2
-  f.use('wood', 0x30241d)
-  f.box(mid, front.sill, 0.2, front.r - front.l, front.top - front.sill, 0.06)
+  const [leaf, tall] = [(front.r - front.l) / 4 - 0.02, front.top - front.sill - 0.02]
   for (const k of [-1, 1])
-    for (const [y, h] of [[0.12, 0.62], [0.84, 0.62], [1.56, 0.56]] as const) {
-      f.use('wood', 0x3d2e24)
-      f.box(mid + k * 0.37, front.sill + y, 0.165, 0.56, h, 0.03, 0.012)
-    }
-  f.use('metal', 0xa68850)
-  for (const k of [-1, 1]) f.box(mid + k * 0.06, front.sill + 1, 0.13, 0.03, 0.26, 0.04, 0.008)
-  f.use('wood', 0x3a2c22)
-  f.box(mid, front.sill, 0.14, 0.05, front.top - front.sill, 0.05, 0.006)
+    for (const [i, turn] of [[0, 1.5], [1, -1.5]] as const)
+      f.at(mid + k * ((front.r - front.l) / 2 - 0.028 - i * 0.046), front.sill + 0.01, 0.17, 90 + turn, () => {
+        f.use('wood', 0x3a2c23)
+        f.box(0, 0, 0, leaf, tall, 0.038, 0.004)
+        if (!i) return
+        f.use('metal', 0xa68850)
+        f.box(-leaf / 2 + 0.05, 1, k > 0 ? 0.024 : -0.024, 0.035, 0.2, 0.012, 0.003)
+      })
   f.at(mid, 0, 0, 180, () => {
     f.use('plaster', rose, 1.04)
     letters(f, 'AUSTRIA', 0, front.top + 0.07, 0.075, 1.32, 0.19, 0.035, 0.05)
@@ -443,14 +469,6 @@ function post(f: Form, x: number, z: number, foot: number, head: number) {
   f.box(x, cap, z, 2 * half, head - cap, 2 * half)
   f.box(x, head - 0.03, z, 2 * half + 0.16, 0.03, 2 * half + 0.16, 0.006)
 }
-function bowlLamp(f: Form, x: number, y: number, z: number) {
-  f.use('metal', 0x8d7a55)
-  f.lathe(x, z, [[y, 0.2], [y - 0.02, 0.2], [y - 0.03, 0.185]], 24)
-  f.use('glaze', 0xe7ddc6)
-  const bowl: number[][] = []
-  for (let i = 0; i <= 8; i++) bowl.push([y - 0.03 - 0.12 * Math.cos((i / 8) * (Math.PI / 2)), 0.185 * Math.sin((i / 8) * (Math.PI / 2))])
-  f.lathe(x, z, bowl, 24)
-}
 
 // Between the blocks one walks through a roofed way, open to both sides on two pairs of
 // pillars that are slices of the wall (KI 10147-150 and plate II-69).
@@ -489,19 +507,12 @@ function coveredWay(f: Form) {
   }
   garland(f)
   for (const z of [15.7, 19.05]) bowlLamp(f, (x0 + x1) / 2, 3.56, z)
-  // Doors at both ends: two more steps up to the river rooms, behind a grille of scrolls.
+  // The north end is open to the show halls. Two more steps lead up to the river rooms, behind a
+  // grille of scrolls.
   f.use('stone', stone)
   f.box((x0 + x1) / 2, deck, way.gate + 0.05, x1 - x0 - 0.6, 0.16, 0.4, 0.012)
   f.box((x0 + x1) / 2, deck, way.gate + 0.5, x1 - x0 - 0.6, 0.33, 0.6, 0.012)
   f.at((x0 + x1) / 2, 0, way.gate + 0.5, 180, () => grille(f, x1 - x0 - 0.56, deck + 0.32, 3.3))
-  f.at((x0 + x1) / 2, 0, cases.s + 0.55, 0, () => {
-    f.use('wood', 0x33271f)
-    f.box(0, deck, -0.08, x1 - x0 - 0.56, 3.3 - deck, 0.05)
-    for (const k of [-1, 1]) for (const [y, h] of [[0.15, 0.8], [1.05, 0.8], [1.95, 0.8]]) {
-      f.use('wood', 0x423329)
-      f.box(k * 0.39, deck + y, -0.05, 0.62, h, 0.03, 0.012)
-    }
-  })
   // Pedestals with bowls of evergreens at the north end.
   for (const [a, b] of plinths) {
     f.use('stone', 0x9d968a)

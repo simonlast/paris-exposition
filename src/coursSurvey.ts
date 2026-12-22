@@ -225,7 +225,7 @@ export const survey: (Match & { scope: string })[] = [
     stop: 7,
     ref: 'C',
     x: 370.7921,
-    z: -149.2860,
+    z: -149.286,
     y: 1.72,
     eye: 2.0707,
     yaw: -91.5366,
@@ -277,7 +277,7 @@ export const survey: (Match & { scope: string })[] = [
   // 0.3 to 0.6% of the picture height at the median.
   {
     id: 'A73293',
-    ev: 1.1,
+    ev: 1.9,
     name: 'Poland · Painted hall, March to June',
     stop: 6,
     ref: '66',
@@ -295,7 +295,6 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45684S',
-    ev: 1.1,
     name: 'Poland · Painted hall, July and August',
     stop: 6,
     ref: '66',
@@ -313,7 +312,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'GARVEST-1925',
-    ev: 0.8,
+    ev: 2.6,
     name: 'Poland · Painted hall toward the court',
     stop: 6,
     ref: '66',
@@ -496,6 +495,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A46145S',
+    ev: 1.2,
     name: 'Provence · The garden court',
     stop: 6,
     ref: '69',

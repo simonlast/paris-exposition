@@ -7,9 +7,9 @@ import { asie, beasts, heights, pilasters, posts, steps, vases, windows, wingPan
 // A45449, A46141S, A48003S and A48004S, measured on plates laid flat with the
 // solved cameras. The other three sides are in no photograph we have: they keep
 // the plan's outline, the cornice and the eave, and stay plain.
-const cream = 0xd9cfb4
+const cream = 0xcbc1a7
 const grey = 0x85847c // cement plinth and steps
-const ash = 0xaeaba0 // carved stone of the porch
+const ash = 0x989588 // carved stone of the porch
 const both = [-1, 1]
 type P2 = readonly [number, number]
 const rect = (x0: number, x1: number, y0: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
@@ -47,7 +47,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
     tee(0.4 * i + 0.175, true)
     tee(0.4 * i - 0.025, false)
   }
-  f.use('plaster', cream, 0.74)
+  f.use('plaster', cream, 0.56)
   f.quad([x0, y, z], [x1, y, z], [x1, y + 0.302, z], [x0, y + 0.302, z])
   f.use('plaster', cream)
   f.slab(rect(x0, x1, y, y + 0.302), z, 0.014, holes)
@@ -78,7 +78,8 @@ function lights(f: Form, x: number, y: number, w: number, h: number, z: number, 
 type Roof = { out: number; low: number; high: number; pitch: number; lift: number }
 const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.212, lift: 0.34 }
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
-const glaze = [0x7f8a7a, 0x8d9786, 0x74806f, 0x98a08e, 0x858f7f]
+// Worn celadon, more grey than green in the sun (A45446S).
+const glaze = [0xa3a898, 0xb0b4a4, 0x969c8c, 0xbcbeae, 0xa9ae9d]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -100,7 +101,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       d1 = far(u)
     if (d1 - d0 < 0.03) continue
     const m = Math.max(1, Math.ceil((d1 - d0) / 0.24)),
-      w = p * 0.35
+      w = p * 0.4
     for (let j = 0; j < m; j++) {
       const s = d1 - ((d1 - d0) * j) / m,
         t = d1 - ((d1 - d0) * (j + 1)) / m - 0.02
@@ -111,17 +112,21 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       }
       for (let k = 0; k < 6; k++) f.quad(point(s, k, w, 0.02), point(s, k + 1, w, 0.02), point(t, k + 1, w * 0.88, 0.012), point(t, k, w * 0.88, 0.012))
       if (j === 0) {
-        // Round end tile, pale where the glaze is worn.
-        f.use('tile', 0x7d8878, f.vary(0.16))
+        // The end tile hangs down as a shield, one beside the other without a gap.
+        f.use('tile', 0x949989, f.vary(0.2))
         const y = top(u, s) + 0.02
-        for (let k = 0; k < 12; k++) {
-          const [c, e] = [k, k + 1].map((q) => (q * Math.PI) / 6)
-          f.tri([u, y, s + 0.012], [u + w * 1.05 * Math.cos(c), y + w * 1.05 * Math.sin(c), s], [u + w * 1.05 * Math.cos(e), y + w * 1.05 * Math.sin(e), s])
+        const h = p * 0.485
+        const rim = [[-h, 0.035], [-h, -0.012], [-0.86 * h, -0.05], [-0.58 * h, -0.095], [-0.24 * h, -0.128], [0, -0.138], [0.24 * h, -0.128], [0.58 * h, -0.095], [0.86 * h, -0.05], [h, -0.012], [h, 0.035], [0.7 * h, 0.072], [0.3 * h, 0.092], [-0.3 * h, 0.092], [-0.7 * h, 0.072]]
+        for (let k = 0; k < rim.length; k++) {
+          const [a, b] = [rim[k], rim[(k + 1) % rim.length]]
+          const [c, e] = [a, b].map(([q, r]): XYZ => [u + 0.8 * q, y - 0.02 + 0.8 * (r + 0.02), s + 0.022])
+          f.quad([u + a[0], y + a[1], s], [u + b[0], y + b[1], s], e, c)
+          f.tri([u, y - 0.02, s + 0.012], c, e)
         }
       }
     }
-    // Channel, with its drooping lip.
-    f.use('tile', 0x54645a, f.vary(0.15))
+    // The channel between two rows.
+    f.use('tile', 0x838979, f.vary(0.15))
     const l = u + p * 0.5
     const e = Math.min(far(Math.min(l, ends[1])), out),
       s = near(l)
@@ -132,11 +137,6 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         c.push([[l - p * 0.24, top(l, d) + 0.012, d], [l, top(l, d) - 0.018, d], [l + p * 0.24, top(l, d) + 0.012, d]])
       }
       for (let j = 0; j < 4; j++) for (const k of [0, 1]) f.quad(c[j][k], c[j][k + 1], c[j + 1][k + 1], c[j + 1][k])
-      f.use('tile', 0x7f8a79, f.vary(0.16))
-      const y = top(l, e)
-      const lip: XYZ[] = [[l - p * 0.25, y + 0.012, e + 0.012], [l - p * 0.21, y - 0.05, e + 0.016], [l, y - 0.095, e + 0.02], [l + p * 0.21, y - 0.05, e + 0.016], [l + p * 0.25, y + 0.012, e + 0.012], [l, y - 0.018, e + 0.012]]
-      for (let k = 1; k < 5; k++) f.tri(lip[0], lip[k], lip[k + 1])
-      for (let k = 1; k < 5; k++) f.tri(lip[0], lip[k + 1], lip[k])
     }
   }
   // Boards under the tiles and the fillet along the edge.
@@ -156,7 +156,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       const d = (out * 1.03 * i) / 14
       path.push([long + d, top(long + d - 0.001, d) + 0.05 + 0.1 * (i / 14) ** 3, d])
     }
-    f.use('tile', 0x4f6156)
+    f.use('tile', 0x7c8273)
     for (const [r, y] of [[0.075, 0.02], [0.055, 0.1]]) f.tube(path.map(([x, h, z]) => [x, h + y, z]), r, 10)
     return path[path.length - 1]
   }
@@ -165,13 +165,21 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
 function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
   f.at(x, y, z, bearing, () => {
     const at = (r: number, a: number, k = 1): XYZ => [k * r * Math.cos(a), 0.44 * size + r * Math.sin(a), 0]
-    f.use('tile', 0x55685b)
-    // A thick ring open at the back, with a second roll inside it.
-    const ring = Array.from({ length: 23 }, (_, i) => at((0.3 - 0.05 * (i / 22)) * size, -2.2 + (i / 22) * 5.3))
-    f.tube(ring, (t) => size * (0.115 - 0.045 * t), 10)
-    const inner = Array.from({ length: 19 }, (_, i) => at((0.17 - 0.09 * (i / 18)) * size, -1.9 - (i / 18) * 4.6))
-    f.tube(inner, (t) => size * (0.07 - 0.025 * t), 8)
-    f.use('tile', 0x5d7062)
+    f.use('tile', 0x7a8172)
+    // A broad ribbed ring open at the back, a leaf rolled up inside it (A45449, A45446S).
+    for (const [out, thick, deep] of [[0.36, 0.062, 0], [0.29, 0.075, 0.035], [0.215, 0.062, 0.02]])
+      for (const e of deep ? both : [1]) {
+        const ring = Array.from({ length: 27 }, (_, i): XYZ => {
+          const t = i / 26
+          const [a, b] = at((out - (0.03 + 0.12 * (out - 0.2)) * t) * size, -2.35 + t * 5.5)
+          return [a, b, e * deep * size]
+        })
+        f.tube(ring, (t) => size * thick * (1 - 0.42 * t), 10)
+      }
+    const inner = Array.from({ length: 21 }, (_, i) => at((0.15 - 0.1 * (i / 20)) * size, -2 - (i / 20) * 5.6))
+    f.tube(inner, (t) => size * (0.062 - 0.022 * t), 9)
+    for (const a of [-1.9, -1.2, -0.5]) f.tube([at(0.12 * size, a), at(0.2 * size, a + 0.35), at(0.27 * size, a + 0.95)], (t) => size * 0.04 * (1 - 0.8 * t), 7)
+    f.use('tile', 0x858b7b)
     const stalk = (a: XYZ, b: XYZ, r: number) => {
       f.tube([a, b], size * 0.05, 8)
       f.at(b[0], b[1], b[2], 0, () => f.lathe(0, 0, [[-r, 0.001], [-0.7 * r, 0.7 * r], [0, r], [0.7 * r, 0.7 * r], [r, 0.001]], 12))
@@ -236,14 +244,39 @@ function parapet(f: Form, long: number, [a, b]: Ends) {
   run(f, long, [a, b], [[0, y1 - 0.02], [0.035, y1 - 0.02], [0.035, y1 + 0.02], [0.06, y1 + 0.03], [0.06, heights.top], [-0.3, heights.top]])
   f.quad([long, y0, -0.3], [0, y0, -0.3], [0, heights.top, -0.3], [long, heights.top, -0.3])
 }
-// Lotus bud on a ring of turned-down petals.
+// Lotus bud on a ring of turned-down petals (A45449), three rows of petals that lap like scales.
 function finial(f: Form, x: number, z: number) {
   const y = heights.top
-  f.use('stone', 0xa7a498, f.vary(0.05))
-  f.box(x, y - 0.02, z, 0.46, 0.09, 0.46, 0.015)
-  f.lathe(x, z, [[y + 0.07, 0.2], [y + 0.1, 0.255], [y + 0.14, 0.265], [y + 0.2, 0.22], [y + 0.25, 0.165], [y + 0.28, 0.15]], 48, 0.09, 8)
-  f.lathe(x, z, [[y + 0.27, 0.17], [y + 0.31, 0.24], [y + 0.38, 0.278], [y + 0.46, 0.27], [y + 0.52, 0.225], [y + 0.54, 0.19]], 48, 0.07, 8)
-  f.lathe(x, z, [[y + 0.5, 0.21], [y + 0.56, 0.222], [y + 0.63, 0.19], [y + 0.7, 0.12], [y + 0.76, 0.05], [y + 0.79, 0.002]], 48, 0.05, 8)
+  const [tall, broad] = [0.74, 0.88]
+  f.use('stone', 0x86847a, f.vary(0.05))
+  f.box(x, y - 0.02, z, 0.42, 0.09, 0.42, 0.015)
+  f.lathe(x, z, [[0.07, 0.19], [0.24, 0.17], [0.28, 0.19], [0.4, 0.235], [0.52, 0.215], [0.64, 0.15], [0.74, 0.06], [0.79, 0.002]].map(([v, r]) => [y + tall * v, broad * r]), 40)
+  const petals = (count: number, turn: number, line: readonly P2[], wide: number) => {
+    for (let i = 0; i < count; i++) {
+      f.use('stone', 0x86847a, f.vary(0.07))
+      const a = ((i + turn) * 2 * Math.PI) / count
+      const n = line.length - 1
+      const at = (u: number, k: number): XYZ => {
+        const t = k / n
+        // Broad below the middle, pointed at the end, hollow along the edges.
+        const w = wide * Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * t)) ** 0.6
+        const r = broad * line[k][1] - 0.022 * u * u - (t > 0.95 ? 0.004 : 0)
+        const b = a + (u * w) / line[k][1]
+        return [x + r * Math.sin(b), y + tall * line[k][0], z + r * Math.cos(b)]
+      }
+      const up = line[n][0] > line[0][0]
+      for (let k = 0; k < n; k++)
+        for (let q = 0; q < 6; q++) {
+          const [u, v] = [q / 3 - 1, (q + 1) / 3 - 1]
+          if (up) f.quad(at(u, k), at(v, k), at(v, k + 1), at(u, k + 1))
+          else f.quad(at(v, k), at(u, k), at(u, k + 1), at(v, k + 1))
+        }
+    }
+  }
+  petals(10, 0, [[0.25, 0.19], [0.225, 0.235], [0.18, 0.268], [0.12, 0.285], [0.075, 0.278]], 0.085)
+  petals(10, 0.5, [[0.26, 0.19], [0.31, 0.245], [0.38, 0.282], [0.45, 0.288], [0.52, 0.268]], 0.088)
+  petals(10, 0, [[0.36, 0.236], [0.44, 0.262], [0.52, 0.254], [0.59, 0.222], [0.64, 0.18]], 0.08)
+  petals(7, 0.25, [[0.5, 0.222], [0.58, 0.206], [0.65, 0.168], [0.71, 0.112], [0.765, 0.035]], 0.09)
 }
 
 type Face = {
@@ -282,7 +315,7 @@ function face(f: Form, { from, to, ends, holes = [], fields = [], keys = [], pli
     if (tip) {
       curl(f, [tip[0] - 0.12, tip[1] + 0.02, tip[2] - 0.12], 0.86)
       // Upright where the hip meets the parapet.
-      f.use('tile', 0x55685b)
+      f.use('tile', 0x7a8172)
       f.box(long + 0.09, heights.roof - 0.05, 0.09, 0.17, 0.62, 0.17, 0.03)
     }
   })
@@ -466,7 +499,7 @@ function porch(f: Form) {
     f.at(l, 0, 0, 0, () => {
       const tip = eaves(f, r - l, [1, 1], canopy)
       if (tip) finialTip(f, tip, 45)
-      f.use('tile', 0x55685b)
+      f.use('tile', 0x7a8172)
       const w = r - l
       f.tube([[-0.02, canopy.high + 0.02, 0.05], [w + 0.02, canopy.high + 0.02, 0.05]], 0.09, 10)
     })
@@ -479,12 +512,15 @@ function porch(f: Form) {
     f.box((l + r) / 2, 6.2, 0.5, r - l + 1.3, 0.06, 0.94, 0.01)
   })
 }
-// The hips of the porch end in an upturned tail.
+// The hips of the porch turn up at the end into a stem with a rolled head (A45446S, A45449).
 function finialTip(f: Form, [x, y, z]: XYZ, bearing: number) {
   f.at(x, y, z, bearing, () => {
-    f.use('tile', 0x62715f)
-    f.tube([[-0.5, -0.06, 0], [-0.25, -0.02, 0], [-0.05, 0.04, 0], [0.06, 0.16, 0], [0.05, 0.32, 0], [-0.03, 0.42, 0], [-0.1, 0.48, 0]], (t) => 0.075 - 0.012 * t, 10)
-    for (const [a, b, r] of [[-0.08, 0.5, 0.07], [0.03, 0.42, 0.055], [0.1, 0.2, 0.05]]) f.at(a, b, 0, 0, () => f.lathe(0, 0, [[-r, 0.002], [-0.6 * r, 0.8 * r], [0, r], [0.6 * r, 0.8 * r], [r, 0.002]], 10))
+    f.use('tile', 0x8a8f79)
+    f.tube([[-0.6, -0.08, 0], [-0.32, -0.05, 0], [-0.12, 0.02, 0], [0, 0.16, 0], [0.025, 0.34, 0], [0.01, 0.46, 0]], (t) => 0.07 - 0.006 * t, 12)
+    // Two rolls look back along the roof, a leaf hangs from the nape.
+    f.tube(Array.from({ length: 15 }, (_, i): XYZ => { const a = -0.6 + (i * 4.9) / 14; const r = 0.1 - 0.0045 * i; return [-0.04 + r * Math.cos(a), 0.5 + r * Math.sin(a), 0] }), (t) => 0.05 - 0.018 * t, 10)
+    f.tube(Array.from({ length: 11 }, (_, i): XYZ => { const a = 2.6 - (i * 4.2) / 10; const r = 0.065 - 0.003 * i; return [-0.1 + r * Math.cos(a), 0.32 + r * Math.sin(a), 0] }), (t) => 0.034 - 0.012 * t, 8)
+    for (const [a, b, r] of [[0.1, 0.42, 0.045], [0.105, 0.3, 0.04], [0.085, 0.19, 0.035]]) f.tube([[a - 0.06, b - 0.04, 0], [a, b, 0], [a + 0.035, b + 0.05, 0]], (t) => r * (1 - 0.75 * t), 8)
   })
 }
 // Behind the posts: a vestibule with two piers and red carved doors.
@@ -667,7 +703,7 @@ export function asieFront() {
     if (i < 3) line.push([u + 0.19, 4.5], [posts[i + 1] - 0.19, 4.5])
   }
   line.push([r, t], [l, t])
-  painting('asie-porch', line, 0, 0, 0.078, { tone: 0x9a9890 })
+  painting('asie-porch', line, 0, 0, 0.078, { tone: 0x86847a })
   const board: [number, number][] = [[-0.18, 0], [0.18, 0], [0.18, 2.48], [-0.18, 2.48]]
   painting('asie-board-south', board, -1.34, 1.92, -2.77, { tone: 0x3a2a24, oil: true })
   painting('asie-board-north', board, 1.47, 1.92, -2.77, { tone: 0x3a2a24, oil: true })

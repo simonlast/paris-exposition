@@ -1,3 +1,5 @@
+import { hoistFlags } from './flags/index.ts'
+import { strayFlags } from './flags/stray.ts'
 import { hangSigns } from './signs/relief.ts'
 import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
@@ -22,6 +24,7 @@ import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
+import { paintedStone } from './renderer/paintedStone.ts'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
 import { gantPanes } from './gantDisplay'
@@ -56,9 +59,9 @@ export function promenade(
   const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
   const first = scene.children.length
-  pylon(scene, finishes.stucco, gilding)
+  pylon(scene, finishes.limestone, gilding)
   probe?.mark?.('pylon')
-  const landing = quay(scene, finishes.stucco, finishes.landingSky)
+  const landing = quay(scene, finishes.limestone, finishes.landingSky)
   probe?.mark?.('quay')
   const selectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
@@ -101,11 +104,12 @@ export function pavilions(
   coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
-  pomoneGarden(scene, finishes.stucco, finishes.galerie)
-  pomone(scene, finishes, leaves.atlas)
+  pomoneGarden(scene, finishes.limestone, finishes.galerie)
+  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
   probe?.mark?.('Pomone')
   life()
   placeSigns()
+  strayFlags()
   probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
@@ -115,6 +119,7 @@ export function pavilions(
     hidden?: (bounds: T.Box3) => boolean,
   ) {
     breeze(seconds)
+    wave(seconds, eye)
     advanceGrove(seconds, eye, frustum, hidden)
   }
   probe?.mark?.('landscape')
@@ -122,8 +127,9 @@ export function pavilions(
   gantPanes(scene)
   vitrailHall(scene)
   flush(scene, finishes.bank)
-  hangPaintings(scene, finishes.stucco)
+  hangPaintings(scene, finishes.limestone)
   hangSigns(scene, 3)
+  const wave = hoistFlags(scene)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
@@ -178,6 +184,10 @@ export function pavilions(
       obj.material = finishes.lifts
       return
     }
+    if (name === 'Sèvres floor') {
+      obj.material = finishes.sevresFloor
+      return
+    }
     if (name === 'Sèvres marble') {
       obj.material = finishes.sevres
       return
@@ -210,8 +220,13 @@ export function pavilions(
     if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
+    if (obj.material.userData.smooth) return
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
+      return
+    }
+    if (obj.material.vertexColors && obj.material.roughness > 0.6 && !obj.material.metalness) {
+      paintedStone(obj.material, finishes.facade.stone, finishes.facade.wear)
       return
     }
     obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {

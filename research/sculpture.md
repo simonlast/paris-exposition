@@ -36,10 +36,10 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 
 ## Carvings of the French West Africa pavilion
 
-- Plates: Auguste Léon, A45405 (west front) and A45443S (east front), 2000 pixels, about 60 pixels to the metre.
-- Shape: `tools/africa.py` lays each panel flat by its four corners, takes out the grain and fits heights to two signs at once: hollows are dark, and edges that face down are darker than edges that face up. `tools/sculpture/panel.py` cuts the meshes.
-- Seen: every outline and incised line of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, lion and the east band of signs. Inferred: the depth (7 to 10 cm) and the lower left corner of the lion's panel, which the statue hides.
-- The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
+- Plates: Auguste Léon, A45405 (west front), and Roger Dumas, A45442S, A45443S and A45444S (east front), 2000 pixels, about 55 pixels to the metre.
+- Shape: `tools/africa.py` lays each panel flat by its four corners. The three east plates are averaged, which takes out the grain, and the band of signs is read from that picture by its light alone. The others are cut with a clean edge along outlines traced on the flattened plate (`tools/africa_trace.py`), and the plate's own tone models the faces. `tools/sculpture/panel.py` cuts the meshes.
+- Seen: every outline of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, the beast of the east front and the signs. Inferred: the depth (5 to 12 cm), the hind part of that beast, which the statue hides, and the small waves and leaves behind the animals where the plate is too soft to count them.
+- The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used, and one of the wheel in both corners of the door. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
 
 ## Carvings of the Indochina pavilion
 
@@ -85,3 +85,9 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
 - Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see. Also inferred since the front was rebuilt: where the head sits across the shoulders, both collarbones, the hair at the back with its knot, single fingers and toes, the garland over the nape.
 - Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m with the slab under the feet, on a plinth of 0.51 m.
+
+## Carving on the pylon of the Cour des Métiers
+
+- Plates: A47122S and A47125S, two faces of the pylon with the same carving, about 160 by 535 plate pixels each. Sculptor not known to us.
+- Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `panel.py` cuts the mesh.
+- Seen: the whole figure, a nude with a mallet in the raised hand and a tool in the other, hair and drapery blown back. Inferred: the depth, 6 cm, and that all four faces carry it.
