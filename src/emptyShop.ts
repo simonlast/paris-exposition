@@ -187,23 +187,27 @@ function build(room: Room) {
     }
     // Between the piers the plaster runs on to the frame of the window.
     const run = pier + pane - 0.06,
+      // Behind the metal edge of the window, whose inner face is level with it.
+      deep = run - 0.032,
       span = opening.right - opening.left,
       head = opening.top
     boards.panel([opening.left, floor, front], [span, 0, 0], [0, 0, run], [0, 1, 0])
-    walls.panel([opening.left, head, front], [span, 0, 0], [0, 0, run], [0, -1, 0])
-    walls.panel([opening.left, floor, front], [0, 0, run], [0, head - floor, 0], [1, 0, 0])
-    walls.panel([opening.right, floor, front], [0, 0, run], [0, head - floor, 0], [-1, 0, 0])
+    walls.panel([opening.left, head, front], [span, 0, 0], [0, 0, deep], [0, -1, 0])
+    walls.panel([opening.left, floor, front], [0, 0, deep], [0, head - floor, 0], [1, 0, 0])
+    walls.panel([opening.right, floor, front], [0, 0, deep], [0, head - floor, 0], [-1, 0, 0])
   }
-  return [walls.geometry('plaster'), boards.geometry('floor')] as const
+  return { walls: walls.geometry('plaster'), boards: boards.geometry('floor'), light }
 }
 
 const built = new Map<string, ReturnType<typeof build>>()
 export function emptyRoom(put: Put, m: Finishes, room: Room, paint = 0xfffbf2) {
   const key = JSON.stringify(room)
   if (!built.has(key)) built.set(key, build(room))
-  const [walls, boards] = built.get(key)!
+  const { walls, boards, light } = built.get(key)!
   put(walls, m.bareRoom.plaster, paint, 0, 0, 0, 1, 1, 1)
   put(boards, m.bareRoom.floor, 0xffffff, 0, 0, 0, 1, 1, 1)
+  // The light at any point of the room, for what stands in it.
+  return { key, light }
 }
 
 // The bays that stand empty: those with no picture of the shop itself. The

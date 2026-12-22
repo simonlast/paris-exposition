@@ -158,6 +158,76 @@
    "src/kiss.webp"
   ]
  },
+ "CMA-1939.193": {
+  "type": "photograph",
+  "title": "Vase, Plumes",
+  "maker": "René Lalique",
+  "date": "1920",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1939.193",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Smoked glass moulded with feathers, green stain in the hollows. Copied for the case in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-1963.247": {
+  "type": "photograph",
+  "title": "Vase, Perruches",
+  "maker": "René Lalique",
+  "date": "Designed about 1919",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1963.247",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Opalescent glass moulded with budgerigars. Copied for the case in Lalique's shop, 2. The museum dates this cast about 1930.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-2012.136": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.136",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Clear glass with an open stepped stem. Measured for the smaller glass in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
+  ]
+ },
+ "CMA-2012.137": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.137",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "The larger glass of the same service. Measured for Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
+  ]
+ },
  "CNAM-II-6": {
   "supports": [
    "106"
@@ -514,6 +584,142 @@
    "47"
   ],
   "licence": "Link only"
+ },
+ "RM-bouoB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'Empire du monde / Robe du soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533606",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-fgeVT": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 7 : Le Belvédère / Robe-Manteau, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533613",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-LwKyG": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 9 : L'étoile du berger / Manteau de fourrure, de Max-A. Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533638",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-mfewB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924 - No. 8, Pl. 42: La rose de l'infante / Costume, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519482",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-NDaag": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924, No. 9, Pl. 51: Eros. Robe et manteau pour le soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519479",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-QSCjc": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'hiver / Tailleur en fourrure, de Max-Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533603",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Ready for a case, not yet shown.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-SVJjO": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches pour 1925 : La Cruche caffée",
+  "maker": "George Barbier",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519488",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-ZyNDM": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1923 - No. 2 : Deux heures du matin / Manteaux, de Worth",
+  "maker": "George Barbier",
+  "date": "1923",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533593",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
  },
  "UB-Simultane": {
   "supports": [

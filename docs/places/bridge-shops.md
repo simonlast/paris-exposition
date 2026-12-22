@@ -6,7 +6,7 @@
 >
 > Simon, 22 December 2026, on five shops designed from the trades of their owners: “way too on the nose”, “not like period”
 
-So a shop is furnished only from a photograph of that shop. The others are a plain room behind one pane. `emptyBays` in `src/emptyShop.ts` lists them. What a photograph does show of an empty shop, such as a sign, an awning or a lattice, stays. Next, each gets “a minimal display case with actual period objects inside”: real surviving pieces only.
+So a shop is furnished only from a photograph of that shop. The others are a plain room behind one pane. `emptyBays` in `src/emptyShop.ts` lists them. What a photograph does show of an empty shop, such as a sign, an awning or a lattice, stays. Each then gets “a minimal display case with actual period objects inside”: real surviving pieces only, listed [below](#cases-in-the-empty-shops). A case makes no claim about what the shop showed.
 
 - **Photo**: the front and its goods can be measured.
 - **Partly**: seen small, at an angle, or only its goods.
@@ -78,8 +78,24 @@ Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pa
 
 Look in books on the craft as well as in books on shops. Kiss's display was in a book on ironwork.
 
+## Cases in the empty shops
+
+`shopCases` in `src/displayCases.ts` says what stands where. A walnut stand or table with bronze edges and shoes, a grey cloth, plain glass, a few pieces. No names, nothing on the front.
+
+| Shop                                 | Pieces                                                                    | From                         |
+| ------------------------------------ | ------------------------------------------------------------------------- | ---------------------------- |
+| 2 Lalique                            | Vases Perruches (about 1919) and Plumes (1920), two wine glasses of 1925  | Cleveland Museum of Art, CC0 |
+| 14 Société des périodiques illustrés | Seven fashion plates of 1923 to 1925 by George Barbier and Charles Martin | Rijksmuseum, CC0             |
+
+How to add a piece:
+
+- Take it from a museum photograph under CC0, dated 1919 to 1925. Use the shop's own firm first, then its trade, then a good French piece.
+- **Check the maker's dates.** A museum's CC0 covers the photograph, not the design. Makers who died after 1954 are still protected in France: Marinot, Brandt, Cheuret, Serrière, Décorchemont, Süe, Lepape, Benito, Brissaud, Marty, Thayaht. Free: Lalique, Ruhlmann, Dunand, Lenoble, Decoeur, Puiforcat, Delaherche, Follot, Argy-Rousseau, Linossier, Barbier, Charles Martin.
+- `tools/storefront/cases_prints.py` unrolls a turned piece from one square view and trims flat sheets. Then add it to `research/sources/bridge.json`.
+- Glass must let light through. A photograph laid on an opaque body looks like pewter or painted plaster, however sharp it is. Three critics in a row said so.
+
 ## What we know for the next ones
 
-- **Révillon.** [L'Illustration, 31 October 1925](https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats) shows a room of its own: paper with large flowers in an ogee net, a tall mirror with a carved crest that reflects the second figure, a divan with a sunburst cushion, dark carpet. An ermine coat over a skirt of dark and white bands, and a long evening coat edged with mauve hare. That this is the bridge shop is likely, not stated under the picture. The [1925 report, volume IX, plate XXI](https://cnum.cnam.fr/redir?4XAE94.9) adds a cape in colour: bleached squirrel, brown to pink-beige velvet, gold sequins.
+- **Révillon.** [L'Illustration, 31 October 1925](https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats) shows a room of its own: paper with large flowers in an ogee net, a tall mirror with a carved crest that reflects the second figure, a divan with a sunburst cushion, dark carpet. An ermine coat over a skirt of dark and white bands, and a long evening coat edged with mauve hare. The page is headed “au Pont Alexandre-III”, but the caption gives the firm's address in rue des Petits-Champs, and the text says that 24 houses also showed at the Grand Palais. **So the room may not be the bridge shop.** Until that is settled the shop counts as empty. The [1925 report, volume IX, plate XXI](https://cnum.cnam.fr/redir?4XAE94.9) adds a cape in colour: bleached squirrel, brown to pink-beige velvet, gold sequins.
 - **Hébrard.** The [1925 report, volume V, plate XXXI](https://cnum.cnam.fr/redir?4XAE94.5) shows a copper vase inlaid with silver and a silver basket with grapes, both by Jean Serrière. Maurice Marinot's glass was in this very shop, says the [Marinot chronology, page 5](https://lestanzedelvetro.org/wp-content/uploads/2021/06/CS_Marinot_eng-2.pdf#page=5). A window made from these was taken out again. The vessels are kept in `tools/storefront/hebrard/`. It had a relief by Degas that the foundry cast in 1920. Bugatti's animals and the dancers wait until a good open 3D scan exists.
 - **Baignol & Farjon.** A [nib display of the firm](https://ecolemusee.boulogne-sur-mer.fr/presentoir-plumes-metalliques-baignol-et-farjon/) survives.
