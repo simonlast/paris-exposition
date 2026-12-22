@@ -41,9 +41,10 @@ const only = option('only')?.split(',')
 const wanted = (list) => list.filter((v) => !only || only.includes(v.name))
 const root = realpathSync(resolve(import.meta.dirname, '..'))
 const out = join(root, '.test/proof', option('name') ?? mode)
+// With --keep, slow reference pictures of still views that are there already stay.
 // With --judge, take the pictures that an earlier run left there.
 const drawn = args.includes('--judge')
-if (!drawn) rmSync(out, { recursive: true, force: true })
+if (!drawn && !args.includes('--keep')) rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 const began = Date.now()
 const minutes = () => (Date.now() - began) / 60000
@@ -524,13 +525,19 @@ async function looks() {
     const base = server.resolvedUrls.local[0]
     try {
       for (const slow of side.side === 'new' && same ? [false] : [true, false]) {
+        const ready = names.stills.map(({ name }) => `${side.side}-true-${name}.png`)
+        if (slow && args.includes('--keep') && ready.every((f) => existsSync(join(out, f)))) {
+          names.stills.forEach(({ name }, i) => (files[`${side.side}-true`][name] = [ready[i]]))
+          continue
+        }
         const browser = await launch()
         // The reference is always drawn the old way, by the version's own scene.
         const { page, info } = await open(browser, base, side, slow ? { finer: 4, plain: true } : {})
         pictureWidth = info.size[0]
+        if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
         const who = side.side + (slow ? '-true' : '')
         say(who, 'open')
-        if (!slow && names.stills.length)
+        if (gpu && !slow && names.stills.length)
           (report.arrival ??= {})[who] = await page.evaluate((o) => window.proof.arrival(o), {
             view: names.stills[0].view,
           })

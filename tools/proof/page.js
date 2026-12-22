@@ -76,7 +76,8 @@ async function rest(view, time) {
   let same = 0,
     before,
     frames = 0
-  for (; same < 30 && frames < 900; frames++) {
+  // A card draws thirty frames in a second or two, a processor in minutes.
+  for (; same < (window.proofQuiet ?? 30) && frames < 900; frames++) {
     draw(view, time)
     await finished()
     same = window.meter.triangles === before ? same + 1 : 0
@@ -145,7 +146,7 @@ window.proof = {
       quiet = 0,
       triangles
     const jumps = []
-    for (let i = 0; quiet < 30 && i < 600; i++) {
+    for (let i = 0; quiet < (window.proofQuiet ?? 30) && i < 600; i++) {
       draw(view, 0)
       const now = pixels()
       const light = lightness(now.data, now.width, now.height)
