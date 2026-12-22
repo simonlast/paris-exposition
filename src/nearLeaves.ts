@@ -1,14 +1,16 @@
 import * as T from 'three'
 import { closeCity } from './kit.ts'
-import { Kind } from './weave.ts'
+import { Kind, pairs } from './weave.ts'
 
 // The leaves of shrubs that hang within arm's reach of the visitor. A shrub up
 // close has some 26 vertices to a leaf, set down by `curved` in weave.ts. Here
 // they serve as the frame of a smooth blade: rounded between its corners,
 // swollen beside the midrib, rippled along the rim and now and then bitten.
+// A sprig of a conifer has 25 vertices there and gets forty single needles.
 // Only the nearest few hundred are kept, in one mesh, and the shrub leaves the
 // same ones out by the same rule, so that none is drawn twice or missed.
 export const framed = 26
+export const sprigged = 3 * pairs + 1
 const spans = 8,
   most = 900,
   arm = 1.7
@@ -21,23 +23,23 @@ export const reached = { value: new T.Vector4(0, -1000, 0, 0) }
 type Leaves = { first: Uint32Array; root: Float32Array }
 const found = new WeakMap<T.BufferGeometry, Leaves>()
 // Where the leaves of a mesh begin, with their roots.
-export function leavesOf(g: T.BufferGeometry): Leaves {
+export function leavesOf(g: T.BufferGeometry, needled = false): Leaves {
   const known = found.get(g)
   if (known) return known
   const { data, seat } = g.attributes
   const first: number[] = [],
     root: number[] = []
   const kind = (i: number) => Math.floor(data.getZ(i) * 7.97 + 0.5)
-  // What never sways only backs the gaps.
+  // What never sways only backs the gaps. Wood has no rank.
   const backs = (i: number) => !data.getY(i)
   for (let i = 0; i < data.count; ) {
-    if (kind(i) !== Kind.leaf || seat.getW(i) < 0 || backs(i)) {
+    if ((needled ? !seat.getW(i) : kind(i) !== Kind.leaf) || seat.getW(i) < 0 || backs(i)) {
       i++
       continue
     }
     first.push(i)
     for (const v of [seat.getX(i), seat.getY(i), seat.getZ(i)]) root.push(6.5534 * v)
-    i += framed
+    i += needled ? sprigged : framed
   }
   const leaves = { first: Uint32Array.from(first), root: Float32Array.from(root) }
   found.set(g, leaves)
@@ -51,12 +53,17 @@ const own = (seed: number, k: number) => {
 const curve = (a: number, b: number, c: number, d: number, t: number) =>
   t ? 0.5625 * (b + c) - 0.0625 * (a + d) : b
 
-export type Plant = { shape: T.BufferGeometry; matrix: Float32Array; at: number; shade: number }
+export type Plant = { shape: T.BufferGeometry; matrix: Float32Array; at: number; shade: number; needled?: boolean }
+const needles = 40
 export class NearLeaves {
   mesh: T.InstancedMesh
   // Which leaf each place in the mesh holds.
   held = new Map<string, number>()
+  // The places that hold needles, whose corners join up in their own way.
+  sprigs = new Uint8Array(most)
   free = Array.from({ length: most }, (_, i) => most - 1 - i)
+  private sheet: number[] = []
+  private tuft: number[] = []
   constructor(scene: T.Scene, material: T.Material) {
     const g = new T.BufferGeometry()
     const add = (name: string, a: T.BufferAttribute) => g.setAttribute(name, a.setUsage(T.DynamicDrawUsage))
@@ -68,13 +75,17 @@ export class NearLeaves {
     g.setAttribute('dim', new T.InstancedBufferAttribute(new Uint8Array(4), 4, true))
     const index: number[] = []
     const n = across.length
-    for (let k = 0; k < most; k++)
-      for (let i = 0; i + 1 < rows; i++)
-        for (let j = 0; j + 1 < n; j++) {
-          const a = k * size + i * n + j
-          index.push(a, a + 1, a + n + 1, a, a + n + 1, a + n)
-        }
+    for (let i = 0; i + 1 < rows; i++)
+      for (let j = 0; j + 1 < n; j++) {
+        const a = i * n + j
+        this.sheet.push(a, a + 1, a + n + 1, a, a + n + 1, a + n)
+      }
+    for (let k = 0; k < needles; k++) this.tuft.push(3 * k, 3 * k + 1, 3 * k + 2)
+    for (let a = 3 * needles; a + 3 < size; a += 2) this.tuft.push(a, a + 1, a + 3, a, a + 3, a + 2)
+    while (this.tuft.length < this.sheet.length) this.tuft.push(0)
+    for (let k = 0; k < most; k++) for (const i of this.sheet) index.push(k * size + i)
     g.setIndex(index)
+    g.index!.setUsage(T.DynamicDrawUsage)
     this.mesh = new T.InstancedMesh(g, material, 1)
     this.mesh.setMatrixAt(0, new T.Matrix4())
     this.mesh.setColorAt(0, new T.Color(1, 1, 1))
@@ -90,7 +101,7 @@ export class NearLeaves {
   sort(eye: T.Vector3, plants: Plant[]) {
     const near: { key: string; plant: Plant; first: number; d: number }[] = []
     for (const plant of plants) {
-      const { first, root } = leavesOf(plant.shape)
+      const { first, root } = leavesOf(plant.shape, plant.needled)
       const m = plant.matrix,
         o = 16 * plant.at
       for (let i = 0; i < first.length; i++) {
@@ -124,12 +135,77 @@ export class NearLeaves {
       if (this.held.has(key)) continue
       const place = this.free.pop()!
       this.held.set(key, place)
-      this.blade(place, plant, first)
+      if (this.sprigs[place] !== Number(!!plant.needled)) {
+        this.sprigs[place] = Number(!!plant.needled)
+        const { index } = this.mesh.geometry
+        ;(plant.needled ? this.tuft : this.sheet).forEach((i, k) => (index!.array[place * this.sheet.length + k] = place * size + i))
+        index!.needsUpdate = true
+      }
+      if (plant.needled) this.sprig(place, plant, first)
+      else this.blade(place, plant, first)
       changed = true
     }
     if (changed)
       for (const name of ['position', 'normal', 'tone', 'data', 'seat']) attributes[name].needsUpdate = true
     this.mesh.visible = near.length > 0
+  }
+  // Needles stand all round the twig, as much of them as the plain sprig has.
+  sprig(place: number, { shape, matrix: m, at }: Plant, first: number) {
+    const from = shape.attributes,
+      to = this.mesh.geometry.attributes
+    const o = 16 * at,
+      base = place * size,
+      seed = first * 0.37 + m[o + 12] * 7.1 + m[o + 14] * 3.3
+    const e = new T.Matrix4().fromArray(m, o)
+    const corner = (i: number) => new T.Vector3().fromBufferAttribute(from.position as T.BufferAttribute, first + i).applyMatrix4(e)
+    const feet = Array.from({ length: pairs + 1 }, (_, i) => corner(i)),
+      tips = Array.from({ length: 2 * pairs }, (_, i) => corner(pairs + 1 + i))
+    const face = new T.Vector3().fromBufferAttribute(from.normal as T.BufferAttribute, first + 4).transformDirection(e)
+    const v = m[o + 12] * 3.71 + m[o + 14] * 7.13,
+      vigour = v - Math.floor(v)
+    const strong = [0.86 + 0.3 * vigour, 0.9 + 0.2 * vigour, 0.92 + 0.12 * vigour]
+    const put = (k: number, p: T.Vector3, normal: T.Vector3, like: number, light: number, tint?: number[]) => {
+      p.toArray(to.position.array, 3 * (base + k))
+      to.normal.array.set([127 * normal.x, 127 * normal.y, 127 * normal.z, 0], 4 * (base + k))
+      const tone = [0, 1, 2].map((c) => Math.min(255, 255 * (tint ? tint[c] : from.tone.getComponent(first + like, c)) * Math.sqrt(strong[c] * light)))
+      to.tone.array.set([...tone, 191], 4 * (base + k))
+      to.data.array.set([0, 1, 2, 3].map((c) => Math.round(255 * from.data.getComponent(first + like, c))), 4 * (base + k))
+    }
+    let area = 0
+    for (let i = 0; i < 2 * pairs; i++) {
+      const row = i >> 1
+      area += 0.5 * feet[row + 1].clone().sub(feet[row]).cross(tips[i].clone().sub(feet[row])).length()
+    }
+    const made = Array.from({ length: needles }, (_, k) => {
+      const t = ((k + 0.5) / needles) * pairs,
+        row = Math.min(pairs - 1, Math.floor(t))
+      const foot = feet[row].clone().lerp(feet[row + 1], t - row)
+      const middle = feet[row].clone().add(feet[row + 1]).multiplyScalar(0.5)
+      const out = tips[2 * row + (k % 2)].clone().sub(middle)
+      const long = out.length()
+      out.addScaledVector(face, long * (1.5 * own(seed, k) - 0.55)).setLength(long * (1.05 + 0.4 * own(seed, k + 50)))
+      return { foot, out, like: pairs + 1 + 2 * row + (k % 2), row }
+    })
+    // The twig takes a small part of the area.
+    const twig = 0.03 * feet[0].distanceTo(feet[pairs])
+    const wide = (0.89 * area * 2) / made.reduce((s, { out }) => s + out.length(), 0)
+    made.forEach(({ foot, out, like, row }, k) => {
+      const across = out.clone().cross(face).normalize()
+      const normal = across.clone().cross(out).normalize()
+      if (normal.dot(face) < 0) normal.negate()
+      const light = 0.8 + 0.45 * own(seed, k + 100)
+      put(3 * k, foot.clone().addScaledVector(across, -0.5 * wide), normal, row, light)
+      put(3 * k + 1, foot.clone().addScaledVector(across, 0.5 * wide), normal, row, light)
+      put(3 * k + 2, foot.clone().add(out), normal, like, light)
+    })
+    const rungs = Math.floor((size - 3 * needles) / 2)
+    for (let i = 0; i < rungs; i++) {
+      const t = (i / (rungs - 1)) * pairs,
+        row = Math.min(pairs - 1, Math.floor(t))
+      const p = feet[row].clone().lerp(feet[row + 1], t - row)
+      const across = feet[row + 1].clone().sub(feet[row]).cross(face).normalize()
+      for (const hand of [0, 1]) put(3 * needles + 2 * i + hand, p.clone().addScaledVector(across, (hand - 0.5) * twig * (1 - (0.6 * i) / rungs)), face, row, 1, [0.36, 0.3, 0.2])
+    }
   }
   blade(place: number, { shape, matrix: m, at, shade }: Plant, first: number) {
     const from = shape.attributes,

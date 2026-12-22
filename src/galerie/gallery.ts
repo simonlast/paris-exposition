@@ -6,6 +6,7 @@ import { Carver, chestRing, chest, drawn, niche, panel, raised, spray, type P } 
 import { field } from './scrolls.ts'
 import { floorAt, galerie, walk } from './layout.ts'
 import { cases, fronts, panes } from './shops.ts'
+import { made } from '../workshop/made.ts'
 
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
@@ -475,8 +476,9 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   // Two densities. Near bays carry real relief; the drawing on it is the same.
   const near = carved(true).build('gallery fascia'),
     far = carved(false).build('gallery fascia, drawn'),
-    fine = crown(true).build('gallery crown'),
-    plain = crown(false).build('gallery crown, plain')
+    [fine, plain] = made('gallery crowns', () => ({
+      shapes: [crown(true).build('gallery crown'), crown(false).build('gallery crown, plain')],
+    })).shapes
   const add = (a: T.BufferGeometry, b: T.BufferGeometry, m: T.Matrix4, reach: number, cast: boolean) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)

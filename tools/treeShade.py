@@ -10,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 def standing(x, z):
     """The trees that src/backdrop/greenery.ts draws. Keep the two in step, or
     shade is left on the ground where no tree stands."""
+    if 104 < x < 170 and abs(z + 0.1 * x - 89.5) < 8.6:
+        return False
     return not (z < -205 and abs(x) < 20)
 
 
