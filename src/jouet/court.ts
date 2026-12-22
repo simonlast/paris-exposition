@@ -150,6 +150,18 @@ function lamp(f: Form, x: number, z: number) {
 // Show cases of the Société française des bébés et jouets and of Jumeau, on a
 // low platform under one felt roof.
 const cases = { left: 9.7, right: 15.35, far: -1.65, near: 3.3 }
+const showcase = () => {
+  const c = cases,
+    long = c.right - 0.4 - c.left,
+    x0 = c.left + long / 2,
+    end = c.near - c.far - 0.8
+  const front = [
+    [x0, c.near - 0.16, 0, long - 0.3],
+    [x0, c.far + 0.16, 180, long - 0.3],
+    [c.right - 0.28, (c.far + c.near) / 2, -90, end - 0.2],
+  ] as const
+  return { long, x0, end, front }
+}
 function pavilion(f: Form) {
   const { left, right, far, near, y } = platform
   f.use('stone', 0xc0b8a4)
@@ -217,9 +229,7 @@ function pavilion(f: Form) {
       f.box(0, 1.12, -0.45, w - 0.1, 0.03, 0.7)
     })
   // The long sides carry one firm and the east end the other (A47224S, A47186S).
-  const long = c.right - 0.4 - c.left,
-    x0 = c.left + long / 2,
-    end = c.near - c.far - 0.8
+  const { long, x0, end } = showcase()
   for (const [z, turn] of [
     [c.near - 0.03, 0],
     [c.far + 0.03, 180],
@@ -255,11 +265,7 @@ function pavilion(f: Form) {
   })
   side(c.left, mid, 90, c.near - c.far - 0.1, 2)
   // Shelf round the inside with a white toy fence before the dolls.
-  const front = [
-    [x0, c.near - 0.16, 0, long - 0.3],
-    [x0, c.far + 0.16, 180, long - 0.3],
-    [c.right - 0.28, mid, -90, end - 0.2],
-  ] as const
+  const { front } = showcase()
   for (const [x, z, turn, w] of front)
     f.at(x, 0, z, turn, () => {
       f.use('plaster', paint.white, 1.05)
@@ -316,6 +322,10 @@ function pavilion(f: Form) {
     house(x0 + 0.55, z, turn, 1.25)
     house(x0 - 1.7, z, turn, 0.85)
   }
+}
+// The dolls are a form of their own, which is left out from far away.
+export function dolls(f: Form) {
+  const { x0, front } = showcase()
   for (const [x, z, turn, w] of front)
     f.at(x, 0, z, turn, () => {
       for (const [back, s] of [
@@ -897,7 +907,7 @@ export function pictures() {
       z: s.z - Math.cos(b) * (s.d + 0.1),
       turn: s.turn + 180,
     }
-    hang(o, 0, 3.03, 0.046, box(0.72, 0.72), scroll)
+    hang(o, 0, 3.2, 0.046, box(0.72, 0.72), scroll)
   }
   for (const [z, turn] of [
     [-8.3, 0],

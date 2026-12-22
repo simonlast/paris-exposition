@@ -92,7 +92,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A45675S',
     name: 'Way in to the toy village',
-    scope: 'Arch, wall, board and railing · café at the left is missing',
+    scope: 'Arch, wall, board, railing and the café La Pergola',
     stop: 0,
     ref: '127',
     x: -120.07,

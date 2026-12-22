@@ -24,7 +24,7 @@ import {
 import { orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { gatesHit } from './gates/plan.ts'
-import { jouetHit } from './jouet/plan.ts'
+import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
@@ -632,6 +632,7 @@ export function walkable(x: number, z: number) {
     orsayHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
+    cafeHit(x, z, 0.3) ||
     fenceHit(x, z, 0.35)
   )
     return false

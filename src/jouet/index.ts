@@ -1,8 +1,9 @@
 import { Form } from '../cours/form.ts'
-import { archPapers, court, entrances, lawnBlades, pictures, windmill } from './court.ts'
-import { archFrames, villageFrame } from './frames.ts'
+import { archPapers, court, dolls, entrances, lawnBlades, pictures, windmill } from './court.ts'
+import { archFrames, cafeFrame, villageFrame } from './frames.ts'
 import { rotunda, wall } from './mill.ts'
-import { shops } from './stalls.ts'
+import { pergola } from './pergola.ts'
+import { shopGoods, shops } from './stalls.ts'
 
 const form = (seed: number, build: (f: Form) => void) => () => {
   const f = new Form(seed)
@@ -18,6 +19,9 @@ const form = (seed: number, build: (f: Form) => void) => () => {
 export const jouetForms = {
   'Toy shops north': form(127, (f) => shops(f, 'north')),
   'Toy shops south': form(128, (f) => shops(f, 'south')),
+  'Toy goods north': form(133, (f) => shopGoods(f, 'north')),
+  'Toy goods south': form(134, (f) => shopGoods(f, 'south')),
+  'Toy dolls': form(135, dolls),
   'Toy mill': form(129, (f) => {
     windmill(f)
     rotunda(f, -1)
@@ -28,9 +32,16 @@ export const jouetForms = {
     entrances(f)
     wall(f)
   }),
+  'Toy café': form(132, pergola),
 }
 export type ToyForm = keyof typeof jouetForms
+// Small goods are under a few pixels tall past this distance, in metres.
+export const goodsReach: Partial<Record<string, number>> = {
+  'Toy goods north': 80,
+  'Toy goods south': 80,
+  'Toy dolls': 60,
+}
 export const jouetFrames = Object.fromEntries(
-  Object.keys(jouetForms).map((k) => [k, villageFrame]),
+  Object.keys(jouetForms).map((k) => [k, k === 'Toy café' ? cafeFrame : villageFrame]),
 ) as unknown as Record<ToyForm, typeof villageFrame>
-export { archFrames, archPapers, lawnBlades, pictures, villageFrame }
+export { archFrames, cafeFrame, archPapers, lawnBlades, pictures, villageFrame }

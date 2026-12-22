@@ -28,6 +28,7 @@ import { porteGrenelle } from '../gates/grenelle.ts'
 import {
   archFrames,
   archPapers,
+  goodsReach,
   jouetForms,
   jouetFrames,
   lawnBlades,
@@ -135,7 +136,18 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.receiveShadow = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
-      scene.add(mesh)
+      const reach = goodsReach[name]
+      if (!reach) {
+        scene.add(mesh)
+        continue
+      }
+      const lod = new T.LOD()
+      lod.applyMatrix4(mesh.matrix)
+      mesh.position.set(0, 0, 0)
+      mesh.quaternion.identity()
+      mesh.scale.set(1, 1, 1)
+      lod.addLevel(mesh, 0).addLevel(new T.Object3D(), reach, 0.05)
+      scene.add(lod)
     }
   }
   add('Poland', frames.poland, true)

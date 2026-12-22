@@ -28,7 +28,13 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 - Twelve trees stand where the official plan marks trunks. Estimated trees inside the ring were removed.
 - The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
 
+- The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
+- The base of the east arch is a deeper blue, with a stepped edge at 1.5 m (A45675S).
+- Toys and dolls are left out of the picture beyond 60 to 80 m, see `goodsReach`.
+
 ## Inferred
+
+- The east half of the café repeats the west. The word La, the rooms behind, the bar and the seats are inferred: both plates show the hall in shadow.
 
 - The toys on the front shelves. The plates show dolls, small figures and boxes, too small to copy one by one.
 - Three of the oval paintings are soft, because the plates show them at 40 to 90 pixels. The other shops repeat the five that can be seen.
@@ -36,6 +42,6 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 ## Open
 
-- The Pergola café left of the way in (A45675S).
+- The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
 - The white building with bulbs behind the north arch (A47245S), which belongs to the Porte de Latour-Maubourg.
 - From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.

@@ -222,8 +222,6 @@ function stall(f: Form, s: Stall, i: number) {
   // A step at the back holds a second row.
   f.use('plaster', 0x4a4a55)
   f.box(0, sill, -0.5, w - 0.34, 0.24, 0.26)
-  toys(f, w - 0.36, sill + 0.04, -0.1)
-  toys(f, w - 0.4, sill + 0.24, -0.42)
   f.use('pane', 0xeef2ee)
   f.quad(
     [-w / 2 + 0.18, sill, 0.02],
@@ -447,6 +445,15 @@ function rear(f: Form, s: Stall) {
       f.box(0, 0, 0, 2.9, 1.82, 0.12)
     }),
   )
+}
+// The goods are a form of their own, which is left out from far away.
+export function shopGoods(f: Form, side: 'north' | 'south') {
+  for (const s of stalls)
+    if (s.z > 0 === (side === 'south'))
+      f.at(s.x, 0, s.z, s.turn, () => {
+        toys(f, s.w - 0.36, sill + 0.04, -0.1)
+        toys(f, s.w - 0.4, sill + 0.24, -0.42)
+      })
 }
 export function shops(f: Form, side: 'north' | 'south') {
   stalls.forEach((s, i) => {

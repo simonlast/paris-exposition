@@ -177,3 +177,47 @@ export function jouetHit(x: number, z: number, pad: number) {
     }
   return false
 }
+
+// The café La Pergola in front of the village, square with the streets.
+// x runs east from the middle of its front, z south from its face.
+export const cafe = {
+  x: -133.25,
+  z: 132.25,
+  half: 4.4,
+  pier: { w: 0.98, d: 0.85 },
+  hall: { wall: 3.95, rear: 4.95 },
+  back: 10.65,
+  canopy: -9.5,
+  posts: [
+    [-8.95, 0.4],
+    [-8.95, 5.35],
+    [-8.95, 9.8],
+  ],
+  railing: { x: -10.55, from: 3.2, to: 8.2 },
+  tables: [
+    [-2.2, 2.1, 20],
+    [0.1, 1.5, 75],
+    [2.3, 2.2, -30],
+    [-0.9, 3.5, 110],
+    [1.5, 3.7, 5],
+  ],
+}
+const solids = [
+  [0, cafe.back - 2.95, cafe.half, 2.95],
+  ...[-1, 1].flatMap((e) => [
+    [e * 3.55, 0.3, 0.9, 0.35],
+    [e * 2.7, 0.24, 0.85, 0.35],
+    [e * 4.1, 2.1, 0.32, 1.9],
+  ]),
+  ...cafe.posts.map(([x, z]) => [x, z, 0.1, 0.1]),
+  [cafe.railing.x, 5.1, 0.2, 3.15],
+]
+export function cafeHit(x: number, z: number, pad: number) {
+  const u = x - cafe.x,
+    v = z - cafe.z
+  if (Math.abs(u) > 13 || v < -3 || v > 13) return false
+  return (
+    solids.some(([a, b, w, d]) => Math.abs(u - a) < w + pad && Math.abs(v - b) < d + pad) ||
+    cafe.tables.some(([a, b]) => Math.hypot(u - a, v - b) < 0.4 + pad)
+  )
+}
