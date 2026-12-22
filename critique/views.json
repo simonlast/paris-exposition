@@ -3030,6 +3030,33 @@
       "worst": "Pale curling streaks beside the hull and no reflection of the blue barge."
      }
     ]
+   },
+   {
+    "release": "murals e591b53d",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The whole amusement quarter on the far quay is missing: the green Carrousel pavilion with its lettering, the tower, the crenellated range and the Parc d'Attractions sign; a tall blank wall stands there",
+     "New: the Albert Lévy house's posts and beams carry block joints, so the timber reads as stacked masonry, and the balcony is dull grey where the plate is warm yellowish wood",
+     "The barge's painted side is blurred and stretched with a plain blue hull band beneath",
+     "The quay wall is a smooth beige box; the plate has coursed, stained dark stone with a round opening",
+     "A flat blue-grey paved strip crosses what the plate shows as rough pale gravel",
+     "Tree crowns fuse into one low hedge; the plate has separate rounded crowns with gaps",
+     "The bridge pier has no sculpted arms and the arches no visible voussoirs",
+     "White dog statue at the stair head and the mesh panels on the deck rail are missing; the stair side has framed windows where the plate has portholes",
+     "The white barge has two leafy green rows where the plate has one bed of red flowers"
+    ],
+    "holds": "A crowded deck of coloured slatted armchairs and tables, low flowers along the edge and crisp clipped balls on the stair."
    }
   ],
   "pictures": [
