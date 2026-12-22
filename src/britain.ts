@@ -70,10 +70,48 @@ function seats() {
   for (const [x, z, b, f] of chairs) chair(x, z, b, Boolean(f))
 }
 
+// One end of the lamp verge is round, the other is square. Metres from the lamp.
+const verge0 = -4.1,
+  nose0 = -0.1,
+  half = 1.75
+function rim(t: number): [number, number, number] {
+  const straight = nose0 - verge0,
+    arc = Math.PI * half
+  const s = t * (2 * straight + arc)
+  if (s < straight) return [verge0 + s, half, 0]
+  if (s > straight + arc) return [nose0 - (s - straight - arc), -half, 0]
+  const a = (s - straight) / half
+  return [nose0 + half * Math.sin(a), half * Math.cos(a), (-a * 180) / Math.PI]
+}
+function nose() {
+  const shape = new T.Shape()
+  shape.moveTo(verge0, -half)
+  shape.lineTo(nose0, -half)
+  shape.absarc(nose0, 0, half, -Math.PI / 2, Math.PI / 2, false)
+  shape.lineTo(verge0, half)
+  shape.closePath()
+  const g = new T.ExtrudeGeometry(shape, { depth: 0.112, bevelEnabled: false, curveSegments: 14 })
+  return g.rotateX(-Math.PI / 2)
+}
 // Estimate pavement positions from the verge endpoints in A45534 and A45536.
 function verge() {
   group(lampSite.x, 0, lampSite.z, 0, () => {
-    box(-0.74, 0, 0, 2.91, 0.121, 1.51, base)
+    // Rough stones ring a verge with a rounded nose (A45534).
+    relief('verge-island', nose, 0, 0, 0, 1, 1, 1, base)
+    for (let i = 0; i < 46; i++) {
+      const [x, z, turn] = rim(i / 46)
+      group(x, 0, z, turn, () =>
+        box(
+          0,
+          -0.02,
+          0,
+          0.27 + 0.03 * Math.sin(i * 7),
+          0.145 + 0.018 * Math.sin(i * 11),
+          0.17,
+          i % 3 ? 0xcfc4ad : 0xbdb29c,
+        ),
+      )
+    }
     // Tall square plinth, sloping shoulder and a narrow metal neck.
     relief(
       'verge-post',
