@@ -8,10 +8,10 @@
 
 **Tourisme · Clock tower** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 22 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 22 | 24 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -23,10 +23,10 @@
 
 **Porte d’honneur · From inside** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 33 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 33 | 33 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -38,25 +38,25 @@
 
 **Porte d’honneur · Outer pair** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 36 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 36 | 37 |
 
 **release 8, first look: 3.5 of 4 off**
 
 1. The view through the gate is wrong. The photograph shows a dark recess closed by a wall with a darker panel, and dark low walls between the piers; the scene has an open gateway onto sky, distant trees and a lamp.
 2. The gate itself is wrong in detail. The photograph shows ribbed inner piers, a deep projecting canopy with cut corners and a wide relief of seven upright, separate figures; the scene has plain flat inner piers, a thin flat top and a narrower panel with five leaning, bloated figures, repeated on the next gate.
-3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up.
+3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up. *Does not count: the bare trees and which side the sun is on.*
 
 ## A46137S
 
 **Tourisme · Across the gate** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 45 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 45 | 43 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -68,10 +68,10 @@
 
 **Porte d’honneur · From above** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 42 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 42 | 44 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -83,10 +83,10 @@
 
 **Italy** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 56 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 53 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -98,10 +98,10 @@
 
 **Italy · Front and brickwork in June** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 60 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 60 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -113,40 +113,40 @@
 
 **Italy · Corner** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 17 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 17 | 16 |
 
 **release 8, first look: 3 of 4 off**
 
 1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
-2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky.
+2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
 ## A47919S
 
 **Italy · Front in low winter sun** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 65 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 65 | 67 |
 
 **release 8, first look: 2 of 4 off**
 
 1. The centre above the door has lost its sculpture and lettering. The photograph shows two standing statues, a long carved inscription and two winged figures; the scene has two empty dark slots and blank slabs.
 2. The two round carved reliefs low on the side walls, the row of small heads under the roofline and the word ITALIA over the door are missing, leaving plain wall.
-3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface.
+3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface. *Does not count: the bare trees and damp ground. The potted trees still count.*
 
 ## A45536
 
 **Britain · side** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 70 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 70 | 70 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -158,13 +158,22 @@
 
 **Britain · front** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 60 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 59 |
 
 **release 8, first look: 1.5 of 4 off**
 
 1. The left background is wrong. The photograph has a stone lion group on a pedestal, a boldly striped awning, a stone obelisk and two white towers; the scene has one tower, a plain ribbed roof and a balustrade.
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
+
+## pc-gate-above
+
+**Porte d’honneur · From the Petit Palais** · matters 5 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 |
