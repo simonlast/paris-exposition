@@ -65,12 +65,73 @@ export const runs = {
     [120, 245],
     [95, 245.5],
   ],
+  // Plan V as far as x 132, then along the trees to the quay wall.
+  'Fence Orsay': [
+    [106.2, 71.7],
+    [131.5, 69.3],
+    [186, 61.5],
+    [186, 41],
+  ],
+  // Back of the gardens towards the Champs-Élysées, plan VI. The galleries and
+  // the pavilion that filled two of these lengths are not built, so the boards
+  // run on behind them.
+  'Fence Concorde': [
+    [335, -188],
+    [333, -193.5],
+    [317, -200],
+    [290, -209.5],
+    [250, -225],
+  ],
+  'Fence Champs-Élysées': [
+    [250, -225],
+    [178, -250.5],
+    [175.5, -253],
+    [145.6, -264],
+    [138.3, -259],
+  ],
+  'Fence Petit Palais': [
+    [138.3, -259],
+    [139.4, -245],
+    [141, -236],
+    [139.4, -230],
+    [125.8, -227.6],
+    [122.8, -230.3],
+    [120.5, -229.4],
+  ],
+  // West side, along the avenue Victor-Emmanuel III, plan VII.
+  // Both palaces stand some 9 m too far south in the scene, so the boards stop
+  // at their walls. See docs/places/outline.md for the lines behind them.
+  'Fence Grand Palais': [
+    [-205, -195.1],
+    [-207, -190.4],
+    [-209.6, -189.4],
+    [-212.4, -189.1],
+    [-215, -191.4],
+    [-218, -195],
+  ],
+  'Fence Victor-Emmanuel III': [
+    [-229.8, -194.9],
+    [-246.4, -193.6],
+    [-240, -133.8],
+    [-239.5, -129.6],
+    [-238.2, -116.8],
+  ],
+  'Fence nº 89': [
+    [-240.5, -114.3],
+    [-238.9, -101],
+  ],
+  'Fence Victor-Emmanuel gate': [
+    [-236.8, -98.9],
+    [-230.7, -94.3],
+    [-223.6, -95],
+    [-220.5, -92.2],
+  ],
 } as const satisfies Record<string, readonly Point[]>
 export type FenceRun = keyof typeof runs
 export const fenceRuns = Object.keys(runs) as FenceRun[]
 
 export function fenceHit(x: number, z: number, pad: number) {
-  if (Math.abs(x) < 60 || z < 220) return false
+  if (Math.abs(x) < 60 || (z < 220 && z > 74) || (z < 38 && z > -91)) return false
   for (const k of fenceRuns) {
     const line: readonly Point[] = runs[k]
     for (let i = 1; i < line.length; i++) {
@@ -90,6 +151,21 @@ export const heart = (k: FenceRun): Point => {
     z = line.map((p) => p[1])
   return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2]
 }
+
+// The nails are drawn in pieces of this many metres, each only from close by.
+export const nailPiece = 16,
+  nailReach = 18
+export const nailForms = fenceRuns.flatMap((run) => {
+  const line: readonly Point[] = runs[run]
+  const length = line
+    .slice(1)
+    .reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0)
+  return Array.from({ length: Math.ceil(length / nailPiece) }, (_, piece) => ({
+    name: `Nails ${run} ${piece}`,
+    run,
+    piece,
+  }))
+})
 
 // Gas lamps placed by the solved cameras of A47114 and A48046S.
 export const lamps: readonly Point[] = [

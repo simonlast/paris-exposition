@@ -47,7 +47,6 @@ That a room was open to the public is inferred for most of them, from its use as
 | 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
 | 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |
 | 112 | L'Esprit Nouveau | Hanging garden and living room | Search the catalogue | Walk in from the garden |
-| 112 | L'Esprit Nouveau | The house was open to visitors | Search the catalogue | Closed |
 | 128 | Maison de Bretagne | Rooms of the house | None found | The steps can be climbed to the open door, the rooms are dark |
 | 124 | Afrique du Nord | Algerian hall | A47660 | Closed |
 | 126 | Indochine | Central hall and upper gallery | A47141, A47144, A47145 | Closed |
