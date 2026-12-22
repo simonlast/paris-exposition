@@ -10,11 +10,11 @@ import { both, group, box, beam } from './kit.ts'
 const centre = -57.83,
   width = 11.75,
   setback = 4.18
-const frame = 0x958d7b,
+const frame = 0x878278,
   shadow = 0x413c38,
   infill = 0xe9dfc9,
   board = 0xb1aca3,
-  fresh = 0xb7a588,
+  fresh = 0xafa492,
   glass = 0x3c4246
 
 // A45420S x=150…536, y=535…619. Condensed block capitals, without
@@ -141,7 +141,7 @@ export function quayHall(scene: T.Scene) {
     // A73764X: the low boarding partly hides the feet of the X braces.
     const fence = -6.35
     for (let i = 0; i < 40; i++)
-      box(fence, -7.08, 66.14 + i * 0.248, 0.062, 3.16, 0.244, i % 3 === 1 ? 0x9a8a75 : 0x8f806f)
+      box(fence, -7.08, 66.14 + i * 0.248, 0.062, 3.16, 0.244, i % 3 === 1 ? 0x898074 : 0x7f776d)
     for (const z of [66, 69.35, 72.69, 76]) box(fence - 0.053, -7.12, z, 0.115, 3.44, 0.128, frame)
     box(fence, -3.96, 71, 0.144, 0.091, 10.05, frame)
 
@@ -149,13 +149,13 @@ export function quayHall(scene: T.Scene) {
     // near y956 in May is clear. Its exact depth and finish are inferred.
     for (const side of both) {
       const x = side * 5.79
-      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xbfb29d)
-      box(x, 1.06, 70.26, 0.085, 0.056, 10.2, 0xa79073)
+      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xaca598)
+      box(x, 1.06, 70.26, 0.085, 0.056, 10.2, 0x928574)
       for (let i = 0; i <= 9; i++) {
         const z = 65.18 + i * 1.13
         if (i < 9) box(side * 5.68, 1.1, z + 0.565, 0.167, 3.12, 1.122, infill)
         box(x + side * 0.031, 4.19, z, 0.142, 1.36, 0.074, shadow)
-        box(x, 1.08, z, 0.074, 3.15, 0.06, 0x998875)
+        box(x, 1.08, z, 0.074, 3.15, 0.06, 0x887e73)
       }
       // A73764X x2405–2471. The extra dips are clear in the lower
       // lights only. Their continuation down the elevation is inferred.
@@ -172,9 +172,9 @@ export function quayHall(scene: T.Scene) {
     box(0, 6.11, 70.27, width - 0.18, 0.15, 10.1, shadow)
     for (const side of both) {
       for (let j = 0; j < 27; j++)
-        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x988771)
+        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x877d70)
       for (let j = 0; j < 31; j++)
-        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x988771)
+        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x877d70)
     }
     box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, fresh)
 
@@ -192,7 +192,7 @@ export function quayHall(scene: T.Scene) {
       for (const side of both) box(x + side * (w / 2 - 0.074), 0.02, 65.225, 0.15, h, 0.24, shadow)
       box(x, h - 0.13, 65.225, w, 0.15, 0.24, shadow)
       if (!x) {
-        for (let i = -2; i <= 2; i++) box(i * 0.488, 0.02, 65.342, 0.045, 2.21, 0.068, 0xb7ae94)
+        for (let i = -2; i <= 2; i++) box(i * 0.488, 0.02, 65.342, 0.045, 2.21, 0.068, 0xa5a091)
         box(x, 2.2, 65.33, w - 0.23, 0.048, 0.076, frame)
       }
     }
@@ -202,7 +202,7 @@ export function quayHall(scene: T.Scene) {
 
     // Guardrail over the Seine and short returns to the wall.
     function rail(span: number) {
-      box(0, 0.02, 0, span, 0.22, 0.19, 0xa39682)
+      box(0, 0.02, 0, span, 0.22, 0.19, 0x928b7f)
       box(0, 1.11, 0, span, 0.092, 0.145, fresh)
       const count = Math.round(span / 0.226)
       for (let j = 0; j <= count; j++)
@@ -213,7 +213,7 @@ export function quayHall(scene: T.Scene) {
           0.056,
           0.9,
           0.078,
-          j % 7 === 3 ? 0x9a8a72 : j % 3 ? 0xab997d : 0xb3a187,
+          j % 7 === 3 ? 0x897f72 : j % 3 ? 0x978d7d : 0xaba090,
         )
     }
     group(0, 0, 61.1, 0, () => rail(width - 0.22))

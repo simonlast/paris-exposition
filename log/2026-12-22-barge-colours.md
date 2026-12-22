@@ -14,5 +14,6 @@ Simon found the colours of the blue boat and the building beside it too bold and
 - Taking the paint down to the measured average alone. It read as slate. The plate keeps a little violet in the pale marks.
 
 ## Open
+- A fresh critic passed both (boat 7.5, house 6.5 of 10). It asked for greyer timber and a less creamy deck, done after. Still open: a finer pattern on the painted wall, and a narrower plain band under it.
 - The red barge is as strong in A73765X as here, so it was left alone.
 - The rigging of the mast is a plain triangle, and a pale statue at the head of the stair is not identified.

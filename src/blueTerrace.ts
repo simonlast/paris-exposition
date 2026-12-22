@@ -17,7 +17,7 @@ const riser = 0.15
 export const stage = risers.length * riser
 const floor = (x: number) => riser * risers.filter((edge) => x < edge).length
 
-const cream = 0xf1e9d8
+const cream = 0xe3dfd6
 const blue = 0x606987,
   navy = 0x475066,
   rust = 0x85543f,
@@ -441,7 +441,7 @@ export function tub(x: number, y: number, z: number, i: number) {
 export function blueTerrace(deck: number, mesh: () => T.BufferGeometry) {
   risers.forEach((edge, i) => {
     const next = risers[i + 1] ?? -14.9
-    box((edge + next) / 2, deck - 0.02, 0, edge - next, (i + 1) * riser + 0.02, 4.7, 0xd9d3c3)
+    box((edge + next) / 2, deck - 0.02, 0, edge - next, (i + 1) * riser + 0.02, 4.7, 0xcfccc3)
   })
   for (const [x, z, back, paint] of seats)
     relief('blue-armchair', armchair, x, deck + floor(x), z, 1, 1, 1, paint, back)
