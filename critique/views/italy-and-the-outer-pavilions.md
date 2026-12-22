@@ -833,6 +833,17 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 06 room behind the arch | fail | fail | Orange board behind a small grille |
 | 07 loggia and flag | fail | fail | Thin twisted strip for the flag |
 
+**7e586763, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The arms are a heap of loose shards round an oval with an open wire crown. The photograph shows a tall, narrow, stepped mass of dense carving.
+2. A bright, sparse tree covers the right side of the arms and the eave, and foliage on the left hides the wall with its urn and mask.
+3. The lions are waxy, without readable eyes or claws, and the columns are one plastic blue.
+4. The window surrounds are nearly black; the photograph's are pale grey.
+5. The yellow round the inner window is a small box, where the photograph has a tall band rising into the arch; the vault is blank with a hard seam.
+6. A large blank parapet stands above the beams of the loggia, and the flag is a stiff folded strip.
+
 **Next:** Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.
 
 ## A47920

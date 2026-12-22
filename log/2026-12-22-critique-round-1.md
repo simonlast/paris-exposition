@@ -296,3 +296,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47092S, the diamond pavilion's dome                 | release 20            | first critique  |               |                | 3: awnings over the lettering, trees missing, dark ribs                      |
 | A45542S, the Spanish porch                           | 7e586763              | first critique  |               |                | 2.5: lettering matches; arms, trees and white walls do not                   |
 | A73233X, Porte Université-Fabert with its new signs  | d67d602f              | first critique  |               |                | 2.5: letters match; faceted plumes, bulging canopy                           |
+| A45542S, the Spanish porch with ESPAÑA redrawn       | 7e586763              | release 21      | new           | new, narrowly  | 3 to 2.5: letters, frame and size of the arms                                |

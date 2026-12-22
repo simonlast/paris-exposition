@@ -17537,6 +17537,30 @@
       "worst": "Thin twisted strip for the flag"
      }
     ]
+   },
+   {
+    "release": "7e586763",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The arms are a heap of loose shards round an oval with an open wire crown. The photograph shows a tall, narrow, stepped mass of dense carving.",
+     "A bright, sparse tree covers the right side of the arms and the eave, and foliage on the left hides the wall with its urn and mask.",
+     "The lions are waxy, without readable eyes or claws, and the columns are one plastic blue.",
+     "The window surrounds are nearly black; the photograph's are pale grey.",
+     "The yellow round the inner window is a small box, where the photograph has a tall band rising into the arch; the vault is blank with a hard seam.",
+     "A large blank parapet stands above the beams of the loggia, and the flag is a stiff folded strip."
+    ],
+    "holds": "holds"
    }
   ],
   "pictures": []
