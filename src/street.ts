@@ -422,7 +422,7 @@ function block(
       pierLamp(put, m, cube, socket, bead, i, neck)
       put(cube, stucco, wall, i * 0.514, 3.158 - drop / 2, 0.684, 0.062, 6.343 - drop, 0.087)
     }
-    put(pierPanel, m.pier, castStone, 0, 4.953 - drop, 0.68, 0.96, 2.804, 1)
+    put(pierPanel, m.pier, castStone, 0, 4.953 - drop, 0.695, 0.96, 2.804, 1)
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
@@ -1046,7 +1046,7 @@ function block(
       ) => {
         const central = opening === middle
         const paint = (col + row) % 2 === 0
-        const fieldFinish = central ? plain : stone
+        const fieldFinish = stone
         const artFinish = central ? floral : m.soffitPaint
         const face = trim ? trimmedArt[j] : ceilingArt
         // The first slope faces the other springing. Reverse both local axes
@@ -1059,7 +1059,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x7e655a : soffitRed,
+          paint ? 0xffffff : central ? 0x735c50 : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )

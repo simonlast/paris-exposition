@@ -13,7 +13,7 @@ import cv2, numpy as np
 from PIL import Image
 
 sys.path.insert(0, 'tools/sculpture')
-from bridge_casts import along, blur, chisel, crease
+from bridge_casts import along, blur, chisel, crease, daylight
 
 W, H = 640, 840
 # Corners in the photograph from the upper left, clockwise. The lowest panel
@@ -116,14 +116,14 @@ def relief(q):
     h = chisel(dark, 0, mm, 16, 9, 250, 5) + 0.05 * (blur(light, 5) - blur(light, 60)) + 0.03 * (light - blur(light, 5))
     gy, gx = np.gradient(blur(h, 1))
     n = np.dstack([-gx / mm, gy / mm, np.ones_like(h)])
-    return n / np.linalg.norm(n, axis=2, keepdims=True), crease(h, mm)
+    return n / np.linalg.norm(n, axis=2, keepdims=True), crease(h, mm) * daylight(h * 1.3, mm)
 
 
 if __name__ == '__main__':
     looks = panels()
     paint = pigment(clean(together(looks)))
     normal, shade = relief(paint)
-    out = paint * (0.35 + 0.65 * shade[..., None])
+    out = paint * (0.2 + 0.8 * shade[..., None])
     out = np.clip(out, 0, 255).astype(np.uint8)
     Image.fromarray(out[..., ::-1]).save('src/soffitPaint.webp', quality=93, method=6)
     bump = np.round((normal * 0.5 + 0.5) * 255).astype(np.uint8)
