@@ -309,7 +309,7 @@ function faceShell() {
   )
   add(plate(5.63, 9.19, back, 1.35, 19.86, true, 0x6a5b43))
   add(
-    lamps(along(5.73, 9.29, back, 1.4, 19.2, 0.19), 0.036),
+    lamps(along(5.73, 9.29, back, 1.4, 19.19, 0.19), 0.045),
     lamps(along(5.76, 9.32, back, 1.4, 19.41, 0.19), 0.022),
     lamps(along(5.81, 9.37, back, 1.42, 19.59, 0.19), 0.022),
   )
@@ -790,7 +790,7 @@ export function awning() {
     n = 1,
   ) => add(sheet(n, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
   // Soffit in burnt orange, a fillet, then brackets in the shadow of the fascia.
-  slope(0.06, 5.52, 0.9, 5.1, (x) => mix(0xa96a38, 0x93592b, 0.5 + 0.5 * Math.sin(x * 3)), 24)
+  slope(0.06, 5.52, 0.9, 5.1, (x) => mix(0xd98444, 0xc06f33, 0.5 + 0.5 * Math.sin(x * 3)), 24)
   slope(0.9, 5.1, 0.9, 5.06, 0x3d2c22)
   slope(0.9, 5.06, 0.95, 5.04, 0x8d6e52)
   slope(0.95, 5.04, 1.34, 5.0, 0x2e2621)
@@ -812,7 +812,7 @@ export function awning() {
   add(slab(0, 4.86, 1.345, L, 0.19, 0.015, 0x3a2219))
   for (let i = 0; i < 2 * n; i++) {
     const t = cloud(i * 3.1, 2)
-    add(slab((i - n + 0.5) * (L / 2 / n), 4.86, 1.36, L / 2 / n - 0.022, 0.19, 0.03, mix(0x97705f, 0xb39080, t)))
+    add(slab((i - n + 0.5) * (L / 2 / n), 4.86, 1.36, L / 2 / n - 0.022, 0.19, 0.03, mix(0xab8878, 0xcbac9b, t)))
   }
   // Red cornice in three fillets.
   slope(1.375, 5.05, 1.41, 5.08, 0x4e3129)
