@@ -17,7 +17,7 @@ export const dominique = {
 }
 const { half, porch, opening, door, dado, end } = dominique
 const back = -porch
-const roughcast = 0xbab39e,
+const roughcast = 0xb5b19b,
   marble = 0x54362f,
   trim = 0xece6d6,
   iron = 0x23282b,
@@ -69,7 +69,7 @@ const wide = 3.092,
   high = 1.008
 // The pattern keeps the place it has on each wall in the plate.
 export function dominiquePaper() {
-  const finish = { tone: 0xc2a874 }
+  const finish = { tone: 0xb8ac90 }
   const uv: number[] = [],
     at: number[] = [],
     index: number[] = []
