@@ -80,6 +80,7 @@ function ballOf(index: Uint32Array, p: Float32Array): number[] {
   return [...c, r]
 }
 
+let head = new Int32Array(0)
 // Cut by place alone: hard edges and separate leaves do not end a piece early.
 function split(index: Uint32Array, p: Float32Array, place: Uint32Array): Uint32Array[] {
   if (index.length <= 3 * triangles) return [index]
@@ -90,24 +91,41 @@ function split(index: Uint32Array, p: Float32Array, place: Uint32Array): Uint32A
     triangles: corners,
     meshletCount,
   } = MeshoptClusterizer.buildMeshletsFlex(welded, p, 3, 255, triangles / 4, triangles, 0, 2)
-  // The cutter answers in places. Find the corners each triangle came from.
-  const key = (a: number, b: number, c: number) =>
-    a < b && a < c ? `${a},${b},${c}` : b < c ? `${b},${c},${a}` : `${c},${a},${b}`
-  const from = new Map<string, number[]>()
+  // The cutter answers in places. Find the corners each triangle came from, by
+  // its lowest place, which few triangles share.
+  if (head.length < place.length) head = new Int32Array(2 * place.length)
+  const next = new Int32Array(index.length / 3)
+  const low = (a: number, b: number, c: number) => Math.min(a, b, c)
+  for (let i = 0; i < index.length; i += 3) head[low(welded[i], welded[i + 1], welded[i + 2])] = -1
   for (let i = 0; i < index.length; i += 3) {
-    const k = key(welded[i], welded[i + 1], welded[i + 2])
-    const same = from.get(k)
-    if (same) same.push(i)
-    else from.set(k, [i])
+    const at = low(welded[i], welded[i + 1], welded[i + 2])
+    next[i / 3] = head[at]
+    head[at] = i / 3
   }
   const pieces: Uint32Array[] = []
   for (let m = 0; m < meshletCount; m++) {
-    const [v0, t0, , n] = meshlets.subarray(4 * m, 4 * m + 4)
+    const v0 = meshlets[4 * m],
+      t0 = meshlets[4 * m + 1],
+      n = meshlets[4 * m + 3]
     const piece = new Uint32Array(3 * n)
     for (let t = 0; t < n; t++) {
-      const at = (k: number) => vertices[v0 + corners[t0 + 3 * t + k]]
-      const i = from.get(key(at(0), at(1), at(2)))!.pop()!
-      piece.set(index.subarray(i, i + 3), 3 * t)
+      const a = vertices[v0 + corners[t0 + 3 * t]],
+        b = vertices[v0 + corners[t0 + 3 * t + 1]],
+        c = vertices[v0 + corners[t0 + 3 * t + 2]]
+      const at = low(a, b, c)
+      for (let last = -1, k = head[at]; ; last = k, k = next[k]) {
+        const [x, y, z] = [welded[3 * k], welded[3 * k + 1], welded[3 * k + 2]]
+        if (!(
+          (x === a && y === b && z === c) ||
+          (x === b && y === c && z === a) ||
+          (x === c && y === a && z === b)
+        ))
+          continue
+        if (last < 0) head[at] = next[k]
+        else next[last] = next[k]
+        for (let j = 0; j < 3; j++) piece[3 * t + j] = index[3 * k + j]
+        break
+      }
     }
     pieces.push(piece)
   }

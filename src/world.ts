@@ -40,7 +40,7 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import { ready as clustersReady } from './renderer/clusters'
+import { cutters } from './renderer/refine'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -161,9 +161,14 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   if (!probe?.apart) {
-    const fine = new URLSearchParams(location.search).get('core') === 'new'
-    if (fine) await clustersReady
-    joinParts(renderer, scene, fine)
+    // The new core: "new" cuts shapes while people walk, "ready" before the first view.
+    const core = new URLSearchParams(location.search).get('core')
+    const joined = joinParts(renderer, scene, !!core)
+    if (core) {
+      const { cut, end } = cutters()
+      const refined = joined.refine(cut, core === 'ready').finally(end)
+      if (core === 'ready') await refined
+    }
   }
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
