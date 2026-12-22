@@ -6643,6 +6643,32 @@
      "Blinds and plinth show moving stripes, and the brick front of the pavilion at the left reads as a flat print. The tall mast and the tiled stall roof before the Louvre are missing."
     ],
     "holds": "The iron gateways, flags, platform and chairs fill the left third, and the relief is packed as in the plate. The new version was closer in 10 of 13 pictures."
+   },
+   {
+    "release": "esplanade 3eb74533",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Relief of circles is smooth flat discs with soft even edges and one tone: no crisp cut edge, grain or wear",
+     "Medallions on the columns are identical moulded rings; the door surround and sill are over-smooth and the notice is blank",
+     "Left roof faces burn out to white with heavy black ribs, where the plate is a quiet grey; the fitting at the apex reads as a loose plank",
+     "Awning glass is too strong and opaque an amber; the plate shows pale transparent brown glass with fine hexagonal wire",
+     "Brickwork of the pavilion at the left looks printed and too yellow; flags are stiff sheets",
+     "Louvre terrace is dead dark grey, and the tall mast and small tiled kiosk in front of it are missing",
+     "Shade on the ground is one flat grey patch",
+     "See-through slit beside the door panel shows sky from a few steps to the side"
+    ],
+    "holds": "Round blue columns with tall touching medallions and pale bases, beaded capitals, jointed platform and flags that stay on their poles."
    }
   ],
   "pictures": [

@@ -1239,6 +1239,19 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 5. The left lower panels of the roof go slate-dark, and the fittings at its peak are missing.
 6. Blinds and plinth show moving stripes, and the brick front of the pavilion at the left reads as a flat print. The tall mast and the tiled stall roof before the Louvre are missing.
 
+**esplanade 3eb74533, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Relief of circles is smooth flat discs with soft even edges and one tone: no crisp cut edge, grain or wear
+2. Medallions on the columns are identical moulded rings; the door surround and sill are over-smooth and the notice is blank
+3. Left roof faces burn out to white with heavy black ribs, where the plate is a quiet grey; the fitting at the apex reads as a loose plank
+4. Awning glass is too strong and opaque an amber; the plate shows pale transparent brown glass with fine hexagonal wire
+5. Brickwork of the pavilion at the left looks printed and too yellow; flags are stiff sheets
+6. Louvre terrace is dead dark grey, and the tall mast and small tiled kiosk in front of it are missing
+7. Shade on the ground is one flat grey patch
+8. See-through slit beside the door panel shows sky from a few steps to the side
+
 **Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A45494
