@@ -257,6 +257,7 @@ ISLANDS = [Polygon(p).buffer(-2, join_style='mitre').buffer(2) for p in [
 # Streets of today that crossed none of this in 1925.
 CLEARED = unary_union([
     SQUARE, box(300, -205, 480, -84), Polygon([(470, -110), (640, -60), (640, -15), (470, -75)]),
+    Polygon([(684, -334), (675, -325), (636, -213), (604, -140), (584, -84), (602, -84), (624, -140), (656, -213), (700, -334)]),
     # The roads by the water, and their ramps, came with the motor car. Between
     # the two bridges in the west this was the fair, up to its fence.
     slant(-845, -600, -112, -48), slant(-705, -285, -122, -48), slant(-845, -250, 48, 110), slant(100, 395, 48, 80),

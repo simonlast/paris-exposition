@@ -20,3 +20,8 @@ test('the refuges and the gate of the Place de la Concorde have raised kerbs', (
       assert.ok(stone > 0.5 && stone < 1.3, `a stone of ${stone} m`)
     }
 })
+
+test('every kerb sweeps into sound geometry', async () => {
+  const { borderGeometry } = await import('../src/ground/border.ts')
+  assert.ok(borderGeometry().getAttribute('position').array.every(Number.isFinite))
+})
