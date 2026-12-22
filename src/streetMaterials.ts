@@ -577,6 +577,25 @@ export async function streetMaterials(
           )
     }
   }
+  const unit = 'vec2(position.x+.5,.5-position.y)'
+  const cast = carved(fold, castNormals, castTone, unit)
+  const [left, foot] = archChart
+  const arch = carved(
+    fold,
+    archNormals,
+    archTone,
+    `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
+    true,
+  )
+  const plain = relief.clone()
+  plain.onBeforeCompile = (s, r) => {
+    stoneFinish(s, r)
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
+  }
+  const pier = carved(plain, pierNormals, pierTone, unit)
   // What a polished piece mirrors: the pane and the street behind the visitor,
   // plaster on the other sides, planks, and the grey cloth it stands on. The
   // shop is a box in the frame of the case, the same for every shop.
@@ -654,25 +673,6 @@ export async function streetMaterials(
         )
     }
   }
-  const unit = 'vec2(position.x+.5,.5-position.y)'
-  const cast = carved(fold, castNormals, castTone, unit)
-  const [left, foot] = archChart
-  const arch = carved(
-    fold,
-    archNormals,
-    archTone,
-    `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
-    true,
-  )
-  const plain = relief.clone()
-  plain.onBeforeCompile = (s, r) => {
-    stoneFinish(s, r)
-    s.vertexShader = s.vertexShader.replace(
-      '#include <color_vertex>',
-      'vColor=vec4(instanceColor*color.x,1.);',
-    )
-  }
-  const pier = carved(plain, pierNormals, pierTone, unit)
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
     roughness: 0.35,

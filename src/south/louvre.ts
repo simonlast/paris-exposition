@@ -7,7 +7,7 @@ import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
 import { heap } from '../flowerBeds.ts'
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   blooms,
@@ -861,7 +861,8 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre.
+// Closed lawn outline in metres east and south of the centre. A strip of gravel
+// more than a metre wide runs between them and the kerb (A45551).
 const lawns: [number, number][][] = [
   [
     [14.9, 4],
@@ -872,15 +873,15 @@ const lawns: [number, number][][] = [
     [17.7, -9],
     [19.4, -8.3],
     [19.9, -5],
-    [19.2, -1],
-    [17.6, 2.2],
+    [18.3, -1.7],
+    [16.2, 1.5],
   ],
   [
     [9.8, 8.4],
     [12.2, 7.2],
-    [14.4, 7.9],
-    [15.1, 9.6],
-    [14.6, 12],
+    [14.2, 7.9],
+    [14.1, 9.6],
+    [14.3, 12],
     [12.6, 13.2],
     [10.4, 11.9],
   ],
@@ -902,16 +903,17 @@ function turf(line: [number, number][]) {
     (u, v) => {
       const p = curve.getPoint(u % 1)
       const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.075 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
+      return [cx + (p.x - cx) * r, 0.045 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
     },
     (x, _, z) =>
-      mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
+      mix(0x4f4a34, 0x615a42, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
   )
 }
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    turfed(
+    grassPlot(
+      'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
@@ -949,9 +951,9 @@ function garden() {
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
-    [18.4, 3.0, -60],
-    [18.85, 2.1, 100],
-    [18.1, 2.6, -120],
+    [15.5, 4.9, -60],
+    [15.95, 4.4, 100],
+    [15.05, 5.4, -120],
     [12.2, 6.3, 200],
     [11.6, 6.0, 170],
     [18.5, -3.0, 95],

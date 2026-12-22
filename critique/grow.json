@@ -27,13 +27,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-94",
-   "score": 90,
-   "guess": "x -114, z -146, yaw 155, looking south-south-east. Rough: the right end is nearer, trees stand to the right; the north side is inferred from the shaded front in A45540S",
-   "why": "First view of the Soviet pavilion: the whole long front and the stair",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "pc-esplanade-night-2",
    "score": 90,
    "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
@@ -83,13 +76,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "CNAM-II-74",
-   "score": 85,
-   "guess": "x -36, z 204, looking north-north-west (yaw -27). Rough: near shop at left, second shop with the Danish flag at right; could be the opposite direction",
-   "why": "The Copenhagen shops. No located photograph of them yet",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47087S",
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
@@ -102,13 +88,6 @@
    "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
    "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A45571X",
-   "score": 84,
-   "guess": "x 53, z 168, looking north-west (yaw -50). Fair: Primavera and Gant show through the posts",
-   "why": "Place Clichy gallery from under cover, with terrace, chairs and flowers",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "CNAM-II-26",
@@ -129,13 +108,6 @@
    "score": 82,
    "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
    "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "pc-esplanade-gate",
-   "score": 82,
-   "guess": "x 36, z -262, yaw -158, looking south-south-west from the foot of the Petit Palais steps. Fair: Petit Palais statue on the left, Italy and the tower in the middle, the Grand Palais on the right",
-   "why": "Eye-level view of the whole gate from outside, with the lawn, cedar and road. The located one is from above",
    "owner": "Italy and the outer pavilions"
   },
   {
@@ -269,13 +241,6 @@
    "score": 72,
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45540S",
-   "score": 71,
-   "guess": "x -107, z -137, yaw 172, looking south. Rough: close to the stair at the west end of the front, which is in shade",
-   "why": "The Soviet stair in colour: red and grey walls, glass and crossed roof boards",
    "owner": "Italy and the outer pavilions"
   },
   {
@@ -1016,10 +981,6 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
-  },
-  {
-   "id": "RP-F-2012-96-158",
-   "why": "near-copy of CNAM-II-94"
   },
   {
    "id": "A47916S",
