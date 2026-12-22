@@ -39,7 +39,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
-- A second mast is missing beside the Swedish pool (A45526).
+- The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
 - The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.

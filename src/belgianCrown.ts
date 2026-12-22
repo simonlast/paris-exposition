@@ -135,7 +135,10 @@ const wreath = () => {
     const row = (b / (2 * Math.PI)) * 5,
       p = (((climb * 15 + (Math.floor(row) % 2) / 2) % 1) + 1) % 1
     const across = Math.abs((row % 1) - 0.5) * 2
-    const leaf = Math.max(0, 1 - across / (0.12 + 0.95 * Math.sin(Math.PI * Math.min(1, (1 - p) ** 0.8))))
+    const leaf = Math.max(
+      0,
+      1 - across / (0.12 + 0.95 * Math.sin(Math.PI * Math.min(1, (1 - p) ** 0.8))),
+    )
     const r = 0.058 + 0.026 * Math.sqrt(leaf) * (1 - 0.5 * p) + 0.004 * Math.max(0, 1 - across * 6)
     const out = ring + r * Math.cos(b)
     at.setXYZ(i, out * Math.cos(a), out * Math.sin(a) + 0.29, r * Math.sin(b))
@@ -270,7 +273,7 @@ export function belgianCrown() {
   // Solid hall below the openings, then a core set back behind them.
   // Its front leaves room for the porch of belgium.ts.
   block(-half, half, 0, 9.6, front - 3.6, back, face)
-  // A dark lobby lies behind the porch. Its inner doors are inferred.
+  // A47136S shows only darkness behind the porch, so nothing stands in it.
   block(-half, half, 7.3, 9.6, front - 1.23, front - 3.6, face)
   for (const s of both)
     block(
@@ -283,11 +286,6 @@ export function belgianCrown() {
       face,
     )
   block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
-  for (const x of [-3.1, 0, 3.1])
-    for (const s of both) {
-      block(x + s * 0.44 - 0.36, x + s * 0.44 + 0.36, 0.95, 3.5, front - 3.44, front - 3.52, 0x2a2119)
-      backedPane(x + s * 0.44, 1.9, front - 3.43, 0.46, 1.3, 0.03, 0x100f0d)
-    }
   block(-half, half, 8.68, 9.6, front, front - 1.23, face)
   for (const s of both)
     block(Math.min(s * 4.8, s * half), Math.max(s * 4.8, s * half), 0, 8.68, front, front - 1.23, face)
