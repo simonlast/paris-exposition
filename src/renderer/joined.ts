@@ -701,7 +701,14 @@ function join(members: Part[], fine: boolean) {
   let vertices = 0,
     corners = 0
   const makers = new Map(members.flatMap((m) => m.shapes.map((g) => [g, m] as const)))
-  for (const g of makers.keys()) {
+  // Those that will be cut in pieces come last, so that the room they take can go.
+  const cuttable = (g: T.BufferGeometry) => {
+    const { count } = g.index ?? g.attributes.position
+    return Math.min(count, g.drawRange.count) >= 3 * smallest && !makers.get(g)!.refills
+  }
+  const order = [...makers.keys()]
+  if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
+  for (const g of order) {
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
@@ -1451,7 +1458,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       },
       // Draw it from the next frame on.
       show() {
-        finish()
+        // Shapes that are cut before the first view may not be needed whole.
+        if (!fine || root !== scene) finish()
         for (const group of added) {
           shown.add(group)
           scene.add(group.mesh)
@@ -1923,6 +1931,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
       const alike = new Map<Group['shapes'], Group[]>()
       for (const group of groups) alike.set(group.shapes, [...(alike.get(group.shapes) ?? []), group])
+      const last: (() => void)[] = []
       await Promise.all(
         [...alike].map(async ([, some]) => {
           const found = new Map<Place, Clusters>()
@@ -1935,14 +1944,33 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
             const set = lay(sheet, found)
             const then = () => some.forEach((group) => exchange(group, set))
             if (together) {
-              start.finish()
               set.send(Infinity)
-              then()
-            } else coming.push({ send: set.send, then })
+              last.push(then)
+              // Nothing was sent yet, so what is drawn in pieces need not be.
+              const { geometry } = some[0].mesh
+              let [vertices, corners] = [0, 0]
+              for (const [, place] of some[0].shapes)
+                if (!found.has(place)) {
+                  vertices = Math.max(vertices, place.base + place.vertices)
+                  corners = Math.max(corners, place.start + place.count)
+                }
+              const index = geometry.index!.array as Uint32Array
+              geometry.setIndex(new T.BufferAttribute(index.slice(0, Math.max(3, corners)), 1))
+              const line = 4 * across
+              sheet.data = sheet.data.slice(
+                0,
+                line * Math.max(1, Math.ceil((vertices * sheet.layout.texels) / across)),
+              )
+              return
+            }
+            coming.push({ send: set.send, then })
           }
+          if (together) return
           sheet.data = new Uint32Array(0)
         }),
       )
+      if (together) start.finish()
+      for (const then of last) then()
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },

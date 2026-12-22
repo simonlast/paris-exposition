@@ -189,7 +189,9 @@ export async function world(
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
-      const { cut, end } = cutters(core === 'ready')
+      const { cut, end } = probe?.cut
+        ? { cut: probe.cut, end() {} }
+        : cutters(core === 'ready')
       refined = joined.refine(cut, core === 'ready').finally(end)
       if (core === 'ready') await refined
     }

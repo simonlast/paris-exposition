@@ -12,6 +12,8 @@ export interface RenderProbe {
   loose?: boolean
   // How far off a piece may be, in pixels.
   error?: number
+  // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
+  cut?: import('./refine.ts').Cutter
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }

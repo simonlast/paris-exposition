@@ -276,7 +276,7 @@ function areaOf(index: Uint32Array, t: number, p: Float32Array) {
 // and Ryu, "Stochastic Simplification of Aggregate Detail", SIGGRAPH 2007.
 //
 // A part this many times longer than an error that shows may be left out.
-const apart = 4
+const apart = 8
 type Bit = { from: number[]; lo: number[]; hi: number[]; area: number; stays: boolean }
 // The parts of a shape that do not touch, and which one a corner belongs to.
 function bitsOf(index: Uint32Array, held: Uint8Array, { place, position: p }: Vertices) {
@@ -319,32 +319,91 @@ function bitsOf(index: Uint32Array, held: Uint8Array, { place, position: p }: Ve
   }
   return { bits, of: (v: number) => bits.get(find(place[v]))! }
 }
+type Bits = ReturnType<typeof bitsOf>
+type Simpler = { index: Uint32Array; error: number; of?: Bits }
+// Parts of so many triangles can hardly be simplified.
+const few = 8
+// The parts of a few triangles, and the others.
+function parted(all: Bits, index: Uint32Array, which = ({ from }: Bit) => from.length <= few) {
+  return [true, false].map((small) => {
+    const bits = new Map<number, Bit>(),
+      out: number[] = []
+    for (const [at, bit] of all.bits) {
+      if (which(bit) !== small) continue
+      const from = bit.from.map((t) => {
+        out.push(index[t], index[t + 1], index[t + 2])
+        return out.length - 3
+      })
+      bits.set(at, { ...bit, from })
+    }
+    // A part is found by its corners, so the copy must answer as the first does.
+    const copy = new Map([...bits].map(([at, bit]) => [all.bits.get(at)!, bit]))
+    return { index: new Uint32Array(out), bits: { bits, of: (v: number) => copy.get(all.of(v))! } }
+  })
+}
+function areas({ of }: Bits, index: Uint32Array, p: Float32Array) {
+  const found = new Map<Bit, number>()
+  for (let t = 0; t < index.length; t += 3) {
+    const bit = of(index[t])
+    found.set(bit, (found.get(bit) ?? 0) + areaOf(index, t, p))
+  }
+  return found
+}
+// A leaf of fewer corners is smaller, since they lie on its outline. It grows until
+// it covers as much as before.
+const swells = ({ stays, from, area }: Bit, now: number) =>
+  !stays && from.length <= 32 && now >= 0.3 * area && now < 0.98 * area
+function swell(all: Bits, index: Uint32Array, vertices: Vertices) {
+  const now = areas(all, index, vertices.position)
+  const made = new Map<number, number>()
+  const places = new Map<Bit, Map<number, number>>()
+  return index.map((v) => {
+    const bit = all.of(v)
+    const area = now.get(bit)!
+    if (!swells(bit, area)) return v
+    let to = made.get(v)
+    if (to === undefined) {
+      if (!places.has(bit)) places.set(bit, new Map())
+      const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
+      made.set(v, (to = vertices.add(v, middle, Math.sqrt(bit.area / area), places.get(bit)!)))
+    }
+    return to
+  })
+}
 // How much surface went with loose parts that lost most of theirs. Moving corners
 // makes a leaf vanish as soon as its width no longer shows. One leaf is not missed,
 // but a lawn or a hedge goes bald.
-function lost({ bits, of }: ReturnType<typeof bitsOf>, less: Uint32Array, p: Float32Array) {
-  const left = new Map<Bit, number>()
-  for (let t = 0; t < less.length; t += 3) {
-    const bit = of(less[t])
-    left.set(bit, (left.get(bit) ?? 0) + areaOf(less, t, p))
+function lost(all: Bits, less: Uint32Array, p: Float32Array, grow: boolean) {
+  const { bits } = all
+  const left = areas(all, less, p)
+  let sum = 0,
+    whole = 0,
+    thinner = 0
+  for (const bit of bits.values()) {
+    const now = left.get(bit) ?? 0
+    whole += bit.area
+    if (grow && swells(bit, now)) continue
+    if (now < 0.25 * bit.area || (now < 0.6 * bit.area && bit.from.length <= few)) sum += bit.area - now
+    // A stem that turns from a tube into a band is only a little narrower.
+    else if (now < 0.6 * bit.area) thinner = Math.max(thinner, (bit.area - now) / long(bit))
   }
+  // What is missing shows like one hole of that size.
+  return Math.max(thinner, whole && sum / whole > 0.02 ? Math.sqrt(sum) : 0)
+}
+const long = ({ lo, hi }: Bit) => Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
+// How wide the parts are, by their surface. A wrong tone on a stem shows only once
+// its width does, however long its triangles are.
+function width({ bits }: Bits) {
   let sum = 0,
     all = 0
   for (const bit of bits.values()) {
-    const now = left.get(bit) ?? 0
+    if (!bit.area) continue
     all += bit.area
-    if (now < 0.6 * bit.area) sum += bit.area - now
+    sum += bit.area ** 2 / long(bit)
   }
-  return { area: sum, share: all ? sum / all : 0 }
+  return all ? sum / all : 0
 }
-function thin(
-  index: Uint32Array,
-  goal: number,
-  { bits }: ReturnType<typeof bitsOf>,
-  vertices: Vertices,
-  worst: number,
-) {
-  const long = ({ lo, hi }: Bit) => Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
+function thin(index: Uint32Array, goal: number, { bits }: Bits, vertices: Vertices, worst: number) {
   // Parts of about one size stand in for each other, the smallest first.
   const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => long(a) - long(b))
   const out: number[] = []
@@ -356,6 +415,8 @@ function thin(
   for (let i = 0; i + 1 < loose.length && left > goal; i += 8) {
     const some = loose.slice(i, i + 8)
     const most = long(some[some.length - 1])
+    // Leaves should not wait for the stem they stand on. It can go in a later step.
+    if (left < 0.75 * index.length && most / apart > 1.5 * error) break
     some.sort((a, b) => a.from[0] - b.from[0])
     const all = some.reduce((sum, bit) => sum + bit.area, 0)
     const stay = some.filter((_, k) => (k + i / 8) % 2)
@@ -450,41 +511,107 @@ export function clusters(
         at += index.length
       }
       const goal = 3 * Math.floor(whole.length / 6)
-      const moved = MeshoptSimplifier.simplifyWithAttributes(
-        whole,
-        position.subarray(0, 3 * sofar),
-        3,
-        extra.subarray(0, weights.length * sofar),
-        weights.length,
-        weights.map((w, i) => w + shades[i] * side(whole, position)),
-        held,
-        goal,
-        1e9,
-        // A wrong tone is no worse than a hole of the same size. Small loose parts
-        // may vanish, but not one that closes a neighbour's rim.
-        [
-          'Sparse',
-          'ErrorAbsolute',
-          'ErrorClamped',
-          'Permissive',
-          ...(mayThin || whole.some((v) => held[v]) ? [] : ['Prune' as const]),
-        ],
-      )
-      let [less, error]: [Uint32Array, number] = [new Uint32Array(moved[0]), moved[1]]
-      const enough = (n: number) => n > 0 && n <= 0.85 * whole.length
-      if (!enough(less.length) || error > 0) {
-        const bits = bitsOf(whole, shared, vertices)
-        const gone = lost(bits, less, position)
-        // What is missing shows like one hole of that size.
-        if (gone.share > 0.02) error = Math.max(error, Math.sqrt(gone.area))
-        const other =
-          mayThin && thin(whole, goal, bits, vertices, enough(less.length) ? error : Infinity)
-        if (other && enough(other.index.length)) ({ index: less, error } = other)
-        ;({ position, extra, place } = vertices)
+      const bits = bitsOf(whole, shared, vertices)
+      const simplify = (some: Uint32Array, bits: Bits, goal: number): Simpler => {
+        const across = Math.min(side(some, position), width(bits))
+        // Only its own vertices, since all that is handed over gets copied.
+        const own = new Map<number, number>()
+        const index = some.map((v) => {
+          if (!own.has(v)) own.set(v, own.size)
+          return own.get(v)!
+        })
+        const from = [...own.keys()]
+        const size = weights.length
+        const places = new Float32Array(3 * from.length),
+          others = new Float32Array(size * from.length)
+        from.forEach((v, i) => {
+          for (let k = 0; k < 3; k++) places[3 * i + k] = position[3 * v + k]
+          for (let k = 0; k < size; k++) others[size * i + k] = extra[size * v + k]
+        })
+        const moved = MeshoptSimplifier.simplifyWithAttributes(
+          index,
+          places,
+          3,
+          others,
+          size,
+          weights.map((w, i) => w + shades[i] * across),
+          Uint8Array.from(from, (v) => held[v]),
+          goal,
+          1e9,
+          // A wrong tone is no worse than a hole of the same size. Small loose parts
+          // may vanish, but not one that closes a neighbour's rim.
+          [
+            'ErrorAbsolute',
+            'ErrorClamped',
+            'Permissive',
+            ...(mayThin || whole.some((v) => held[v]) ? [] : ['Prune' as const]),
+          ],
+        )
+        const less = Uint32Array.from(moved[0], (i) => from[i])
+        return { index: less, error: Math.max(moved[1], lost(bits, less, position, mayThin)), of: bits }
       }
-      const parted = enough(less.length) ? split(less, position, place) : []
+      const enough = ({ index }: Simpler) => index.length > 0 && index.length <= 0.85 * whole.length
+      let best = simplify(whole, bits, goal)
+      if (mayThin && (!enough(best) || best.error > 0)) {
+        const limit = () => (enough(best) ? best.error : Infinity)
+        const other = thin(whole, goal, bits, vertices, limit())
+        if (other && enough(other)) best = other
+        // Leaves of a few triangles can only thin out, while what they stand on can
+        // only be simplified. Each by itself does better than either for both.
+        const [small, rest] = parted(bits, whole)
+        if (small.index.length > 0.15 * whole.length && rest.index.length > 0.15 * whole.length) {
+          const half = (n: number) => 3 * Math.floor(n / 6)
+          const a = simplify(rest.index, rest.bits, half(rest.index.length))
+          const b =
+            a.error < limit() &&
+            thin(small.index, half(small.index.length), small.bits, vertices, limit())
+          if (b) {
+            const index = new Uint32Array(a.index.length + b.index.length)
+            index.set(swell(rest.bits, a.index, vertices))
+            index.set(b.index, a.index.length)
+            const both = { index, error: Math.max(a.error, b.error) }
+            if (enough(both)) best = both
+          }
+        }
+      }
+      if (mayThin && (!enough(best) || best.error > 0)) {
+        // Told to halve many leaves at once, the simplifier folds some away and leaves
+        // the others as they are. So each is halved by itself.
+        const limit = enough(best) ? best.error : Infinity
+        const [bent, rest] = parted(
+          bits,
+          whole,
+          (bit) => !bit.stays && bit.from.length > 2 && bit.from.length <= 32,
+        )
+        if (bent.index.length > 0.4 * whole.length) {
+          const out: number[] = []
+          let error = 0
+          for (const [at, bit] of bent.bits.bits) {
+            const from = bit.from.map((_, i) => 3 * i)
+            const alone: Bits = { bits: new Map([[at, { ...bit, from }]]), of: () => undefined! }
+            const one = { ...bit, from }
+            alone.bits.set(at, one)
+            alone.of = () => one
+            const own = new Uint32Array(bit.from.flatMap((t) => [...bent.index.subarray(t, t + 3)]))
+            const less = simplify(own, alone, 3 * Math.ceil(own.length / 6))
+            error = Math.max(error, less.error)
+            if (error >= limit) break
+            for (const v of less.index.length ? swell(alone, less.index, vertices) : own) out.push(v)
+          }
+          if (error < limit) {
+            const index = new Uint32Array(out.length + rest.index.length)
+            index.set(out)
+            index.set(rest.index, out.length)
+            if (enough({ index, error })) best = { index, error }
+          }
+        }
+      }
+      if (mayThin && best.of && enough(best)) best.index = swell(best.of, best.index, vertices)
+      ;({ position, extra, place } = vertices)
+      const { index: less, error } = best
+      const found = enough(best) ? split(less, position, place) : []
       // Never more pieces than before, so a list for the finest is always long enough.
-      if (!parted.length || parted.length > parts.length) {
+      if (!found.length || found.length > parts.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
         continue
@@ -497,7 +624,7 @@ export function clusters(
         from: parts,
       })
       for (const part of parts) part.replaced = true
-      for (const index of parted)
+      for (const index of found)
         above.push({ index, ball: ballOf(index, position), step: made - 1, replaced: false })
     }
     if (kept.length === level.length || !above.length) break

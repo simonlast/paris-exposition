@@ -1567,6 +1567,7 @@ function beddingMaterial(clock: { value: number }) {
           float vigour=fract(dot(instanceMatrix[3].xz,vec2(3.71,7.13)));
           vTone*=vec3(.86+.3*vigour,.9+.2*vigour,.92+.12*vigour);
         }
+        vec3 root=6.5534*seat.xyz;
         if(dim.y>0.) {
           // Every leaf has a rank. Those above the share that belongs to this
           // distance have closed, and the others have grown to cover for them.
@@ -1574,11 +1575,10 @@ function beddingMaterial(clock: { value: number }) {
           float away=lens*distance(cameraPosition,instanceMatrix[3].xyz);
           float left=pow(127.5*dim.y/clamp(away,.1,${remote}.),3.984*dim.z);
           float size=pow(min(1.,left),-.46)*(1.-smoothstep(.85*left,left,seat.w));
-          vec3 root=6.5534*seat.xyz;
           if(seat.w>=0.) transformed=root+(transformed-root)*size;
-          // Leaves within arm's reach have a mesh of their own.
-          if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         }
+        // Leaves within arm's reach have a mesh of their own.
+        if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
           float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
@@ -1933,6 +1933,38 @@ class Close {
   }
 }
 
+// Plants of one plot for the new core (renderer/clusters.ts), which takes the finest
+// ones and finds by itself how much of each shows. Nothing changes from frame to frame.
+const byPieces = () =>
+  typeof location !== 'undefined' && new URLSearchParams(location.search).has('core')
+const always = (kind: Species, level: Level, plot: Plot, own: number[], mesh: T.InstancedMesh, scene: T.Scene) => {
+  const { matrices, colours, shades } = plot
+  const full = terms(kind, level)[3]
+  const dim = new Uint8Array(4 * own.length)
+  mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * own.length), 3)
+  own.forEach((k, i) => {
+    mesh.instanceMatrix.array.set(matrices.subarray(16 * k, 16 * k + 16), 16 * i)
+    mesh.instanceColor!.array.set(colours.subarray(3 * k, 3 * k + 3), 3 * i)
+    // No leaf closes with distance.
+    dim.set([shades[k], 0, 0, full], 4 * i)
+  })
+  mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
+  scene.add(mesh)
+  return {
+    show() {},
+    hide() {},
+    within(out: Plant[], eye: T.Vector3) {
+      if (!full) return
+      const shape = mesh.geometry
+      for (const at of own) {
+        const o = 16 * at
+        const away = Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z)
+        if (away < level.until) out.push({ shape, matrix: matrices, at, shade: shades[at] / 255, needled: full < 255 })
+      }
+    },
+  }
+}
+
 // Draw everything sown so far. Returns the per-frame choice of detail.
 export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
@@ -1955,7 +1987,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const asked = V(Infinity, 0, 0)
   const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
   let ready = 0
-  const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
+  const pieces = byPieces()
+  const drawn: { near: { show(eye: T.Vector3, zoom: number): void; hide(): void; within(out: Plant[], eye: T.Vector3): void }[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
@@ -2032,7 +2065,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     }
     const forms = mixed.has(kind) ? species[kind].forms : 1
     const nearby = steps.slice(0, -2)
-    const near = Array.from({ length: forms }, (_, f) => {
+    const near = Array.from({ length: Math.min(forms, plants.length) }, (_, f) => {
       const own = plants.map((_, i) => i).filter((i) => i % forms === f)
       const build = (level: Level) => {
         const mesh = field(kind, forms > 1 ? f : form, level, own.length)
@@ -2047,7 +2080,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         scene.add(mesh)
         return mesh
       }
-      const late = finePlantsLater && !!nearby[0].fine && own.length > 0
+      if (pieces) return always(kind, nearby[0], plot, own, field(kind, forms > 1 ? f : form, nearby[0], own.length), scene)
+      const late = finePlantsLater && !!nearby[0].fine
       const levels = nearby.map((level, i) => (late && !i ? undefined : build(level)))
       const bed = new Close(
         levels,
@@ -2057,7 +2091,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       )
       if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
       return bed
-    }).filter(({ own }) => own.length)
+    })
     drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
   }
   // By these distances the shader has let down the blades a level lacks.
@@ -2111,14 +2145,14 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
         mesh.visible = distance < end
-        if (!nearby && distance < remote === !i) mesh.layers.enable(closeCity)
+        if (!pieces && !nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
     }
     if (eye.distanceToSquared(asked) > 0.01) {
       asked.copy(eye)
       const plants: Plant[] = []
-      for (const { near } of drawn) for (const close of near) close.within(plants)
+      for (const { near } of drawn) for (const close of near) close.within(plants, eye)
       within.sort(eye, plants)
     }
   }
