@@ -94,7 +94,7 @@ export function contactPass() {
       vertexShader: `varying vec2 st;uniform highp sampler2D opened;
   uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
   flat out float iris,glare;
-${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=walk>0.?unveiled():0.;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unveiled():0.;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
    // Average the block of four by four in which every turn of the samples occurs
@@ -211,6 +211,7 @@ ${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=
         frame: uniforms.frame,
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
+        gain: uniforms.gain,
         zBuffer: uniforms.zBuffer,
         ray: uniforms.ray,
         sun: uniforms.sun,
@@ -220,7 +221,7 @@ ${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened;uniform float lapse;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened;uniform float lapse,gain;
    uniform sampler2D zBuffer;uniform vec4 sun,ray;
    ${unveiled}
    void main(){
@@ -228,7 +229,7 @@ ${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=
     vec2 sum=vec2(0.);
     for(int i=0;i<48;i++){
      vec2 u=(vec2(i%8,i/8)+.5)/vec2(8.,6.);
-     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
+     float l=gain*dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
      vec2 q=(u-vec2(.5,.45))/vec2(.42,.38);
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
@@ -350,7 +351,7 @@ ${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=
     clear = 1,
     seconds = 0,
   ) => {
-    if (sun) {
+    if (sun && walk) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
       uniforms.sun.value.set(d.x, d.y, d.z, clear)
     } else uniforms.sun.value.set(0, 0, 1, 0)
@@ -382,11 +383,12 @@ ${unveiled}  void main(){ iris=walk>0.?texelFetch(opened,ivec2(0),0).x:1.;glare=
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
     }
-    if (walk) {
-      // A still picture and a jump to another place start with settled eyes.
+    {
+      // A photograph, a still picture and a jump to another place start with settled
+      // eyes.
       const lapse = seconds - clock
       const jumped = stood.distanceTo(camera.position) > 6 + 0.2 * camera.position.y
-      uniforms.lapse.value = seconds === 0 || lapse < 0 || lapse > 1 || jumped ? -1 : lapse
+      uniforms.lapse.value = !walk || seconds === 0 || lapse < 0 || lapse > 1 || jumped ? -1 : lapse
       const [next, last] = eyes
       meter.material.uniforms.opened.value = last.texture
       renderer.setRenderTarget(next)

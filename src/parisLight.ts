@@ -10,7 +10,10 @@ const june18 = 169,
   october12 = 285
 export function parisLight(id: string) {
   const { sun, haze, strength, sky = 1.04, environment = 0.83 } = exposure(id)
-  return { sun, haze, strength, sky: sky * (1 + 0.48 * haze), environment }
+  // The plates show brilliant walls even under thin cloud. The strengths
+  // below were judged under a flatter sky light, and all rise together.
+  const lift = id === 'walk' ? 1 : 1.35
+  return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment }
 }
 
 // A clouded sky carries a larger share of the light.

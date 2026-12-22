@@ -40,6 +40,7 @@ const vec = (v: number[]) => `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
 export const bounceUniforms = `
 uniform highp sampler3D bounceColour, bounceAxis, skyAxis;
 uniform vec4 indirectScale;
+uniform vec3 bounceTint;
 `
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
 // sky in a. indirectScale.w turns the volume off for a comparison.
