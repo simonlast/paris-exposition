@@ -174,7 +174,7 @@ export type Ribbed = {
 }
 // Dark sheets with a rib at every joint, thin at the eaves.
 export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Ribbed) {
-  const dark = 0x66655f,
+  const dark = 0x7a7973,
     thick = 0.09
   const stops = [from, from - hip, to + hip, to, ...turns].sort((a, b) => b - a)
   const seams: number[] = [from]
