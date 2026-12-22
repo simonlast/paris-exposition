@@ -388,10 +388,10 @@ export function setts(x: number, z: number) {
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
-// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+// them (A45693S), from kerb to kerb. It runs past the edge of the chart. GLSL, signed metres.
 export const quaySettsGLSL = `
 float quaySetts(vec2 p){
-  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+  return max(abs(p.y+.1*p.x-90.75)/1.005-7.05,111.-p.x);
 }`
 
 // A tramway crosses the setts to the steps of Italy: two rails with the current
