@@ -1,21 +1,25 @@
 // Pavilion of the diamond trade, by Lambert, Saacké and Bailly: an eight-sided
-// glass dome cut like a stone, over a silvered frieze, gilt hoods and columns
-// hung with paste jewels. A47961S and A47963 show the door side and A47092S the
-// workshop windows. The frieze is the photographed one. Faces out
+// glass dome cut like a stone, over a silvered frieze, hoods of amber wire glass
+// and columns hung with paste jewels. A47961S and A47963 show the door side and
+// A47092S the workshop windows. The frieze is traced from the plates, and the
+// badges are drawn from A47963. The blinds and workshop are the photographed ones. Faces out
 // of sight repeat the seen ones, and the north door is a guess: the south one
 // is marked SORTIE.
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
 import { both, group, relief } from '../kit.ts'
 import { exitPlate, plaque } from '../signs/diamond.ts'
 import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { polished, tile, type Panel } from './galleryWall.ts'
+import { lift, lifted } from './lifts.ts'
+import { surface } from './cathedralGlass.ts'
+import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
 const white = 0xe9e6dc,
-  slate = 0x34373b,
-  brass = 0x9b8a68,
+  slate = 0x43464a,
+  brass = 0x978b78,
   wall = dome.wall,
   y0 = dome.step,
   sill = 1.05,
@@ -43,137 +47,91 @@ export function facet(points: V3[], paint: number | ((x: number, y: number, z: n
   return painted(g, paint)
 }
 
-// Hood of gilt wire glass over each face: a ridge standing out from the wall
-// and two leaves running down to the columns.
+// Hood over each face: a ridge standing out from the wall and two leaves of
+// amber glass running down to the columns.
 const ridge: V3 = [0, 4.98, wall + 0.03],
   nose: V3 = [0, 5.02, 4.2]
-function hood() {
+const foot = (i: number): V3 => [i * 1.27, 2.62, wall + 0.1]
+function hoodGlass() {
   const parts: T.BufferGeometry[] = []
-  const amber = (x: number, y: number) => mix(0xa87c34, 0xd8b066, cloud(x * 5 + 3, y * 5))
   for (const i of both) {
-    const low: V3 = [i * 1.27, 2.62, wall + 0.1]
     const out = new T.Vector3(...nose),
       top = new T.Vector3(...ridge),
-      end = new T.Vector3(...low)
-    const e1 = end.clone().sub(top).normalize(),
-      n = e1.clone().cross(out.clone().sub(top)).normalize(),
-      e2 = n.clone().cross(e1)
-    for (const face of both) {
-      const o = (p: T.Vector3) =>
-        p
-          .clone()
-          .addScaledVector(n, face * 0.004)
-          .toArray() as V3
-      // Split the leaf so that the mottle has somewhere to vary.
-      const cut = 12
-      for (let k = 0; k < cut; k++) {
-        const a = k / cut,
-          b = (k + 1) / cut
-        const p = [
-          top.clone().lerp(end, a),
-          top.clone().lerp(end, b),
-          out.clone().lerp(end, b),
-          out.clone().lerp(end, a),
-        ]
-        parts.push(facet((face > 0 ? p : p.reverse()).map(o), amber))
-      }
-    }
-    // Wire mesh of 155 mm hexagons, clipped to the leaf.
-    const flat = (p: T.Vector3) => {
+      end = new T.Vector3(...foot(i))
+    const long = end.clone().sub(top).normalize()
+    const n = long.clone().cross(out.clone().sub(top)).normalize(),
+      wide = n.clone().cross(long)
+    const g = new T.BufferGeometry().setFromPoints(i > 0 ? [top, end, out] : [top, out, end])
+    const uv = (i > 0 ? [top, end, out] : [top, out, end]).flatMap((p) => {
       const v = p.clone().sub(top)
-      return [v.dot(e1), v.dot(e2)]
-    }
-    const corners = [flat(top), flat(end), flat(out)]
-    const area = corners[1][0] * corners[2][1] - corners[1][1] * corners[2][0]
-    const clip = (a: number[], b: number[]) => {
-      let t0 = 0,
-        t1 = 1
-      for (let k = 0; k < 3; k++) {
-        const [p, q] = [corners[k], corners[(k + 1) % 3]]
-        const side = (v: number[]) =>
-          Math.sign(area) * ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]))
-        const s = side(a),
-          e = side(b)
-        if (s < 0 && e < 0) return
-        if (s < 0) t0 = Math.max(t0, s / (s - e))
-        else if (e < 0) t1 = Math.min(t1, s / (s - e))
-      }
-      if (t1 - t0 < 0.02) return
-      return [t0, t1].map((t) => {
-        const u = a[0] + (b[0] - a[0]) * t,
-          v = a[1] + (b[1] - a[1]) * t
-        return top.clone().addScaledVector(e1, u).addScaledVector(e2, v).toArray() as V3
-      })
-    }
-    const m = 0.155,
-      r = m / Math.sqrt(3)
-    for (let c = 0; c < 22; c++)
-      for (let w = -1; w < 7; w++) {
-        const u = c * 1.5 * r,
-          v = Math.sign(corners[2][1]) * (w + 0.5 * (c % 2)) * m
-        // Three edges a cell draw every wire once.
-        for (let k = 0; k < 3; k++) {
-          const a = (k * Math.PI) / 3,
-            b = a + Math.PI / 3
-          const s = clip(
-            [u + r * Math.cos(a), v + r * Math.sin(a)],
-            [u + r * Math.cos(b), v + r * Math.sin(b)],
-          )
-          if (s) parts.push(bar(s[0], s[1], 0.009, 0xe0d9c4, 0.016))
-        }
-      }
+      return [v.dot(long), v.dot(wide)]
+    })
+    g.computeVertexNormals()
+    painted(g, 0x8b7a4c).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    parts.push(g)
+  }
+  return clear(parts)
+}
+// Panes for the glass finish. fuse() drops the chart.
+function clear(parts: T.BufferGeometry[]) {
+  const g = mergeGeometries(parts)
+  g.name = surface
+  return g
+}
+function pane(w: number, h: number, x: number, y: number, z: number) {
+  const g = new T.PlaneGeometry(w, h).toNonIndexed().translate(x, y + h / 2, z)
+  painted(g, white)
+  const far = Array.from({ length: 2 * g.attributes.position.count }, (_, i) => (i % 2 ? -99 : 0))
+  g.setAttribute('uv', new T.Float32BufferAttribute(far, 2))
+  return g
+}
+function hoodFrame() {
+  const parts: T.BufferGeometry[] = []
+  for (const i of both) {
+    const low = foot(i)
     parts.push(bar(nose, low, 0.075, white, 0.05), bar(ridge, low, 0.05, shade(white, 0.85)))
-    const mid = 0.62
-    parts.push(
-      bar(
-        out.clone().lerp(end, mid).toArray() as V3,
-        top.clone().lerp(end, mid).toArray() as V3,
-        0.035,
-        white,
-      ),
-    )
+    const at = (p: V3, t: number) => p.map((v, k) => v + (low[k] - v) * t) as V3
+    // Four rods carry each leaf, the third a flat bar.
+    for (const [t, w] of [
+      [0.16, 0.014],
+      [0.33, 0.014],
+      [0.52, 0.035],
+      [0.71, 0.014],
+    ])
+      parts.push(bar(at(nose, t), at(ridge, t), w, white))
   }
   parts.push(bar(ridge, nose, 0.05, white))
   return fuse(...parts)
 }
 
-function cast() {
-  // The frieze keeps to the outside of the hood and to the head of the window.
-  const q = new T.Shape()
-  const outline: [number, number][] = [
-    [-1.39, 4.98],
-    [-1.39, 2.62],
-    [-1.27, 2.62],
-    [-0.71, lintel],
-    [0.71, lintel],
-    [1.27, 2.62],
-    [1.39, 2.62],
-    [1.39, 4.98],
-  ]
-  outline.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)))
-  const g = new T.ShapeGeometry(q)
-  const place = (
-    shape: T.BufferGeometry,
-    name: Panel,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    z: number,
-  ) => {
-    // A whole rectangle gives the corners of the panel in the sheet.
-    const from = tile(name, 0, 0, 1, 1).attributes.uv
-    const u = from.getX(0),
-      U = from.getX(1) - u,
-      v = from.getY(2),
-      V = from.getY(0) - v
-    const p = shape.attributes.position,
-      uv = shape.attributes.uv
-    for (let i = 0; i < p.count; i++)
-      uv.setXY(i, u + (U * (p.getX(i) - x)) / w, v + (V * (p.getY(i) - y)) / h)
-    return shape.translate(0, 0, z)
-  }
-  return polished([place(g.toNonIndexed(), 'silver', -1.39, 2.62, 2.78, 2.36, wall).scale(1.0095, 1, 1)])
+const outline: [number, number][] = [
+  [-1.412, 4.98],
+  [-1.412, 2.62],
+  [-1.27, 2.62],
+  [-0.71, lintel],
+  [0.71, lintel],
+  [1.27, 2.62],
+  [1.412, 2.62],
+  [1.412, 4.98],
+]
+const badgeEdge: [number, number][] = [
+  [0.09, 4.52],
+  [-0.09, 4.52],
+  [-0.18, 4.34],
+  [-0.18, 4.04],
+  [-0.09, 3.84],
+  [0.09, 3.84],
+  [0.18, 4.04],
+  [0.18, 4.34],
+]
+// Thickness of the badge, and a fillet round it.
+function badgeRim() {
+  return fuse(
+    ...badgeEdge.map(([x, y], i) => {
+      const [X, Y] = badgeEdge[(i + 1) % 8]
+      return bar([x, y, wall + 0.03], [X, Y, wall + 0.03], 0.018, 0x5a4522, 0.05)
+    }),
+  )
 }
 
 const dado = (x: number, w: number) => [
@@ -199,47 +157,32 @@ function windowFrame() {
     )
     parts.push(bar([i * 1.2, rail, z], [i * 0.74, lintel, z], 0.05, 0xb9b4a6))
   }
-  // Benches of the cutters, seen in September: vices, scales and small wheels.
-  for (let k = 0; k < 9; k++) {
-    const x = -1 + k * 0.25,
-      h = 0.05 + 0.05 * ((k * 7) % 3)
-    parts.push(
-      turned(
-        [
-          [0.05, sill + 0.05],
-          [0.05, sill + 0.05 + h],
-          [0.02, sill + 0.07 + h],
-          [0, sill + 0.07 + h],
-        ],
-        8,
-        k % 3 ? 0x5d5a52 : 0xc7b88c,
-      ).translate(x, 0, wall - 0.13),
-    )
-  }
   return fuse(...parts)
 }
-function windowGlass() {
-  const room = (x: number, y: number) => {
-    const t = (y - sill) / (lintel - sill)
-    // White nets hang at the sides, and the room is dim behind.
-    const net = Math.abs(x) > 0.72 ? 0.55 + 0.25 * Math.sin(x * 60) : 0
-    return y > rail
-      ? mix(0xbdbab0, 0xd6d2c6, cloud(x * 2, y * 2))
-      : mix(mix(0x2b2d2c, 0x77756c, t * 0.9 + 0.2 * cloud(x * 3, y * 3)), 0xbcb9ae, net)
+// The workshop and its lettering as A47092S shows them, or drawn blinds as in
+// A47963, behind clear glass.
+type Show = 'letters' | 'shown' | 'blind'
+function windowBack(show: Show) {
+  if (show === 'blind') {
+    const cloth = (x: number, y: number) =>
+      mix(0xcdcabe, 0xe0ddd1, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
+    return fuse(
+      sheet(8, 6, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.07], cloth),
+      upperBlind(),
+    )
   }
-  const parts = [
-    sheet(28, 10, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.05], room),
-    sheet(
-      8,
-      4,
-      (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.05],
-      room,
-    ),
-  ]
-  const g = fuse(...parts)
-  g.name = 'glazed diamond window'
-  return g
+  return upperBlind()
 }
+const upperBlind = () =>
+  sheet(
+    6,
+    2,
+    (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.07],
+    (x, y) => mix(0xc4c1b5, 0xd9d5c9, cloud(x * 2, y * 2)),
+  )
+const workshop = (show: 'letters' | 'shown') =>
+  lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
+const windowPane = () => clear([pane(2.26, rail - sill, 0, sill, wall - 0.035)])
 
 function doorFrame() {
   const parts: T.BufferGeometry[] = []
@@ -288,11 +231,12 @@ function doorFrame() {
   return fuse(...parts)
 }
 function doorGlass() {
-  const parts = [slab(0, y0, wall - 0.04, 1.08, 2.6, 0.05, (_x, y) => mix(0x1d1f20, 0x3d3f3e, y / 3))]
+  const parts = [slab(0, y0, wall - 0.5, 1.08, 2.6, 0.05, (_x, y) => mix(0x33332f, 0x4a4943, y / 3))]
   for (const i of both) {
+    parts.push(slab(i * 0.55, y0, wall - 0.25, 0.05, 2.6, 0.5, 0x3a3935))
     parts.push(
       slab(i * 0.93, sill, wall + 0.05, 0.46, 1.74, 0.02, (x, y) =>
-        mix(0x4f524f, 0xa9a89f, 0.35 * y - 0.3 + 0.3 * cloud(x * 5, y * 4)),
+        mix(0x8c8b82, 0xc3c0b5, 0.35 * y - 0.3 + 0.3 * cloud(x * 5, y * 4)),
       ),
     )
     parts.push(
@@ -312,9 +256,29 @@ function doorGlass() {
       ),
     )
   }
-  const g = fuse(...parts)
-  g.name = 'glazed diamond door'
-  return g
+  // Slatted chairs stacked in the passage, seen through the grille.
+  const wood = 0xcfc8b5
+  for (const [x, z, h] of [
+    [-0.24, wall - 0.3, 1.25],
+    [0.18, wall - 0.36, 1.05],
+  ]) {
+    for (const i of both)
+      parts.push(bar([x + i * 0.17, y0, z + 0.08], [x + i * 0.15, y0 + h, z - 0.06], 0.026, wood))
+    for (let y = y0 + 0.3; y < y0 + h; y += 0.13) parts.push(slab(x, y, z, 0.32, 0.035, 0.02, wood))
+  }
+  return fuse(...parts)
+}
+const doorPane = () =>
+  clear([
+    pane(1.0, 2.4, 0, 0.26, wall + 0.07),
+    ...both.map((i) => pane(0.44, 1.7, i * 0.93, sill + 0.03, wall + 0.13)),
+  ])
+// The south door was the way out.
+function notice() {
+  return fuse(
+    slab(0, 1.24, wall + 0.12, 0.42, 0.68, 0.012, 0xe6e1d3),
+    exitPlate().translate(1.43, 1.685, wall + 0.09),
+  )
 }
 
 // Column at each corner: a dark shaft between two strings of oval cartouches,
@@ -347,22 +311,37 @@ function column() {
       ),
     )
   }
-  const cartouche = () => {
-    const g = [painted(new T.SphereGeometry(1, 12, 6).scale(0.088, 0.106, 0.035), 0xd4d2c9)]
-    for (const r of [0.8, 0.45])
-      g.push(
-        painted(
-          new T.TorusGeometry(r, 0.12, 4, 14)
-            .scale(0.088, 0.106, 0.09)
-            .translate(0, 0, 0.024 + (1 - r) * 0.016),
-          white,
-        ),
-      )
-    return g
-  }
+  // A flat oval with a thread wound on it.
+  const [a, b] = [0.092, 0.104]
+  const cartouche = () => [
+    turned(
+      [
+        [1, 0],
+        [1, 0.6],
+        [0.93, 1],
+        [0.93, 1],
+        [0, 1],
+      ],
+      18,
+      0xc4c1b6,
+    )
+      .rotateX(Math.PI / 2)
+      .scale(a, b, 0.03),
+    sheet(
+      64,
+      2,
+      (u, v): V3 => {
+        const t = u * 6 * Math.PI + 1,
+          q = 0.16 + 0.74 * u + 0.17 * (v - 0.5)
+        return [q * a * Math.cos(t), q * b * Math.sin(t), v === 0.5 ? 0.043 : 0.03]
+      },
+      0xf1eee4,
+      true,
+    ),
+  ]
   for (const i of both)
     for (let k = 0; k < 12; k++)
-      for (const g of cartouche()) parts.push(g.translate(0, 0.33 + k * 0.221, 0.135).rotateY(i * 1.02))
+      for (const g of cartouche()) parts.push(g.translate(0, 0.33 + k * 0.221, 0.128).rotateY(i * 1.02))
   return fuse(...parts)
 }
 const stoneAt = 3.54
@@ -399,11 +378,11 @@ function jewel() {
           oval(i + 1, 0.165, 0.28, 0.2),
           oval(i, 0.165, 0.28, 0.2),
         ],
-        i % 2 ? 0x232d47 : 0x2c3856,
+        [0x171d2e, 0x262f47, 0x1c2338, 0x303b55][i % 4],
       ),
     )
   }
-  parts.push(facet(core, 0x1b2338))
+  parts.push(facet(core, 0x141927))
   const g = fuse(...parts)
   g.name = 'glazed jewel'
   return g
@@ -434,43 +413,37 @@ function cut(k: number) {
     foot: [at(0.5, 0), at(0.5, low, 0.05)],
   }
 }
-function domeGlass() {
+// Frosted panes, each a shade of its own, and hammered glass in the tables.
+const glassTone = [0xebece6, 0xe3e5e0, 0xf0f0ea, 0xe6e8e3, 0xedeee7, 0xdee1dd]
+function domeGlass(side: number) {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 3; k++) {
     const { outer, inner } = cut(k)
-    const tone = [0xd6d9d6, 0xc9cdcb, 0xdfe1dc, 0xcdd1cf]
-    for (let i = 0; i < 4; i++)
-      parts.push(facet([outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]], tone[i]))
-    // Hammered glass in the table.
-    const [a, b, c, d] = inner
-    parts.push(
-      sheet(
-        10,
-        6,
-        (u, v): V3 =>
-          [0, 1, 2].map(
-            (j) => (a[j] * (1 - u) + b[j] * u) * (1 - v) + (d[j] * (1 - u) + c[j] * u) * v,
-          ) as V3,
-        (x, y) => mix(0xaeb5b4, 0xd3d7d4, cloud(x * 17, y * 17)),
-      ),
-    )
-  }
-  const g = fuse(...parts)
-  g.name = 'glazed diamond dome'
-  return g
-}
-function domeRibs() {
-  const parts: T.BufferGeometry[] = []
-  for (let k = 0; k < 3; k++) {
-    const { outer, inner, foot } = cut(k)
-    const at = (i: number) => outer[i % 4]
-    parts.push(bar(at(1), at(2), 0.065, white), bar(at(2), at(3), 0.05, white))
     for (let i = 0; i < 4; i++)
       parts.push(
-        bar(inner[i], inner[(i + 1) % 4], 0.034, 0xc9c8c0, 0.05),
-        bar(at(i), inner[i], 0.034, white, 0.05),
+        facet(
+          [outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]],
+          glassTone[(i * 2 + k * 5 + side * 3) % 6],
+        ),
       )
-    if (!k) parts.push(bar(foot[0], foot[1], 0.03, white))
+    parts.push(facet(inner, [0xd3d7d3, 0xcbd0cd, 0xd9dcd7][(k + side) % 3]))
+  }
+  return fuse(...parts)
+}
+// White glazing bars with a dark line of putty and shade on either side.
+function domeRibs() {
+  const parts: T.BufferGeometry[] = []
+  const rib = (a: V3, b: V3, w: number, d: number) =>
+    parts.push(bar(a, b, w + 0.014, 0x7b7c75, 0.024), bar(a, b, w, 0xf0eee6, d))
+  for (let k = 0; k < 3; k++) {
+    const { outer, inner, foot } = cut(k)
+    rib(outer[1], outer[2], 0.05, 0.1)
+    rib(outer[2], outer[3], 0.034, 0.07)
+    for (let i = 0; i < 4; i++) {
+      rib(inner[i], inner[(i + 1) % 4], 0.022, 0.06)
+      rib(outer[i], inner[i], 0.022, 0.05)
+    }
+    if (!k) rib(foot[0], foot[1], 0.022, 0.05)
   }
   // Cornice under the glass.
   const s = Math.tan(eighth / 2)
@@ -520,7 +493,7 @@ function terrace() {
   )
 }
 // White posts and chains kept visitors off the workshop side.
-function post() {
+function post(chain: boolean) {
   const parts: T.BufferGeometry[] = [
     turned(
       [
@@ -539,7 +512,7 @@ function post() {
     ),
   ]
   let last: V3 | undefined
-  for (let i = 0; i <= 12; i++) {
+  for (let i = 0; chain && i <= 12; i++) {
     const t = i / 12,
       p: V3 = [t * 1.3, 0.97 - 0.17 * 4 * t * (1 - t), 0]
     if (last) parts.push(bar(last, p, 0.016, 0xc9c5b8))
@@ -555,32 +528,42 @@ export function diamantaires(_p: Place) {
   whole('crown', crown)
   for (let k = 0; k < 8; k++)
     group(0, 0, 0, k * 45, () => {
-      whole('glass', domeGlass)
+      whole('glass' + (k % 2), () => domeGlass(k % 2))
       whole('ribs', domeRibs)
-      whole('hood', hood)
-      whole('frieze', cast)
+      whole('hood', hoodFrame)
+      whole('hood-glass', hoodGlass)
+      whole('ground', () => ground(outline).translate(0, 0, wall))
+      whole('heap', () => heap().translate(0, 0, wall))
       const mark = k % 2 ? 'year' : 'monogram'
-      whole(mark, () => plaque(mark, wall + 0.027))
+      whole(mark, () => plaque(mark, wall + 0.034))
+      whole('badge-rim', badgeRim)
       if (k % 4 === 0) {
         whole('door', doorFrame)
         whole('door-glass', doorGlass)
+        whole('door-pane', doorPane)
+        if (!k) whole('notice', notice)
       } else {
+        // The workshop faced the avenue. Blinds are down on the west.
+        const show: Show = k < 4 ? 'blind' : k % 2 ? 'shown' : 'letters'
         whole('window', windowFrame)
-        whole('window-glass', windowGlass)
+        whole('window-back' + (show === 'blind'), () => windowBack(show))
+        if (show !== 'blind') whole('workshop-' + show, () => workshop(show))
+        whole('window-pane', windowPane)
       }
       group(0, 0, 0, 22.5, () => {
         whole('column', column, 0, 0, dome.corner)
         whole('setting', jewelSetting, 0, 0, dome.corner)
         whole('jewel', jewel, 0, 0, dome.corner)
-        // Tied across the column to the right of the south door.
-        if (k === 7) whole('exit', exitPlate, 0, 1.62, dome.corner + 0.185, 1, 8)
       })
     })
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])
     group(0, 0, 0, k * 45, () => {
-      for (const i of [-1, 0, 1]) whole('post', post, i * 1.3 - 0.65, 0, reach)
+      for (const i of [-1, 0, 1]) {
+        const chain = k > 5 || i < 1
+        whole('post' + chain, () => post(chain), i * 1.3 - 0.65, 0, reach)
+      }
     })
   return true
 }

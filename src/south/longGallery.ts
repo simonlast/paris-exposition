@@ -2,13 +2,14 @@
 // with halls behind it and two planted courts. Bays run along x, avenue at +z,
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
-import { box, group, relief, both } from '../kit.ts'
+import { box, group, relief, both, sized } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import {
   ball,
   blend,
   blooms,
   clamp,
+  dice,
   figure,
   fuse,
   hedge,
@@ -22,9 +23,9 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { ledge } from '../gardens.ts'
+import { grow } from '../bedding.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { awning } from './wineTower.ts'
+import { awning } from './galleryEave.ts'
 import {
   basketGirl,
   downpipe,
@@ -78,8 +79,8 @@ function porch() {
       )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
   parts.push(
-    slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff),
-    slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724),
+    slab(0, 5.5, -2.0, L, 0.1, 3.7, 0xffffff),
+    slab(0, 5.02, -0.2, L, 0.48, 0.03, 0x2a2724),
     slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
   )
   // A shallow beam from each post to the wall.
@@ -211,8 +212,15 @@ function gable() {
 }
 
 // The Dutch entrance at the north end of the sculpture court. A47175S and A45415
-// were fitted together with the tower behind, median 2.5 and 2.8 px. X is zero
-// on the ridge. The other three court ends keep the plainer gable above.
+// gave the shapes. A45489 sees the same front from the east, and only one place
+// suits all three plates, within 6 px: midway between two posts, at 0.93 of the
+// first size. X is zero on the ridge. The other three court ends keep the
+// plainer gable above.
+const dutchAt = 3.462,
+  dutchX = -13.35,
+  dutchScale = 0.931,
+  // The hall behind keeps its ridge below the parapet.
+  dutchRoof = 0.92
 const dutch = { half: 8.97, mural: 7.78, foot: 4.87, side: 8.81, peak: 11.06, door: 0.09 }
 function dutchGable() {
   const { half, door } = dutch,
@@ -535,30 +543,63 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
   if (kind === 'hall') {
     // The long hall stops short of its end posts, at z = 346.9 in A45415.
     const cut = i === 6 || i === 20 ? inset / L : 0,
-      w = 1 - cut
+      w = 1 - cut,
+      low = side === 'west' && i < 3 ? dutchRoof : 1
     if (!cut) front(side, i)
     group(((i === 6) === (side === 'east') ? 1 : -1) * 0.5 * cut * L, 0, 0, 0, () => {
-      relief('gallery-roof', roofBay, 0, 0, 0, w, 1, 1, 0xffffff)
-      relief('gallery-roof-glass', roofGlass, 0, 0, 0, w, 1, 1, 0xffffff)
+      relief('gallery-roof', roofBay, 0, 0, 0, w, low, 1, 0xffffff)
+      relief('gallery-roof-glass', roofGlass, 0, 0, 0, w, low, 1, 0xffffff)
       if (cut) front(side, i, true)
       box(0, 0, -12.95, L * w, 5.9, 17.8, wall)
-      box(0, 5.9, -12.4, L * w, 2.4, 18.8, wall)
+      box(0, 5.9, -12.4, L * w, low < 1 ? 1.84 : 2.4, 18.8, wall)
     })
   } else {
     // The court side repeats the tiled lip and trough.
     group(0, 0, wallAt, 180, () => relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff))
   }
 }
-// Roses and creepers in the trough above the tiles, thin in A45489 and thick
-// beyond the Dutch door in A46154.
+// Roses in the trough above the tiles. Single canes lean out over the lip,
+// uneven and thin in A45489, thicker beyond the Dutch door in A46154.
 function roses(y: number, z: number, i: number) {
-  ledge(0, y, z, L, {
-    depth: 0.3,
-    rise: 0.5 + 0.14 * ((i * 7) % 3),
-    drop: 0.6,
-    flowers: i % 3 ? 'salmon' : 'mixed',
-    bloom: 0.35,
-  })
+  const roll = dice(i * 77 + 5)
+  const jog = (k: number) => k * (roll() - 0.5)
+  const tones = [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xc98a8c]
+  const n = 11 + ((i * 5) % 4)
+  const plants = (lean: number, size: number) =>
+    Array.from({ length: n }, (_, k) => {
+      const s = size * (0.6 + 0.7 * roll())
+      return {
+        x: ((k + 0.5 + jog(0.8)) / n - 0.5) * L,
+        y: y - 0.05,
+        z: z + jog(0.2),
+        size: s,
+        height: s * (0.75 + 0.5 * roll()),
+        turn: 6.3 * roll(),
+        tilt: new T.Vector3(jog(0.7), 1, lean + jog(0.5)).normalize(),
+        colour: tones[Math.floor(roll() * tones.length)],
+      }
+    })
+  grow('rose', plants(0.35, 0.65))
+  grow('foliage', plants(0.5, 0.55))
+  // Canes wander down the tiles in a few places and hang about the lip.
+  const drifts = [jog(L), jog(L), jog(L)]
+  grow(
+    'rose',
+    Array.from({ length: 13 }, (_, k) => {
+      const down = 1.45 * Math.sqrt(roll()),
+        s = 0.35 + 0.4 * roll()
+      return {
+        x: Math.max(-L / 2, Math.min(L / 2, drifts[k % 3] + jog(1.5))),
+        y: 5.82 - 0.313 * down,
+        z: down - 0.05,
+        size: s,
+        height: s * (0.7 + 0.6 * roll()),
+        turn: 6.3 * roll(),
+        tilt: new T.Vector3(jog(1), 1, 0.5 + jog(0.8)).normalize(),
+        colour: tones[Math.floor(roll() * tones.length)],
+      }
+    }),
+  )
 }
 
 function court(width: number) {
@@ -583,38 +624,38 @@ function court(width: number) {
   }
 }
 // The sculpture court, open to the path on the west. A45415 gives the places:
-// a totem at (-61.8, 341.5), its pair at 332, a bench between and a planter.
+// a totem at (-61.8, 341.5), its pair by the wall, a bench between and a
+// planter. The eastern bench stands just behind the porch in A45489.
 function sculptureCourt(width: number) {
   const white = 0xffffff,
     mid = (back - 4.9) / 2
   box(0, 0.01, mid, width, 0.05, 17.4, 0xcdc4b2)
   relief('gallery-totem', totem, -6.4, 0.05, -21.85, 1, 1, 1, white, 200)
-  relief('gallery-totem', totem, 3.1, 0.05, -21.85, 1, 1, 1, white, 160)
+  relief('gallery-totem', totem, 4.5, 0.05, -20.65, 1, 1, 1, white, 160)
   relief('gallery-bench', bench, -3.6, 0.05, -21.4, 1.2, 1.1, 1.1, white, 180)
-  relief('gallery-bench', bench, -3.6, 0.05, -8.2, 1.2, 1.1, 1.1, white)
+  relief('gallery-bench', bench, -4.2, 0.05, -5.75, 1.2, 1.1, 1.1, white)
   // The palisade makes a small enclosure behind both benches.
-  for (const z of [-20.8, -8.9])
+  for (const z of [-20.8, -6.6])
     for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, z, 1, 1, 1, white)
   for (const x of [-6, 0.6])
-    for (let i = 0; i < 3; i++)
-      relief('gallery-rail', rail, x, 0.05, -15.1 - i * 2.3, 1, 1, 1, white, 90)
+    for (const z of [-17.4, -19.7]) relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
   box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
   hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
   box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
   planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
   relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
   // A47175S looks north through this gate to the Dutch door.
-  for (const z of [-13.94, -9.84]) {
-    for (const x of [-3.1, 0.5]) relief('gallery-gate-pier', gatePier, x, 0.05, z, 1, 1, 1, white)
-    relief('gallery-trellis', trellis, -1.3, 0.05, z, 1, 1, 1, white)
+  for (const z of [-14.91, -11.1]) {
+    for (const x of [-5.16, -1.83]) relief('gallery-gate-pier', gatePier, x, 0.05, z, 1, 1, 1, white)
+    relief('gallery-trellis', trellis, -3.5, 0.05, z, 1, 1, 1, white)
   }
-  relief('gallery-trellis', trellis, -3.1, 0.05, -8.02, 1, 1, 1, white, 90)
-  relief('gallery-trellis', trellis, -3.1, 0.05, -15.76, 1, 1, 1, white, 90)
-  hedge(-3.75, 0.05, -15.5, 0.6, 1.2, 2.6)
-  hedge(-3.75, 0.05, -8.2, 0.6, 1.2, 2.8)
-  for (const z of [-20.9, -8.3]) {
-    box(8.4, 0.05, z, 0.8, 0.6, 0.8, 0x6b6f64)
-    planting('cone', 8.4, 0.6, z, 1.25, 3.2, 1.25)
+  relief('gallery-trellis', trellis, -5.16, 0.05, -9.3, 1, 1, 1, white, 90)
+  relief('gallery-trellis', trellis, -5.16, 0.05, -16.7, 1, 1, 1, white, 90)
+  hedge(-5.8, 0.05, -16.4, 0.6, 1.2, 2.6)
+  hedge(-5.8, 0.05, -9.2, 0.6, 1.2, 2.8)
+  for (const z of [-21.05, -6.5]) {
+    box(5.65, 0.05, z, 0.8, 0.6, 0.8, 0x6b6f64)
+    planting('cone', 5.65, 0.6, z, 1.25, 3.2, 1.25)
   }
 }
 
@@ -643,6 +684,13 @@ export function longGallery(side: Side) {
   // pier. The postcard and A45489 both show it before the Dutch door.
   if (west) {
     at(3.5, () => front('west', 3))
+    const w = (dutchAt - 3) * L
+    at(3 + (dutchAt - 3) / 2, () => {
+      relief('gallery-roof', roofBay, 0, 0, 0, w / L, dutchRoof, 1, 0xffffff)
+      relief('gallery-roof-glass', roofGlass, 0, 0, 0, w / L, dutchRoof, 1, 0xffffff)
+      box(0, 0, -12.95, w, 5.9, 17.8, wall)
+      box(0, 5.9, -12.4, w, 1.84, 18.8, wall)
+    })
     at(4, () => box(0, 0.1, wallAt - 0.1, 0.42, 5.1, 0.36, pale))
   }
   for (const r of runs) {
@@ -657,31 +705,33 @@ export function longGallery(side: Side) {
     ] as const) {
       const flip = south === west
       const shift = i === 6 ? inset / L : i === 21 ? -inset / L : 0
-      at(i + shift, () => {
-        // The west and east frames run opposite ways along the esplanade.
-        const north = west && i === 3
+      // The west and east frames run opposite ways along the esplanade.
+      const north = west && i === 3
+      at(north ? dutchAt : i + shift, () => {
         if (!north) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
-        group(face, 0, -12.8, flip ? 90 : 270, () => {
-          if (north) {
-            // "Le Poète", fresco by Jean Adler, copied from four autochromes.
-            const { mural, foot, side, peak } = dutch
-            painting(
-              'adler',
-              [
-                [-mural, foot],
-                [mural, foot],
-                [mural, side],
-                [0, peak],
-                [-mural, side],
-              ],
-              0.54,
-              0,
-              0.02,
-              { tone: 0xc9c3be },
-            )
-            relief('gallery-dutch', dutchGable, 0.54, 0, 0, 1, 1, 1, 0xffffff)
-          } else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+        group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
+          if (north)
+            sized(dutchScale, () => {
+              // "Le Poète", fresco by Jean Adler, copied from four autochromes.
+              const { mural, foot, side, peak } = dutch
+              painting(
+                'adler',
+                [
+                  [-mural, foot],
+                  [mural, foot],
+                  [mural, side],
+                  [0, peak],
+                  [-mural, side],
+                ],
+                0,
+                0,
+                0.02,
+                { tone: 0xc9c3be },
+              )
+              relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
+            })
+          else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })
     }

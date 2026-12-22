@@ -94,8 +94,8 @@ export function layout(list: [string, Sign][]) {
 }
 
 function drawing(list: [string, Sign][], regions: Map<string, Region>, height: number) {
-  // The geometry check runs without a browser and draws nothing.
-  if (typeof document === 'undefined') return new T.DataTexture(new Uint8Array(4), 2, 2, T.RedFormat)
+  // Offline tools have no canvas and draw nothing.
+  if (typeof document === 'undefined') return new T.Texture()
   const canvas = document.createElement('canvas')
   canvas.width = sheet
   canvas.height = height

@@ -1,4 +1,4 @@
-import { Shape, Path } from 'three'
+import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
 
 // The Gare des Invalides kept working in the middle of the exposition, shut
@@ -39,11 +39,13 @@ function hall(m: Mass) {
   rim.lineTo(2.5, 0)
   rim.lineTo(2.5, 5)
   rim.absarc(0, 5, 2.5, 0, Math.PI, false)
-  const mouth = new Path()
-  mouth.moveTo(-2.05, 0.01)
-  mouth.absarc(0, 5, 2.05, Math.PI, 0, true)
-  mouth.lineTo(2.05, 0.01)
-  rim.holes.push(mouth)
+  rim.lineTo(-2.5, 0)
+  // The opening reaches the sill, so it is part of the outline. A hole that
+  // touches the edge is filled in wrongly, with a triangle across the glass.
+  rim.lineTo(-2.05, 0)
+  rim.lineTo(-2.05, 5)
+  rim.absarc(0, 5, 2.05, Math.PI, 0, true)
+  rim.lineTo(2.05, 0)
   const bay = (u: number) =>
     m.at(u, 0.9, 0, 0, () => {
       m.slab(arch, 0.06, 0.1, 0x2a3032, Finish.window, 8)

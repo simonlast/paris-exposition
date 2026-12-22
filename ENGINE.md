@@ -89,7 +89,7 @@ The floor visibility map uses world X and negative Z in metres, relative to a ch
 * The city groups instances in 100 m regions. Dense repeats on the bridge use 18 m runs so a batch outside the view can be culled. Other materials keep their original batches. Smaller runs can raise draw calls, so measure both. [MDN's WebGL guidance](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) explains the costs of many small draws and synchronous queries.
 * [detail.ts](src/renderer/detail.ts) compares a fine rectangular relief with its reduced triangles at the original vertices. It scales the deviation by instance size, then estimates pixels from the projection, buffer height and nearest depth of the batch bounds. The large mesh switches down below 0.8 px and returns at 1 px. Tiny bulbs use an estimated deviation. This is a selection heuristic. A new topology needs its own error measurement and images around the transition.
 * The main camera sees layers 0 through 3 for city, two rows and glass. Secondary cameras see the city and selected rows on 4 and 5. Mirrors use coarser relief and bulb geometry, sharing transforms. The sign, letters, tassels and door keep their geometry. The upper pane projects a mirror from the moving eye, while the curved window and polished metal reuse a local cube capture. Glass never sees itself. Expensive secondary views are reused when their inputs stay fixed.
-* [contact.ts](src/renderer/contact.ts) resolves a single 4× multisample linear HDR target (R11F G11F B10F) and depth, reconstructs view-space positions through the real lens, and near the street samples 12 nearby depths and compresses highlights. Precomputing the golden-angle offsets lets the GPU issue the reads independently. The screen quad uses a single-sample default framebuffer. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
+* [contact.ts](src/renderer/contact.ts) resolves a single 4× multisample linear HDR target (R11F G11F B10F) and depth, reconstructs view-space positions through the real lens, and compresses highlights. Contact shading has its own full-size target. Each pixel there reads 8 near depths up to 34 m and 8 wide ones from a quarter-size copy, turned by one of 16 angles that fill every block of four by four. The final pass averages that block, leaving out pixels off the plane of this one. Without the average, the angles show as a woven pattern of dots on every shaded wall. The screen quad uses a single-sample default framebuffer. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
 
 ## Sky, air and ground
 
@@ -299,6 +299,38 @@ The seven grove batches retain an immutable source-matrix reference at each occu
 Where a primitive covers only some samples of a pixel, centre interpolation may extend a colour gradient past both endpoints. This is visible as isolated moving white flecks even on a perfectly closed mesh. The [quay study](research/reviews/M73.md#bright-pixels-during-movement) traces covered subsamples and compares quiet controls before changing any geometry. Use matching centroid declarations on the vertex and fragment sides of the affected material. Inspect projected glints on a motion path as well as exact forward and reverse replay. Run `npm run test:west -- apron` for both checks.
 
 The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separate islands of a shared visibility texture. The 4.55 m platform sits between two deck rows with its own occluders, retaining 32 texels per metre. Use `node tools/boatDecks.mjs` after changing furniture or blockers. `tests/bow.test.mjs` verifies darkening at the actual eight foot locations and the surrounding 70 mm rings. The diagram in the photo only constrains the shape. The model provides the direct and indirect light. Use `npm run test:west -- bow` for the flight corridor and return.
+
+### Loading
+
+Heavy pavilions are built by the workers in [workshop](src/workshop/index.ts). A job in [jobs.ts](src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
+
+Meanwhile `promenade()` in [district.ts](src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
+
+Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
+
+### Graphics pipelines
+
+On the hosted Mac the longest part of loading is neither building nor downloading. The driver builds one pipeline for every pairing of a shader program with a target's pixel layout, and it does so at the first draw, one after another. `node tools/shaderCost.mjs --gpu` measured 46 ms for each large program there. Leaving out shadows, reflections, bounced light or haze barely changed that, so the number of programs matters more than their contents. Every new variant of a material costs load time.
+
+- Give any target that draws the city the shared layout in [viewTarget.ts](src/renderer/viewTarget.ts), so that it reuses the pipelines of the main view.
+- [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first and the others only after the first frame. The driver works through its queue in order, and one lookup of the first frame waited 6.9 s behind programs that frame does not draw.
+- Drawing the bridge and shops early into a few pixels, to build their pipelines while the workers are busy, was tried and dropped. On the hosted Mac's three cores it slowed the workers by more than it saved.
+
+Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then drops all but the last 64](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_pipeline_cache.h). By our count a frame that needs more than about 85 rebuilds some of them every time it is drawn, which costs 25 to 40 ms on the hosted Mac. A pipeline is one program with one vertex layout (the type, stride and instance step of each attribute), one target and one blending. `npm run perf:check` counts them per view and the limit is 80. To stay under it:
+
+- Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
+- Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
+- Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
+
+### What walls hide
+
+About half the triangles of a street view stood behind walls. [cover.ts](src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+
+- A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
+- Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
+- Things that stand in great numbers belong in a [Crowd](src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
+- A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
+- To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
 
 ### Profiling the first build
 

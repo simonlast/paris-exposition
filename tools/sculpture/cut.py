@@ -13,6 +13,7 @@ from transformers import SamModel, SamProcessor
 p = argparse.ArgumentParser()
 p.add_argument('photo'), p.add_argument('out')
 p.add_argument('--on', required=True), p.add_argument('--off', default='')
+p.add_argument('--add', default='', help='parts it misses, as polygons: x,y x,y x,y;x,y ...')
 p.add_argument('--grain', type=float, default=5)
 a = p.parse_args()
 img = cv2.imread(a.photo)
@@ -28,6 +29,8 @@ with torch.no_grad():
     o = model(**i, input_masks=o.pred_masks[:, 0, b][:, None], multimask_output=False)
 k = prep.image_processor.post_process_masks(o.pred_masks, i['original_sizes'], i['reshaped_input_sizes'], binarize=False)[0][0, 0].numpy()
 mask = np.clip(k * 40 + 127, 0, 255).astype(np.uint8)
+for part in filter(None, a.add.split(';')):
+    cv2.fillPoly(mask, [np.int32([q.split(',') for q in part.split()])], 255)
 _, parts, stats, _ = cv2.connectedComponentsWithStats((mask > 127).astype(np.uint8))
 mask[~np.isin(parts, [j for j in range(1, len(stats)) if stats[j, 4] > 0.01 * stats[1:, 4].max()])] = 0
 # Grain frays the outline. Even it out over a few pixels.

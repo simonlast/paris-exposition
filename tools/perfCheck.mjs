@@ -15,7 +15,8 @@ import {
   rmSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { installMeter, openWalk, drawView } from './perfPage.mjs'
+import { installMeter, openWalk, drawView, countPipelines } from './perfPage.mjs'
+import { installPipelines } from './perfPipelines.js'
 import { views, reference, judge, report } from './perfModel.mjs'
 
 const option = (name) =>
@@ -111,6 +112,7 @@ try {
     page.on('console', (m) => {
       if (m.type() === 'error') failures.push(build.name + ': ' + m.text().slice(0, 300))
     })
+    await page.addInitScript(installPipelines)
     await page.addInitScript(installMeter)
     await page.route('**/perf.html', (r) =>
       r.fulfill({
@@ -177,7 +179,8 @@ try {
     for (const [build, rows] of samples) {
       const { calls, triangles } = rows.at(-1)
       const ms = Math.min(...rows.map((r) => r.ms))
-      build.views[view.name] = { ms, calls, triangles }
+      const pipelines = await build.page.evaluate(countPipelines, { pose: view.pose, pixels })
+      build.views[view.name] = { ms, calls, triangles, pipelines }
     }
     if (reuse) {
       const old = saved.views[view.name]

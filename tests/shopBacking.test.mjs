@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { createServer } from 'vite'
-import { simultaneStock, weilStock } from '../tools/storefront/stock.mjs'
+import { displays } from '../tools/storefront/stock.mjs'
 import { linaStock } from '../tools/linaStock.mjs'
 
 // Follow the submitted indices only. The cropped reliefs share unused rows
@@ -54,15 +54,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   const { supports, covered, renderStatic } = await load('renderer/staticBatches')
   const scene = new T.Scene()
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  street(
-    scene,
-    await streetMaterials(
-      Promise.resolve(linaStock),
-      Promise.resolve(coats),
-      Promise.resolve(simultaneStock),
-      Promise.resolve(weilStock),
-    ),
-  )
+  street(scene, await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays))
   scene.updateMatrixWorld()
   const backed = scene.children.filter((mesh) => supports.has(mesh))
   const panels = backed.filter((mesh) => mesh.castShadow)

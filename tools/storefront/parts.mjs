@@ -159,7 +159,7 @@ export function stock(atlas) {
     return o.done()
   }
   // One face per sheet. The cloth finish is drawn from both sides.
-  function emit(sim, region, uv, { finish = 'cloth', tint = 1 } = {}) {
+  function emit(sim, region, uv, { finish = 'cloth', tint = 1, fill = 0 } = {}) {
     const { p, nx, ny, w, id, closed } = sim
     const n = p.map(() => V(0, 0, 0)),
       a = V(0, 0, 0),
@@ -176,7 +176,7 @@ export function stock(atlas) {
     })
     n.forEach((v) => v.normalize())
     {
-      const o = part(finish, region, { tint })
+      const o = part(finish, region, { tint, fill })
       const ids = []
       for (let j = 0; j <= ny; j++)
         for (let i = 0; i <= nx; i++) {

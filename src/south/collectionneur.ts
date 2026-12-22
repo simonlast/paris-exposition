@@ -11,6 +11,7 @@ import { beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
 import { salon } from './hotelSites.ts'
+import { painting } from '../paintings.ts'
 import { janniot } from './janniot.ts'
 import { mix, noise } from './plumet.ts'
 
@@ -214,52 +215,6 @@ function sashes() {
   ])
     parts.push(arc(-open, open, y, y + h, q, iron))
   return fuse(...parts)
-}
-
-// Painted panel behind each porch: large resting figures in warm browns. The
-// plates show the scale and colour. This composition is new.
-function painting(seed: number) {
-  const roll = dice(seed)
-  const people = [
-    { x: -0.95, y: -0.5, h: 2.15, tilt: 0.42 },
-    { x: 0.35, y: -0.1, h: 1.8, tilt: -0.85 },
-    { x: 1.15, y: -0.55, h: 2.2, tilt: -0.3 },
-  ].map((q) => ({
-    ...q,
-    f: figure(q.h, 0, [0.4 + 1.8 * roll(), 0.6 + 1.5 * roll()]),
-    skin: roll() < 0.5 ? 0xc79a72 : 0xb58660,
-  }))
-  return sheet(
-    126,
-    86,
-    (u, v) => [(u - 0.5) * 2.55, 1.42 + v * 1.72, 0],
-    (x, Y) => {
-      const y = Y - 1.42
-      const wind = noise(x * 2.2 + seed, y * 2.6) + 0.5 * noise(x * 6, y * 5 + seed)
-      let c = mix(0x5a4334, 0xa88a6e, wind * 0.8)
-      if (Math.abs(Math.sin(wind * 9 + x * 2)) < 0.2) c = mix(c, 0xb7a68e, 0.65)
-      if (y > 1.25 + 0.2 * Math.sin(x * 3)) c = mix(c, 0x4d5145, 0.6)
-      for (const p of people) {
-        const s = Math.sin(p.tilt),
-          k = Math.cos(p.tilt),
-          u = (x - p.x) * k - (y - p.y) * s,
-          v = (x - p.x) * s + (y - p.y) * k
-        const d = p.f(u, v, 0),
-          e = p.f(u + 0.02, v - 0.015, 0) - d
-        if (d > 0.05) continue
-        // Forms turn from lit flesh into brown shade without a hard outline.
-        const body = mix(0x6f4c37, p.skin, clamp(0.35 + e * 22 + Math.min(0.4, -d * 5)))
-        c = mix(c, 0x3d2b20, 0.7 * ease(0.05, 0.012, d))
-        const cloth = ease(0.28, 0.36, v / p.h) * ease(0.74, 0.64, v / p.h)
-        c = mix(
-          c,
-          mix(body, mix(0x8d8f8c, 0xd2c8b4, noise(u * 14, v * 5)), 0.8 * cloth),
-          ease(0.02, -0.012, d),
-        )
-      }
-      return c
-    },
-  )
 }
 
 // Entrance leaf in wrought iron, its scrolls catching the light.
@@ -566,7 +521,24 @@ export function collectionneur(p: Place) {
       }
     })
     for (const s of both)
-      whole('painting' + s, () => painting(41 + s), s * 7.18, 0, front[2] - 0.02, 180)
+      group(s * 7.18, 0, front[2] - 0.02, 180, () => {
+        // Copied from A45579S, A45580S and A45494 by tools/porch.py.
+        const [left, right, foot, head] =
+          s > 0 ? [-1.285, 1.47, 1.437, 3.138] : [-1.53, 1.237, 1.472, 3.16]
+        painting(
+          s > 0 ? 'collectionneur-east' : 'collectionneur-west',
+          [
+            [left, foot],
+            [right, foot],
+            [right, head],
+            [left, head],
+          ],
+          0,
+          0,
+          0,
+          { tone: 0x857a67, oil: true },
+        )
+      })
     whole('sign', sign, -0.1, 10.52, 311.5, 180)
     whole('sign', sign, half[0] - 0.12, 10.52, 314.4, -90)
     const { x, z, w, d, h } = salon.group

@@ -2,6 +2,7 @@
 // Each template is drawn once per tier for the eye, however many buildings use
 // it. A reduced copy of every instance stands in for the sun and for mirrors.
 import * as T from 'three'
+import { eyeCover } from './cover.ts'
 import { staticBatches } from './staticBatches.ts'
 
 // Largest feature dropped by each tier, in metres.
@@ -138,7 +139,8 @@ type Form = {
 }
 const sphere = new T.Sphere(),
   centre = new T.Vector3(),
-  clip = new T.Matrix4()
+  clip = new T.Matrix4(),
+  box = new T.Box3()
 
 // Presented as a LOD so the eye's own selection updates it once a frame,
 // before any shadow, mirror or colour pass.
@@ -222,6 +224,8 @@ export class Tiers extends T.LOD {
     if (clip.equals(this.last)) return
     this.last.copy(clip)
     this.view.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+    const cover =
+      this.parent && camera instanceof T.PerspectiveCamera ? eyeCover(this.parent, camera) : undefined
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
     const eye = camera.matrixWorld.elements
     // A dropped feature may span nine tenths of a pixel.
@@ -235,6 +239,7 @@ export class Tiers extends T.LOD {
         const d = Math.hypot(s[k] - eye[12], s[k + 1] - eye[13], s[k + 2] - eye[14]) - s[k + 3]
         // A whole pot or bulb under a pixel and a half across has nothing left to show.
         if (s[k + 3] * focal < 0.75 * d) continue
+        if (cover?.hidden(sphere.getBoundingBox(box))) continue
         let t = 4
         while (t && d <= reach[t]) t--
         const m = f.meshes[t]

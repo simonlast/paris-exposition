@@ -1,7 +1,7 @@
 import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
-import { geranium } from './sweden.ts'
+import { } from './sweden.ts'
 
 // Principauté de Monaco, Julien Médecin. Fitted to A45403, the only plate in
 // reach, so the sides and rear are kept plain. x runs right across the front,
@@ -539,7 +539,6 @@ export function monacoPavilion() {
     f.box(x, 0, 1.35, 0.68, floor - 0.02, 1.2, 0.012)
     f.box(x, floor - 0.02, 1.35, 0.74, 0.05, 1.26, 0.012)
     jar(f, x, floor + 0.03, 1.5, 0.98)
-    geranium(f, x, floor + 0.3, 1.5, 1.1, false)
   }
   for (const s of [-1, 1]) {
     f.use('stone', stone)
