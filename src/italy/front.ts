@@ -1,7 +1,8 @@
-import { letters, type Form, type XYZ } from '../cours/form.ts'
+import { raised, type Form, type XYZ } from '../cours/form.ts'
 import { column, hall, ledge, level, nicheStatue, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { bead, egg, meander, stone, tones } from './parts.ts'
+import { romanLine } from '../signs/roman.ts'
 
 const both = [-1, 1]
 const { recess, bay, setback } = hall
@@ -285,7 +286,7 @@ function shaft(f: Mason, word: string) {
       around.push({ a: ((i + t) * 2 * Math.PI) / flutes, k: Math.sin(Math.PI * u) })
     }
   const radius = (t: number) => foot - (foot - neck) * t ** 1.7
-  const deep = (t: number) => 0.034 * Math.min(1, 14 * t, 14 * (1 - t))
+  const deep = (t: number) => 0.022 * Math.min(1, 14 * t, 14 * (1 - t))
   const at = (i: number, t: number): XYZ => {
     const { a, k } = around[i % around.length]
     const r = radius(t) - deep(t) * k
@@ -555,7 +556,7 @@ function canopy(f: Mason) {
     })
   // Greek key on the wall behind the modillions and on each of their faces.
   meander(f, path, 16.41, 0.16, 0.385, 0.2)
-  egg(f, path, 16.77, 0.77, 0.185, 0.085)
+  egg(f, path, 16.77, 0.77, 0.14, 0.095)
   run(f, path, bead(16.89, 0.8, 0.018))
   // Tile lip and antefixes along the top of the cornice.
   f.use('tile', 0xa29381)
@@ -589,14 +590,14 @@ function modillion(f: Mason) {
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
-  f.use('tile', 0x86705d)
+  f.use('tile', 0xa39480)
   f.slab(face, -0.03, 0.045)
   // Raised pale rim round a small brown rosette, seen best in A45523S.
   f.use('marble', tones.trim)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])
-  f.use('tile', 0x8f7660)
+  f.use('tile', 0xa8937e)
   lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
   f.use('tile', 0xa99a87)
   // Barrel tile running back from the ornament.
@@ -639,7 +640,7 @@ const inscription: [string, number, number, number][] = [
   ['ANNO MCMXXV', 10.4, 0.09, 1.09],
 ]
 const cut = (f: Mason, text: string, x: number, y: number, z: number, w: number, h: number) =>
-  letters(f as unknown as Form, text, x, y - h / 2, z - 0.002, w, h, h * 0.13, 0.006)
+  raised(f as unknown as Form, romanLine(text, x, y - h / 2, w, h), z + 0.001, z + 0.001)
 function tablet(f: Mason) {
   const base = 10.12,
     head = 13.22
@@ -693,16 +694,20 @@ function tablet(f: Mason) {
     [-0.89, 13.71],
   ]
   f.slab(outline, 0, panel + 0.02)
-  f.use('marble', 0x8d867b)
+  // Cut in the stone itself: from the avenue the plates hardly show them.
+  f.use('marble', 0xa39b8d)
   for (const [text, y, h, w] of inscription) cut(f, text, -0.05, y, panel + 0.02, w, h)
   // Titles of the medallions, on the flat field below the children.
   cut(f, 'IVVENTVS', -7.23, 5.2, 0.071, 0.62, 0.075)
   cut(f, 'IN ARTE', -7.23, 5.08, 0.071, 0.42, 0.075)
   cut(f, 'VIS', 7.25, 5.215, 0.071, 0.17, 0.075)
   cut(f, 'IN LABORE', 7.25, 5.09, 0.071, 0.56, 0.075)
+  // Between the lilies of the left pedestal (La Construction moderne, plate 17).
+  // The right pedestal has a word too, but it cannot be read.
+  cut(f, 'SPQR', -column.x, level.band - 0.19, 0.911, 0.84, 0.15)
   // Red letters, by La Construction moderne of 1 November 1925.
   f.use('marble', 0x9c4a3a)
-  letters(f as unknown as Form, 'ITALIA', -0.03, 7.075, 0.199, 1.72, 0.17, 0.02, 0.008)
+  cut(f, 'ITALIA', -0.03, 7.16, 0.202, 1.72, 0.18)
   // Dado under the niches, with the four fluted consoles between.
   f.use('marble', tones.trim)
   const die: Point[] = [

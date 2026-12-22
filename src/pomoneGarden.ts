@@ -68,7 +68,7 @@ function vessel() {
   ]
   return new LatheGeometry(
     profile.map(([r, y]) => new Vector2(r, y)),
-    28,
+    72,
   )
 }
 
@@ -81,7 +81,7 @@ function urn(z: number, plinth = 0, finish = 0xbeb19a) {
   const soil = base + 1.114 * height
   relief(
     'urn-earth',
-    () => new CylinderGeometry(1, 1, 1, 20),
+    () => new CylinderGeometry(1, 1, 1, 48),
     x,
     soil + 0.007,
     z,

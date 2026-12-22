@@ -1,17 +1,22 @@
 import * as T from 'three'
 import { picture } from './paintings.ts'
 // A73765X. Paint on the actual hull panels. Three wavy lines between
-// square stops above both the plain port bays and the floral section.
+// square stops above both the plain port bays and the floral section. The bays
+// are 1.8 m, and p counts them in halves.
 export function delicesFinish(base: T.MeshStandardMaterial) {
   const mat = base.clone()
   // The real flowers, copied from the plate by tools/barge.py. One repeat is
-  // three windows, 6 m, so the picture runs on along the whole side.
+  // three windows, 5.4 m, so the picture runs on along the whole side.
   const flowers = picture('delices', 0x5d4338)
   flowers.wrapS = T.RepeatWrapping
+  // The lace of the second window, also from the plate.
+  const lace = picture('delices-lace', 0xa9a8a2)
+  lace.wrapS = lace.wrapT = T.MirroredRepeatWrapping
   mat.color.setScalar(0.73)
   mat.userData.albedo = [0.34, 0.31, 0.27]
   mat.onBeforeCompile = (s) => {
     s.uniforms.flowers = { value: flowers }
+    s.uniforms.lace = { value: lace }
     s.vertexShader =
       'attribute float finish; varying vec3 hull;\n' +
       s.vertexShader.replace(
@@ -19,11 +24,12 @@ export function delicesFinish(base: T.MeshStandardMaterial) {
         `
       #include <begin_vertex>
       // Seen from the river the pattern also reads from left to right.
-      hull=vec3(position.z<0.?-position.x:position.x,position.y,finish);
+      hull=vec3(abs(normal.x)>.9?position.z:position.z<0.?-position.x:position.x,position.y,finish);
+      hull.x/=.9;
     `,
       )
     s.fragmentShader =
-      'uniform sampler2D flowers; varying vec3 hull;\n' +
+      'uniform sampler2D flowers, lace; varying vec3 hull;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -32,15 +38,18 @@ export function delicesFinish(base: T.MeshStandardMaterial) {
       float span=max(.001,length(fwidth(p)));
       float t=mod(p.x,2.)-1.;
       // Read outside the branches, where the picture's sharpness level is defined.
-      vec3 paint=texture2D(flowers,vec2((p.x+2.15)/6.,(p.y-.58)/1.741)).rgb;
-      vec3 ink=vec3(.048,.052,.051);
+      vec3 paint=texture2D(flowers,vec2((p.x+2.15)/6.,abs(p.y-.58)/1.741)).rgb;
+      vec3 net=texture2D(lace,vec2(p.x*.9/.81,(p.y-.6)/.73)).rgb;
+      vec3 ink=vec3(.048,.06,.051);
       if(hull.z>.5){
-        diffuseColor.rgb*=hull.z<1.5?vec3(.88,.814,.687):hull.z<2.5?vec3(.087,.117,.122):vec3(.03,.03,.023);
-      }else if(p.y>2.5){
-        float dy=abs(p.y-2.672);
+        diffuseColor.rgb*=hull.z<1.5?vec3(.88,.814,.687):hull.z<2.5?vec3(.08,.095,.085)
+          :hull.z<3.5?vec3(.03,.03,.023):hull.z<4.5?net
+          :hull.z<5.5?vec3(.62,.61,.57)*(.72+.28*sin(p.x*62.+1.5*sin(p.x*23.))):vec3(.055,.085,.065);
+      }else if(p.y>2.505){
+        float dy=abs(p.y-2.692);
         float f=.22-abs(t);
         float phase=(abs(t)-.2)*13.744;
-        float y=p.y-2.672+.017*sin(phase);
+        float y=p.y-2.692+.017*sin(phase);
         float dist=min(abs(y),abs(abs(y)-.067));
         float aa=max(.002,.55*fwidth(y));
         float dark=1.-smoothstep(.011-aa,.011+aa,dist);

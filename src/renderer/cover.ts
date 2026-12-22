@@ -268,19 +268,32 @@ export class Cover {
       bottom = Infinity,
       top = -Infinity,
       nearest = 0
-    for (let i = 0; i < 8; i++) {
-      const x = i & 1 ? max.x : min.x,
-        y = i & 2 ? max.y : min.y,
-        z = i & 4 ? max.z : min.z
-      const w = e[3] * x + e[7] * y + e[11] * z + e[15]
-      if (w < 0.3) return false
-      const u = (e[0] * x + e[4] * y + e[8] * z + e[12]) / w,
-        v = (e[1] * x + e[5] * y + e[9] * z + e[13]) / w
-      left = Math.min(left, u)
-      right = Math.max(right, u)
-      bottom = Math.min(bottom, v)
-      top = Math.max(top, v)
-      nearest = Math.max(nearest, 1 / w)
+    // This runs for thousands of boxes a frame. What two corners share is
+    // worked out once.
+    for (let k = 0; k < 2; k++) {
+      const z = k ? max.z : min.z
+      const zu = e[8] * z + e[12],
+        zv = e[9] * z + e[13],
+        zw = e[11] * z + e[15]
+      for (let j = 0; j < 2; j++) {
+        const y = j ? max.y : min.y
+        const yu = e[4] * y + zu,
+          yv = e[5] * y + zv,
+          yw = e[7] * y + zw
+        for (let i = 0; i < 2; i++) {
+          const x = i ? max.x : min.x
+          const w = e[3] * x + yw
+          if (w < 0.3) return false
+          const over = 1 / w
+          const u = (e[0] * x + yu) * over,
+            v = (e[1] * x + yv) * over
+          if (u < left) left = u
+          if (u > right) right = u
+          if (v < bottom) bottom = v
+          if (v > top) top = v
+          if (over > nearest) nearest = over
+        }
+      }
     }
     const x0 = Math.max(0, Math.floor((left * 0.5 + 0.5) * width)),
       x1 = Math.min(width - 1, Math.floor((right * 0.5 + 0.5) * width)),
@@ -288,10 +301,11 @@ export class Cover {
       y1 = Math.min(height - 1, Math.floor((top * 0.5 + 0.5) * height))
     if (x0 > x1 || y0 > y1) return false
     nearest *= 1.0002
+    const { near } = this
     // From the top, where something hidden most often shows.
     for (let y = y1; y >= y0; y--)
       for (let k = y * width + x0, end = y * width + x1; k <= end; k++)
-        if (this.near[k] <= nearest) return false
+        if (near[k] <= nearest) return false
     return true
   }
 }

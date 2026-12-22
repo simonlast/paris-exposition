@@ -36,10 +36,21 @@ function entrance() {
     const m = (i * (gate.inner + gate.outer)) / 2,
       w = gate.outer - gate.inner
     add(
-      slab(m, 0, 10.6, w + 0.7, 6.1, 4.2, wall),
+      // The gallery's walk runs on through the block, framed at both ends (A46163S).
+      slab(m, 0, 9.25, w + 0.7, 5.4, 1.5, wall),
+      slab(m, 0, 12.4, w + 0.7, 5.4, 0.6, wall),
+      slab(m, 5.4, 10.6, w + 0.7, 0.7, 4.2, wall),
       slab(m, 0, 12.72, w, 0.42, 0.06, shade(wall, 0.86)),
       slab(m, 6.1, 10.7, w + 0.5, 0.36, 4.3, pale),
     )
+    for (const e of both) {
+      const x = m + e * (w / 2 + 0.37)
+      add(
+        slab(x, 0, 9.89, 0.08, 5.52, 0.22, pale),
+        slab(x, 0, 12.19, 0.08, 5.52, 0.18, pale),
+        slab(x, 5.3, 11.04, 0.08, 0.22, 2.12, pale),
+      )
+    }
     // The door stands nearer the inner pier, under a flat hood.
     const x = m - i * 0.4,
       z = 12.7
@@ -88,13 +99,13 @@ function entrance() {
 }
 // Timber balustrade of the avenue terrace in A46215S.
 function terrace() {
-  const wood = 0x8a7a63,
+  const wood = 0xb5ab94,
     parts: T.BufferGeometry[] = []
   for (const y of [23.46, 24.02]) parts.push(slab(0, y, 9.46, 8.6, 0.09, 0.12, wood))
   for (const x of [-4.25, ...columns.slice(1, 3), 4.25])
     parts.push(slab(x, 23.4, 9.46, 0.18, 0.92, 0.2, wood))
   for (let i = 0; i < 44; i++)
-    parts.push(slab((i - 21.5) * 0.19, 23.5, 9.42, 0.035, 0.52, 0.03, 0x4a4032))
+    parts.push(slab((i - 21.5) * 0.19, 23.5, 9.42, 0.035, 0.52, 0.03, 0x8f846e))
   return fuse(...parts)
 }
 // The free fronts: three doors under a planted cornice. Only the wall's outline
@@ -188,14 +199,48 @@ function entranceGlass() {
   return q
 }
 
+// Between the shafts lies a shallow dome with a flared lantern on it, as wide as
+// one window of the face. pc-esplanade-night looks across at it.
+function crown() {
+  const parts: T.BufferGeometry[] = []
+  const lead = 0xc9c4b6
+  parts.push(
+    turned(
+      [
+        [6.6, 25.4],
+        [6.5, 25.62],
+        ...Array.from({ length: 10 }, (_, i): [number, number] => {
+          const u = 1 - (i + 1) / 10
+          return [6.4 * u, 25.62 + 1.75 * (1 - u * u)]
+        }),
+      ],
+      48,
+      lead,
+    ),
+  )
+  parts.push(
+    slab(0, 27, 0, 2.9, 1.02, 2.9, wall),
+    slab(0, 28.02, 0, 3.06, 0.08, 3.06, pale),
+    slab(0, 28.1, 0, 3.26, 0.09, 3.26, pale),
+    slab(0, 28.19, 0, 3.46, 0.16, 3.46, pale),
+    slab(0, 28.35, 0, 3.2, 0.06, 3.2, lead),
+  )
+  // A row of small square openings runs round it.
+  for (const a of [0, 1, 2, 3])
+    for (let i = 0; i < 7; i++)
+      parts.push(
+        slab((i - 3) * 0.38, 27.62, 1.45, 0.22, 0.24, 0.02, 0x4b4d49).rotateY((a * Math.PI) / 2),
+      )
+  return fuse(...parts)
+}
+
 // Faces are numbered by the bearing they look toward: 0 south, 90 west in kit terms.
 export function wineTower(avenue: number, gallery: number) {
   box(0, 0, 0, 15.2, 6.2, 15.2, wall)
   box(0, 6, 0, 13.9, 16.8, 13.9, wall)
   box(0, 22.8, 0, 15.7, 2.5, 15.7, wall)
   box(0, 25.3, 0, 16, 0.18, 16, 0xb8ad9a)
-  box(0, 25.42, 0, 6.4, 0.6, 6.4, wall)
-  box(0, 26, 0, 7.4, 0.16, 7.4, pale)
+  relief('tower-crown', crown, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const a of [0, 90, 180, 270])
     group(0, 0, 0, a, () => {
       relief('tower-face', faceShell, 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -250,5 +295,4 @@ export function wineTower(avenue: number, gallery: number) {
         ledge(0, 6.5, 8.75, 10, { depth: 0.3, rise: 0.4, drop: 0.45, flowers: 'pale', bloom: 0.3 })
       }
     })
-  drum(0, 26.24, 0, 0.6, 0.5, pale, 8, 0.6)
 }

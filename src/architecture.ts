@@ -88,7 +88,6 @@ function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   // Added later, and built in outer/. It must not disturb the shared chance.
   if (ref === '112' || ref === '106') return
-  if (ref === '131' && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
@@ -192,8 +191,8 @@ function pavilion(p: Place) {
     const { x, z, width: across, height: up } = petitRoof
     const axis = x - p.x
     relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
-    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x505865)
-    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x737c85)
+    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x565656)
+    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x8f918e)
     return
   }
   const height = low ? Math.min(7, h * 0.68) : h

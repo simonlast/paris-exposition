@@ -209,7 +209,7 @@ place('shawl', rgb(40, 36, 40) * (1 + 0.07 * noise(300, 240, 0.8, 3) + 0.1 * noi
 place('gauze', rgb(86, 84, 80) * (1 + 0.1 * noise(200, 120, 0.7, 6))[..., None], 648, 1208)
 
 # Room: plaster, a dark skirting, worn boards and pale paint.
-place('wall', rgb(213, 206, 190) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
+place('wall', rgb(172, 178, 179) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
 place('skirt', rgb(44, 40, 38) * (1 + 0.06 * noise(64, 256, 9, 1))[..., None], 1408, 908)
 h, w = 512, 512
 im = np.empty((h, w, 3), np.float32)
@@ -221,7 +221,7 @@ for i in range(8):
 # Worn by feet: pale scuffs and dull patches cross the boards.
 im *= (1 + 0.1 * noise(h, w, 40) + 0.05 * noise(h, w, 9) + 0.05 * noise(h, w, 2, 26))[..., None]
 place('boards', im, 1408, 976)
-place('paint', rgb(232, 226, 212) * (1 + 0.012 * noise(256, 256, 2, 14) + 0.012 * noise(256, 256, 40))[..., None], 1280, 1492)
+place('paint', rgb(224, 224, 217) * (1 + 0.012 * noise(256, 256, 2, 14) + 0.012 * noise(256, 256, 40))[..., None], 1280, 1492)
 place('iron', rgb(52, 47, 43) * (1 + 0.05 * noise(64, 120, 1))[..., None], 1924, 908)
 place('plinth', rgb(38, 33, 31) * (1 + 0.05 * noise(256, 120, 1.4, 20))[..., None], 1924, 976)
 

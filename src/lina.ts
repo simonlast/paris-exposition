@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Put } from './street'
+import { stockScale } from './shopStock.ts'
 import type { Finishes } from './streetMaterials'
 type Point = [number, number]
 // A47154. Two rows of interlocking diagonal bands separated by the name.
@@ -68,7 +69,7 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
     [-1.077, 0.726],
     [0.38, 2.12],
   ])
-    put(plane, m.glass.lina.material, 0xffffff, x, 1.351, -0.035, w, 2.118, 1)
+    put(plane, m.secondaryGlass, 0xffffff, x, 1.351, -0.035, w, 2.118, 1)
   // A47154. Keep the narrow display between broad, dark side reveals.
   // The upper rebate masks the L stem but clears the foot of the letter.
   for (const i of [-1, 1]) {
@@ -85,34 +86,13 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
   metal.roughnessMap = m.satin
   metal.roughness = 0.69
   put(board, metal, 0x686868, 0, linaNameY, -0.107, 2.936, fasciaHeight, 0.092)
-  // A47154. Three dressed shop forms share one local metric frame.
-  const { geometry, material } = m.linaStock
-  geometry.name = 'Lina Mouton · textile studies'
-  put(geometry, material, 0xffffff, 0, 0, 0, 1, 1, 1)
+  // A47154. Four dressed figures, the hangings and the carpet, all placed
+  // through the camera of the plate by tools/storefront/lina.mjs.
+  for (const { geometry, material } of m.linaStock)
+    put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)
   // Reduce the optical depth of the reveal without exposing the unfinished
   // shop shell at the base, even from the side.
   bar(0, 0.26, -0.858, 2.936, 0.061, 1.55, 0x302725)
-  // Soft ambient loss depends on the clearance and span of each skirt.
-  const shelf = new T.PlaneGeometry(2.936, 1.55, 44, 20).rotateX(-Math.PI / 2)
-  const top = shelf.attributes.position
-  const levels = []
-  for (let i = 0; i < top.count; i++) {
-    const x = top.getX(i),
-      z = top.getZ(i) - 0.845
-    let light = 0.84
-    for (const [u, v, w, d, amount] of [
-      [-0.16, -0.59, 0.6, 0.23, 0.9],
-      [0.695, -0.74, 0.33, 0.19, 0.46],
-      [1.1, -0.242, 0.31, 0.19, 0.4],
-    ]) {
-      const r = ((x - u) / w) ** 2 + ((z - v) / d) ** 2
-      light *= 1 - amount * Math.exp(-r)
-    }
-    levels.push(light, light, light)
-  }
-  shelf.setAttribute('color', new T.Float32BufferAttribute(levels, 3))
-  const lining = new T.MeshStandardMaterial({ roughness: 0.91, vertexColors: true })
-  put(shelf, lining, 0x62574b, 0, 0.291, -0.858, 1, 1, 1)
   const panel = m.ceramic.clone()
   // ExtrudeGeometry gives each front face its local, metre-scale UVs.
   panel.roughness = 0.68
@@ -203,7 +183,3 @@ export function linaWindow(put: Put, m: Finishes, plane: T.BufferGeometry) {
     put(forms, panel, 0xffffff, 0, 0, -0.069, 1, 1, 1)
   }
 }
-
-// A47154. Display garments only. The supports and folds behind the leaded
-// panes are estimates. Model the cloth as a series of variable elliptical
-// sections with increasing room for folds towards the hem.

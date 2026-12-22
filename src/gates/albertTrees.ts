@@ -1,4 +1,5 @@
 import { stretch } from '../albert/egliseTrees.ts'
+import { levels } from '../albert/quayLevels.ts'
 
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
 // official report draw every trunk. 164 were read from the scans, and 27 fill
@@ -49,17 +50,45 @@ const river: readonly Point[] = [
   [-445.2, -30.3], [-576.6, -17.3], [-581.7, -16.6], [-586.7, -16.2], [-591.5, -15.7], [-596.4, -15.2],
   [-601.6, -14.7], [-606.6, -14.1],
 ]
+// Plan XI ends at Indochina, but A45446S shows dark trees behind its north wing. The two
+// rows go on at the same step until the road turns off. These sixteen are inferred.
+const beyond = (last: Point) =>
+  Array.from({ length: 8 }, (_, i): Point => [last[0] - 4.93 * (i + 1), last[1] + 0.49 * (i + 1)])
 // Beside the transformer tower stood a young tree, no taller than a bush, and one of
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
 // and plan IX none on the steps beside the house.
 const young: Record<number, { height?: number; width?: number }> = {
-  [-440.1]: { height: 3.1, width: 0.7 },
+  // The nearest tree in A45444S reaches over the avenue, above the lamp.
+  [-576.6]: { height: 19, width: 0.42 },
+  // The branch over A45446S reaches into its upper right corner only, and the crowns
+  // further on come down to the lamps and hide the corner of the wing.
+  [-628.3]: { height: 20, width: 0.62 },
+  [-643]: { height: 14.3, width: 1.12 },
+  [-648.1]: { height: 13, width: 1.1 },
+  [-440.1]: { height: 4.4, width: 0.7 },
   [-429.8]: { height: 19.5, width: 0.78 },
-  [-445.2]: { height: 7.2, width: 0.85 },
+  [-445.2]: { height: 8.5, width: 0.85 },
 }
-export const albertTrees = [street, walk, river].flatMap((row, k) =>
+// The river row stands on the strip below the parapet. A-144_0048 shows it as
+// slim young trees about 8 m tall.
+export const albertTrees = [
+  [...street, ...beyond(street.at(-1)!)],
+  [...walk, ...beyond(walk.at(-1)!)],
+  river,
+].flatMap((row, k) =>
   row.map(([x, z], i) => {
     const r = (i * 0.618 + k * 0.29) % 1
+    if (k === 2)
+      return {
+        x,
+        z,
+        row: k,
+        height: 7.2 + 2.2 * r,
+        angle: i * 2.4,
+        width: 0.6 + 0.14 * ((i * 0.37) % 1),
+        lift: levels.strip,
+        ...young[x],
+      }
     // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
     // a few leaves at its left edge.
     const slim = k === 1 && x > -306 && x < -289

@@ -20,7 +20,7 @@ import {
 } from '../southKit.ts'
 import { bronzes, braid, crafts, jar, muse, niche, prism, stagger } from './courtArt.ts'
 import { painting } from '../paintings.ts'
-import { frames, front, range, yard } from './courtSites.ts'
+import { axis as middle, frames, front, range, yard } from './courtSites.ts'
 import { courtSides } from './courtSides.ts'
 import { lalique } from './lalique.ts'
 
@@ -818,23 +818,23 @@ function forecourt() {
 export function court(p: Place): boolean {
   if (p.ref === '9') {
     lalique()
-    // On the paving inside the low iron edging, A45486.
+    // On the grass inside the low iron edging, A45486.
     for (const [x, z, a] of [
-      [-7.0, -2.4, 60],
-      [-6.2, -3.7, 100],
-      [-5.2, -4.8, 20],
-      [-3.6, -7.0, 350],
-      [-1.7, -7.1, 14],
-      [0.4, -7.05, 182],
-      [1.5, -7.1, 350],
-      [3.4, -6.95, 40],
-      [4.4, -5.75, 220],
-      [5.2, -5.0, 300],
-      [5.9, -4.2, 24],
-      [7.1, -2.6, 120],
-      [7.05, -1.0, 80],
+      [-8.4, -2.88, 60],
+      [-7.44, -4.44, 100],
+      [-6.24, -5.76, 20],
+      [-4.32, -8.4, 350],
+      [-2.04, -8.52, 14],
+      [0.48, -8.46, 182],
+      [1.8, -8.52, 350],
+      [4.08, -8.34, 40],
+      [5.28, -6.9, 220],
+      [6.24, -6.0, 300],
+      [7.08, -5.04, 24],
+      [8.52, -3.12, 120],
+      [8.46, -1.2, 80],
     ])
-      seat(x, 0.02, z, a)
+      seat(x, 0.05, z, a)
     return true
   }
   // The theatre, library and wings are drawn with the court they enclose.
@@ -870,14 +870,16 @@ export function court(p: Place): boolean {
       )
       group(axis, 0, yard.north, 0, () => cloister(side, ['', '', ''], 'N'))
     })
-    passage()
-    courtSides()
+    group(middle, 0, 0, 0, () => {
+      passage()
+      courtSides()
+    })
   })
   return true
 }
 // Draw in the solved units of courtSites.ts, landing in true metres.
 function solved(f: { k: number; z0: number; z: number }, fn: () => void) {
-  group(-axis * f.k, 0, f.z - f.k * f.z0, 0, () => sized(f.k, fn))
+  group(middle - axis * f.k, 0, f.z - f.k * f.z0, 0, () => sized(f.k, fn))
 }
 // The covered bay between the hall and the garden, on square piers.
 function passage() {

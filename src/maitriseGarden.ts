@@ -1,4 +1,5 @@
 import { galerie, walk } from './galerie/layout.ts'
+import { bankHeight } from './ground/bank.ts'
 // World metres. The gallery terrace is independent of the pavilion's
 // three entrance flights. June stair A45572S, reverse A45532S. A47095
 // constrains the south flight. The northern end is provisional.
@@ -58,15 +59,37 @@ export const terrace = {
   tread: 0.3,
   count: 6,
 }
-// The planted island before the south flight, read from A47095 to about 2 m.
-// Half axes of a rounded oblong, and the lawn under the south wall.
-export const frontPlot = { x: 31.4, z: 243.6, w: 8.6, d: 7.6 }
+// The planted square before the south flight stands on its corner. Read from the
+// air photograph. Its south edges fall on the edge of the grass in A47095.
+export const frontPlot: [x: number, z: number][] = [
+  [31.2, 239.7],
+  [35.9, 243.6],
+  [32.6, 247.1],
+  [26.8, 244.4],
+]
+// A pointed lawn between the roses and the kerb, from the air photograph.
+export const pointLawn: [x: number, z: number][] = [
+  [13.4, 235.9],
+  [26.6, 235.7],
+  [27.5, 236.7],
+  [22.4, 242.9],
+  [20.6, 242.4],
+  [16.4, 239.6],
+]
+// Both rise from the gravel in a low shoulder. At the chairs of A47095 it is
+// about half as high as before the Studium Louvre.
+const rise = 0.1
+export const frontTurf = (x: number, z: number) => bankHeight(frontPlot, x, z, rise, 0.6)
+export const pointTurf = (x: number, z: number) => bankHeight(pointLawn, x, z, rise, 0.6)
 export const lawnPlot = { west: 38.3, east: 44.9, back: 236, deep: 4.1 }
 export const fountain = { x: 42.3, z: 240.2 }
-export function inFrontPlot(x: number, z: number, pad = 0) {
-  const u = Math.abs(x - frontPlot.x) / (frontPlot.w / 2 + pad),
-    v = Math.abs(z - frontPlot.z) / (frontPlot.d / 2 + pad)
-  return u ** 3 + v ** 3 < 1
+// Shrubs fill the square, set back behind a strip of grass on the south side.
+export function inFrontShrubs(x: number, z: number, pad = 0) {
+  return frontPlot.every(([a, b], i) => {
+    const [c, d] = frontPlot[(i + 1) % frontPlot.length]
+    const inward = ((c - a) * (z - b) - (d - b) * (x - a)) / Math.hypot(c - a, d - b)
+    return inward > (i === 1 || i === 2 ? 1.35 : 0.45) - pad
+  })
 }
 // Front edge of that lawn: it swings out from the column and runs to the steps.
 export function lawnEdge(x: number) {
@@ -87,6 +110,7 @@ export function terraceEdge(z: number) {
   return dz <= 2.15 ? 51.38 : Math.min(50.9, 55.05 - dz)
 }
 export function maitriseGardenHeight(x: number, z: number) {
+  if (z > 239 && x > 26 && x < 37) return frontTurf(x, z)
   if (
     x > rear ||
     x < head - run - tread ||
@@ -105,7 +129,7 @@ export function maitriseGardenHeight(x: number, z: number) {
 // approach can pass through the clear width between the stair cheeks.
 export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   // The grass before the shrubs, where the chairs stand, can be walked on.
-  if (z < 245 + pad && inFrontPlot(x, z, pad)) return true
+  if (inFrontShrubs(x, z, pad)) return true
   if (x > 10 && x < 38 && z > 192 && z < 218 && near(figureLawn, x, z, pad)) return true
   for (const b of roseBeds)
     if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) return true
@@ -125,7 +149,8 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   )
     return false
   // A45499S was taken from right beside the end of the bank.
-  if (z > turf - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad) return true
+  if (z > turf - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad)
+    return true
   if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[0].right - pad)
     return true
   // The railing along the north edge, up to the walk.

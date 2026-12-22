@@ -10,7 +10,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | ---- | ------------------------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
 | 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
 | 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
-| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door is drawn, the room behind only as seen    |
+| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door stands open on a dark lobby, as seen      |
 | 8    | Foreign gallery, Bernard’s patio     | Patio with the dancers and its door                 | A46160                    | Open from the porch; the door is drawn, the room behind only as seen      |
 | 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Walk in from the avenue, up the steps to the open middle door of the west wing |
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
@@ -53,7 +53,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
 | 119  | Maison d'Alsace     | Court and ground floor                 | A45706S, A48012                   | Can be walked                                                             |
 | 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
-| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
+| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Walk in through any of the three doors of the porch                       |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
 | 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
 | 120a | Village church | Nave, choir and two side chapels | CNAM-II-25, ministry notices 00159593, 628, 629, 630 | Walk in through the glazed porch, up between the pews to the rail. Choir and chapels are seen over their rails. Vault and glass inferred |

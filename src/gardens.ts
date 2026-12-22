@@ -237,9 +237,10 @@ export function grassPlot(
   key: string,
   line: Ring,
   height: (x: number, z: number) => number,
-  options: { wild?: boolean; tile?: number } = {},
+  // `fine` is the longest side of a triangle of the ground, for a rounded bank.
+  options: { wild?: boolean; tile?: number; fine?: number } = {},
 ) {
-  grassGround(key, line, height, options.wild)
+  grassGround(key, line, height, options.wild, options.fine)
   turfed(line, height, options)
 }
 export const grassGround = (
@@ -247,7 +248,8 @@ export const grassGround = (
   line: Ring,
   height: (x: number, z: number) => number,
   wild = false,
-) => sward(key, () => sheet(line, height, 0.8), wild)
+  fine = 0.8,
+) => sward(key, () => sheet(line, height, fine), wild)
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
 export function roughGrass(
@@ -332,7 +334,12 @@ export function fringe(
         size: 0.9,
         height: (wild ? 1 : 1.3) * uneven(x, z),
         turn: Math.atan2(-uz, ux),
-        tilt: new T.Vector3(over * ox, 1, over * oz).normalize(),
+        // Lie along a bank as well, or half of the tile would sink into it.
+        tilt: new T.Vector3(
+          over * ox + (height(x - 0.2, z) - height(x + 0.2, z)) / 0.4,
+          1,
+          over * oz + (height(x, z - 0.2) - height(x, z + 0.2)) / 0.4,
+        ).normalize(),
       })
     }
     along -= length
@@ -500,6 +507,69 @@ export function globe(x: number, z: number, w: number, h: number, y: number, sha
       }
     }),
   )
+}
+
+const up = new T.Vector3(0, 1, 0)
+// Box or yew cut to a turned shape, seen from close by. `profile` gives [radius,
+// height] from the foot up, in metres. The tufts are half the size of a hedge's,
+// so that leaves keep their true size on a small shape. A45505. With `laurel` it
+// is cherry laurel, cut loosely. A45582.
+export function shorn(x: number, y: number, z: number, profile: [number, number][], shade = 0.3, laurel = false) {
+  const r = dice(x, z)
+  const fine = laurel ? 1 : 0.5
+  const runs = profile.slice(1).map(([b, k], i) => {
+    const [a, h] = profile[i]
+    return { a, b, h, k, slant: Math.hypot(b - a, k - h), area: Math.PI * (a + b) * Math.hypot(b - a, k - h) }
+  })
+  relief(
+    'shorn ' + profile.join(),
+    () =>
+      new T.LatheGeometry(
+        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - 0.05), h - (q ? 0 : 0.05))),
+        16,
+      ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0x11160b,
+  )
+  const top = profile.at(-1)![1],
+    tufts: Seedling[] = []
+  let i = 0
+  for (const { a, b, h, k, slant, area } of runs) {
+    const n = Math.ceil(area / (laurel ? 0.0165 : 0.0135))
+    for (let j = 0; j < n; j++, i++) {
+      // Even over the cone between the two rings.
+      const w = (j + r()) / n,
+        t = Math.abs(a - b) < 1e-3 ? w : (a - Math.sqrt(a * a + (b * b - a * a) * w)) / (a - b)
+      const turn = i * 2.39996 + 0.5 * r(),
+        [cx, cz] = [Math.cos(turn), Math.sin(turn)]
+      const level = h + (k - h) * t,
+        round = a + (b - a) * t
+      const out = round + 0.03 * swell(x + 3 * cx, 5 * level, z + 3 * cz) - 0.03
+      tufts.push({
+        x: x + cx * out,
+        y: y + level,
+        z: z + cz * out,
+        size: fine * (0.85 + 0.35 * r()),
+        height: fine * (0.8 + 0.6 * r() + (r() < 0.05 ? 0.5 : 0)),
+        turn: r() * 6.3,
+        tilt: new T.Vector3(
+          (cx * (k - h)) / slant + 0.5 * (r() - 0.5),
+          (a - b) / slant + 0.25 * r(),
+          (cz * (k - h)) / slant + 0.5 * (r() - 0.5),
+        )
+          .normalize()
+          .addScaledVector(up, laurel ? 0.75 : 0)
+          .normalize(),
+        shade: Math.min(0.75, shade + 0.25 * (1 - level / top) + 0.25 * r() * r()),
+      })
+    }
+  }
+  grow(laurel ? 'laurelSprig' : 'box', tufts)
 }
 
 // A small ball of box on a pot. y is the underside. A45420S.

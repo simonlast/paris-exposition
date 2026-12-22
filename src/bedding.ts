@@ -3,6 +3,7 @@ import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { cell, meadow } from './meadow.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
+import { needles } from './sprigs.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import {
@@ -744,8 +745,8 @@ const broad = {
   leaves: 20,
   leaf: 0.04,
   height: 0.21,
-  dark: [0.07, 0.088, 0.046],
-  fresh: [0.265, 0.28, 0.17],
+  dark: [0.08, 0.098, 0.064],
+  fresh: [0.31, 0.33, 0.235],
 } as const
 const silver = {
   shoots: 7,
@@ -837,6 +838,28 @@ const species = {
     whole: 9,
     coarse: 2.6,
     forms: 2,
+  },
+  // One bunch of cherry laurel, for a clipped shape seen from close by. The long
+  // leaves stand up and outward from the cut. A45582.
+  laurelSprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 6,
+        length: 0.098,
+        width: 0.033,
+        dark: [0.034, 0.05, 0.03],
+        fresh: [0.12, 0.15, 0.08],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    fine: 2.6, near: 11,
+    coarse: 2.4,
+    forms: 5,
   },
   // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
   screen: {
@@ -1794,7 +1817,7 @@ const ladder = (kind: Species): Level[] => {
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
-const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
+export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
@@ -1860,7 +1883,10 @@ class Close {
   chosen: Int8Array
   last = V(Infinity, 0, 0)
   zoom = 1
-  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[]) {
+  // Whether its nearest mesh still waits for its needles.
+  sprigs: boolean
+  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[], sprigs: boolean) {
+    this.sprigs = sprigs
     this.levels = levels
     this.until = until
     this.whole = whole
@@ -1893,6 +1919,13 @@ class Close {
       this.sort(eye)
     }
     for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
+    const [first] = this.levels
+    if (this.sprigs && first?.visible) {
+      const { attributes, index } = needles(first.geometry)
+      for (const [k, a] of Object.entries(attributes)) first.geometry.setAttribute(k, a)
+      first.geometry.setIndex(index)
+      this.sprigs = false
+    }
   }
   // Its plants drawn with their full leaves.
   within(out: Plant[]) {
@@ -2064,6 +2097,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         nearby.map((level) => level.until),
         plot,
         own,
+        needled.has(kind),
       )
       if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
       return bed

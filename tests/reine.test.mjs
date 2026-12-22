@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
 import { reinePair } from '../src/reine.ts'
-import { deck } from '../src/model.ts'
-import { lens } from '../tools/lens.mjs'
-const cube = new T.BoxGeometry(),
-  plane = new T.PlaneGeometry()
-const mat = () => new T.MeshBasicMaterial()
-const m = { stone: mat(), ceramic: mat(), bronze: mat(), stucco: mat(), secondaryGlass: mat() }
-const glass = mat(),
-  parts = []
+import { pair } from '../src/reinePlan.ts'
+import { reineStock } from '../tools/storefront/stock.mjs'
+
+const mat = () => new T.MeshBasicMaterial({ side: T.DoubleSide })
+const m = { stone: mat(), stucco: mat(), secondaryGlass: mat(), reine: reineStock }
+const parts = []
 reinePair(
   (g, material, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
     assert.ok(material && w > 0 && h > 0 && d > 0)
@@ -21,136 +20,104 @@ reinePair(
     parts.push(o)
   },
   m,
-  cube,
-  plane,
-  glass,
+  new T.BoxGeometry(),
+  new T.PlaneGeometry(),
+  0xffffff,
 )
-const opaque = parts.filter((o) => o.geometry !== plane)
-const local = new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(8.5, deck(0, -38.5), -38.5)
-const camera = lens({
-  x: 4.0263946,
-  eye: 1.4479366,
-  z: -37.7852227,
-  yaw: 85.4542323,
-  pitch: -1.0806526,
-  fov: 65.621764,
-  shift: 0.2769184,
-  roll: -0.3242158,
-  aspect: 2000 / 1275,
-})
-// Maciet 309-19-15, 2000 × 1275. Camera fitted to masonry and railing.
-// Cast on the whole shop in metres, excluding only transmitted glass.
+const panes = parts.filter((o) => o.material === m.secondaryGlass)
+const solid = parts.filter((o) => o.material !== m.secondaryGlass)
+
+// Maciet 309-19-15, 2000 x 1275, through the camera fitted to it, in metres
+// from the middle of the pair. See research/shop-cameras.md.
+const lens = new T.PerspectiveCamera(69.965, 2000 / 1275, 0.05, 50)
+lens.position.set(0.6193, 1.6784, 4.0951)
+const rad = Math.PI / 180
+lens.rotation.set(0.0383 * rad, 3.857 * rad, -0.1821 * rad, 'YXZ')
+lens.projectionMatrix.elements[9] = 2 * 0.2582
+lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert()
+lens.updateMatrixWorld()
 const ray = new T.Raycaster()
-const inverse = local.clone().invert()
-function first(x, y) {
-  ray.setFromCamera(new T.Vector2(x / 1000 - 1, 1 - y / 637.5), camera)
-  ray.ray.applyMatrix4(inverse)
-  return ray.intersectObjects(opaque, false)[0]?.object.geometry
+const seen = (px, py) => {
+  ray.setFromCamera(new T.Vector2(px / 1000 - 1, 1 - py / 637.5), lens)
+  // The bay is squeezed along x only.
+  ray.ray.origin.x /= pair.scale
+  ray.ray.direction.x /= pair.scale
+  ray.ray.direction.normalize()
+  return ray.intersectObjects(solid, false)[0]
 }
-test('Reine and Florina inscriptions face the street, with open counters', () => {
-  const reine = "A LA REINE D'ANGLETERRE",
-    florina = 'FLORINA · ART ET PARFUM'
-  for (const [x, y] of [
-    [252, 642],
-    [296, 633],
-    [379, 630],
-    [409, 642],
-    [494, 627],
-    [191, 726],
-    [337, 705],
-    [405, 711],
-    [459, 714],
-    [520, 711],
-  ]) {
-    assert.equal(first(x, y)?.name, reine, `${x}, ${y}`)
+const name = (px, py) => seen(px, py)?.object.geometry.name.split(' · ')[1]
+
+test('7 and 9 · every baked part is sound and keeps between the piers', () => {
+  const baked = solid.filter((o) => o.geometry.name.startsWith('Reine · '))
+  assert.equal(baked.length, 8)
+  for (const o of baked) {
+    const { position, normal, uv, color } = o.geometry.attributes
+    assert.ok(position.count < 65536, o.geometry.name)
+    for (const a of [normal, uv, color]) assert.equal(a.count, position.count)
+    const box = new T.Box3().setFromObject(o)
+    assert.ok(Math.max(-box.min.x, box.max.x) * pair.scale < 4.25, o.geometry.name)
+    assert.ok(box.min.y > 0.24 && box.max.y < 3.95, o.geometry.name)
+    assert.ok(box.max.z < 0.14 && box.min.z > -pair.back - 0.05, o.geometry.name)
   }
+})
+
+test('7 and 9 · letters, flowers and panel stand where the plate has them', () => {
+  // Strokes of A LA REINE D'ANGLETERRE, light wood on the dark fanlight.
   for (const [x, y] of [
-    [1197, 540],
-    [1258, 526],
-    [1319, 540],
-    [1389, 539],
-    [1465, 529],
-    [1547, 518],
-    [1226, 586],
-    [1262, 615],
-    [1316, 597],
-    [1339, 595],
-    [1345, 619],
-    [1360, 621],
-    [1464, 611],
-    [1511, 596],
-    [1599, 596],
-    [1615, 593],
-  ]) {
-    assert.equal(first(x, y)?.name, florina, `${x}, ${y}`)
-  }
-  for (const [x, y] of [
-    [1348, 535],
-    [1410, 518],
-    [1225, 610],
-    [1374, 592],
+    [265, 651],
+    [295, 649],
+    [375, 649],
+    [204, 720],
+    [273.5, 720],
+    [413.5, 720],
   ])
-    assert.equal(first(x, y), cube)
-})
-test('Only the avenue glass uses the planar mirror. The river rail stays visible through the furrier’s door', () => {
-  const windows = parts.filter((o) => o.geometry === plane)
-  const facing = windows.filter((o) => o.material === glass)
-  assert.deepEqual(
-    facing.map((o) => o.position.z),
-    [-0.26, -0.302],
-  )
-  assert.equal(windows.length, 4)
-  for (const o of windows)
-    assert.equal(Math.sign(o.getWorldDirection(new T.Vector3()).z), o.material === glass ? 1 : -1)
+    // prettier-ignore
+    assert.equal(name(x, y), 'goods', `${x}, ${y}`)
+  // Strokes of FLORINA ART PARFUM.
   for (const [x, y] of [
-    [661, 997],
-    [680, 997],
-    [705, 997],
-    [725, 997],
-    [692, 1050],
-    [702, 850],
-    [657, 950],
-    [747, 920],
+    [1197, 538],
+    [1271, 536],
+    [1320, 537],
+    [1471, 530.5],
+    [1268, 609.5],
+    [1363, 607],
+    [1662, 599],
+  ]) {
+    // Cut letters stand 34 mm before the painted board, which is baked with them.
+    assert.equal(name(x, y), 'goods', `${x}, ${y}`)
+    const [z] = seen(x, y).point.toArray().slice(2)
+    assert.ok(Math.abs(z - 0.034) < 0.003, `${x}, ${y}: ${z}`)
+  }
+  // Dull gilt hearts, proud of the board, of the star flowers, on both strips and on the splay.
+  for (const [x, y] of [
+    [1037, 744],
+    [1071, 809],
+    [1834, 713],
+    [1797, 795],
+    [1834, 870],
+    [1727, 736],
   ])
-    assert.equal(first(x, y), undefined)
-  assert.equal(first(880, 961), cube)
-  assert.equal(first(1391, 840), cube)
+    // prettier-ignore
+    assert.equal(name(x, y), 'goods', `${x}, ${y}`)
+  assert.equal(name(690, 670), 'goods')
 })
-test('All perfume flasks sit on shelves, with their stoppers in the necks', () => {
-  const perfume = opaque.filter((o) =>
-    /^Perfume · (body|urn|dispenser|bevel|stem)$/.test(o.geometry.name),
-  )
-  assert.equal(perfume.length, 32)
-  for (const o of perfume) {
-    ray.set(o.position.clone().add(new T.Vector3(0, 0.01, 0)), new T.Vector3(0, -1, 0))
-    const [seat] = ray.intersectObjects(
-      opaque.filter((p) => p !== o),
-      false,
-    )
-    assert.equal(seat.object.geometry, cube)
-    assert.ok(Math.abs(seat.distance - 0.01) < 1e-5)
-    const cap = opaque.find(
-      (p) =>
-        p.geometry.name.endsWith('stopper') &&
-        p.position.x === o.position.x &&
-        p.position.z === o.position.z &&
-        Math.abs(p.position.y - o.position.y - 0.8 * o.scale.y) < 1e-5,
-    )
-    assert.ok(
-      cap && new T.Box3().setFromObject(o, true).intersectsBox(new T.Box3().setFromObject(cap, true)),
-    )
-  }
+
+test('7 · the figures stand clear of each other, with the river front behind', () => {
+  assert.ok(['fur', 'cloth'].includes(name(545, 1000)))
+  assert.ok(['cloth', 'fur'].includes(name(385, 980)))
+  assert.equal(name(438, 937), 'wax')
+  assert.equal(name(445, 1140), 'goods')
+  // Between the two at the back the view is open to the balustrade.
+  assert.equal(seen(700, 960), undefined)
 })
-test('Mounted oval covers its easel and the shared stock stays within budget', () => {
-  for (const dx of [-0.094, 0.094]) {
-    ray.set(new T.Vector3(-2.642 + dx, 0.631, 0.1), new T.Vector3(0, 0, -1))
-    const hits = ray.intersectObjects(opaque, false)
-    assert.equal(hits[0].object.geometry.name, 'Oval')
-    assert.ok(hits.some((p) => p.object.geometry === cube && p.object.scale.x === 0.015))
-  }
-  let bytes = parts.length * 76
-  for (const g of new Set(parts.map((o) => o.geometry)))
-    bytes +=
-      g.index.array.byteLength + Object.values(g.attributes).reduce((a, v) => a + v.array.byteLength, 0)
-  assert.ok(bytes <= 350_000, `${bytes} bytes`)
+
+test('7 and 9 · each light has its pane, facing out', () => {
+  assert.equal(panes.length, 7)
+  for (const o of panes) assert.ok(o.getWorldDirection(new T.Vector3()).z > 0.99)
+})
+
+test('7 · the painted panel is a tracing, drawn at a few depths of tone', () => {
+  const { levels, rings } = JSON.parse(readFileSync(new URL('../tools/storefront/reine_panel.json', import.meta.url))) // prettier-ignore
+  assert.equal(levels.length, rings.length)
+  assert.ok(rings.every((list) => list.length && list.every((r) => r.length % 2 === 0)))
 })

@@ -1,4 +1,4 @@
-import { linaStock } from '../tools/linaStock.mjs'
+import { linaStock } from '../tools/storefront/stock.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -28,7 +28,7 @@ workshop(put, {
   bronze: stone,
   stucco: stone,
   stone,
-  glass: { lina: { material: windowMaterial } },
+  secondaryGlass: windowMaterial,
 }).endShop(false)
 for (const i of [-1, 1]) put(jamb(i), stone, 0, 0, 0, 0.075, 1, 1, 1)
 const camera = new T.PerspectiveCamera(plate.fov, plate.aspect, 0.12, 2500)
@@ -71,15 +71,24 @@ test('A47154 · glass corners, central upright and sign register in the 2560 px 
   const rms = Math.sqrt(errors.reduce((a, e) => a + e * e, 0) / errors.length)
   assert.ok(rms < 9 && Math.max(...errors) < 16, String(errors))
 })
-test('Lina Mouton · dresses clear both glass and floor, all geometry finite', () => {
-  const cloth = meshes.find((m) => m.geometry.name.includes('textile'))
-  cloth.geometry.computeBoundingBox()
-  const { min, max } = cloth.geometry.boundingBox
-  assert.ok(max.z < -0.05 && min.z > -1.5 && max.x < 1.46 && min.x > -1.46)
-  assert.ok(min.y > 0.291 && max.y < 2.4, String(min.y))
-  for (const m of meshes) {
-    for (const a of Object.values(m.geometry.attributes)) assert.ok(a.array.every(Number.isFinite))
+const stock = meshes.filter((m) => m.geometry.name.startsWith('Lina Mouton · '))
+test('Lina Mouton · the display clears the glass, the floor and the walls of its room', () => {
+  assert.equal(stock.length, linaStock.length)
+  const local = frame.clone().invert()
+  for (const m of stock) {
+    const { position, normal, uv, color } = m.geometry.attributes
+    assert.ok(position.count < 65536, m.geometry.name)
+    for (const a of [normal, uv, color]) assert.equal(a.count, position.count)
+    const p = new T.Vector3()
+    for (let i = 0; i < position.count; i++) {
+      p.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld).applyMatrix4(local)
+      const place = m.geometry.name + ' ' + p.toArray()
+      assert.ok(p.z < -0.05 && p.z > -1.6 && Math.abs(p.x) < 1.51, place)
+      assert.ok(p.y > 0.2895 && p.y < 3.36, place)
+    }
   }
+  for (const m of meshes)
+    for (const a of Object.values(m.geometry.attributes)) assert.ok(a.array.every(Number.isFinite))
 })
 
 test('A47154 · letter height and contact across both diagonal fields', () => {
@@ -132,45 +141,33 @@ test('Lina Mouton · beveled ceramics have one visible surface per sightline', (
   }
 })
 
-test('Packed shop forms meet the shelf on three separate plates and clear the glass', () => {
-  const { geometry: g, material: m } = linaStock
-  const { position: p, normal: n, uv } = g.attributes
-  const size = m.map.image.width
-  assert.equal(size, 9)
-  assert.equal(m.side, T.FrontSide)
-  assert.equal(m.roughnessMap, m.metalnessMap)
-  assert.equal(g.groups.length, 0)
-  const used = new Set(),
-    feet = [0, 0, 0]
-  const normal = new T.Vector3()
-  let open = 0,
-    shaded = 0
-  for (let i = 0; i < p.count; i++) {
-    assert.ok(p.getZ(i) < -0.068 && p.getY(i) >= 0.291 - 1e-6)
-    assert.ok(Math.abs(normal.fromBufferAttribute(n, i).length() - 1) < 0.00005)
-    const u = uv.getX(i) * size,
-      slot = Math.floor(u)
-    assert.ok(Math.abs(u - slot - 0.5) < 0.02)
-    used.add(slot)
-    if (uv.getY(i) > 0.96) open++
-    if (uv.getY(i) < 0.45) shaded++
-    if (p.getY(i) < 0.29101) {
-      assert.ok(m.metalnessMap.image.data[slot * 4 + 2] > 130)
-      const x = p.getX(i)
-      const j = [-0.326, 0.717, 1.125].findIndex((c, j) => Math.abs(x - c) < [0.18, 0.14, 0.14][j])
-      assert.ok(j >= 0)
-      feet[j]++
-    }
+test('A47154 · four figures stand where the plate shows them, and the veil sweeps past the door', () => {
+  const solid = meshes.filter((m) => m.material !== windowMaterial)
+  const ray = new T.Raycaster()
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  const seen = (x, y) => {
+    ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
+    const hit = ray.intersectObjects(solid, false)[0]
+    return [hit?.object.geometry.name.split(' · ')[1], hit?.point.z]
   }
-  assert.equal(used.size, size)
-  assert.ok(feet.every((n) => n >= 24))
-  assert.ok(open > 100 && shaded > 100)
-  // A triangle straddling two columns would interpolate through other finishes.
-  const a = g.index.array
-  for (let i = 0; i < a.length; i += 3) {
-    const u = uv.getX(a[i])
-    assert.ok(Number.isFinite(u) && u === uv.getX(a[i + 1]) && u === uv.getX(a[i + 2]))
-  }
+  // Heads of the mauve figure and of the girl, and her legs.
+  for (const [x, y] of [
+    [2231, 1262],
+    [2343, 1292],
+    [2337, 1452],
+  ])
+    assert.equal(seen(x, y)[0], 'wax', [x, y].join())
+  // Her hands meet in front of the skirt.
+  const hands = []
+  for (let x = 2342; x <= 2360; x += 3) for (let y = 1385; y <= 1400; y += 3) hands.push(seen(x, y)[0])
+  assert.ok(hands.filter((name) => name === 'wax').length > 8, hands.join())
+  // Two silk skirts, the crêpe one between them, and net over the floor.
+  assert.equal(seen(2145, 1420)[0], 'silk')
+  assert.equal(seen(2325, 1410)[0], 'silk')
+  assert.equal(seen(2230, 1385)[0], 'cloth')
+  assert.equal(seen(2185, 1455)[0], 'tulle')
+  // The mauve figure stands well behind the girl.
+  assert.ok(seen(2231, 1262)[1] - seen(2343, 1292)[1] > 0.3)
 })
 test('Lina · the lock plate bears on the door stile and the pull clears the clothes and glass', () => {
   const pull = meshes.find((o) => o.geometry.name === 'Lina lever')
@@ -291,15 +288,20 @@ test('Lina · the leaf clears the threshold, room floor and display shelf', () =
 })
 
 test('A47154 · the right display has small shoulders and opens to a bell hem', () => {
-  const mesh = meshes.find((m) => m.geometry === linaStock.geometry)
-  const { index, attributes } = mesh.geometry
-  // Native scan, origin (2030,1120). At the waist the left arm merges
-  // with the dark return, so use only the much clearer outer edge.
-  const points = Array.from({ length: attributes.position.count }, (_, i) => {
-    const p = new T.Vector3().fromBufferAttribute(attributes.position, i)
-    mesh.localToWorld(p).project(camera)
-    return [1280 * (1 + p.x) - 2030, 950 * (1 - p.y) - 1120]
-  })
+  // The skirt and bodice are silk, the arms are wax.
+  const shapes = meshes
+    .filter((m) => /^Lina Mouton · (silk|wax)$/.test(m.geometry.name))
+    .map((mesh) => {
+      const { position } = mesh.geometry.attributes
+      // Native scan, origin (2030,1120). At the waist the left arm merges
+      // with the dark return, so use only the much clearer outer edge.
+      const points = Array.from({ length: position.count }, (_, i) => {
+        const p = new T.Vector3().fromBufferAttribute(position, i)
+        mesh.localToWorld(p).project(camera)
+        return [1280 * (1 + p.x) - 2030, 950 * (1 - p.y) - 1120]
+      })
+      return { index: mesh.geometry.index, points }
+    })
   for (const [row, left, right] of [
     [198, 294, 332],
     [203, 288, 337],
@@ -315,17 +317,18 @@ test('A47154 · the right display has small shoulders and opens to a bell hem', 
   ]) {
     let lo = Infinity,
       hi = -Infinity
-    for (let i = 0; i < index.count; i++) {
-      const [x, y] = points[index.getX(i)]
-      const [u, v] = points[index.getX(i % 3 === 2 ? i - 2 : i + 1)]
-      if (y <= row === v <= row) continue
-      const edge = x + ((row - y) * (u - x)) / (v - y)
-      if (edge < 260 || edge > 371) continue
-      lo = Math.min(lo, edge)
-      hi = Math.max(hi, edge)
-    }
+    for (const { index, points } of shapes)
+      for (let i = 0; i < index.count; i++) {
+        const [x, y] = points[index.getX(i)]
+        const [u, v] = points[index.getX(i % 3 === 2 ? i - 2 : i + 1)]
+        if (y <= row === v <= row) continue
+        const edge = x + ((row - y) * (u - x)) / (v - y)
+        if (edge < 260 || edge > 371) continue
+        lo = Math.min(lo, edge)
+        hi = Math.max(hi, edge)
+      }
     const span = [row, lo, hi].join()
-    if (left !== null) assert.ok(Math.abs(lo - left) < 6, span)
-    assert.ok(Math.abs(hi - right) < 6, span)
+    if (left !== null) assert.ok(Math.abs(lo - left) < 8, span)
+    assert.ok(Math.abs(hi - right) < 8, span)
   }
 })

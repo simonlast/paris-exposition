@@ -124,15 +124,15 @@ export const dumas = {
 // independent inspection lenses. The museum image stays external.
 export const florina = {
   id: 'MAD-Florina',
-  x: 4.02639,
-  z: -36.98522,
+  x: 4.405,
+  z: -37.081,
   y: 1.62,
-  eye: 1.44794,
-  yaw: 85.4542,
-  pitch: -1.08065,
-  roll: -0.32422,
-  fov: 65.6218,
-  shift: 0.276918,
+  eye: 1.6345,
+  yaw: 86.143,
+  pitch: 0.0383,
+  roll: -0.1821,
+  fov: 69.965,
+  shift: 0.2582,
   aspect: 2000 / 1275,
 }
 // Manuel frères, plate XVII. Frame the entire sheet so that the

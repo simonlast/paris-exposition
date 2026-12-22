@@ -430,10 +430,12 @@ function glovePavilionLawn() {
     [33.9, -4.4, 0.8, 0.72],
   ])
   for (const [u, v, h, width] of [
-    [30.2, -28.8, 6.8, 0.9],
-    [31.2, -29, 5, 1.05],
-    [29.4, -28.4, 5.1, 1],
-    [30.4, -28.1, 4.4, 1.1],
+    // The russet peak behind the trellis in A47096S and the thicket of A45568S
+    // meet here, at 5.5 m high and 2.4 m across.
+    [30.3, -30.3, 5.9, 0.64],
+    [29.8, -29.9, 4.7, 0.62],
+    [30.85, -30.6, 4.5, 0.62],
+    [30.5, -29.7, 3.8, 0.7],
   ] as const)
     sapling(u, v, h, width, turf(u, v) - 0.3)
   // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
