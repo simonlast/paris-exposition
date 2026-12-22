@@ -293,3 +293,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47983, the door of class 7                          | release 20            | first critique  |               |                | 3.5: five statues missing, a trunk over the column                           |
 | A47965S, the decorators' court                       | release 20            | first critique  |               |                | 3.5: five statues missing, waxy reliefs, no room behind the door             |
 | A47920, the main gate with the Grand Palais          | release 20            | first critique  |               |                | 2.5: screens dissolve, soft tower crowns, road without setts                 |
+| A47092S, the diamond pavilion's dome                 | release 20            | first critique  |               |                | 3: awnings over the lettering, trees missing, dark ribs                      |
+| A45542S, the Spanish porch                           | 7e586763              | first critique  |               |                | 2.5: lettering matches; arms, trees and white walls do not                   |

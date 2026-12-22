@@ -1285,6 +1285,43 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.
 
+## A47092S
+
+**Diamond pavilion · Workshop windows** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47092S.webp" width="300" alt="Photograph A47092S"> | <img src="../../critique/pictures/A47092S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47092S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47092S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47092S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47092S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47092S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47092S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 51 | 52 | 52 | 52 | 51 | 51 | 52 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Above and behind: the photograph has only sky and tall dark trees on both sides. In the scene huge beams and a slab hang over the dome and cut across the sky, and the trees are replaced by pale buildings and one tree at the right edge.
+2. Windows: in the photograph the glass is clear, with pale blinds, soft curtains, a lit workshop with tools, and several lines of lettering. The scene has flat black panels between metallic-looking curtains, with nothing inside and part of the lettering missing.
+3. Gables and columns: the photograph has thin, translucent yellow honeycomb glass and flat oval spirals climbing the dark columns. The scene has opaque orange-brown panels and small round knobs in double rows, and the window bars are thicker and darker.
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. Three orange awnings cover the upper windows. The photograph has none, and shows the lettering ET DES LAPIDAIRES and the names at the left. If another photograph shows them lowered, write that choice in the rules.
+2. The tall forked trees that fill the left of the photograph are missing; the scene has empty sky, a low wall and a red-roofed building.
+3. The ribs of the dome are outlined in dark brown like leaded glass. The photograph shows pale ribs in the tone of the panels, seen only by their thin shadows.
+4. The relief on the star points is puffy like clay, and the honeycomb is lost behind straight bars. The photograph shows shallow, crisp, overlapping discs and spirals, and clear pale hexagons.
+5. The workbench in the window is one picture of a machine, mirrored and repeated four times.
+6. The posts are thick with faceted caps, nine instead of eight, joined by a smooth cord. The photograph shows slim posts with round balls and a twisted chain; the road is a blank cream sheet.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 dome facets | fail | fail | Dark brown outlines on every rib |
+| 02 points and star panels | fail | fail | Puffy buttons for the shallow relief |
+| 03 shop windows and lettering | fail | fail | Orange awnings over the lettering |
+| 04 bead columns | fail | fail | Awnings hide the column tops |
+| 05 posts and chain | fail | fail | Smooth cord for the twisted chain |
+| 06 trees behind | fail | fail | Empty sky where tall trees stood |
+
+**Next:** Three orange awnings cover the upper windows. The photograph has none, and shows the lettering ET DES LAPIDAIRES and the names at the left. If another photograph shows them lowered, write that choice in the rules.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
@@ -1989,23 +2026,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 7. Near cypress should be slim and ragged; the white notice on the pillar is missing
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-
-## A47092S
-
-**Diamond pavilion · Workshop windows** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47092S.webp" width="300" alt="Photograph A47092S"> | <img src="../../critique/pictures/A47092S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47092S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47092S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47092S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47092S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47092S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47092S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 51 | 52 | 52 | 52 | 51 | 51 | 52 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Above and behind: the photograph has only sky and tall dark trees on both sides. In the scene huge beams and a slab hang over the dome and cut across the sky, and the trees are replaced by pale buildings and one tree at the right edge.
-2. Windows: in the photograph the glass is clear, with pale blinds, soft curtains, a lit workshop with tools, and several lines of lettering. The scene has flat black panels between metallic-looking curtains, with nothing inside and part of the lettering missing.
-3. Gables and columns: the photograph has thin, translucent yellow honeycomb glass and flat oval spirals climbing the dark columns. The scene has opaque orange-brown panels and small round knobs in double rows, and the window bars are thicker and darker.
-
-**Next:** Remove the old plain roof of plot 36, which still floats over the new model.
 
 ## A45517S
 

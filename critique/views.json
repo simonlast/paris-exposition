@@ -12178,7 +12178,7 @@
  "A47092S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "Remove the old plain roof of plot 36, which still floats over the new model.",
+  "next": "Three orange awnings cover the upper windows. The photograph has none, and shows the lettering ET DES LAPIDAIRES and the names at the left. If another photograph shows them lowered, write that choice in the rules.",
   "simon": [],
   "verdicts": [
    {
@@ -12191,6 +12191,67 @@
      "Gables and columns: the photograph has thin, translucent yellow honeycomb glass and flat oval spirals climbing the dark columns. The scene has opaque orange-brown panels and small round knobs in double rows, and the window bars are thicker and darker."
     ],
     "holds": "The faceted dome, pointed gables, blue oval jewels, patterned band and chain posts match closely."
+   },
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Three orange awnings cover the upper windows. The photograph has none, and shows the lettering ET DES LAPIDAIRES and the names at the left. If another photograph shows them lowered, write that choice in the rules.",
+     "The tall forked trees that fill the left of the photograph are missing; the scene has empty sky, a low wall and a red-roofed building.",
+     "The ribs of the dome are outlined in dark brown like leaded glass. The photograph shows pale ribs in the tone of the panels, seen only by their thin shadows.",
+     "The relief on the star points is puffy like clay, and the honeycomb is lost behind straight bars. The photograph shows shallow, crisp, overlapping discs and spirals, and clear pale hexagons.",
+     "The workbench in the window is one picture of a machine, mirrored and repeated four times.",
+     "The posts are thick with faceted caps, nine instead of eight, joined by a smooth cord. The photograph shows slim posts with round balls and a twisted chain; the road is a blank cream sheet."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 dome facets",
+      "real": false,
+      "true": false,
+      "worst": "Dark brown outlines on every rib"
+     },
+     {
+      "name": "02 points and star panels",
+      "real": false,
+      "true": false,
+      "worst": "Puffy buttons for the shallow relief"
+     },
+     {
+      "name": "03 shop windows and lettering",
+      "real": false,
+      "true": false,
+      "worst": "Orange awnings over the lettering"
+     },
+     {
+      "name": "04 bead columns",
+      "real": false,
+      "true": false,
+      "worst": "Awnings hide the column tops"
+     },
+     {
+      "name": "05 posts and chain",
+      "real": false,
+      "true": false,
+      "worst": "Smooth cord for the twisted chain"
+     },
+     {
+      "name": "06 trees behind",
+      "real": false,
+      "true": false,
+      "worst": "Empty sky where tall trees stood"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -17330,6 +17391,82 @@
       "real": false,
       "true": false,
       "worst": "Separate puffs instead of dense bands"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A45542S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "Spanish porch 7e586763",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.",
+     "The arms are loose shards on a smooth oval slab. The photograph shows a dense carved relief with a stepped outline, a chain of links round the shield and a square panel below.",
+     "The upper building has a tall blank wall over its brackets and a block for a parapet. In the photograph the brackets run up to the roof edge, and the parapet sweeps up to a pedestal and down in a deep curve.",
+     "The walls are dull grey-beige and the window surrounds near-black. The photograph shows brilliant white walls with rain streaks and pale grey surrounds.",
+     "The room behind the arch has a blank vault and a small grille on an orange board. The photograph shows a tall pointed grille with thin yellow and greenish bands that rise into the vault.",
+     "The lions are melted black wax and the columns one plastic blue. The photograph shows broken, glinting glaze and streaked, varied blue tiles."
+    ],
+    "holds": "The lettering ESPAÑA matches the photograph.",
+    "close": [
+     {
+      "name": "01 arms over the door",
+      "real": false,
+      "true": false,
+      "worst": "Loose shards on a smooth slab"
+     },
+     {
+      "name": "02 lettering and arch",
+      "real": false,
+      "true": false,
+      "worst": "Letters match; foot of the arms is wrong"
+     },
+     {
+      "name": "03 lions and tiled columns",
+      "real": false,
+      "true": false,
+      "worst": "Melted black wax"
+     },
+     {
+      "name": "04 tiled eave",
+      "real": false,
+      "true": false,
+      "worst": "Block parapet, leaves in the way"
+     },
+     {
+      "name": "05 grille and rough wall",
+      "real": false,
+      "true": false,
+      "worst": "Near-black surround"
+     },
+     {
+      "name": "06 room behind the arch",
+      "real": false,
+      "true": false,
+      "worst": "Orange board behind a small grille"
+     },
+     {
+      "name": "07 loggia and flag",
+      "real": false,
+      "true": false,
+      "worst": "Thin twisted strip for the flag"
      }
     ]
    }

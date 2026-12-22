@@ -803,6 +803,38 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
+## A45542S
+
+**Porch of the Spanish pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45542S.webp" width="300" alt="Photograph A45542S"> |  |
+| Outline score |  |
+
+**Spanish porch 7e586763, round 1: 2.5 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.
+2. The arms are loose shards on a smooth oval slab. The photograph shows a dense carved relief with a stepped outline, a chain of links round the shield and a square panel below.
+3. The upper building has a tall blank wall over its brackets and a block for a parapet. In the photograph the brackets run up to the roof edge, and the parapet sweeps up to a pedestal and down in a deep curve.
+4. The walls are dull grey-beige and the window surrounds near-black. The photograph shows brilliant white walls with rain streaks and pale grey surrounds.
+5. The room behind the arch has a blank vault and a small grille on an orange board. The photograph shows a tall pointed grille with thin yellow and greenish bands that rise into the vault.
+6. The lions are melted black wax and the columns one plastic blue. The photograph shows broken, glinting glaze and streaked, varied blue tiles.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 arms over the door | fail | fail | Loose shards on a smooth slab |
+| 02 lettering and arch | fail | fail | Letters match; foot of the arms is wrong |
+| 03 lions and tiled columns | fail | fail | Melted black wax |
+| 04 tiled eave | fail | fail | Block parapet, leaves in the way |
+| 05 grille and rough wall | fail | fail | Near-black surround |
+| 06 room behind the arch | fail | fail | Orange board behind a small grille |
+| 07 loggia and flag | fail | fail | Thin twisted strip for the flag |
+
+**Next:** Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
