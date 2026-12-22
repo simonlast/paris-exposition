@@ -3,6 +3,7 @@ import { lawn, soil } from '../gardens.ts'
 import { within } from '../kit.ts'
 import { maghrebFrame } from './maghreb.ts'
 import { maghreb, porchEnds } from './maghrebPlan.ts'
+import { planterRow, planters } from './tunisCourt.ts'
 
 // The narrow strip of plate XI along the walls: earth under Tunisia's palms,
 // grass by the porch (A48006S, A45694S), mixed flowers at Morocco's door.
@@ -30,6 +31,8 @@ export function maghrebPlants() {
     mixed('feather', 10, 102.4, 106.3, 300)
     mixed('leggy', 5, 110.5, 113, 400)
     mixed('daisy', 9, 110.4, 113.5, 500)
+    // Ferns in the boxes across the court of Tunisia (A47100).
+    grow('feather', planters.flatMap((x, k) => [-0.12, 0.02, 0.13].map((u, i) => ({ x: x + u, y: planterRow.y, z: planterRow.z + 0.05 * (dice(k * 3 + i + 700) - 0.5), size: 0.62 + 0.25 * dice(k * 3 + i + 720), height: 0.5 + 0.35 * dice(k * 3 + i + 740), turn: 6.28 * dice(k * 3 + i + 760) }))))
     soil(Array.from({ length: 7 }, (_, i) => ({ x: 102.7 + 0.6 * i, z: z + 0.5 })), 0.5)
   })
 }

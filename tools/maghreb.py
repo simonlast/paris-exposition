@@ -1,6 +1,6 @@
 """Tiles and doors of the North Africa pavilion, copied from its autochromes.
 
-  python3 tools/maghreb.py PLATES    write public/paintings/{tunis-door,tunis-window,algerie-tile,maroc-door}.webp
+  python3 tools/maghreb.py PLATES    write public/paintings/{tunis-door,tunis-window,tunis-tiles,algerie-tile,maroc-door}.webp
 
 PLATES holds the museum's 2000 px copies of A47100, A45444S, A48006S and
 A47101S. Every picture is laid flat from its own four corners. What a branch
@@ -144,15 +144,93 @@ def frame():
 
 
 save('tunis-door', frame())
-# The wooden door across the court, through the arch. 3.1 by 4.9 m.
-k = 1520 / 1480
-court = quiet(flat('A47100', [(x * k, y * k) for x, y in ((607, 905), (997, 905), (1000, 1520), (604, 1520))], 624, 984), 5, 14)
-court = court.astype(np.float32)
-# The barrier and the lamp stand before it. The other leaf is clear.
-court[:800, 311:622] = court[:800, :311][:, ::-1]
-court[800:, 311:420] = court[800:, 202:311][:, ::-1]
-court[:14] = court[14:15, 40:41]
-save('tunis-court', court)
+
+# One sheet for the small tiles and the lattice of the Tunisian court, A47100.
+def court_sheet():
+    plate = cv2.imread(str(plates / 'A47100.jpg')).astype(np.float32)
+    sheet = np.zeros((1024, 1024, 3), np.float32)
+    edge = lambda v, at, wide: np.clip((at - v) / wide + 0.5, 0, 1)[..., None]
+    n = 256
+    y, x = (np.mgrid[:n, :n] + 0.5) / n * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+
+    # The rosette. Six of them on the plate, turned and laid over each other, show
+    # sixteen dark petals round an amber eye, a ring of white and blue points, and
+    # amber corners. The drawing follows that average.
+    cream, ink, amber, blue = [np.array(c, np.float32) for c in ((196, 208, 212), (58, 44, 38), (62, 122, 172), (138, 96, 62))]
+    t = np.ones((n, n, 3), np.float32) * cream
+    turn = np.pi / 8
+    off = np.abs((a + turn / 2) % turn - turn / 2) * r
+    swell = 0.018 + 0.072 * np.clip((r - 0.3) / 0.36, 0, 1) ** 0.8
+    petal = np.maximum(off - swell * np.sqrt(np.clip((0.76 - r) / 0.12, 0, 1)), np.maximum(0.3 - r, r - 0.76))
+    t += (ink - t) * edge(petal, 0, 0.012)
+    half = np.abs(a % turn - turn / 2) * r
+    point = np.abs(r - 0.79) + half * 1.3
+    t += (blue - t) * edge(point, 0.07, 0.012)
+    t += (amber * 0.95 - t) * edge(r, 0.17, 0.012)
+    t += (cream - t) * edge(np.abs(r - 0.115), 0.012, 0.01)
+    t += (ink - t) * edge(np.abs(r - 0.925), 0.012, 0.012) * edge(np.maximum(np.abs(x), np.abs(y)), 0.985, 0.01)
+    # A quarter of a small flower in each corner, whole where four tiles meet.
+    corner, b = np.hypot(1 - np.abs(x), 1 - np.abs(y)), np.arctan2(1 - np.abs(y), 1 - np.abs(x))
+    leafy = corner + 0.05 * np.abs(np.sin(4 * b))
+    t += (ink - t) * edge(np.abs(corner - 0.37), 0.012, 0.012) * edge(-r, -0.94, 0.012)
+    t += (amber - t) * edge(leafy, 0.3, 0.014) * edge(-corner, -0.13, 0.014)
+    t += (blue - t) * edge(corner, 0.09, 0.014)
+    # Hand painted: colour pools unevenly in the glaze.
+    rng = np.random.default_rng(7)
+    # Noise that joins up with itself, softened by different amounts each way.
+    soften = lambda k, sx, sy: cv2.GaussianBlur(np.tile(rng.normal(0, 1, (k, k)).astype(np.float32), (3, 3)), (0, 0), sigmaX=sx, sigmaY=sy)[k:2 * k, k:2 * k]
+    pool = soften(n, 6, 6)
+    t *= 1 + 0.05 * (pool / pool.std())[..., None]
+    seam = edge(-np.maximum(np.abs(x), np.abs(y)), -0.985, 0.01)
+    sheet[:n, :n] = t * (1 - seam) + 120 * seam
+
+    # A bird on green leaves. Two tiles on each side of the arch are laid over
+    # each other to quiet the grain of the plate.
+    birds = 0
+    lay = lambda c, w, h: cv2.warpPerspective(plate, cv2.getPerspectiveTransform(np.float32(c), np.float32([[0, 0], [w, 0], [w, h], [0, h]])), (w, h), flags=cv2.INTER_CUBIC)
+    for x0 in (533, 573):
+        birds = birds + lay([(x0, 1448.5), (x0 + 40, 1448.5), (x0 + 40, 1479), (x0, 1479)], n, n) / 2
+    birds = cv2.GaussianBlur(birds, (0, 0), 3.2)
+    birds = birds + 1.1 * (birds - cv2.GaussianBlur(birds, (0, 0), 14))
+    sheet[:n, n:2 * n] = birds * 0.92
+
+    # The writing over the small window is the roundel of the name board, in blue on white.
+    disc = door[33:193, 839:999].mean(2)
+    disc = cv2.resize(disc, (n, n), interpolation=cv2.INTER_CUBIC)
+    lo, hi = np.percentile(disc, (12, 88))
+    dark = np.clip((disc - lo) / (hi - lo), 0, 1)[..., None]
+    white = np.array((176, 184, 186), np.float32)
+    round_ = white * (1 - dark) + np.array((120, 88, 66)) * dark
+    round_ = white * (1 - edge(r, 0.86, 0.02)) + round_ * edge(r, 0.86, 0.02)
+    line = np.maximum(np.abs(x), np.abs(y))
+    for at, wide in ((0.965, 0.03), (0.88, 0.012)):
+        m = edge(np.abs(line - at), wide, 0.012)
+        round_ = round_ * (1 - m) + np.array((112, 84, 66)) * m
+    sheet[:n, 2 * n:3 * n] = round_
+
+    # Of the panel on the right only the left half shows. The other is its mirror image.
+    left = cv2.fastNlMeansDenoisingColored(np.clip(lay([(1034, 1277), (1060, 1277), (1060, 1404), (1034, 1404)], 128, 512), 0, 255).astype(np.uint8), None, 7, 12, 5, 15).astype(np.float32)
+    sheet[:512, 768:896], sheet[:512, 896:] = left, left[:, ::-1]
+
+    # Turned lattice: rods with a bead at each crossing, sixteen holes of 23 mm.
+    m = 512
+    y, x = (np.mgrid[:m, :m] + 0.5) / 32
+    i, j = np.floor(x).astype(int), np.floor(y).astype(int)
+    u, v = x - i - 0.5, y - j - 0.5
+    odd = (i + j) % 2 == 1
+    slant = (np.abs(u) + np.abs(v)) * 0.74 - 0.34
+    waist = np.minimum(np.hypot(np.abs(u) - 0.2, v * 1.2), np.hypot(u * 1.2, np.abs(v) - 0.2)) - 0.21
+    hole = np.where(odd, np.minimum(slant, np.hypot(u, v) - 0.31), waist)
+    depth = np.clip(-hole / 0.05 + 0.5, 0, 1)[..., None]
+    wood = np.array((92, 132, 164), np.float32) * (0.86 + 0.22 * np.clip(hole / 0.16, 0, 1))[..., None]
+    grain = soften(m, 1, 7)
+    wood *= 1 + 0.05 * (grain / grain.std())[..., None]
+    sheet[256:768, :m] = wood * (1 - depth) + np.array((30, 38, 48)) * depth
+    save('tunis-tiles', sheet)
+
+
+court_sheet()
 
 
 # The larger window of Tunisia, A45444S. 2.8 by 2 m.
@@ -196,20 +274,20 @@ def glazed():
     d, r = np.abs(x) + np.abs(y), np.hypot(x, y)
     mean = cv2.resize(tile(), (n, n), interpolation=cv2.INTER_CUBIC)
     edge = lambda v, at, wide=0.02: np.clip((at - v) / wide + 0.5, 0, 1)[..., None]
-    pale, rust, blue, olive = [np.array(c, np.float32) for c in ((78, 86, 96), (38, 44, 60), (66, 42, 28), (50, 50, 52))]
+    pale, rust, blue, olive = [np.array(c, np.float32) for c in ((132, 140, 144), (70, 76, 96), (74, 50, 36), (92, 90, 88))]
     a = np.ones((n, n, 3), np.float32) * olive
     corner = np.hypot(np.abs(x) - 1, np.abs(y) - 1)
-    a = a * (1 - edge(corner, 0.34)) + np.array((86, 64, 62)) * edge(corner, 0.34)
+    a = a * (1 - edge(corner, 0.34)) + np.array((112, 98, 92)) * edge(corner, 0.34)
     a = a * (1 - edge(corner, 0.16)) + rust * edge(corner, 0.16)
     a = a * (1 - edge(d, 0.98)) + pale * edge(d, 0.98)
     a = a * (1 - edge(d, 0.86)) + rust * edge(d, 0.86)
     petal = np.minimum(np.hypot(np.abs(x) - 0.36, y * 1.5), np.hypot(x * 1.5, np.abs(y) - 0.36))
-    a = a * (1 - 0.7 * edge(petal, 0.17)) + np.array((56, 62, 84)) * 0.7 * edge(petal, 0.17)
-    a = a * (1 - edge(r, 0.3)) + np.array((70, 76, 80)) * edge(r, 0.3)
+    a = a * (1 - 0.7 * edge(petal, 0.17)) + np.array((96, 102, 118)) * 0.7 * edge(petal, 0.17)
+    a = a * (1 - edge(r, 0.3)) + np.array((112, 118, 122)) * edge(r, 0.3)
     a = a * (1 - edge(r, 0.21)) + blue * edge(r, 0.21)
     a = a * 1.2 + 6 * mean
     seam = np.maximum(np.abs(x), np.abs(y))
-    a = a * (1 - np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]) + 100 * np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]
+    a = a * (1 - np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]) + 150 * np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]
     return a
 
 

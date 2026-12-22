@@ -54,7 +54,9 @@ export const arcade = { step: 2.1, half: 0.87, sill: 4.55, spring: 5.95, peak: 6
 export const lancets = { step: 2.12, half: 0.86, sill: 4.8, spring: 5.75, peak: 7.12 }
 export const doorway = { half: 1.08, top: 3.2 }
 export const dome = { x: 88.3, z: -5.25, r: 2.8, y: 11.75 }
-export const patio = { x0: 64.5, x1: 71.3, z0: -8.65, z1: -1.75 }
+// The court lies between the arch of the passage and the lattice door (A47100),
+// further forward than the plan drew it.
+export const patio = { x0: 64.5, x1: 71.3, z0: -5.65, z1: -0.58 }
 
 // Inside the walls, at a column or behind the rails of the entrance.
 export function maghrebHit(px: number, pz: number, pad: number) {
