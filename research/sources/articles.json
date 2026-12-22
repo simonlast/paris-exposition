@@ -354,6 +354,19 @@
    "48"
   ]
  },
+ "pop-samaritaine": {
+  "type": "photograph",
+  "title": "Pavillon de la Samaritaine",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "POP · Ministère de la Culture",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158926",
+  "licence": "Link only",
+  "shows": "The catalogue names the Perret brothers as architects, and Samaritaine and Albert Lévy as its users.",
+  "supports": [
+   "55"
+  ]
+ },
  "postcard-joffre-village": {
   "type": "photograph",
   "title": "Marshal Joffre’s barge by the French village",
@@ -365,6 +378,19 @@
   "shows": "The bow and quay side from the low quay, with the awning, gangway and mooring poles.",
   "supports": [
    "barge-joffre"
+  ]
+ },
+ "press-belle-jardiniere": {
+  "type": "photograph",
+  "title": "Steamer passing Poiret’s barges",
+  "maker": "Unknown press agency",
+  "date": "October 1925",
+  "archive": "1stDibs · dealer’s listing",
+  "link": "https://www.1stdibs.com/art/photography/black-white-photography/press-photo-paris-decorative-art-exhibition-1925-barge-on-the-seine-b-and-w-photography/id-a_16778072/",
+  "licence": "Link only",
+  "shows": "The river side of the blue and white barges, and the Albert Lévy house with the sign of the Samaritaine.",
+  "supports": [
+   "55"
   ]
  },
  "Primardeco-Lepage": {
