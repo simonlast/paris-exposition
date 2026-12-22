@@ -277,3 +277,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45684S, the painted room in July and August        | release 20            | first critique  |               |                | 2.5: blank maroon wall where the glazed door stood, light too even    |
 | GARVEST-1925, the painted hall with its door open   | release 20            | first critique  |               |                | 3.5: no glazed hood, no lattice doors, statue hidden                  |
 | A45673S, the patio by the Constantine gate          | release 20            | first critique  |               |                | 3: dead water, blurred mosaic, see-through doorway                    |
+| A45675S, the toy village                            | release 20            | first critique  |               |                | 2.5: blank paving, blobs on the painted arch, plain JOUET letters     |

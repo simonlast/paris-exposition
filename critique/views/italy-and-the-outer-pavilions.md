@@ -754,6 +754,38 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
 
+## A45675S
+
+**Way in to the toy village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45675S.webp" width="300" alt="Photograph A45675S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
+2. The painted arch has large white blobs and blue blocks on both feet. The photograph has many small, fine sprigs, a right foot that stays pale almost to the ground, and a raised rim on its outer edge.
+3. The small mill's sails are turned and hidden behind the arch; in the photograph they form an X with one sail in front of it. The pavilion roof behind is a low dome instead of a sweep up to a peak.
+4. JOUET is drawn in narrow block capitals. The photograph has wide letters with thick and thin strokes, a hooked J, a round O and a two-tone fill; the railing above has rows of scrolls with mesh behind.
+5. The cypress cut-outs are wide and symmetrical. In 1925 they were slim and irregular, the blue one with a pale seam.
+6. The kiosk and the doorway behind the gate are evenly lit; in the photograph both are deep in shade. The middle gate should be a long panel of flat pickets.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 painted arch | fail | fail | Sparse white blobs like paw prints |
+| 02 small mill on the arch | fail | fail | Sails turned and hidden behind the arch |
+| 03 village sign | fail | fail | Uniform block capitals |
+| 04 fence and doorway | fail | fail | Short row of round rods for a gate |
+| 05 kiosk at the left | fail | fail | Evenly lit, no depth |
+| 06 cypresses and trees | fail | fail | Wide symmetrical cut-outs |
+| 07 paving | fail | fail | Even beige mosaic without wear |
+
+**Next:** The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5

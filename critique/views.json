@@ -13867,5 +13867,81 @@
    }
   ],
   "pictures": []
+ },
+ "A45675S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.",
+     "The painted arch has large white blobs and blue blocks on both feet. The photograph has many small, fine sprigs, a right foot that stays pale almost to the ground, and a raised rim on its outer edge.",
+     "The small mill's sails are turned and hidden behind the arch; in the photograph they form an X with one sail in front of it. The pavilion roof behind is a low dome instead of a sweep up to a peak.",
+     "JOUET is drawn in narrow block capitals. The photograph has wide letters with thick and thin strokes, a hooked J, a round O and a two-tone fill; the railing above has rows of scrolls with mesh behind.",
+     "The cypress cut-outs are wide and symmetrical. In 1925 they were slim and irregular, the blue one with a pale seam.",
+     "The kiosk and the doorway behind the gate are evenly lit; in the photograph both are deep in shade. The middle gate should be a long panel of flat pickets."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 painted arch",
+      "real": false,
+      "true": false,
+      "worst": "Sparse white blobs like paw prints"
+     },
+     {
+      "name": "02 small mill on the arch",
+      "real": false,
+      "true": false,
+      "worst": "Sails turned and hidden behind the arch"
+     },
+     {
+      "name": "03 village sign",
+      "real": false,
+      "true": false,
+      "worst": "Uniform block capitals"
+     },
+     {
+      "name": "04 fence and doorway",
+      "real": false,
+      "true": false,
+      "worst": "Short row of round rods for a gate"
+     },
+     {
+      "name": "05 kiosk at the left",
+      "real": false,
+      "true": false,
+      "worst": "Evenly lit, no depth"
+     },
+     {
+      "name": "06 cypresses and trees",
+      "real": false,
+      "true": false,
+      "worst": "Wide symmetrical cut-outs"
+     },
+     {
+      "name": "07 paving",
+      "real": false,
+      "true": false,
+      "worst": "Even beige mosaic without wear"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
