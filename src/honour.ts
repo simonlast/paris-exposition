@@ -5,9 +5,11 @@ import { both, box, group, relief } from './kit.ts'
 
 // Favier and Ventre, Porte d’honneur. Four staggered openings on each
 // side of the road, with three openwork returns. See 696 and A46137S.
-const chalk = 0xe3dccf,
-  shade = 0xb8b0a1,
-  stone = 0xd5cbb8
+// The staff was silvered. A46138S and A47920 show a cool, pale grey beside
+// the warm brick of Italy and the stone of the Grand Palais.
+const chalk = 0xe2e3df,
+  shade = 0xb4b6b3,
+  stone = 0xd3d5d1
 const { inner, pitch, run } = honourGate
 
 // The terminal ribs fold inwards at their tops in A47920. Run the fins
@@ -51,7 +53,7 @@ function post() {
   box(0, 10.45, 0, 0.91, 0.833, 0.91, stone)
   box(0, 11.245, 0, 0.587, 0.609, 0.587, stone)
   box(0, 11.808, 0, 0.277, 0.392, 0.277, stone)
-  relief('honour-cap', crown, 0, 9.38, 0, 1, 1, 1, 0xd1c9ba)
+  relief('honour-cap', crown, 0, 9.38, 0, 1, 1, 1, 0xd6d8d5)
 }
 
 // Half a vertical strip. Coordinates are in a rectified 500-unit-high
@@ -175,7 +177,7 @@ function screen() {
     const x = i * step
     for (const sign of both)
       if (sign * i < 5)
-        relief('honour-jet-' + odd, () => jets(odd), x, 1.56, 0, 1, 1, 1, 0xc2b8a7, sign < 0 ? 180 : 0)
+        relief('honour-jet-' + odd, () => jets(odd), x, 1.56, 0, 1, 1, 1, 0xbcbfbc, sign < 0 ? 180 : 0)
     if (Math.abs(i) === 5) continue
     for (let y = odd ? 194 : 66; y < 650; y += 256) {
       const a = Math.max(-2, y - 134),
@@ -430,7 +432,7 @@ function door() {
   box(0, 4.575, 0, 5.56, 0.35, 0.88, stone)
   box(0, 4.92, 0, 5.55, 1.93, 0.63, shade)
   for (const side of both)
-    relief('honour-trades', trades, 0, 4.93, side * 0.315, 1, 1, 1.22, 0xd8cdb8, side < 0 ? 180 : 0)
+    relief('honour-trades', trades, 0, 4.93, side * 0.315, 1, 1, 1.22, 0xcdcec9, side < 0 ? 180 : 0)
   box(0, 6.85, 0, 5.55, 0.36, 0.91, stone)
   box(0, 7.21, 0, 5.55, 0.18, 1.084, chalk)
 }
