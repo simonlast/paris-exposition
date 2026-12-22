@@ -1,4 +1,28 @@
 {
+ "A45611S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
+ },
+ "A45689S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The west front with its long dormer, the porch and the carved stone.",
+  "files": [
+   "src/outer/bretonRelief.json"
+  ]
+ },
+ "A45690S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The same front a few steps back. Its grain cancels that of A45689S on the carved stone.",
+  "files": [
+   "src/outer/bretonRelief.json"
+  ]
+ },
  "A45692S": {
   "supports": [
    "gate-orsay"
@@ -51,6 +75,12 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A47993": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The stone gables to the road, curtains and a row of chairs in September."
  },
  "A48012": {
   "supports": [

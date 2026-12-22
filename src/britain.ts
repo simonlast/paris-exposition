@@ -1,3 +1,4 @@
+import { chair } from './life/index.ts'
 import { fountainSill } from './britishSide.ts'
 import { lobby, portal } from './britishPortal.ts'
 import type { StandardPlanting } from './clippedCrown.ts'
@@ -25,31 +26,7 @@ function height(w: number, vessel: Vessel) {
 // The front plate distinguishes thin wire backs and crossed folding chairs.
 // The following positions use the chairs visible clear of their neighbours.
 function seats() {
-  function chair(x: number, z: number, angle: number, folding: boolean) {
-    const c = folding ? 0x846545 : 0x47423b
-    group(x, 0, z, angle, () => {
-      for (const s of both) {
-        const a = s * 0.193
-        beam(a, 0, 0.213, a, folding ? 0.803 : 0.56, folding ? -0.27 : 0.185, 0.016, 0.015, c)
-        if (folding) beam(a, 0, -0.212, a, 0.434, 0.182, 0.015, 0.016, c)
-        else {
-          beam(a, 0, -0.2, a, 0.775, -0.212, 0.016, 0.015, c)
-          beam(a, 0.56, 0.185, a, 0.59, -0.213, 0.016, 0.014, c)
-          beam(a, 0.777, -0.214, a * 0.819, 0.815, -0.238, 0.016, 0.015, c)
-        }
-      }
-      if (folding) {
-        for (const y of [0.736, 0.802]) box(0, y, -0.256, 0.391, 0.047, 0.021, c)
-      } else {
-        beam(-0.164, 0.815, -0.241, 0.164, 0.815, -0.241, 0.016, 0.015, c)
-        beam(-0.192, 0.75, -0.215, 0.192, 0.75, -0.215, 0.016, 0.015, c)
-        for (let i = -2; i <= 2; i++)
-          beam(i * 0.055, 0.427, -0.18, i * 0.067, 0.755, -0.22, 0.011, 0.012, c)
-      }
-      for (let i = 0; i < 6; i++) box(0, 0.424, -0.174 + 0.07 * i, 0.406, 0.019, 0.058, c)
-    })
-  }
-  for (const [x, z, b, f] of chairs) chair(x, z, b, Boolean(f))
+  for (const [x, z, b, f] of chairs) chair(f ? 'slat' : 'arm', x, z, b + 180, 0)
 }
 
 // One end of the lamp verge is round, the other is square. Metres from the lamp.

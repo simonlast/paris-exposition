@@ -3,6 +3,7 @@
 // The first three follow plates XXXIII, XL and XLVIII of the 1925 report, seen
 // from one side each. Backs repeat the seen fronts. The colours are guesses from
 // grey plates. The Maison Fontaine has no picture and is kept plain.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { lawn } from '../gardens.ts'
@@ -57,20 +58,8 @@ function walls(points: [number, number][], build: (length: number, i: number) =>
     group((x + X) / 2, 0, (z + Z) / 2, bearing, () => build(Math.hypot(X - x, Z - z), i))
   })
 }
-const chair = () => {
-  const wood = 0x9a7442,
-    iron = 0x4a4540
-  const leg = (x: number, a: number) =>
-    slab(0, -0.46, 0, 0.022, 0.92, 0.022, iron).rotateX(a).translate(x, 0.42, 0)
-  return fuse(
-    ...[-0.18, 0.18].flatMap((x) => [leg(x, 0.36), leg(x * 0.9, -0.42)]),
-    ...[0, 1, 2, 3].map((i) => slab(0, 0.44, -0.13 + i * 0.09, 0.38, 0.018, 0.07, wood)),
-    slab(0, 0.72, -0.2, 0.38, 0.09, 0.02, wood),
-    slab(0, 0.6, -0.17, 0.38, 0.05, 0.02, wood),
-  )
-}
 const seats = (list: [number, number, number][]) => {
-  for (const [x, z, a] of list) whole('chair', chair, x, 0, z, a)
+  for (const [x, z, a] of list) chair('slat', x, z, a + 180, 0)
 }
 
 // ---------------------------------------------------------------- Lalique

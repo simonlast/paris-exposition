@@ -232,6 +232,26 @@ def lattice(a, across):
     return np.tile(one, (1, across // pitch + 1, 1))[:, :across]
 
 
+def weathered(a):
+    """The side as A45420S shows it from across the deck. Beside the white hull
+    of the next boat, in the same light, the paint averages 44, 45 and 53%. The
+    white frames stay bright, so the pale petals are dull paint, not white. The
+    foot is dirtier, and rain has run down from the flower boxes."""
+    n, m = a.shape[:2]
+    light = a.mean(2, keepdims=True)
+    a = light + (a - light) * 0.85
+    a = a * (0.84 - 0.16 * light)
+    rng = np.random.default_rng(1925)
+    runs = cv2.GaussianBlur(np.float32(rng.normal(size=(max(n // 40, 4), m))), (0, 0), sigmaX=2.2, sigmaY=2)
+    runs = cv2.resize(runs / runs.std(), (m, n), interpolation=cv2.INTER_CUBIC)
+    worn = cv2.resize(cv2.GaussianBlur(np.float32(rng.normal(size=(n // 8, m // 8))), (0, 0), 5), (m, n), interpolation=cv2.INTER_CUBIC)
+    v = np.linspace(0, 1, n)[:, None]
+    a = a * (1 + 0.035 * runs * (1 - 0.6 * v) + 0.05 * worn / worn.std())[..., None]
+    grime = np.clip((v - 0.80) / 0.20, 0, 1) ** 1.5 * (0.75 + 0.12 * runs)
+    dirt = np.float32([0.105, 0.10, 0.082])
+    return np.float32(a * (1 - 0.45 * grime[..., None]) + dirt * 0.45 * grime[..., None])
+
+
 if __name__ == '__main__':
     plates = [cv2.imread(str(Path(sys.argv[1]) / (n + '.jpg'))) for n in ('A47155S', 'A47156S')]
     lab = clean(averaged(*plates)[440:1390])
@@ -242,7 +262,7 @@ if __name__ == '__main__':
     dark, pale = np.percentile(strip.reshape(-1, 3), [2, 96], axis=0)
     trellis = screen(np.clip(np.float32([0.10, 0.15, 0.30]) + (flat - dark) / (pale - dark) * np.float32([0.70, 0.64, 0.48]), 0.02, 0.85))
     side = whole(*recover(flat))
-    out = np.vstack([lattice(trellis, side.shape[1]), side])
+    out = np.vstack([weathered(lattice(trellis, side.shape[1])), weathered(side)])
     path = root / 'public/paintings/carnations.webp'
     cv2.imwrite(str(path), np.uint8(np.clip(out, 0, 1) * 255 + 0.5)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 88])
     print(path.relative_to(root), out.shape, path.stat().st_size // 1000, 'KB')

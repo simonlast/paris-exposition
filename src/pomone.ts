@@ -2042,7 +2042,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // overlap placed two different finishes on the same horizontal plane.
     const back = throat - 0.302,
       head = 2 * halfHead
-    box(0, 0, (back + 6.85) / 2, head, 1.42, back - 6.85, base)
+    // It starts at the hall, whose plinth is as high.
+    box(0, 0, (back + 7) / 2, head, 1.42, back - 7, base)
     // The running inlay has its own two returns, vertical face and
     // angled band across the tread, all in one repeated profile. The
     // edge of the nosing separates each riser from the tread.
@@ -2099,10 +2100,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const dx = i % 2 ? 0.4 : -0.4
         strip(
           (i + 0.5) * 0.4 - ((backStop - frontStop) * dx) / (2 * span),
-          1.4173,
+          // 4 mm proud of the platform, or the two would flicker.
+          1.41037,
           z + (0.76 * backStop) / span,
           0.046,
-          0.005,
+          0.0189,
           0.76 / span,
           dx / span,
           0x999285,

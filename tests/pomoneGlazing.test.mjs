@@ -643,7 +643,7 @@ test('A47152S · dressed treads are seated and platform chevrons meet at both ed
       if (z < 9.65) {
         assert.ok(
           tread.every(
-            (t) => Math.abs(t.x) < 3.125 && t.z >= 6.85 && t.z <= landing && t.y > 1.42 && t.y < 1.423,
+            (t) => Math.abs(t.x) < 3.125 && t.z >= 6.85 && t.z <= landing && t.y > 1.423 && t.y < 1.425,
           ),
         )
         ends.push(...tread)

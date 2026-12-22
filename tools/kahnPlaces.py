@@ -64,6 +64,7 @@ rules = [
     (r'Grenelle-Fabert', ['gate-grenelle']),
     (r"l'Art en Alsace", ['118']),
     (r"Maison d'Alsace", ['119']),
+    (r'Ty-Breiz', ['128']),
     (r'village français', ['120']),
     (r'Cours-la-Reine$', ['view-cours']),
     (r"démolition d'un pavillon$|démolition des pavillons$", ['view-demolition']),

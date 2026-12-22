@@ -21,7 +21,7 @@ const places = {
 } as const
 const swatches = [
   ...['white', 'shade', 'line', 'grey', 'blue', 'ochre', 'yellow', 'red', 'hull', 'stripe'],
-  ...['lead', 'rib', 'tar', 'coral', 'cerulean', 'edge', 'orange', 'aqua', 'rose', 'glass'],
+  ...['lead', 'rib', 'tar', 'coral', 'cerulean', 'edge', 'orange', 'aqua', 'rose', 'glass', 'seam'],
 ]
 export type Point = [number, number, number]
 type Look = keyof typeof places | (string & {})
