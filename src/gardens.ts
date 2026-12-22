@@ -237,9 +237,10 @@ export function grassPlot(
   key: string,
   line: Ring,
   height: (x: number, z: number) => number,
-  options: { wild?: boolean; tile?: number } = {},
+  // `fine` is the longest side of a triangle of the ground, for a rounded bank.
+  options: { wild?: boolean; tile?: number; fine?: number } = {},
 ) {
-  grassGround(key, line, height, options.wild)
+  grassGround(key, line, height, options.wild, options.fine)
   turfed(line, height, options)
 }
 export const grassGround = (
@@ -247,7 +248,8 @@ export const grassGround = (
   line: Ring,
   height: (x: number, z: number) => number,
   wild = false,
-) => sward(key, () => sheet(line, height, 0.8), wild)
+  fine = 0.8,
+) => sward(key, () => sheet(line, height, fine), wild)
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
 export function roughGrass(
@@ -332,7 +334,12 @@ export function fringe(
         size: 0.9,
         height: (wild ? 1 : 1.3) * uneven(x, z),
         turn: Math.atan2(-uz, ux),
-        tilt: new T.Vector3(over * ox, 1, over * oz).normalize(),
+        // Lie along a bank as well, or half of the tile would sink into it.
+        tilt: new T.Vector3(
+          over * ox + (height(x - 0.2, z) - height(x + 0.2, z)) / 0.4,
+          1,
+          over * oz + (height(x, z - 0.2) - height(x, z + 0.2)) / 0.4,
+        ).normalize(),
       })
     }
     along -= length
