@@ -2,6 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { backedPane, both, box, closeCity, finish, group } from '../kit.ts'
 import traced from './bars.json' with { type: 'json' }
+import tones from './tones.json' with { type: 'json' }
 import { picture } from '../paintings.ts'
 import {
   arm,
@@ -246,7 +247,91 @@ const lamp = (name: string) => {
 
 // The scene is exposed for daylight, 2.5 times above these plates. At this
 // strength each tone comes out as it stands on the plate.
-const dim = new T.Color(0.245, 0.245, 0.245)
+const strength = 0.245
+const dim = new T.Color(strength, strength, strength)
+
+// What a dull shine shows of the windows: each as a patch of its mean tone, wider
+// with distance, and only where no fold of the wall stands between.
+const vector = (v: number[]) => `vec${v.length}(${v.map((x) => x.toFixed(4)).join(',')})`
+const windows = works.map((work) => {
+  const p = panels[work.wall],
+    w = span(p),
+    into = [(p.b[1] - p.a[1]) / w, -(p.b[0] - p.a[0]) / w]
+  return {
+    at: [(p.a[0] + p.b[0]) / 2 + into[0] * 0.2, (p.a[1] + p.b[1]) / 2 + into[1] * 0.2, ...into],
+    size: [work.w / 2, work.foot, work.foot + work.h],
+    tone: (tones as Record<string, number[]>)[work.glass ?? work.name].map((v) => v * strength),
+  }
+})
+const list = (type: string, name: string, rows: number[][]) =>
+  `const ${type} ${name}[${rows.length}]=${type}[](${rows.map(vector).join(',')});\n`
+const mirror = `
+varying vec3 vRoom,vSeen;
+${list(
+  'vec4',
+  'windowAt',
+  windows.map((w) => w.at),
+)}${list(
+  'vec3',
+  'windowSize',
+  windows.map((w) => w.size),
+)}${list(
+  'vec3',
+  'windowTone',
+  windows.map((w) => w.tone),
+)}${list(
+  'vec4',
+  'folds',
+  panels.map(({ a, b }) => [...a, b[0] - a[0], b[1] - a[1]]),
+)}
+vec3 windowsIn(vec3 p,vec3 n,float dull){
+  vec3 d=normalize(vSeen),r=reflect(d,n),sum=vec3(0.);
+  for(int i=0;i<${windows.length};i++){
+    vec4 at=windowAt[i];
+    float into=dot(r.xz,at.zw);
+    if(into>-.02) continue;
+    float t=dot(at.xy-p.xz,at.zw)/into;
+    if(t<.02) continue;
+    vec3 hit=p+r*t,size=windowSize[i];
+    // A flat ray draws a rough patch out in height, as on any polished floor.
+    float wide=.03+t*dull,tall=wide*2.5;
+    float u=abs(dot(hit.xz-at.xy,vec2(at.w,-at.z)));
+    float seen=smoothstep(wide,-wide,u-size.x)*smoothstep(-tall,tall,hit.y-size.y)*smoothstep(tall,-tall,hit.y-size.z);
+    if(seen<.004) continue;
+    vec2 go=hit.xz-p.xz;
+    for(int k=0;k<${panels.length};k++){
+      vec2 w=folds[k].xy-p.xz,e=folds[k].zw;
+      float c=go.x*e.y-go.y*e.x;
+      float s=(w.x*e.y-w.y*e.x)/c,q=(w.x*go.y-w.y*go.x)/c;
+      if(s>.004&&s<.985&&q>0.&&q<1.){seen=0.;break;}
+    }
+    sum+=seen*windowTone[i];
+  }
+  float grazing=1.-max(0.,-dot(d,n));
+  return sum*(.03+.72*pow(grazing,5.));
+}`
+// Boards rubbed with wax, and the blackened glass of the walls.
+function shines(material: T.MeshBasicMaterial, name: string, normal: string, dull: number) {
+  const before = material.onBeforeCompile
+  material.customProgramCacheKey = () => 'vitrail-' + name
+  material.onBeforeCompile = (s, renderer) => {
+    before.call(material, s, renderer)
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRoom,vSeen;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vRoom=position;vSeen=position-(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;`,
+      )
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + mirror)
+      .replace(
+        '#include <opaque_fragment>',
+        `outgoingLight+=(.55+1.6*diffuseColor.rgb)*windowsIn(vRoom,${normal},${dull.toFixed(3)});\n#include <opaque_fragment>`,
+      )
+  }
+  return material
+}
 
 // Coloured glass with the day behind it. The plate shows it from one place, and
 // from there the copy stays as it is. From elsewhere each piece, a little
@@ -359,13 +444,14 @@ export function vitrailHall(scene: T.Scene) {
     room.add(mesh)
     return mesh
   }
+  // As dark beside the glass as on the plates: the light is traced in the tones
+  // of the plate, up to twice its white, and comes from the openings alone.
   const surface = (map: T.Texture, light: string) =>
-    new T.MeshBasicMaterial({ map, lightMap: lamp(light), lightMapIntensity: Math.PI })
+    new T.MeshBasicMaterial({ map, lightMap: lamp(light), lightMapIntensity: Math.PI * 2 * strength })
   const panes = tile('vitrail-lining', 0x5a5852)
   const wall = surface(panes, 'vitrail-walls-light')
   // Blackened glass has a dull shine. Each pane sits its own way in its lead,
   // so it takes a little more or less light as you pass.
-  wall.customProgramCacheKey = () => 'vitrail-lining'
   wall.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 place;')
@@ -386,8 +472,15 @@ export function vitrailHall(scene: T.Scene) {
   diffuseColor.rgb*=1.+far*(.15*shine-.04);`,
       )
   }
-  add(walls, wall, 'walls')
-  add(floor, surface(tile('vitrail-floor', 0x57493a), 'vitrail-floor-light'), 'floor')
+  const facet = 'normalize(cross(dFdx(vRoom),dFdy(vRoom)))*(gl_FrontFacing?1.:-1.)'
+  add(walls, shines(wall, 'lining', facet, 0.16), 'walls')
+  // Each board lies a little askew.
+  const board = 'normalize(vec3(0.,1.,.022*(fract(sin(floor(vRoom.z/.1333)*12.99)*4375.5)-.5)))'
+  add(
+    floor,
+    shines(surface(tile('vitrail-floor', 0x57493a), 'vitrail-floor-light'), 'boards', board, 0.1),
+    'floor',
+  )
   add(top, surface(tile('vitrail-ceiling', 0x54524c), 'vitrail-ceiling-light'), 'ceiling')
   const bars: T.BufferGeometry[] = []
   for (const work of works) {

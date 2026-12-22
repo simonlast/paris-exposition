@@ -14,6 +14,7 @@ import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadReliefs } from './italy/reliefs'
 import lightStatues from 'virtual:statues'
+import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
@@ -47,6 +48,7 @@ import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
 import { keepPictures } from './renderer/keep'
+import { openSmall } from './renderer/pictures'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -65,7 +67,10 @@ export async function world(
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
   const workshop = openWorkshop(!!opening)
-  if (opening) openWithoutFinePlants()
+  if (opening) {
+    openWithoutFinePlants()
+    openSmall(smallPictures.url, smallPictures.places)
+  }
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -96,7 +101,7 @@ export async function world(
   const air = airLight()
   const walkLight = parisLight('walk')
   // The colour that the bounced light was baked with.
-  const bakedSun = new T.Color(0xffe4c6)
+  const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -180,6 +185,8 @@ export async function world(
   probe?.begin('pictures')
   kept?.look(scene)
   probe?.end()
+  // The sharpest that the first view can be, whatever the screen.
+  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
@@ -197,6 +204,8 @@ export async function world(
       if (core === 'ready') await refined
     }
   }
+  // By now every finish has been looked at.
+  const sharp = opening && kept?.open(new T.Vector3(opening.x, eyeLevel(opening), opening.z), sharpest)
   probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -209,10 +218,6 @@ export async function world(
     prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
   ])
-  // The first garden reflection sees the shops even from a blank plaza.
-  // Transfer their display maps while the driver compiles the shaders.
-  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
-    if (map) renderer.initTexture(map)
   // The driver compiles on threads of its own. Send the shapes meanwhile, a part
   // at a time so that the poster keeps moving.
   if (joined) {
@@ -220,6 +225,11 @@ export async function world(
     while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
     probe?.end()
   }
+  await sharp
+  // The first garden reflection sees the shops even from a blank plaza.
+  // Transfer their display maps while the driver compiles the shaders.
+  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
+    if (map) renderer.initTexture(map)
   let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
@@ -236,7 +246,7 @@ export async function world(
         await finishFinePlants()
         await showFinePlants(prepare)
       }
-      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare)])
+      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare, kept || undefined)])
     })
   probe?.end()
   let mirrorTime = -Infinity
@@ -337,7 +347,7 @@ export async function world(
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens ? 0xffefd9 : 0xffdeb6)
+      sun.color.set(0xffefd9)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [

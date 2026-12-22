@@ -15,6 +15,10 @@ const middle = [
   lalique.z - (Math.cos(turn) * lalique.depth) / 2,
 ]
 const D = laliqueInside.dining
+// The glass over the hall is as bright as the baked daylight in the loft above it
+// makes it: about a seventh of the full white of its paint. The vase and the
+// plaster round the panes take the same share.
+export const loftLight = 0.15
 const n = (v: number) => v.toFixed(5)
 
 export function pressedGlass() {
@@ -23,19 +27,21 @@ export function pressedGlass() {
   m.customProgramCacheKey = () => 'pressed glass'
   m.onBeforeCompile = (s) => {
     s.vertexShader =
-      'varying vec3 stand;\n' +
+      'varying vec3 stand;\nvarying vec2 axis;\n' +
       s.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-         vec4 seat=vec4(transformed,1.);
+         vec4 seat=vec4(transformed,1.),core=vec4(0.,0.,0.,1.);
          #ifdef USE_INSTANCING
-           seat=instanceMatrix*seat;
+           seat=instanceMatrix*seat;core=instanceMatrix*core;
          #endif
          seat=modelMatrix*seat;
-         stand=vec3(seat.x,transformed.y+.333,seat.z);`,
+         stand=vec3(seat.x,seat.y-${n(lalique.floor)},seat.z);
+         axis=(modelMatrix*core).xz;`,
       )
     s.fragmentShader =
       `varying vec3 stand;
+       varying vec2 axis;
        const float hallHalf=${n(laliqueInside.hall)};
        vec3 toHall(vec3 v){return vec3(v.x*${n(Math.cos(turn))}+v.z*${n(Math.sin(turn))},v.y,v.z*${n(Math.cos(turn))}-v.x*${n(Math.sin(turn))});}
        float inside(vec2 p,vec2 low,vec2 high,float soft){
@@ -53,11 +59,23 @@ export function pressedGlass() {
        }
        // What stands at the end of a line through the room.
        vec3 behind(vec3 p,vec3 d){
+         // A lamp hangs in a wing: low and white, with three glazed doors at its end.
+         if(abs(p.x)>hallHalf){
+           if(p.x<0.){p.x=-p.x;d.x=-d.x;}
+           vec3 a=vec3(hallHalf,0.,-${n(lalique.wing.depth / 2 - 0.3)}),b=vec3(${n(lalique.half + lalique.wing.out - 0.3)},3.42,${n(lalique.wing.depth / 2 - 0.3)});
+           vec3 k=max((a-p)/d,(b-p)/d);
+           float reach=min(k.x,min(k.y,k.z));
+           vec3 e=p+d*reach;
+           if(reach!=k.x)return reach==k.y&&d.y<0.?vec3(.3,.265,.19):vec3(.2,.175,.125);
+           if(d.x<0.)return mix(vec3(.2,.175,.125),vec3(.27,.24,.18),inside(e.zy,vec2(-${n(laliqueInside.opening.side)},0.),vec2(${n(laliqueInside.opening.side)},${n(laliqueInside.opening.head)}),.4));
+           float leaf=abs(e.z-${n(laliqueInside.leaf.pitch)}*clamp(floor(e.z/${n(laliqueInside.leaf.pitch)}+.5),-1.,1.));
+           return mix(vec3(.2,.175,.125),vec3(.86,.9,.9),(1.-smoothstep(.3,.7,leaf))*(1.-smoothstep(2.6,3.2,e.y)));
+         }
          vec3 low=vec3(-hallHalf,0.,-hallHalf),high=vec3(hallHalf,5.5,hallHalf);
          vec3 t=max((low-p)/d,(high-p)/d);
          float far=min(t.x,min(t.y,t.z));
          vec3 q=p+d*far;
-         const vec3 plaster=vec3(.19,.165,.115);
+         const vec3 plaster=vec3(.16,.14,.1);
          if(far==t.y){
            if(d.y<0.)return vec3(.3,.265,.19);
            // The frost is coarser than the ribs, so they run together.
@@ -68,7 +86,7 @@ export function pressedGlass() {
          if(far==t.z&&d.z>0.){
            float glass=inside(q.xy,vec2(-2.5,.3),vec2(2.5,4.75),.5);
            glass*=1.-.45*smoothstep(.4,.05,abs(abs(q.x)-1.18));
-           return mix(plaster,vec3(.62,.66,.68),glass);
+           return mix(plaster,vec3(.86,.9,.9),glass);
          }
          if(far==t.x)
            return mix(plaster,vec3(.42,.4,.35),inside(q.zy,vec2(-${n(laliqueInside.opening.side)},0.),vec2(${n(laliqueInside.opening.side)},${n(laliqueInside.opening.head)}),.45)*.8);
@@ -89,7 +107,8 @@ export function pressedGlass() {
            vec3 gaze=toHall(-normalize(vViewPosition)*mat3(viewMatrix));
            vec3 face=toHall(normalize(vNormal)*mat3(viewMatrix));
            // Each wall of the vase bends the line, so its relief counts twice.
-           vec3 out_=vec3(normalize(p.xz+1e-5),0.).xzy;
+           vec3 out_=toHall(vec3(stand.x-axis.x,1e-5,stand.z-axis.y));
+           out_=normalize(vec3(out_.x,0.,out_.z)+1e-5);
            face=normalize(face+(face-out_)*vec3(.55,.35,.55));
            // Pressed glass is never flat: slow waves from the mould, and a fine frost
            // in its tone that is left out where it would be smaller than a pixel.
@@ -111,7 +130,7 @@ export function pressedGlass() {
            totalEmissiveRadiance+=(.5*behind(p,back+1e-4)+.25*behind(p,normalize(back+vec3(.4,.35,-.4)))
              +.25*behind(p,normalize(back+vec3(-.4,-.25,.4))))*mix(.3,.075,up*up)*(.15+1.2*body);
            diffuseColor.rgb*=.2;
-           totalEmissiveRadiance*=1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.));
+           totalEmissiveRadiance*=${loftLight}*(1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.)));
          }`,
       )
   }

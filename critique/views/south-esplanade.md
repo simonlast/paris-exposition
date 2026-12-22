@@ -1302,7 +1302,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 06 fountain pillar | fail | fail | Carved capital missing |
 | 07 hedge and paving | fail | fail | Steps and basins missing |
 
-**Next:** The bronzes in the niches stand in other poses. The middle one should be hunched, with its hands to its chest.
+**Next:** The bronzes of craftsmen in the niches are missing. Ours had been made up and were taken out.
 
 ## A46205
 
@@ -3194,6 +3194,17 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score |  |
 
 **Next:** The porch is about 12 % too low. The tower, the window, the gable and the door all fall in line with the photograph, but the posts and the roof do not reach high enough.
+
+## A46179S
+
+**Les Jardins · Painting in the court walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
+| Outline score |  |
+
+**Next:** The bronze craftsmen in the niches are missing.
 
 ## A47065X
 

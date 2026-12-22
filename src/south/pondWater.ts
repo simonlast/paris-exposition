@@ -162,23 +162,23 @@ export function pondWater() {
              // The octagonal basin: its own low wall, the pylon with its gilt figures, the
              // hedge, then the walls under the canopy with their murals and pillars.
              vec3 o=pondAt-vec3(${f(metiers.x)},0.,${f(metiers.z)});
-             if(max(abs(o.x),abs(o.z))<${yd(2.9)}){
+             if(max(abs(o.x),abs(o.z))<${yd(2.9 * yard.pool)}){
                float t=1e5;
                for(int k=0;k<8;k++){
                  vec2 n=vec2(cos(float(k)*.785398),sin(float(k)*.785398));
-                 float c=dot(ray.xz,n); if(c>0.) t=min(t,(${yd(2.735)}-dot(o.xz,n))/c);
+                 float c=dot(ray.xz,n); if(c>0.) t=min(t,(${yd(2.735 * yard.pool)}-dot(o.xz,n))/c);
                }
-               if(o.y+t*ray.y<${yd(0.19)}){near=t;tone=vec3(.2,.2,.18);}
+               if(o.y+t*ray.y<${yd(yard.ground - 0.09)}){near=t;tone=vec3(.2,.2,.18);}
              }
-             float t=min(pondBox(o,ray,vec3(0.,${yd(0.52)},0.),vec3(${yd(0.45)},${yd(0.52)},${yd(0.45)})),pondBox(o,ray,vec3(0.,${yd(1.96)},0.),vec3(${yd(0.36)},${yd(0.94)},${yd(0.36)})));
+             float t=min(pondBox(o,ray,vec3(0.,${yd(0.32)},0.),vec3(${yd(0.47)},${yd(0.53)},${yd(0.47)})),pondBox(o,ray,vec3(0.,${yd(1.8)},0.),vec3(${yd(0.36)},${yd(0.95)},${yd(0.36)})));
              if(t<near){
                near=t; vec3 p=o+t*ray; float across=min(abs(p.x),abs(p.z));
-               tone=across<${yd(0.22)}&&p.y>${yd(1.18)}&&p.y<${yd(2.68)}?vec3(.34,.25,.09)*(.6+.8*pondNoise(vec2(across*14.,p.y*7.))):vec3(.33,.315,.275);
+               tone=across<${yd(0.22)}&&p.y>${yd(0.98)}&&p.y<${yd(2.54)}?vec3(.34,.25,.09)*(.6+.8*pondNoise(vec2(across*14.,p.y*7.))):vec3(.33,.315,.275);
              }
              vec2 far=1./abs(ray.xz),off=sign(ray.xz)*o.xz;
              vec2 e=(${yd(yard.hedge)}-off)*far; t=min(e.x,e.y);
              vec3 p=o+t*ray; float along=e.x<e.y?p.z:p.x;
-             if(t>0.&&t<near&&abs(along)>${yd(yard.gate)}&&p.y<${yd(1.12)}+.05*sin(along*9.)+.03*sin(along*31.)){near=t;tone=vec3(.05,.068,.034)*(.6+.9*pondNoise(vec2(along,p.y)*16.));}
+             if(t>0.&&t<near&&abs(along)>${yd(yard.gate)}&&p.y<${yd(1.02)}+.05*sin(along*9.)+.03*sin(along*31.)){near=t;tone=vec3(.05,.068,.034)*(.6+.9*pondNoise(vec2(along,p.y)*16.));}
              if(near>9e4){
                e=(${yd(yard.half - yard.canopy)}-off)*far; t=min(e.x,e.y); p=o+t*ray;
                if(p.y<${yd(7.4)}){

@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { shapes } from './tools/shapes.mjs'
+import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
@@ -39,6 +40,7 @@ export default defineConfig(({ command, isPreview }) => {
     plugins: [
       shapes(),
       statues(),
+      small(),
       {
         name: 'release',
         apply: 'build',

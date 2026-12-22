@@ -227,6 +227,12 @@
   "shows": "The architect's own plans and square-on views of the front, the porch, the colonnade and the corner pavilions.",
   "supports": [
    "PP"
+  ],
+  "files": [
+   "sculpture/petit-tympanum-low-normal.webp",
+   "sculpture/petit-tympanum-low-shade.webp",
+   "sculpture/petit-tympanum-high-normal.webp",
+   "sculpture/petit-tympanum-high-shade.webp"
   ]
  },
  "guerinet-1900": {
@@ -242,6 +248,22 @@
    "PP"
   ],
   "files": [
+   "sculpture/petit-crest-normal.webp",
+   "sculpture/petit-crest-shade.webp",
+   "sculpture/petit-arch-left-normal.webp",
+   "sculpture/petit-arch-left-shade.webp",
+   "sculpture/petit-arch-right-normal.webp",
+   "sculpture/petit-arch-right-shade.webp",
+   "sculpture/petit-band-normal.webp",
+   "sculpture/petit-band-shade.webp",
+   "sculpture/petit-band-right-normal.webp",
+   "sculpture/petit-band-right-shade.webp",
+   "sculpture/petit-fruit-normal.webp",
+   "sculpture/petit-fruit-shade.webp",
+   "sculpture/petit-horn-left-normal.webp",
+   "sculpture/petit-horn-left-shade.webp",
+   "sculpture/petit-horn-right-normal.webp",
+   "sculpture/petit-horn-right-shade.webp",
    "sculpture/petit-lance-normal.webp",
    "sculpture/petit-lance-shade.webp",
    "sculpture/petit-venus-normal.webp",

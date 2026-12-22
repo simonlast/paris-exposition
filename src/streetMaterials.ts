@@ -138,8 +138,8 @@ export async function streetMaterials(
   > = {},
 ) {
   const loader = new Pictures()
-  async function image(name: string, color = true) {
-    const map = await loader.loadAsync('./bridge/' + name + '.jpg')
+  async function image(name: string, color = true, whole = false) {
+    const map = await loader.loadAsync('./bridge/' + name + '.jpg', undefined, true, whole)
     if (color) map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return map
@@ -229,7 +229,8 @@ export async function streetMaterials(
     loader.loadAsync(casePrintsURL),
     loader.loadAsync(caseObjectsURL),
     groundTextures(),
-    image('skies'),
+    // The light of the sky is measured from it.
+    image('skies', true, true),
     loader.loadAsync(acropoleURL),
     image('Marble006'),
     image('Marble006-roughness', false),
@@ -1031,7 +1032,7 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
-    sevres: sevresMarble(sevresVeins),
+    sevres: sevresMarble(sevresVeins, facade.stone),
     sevresFloor,
     amber: cathedralGlass(),
     valance,

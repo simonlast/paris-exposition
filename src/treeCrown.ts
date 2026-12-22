@@ -550,10 +550,10 @@ const light = `
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.2,1.16,.56)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    vec3 passing=diffuseColor.rgb*vec3(1.02,.92,.62)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.1+.06+.45*glow*behind);
   #endif
-  vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
+  vec3 green=mix(vec3(.86,1.,.72),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
   // lies under the next leaf, so that no two layers are of one green.
   float upward=(vec4(normal,0.)*viewMatrix).y;
@@ -564,9 +564,9 @@ const light = `
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
-    vec3 through=mix(vec3(1.,1.25,.46),mix(vec3(2.7,3.3,1.3),vec3(4.7,5.6,1.9),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(1.,1.13,.56),mix(vec3(2.6,2.9,1.45),vec3(4.4,4.8,2.2),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);

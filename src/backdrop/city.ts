@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
-import { concordeGLSL } from '../ground/layout.ts'
+import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { frontMaterial, railMaterial } from './frontMaterial.ts'
@@ -195,6 +195,7 @@ ${walks('vGround')}
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
   #ifdef OVER_SITE
+  if(officeCourt(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -318,6 +319,7 @@ export function city(scene: T.Scene) {
         pulseGLSL +
         tramRails +
         concordeGLSL +
+        officeCourtGLSL +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)

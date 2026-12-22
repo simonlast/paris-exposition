@@ -198,7 +198,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47058S',
-    ev: 1.25,
+    ev: 0.2,
     name: 'Vacherot garden · Collectionneur door',
     stop: 4,
     ref: '17',

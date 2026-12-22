@@ -2,7 +2,9 @@
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { cresHit } from './cresPlan.ts'
+import { ecureuilHit } from './ecureuilPlan.ts'
 import { officesHit } from './officesPlan.ts'
+import { parkHallHit } from './parkHallPlan.ts'
 import { presseHit } from './pressePlan.ts'
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
@@ -11,6 +13,7 @@ import { hallWay } from '../italy/plan.ts'
 import { salonWay } from '../south/hotelSites.ts'
 import { clubHit, forked, kept, terrace as clubTerrace } from './clubPlan.ts'
 import { espagneHit } from './espagnePlan.ts'
+import { commissariatHit } from './commissariatPlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
@@ -48,6 +51,8 @@ export const outer = {
   URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // The office of the commissioners, from the middle of its salon. The porch faces south-east.
+  Commissariat: { x: -185.911, z: -175.058, bearing: -45.4 },
   // The club of the architects beside the Petit Palais, from the middle of its six-sided hall.
   // R44 on plan VI of the official report. Its terrace looks down the Cours-la-Reine.
   Club: { x: 135.98, z: -211.7, bearing: -68.5 },
@@ -86,7 +91,10 @@ export const outer = {
   Crès: { x: 0, z: 0.55, bearing: 0 },
   // So that the trunks of esplanadeTrees.json stand in its piers.
   'Restaurant de la Presse': { x: 0.6, z: 0.15, bearing: 0 },
+  // West of the Pont des Invalides, through the camera of A-144_0048.
+  'Hall of the park': { x: -306.1, z: 116.35, bearing: -5.71 },
   'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
+  Écureuil: { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
@@ -101,6 +109,8 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '42': 'Crès',
   '33': 'Restaurant de la Presse',
   '34': 'Station offices',
+  '28': 'Écureuil',
+  '60': 'Hall of the park',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -116,6 +126,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
+  '114': 'Commissariat',
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
@@ -303,12 +314,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
   if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
   if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '28') return ecureuilHit(x - outer.Écureuil.x, z - outer.Écureuil.z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
     u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
@@ -324,8 +332,10 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120h') return bourgeoisHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
+  if (ref === '60') return parkHallHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
+  if (ref === '114') return commissariatHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
@@ -507,7 +517,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) ||
       Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad ||
       (Math.abs(u - cart.x) < 0.62 + pad && v > cart.z - 2.4 - pad && v < cart.z + 2.1 + pad)
     )
@@ -599,6 +611,7 @@ export const outerTrees: {
   lean?: number
   lift?: number
   forked?: boolean
+  seen?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -625,11 +638,11 @@ export const outerTrees: {
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
   { x: -93.4, z: -103.6, height: 14.4, angle: 1.2, width: 0.9 },
-  // Behind the Halte-relais and beside its path. A45626S shows only their
-  // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
-  { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
-  { x: -183.4, z: -176, height: 18.6, angle: 5.7, width: 0.95 },
-  { x: -170, z: -160.6, height: 18.2, angle: 1.9, width: 1 },
+  // Round the Commissariat général. Plate VII marks their trunks with small rings. A45626S shows
+  // the crowns behind the Halte-relais. Tall and narrow, as notice 00159175 shows the porch free.
+  { x: -172.5, z: -175.2, height: 22, angle: 2.6, width: 0.62 },
+  { x: -184.8, z: -160.2, height: 24, angle: 5.7, width: 0.55 },
+  { x: -175.4, z: -158.7, height: 25, angle: 1.9, width: 0.5 },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.
@@ -773,7 +786,7 @@ export const outerTrees: {
   },
   ...(
     [
-      [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
+      [kept.x, kept.z, 15.5, 2.2, 1.2, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
       [-12.05, -12, 24.4, 4.6, 0.75],
@@ -786,12 +799,16 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
     const a = (bearing * Math.PI) / 180
-    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      ...tree,
+    }
   }),
   // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
   // leaves a gap of two in its row just here.

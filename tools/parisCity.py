@@ -382,6 +382,9 @@ def main():
             continue
         if OWN.contains(c) or any(math.hypot(c.x - x, c.y - z) < R for x, z, R in LANDMARKS):
             continue
+        # A house of today where the hall of the amusement park stood.
+        if -312 < c.x < -292 and 105 < c.y < 117:
+            continue
         # The square has only its statues and fountains, modelled in landmarks.ts.
         if water.contains(c) or SQUARE.contains(c):
             continue

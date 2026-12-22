@@ -447,7 +447,7 @@ function window(
   }
   f.use('pane', 0x2a3134)
   f.quad([l, b, z - 0.022], [r, b, z - 0.022], [r, t, z - 0.022], [l, t, z - 0.022])
-  f.use('wood', 0xeeeae0)
+  f.use('wood', 0xe1ddd4)
   const w = (r - l) / lights
   for (let i = 0; i < lights; i++) {
     const x = l + (i + 0.5) * w
@@ -750,7 +750,7 @@ function hallFront(f: Form) {
   for (const [l, r] of lights) {
     f.use('pane', 0x9aa5a6)
     f.quad([l, 4.1, z - 0.08], [r, 4.1, z - 0.08], [r, 5.6, z - 0.08], [l, 5.6, z - 0.08])
-    f.use('wood', 0xeeeae0)
+    f.use('wood', 0xe1ddd4)
     for (let i = 0; i <= 7; i++) f.box(l + ((r - l) * i) / 7, 4.1, z - 0.07, 0.05, 1.5, 0.05, 0.005)
     for (const y of [4.08, 4.58, 5.08, 5.55]) f.box((l + r) / 2, y, z - 0.07, r - l, 0.05, 0.05, 0.005)
   }

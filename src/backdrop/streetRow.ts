@@ -394,15 +394,228 @@ const fabertGarden: Front = {
   cornice: { high: 0.16, out: 0.08 },
   thick: 0.45,
 }
+const longBays = [1.4, 4.9, 8.3, 11.5, 14.7, 18, 21.2, 24.5, 27.8, 31, 34.9]
+// The place at the Pont des Invalides and the houses round it, read from
+// A-144_0024 of the same morning, whose camera is solved to about 0.3 m. The
+// lower floors on the rue Jean-Goujon stand in shadow and are inferred.
+const place: Front[] = [
+  {
+    // The corner house, with its two rows of attic windows.
+    from: [-288, -155.5],
+    to: [-272.2, -144.4],
+    eaves: 14.7,
+    bays: [5.4, 8.35, 11.4, 15.8],
+    rows: [
+      row(1.95, 3.9, 1.35, '...B', { frame: 0.12 }),
+      row(5.8, 8.75, 1.3, 'B.BB'),
+      row(10.75, 13.3, 1.3, 'BBBB'),
+    ],
+    bands: [
+      [0.7, 0.35, 0.2],
+      [4.65, 0.4, 0.28],
+      [9.55, 0.4, 0.3],
+    ],
+    cornice: { high: 0.85, out: 0.7, blocks: true },
+    dormers: { at: [5.4, 8.35, 11.4, 15.8], low: 0.75, high: 3, wide: 1.25, state: 'BBBB', stone: true },
+  },
+  {
+    // The wing behind it on the rue Jean-Goujon.
+    from: [-301.7, -165.3],
+    to: [-294.1, -159.9],
+    eaves: 14.7,
+    bays: [2.2, 4.75, 7.25],
+    rows: [
+      row(0.9, 3.7, 1.2, '...', { frame: 0.12 }),
+      row(5.6, 8.8, 1.15, 'BBB'),
+      row(10.4, 13.1, 1.15, 'BBB'),
+    ],
+    bands: [
+      [4.65, 0.4, 0.28],
+      [9.55, 0.4, 0.3],
+    ],
+    cornice: { high: 0.85, out: 0.7, blocks: true },
+    dormers: { at: [2.2, 4.75, 7.25], low: 0.75, high: 2.9, wide: 1.25, state: '...', stone: true },
+  },
+  {
+    from: [-317.5, -176.5],
+    to: [-301.7, -165.3],
+    eaves: 12.6,
+    tone: 1.05,
+    bays: [1.5, 4.3, 7.1, 9.9, 12.7, 15.5, 18],
+    rows: [
+      row(1, 3.6, 1.2, '...D...', { frame: 0.12 }),
+      row(5.1, 7.9, 1.15, 'BBBBBBB'),
+      row(9.2, 11.4, 1.15, 'BBBBBBB'),
+    ],
+    bands: [
+      [4.3, 0.25, 0.14],
+      [8.55, 0.22, 0.12],
+    ],
+    cornice: { high: 0.6, out: 0.5 },
+    dormers: { at: [1.5, 7.1, 12.7], low: 1.1, high: 2.3, wide: 0.75, state: '...' },
+  },
+  {
+    // A tall front of eight bays, its shutters and blinds closed.
+    from: [-343.4, -194.8],
+    to: [-317.5, -176.5],
+    eaves: 21.5,
+    tone: 1.1,
+    bays: [3, 6.6, 10.3, 13.8, 17.6, 21.25, 24.9, 28.4],
+    rows: [
+      row(1, 3.6, 1.35, '...D....', { frame: 0.12 }),
+      row(5.3, 8.5, 1.4, 'B.......'),
+      row(9.8, 12.9, 1.45, '.BB.BBBB'),
+      row(14.2, 17, 1.45, 'BBBBBBBB'),
+      row(18.6, 20.8, 1.45, 'BBBBBBBB'),
+    ],
+    bands: [
+      [4.4, 0.3, 0.18],
+      [13.4, 0.24, 0.14],
+      [17.5, 0.3, 0.2],
+    ],
+    balconies: [{ y: 13.7, from: 9.2, to: 15, out: 0.9 }],
+    cornice: { high: 0.8, out: 0.65, blocks: true },
+    dormers: {
+      at: [1.5, 5, 8.6, 12.1, 15.7, 19.6, 23.2, 27],
+      low: 1.9,
+      high: 2.8,
+      wide: 0.7,
+      state: '........',
+    },
+  },
+  {
+    // The long house on the Cours. Pilasters part its bays above the first ledge.
+    from: [-329.5, -121.1],
+    to: [-292.4, -125],
+    eaves: 19,
+    bays: longBays,
+    rustic: 5.5,
+    rows: [
+      row(0.75, 1.35, 1.2, '.'.repeat(11), { frame: 0 }),
+      row(2.7, 4.85, 1.3, '.'.repeat(11), { frame: 0.1 }),
+      row(6.25, 9.3, 1.3, '.'.repeat(11), { rail: true }),
+      row(10.75, 13.7, 1.3, '...B.......', { rail: true }),
+      row(15.1, 17.7, 1.3, '.HHH.......'),
+    ],
+    bands: [
+      [5.55, 0.35, 0.3],
+      [10.05, 0.35, 0.3],
+      [14.05, 0.25, 0.2],
+    ],
+    pilasters: longBays.slice(1).map((u, i) => [(u + longBays[i]) / 2, 0.42, 5.9, 14] as const),
+    balconies: [{ y: 14.5, from: 0.1, to: 37.2, out: 0.75 }],
+    cornice: { high: 0.95, out: 0.75, blocks: true },
+    dormers: { at: longBays.slice(1), low: 0.7, high: 2.9, wide: 1.25, state: '....BBB...' },
+  },
+  {
+    // The tall house beside it, with a bay at each end under a rounded gable.
+    from: [-345.8, -119.4],
+    to: [-329.5, -121.1],
+    eaves: 27.4,
+    tone: 1.08,
+    bays: [2, 5.4, 8.6, 12, 14.6],
+    rustic: 3.6,
+    rows: [
+      row(0.9, 3.1, 1.4, '..D..', { frame: 0.12 }),
+      row(4.1, 6.7, 1.5, 'B.B..'),
+      row(8, 10.7, 1.4, '.....'),
+      row(12, 14.5, 1.4, 'BB.BB', { rail: true }),
+      row(15.4, 17.8, 1.4, '.....', { rail: true }),
+      row(20, 22.7, 1.45, 'HHH.H'),
+      row(24.4, 26.5, 1.3, '.....'),
+    ],
+    forward: [
+      [0.12, 3.95, 1.1],
+      [10.7, 16.15, 1.1],
+    ],
+    bands: [[3.6, 0.3, 0.16]],
+    balconies: [
+      { y: 7.6, from: 0.15, to: 3.92, out: 0.8, stone: true },
+      { y: 7.6, from: 4, to: 10.65, out: 0.8 },
+      { y: 7.6, from: 10.73, to: 16.12, out: 0.8, stone: true },
+      { y: 11.6, from: 10.73, to: 16.12, out: 0.6, stone: true },
+      { y: 19.4, from: 0.15, to: 3.92, out: 0.8, stone: true },
+      { y: 19.4, from: 4, to: 10.65, out: 0.6 },
+      { y: 19.4, from: 10.73, to: 16.12, out: 0.8, stone: true },
+    ],
+    cornice: { high: 0.9, out: 0.6, blocks: true },
+    crowns: [
+      [0.4, 3.7, 1.7],
+      [11, 15.85, 2.1],
+    ],
+    dormers: { at: [5.4, 8.6], low: 0.8, high: 2.8, wide: 1.4, state: '..' },
+  },
+  {
+    // The mansion that stood back in its garden, where a later house is now.
+    from: [-384.7, -146.2],
+    to: [-349.7, -149.5],
+    eaves: 10.9,
+    tone: 1.04,
+    bays: [1.9, 5.4, 9.2, 12.3, 15.5, 18.8, 22, 25.2, 29.4, 32.8],
+    rows: [row(0.9, 4.1, 1.35, '....HH.HH.', { top: 'arch' }), row(6.7, 9.3, 1.3, 'B...B..B.B')],
+    forward: [
+      [0.01, 8, 0.5],
+      [27.3, 35.1, 0.5],
+    ],
+    bands: [[5.1, 0.35, 0.3]],
+    balconies: [{ y: 5.7, from: 28.2, to: 34.2, out: 0.9 }],
+    cornice: { high: 0.9, out: 0.8 },
+    dormers: {
+      at: [1.9, 5.4, 9.2, 12.3, 15.5, 18.8, 22, 25.2, 29.4, 32.8],
+      low: 1,
+      high: 3,
+      wide: 1.3,
+      state: '..BBB...B.',
+    },
+  },
+  {
+    // The low wall and railing of its garden, along the Cours.
+    from: [-378.9, -115.8],
+    to: [-345.8, -119.4],
+    eaves: 1.15,
+    tone: 1.05,
+    bays: [],
+    rows: [],
+    pilasters: even(1.5, 5, 7).map((u) => [u, 0.5, 0.05, 1.1] as const),
+    cornice: { high: 0.12, out: 0.08 },
+    thick: 0.45,
+    fence: 1.6,
+  },
+]
+
 // Houses that stood lower or higher in 1925 than today's survey has them, by a
 // point on their outline. Nought is a house that was not there yet. Read off the
 // roof edges in the same plate, to about a metre and a half.
-export const changed: readonly { at: readonly [x: number, z: number]; eaves: number }[] = [
+export const changed: readonly {
+  at: readonly [x: number, z: number]
+  eaves: number
+  alone?: boolean
+}[] = [
   { at: [-139.6, 239.5], eaves: 0 },
   { at: [-138, 479.9], eaves: 20 },
   { at: [-146.9, 583.3], eaves: 21 },
   { at: [-152.1, 608.2], eaves: 17 },
+  // It stood alone above the garden, bare walled, under a zinc roof whose seams show.
+  { at: [-346.7, -129.3], eaves: 27.4, alone: true },
+  { at: [-360.6, -132.7], eaves: 0 },
+  { at: [-363.3, -156.4], eaves: 0 },
 ]
+
+// Houses that stood in 1925 and are gone from the survey: a street side first,
+// then on round with the house on the right. Their depth and the slopes behind
+// the cornice are read from the roof in the same plate.
+export const gone: readonly { corners: readonly (readonly [x: number, z: number])[]; eaves: number }[] =
+  [
+    {
+      corners: [
+        [-349.7, -149.5],
+        [-384.7, -146.2],
+        [-386.8, -168],
+        [-351.8, -171.3],
+      ],
+      eaves: 10.9,
+    },
+  ]
 
 // Rows of fronts that a visitor sees from the edge of the fair, each packed
 // round its middle. Every street front that stands within `near` metres of
@@ -415,7 +628,7 @@ export const streets: {
 }[] = [
   { middle: [136, 380], box: [110, 125, 145, 620], near: 45, fronts: constantine },
   { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: [fabertGarden] },
-  { middle: [-310, -170], box: [-300, -200, -160, -60], near: 75, fronts: [] },
+  { middle: [-310, -170], box: [-300, -200, -160, -60], near: 75, fronts: place },
 ]
 
 const part = (n: number) => n - Math.floor(n)

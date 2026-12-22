@@ -28,9 +28,7 @@ const covers: Record<string, [Cover, number]> = {
   '94': ['long', lead],
   '96': ['terrace', lead],
   '103': ['hip', lead],
-  '28': ['long', zinc],
   '59': ['long', zinc],
-  '60': ['hip', lead],
 }
 
 function roof(m: Mass, cover: Cover, color: number, wide: number, deep: number, y: number) {

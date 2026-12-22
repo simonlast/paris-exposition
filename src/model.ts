@@ -35,6 +35,7 @@ import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
 import { sabotierLevel } from './albert/sabotierPlan.ts'
 import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
+import { commissariatLevel } from './outer/commissariatPlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { level as clubLevel } from './outer/clubPlan.ts'
@@ -486,6 +487,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -183 && x < -168 && z > -176 && z < -158) {
+    const { x: X, z: Z, bearing } = outer.Commissariat
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = commissariatLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -188 && x < -164 && z > -122 && z < -94) {
