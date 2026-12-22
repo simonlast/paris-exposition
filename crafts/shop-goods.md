@@ -70,10 +70,11 @@ Photograph: Rapport général, vol. XI, pl. XVII, Cnum - Conservatoire numériqu
 
 ### Fourrures MAX, whole front
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Fourrures MAX, whole front, photograph](pictures/max/photo.jpg) | ![Fourrures MAX, whole front, version 2](pictures/max/2.jpg) | ![Fourrures MAX, whole front, version 1](pictures/max/1.jpg) |
+| Photograph | 3 · waiting | 2 · best | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Fourrures MAX, whole front, photograph](pictures/max/photo.jpg) | ![Fourrures MAX, whole front, version 3](pictures/max/3.jpg) | ![Fourrures MAX, whole front, version 2](pictures/max/2.jpg) | ![Fourrures MAX, whole front, version 1](pictures/max/1.jpg) |
 
+- **3, 2026-12-22.** Awning placed from its own mirror image, dark ceiling so the fanlight mirrors the shops opposite, one full fur flounce, leaf carpet read from the straightened floor. Shape 0.7, detail 0.43, crisp 1.11.
 - **2, 2026-12-22.** Front, sign and garments read through the fitted camera, open to the river. Shape 0.66, detail 0.42, crisp 1.17. Every main object stands where the plate has it, with real folds, hands and shoes, and the river shows through. The sign is still too thick.
 - **1, 2026-12-22.** Railings, cut-out figures and a bare box. Shape 0.31, detail 0.27, crisp 0.71. The right objects as rough lumps, with no interior and no view through.
 
