@@ -1,5 +1,8 @@
+import { flowers, horticulture } from '../albert/horticulture.ts'
+import { africaFrame, africaPavilion } from '../albert/africa.ts'
+import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
-import { within } from '../kit.ts'
+import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
@@ -124,6 +127,9 @@ export const coursForms = {
   'Porte de Latour-Maubourg': () => porteMaubourg(93),
   'Porte Victor-Emmanuel III': () => porteVictor(94),
   'Porte Albert Ier': porteAlbert,
+  // The Cours Albert Ier, see src/albert.
+  Horticulture: horticulture,
+  Afrique: africaPavilion,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -205,6 +211,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  add('Horticulture', hallFrame())
+  add('Afrique', africaFrame())
+  within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
   // The far banks share one stretch of boards.

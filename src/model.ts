@@ -26,6 +26,8 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
+import { africa } from './albert/africaPlan.ts'
+import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
@@ -208,6 +210,9 @@ export const places = plan.map((p) => {
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
+  // Traced from the official plan, see albert/plan.ts.
+  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2

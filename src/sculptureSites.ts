@@ -1,3 +1,5 @@
+import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
+import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 
@@ -39,6 +41,24 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Cream plaster of the Horticulture hall (A46205).
+  buff: {
+    colour: 0xcbbf98,
+    bloom: 0xd6ccac,
+    hollow: 0x5e5030,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.45,
+  },
+  // Mud render of the French West Africa pavilion (A45405).
+  mud: {
+    colour: 0x7c5f55,
+    bloom: 0x8d7066,
+    hollow: 0x38241d,
+    roughness: 0.96,
+    metalness: 0,
+    weather: 0.4,
+  },
 } as const
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -69,6 +89,11 @@ export const sites: Site[] = [
     scale: 0.95,
   },
   ...gatePanels(),
+  ...hallCasts(),
+  ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
+    const [x, z] = fromAfrica(u, v)
+    return { name: 'West Africa · ' + cast, cast, stuff: 'mud', x, y, z, facing: -bearing - africa.bearing, reach: 45 }
+  }),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',
@@ -81,6 +106,14 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+// Over the doors of the Horticulture hall.
+function hallCasts(): Site[] {
+  return casts.map(({ cast, out, side, y }) => {
+    const [x, z] = fromHall(-out, side)
+    return { name: 'Horticulture · ' + cast, cast, stuff: 'buff', x, y, z, facing: -90 - hall.bearing, reach: 45 }
+  })
+}
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
 // Craftsmen over the first gateway, dancers and players over the second, and

@@ -222,3 +222,9 @@ What was filled or guessed:
 - Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
+
+## Flowers over the door of the Horticulture hall
+
+- Plate: Auguste Léon, A46205, 7 September 1925. The 2000 pixel copy of the museum's portal.
+- Method: `tools/horticulture.py` solves the panel's four corners from the camera, lays it flat, evens the light and takes out the plate's grain. No line was drawn and nothing was sharpened.
+- Seen: the whole panel and the word HORTICULTURE. Smaller than about 2 cm the plate shows only colour, so petals are patches.
