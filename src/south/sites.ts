@@ -32,7 +32,8 @@ export function relocate<P extends Site>(p: P): P {
 }
 // Undefined leaves the plain rectangle test in charge.
 export function southHit(p: Site, x: number, z: number, pad: number): boolean | undefined {
-  if (p.ref === '43') return p.z < 170 && copenhagenHit(x, z, pad)
+  // The twins share a plot. Each keeps its own half.
+  if (p.ref === '43') return p.z < 172.58 === z < 172.58 && copenhagenHit(x, z, pad)
   if (p.z < 200 || Math.abs(p.x) > 130) return
   for (const k of keys(p.ref, p.x, p.z)) {
     const list = solids.get(k)
