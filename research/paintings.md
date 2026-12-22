@@ -81,6 +81,12 @@ Canvas 5.2 m wide and 12 m high on the Porte d'Orsay. The [official report](http
 
 `tools/voguet.py` averages the two autochromes, takes the clean one wherever a scratch or fleck makes them differ, removes the grain and brings back the contrast. The words LA SCULPTURE, LA MODE, LE MEUBLE, LE LIVRE, PEINTURE, FER FORGÉ, LES TISSUS, LA CÉRAMIQUE and ARCHITECTURE are as the plates give them. Small letters are at the limit of the plates and were not sharpened by hand. Absolute colour is an estimate: white is set from the lettering.
 
+## Le Balustre · Fernand Léger
+
+Oil on canvas of 1925, 129.5 by 97.2 cm, [Museum of Modern Art, 179.1952](https://www.moma.org/collection/works/79058). It hung in the living room of L'Esprit Nouveau, and the museum's provenance has it bought there. `public/paintings/leger-balustre.webp` is a photograph of the painting itself, cropped to the canvas and reduced to 760 by 1050 pixels. Léger died in 1955. The picture of it in the catalogue is a link only.
+
+The second frame in that room held a still life by Le Corbusier. It is empty here: the only copy found is 410 pixels wide.
+
 ## The nine paintings of the Cour des Métiers
 
 `tools/metiers.py` with `tools/metiers.json`. All plates are by Léon, CC0, 2000 × 1484. They are the full scans behind the `museum` links in `research/sources/albert-kahn.json`.

@@ -1,7 +1,7 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
 import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
-import { groundHeight, honourGate, places, pylons, rad, landingAt } from './model'
+import { groundHeight, honourGate, honourWidth, places, pylons, rad, landingAt } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -40,11 +40,11 @@ function buildings() {
       for (let k = 0; k < 4; k++) {
         const front = z + (1.5 - k) * run
         const a = x + j * (inner + k * pitch),
-          b = a + j * pitch
+          b = a + j * honourWidth(k)
         walls.push(
           wall(a + j * 0.48, front, 2.28, 1.36, h, 0),
           wall(b - j * 0.48, front, 2.28, 1.36, h, 0),
-          wall((a + b) / 2, front, pitch, 0.9, 7.39, 0, 4.575),
+          wall((a + b) / 2, front, honourWidth(k), 0.9, 7.39, 0, 4.575),
         )
         if (k < 3) walls.push(wall(b, front - run / 2, 0.98, run, 7.39, 0))
       }

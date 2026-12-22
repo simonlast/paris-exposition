@@ -21,7 +21,7 @@
 
 ## CNAM-III-5
 
-**Porte d’honneur · Outer pair** · matters 5 of 5
+**Porte d’honneur · Last gateway** · matters 5 of 5
 
 | Photograph | release 8 | release 9 |
 |---|---|---|

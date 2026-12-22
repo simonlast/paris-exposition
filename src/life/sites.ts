@@ -142,6 +142,13 @@ for (let i = 0; i < 13; i++) {
     v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
   tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
 }
+// Six more in the shade of the overhang at its back, seen from the terrace of
+// L'Esprit Nouveau.
+for (let i = 0; i < 6; i++) {
+  const u = 17.4 - i * 1.7,
+    v = -7.3 - 0.9 * (i % 2)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
+}
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,
