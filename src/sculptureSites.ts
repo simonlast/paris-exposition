@@ -113,12 +113,12 @@ export const stuffs = {
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
-    colour: 0x8c8163,
+    colour: 0x857650,
     bloom: 0xbab292,
     hollow: 0x3a3423,
-    roughness: 0.48,
-    metalness: 0.35,
-    weather: 0.95,
+    roughness: 0.4,
+    metalness: 0.62,
+    weather: 0.6,
   },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
@@ -175,9 +175,16 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
-// Casts with name-tone.webp, the photograph's own light and shade on the side it
-// shows, from tools/sculpture/plate.py.
-export const toned = new Set<string>(['janniot-goujon'])
+// Casts with name-tone.webp: Janniot's from the photograph's own light and shade
+// (tools/sculpture/plate.py), the others from years outdoors (plate/patina.py).
+export const toned = new Set<string>([
+  'janniot-goujon',
+  'nympheas-girl',
+  'dejean-accueil',
+  'kuna-rytm',
+  'clichy-sword',
+  'lawn-nude',
+])
 // Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number][] = [
   ['rock', 0.0, 0.05],

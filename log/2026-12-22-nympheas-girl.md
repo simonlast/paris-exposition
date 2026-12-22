@@ -9,6 +9,7 @@
 - The first shaping took her front for her back. A cleaner cut-out, with the sky removed down to the ledge, fixed that.
 - Drawn beside two plates she came out a tenth too wide, although her height was right. The shaping model had stretched her. A45501S and A45520S agree on the same correction.
 - She is wide and low, so the closing step needed cells sized by her width. Sized by her height it ran out of memory twice.
+- A critic gave 3 of 4: one matt olive tone, a thick forearm with no visible hand, a stump for the foot at the left, melted pleats and a flat crown from the side. `patina.py` answers the first: ridges are rubbed bright, hollows are dark, and the metal reflects more. The rest is open.
 
 ## Inferred
 

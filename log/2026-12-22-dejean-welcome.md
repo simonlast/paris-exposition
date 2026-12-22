@@ -9,6 +9,7 @@
 - Hands, foot, eyes, mouth and hair were a few pixels wide in the plate and came out as lumps. They were built again at the plate's own places, finger by finger and toe by toe (`tools/sculpture/plate/welcome`).
 
 - A first critic failed her: the arms had grown into the body, the dress was a closed tube and the head too wide. The gaps under both arms, the deep hollow beside the leading leg and the bright edge of the hem are now cut along the plate's own lines (`body.py`).
+- A second critic gave 3 again: a soft face, a spur at the elbow, a ledge at the hip and waxy stone. The spur and the ledge are gone, the face has stronger lines, and `patina.py` streaks the stone. Not judged since.
 
 ## Did not work
 

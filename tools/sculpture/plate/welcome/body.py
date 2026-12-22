@@ -20,6 +20,7 @@ for i in range(sh[0]):
     G=np.stack(np.meshgrid(X[i:i+1],Y,Z,indexing='ij'),-1).reshape(-1,3);u=proj(P_,G);Q=nd.map_coordinates(H_,[(u[:,1]-y0)*K,(u[:,0]-x0)*K],order=1,mode='constant');r=nd.map_coordinates(dep,[(u[:,1]-y0)/2,(u[:,0]-x0)/2],order=1,mode='nearest')
     e=np.linalg.norm(G-O,axis=1);D[i]-=(Q*ss((r+.034-e)/.012)*(G[:,1]<.13)).reshape(sh[1:]);
 D=nd.gaussian_filter(D,.7);y=Y[None,:,None];x=X[:,None,None];w=np.exp(-((y-.13)/.09)**4)*ss((abs(x+.012)-.055)/.02)*ss((.125-abs(x+.012))/.02);D=D+(B-D)*w
+C_=nd.gaussian_filter(D,6.);xa=abs(x+.012);w=np.exp(-((y-.066)/.058)**4)*ss((xa-.060)/.02)*ss((.158-xa)/.02);D=D+(C_-D)*w;C_=nd.gaussian_filter(D,4.);w=np.exp(-((y-.075)/.075)**4)*ss((xa-.055)/.02)*ss((.17-xa)/.02);D=D+(C_-D)*w
 v,t,_,_=marching_cubes(np.pad(D,1,constant_values=1.),0.);v=(v-1)*h+[X[0],Y[0],Z[0]];m=max(trimesh.Trimesh(v,t).split(only_watertight=False),key=lambda q:len(q.faces))
 if m.volume<0:m.invert()
 W=np.asarray(m.vertices).copy();k=ss((W[:,1]-.345)/.045);W[:,0]=(W[:,0]+.0095)*(1-.065*k)-.0095

@@ -65,7 +65,7 @@ def cloth(Z,x0,y0):
     return T,W*f
 def legs(Z,x0,y0):   # one clean line between the thighs
     sh=Z.shape;f=np.isfinite(Z);y,x=np.mgrid[:sh[0],:sh[1]].astype(float);x=x/K+x0;y=y/K+y0;c=np.interp(y,[1222,1300,1385],[557,558.5,561.5]);d=np.abs(x-c);base=smooth(np.nan_to_num(Z,nan=2.),f&(d>5.5),4.5*K)
-    ends=np.clip((y-1221)/9,0,1)*np.clip((1391-y)/9,0,1);T=base+.0085*np.exp(-(d/3.4)**1.3);return T,np.clip((11-d)/5,0,1)*ends*f
+    ends=np.clip((y-1221)/9,0,1)*np.clip((1391-y)/9,0,1);T=base+.0048*np.exp(-(d/2.8)**1.3);return T,np.clip((11-d)/5,0,1)*ends*f
 if __name__=='__main__':
     d=np.load(sys.argv[1]);M=man(d['v'],d['f'])
     for u,v,r,sg in((684,1032,.036,7),(629,1000,.028,6),(629,1040,.028,6),(522,905,.030,7)):
