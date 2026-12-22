@@ -183,13 +183,13 @@ place('book', book, 0, 1250, grain=False)
 def silk():
     """The thrown scarf: a dark ground crossed by pairs of fine pale lines."""
     w, h = 300, 480
-    poly, done, _ = sheet(w, h, (52, 40, 62))
+    poly, done, _ = sheet(w, h, (62, 44, 74))
     y = 0
     n = 0
     while y < h:
         step = [27, 13, 34, 13][n % 4]
         c = [ecru, tan, (214, 196, 160), violet][n % 4]
-        t = [5, 3, 7, 4][n % 4]
+        t = [6, 4, 9, 5][n % 4]
         poly([(0, y), (w, y + 2), (w, y + t + 2), (0, y + t)], c, 1)
         if n % 4 == 1:
             poly([(0, y + 5), (w, y + 7), (w, y + 14), (0, y + 12)], (86, 40, 48), 1)
@@ -230,10 +230,10 @@ place('meander', meander(), 1068, 1250, warp=0.07)
 def awning():
     w, h = 480, 200
     poly, done, _ = sheet(w, h, (222, 208, 176))
-    n = 18
+    n = 24
     for i in range(n):
         x = i * w / n
-        poly([(x, 0), (x + 0.5 * w / n, 0), (x + 0.5 * w / n, h), (x, h)], (74, 74, 80), 0.8)
+        poly([(x, 0), (x + 0.5 * w / n, 0), (x + 0.5 * w / n, h), (x, h)], (96, 96, 100), 0.8)
     return done()
 
 
@@ -295,7 +295,7 @@ def terrazzo():
     poly, done, _ = sheet(w, h, (30, 28, 32))
     for _ in range(2300):
         x, y = rng.uniform(0, w), rng.uniform(0, h)
-        r = min(7.5, 0.7 + rng.pareto(1.9) * 0.9)
+        r = min(7.5, 0.6 + rng.pareto(2.1) * 0.8)
         tone = rng.choice([232, 206, 150, 96, 70], p=[0.2, 0.2, 0.2, 0.2, 0.2])
         c = tuple(int(tone * f) for f in (1, 0.96, 0.88))
         n = rng.integers(4, 7)
@@ -352,14 +352,14 @@ def fur(c, w=254, h=250):
     return im.resize((w, h), Image.LANCZOS)
 
 
-place('fur', fur((112, 76, 52)), 1676, 1636, grain=False)
+place('fur', fur((158, 110, 76)), 1676, 1636, grain=False)
 swatches = {
     'leather': hide((72, 40, 30)),
     'hide': hide((38, 34, 40)),
     'morocco': hide((128, 40, 34)),
     'calf': hide((166, 116, 70)),
-    'wool': cloth(Image.new('RGB', (126, 126), (92, 48, 40)), 0.16, 0.1),
-    'felt': cloth(Image.new('RGB', (126, 126), (34, 31, 38)), 0.14, 0.08),
+    'wool': cloth(Image.new('RGB', (126, 126), (146, 78, 60)), 0.16, 0.1),
+    'felt': cloth(Image.new('RGB', (126, 126), (54, 70, 62)), 0.14, 0.08),
     'crepe': cloth(Image.new('RGB', (126, 126), (228, 216, 188)), 0.05, 0.04),
     'paint': hide((232, 226, 210), amount=0.02),
 }

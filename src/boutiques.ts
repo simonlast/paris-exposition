@@ -246,7 +246,12 @@ export function workshop(put: Put, m: Finishes) {
   // Local coordinates of a row. The east shops open to the west, so
   // the deeper L’Acropole display requires a recess on the negative X
   // side. Retain the full backing on both adjoining stretches.
-  function core(p: Place, wall: number, passages: [axis: number, radius: number, head?: number][] = [], step = -Infinity) {
+  function core(
+    p: Place,
+    wall: number,
+    passages: [axis: number, radius: number, head?: number][] = [],
+    step = -Infinity,
+  ) {
     const half = p.d / 2 - 2.26
     const z = acropoleZ - p.z
     // North of the step the roof drops by 1.07 m.

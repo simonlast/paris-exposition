@@ -42,11 +42,12 @@ export function decodeStock(data: ArrayBuffer) {
 export function stockMaterials(map: T.Texture) {
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
-  const cloth = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.92, side: T.DoubleSide })
+  // Shaded lamps behind the window head light the goods evenly, day and night.
+  const lit = { map, vertexColors: true, emissive: 0xffe9c8, emissiveMap: map, emissiveIntensity: 0.17 }
   return [
-    cloth,
-    new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.62 }),
-    new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.31 }),
+    new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
+    new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
+    new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
   ]
 }
 

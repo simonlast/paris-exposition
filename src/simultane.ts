@@ -7,7 +7,7 @@ import { stockScale } from './simultaneStock.ts'
 const ivory = 0xffefce,
   ink = 0x241e28,
   shade = 0x3b3436,
-  pale = 0xd9d0bc
+  pale = 0xefe8d8
 // The bay is drawn at 5.08 / 5.75 of its nominal width.
 export const bayScale = 5.08 / 5.75
 // The two photographs show one stall with a window at each end and a folding
@@ -66,17 +66,7 @@ export function simultane(
   put(cube, m.bronze, 0xc9c2b2, x, 0.4625, -0.008, 2.607, 0.021, 0.075)
   box(x, 0.485, -0.018, 2.601, 0.024, 0.044, ink)
   box(x, 3.433, -0.012, 2.601, 0.12, 0.063, ink)
-  put(
-    plane,
-    outer ? m.glass.simultane.material : glass,
-    0xffffff,
-    x,
-    1.935,
-    0.01,
-    2.589,
-    2.896,
-    1,
-  )
+  put(plane, outer ? m.glass.simultane.material : glass, 0xffffff, x, 1.935, 0.01, 2.589, 2.896, 1)
   // White cut letters on an asymmetric field. The integrated rear
   // return has a significantly greater projection than the street face.
   const alpha = outer ? 0.05 : 0.014,
@@ -127,6 +117,7 @@ export function simultane(
   put(signs.column, m.stone, ivory, 0, 0, alpha - 0.001, 1, 1, depth)
   word('GIRAU', 0.829, 3.312, 0.747, 0.168)
   box(1.676, 3.322, 0.057, 0.171, 0.012, 0.021, ivory)
+  box(0.92, 2.345, 0.057, 0.055, 0.017, 0.021, ivory)
   word('SONIA', 1.055, 3.071, 0.635, 0.162)
   word('DELAU', 1.013, 2.867, 0.709, 0.164)
   word('NAY', 1.115, 2.666, 0.482, 0.163)

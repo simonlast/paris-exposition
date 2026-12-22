@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { galleryAt } from '../src/model.ts'
-import { simultane } from '../src/simultane.ts'
 import { signs } from '../src/simultaneName.ts'
+import { bayScale, simultane } from '../src/simultane.ts'
+import { simultaneStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
@@ -11,9 +12,10 @@ const m = {
   stone: new T.MeshBasicMaterial(),
   bronze: new T.MeshBasicMaterial(),
   relief: new T.MeshBasicMaterial(),
-  sunlitGlass: new T.MeshBasicMaterial(),
+  glass: { simultane: { material: new T.MeshBasicMaterial() } },
+  simultane: simultaneStock,
 }
-const street = m.sunlitGlass.clone()
+const street = new T.MeshBasicMaterial()
 function setup(outer) {
   const pieces = []
   simultane(
@@ -49,7 +51,7 @@ test('Plot 16 is one narrow southern sign zone and two distinct displays', () =>
   for (const [i, pieces] of faces.entries()) {
     const sign = i ? 1 : -1
     const pane = pieces.find((o) => o.geometry === plane)
-    assert.ok(pane.material === (i ? m.sunlitGlass : street))
+    assert.ok(pane.material === (i ? m.glass.simultane.material : street))
     assert.ok(Math.abs(pane.position.z - 0.01) < 1e-8)
     assert.ok(Math.abs(pane.scale.x * scale - 2.26) < 0.05)
     // Local +x is north on the avenue, south on the river.
@@ -61,10 +63,10 @@ test('Plot 16 is one narrow southern sign zone and two distinct displays', () =>
     for (const o of pieces) {
       const b = new T.Box3().setFromObject(o, true)
       assert.ok(
-        b.min.x >= -1.86 &&
-          b.max.x <= 1.86 &&
-          b.min.z >= -1.56001 &&
-          b.max.z <= 0.09 &&
+        b.min.x >= -2.26 &&
+          b.max.x <= 2.26 &&
+          b.min.z >= (simultaneStock.some((k) => k.geometry === o.geometry) ? -5.56 : -2.751) &&
+          b.max.z <= 0.2 &&
           b.min.y >= 0.22 &&
           b.max.y <= 3.72,
         JSON.stringify(b) + o.geometry.name,
@@ -110,64 +112,6 @@ test('Avenue and river composition retains separate sign lines with closed lette
   }
 })
 
-test('Simultané printed screens fill their cloth with no empty or reversed triangles', () => {
-  const list = faces.flat()
-  const shapes = new Set(list.map((o) => o.geometry))
-  let bytes = list.length * 76
-  for (const g of shapes) {
-    bytes += Object.values(g.attributes).reduce(
-      (n, a) => n + a.array.byteLength,
-      g.index.array.byteLength,
-    )
-    if (!['diagonal', 'triangle', 'step'].some((k) => g.name.endsWith(k))) continue
-    let sum = 0
-    for (let j = 0; j < g.index.count; j += 3) {
-      const t = new T.Triangle(
-        ...[0, 1, 2].map((k) =>
-          new T.Vector3().fromBufferAttribute(g.attributes.position, g.index.getX(j + k)),
-        ),
-      )
-      assert.ok(t.getNormal(new T.Vector3()).z > 0.99, g.name + ' winding ' + j)
-      sum += t.getArea()
-    }
-    assert.ok(Math.abs(sum - 1) < 1e-6, g.name + ' area ' + sum)
-  }
-  assert.ok(bytes <= 120000, 'display bytes ' + bytes)
-  assert.equal(shapes.size, 17) // 15 shared templates, cube and plane
-})
-
-test('Every handbag sits on a stage or ledge, with the handle captured at both ends', () => {
-  for (const [i, list] of faces.entries()) {
-    const handles = list.filter((o) => o.geometry.name.endsWith('bag handle'))
-    assert.equal(handles.length, i ? 6 : 3)
-    const boxes = list.filter((o) => o.geometry === cube)
-    for (const handle of handles) {
-      const { x, y, z } = handle.position
-      const body = boxes.find(
-        (o) =>
-          Math.abs(o.position.x - x) < 1e-6 &&
-          o.position.z === z &&
-          Math.abs(o.position.y + o.scale.y / 2 - y - 0.006) < 1e-5,
-      )
-      assert.ok(body)
-      const b = new T.Box3().setFromObject(body)
-      for (const s of [-1, 1])
-        assert.ok(b.containsPoint(handle.localToWorld(new T.Vector3(s * 0.324, 0, 0))))
-      const support = new T.Raycaster(
-        new T.Vector3(x, b.min.y + 0.001, z),
-        new T.Vector3(0, -1, 0),
-        0,
-        0.00101,
-      )
-      const below = support.intersectObjects(
-        boxes.filter((o) => o !== body),
-        false,
-      )[0]
-      assert.ok(below && Math.abs(below.point.y - b.min.y) < 1e-5, 'unseated bag ' + [x, y, z])
-    }
-  }
-})
-
 test('Photograph 4 · stacked names remain clear of 16 and the same-side river opening', () => {
   const [front, river] = faces
   function bounds(g) {
@@ -186,41 +130,69 @@ test('Photograph 4 · stacked names remain clear of 16 and the same-side river o
     )
     assert.ok(v.y < line.min.y - 0.023 || v.y > line.max.y + 0.023)
   }
-  const shelves = river.filter(
-    (o) => o.geometry === cube && o.scale.x > 0.8 && o.scale.y < 0.03 && o.position.z < -0.5,
+  // The recess stays open below the lettered board, back to its shelves.
+  const h = hit(
+    river.filter((o) => o.material !== street),
+    1.2,
+    1.2,
   )
-  assert.equal(shelves.length, 4)
-  assert.ok(shelves.every((o) => o.position.x - o.scale.x / 2 > 0.95))
+  assert.ok(h && h.point.z < -0.4, 'recess ' + h?.point.z)
 })
 
-test('Folded waists rest on the cap, with no visible crossbar through the hanging cloth', () => {
-  for (const [i, pieces] of faces.entries()) {
-    const cloth = pieces.filter((o) => o.geometry.name.endsWith('drape'))
-    assert.equal(cloth.length, i ? 1 : 3)
-    for (const sheet of cloth) {
-      const x = sheet.position.x
-      const cap = pieces.find((o) => o.geometry === cube && o.position.x === x && o.scale.y === 0.032)
-      const base = pieces.find((o) => o.geometry === cube && o.position.x === x && o.scale.z === 0.35)
-      assert.ok(cap && base)
-      const top = new T.Box3().setFromObject(cap)
-      const plinth = new T.Box3().setFromObject(base)
-      assert.ok(Math.abs(plinth.min.y - 0.518) < 1e-6)
-      assert.ok(Math.abs(plinth.max.y - top.min.y) < 1e-6)
-      // Piecewise linear faces reach their depth extrema at the vertices.
-      const p = sheet.geometry.attributes.position
-      let contacts = 0
-      for (let j = 0; j < p.count; j++) {
-        const v = sheet.localToWorld(new T.Vector3().fromBufferAttribute(p, j))
-        if (v.z > top.max.z + 0.005) continue
-        assert.ok(Math.abs(v.y - top.max.y) < 1e-6, 'punched waistband')
-        if (Math.abs(v.x - x) <= cap.scale.x / 2) contacts++
-      }
-      assert.ok(contacts >= 9)
-      for (const dy of [0.005, 0.016, 0.031])
-        for (let j = -10; j <= 10; j++) {
-          const h = hit([sheet, cap, base], x + j * cap.scale.x * 0.048, top.max.y - dy)
-          assert.equal(h?.object?.geometry.name, sheet.geometry.name)
-        }
-    }
+// Everything on show, in metres in the stall.
+const goods = simultaneStock.map(({ geometry }) => {
+  const g = geometry.clone().toNonIndexed()
+  const p = g.attributes.position
+  const at = Array.from({ length: p.count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(p, i).multiplyScalar(6),
+  )
+  return { geometry, at }
+})
+const inside = new T.Box3(new T.Vector3(-1.95, 0.2, -5.56), new T.Vector3(1.75, 3.68, 0.2))
+
+test('Simultané display stays inside the see-through stall and fits its 16-bit pack', () => {
+  let triangles = 0
+  for (const { geometry, at } of goods) {
+    triangles += at.length / 3
+    assert.ok(geometry.attributes.position.count < 65536)
+    for (const v of at) assert.ok(inside.containsPoint(v), geometry.name + ' ' + v.toArray())
+    const uv = geometry.attributes.uv
+    for (let i = 0; i < uv.count; i++) assert.ok(uv.getX(i) >= 0 && uv.getX(i) <= 1 && uv.getY(i) <= 1)
+    const n = geometry.attributes.normal
+    let bad = 0
+    for (let i = 0; i < n.count; i++)
+      if (Math.abs(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) - 1) > 0.03) bad++
+    assert.ok(bad < n.count * 0.002, geometry.name + ' normals ' + bad)
   }
+  assert.ok(triangles < 90000, triangles + ' triangles')
+  const placed = faces[1].filter((o) => simultaneStock.some((s) => s.geometry === o.geometry))
+  assert.equal(placed.length, 3)
+  assert.equal(faces[0].filter((o) => o.geometry.name.startsWith('Simultané')).length, 0)
+  for (const o of placed) assert.ok(Math.abs(o.scale.x * bayScale - o.scale.y) < 1e-9)
+})
+
+test('Draped cloth and loose goods rest on the display floor without sinking through it', () => {
+  // North of the recess partition, every article stands on the pale floor.
+  let feet = 0
+  for (const { at } of goods)
+    for (const v of at) {
+      if (v.x > 0.66 || v.z > -0.03 || v.z < -5.47) continue
+      if (v.y < 0.4) assert.fail('sunk ' + v.toArray())
+      if (Math.abs(v.y - 0.474) < 0.004) feet++
+    }
+  assert.ok(feet > 1000, 'contacts ' + feet)
+})
+
+test('Both photographs look past the cloth screen to the far side', () => {
+  const [front, river] = faces
+  // The avenue half turns half a circle and joins at the middle.
+  const span = front
+    .filter((o) => o.geometry === cube)
+    .map((o) => new T.Box3().setFromObject(o))
+    .reduce((n, b) => Math.min(n, b.min.z), 0)
+  assert.ok(Math.abs(span + 2.75) < 1e-6)
+  const solid = (list) => list.filter((o) => o.geometry === cube)
+  // Beside the screen at eye level no wall closes either half.
+  assert.equal(hit(solid(river), -1.0, 1.5), undefined)
+  assert.equal(hit(solid(front), 1.0, 1.5), undefined)
 })

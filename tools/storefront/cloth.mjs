@@ -5,14 +5,16 @@ import { Vector3 } from 'three'
 export const V = (x, y, z) => new Vector3(x, y, z)
 
 // Signed push-out for each support. Positions are changed in place.
-export const floor = (y, r = 0.004) => (p, q) => {
-  if (p.y < y + r) {
-    p.y = y + r
-    // Rough baize holds what lands on it.
-    q.x += (p.x - q.x) * 0.6
-    q.z += (p.z - q.z) * 0.6
+export const floor =
+  (y, r = 0.004) =>
+  (p, q) => {
+    if (p.y < y + r) {
+      p.y = y + r
+      // Rough baize holds what lands on it.
+      q.x += (p.x - q.x) * 0.6
+      q.z += (p.z - q.z) * 0.6
+    }
   }
-}
 export const plane = (n, d) => (p) => {
   const s = p.dot(n) - d
   if (s < 0) p.addScaledVector(n, -s)
@@ -51,7 +53,18 @@ export function block(c, half, yaw = 0, skin = 0.006) {
   }
 }
 
-export function drape({ nx, ny, at, rest, pins = [], closed = false, solids, steps = 420, bend = 0.12, wind }) {
+export function drape({
+  nx,
+  ny,
+  at,
+  rest,
+  pins = [],
+  closed = false,
+  solids,
+  steps = 420,
+  bend = 0.12,
+  wind,
+}) {
   const w = closed ? nx : nx + 1
   const p = [],
     q = [],
@@ -100,7 +113,8 @@ export function drape({ nx, ny, at, rest, pins = [], closed = false, solids, ste
         if (fa) p[a].add(d)
         if (fb) p[b].sub(d)
       }
-      if (n % 3 === 2) for (let k = 0; k < p.length; k++) if (!hold.has(k)) for (const f of solids) f(p[k], q[k])
+      if (n % 3 === 2)
+        for (let k = 0; k < p.length; k++) if (!hold.has(k)) for (const f of solids) f(p[k], q[k])
     }
     for (const [k, t] of hold) {
       p[k].lerp(t, ramp)

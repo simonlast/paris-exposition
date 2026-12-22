@@ -461,7 +461,13 @@ export async function streetMaterials(
     }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     // The river window faces the bridge railing, 6.3 m away.
-    simultane: showcase(-14.2, simultaneZ, { exposure: 0.92, folded: smudge, fade: true, facing: -20.3 }),
+    simultane: showcase(-14.2, simultaneZ, {
+      exposure: 0.92,
+      folded: smudge,
+      fade: true,
+      facing: -20.3,
+      size: 512,
+    }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
@@ -628,11 +634,14 @@ export function showcase(
     receiver,
     passage,
     facing,
+    size = imperfections ? 512 : 256,
   }: {
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
     passage?: { height: number; opposite?: number }
+    /** Texels along each cube face. */
+    size?: number
     /** World x of the surface reflected by a pane that looks west. */
     facing?: number
     exposure: number
@@ -642,7 +651,7 @@ export function showcase(
 ) {
   const curved = !!imperfections
   const westPane = folded && x < 0 && !passage && facing === undefined
-  const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
+  const target = new T.WebGLCubeRenderTarget(size, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
