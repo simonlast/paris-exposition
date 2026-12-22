@@ -298,6 +298,20 @@ ${slabs}
             if(surfacePoint.x<-200.&&surfacePoint.z<0.)
               g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
+            ${
+              bank
+                ? `// Before the main gate the stones were mid grey, worn pale along the
+            // courses (A45523S, A45525, A46338S, A47920).
+            if(abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.){
+              vec2 at=surfacePoint.xz;
+              vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
+              g.colour*=way.z;
+              g.colour=mix(g.colour,vec3(.38,.372,.355),way.x);
+              g.colour=mix(g.colour,vec3(.05,.048,.045),way.y);
+              g.tilt*=1.-way.x; groundRough=mix(groundRough,.42,way.x);
+            }`
+                : ''
+            }
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
                         float track=traffic.r-.5;
