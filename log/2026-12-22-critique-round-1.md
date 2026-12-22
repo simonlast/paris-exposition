@@ -298,3 +298,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A73233X, Porte Université-Fabert with its new signs  | d67d602f              | first critique  |               |                | 2.5: letters match; faceted plumes, bulging canopy                           |
 | A45542S, the Spanish porch with ESPAÑA redrawn       | 7e586763              | release 21      | new           | new, narrowly  | 3 to 2.5: letters, frame and size of the arms                                |
 | A48046S, the gate from the fence with posters        | d67d602f              | first critique  |               |                | 3: giant plumes, banner and MÉTRO sign missing                               |
+| A45526, Sweden's portico and urn                     | release 21            | first critique  |               |                | 3: chestnuts missing, waxy sculpture, bald bush                              |
+| A47114, Porte Université-Constantine                 | d67d602f              | first critique  |               |                | 3: leaves over tower and METRO sign, flat obelisks                           |

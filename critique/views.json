@@ -701,7 +701,7 @@
  "A45526": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The tall, dense chestnuts on the left, with bare trunks and a crown that fills the sky, are missing. The scene has empty white sky, small round trees and a large grey roof where the photograph has an ornate pale gateway.",
   "simon": [],
   "verdicts": [
    {
@@ -714,6 +714,73 @@
      "The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags."
     ],
     "holds": "The porch, columns, blue wall, pool and shadow line on the wall sit in the right places."
+   },
+   {
+    "release": "release-21",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The tall, dense chestnuts on the left, with bare trunks and a crown that fills the sky, are missing. The scene has empty white sky, small round trees and a large grey roof where the photograph has an ornate pale gateway.",
+     "The clipped bush in the foreground is a smooth green ball with loose squares hovering over it. The photograph shows thousands of tiny, dense leaves, in a tub with a scalloped band that stands in grass.",
+     "The sculpture is waxy: a mannequin with an egg head over the door, ball-headed divers in the reliefs, and a faceless green statue whose legs float above the plinth.",
+     "The urn is a squat bowl with detached bent tubes. The photograph shows a tall, tapering body with dense low relief and thick, upright ears.",
+     "The door is a black hole; the photograph has six glazed panes with pale bars.",
+     "The pool lies flush like a mirror in a bold grid of slabs. The photograph shows a deep, stained inner wall and a pale paving with faint joints; a gravel strip, a clipped hedge and two benches stand where it has lawn."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 portico and columns",
+      "real": false,
+      "true": false,
+      "worst": "Dark mannequin over a black hole of a door"
+     },
+     {
+      "name": "02 painted figures and door",
+      "real": false,
+      "true": false,
+      "worst": "Clay divers with scallop-shell wings"
+     },
+     {
+      "name": "03 dark urn",
+      "real": false,
+      "true": false,
+      "worst": "Squat bowl with detached tubes"
+     },
+     {
+      "name": "04 pool",
+      "real": false,
+      "true": false,
+      "worst": "Flush mirror in a bold grid"
+     },
+     {
+      "name": "05 tub and bush",
+      "real": false,
+      "true": false,
+      "worst": "Bald ball with loose squares"
+     },
+     {
+      "name": "06 statue and garden",
+      "real": false,
+      "true": false,
+      "worst": "Faceless balloon figure, floating legs"
+     },
+     {
+      "name": "07 trees at left",
+      "real": false,
+      "true": false,
+      "worst": "Empty sky for a tall mass of chestnuts"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -16165,9 +16232,77 @@
  "A47114": {
   "owner": "Gates and toy village",
   "matters": 3,
-  "next": "",
+  "next": "Foliage on the left covers half of the wine tower and buries the red METRO sign with its globe lamp. The photograph shows both turrets and the sign clear.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "gate with new signs d67d602f",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Foliage on the left covers half of the wine tower and buries the red METRO sign with its globe lamp. The photograph shows both turrets and the sign clear.",
+     "The obelisks are broad flat slabs with a centred point. The photograph shows a slim front pier with small blocks that step out at intervals, fine teeth along the sides and an offset, blunt top.",
+     "The masonry is one even grey. In the photograph it is bright, weathered white with stains and joints.",
+     "The brackets over the door are identical smooth posts. The photograph shows deep brackets with toothed sides that run back to the wall.",
+     "The door grilles are sparse, flat gold hooks; the photograph has dense, glinting metalwork with reflections in the glass.",
+     "The tall, airy trees behind the right obelisk are missing, and the pavement in front is a blank pale patch where the photograph has jointed slabs and a broad curved kerb."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 left obelisk",
+      "real": false,
+      "true": false,
+      "worst": "Broad flat slab"
+     },
+     {
+      "name": "02 right obelisk",
+      "real": false,
+      "true": false,
+      "worst": "Loose slats below the collar"
+     },
+     {
+      "name": "03 row of brackets over the door",
+      "real": false,
+      "true": false,
+      "worst": "Identical smooth posts"
+     },
+     {
+      "name": "04 door and ticket desk",
+      "real": false,
+      "true": false,
+      "worst": "Sparse flat gold hooks"
+     },
+     {
+      "name": "05 wine tower beyond",
+      "real": false,
+      "true": false,
+      "worst": "Leaves hide the left turret"
+     },
+     {
+      "name": "06 metro lamp and sign",
+      "real": false,
+      "true": false,
+      "worst": "Sign buried in leaves"
+     },
+     {
+      "name": "07 trees and street",
+      "real": false,
+      "true": false,
+      "worst": "Blank pale patch for the pavement"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-15",

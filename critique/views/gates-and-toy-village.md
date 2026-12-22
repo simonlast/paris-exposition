@@ -228,6 +228,38 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
 
+## A47114
+
+**Porte Université-Constantine** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47114.webp" width="300" alt="Photograph A47114"> | <img src="../../critique/pictures/A47114/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47114/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47114/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 42 | 42 |
+
+**gate with new signs d67d602f, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Foliage on the left covers half of the wine tower and buries the red METRO sign with its globe lamp. The photograph shows both turrets and the sign clear.
+2. The obelisks are broad flat slabs with a centred point. The photograph shows a slim front pier with small blocks that step out at intervals, fine teeth along the sides and an offset, blunt top.
+3. The masonry is one even grey. In the photograph it is bright, weathered white with stains and joints.
+4. The brackets over the door are identical smooth posts. The photograph shows deep brackets with toothed sides that run back to the wall.
+5. The door grilles are sparse, flat gold hooks; the photograph has dense, glinting metalwork with reflections in the glass.
+6. The tall, airy trees behind the right obelisk are missing, and the pavement in front is a blank pale patch where the photograph has jointed slabs and a broad curved kerb.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 left obelisk | fail | fail | Broad flat slab |
+| 02 right obelisk | fail | fail | Loose slats below the collar |
+| 03 row of brackets over the door | fail | fail | Identical smooth posts |
+| 04 door and ticket desk | fail | fail | Sparse flat gold hooks |
+| 05 wine tower beyond | fail | fail | Leaves hide the left turret |
+| 06 metro lamp and sign | fail | fail | Sign buried in leaves |
+| 07 trees and street | fail | fail | Blank pale patch for the pavement |
+
+**Next:** Foliage on the left covers half of the wine tower and buries the red METRO sign with its globe lamp. The photograph shows both turrets and the sign clear.
+
 ## A47186S
 
 **Lane of the toy village** · matters 3 of 5
@@ -387,12 +419,3 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
 **Next:** The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
-
-## A47114
-
-**Porte Université-Constantine** · matters 3 of 5
-
-| Photograph | release 15 | release 16 | release 17 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47114.webp" width="300" alt="Photograph A47114"> | <img src="../../critique/pictures/A47114/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47114/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47114/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 | 42 | 42 |

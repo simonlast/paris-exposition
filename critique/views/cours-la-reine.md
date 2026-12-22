@@ -206,6 +206,44 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
 
+## A45526
+
+**Sweden · Portico and urn** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45526/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45526/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45526/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45526/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 55 | 56 | 46 | 44 | 51 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The planting looks artificial. The photograph shows a dense, fine-leaved box ball in a dark pot with a raised leafy ornament, standing in rough grass; the scene has a larger ball of loose flat flakes in a plain orange pot, on gravel with boxy hedge strips that the photograph does not have.
+2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
+3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
+
+**release 21, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The tall, dense chestnuts on the left, with bare trunks and a crown that fills the sky, are missing. The scene has empty white sky, small round trees and a large grey roof where the photograph has an ornate pale gateway.
+2. The clipped bush in the foreground is a smooth green ball with loose squares hovering over it. The photograph shows thousands of tiny, dense leaves, in a tub with a scalloped band that stands in grass.
+3. The sculpture is waxy: a mannequin with an egg head over the door, ball-headed divers in the reliefs, and a faceless green statue whose legs float above the plinth.
+4. The urn is a squat bowl with detached bent tubes. The photograph shows a tall, tapering body with dense low relief and thick, upright ears.
+5. The door is a black hole; the photograph has six glazed panes with pale bars.
+6. The pool lies flush like a mirror in a bold grid of slabs. The photograph shows a deep, stained inner wall and a pale paving with faint joints; a gravel strip, a clipped hedge and two benches stand where it has lawn.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 portico and columns | fail | fail | Dark mannequin over a black hole of a door |
+| 02 painted figures and door | fail | fail | Clay divers with scallop-shell wings |
+| 03 dark urn | fail | fail | Squat bowl with detached tubes |
+| 04 pool | fail | fail | Flush mirror in a bold grid |
+| 05 tub and bush | fail | fail | Bald ball with loose squares |
+| 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
+| 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
+
+**Next:** The tall, dense chestnuts on the left, with bare trunks and a crown that fills the sky, are missing. The scene has empty white sky, small round trees and a large grey roof where the photograph has an ornate pale gateway.
+
 ## A45678S
 
 **Poland · Court and Kuna’s Rhythm** · matters 3 of 5
@@ -338,21 +376,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 1. Fountain statue at left: the photograph shows a carved woman with a face, thick curly hair, modelled belly and legs, on a rough rock base. The scene has a smooth, faceless, waxy figure with holes between arms and head and a plain post behind her.
 2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
 3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
-
-## A45526
-
-**Sweden · Portico and urn** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45526/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45526/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45526/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45526/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 55 | 56 | 46 | 44 | 51 | 51 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The planting looks artificial. The photograph shows a dense, fine-leaved box ball in a dark pot with a raised leafy ornament, standing in rough grass; the scene has a larger ball of loose flat flakes in a plain orange pot, on gravel with boxy hedge strips that the photograph does not have.
-2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
-3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
 
 ## A73293
 
