@@ -496,7 +496,7 @@ canvas.addEventListener('webglcontextlost', () =>
 el<HTMLImageElement>('mini').querySelector('img')!.src = file('./ground/overhead.jpg')
 import('./world')
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align))
+    draw = await world(canvas, photoOrbs(align), undefined, view)
     el('load').hidden = true
     frame(performance.now())
   })
