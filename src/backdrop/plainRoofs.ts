@@ -181,14 +181,15 @@ function strip(m: Mass, x: number, z: number, wide: number, long: number, y: num
     })
 }
 
+export const plain = (p: Place) =>
+  !!covers[p.ref] &&
+  (['hall', 'gallery'].includes(p.kind) || p.ref === '63') &&
+  !(p.ref === '78' && p.d > 20)
+
 export function plainRoofs(m: Mass) {
   strip(m, -64.43, 181.42, 8.7, 108.8, 6.27)
   m.at(-94.04, 0, 129.72, 90, () => strip(m, 0, 0, 8.7, 53.4, 6.27))
   strip(m, 63.01, 163, 8.7, 74, 6.27)
-  const plain = (p: Place) =>
-    covers[p.ref] &&
-    (['hall', 'gallery'].includes(p.kind) || p.ref === '63') &&
-    !(p.ref === '78' && p.d > 20)
   for (const p of places)
     if (plain(p)) m.at(p.x, 0, p.z, p.rot, () => roof(m, ...covers[p.ref], p.w, p.d, p.h + 0.27))
 }

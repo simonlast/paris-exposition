@@ -112,9 +112,6 @@ header::before {
 #view:active {
   cursor: grabbing;
 }
-[data-page='map'] #view:not(:active) {
-  cursor: pointer;
-}
 #explore {
   position: fixed;
   inset: 0;
@@ -177,9 +174,6 @@ header::before {
     border-radius: 50%;
     background: #fffb;
     pointer-events: none;
-  }
-  [data-page='map'] #stick {
-    display: none;
   }
 }
 
