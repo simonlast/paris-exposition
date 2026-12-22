@@ -85,7 +85,7 @@
   {
    "id": "A47065X",
    "score": 87,
-   "guess": "x 8, z 257, looking south-west (yaw 225). Fair: west wine tower stands above the west Sèvres pavilion, Collectionneur at left",
+   "guess": "Near x 11, z 252, yaw 220, from the tower, two urns and the roof edge (0.8%), but then our urn at 4.5, 257 fills the view and the photograph has none there. Rebuild the court of the east pavilion first, with its pools, clipped trees and stepped flower stand",
    "why": "Inside the Sèvres court with its garden, fountain and urns",
    "owner": "South esplanade"
   },
@@ -162,7 +162,7 @@
   {
    "id": "CNAM-II-26",
    "score": 83,
-   "guess": "x 8, z 370, looking south-west (yaw 224). Good: south-west tower and dome at left, Lyon doorway in the middle",
+   "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
    "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
    "owner": "South esplanade"
   },
@@ -172,13 +172,6 @@
    "guess": "x -18, z 150, looking south (yaw 177). Fair: Goldscheider ahead, far south-east wine tower over the urns, shafts at right",
    "why": "Lambert's western garden looking south. Goldscheider looks smaller here than our plan makes it",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45522S",
-   "score": 82,
-   "guess": "x -5, z 385, looking north-north-west (yaw 344). Good: Mulhouse and the north-west tower at left, Nympheas arches ahead",
-   "why": "The avenue northwards past Mulhouse, the garden and the Collector's house to the Sevres urns",
-   "owner": "South esplanade"
   },
   {
    "id": "A47976",
@@ -279,13 +272,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A46722S",
-   "score": 77,
-   "guess": "x -31, z 337, looking east (yaw 83). Good: fountain, pergola, metalwork pavilion and north-east tower",
-   "why": "The Vacherot garden looking out across the avenue",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47066",
    "score": 77,
    "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
@@ -328,13 +314,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47222",
-   "score": 74,
-   "guess": "x 1, z 352, looking west (yaw 270). Good: square on to the glazed gable",
-   "why": "Front of Mulhouse in colour. Located pictures only show it from the north",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47088S",
    "score": 74,
    "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
@@ -347,13 +326,6 @@
    "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
    "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A45583S",
-   "score": 73,
-   "guess": "x -12, z 306, looking north-north-east (yaw 31). Good: La Maîtrise roof shows over the east pavilion",
-   "why": "Basin with La Maîtrise lined up behind Sèvres. Checks both positions",
-   "owner": "South esplanade"
   },
   {
    "id": "A46211S",
