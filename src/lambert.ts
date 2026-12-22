@@ -358,12 +358,14 @@ export function lambertPlanting() {
           u > lawnEdge(v, garden.kerb)[0] + 0.4 && u < 13.9 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2),
       )
     } else {
-      // A46336S and A46194S in September: dark foliage plants nearly black
-      // against the lawn, a band of blue, then pink heads by the stand.
-      drift('foliage', [16.2, -10.4], [17.9, 10.4], 0.3, 0.6, scarlet, undefined, 0.75)
-      drift('pelargonium', [16.4, -10.2], [17.8, 10.2], 0.62, 0.62, [0x5a211c, 0x6b2a22, 0x7c2a22])
-      drift('pelargonium', [18.15, -7.9], [18.85, 7.9], 0.35, 0.62, [0x7d86c4, 0x98a0d2, 0x6a72b4])
-      drift('pelargonium', [19.3, -7.6], [21, 7.6], 0.5, 1.1, [0xc87468, 0xb85046, 0xdba79c, 0xc06a5c])
+      // A46336S and A46194S in September: a broad band of dark red foliage
+      // against the lawn, a thin one of blue, green leaves, then scarlet
+      // spikes and heads that lean on the stand.
+      drift('bloodleaf', [16.1, -10.4], [17.95, 10.4], 0.27, 1.02, [0xffffff])
+      drift('ageratum', [18.0, -9.2], [18.85, 9.2], 0.28, 1.05, [0x9aa3d2, 0x8791c8, 0xacb3da])
+      drift('foliage', [18.9, -8.4], [19.7, 8.4], 0.36, 1.15, scarlet)
+      drift('salvia', [19.6, -7.9], [21, 7.9], 0.34, 1.2, [0xc4402c, 0xb93526, 0xcf5038])
+      drift('pelargonium', [19.7, -7.9], [21, 7.9], 0.75, 1.35, salmon)
     }
     for (const s of [-1, 1]) {
       // Waist-high shrubs before the shafts and round the plinths, dark
