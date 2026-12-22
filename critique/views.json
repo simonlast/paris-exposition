@@ -1983,6 +1983,31 @@
       "worst": "pale disc leaves and ball flowers"
      }
     ]
+   },
+   {
+    "release": "release-28",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The porch is smooth, one-tone plaster with ruler-sharp edges, and its pierced panels look stamped",
+     "The terraced building has flat walls with a faint printed marbling",
+     "The conifer right of the porch is a black, sparse skeleton",
+     "Both tubs spill low and lopsided over their zigzag, which the photograph shows clear",
+     "The picture on the gallery's roof sign is blank and its frieze rings are flat grey instead of glittering mosaic",
+     "The shaft is plastic-clean and its rosettes swirl like pinwheels",
+     "A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph"
+    ],
+    "holds": "The tubs carry ivy leaves and dense mauve-white heads with deep shade, the kerb has its moulded hollow, and the skyline is calm"
    }
   ],
   "pictures": [
